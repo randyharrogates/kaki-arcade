@@ -942,3 +942,98 @@ toward the thumb like any drag past the edge. Why: K-02's re-review found that m
 the first 1 px move jump from nothing to nearly full speed, which breaks "tracks the thumb
 1:1" (CTRL-005). The other choice, not moving the base, puts part of it off the phone for a
 thumb within 42 px of the edge and cannot reach full deflection toward that edge.
+
+**D-117 · 2026-11-17 · Claude** (under D-057) — The phone's play area keeps a 13 px margin to
+its edges and to the "Keep your screen on" note. Where a layout cannot keep 13 px at the
+control floors (D-051, D-053), the margin falls to the next spacing step, 8 px, and never
+lower; controls never shrink below their floors to keep a margin. Why: K-04's UAT found the
+Peek Poker grid (4 × 4 cells of 89 × 68 px) and its Lock in fit a 667 × 375 phone only with an
+8 px margin above the note; the alternatives were cells below the D-053 floor or dropping the
+note.
+
+**D-118 · 2026-11-17 · Claude** (under D-057) — Extends D-117: when a layout still does not fit
+at the floors with an 8 px margin, the gaps between controls fall from 8 px to 5 px (the next
+spacing step), and never lower. Controls still never go below their floors. Why: measured on
+a 667 × 375 phone, the play area is 307 px tall and the Peek Poker grid needs
+8 + 4 × 68 + 3 × 8 + 8 = 312 px; with 5 px gaps it needs 303 px.
+
+**D-119 · 2026-11-17 · Claude** (under D-057) — Relay cut-off when usage is unknown (NET-003,
+NET-004). The pairing server withholds relay access only when the last good usage reading is
+over the monthly limit, or when no good reading has arrived for longer than the grace period
+(30 minutes) since the meter's last good reading or first attempt. While there is no reading
+yet, it offers the relay and retries the reading on a short backoff. Why: C-02's review found
+that failing closed on "no reading yet" left every new room's host without a relay and let one
+failed analytics call withhold it for ten minutes, which defeats NET-003 (a MUST). The cost
+risk is bounded: the 800 GB limit sits 200 GB under the 1,000 GB monthly free allowance
+(D-014), far more than a few unknown minutes can use.
+
+**D-120 · 2026-11-17 · Claude** (under D-057) — Console results (board 3) use the board's
+sizes: the chip names the game ("Rabakz · final scores") and sits at its own width; headline
+144 px, winner badge 144 px, score 89 px mono bold. A tie headline ("A and B share first",
+"3 players share first") keeps 144 px when it fits in three lines in the winner column and
+otherwise steps down to 89 px, never smaller. Why: C-16's re-review found the build at
+89/55/55 with a full-width chip, against board 3 as chosen (D-046), and long tie headlines
+cannot hold 144 px in a 1 : 1.618 column.
+
+**D-121 · 2026-11-17 · Claude** (under D-057) — Narrows D-119. Relay usage is metered per room
+in v1, so "no reading yet" is every new room's starting state. A room's first relay grant
+waits up to 2 seconds for the room's first usage reading: it offers the relay if that reading
+is under the limit, fails, or times out, and withholds it if the reading is over the limit.
+After that, D-119 applies. A shared account-wide meter stays a later choice. Why: C-02's
+re-review showed that under D-119 alone every new room's host got a one-hour relay credential
+even when the account was far over the limit, so any room shorter than an hour bypassed
+NET-004.
+
+**D-122 · 2026-11-17 · Randy** — Phones are for controls only; the main play area is on the big
+screen (as designed). On phones narrower than 844 px, face buttons scale down with the phone
+but never below 89 px; at 844 px and wider the 110 px floor of D-051 holds. Peek Poker keeps
+its private pick grid on the phone (PP-005): it is a control, only private. Asked because
+board 4's square diamond with 110 px faces needs 316 px of height and a 667 × 375 phone's play
+area is 307 px (K-04). C-16 and R-05, past three review rounds, continue to a final review
+(Randy's answer to the WORKFLOW §4 stop).
+
+**D-123 · 2026-11-17 · Claude** (under D-057) — Amends D-120: any console results headline,
+not only a tie, steps from 144 px to 89 px when the winner column would otherwise overflow the
+screen's safe area; never smaller than 89 px. Why: C-16's final review rendered "Cloud Noodle
+wins!" at 144 px and the column ran to 1,139 px on a 1080 px screen, cutting off "Back to game
+picker".
+
+**D-124 · 2026-11-17 · Claude** (under D-057) — Browser-backed unit tests (a Vitest test that
+launches headless Chromium, such as `apps/web/src/Overlap.dom.test.ts`) are allowed in the main
+suite when a DOM behaviour cannot be tested otherwise (no DOM environment in Vitest). Costs
+accepted: `pnpm verify` needs Playwright's Chromium installed, as `pnpm uat` already does; Codex's
+sandbox cannot launch Chromium, so issue briefs exclude these files and the integrator runs
+them. Each such test must close its browser in a `finally`.
+
+**D-125 · 2026-11-17 · Claude** (under D-057) — Disabled controls on the phone use an opaque,
+greyed fill and reduced-contrast ink from `@kaki/ui` tokens: no CSS `filter` and no element
+opacity, so the play surface's dots never show through and nothing is drawn with a runtime
+filter. Board 4's `.lockd` look (opacity 0.4 plus `grayscale(1)`) cannot meet PERFORMANCE §2
+("no blur or filter effects at runtime"), so it is ruled out by that budget, and it stacked
+the surface treatment under the control (DESIGN §2). Found by K-04's re-review. To be shown
+to Randy as a before and after.
+
+**D-126 · 2026-11-17 · Claude** (Randy approved the round) — Amends D-123. The console results
+winner column must end inside the 55 px safe margin in every case, including a tie of two
+12-character names with the keyboard hint. It frees room in this order: the keyboard hint sits on
+one line and the two action hints share a row; then the headline steps 144 → 89 → 55 px (55 is
+the last step on the type scale and only used when 89 cannot fit). The fit compares the column's
+first and last child with the safe area rather than `scrollHeight`. The ranking list fits its
+grid row (`minmax(0, 1fr)`) at 8 players in teams by using smaller spacing-scale gaps.
+
+**D-127 · 2026-11-17 · Claude** (under D-057) — A phone control label that does not fit its
+button at 34 px steps down to 21 px (the next step on the type scale) and wraps there; the layout
+engine decides the size by measurement before the control is shown. Rabakz answers run to 40
+characters (RZ-022), and "Modular Interface of Digital Instruments" breaks into four lines at
+34 px in a 667 px phone's answer button and is cut. Same approach as D-123 on the TV. Found by
+K-04's final review and confirmed in the UAT.
+
+**D-128 · 2026-11-17 · Randy** — "Can you do this autonomously. Make ur decisions based on your
+jusgement", asked whether R-05 gets another round past WORKFLOW §4's three rounds. Claude now
+decides what happens to an issue whose review does not converge (one more round, a follow-up
+issue, or parking it), logs the choice here, and reports it. Claude's choices under it:
+R-05 gets one small round 22 (prompt descender room and prompt overflow checks); C-02 gets a
+round 4 (credentials fetched only after validation, role and rate checks, at most one in flight
+per socket; the first-reading wait once per room, kept across hibernation); if C-02's fourth
+review is not clean it is parked as a follow-up before release (M8), since the relay is only
+needed for phones that cannot connect directly.
