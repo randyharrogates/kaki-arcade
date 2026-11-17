@@ -416,7 +416,7 @@ describe('round 2: new code under new faults', () => {
       s.receive = (data) => {
         const m = JSON.parse(data as string) as { t: string; ice?: IceGrant };
         if (m.t === 'created') m.ice = { ...grant(), ttlS };
-        if (m.t === 'ice' && m.ice?.ttlS === 0) m.ice = { ...grant(), servers: [{ urls: ['stun:fresh.example'], username: null, credential: null }] };
+        if (m.t === 'ice' && m.ice?.ttlS === 60) m.ice = { ...grant(), servers: [{ urls: ['stun:fresh.example'], username: null, credential: null }] };
         receive(JSON.stringify(m));
       };
       return s;
@@ -448,7 +448,7 @@ describe('round 2: new code under new faults', () => {
         socket.receive = (data) => {
           const m = JSON.parse(data as string) as { t: string; ice?: IceGrant };
           if (m.t === 'joined') m.ice = { ...grant(), ttlS };
-          if (m.t === 'ice' && m.ice?.ttlS === 0) m.ice = { ...grant(), servers: [{ urls: ['stun:fresh.example'], username: null, credential: null }] };
+          if (m.t === 'ice' && m.ice?.ttlS === 60) m.ice = { ...grant(), servers: [{ urls: ['stun:fresh.example'], username: null, credential: null }] };
           receive(JSON.stringify(m));
         };
         return socket;
@@ -627,4 +627,27 @@ it('PLAT-009 in-place retries honour Retry-After across online events', async ()
   await settle(clock, 59999); expect(attempts).toBe(0);
   await settle(clock, 1); expect(attempts).toBe(1);
   host.stop();
+});
+it('NET-004 maps actual phone deadline and never blames relay after control opened', async () => {
+  for (const opened of [false, true]) {
+    const clock = new Clock(); const pc = new FakePC(clock); const errors: string[] = [];
+    const peer = createPeer({ ...base(clock), role: 'phone', connectionId: 'p', ice: { ...grant(), relay: 'limit-reached' }, factory: () => pc, signal: noop, onError: error => { errors.push(error); } });
+    peer.signal({ kind: 'offer', sdp: 'offer' }); await flush();
+    if (opened) { const control = new FakeChannel('kaki-control', clock); pc.channels.push(control); pc.ondatachannel?.({ channel: control }); control.open(); }
+    if (opened) { pc.connectionState = 'failed'; pc.onconnectionstatechange?.(); }
+    else clock.advance(15001);
+    expect(errors).toEqual(opened ? [] : ['relay-limit-reached']); peer.close();
+  }
+});
+it('NET-003 host refresh starts thirty seconds before expiry, including a legacy withheld ttl zero', async () => {
+  for (const ttlS of [60, 0]) {
+    const clock = new Clock(); const server = new RealServer(clock);
+    const host = await createHostTransport({ ...base(clock), socket: server.socket, credentials: { code: CODE, hostToken: SECRET }, fetch: () => { throw new Error('unused'); }, factory: () => new FakePC(clock), onRoom: noop, onPeer: noop, onError: noop });
+    await settle(clock, 100);
+    const socket = [...server.live.values()][0];
+    socket?.receive(JSON.stringify({ v, t: 'ice', ice: { ...grant(), ttlS, relay: 'limit-reached' } }));
+    const now = clock.now(); expect(host.iceExpiresAt).toBe(now + 60000);
+    clock.advance(29999); expect(host.refreshIceIfExpired()).toBe(false);
+    clock.advance(1); expect(host.refreshIceIfExpired()).toBe(true); host.stop();
+  }
 });

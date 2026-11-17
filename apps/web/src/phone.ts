@@ -106,7 +106,7 @@ export function createPhone(deps: PhoneDependencies, codeQuery: string | null, c
         let cancelled = false; let link: { stop(): void } | undefined; let timer: unknown;
         const start = (): void => {
           if (cancelled || current !== generation) return;
-          link = deps.dial({ ...options, onJoined(joined) { relayLimited = joined.ice.relay === 'limit-reached'; options.onJoined(joined); }, onPeer(next) { peer = next; options.onPeer(next); } }, {
+          link = deps.dial({ ...options, onJoined(joined) { options.onJoined(joined); }, onPeer(next) { peer = next; options.onPeer(next); } }, {
             unreachable(reason) {
               if (cancelled || current !== generation) return;
               unavailable = true; relayLimited = reason === 'relay-limit-reached';

@@ -2,122 +2,80 @@
 
 ## Goal and requirements
 
-Implement NET-003 and NET-004: short-lived Cloudflare TURN access, monthly usage cut-off,
-and the phone's same-Wi-Fi connection message. Preserve NET-001/002 (no gameplay through
-signalling) and DATA-001/003/005 (no identifying telemetry, credentials kept private).
-The PRD has DATA privacy requirements rather than separate PRIV/SEC IDs.
+NET-003/NET-004: short-lived TURN credentials, monthly usage cut-off and the phone's
+same-Wi-Fi advice. Preserve NET-001/002 and DATA-001/003/005. Round 2 implements
+D-119 as supplied by the integrator; no protocol changes or new relay states.
 
 ## Built
 
-- `apps/signal/src/core/relay.ts`: `TurnProvider` and `UsageSource` interfaces, Cloudflare
-  implementations, and a stale-while-revalidate usage meter. The room adapter requests a
-  fresh grant for each successful host socket acknowledgement, phone join and relay refresh.
-  HTTP room creation returns STUN; its subsequent authenticated socket receives the grant.
-  Core room transitions accept an injected grant for deterministic tests. No gameplay changes.
-- Credential POST: `https://rtc.live.cloudflare.com/v1/turn/keys/<key-id>/credentials/generate-ice-servers`,
-  bearer token, JSON `{ "ttl": <seconds> }`. Credentials are validated against the existing
-  wire validator and combined with Cloudflare STUN. Cloudflare’s six-URL entry is split
-  into entries within the protocol’s four-URL bound, retaining every transport. HTTP, malformed payload and fetch errors
-  degrade to STUN. Both external requests have a 2.5-second timeout. No credential is stored
-  in room storage or logs; only fixed anonymous operational messages are logged.
-- Analytics POST: `https://api.cloudflare.com/client/v4/graphql`, account and TURN key filters,
-  `callsTurnUsageAdaptiveGroups`, monthly UTC start through current time, aggregate
-  `sum.egressBytes`. Egress is the billed byte metric; ingress plus egress would double-count
-  traffic. No username, nickname, address or per-player dimension is queried or stored.
-- At usage strictly above the configured limit, grants contain STUN only and the existing
-  `limit-reached` flag. Direct connections remain possible. Existing grants are not revoked.
-  Account/key totals come from Cloudflare, not local per-room counters.
-- On phone negotiation timeout or failure with that flag, netcode emits `relay-limit-reached`.
-  The existing phone status area says **“Join the same Wi-Fi as the big screen.”** The PRD
-  specifies the instruction, without a longer verbatim sentence. Message delivery precedes
-  close/retry callbacks; the outer reconnect deadline also retains the joined relay flag.
-  The advice remains visible during subsequent attempts until
-  a seat succeeds or another failure reason replaces it. No layout/styling changes.
-- Reconnects/new offers refresh grants when within 30 seconds of expiry, using the existing
-  `relay`/`ice` exchange before constructing the replacement peer. Existing open links are
-  untouched. The existing three-second refresh fallback remains; a fresh signalling join
-  always receives freshly minted credentials when usage permits.
+- Cloudflare credential POST uses key ID, bearer token and TTL (default 3600 s).
+  Retains TURN transports, splits URL arrays to the existing contract bound, adds STUN,
+  validates the result and degrades safely on errors. Fixtures include STUN and port-53 TURN.
+  Defaults and RoomObject wrap fetch to preserve the Workers receiver. Requests time out
+  after 2.5 s; logs contain only fixed operational text.
+- D-119 permits TURN while usage is unknown, for 30 minutes from the first attempt.
+  A last good reading permits issuance for 30 minutes from that reading unless its usage
+  exceeds the limit. Equality permits TURN. Cache freshness does not extend grace.
+  Missing/half-configured analytics follows the same grace policy, then withholds.
+- Failed readings retry at 5 s, doubling up to the cache interval (default 600 s).
+  The attempt sets nextAt; failure does not push it out. Success resets backoff.
+  Snapshots include first attempt and retry state so hibernation preserves grace.
+  Monthly usage is monotonic; a late previous-month result cannot overwrite this month.
+- All STUN-only grants have a 60 s TTL, including degraded and cut-off grants.
+  The existing `limit-reached` state covers over-limit usage and expired analytics grace.
+  Netcode also refreshes legacy withheld grants with TTL zero, and requests renewal
+  30 s before expiry. A grant is fetched once per apply, after the room transition leaves
+  blockConcurrencyWhile; queued messages retain ordering. Pure handle has no grant parameter.
+- Phone advice is selected only by unreachable('relay-limit-reached'), forwarded by the
+  browser adapter before reconnect error handling. Joining with a withheld grant never
+  selects it. Negotiation timeout/failure maps only before the control channel ever opens;
+  a later failed connection does not blame relay. Exact copy is retained through retry wait:
+  **“Join the same Wi-Fi as the big screen.”** No layout or style changes.
+- Usage snapshots are not written after room expiry. Meters remain per room for v1,
+  each querying the same account/key aggregate. A shared meter is a later choice for Randy.
 
-## Configuration (environment bindings only)
+## Configuration
 
-| Name | Meaning / default |
-|---|---|
-| `TURN_KEY_ID` | Cloudflare TURN key ID |
-| `TURN_API_TOKEN` | Secret token authorised to generate credentials for that key |
-| `TURN_ACCOUNT_ID` | Account containing that key, for analytics |
-| `TURN_ANALYTICS_TOKEN` | Secret API token with Account Analytics permission |
-| `TURN_TTL_S` | Credential TTL; 3600 seconds (architecture specifies no numeric TTL), bounded to 1–86400 |
-| `TURN_LIMIT_GB` | Monthly decimal GB limit; 800 (800,000,000,000 bytes) |
-| `TURN_USAGE_CACHE_S` | Analytics refresh interval; 600 seconds, minimum 1 second |
-| `TURN_USAGE_GRACE_S` | Additional stale-data grace after cache freshness; 1800 seconds |
+Environment only: TURN_KEY_ID, TURN_API_TOKEN, TURN_ACCOUNT_ID, TURN_ANALYTICS_TOKEN,
+TURN_TTL_S (3600, bounded 1–86400), TURN_LIMIT_GB (800 decimal GB),
+TURN_USAGE_CACHE_S (600, minimum 1), TURN_USAGE_GRACE_S (1800).
+Missing credential bindings mean local STUN-only mode. No dependency, deployment binding,
+secret, lockfile, protocol contract or shared tracker was changed.
 
-Missing key/token means local STUN-only mode and one fixed log line per object activation.
-A partially configured analytics source fails closed, rather than issuing unmetered TURN.
+## Validation
 
-Joins read cached state immediately; analytics runs under `waitUntil` with one request in
-flight per room object. A known under-limit reading permits issuance for cache time plus
-configured grace after its sample time. Failures never extend that deadline. Unknown usage
-(first activation or a new UTC month) withholds TURN until the first successful reading;
-this is deliberately stricter than grace for known usage. The initial affected join may need
-one retry after the background reading. Successful new readings recover service. Usage is
-monotonic within the month; month rollover discards the previous month's reading. Only
-month/bytes/sample time/next refresh time are persisted under `relay-usage`, so hibernation
-cannot restart the grace period. Expiring the room deletes this cache too.
+Only the requested commands are used: `pnpm exec vitest run apps/signal packages/netcode apps/web`,
+`pnpm exec tsc -b tsconfig.build.json`, ESLint on changed TypeScript files and
+`pnpm run lint:design`. No full verify, network requests, UAT or evidence writes.
 
-This is an analytics-based issuance cut-off, not an exact billing cap: analytics delay,
-cache/grace intervals and already-issued credentials allow overshoot. Caches are per room;
-all query the same account/key aggregate. No scheduled Worker or deploy binding was added.
-
-## Acceptance and validation
-
-Vitest uses fake fetches and usage sources throughout. Coverage includes POST shape, TTL,
-secret-free logs, provider errors, missing bindings, UTC month rollover, cache deduplication,
-limit equality/overage, grace expiry/recovery, restored cut-off state, GraphQL shape/errors,
-core join/refresh, real room adapter joins with fake Cloudflare responses below/above the
-limit, client error mapping/order, and reconnect refresh before expiry.
-
-Permitted checks: `pnpm exec vitest run apps/signal packages/netcode`,
-`pnpm exec tsc -b tsconfig.build.json`, ESLint on changed TypeScript files, and
-`pnpm run lint:design`. Final results recorded below. Full verify and UAT belong to Claude.
-No evidence files were written, no real Cloudflare API request was made, no deploy occurred,
-no secret or `.dev.vars` was created/edited, no dependencies/configuration changed, and the
-changes are uncommitted as requested.
-
-## UAT for the integrator
-
-Use a fake analytics source or seeded cache to cross 800 GB. Join a phone with a direct path
-and verify seating still succeeds. Block direct paths, withhold relay, and verify the exact
-same-Wi-Fi message in the existing phone status area through a retry. Restore under-limit
-usage in a new test month, verify TURN credentials reach both peer configurations, and
-simulate a reconnect within 30 seconds of expiry. Real TURN behaviour and analytics require
-Randy's credentials and explicit staging deploy approval; local fakes do not prove either.
+Phone mutation checks individually remove reason retention, connecting-state retention,
+wait-state retention and browser forwarding. All four failed their targeted regression;
+mutants were restored before final checks. Reintroducing the onJoined flag also failed. Tests also exercise timeout mapping, connection
+failure after control-open, early host refresh, partial analytics configuration, snapshot
+put, month guard, monotonic usage and expiry during a pending analytics request.
+Final counts and commit are recorded in Close-out below.
 
 ## Requests
 
-Randy decides whether to supply the TURN key/API token and Account Analytics token, and
-whether/when to deploy. Claude must configure the environment and perform the existing
-C-03 local server smoke, full verify, independent review and visual UAT before merge.
-The allowed check list for this brief excluded server smoke/UAT here.
+With Randy's credentials and staging approval, Claude still needs a real Cloudflare check:
+credential responses containing STUN and port-53 URLs (covered by a local fixture now);
+the GraphQL dataset `callsTurnUsageAdaptiveGroups`, field names including `sum.egressBytes`,
+filter by `keyId`, acceptance of a month-long UTC range, and confirmation that egressBytes
+is the billed metric. Local fake responses establish behaviour, not Cloudflare schema or billing.
 
-Before deployment, confirm actual pricing/free allowance: the architecture records a
-1,000 GB free allowance checked 2026-11-15; the current public TURN overview describes
-$0.05/GB outbound and free usage with SFU. No budget or architecture document was changed.
-
-API references checked read-only (no account API calls):
-[credentials](https://developers.cloudflare.com/realtime/turn/generate-credentials/),
-[analytics](https://developers.cloudflare.com/realtime/turn/analytics/),
-[service/pricing](https://developers.cloudflare.com/realtime/turn/).
-The account-specific GraphQL schema/permissions and real metering remain unverified locally.
+Pricing for Randy to confirm before deployment: the architecture records a 1,000 GB free
+allowance checked 2026-11-15; round 1 recorded the public overview as $0.05/GB outbound
+and free usage with SFU. No current pricing verification was made under the no-network brief.
+Analytics delay, cached readings, grace and already-issued credentials allow overshoot;
+this is an issuance cut-off rather than an exact billing cap.
 
 ## Close-out
 
-NET-003/004 implementation and automated coverage are ready for integrator review; not
-marked done without Claude's review/UAT. Code: `apps/signal/src/core/relay.ts`,
-`apps/signal/src/core/room.ts`, `apps/signal/src/room-object.ts`,
-`packages/netcode/src/peer.ts`, `packages/netcode/src/transport.ts`, and phone connection
-message handling. Tests: `apps/signal/src/core/relay.test.ts`,
-`apps/signal/src/room-object.test.ts`, `packages/netcode/src/relay.test.ts`,
-`packages/netcode/src/review-r2.test.ts`. Evidence: intentionally none under this brief.
+Round 1 is commit `8ab7b23` (NET-003/NET-004). Round 2 remains uncommitted: git add/commit could not create the parent repository
+worktree index.lock because that metadata path is outside the writable sandbox. Intended
+commit: `fix(relay): apply D-119 grace and retry policy (NET-003, NET-004; C-02)`. Integrator review and real-service UAT remain required;
+this note does not mark the issue done. No files under uat/evidence were written.
 
-Final permitted checks: **351 tests passed in 15 files**; build typecheck passed; ESLint
-on every changed TypeScript file passed; design lint passed (325 files).
+Final round-2 checks: **633 tests passed in 35 files**; build typecheck, ESLint on all
+11 changed TypeScript files, and design lint (325 files) passed. Five mutation runs
+were killed (the four phone paths above plus the onJoined regression).

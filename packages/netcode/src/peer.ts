@@ -38,12 +38,13 @@ export function createPeer(options: PeerOptions) {
     const timer = options.clock.schedule(() => { timers.delete(timer); if (!closed) callback(); }, delay);
     timers.add(timer);
   }
+  let controlOpened = false;
   let deadlineStarted = false;
   let offerSeen = false;
   function startDeadline(): void {
     if (deadlineStarted) return;
     deadlineStarted = true;
-    later(() => { if (!connected()) { if (options.role === 'phone') options.onError(connectionError('negotiation-timeout', options.ice)); close(); } }, 15000);
+    later(() => { if (!connected()) { if (options.role === 'phone' && !controlOpened) options.onError(connectionError('negotiation-timeout', options.ice)); close(); } }, 15000);
   }
   if (options.role === 'host') startDeadline();
   function connected(): boolean { return input?.readyState === 'open' && control?.readyState === 'open'; }
@@ -65,7 +66,7 @@ export function createPeer(options: PeerOptions) {
 
   function isClosed(): boolean { return closed; }
   function fail(): void {
-    if (!closed) { options.onError(connectionError('negotiation-failed', options.ice)); close(); }
+    if (!closed) { if (!controlOpened) options.onError(connectionError('negotiation-failed', options.ice)); close(); }
   }
   function enqueue(task: () => Promise<void>): void {
     work = work.then(async () => { if (!closed) await task(); }).catch(fail);
@@ -105,6 +106,7 @@ export function createPeer(options: PeerOptions) {
     channel.onopen = () => {
       if (closed || opened) return;
       opened = true;
+      if (!isInput) controlOpened = true;
       if (isInput) {
         if (options.role === 'phone') {
           sender = createPhoneInput(options.clock, sendInput);
@@ -184,7 +186,7 @@ export function createPeer(options: PeerOptions) {
   pc.onconnectionstatechange = () => {
     if (closed) return;
     void meter.inspect(pc);
-    if (pc.connectionState === 'failed' && options.role === 'phone') options.onError(connectionError('negotiation-failed', options.ice));
+    if (pc.connectionState === 'failed' && options.role === 'phone' && !controlOpened) options.onError(connectionError('negotiation-failed', options.ice));
     options.onState(pc.connectionState, options.connectionId);
     if (pc.connectionState === 'failed') close();
     else if (pc.connectionState === 'closed') close();

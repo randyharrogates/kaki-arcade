@@ -9,7 +9,7 @@ export const relayLog: RelayLog = message => {
   console.warn(message);
 };
 export const stunGrant = (relay: IceGrant['relay'] = 'off'): IceGrant => ({
-  servers: [{ urls: ['stun:stun.cloudflare.com:3478'], username: null, credential: null }], ttlS: 0, relay,
+  servers: [{ urls: ['stun:stun.cloudflare.com:3478'], username: null, credential: null }], ttlS: 60, relay,
 });
 export interface RelayEnv {
   TURN_KEY_ID?: string;
@@ -28,7 +28,7 @@ function number(value: string | undefined, fallback: number, max = Infinity): nu
 /** No response bodies, headers, usernames or thrown error text reach logs. */
 export class CloudflareTurnProvider implements TurnProvider {
   constructor(private readonly key: string, private readonly token: string, private readonly ttl = 3600,
-    private readonly request: typeof fetch = fetch, private readonly log: RelayLog = relayLog) {}
+    private readonly request: typeof fetch = (input, init) => fetch(input, init), private readonly log: RelayLog = relayLog) {}
   async grant(): Promise<IceGrant> {
     try {
       const response = await this.request(`https://rtc.live.cloudflare.com/v1/turn/keys/${encodeURIComponent(this.key)}/credentials/generate-ice-servers`, {
@@ -57,7 +57,7 @@ export class CloudflareTurnProvider implements TurnProvider {
 }
 export class CloudflareUsageSource implements UsageSource {
   constructor(private readonly account: string, private readonly key: string, private readonly token: string,
-    private readonly request: typeof fetch = fetch) {}
+    private readonly request: typeof fetch = (input, init) => fetch(input, init)) {}
   async bytes(start: string, end: string): Promise<number> {
     const response = await this.request('https://api.cloudflare.com/client/v4/graphql', {
       method: 'POST', headers: { Authorization: `Bearer ${this.token}`, 'Content-Type': 'application/json' },
@@ -78,10 +78,12 @@ export class CloudflareUsageSource implements UsageSource {
     return total;
   }
 }
-/** Stale-while-revalidate: joins never await analytics. Unknown usage fails closed. */
-export interface UsageSnapshot { month: string; usage: number; goodAt: number | null; nextAt: number }
+/** Stale-while-revalidate: joins never await analytics. D-119 allows unknown usage during grace. */
+export interface UsageSnapshot { month: string; usage: number; goodAt: number | null; nextAt: number; firstAt?: number | undefined; retryMs?: number }
 export class UsageMeter {
   private month = '';
+  private firstAt: number | undefined;
+  private retryMs = 5000;
   private usage = 0;
   private goodAt: number | null = null;
   private nextAt = 0;
@@ -89,27 +91,28 @@ export class UsageMeter {
   constructor(private readonly source: UsageSource, private readonly limit = 800e9,
     private readonly cacheMs = 600000, private readonly graceMs = 1800000,
     private readonly log: RelayLog = relayLog) {}
-  snapshot(): UsageSnapshot { return { month: this.month, usage: this.usage, goodAt: this.goodAt, nextAt: this.nextAt }; }
+  snapshot(): UsageSnapshot { return { month: this.month, usage: this.usage, goodAt: this.goodAt, nextAt: this.nextAt, firstAt: this.firstAt, retryMs: this.retryMs }; }
   restore(value: UsageSnapshot | undefined): void {
-    if (value) { this.month = value.month; this.usage = value.usage; this.goodAt = value.goodAt; this.nextAt = value.nextAt; }
+    if (value) { this.month = value.month; this.usage = value.usage; this.goodAt = value.goodAt; this.nextAt = value.nextAt; this.firstAt = value.firstAt; this.retryMs = value.retryMs ?? 5000; }
   }
   check(now: number): { allowed: boolean; refresh: Promise<void> | null } {
     const date = new Date(now);
     const month = new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), 1)).toISOString();
-    if (this.month !== month) { this.month = month; this.usage = 0; this.goodAt = null; this.nextAt = 0; this.pending = null; }
+    if (this.month !== month) { this.month = month; this.usage = 0; this.goodAt = null; this.nextAt = 0; this.pending = null; this.firstAt = undefined; this.retryMs = 5000; }
     if (now >= this.nextAt && !this.pending) {
-      this.nextAt = now + this.cacheMs;
+      this.firstAt ??= now;
+      this.nextAt = now + Math.min(this.retryMs, this.cacheMs);
       const task = this.source.bytes(month, date.toISOString()).then(bytes => {
         if (!Number.isFinite(bytes) || bytes < 0) throw new Error();
-        if (this.month === month) { this.usage = Math.max(this.usage, bytes); this.goodAt = now; }
-      }).catch(() => { this.log('TURN usage unavailable'); }).finally(() => { if (this.pending === task) this.pending = null; });
+        if (this.month === month) { this.usage = Math.max(this.usage, bytes); this.goodAt = now; this.nextAt = now + this.cacheMs; this.retryMs = 5000; }
+      }).catch(() => { if (this.month === month) this.retryMs = Math.min(this.retryMs * 2, this.cacheMs); this.log('TURN usage unavailable'); }).finally(() => { if (this.pending === task) this.pending = null; });
       this.pending = task;
     }
-    return { allowed: this.goodAt !== null && now - this.goodAt <= this.cacheMs + this.graceMs && this.usage <= this.limit, refresh: this.pending };
+    return { allowed: now - (this.goodAt ?? this.firstAt ?? now) <= this.graceMs && this.usage <= this.limit, refresh: this.pending };
   }
 }
 export function createRelay(env: RelayEnv, waitUntil: (promise: Promise<void>) => void,
-  request: typeof fetch = fetch, log: RelayLog = relayLog,
+  request: typeof fetch = (input, init) => fetch(input, init), log: RelayLog = relayLog,
   storage?: { get(): Promise<UsageSnapshot | undefined>; put(value: UsageSnapshot): Promise<void> }): TurnProvider {
   if (!env.TURN_KEY_ID || !env.TURN_API_TOKEN) {
     log('TURN not configured; using STUN only');

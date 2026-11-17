@@ -199,3 +199,25 @@ it('PLAT-006 gives the lobby leader an invitation and watchers waiting copy', ()
   expect(phoneView('lobby', { leader: true }).detail).toBe("Pick a game when everyone’s in.");
   expect(phoneView('lobby', { leader: false }).detail).toBe('Waiting for the leader to pick a game.');
 });
+it('NET-004 retains the exact same-Wi-Fi advice through the failed-attempt backoff', () => {
+  const f = fixture(); f.phone.join(CODE, 'Fern');
+  f.feedback.unreachable('relay-limit-reached'); f.feedback.retryAfter(5000); f.dial.onError('relay-limit-reached');
+  expect(f.view.detail).toBe('Join the same Wi-Fi as the big screen.');
+  f.clock.advance(999); expect(f.view.state).toBe('relay-limit-reached');
+  f.clock.advance(1); expect(f.view.detail).toBe('Join the same Wi-Fi as the big screen.');
+  f.phone.stop();
+});
+it('NET-004 a withheld grant that connects never shows same-Wi-Fi advice on a later retry', () => {
+  const f = fixture(); f.phone.join(CODE, 'Fern');
+  f.dial.onJoined({ v: 1, t: 'joined', peer: 'p', roomToken: SECRET, hostPresent: true, ice: { servers: [], ttlS: 60, relay: 'limit-reached' } });
+  expect(f.view.state).toBe('connecting'); f.dial.onState('control-open'); f.seat();
+  expect(f.view.state).toBe('lobby'); f.dial.onState('closed');
+  expect(f.view.state).toBe('host-disconnected'); f.clock.advance(1000);
+  expect(f.view.state).not.toBe('relay-limit-reached'); f.phone.stop();
+});
+it('NET-004 joined alone never sets limited advice during another connecting transition', () => {
+  const f = fixture(); f.phone.join(CODE, 'Fern');
+  f.dial.onJoined({ v: 1, t: 'joined', peer: 'p', roomToken: SECRET, hostPresent: true, ice: { servers: [], ttlS: 60, relay: 'limit-reached' } });
+  f.dial.onState('closed'); expect(f.view.state).not.toBe('relay-limit-reached');
+  f.clock.advance(1000); expect(f.view.state).not.toBe('relay-limit-reached'); f.phone.stop();
+});

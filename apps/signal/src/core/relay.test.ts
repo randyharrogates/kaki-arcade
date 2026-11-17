@@ -1,7 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { CloudflareTurnProvider, CloudflareUsageSource, UsageMeter, createRelay, stunGrant } from './relay';
-import { handle, newRoom } from './room';
-const response = () => Response.json({ iceServers: [{ urls: ['turn:turn.cloudflare.com:3478?transport=udp', 'turn:turn.cloudflare.com:443?transport=udp', 'turn:turn.cloudflare.com:3478?transport=tcp', 'turn:turn.cloudflare.com:80?transport=tcp', 'turns:turn.cloudflare.com:5349?transport=tcp', 'turns:turn.cloudflare.com:443?transport=tcp'], username: 'short-user', credential: 'short-secret' }] });
+const response = () => Response.json({ iceServers: [{ urls: ['stun:stun.cloudflare.com:3478'] }, { urls: ['turn:turn.cloudflare.com:3478?transport=udp', 'turn:turn.cloudflare.com:53?transport=udp', 'turn:turn.cloudflare.com:3478?transport=tcp', 'turn:turn.cloudflare.com:80?transport=tcp', 'turns:turn.cloudflare.com:5349?transport=tcp', 'turns:turn.cloudflare.com:443?transport=tcp'], username: 'short-user', credential: 'short-secret' }] });
 describe('C-02 TURN provider', () => {
   it('posts key, bearer and TTL; never logs credentials or token', async () => {
     const request = vi.fn<typeof fetch>().mockResolvedValue(response()); const log = vi.fn();
@@ -10,6 +9,7 @@ describe('C-02 TURN provider', () => {
     expect(request.mock.calls[0]?.[1]).toMatchObject({ method: 'POST', headers: { Authorization: 'Bearer private-token' }, body: '{"ttl":3600}' });
     expect(grant).toMatchObject({ relay: 'available', ttlS: 3600 });
     expect(grant.servers).toHaveLength(3); expect(grant.servers[2]?.urls).toHaveLength(2);
+    expect(grant.servers.flatMap(server => server.urls)).toContain('turn:turn.cloudflare.com:53?transport=udp');
     expect(grant.servers[0]?.urls).toEqual(['stun:stun.cloudflare.com:3478']); expect(log).not.toHaveBeenCalled();
   });
   it.each(['http', 'json', 'throw', 'malformed'])('falls back safely on %s', async kind => {
@@ -18,6 +18,7 @@ describe('C-02 TURN provider', () => {
       return Promise.resolve(kind === 'http' ? new Response('private-token', { status: 403 }) : kind === 'json' ? new Response('bad json') : Response.json({ iceServers: [] }));
     });
     const log = vi.fn(); expect(await new CloudflareTurnProvider('key', 'private-token', 60, request, log).grant()).toEqual(stunGrant());
+    expect(stunGrant().ttlS).toBe(60);
     expect(JSON.stringify(log.mock.calls)).not.toMatch(/private-token|short-secret/);
   });
   it('unconfigured dev logs once and never calls fetch', async () => {
@@ -29,10 +30,10 @@ describe('C-02 usage meter', () => {
   it('does not wait, deduplicates, caches, cuts off strictly above the limit, resets at UTC month boundary', async () => {
     let bytes = 800e9; const source = { bytes: vi.fn<(start: string, end: string) => Promise<number>>().mockImplementation(() => Promise.resolve(bytes)) }; const meter = new UsageMeter(source);
     const now = Date.parse('2026-01-31T23:50:00Z'); const first = meter.check(now);
-    expect(first.allowed).toBe(false); expect(meter.check(now).refresh).toBe(first.refresh); await first.refresh;
+    expect(first.allowed).toBe(true); expect(meter.check(now).refresh).toBe(first.refresh); await first.refresh;
     expect(meter.check(now + 1).allowed).toBe(true); expect(source.bytes).toHaveBeenCalledTimes(1);
     bytes++; await meter.check(now + 600000 - 1).refresh; expect(source.bytes).toHaveBeenCalledTimes(1);
-    const next = meter.check(now + 600000); expect(next.allowed).toBe(false); await next.refresh;
+    const next = meter.check(now + 600000); expect(next.allowed).toBe(true); await next.refresh;
     expect(source.bytes.mock.calls[1]).toEqual(['2026-02-01T00:00:00.000Z', '2026-02-01T00:00:00.000Z']);
     expect(meter.check(now + 600001).allowed).toBe(false);
   });
@@ -40,9 +41,9 @@ describe('C-02 usage meter', () => {
     const source = { bytes: vi.fn<() => Promise<number>>().mockResolvedValue(3) }; const log = vi.fn();
     const meter = new UsageMeter(source, 10, 1000, 2000, log); const now = Date.parse('2026-01-01Z');
     await meter.check(now).refresh; source.bytes.mockRejectedValue(new Error('secret'));
-    await meter.check(now + 1000).refresh; expect(meter.check(now + 2999).allowed).toBe(true);
-    expect(meter.check(now + 3001).allowed).toBe(false); expect(JSON.stringify(log.mock.calls)).not.toContain('secret');
-    await meter.check(now + 3001).refresh; source.bytes.mockResolvedValue(4); await meter.check(now + 5000).refresh; expect(meter.check(now + 5001).allowed).toBe(true);
+    await meter.check(now + 1000).refresh; expect(meter.check(now + 1999).allowed).toBe(true);
+    expect(meter.check(now + 2001).allowed).toBe(false); expect(JSON.stringify(log.mock.calls)).not.toContain('secret');
+    await meter.check(now + 2001).refresh; source.bytes.mockResolvedValue(4); await meter.check(now + 5000).refresh; expect(meter.check(now + 5001).allowed).toBe(true);
   });
   it('persists the grace deadline and limit across instance replacement', async () => {
     const source = { bytes: () => Promise.resolve(11) }; const meter = new UsageMeter(source, 10);
@@ -57,15 +58,47 @@ describe('C-02 usage meter', () => {
     expect(body.variables).toEqual({ account: 'account', key: 'key', start: '2026-01-01T00:00:00Z', end: '2026-01-20T12:00:00Z' }); expect(body.query).toContain('egressBytes');
     request.mockResolvedValue(Response.json({ errors: [{ message: 'secret' }] })); await expect(source.bytes('a', 'b')).rejects.toThrow('Usage unavailable');
   });
-  it('carries cut-off STUN grant through a room join and refresh without dropping direct signalling', async () => {
-    const meter = new UsageMeter({ bytes: () => Promise.resolve(801e9) }); await meter.check(1000).refresh;
-    const grant = stunGrant(meter.check(1001).allowed ? 'off' : 'limit-reached');
-    let room = newRoom('BCDF2345', 'h'.repeat(32), 1000);
-    room = handle(room, { t: 'connect', id: 'phone', roomToken: 'p'.repeat(32), authenticatedHost: false }, 1001).state;
-    const joined = handle(room, { t: 'message', id: 'phone', data: JSON.stringify({ v: 1, t: 'join', code: 'BCDF2345', roomToken: null }) }, 1002, grant);
-    expect(joined.sends.find(s => s.message.t === 'joined')?.message).toMatchObject({ ice: grant });
-    expect(joined.closes).toEqual([]);
-    const refresh = handle(joined.state, { t: 'message', id: 'phone', data: '{"v":1,"t":"relay"}' }, 1003, grant);
-    expect(refresh.sends[0]?.message).toMatchObject({ t: 'ice', ice: grant });
-  });
+});
+it('D-119 unknown readings retry at 5, 10, 20 seconds without extending grace', async () => {
+  const source = { bytes: vi.fn<() => Promise<number>>().mockRejectedValue(new Error()) };
+  const meter = new UsageMeter(source, 10, 600000, 1800000, () => undefined);
+  const start = Date.parse('2026-01-01Z');
+  expect(meter.check(start).allowed).toBe(true); await meter.check(start).refresh;
+  expect(meter.snapshot().nextAt).toBe(start + 5000);
+  await meter.check(start + 4999).refresh; expect(source.bytes).toHaveBeenCalledTimes(1);
+  await meter.check(start + 5000).refresh; expect(meter.snapshot().nextAt).toBe(start + 15000);
+  await meter.check(start + 15000).refresh; expect(meter.snapshot().nextAt).toBe(start + 35000);
+  const restored = new UsageMeter(source); restored.restore(meter.snapshot());
+  expect(restored.check(start + 1800001).allowed).toBe(false);
+});
+it('guards late previous-month results and keeps usage monotonic', async () => {
+  let finish: (bytes: number) => void = () => undefined;
+  const source = { bytes: vi.fn<() => Promise<number>>().mockImplementationOnce(() => new Promise(resolve => { finish = resolve; })).mockResolvedValue(12) };
+  const meter = new UsageMeter(source, 10, 1000);
+  const old = meter.check(Date.parse('2026-01-31Z')).refresh;
+  const feb = Date.parse('2026-02-01Z'); await meter.check(feb).refresh;
+  finish(999); await old; expect(meter.snapshot().usage).toBe(12);
+  source.bytes.mockResolvedValue(2); await meter.check(feb + 1000).refresh;
+  expect(meter.snapshot().usage).toBe(12); expect(meter.check(feb + 1001).allowed).toBe(false);
+});
+it('half-configured analytics grants during grace, persists first attempt, then withholds', async () => {
+  const start = Date.parse('2026-01-01Z'); const now = vi.spyOn(Date, 'now').mockReturnValue(start);
+  const tasks: Promise<void>[] = []; const put = vi.fn<() => Promise<void>>().mockResolvedValue();
+  const request = vi.fn<typeof fetch>().mockImplementation(() => Promise.resolve(response()));
+  const provider = createRelay({ TURN_KEY_ID: 'key', TURN_API_TOKEN: 'token', TURN_ACCOUNT_ID: 'account' }, p => { tasks.push(p); }, request, () => undefined,
+    { get: () => Promise.resolve(undefined), put });
+  expect((await provider.grant()).relay).toBe('available'); await Promise.all(tasks);
+  expect(put).toHaveBeenCalledWith(expect.objectContaining({ firstAt: start, nextAt: start + 5000 }));
+  now.mockReturnValue(start + 1800001); expect(await provider.grant()).toMatchObject({ relay: 'limit-reached', ttlS: 60 }); await Promise.all(tasks); now.mockRestore();
+});
+it('default fetch wrappers preserve the Workers receiver for credentials and analytics', async () => {
+  const original = globalThis.fetch;
+  globalThis.fetch = function (this: unknown, input) {
+    if (this !== undefined && this !== globalThis) throw new Error('Illegal invocation');
+    return Promise.resolve((typeof input === 'string' ? input : input instanceof URL ? input.href : input.url).includes('graphql') ? Response.json({ data: { viewer: { accounts: [{ callsTurnUsageAdaptiveGroups: [{ sum: { egressBytes: 1 } }] }] } } }) : response());
+  };
+  try {
+    expect((await new CloudflareTurnProvider('k', 't').grant()).relay).toBe('available');
+    expect(await new CloudflareUsageSource('a', 'k', 't').bytes('start', 'end')).toBe(1);
+  } finally { globalThis.fetch = original; }
 });

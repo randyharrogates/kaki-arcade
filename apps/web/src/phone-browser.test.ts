@@ -31,3 +31,14 @@ it.each([['gone', 404, true], ['bare404', 404, false], ['proxy', 503, false], ['
   expect(createPhoneSeatStore(storage).read()?.seatToken ?? null).toBe(gone ? null : SECRET);
   expect(JSON.stringify(view)).not.toContain(SECRET); phone.stop();
 });
+it('NET-004 browser forwards relay failure before the reconnect error', async () => {
+  const netcode = await import('@kaki/netcode');
+  let transport: Parameters<typeof netcode.createPhoneTransport>[0] | undefined;
+  vi.spyOn(netcode, 'createPhoneTransport').mockImplementation(options => { transport = options; return { peer: null, stop: () => undefined }; });
+  const events: string[] = [];
+  const deps = phoneBrowserDependencies('http://signal');
+  deps.dial({ code: CODE, roomToken: null, onJoined: () => undefined, onPeer: () => undefined, onState: () => undefined, onControl: () => undefined, onHost: () => undefined, onError(code) { events.push(code); } },
+    { unreachable(reason) { events.push(`unreachable:${reason ?? ''}`); }, retryAfter: () => undefined });
+  transport?.onError('relay-limit-reached');
+  expect(events).toEqual(['unreachable:relay-limit-reached', 'relay-limit-reached']);
+});

@@ -1,6 +1,6 @@
 import { decodeOpeningSignal, decodeHostSignal, decodePhoneSignal, MAX_PLAYERS, MAX_SIGNAL_BYTES,
   PROTOCOL_VERSION as v } from '@kaki/protocol';
-import type { AnySignal, IceGrant, SignalErrorCode } from '@kaki/protocol';
+import type { AnySignal, SignalErrorCode } from '@kaki/protocol';
 import { normalizeCode } from './codes';
 import { BURST, consume } from './bucket';
 import type { Bucket } from './bucket';
@@ -54,7 +54,7 @@ export interface Effects {
 export function newRoom(code: string, hostToken: string, now: number): RoomState {
     return { code, hostToken, createdAt: now, emptyAt: now, sockets: [], expired: false, hostOpened: false };
 }
-export function handle(input: RoomState, event: Event, now: number, grant: IceGrant = stunGrant()): Effects {
+export function handle(input: RoomState, event: Event, now: number): Effects {
     const state: RoomState = {
         ...input,
         sockets: input.sockets.map((s) => ({ ...s, bucket: { ...s.bucket } })),
@@ -104,7 +104,7 @@ export function handle(input: RoomState, event: Event, now: number, grant: IceGr
             remove(socket.id);
         }
     }
-    const context: Transition = { state, out, now, send, error, host, phones, remove, grant };
+    const context: Transition = { state, out, now, send, error, host, phones, remove };
     switch (event.t) {
         case 'connect':
             handleConnect(context, event);
@@ -123,7 +123,6 @@ export function handle(input: RoomState, event: Event, now: number, grant: IceGr
     return out;
 }
 interface Transition {
-    grant: IceGrant;
     state: RoomState;
     out: Effects;
     now: number;
@@ -176,7 +175,7 @@ function handleConnect(context: Transition, event: Extract<Event, { t: 'connect'
     });
     if (event.authenticatedHost) {
         send(event.id, { v, t: 'created', code: state.code, hostToken: state.hostToken,
-            reopened: state.hostOpened, ice: context.grant });
+            reopened: state.hostOpened, ice: stunGrant() });
         state.hostOpened = true;
         for (const p of phones()) {
             send(p.id, { v, t: 'host', present: true });
@@ -224,7 +223,7 @@ function handleOpening(
             }
             s.role = 'phone';
             send(s.id, { v, t: 'joined', peer: s.id, roomToken: s.roomToken, hostPresent:
-              !!host(), ice: context.grant });
+              !!host(), ice: stunGrant() });
             const h = host();
             if (h)
                 send(h.id, { v, t: 'peer-joined', peer: s.id });
@@ -247,7 +246,7 @@ function handleEstablished(
                 send(s.id, { v, t: 'pong' });
                 break;
             case 'relay':
-                send(s.id, { v, t: 'ice', ice: context.grant });
+                send(s.id, { v, t: 'ice', ice: stunGrant() });
                 break;
             case 'to-host': {
                 const h = host();

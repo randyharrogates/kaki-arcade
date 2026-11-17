@@ -33,9 +33,9 @@ export async function createHostTransport(options: HostTransportOptions) {
     if (stopped) return;
     if (!pairing) { pending.push(message); return; }
     options.onSignal?.(message);
-    if (message.t === 'created') { ice = message.ice; iceExpiresAt = (ice.ttlS === 0 ? Infinity : options.clock.now() + ice.ttlS * 1000); options.onRoom(message); }
+    if (message.t === 'created') { ice = message.ice; iceExpiresAt = (ice.ttlS === 0 && ice.relay !== 'limit-reached' ? Infinity : options.clock.now() + (ice.ttlS || 60) * 1000); options.onRoom(message); }
     if (message.t === 'ice') {
-      ice = message.ice; iceExpiresAt = (ice.ttlS === 0 ? Infinity : options.clock.now() + ice.ttlS * 1000); finishRefresh();
+      ice = message.ice; iceExpiresAt = (ice.ttlS === 0 && ice.relay !== 'limit-reached' ? Infinity : options.clock.now() + (ice.ttlS || 60) * 1000); finishRefresh();
     }
     if (message.t === 'error' && refreshing) finishRefresh();
     if (message.t === 'peer-joined') messagePeer(message.peer);
@@ -128,12 +128,12 @@ export function createPhoneTransport(options: PhoneTransportOptions) {
     options.onSignal?.(message);
     if (message.t === 'joined') {
       joined = message;
-      iceExpiresAt = message.ice.ttlS === 0 ? Infinity : options.clock.now() + message.ice.ttlS * 1000;
+      iceExpiresAt = message.ice.ttlS === 0 && message.ice.relay !== 'limit-reached' ? Infinity : options.clock.now() + (message.ice.ttlS || 60) * 1000;
       makePeer(message); options.onJoined(message);
     }
     if (message.t === 'ice' && joined) {
       joined = { ...joined, ice: message.ice };
-      iceExpiresAt = message.ice.ttlS === 0 ? Infinity : options.clock.now() + message.ice.ttlS * 1000;
+      iceExpiresAt = message.ice.ttlS === 0 && message.ice.relay !== 'limit-reached' ? Infinity : options.clock.now() + (message.ice.ttlS || 60) * 1000;
       finishRefresh();
     }
     if (message.t === 'error' && refreshing) finishRefresh();

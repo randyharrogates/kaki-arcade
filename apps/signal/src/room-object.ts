@@ -34,9 +34,9 @@ export class RoomObject {
     private readonly tickets = new Map<string, AdmissionTicket>();
     private alarmAt: number | null = null;
     constructor(private readonly ctx: DurableObjectState, private readonly env?: Pick<AdmissionEnv, 'ADMISSION'> & RelayEnv) {
-        this.relay = createRelay(env ?? {}, promise => { ctx.waitUntil(promise); }, fetch, relayLog, {
+        this.relay = createRelay(env ?? {}, promise => { ctx.waitUntil(promise); }, (input, init) => fetch(input, init), relayLog, {
             get: () => ctx.storage.get('relay-usage'),
-            put: value => ctx.storage.put('relay-usage', value),
+            put: async value => { if (this.room && !this.room.expired) await ctx.storage.put('relay-usage', value); },
         });
         ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair(SIGNAL_PING_TEXT, SIGNAL_PONG_TEXT));
     }
@@ -140,10 +140,12 @@ export class RoomObject {
     async alarm(): Promise<void> {
         await this.critical(() => this.apply({ t: 'alarm' }));
     }
+    private readonly deliveries: (() => Promise<void>)[] = [];
     private readonly resolutions: { ticket: AdmissionTicket; operation: Parameters<typeof admission>[2] }[] = [];
     private async critical<T>(callback: () => Promise<T>): Promise<T> {
         try { return await this.ctx.blockConcurrencyWhile(callback); }
         finally {
+            await Promise.all(this.deliveries.splice(0).map(deliver => deliver()));
             const env = this.env;
             const resolutions = this.resolutions.splice(0);
             if (env) for (const { ticket, operation } of resolutions) {
@@ -233,6 +235,16 @@ export class RoomObject {
                 this.alarmAt = result.alarmAt;
             }
         }
+        const sends = effects.flatMap(effect => effect.sends);
+        const needsGrant = sends.some(send => ['created', 'joined', 'ice'].includes(send.message.t));
+        if (needsGrant) this.deliveries.push(async () => {
+            const ice = await this.relay.grant();
+            for (const send of sends) {
+                const socket = live.find(socket => this.attachment(socket).id === send.id);
+                if (!socket || orphaned.has(socket)) continue;
+                try { socket.send(JSON.stringify(['created', 'joined', 'ice'].includes(send.message.t) ? { ...send.message, ice } : send.message)); } catch { /* Closed transport. */ }
+            }
+        });
         for (const socket of live) {
             const id = this.attachment(socket).id;
             if (orphaned.has(socket))
@@ -241,10 +253,8 @@ export class RoomObject {
                 for (const send of effect.sends) {
                     if (send.id === id) {
                         try {
-                            const message = send.message;
-                            if (message.t === 'created' || message.t === 'joined' || message.t === 'ice') {
-                                socket.send(JSON.stringify({ ...message, ice: await this.relay.grant() }));
-                            } else socket.send(JSON.stringify(message));
+                            if (needsGrant) continue;
+                            socket.send(JSON.stringify(send.message));
                         }
                         catch {
                             /* The decoder or close callback handles this case. */

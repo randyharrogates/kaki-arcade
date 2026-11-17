@@ -342,3 +342,29 @@ it.each([799, 801])('C-02 room adapter issues per-join TURN below limit, STUN ab
     expect(request).toHaveBeenCalledTimes(gb > 800 ? 0 : 1);
     expect(phone.closed).toBe(false);
 });
+it('NET-003 fetches once outside the critical section and never restores usage after expiry', async () => {
+    let inCritical = false;
+    let finish: (response: Response) => void = () => undefined;
+    const ctx = new FakeState();
+    const block = ctx.blockConcurrencyWhile.bind(ctx);
+    ctx.blockConcurrencyWhile = callback => block(async () => { inCritical = true; try { return await callback(); } finally { inCritical = false; } });
+    const request = vi.fn(function (this: unknown, input: RequestInfo | URL) {
+        if (this !== undefined && this !== globalThis) throw new Error('Illegal invocation');
+        expect(inCritical).toBe(false);
+        return (typeof input === 'string' ? input : input instanceof URL ? input.href : input.url).includes('graphql') ? new Promise<Response>(resolve => { finish = resolve; })
+            : Promise.resolve(Response.json({ iceServers: [{ urls: ['turn:turn.cloudflare.com:53'], username: 'u', credential: 'c' }] }));
+    });
+    vi.stubGlobal('fetch', request);
+    const room = new RoomObject(ctx as unknown as ConstructorParameters<typeof RoomObject>[0], {
+        TURN_KEY_ID: 'key', TURN_API_TOKEN: 'token', TURN_ACCOUNT_ID: 'account', TURN_ANALYTICS_TOKEN: 'analytics',
+    } as ConstructorParameters<typeof RoomObject>[1]);
+    await room.fetch(new Request('https://room/init?code=BCDF2345', { method: 'POST' }));
+    const saved = ctx.records.get('room') as RoomState;
+    await room.fetch(new Request('https://room/host', { headers: { Upgrade: 'websocket', 'Sec-WebSocket-Protocol': `kaki.v1, kaki.host.${saved.hostToken}` } }));
+    const host = last(ctx.sockets);
+    expect(messages(host)[0]).toMatchObject({ t: 'created', ice: { relay: 'available' } });
+    expect(request).toHaveBeenCalledTimes(2);
+    await room.webSocketMessage(socket(host), '{"v":1,"t":"close-room"}');
+    finish(Response.json({ data: { viewer: { accounts: [{ callsTurnUsageAdaptiveGroups: [{ sum: { egressBytes: 7 } }] }] } } }));
+    await ctx.drain(); expect(ctx.records.size).toBe(0);
+});
