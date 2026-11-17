@@ -4,6 +4,7 @@ import { FakeSocket, FakeState } from './testing/fake';
 import * as roomCore from './core/room';
 import { ABSOLUTE_MS, IDLE_MS, OPENING_MS } from './core/room';
 import type { RoomState } from './core/room';
+import type { IceGrant } from '@kaki/protocol';
 import { SIGNAL_PING_TEXT, SIGNAL_PONG_TEXT } from '@kaki/protocol';
 const NativeResponse = Response;
 beforeEach(() => {
@@ -360,11 +361,66 @@ it('NET-003 fetches once outside the critical section and never restores usage a
     } as ConstructorParameters<typeof RoomObject>[1]);
     await room.fetch(new Request('https://room/init?code=BCDF2345', { method: 'POST' }));
     const saved = ctx.records.get('room') as RoomState;
-    await room.fetch(new Request('https://room/host', { headers: { Upgrade: 'websocket', 'Sec-WebSocket-Protocol': `kaki.v1, kaki.host.${saved.hostToken}` } }));
+    const upgrading = room.fetch(new Request('https://room/host', { headers: { Upgrade: 'websocket', 'Sec-WebSocket-Protocol': `kaki.v1, kaki.host.${saved.hostToken}` } }));
+    await vi.advanceTimersByTimeAsync(2000);
+    await upgrading;
     const host = last(ctx.sockets);
     expect(messages(host)[0]).toMatchObject({ t: 'created', ice: { relay: 'available' } });
     expect(request).toHaveBeenCalledTimes(2);
     await room.webSocketMessage(socket(host), '{"v":1,"t":"close-room"}');
     finish(Response.json({ data: { viewer: { accounts: [{ callsTurnUsageAdaptiveGroups: [{ sum: { egressBytes: 7 } }] }] } } }));
     await ctx.drain(); expect(ctx.records.size).toBe(0);
+});
+
+it.each(['over', 'failed', 'hang'])('D-121 first host created: %s analytics', async mode => {
+    const ctx = new FakeState();
+    vi.stubGlobal('fetch', vi.fn((input: string) => input.includes('graphql')
+        ? mode === 'hang' ? new Promise<Response>(() => undefined) : mode === 'failed' ? Promise.reject(new Error())
+            : Promise.resolve(Response.json({ data: { viewer: { accounts: [{ callsTurnUsageAdaptiveGroups: [{ sum: { egressBytes: 5000e9 } }] }] } } }))
+        : Promise.resolve(Response.json({ iceServers: [{ urls: ['turn:relay:53'], username: 'u', credential: 'c' }] }))));
+    const room = new RoomObject(ctx as unknown as DurableObjectState, { TURN_KEY_ID: 'k', TURN_API_TOKEN: 't', TURN_ACCOUNT_ID: 'a', TURN_ANALYTICS_TOKEN: 't' } as ConstructorParameters<typeof RoomObject>[1]);
+    await room.fetch(new Request('https://room/init?code=BCDF2345', { method: 'POST' }));
+    const saved = ctx.records.get('room') as RoomState;
+    let done = false;
+    const pending = room.fetch(new Request('https://room/host', { headers: { Upgrade: 'websocket', 'Sec-WebSocket-Protocol': `kaki.v1, kaki.host.${saved.hostToken}` } })).then(() => { done = true; });
+    await vi.advanceTimersByTimeAsync(1999);
+    if (mode === 'hang') expect(done).toBe(false);
+    await vi.advanceTimersByTimeAsync(1); await pending;
+    const created = messages(last(ctx.sockets))[0];
+    expect(created).toMatchObject({ t: 'created', ice: { relay: mode === 'over' ? 'limit-reached' : 'available' } });
+    if (mode === 'over') expect(JSON.stringify(created)).not.toContain('turn:relay');
+});
+it.each(['phone-close', 'host-leaves', 'host-drops'])('NET-003 pending join ordering: %s', async mode => {
+    const h = await setup(); const host = await h.host(); const phone = (await h.upgrade()).ws;
+    let finish: () => void = () => undefined;
+    const grant = new Promise<IceGrant>(resolve => { finish = () => { resolve({ servers: [], ttlS: 60, relay: 'available' }); }; });
+    const relay = (h.room as unknown as { relay: { grant(): typeof grant } }).relay;
+    vi.spyOn(relay, 'grant').mockReturnValue(grant);
+    const pending = h.send(phone, { t: 'join', code: 'BCDF2345', roomToken: null });
+    if (mode === 'phone-close') { phone.close(); await h.room.webSocketClose(socket(phone)); }
+    else { host.close(); await h.room.webSocketClose(socket(host)); }
+    if (mode === 'host-drops') {
+        const reconnect = h.host(); finish(); const replacement = await reconnect;
+        replacement.close(); await h.room.webSocketClose(socket(replacement));
+    } else finish();
+    await pending;
+    if (mode === 'phone-close') expect(messages(host).some(m => m.t === 'peer-joined')).toBe(false);
+    else {
+        const presence = messages(phone).filter(m => m.t === 'host' || m.t === 'joined');
+        expect(presence.at(-1)).toMatchObject(mode === 'host-drops' ? { t: 'host', present: false } : { t: 'joined', hostPresent: false });
+    }
+});
+it('NET-003 a host reconnect cancelled during its grant never republishes presence', async () => {
+    const h = await setup(); const host = await h.host(); const phone = (await h.upgrade()).ws;
+    await h.send(phone, { t: 'join', code: 'BCDF2345', roomToken: null });
+    host.close(); await h.room.webSocketClose(socket(host));
+    let finish: () => void = () => undefined;
+    const grant = new Promise<IceGrant>(resolve => { finish = () => { resolve({ servers: [], ttlS: 60, relay: 'available' }); }; });
+    vi.spyOn((h.room as unknown as { relay: { grant(): Promise<IceGrant> } }).relay, 'grant').mockReturnValue(grant);
+    const controller = new AbortController();
+    const pending = h.room.fetch(new Request('https://room/host', { signal: controller.signal, headers: { Upgrade: 'websocket', 'Sec-WebSocket-Protocol': `kaki.v1, kaki.host.${h.saved.hostToken}` } }));
+    await Promise.resolve(); controller.abort(); finish();
+    expect((await pending).status).toBe(400);
+    expect(messages(phone).filter(m => m.t === 'host')).toEqual([{ v: 1, t: 'host', present: false }]);
+    expect(h.ctx.getWebSockets()).toEqual([phone]);
 });

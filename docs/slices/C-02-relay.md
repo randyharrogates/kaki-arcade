@@ -3,8 +3,8 @@
 ## Goal and requirements
 
 NET-003/NET-004: short-lived TURN credentials, monthly usage cut-off and the phone's
-same-Wi-Fi advice. Preserve NET-001/002 and DATA-001/003/005. Round 2 implements
-D-119 as supplied by the integrator; no protocol changes or new relay states.
+same-Wi-Fi advice. Preserve NET-001/002 and DATA-001/003/005. Round 3 implements
+D-121 and D-119 as supplied by the integrator; no protocol changes or new relay states.
 
 ## Built
 
@@ -13,7 +13,9 @@ D-119 as supplied by the integrator; no protocol changes or new relay states.
   validates the result and degrades safely on errors. Fixtures include STUN and port-53 TURN.
   Defaults and RoomObject wrap fetch to preserve the Workers receiver. Requests time out
   after 2.5 s; logs contain only fixed operational text.
-- D-119 permits TURN while usage is unknown, for 30 minutes from the first attempt.
+- D-121 makes the first grant await the first usage reading for at most 2 seconds.
+  An over-limit reading withholds TURN; under-limit, failed or timed-out readings offer it.
+  Thereafter D-119 permits TURN while usage is unknown, for 30 minutes from the first attempt.
   A last good reading permits issuance for 30 minutes from that reading unless its usage
   exceeds the limit. Equality permits TURN. Cache freshness does not extend grace.
   Missing/half-configured analytics follows the same grace policy, then withholds.
@@ -21,18 +23,22 @@ D-119 as supplied by the integrator; no protocol changes or new relay states.
   The attempt sets nextAt; failure does not push it out. Success resets backoff.
   Snapshots include first attempt and retry state so hibernation preserves grace.
   Monthly usage is monotonic; a late previous-month result cannot overwrite this month.
-- All STUN-only grants have a 60 s TTL, including degraded and cut-off grants.
-  The existing `limit-reached` state covers over-limit usage and expired analytics grace.
-  Netcode also refreshes legacy withheld grants with TTL zero, and requests renewal
-  30 s before expiry. A grant is fetched once per apply, after the room transition leaves
-  blockConcurrencyWhile; queued messages retain ordering. Pure handle has no grant parameter.
+- Unconfigured dev grants retain TTL zero. Degraded and withheld grants have a 60 s TTL.
+  Netcode also refreshes legacy withheld grants with TTL zero, 30 s before expiry.
+  The browser host checks renewal every 15 seconds, including with no phones present.
+  Grants for join/relay messages and authenticated host upgrades are fetched before the
+  critical section. apply reconciles current presence and sends synchronously inside it;
+  grants with no remaining recipient are discarded. RoomObject regressions cover a closing
+  phone, departing host and host reconnect/drop during pending grant work.
 - Phone advice is selected only by unreachable('relay-limit-reached'), forwarded by the
   browser adapter before reconnect error handling. Joining with a withheld grant never
   selects it. Negotiation timeout/failure maps only before the control channel ever opens;
   a later failed connection does not blame relay. Exact copy is retained through retry wait:
   **“Join the same Wi-Fi as the big screen.”** No layout or style changes.
 - Usage snapshots are not written after room expiry. Meters remain per room for v1,
-  each querying the same account/key aggregate. A shared meter is a later choice for Randy.
+  each querying the same account/key aggregate. Known limit for Randy: D-121 requires one
+  analytics reading per new room; room creation therefore exposes the account analytics API
+  to a room-rate request load, without shared caching across rooms. A shared meter is a later choice.
 
 ## Configuration
 
@@ -71,11 +77,25 @@ this is an issuance cut-off rather than an exact billing cap.
 
 ## Close-out
 
-Round 1 is commit `8ab7b23` (NET-003/NET-004). Round 2 remains uncommitted: git add/commit could not create the parent repository
-worktree index.lock because that metadata path is outside the writable sandbox. Intended
-commit: `fix(relay): apply D-119 grace and retry policy (NET-003, NET-004; C-02)`. Integrator review and real-service UAT remain required;
+Round 1 is commit `8ab7b23`; round 2 is commit `bae7083` (NET-003/NET-004).
+Round 3 is the current local change. Integrator review and real-service UAT remain required;
 this note does not mark the issue done. No files under uat/evidence were written.
 
-Final round-2 checks: **633 tests passed in 35 files**; build typecheck, ESLint on all
-11 changed TypeScript files, and design lint (325 files) passed. Five mutation runs
-were killed (the four phone paths above plus the onJoined regression).
+Round-3 final checks: **654 tests passed in 35 files** with
+`pnpm exec vitest run apps/signal packages/netcode apps/web`;
+`pnpm exec tsc -b tsconfig.build.json`, ESLint on all 11 changed TypeScript files,
+and `pnpm run lint:design` (325 files) passed. No full verify or network was used.
+
+Eleven individual mutation checks were killed: messagePeer early refresh; created and
+joined legacy withheld TTL zero; success backoff reset; retryMs restore; failure-path
+month guard; phone deadline controlOpened guard; fail() controlOpened guard; immediate
+unreachable publish; seat reset; begin reset. The fail() mutant initially survived the
+connection-state tests; new rejected-SDP regressions kill it for both host and phone.
+After control-open, both roles intentionally close on queued negotiation failure without
+reporting a negotiation/relay-limit error. All mutations were restored before final checks.
+
+Local staging failed: git could not create
+`/Users/randy/projects/personal/web-apps/kaki-arcade/.git/worktrees/C-02/index.lock`
+(Operation not permitted). No round-3 commit was created. Intended commit:
+`fix(relay): gate first grant and preserve signalling order (NET-003, NET-004; C-02)`.
+The integrator must stage and commit these changes in its writable checkout.

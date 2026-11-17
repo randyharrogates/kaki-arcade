@@ -77,7 +77,9 @@ export function browserDependencies(baseUrl: string, transportFactory: typeof cr
       let transport: Awaited<ReturnType<typeof createHostTransport>> | undefined;
       let acknowledgement: { code: string; hostToken: string; reopened: boolean } | undefined;
       let cancelled = false;
-      const stop = (): void => { cancelled = true; transport?.stop(); reject(new Error('cancelled')); };
+      let renewal: unknown;
+      const renew = (): void => { if (cancelled) return; transport?.refreshIceIfExpired(); renewal = clock.schedule(renew, 15000); };
+      const stop = (): void => { cancelled = true; clock.cancel(renewal); transport?.stop(); reject(new Error('cancelled')); };
       registerStop(stop);
       const finish = (): void => {
         if (!transport || !acknowledgement || cancelled) return;
@@ -134,7 +136,7 @@ export function browserDependencies(baseUrl: string, transportFactory: typeof cr
         },
       }).then(result => {
         transport = result;
-        if (cancelled) result.stop(); else finish();
+        if (cancelled) result.stop(); else { renew(); finish(); }
       }, (error: unknown) => { reject(error instanceof Error ? error : new Error('unreachable')); });
     }),
   };

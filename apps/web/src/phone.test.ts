@@ -221,3 +221,15 @@ it('NET-004 joined alone never sets limited advice during another connecting tra
   f.dial.onState('closed'); expect(f.view.state).not.toBe('relay-limit-reached');
   f.clock.advance(1000); expect(f.view.state).not.toBe('relay-limit-reached'); f.phone.stop();
 });
+
+it.each(['grant', 'failure', 'seat', 'begin'])('NET-004 clears stale advice on %s', action => {
+  const f = fixture(); f.phone.join(CODE, 'Fern');
+  f.feedback.unreachable('relay-limit-reached');
+  expect(f.view.state).toBe('relay-limit-reached');
+  if (action === 'grant') f.feedback.grant?.(false);
+  if (action === 'failure') f.feedback.unreachable('negotiation-failed');
+  if (action === 'seat') f.seat();
+  if (action === 'begin') { f.phone.edit(); f.phone.join(CODE, 'Fern'); }
+  f.dial.onState('closed'); f.clock.advance(1000);
+  expect(f.view.state).not.toBe('relay-limit-reached'); f.phone.stop();
+});

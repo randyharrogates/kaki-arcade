@@ -1,4 +1,5 @@
 import { createRelay, stunGrant, relayLog } from './core/relay';
+import type { IceGrant } from '@kaki/protocol';
 import type { RelayEnv, TurnProvider } from './core/relay';
 import { admission } from './admission-object';
 import type { AdmissionEnv, AdmissionTicket } from './admission-object';
@@ -52,6 +53,12 @@ export class RoomObject {
         return this.room;
     }
     async fetch(request: Request): Promise<Response> {
+        // Authenticate before spending a credential request; revalidate inside the lock.
+        const candidate = await this.load();
+        const secret = parseHostSubprotocols((request.headers.get('Sec-WebSocket-Protocol') ?? '').split(',').map(value => value.trim()));
+        const ice = request.headers.get('Upgrade')?.toLowerCase() === 'websocket' &&
+            new URL(request.url).pathname.endsWith('/host') && candidate && secret && equalSecret(secret, candidate.hostToken)
+            ? await this.relay.grant() : undefined;
         return this.critical(async () => {
             const url = new URL(request.url);
             if (request.method === 'POST') {
@@ -97,6 +104,7 @@ export class RoomObject {
             if (!authenticatedHost && openings.length >= MAX_UNIDENTIFIED && !openings.some((s) =>
                 (clientKey !== undefined && s.clientKey === clientKey) || Date.now() - s.openedAt >= 1500))
                 return new Response(null, { status: 429, headers: { 'Retry-After': '1' } });
+            if (request.signal.aborted) return new Response(null, { status: 400 });
             const id = generateToken(random);
             const pair = new WebSocketPair();
             if (ticket) this.tickets.set(id, ticket);
@@ -104,12 +112,17 @@ export class RoomObject {
                 id, role: authenticatedHost ? 'host' : 'opening',
             } satisfies Attachment);
             this.ctx.acceptWebSocket(pair[1]);
-            await this.apply({ t: 'connect', id, roomToken: generateToken(random), authenticatedHost, clientKey });
+            await this.apply({ t: 'connect', id, roomToken: generateToken(random), authenticatedHost, clientKey }, ice);
             return new Response(null, { status: 101, webSocket: pair[0],
                 headers: { 'Sec-WebSocket-Protocol': SIGNAL_SUBPROTOCOL } });
         });
     }
     async webSocketMessage(socket: WebSocket, data: string | ArrayBuffer): Promise<void> {
+        let wantsGrant = false;
+        if (typeof data === 'string') {
+            try { const message = JSON.parse(data) as { t?: string }; wantsGrant = message.t === 'join' || message.t === 'relay'; } catch { /* Core validates. */ }
+        }
+        const ice = wantsGrant ? await this.relay.grant() : undefined;
         await this.critical(async () => {
             const id = this.attachment(socket).id;
             const room = await this.load();
@@ -118,7 +131,7 @@ export class RoomObject {
                 await this.apply({ t: 'alarm' });
                 return;
             }
-            await this.apply({ t: 'message', id, data });
+            await this.apply({ t: 'message', id, data }, ice);
         });
     }
     async webSocketClose(socket: WebSocket): Promise<void> {
@@ -140,12 +153,10 @@ export class RoomObject {
     async alarm(): Promise<void> {
         await this.critical(() => this.apply({ t: 'alarm' }));
     }
-    private readonly deliveries: (() => Promise<void>)[] = [];
     private readonly resolutions: { ticket: AdmissionTicket; operation: Parameters<typeof admission>[2] }[] = [];
     private async critical<T>(callback: () => Promise<T>): Promise<T> {
         try { return await this.ctx.blockConcurrencyWhile(callback); }
         finally {
-            await Promise.all(this.deliveries.splice(0).map(deliver => deliver()));
             const env = this.env;
             const resolutions = this.resolutions.splice(0);
             if (env) for (const { ticket, operation } of resolutions) {
@@ -178,7 +189,7 @@ export class RoomObject {
         }
         this.end(socket);
     }
-    private async apply(event: Event): Promise<void> {
+    private async apply(event: Event, ice?: IceGrant): Promise<void> {
         let room = await this.load();
         const live = this.ctx.getWebSockets();
         if (!room) {
@@ -235,16 +246,6 @@ export class RoomObject {
                 this.alarmAt = result.alarmAt;
             }
         }
-        const sends = effects.flatMap(effect => effect.sends);
-        const needsGrant = sends.some(send => ['created', 'joined', 'ice'].includes(send.message.t));
-        if (needsGrant) this.deliveries.push(async () => {
-            const ice = await this.relay.grant();
-            for (const send of sends) {
-                const socket = live.find(socket => this.attachment(socket).id === send.id);
-                if (!socket || orphaned.has(socket)) continue;
-                try { socket.send(JSON.stringify(['created', 'joined', 'ice'].includes(send.message.t) ? { ...send.message, ice } : send.message)); } catch { /* Closed transport. */ }
-            }
-        });
         for (const socket of live) {
             const id = this.attachment(socket).id;
             if (orphaned.has(socket))
@@ -253,8 +254,7 @@ export class RoomObject {
                 for (const send of effect.sends) {
                     if (send.id === id) {
                         try {
-                            if (needsGrant) continue;
-                            socket.send(JSON.stringify(send.message));
+                            socket.send(JSON.stringify(ice && ['created', 'joined', 'ice'].includes(send.message.t) ? { ...send.message, ice } : send.message));
                         }
                         catch {
                             /* The decoder or close callback handles this case. */

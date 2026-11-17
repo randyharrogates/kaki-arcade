@@ -5,19 +5,20 @@ import type { createHostTransport } from '@kaki/netcode';
 import { browserDependencies, retryAfterDelay } from './browser';
 import type { DialCallbacks } from './host';
 
-afterEach(() => { vi.unstubAllGlobals(); });
+afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); });
 describe('browser error mapping with injected transport (PLAT-009)', () => {
   function fixture() {
     vi.stubGlobal('window', { setTimeout, clearTimeout, location: { origin: 'https://arcade.example' } });
     let options: Parameters<typeof createHostTransport>[0] | undefined;
     const credentials = { code: 'H7KQ9MXR', hostToken: 'private-host-token' };
     const stop = vi.fn();
+    const refresh = vi.fn(() => false);
     const factory = vi.fn<typeof createHostTransport>(input => {
       options = input;
-      return Promise.resolve({ credentials, stop, peers: new Map(), send: () => true, iceExpiresAt: 0, refreshIceIfExpired: () => false, refreshIce: () => false });
+      return Promise.resolve({ credentials, stop, peers: new Map(), send: () => true, iceExpiresAt: 0, refreshIceIfExpired: refresh, refreshIce: () => false });
     });
     const callbacks = { peer: vi.fn(), control: vi.fn(), dropped: vi.fn(), quality: vi.fn(), state: vi.fn(), retryAfter: vi.fn() } satisfies DialCallbacks;
-    return { deps: browserDependencies('', factory), credentials, callbacks, get options() { if (!options) throw new Error('No transport'); return options; } };
+    return { refresh, deps: browserDependencies('', factory), credentials, callbacks, get options() { if (!options) throw new Error('No transport'); return options; } };
   }
   it.each([['not-allowed', 'replaced'], ['room-not-found', 'expired'], ['room-expired', 'expired'], ['socket-unavailable', 'unreachable']])('maps %s to %s during restore', async (error, state) => {
     const f = fixture(); const pending = f.deps.dial(f.credentials, f.callbacks, () => undefined);
@@ -31,6 +32,16 @@ describe('browser error mapping with injected transport (PLAT-009)', () => {
     await pending;
     f.options.onError('socket-unavailable');
     expect(f.callbacks.state).toHaveBeenLastCalledWith('unreachable');
+  });
+  it('NET-003 the app renews host ICE without any peer joining and cancels on stop', async () => {
+    vi.useFakeTimers();
+    const f = fixture(); let stop = (): void => undefined;
+    const pending = f.deps.dial(undefined, f.callbacks, next => { stop = next; });
+    f.options.onRoom({ v: 1, t: 'created', ...f.credentials, reopened: false, ice: { servers: [], ttlS: 60, relay: 'available' } });
+    await pending;
+    expect(f.refresh).toHaveBeenCalledTimes(1);
+    await vi.advanceTimersByTimeAsync(30000); expect(f.refresh).toHaveBeenCalledTimes(3);
+    stop(); await vi.advanceTimersByTimeAsync(30000); expect(f.refresh).toHaveBeenCalledTimes(3);
   });
   it('preserves a creation 429 Retry-After for the host retry scheduler', async () => {
     const f = fixture(); vi.stubGlobal('fetch', vi.fn(() => Promise.resolve(new Response('', { status: 429, headers: { 'Retry-After': '120' } }))));

@@ -9,7 +9,7 @@ export const relayLog: RelayLog = message => {
   console.warn(message);
 };
 export const stunGrant = (relay: IceGrant['relay'] = 'off'): IceGrant => ({
-  servers: [{ urls: ['stun:stun.cloudflare.com:3478'], username: null, credential: null }], ttlS: 60, relay,
+  servers: [{ urls: ['stun:stun.cloudflare.com:3478'], username: null, credential: null }], ttlS: relay === 'off' ? 0 : 60, relay,
 });
 export interface RelayEnv {
   TURN_KEY_ID?: string;
@@ -52,7 +52,7 @@ export class CloudflareTurnProvider implements TurnProvider {
       const checked = decodeToPhoneSignal(JSON.stringify({ v: 1, t: 'ice', ice }));
       if (!checked.ok || !turn.length || turn.some(server => !server.username || !server.credential)) throw new Error();
       return ice;
-    } catch { this.log('TURN credential request failed; using STUN only'); return stunGrant(); }
+    } catch { this.log('TURN credential request failed; using STUN only'); return { ...stunGrant(), ttlS: 60 }; }
   }
 }
 export class CloudflareUsageSource implements UsageSource {
@@ -78,7 +78,7 @@ export class CloudflareUsageSource implements UsageSource {
     return total;
   }
 }
-/** Stale-while-revalidate: joins never await analytics. D-119 allows unknown usage during grace. */
+/** D-119 stale-while-revalidate, after the D-121 first-reading gate. */
 export interface UsageSnapshot { month: string; usage: number; goodAt: number | null; nextAt: number; firstAt?: number | undefined; retryMs?: number }
 export class UsageMeter {
   private month = '';
@@ -126,10 +126,17 @@ export function createRelay(env: RelayEnv, waitUntil: (promise: Promise<void>) =
   const meter = new UsageMeter(source, number(env.TURN_LIMIT_GB, 800) * 1e9,
     Math.max(1000, number(env.TURN_USAGE_CACHE_S, 600) * 1000), number(env.TURN_USAGE_GRACE_S, 1800) * 1000, log);
   const loaded = storage?.get().then(value => { meter.restore(value); }).catch(() => { log('TURN usage cache unavailable'); });
+  let first: Promise<void> | undefined;
   return { async grant() {
     await loaded;
-    const status = meter.check(Date.now());
+    let status = meter.check(Date.now());
     if (status.refresh) waitUntil(status.refresh.then(async () => { if (storage) await storage.put(meter.snapshot()); }).catch(() => { log('TURN usage cache unavailable'); }));
+    first ??= new Promise<void>(resolve => {
+      const timer = setTimeout(resolve, 2000);
+      void Promise.resolve(status.refresh).then(() => { clearTimeout(timer); resolve(); });
+    });
+    await first;
+    status = meter.check(Date.now());
     return status.allowed ? provider.grant() : stunGrant('limit-reached');
   } };
 }

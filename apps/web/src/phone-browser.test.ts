@@ -42,3 +42,13 @@ it('NET-004 browser forwards relay failure before the reconnect error', async ()
   transport?.onError('relay-limit-reached');
   expect(events).toEqual(['unreachable:relay-limit-reached', 'relay-limit-reached']);
 });
+it('NET-004 browser forwards later grants so stale same-Wi-Fi advice clears', async () => {
+  const netcode = await import('@kaki/netcode');
+  let transport: Parameters<typeof netcode.createPhoneTransport>[0] | undefined;
+  vi.spyOn(netcode, 'createPhoneTransport').mockImplementation(options => { transport = options; return { peer: null, stop: () => undefined }; });
+  const grant = vi.fn();
+  phoneBrowserDependencies('http://signal').dial({ code: CODE, roomToken: null, onJoined: () => undefined, onPeer: () => undefined, onState: () => undefined, onControl: () => undefined, onHost: () => undefined, onError: () => undefined },
+    { unreachable: () => undefined, retryAfter: () => undefined, grant });
+  for (const relay of ['limit-reached', 'available', 'off'] as const) transport?.onSignal?.({ v: 1, t: 'ice', ice: { servers: [], ttlS: 60, relay } });
+  expect(grant.mock.calls).toEqual([[true], [false], [false]]);
+});

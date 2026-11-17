@@ -54,7 +54,7 @@ export function phoneView(state: PhoneState, input: Partial<Pick<PhoneView, 'cod
 }
 export interface PhoneDependencies {
   clock: ReconnectClock; storage: ReconnectStorage;
-  dial(options: PhoneReconnectDial, feedback: { unreachable(reason?: string): void; retryAfter(ms: number): void }): { stop(): void };
+  dial(options: PhoneReconnectDial, feedback: { unreachable(reason?: string): void; retryAfter(ms: number): void; grant?(limited: boolean): void }): { stop(): void };
   lifecycle?: PhoneReconnectOptions['lifecycle'];
 }
 /** Credentials remain in C-05's closure/store; the view contains only public seat details. */
@@ -106,13 +106,14 @@ export function createPhone(deps: PhoneDependencies, codeQuery: string | null, c
         let cancelled = false; let link: { stop(): void } | undefined; let timer: unknown;
         const start = (): void => {
           if (cancelled || current !== generation) return;
-          link = deps.dial({ ...options, onJoined(joined) { options.onJoined(joined); }, onPeer(next) { peer = next; options.onPeer(next); } }, {
+          link = deps.dial({ ...options, onJoined(joined) { if (joined.ice.relay !== 'limit-reached') relayLimited = false; options.onJoined(joined); }, onError(reason) { if (reason !== 'relay-limit-reached') relayLimited = false; options.onError(reason); }, onPeer(next) { peer = next; options.onPeer(next); } }, {
             unreachable(reason) {
               if (cancelled || current !== generation) return;
               unavailable = true; relayLimited = reason === 'relay-limit-reached';
               allowedAt = Math.max(allowedAt, deps.clock.now() + Math.min(30000, 1000 * 2 ** Math.min(failures++, 5)));
               publish(reason === 'relay-limit-reached' ? 'relay-limit-reached' : 'unreachable');
             },
+            grant(limited) { if (!limited && current === generation && !cancelled) relayLimited = false; },
             retryAfter(ms) { if (cancelled || current !== generation) return; if (Number.isFinite(ms) && ms > 0) allowedAt = Math.max(allowedAt, deps.clock.now() + Math.min(30000, ms)); },
           });
         };

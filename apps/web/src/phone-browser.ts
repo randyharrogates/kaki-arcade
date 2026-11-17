@@ -28,7 +28,7 @@ export function phoneBrowserDependencies(baseUrl: string): PhoneDependencies {
         onError: code => { if (code === 'relay-limit-reached') feedback.unreachable(code); options.onError(code); },
         onControl: message => { options.onControl(message); },
         onLink: () => undefined,
-        onSignal: message => { if (message.t === 'host') options.onHost(message.present); },
+        onSignal: message => { if (message.t === 'joined' || message.t === 'ice') feedback.grant?.(message.ice.relay === 'limit-reached'); if (message.t === 'host') options.onHost(message.present); },
       });
     },
   };

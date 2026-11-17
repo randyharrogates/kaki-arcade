@@ -17,8 +17,8 @@ describe('C-02 TURN provider', () => {
       if (kind === 'throw') return Promise.reject(new Error('private-token short-secret'));
       return Promise.resolve(kind === 'http' ? new Response('private-token', { status: 403 }) : kind === 'json' ? new Response('bad json') : Response.json({ iceServers: [] }));
     });
-    const log = vi.fn(); expect(await new CloudflareTurnProvider('key', 'private-token', 60, request, log).grant()).toEqual(stunGrant());
-    expect(stunGrant().ttlS).toBe(60);
+    const log = vi.fn(); expect(await new CloudflareTurnProvider('key', 'private-token', 60, request, log).grant()).toEqual({ ...stunGrant(), ttlS: 60 });
+    expect(stunGrant().ttlS).toBe(0);
     expect(JSON.stringify(log.mock.calls)).not.toMatch(/private-token|short-secret/);
   });
   it('unconfigured dev logs once and never calls fetch', async () => {
@@ -101,4 +101,26 @@ it('default fetch wrappers preserve the Workers receiver for credentials and ana
     expect((await new CloudflareTurnProvider('k', 't').grant()).relay).toBe('available');
     expect(await new CloudflareUsageSource('a', 'k', 't').bytes('start', 'end')).toBe(1);
   } finally { globalThis.fetch = original; }
+});
+
+it('D-119 restores retryMs and resets it to five seconds after success', async () => {
+  const source = { bytes: vi.fn<() => Promise<number>>().mockRejectedValue(new Error()) };
+  const meter = new UsageMeter(source, 10, 100000, 1800000, () => undefined);
+  const start = Date.parse('2026-01-01Z');
+  await meter.check(start).refresh; await meter.check(start + 5000).refresh;
+  const restored = new UsageMeter(source, 10, 100000, 1800000, () => undefined); restored.restore(meter.snapshot());
+  await restored.check(start + 15000).refresh;
+  expect(restored.snapshot().nextAt).toBe(start + 35000);
+  source.bytes.mockResolvedValue(1); await restored.check(start + 35000).refresh;
+  expect(restored.snapshot().retryMs).toBe(5000);
+  source.bytes.mockRejectedValue(new Error()); await restored.check(start + 135000).refresh;
+  expect(restored.snapshot().nextAt).toBe(start + 140000);
+});
+it('D-119 a late previous-month failure cannot increase this month retry', async () => {
+  let reject: () => void = () => undefined;
+  const source = { bytes: vi.fn<() => Promise<number>>().mockImplementationOnce(() => new Promise((_, fail) => { reject = () => { fail(new Error()); }; })).mockResolvedValue(1) };
+  const meter = new UsageMeter(source, 10, 100000, 1800000, () => undefined);
+  const old = meter.check(Date.parse('2026-01-31Z')).refresh;
+  await meter.check(Date.parse('2026-02-01Z')).refresh;
+  reject(); await old; expect(meter.snapshot().retryMs).toBe(5000);
 });
