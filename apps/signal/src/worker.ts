@@ -1,3 +1,4 @@
+import type { RelayEnv } from './core/relay';
 import { clientNetworks } from './core/address';
 import { generateCode, normalizeCode } from './core/codes';
 import { allowedOrigin } from './core/http';
@@ -6,7 +7,7 @@ import { ROTATION_MS } from './core/admission';
 import type { AdmissionEnv } from './admission-object';
 export { AdmissionObject } from './admission-object';
 export { RoomObject } from './room-object';
-interface Env extends AdmissionEnv {
+interface Env extends AdmissionEnv, RelayEnv {
     ROOMS: DurableObjectNamespace;
     ALLOWED_ORIGINS?: string;
     EDGE_LIMIT?: { limit(options: { key: string }): Promise<{ success: boolean }> };

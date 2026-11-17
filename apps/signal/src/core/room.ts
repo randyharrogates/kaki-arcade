@@ -8,10 +8,7 @@ export const IDLE_MS = 10 * 60 * 1000;
 export const OPENING_MS = 3000;
 export const MAX_UNIDENTIFIED = 16;
 export const ABSOLUTE_MS = 12 * 60 * 60 * 1000;
-// C-02 replaces this grant provider; no credentials or usage accounting here.
-export function iceGrant(): IceGrant {
-    return { servers: [], ttlS: 0, relay: 'off' };
-}
+import { stunGrant } from './relay';
 export interface SocketState {
     id: string;
     role: 'opening' | 'host' | 'phone';
@@ -57,7 +54,7 @@ export interface Effects {
 export function newRoom(code: string, hostToken: string, now: number): RoomState {
     return { code, hostToken, createdAt: now, emptyAt: now, sockets: [], expired: false, hostOpened: false };
 }
-export function handle(input: RoomState, event: Event, now: number): Effects {
+export function handle(input: RoomState, event: Event, now: number, grant: IceGrant = stunGrant()): Effects {
     const state: RoomState = {
         ...input,
         sockets: input.sockets.map((s) => ({ ...s, bucket: { ...s.bucket } })),
@@ -107,7 +104,7 @@ export function handle(input: RoomState, event: Event, now: number): Effects {
             remove(socket.id);
         }
     }
-    const context: Transition = { state, out, now, send, error, host, phones, remove };
+    const context: Transition = { state, out, now, send, error, host, phones, remove, grant };
     switch (event.t) {
         case 'connect':
             handleConnect(context, event);
@@ -126,6 +123,7 @@ export function handle(input: RoomState, event: Event, now: number): Effects {
     return out;
 }
 interface Transition {
+    grant: IceGrant;
     state: RoomState;
     out: Effects;
     now: number;
@@ -178,7 +176,7 @@ function handleConnect(context: Transition, event: Extract<Event, { t: 'connect'
     });
     if (event.authenticatedHost) {
         send(event.id, { v, t: 'created', code: state.code, hostToken: state.hostToken,
-            reopened: state.hostOpened, ice: iceGrant() });
+            reopened: state.hostOpened, ice: context.grant });
         state.hostOpened = true;
         for (const p of phones()) {
             send(p.id, { v, t: 'host', present: true });
@@ -226,7 +224,7 @@ function handleOpening(
             }
             s.role = 'phone';
             send(s.id, { v, t: 'joined', peer: s.id, roomToken: s.roomToken, hostPresent:
-              !!host(), ice: iceGrant() });
+              !!host(), ice: context.grant });
             const h = host();
             if (h)
                 send(h.id, { v, t: 'peer-joined', peer: s.id });
@@ -249,7 +247,7 @@ function handleEstablished(
                 send(s.id, { v, t: 'pong' });
                 break;
             case 'relay':
-                send(s.id, { v, t: 'ice', ice: iceGrant() });
+                send(s.id, { v, t: 'ice', ice: context.grant });
                 break;
             case 'to-host': {
                 const h = host();

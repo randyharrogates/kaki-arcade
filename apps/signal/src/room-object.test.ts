@@ -318,3 +318,27 @@ it('PLAT-009 expired probes carry the authoritative gone header', async () => {
     expect(response.status).toBe(404);
     expect(response.headers.get('X-Kaki-Room')).toBe('gone');
 });
+
+it.each([799, 801])('C-02 room adapter issues per-join TURN below limit, STUN above (%i GB)', async gb => {
+    const request = vi.fn<typeof fetch>().mockResolvedValue(Response.json({ iceServers: [
+        { urls: ['turn:turn.cloudflare.com:3478'], username: 'short-user', credential: 'short-credential' },
+    ] }));
+    vi.stubGlobal('fetch', request);
+    const ctx = new FakeState();
+    const room = new RoomObject(ctx as unknown as ConstructorParameters<typeof RoomObject>[0], {
+        TURN_KEY_ID: 'key', TURN_API_TOKEN: 'token',
+    } as ConstructorParameters<typeof RoomObject>[1]);
+    await room.fetch(new Request('https://room/init?code=BCDF2345', { method: 'POST' }));
+    // Seed the persisted analytics cache, as after a successful background reading.
+    // Recreate the object to exercise restoration after hibernation.
+    ctx.records.set('relay-usage', { month: '1970-01-01T00:00:00.000Z', usage: gb * 1e9, goodAt: 0, nextAt: 600000 });
+    const restored = new RoomObject(ctx as unknown as ConstructorParameters<typeof RoomObject>[0], {
+        TURN_KEY_ID: 'key', TURN_API_TOKEN: 'token',
+    } as ConstructorParameters<typeof RoomObject>[1]);
+    await restored.fetch(new Request('https://room/rooms/BCDF2345/phone', { headers: { Upgrade: 'websocket', 'Sec-WebSocket-Protocol': 'kaki.v1' } }));
+    const phone = last(ctx.sockets);
+    await restored.webSocketMessage(socket(phone), JSON.stringify({ v: 1, t: 'join', code: 'BCDF2345', roomToken: null }));
+    expect(messages(phone).find(m => m.t === 'joined')).toMatchObject({ ice: { relay: gb > 800 ? 'limit-reached' : 'available' } });
+    expect(request).toHaveBeenCalledTimes(gb > 800 ? 0 : 1);
+    expect(phone.closed).toBe(false);
+});

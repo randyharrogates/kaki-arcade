@@ -440,7 +440,7 @@ describe('round 2: new code under new faults', () => {
     expect(server.log.filter((m) => m.t === 'ice').length - before).toBe(ttlS ? 1 : 0);
     expect(host.iceExpiresAt).toBe(Infinity); host.stop();
   });
-  it.each([0, 1])('V12 phone refreshes expired ICE before accepting its first offer, ttl %i', async (ttlS) => {
+  it.each([0, 1, 40])('V12 phone refreshes ICE before expiry when accepting its first offer, ttl %i', async (ttlS) => {
     const clock = new Clock(); const server = new RealServer(clock); const configs: IceConfigurationLike[] = [];
     const phone = createPhoneTransport({ ...base(clock), code: CODE,
       socket: (url, protocols) => {

@@ -25,6 +25,7 @@ export function phoneBrowserDependencies(baseUrl: string): PhoneDependencies {
           feedback.retryAfter(retryAfterMs);
           return { status: response.status, gone: response.headers.get('X-Kaki-Room') === 'gone', retryAfterMs };
         },
+        onError: code => { if (code === 'relay-limit-reached') feedback.unreachable(code); options.onError(code); },
         onControl: message => { options.onControl(message); },
         onLink: () => undefined,
         onSignal: message => { if (message.t === 'host') options.onHost(message.present); },

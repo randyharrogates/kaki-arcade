@@ -46,7 +46,7 @@ export async function createHostTransport(options: HostTransportOptions) {
     }
   }
   function messagePeer(peerId: string, useExisting = false): void {
-    if (!useExisting && options.clock.now() >= iceExpiresAt) {
+    if (!useExisting && options.clock.now() >= iceExpiresAt - 30000) {
       waitingPeers.add(peerId);
       if (!refreshing) { refreshing = true; refreshTimer = options.clock.schedule(finishRefresh, 3000); pairing?.send({ v, t: 'relay' }); }
       return;
@@ -78,7 +78,7 @@ export async function createHostTransport(options: HostTransportOptions) {
     credentials: result.credentials,
     send(message: HostSignal): boolean { return result.send(message); },
     get iceExpiresAt(): number { return iceExpiresAt; },
-    refreshIceIfExpired(): boolean { return options.clock.now() >= iceExpiresAt && result.send({ v, t: 'relay' }); },
+    refreshIceIfExpired(): boolean { return options.clock.now() >= iceExpiresAt - 30000 && result.send({ v, t: 'relay' }); },
     refreshIce(): boolean { return result.send({ v, t: 'relay' }); },
     peers: peers as ReadonlyMap<string, Peer>,
     stop(): void {
@@ -138,7 +138,7 @@ export function createPhoneTransport(options: PhoneTransportOptions) {
     }
     if (message.t === 'error' && refreshing) finishRefresh();
     if (message.t === 'from-host') {
-      if (refreshing || (!useExisting && message.step.kind === 'offer' && options.clock.now() >= iceExpiresAt)) {
+      if (refreshing || (!useExisting && message.step.kind === 'offer' && options.clock.now() >= iceExpiresAt - 30000)) {
         awaitingIce.push(message);
         if (!refreshing) { refreshing = true; refreshTimer = options.clock.schedule(finishRefresh, 3000); pairing.send({ v, t: 'relay' }); }
         return;

@@ -1,9 +1,11 @@
+import { createRelay, stunGrant, relayLog } from './core/relay';
+import type { RelayEnv, TurnProvider } from './core/relay';
 import { admission } from './admission-object';
 import type { AdmissionEnv, AdmissionTicket } from './admission-object';
 import { encodeSignal, parseHostSubprotocols, PROTOCOL_VERSION, SIGNAL_PING_TEXT, SIGNAL_PONG_TEXT, SIGNAL_SUBPROTOCOL, } from '@kaki/protocol';
 import { generateToken } from './core/codes';
 import { BURST } from './core/bucket';
-import { handle, iceGrant, newRoom, MAX_UNIDENTIFIED, equalSecret } from './core/room';
+import { handle, newRoom, MAX_UNIDENTIFIED, equalSecret } from './core/room';
 import type { SignalErrorCode } from '@kaki/protocol';
 import type { Event, RoomState, SocketState } from './core/room';
 const random = (n: number): Uint8Array => crypto.getRandomValues(new Uint8Array(n));
@@ -27,10 +29,15 @@ function stored(room: RoomState): StoredRoom {
     };
 }
 export class RoomObject {
+    private readonly relay: TurnProvider;
     private room: RoomState | null | undefined;
     private readonly tickets = new Map<string, AdmissionTicket>();
     private alarmAt: number | null = null;
-    constructor(private readonly ctx: DurableObjectState, private readonly env?: Pick<AdmissionEnv, 'ADMISSION'>) {
+    constructor(private readonly ctx: DurableObjectState, private readonly env?: Pick<AdmissionEnv, 'ADMISSION'> & RelayEnv) {
+        this.relay = createRelay(env ?? {}, promise => { ctx.waitUntil(promise); }, fetch, relayLog, {
+            get: () => ctx.storage.get('relay-usage'),
+            put: value => ctx.storage.put('relay-usage', value),
+        });
         ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair(SIGNAL_PING_TEXT, SIGNAL_PONG_TEXT));
     }
     private async load(): Promise<RoomState | null> {
@@ -63,7 +70,7 @@ export class RoomObject {
                     code,
                     hostToken: room.hostToken,
                     reopened: false,
-                    ice: iceGrant(),
+                    ice: stunGrant(),
                 });
             }
             await this.apply({ t: 'alarm' });
@@ -234,7 +241,10 @@ export class RoomObject {
                 for (const send of effect.sends) {
                     if (send.id === id) {
                         try {
-                            socket.send(JSON.stringify(send.message));
+                            const message = send.message;
+                            if (message.t === 'created' || message.t === 'joined' || message.t === 'ice') {
+                                socket.send(JSON.stringify({ ...message, ice: await this.relay.grant() }));
+                            } else socket.send(JSON.stringify(message));
                         }
                         catch {
                             /* The decoder or close callback handles this case. */

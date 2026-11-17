@@ -27,6 +27,7 @@ export const phoneCopy = {
   'room-full': ['This room is full', 'All 8 seats are taken. Try another room.'],
   'room-not-found': ['Room not found', 'Check the code on the TV and try again.'],
   'room-gone': ['This room has closed', 'Ask the host for a new room code.'],
+  'relay-limit-reached': ['Can’t connect to the big screen', 'Join the same Wi-Fi as the big screen.'],
   unreachable: ['Can’t reach the room', 'We’ll keep trying.'],
   'host-disconnected': ['Host disconnected', 'We’ll rejoin your seat when the host returns.'],
   replaced: ['You’re connected in another tab', 'Use that tab to stay in your seat.'],
@@ -53,7 +54,7 @@ export function phoneView(state: PhoneState, input: Partial<Pick<PhoneView, 'cod
 }
 export interface PhoneDependencies {
   clock: ReconnectClock; storage: ReconnectStorage;
-  dial(options: PhoneReconnectDial, feedback: { unreachable(): void; retryAfter(ms: number): void }): { stop(): void };
+  dial(options: PhoneReconnectDial, feedback: { unreachable(reason?: string): void; retryAfter(ms: number): void }): { stop(): void };
   lifecycle?: PhoneReconnectOptions['lifecycle'];
 }
 /** Credentials remain in C-05's closure/store; the view contains only public seat details. */
@@ -68,6 +69,7 @@ export function createPhone(deps: PhoneDependencies, codeQuery: string | null, c
   let requestedName = '';
   let everSeated = false;
   let unavailable = false;
+  let relayLimited = false;
   let naming = false;
   let peer: { sendPhone(message: PhoneMessage): boolean } | undefined;
   function publish(state: PhoneState, input: Partial<PhoneView> = {}): void {
@@ -78,7 +80,7 @@ export function createPhone(deps: PhoneDependencies, codeQuery: string | null, c
   }
   function message(message: HostMessage): void {
     if (message.t === 'seat') {
-      naming = false; everSeated = true; failures = 0; allowedAt = 0; unavailable = false;
+      naming = false; everSeated = true; failures = 0; allowedAt = 0; unavailable = false; relayLimited = false;
       const notice = message.nameReplaced ? 'Your name was changed by the room.' : !message.resumed && message.name !== requestedName ? 'Name taken. The room added a number to your name.' : '';
       publish(message.nameReplaced ? 'name-replaced' : notice ? 'name-taken' : 'lobby', { seat: message.seat, colour: `var(--ka-seat-${String(message.colour + 1)})`, name: message.name, notice });
     } else if (message.t === 'picker-state') publish(view.state, { picker: message });
@@ -90,32 +92,32 @@ export function createPhone(deps: PhoneDependencies, codeQuery: string | null, c
   }
   function begin(code: string, name: string | null, restoring: boolean): void {
     generation++; driver?.stop(); naming = false; peer = undefined; const current = generation;
-    requestedName = name ?? ''; unavailable = false;
+    requestedName = name ?? ''; unavailable = false; relayLimited = false;
     publish('connecting', { code, ...(restoring ? {} : { phase: 'lobby', name: name ?? '', seat: null, colour: '', leader: false, notice: '' }) });
     const created = createPhoneReconnect({ store, clock: deps.clock, attemptDelayMs: () => allowedAt - deps.clock.now(), initial: { code, nickname: name },
       ...(deps.lifecycle ? { lifecycle: deps.lifecycle } : {}),
       state(state: PhoneReconnectState) {
         if (current !== generation) return;
         if (state === 'back-in-seat') { if (view.seat !== null) publish('lobby'); return; } // Seat message supplies the public identity.
-        const mapped = state === 'connecting' && unavailable ? 'unreachable' : state === 'connecting' && everSeated ? 'host-disconnected' : state === 'room-gone' && !everSeated ? 'room-not-found' : state;
+        const mapped = state === 'connecting' && relayLimited ? 'relay-limit-reached' : state === 'connecting' && unavailable ? 'unreachable' : state === 'connecting' && everSeated ? 'host-disconnected' : state === 'room-gone' && !everSeated ? 'room-not-found' : state;
         publish(mapped, state === 'left' ? { seat: null, colour: '', leader: false } : {});
       }, message: input => { if (current === generation) message(input); },
       dial(options) {
         let cancelled = false; let link: { stop(): void } | undefined; let timer: unknown;
         const start = (): void => {
           if (cancelled || current !== generation) return;
-          link = deps.dial({ ...options, onPeer(next) { peer = next; options.onPeer(next); } }, {
-            unreachable() {
+          link = deps.dial({ ...options, onJoined(joined) { relayLimited = joined.ice.relay === 'limit-reached'; options.onJoined(joined); }, onPeer(next) { peer = next; options.onPeer(next); } }, {
+            unreachable(reason) {
               if (cancelled || current !== generation) return;
-              unavailable = true;
+              unavailable = true; relayLimited = reason === 'relay-limit-reached';
               allowedAt = Math.max(allowedAt, deps.clock.now() + Math.min(30000, 1000 * 2 ** Math.min(failures++, 5)));
-              publish('unreachable');
+              publish(reason === 'relay-limit-reached' ? 'relay-limit-reached' : 'unreachable');
             },
             retryAfter(ms) { if (cancelled || current !== generation) return; if (Number.isFinite(ms) && ms > 0) allowedAt = Math.max(allowedAt, deps.clock.now() + Math.min(30000, ms)); },
           });
         };
         const wait = allowedAt - deps.clock.now();
-        if (wait > 0) { publish('unreachable'); timer = deps.clock.schedule(start, wait); } else start();
+        if (wait > 0) { publish(relayLimited ? 'relay-limit-reached' : 'unreachable'); timer = deps.clock.schedule(start, wait); } else start();
         return { stop() { cancelled = true; deps.clock.cancel(timer); link?.stop(); } };
       },
     });
