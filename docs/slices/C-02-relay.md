@@ -78,7 +78,8 @@ this is an issuance cut-off rather than an exact billing cap.
 ## Close-out
 
 Round 1 is commit `8ab7b23`; round 2 is commit `bae7083` (NET-003/NET-004).
-Round 3 is the current local change. Integrator review and real-service UAT remain required;
+Round 3 was committed as `10b9fbd`. Round 4 addresses the two new must-fixes and
+the four should-fixes from its NOT CLEAN review. Integrator review and real-service UAT remain required;
 this note does not mark the issue done. No files under uat/evidence were written.
 
 Round-3 final checks: **654 tests passed in 35 files** with
@@ -96,6 +97,36 @@ reporting a negotiation/relay-limit error. All mutations were restored before fi
 
 Local staging failed: git could not create
 `/Users/randy/projects/personal/web-apps/kaki-arcade/.git/worktrees/C-02/index.lock`
-(Operation not permitted). No round-3 commit was created. Intended commit:
+(Operation not permitted). That attempt created no round-3 commit; the integrator subsequently committed it as `10b9fbd`. Intended commit:
 `fix(relay): gate first grant and preserve signalling order (NET-003, NET-004; C-02)`.
 The integrator must stage and commit these changes in its writable checkout.
+
+
+## Round 4 — NET-003, NET-004, DATA-005
+
+- Credential work now follows a dry run of the core validation, role checks, room
+  admission and rate bucket. The adapter reserves that token and the final transition
+  does not charge it again. Invalid/wrong-role messages request no credentials;
+  1,000 concurrent joins or renewals share at most one in-flight grant per socket.
+  No recent-grant room cache was added; each new grant still checks the usage meter.
+- D-121 waits only if the restored meter has neither firstAt nor goodAt. Restored
+  stale snapshots with hanging analytics return immediately, including failed-only history.
+- Host relay regressions assert the exact provider grant for available and withheld ICE.
+- The onJoined reset, onError reset and renewal-cancel mutants each fail their regression.
+  The browser fixture now models numeric browser timer handles so cancellation is observable.
+- Join credential waits are capped at 500 ms and shortened to leave 50 ms before the
+  opening deadline. Slow requests fall back to STUN with TTL 60 s for later refresh;
+  pending grants remain shared until settled. A join arriving at 2.4 s completes by 2.9 s.
+- No protocol contract, shared tracker, dependency, deployment or network operation changed.
+
+Round-4 checks: **666 tests passed in 35 files** with
+`VITEST_MAX_WORKERS=2 pnpm exec vitest run apps/signal packages/netcode apps/web --exclude '**/*.dom.test.ts'`.
+`pnpm exec tsc -b tsconfig.build.json`, ESLint on the seven changed TypeScript files,
+and `git diff --check` passed. No full verify was run. Local test and mutation logs
+are saved under `uat/evidence/C-02-relay/round-4/`. Integrator review and the real-service
+checks in Requests remain outstanding; this round does not mark the issue done.
+
+Round-4 staging was blocked: git could not create the parent repository's
+`.git/worktrees/C-02/index.lock` (Operation not permitted). No round-4 commit was
+created. The integrator must stage and commit the changes; intended commit:
+`fix(relay): validate before credentials and preserve restored meter gate (NET-003, NET-004, DATA-005; C-02)`.

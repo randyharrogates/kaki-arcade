@@ -124,3 +124,20 @@ it('D-119 a late previous-month failure cannot increase this month retry', async
   await meter.check(Date.parse('2026-02-01Z')).refresh;
   reject(); await old; expect(meter.snapshot().retryMs).toBe(5000);
 });
+
+it.each([true, false])('D-121 restored attempted meter skips wait with hanging stale analytics (good=%s)', async good => {
+  vi.useFakeTimers();
+  try {
+    const now = Date.UTC(2026, 10, 17); vi.setSystemTime(now);
+    const request = vi.fn<typeof fetch>(input => (typeof input === 'string' ? input : input instanceof URL ? input.href : input.url).includes('graphql') ? new Promise(() => undefined) : Promise.resolve(response()));
+    const relay = createRelay({ TURN_KEY_ID: 'k', TURN_API_TOKEN: 't', TURN_ACCOUNT_ID: 'a', TURN_ANALYTICS_TOKEN: 't' }, () => undefined, request, () => undefined, {
+      get: () => Promise.resolve({ month: '2026-11-01T00:00:00.000Z', usage: 0, goodAt: good ? now - 700000 : null, firstAt: now - 700000, nextAt: now - 1 }),
+      put: () => Promise.resolve(),
+    });
+    let done = false;
+    const pending = relay.grant().then(grant => { done = true; return grant; });
+    await vi.advanceTimersByTimeAsync(0);
+    expect(done).toBe(true); expect((await pending).relay).toBe('available');
+    expect(request).toHaveBeenCalledTimes(2);
+  } finally { vi.useRealTimers(); }
+});

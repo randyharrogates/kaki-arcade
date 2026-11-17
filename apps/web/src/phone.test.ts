@@ -222,10 +222,12 @@ it('NET-004 joined alone never sets limited advice during another connecting tra
   f.clock.advance(1000); expect(f.view.state).not.toBe('relay-limit-reached'); f.phone.stop();
 });
 
-it.each(['grant', 'failure', 'seat', 'begin'])('NET-004 clears stale advice on %s', action => {
+it.each(['grant', 'failure', 'seat', 'begin', 'joined', 'error'])('NET-004 clears stale advice on %s', action => {
   const f = fixture(); f.phone.join(CODE, 'Fern');
   f.feedback.unreachable('relay-limit-reached');
   expect(f.view.state).toBe('relay-limit-reached');
+  if (action === 'joined') f.dial.onJoined({ v: 1, t: 'joined', peer: 'p', roomToken: SECRET, hostPresent: true, ice: { servers: [], ttlS: 60, relay: 'available' } });
+  if (action === 'error') f.dial.onError('negotiation-failed');
   if (action === 'grant') f.feedback.grant?.(false);
   if (action === 'failure') f.feedback.unreachable('negotiation-failed');
   if (action === 'seat') f.seat();

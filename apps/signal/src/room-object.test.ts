@@ -424,3 +424,39 @@ it('NET-003 a host reconnect cancelled during its grant never republishes presen
     expect(messages(phone).filter(m => m.t === 'host')).toEqual([{ v: 1, t: 'host', present: false }]);
     expect(h.ctx.getWebSockets()).toEqual([phone]);
 });
+
+it.each(['invalid', 'opening-relay', 'host-join'])('DATA-005 no credential work for %s', async mode => {
+    const h = await setup();
+    const ws = mode === 'host-join' ? await h.host() : (await h.upgrade()).ws;
+    const grant = vi.spyOn((h.room as unknown as { relay: { grant(): Promise<IceGrant> } }).relay, 'grant');
+    await h.room.webSocketMessage(socket(ws), mode === 'invalid' ? '{"t":"relay"}' : JSON.stringify({ v: 1, t: mode === 'host-join' ? 'join' : 'relay', code: 'BCDF2345', roomToken: null }));
+    expect(grant).not.toHaveBeenCalled();
+});
+it.each(['join', 'relay'])('DATA-005 concurrent %s shares one credential request', async type => {
+    const h = await setup(); const ws = type === 'relay' ? await h.host() : (await h.upgrade()).ws;
+    let finish: (ice: IceGrant) => void = () => undefined;
+    const grant = vi.spyOn((h.room as unknown as { relay: { grant(): Promise<IceGrant> } }).relay, 'grant')
+        .mockReturnValue(new Promise(resolve => { finish = resolve; }));
+    const pending = Array.from({ length: 1000 }, () => h.send(ws, type === 'join'
+        ? { t: 'join', code: 'BCDF2345', roomToken: null } : { t: 'relay' }));
+    await vi.advanceTimersByTimeAsync(0);
+    expect(grant).toHaveBeenCalledTimes(1);
+    finish({ servers: [], ttlS: 60, relay: 'available' });
+    await Promise.all(pending);
+});
+it.each(['available', 'limit-reached'] as const)('NET-003 host relay replies with provider grant: %s', async relay => {
+    const h = await setup(); const host = await h.host();
+    const ice: IceGrant = { servers: [{ urls: ['stun:example'], username: null, credential: null }], ttlS: 60, relay };
+    vi.spyOn((h.room as unknown as { relay: { grant(): Promise<IceGrant> } }).relay, 'grant').mockResolvedValue(ice);
+    await h.send(host, { t: 'relay' });
+    expect(messages(host).at(-1)).toEqual({ v: 1, t: 'ice', ice });
+});
+it('NET-003 slow join credentials fall back before the opening deadline', async () => {
+    const h = await setup(); const phone = (await h.upgrade()).ws;
+    vi.spyOn((h.room as unknown as { relay: { grant(): Promise<IceGrant> } }).relay, 'grant').mockReturnValue(new Promise(() => undefined));
+    vi.setSystemTime(2400);
+    const pending = h.send(phone, { t: 'join', code: 'BCDF2345', roomToken: null });
+    await vi.advanceTimersByTimeAsync(500); await pending;
+    expect(phone.closed).toBe(false);
+    expect(messages(phone).at(-1)).toMatchObject({ t: 'joined', ice: { relay: 'off', ttlS: 60 } });
+});

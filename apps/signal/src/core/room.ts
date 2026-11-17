@@ -36,6 +36,7 @@ export type Event = {
     t: 'message';
     id: string;
     data: unknown;
+    bucketReserved?: boolean;
 } | {
     t: 'disconnect';
     id: string;
@@ -294,7 +295,7 @@ function handleMessage(context: Transition, event: Extract<Event, { t: 'message'
     if (!s)
         out.closes.push(event.id);
     if (s) {
-        const used = consume(s.bucket, now);
+        const used = event.bucketReserved ? { bucket: s.bucket, allowed: true } : consume(s.bucket, now);
         s.bucket = used.bucket;
         if (!used.allowed) {
             error(s.id, 'rate-limited');

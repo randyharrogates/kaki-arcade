@@ -129,9 +129,11 @@ export function createRelay(env: RelayEnv, waitUntil: (promise: Promise<void>) =
   let first: Promise<void> | undefined;
   return { async grant() {
     await loaded;
+    const snapshot = meter.snapshot();
+    const neverAttempted = snapshot.firstAt === undefined && snapshot.goodAt === null;
     let status = meter.check(Date.now());
     if (status.refresh) waitUntil(status.refresh.then(async () => { if (storage) await storage.put(meter.snapshot()); }).catch(() => { log('TURN usage cache unavailable'); }));
-    first ??= new Promise<void>(resolve => {
+    if (neverAttempted) first ??= new Promise<void>(resolve => {
       const timer = setTimeout(resolve, 2000);
       void Promise.resolve(status.refresh).then(() => { clearTimeout(timer); resolve(); });
     });

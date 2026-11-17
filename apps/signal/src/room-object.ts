@@ -6,7 +6,7 @@ import type { AdmissionEnv, AdmissionTicket } from './admission-object';
 import { encodeSignal, parseHostSubprotocols, PROTOCOL_VERSION, SIGNAL_PING_TEXT, SIGNAL_PONG_TEXT, SIGNAL_SUBPROTOCOL, } from '@kaki/protocol';
 import { generateToken } from './core/codes';
 import { BURST } from './core/bucket';
-import { handle, newRoom, MAX_UNIDENTIFIED, equalSecret } from './core/room';
+import { handle, newRoom, MAX_UNIDENTIFIED, equalSecret, OPENING_MS } from './core/room';
 import type { SignalErrorCode } from '@kaki/protocol';
 import type { Event, RoomState, SocketState } from './core/room';
 const random = (n: number): Uint8Array => crypto.getRandomValues(new Uint8Array(n));
@@ -117,12 +117,40 @@ export class RoomObject {
                 headers: { 'Sec-WebSocket-Protocol': SIGNAL_SUBPROTOCOL } });
         });
     }
+    private readonly grants = new Map<string, Promise<IceGrant>>();
     async webSocketMessage(socket: WebSocket, data: string | ArrayBuffer): Promise<void> {
-        let wantsGrant = false;
-        if (typeof data === 'string') {
-            try { const message = JSON.parse(data) as { t?: string }; wantsGrant = message.t === 'join' || message.t === 'relay'; } catch { /* Core validates. */ }
+        const arrivedAt = Date.now();
+        const id = this.attachment(socket).id;
+        const prepared = await this.critical(async () => {
+            const room = await this.load();
+            const entry = room?.sockets.find(s => s.id === id);
+            if (!room || !entry) return undefined;
+            // Dry-run the ordinary validator, role checks and bucket before any I/O.
+            const preview = handle(room, { t: 'message', id, data }, arrivedAt);
+            if (!preview.sends.some(send => send.id === id &&
+                (send.message.t === 'joined' || send.message.t === 'ice'))) return undefined;
+            const next = preview.state.sockets.find(s => s.id === id);
+            if (!next) return undefined;
+            entry.bucket = next.bucket;
+            return { opening: entry.role === 'opening', openedAt: entry.openedAt };
+        });
+        let ice: IceGrant | undefined;
+        if (prepared) {
+            let pending = this.grants.get(id);
+            if (!pending) {
+                pending = this.relay.grant();
+                this.grants.set(id, pending);
+                void pending.finally(() => { if (this.grants.get(id) === pending) this.grants.delete(id); });
+            }
+            if (prepared.opening) {
+                // Leave room for the core transition before the opening deadline.
+                const budget = Math.max(0, Math.min(500, prepared.openedAt + OPENING_MS - Date.now() - 50));
+                let timer: ReturnType<typeof setTimeout> | undefined;
+                try { ice = await Promise.race([pending, new Promise<IceGrant>(resolve => {
+                    timer = setTimeout(() => { resolve({ ...stunGrant(), ttlS: 60 }); }, budget);
+                })]); } finally { if (timer !== undefined) clearTimeout(timer); }
+            } else ice = await pending;
         }
-        const ice = wantsGrant ? await this.relay.grant() : undefined;
         await this.critical(async () => {
             const id = this.attachment(socket).id;
             const room = await this.load();
@@ -131,7 +159,7 @@ export class RoomObject {
                 await this.apply({ t: 'alarm' });
                 return;
             }
-            await this.apply({ t: 'message', id, data }, ice);
+            await this.apply({ t: 'message', id, data, bucketReserved: prepared !== undefined }, ice);
         });
     }
     async webSocketClose(socket: WebSocket): Promise<void> {

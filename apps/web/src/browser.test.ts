@@ -8,7 +8,13 @@ import type { DialCallbacks } from './host';
 afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); });
 describe('browser error mapping with injected transport (PLAT-009)', () => {
   function fixture() {
-    vi.stubGlobal('window', { setTimeout, clearTimeout, location: { origin: 'https://arcade.example' } });
+    const timers = new Map<number, ReturnType<typeof setTimeout>>();
+    let timerId = 0;
+    const schedule = (callback: () => void, delay: number): number => {
+      const id = ++timerId; timers.set(id, setTimeout(() => { timers.delete(id); callback(); }, delay)); return id;
+    };
+    const cancel = (id: number): void => { const timer = timers.get(id); if (timer !== undefined) clearTimeout(timer); timers.delete(id); };
+    vi.stubGlobal('window', { setTimeout: schedule, clearTimeout: cancel, location: { origin: 'https://arcade.example' } });
     let options: Parameters<typeof createHostTransport>[0] | undefined;
     const credentials = { code: 'H7KQ9MXR', hostToken: 'private-host-token' };
     const stop = vi.fn();
@@ -41,7 +47,7 @@ describe('browser error mapping with injected transport (PLAT-009)', () => {
     await pending;
     expect(f.refresh).toHaveBeenCalledTimes(1);
     await vi.advanceTimersByTimeAsync(30000); expect(f.refresh).toHaveBeenCalledTimes(3);
-    stop(); await vi.advanceTimersByTimeAsync(30000); expect(f.refresh).toHaveBeenCalledTimes(3);
+    const timers = vi.getTimerCount(); stop(); expect(vi.getTimerCount()).toBe(timers - 1); await vi.advanceTimersByTimeAsync(30000); expect(f.refresh).toHaveBeenCalledTimes(3);
   });
   it('preserves a creation 429 Retry-After for the host retry scheduler', async () => {
     const f = fixture(); vi.stubGlobal('fetch', vi.fn(() => Promise.resolve(new Response('', { status: 429, headers: { 'Retry-After': '120' } }))));
