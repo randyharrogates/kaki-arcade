@@ -64,11 +64,7 @@ function playerView(state: State, id: string): PrivateView | null {
   ] };
 }
 export function privateView(state: State, id: string): PrivateView | null {
-  const view = playerView(state, id);
-  const player = state.players.find(item => item.info.id === id);
-  if (!view || !state.teams || !player?.joinedMidGame) return view;
-  return { ...view, blocks: [...view.blocks, { kind: 'text', tone: 'note',
-    text: `You're on ${player.info.team === 0 ? 'Red' : 'Blue'} team` }] };
+  return playerView(state, id);
 }
 export function publicView(state: State) {
   const q = question(state);

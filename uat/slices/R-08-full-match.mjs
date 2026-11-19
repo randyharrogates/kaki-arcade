@@ -260,7 +260,9 @@ export default async function fullMatch(h) {
         const p = (await view()).players.find(p => p.name === 'R08Newcomer'); assert.ok(p); assert.ok(p.waiting); assert.equal(p.score, 0);
         if (teams) {
           assert.ok(p.team === 0 || p.team === 1);
-          await joiner.getByText(`You're on ${p.team === 0 ? 'Red' : 'Blue'} team`, { exact: true }).waitFor();
+          const badge = joiner.locator('.ka-controller-badge');
+          await badge.waitFor({ state: 'visible' });
+          assert.equal(await badge.innerText(), p.team === 0 ? 'Red team' : 'Blue team');
         }
         phones.push(joiner); names[names.length - 1] = 'R08Newcomer'; expected.set('R08Newcomer', 0);
       }

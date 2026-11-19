@@ -49,7 +49,7 @@ it.each(['phrases', 'words', 'tokens', 'mentsuyu', 'short', 'short-resize', 'con
           const state = {...initial,...(${String(scenario === 'late-team-reveal')} ? {questions:initial.questions.map(q=>({...q,options,correct:0}))} : {}),teams:${String(scenario === 'late-team-reveal')},phase,wrong:pick === 1 ? [1] : [],players:initial.players.map(p=>({...p,...(${String(scenario === 'late-team-reveal')} ? {info:{...p.info,team:1},joinedMidGame:true,score:100,gained:100,streak:1} : {}),eligible,pick,answers:pick === null ? [] : [pick]}))};
           // The shipped reveal shows the answer as a note; the late-team case stresses it with three lines.
           const view = rabakz.privateView(state,'one');
-          render(h(ControllerShell,{seat:1,name:'Player 1',link:'connected',theme},
+          render(h(ControllerShell,{seat:1,name:'Player 1',link:'connected',theme,badge:view?.headerBadge},
             h(LayoutEngine,{layout:rabakz.controllerLayout(state,'one'),privateView:view,
               area:{width:innerWidth,height:innerHeight - 68},viewport:{width:innerWidth,height:innerHeight},isLeader:${String(!short && scenario !== 'late-team-reveal')},onOutput:()=>{}})),document.body);
         };`;
@@ -81,7 +81,7 @@ it.each(['phrases', 'words', 'tokens', 'mentsuyu', 'short', 'short-resize', 'con
       await page.evaluate(() => document.fonts.ready);
       const panel = page.locator('.ka-private-panel:not(.ka-private-ghost)');
       await expect.poll(() => panel.isVisible()).toBe(true);
-      expect(await panel.getByText("You're on Blue team", { exact:true }).isVisible()).toBe(true);
+      expect(await page.locator('.ka-controller-badge').getByText('Blue team', { exact:true }).isVisible()).toBe(true);
       expect(await panel.getByText('Right', { exact:true }).isVisible()).toBe(true);
       const option = panel.locator('.ka-private-block').filter({ hasText: 'A lovely hot bowl' }).last();
       const lines = await option.evaluate(node => {

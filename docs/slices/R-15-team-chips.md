@@ -116,3 +116,37 @@ none exceeded ten minutes.
   `apps/web/src/rabakz-phone.dom.test.ts` are for the integrator.
 
 No commit, verify, UAT, perf or install was run in round 2. Existing round1c evidence was left intact.
+
+## Round 3
+
+PLAT-025: retired C-21's interim late-joiner team line (D-285 point 4). The existing
+header badge carries the team from the first private view, including “You join at the
+next question”, and throughout play.
+
+- `games/rabakz/src/rules/views.ts`: removed the appended “You're on … team” block.
+- `games/rabakz/src/rules/rules.test.ts`: replaced the interim-line assertion with the
+  exact badge text and colour; added both-team coverage for the initial waiting view
+  and every phase, asserting the badge and absence of “You're on” text.
+- `apps/web/src/rabakz-phone.dom.test.ts`: forwards the private-view badge into the
+  fixture's ControllerShell and asserts it in `late-team-reveal`; retains the long-answer
+  wrapping, visibility, bounds and overflow checks.
+- `uat/slices/C-21-late-joiner-team.mjs`: reads the newcomer team from
+  `.ka-controller-badge` on joined, Locked in, reveal and scoreboard stills.
+- `uat/slices/R-08-full-match.mjs`: checks the teams joiner's exact header badge text.
+
+### Round-3 check results
+
+The three prescribed checks ran one at a time with
+`PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false` and a ten-minute timeout each.
+
+- Prescribed unit suite (`games/rabakz apps/web packages`, all three exclusions,
+  `VITEST_MAX_WORKERS=2`): **160 files passed; 2915 tests passed, 1 skipped**.
+- `pnpm exec tsc -b`: **passed** on rerun after removing an out-of-scope extra UAT
+  colour-helper call caught by the first run. No files were emitted outside dist folders.
+- Prescribed ESLint command with `--max-warnings 0`: **passed**.
+
+No commit, verify, UAT or install was run. Existing evidence was left intact.
+
+DOM tests for the integrator (not run here): `apps/web/src/rabakz-phone.dom.test.ts`,
+including `late-team-reveal` and phone-route badge forwarding, and
+`games/rabakz/host/team-chips.dom.test.ts` for the existing team-chip regression coverage.

@@ -96,7 +96,12 @@ export default async function lateTeam(h) {
   await until(async () => (await view()).players.some(p => p.name === 'Newcomer'));
   const joined = (await view()).players.find(p => p.name === 'Newcomer'); assert.ok(joined);
   assert.equal(joined.team, team); assert.equal(joined.score, 0); assert.equal(joined.waiting, true);
-  await newcomer.getByText(`You're on ${team === 0 ? 'Red' : 'Blue'} team`, { exact: true }).waitFor();
+  const badge = newcomer.locator('.ka-controller-badge');
+  const assertTeamBadge = async () => {
+    await badge.waitFor({ state: 'visible' });
+    assert.equal(await badge.innerText(), team === 0 ? 'Red team' : 'Blue team');
+  };
+  await assertTeamBadge();
   await shot('joined-tv'); await shot('joined-phone', newcomer);
   await click('Skip');
   await until(async () => (await view()).round === 2 && (await view()).phase === 'question');
@@ -120,8 +125,7 @@ export default async function lateTeam(h) {
   assert.ok(picked, 'Host applied the newcomer pick');
   assert.equal((await view()).phase, 'question');
   await newcomer.getByText('Locked in', { exact: true }).waitFor();
-  // The private panel crossfades after the press, so its outgoing copies also hold the line; read the live region.
-  await newcomer.getByRole('region', { name: 'Private display' }).getByText("You're on Blue team", { exact: true }).waitFor();
+  await assertTeamBadge();
   await shot('next-question-locked-in-phone', newcomer);
   await until(async () => (await view()).phase === 'reveal');
   // Settle the rAF score count-up and row stagger, as for the scoreboard below.
@@ -130,6 +134,7 @@ export default async function lateTeam(h) {
   const revealed = await view();
   assert.equal(revealed.players.find(p => p.name === 'Newcomer')?.score, 100);
   assert.equal(revealed.teamScores[team], (before.teamScores[team] ?? 0) + 100);
+  await assertTeamBadge();
   await shot('next-question-settled-score-reveal-tv'); await shot('next-question-reveal-phone', newcomer);
   for (const round of [3, 4, 5]) {
     await until(async () => { const current = await view(); return current.round === round && current.phase === 'question'; });
@@ -141,6 +146,7 @@ export default async function lateTeam(h) {
   // The TV clock is paused: run it past the staggered count-up so the still shows settled totals.
   await h.host.clock.runFor(3000); await leader.waitForTimeout(30);
   assert.equal((await view()).phase, 'scoreboard');
+  await assertTeamBadge();
   await shot('team-total-scoreboard-tv'); await shot('team-total-scoreboard-phone', newcomer);
   await h.host.clock.resume();
 }
