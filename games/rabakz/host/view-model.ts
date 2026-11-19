@@ -111,10 +111,11 @@ export function revealOutcome(view: RabakzPublicView, width: number, measure: Me
   const award = awards ? ` · ${awards}` : '';
   const chipWidth = teams.reduce((sum, team) => sum + measure(teamIdentity(team).name, tvType.body, 'body') + 2 * space[13] + space[8], 0);
   const fits = (text: string) => measure(text + award, tvType.body, 'body') + chipWidth <= width;
-  if (streak < 2) return base + award;
+  const fittedBase = fits(base) || teams.length === 0 || view.winners.length <= 3 ? base : `${String(view.winners.length)} got it`;
+  if (streak < 2) return fittedBase + award;
   const suffix = ` · Streak ${String(streak)}`;
   const candidates = streak >= 3 ? [base + suffix + ` · +${String(view.finalRound ? 100 : 50)} bonus`, base + suffix] : [base + suffix];
-  return (candidates.find(fits) ?? base) + award;
+  return (candidates.find(fits) ?? fittedBase) + award;
 }
 
 export function outcomeTeams(view: RabakzPublicView): number[] {

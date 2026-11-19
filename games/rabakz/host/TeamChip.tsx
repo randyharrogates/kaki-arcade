@@ -1,7 +1,7 @@
-import { COLOUR_TOKENS } from '@kaki/ui';
+import { TEAM_THEMES } from '@kaki/ui';
 export const teamIdentity = (team: number) => ({
-  name: team === 0 ? 'Red team' : 'Blue team',
-  colour: COLOUR_TOKENS[team === 0 ? 'team-red' : 'team-blue'],
+  name: TEAM_THEMES[team === 0 ? 'red' : 'blue'].label,
+  colour: TEAM_THEMES[team === 0 ? 'red' : 'blue'].colour,
 });
 export function TeamChip({ team }: { team: number }) {
   const badge = teamIdentity(team);

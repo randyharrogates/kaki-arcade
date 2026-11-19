@@ -227,3 +227,45 @@ it.each(['phrases', 'words', 'tokens', 'mentsuyu', 'short', 'short-resize', 'con
     }
   } finally { await browser.close(); }
 }, 30000);
+
+it('RZ-012 phone-route forwards the private header badge to ControllerShell', async () => {
+  const path = (relative: string) => fileURLToPath(new URL(relative, import.meta.url));
+  const fixture = path('./rabakz-badge-fixture.ts');
+  const bundle = await build({ configFile: false, esbuild: {jsx:'automatic',jsxImportSource:'preact'}, define: { 'import.meta.env.DEV': 'false' }, build: {
+    target: 'esnext', write: false, minify: false, lib: { entry: fixture, formats: ['es'], name: 'fixture' },
+  }, plugins: [{
+    name: 'rabakz-badge-route-fixture',
+    resolveId(id) { return id === fixture ? id : undefined; },
+    load(id) {
+      if (id !== fixture) return;
+      return `import { h, render } from 'preact';
+        import { GameController } from '${path('./phone-route.tsx')}';
+        import { phoneView } from '${path('./phone.ts')}';
+        window.drawBadge = (badge) => render(h(GameController, {
+          controller: { seat:1, name:'Mei', link:'connected', theme:'rabakz' },
+          view: { ...phoneView('lobby', {seat:1,name:'Mei',phase:'playing'}), connected:true,
+            gamePrivateView:{revision:1,blocks:[],...(badge ? {headerBadge:badge} : {})} },
+          send:()=>{}
+        }), document.body);`;
+    },
+  }] });
+  const output = Array.isArray(bundle) ? bundle[0] : bundle;
+  if (!output || !('output' in output)) throw new Error('Missing bundle');
+  const chunk = output.output.find(item => item.type === 'chunk');
+  if (!chunk) throw new Error('Missing fixture code');
+  const browser = await chromium.launch({ headless: true });
+  try {
+    const page = await browser.newPage({ viewport: {width:844,height:390} });
+    await page.addScriptTag({type:'module',content:chunk.code});
+    await page.waitForFunction(() => 'drawBadge' in window);
+    for (const badge of [{text:'Red team',colour:'team-red'}, {text:'Blue team',colour:'team-blue'}, null]) {
+      await page.evaluate(badge => {
+        const draw = Reflect.get(window,'drawBadge') as (badge: {text:string;colour:string} | null) => void;
+        draw(badge);
+      }, badge);
+      const chip = page.locator('.ka-controller-badge');
+      await expect.poll(() => chip.count()).toBe(badge ? 1 : 0);
+      if (badge) expect(await chip.textContent()).toBe(badge.text);
+    }
+  } finally { await browser.close(); }
+});

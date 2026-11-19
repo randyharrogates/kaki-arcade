@@ -207,7 +207,9 @@ export function QuestionFrame({ model, reduced = reducedMotion(), slow = 1, froz
         <div class="rz-team-members">{model.players.filter(p => p.team === team.id).map((p, index) => <div class="rz-team-player" key={p.id}>
           <span class="rz-seat-number" style={inlineStyle({ background: p.colour, color: SEAT_NUMERAL })}>{p.seat}</span>
           <span class="rz-team-player-name">{p.name}</span><TeamChip team={team.id} />
-          <span class="rz-team-player-status" aria-label={!model.reveal && p.lockedOut ? 'Locked out' : undefined}>{model.reveal ? <><Score index={index} from={p.score - p.gained} to={p.score} reduced={reduced} slow={slow} frozenAt={frozenAt} /> pts</> : p.status}</span>
+          <span class="rz-team-player-status" aria-label={!model.reveal && p.lockedOut ? 'Locked out' : undefined}><Copy identity={model.reveal ? model.identity : p.status} reduced={reduced} slow={slow}>{model.reveal ? <>
+            {model.winners.includes(p.id) && <span aria-label="Winner">✓ </span>}{p.wonLabel && <span class="rz-gained">{p.wonLabel} · </span>}<span><Score index={index} from={p.score - p.gained} to={p.score} reduced={reduced} slow={slow} frozenAt={frozenAt} /> pts</span>
+          </> : <>{p.status === 'Locked out' ? '⊘ ' : p.status === 'Thinking' ? '••• ' : '→ '}{p.status}</>}</Copy></span>
         </div>)}</div>
       </section>)}</div> : <div class="rz-seats">{Array.from({ length: 8 }, (_, index) => <SeatSlot key={index} player={model.players.find(p => p.seat === index + 1)} reduced={reduced} slow={slow}>{p => <div class="rz-seat-row" style={inlineStyle({ gridColumn: String((p.seat - 1) % 4 + 1), gridRow: String(Math.floor((p.seat - 1) / 4) + 1) })}><div class="rz-seat">
         <span class="rz-seat-number" style={inlineStyle({ background: p.colour, color: SEAT_NUMERAL })}>{p.seat}</span>

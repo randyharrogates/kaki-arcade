@@ -6,8 +6,7 @@ Show D-216 team chips throughout Rabakz play, with a game-provided generic phone
 
 ## Requirement IDs
 
-PLAT-025 and RZ-012 (D-216). The round-1 brief's RZ-014 refers to mid-match joining;
-this implementation follows the team presentation requirement identified by D-216 and the backlog.
+PLAT-025 and RZ-012 (D-216). RZ-012 is the team presentation requirement for all rounds.
 
 ## Acceptance and implementation
 
@@ -22,13 +21,13 @@ this implementation follows the team presentation requirement identified by D-21
 - `host/view-model.ts` retains R-18's outcome and optional streak/bonus fitting, reserving chip
   padding, text width, gaps and the team award. Awards use the once-per-team maximum, including
   150 and doubled 300; game-owned public reveal data retains awards when a winner departs.
-- Free-for-all retains its existing rendering and outcome copy. Chips fade in with token timing
-  and ease-out; the reduced-motion media query removes the fade.
+- Free-for-all retains its existing rendering and outcome copy. TV chips enter through the block crossfade;
+  the phone badge retains its token fade and reduced-motion handling.
 - R-08's PLAT-025 observation is now a hard text/colour assertion scoped to identity chips,
   excluding answer option labels.
 
-No platform contract, tracker, dependency, lockfile or other shared document was changed.
-The platform addition is only the requested validation test beside the layout tests.
+PrivateView and ARCHITECTURE §3 changed in 8a83aa79 to carry the generic header badge.
+No tracker, dependency or lockfile changed. The platform validation test covers that badge.
 
 ## Tests
 
@@ -57,13 +56,13 @@ Run after generating the missing `content/rabakz/generated/` bank with
 PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false KAKI_PORT_WEB=5770 KAKI_PORT_SIGNAL=5771 KAKI_PORT_UAT=5772 pnpm uat -- R-15-team-chips --phones 4 --out round1c
 ```
 
-Planned evidence: `uat/evidence/R-15-team-chips/round1c/`. No screenshots or UAT evidence have
-been generated or visually accepted in this round, as required by the brief.
+Round1c passed at 3538be08; evidence: `uat/evidence/R-15-team-chips/round1c/`.
+The integrator runs round2, R-08 r15-teams and performance checks.
 
 ## Close-out
 
 Branch: `issue/R-15-team-chips`. Implementation complete for integrator review; visual acceptance
-is outstanding. Checks run one at a time, all within ten minutes:
+is outstanding. Round-1 checks ran one at a time, all within ten minutes:
 
 - Prescribed Rabakz/controller-kit unit command with all three specified exclusions: **444 passed,
   29 files**. No DOM tests executed.
@@ -79,6 +78,41 @@ No commit, verify, UAT, performance or install command was run, following the ro
 
 ## Requests
 
-Integrator: run the new DOM test, generate the content bank, execute the UAT command above,
-inspect its stills, run the required integration/performance gates and review before merging.
+Integrator: run the DOM tests, round2 UAT, R-08 r15-teams and performance checks;
+inspect the stills and review before merging. Round1c passed at 3538be08.
 No further contract change is requested.
+
+## Review rounds and decisions
+
+- Round 1 implemented D-216; PrivateView and ARCHITECTURE §3 changed in 8a83aa79.
+- Round1c passed at 3538be08.
+- Round 2 (RZ-012): added team secrecy coverage for every seat, shared the team-award helper
+  between reveal scoring and public projection, and tested published awards against score deltas
+  for 100, streak-3 150, final streak 300 and two tied teammates awarded once.
+- Team reveal statuses show ✓, +N and score; a fixed token-width status column uses Copy
+  crossfades and the free-for-all ⊘ / ••• / → glyphs. Chips sit directly after names.
+- Outcome fitting now checks no-streak copy too, with eight tied winners across both teams.
+  TeamChip uses the UI colour labels; pure rules retain their own labels.
+- Removed the TV chip fade; retained the phone badge fade. Added a phone-route forwarding DOM
+  test and a final-round R-08 phone badge assertion.
+- D-283: team totals remain off reveal because the 377 px footer cannot hold header and outcome
+  rows (finding 7 not taken). The outcome row remains 110 px, two 55 px tokens (finding 10 not taken).
+- The integrator runs round2, R-08 r15-teams and perf. No DOM tests, UAT or perf run by this agent.
+
+### Round-2 check results
+
+All prescribed commands ran one at a time with PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false;
+none exceeded ten minutes.
+
+- Rabakz/controller-kit/platform unit suite with the three exclusions: **77 files passed;
+  1543 tests passed, 1 skipped**. The first run exposed a single-name outcome regression;
+  corrected it to preserve named winners, then the full prescribed suite passed.
+- `tsc -b tsconfig.build.json`: **passed**, including UAT slices and DOM test typing;
+  corrected fixture type annotations after the first build. Subsequent `--clean`: **passed**.
+- Prescribed ESLint command: **passed** after removing two existing unused R-08 imports.
+- `pnpm run lint:design`: **passed**, 523 files scanned.
+- `git diff --check`: **passed**.
+- DOM tests remain unexecuted: `games/rabakz/host/team-chips.dom.test.ts` and
+  `apps/web/src/rabakz-phone.dom.test.ts` are for the integrator.
+
+No commit, verify, UAT, perf or install was run in round 2. Existing round1c evidence was left intact.

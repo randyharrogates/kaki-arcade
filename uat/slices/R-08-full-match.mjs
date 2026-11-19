@@ -1,7 +1,6 @@
 // RZ-001–016, RZ-020, RZ-026, RZ-030–034, PLAT-025/033.
 import assert from 'node:assert/strict';
-import { access, writeFile } from 'node:fs/promises';
-import { join } from 'node:path';
+import { access } from 'node:fs/promises';
 import { countUpDuration, STAGGER_MS } from '../../packages/ui/src/index';
 
 /** @param {import('../../tools/uat/harness.ts').Harness} h */
@@ -324,6 +323,10 @@ export default async function fullMatch(h) {
         assert.match(await card.innerText(), /The last question scores double/);
         assert.match(await card.innerText(), /×2/);
         for (const phone of phones) await phone.getByText('Final round · Double points', { exact: true }).waitFor();
+        if (teams) for (const [index, phone] of phones.entries()) {
+          const player = required((await view()).players.find(p => p.name === names[index]), 'final-round player');
+          assert.equal(await phone.locator('.ka-controller-badge').innerText(), player.team === 0 ? 'Red team' : 'Blue team');
+        }
         const panelBox = await card.boundingBox(); assert.ok(panelBox);
         const centre = { x: Math.floor(panelBox.x + panelBox.width / 2), y: Math.floor(panelBox.y + panelBox.height / 2), width: 1, height: 1 };
         /** @param {string} name */

@@ -1,6 +1,7 @@
 import type { ControllerLayout, FaceButton, PrivateView, Results } from '@kaki/platform';
 import { finalRound, question } from './model';
 import type { State } from './model';
+import { teamAwards } from './flow';
 
 const FACES: readonly FaceButton[] = ['face-bottom', 'face-right', 'face-left', 'face-top'];
 export function controllerLayout(state: State, id: string): ControllerLayout {
@@ -67,7 +68,7 @@ export function publicView(state: State) {
   const baseline = state.phase === 'scoreboard' ? state.scoreboardTotals?.previous : state.scoreboardTotals?.current;
   // Winner snapshots survive a departure and retain the pre-award streak.
   // Publish only the once-per-team award after the reveal, never before it.
-  return { ...(state.teams && state.phase === 'reveal' ? { teamAwards: ([0, 1] as const).map(team => Math.max(0, ...state.winners.filter(winner => winner.info.team === team).map(winner => (100 + (winner.streak >= 2 ? 50 : 0)) * (finalRound(state) ? 2 : 1)))) } : {}), ...(state.soloBest !== undefined ? { soloBest: state.soloBest } : {}), newBest: false, wrongPresses: state.wrongPresses, phase: state.phase, round: state.round + 1, length: state.settings.length,
+  return { ...(state.teams && state.phase === 'reveal' ? { teamAwards: teamAwards(state) } : {}), ...(state.soloBest !== undefined ? { soloBest: state.soloBest } : {}), newBest: false, wrongPresses: state.wrongPresses, phase: state.phase, round: state.round + 1, length: state.settings.length,
     winners: state.phase === 'reveal' ? state.winners.map((winner) => ({ ...winner.info })) : [],
     finalRound: finalRound(state), question: state.phase === 'final' ? null : {
       id: q.id, prompt: q.prompt, options: [...q.options], category: q.category,

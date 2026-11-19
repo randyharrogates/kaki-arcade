@@ -305,6 +305,9 @@ it('RZ-005 locked-out copy has one visible and accessible status', () => {
   const source = readFileSync('games/rabakz/host/Screen.tsx', 'utf8');
   expect(source).not.toContain('Answered, locked out');
   expect(source).not.toContain("' ⊘ Locked out'");
+  const teamPath = source.slice(source.indexOf('class="rz-team-player-status"'), source.indexOf('</section>)}</div>'));
+  expect(teamPath).toContain('<Copy identity=');
+  expect(teamPath).toContain("p.status === 'Locked out' ? '⊘ ' : p.status === 'Thinking' ? '••• ' : '→ '");
   expect(source).toContain("p.status === 'Locked out' ? '⊘ '");
 });
 
@@ -732,5 +735,17 @@ it.each(['question → final', 'final → question'])('RZ-009 %s uses the paired
       expect(incoming.animate.mock.calls[0]).toEqual([paired.incoming.keyframes, { ...paired.incoming.options, delay: paired.incoming.options.delay }]);
       expect(outgoing.animate.mock.calls[0]).toEqual([paired.outgoing.keyframes, { ...paired.outgoing.options, delay: paired.outgoing.options.delay }]);
     }
+  }
+});
+
+it('RZ-005 RZ-012 team public fields and screen hide each correct press until reveal', () => {
+  const open = scenario('open');
+  const state = { ...open, teams: true, players: open.players.map((p, i) => ({ ...p, info: { ...p.info, team: (i % 2) as 0 | 1 } })) };
+  const before = rabakz.publicView(state);
+  for (let seat = 0; seat < 8; seat++) {
+    const after = rabakz.publicView(advance(state, [answer(state, seat, state.questions[0]?.correct ?? 0)]));
+    expect(after).toEqual(before);
+    expect(after.teamAwards ?? [0, 0]).toEqual([0, 0]);
+    expect(screenModel(after)).toEqual(screenModel(before));
   }
 });
