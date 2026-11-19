@@ -5,6 +5,12 @@ import { join } from 'node:path';
  * @param {import('../../tools/uat/harness.ts').Harness} h
  */
 export default async function designOptions(h) {
+  // Screen changes crossfade, so the old and new frames briefly coexist: wait until exactly one matches.
+  /** @param {string} selector @param {number} timeout */
+  const settledOne = async (selector, timeout) => {
+    await h.host.locator(selector).first().waitFor({ timeout });
+    await h.host.waitForFunction(s => document.querySelectorAll(s).length === 1, selector, { timeout });
+  };
   assert.ok(h.maxPhones >= 3, 'C-29d needs --phones 3');
   /** @type {object[]} */
   const measurements = [];
@@ -62,7 +68,7 @@ export default async function designOptions(h) {
     if (game === 'tabao-rush') await h.host.clock.install();
     for (const state of states) {
       if (game === 'peek-poker') await h.host.locator(`.pp-table[data-phase="${state}"]`).waitFor({ timeout: 60000 });
-      if (game === 'rabakz') await h.host.locator(state === 'reveal' ? '.rz-frame[data-reveal="true"]' : '.rz-frame:not([data-reveal]) .rz-question').waitFor({ timeout: 45000 });
+      if (game === 'rabakz') await settledOne(state === 'reveal' ? '.rz-frame[data-reveal="true"]' : '.rz-frame:not([data-reveal]) .rz-question', 45000);
       if (game === 'tabao-rush') {
         await set({ code: 'w' });
         const box = await leader.locator('.ka-stick').boundingBox(); assert.ok(box);
@@ -103,7 +109,7 @@ export default async function designOptions(h) {
       await h.host.clock.resume();
     }
     if (game === 'rabakz') {
-      await h.host.locator('.rz-frame:not([data-reveal]) .rz-question').waitFor({ timeout: 20000 });
+      await settledOne('.rz-frame:not([data-reveal]) .rz-question', 20000);
       break;
     }
     await h.host.keyboard.press('Escape');
