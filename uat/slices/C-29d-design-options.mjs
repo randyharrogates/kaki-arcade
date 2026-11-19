@@ -46,7 +46,15 @@ export default async function designOptions(h) {
     await leader.getByRole('button', { name: 'Select', exact: true }).click();
     await leader.getByRole('button', { name: 'Start', exact: true }).click();
     if (game === 'tabao-rush') {
-      for (const phone of [leader, second, third]) await phone.getByRole('button', { name: 'Ready', exact: true }).click();
+      // A tap that lands before the picker settles is dropped: press each phone until its own Ready shows selected.
+      for (const phone of [leader, second, third]) {
+        const ready = phone.getByRole('button', { name: 'Ready', exact: true });
+        await ready.waitFor({ timeout: 30000 });
+        for (let attempt = 0; attempt < 5 && await ready.getAttribute('aria-pressed', { timeout: 2000 }).catch(() => 'true') !== 'true'; attempt++) {
+          await ready.click().catch(() => undefined);
+          await phone.locator('button[aria-pressed="true"]', { hasText: 'Ready' }).waitFor({ timeout: 2000 }).catch(() => undefined);
+        }
+      }
       await h.host.locator('.tr-cook-picker[hidden]').waitFor({ state: 'attached' });
     }
     await h.host.locator(game === 'tabao-rush' ? '.mounted-game-screen canvas' : game === 'peek-poker' ? '.pp-table' : '.rz-question').waitFor();
