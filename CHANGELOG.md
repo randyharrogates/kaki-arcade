@@ -2,6 +2,32 @@
 
 Newest first. One entry per closed slice, naming the requirement IDs.
 
+## 2026-11-19 — R-16: Rabakz final-round card
+
+- RZ-009: a 4 s "Final round" card on the TV before the double-points block (last 1 of 10, 3 of 30, 5 of 50), with "Final round" at 144 px, the count line at 55 px and a mono ×2 on a 1.618 : 1 panel; paired crossfade in and out at slow, none with reduced motion; the question clock starts after the card. A 34 px "Double points" chip on each final question, kept through its reveal. Phones show "Final round · Double points" during the card (D-217, D-290).
+- RZ-030: every Rabakz screen change isolates each screen layer, so the incoming screen always draws above the outgoing one; the results header is an h1 with unchanged type.
+- R-08's "KNOWN GAP RZ-009" step is now a hard assertion, with card, chip, phone and podium stills; podium stills wait for the count-up. The UAT runner resolves a missing extensionless workspace import to its .ts source.
+- Perf: rabakz-screen 8-phone diagnostic, median 16.7, p95 16.7, max 33.4 ms.
+- Not yet: 30- and 50-question cards on the console; real phones and TV; 3 m reading.
+
+## 2026-11-19 — C-25: detail benchmark in Start preparation
+
+- PERF-002: optional host benchmark scene in the game presentation contract (ARCHITECTURE §3); about 1 s off-screen behind "Starting…", judged by D-111/D-113, remembered per game on the TV by browser, screen size and pixel ratio (D-289); slow TVs that time out get Lower; invalid samples are never cached; games without a scene stay Full on Auto.
+- PERF-023: on Lower, half atlases are decoded before Ready.
+- Not yet: Tabao Rush's scene (T-17); TV run; detail setting UI (C-13 part 2).
+
+## 2026-11-19 — T-18: Tabao Rush served dishes on the TV (in progress)
+
+- TR-040, TR-041: completed dishes draw from their recipe container and `composition` layers; kaya toast and kopi/teh use `servedComposition` with the actual drink; partial and dirty containers draw only present contents with `contentCompositions` and `portionScales`; layers sort by `order`, explicit anchors win, all anchors full-resolution at both details (D-286).
+- Draw records are pooled with a cap derived from the manifest (9 per item; overflow counted); only live items update. Quiet 8-cook run: median 16.7 ms, max 17.7 ms.
+- Not yet: a legible held dish, the 3 m TV check.
+
+## 2026-11-19 — A-11: Tabao Rush recipe step icons (in progress)
+
+- TR-001: eleven one-colour 34 px step glyphs (chop, wok, pot, grill, rice, drinks, mix, spread, plate, bowl, cup) in print red-brown #8E2A18 from `tools/blender/step_icons.py`, packed full and half with the Tabao Rush round; pairwise silhouette gate at both details, aligned for shifted duplicates, and a colour gate on every inked pixel (D-220, D-284).
+- Icon page 2,538 B / 43,248 B decoded (half 1,608 B / 10,812 B); Tabao Rush round 2,429,492 of 8,000,000 B and 55,451,280 of 256,000,000 B decoded.
+- Not yet: icons drawn on the TV (T-07/T-18 replace the step words); TV check at 3 m.
+
 ## 2026-11-19 — C-27: TV seat watches private games; a phone leads
 
 - CTRL-009, PLAT-021: games declare `localSeat` (Tabao Rush plays; Peek Poker and Rabakz watch). A watching TV seat is marked "Watching" and never enters the game, private views, scores or results. Alone, it sees "Waiting for a phone" and "⟨game⟩ needs a phone. Go back and scan the code in the lobby to join."; the tile and Select use the same participation count.
