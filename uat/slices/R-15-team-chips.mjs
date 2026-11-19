@@ -120,6 +120,9 @@ export default async function teamChips(h) {
         const phone = phones[index]; assert.ok(phone);
         const teamWrong = q.options.filter(option => option !== right)[team]; assert.ok(teamWrong);
         await phone.getByRole('button', { name: teamWrong, exact: true }).click();
+        // The TV clock is paused: advance it until the host applies the wrong answer, as R-08 does.
+        const id = current.players[index]?.id;
+        await until(async () => (await view()).players.find(p => p.id === id)?.lockedOut === true, `team ${String(team)} lock-out`);
         await phone.getByText('Locked out', { exact: true }).waitFor();
         await shot(`lock-out-team-${String(team)}-phone`, phone);
       }
