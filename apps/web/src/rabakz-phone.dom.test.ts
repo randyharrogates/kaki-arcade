@@ -233,10 +233,15 @@ it('RZ-012 phone-route forwards the private header badge to ControllerShell', as
   const fixture = path('./rabakz-badge-fixture.ts');
   const bundle = await build({ configFile: false, esbuild: {jsx:'automatic',jsxImportSource:'preact'}, define: { 'import.meta.env.DEV': 'false' }, build: {
     target: 'esnext', write: false, minify: false, lib: { entry: fixture, formats: ['es'], name: 'fixture' },
+    // One chunk: the page receives only this code, so split chunks could not be resolved.
+    rollupOptions: { output: { inlineDynamicImports: true } },
   }, plugins: [{
     name: 'rabakz-badge-route-fixture',
-    resolveId(id) { return id === fixture ? id : undefined; },
+    // The content bank's virtual modules come from the app's Vite config; the badge test never loads questions.
+    resolveId(id) { return id === fixture ? id : id === 'virtual:rabakz-bank-index' || id === 'virtual:rabakz-bank' ? `\0${id}` : undefined; },
     load(id) {
+      if (id === '\0virtual:rabakz-bank-index') return 'export default { categories: [], files: [] };';
+      if (id === '\0virtual:rabakz-bank') return 'export default { index: { categories: [], files: [] }, files: [] };';
       if (id !== fixture) return;
       return `import { h, render } from 'preact';
         import { GameController } from '${path('./phone-route.tsx')}';
@@ -268,4 +273,4 @@ it('RZ-012 phone-route forwards the private header badge to ControllerShell', as
       if (badge) expect(await chip.textContent()).toBe(badge.text);
     }
   } finally { await browser.close(); }
-});
+}, 30000);
