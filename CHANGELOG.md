@@ -2,6 +2,41 @@
 
 Newest first. One entry per closed slice, naming the requirement IDs.
 
+## 2026-11-19 — R-20: Rabakz team podium and tied places
+
+- RZ-012: the final podium places teams by their totals; each team column shows its mark, name and total above its players by score, with no individual places; late unteamed players are listed as "No team".
+- RZ-016: tied teams share one "Tied for first" step; tied free-for-all players share their step ("=1", "=2", "=3") and are not repeated below; "Tied for first" when everyone ties (D-221, D-233).
+- RZ-032: one step per place holding all its players in 55 px rows at 34 px; the body stays centred above the shared hand-off band; every results title, scoreboards included, reserves 13 px for the display face; the final header is an h1. C-18's and R-08's UAT follow the new podium (D-295).
+- Perf: rabakz-screen 8-phone diagnostic, 3,305 frames, median 16.7, p95 16.8, max 33.3 ms, none over 50 ms.
+- Not yet: phone placings (R-19); real TV and 3 m reading.
+
+## 2026-11-19 — C-24: sound on a TV nobody has touched
+- RZ-033, TR-063: the landing's Host a game is a real link that, on a plain primary click, starts the shared TV sound engine within the click and moves to the lobby in the same document; modified and middle clicks keep the browser's behaviour; Enter and Space as before (D-255). One click and key callback is removed while sound runs and re-armed if the context is suspended or interrupted.
+- While sound is blocked the lobby hint reads "Click or press a key on this screen to turn on sound" and the pause rows read "Sound is off" in the body font, with `aria-valuetext`; numbers stay mono. Rows keep one height and width across unlock, so nothing moves; the running panel is about 72 px taller than R-07's at 1080p (D-229, D-294).
+- PLAT-009: the host flushes its last checkpoint on disposal and never rewrites a record cleared after that.
+- Not yet: a real TV's autoplay policy, a remote's OK key and sleep and resume (X-09).
+
+## 2026-11-19 — A-02d: Tabao Rush cook walk gait
+- TR-060: walk and carry-walk re-rendered with a once-per-stride torso circuit ±0.05 tiles sideways and fore-and-aft, spine ±0.04 rad pitch and yaw, and 0.03-tile bob; walk arm swing ±0.06 rad; carried hands ride the torso; feet unchanged. Other cook jobs unchanged and not restamped.
+- Walk gate in cook_strips.py --check-motion: each foot ≥ 15 px, each hand ≥ 8 px, head sideways ≥ 8 px, opposite-phase change ≥ 1.5 × idle; all 16 facings pass.
+- Cook sheets 1,805,164 B (+62,440) and 50,818,800 B decoded (+1,838,304); Tabao Rush round 2,491,936 (packed on the merged tree) of 8,000,000 B and 57,289,584 of 256,000,000 B decoded.
+- Level rounds after this merge: 2,590,586 and 2,633,108 B of 8,000,000; 65,583,984 B of 256,000,000 decoded.
+
+## 2026-11-19 — A-06: Tabao Rush level backgrounds, first two venues (in progress)
+
+- TR-050: the level catalogue is exported to JSON and baked in Blender (floor, walls, counters, A-05 static station bodies) for the kopitiam first shift and the zi char test kitchen, in three looks: Terrazzo (jade trim #5E9C84), Tile (wood trim #C7A16A) and Golden (counter front cream : jade 1.618 : 1). Carried and consumable items are never baked; their counter has an inset steel top. Crates stand without a surround. The floor speckle is gated at 3–9 greyscale standard deviation, checked on the committed renders (D-292). Packed as exact-size q90 WebP in per-level rounds that carry every Tabao Rush set; levelBackgrounds[id].bakedBodies names the stations the host must not draw again.
+- TR-057: fixed 120 px/tile, 60° camera; the kitchen fits inside the 55 px margins and clear of the HUD; anchors and collision exported and checked against the loader.
+- Budgets: level rounds 2.53 / 2.57 MB of 8 MB, 63.7 MB of 256 MB decoded. Terrazzo ships until Randy chooses.
+- Commits 80993a7a (TR-001), e6799b68 and 2cd983f6 (TR-006) name the wrong requirement; all three are TR-050 work. 463a4836 names TR-052, which is A-06b.
+- Not yet: drawn on the TV (T-17); 3 m check; baked plates (OQ-055); the remaining levels and arenas (A-06b).
+
+## 2026-11-19 — T-07b: Tabao Rush TV renderer follow-ups (in progress)
+
+- TR-061: seat markers draw nearer-cook-on-top with a 3 px ink edge and the numeral centred on its measured glyph; at minimum cook separation discs overlap by at most 8.3 px, and a diagonal neighbour covers the far numeral by at most 1.92 px (D-291).
+- TR-001: placeholder recipe steps measured on a real canvas with the TV font (≤ 2 lines, ≤ 123 px).
+- PERF-001: the hot-path scan follows every function reachable from update/render and rejects per-tick allocations and string building; guarded redraws are listed. Diagnostic run: median 13.3 ms, max 14.4 ms.
+- Not yet: production PERF-001 run; TV check at 3 m.
+
 ## 2026-11-19 — R-16: Rabakz final-round card
 
 - RZ-009: a 4 s "Final round" card on the TV before the double-points block (last 1 of 10, 3 of 30, 5 of 50), with "Final round" at 144 px, the count line at 55 px and a mono ×2 on a 1.618 : 1 panel; paired crossfade in and out at slow, none with reduced motion; the question clock starts after the card. A 34 px "Double points" chip on each final question, kept through its reveal. Phones show "Final round · Double points" during the card (D-217, D-290).
