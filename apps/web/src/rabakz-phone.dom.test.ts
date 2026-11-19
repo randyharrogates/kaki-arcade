@@ -234,7 +234,7 @@ it('RZ-012 phone-route forwards the private header badge to ControllerShell', as
   const bundle = await build({ configFile: false, esbuild: {jsx:'automatic',jsxImportSource:'preact'}, define: { 'import.meta.env.DEV': 'false' }, build: {
     target: 'esnext', write: false, minify: false, lib: { entry: fixture, formats: ['es'], name: 'fixture' },
     // One chunk: the page receives only this code, so split chunks could not be resolved.
-    rollupOptions: { output: { inlineDynamicImports: true } },
+    rolldownOptions: { output: { inlineDynamicImports: true } },
   }, plugins: [{
     name: 'rabakz-badge-route-fixture',
     // The content bank's virtual modules come from the app's Vite config; the badge test never loads questions.
