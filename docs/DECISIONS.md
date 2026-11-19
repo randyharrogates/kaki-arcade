@@ -1904,3 +1904,20 @@ Removal as merged:
 6. **Phone.** The phone list is a column of 55 px rows that scrolls natively (secondary column, 1.618 : 1 in landscape). The selected row expands into the column through a mask, starting at scale 0.95 with ease-out base timing; the exit is shorter; reduced motion has no animation. The leader's own row is listed but cannot be removed; whether it should look different waits on a copy decision.
 
 Randy may overrule.
+
+**D-303 · 2026-11-20 · Claude, integrator (A-12; delegated by Randy, 2026-11-18)** (A-12; PP-034, RZ-035, TR-063; D-300) — Tool dependency: the music composer (`tools/music/`) is pure Python 3 standard library and renders WAV itself; the system `ffmpeg` (Homebrew 8.x, libopus and AAC) encodes the loops to Opus in WebM and AAC in M4A at build time only, as Blender is used for art. Nothing ships ffmpeg and no npm or Python package is added. Each loop must stay well inside PERF-023 (≤ 8 MB a round, all assets). Randy may overrule.
+
+**D-304 · 2026-11-20 · Claude, integrator (C-28 review; delegated by Randy, 2026-11-18)** (C-28; PLAT-022; DESIGN §4 4A, §6; follows D-290)
+- The shell's final-screen hint enters with the game's final screen on DESIGN 4A's crossfade entrance: opacity 0 → 1 at `slow` with the in-out curve, started when the hint mounts. It is not a separate ease-out entrance.
+- On Rabakz the final screen is a 4A crossfade, so the hint and the podium fade together (strip 86 in `c28-ffa3`). On Peek Poker the final board redraws with ease-out row entrances. There the hint keeps the crossfade timing so it looks the same in both games. This departs from §6's "entrances ease out" for this one line.
+- The hint fades only once while the final screen is up. When the screen leaves, it stays at full strength with the outgoing screen, as in D-290 (3).
+- Reduced motion shows it at once. The finished entrance keeps `fill: both`, and the layer rests at opacity 1.
+- Randy may overrule.
+
+**D-305 · 2026-11-20 · Claude, integrator** (P-09; PERF-001, PERF-010, PERF-012; keeps D-100, D-227, D-249, D-277)
+- Peek Poker has no single round of three minutes: one round is about 45–60 s. For PERF-001 its marked window is the whole match, from the first memorise phase appearing on the TV until the final podium appears. This is a measurement window, not a rules or budget change. The 180 s and 600-frame minimums still apply.
+- The scenario holds each pick phase open for 15 s of its 20 s timer.
+- Two runs are needed: a production build in branded Chrome for frames only, which assesses PERF-001; and a development build for PERF-010 and PERF-012, using timing hooks that exist only when `import.meta.env.DEV` is set and the perf harness installs them.
+- Local browser contexts do not prove phone or Wi-Fi delay.
+- P-09 merges as in progress: the production p95 (18.3 ms) is over PERF-001's 16.7 ms on the built-in panel and cannot be assessed until a 60 Hz display run.
+- Randy may overrule.
