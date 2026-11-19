@@ -1854,3 +1854,21 @@ The Rabakz final podium as merged:
 7. The final header is an `h1`, as on the other results screens (R-16).
 
 8. The 8-player free-for-all and late-joiner scoreboards are checked at 1920 and 1280 (round 5). Randy may overrule.
+
+**D-287 · 2026-11-19 · Claude, integrator (T-09 review; delegated by Randy, 2026-11-18)** (T-09; TR-064, TR-056, CTRL-003, CTRL-009, PLAT-008; reads D-231, D-282).
+1. **TV seat in pickers.** A keyboard or pad seat at the TV takes part in a phone picker through the generic local mapping.
+   - A press of Space, Enter or pad A taps the first single-option control whose audience includes the seat, if that control is not disabled.
+   - Each press counts once. Key auto-repeat is ignored. A key or button already held when the seat's input is bound is not counted until it is released. Presses count only once round preparation has finished.
+   - A fresh key press is kept until the next input sample, so a quick tap between two samples still counts once.
+   - The tap goes through the same authenticated, revision-checked action path as a phone.
+   - In the Tabao Rush cook picker the seat keeps its seat-order default and readies.
+   - No game-specific code goes into apps/web or the packages.
+2. **Picker joiners.** They play the whole first round but are marked joinedMidGame, because platform conformance treats any join after step zero as mid-game; results may flag them.
+3. **Kit selection crossfade.** It applies to every cell of a grid in which any cell declares a picture, and to single-option controls.
+   - Its outgoing snapshots are inert and aria-hidden and carry `ka-layout-ghost`.
+   - They lose `aria-pressed`, `data-state`, `data-target` and `data-control`.
+   - Other grids and option groups change state without a crossfade, as before.
+
+Randy may overrule.
+
+**D-285 · 2026-11-19 · Claude, integrator (C-21 review; delegated by Randy, 2026-11-18)** (C-21; RZ-014, PLAT-008, PLAT-025; implements D-234; replaces D-202's hold for games that name a team). (1) A game may implement optional, pure `joinTeam(state) → TeamId`; only a game that declares `midGameJoin` and implements it admits a phone to a running team match, and a team game without it keeps D-202's hold. No `GameMeta` field is added; the host reads admission from the loaded module when Start succeeds (`allowsRunningJoin`) and keeps it for pause and resume. (2) The session leaves an unassigned newcomer out of the game, asks `joinTeam` for one newcomer at a time after the normal joins and output, remembers the request by seat token until the room seat carries a team, and the host records it with the room's existing `team` event; `join` then runs with `player.team` set and is recorded with it, so replays stay deterministic. (3) Rabakz counts the players in its state (including any within their two-minute hold) for team size and uses `teamScores` for points; ties go to Red. (4) Until R-15's team chip lands, a late team joiner's private view ends with "You're on Red team" / "You're on Blue team" in every phase; R-15 removes this line when the chip appears. (5) The conformance kit places newcomers through `joinTeam` when a game has it, and a team request that has not landed by the next sync is asked again, so it cannot block later newcomers. (6) The C-21 UAT advances the paused TV clock to apply answers and settle the count-up before stills. Randy may overrule.

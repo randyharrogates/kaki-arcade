@@ -67,10 +67,12 @@ interface GameModule<State, Settings, View> {
   stepMode?: 'returns-new' | 'in-place';          // default returns-new (D-048)
   settings: SettingsSchema<Settings> | ((context: SetupContext) => SettingsSchema<Settings>);
   preload?(settings: Settings | null): AssetManifest;
+  controllerImages?: Readonly<Record<string, string>>; // picture id → packed asset source key
   save?(state: State): JsonValue;                 // what the console may store at any time
   init(seed: number, players: PlayerInfo[], settings: Settings, context: InitContext): State;
   step(state: State, inputs: StepInputs, dtMs: number): State;   // pure, deterministic
   join(state: State, player: PlayerInfo): State;  // mid-match (PLAT-008)
+  joinTeam?(state: State): TeamId; // running team match (PLAT-008, D-285)
   leave(state: State, player: PlayerId): State;
   pause?(state: State): State;  resume?(state: State): State;
   publicView(state: State): View;                 // what the big screen draws from
@@ -108,6 +110,18 @@ Hidden pages and failed benchmarks stay full without caching; visible timeouts w
 few valid intervals select lower. Cancellation never caches. Measurements retain whether
 the lower budget was met. Asset loading time is additional to the sampling window, as with normal Start preparation.
 
+Grid cells may declare `image` (an id in `controllerImages`, with a required accessible
+`label`) and `badge: { colour: ColourToken; text: string; tick?: boolean }` (at most two
+characters). Pictures fill the cell with contain sizing and a 5 px inset; until decoded,
+the label remains visible. A declared companion picture named `<id>-mask` is an optional
+alpha mask for tinting with the cell's existing `colour`; the mask uses the same source
+box as the base image and multiplies only those pixels, retaining their shading. Badges are 34 px with a 3 px edge. Existing `disabled` cells
+refuse taps; picture contents fade to 0.3 while their badges remain legible. Selected picture cells use a 5 px accent outline
+with zero offset so the outline fits inside the grid gap. The phone preloads declared pictures on game selection,
+never at cold start; the build resolves asset references to hashed URLs. The app registry
+loads each game's data-only picture declaration (the same value referenced by the module),
+without importing host rules or private content onto a phone.
+
 Rules:
 
 - `step` has no access to the DOM, network, timers or `Math.random`. All randomness comes from
@@ -141,9 +155,12 @@ Rules:
   With it disabled, the reconnect host retains the refused request for that live connection
   and retries admission when the room becomes eligible (including picker/lobby or results),
   without requiring another phone send. Disconnect and explicit leave cancel that request.
-  While a match uses teams, the host does not admit a new phone even if the game declares
-  `midGameJoin`. The phone waits on “Waiting for the lobby” and is let in at the picker or
-  results (D-202; OQ-048).
+  While a match uses teams, a game that declares `midGameJoin` and implements `joinTeam(state)`
+  admits a new phone: the session asks `joinTeam` before `join`, the host records that team on
+  the room seat, and `join` follows with `player.team` set; the joiner plays from its next join
+  point with 0 (Rabakz: smaller team, then the team behind on points, then Red; D-234, D-285).
+  A team game without `joinTeam` keeps D-202's hold: the phone waits on “Waiting for the lobby”
+  and is let in at the picker or results.
   A resumed seat token retains its existing membership and score without another `join`.
 - Mid-game joiners are marked `joinedMidGame`; in co-op they share the team score, in
   competitive play they start at 0 (D-062). Bots live inside a game's own state.

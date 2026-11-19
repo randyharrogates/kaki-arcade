@@ -320,7 +320,7 @@ it('CTRL-009 PLAT-006 PLAT-021 TV keys keep the earliest phone leader and local-
   expect(host.picker.error).toBeUndefined();
   key('back'); key('previous'); key('next'); key('select');
   expect(host.room.leader).toBe(2);
-  key('start'); expect(start).toHaveBeenCalledWith('peek-poker', host.room);
+  key('start'); expect(start).toHaveBeenCalledWith('peek-poker', host.room, undefined, expect.any(Function));
   host.stop();
 });
 
@@ -333,6 +333,49 @@ it('CTRL-009 Tabao Rush still starts with the TV seat alone', async () => {
   }, () => undefined);
   await host.start(); host.joinLocal(localPlayer());
   for (const action of ['open', 'select', 'start'] as const) { now += 1000; host.keyboard(action); }
-  expect(start).toHaveBeenCalledWith('tabao-rush', host.room);
+  expect(start).toHaveBeenCalledWith('tabao-rush', host.room, undefined, expect.any(Function));
   host.stop();
+});
+
+
+it.each(['Space', 'Enter'])('CTRL-009 ignores repeated %s held through start into a picker', code => {
+  let phase: 'lobby' | 'playing' = 'lobby';
+  const start = { click() { phase = 'playing'; } } as unknown as HTMLElement;
+  const keyboard = hostKeyboard({ state: () => ({ phase, teams: false, picker: 'start', localSeat: true }), controls: () => [start], active: () => start, join() { /* unused fixture callback */ }, leave() { /* unused fixture callback */ }, command() { /* unused fixture callback */ } });
+  const key = code === 'Space' ? ' ' : 'Enter';
+  keyboard.key({ type: 'keydown', key, code, preventDefault() { /* unused fixture callback */ } } as KeyboardEvent);
+  expect(phase).toBe('playing');
+  keyboard.key({ type: 'keydown', key, code, repeat: true, preventDefault() { /* unused fixture callback */ } } as KeyboardEvent);
+  expect(keyboard.held.has(code)).toBe(false);
+  keyboard.key({ type: 'keyup', key, code } as KeyboardEvent);
+  keyboard.key({ type: 'keydown', key, code, repeat: false, preventDefault() { /* unused fixture callback */ } } as KeyboardEvent);
+  expect(keyboard.held.has(code)).toBe(true);
+});
+
+
+it('CTRL-009 latches a fresh Space tap until one sample in playing with a local seat', () => {
+  const { keyboard } = keyboardFixture();
+  keyboard.key({ type: 'keydown', key: ' ', code: 'Space', repeat: false, preventDefault() { /* fixture */ } } as KeyboardEvent);
+  keyboard.key({ type: 'keyup', key: ' ', code: 'Space' } as KeyboardEvent);
+  expect(keyboard.held.has('Space')).toBe(false);
+  expect(keyboard.sample().has('Space')).toBe(true);
+  expect(keyboard.sample().has('Space')).toBe(false);
+});
+
+it('CTRL-009 does not latch a repeat keydown', () => {
+  const { keyboard } = keyboardFixture();
+  keyboard.key({ type: 'keydown', key: ' ', code: 'Space', repeat: true, preventDefault() { /* fixture */ } } as KeyboardEvent);
+  expect(keyboard.sample().has('Space')).toBe(false);
+});
+
+it.each(['clear', 'hidden'] as const)('CTRL-009 %s drops a latched Space tap', reset => {
+  const { keyboard } = keyboardFixture();
+  keyboard.key({ type: 'keydown', key: ' ', code: 'Space', preventDefault() { /* fixture */ } } as KeyboardEvent);
+  keyboard.key({ type: 'keyup', key: ' ', code: 'Space' } as KeyboardEvent);
+  expect(keyboard.sample().has('Space')).toBe(true);
+  keyboard.key({ type: 'keydown', key: ' ', code: 'Space', preventDefault() { /* fixture */ } } as KeyboardEvent);
+  keyboard.key({ type: 'keyup', key: ' ', code: 'Space' } as KeyboardEvent);
+  if (reset === 'clear') keyboard.clear();
+  else keyboard.visibility(true);
+  expect(keyboard.sample().has('Space')).toBe(false);
 });
