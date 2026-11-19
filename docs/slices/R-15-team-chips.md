@@ -150,3 +150,72 @@ No commit, verify, UAT or install was run. Existing evidence was left intact.
 DOM tests for the integrator (not run here): `apps/web/src/rabakz-phone.dom.test.ts`,
 including `late-team-reveal` and phone-route badge forwarding, and
 `games/rabakz/host/team-chips.dom.test.ts` for the existing team-chip regression coverage.
+
+
+## Round 4
+
+RZ-012, PLAT-025: each team keeps its own half of the TV footer. Up to four members
+read down one column. Five to seven read down four rows, then continue at the top of
+a second column inside the same half. Seat discs stay round at 55 px. Names stay on
+one line: first 34 px, then the next token size, 21 px, then an ellipsis if needed;
+the full name remains in the title. In two-column halves the repeated team chip uses
+21 px and the fixed status area shows the status glyph, or the winner tick and award.
+Full status and score remain in the accessible label. Single-column halves retain the
+words and totals. The ordinary 4–4 short-name layout stays unchanged apart from the
+disc correction. All spacing and type use tokens.
+
+Only during reveal → podium does the outgoing footer reduce its outcome row from two
+55 px tokens to 89 px. This lifts its members clear of FINAL_HINT_BAND without changing
+the settled question or reveal layout. Team rows now reuse SeatSlot's retained copy exit
+and add an ease-out row fade on entrance; departing rows leave the grid flow while their
+old copy exits.
+
+### Changes per file
+
+- `games/rabakz/host/Screen.tsx`: team SeatSlots, name sizing and titles, accessible compact
+  statuses, retained exit geometry, and the outgoing podium-transition marker.
+- `games/rabakz/host/screen.css`: four-row column flow, fixed discs, one-line ellipsis,
+  compact chips/statuses, and crossfade-only hint clearance.
+- `games/rabakz/host/view-model.ts`: measured footer budgets join the question fit flag,
+  including row height, name room, reveal copy, awards presence and crossfade clearance.
+  Removed the second award formula; missing teamAwards fails fit.
+- `games/rabakz/host/team-chips.test.ts`: every 7/8-player split, W/Han/emoji names,
+  deliberately too-small footer budgets, missing awards, and two/three wide-name winners.
+- `games/rabakz/host/team-chips.dom.test.ts`: real CSS bounds against the footer, both TV
+  sizes, every split/name set in question/lock-out/reveal; disc size, row overflow,
+  single-line names, retained titles and the live reveal → podium crossfade.
+- `games/rabakz/host/scenarios.ts`: a real-rule 7–1 reveal fixture.
+- `games/rabakz/host/screen.test.ts`: includes that fixture in the final-question expectation.
+- `uat/slices/R-15-team-chips.mjs`: eight phones; R15_SPLIT=5 (default), 7 or 4; host-side
+  assignments through team setup; question/reveal stills at 1920 and 1280.
+- `uat/perf/rabakz-screen.mjs`: includes the 7–1 reveal in each diagnostic cycle.
+
+### Close-out and Requests
+
+No commit, verify, DOM test, UAT, perf or install was run. Existing evidence is untouched.
+The integrator must run the DOM test and review new UAT stills before claiming visual fit.
+Run UAT three times with **8 phones**, setting R15_SPLIT to 5, 7 and 4 respectively.
+For split 4 all phones request 12 × W. The real room enforces unique names, so the first
+keeps 12 × W and the others become 10 × W plus a space and seat suffix. Exact identical
+12 × W/Han/emoji names on every seat are covered by the DOM fixture, without bypassing
+host-side team assignment or the room's name policy in UAT. Perf is prepared, not run.
+
+### Round-4 checks
+
+All checks run one at a time, with PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false and a
+600-second cap. Final results:
+
+- Prescribed unit suite, VITEST_MAX_WORKERS=2 and all three exclusions: **164 files passed;
+  2937 tests passed, 1 skipped** (61.75 seconds on the final run). The first run caught
+  the new fixture's final-question expectation; corrected before the passing runs.
+- `pnpm exec tsc -b`: **passed**. Corrected the UAT viewport tuple typing on the first
+  attempt. No emitted files outside dist folders were found, so none needed removal.
+- Prescribed ESLint command with `--max-warnings 0`: **passed**, after replacing unsafe
+  fixture calls and non-null assertions with typed calls and explicit guards.
+- `pnpm run lint:design`: **passed**, 555 files scanned.
+- `git diff --check`: **passed**.
+
+DOM tests for the integrator, not run here:
+`games/rabakz/host/team-chips.dom.test.ts` (expanded matrix and crossfade) and
+`apps/web/src/rabakz-phone.dom.test.ts` (existing phone/header regression coverage).
+Use PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false for pnpm invocations.

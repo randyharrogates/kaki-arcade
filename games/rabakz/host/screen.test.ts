@@ -18,7 +18,7 @@ function model(name: typeof SCENARIOS[number]) {
 describe('R-03 public screen model', () => {
   for (const name of SCENARIOS.filter(name => !name.startsWith('scoreboard') && !name.startsWith('podium'))) it(`RZ-003 RZ-031 ${name} uses a stepped real rule state`, () => {
     const m = model(name);
-    expect(m.heading).toBe(name === 'reveal-teams' ? 'Question 10 of 10' : (name === 'next-question' || name === 'perf-next-question') ? 'Question 2 of 10' : 'Question 1 of 10');
+    expect(m.heading).toBe(name.startsWith('reveal-teams') ? 'Question 10 of 10' : (name === 'next-question' || name === 'perf-next-question') ? 'Question 2 of 10' : 'Question 1 of 10');
     expect(m.options.map(o => o.shape)).toEqual(['cross', 'circle', 'square', 'triangle']);
     expect(m.options).toHaveLength(4);
     expect(JSON.stringify(m)).not.toMatch(/timer|countdown|time left|progress|elapsed|fastest|seconds/iu);

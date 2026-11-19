@@ -127,14 +127,20 @@
 .rz-answered-teams { display: grid; grid-template-columns: 1fr 1fr; gap: var(--ka-space-21); min-height: 0; }
 .rz-answered-team { min-width: 0; }
 .rz-answered-team > header { display: flex; align-items: center; gap: var(--ka-space-13); margin-bottom: var(--ka-space-8); }
-.rz-team-members { display: grid; gap: var(--ka-space-5); }
+.rz-team-members { position: relative; display: grid; grid-auto-flow: column; grid-template-rows: repeat(4, var(--ka-space-55)); grid-template-columns: minmax(0, 1fr); gap: var(--ka-space-5); }
+.rz-answered-team[data-columns="2"] .rz-team-members { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--ka-space-13); }
+.rz-team-player .rz-seat-number { flex: none; }
+.rz-answered-team[data-columns="2"] .rz-team-player .rz-team-chip { font-size: var(--ka-type-21); }
+.rz-answered-team[data-columns="2"] .rz-team-player-status { flex-basis: var(--ka-space-144); }
+.rz-answered-team[data-columns="2"] .rz-team-status-word, .rz-answered-team[data-columns="2"] .rz-team-score { display: none; }
 .rz-team-player { display: flex; align-items: center; gap: var(--ka-space-8); min-width: 0; }
-.rz-team-player-name { flex: 0 1 auto; min-width: 0; overflow-wrap: anywhere; }
-.rz-team-player-status { flex: 0 0 var(--ka-space-377); margin-left: auto; font-size: var(--ka-type-34); color: var(--ka-secondary); }
+.rz-team-player-name { flex: 0 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rz-team-player-status { flex: 0 0 var(--ka-space-377); margin-left: auto; font-size: var(--ka-type-34); color: var(--ka-secondary); white-space: nowrap; }
 
 .rz-footer[data-teams] { grid-template-rows: var(--ka-space-55) 1fr; }
 
 .rz-footer[data-team-reveal] { grid-template-rows: calc(var(--ka-space-55) + var(--ka-space-55)) 1fr; }
+.rz-results-outgoing[data-destination="over"] .rz-footer[data-team-reveal] { grid-template-rows: var(--ka-space-89) 1fr; }
 .rz-footer[data-team-reveal] .rz-answered-team > header { display: none; }
 
 /* R-20 — final team places and complete shared podium steps. */

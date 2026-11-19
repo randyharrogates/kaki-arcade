@@ -4,7 +4,7 @@ import type { RabakzPublicView } from './view-model';
 import { rabakz } from '../src/index';
 import { privateView } from '../src/rules/views';
 import { advance, answer, scenario } from './scenarios';
-import { revealOutcome, screenModel } from './view-model';
+import { revealOutcome, screenModel, teamFooterFit, fallbackMeasure, textLines } from './view-model';
 import { space } from '@kaki/ui';
 
 it('PLAT-025 RZ-012 supplies each own team badge in every phone phase, absent in free-for-all', () => {
@@ -80,4 +80,36 @@ it('RZ-012 fits eight tied winners across both teams without a streak', () => {
   const outcome = revealOutcome(view, width, measure);
   expect(outcome).toBe('8 got it' + award);
   expect(measure(outcome) + chips).toBeLessThanOrEqual(width);
+});
+
+
+it('RZ-012 fits every seven/eight-player split and wide names with four rows at most', () => {
+  const base = rabakz.publicView(scenario('reveal-teams'));
+  for (const count of [7, 8]) for (let split = 1; split < count; split++) {
+    for (const name of ['Mei', 'W'.repeat(12), '麗'.repeat(12), '😀'.repeat(12)]) {
+      for (const phase of ['question', 'reveal'] as const) {
+        const view = { ...base, phase, players: base.players.slice(0, count).map((p, i) => ({ ...p, name, team: i < split ? 0 as const : 1 as const })) };
+        const model = screenModel(view);
+        if (!model) throw new Error('Missing screen model');
+        expect(model.fit.fits).toBe(true);
+        expect(model.teamFooter.halves.every(h => h.rows <= 4)).toBe(true);
+        expect(teamFooterFit(view, 233, 377).fits).toBe(false);
+        expect(teamFooterFit(view, 1810, 144).fits).toBe(false);
+      }
+    }
+  }
+  expect(screenModel({ ...base, teamAwards: undefined })?.fit.fits).toBe(false);
+});
+
+it('RZ-012 fits two and three wide-name team winners in the reveal outcome', () => {
+  const base = rabakz.publicView(scenario('reveal-teams'));
+  for (const count of [2, 3]) for (const name of ['W'.repeat(12), '麗'.repeat(12), '😀'.repeat(12)]) {
+    const players = base.players.map(p => ({ ...p, name }));
+    const view = { ...base, players, winners: players.slice(0, count), teamAwards: [100, 100] };
+    const outcome = revealOutcome(view, 1810);
+    const chipWidth = ['Red team', 'Blue team'].reduce((sum, text) => sum + fallbackMeasure(text, 34, 'body') + 2 * space[13] + space[8], 0);
+    expect(textLines(outcome, 1810 - chipWidth, 34).length).toBeLessThanOrEqual(2);
+    expect(outcome).toContain(name);
+    expect(outcome).not.toContain('Streak');
+  }
 });

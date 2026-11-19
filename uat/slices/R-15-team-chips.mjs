@@ -1,10 +1,13 @@
-// PLAT-025, RZ-012; D-216. Four-phone team identity and streak awards.
+// PLAT-025, RZ-012; D-216. Eight-phone team identity and streak awards.
 import assert from 'node:assert/strict';
 import { access } from 'node:fs/promises';
 
 /** @param {import('../../tools/uat/harness.ts').Harness} h */
 export default async function teamChips(h) {
-  assert.equal(h.maxPhones, 4, 'Use --phones 4');
+  assert.equal(h.maxPhones, 8, 'Use --phones 8');
+  // Run with R15_SPLIT=5, 7 and 4; the last run uses unique 12-character W names.
+  const split = Number(process.env.R15_SPLIT ?? 5);
+  assert.ok([4, 5, 7].includes(split), 'R15_SPLIT must be 4, 5 or 7');
   try { await access(new URL('../../content/rabakz/generated/', import.meta.url)); }
   catch { throw new Error('Missing content/rabakz/generated/. Before starting dev, run pnpm --filter @kaki/content-rabakz build; R-15 does not build content.'); }
   // Reuse C-17's read-only public-view observation seam. Never inspect simulation secrets.
@@ -23,11 +26,11 @@ export default async function teamChips(h) {
   });
   /** @type {import('playwright').Page[]} */
   const phones = [];
-  const names = Array.from({ length: h.maxPhones }, (_, i) => `R15Guest${String(i + 1)}`);
+  const names = Array.from({ length: h.maxPhones }, (_, i) => split === 4 ? i === 0 ? 'W'.repeat(12) : 'W'.repeat(10) + ` ${String(i + 1)}` : `R15Guest${String(i + 1)}`);
   await h.createRoom();
   for (const name of names) {
     const phone = await h.newPhone(); phones.push(phone);
-    await h.openJoin(phone, name); await phone.getByRole('button', { name: 'Join', exact: true }).click();
+    await h.openJoin(phone, split === 4 ? 'W'.repeat(12) : name); await phone.getByRole('button', { name: 'Join', exact: true }).click();
     await h.waitSeated(phone, name);
   }
   /** @template T @param {T | undefined} value @param {string} what @returns {T} */
@@ -74,7 +77,12 @@ export default async function teamChips(h) {
   /** @param {string} label */
   async function shots(label) {
     await h.host.clock.runFor(800);
-    await shot(`${label}-tv`, h.host);
+    const viewport = h.host.viewportSize(); assert.ok(viewport);
+    for (const { width, height } of [{ width: 1920, height: 1080 }, { width: 1280, height: 720 }]) {
+      await h.host.setViewportSize({ width, height });
+      await shot(`split${String(split)}-${label}-${String(width)}-tv`, h.host);
+    }
+    await h.host.setViewportSize(viewport);
     for (const [i, phone] of phones.entries()) await shot(`${label}-phone${String(i + 1)}`, phone);
   }
   await click('Pick a game');
@@ -100,6 +108,15 @@ export default async function teamChips(h) {
   await h.host.clock.install();
   await click('Start');
   await leader.getByRole('region', { name: 'Pick a side' }).waitFor();
+  // Assign through the TV team setup, never through simulation state.
+  for (let i = 0; i < phones.length; i++) {
+    const card = h.host.locator(`.team-player[data-seat="${String(i + 1)}"]`);
+    const target = i < split ? '0' : '1';
+    if (await card.getAttribute('data-team') !== target) {
+      await card.click();
+      await until(async () => await card.getAttribute('data-team') === target, 'host team assignment');
+    }
+  }
   await shot('team-setup-tv'); await shot('team-setup-phone', leader); await click('Start');
   await h.host.locator('.rz-question').waitFor();
   await h.host.clock.pauseAt(await h.host.evaluate(() => Date.now()) + 50);
@@ -109,7 +126,7 @@ export default async function teamChips(h) {
     const right = answers[q.prompt]; assert.ok(right);
     assert.deepEqual(await h.host.locator('.rz-answered-team > header .rz-team-chip').allTextContents(), ['Red team', 'Blue team']);
     for (const [i, phone] of phones.entries()) {
-      const player = current.players.find(p => p.name === names[i]); assert.ok(player);
+      const player = current.players.find(p => p.seat === i + 1); assert.ok(player);
       assert.equal(await phone.locator('.ka-controller-badge').innerText(), player.team === 0 ? 'Red team' : 'Blue team');
     }
     if (round === 1) {

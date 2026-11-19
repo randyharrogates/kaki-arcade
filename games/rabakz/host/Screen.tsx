@@ -189,11 +189,21 @@ function MaskedChoice({ children, reduced, slow, index }: { children: ComponentC
   return <span ref={root}>{children}</span>;
 }
 
-function SeatSlot({ player, children, reduced, slow }: { player: ScreenModel['players'][number] | undefined; children: (p: ScreenModel['players'][number]) => ComponentChildren; reduced: boolean; slow: number }) {
+function SeatSlot({ player, children, reduced, slow, team = false }: { team?: boolean; player: ScreenModel['players'][number] | undefined; children: (p: ScreenModel['players'][number]) => ComponentChildren; reduced: boolean; slow: number }) {
+  const root = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    if (!team || !player || reduced) return;
+    const animation = root.current?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: duration.base * slow, easing: easing.out });
+    return () => { animation?.cancel(); };
+  }, [player?.id, team, reduced, slow]);
+  const bounds = useRef<Record<string, string>>({});
+  useLayoutEffect(() => {
+    if (team && player && root.current) bounds.current = { position: 'absolute', left: cssLength(root.current.offsetLeft), top: cssLength(root.current.offsetTop), width: cssLength(root.current.offsetWidth), height: cssLength(space[55]) };
+  });
   const retained = useRef(player);
   if (player) retained.current = player;
   const p = player ?? retained.current;
-  return p ? <div class="rz-seat-slot" style={inlineStyle({ gridColumn: String((p.seat - 1) % 4 + 1), gridRow: String(Math.floor((p.seat - 1) / 4) + 1) })}><Copy identity={player ? p.id : 'departed'} reduced={reduced} slow={slow}>{player ? children(player) : null}</Copy></div> : null;
+  return p ? <div ref={root} class="rz-seat-slot" style={inlineStyle(team ? player ? {} : bounds.current : { gridColumn: String((p.seat - 1) % 4 + 1), gridRow: String(Math.floor((p.seat - 1) / 4) + 1) })}><Copy identity={player ? p.id : 'departed'} reduced={reduced} slow={slow}>{player ? children(player) : null}</Copy></div> : null;
 }
 
 /** This component accepts a public snapshot only; never the simulation State. */
@@ -202,15 +212,15 @@ export function QuestionFrame({ model, reduced = reducedMotion(), slow = 1, froz
 }) {
   const seats = <footer class="rz-footer" data-teams={model.teams.length > 0 || undefined} data-team-reveal={model.teams.length > 0 && model.reveal || undefined}>
       <div class="rz-outcome"><Copy identity={model.reveal ? model.identity : 'Players'} reduced={reduced} slow={slow}>{model.reveal ? model.teams.length ? <span class="rz-team-outcome">{model.outcomeTeams.map(team => <TeamChip key={team} team={team} />)}<span>{model.outcome}</span></span> : model.outcome : model.teams.length ? 'Answered' : 'Players'}</Copy></div>
-      {model.teams.length ? <div class="rz-answered-teams">{model.teams.map(team => <section class="rz-answered-team" key={team.id} aria-label={team.id === 0 ? 'Red team' : 'Blue team'}>
+      {model.teams.length ? <div class="rz-answered-teams">{model.teams.map(team => <section class="rz-answered-team" key={team.id} data-columns={model.teamFooter.halves[team.id]?.columns} aria-label={team.id === 0 ? 'Red team' : 'Blue team'}>
         <header><TeamChip team={team.id} /><strong>{team.total}</strong></header>
-        <div class="rz-team-members">{model.players.filter(p => p.team === team.id).map((p, index) => <div class="rz-team-player" key={p.id}>
+        <div class="rz-team-members">{Array.from({ length: 8 }, (_, seat) => model.players.find(p => p.team === team.id && p.seat === seat + 1)).map((player, index) => <SeatSlot key={index} player={player} team reduced={reduced} slow={slow}>{p => <div class="rz-team-player">
           <span class="rz-seat-number" style={inlineStyle({ background: p.colour, color: SEAT_NUMERAL })}>{p.seat}</span>
-          <span class="rz-team-player-name">{p.name}</span><TeamChip team={team.id} />
-          <span class="rz-team-player-status" aria-label={!model.reveal && p.lockedOut ? 'Locked out' : undefined}><Copy identity={model.reveal ? model.identity : p.status} reduced={reduced} slow={slow}>{model.reveal ? <>
-            {model.winners.includes(p.id) && <span aria-label="Winner">✓ </span>}{p.wonLabel && <span class="rz-gained">{p.wonLabel} · </span>}<span><Score index={index} from={p.score - p.gained} to={p.score} reduced={reduced} slow={slow} frozenAt={frozenAt} /> pts</span>
-          </> : <>{p.status === 'Locked out' ? '⊘ ' : p.status === 'Thinking' ? '••• ' : '→ '}{p.status}</>}</Copy></span>
-        </div>)}</div>
+          <span class="rz-team-player-name" title={p.name} style={inlineStyle({ fontSize: model.teamFooter.halves[team.id]?.names.find(n => n.id === p.id)?.fontSize ?? 'var(--ka-type-34)' })}>{p.name}</span><TeamChip team={team.id} />
+          <span class="rz-team-player-status" aria-label={model.reveal ? `${p.wonLabel ?? ''} ${String(p.score)} pts` : p.status}><Copy identity={model.reveal ? model.identity : p.status} reduced={reduced} slow={slow}>{model.reveal ? <>
+            {model.winners.includes(p.id) && <span aria-label="Winner">✓ </span>}{p.wonLabel && <span class="rz-gained">{p.wonLabel}<span class="rz-team-score"> · </span></span>}<span class="rz-team-score"><Score index={index} from={p.score - p.gained} to={p.score} reduced={reduced} slow={slow} frozenAt={frozenAt} /> pts</span>
+          </> : <>{p.status === 'Locked out' ? '⊘ ' : p.status === 'Thinking' ? '••• ' : '→ '}<span class="rz-team-status-word">{p.status}</span></>}</Copy></span>
+        </div>}</SeatSlot>)}</div>
       </section>)}</div> : <div class="rz-seats">{Array.from({ length: 8 }, (_, index) => <SeatSlot key={index} player={model.players.find(p => p.seat === index + 1)} reduced={reduced} slow={slow}>{p => <div class="rz-seat-row" style={inlineStyle({ gridColumn: String((p.seat - 1) % 4 + 1), gridRow: String(Math.floor((p.seat - 1) / 4) + 1) })}><div class="rz-seat">
         <span class="rz-seat-number" style={inlineStyle({ background: p.colour, color: SEAT_NUMERAL })}>{p.seat}</span>
         <div class="rz-seat-name"><Copy identity={p.name} reduced={reduced} slow={slow}>{Array.from(p.name).slice(0, -1).join('')}<span class="rz-name-tail">{Array.from(p.name).at(-1)}<span class="rz-winner"><Copy identity={String(model.reveal && model.winners.includes(p.id))} reduced={reduced} slow={slow}><span aria-hidden={!model.reveal || !model.winners.includes(p.id) || undefined} aria-label={model.reveal && model.winners.includes(p.id) ? "Winner" : undefined} style={inlineStyle({ clipPath: model.reveal && model.winners.includes(p.id) ? 'inset(0)' : 'inset(0 100% 0 0)' })}>✓</span></Copy></span></span></Copy></div>
@@ -338,5 +348,5 @@ function ResultsBoundary({ identity, children, reduced, slow }: { identity: stri
     if (enter) enter.onfinish = () => { setOld(null); };
     return () => { enter?.cancel(); exit?.cancel(); };
   }, [old, reduced, slow]);
-  return <>{old && !reduced && <div class="rz-block" ref={outgoing} inert aria-hidden="true">{old}</div>}<div class="rz-block" ref={incoming}>{children}</div></>;
+  return <>{old && !reduced && <div class="rz-block rz-results-outgoing" data-destination={identity} ref={outgoing} inert aria-hidden="true">{old}</div>}<div class="rz-block" ref={incoming}>{children}</div></>;
 }

@@ -19,14 +19,14 @@ it('PLAT-025 RZ-012 renders team chips, ordered halves, awards and generic phone
         import {RabakzScreen} from '${resolve('games/rabakz/host/Screen.tsx')}';
         import {scenario} from '${resolve('games/rabakz/host/scenarios.ts')}';
         import {rabakz} from '${resolve('games/rabakz/src/index.ts')}';
-        window.draw = (teams,phase,phone=false,phoneTeam=0) => {
+        window.draw = (teams,phase,phone=false,phoneTeam=0,count=8,split,name,locked=false,reduced=true) => {
           const s=scenario(teams?'reveal-teams':'reveal-one-winner');
-          const state={...s,phase,wrong:[1],players:s.players.map((p,i)=>({...p,streak:3,gained:i===0?150:0,pick:i<2?1:null}))};
-          const view={...rabakz.publicView(state),finalRound:false,teamAwards:teams?[150,0]:undefined,winners:phase==='reveal'?[s.players[0].info]:[]};
+          const state={...s,phase,wrong:[1],players:s.players.slice(0,count).map((p,i)=>({...p,info:{...p.info,...(name?{name}:{}),...(teams&&split!==undefined?{team:i<split?0:1}:{})},streak:3,gained:i===0?150:0,pick:locked&&i<2?1:null}))};
+          const view={...rabakz.publicView(state),finalRound:false,teamAwards:teams?[150,0]:undefined,winners:phase==='reveal'?(name?[state.players[0].info,state.players.at(-1).info,state.players[1].info]:[state.players[0].info]):[]};
           const player=s.players[phoneTeam];
           const privateView=rabakz.privateView(state,player.info.id);
           render(phone?h(ControllerShell,{seat:player.info.seat,name:player.info.name,link:'connected',badge:privateView.headerBadge}):
-            h(RabakzScreen,{view,width:innerWidth,height:innerHeight,reduced:true}),document.body);
+            h(RabakzScreen,{view,width:innerWidth,height:innerHeight,reduced}),document.body);
         };`;
     },
   }] });
@@ -63,14 +63,53 @@ it('PLAT-025 RZ-012 renders team chips, ordered halves, awards and generic phone
     }
     for (const [width, height] of [[1920, 1080], [1280, 720]] as const) {
       await page.setViewportSize({ width, height });
-      await draw(true, 'question');
-      const bounds = await page.locator('.rz-answered-team').evaluateAll(elements => elements.map(el => {
-        const r = el.getBoundingClientRect();
-        const members = Array.from(el.querySelectorAll('.rz-team-player'), p => p.getBoundingClientRect());
-        return { left: r.left, right: r.right, bottom: r.bottom, memberBottom: Math.max(...members.map(p => p.bottom)) };
-      }));
-      expect(bounds[0]?.right).toBeLessThan(bounds[1]?.left ?? 0);
-      expect(bounds.every(b => b.memberBottom <= b.bottom && b.bottom <= height)).toBe(true);
+      for (const count of [7, 8]) for (let split = 1; split < count; split++) {
+        for (const name of ['Mei', 'W'.repeat(12), '麗'.repeat(12), '😀'.repeat(12)]) {
+          for (const phase of ['question', 'lock-out', 'reveal']) {
+            await page.evaluate(args => {
+              const render = Reflect.get(window, 'draw') as (...args: unknown[]) => void;
+              render(true, args.phase === 'lock-out' ? 'question' : args.phase, false, 0, args.count, args.split, args.name, args.phase === 'lock-out');
+            }, { count, split, name, phase });
+            const result = await page.locator('.rz-footer').evaluate(footer => {
+              const box = footer.getBoundingClientRect();
+              const scale = box.width / 1810;
+              return {
+                fit: document.querySelector('.rz-frame')?.getAttribute('data-fit'),
+                rows: Array.from(footer.querySelectorAll('.rz-team-player'), row => {
+                  const r = row.getBoundingClientRect();
+                  const seat = row.querySelector('.rz-seat-number');
+                  const name = row.querySelector('.rz-team-player-name');
+                  if (!seat || !name) throw new Error('Missing row content');
+                  const disc = seat.getBoundingClientRect();
+                  return { inside: row.scrollWidth <= row.clientWidth + 1 && r.top >= box.top - 1 && r.bottom <= box.bottom + 1 && r.left >= box.left - 1 && r.right <= box.right + 1,
+                    disc: Math.abs(disc.width / scale - 55) < 1 && Math.abs(disc.height / scale - 55) < 1,
+                    single: getComputedStyle(name).whiteSpace === 'nowrap', title: name.getAttribute('title') };
+                }),
+              };
+            });
+            expect(result.fit, JSON.stringify({ width, count, split, name, phase })).toBe('fits');
+            expect(result.rows).toHaveLength(count);
+            if (phase === 'lock-out') expect(await page.locator('.rz-team-player-status[aria-label="Locked out"]').count()).toBe(2);
+            expect(result.rows.every(r => r.inside && r.disc && r.single && r.title === name)).toBe(true);
+          }
+        }
+      }
+    }
+    // The outgoing reveal reserves the hint band only during the podium crossfade.
+    for (const [width, height] of [[1920, 1080], [1280, 720]] as const) {
+      await page.setViewportSize({ width, height });
+      await page.evaluate(() => {
+        const render = Reflect.get(window, 'draw') as (...args: unknown[]) => void;
+        render(true, 'reveal', false, 0, 8, 7, 'W'.repeat(12), false, false);
+      });
+      await page.waitForTimeout(500);
+      await page.evaluate(() => {
+        const render = Reflect.get(window, 'draw') as (...args: unknown[]) => void;
+        render(true, 'over', false, 0, 8, 7, 'W'.repeat(12), false, false);
+      });
+      const outgoing = page.locator('.rz-results-outgoing[data-destination="over"] .rz-team-player');
+      expect(await outgoing.count()).toBe(8);
+      expect(await outgoing.evaluateAll(rows => rows.every(row => row.getBoundingClientRect().bottom <= (1080 - 89) * innerHeight / 1080 + 1))).toBe(true);
     }
     await page.setViewportSize({ width: 844, height: 390 });
     for (const team of [0, 1]) for (const phase of ['question', 'reveal', 'scoreboard', 'final', 'over']) {
