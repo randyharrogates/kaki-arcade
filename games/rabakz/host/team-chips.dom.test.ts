@@ -16,17 +16,18 @@ it('PLAT-025 RZ-012 renders team chips, ordered halves, awards and generic phone
       if (id !== fixture) return;
       return `import {h,render} from 'preact';
         import {ControllerShell} from '${resolve('packages/controller-kit/src/shell.ts')}';
-        import {RabakzScreen} from '${resolve('games/rabakz/host/Screen.tsx')}';
+        import {RabakzScreen,QuestionFrame} from '${resolve('games/rabakz/host/Screen.tsx')}';
+        import {screenModel} from '${resolve('games/rabakz/host/view-model.ts')}';
         import {scenario} from '${resolve('games/rabakz/host/scenarios.ts')}';
         import {rabakz} from '${resolve('games/rabakz/src/index.ts')}';
-        window.draw = (teams,phase,phone=false,phoneTeam=0,count=8,split,name,locked=false,reduced=true) => {
+        window.draw = (teams,phase,phone=false,phoneTeam=0,count=8,split,name,locked=false,reduced=true,variant='a') => {
           const s=scenario(teams?'reveal-teams':'reveal-one-winner');
           const state={...s,phase,wrong:[1],players:s.players.slice(0,count).map((p,i)=>({...p,info:{...p.info,...(name?{name}:{}),...(teams&&split!==undefined?{team:i<split?0:1}:{})},streak:3,gained:i===0?150:0,pick:locked&&i<2?1:null}))};
           const view={...rabakz.publicView(state),finalRound:false,teamAwards:teams?[150,0]:undefined,winners:phase==='reveal'?(name?[state.players[0].info,state.players.at(-1).info,state.players[1].info]:[state.players[0].info]):[]};
           const player=s.players[phoneTeam];
           const privateView=rabakz.privateView(state,player.info.id);
           render(phone?h(ControllerShell,{seat:player.info.seat,name:player.info.name,link:'connected',badge:privateView.headerBadge}):
-            h(RabakzScreen,{view,width:innerWidth,height:innerHeight,reduced}),document.body);
+            variant==='a'?h(RabakzScreen,{view,width:innerWidth,height:innerHeight,reduced}):h('div',{class:'rz-viewport','data-theme':'rabakz',style:{width:innerWidth+'px',height:innerHeight+'px'}},h('div',{class:'rz-artboard',style:{transform:'translate(-50%, -50%) scale('+Math.min(innerWidth/1920,innerHeight/1080)+')'}},h(QuestionFrame,{model:screenModel(view,undefined,undefined,variant),reduced}))),document.body);
         };`;
     },
   }] });
@@ -63,13 +64,13 @@ it('PLAT-025 RZ-012 renders team chips, ordered halves, awards and generic phone
     }
     for (const [width, height] of [[1920, 1080], [1280, 720]] as const) {
       await page.setViewportSize({ width, height });
-      for (const count of [7, 8]) for (let split = 1; split < count; split++) {
+      for (const variant of ['a', 'b', 'c']) for (const count of [7, 8]) for (let split = 1; split < count; split++) {
         for (const name of ['Mei', 'W'.repeat(12), '麗'.repeat(12), '😀'.repeat(12)]) {
           for (const phase of ['question', 'lock-out', 'reveal']) {
             await page.evaluate(args => {
               const render = Reflect.get(window, 'draw') as (...args: unknown[]) => void;
-              render(true, args.phase === 'lock-out' ? 'question' : args.phase, false, 0, args.count, args.split, args.name, args.phase === 'lock-out');
-            }, { count, split, name, phase });
+              render(true, args.phase === 'lock-out' ? 'question' : args.phase, false, 0, args.count, args.split, args.name, args.phase === 'lock-out', true, args.variant);
+            }, { count, split, name, phase, variant });
             const result = await page.locator('.rz-footer').evaluate(footer => {
               const box = footer.getBoundingClientRect();
               const scale = box.width / 1810;

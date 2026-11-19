@@ -168,3 +168,19 @@
 .rz-final-panel p { margin: 0; font-size: var(--ka-type-55); }
 .rz-double-badge { font-size: var(--ka-type-144); font-family: var(--ka-font-mono); }
 .rz-double-chip { font-size: var(--ka-type-34); padding: var(--ka-space-5) var(--ka-space-13); border-radius: var(--ka-radius-pill); background: var(--ka-chip); color: var(--ka-chip-ink); white-space: nowrap; }
+
+/* RZ-012 round 5: B/C use the same 377px budget and existing entrances. */
+.rz-team-bar { flex: 0 0 var(--ka-space-5); align-self: stretch; }
+.rz-footer[data-team-footer="b"] .rz-answered-team > header,
+.rz-footer[data-team-footer="c"] .rz-answered-team > header { display: flex; height: var(--ka-space-34); margin-bottom: var(--ka-space-5); }
+.rz-footer[data-team-footer="b"] header .rz-team-chip,
+.rz-footer[data-team-footer="c"] header .rz-team-chip { height: var(--ka-space-34); font-size: var(--ka-type-21); }
+.rz-footer[data-team-reveal][data-team-footer="b"],
+.rz-footer[data-team-reveal][data-team-footer="c"] { grid-template-rows: var(--ka-space-89) 1fr; }
+.rz-footer[data-team-footer="b"] .rz-team-player-name,
+.rz-footer[data-team-footer="c"] .rz-team-player-name { flex: 1 1 0; }
+.rz-footer[data-team-footer="b"] .rz-answered-team > header strong,
+.rz-footer[data-team-footer="c"] .rz-answered-team > header strong,
+.rz-footer[data-team-reveal][data-team-footer="b"] .rz-outcome,
+.rz-footer[data-team-reveal][data-team-footer="c"] .rz-outcome { font-size: var(--ka-type-21); }
+.rz-results-outgoing[data-destination="over"] .rz-footer[data-team-reveal] .rz-answered-team > header { display: none; }

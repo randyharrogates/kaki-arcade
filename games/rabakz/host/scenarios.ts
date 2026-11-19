@@ -5,7 +5,7 @@ import { rabakz, DEFAULT_SETTINGS, QUESTION_DATA, questionData } from '../src/in
 import type { Question, State } from '../src/index';
 import { COLOUR_TOKEN_NAMES } from '@kaki/ui';
 
-export const SCENARIOS = ['reveal-teams-split', 'podium-teams-split', 'jack-u', 'podium-teams-tie', 'podium-solo', 'podium-unicode', 'scoreboard-unicode', 'podium-tie-first', 'podium-tie-second', 'podium-partial-ties', 'scoreboard-teams-late', 'podium-teams-late', 'reveal-teams', 'scoreboard', 'scoreboard-next', 'scoreboard-teams', 'scoreboard-ties', 'podium', 'podium-teams', 'podium-ties', 'open', 'some-answered', 'wrong-marked', 'locked-out', 'reveal-one-winner',
+export const SCENARIOS = ['question-teams-5-3', 'question-teams-7-1', 'question-teams-wide', 'reveal-teams-split', 'podium-teams-split', 'jack-u', 'podium-teams-tie', 'podium-solo', 'podium-unicode', 'scoreboard-unicode', 'podium-tie-first', 'podium-tie-second', 'podium-partial-ties', 'scoreboard-teams-late', 'podium-teams-late', 'reveal-teams', 'scoreboard', 'scoreboard-next', 'scoreboard-teams', 'scoreboard-ties', 'podium', 'podium-teams', 'podium-ties', 'open', 'some-answered', 'wrong-marked', 'locked-out', 'reveal-one-winner',
   'reveal-tie', 'reveal-nobody', 'picture', 'longest-text', 'one-player', 'eight-players', 'picture-wrong', 'picture-reveal', 'longest-reveal', 'wide-names', 'three-winners', 'departed-winner', 'departed-during-reveal', 'next-question', 'non-picture-question', 'picture-question', 'perf-next-question'] as const;
 export type Scenario = typeof SCENARIOS[number];
 // Exactly the schema limits: 120 and 40, including spaces, no word over 30 / 15.
@@ -24,7 +24,7 @@ export function scenario(name: Scenario, count = name === 'one-player' ? 1 : 8):
   if (name === 'podium-solo') count = 1;
   const names = ['Mei', 'Ravi', 'Aisyah', 'Daniel', 'Siti', 'Kai', 'Jia Wen', 'Amir'];
   const players: PlayerInfo[] = Array.from({ length: count }, (_, i) => ({
-    id: `seat-${String(i + 1)}`, seat: i + 1, name: ['wide-names', 'longest-reveal', 'three-winners'].includes(name) ? (i % 2 ? '😀'.repeat(12) : '麗'.repeat(12)) : names[i] ?? 'Player', colour: COLOUR_TOKEN_NAMES[i] ?? 'seat-1', ...(name.includes('teams') ? { team: (['podium-teams-split', 'reveal-teams-split'].includes(name) ? i < count - 1 ? 0 : 1 : i % 2) as 0 | 1 } : {}),
+    id: `seat-${String(i + 1)}`, seat: i + 1, name: ['question-teams-wide', 'wide-names', 'longest-reveal', 'three-winners'].includes(name) ? (name === 'question-teams-wide' ? 'W'.repeat(12) : i % 2 ? '😀'.repeat(12) : '麗'.repeat(12)) : names[i] ?? 'Player', colour: COLOUR_TOKEN_NAMES[i] ?? 'seat-1', ...(name.includes('teams') ? { team: (['podium-teams-split', 'reveal-teams-split'].includes(name) ? i < count - 1 ? 0 : 1 : name === 'question-teams-5-3' ? i < 5 ? 0 : 1 : name === 'question-teams-7-1' ? i < 7 ? 0 : 1 : i % 2) as 0 | 1 } : {}),
   }));
   const questions: Question[] = Array.from({ length: name.startsWith('scoreboard') ? 30 : 10 }, (_, i) => ({
     id: `${name.startsWith('picture') ? 'picture' : name.startsWith('longest') ? 'longest' : 'screen'}-${String(i)}`, prompt: name === 'jack-u' ? "Which singer was featured in Jack Ü (Skrillex & Diplo)'s 2015 song 'Where Are Ü Now'?" : ['longest-text', 'longest-reveal'].includes(name) ? LONG_PROMPT : (i === 0 || name === 'perf-next-question') ? 'What is the capital of Japan?' : `Which fruit grows in a bunch? Question ${String(i + 1)}`,
@@ -60,6 +60,7 @@ export function scenario(name: Scenario, count = name === 'one-player' ? 1 : 8):
     return { ...state, players: state.players.map((p, i) => ({ ...p, ...(scores ? { score: scores[i] ?? 0 } : {}), info: name.endsWith('late') && i === count - 1 ? { id: p.info.id, seat: p.info.seat, colour: p.info.colour, name: 'W'.repeat(12) } : { ...p.info, name: name.endsWith('unicode') ? ['陈美玲', '🦊Fox'][i % 2] ?? 'Mei' : 'W'.repeat(12) } })) };
   }
   const correct = state.questions[0]?.correct ?? 0;
+  if (name.startsWith('question-teams')) return advance(state, [answer(state, 0, correct), answer(state, 7, correct)]);
   if (name === 'some-answered') return advance(state, [answer(state, 0, correct)]);
   if (name === 'wrong-marked' || name === 'locked-out' || name === 'picture-wrong') return advance(state, [answer(state, 0, (correct + 1) % 4)]);
   if (name === 'reveal-nobody') return advance(state, [{ player: players[0]?.id ?? '', control: 'skip', revision: 0 }]);

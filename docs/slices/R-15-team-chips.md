@@ -219,3 +219,74 @@ DOM tests for the integrator, not run here:
 `games/rabakz/host/team-chips.dom.test.ts` (expanded matrix and crossfade) and
 `apps/web/src/rabakz-phone.dom.test.ts` (existing phone/header regression coverage).
 Use PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false for pnpm invocations.
+
+## Round 5 — rendered footer options (RZ-012)
+
+A remains the default. The host-only screen module reads `teamFooter=a|b|c` once,
+behind `import.meta.env.DEV`; the production build removes the query read. No
+player control or production option is added.
+
+B allocates usable footer width by required columns (one through four members,
+two through eight), after the shared 21 px gutter. C allocates unequal teams at
+φ : 1, with the larger team receiving φ, and equal teams at 1 : 1. Both replace
+row chips with a 5 px token-colour bar. The team heading remains visible during
+reveal. Rows use 55 px seat discs and the 34 → 21 name step, then CSS ellipsis.
+C uses the 5/8/13/21/34 scale for row gaps, inline gaps, column gutters, compact
+heading type and heading height. No entrance or other motion was added.
+
+All options retain the 377 px footer allocation. B/C compact the heading to 34 px
+and use an 89 px reveal outcome band with 21 px outcome text to retain the heading
+and four 55 px rows. The outgoing end-screen crossfade hides that heading as A
+already does, retaining clearance for the final hint. No new assets, requests,
+dependencies or animation loops; browser performance remains for Claude's review.
+
+`tools/design/r15-footer-options.mjs` captures the 5–3, 7–1, wide-name 4–4 question
+fixtures (some answered) and 7–1 reveal in all three variants. Start the normal
+dev server, then run:
+
+```sh
+node tools/design/r15-footer-options.mjs /tmp/r15-footer-options http://localhost:5150
+```
+
+Pass the actual worktree dev-server URL as the last argument if its port differs.
+The script uses headless Chromium at 1920 × 1080, waits for fonts and settled
+fixture rendering, and writes `<scenario>-<variant>.png` without deleting files.
+
+Width unit coverage includes 5–3, 7–1, 4–4, 8–0, 1–1 and 6–2 for B/C, both question
+and reveal. The existing team-chip DOM matrix now also renders B/C, checking
+footer containment, fixed discs and single-line names across splits, wide Unicode
+names, question, lock-out and reveal at 1080p and 720p.
+
+### Close-out
+
+Implementation supplied for comparison; Randy has not selected an option.
+Browser captures, DOM checks, visual review and performance evidence are pending;
+no browsers, UAT, installs, verify, trackers or commits were run/changed in this round.
+
+### Requests
+
+Claude/Randy: run the capture script and inspect all twelve PNGs; run the team-chip
+DOM matrix and existing host DOM regressions, then record Randy's choice through
+the normal integration workflow. A remains the default until a choice is made.
+
+### Round 5 checks
+
+Run sequentially with `PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false`; no check reached
+its ten-minute limit:
+
+- Requested non-DOM unit suite: 217 files passed; 3,536 tests passed, one skipped
+  (400.50 seconds).
+- ESLint initially found non-null assertions in the width helper/tests. Replaced
+  them with an explicit two-element tuple; the affected footer, team-chip and
+  screen unit suites then passed (3 files, 141 tests).
+- `pnpm exec tsc -b`: passed, including after that correction. No emitted files
+  outside `dist` folders were found.
+- `pnpm exec eslint games/rabakz apps/web tools/design --max-warnings 0`: passed
+  after the tuple correction.
+- `pnpm run lint:design`: passed (559 files).
+
+Browser checks to run (not run by Codex):
+
+```sh
+PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false VITEST_MAX_WORKERS=2 pnpm exec vitest run games/rabakz/host/team-chips.dom.test.ts apps/web/src/rabakz-host.dom.test.ts apps/web/src/rabakz-podium.dom.test.ts apps/web/src/final-hint.dom.test.ts
+```
