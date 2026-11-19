@@ -197,6 +197,14 @@ export interface PrivateView {
   /** Per-player content revision; must change when blocks change; needless bumps are allowed. Host compares revisions, never JSON. */
   readonly revision: number;
   readonly blocks: readonly PanelBlock[];
+  /** A short badge the phone header shows beside the player's name (Rabakz's team, for example).
+   * The shell draws it as ink on the given colour token; games decide what it says (R-15, D-283). */
+  readonly headerBadge?: HeaderBadge;
+}
+/** A phone-header badge: short text on a colour token. */
+export interface HeaderBadge {
+  readonly text: string;
+  readonly colour: ColourToken;
 }
 /**
  * The phone, in px at 844 by 390, as decided on board 4 (`tools/boards/board4_template.html`)
@@ -255,6 +263,7 @@ export const PHONE_LIMITS = {
   privateViewBytes: 8192,
   controls: 13,
   blocks: 8,
+  headerBadge: 13,
   optionsPerControl: 8,
   cardsPerRow: 8,
   gridRows: Math.floor((PHONE.play.height + PHONE.gridGap) / (PHONE.inPlay.height + PHONE.gridGap)),
@@ -584,8 +593,16 @@ export function checkPrivateView(view: unknown): string[] {
   if (notJson !== null) return [notJson];
   if (!isObject(view)) return ['private view: must be an object or null'];
   const problems = new Problems();
-  problems.keys('private view', view, ['revision', 'blocks']);
+  problems.keys('private view', view, ['revision', 'blocks', 'headerBadge']);
   if (!isWhole(view.revision, 0)) problems.add('private view', 'revision must be a whole number');
+  if (view.headerBadge !== undefined) {
+    if (!isObject(view.headerBadge)) problems.add('private view', 'headerBadge must be an object');
+    else {
+      problems.keys('private view headerBadge', view.headerBadge, ['text', 'colour']);
+      problems.text('private view headerBadge text', view.headerBadge.text, PHONE_LIMITS.headerBadge);
+      problems.token('private view headerBadge colour', view.headerBadge.colour);
+    }
+  }
   const blocks = view.blocks;
   if (!Array.isArray(blocks)) {
     problems.add('private view', 'blocks must be a list');

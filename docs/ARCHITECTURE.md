@@ -74,7 +74,7 @@ interface GameModule<State, Settings, View> {
   leave(state: State, player: PlayerId): State;
   pause?(state: State): State;  resume?(state: State): State;
   publicView(state: State): View;                 // what the big screen draws from
-  privateView(state: State, player: PlayerId): PrivateView | null;       // carries a revision
+  privateView(state: State, player: PlayerId): PrivateView | null;       // carries a revision; may carry headerBadge {text ≤ 13, colour token}, shown beside the name in the phone header (D-283)
   controllerLayout(state: State, player: PlayerId): ControllerLayout;    // carries a revision
   isOver(state: State): boolean;
   results(state: State): Results;                 // callable at any step; marks joinedMidGame
