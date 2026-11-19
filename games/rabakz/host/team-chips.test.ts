@@ -98,14 +98,15 @@ it('RZ-012 fits every seven/eight-player split and wide names with four rows at 
       }
     }
   }
-  expect(screenModel({ ...base, teamAwards: undefined })?.fit.fits).toBe(false);
+  const noAwards = { ...base }; delete noAwards.teamAwards;
+  expect(screenModel(noAwards)?.fit.fits).toBe(false);
 });
 
 it('RZ-012 fits two and three wide-name team winners in the reveal outcome', () => {
   const base = rabakz.publicView(scenario('reveal-teams'));
   for (const count of [2, 3]) for (const name of ['W'.repeat(12), '麗'.repeat(12), '😀'.repeat(12)]) {
     const players = base.players.map(p => ({ ...p, name }));
-    const view = { ...base, players, winners: players.slice(0, count), teamAwards: [100, 100] };
+    const view = { ...base, players, winners: players.slice(0, count), teamAwards: [100, 100] as [number, number] };
     const outcome = revealOutcome(view, 1810);
     const chipWidth = ['Red team', 'Blue team'].reduce((sum, text) => sum + fallbackMeasure(text, 34, 'body') + 2 * space[13] + space[8], 0);
     expect(textLines(outcome, 1810 - chipWidth, 34).length).toBeLessThanOrEqual(2);
