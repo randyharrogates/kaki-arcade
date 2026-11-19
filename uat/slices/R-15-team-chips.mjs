@@ -31,7 +31,11 @@ export default async function teamChips(h) {
   for (const name of names) {
     const phone = await h.newPhone(); phones.push(phone);
     await h.openJoin(phone, split === 4 ? 'W'.repeat(12) : name); await phone.getByRole('button', { name: 'Join', exact: true }).click();
-    await h.waitSeated(phone, name);
+    try {
+      // A duplicate name is numbered by the room, and the phone says "Name taken" in place of "You're in".
+      if (split === 4 && phones.length > 1) { await phone.getByRole('heading', { name: 'Name taken', exact: true }).waitFor(); await h.hostSeat(name).waitFor(); }
+      else await h.waitSeated(phone, name);
+    } catch (error) { await h.shot('join-failure-phone', phone); await h.shot('join-failure-tv'); throw error; }
   }
   /** @template T @param {T | undefined} value @param {string} what @returns {T} */
   const required = (value, what) => { if (value === undefined) throw new Error(`Missing ${what}`); return value; };
