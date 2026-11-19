@@ -63,10 +63,12 @@ export default async function rejoinSeat(h) {
   await fresh.close(); await waiting.waitFor();
   await h.shot('leader-carry-on', leader);
   for (const [width, height] of [[1920, 1080], [1280, 720]]) {
-    assert.ok(width && height); await h.host.setViewportSize({ width, height }); await h.shot(`tv-carry-on-${String(width)}`);
+    assert.ok(width && height); await h.host.setViewportSize({ width, height }); await h.shot(`tv-waiting-before-carry-on-${String(width)}`);
   }
   await leader.getByRole('button', { name: 'Carry on without them', exact: true }).click();
   await h.host.locator('.host-pause').waitFor({ state: 'detached' });
+  await h.host.setViewportSize({ width: 1920, height: 1080 });
+  await h.shot('tv-after-carry-on-1920');
   // Reconnect, then drop another player to exercise reduced-motion auto resume.
   second = await context.newPage(); await h.openJoin(second, 'Randy');
   await second.getByRole('button', { name: 'Join', exact: true }).click();

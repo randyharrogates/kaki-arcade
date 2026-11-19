@@ -26,10 +26,10 @@ export function normaliseJoinCode(code: string): string {
 /** Host-private identities never enter the console's public player menu. */
 function roomPlayers(value: JsonValue): NonNullable<PhoneView['players']> | null {
   if (!value || typeof value !== 'object' || Array.isArray(value) || value.kind !== 'room-players' || !Array.isArray(value.players)) return null;
-  const players: { seat: number; name: string }[] = [];
+  const players: { seat: number; name: string; connected?: boolean }[] = [];
   for (const player of value.players) {
     if (!player || typeof player !== 'object' || Array.isArray(player) || typeof player.seat !== 'number' || typeof player.name !== 'string') return null;
-    players.push({ seat: player.seat, name: player.name });
+    players.push({ seat: player.seat, name: player.name, connected: player.connected !== false });
   }
   return players;
 }
@@ -65,7 +65,7 @@ export type PhoneState = keyof typeof phoneCopy;
 export interface PhoneView {
   rejoinSeats?: RejoinSeat[] | undefined;
   waiting?: { message: string | null; countdown: number | null } | undefined;
-  players?: readonly { seat: number; name: string }[] | undefined;
+  players?: readonly { seat: number; name: string; connected?: boolean }[] | undefined;
   resultStats?: { label: string; value: string | number }[];
   gamePrivateView: PrivateView | null; gameLayout?: Layout | undefined; gameViewRevision?: number | undefined; teamSetup: TeamSetupView | null; layout: boolean; theme: ThemeName; picker: PickerState | null; phase: RoomPhase; state: PhoneState; title: string; detail: string; code: string; name: string;
   seat: number | null; colour: string; leader: boolean; connected: boolean;

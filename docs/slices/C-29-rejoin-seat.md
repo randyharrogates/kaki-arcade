@@ -109,3 +109,25 @@ Round 3 checks ran one at a time with `PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false`
 ### Round 3 close-out and requests
 
 Changes are limited to `packages/platform` and this slice note. No commit, verify, UAT, installation or tracker change. Integrator review remains requested; DOM/UAT evidence remains unrun under the brief.
+
+## Round 4 — claim notice clearance and waiting roster (PLAT-034, PLAT-035)
+
+- The TV claim notice is centred in the lower title-safe band, at the existing 34 px rendered type size at both TV sizes. The pause layout reserves a 144 px token band below its panel. The existing five-second lifetime, shared fade entrance/shorter exit and reduced-motion handling remain in place.
+- The reserved public room roster now reaches every phone with a connected boolean, seat and name only. Waiting lists put disconnected seats first with a dashed, token-coloured “Away” chip, followed by connected seats labelled “Here”. Rows use a 55 px minimum height, 13 px internal gaps and 8 px list gaps. Leaders retain removal controls; other phones receive the same list as text rows.
+- `rejoin-panel.dom.test.ts` checks notice/pause-panel and notice/text-range intersections at 1920 × 1080 and 1280 × 720, in waiting and countdown states, including a background question heading and title-safe bounds. `phone-coverage.dom.test.ts` checks Away-first ordering, explicit labels and leader/non-leader row controls.
+- The live phone integration harness now uses the production reserved-view wrapper. Its outage comparison normalises the roster on both sides and separately checks every remaining phone receives all seats and the correct connected flags.
+- UAT pre-tap TV stills are renamed `tv-waiting-before-carry-on-1920` and `tv-waiting-before-carry-on-1280`; `tv-after-carry-on-1920` is captured after the leader taps and `.host-pause` detaches.
+
+### Round 4 checks
+
+All commands use `PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false`, run one at a time and have a ten-minute limit.
+
+- Requested full Vitest suite, final rerun: **215 files passed; 3,532 tests passed, one skipped**, 502.44 s. The initial run passed 214 files and failed three live phone integration cases; the harness corrections described above resolved them. Focused rerun: **three tests passed**.
+- Requested `pnpm exec tsc -b`, final run: **passed**. Removed the emitted `node_modules/.cache/tsc/root.tsbuildinfo` outside dist folders; no other output was reported.
+- Requested ESLint, final run: **passed**, zero warnings. An initial nullish-coalescing style error in the waiting-list condition was corrected.
+- Requested design lint, final run: **passed**, 557 files scanned.
+- `git diff --check`: **passed**. No command reached ten minutes. DOM/UAT remain intentionally unrun.
+
+### Round 4 close-out and requests
+
+Changes are limited to `apps/web`, the C-29 UAT script and this note. No platform change, private identity field, dependency, tracker, commit, verify, UAT or installation. DOM tests remain unrun; no new screenshot or visual acceptance is claimed. Integrator: run `apps/web/src/rejoin-panel.dom.test.ts` and `apps/web/src/phone-coverage.dom.test.ts`, plus `pause-panel.dom.test.ts` and `removal-layout.dom.test.ts` for layout/removal regression coverage; then inspect the C-29 UAT stills.
