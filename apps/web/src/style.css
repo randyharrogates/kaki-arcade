@@ -242,3 +242,9 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible, .pause-lev
 .picker-player-name { overflow: hidden; text-overflow: ellipsis; }
 /* Bound each frozen column while the tile-local wipe passes over it. */
 .game-tile-content[data-snapshot] > .game-copy, .game-tile-content[data-snapshot] > .game-picture-slot { clip-path: inset(0); min-width: 0; }
+
+.pause-controls { display: grid; gap: var(--ka-space-21); }
+.host-pause section[data-waiting="true"] { width: 100%; grid-template-columns: minmax(0, 1.618fr) minmax(0, 1fr); gap: var(--ka-space-34); }
+.pause-rejoin { min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: var(--ka-space-21); }
+.pause-rejoin .room-code { flex-wrap: wrap; gap: var(--ka-space-21); }
+.rejoin-countdown { font: var(--ka-weight-bold) var(--ka-type-144)/var(--ka-line-display) var(--ka-font-mono); }

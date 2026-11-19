@@ -1,3 +1,5 @@
+import { rejoinSeats, rejoinWaiting } from './rejoin';
+import type { RejoinSeat } from './rejoin';
 import { CLOSED_ROOM_REASON } from './team-setup';
 import { checkLayout, checkPrivateView } from '@kaki/platform';
 import type { PrivateView } from '@kaki/platform';
@@ -61,6 +63,8 @@ export const phoneCopy = {
 } as const;
 export type PhoneState = keyof typeof phoneCopy;
 export interface PhoneView {
+  rejoinSeats?: RejoinSeat[] | undefined;
+  waiting?: { message: string | null; countdown: number | null } | undefined;
   players?: readonly { seat: number; name: string }[] | undefined;
   resultStats?: { label: string; value: string | number }[];
   gamePrivateView: PrivateView | null; gameLayout?: Layout | undefined; gameViewRevision?: number | undefined; teamSetup: TeamSetupView | null; layout: boolean; theme: ThemeName; picker: PickerState | null; phase: RoomPhase; state: PhoneState; title: string; detail: string; code: string; name: string;
@@ -114,8 +118,11 @@ export function createPhone(deps: PhoneDependencies, codeQuery: string | null, c
     changed(view);
   }
   function message(message: HostMessage): void {
-    if (message.t === 'view' && roomPlayers(message.view)) { view = { ...view, players: roomPlayers(message.view) ?? [] }; changed(view); }
+    if (message.t === 'view' && rejoinSeats(message.view)) { cancelConnecting(); view = { ...view, rejoinSeats: rejoinSeats(message.view) ?? [] }; changed(view); }
+    else if (message.t === 'view' && rejoinWaiting(message.view)) { view = { ...view, waiting: rejoinWaiting(message.view) ?? undefined }; changed(view); }
+    else if (message.t === 'view' && roomPlayers(message.view)) { view = { ...view, players: roomPlayers(message.view) ?? [] }; changed(view); }
     else if (message.t === 'seat') {
+      view = { ...view, rejoinSeats: undefined };
       naming = false; everSeated = true; failures = 0; allowedAt = 0; unavailable = false;
       const notice = message.nameReplaced ? 'Your name was changed by the room.' : !message.resumed && message.name !== requestedName ? 'Name taken. The room added a number to your name.' : '';
       publish(message.nameReplaced ? 'name-replaced' : notice ? 'name-taken' : 'lobby', { seat: message.seat, colour: `var(--ka-seat-${String(message.colour + 1)})`, name: message.name, notice });
@@ -183,6 +190,10 @@ export function createPhone(deps: PhoneDependencies, codeQuery: string | null, c
     publish(codeQuery !== null && !query ? 'invalid-code' : 'entry', { code: query || (codeQuery ?? '') });
   }
   return {
+    claimSeat(seat: number | null): void {
+      peer?.sendPhone({ v: 1, t: 'action', rev: 0, viewRev: null, data: { control: 'rejoin-seat', seat } });
+      if (seat === null) { view = { ...view, rejoinSeats: undefined }; changed(view); }
+    },
     removePlayer(seat: number): void {
       if (view.connected && view.leader && seat !== view.seat) peer?.sendPhone({ v: 1, t: 'action', rev: 0, viewRev: null, data: { control: 'remove-player', seat } });
     },

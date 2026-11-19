@@ -471,6 +471,7 @@ export function createHost(deps: HostDependencies, changed: (input: Omit<LobbyIn
     leaderInput(connection: string, action: PickerInput, revision = picker.revision): void { input(connection, { v: 1, t: 'picker-input', input: action, revision }); },
     roomInput(event: HostEvent): void { roomAdapter?.host(event); },
     sessionEvent(event: SessionEvent): void {
+      if (event.type === 'waiting') return; // Presentation/status only; not a match lifecycle transition.
       if (event.type === 'paused') roomAdapter?.host({ type: 'phase', phase: event.paused ? 'paused' : 'playing', allowRunningJoin: runningAllowsJoin });
       else if (event.type === 'results') {
         if (snapshot && roomAdapter?.room.phase !== 'results') {

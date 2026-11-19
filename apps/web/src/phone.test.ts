@@ -327,3 +327,12 @@ it('TR-064 game theme applies from starting through play and pause, then resets 
   }
   f.phone.stop();
 });
+
+it('PLAT-034 name choices are separate from game-private content and send a room claim', () => {
+  const f = fixture(); f.phone.join(CODE, 'New'); f.dial.onState('control-open');
+  f.dial.onControl({ v: 1, t: 'view', rev: 0, view: { kind: 'rejoin-seats', players: [{ seat: 2, colour: 1, name: 'Randy' }] } });
+  expect(f.view.rejoinSeats).toEqual([{ seat: 2, colour: 1, name: 'Randy' }]);
+  f.phone.claimSeat(2);
+  expect(f.sent.at(-1)).toMatchObject({ t: 'action', viewRev: null, data: { control: 'rejoin-seat', seat: 2 } });
+  f.seat('Randy'); expect(f.view.rejoinSeats).toBeUndefined(); f.phone.stop();
+});

@@ -80,6 +80,9 @@ export type PhoneEvent = {
   readonly name: string | null;
   readonly seatToken: string;
 } | {
+  readonly type: 'claim';
+  readonly seat: number;
+} | {
   readonly type: 'resume';
   readonly seatToken: string;
 } | {
@@ -213,6 +216,7 @@ function validEvent(value: unknown, host: boolean): boolean {
   switch (value.type) {
     case 'join': return token && (value.name === null || typeof value.name === 'string');
     case 'resume': return token;
+    case 'claim': return seat;
     case 'rename': return typeof value.name === 'string';
     case 'remove': return seat;
     case 'leave': return true;
@@ -278,7 +282,7 @@ function apply(state: RoomState, input: unknown, time: number,
   }
   const now = Math.max(Math.floor(time), state.clock);
   const players = state.players.filter((p) => {
-    const expired = p.disconnectedAt !== null && now - p.disconnectedAt > RECONNECT_WINDOW_MS;
+    const expired = state.phase !== 'playing' && state.phase !== 'paused' && p.disconnectedAt !== null && now - p.disconnectedAt > RECONNECT_WINDOW_MS;
     if (expired)
       effects.push({ type: 'seat-expired', seat: p.seat });
     return !expired;
@@ -307,12 +311,15 @@ function apply(state: RoomState, input: unknown, time: number,
     next = { ...next, phase: event.phase, allowRunningJoin: event.allowRunningJoin };
     return finish();
   }
-  if (event.type === 'resume' || event.type === 'join') {
-    if (next.blocked?.some(p => p.seatToken === event.seatToken || p.browserId !== '' && p.browserId === identity?.browserId)) return finish('removed');
-    const existing = event.type === 'resume'
+  if (event.type === 'resume' || event.type === 'join' || event.type === 'claim') {
+    if (next.blocked?.some(p => ('seatToken' in event && p.seatToken === event.seatToken) || p.browserId !== '' && p.browserId === identity?.browserId)) return finish('removed');
+    const own = identity?.browserId ? next.players.find(p => !isLocalSeat(p) && p.browserId === identity.browserId) : undefined;
+    const existing = own ?? (event.type === 'claim'
+      ? next.players.find(p => p.seat === event.seat && p.disconnectedAt !== null && !isLocalSeat(p))
+      : event.type === 'resume'
       ? next.players.find((p) => p.seatToken === event.seatToken)
       : next.players.find((p) => p.connectionId === identity?.connectionId
-        || p.deviceId === identity?.deviceId);
+        || p.deviceId === identity?.deviceId));
     if (existing) {
       if (event.type === 'join' && existing.connectionId === identity?.connectionId) {
         notice(existing, false, true);
@@ -339,7 +346,7 @@ function apply(state: RoomState, input: unknown, time: number,
       notice(restored, false, true);
       return finish();
     }
-    if (event.type === 'resume')
+    if (event.type === 'resume' || event.type === 'claim')
       return finish('seat-expired');
   }
   const seat = identity ? next.players.find((p) => p.seat === identity.seat &&
@@ -350,6 +357,7 @@ function apply(state: RoomState, input: unknown, time: number,
     if (identity && (!isRoomLeader(next, seat ?? 0) || seat === event.seat)) return finish('bad-event');
     const removed = next.players.find(p => p.seat === event.seat);
     if (!removed) return finish('player-missing');
+    if (isLocalSeat(removed)) return finish('bad-event');
     next = { ...next, players: next.players.filter(p => p !== removed), blocked: [...(next.blocked ?? []), { browserId: removed.browserId ?? '', seatToken: removed.seatToken }].slice(-64) };
     effects.push({ type: 'player-left', seat: removed.seat }, { type: 'close', connectionId: removed.connectionId, reason: 'removed' });
     return finish();

@@ -1,6 +1,6 @@
 import { SoundHint } from './sound-hint';
 import { preloadShellPictures } from './shell-images';
-import { PausePanel } from './pause-panel';
+import { SessionPausePanel } from './pause-panel';
 import type { Sound } from '@kaki/platform';
 import { sharedHostSound } from './host-sound';
 import { isLocalSeat, activeScreenSound } from '@kaki/platform';
@@ -188,7 +188,7 @@ export function HostLobby() {
   return <><SessionSurface sound={audio.sound} displays={displays} room={room} picker={picker} lobby={lobby} teamSetup={teamSetup} localDevice={localDevice} command={(action, value) => { host.current?.keyboard(action, value); }}
     startTeams={() => { host.current?.keyboard('teams-start'); }}
     back={() => { host.current?.returnToPicker(); }} again={() => { host.current?.playAgain(); }} continued={() => { host.current?.continueResults(); }}/>
-    <PausePanel sound={audio.sound} paused={room.phase === 'paused'} resume={() => { host.current?.keyboard('resume'); }} quit={() => { host.current?.keyboard('quit'); }}/></>;
+    <SessionPausePanel displays={displays} codeGroups={view.codeGroups} joinLink={view.joinLink} sound={audio.sound} paused={room.phase === 'paused'} resume={() => { host.current?.keyboard('resume'); }} quit={() => { host.current?.keyboard('quit'); }}/></>;
 }
 export function SessionSurface({ displays, room, picker, lobby, teamSetup, startTeams, back, again, continued, command, localDevice, sound }: {
   sound: Sound;
