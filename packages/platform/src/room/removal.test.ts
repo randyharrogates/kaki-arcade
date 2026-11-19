@@ -84,13 +84,15 @@ it.each(['host', 'leader'] as const)('PLAT-011 PLAT-034 %s removal blocks the ow
   ]) expect(applyPhoneEvent(state, id, event, 1004).result).toMatchObject({ ok: false, reason: 'removed' });
   expect(applyPhoneEvent(state, identity(7), { type: 'resume', seatToken: token(9) }, 1004).result).toMatchObject({ ok: false, reason: 'removed' });
 });
-it('PLAT-011 PLAT-034 owner takeover clears the claimer so removal allows that browser to join again', () => {
+it('PLAT-011 PLAT-034 owner takeover rotates the token and retains former claimers for removal', () => {
   let state = applyHostEvent(room(), { type: 'disconnect', seat: 3 }, 1000).state;
   state = applyPhoneEvent(state, identity(8), { type: 'claim', seat: 3, seatToken: token(9) }, 1001).state;
   state = applyPhoneEvent(state, identity(3), { type: 'join', name: null, seatToken: token(7) }, 1002).state;
   expect(state.players.find(p => p.seat === 3)?.claimedBy).toBeUndefined();
+  expect(state.players.find(p => p.seat === 3)?.seatToken).toBe(token(7));
+  expect(applyPhoneEvent(state, identity(8), { type: 'resume', seatToken: token(9) }, 1002).result).toMatchObject({ reason: 'seat-expired' });
   state = applyHostEvent(state, { type: 'remove', seat: 3 }, 1003).state;
-  expect(state.blocked?.at(-1)?.claimedBy).toBeUndefined();
+  expect(state.blocked?.at(-1)?.formerClaimers).toContain(token(8));
   expect(applyPhoneEvent(state, identity(3), { type: 'join', name: null, seatToken: token(7) }, 1004).result).toMatchObject({ reason: 'removed' });
-  expect(applyPhoneEvent(state, identity(8), { type: 'join', name: null, seatToken: token(7) }, 1004).result.ok).toBe(true);
+  expect(applyPhoneEvent(state, identity(8), { type: 'join', name: null, seatToken: token(7) }, 1004).result).toMatchObject({ reason: 'removed' });
 });

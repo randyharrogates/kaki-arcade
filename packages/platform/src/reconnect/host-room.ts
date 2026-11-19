@@ -113,17 +113,20 @@ export function createReconnectRoom(o: {
       const identity = { browserId: message.t === 'hello' || message.t === 'resume' ? message.browserId : seat?.browserId, connectionId: id, deviceId: seat?.deviceId ?? id,
         ...(seat ? { seat: seat.seat } : {}) };
       let result: RoomResult;
-      if (message.t === 'hello' && !seat && !room.blocked?.some(p => p.browserId && p.browserId === message.browserId) && !room.players.some(p => message.browserId && p.browserId === message.browserId) && choices().length) {
+      if (message.t === 'hello' && !seat && !room.blocked?.some(p => p.browserId && p.browserId === message.browserId || p.claimedBy !== undefined && p.claimedBy === message.browserId || p.formerClaimers?.some(id => id === message.browserId)) && !room.players.some(p => message.browserId && p.browserId === message.browserId) && choices().length) {
         choosing.set(id, { name: message.name, browserId: message.browserId }); offer(id); return;
       }
       if (message.t === 'action' && message.data && typeof message.data === 'object' && !Array.isArray(message.data) && message.data.control === 'rejoin-seat') {
         const request = choosing.get(id);
         if (!request || seat) return;
+        if (message.data.seat !== null && request.browserId === undefined) {
+          choosing.delete(id); peer.sendHost({ v, t: 'refused', reason: 'seat-expired' }); return;
+        }
         const actor = { ...identity, browserId: request.browserId };
         result = message.data.seat === null
           ? applyPhoneEvent(room, actor, { type: 'join', name: request.name, seatToken: o.mintToken() }, o.clock.now())
           : applyPhoneEvent(room, actor, { type: 'claim', seat: message.data.seat, seatToken: o.mintToken() }, o.clock.now());
-        if (!result.result.ok && message.data.seat !== null) { offer(id); return; }
+        if (!result.result.ok && message.data.seat !== null && result.result.reason !== 'removed') { offer(id); return; }
         if (result.result.ok && message.data.seat !== null) {
           const claimed = result.state.players.find(p => p.connectionId === id);
           if (claimed && claimed.seatToken !== room.players.find(p => p.seat === claimed.seat)?.seatToken) o.claimed?.(claimed.name);
@@ -132,7 +135,7 @@ export function createReconnectRoom(o: {
         if (!result.result.ok && result.result.reason === 'game-running') waiting.set(id, request);
       } else
       if (message.t === 'resume') result = applyPhoneEvent(room, identity,
-        { type: 'resume', seatToken: message.seatToken }, o.clock.now());
+        { type: 'resume', seatToken: message.seatToken, freshToken: o.mintToken() }, o.clock.now());
       else if (message.t === 'hello') result = applyPhoneEvent(room, identity,
         { type: 'join', name: message.name, seatToken: o.mintToken() }, o.clock.now());
       else if (message.t === 'action' && message.data && typeof message.data === 'object' && !Array.isArray(message.data) && message.data.control === 'remove-player') result = applyPhoneEvent(room, identity, { type: 'remove', seat: message.data.seat }, o.clock.now());

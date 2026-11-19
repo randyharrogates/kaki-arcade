@@ -82,9 +82,46 @@ it.each(['lobby', 'playing'] as const)('PLAT-034 rotates claim tokens in %s, kee
   expect(f.closed).toContain('claimer-resume');
   expect(f.host.room.players[0]).toMatchObject({ connectionId: 'original', browserId: original.browserId });
   expect(f.notices).toEqual(['Mei']);
+  f.attach('revoked');
+  f.host.receive('revoked', { v: 1, t: 'resume', seatToken: claimed?.seatToken, browserId: 'fresh-browser-123456' });
+  expect(f.sent.get('revoked')).toContainEqual({ v: 1, t: 'refused', reason: 'seat-expired' });
   f.host.dropped('original'); f.attach('next');
   f.host.receive('next', { v: 1, t: 'hello', name: null, browserId: 'another-browser-123456' });
   f.host.receive('next', claim);
   expect(f.notices).toEqual(['Mei', 'Mei']);
   f.host.stop();
+});
+
+it('PLAT-011 refuses a name claim without a browser identity', () => {
+  const f = setup(); f.host.dropped('two'); f.attach('anonymous');
+  f.host.receive('anonymous', { v: 1, t: 'hello', name: 'New' });
+  f.host.receive('anonymous', { v: 1, t: 'action', rev: 0, viewRev: null, data: { control: 'rejoin-seat', seat: 2 } });
+  expect(f.sent.get('anonymous')).toContainEqual({ v: 1, t: 'refused', reason: 'seat-expired' });
+  expect(f.host.room.players[1]?.disconnectedAt).not.toBeNull(); f.host.stop();
+});
+it.each([false, true])('PLAT-011 removed claimer receives no name list after owner retake=%s', retake => {
+  const f = setup(); f.host.dropped('two'); f.attach('fresh');
+  const browserId = 'fresh-browser-123456';
+  f.host.receive('fresh', { v: 1, t: 'hello', name: 'New', browserId });
+  f.host.receive('fresh', { v: 1, t: 'action', rev: 0, viewRev: null, data: { control: 'rejoin-seat', seat: 2 } });
+  if (retake) {
+    f.attach('owner'); f.host.receive('owner', { v: 1, t: 'hello', name: 'Randy', browserId: 'private-browser-two' });
+  }
+  f.host.host({ type: 'remove', seat: 2 }); f.host.dropped('three');
+  f.attach('removed'); f.host.receive('removed', { v: 1, t: 'hello', name: 'New', browserId });
+  expect(f.sent.get('removed')).toContainEqual({ v: 1, t: 'refused', reason: 'removed' });
+  expect(f.sent.get('removed')?.some(m => m.t === 'view')).toBe(false);
+  f.host.stop();
+});
+it('PLAT-011 sends removed refusal when removal races a pending name choice', () => {
+  const f = setup(); f.host.dropped('two'); f.attach('fresh');
+  const browserId = 'fresh-browser-123456';
+  f.host.receive('fresh', { v: 1, t: 'hello', name: 'New', browserId });
+  const claim = { v: 1, t: 'action', rev: 0, viewRev: null, data: { control: 'rejoin-seat', seat: 2 } };
+  f.host.receive('fresh', claim); f.host.dropped('fresh'); f.attach('pending');
+  f.host.receive('pending', { v: 1, t: 'hello', name: 'New', browserId });
+  f.host.host({ type: 'remove', seat: 2 });
+  f.sent.set('pending', []); f.host.receive('pending', claim);
+  expect(f.sent.get('pending')).toContainEqual({ v: 1, t: 'refused', reason: 'removed' });
+  expect(f.sent.get('pending')?.some(m => m.t === 'view')).toBe(false); f.host.stop();
 });

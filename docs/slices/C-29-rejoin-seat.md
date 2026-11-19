@@ -131,3 +131,51 @@ All commands use `PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false`, run one at a time a
 ### Round 4 close-out and requests
 
 Changes are limited to `apps/web`, the C-29 UAT script and this note. No platform change, private identity field, dependency, tracker, commit, verify, UAT or installation. DOM tests remain unrun; no new screenshot or visual acceptance is claimed. Integrator: run `apps/web/src/rejoin-panel.dom.test.ts` and `apps/web/src/phone-coverage.dom.test.ts`, plus `pause-panel.dom.test.ts` and `removal-layout.dom.test.ts` for layout/removal regression coverage; then inspect the C-29 UAT stills.
+
+## Round 5
+
+PLAT-034 / PLAT-011: session identity now uses the host-private admission seat key,
+which survives token rotation. Name claims preserve the game player, score and private
+state without calling game leave/join. Owner retakes mint a fresh token; former claimers
+remain in the seat and removal snapshot so removal blocks their browsers too. Claims
+without a hello browserId are refused. Removed claimers bypass the name-list pre-check
+and receive the terminal removal refusal.
+
+PLAT-035 / PLAT-023: countdown controls read Resume; leader phones omit the leader-only
+quit hint. Disconnect detection uses a connected fast path, a missing-seat bit mask and
+only rebuilds waiting copy when that set changes. The grace boundary is strictly greater
+than 3000 ms. Pause bottom space is reserved only for waiting or a visible claim notice.
+ARCHITECTURE §3 and networking describe these behaviours and reserved messages.
+
+The UAT script now earns points before the drop, checks score and Thinking after a
+name claim, and adds the requested waiting, countdown, two-missing-player, 1920 notice,
+keyboard carry-on and chosen-pause captures. Token revocation is covered by unit tests.
+No UAT, performance run, full verify, installs or commits were run in this round.
+M4/M5/S5/S6 remain deferred to Randy's design choice. Shared trackers remain untouched.
+
+### Close-out
+
+Checks and remaining DOM verification are recorded below after the requested runs.
+
+### Requests
+
+Claude should run and visually review the updated UAT and the DOM tests, then perform
+any required performance checks and tracker updates. This round does not close the slice.
+
+Round 5 check results (sequential, each bounded to ten minutes; every pnpm invocation
+used `PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false`):
+
+- Non-DOM Vitest command with `VITEST_MAX_WORKERS=2`: final run passed, 218 files,
+  3560 tests passed and 1 skipped, 400.19 seconds. An earlier incomplete run exposed
+  the expected deterministic host-state hash change; the regenerated golden includes
+  the new admission and claim metadata, and the final run passed it.
+- `pnpm exec tsc -b`: passed, including the final repeat. No new emitted files outside
+  dist were present to remove.
+- `pnpm exec eslint packages/platform apps/web games uat/slices --max-warnings 0`:
+  final run passed after correcting the initial six lint errors.
+- `pnpm run lint:design`: passed.
+
+DOM tests still to run (not executed in this round):
+`apps/web/src/rejoin-panel.dom.test.ts`, `apps/web/src/phone-coverage.dom.test.ts`,
+`apps/web/src/pause-panel.dom.test.ts`, `apps/web/src/host-keyboard.dom.test.ts`.
+The first two include updated assertions for the countdown label and leader quit hint.

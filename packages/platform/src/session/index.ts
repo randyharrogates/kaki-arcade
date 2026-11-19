@@ -94,6 +94,7 @@ export function createSession<State, Settings extends object, View>(o: SessionOp
   let countdownAt: number | null = null;
   let waitingMessage: string | null = null;
   let waitingCount: number | null = null;
+  let missingMask = 0;
   const drops = new Map<string, number>();
   const ignoredDrops = new Map<string, number>();
   let ended = false;
@@ -197,12 +198,13 @@ export function createSession<State, Settings extends object, View>(o: SessionOp
     if (ended) return;
     const old = seats;
     const updated: Seat[] = [];
-    for (const s of old) if (!next.players.some(p => p.seatToken === s.room.seatToken)) {
+    for (const s of old) if (!next.players.some(p => (p.seatKey ?? p.seatToken) === (s.room.seatKey ?? s.room.seatToken))) {
       if (loop) { operation = 'leave'; loop.state = o.game.leave(loop.state, s.player.id); o.recordInput?.({ kind: 'leave', player: s.player.id }, loop.tick); }
       o.buffer.remove(s.player.id);
+      drops.delete(s.player.id); ignoredDrops.delete(s.player.id);
     }
     for (const p of gamePlayers(o.game.meta, next).sort((a, b) => a.seat - b.seat)) {
-      let s = old.find(s => s.room.seatToken === p.seatToken);
+      let s = old.find(s => (s.room.seatKey ?? s.room.seatToken) === (p.seatKey ?? p.seatToken));
       if (!s && o.context.teams && p.team === null) continue;
       if (!s) {
         const player = playerInfo(p);
@@ -239,7 +241,7 @@ export function createSession<State, Settings extends object, View>(o: SessionOp
     // A team event should land synchronously. Retry on the next sync if it did
     // not, so a lost request cannot permanently block subsequent newcomers.
     if (loop && o.context.teams && o.game.joinTeam && o.assignTeam) {
-      const newcomer = gamePlayers(o.game.meta, next).find(p => p.team === null && !seats.some(s => s.room.seatToken === p.seatToken));
+      const newcomer = gamePlayers(o.game.meta, next).find(p => p.team === null && !seats.some(s => (s.room.seatKey ?? s.room.seatToken) === (p.seatKey ?? p.seatToken)));
       if (newcomer) {
         operation = 'joinTeam';
         const team = o.game.joinTeam(loop.state);
@@ -299,21 +301,37 @@ export function createSession<State, Settings extends object, View>(o: SessionOp
   }
   function checkDisconnects(): void {
     if (!loop || ended) return;
+    let allConnected = true;
+    for (const s of seats) if (!s.connected) { allConnected = false; break; }
+    if (allConnected && !disconnectPaused && !paused) {
+      drops.clear(); ignoredDrops.clear(); missingMask = 0; return;
+    }
+    let mask = 0;
+    let count = 0;
+    let overdue = false;
     for (const s of seats) {
       if (s.connected) { drops.delete(s.player.id); ignoredDrops.delete(s.player.id); }
-      else if (!drops.has(s.player.id)) drops.set(s.player.id, s.room.disconnectedAt ?? elapsed);
+      else {
+        if (!drops.has(s.player.id)) drops.set(s.player.id, s.room.disconnectedAt ?? elapsed);
+        if (ignoredDrops.get(s.player.id) !== drops.get(s.player.id)) {
+          mask |= 1 << s.player.seat; count++;
+          if (elapsed - (drops.get(s.player.id) ?? elapsed) > 3000) overdue = true;
+        }
+      }
     }
-    for (const id of drops.keys()) if (!seats.some(s => s.player.id === id)) { drops.delete(id); ignoredDrops.delete(id); }
-    const missing = seats.filter(s => !s.connected && ignoredDrops.get(s.player.id) !== drops.get(s.player.id));
     const eligible = room.phase !== 'lobby' && room.phase !== 'results' && (o.game.pauseOnDisconnect?.(loop.state) ?? true);
-    if (!disconnectPaused && eligible && missing.some(s => elapsed - (drops.get(s.player.id) ?? elapsed) >= 3000)) {
+    if (!disconnectPaused && eligible && overdue) {
       disconnectPaused = true; setPaused(true);
     }
     if (!disconnectPaused) return;
-    if (missing.length) {
+    if (count) {
       countdownAt = null;
-      const names = missing.map(s => s.player.name);
-      publishWaiting(`Waiting for ${names.length > 2 ? `${String(names.length)} players` : names.join(' and ')} to rejoin`, null);
+      if (mask !== missingMask || waitingCount !== null || waitingMessage === null) {
+        let names = '';
+        if (count <= 2) for (const s of seats) if (mask & (1 << s.player.seat)) names += (names ? ' and ' : '') + s.player.name;
+        publishWaiting(`Waiting for ${count > 2 ? `${String(count)} players` : names} to rejoin`, null);
+      }
+      missingMask = mask;
     } else if (!userPaused) {
       countdownAt ??= elapsed;
       const remaining = 3 - Math.floor((elapsed - countdownAt) / 1000);

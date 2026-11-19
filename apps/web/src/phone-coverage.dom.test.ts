@@ -204,7 +204,7 @@ it('PP-005 phone game surface covers the viewport and K-09 targets fit all three
         expect(await dialog.evaluate(n => n.contains(document.activeElement))).toBe(true);
         expect(await dialog.evaluate((n, leader) => document.activeElement === (leader ? n.querySelector('button') : n), leader)).toBe(true);
         expect(await page.locator('.phone-game-controls').evaluate(n => n.hasAttribute('inert'))).toBe(true);
-        expect(await dialog.getByText('Only the leader can quit.', { exact: true }).count()).toBe(1);
+        expect(await dialog.getByText('Only the leader can quit.', { exact: true }).count()).toBe(leader ? 0 : 1);
         for (const name of ['Resume', 'Quit to picker']) {
           const button = dialog.getByRole('button', { name, exact: true });
           expect(await button.isDisabled()).toBe(!leader);

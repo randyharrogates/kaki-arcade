@@ -23,7 +23,7 @@ it('PLAT-035 waiting panel fits both TVs, retains keyboard controls, and reduces
       await page.evaluate(() => { document.documentElement.style.setProperty('--screen-scale', String(innerWidth / 1920)); });
       for (const countdown of [null, 3]) {
         await page.evaluate(count => { (Reflect.get(window, 'showCount') as (value: number | null) => void)(count); }, countdown);
-        await page.getByRole('button', { name: 'Carry on without them', exact: true }).waitFor();
+        await page.getByRole('button', { name: countdown === null ? 'Carry on without them' : 'Resume', exact: true }).waitFor();
         await page.evaluate(() => Promise.all(document.getAnimations().map(a => a.finished)));
         expect(await page.locator('.host-pause section, .host-pause section *').evaluateAll(nodes => nodes.flatMap(el => {
           const r = el.getBoundingClientRect();

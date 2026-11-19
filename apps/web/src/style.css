@@ -148,7 +148,8 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible, .pause-lev
 
 .host-hints { position: absolute; bottom: var(--ka-space-55); left: var(--ka-space-55); display: flex; gap: var(--ka-space-21); font-size: var(--ka-type-34); }
 .host-hints span + span::before { content: '·'; margin-right: var(--ka-space-21); }
-.host-pause { padding-bottom: calc(var(--ka-tv-safe-margin) + var(--ka-space-144)); z-index: 5; display: grid; place-items: center; pointer-events: none; }
+.host-pause:has([data-waiting="true"]), #app:has(.host-rejoin-notice p) .host-pause { padding-bottom: calc(var(--ka-tv-safe-margin) + var(--ka-space-144)); }
+.host-pause { z-index: 5; display: grid; place-items: center; pointer-events: none; }
 .host-pause section { pointer-events: auto; padding: var(--ka-space-55); display: grid; gap: var(--ka-space-21); }
 .host-pause h2 { font-size: var(--ka-type-55); }
 .host-pause button { font-size: var(--ka-type-34); min-height: var(--ka-space-89); padding: var(--ka-space-13) var(--ka-space-34); }

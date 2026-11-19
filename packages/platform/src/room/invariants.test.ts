@@ -37,7 +37,7 @@ it('PLAT-003 deterministic builds and golden hash', () => {
   const a = run();
   expect(run()).toBe(a);
   expect(createHash('sha256').update(a).digest('hex')).toBe(
-    // PLAT-034 retains disconnected seats during matches, changing this deterministic final roster.
-    '7bb68da5823ff53c24c8ec89d9ff202d7235efb6be5014bec7ed579c47699bf0',
+    // PLAT-034 admission keys and retained claim metadata are part of the deterministic host state.
+    '6d593dca258b3c7cf3860d9b36e97829962b4ef115e54ed2fb49702bd03fddb5',
   );
 });
