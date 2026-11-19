@@ -1,0 +1,25 @@
+/* PLAT-034/035 options only. Loaded by the DEV-only dynamic import. */
+.design-code-layer { z-index: 4; pointer-events: none; }
+.design-code { position: absolute; display: flex; flex-direction: column; justify-content: center; padding: var(--ka-space-13); gap: var(--ka-space-5); overflow-wrap: anywhere; font-family: var(--ka-font-mono); color: var(--ka-panel-ink); }
+.design-code strong { font-size: var(--ka-type-34); line-height: var(--ka-line-display); }
+.design-code span { font-size: var(--ka-type-21); line-height: var(--ka-line-body); }
+.design-code[data-code-variant="y"] { color: var(--ka-ink); padding: 0; text-align: right; }
+.design-code[data-code-variant="y"][data-game="tabao-rush"] { color: var(--ka-panel-ink); }
+.design-code[data-code-variant="z"] strong { font-size: var(--ka-type-55); }
+.design-code[data-code-variant="z"] span { font-size: calc(var(--ka-type-55) / var(--ka-phi)); }
+html[data-design-waiting] .host-pause:has([data-waiting="true"])::before { content: ''; position: fixed; inset: 0; background: var(--ka-seat-numeral); opacity: calc(1 - var(--ka-opacity-ghost)); }
+html[data-design-waiting] .host-pause section[data-waiting="true"] { position: relative; height: calc(var(--ka-space-377) + var(--ka-space-233) + var(--ka-space-144) + var(--ka-space-55)); grid-template-columns: var(--ka-golden-columns); }
+html[data-design-waiting] .pause-rejoin h2 { height: calc(var(--ka-space-89) + var(--ka-space-21)); display: flex; align-items: center; }
+html[data-design-waiting] .rejoin-countdown { font: inherit; }
+html[data-design-waiting="b"] .host-pause:has([data-waiting="true"]) { background: var(--ka-bg); background-image: var(--ka-bg-treatment); background-size: var(--ka-bg-treatment-size); }
+html[data-design-waiting="b"] .host-pause:has([data-waiting="true"])::before { content: none; }
+html[data-design-waiting="b"] .host-pause section[data-waiting="true"] { background: none; border: none; grid-template-columns: 1fr; grid-template-rows: 1fr auto; padding: var(--ka-space-21); gap: var(--ka-space-34); }
+html[data-design-waiting="b"] .pause-rejoin { align-items: center; }
+html[data-design-waiting="b"] .pause-rejoin h2 { justify-content: center; }
+html[data-design-waiting="b"] .pause-controls { display: flex; align-items: center; gap: var(--ka-space-13); }
+html[data-design-waiting="b"] .pause-controls > h2 { display: none; }
+html[data-design-waiting="b"] .pause-controls > button { padding: var(--ka-space-13); max-width: var(--ka-space-233); }
+html[data-design-waiting="b"] .pause-controls .pause-level { gap: var(--ka-space-8); padding: var(--ka-space-8); }
+/* c: split and vertical centre are on the phi grid; the copy takes the primary cell. */
+html[data-design-waiting="c"] .host-pause section[data-waiting="true"] { align-items: center; padding: var(--ka-space-34); gap: var(--ka-space-55); }
+html[data-design-waiting="c"] .pause-rejoin { gap: var(--ka-space-34); }
