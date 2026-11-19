@@ -34,6 +34,8 @@ export interface RoomPlayer {
   readonly name: string;
   readonly seatToken: string;
   readonly browserId?: string | undefined;
+  /** Host-private browser currently claiming another browser’s seat. */
+  readonly claimedBy?: string | undefined;
   readonly deviceId: string;
   readonly connectionId: string;
   readonly disconnectedAt: number | null;
@@ -45,7 +47,7 @@ export interface RoomPlayer {
 }
 export interface RoomState {
   /** Host-private and durable across reloads; excluded from publicRoom. */
-  readonly blocked?: readonly { browserId: string; seatToken: string }[];
+  readonly blocked?: readonly { browserId: string; claimedBy?: string | undefined; seatToken: string }[];
   readonly players: readonly RoomPlayer[];
   readonly leader: number | null;
   readonly phase: RoomPhase;
@@ -313,7 +315,7 @@ function apply(state: RoomState, input: unknown, time: number,
     return finish();
   }
   if (event.type === 'resume' || event.type === 'join' || event.type === 'claim') {
-    if (next.blocked?.some(p => ('seatToken' in event && p.seatToken === event.seatToken) || p.browserId !== '' && p.browserId === identity?.browserId)) return finish('removed');
+    if (next.blocked?.some(p => ('seatToken' in event && p.seatToken === event.seatToken) || p.browserId !== '' && p.browserId === identity?.browserId || p.claimedBy !== undefined && p.claimedBy === identity?.browserId)) return finish('removed');
     const own = identity?.browserId ? next.players.find(p => !isLocalSeat(p) && p.browserId === identity.browserId) : undefined;
     const existing = own ?? (event.type === 'claim'
       ? next.players.find(p => p.seat === event.seat && p.disconnectedAt !== null && !isLocalSeat(p))
@@ -340,6 +342,8 @@ function apply(state: RoomState, input: unknown, time: number,
       const restored = {
         ...existing, disconnectedAt: null, awaitingRestore: false,
         browserId: existing.browserId ?? identity?.browserId,
+        claimedBy: own ? undefined : event.type === 'claim' && existing.browserId
+          ? identity?.browserId : existing.claimedBy,
         seatToken: event.type === 'claim' && !own ? event.seatToken : existing.seatToken,
         deviceId: identity?.deviceId ?? existing.deviceId,
         connectionId: identity?.connectionId ?? existing.connectionId
@@ -360,7 +364,7 @@ function apply(state: RoomState, input: unknown, time: number,
     const removed = next.players.find(p => p.seat === event.seat);
     if (!removed) return finish('player-missing');
     if (isLocalSeat(removed)) return finish('bad-event');
-    next = { ...next, players: next.players.filter(p => p !== removed), blocked: [...(next.blocked ?? []), { browserId: removed.browserId ?? '', seatToken: removed.seatToken }].slice(-64) };
+    next = { ...next, players: next.players.filter(p => p !== removed), blocked: [...(next.blocked ?? []), { browserId: removed.browserId ?? '', ...(removed.claimedBy ? { claimedBy: removed.claimedBy } : {}), seatToken: removed.seatToken }].slice(-64) };
     effects.push({ type: 'player-left', seat: removed.seat }, { type: 'close', connectionId: removed.connectionId, reason: 'removed' });
     return finish();
   }

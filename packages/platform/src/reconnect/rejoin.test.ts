@@ -41,18 +41,19 @@ it('PLAT-011 PLAT-034 walks outbound room/admission messages for three phones: o
   const original = f.host.room.players;
   f.host.receive('fresh', { v: 1, t: 'action', rev: 0, viewRev: null, data: { control: 'rejoin-seat', seat: 2 } });
   const players = f.host.room.players;
+  expect(players.find(p => p.seat === 2)?.claimedBy).toBe('fresh-browser-123456');
   const allTokens = [...original, ...players].map(p => p.seatToken);
   function walk(value: unknown, forbidden: readonly string[]): void {
     if (typeof value === 'string') { for (const secret of forbidden) if (secret) expect(value).not.toContain(secret); }
-    else if (value && typeof value === 'object') for (const [key, child] of Object.entries(value)) { expect(key).not.toBe('browserId'); expect(key).not.toBe('seatToken'); walk(child, forbidden); }
+    else if (value && typeof value === 'object') for (const [key, child] of Object.entries(value)) { expect(key).not.toBe('claimedBy'); expect(key).not.toBe('browserId'); expect(key).not.toBe('seatToken'); walk(child, forbidden); }
   }
   for (const [id, messages] of f.sent) for (const message of messages) {
     const ownTokens = [...original, ...players].filter(p => p.connectionId === id).map(p => p.seatToken);
-    const forbidden = [...players.flatMap(p => [p.browserId ?? '']), ...allTokens.filter(t => !ownTokens.includes(t))];
+    const forbidden = [...players.flatMap(p => [p.browserId ?? '', p.claimedBy ?? '']), ...allTokens.filter(t => !ownTokens.includes(t))];
     if (message.t === 'seat') { const { seatToken, ...safe } = message; expect(ownTokens).toContain(seatToken); walk(safe, forbidden); }
     else walk(message, forbidden);
   }
-  walk(publicRoom(f.host.room), [...players.map(p => p.browserId ?? ''), ...allTokens]); f.host.stop();
+  walk(publicRoom(f.host.room), [...players.flatMap(p => [p.browserId ?? '', p.claimedBy ?? '']), ...allTokens]); f.host.stop();
 });
 
 it.each(['lobby', 'playing'] as const)('PLAT-034 rotates claim tokens in %s, keeps the original browser and leader, and announces each claim once', phase => {

@@ -90,3 +90,22 @@ Round 2 checks ran sequentially with `PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false`;
 ### Round 2 close-out and requests
 
 No commit, verify, UAT, installation or tracker change. Integrator: run `apps/web/src/rejoin-panel.dom.test.ts` (including the notice), `pause-panel.dom.test.ts`, `phone-coverage.dom.test.ts`, `phone-setup.dom.test.ts`, `phone-timeout.dom.test.ts`, `host-keyboard.dom.test.ts`, `rabakz-phone.dom.test.ts`, `rabakz-host.dom.test.ts` and `host-peek-poker.dom.test.ts`; then run C-29 UAT and inspect the notice still and existing evidence.
+
+## Round 3 — removal blocks the browser holding the seat (PLAT-034, PLAT-011)
+
+- Seats retain the original owner's `browserId` and separately record the current name claimer in host-private `claimedBy`. Claimer resumes retain that field; the owner's return clears it.
+- Host or leader removal records both browser identities and the current seat token in one block entry. Join, claim and resume enforce that block. The local-seat removal guard remains in place. After owner takeover, removal no longer blocks the former claimer's browser.
+- Host snapshots preserve and validate the optional claimer identity for seats and block entries. Recursive outbound admission/public-room and session-output walks reject both the `claimedBy` key and its private value.
+- Regressions cover host and leader removal after claim/resume, owner and claimer join/claim refusal, token refusal, owner takeover clearing the field, former claimer admission after removal, and claimer blocking after host snapshot restore.
+
+Round 3 checks ran one at a time with `PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false` and a ten-minute limit each; none reached the limit.
+
+- Requested Vitest suite: **215 files passed; 3,532 tests passed, one skipped**, 319.04 s on the final run. The initial run passed 214 files and failed one snapshot regression because an absent `claimedBy` was emitted as `undefined` in a block entry; omitting the absent field fixed it.
+- Requested `pnpm exec tsc -b`: **passed**. Removed the emitted `node_modules/.cache/tsc/root.tsbuildinfo` outside dist folders; no source-adjacent emitted maps or compiler caches remain.
+- Requested ESLint: **passed**, zero warnings.
+- Requested design lint: **passed**, 557 files scanned.
+- `git diff --check`: **passed**.
+
+### Round 3 close-out and requests
+
+Changes are limited to `packages/platform` and this slice note. No commit, verify, UAT, installation or tracker change. Integrator review remains requested; DOM/UAT evidence remains unrun under the brief.

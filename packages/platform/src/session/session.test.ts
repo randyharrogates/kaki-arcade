@@ -289,12 +289,12 @@ it('PLAT-034 same-browser takeover preserves simulation state and score without 
 });
 it('PLAT-011 walks all session outputs for three phones and public views without leaking browser IDs or tokens', () => {
   const s = setup(3, fixture, 100000);
-  const room = { ...s.room, players: s.room.players.map(p => ({ ...p, browserId: `secret-browser-${String(p.seat)}` })) };
+  const room = { ...s.room, players: s.room.players.map(p => ({ ...p, browserId: `secret-browser-${String(p.seat)}`, claimedBy: `secret-claimer-${String(p.seat)}` })) };
   s.session.updateRoom(room); s.session.pause('seat-2'); s.session.resume('seat-1'); s.frame();
-  const secrets = room.players.flatMap(p => [p.browserId, p.seatToken]);
+  const secrets = room.players.flatMap(p => [p.browserId, p.claimedBy, p.seatToken]);
   const walk = (value: unknown): void => {
     if (typeof value === 'string') { for (const secret of secrets) expect(value).not.toContain(secret); }
-    else if (value && typeof value === 'object') for (const [key, child] of Object.entries(value)) { expect(['browserId', 'seatToken']).not.toContain(key); walk(child); }
+    else if (value && typeof value === 'object') for (const [key, child] of Object.entries(value)) { expect(['browserId', 'claimedBy', 'seatToken']).not.toContain(key); walk(child); }
   };
   for (const message of s.transport.messages) walk(message);
   for (const view of s.views) walk(view);
