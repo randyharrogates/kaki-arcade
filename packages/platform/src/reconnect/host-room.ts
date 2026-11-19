@@ -35,6 +35,7 @@ export function createReconnectRoom(o: {
   mintToken(): string;
   session?: { updateRoom(room: RoomState): void };
   changed?(room: RoomState): void;
+  claimed?(name: string): void;
   seated?(connectionId: string, seat: number, peer: ReconnectHostPeer): void;
 }) {
   let room = o.room;
@@ -121,8 +122,12 @@ export function createReconnectRoom(o: {
         const actor = { ...identity, browserId: request.browserId };
         result = message.data.seat === null
           ? applyPhoneEvent(room, actor, { type: 'join', name: request.name, seatToken: o.mintToken() }, o.clock.now())
-          : applyPhoneEvent(room, actor, { type: 'claim', seat: message.data.seat }, o.clock.now());
+          : applyPhoneEvent(room, actor, { type: 'claim', seat: message.data.seat, seatToken: o.mintToken() }, o.clock.now());
         if (!result.result.ok && message.data.seat !== null) { offer(id); return; }
+        if (result.result.ok && message.data.seat !== null) {
+          const claimed = result.state.players.find(p => p.connectionId === id);
+          if (claimed && claimed.seatToken !== room.players.find(p => p.seat === claimed.seat)?.seatToken) o.claimed?.(claimed.name);
+        }
         choosing.delete(id);
         if (!result.result.ok && result.result.reason === 'game-running') waiting.set(id, request);
       } else

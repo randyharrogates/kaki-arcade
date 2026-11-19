@@ -154,6 +154,7 @@ export function createPhone(deps: PhoneDependencies, codeQuery: string | null, c
       ...(deps.lifecycle ? { lifecycle: deps.lifecycle } : {}),
       state(state: PhoneReconnectState) {
         if (current !== generation) return;
+        if (state === 'replaced') { everSeated = false; publish('entry', { seat: null, colour: '', leader: false, notice: '', phase: 'lobby', rejoinSeats: undefined, waiting: undefined }); return; }
         if (state === 'back-in-seat') { if (view.seat !== null) publish('lobby'); return; } // Seat message supplies the public identity.
         // No host has answered a fresh join yet: keep its connecting window running.
         // A phone that never had a seat has no hold to end: keep (or show) the advice instead (D-267).

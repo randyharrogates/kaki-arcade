@@ -248,3 +248,7 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible, .pause-lev
 .pause-rejoin { min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: var(--ka-space-21); }
 .pause-rejoin .room-code { flex-wrap: wrap; gap: var(--ka-space-21); }
 .rejoin-countdown { font: var(--ka-weight-bold) var(--ka-type-144)/var(--ka-line-display) var(--ka-font-mono); }
+
+/* PLAT-034: the existing pause-panel surface, above lobby and play. */
+.host-rejoin-notice { position: fixed; inset: var(--ka-space-55) var(--ka-space-55) auto; z-index: 6; pointer-events: none; }
+.host-rejoin-notice p { margin: 0; padding: var(--ka-space-21) var(--ka-space-34); font-size: var(--ka-type-34); }

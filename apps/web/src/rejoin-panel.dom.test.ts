@@ -8,7 +8,7 @@ it('PLAT-035 waiting panel fits both TVs, retains keyboard controls, and reduces
   const fixture = source('./c29-panel-fixture.tsx');
   const bundle = await build({ configFile: false, build: { write: false, minify: false, lib: { entry: fixture, formats: ['es'] }, rolldownOptions: { output: { codeSplitting: false } } }, esbuild: { jsx: 'automatic', jsxImportSource: 'preact' }, plugins: [{
     name: 'c29-panel', resolveId: id => id === fixture ? id : undefined,
-    load(id) { if (id === fixture) return `import {render} from 'preact'; import {PausePanel} from '${source('./pause-panel.tsx')}'; import {hostSound} from '${source('./host-sound.ts')}'; const audio=hostSound(); window.showCount = countdown => render(<PausePanel paused sound={audio.sound} resume={()=>{}} quit={()=>{}} codeGroups={['BCDF','2345']} joinLink="https://arcade.example/play" waiting={{message:'Waiting for Mei and Randy to rejoin',countdown}}/>,document.getElementById('app')); window.showCount(null);`; return undefined; },
+    load(id) { if (id === fixture) return `import {render} from 'preact'; import {PausePanel} from '${source('./pause-panel.tsx')}'; import {RejoinNotice} from '${source('./rejoin-notice.tsx')}'; import {hostSound} from '${source('./host-sound.ts')}'; const audio=hostSound(); window.showCount = countdown => render(<><RejoinNotice notice={{id:1,text:"Randy is back on a new phone"}}/><PausePanel paused sound={audio.sound} resume={()=>{}} quit={()=>{}} codeGroups={['BCDF','2345']} joinLink="https://arcade.example/play" waiting={{message:'Waiting for Mei and Randy to rejoin',countdown}}/></>,document.getElementById('app')); window.showCount(null);`; return undefined; },
   }] });
   const output = Array.isArray(bundle) ? bundle[0] : bundle;
   if (!output || !('output' in output)) throw new Error('Missing fixture bundle');
@@ -27,6 +27,7 @@ it('PLAT-035 waiting panel fits both TVs, retains keyboard controls, and reduces
         const r = el.getBoundingClientRect();
         return r.width && r.height && (r.left < 0 || r.top < 0 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1) ? [el.getAttribute('class') ?? el.tagName] : [];
       }))).toEqual([]);
+      await page.getByRole('status').filter({hasText:'Randy is back on a new phone'}).waitFor();
       expect(await page.locator('.room-code').evaluate(el => getComputedStyle(el).fontSize)).toBe('233px');
     }
     await page.emulateMedia({ reducedMotion: 'reduce' });

@@ -82,6 +82,7 @@ export type PhoneEvent = {
 } | {
   readonly type: 'claim';
   readonly seat: number;
+  readonly seatToken: string;
 } | {
   readonly type: 'resume';
   readonly seatToken: string;
@@ -216,7 +217,7 @@ function validEvent(value: unknown, host: boolean): boolean {
   switch (value.type) {
     case 'join': return token && (value.name === null || typeof value.name === 'string');
     case 'resume': return token;
-    case 'claim': return seat;
+    case 'claim': return seat && token;
     case 'rename': return typeof value.name === 'string';
     case 'remove': return seat;
     case 'leave': return true;
@@ -338,7 +339,8 @@ function apply(state: RoomState, input: unknown, time: number,
       }
       const restored = {
         ...existing, disconnectedAt: null, awaitingRestore: false,
-        browserId: identity?.browserId ?? existing.browserId,
+        browserId: existing.browserId ?? identity?.browserId,
+        seatToken: event.type === 'claim' && !own ? event.seatToken : existing.seatToken,
         deviceId: identity?.deviceId ?? existing.deviceId,
         connectionId: identity?.connectionId ?? existing.connectionId
       };

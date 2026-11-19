@@ -29,10 +29,10 @@ it('PLAT-007 lobby still expires after two minutes; running seats stay held unti
 it('PLAT-034 crafted claims cannot take a connected seat', () => {
   const room = applyPhoneEvent(createRoom(), first, { type: 'join', name: 'Randy', seatToken: token }, 0).state;
   const fresh = { browserId: 'other-browser-123456789', deviceId: 'new', connectionId: 'new' };
-  expect(applyPhoneEvent(room, fresh, { type: 'claim', seat: 1 }, 1).result.ok).toBe(false);
+  expect(applyPhoneEvent(room, fresh, { type: 'claim', seat: 1, seatToken: 'new-token-123456789' }, 1).result.ok).toBe(false);
   const dropped = applyHostEvent(room, { type: 'disconnect', seat: 1 }, 1).state;
-  const result = applyPhoneEvent(dropped, fresh, { type: 'claim', seat: 1 }, 2);
-  expect(result.state.players[0]).toMatchObject({ seat: 1, name: 'Randy', browserId: fresh.browserId, disconnectedAt: null });
+  const result = applyPhoneEvent(dropped, fresh, { type: 'claim', seat: 1, seatToken: 'new-token-123456789' }, 2);
+  expect(result.state.players[0]).toMatchObject({ seat: 1, name: 'Randy', browserId, seatToken: 'new-token-123456789', disconnectedAt: null });
 });
 it('PLAT-011 a phone cannot remove the TV seat; local identities never enter the block list or close effects', () => {
   let room = applyPhoneEvent(createRoom(), first, { type: 'join', name: 'Randy', seatToken: token }, 0).state;

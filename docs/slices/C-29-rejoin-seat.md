@@ -69,3 +69,24 @@ Implementation remains uncommitted for integrator review. UAT and DOM tests are 
 ## Requests
 
 - Integrator: run and visually inspect DOM/UAT evidence, present the waiting-panel layout options to Randy, and record the selected layout and any architecture-contract documentation update.
+
+## Round 2 — claim safeguards (PLAT-034, PLAT-011)
+
+- Name claims mint and bind a fresh seat token before sending admission; the previous token is never sent to the claimer and cannot resume without the original browser identity. Running-match holds are unchanged.
+- The seat retains its original browser identity, including when the claimer resumes with the rotated token. The original browser can therefore retake a connected claimed seat, closing the claimer. Replaced phones return to the normal join screen with cleared seat, waiting and name-choice state; a subsequent join offers only other disconnected seats.
+- Successful name claims publish the exact TV copy, “⟨name⟩ is back on a new phone”, for five seconds. Ordinary same-browser returns do not publish a notice. Leadership follows the existing seat rejoin behaviour. The notice sits above lobby/play/pause, uses the existing panel surface and token-based fade entrance/shorter exit, and respects reduced motion through the shared motion helpers.
+- Regression coverage includes token rotation/non-disclosure and old-token refusal, original-browser takeover after a claimer resumes, stale-close fencing, leadership, one notice per claim, same-browser suppression, five-second expiry, the phone's normal join screen, and the recursive identity walk through claim admission.
+- The C-29 UAT script now requests `claimed-seat-notice`; its later original-browser return no longer expects a name-choice screen. The existing rejoin-panel DOM fixture includes the notice at both TV sizes. DOM/UAT remain unrun; no still has been generated or visually accepted.
+
+Round 2 checks ran sequentially with `PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false`; none reached the ten-minute limit.
+
+- Requested Vitest suite: **215 files passed; 3,526 tests passed, one skipped**, 422.19 s.
+- Requested `pnpm exec tsc -b`: **passed**, 6.02 s. Supplementary `pnpm exec tsc -b apps/web packages/platform`: **passed**, 13.56 s on the final run, after fixing an optional-property type error in the new notice state. Removed the emitted root compiler cache and three web compiler caches outside dist folders; no emitted source-adjacent JavaScript/declarations/maps remain.
+- Requested ESLint: **passed**, zero warnings, 21.44 s on the final run. The first run found two import-style errors in the additions; both were fixed.
+- Requested design lint: **passed**, 556 files scanned, 0.27 s.
+- `git diff --check`: **passed**.
+- DOM/UAT: **not run**, per the brief. The added notice still is scripted only; no visual acceptance is claimed.
+
+### Round 2 close-out and requests
+
+No commit, verify, UAT, installation or tracker change. Integrator: run `apps/web/src/rejoin-panel.dom.test.ts` (including the notice), `pause-panel.dom.test.ts`, `phone-coverage.dom.test.ts`, `phone-setup.dom.test.ts`, `phone-timeout.dom.test.ts`, `host-keyboard.dom.test.ts`, `rabakz-phone.dom.test.ts`, `rabakz-host.dom.test.ts` and `host-peek-poker.dom.test.ts`; then run C-29 UAT and inspect the notice still and existing evidence.

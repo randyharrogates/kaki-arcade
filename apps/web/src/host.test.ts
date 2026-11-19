@@ -7,7 +7,7 @@ import { PROTOCOL_VERSION as v } from '@kaki/protocol';
 import { createHost } from './host';
 import type { DialCallbacks, HostDependencies } from './host';
 import { lobbyView } from './view-model';
-import type { LobbyView } from './view-model';
+import type { LobbyView, LobbyInput } from './view-model';
 
 function fixture() {
   let now = 100;
@@ -436,4 +436,20 @@ it('PLAT-035 waiting status never ends the match or returns the room to the lobb
   host.sessionEvent({ type: 'paused', paused: true }); stopSession.mockClear();
   host.sessionEvent({ type: 'waiting', message: 'Waiting for Randy to rejoin', countdown: 3 });
   expect(stopSession).not.toHaveBeenCalled(); expect(updateRoom).toHaveBeenLastCalledWith(expect.objectContaining({ phase: 'paused' })); host.stop();
+});
+
+it('PLAT-034 publishes the exact claim notice for five seconds and never for same-browser return', async () => {
+  const f = fixture(); const inputs: Omit<LobbyInput, 'origin'>[] = [];
+  const host = createHost(f.deps, input => inputs.push(input)); await host.start();
+  f.callbacks.peer('original', f.peer());
+  f.callbacks.control('original', { v, t: 'hello', name: 'Mei', browserId: 'original-browser-123456' });
+  f.callbacks.dropped('original'); f.callbacks.peer('fresh', f.peer());
+  f.callbacks.control('fresh', { v, t: 'hello', name: 'New', browserId: 'fresh-browser-123456' });
+  f.callbacks.control('fresh', { v, t: 'action', rev: 0, viewRev: null, data: { control: 'rejoin-seat', seat: 1 } });
+  expect(inputs.at(-1)?.rejoinNotice).toEqual({ id: 1, text: 'Mei is back on a new phone' });
+  f.advance(4999); expect(inputs.at(-1)?.rejoinNotice?.id).toBe(1);
+  f.advance(1); expect(inputs.at(-1)?.rejoinNotice).toBeNull();
+  f.callbacks.peer('return', f.peer());
+  f.callbacks.control('return', { v, t: 'hello', name: 'Mei', browserId: 'original-browser-123456' });
+  expect(inputs.at(-1)?.rejoinNotice).toBeNull(); host.stop();
 });

@@ -56,6 +56,8 @@ export default async function rejoinSeat(h) {
   assert.equal(await fresh.getByRole('button', { name: /Mei|Cloud/ }).count(), 0);
   await h.shot('fresh-browser-name-list', fresh);
   await fresh.getByRole('button', { name: /Randy/ }).click();
+  await h.host.getByRole('status').filter({ hasText: 'Randy is back on a new phone' }).waitFor();
+  await h.shot('claimed-seat-notice');
   await h.host.locator('.host-pause').waitFor({ state: 'detached' });
   assert.equal(await identity(fresh), before, 'name choice restores the same seat');
   await fresh.close(); await waiting.waitFor();
@@ -68,8 +70,7 @@ export default async function rejoinSeat(h) {
   // Reconnect, then drop another player to exercise reduced-motion auto resume.
   second = await context.newPage(); await h.openJoin(second, 'Randy');
   await second.getByRole('button', { name: 'Join', exact: true }).click();
-  await second.getByRole('heading', { name: 'Are you one of these players?', exact: true }).waitFor();
-  await second.getByRole('button', { name: /Randy/ }).click();
+  // Original browser identity retakes its seat without a name choice.
   await third.close();
   await h.host.getByRole('heading', { name: 'Waiting for Cloud to rejoin', exact: true }).waitFor();
   await h.host.emulateMedia({ reducedMotion: 'reduce' });
