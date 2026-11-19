@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef } from 'preact/hooks';
 import { FINAL_HINT_BAND, COLOUR_TOKENS, PHI, tvType, lineHeight, duration, easing, space, STAGGER_MS, SEAT_NUMERAL, enter, pulse, EDGE_WIDTH } from '@kaki/ui';
+import { TeamChip, teamIdentity } from './TeamChip';
 import { Score, inlineStyle } from './Screen';
 import { cssLength, SCREEN, fallbackMeasure } from './view-model';
 import type { ComponentChildren } from 'preact';
@@ -23,7 +24,7 @@ export function podiumLayout(restCount: number, height = RESULTS_HEIGHT, rowGap:
   return { arrangement: restCount ? 'vertical' : 'podium-only', podiumHeight,
     restY: podiumHeight + listGap, restHeight } as const;
 }
-export const teamMark = (team: number) => ({ colour: COLOUR_TOKENS[team === 0 ? 'seat-1' : 'seat-2'], name: team === 0 ? 'Red team' : 'Blue team' });
+export const teamMark = teamIdentity;
 export function podiumSteps(players: readonly StandingPlayer[]) {
   const eligible = players.filter(p => p.place <= 3);
   const top = eligible.filter((p, i) => eligible.slice(0, i).filter(other => other.place === p.place).length < 2);
@@ -120,7 +121,7 @@ export function ResultsFrame({ view, board, reduced, slow, frozenAt, measure = f
   const fit = bodyHeight > height || (end && !solo && podiumFit(top, order.length, podiumHeight, measure, surfaceHeight, geometry) === null) ? 'failed' : end && rest.length && (finalGap < space[8] || listGap < space[34]) ? 'tight' : 'fits';
   return <section data-fit={fit} class="rz-frame rz-results" data-theme="rabakz" data-final={end || undefined} style={inlineStyle({ '--rz-name-fr': `${String(PHI)}fr`, '--rz-edge': cssLength(EDGE_WIDTH), '--rz-podium-line': String(PODIUM_GEOMETRY.line), '--rz-name-padding': cssLength(PODIUM_GEOMETRY.padding), '--rz-player-gap': cssLength(geometry.playerGap), '--rz-member-gap': cssLength(geometry.memberGap), '--rz-column-gap': cssLength(PODIUM_GEOMETRY.columnGap) })}>
     <header class="rz-header"><span>{end ? 'Final results' : <>Scoreboard <span class="rz-round-label">after question {board.round}</span></>}</span><span>{!end && `Leader can continue · automatic after ${String(SCOREBOARD_STEPS * STEP_MS / 1000)} s`}</span></header>
-    {board.teams.length > 0 && !end && <div class="rz-team-totals">{board.teams.map(t => <div class="rz-team-panel" key={t.id}><span class="rz-row-team" aria-hidden="true" style={inlineStyle({ background: teamMark(t.id).colour })} /><span>{t.name}</span><span class="rz-total">{t.score}</span><span class="rz-delta" data-chip={t.delta !== 0 || undefined}>+{t.delta}</span></div>)}</div>}
+    {board.teams.length > 0 && !end && <div class="rz-team-totals">{board.teams.map(t => <div class="rz-team-panel" key={t.id}><TeamChip team={t.id} /><span class="rz-total">{t.score}</span><span class="rz-delta" data-chip={t.delta !== 0 || undefined}>+{t.delta}</span></div>)}</div>}
     {!end && <div class="rz-column-headings"><span /><span /><span /><span class="rz-score-area"><span>Points</span><span>Gained</span></span></div>}
     <div class="rz-results-body" style={inlineStyle({ height: cssLength(bodyHeight), ...(end ? { position: 'absolute', width: cssLength(SCREEN.innerWidth), top: cssLength(SCREEN.safe + SCREEN.header + RESULTS_HEADER_GAP + (finalHeight - bodyHeight) / 2), marginTop: '0' } : {}) })}>
       {solo && <div class="rz-solo"><strong class="rz-podium-name"><span class="rz-seat-number" style={inlineStyle({ background: board.players[0]?.colour ?? COLOUR_TOKENS['seat-1'], color: SEAT_NUMERAL })}>{board.players[0]?.seat}</span><span class="rz-rank-name">{board.players[0]?.name}</span></strong><span class="rz-solo-total">{board.players[0]?.score} pts</span>{view.soloBest !== undefined && <SoloBest value={view.soloBest} fresh={view.newBest} reduced={reduced} slow={slow} />}</div>}

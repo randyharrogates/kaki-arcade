@@ -28,6 +28,7 @@ export function controllerLayout(state: State, id: string): ControllerLayout {
 export function privateView(state: State, id: string): PrivateView | null {
   const player = state.players.find((item) => item.info.id === id);
   if (!player) return null;
+  const header = state.teams && (player.info.team === 0 || player.info.team === 1) ? { headerBadge: { text: player.info.team === 0 ? 'Red team' : 'Blue team', colour: player.info.team === 0 ? 'team-red' as const : 'team-blue' as const } } : {};
   const revealed = state.phase === 'reveal';
   const lastPick = player.answers.at(-1);
   const lockedOut = state.phase === 'question' && player.pick !== null &&
@@ -40,20 +41,20 @@ export function privateView(state: State, id: string): PrivateView | null {
     const place = 1 + state.players.filter(other => other.score > player.score).length;
     const suffix = place % 100 >= 11 && place % 100 <= 13 ? 'th' :
       ({ 1: 'st', 2: 'nd', 3: 'rd' } as Record<number, string>)[place % 10] ?? 'th';
-    return { revision: revision * 10 + place, blocks: [text(`${String(place)}${suffix} · ${String(player.score)}`, 'title')] };
+    return { ...header, revision: revision * 10 + place, blocks: [text(`${String(place)}${suffix} · ${String(player.score)}`, 'title')] };
   }
-  if (revealed) return { revision, blocks: [
+  if (revealed) return { ...header, revision, blocks: [
     text(lastPick === undefined ? (player.skipped ? 'Skipped' : 'No answer') : lastPick === question(state).correct ? 'Right' : 'Wrong', 'title'),
     { kind: 'stat', label: 'Points gained', value: `+${String(player.gained)}` },
     text(`Streak ${String(player.streak)}`, 'body'),
     text(`Score ${String(player.score)}`, 'body'),
     ...(lastPick === undefined ? [] : [text(question(state).options[lastPick] ?? '')]),
   ] };
-  if (!player.eligible) return { revision, blocks: [text('You join at the next question', 'title')] };
-  if (state.phase === 'question' && player.pick === null) return { revision, blocks: [
+  if (!player.eligible) return { ...header, revision, blocks: [text('You join at the next question', 'title')] };
+  if (state.phase === 'question' && player.pick === null) return { ...header, revision, blocks: [
     text(`Score ${String(player.score)}`),
   ] };
-  return { revision, blocks: [
+  return { ...header, revision, blocks: [
     text(lockedOut ? 'Locked out' : player.pick !== null ? 'Locked in' : 'Watch the TV', 'title'),
     ...(lockedOut ? [text('Wrong answer. Wait until everyone has taken a turn.')] : []),
     ...(player.pick === null ? [] : [text(question(state).options[player.pick] ?? '')]),
@@ -63,7 +64,9 @@ export function privateView(state: State, id: string): PrivateView | null {
 export function publicView(state: State) {
   const q = question(state);
   const baseline = state.phase === 'scoreboard' ? state.scoreboardTotals?.previous : state.scoreboardTotals?.current;
-  return { ...(state.soloBest !== undefined ? { soloBest: state.soloBest } : {}), newBest: false, wrongPresses: state.wrongPresses, phase: state.phase, round: state.round + 1, length: state.settings.length,
+  // Winner snapshots survive a departure and retain the pre-award streak.
+  // Publish only the once-per-team award after the reveal, never before it.
+  return { ...(state.teams && state.phase === 'reveal' ? { teamAwards: ([0, 1] as const).map(team => Math.max(0, ...state.winners.filter(winner => winner.info.team === team).map(winner => (100 + (winner.streak >= 2 ? 50 : 0)) * (finalRound(state) ? 2 : 1)))) } : {}), ...(state.soloBest !== undefined ? { soloBest: state.soloBest } : {}), newBest: false, wrongPresses: state.wrongPresses, phase: state.phase, round: state.round + 1, length: state.settings.length,
     winners: state.phase === 'reveal' ? state.winners.map((winner) => ({ ...winner.info })) : [],
     finalRound: finalRound(state), question: state.phase === 'final' ? null : {
       id: q.id, prompt: q.prompt, options: [...q.options], category: q.category,

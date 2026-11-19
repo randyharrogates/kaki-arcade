@@ -314,7 +314,7 @@ it('RZ-005 every public field and visible seat field hides a correct answer unti
     expect(after).toEqual(before);
     expect(screenModel(after)).toEqual(screenModel(before));
   }
-  expect(readFileSync('games/rabakz/host/Screen.tsx', 'utf8')).not.toContain('Answered');
+  expect(screenModel(before)?.teams).toEqual([]); // The split Answered row is team-only (D-216).
 });
 it('RZ-030 fit cache measures once per question, measure and font epoch, independent of viewport', () => {
   const fit = createFitCache();

@@ -190,24 +190,27 @@ export default async function fullMatch(h) {
     if (round === 1) await shots('question');
     if (teams) {
       assert.ok(current.players.every(p => p.team === 0 || p.team === 1));
-      if (round === 1) await h.step('KNOWN GAP PLAT-025: no team colour on phones or TV during play', async () => {
-        /** @param {import('playwright').Page} page @param {string} selector */
-        const appearance = (page, selector) => page.evaluate(selector => ({
-          text: document.body.innerText,
-          teamNameText: document.body.innerText.match(/(?:Red|Blue)(?: team)?/g) ?? [],
-          seatColours: Array.from(document.querySelectorAll(selector), el => ({
-            text: el.textContent, colour: getComputedStyle(el).backgroundColor,
-          })),
-        }), selector);
-        const observations = [];
+      if (round === 1) await h.step('PLAT-025: team identity on phones and TV', async () => {
+        /** @param {import('playwright').Locator} badge @param {number} team */
+        async function badgeColour(badge, team) {
+          const colours = await badge.evaluate((el, team) => {
+            const expected = document.createElement('span');
+            expected.style.backgroundColor = getComputedStyle(el).getPropertyValue(team === 0 ? '--ka-team-red' : '--ka-team-blue');
+            return [getComputedStyle(el).backgroundColor, expected.style.backgroundColor];
+          }, team);
+          assert.ok(colours[1], 'Team colour token exists');
+          assert.equal(colours[0], colours[1], 'Badge uses its team colour');
+        }
         for (const [i, phone] of phones.entries()) {
           const player = current.players.find(p => p.name === names[i]); assert.ok(player);
-          observations.push({ name: names[i], team: player.team, ...await appearance(phone, '.ka-controller-seat') });
+          const badge = phone.locator('.ka-controller-header .ka-controller-badge');
+          assert.equal(await badge.innerText(), player.team === 0 ? 'Red team' : 'Blue team');
+          await badgeColour(badge, player.team ?? -1);
         }
-        await writeFile(join(h.evidence, 'known-gap-PLAT-025.json'), JSON.stringify({
-          gap: 'PLAT-025: no team colour on phones or TV during play', round,
-          phones: observations, tv: await appearance(h.host, '.rz-seat-number'),
-        }, null, 2) + '\n');
+        // Only identity chips count; answer option labels may themselves name colours.
+        const chips = h.host.locator('.rz-answered-team > header .rz-team-chip');
+        assert.deepEqual(await chips.allTextContents(), ['Red team', 'Blue team']);
+        for (const team of [0, 1]) await badgeColour(chips.nth(team), team);
       });
     }
     if (round === 2 && h.maxPhones === 8) {

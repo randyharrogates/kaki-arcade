@@ -8,6 +8,7 @@ import type { Motion } from '@kaki/ui';
 import { createFitCache, cssLength, screenModel, screenScale, viewportStyle, fallbackMeasure as fallback } from './view-model';
 import type { MeasureText, RabakzPublicView, ScreenModel } from './view-model';
 import './screen.css';
+import { TeamChip } from './TeamChip';
 import { ResultsFrame } from './Results';
 import { scoreboardModel } from './standings';
 
@@ -199,15 +200,22 @@ function SeatSlot({ player, children, reduced, slow }: { player: ScreenModel['pl
 export function QuestionFrame({ model, reduced = reducedMotion(), slow = 1, frozenAt }: {
   model: ScreenModel; reduced?: boolean; slow?: number; frozenAt?: number | undefined;
 }) {
-  const seats = <footer class="rz-footer">
-      <div class="rz-outcome"><Copy identity={model.reveal ? model.identity : 'Players'} reduced={reduced} slow={slow}>{model.reveal ? model.outcome : 'Players'}</Copy></div>
-      <div class="rz-seats">{Array.from({ length: 8 }, (_, index) => <SeatSlot key={index} player={model.players.find(p => p.seat === index + 1)} reduced={reduced} slow={slow}>{p => <div class="rz-seat-row" style={inlineStyle({ gridColumn: String((p.seat - 1) % 4 + 1), gridRow: String(Math.floor((p.seat - 1) / 4) + 1) })}><div class="rz-seat">
+  const seats = <footer class="rz-footer" data-teams={model.teams.length > 0 || undefined} data-team-reveal={model.teams.length > 0 && model.reveal || undefined}>
+      <div class="rz-outcome"><Copy identity={model.reveal ? model.identity : 'Players'} reduced={reduced} slow={slow}>{model.reveal ? model.teams.length ? <span class="rz-team-outcome">{model.outcomeTeams.map(team => <TeamChip key={team} team={team} />)}<span>{model.outcome}</span></span> : model.outcome : model.teams.length ? 'Answered' : 'Players'}</Copy></div>
+      {model.teams.length ? <div class="rz-answered-teams">{model.teams.map(team => <section class="rz-answered-team" key={team.id} aria-label={team.id === 0 ? 'Red team' : 'Blue team'}>
+        <header><TeamChip team={team.id} /><strong>{team.total}</strong></header>
+        <div class="rz-team-members">{model.players.filter(p => p.team === team.id).map((p, index) => <div class="rz-team-player" key={p.id}>
+          <span class="rz-seat-number" style={inlineStyle({ background: p.colour, color: SEAT_NUMERAL })}>{p.seat}</span>
+          <span class="rz-team-player-name">{p.name}</span><TeamChip team={team.id} />
+          <span class="rz-team-player-status" aria-label={!model.reveal && p.lockedOut ? 'Locked out' : undefined}>{model.reveal ? <><Score index={index} from={p.score - p.gained} to={p.score} reduced={reduced} slow={slow} frozenAt={frozenAt} /> pts</> : p.status}</span>
+        </div>)}</div>
+      </section>)}</div> : <div class="rz-seats">{Array.from({ length: 8 }, (_, index) => <SeatSlot key={index} player={model.players.find(p => p.seat === index + 1)} reduced={reduced} slow={slow}>{p => <div class="rz-seat-row" style={inlineStyle({ gridColumn: String((p.seat - 1) % 4 + 1), gridRow: String(Math.floor((p.seat - 1) / 4) + 1) })}><div class="rz-seat">
         <span class="rz-seat-number" style={inlineStyle({ background: p.colour, color: SEAT_NUMERAL })}>{p.seat}</span>
         <div class="rz-seat-name"><Copy identity={p.name} reduced={reduced} slow={slow}>{Array.from(p.name).slice(0, -1).join('')}<span class="rz-name-tail">{Array.from(p.name).at(-1)}<span class="rz-winner"><Copy identity={String(model.reveal && model.winners.includes(p.id))} reduced={reduced} slow={slow}><span aria-hidden={!model.reveal || !model.winners.includes(p.id) || undefined} aria-label={model.reveal && model.winners.includes(p.id) ? "Winner" : undefined} style={inlineStyle({ clipPath: model.reveal && model.winners.includes(p.id) ? 'inset(0)' : 'inset(0 100% 0 0)' })}>✓</span></Copy></span></span></Copy></div>
         <div class="rz-seat-status" aria-label={!model.reveal && p.lockedOut ? 'Locked out' : undefined}><Copy identity={model.reveal ? model.identity : p.status} reduced={reduced} slow={slow}>{model.reveal ? <>
           {p.wonLabel && <span class="rz-gained">{p.wonLabel} · </span>}<span><Score index={index} from={p.score - p.gained} to={p.score} reduced={reduced} slow={slow} frozenAt={frozenAt} /> pts</span>
         </> : <>{p.status === 'Locked out' ? '⊘ ' : p.status === 'Thinking' ? '••• ' : '→ '}{p.status}</>}</Copy></div>
-      </div></div>}</SeatSlot>)}</div>
+      </div></div>}</SeatSlot>)}</div>}
     </footer>;
   const moving = { reduced, slow };
   return <section class="rz-frame" data-fit={model.fit.fits ? 'fits' : 'failed'} data-theme="rabakz" data-reveal={model.reveal || undefined} data-picture={model.picture || undefined}>

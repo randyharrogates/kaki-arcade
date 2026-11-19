@@ -1,4 +1,5 @@
 import { blend, GHOST_OPACITY, THEMES, COLOUR_TOKENS, PHI, SHAPE_BUTTONS, SHAPE_NAMES, space, tv, tvType, lineHeight } from '@kaki/ui';
+import { teamIdentity } from './TeamChip';
 import { categoryTitle } from './categories';
 import type { publicView } from '../src/rules/views';
 
@@ -104,10 +105,19 @@ export function revealOutcome(view: RabakzPublicView, width: number, measure: Me
     view.winners.map(p => p.name).join(' and ') + (view.winners.length === 1 ? ' got it' : view.winners.length === 2 ? ' both got it' : ' all got it');
   const winner = view.winners.length === 1 ? view.winners[0] : undefined;
   const streak = winner ? view.players.find(p => p.id === winner.id)?.streak ?? 0 : 0;
-  if (streak < 2) return base;
+  const teams = outcomeTeams(view);
+  const awards = teams.map(team => `+${String(view.teamAwards?.[team] ?? Math.max(0, ...view.players.filter(p => p.team === team).map(p => p.gained)))} to ${teamIdentity(team).name}`).join(' · ');
+  const award = awards ? ` · ${awards}` : '';
+  const chipWidth = teams.reduce((sum, team) => sum + measure(teamIdentity(team).name, tvType.body, 'body') + 2 * space[13] + space[8], 0);
+  const fits = (text: string) => measure(text + award, tvType.body, 'body') + chipWidth <= width;
+  if (streak < 2) return base + award;
   const suffix = ` · Streak ${String(streak)}`;
   const candidates = streak >= 3 ? [base + suffix + ` · +${String(view.finalRound ? 100 : 50)} bonus`, base + suffix] : [base + suffix];
-  return candidates.find(text => measure(text, tvType.body, 'body') <= width) ?? base;
+  return (candidates.find(fits) ?? base) + award;
+}
+
+export function outcomeTeams(view: RabakzPublicView): number[] {
+  return [...new Set(view.winners.flatMap(p => p.team === 0 || p.team === 1 ? [p.team] : []))];
 }
 
 export function screenModel(view: RabakzPublicView, measure: MeasureText = fallbackMeasure, cachedFit?: ReturnType<typeof questionFit>) {
@@ -119,13 +129,15 @@ export function screenModel(view: RabakzPublicView, measure: MeasureText = fallb
   const picture = q.type === 'picture';
   const fit = cachedFit ?? questionFit(q.prompt, q.options, picture, false, measure);
   const players = [...view.players].sort((a, b) => a.seat - b.seat).map(p => ({
-    id: p.id, seat: p.seat, name: p.name, colour: COLOUR_TOKENS[p.colour],
+    id: p.id, seat: p.seat, name: p.name, team: p.team, colour: COLOUR_TOKENS[p.colour],
     status: p.waiting ? 'Next question' : p.lockedOut ? 'Locked out' : 'Thinking',
     lockedOut: p.lockedOut,
     score: p.score, gained: p.gained, wonLabel: p.gained > 0 ? `+${String(p.gained)}` : null, streak: p.streak,
     picks: reveal ? p.answers ?? [] : [],
   }));
   return {
+    teams: view.players.some(p => p.team === 0 || p.team === 1) ? ([0, 1] as const).map(id => ({ id, total: view.teamScores[id] })) : [],
+    outcomeTeams: reveal ? outcomeTeams(view) : [],
     soloBest: view.soloBest, questionId: q.id, identity: `${q.id}:${view.phase}:${view.wrong.join(',')}`, reveal, category: categoryTitle(q.category), heading: `Question ${String(view.round)} of ${String(view.length)}`,
     prompt: q.prompt, fit, picture,
     pictureLabel: 'Picture slot',

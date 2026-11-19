@@ -158,7 +158,7 @@ export function GameController({ controller, view, send, sessionCommand }: { con
   const notice = !view.connected ? 'Host disconnected. Reconnecting… Your seat is kept for 2 minutes.' : view.phase === 'paused' ? 'Paused. Only the leader can quit.' : '';
   return <div class="phone-game-page" data-console-controls={Boolean(sessionCommand)} data-blocked={blocked} data-theme={controller.theme}>
     <PhoneLive announcement={notice}/>
-    <ControllerShell {...controller}>
+    <ControllerShell {...controller} badge={view.gamePrivateView?.headerBadge}>
       {header && sessionCommand && createPortal(<button ref={menu} class="phone-session-button ka-pressable" disabled={blocked} onClick={() => { sessionCommand(); }}><span class="phone-session-pill">Menu</span></button>, header)}
       <div class="phone-game-controls" inert={blocked} aria-hidden={blocked}>{area && view.gameLayout && <LayoutEngine layout={view.gameLayout} privateView={view.gamePrivateView} area={area} viewport={area.viewport} isLeader={view.leader} onOutput={output => { if (!blocked) send(output); }}/>}</div>
     </ControllerShell>
