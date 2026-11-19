@@ -90,8 +90,7 @@ export default async function designOptions(h) {
           assert.equal(measurement.addressNoWrap, true, 'Join address must not wrap');
           assert.equal(measurement.overflow, false, 'Code chip must fit its text');
           if (code === 'x' || code === 'y') assert.ok(measurement.codeSize >= 34 * 1.618, 'Code meets the token type floor');
-          // Record, don't stop: a screen with no free corner is a finding for Randy's choice (labelled -overlap).
-          if (code === 'w' && measurement.overlap) console.warn(`w found no free corner: ${game}/${state}/${String(width)}`);
+          // w is not asserted: a screen with no free corner is a finding for Randy's choice, kept by the -overlap label and the measurements.
         }
       }
       await h.host.clock.resume();
