@@ -68,3 +68,42 @@ Then capture and visually review every option, including w's measured free corne
 
 No UAT, DOM tests, verify, installs or commits run, per the brief. Randy chooses the design;
 Claude records the decision and integrates it.
+
+## Round 3 — PLAT-034 close-out
+
+Opened the five integrator-named options4 stills individually. Outgoing w snapshots now
+have owned cancellation, removal on animation completion/rejection, and a base-duration
+plus one 60 Hz frame timer fallback. A subsequent move cancels the previous fade; runtime
+variant changes and unmount also remove its snapshot and cancel both animations.
+
+w exhausts the full 466 × 144 chip's corners before testing a compact 301 × 89 code-only
+chip in the same order. The compact code keeps its font size and joins the two groups
+without a separator space. Both footprints use the same content/HUD measurement and
+collision function; failure still produces `-overlap`. Measurement JSON includes compact.
+z now uses x's content footprint (466 × 144), retaining the code/address type ratio.
+
+From options4's recorded board bounds, at both viewport sizes: Tabao play uses compact
+top-right; Peek Poker memorise/pick use full top-right; Rabakz question/reveal use full
+bottom-right. None of these w placements overlaps those recorded bounds. Fresh UAT is
+required to confirm real rendered results; fixed x/y/z keep their measured overlap labels.
+
+The capture advances the paused clock until chip animations settle and asserts exactly
+one chip before each code still. Existing Ready and absent data-reveal handling remain.
+Unit coverage includes repeated fade cleanup, stalled timelines, completion, compact
+fallback/no fit and z's footprint. DOM coverage adds repeated screen changes, compact
+content overflow and switching to z without stale chips.
+
+### Requests
+
+Integrator: run `apps/web/src/design-options.dom.test.ts` and the three-phone capture
+with ports 5105/5106/5107. Inspect the resulting stills and measurement JSON. No UAT or
+DOM test was run here, per the round 1 brief; no commits or shared tracker changes.
+
+### Round 3 checks
+
+Run sequentially with dependency verification disabled and a ten-minute ceiling:
+- Unit command from the brief: PASS, 220 files; 3,567 passed, 1 skipped (491.50 s).
+- `pnpm exec tsc -b`: PASS; no emitted source files outside dist needed removal.
+- `pnpm exec eslint apps/web uat/slices --max-warnings 0`: PASS after correcting two test-only style errors.
+- `pnpm run lint:design`: PASS, 570 files scanned.
+- `git diff --check`: PASS. DOM/UAT remain for the integrator.

@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import { tv } from '@kaki/ui';
-import { codePlacement, scaledPlacement, intersects, codeTypeRatio, freeCorner, corners } from './design-options-layout';
+import { codePlacement, scaledPlacement, intersects, codeTypeRatio, freeCorner, corners, adaptiveCorner } from './design-options-layout';
 it('PLAT-034 keeps every option inside the scaled safe area', () => {
   for (const [width, height] of [[1920, 1080], [1280, 720]] as const) for (const variant of ['x', 'y', 'z', 'w'] as const) {
     const box = scaledPlacement(variant, width, height), margin = tv.safeMargin * width / tv.width;
@@ -9,7 +9,9 @@ it('PLAT-034 keeps every option inside the scaled safe area', () => {
     expect(box.x + box.width).toBeLessThanOrEqual(width - margin);
     expect(box.y + box.height).toBeLessThanOrEqual(height - margin);
   }
-  expect(codePlacement('z').width / codePlacement('z').height).toBeCloseTo(codeTypeRatio, 2);
+  expect(codePlacement('z').width).toBe(codePlacement('x').width);
+  expect(codePlacement('z').height).toBe(codePlacement('x').height);
+  expect(codeTypeRatio).toBe(1.618);
 });
 it('PLAT-034 flags positive intersections, including containment, but permits touching edges', () => {
   const box = { x: 10, y: 10, width: 20, height: 20 };
@@ -36,4 +38,11 @@ it('PLAT-034 tries all safe corners in priority order and explicitly reports no 
     blocked.push(result.rect);
   }
   expect(freeCorner(blocked)).toBeNull();
+});
+
+it('PLAT-034 uses compact top-right only after exhausting full corners, or reports overlap', () => {
+  const obstacles = [{ x: 360, y: 98, width: 1200, height: 728 }, { x: 55, y: 881, width: 1810, height: 144 }, { x: 55, y: 34, width: 960, height: 21 }];
+  expect(adaptiveCorner([])?.compact).toBe(false);
+  expect(adaptiveCorner(obstacles)).toMatchObject({ corner: 'top-right', compact: true });
+  expect(adaptiveCorner([{ x: 0, y: 0, width: 1920, height: 1080 }])).toBeNull();
 });

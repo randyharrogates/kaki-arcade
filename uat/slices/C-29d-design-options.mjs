@@ -77,6 +77,13 @@ export default async function designOptions(h) {
         for (const code of ['x', 'y', 'z', 'w']) {
           await set({ code });
           await h.host.locator(`[data-code-variant="${code}"]:not([data-outgoing])`).waitFor();
+          for (let attempt = 0; attempt < 60; attempt++) {
+            const settled = await h.host.evaluate(() => [...document.querySelectorAll('.design-code')].every(el => el.getAnimations().every(animation => animation.playState !== 'running')));
+            if (settled && await h.host.locator('.design-code').count() === 1) break;
+            await h.host.clock.runFor(34);
+          }
+          assert.equal(await h.host.locator('.design-code').count(), 1, 'Exactly one chip after crossfade');
+          assert.equal(await h.host.evaluate(() => [...document.querySelectorAll('.design-code')].some(el => el.getAnimations().some(animation => animation.playState === 'running'))), false, 'Chip animations settled');
           const measurement = await h.host.evaluate(() => {
             /** @type {unknown} */
             const api = Reflect.get(window, '__kakiDesign');

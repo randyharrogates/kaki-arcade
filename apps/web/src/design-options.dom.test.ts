@@ -67,5 +67,29 @@ it('PLAT-034 all code options stay inside TV safe margins in the DOM at both siz
     await page.evaluate(() => { (Reflect.get(window, 'designPublish') as (phase: string) => void)('reveal'); });
     await page.waitForTimeout(700);
     expect(await active.getAttribute('data-corner')).toBe('bottom-right');
+    for (const phase of ['question', 'reveal', 'question', 'reveal']) {
+      await page.evaluate(phase => { (Reflect.get(window, 'designPublish') as (phase: string) => void)(phase); }, phase);
+      await page.waitForTimeout(700);
+      expect(await page.locator('.design-code').count()).toBe(1);
+    }
+    await page.evaluate(() => {
+      document.querySelectorAll('.rz-card-box').forEach(el => { el.remove(); });
+      for (const rect of [{ x: 360, y: 98, width: 1200, height: 728 }, { x: 55, y: 881, width: 1810, height: 144 }]) {
+        const obstacle = document.createElement('div'); obstacle.className = 'rz-card-box';
+        Object.assign(obstacle.style, { position: 'absolute', left: `${String(rect.x)}px`, top: `${String(rect.y)}px`, width: `${String(rect.width)}px`, height: `${String(rect.height)}px` });
+        document.body.append(obstacle);
+      }
+      (Reflect.get(window, 'designPublish') as (phase: string) => void)('compact');
+    });
+    await page.waitForTimeout(700);
+    expect(await active.getAttribute('data-compact')).toBe('true');
+    expect(await active.locator('span').count()).toBe(0);
+    expect(await active.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+    await page.evaluate(() => { (Reflect.get(window, '__kakiDesign') as { set(value: { code: string }): void }).set({ code: 'z' }); });
+    await page.waitForTimeout(34);
+    expect(await page.locator('.design-code').count()).toBe(1);
+    expect(await page.locator('.design-code').getAttribute('data-code-variant')).toBe('z');
+    const z = await page.locator('.design-code').boundingBox();
+    expect(z?.width).toBe(466); expect(z?.height).toBe(144);
   } finally { await browser.close(); }
 }, 60_000);

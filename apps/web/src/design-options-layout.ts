@@ -3,8 +3,8 @@ export type CodeVariant = 'x' | 'y' | 'z' | 'w';
 export interface DesignRect { x: number; y: number; width: number; height: number }
 /** PLAT-034 design board coordinates; scale uniformly with the game's artboard. */
 export function codePlacement(variant: CodeVariant): DesignRect {
-  const width = variant === 'z' ? space[377] + space[233] : space[377] + space[89];
-  const height = variant === 'z' ? space[377] : variant === 'y' ? space[89] : space[144];
+  const width = space[377] + space[89];
+  const height = variant === 'y' ? space[89] : space[144];
   return { x: variant === 'y' ? (tv.width - width) / 2 : tv.width - tv.safeMargin - width, y: variant === 'z' ? tv.height - tv.safeMargin - height : tv.safeMargin, width, height };
 }
 export function scaledPlacement(variant: CodeVariant, width: number, height: number): DesignRect {
@@ -27,4 +27,12 @@ export function freeCorner(obstacles: readonly DesignRect[], size = codePlacemen
     if (!obstacles.some(box => intersects(rect, box))) return { corner, rect };
   }
   return null;
+}
+
+/** PLAT-034: exhaust full corners before trying the code-only footprint. */
+export function adaptiveCorner(obstacles: readonly DesignRect[]) {
+  const full = freeCorner(obstacles);
+  if (full) return { ...full, compact: false };
+  const compact = freeCorner(obstacles, { x: 0, y: 0, width: space[233] + space[55] + space[13], height: space[89] });
+  return compact ? { ...compact, compact: true } : null;
 }

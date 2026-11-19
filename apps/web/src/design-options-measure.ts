@@ -35,5 +35,5 @@ export function measureCode(game: string, variant: string) {
   const overflow = chip.scrollWidth > chip.clientWidth || chip.scrollHeight > chip.clientHeight;
   const addressNoWrap = !address || getComputedStyle(address).whiteSpace === 'nowrap';
   const unsupported = variant === 'y' && game !== 'rabakz';
-  return { codeRect, obstacles, collisions, codeSize, addressSize, addressNoWrap, overflow, corner: chip.dataset.corner, unsupported, overlap: unsupported || collisions.length > 0 || chip.dataset.fit === 'failed' };
+  return { codeRect, obstacles, collisions, codeSize, addressSize, addressNoWrap, overflow, corner: chip.dataset.corner, compact: chip.dataset.compact === 'true', unsupported, overlap: unsupported || collisions.length > 0 || chip.dataset.fit === 'failed' };
 }
