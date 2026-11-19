@@ -6,6 +6,7 @@ import { join } from 'node:path';
  */
 export default async function designOptions(h) {
   assert.ok(h.maxPhones >= 3, 'C-29d needs --phones 3');
+  /** @type {object[]} */
   const measurements = [];
   await h.createRoom();
   const leader = (await h.joinPhone('Mei')).page;
@@ -21,7 +22,20 @@ export default async function designOptions(h) {
       const apply = /** @type {function(unknown): void} */ (api.set);
       apply(value);
     }, options);
-    await h.host.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    await h.host.clock.runFor(400);
+  };
+  /** @param {string} waiting @param {string} state @param {number} width */
+  const measureWaiting = async (waiting, state, width) => {
+    const layout = await h.host.evaluate(() => {
+      const code = document.querySelector('.pause-rejoin')?.getBoundingClientRect();
+      const controls = document.querySelector('.pause-controls')?.getBoundingClientRect();
+      const panel = document.querySelector('.host-pause section')?.getBoundingClientRect();
+      if (!code || !controls || !panel) throw Error('Missing waiting panel');
+      return { codeWidth: code.width, controlsWidth: controls.width, ratio: code.width / controls.width, panelWidth: panel.width, panelHeight: panel.height };
+    });
+    measurements.push({ part: 'waiting', waiting, state, width, ...layout });
+    await writeFile(join(h.evidence, 'design-measurements.json'), JSON.stringify(measurements, null, 2) + '\n');
+    if (waiting === 'c') assert.ok(Math.abs(layout.ratio - 1.618) < 0.01, 'Waiting c has a wider code side at 1.618 : 1');
   };
   await leader.getByRole('button', { name: 'Pick a game', exact: true }).click();
   for (const game of ['tabao-rush', 'peek-poker', 'rabakz']) {
@@ -33,40 +47,50 @@ export default async function designOptions(h) {
     await leader.getByRole('button', { name: 'Start', exact: true }).click();
     if (game === 'tabao-rush') {
       for (const phone of [leader, second, third]) await phone.getByRole('button', { name: 'Ready', exact: true }).click();
-      await h.host.locator('.tr-cook-picker').waitFor({ state: 'hidden' });
+      await h.host.locator('.tr-cook-picker[hidden]').waitFor({ state: 'attached' });
     }
     await h.host.locator(game === 'tabao-rush' ? '.mounted-game-screen canvas' : game === 'peek-poker' ? '.pp-table' : '.rz-question').waitFor();
-    for (const [width, height] of [[1920, 1080], [1280, 720]]) {
-      assert.ok(width && height); await h.host.setViewportSize({ width, height });
-      for (const code of ['x', 'y', 'z']) {
-        await set({ code });
-        await h.host.locator(`[data-code-variant="${code}"]`).waitFor();
-        const measurement = await h.host.evaluate(({ game, code }) => {
-          const chip = document.querySelector('.design-code')?.getBoundingClientRect();
-          if (!chip) throw Error('Missing code');
-          const codeRect = { x: chip.x, y: chip.y, width: chip.width, height: chip.height };
-          const hit = (/** @type {{x:number,y:number,width:number,height:number}} */ box) => chip.x < box.x + box.width && chip.right > box.x && chip.y < box.y + box.height && chip.bottom > box.y;
-          const selectors = game === 'rabakz' ? '.rz-header > *, .rz-question, .rz-media, .rz-card-box, .rz-seat-row' : '.pp-player, .pp-grid, .pp-side > *, .pp-best';
-          if (game !== 'tabao-rush') {
-            const collisions = [...document.querySelectorAll(selectors)].flatMap(el => {
-              const rect = el.getBoundingClientRect();
-              return rect.width > 0 && rect.height > 0 && hit(rect) ? [{ selector: el.className, x: rect.x, y: rect.y, width: rect.width, height: rect.height }] : [];
-            });
-            const unsupported = game === 'peek-poker' && code === 'y';
-            return { codeRect, collisions, unsupported, overlap: unsupported || collisions.length > 0 };
-          }
-          // Tabao's HUD is rasterised: its bottom-right panels occupy this band
-          // (host/panels.ts). No existing header/footer code slot exists for y.
-          const scale = innerWidth / 1920;
-          const hud = { x: (1920 - 55 - 3 * 233 - 2 * 13) * scale, y: (1080 - 55 - 102) * scale, width: (3 * 233 + 2 * 13) * scale, height: 102 * scale };
-          const collisions = hit(hud) ? [{ selector: 'raster HUD conservative band', ...hud }] : [];
-          return { codeRect, collisions, unsupported: code === 'y', overlap: code === 'y' || collisions.length > 0 };
-        }, { game, code });
-        measurements.push({ game, code, width, height, ...measurement });
-        await h.shot(`code-${code}-${game}-${String(width)}${measurement.overlap ? '-overlap' : ''}`);
+    const states = game === 'tabao-rush' ? ['play'] : game === 'peek-poker' ? ['memorise', 'pick'] : ['question', 'reveal'];
+    if (game === 'tabao-rush') await h.host.clock.install();
+    for (const state of states) {
+      if (game === 'peek-poker') await h.host.locator(`.pp-table[data-phase="${state}"]`).waitFor({ timeout: 60000 });
+      if (game === 'rabakz') await h.host.locator(state === 'reveal' ? '.rz-frame[data-reveal="true"]' : '.rz-frame:not([data-reveal]) .rz-question').waitFor({ timeout: 45000 });
+      if (game === 'tabao-rush') {
+        await set({ code: 'w' });
+        const box = await leader.locator('.ka-stick').boundingBox(); assert.ok(box);
+        await leader.mouse.move(box.x + box.width / 2, box.y + box.height / 2); await leader.mouse.down();
+        await leader.mouse.move(box.x + box.width / 2 + 55, box.y + box.height / 2);
+        await h.frameStrip('tabao-rush-cooks-moving', h.host, { frames: 6, everyMs: 55 });
+        await leader.mouse.up();
       }
+      await h.host.clock.pauseAt(new Date(await h.host.evaluate(() => Date.now()) + 100));
+      for (const [width, height] of [[1920, 1080], [1280, 720]]) {
+        assert.ok(width && height); await h.host.setViewportSize({ width, height });
+        for (const code of ['x', 'y', 'z', 'w']) {
+          await set({ code });
+          await h.host.locator(`[data-code-variant="${code}"]:not([data-outgoing])`).waitFor();
+          const measurement = await h.host.evaluate(() => {
+            /** @type {unknown} */
+            const api = Reflect.get(window, '__kakiDesign');
+            if (!api || typeof api !== 'object' || !('measure' in api) || typeof api.measure !== 'function') throw Error('Missing measurement API');
+            const measure = /** @type {() => ReturnType<typeof import('../../apps/web/src/design-options-measure').measureCode>} */ (api.measure);
+            return measure();
+          });
+          measurements.push({ game, state, code, width, height, ...measurement });
+          await h.shot(`code-${code}-${game}-${state}-${String(width)}${measurement.overlap ? '-overlap' : ''}`, h.host, undefined, false, true);
+          await writeFile(join(h.evidence, 'design-measurements.json'), JSON.stringify(measurements, null, 2) + '\n');
+          assert.equal(measurement.addressNoWrap, true, 'Join address must not wrap');
+          assert.equal(measurement.overflow, false, 'Code chip must fit its text');
+          if (code === 'x' || code === 'y') assert.ok(measurement.codeSize >= 34 * 1.618, 'Code meets the token type floor');
+          if (code === 'w') assert.equal(measurement.overlap, false, `w needs a free corner: ${game}/${state}/${String(width)}`);
+        }
+      }
+      await h.host.clock.resume();
     }
-    if (game === 'rabakz') break;
+    if (game === 'rabakz') {
+      await h.host.locator('.rz-frame:not([data-reveal]) .rz-question').waitFor({ timeout: 20000 });
+      break;
+    }
     await h.host.keyboard.press('Escape');
     await h.host.getByRole('button', { name: 'Quit to picker', exact: true }).click();
     await leader.getByRole('button', { name: 'Next', exact: true }).waitFor();
@@ -76,16 +100,16 @@ export default async function designOptions(h) {
   for (const [width, height] of [[1920, 1080], [1280, 720]]) for (const waiting of ['a', 'b', 'c']) {
     assert.ok(width && height); await h.host.setViewportSize({ width, height }); await set({ waiting });
     await h.shot(`waiting-${waiting}-waiting-${String(width)}`);
+    await measureWaiting(waiting, 'waiting', width);
   }
   // Freeze the real countdown after it starts so every runtime option captures
   // the same state. The room/session state is never replaced or injected.
-  await h.host.clock.install();
   second = await h.newPhone(); await h.openJoin(second, 'New phone');
   await second.getByRole('button', { name: 'Join', exact: true }).click();
   await second.getByRole('heading', { name: 'Are you one of these players?', exact: true }).waitFor();
   await second.getByRole('button', { name: /Randy/ }).click();
   await h.host.locator('.rejoin-countdown').waitFor();
-  await h.host.clock.pauseAt(new Date(Date.now() + 100));
+  await h.host.clock.pauseAt(new Date(await h.host.evaluate(() => Date.now()) + 100));
   await h.host.clock.runFor(250);
   for (const [width, height] of [[1920, 1080], [1280, 720]]) for (const waiting of ['a', 'b', 'c']) {
     assert.ok(width && height); await h.host.setViewportSize({ width, height });
@@ -99,6 +123,7 @@ export default async function designOptions(h) {
     }, waiting);
     await h.host.clock.runFor(34);
     await h.shot(`waiting-${waiting}-countdown-${String(width)}`, h.host, undefined, false, true);
+    await measureWaiting(waiting, 'countdown', width);
   }
   await h.host.clock.resume();
   await writeFile(join(h.evidence, 'design-measurements.json'), JSON.stringify(measurements, null, 2) + '\n');

@@ -1,63 +1,70 @@
-# C-29d — round 1 design options (PLAT-034, PLAT-035)
+# C-29d — round 2 design options (PLAT-034, PLAT-035)
 
-Development only; no option selected and nothing approved for shipping. The host dynamically
-imports the options module/CSS only under `import.meta.env.DEV`. Runtime API:
-`window.__kakiDesign.set({ waiting: 'c', code: 'z' })`. Neither option defaults on.
+Development only; no option selected for shipping. Runtime:
+`window.__kakiDesign.set({ waiting: 'c', code: 'w' })`.
 
-Waiting: a retains the current panel with a plain dim veil; b gives the waiting state the
-whole screen, a centred code and a horizontal controls row; c uses the primary 1.618 : 1
-column for the code/address, the secondary column for controls, with phi-scale spacing.
-All reserve the same panel box for waiting/countdown, label “Back in N”, and leave the
-existing notice band below. One panel treatment; the veil is plain opacity. b uses only
-the console background treatment and removes the outer panel treatment.
+Opened all 30 round 1 stills as a contact sheet and inspected the full-size x Tabao still.
+The existing evidence remains untouched. Round 2 addresses the integrator's findings:
 
-Code: x is a top-right code/address chip; y is code alone at the centre of the header
-line, using game theme ink; z is bottom-right, 377 × 233 board px, with 55 : (55/1.618)
-type. Safe margins scale from 55 px at 1920 to 36⅔ px at 1280. Both sizes use the same
-artboard geometry, so intersections scale identically.
+- x and w share a 466 × 144 board-px code/address chip; the code is the TV body token
+  multiplied by the phi token (34 × 1.618), also used by y. The address never wraps.
+  Addresses start at 34 and step down to 21 if their measured width exceeds the inner box.
+- z retains phi proportions at 610 × 377 board px, with the same 1.618 code/address type
+  ratio at the larger address size. Long addresses step down one token when needed.
+- w is the recommended candidate. It tests top-right, bottom-right, bottom-left, top-left
+  against measured content/HUD, choosing the first free corner. Measurement runs after a
+  game screen/phase/round or viewport change, and when the developer changes variants;
+  simulation publications within the same screen do not reposition it. Moves crossfade
+  with the base duration/easing tokens; reduced motion changes immediately.
+- The capture and placement call the same DOM measurement module. Tabao exposes only an
+  optional read-only DOM measurement event for raster bounds (sprites/HUD, floor and the
+  diagnostic line), with no work added to the frame loop. No gameplay changes.
+- Waiting a uses equal columns. Waiting c visibly gives the code the 1.618 share, keeps
+  its two code groups together at 144, and separates the narrower controls with an edge.
+  Both keep their waiting/countdown box, veil and notice clearance.
 
-Layout inspection: Tabao's time/score/stars occupy the bottom-right band, so z cannot fit
-there. Tabao has no existing header/footer text band; Peek Poker uses a side column rather
-than a header/footer band. Their y previews are explicitly unsuitable and their captures
-are marked `-overlap`; they must not be selected as compliant variants. x can intersect
-Rabakz's right header text. Rabakz z can intersect the player-status area depending on
-occupied seats; Peek Poker corner clearance depends on its phase/side-column height.
-The capture script measures current DOM HUD rectangles for these, and marks intersecting
-captures `-overlap`. Tabao's raster HUD uses its game-owned bottom-right band as a
-conservative obstruction; no gameplay or HUD is moved. Captures and visual review are
-required before concluding a placement fits. There is no claim of a universally fitting
-variant or of a passed visual gate.
+The capture waits for Tabao's picker to be explicitly hidden, drives the real phone stick
+and records a kitchen movement strip with w. Each code option is captured during kitchen
+play, Peek Poker memorise and pick, and Rabakz question and reveal, at both TV sizes.
+A frozen host clock holds each short phase while presentation timers advance for options.
+`-overlap` file labels remain, and `design-measurements.json` records every capture's
+obstacles, chip, selected corner and intersections. Measurements are saved incrementally;
+a w overlap saves its evidence then fails the capture rather than claiming a free corner.
 
-Cost: all options add text/CSS only, no imagery, network requests, filters or frame loop.
-The a/c veils add one full-screen opacity layer; b replaces it with one existing surface
-treatment. No performance run authorised; performance budgets remain unmeasured.
+Known round 1 collisions remain relevant: x on Rabakz, y on Peek Poker, z on Tabao's picker.
+y has no suitable existing band in Tabao or Peek Poker and remains labelled unsuitable.
+Round 2 placements and kitchen/reveal collisions await the integrator's captures; no new
+rendered pass or universally clear placement is claimed.
+
+Cost: text/CSS only; no assets, dependencies or network requests. Placement reads layout
+only at screen/size/variant changes. Moves briefly overlap two chips. No performance run
+was authorised, so budget compliance remains unmeasured.
 
 ## Close-out
 
-Implementation and maths tests supplied. UAT, DOM execution and rendered visual review are
-left to Claude/Randy per the brief. Run `apps/web/src/design-options.dom.test.ts` (code
-safe bounds/overflow at both sizes). Existing pause/rejoin DOM suites remain relevant:
-`pause-panel.dom.test.ts`, `rejoin-panel.dom.test.ts`.
+Unit checks cover safe bounds at both sizes, intersections, all four corners in priority
+order and the explicit no-fit result. The DOM suite adds token type-floor, no-wrap/overflow
+checks, plus a fixed-within-screen check followed by a phase-change relocation check.
 
-Capture: `PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false KAKI_PORT_WEB=5105 KAKI_PORT_SIGNAL=5106 KAKI_PORT_UAT=5107 pnpm uat -- C-29d-design-options --phones 3`.
-The countdown uses Playwright's host clock to hold a real countdown while switching variants;
-it does not inject waiting or game state. Screenshots use the requested part/variant/state/width
-names (the harness adds its normal prefix/extension).
+Checks run individually with `PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false`, two Vitest workers
+and a ten-minute limit. Round 2 results:
+- Non-DOM unit command: passed, 219 files; 3,564 passed, one skipped (435 seconds).
+- `pnpm exec tsc -b`: passed after annotating the mixed capture-measurement array;
+  checked for emitted code outside dist; none found.
+- `pnpm exec eslint apps/web uat/slices --max-warnings 0`: passed after typing the
+  measurement API call.
+- `pnpm run lint:design`: passed, 568 files, after replacing the DOM fixture's literal
+  position with the rendered chip bounds.
+
+All completed below ten minutes. No checks ran concurrently.
 
 ## Requests
 
-Randy to review the rendered options; Claude to run captures/DOM tests and record the choice.
-The y band option cannot be made compliant across all three games within existing layouts;
-a generic reserved game header/footer would require a further approved layout decision.
+Integrator to run `apps/web/src/design-options.dom.test.ts`,
+`apps/web/src/pause-panel.dom.test.ts` and `apps/web/src/rejoin-panel.dom.test.ts`.
+Then capture and visually review every option, including w's measured free corner:
 
-## Checks
+`PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false KAKI_PORT_WEB=5105 KAKI_PORT_SIGNAL=5106 KAKI_PORT_UAT=5107 pnpm uat -- C-29d-design-options --phones 3`
 
-Run sequentially with `PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false` and a 600-second limit:
-- Requested non-DOM unit command, `VITEST_MAX_WORKERS=2`: passed, 219 files;
-  3,563 passed, one skipped (384 seconds).
-- `pnpm exec tsc -b`: passed, including after the lint corrections; no new emissions outside dist.
-- `pnpm exec eslint apps/web uat/slices --max-warnings 0`: passed after correcting API-call typing.
-- `pnpm run lint:design`: passed, 567 files.
-
-No installs, verify, UAT, DOM tests, commits or game-code changes. Measurement results will be
-written to `design-measurements.json` in the capture evidence directory when UAT is run.
+No UAT, DOM tests, verify, installs or commits run, per the brief. Randy chooses the design;
+Claude records the decision and integrates it.

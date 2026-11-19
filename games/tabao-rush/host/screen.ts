@@ -214,5 +214,18 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
   await app.renderer.prepare.upload([...Array.from(assets.frames.values(), packed => packed.texture),...panels.textures]);
   app.render(); // upload and draw every active texture before readiness
   frame=requestAnimationFrame(render);
-  return { update, destroy() { destroyed=true; cancelAnimationFrame(frame); app.destroy(true,{children:true}); panels.destroy(); picker.destroy(); backgroundTexture?.destroy(true); assets.destroy(); }, capacity: pool.entries.length };
+  // Optional, read-only content measurement hook for host layout inspection. No frame work.
+  const measureContent = (event: Event) => {
+    if (!(event instanceof CustomEvent) || typeof event.detail !== 'function') return;
+    const boxes = stage.children.filter(child => child !== background && child.visible && child.alpha > 0).map(child => {
+      const b = child.getBounds(); return { x: b.x, y: b.y, width: b.width, height: b.height };
+    });
+    // The complete floor remains reserved as cooks move, plus the raster diagnostic line.
+    boxes.push({ x: worldX(0), y: worldY(0), width: view.level.width*TILE, height: view.level.height*TILE*DEPTH });
+    boxes.push({ x: 55, y: 34, width: 960, height: 21 });
+    const respond = event.detail as (boxes: {x:number;y:number;width:number;height:number}[]) => void;
+    respond(boxes);
+  };
+  if (typeof root.addEventListener === 'function') root.addEventListener('kaki-measure-content', measureContent);
+  return { update, destroy() { if (typeof root.removeEventListener === 'function') root.removeEventListener('kaki-measure-content', measureContent); destroyed=true; cancelAnimationFrame(frame); app.destroy(true,{children:true}); panels.destroy(); picker.destroy(); backgroundTexture?.destroy(true); assets.destroy(); }, capacity: pool.entries.length };
 }

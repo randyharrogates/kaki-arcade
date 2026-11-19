@@ -1,8 +1,8 @@
 import { expect, it } from 'vitest';
 import { tv } from '@kaki/ui';
-import { codePlacement, scaledPlacement, intersects, codeTypeRatio } from './design-options-layout';
+import { codePlacement, scaledPlacement, intersects, codeTypeRatio, freeCorner, corners } from './design-options-layout';
 it('PLAT-034 keeps every option inside the scaled safe area', () => {
-  for (const [width, height] of [[1920, 1080], [1280, 720]] as const) for (const variant of ['x', 'y', 'z'] as const) {
+  for (const [width, height] of [[1920, 1080], [1280, 720]] as const) for (const variant of ['x', 'y', 'z', 'w'] as const) {
     const box = scaledPlacement(variant, width, height), margin = tv.safeMargin * width / tv.width;
     expect(box.x).toBeGreaterThanOrEqual(margin);
     expect(box.y).toBeGreaterThanOrEqual(margin);
@@ -25,4 +25,15 @@ it('PLAT-034 records the known Tabao bottom-right HUD collision at both sizes', 
     expect(intersects(scaledPlacement('z', width, height), hud)).toBe(true);
     expect(intersects(scaledPlacement('x', width, height), hud)).toBe(false);
   }
+});
+
+it('PLAT-034 tries all safe corners in priority order and explicitly reports no fit', () => {
+  const blocked = [];
+  for (const corner of corners) {
+    const result = freeCorner(blocked);
+    expect(result?.corner).toBe(corner);
+    if (!result) throw Error('Expected free corner');
+    blocked.push(result.rect);
+  }
+  expect(freeCorner(blocked)).toBeNull();
 });

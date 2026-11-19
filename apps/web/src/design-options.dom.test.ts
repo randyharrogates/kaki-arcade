@@ -9,7 +9,10 @@ it('PLAT-034 all code options stay inside TV safe margins in the DOM at both siz
   const result = await build({ configFile: false, define: { 'import.meta.env.DEV': 'true' }, build: { write: false, lib: { entry, formats: ['es'] } }, plugins: [{ name: 'c29d-fixture', resolveId: id => id === entry ? id : undefined, load: id => id === entry ? `
     import {h,render} from 'preact';
     import {DesignOptions} from '${path('./design-options.tsx')}';
-    const displays={get:()=>({gameId:'rabakz',Screen:()=>null}),subscribe:()=>()=>{}};
+    let view={phase:'question',round:1}; let listener=()=>{};
+    const current=()=>({gameId:'rabakz',Screen:()=>null,view});
+    const displays={get:current,subscribe:next=>{listener=next;return ()=>{};}};
+    Reflect.set(window,'designPublish',phase=>{view={...view,phase};listener(current());});
     render(h(DesignOptions,{displays,codeGroups:['ABCD','EFGH'],joinLink:'http://192.168.100.100:5105/play',playing:true}),document.body);
   ` : undefined }] });
   const bundle = Array.isArray(result) ? result[0] : result;
@@ -27,21 +30,42 @@ it('PLAT-034 all code options stay inside TV safe margins in the DOM at both siz
     for (const [width, height] of [[1920, 1080], [1280, 720]] as const) {
       await page.setViewportSize({ width, height });
       await page.evaluate(scale => { document.documentElement.style.setProperty('--screen-scale', String(scale)); }, width / 1920);
-      for (const game of ['tabao-rush', 'peek-poker', 'rabakz']) for (const code of ['x', 'y', 'z'] as const) {
+      for (const game of ['tabao-rush', 'peek-poker', 'rabakz']) for (const code of ['x', 'y', 'z', 'w'] as const) {
         await page.evaluate(({ code, game }) => {
           (Reflect.get(window, '__kakiDesign') as { set(value: { code: string }): void }).set({ code });
           document.querySelector('.design-code-layer')?.setAttribute('data-theme', game);
         }, { code, game });
-        const chip = page.locator(`[data-code-variant="${code}"]`);
+        const chip = page.locator(`[data-code-variant="${code}"]:not([data-outgoing])`);
         await chip.waitFor();
+        await page.waitForTimeout(700);
         const box = await chip.boundingBox(); if (!box) throw Error('Missing chip');
         const margin = 55 * width / 1920;
         expect(box.x).toBeGreaterThanOrEqual(margin - 0.5);
         expect(box.y).toBeGreaterThanOrEqual(margin - 0.5);
         expect(box.x + box.width).toBeLessThanOrEqual(width - margin + 0.5);
         expect(box.y + box.height).toBeLessThanOrEqual(height - margin + 0.5);
+        expect(await chip.locator('strong').evaluate(el => parseFloat(getComputedStyle(el).fontSize))).toBeGreaterThanOrEqual(34 * 1.618);
+        if (code !== 'y') expect(await chip.locator('span').evaluate(el => getComputedStyle(el).whiteSpace)).toBe('nowrap');
         expect(await chip.evaluate(el => el.scrollWidth <= el.clientWidth && el.scrollHeight <= el.clientHeight)).toBe(true);
       }
     }
+    await page.setViewportSize({ width: 1920, height: 1080 });
+    await page.evaluate(() => { document.documentElement.style.setProperty('--screen-scale', '1'); });
+    await page.waitForTimeout(700);
+    const active = page.locator('.design-code:not([data-outgoing])');
+    expect(await active.getAttribute('data-corner')).toBe('top-right');
+    await page.evaluate(() => {
+      const obstacle = document.createElement('div'); obstacle.className = 'rz-card-box';
+      const box = document.querySelector('.design-code:not([data-outgoing])')?.getBoundingClientRect();
+      if (!box) throw Error('Missing code');
+      Object.assign(obstacle.style, { position: 'absolute', left: `${String(box.x)}px`, top: `${String(box.y)}px`, width: `${String(box.width)}px`, height: `${String(box.height)}px` });
+      document.body.append(obstacle);
+      (Reflect.get(window, 'designPublish') as (phase: string) => void)('question');
+    });
+    await page.waitForTimeout(700);
+    expect(await active.getAttribute('data-corner')).toBe('top-right'); // publication alone cannot move it
+    await page.evaluate(() => { (Reflect.get(window, 'designPublish') as (phase: string) => void)('reveal'); });
+    await page.waitForTimeout(700);
+    expect(await active.getAttribute('data-corner')).toBe('bottom-right');
   } finally { await browser.close(); }
 }, 60_000);
