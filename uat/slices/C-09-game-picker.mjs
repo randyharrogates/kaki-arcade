@@ -59,7 +59,7 @@ export default async function picker(h) {
     for (const page of [leader, watcher]) await page.locator('.phone-live').filter({ hasText: game }).waitFor();
   };
   await h.step('Real leader and watcher follow focus, expand, collapse and start', async () => {
-    await action(leader, 'Pick a game'); await follows('Tabao Rush'); await watchTileSettles(h.host); await capture('real-picker');
+    await action(leader, 'Pick a game'); await follows('Wok Kaki'); await watchTileSettles(h.host); await capture('real-picker');
     for (const page of [leader, watcher]) await page.evaluate(() => {
       const live = document.querySelector('.phone-live'); if (!live) throw new Error('Missing live region');
       live.setAttribute('data-uat-announcements', '');
@@ -73,10 +73,10 @@ export default async function picker(h) {
     await action(leader, 'Next'); await midMove;
     await assertTileFrame(h.host, 'focus'); await h.shot('real-focus-150ms', h.host, undefined, false);
     await h.host.evaluate(() => { for (const animation of document.getAnimations()) if (animation.playState === 'paused') animation.play(); });
-    await follows('Peek Poker'); await capture('real-focus');
+    await follows('Ali Bomb'); await capture('real-focus');
     for (const page of [leader, watcher]) {
       const announcements = await page.locator('.phone-live').getAttribute('data-uat-announcements');
-      assert.equal(announcements, '\n' + (page === leader ? 'You choose the game: Peek Poker' : 'Cloud Noodle is choosing: Peek Poker'));
+      assert.equal(announcements, '\n' + (page === leader ? 'You choose the game: Ali Bomb' : 'Cloud Noodle is choosing: Ali Bomb'));
       assert.equal(await page.locator('[aria-live]').count(), 1, 'Only one live region');
     }
     const continuity = h.host.evaluate(async () => {
@@ -122,12 +122,12 @@ export default async function picker(h) {
     });
     await action(leader, 'Next'); await new Promise(resolve => setTimeout(resolve, 60)); await action(leader, 'Next');
     assert.deepEqual(await continuity, [], 'Two real Next presses 60ms apart have no frame discontinuity');
-    await follows('Tabao Rush'); await action(leader, 'Next'); await follows('Peek Poker');
-    await action(leader, 'Select'); await follows('Peek Poker', 'start'); await tileSettled(h.host); await h.host.evaluate(() => document.fonts.ready); realHeadingSize = await h.host.locator('.picker-screen .incoming h1').evaluate(heading => getComputedStyle(heading).fontSize); await capture('real-selected');
-    await action(leader, 'Back'); await follows('Peek Poker');
-    await action(leader, 'Select'); await follows('Peek Poker', 'start');
+    await follows('Wok Kaki'); await action(leader, 'Next'); await follows('Ali Bomb');
+    await action(leader, 'Select'); await follows('Ali Bomb', 'start'); await tileSettled(h.host); await h.host.evaluate(() => document.fonts.ready); realHeadingSize = await h.host.locator('.picker-screen .incoming h1').evaluate(heading => getComputedStyle(heading).fontSize); await capture('real-selected');
+    await action(leader, 'Back'); await follows('Ali Bomb');
+    await action(leader, 'Select'); await follows('Ali Bomb', 'start');
     await action(leader, 'Start');
-    for (const page of [leader, watcher]) await page.locator('.phone-live').filter({ hasText: 'Starting Peek Poker' }).waitFor();
+    for (const page of [leader, watcher]) await page.locator('.phone-live').filter({ hasText: 'Starting Ali Bomb' }).waitFor();
     await tileSettled(h.host);
     assert.deepEqual(await h.host.evaluate(() => document.documentElement.getAttribute('data-uat-clip-errors') ?? '[]'), '[]', 'Every settled real expand/collapse releases its mask and canvas');
     await noScroll(leader); await noScroll(watcher);
@@ -135,17 +135,17 @@ export default async function picker(h) {
   });
   await h.step('Host reload during picker restores lobby; leader departure transfers controls', async () => {
     await h.host.reload(); await h.waitSeated(leader, 'Cloud Noodle');
-    await action(leader, 'Pick a game'); await follows('Tabao Rush');
+    await action(leader, 'Pick a game'); await follows('Wok Kaki');
     await h.host.reload(); await h.waitSeated(leader, 'Cloud Noodle'); await h.waitSeated(watcher, 'Pebble Puff');
     assert.equal(await h.host.locator('.picker-stage').count(), 0);
     await leader.getByText("Pick a game when everyone’s in.", { exact: true }).waitFor();
     await watcher.getByText('Waiting for the leader to pick a game.', { exact: true }).waitFor();
     await capture('real-reload-lobby');
-    await action(leader, 'Pick a game'); await follows('Tabao Rush');
+    await action(leader, 'Pick a game'); await follows('Wok Kaki');
     await action(leader, 'Leave');
     await watcher.getByRole('heading', { name: 'You choose the game', exact: true }).waitFor();
     await action(watcher, 'Next');
-    await h.host.locator('[data-focused="true"]').getByRole('heading', { name: 'Peek Poker', exact: true }).waitFor();
+    await h.host.locator('[data-focused="true"]').getByRole('heading', { name: 'Ali Bomb', exact: true }).waitFor();
     await capture('real-leader-left');
     await action(watcher, 'Leave');
     await h.host.locator('.room-code').waitFor();
@@ -208,7 +208,7 @@ export default async function picker(h) {
   await tileSettled(h.host); await h.host.evaluate(() => document.fonts.ready);
   assert.equal(await h.host.locator('.picker-screen .incoming h1').evaluate(heading => getComputedStyle(heading).fontSize), realHeadingSize, 'Real and demo headers have identical typography at the same viewport and name');
   await h.host.goto(`${h.origin}/host?demo=picker&state=start&failure=1`);
-  await h.host.locator('.picker-screen header p').filter({ hasText: 'Could not load Tabao Rush. Try again.' }).waitFor();
+  await h.host.locator('.picker-screen header p').filter({ hasText: 'Could not load Wok Kaki. Try again.' }).waitFor();
   await tileSettled(h.host);
   await h.shot('load-failure');
   await h.host.setViewportSize(hostPresets['720p']);

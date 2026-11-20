@@ -99,7 +99,7 @@ export default async function privatePanel(h) {
     await hand.goto(realPhoneUrl);
     await hand.locator('.ka-controller-shell').waitFor();
 
-    // Quit the paused session and select Tabao Rush.
+    // Quit the paused session and select Wok Kaki.
     await h.host.evaluate(() => { window.dispatchEvent(new CustomEvent('c16b-session', { detail: 'quit' })); });
     await leader.getByRole('button', { name: 'Select', exact: true }).waitFor();
     await leader.getByRole('button', { name: 'Next', exact: true }).click();

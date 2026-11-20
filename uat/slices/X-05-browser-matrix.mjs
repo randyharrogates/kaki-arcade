@@ -41,7 +41,7 @@ export default async function browserMatrix(h) {
     await h.host.getByRole('main', { name: 'Game picker', exact: true }).waitFor();
     await shots('picker');
   });
-  await h.step('Select and start Peek Poker', async () => {
+  await h.step('Select and start Ali Bomb', async () => {
     await first.getByRole('button', { name: 'Next', exact: true }).click();
     await h.host.locator('[data-game="peek-poker"][data-focused="true"]').waitFor();
     await first.getByRole('button', { name: 'Select', exact: true }).click();
@@ -52,7 +52,7 @@ export default async function browserMatrix(h) {
     await h.host.locator('.pp-table[data-phase="memorise"]').waitFor();
     await shots('peek-start');
   });
-  await h.step('Peek Poker pick and reveal', async () => {
+  await h.step('Ali Bomb pick and reveal', async () => {
     await h.host.locator('.pp-table[data-phase="pick"]').waitFor({ timeout: 60000 });
     for (const page of h.phones) {
       await page.waitForFunction(() => document.querySelectorAll('.ka-layout-engine:not(.ka-layout-ghost) [data-part="grid"] button.ka-layout-card-back').length === 16);
@@ -82,7 +82,7 @@ export default async function browserMatrix(h) {
     await h.host.locator('.pp-table[data-phase="reveal"]').waitFor();
     await shots('peek-reveal');
   }, 90000);
-  await h.step('Peek Poker scoreboard', async () => {
+  await h.step('Ali Bomb scoreboard', async () => {
     await h.host.locator('.pp-table[data-phase="scoreboard"]').waitFor({ timeout: 30000 });
     await shots('peek-scoreboard');
   });

@@ -21,9 +21,9 @@ and their **phone becomes a console-style controller**. Nothing is installed.
 
 v1 ships with a game picker and three original games:
 
-- **Tabao Rush** — a real-time co-op cooking game set in a Singapore hawker centre.
+- **Wok Kaki** (formerly Tabao Rush; renamed by Randy, 2026-11-20, D-316) — a real-time co-op cooking game set in a Singapore hawker centre.
   Spec: `games/tabao-rush.md`.
-- **Peek Poker** — a turn-based memory game using poker hands. Spec: `games/peek-poker.md`.
+- **Ali Bomb** (formerly Peek Poker; renamed by Randy, 2026-11-20, D-316) — a turn-based memory game using poker hands. Spec: `games/peek-poker.md`.
 - **Rabakz** — a trivia night game played as a buzzer race on the phones: the first correct answer wins the question.
   Spec: `games/rabakz.md`.
 
@@ -38,8 +38,8 @@ controllers.
 
 ### Originality (binding)
 
-Tabao Rush is an original game in the co-op cooking genre. It must not reuse the name,
-characters, art, music, levels or look of any existing game. Peek Poker uses standard playing
+Wok Kaki is an original game in the co-op cooking genre. It must not reuse the name,
+characters, art, music, levels or look of any existing game. Ali Bomb uses standard playing
 cards and standard poker hand rankings only, with play scoring and no real-money element.
 Rabakz uses openly licensed and original questions only, credited as their licences require.
 
@@ -99,7 +99,7 @@ These came directly from Randy and override convenience.
 | PLAT-030 | MUST | Games are modules behind one documented interface. Adding a game requires no change to room, pairing, controller transport or lobby code. |
 | PLAT-031 | MUST | The interface covers: metadata, player range, controller layout per player and game phase, simulation step, big-screen rendering, per-player private view for the phone, and results. |
 | PLAT-032 | MUST | Game simulation is a pure, deterministic function of state, inputs and a seed, with no access to rendering, network or wall-clock time. (This is what makes automated UAT, bots and phase 2 remote play possible.) |
-| PLAT-033 | MUST | All three v1 games use this interface with no private back doors. Peek Poker, Rabakz and Tabao Rush being different in kind (turn-based with secrets, simultaneous answers, real-time shared space) is the proof. |
+| PLAT-033 | MUST | All three v1 games use this interface with no private back doors. Ali Bomb, Rabakz and Wok Kaki being different in kind (turn-based with secrets, simultaneous answers, real-time shared space) is the proof. |
 | PLAT-034 | MUST | A player who joins again during a session (with the room code, the QR or the same link) is put back in their own seat with their nickname, score and game state, never seated as a new player: automatically on the same phone, and on another browser by choosing their name from the room's disconnected seats. A disconnected seat is kept until the running match ends. The room code stays readable on the big screen while a game is playing (Randy, 2026-11-20, D-298). |
 | PLAT-035 | MUST | When a player in a running game disconnects for more than 3 seconds, the game pauses and the big screen shows "Waiting for ⟨name⟩ to rejoin" with the room code large. When everyone is back the game resumes after a 3-2-1; the leader can instead carry on without them, and their seat stays held until the match ends. The lobby and final screens do not pause (Randy, 2026-11-20, D-301). |
 | PLAT-036 | SHOULD | Original music, "Kopitiam lo-fi", plays on the big screen in the menus (lobby and game picker), with the shared volume controls (Randy, 2026-11-20, D-314). |
@@ -174,7 +174,7 @@ Game rules live in the game specs and carry their own IDs:
 - `games/peek-poker.md` — IDs `PP-xxx`.
 - `games/rabakz.md` — IDs `RZ-xxx`.
 
-Launch size for Tabao Rush: **8 co-op levels, 3 versus arenas, 7 dishes, 8 cook characters**,
+Launch size for Wok Kaki: **8 co-op levels, 3 versus arenas, 7 dishes, 8 cook characters**,
 with co-op (1 to 8), team versus, and solo with bots. Launch size for Rabakz: at least 1,500
 questions (RZ-024).
 
@@ -191,5 +191,5 @@ questions (RZ-024).
 
 ## 7. Phases after v1
 
-- **Phase 2:** remote single-device players; Blender polish pass; more Tabao Rush content.
+- **Phase 2:** remote single-device players; Blender polish pass; more Wok Kaki content.
 - **Phase 3:** optional accounts for cross-device progress; a third game to re-prove PLAT-030.

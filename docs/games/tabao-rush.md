@@ -1,4 +1,6 @@
-# Tabao Rush — Game Spec
+# Wok Kaki — Game Spec
+
+> Formerly Tabao Rush; renamed by Randy, 2026-11-20 (D-316). Internal ids and folder names keep the old name.
 
 A real-time co-op cooking game set in a Singapore hawker centre. Players run stalls together:
 fetch ingredients, prepare, cook, plate and serve orders before they time out. "Tabao" is

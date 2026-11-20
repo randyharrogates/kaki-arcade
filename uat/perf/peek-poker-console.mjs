@@ -20,7 +20,7 @@ const scenario = {
     const leader = phones[0]; if (!leader) throw Error('At least one phone is required');
     const press = await actionTiming(h, capture, phones);
     try {
-    await h.step('Picker → start Peek Poker', async () => {
+    await h.step('Picker → start Ali Bomb', async () => {
       await leader.getByRole('button', { name: 'Pick a game', exact: true }).click();
       await h.host.locator('[data-game="tabao-rush"][data-focused="true"]').waitFor();
       await leader.getByRole('button', { name: 'Next', exact: true }).click();
