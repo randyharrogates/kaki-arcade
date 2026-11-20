@@ -45,6 +45,13 @@ it('PLAT-022 CTRL-005 measures lobby, picker and Results on rotation and page mo
     for (const asset of output.output) {
       if (asset.type === 'asset' && asset.fileName.endsWith('.css')) await page.addStyleTag({ content: String(asset.source) });
     }
+    // Control viewport notifications independently of Chromium's resize timing.
+    // Its height stays real, but it never emits a resize unless we request one.
+    await page.evaluate(() => {
+      const viewport = new EventTarget();
+      Object.defineProperty(viewport, 'height', { get: () => innerHeight });
+      Object.defineProperty(window, 'visualViewport', { configurable: true, value: viewport });
+    });
     await page.addScriptTag({ type: 'module', content: chunk.code });
     await page.waitForFunction(() => Reflect.get(window, 'phoneReady') === true);
     for (const screen of ['lobby', 'picker', 'results']) {
@@ -52,6 +59,7 @@ it('PLAT-022 CTRL-005 measures lobby, picker and Results on rotation and page mo
       await page.waitForSelector(screen === 'results' ? '.phone-results' : screen === 'picker' ? '.phone-picker' : '.phone-lobby');
       for (const [width, height] of [[667, 375], [390, 844], [667, 375]] as const) {
         await page.setViewportSize({ width, height });
+        await page.evaluate(() => window.visualViewport?.dispatchEvent(new Event('resize')));
         await expect.poll(() => page.locator('.phone-page').evaluate(node => ({
           height: node.getBoundingClientRect().height,
           inlineHeight: (node as HTMLElement).style.height,
@@ -59,14 +67,17 @@ it('PLAT-022 CTRL-005 measures lobby, picker and Results on rotation and page mo
         })), { message: `${screen} ${String(width)} × ${String(height)}` }).toEqual({ height, inlineHeight: `${String(height)}px`, viewport: height });
       }
     }
-    // Preact reuses main across rejoin and lobby. Main's missing rejoin ref
-    // leaves its old inline landscape height behind after this rotation.
+    // From here on the stub emits no visualViewport resize events. Main's
+    // one-time effect cannot catch up after rejoin, even if we poll for longer.
+    // Window resize still fires normally, as on devices without that notification.
     await page.setViewportSize({ width: 667, height: 375 });
+    await page.evaluate(() => window.visualViewport?.dispatchEvent(new Event('resize')));
     await page.waitForFunction(() => document.querySelector('.phone-page')?.getBoundingClientRect().height === 375);
     await page.evaluate(() => { (Reflect.get(window, 'draw') as (screen: string) => void)('rejoin'); });
     await page.waitForSelector('.rejoin-choice');
     await page.setViewportSize({ width: 390, height: 844 });
     await page.waitForFunction(() => window.visualViewport?.height === 844);
+    // Assert the inline value: CSS alone can fill the viewport and mask the bug.
     for (const screen of ['lobby', 'results']) {
       await page.evaluate(screen => { (Reflect.get(window, 'draw') as (screen: string) => void)(screen); }, screen);
       await page.waitForSelector(screen === 'results' ? '.phone-results' : '.phone-lobby');

@@ -1,12 +1,13 @@
-# C-30 — Phone Results fit, round 1
+# C-30 — Phone Results fit
 
 Requirements: PLAT-022, CTRL-005. Integrator decision: D-312.
-Branch: `issue/C-30-phone-results-fit`.
+Branch: `issue/C-30`.
 
 ## Changes
 
 - Mark the shared Results page and picker so the fix affects only Results.
-- At landscape heights up to 430 px, use 8 px page padding, a 5 px shell
+- **Superseded by round 5’s leader-only scoping (and round 6 for summary gaps):**
+  At landscape heights up to 430 px, use 8 px page padding, a 5 px shell
   gap and picker gaps, zero space between the existing summary lines, and
   smaller token padding on Results buttons and Leave. Safe-area insets remain
   respected. Existing grid placement, wrapping, type sizes, control order,
@@ -222,3 +223,76 @@ were not run. The original route was restored after the main comparison.
   - The "245 px of 844" figure came from the fit test's race, since fixed; it is not claimed.
   - I briefly withdrew the change on a single passing run against main, then reversed that on the repeated runs.
 - **The landscape fit fix is proven.** With main's `phone.css` swapped in, `phone-results-fit.dom.test.ts` fails because "Back to game picker" does not fit. With this branch's CSS it passes.
+
+## Round 6 (PLAT-022, CTRL-005)
+
+### Changes
+
+- The height test installs an EventTarget-backed `visualViewport` before
+  PhonePage mounts. Its height reads real `innerHeight`; only explicit test
+  dispatches emit viewport resize. Initial lobby/picker/Results rotation checks
+  receive those dispatches. After the 375 px baseline, rejoin → portrait →
+  lobby → Results receives none, so main's listener cannot catch up during
+  polling. Window resize remains real. Both rendered and inline heights must
+  equal 844 px. Expected main failure: `rejoin → rotate → lobby`, with stale
+  375 px inline height. Expected branch result: pass, including the real
+  GameController path. These are expectations pending integrator execution.
+- Scoped both short-landscape picker and summary gaps to leader Results.
+  Watchers now retain main's summary spacing as well as its padding. The fit
+  test asserts containment and control sizes, not watcher gap values, so needs
+  no assertion change.
+- Corrected the title and branch name above and marked the initial broad
+  compaction description superseded. Round 2's watcher arithmetic remains
+  historical; it does not describe the current watcher layout.
+
+### Main/branch proof — integrator execution required
+
+No DOM test or browser was run in round 6, as explicitly prohibited by the
+brief. **Main outcome: not run. Branch outcome: not run.** The round 5
+integrator's passing-on-main result describes the old test, now superseded.
+Run the following from this worktree. It backs up the branch route under
+`/tmp` before installing main, restores from that backup even on failure,
+then runs the branch test. Each run has a 15-minute subprocess deadline;
+keep the output and record actual assertion outcomes here before closure.
+A browser launch error is not the expected main regression failure.
+
+```bash
+VITEST_MAX_WORKERS=2 python3 - <<'PY'
+from pathlib import Path
+import shutil
+import subprocess
+import tempfile
+
+route = Path('apps/web/src/phone-route.tsx')
+with tempfile.NamedTemporaryFile(prefix='C-30-round6-phone-route-', suffix='.tsx', dir='/tmp', delete=False) as saved:
+    backup = Path(saved.name)
+shutil.copy2(route, backup)
+print(f'Branch backup: {backup}', flush=True)
+command = ['pnpm', 'exec', 'vitest', 'run', 'apps/web/src/phone-page-height.dom.test.ts']
+try:
+    main = subprocess.check_output(['git', 'show', 'main:apps/web/src/phone-route.tsx'])
+    route.write_bytes(main)
+    result = subprocess.run(command, timeout=900)
+    print(f'MAIN exit: {result.returncode} (expect assertion failure)', flush=True)
+finally:
+    shutil.copy2(backup, route)
+result = subprocess.run(command, timeout=900)
+print(f'BRANCH exit: {result.returncode} (expect 0)', flush=True)
+PY
+```
+
+### Close-out and Requests
+
+Integrator owns the DOM comparison, fit DOM run, REPORT completion, evidence
+and tracker updates (review 2 blocking items 2 and 3). No installs, commits,
+UAT or browser execution performed here. Production route unchanged this round.
+
+### Checks
+
+All four checks ran one at a time with `VITEST_MAX_WORKERS=2` and a 900-second
+subprocess deadline; all passed within the limit.
+
+- `pnpm exec vitest run apps/web --exclude '**/*.dom.test.ts' --exclude '**/layout-fixtures*' --exclude '**/team-polish*'`: **60 files / 628 tests**, 6.10 s. The latter two exclusions are necessary because those non-DOM-named files launch Chromium, forbidden by this brief.
+- `pnpm exec tsc -b tsconfig.build.json`: passed, including the modified DOM test's types.
+- `pnpm exec eslint apps/web/src/phone-page-height.dom.test.ts apps/web/src/phone.css docs/slices/C-30-phone-results-fit.md --max-warnings 0 --no-warn-ignored`: passed. CSS and Markdown are outside ESLint's configured scope; design lint covers CSS.
+- `pnpm lint:design`: passed, **588 files scanned**.

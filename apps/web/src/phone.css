@@ -185,8 +185,8 @@
 @media (orientation: landscape) and (max-height: 430px) {
   .phone-page[data-results="true"][data-leader="true"] { padding: max(var(--ka-space-8), env(safe-area-inset-top)) max(var(--ka-space-8), env(safe-area-inset-right)) max(var(--ka-space-8), env(safe-area-inset-bottom)) max(var(--ka-space-8), env(safe-area-inset-left)); gap: var(--ka-space-5); }
   .phone-page[data-results="true"][data-leader="true"] .phone-leave { padding: var(--ka-space-8) var(--ka-space-21); }
-  .phone-results-picker { gap: var(--ka-space-5); }
-  .phone-results-picker .phone-results { gap: 0; }
+  .phone-page[data-leader="true"] .phone-results-picker { gap: var(--ka-space-5); }
+  .phone-page[data-leader="true"] .phone-results-picker .phone-results { gap: 0; }
   .phone-page .phone-results-picker > button { padding: var(--ka-space-5) var(--ka-space-21); }
   .phone-page .phone-results-picker > button:not(.phone-teams-choice) { display: flex; align-items: center; justify-content: center; }
   .phone-results-picker > button > .result-shape { flex-shrink: 0; }
