@@ -48,6 +48,8 @@ export default async function selectedCard(h) {
   try {
     // Peek Poker phones play in landscape (D-164, P-07): the two common phone sizes turned sideways.
     for(const size of [{width:667,height:375},{width:844,height:390}]) {
+      // The phone goes fullscreen when a game starts (phone-fullscreen.ts); Chromium refuses to resize a fullscreen window.
+      await leader.evaluate(async () => { if (document.fullscreenElement) await document.exitFullscreen(); });
       await leader.setViewportSize(size);
       // Start each size from no selection, so the clicks below select rather than toggle off.
       const pressed = leader.locator('.ka-layout-engine:not(.ka-layout-ghost) button.ka-layout-card-back[aria-pressed="true"]');
