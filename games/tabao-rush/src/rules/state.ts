@@ -1,3 +1,4 @@
+import type { Tutorial } from './tutorial';
 import type { CookPick } from './cook-picker';
 import type { Kitchen, OrderEvent } from './orders';
 import type { ColourToken, PlayerInfo } from '@kaki/platform';
@@ -6,6 +7,9 @@ import type { RngState } from '@kaki/sim-core';
 
 /** Tile units; positive y is down the screen. All tuning is provisional for T-01. */
 export const WALK_SPEED = 3;
+/** Provisional dash tuning: one tile, at most once per second. */
+export const DASH_DISTANCE = 1;
+export const DASH_COOLDOWN = 60;
 export const STICK_DEAD_ZONE = 0.12;
 export const COOK_RADIUS = 0.2;
 export const ALLOWED_OVERLAP = 0.04;
@@ -17,7 +21,7 @@ export const STATION_REACH = 0.85;
 export type Tile =
   | { readonly kind: 'floor' }
   | { readonly kind: 'wall' }
-  | { readonly kind: 'counter' }
+  | { readonly kind: 'counter'; readonly label?: string }
   | { readonly kind: 'station'; readonly stationId: string; readonly ingredient?: string; readonly kitchen?: string; readonly container?: Container; readonly stationType?: StationType; readonly stock?: number; readonly facing?: Facing };
 
 export interface Level {
@@ -45,6 +49,7 @@ export interface Level {
 export type Facing = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7;
 
 export interface Cook {
+  readonly dashReadyAt?: number;
   readonly kitchen?: string;
   readonly id: string;
   readonly x: number;
@@ -100,7 +105,8 @@ export interface Item {
 }
 
 export interface TabaoState {
-  readonly phase?: 'pick' | 'play';
+  readonly phase?: 'pick' | 'tutorial' | 'play';
+  readonly tutorial?: Tutorial;
   readonly picks?: readonly CookPick[];
   readonly pickRevision?: number;
   readonly pickSteps?: number;

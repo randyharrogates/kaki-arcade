@@ -74,7 +74,7 @@ These came directly from Randy and override convenience.
 | PLAT-003 | MUST | A room holds 1 to 8 players. A ninth joiner sees a clear "room is full" message. |
 | PLAT-004 | MUST | Each player picks a nickname (max 12 characters) and is assigned a distinct colour and seat number shown on both the big screen and their phone. |
 | PLAT-005 | MUST | Nicknames pass a blocked-words filter. A blocked name is replaced with a neutral default and the player is told. |
-| PLAT-006 | MUST | The first player to join is the room leader and can start games, change settings and return to the picker; a keyboard or pad seat at the big screen (CTRL-009) leads only while no phone is seated (D-231). Leadership passes on if the leader leaves. |
+| PLAT-006 | MUST | The first player to join is the room leader and can start games, change settings and return to the picker; a keyboard or pad seat at the big screen (CTRL-009) leads only while no phone is connected (D-231; Randy, 2026-11-20, D-315). Leadership passes on if the leader leaves. |
 | PLAT-007 | MUST | A player whose phone sleeps, reloads or drops is put back in the same seat with the same state when they return within 2 minutes. |
 | PLAT-008 | MUST | Players can join mid-session from the lobby. Joining during a running game is decided per game (each game spec says). |
 | PLAT-009 | MUST | If the host page closes or reloads, phones show "host disconnected" and reconnect automatically when the room returns. A running match is lost; the room, players, teams, leader and the results of finished matches are restored, with scores kept per game (D-226). |
@@ -102,6 +102,7 @@ These came directly from Randy and override convenience.
 | PLAT-033 | MUST | All three v1 games use this interface with no private back doors. Peek Poker, Rabakz and Tabao Rush being different in kind (turn-based with secrets, simultaneous answers, real-time shared space) is the proof. |
 | PLAT-034 | MUST | A player who joins again during a session (with the room code, the QR or the same link) is put back in their own seat with their nickname, score and game state, never seated as a new player: automatically on the same phone, and on another browser by choosing their name from the room's disconnected seats. A disconnected seat is kept until the running match ends. The room code stays readable on the big screen while a game is playing (Randy, 2026-11-20, D-298). |
 | PLAT-035 | MUST | When a player in a running game disconnects for more than 3 seconds, the game pauses and the big screen shows "Waiting for ⟨name⟩ to rejoin" with the room code large. When everyone is back the game resumes after a 3-2-1; the leader can instead carry on without them, and their seat stays held until the match ends. The lobby and final screens do not pause (Randy, 2026-11-20, D-301). |
+| PLAT-036 | SHOULD | Original music, "Kopitiam lo-fi", plays on the big screen in the menus (lobby and game picker), with the shared volume controls (Randy, 2026-11-20, D-314). |
 
 ### 3.4 Controller kit
 

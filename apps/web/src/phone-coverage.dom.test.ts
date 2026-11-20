@@ -24,10 +24,11 @@ it('PP-005 phone game surface covers the viewport and K-09 targets fit all three
         let theme='console';
         let view={...phoneView('lobby',{seat:1,leader:true,phase:'playing'}),gameLayout:peekPoker.controllerLayout(state,'p1'),gamePrivateView:peekPoker.privateView(state,'p1')};
         const app=document.createElement('div');app.id='app';document.body.append(app);
-        const draw=()=>render(h(GameController,{controller:{seat:1,name:'Fern',theme:view.connected?theme:'console',link:view.connected?'connected':'reconnecting'},view,send(){},sessionCommand(action){document.body.dataset.command=action??'menu';}}),app);
+        const draw=()=>render(h(GameController,{controller:{seat:1,name:'Fern',theme:view.connected?theme:'console',link:view.connected?'connected':'reconnecting'},view,send(){},removePlayer(){},sessionCommand(action){document.body.dataset.command=action??'menu';}}),app);
         window.showPoker=()=>{theme='peek-poker';draw();};
         window.showPicking=()=>{state=startPicking(state);view={...view,gameLayout:peekPoker.controllerLayout(state,'p1'),gamePrivateView:null};draw();};
-        window.consoleState=(phase,leader,connected)=>{view={...view,phase,leader,connected};draw();};draw();
+        window.waitingState=leader=>{view={...view,phase:'paused',connected:true,leader,waiting:{message:'Waiting for Randy to rejoin',countdown:null},players:[{seat:1,name:'Mei',connected:true},{seat:2,name:'Randy',connected:false},{seat:3,name:'Cloud',connected:true}]};draw();};
+        window.consoleState=(phase,leader,connected)=>{view={...view,phase,leader,connected,waiting:null};draw();};draw();
       `; },
     }] });
   const output = Array.isArray(bundle) ? bundle[0] : bundle;
@@ -170,6 +171,12 @@ it('PP-005 phone game surface covers the viewport and K-09 targets fit all three
       // Before any pointer input (Chromium shows :focus-visible on a script-focused
       // container then), a lost link focuses its dialog with no outline drawn.
       await page.keyboard.press('Shift');
+      for (const leader of [true, false]) {
+        await page.evaluate(leader => { (Reflect.get(window, 'waitingState') as (leader: boolean) => void)(leader); }, leader);
+        expect(await page.locator('.phone-players li').allTextContents()).toEqual(['RandyAway', 'MeiHere', 'CloudHere']);
+        expect(await page.locator('.phone-presence[data-away="true"]').innerText()).toBe('Away');
+        expect(await page.locator('.phone-players button').count()).toBe(leader ? 2 : 0);
+      }
       await page.evaluate(() => { (window as unknown as { consoleState(phase: string, leader: boolean, connected: boolean): void }).consoleState('playing', false, false); });
       const consolePaint = await page.locator('.ka-layout-engine:not(.ka-layout-ghost) > .ka-layout-surface').evaluate((el, expected) => {
         const probe = document.createElement('div');
@@ -197,7 +204,7 @@ it('PP-005 phone game surface covers the viewport and K-09 targets fit all three
         expect(await dialog.evaluate(n => n.contains(document.activeElement))).toBe(true);
         expect(await dialog.evaluate((n, leader) => document.activeElement === (leader ? n.querySelector('button') : n), leader)).toBe(true);
         expect(await page.locator('.phone-game-controls').evaluate(n => n.hasAttribute('inert'))).toBe(true);
-        expect(await dialog.getByText('Only the leader can quit.', { exact: true }).count()).toBe(1);
+        expect(await dialog.getByText('Only the leader can quit.', { exact: true }).count()).toBe(leader ? 0 : 1);
         for (const name of ['Resume', 'Quit to picker']) {
           const button = dialog.getByRole('button', { name, exact: true });
           expect(await button.isDisabled()).toBe(!leader);
@@ -246,3 +253,55 @@ it('PP-005 phone game surface covers the viewport and K-09 targets fit all three
     }
   } finally { await browser.close(); }
 }, 60000);
+
+
+it('PP-004 removes round-one phone faces after stalled fades into round-two memorise', async () => {
+  const path = (name: string) => fileURLToPath(new URL(name, import.meta.url));
+  const entry = path('./phone-round2-fixture.ts');
+  const bundle = await build({ configFile: false, build: { write: false, target: 'esnext', lib: { entry, formats: ['es'] } }, plugins: [{
+    name: 'phone-round2', resolveId(id) { if (id === entry) return id; return undefined; },
+    load(id) { if (id !== entry) return; return `
+      import {h,render} from 'preact';
+      import {LayoutEngine} from '${path('../../../packages/controller-kit/src/layout-renderer.ts')}';
+      import {peekPoker} from '${path('../../../games/peek-poker/src/index.ts')}';
+      import {scenario} from '${path('../../../games/peek-poker/host/scenarios.ts')}';
+      import {crossfade} from '@kaki/ui';
+      const root=document.createElement('div');document.body.append(root);
+      const animate=Element.prototype.animate;
+      Element.prototype.animate=function(...args){const animation=animate.apply(this,args);animation.pause();return animation;};
+      const revealed={...scenario('reveal',3),round:1};
+      const draw=state=>render(h(LayoutEngine,{layout:peekPoker.controllerLayout(state,'p1'),privateView:peekPoker.privateView(state,'p1'),area:{width:844,height:322},viewport:{width:844,height:390},onOutput(){}}),root);
+      draw(revealed);
+      window.scoreboard=()=>draw({...revealed,phase:'scoreboard'});
+      window.memorise=()=>draw({...scenario('memorise',3),round:2});
+      window.fallback=Number(crossfade().incoming.options.duration)+1000/60;
+    `; },
+  }] });
+  const output = Array.isArray(bundle) ? bundle[0] : bundle;
+  if (!output || !('output' in output)) throw Error('Missing bundle');
+  const chunk = output.output.find(c => c.type === 'chunk');
+  if (!chunk) throw Error('Missing script');
+  const browser = await chromium.launch({ headless: true });
+  try {
+    const page = await browser.newPage({ viewport: { width: 844, height: 390 } });
+    await page.addStyleTag({ content: await readFile(path('../../../packages/ui/tokens.css'), 'utf8') });
+    await page.addScriptTag({ type: 'module', content: chunk.code });
+    await page.waitForSelector('.ka-layout-card-face');
+    await page.evaluate(() => { (Reflect.get(window, 'scoreboard') as () => void)(); });
+    // Scoreboard has only Place and Score; the five faces belong to one exit.
+    expect(await page.locator('.ka-layout-ghost, .ka-private-ghost').count()).toBeLessThanOrEqual(1);
+    expect(await page.locator('.ka-layout-engine:not(.ka-layout-ghost) .ka-layout-card-face').count()).toBe(0);
+    expect(await page.locator('.ka-layout-card-face').count()).toBe(5);
+    await page.evaluate(() => { (Reflect.get(window, 'memorise') as () => void)(); });
+    // Scoreboard and memorise share a tap layout, so this is a private change only. It must not cut the
+    // running layout exit (P-12 review, must-fix 1): the two exits may overlap, and the fallback removes both.
+    expect(await page.locator('.ka-layout-ghost').count()).toBe(1);
+    expect(await page.locator('.ka-private-ghost').count()).toBe(1);
+    await page.waitForTimeout(await page.evaluate(() => Number(Reflect.get(window, 'fallback'))) + 50);
+    expect(await page.locator('.ka-layout-card-face').count()).toBe(0);
+    expect(await page.locator('.ka-layout-ghost, .ka-private-ghost').count()).toBe(0);
+    expect(await page.locator('.ka-layout-engine').count()).toBe(1);
+    expect(await page.locator('.ka-layout-engine').isVisible()).toBe(true);
+    expect(await page.locator('.ka-layout-engine').innerText()).toContain('Watch the TV');
+  } finally { await browser.close(); }
+}, 30000);

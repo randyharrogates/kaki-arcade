@@ -182,6 +182,11 @@ export type AssetManifest = readonly Asset[];
 /** What a game is given before a match exists: for its settings screen and for `init`. */
 export interface SetupContext {
   /**
+   * True until this room completes a round of this game; derived from room totals.
+   * Absent means false, so contexts built by tests and other games need not set it.
+   */
+  readonly firstInRoom?: boolean;
+  /**
    * The parsed contents of every `data` asset named so far, by key: those from
    * `preload(null)` when the settings are being drawn, and also those from
    * `preload(settings)` by the time `init` is called.
@@ -347,6 +352,8 @@ export interface GameModule<
    * `pause` lets a game hide what must not be studied while paused (cards being memorised);
    * `resume` must undo it exactly: `resume(pause(state))` has the same hash as `state`.
    */
+  /** PLAT-035: false on inter-round scoreboards/final screens; pure absent-player pause eligibility. */
+  pauseOnDisconnect?(state: State): boolean;
   pause?(state: State): State;
   resume?(state: State): State;
   /** What the TV draws. Plain JSON. Pure: no change to the state, equal output for equal state. */

@@ -1921,3 +1921,94 @@ Randy may overrule.
 - Local browser contexts do not prove phone or Wi-Fi delay.
 - P-09 merges as in progress: the production p95 (18.3 ms) is over PERF-001's 16.7 ms on the built-in panel and cannot be assessed until a 60 Hz display run.
 - Randy may overrule.
+
+**D-306 · 2026-11-20 · Claude, integrator (T-08 review; delegated by Randy, 2026-11-18)** (T-08; TR-020, CTRL-004, CTRL-005; follows D-280)
+- A layout with a stick and exactly four face buttons and no private panel has its own placement in `@kaki/platform/private-placement`. The conformance kit and the phone use this one function, so they always agree on whether a layout fits. Other layouts keep the general packer.
+- The stick sits on the left and the four buttons form a diamond on the right. Every ring, and the stick, keeps 13 px from the header rule and the screen edges.
+- When the play area is too short, things give way in this order: first the gap between rings shrinks (34 → 21 → 13 px); then the buttons shrink from their preferred size down to the floor; then the edge space shrinks (13 → 8 → 5 px). The button floors never give way: 110 px at widths of 844 px or more, 89 px below (the in-play control floor). The stick must also be at least the button floor in width and height. Only when even 5 px of edge space with floor-size buttons cannot fit does the layout report that it does not fit.
+- At 844 px wide this means a play area of 310 px or more keeps 13 px of edge space. A real iPhone in landscape (about 301 px after its bottom inset) gets 8 px, and below about 290 px the layout does not fit.
+- The reported gap is the gap actually used between rings.
+- The phone takes its play-area size from its own controller's board. It reads the size live on mount, on ResizeObserver, on window resize and on visual-viewport resize, and an unchanged size causes no re-render. Nothing runs per frame.
+- T-08 merges with TR-020 in progress: it still needs real phones and T-08b (wok shake), which also traces to TR-020.
+- Randy may overrule.
+
+**D-309 · 2026-11-20 · Claude, integrator (P-12 review; delegated by Randy, 2026-11-18)** (P-12; PP-004, PP-020, PP-031, CTRL-003; follows D-296; keeps D-305)
+- **Public view in memorise.** Peek Poker's public view gives the shared cards as `shared: null` with `sharedCount` and `sharedFaceDown: true`. The faces are declared secrets and scrambled while hidden. From the first view after memorise they are public for the rest of the round.
+- **The TV turn.** The TV draws three backs, then turns them face up at the moment the grid hides, using the grid flip's atlas frames, `slow` duration, in-out curve and face mask through one shared helper. Reduced motion swaps to faces at once. Layout and the "Shared cards" label are unchanged; no new copy.
+- **The lift token.** The 6 px lift during a card turn comes from A-08's turn and is now the token `cardLift.turnY`. It is motion geometry, not spacing, so it sits outside the φ spacing scale.
+- **Phone exits.** A layout or private-panel exit is removed when its fade ends. If the animation timeline stops moving (a background browser window, seen in UAT), it is removed after the fade's duration and delay plus one frame; a late first frame only delays removal and never shortens a fade. A new screen replaces any running exit rather than stacking on it. When layout and private panel change together, only the layout keeps an outgoing copy. A private-view change alone never ends a running screen crossfade, so a layout exit and a private exit may briefly overlap.
+- **P-07's privacy check** allows the leader's `room-players` view (C-23, D-302) only to seat 1, and only as `{kind, players:[{seat, name}]}` with whole-number seats from 1 to 8 and string names, which the TV already shows.
+- **Perf at 8 phones** (development build, Chromium, slice gate only): frame p95 18.2 ms, max 33.4 ms, no long tasks; PERF-010 pass; PERF-012 160 of 160; unchanged from P-09's development run. PERF-001 stays not assessed, as in D-305.
+- Randy may overrule.
+
+
+**D-310 · 2026-11-20 · Claude, integrator (C-29 review)** (PLAT-034, PLAT-035, PLAT-007, PLAT-011, PLAT-023; D-298, D-301, D-302)
+- **Rejoining.** Joining again keys on the browser id first: the same browser always retakes its seat and closes any other connection.
+- **Name claims.**
+  - A claim is allowed only for disconnected seats and only from a phone that sends a browser id.
+  - It gives the seat a fresh token. The game player is kept through a private seat key that is set at admission and never rotated, so score, eligibility and private view survive.
+  - The claiming browser is recorded privately as `claimedBy`, and the TV shows "⟨name⟩ is back on a new phone" for 5 s.
+  - When the owner's browser retakes the seat, the token rotates again and the claimer moves onto a private former-claimers list.
+  - Removal blocks the owner, the claimer, every former claimer and the current token.
+  - Browser ids, tokens, seat keys and claimer records never reach a phone or the TV.
+- **Holds.** Running and paused matches hold disconnected seats until results.
+- **Pausing.**
+  - The session pauses after more than 3 s without a phone, when the game's new optional, pure `pauseOnDisconnect(state)` allows it. This keeps game phases out of the platform; all three games exclude scoreboards and final screens.
+  - The 3-2-1 button reads Resume.
+  - A chosen pause is never auto-resumed.
+- **Views.**
+  - The reserved view kinds `rejoin-seats` (seat, colour and name only) and `rejoin-waiting`, and the `rejoin-seat` action, sit outside the private-view revision space.
+  - `room-players` now goes to every phone, with only seat, name and a connected flag.
+  - ARCHITECTURE §3 and the networking section are updated.
+- **Accepted risk.** Anyone with the room code can take a disconnected seat, and with it its score and private view. Randy accepted this under D-298; the safeguards are the fresh token, owner win-back, removal of every browser involved, and the TV notice.
+- **Open.**
+  - PLAT-034 and PLAT-035 stay in progress until Randy chooses, from an artifact, the room code's placement during play and the waiting-panel layout.
+  - A console perf run is still to come.
+- **T-10's "phones follow the TV into a new room".** This is the PLAT-009 restore of the same room, because the step cleared localStorage while the host snapshot lives in sessionStorage. A phone joins only the code it holds (signal `core/room.ts:208`).
+- Evidence: round4 UAT ran before main's P-12 merge; after merging main, tsc and the overlapping unit and DOM tests passed (2029 and 4). Randy may overrule.
+
+**D-307 · 2026-11-20 · Claude, integrator (K-12 review; delegated by Randy, 2026-11-18)** (K-12; CTRL-004; D-297) — K-12 merged. The phone page asks for fullscreen (`navigationUI: 'hide'`) only on `/play`, while seated, in landscape, when the browser offers fullscreen and the page is not already fullscreen. A touch asks when the last finger lifts, not when it lands: browsers grant a touch its user gesture only on release, so a request on touch-down is refused on a real first touch (Playwright's own page scripts count as gestures and hid this in the first UAT). Waiting for the last finger also keeps the resize from cancelling a held stick. A mouse asks on press; a cancelled touch never asks. Turning to portrait leaves fullscreen. A refusal is ignored and the next touch tries again; after a player leaves fullscreen themselves in landscape, it is not asked for again until they turn to portrait and back. The manifest (`display: fullscreen`, landscape, start `/play`, scope `/`, colours `#EFEAE2` = `THEMES.console.background.colour`, tested) and the two home-screen meta tags are added only by the phone page, because the app shares one `index.html`. No icons: installs use the browser's generated icon (Chromium 156 reports no installability errors). A home-screen launch opens on code entry. Controller transfer 162,006 B gzip of 300,000; start-up 175.5 ms of 2,000 on the merged tree. Evidence is Chromium Android emulation only (`uat/evidence/K-12-fullscreen/round4/`). Still to check on real phones (S-05): Android hides the bar and keeps a held stick through the resize; Android and iPhone home-screen launches open with no bar, including iPhone reading tags added at runtime. CTRL-004 stays in progress. Randy may overrule.
+
+**D-308 · 2026-11-20 · Claude, integrator (P-13 review; delegated by Randy, 2026-11-18)** (PP-033, PP-011, PP-012; builds on D-299) — P-13 merged as built.
+1. **Setting.**
+   - Peek Poker's settings gain "Difficulty" beside "Rounds", with "Rising" (the default) and "Steady".
+   - It uses the generic setup controls: it shows on the leader's phone and as a mirror row on the TV setup card, with no layout or copy hint.
+   - The TV keyboard does not edit settings.
+   - Settings with no difficulty (older fixtures and states) count as Rising. The host snapshot store still checks saved selections strictly.
+2. **Rules.**
+   - Steady uses round 1's row of the difficulty table every round: 20 s to memorise, no twist, then pick.
+   - Rising is unchanged and is now pinned by literal expectations.
+   - The simulation stays pure and seeded.
+3. **Solo bests.**
+   - The host-device record keeps one best per difficulty, `{ bests: { rising, steady } }`. Round counts share a best within a difficulty, as before.
+   - Record version 1 accepts the old `{ best }` and the new shape. An old best counts as Rising, and Steady starts at 0.
+   - Saving keeps the other difficulty's best. An unreadable record still makes no best claim. The registry's empty record is the new shape.
+4. **Copy (integrator's choice, P-13 round 3).**
+   - In Steady the TV reads "Steady best N" and, after a successful save, "New steady best · N". Rising keeps "Best N" and "New best · N".
+   - The public view carries the match difficulty for this. The phone shows no best.
+5. **Merge.** The `Screen.tsx` conflict with P-12 kept both the shared-card face-down update and the difficulty-aware best label. The stills show both working.
+6. **UAT note.** Playwright's fake clock does not advance Web Animations. A still taken on a paused host clock must wait for `document.getAnimations()` to finish in real time. P-13's solo stills wait for animations to finish in real time (solo5).
+7. **Status.** PP-033 is done: the merged-tree perf runs pass as Chromium slice gates (8-phone `peek-poker-console`, development build: PERF-010 input p95 32.2 ms, PERF-012 160 of 160, frames p95 18.2 ms and max 33.3 ms, PERF-001 not assessed; `pnpm perf` PERF-040 Peek Poker p95 0.000208 ms). The scenario plays Rising, the heavier case. PP-011 stays in progress; PP-012 stays done.
+
+Randy may overrule.
+
+**D-311 · 2026-11-20 · Claude, integrator (T-10 review; delegated by Randy, 2026-11-18, D-057)** (TR-055; PLAT-030, PLAT-031, CTRL-005, CTRL-008, CTRL-009, TR-056) — (1) Layout: the first-run tutorial follows board B of docs/design-gate/T-10-tutorial.html (golden-ratio step rail, kitchen 1187 : rail 733), chosen by recommendation; Randy may overrule. (2) First run: "first run" is per room and game: true until the room's completed-round totals hold an entry for the game (zero counts), derived from the C-22 snapshot with no new storage; a TV reload before any completed round shows it again. (3) Cucumber: the practice ingredient is cucumber, not rice, because rice cooks in the rice cooker and cannot be chopped. (4) Serve: the last lesson places the chopped portion on a counter labelled Serve, because the real serving station accepts only a finished dish; serving a full dish is learnt in the first real round; Randy may overrule, for example with serving-station art and a tutorial-only rule. (5) Pace: each lesson waits for every connected cook (a disconnected cook counts as done); three chop boards keep eight cooks near the 60-second aim. (6) Skip: only the seated, connected leader may skip: Skip tutorial on the phone, or K or gamepad Back on the TV seat; Pick up (Space, Enter, pad A) never skips. Escape stays pause, and pad Back now leaves the TV seat only in the lobby, in every game. (7) Joiners: players who join during the tutorial play from the first real round. (8) Highlight token: a shared token, `Theme.highlight` / `--ka-highlight` (#805700 on light themes, #E0A63A on dark), contrast-tested at 3 : 1 or more against each theme's background, replaces any borrowed game accent. (9) Rail text: the rail's "Tutorial · about 60 seconds" stays at 21 px as a label; the leader hint is raised to 34 px in the T-10b follow-up, because a TV-seat leader must read it from 3 m. (10) Card stamp: the Peek Poker cards job lists `packages/ui/src/themes.ts` as an input, so the new highlight token made the cards stale; they were re-rendered with unchanged pixels (58 of 58 identical), and T-10b moves the card tokens into their own file. (11) Level textures: the screen falls back to the test level's texture for a level it did not pre-draw; T-17 makes that an error before ready. Evidence: uat/evidence/T-10-tutorial/round14/; perf uat/evidence/T-10-tutorial/perf-tutorial/ (development build, slice gate; p95 18.0 ms, max 18.8 ms); PERF-040 pass.
+
+**D-312 · 2026-11-20 · Claude, integrator (R-19 review; delegated by Randy, 2026-11-18)** (R-19; RZ-016, RZ-031, RZ-032, PLAT-022; refines D-221, D-235, D-210) — The controller kit no longer pulses a status title on every change; a game opts a title into the existing `pulse()` token with `--ka-status-pulse: success` in its own stylesheet (Rabakz: "Right" only, since its phone never shows "New best"), so the kit matches no text. Titles in one private status strip share their smallest fitting type step, measured on content, box and font changes, never per frame. D-221's "1st · Red team" exceeds the 13-character stat value, so the phone shows Place as a `Place` stat holding the team's place ("=1st" when level) with the team name on its own line; this keeps D-210's label-based Results selection working in both modes, and Results show the team's place beside the player's own score. A player without a team in a team match sees "No team" and no place, matching the TV's "No team" (R-20). The locked-out phone's bare option text is the player's own answer and is labelled "Your answer: …". A late team joiner's "You're on <team> team" note is left off the scoreboard and Results, which already name the team. The leader's clipped third Results button is C-30; the cross on the platform Results Play again is OQ-056. Evidence: uat/evidence/R-19-rabakz-phone-polish/round7/ and perf-controller/ (median 174.4 ms). Randy may overrule.
+
+**D-313 · 2026-11-20 · Randy (approved Claude's self-review, items 1–5)** (NFR-TEST; process) — (1) The critical path takes the first free Codex slot: T-17, then T-11 with A-06b, then T-12; polish fills spare slots only. (2) F-11 adds shared UAT helpers to `tools/uat` covering the known harness pitfalls, and new slice scripts use them. (3) Slices run a per-slice verify (every check, unit tests for the touched areas; shared packages run all); the full `pnpm verify` runs on `main` after each batch of merges and never beside more than one Codex round. (4) Open branches take `main` once per batch of merges. (5) Shorter trackers: paths only in TRACEABILITY cells, one short STATUS bullet per feature, decisions in at most five lines. Why: rework loops (T-10 took 14 UAT runs), hour-long fix cycles and growing tracker files were slowing v1 more than the code. Details in `WORKFLOW.md` §0, §2 and §5.
+
+**D-314 · 2026-11-20 · Randy** (PLAT-036, RZ-035, PP-034, TR-063; A-12; refines D-300) — Music styles from the A-12 samples board: style A, "Kopitiam lo-fi", for the menus and for Rabakz; styles B, "Arcade bright", and C, "Gamelan pop", on rotation for Peek Poker and Tabao Rush. Menu music is new (PLAT-036), and Tabao Rush's music changes from one loop per setting to the B and C rotation. Integrator's reading of "rotation", which Randy may overrule: the room alternates B and C, starting with B, at each new Peek Poker match and each new Tabao Rush round, kept per game in the room's snapshot.
+
+**D-315 · 2026-11-20 · Randy ("go with all your recommendations", on the decisions page)** (many) — Accepted every recommendation:
+- **OQ-055:** plate-free station bodies baked, plates drawn as sprites.
+- **C-29 follow-up:** room code in the first free corner during play (w); golden-ratio rejoin panel (c).
+- **R-15:** golden-ratio team footer (C).
+- **R-13:** download free-licence photos, Wikimedia Commons first, licence and credit per image; a Codex image only where none is found.
+- **Names (OQ-001):** rename Tabao Rush and Peek Poker, from shortlists Claude checks.
+- **Cloud pilot:** yes, issue branches only, no GitHub Actions.
+- **R-14:** a page of 30 sampled questions with sources.
+- **Hardware:** Randy sets the display to 60 Hz and runs the real-phone check this week.
+- **OQ-056:** keep the cross. **OQ-053:** PLAT-006 says "connected". **OQ-054:** accepted, comparison before close.
+- **At M8:** OQ-030 checklist. **At T-16:** tuning playtests (OQ-032). **At X-09:** browser checks (OQ-051).
+Randy also asked that the work outside Tabao Rush goes first.

@@ -2,6 +2,58 @@
 
 Newest first. One entry per closed slice, naming the requirement IDs.
 
+## 2026-11-20 — R-19: Rabakz phone polish
+- RZ-031: the phone's status title pulses once only on success ("Right"); "Wrong", "Locked out" and neutral titles stay still; reduced motion drops the pulse and keeps the state (D-235). A game opts a title into the kit's pulse from its own stylesheet; the kit matches no text.
+- Titles in one status strip share the smallest size any of them needs at that width.
+- RZ-032: the leader's scoreboard Continue is words only, with no shape (D-222).
+- RZ-016, PLAT-022: Place is labelled above Score on the scoreboard and on Results. Free-for-all ties read "=2nd". In teams the place is the team's ("=1st" when level), with the team name on its own line; a player without a team sees "No team" (D-221, D-312).
+- The locked-out phone labels the chosen answer ("Your answer: 4").
+- Controller start-up 174.4 ms against 2,000.
+- A late joiner in teams sees their team named once on the scoreboard and Results.
+- Not yet: the reveal's answer label; the platform Results cross and clipped third button; real phones.
+
+## 2026-11-20 — T-10: Tabao Rush first-run tutorial
+- TR-055: the first Tabao Rush match in a room opens with a playable tutorial (move, pick up, chop, serve) in a practice kitchen with three chop boards and no orders, timer, score or burning; each lesson waits for every connected cook; only the leader can skip, from the phone or with K or pad Back on the TV seat; the real round then starts fresh, and players who joined during the tutorial play in it (D-311).
+- TV: board B step rail beside the kitchen (1187 : 733); the backdrop stays still while the kitchen slides; a ring moves to each target on an arc and pulses once; the current step is in dark ink with a highlight bar; reduced motion changes at once.
+- Phones: "Step n of 4" in the header, the button to use outlined, Skip tutorial for the leader.
+- Platform: games can be told it is the room's first match of that game (`firstInRoom`), outline any control (`highlighted`, shared highlight colour), and put a heading and a single action in the phone header. A pad's Back now leaves the TV seat only in the lobby.
+- Perf (development build, Chromium): through the tutorial-to-round hand-off, p95 18.0 ms, max 18.8 ms; PERF-040 passes.
+- Not yet: real phones and a real TV; a timed eight-cook tutorial.
+
+## 2026-11-20 — P-13: Steady difficulty in Peek Poker
+- PP-033: the leader chooses Difficulty, Rising (default) or Steady, beside Rounds on the phone; the TV setup card mirrors it (D-299, D-308).
+- PP-011: Steady gives every round 20 s to memorise and no twist; Rising is unchanged.
+- PP-012: solo bests are kept per difficulty (`{ bests: { rising, steady } }`); an existing `{ best }` counts as Rising; the TV reads "Steady best N" and "New steady best · N" in Steady.
+- Perf on the merged tree, 8 phones (Chromium, development build): PERF-010 input p95 32.2 ms, PERF-012 160 of 160; PERF-040 Peek Poker p95 0.000208 ms.
+- Not yet: real phones and a real TV.
+
+## 2026-11-20 — K-12: phone controller fills the screen
+- CTRL-004: on Android Chrome the first touch in landscape in a room enters fullscreen with the browser bar hidden, asked for when the last finger lifts (browsers only count a touch as a gesture on release, and this keeps a held stick); a player's own exit holds until they turn the phone; turning to portrait leaves fullscreen; refusals are ignored (D-297, D-307).
+- The phone page adds a web app manifest (full screen, landscape, starts at `/play`, colours from the console background token) and the `apple-mobile-web-app-capable` and `mobile-web-app-capable` tags; the TV and landing pages carry none.
+- Controller page transfer 162,006 bytes gzip against 300,000; start-up median 175.5 ms against 2,000 (merged tree).
+- Not yet: real Android phones and iPhones, and home-screen installs (S-05).
+
+## 2026-11-20 — C-29: rejoin your seat, and pause for a missing player
+- PLAT-034: joining again from the same browser returns to the same seat, name and score (stale tabs are closed). Another browser chooses from "Are you one of these players?" (disconnected seats only) or "I'm new"; a claim keeps the seat's score and private view, gets a fresh token, and the TV shows "⟨name⟩ is back on a new phone" for 5 s. The original browser can always take the seat back, which cancels the claimer's token.
+- PLAT-007: a running match holds a disconnected seat until results; the lobby keeps two minutes.
+- PLAT-035: more than 3 s after a phone drops in live play the game pauses; the TV shows "Waiting for ⟨name⟩ to rejoin" with the room code and join address; the leader carries on from the phone or TV keyboard; when everyone is back a 3-2-1 resumes (no animation under reduced motion); a new drop cancels it; a chosen pause is never resumed by it; lobby, scoreboards and final screens do not pause. Phones list Away and Here.
+- PLAT-011: removing a seat taken by name blocks the owner, the claimer and any earlier claimers; a name claim needs a browser id; phones cannot remove the TV seat.
+- Not yet: the room code during play and the panel layout (Randy's choice); a console perf run; real phones.
+
+## 2026-11-20 — P-12: shared cards covered while memorising
+- PP-004: the three shared cards are face down on the TV during memorise and turn face up as the grid turns face down, on the same flip frames, timing and mask; they stay up for the rest of the round; reduced motion shows them at once (D-296, D-309).
+- PP-020: during memorise the public view carries only their count and a face-down flag; their faces are declared secrets until the grid hides.
+- Phones: a private-view change no longer ends a running screen crossfade; an outgoing screen leaves when its fade ends, or after the fade time plus one frame if the fade stalls; one outgoing copy only.
+- Perf at 8 phones (development build): frame p95 18.2 ms, unchanged from P-09; PERF-010 pass; PERF-012 160 of 160.
+- Not yet: real phones and a real TV; PERF-001 on a 60 Hz display.
+
+## 2026-11-20 — T-08: Tabao Rush phone controller
+- TR-020: the play controller has a stick and four face buttons (Pick up, Act, Dash, Throw); movement responds on the next step with no smoothing, and the knob follows the thumb directly; Dash moves one tile with a one-second cooldown (provisional).
+- The face buttons and the stick stay 13 px inside the play area at every landscape size tested. On short play areas the gaps between buttons shrink first (34 → 21 → 13 px), then the edge space (13 → 8 → 5 px); buttons never go below 110 px from 844 px wide or 89 px below (D-306).
+- The phone measures its own play area on mount and after every resize or rotation, so it never sizes from an old measurement.
+- The conformance kit and the phone now use the same placement, so a layout passes conformance only where the phone can draw it.
+- Not yet: real phones; the wok shake (T-08b).
+
 ## 2026-11-20 — P-09: Peek Poker match perf run
 - PERF-001: the console perf scenario plays a full five-round match at eight phones as the marked window (D-305); production Chrome 223 s, p95 18.3 ms, max 33.3 ms; not assessed (display rate unknown) and over budget at p95.
 - PERF-010: development-only receipt and apply hooks; 160 timed presses, p95 17.5 ms on direct local links.
