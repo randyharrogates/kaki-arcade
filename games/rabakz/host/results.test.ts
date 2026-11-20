@@ -2,6 +2,7 @@ import { expect, it, vi } from 'vitest';
 import type { VNode } from 'preact';
 import { readFileSync } from 'node:fs';
 import { rabakz } from '../src/index';
+import { TeamChip, teamIdentity } from './TeamChip';
 import { SCREEN } from './view-model';
 import { SCENARIOS, scenario } from './scenarios';
 import { scoreboardModel } from './standings';
@@ -71,7 +72,7 @@ it('RZ-032 D-114 leading team panel comes first for either team and stable ties'
     const tree = nodes(ResultsFrame({ view, board: scoreboardModel(view), reduced: true, slow: 1 }));
     const panels = tree.filter(n => n.props.class === 'rz-team-panel');
     expect(panels).toHaveLength(2);
-    expect(nodes(panels[0]).some(n => n.props.children === ((scores[1] ?? 0) > (scores[0] ?? 0) ? 'Blue team' : 'Red team'))).toBe(true);
+    expect(nodes(panels[0]).some(n => n.type === TeamChip && n.props.team === ((scores[1] ?? 0) > (scores[0] ?? 0) ? 1 : 0))).toBe(true);
   }
 });
 it('RZ-032 D-114 row entrance and chip pulse use token timing; reduced motion animates nothing', () => {
@@ -145,7 +146,7 @@ it('RZ-032 podium name flex rows bound the ellipsis around the fixed badge', () 
   expect(css).toContain('.rz-podium-name { width: 100%; max-width: 100%; line-height: var(--rz-podium-line); }');
   expect(css).toContain('.rz-podium-name > .rz-rank-name { flex: 0 1 auto; }');
   expect(css).toContain('.rz-rank-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }');
-  expect(css).toContain('.rz-podium-name > .rz-seat-number, .rz-podium-name > .rz-team-mark { flex-shrink: 0; }');
+  expect(css).toContain('.rz-podium-name > .rz-seat-number { flex-shrink: 0; }');
 });
 
 it('RZ-032 one-player team scoreboard renders an empty zero team with unclipped zero delta', () => {
@@ -155,7 +156,7 @@ it('RZ-032 one-player team scoreboard renders an empty zero team with unclipped 
   expect(empty).toMatchObject({ score: 0, delta: 0, players: [] });
   expect(board.ordered).toHaveLength(1);
   const tree = nodes(ResultsFrame({ view, board, reduced: true, slow: 1 }));
-  const panel = tree.find(n => n.props.class === 'rz-team-panel' && nodes(n).some(child => child.props.children === empty?.name));
+  const panel = tree.find(n => n.props.class === 'rz-team-panel' && nodes(n).some(child => child.type === TeamChip && teamIdentity(Number(child.props.team)).name === empty?.name));
   expect(nodes(panel).find(n => n.props.class === 'rz-total')?.props.children).toBe(0);
   expect(nodes(panel).find(n => n.props.class === 'rz-delta')?.props['data-chip']).toBeUndefined();
   // Unchipped +0 otherwise inherits the panel's tight display line height;

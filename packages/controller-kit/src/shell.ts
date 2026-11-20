@@ -2,6 +2,8 @@
 import { createElement as h } from 'preact';
 import type { ComponentChildren } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
+import { COLOUR_TOKENS } from '@kaki/ui';
+import type { HeaderBadge } from '@kaki/platform';
 import type { SeatNumber, ThemeName } from '@kaki/ui';
 import { headerModel, indicators } from './model';
 import type { LinkState } from './model';
@@ -14,6 +16,7 @@ export interface ControllerShellProps {
   heading?: string;
   link: LinkState;
   children?: ComponentChildren;
+  badge?: HeaderBadge | undefined;
   theme?: ThemeName;
 }
 /** Generic controls; the phone route owns room-gated fullscreen. Import shell.css with the component. */
@@ -29,7 +32,8 @@ export function ControllerShell(props: ControllerShellProps) {
     h('header', { class: 'ka-controller-header' },
       h('div', { class: 'ka-controller-player' },
         h('span', { class: 'ka-controller-seat', style: { backgroundColor: model.colour } }, model.seat),
-        h('strong', null, model.name)),
+        h('strong', null, model.name),
+        props.badge && h('span', { class: 'ka-controller-badge', style: { backgroundColor: COLOUR_TOKENS[props.badge.colour] } }, props.badge.text)),
       h('div', { class: 'ka-controller-connection' },
         props.heading && h('span', { class: 'ka-controller-heading' }, props.heading),
       h('span', { class: 'ka-controller-link', role: 'status' },

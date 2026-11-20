@@ -49,7 +49,7 @@ it.each(['phrases', 'words', 'tokens', 'mentsuyu', 'short', 'short-resize', 'con
           const state = {...initial,...(${String(scenario === 'late-team-reveal')} ? {questions:initial.questions.map(q=>({...q,options,correct:0}))} : {}),teams:${String(scenario === 'late-team-reveal')},phase,wrong:pick === 1 ? [1] : [],players:initial.players.map(p=>({...p,...(${String(scenario === 'late-team-reveal')} ? {info:{...p.info,team:1},joinedMidGame:true,score:100,gained:100,streak:1} : {}),eligible,pick,answers:pick === null ? [] : [pick]}))};
           // The shipped reveal shows the answer as a note; the late-team case stresses it with three lines.
           const view = rabakz.privateView(state,'one');
-          render(h(ControllerShell,{seat:1,name:'Player 1',link:'connected',theme},
+          render(h(ControllerShell,{seat:1,name:'Player 1',link:'connected',theme,badge:view?.headerBadge},
             h(LayoutEngine,{layout:rabakz.controllerLayout(state,'one'),privateView:view,
               area:{width:innerWidth,height:innerHeight - 68},viewport:{width:innerWidth,height:innerHeight},isLeader:${String(!short && scenario !== 'late-team-reveal')},onOutput:()=>{}})),document.body);
         };`;
@@ -81,7 +81,7 @@ it.each(['phrases', 'words', 'tokens', 'mentsuyu', 'short', 'short-resize', 'con
       await page.evaluate(() => document.fonts.ready);
       const panel = page.locator('.ka-private-panel:not(.ka-private-ghost)');
       await expect.poll(() => panel.isVisible()).toBe(true);
-      expect(await panel.getByText("You're on Blue team", { exact:true }).isVisible()).toBe(true);
+      expect(await page.locator('.ka-controller-badge').getByText('Blue team', { exact:true }).isVisible()).toBe(true);
       expect(await panel.getByText('Right', { exact:true }).isVisible()).toBe(true);
       const option = panel.locator('.ka-private-block').filter({ hasText: 'A lovely hot bowl' }).last();
       const lines = await option.evaluate(node => {
@@ -252,6 +252,72 @@ it.each(['phrases', 'words', 'tokens', 'mentsuyu', 'short', 'short-resize', 'con
         }
       }
 
+    }
+  } finally { await browser.close(); }
+}, 30000);
+
+it('RZ-012 phone-route forwards the private header badge to ControllerShell', async () => {
+  const path = (relative: string) => fileURLToPath(new URL(relative, import.meta.url));
+  const fixture = path('./rabakz-badge-fixture.ts');
+  const bundle = await build({ configFile: false, esbuild: {jsx:'automatic',jsxImportSource:'preact'}, define: { 'import.meta.env.DEV': 'false' }, build: {
+    target: 'esnext', write: false, minify: false, lib: { entry: fixture, formats: ['es'], name: 'fixture' },
+    // One chunk: the page receives only this code, so split chunks could not be resolved.
+    rolldownOptions: { output: { inlineDynamicImports: true } },
+  }, plugins: [{
+    name: 'rabakz-badge-route-fixture',
+    // The content bank's virtual modules come from the app's Vite config; the badge test never loads questions.
+    resolveId(id) { return id === fixture ? id : id === 'virtual:rabakz-bank-index' || id === 'virtual:rabakz-bank' ? `\0${id}` : undefined; },
+    load(id) {
+      if (id === '\0virtual:rabakz-bank-index') return 'export default { categories: [], files: [] };';
+      if (id === '\0virtual:rabakz-bank') return 'export default { index: { categories: [], files: [] }, files: [] };';
+      if (id !== fixture) return;
+      return `import { h, render } from 'preact';
+        import { GameController } from '${path('./phone-route.tsx')}';
+        import { phoneView } from '${path('./phone.ts')}';
+        window.drawBadge = (badge, wide=false) => render(h(GameController, {
+          controller: { seat:1, name:wide?'W'.repeat(12):'Mei', link:'connected', theme:'rabakz' },
+          view: { ...phoneView('lobby', {seat:1,name:'Mei',phase:'playing'}), connected:true,
+            ...(wide ? {gameLayout:{revision:1,controls:[{id:'header-heading',kind:'text',text:'Pick your cook'}]}} : {}),
+            gamePrivateView:{revision:1,blocks:[],...(badge ? {headerBadge:badge} : {})} },
+          send:()=>{},sessionCommand:()=>{}
+        }), document.body);`;
+    },
+  }] });
+  const output = Array.isArray(bundle) ? bundle[0] : bundle;
+  if (!output || !('output' in output)) throw new Error('Missing bundle');
+  const chunk = output.output.find(item => item.type === 'chunk');
+  if (!chunk) throw new Error('Missing fixture code');
+  const browser = await chromium.launch({ headless: true });
+  try {
+    const page = await browser.newPage({ viewport: {width:844,height:390} });
+    await page.addStyleTag({content:(await Promise.all(['../../../packages/ui/tokens.css','../../../packages/controller-kit/src/shell.css','./phone.css'].map(file=>readFile(path(file),'utf8')))).join('\n')});
+    await page.addScriptTag({type:'module',content:chunk.code});
+    await page.waitForFunction(() => 'drawBadge' in window);
+    for (const badge of [{text:'Red team',colour:'team-red'}, {text:'Blue team',colour:'team-blue'}, null]) {
+      await page.evaluate(badge => {
+        const draw = Reflect.get(window,'drawBadge') as (badge: {text:string;colour:string} | null) => void;
+        draw(badge);
+      }, badge);
+      const chip = page.locator('.ka-controller-badge');
+      await expect.poll(() => chip.count()).toBe(badge ? 1 : 0);
+      if (badge) expect(await chip.textContent()).toBe(badge.text);
+    }
+    for (const width of [667, 844]) {
+      await page.setViewportSize({width,height:390});
+      await page.evaluate(() => {
+        const draw = Reflect.get(window,'drawBadge') as (badge: {text:string;colour:string}, wide:boolean) => void;
+        draw({text:'Blue team 123',colour:'team-blue'},true);
+      });
+      await expect.poll(() => page.locator('.phone-session-button').count()).toBe(1);
+      expect(await page.locator('.ka-controller-heading').innerText()).toBe('Pick your cook');
+      expect(await page.locator('.ka-controller-header').evaluate(header => {
+        const badge=header.querySelector('.ka-controller-badge');
+        const connection=header.querySelector('.ka-controller-connection');
+        const menu=header.querySelector('.phone-session-button');
+        if (!badge || !connection || !menu) return false;
+        const b=badge.getBoundingClientRect(), c=connection.getBoundingClientRect(), m=menu.getBoundingClientRect();
+        return b.right <= c.left && b.right <= m.left && header.scrollWidth <= header.clientWidth;
+      })).toBe(true);
     }
   } finally { await browser.close(); }
 }, 30000);
