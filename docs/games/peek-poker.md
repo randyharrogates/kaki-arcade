@@ -1,4 +1,6 @@
-# Peek Poker — Game Spec
+# Ali Bomb — Game Spec
+
+> Formerly Peek Poker; renamed by Randy, 2026-11-20 (D-316). Internal ids and folder names keep the old name.
 
 A memory game scored with poker hands. Cards are shown, then hidden; players pick from memory.
 Rules agreed with Randy on 2026-11-15. Requirements here are part of the PRD and are tracked in
@@ -98,6 +100,6 @@ Declared to the controller kit (CTRL-002):
 
 ## 4. Why this game is second
 
-It is turn-based with private information on phones, the opposite of Tabao Rush. Building it
+It is turn-based with private information on phones, the opposite of Wok Kaki. Building it
 first proves the game interface (PLAT-030 to PLAT-033), the private display panel (CTRL-003)
 and the whole room flow with a small ruleset before the large game starts.

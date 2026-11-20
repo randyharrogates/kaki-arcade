@@ -1,4 +1,4 @@
-// What does each way of stepping cost at Tabao Rush's size? (Owner's ruling D-048: a step may
+// What does each way of stepping cost at Wok Kaki's size? (Owner's ruling D-048: a step may
 // return a new state that shares its unchanged parts; this is the first evidence for it.)
 //
 // One made-up kitchen, the size the real one will be: 8 cooks, 40 stations, up to 40 items,
@@ -237,7 +237,7 @@ function report(label: string, result: Measured): void {
       ' KB a second at 60 steps)\n',
   );
 }
-describe('step modes at Tabao Rush size: 8 cooks, 40 stations, 40 items, 5 orders', () => {
+describe('step modes at Wok Kaki size: 8 cooks, 40 stations, 40 items, 5 orders', () => {
   it.skipIf(process.env.KAKI_BENCHMARK !== '1')(
     'measures in-place, structural sharing and whole-state copy over 10,000 steps',
     { timeout: 15000 },
