@@ -2058,3 +2058,5 @@ Randy may overrule, for example to wrap names and give up question space instead
 
 **D-325 · 2026-11-20 · Randy, in chat ("can you just merge everything then do one full check")** (D-318) — Amends D-318 and D-324: the remaining branches (R-21, C-33, C-31, A-12, C-13b) were merged into main without their own full checks, and one full check runs on main. Conflicts were resolved at merge: Rabakz view tests kept from both sides, Wok Kaki screen keeps T-17's strict kitchen lookup with C-33's content bounds, and the TV sound code keeps A-12's music player with C-13b's settings record saving the levels.
 
+
+**D-326 · 2026-11-20 · Randy, in chat (iPhone controller cut off in landscape Safari; "we need this fix fast", no tests)** (CTRL-002; D-051) — When the browser leaves less play height than the 110 px face-button diamond needs (landscape Safari with its tab bar), the four face buttons shrink to fit the height there is, never under the 55 px tap floor. Untested hot-fix; the batch UAT must cover a short landscape viewport (about 844 x 270) on Wok Kaki.
