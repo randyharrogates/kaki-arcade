@@ -87,7 +87,8 @@ it('PLAT-024 / CTRL-009 keeps board 3 controls absent through 24 phone updates a
         await settle(); await settle();
         window.__settingsBounds = [];
         window.__settingsClearance = [];
-        for (const hintState of ['no-pad', 'pad', 'keyboard']) {
+        let settingsHintCopy;
+        for (const hintState of ['no-pad', 'pad', 'pad-overflow', 'keyboard']) {
           if (hintState === 'keyboard') {
             window.phoneCallbacks.control('extra5', {v:1,t:'leave'});
             key('j','KeyJ'); await settle();
@@ -95,7 +96,11 @@ it('PLAT-024 / CTRL-009 keeps board 3 controls absent through 24 phone updates a
           pads = hintState === 'no-pad' ? [] : [{ index: 0, mapping: 'standard', axes: [0, 0], buttons: Array.from({ length: 16 }, () => ({ pressed: false })) }];
           window.dispatchEvent(new Event(hintState === 'no-pad' ? 'gamepaddisconnected' : 'gamepadconnected'));
           await settle(); await settle();
-          for (const width of [1920, 1280]) {
+          // Test-only DOM insertion recreates the rejected pad row without changing product code.
+          const liveHints = document.querySelector('.host-shell > .overlap > .incoming .lobby .host-hints');
+          if (hintState === 'no-pad') settingsHintCopy = liveHints.querySelector('.settings-hint').cloneNode(true);
+          if (hintState === 'pad-overflow') liveHints.insertBefore(settingsHintCopy, liveHints.querySelector('.host-pad-hint'));
+          for (const width of hintState === 'pad-overflow' ? [1920] : [1920, 1280]) {
             await window.resizeTV(width);
             const scale = width / 1920;
             document.documentElement.style.setProperty('--screen-scale', String(scale));
@@ -110,12 +115,14 @@ it('PLAT-024 / CTRL-009 keeps board 3 controls absent through 24 phone updates a
             const fits = count.right <= header.getBoundingClientRect().right + 0.5
               && hints.getBoundingClientRect().left >= chip.right + 21*scale - 0.5
               && hints.scrollWidth <= hints.clientWidth + 0.5;
+            if (hintState === 'pad-overflow') { window.__settingsOverflowFits = fits && oneLine; continue; }
             const expected = hintState === 'pad' ? !hints.textContent.includes('S: settings') && !!hints.querySelector('.host-pad-hint')
               : hints.textContent.includes('S: settings') && hints.textContent.includes(hintState === 'keyboard' ? 'L: leave' : 'J: join from this keyboard');
             const leader = [...lobby.querySelectorAll('.nickname')].some(node=>node.textContent==='WWWWWWWWWWWW');
             window.__settingsBounds.push(fits && oneLine && expected && leader && parseFloat(getComputedStyle(hints).fontSize)===34 && lobby.querySelectorAll('.seat[data-empty="false"]').length===8);
             window.__settingsClearance.push({width, hintState, countRight:count.right, contentRight:header.getBoundingClientRect().right});
           }
+          if (hintState === 'pad-overflow') settingsHintCopy.remove();
         }
         key('l','KeyL'); await settle();
         pads = []; window.dispatchEvent(new Event('gamepaddisconnected')); await settle();
@@ -318,6 +325,7 @@ it('PLAT-024 / CTRL-009 keeps board 3 controls absent through 24 phone updates a
     }
     // Two TV sizes × three hint states (no pad; pad without a keyboard seat; keyboard seat).
     expect(await page.evaluate('window.__settingsBounds')).toEqual(Array.from({ length: 6 }, () => true));
+    expect(await page.evaluate('window.__settingsOverflowFits')).toBe(false);
     expect(await page.evaluate('window.__settingsKeys')).toBe(true);
     for (const flag of ['__settingsFocus', '__settingsPortal', '__closedSettings']) expect(await page.evaluate(flag => Reflect.get(window, flag) === true, flag), flag).toBe(true);
   } finally { await browser.close(); }

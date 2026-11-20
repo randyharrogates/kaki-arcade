@@ -24,6 +24,8 @@
 .settings-preview p { color: var(--ka-panel-secondary); }
 .settings-preview p, .settings-meter { font-size: var(--ka-type-21); }
 
- .settings-hint { cursor: pointer; }
+.settings-hint { cursor: pointer; }
 .settings-hint[aria-disabled="true"] { pointer-events: none; color: var(--ka-secondary); }
 .settings-hint:hover { outline: var(--ka-panel-edge); }
+/* The lobby board takes focus when Settings closes; it is not a control, so no ring. */
+.lobby:focus { outline: none; }

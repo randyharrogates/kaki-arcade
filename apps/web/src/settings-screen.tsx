@@ -34,7 +34,7 @@ export function SettingsScreen({ sound, remote, authorised, present, triggerTarg
     // (pick a game) works at once; the S key reopens Settings.
     } else if (wasOpen.current) {
       // The parent publishes the declarative background unlock in this commit.
-      requestAnimationFrame(() => { if (!remote.isOpen()) document.querySelector<HTMLElement>('.lobby:not([inert])')?.focus(); });
+      requestAnimationFrame(() => { if (!remote.isOpen()) document.querySelector<HTMLElement>('.host-shell > .overlap > .incoming > .lobby:not([inert])')?.focus(); });
     }
     wasOpen.current = open && authorised && triggerVisible;
   }, [open, authorised, triggerVisible]);

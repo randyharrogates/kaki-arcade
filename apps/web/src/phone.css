@@ -215,4 +215,4 @@
 
 /* Keep growing lobby copy reachable inside the bounded crossfade layer. */
 .phone-lobby[data-players="true"] > .phone-message { min-height: 0; max-height: 100%; overflow-y: auto; touch-action: pan-y; }
- .phone-lobby[data-players="true"] > .phone-message > * { flex-shrink: 0; }
+.phone-lobby[data-players="true"] > .phone-message > * { flex-shrink: 0; }

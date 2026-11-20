@@ -19,6 +19,7 @@ export function hostKeyboard(input: {
   const sampled = new Set<string>();
   const clear = (): void => { held.clear(); latched.clear(); };
   let focusPause = false;
+  let previousPicker = input.state().picker;
   let focused: HTMLElement | undefined;
   let label: string | null = null;
   const focus = (node: HTMLElement | undefined): void => {
@@ -42,12 +43,12 @@ export function hostKeyboard(input: {
     clear,
     visibility: (hidden: boolean): void => { if (hidden) clear(); },
     rendered(): void {
+      const picker = input.state().picker;
+      if (picker !== previousPicker) { focused = undefined; label = null; }
+      previousPicker = picker;
       if (settingsActive()) return;
       const nodes = input.controls();
       const active = input.active();
-      // Lobby Enter is a shortcut after a screen change; do not resurrect an old
-      // Remove button when its replacement mounts in a new crossfade layer.
-      if (input.state().picker === 'lobby' && focused && !focused.isConnected) { focused = undefined; label = null; }
       if (nodes.includes(active as HTMLElement)) {
         focused = active as HTMLElement; label = focused.textContent;
       } else if (focused && !nodes.includes(focused) && label !== null &&

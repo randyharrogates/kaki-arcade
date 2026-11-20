@@ -68,10 +68,10 @@ export function Seat({ seat, index, remove, localSeat }: { seat: LobbyView['seat
     </Overlap>
   </li>;
 }
-/** A reload that will restore a saved room says so from the first frame. */
 function canOpenSettings(pairing: LobbyView['pairing'], room: RoomState): boolean {
   return !['creating', 'restoring', 'closed-room'].includes(pairing) && room.players.some(p => p.seat === room.leader && p.disconnectedAt === null);
 }
+/** A reload that will restore a saved room says so from the first frame. */
 function hasSavedRoom(): boolean {
   try { return window.sessionStorage.getItem(HOST_STORAGE_KEY) !== null; } catch { return false; }
 }
@@ -213,7 +213,7 @@ export function HostLobby() {
     <div class="announcements" aria-live="polite" aria-atomic="true">{announcement.current}</div>
     <ol class="seats" data-wrap={view.seats.some(seat => seat.connection === 'Scan to join' || seat.connection === 'Seat held')} aria-label="Player seats">{view.seats.map((seat, index) => <Seat key={seat.number} localSeat={room.players.find(isLocalSeat)?.seat} seat={seat} remove={() => { host.current?.removePlayer(seat.number); }} index={changedSeats > 1 ? index : 0}/>)}</ol>
   </main>;
-  return <>{room.phase === 'lobby' && picker.screen === 'lobby' && <SettingsScreen key={room.leader} triggerTarget={settingsTarget} triggerVisible={!['creating', 'restoring', 'closed-room'].includes(view.pairing)} present={presentSettings} sound={audio.sound} remote={remote} authorised={room.players.some(p => p.seat === room.leader && p.disconnectedAt === null)}/>}<div class="room-code-lock" inert={settingsOpen}><RoomCode displays={displays} codeGroups={view.codeGroups} joinLink={view.joinLink} playing={room.phase === 'playing' || room.phase === 'paused'}/></div><RejoinNotice notice={rejoinNotice}/><SessionSurface sound={audio.sound} displays={displays} room={room} picker={picker} lobby={lobby} teamSetup={teamSetup} localDevice={localDevice} command={(action, value) => { host.current?.keyboard(action, value); }}
+  return <>{room.phase === 'lobby' && picker.screen === 'lobby' && <SettingsScreen key={room.leader} triggerTarget={settingsTarget} triggerVisible={settingsAvailable} present={presentSettings} sound={audio.sound} remote={remote} authorised={settingsAvailable}/>}<div class="room-code-lock" inert={settingsOpen}><RoomCode displays={displays} codeGroups={view.codeGroups} joinLink={view.joinLink} playing={room.phase === 'playing' || room.phase === 'paused'}/></div><RejoinNotice notice={rejoinNotice}/><SessionSurface sound={audio.sound} displays={displays} room={room} picker={picker} lobby={lobby} teamSetup={teamSetup} localDevice={localDevice} command={(action, value) => { host.current?.keyboard(action, value); }}
     startTeams={() => { host.current?.keyboard('teams-start'); }}
     back={() => { host.current?.returnToPicker(); }} again={() => { host.current?.playAgain(); }} continued={() => { host.current?.continueResults(); }}/>
     <SessionPausePanel displays={displays} codeGroups={view.codeGroups} joinLink={view.joinLink} sound={audio.sound} paused={room.phase === 'paused'} resume={() => { host.current?.keyboard('resume'); }} quit={() => { host.current?.keyboard('quit'); }}/></>;

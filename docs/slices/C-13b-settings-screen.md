@@ -466,3 +466,38 @@ VITEST_MAX_WORKERS=2 / PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false:
 DOM/browser tests were not run. No visual pass or measured red/green geometry
 result is claimed. The pad-state old-markup failure is established by its visible
 S hint contradicting the new assertion, not by executing a browser test.
+
+## Round 6e — re-review (PLAT-006, PLAT-024, CTRL-009; D-322)
+
+- Keyboard restoration now clears its remembered control only when the picker
+  screen changes. Lobby updates still restore replaced controls by label. The
+  unit fixture publishes picker: lobby; the 24-update regression and separate
+  Remove replacement / picker-to-lobby Enter regressions pass.
+- DOM geometry coverage inserts a cloned S hint into the pad row in the fixture
+  only. At 1920 the shared one-line/clearance predicate must return false; the
+  six normal geometry entries must still pass. No product flag or prop added.
+- The lobby focus outline is suppressed. Settings close targets only the direct
+  lobby in the incoming host shell layer. The Settings DOM fixture puts an
+  outgoing lobby before it to cover the selector regression.
+- Removed both stray CSS spaces, restored the saved-room comment to hasSavedRoom,
+  and fed Settings trigger visibility and authority from settingsAvailable, the
+  result of canOpenSettings.
+
+### Checks
+
+Run one at a time with VITEST_MAX_WORKERS=2 and
+PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false, each wrapped in a 900-second timeout:
+
+1. Vitest apps/web and packages/platform: 119 files passed; 1,768 tests passed,
+   one skipped (80.44 s). Excluded all *.dom.test.ts, *browser*.test.* and the
+   Playwright-importing layout-fixtures.test.ts / team-polish.test.ts suites.
+2. pnpm exec tsc -b tsconfig.build.json: passed.
+3. ESLint on all six changed TS/TSX files: passed with zero warnings. CSS is
+   covered by design lint.
+4. Design lint: passed, 619 files scanned.
+
+Close-out: requested fixes and tests written. DOM/browser tests were not run;
+no executed geometry failure or visual pass is claimed. No installs, network,
+commits, trackers, contracts or lockfile changes.
+Requests: integrator to run the DOM regressions, including the forced pad-row
+negative geometry assertion, and inspect batch UAT.

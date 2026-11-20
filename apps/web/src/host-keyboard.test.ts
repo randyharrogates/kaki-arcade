@@ -71,16 +71,18 @@ import type { RoomState } from '@kaki/platform';
 
 function keyboardFixture() {
   let phase: RoomState['phase'] = 'playing';
+  let picker = 'lobby';
   let active: HTMLElement | null = null;
   let nodes: HTMLElement[] = [];
   const commands: string[] = [];
   const keyboard = hostKeyboard({
-    state: () => ({ phase, teams: false, localSeat: true }), controls: () => nodes, active: () => active,
+    state: () => ({ phase, picker, teams: false, localSeat: true }), controls: () => nodes, active: () => active,
     join() { /* fixture */ }, leave() { /* fixture */ },
     command(action) { commands.push(action); if (action === 'pause') phase = 'paused'; },
   });
   return {
     keyboard, commands,
+    picker(value: string) { picker = value; },
     phase(value: RoomState['phase']) { phase = value; },
     render(labels: string[]) {
       active = null; // Removing the focused DOM node returns focus to the document.
@@ -157,6 +159,26 @@ it('PLAT-024 restores a replaced control by label before the next arrow', () => 
   }
   f.key('ArrowRight');
   expect(f.focused()).toBe('Start');
+});
+
+it('PLAT-024 picker-to-lobby clears old control focus so Enter picks a game', () => {
+  const f = keyboardFixture();
+  f.phase('lobby');
+  f.render(['Remove']);
+  f.focus('Remove');
+  f.picker('picker'); f.render(['Select']);
+  f.picker('lobby'); f.render(['Remove']);
+  expect(f.focused()).toBeUndefined();
+  f.key('Enter');
+  expect(f.commands).toEqual(['open']);
+});
+
+it('PLAT-024 lobby updates restore a replaced Remove control by label', () => {
+  const f = keyboardFixture();
+  f.phase('lobby'); f.render(['Remove']); f.focus('Remove');
+  f.render(['Remove']);
+  expect(f.focused()).toBe('Remove');
+  expect(f.focusedIsCurrent()).toBe(true);
 });
 
 it('PLAT-024 remembers explicit focus before replacement and preserves a user-selected control', () => {
