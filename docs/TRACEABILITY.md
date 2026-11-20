@@ -3,7 +3,7 @@
 Every requirement, its state, and the proof. This is the tracker PRD NN-7 requires. It is
 checked by `python3 tools/trace_check.py`, which runs inside `pnpm verify`.
 
-**Status values:** `not started` · `in progress` · `partial` (say what is missing in STATUS.md) ·
+**Status values:** `not started` · `in progress` · `merged, UAT pending` (code merged and reviewed; waiting for the batch UAT, D-318) · `partial` (say what is missing in STATUS.md) ·
 `done` · `later` (designed for, not built in v1) · `not met` (tested and failed; needs a decision).
 
 A row is `done` only with code paths, an automated test, UAT evidence Claude has looked at, and a
