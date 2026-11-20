@@ -71,8 +71,9 @@ it('RZ-015 seeded selection avoids recent ids, falls back oldest first and never
   const bank = (await import('virtual:rabakz-bank')).default;
   const all = bank.files.flatMap(file => ((JSON.parse(file.text) as { questions?: { id: string }[] }).questions ?? []).map(q => q.id));
   const fallback = (await select(all)).map(q => q.id);
-  expect(fallback.filter(id => id.startsWith('pic-'))).toHaveLength(2);
-  expect(new Set(fallback.filter(id => !id.startsWith('pic-')))).toEqual(new Set(all.filter(id => !id.startsWith('pic-')).slice(0, 8)));
+  // D-320 (amended): the picture minimum takes fresh pictures only, so a fully seen pool
+  // has no picture quota and falls back to the oldest ids first (RZ-015).
+  expect(new Set(fallback)).toEqual(new Set(all.slice(0, 10)));
   expect(new Set(fallback).size).toBe(10);
 });
 
