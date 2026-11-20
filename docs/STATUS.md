@@ -57,6 +57,7 @@ bullet per feature; the detail is in `docs/slices/`, `CHANGELOG.md` and `DECISIO
   C-06, C-10, F-02, F-02b, F-04; D-070, D-095).
 
 ### Phone controller
+- Phone pages keep the screen's height after a rotation, a rejoin or a new page, and the leader's Results controls all fit in short landscape, 55 px or taller (C-30).
 - Join page: code typed, pasted or from the link, a name, then the lobby with seat, colour, leader
   mark, Change name and Leave, and a screen for every failure; eight phones seat in under half a
   second each (C-08; D-095).
@@ -236,8 +237,7 @@ None run yet (`UAT.md` §5).
   cannot change settings (OQ-042). Totals kept across reloads are shown on no screen (OQ-044).
 - Privacy limiter wording (OQ-030) and how the adapted bank is offered (OQ-045) are open; serving
   the questions file on production hosting is unproven (X-06).
-- The Results Play again / Continue still carries a cross, and the leader's third Results button is
-  clipped at 844 × 390 (OQ-056, C-30).
+- The Results Play again / Continue still carries a cross (OQ-056).
 - A tap made just before a pause ends can still land as play restarts (F-03).
 
 **Ali Bomb**

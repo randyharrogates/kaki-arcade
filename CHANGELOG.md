@@ -2,6 +2,11 @@
 
 Newest first. One entry per closed slice, naming the requirement IDs.
 
+## 2026-11-20 — C-30: phone Results fit and page height
+- PLAT-022, CTRL-005: the leader's Results shows Teams, Play again and Back to game picker in full at 667 × 375, 844 × 390 and 932 × 430, every target 55 px or more; tighter spacing applies to the leader only.
+- Every phone page measures its height again on rotation, rejoin and when a new page mounts, so it no longer stays at the old landscape height (seen in 2 of 6 rotations on main).
+- A regression test fails on the old code and passes on the fix (`uat/evidence/C-30-phone-results-fit/round6-proof/`); R-19 UAT `c30-round3` at 844 × 390.
+
 ## 2026-11-20 — F-11: shared UAT helpers
 - NFR-TEST, D-313: `tools/uat` helpers for waiting with the paused clock, pressing until a control shows pressed, readying every phone, opening a genuinely new room, and settling animations; REPORT.md counts every press and flags retries, click timeouts and steps that needed no press; room creation keeps console, request and WebSocket diagnostics; nested steps keep the outer step's state and expected errors.
 - T-10, R-19 and K-10 use them. K-10 now leaves the phone's game fullscreen before resizing (fullscreen since K-12 broke it).
