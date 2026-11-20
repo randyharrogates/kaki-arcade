@@ -2035,7 +2035,7 @@ Randy also asked that the work outside Tabao Rush goes first.
 
 **D-320 · 2026-11-20 · Claude (D-316 standing rule)** (RZ-002, RZ-021, RZ-024, RZ-025; R-13 review 1) — Three rulings on Rabakz picture questions:
 - **Credits:** the photo credit shows on the TV only from the reveal on, and in full on /credits. Shown during the question, one credit gave its answer away ("Getfunky Paris" under the Eiffel Tower).
-- **At least two pictures per match:** a match includes at least two picture questions whenever its filters leave two in the bank, spread through the match and never first. Without this, most 10-question matches drew none, so RZ-002's two mixed types was rarely met.
+- **At least two pictures per match:** a match includes at least two picture questions whenever its filters leave two in the bank, spread through the match and never first. The two come from pictures the room has not seen recently; RZ-015 wins. When fewer than two fresh pictures remain, the match has fewer. Without this, most 10-question matches drew none, so RZ-002's two mixed types was rarely met.
 - **Grades:** pictures are regraded honestly to medium and hard where they are specialised or easily confused. 73 of 74 were easy, so Hard matches had almost no pictures.
 
 **D-321 · 2026-11-20 · Claude (D-316 standing rule)** (PLAT-034, PLAT-035; C-29d) — The pause veil over a paused game is #2B2118 at 0.3, not board c's 0.92 as Randy chose it, so the paused game shows through. It gets its own scrim tokens in packages/ui. The room-code chip hides while the waiting panel shows the code large. If Randy prefers the darker veil, it is one token change.
