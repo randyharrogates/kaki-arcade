@@ -90,8 +90,11 @@ export default async function tutorial(h) {
       if ((ended && await ended()) || await holding() === wantHolding) return true;
       if (presses >= 5) throw new Error(`Dropped taps: ${id} ${what} not done after ${String(presses)} cross presses`);
       await hold(phone, 'cross', 89); presses++;
+      // Cross toggles pick up and put down: give the TV time to apply this press before judging it,
+      // or a second press undoes the first.
+      for (let wait = 0; wait < 15 && !(ended && await ended()) && await holding() !== wantHolding; wait++) await h.host.waitForTimeout(100);
       return false;
-    }, { label: `${id} ${what}`, timeoutMs: 20000 });
+    }, { label: `${id} ${what}`, timeoutMs: 30000 });
   }
   /** @param {boolean} reduced */
   async function moveLesson(reduced) {
