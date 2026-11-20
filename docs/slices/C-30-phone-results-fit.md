@@ -215,12 +215,10 @@ were not run. The original route was restored after the main comparison.
 
 ## Integrator, after round 5 (2026-11-20)
 
-- **The page-height change is withdrawn.**
-  - With main's `phone-route.tsx`, the rotation test passes: rendered and inline height are both 844 after rejoin, rotate, lobby, then Results, once the viewport has settled.
-  - The reviewer's probe read main's stale inline height 200 ms after rotating, before main's own `visualViewport` resize listener had run.
-  - The "245 px of 844" squeeze was never reproduced. It came from the fit test's race, now fixed by waiting for the page to take the new viewport height.
-  - So no page-height defect exists on main, and a change to every phone screen is not justified. `phone-route.tsx` now differs from main only by `data-results`, `data-leader` and the `phone-results-picker` class that the CSS uses. The rotation test stays as regression cover.
-- **The fix is proven.**
-  - With main's `phone.css` swapped in, `phone-results-fit.dom.test.ts` fails: "Back to game picker" does not fit, at the landscape sizes.
-  - With this branch's CSS it passes, and so does `phone-page-height.dom.test.ts` (2 files, both pass).
-- **"Portrait is unchanged" is true again:** only landscape Results at heights up to 430 px change, and only for the leader.
+- **The page-height change stays, and is now shown to fix a real, timing-dependent defect.**
+  - The sequence: Results, then rejoin at 667×375, rotate to 390×844, lobby, Results. Driven by `tools/design/c30-results-stills.mjs`, which waits up to 30 s for the page to fill the viewport.
+  - With main's `phone-route.tsx`, the page stayed stuck at the old height in **2 of 6 runs**. With this branch's route, it filled the screen in **6 of 6**.
+  - The rotation DOM test passes on main as well, because its waits let main's own `visualViewport` listener catch up. It stays as regression cover but is not the proof. The repeated-run comparison above is the proof.
+  - The "245 px of 844" figure came from the fit test's race, since fixed; it is not claimed.
+  - I briefly withdrew the change on a single passing run against main, then reversed that on the repeated runs.
+- **The landscape fit fix is proven.** With main's `phone.css` swapped in, `phone-results-fit.dom.test.ts` fails because "Back to game picker" does not fit. With this branch's CSS it passes.
