@@ -9,7 +9,7 @@ import { nameText, displayName, labelOrigin } from './text';
 import { createItemModels, itemDrawCap } from './item-model';
 import { createCookPicker } from './cook-picker';
 import { ViewModel, colourFor, tintFor } from './view-model';
-import { createPanels } from './panels';
+import { CARD_LAYOUT, createPanels } from './panels';
 // Registers renderer.prepare (PixiJS 8 adds it only through this extension), used to upload every texture before play.
 import 'pixi.js/prepare';
 import { Application, Container, Sprite, Texture } from 'pixi.js';
@@ -34,6 +34,8 @@ export function uploadedTextureBytes(textures: readonly Texture[]): number {
 }
 export interface Options extends ContentBoundsProps { localLeader?: boolean; view: unknown; width: number; height: number; detail?: 'full' | 'half'; heads?: Readonly<Record<string,string>> }
 interface Node { depth:number; sprite: Sprite; x: number; y: number; oldX: number; oldY: number; controlled: boolean; baseScale:number }
+/** Wall height in world units, as baked by tools/blender/levels.py; walls rise above the floor box. */
+const WALL_Z = 1.2;
 /** A single WebGL sprite scene. UI text is rasterised only at publication, never in RAF. */
 export async function createScreen(root: HTMLElement, initial: Options, cancelled: () => boolean) {
   await Promise.all([document.fonts.load(`34px ${fontStack.body}`, 'Time Score Stars Tips 0123456789 ★☆'),document.fonts.load(`bold 34px ${fontStack.body}`),document.fonts.load(`55px ${fontStack.display}`, 'Time Score Stars Tips 0123456789 ★☆'),document.fonts.ready]);
@@ -56,7 +58,7 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
   const pool = new FixedPool<Node>(8 * 5 + ITEM_CAP * (ITEM_DRAW_CAP+1) + stationCapacity, () => {
     const sprite = new Sprite(); return { depth:0, sprite, x: 0, y: 0, oldX: 0, oldY: 0, controlled: false, baseScale:1 };
   });
-  const panels=createPanels(stage,assets,Math.max(1,stationCapacity));
+  const panels=createPanels(stage,assets,Math.max(1,stationCapacity),[...new Map([TUTORIAL_LEVEL,ROUND_LEVEL,(initial.view as View).level].map(level=>[level.id,level])).values()]);
   const itemModels=createItemModels(assets,ITEM_DRAW_CAP,pool);
   const cookClips=new Map<string,Animation>(),maskNames=new Map<string,string>();
   for(const [name,clip] of assets.animations)if(name.startsWith('tabao-rush-cook-body:')){cookClips.set(clip.action,clip);if(!clip.action.endsWith('-mask'))maskNames.set(clip.action,clip.action+'-mask');}
@@ -69,6 +71,7 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
   let viewportWidth=-1,viewportHeight=-1;
   let backgroundTexture: Texture | undefined;
   const kitchenTextures = new Map<string, Texture>();
+  const generatedKitchens = new Set<Texture>();
   let stageFrom = 0, stageTo = 0, stageAt = 0;
   const distances=new Float64Array(8),poseStart=new Float64Array(8),poseActions=Array<string>(8).fill('idle');
   const vm=new ViewModel(pool.entries.length);
@@ -93,7 +96,7 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
     ctx.fillStyle = THEMES.console.background.colour; ctx.fillRect(0,0,1920,1080);
     const paints=THEMES.console.background.treatment.paints;for(let y=0;y<1080;y+=89)for(let x=0;x<1920;x+=89){for(let i=0;i<paints.length;i++){ctx.fillStyle=paints[i] ?? THEMES.console.background.colour;ctx.beginPath();ctx.arc(x+89*(i+1)/(paints.length+1),y+89*(i%2?0.62:0.3),5,0,Math.PI*2);ctx.fill();}}
     ctx.fillStyle = theme.panel.ink; ctx.font = `${String(tvType.label)}px ${fontStack.body}`;
-    ctx.fillText('A-06 geometry placeholder · A-05 station placeholders · A-11 step-icon placeholders',55,55);
+    ctx.fillText('A-11 step-icon placeholders',55,55);
     root.style.backgroundImage=`url(${canvas.toDataURL()})`;
     backgroundTexture = Texture.from(canvas); backdrop.texture = backgroundTexture;
   }
@@ -186,6 +189,10 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
     const kitchenTexture = kitchenTextures.get(view.level.id);
     if (!kitchenTexture) throw new Error('Kitchen was not prepared before ready');
     background.texture = kitchenTexture;
+    const baked = assets.levelBackgrounds?.[view.level.id];
+    background.scale.set(baked ? assets.divisor : 1);
+    const packed = baked ? assets.frames.get(baked.set) : undefined;
+    background.position.set(packed?.frame.trim[0] ?? 0, packed?.frame.trim[1] ?? 0);
     for(let i=0;i<view.cooks.length;i++) {
       const cook=view.cooks[i]; if(!cook) continue;
       const direction=DIRECTIONS[cook.facing];
@@ -248,7 +255,16 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
   root.style.height="100%";
   drawBackground();
   for (const level of [TUTORIAL_LEVEL, ROUND_LEVEL, view.level]) {
-    if (!kitchenTextures.has(level.id)) kitchenTextures.set(level.id, drawKitchen(level));
+    if (kitchenTextures.has(level.id)) continue;
+    const baked = assets.levelBackgrounds?.[level.id];
+    if (baked) {
+      const packed = assets.frames.get(baked.set);
+      if (!packed) throw new Error('Baked kitchen frame unavailable');
+      kitchenTextures.set(level.id, packed.texture);
+    } else {
+      const texture = drawKitchen(level);
+      kitchenTextures.set(level.id, texture); generatedKitchens.add(texture);
+    }
   }
   update(initial);
   const uploaded = [...Array.from(assets.frames.values(), packed => packed.texture),...panels.textures,...kitchenTextures.values(),...(backgroundTexture ? [backgroundTexture] : [])];
@@ -258,10 +274,13 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
   await app.renderer.prepare.upload(uploaded);
   app.render(); // upload and draw every active texture before readiness
   frame=requestAnimationFrame(render);
-  // PLAT-034: read-only content bounds for the production room chip. No frame work.
+  // PLAT-034: read-only content bounds for the production room chip. No frame work. The kitchen box starts at
+  // the baked wall tops; on level 1 every corner is then taken and the chip uses its compact fallback (D-332).
   const measureContent = () => wokContentBounds(root, innerWidth, innerHeight, () => rasterContentBounds(stage.children, background,
-    { x: worldX(0), y: worldY(0), width: view.level.width*TILE, height: view.level.height*TILE*DEPTH }));
+    { x: worldX(0)+stage.position.x, y: projectY(0,view.level.height,WALL_Z), width: view.level.width*TILE, height: worldY(view.level.height)-projectY(0,view.level.height,WALL_Z) }, panels.labels.map(label=>label.sprite)).concat(
+    // The first order card arrives after the chip has placed itself; keep its slot clear during play.
+    view.phase === 'tutorial' ? [] : [{ x: CARD_LAYOUT.x, y: CARD_LAYOUT.y, width: CARD_LAYOUT.width, height: CARD_LAYOUT.height }]));
   boundsReady = true;
   currentBounds?.(measureContent);
-  return { update, destroy() { currentBounds?.(null); destroyed=true; cancelAnimationFrame(frame); app.destroy(true,{children:true}); panels.destroy(); picker.destroy(); tutorial.destroy(); kitchenTextures.forEach(texture => { texture.destroy(true); }); backgroundTexture?.destroy(true); assets.destroy(); }, capacity: pool.entries.length };
+  return { update, destroy() { currentBounds?.(null); destroyed=true; cancelAnimationFrame(frame); app.destroy(true,{children:true}); panels.destroy(); picker.destroy(); tutorial.destroy(); generatedKitchens.forEach(texture => { texture.destroy(true); }); backgroundTexture?.destroy(true); assets.destroy(); }, capacity: pool.entries.length };
 }

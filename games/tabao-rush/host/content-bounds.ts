@@ -18,8 +18,8 @@ export function wokContentBounds(root: ParentNode, width: number, height: number
 }
 
 /** Raster bounds remain in board coordinates, including the full floor and diagnostic line. */
-export function rasterContentBounds<T extends { visible: boolean; alpha: number; getBounds(): ContentBox }>(children: readonly T[], background: T, floor: ContentBox): ContentBox[] {
-  const boxes = children.filter(child => child !== background && child.visible && child.alpha > 0).map(child => {
+export function rasterContentBounds<T extends { visible: boolean; alpha: number; getBounds(): ContentBox }>(children: readonly T[], background: T, floor: ContentBox, plaques: readonly T[] = []): ContentBox[] {
+  const boxes = children.filter(child => child !== background && !plaques.includes(child) && child.visible && child.alpha > 0).map(child => {
     const b = child.getBounds(); return { x: b.x, y: b.y, width: b.width, height: b.height };
   });
   boxes.push(floor);
