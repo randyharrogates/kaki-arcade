@@ -13,7 +13,7 @@ it('RZ-031 PLAT-022 shared status type, success-only pulse and reduced motion', 
       import {ControllerShell,LayoutEngine} from '${path('../../../packages/controller-kit/src/index.ts')}';
       let revision=0;
       window.draw = (titles,scoreboard=false) => { revision++; return render(h(ControllerShell,{seat:1,name:'Player',link:'connected',theme:'rabakz'},
-        h(LayoutEngine,{layout:{revision,controls:scoreboard?[{kind:'options',id:'continue',audience:'leader',options:[{id:'next',label:'Continue'}]}]:[]},isLeader:true,privateView:{revision,blocks:scoreboard?[{kind:'stat',label:'Place',value:'=1st'},{kind:'text',tone:'body',text:'Blue team'},{kind:'stat',label:'Score',value:100}]:titles.map(text=>({kind:'text',tone:'title',text}))},
+        h(LayoutEngine,{layout:{revision,controls:scoreboard?[{kind:'options',id:'continue',audience:'leader',options:[{id:'next',label:'Continue'}]}]:[]},isLeader:true,privateView:{revision,blocks:scoreboard?[{kind:'stat',label:'Place',value:'=1st'},{kind:'text',tone:'body',text:'Blue team'},{kind:'stat',label:'Team score',value:100},{kind:'text',tone:'note',text:'Your points 40'}]:titles.map(text=>({kind:'text',tone:'title',text}))},
         area:{width:innerWidth,height:innerHeight-68},viewport:{width:innerWidth,height:innerHeight},onOutput:()=>{}})),document.body); };` : undefined,
   }]});
   const output = Array.isArray(built) ? built[0] : built;

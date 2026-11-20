@@ -38,3 +38,9 @@ is produced in this round. Review and integration remain with the lead.
 ## Requests
 
 None.
+
+## Review 1 (integrator)
+
+- The private-view revision is a content hash. Platform code and apps/web compare view revisions only for equality, and the wire re-mints them per connection, so no code depends on their order. The hash runs on every step for each seat during the scoreboard phase: at most 480 calls a second, each about a microsecond (an estimate). It sits outside `step`, so PERF-040 is unaffected, and it is not render-loop work under PERFORMANCE.md §2. It is kept.
+- `apps/web/src/rabakz-phone-polish.dom.test.ts` now draws the team scoreboard's real four-block shape ("Team score" and "Your points"), so the 667 × 375 fit check covers it.
+- For the batch UAT (D-318): a team leader's phone on the scoreboard and end screens, landscape and portrait, showing the header badge, four blocks and Continue, with nothing clipped.
