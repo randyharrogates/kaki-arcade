@@ -15,8 +15,8 @@ PLAT-025 and RZ-012 (D-216). RZ-012 is the team presentation requirement for all
 - `apps/web/src/phone-route.tsx` passes the generic badge to `ControllerShell`; the shell uses
   its colour token and text without game or team knowledge. Phone chips use bold ink at 21 px
   on a 34 px pill; TV chips use 34 px on a 55 px pill.
-- `host/TeamChip.tsx`, `Screen.tsx` and `screen.css` render red-left/blue-right Answered groups,
-  headed by chips and current team totals. Player rows carry colour bars in question, lock-out
+- `host/TeamChip.tsx`, `Screen.tsx` and `screen.css` render each team's half of footer C (D-283),
+  headed by chips and current team totals; team question mode has no separate Answered band (Round 8). Player rows carry colour bars in question, lock-out
   and reveal. The reveal uses one body-leading outcome line in a 55 px band (Round 9). Scoreboard team panels share the chip.
 - `host/view-model.ts` retains R-18's outcome and optional streak/bonus fitting, reserving chip
   padding, text width, gaps and the team award. Awards use the once-per-team maximum, including
@@ -46,7 +46,7 @@ The platform validation test covers that badge.
 ## UAT script and planned evidence
 
 `uat/slices/R-15-team-chips.mjs` pairs eight phones in team mode. It captures the question on TV
-and every phone, one locked-out phone per team, the split Answered row at the normal viewport
+and every phone, one locked-out phone per team, the split team footer at the normal viewport
 and 1280 × 720, the first award, a forced third consecutive win (150 with Streak 3) and the
 scoreboard. Distinct wrong options keep the second wrong press available after the first lock-out.
 
