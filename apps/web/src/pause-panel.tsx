@@ -1,7 +1,7 @@
 import type { sessionDisplayStore } from './session-display';
 import { useSoundRunning } from './sound-state';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
-import { duration, exitDuration, easing, reducedMotion, POPOVER_START_SCALE, TAKEN_OPACITY } from '@kaki/ui';
+import { duration, exitDuration, easing, reducedMotion, POPOVER_START_SCALE, PAUSE_SCRIM_OPACITY } from '@kaki/ui';
 import type { Sound, SoundChannel } from '@kaki/platform';
 import { confirmationTone } from '@kaki/platform';
 import { stepLevel } from './pause-level';
@@ -45,7 +45,7 @@ export function PausePanel({ paused, resume, quit, sound, waiting, codeGroups = 
   useLayoutEffect(() => {
     const element = surface.current;
     if (!element || !visible) { veilOpacity.current = 0; return; }
-    const target = paused && isWaiting ? TAKEN_OPACITY : 0;
+    const target = paused && isWaiting ? PAUSE_SCRIM_OPACITY : 0;
     if (reducedMotion()) { veilOpacity.current = target; return; }
     if (veilOpacity.current === target) return;
     const animation = element.animate([{ opacity: veilOpacity.current }, { opacity: target }], {

@@ -7,13 +7,16 @@ it('PLAT-034 production chip stays inside TV safe margins in the DOM at both siz
   const path = (name: string) => fileURLToPath(new URL(name, import.meta.url));
   const entry = path('./c29d-fixture.tsx');
   const result = await build({ configFile: false, build: { write: false, lib: { entry, formats: ['es'] } }, plugins: [{ name: 'c29d-fixture', resolveId: id => id === entry ? id : undefined, load: id => id === entry ? `
-    import {h,render} from 'preact';
+    import {h,render,options} from 'preact';
     import {RoomCode} from '${path('./room-code.tsx')}';
-    let view={phase:'question',round:1}; let listener=()=>{};
-    const current=()=>({gameId:'rabakz',Screen:()=>null,view});
+    let view={phase:'question',round:1,tick:0}; let listener=()=>{}; let gameId='rabakz'; let waiting; let playing=true;
+    let renders=0; const beforeRender=options.__r; options.__r=vnode=>{beforeRender?.(vnode); if(vnode.type===RoomCode) renders++;};
+    Reflect.set(window,'chipRenders',()=>renders);
+    const current=()=>({gameId,waiting,Screen:()=>null,view});
     const displays={get:current,subscribe:next=>{listener=next;return ()=>{};}};
-    Reflect.set(window,'publishScreen',phase=>{view={...view,phase};listener(current());});
-    render(h(RoomCode,{displays,codeGroups:['ABCD','EFGH'],joinLink:'http://192.168.100.100:5105/play',playing:true}),document.body);
+    Reflect.set(window,'publishScreen',phase=>{view={...view,phase,tick:view.tick+1};listener(current());});
+    Reflect.set(window,'setChipState',state=>{gameId=state.gameId??gameId; playing=state.playing??playing; waiting=state.waiting; listener(current()); mount();});
+    const mount=()=>render(h(RoomCode,{displays,codeGroups:['ABCD','EFGH'],joinLink:'http://192.168.100.100:5105/play',playing}),document.body); mount();
   ` : undefined }] });
   const bundle = Array.isArray(result) ? result[0] : result;
   if (!bundle || !('output' in bundle)) throw Error('Missing bundle');
@@ -27,6 +30,12 @@ it('PLAT-034 production chip stays inside TV safe margins in the DOM at both siz
     if (!chunk) throw Error('Missing JS');
     await page.addScriptTag({ type: 'module', content: chunk.code });
     await page.locator('.room-code-chip').waitFor();
+    await page.waitForTimeout(700);
+    const before = await page.evaluate(() => (Reflect.get(window, 'chipRenders') as () => number)());
+    for (let i = 0; i < 100; i++) {
+      await page.evaluate(() => { (Reflect.get(window, 'publishScreen') as (phase: string) => void)('question'); });
+    }
+    expect(await page.evaluate(() => (Reflect.get(window, 'chipRenders') as () => number)()) - before).toBeLessThanOrEqual(1);
     for (const [width, height] of [[1920, 1080], [1280, 720]] as const) {
       await page.setViewportSize({ width, height });
       await page.evaluate(scale => { document.documentElement.style.setProperty('--screen-scale', String(scale)); }, width / 1920);
@@ -82,6 +91,16 @@ it('PLAT-034 production chip stays inside TV safe margins in the DOM at both siz
       expect(await active.evaluate(el => el === Reflect.get(window, 'chipBefore') && el.getAnimations().length === 0)).toBe(true);
     }
     expect(await page.evaluate(() => Reflect.get(window, 'outgoingAdded') as number)).toBe(0);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.evaluate(() => {
+      document.querySelectorAll('.rz-card-box').forEach(el => { el.remove(); });
+      (Reflect.get(window, 'publishScreen') as (phase: string) => void)('reduced');
+    });
+    await page.waitForTimeout(400);
+    expect(await active.getAttribute('data-corner')).toBe('top-right');
+    expect(await page.locator('[data-outgoing]').count()).toBe(0);
+    expect(await active.evaluate(el => el.getAnimations().length)).toBe(0);
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
     await page.evaluate(() => {
       document.querySelectorAll('.rz-card-box').forEach(el => { el.remove(); });
       for (const rect of [{ x: 360, y: 98, width: 1200, height: 728 }, { x: 55, y: 881, width: 1810, height: 144 }]) {
@@ -105,5 +124,19 @@ it('PLAT-034 production chip stays inside TV safe margins in the DOM at both siz
     expect(await active.getAttribute('data-corner')).toBe('top-right');
     expect(await active.getAttribute('data-compact')).toBe('true');
     expect(await active.getAttribute('data-fit')).toBe('fallback');
+    await page.evaluate(() => { (Reflect.get(window, 'setChipState') as (state: object) => void)({ playing: false }); });
+    expect(await page.locator('.room-code-chip').count()).toBe(0);
+    await page.evaluate(() => { (Reflect.get(window, 'setChipState') as (state: object) => void)({ playing: true, gameId: 'peek-poker' }); });
+    expect(await page.locator('.room-code-chip').count()).toBe(0);
+    expect(await page.locator('[data-outgoing]').count()).toBe(0);
+    await active.waitFor();
+    expect(await page.locator('[data-outgoing]').count()).toBe(0);
+    await page.evaluate(() => { (Reflect.get(window, 'setChipState') as (state: object) => void)({ waiting: { message: 'Waiting' } }); });
+    await page.waitForTimeout(300);
+    expect(await page.locator('.room-code-chip').count()).toBe(0);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.evaluate(() => { (Reflect.get(window, 'setChipState') as (state: object) => void)({}); });
+    await active.waitFor();
+    expect(await active.evaluate(el => el.getAnimations().length)).toBe(0);
   } finally { await browser.close(); }
 }, 60_000);

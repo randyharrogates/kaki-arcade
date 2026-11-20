@@ -20,11 +20,12 @@ Checks ran one at a time with `VITEST_MAX_WORKERS=2`, all under the 15-minute ca
 - `pnpm lint:design`: passed, 595 files scanned.
 - Focused check after conservative bounds normalisation: 2 chip test files, 6 tests passed.
 
-`git diff --check` passed. Conflict markers are removed from all five files, but Git still lists them as unmerged because the sandbox prevented staging. No fresh browser or performance evidence was generated.
+`git diff --check` passed. The conflicts were resolved and integrated; main is merged into the issue branch. No fresh browser or performance evidence was generated.
 
 ## Requests
 
-Integrator: run `apps/web/src/room-code.dom.test.ts`, `apps/web/src/rejoin-panel.dom.test.ts`, and `apps/web/src/pause-panel.dom.test.ts`; then `pnpm uat -- C-29-rejoin-seat --phones 3` with KAKI_PORT_WEB=5105, KAKI_PORT_SIGNAL=5106, KAKI_PORT_UAT=5107. Capture production chip placement across all game phases, including the merged Tabao tutorial, both TV sizes, corner changes and reduced motion. Inspect screenshots before accepting visual fit. No new UAT evidence exists yet. Staging was attempted but the sandbox denied creation of the shared Git directory index.lock; the integrator must stage the resolved files and production additions/deletions before committing the merge.
+Under D-318, the integrator runs production UAT and quiet-machine PERF-001 in the batch after merge. Include `apps/web/src/room-code.dom.test.ts`, `apps/web/src/rejoin-panel.dom.test.ts` and `apps/web/src/pause-panel.dom.test.ts` in browser validation. The production-chip and rejoin commands recorded below are batch inputs, not a separate pre-merge slice gate. Capture both TV sizes, game phases, corner changes, waiting and reduced motion; inspect every generated still/strip and complete REPORT.md before accepting visual fit. C1–C3 (interface deferral, veil decision and shared trackers) remain integrator work.
+
 
 ## Round 5
 
@@ -78,3 +79,21 @@ Inspect every generated still and strip and complete REPORT.md; the script has n
 PLAT-035: the veil previously existed only while waiting and animated only with panel visibility; waiting changes inside an open panel could neither enter nor exit correctly. Keep the pseudo-element generated at zero opacity, drive a separate token-based fade from paused/waiting state, and preserve displayed opacity when a fade reverses. Entrance uses `duration.base`/`easing.out`, exit uses `exitDuration('base')`, and reduced motion applies the CSS state without animation. The inline DOM fixture now toggles waiting independently; assertions cover both directions while the panel stays open, final opacity, reduced motion and browser-normalised token easing (the compact token string differs from `getTiming().easing`).
 
 Checks ran one at a time with `VITEST_MAX_WORKERS=2`: web unit tests excluding `*.dom.test.ts` and the two browser-launching files `layout-fixtures.test.ts`/`team-polish.test.ts`: **62 files, 634 tests passed**; `tsc -b tsconfig.build.json`: passed; ESLint on both changed TS/TSX files: passed with zero warnings after fixing a callback style error; design lint: passed, 595 files scanned. No browser or DOM tests, installs or commits. Integrator request: run the extended `rejoin-panel.dom.test.ts`.
+
+
+## Round 6
+
+PLAT-034, PLAT-035, PERF-001: re-review 2 findings 1–7 addressed. The chip subscribes only to game identity, Screen presence, screen key and waiting visibility; simulation-only publications do not update component state, and the join address is memoised. Game changes and leaving play clear placement, fallback, measurement and outgoing snapshots. Waiting hides the chip with the same fade timing as corner changes, immediately under reduced motion. Named pause scrim tokens retain warm ink at 0.3 independently of seat styling.
+
+Added eight selector fixtures/unit cases for Rabakz final/results/team totals, Ali Bomb results, cook-picker title/cards and tutorial rail/ring. DOM assertions cover 100 changing views, game restart without stale placement/clones, waiting visibility and a reduced-motion corner change with no outgoing node or animations. DOM tests are written but deliberately unrun; the integrator owns browser execution. C1–C3 remain integrator work. No network, installs or commits.
+
+### Round 6 checks
+
+All four checks ran sequentially with `VITEST_MAX_WORKERS=2`, each completing well within 15 minutes:
+
+1. Vitest on apps/web and packages/ui, excluding every `*.dom.test.ts` and browser-launching `layout-fixtures.test.ts`/`team-polish.test.ts`: **67 files, 710 tests passed** (8.79 seconds). An initial run caught stale generated token CSS; the typed generator and generated CSS/specimen were corrected before the passing run.
+2. `pnpm exec tsc -b tsconfig.build.json`: passed.
+3. ESLint on changed TypeScript/TSX files: passed, zero warnings.
+4. `pnpm lint:design`: passed, 600 files scanned.
+
+No DOM/browser, UAT or performance checks were run. No commits were made.
