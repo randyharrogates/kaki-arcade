@@ -54,7 +54,9 @@ export function PhonePage() {
     if (!page) return;
     const viewport = window.visualViewport;
     const resize = (): void => {
-      page.style.height = `${String(viewport?.height ?? window.innerHeight)}px`;
+      // CSS follows orientation immediately; only a shrunken visual viewport
+      // (keyboard/zoom) needs an additional cap. Never freeze the layout height.
+      page.style.setProperty('--phone-visual-height', `${String(Math.min(viewport?.height ?? window.innerHeight, window.innerHeight))}px`);
       if (document.activeElement instanceof HTMLInputElement) document.activeElement.closest('.phone-name-row')?.scrollIntoView({ block: 'nearest' });
     };
     resize();
@@ -96,7 +98,7 @@ export function PhonePage() {
   return <main ref={setPage} class="phone-page ka-surface" data-seated={view.seat !== null} data-setup={view.leader && view.teamSetup?.screen === 'choice' && picker?.screen === 'start'} data-theme={view.theme} data-results={results} data-leader={view.leader} aria-label="Phone lobby">
     <PhoneLive announcement={announcement}><span>{teamAnnouncement}</span></PhoneLive>
     {view.seat !== null && <header class="phone-id"><span class="phone-badge" style={{ backgroundColor: view.colour }}>{view.seat}</span><strong>{view.name}</strong><span class="phone-connection" role="img" aria-label={view.connected ? 'Connected' : 'Disconnected'} data-connected={view.connected}><Icon kind={view.connected ? 'good' : 'weak'}/><span aria-hidden="true">{view.connected ? 'Connected' : 'Disconnected'}{ownTeam === undefined ? '' : ` · on ${ownTeam === 0 ? 'Red' : 'Blue'}`}</span></span><button class="phone-leave ka-panel ka-pressable" onClick={() => { feedback(); phone.current?.leave(); }}>Leave</button></header>}
-    <Overlap fade identity={view.settings ? 'settings' : view.teamSetup?.screen === 'teams' ? 'teams' : results ? 'results' : picker && picker.screen !== 'lobby' ? 'picker' : view.renaming ? 'rename' : form ? 'form' : 'lobby'}>{view.connected && view.leader && view.settings ? <section class="phone-settings" aria-label="TV Settings">
+    <Overlap fade identity={view.settings ? 'settings' : view.teamSetup?.screen === 'teams' ? 'teams' : results ? 'results' : picker && picker.screen !== 'lobby' ? 'picker' : view.renaming ? 'rename' : form ? 'form' : 'lobby'}>{active => view.connected && view.leader && view.settings ? active && <section class="phone-settings" aria-label="TV Settings">
       <div class="phone-status" aria-live="polite"><h2>TV Settings</h2><strong>{['Detail level', 'Music', 'Effects'][view.settings.selected]}</strong><output>{view.settings.selected === 0 ? view.settings.detail : `${String(view.settings.selected === 1 ? view.settings.music : view.settings.effects)}%`}</output></div>
       <div class="phone-settings-controls">{([['previous', '↑ Previous'], ['next', '↓ Next'], ['lower', '−'], ['raise', '+'], ['close', 'Back']] as const).map(([action, label]) => <button class="ka-panel ka-pressable" aria-label={action === 'lower' ? 'Decrease' : action === 'raise' ? 'Increase' : label} onClick={() => { feedback(); phone.current?.consoleSettings(action); }}>{label}</button>)}</div>
     </section> : view.connected && view.teamSetup?.screen === 'teams' ? <PhoneTeams setup={view.teamSetup} seat={view.seat} leader={view.leader} send={(control, value) => { feedback(); phone.current?.teamInput(control, value); }}/> : view.connected && view.teamSetup?.screen === 'choice' && !results && picker?.screen === 'start' ? <GameSetup setup={view.teamSetup} leader={view.leader} leaderName={picker.leaderName ?? 'The leader'} change={(id, value) => { feedback(); phone.current?.settingInput(id, value); }} toggle={() => { feedback(); phone.current?.teamInput('teams-toggle'); }} start={() => { feedback(); phone.current?.pickerInput('start'); }} back={() => { feedback(); phone.current?.pickerInput('back'); }}/> : view.renaming ? <section class="phone-join ka-panel">

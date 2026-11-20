@@ -239,3 +239,24 @@ no matching ESLint configuration); design lint passed, **593 files scanned**.
 No browser or DOM tests ran, assertions were unchanged, and no commit was made.
 Requests: integrator to verify layout at all four sizes with the existing DOM
 assertions and inspect the result; no browser/layout pass is claimed here.
+
+Round 5c (PLAT-011 / PLAT-022 / DATA-002): removed the page's fixed inline
+visual-viewport pixel height. CSS now bounds the page by `100dvh`, with a live
+visual-viewport cap for keyboard/zoom, itself clamped to `innerHeight`. A retained
+portrait measurement can therefore no longer enlarge the landscape page beyond
+the current CSS viewport; the existing root ref and resize listeners remain.
+The Settings crossfade previously retained its five buttons in an inert outgoing
+layer until animation completion. Its active-layer callback now renders Settings
+only in the incoming layer, so closing removes the remote immediately and leaves
+the lobby as the laid-out content. The Settings incoming positioning remains scoped
+to that view. No test assertions were changed.
+
+Round 5c checks ran one at a time with `VITEST_MAX_WORKERS=2`: browser-free Vitest
+**62 files / 637 tests passed**, excluding `**/*.dom.test.ts`,
+`**/layout-fixtures.test.ts` and `**/team-polish.test.ts`; build TypeScript passed;
+ESLint on changed files passed with zero warnings (`--no-warn-ignored` for CSS,
+which has no ESLint configuration); design lint passed, **595 files scanned**.
+Close-out: only `phone-route.tsx`, `phone.css` and this note changed; no browsers,
+DOM tests or commits. Requests: integrator to rerun the unchanged removal-layout
+assertions, including portrait-to-landscape immediately after closing Settings;
+no browser/layout pass is claimed.
