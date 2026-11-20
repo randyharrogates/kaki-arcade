@@ -56,7 +56,7 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
   const pool = new FixedPool<Node>(8 * 5 + ITEM_CAP * (ITEM_DRAW_CAP+1) + stationCapacity, () => {
     const sprite = new Sprite(); return { depth:0, sprite, x: 0, y: 0, oldX: 0, oldY: 0, controlled: false, baseScale:1 };
   });
-  const panels=createPanels(stage,assets,Math.max(1,stationCapacity));
+  const panels=createPanels(stage,assets,Math.max(1,stationCapacity),[...new Map([TUTORIAL_LEVEL,ROUND_LEVEL,(initial.view as View).level].map(level=>[level.id,level])).values()]);
   const itemModels=createItemModels(assets,ITEM_DRAW_CAP,pool);
   const cookClips=new Map<string,Animation>(),maskNames=new Map<string,string>();
   for(const [name,clip] of assets.animations)if(name.startsWith('tabao-rush-cook-body:')){cookClips.set(clip.action,clip);if(!clip.action.endsWith('-mask'))maskNames.set(clip.action,clip.action+'-mask');}
@@ -70,8 +70,6 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
   let backgroundTexture: Texture | undefined;
   const kitchenTextures = new Map<string, Texture>();
   const generatedKitchens = new Set<Texture>();
-  const labelTextures = new Map<string, Texture>();
-  const labels = new Sprite(); labels.zIndex = -0.5; stage.addChild(labels);
   let stageFrom = 0, stageTo = 0, stageAt = 0;
   const distances=new Float64Array(8),poseStart=new Float64Array(8),poseActions=Array<string>(8).fill('idle');
   const vm=new ViewModel(pool.entries.length);
@@ -113,22 +111,6 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
       if (tile.kind === 'counter' && tile.label) { ctx.fillStyle = ON_COLOUR; nameText(ctx,tile.label,x+label.x,y+label.y,label.width,label.maxLines); }
       if (i===level.extinguisherTile) { const label=labelOrigin(level,i,'ingredient'); ctx.fillStyle=ON_COLOUR; nameText(ctx,'Extinguisher',x+label.x,y+label.y,label.width,label.maxLines); }
       if (tile.kind === 'station' && tile.ingredient) { ctx.fillStyle = ON_COLOUR; nameText(ctx,tile.ingredient==='rice'?'Rice':displayName(tile.ingredient),x+label.x,y+label.y,label.width,label.maxLines); }
-    }
-    return Texture.from(canvas);
-  }
-  /** T-20: the baked art has no words, so crate, counter and extinguisher names draw on the station plaque strip. */
-  function drawLabels(level: View['level']) {
-    const canvas = document.createElement('canvas'); canvas.width = 1920; canvas.height = 1080;
-    const ctx = canvas.getContext('2d'); if (!ctx) throw new Error('Canvas unavailable');
-    for (let i=0;i<level.tiles.length;i++) {
-      const tile = level.tiles[i]; if (!tile) continue;
-      const name = tile.kind === 'counter' && tile.label ? tile.label : i===level.extinguisherTile ? 'Extinguisher'
-        : tile.kind === 'station' && tile.ingredient ? (tile.ingredient==='rice'?'Rice':displayName(tile.ingredient)) : '';
-      if (!name) continue;
-      const x=projectX(i%level.width,level.width), y=projectY(Math.floor(i/level.width),level.height);
-      const label=labelOrigin(level,i,'station');
-      ctx.fillStyle=THEMES.console.chip.fill; ctx.fillRect(x,y+68,TILE,34);
-      ctx.fillStyle=ON_COLOUR; nameText(ctx,name,x+label.x,y+label.y,label.width,label.maxLines);
     }
     return Texture.from(canvas);
   }
@@ -209,8 +191,6 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
     background.scale.set(baked ? assets.divisor : 1);
     const packed = baked ? assets.frames.get(baked.set) : undefined;
     background.position.set(packed?.frame.trim[0] ?? 0, packed?.frame.trim[1] ?? 0);
-    const labelTexture = labelTextures.get(view.level.id);
-    labels.visible = !!labelTexture; if (labelTexture) labels.texture = labelTexture;
     for(let i=0;i<view.cooks.length;i++) {
       const cook=view.cooks[i]; if(!cook) continue;
       const direction=DIRECTIONS[cook.facing];
@@ -279,14 +259,13 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
       const packed = assets.frames.get(baked.set);
       if (!packed) throw new Error('Baked kitchen frame unavailable');
       kitchenTextures.set(level.id, packed.texture);
-      labelTextures.set(level.id, drawLabels(level));
     } else {
       const texture = drawKitchen(level);
       kitchenTextures.set(level.id, texture); generatedKitchens.add(texture);
     }
   }
   update(initial);
-  const uploaded = [...Array.from(assets.frames.values(), packed => packed.texture),...panels.textures,...kitchenTextures.values(),...labelTextures.values(),...(backgroundTexture ? [backgroundTexture] : [])];
+  const uploaded = [...Array.from(assets.frames.values(), packed => packed.texture),...panels.textures,...kitchenTextures.values(),...(backgroundTexture ? [backgroundTexture] : [])];
   const decodedBytes = uploadedTextureBytes(uploaded);
   root.dataset.trTextureBytes = String(decodedBytes);
   root.dataset.trManifestTextureBytes = String(assets.manifestDecodedBytes ?? 0);
@@ -295,8 +274,8 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
   frame=requestAnimationFrame(render);
   // PLAT-034: read-only content bounds for the production room chip. No frame work.
   const measureContent = () => wokContentBounds(root, innerWidth, innerHeight, () => rasterContentBounds(stage.children, background,
-    { x: worldX(0)+stage.position.x, y: worldY(0), width: view.level.width*TILE, height: view.level.height*TILE*DEPTH }));
+    { x: worldX(0)+stage.position.x, y: worldY(0), width: view.level.width*TILE, height: view.level.height*TILE*DEPTH }, panels.labels.map(label=>label.sprite)));
   boundsReady = true;
   currentBounds?.(measureContent);
-  return { update, destroy() { currentBounds?.(null); destroyed=true; cancelAnimationFrame(frame); app.destroy(true,{children:true}); panels.destroy(); picker.destroy(); tutorial.destroy(); generatedKitchens.forEach(texture => { texture.destroy(true); }); labelTextures.forEach(texture => { texture.destroy(true); }); backgroundTexture?.destroy(true); assets.destroy(); }, capacity: pool.entries.length };
+  return { update, destroy() { currentBounds?.(null); destroyed=true; cancelAnimationFrame(frame); app.destroy(true,{children:true}); panels.destroy(); picker.destroy(); tutorial.destroy(); generatedKitchens.forEach(texture => { texture.destroy(true); }); backgroundTexture?.destroy(true); assets.destroy(); }, capacity: pool.entries.length };
 }

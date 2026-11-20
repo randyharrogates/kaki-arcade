@@ -33,3 +33,14 @@ it('PLAT-034 raster provider preserves legacy visible children, complete floor a
   legacy.push(floor, { x: 55, y: 34, width: 960, height: 21 });
   expect(rasterContentBounds(children, background, floor)).toEqual(legacy);
 });
+
+it('PLAT-034 excludes plaque textures already inside the kitchen rectangle',()=>{
+  const getBounds=vi.fn(()=>({x:0,y:0,width:1920,height:1080}));
+  const background={visible:true,alpha:1,getBounds};
+  const plaque={visible:true,alpha:1,getBounds};
+  const floor={x:300,y:202,width:1320,height:624};
+  const boxes=rasterContentBounds([background,plaque],background,floor,[plaque]);
+  expect(getBounds).not.toHaveBeenCalled();
+  expect(boxes).toContain(floor);
+  expect(boxes.some(box=>box.width===1920&&box.height===1080)).toBe(false);
+});

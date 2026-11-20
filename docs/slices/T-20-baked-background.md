@@ -2,94 +2,99 @@
 
 ## Goal and scope
 
-TR-051, PERF-024 (OQ-057, D-323): display the selected level's existing baked atlas
-frame, retain changing overlays and prepare every texture before Ready. Only host
-code/tests and this note change. No generated assets, level data, dependencies,
-trackers, commits, network, Blender, DOM tests or browser tests in this round.
+TR-051, PERF-024, PLAT-034 (OQ-057, D-323): display the round's baked atlas,
+retain changing overlays, prepare textures before Ready and preserve room-chip space.
+Round 1b changes only host code/tests and this note. No assets, trackers, dependencies,
+network, Blender, DOM/browser tests or commits.
 
 ## Implementation and acceptance
 
-- `preload` exposes the manifest's level-background records alongside the already
-  decoded atlas frames. No additional loading during play.
-- `createScreen` prepares each distinct tutorial/round/initial level once. A baked
-  record must have its atlas frame; otherwise preparation fails. Only levels without
-  a record call `drawKitchen`. The tutorial has no baked record and keeps its fallback.
-- The background uses the packed frame texture, full-resolution trim offset and
-  `divisor` scale. Atlas-owned textures remain owned/destroyed by assets; only
-  generated kitchens are separately destroyed.
-- On this branch, station bodies were not drawn from the atlas: panels drew name
-  plaques. These redundant static plaques are hidden by station id in `bakedBodies`.
-  Changing cues, timers, progress, fire and items retain their existing drawing paths.
-- `baked-background.test.ts` checks all 16 level-one station roots, including crates,
-  against the actual manifest-selected packed anchors within 2 px at 1920 × 1080.
-  The existing 120 px/tile and 60° projection agrees, so cooks, target/tutorial rings,
-  items and cues retain their common projection. No runtime anchor fetch is needed.
-- Screen unit coverage checks full/half background selection/scaling, hidden static
-  plaques and retained cues. Existing fallback/preparation and no-allocation tests
-  continue to exercise tutorial transitions and unknown-level rejection.
-- C-33 uses the baked sprite's actual board bounds, including its stage transform.
-  The inspected source background fills the entire 1920 × 1080 frame. Fallback
-  kitchen bounds retain their tile extent and now include tutorial stage translation.
+- `preload` exposes optional level-background records. Background atlases are limited
+  to the round and tutorial levels reachable today; the catalogue's test kitchen is
+  not reachable from the round and its background is not decoded or uploaded.
+- `createScreen` prepares distinct tutorial/round/initial kitchens before Ready.
+  Missing baked frames fail preparation. Only a level without a baked record calls
+  `drawKitchen`; the tutorial retains that fallback.
+- Baked frames use full-resolution trim offsets and divisor scale. Assets own their
+  atlas textures; generated kitchens and panel rasters have separate ownership.
+- The bake has no words. Station plaques remain visible over it; `bakedBodies` is
+  not used for hiding. Crate, labelled counter and extinguisher names use the same
+  plaque-strip helper in `panels.ts`. Their small pre-rendered strips are prepared
+  before upload, selected by level and hidden on the tutorial. Changing items,
+  cues, progress, timers and fire keep their existing paths.
+- The strip origin is derived from projected TILE × DEPTH and the 34 px strip token.
+  Content bounds remain the kitchen rectangle, including stage translation, plus
+  other visible overlays. Background and extra label plaques are excluded from
+  raster boxes; the plaques already sit within the kitchen rectangle.
+- The anchor test guards the TypeScript projection against Python `project()` in
+  `tools/blender/levels.py`, which produces the packed station anchors. It does not
+  measure rendered pixels. Pixel alignment is shown by the reviewed stills; those
+  stills are earlier evidence, not fresh UAT of this round.
+- Screen tests inspect the mounted screen's plaques and cues, actual label visibility
+  and texture sizes, non-zero trim at both details, full-board canvas count, the
+  registered content provider and `adaptiveCorner` returning a fit on level one.
 
 ## PERF-024 accounting
 
-The upload list already includes all decoded Wok Kaki atlas frames, including both
-baked level backgrounds. `uploadedTextureBytes` deduplicates their physical sources;
-using the baked frame adds no second atlas allocation. The unused level-one generated
-1920 × 1080 RGBA kitchen is removed: **8,294,400 bytes saved** at either detail.
-The tutorial fallback and fixed console backdrop remain prepared before Ready.
+`trTextureBytes` counts uploaded physical RGBA sources once, including shared atlas
+pages, panel rasters, tutorial fallback and console backdrop. Relative to HEAD
+0e5aed76, remove the full-board label canvas, add three 120 × 34 strips (48,960 bytes),
+and remove the unused test-kitchen atlas (8,294,400 full / 2,073,600 half).
 
-For a normal level-one mount, calculated pre-Ready uploaded-source bytes are:
+Calculated pre-Ready `trTextureBytes` for a normal level-one mount:
 
-| Detail | Before | After | Saved |
+| Detail | Before (0e5aed76) | After round 1b | Saved |
 | --- | ---: | ---: | ---: |
-| Full | 105,653,864 | 97,359,464 | 8,294,400 |
-| Half | 50,245,076 | 41,950,676 | 8,294,400 |
+| Full | 105,653,864 | 89,114,024 | 16,539,840 |
+| Half | 50,245,076 | 39,926,036 | 10,319,040 |
 
-These are source-size calculations, not a browser measurement: current manifest atlas
-sources total 73,878,384 / 18,469,596 bytes; the 13-station panel pool is 6,892,280
-bytes (canvas height converts 103.92 to 103); generated sources fall from three to
-two 8,294,400-byte canvases. As in T-17, the runtime dataset is sampled once before
-Ready and does not re-measure later panel changes. Browser PERF-024 acceptance and
-quiet-machine PERF-001 remain integrator work.
+After-round atlas sources total 65,583,984 / 16,395,996 bytes. The existing
+13-station panel pool is 6,892,280 bytes; the three new strips add 48,960;
+two generated full-board sources total 16,588,800. Canvas height truncates
+TILE × DEPTH to 103 pixels. These are source-size calculations, not new browser
+measurements. The dataset is sampled once before Ready; browser PERF-024 and
+quiet-machine PERF-001 acceptance remain integrator work.
 
 ## Verification
 
-Checks ran one at a time, each below 15 minutes, with
+Checks ran one at a time, each below the 15-minute cutoff, with
 `VITEST_MAX_WORKERS=2 PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false`:
 
-- Non-DOM/non-browser Vitest on `games/tabao-rush`: **44 files passed, 1 failed;
-  460 tests passed, 1 failed**, 191.88 s. The failure is outside the changed host
-  files: `src/controller.test.ts:39` expects a 112.2 px button width and receives
-  110 px. Controller code/tests were not changed.
-- `pnpm exec tsc -b tsconfig.build.json`: **passed**. Earlier type errors in the
-  new tile access and optional background fixture typing were corrected.
-- ESLint on all five changed/new TypeScript files: **passed**, zero warnings.
-- `pnpm run lint:design`: **passed**.
-- Focused final TR-051 Vitest after the type corrections: **3 passed**, covering
-  all level-one station anchors and full/half screen selection/plaques/cues.
+- Non-DOM/non-browser Vitest on `games/tabao-rush`: **45 files, 462 tests passed**,
+  400.76 s. The new preload test was added after that run's discovery.
+- Final focused Vitest on screen, assets and content bounds: **3 files, 22 tests
+  passed**, 3.65 s, covering all final test changes including preload.
+- `pnpm exec tsc -b tsconfig.build.json`: **passed**, 6.27 s on the final run.
+  Two new assertion typing errors were corrected before the passing run.
+- ESLint on all seven changed/new TypeScript files: **passed**, zero warnings,
+  2.06 s. Test-stub lint findings were corrected before the final run.
+- `pnpm run lint:design`: **passed**, 0.31 s.
 - `git diff --check`: **passed**.
 
-Logs are under `/tmp/t20-{vitest,tsc,eslint,design,focused}.log` for this round.
-No DOM or browser tests ran. The full suite is not green because of the reported
-controller sizing assertion; no out-of-scope fix was attempted.
+Logs: `/tmp/t20-1b-{vitest,focused,tsc,eslint,design}.log`.
+No DOM or browser tests ran. No browser measurements or new UAT evidence claimed.
 
 ## UAT script
 
-Integrator: mount the real console at full and half detail, Ready through the picker,
-inspect level one with 1 and 8 cooks, move to every station and inspect rings, held
-items, station items and active cues. Confirm the tutorial still draws its own kitchen
-and transition back makes no requests or uploads of new kitchen textures. Check the
-room chip against the baked bounds and capture pre-Ready texture byte datasets.
+Integrator: capture current-commit full/half level one at 1 and 8 cooks; inspect top
+and bottom rows, plaques, held/thrown/station items, fire, cues and target rings.
+Show tutorial fallback and transition to the bake with no blank frame or new loads.
+Read the room chip's `data-fit` (expect `fits`) and `trTextureBytes` at both details.
+Show emptied and stocked racks side by side. Re-shoot evidence with an accurate
+commit/tree identifier: the earlier t20-look3 report names d4e1cf3e, before 0e5aed76.
 
 ## Close-out
 
-Implementation complete; TypeScript and both lints pass; the full Vitest run has
-the out-of-scope controller failure above. No visual game acceptance,
-DOM/browser execution or performance acceptance claimed. No commit made.
+Round 1b implementation and requested automated checks pass, ready for integrator
+review. No visual or performance acceptance claimed.
+No commit made, as requested.
 
 ## Requests
 
-Integrator: run and inspect browser UAT, room-chip placement and full/half texture
-reports, then the quiet-machine performance run and independent review. Update
-shared trackers only after acceptance. No cross-lane code changes requested.
+- Asset lane / OQ: baked plates remain on racks (also inspect plating). Re-bake without
+  consumable plate bodies, then show an empty rack; no asset change was allowed here.
+- Randy: decide the flat margin treatment around the kitchen with rendered options.
+- Randy: resolve 21 px plaque words (Chicken, Cucumber, Rice pot) against the 34 px
+  in-play floor. This round retains existing D-257 fitting behaviour.
+- Integrator: run and inspect batch UAT and quiet-machine performance, refresh evidence,
+  obtain independent review and update shared trackers after acceptance.

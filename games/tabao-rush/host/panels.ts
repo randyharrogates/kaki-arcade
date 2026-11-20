@@ -40,8 +40,15 @@ export function paper(ctx:CanvasRenderingContext2D,w:number,h:number){
 function text(ctx:CanvasRenderingContext2D,value:string,x:number,y:number,size:number,width:number,display=false){ctx.fillStyle=theme.panel.ink;fittedText(ctx,value,x,y,size,width,display);}
 /** Fix the texture view while retaining its preallocated canvas/source. */
 export function setHudWidth(texture:Texture,width:number){texture.noFrame=false;texture.frame.width=width;texture.orig.width=width;texture.update();}
+/** Counter front: projected tile depth minus the 34 px strip, snapped to the 34 px token. */
+export const PLAQUE_Y=Math.floor((TILE*DEPTH-34)/34)*34;
+export function drawPlaque(ctx:CanvasRenderingContext2D,level:View['level'],tile:number,name:string,y=PLAQUE_Y){
+  const label=labelOrigin(level,tile,'station');
+  ctx.fillStyle=THEMES.console.chip.fill;ctx.fillRect(0,y,TILE,34);
+  ctx.fillStyle=ON_COLOUR;nameText(ctx,name,label.x,label.y-PLAQUE_Y+y,label.width,label.maxLines);
+}
 /** Separate raster regions. Position/scale changes never upload text again. */
-export function createPanels(stage:Container,assets:Assets,stationCount:number){
+export function createPanels(stage:Container,assets:Assets,stationCount:number,levels:readonly View['level'][]=[]){
   const layer=new Container();stage.addChild(layer);layer.zIndex=100000;
   const vm=new ViewModel();
   const cueGeometries=new Map(Array.from(assets.frames,([id,packed])=>[id.replace(/^station-/,''),cueLayout(packed.frame.anchors)]));
@@ -51,6 +58,16 @@ export function createPanels(stage:Container,assets:Assets,stationCount:number){
   const hud=Array.from({length:3},(_,i)=>{const w=hudWidths[i] ?? 178,h=hudHeights[i] ?? 102;const region=raster(w,h);layer.addChild(region.sprite);region.sprite.pivot.set(w/2,h/2);region.sprite.position.set(hudX+w/2,1080-55-h/2);hudX+=w+13;return {...region,drawnWidth:0,drawnBox:{x:0,y:0,width:0,height:0}};});
   const cards=Array.from({length:12},()=>{const region=raster(CARD,HEIGHT);const group=new Container();const icon=new Sprite();group.addChild(region.sprite,icon);layer.addChild(group);group.visible=false;return {...region,sprite:group,icon,id:-1,kitchen:'',dish:'',patience:-1,warning:false,urgency:-1,seen:false,exiting:false,arrival:0,fromX:0,fromY:0,toX:0,toY:0,moved:0,exitAt:0};});
   const stations=Array.from({length:stationCount},()=>{const region=raster(STATION_WIDTH,TILE*DEPTH);stage.addChild(region.sprite);const cue=raster(TILE,TILE*DEPTH);stage.addChild(cue.sprite);cue.sprite.zIndex=20000;const note=raster(377,144);stage.addChild(note.sprite);note.sprite.zIndex=20002;return {...region,cue,note,geometry:cueLayout(),worldCue:cueLayout(),noteBox:{x:0,y:0,width:0,height:0},cells:-1,nameLevel:undefined as View['level']|undefined,nameTile:-1,nameType:'',notePending:false,doneAt:-1000,noteWidth:0,noteHeight:0,status:'',fire:false,warning:false,rejection:'',rejectionRef:null as View['stations'][number]['rejection'],tile:-1,type:''};});
+  // Small, pre-Ready plaque strips; their bounds are already covered by the kitchen rectangle.
+  const labels=levels.flatMap(level=>level.tiles.flatMap((tile,index)=>{
+    if(!assets.levelBackgrounds?.[level.id])return [];
+    const name=tile.kind==='counter'&&tile.label?tile.label:index===level.extinguisherTile?'Extinguisher':tile.kind==='station'&&tile.ingredient?(tile.ingredient==='rice'?'Rice':displayName(tile.ingredient)):'';
+    if(!name)return [];
+    const r=raster(TILE,34);drawPlaque(r.ctx,level,index,name,0);r.texture.source.update();
+    r.sprite.position.set(projectX(index%level.width,level.width),projectY(Math.floor(index/level.width),level.height)+PLAQUE_Y);
+    r.sprite.zIndex=-0.5;r.sprite.visible=false;stage.addChild(r.sprite);
+    return [{...r,level:level.id,name}];
+  }));
   const seats=Array.from({length:8},()=>{const region=raster(55,55);stage.addChild(region.sprite);region.sprite.zIndex=30000;return {...region,colour:'',seat:-1};});
   const pops=Array.from({length:12},()=>{const r=raster(377,55);layer.addChild(r.sprite);r.sprite.visible=false;return {...r,step:-1000,kitchen:'',order:-1,x:0,y:0};});
   const obstacles=Array.from({length:23+2*stationCount},()=>({x:-10000,y:-10000,width:0,height:0}));
@@ -69,6 +86,7 @@ export function createPanels(stage:Container,assets:Assets,stationCount:number){
     layer.visible = view.phase !== 'tutorial';
     const levelChanged=level!==view.level;
     currentView=view;
+    for(let i=0;i<labels.length;i++){const r=labels[i];if(r)r.sprite.visible=r.level===view.level.id;}
     if(level!==view.level||view.tick<tick){for(let cardIndex=0;cardIndex<cards.length;cardIndex++){const card=cards[cardIndex];if(!card)continue;card.sprite.visible=false;card.id=-1;}servedAt=-1000;for(let pi=0;pi<pops.length;pi++){const pop=pops[pi];if(pop){pop.sprite.visible=false;pop.step=-1000;}}}
     vm.update(view);tick=view.tick;
     if(level!==view.level){level=view.level;bounds=levelBox(level.width,level.height);let serving=0;for(let i=0;i<level.tiles.length;i++){const tile=level.tiles[i];if(tile?.kind==='station'&&tile.stationType==='serving'){serving=i;break;}}triggerX=projectX(serving%level.width+0.5,level.width);triggerY=projectY(Math.floor(serving/level.width)+0.5,level.height);}
@@ -117,9 +135,9 @@ export function createPanels(stage:Container,assets:Assets,stationCount:number){
       const rejection=station.rejection===r.rejectionRef?r.rejection:station.rejection?rejectionText(station.rejection):'';
       r.rejectionRef=station.rejection;
       if(r.nameLevel!==view.level||r.nameTile!==station.tile||r.nameType!==station.type){
-        const label=labelOrigin(view.level,station.tile,'station'),name=displayName(station.type);
+        const name=displayName(station.type);
         r.ctx.clearRect(0,0,STATION_WIDTH,TILE*DEPTH);
-        r.ctx.fillStyle=THEMES.console.chip.fill;r.ctx.fillRect(0,68,TILE,34);r.ctx.fillStyle=ON_COLOUR;nameText(r.ctx,name,label.x,label.y,label.width,label.maxLines);
+        drawPlaque(r.ctx,view.level,station.tile,name);
         r.texture.source.update();r.nameLevel=view.level;r.nameTile=station.tile;r.nameType=station.type;
       }
       const cells=filledCells(station.status,station.total?station.progress/station.total:0);
@@ -205,5 +223,5 @@ export function createPanels(stage:Container,assets:Assets,stationCount:number){
     }
     positionNotes();
   }
-  return {update,render,vm,hud,stations,layoutWidths,textures:[...pops.map(r=>r.texture),...hud.map(r=>r.texture),...cards.map(r=>r.texture),...stations.flatMap(r=>[r.texture,r.cue.texture,r.note.texture]),...seats.map(r=>r.texture)],destroy(){for(const r of pops)r.texture.destroy(true);for(const r of hud)r.texture.destroy(true);for(const r of cards)r.texture.destroy(true);for(const r of stations){r.texture.destroy(true);r.cue.texture.destroy(true);r.note.texture.destroy(true);}for(const r of seats)r.texture.destroy(true);}};
+  return {update,render,vm,hud,stations,labels,layoutWidths,textures:[...labels.map(r=>r.texture),...pops.map(r=>r.texture),...hud.map(r=>r.texture),...cards.map(r=>r.texture),...stations.flatMap(r=>[r.texture,r.cue.texture,r.note.texture]),...seats.map(r=>r.texture)],destroy(){for(const r of labels)r.texture.destroy(true);for(const r of pops)r.texture.destroy(true);for(const r of hud)r.texture.destroy(true);for(const r of cards)r.texture.destroy(true);for(const r of stations){r.texture.destroy(true);r.cue.texture.destroy(true);r.note.texture.destroy(true);}for(const r of seats)r.texture.destroy(true);}};
 }

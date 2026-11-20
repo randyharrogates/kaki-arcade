@@ -8,6 +8,7 @@ import { loadLevel } from '../src/levels/loader';
 import { FULL_KITCHEN } from '../src/levels/catalogue';
 import { tabaoRush } from '../src/rules/playing.fixture';
 import { projectX, projectY, TILE } from './model';
+import type { ContentBounds } from '../../../packages/platform/src/game/presentation';
 import type { Assets, Packed } from './assets';
 import type { View } from './model';
 const assetConfig=vi.hoisted(()=>({override:undefined as Assets|undefined}));
@@ -20,13 +21,19 @@ vi.mock('pixi.js',()=>{
   class Point{x=0;y=0;set(x:number,y=x){this.x=x;this.y=y;}}
   class Container{
     children:Container[]=[];parent:Container|undefined;position=new Point();scale=new Point();pivot=new Point();zIndex=0;visible=true;alpha=1;sortableChildren=false;
+    getBounds():{x:number;y:number;width:number;height:number}{
+      const boxes=this.children.filter(c=>c.visible&&c.alpha>0).map(c=>c.getBounds());
+      if(!boxes.length)return {x:this.x,y:this.y,width:0,height:0};
+      const x=Math.min(...boxes.map(b=>b.x)),y=Math.min(...boxes.map(b=>b.y));
+      return {x:x+this.x,y:y+this.y,width:Math.max(...boxes.map(b=>b.x+b.width))-x,height:Math.max(...boxes.map(b=>b.y+b.height))-y};
+    }
     get x(){return this.position.x;}get y(){return this.position.y;}
     constructor(){metrics.nodes++;this.children.sort=(...args:Parameters<Container[]['sort']>)=>{metrics.sorts++;return Array.prototype.sort.apply(this.children,args) as Container[];};}
     removeChild(node:Container){this.children.splice(this.children.indexOf(node),1);node.parent=undefined;}
     addChild(...nodes:Container[]){for(const node of nodes){this.children.push(node);node.parent=this;}}
   }
-  class Texture{dynamic=false;frame={width:0,height:0};orig={width:0,height:0};source={pixelWidth:89,pixelHeight:89,update(){metrics.uploads++;},resize(){}};update(){}constructor(){metrics.textures++;}static from(){return new Texture();}destroy(){}}
-  class Sprite extends Container{texture:Texture|undefined;tint=0;constructor(texture?:Texture){super();this.texture=texture;}}
+  class Texture{dynamic=false;frame={width:0,height:0};orig={width:0,height:0};source={pixelWidth:89,pixelHeight:89,update(){metrics.uploads++;},resize(){}};update(){}constructor(){metrics.textures++;}static from(canvas:{width:number;height:number}){const t=new Texture();t.source.pixelWidth=canvas.width;t.source.pixelHeight=Math.floor(canvas.height);return t;}destroy(){}}
+  class Sprite extends Container{override getBounds(){return {x:this.x,y:this.y,width:(this.texture?.source.pixelWidth ?? 0)*(this.scale.x||1),height:(this.texture?.source.pixelHeight ?? 0)*(this.scale.y||1)};}texture:Texture|undefined;tint=0;constructor(texture?:Texture){super();this.texture=texture;}}
   class Application{stage=new Container();canvas={style:{},setAttribute(){}};renderer={prepare:{async upload(){}}};async init(){apps.stages.push(this.stage);}stop(){}render(){}destroy(){}}
   return {Container,Texture,Sprite,Application};
 });
@@ -252,29 +259,48 @@ it('counts uploaded RGBA sources once across atlas frames (PERF-024)', async () 
 interface TextureLike { source: {pixelWidth:number;pixelHeight:number} }
 
 it.each([1,2])('TR-051 uses the prepared baked frame at divisor %s, keeps name plaques and cues over the baked art', async divisor => {
-  const {Texture,Container}=await import('pixi.js');
+  const {Texture}=await import('pixi.js');
   const {ROUND_LEVEL}=await import('../src/levels/round');
-  const {createPanels}=await import('./panels');
   const texture=new Texture();
-  const frame:Packed['frame']={rect:[0,0,1920,1080],trim:[0,0],sourceSize:[1920,1080],anchor:[0,0],anchors:{},metadata:{}};
+  const frame:Packed['frame']={rect:[0,0,1920,1080],trim:[13,21],sourceSize:[1920,1080],anchor:[0,0],anchors:{},metadata:{}};
   const ids=ROUND_LEVEL.tiles.flatMap(t=>t.kind==='station'&&t.stationId?[t.stationId]:[]);
   const assets:Assets={manifestDecodedBytes:0,frames:new Map([['baked',{texture,frame}]]),animations:new Map(),portraits:new Map(),divisor,levelBackgrounds:{[ROUND_LEVEL.id]:{type:'level-background',set:'baked',look:'terrazzo',bakedBodies:ids,stationAnchors:'',collisionMap:''}},destroy(){}};
   assetConfig.override=assets;
-  const ctx=new Proxy({measureText:()=>({width:0}),createLinearGradient:()=>({addColorStop(){}})},{get:(target,key)=>key in target?target[key as keyof typeof target]:()=>{}});
-  vi.stubGlobal('document',{fonts:{load:async()=>[],ready:Promise.resolve()},createElement:()=>({getContext:()=>ctx,toDataURL:()=>''})});
+  const canvases:{width:number;height:number;words:string[]}[]=[];
+  vi.stubGlobal('document',{fonts:{load:async()=>[],ready:Promise.resolve()},createElement:()=>{
+    const canvas={width:0,height:0,words:[] as string[],getContext:()=>ctx,toDataURL:()=>''};
+    const ctx=new Proxy({fillText:(word:string)=>canvas.words.push(word),measureText:()=>({width:0}),createLinearGradient:()=>({addColorStop(){}})},{get:(target,key)=>key in target?target[key as keyof typeof target]:()=>{}});
+    canvases.push(canvas);return canvas;
+  }});
+  vi.stubGlobal('innerWidth',1920);vi.stubGlobal('innerHeight',1080);
   vi.stubGlobal('matchMedia',()=>({matches:false}));vi.stubGlobal('requestAnimationFrame',()=>1);vi.stubGlobal('cancelAnimationFrame',()=>{});
   const {FIRST_KITCHEN}=await import('../src/levels/catalogue');
   const state=loadLevel(FIRST_KITCHEN,707,[{id:'a',name:'A',seat:1,colour:'seat-1'}]).state;if(!state)throw new Error('Fixture');
   const view=tabaoRush.publicView(state) as View;
   const {createScreen}=await import('./screen');
-  const screen=await createScreen({append(){},dataset:{},style:{}} as unknown as HTMLElement,{view,width:1920,height:1080},()=>false);
-  const stage=apps.stages.at(-1)?.children[1] as unknown as {children:{texture:unknown;scale:{x:number};zIndex:number}[]};
+  let provider:ContentBounds|null=null;
+  const root={append(){},dataset:{},style:{},querySelectorAll:()=>[],querySelector:()=>null} as unknown as HTMLElement;
+  const screen=await createScreen(root,{view,width:1920,height:1080,contentBounds:next=>{provider=next;}},()=>false);
+  const stage=apps.stages.at(-1)?.children[1] as unknown as {children:{texture?:Pixi.Texture;position:{x:number;y:number};visible:boolean;scale:{x:number};zIndex:number}[]};
   const background=stage.children.find(n=>n.zIndex===-1);
   expect(background?.texture).toBe(texture);expect(background?.scale.x).toBe(divisor);
-  const panels=createPanels(new Container(),assets,view.stations.length);panels.update(view,false);
-  // The baked art has no words: station name plaques stay visible (T-20).
-  expect(panels.stations.every(s=>s.sprite.visible)).toBe(true);
-  expect(stage.children.some(n=>n.zIndex===-0.5)).toBe(true);
-  expect(panels.stations.some(s=>s.cue.sprite.visible)).toBe(true);
-  panels.destroy();screen?.destroy();
+  expect(background?.position).toMatchObject({x:13,y:21});
+  const labels=stage.children.filter(n=>n.zIndex===-0.5);
+  expect(labels).toHaveLength(3);
+  expect(labels.every(n=>n.visible&&n.texture?.source.pixelWidth===120&&n.texture.source.pixelHeight===34)).toBe(true);
+  for(const word of ['Chicken','Cucumber','Rice'])expect(canvases.filter(c=>c.height===34).some(c=>c.words.includes(word))).toBe(true);
+  const plaques=stage.children.filter(n=>n.texture?.source.pixelWidth===120&&n.texture.source.pixelHeight===103);
+  for(const word of ['Chop','Plate'])expect(canvases.some(c=>c.height>34&&c.words.includes(word))).toBe(true);
+  expect(plaques.filter(n=>n.visible).length).toBeGreaterThanOrEqual(view.stations.length);
+  expect(stage.children.some(n=>n.zIndex===20000&&n.visible)).toBe(true);
+  // Only console backdrop and tutorial fallback allocate full-board canvases.
+  expect(canvases.filter(c=>c.width===1920&&c.height===1080)).toHaveLength(2);
+  const boxes=(provider as unknown as ContentBounds)();
+  expect(boxes.some(b=>b.width===1920&&b.height===1080)).toBe(false);
+  const {adaptiveCorner}=await import('../../../apps/web/src/room-code-layout');
+  expect(adaptiveCorner(boxes)).not.toMatchObject({fallback:true}); // room chip reports data-fit="fits"
+  const {TUTORIAL_LEVEL}=await import('../src/rules/tutorial');
+  screen?.update({view:{...view,level:TUTORIAL_LEVEL,phase:'tutorial'},width:1920,height:1080});
+  expect(labels.every(n=>!n.visible)).toBe(true);
+  screen?.destroy();
 });

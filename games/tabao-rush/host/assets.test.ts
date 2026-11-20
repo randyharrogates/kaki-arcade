@@ -1,0 +1,27 @@
+import { afterEach, expect, it, vi } from 'vitest';
+import { readFileSync } from 'node:fs';
+import type { AssetManifest } from '../../../tools/assets/manifest';
+import { preload } from './assets';
+const manifest=JSON.parse(readFileSync(new URL('../../../assets/dist/manifest.json',import.meta.url),'utf8')) as AssetManifest;
+vi.mock('pixi.js',()=>({
+  Rectangle:vi.fn(),
+  Texture:class {
+    source={};
+    static from(){return new this();}
+    destroy(){/* Test texture owns no GPU resource. */}
+  },
+}));
+afterEach(()=>vi.unstubAllGlobals());
+it.each(['full','half'] as const)('TR-051 PERF-024 only decodes reachable level backgrounds at %s detail',async detail=>{
+  const decoded:string[]=[];
+  vi.stubGlobal('fetch',()=>Promise.resolve({ok:true,json:()=>Promise.resolve(manifest)}));
+  vi.stubGlobal('Image',class {src='';decode(){decoded.push(this.src);return Promise.resolve();}});
+  const assets=await preload(detail);
+  const round=manifest.atlases.find(a=>a.set==='tabao-rush-level-kopitiam-first-shift');
+  const unused=manifest.atlases.find(a=>a.set==='tabao-rush-level-zi-char-test-kitchen');
+  expect(decoded.some(url=>url.endsWith(round?.[detail].file ?? 'missing'))).toBe(true);
+  expect(decoded.some(url=>url.endsWith(unused?.[detail].file ?? 'missing'))).toBe(false);
+  expect(assets.frames.has('tabao-rush-level-kopitiam-first-shift')).toBe(true);
+  expect(assets.frames.has('tabao-rush-level-zi-char-test-kitchen')).toBe(false);
+  assets.destroy();
+});
