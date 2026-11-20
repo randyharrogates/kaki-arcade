@@ -82,21 +82,30 @@ export function answerLeaks(answer: string, ...values: string[]): boolean {
 const extensions: Record<string, string> = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
 
 /** Every HTTP request, including thumbnail downloads, passes through this serial limiter. */
-export function politeFetch(fetcher: typeof fetch = fetch): typeof fetch {
+export function politeFetch(fetcher: typeof fetch = fetch, gapMs = 2000): typeof fetch {
   let last = 0;
   return async (input, init) => {
-    const wait = 1000 - (Date.now() - last);
-    if (wait > 0) await new Promise((done) => setTimeout(done, wait));
-    last = Date.now();
     const headers = new Headers(init?.headers);
     headers.set('User-Agent', 'KakiArcadeBuild/0.1 (private project)');
-    const response = await fetcher(input, {
-      ...init,
-      headers,
-      signal: AbortSignal.timeout(30_000),
-    });
-    if (!response.ok) throw new Error(`HTTP ${String(response.status)}`);
-    return response;
+    for (let attempt = 0; ; attempt += 1) {
+      const wait = gapMs - (Date.now() - last);
+      if (wait > 0) await new Promise((done) => setTimeout(done, wait));
+      last = Date.now();
+      const response = await fetcher(input, {
+        ...init,
+        headers,
+        signal: AbortSignal.timeout(30_000),
+      });
+      // Wikimedia rate-limits with 429: wait as told (Retry-After, else 30 s) and retry a few times.
+      if (response.status === 429 && attempt < 4) {
+        const told = Number(response.headers.get('retry-after'));
+        const pause = Number.isFinite(told) && told > 0 ? Math.min(told, 120) * 1000 : 30_000;
+        await new Promise((done) => setTimeout(done, pause));
+        continue;
+      }
+      if (!response.ok) throw new Error(`HTTP ${String(response.status)}`);
+      return response;
+    }
   };
 }
 
