@@ -132,14 +132,13 @@ export default async function tutorial(h) {
     assert.ok(item, `Cook ${id} must have an ingredient on its target tile`);
     const box = await phone.locator('[data-part="circle"] button').boundingBox(); assert.ok(box);
     await phone.mouse.move(box.x + box.width / 2, box.y + box.height / 2); await phone.mouse.down();
-    let attempts = 0;
     try {
-      await h.until(async () => { attempts++; return (await view(h.host)).items.some(current => current.id === item.id && current.kind === 'chopped'); },
+      await h.until(async () => { return (await view(h.host)).items.some(current => current.id === item.id && current.kind === 'chopped'); },
         { label: `${id} chops item ${String(item.id)} on tile ${String(cook.targetTile)}`, timeoutMs: 15000 });
     } catch (error) {
       const last = await view(h.host);
       throw new Error(`Chop did not finish: cook ${JSON.stringify(last.cooks.find(c => c.id === id))}; item ${JSON.stringify(last.items.find(current => current.id === item.id))}`, { cause: error });
-    } finally { h.note(`${id} chop attempts`, attempts); await phone.mouse.up(); }
+    } finally { h.note(`${id} chop holds`, 1); await phone.mouse.up(); } // one continuous hold; polls are not presses
   }
   /** The view uses zero-based lessons; screenshots use one-based lesson numbers. @param {number} step */
   async function lessonAdvanced(step) {
