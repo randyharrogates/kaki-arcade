@@ -28,7 +28,7 @@ differ.
 
 1. Pick the next requirement IDs from `TRACEABILITY.md`, following `ROADMAP.md` order.
    **The critical path comes first** (D-313): the issues that unblock the most remaining work
-   (today Tabao Rush: T-17, then T-11 with A-06b, then T-12) take the first free Codex slot.
+   (today Wok Kaki: T-17, then T-11 with A-06b, then T-12) take the first free Codex slot.
    Polish and follow-ups fill only slots the critical path cannot use.
 2. Create `docs/slices/NNN-short-name.md` with:
    - **Goal** in one sentence.

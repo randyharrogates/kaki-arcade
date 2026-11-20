@@ -21,7 +21,7 @@ bullet per feature; the detail is in `docs/slices/`, `CHANGELOG.md` and `DECISIO
   D-088, D-090, D-092).
 - The whole TV works from the keyboard (arrows, Enter, Esc; P or Esc pauses); J seats a keyboard
   player and a game pad one more (C-12; D-162, D-165).
-- The TV seat watches Peek Poker and Rabakz ("Watching", no hand or scores) and plays Tabao Rush; a
+- The TV seat watches Ali Bomb and Rabakz ("Watching", no hand or scores) and plays Wok Kaki; a
   connected phone always leads (C-27; D-230, D-231, D-282).
 - Game picker: the leader picks on the phone; games that cannot be played say why; the tile grows
   into a start screen with the game's picture, settings mirrored from the leader's phone and the
@@ -36,7 +36,7 @@ bullet per feature; the detail is in `docs/slices/`, `CHANGELOG.md` and `DECISIO
   the first click or key does (C-24; D-229, D-294).
 - Final screens show one hand-off line ("The leader continues on their phone" or "Enter:
   Continue"), fading in with the screen; results name winners and ties (C-16, C-18, C-28; D-304).
-- Late join: a phone joining a running Rabakz or Peek Poker match is seated with 0 and plays from
+- Late join: a phone joining a running Rabakz or Ali Bomb match is seated with 0 and plays from
   the next question or round; in Rabakz teams it joins the smaller team (C-17, C-21; D-234, D-285).
 - Rejoin: a phone gets its seat, name, score and private view back; another browser can claim a
   disconnected seat; a player gone over 3 s pauses play until they return or the leader carries
@@ -73,7 +73,7 @@ bullet per feature; the detail is in `docs/slices/`, `CHANGELOG.md` and `DECISIO
 - On Android Chrome a landscape phone hides the browser bar after the first touch; a web app
   manifest lets "Add to Home screen" open full screen, the only route on iPhone (K-12; D-297, D-307).
 
-### Peek Poker
+### Ali Bomb
 - Rules: deal, memorise, swaps, secret picks, lock in, random fill, hand evaluator, speed-bonus
   scoring; ties ranked by round points, then lock-in order, then seat (P-01, P-02, P-11; D-223, D-261).
 - Full match in the console at 1, 3 and 8 phones: memorise, swaps on arcs, pick, reveal,
@@ -86,7 +86,7 @@ bullet per feature; the detail is in `docs/slices/`, `CHANGELOG.md` and `DECISIO
   bests ("Best N", "New best · N") kept on the TV (P-05, P-10).
 - Setup: Rounds 3/5/7 and Difficulty Rising or Steady (20 s every round, no twist); solo bests kept
   per difficulty (R-04, P-13; D-299, D-308).
-- Production build ships every card atlas at both detail levels and starts Peek Poker (P-08).
+- Production build ships every card atlas at both detail levels and starts Ali Bomb (P-08).
 
 ### Rabakz
 - Question bank: 2,342 Open Trivia Database questions (CC BY-SA 4.0) and 305 original Singapore
@@ -111,7 +111,7 @@ bullet per feature; the detail is in `docs/slices/`, `CHANGELOG.md` and `DECISIO
 - Sounds on the TV: answers open, buzz-in notes, right and wrong, through a limiter (R-07;
   D-168, D-169).
 
-### Tabao Rush
+### Wok Kaki
 - Rules: movement, carrying and throwing, stations with burning and fire, seven recipes, orders,
   patience, scoring and stars, and two test kitchens (kopitiam, zi char) (T-01–T-06; D-091, D-093).
 - TV renderer: kitchen, stations with shape cues and a count, cooks with seat markers, rejection
@@ -135,7 +135,7 @@ bullet per feature; the detail is in `docs/slices/`, `CHANGELOG.md` and `DECISIO
   fire, spray and shadow effects readable on the light counter (A-07, A-07b).
 - Level backgrounds for the kopitiam and zi char kitchens in three looks, with collision maps and
   anchors (A-06; D-281, D-292). Eleven recipe step icons (A-11; D-284).
-- Full Peek Poker deck: 52 faces, back and flip frames (A-08; D-150). Shell pictures for the
+- Full Ali Bomb deck: 52 faces, back and flip frames (A-08; D-150). Shell pictures for the
   landing and each game (A-09).
 - Blender 5.2 LTS runs headlessly on the dev Mac.
 
@@ -148,7 +148,7 @@ bullet per feature; the detail is in `docs/slices/`, `CHANGELOG.md` and `DECISIO
 - `pnpm uat` drives a TV and up to eight phones, with Chromium, Chrome or WebKit TVs and Chromium
   or WebKit phones (F-07, X-05; D-212).
 - `pnpm perf`: game step at 1, 4 and 8 players (PERF-040 assessed from 10,000+ samples), browser
-  scenarios incl. a full scored Peek Poker match, and `pnpm perf -- controller` (F-08, F-10,
+  scenarios incl. a full scored Ali Bomb match, and `pnpm perf -- controller` (F-08, F-10,
   P-09, K-08; D-148, D-277, D-305).
 - Each conformance test has its own time limit (4× its slowest run alone); no budget changed
   (C-20; D-259).
@@ -162,7 +162,7 @@ bullet per feature; the detail is in `docs/slices/`, `CHANGELOG.md` and `DECISIO
   (rest of CTRL-003).
 - Team colours and names during Rabakz play (R-15); the wok shake (T-08b); T-10b tutorial polish
   (ring contrast, step-row offset, larger leader hint).
-- Tabao Rush: the TV still draws a placeholder floor (T-17), T-07's placeholder cues instead of the
+- Wok Kaki: the TV still draws a placeholder floor (T-17), T-07's placeholder cues instead of the
   A-05 sprite and step words instead of the A-11 icons; real levels, twists and layouts fair at
   eight cooks (T-11); the other six levels and the arenas (A-06b).
 - No real game has a benchmark scene, so Auto means Full (until T-17); no settings screen for Full
@@ -188,22 +188,22 @@ bullet per feature; the detail is in `docs/slices/`, `CHANGELOG.md` and `DECISIO
 Latest figure per budget, on the dev Mac (Apple M3). Only PERF-020 has been assessed, in an
 emulated browser.
 
-- **PERF-001 frame (16.7 ms p95): not assessed.** Peek Poker full match, 8 phones, production
+- **PERF-001 frame (16.7 ms p95): not assessed.** Ali Bomb full match, 8 phones, production
   Chrome: median 16.7, p95 18.3 (over budget), max 33.3 ms, no long tasks; macOS reported no
   display rate (P-09).
-- Diagnostics, development build: Tabao Rush tutorial-to-round p95 18.0 ms, max 18.8
-  (T-10); Peek Poker 8 phones p95 18.2 ms (P-12); Rabakz screen 8 phones, headless, p95 16.8 ms,
-  max 33.3 (R-20). Tabao Rush production frame time not yet measured.
+- Diagnostics, development build: Wok Kaki tutorial-to-round p95 18.0 ms, max 18.8
+  (T-10); Ali Bomb 8 phones p95 18.2 ms (P-12); Rabakz screen 8 phones, headless, p95 16.8 ms,
+  max 33.3 (R-20). Wok Kaki production frame time not yet measured.
 - **PERF-010 input (50 ms p95):** 32.2 ms at 8 phones, every press shown on the next frame
   (P-13, development build, Chromium).
 - **PERF-020 controller start-up (2,000 ms):** 174.4 ms (R-19, production build, headless
   Chromium slowed 4x). Controller page 73,837 B gzip of 300,000 B (K-08).
 - **PERF-040 game step (3.34 ms):** not assessed, run under contention (load about 20 on 8 cores):
-  p99 Peek Poker 0.0031, Rabakz 0.0048, Tabao Rush 0.0406 ms (F-10).
-- **Transfer and decoded size:** deploy shell 684,398 B gzip of 1,500,000 (X-10); Tabao Rush
+  p99 Ali Bomb 0.0031, Rabakz 0.0048, Wok Kaki 0.0406 ms (F-10).
+- **Transfer and decoded size:** deploy shell 684,398 B gzip of 1,500,000 (X-10); Wok Kaki
   kopitiam round 2,643,604 of 8,000,000 B sent and 68,600,688 of 256,000,000 B decoded; cook
   portraits 53,018 of 60,000 B (T-09).
-- Allocation per step at eight players about 27 KB (Tabao Rush), 10 KB (Peek Poker and Rabakz)
+- Allocation per step at eight players about 27 KB (Wok Kaki), 10 KB (Ali Bomb and Rabakz)
   (2026-11-17, rough). Reconnect 151.8 ms, host recovery 2,181.6 ms, 8 phones (C-15).
 
 ## Real-device checks
@@ -222,8 +222,8 @@ None run yet (`UAT.md` §5).
   first (D-089, X-06, OQ-030).
 - Browsers: Playwright WebKit phones never seat locally (D-212); Edge, real Safari, Firefox, old
   Android and TV browsers untested (OQ-051). TCL Q65's browser is unknown (REL-005).
-- Performance budgets are targets, not measurements, until M2. Names: X-07's web check flags Tabao Rush and
-  Peek Poker (medium risk), register searches by hand still due; Randy decides (OQ-001). Rabakz phones' departures from board 4 still open for Randy (OQ-050).
+- Performance budgets are targets, not measurements, until M2. Names: X-07's web check flags Wok Kaki and
+  Ali Bomb (medium risk), register searches by hand still due; Randy decides (OQ-001). Rabakz phones' departures from board 4 still open for Randy (OQ-050).
 
 **Platform and console**
 - Sound: a real TV's autoplay block, sound after the TV sleeps and pad-only TVs (one click or key
@@ -238,7 +238,7 @@ None run yet (`UAT.md` §5).
   clipped at 844 × 390 (OQ-056, C-30).
 - A tap made just before a pause ends can still land as play restarts (F-03).
 
-**Peek Poker**
+**Ali Bomb**
 - When five or more players pick one card, markers cover the lower half of its face (OQ-043).
   Late join and an all-locked early end are not covered by UAT (P-07).
 
@@ -249,7 +249,7 @@ None run yet (`UAT.md` §5).
   and teams: unit or DOM tests only (R-16, R-18, R-19). Question-to-results crossfade cuts at about
   400 ms (R-05).
 
-**Tabao Rush**
+**Wok Kaki**
 - Every movement, dash and scoring number is provisional, set by arithmetic not play (D-091,
   D-093, OQ-032). T-06 notes the game still starts on the old fixture kitchen.
 - A held dish reads poorly; no timed eight-cook tutorial; versus team colours in play and a still
