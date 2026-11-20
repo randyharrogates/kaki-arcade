@@ -217,4 +217,4 @@ export function isThemeName(value: unknown): value is ThemeName {
 export { PEEK_POKER_CARDS } from './card-tokens';
 
 /** Two-tone attention ring for rendered kitchens (TR-055). */
-export const TARGET_RING = { core: rabakzTheme.highlight, edge: consoleTheme.background.ink, edgeWidth: EDGE_WIDTH } as const;
+export const TARGET_RING = { core: '#E0A63A', edge: '#2B2118', edgeWidth: EDGE_WIDTH } as const;

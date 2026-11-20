@@ -57,8 +57,8 @@ export function createTutorial(root: HTMLElement) {
   }
   function arrival(node: HTMLElement) {
     const motion = pulse(); motion.options.easing = easing.out;
-    // Even the widest target may expand by only one gap token per side.
-    const peak = Math.min(PULSE_SCALE, 1 + 2 * space[5] / Math.max(parseFloat(node.style.width), parseFloat(node.style.height)));
+    // Even the widest target may expand by only 4 px per side, preserving clearance at the pulse peak.
+    const peak = Math.min(PULSE_SCALE, 1 + space[8] / Math.max(parseFloat(node.style.width), parseFloat(node.style.height)));
     motion.keyframes = motion.keyframes.map(frame => frame.offset === undefined ? frame : { ...frame, transform: `scale(${String(peak)})` });
     animate(node, motion);
   }

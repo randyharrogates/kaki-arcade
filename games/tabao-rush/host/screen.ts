@@ -3,7 +3,7 @@ import { TEST_LEVEL } from '../src/rules/level';
 import { duration, bezierAt, bezier } from '../../../packages/ui/src/motion-tokens';
 import { createTutorial, TUTORIAL_OFFSET } from './tutorial';
 /* eslint-disable @typescript-eslint/prefer-for-of -- Indexed hot loops avoid iterator allocation. */
-import { nameText, displayName, nameInset } from './text';
+import { nameText, displayName, labelOrigin } from './text';
 import { createItemModels, itemDrawCap } from './item-model';
 import { createCookPicker } from './cook-picker';
 import { ViewModel, colourFor, tintFor } from './view-model';
@@ -97,9 +97,10 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
       const x=projectX(i%level.width,level.width), y=projectY(Math.floor(i/level.width),level.height);
       ctx.fillStyle = tile.kind === 'floor' ? THEMES.console.panel.to : THEMES.console.chip.fill;
       ctx.fillRect(x,y,TILE,TILE*DEPTH); ctx.strokeRect(x,y,TILE,TILE*DEPTH);
-      if (tile.kind === 'counter' && tile.label) { ctx.fillStyle = ON_COLOUR; nameText(ctx,tile.label,x+21,y+34,TILE-34); }
-      if (i===level.extinguisherTile) { ctx.fillStyle=ON_COLOUR; nameText(ctx,'Extinguisher',x+nameInset(level,i,-1),y+34,TILE-nameInset(level,i,-1)-nameInset(level,i,1)); }
-      if (tile.kind === 'station' && tile.ingredient) { ctx.fillStyle = ON_COLOUR; nameText(ctx,tile.ingredient==='rice'?'Rice':displayName(tile.ingredient),x+nameInset(level,i,-1),y+34,TILE-nameInset(level,i,-1)-nameInset(level,i,1)); }
+      const label=labelOrigin(level,i,tile.kind==='counter'?'counter':'ingredient');
+      if (tile.kind === 'counter' && tile.label) { ctx.fillStyle = ON_COLOUR; nameText(ctx,tile.label,x+label.x,y+label.y,label.width,label.maxLines); }
+      if (i===level.extinguisherTile) { const label=labelOrigin(level,i,'ingredient'); ctx.fillStyle=ON_COLOUR; nameText(ctx,'Extinguisher',x+label.x,y+label.y,label.width,label.maxLines); }
+      if (tile.kind === 'station' && tile.ingredient) { ctx.fillStyle = ON_COLOUR; nameText(ctx,tile.ingredient==='rice'?'Rice':displayName(tile.ingredient),x+label.x,y+label.y,label.width,label.maxLines); }
     }
     return Texture.from(canvas);
   }

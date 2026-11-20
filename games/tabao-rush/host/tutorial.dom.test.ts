@@ -1,28 +1,57 @@
 import { readFileSync } from 'node:fs';
 import { chromium } from 'playwright';
 import { expect, it } from 'vitest';
+import { fileURLToPath } from 'node:url';
+import { createRequire } from 'node:module';
+import { pathToFileURL } from 'node:url';
 import { TUTORIAL_STEPS } from '../src/rules/tutorial';
 
 it('fits both leader hints and aligns every step at 720p and 1080p (TR-055)', async () => {
+  // Vite belongs to the web app; reuse its existing build tool without a game dependency.
+  const requireWeb = createRequire(new URL('../../../apps/web/package.json', import.meta.url));
+  const { build } = await import(pathToFileURL(requireWeb.resolve('vite')).href) as {
+    build: (config: unknown) => Promise<{ output: { type: string; code: string }[] }>;
+  };
+  const path = (p: string) => fileURLToPath(new URL(p, import.meta.url));
+  const entry = path('./tutorial-rail.fixture.ts');
+  const bundle = await build({ configFile: false, build: { write: false, target: 'esnext', lib: { entry, formats: ['es'] } }, plugins: [{
+    name: 'tutorial-rail-fixture', resolveId: (id: string) => id === entry ? id : undefined,
+    load: (id: string) => id === entry ? `
+      import {createTutorial} from '${path('./tutorial.ts')}';
+      import {TUTORIAL_LEVEL} from '${path('../src/rules/tutorial.ts')}';
+      const tutorial=createTutorial(document.body);
+      window.draw=(step,localLeader)=>tutorial.update({phase:'tutorial',tutorial:{step,done:[]},level:TUTORIAL_LEVEL},innerWidth,innerHeight,localLeader);
+    ` : undefined,
+  }] });
+  const chunk = bundle.output.find(c => c.type === 'chunk');
+  if (!chunk) throw Error('chunk');
   const browser = await chromium.launch({ headless: true });
   try {
     for (const [width, height] of [[1280, 720], [1920, 1080]] as const) {
-      const page = await browser.newPage({ viewport: { width, height } });
-      await page.setContent('<div class="tr-tutorial"><div class="tr-tutorial-rail"><span class="tr-tutorial-count">Tutorial · about 60 seconds</span><div class="tr-tutorial-titles"><h1></h1></div><p class="tr-tutorial-instruction"></p><ol class="tr-tutorial-steps"></ol><p class="tr-tutorial-hint"></p></div></div>');
+      const page = await browser.newPage({ viewport: { width, height }, reducedMotion: 'reduce' });
       for (const url of ['../../../packages/ui/tokens.css', './tutorial.css']) await page.addStyleTag({ content: readFileSync(new URL(url, import.meta.url), 'utf8') });
-      await page.addStyleTag({ content: `body { margin:0; } .tr-tutorial { transform:translateX(-50%) scale(${String(width / 1920)}); }` });
-      for (const [step, copy] of TUTORIAL_STEPS.entries()) {
-        for (const hint of ['Leader: Skip on your phone', 'Leader: press K or Back to skip']) {
-          const result = await page.evaluate(({ step, copy, hint, rows }) => {
+      await page.addStyleTag({ content: 'body { margin:0; }' });
+      await page.addScriptTag({ type: 'module', content: chunk.code });
+      await page.waitForFunction(() => Reflect.has(window, 'draw'));
+      for (const step of TUTORIAL_STEPS.keys()) {
+        for (const localLeader of [false, true]) {
+          const result = await page.evaluate(({ step, localLeader }) => {
+            (Reflect.get(window, 'draw') as (step: number, leader: boolean) => void)(step, localLeader);
             const required = (selector: string): HTMLElement => { const node = document.querySelector<HTMLElement>(selector); if (!node) throw new Error(selector); return node; };
-            required('h1').textContent = copy.title;
-            required('.tr-tutorial-instruction').textContent = copy.instruction;
-            required('ol').innerHTML = rows.map((row, i) => `<li data-state="${i === step ? 'current' : 'next'}"><span class="tr-tutorial-number">${String(i + 1)}</span><span>${row}</span></li>`).join('');
-            const node = required('.tr-tutorial-hint'); node.textContent = hint;
+            const node = required('.tr-tutorial-hint');
             const rail = required('.tr-tutorial-rail').getBoundingClientRect();
-            return { size: getComputedStyle(node).fontSize, count: getComputedStyle(required('.tr-tutorial-count')).fontSize, bottom: node.getBoundingClientRect().bottom, railBottom: rail.bottom, starts: [...document.querySelectorAll('li > span:last-child')].map(n => n.getBoundingClientRect().left) };
-          }, { step, copy, hint, rows: TUTORIAL_STEPS.map(s => s.row) });
+            const hintRange = document.createRange(); hintRange.selectNodeContents(node);
+            const hintBounds = hintRange.getBoundingClientRect(), hintBox = node.getBoundingClientRect();
+            return { hintRight: hintBounds.right, availableRight: hintBox.right, size: getComputedStyle(node).fontSize, count: getComputedStyle(required('.tr-tutorial-count')).fontSize, bottom: node.getBoundingClientRect().bottom, railBottom: rail.bottom, starts: [...document.querySelectorAll('li')].map(row => {
+              const label = [...row.childNodes].find(child => child.nodeType === Node.TEXT_NODE);
+              if (!label) throw Error('Missing real row label text node');
+              const range = document.createRange(); range.selectNodeContents(label);
+              return range.getBoundingClientRect().left;
+            }), hint: node.textContent };
+          }, { step, localLeader });
+          expect(result.hint).toBe(localLeader ? 'Leader: press K or Back to skip' : 'Leader: Skip on your phone');
           expect(result.size).toBe('34px'); expect(result.count).toBe('21px');
+          expect(result.hintRight).toBeLessThanOrEqual(result.availableRight);
           expect(result.bottom).toBeLessThanOrEqual(result.railBottom);
           expect(new Set(result.starts).size).toBe(1);
         }
