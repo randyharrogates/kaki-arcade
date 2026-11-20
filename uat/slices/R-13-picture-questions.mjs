@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { performance } from 'node:perf_hooks';
 
 /** @param {string} file */
 const picturePath = file => `/${file.replace(/^\/+/, '')}`;
@@ -11,9 +12,11 @@ export default async function pictureQuestions(h) {
   assert.equal(h.maxPhones, 2, 'Use --phones 2');
   /** @typedef {ReturnType<typeof import('../../games/rabakz/src/rules/views').publicView>} Public */
   /** @typedef {import('../../content/rabakz/src/schema').Question} Question */
-  /** @type {{page:string,url:string,duringPlay:boolean,finished:boolean}[]} */
+  /** @type {{page:string,url:string,duringPlay:boolean,finished:boolean,finishedAt:number|null}[]} */
   const network = [];
   let playing = false;
+  /** @type {number|null} Node monotonic milliseconds, shared with requestfinished. */
+  let playBoundaryAt = null;
   /** @type {Set<string>} */
   let pictureFiles = new Set();
   /** @param {import('playwright').Page} page @param {string} label */
@@ -23,15 +26,18 @@ export default async function pictureQuestions(h) {
     page.on('request', request => {
       const path = decodeURIComponent(new URL(request.url()).pathname);
       if (request.resourceType() !== 'image' && ![...pictureFiles].some(file => path.endsWith(picturePath(file)))) return;
-      const entry = { page: label, url: request.url(), duringPlay: playing, finished: false };
+      const entry = { page: label, url: request.url(), duringPlay: playing, finished: false, finishedAt: /** @type {number|null} */ (null) };
       network.push(entry); requests.set(request, entry);
     });
-    page.on('requestfinished', request => { const entry = requests.get(request); if (entry) entry.finished = true; });
+    page.on('requestfinished', request => {
+      const entry = requests.get(request);
+      if (entry) { entry.finished = true; entry.finishedAt = performance.now(); }
+    });
   }
   observe(h.host, 'tv');
   // R-08/R-19 read-only public-view observer, plus a boundary AFTER asset readiness,
   // BEFORE runner assignment/first simulation frame. No bank, rules or wire alteration.
-  await h.host.exposeBinding('r13PlayBoundary', () => { playing = true; });
+  await h.host.exposeBinding('r13PlayBoundary', () => { playBoundaryAt = performance.now(); playing = true; });
   await h.host.route('**/src/session-adapter.ts', async route => {
     const response = await route.fetch(), source = await response.text();
     assert.equal(source.split('runner = next;').length, 2, 'Exactly one session start seam');
@@ -146,10 +152,20 @@ export default async function pictureQuestions(h) {
         resources: /** @type {{name:string,responseEnd:number}[]} */ (resources),
         };
       });
-      await writeFile(join(h.evidence, 'picture-preload.json'), JSON.stringify(preplay, null, 2) + '\n');
-      for (const file of pictureFiles) {
-        assert.ok(preplay.resources.some(r => decodeURIComponent(new URL(r.name).pathname).endsWith(picturePath(file)) && r.responseEnd > 0 && r.responseEnd <= preplay.start), `${file} finished loading BEFORE play`);
+      assert.ok(playBoundaryAt !== null, 'Recorded the network observer play boundary');
+      const boundary = playBoundaryAt;
+      const pictures = [...pictureFiles].map(file => ({
+        file,
+        requests: network.filter(r => r.page === 'tv' && decodeURIComponent(new URL(r.url).pathname).endsWith(picturePath(file)))
+          .map(r => ({ ...r, finishRelativeToBoundary: r.finishedAt === null ? null : r.finishedAt - boundary })),
+      }));
+      await writeFile(join(h.evidence, 'picture-preload.json'), JSON.stringify({
+        clock: 'Node performance.now() milliseconds', boundary, pictures, timelineDiagnostic: preplay,
+      }, null, 2) + '\n');
+      for (const picture of pictures) {
+        assert.ok(picture.requests.some(r => r.finished && r.finishedAt !== null && r.finishedAt < boundary && !r.duringPlay), `${picture.file} finished loading BEFORE play`);
       }
+      assert.deepEqual(network.filter(r => r.duringPlay), [], 'No picture request during play on TV or phones');
     }, 120000);
     for (let round = 1; round <= 5 && shown.length < 3; round++) await h.step(`R-13 question ${String(round)}`, async () => {
       await until(async () => { const v = await view(); return v?.round === round && v.phase === 'question'; }, 'question');

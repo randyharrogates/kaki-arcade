@@ -510,3 +510,35 @@ Authorised scanner classification is implemented. No browsers, installs or commi
 run. No trackers, budgets, contracts or lockfile were edited. Existing staging-review
 content and the prior stopped-round note were preserved. Integrator review remains due;
 no additional tooling authorisation is requested.
+
+## Round 6e — Network-observed preload proof
+
+Requirements: RZ-002, RZ-024. The preload assertion now uses the existing TV network
+observer's `requestfinished` records. Each record stores `finishedAt` using Node's
+monotonic `performance.now()`; the `r13PlayBoundary` binding records its boundary on
+that same clock before allowing runner assignment. Every selected photograph must have
+an observed TV request that finished strictly before that boundary. Missing or late
+finishes fail. The existing TV/phone in-play request assertions remain, with an additional
+assertion at the preload check. All question, image, answer, score and credits steps remain.
+
+`picture-preload.json` now records the Node boundary, each selected picture's requests,
+finish timestamps and signed finish offsets from the boundary (negative means before).
+The browser resource timeline is retained only under `timelineDiagnostic`.
+`picture-network.json` retains its failure-path write and now includes finish timestamps.
+
+The empty timeline is explained by `h.host.clock.install()` before Start: the installed
+Playwright 1.64.0 implementation replaces `performance` and implements
+`getEntriesByType` as a function returning `[]` (confirmed in the installed
+`playwright-core/lib/coreBundle.js`). Its `performance.now()` is also the emulated clock,
+which explains the small start value. The routed `session-adapter.ts` seam executes in
+the TV host page's window, in the `/host` document opened by `createRoom()`, after asset
+readiness and before runner assignment. No reload or different document is needed to
+explain the empty entries. The Node observer clock is unaffected by the host clock.
+
+### Round 6e Close-out and Requests
+
+`node --check uat/slices/R-13-picture-questions.mjs`, scoped ESLint and
+`pnpm exec tsc -b tsconfig.build.json` all passed. Read `docs/UAT.md`; no browser or UAT
+was run, and no commit was made. Only the authorised script and this slice note changed.
+Integrator: rerun the two-phone picture UAT and inspect its captures and updated preload
+and network evidence before acceptance.
