@@ -89,12 +89,9 @@
 .rz-podium-name { width: 100%; max-width: 100%; line-height: var(--rz-podium-line); }
 .rz-podium-name > .rz-rank-name { flex: 0 1 auto; }
 
-
-
 .rz-podium-name > .rz-seat-number { flex-shrink: 0; }
 
 .rz-podium-player .rz-total { font-size: var(--ka-type-34); line-height: var(--rz-podium-line); }
-
 
 /* Font content headroom stays within the fixed ranked-row height. */
 .rz-rank .rz-total, .rz-rank .rz-delta { padding-block: var(--ka-space-5); }
@@ -126,19 +123,19 @@
 .rz-answered-teams { display: grid; grid-template-columns: 1fr 1fr; gap: var(--ka-space-21); min-height: 0; }
 .rz-answered-team { min-width: 0; }
 .rz-answered-team > header { display: flex; align-items: center; gap: var(--ka-space-13); height: var(--ka-space-55); margin-bottom: var(--ka-space-5); }
-.rz-team-members { position: relative; display: grid; grid-auto-flow: column; grid-template-rows: repeat(4, var(--ka-space-89)); grid-template-columns: minmax(0, 1fr); gap: var(--ka-space-5); }
+.rz-team-members { position: relative; display: grid; grid-auto-flow: column; grid-template-rows: repeat(4, var(--ka-space-55)); grid-template-columns: minmax(0, 1fr); gap: var(--ka-space-5); }
 .rz-answered-team[data-columns="2"] .rz-team-members { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--ka-space-13); }
 .rz-team-player .rz-seat-number { flex: none; }
 
 .rz-team-player { display: flex; align-items: center; gap: var(--ka-space-8); min-width: 0; }
-.rz-team-player-name { flex: 1 1 0; min-width: 0; overflow-wrap: anywhere; font-size: var(--ka-type-34); line-height: var(--ka-line-body); }
+.rz-team-player-name { flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--ka-type-34); line-height: var(--ka-line-body); }
 .rz-team-player-status { flex: 0 0 var(--ka-space-144); margin-left: auto; font-size: var(--ka-type-34); color: var(--ka-secondary); white-space: nowrap; line-height: var(--ka-line-display); }
-.rz-team-status-mark, .rz-team-score { display: block; }
+.rz-team-status-mark { margin-right: var(--ka-space-8); }
 
-.rz-footer[data-teams] { grid-template-rows: var(--ka-space-55) 1fr; }
+.rz-footer[data-teams] { grid-template-rows: 1fr; }
 
-.rz-footer[data-team-reveal] { grid-template-rows: var(--ka-space-89) 1fr; }
-
+.rz-footer[data-team-reveal] { grid-template-rows: var(--rz-outcome-height) 1fr; }
+.rz-footer[data-team-reveal] .rz-outcome { line-height: var(--rz-outcome-line); white-space: nowrap; }
 
 /* R-20 — final team places and complete shared podium steps. */
 [data-team-podium] .rz-step { min-width: 0; }

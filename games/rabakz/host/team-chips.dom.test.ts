@@ -19,14 +19,15 @@ it('PLAT-025 RZ-012 renders team chips, ordered halves, awards and generic phone
         import {RabakzScreen} from '${resolve('games/rabakz/host/Screen.tsx')}';
         import {scenario} from '${resolve('games/rabakz/host/scenarios.ts')}';
         import {rabakz} from '${resolve('games/rabakz/src/index.ts')}';
-        window.draw = (teams,phase,phone=false,phoneTeam=0,count=8,split,name,locked=false,reduced=true) => {
+        window.draw = (teams,phase,phone=false,phoneTeam=0,count=8,split,name,locked=false,reduced=true,extra={}) => {
           const s=scenario(teams?'reveal-teams':'reveal-one-winner');
-          const state={...s,phase,wrong:[1],players:s.players.slice(0,count).map((p,i)=>({...p,info:{...p.info,...(name?{name}:{}),...(teams&&split!==undefined?{team:i<split?0:1}:{})},streak:3,gained:i===0?150:0,pick:locked&&i<2?1:null}))};
+          const state={...s,phase,wrong:[1],players:s.players.slice(0,count).map((p,i)=>({...p,info:{...p.info,...(name?{name}:{}),...(teams&&split!==undefined?{team:i<split?0:1}:{})},score:extra.score??p.score,streak:3,gained:i===0?150:0,pick:locked&&i<2?1:null}))};
           const view={...rabakz.publicView(state),finalRound:false,teamAwards:teams?[150,0]:undefined,winners:phase==='reveal'?(name?[state.players[0].info,state.players.at(-1).info,state.players[1].info]:[state.players[0].info]):[]};
+          if(extra.question) view.question={...view.question,id:'round8-'+extra.question,type:extra.question==='picture'?'picture':'multiple-choice',prompt:'W'.repeat(120),options:Array(4).fill('W'.repeat(40))};
           const player=s.players[phoneTeam];
           const privateView=rabakz.privateView(state,player.info.id);
           render(phone?h(ControllerShell,{seat:player.info.seat,name:player.info.name,link:'connected',badge:privateView.headerBadge}):
-            h(RabakzScreen,{view,width:innerWidth,height:innerHeight,reduced}),document.body);
+            h(RabakzScreen,{view,width:innerWidth,height:innerHeight,reduced,frozenAt:extra.frozenAt}),document.body);
         };`;
     },
   }] });
@@ -87,7 +88,7 @@ it('PLAT-025 RZ-012 renders team chips, ordered halves, awards and generic phone
                   const disc = seat.getBoundingClientRect();
                   return { inside: row.scrollWidth <= row.clientWidth + 1 && r.top >= box.top - 1 && r.bottom <= box.bottom + 1 && r.left >= box.left - 1 && r.right <= box.right + 1,
                     disc: Math.abs(disc.width / scale - 55) < 1 && Math.abs(disc.height / scale - 55) < 1,
-                    full: name.scrollWidth <= name.clientWidth + 1 && name.scrollHeight <= name.clientHeight + 1 && getComputedStyle(name).fontSize === '34px', twoLines: name.getBoundingClientRect().height / scale <= 2 * 34 * Number(getComputedStyle(name).getPropertyValue('--ka-line-body')) + 1, score: (row.querySelector('.rz-team-player-status')?.scrollWidth ?? Infinity) <= (row.querySelector('.rz-team-player-status')?.clientWidth ?? 0) + 1 && row.querySelector('.rz-team-score')?.textContent.endsWith(' pts') && getComputedStyle(row.querySelector('.rz-team-player-status') ?? row).fontSize === '34px', title: name.getAttribute('title') };
+                    full: getComputedStyle(name).whiteSpace === 'nowrap' && name.scrollHeight <= name.clientHeight + 1 && getComputedStyle(name).fontSize === '34px', twoLines: name.getBoundingClientRect().height / scale <= 2 * 34 * Number(getComputedStyle(name).getPropertyValue('--ka-line-body')) + 1, score: (row.querySelector('.rz-team-player-status')?.scrollWidth ?? Infinity) <= (row.querySelector('.rz-team-player-status')?.clientWidth ?? 0) + 1 && row.querySelector('.rz-team-score')?.textContent.endsWith(' pts') && getComputedStyle(row.querySelector('.rz-team-player-status') ?? row).fontSize === '34px' };
                 }),
               };
             });
@@ -95,10 +96,91 @@ it('PLAT-025 RZ-012 renders team chips, ordered halves, awards and generic phone
             expect(result.readable).toBe(true);
             expect(result.rows).toHaveLength(count);
             if (phase === 'lock-out') expect(await page.locator('.rz-team-status-accessible').filter({ hasText: /^Locked out / }).count()).toBe(2);
-            expect(result.rows.every(r => r.inside && r.disc && r.twoLines && r.full && r.score && r.title === name)).toBe(true);
+            expect(result.rows.every(r => r.inside && r.disc && r.twoLines && r.full && r.score)).toBe(true);
           }
         }
       }
+    }
+    // Round 9: one-line outcomes and stable, useful ellipsis room at both outputs.
+    for (const [width, height] of [[1920, 1080], [1280, 720]] as const) {
+      await page.setViewportSize({ width, height });
+      for (const name of ['Peggy Quigley', '麗'.repeat(12), '😀'.repeat(12), 'W'.repeat(12), 'WWWWWWWWWW 2']) {
+        const phases = [];
+        for (const phase of ['question', 'reveal']) {
+          await page.evaluate(({ name, phase }) => {
+            const draw = Reflect.get(window, 'draw') as (...args: unknown[]) => void;
+            draw(true, phase, false, 0, 8, 7, name, false, true, { score: 8250 });
+          }, { name, phase });
+          await page.waitForFunction(() => document.querySelector('.rz-frame')?.getAttribute('data-fit') === 'fits');
+          phases.push(await page.locator('.rz-team-player-name').evaluateAll(nodes => nodes.map(node => {
+            const style = getComputedStyle(node);
+            const canvas = document.createElement('canvas').getContext('2d');
+            if (!canvas) throw new Error('Missing canvas');
+            canvas.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+            const minimum = canvas.measureText('abcdefghijklmnopqrstuvwxyz').width / 26 * 6 + canvas.measureText('…').width;
+            return { width: node.clientWidth, minimum, text: node.textContent, title: node.hasAttribute('title') };
+          })));
+          if (phase === 'reveal') {
+            const outcome = await page.locator('.rz-outcome').evaluate(node => {
+              const band = node.getBoundingClientRect();
+              const text = node.querySelector('.rz-team-outcome > span:last-child');
+              if (!text) throw new Error('Missing outcome text');
+              const range = document.createRange();
+              range.selectNodeContents(text);
+              const glyph = range.getBoundingClientRect();
+              const style = getComputedStyle(text);
+              const context = document.createElement('canvas').getContext('2d');
+              if (!context) throw new Error('Missing canvas');
+              context.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+              const metrics = context.measureText(text.textContent);
+              const scale = band.width / 1810;
+              const baseline = glyph.top + metrics.fontBoundingBoxAscent * scale;
+              return { inkInside: baseline - metrics.actualBoundingBoxAscent * scale >= band.top - 1 && baseline + metrics.actualBoundingBoxDescent * scale <= band.bottom + 1, text: text.textContent, lines: range.getClientRects().length,
+                unclipped: node.scrollHeight <= node.clientHeight + 1,
+                inside: glyph.top >= band.top - 1 && glyph.bottom <= band.bottom + 1,
+                leading: getComputedStyle(node).lineHeight };
+            });
+            expect(outcome.lines).toBe(1);
+            expect(outcome.unclipped && outcome.inside && outcome.inkInside).toBe(true);
+            expect(outcome.leading).toBe('44.2px');
+            if (name !== 'Peggy Quigley') expect(outcome.text).toContain('3 got it');
+            else expect(outcome.text.startsWith('3 got it ·') || outcome.text.includes(name)).toBe(true);
+          }
+        }
+        expect(phases[0]?.map(row => row.width)).toEqual(phases[1]?.map(row => row.width));
+        expect(phases.flat().every(row => row.width + 1 >= row.minimum && row.text === name && !row.title)).toBe(true);
+      }
+    }
+    // RZ-030: schema maxima, wrapping answers and pictures share the team footer.
+    for (const [width, height] of [[1920, 1080], [1280, 720], [720, 405]] as const) {
+      await page.setViewportSize({ width, height });
+      for (const question of ['text', 'picture']) {
+        await page.evaluate(question => {
+          const draw = Reflect.get(window, 'draw') as (...args: unknown[]) => void;
+          draw(true, 'question', false, 0, 8, 5, 'W'.repeat(12), false, true, { question, score: 8250 });
+        }, question);
+        await page.waitForFunction(() => document.querySelector('.rz-frame')?.getAttribute('data-fit') === 'fits');
+        expect(await page.locator('.rz-card-box').evaluateAll(options => options.every(option => option.getBoundingClientRect().bottom <= (document.querySelector('.rz-player-strip')?.getBoundingClientRect().top ?? 0)))).toBe(true);
+        expect(await page.locator('.rz-team-score').allTextContents()).toEqual(Array(8).fill('8250 pts'));
+        expect(await page.locator('.rz-team-player-status').evaluateAll(nodes => nodes.every(node => node.scrollWidth <= node.clientWidth + 1))).toBe(true);
+      }
+    }
+    // RZ-031: the existing Score clock drives both visible player and team totals.
+    await page.setViewportSize({ width: 1920, height: 1080 });
+    for (const reduced of [false, true]) {
+      const values: number[][] = [];
+      for (const frozenAt of [0, 100, 10000]) {
+        await page.evaluate(args => {
+          const draw = Reflect.get(window, 'draw') as (...args: unknown[]) => void;
+          draw(false, 'question');
+          draw(true, 'reveal', false, 0, 8, 4, 'Mei', false, args.reduced, { score: 8250, frozenAt: args.frozenAt });
+        }, { reduced, frozenAt });
+        values.push(await page.locator('.rz-team-score > span, .rz-answered-team > header strong > span').evaluateAll(nodes => nodes.map(node => Number(node.textContent))));
+      }
+      expect(values[0]?.[1]).toBe(reduced ? 8250 : 8100);
+      expect(values[2]?.[1]).toBe(8250);
+      expect(values[1]?.every((value, i) => value >= (values[0]?.[i] ?? 0) && value <= (values[2]?.[i] ?? 0))).toBe(true);
+      if (reduced) expect(values[0]).toEqual(values[2]);
     }
     // The outgoing reveal reserves the hint band only during the podium crossfade.
     for (const [width, height] of [[1920, 1080], [1280, 720]] as const) {

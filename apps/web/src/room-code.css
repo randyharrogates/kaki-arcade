@@ -1,0 +1,7 @@
+.room-code-chip-layer { z-index: 4; pointer-events: none; }
+.room-code-chip { position: absolute; display: flex; flex-direction: column; justify-content: center; padding: var(--ka-space-13); gap: var(--ka-space-5); white-space: nowrap; overflow-wrap: normal; font-family: var(--ka-font-mono); color: var(--ka-panel-ink); }
+.room-code-chip strong { font-size: calc(var(--ka-type-34) * var(--ka-phi)); line-height: var(--ka-line-display); }
+.room-code-chip span { font-size: var(--ka-type-34); line-height: var(--ka-line-body); }
+
+.room-code-chip span { display: block; min-width: 0; }
+.room-code-chip[data-small-address="true"] span { font-size: var(--ka-type-21); }

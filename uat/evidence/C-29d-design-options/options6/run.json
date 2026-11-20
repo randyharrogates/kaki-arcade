@@ -1,0 +1,578 @@
+{
+  "slice": "C-29d-design-options",
+  "status": "completed-awaiting-visual-review",
+  "engines": {
+    "host": {
+      "engine": "chromium",
+      "version": "156.0.8078.4"
+    },
+    "phone": {
+      "engine": "chromium (legacy iPhone emulation)",
+      "version": "156.0.8078.4"
+    }
+  },
+  "command": "node tools/uat/run.mjs -- C-29d-design-options --phones 3 --max-mb 40 --out options6",
+  "commit": "4918a047fcd3a560f8c8262959aa3d7a1d1974c7",
+  "viewports": [
+    "1920×1080",
+    "1280×720"
+  ],
+  "steps": [
+    {
+      "name": "Create room through host page",
+      "ms": 1677.6407919999997,
+      "status": "completed"
+    },
+    {
+      "name": "Join Mei",
+      "ms": 433.0970000000002,
+      "status": "completed"
+    },
+    {
+      "name": "Join Randy",
+      "ms": 281.03870899999947,
+      "status": "completed"
+    },
+    {
+      "name": "Join Cloud",
+      "ms": 301.3688750000001,
+      "status": "completed"
+    }
+  ],
+  "joins": [
+    {
+      "name": "Mei",
+      "ms": 166.80104200000005
+    },
+    {
+      "name": "Randy",
+      "ms": 90.73649999999998
+    },
+    {
+      "name": "Cloud",
+      "ms": 120.55383399999937
+    }
+  ],
+  "errors": [],
+  "shotStates": [
+    {
+      "file": "01-host-tabao-rush-cooks-moving-frame01.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "02-host-tabao-rush-cooks-moving-frame02.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "03-host-tabao-rush-cooks-moving-frame03.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "04-host-tabao-rush-cooks-moving-frame04.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "05-host-tabao-rush-cooks-moving-frame05.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "06-host-tabao-rush-cooks-moving-frame06.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "08-host-code-x-tabao-rush-play-1920-overlap.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "09-host-code-y-tabao-rush-play-1920-overlap.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "10-host-code-z-tabao-rush-play-1920-overlap.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "11-host-code-w-tabao-rush-play-1920.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "12-host-code-x-tabao-rush-play-1280-overlap.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "13-host-code-y-tabao-rush-play-1280-overlap.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "14-host-code-z-tabao-rush-play-1280-overlap.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "15-host-code-w-tabao-rush-play-1280.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "16-host-code-x-peek-poker-memorise-1920.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "17-host-code-y-peek-poker-memorise-1920-overlap.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "18-host-code-z-peek-poker-memorise-1920.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "19-host-code-w-peek-poker-memorise-1920.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "20-host-code-x-peek-poker-memorise-1280.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "21-host-code-y-peek-poker-memorise-1280-overlap.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "22-host-code-z-peek-poker-memorise-1280.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "23-host-code-w-peek-poker-memorise-1280.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "24-host-code-x-peek-poker-pick-1920.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "25-host-code-y-peek-poker-pick-1920-overlap.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "26-host-code-z-peek-poker-pick-1920.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "27-host-code-w-peek-poker-pick-1920.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "28-host-code-x-peek-poker-pick-1280.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "29-host-code-y-peek-poker-pick-1280-overlap.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "30-host-code-z-peek-poker-pick-1280.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "31-host-code-w-peek-poker-pick-1280.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "32-host-code-x-rabakz-question-1920-overlap.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "33-host-code-y-rabakz-question-1920-overlap.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "34-host-code-z-rabakz-question-1920.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "35-host-code-w-rabakz-question-1920.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "36-host-code-x-rabakz-question-1280-overlap.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "37-host-code-y-rabakz-question-1280-overlap.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "38-host-code-z-rabakz-question-1280.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "39-host-code-w-rabakz-question-1280.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "40-host-code-x-rabakz-reveal-1920-overlap.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "41-host-code-y-rabakz-reveal-1920-overlap.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "42-host-code-z-rabakz-reveal-1920.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "43-host-code-w-rabakz-reveal-1920.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "44-host-code-x-rabakz-reveal-1280-overlap.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "45-host-code-y-rabakz-reveal-1280-overlap.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "46-host-code-z-rabakz-reveal-1280.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "47-host-code-w-rabakz-reveal-1280.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "48-host-waiting-a-waiting-1920.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "49-host-waiting-b-waiting-1920.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "50-host-waiting-c-waiting-1920.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "51-host-waiting-a-waiting-1280.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "52-host-waiting-b-waiting-1280.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "53-host-waiting-c-waiting-1280.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "54-host-waiting-a-countdown-1920.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "55-host-waiting-b-countdown-1920.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "56-host-waiting-c-countdown-1920.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "57-host-waiting-a-countdown-1280.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "58-host-waiting-b-countdown-1280.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "59-host-waiting-c-countdown-1280.jpg",
+      "unsettled": false
+    }
+  ],
+  "screenshots": [
+    "07-strip-tabao-rush-cooks-moving.jpg",
+    "08-host-code-x-tabao-rush-play-1920-overlap.jpg",
+    "09-host-code-y-tabao-rush-play-1920-overlap.jpg",
+    "10-host-code-z-tabao-rush-play-1920-overlap.jpg",
+    "11-host-code-w-tabao-rush-play-1920.jpg",
+    "12-host-code-x-tabao-rush-play-1280-overlap.jpg",
+    "13-host-code-y-tabao-rush-play-1280-overlap.jpg",
+    "14-host-code-z-tabao-rush-play-1280-overlap.jpg",
+    "15-host-code-w-tabao-rush-play-1280.jpg",
+    "16-host-code-x-peek-poker-memorise-1920.jpg",
+    "17-host-code-y-peek-poker-memorise-1920-overlap.jpg",
+    "18-host-code-z-peek-poker-memorise-1920.jpg",
+    "19-host-code-w-peek-poker-memorise-1920.jpg",
+    "20-host-code-x-peek-poker-memorise-1280.jpg",
+    "21-host-code-y-peek-poker-memorise-1280-overlap.jpg",
+    "22-host-code-z-peek-poker-memorise-1280.jpg",
+    "23-host-code-w-peek-poker-memorise-1280.jpg",
+    "24-host-code-x-peek-poker-pick-1920.jpg",
+    "25-host-code-y-peek-poker-pick-1920-overlap.jpg",
+    "26-host-code-z-peek-poker-pick-1920.jpg",
+    "27-host-code-w-peek-poker-pick-1920.jpg",
+    "28-host-code-x-peek-poker-pick-1280.jpg",
+    "29-host-code-y-peek-poker-pick-1280-overlap.jpg",
+    "30-host-code-z-peek-poker-pick-1280.jpg",
+    "31-host-code-w-peek-poker-pick-1280.jpg",
+    "32-host-code-x-rabakz-question-1920-overlap.jpg",
+    "33-host-code-y-rabakz-question-1920-overlap.jpg",
+    "34-host-code-z-rabakz-question-1920.jpg",
+    "35-host-code-w-rabakz-question-1920.jpg",
+    "36-host-code-x-rabakz-question-1280-overlap.jpg",
+    "37-host-code-y-rabakz-question-1280-overlap.jpg",
+    "38-host-code-z-rabakz-question-1280.jpg",
+    "39-host-code-w-rabakz-question-1280.jpg",
+    "40-host-code-x-rabakz-reveal-1920-overlap.jpg",
+    "41-host-code-y-rabakz-reveal-1920-overlap.jpg",
+    "42-host-code-z-rabakz-reveal-1920.jpg",
+    "43-host-code-w-rabakz-reveal-1920.jpg",
+    "44-host-code-x-rabakz-reveal-1280-overlap.jpg",
+    "45-host-code-y-rabakz-reveal-1280-overlap.jpg",
+    "46-host-code-z-rabakz-reveal-1280.jpg",
+    "47-host-code-w-rabakz-reveal-1280.jpg",
+    "48-host-waiting-a-waiting-1920.jpg",
+    "49-host-waiting-b-waiting-1920.jpg",
+    "50-host-waiting-c-waiting-1920.jpg",
+    "51-host-waiting-a-waiting-1280.jpg",
+    "52-host-waiting-b-waiting-1280.jpg",
+    "53-host-waiting-c-waiting-1280.jpg",
+    "54-host-waiting-a-countdown-1920.jpg",
+    "55-host-waiting-b-countdown-1920.jpg",
+    "56-host-waiting-c-countdown-1920.jpg",
+    "57-host-waiting-a-countdown-1280.jpg",
+    "58-host-waiting-b-countdown-1280.jpg",
+    "59-host-waiting-c-countdown-1280.jpg"
+  ],
+  "files": [
+    {
+      "file": ".uat-run",
+      "bytes": 37
+    },
+    {
+      "file": "07-strip-tabao-rush-cooks-moving.jpg",
+      "bytes": 1019961
+    },
+    {
+      "file": "08-host-code-x-tabao-rush-play-1920-overlap.jpg",
+      "bytes": 175424
+    },
+    {
+      "file": "09-host-code-y-tabao-rush-play-1920-overlap.jpg",
+      "bytes": 156669
+    },
+    {
+      "file": "10-host-code-z-tabao-rush-play-1920-overlap.jpg",
+      "bytes": 161942
+    },
+    {
+      "file": "11-host-code-w-tabao-rush-play-1920.jpg",
+      "bytes": 165111
+    },
+    {
+      "file": "12-host-code-x-tabao-rush-play-1280-overlap.jpg",
+      "bytes": 98678
+    },
+    {
+      "file": "13-host-code-y-tabao-rush-play-1280-overlap.jpg",
+      "bytes": 90325
+    },
+    {
+      "file": "14-host-code-z-tabao-rush-play-1280-overlap.jpg",
+      "bytes": 91566
+    },
+    {
+      "file": "15-host-code-w-tabao-rush-play-1280.jpg",
+      "bytes": 93915
+    },
+    {
+      "file": "16-host-code-x-peek-poker-memorise-1920.jpg",
+      "bytes": 332495
+    },
+    {
+      "file": "17-host-code-y-peek-poker-memorise-1920-overlap.jpg",
+      "bytes": 327337
+    },
+    {
+      "file": "18-host-code-z-peek-poker-memorise-1920.jpg",
+      "bytes": 332676
+    },
+    {
+      "file": "19-host-code-w-peek-poker-memorise-1920.jpg",
+      "bytes": 332336
+    },
+    {
+      "file": "20-host-code-x-peek-poker-memorise-1280.jpg",
+      "bytes": 184371
+    },
+    {
+      "file": "21-host-code-y-peek-poker-memorise-1280-overlap.jpg",
+      "bytes": 180951
+    },
+    {
+      "file": "22-host-code-z-peek-poker-memorise-1280.jpg",
+      "bytes": 183666
+    },
+    {
+      "file": "23-host-code-w-peek-poker-memorise-1280.jpg",
+      "bytes": 184141
+    },
+    {
+      "file": "24-host-code-x-peek-poker-pick-1920.jpg",
+      "bytes": 392870
+    },
+    {
+      "file": "25-host-code-y-peek-poker-pick-1920-overlap.jpg",
+      "bytes": 388242
+    },
+    {
+      "file": "26-host-code-z-peek-poker-pick-1920.jpg",
+      "bytes": 392847
+    },
+    {
+      "file": "27-host-code-w-peek-poker-pick-1920.jpg",
+      "bytes": 392652
+    },
+    {
+      "file": "28-host-code-x-peek-poker-pick-1280.jpg",
+      "bytes": 205580
+    },
+    {
+      "file": "29-host-code-y-peek-poker-pick-1280-overlap.jpg",
+      "bytes": 202446
+    },
+    {
+      "file": "30-host-code-z-peek-poker-pick-1280.jpg",
+      "bytes": 204893
+    },
+    {
+      "file": "31-host-code-w-peek-poker-pick-1280.jpg",
+      "bytes": 205350
+    },
+    {
+      "file": "32-host-code-x-rabakz-question-1920-overlap.jpg",
+      "bytes": 265545
+    },
+    {
+      "file": "33-host-code-y-rabakz-question-1920-overlap.jpg",
+      "bytes": 243288
+    },
+    {
+      "file": "34-host-code-z-rabakz-question-1920.jpg",
+      "bytes": 249501
+    },
+    {
+      "file": "35-host-code-w-rabakz-question-1920.jpg",
+      "bytes": 249501
+    },
+    {
+      "file": "36-host-code-x-rabakz-question-1280-overlap.jpg",
+      "bytes": 152567
+    },
+    {
+      "file": "37-host-code-y-rabakz-question-1280-overlap.jpg",
+      "bytes": 151980
+    },
+    {
+      "file": "38-host-code-z-rabakz-question-1280.jpg",
+      "bytes": 154355
+    },
+    {
+      "file": "39-host-code-w-rabakz-question-1280.jpg",
+      "bytes": 154355
+    },
+    {
+      "file": "40-host-code-x-rabakz-reveal-1920-overlap.jpg",
+      "bytes": 251146
+    },
+    {
+      "file": "41-host-code-y-rabakz-reveal-1920-overlap.jpg",
+      "bytes": 248978
+    },
+    {
+      "file": "42-host-code-z-rabakz-reveal-1920.jpg",
+      "bytes": 255058
+    },
+    {
+      "file": "43-host-code-w-rabakz-reveal-1920.jpg",
+      "bytes": 255058
+    },
+    {
+      "file": "44-host-code-x-rabakz-reveal-1280-overlap.jpg",
+      "bytes": 155330
+    },
+    {
+      "file": "45-host-code-y-rabakz-reveal-1280-overlap.jpg",
+      "bytes": 154685
+    },
+    {
+      "file": "46-host-code-z-rabakz-reveal-1280.jpg",
+      "bytes": 157171
+    },
+    {
+      "file": "47-host-code-w-rabakz-reveal-1280.jpg",
+      "bytes": 157171
+    },
+    {
+      "file": "48-host-waiting-a-waiting-1920.jpg",
+      "bytes": 131795
+    },
+    {
+      "file": "49-host-waiting-b-waiting-1920.jpg",
+      "bytes": 166725
+    },
+    {
+      "file": "50-host-waiting-c-waiting-1920.jpg",
+      "bytes": 114830
+    },
+    {
+      "file": "51-host-waiting-a-waiting-1280.jpg",
+      "bytes": 74996
+    },
+    {
+      "file": "52-host-waiting-b-waiting-1280.jpg",
+      "bytes": 96818
+    },
+    {
+      "file": "53-host-waiting-c-waiting-1280.jpg",
+      "bytes": 66104
+    },
+    {
+      "file": "54-host-waiting-a-countdown-1920.jpg",
+      "bytes": 128107
+    },
+    {
+      "file": "55-host-waiting-b-countdown-1920.jpg",
+      "bytes": 162561
+    },
+    {
+      "file": "56-host-waiting-c-countdown-1920.jpg",
+      "bytes": 111745
+    },
+    {
+      "file": "57-host-waiting-a-countdown-1280.jpg",
+      "bytes": 77528
+    },
+    {
+      "file": "58-host-waiting-b-countdown-1280.jpg",
+      "bytes": 96964
+    },
+    {
+      "file": "59-host-waiting-c-countdown-1280.jpg",
+      "bytes": 67960
+    },
+    {
+      "file": "REPORT.md",
+      "bytes": 6020
+    },
+    {
+      "file": "design-measurements.json",
+      "bytes": 93287
+    },
+    {
+      "file": "run.json",
+      "bytes": 14761
+    }
+  ],
+  "totalBytes": 11162371,
+  "maxBytes": 41943040
+}

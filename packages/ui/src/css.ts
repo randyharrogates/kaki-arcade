@@ -4,7 +4,7 @@
 
 import { BUTTON_FLOOR, buttonSizeCss } from './buttons';
 import type { ButtonKind } from './buttons';
-import { TAKEN_OPACITY, DISABLED_FILL, DISABLED_INK, COLOUR_TOKEN_NAMES, COLOUR_TOKENS, colourTokenProperty, ON_COLOUR, SEAT_NUMERAL } from './colour';
+import { PAUSE_SCRIM_COLOUR, PAUSE_SCRIM_OPACITY, TAKEN_OPACITY, DISABLED_FILL, DISABLED_INK, COLOUR_TOKEN_NAMES, COLOUR_TOKENS, colourTokenProperty, ON_COLOUR, SEAT_NUMERAL } from './colour';
 import {
   GHOST_OPACITY,
   derivedDuration,
@@ -78,6 +78,8 @@ export function sharedDeclarations(): Declaration[] {
     ['--ka-disabled-panel-treatment', 'linear-gradient(165deg, #B8B8B8, #ADADAD)'],
     ['--ka-disabled-card-back-treatment', 'repeating-linear-gradient(45deg, #C3C3C3 0 5px, transparent 5px 13px)'],
     ['--ka-seat-numeral', SEAT_NUMERAL],
+    ['--ka-pause-scrim-colour', PAUSE_SCRIM_COLOUR],
+    ['--ka-pause-scrim-opacity', String(PAUSE_SCRIM_OPACITY)],
     ['--ka-team-text-weight', String(TEAM_TEXT_WEIGHT)],
     ...COLOUR_TOKEN_NAMES.map((name): Declaration => [colourTokenProperty(name), COLOUR_TOKENS[name]]),
     ...BUTTON_KINDS.flatMap((kind): Declaration[] => [

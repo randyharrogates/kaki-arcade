@@ -15,9 +15,9 @@ PLAT-025 and RZ-012 (D-216). RZ-012 is the team presentation requirement for all
 - `apps/web/src/phone-route.tsx` passes the generic badge to `ControllerShell`; the shell uses
   its colour token and text without game or team knowledge. Phone chips use bold ink at 21 px
   on a 34 px pill; TV chips use 34 px on a 55 px pill.
-- `host/TeamChip.tsx`, `Screen.tsx` and `screen.css` render red-left/blue-right Answered groups,
-  headed by chips and current team totals. Player rows carry colour bars in question, lock-out
-  and reveal. The reveal has room for two outcome lines. Scoreboard team panels share the chip.
+- `host/TeamChip.tsx`, `Screen.tsx` and `screen.css` render each team's half of footer C (D-283),
+  headed by chips and current team totals; team question mode has no separate Answered band (Round 8). Player rows carry colour bars in question, lock-out
+  and reveal. The reveal uses one body-leading outcome line in a 55 px band (Round 9). Scoreboard team panels share the chip.
 - `host/view-model.ts` retains R-18's outcome and optional streak/bonus fitting, reserving chip
   padding, text width, gaps and the team award. Awards use the once-per-team maximum, including
   150 and doubled 300; game-owned public reveal data retains awards when a winner departs.
@@ -45,8 +45,8 @@ The platform validation test covers that badge.
 
 ## UAT script and planned evidence
 
-`uat/slices/R-15-team-chips.mjs` pairs four phones in team mode. It captures the question on TV
-and every phone, one locked-out phone per team, the split Answered row at the normal viewport
+`uat/slices/R-15-team-chips.mjs` pairs eight phones in team mode. It captures the question on TV
+and every phone, one locked-out phone per team, the split team footer at the normal viewport
 and 1280 × 720, the first award, a forced third consecutive win (150 with Streak 3) and the
 scoreboard. Distinct wrong options keep the second wrong press available after the first lock-out.
 
@@ -54,11 +54,11 @@ Run after generating the missing `content/rabakz/generated/` bank with
 `PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false pnpm --filter @kaki/content-rabakz build`:
 
 ```sh
-PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false KAKI_PORT_WEB=5770 KAKI_PORT_SIGNAL=5771 KAKI_PORT_UAT=5772 pnpm uat -- R-15-team-chips --phones 4 --out round7
+PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false KAKI_PORT_WEB=5770 KAKI_PORT_SIGNAL=5771 KAKI_PORT_UAT=5772 R15_SPLIT=5 pnpm uat -- R-15-team-chips --phones 8 --out round7-split5
 ```
 
-Review 3 inspected round3-split4/5/7 evidence for footer C before the 34 px correction.
-Round 7 needs fresh stills, a team-mode R-08 run and passing performance evidence.
+Review 4 inspected round7-split5 host evidence for footer C.
+Round 8 needs fresh stills, a team-mode R-08 run and passing performance evidence.
 
 ## Close-out
 
@@ -374,8 +374,8 @@ the index still reports both as unmerged because staging was sandbox-denied.
 - Footer C retains its φ widths, four-row column flow, colour bars and 55 px discs.
   Names, totals, header chips, reveal copy, status marks and individual points use 34 px.
   Full names can wrap to two 34 px display lines, without ellipsis or type stepping.
-  Rows reserve 55 + 13 px; the team footer grows from 377 to 377 + 89 px, taking
-  89 px from question space. Free-for-all keeps its original budget. This cost needs
+  Round 7b rows reserved 89 px; the team footer grew from 377 to 534 px, taking
+  157 px from question space (superseded by Round 8 below). Free-for-all keeps its original budget. This cost needs
   the integrator’s rendered and performance review. No TV footer text remains at 21 px.
   The unchanged phone badge uses 21 px on its phone-scale 34 px pill (D-216).
 - Each 144 px status column shows its status/award and individual “N pts”. Points are
@@ -418,3 +418,97 @@ None timed out.
 5. `node --check uat/slices/R-08-full-match.mjs`: **passed**.
 
 `git diff --check` passed. No DOM/UAT/perf pass is claimed for round 7.
+
+## Round 8 — review 4 (RZ-012, RZ-030, RZ-031; PLAT-025 unchanged)
+
+- Finding 1: team rows use one 34 px line in 55 px rows with 5 px gaps.
+  Long names ellipsise; the full name remains in accessible DOM text and on the player’s phone.
+  Team question mode omits the redundant Answered band. Reveal copy uses display
+  leading in a 55 + 13 = 68 px band (two 34 px lines); header chips retain 55 px.
+  The worst footer needs 68 + 8 + 55 + 5 + 4×55 + 3×5 = 371 px,
+  inside the 377 px reserve. Free-for-all geometry is unchanged.
+- Finding 2: visible team player scores and header totals reuse Score, including
+  frozenAt, stagger, reduced motion and bounded count-up. Team totals start at
+  total minus the once-per-team award. Question scores are static; no new animation
+  implementation or per-frame work beyond the existing Score component is added.
+- Finding 5: row copy identity outside reveal depends only on that player's status
+  and score. Finding 6: fit measures status/award plus points, including four-digit
+  scores, before assigning the inline width. Finding 7: bounds depend on player ID
+  and layout identity rather than rebuilt player objects.
+- Findings 8–9: corrected the command, evidence reference and historical height
+  above. r15-teams8d is free-for-all evidence, not R-15 team evidence. No evidence
+  was added, deleted or committed. REPORT completion remains with the integrator.
+- Finding 10: removed stray blank lines in screen.css.
+
+Physical heights (question / footer), with the fixed 1920×1080 artboard scaled:
+
+| Output | Before | After | Free-for-all |
+| --- | --- | --- | --- |
+| 1920×1080 | 347 / 534 px | 504 / 377 px | 504 / 377 px |
+| 1280×720 | 231.33 / 356 px | 336 / 251.33 px | 336 / 251.33 px |
+| 720×405 | 130.125 / 200.25 px | 189 / 141.375 px | 189 / 141.375 px |
+
+### Close-out and Requests
+
+Schema-maximum and picture fit tests cover teams and free-for-all at 1920, 1280
+and 720 wide (plus the existing 3840 target). DOM additions cover maximum prompts,
+wrapping options, pictures, 8250 points, count-up samples and reduced-motion stills.
+DOM tests were written but not run, as requested; integrator owns browser execution,
+visual acceptance, performance, findings 3–4 and all tracker/decision updates.
+No installs, commits or network access.
+
+### Round-8 check results
+
+Checks ran one at a time, with VITEST_MAX_WORKERS=2,
+PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false and a 900-second process-group timeout.
+None timed out.
+
+1. Non-browser Vitest on games/rabakz: **22 files, 372 tests passed** (final run
+   27.51 seconds). Excluded every .dom.test.ts and the layout-fixtures/team-polish
+   browser suites. Expanded maxima first caught insufficient question height; fixed.
+2. `pnpm exec tsc -b tsconfig.build.json`: **passed** on the final tree. The first
+   run caught optional team-total typing; Score now supplies the zero fallback.
+3. ESLint on all six changed TypeScript/TSX files: **passed**, zero warnings,
+   after typing the browser fixture's draw calls and retaining mode in fit metadata.
+4. `pnpm lint:design`: **passed**, 593 files scanned.
+5. `git diff --check`: **passed**.
+
+DOM tests, UAT and perf remain unexecuted. No browser pass is claimed.
+
+## Round 9 — review 5 (PLAT-025, RZ-012, RZ-030)
+
+- Team outcome uses one body-leading line in a 55 px band. TEAM_OUTCOME supplies
+  CSS and measurement geometry; wide winner names fall back to “N got it”.
+  Outcome overflow is now checked. Footer: 55 + 8 + 60 + 235 = 358 ≤ 377 px.
+  The 60 is the 55 px heading plus 5 px gap; 235 is four 55 px rows plus three 5 px gaps.
+- Final reveal footer: **55 + 8 + 60 + 235 = 358 ≤ 377 px**, leaving 19 px.
+- Both halves reserve one status width per question, including “✓ +300” and the
+  widest possible post-award score across both teams. Font remeasurement refreshes
+  the cache; question/reveal changes retain it, so ellipsis points stay fixed.
+- Name room must fit six average Latin characters (measured alphabet width / 26 × 6)
+  plus “…”. If unavailable, fit fails for integrator review; the layout does not
+  squeeze names below that minimum or silently hide the status. Names remain 34 px.
+- Removed TV name titles; full names remain on the player's phone and in accessible
+  text. DOM fixtures use the real multiple-choice type and cover three wide winners,
+  12-character/duplicate-suffixed names, 7–1 splits and stable widths at 1920/1280.
+
+### Close-out and Requests
+
+DOM tests written, not run. Integrator owns DOM execution, rendered review, UAT,
+perf and D-283's ellipsis trade-off entry. No installs, commits or network access.
+
+### Round-9 check results
+
+Checks ran one at a time with VITEST_MAX_WORKERS=2 and a 900-second timeout each;
+none timed out. Every `.dom.test.ts` and the layout-fixtures/team-polish browser
+suites were excluded from Vitest.
+
+1. Rabakz non-browser Vitest: **22 files, 373 tests passed** (63.51 seconds).
+   Updated the obsolete two-line/full-name outcome expectation after the first run.
+2. `pnpm exec tsc -b tsconfig.build.json`: **passed**, after supplying the explicit
+   initial value required by Preact's `useRef` type.
+3. ESLint on all six changed TS/TSX files: **passed**, zero warnings, after removing
+   unnecessary nullable checks from the DOM fixture.
+4. Design lint: **passed**, 593 files scanned.
+
+DOM tests remain unrun as requested. No browser, UAT or performance pass is claimed.

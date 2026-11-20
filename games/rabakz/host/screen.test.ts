@@ -57,12 +57,12 @@ describe('R-03 public screen model', () => {
     const schema = readFileSync('content/rabakz/src/schema.ts', 'utf8');
     expect(schema).toContain('prompt: 120'); expect(schema).toContain('option: 40');
     expect(LONG_PROMPT).toHaveLength(120); expect(LONG_OPTION).toHaveLength(40);
-    for (const picture of [false, true]) {
+    for (const teams of [false, true]) for (const picture of [false, true]) {
       for (const reveal of [false, true]) {
-        const fit = questionFit(LONG_PROMPT, Array.from({ length: 4 }, () => LONG_OPTION), picture, reveal);
+        const fit = questionFit(LONG_PROMPT, Array.from({ length: 4 }, () => LONG_OPTION), picture, reveal, fallbackMeasure, teams);
         expect(fit.fits).toBe(true);
         expect(fit.options.every(o => o.size === tvType.body)).toBe(true);
-        for (const [width, height] of [[1280, 720], [1920, 1080], [3840, 2160]] as const) {
+        for (const [width, height] of [[720, 405], [1280, 720], [1920, 1080], [3840, 2160]] as const) {
           const scale = screenScale(width, height);
           expect(fit.needed * scale).toBeLessThanOrEqual(fit.available * scale);
           expect(SCREEN.width * scale).toBeLessThanOrEqual(width);
@@ -124,7 +124,7 @@ it('NFR-A11Y every text/shape/seat pair clears large-text and graphical contrast
 });
 
 it('RZ-030 CSS length boundary always supplies units to Preact', () => {
-  for (const [width, height] of [[1280, 720], [1920, 1080], [3840, 2160]] as const) {
+  for (const [width, height] of [[720, 405], [1280, 720], [1920, 1080], [3840, 2160]] as const) {
     for (const value of Object.values(viewportStyle(width, height))) expect(value).toMatch(/^\d+px$/u);
   }
   for (const name of SCENARIOS.filter(name => !name.startsWith('scoreboard') && !name.startsWith('podium'))) {
@@ -156,17 +156,19 @@ it('RZ-030 measurements decide stepping; CSS receives unbroken text', () => {
 
 
 it('RZ-030 picture boxes retain a readable golden media panel at every output size', () => {
-  for (const name of ['picture', 'longest-text'] as const) {
-    const fit = model(name).fit;
+  for (const teams of [false, true]) for (const name of ['picture', 'longest-text'] as const) {
+    const view = rabakz.publicView(scenario(name));
+    if (!view.question) throw new Error('Missing question');
+    const fit = questionFit(view.question.prompt, view.question.options, true, false, fallbackMeasure, teams);
     const media = fit.boxes.media;
     expect(media.height).toBeGreaterThanOrEqual(name === 'picture' ? 377 : 144);
     expect(media.width / media.height).toBeCloseTo(1.618, 3);
 
-    for (const [width, height] of [[1280, 720], [1920, 1080], [3840, 2160]] as const) {
+    for (const [width, height] of [[720, 405], [1280, 720], [1920, 1080], [3840, 2160]] as const) {
       const scale = screenScale(width, height);
       expect(media.height * scale).toBeGreaterThanOrEqual((name === 'picture' ? 377 : 144) * scale);
       expect((media.x + media.width) * scale).toBeLessThan(width);
-      expect(fit.boxes.options.y + fit.boxes.options.height).toBeLessThanOrEqual(1080 - 55 - 377 - 13);
+      expect(fit.boxes.options.y + fit.boxes.options.height).toBeLessThanOrEqual(fit.boxes.awards.y - 13);
       expect(fit.fits).toBe(true);
     }
   }
@@ -267,7 +269,7 @@ it('RZ-030 picture maximum copy, eight wide names and three winners fit beside m
   const open = screenModel({ ...rabakz.publicView(scenario('longest-reveal')), phase: 'question' });
   expect(open?.fit.boxes).toEqual(fit.boxes);
   expect(open?.fit.options).toEqual(fit.options);
-  for (const [width, height] of [[1280, 720], [1920, 1080], [3840, 2160]] as const) {
+  for (const [width, height] of [[720, 405], [1280, 720], [1920, 1080], [3840, 2160]] as const) {
     const scale = screenScale(width, height);
     expect(fit.boxes.media.height * scale).toBe(144 * scale);
     expect(fit.boxes.media.x + fit.boxes.media.width).toBeLessThan(fit.boxes.prompt.x);
@@ -544,7 +546,7 @@ it('RZ-032 results boundary animations match the shared crossfade helper', async
 it('RZ-030 RZ-031 question and reveal reserve header clearance and report failed copy honestly', () => {
   for (const state of SCENARIOS.filter(name => !name.startsWith('scoreboard') && !name.startsWith('podium'))) {
     const m = model(state);
-    for (const [width, height] of [[1280, 720], [1920, 1080], [3840, 2160]] as const) {
+    for (const [width, height] of [[720, 405], [1280, 720], [1920, 1080], [3840, 2160]] as const) {
       const scale = screenScale(width, height);
       expect(Number.parseFloat(m.fit.promptHeadroom)).toBeGreaterThanOrEqual(m.fit.size * 10 / 55);
       const descenders = Number.parseFloat(m.fit.promptDescenders);

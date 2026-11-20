@@ -245,11 +245,17 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible, .pause-lev
 .game-tile-content[data-snapshot] > .game-copy, .game-tile-content[data-snapshot] > .game-picture-slot { clip-path: inset(0); min-width: 0; }
 
 .pause-controls { display: grid; gap: var(--ka-space-21); }
-.host-pause section[data-waiting="true"] { width: 100%; grid-template-columns: minmax(0, 1.618fr) minmax(0, 1fr); gap: var(--ka-space-34); }
-.pause-rejoin { min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: var(--ka-space-21); }
-.pause-rejoin .room-code { flex-wrap: wrap; gap: var(--ka-space-21); }
-.rejoin-countdown { font: var(--ka-weight-bold) var(--ka-type-144)/var(--ka-line-display) var(--ka-font-mono); }
+.pause-rejoin { min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: var(--ka-space-34); }
 
 /* PLAT-034: the existing pause-panel surface, above lobby and play. */
 .host-rejoin-notice { z-index: 6; pointer-events: none; display: flex; align-items: flex-end; justify-content: center; }
 .host-rejoin-notice p { margin: 0; padding: var(--ka-space-21) var(--ka-space-34); font-size: calc(var(--ka-type-34) / var(--screen-scale, 1)); }
+
+/* PLAT-035: D-315 waiting panel c, code : controls = phi : 1. */
+.host-pause::before { content: ''; position: fixed; inset: 0; background: var(--ka-pause-scrim-colour); opacity: 0; }
+.host-pause[data-veil="true"]::before { opacity: var(--ka-pause-scrim-opacity); }
+.host-pause section[data-waiting="true"] { position: relative; height: calc(var(--ka-space-377) + var(--ka-space-233) + var(--ka-space-144) + var(--ka-space-55)); width: 100%; grid-template-columns: minmax(0, 1.618fr) minmax(0, 1fr); align-items: center; padding: var(--ka-space-34); gap: var(--ka-space-55); }
+.pause-rejoin h2 { height: calc(var(--ka-space-89) + var(--ka-space-21)); display: flex; align-items: center; column-gap: var(--ka-space-13); }
+.rejoin-countdown { font: inherit; }
+.host-pause section[data-waiting="true"] .pause-controls { border-left: var(--ka-panel-edge); padding-left: var(--ka-space-34); }
+.pause-rejoin .room-code { gap: var(--ka-space-13); font-size: var(--ka-type-144); flex-wrap: nowrap; }

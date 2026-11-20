@@ -1,6 +1,6 @@
 /** Containers whose own content, children and text must remain within their bounds. */
 export const OVERFLOW_SELECTORS = [
-  '.rz-question', '.rz-question h1', '.rz-question .rz-copy',
+  '.rz-outcome', '.rz-question', '.rz-question h1', '.rz-question .rz-copy',
   '.rz-play-best', '.rz-header-detail', '.rz-header', '.rz-header .rz-copy', '.rz-seat-number', '.rz-group-label', '.rz-frame', '.rz-no-team', '.rz-player-name', '.rz-row-team', '.rz-score-area', '.rz-round-label', '.rz-column-headings', '.rz-team-panel',
   '.rz-ranked-region', '.rz-option', '.rz-results', '.rz-results-body', '.rz-rank', '.rz-rank-name',
   '.rz-place', '.rz-total', '.rz-delta', '.rz-team-totals', '.rz-podium',
