@@ -194,7 +194,9 @@ export default async function pictureQuestions(h) {
         assert.deepEqual(network.filter(r => r.duringPlay), [], 'No picture request during play on TV or phones');
         const label = `picture-${String(shown.length + 1)}-${q.id}`;
         // Paused simulation keeps TV and phone on the same question during both shots.
-        await h.shot(`${label}-tv`);
+        // The TV clock is paused, so requestAnimationFrame never fires there: skip the frame-based settle
+        // (reduced motion is emulated, so nothing is mid-transition) and look at every still instead.
+        await h.shot(`${label}-tv`, h.host, undefined, false);
         await h.shot(`${label}-phone`, leader);
         shown.push(oracle);
         const right = oracle.options[oracle.correct]; assert.ok(right);
@@ -207,7 +209,7 @@ export default async function pictureQuestions(h) {
         assert.ok(revealed.players.some(p => p.name === 'R13Mango' && p.score > 0), 'Phone answer awarded points');
         await frame.locator('[data-correct="true"]').waitFor();
         assert.ok(await image.evaluate(node => /** @type {HTMLImageElement} */ (node).naturalWidth > 0), 'Reveal retains decoded photo');
-        await h.shot(`${label}-reveal-tv`);
+        await h.shot(`${label}-reveal-tv`, h.host, undefined, false);
         await h.shot(`${label}-reveal-phone`, leader);
       } else {
         // Awkward path: both phones abstain; real question timer expires.
@@ -236,7 +238,7 @@ export default async function pictureQuestions(h) {
           const text = (await row.innerText()).normalize('NFKC').replace(/[\s\u00a0]+/g, ' ');
           for (const value of [q.picture.credit, q.picture.licence]) assert.ok(text.includes(value.normalize('NFKC').replace(/[\s\u00a0]+/g, ' ')), `${q.id} credits include ${value}`);
           await link.scrollIntoViewIfNeeded();
-          await h.shot(`picture-${String(index + 1)}-credits`, credits);
+          await h.shot(`picture-${String(index + 1)}-credits`, credits, undefined, false); // Same context, same paused clock.
         }
       });
     } finally { await credits.close(); }
