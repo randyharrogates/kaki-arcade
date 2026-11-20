@@ -83,7 +83,7 @@ function QuestionBlock({ model, reduced, slow }: { model: ScreenModel; reduced: 
     <MovingBox className="rz-question" box={{ ...m.fit.boxes.prompt, x: m.fit.boxes.prompt.x - space[5], width: m.fit.boxes.prompt.width + 2 * space[5] }} reduced={quiet} slow={slow}>
       <h1 style={inlineStyle({ fontSize: m.fit.fontSize, height: m.fit.promptHeight, '--rz-prompt-headroom': m.fit.promptHeadroom, '--rz-prompt-descenders': m.fit.promptDescenders })}><Copy identity={m.prompt} reduced={quiet} slow={slow}><span style={inlineStyle({ fontSize: m.fit.fontSize })}>{m.prompt}</span></Copy></h1>
     </MovingBox>
-    <MovingBox className="rz-media" box={m.fit.boxes.media} reduced={quiet} slow={slow} visible={m.picture}><div role="img" aria-label="Neutral framed picture slot. Photograph pending R-13."><Copy identity={m.pictureLabel} reduced={quiet} slow={slow}>{m.pictureLabel}</Copy></div></MovingBox>
+    <MovingBox className="rz-media" box={m.fit.boxes.media} reduced={quiet} slow={slow} visible={m.picture}>{m.photo && <><img src={m.photo.file} alt={m.photo.alt} /><div class="rz-photo-credit">{m.photo.credit}</div></>}</MovingBox>
     <OptionGrid model={m} reduced={quiet} slow={slow} />
   </>;
   return <>

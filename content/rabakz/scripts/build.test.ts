@@ -233,7 +233,8 @@ describe('the build command', () => {
     expect(runBuild(paths).code).toBe(0);
     const index = JSON.parse(readFileSync(join(paths.out, 'index.json'), 'utf8')) as BankIndex;
     expect(index.credits).toContainEqual({ dataset: 'Jane Smith', licence: 'CC BY-SA 4.0',
-      url: picture.sourceUrl, questions: 1,
+      url: picture.sourceUrl, questions: 1, photograph: 'photo.jpg',
+      licenceUrl: 'https://creativecommons.org/licenses/by-sa/4.0/',
       notice: 'Photograph: photo.jpg. Resized thumbnail. The resized photograph is offered under the same licence, CC BY-SA 4.0.' });
   });
 

@@ -306,3 +306,139 @@ KAKI_PORT_WEB=5750 KAKI_PORT_SIGNAL=5751 KAKI_PORT_UAT=5752 pnpm uat -- R-13-pic
 Evidence will be generated under `uat/evidence/R-13-picture-questions/round1/`.
 Open every TV/phone/credits capture before recording acceptance. No trackers, contracts,
 lockfile or pre-existing untracked staging files were changed.
+
+## Round 6b — Player-visible photographs
+
+Requirements: RZ-002, RZ-020, RZ-021, RZ-024; PERF-022. This round explicitly authorises
+`vite-bank.ts` delivery after round 6 stopped at that boundary. No platform interface,
+shared tracker, lockfile, or dependency was changed. No commit or browser run.
+
+- `content/rabakz/scripts/vite-bank.ts` reads the real photograph bytes and validates their
+  signatures and sizes through the existing builder. It serves photographs in development
+  and emits the same bytes in production at `/rabakz/pictures/<sha256-prefix>/<filename>`.
+  Keeping the neutral basename makes the existing UAT URL checks work unchanged. Category
+  chunks retain their existing structure and selection logic; picture paths are rewritten
+  before recomputing chunk hashes, filenames and byte counts in the built manifest.
+- `apps/web/src/session-loading.ts` resolves generic image declarations using the browser's
+  image fetch and `decode()`, retaining decoded Image objects for reuse by the renderer.
+  Concurrent/repeated declarations share readiness. A rejection evicts that cache entry so
+  the existing failed-loading/Start retry path can try again. The existing asset await gates
+  the runner and loading screen, just as data preparation does; no picture fetch starts in
+  the renderer or simulation.
+- Rabakz `assets()` already named every selected picture and remains unchanged. Its new
+  regression test checks exactly the match's photos, including questions late in the match.
+  `games/rabakz/host/Screen.tsx`, `view-model.ts` and `screen.css` render the real photo with
+  its alt text, contain it without cropping, and show its credit beneath at tokenised 21 px.
+  The existing textured panel supplies letterboxing. Fit geometry and motion stay intact.
+  There is no added animation, canvas or per-frame work: the browser composites an `<img>`.
+- `content/rabakz/src/build.ts`/`schema.ts` add a photograph identity and licence URL to the
+  credits shape. `apps/web/src/pages/legal-copy.ts` builds all photo credits from the built
+  index: author, linked licence, source page, adaptation notice and CC BY-SA ShareAlike.
+  The TV legal page now scrolls, so credits beyond the first screen remain accessible;
+  existing phone stacking and typography remain in use.
+- Phone behaviour was checked in `games/rabakz/src/rules/views.ts`: four labelled shape/face
+  answer controls plus the leader's Skip; score before answering, lock state after answering,
+  and result/points/streak on reveal. There is no picture block or picture request on phones.
+
+### Integrator browser checks
+
+Run `apps/web/src/rabakz-picture.dom.test.ts` for loaded image, alt text, contain sizing,
+21 px credit and fit under both motion preferences. Existing `rabakz-host.dom.test.ts`,
+`pages/legal.dom.test.ts` (updated to require scrolling credits on TV) remain relevant for
+regression coverage. Run the `R-13-picture-questions` UAT with the assigned
+5750/5751/5752 ports and visually inspect its TV, phone and credit captures. Browser/UAT
+acceptance, no in-play network evidence, visual credit fit and hardware performance remain
+with the integrator, as requested; they have not been claimed from unit tests.
+
+### Transfer and picture-count bounds
+
+Measured from the emitted bank, real image bytes and the production selector, with the
+normal seeded RNG. All 16 uncompressed category chunks total **758,089 bytes** (hashed
+URLs included); all 74 photographs total 6,450,257 bytes, but only selected photographs
+are loaded for a match. These are conservative uncompressed transfer bounds, not browser
+wire measurements or a claim that every photograph downloads for every match.
+
+| Match length | Mean, seeds 1–1,000 | Largest in those seeds | Most pictures in those seeds | Picture-heavy seed 42, all plain questions recent |
+| --- | ---: | ---: | ---: | ---: |
+| 10 | 778,405 B | 1,044,770 B | 2 | 1,598,127 B / 10 photos |
+| 30 | 824,670 B | 1,194,158 B | 5 | 1,975,116 B / 14 photos |
+| 50 | 871,123 B | 1,331,417 B | 6 | 1,963,963 B / 15 photos |
+
+The hard worst case is **2,000,000 bytes**, enforced before adding each new picture by
+`selectQuestions`; an over-budget picture is skipped. There is **no arbitrary ten-picture
+cap**: the 150,000-byte source-file cap is an upper size, and smaller photos allow more.
+The default ten-question match can have at most ten photos. With all categories loaded,
+only eight 150,000-byte photos are guaranteed to fit; sorting actual bank photos by size
+proves an upper bound of 24 for longer all-category matches. Enumerating all 65,535 category
+subsets, charging their real chunk bytes and taking their smallest photos first, gives a
+bank-wide conservative upper bound of **31 photos** (also bounded by match length). This
+relaxes difficulty/region quotas, so it is an upper bound, not a claim of attainable
+selection. Its tightest subset is geography, science-and-nature and Singapore food, life,
+nature and places; its 31 smallest photos plus chunks are 1,995,092 bytes. No selector
+budget or question-count setting was changed.
+
+### Checks
+
+Run sequentially with `VITEST_MAX_WORKERS=2`, each well below the 15-minute ceiling:
+
+1. Scoped Vitest with `--maxWorkers=2` and the requested DOM/layout-fixtures/team-polish
+   exclusions: **1,268 passed, 92 files**, 37.46 seconds in the final run. Includes resolver
+   readiness/deduplication/no-later-fetch and failure/retry, exact Rabakz assets, all-bank
+   credits, all 74 emitted images, real byte counts and rewritten chunk hashes. An initial
+   attribution assertion needed the new fields; the delivery test's five-second default
+   was raised to 30 seconds after a timeout. The final run passed without timeouts.
+2. `pnpm exec tsc -b tsconfig.build.json`: passed. Fixed the app's declaration import and
+   the new test's missing `teams` context before the final run.
+3. ESLint on all 16 changed/new TypeScript/TSX/JavaScript files, including the two unrun DOM tests:
+   passed, zero warnings. Initial non-null assertions were replaced by checked lookups.
+4. `pnpm lint:design`: passed, **588 files scanned**.
+
+`git diff --check` also passed. No full-repo Vitest, verify, UAT, browser, dependency install
+or commit was run. Production size measurement uses Vite's build API with `write: false`;
+no generated production files were written into the repository.
+
+### Production shell and performance
+
+Two sequential production builds used the same Vite production config and minifier, in
+memory. Initial entry plus static imports/CSS: **339,140 raw / 103,385 gzip bytes**,
+**+375 raw / +150 gzip**. All deployed shell files (including lazy routes, bank data,
+credit/download data, excluding manifest-declared round atlases and round photographs):
+**3,430,575 raw / 997,555 gzip bytes**, **+37,839 raw / +5,680 gzip**; the shell is below
+PERF-022's 1,500,000-byte limit. Picture binaries are charged to RZ-020 per selected match.
+
+Baseline qualification: literal HEAD cannot build because its empty picture map rejects
+the bank. For an apples-to-apples code comparison, the baseline uses HEAD's loader, host,
+legal copy/CSS and Vite plugin, with only its validation input populated from the same real
+picture files. The new photograph identity/licence-URL fields are removed from baseline
+index/download credits. This is a **buildable baseline comparison**, not a claim that HEAD
+itself produced a valid production bundle. Temporary measurement files were removed.
+
+No simulation or per-frame renderer work was added. The image uses browser decoding before
+play and ordinary `<img>` compositing in the existing media box. Hardware PERF-001/040 and
+visual checks were not run because browsers are prohibited in this round.
+
+The UAT runtime change is a shared pathname normaliser used at its three existing
+picture URL comparisons: accept both neutral filenames and the new root-relative hashed
+paths without constructing a double slash. Exact image identity, decoded readiness,
+preplay resource boundary and zero in-play image requests remain required. `node --check`
+passes. Explicit `unknown` variables also bridge dynamically imported and browser-owned
+values, fixing pre-existing unsafe-assignment lint findings when this changed script is
+included in ESLint. These annotations do not change assertions or runtime behaviour. The
+script has not been executed here.
+
+### Round 6b Close-out and Requests
+
+Implementation and requested non-browser checks are complete. Integrator: run
+`apps/web/src/rabakz-picture.dom.test.ts`, `apps/web/src/rabakz-host.dom.test.ts`,
+`apps/web/src/pages/legal.dom.test.ts`, and the two-phone slice UAT; inspect every capture
+and resource log before acceptance. No photos, source questions or staging-review files
+were changed in this round.
+
+One out-of-lane tooling request: `tools/check_budgets.mjs` currently excludes only round
+atlases from the deployed-shell calculation. It will charge all 74 emitted round photos
+(6.45 MB raw) to PERF-022, despite their being declared and loaded per match. The integrator
+must extend that classification to the content-hashed bank photographs, validating their
+manifest references as it does atlas references, while retaining their RZ-020 per-match
+charge. The measurement above excludes them explicitly; the unmodified whole build-budget
+scanner is **not claimed to pass**. No budget threshold was loosened and no tooling file
+outside this round's authorised paths was edited.

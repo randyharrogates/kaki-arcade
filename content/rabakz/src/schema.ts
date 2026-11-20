@@ -258,6 +258,7 @@ export interface CategoryEntry {
 
 /** One line for the credits page (RZ-021). */
 export interface SourceCredit {
+  readonly photograph?: string;
   readonly dataset: string;
   readonly licence: string;
   readonly licenceUrl?: string;

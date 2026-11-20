@@ -1,3 +1,5 @@
+import '../../../../content/rabakz/src/bank.d.ts';
+import index from 'virtual:rabakz-bank-index';
 /** DATA-001..005, RZ-021. Anonymous counts follow D-180. */
 export const legalLinks = { privacy: 'Privacy', credits: 'Credits', home: 'Back to Kaki Arcade' } as const;
 export const legalCopy = {
@@ -16,6 +18,13 @@ export const legalCopy = {
     sections: [
       { title: 'Rabakz questions', text: 'General knowledge questions come from the Open Trivia Database. We chose family-friendly questions, grouped them and fixed spelling and spacing. Our adapted versions of these questions are shared under the same licence (CC BY‑SA 4.0).', links: [{ label: 'Open Trivia Database', href: 'https://opentdb.com' }, { label: 'CC BY‑SA 4.0 licence', href: 'https://creativecommons.org/licenses/by-sa/4.0/' }, { label: 'Download our questions (CC BY‑SA 4.0)', href: '/rabakz/questions.json', download: 'kaki-arcade-rabakz-questions.json' }] },
       { title: 'Singapore questions', text: 'The Singapore pack was written for Kaki Arcade. Each question has a source note so its facts can be checked.' },
+      { title: 'Photographs', text: 'Photographs are resized thumbnails. CC BY-SA adaptations are shared under the same licence as the original photograph.' },
+      ...index.credits.flatMap(credit => {
+        if (!credit.photograph || !credit.licenceUrl || !credit.url) return [];
+        return [{
+        title: credit.photograph, text: `${credit.dataset}. ${credit.licence}. ${credit.notice ?? ''}`,
+        links: [{ label: credit.licence, href: credit.licenceUrl }, { label: 'Source photograph', href: credit.url }],
+      }]; }),
       { title: 'Type and sound', text: 'Interface text uses fonts on your device. Card lettering uses DM Sans (SIL Open Font License). Kaki Arcade makes its own sound effects.' },
     ],
   },

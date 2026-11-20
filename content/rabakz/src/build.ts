@@ -262,6 +262,8 @@ export function buildBank(input: BuildInput): BuildResult {
         credits.set(key, {
           credit: {
             dataset: picture.credit,
+            photograph: picture.file,
+            licenceUrl: picture.licence.startsWith('CC BY-SA ') ? `https://creativecommons.org/licenses/by-sa/${picture.licence.slice(9)}/` : picture.licence.startsWith('CC BY ') ? `https://creativecommons.org/licenses/by/${picture.licence.slice(6)}/` : picture.licence.startsWith('CC0') ? 'https://creativecommons.org/publicdomain/zero/1.0/' : 'https://creativecommons.org/publicdomain/mark/1.0/',
             licence: picture.licence,
             url: picture.sourceUrl,
             notice: `Photograph: ${picture.file}. Resized thumbnail.` +

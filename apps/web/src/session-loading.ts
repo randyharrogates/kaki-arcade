@@ -36,8 +36,27 @@ export async function prepareSession(game: LoadedGame, seed: number, teams = fal
   const setup = await prepareSetup(game, teams);
   return prepareMatch(game, seed, setup, defaultSettings(setup.schema));
 }
-/** No installed module currently declares non-data assets. Fail closed until a resolver exists. */
+/** Retain decoded images for the session so rendering reuses the ready browser image cache. */
+const decodedImages = new Map<string, Promise<HTMLImageElement>>();
+export function loadImage(key: string): Promise<HTMLImageElement> {
+  const existing = decodedImages.get(key);
+  if (existing) return existing;
+  const image = new Image();
+  image.src = key;
+  const ready = image.decode().then(() => {
+    if (!image.naturalWidth || !image.naturalHeight) throw new Error(`Empty image: ${key}`);
+    return image;
+  }).catch((error: unknown) => {
+    decodedImages.delete(key); // A later Start retries failed assets through the normal failure path.
+    throw error;
+  });
+  decodedImages.set(key, ready);
+  return ready;
+}
 export async function loadSessionAssets(game: LoadedGame, state: unknown): Promise<void> {
-  if (game.assets(state).length) throw new Error('No asset resolver registered');
+  await Promise.all(game.assets(state).map(asset => {
+    if (asset.kind !== 'image') throw new Error(`No asset resolver registered for ${asset.kind}`);
+    return loadImage(asset.key);
+  }));
   await document.fonts.ready;
 }

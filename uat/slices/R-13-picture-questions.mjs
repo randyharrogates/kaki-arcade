@@ -3,6 +3,9 @@ import assert from 'node:assert/strict';
 import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
+/** @param {string} file */
+const picturePath = file => `/${file.replace(/^\/+/, '')}`;
+
 /** @param {import('../../tools/uat/harness.ts').Harness} h */
 export default async function pictureQuestions(h) {
   assert.equal(h.maxPhones, 2, 'Use --phones 2');
@@ -19,7 +22,7 @@ export default async function pictureQuestions(h) {
     const requests = new Map();
     page.on('request', request => {
       const path = decodeURIComponent(new URL(request.url()).pathname);
-      if (request.resourceType() !== 'image' && ![...pictureFiles].some(file => path.endsWith(`/${file}`))) return;
+      if (request.resourceType() !== 'image' && ![...pictureFiles].some(file => path.endsWith(picturePath(file)))) return;
       const entry = { page: label, url: request.url(), duringPlay: playing, finished: false };
       network.push(entry); requests.set(request, entry);
     });
@@ -41,7 +44,9 @@ export default async function pictureQuestions(h) {
     `) });
   });
   const view = () => h.host.evaluate(() => {
-    const getter = /** @type {(() => Public | null) | undefined} */ (Reflect.get(window, 'r13Public'));
+    /** @type {unknown} */
+    const candidate = Reflect.get(window, 'r13Public');
+    const getter = /** @type {(() => Public | null) | undefined} */ (candidate);
     return getter?.() ?? null;
   });
   /** @param {() => Promise<boolean>} predicate @param {string} label */
@@ -83,12 +88,19 @@ export default async function pictureQuestions(h) {
   // then apply R-06's existing Uint32 seed override. Never substitute question data.
   const selection = await h.host.evaluate(async paths => {
     const bankPath = '/@id/__x00__virtual:rabakz-bank';
-    const bank = /** @type {{default:{index:import('../../content/rabakz/src/schema').BankIndex,files:{name:string,text:string}[]}}} */ (await import(bankPath)).default;
-    const { selectQuestions } = /** @type {typeof import('../../content/rabakz/src/select')} */ (await import(paths.select));
-    const { createRng, nextFloat } = /** @type {typeof import('../../packages/sim-core/src/rng')} */ (await import(paths.rng));
+    /** @type {unknown} */
+    const rawBank = await import(bankPath);
+    /** @type {unknown} */
+    const rawSelect = await import(paths.select);
+    /** @type {unknown} */
+    const rawRng = await import(paths.rng);
+    const bankModule = /** @type {{default:{index:import('../../content/rabakz/src/schema').BankIndex,files:{name:string,text:string}[]}}} */ (rawBank);
+    const bank = bankModule.default;
+    const { selectQuestions } = /** @type {typeof import('../../content/rabakz/src/select')} */ (rawSelect);
+    const { createRng, nextFloat } = /** @type {typeof import('../../packages/sim-core/src/rng')} */ (rawRng);
     const chunks = bank.index.categories.map(entry => {
       const file = bank.files.find(file => file.name === entry.file); assertFile(file);
-      return { category: entry.id, hash: entry.hash, data: JSON.parse(file.text) };
+      return { category: entry.id, hash: entry.hash, data: /** @type {unknown} */ (JSON.parse(file.text)) };
     });
     /** @param {{text:string}|undefined} file @returns {asserts file is {text:string}} */
     function assertFile(file) { if (!file) throw new Error('Missing built chunk'); }
@@ -124,13 +136,19 @@ export default async function pictureQuestions(h) {
       await h.host.locator('.rz-question').waitFor();
       await h.host.clock.pauseAt(await h.host.evaluate(() => Date.now()) + 50);
       assert.ok(playing, 'Observed the asset-ready session boundary');
-      const preplay = await h.host.evaluate(() => ({
-        start: /** @type {number} */ (Reflect.get(window, 'r13PlayStart')),
-        resources: /** @type {{name:string,responseEnd:number}[]} */ (Reflect.get(window, 'r13PreplayResources')),
-      }));
+      const preplay = await h.host.evaluate(() => {
+        /** @type {unknown} */
+        const start = Reflect.get(window, 'r13PlayStart');
+        /** @type {unknown} */
+        const resources = Reflect.get(window, 'r13PreplayResources');
+        return {
+        start: /** @type {number} */ (start),
+        resources: /** @type {{name:string,responseEnd:number}[]} */ (resources),
+        };
+      });
       await writeFile(join(h.evidence, 'picture-preload.json'), JSON.stringify(preplay, null, 2) + '\n');
       for (const file of pictureFiles) {
-        assert.ok(preplay.resources.some(r => decodeURIComponent(new URL(r.name).pathname).endsWith(`/${file}`) && r.responseEnd > 0 && r.responseEnd <= preplay.start), `${file} finished loading BEFORE play`);
+        assert.ok(preplay.resources.some(r => decodeURIComponent(new URL(r.name).pathname).endsWith(picturePath(file)) && r.responseEnd > 0 && r.responseEnd <= preplay.start), `${file} finished loading BEFORE play`);
       }
     }, 120000);
     for (let round = 1; round <= 5 && shown.length < 3; round++) await h.step(`R-13 question ${String(round)}`, async () => {
@@ -155,7 +173,7 @@ export default async function pictureQuestions(h) {
           return { complete: img.complete, width: img.naturalWidth, height: img.naturalHeight, src: img.currentSrc, alt: img.alt };
         });
         assert.ok(loaded.complete && loaded.width > 0 && loaded.height > 0, 'Decoded photograph, not broken-image alt text');
-        assert.ok(decodeURIComponent(new URL(loaded.src).pathname).endsWith(`/${q.picture.file}`), 'Displayed photo matches question');
+        assert.ok(decodeURIComponent(new URL(loaded.src).pathname).endsWith(picturePath(q.picture.file)), 'Displayed photo matches question');
         assert.equal(loaded.alt, q.picture.alt);
         assert.deepEqual(network.filter(r => r.duringPlay), [], 'No picture request during play on TV or phones');
         const label = `picture-${String(shown.length + 1)}-${q.id}`;
