@@ -1,7 +1,7 @@
 import type { Scenario } from '@kaki/platform/kit';
 import * as fs from 'node:fs';
 import { expect, it } from 'vitest';
-import { createTick, STEP_MS } from '@kaki/platform';
+import { createTick, driveStep, STEP_MS } from '@kaki/platform';
 import { runConformance, formatReport, conformanceTimeout, readSources } from '@kaki/platform/kit';
 import { FirstShift, cooks } from '../dev/one-level.fixture';
 import { tabaoRush } from './rules/game';
@@ -50,4 +50,25 @@ it('TR-051 level 1 conforms at 1, 4 and 8 cooks', {timeout:conformanceTimeout(60
   });
   const report=runConformance(tabaoRush,scenarios, {sources:readSources(fs,new URL('./',import.meta.url).pathname)});
   expect(report.ok,formatReport(report)).toBe(true);
+});
+
+it.each([0, 1])('TR-051 membership changes still finish on the timer with %i cooks', count => {
+  let state = tabaoRush.init(17, cooks.slice(0, 4), {}, { firstInRoom: false, data: {}, saved: null, teams: false });
+  // Ready was sent against the layout before three other seats left this tick.
+  state = driveStep(tabaoRush, state, createTick({ departed: cooks.slice(1, 4).map(p => p.id),
+    actions: [{ player: 'p1', control: 'ready', value: 'ready', revision: 0 }] }), STEP_MS);
+  expect(state.phase).toBe('play');
+  state = tabaoRush.step(state, createTick(), STEP_MS);
+  const endpoint = state.endTick;
+  if (count === 0) state = tabaoRush.leave(state, 'p1');
+  const joiner = cooks[3];
+  if (!joiner) throw new Error('Missing fourth cook');
+  state = tabaoRush.join(state, joiner);
+  expect(state.players.find(p => p.id === joiner.id)?.spectating).toBe(true);
+  expect(state.cooks).toHaveLength(count);
+  while (state.tick < endpoint - 1) state = tabaoRush.step(state, createTick(), STEP_MS);
+  expect(tabaoRush.isOver(state)).toBe(false);
+  state = tabaoRush.step(state, createTick(), STEP_MS);
+  expect(state.tick).toBe(endpoint);
+  expect(tabaoRush.isOver(state)).toBe(true);
 });
