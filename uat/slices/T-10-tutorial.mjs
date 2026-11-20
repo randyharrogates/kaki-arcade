@@ -88,8 +88,12 @@ export default async function tutorial(h) {
     let presses = 0;
     await h.until(async () => {
       if ((ended && await ended()) || await holding() === wantHolding) return true;
-      if (presses >= 5) throw new Error(`Dropped taps: ${id} ${what} not done after ${String(presses)} cross presses`);
-      await hold(phone, 'cross', 89); presses++;
+      if (presses >= 5) {
+        // Say why: where the cook stands and faces, and what sits nearby, so a failure is diagnosable.
+        const state = await view(h.host); const me = state.cooks.find(c => c.id === id);
+        throw new Error(`Dropped taps: ${id} ${what} not done after ${String(presses)} cross presses; cook ${JSON.stringify(me)}; items ${JSON.stringify(state.items.map(item => item.place))}`);
+      }
+      await hold(phone, 'cross', 150); presses++;
       // Cross toggles pick up and put down: give the TV time to apply this press before judging it,
       // or a second press undoes the first.
       for (let wait = 0; wait < 15 && !(ended && await ended()) && await holding() !== wantHolding; wait++) await h.host.waitForTimeout(100);
