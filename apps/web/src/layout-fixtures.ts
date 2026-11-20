@@ -14,7 +14,6 @@ export const layoutFixtures: Readonly<Record<string, Layout>> = {
   'peek-pick':{ revision:1,controls:[{ ...grid,cells:Array.from({ length:16 },(_,i) => ({ faceDown:true,...(i === 0 || i === 5 ? { state:'selected' as const } : {}) })) },{ kind:'options',id:'lock',size:'large',options:[{ id:'lock',label:'Lock in' }] }] },
   empty:{ revision:1,controls:[] },
   'stick-faces':{ revision:1,controls:[{ kind:'stick',id:'move' },...faces] },
-  'stick-faces-step':{ revision:1,controls:[{ kind:'text',id:'header-heading',text:'Step 1 of 4',tone:'note' },{ kind:'stick',id:'move' },...faces] },
   'long-answer':{ revision:1,controls:[{ ...answers,options:answers.options.map((o,i) => i === 0 ? { ...o,label:'Modular Interface of Digital Instruments' } : o) }] },
   'hidden-cards':{ revision:1,controls:[{ kind:'cards',id:'hidden',tappable:true,cards:[{ id:'back',label:'Secret',faceDown:true },{ id:'disabled',label:'Secret',faceDown:true,state:'disabled' }] }] },
   'readonly-hidden-cards':{ revision:1,controls:[{ kind:'cards',id:'hidden',tappable:false,cards:[{ id:'back',label:'Secret',face:'face-bottom',colour:'shape-cross',faceDown:true },{ id:'disabled',label:'Secret',faceDown:true,state:'disabled' }] }] },

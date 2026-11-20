@@ -82,10 +82,7 @@ export function packLayout(layout: Layout, area: Size, leader: boolean, optionWi
   const panelMin = panels.map(c => c.kind === 'grid' ? c.cols * floor.inPlayWidth + (c.cols - 1) * gridGap : fixedOption(c) ? loneWidth(c) : c.kind === 'options' ? Math.min(2, c.options.length) * (contentWidths[c.id] ?? PHONE.optionWidth) + (c.options.length > 1 ? gap : 0) : c.kind === 'cards' ? c.cards.length * floor.inPlayWidth + Math.max(0, c.cards.length - 1) * gap : (contentWidths[c.id] ?? space[144]));
   const columnCount = moving.length + panels.length + (faces.length ? 1 : 0);
   const availableFaceWidth = w - shoulderWidth - movingMin.reduce((a,b) => a+b,0) - panelMin.reduce((a,b) => a+b,0) - Math.max(0,columnCount-1)*gap;
-  // A browser's own bars (landscape Safari with tabs) can leave less height than the 110 px floor
-  // diamond needs; shrink the faces to the height there is, never under the 55 px tap floor.
-  const faceFit = Math.min(space[144], bodyH/(1+2*95/110), availableFaceWidth/(1+2*95/110));
-  const faceSize = Math.max(PHONE.tappable, faceFit < faceFloor(viewport) && bodyH/(1+2*95/110) < faceFloor(viewport) ? bodyH/(1+2*95/110) : Math.max(faceFloor(viewport), faceFit));
+  const faceSize = Math.max(faceFloor(viewport), Math.min(space[144], bodyH/(1+2*95/110), availableFaceWidth/(1+2*95/110)));
   const span = faces.length ? diamondSpan(faceSize) : 0;
   const grid = panels.find(c => c.kind === 'grid');
   const action = panels.find(c => c.kind === 'options' && c.options.length === 1);
