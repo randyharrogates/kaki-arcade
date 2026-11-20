@@ -1,11 +1,24 @@
 import { describe, expect, it } from 'vitest';
 import { stickModel } from '../../packages/controller-kit/src/stick-model';
-import { floorRoute, walkArrived, walkDeflection } from './walk';
+import { floorRoute, stationWorkDone, walkArrived, walkDeflection } from './walk';
 
 const area = { left: 0, top: 0, width: 178, height: 178 };
 const origin = { x: 0, y: 0 };
 
 describe('U-01 TR-001 UAT walking', () => {
+  it('waits for the same station ingredient to finish and rejects partial, empty or burnt work', () => {
+    const ready = { status: 'done', progress: 180, total: 180, contents: { id: 7, kind: 'chopped' } };
+    expect(stationWorkDone(ready, 7, 'chopped')).toBe(true);
+    expect(stationWorkDone({ ...ready, contents: { id: 7, kind: 'cooked' } }, 7, 'cooked')).toBe(true);
+    for (const station of [undefined, { ...ready, status: 'working', progress: 179 },
+      { ...ready, progress: 179 }, { ...ready, total: 0, progress: 0 },
+      { ...ready, contents: null }, { ...ready, status: 'burnt' },
+      { ...ready, contents: { id: 8, kind: 'chopped' } },
+      { ...ready, contents: { id: 7, kind: 'raw' } }]) {
+      expect(stationWorkDone(station, 7, 'chopped')).toBe(false);
+    }
+  });
+
   it('routes around stations without wrapping rows, and corrects within the starting tile', () => {
     const level = { width: 3, tiles: ['floor', 'station', 'floor', 'floor', 'floor', 'floor'].map(kind => ({ kind })) };
     expect(floorRoute(level, { x: 0.5, y: 0.5 }, 2)).toEqual([3, 4, 5, 2]);

@@ -59,3 +59,34 @@ awaits the integrator's three runs; TR-001 evidence is not claimed complete.
 ## Requests
 
 Integrator to run and review the three T-17 UATs, then perform independent review.
+
+## Round 2 — State acknowledgements (TR-001)
+
+- T-17 replaces the 3.2 s circle hold and 5.2 s rice timer with 30 s bounded
+  polling of the existing public `view()` snapshot. It anchors the target via
+  `cooks[0].targetTile` and `stations[].tile`, then requires `status === 'done'`,
+  `progress === total`, positive `total`, the same `contents.id` and output
+  `contents.kind` (`chopped` or `cooked`). Circle stays down throughout polling.
+- Every T-17 pickup, put-down and serve holds real cross input until the held item
+  ID changes, using `items[].place.kind`, `place.cook` and `id`. Failures name the
+  target station/tile and include the last cook, held item and station snapshot.
+  Pointer release is in `finally` for both controls.
+- T-10 already uses state acknowledgements for cross and continuous circle work;
+  its chop timeout is now 30 s and its failure includes the target station snapshot.
+  Its short cross presses are input delivery, not timers standing for game progress.
+- `waitSeated` already accepts an optional timeout. T-17 passes 30000 for joins;
+  the harness and other slices retain their defaults.
+- The pure `stationWorkDone` predicate in the walk helper has unit coverage for
+  chopped/cooked success, partial progress, missing/empty stations, zero work,
+  burnt status, a replaced item and an incorrect output kind.
+
+Round 2 validation: checks ran one at a time with VITEST_MAX_WORKERS=2 and
+PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false; each completed within 15 minutes.
+`pnpm exec vitest run tools/uat/walk.test.ts`: PASS (5 tests).
+`pnpm exec tsc -b tsconfig.build.json`: PASS.
+ESLint on the four changed code/test files with `--max-warnings 0`: PASS. No UAT, browser, DOM test, install, network operation
+or commit is authorised for this round. Existing integrator evidence is untouched.
+
+Round 2 close-out: implementation awaits integrator UAT and independent review.
+Round 2 requests: rerun T-17 with the assigned ports and review the cooking,
+serving and multi-phone join evidence under load.

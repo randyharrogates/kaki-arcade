@@ -121,10 +121,10 @@ export default async function tutorial(h) {
     await phone.mouse.move(box.x + box.width / 2, box.y + box.height / 2); await phone.mouse.down();
     try {
       await h.until(async () => { return (await view(h.host)).items.some(current => current.id === item.id && current.kind === 'chopped'); },
-        { label: `${id} chops item ${String(item.id)} on tile ${String(cook.targetTile)}`, timeoutMs: 15000 });
+        { label: `${id} chops item ${String(item.id)} on tile ${String(cook.targetTile)}`, timeoutMs: 30000 });
     } catch (error) {
       const last = await view(h.host);
-      throw new Error(`Chop did not finish: cook ${JSON.stringify(last.cooks.find(c => c.id === id))}; item ${JSON.stringify(last.items.find(current => current.id === item.id))}`, { cause: error });
+      throw new Error(`Chop station tile ${String(cook.targetTile)} did not finish: station ${JSON.stringify(last.stations.find(s => s.tile === cook.targetTile))}; cook ${JSON.stringify(last.cooks.find(c => c.id === id))}; item ${JSON.stringify(last.items.find(current => current.id === item.id))}`, { cause: error });
     } finally { h.note(`${id} chop holds`, 1); await phone.mouse.up(); } // one continuous hold; polls are not presses
   }
   /** The view uses zero-based lessons; screenshots use one-based lesson numbers. @param {number} step */

@@ -65,3 +65,12 @@ export async function walkPoints(phone: Page, readCook: () => Promise<Point>, po
     }
   } finally { await phone.mouse.up(); }
 }
+
+/** Require the same ingredient and completed work, rather than elapsed wall time. */
+export function stationWorkDone(station: {
+  readonly status: string; readonly progress: number; readonly total: number;
+  readonly contents: { readonly id: number; readonly kind: string } | null;
+} | undefined, itemId: number, output: string): boolean {
+  return station?.status === 'done' && station.total > 0 && station.progress === station.total
+    && station.contents?.id === itemId && station.contents.kind === output;
+}

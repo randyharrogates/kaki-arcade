@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { floorRoute, walkPoints } from '../../tools/uat/walk.js';
+import { floorRoute, stationWorkDone, walkPoints } from '../../tools/uat/walk.js';
 /** @typedef {import('playwright').Page} Page */
 /** @typedef {import('../../tools/uat/harness.ts').Harness} Harness */
 /** @param {Page} host */
@@ -12,7 +12,7 @@ export async function joinPhones(h,count,existing=[]) {
   for(let i=0;i<count;i++) {
     const phone=existing[i] ?? await h.newPhone();phones.push(phone);
     if(existing[i])await phone.evaluate(()=>{localStorage.clear();sessionStorage.clear();});await phone.setViewportSize({width:844,height:390});
-    const name=`Cook ${String(i+1)}`;await h.openJoin(phone,name);await phone.getByRole('button',{name:'Join',exact:true}).click();await h.waitSeated(phone,name);
+    const name=`Cook ${String(i+1)}`;await h.openJoin(phone,name);await phone.getByRole('button',{name:'Join',exact:true}).click();await h.waitSeated(phone,name,30000);
   }
   return phones;
 }
@@ -48,11 +48,46 @@ export async function stick(phone,x,y,ms) {
   await phone.mouse.move(cx,cy);await phone.mouse.down();
   try {await phone.mouse.move(cx+x*89,cy+y*89);await phone.waitForTimeout(ms);}finally{await phone.mouse.up();}
 }
-/** @param {Page} phone @param {string} control @param {number} ms */
-async function hold(phone,control,ms=89) {
-  const button=phone.locator(`[data-part="${control}"] button`),box=await button.boundingBox();assert.ok(box);
+/** Hold real pointer input until the host acknowledges it; always release on failure.
+ * @param {Harness} h @param {Page} phone @param {string} control
+ * @param {() => Promise<boolean>} done @param {string} label @param {() => Promise<unknown>} seen */
+async function holdUntil(h,phone,control,done,label,seen) {
+  const box=await phone.locator(`[data-part="${control}"] button`).boundingBox();assert.ok(box);
   await phone.mouse.move(box.x+box.width/2,box.y+box.height/2);await phone.mouse.down();
-  try {await phone.waitForTimeout(ms);}finally{await phone.mouse.up();}
+  try {
+    await h.until(done,{label,timeoutMs:30000});
+  } catch(error) {
+    throw new Error(`${label}: state seen ${JSON.stringify(await seen())}`,{cause:error});
+  } finally {await phone.mouse.up();}
+}
+/** Pick up or put down once, waiting for the held item ID to change before walking.
+ * @param {Harness} h @param {Page} phone */
+async function cross(h,phone) {
+  const before=await view(h.host),cook=before.cooks[0];assert.ok(cook);
+  const held=(/** @type {import('../../games/tabao-rush/host/model.ts').View} */ state)=>state.items.find(item=>item.place.kind==='held'&&item.place.cook===cook.id);
+  const previous=held(before)?.id;
+  const tile=before.level.tiles[cook.targetTile ?? -1];
+  const label=`Cook ${cook.id} cross at station tile ${String(cook.targetTile)} (${tile?.kind==='station'?tile.stationType ?? 'crate':'counter'}), held item ${String(previous)} must change`;
+  await holdUntil(h,phone,'cross',async()=>held(await view(h.host))?.id!==previous,label,async()=>{
+    const state=await view(h.host);
+    return {cook:state.cooks.find(c=>c.id===cook.id),held:held(state) ?? null,station:state.stations.find(s=>s.tile===cook.targetTile)};
+  });
+}
+/** Wait for the targeted station's same ingredient to finish, holding circle for chopping.
+ * @param {Harness} h @param {Page} phone @param {string} kind */
+async function workUntil(h,phone,kind) {
+  const before=await view(h.host),cook=before.cooks[0];assert.ok(cook);
+  const station=before.stations.find(s=>s.tile===cook.targetTile);assert.ok(station?.contents,`Target ${kind} station tile ${String(cook.targetTile)} must contain an ingredient: ${JSON.stringify(station)}`);
+  const itemId=station.contents.id,output=kind==='rice'?'cooked':'chopped';
+  const seen=async()=>(await view(h.host)).stations.find(s=>s.tile===station.tile);
+  const done=async()=>{
+    const current=await seen();
+    return stationWorkDone(current,itemId,output);
+  };
+  const label=`${kind} station tile ${String(station.tile)} item ${String(itemId)} must finish ${output}`;
+  if(kind!=='rice')await holdUntil(h,phone,'circle',done,label,seen);
+  else try {await h.until(done,{label,timeoutMs:30000});}
+  catch(error) {throw new Error(`${label}: state seen ${JSON.stringify(await seen())}`,{cause:error});}
 }
 /** @param {Harness} h @param {Page} phone @param {number} tile */
 async function walk(h,phone,tile) {
@@ -100,15 +135,15 @@ export default async function oneLevel(h) {
   await h.step('Cook and serve chicken rice using the paired phone',async()=>{
     const level=(await view(h.host)).level;
     const station=(/** @type {string} */ kind)=>level.tiles.findIndex(t=>t.kind==='station'&&t.stationType===kind&&!t.ingredient);
-    await walk(h,phone,station('dish-rack'));await hold(phone,'cross');await walk(h,phone,station('plating'));await hold(phone,'cross');await still(h,'plate-ready',solo);
+    await walk(h,phone,station('dish-rack'));await cross(h,phone);await walk(h,phone,station('plating'));await cross(h,phone);await still(h,'plate-ready',solo);
     for(const ingredient of ['rice','chicken','cucumber']) {
-      await walk(h,phone,level.tiles.findIndex(t=>t.kind==='station'&&t.ingredient===ingredient));await hold(phone,'cross');
-      const kind=ingredient==='rice'?'rice':'chop';await walk(h,phone,station(kind));await hold(phone,'cross');
-      if(kind==='rice')await phone.waitForTimeout(5200);else await hold(phone,'circle',3200);
-      await hold(phone,'cross');await walk(h,phone,station('plating'));await hold(phone,'cross');await still(h,`${ingredient}-added`,solo);
+      await walk(h,phone,level.tiles.findIndex(t=>t.kind==='station'&&t.ingredient===ingredient));await cross(h,phone);
+      const kind=ingredient==='rice'?'rice':'chop';await walk(h,phone,station(kind));await cross(h,phone);
+      await workUntil(h,phone,kind);
+      await cross(h,phone);await walk(h,phone,station('plating'));await cross(h,phone);await still(h,`${ingredient}-added`,solo);
     }
-    await hold(phone,'cross');await walk(h,phone,station('serving'));
-    await h.frameStrip('dish-served',h.host,{frames:8,everyMs:89,checkFrame:async i=>{if(i===1)await hold(phone,'cross');}});
+    await cross(h,phone);await walk(h,phone,station('serving'));
+    await h.frameStrip('dish-served',h.host,{frames:8,everyMs:89,checkFrame:async i=>{if(i===1)await cross(h,phone);}});
     assert.ok(((await view(h.host)).kitchens[0]?.score ?? 0)>=100);await still(h,'served',solo);
   },180000);
   await h.step('Solo results',async()=>{await finish(h);await phone.getByRole('button',{name:'Play again',exact:true}).waitFor();await still(h,'solo-results',solo);},240000);
@@ -118,8 +153,9 @@ export default async function oneLevel(h) {
     assert.notEqual(h.code,oldCode,'The TV opened a new room');
     const phones=await joinPhones(h,3,solo);await start(h,phones);await still(h,'three-cooks',phones);
     for(let i=3;i<8;i++) {
-      const p=await h.newPhone();await p.setViewportSize({width:844,height:390});const name=`Cook ${String(i+1)}`;await h.openJoin(p,name);await p.getByRole('button',{name:'Join',exact:true}).click();await h.waitSeated(p,name);phones.push(p);
-      await p.getByText('Watch until the next round',{exact:true}).waitFor();
+      const p=await h.newPhone();await p.setViewportSize({width:844,height:390});const name=`Cook ${String(i+1)}`;await h.openJoin(p,name);await p.getByRole('button',{name:'Join',exact:true}).click();phones.push(p);
+      // A mid-round joiner is seated straight onto the watch screen (TR-056); there is no "You're in" heading.
+      await p.getByText('Watch until the next round',{exact:true}).waitFor({timeout:30000});await p.getByText(name,{exact:true}).first().waitFor();
       if(i===3)await still(h,'fourth-watching',[p]);
     }
     await movingStrip(h,'cooks-moving',phones.slice(0,3));
