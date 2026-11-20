@@ -25,6 +25,8 @@ export type Tile =
   | { readonly kind: 'station'; readonly stationId: string; readonly ingredient?: string; readonly kitchen?: string; readonly container?: Container; readonly stationType?: StationType; readonly stock?: number; readonly facing?: Facing };
 
 export interface Level {
+  /** Optional clearance beside neighbouring tutorial labels (TR-055). */
+  readonly labelInset?: number;
   readonly venue?: 'kopitiam' | 'hawker centre' | 'pasar malam' | 'zi char';
   readonly id: string;
   readonly name?: string;

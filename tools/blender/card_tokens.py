@@ -12,4 +12,4 @@ def read_tokens(path):
     return result
 
 
-TOKENS = read_tokens(Path(__file__).resolve().parents[2] / 'packages/ui/src/themes.ts')
+TOKENS = read_tokens(Path(__file__).resolve().parents[2] / 'packages/ui/src/card-tokens.ts')

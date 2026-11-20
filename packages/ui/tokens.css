@@ -8,6 +8,9 @@
  */
 
 :root {
+  --ka-target-ring: #E0A63A;
+  --ka-target-ring-edge: #2B2118;
+  --ka-target-ring-edge-width: 3px;
   --ka-card-perspective: 610px;
   --ka-final-hint-band: 89px;
   --ka-space-0: 0;
