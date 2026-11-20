@@ -4661,6 +4661,81 @@
         "licence": "CC BY-SA 4.0",
         "sourceUrl": "https://commons.wikimedia.org/wiki/File:Makalali_Game_Reserve_(ZA),_Zebra_--_2024_--_1779.jpg"
       }
+    },
+    {
+      "id": "pic-0051",
+      "prompt": "Which animal, plant or space object is shown?",
+      "options": [
+        "Giant panda",
+        "Polar bear",
+        "Sun bear",
+        "Sloth bear"
+      ],
+      "answer": "Giant panda",
+      "difficulty": "easy",
+      "type": "picture",
+      "region": "general",
+      "source": {
+        "kind": "original",
+        "note": "Original identification question; subject checked against the reviewed Wikimedia Commons photograph."
+      },
+      "picture": {
+        "file": "view-0051.jpg",
+        "alt": "A black and white bear rests its head on a rock.",
+        "credit": "Gzen92",
+        "licence": "CC BY-SA 4.0",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Panda_g%C3%A9ant_(Ailuropoda_melanoleuca)_(1).jpg"
+      }
+    },
+    {
+      "id": "pic-0056",
+      "prompt": "Which animal, plant or space object is shown?",
+      "options": [
+        "Emperor penguin",
+        "Rockhopper penguin",
+        "Gentoo penguin",
+        "Adelie penguin"
+      ],
+      "answer": "Emperor penguin",
+      "difficulty": "easy",
+      "type": "picture",
+      "region": "general",
+      "source": {
+        "kind": "original",
+        "note": "Original identification question; subject checked against the reviewed Wikimedia Commons photograph."
+      },
+      "picture": {
+        "file": "view-0056.jpg",
+        "alt": "An upright black and white bird has pale yellow neck patches.",
+        "credit": "Christopher Michel",
+        "licence": "CC BY 2.0",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Penguin_in_Antarctica_jumping_out_of_the_water.jpg"
+      }
+    },
+    {
+      "id": "pic-0061",
+      "prompt": "Which animal, plant or space object is shown?",
+      "options": [
+        "Venus flytrap",
+        "Pitcher plant",
+        "Sundew",
+        "Bladderwort"
+      ],
+      "answer": "Venus flytrap",
+      "difficulty": "easy",
+      "type": "picture",
+      "region": "general",
+      "source": {
+        "kind": "original",
+        "note": "Original identification question; subject checked against the reviewed Wikimedia Commons photograph."
+      },
+      "picture": {
+        "file": "view-0061.jpg",
+        "alt": "A small plant has hinged leaves edged with tooth-like spikes.",
+        "credit": "Isiwal",
+        "licence": "CC BY-SA 4.0",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Linz_Botanischer_Garten_Venusfliegenfalle_Dionaea_muscipula-2853.jpg"
+      }
     }
   ]
 }

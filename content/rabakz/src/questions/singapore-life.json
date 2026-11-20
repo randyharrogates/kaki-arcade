@@ -1019,6 +1019,31 @@
         "licence": "CC BY 4.0",
         "sourceUrl": "https://commons.wikimedia.org/wiki/File:HDB_Void_Deck_at_497_Tampines_St_45,_Singapore_1.jpg"
       }
+    },
+    {
+      "id": "pic-0076",
+      "prompt": "Which feature of Singapore life is shown?",
+      "options": [
+        "Drainage canal",
+        "Reservoir",
+        "Swimming pool",
+        "Marina"
+      ],
+      "answer": "Drainage canal",
+      "difficulty": "easy",
+      "type": "picture",
+      "region": "singapore",
+      "source": {
+        "kind": "original",
+        "note": "Original identification question; subject checked against the reviewed Wikimedia Commons photograph."
+      },
+      "picture": {
+        "file": "view-0076.jpg",
+        "alt": "A concrete water channel runs beside a path.",
+        "credit": "Terence",
+        "licence": "CC BY 2.5",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Alexandra_Canal,_Singapore.JPG"
+      }
     }
   ]
 }

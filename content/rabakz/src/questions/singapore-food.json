@@ -1202,6 +1202,81 @@
         "licence": "CC BY-SA 3.0",
         "sourceUrl": "https://commons.wikimedia.org/wiki/File:Khao_mun_kai_CM.jpg"
       }
+    },
+    {
+      "id": "pic-0015",
+      "prompt": "Which food is shown?",
+      "options": [
+        "Kaya toast",
+        "French toast",
+        "Garlic bread",
+        "Cheese toast"
+      ],
+      "answer": "Kaya toast",
+      "difficulty": "easy",
+      "type": "picture",
+      "region": "singapore",
+      "source": {
+        "kind": "original",
+        "note": "Original identification question; subject checked against the reviewed Wikimedia Commons photograph."
+      },
+      "picture": {
+        "file": "view-0015.jpg",
+        "alt": "Thin toasted bread is layered with spread and butter.",
+        "credit": "Deoma12",
+        "licence": "CC BY-SA 4.0",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Dessert_Merlion_Singapore_Cafe_Kaya_Toast.jpg"
+      }
+    },
+    {
+      "id": "pic-0019",
+      "prompt": "Which food is shown?",
+      "options": [
+        "Popiah",
+        "Spring rolls",
+        "Curry puffs",
+        "Dumplings"
+      ],
+      "answer": "Popiah",
+      "difficulty": "easy",
+      "type": "picture",
+      "region": "singapore",
+      "source": {
+        "kind": "original",
+        "note": "Original identification question; subject checked against the reviewed Wikimedia Commons photograph."
+      },
+      "picture": {
+        "file": "view-0019.jpg",
+        "alt": "Soft filled rolls are cut into thick slices.",
+        "credit": "ProjectManhattan",
+        "licence": "CC0 1.0",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Half_eaten_popiah.jpg"
+      }
+    },
+    {
+      "id": "pic-0020",
+      "prompt": "Which food is shown?",
+      "options": [
+        "Ondeh ondeh",
+        "Ang ku kueh",
+        "Kueh lapis",
+        "Putu piring"
+      ],
+      "answer": "Ondeh ondeh",
+      "difficulty": "easy",
+      "type": "picture",
+      "region": "singapore",
+      "source": {
+        "kind": "original",
+        "note": "Original identification question; subject checked against the reviewed Wikimedia Commons photograph."
+      },
+      "picture": {
+        "file": "view-0020.jpg",
+        "alt": "Green coconut-coated sweets are cut open to show a brown filling.",
+        "credit": "ProjectManhattan",
+        "licence": "CC BY-SA 3.0",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Ondeh_ondeh_kueh.jpg"
+      }
     }
   ]
 }

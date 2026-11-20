@@ -385,9 +385,9 @@
     "prompt": "Which animal or plant is shown?",
     "options": [
       "Smooth-coated otter",
-      "Beaver",
-      "Mongoose",
-      "Civet"
+      "Eurasian beaver",
+      "Indian grey mongoose",
+      "Asian palm civet"
     ],
     "answer": "Smooth-coated otter",
     "difficulty": "easy",
@@ -1253,25 +1253,6 @@
     ],
     "altHint": "A small bowed wooden instrument has four strings.",
     "fileName": "view-0066"
-  },
-  {
-    "id": "pic-0067",
-    "category": "music",
-    "prompt": "Which musical instrument is shown?",
-    "options": [
-      "Harp",
-      "Lyre",
-      "Zither",
-      "Guzheng"
-    ],
-    "answer": "Harp",
-    "difficulty": "easy",
-    "commons": [
-      "Concert harp",
-      "Pedal harp"
-    ],
-    "altHint": "Many strings run inside a tall triangular frame.",
-    "fileName": "view-0067"
   },
   {
     "id": "pic-0068",

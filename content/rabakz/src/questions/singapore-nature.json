@@ -904,6 +904,56 @@
         "licence": "CC BY-SA 4.0",
         "sourceUrl": "https://commons.wikimedia.org/wiki/File:Oriental_Pied_Hornbill_male.jpg"
       }
+    },
+    {
+      "id": "pic-0021",
+      "prompt": "Which animal or plant is shown?",
+      "options": [
+        "Smooth-coated otter",
+        "Eurasian beaver",
+        "Indian grey mongoose",
+        "Asian palm civet"
+      ],
+      "answer": "Smooth-coated otter",
+      "difficulty": "easy",
+      "type": "picture",
+      "region": "singapore",
+      "source": {
+        "kind": "original",
+        "note": "Original identification question; subject checked against the reviewed Wikimedia Commons photograph."
+      },
+      "picture": {
+        "file": "view-0021.jpg",
+        "alt": "A brown mammal holds food between its paws while swimming.",
+        "credit": "Timothy A. Gonsalves",
+        "licence": "CC BY-SA 4.0",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Smooth_Coat_Otter_Eat_Fish_Kabini_Apr22_D72_24019.jpg"
+      }
+    },
+    {
+      "id": "pic-0024",
+      "prompt": "Which animal or plant is shown?",
+      "options": [
+        "Water monitor",
+        "Iguana",
+        "Gecko",
+        "Skink"
+      ],
+      "answer": "Water monitor",
+      "difficulty": "easy",
+      "type": "picture",
+      "region": "singapore",
+      "source": {
+        "kind": "original",
+        "note": "Original identification question; subject checked against the reviewed Wikimedia Commons photograph."
+      },
+      "picture": {
+        "file": "view-0024.jpg",
+        "alt": "A large long-tailed lizard rests beside vegetation.",
+        "credit": "Carlos Delgado",
+        "licence": "CC BY-SA 4.0",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Varanus_salvator_-_01.jpg"
+      }
     }
   ]
 }

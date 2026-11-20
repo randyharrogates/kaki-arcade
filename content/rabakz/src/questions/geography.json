@@ -3991,6 +3991,106 @@
         "licence": "CC BY-SA 4.0",
         "sourceUrl": "https://commons.wikimedia.org/wiki/File:Petra_detail_of_Al_Khazneh_(The_treasury)_1831.jpg"
       }
+    },
+    {
+      "id": "pic-0033",
+      "prompt": "Which landmark is shown?",
+      "options": [
+        "Great Wall of China",
+        "Hadrian wall",
+        "Berlin Wall",
+        "City walls of York"
+      ],
+      "answer": "Great Wall of China",
+      "difficulty": "easy",
+      "type": "picture",
+      "region": "general",
+      "source": {
+        "kind": "original",
+        "note": "Original identification question; subject checked against the reviewed Wikimedia Commons photograph."
+      },
+      "picture": {
+        "file": "view-0033.jpg",
+        "alt": "A stone wall winds over green mountain ridges.",
+        "credit": "Velatrix",
+        "licence": "CC0 1.0",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Great_Wall_of_China_July_2006.JPG"
+      }
+    },
+    {
+      "id": "pic-0039",
+      "prompt": "Which landmark is shown?",
+      "options": [
+        "Machu Picchu",
+        "Angkor Wat",
+        "Petra",
+        "Acropolis"
+      ],
+      "answer": "Machu Picchu",
+      "difficulty": "easy",
+      "type": "picture",
+      "region": "general",
+      "source": {
+        "kind": "original",
+        "note": "Original identification question; subject checked against the reviewed Wikimedia Commons photograph."
+      },
+      "picture": {
+        "file": "view-0039.jpg",
+        "alt": "Stone terraces and ruins sit high among steep mountains.",
+        "credit": "Diego Delso",
+        "licence": "CC BY-SA 4.0",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Machu_Picchu,_Per%C3%BA,_2015-07-30,_DD_47.JPG"
+      }
+    },
+    {
+      "id": "pic-0041",
+      "prompt": "Which landmark is shown?",
+      "options": [
+        "Angkor Wat",
+        "Borobudur",
+        "Bagan",
+        "Prambanan"
+      ],
+      "answer": "Angkor Wat",
+      "difficulty": "easy",
+      "type": "picture",
+      "region": "general",
+      "source": {
+        "kind": "original",
+        "note": "Original identification question; subject checked against the reviewed Wikimedia Commons photograph."
+      },
+      "picture": {
+        "file": "view-0041.jpg",
+        "alt": "Stone towers rise above a broad temple complex.",
+        "credit": "Jakub Hałun",
+        "licence": "CC BY-SA 4.0",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:20171126_Angkor_Wat_4712_DxO.jpg"
+      }
+    },
+    {
+      "id": "pic-0045",
+      "prompt": "Which landmark is shown?",
+      "options": [
+        "Stonehenge",
+        "Avebury",
+        "Carnac",
+        "Callanish"
+      ],
+      "answer": "Stonehenge",
+      "difficulty": "easy",
+      "type": "picture",
+      "region": "general",
+      "source": {
+        "kind": "original",
+        "note": "Original identification question; subject checked against the reviewed Wikimedia Commons photograph."
+      },
+      "picture": {
+        "file": "view-0045.jpg",
+        "alt": "Large standing stones form a circle on grass.",
+        "credit": "Sumit Surai",
+        "licence": "CC BY-SA 4.0",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Stonehenge_from_the_north.jpg"
+      }
     }
   ]
 }

@@ -59,9 +59,9 @@ describe('picture fetch staging (RZ-024, RZ-025)', () => {
     expect(answerLeaks('Chicken rice', 'https://example.org/Chicken%20rice.jpg')).toBe(true);
     expect(answerLeaks('Moon', 'Moonlight Studio')).toBe(false);
   });
-  it('has 75 distinct valid candidates with neutral filenames and alt hints', () => {
-    expect(specs).toHaveLength(75);
-    expect(new Set(specs.map((s) => s.id)).size).toBe(75);
+  it('has 74 distinct valid candidates with neutral filenames and alt hints', () => {
+    expect(specs).toHaveLength(74);
+    expect(new Set(specs.map((s) => s.id)).size).toBe(74);
     for (const s of specs) {
       expect(s.options).toHaveLength(4);
       expect(new Set(s.options).size).toBe(4);

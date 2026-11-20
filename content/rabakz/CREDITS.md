@@ -90,3 +90,23 @@ for Kaki Arcade.
 | view-0054.jpg | Dietmar Rabich | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | [Commons page](https://commons.wikimedia.org/wiki/File:Makalali_Game_Reserve_(ZA),_Zebra_--_2024_--_1779.jpg) |
 | view-0073.jpg | William Murphy | [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/) | [Commons page](https://commons.wikimedia.org/wiki/File:Bagpipers_In_Dublin_(Men_And_Women_In_Kilts).jpg) |
 | view-0074.jpg | Naveed.yzi | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | [Commons page](https://commons.wikimedia.org/wiki/File:Tabla,_musical_instrument..JPG) |
+| view-0002.jpg | Basile Morin | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | [Commons page](https://commons.wikimedia.org/wiki/File:Cricket_match_and_Marina_Bay_Sands_Hotel_in_Singapore.jpg) |
+| view-0006.jpg | Johan Jönsson (Julle) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | [Commons page](https://commons.wikimedia.org/wiki/File:Henderson_Waves_augusti_2023.jpg) |
+| view-0009.jpg | Diego Delso | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | [Commons page](https://commons.wikimedia.org/wiki/File:Hotel_Raffles,_Singapur,_2023-08-16,_DD_153-155_HDR.jpg) |
+| view-0015.jpg | Deoma12 | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | [Commons page](https://commons.wikimedia.org/wiki/File:Dessert_Merlion_Singapore_Cafe_Kaya_Toast.jpg) |
+| view-0019.jpg | ProjectManhattan | [CC0 1.0](http://creativecommons.org/publicdomain/zero/1.0/deed.en/) | [Commons page](https://commons.wikimedia.org/wiki/File:Half_eaten_popiah.jpg) |
+| view-0020.jpg | ProjectManhattan | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) | [Commons page](https://commons.wikimedia.org/wiki/File:Ondeh_ondeh_kueh.jpg) |
+| view-0021.jpg | Timothy A. Gonsalves | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | [Commons page](https://commons.wikimedia.org/wiki/File:Smooth_Coat_Otter_Eat_Fish_Kabini_Apr22_D72_24019.jpg) |
+| view-0024.jpg | Carlos Delgado | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | [Commons page](https://commons.wikimedia.org/wiki/File:Varanus_salvator_-_01.jpg) |
+| view-0076.jpg | Terence | [CC BY 2.5](https://creativecommons.org/licenses/by/2.5/) | [Commons page](https://commons.wikimedia.org/wiki/File:Alexandra_Canal,_Singapore.JPG) |
+| view-0033.jpg | Velatrix | [CC0 1.0](http://creativecommons.org/publicdomain/zero/1.0/deed.en/) | [Commons page](https://commons.wikimedia.org/wiki/File:Great_Wall_of_China_July_2006.JPG) |
+| view-0039.jpg | Diego Delso | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | [Commons page](https://commons.wikimedia.org/wiki/File:Machu_Picchu,_Per%C3%BA,_2015-07-30,_DD_47.JPG) |
+| view-0041.jpg | Jakub Hałun | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | [Commons page](https://commons.wikimedia.org/wiki/File:20171126_Angkor_Wat_4712_DxO.jpg) |
+| view-0045.jpg | Sumit Surai | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | [Commons page](https://commons.wikimedia.org/wiki/File:Stonehenge_from_the_north.jpg) |
+| view-0051.jpg | Gzen92 | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | [Commons page](https://commons.wikimedia.org/wiki/File:Panda_g%C3%A9ant_(Ailuropoda_melanoleuca)_(1).jpg) |
+| view-0056.jpg | Christopher Michel | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/) | [Commons page](https://commons.wikimedia.org/wiki/File:Penguin_in_Antarctica_jumping_out_of_the_water.jpg) |
+| view-0061.jpg | Isiwal | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | [Commons page](https://commons.wikimedia.org/wiki/File:Linz_Botanischer_Garten_Venusfliegenfalle_Dionaea_muscipula-2853.jpg) |
+| view-0066.jpg | Unknown author; released by Smithsonian | [CC0 1.0](http://creativecommons.org/publicdomain/zero/1.0/deed.en/) | [Commons page](https://commons.wikimedia.org/wiki/File:Ginger_Smock%27s_violin,_at_the_Smithsonian.jpg) |
+| view-0068.jpg | Yamaha Corporation | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | [Commons page](https://commons.wikimedia.org/wiki/File:Yamaha_Trumpet_YTR-8335LA_crop.jpg) |
+| view-0070.jpg | Uberprutser | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) | [Commons page](https://commons.wikimedia.org/wiki/File:Charron_Freres_Accordion.jpg) |
+| view-0072.png | Photo: © Copyright Steinway & Sons | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) | [Commons page](https://commons.wikimedia.org/wiki/File:Steinway_%26_Sons_concert_grand_piano,_model_D-274,_manufactured_at_Steinway%27s_factory_in_Hamburg,_Germany.png) |

@@ -1148,6 +1148,81 @@
         "licence": "CC BY-SA 4.0",
         "sourceUrl": "https://commons.wikimedia.org/wiki/File:ArtScience_Museum,_Marina_Bay_Sands,_Singapore.jpg"
       }
+    },
+    {
+      "id": "pic-0002",
+      "prompt": "Which Singapore landmark is shown?",
+      "options": [
+        "Marina Bay Sands",
+        "Raffles Hotel",
+        "Fullerton Hotel",
+        "Jewel Changi"
+      ],
+      "answer": "Marina Bay Sands",
+      "difficulty": "easy",
+      "type": "picture",
+      "region": "singapore",
+      "source": {
+        "kind": "original",
+        "note": "Original identification question; subject checked against the reviewed Wikimedia Commons photograph."
+      },
+      "picture": {
+        "file": "view-0002.jpg",
+        "alt": "Three towers support a long rooftop platform.",
+        "credit": "Basile Morin",
+        "licence": "CC BY-SA 4.0",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Cricket_match_and_Marina_Bay_Sands_Hotel_in_Singapore.jpg"
+      }
+    },
+    {
+      "id": "pic-0006",
+      "prompt": "Which Singapore landmark is shown?",
+      "options": [
+        "Henderson Waves",
+        "Helix Bridge",
+        "Cavenagh Bridge",
+        "Anderson Bridge"
+      ],
+      "answer": "Henderson Waves",
+      "difficulty": "easy",
+      "type": "picture",
+      "region": "singapore",
+      "source": {
+        "kind": "original",
+        "note": "Original identification question; subject checked against the reviewed Wikimedia Commons photograph."
+      },
+      "picture": {
+        "file": "view-0006.jpg",
+        "alt": "A curved wooden walkway crosses above trees.",
+        "credit": "Johan Jönsson (Julle)",
+        "licence": "CC BY-SA 4.0",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Henderson_Waves_augusti_2023.jpg"
+      }
+    },
+    {
+      "id": "pic-0009",
+      "prompt": "Which Singapore landmark is shown?",
+      "options": [
+        "Raffles Hotel",
+        "Fullerton Hotel",
+        "Marina Bay Sands",
+        "Parkroyal Pickering"
+      ],
+      "answer": "Raffles Hotel",
+      "difficulty": "easy",
+      "type": "picture",
+      "region": "singapore",
+      "source": {
+        "kind": "original",
+        "note": "Original identification question; subject checked against the reviewed Wikimedia Commons photograph."
+      },
+      "picture": {
+        "file": "view-0009.jpg",
+        "alt": "A white colonial building has shaded verandas.",
+        "credit": "Diego Delso",
+        "licence": "CC BY-SA 4.0",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Hotel_Raffles,_Singapur,_2023-08-16,_DD_153-155_HDR.jpg"
+      }
     }
   ]
 }
