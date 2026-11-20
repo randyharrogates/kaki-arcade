@@ -2,6 +2,10 @@
 
 Newest first. One entry per closed slice, naming the requirement IDs.
 
+## 2026-11-21 — T-12 merged (D-318 as amended)
+- TR-053, TR-006, TR-056: Wok Kaki bots fill the team to the leader's chosen size, cook orders in parallel, pick up loose ingredients, never take food from a person, yield in doorways, and step aside for a phone that joins; they count as players for order rate and stars.
+- CTRL-006: the cook picker stops reading taps once everyone is Ready, as the conformance check requires (D-333).
+
 ## 2026-11-20 — T-20 merged (D-318 as amended)
 - TR-051, PERF-024: the Wok Kaki TV draws level 1's baked Blender background under the cooks; station, crate and counter names sit on plaques over it; only reachable level backgrounds are decoded (89.1 MB full, 39.9 MB half on level 1).
 - PLAT-034: the kitchen's content box reaches the baked wall tops and keeps the first order-card slot clear, so the room code takes its compact top-right place during play (D-332).
