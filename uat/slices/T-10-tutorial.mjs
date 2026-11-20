@@ -116,7 +116,16 @@ export default async function tutorial(h) {
   await h.step('Every cook places on Serve and the first real round starts', async () => {
     for (let index = 0; index < phones.length; index++) {
       const phone = phones[index]; assert.ok(phone); const id = `seat-${String(index + 1)}`;
-      await counter(h.host, phone, id, 6.5); await hold(phone, 'cross', 89);
+      await counter(h.host, phone, id, 6.5);
+      // A cross tap can be dropped: press until this cook's hands are empty (or the last place ends the tutorial).
+      const holding = async () => (await view(h.host)).items.some(item => item.place.kind === 'held' && item.place.cook === id);
+      let presses = 0;
+      await h.until(async () => {
+        if (await h.host.locator('.tr-tutorial[hidden]').count() > 0 || !await holding()) return true;
+        if (presses >= 5) throw new Error(`Dropped taps: ${id} still holds its food after ${String(presses)} cross presses at Serve`);
+        await hold(phone, 'cross', 89); presses++;
+        return false;
+      }, { label: `${id} places on Serve`, timeoutMs: 20000 });
       if (index < phones.length - 1) { await walk(h.host, phone, id, 6.5, 3.5); await walk(h.host, phone, id, 5.5 - index, 3.5); await walk(h.host, phone, id, 5.5 - index, 4.5); }
     }
     await h.host.locator('.tr-tutorial[hidden]').waitFor({ state: 'attached' }); assert.equal((await view(h.host)).phase, 'play'); await h.shot('tv-first-real-round');
