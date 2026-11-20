@@ -50,7 +50,8 @@ it('DATA-002 PERF-002 PLAT-006 gates leader controls, supports keyboard and prev
         await page.getByRole('button', { name: 'Raise music' }).focus(); await page.keyboard.press('Space');
         expect(await page.getByRole('meter', { name: 'Music', exact: true }).getAttribute('aria-valuenow')).toBe('60');
         const select = page.getByLabel('Detail level', { exact: true });
-        await select.focus(); await page.keyboard.press('Home'); await page.keyboard.press('ArrowDown'); await page.keyboard.press('Enter');
+        // Type-ahead picks an option on a closed native select on every platform; arrow keys open the list on macOS.
+        await select.focus(); await page.keyboard.press('f');
         expect(await select.inputValue()).toBe('full');
         expect(await page.getByText('Full · full resolution').count()).toBe(1);
         await select.selectOption('lower');
