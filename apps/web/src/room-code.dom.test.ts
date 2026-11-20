@@ -66,11 +66,22 @@ it('PLAT-034 production chip stays inside TV safe margins in the DOM at both siz
     await page.evaluate(() => { (Reflect.get(window, 'publishScreen') as (phase: string) => void)('reveal'); });
     await page.waitForTimeout(700);
     expect(await active.getAttribute('data-corner')).toBe('bottom-right');
+    await page.evaluate(() => {
+      Reflect.set(window, 'chipBefore', document.querySelector('.room-code-chip:not([data-outgoing])'));
+      Reflect.set(window, 'outgoingAdded', 0);
+      new MutationObserver(records => {
+        for (const record of records) for (const node of record.addedNodes) {
+          if (node instanceof HTMLElement && node.hasAttribute('data-outgoing')) Reflect.set(window, 'outgoingAdded', Number(Reflect.get(window, 'outgoingAdded')) + 1);
+        }
+      }).observe(document.body, { subtree: true, childList: true });
+    });
     for (const phase of ['question', 'reveal', 'question', 'reveal']) {
       await page.evaluate(phase => { (Reflect.get(window, 'publishScreen') as (phase: string) => void)(phase); }, phase);
-      await page.waitForTimeout(700);
+      await page.waitForTimeout(400);
       expect(await page.locator('.room-code-chip').count()).toBe(1);
+      expect(await active.evaluate(el => el === Reflect.get(window, 'chipBefore') && el.getAnimations().length === 0)).toBe(true);
     }
+    expect(await page.evaluate(() => Reflect.get(window, 'outgoingAdded') as number)).toBe(0);
     await page.evaluate(() => {
       document.querySelectorAll('.rz-card-box').forEach(el => { el.remove(); });
       for (const rect of [{ x: 360, y: 98, width: 1200, height: 728 }, { x: 55, y: 881, width: 1810, height: 144 }]) {
@@ -84,5 +95,15 @@ it('PLAT-034 production chip stays inside TV safe margins in the DOM at both siz
     expect(await active.getAttribute('data-compact')).toBe('true');
     expect(await active.locator('span').count()).toBe(0);
     expect(await active.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+    await page.evaluate(() => {
+      const obstacle = document.createElement('div'); obstacle.className = 'rz-card-box';
+      Object.assign(obstacle.style, { position: 'absolute', inset: '0' }); document.body.append(obstacle);
+      (Reflect.get(window, 'publishScreen') as (phase: string) => void)('blocked');
+    });
+    await page.waitForTimeout(700);
+    expect(await active.isVisible()).toBe(true);
+    expect(await active.getAttribute('data-corner')).toBe('top-right');
+    expect(await active.getAttribute('data-compact')).toBe('true');
+    expect(await active.getAttribute('data-fit')).toBe('fallback');
   } finally { await browser.close(); }
 }, 60_000);

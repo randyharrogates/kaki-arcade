@@ -1,3 +1,4 @@
+import { space, tv } from '../../../packages/ui/src/scale';
 import { TUTORIAL_LEVEL } from '../src/rules/tutorial';
 import { TEST_LEVEL } from '../src/rules/level';
 import { duration, bezierAt, bezier } from '../../../packages/ui/src/motion-tokens';
@@ -245,7 +246,7 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
     });
     // The complete floor remains reserved as cooks move, plus the raster diagnostic line.
     boxes.push({ x: worldX(0), y: worldY(0), width: view.level.width*TILE, height: view.level.height*TILE*DEPTH });
-    boxes.push({ x: 55, y: 34, width: 960, height: 21 });
+    boxes.push({ x: tv.safeMargin, y: space[34], width: tv.width / 2, height: space[21] });
     const respond = event.detail as (boxes: {x:number;y:number;width:number;height:number}[]) => void;
     respond(boxes);
   };

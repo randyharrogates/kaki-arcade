@@ -26,5 +26,8 @@ export function adaptiveCorner(obstacles: readonly DesignRect[]) {
   const full = freeCorner(obstacles);
   if (full) return { ...full, compact: false };
   const compact = freeCorner(obstacles, { x: 0, y: 0, width: space[233] + space[55] + space[13], height: space[89] });
-  return compact ? { ...compact, compact: true } : null;
+  return compact ? { ...compact, compact: true, fallback: false } : {
+    corner: 'top-right' as const, compact: true, fallback: true,
+    rect: { x: tv.width - tv.safeMargin - (space[233] + space[55] + space[13]), y: tv.safeMargin, width: space[233] + space[55] + space[13], height: space[89] },
+  };
 }

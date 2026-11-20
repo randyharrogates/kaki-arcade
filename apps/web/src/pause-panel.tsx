@@ -19,6 +19,7 @@ export function PausePanel({ paused, resume, quit, sound, waiting, codeGroups = 
     if (channel === 'effects' && next > 0) sound.play(confirmationTone);
   };
   const [visible, setVisible] = useState(paused);
+  const surface = useRef<HTMLDivElement>(null);
   const panel = useRef<HTMLElement>(null);
   const number = useRef<HTMLSpanElement>(null);
   useLayoutEffect(() => {
@@ -36,10 +37,12 @@ export function PausePanel({ paused, resume, quit, sound, waiting, codeGroups = 
     const small = { opacity: 0, transform: `scale(${String(POPOVER_START_SCALE)})` };
     const full = { opacity: 1, transform: 'scale(1)' };
     const animation = element.animate(paused ? [small, full] : [full, small], { duration: paused ? duration.base : exitDuration('base'), easing: easing.out, fill: 'both' });
+    const veilOpacity = surface.current ? getComputedStyle(surface.current, '::before').opacity : '0';
+    const veil = surface.current?.animate(paused ? [{ opacity: 0 }, { opacity: veilOpacity }] : [{ opacity: veilOpacity }, { opacity: 0 }], { pseudoElement: '::before', duration: paused ? duration.base : exitDuration('base'), easing: easing.out, fill: 'both' });
     animation.onfinish = () => { if (!paused) setVisible(false); };
-    return () => { animation.cancel(); if (!paused) setVisible(false); };
+    return () => { animation.cancel(); veil?.cancel(); if (!paused) setVisible(false); };
   }, [paused, visible]);
-  return visible ? <div class="host-pause screen" inert={!paused}><section ref={panel} class="ka-panel" role="dialog" aria-modal="true" aria-label="Paused" data-waiting={Boolean(waiting?.message ?? waiting?.countdown)}>{(waiting?.message ?? waiting?.countdown) && <div class="pause-rejoin" role="status"><h2>{waiting.countdown !== null ? <span ref={number} class="rejoin-countdown" key={waiting.countdown}>{`Back in ${String(waiting.countdown)}`}</span> : waiting.message}</h2><div class="room-code" aria-label={`Room code ${codeGroups.join(' ')}`}>{codeGroups.map(group => <span key={group}>{group}</span>)}</div>{joinLink && <p>or go to <b>{new URL(joinLink).host}/play</b></p>}</div>}<div class="pause-controls"><h2>Paused</h2><button ref={resumeButton} class="ka-panel ka-pressable" onClick={resume}>{waiting?.message && waiting.countdown === null ? 'Carry on without them' : 'Resume'}</button>{(['effects', 'music'] as const).map(channel => <div class="ka-panel pause-level" role="slider" tabIndex={0} aria-label={channel === 'effects' ? 'Effects' : 'Music'} aria-valuemin={0} aria-valuemax={100} aria-valuenow={levels[channel]} aria-valuetext={running ? undefined : 'Sound is off'} onKeyDown={event => {
+  return visible ? <div ref={surface} class="host-pause screen" inert={!paused}><section ref={panel} class="ka-panel" role="dialog" aria-modal="true" aria-label="Paused" data-waiting={Boolean(waiting?.message ?? waiting?.countdown)}>{(waiting?.message ?? waiting?.countdown) && <div class="pause-rejoin" role="status"><h2>{waiting.countdown !== null ? <>Back in <span ref={number} class="rejoin-countdown" key={waiting.countdown}>{waiting.countdown}</span></> : waiting.message}</h2><div class="room-code" aria-label={`Room code ${codeGroups.join(' ')}`}>{codeGroups.map(group => <span key={group}>{group}</span>)}</div>{joinLink && <p>or go to <b>{new URL(joinLink).host}/play</b></p>}</div>}<div class="pause-controls"><h2>Paused</h2><button ref={resumeButton} class="ka-panel ka-pressable" onClick={resume}>{waiting?.message && waiting.countdown === null ? 'Carry on without them' : 'Resume'}</button>{(['effects', 'music'] as const).map(channel => <div class="ka-panel pause-level" role="slider" tabIndex={0} aria-label={channel === 'effects' ? 'Effects' : 'Music'} aria-valuemin={0} aria-valuemax={100} aria-valuenow={levels[channel]} aria-valuetext={running ? undefined : 'Sound is off'} onKeyDown={event => {
     if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
     event.preventDefault(); event.stopPropagation();
     if (event.repeat) return;

@@ -18,11 +18,11 @@ it('PLAT-034 tries all safe corners in priority order and explicitly reports no 
   expect(freeCorner(blocked)).toBeNull();
 });
 
-it('PLAT-034 uses compact top-right only after exhausting full corners, or reports overlap', () => {
+it('PLAT-034 uses compact top-right only after exhausting full corners, and stays visible when every corner overlaps', () => {
   const obstacles = [{ x: 360, y: 98, width: 1200, height: 728 }, { x: 55, y: 881, width: 1810, height: 144 }, { x: 55, y: 34, width: 960, height: 21 }];
-  expect(adaptiveCorner([])?.compact).toBe(false);
+  expect(adaptiveCorner([]).compact).toBe(false);
   expect(adaptiveCorner(obstacles)).toMatchObject({ corner: 'top-right', compact: true });
-  expect(adaptiveCorner([{ x: 0, y: 0, width: 1920, height: 1080 }])).toBeNull();
+  expect(adaptiveCorner([{ x: 0, y: 0, width: 1920, height: 1080 }])).toMatchObject({ corner: 'top-right', compact: true, fallback: true });
 });
 
 it('PLAT-034 chosen w covers no recorded play area or HUD at 1920 and 1280', () => {
@@ -30,7 +30,6 @@ it('PLAT-034 chosen w covers no recorded play area or HUD at 1920 and 1280', () 
   for (const screen of bounds) {
     const placement = adaptiveCorner(screen.obstacles);
     expect(placement, `${screen.game}:${screen.state}:${String(screen.width)}`).not.toBeNull();
-    if (!placement) throw Error('No free corner');
     const scale = screen.width / 1920;
     const scaled = (r: typeof placement.rect) => ({ x: r.x * scale, y: r.y * scale, width: r.width * scale, height: r.height * scale });
     for (const obstacle of screen.obstacles) expect(intersects(scaled(placement.rect), scaled(obstacle))).toBe(false);

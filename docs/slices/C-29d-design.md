@@ -25,3 +25,50 @@ Checks ran one at a time with `VITEST_MAX_WORKERS=2`, all under the 15-minute ca
 ## Requests
 
 Integrator: run `apps/web/src/room-code.dom.test.ts`, `apps/web/src/rejoin-panel.dom.test.ts`, and `apps/web/src/pause-panel.dom.test.ts`; then `pnpm uat -- C-29-rejoin-seat --phones 3` with KAKI_PORT_WEB=5105, KAKI_PORT_SIGNAL=5106, KAKI_PORT_UAT=5107. Capture production chip placement across all game phases, including the merged Tabao tutorial, both TV sizes, corner changes and reduced motion. Inspect screenshots before accepting visual fit. No new UAT evidence exists yet. Staging was attempted but the sandbox denied creation of the shared Git directory index.lock; the integrator must stage the resolved files and production additions/deletions before committing the merge.
+
+## Round 5
+
+PLAT-034, PLAT-035; review 1 fixes for D-298, D-301 and D-315. Decisions supplied by the integrator under D-316; no new design choice was made here.
+
+| Review item | Change and file:line |
+|---|---|
+| Blocking 1 | `apps/web/src/style.css:255`: veil uses existing `--ka-opacity-taken` (0.3), exposing the paused game's own treatment without another texture. |
+| Blocking 2 | `uat/slices/C-29d-production-chip.mjs:7`: separate production-only runner; Wok Kaki tutorial/kitchen, Ali Bomb memorise/pick, Rabakz question/reveal/results, each at 1920×1080 and 1280×720. `:76` captures and asserts a tutorial-to-kitchen corner change; `:106` captures reduced motion. Three phone contexts are reused, seats are cleared for each new room, Ready is retried until acknowledged, and paused clocks are advanced. Script prepared only; production pixels remain unvalidated. |
+| Should fix 4 | `apps/web/src/room-code-layout.ts:29`: no-fit returns compact top-right; `apps/web/src/room-code.tsx:34` flags fallback separately without changing placement identity. Unit assertion at `apps/web/src/room-code-layout.test.ts:25`; DOM visibility/flag assertions at `apps/web/src/room-code.dom.test.ts:104`. |
+| Should fix 5 | `apps/web/src/room-code.tsx:35`: retain previous placement for identical corner/compact; `:46` separates fading from address fitting. `apps/web/src/room-code.dom.test.ts:71` observes outgoing insertions and verifies none across unchanged placements. |
+| Should fix 6 | `apps/web/src/host-route.tsx:191`: chip remains mounted in paused sessions. `uat/slices/C-29d-production-chip.mjs:90` asserts chosen pause and chip visibility during a Rabakz question. |
+| Should fix 7 | `apps/web/src/pause-panel.tsx:40`: veil opacity animates with the panel using ease-out and shared entrance/exit tokens, and skips animation under reduced motion. `apps/web/src/rejoin-panel.dom.test.ts:23` checks entrance, `:59` checks shortened exit, and reduced-motion assertions follow. |
+| Should fix 9 | `games/tabao-rush/host/screen.ts:249`: diagnostic bounds use `tv.safeMargin`, `tv.width` and spacing tokens. Measurement interface unchanged. |
+| Nit 10 | `apps/web/src/style.css:256`: consolidated waiting rule keeps `minmax(0, 1.618fr) minmax(0, 1fr)`; duplicate gaps removed. |
+| Nit 11 | `apps/web/src/pause-panel.tsx:45`: only the countdown numeral is keyed and animated; the words remain mounted. |
+| Nit 15 | `docs/slices/C-29d-design-options.md:1`: historical options marked superseded by D-315 and this note. |
+
+Review item 8 (`contentBounds()` interface) is deferred to a separate backlog item as instructed. Blocking 3 (perf), REPORT.md, decisions and trackers remain the integrator's work. No commits or installs were made.
+
+### Round 5 checks
+
+Checks ran sequentially, each with `VITEST_MAX_WORKERS=2` and a 900-second timeout:
+
+1. `pnpm exec vitest run apps/web games/tabao-rush --exclude '**/*.dom.test.ts' --exclude '**/layout-fixtures.test.ts' --exclude '**/team-polish.test.ts'`: **102 files, 1,068 tests passed**, 232.42 seconds. The first invocation was interrupted after discovering the two additional browser-launching test files; the completed invocation excludes them to honour the browser restriction.
+2. `pnpm exec tsc -b tsconfig.build.json`: passed after correcting viewport tuple narrowing in the new script.
+3. ESLint on all nine changed TS/TSX/MJS files: passed with zero warnings after removing two obsolete null guards in the placement test.
+4. `pnpm lint:design`: passed, 595 files scanned.
+5. `node --check uat/slices/C-29d-production-chip.mjs`: passed.
+
+### Round 5 integrator requests
+
+Run the browser/DOM checks: `apps/web/src/room-code.dom.test.ts`, `apps/web/src/rejoin-panel.dom.test.ts`, `apps/web/src/pause-panel.dom.test.ts`. The two browser tests excluded from the unit run are `apps/web/src/layout-fixtures.test.ts` and `apps/web/src/team-polish.test.ts`.
+
+Production evidence command (direct execution enables the existing harness's production build/preview extension; ordinary `pnpm uat` does not):
+
+```sh
+KAKI_PORT_WEB=5105 KAKI_PORT_SIGNAL=5106 KAKI_PORT_UAT=5107 node uat/slices/C-29d-production-chip.mjs --phones 3 --out c29d-round5 --timeout-min 15 --max-mb 24 --frames
+```
+
+Slice: `C-29d-production-chip`; output: `uat/evidence/C-29d-production-chip/c29d-round5/`. Run the existing rejoin flow separately if refreshing the waiting-panel evidence:
+
+```sh
+KAKI_PORT_WEB=5105 KAKI_PORT_SIGNAL=5106 KAKI_PORT_UAT=5107 pnpm uat -- C-29-rejoin-seat --phones 3 --out c29d-round5 --timeout-min 15 --max-mb 24 --frames
+```
+
+Inspect every generated still and strip and complete REPORT.md; the script has not been run here. The new chosen-pause assertion and both extended DOM tests also remain unrun. Integrator owns the quiet-machine production perf run and final acceptance.

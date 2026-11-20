@@ -1,3 +1,5 @@
+> Superseded by D-315 and [C-29d-design.md](C-29d-design.md). Historical options only; the selector described below has been removed.
+
 # C-29d — round 2 design options (PLAT-034, PLAT-035)
 
 Development only; no option selected for shipping. Runtime:

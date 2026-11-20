@@ -1,0 +1,351 @@
+{
+  "slice": "C-29d-design-options",
+  "status": "completed-awaiting-visual-review",
+  "engines": {
+    "host": {
+      "engine": "chromium",
+      "version": "156.0.8078.4"
+    },
+    "phone": {
+      "engine": "chromium (legacy iPhone emulation)",
+      "version": "156.0.8078.4"
+    }
+  },
+  "command": "node tools/uat/run.mjs -- C-29d-design-options --phones 3 --max-mb 40 --out options1",
+  "commit": "baae4af648b7c6cf789d57dae34852223fe55907",
+  "viewports": [
+    "1920×1080",
+    "1280×720"
+  ],
+  "steps": [
+    {
+      "name": "Create room through host page",
+      "ms": 1311.1498339999998,
+      "status": "completed"
+    },
+    {
+      "name": "Join Mei",
+      "ms": 290.49816699999974,
+      "status": "completed"
+    },
+    {
+      "name": "Join Randy",
+      "ms": 241.56041599999935,
+      "status": "completed"
+    },
+    {
+      "name": "Join Cloud",
+      "ms": 247.79762500000015,
+      "status": "completed"
+    }
+  ],
+  "joins": [
+    {
+      "name": "Mei",
+      "ms": 118.6396250000007
+    },
+    {
+      "name": "Randy",
+      "ms": 120.24287499999991
+    },
+    {
+      "name": "Cloud",
+      "ms": 117.18495900000016
+    }
+  ],
+  "errors": [],
+  "shotStates": [
+    {
+      "file": "01-host-code-x-tabao-rush-1920.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "02-host-code-y-tabao-rush-1920-overlap.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "03-host-code-z-tabao-rush-1920-overlap.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "04-host-code-x-tabao-rush-1280.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "05-host-code-y-tabao-rush-1280-overlap.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "06-host-code-z-tabao-rush-1280-overlap.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "07-host-code-x-peek-poker-1920.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "08-host-code-y-peek-poker-1920-overlap.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "09-host-code-z-peek-poker-1920.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "10-host-code-x-peek-poker-1280.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "11-host-code-y-peek-poker-1280-overlap.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "12-host-code-z-peek-poker-1280.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "13-host-code-x-rabakz-1920-overlap.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "14-host-code-y-rabakz-1920.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "15-host-code-z-rabakz-1920.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "16-host-code-x-rabakz-1280-overlap.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "17-host-code-y-rabakz-1280.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "18-host-code-z-rabakz-1280.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "19-host-waiting-a-waiting-1920.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "20-host-waiting-b-waiting-1920.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "21-host-waiting-c-waiting-1920.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "22-host-waiting-a-waiting-1280.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "23-host-waiting-b-waiting-1280.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "24-host-waiting-c-waiting-1280.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "25-host-waiting-a-countdown-1920.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "26-host-waiting-b-countdown-1920.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "27-host-waiting-c-countdown-1920.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "28-host-waiting-a-countdown-1280.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "29-host-waiting-b-countdown-1280.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "30-host-waiting-c-countdown-1280.jpg",
+      "unsettled": false
+    }
+  ],
+  "screenshots": [
+    "01-host-code-x-tabao-rush-1920.jpg",
+    "02-host-code-y-tabao-rush-1920-overlap.jpg",
+    "03-host-code-z-tabao-rush-1920-overlap.jpg",
+    "04-host-code-x-tabao-rush-1280.jpg",
+    "05-host-code-y-tabao-rush-1280-overlap.jpg",
+    "06-host-code-z-tabao-rush-1280-overlap.jpg",
+    "07-host-code-x-peek-poker-1920.jpg",
+    "08-host-code-y-peek-poker-1920-overlap.jpg",
+    "09-host-code-z-peek-poker-1920.jpg",
+    "10-host-code-x-peek-poker-1280.jpg",
+    "11-host-code-y-peek-poker-1280-overlap.jpg",
+    "12-host-code-z-peek-poker-1280.jpg",
+    "13-host-code-x-rabakz-1920-overlap.jpg",
+    "14-host-code-y-rabakz-1920.jpg",
+    "15-host-code-z-rabakz-1920.jpg",
+    "16-host-code-x-rabakz-1280-overlap.jpg",
+    "17-host-code-y-rabakz-1280.jpg",
+    "18-host-code-z-rabakz-1280.jpg",
+    "19-host-waiting-a-waiting-1920.jpg",
+    "20-host-waiting-b-waiting-1920.jpg",
+    "21-host-waiting-c-waiting-1920.jpg",
+    "22-host-waiting-a-waiting-1280.jpg",
+    "23-host-waiting-b-waiting-1280.jpg",
+    "24-host-waiting-c-waiting-1280.jpg",
+    "25-host-waiting-a-countdown-1920.jpg",
+    "26-host-waiting-b-countdown-1920.jpg",
+    "27-host-waiting-c-countdown-1920.jpg",
+    "28-host-waiting-a-countdown-1280.jpg",
+    "29-host-waiting-b-countdown-1280.jpg",
+    "30-host-waiting-c-countdown-1280.jpg"
+  ],
+  "files": [
+    {
+      "file": ".uat-run",
+      "bytes": 37
+    },
+    {
+      "file": "01-host-code-x-tabao-rush-1920.jpg",
+      "bytes": 162408
+    },
+    {
+      "file": "02-host-code-y-tabao-rush-1920-overlap.jpg",
+      "bytes": 148363
+    },
+    {
+      "file": "03-host-code-z-tabao-rush-1920-overlap.jpg",
+      "bytes": 161585
+    },
+    {
+      "file": "04-host-code-x-tabao-rush-1280.jpg",
+      "bytes": 93958
+    },
+    {
+      "file": "05-host-code-y-tabao-rush-1280-overlap.jpg",
+      "bytes": 87773
+    },
+    {
+      "file": "06-host-code-z-tabao-rush-1280-overlap.jpg",
+      "bytes": 93920
+    },
+    {
+      "file": "07-host-code-x-peek-poker-1920.jpg",
+      "bytes": 327939
+    },
+    {
+      "file": "08-host-code-y-peek-poker-1920-overlap.jpg",
+      "bytes": 326354
+    },
+    {
+      "file": "09-host-code-z-peek-poker-1920.jpg",
+      "bytes": 328348
+    },
+    {
+      "file": "10-host-code-x-peek-poker-1280.jpg",
+      "bytes": 181291
+    },
+    {
+      "file": "11-host-code-y-peek-poker-1280-overlap.jpg",
+      "bytes": 180470
+    },
+    {
+      "file": "12-host-code-z-peek-poker-1280.jpg",
+      "bytes": 182394
+    },
+    {
+      "file": "13-host-code-x-rabakz-1920-overlap.jpg",
+      "bytes": 237986
+    },
+    {
+      "file": "14-host-code-y-rabakz-1920.jpg",
+      "bytes": 238622
+    },
+    {
+      "file": "15-host-code-z-rabakz-1920.jpg",
+      "bytes": 244411
+    },
+    {
+      "file": "16-host-code-x-rabakz-1280-overlap.jpg",
+      "bytes": 148319
+    },
+    {
+      "file": "17-host-code-y-rabakz-1280.jpg",
+      "bytes": 149389
+    },
+    {
+      "file": "18-host-code-z-rabakz-1280.jpg",
+      "bytes": 152288
+    },
+    {
+      "file": "19-host-waiting-a-waiting-1920.jpg",
+      "bytes": 123680
+    },
+    {
+      "file": "20-host-waiting-b-waiting-1920.jpg",
+      "bytes": 162831
+    },
+    {
+      "file": "21-host-waiting-c-waiting-1920.jpg",
+      "bytes": 120126
+    },
+    {
+      "file": "22-host-waiting-a-waiting-1280.jpg",
+      "bytes": 69528
+    },
+    {
+      "file": "23-host-waiting-b-waiting-1280.jpg",
+      "bytes": 94409
+    },
+    {
+      "file": "24-host-waiting-c-waiting-1280.jpg",
+      "bytes": 69692
+    },
+    {
+      "file": "25-host-waiting-a-countdown-1920.jpg",
+      "bytes": 120071
+    },
+    {
+      "file": "26-host-waiting-b-countdown-1920.jpg",
+      "bytes": 158694
+    },
+    {
+      "file": "27-host-waiting-c-countdown-1920.jpg",
+      "bytes": 117421
+    },
+    {
+      "file": "28-host-waiting-a-countdown-1280.jpg",
+      "bytes": 72064
+    },
+    {
+      "file": "29-host-waiting-b-countdown-1280.jpg",
+      "bytes": 94598
+    },
+    {
+      "file": "30-host-waiting-c-countdown-1280.jpg",
+      "bytes": 72270
+    },
+    {
+      "file": "REPORT.md",
+      "bytes": 3419
+    },
+    {
+      "file": "design-measurements.json",
+      "bytes": 6308
+    },
+    {
+      "file": "run.json",
+      "bytes": 8255
+    }
+  ],
+  "totalBytes": 4739221,
+  "maxBytes": 41943040
+}
