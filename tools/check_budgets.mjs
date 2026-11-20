@@ -122,6 +122,157 @@ export function deployBundleSize(output) {
   }
   return { raw, gzip, shellGzip: gzip - roundGzip - photographs.gzip + menuGzip, menuGzip, files, photographs };
 }
+/** Classify deployed transfers from the production route/registry boundaries (D-338/339).
+ * deployBundleSize remains the deployment validator; its legacy shell subtotal is diagnostic only.
+ * @param {string} output
+ * @param {Parameters<typeof hostBundleSize>[1]} manifest
+ */
+export function classifiedBundleSizes(output, manifest) {
+  const deployed = deployBundleSize(output);
+  /** @type {Set<string>} */
+  const shell = new Set();
+  /** @type {Set<string>} */
+  const landing = new Set();
+  /** @type {Record<string, Set<string>>} */
+  const games = Object.fromEntries(['tabao-rush', 'peek-poker', 'rabakz'].map(id => [id, new Set()]));
+  /** @type {Record<string, Set<string>>} */
+  const pages = Object.fromEntries(['/privacy', '/credits', '/tv-help'].map(id => [id, new Set()]));
+  /** @type {Map<string, string>} */
+  const lazy = new Map();
+  /** @param {Record<string, Set<string>>} groups @param {string} id */
+  function group(groups, id) {
+    const files = groups[id];
+    if (!files) throw new Error(`Unknown transfer category: ${id}`);
+    return files;
+  }
+  /** @param {Set<string>} files @param {string} file */
+  function add(files, file) {
+    if (files.has(file)) return;
+    const target = resolve(output, file);
+    const path = relative(resolve(output), target);
+    if (path.startsWith('..') || isAbsolute(path)) throw new Error(`Bundle file outside output: ${file}`);
+    files.add(file);
+    if (file.endsWith('.css') || file.endsWith('.html')) {
+      const text = readFileSync(target, 'utf8');
+      const refs = file.endsWith('.css')
+        ? /url\(\s*['"]?([^'"\s)]+)['"]?\s*\)|@import\s+['"]([^'"]+)['"]/g
+        : /(?:src|href)=["']([^"']+)["']/g;
+      for (const match of text.matchAll(refs)) {
+        const url = match[1] ?? match[2];
+        if (!url || /^(?:data:|https?:|#|\/\/)/.test(url)) continue;
+        const clean = decodeURIComponent(url.split(/[?#]/)[0] ?? '');
+        add(files, clean.startsWith('/') ? clean.slice(1) : relative(resolve(output), resolve(output, dirname(file), clean)));
+      }
+    }
+  }
+  /** @param {string} key */
+  function boundary(key) {
+    if (['index.html', 'src/landing-route.tsx', 'src/host-route.tsx'].includes(key)) return 'shell';
+    if (key === 'src/pages/legal-route.tsx') return '/privacy,/credits';
+    if (key === 'src/pages/tv-help-route.tsx') return '/tv-help';
+    for (const id of Object.keys(games)) if (key.startsWith(`../../games/${id}/`)) return id;
+    if (key === '../../content/rabakz/src/session.ts' || key === 'virtual:rabakz-bank') return 'rabakz';
+    // controller-image-declarations.ts dynamically loads this data-only Wok Kaki leaf.
+    if (key.startsWith('_controller-images-') && manifest[key]?.file) return 'tabao-rush';
+    return undefined;
+  }
+  /** Static closure never follows another route's lazy boundary.
+   * Game-internal dynamic imports (Pixi renderers, bank chunks) inherit the game.
+   * @param {string} root @param {Set<string>} files @param {string} owner */
+  function closure(root, files, owner) {
+    const visited = new Set();
+    /** @param {string} key */
+    function visit(key) {
+      if (visited.has(key)) return;
+      visited.add(key);
+      const entry = manifest[key];
+      if (!entry) throw new Error(`Missing host manifest entry: ${key}`);
+      for (const file of [entry.file, ...(entry.css ?? []), ...(entry.assets ?? [])]) add(files, file);
+      for (const imported of entry.imports ?? []) visit(imported);
+      for (const imported of entry.dynamicImports ?? []) {
+        const category = boundary(imported) ?? (games[owner] ? owner : undefined);
+        if (!category) throw new Error(`Unclassified lazy import: ${imported}`);
+        lazy.set(imported, category);
+        if (category === owner && games[owner]) visit(imported);
+      }
+    }
+    visit(root);
+  }
+  add(landing, 'index.html');
+  closure('index.html', landing, 'shell');
+  if (manifest['src/landing-route.tsx']) closure('src/landing-route.tsx', landing, 'shell');
+  for (const file of landing) shell.add(file);
+  if (manifest['src/host-route.tsx']) closure('src/host-route.tsx', shell, 'shell');
+  for (const [key] of Object.entries(manifest)) {
+    const owner = boundary(key);
+    if (owner && games[owner]) closure(key, games[owner], owner);
+    if (owner?.startsWith('/')) for (const page of owner.split(',')) closure(key, group(pages, page), page);
+  }
+  /** @type {Set<string>} */
+  const menu = new Set();
+  for (const file of deployed.files) {
+    if (!/(?:^|\/)manifest-[^/]+\.json$/.test(file)) continue;
+    const parsed = /** @type {unknown} */ (JSON.parse(readFileSync(resolve(output, file), 'utf8')));
+    const data = /** @type {{atlases: {id: string, full: {file: string}, half: {file: string}}[], music?: Record<string, Record<string, {file: string}>>, rounds?: Record<string, {atlases?: string[], music?: string[], files?: {file: string}[], stationAnchors?: string, collisionMap?: string}>, levelBackgrounds?: Record<string, {stationAnchors?: string, collisionMap?: string}>}} */ (parsed);
+    /** @param {string} name */
+    const asset = name => {
+      const path = relative(resolve(output), resolve(output, dirname(file), name));
+      if (path.startsWith('..') || isAbsolute(path)) throw new Error(`Bundle file outside output: ${name}`);
+      return path;
+    };
+    for (const detail of Object.values(data.music?.['music-a-kopitiam'] ?? {})) menu.add(asset(detail.file));
+    for (const level of Object.values(data.levelBackgrounds ?? {})) {
+      for (const name of [level.stationAnchors, level.collisionMap]) if (name && deployed.files.includes(asset(name))) add(group(games, 'tabao-rush'), asset(name));
+    }
+    for (const [roundId, round] of Object.entries(data.rounds ?? {})) {
+      // Level rounds are explicitly identified by levelBackgrounds; no filename inference.
+      const id = games[roundId] ? roundId : data.levelBackgrounds?.[roundId] ? 'tabao-rush' : undefined;
+      if (!id) { if (roundId === 'empty') continue; throw new Error(`Unclassified round: ${roundId}`); }
+      const files = group(games, id);
+      for (const atlasId of round.atlases ?? []) {
+        const atlas = data.atlases.find(item => item.id === atlasId);
+        if (!atlas) throw new Error(`Missing round atlas: ${atlasId}`);
+        for (const detail of [atlas.full, atlas.half]) add(files, asset(detail.file));
+      }
+      for (const track of round.music ?? []) {
+        if (!data.music?.[track]) throw new Error(`Missing round music: ${track}`);
+        for (const detail of Object.values(data.music[track])) add(files, asset(detail.file));
+      }
+      for (const detail of round.files ?? []) if (deployed.files.includes(asset(detail.file))) add(files, asset(detail.file));
+      for (const field of /** @type {const} */ (['stationAnchors', 'collisionMap'])) {
+        const name = data.levelBackgrounds?.[roundId]?.[field] ?? round[field];
+        if (name && deployed.files.includes(asset(name))) add(files, asset(name));
+      }
+    }
+  }
+  if (deployed.files.includes('assets/rabakz-pictures.json')) {
+    add(group(games, 'rabakz'), 'assets/rabakz-pictures.json');
+    const parsed = /** @type {unknown} */ (JSON.parse(readFileSync(resolve(output, 'assets/rabakz-pictures.json'), 'utf8')));
+    const data = /** @type {{pictures: {file: string}[]}} */ (parsed);
+    for (const picture of data.pictures) add(group(games, 'rabakz'), picture.file);
+  }
+  const onDemand = deployed.files.filter(file => file === 'rabakz/questions.json');
+  const classified = new Set([...shell, ...menu, ...onDemand, ...Object.values(games).flatMap(files => [...files]), ...Object.values(pages).flatMap(files => [...files])]);
+  for (const file of deployed.files) if (!classified.has(file)) throw new Error(`Unclassified deployed file: ${file}`);
+  /** @param {Iterable<string>} files */
+  const gzip = files => [...files].reduce((sum, file) => sum + gzipSync(readFileSync(resolve(output, file))).length, 0);
+  const menuGzip = Math.max(0, ...[...menu].map(file => gzip([file])));
+  // Shared shell chunks are paid once. Shared game-only chunks count in each game's round.
+  for (const files of Object.values(games)) for (const file of shell) files.delete(file);
+  for (const files of Object.values(pages)) for (const file of landing) files.add(file);
+  return { shell: { files: [...shell], gzip: gzip(shell) + menuGzip }, menuGzip,
+    games: Object.fromEntries(Object.entries(games).map(([id, files]) => [id, { files: [...files], gzip: gzip(files) }])),
+    pages: Object.fromEntries(Object.entries(pages).map(([id, files]) => [id, { files: [...files], gzip: gzip(files) + menuGzip }])),
+    onDemand, lazy: Object.fromEntries(lazy), oldShellGzip: deployed.shellGzip };
+}
+
+/** @param {ReturnType<typeof classifiedBundleSizes>} sizes */
+export function enforceClassifiedBudgets(sizes) {
+  if (!withinHostBudget(sizes.shell.gzip)) throw new Error('PERF-022 host transfer budget exceeded');
+  for (const [page, size] of Object.entries(sizes.pages)) if (!withinHostBudget(size.gzip)) throw new Error(`PERF-022 ${page} transfer budget exceeded`);
+  for (const [game, size] of Object.entries(sizes.games)) if (size.gzip > 8_000_000) throw new Error(`PERF-023 ${game} transfer budget exceeded`);
+}
+
 /** PERF-020: decimal KB, as transferred. @param {number} gzip */
 export function withinControllerBudget(gzip) { return gzip <= 300_000; }
 
@@ -183,17 +334,18 @@ export function checkHostBundle() {
   const output = 'apps/web/dist';
   const parsed = /** @type {unknown} */ (JSON.parse(readFileSync(`${output}/.vite/manifest.json`, 'utf8')));
   const manifest = /** @type {Record<string, { file: string, css?: string[], assets?: string[], imports?: string[], dynamicImports?: string[] }>} */ (parsed);
-  const size = hostBundleSize(output, manifest);
-  console.log(`PERF-022 host: ${String(size.raw)} bytes raw, ${String(size.gzip)} bytes gzip / 1500000`);
   const controller = controllerBundleSize(output, manifest);
   console.log(`PERF-020 controller (shared entry): ${String(controller.raw)} bytes raw, ${String(controller.gzip)} bytes gzip / 300000`);
   if (!withinControllerBudget(controller.gzip)) throw new Error('PERF-020 controller transfer budget exceeded');
-  const deployed = deployBundleSize(output);
-  console.log(`Deployment total (including round atlases, music and photographs): ${String(deployed.raw)} bytes raw, ${String(deployed.gzip)} bytes gzip`);
-  console.log(`PERF-022 deploy shell (one menu music encoding; round atlases, round music and photographs excluded): ${String(deployed.shellGzip)} bytes gzip / 1500000`);
-  console.log(`PERF-022 shell without music: ${String(deployed.shellGzip - deployed.menuGzip)} bytes gzip`);
-  console.log(`Rabakz round photographs (RZ-020, per match): ${String(deployed.photographs.files)} files, ${String(deployed.photographs.raw)} bytes raw, ${String(deployed.photographs.gzip)} gzip`);
-  if (!withinHostBudget(deployed.shellGzip)) throw new Error('PERF-022 host transfer budget exceeded');
+  const sizes = classifiedBundleSizes(output, manifest);
+  console.log(`Previous deploy shell method: ${String(sizes.oldShellGzip)} bytes gzip`);
+  console.log(`PERF-022 shell (landing to lobby, one menu encoding): ${String(sizes.shell.gzip)} bytes gzip / 1500000`);
+  console.log(`PERF-022 shell without music: ${String(sizes.shell.gzip - sizes.menuGzip)} bytes gzip`);
+  for (const [page, size] of Object.entries(sizes.pages)) console.log(`PERF-022 ${page}: ${String(size.gzip)} bytes gzip / 1500000`);
+  for (const [game, size] of Object.entries(sizes.games)) console.log(`PERF-023 ${game}: ${String(size.gzip)} bytes gzip / 8000000`);
+  console.log(`On-demand downloads: ${sizes.onDemand.join(', ') || 'none'}`);
+  for (const [key, owner] of Object.entries(sizes.lazy)) console.log(`Lazy import ${key}: ${owner}`);
+  enforceClassifiedBudgets(sizes);
 }
 
 if (process.argv[1] !== undefined && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

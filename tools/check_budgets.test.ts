@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
-import { controllerBundleSize, withinControllerBudget, deployBundleSize, hostBundleSize, withinHostBudget } from './check_budgets.mjs';
+import { classifiedBundleSizes, enforceClassifiedBudgets, controllerBundleSize, withinControllerBudget, deployBundleSize, hostBundleSize, withinHostBudget } from './check_budgets.mjs';
 
 describe('PERF-022 host budget', () => {
   it('counts HTML, CSS, assets and transitive chunks once, ignoring unrelated output', () => {
@@ -270,4 +270,92 @@ it.each(['missing.jpg', '../outside.jpg', '/outside.jpg'])('rejects missing or e
     writeFileSync(join(output, 'assets/rabakz-pictures.json'), JSON.stringify({ pictures: [{ file, bytes: 12 }] }));
     expect(() => deployBundleSize(output)).toThrow('Missing or invalid Rabakz photograph');
   } finally { rmSync(output, { recursive: true, force: true }); }
+});
+
+// Production classification uses the same source keys as Vite, with tiny emitted trees.
+describe('D-338/339 deployed transfer classification (PERF-022/023)', () => {
+  function fixture(run: (output: string, manifest: Parameters<typeof classifiedBundleSizes>[1]) => void) {
+    const output = mkdtempSync(join(tmpdir(), 'kaki-classified-'));
+    const manifest = {
+      'index.html': { file: 'entry.js', imports: ['shared'], dynamicImports: ['src/landing-route.tsx', 'src/host-route.tsx', 'src/pages/legal-route.tsx', 'src/pages/tv-help-route.tsx', '../../games/tabao-rush/src/index.ts'] },
+      shared: { file: 'shared.js' },
+      'src/landing-route.tsx': { file: 'landing.js', imports: ['shared'] },
+      'src/host-route.tsx': { file: 'lobby.js', imports: ['shared'], css: ['lobby.css'] },
+      'src/pages/legal-route.tsx': { file: 'legal.js', imports: ['shared'] },
+      'src/pages/tv-help-route.tsx': { file: 'help.js' },
+      '../../games/tabao-rush/src/index.ts': { file: 'game.js', imports: ['shared'], dynamicImports: ['renderer'] },
+      renderer: { file: 'renderer.js' },
+    };
+    try {
+      for (const entry of Object.values(manifest)) writeFileSync(join(output, entry.file), entry.file);
+      writeFileSync(join(output, 'index.html'), '<link rel="manifest" href="/manifest.webmanifest">');
+      writeFileSync(join(output, 'manifest.webmanifest'), '{}');
+      writeFileSync(join(output, 'lobby.css'), '@font-face{src:url(/font.woff2)}');
+      writeFileSync(join(output, 'font.woff2'), 'font');
+      run(output, manifest);
+    } finally { rmSync(output, { recursive: true, force: true }); }
+  }
+  it('includes lobby lazy/static/CSS/public closures, separates pages and game code, and pays shared code in shell', () => {
+    fixture((output, manifest) => {
+      const size = classifiedBundleSizes(output, manifest);
+      expect(size.shell.files.sort()).toEqual(['index.html', 'entry.js', 'shared.js', 'landing.js', 'lobby.js', 'lobby.css', 'font.woff2', 'manifest.webmanifest'].sort());
+      expect(size.games['tabao-rush']?.files.sort()).toEqual(['game.js', 'renderer.js']);
+      expect(size.pages['/privacy']?.files).toContain('legal.js');
+      expect(size.pages['/credits']?.files).toContain('landing.js');
+      expect(size.pages['/tv-help']?.files).not.toContain('lobby.js');
+      expect(size.shell.files).not.toContain('legal.js');
+      expect(size.games['tabao-rush']?.gzip).toBe(gzipSync('game.js').length + gzipSync('renderer.js').length);
+      expect(() => { enforceClassifiedBudgets(size); }).not.toThrow();
+    });
+  });
+  it('excludes only the exact credits download and rejects unknown files and unknown shell lazy imports', () => {
+    fixture((output, manifest) => {
+      mkdirSync(join(output, 'rabakz'));
+      writeFileSync(join(output, 'rabakz/questions.json'), randomBytes(100));
+      const size = classifiedBundleSizes(output, manifest);
+      expect(size.onDemand).toEqual(['rabakz/questions.json']);
+      for (const group of [size.shell, ...Object.values(size.games), ...Object.values(size.pages)]) expect(group.files).not.toContain('rabakz/questions.json');
+      writeFileSync(join(output, 'unowned.json'), '{}');
+      expect(() => classifiedBundleSizes(output, manifest)).toThrow('Unclassified deployed file: unowned.json');
+      rmSync(join(output, 'unowned.json'));
+      const entry = manifest['index.html'];
+      if (!entry) throw new Error('Missing fixture entry');
+      entry.dynamicImports = ['unknown'];
+      expect(() => classifiedBundleSizes(output, manifest)).toThrow('Unclassified lazy import: unknown');
+    });
+  });
+  it.each(['stationAnchors', 'collisionMap'])('counts deployed level %s data only when present', field => {
+    fixture((output, manifest) => {
+      writeFileSync(join(output, 'manifest-test.json'), JSON.stringify({ atlases: [], levelBackgrounds: { level: { [field]: 'anchors.json' } } }));
+      const entry = manifest['index.html'];
+      if (!entry?.imports) throw new Error('Missing fixture imports');
+      entry.imports.push('pipeline');
+      const graph = { ...manifest, pipeline: { file: 'manifest-test.json' } };
+      const absent = classifiedBundleSizes(output, graph);
+      expect(absent.games['tabao-rush']?.files).not.toContain('anchors.json');
+      writeFileSync(join(output, 'anchors.json'), 'round data');
+      const present = classifiedBundleSizes(output, graph);
+      expect(present.games['tabao-rush']?.files).toContain('anchors.json');
+      expect((present.games['tabao-rush']?.gzip ?? 0) - (absent.games['tabao-rush']?.gzip ?? 0)).toBe(gzipSync('round data').length);
+      expect(present.shell.gzip).toBe(absent.shell.gzip);
+    });
+  });
+  it.each(['shell', '/privacy', '/credits', '/tv-help', 'tabao-rush', 'peek-poker', 'rabakz'])('enforces the unchanged threshold for %s', owner => {
+    fixture((output, manifest) => {
+      const size = classifiedBundleSizes(output, manifest);
+      const group = owner === 'shell' ? size.shell : size.pages[owner] ?? size.games[owner];
+      if (!group) throw new Error('Missing fixture category');
+      const budget = owner === 'shell' || owner.startsWith('/') ? 1_500_000 : 8_000_000;
+      group.gzip = budget;
+      expect(() => { enforceClassifiedBudgets(size); }).not.toThrow();
+      group.gzip++;
+      expect(() => { enforceClassifiedBudgets(size); }).toThrow(owner === 'shell' ? 'PERF-022 host' : owner);
+    });
+  });
+  it.each(['entry.js', 'legal.js', 'game.js'])('fails with actual over-threshold gzip fixture %s', file => {
+    fixture((output, manifest) => {
+      writeFileSync(join(output, file), randomBytes(file === 'game.js' ? 8_000_000 : 1_500_000));
+      expect(() => { enforceClassifiedBudgets(classifiedBundleSizes(output, manifest)); }).toThrow(/PERF-02[23]/);
+    });
+  });
 });
