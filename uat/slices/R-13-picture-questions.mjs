@@ -173,7 +173,7 @@ export default async function pictureQuestions(h) {
       const q = current.question;
       const oracle = selection.questions[round - 1]; assert.ok(oracle);
       assert.equal(q.id, oracle.id, 'Real match follows recorded production selection');
-      const panel = leader.locator('.ka-private-panel:not(.ka-private-ghost)');
+      const panel = leader.locator('.ka-layout-engine:not(.ka-layout-ghost)');
       // Wait for this question's labels, not a persistent Skip control/stale layout.
       for (const option of q.options) await panel.getByRole('button', { name: option, exact: true }).waitFor();
       const frame = h.host.locator('.rz-block:not([inert]) .rz-frame');
