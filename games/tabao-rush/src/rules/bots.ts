@@ -123,7 +123,8 @@ export function botInputs(state: TabaoState, inputs: StepInputs): { state: Tabao
   if (!state.players.some(p => p.bot)) return { state, inputs };
   if (!state.botCrates) state = { ...state, botCrates: Object.fromEntries(state.level.tiles.flatMap((tile,index) => tile.kind === 'station' && tile.ingredient ? [[tile.ingredient,index] as const] : [])) };
   const parkingTiles = (state.botParking ?? state.level.tiles.flatMap((_, tile) => neighbours(state, tile).length === 4 && neighbours(state, tile).every(t => neighbours(state, t).length !== 2) ? [tile] : [])).filter(tile => !trolleyPath(state).includes(tile));
-  const frames = new Map(inputs.frames), plans = { ...state.botPlans }, reserved = new Set<number>();
+  const frames = new Map(inputs.frames), reserved = new Set<number>();
+  let plans: Record<string, BotPlan> = { ...state.botPlans };
   const humans = state.cooks.filter(c => !state.players.find(p => p.id === c.id)?.bot);
   const claimed = new Set<number>();
   for (const cook of state.cooks) {
@@ -216,7 +217,7 @@ export function botInputs(state: TabaoState, inputs: StepInputs): { state: Tabao
       }
     } else if (state.trolley) {
       // A worker with no available goal must not retain an obsolete crossing.
-      Reflect.deleteProperty(plans, cook.id);
+      plans = Object.fromEntries(Object.entries(plans).filter(([id]) => id !== cook.id));
     }
     const carrying = state.inventory.held[cook.id]?.id ?? -1;
     // Release after a successful transfer before issuing the next Pick-up edge
