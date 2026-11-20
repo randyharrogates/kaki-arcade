@@ -230,10 +230,10 @@ export default async function startGame(h) {
       }
     }
   } finally { await fixture.close(); }
-  for (const game of ['rabakz', 'tabao-rush']) {
+  for (const game of ['rabakz', 'tabao-rush', 'peek-poker']) {
     // Independent real rooms: no leader quit control exists in C-16. Retain both real
-    // browser contexts, clear only this app's stored room/seat between the two cases.
-    if (game === 'tabao-rush') {
+    // browser contexts, clear only this app's stored room/seat between game cases.
+    if (game !== 'rabakz') {
       await h.host.evaluate(() => { sessionStorage.clear(); });
       for (const phone of phones) await phone.evaluate(() => { sessionStorage.clear(); });
     }
@@ -253,8 +253,8 @@ export default async function startGame(h) {
     await h.step(`Leader starts ${game}; TV and both shells follow`, async () => {
       await leader.getByRole('button', { name: 'Pick a game', exact: true }).click();
       await h.host.locator('[data-game="tabao-rush"][data-focused="true"]').waitFor();
-      if (game === 'rabakz') {
-        for (const target of ['peek-poker', 'rabakz']) {
+      if (game !== 'tabao-rush') {
+        for (const target of (game === 'rabakz' ? ['peek-poker', 'rabakz'] : ['peek-poker'])) {
           await leader.getByRole('button', { name: 'Next', exact: true }).click();
           await h.host.locator(`[data-game="${target}"][data-focused="true"]`).waitFor();
         }
@@ -287,16 +287,31 @@ export default async function startGame(h) {
       await Promise.all([h.frameStrip(`${game}-start-crossfade`, h.host, { frames: 9, everyMs: 600, checkFrame: async () => { startPixels.push(await sample()); } }), (async () => {
         await leader.getByRole('button', { name: 'Start', exact: true }).click();
         if (game === 'rabakz') {
-          await h.host.locator('.rz-question').waitFor();
+          await h.host.locator('.rz-question').getByRole('heading', { level: 1 }).waitFor();
           assert.ok((await h.host.locator('.rz-question').innerText()).trim().length, 'Real question is visible');
-        } else await h.host.getByRole('heading', { name: 'This game’s screen is not built yet', exact: true }).waitFor();
+        } else if (game === 'peek-poker') {
+          await h.host.getByRole('heading', { name: /^Round 1 of / }).waitFor();
+          await h.host.locator('.pp-timer').getByText('Memorise the cards', { exact: true }).waitFor();
+        } else {
+          await h.host.getByRole('heading', { name: 'Pick your cook on your phone', exact: true }).waitFor();
+        }
         for (const [index, phone] of phones.entries()) {
           const shell = phone.getByRole('main', { name: 'Controller', exact: true });
           await shell.waitFor();
           assert.equal(await shell.locator('.ka-controller-seat').innerText(), String(index + 1));
           assert.equal(await shell.locator('.ka-controller-player strong').innerText(), names[index]);
           assert.equal(await shell.locator('.ka-controller-word').innerText(), 'Connected');
-          assert.equal(await shell.locator('.ka-controller-play').innerText(), '');
+          const play = shell.locator('.ka-controller-play');
+          if (game === 'rabakz') {
+            await play.locator('[data-part="answer"] button').nth(3).waitFor();
+            assert.equal(await play.locator('[data-part="answer"] button').count(), 4);
+          } else if (game === 'peek-poker') {
+            await play.getByText('Watch the TV', { exact: true }).waitFor();
+          } else {
+            await play.locator('[data-part="cooks"] button').nth(7).waitFor();
+            assert.equal(await play.locator('[data-part="cooks"] button').count(), 8);
+            await play.getByRole('button', { name: 'Cap', exact: true }).waitFor();
+          }
         }
       })()]);
       if (game === 'rabakz') {
@@ -309,7 +324,8 @@ export default async function startGame(h) {
       }
       for (const [index, phone] of phones.entries()) await h.shot(`${game}-controller-${String(index + 1)}`, phone);
       await h.shot(`${game}-running`);
-      if (game === 'tabao-rush') for (const name of names) assert.ok((await h.host.locator('.session-placeholder .picker-players').innerText()).includes(name));
+      // The cook picker has portraits and seat badges, not the retired placeholder's name list.
+      // Each player's name is still checked in their controller shell above.
       if (game === 'rabakz') {
         // Existing browser test clock seam: run the real ten-question match to its idle end.
         // No game state, answer, settings or production timer is replaced.
