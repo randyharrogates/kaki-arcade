@@ -223,3 +223,19 @@ Initial checks caught a malformed picker test fixture, missing pre-start host
 narrowing, a DOM-test tuple type and lint/style issues; these were corrected.
 Final results above supersede those attempts. DOM coverage was authored and
 TypeScript-checked only; browser/layout and real-TV performance remain unverified.
+
+Round 5b: anchored the Settings incoming layer to the remaining viewport box below
+the shared header, removing the intrinsic transition-grid percentage-height cycle.
+At 667×375, 844×390 and 932×430 the status stays left of the three-row,
+two-column control grid on the existing 1.618:1 split; Back spans the last row.
+At 390×844 the status and controls stack in two centred rows. Controls retain
+55 px minimum targets, 8 px padding/gaps and the 21 px section gap; the scoped
+13 px button type now overrides the generic phone button font. DATA-002 / PLAT-011.
+Checks ran one at a time with `VITEST_MAX_WORKERS=2`: browser-free Vitest
+**62 files / 637 tests passed** (excluded `**/*.dom.test.ts`,
+`**/layout-fixtures.test.ts`, `**/team-polish.test.ts`); build TypeScript passed;
+ESLint on the changed CSS exited successfully with `--no-warn-ignored` (CSS has
+no matching ESLint configuration); design lint passed, **593 files scanned**.
+No browser or DOM tests ran, assertions were unchanged, and no commit was made.
+Requests: integrator to verify layout at all four sizes with the existing DOM
+assertions and inspect the result; no browser/layout pass is claimed here.
