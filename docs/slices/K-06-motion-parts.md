@@ -207,3 +207,7 @@ Checks ran one at a time with a 900-second timeout, `VITEST_MAX_WORKERS=2` and
   Existing chunk-size and ineffective dynamic-import warnings remain.
 
 Logs: `/private/tmp/k06-r4-{tests,tsc,eslint,design,build}.log`.
+
+## Merge notes (integrator, 2026-11-21)
+
+Review 4 should-fixes: the focus return skips disabled buttons (`:not(:disabled)`). Grants are kept per kind, so a later shake-only layout after a tilt grant shows the enable step again on iPhone; K-07 checks on a real iPhone over HTTPS whether iOS shows its system prompt a second time. Batch UAT shows the enable step at 844×340 and 390×780 with controls returning after enable and after Not now.
