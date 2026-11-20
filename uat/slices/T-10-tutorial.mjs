@@ -27,12 +27,52 @@ async function hold(phone, control, ms) {
   await phone.mouse.move(box.x + box.width / 2, box.y + box.height / 2); await phone.mouse.down();
   try { await phone.waitForTimeout(ms); } finally { await phone.mouse.up(); }
 }
-/** @param {Page} host @param {Page} phone @param {string} id @param {number} x */
-async function counter(host, phone, id, x) {
+/** @param {import('../../tools/uat/harness.ts').Harness} h @param {Page} phone @param {string} id @param {number} x */
+async function counter(h, phone, id, x) {
+  const host = h.host;
   const cook = (await view(host)).cooks.find(c => c.id === id); assert.ok(cook);
   await walk(host, phone, id, cook.x, 2.7); await walk(host, phone, id, x, 2.7);
   await walk(host, phone, id, x, 2.4);
+  // The last small correction can leave the cook facing diagonally, with no target tile.
+  // Push straight up against the counter until the cook has a target to act on.
+  const box = await phone.locator('.ka-stick').boundingBox(); assert.ok(box);
+  const anchor = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+  await phone.mouse.move(anchor.x, anchor.y); await phone.mouse.down();
+  try {
+    await phone.mouse.move(anchor.x, anchor.y - 89);
+    await h.until(async () => {
+      const cook = (await view(host)).cooks.find(c => c.id === id); assert.ok(cook);
+      return cook.targetTile !== null;
+    }, { label: `Cook ${id} at the counter must have a target tile`, timeoutMs: 5000 });
+  } catch (error) {
+    const last = (await view(host)).cooks.find(c => c.id === id);
+    throw new Error(`Cook ${id} at the counter has no target tile: ${JSON.stringify(last)}`, { cause: error });
+  } finally { h.note(`${id} counter square-up pushes`, 1); await phone.mouse.up(); }
 }
+/** A cross tap can be dropped (UAT pitfall): press until the cook is (or is not) holding something,
+ * or until `ended` says the press already moved the tutorial on.
+ * @param {import('../../tools/uat/harness.ts').Harness} h @param {Page} phone @param {string} id @param {boolean} wantHolding @param {string} what @param {() => Promise<boolean>} [ended] */
+export async function crossUntil(h, phone, id, wantHolding, what, ended) {
+  const holding = async () => (await view(h.host)).items.some(item => item.place.kind === 'held' && item.place.cook === id);
+  let presses = 0;
+  try { for (let cycle = 0; cycle < 5; cycle++) {
+    if ((ended && await ended()) || await holding() === wantHolding) { if (await h.confirmStable(async () => (ended ? await ended() : false) || await holding() === wantHolding)) return; }
+    await hold(phone, 'cross', 150); presses++;
+    // Cross toggles pick up and put down: give the TV time to apply this press before judging it,
+    // or a second press undoes the first.
+    try {
+      await h.until(async () => (ended ? await ended() : false) || await holding() === wantHolding,
+        { label: `${id} ${what}: acknowledge cross press ${String(presses)}`, timeoutMs: 1500 });
+      if (await h.confirmStable(async () => (ended ? await ended() : false) || await holding() === wantHolding)) return;
+    } catch (error) {
+      if (!(error instanceof Error) || !error.message.includes('phase wait timed out')) throw error;
+    }
+  }
+  const state = await view(h.host); const me = state.cooks.find(c => c.id === id);
+  throw new Error(`Dropped taps: ${id} ${what} not done after ${String(presses)} cross presses; cook ${JSON.stringify(me)}; items ${JSON.stringify(state.items.map(item => item.place))}`);
+  } finally { h.note(`${id} ${what} cross presses`, presses); }
+}
+
 /** @param {import('../../tools/uat/harness.ts').Harness} h */
 export default async function tutorial(h) {
   assert.equal(h.maxPhones, 3, 'Use --phones 3');
@@ -50,19 +90,8 @@ export default async function tutorial(h) {
     await h.host.locator('[data-game="tabao-rush"][data-focused="true"]').waitFor();
     await leader.getByRole('button', { name: 'Select', exact: true }).click();
     await leader.getByRole('button', { name: 'Start', exact: true }).click();
-    // Retry until the phone acknowledges Ready (as in T-08).
     const tutorialUp = h.host.locator('.tr-tutorial[data-step="1"]:not([hidden])');
-    for (const [index, phone] of phones.entries()) {
-      const ready = phone.getByRole('button', { name: 'Ready', exact: true });
-      await ready.waitFor({ timeout: 30000 });
-      let attempts = 0;
-      for (; attempts < 5 && !await tutorialUp.isVisible() && await ready.getAttribute('aria-pressed', { timeout: 2000 }).catch(() => 'true') !== 'true'; attempts++) {
-        await ready.click();
-        await phone.locator('button[aria-pressed="true"]', { hasText: 'Ready' }).waitFor({ timeout: 2000 }).catch(() => undefined);
-      }
-      assert.ok((attempts > 0 && await tutorialUp.isVisible()) || await phone.locator('button[aria-pressed="true"]', { hasText: 'Ready' }).count() > 0,
-        `Phone ${String(index + 1)} never acknowledged Ready after ${String(attempts)} presses on the first pick`);
-    }
+    await h.readyAll(phones, 'Ready', { pressedLabel: /^Ready(\s*✓)?$/, orWhen: () => tutorialUp.isVisible() });
     await tutorialUp.waitFor();
   }
   /** @param {number} step */
@@ -91,6 +120,29 @@ export default async function tutorial(h) {
     assert.equal(await other.getByRole('button', { name: 'Skip tutorial', exact: true }).count(), 0);
     if (step === 1) { await h.host.setViewportSize({ width: 1280, height: 720 }); await h.shot('tv-step-1-1280'); await h.host.setViewportSize({ width: 1920, height: 1080 }); }
   }
+  /** Hold circle until the same ingredient on the faced board is chopped.
+   * @param {Page} phone @param {string} id */
+  async function chopUntil(phone, id) {
+    const state = await view(h.host); const cook = state.cooks.find(c => c.id === id); assert.ok(cook);
+    const item = state.items.find(item => item.place.kind === 'counter' && item.place.tile === cook.targetTile);
+    assert.ok(item, `Cook ${id} must have an ingredient on its target tile`);
+    const box = await phone.locator('[data-part="circle"] button').boundingBox(); assert.ok(box);
+    await phone.mouse.move(box.x + box.width / 2, box.y + box.height / 2); await phone.mouse.down();
+    try {
+      await h.until(async () => { return (await view(h.host)).items.some(current => current.id === item.id && current.kind === 'chopped'); },
+        { label: `${id} chops item ${String(item.id)} on tile ${String(cook.targetTile)}`, timeoutMs: 15000 });
+    } catch (error) {
+      const last = await view(h.host);
+      throw new Error(`Chop did not finish: cook ${JSON.stringify(last.cooks.find(c => c.id === id))}; item ${JSON.stringify(last.items.find(current => current.id === item.id))}`, { cause: error });
+    } finally { h.note(`${id} chop holds`, 1); await phone.mouse.up(); } // one continuous hold; polls are not presses
+  }
+  /** The view uses zero-based lessons; screenshots use one-based lesson numbers. @param {number} step */
+  async function lessonAdvanced(step) {
+    await h.until(async () => {
+      const state = await view(h.host);
+      return step === 4 ? state.phase === 'play' : state.phase === 'tutorial' && state.tutorial?.step === step;
+    }, { label: `Tutorial lesson ${String(step)} actions advance to ${step === 4 ? 'the real round' : `lesson ${String(step + 1)}`}`, timeoutMs: 15000 });
+  }
   /** @param {boolean} reduced */
   async function moveLesson(reduced) {
     for (let index = 0; index < phones.length; index++) {
@@ -106,66 +158,56 @@ export default async function tutorial(h) {
     }
   }
   await h.step('Start and capture the first lesson', async () => { await start(); await stills(1); });
-  await h.step('All three cooks move through real phone sticks', async () => { await moveLesson(false); await stills(2); }, 90000);
+  await h.step('All three cooks move through real phone sticks', async () => { await moveLesson(false); await lessonAdvanced(1); await stills(2); }, 90000);
   await h.step('All three cooks pick up from the real crate', async () => {
     for (let index = 0; index < phones.length; index++) {
       const phone = phones[index]; assert.ok(phone); const id = `seat-${String(index + 1)}`;
-      await counter(h.host, phone, id, 2.5); await hold(phone, 'cross', 89);
+      await counter(h, phone, id, 2.5); await crossUntil(h, phone, id, true, 'picks up a cucumber');
       await walk(h.host, phone, id, 2.5, 3.5); await walk(h.host, phone, id, 5.5 - index, 3.5); await walk(h.host, phone, id, 5.5 - index, 4.5);
     }
-    await stills(3);
+    await lessonAdvanced(2); await stills(3);
   }, 90000);
   await h.step('Every cook places and chops their ingredient with cross and held circle', async () => {
     for (let index = 0; index < phones.length; index++) {
       const phone = phones[index]; assert.ok(phone); const id = `seat-${String(index + 1)}`;
-      await counter(h.host, phone, id, 4.5); await hold(phone, 'cross', 89); await hold(phone, 'circle', 3400);
-      await hold(phone, 'cross', 89);
+      await counter(h, phone, id, 4.5); await crossUntil(h, phone, id, false, 'puts the cucumber on the board'); await chopUntil(phone, id);
+      await crossUntil(h, phone, id, true, 'picks up the chopped cucumber');
       await walk(h.host, phone, id, 4.5, 3.5); await walk(h.host, phone, id, 5.5 - index, 3.5); await walk(h.host, phone, id, 5.5 - index, 4.5);
     }
-    await stills(4);
+    await lessonAdvanced(3); await stills(4);
   }, 120000);
   await h.step('Every cook places on Serve and the first real round starts', async () => {
     for (let index = 0; index < phones.length; index++) {
       const phone = phones[index]; assert.ok(phone); const id = `seat-${String(index + 1)}`;
-      await counter(h.host, phone, id, 6.5); await hold(phone, 'cross', 89);
+      await counter(h, phone, id, 6.5);
+      await crossUntil(h, phone, id, false, 'places on Serve', async () => await h.host.locator('.tr-tutorial[hidden]').count() > 0);
       if (index < phones.length - 1) { await walk(h.host, phone, id, 6.5, 3.5); await walk(h.host, phone, id, 5.5 - index, 3.5); await walk(h.host, phone, id, 5.5 - index, 4.5); }
     }
+    await lessonAdvanced(4);
     await h.host.locator('.tr-tutorial[hidden]').waitFor({ state: 'attached' }); assert.equal((await view(h.host)).phase, 'play'); await h.shot('tv-first-real-round');
   }, 90000);
   await h.step('After a completed real round the same room has no tutorial', async () => {
     await leader.getByRole('button', { name: 'Play again', exact: true }).waitFor({ timeout: 240000 });
     await leader.getByRole('button', { name: 'Play again', exact: true }).click();
-    // Keep the retry; report the phone and actual press count if Ready is never acknowledged.
     const pickerGone = h.host.locator('.tr-cook-picker[hidden]');
-    for (const [index, phone] of phones.entries()) {
-      const ready = phone.getByRole('button', { name: 'Ready', exact: true });
-      await ready.waitFor({ timeout: 30000 });
-      let attempts = 0;
-      // Judge each phone by its own button: the previous screen's hidden picker can already match pickerGone.
-      for (; attempts < 5 && await ready.getAttribute('aria-pressed', { timeout: 2000 }).catch(() => 'true') !== 'true'; attempts++) {
-        await ready.click();
-        await phone.locator('button[aria-pressed="true"]', { hasText: 'Ready' }).waitFor({ timeout: 2000 }).catch(() => undefined);
-      }
-      assert.ok(await phone.locator('button[aria-pressed="true"]', { hasText: 'Ready' }).count() > 0 || await ready.count() === 0,
-        `Phone ${String(index + 1)} never acknowledged Ready after ${String(attempts)} presses after Play again`);
-    }
+    await h.host.locator('.tr-cook-picker:not([hidden])').waitFor();
+    // The last Ready starts the round at once, so the picker hiding also counts as acknowledged.
+    await h.readyAll(phones, 'Ready', { pressedLabel: /^Ready(\s*✓)?$/, orWhen: async () => await pickerGone.count() > 0 });
     await pickerGone.waitFor({ state: 'attached' });
     assert.equal((await view(h.host)).phase, 'play'); assert.equal(await leader.getByRole('button', { name: 'Skip tutorial', exact: true }).count(), 0); await h.shot('tv-second-round-no-tutorial');
   }, 260000);
   await h.step('New room with reduced motion and leader skip at step two', async () => {
-    // A genuinely new room: the host's reopen snapshot lives in sessionStorage, so clear it or /host reopens the same room (PLAT-009).
-    const oldCode = h.code;
-    await h.host.goto(h.origin); await h.host.evaluate(() => { sessionStorage.clear(); localStorage.removeItem('kaki.host-reconnect.v1'); }); await h.createRoom();
-    assert.notEqual(h.code, oldCode, 'The TV opened a new room');
+    await h.newRoom();
     for (const [index, phone] of phones.entries()) {
       await phone.emulateMedia({ reducedMotion: 'reduce' });
       // A new group: forget the old room's seat and device, then join the new code.
-      await phone.evaluate(() => { localStorage.clear(); sessionStorage.clear(); });
+      await h.resetPhone(phone);
       await h.openJoin(phone, `Cook ${String(index + 1)}`); await phone.getByRole('button', { name: 'Join', exact: true }).click(); await h.waitSeated(phone, `Cook ${String(index + 1)}`);
     }
-    await h.host.emulateMedia({ reducedMotion: 'reduce' }); await start(); await moveLesson(true);
+    await h.host.emulateMedia({ reducedMotion: 'reduce' }); await start(); await moveLesson(true); await lessonAdvanced(1);
     await h.host.locator('.tr-tutorial[data-step="2"]').waitFor(); await h.shot('tv-skip-step-2');
     await leader.getByRole('button', { name: 'Skip tutorial', exact: true }).click();
+    await lessonAdvanced(4);
     await h.host.locator('.tr-tutorial[hidden]').waitFor({ state: 'attached' }); assert.equal((await view(h.host)).phase, 'play'); await h.shot('tv-skipped-real-round');
   }, 120000);
 }
