@@ -109,7 +109,7 @@ export default async function cookPicker(h) {
   }});
   await h.host.locator('.tr-cook-picker[hidden]').waitFor({state:'attached'});
   await h.host.setViewportSize({width:1920,height:1080});
-  assert.equal(await h.host.locator('canvas[aria-label="Tabao Rush kitchen"]').count(),1);
+  assert.equal(await h.host.locator('canvas[aria-label="Wok Kaki kitchen"]').count(),1);
   await h.shot('tv-round-picked-heads');
 
   // A fresh room gives the keyboard seat and one phone a complete first round.

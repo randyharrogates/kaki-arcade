@@ -1,0 +1,123 @@
+{
+  "slice": "K-10-selected-card",
+  "status": "completed-awaiting-visual-review",
+  "engines": {
+    "host": {
+      "engine": "chromium",
+      "version": "156.0.8078.4"
+    },
+    "phone": {
+      "engine": "chromium (legacy iPhone emulation)",
+      "version": "156.0.8078.4"
+    }
+  },
+  "command": "node tools/uat/run.mjs -- K-10-selected-card --phones 2 --out f11-round3",
+  "commit": "01fbc40af402e440aaa5ae03d9b798328e62a8ca",
+  "viewports": [
+    "667×375",
+    "844×390"
+  ],
+  "steps": [
+    {
+      "name": "Create room through host page",
+      "ms": 2104.193792,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Room created and two phones seated through real pairing",
+      "ms": 2901.4915,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "PP-005: start Peek Poker and reach the private pick phase",
+      "ms": 4450.346709,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "PP-005: 667 × 375, 1 selected",
+      "ms": 338.68633299999965,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "PP-005: 667 × 375, 2 selected",
+      "ms": 246.0806249999987,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "PP-005: 844 × 390, 1 selected",
+      "ms": 311.02000000000044,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "PP-005: 844 × 390, 2 selected",
+      "ms": 232.00904199999968,
+      "status": "completed",
+      "notes": {}
+    }
+  ],
+  "joins": [],
+  "errors": [],
+  "shotStates": [
+    {
+      "file": "01-phone1-phone1-667x375-1-selected.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "02-phone1-phone1-667x375-2-selected.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "03-phone1-phone1-844x390-1-selected.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "04-phone1-phone1-844x390-2-selected.jpg",
+      "unsettled": false
+    }
+  ],
+  "roomFailures": [],
+  "screenshots": [
+    "01-phone1-phone1-667x375-1-selected.jpg",
+    "02-phone1-phone1-667x375-2-selected.jpg",
+    "03-phone1-phone1-844x390-1-selected.jpg",
+    "04-phone1-phone1-844x390-2-selected.jpg"
+  ],
+  "files": [
+    {
+      "file": ".uat-run",
+      "bytes": 37
+    },
+    {
+      "file": "01-phone1-phone1-667x375-1-selected.jpg",
+      "bytes": 64762
+    },
+    {
+      "file": "02-phone1-phone1-667x375-2-selected.jpg",
+      "bytes": 65515
+    },
+    {
+      "file": "03-phone1-phone1-844x390-1-selected.jpg",
+      "bytes": 74839
+    },
+    {
+      "file": "04-phone1-phone1-844x390-2-selected.jpg",
+      "bytes": 75518
+    },
+    {
+      "file": "REPORT.md",
+      "bytes": 1600
+    },
+    {
+      "file": "run.json",
+      "bytes": 2785
+    }
+  ],
+  "totalBytes": 285056,
+  "maxBytes": 12582912
+}

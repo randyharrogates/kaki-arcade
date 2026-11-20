@@ -35,7 +35,7 @@ function choose(state: State, id: string): State {
   return tap(tap(state, id, 'grid', 0), id, 'grid', 1);
 }
 
-describe('Peek Poker pure rules', () => {
+describe('Ali Bomb pure rules', () => {
   it('PP-001 leader settings offer only 3, 5, 7 rounds and default to 5', () => {
     expect(typeof game.settings).toBe('object');
     expect(defaultSettings(game.settings as Parameters<typeof defaultSettings<Settings>>[0]))

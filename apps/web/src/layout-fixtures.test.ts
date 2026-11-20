@@ -3,7 +3,7 @@ import { chromium } from 'playwright';
 import { expect,it } from 'vitest';
 import { layoutFixtures } from './layout-fixtures';
 
-it('PP-005 CTRL-005 exposes the unshaped large Peek Poker pick fixture', () => {
+it('PP-005 CTRL-005 exposes the unshaped large Ali Bomb pick fixture', () => {
   const fixture = layoutFixtures['peek-pick'];
   expect(fixture?.controls).toHaveLength(2);
   const grid = fixture?.controls[0], lock = fixture?.controls[1];

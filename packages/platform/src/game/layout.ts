@@ -824,7 +824,7 @@ export interface Packing {
  *   tall and at least 144 px wide (wider for long text); a tappable grid with 89 by 68 px
  *   cells 8 px apart; cards 68 by 93 (89 by 122 if tappable); a read-only grid of 34 px cells.
  * - WORDS (text and figures): either on top of the panel, or in a column of their own at
- *   least 144 px wide beside it, whichever fits (board 4's Peek Poker picker does the latter).
+ *   least 144 px wide beside it, whichever fits (board 4's Ali Bomb picker does the latter).
  *
  * It fits if the columns' widths with their gaps are within 818 and every column's height is
  * within 314. Nothing is ever shrunk below a floor to make it fit.
