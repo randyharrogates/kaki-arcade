@@ -134,8 +134,8 @@
 
 .rz-footer[data-teams] { grid-template-rows: 1fr; }
 
-.rz-footer[data-team-reveal] { grid-template-rows: calc(var(--ka-space-55) + var(--ka-space-13)) 1fr; }
-.rz-footer[data-team-reveal] .rz-outcome { line-height: var(--ka-line-display); }
+.rz-footer[data-team-reveal] { grid-template-rows: var(--rz-outcome-height) 1fr; }
+.rz-footer[data-team-reveal] .rz-outcome { line-height: var(--rz-outcome-line); white-space: nowrap; }
 
 /* R-20 — final team places and complete shared podium steps. */
 [data-team-podium] .rz-step { min-width: 0; }
