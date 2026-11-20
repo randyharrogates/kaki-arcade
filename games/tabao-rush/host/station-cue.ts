@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/prefer-for-of -- Indexed marker hot loops avoid iterator allocation. */
 import { THEMES } from '../../../packages/ui/src/themes';
+import { space } from '../../../packages/ui/src/scale';
 import { duration, PULSE_SCALE } from '../../../packages/ui/src/motion-tokens';
 import { TILE, DEPTH, projectX, projectY } from './model';
 import type { Frame } from './assets';
@@ -91,4 +92,17 @@ export function rejectionBox(out:Box,level:Box,tile:number,columns:number,rows:n
     if(!blocked){best=distance;bestX=cx;bestY=cy;}
   }
   out.x=bestX;out.y=bestY;
+}
+
+/** Place the full bot pill clear of pulsing cues and earlier seat markers. */
+export function botMarkerBox(out:Box,x:number,y:number,obstacles:readonly Box[],count:number):void {
+  out.width=space[89]+2*space[13]-2*space[5]+THEMES.console.panel.edge.width;out.height=space[34]+space[8];
+  for(let rise=0;rise<1080;rise+=space[55])for(let offset=0;offset<1920;offset+=space[13])for(let direction=-1;direction<=1;direction+=2){
+    out.x=x-out.width/2+offset*direction;out.y=y-out.height/2-rise;
+    if(out.x<space[5]||out.x+out.width>1920-space[5]||out.y<space[5])continue;
+    let collision=false;
+    for(let i=0;i<count;i++){const other=obstacles[i];if(other&&intersects(out,other)){collision=true;break;}}
+    if(!collision)return;
+  }
+  out.x=x-out.width/2;out.y=y-out.height/2;
 }

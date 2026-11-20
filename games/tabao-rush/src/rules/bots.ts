@@ -15,6 +15,8 @@ export interface BotPlan {
   readonly yieldUntil?: number;
   readonly yieldGoal?: number;
   readonly pressed?: number;
+  readonly carrying?: number;
+  readonly routeUntil?: number;
   readonly x?: number;
   readonly y?: number;
   readonly stalled?: number;
@@ -45,8 +47,9 @@ function path(s: TabaoState, c: Cook, goal: number, blocked: Set<number>): numbe
   }
   return [];
 }
-function task(s: TabaoState, c: Cook, reserved: Set<number>, orderIndex = 0, ownerId = c.id): { tile: number; act?: boolean } | undefined {
-  const stations = Object.values(s.stations ?? {}).filter(t => !t.fire && (!t.kitchen || t.kitchen === c.kitchen) && !reserved.has(t.tile));
+function task(s: TabaoState, c: Cook, reserved: Set<number>, orderIndex = 0, ownerId = c.id): { tile: number; act?: boolean; floor?: boolean } | undefined {
+  const kitchenStations = Object.values(s.stations ?? {}).filter(t => !t.fire && (!t.kitchen || t.kitchen === c.kitchen));
+  const stations = kitchenStations.filter(t => !reserved.has(t.tile));
   const find = (type: Station['type'], predicate: (t: Station) => boolean = () => true) => stations.find(t => t.type === type && predicate(t));
   const held = s.inventory.held[c.id];
   const plate = find('plating');
@@ -80,9 +83,17 @@ function task(s: TabaoState, c: Cook, reserved: Set<number>, orderIndex = 0, own
   const working = stations.find(t => t.content && !['plating', 'dish-rack', 'return-counter', 'sink'].includes(t.type));
   if (working && !(automatic(working.type) && working.type !== 'wok' && (working.type !== 'grill' || working.turned || working.progress < working.total / 2) && working.progress < working.total)) return result(working, working.progress < working.total);
   if (!recipe || !plate) return undefined;
-  const all = items(s);
+  // Only bot-held food and usable stations are committed supply. Loose food is
+  // recovered below; a human can hold a portion indefinitely without blocking work.
+  const all = items(s).filter(i => i.place.kind === 'held'
+    ? s.cooks.some(other => other.id === (i.place.kind === 'held' ? i.place.cook : '') && other.kitchen === c.kitchen && s.players.some(p => p.id === other.id && p.bot))
+    : i.place.kind === 'counter' && kitchenStations.some(t => t.tile === (i.place.kind === 'counter' ? i.place.tile : -1)));
+  const loose = items(s).find(i => !containerOf(i) && i.kind !== 'burnt' && recipe.ingredients.some(p => p.ingredient === i.ingredient) &&
+    (i.place.kind === 'floor' || (i.place.kind === 'counter' && s.level.tiles[i.place.tile]?.kind === 'counter')) &&
+    !reserved.has(i.place.tile) && (i.place.kind === 'floor' ? [i.place.tile] : neighbours(s, i.place.tile)).some(tile => tile === ownTile(s,c) || path(s,c,tile,new Set()).length > 0));
+  if (loose && (loose.place.kind === 'floor' || loose.place.kind === 'counter')) return { tile: loose.place.tile, floor: loose.place.kind === 'floor' };
   const bots = s.players.filter(p => p.bot).length;
-  const demand = Math.min(s.kitchens?.[0]?.orders.length ?? 1, Math.max(1, Math.min(2, Math.floor(bots / 3))));
+  const demand = Math.min(s.kitchens?.find(k => k.id === (c.kitchen ?? 'coop'))?.orders.length ?? 1, Math.max(1, Math.min(2, Math.floor(bots / 3))));
   const count = (p: typeof recipe.ingredients[number]) => all.filter(i => !containerOf(i) && i.ingredient === p.ingredient).length + (plate.content?.contents?.some(f => f.ingredient === p.ingredient) ? 1 : 0);
   const ingredient = [...recipe.ingredients].sort((a,b) => count(a)-count(b)).find(p => {
     return count(p) < demand;
@@ -91,7 +102,7 @@ function task(s: TabaoState, c: Cook, reserved: Set<number>, orderIndex = 0, own
   const tile = s.botCrates?.[ingredient.ingredient === 'drink' ? 'kopi' : ingredient.ingredient] ?? -1;
   return tile < 0 || reserved.has(tile) ? undefined : { tile };
 }
-function support(s: TabaoState, c: Cook, reserved: Set<number>): { tile: number; act?: boolean } | undefined {
+function support(s: TabaoState, c: Cook, reserved: Set<number>): { tile: number; act?: boolean; floor?: boolean } | undefined {
   const stations = Object.values(s.stations ?? {}).filter(t => !t.fire && !reserved.has(t.tile) && (!t.kitchen || t.kitchen === c.kitchen));
   const held = s.inventory.held[c.id];
   const target = held?.kind === 'dirty-plate' ? stations.find(t => t.type === 'sink' && !t.content)
@@ -119,16 +130,19 @@ export function botInputs(state: TabaoState, inputs: StepInputs): { state: Tabao
     const workingCook = crew[0];
     const choice = task(state, cook, reserved, orderIndex, crew[orderIndex]?.id ?? cook.id) ?? support(state, cook, reserved);
     let target = choice?.tile ?? -1;
+    // A stranded worker can route through parking spaces briefly; their idle
+    // occupants then see the route and choose another safe parking tile.
+    const routeUntil = (plans[cook.id]?.stalled ?? 0) >= 59 ? state.tick+120 : plans[cook.id]?.routeUntil ?? 0;
     const blocked = new Set<number>();
     for (const human of humans) {
       blocked.add(ownTile(state, human));
       const frame = inputs.frames.get(human.id);
       if (frame) for (const ahead of [0.6, 1.2, 1.8]) blocked.add(Math.floor(human.y + (frame.axes[1] ?? 0) * ahead) * state.level.width + Math.floor(human.x + (frame.axes[0] ?? 0) * ahead));
     }
-    for (const other of state.cooks) if (other.id !== cook.id && state.players.find(p => p.id === other.id)?.bot && !plans[other.id]?.path.length) blocked.add(ownTile(state, other));
+    for (const other of state.cooks) if (other.id !== cook.id && state.players.find(p => p.id === other.id)?.bot && !plans[other.id]?.path.length && (routeUntil <= state.tick || state.inventory.held[other.id] || plans[other.id]?.pressed)) blocked.add(ownTile(state, other));
     // Reserve work positions, and park idle cooks in open floor rather than passages.
     if (blocked.has(ownTile(state, cook))) target = -1;
-    const approaches = target < 0 ? [] : neighbours(state, target).filter(t => !blocked.has(t) && !claimed.has(t));
+    const approaches = target < 0 ? [] : (choice?.floor ? [target] : neighbours(state, target)).filter(t => !blocked.has(t) && !claimed.has(t));
     let goal = approaches.sort((a, b) => distance(state, cook, a) - distance(state, cook, b))[0];
     if (goal === undefined) {
       target = -1;
@@ -165,12 +179,21 @@ export function botInputs(state: TabaoState, inputs: StepInputs): { state: Tabao
       const dx = next % state.level.width + 0.5 - cook.x, dy = Math.floor(next / state.level.width) + 0.5 - cook.y;
       if (Math.hypot(dx, dy) > 0.04) { x = Math.max(-1, Math.min(1, dx * 20)); y = Math.max(-1, Math.min(1, dy * 20)); }
       else if (target >= 0 && ownTile(state, cook) === goal) {
-        if (cook.targetTile === target) mask = 1 << (choice?.act ? BUTTON.FACE_RIGHT : BUTTON.FACE_BOTTOM);
+        if (choice?.floor && cook.targetTile === null) mask = 1 << BUTTON.FACE_BOTTOM;
+        else if (choice?.floor) {
+          const face = neighbours(state,target)[0];
+          if (face !== undefined) { x = (face % state.level.width + 0.5 - cook.x)*0.2; y = (Math.floor(face/state.level.width)+0.5-cook.y)*0.2; }
+        }
+        else if (cook.targetTile === target) mask = 1 << (choice?.act ? BUTTON.FACE_RIGHT : BUTTON.FACE_BOTTOM);
         else { x = (target % state.level.width + 0.5 - cook.x) * 0.2; y = (Math.floor(target / state.level.width) + 0.5 - cook.y) * 0.2; }
       }
     }
-    if (plans[cook.id]) plans[cook.id] = { ...plans[cook.id], pressed: mask, recipeOwner: index < active, conflictAt, congested, yieldUntil, ...(yieldGoal === undefined ? {} : { yieldGoal }), ...(orders[orderIndex] ? { order: orders[orderIndex].id } : {}) } as BotPlan;
-    frames.set(cook.id, { axes: [x,y,0,0], held: mask, pressed: mask === 1 << BUTTON.FACE_RIGHT ? mask & ~(state.botPlans?.[cook.id]?.pressed ?? 0) : mask, released: 0, age: 0, seq: state.tick });
+    const carrying = state.inventory.held[cook.id]?.id ?? -1;
+    // Release after a successful transfer before issuing the next Pick-up edge
+    // (adding the last ingredient and lifting its dish share a station).
+    if (mask === 1 << BUTTON.FACE_BOTTOM && previous?.pressed === mask && previous.carrying !== carrying) mask = 0;
+    if (plans[cook.id]) plans[cook.id] = { ...plans[cook.id], routeUntil, carrying, pressed: mask, recipeOwner: index < active, conflictAt, congested, yieldUntil, ...(yieldGoal === undefined ? {} : { yieldGoal }), ...(orders[orderIndex] ? { order: orders[orderIndex].id } : {}) } as BotPlan;
+    frames.set(cook.id, { axes: [x,y,0,0], held: mask, pressed: mask & ~(state.botPlans?.[cook.id]?.pressed ?? 0), released: 0, age: 0, seq: state.tick });
   }
   return { state: { ...state, botPlans: plans, botParking: parkingTiles }, inputs: { ...inputs, frames } };
 }

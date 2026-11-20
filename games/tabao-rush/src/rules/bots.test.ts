@@ -107,7 +107,7 @@ describe('TR-053 bots', () => {
       else expect(earned, `seed ${String(seed)}, team ${String(size)}`).toBeGreaterThanOrEqual(required(baseline[seed]));
       costs.sort((a,b) => a-b);
       // eslint-disable-next-line no-console -- Report diagnostics, never assert wall-clock timings.
-      console.info('TABLE', seed, size, s.kitchens?.map(k => [k.completed,k.score,k.thresholds,k.thresholds.filter(t => k.score >= t).length]), 'COST',costs[Math.floor(costs.length*.95)],costs[Math.floor(costs.length*.99)]);
+      console.log('TABLE', seed, size, s.kitchens?.map(k => [k.completed,k.score,k.thresholds,k.thresholds.filter(t => k.score >= t).length]), 'COST',costs[Math.floor(costs.length*.95)],costs[Math.floor(costs.length*.99)]);
     }
     expect(dishes[4]).toBeGreaterThan(required(dishes[2])); expect(dishes[8]).toBeGreaterThan(required(dishes[4]));
   }, 60000);
@@ -154,9 +154,9 @@ it('TR-053 waits for a connected human and clears an explicitly wrapped team cho
   const wrapped = pickStep({ ...picked, picks: picked.picks.map(p => ({ ...p,ready: p.player !== human.id })) },createTick({ leader: human.id, actions: [{ player: human.id,control: 'header-action',value: '1',revision: 0 }] }));
   expect(wrapped.teamSize).toBeUndefined(); expect(wrapped.players).toHaveLength(1);
   const grid = tabaoRush.controllerLayout(picked,human.id).controls.find(c => c.kind === 'grid');
-  expect(grid?.kind === 'grid' && grid.cells.some(c => c.badge?.text === 'Bot 2')).toBe(true);
+  expect(grid?.kind === 'grid' && grid.cells.some(c => c.label === 'Bot 2' && c.badge?.text === '2')).toBe(true);
 });
-// One test per seed and human presence, so each full round keeps the default timeout on a loaded machine.
+// Each full-round case has the same explicit load allowance as TR-006.
 it.each(Array.from({ length: 20 }, (_, seed) => [[seed, true], [seed, false]] as const).flat())('TR-053 has cook-caused progress in every minute (spawn seed %i, human %s)', (seed, humanPresent) => {
   {
     let s = initial(8,seed), progress = false;
@@ -172,16 +172,18 @@ it.each(Array.from({ length: 20 }, (_, seed) => [[seed, true], [seed, false]] as
     }
     expect(s.kitchens?.[0]?.completed, `seed ${String(seed)}`).toBeGreaterThan(0);
   }
-});
+}, 60000);
 it('TR-053 inherits the human team for simulation participants', () => {
   const s = pickStep(tabaoRush.init(808,[{ ...human,team: 1 }],{}, { ...EMPTY_SETUP,teams: true }),createTick({ leader: human.id, actions: [{ player: human.id,control: 'header-action',value: '8',revision: 0 }] }));
   expect(s.players.every(p => p.team === 1)).toBe(true);
 });
-it('TR-053 emits one Act press while holding station work', () => {
-  let s = initial(2), presses = 0, worked = 0;
+it('TR-053 debounces Pick-up and Act presses while holding station work', () => {
+  let s = initial(2), presses = 0, worked = 0, previous = 0;
   for (let tick = 0; tick < 1600; tick++) {
     const driven = botInputs(prepareStations(ensureOrders(s)),createTick());
     const frame = driven.inputs.frames.get('wok-bot-2');
+    expect((frame?.pressed ?? 0) & previous).toBe(0);
+    previous = frame?.held ?? 0;
     if ((frame?.held ?? 0) & (1 << BUTTON.FACE_RIGHT)) worked++;
     if ((frame?.pressed ?? 0) & (1 << BUTTON.FACE_RIGHT)) presses++;
     s = tabaoRush.step(s,createTick(),STEP_MS);
@@ -200,3 +202,60 @@ it('PERF-040 treats an empty route to an unreachable work tile as stalled', () =
   expect(s.botPlans?.['wok-bot-2']?.path).toEqual([]);
   expect(s.botPlans?.['wok-bot-2']?.stalled).toBeGreaterThan(20);
 });
+
+it('TR-056 preserves tutorial admission in a room without bots', () => {
+  const base = tabaoRush.init(808,[human],{},EMPTY_SETUP);
+  const joined = tabaoRush.join({ ...base,phase: 'tutorial' },{ ...human,id: 'second',seat: 2 });
+  expect(joined.cooks.map(c => c.id)).toContain('second');
+  expect(joined.players.find(p => p.id === 'second')?.spectating).toBe(false);
+});
+it.each(['held','floor','counter'] as const)('TR-053 recovers supply with chopped food %s', place => {
+  for (const ingredient of ['cucumber','chicken']) {
+    let s = initial(4);
+    const tile = s.level.tiles.findIndex((t,i) => t.kind === (place === 'counter' ? 'counter' : 'floor') && i > 20);
+    expect(tile).toBeGreaterThanOrEqual(0);
+    s = { ...s,inventory: inventory([{ id: 900,kind: 'chopped',ingredient,processes: ['chop'],place: place === 'held' ? { kind: 'held',cook: human.id } : { kind: place,tile } }]),nextItemId: 901 };
+    let recovered = false;
+    for (let tick = 0; tick < s.endTick; tick++) {
+      s = tabaoRush.step(s,createTick(),STEP_MS);
+      if (Object.entries(s.inventory.held).some(([id,item]) => id !== human.id && item?.id === 900)) recovered = true;
+    }
+    expect(s.kitchens?.[0]?.completed).toBeGreaterThan(0);
+    if (place === 'held') expect(s.inventory.held[human.id]?.id).toBe(900);
+    else expect(recovered).toBe(true);
+    // eslint-disable-next-line no-console -- Seeded regression diagnostics for the slice note.
+    console.log('SUPPLY',place,ingredient,s.kitchens?.[0]?.completed);
+  }
+},60000);
+it.each([3000,6000])('TR-056 keeps serving after a food-carrying bot leaves at %i', at => {
+  let s = initial(4);
+  for (let tick = 0; tick < at; tick++) s = tabaoRush.step(s,createTick(),STEP_MS);
+  const departing = required(s.players.find(p => p.bot && s.inventory.held[p.id]?.ingredient));
+  const before = required(s.kitchens?.[0]).completed;
+  let joined = tabaoRush.join(s,{ ...human,id: 'joiner',seat: departing.seat });
+  for (let tick = at; tick < s.endTick; tick++) {
+    s = tabaoRush.step(s,createTick(),STEP_MS);
+    joined = tabaoRush.step(joined,createTick(),STEP_MS);
+  }
+  expect(joined.kitchens?.[0]?.completed).toBeGreaterThan(before);
+  // eslint-disable-next-line no-console -- Seeded regression diagnostics for the slice note.
+  console.log('JOIN',at,before,joined.kitchens?.[0]?.completed,'control',s.kitchens?.[0]?.completed);
+},60000);
+it('TR-053 serves alongside a scripted human using ordinary cooking controls',()=>{
+  let s = initial(4), humanPlans: TabaoState['botPlans'] = undefined;
+  let pickups = 0, acts = 0;
+  for(let tick=0;tick<s.endTick;tick++){
+    // Deterministic cooking script uses the same planner, but feeds only the human's
+    // sampled controls to the real state. The real participant remains human.
+    const script = botInputs(prepareStations(ensureOrders({ ...s,players:s.players.map(p=>p.id===human.id?{...p,bot:true}:p),botPlans:{...s.botPlans,...humanPlans} })),createTick());
+    const frame = required(script.inputs.frames.get(human.id));
+    humanPlans = { [human.id]: required(script.state.botPlans?.[human.id]) };
+    if(frame.pressed & (1<<BUTTON.FACE_BOTTOM))pickups++;
+    if(frame.held & (1<<BUTTON.FACE_RIGHT))acts++;
+    s=tabaoRush.step(s,createTick({frames:new Map([[human.id,frame]])}),STEP_MS);
+  }
+  expect(pickups).toBeGreaterThan(5);expect(acts).toBeGreaterThan(100);
+  expect(s.kitchens?.[0]?.completed).toBeGreaterThan(0);
+  // eslint-disable-next-line no-console -- Scripted-human diagnostics for the slice note.
+  console.log('SCRIPTED',s.kitchens?.[0]?.completed,pickups,acts);
+},60000);

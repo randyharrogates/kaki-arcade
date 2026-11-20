@@ -93,6 +93,7 @@ export const tabaoRush: GameModule<TabaoState> = {
     return next.tick < next.endTick ? arriveOrders(next) : next;
   },
   join(state, player) {
+    const hadBots = state.players.some(p => p.bot);
     // Free a simulation seat in every phase before admitting a phone.
     if (!state.players.some(p => p.id === player.id)) {
       const replaced = state.players.find(p => p.bot && p.seat === player.seat) ?? (state.players.length >= (state.teamSize ?? 8) ? state.players.findLast(p => p.bot) : undefined);
@@ -103,9 +104,9 @@ export const tabaoRush: GameModule<TabaoState> = {
     }
     const joined = participant(player, state.tick);
     const midGame = state.tick > 0 || (state.pickSteps ?? 0) > 0;
-    const players = [...state.players, { ...joined, joinedMidGame: midGame, spectating: state.phase === undefined ? joined.spectating : state.phase !== 'pick' }]
+    const players = [...state.players, { ...joined, joinedMidGame: midGame, spectating: state.phase === undefined ? joined.spectating : state.phase !== 'pick' && !(state.phase === 'tutorial' && !hadBots) }]
       .sort((a, b) => a.seat - b.seat);
-    const cooks = state.tick === 0 && state.phase !== 'tutorial' && !(state.phase === 'play' && (state.pickSteps ?? 0) > 0) ? [...state.cooks, spawn(state, player)] : state.cooks;
+    const cooks = (state.tick === 0 || (state.phase === 'tutorial' && !hadBots)) && (state.phase !== 'tutorial' || !hadBots) && !(state.phase === 'play' && (state.pickSteps ?? 0) > 0) ? [...state.cooks, spawn(state, player)] : state.cooks;
     const taken = new Set(state.picks?.map(p => p.head));
     const head = HEADS.findIndex((_, i) => !taken.has(i));
     return { ...state, players, cooks, ...(state.picks ? { picks: [...state.picks, { player: player.id, head, ready: false }], pickRevision: (state.pickRevision ?? 0) + (state.phase === 'pick' ? 1 : 0) } : {}) };

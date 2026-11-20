@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/prefer-for-of -- Indexed hot loops avoid iterator allocation. */
 import { fittedText, nameText, displayName, rejectionText, labelOrigin } from './text';
-import { cueLayout, drawCue, hasCue, levelBox, rejectionBox, markerPosition, markerBand, filledCells, placeCue, cuePulse } from './station-cue';
+import { botMarkerBox, cueLayout, drawCue, hasCue, levelBox, rejectionBox, markerPosition, markerBand, filledCells, placeCue, cuePulse } from './station-cue';
 import { Container, Sprite, Texture } from 'pixi.js';
 import { THEMES } from '../../../packages/ui/src/themes';
 import { ON_COLOUR, SEAT_NUMERAL, SHAPE_BUTTONS } from '../../../packages/ui/src/colour';
@@ -55,6 +55,7 @@ export function createPanels(stage:Container,assets:Assets,stationCount:number){
   const seats=Array.from({length:8},()=>{const region=raster(space[89]+2*space[13],55);stage.addChild(region.sprite);region.sprite.zIndex=30000;return {...region,colour:'',seat:-1,bot:false};});
   const pops=Array.from({length:12},()=>{const r=raster(377,55);layer.addChild(r.sprite);r.sprite.visible=false;return {...r,step:-1000,kitchen:'',order:-1,x:0,y:0};});
   const obstacles=Array.from({length:23+2*stationCount},()=>({x:-10000,y:-10000,width:0,height:0}));
+  const markerObstacles=Array.from({length:stationCount+8},()=>({x:0,y:0,width:0,height:0}));
   const screenBounds={x:5,y:5,width:1910,height:1070};
   let bounds=levelBox(1,1),band=-Infinity;
   let currentView:View|undefined;
@@ -151,6 +152,13 @@ export function createPanels(stage:Container,assets:Assets,stationCount:number){
 
     }
     if(levelChanged)band=markerBand(stations,view.level.width);
+    let markerCount=0;
+    for(let i=0;i<stations.length;i++){
+      const r=stations[i],box=markerObstacles[markerCount];if(!r?.cue.sprite.visible||!box)continue;
+      const p=r.worldCue.plaque,b=r.worldCue.bar,cx=b.x+b.width/2,cy=(p.y+b.y+b.height)/2;
+      box.x=cx-b.width*PULSE_SCALE/2;box.y=cy-(b.y+b.height-p.y)*PULSE_SCALE/2;box.width=b.width*PULSE_SCALE;box.height=(b.y+b.height-p.y)*PULSE_SCALE;
+      markerCount++;
+    }
     for(let i=0;i<seats.length;i++){const r=seats[i],cook=view.cooks[i];if(!r)continue;r.sprite.visible=!!cook;if(!cook)continue;
       const player=playerFor(view,cook.id),colour=colourFor(view,i),seat=player?.seat ?? i+1;
       if(colour!==r.colour||seat!==r.seat||!!player?.bot!==r.bot){
@@ -167,6 +175,13 @@ export function createPanels(stage:Container,assets:Assets,stationCount:number){
       const markerY=projectY(cook.y,view.level.height)-144+55/2;
       const marker=markerPosition(markerY,band);
       r.sprite.position.set(projectX(cook.x,view.level.width)-(player?.bot ? (space[89]+2*space[13])/2 : 55/2),marker-55/2);
+      const mx=projectX(cook.x,view.level.width);
+      const box=markerObstacles[markerCount];
+      if(box){
+        if(player?.bot){botMarkerBox(box,mx,marker,markerObstacles,markerCount);r.sprite.position.set(box.x-space[5]+MARKER_LINE_WIDTH/2,box.y-(55-2*MARKER_OUTER_RADIUS)/2);}
+        else {box.x=mx-MARKER_OUTER_RADIUS;box.y=marker-MARKER_OUTER_RADIUS;box.width=2*MARKER_OUTER_RADIUS;box.height=2*MARKER_OUTER_RADIUS;}
+        markerCount++;
+      }
       r.sprite.zIndex=30000+projectY(cook.y,view.level.height);
     }
     render(tick,reduced);

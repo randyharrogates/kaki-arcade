@@ -160,3 +160,124 @@ TV/phone UAT, log the next-round choice and the existing team-control question,
 and arrange the harness extension/GC measurement. Trackers and evidence remain
 integration work. No stale controller-size failure or untested retreat claim is
 carried forward from round 1.
+
+
+## Review round 3 — TR-053, TR-056, TR-006
+
+The round-3 brief overrides the earlier commit/evidence/full-verify instructions:
+no commits, no network, no browser or DOM tests, and only the four named checks.
+Changes are confined to Wok Kaki source/tests and this note.
+
+### Findings and fixes
+
+1. Supply counts only food held by bots in the cook's kitchen or on its usable
+   stations. Human-held, flying and loose food cannot suppress crate production.
+   A bot can reserve and fetch a reachable loose ingredient from a floor tile or
+   ordinary counter, then deliver/process it through normal sampled controls.
+   Floor pickup faces an open neighbouring tile first. Human-held food is never
+   targeted. The full-round regressions assert the held item stays with its human
+   or that a bot actually picks up the loose item, as well as continued serving.
+2. Every fuzz seed/human-presence case has an explicit 60,000 ms timeout, matching
+   the existing TR-006 full-round allowance; no global timeout changed.
+3. A tutorial join with no bots adds a cook even after tutorial ticks have advanced.
+   Rooms with bots retain replacement plus spectating. Both paths have tests.
+4. The bot grid cell label is `Bot 2`; its visible badge is now just `2 ✓` at the
+   existing kit type size. This removes the long visible text without shrinking
+   type. The nested badge aria label remains kit-owned (`Seat 2, Ready`): the
+   schema has no accessible-label override. The exact requested badge aria label
+   needs the kit change recorded in Requests below. No browser measurement or
+   screenshot is claimed at 390 px.
+5. Full bot-pill bounds (105 px fill plus the existing 3 px stroke, 108 × 42 px)
+   avoid maximum-pulse cue bounds and previous seat markers. Placement reuses
+   preallocated boxes and retains the host's allocation scanner unchanged.
+   Station-cue coverage now samples reachable positions in both catalogue levels
+   using the full pill bounds and places eight crowded pills against one another
+   and cue bounds at normal and maximum pulse sizes.
+6. The requested stars diagnostic is below. Thresholds are unchanged. Seeds
+   810–812 still drop from two stars at team 3 to one at larger sizes; seed 813,
+   team 8 earns zero in this run. These are T-16 tuning diagnostics, not assertions
+   of monotonic scaling.
+7. Demand reads the cook's kitchen rather than `kitchens[0]`. Pick-up and Act both
+   emit debounced press edges. After a successful ingredient transfer the bot
+   releases Pick-up before lifting the finished dish at that same station.
+   A worker stranded for 60 steps temporarily routes through empty parking spaces;
+   those idle bots then see its route and park elsewhere. This resolves the
+   crowded-spawn stalls exposed by the debounced controls while retaining human
+   blocking/yield rules and the per-minute progress assertions.
+
+### Deadlock results
+
+Seed 808, team 4; before figures are the reviewer's round-2 probes. After figures
+come from the round-3 full-round regressions. Both cucumber and chicken were tested.
+
+| Scenario | Before dishes | After dishes |
+|---|---:|---:|
+| Human holds chopped cucumber | 0 | 12 |
+| Human holds chopped chicken | 0 | 12 |
+| Chopped cucumber on floor | 0 | 11 |
+| Chopped chicken on floor | 0 | 11 |
+| Chopped cucumber on ordinary counter | Not measured | 8 |
+| Chopped chicken on ordinary counter | Not measured | 8 |
+| No-join control | 11 | 12 |
+| Join at tick 3000, removing a food-carrying bot | 2 at join → 2 at end | 2 → 11 |
+| Join at tick 6000, removing a food-carrying bot | 5 at join → 5 at end | 5 → 10 |
+
+The join tests select a bot actually holding an ingredient at the stated tick,
+join into its seat, and step both join and no-join branches to the endpoint.
+The scripted-human test feeds a deterministic cooking planner's sampled controls
+for a participant who remains human in the real simulation: 11 dishes, 37 Pick-up
+presses and 229 Act-held steps. It checks actual ordinary cooking controls, not an
+idle spectator. It does not claim coverage of arbitrary human traffic.
+
+### Stars diagnostic (TR-006; follow-up T-16)
+
+Each cell is **dishes / score / stars**, an idle human plus bots to the stated team
+size, full 210-second round with the same spawn rotation used by the regressions.
+
+| Seed | Team 2 | Team 3 | Team 4 | Team 5 | Team 6 | Team 7 | Team 8 |
+|---|---|---|---|---|---|---|---|
+| 808 | 7/682/1 | 9/863/1 | 12/1152/1 | 12/1119/1 | 12/1116/1 | 14/1345/1 | 14/1343/1 |
+| 809 | 7/683/1 | 9/861/1 | 12/1151/1 | 12/1101/1 | 12/1101/1 | 13/1215/1 | 14/1346/1 |
+| 810 | 7/684/1 | 10/991/2 | 8/680/1 | 11/986/1 | 11/977/1 | 12/1100/1 | 12/1099/1 |
+| 811 | 7/676/1 | 10/988/2 | 10/936/1 | 11/982/1 | 12/1104/1 | 13/1218/1 | 12/1112/1 |
+| 812 | 7/684/1 | 10/988/2 | 10/936/1 | 11/984/1 | 12/1117/1 | 14/1336/1 | 12/1115/1 |
+| 813 | 7/683/1 | 9/861/1 | 11/1044/1 | 12/1100/1 | 12/1094/1 | 13/1218/1 | 11/993/0 |
+| 814 | 7/682/1 | 9/867/1 | 8/683/1 | 13/1207/1 | 12/1094/1 | 13/1226/1 | 13/1226/1 |
+| 815 | 7/681/1 | 9/859/1 | 9/794/1 | 12/1099/1 | 10/860/1 | 13/1224/1 | 14/1344/1 |
+
+`bots-diagnostic.test.ts` prints this table without changing or asserting tuning
+thresholds. The 60-second allowance is per seed, not a global suite change.
+
+### Round-3 checks
+
+- Complete non-DOM/browser Wok Kaki Vitest: **46 files, 527 tests passed**,
+  359.20 seconds; `/tmp/t12-r3-vitest-final.log`.
+- `pnpm exec tsc -b tsconfig.build.json`: **passed**; `/tmp/t12-r3-tsc.log`.
+- ESLint on all **9 changed TypeScript files**, `--max-warnings 0`: **passed**;
+  `/tmp/t12-r3-eslint.log`.
+- Design lint: **passed**, 645 files scanned; `/tmp/t12-r3-design.log`.
+- A final equivalent geometry cleanup reads the existing spacing and edge tokens
+  directly instead of repeating their numeric values. The **20 targeted host
+  tests passed** (two files, 3.65 seconds), including the allocation scanner and
+  pill geometry: `/tmp/t12-r3-token-tests.log`. TypeScript, all-file ESLint and
+  design lint then **passed again, sequentially**; logs are
+  `/tmp/t12-r3-{tsc,eslint,design}-token.log`.
+- `git diff --check`: **passed**. Branch remains `issue/T-12-bots`, HEAD
+  `2f92a067`; no commit was made.
+- Every command used `VITEST_MAX_WORKERS=2` and
+  `PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false`, ran alone, and had a 1,200-second
+  deadline. No deadline was reached. Conformance and performance checks were not
+  relaxed. No DOM or browser test ran.
+
+### Round-3 Close-out and Requests
+
+Implementation awaits independent review and integration UAT. No screenshots,
+DOM tests, browser tests, commits, installs or network actions were performed.
+
+Kit request: `packages/platform/src/game/layout.ts`'s grid-cell badge contract needs
+an optional accessible label, honoured by the badge span in
+`packages/controller-kit/src/layout-renderer.ts` instead of always prefixing
+`Seat `. An optional existing bot text treatment would also allow a separate short
+Bot label without enlarging the badge. Those packages are outside this brief's
+allowed paths. The game cell already exposes `Bot 2`; exact badge speech and
+390 px visual UAT remain integration work.

@@ -63,9 +63,9 @@ export function pickLayout(state: TabaoState, id: string): ControllerLayout {
       const pick = state.picks?.find(p => p.head === index);
       const player = state.players.find(p => p.id === pick?.player);
       const apron = player ?? viewer;
-      return { image: `cook-${head}`, ...(apron ? { colour: apron.team === undefined ? apron.colour : apron.team === 0 ? 'team-red' as const : 'team-blue' as const } : {}), label: head.charAt(0).toUpperCase() + head.slice(1),
+      return { image: `cook-${head}`, ...(apron ? { colour: apron.team === undefined ? apron.colour : apron.team === 0 ? 'team-red' as const : 'team-blue' as const } : {}), label: player?.bot ? `Bot ${String(player.seat)}` : head.charAt(0).toUpperCase() + head.slice(1),
         state: pick?.player === id ? 'selected' : pick ? 'disabled' : 'plain',
-        ...(player ? { badge: { colour: player.colour, text: `${player.bot ? 'Bot ' : ''}${String(player.seat)}`, tick: pick?.ready === true } } : {}) };
+        ...(player ? { badge: { colour: player.colour, text: String(player.seat), tick: pick?.ready === true } } : {}) };
     }) },
     { kind: 'text', id: 'pick-prompt', text: 'Tap a cook', tone: 'title' },
     { kind: 'text', id: 'pick-note', text: `Faded ones are taken. Your apron stays your ${state.players.some(p => p.team !== undefined) ? 'team' : 'seat'} colour.`, tone: 'note' },
