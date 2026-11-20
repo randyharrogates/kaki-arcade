@@ -30,7 +30,7 @@ Rules for working an issue are in `../PLAN.md` §5 and §6. Status: `todo` · `d
 | C-10 | Session runner: runs a `GameModule` in the host loop, routes inputs, sends layouts and private views only when they change, pause and quit, results then back to the picker | PLAT-022, PLAT-023, PLAT-030, PLAT-031, PLAT-033, NET-001 | C-04, F-04 | 2 | merged |
 | C-11 | Team setup: balanced split, players switch on their phones, team colour themes | PLAT-025 | C-10 | 2 | done |
 | C-11b | Team setup polish: grid labels on one line or with a team mark instead of "· Red" at 667 and 844; a visible pressed style for the Teams on/off toggle (D-151) | PLAT-025 | C-11 | 1 | done |
-| C-13 | Settings and host-device storage for scores and stars; the detail-mode benchmark on the lobby | DATA-002, PERF-002 | C-07 | 2 | part 1 merged (store, settings, benchmark); part 2 (settings screen, lobby benchmark wiring) to do |
+| C-13 | Settings and host-device storage for scores and stars; the detail-mode benchmark on the lobby | DATA-002, PERF-002 | C-07 | 2 | part 1 merged (store, settings, benchmark); part 2 (settings screen; the benchmark's result wired into "auto", timed as PERFORMANCE.md "Lower-detail mode" says) in progress as C-13b |
 
 ## Story C3 — Nobody gets stuck
 
