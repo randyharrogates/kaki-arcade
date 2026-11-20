@@ -159,3 +159,111 @@ lighting is preserved. Visual acceptance remains with the integrator.
 
 Checks ran sequentially with the round-1 environment limits. No `pnpm verify`
 was run: the explicit brief prescribes the targeted checks and excludes DOM tests.
+
+## Round 3 — all co-op render jobs (TR-050, TR-051, TR-057, PERF-023/024)
+
+D-281, D-292, D-331. Ran `node tools/assets/export_levels.mjs`; all nine
+sources already matched the merged catalogue, including test-kitchen tile 45
+(`id: plating-extra`, `kind: plating`). No generated source diff was needed.
+
+The seven remaining co-op levels each have one Terrazzo render job, shipped
+background set, round with anchors/collision sidecars extending `tabao-rush`,
+and generated-source declaration. Round keys equal catalogue IDs, as used by
+`roundLevelId`, host preload and the manifest's `levelBackgrounds` lookup.
+The two existing levels retain their alternative jobs; no new alternatives
+are registered. All jobs retain source/script/geometry/kalib/argument hashes
+and the pipeline post-processing input.
+
+Venue floors use the same single Terrazzo treatment and unchanged chip settings:
+kopitiam **#EFEAE2**, hawker centre **#E2E6DF** (muted jade-grey from the
+steel/jade family), pasar malam **#E9DFD5** (pale warm wood family), zi char
+**#E6DCC3**. Only the latter two new venue selections change; no shared palette,
+station body, lighting or other look settings change. Rendered contrast and
+D-292 floor-band measurements remain for integrator review, using clear crops
+for the new footprints.
+
+Levels 4, 6 and 8 have floor collision and no station anchor on every trolley
+path tile. The builder consequently draws only the common floor slab there;
+the runtime TV owns the trolley. A catalogue-driven test checks every path.
+Projection/collision tests now exercise all nine source definitions without
+requiring unrendered sidecars. The test-kitchen anchor test pins tile 45.
+The set/round test enforces one shipped Terrazzo background per catalogue level
+plus the test kitchen, exact round keys/sidecar paths and all source declarations.
+
+The temporary `levels.py` exemption is **gone** from
+`test_retired_jobs_and_stamp_changes`. Integrator rendering must precede that
+check. Cook exemptions are unchanged. `station_geometry.py` is byte-identical
+to main.
+
+### Exact render and pack commands
+
+From the repository root, render every shipped job sequentially:
+
+```sh
+node tools/assets/export_levels.mjs
+for level in \
+  kopitiam-first-shift kopitiam-coffee-break \
+  hawker-wok-line hawker-satay-supper \
+  pasar-laksa-lane pasar-rojak-night \
+  zi-char-toast-shift zi-char-full-house zi-char-test-kitchen
+do
+  python3 tools/assets/pipeline.py --render --only "level-${level}-terrazzo" --no-pack || exit 1
+done
+```
+
+All four retained alternative jobs also hash the changed builder, so refresh
+these before the global freshness check (no new-level alternatives):
+
+```sh
+for level in kopitiam-first-shift zi-char-test-kitchen
+do
+  for look in tile golden
+  do
+    python3 tools/assets/pipeline.py --render --only "level-${level}-${look}" --no-pack || exit 1
+  done
+done
+python3 tools/assets/pipeline.py
+python3 tools/assets/pipeline.py --check-stale
+```
+
+Packing is the bare `python3 tools/assets/pipeline.py` command above. Budget
+roughly 1–5 minutes/job (600-second timeout); level 1 previously took the
+integrator 40 seconds. No new render timing or decoded-size claim is made.
+
+### Round 3 checks
+
+Checks ran sequentially, each below 15 minutes, with
+`VITEST_MAX_WORKERS=2 PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false` for pnpm checks.
+
+- Targeted Vitest `tools/assets games/tabao-rush/host`, DOM excluded:
+  **104 passed, 1 expected freshness failure / 17 files**, 39.74 s.
+  `pipeline.test.ts` → `packs, reconstructs, downsamples, checks budgets and validates manifests`
+  wraps 128 Python asset tests: the only failure is
+  `test_cook_body.CookDecisionJobTests.test_retired_jobs_and_stamp_changes`,
+  first reporting `level-kopitiam-first-shift-terrazzo: content stamp differs`.
+- Blender-free `test_levels.py`: **7 passed** (including final projection/collision assertions).
+- `pnpm exec tsc -b tsconfig.build.json`: **passed**.
+- ESLint changed TypeScript: **passed** after replacing a non-null assertion
+  with an explicit missing-set guard. Final targeted level-export Vitest:
+  **11 passed**. Python and JSON are outside ESLint configuration.
+- `node tools/assets/export_levels.mjs --check`: **passed**.
+- `git diff --check` and comparison of station_geometry.py with main: **passed**.
+- Read-only `pipeline.py --check-stale`: expected exit 1, **only 13 level jobs
+  stale** (six existing stamps differ, seven new jobs lack background.png).
+  No non-level job is stale. The retained four alternative jobs must be refreshed
+  too for the restored global freshness assertion to pass.
+
+Logs are under `uat/evidence/A-06b-coop-bakes/round-3/`.
+
+### Close-out
+
+Render configuration and tests are ready for integrator rendering and review.
+No Blender, render, production packing, browser/DOM test, install, network or
+commit was run, following the round-1 brief. No game code or generated art changed.
+The explicit targeted check list supersedes full `pnpm verify` for this round.
+
+### Requests
+
+Integrator: run the commands above before the freshness tests, inspect every
+shipped output, check new venue floor contrast with clear measurement crops,
+confirm empty racks and corrected tile 45, and review full/half quality and budgets.

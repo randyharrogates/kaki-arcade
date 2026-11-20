@@ -12,6 +12,13 @@ import sys
 # Venue trim jade (kopitiam tiles, from the A-06 board; kept here, not in the station palette,
 # so the station renders' stamps do not change). Named in the A-06 decision.
 VENUE_JADE = '#5E9C84'
+# D-292: venue-only floor tones; shared fixture palette stays unchanged.
+VENUE_FLOORS = {
+    'kopitiam': '#EFEAE2',
+    'hawker centre': '#E2E6DF',  # muted jade-grey, steel/jade family
+    'pasar malam': '#E9DFD5',  # pale warm wood family
+    'zi char': '#E6DCC3',
+}
 
 # Blender runs this file with -P, which does not put its folder on the path; kalib sits beside it.
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -186,7 +193,7 @@ def build(level, look, out):
 
     cream = material('#F4F1E8')
     trim = material(G.PALETTE['wood'] if look == 'tile' else VENUE_JADE)
-    floor = material('#EFEAE2' if level['venue'] == 'kopitiam' else '#E6DCC3',
+    floor = material(VENUE_FLOORS[level['venue']],
                      'tile' if look == 'tile' else 'terrazzo')
     w, h = level['width'], level['height']
     # Transparent receiver keeps only contact shadows outside the finite slab.
