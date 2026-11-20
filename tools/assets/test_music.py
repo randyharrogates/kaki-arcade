@@ -45,3 +45,26 @@ class MusicTests(unittest.TestCase):
         from music import game_music, round_music, MENU
         for game, tracks in game_music().items():
             self.assertEqual(round_music(game, {'sets': []}), list(dict.fromkeys([MENU, *tracks])))
+
+    def test_invalid_timing_rejected(self):
+        for field in ('frames', 'rate'):
+            for value in (None, 0, -1, 1.5, True, '48000'):
+                entry = dict(file='unused', frames=96000, rate=48000)
+                entry[field] = value
+                with self.subTest(field=field, value=value), self.assertRaisesRegex(ValueError, 'positive integer'):
+                    check_music({'music': {'test': {'webm': entry, 'm4a': entry}}}, Path('.'))
+
+    def test_reformatted_meta_or_unparseable_music(self):
+        from unittest.mock import patch
+        import music
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            meta = root / 'games/test/src/meta.ts'
+            meta.parent.mkdir(parents=True)
+            with patch.object(music, 'ROOT', root):
+                meta.write_text('id: "test", music : ["one", "two",]')
+                self.assertEqual(music.game_music(), {'test': ['one', 'two']})
+                for declaration in ('"music": TRACKS', 'music: TRACKS', "music: ['one', ...other]", "music: [getTrack()]"):
+                    meta.write_text('id: "test", ' + declaration)
+                    with self.assertRaisesRegex(ValueError, 'cannot parse GameMeta.music'):
+                        music.game_music()

@@ -11,7 +11,7 @@ import unittest
 import wave
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from compose import RATE, ROOT, render, validate, write_wav
+from compose import RATE, ROOT, frames, render, validate, write_wav
 
 
 class ComposerTests(unittest.TestCase):
@@ -19,6 +19,10 @@ class ComposerTests(unittest.TestCase):
     def setUpClass(cls):
         cls.scores = [json.loads(p.read_text()) for p in sorted((ROOT / 'assets/src/music').glob('*.json'))]
         cls.audio = [render(s) for s in cls.scores]
+
+    def test_frames_match_render(self):
+        for score, pcm in zip(self.scores, self.audio):
+            self.assertEqual(frames(score), len(pcm) // 4)
 
     def test_sample_contract(self):
         self.assertEqual(len(self.scores), 3)

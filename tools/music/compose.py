@@ -96,11 +96,16 @@ def synthesise(voice, note, seconds, rng):
     return samples
 
 
+def frames(score):
+    """Exact PCM loop length shared by rendering and manifest packing."""
+    return round(score['bars'] * 4 * (60 / score['tempo']) * RATE)
+
+
 def render(score):
     validate(score)
     beat_seconds = 60 / score['tempo']
-    frames = round(score['bars'] * 4 * beat_seconds * RATE)
-    channels = [array('f', [0]) * frames for _ in range(2)]
+    frame_count = frames(score)
+    channels = [array('f', [0]) * frame_count for _ in range(2)]
     rng = random.Random(score['seed'])
     cache = {}
     for track in score['instruments']:
@@ -113,16 +118,16 @@ def render(score):
                 start = round((bar * 4 + beat) * beat_seconds * RATE)
                 for offset, value in enumerate(cache[key]):
                     # Circular overlap-add carries final releases into the first bar.
-                    index = (start + offset) % frames
+                    index = (start + offset) % frame_count
                     amplitude = value * track['gain'] * velocity
                     channels[0][index] += amplitude * gains[0]
                     channels[1][index] += amplitude * gains[1]
     # Remove DC, then use a soft saturator to control crest factor before RMS gain.
     for channel in channels:
-        mean = sum(channel) / frames
+        mean = sum(channel) / frame_count
         for i, value in enumerate(channel):
             channel[i] = math.tanh((value - mean) * 1.7)
-    rms = math.sqrt(sum(v * v for channel in channels for v in channel) / (frames * 2))
+    rms = math.sqrt(sum(v * v for channel in channels for v in channel) / (frame_count * 2))
     if rms < 1e-9:
         raise ValueError('score renders silence')
     peak = max(abs(v) for channel in channels for v in channel)

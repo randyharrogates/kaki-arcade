@@ -55,6 +55,10 @@ export default async function music(h) {
     await press(phone, 'Select');
     const expanded = h.host.locator(`[data-game="${game}"][data-expanded="true"]`);
     await unique(expanded); await expanded.waitFor();
+    if (game === 'rabakz') {
+      await phone.getByRole('region', { name: 'Game settings' }).waitFor();
+      assert.equal(await phone.getByRole('button', { name: 'Teams', exact: true }).getAttribute('aria-pressed'), 'false');
+    }
     await press(phone, 'Start');
   };
   // Use the real clock throughout: Web Animations and audio do not follow a paused
@@ -77,29 +81,27 @@ export default async function music(h) {
   await h.step('Lobby plays A after TV unlock', () => record('01-lobby-A', 'music-a-kopitiam'));
   await press(phone, 'Pick a game');
   await start('rabakz');
-  await h.host.locator('.rz-host').waitFor();
+  await h.host.locator('.rz-question').waitFor();
   await h.step('Rabakz plays A', () => record('02-rabakz-A', 'music-a-kopitiam'));
   await h.step('Quit Rabakz returns to menu A', async () => { await quit(); await record('03-picker-A', 'music-a-kopitiam'); });
   await start('peek-poker');
-  await h.host.locator('.pp-table').waitFor();
+  await h.host.locator('.pp-table[data-phase="memorise"]').waitFor();
   await h.step('Ali Bomb first match plays B', () => record('04-peek-poker-B', 'music-b-arcade'));
   // A real quit ends this match and presents Play again; no game state is injected.
   await h.host.keyboard.press('Escape');
   await press(h.host, 'Quit');
   await results();
   await press(phone, 'Play again');
+  await h.host.locator('.pp-table[data-phase="memorise"]').waitFor();
   await h.step('Play again rotates Ali Bomb to C', () => record('05-peek-poker-again-C', 'music-c-gamelan'));
   await quit();
   await start('tabao-rush');
-  const ready = phone.getByRole('button', { name: 'Ready', exact: true });
-  await ready.waitFor();
-  for (let i = 0; i < 10 && await ready.count() && await ready.getAttribute('aria-pressed') !== 'true'; i++) {
-    await unique(ready); await ready.click(); await h.host.waitForTimeout(150);
-  }
-  assert.ok(!await ready.count() || await ready.getAttribute('aria-pressed') === 'true', 'Phone acknowledged its own Ready');
-  const skip = phone.getByRole('button', { name: 'Skip tutorial', exact: true });
-  await skip.waitFor();
-  await unique(skip); await skip.click();
+  await h.host.locator('.tr-cook-picker:not([hidden])').waitFor();
+  const tutorialUp = h.host.locator('.tr-tutorial[data-step="1"]:not([hidden])');
+  await h.readyAll([phone], 'Ready', { pressedLabel: /^Ready(\s*✓)?$/, orWhen: () => tutorialUp.isVisible() });
+  await tutorialUp.waitFor();
+  await press(phone, 'Skip tutorial');
+  await h.host.locator('.tr-tutorial[hidden]').waitFor({ state: 'attached' });
   await h.host.waitForFunction(() => {
     const root = document.querySelector('.tr-tutorial')?.parentElement;
     const view = (/** @type {{ __trView?: { phase?: string } } | undefined} */ (/** @type {unknown} */ (root)))?.__trView;

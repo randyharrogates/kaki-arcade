@@ -3,6 +3,8 @@ import { createMusicPlayer, createSoundEngine, soundLevels, SOUND_STORAGE_KEY } 
 import type { Sound } from '@kaki/platform';
 import type { ObservableSound } from './sound-state';
 
+export const MUSIC_PRELOAD_TIMEOUT_MS = 5000;
+
 /** One engine per TV page, initialised synchronously in the first gesture. */
 export function hostSound(target: Window = window) {
   let disposed = false;
@@ -87,7 +89,10 @@ export function hostSound(target: Window = window) {
       await Promise.all(ids.map(id => {
         let task = pending.get(id);
         if (!task) {
-          task = Promise.resolve().then(async () => {
+          let expired = false;
+          const isExpired = () => expired;
+          let timer: ReturnType<typeof setTimeout>;
+          const loading = Promise.resolve().then(async () => {
             try {
               const audio = ensure();
               if (!player && engine) player = createMusicPlayer(audio, engine);
@@ -98,22 +103,33 @@ export function hostSound(target: Window = window) {
               let failure: unknown = new Error('Music track missing');
               for (const type of [preferred, preferred === 'webm' ? 'm4a' : 'webm'] as const) {
                 try {
-                  // PCM timing is emitted by the writer; the shared contract owner adds its fields separately.
-                  const entry = entries?.[type] as (NonNullable<typeof entries>[typeof type] & { frames: number; rate: number }) | undefined;
+                  if (isExpired()) return;
+                  const entry = entries?.[type];
                   if (!entry || !(entry.frames > 0) || !(entry.rate > 0)) throw new Error('Music track timing missing');
                   const responseAudio = await fetch(new URL(entry.file, manifestURL));
+                  if (isExpired()) return;
                   if (!responseAudio.ok) throw new Error('Music track unavailable');
-                  const buffer = await audio.decodeAudioData(await responseAudio.arrayBuffer());
-                  if (!disposed) player?.supply(id, buffer, entry);
+                  const data = await responseAudio.arrayBuffer();
+                  if (isExpired()) return;
+                  const buffer = await audio.decodeAudioData(data);
+                  if (!disposed && !isExpired()) player?.supply(id, buffer, entry);
                   return;
                 } catch (error) { failure = error; }
               }
               throw failure;
             } catch (error) {
-              pending.delete(id);
-              fault(id, error);
+              if (!isExpired()) { pending.delete(id); fault(id, error); }
             }
           });
+          task = Promise.race([loading, new Promise<void>(resolve => {
+            timer = setTimeout(() => {
+              expired = true;
+              pending.delete(id);
+              manifestTask = undefined;
+              fault(id, new Error(`Music preload timed out after ${String(MUSIC_PRELOAD_TIMEOUT_MS)} ms`));
+              resolve();
+            }, MUSIC_PRELOAD_TIMEOUT_MS);
+          })]).finally(() => { clearTimeout(timer); });
           pending.set(id, task);
         }
         return task;

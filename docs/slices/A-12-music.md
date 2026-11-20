@@ -302,3 +302,64 @@ No commits, installs, network operations or shared tracker edits in this round.
 Integrator owns review items 1, 3, 8, 10 and 12, and the shared manifest contract's
 new `frames` and `rate` fields (emitted on each codec entry). Keep browser/audio UAT
 pending until the batch run and listening review.
+
+# A-12 Round 5 — Review 2 fixes
+
+Requirements: PLAT-036, RZ-035, PP-034, TR-063 (music), PERF-022/023; D-314.
+
+- Replaced the nonexistent Rabakz `.rz-host` wait with R-08's `.rz-question`.
+  Selection waits for Game settings and checks Teams off before Start. Ali Bomb
+  waits for P-12's `.pp-table[data-phase="memorise"]`, including Play again.
+  Wok Kaki waits for its visible cook picker, uses T-10's acknowledged Ready
+  helper with the visible first tutorial step as its transition acknowledgement,
+  then skips and waits for the hidden tutorial, public phase `play`, and canvas.
+  The planned record remains A (lobby after TV gesture) → A (Rabakz) → A (picker)
+  → B (Ali Bomb) → C (Play again) → B (Wok Kaki).
+- Added named `MUSIC_PRELOAD_TIMEOUT_MS = 5000` in host-sound. Each cached preload
+  races that deadline, warns once on timeout, releases its pending entry and
+  manifest cache for retry, and ignores the expired attempt's late result.
+  Fake-timer tests drive the real host Start gate through stalled manifest fetch,
+  track fetch and decode, check `playing`, then retry and reject late playback.
+- Added a TypeScript comparison of actual GameMeta music against pipeline TRACKS
+  and attached round lists, including configured rounds and a venue fixture.
+  The Python metadata reader accepts either quote style and whitespace, and fails
+  with the meta path for unparseable music declarations instead of skipping them.
+- The composer exposes RATE and frames(score); rendering and packing share that
+  frame calculation. Music validation rejects missing/non-positive/non-integer
+  frames/rate (including booleans). Tests cover helper/render agreement and invalid
+  timing. Dropped the adapter cast after the integrator's contract update.
+- Raised the composer child/test deadlines to 180/193 seconds for loaded verify;
+  its assertion uses process exit status, preserving the full-score signal checks.
+
+## Close-out — Round 5
+
+The UAT script is **unrun since round 5**; batch execution belongs to D-318.
+Deleted the failed `uat/evidence/A-12-music/round3/` folder. No listening, browser,
+DOM or UAT acceptance is claimed. No installs, network, commits, contract changes,
+shared tracker edits or generated asset writes were performed.
+
+Checks ran one at a time, each bounded at 900 seconds, with
+`VITEST_MAX_WORKERS=2` and `PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false`.
+Logs: `uat/evidence/A-12-music/checks/round5/`.
+
+- Broad Vitest, excluding every DOM test and browser-related test file: 137 files
+  passed, 1 failed; 2,033 tests passed, 1 failed, 1 skipped (95.99 s).
+  The failure is `test_step_icons.test_packed_pixels_and_round_budgets`: it reads
+  the existing generated manifest, whose music entries lack required PCM timing.
+  The new positive-integer validation correctly rejects that stale artifact.
+- Focused host/composer regressions: 2 files, 11 tests passed (17.91 s).
+- Python composer: 4 tests passed (12.006 s); Python music pipeline: 5 passed.
+- Typecheck passed after relocating the metadata test into the app test project.
+- ESLint passed with zero warnings; UAT script `node --check` passed.
+- Final reruns after the last edits: host music 10 tests passed (0.667 s);
+  Python pipeline music 5 passed (0.060 s); typecheck, ESLint (zero warnings)
+  and script syntax all passed. See `final-regressions.log`. No check timed out.
+  `git diff --check` passed.
+
+## Requests — Round 5
+
+Integrator: repack assets with current music timing on main, then rerun the broad
+asset acceptance check. `assets/dist` and the unrelated step-icon test are outside
+this round's permitted paths. Run and review the fixed UAT in the D-318 batch,
+including audible codec seams and the A/A/A/B/C/B record. PERF-022 headroom and
+browser acceptance remain the previously recorded integrator responsibilities.

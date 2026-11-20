@@ -13,10 +13,17 @@ def game_music():
     result = {}
     for path in sorted((ROOT / 'games').glob('*/src/**/meta.ts')):
         text = path.read_text()
-        tracks = re.search(r'\bmusic:\s*\[([^]]*)\]', text)
-        identity = re.search(r"\bid:\s*'([^']+)'", text)
-        if tracks and identity:
-            result[identity[1]] = re.findall(r"'([^']+)'", tracks[1])
+        if not re.search(r'''(?:\bmusic|['"]music['"])\s*:''', text):
+            continue
+        tracks = re.search(r'\bmusic\s*:\s*\[([^]]*)\]', text)
+        identity = re.search(r"\bid\s*:\s*(['\"])([^'\"]+)\1", text)
+        if not tracks or not identity:
+            raise ValueError(f'{path}: cannot parse GameMeta.music')
+        values = re.findall(r"(['\"])([^'\"]+)\1", tracks[1])
+        remainder = re.sub(r"(['\"])([^'\"]+)\1", '', tracks[1])
+        if remainder.strip(' \n\r\t,'):
+            raise ValueError(f'{path}: cannot parse GameMeta.music')
+        result[identity[2]] = [value for _, value in values]
     if not result:
         raise ValueError('No GameMeta.music declarations found')
     return result
@@ -29,17 +36,17 @@ def pack_music(source, output, render=True):
     for track in TRACKS:
         if not (scores / (track + '.json')).is_file():
             raise ValueError(f'Declared music score missing: {track}')
+    spec = importlib.util.spec_from_file_location('music_compose', Path(__file__).parents[1] / 'music/compose.py')
+    composer = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(composer)
     if render:
-        spec = importlib.util.spec_from_file_location('music_compose', Path(__file__).parents[1] / 'music/compose.py')
-        composer = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(composer)
         for track in TRACKS:
             composer.compose(scores / (track + '.json'), output / 'music')
     music = {}
     for track in TRACKS:
         score = json.loads((scores / (track + '.json')).read_text())
-        rate = 48000
-        frames = round(score['bars'] * 4 * (60 / score['tempo']) * rate)
+        rate = composer.RATE
+        frames = composer.frames(score)
         music[track] = {}
         for codec in ('webm', 'm4a'):
             data = (output / 'music' / (track + '.' + codec)).read_bytes()
@@ -83,6 +90,9 @@ def check_music(manifest, output):
         if set(codecs) != {'webm', 'm4a'}:
             raise ValueError(f'{track}: missing music codec')
         for entry in codecs.values():
+            for field in ('frames', 'rate'):
+                if type(entry.get(field)) is not int or entry[field] <= 0:
+                    raise ValueError(f'{track}: {field} must be a positive integer')
             path = output / entry['file']
             if path.parent.resolve() != output.resolve():
                 raise ValueError('Music path outside output')

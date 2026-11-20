@@ -1,6 +1,11 @@
+import { spawnSync } from 'node:child_process';
+import { gameMetas } from './game-registry';
 import { afterEach, expect, it, vi } from 'vitest';
 import { musicFixture } from '../../../packages/platform/src/music.fixture';
-import { hostSound } from './host-sound';
+import type { DialCallbacks } from './host';
+import { createHost } from './host';
+import { PROTOCOL_VERSION } from '@kaki/protocol';
+import { hostSound, MUSIC_PRELOAD_TIMEOUT_MS } from './host-sound';
 
 afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks(); });
 function fixture() {
@@ -94,4 +99,69 @@ it('PLAT-036 catches scheduling faults in select and pause once', async () => {
   const duck = f.gains[4]; if (duck) duck.gain.setTargetAtTime.mockImplementation(() => { throw new Error('pause'); });
   expect(() => { f.audio.pauseMusic(true); }).not.toThrow();
   expect(warning).toHaveBeenCalledTimes(1); f.audio.dispose();
+});
+
+for (const stalled of ['fetch', 'track fetch', 'decode'] as const) it(`PLAT-036 stalled ${stalled} lets Start reach playing and retries without late playback`, async () => {
+  vi.useFakeTimers();
+  const f = fixture();
+  const warning = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+  let settle = () => { /* Resolve the stalled attempt below. */ };
+  const fetchTrack = f.fetch.getMockImplementation();
+  if (stalled === 'track fetch' && fetchTrack) f.fetch.mockImplementationOnce(fetchTrack);
+  if (stalled !== 'decode') f.fetch.mockImplementationOnce(() => new Promise(resolve => { settle = () => { resolve({ ok: true, arrayBuffer: () => Promise.resolve(new ArrayBuffer(1)) }); }; }));
+  else f.decode.mockImplementationOnce(() => new Promise(resolve => { settle = () => { resolve({ duration: 32 }); }; }));
+  let callbacks: DialCallbacks | undefined;
+  const host = createHost({
+    clock: { now: () => Date.now(), schedule: (callback, ms) => setTimeout(callback, ms), cancel: handle => { clearTimeout(handle as ReturnType<typeof setTimeout>); } },
+    storage: { getItem: () => null, setItem: () => { /* No external side effect in this fixture. */ }, removeItem: () => { /* No external side effect in this fixture. */ } },
+    mintToken: () => '1'.repeat(32), lifecycle: { subscribe: () => () => { /* No external side effect in this fixture. */ } },
+    dial: (_saved, cb) => { callbacks = cb; return Promise.resolve({ credentials: { code: 'H7KQ9MXR', hostToken: '1'.repeat(32) }, reopened: false, stop: () => { /* No external side effect in this fixture. */ } }); },
+    session: { start: () => f.audio.preloadMusic(['A']), stop: () => { /* No external side effect in this fixture. */ } },
+  }, () => { /* No external side effect in this fixture. */ });
+  try {
+    await host.start();
+    callbacks?.peer('a', { sendHost: () => true, bindIdentity: () => { /* No external side effect in this fixture. */ }, close: () => { /* No external side effect in this fixture. */ } });
+    callbacks?.control('a', { v: PROTOCOL_VERSION, t: 'hello', name: 'Music' });
+    for (const action of ['open', 'next', 'select', 'start'] as const) {
+      await vi.advanceTimersByTimeAsync(200); host.leaderInput('a', action);
+    }
+    await vi.advanceTimersByTimeAsync(MUSIC_PRELOAD_TIMEOUT_MS - 1);
+    expect(host.room.phase).not.toBe('playing');
+    await vi.advanceTimersByTimeAsync(1);
+    expect(host.room.phase).toBe('playing');
+    expect(warning).toHaveBeenCalledTimes(1);
+    f.audio.selectMusic('B'); f.audio.start();
+    settle(); await vi.advanceTimersByTimeAsync(0);
+    expect(f.sources).toHaveLength(0);
+    await f.audio.preloadMusic(['A']);
+    expect(f.decode).toHaveBeenCalledTimes(stalled === 'decode' ? 2 : 1);
+    f.audio.selectMusic('A'); expect(f.sources).toHaveLength(1);
+  } finally { host.stop(); f.audio.dispose(); vi.useRealTimers(); }
+});
+
+
+it('PLAT-036 PERF-023 pipeline tracks and rounds cover actual TypeScript GameMeta music', () => {
+  const script = `
+import sys,json
+sys.path.insert(0,'tools/assets')
+from music import TRACKS,attach_music
+from pathlib import Path
+rounds=json.loads(Path('assets/src/pipeline.json').read_text())['rounds']
+rounds.update({g:[] for g in sys.argv[1:]})
+rounds['venue-fixture']=['tabao-rush-floor']
+m={'rounds':{name:{'sets':sets,'totals':{}} for name,sets in rounds.items()}}
+attach_music(m,{t:{c:{'bytes':1} for c in ('webm','m4a')} for t in TRACKS})
+print(json.dumps({'tracks':TRACKS,'rounds':m['rounds']}))
+`;
+  const result = spawnSync('python3', ['-c', script, ...gameMetas.map(game => game.id)], { encoding: 'utf8', timeout: 10_000 });
+  expect(result.status, result.stderr).toBe(0);
+  const pipeline = JSON.parse(result.stdout) as { tracks: string[]; rounds: Record<string, { sets: string[]; music: string[] }> };
+  for (const game of gameMetas) {
+    for (const id of game.music ?? []) expect(pipeline.tracks).toContain(id);
+    expect(pipeline.rounds[game.id]?.music).toEqual([...new Set(['music-a-kopitiam', ...(game.music ?? [])])]);
+  }
+  for (const [name, round] of Object.entries(pipeline.rounds)) {
+    const game = gameMetas.find(meta => meta.id === name || round.sets.some(set => set.startsWith(meta.id + '-')));
+    expect(round.music).toEqual([...new Set(['music-a-kopitiam', ...(game?.music ?? [])])]);
+  }
 });
