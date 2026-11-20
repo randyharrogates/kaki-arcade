@@ -1,0 +1,5 @@
+PASS node --check uat/slices/T-17-one-level.mjs
+PASS node tools/assets/export_levels.mjs --check
+PASS git diff --check
+All checks sequential, VITEST_MAX_WORKERS=2, 15-minute limit; no timeout.
+No DOM/browser tests, UAT, perf, Blender or commits.

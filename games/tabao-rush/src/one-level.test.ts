@@ -7,7 +7,7 @@ import { FirstShift, cooks } from '../dev/one-level.fixture';
 import { tabaoRush } from './rules/game';
 import { FIRST_KITCHEN } from './levels/catalogue';
 import { validateLevel } from './levels/validator';
-import { ROUND_LEVEL } from './rules/level';
+import { ROUND_LEVEL } from './levels/round';
 
 it.each([1,4,8])('TR-051 completes chicken rice on level 1 with %i cooks', count=>{
   expect(validateLevel(FIRST_KITCHEN)).toEqual([]);
@@ -32,7 +32,7 @@ it.each([0,1])('TR-056 late joiner at tick %i watches until the next round start
   expect(run.state.cooks).toHaveLength(3);
   expect(tabaoRush.controllerLayout(run.state,'p4').controls).toEqual([{kind:'text',id:'watch',text:'Watch until the next round'}]);
   const next=tabaoRush.init(18,cooks.slice(0,4),{}, {firstInRoom:false,data:{},saved:null,teams:false});
-  const playing=tabaoRush.step(next,createTick({actions:cooks.slice(0,4).map(p=>({player:p.id,control:'ready',value:'ready',revision:0}))}),STEP_MS);
+  const playing=tabaoRush.step(next,createTick({actions:cooks.slice(0,4).map(p=>({player:p.id,control:'ready',value:'ready',revision:tabaoRush.controllerLayout(next,p.id).revision}))}),STEP_MS);
   expect(playing.cooks.some(c=>c.id==='p4')).toBe(true);
   expect(tabaoRush.controllerLayout(playing,'p4').controls.some(c=>c.kind==='stick')).toBe(true);
 });
@@ -44,7 +44,7 @@ it('TR-051 level 1 conforms at 1, 4 and 8 cooks', {timeout:conformanceTimeout(60
       // Acknowledge the current seats rather than only the original first tick.
       actions:context.players.filter(p=>context.layout(p.id).controls.some(control=>
         control.kind==='options'&&control.id==='ready'&&control.options.some(option=>option.state!=='selected')
-      )).map(p=>({player:p.id,control:'ready',value:'ready',revision:0})),
+      )).map(p=>({player:p.id,control:'ready',value:'ready',revision:context.layout(p.id).revision})),
       pads:{p1:pads[context.step-1] ?? {buttons:[],stick:[0,0]}},
     })};
   });
@@ -54,9 +54,11 @@ it('TR-051 level 1 conforms at 1, 4 and 8 cooks', {timeout:conformanceTimeout(60
 
 it.each([0, 1])('TR-051 membership changes still finish on the timer with %i cooks', count => {
   let state = tabaoRush.init(17, cooks.slice(0, 4), {}, { firstInRoom: false, data: {}, saved: null, teams: false });
-  // Ready was sent against the layout before three other seats left this tick.
+  // Apply departures before reading the remaining cook’s live layout.
   state = driveStep(tabaoRush, state, createTick({ departed: cooks.slice(1, 4).map(p => p.id),
-    actions: [{ player: 'p1', control: 'ready', value: 'ready', revision: 0 }] }), STEP_MS);
+  }), STEP_MS);
+  state = driveStep(tabaoRush, state, createTick({ actions: [{ player: 'p1', control: 'ready', value: 'ready',
+    revision: tabaoRush.controllerLayout(state, 'p1').revision }] }), STEP_MS);
   expect(state.phase).toBe('play');
   state = tabaoRush.step(state, createTick(), STEP_MS);
   const endpoint = state.endTick;
@@ -71,4 +73,28 @@ it.each([0, 1])('TR-051 membership changes still finish on the timer with %i coo
   state = tabaoRush.step(state, createTick(), STEP_MS);
   expect(state.tick).toBe(endpoint);
   expect(tabaoRush.isOver(state)).toBe(true);
+});
+
+it('TR-051 picker join and leave each change the layout revision', () => {
+  let state = tabaoRush.init(17, cooks.slice(0, 1), {}, { firstInRoom: false, data: {}, saved: null, teams: false });
+  const before = tabaoRush.controllerLayout(state, 'p1');
+  const joiner = cooks[1];
+  if (!joiner) throw new Error('Missing second cook');
+  state = tabaoRush.join(state, joiner);
+  const joined = tabaoRush.controllerLayout(state, 'p1');
+  expect(joined.controls).not.toEqual(before.controls);
+  expect(joined.revision).toBeGreaterThan(before.revision);
+  state = tabaoRush.leave(state, joiner.id);
+  const left = tabaoRush.controllerLayout(state, 'p1');
+  expect(left.controls).toEqual(before.controls);
+  expect(left.revision).toBeGreaterThan(joined.revision);
+});
+
+it('TR-040 level 1 keeps its floor and tile 4 board without drinks equipment', () => {
+  expect(FIRST_KITCHEN.allowedDishes).toEqual(['chicken-rice']);
+  expect(FIRST_KITCHEN.stations.some(s => s.kind === 'drinks' || s.container === 'cup')).toBe(false);
+  expect(ROUND_LEVEL.tiles[4]).toMatchObject({ kind: 'station', stationType: 'chop' });
+  for (const tile of [8, 64]) expect(ROUND_LEVEL.tiles[tile]).toEqual({ kind: 'counter' });
+  for (let y = 1; y < 5; y++) for (let x = 1; x < 10; x++)
+    expect(ROUND_LEVEL.tiles[y * 11 + x]).toEqual({ kind: 'floor' });
 });

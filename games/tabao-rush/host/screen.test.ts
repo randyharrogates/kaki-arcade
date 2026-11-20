@@ -50,6 +50,7 @@ it('drives the mounted update through changing cooks, items, station progress an
   const {createScreen}=await import('./screen');const screen=await createScreen(root,{view:views[0],width:1920,height:1080},()=>false);expect(screen).toBeDefined();expect(Number(root.dataset.trTextureBytes)).toBeGreaterThan(0);
   // TR-055: backdrop is a fixed sibling; tutorial exit only selects uploaded textures.
   const { TUTORIAL_LEVEL } = await import('../src/rules/tutorial');
+  expect(() => screen?.update({view:{...view,level:structuredClone(view.level)},width:1920,height:1080})).not.toThrow();
   expect(() => screen?.update({view:{...view,level:{...view.level,id:'unprepared'}},width:1920,height:1080})).toThrow('Kitchen was not prepared before ready');
   const prepared = { ...metrics };
   screen?.update({ view: { ...view, phase: 'tutorial', level: TUTORIAL_LEVEL, tutorial: { step: 0, done: [] } }, width: 1920, height: 1080 });

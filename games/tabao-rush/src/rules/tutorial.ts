@@ -2,7 +2,7 @@ import type { StepInputs } from '@kaki/platform';
 import { advanceStations, prepareStations } from './stations';
 import { interactItems, landItems } from './items';
 import { moveCooks } from './movement';
-import { ROUND_LEVEL } from './level';
+import { ROUND_LEVEL } from '../levels/round';
 import { inventory } from './state';
 import type { Level, TabaoState, Tile } from './state';
 import { targetTile } from './target';

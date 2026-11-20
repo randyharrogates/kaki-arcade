@@ -11,7 +11,7 @@ export class FirstShift {
   readonly pads: PadState[] = [];
   constructor(count: number) {
     this.state = tabaoRush.init(17,cooks.slice(0,count),{}, {firstInRoom:false,data:{},saved:null,teams:false});
-    this.state = tabaoRush.step(this.state,createTick({actions:cooks.slice(0,count).map(p=>({player:p.id,control:'ready',value:'ready',revision:0}))}),STEP_MS);
+    this.state = tabaoRush.step(this.state,createTick({actions:cooks.slice(0,count).map(p=>({player:p.id,control:'ready',value:'ready',revision:tabaoRush.controllerLayout(this.state,p.id).revision}))}),STEP_MS);
   }
   tick(mask=0,x=0,y=0,pressed=mask) {
     this.pads.push({stick:[x,y],buttons:mask===16?['FACE_BOTTOM']:mask===32?['FACE_RIGHT']:[]});

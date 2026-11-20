@@ -7,7 +7,7 @@ import { createRng } from '@kaki/sim-core';
 import { secondsToSteps } from '@kaki/platform';
 import type { ControllerLayout, GameModule, PlayerInfo } from '@kaki/platform';
 import { prepareStations, advanceStations, stationViews } from './stations';
-import { ROUND_LEVEL } from './level';
+import { ROUND_LEVEL } from '../levels/round';
 import { dropLeaving, floorPickup, interactItems, landItems, actionPreview } from './items';
 import { moveCooks } from './movement';
 import { inventory, items, participant, SOFT_SEPARATION } from './state';
@@ -15,7 +15,7 @@ import type { Cook, TabaoState } from './state';
 import { targetTile } from './target';
 
 export const ROUND_STEPS = secondsToSteps(210);
-/** Level data may override the default before the first step; the endpoint then stays fixed. */
+/** At tick zero, level duration replaces only the default endpoint; custom endTick wins. */
 function endTick(state: TabaoState): number {
   if (state.tick !== 0 || state.level.roundSeconds === undefined || state.endTick !== ROUND_STEPS) return state.endTick;
   const steps = secondsToSteps(state.level.roundSeconds);
@@ -98,18 +98,16 @@ export const tabaoRush: GameModule<TabaoState> = {
     const players = [...state.players, { ...joined, joinedMidGame: midGame, spectating: state.phase === 'pick' ? false : state.phase === 'play' || joined.spectating }]
       .sort((a, b) => a.seat - b.seat);
     const cooks = state.tick === 0 && !(state.phase === 'play' && (state.pickSteps ?? 0) > 0) ? [...state.cooks, spawn(state, player)] : state.cooks;
-    // Membership keeps picker controls compatible with Ready taps already in flight.
-    // Occupied heads are checked against the current picks by pickStep.
     const taken = new Set(state.picks?.map(p => p.head));
     const head = HEADS.findIndex((_, i) => !taken.has(i));
-    return { ...state, players, cooks, ...(state.picks ? { picks: [...state.picks, { player: player.id, head, ready: false }], pickRevision: state.pickRevision ?? 0 } : {}) };
+    return { ...state, players, cooks, ...(state.picks ? { picks: [...state.picks, { player: player.id, head, ready: false }], pickRevision: (state.pickRevision ?? 0) + (state.phase === 'pick' ? 1 : 0) } : {}) };
   },
   leave(state, id) {
     if (!state.players.some((entry) => entry.id === id)) return state;
     const dropped = dropLeaving(state, id);
     return resizeOrders({
       ...dropped,
-      ...(state.picks ? { picks: state.picks.filter(p => p.player !== id), pickRevision: state.pickRevision ?? 0 } : {}),
+      ...(state.picks ? { picks: state.picks.filter(p => p.player !== id), pickRevision: (state.pickRevision ?? 0) + (state.phase === 'pick' ? 1 : 0) } : {}),
       players: state.players.filter((entry) => entry.id !== id),
       cooks: state.cooks.filter((cook) => cook.id !== id),
     });

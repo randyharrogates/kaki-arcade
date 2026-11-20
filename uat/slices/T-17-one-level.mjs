@@ -64,12 +64,19 @@ async function walk(h,phone,tile) {
   const first=Math.floor(cook.y)*w+Math.floor(cook.x),queue=[first],parents=new Map([[first,first]]);
   for(const at of queue)for(const next of [at-1,at+1,at-w,at+w])if(next>=0&&next<level.tiles.length&&Math.abs(next%w-at%w)+Math.abs(Math.floor(next/w)-Math.floor(at/w))===1&&level.tiles[next]?.kind==='floor'&&!parents.has(next)){parents.set(next,at);queue.push(next);}
   assert.ok(parents.has(goal));const route=[];for(let at=goal;at!==first;at=parents.get(at) ?? first)route.unshift(at);
-  for(const at of route)for(let attempt=0;attempt<60;attempt++){
-    const c=(await view(h.host)).cooks[0];assert.ok(c);const dx=at%w+0.5-c.x,dy=Math.floor(at/w)+0.5-c.y,d=Math.hypot(dx,dy);if(d<0.09)break;
-    await stick(phone,dx/d,dy/d,Math.min(89,Math.max(21,d/3*1000)));
+  for(const at of route){
+    for(let attempt=0;attempt<60;attempt++){
+      const c=(await view(h.host)).cooks[0];assert.ok(c);const dx=at%w+0.5-c.x,dy=Math.floor(at/w)+0.5-c.y,d=Math.hypot(dx,dy);if(d<0.09)break;
+      await stick(phone,dx/d,dy/d,Math.min(89,Math.max(21,d/3*1000)));
+    }
+    const arrived=(await view(h.host)).cooks[0];assert.ok(arrived);
+    assert.ok(Math.hypot(at%w+0.5-arrived.x,Math.floor(at/w)+0.5-arrived.y)<0.09,`Route tile ${String(at)} not reached after 60 attempts (target ${String(tile)})`);
   }
-  await stick(phone,-vx,-vy,34);
-  assert.equal((await view(h.host)).cooks[0]?.targetTile,tile);
+  for(let attempt=0;attempt<30;attempt++){
+    if((await view(h.host)).cooks[0]?.targetTile===tile)return;
+    await stick(phone,-vx*0.2,-vy*0.2,21);
+  }
+  assert.equal((await view(h.host)).cooks[0]?.targetTile,tile,`Failed to face target tile ${String(tile)} after 30 short nudges`);
 }
 /** @param {Harness} h @param {string} name @param {Page[]} phones */
 async function still(h,name,phones) {

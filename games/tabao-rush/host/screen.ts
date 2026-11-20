@@ -1,5 +1,5 @@
 import { TUTORIAL_LEVEL } from '../src/rules/tutorial';
-import { ROUND_LEVEL } from '../src/rules/level';
+import { ROUND_LEVEL } from '../src/levels/round';
 import { duration, bezierAt, bezier } from '../../../packages/ui/src/motion-tokens';
 import { createTutorial, TUTORIAL_OFFSET } from './tutorial';
 /* eslint-disable @typescript-eslint/prefer-for-of -- Indexed hot loops avoid iterator allocation. */
@@ -66,7 +66,7 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
   let view = initial.view as View, previous = view, publishedAt = performance.now(), frame = 0, destroyed = false;
   let viewportWidth=-1,viewportHeight=-1;
   let backgroundTexture: Texture | undefined;
-  const kitchenTextures = new Map<View['level'], Texture>();
+  const kitchenTextures = new Map<string, Texture>();
   let stageFrom = 0, stageTo = 0, stageAt = 0;
   const distances=new Float64Array(8),poseStart=new Float64Array(8),poseActions=Array<string>(8).fill('idle');
   const vm=new ViewModel(pool.entries.length);
@@ -177,7 +177,7 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
     if (motion.matches) stage.position.x = stageTo;
     if(view.phase==='tutorial'||previous.phase==='tutorial')tutorial.update(view, options.width, options.height, options.localLeader);
     if(view.phase==='pick'||previous.phase==='pick')picker.update(view,options.width,options.height);
-    const kitchenTexture = kitchenTextures.get(view.level);
+    const kitchenTexture = kitchenTextures.get(view.level.id);
     if (!kitchenTexture) throw new Error('Kitchen was not prepared before ready');
     background.texture = kitchenTexture;
     for(let i=0;i<view.cooks.length;i++) {
@@ -241,7 +241,9 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
   root.style.background=THEMES.console.background.colour;
   root.style.height="100%";
   drawBackground();
-  for (const level of new Set([TUTORIAL_LEVEL, ROUND_LEVEL, view.level])) kitchenTextures.set(level, drawKitchen(level));
+  for (const level of [TUTORIAL_LEVEL, ROUND_LEVEL, view.level]) {
+    if (!kitchenTextures.has(level.id)) kitchenTextures.set(level.id, drawKitchen(level));
+  }
   update(initial);
   const uploaded = [...Array.from(assets.frames.values(), packed => packed.texture),...panels.textures,...kitchenTextures.values(),...(backgroundTexture ? [backgroundTexture] : [])];
   const decodedBytes = uploadedTextureBytes(uploaded);

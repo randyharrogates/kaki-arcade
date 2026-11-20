@@ -1,5 +1,3 @@
-import { FIRST_KITCHEN } from '../levels/catalogue';
-import { compileLevel } from '../levels/loader';
 import { COOK_RADIUS } from './state';
 import type { Level, Tile } from './state';
 
@@ -55,6 +53,3 @@ export function clearOfWalls(level: Level, x: number, y: number): boolean {
   }
   return true;
 }
-
-/** TR-051: catalogue level 1 is the real co-op round. */
-export const ROUND_LEVEL = compileLevel(FIRST_KITCHEN);
