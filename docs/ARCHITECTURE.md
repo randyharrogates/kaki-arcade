@@ -117,6 +117,15 @@ Hidden pages and failed benchmarks stay full without caching; visible timeouts w
 few valid intervals select lower. Cancellation never caches. Measurements retain whether
 the lower budget was met. Asset loading time is additional to the sampling window, as with normal Start preparation.
 
+Every host screen also receives `contentBounds(provider | null)` (`ContentBoundsProps`, C-33,
+PLAT-034). A screen registers a `ContentBounds` provider that returns its visible content as
+`ContentBox` rectangles in TV board coordinates (tv.width × tv.height, before the fit scale),
+leaving out hidden, inert and outgoing content itself. It registers again when its layout
+changes in a way the shell should re-measure, and passes null to withdraw. The shell places
+the room-code chip from these boxes, calling the provider at most once per settled screen or
+viewport change, never per frame. A screen without a provider gets the compact fallback chip.
+apps/web holds no game's selectors or events for this.
+
 Grid cells may declare `image` (an id in `controllerImages`, with a required accessible
 `label`) and `badge: { colour: ColourToken; text: string; tick?: boolean }` (at most two
 characters). Pictures fill the cell with contain sizing and a 5 px inset; until decoded,
