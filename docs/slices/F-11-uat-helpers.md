@@ -30,10 +30,17 @@ Both runs were made at commit `a0f9f908`:
 Phone 1's Ready retries (2 presses in all three Ready steps) are the platform bug T-19,
 not a helper fault. Runs from round 5 onwards will follow round 5's helper changes.
 
-Round 5 reruns: integrator fills in
+Reruns on the round 5 and round 6 helpers, every still and strip looked at by the integrator (2026-11-20):
 
-The integrator must inspect every still and strip and fill both REPORT.md files' “What it
-shows”, “Looked at by” and acceptance columns before closure.
+- `uat/evidence/R-19-rabakz-phone-polish/f11-round5` (21/21, round 5 helpers).
+- `uat/evidence/T-10-tutorial/f11-round16` (9/9, commit `3265e074`, round 6 helpers). Only phone 1's
+  Ready retries (2 presses at each of the three Ready steps), which is T-19; every other press landed first time;
+  no click timeouts or zero-press flags. Round 15 failed on a 279 s step under heavy load (limit 260 s), not a helper fault.
+- `uat/evidence/K-10-selected-card/f11-round3` (4/4, commit `01fbc40a`). Rounds 1 and 2 failed before any
+  check: the phone now goes fullscreen when a game starts (`apps/web/src/phone-fullscreen.ts`) and Chromium
+  refuses to resize a fullscreen window; the script now leaves fullscreen before each resize. No retries.
+
+The integrator inspected every still and strip and filled the REPORT.md columns of T-10 f11-round16 and K-10 f11-round3.
 
 ## Round 5
 
