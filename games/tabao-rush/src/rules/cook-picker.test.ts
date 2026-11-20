@@ -85,10 +85,15 @@ it('TR-064 a join after Ready is a mid-game join even before the first cooking t
 });
 
 it('CTRL-002 bot badge supplies its own accessible label; human badge keeps the seat default', () => {
-  const state = tabaoRush.init(42, players(2).map((p,i) => ({ ...p, name:i ? 'Bot 2' : 'Cook 1' })), {}, EMPTY_SETUP);
+  const base = tabaoRush.init(42, players(2).map((p,i) => ({ ...p, name:i ? 'Bot' : 'Cook 1' })), {}, EMPTY_SETUP);
+  const state = { ...base, players: base.players.map((p,i) => i ? { ...p, bot: true } : p) };
   const grid = tabaoRush.controllerLayout(state,'p1').controls.find(c => c.kind === 'grid');
   if (grid?.kind !== 'grid') throw new Error('Missing cook grid');
   expect(grid.cells[0]?.badge?.label).toBeUndefined();
   expect(grid.cells[1]?.badge?.label).toBe('Bot 2');
+  const named = tabaoRush.init(42, players(2).map((p,i) => ({ ...p, name:i ? 'Bot 2' : 'Cook 1' })), {}, EMPTY_SETUP);
+  const human = tabaoRush.controllerLayout(named,'p1').controls.find(c => c.kind === 'grid');
+  if (human?.kind !== 'grid') throw new Error('Missing cook grid');
+  expect(human.cells[1]?.badge?.label).toBeUndefined();
   expect(checkLayout(tabaoRush.controllerLayout(state,'p1'))).toEqual([]);
 });
