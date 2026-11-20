@@ -111,4 +111,4 @@ export {
   jsonSize,
   utf8Length,
 } from './json';
-export type { BenchmarkScene, GamePresentation } from './presentation';
+export type { BenchmarkScene, ContentBounds, ContentBoundsProps, ContentBox, GamePresentation } from './presentation';

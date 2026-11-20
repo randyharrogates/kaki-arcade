@@ -15,3 +15,18 @@ export interface GamePresentation<Target, Assets> {
    * Omit for scenes whose already prepared resources are captured by their closure. */
   loadBenchmarkAssets?(detail: 'full' | 'half'): Promise<Assets>;
 }
+
+/** PLAT-034 (C-33): a box of game content in TV board coordinates, the tv.width × tv.height
+ * design space before the shell's fit scale and letterbox offset. */
+export interface ContentBox { readonly x: number; readonly y: number; readonly width: number; readonly height: number }
+/** Where the game's visible content is now. Synchronous, read-only and cheap: the shell calls
+ * it at most once per settled screen or viewport change, never per frame. The game leaves out
+ * hidden, inert and outgoing (fading-out) content itself. */
+export type ContentBounds = () => readonly ContentBox[];
+/** Passed by the shell to every host screen, component or mounted. A screen registers its
+ * provider once its content can be measured, registers again whenever its layout changes in a
+ * way the shell should re-measure, and passes null to withdraw it. A screen that never
+ * registers gets the shell's compact fallback. */
+export interface ContentBoundsProps {
+  contentBounds?: ((provider: ContentBounds | null) => void) | undefined;
+}

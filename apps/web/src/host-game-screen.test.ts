@@ -19,6 +19,7 @@ it('TR-064 PERF-001 changing MountedScreen props keeps its root attached', () =>
   const render = (view: unknown) => {
     hooks.index = 0;
     const node = HostGameScreen({ Screen, view: view as never, width: 1920, height: 1080 });
+    expect((node.props as ScreenProps).contentBounds).toBeTypeOf('function');
     const tree = (node.type as (props: ScreenProps) => VNode)(node.props as ScreenProps);
     const preparation = (tree.props as { children: VNode[] }).children[0];
     return preparation?.ref as (element: HTMLDivElement | null) => void;
@@ -32,4 +33,11 @@ it('TR-064 PERF-001 changing MountedScreen props keeps its root attached', () =>
   next(element as unknown as HTMLDivElement);
   next(null);
   expect(element.appendChild).toHaveBeenCalledExactlyOnceWith(root);
+});
+
+it('PLAT-034 component screens receive a provider registration callback', () => {
+  const Screen = () => null;
+  const node = HostGameScreen({ Screen, view: {} as never, width: 1920, height: 1080 });
+  expect(node.type).toBe(Screen);
+  expect((node.props as ScreenProps).contentBounds).toBeTypeOf('function');
 });

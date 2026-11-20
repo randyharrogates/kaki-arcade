@@ -1,8 +1,8 @@
 /** PLAT-034: first free corner, with compact fallback (D-315). */
 import { useEffect, useLayoutEffect, useRef, useState, useMemo } from 'preact/hooks';
 import { adaptiveCorner } from './room-code-layout';
-import { duration, reducedMotion } from '@kaki/ui';
-import { measureContent } from './room-code-measure';
+import { duration, reducedMotion, tv } from '@kaki/ui';
+import { measureContent, subscribeContentBounds } from './room-code-measure';
 import { selectRoomCode, subscribeRoomCode } from './room-code-state';
 import type { sessionDisplayStore } from './session-display';
 import './room-code.css';
@@ -27,8 +27,9 @@ export function RoomCode({ displays, codeGroups, joinLink, playing }: { displays
   }, [playing, display.gameId]);
   useEffect(() => {
     const resize = () => { setSize(value => value + 1); };
-    window.addEventListener('resize', resize); window.addEventListener('kaki-host-screen-ready', resize);
-    return () => { window.removeEventListener('resize', resize); window.removeEventListener('kaki-host-screen-ready', resize); };
+    window.addEventListener('resize', resize);
+    const unsubscribe = subscribeContentBounds(resize);
+    return () => { window.removeEventListener('resize', resize); unsubscribe(); };
   }, []);
   useLayoutEffect(() => {
     if (!playing || !display.hasScreen) return;
@@ -38,7 +39,8 @@ export function RoomCode({ displays, codeGroups, joinLink, playing }: { displays
     measuredScreen.current = key;
     // One settled measurement per screen/viewport change, never on publication/frame.
     const timer = window.setTimeout(() => {
-      const next = adaptiveCorner(measureContent(displays.get()?.gameId ?? ''));
+      const boxes = measureContent();
+      const next = adaptiveCorner(boxes ?? [{ x: 0, y: 0, width: tv.width, height: tv.height }]);
       setFallback('fallback' in next && next.fallback);
       setPlacement(old => old?.corner === next.corner && old.compact === next.compact ? old : next);
     }, delay);

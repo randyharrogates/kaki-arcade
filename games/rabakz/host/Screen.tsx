@@ -1,6 +1,8 @@
+import type { ContentBoundsProps } from '@kaki/platform';
+import { measureContentBounds } from './content-bounds';
 import type { Sound } from '@kaki/platform';
 import { cuesFor, scheduleCue } from './sound';
-import { useContext, useLayoutEffect, useRef, useState } from 'preact/hooks';
+import { useContext, useLayoutEffect, useRef, useState, useMemo } from 'preact/hooks';
 import { createContext } from 'preact';
 import type { ComponentChildren } from 'preact';
 import { crossfade, motionGeometry, countUpAt, countUpDuration, GHOST_OPACITY, STAGGER_MS, duration, exitDuration, easing, reducedMotion, SEAT_NUMERAL, SHAPE_STROKE, space } from '@kaki/ui';
@@ -276,7 +278,7 @@ export function loadScreenFonts(fonts: { ready: Promise<unknown>; load: (name: s
   }).catch(() => { /* Keep the current fallback fit when a face cannot load. */ });
 }
 
-export function RabakzScreen({ view, width, height, reduced = reducedMotion(), slow = 1, frozenAt, sound, soundHistory }: {
+export function RabakzScreen({ view, width, height, reduced = reducedMotion(), slow = 1, frozenAt, sound, soundHistory, contentBounds }: ContentBoundsProps & {
   view: RabakzPublicView; width: number; height: number; sound?: Sound | undefined; soundHistory?: { previous: unknown } | undefined; reduced?: boolean; slow?: number; frozenAt?: number | undefined;
 }) {
   const previousSoundView = useRef<RabakzPublicView | null>(null);
@@ -319,6 +321,11 @@ export function RabakzScreen({ view, width, height, reduced = reducedMotion(), s
   const board = results ? scoreboardModel(view) : undefined;
   const final = view.phase === 'final';
   const card = finalCardModel(view);
+  const boundsIdentity = useMemo(() => model && layoutIdentity(model), [model?.picture, model?.fit.boxes, model?.fit.fontSize, model?.fit.options]);
+  useLayoutEffect(() => {
+    contentBounds?.(() => viewport.current ? measureContentBounds(viewport.current, innerWidth, innerHeight) : []);
+    return () => { contentBounds?.(null); };
+  }, [contentBounds, view.phase, model?.questionId, boundsIdentity, fontEpoch]);
   if (!model && !results && !final) return null;
   return <div ref={viewport} class="rz-viewport" data-theme="rabakz" style={viewportStyle(width, height)}>
     <div class="rz-artboard" style={inlineStyle({ transform: `translate(-50%, -50%) scale(${String(screenScale(width, height))})` })}>
