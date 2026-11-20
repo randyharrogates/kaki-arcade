@@ -19,3 +19,13 @@ describe('production atlas publication (PP-030, PP-031)', () => {
     expect(() => { publishAtlases(source('../outside.webp'), 'assets/manifest.json', () => new Uint8Array(), vi.fn()); }).toThrow('Invalid atlas');
   });
 });
+
+it('PLAT-036 publishes both hashed music codecs beside the production manifest', () => {
+  const emit = vi.fn<(fileName: string, source: Uint8Array) => void>();
+  publishAtlases(JSON.stringify({ atlases: [], music: { A: {
+    webm: { file: 'music-a.123.webm' }, m4a: { file: 'music-a.456.m4a' },
+  } } }), 'assets/manifest.json', () => new Uint8Array([1]), emit);
+  expect(emit.mock.calls.map(call => call[0])).toEqual(['assets/music-a.123.webm', 'assets/music-a.456.m4a']);
+  expect(() => { publishAtlases(JSON.stringify({ atlases: [], music: { A: { webm: { file: '../outside.webm' } } } }),
+    'assets/manifest.json', () => new Uint8Array(), emit); }).toThrow('Invalid atlas');
+});

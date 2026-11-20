@@ -10,12 +10,18 @@ export default async function music(h) {
     localStorage.setItem('kaki.sound.levels', JSON.stringify({ effects: 70, music: 55 }));
   });
   await h.createRoom();
+  const locked = await h.host.evaluate(() => {
+    const hook = (/** @type {{ __kakiMusic: () => {track: string | null, unlocked: boolean} }} */ (/** @type {unknown} */ (window))).__kakiMusic;
+    return hook();
+  });
+  assert.equal(locked.track, null, 'No music before the TV sound unlock');
+  assert.equal(locked.unlocked, false);
   await h.host.keyboard.press('KeyA'); // C-24: trusted TV gesture, independent of phone input.
   const { page: phone } = await h.joinPhone('Music');
   /** @type {{label: string, track: string | null, requested: string | null, paused: boolean, unlocked: boolean}[]} */
   const records = [];
   const read = () => h.host.evaluate(() => {
-    const hook = /** @type {(() => {track: string | null, requested: string | null, paused: boolean, unlocked: boolean}) | undefined} */ (Reflect.get(window, '__kakiMusic'));
+    const hook = (/** @type {{ __kakiMusic?: () => {track: string | null, requested: string | null, paused: boolean, unlocked: boolean} }} */ (/** @type {unknown} */ (window))).__kakiMusic;
     if (!hook) throw Error('Missing development music hook');
     return hook();
   });
@@ -30,49 +36,76 @@ export default async function music(h) {
     }
     assert.fail(`${label}: ${JSON.stringify(await read())}`);
   };
+  /** @param {import('playwright').Locator} locator */
+  const unique = async locator => {
+    for (let i = 0; i < 100 && await locator.count() !== 1; i++) await h.host.waitForTimeout(50);
+    assert.equal(await locator.count(), 1, 'Crossfade left exactly one control');
+  };
+  /** @param {import('playwright').Page} page @param {string} name */
+  const press = async (page, name) => { const button = page.getByRole('button', { name, exact: true }); await unique(button); await button.click(); };
   /** @param {string} game */
   const start = async game => {
     for (let i = 0; i < 3 && !await h.host.locator(`[data-game="${game}"][data-focused="true"]`).count(); i++) {
-      await phone.getByRole('button', { name: 'Next', exact: true }).click();
+      const next = phone.getByRole('button', { name: 'Next', exact: true });
+      await unique(next); await next.click();
       await h.host.waitForTimeout(300);
     }
-    await h.host.locator(`[data-game="${game}"][data-focused="true"]`).waitFor();
-    await phone.getByRole('button', { name: 'Select', exact: true }).click();
-    await h.host.locator(`[data-game="${game}"][data-expanded="true"]`).waitFor();
-    await phone.getByRole('button', { name: 'Start', exact: true }).click();
+    const focused = h.host.locator(`[data-game="${game}"][data-focused="true"]`);
+    await unique(focused); await focused.waitFor();
+    await press(phone, 'Select');
+    const expanded = h.host.locator(`[data-game="${game}"][data-expanded="true"]`);
+    await unique(expanded); await expanded.waitFor();
+    await press(phone, 'Start');
+  };
+  // Use the real clock throughout: Web Animations and audio do not follow a paused
+  // Playwright clock. Bounded state polling below also lets transport/render work run.
+  const results = async () => {
+    const continued = phone.getByRole('button', { name: 'Continue', exact: true });
+    await phone.getByRole('heading', { name: 'Results', exact: true }).waitFor();
+    if (await continued.count()) await press(phone, 'Continue');
+    await phone.getByRole('button', { name: 'Play again', exact: true }).waitFor();
   };
   const quit = async () => {
     await h.host.keyboard.press('Escape');
     await h.host.getByRole('dialog', { name: 'Paused' }).waitFor();
-    await h.host.getByRole('button', { name: 'Quit', exact: true }).click();
-    // Quit enters results. Return to the picker using the TV's results control.
-    await phone.getByRole('button', { name: 'Back to games', exact: true }).click();
+    await press(h.host, 'Quit');
+    await results();
+    // Quit enters results; the phone leader returns to the picker.
+    await press(phone, 'Back to game picker');
     await h.host.getByRole('main', { name: 'Game picker' }).waitFor();
   };
-  await record('01-lobby-A', 'music-a-kopitiam');
-  await phone.getByRole('button', { name: 'Pick a game', exact: true }).click();
+  await h.step('Lobby plays A after TV unlock', () => record('01-lobby-A', 'music-a-kopitiam'));
+  await press(phone, 'Pick a game');
   await start('rabakz');
   await h.host.locator('.rz-host').waitFor();
-  await record('02-rabakz-A', 'music-a-kopitiam');
-  await quit(); await record('03-picker-A', 'music-a-kopitiam');
+  await h.step('Rabakz plays A', () => record('02-rabakz-A', 'music-a-kopitiam'));
+  await h.step('Quit Rabakz returns to menu A', async () => { await quit(); await record('03-picker-A', 'music-a-kopitiam'); });
   await start('peek-poker');
   await h.host.locator('.pp-table').waitFor();
-  await record('04-peek-poker-B', 'music-b-arcade');
+  await h.step('Peek Poker first match plays B', () => record('04-peek-poker-B', 'music-b-arcade'));
   // A real quit ends this match and presents Play again; no game state is injected.
   await h.host.keyboard.press('Escape');
-  await h.host.getByRole('button', { name: 'Quit', exact: true }).click();
-  await phone.getByRole('button', { name: 'Play again', exact: true }).click();
-  await record('05-peek-poker-again-C', 'music-c-gamelan');
+  await press(h.host, 'Quit');
+  await results();
+  await press(phone, 'Play again');
+  await h.step('Play again rotates Peek Poker to C', () => record('05-peek-poker-again-C', 'music-c-gamelan'));
   await quit();
   await start('tabao-rush');
   const ready = phone.getByRole('button', { name: 'Ready', exact: true });
   await ready.waitFor();
   for (let i = 0; i < 10 && await ready.count() && await ready.getAttribute('aria-pressed') !== 'true'; i++) {
-    await ready.click(); await h.host.waitForTimeout(150);
+    await unique(ready); await ready.click(); await h.host.waitForTimeout(150);
   }
   assert.ok(!await ready.count() || await ready.getAttribute('aria-pressed') === 'true', 'Phone acknowledged its own Ready');
   const skip = phone.getByRole('button', { name: 'Skip tutorial', exact: true });
-  if (await skip.count()) await skip.click();
-  await record('06-tabao-rush-B', 'music-b-arcade');
+  await skip.waitFor();
+  await unique(skip); await skip.click();
+  await h.host.waitForFunction(() => {
+    const root = document.querySelector('.tr-tutorial')?.parentElement;
+    const view = (/** @type {{ __trView?: { phase?: string } } | undefined} */ (/** @type {unknown} */ (root)))?.__trView;
+    return view?.phase === 'play';
+  });
+  await h.host.locator('canvas').first().waitFor();
+  await h.step('Tabao Rush first round plays B', () => record('06-tabao-rush-B', 'music-b-arcade'));
   await writeFile(join(h.evidence, 'music-tracks.json'), JSON.stringify(records, null, 2) + '\n');
 }

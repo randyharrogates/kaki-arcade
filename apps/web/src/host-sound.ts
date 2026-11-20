@@ -10,13 +10,14 @@ export function hostSound(target: Window = window) {
   let engine: Sound | undefined;
   let player: ReturnType<typeof createMusicPlayer> | undefined;
   let requested: string | undefined;
+  let paused = false;
   const pending = new Map<string, Promise<void>>();
   const ensure = () => {
     if (!context) {
       context = new AudioContext();
       context.addEventListener('statechange', update);
       engine = createSoundEngine(context, { getItem: () => JSON.stringify(levels), setItem: (_key, value) => storage?.setItem(SOUND_STORAGE_KEY, value) });
-      if (requested) { player = createMusicPlayer(context, engine); player.select(requested); }
+      if (requested) { player = createMusicPlayer(context, engine); player.select(requested); player.pause(paused); }
     }
     return context;
   };
@@ -32,8 +33,7 @@ export function hostSound(target: Window = window) {
   const update = () => {
     if (disposed) return;
     player?.unlock(activated && context?.state === 'running');
-    if (import.meta.env.DEV) Reflect.set(target, '__kakiMusic', () => player?.state() ?? { track: null, requested: requested ?? null, unlocked: false });
-    if (context?.state === 'running') remove();
+    if (activated && context?.state === 'running') remove();
     else {
       target.addEventListener('click', start, options);
       target.addEventListener('keydown', start, options);
@@ -51,9 +51,9 @@ export function hostSound(target: Window = window) {
   target.addEventListener('click', start, options);
   target.addEventListener('keydown', start, options);
   const sound: ObservableSound = {
-      running: () => context?.state === 'running',
+      running: () => activated && context?.state === 'running',
       subscribe: listener => { listeners.add(listener); return () => { listeners.delete(listener); }; },
-      play: (cue, channel) => engine?.play(cue, channel),
+      play: (cue, channel) => { if (activated && context?.state === 'running') engine?.play(cue, channel); },
       getLevel: channel => levels[channel],
       setLevel: (channel, level) => {
         if (!Number.isFinite(level)) return;
@@ -63,11 +63,13 @@ export function hostSound(target: Window = window) {
         if (channel === 'music') player?.levelChanged();
       },
     };
+  if (import.meta.env.DEV) Reflect.set(target, '__kakiMusic', () => player?.state() ?? { track: null, requested: requested ?? null, paused, unlocked: false });
   return {
     sound,
     selectMusic(id?: string) { requested = id; if (context && engine && id && !player) player = createMusicPlayer(context, engine); player?.select(id); player?.unlock(activated && context?.state === 'running'); },
-    pauseMusic(paused: boolean) { player?.pause(paused); },
+    pauseMusic(value: boolean) { paused = value; player?.pause(value); },
     async preloadMusic(ids: readonly string[]) {
+      if (disposed) return;
       await Promise.all(ids.map(id => {
         let task = pending.get(id);
         if (!task) {
@@ -75,6 +77,7 @@ export function hostSound(target: Window = window) {
             try {
               const audio = ensure();
               if (!player && engine) player = createMusicPlayer(audio, engine);
+              player?.pause(paused);
               player?.select(requested); player?.unlock(activated && audio.state === 'running');
               const manifestURL = new URL('../../../assets/dist/manifest.json', import.meta.url);
               const response = await fetch(manifestURL);
@@ -87,7 +90,11 @@ export function hostSound(target: Window = window) {
               if (!responseAudio.ok) throw new Error('Music track unavailable');
               const buffer = await audio.decodeAudioData(await responseAudio.arrayBuffer());
               if (!disposed) player?.supply(id, buffer);
-            } catch (error) { console.warn(`Music ${id} unavailable; continuing silently`, error); }
+            } catch (error) {
+              // A failed optional track must be diagnosable without blocking Start (PLAT-036).
+              // eslint-disable-next-line no-console
+              console.warn(`Music ${id} unavailable; continuing silently`, error);
+            }
           })();
           pending.set(id, task);
         }

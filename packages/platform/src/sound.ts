@@ -125,7 +125,7 @@ export function createMusicPlayer(context: MusicContext, sound: Sound) {
       voices.clear(); current = undefined;
       return;
     }
-    const id = enabled && sound.getLevel('music') > 0 ? desired : undefined;
+    const id = desired;
     if (id === current?.id) return;
     const buffer = id ? buffers.get(id) : undefined;
     const now = context.currentTime;

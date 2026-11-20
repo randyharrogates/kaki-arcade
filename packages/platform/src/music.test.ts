@@ -33,3 +33,24 @@ it('D-314 rotates in order per game and retains the next track through the room 
   expect(rotateMusic(rotated.indices, { ...game, id: 'two' }).track).toBe('B');
   expect(rotateMusic(rotated.indices, game).track).toBe('B');
 });
+
+it('PLAT-036 schedules native equal-power curves and releases outgoing and disposed loops', () => {
+  const f = musicFixture();
+  const curves = vi.fn();
+  const createGain = f.context.createGain.bind(f.context);
+  f.context.createGain = () => Object.assign(createGain(), { gain: {
+    value: 1, setValueAtTime: vi.fn(), setTargetAtTime: vi.fn(), exponentialRampToValueAtTime: vi.fn(),
+    cancelScheduledValues: vi.fn(), setValueCurveAtTime: curves,
+  } });
+  f.player.unlock(true); f.player.select('A');
+  f.context.currentTime += 2; f.player.select('B');
+  const incoming = curves.mock.calls[2]?.[0] as Float32Array;
+  const outgoing = curves.mock.calls[1]?.[0] as Float32Array;
+  expect(incoming[0]).toBe(0); expect(incoming[64]).toBe(1);
+  expect(outgoing[0]).toBe(1); expect(outgoing[64]).toBeCloseTo(0);
+  for (let i = 0; i < 65; i++) expect((incoming[i] ?? 0) ** 2 + (outgoing[i] ?? 0) ** 2).toBeCloseTo(1, 6);
+  expect(curves.mock.calls[1]?.slice(1)).toEqual([12, 1]);
+  const ended = f.sources[0]?.addEventListener.mock.calls[0]?.[1] as (() => void);
+  ended(); expect(f.sources[0]?.disconnect).toHaveBeenCalled();
+  f.player.dispose(); expect(f.sources[1]?.stop).toHaveBeenCalledWith(12);
+});
