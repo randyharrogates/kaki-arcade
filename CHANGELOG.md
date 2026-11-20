@@ -2,6 +2,12 @@
 
 Newest first. One entry per closed slice, naming the requirement IDs.
 
+## 2026-11-20 — R-13: Rabakz picture questions
+- RZ-002, RZ-024, RZ-025: 74 real, credited, freely licensed photographs (38 easy, 26 medium, 10 hard); the TV shows the picture beside the question and the credit only from the reveal on, in full on /credits (D-320).
+- RZ-015: a match includes at least two picture questions when two fresh ones remain, never question 1 and never side by side, at seeded slots; recently seen pictures are not forced back in (D-320).
+- Randy's Singapore spot-check (RZ-021) is still open.
+- Merged without its own UAT (D-318): `uat/slices/R-13-picture-questions.mjs` goes in the batch.
+
 ## 2026-11-20 — T-19: first Ready on the cook picker
 - CTRL-006: the leader's first Ready tap was dropped because the phone showed game controls while the host was still preparing; controls now appear only once the room is playing, so every press lands first time. T-09's picture gate is kept.
 - Merged without its own UAT (D-318): the T-10 press counts in the batch must show every phone's first Ready landing.
