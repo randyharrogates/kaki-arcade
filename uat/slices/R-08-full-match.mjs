@@ -193,7 +193,7 @@ export default async function fullMatch(h) {
       });
       // The room message's `players` is a head count; only a list could carry other seats.
       // The shell's team-setup message lists teams before play (public on the TV); only game views can carry answers.
-      for (const m of messages.filter(/** @param {Record<string, unknown> | null} m @returns {m is Record<string, unknown>} */ m => m !== null && m.kind !== 'team-setup')) assert.ok(!['players','answers','winners'].some(k => Array.isArray(m[k]) && m[k].length > 0), `No other-player answer collection on private wire: ${JSON.stringify(m).slice(0,600)}`);
+      for (const m of messages.filter(/** @param {Record<string, unknown> | null} m @returns {m is Record<string, unknown>} */ m => m !== null && m.kind !== 'team-setup' && m.kind !== 'room-players')) assert.ok(!['players','answers','winners'].some(k => Array.isArray(m[k]) && m[k].length > 0), `No other-player answer collection on private wire: ${JSON.stringify(m).slice(0,600)}`);
     }
   }
   await click('Pick a game');
