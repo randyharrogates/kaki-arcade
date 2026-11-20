@@ -2,6 +2,12 @@
 
 Newest first. One entry per closed slice, naming the requirement IDs.
 
+## 2026-11-20 — T-17: Wok Kaki level 1, end to end
+- TR-051, TR-056: catalogue level 1 is the real round for 1 to 8 cooks; mid-round joiners watch until the next round and Play again seats them.
+- TR-040 (part): level 1 introduces chicken rice only; its drinks station and cup rack are plain counters and a third chop board replaces the kopi crate (D-323).
+- PERF-001, PERF-010, PERF-024: an eight-phone console perf scenario and texture-memory report; runs are in the D-318 batch.
+- The TV still draws the placeholder kitchen rather than the baked background (D-323).
+
 ## 2026-11-20 — R-13: Rabakz picture questions
 - RZ-002, RZ-024, RZ-025: 74 real, credited, freely licensed photographs (38 easy, 26 medium, 10 hard); the TV shows the picture beside the question and the credit only from the reveal on, in full on /credits (D-320).
 - RZ-015: a match includes at least two picture questions when two fresh ones remain, never question 1 and never side by side, at seeded slots; recently seen pictures are not forced back in (D-320).
