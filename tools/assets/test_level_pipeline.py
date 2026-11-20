@@ -28,6 +28,8 @@ class LevelPipelineTests(unittest.TestCase):
             def changed(path):
                 return path.read_bytes()+b' ' if path.name.endswith('.json') else path.read_bytes()
             self.assertNotEqual(before, P.render_job(job, source, read_bytes=changed)[3])
+            changed_args = dict(job, args=job['args'] + ['--test-stamp'])
+            self.assertNotEqual(before, P.render_job(changed_args, source)[3])
             self.assertNotIn('pipeline.json', job['inputs'])
             for filename in ('levels.py', 'kalib.py', 'station_geometry.py'):
                 def edited(path):

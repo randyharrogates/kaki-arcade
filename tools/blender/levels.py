@@ -34,6 +34,18 @@ def baked_body(kind):
     return body_kind(kind) in G.FIXTURES and G.metadata(body_kind(kind))['staticBody']
 
 
+def bake_geometry(kind):
+    """TR-050: keep A-05 fixture bodies, omitting consumable plates in bakes."""
+    import station_geometry as G
+    kind = body_kind(kind)
+    parts = G.geometry(kind)
+    # These fixtures use balls only for plates; rack uprights and counter
+    # boxes remain byte-for-byte the shared station geometry's metadata.
+    if kind in ('plating', 'dish-rack', 'return-counter'):
+        return [part for part in parts if part['shape'] != 'ball']
+    return parts
+
+
 def body_top(kind):
     import station_geometry as G
     return max(p['at'][2] + p['size'][2] / (2 if p['shape'] == 'box' else 1)
@@ -149,8 +161,9 @@ def build(level, look, out):
     floor = material('#EFEAE2' if level['venue'] == 'kopitiam' else '#E6DCC3',
                      'tile' if look == 'tile' else 'terrazzo')
     w, h = level['width'], level['height']
-    # Quiet grain backdrop continues behind HUD; no kitchen fixtures enter that band.
-    K.rbox(None, (0, 0, -.24), (60, 60, .12), material('#EFEAE2'), bevel=0)
+    # Transparent receiver keeps only contact shadows outside the finite slab.
+    K.floor(catcher=True)
+    bpy.context.object.location.z = -.12
     # Finite floor extent leaves HUD clear. World surface is at z=0.
     K.rbox(None, (0, 0, -.06), (w, h, .12), floor, bevel=.015)
     band = golden_band_height() if look == 'golden' else .21
@@ -175,7 +188,7 @@ def build(level, look, out):
             continue
         kind = body_kind(anchor['kind'])
         root = K.new_root(anchor['id'])
-        for part in G.geometry(kind):
+        for part in bake_geometry(kind):
             m = K.mat(G.PALETTE[part['colour']])
             if part['shape'] == 'box':
                 K.rbox(root, part['at'], part['size'], m, bevel=.04)
@@ -186,7 +199,7 @@ def build(level, look, out):
         root.location = (anchor['tile'] % w+.5-w/2, h/2-(anchor['tile']//w+.5), 0)
     K.lights()
     # Blender orthographic scale is frame WIDTH in landscape, hence 1920/120.
-    K.render('background', 1920, 1080, (0, camera(level)['Y0'], 0), 60, 16)
+    K.render('background', 1920, 1080, (0, camera(level)['Y0'], 0), 60, 16, transparent=True)
     write_exports(level, out)
 
 

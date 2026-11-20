@@ -252,6 +252,19 @@ def file_gpu_bytes(folder, files):
     return amount
 
 
+def trim_background(image):
+    """D-331: preserve all nonzero shadow alpha; even bounds make half trim exact."""
+    image = image.convert('RGBA')
+    box = image.getchannel('A').getbbox()
+    if box is None:
+        raise ValueError('background is fully transparent')
+    left, top, right, bottom = box
+    box = (left // 2 * 2, top // 2 * 2,
+           min(image.width, (right + 1) // 2 * 2),
+           min(image.height, (bottom + 1) // 2 * 2))
+    return image.crop(box), list(box[:2])
+
+
 def pack(config, source, output):
     output.mkdir(parents=True, exist_ok=True)
     for stale in output.iterdir():
@@ -276,11 +289,12 @@ def pack(config, source, output):
             with Image.open(source_path(source, folder+'/background.png')) as image:
                 if image.size != (1920, 1080):
                     raise ValueError(f'{name}: background must be 1920 × 1080')
-                image = image.convert('RGB')
+                image, trim = trim_background(image)
                 full = emit(image, output, name+'-full', 'lossy', group.get('quality', 90))
-                half = emit(image.resize((960, 540), Image.Resampling.BOX), output,
+                half = emit(image.convert('RGBa').resize((image.width // 2, image.height // 2),
+                            Image.Resampling.BOX).convert('RGBA'), output,
                             name+'-half', 'lossy', group.get('quality', 90))
-            frame = dict(rect=[0, 0, 1920, 1080], sourceSize=[1920, 1080], trim=[0, 0],
+            frame = dict(rect=[0, 0, image.width, image.height], sourceSize=[1920, 1080], trim=trim,
                          anchor=[0, 0], anchors={}, metadata={})
             atlases.append(dict(id=name, set=name, layer='default', full=full, half=half,
                                 frames={name: frame}, wastedArea=0))

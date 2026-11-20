@@ -59,3 +59,14 @@ class LevelTests(unittest.TestCase):
     def test_golden_front_split(self):
         band = L.golden_band_height()
         self.assertAlmostEqual((L.COUNTER_HEIGHT-band)/band, L.PHI)
+
+    def test_empty_bake_preserves_fixture_structure(self):
+        for kind in G.FIXTURES:
+            original = G.geometry(kind)
+            empty = L.bake_geometry(kind)
+            if kind in ('plating', 'dish-rack', 'return-counter'):
+                plates = [p for p in original if p['shape'] == 'ball']
+                self.assertEqual(len(plates), 3 if kind == 'dish-rack' else 1)
+                self.assertEqual(empty, [p for p in original if p not in plates])
+            else:
+                self.assertEqual(empty, original)
