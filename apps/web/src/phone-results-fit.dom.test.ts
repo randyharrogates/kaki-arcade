@@ -48,6 +48,7 @@ it('PLAT-022 CTRL-005 D-312 Results content and controls fit supported phone vie
     }
     await page.addScriptTag({ type: 'module', content: chunk.code });
     await page.waitForFunction(() => Reflect.get(window, 'resultsReady') === true);
+    const failures: string[] = [];
     for (const [width, height] of [[667, 375], [844, 390], [932, 430], [390, 844]] as const) {
       await page.setViewportSize({ width, height });
       for (const game of ['peek-poker', 'rabakz']) for (const leader of [true, false]) for (const teams of [false, true]) for (const starting of [false, true]) {
@@ -55,23 +56,34 @@ it('PLAT-022 CTRL-005 D-312 Results content and controls fit supported phone vie
           (Reflect.get(window, 'draw') as (game: string, leader: boolean, teams: boolean, starting: boolean) => void)(...args);
         }, [game, leader, teams, starting] as const);
         const context = `${game} ${String(width)}x${String(height)} leader=${String(leader)} teams=${String(teams)} starting=${String(starting)}`;
-        await expect.poll(() => page.locator('.phone-results p').count(), { message: context }).toBe(game === 'peek-poker' ? 4 : 3);
-        await expect.poll(() => page.locator('.phone-page button').allTextContents(), { message: context }).toEqual(leader
-          ? ['Leave', 'Teams offTeams on ✓', ...(starting ? ['Continue'] : ['Play again', 'Back to game picker'])]
-          : ['Leave']);
-        expect(await page.locator('.phone-page button').evaluateAll(nodes => nodes.flatMap(node => {
-          const r = node.getBoundingClientRect();
-          return r.height >= 55 && r.width >= 55 && r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight &&
-            node.scrollWidth <= node.clientWidth && node.scrollHeight <= node.clientHeight ? [] : [node.textContent];
-        })), context).toEqual([]);
-        // Check every ancestor that could clip a control, and all the visible copy.
-        expect(await page.locator('.phone-page, .phone-page > .overlap, .phone-page > .overlap > .incoming, .phone-results-picker, .phone-results, .phone-results > *').evaluateAll(nodes => nodes.flatMap(node => {
-          const r = node.getBoundingClientRect();
-          return r.width > 0 && r.height > 0 && r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight &&
-            node.scrollWidth <= node.clientWidth + 1 && node.scrollHeight <= node.clientHeight + 1 ? [] : [node.getAttribute('class') ?? node.tagName];
-        })), context).toEqual([]);
-        expect(await page.evaluate(() => document.documentElement.scrollHeight <= innerHeight && document.documentElement.scrollWidth <= innerWidth), context).toBe(true);
+        try {
+          await expect.poll(() => page.locator('.phone-results p').count(), { message: context }).toBe(game === 'peek-poker' ? 4 : 3);
+          await expect.poll(() => page.locator('.phone-page button').allTextContents(), { message: context }).toEqual(leader
+            ? ['Leave', 'Teams offTeams on ✓', ...(starting ? ['Continue'] : ['Play again', 'Back to game picker'])]
+            : ['Leave']);
+          expect(await page.locator('.phone-page button').evaluateAll(nodes => nodes.flatMap(node => {
+            const r = node.getBoundingClientRect();
+            return r.height >= 55 && r.width >= 55 && r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight &&
+              node.scrollWidth <= node.clientWidth && node.scrollHeight <= node.clientHeight ? [] : [node.textContent];
+          })), context).toEqual([]);
+          // Check every ancestor that could clip a control, and all the visible copy.
+          // A display heading has line-height 1 and visible font ink overflow. Its
+          // scrollHeight can exceed its line box without clipping; ancestors still
+          // enforce containment, including any ink that reaches a clipping edge.
+          expect(await page.locator('.phone-page, .phone-page > .overlap, .phone-page > .overlap > .incoming, .phone-results-picker, .phone-results, .phone-results > *').evaluateAll(nodes => nodes.flatMap(node => {
+            const r = node.getBoundingClientRect();
+            return r.width > 0 && r.height > 0 && r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight &&
+              node.scrollWidth <= node.clientWidth + 1 &&
+              (node.tagName === 'H2' && getComputedStyle(node).overflowY === 'visible' || node.scrollHeight <= node.clientHeight + 1) ? [] :
+              [{ element: node.getAttribute('class') ?? node.tagName, top: r.top, bottom: r.bottom,
+                height: r.height, scrollHeight: node.scrollHeight, clientHeight: node.clientHeight }];
+          })), context).toEqual([]);
+          expect(await page.evaluate(() => document.documentElement.scrollHeight <= innerHeight && document.documentElement.scrollWidth <= innerWidth), context).toBe(true);
+        } catch (error) {
+          failures.push(`${context}: ${error instanceof Error ? error.message : String(error)}`);
+        }
       }
     }
+    expect(failures, failures.join('\n\n')).toEqual([]);
   } finally { await browser.close(); }
 }, 120000);
