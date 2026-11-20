@@ -134,8 +134,14 @@ it('PLAT-034 production chip stays inside TV safe margins in the DOM at both siz
     await page.evaluate(() => { (Reflect.get(window, 'setChipState') as (state: object) => void)({ waiting: { message: 'Waiting' } }); });
     await page.waitForTimeout(300);
     expect(await page.locator('.room-code-chip').count()).toBe(0);
+    // Production ends waiting by publishing nulls, not by removing it: the chip must come back.
+    await page.evaluate(() => { (Reflect.get(window, 'setChipState') as (state: object) => void)({ waiting: { message: null, countdown: null } }); });
+    await active.waitFor();
+    await page.evaluate(() => { (Reflect.get(window, 'setChipState') as (state: object) => void)({ waiting: { message: null, countdown: 3 } }); });
+    await page.waitForTimeout(300);
+    expect(await page.locator('.room-code-chip').count()).toBe(0);
     await page.emulateMedia({ reducedMotion: 'reduce' });
-    await page.evaluate(() => { (Reflect.get(window, 'setChipState') as (state: object) => void)({}); });
+    await page.evaluate(() => { (Reflect.get(window, 'setChipState') as (state: object) => void)({ waiting: { message: null, countdown: null } }); });
     await active.waitFor();
     expect(await active.evaluate(el => el.getAnimations().length)).toBe(0);
   } finally { await browser.close(); }
