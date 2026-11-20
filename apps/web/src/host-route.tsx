@@ -1,3 +1,4 @@
+import { RoomCode } from './room-code';
 import { RejoinNotice } from './rejoin-notice';
 import { SoundHint } from './sound-hint';
 import { preloadShellPictures } from './shell-images';
@@ -187,7 +188,7 @@ export function HostLobby() {
     <div class="announcements" aria-live="polite" aria-atomic="true">{announcement.current}</div>
     <ol class="seats" data-wrap={view.seats.some(seat => seat.connection === 'Scan to join' || seat.connection === 'Seat held')} aria-label="Player seats">{view.seats.map((seat, index) => <Seat key={seat.number} localSeat={room.players.find(isLocalSeat)?.seat} seat={seat} remove={() => { host.current?.removePlayer(seat.number); }} index={changedSeats > 1 ? index : 0}/>)}</ol>
   </main>;
-  return <><RejoinNotice notice={rejoinNotice}/><SessionSurface sound={audio.sound} displays={displays} room={room} picker={picker} lobby={lobby} teamSetup={teamSetup} localDevice={localDevice} command={(action, value) => { host.current?.keyboard(action, value); }}
+  return <><RoomCode displays={displays} codeGroups={view.codeGroups} joinLink={view.joinLink} playing={room.phase === 'playing' || room.phase === 'paused'}/><RejoinNotice notice={rejoinNotice}/><SessionSurface sound={audio.sound} displays={displays} room={room} picker={picker} lobby={lobby} teamSetup={teamSetup} localDevice={localDevice} command={(action, value) => { host.current?.keyboard(action, value); }}
     startTeams={() => { host.current?.keyboard('teams-start'); }}
     back={() => { host.current?.returnToPicker(); }} again={() => { host.current?.playAgain(); }} continued={() => { host.current?.continueResults(); }}/>
     <SessionPausePanel displays={displays} codeGroups={view.codeGroups} joinLink={view.joinLink} sound={audio.sound} paused={room.phase === 'paused'} resume={() => { host.current?.keyboard('resume'); }} quit={() => { host.current?.keyboard('quit'); }}/></>;
