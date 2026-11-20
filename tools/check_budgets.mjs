@@ -54,6 +54,8 @@ export function deployBundleSize(output) {
   const musicFiles = new Set();
   /** @type {Set<string>} */
   const menuFiles = new Set();
+  /** @type {Set<string>} */
+  const photographFiles = new Set();
   let raw = 0; let gzip = 0;
   for (const file of files) {
     if (/\.map$|\.tsbuildinfo$/.test(file)) throw new Error(`Non-deployable build output: ${file}`);
@@ -90,17 +92,35 @@ export function deployBundleSize(output) {
         }
       }
     }
+    if (file === 'assets/rabakz-pictures.json') {
+      const parsed = /** @type {unknown} */ (JSON.parse(text));
+      if (!parsed || typeof parsed !== 'object' || !('pictures' in parsed) || !Array.isArray(parsed.pictures)) throw new Error('Missing or invalid Rabakz photograph manifest');
+      for (const picture of /** @type {unknown[]} */ (parsed.pictures)) {
+        if (!picture || typeof picture !== 'object' || !('file' in picture) || typeof picture.file !== 'string' || !/^[\w./-]+\.(?:png|jpe?g)$/.test(picture.file) || !('bytes' in picture) || !Number.isSafeInteger(picture.bytes)) throw new Error('Missing or invalid Rabakz photograph');
+        const target = resolve(output, picture.file);
+        const path = relative(resolve(output), target);
+        if (path.startsWith('..') || isAbsolute(path) || !existsSync(target) || !files.includes(path) || readFileSync(target).length !== picture.bytes) throw new Error(`Missing or invalid Rabakz photograph: ${picture.file}`);
+        photographFiles.add(path);
+      }
+    }
     // The filter list, not one word of it: quiz answers can match a single entry (a "69" answer did).
     const quoted = words.filter(word => ['"', "'", '`'].some(quote => text.includes(quote + word + quote)));
     if (text.includes('RUDE_WORDS') || quoted.length >= 3) throw new Error(`Server code filter shipped: ${file}`);
     raw += bytes.length; gzip += gzipSync(bytes).length;
   }
-  // PERF-023/024 retain all round codecs and atlases in deployment. PERF-022
-  // charges only one menu-A codec, conservatively using the larger transfer.
+  // PERF-023/024 retain all round codecs and atlases in deployment. PERF-022 covers the shell:
+  // manifest-named atlases, round music and manifest-named Rabakz photos (RZ-020) are prepared on
+  // demand for a round, while one menu-A codec is charged, conservatively at the larger transfer.
+  // Unrelated public assets and the manifests still count against the shell budget.
   const roundFiles = new Set([...atlasFiles, ...musicFiles]);
   const roundGzip = [...roundFiles].reduce((sum, file) => sum + gzipSync(readFileSync(resolve(output, file))).length, 0);
   const menuGzip = Math.max(0, ...[...menuFiles].map(file => gzipSync(readFileSync(resolve(output, file))).length));
-  return { raw, gzip, shellGzip: gzip - roundGzip + menuGzip, menuGzip, files };
+  const photographs = { files: photographFiles.size, raw: 0, gzip: 0 };
+  for (const file of photographFiles) {
+    const bytes = readFileSync(resolve(output, file));
+    photographs.raw += bytes.length; photographs.gzip += gzipSync(bytes).length;
+  }
+  return { raw, gzip, shellGzip: gzip - roundGzip - photographs.gzip + menuGzip, menuGzip, files, photographs };
 }
 /** PERF-020: decimal KB, as transferred. @param {number} gzip */
 export function withinControllerBudget(gzip) { return gzip <= 300_000; }
@@ -169,9 +189,10 @@ export function checkHostBundle() {
   console.log(`PERF-020 controller (shared entry): ${String(controller.raw)} bytes raw, ${String(controller.gzip)} bytes gzip / 300000`);
   if (!withinControllerBudget(controller.gzip)) throw new Error('PERF-020 controller transfer budget exceeded');
   const deployed = deployBundleSize(output);
-  console.log(`Deployment total (including round atlases and music): ${String(deployed.raw)} bytes raw, ${String(deployed.gzip)} bytes gzip`);
-  console.log(`PERF-022 deploy shell (one menu music encoding): ${String(deployed.shellGzip)} bytes gzip / 1500000`);
+  console.log(`Deployment total (including round atlases, music and photographs): ${String(deployed.raw)} bytes raw, ${String(deployed.gzip)} bytes gzip`);
+  console.log(`PERF-022 deploy shell (one menu music encoding; round atlases, round music and photographs excluded): ${String(deployed.shellGzip)} bytes gzip / 1500000`);
   console.log(`PERF-022 shell without music: ${String(deployed.shellGzip - deployed.menuGzip)} bytes gzip`);
+  console.log(`Rabakz round photographs (RZ-020, per match): ${String(deployed.photographs.files)} files, ${String(deployed.photographs.raw)} bytes raw, ${String(deployed.photographs.gzip)} gzip`);
   if (!withinHostBudget(deployed.shellGzip)) throw new Error('PERF-022 host transfer budget exceeded');
 }
 

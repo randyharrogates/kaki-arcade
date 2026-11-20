@@ -247,3 +247,27 @@ it.each(['webm', 'm4a'])('PERF-022 charges A once at its larger %s encoding, ret
     expect(withinHostBudget(size.shellGzip)).toBe(false);
   } finally { rmSync(output, { recursive: true, force: true }); }
 });
+
+it('excludes only manifest-named Rabakz photographs, counting the manifest and unnamed images (RZ-020, PERF-022)', () => {
+  const output = mkdtempSync(join(tmpdir(), 'kaki-photo-budget-'));
+  try {
+    mkdirSync(join(output, 'assets'));
+    const photo = randomBytes(1000);
+    writeFileSync(join(output, 'named.jpg'), photo);
+    writeFileSync(join(output, 'unnamed.png'), photo);
+    const manifest = JSON.stringify({ pictures: [{ file: 'named.jpg', bytes: photo.length }] });
+    writeFileSync(join(output, 'assets/rabakz-pictures.json'), manifest);
+    const size = deployBundleSize(output);
+    expect(size.photographs).toEqual({ files: 1, raw: photo.length, gzip: gzipSync(photo).length });
+    expect(size.shellGzip).toBe(gzipSync(manifest).length + gzipSync(photo).length);
+  } finally { rmSync(output, { recursive: true, force: true }); }
+});
+
+it.each(['missing.jpg', '../outside.jpg', '/outside.jpg'])('rejects missing or escaping Rabakz photograph %s', file => {
+  const output = mkdtempSync(join(tmpdir(), 'kaki-invalid-photo-'));
+  try {
+    mkdirSync(join(output, 'assets'));
+    writeFileSync(join(output, 'assets/rabakz-pictures.json'), JSON.stringify({ pictures: [{ file, bytes: 12 }] }));
+    expect(() => deployBundleSize(output)).toThrow('Missing or invalid Rabakz photograph');
+  } finally { rmSync(output, { recursive: true, force: true }); }
+});

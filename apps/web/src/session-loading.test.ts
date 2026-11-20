@@ -3,7 +3,8 @@ import { expect, it, vi } from 'vitest';
 import { prepareSetup, prepareSession } from './session-loading';
 import { settingsView, reconcileSettings } from './game-setup';
 import { gameMetas, loadGame } from './game-registry';
-import type { SessionTransportEvent } from '@kaki/platform';
+import type { Question } from '@kaki/content-rabakz';
+import type { JsonValue, SessionTransportEvent } from '@kaki/platform';
 import type { LoadedGame } from './session-adapter';
 import type { rabakz } from '@kaki/game-rabakz';
 it('C-16 real Rabakz defaults receive ten seeded questions before init; other modules need no data', async () => {
@@ -14,7 +15,7 @@ it('C-16 real Rabakz defaults receive ten seeded questions before init; other mo
   expect(questions).toHaveLength(10);
   expect((await prepareSession(game, 7)).context.data).toEqual(prepared.context.data);
   const state = game.init(7, [], prepared.settings, prepared.context);
-  expect(game.assets(state)).toEqual([]);
+  expect(game.assets(state)).toHaveLength(2);
   expect(game.publicView(state)).toHaveProperty('correct', null);
   for (const id of ['tabao-rush', 'peek-poker']) {
     const module = await loadGame(id);
@@ -46,7 +47,7 @@ it('validated selection honours Mixed quotas before init', async () => {
   expect(checked.questions.filter(q => q.difficulty === 'easy')).toHaveLength(3);
   expect(checked.questions.filter(q => q.difficulty === 'medium')).toHaveLength(4);
   expect(checked.questions.filter(q => q.difficulty === 'hard')).toHaveLength(3);
-  expect(game.assets(state)).toEqual([]);
+  expect(game.assets(state)).toHaveLength(2);
 });
 
 it('PLAT-025 prepares Rabakz team data/settings with the selected team context', async () => {
@@ -70,6 +71,8 @@ it('RZ-015 seeded selection avoids recent ids, falls back oldest first and never
   const bank = (await import('virtual:rabakz-bank')).default;
   const all = bank.files.flatMap(file => ((JSON.parse(file.text) as { questions?: { id: string }[] }).questions ?? []).map(q => q.id));
   const fallback = (await select(all)).map(q => q.id);
+  // D-320 (amended): the picture minimum takes fresh pictures only, so a fully seen pool
+  // has no picture quota and falls back to the oldest ids first (RZ-015).
   expect(new Set(fallback)).toEqual(new Set(all.slice(0, 10)));
   expect(new Set(fallback).size).toBe(10);
 });
@@ -204,4 +207,14 @@ it('PLAT-006/025 loads setup data for the real sixteen-option form and keeps its
   expect(multi?.kind === 'multi' ? multi.options : []).toHaveLength(16);
   const view = { kind: 'team-setup', revision: 1, screen: 'choice', enabled: false, teamsOffered: true, teamsReason: null, settings, players: [], error: null };
   expect(new TextEncoder().encode(JSON.stringify(view)).byteLength).toBeLessThanOrEqual(4096);
+});
+
+it('RZ-002 assets names exactly the selected match pictures, including late questions', async () => {
+  const { rabakz } = await import('@kaki/game-rabakz');
+  const { default: bank } = await import('virtual:rabakz-bank');
+  const questions = bank.files.filter(file => file.name !== 'index.json').flatMap(file =>
+    (JSON.parse(file.text) as { questions: Question[] }).questions);
+  const selected = [...questions.filter(q => !q.picture).slice(0, 7), ...questions.filter(q => q.picture).slice(0, 3)];
+  const state = rabakz.init(42, [], { length: 10, difficulty: 'mixed' }, { firstInRoom: false, teams: false, saved: null, data: { 'selected-questions.json': JSON.parse(JSON.stringify(selected)) as JsonValue } });
+  expect(rabakz.assets(state)).toEqual(selected.flatMap(q => q.picture ? [{ key: q.picture.file, kind: 'image' }] : []));
 });

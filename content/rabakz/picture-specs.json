@@ -1,0 +1,1409 @@
+[
+  {
+    "id": "pic-0001",
+    "category": "singapore-places",
+    "prompt": "Which Singapore landmark is shown?",
+    "options": [
+      "Merlion",
+      "Esplanade",
+      "Singapore Flyer",
+      "Marina Bay Sands"
+    ],
+    "answer": "Merlion",
+    "difficulty": "easy",
+    "commons": [
+      "Merlion Singapore statue",
+      "Merlion Singapore"
+    ],
+    "altHint": "A white waterfront sculpture sprays water.",
+    "fileName": "view-0001"
+  },
+  {
+    "id": "pic-0002",
+    "category": "singapore-places",
+    "prompt": "Which Singapore landmark is shown?",
+    "options": [
+      "Marina Bay Sands",
+      "Raffles Hotel",
+      "Fullerton Hotel",
+      "Jewel Changi"
+    ],
+    "answer": "Marina Bay Sands",
+    "difficulty": "easy",
+    "commons": [
+      "Marina Bay Sands",
+      "Marina Bay hotel"
+    ],
+    "altHint": "Three towers support a long rooftop platform.",
+    "fileName": "view-0002"
+  },
+  {
+    "id": "pic-0003",
+    "category": "singapore-places",
+    "prompt": "Which Singapore landmark is shown?",
+    "options": [
+      "Esplanade",
+      "ArtScience Museum",
+      "National Gallery",
+      "Victoria Theatre"
+    ],
+    "answer": "Esplanade",
+    "difficulty": "hard",
+    "commons": [
+      "Esplanade Singapore exterior",
+      "Esplanade Singapore"
+    ],
+    "altHint": "A close-up shows rows of pointed roof shades.",
+    "fileName": "view-0003"
+  },
+  {
+    "id": "pic-0004",
+    "category": "singapore-places",
+    "prompt": "Which Singapore landmark is shown?",
+    "options": [
+      "Singapore Flyer",
+      "Supertree Grove",
+      "Henderson Waves",
+      "Helix Bridge"
+    ],
+    "answer": "Singapore Flyer",
+    "difficulty": "easy",
+    "commons": [
+      "Singapore Flyer wheel",
+      "Singapore Flyer Singapore"
+    ],
+    "altHint": "A large observation wheel stands beside the water.",
+    "fileName": "view-0004"
+  },
+  {
+    "id": "pic-0005",
+    "category": "singapore-places",
+    "prompt": "Which Singapore landmark is shown?",
+    "options": [
+      "Jewel Changi",
+      "Cloud Forest",
+      "Flower Dome",
+      "National Museum"
+    ],
+    "answer": "Jewel Changi",
+    "difficulty": "easy",
+    "commons": [
+      "Jewel Changi Rain Vortex",
+      "Jewel Changi Singapore"
+    ],
+    "altHint": "An indoor waterfall drops through a circular opening.",
+    "fileName": "view-0005"
+  },
+  {
+    "id": "pic-0006",
+    "category": "singapore-places",
+    "prompt": "Which Singapore landmark is shown?",
+    "options": [
+      "Henderson Waves",
+      "Helix Bridge",
+      "Cavenagh Bridge",
+      "Anderson Bridge"
+    ],
+    "answer": "Henderson Waves",
+    "difficulty": "easy",
+    "commons": [
+      "Henderson Waves",
+      "Henderson Waves Singapore"
+    ],
+    "altHint": "A curved wooden walkway crosses above trees.",
+    "fileName": "view-0006"
+  },
+  {
+    "id": "pic-0007",
+    "category": "singapore-places",
+    "prompt": "Which Singapore landmark is shown?",
+    "options": [
+      "Supertree Grove",
+      "Botanic Gardens",
+      "Fort Canning",
+      "East Coast Park"
+    ],
+    "answer": "Supertree Grove",
+    "difficulty": "easy",
+    "commons": [
+      "Supertree Grove Singapore daylight",
+      "Supertree Grove Singapore"
+    ],
+    "altHint": "Tall branching metal structures rise above greenery.",
+    "fileName": "view-0007"
+  },
+  {
+    "id": "pic-0008",
+    "category": "singapore-places",
+    "prompt": "Which Singapore landmark is shown?",
+    "options": [
+      "Helix Bridge",
+      "Henderson Waves",
+      "Cavenagh Bridge",
+      "Elgin Bridge"
+    ],
+    "answer": "Helix Bridge",
+    "difficulty": "easy",
+    "commons": [
+      "Helix Bridge Singapore daylight",
+      "Helix Bridge Singapore"
+    ],
+    "altHint": "A pedestrian bridge has interwoven metal spirals.",
+    "fileName": "view-0008"
+  },
+  {
+    "id": "pic-0009",
+    "category": "singapore-places",
+    "prompt": "Which Singapore landmark is shown?",
+    "options": [
+      "Raffles Hotel",
+      "Fullerton Hotel",
+      "Marina Bay Sands",
+      "Parkroyal Pickering"
+    ],
+    "answer": "Raffles Hotel",
+    "difficulty": "easy",
+    "commons": [
+      "Raffles Hotel",
+      "Raffles Hotel Singapore"
+    ],
+    "altHint": "A white colonial building has shaded verandas.",
+    "fileName": "view-0009"
+  },
+  {
+    "id": "pic-0010",
+    "category": "singapore-places",
+    "prompt": "Which Singapore landmark is shown?",
+    "options": [
+      "ArtScience Museum",
+      "Esplanade",
+      "National Gallery",
+      "Victoria Theatre"
+    ],
+    "answer": "ArtScience Museum",
+    "difficulty": "easy",
+    "commons": [
+      "ArtScience Museum Singapore exterior",
+      "ArtScience Museum Singapore"
+    ],
+    "altHint": "White petal-like forms rise beside a bay.",
+    "fileName": "view-0010"
+  },
+  {
+    "id": "pic-0011",
+    "category": "singapore-food",
+    "prompt": "Which food is shown?",
+    "options": [
+      "Chicken rice",
+      "Nasi lemak",
+      "Biryani",
+      "Fried rice"
+    ],
+    "answer": "Chicken rice",
+    "difficulty": "easy",
+    "commons": [
+      "Hainanese chicken rice sliced chicken rice plate",
+      "Hainanese chicken rice sliced chicken rice plate filetype:bitmap"
+    ],
+    "altHint": "Sliced pale poultry sits beside a mound of rice.",
+    "fileName": "view-0011"
+  },
+  {
+    "id": "pic-0012",
+    "category": "singapore-food",
+    "prompt": "Which food is shown?",
+    "options": [
+      "Laksa",
+      "Mee rebus",
+      "Fish soup",
+      "Lor mee"
+    ],
+    "answer": "Laksa",
+    "difficulty": "easy",
+    "commons": [
+      "Singapore laksa bowl",
+      "Laksa Singapore"
+    ],
+    "altHint": "Noodles sit in an orange coconut broth.",
+    "fileName": "view-0012"
+  },
+  {
+    "id": "pic-0013",
+    "category": "singapore-food",
+    "prompt": "Which food is shown?",
+    "options": [
+      "Satay",
+      "Otah",
+      "Popiah",
+      "Rojak"
+    ],
+    "answer": "Satay",
+    "difficulty": "easy",
+    "commons": [
+      "Singapore satay skewers peanut sauce",
+      "Satay Singapore"
+    ],
+    "altHint": "Grilled meat skewers sit beside a dipping sauce.",
+    "fileName": "view-0013"
+  },
+  {
+    "id": "pic-0014",
+    "category": "singapore-food",
+    "prompt": "Which food is shown?",
+    "options": [
+      "Roti prata",
+      "Thosai",
+      "Chapati",
+      "Naan"
+    ],
+    "answer": "Roti prata",
+    "difficulty": "easy",
+    "commons": [
+      "Singapore roti prata curry",
+      "Roti prata Singapore"
+    ],
+    "altHint": "Flaky flatbread sits beside a small bowl of curry.",
+    "fileName": "view-0014"
+  },
+  {
+    "id": "pic-0015",
+    "category": "singapore-food",
+    "prompt": "Which food is shown?",
+    "options": [
+      "Kaya toast",
+      "French toast",
+      "Garlic bread",
+      "Cheese toast"
+    ],
+    "answer": "Kaya toast",
+    "difficulty": "easy",
+    "commons": [
+      "Kaya toast",
+      "Kaya toast Singapore"
+    ],
+    "altHint": "Thin toasted bread is layered with spread and butter.",
+    "fileName": "view-0015"
+  },
+  {
+    "id": "pic-0016",
+    "category": "singapore-food",
+    "prompt": "Which food is shown?",
+    "options": [
+      "Chilli crab",
+      "Black pepper crab",
+      "Steamed crab",
+      "Salted egg crab"
+    ],
+    "answer": "Chilli crab",
+    "difficulty": "easy",
+    "commons": [
+      "Singapore chilli crab dish",
+      "Chilli crab Singapore"
+    ],
+    "altHint": "A whole shellfish is covered in thick red sauce.",
+    "fileName": "view-0016"
+  },
+  {
+    "id": "pic-0017",
+    "category": "singapore-food",
+    "prompt": "Which food is shown?",
+    "options": [
+      "Ice kacang",
+      "Chendol",
+      "Ice cream",
+      "Mango pudding"
+    ],
+    "answer": "Ice kacang",
+    "difficulty": "easy",
+    "commons": [
+      "Singapore ice kacang dessert",
+      "Ice kacang Singapore"
+    ],
+    "altHint": "A mound of shaved ice is covered in colourful syrup.",
+    "fileName": "view-0017"
+  },
+  {
+    "id": "pic-0018",
+    "category": "singapore-food",
+    "prompt": "Which food is shown?",
+    "options": [
+      "Nasi lemak",
+      "Chicken rice",
+      "Biryani",
+      "Claypot rice"
+    ],
+    "answer": "Nasi lemak",
+    "difficulty": "easy",
+    "commons": [
+      "Singapore nasi lemak plate",
+      "Nasi lemak Singapore"
+    ],
+    "altHint": "Rice is served with small fish, nuts and spicy paste.",
+    "fileName": "view-0018"
+  },
+  {
+    "id": "pic-0019",
+    "category": "singapore-food",
+    "prompt": "Which food is shown?",
+    "options": [
+      "Popiah",
+      "Spring rolls",
+      "Curry puffs",
+      "Dumplings"
+    ],
+    "answer": "Popiah",
+    "difficulty": "easy",
+    "commons": [
+      "Popiah Singapore",
+      "Popiah rolls"
+    ],
+    "altHint": "Soft filled rolls are cut into thick slices.",
+    "fileName": "view-0019"
+  },
+  {
+    "id": "pic-0020",
+    "category": "singapore-food",
+    "prompt": "Which food is shown?",
+    "options": [
+      "Ondeh ondeh",
+      "Ang ku kueh",
+      "Kueh lapis",
+      "Putu piring"
+    ],
+    "answer": "Ondeh ondeh",
+    "difficulty": "easy",
+    "commons": [
+      "Ondeh ondeh",
+      "Onde onde"
+    ],
+    "altHint": "Small green balls are coated in grated coconut.",
+    "fileName": "view-0020"
+  },
+  {
+    "id": "pic-0021",
+    "category": "singapore-nature",
+    "prompt": "Which animal or plant is shown?",
+    "options": [
+      "Smooth-coated otter",
+      "Eurasian beaver",
+      "Indian grey mongoose",
+      "Asian palm civet"
+    ],
+    "answer": "Smooth-coated otter",
+    "difficulty": "easy",
+    "commons": [
+      "Smooth-coated otter",
+      "Lutrogale perspicillata"
+    ],
+    "altHint": "A sleek brown mammal rests near the water.",
+    "fileName": "view-0021"
+  },
+  {
+    "id": "pic-0022",
+    "category": "singapore-nature",
+    "prompt": "Which animal or plant is shown?",
+    "options": [
+      "Oriental pied hornbill",
+      "Toco toucan",
+      "White-throated kingfisher",
+      "Common mynah"
+    ],
+    "answer": "Oriental pied hornbill",
+    "difficulty": "easy",
+    "commons": [
+      "Oriental pied hornbill Anthracoceros albirostris perched bird",
+      "Oriental pied hornbill Anthracoceros albirostris perched bird filetype:bitmap"
+    ],
+    "altHint": "A black and white bird has a large pale bill.",
+    "fileName": "view-0022"
+  },
+  {
+    "id": "pic-0023",
+    "category": "singapore-nature",
+    "prompt": "Which animal or plant is shown?",
+    "options": [
+      "Common mynah",
+      "House crow",
+      "Rock pigeon",
+      "Asian koel"
+    ],
+    "answer": "Common mynah",
+    "difficulty": "easy",
+    "commons": [
+      "common myna Singapore",
+      "Common mynah Singapore"
+    ],
+    "altHint": "A brown bird has a black head and yellow eye patch.",
+    "fileName": "view-0023"
+  },
+  {
+    "id": "pic-0024",
+    "category": "singapore-nature",
+    "prompt": "Which animal or plant is shown?",
+    "options": [
+      "Water monitor",
+      "Iguana",
+      "Gecko",
+      "Skink"
+    ],
+    "answer": "Water monitor",
+    "difficulty": "easy",
+    "commons": [
+      "Water monitor",
+      "Varanus salvator"
+    ],
+    "altHint": "A large long-tailed lizard rests beside vegetation.",
+    "fileName": "view-0024"
+  },
+  {
+    "id": "pic-0025",
+    "category": "singapore-nature",
+    "prompt": "Which animal or plant is shown?",
+    "options": [
+      "Red junglefowl",
+      "Peacock",
+      "Turkey",
+      "Pheasant"
+    ],
+    "answer": "Red junglefowl",
+    "difficulty": "easy",
+    "commons": [
+      "red junglefowl Singapore male",
+      "Red junglefowl Singapore"
+    ],
+    "altHint": "A colourful ground bird has a red comb and arched tail.",
+    "fileName": "view-0025"
+  },
+  {
+    "id": "pic-0026",
+    "category": "singapore-life",
+    "prompt": "Which object or place is shown?",
+    "options": [
+      "HDB flats",
+      "Shophouses",
+      "Black and white houses",
+      "Warehouse units"
+    ],
+    "answer": "HDB flats",
+    "difficulty": "easy",
+    "commons": [
+      "Singapore HDB blocks exterior",
+      "HDB flats Singapore"
+    ],
+    "altHint": "Tall residential blocks have repeated rows of windows.",
+    "fileName": "view-0026"
+  },
+  {
+    "id": "pic-0027",
+    "category": "singapore-life",
+    "prompt": "Which object or place is shown?",
+    "options": [
+      "Shophouses",
+      "HDB flats",
+      "Office towers",
+      "Factory units"
+    ],
+    "answer": "Shophouses",
+    "difficulty": "easy",
+    "commons": [
+      "Singapore Peranakan shophouses Koon Seng",
+      "Shophouses Singapore"
+    ],
+    "altHint": "Narrow colourful buildings have decorated upper floors.",
+    "fileName": "view-0027"
+  },
+  {
+    "id": "pic-0028",
+    "category": "singapore-life",
+    "prompt": "Which object or place is shown?",
+    "options": [
+      "Trishaw",
+      "Rickshaw",
+      "Bicycle",
+      "Motor scooter"
+    ],
+    "answer": "Trishaw",
+    "difficulty": "easy",
+    "commons": [
+      "Singapore trishaw vehicle",
+      "Trishaw Singapore"
+    ],
+    "altHint": "A three-wheeled cycle has a passenger seat.",
+    "fileName": "view-0028"
+  },
+  {
+    "id": "pic-0076",
+    "category": "singapore-life",
+    "prompt": "Which feature of Singapore life is shown?",
+    "options": [
+      "Drainage canal",
+      "Reservoir",
+      "Swimming pool",
+      "Marina"
+    ],
+    "answer": "Drainage canal",
+    "difficulty": "easy",
+    "commons": [
+      "Singapore canal",
+      "Singapore drainage canal",
+      "Alexandra canal Singapore"
+    ],
+    "altHint": "A concrete water channel runs beside a path.",
+    "fileName": "view-0076"
+  },
+  {
+    "id": "pic-0030",
+    "category": "singapore-life",
+    "prompt": "Which object or place is shown?",
+    "options": [
+      "Void deck",
+      "Roof terrace",
+      "Bus interchange",
+      "Hawker centre"
+    ],
+    "answer": "Void deck",
+    "difficulty": "easy",
+    "commons": [
+      "Singapore HDB void deck",
+      "Void deck Singapore"
+    ],
+    "altHint": "An open ground floor has concrete columns and seating.",
+    "fileName": "view-0030"
+  },
+  {
+    "id": "pic-0031",
+    "category": "geography",
+    "prompt": "Which landmark is shown?",
+    "options": [
+      "Eiffel Tower",
+      "Tokyo Tower",
+      "CN Tower",
+      "Space Needle"
+    ],
+    "answer": "Eiffel Tower",
+    "difficulty": "easy",
+    "commons": [
+      "Eiffel Tower Paris photograph",
+      "Eiffel Tower"
+    ],
+    "altHint": "A tall iron lattice tower rises above a city.",
+    "fileName": "view-0031"
+  },
+  {
+    "id": "pic-0032",
+    "category": "geography",
+    "prompt": "Which landmark is shown?",
+    "options": [
+      "Taj Mahal",
+      "Hawa Mahal",
+      "Red Fort",
+      "Mysore Palace"
+    ],
+    "answer": "Taj Mahal",
+    "difficulty": "easy",
+    "commons": [
+      "Taj Mahal exterior photograph",
+      "Taj Mahal"
+    ],
+    "altHint": "A white domed building stands beyond a reflecting pool.",
+    "fileName": "view-0032"
+  },
+  {
+    "id": "pic-0033",
+    "category": "geography",
+    "prompt": "Which landmark is shown?",
+    "options": [
+      "Great Wall of China",
+      "Hadrian wall",
+      "Berlin Wall",
+      "City walls of York"
+    ],
+    "answer": "Great Wall of China",
+    "difficulty": "easy",
+    "commons": [
+      "Great Wall",
+      "Great Wall China"
+    ],
+    "altHint": "A stone wall winds over green mountain ridges.",
+    "fileName": "view-0033"
+  },
+  {
+    "id": "pic-0034",
+    "category": "geography",
+    "prompt": "Which landmark is shown?",
+    "options": [
+      "Sydney Opera House",
+      "Royal Albert Hall",
+      "Guggenheim Museum",
+      "Walt Disney Concert Hall"
+    ],
+    "answer": "Sydney Opera House",
+    "difficulty": "easy",
+    "commons": [
+      "Sydney Opera House exterior",
+      "Sydney Opera House"
+    ],
+    "altHint": "White sail-shaped roofs stand beside a harbour.",
+    "fileName": "view-0034"
+  },
+  {
+    "id": "pic-0035",
+    "category": "geography",
+    "prompt": "Which landmark is shown?",
+    "options": [
+      "Colosseum",
+      "Pantheon",
+      "Parthenon",
+      "Roman Forum"
+    ],
+    "answer": "Colosseum",
+    "difficulty": "easy",
+    "commons": [
+      "Colosseum Rome exterior photograph",
+      "Colosseum"
+    ],
+    "altHint": "An oval stone arena has several tiers of arches.",
+    "fileName": "view-0035"
+  },
+  {
+    "id": "pic-0036",
+    "category": "geography",
+    "prompt": "Which landmark is shown?",
+    "options": [
+      "Leaning Tower of Pisa",
+      "Eiffel Tower",
+      "Giralda",
+      "Big Ben"
+    ],
+    "answer": "Leaning Tower of Pisa",
+    "difficulty": "easy",
+    "commons": [
+      "Leaning Tower Pisa photograph",
+      "Leaning Tower of Pisa"
+    ],
+    "altHint": "A pale cylindrical bell tower tilts to one side.",
+    "fileName": "view-0036"
+  },
+  {
+    "id": "pic-0037",
+    "category": "geography",
+    "prompt": "Which landmark is shown?",
+    "options": [
+      "Statue of Liberty",
+      "Christ the Redeemer",
+      "Little Mermaid",
+      "Manneken Pis"
+    ],
+    "answer": "Statue of Liberty",
+    "difficulty": "easy",
+    "commons": [
+      "Statue Liberty New York photograph",
+      "Statue of Liberty"
+    ],
+    "altHint": "A green robed figure holds a torch above its head.",
+    "fileName": "view-0037"
+  },
+  {
+    "id": "pic-0038",
+    "category": "geography",
+    "prompt": "Which landmark is shown?",
+    "options": [
+      "Pyramids of Giza",
+      "Machu Picchu",
+      "Petra",
+      "Chichen Itza"
+    ],
+    "answer": "Pyramids of Giza",
+    "difficulty": "easy",
+    "commons": [
+      "Pyramids Giza Egypt desert three pyramids",
+      "Pyramids Giza Egypt desert three pyramids filetype:bitmap"
+    ],
+    "altHint": "Huge triangular stone structures stand in a desert.",
+    "fileName": "view-0038"
+  },
+  {
+    "id": "pic-0039",
+    "category": "geography",
+    "prompt": "Which landmark is shown?",
+    "options": [
+      "Machu Picchu",
+      "Angkor Wat",
+      "Petra",
+      "Acropolis"
+    ],
+    "answer": "Machu Picchu",
+    "difficulty": "easy",
+    "commons": [
+      "Machu Picchu",
+      "Machu Picchu Peru"
+    ],
+    "altHint": "Stone terraces and ruins sit high among steep mountains.",
+    "fileName": "view-0039"
+  },
+  {
+    "id": "pic-0040",
+    "category": "geography",
+    "prompt": "Which landmark is shown?",
+    "options": [
+      "Petra",
+      "Pompeii",
+      "Ephesus",
+      "Machu Picchu"
+    ],
+    "answer": "Petra",
+    "difficulty": "easy",
+    "commons": [
+      "Treasury Al-Khazneh Petra facade",
+      "Treasury Al-Khazneh Petra facade filetype:bitmap"
+    ],
+    "altHint": "An ornate facade is carved into a pink cliff.",
+    "fileName": "view-0040"
+  },
+  {
+    "id": "pic-0041",
+    "category": "geography",
+    "prompt": "Which landmark is shown?",
+    "options": [
+      "Angkor Wat",
+      "Borobudur",
+      "Bagan",
+      "Prambanan"
+    ],
+    "answer": "Angkor Wat",
+    "difficulty": "easy",
+    "commons": [
+      "Angkor Wat",
+      "Angkor Wat Cambodia"
+    ],
+    "altHint": "Stone towers rise above a broad temple complex.",
+    "fileName": "view-0041"
+  },
+  {
+    "id": "pic-0042",
+    "category": "geography",
+    "prompt": "Which landmark is shown?",
+    "options": [
+      "Mount Fuji",
+      "Mount Etna",
+      "Kilimanjaro",
+      "Mount Cook"
+    ],
+    "answer": "Mount Fuji",
+    "difficulty": "easy",
+    "commons": [
+      "Mount Fuji Japan photograph",
+      "Mount Fuji"
+    ],
+    "altHint": "A snow-capped cone rises above the surrounding landscape.",
+    "fileName": "view-0042"
+  },
+  {
+    "id": "pic-0043",
+    "category": "geography",
+    "prompt": "Which landmark is shown?",
+    "options": [
+      "Uluru",
+      "Kata Tjuta",
+      "Table Mountain",
+      "Half Dome"
+    ],
+    "answer": "Uluru",
+    "difficulty": "easy",
+    "commons": [
+      "Uluru Australia photograph",
+      "Uluru"
+    ],
+    "altHint": "A massive red rock rises from a flat dry plain.",
+    "fileName": "view-0043"
+  },
+  {
+    "id": "pic-0044",
+    "category": "geography",
+    "prompt": "Which landmark is shown?",
+    "options": [
+      "Grand Canyon",
+      "Bryce Canyon",
+      "Antelope Canyon",
+      "Kings Canyon"
+    ],
+    "answer": "Grand Canyon",
+    "difficulty": "easy",
+    "commons": [
+      "Grand Canyon Arizona panorama",
+      "Grand Canyon"
+    ],
+    "altHint": "Deep layered cliffs spread across a vast rocky gorge.",
+    "fileName": "view-0044"
+  },
+  {
+    "id": "pic-0045",
+    "category": "geography",
+    "prompt": "Which landmark is shown?",
+    "options": [
+      "Stonehenge",
+      "Avebury",
+      "Carnac",
+      "Callanish"
+    ],
+    "answer": "Stonehenge",
+    "difficulty": "easy",
+    "commons": [
+      "Stonehenge monument",
+      "Stonehenge Wiltshire"
+    ],
+    "altHint": "Large standing stones form a circle on grass.",
+    "fileName": "view-0045"
+  },
+  {
+    "id": "pic-0046",
+    "category": "geography",
+    "prompt": "Which landmark is shown?",
+    "options": [
+      "Tower Bridge",
+      "London Bridge",
+      "Brooklyn Bridge",
+      "Golden Gate Bridge"
+    ],
+    "answer": "Tower Bridge",
+    "difficulty": "easy",
+    "commons": [
+      "Tower Bridge London photograph",
+      "Tower Bridge"
+    ],
+    "altHint": "Two stone towers support a bridge over a river.",
+    "fileName": "view-0046"
+  },
+  {
+    "id": "pic-0047",
+    "category": "geography",
+    "prompt": "Which landmark is shown?",
+    "options": [
+      "Golden Gate Bridge",
+      "Brooklyn Bridge",
+      "Tower Bridge",
+      "Sydney Harbour Bridge"
+    ],
+    "answer": "Golden Gate Bridge",
+    "difficulty": "easy",
+    "commons": [
+      "Golden Gate Bridge photograph",
+      "Golden Gate Bridge"
+    ],
+    "altHint": "An orange suspension bridge crosses a wide strait.",
+    "fileName": "view-0047"
+  },
+  {
+    "id": "pic-0048",
+    "category": "geography",
+    "prompt": "Which landmark is shown?",
+    "options": [
+      "Christ the Redeemer",
+      "Statue of Liberty",
+      "Little Mermaid",
+      "Great Sphinx"
+    ],
+    "answer": "Christ the Redeemer",
+    "difficulty": "easy",
+    "commons": [
+      "Christ Redeemer Rio photograph",
+      "Christ the Redeemer"
+    ],
+    "altHint": "A huge hilltop statue stretches both arms out.",
+    "fileName": "view-0048"
+  },
+  {
+    "id": "pic-0049",
+    "category": "geography",
+    "prompt": "Which landmark is shown?",
+    "options": [
+      "Santorini",
+      "Venice",
+      "Dubrovnik",
+      "Cinque Terre"
+    ],
+    "answer": "Santorini",
+    "difficulty": "easy",
+    "commons": [
+      "Santorini Oia blue domes photograph",
+      "Santorini"
+    ],
+    "altHint": "White buildings and blue domes overlook the sea.",
+    "fileName": "view-0049"
+  },
+  {
+    "id": "pic-0050",
+    "category": "geography",
+    "prompt": "Which landmark is shown?",
+    "options": [
+      "Burj Khalifa",
+      "Taipei 101",
+      "Shanghai Tower",
+      "Petronas Towers"
+    ],
+    "answer": "Burj Khalifa",
+    "difficulty": "easy",
+    "commons": [
+      "Burj Khalifa exterior photograph",
+      "Burj Khalifa"
+    ],
+    "altHint": "A slender stepped skyscraper ends in a tall spire.",
+    "fileName": "view-0050"
+  },
+  {
+    "id": "pic-0051",
+    "category": "science-and-nature",
+    "prompt": "Which animal, plant or space object is shown?",
+    "options": [
+      "Giant panda",
+      "Polar bear",
+      "Sun bear",
+      "Sloth bear"
+    ],
+    "answer": "Giant panda",
+    "difficulty": "easy",
+    "commons": [
+      "Giant panda",
+      "Panda bear"
+    ],
+    "altHint": "A black and white bear sits among green stems.",
+    "fileName": "view-0051"
+  },
+  {
+    "id": "pic-0052",
+    "category": "science-and-nature",
+    "prompt": "Which animal, plant or space object is shown?",
+    "options": [
+      "Red panda",
+      "Raccoon",
+      "Red fox",
+      "Coati"
+    ],
+    "answer": "Red panda",
+    "difficulty": "easy",
+    "commons": [
+      "red panda photograph",
+      "Red panda"
+    ],
+    "altHint": "A reddish furry mammal has a long ringed tail.",
+    "fileName": "view-0052"
+  },
+  {
+    "id": "pic-0053",
+    "category": "science-and-nature",
+    "prompt": "Which animal, plant or space object is shown?",
+    "options": [
+      "Giraffe",
+      "Okapi",
+      "Zebra",
+      "Antelope"
+    ],
+    "answer": "Giraffe",
+    "difficulty": "easy",
+    "commons": [
+      "giraffe photograph",
+      "Giraffe"
+    ],
+    "altHint": "A spotted hoofed animal has a very long neck.",
+    "fileName": "view-0053"
+  },
+  {
+    "id": "pic-0054",
+    "category": "science-and-nature",
+    "prompt": "Which animal, plant or space object is shown?",
+    "options": [
+      "Zebra",
+      "Okapi",
+      "Donkey",
+      "Wild horse"
+    ],
+    "answer": "Zebra",
+    "difficulty": "easy",
+    "commons": [
+      "Plains zebra Equus quagga full body animal",
+      "Plains zebra Equus quagga full body animal filetype:bitmap"
+    ],
+    "altHint": "A hoofed animal has bold black and white stripes.",
+    "fileName": "view-0054"
+  },
+  {
+    "id": "pic-0055",
+    "category": "science-and-nature",
+    "prompt": "Which animal, plant or space object is shown?",
+    "options": [
+      "African elephant",
+      "Giraffe",
+      "Rhinoceros",
+      "Hippopotamus"
+    ],
+    "answer": "African elephant",
+    "difficulty": "easy",
+    "commons": [
+      "African elephant ears photograph",
+      "African elephant"
+    ],
+    "altHint": "A large grey mammal has a trunk and broad ears.",
+    "fileName": "view-0055"
+  },
+  {
+    "id": "pic-0056",
+    "category": "science-and-nature",
+    "prompt": "Which animal, plant or space object is shown?",
+    "options": [
+      "Emperor penguin",
+      "Rockhopper penguin",
+      "Gentoo penguin",
+      "Adelie penguin"
+    ],
+    "answer": "Emperor penguin",
+    "difficulty": "easy",
+    "commons": [
+      "Emperor penguin",
+      "Aptenodytes forsteri"
+    ],
+    "altHint": "An upright black and white bird has pale yellow neck patches.",
+    "fileName": "view-0056"
+  },
+  {
+    "id": "pic-0057",
+    "category": "science-and-nature",
+    "prompt": "Which animal, plant or space object is shown?",
+    "options": [
+      "Flamingo",
+      "Heron",
+      "Stork",
+      "Spoonbill"
+    ],
+    "answer": "Flamingo",
+    "difficulty": "easy",
+    "commons": [
+      "greater flamingo photograph",
+      "Flamingo"
+    ],
+    "altHint": "A pink wading bird has a curved bill and long legs.",
+    "fileName": "view-0057"
+  },
+  {
+    "id": "pic-0058",
+    "category": "science-and-nature",
+    "prompt": "Which animal, plant or space object is shown?",
+    "options": [
+      "Peacock",
+      "Pheasant",
+      "Turkey",
+      "Cassowary"
+    ],
+    "answer": "Peacock",
+    "difficulty": "easy",
+    "commons": [
+      "Indian peacock displaying photograph",
+      "Peacock"
+    ],
+    "altHint": "A bird fans a broad tail covered in eye-like patterns.",
+    "fileName": "view-0058"
+  },
+  {
+    "id": "pic-0059",
+    "category": "science-and-nature",
+    "prompt": "Which animal, plant or space object is shown?",
+    "options": [
+      "Clownfish",
+      "Lionfish",
+      "Butterflyfish",
+      "Angelfish"
+    ],
+    "answer": "Clownfish",
+    "difficulty": "easy",
+    "commons": [
+      "ocellaris clownfish photograph",
+      "Clownfish"
+    ],
+    "altHint": "An orange reef fish has broad white bands.",
+    "fileName": "view-0059"
+  },
+  {
+    "id": "pic-0060",
+    "category": "science-and-nature",
+    "prompt": "Which animal, plant or space object is shown?",
+    "options": [
+      "Sunflower",
+      "Daisy",
+      "Marigold",
+      "Chrysanthemum"
+    ],
+    "answer": "Sunflower",
+    "difficulty": "easy",
+    "commons": [
+      "sunflower flower photograph",
+      "Sunflower"
+    ],
+    "altHint": "Large yellow petals surround a dark circular centre.",
+    "fileName": "view-0060"
+  },
+  {
+    "id": "pic-0061",
+    "category": "science-and-nature",
+    "prompt": "Which animal, plant or space object is shown?",
+    "options": [
+      "Venus flytrap",
+      "Pitcher plant",
+      "Sundew",
+      "Bladderwort"
+    ],
+    "answer": "Venus flytrap",
+    "difficulty": "easy",
+    "commons": [
+      "Venus flytrap",
+      "Dionaea muscipula"
+    ],
+    "altHint": "A small plant has hinged leaves edged with tooth-like spikes.",
+    "fileName": "view-0061"
+  },
+  {
+    "id": "pic-0062",
+    "category": "science-and-nature",
+    "prompt": "Which animal, plant or space object is shown?",
+    "options": [
+      "Pitcher plant",
+      "Venus flytrap",
+      "Sundew",
+      "Water lily"
+    ],
+    "answer": "Pitcher plant",
+    "difficulty": "easy",
+    "commons": [
+      "Nepenthes pitcher plant photograph",
+      "Pitcher plant"
+    ],
+    "altHint": "A hanging cup-shaped leaf has a lid above its opening.",
+    "fileName": "view-0062"
+  },
+  {
+    "id": "pic-0063",
+    "category": "science-and-nature",
+    "prompt": "Which animal, plant or space object is shown?",
+    "options": [
+      "Saturn",
+      "Jupiter",
+      "Neptune",
+      "Mars"
+    ],
+    "answer": "Saturn",
+    "difficulty": "easy",
+    "commons": [
+      "Saturn Cassini natural color photograph",
+      "Saturn"
+    ],
+    "altHint": "A pale banded planet is surrounded by broad rings.",
+    "fileName": "view-0063"
+  },
+  {
+    "id": "pic-0064",
+    "category": "science-and-nature",
+    "prompt": "Which animal, plant or space object is shown?",
+    "options": [
+      "Jupiter",
+      "Saturn",
+      "Uranus",
+      "Venus"
+    ],
+    "answer": "Jupiter",
+    "difficulty": "easy",
+    "commons": [
+      "Jupiter NASA Juno full disk photograph",
+      "Jupiter"
+    ],
+    "altHint": "A banded planet has a prominent oval storm.",
+    "fileName": "view-0064"
+  },
+  {
+    "id": "pic-0065",
+    "category": "science-and-nature",
+    "prompt": "Which animal, plant or space object is shown?",
+    "options": [
+      "Moon",
+      "Mars",
+      "Mercury",
+      "Venus"
+    ],
+    "answer": "Moon",
+    "difficulty": "easy",
+    "commons": [
+      "full Moon photograph",
+      "Moon"
+    ],
+    "altHint": "A grey cratered disc is seen against a dark sky.",
+    "fileName": "view-0065"
+  },
+  {
+    "id": "pic-0066",
+    "category": "music",
+    "prompt": "Which musical instrument is shown?",
+    "options": [
+      "Violin",
+      "Mandolin",
+      "Cello",
+      "Double bass"
+    ],
+    "answer": "Violin",
+    "difficulty": "easy",
+    "commons": [
+      "Violin instrument",
+      "Violin bow"
+    ],
+    "altHint": "A small bowed wooden instrument has four strings.",
+    "fileName": "view-0066"
+  },
+  {
+    "id": "pic-0068",
+    "category": "music",
+    "prompt": "Which musical instrument is shown?",
+    "options": [
+      "Trumpet",
+      "Trombone",
+      "French horn",
+      "Tuba"
+    ],
+    "answer": "Trumpet",
+    "difficulty": "easy",
+    "commons": [
+      "Trumpet instrument",
+      "Trumpet brass"
+    ],
+    "altHint": "A compact brass instrument has three valves and a flared bell.",
+    "fileName": "view-0068"
+  },
+  {
+    "id": "pic-0069",
+    "category": "music",
+    "prompt": "Which musical instrument is shown?",
+    "options": [
+      "Trombone",
+      "Trumpet",
+      "French horn",
+      "Tuba"
+    ],
+    "answer": "Trombone",
+    "difficulty": "easy",
+    "commons": [
+      "trombone instrument photograph",
+      "Trombone"
+    ],
+    "altHint": "A brass instrument has a long sliding tube.",
+    "fileName": "view-0069"
+  },
+  {
+    "id": "pic-0070",
+    "category": "music",
+    "prompt": "Which musical instrument is shown?",
+    "options": [
+      "Accordion",
+      "Concertina",
+      "Harmonica",
+      "Melodica"
+    ],
+    "answer": "Accordion",
+    "difficulty": "easy",
+    "commons": [
+      "Accordion instrument",
+      "Piano accordion"
+    ],
+    "altHint": "A keyboard and buttons sit on either side of folded bellows.",
+    "fileName": "view-0070"
+  },
+  {
+    "id": "pic-0071",
+    "category": "music",
+    "prompt": "Which musical instrument is shown?",
+    "options": [
+      "Saxophone",
+      "Clarinet",
+      "Oboe",
+      "Bassoon"
+    ],
+    "answer": "Saxophone",
+    "difficulty": "easy",
+    "commons": [
+      "alto saxophone photograph",
+      "Saxophone"
+    ],
+    "altHint": "A curved metal wind instrument has many keys.",
+    "fileName": "view-0071"
+  },
+  {
+    "id": "pic-0072",
+    "category": "music",
+    "prompt": "Which musical instrument is shown?",
+    "options": [
+      "Grand piano",
+      "Harpsichord",
+      "Upright piano",
+      "Celesta"
+    ],
+    "answer": "Grand piano",
+    "difficulty": "easy",
+    "commons": [
+      "Grand piano",
+      "Grand piano open"
+    ],
+    "altHint": "A large keyboard instrument has a raised horizontal lid.",
+    "fileName": "view-0072"
+  },
+  {
+    "id": "pic-0073",
+    "category": "music",
+    "prompt": "Which musical instrument is shown?",
+    "options": [
+      "Bagpipes",
+      "Panpipes",
+      "Recorder",
+      "Shawm"
+    ],
+    "answer": "Bagpipes",
+    "difficulty": "easy",
+    "commons": [
+      "Great Highland bagpipes instrument photograph",
+      "Great Highland bagpipes instrument photograph filetype:bitmap"
+    ],
+    "altHint": "Several pipes connect to a fabric-covered air bag.",
+    "fileName": "view-0073"
+  },
+  {
+    "id": "pic-0074",
+    "category": "music",
+    "prompt": "Which musical instrument is shown?",
+    "options": [
+      "Tabla",
+      "Bongos",
+      "Congas",
+      "Timpani"
+    ],
+    "answer": "Tabla",
+    "difficulty": "easy",
+    "commons": [
+      "Tabla pair drums dayan bayan instruments",
+      "Tabla pair drums dayan bayan instruments filetype:bitmap"
+    ],
+    "altHint": "Two small hand drums have dark circular centres.",
+    "fileName": "view-0074"
+  },
+  {
+    "id": "pic-0075",
+    "category": "music",
+    "prompt": "Which musical instrument is shown?",
+    "options": [
+      "Guzheng",
+      "Pipa",
+      "Erhu",
+      "Ruan"
+    ],
+    "answer": "Guzheng",
+    "difficulty": "easy",
+    "commons": [
+      "guzheng instrument photograph",
+      "Guzheng"
+    ],
+    "altHint": "A long wooden instrument has many strings and movable bridges.",
+    "fileName": "view-0075"
+  }
+]
