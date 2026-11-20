@@ -123,7 +123,10 @@ export class Harness {
   }
   until<T>(predicate: () => T | Promise<T>, options: UntilOptions) { return until(this.host, predicate, options); }
   async pressUntilPressed(phone: Page, locatorOrName: Locator | string) {
-    const button = typeof locatorOrName === 'string' ? phone.getByRole('button', { name: locatorOrName, exact: true }) : locatorOrName;
+    // A pressed toggle may add a tick to its name ("Ready" becomes "Ready ✓"), so a name matches with or without it.
+    const button = typeof locatorOrName === 'string'
+      ? phone.getByRole('button', { name: new RegExp(`^${locatorOrName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(\\s*✓)?$`) })
+      : locatorOrName;
     const label = `Dropped taps: ${this.labels.get(phone) ?? 'phone'} ${String(locatorOrName)} must acknowledge aria-pressed="true" on its own button`;
     await this.until(() => button.isVisible(), { label, page: phone, timeoutMs: 30000 });
     let tries = 0;
