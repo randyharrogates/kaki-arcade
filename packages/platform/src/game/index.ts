@@ -77,6 +77,7 @@ export type {
   PadButton,
   PanelBlock,
   PrivateView,
+  HeaderBadge,
   ShakeControl,
   StickControl,
   SwipeControl,
