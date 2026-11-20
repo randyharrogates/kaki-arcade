@@ -41,8 +41,11 @@ it.each(['full','half'] as const)('PERF-024 chosen round excludes the default ba
   const chosen = 'hawker-wok-line';
   const decoded: string[] = [];
   const selected = structuredClone(manifest);
+  // The chosen level has no bake of its own here, so only the generated kitchen may draw it.
+  selected.levelBackgrounds = Object.fromEntries(Object.entries(selected.levelBackgrounds ?? {}).filter(([id]) => id !== chosen));
   const round = selected.rounds['kopitiam-first-shift'];
   if (!round) throw new Error('Missing round');
+  selected.rounds = Object.fromEntries(Object.entries(selected.rounds).filter(([id]) => id !== 'zi-char-full-house'));
   selected.rounds[chosen] = { ...round, totals: { ...round.totals, [detail]: { ...round.totals[detail], gpuBytes: 123 } } };
   stubFetch( () => Promise.resolve({ ok: true, json: () => Promise.resolve(selected) }));
   vi.stubGlobal('Image', class { src=''; decode(){decoded.push(this.src);return Promise.resolve();} });
@@ -74,7 +77,12 @@ it('PERF-024 decodes a chosen bake when the manifest supplies one', async () => 
 
 it('TR-051 refuses the stale dev test-kitchen atlas before decoding', async () => {
   const decoded: string[] = [];
-  stubFetch( () => Promise.resolve({ok:true,json:()=>Promise.resolve(manifest)}));
+  // Make the test kitchen's bake stale: its baked station list no longer matches the layout.
+  const selected = structuredClone(manifest);
+  const record = selected.levelBackgrounds?.['zi-char-test-kitchen'];
+  if (!record) throw new Error('Missing test-kitchen bake');
+  record.bakedBodies = record.bakedBodies.slice(1);
+  stubFetch( () => Promise.resolve({ok:true,json:()=>Promise.resolve(selected)}));
   vi.stubGlobal('Image', class {src='';decode(){decoded.push(this.src);return Promise.resolve();}});
   const assets = await preload('full', 'zi-char-test-kitchen');
   const atlas = manifest.atlases.find(a => a.set === 'tabao-rush-level-zi-char-test-kitchen');
