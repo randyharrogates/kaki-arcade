@@ -22,25 +22,31 @@ quiet Node-timer polls even on paused-clock pages, retains a Node deadline and s
 
 ## Evidence
 
-Both runs were made at commit `a0f9f908`:
+Final evidence, every still and strip looked at by the integrator (2026-11-20):
 
-- `uat/evidence/T-10-tutorial/f11-round13` (9/9).
-- `uat/evidence/R-19-rabakz-phone-polish/f11-round4` (21/21).
-
-Phone 1's Ready retries (2 presses in all three Ready steps) are the platform bug T-19,
-not a helper fault. Runs from round 5 onwards will follow round 5's helper changes.
-
-Reruns on the round 5 and round 6 helpers, every still and strip looked at by the integrator (2026-11-20):
-
-- `uat/evidence/R-19-rabakz-phone-polish/f11-round5` (21/21, round 5 helpers).
+- `uat/evidence/R-19-rabakz-phone-polish/f11-round5` (21/21, commit `521a938b`, round 5 helpers).
+  Stills 15 and 32 show main's known clipped third Results button at 844 × 390, which C-30 fixes.
 - `uat/evidence/T-10-tutorial/f11-round16` (9/9, commit `3265e074`, round 6 helpers). Only phone 1's
-  Ready retries (2 presses at each of the three Ready steps), which is T-19; every other press landed first time;
-  no click timeouts or zero-press flags. Round 15 failed on a 279 s step under heavy load (limit 260 s), not a helper fault.
-- `uat/evidence/K-10-selected-card/f11-round3` (4/4, commit `01fbc40a`). Rounds 1 and 2 failed before any
-  check: the phone now goes fullscreen when a game starts (`apps/web/src/phone-fullscreen.ts`) and Chromium
-  refuses to resize a fullscreen window; the script now leaves fullscreen before each resize. No retries.
+  Ready retries (2 presses at each of the three Ready steps), which is the platform bug T-19; every
+  other press landed first time; no click timeouts or zero-press flags. Round 15 failed on a 279 s
+  step under heavy load (limit 260 s); its two host errors (426, `net::ERR_ABORTED`) came from the
+  teardown after that timeout. The step took 214.7 s in round 16, a thin margin: see Known limits.
+- `uat/evidence/K-10-selected-card/f11-round3` (all 7 steps, the four PP-005 checks, commit `01fbc40a`).
+  Rounds 1 and 2 passed the 667 × 375 checks, then failed at the resize to 844 × 390: the phone now
+  goes fullscreen when a game starts (`apps/web/src/phone-fullscreen.ts`, K-12) and Chromium refuses
+  to resize a fullscreen window. The script now leaves fullscreen before each resize; its stills are
+  taken outside fullscreen, with the CSS viewport set explicitly. No retries.
 
-The integrator inspected every still and strip and filled the REPORT.md columns of T-10 f11-round16 and K-10 f11-round3.
+Earlier runs (T-10 rounds 11 to 14, R-19 rounds 1 to 4) are superseded by these.
+
+## Known limits
+
+- T-10's "After a completed real round" step plays a 3:30 round in real time and can pass its 260 s
+  limit on a loaded machine. Stepping the paused clock through that round is left for T-10b.
+- `abort()` (`tools/uat/harness.ts:59-60`) records only the innermost active step. Accepted: the
+  failure shots and notes of outer steps are still taken when each one unwinds.
+- Failure shots are taken only in the outermost step, so an outer action that catches a nested step's
+  failure and carries on gets none; no script does this.
 
 ## Round 5
 
@@ -67,14 +73,7 @@ existing harness, runner, core and thumb tests.
 
 ## Close-out
 
-Round 5 fixes are ready for integrator review. Closure requires round 5 reruns, complete
-visual inspection and independent review.
-
-## Requests
-
-Integrator: fill in round 5 reruns using KAKI_PORT_WEB=4920, KAKI_PORT_SIGNAL=4921 and
-KAKI_PORT_UAT=4922; inspect all stills/strips and attempt counts, complete the evidence report
-columns, then handle shared trackers and closure through the normal workflow.
+Code, tests and evidence are complete. Closure needs a clean review; the integrator updates the trackers at merge.
 
 ## Round 6
 
