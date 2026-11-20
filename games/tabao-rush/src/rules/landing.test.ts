@@ -70,3 +70,44 @@ it('TR-050 separating a cup at a bin beside the path drops it off the path', () 
   expect(separated?.place.kind).toBe('floor');
   expect(separated?.place).not.toEqual({ kind: 'floor', tile: 20 });
 });
+
+it('TR-009/TR-050 every floor tile and facing publishes a continuous landing, clear or occupied', () => {
+  for (const def of LEVELS) for (let tile = 0; tile < def.collision.length; tile++) {
+    if (def.collision[tile] !== 'floor') continue;
+    for (let facing = 0; facing < 8; facing++) for (const occupied of [false, true]) {
+      let state = fixture(def.ordinal, tile, facing as Cook['facing']);
+      if (state.level.tiles[tile]?.kind !== 'floor') continue;
+      if (occupied) state = { ...state, inventory: inventory([...items(state),
+        ...state.level.tiles.flatMap((t, at): Item[] => t.kind === 'floor' || t.kind === 'counter'
+          ? [{ id: at + 2000, kind: 'raw', place: { kind: t.kind, tile: at } }] : [])]) };
+      const flight = itemPress(state, 'p0', 'triangle').inventory.flights[0]?.place;
+      if (flight?.kind !== 'flight') throw new Error('Missing flight');
+      const endTile = Math.floor(flight.end.y) * def.width + Math.floor(flight.end.x);
+      const path = def.twists.find(t => t.kind === 'moving-trolley')?.path ?? [];
+      expect(path).not.toContain(flight.rest.tile);
+      if (!flight.hop) {
+        expect(endTile).toBe(flight.rest.tile);
+        expect(Math.hypot(flight.end.x - (flight.rest.tile % def.width + 0.5),
+          flight.end.y - (Math.floor(flight.rest.tile / def.width) + 0.5))).toBeLessThanOrEqual(Math.SQRT1_2);
+      } else {
+        expect(path).toContain(endTile);
+        expect(flight.hop.start).toEqual(flight.end);
+        expect(flight.hop.end).toEqual({ x: flight.rest.tile % def.width + 0.5, y: Math.floor(flight.rest.tile / def.width) + 0.5 });
+        for (let i = 0; i <= 100; i++) {
+          const x = flight.end.x + (flight.hop.end.x - flight.end.x) * i / 100;
+          const y = flight.end.y + (flight.hop.end.y - flight.end.y) * i / 100;
+          expect(state.level.tiles[Math.floor(y) * def.width + Math.floor(x)]?.kind).toBe('floor');
+        }
+        const thrower = state.cooks[0], mate = state.cooks[1];
+        if (!thrower || !mate) throw new Error('Missing cooks');
+        const receiver = { ...mate, x: flight.hop.end.x, y: flight.hop.end.y };
+        let thrown = itemPress(state, 'p0', 'triangle');
+        thrown = landItems({ ...thrown, cooks: [thrower, receiver], tick: flight.startStep + flight.duration + 1 });
+        expect(heldItem(thrown, 'p1')).toBeUndefined();
+        expect(thrown.inventory.flights).toHaveLength(1);
+        thrown = landItems({ ...thrown, tick: flight.startStep + flight.duration + flight.hop.duration });
+        expect(thrown.inventory.floor[flight.rest.tile]?.some(i => i.id === 999)).toBe(true);
+      }
+    }
+  }
+}, 60000);

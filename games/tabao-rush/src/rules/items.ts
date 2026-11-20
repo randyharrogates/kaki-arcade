@@ -173,18 +173,14 @@ function throwEnd(state: TabaoState, cook: Cook): Point {
 }
 
 /** Sample the bounded four-tile segment backwards, recording each crossed tile once.
- * D-337 redirects only the resting tile; flight and catches keep the aimed endpoint.
+ * The selected point stays on that segment, so publication and resting agree.
  */
 function resting(state: TabaoState, start: Point, end: Point): {
-  rest: { kind: 'counter' | 'floor'; tile: number };
+  end: Point; rest: { kind: 'counter' | 'floor'; tile: number };
 } {
   const endpoint = Math.floor(end.y) * state.level.width + Math.floor(end.x);
   if (endpoint !== state.level.extinguisherTile && state.level.tiles[endpoint]?.kind === 'counter' && !state.inventory.counters[endpoint] && !state.inventory.reserved[endpoint]) {
-    return { rest: { kind: 'counter', tile: endpoint } };
-  }
-  if (trolleyPath(state).includes(endpoint)) {
-    const tile = floorTile(state, end);
-    return { rest: { kind: 'floor', tile } };
+    return { end, rest: { kind: 'counter', tile: endpoint } };
   }
   // Tile-boundary parameters give exact traversal even for very short corner intersections.
   const ts = [0, 1];
@@ -202,17 +198,13 @@ function resting(state: TabaoState, start: Point, end: Point): {
     const point = { x: start.x + (end.x - start.x) * t, y: start.y + (end.y - start.y) * t };
     const tile = Math.floor(point.y) * state.level.width + Math.floor(point.x);
     if (state.level.tiles[tile]?.kind === 'floor' && !state.inventory.floor[tile]?.length && !state.inventory.reserved[tile]) {
-      if (trolleyPath(state).includes(tile)) {
-        const destination = floorTile(state, point);
-        return { rest: { kind: 'floor', tile: destination } };
-      }
-      return { rest: { kind: 'floor', tile } };
+      return { end: point, rest: { kind: 'floor', tile } };
     }
   }
   // If the whole path is occupied, conserve on the start floor pile.
   const own = Math.floor(start.y) * state.level.width + Math.floor(start.x);
-  const tile = !trolleyPath(state).includes(own) && state.level.tiles[own]?.kind === 'floor' ? own : floorTile(state, start);
-  return { rest: { kind: 'floor', tile } };
+  const tile = state.level.tiles[own]?.kind === 'floor' ? own : floorTile(state, start);
+  return { end: start, rest: { kind: 'floor', tile } };
 }
 
 function throwItem(state: TabaoState, cook: Cook): TabaoState {
@@ -220,9 +212,16 @@ function throwItem(state: TabaoState, cook: Cook): TabaoState {
   if (!item || (item.kind !== 'raw' && item.kind !== 'chopped') ||
     state.tick + THROW_STEPS > state.endTick) return state;
   const start = { x: cook.x, y: cook.y };
-  const end = throwEnd(state, cook);
-  const destination = { rest: resting(state, start, end).rest, end };
-  return relocate(state, item, { kind: 'flight', start, ...destination,
+  const destination = resting(state, start, throwEnd(state, cook));
+  // Main's walked-back endpoint remains the catch segment. Only path rests hop.
+  const hopTile = trolleyPath(state).includes(destination.rest.tile) ? floorTile(state, destination.end) : undefined;
+  const hop = hopTile === undefined ? undefined : {
+    start: destination.end,
+    end: { x: hopTile % state.level.width + 0.5, y: Math.floor(hopTile / state.level.width) + 0.5 },
+    duration: secondsToSteps(0.144), // D-051 fast motion token.
+  };
+  if (state.tick + THROW_STEPS + (hop?.duration ?? 0) > state.endTick) return state;
+  return relocate(state, item, { kind: 'flight', start, ...destination, ...(hop && hopTile !== undefined ? { hop, rest: { kind: 'floor' as const, tile: hopTile } } : {}),
     startStep: state.tick, duration: THROW_STEPS, thrower: cook.id });
 }
 
@@ -264,7 +263,7 @@ export function landItems(state: TabaoState): TabaoState {
     let receiver: Cook | undefined;
     let first = Infinity;
     for (const cook of state.cooks) {
-      if (cook.id === flight.thrower || heldItem(next, cook.id)) continue;
+      if (flight.hop && elapsed > flight.duration || cook.id === flight.thrower || heldItem(next, cook.id)) continue;
       const length2 = dx * dx + dy * dy;
       const t = length2 === 0 ? after : Math.max(before, Math.min(after,
         ((cook.x - flight.start.x) * dx + (cook.y - flight.start.y) * dy) / length2));
@@ -274,7 +273,7 @@ export function landItems(state: TabaoState): TabaoState {
       }
     }
     if (receiver) next = relocate(next, item, { kind: 'held', cook: receiver.id });
-    else if (elapsed >= flight.duration) next = relocate(next, item, flight.rest);
+    else if (elapsed >= flight.duration + (flight.hop?.duration ?? 0)) next = relocate(next, item, flight.rest);
   }
   return next;
 }
@@ -283,7 +282,8 @@ export function dropLeaving(state: TabaoState, id: string): TabaoState {
   const cook = state.cooks.find((entry) => entry.id === id);
   const item = heldItem(state, id);
   if (!cook || !item) return state;
-  const destination = resting(state, cook, cook).rest;
+  const rest = resting(state, cook, cook).rest;
+  const destination = trolleyPath(state).includes(rest.tile) ? { kind: 'floor' as const, tile: floorTile(state, cook) } : rest;
   return relocate(state, item, destination.kind === 'floor' &&
     (state.inventory.floor[destination.tile]?.length || state.inventory.reserved[destination.tile])
     ? { kind: 'floor', tile: floorTile(state, cook) } : destination);

@@ -18,7 +18,7 @@ import { THEMES } from '../../../packages/ui/src/themes';
 import { ON_COLOUR } from '../../../packages/ui/src/colour';
 import { fontStack, tvType } from '../../../packages/ui/src/type';
 import type { Item } from '../src/rules/state';
-import { spriteCapacity, action, arcHeight, cookPosition, DIRECTIONS, FixedPool, flightProgress, lerp, TILE, DEPTH, projectX, projectY } from './model';
+import { spriteCapacity, action, cookPosition, DIRECTIONS, FixedPool, flightPose, lerp, TILE, DEPTH, projectX, projectY } from './model';
 import type { View } from './model';
 import { preload } from './assets';
 import type { Packed, Animation } from './assets';
@@ -134,10 +134,18 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
   }
 
   function cookIndex(id:string){for(let i=0;i<view.cooks.length;i++)if(view.cooks[i]?.id===id)return i;return -1;}
+  const poseBuffer = { x: 0, y: 0, height: 0, release: 0 };
+  const flying = new FixedPool<{ item: Item | undefined; node: Node | undefined; x: number; y: number; handHeight: number; shadow: boolean }>(
+    pool.entries.length, () => ({ item: undefined, node: undefined, x: 0, y: 0, handHeight: 0, shadow: false }));
+  function trackFlight(item: Item, node: Node, x: number, y: number, handHeight: number, shadow: boolean) {
+    const entry=flying.take();if(!entry)return;
+    entry.item=item;entry.node=node;entry.x=x;entry.y=y;entry.handHeight=handHeight;entry.shadow=shadow;
+  }
   function drawItems() {
+    flying.reset();
     for (let itemIndex=0;itemIndex<view.items.length;itemIndex++) {
       const item=view.items[itemIndex];if(!item)continue;
-      let x:number,y:number,controlled=false;
+      let x:number,y:number,controlled=false,releaseHeight=0;
       if (item.place.kind==='held') {
         const index=cookIndex(item.place.cook);
         const cook=view.cooks[index]; if (!cook) continue;
@@ -145,8 +153,8 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
         const hand=body?.frame.anchors.hands, rootAnchor=body?.frame.anchors.root;
         x=worldX(cook.x)+(hand && rootAnchor ? hand[0]-rootAnchor[0] : 0); y=worldY(cook.y)+(hand && rootAnchor ? hand[1]-rootAnchor[1] : -55); controlled=true;
       } else if (item.place.kind==='flight') {
-        const p=flightProgress(item,view.tick);
-        const groundX=worldX(lerp(item.place.start.x,item.place.end.x,p)),groundY=worldY(lerp(item.place.start.y,item.place.end.y,p));
+        const pose=flightPose(item,view.tick,poseBuffer);
+        const groundX=worldX(pose.x),groundY=worldY(pose.y);
         let handHeight=0;
         const thrower=cookIndex(item.place.thrower);
         const cook=view.cooks[thrower];
@@ -154,14 +162,16 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
         const release=cook?assets.frames.get(clip?.directions?.[DIRECTIONS[cook.facing]]?.[clip.releaseFrame ?? 0] ?? ''):undefined;
         const hand=release?.frame.anchors.throwHand,origin=release?.frame.anchors.root;
         if(hand && origin)handHeight=origin[1]-hand[1];
-        const height=arcHeight(p)+handHeight*(1-p);
+        releaseHeight=handHeight;
+        const height=pose.height+handHeight*pose.release;
         const shadowFactor=1/(1+height/(TILE*0.5));
-        const shadow=place(assets.frames.get('shadow-0'),groundX,groundY,'origin',shadowFactor,undefined,false,item.id*(ITEM_DRAW_CAP+1)+ITEM_DRAW_CAP+1);
-        if(shadow){shadow.sprite.alpha=shadowFactor;setDepth(shadow,0);}
-        x=worldX(lerp(item.place.start.x,item.place.end.x,p)); y=worldY(lerp(item.place.start.y,item.place.end.y,p))-height;
+        const shadow=place(assets.frames.get('shadow-0'),groundX,groundY,'origin',shadowFactor,undefined,true,item.id*(ITEM_DRAW_CAP+1)+ITEM_DRAW_CAP+1);
+        if(shadow){shadow.sprite.alpha=shadowFactor;setDepth(shadow,0);trackFlight(item,shadow,(shadow.x-groundX)/shadowFactor,(shadow.y-groundY)/shadowFactor,handHeight,true);}
+        x=groundX; y=groundY-height; controlled=true;
       } else { x=worldX(item.place.tile%view.level.width+0.5); y=worldY(Math.floor(item.place.tile/view.level.width)+0.5);if(item.place.kind==='counter'){x+=21;y-=34;} }
       const begin=pool.used;
       drawItem(item,x,y,controlled,item.place.kind==='counter');
+      if(item.place.kind==='flight')for(let i=begin;i<pool.used;i++){const node=pool.entries[i];if(node)trackFlight(item,node,node.x-x,node.y-y,releaseHeight,false);}
       if(item.place.kind==='held'){
         const index=cookIndex(item.place.cook);
         const cook=view.cooks[index];
@@ -254,6 +264,14 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
     for(let i=0;i<pool.used;i++) {
       const n=pool.entries[i];if(!n)continue;
       n.sprite.position.set(cookPosition(n.oldX,n.x,alpha,n.controlled),cookPosition(n.oldY,n.y,alpha,n.controlled));
+    }
+    for(let i=0;i<flying.used;i++){
+      const entry=flying.entries[i];if(!entry?.item || !entry.node)continue;
+      const pose=flightPose(entry.item,view.tick+(motion.matches?0:Math.min(1,(now-publishedAt)*60/1000)),poseBuffer);
+      const height=pose.height+entry.handHeight*pose.release;
+      const factor=entry.shadow?1/(1+height/(TILE*0.5)):1;
+      entry.node.sprite.position.set(worldX(pose.x)+entry.x*factor,worldY(pose.y)+entry.y*factor-(entry.shadow?0:height));
+      if(entry.shadow){entry.node.sprite.alpha=factor;entry.node.sprite.scale.set(assets.divisor*factor);}
     }
     panels.render(view.tick+(now-publishedAt)*60/1000,motion.matches);
     const progress = motion.matches ? 1 : Math.min(1, (now-stageAt)/duration.slow);

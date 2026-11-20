@@ -224,3 +224,59 @@ No layout, asset, contract, tracker or dependency changes. No DOM/browser tests,
 ### Requests
 
 None added in this round. Earlier bake/integration requests remain with their owners; this round does not assess or change the separately owned PERF-022 measurement.
+
+## Round 7 — review 6 (TR-009, TR-050; D-337, DESIGN §3)
+
+- Restored main's resting-point walk-back, including occupied endpoints and the extinguisher counter. The first leg and its swept catch segment end at that same walked-back point.
+- Only a main-compatible rest on a trolley path adds a second leg. Its published start equals the first endpoint; its end is the selected off-path floor centre. It uses the D-051 fast token (144 ms), reserves the final tile, rejects throws too late to complete both legs, and disables catches after the first leg.
+- The TV evaluates both arcs and the following shadow directly at the render clock, bypassing straight-line sprite interpolation for flight sprites. The shared endpoint has zero arc height on both sides; the hop ends exactly at the floor centre.
+- Restored the occupied-edge assertion and the trolley test's same-tile rule when no hop exists. Added clear/full-occupancy sweeps over all actual floor tiles and eight facings on all eight levels, checking hop continuity, floor-only segments, no path rests, no hop catches, and end/rest gaps without a hop. The tile 20 → 65 level 4 catch regression remains covered. Pure host-model tests check the shared boundary and both arcs.
+
+### Close-out
+
+Probe logs: `/private/tmp/t11-r7-probes.log`; adapted probe sources and main reference: `/private/tmp/t11-round7-probes/`. The catch probe includes both clear and occupied endpoints and path landings (the supplied probe omitted path landings); both implementations are stepped over the first leg. There are no catch differences, including on the trolley levels.
+
+| Level | Catch differences from main | Round 7 only | Main only |
+|---|---:|---:|---:|
+| 1 | 0 | 0 | 0 |
+| 2 | 0 | 0 | 0 |
+| 3 | 0 | 0 | 0 |
+| 4 | 0 | 0 | 0 |
+| 5 | 0 | 0 | 0 |
+| 6 | 0 | 0 | 0 |
+| 7 | 0 | 0 | 0 |
+| 8 | 0 | 0 | 0 |
+
+The jump probe excludes second-leg flights when measuring end/rest gaps. Every remaining end/rest pair shares a tile; main's maximum is unchanged. Distances rounded to two decimals.
+
+| Level | Clear maximum, no hop | Occupied maximum, no hop | Main clear / occupied |
+|---|---:|---:|---:|
+| 1 | 0.71 | 0.71 | 0.71 / 0.71 |
+| 2 | 0.71 | 0.71 | 0.71 / 0.71 |
+| 3 | 0.71 | 0.71 | 0.71 / 0.71 |
+| 4 | 0.71 | 0.71 | 0.71 / 0.71 |
+| 5 | 0.71 | 0.71 | 0.71 / 0.71 |
+| 6 | 0.71 | 0.71 | 0.71 / 0.71 |
+| 7 | 0.71 | 0.71 | 0.71 / 0.71 |
+| 8 | 0.71 | 0.71 | 0.71 / 0.71 |
+
+The first exhaustive-sweep run exceeded the default five-second test timeout; its assertions completed successfully and it now has a 60-second limit. The first full run passed 607 tests and flagged four per-frame allocation sites in the new host code; reusable pose storage and a fixed tracking pool fix those sites. All 30 focused tests then passed, including the allocation guard.
+
+Checks ran one at a time under the 1,200-second wrapper with VITEST_MAX_WORKERS=2, PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false and ports 6270/6271/6272. Early exploratory full-suite attempts were interrupted before results; the completed runs and final cleanup validation are listed here.
+
+| Check | Result |
+|---|---|
+| games/tabao-rush non-DOM Vitest | PASS — 51 files, 608 tests, 300.30 s |
+| Focused tests after type-only lint cleanup | PASS — 3 files, 30 tests |
+| Adapted catch/jump probes | PASS — 2 files, 2 tests |
+| `pnpm exec tsc -b tsconfig.build.json` after cleanup | PASS |
+| ESLint on eight changed TypeScript files | PASS — zero warnings |
+| Design lint | PASS — 652 files |
+| `node tools/assets/export_levels.mjs --check` | PASS |
+| `git diff --check` | PASS |
+
+Final logs: `/private/tmp/t11-r7-{vitest-final,lint-cleanup-tests,probes,tsc-final,eslint-final,design,export}.log`. Branch remains `issue/T-11-coop-levels` at `d9d38e93`, with no commit. No layout, asset, contract, tracker, lockfile or dependency changes. No DOM/browser tests, network, installs or commits. Existing untracked evidence is untouched. Visual review remains with Claude/integrator.
+
+### Requests
+
+None added.

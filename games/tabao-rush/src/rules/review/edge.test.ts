@@ -68,7 +68,7 @@ it('TR-009 catches respect radius and full hands; crate pickup precedes catch re
   expect(items(state)).toHaveLength(2);
 });
 
-it('TR-009 occupied endpoints rest back along the path while retaining the aimed endpoint', () => {
+it('TR-009 occupied endpoints rest back along the path with a walked-back endpoint', () => {
   const map = build('pass', ['###########', '#.........#', '#....c....#', '#.........#', '###########'], []);
   for (const [x, facing, expected] of [[1.5, 0, 26], [9.5, 4, 28]] as const) {
     let state = initial([cook('p1', x, 2.5, facing, map)],
@@ -77,7 +77,7 @@ it('TR-009 occupied endpoints rest back along the path while retaining the aimed
     const flight = items(state)[0]?.place;
     if (flight?.kind !== 'flight') throw new Error('Missing flight');
     expect(flight.rest).toEqual({ kind: 'floor', tile: expected });
-    expect(Math.floor(flight.end.y) * map.width + Math.floor(flight.end.x)).toBe(27);
+    expect(Math.floor(flight.end.y) * map.width + Math.floor(flight.end.x)).toBe(expected);
     const original = flight;
     for (let n = 1; n < THROW_STEPS - 1; n++) {
       state = step(state); expect(items(state)[0]?.place).toBe(original);

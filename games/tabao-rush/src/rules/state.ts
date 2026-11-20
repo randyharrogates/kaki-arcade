@@ -82,6 +82,7 @@ export type ItemLocation =
   | { readonly kind: 'floor'; readonly tile: number }
   | { readonly kind: 'flight'; readonly start: Point; readonly end: Point;
       readonly rest: { readonly kind: 'counter' | 'floor'; readonly tile: number };
+      readonly hop?: { readonly start: Point; readonly end: Point; readonly duration: number };
       readonly startStep: number; readonly duration: number; readonly thrower: string };
 
 /** Processing replaces kind in place, preserving identity and ingredient; carrying relocates. */

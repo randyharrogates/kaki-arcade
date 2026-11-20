@@ -38,6 +38,19 @@ export function arcHeight(progress: number): number { const p = Math.max(0, Math
 export function flightProgress(item: Item, tick: number): number {
   return item.place.kind === 'flight' ? Math.max(0, Math.min(1, (tick - item.place.startStep) / item.place.duration)) : 1;
 }
+// Both arcs share their boundary point; evaluate against the render clock, never blend sprites.
+export interface FlightPose { x: number; y: number; height: number; release: number }
+export function flightPose(item: Item, tick: number, out: FlightPose): FlightPose {
+  const flight = item.place;
+  if (flight.kind !== 'flight') throw new Error('Expected flight');
+  const hopping = !!flight.hop && tick >= flight.startStep + flight.duration;
+  const leg = hopping ? flight.hop : flight;
+  const elapsed = tick - flight.startStep - (hopping ? flight.duration : 0);
+  const p = Math.max(0, Math.min(1, elapsed / leg.duration));
+  out.x = lerp(leg.start.x, leg.end.x, p); out.y = lerp(leg.start.y, leg.end.y, p);
+  out.height = arcHeight(p); out.release = hopping ? 0 : 1 - p;
+  return out;
+}
 export function itemFrame(item: Item): string {
   if (item.kind === 'extinguisher') return 'item-extinguisher';
   if (item.container || item.kind === 'plate' || item.kind === 'dirty-plate') return `container-${item.container ?? 'plate'}-${item.kind === 'dirty-plate' ? 'dirty' : 'clean'}`;
