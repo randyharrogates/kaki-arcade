@@ -51,6 +51,8 @@ it('PLAT-022 CTRL-005 D-312 Results content and controls fit supported phone vie
     const failures: string[] = [];
     for (const [width, height] of [[667, 375], [844, 390], [932, 430], [390, 844]] as const) {
       await page.setViewportSize({ width, height });
+      // The page measures its height on the viewport's resize event; wait for it rather than measure mid-resize.
+      await page.waitForFunction(h => Math.abs((document.querySelector('.phone-page')?.getBoundingClientRect().height ?? 0) - h) < 1, height);
       for (const game of ['peek-poker', 'rabakz']) for (const leader of [true, false]) for (const teams of [false, true]) for (const starting of [false, true]) {
         await page.evaluate(args => {
           (Reflect.get(window, 'draw') as (game: string, leader: boolean, teams: boolean, starting: boolean) => void)(...args);
