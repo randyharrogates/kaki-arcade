@@ -304,7 +304,9 @@ export function createPhone(deps: PhoneDependencies, codeQuery: string | null, c
 
 /** A disconnected held seat keeps its controller and shows reconnecting until the seat expires. */
 export function phoneController(view: PhoneView) {
-  return !view.teamSetup && view.layout && view.seat !== null ? { seat: view.seat as SeatNumber, name: view.name, theme: view.theme, link: view.connected ? 'connected' as const : view.state === 'host-disconnected' || view.state === 'unreachable' ? 'reconnecting' as const : 'lost' as const } : null;
+  // Layouts arrive during host preparation, before the sender accepts game input.
+  // Keep the starting screen until the authoritative room enters the session.
+  return (view.phase === 'playing' || view.phase === 'paused') && !view.teamSetup && view.layout && view.seat !== null ? { seat: view.seat as SeatNumber, name: view.name, theme: view.theme, link: view.connected ? 'connected' as const : view.state === 'host-disconnected' || view.state === 'unreachable' ? 'reconnecting' as const : 'lost' as const } : null;
 }
 
 export function offersTeamChoice(view: PhoneView): boolean {

@@ -164,7 +164,7 @@ bullet per feature; the detail is in `docs/slices/`, `CHANGELOG.md` and `DECISIO
 
 - Rabakz picture questions (R-13); music playback, styles chosen (A-12; D-314); tilt, shake and swipe
   (rest of CTRL-003).
-- The wok shake (T-08b); T-10b tutorial polish
+- The wok shake (T-08b)
   (ring contrast, step-row offset, larger leader hint).
 - Wok Kaki: the TV still draws a placeholder floor (T-17), T-07's placeholder cues instead of the
   A-05 sprite and step words instead of the A-11 icons; real levels, twists and layouts fair at

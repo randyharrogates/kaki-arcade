@@ -26,7 +26,7 @@ import { preloadControllerImages } from './controller-images';
 export function PhonePage() {
   const params = new URLSearchParams(location.search);
   const [view, setView] = useState<PhoneView>(() => phoneView('entry', { code: params.get('code') ?? '' }));
-  useEffect(() => { if (view.picker?.game?.id && view.picker.screen !== 'picker' && view.picker.screen !== 'lobby') void preloadControllerImages(view.picker.game.id).catch(() => { /* The controller retries and keeps Ready unavailable. */ }); }, [view.picker?.game?.id, view.picker?.screen]);
+  useEffect(() => { if (view.picker?.game?.id && view.picker.screen !== 'picker' && view.picker.screen !== 'lobby') void preloadControllerImages(view.picker.game.id).catch(() => { /* The controller retries; labelled controls remain usable. */ }); }, [view.picker?.game?.id, view.picker?.screen]);
   const [code, setCode] = useState(params.get('code') ?? '');
   const [name, setName] = useState('');
   const lastView = useRef(view);
@@ -179,6 +179,7 @@ export function GameController({ controller, view, send, sessionCommand, removeP
   const headerAction = view.gameLayout?.controls.find(c => c.id === 'header-action' && c.kind === 'options' && c.options.length === 1 && (!c.audience || c.audience === 'everyone' || (c.audience === 'leader') === view.leader));
   const pictureHeading = headerHeading ?? (needsPictures ? view.gameLayout?.controls.find(c => c.kind === 'text' && c.tone === 'note') : undefined);
   const renderedLayout = pictureHeading && view.gameLayout ? { ...view.gameLayout, controls: view.gameLayout.controls.filter(c => c !== pictureHeading && c !== headerAction) } : view.gameLayout;
+  // Every picture preload settles before controls unlock; failures keep labelled fallbacks.
   const picturesPending = needsPictures && pictures?.id !== gameId;
   const blocked = !view.connected || view.phase === 'paused';
   const veil = !view.connected ? 'lost' : view.phase === 'paused' ? 'paused' : 'playing';

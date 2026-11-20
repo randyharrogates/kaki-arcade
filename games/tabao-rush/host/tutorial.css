@@ -6,8 +6,8 @@
 .tr-tutorial-titles h1 { position:absolute; inset:0; margin:0; font:var(--ka-type-89) var(--ka-font-display); }
 .tr-tutorial-instruction { margin:0; font:var(--ka-type-34) var(--ka-font-body); min-height:var(--ka-space-144); }
 .tr-tutorial-steps { list-style:none; margin:0; padding:var(--ka-space-21) 0 0; border-top:var(--ka-panel-edge); display:grid; gap:var(--ka-space-13); font:var(--ka-type-34) var(--ka-font-body); }
-.tr-tutorial-steps li { display:flex; gap:var(--ka-space-21); color:var(--ka-panel-secondary); }
+.tr-tutorial-steps li { display:flex; gap:var(--ka-space-21); border-left:var(--ka-space-5) solid transparent; padding-left:var(--ka-space-8); color:var(--ka-panel-secondary); }
 .tr-tutorial-number { font-family:var(--ka-font-mono); width:var(--ka-space-34); }
-.tr-tutorial-steps [data-state='current'] { color:var(--ka-panel-ink); border-left:var(--ka-space-5) solid var(--ka-highlight); padding-left:var(--ka-space-8); }
-.tr-tutorial-hint { margin:var(--ka-space-21) 0 0; }
-.tr-tutorial-ring { position:absolute; box-sizing:border-box; border:var(--ka-space-8) solid var(--ka-highlight); border-radius:var(--ka-radius-pill); }
+.tr-tutorial-steps [data-state='current'] { color:var(--ka-panel-ink); border-left-color:var(--ka-highlight); }
+.tr-tutorial-hint { font-size:var(--ka-type-34); margin:var(--ka-space-21) 0 0; }
+.tr-tutorial-ring { position:absolute; box-sizing:border-box; border:var(--ka-space-8) solid var(--ka-target-ring); outline:var(--ka-target-ring-edge-width) solid var(--ka-target-ring-edge); outline-offset:calc(0px - var(--ka-target-ring-edge-width)); border-radius:var(--ka-radius-corner); }

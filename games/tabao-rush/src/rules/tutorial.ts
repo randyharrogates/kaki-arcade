@@ -16,8 +16,9 @@ export const TUTORIAL_STEPS = [
   { title: 'Serve', row: 'Serve it', instruction: 'Pick it up. Press cross at the serving counter', control: 'cross' },
 ] as const;
 /** Short counter, eight distinct starts, real crate, chopping board and placement rules. */
+// labelInset is display-only (host text placement), the φ step 13 px; rules never read it.
 export const TUTORIAL_LEVEL: Level = {
-  id: 'tutorial', name: 'Tutorial', width: 8, height: 6, firesEnabled: false,
+  labelInset: 13, id: 'tutorial', name: 'Tutorial', width: 8, height: 6, firesEnabled: false,
   tiles: Array.from({ length: 48 }, (_, tile): Tile => {
     if (tile === 10) return { kind: 'station', stationId: 'cucumber', ingredient: 'cucumber' };
     if ([11, 12, 13].includes(tile)) return { kind: 'station', stationId: `chop-${String(tile)}`, stationType: 'chop' };
