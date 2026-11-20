@@ -23,7 +23,7 @@ return counter and bin remain. The extra board also preserves sufficient eight-c
 capacity. Round 2 regenerated level JSON and all three backgrounds, anchors and render stamps.
 Round 3 removes the unused Drinks station (tile 8) and cup rack (tile 64), replacing both
 with plain counters. All remaining station positions and the walkable floor stay fixed.
-The existing generator refreshed level JSON; old renders remain until the integrator re-renders.
+The existing generator refreshed level JSON; the integrator re-rendered terrazzo, tile and golden with `pipeline.py --render` (stamps fresh; drinks station and cup rack gone from backgrounds and anchors).
 
 UAT script: `uat/slices/T-17-one-level.mjs` uses the console at 1920×1080. A solo cook skips
 the tutorial, prepares rice, chops chicken and cucumber, assembles and serves a plate, then

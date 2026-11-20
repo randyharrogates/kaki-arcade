@@ -90,17 +90,6 @@
       ]
     },
     {
-      "kind": "drinks",
-      "id": "drinks-7",
-      "tile": 8,
-      "facing": 2,
-      "kitchen": "coop",
-      "screen": [
-        1320.0,
-        254.44
-      ]
-    },
-    {
       "kind": "plating",
       "id": "plating-8",
       "tile": 9,
@@ -200,18 +189,6 @@
       "kitchen": "coop",
       "screen": [
         1320.0,
-        774.04
-      ]
-    },
-    {
-      "kind": "dish-rack",
-      "container": "cup",
-      "id": "dish-rack-17",
-      "tile": 64,
-      "facing": 6,
-      "kitchen": "coop",
-      "screen": [
-        1440.0,
         774.04
       ]
     }
