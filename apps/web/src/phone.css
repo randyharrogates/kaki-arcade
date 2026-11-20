@@ -179,3 +179,13 @@
 .phone-game-page[data-waiting="true"] .phone-players { gap: var(--ka-space-8); }
 .phone-game-page[data-waiting="true"] .phone-players button,
 .phone-game-page[data-waiting="true"] .phone-player-own { gap: var(--ka-space-13); min-height: var(--ka-space-55); }
+
+/* PLAT-022, CTRL-005 (D-312): retain the Results grid and its implicit rows.
+   Compact only the short landscape spacing, including the optional Teams row. */
+@media (orientation: landscape) and (max-height: 430px) {
+  .phone-page[data-results="true"] { padding: max(var(--ka-space-8), env(safe-area-inset-top)) max(var(--ka-space-8), env(safe-area-inset-right)) max(var(--ka-space-8), env(safe-area-inset-bottom)) max(var(--ka-space-8), env(safe-area-inset-left)); gap: var(--ka-space-5); }
+  .phone-page[data-results="true"] .phone-leave { padding: var(--ka-space-8) var(--ka-space-21); }
+  .phone-results-picker { gap: var(--ka-space-5); }
+  .phone-results-picker .phone-results { gap: 0; }
+  .phone-page .phone-results-picker > button { padding: var(--ka-space-5) var(--ka-space-21); }
+}
