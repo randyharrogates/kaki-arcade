@@ -124,6 +124,7 @@ export class Harness {
   until<T>(predicate: () => T | Promise<T>, options: UntilOptions) { return until(this.host, predicate, options); }
   /** `orWhen`: a condition that also counts as acknowledged, for a press that moves the game on and removes
    * the button (the last Ready starts the round, so its picker disappears). */
+  // A button can vanish between count() and getAttribute() when a press moves the game on; read that as not pressed.
   async pressUntilPressed(phone: Page, locatorOrName: Locator | string, { orWhen }: { orWhen?: () => boolean | Promise<boolean> } = {}) {
     // A pressed toggle may add a tick to its name ("Ready" becomes "Ready ✓"), so a name matches with or without it.
     const button = typeof locatorOrName === 'string'
@@ -135,12 +136,12 @@ export class Harness {
     let tries = 0;
     await this.until(async () => {
       if (await done()) return true;
-      if (await button.count() === 1 && await button.getAttribute('aria-pressed', { timeout: 500 }) === 'true') return true;
+      if (await button.count() === 1 && await button.getAttribute('aria-pressed', { timeout: 500 }).catch(() => null) === 'true') return true;
       if (tries >= 5) throw new Error(`${label}; no acknowledgement after 5 presses`);
       if (await button.count() === 1 && await button.isVisible()) { await button.click({ timeout: 1000 }); tries++; }
       // Observe acknowledgement frequently before retrying, including the last press.
       try {
-        await this.until(async () => await done() || (await button.count() === 1 && await button.getAttribute('aria-pressed', { timeout: 500 }) === 'true'), { label, page: phone, stepMs: 100, timeoutMs: 2000 });
+        await this.until(async () => await done() || (await button.count() === 1 && await button.getAttribute('aria-pressed', { timeout: 500 }).catch(() => null) === 'true'), { label, page: phone, stepMs: 100, timeoutMs: 2000 });
         return true;
       } catch (error) { if (!(error instanceof Error) || !error.message.includes('phase wait timed out')) throw error; }
       return false;
