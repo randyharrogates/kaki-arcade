@@ -143,3 +143,10 @@
 .ka-layout-face { container-type: size; }
 .ka-layout-face > svg { width: min(var(--ka-space-55), 45cqmin); height: min(var(--ka-space-55), 45cqmin); }
 .ka-layout-face > span { font-size: min(var(--ka-phone-type-13), 13cqmin); line-height: 1; }
+
+.ka-motion-parts { position:absolute; inset-inline:var(--ka-space-21); bottom:var(--ka-space-5); display:flex; justify-content:center; gap:var(--ka-space-13); pointer-events:none; }
+.ka-motion-parts > div { display:flex; align-items:center; gap:var(--ka-space-8); }
+.ka-motion-parts button { pointer-events:auto; min-height:var(--ka-space-55); width:auto; padding:var(--ka-space-8); }
+.ka-motion-parts .ka-layout-text { width:auto; height:auto; }
+[data-kind='swipe'] > [data-held='true'] { outline:var(--ka-space-5) solid var(--ka-accent); }
+.ka-motion-parts > [data-held='true'] { outline:var(--ka-space-5) solid var(--ka-accent); }

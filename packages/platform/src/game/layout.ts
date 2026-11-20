@@ -593,6 +593,12 @@ export function checkLayout(layout: unknown): string[] {
           ' in the layout too, for players who cannot shake (CTRL-007)',
       );
   }
+  // CTRL-007: each audience receiving tilt must also receive a non-motion control.
+  for (const leader of [false, true]) {
+    const visible = (controls as LayoutControl[]).filter(control => isObject(control) && inAudience(control, leader));
+    if (visible.some(control => control.kind === 'tilt') && !visible.some(control => ['stick', 'dpad', 'button'].includes(control.kind)))
+      problems.add('layout', 'tilt needs a stick, pad or buttons for the same audience (CTRL-007)');
+  }
   const bytes = jsonSize(layout);
   if (bytes > PHONE_LIMITS.layoutBytes)
     problems.add(
