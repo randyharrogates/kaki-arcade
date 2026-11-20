@@ -118,5 +118,10 @@ room resets or animation waits:
 - `h.one(locator, { label, timeoutMs = 15000 })` waits for exactly one visible match during a
   crossfade and returns a locator filtered to visible elements. Prefer specific text selectors.
 
+T-10 keeps its game-specific waits in `uat/slices/T-10-tutorial.mjs`:
+
+- `chopUntil(phone, id)` holds circle until the target ingredient’s ID has `kind: "chopped"`, bounded at 15 seconds with cook and item diagnostics.
+- `lessonAdvanced(step)` waits up to 15 seconds for the host view’s tutorial step to advance, or for play after Serve or Skip.
+
 Boolean data attributes can be absent: use `:not([data-reveal])`, rather than
 `[data-reveal="false"]`. A page-wide `[hidden]` match never proves a phone acknowledged a tap.
