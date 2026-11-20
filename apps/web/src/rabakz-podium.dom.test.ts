@@ -41,7 +41,7 @@ it('RZ-012 RZ-016 RZ-032 podium members fit at 2/4/8 players in both modes and v
         expect(await page.locator('.rz-rank, [data-final-team-title], [data-final-member] .rz-rank-name, .rz-podium-player .rz-total').evaluateAll(rows => rows.every(n => Number.parseFloat(getComputedStyle(n).fontSize) >= 34))).toBe(true);
         expect(await page.locator('.rz-results-body').evaluate(n => Math.abs((n.getBoundingClientRect().left + n.getBoundingClientRect().right) / 2 - innerWidth / 2))).toBeLessThan(0.5);
         expect(await page.locator('[data-final-team-title]').count()).toBe(mode === 'ffa' ? 0 : 2);
-        if (mode !== 'ffa') expect(await page.locator('[data-final-team-title]').evaluateAll(titles => titles.every(title => title.querySelector('.rz-team-mark') !== null && getComputedStyle(title).backgroundColor === 'rgba(0, 0, 0, 0)'))).toBe(true); // design-lint-ignore: assert browser-computed transparency; this literal does not style a surface
+        if (mode !== 'ffa') expect(await page.locator('[data-final-team-title]').evaluateAll(titles => titles.every(title => title.querySelector('.rz-team-chip') !== null && getComputedStyle(title).backgroundColor === 'rgba(0, 0, 0, 0)'))).toBe(true); // design-lint-ignore: assert browser-computed transparency; this literal does not style a surface
         expect(await page.getByText('Leader can continue', { exact: true }).count()).toBe(0);
         expect(await page.locator('.game-final-hint').evaluate(n => n.getBoundingClientRect().height)).toBeCloseTo(34 * width / 1920);
         expect(await page.locator('.game-final-hint').evaluate(n => {

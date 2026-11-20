@@ -274,11 +274,12 @@ it('RZ-012 phone-route forwards the private header badge to ControllerShell', as
       return `import { h, render } from 'preact';
         import { GameController } from '${path('./phone-route.tsx')}';
         import { phoneView } from '${path('./phone.ts')}';
-        window.drawBadge = (badge) => render(h(GameController, {
-          controller: { seat:1, name:'Mei', link:'connected', theme:'rabakz' },
+        window.drawBadge = (badge, wide=false) => render(h(GameController, {
+          controller: { seat:1, name:wide?'W'.repeat(12):'Mei', link:'connected', theme:'rabakz' },
           view: { ...phoneView('lobby', {seat:1,name:'Mei',phase:'playing'}), connected:true,
+            ...(wide ? {gameLayout:{revision:1,controls:[{id:'header-heading',kind:'text',text:'Pick your cook'}]}} : {}),
             gamePrivateView:{revision:1,blocks:[],...(badge ? {headerBadge:badge} : {})} },
-          send:()=>{}
+          send:()=>{},sessionCommand:()=>{}
         }), document.body);`;
     },
   }] });
@@ -289,6 +290,7 @@ it('RZ-012 phone-route forwards the private header badge to ControllerShell', as
   const browser = await chromium.launch({ headless: true });
   try {
     const page = await browser.newPage({ viewport: {width:844,height:390} });
+    await page.addStyleTag({content:(await Promise.all(['../../../packages/ui/tokens.css','../../../packages/controller-kit/src/shell.css','./phone.css'].map(file=>readFile(path(file),'utf8')))).join('\n')});
     await page.addScriptTag({type:'module',content:chunk.code});
     await page.waitForFunction(() => 'drawBadge' in window);
     for (const badge of [{text:'Red team',colour:'team-red'}, {text:'Blue team',colour:'team-blue'}, null]) {
@@ -299,6 +301,23 @@ it('RZ-012 phone-route forwards the private header badge to ControllerShell', as
       const chip = page.locator('.ka-controller-badge');
       await expect.poll(() => chip.count()).toBe(badge ? 1 : 0);
       if (badge) expect(await chip.textContent()).toBe(badge.text);
+    }
+    for (const width of [667, 844]) {
+      await page.setViewportSize({width,height:390});
+      await page.evaluate(() => {
+        const draw = Reflect.get(window,'drawBadge') as (badge: {text:string;colour:string}, wide:boolean) => void;
+        draw({text:'Blue team 123',colour:'team-blue'},true);
+      });
+      await expect.poll(() => page.locator('.phone-session-button').count()).toBe(1);
+      expect(await page.locator('.ka-controller-heading').innerText()).toBe('Pick your cook');
+      expect(await page.locator('.ka-controller-header').evaluate(header => {
+        const badge=header.querySelector('.ka-controller-badge');
+        const connection=header.querySelector('.ka-controller-connection');
+        const menu=header.querySelector('.phone-session-button');
+        if (!badge || !connection || !menu) return false;
+        const b=badge.getBoundingClientRect(), c=connection.getBoundingClientRect(), m=menu.getBoundingClientRect();
+        return b.right <= c.left && b.right <= m.left && header.scrollWidth <= header.clientWidth;
+      })).toBe(true);
     }
   } finally { await browser.close(); }
 }, 30000);

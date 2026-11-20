@@ -67,7 +67,7 @@ export function ResultsFrame({ view, board, reduced, slow, frozenAt }: {
   const list = end ? [] : board.ordered;
   const grouped = board.teams.length > 0;
   const groupStarts = list.flatMap((p, i) => p.team !== undefined && (i === 0 || p.team !== list[i - 1]?.team) ? [i] : []);
-  const groupHeight = tvType.body * lineHeight.body + space[5];
+  const groupHeight = space[55] + space[5];
   const unteamedStart = grouped ? list.findIndex(p => p.team === undefined) : -1;
   const unteamedGap = unteamedStart > 0 ? space[5] : 0;
   const bodyHeight = height;
@@ -82,7 +82,7 @@ export function ResultsFrame({ view, board, reduced, slow, frozenAt }: {
         const box = rowPosition(index, grouped);
         if (grouped) box.y += groupStarts.filter(start => start <= index).length * groupHeight;
         if (unteamedStart > 0 && index >= unteamedStart) box.y += unteamedGap;
-        return <>{grouped && groupStarts.includes(index) && <div class="rz-group-label" style={inlineStyle({ position: 'absolute', top: cssLength(box.y - groupHeight), height: cssLength(groupHeight) })}>{p.team !== undefined && <span class="rz-row-team" style={inlineStyle({ background: teamMark(p.team).colour })} />}{p.team === undefined ? 'No team' : teamMark(p.team).name}</div>}<PlayerRow key={p.id} player={p} index={index} box={box} reduced={reduced} slow={slow} frozenAt={frozenAt} compact={grouped} final={end} /></>;
+        return <>{grouped && groupStarts.includes(index) && <div class="rz-group-label" style={inlineStyle({ position: 'absolute', top: cssLength(box.y - groupHeight), height: cssLength(groupHeight) })}>{p.team !== undefined && <TeamChip team={p.team} />}{p.team === undefined ? 'No team' : null}</div>}<PlayerRow key={p.id} player={p} index={index} box={box} reduced={reduced} slow={slow} frozenAt={frozenAt} compact={grouped} final={end} /></>;
       })}
       </div>
     </div>
@@ -131,7 +131,7 @@ function FinalPodium({ board, reduced, slow, frozenAt }: {
         <strong class="rz-step-place">{step.label}</strong>
         <div class="rz-step-members" data-columns={step.teams.length || 1}>
           {step.teams.length ? step.teams.map(team => <div data-final-team key={team.id} data-team={team.id}>
-            <div class="rz-group-label" data-final-team-title><span class="rz-team-mark" aria-hidden="true" style={inlineStyle({ background: teamMark(team.id).colour })} />{team.name}</div>
+            <div class="rz-group-label" data-final-team-title><TeamChip team={team.id} /></div>
             <div class="rz-total" data-final-team-total><Score from={team.before} to={team.score} index={0} reduced={reduced} slow={slow} frozenAt={frozenAt} /> pts</div>
             {team.players.map(player)}
           </div>) : step.players.map(player)}

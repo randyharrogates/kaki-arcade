@@ -290,3 +290,75 @@ Browser checks to run (not run by Codex):
 ```sh
 PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false VITEST_MAX_WORKERS=2 pnpm exec vitest run games/rabakz/host/team-chips.dom.test.ts apps/web/src/rabakz-host.dom.test.ts apps/web/src/rabakz-podium.dom.test.ts apps/web/src/final-hint.dom.test.ts
 ```
+
+## Round 6 — selected footer C (PLAT-025, RZ-012; D-216, D-283, D-315)
+
+Randy selected C. It is now the sole footer: unequal teams divide usable width at
+1.618:1 with the larger team first in that ratio; equal teams use equal widths.
+Each row has a colour bar, a fixed 55 px seat disc, the full name at a uniform
+21 px token size, and a compact status/award column. No name shrinks individually
+or uses ellipsis. The fit flag checks every measured full name and the row budget.
+Removed A/B branches, their comparison tests, the development query switch and
+`tools/design/r15-footer-options.mjs`. Shared C scenarios remain for regression checks.
+
+Review 2 items 2–7:
+
+- Team members retain SeatSlot's ease-out entrance, retained-copy exit (20% shorter),
+  and immediate reduced-motion state changes from round 4.
+- Awards come only from publicView.teamAwards; missing reveal awards fail fit.
+- Every winner count, including nobody and 1–8 winners, has no-streak fit coverage.
+  Two/three wide-name winners retain their full names when the measured copy fits;
+  optional bonus/streak text yields first.
+- The outgoing reveal hides the compact team headings during the podium crossfade.
+  The model reserves FINAL_HINT_BAND; DOM coverage checks outgoing rows at both sizes.
+- The phone-route forwarding DOM test now combines a 12-character W nickname,
+  13-character badge, “Pick your cook” heading and Menu at 667 and 844 px.
+- Podium team titles and scoreboard group headings now use TeamChip. Scoreboard
+  group geometry reserves the chip's full 55 px height plus a token gap.
+
+### Merge resolution
+
+- `apps/web/src/phone-route.tsx`: preserves the R-15 header badge together with
+  main's heading, header action, C-27/C-29 controls and reconnect behaviour.
+- `games/rabakz/src/rules/views.ts`: preserves main's labelled Place/Score,
+  tied/team placing, revision and words-only Continue; adds the R-15 badge to
+  the result view too. The late-joiner “You're on” line remains retired in all
+  phases, including scoreboard and over, preserving R-19's guard intent.
+
+### Close-out and Requests
+
+Both conflict blocks are resolved in the working files. `git add` was attempted
+but denied: the worktree index lives outside this sandbox's writable roots at
+`/Users/randy/projects/personal/web-apps/kaki-arcade/.git/worktrees/R-15/index`.
+The integrator must stage both resolved files and commit the merge. No commits,
+installs, browsers, UAT, perf, trackers, contracts or lockfiles were changed/run.
+Existing evidence was left untouched; the new layout still needs visual review.
+
+Integrator: run these DOM tests (not executed here):
+
+- `games/rabakz/host/team-chips.dom.test.ts`: C-only matrix for all 7/8-player
+  splits, question/lock-out/reveal, W/Han/emoji names, footer containment,
+  full-name overflow, uniform type, 55 px discs, and final-hint crossfade.
+- `apps/web/src/rabakz-phone.dom.test.ts`: badges and expanded header clearance.
+- `apps/web/src/rabakz-host.dom.test.ts`, `apps/web/src/rabakz-podium.dom.test.ts`
+  and `apps/web/src/final-hint.dom.test.ts`: host/results/chip/hint regressions.
+
+Re-shoot 5–3, 7–1 and wide-name footer stills at 1920×1080 and 1280×720,
+and run the integrator's performance checks before declaring visual acceptance.
+
+### Round-6 check results
+
+All four requested checks ran one at a time with VITEST_MAX_WORKERS=2,
+PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false and a 900-second process-group timeout.
+None reached the limit.
+
+1. `vitest run games/rabakz apps/web`, excluding `**/*.dom.test.ts`,
+   `**/layout-fixtures*` and `**/team-polish*`: **82 files, 1,000 tests passed**.
+   The first run caught two optional-outcome-copy regressions; corrected before
+   the passing runs. The final full run includes the chip-height and 0–8-winner checks.
+2. `pnpm exec tsc -b tsconfig.build.json`: **passed**, including DOM-test typing.
+3. ESLint on all 12 changed/new TypeScript/TSX files, `--max-warnings 0`: **passed**.
+4. `pnpm lint:design`: **passed**, **591 files scanned**.
+
+`git diff --check` passed. No conflict markers remain in either resolved file;
+the index still reports both as unmerged because staging was sandbox-denied.

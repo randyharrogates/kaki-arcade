@@ -146,7 +146,7 @@ it('RZ-032 podium name flex rows bound the ellipsis around the fixed badge', () 
   expect(css).toContain('.rz-podium-name { width: 100%; max-width: 100%; line-height: var(--rz-podium-line); }');
   expect(css).toContain('.rz-podium-name > .rz-rank-name { flex: 0 1 auto; }');
   expect(css).toContain('.rz-rank-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }');
-  expect(css).toContain('.rz-podium-name > .rz-seat-number, .rz-podium-name > .rz-team-mark { flex-shrink: 0; }');
+  expect(css).toContain('.rz-podium-name > .rz-seat-number { flex-shrink: 0; }');
 });
 
 it('RZ-032 one-player team scoreboard renders an empty zero team with unclipped zero delta', () => {

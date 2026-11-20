@@ -93,6 +93,7 @@ it('RZ-012 fits every seven/eight-player split and wide names with four rows at 
         if (!model) throw new Error('Missing screen model');
         expect(model.fit.fits).toBe(true);
         expect(model.teamFooter.halves.every(h => h.rows <= 4)).toBe(true);
+        expect(model.teamFooter.halves.flatMap(h => h.names).every(n => n.fontSize === '21px')).toBe(true);
         expect(teamFooterFit(view, 233, 377).fits).toBe(false);
         expect(teamFooterFit(view, 1810, 144).fits).toBe(false);
       }
@@ -104,13 +105,13 @@ it('RZ-012 fits every seven/eight-player split and wide names with four rows at 
 
 it('RZ-012 fits two and three wide-name team winners in the reveal outcome', () => {
   const base = rabakz.publicView(scenario('reveal-teams'));
-  for (const count of [2, 3]) for (const name of ['W'.repeat(12), '麗'.repeat(12), '😀'.repeat(12)]) {
-    const players = base.players.map(p => ({ ...p, name }));
+  for (const count of [0, 1, 2, 3, 4, 5, 6, 7, 8]) for (const name of ['W'.repeat(12), '麗'.repeat(12), '😀'.repeat(12)]) {
+    const players = base.players.map(p => ({ ...p, name, streak: 0 }));
     const view = { ...base, players, winners: players.slice(0, count), teamAwards: [100, 100] as [number, number] };
     const outcome = revealOutcome(view, 1810);
     const chipWidth = ['Red team', 'Blue team'].reduce((sum, text) => sum + fallbackMeasure(text, 34, 'body') + 2 * space[13] + space[8], 0);
     expect(textLines(outcome, 1810 - chipWidth, 34).length).toBeLessThanOrEqual(2);
-    expect(outcome).toContain(name);
+    if (count > 0 && count <= 3) expect(outcome).toContain(name);
     expect(outcome).not.toContain('Streak');
   }
 });
