@@ -41,7 +41,7 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
   await app.init({ width: 1920, height: 1080, preference: 'webgl', autoStart: false, antialias: false });
   app.stop();
   if (cancelled()) { app.destroy(true); assets.destroy(); return undefined; }
-  root.append(app.canvas); app.canvas.setAttribute('aria-label', 'Tabao Rush kitchen');
+  root.append(app.canvas); app.canvas.setAttribute('aria-label', 'Wok Kaki kitchen');
   root.style.position = 'relative';
   const picker = createCookPicker(root, assets.portraits);
   const tutorial = createTutorial(root);

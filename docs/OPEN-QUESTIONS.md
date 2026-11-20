@@ -6,7 +6,7 @@ entry.
 
 ## Waiting on Randy
 
-**OQ-001 · Names not checked.** Kaki Arcade, Tabao Rush, Peek Poker and Rabakz were not checked for
+**OQ-001 · Names not checked.** Kaki Arcade, Tabao Rush, Peek Poker and Rabakz were not checked for **Answered 2026-11-20 (D-315): rename Tabao Rush and Peek Poker now; Claude brings checked shortlists. Kaki Arcade and Rabakz stay.**
 trademarks or existing games of the same name. Check before public release (M8). Needed by: M8.
 Decided 2026-11-18 (D-245): keep the names through v1. Still open: Randy's name check before M8.
 
@@ -15,7 +15,7 @@ in code. Music needs a source: tracks under a free licence with credit, or loops
 code. Claude will put two or three candidates per game to Randy to hear. Needed by: M6.
 Closed 2026-11-18: D-236 — Tabao Rush loops composed in code; no music for Peek Poker or Rabakz without a requirement.
 
-**OQ-028 · Network spike (S-01): needs Randy's real phones, and a ruling on PERF-010.** On one Mac
+**OQ-028 · Network spike (S-01): needs Randy's real phones, and a ruling on PERF-010.** On one Mac **Answered 2026-11-20 (D-315): Randy runs the real-phone check this week.**
 with emulated phones the network costs 1 to 4 ms and scripted input reaches the simulation in
 17 to 31 ms at the 95th percentile with 8 phones, inside the 50 ms budget. But the one emulated
 phone driven by real touch events measured **54 to 59 ms**, because the browser took up to 35 ms
@@ -92,7 +92,7 @@ are at least 110 px on phones 844 px wide and wider; narrower phones scale them 
 width, never below 89 px (D-122)." Needed by: K-04 merge (the code follows D-122 meanwhile).
 Closed 2026-11-18: D-239 — wording applied.
 
-**OQ-038 · 2026-11-18 · PERF-001 on this Mac's display (S-03a).** PERF-001 asks for a
+**OQ-038 · 2026-11-18 · PERF-001 on this Mac's display (S-03a).** PERF-001 asks for a **Answered 2026-11-20 (D-315): Randy sets the display to 60 Hz and runs the real-phone check this week.**
 95th-percentile frame time of at most 16.7 ms on the dev Mac in Chrome at 1080p. In the S-03a
 stress runs every renderer, even with under 1 ms of work per frame, measured p95 18.6 to 18.7 ms,
 because the browser's animation callbacks here run at 59.9 Hz with jitter on a panel macOS reports
@@ -118,11 +118,11 @@ goes to a phone player when one is present. Built today: start with defaults or 
 Needed by: M6.
 Closed 2026-11-18: D-231 — a phone leads whenever one is seated.
 
-**OQ-053 · PLAT-006 wording after C-27.** PLAT-006 says the TV seat leads "only while no phone is seated". Since C-27 (D-282) a disconnected (held) phone no longer blocks the TV seat from leading, so the host is never stuck (PLAT-024). Proposed wording: "…while no phone is connected". Only Randy edits the PRD. Needed by: M8 review.
+**OQ-053 · PLAT-006 wording after C-27.** PLAT-006 says the TV seat leads "only while no phone is seated". Since C-27 (D-282) a disconnected (held) phone no longer blocks the TV seat from leading, so the host is never stuck (PLAT-024). Proposed wording: "…while no phone is connected". Only Randy edits the PRD. Needed by: M8 review. **Answered 2026-11-20 (D-315): PLAT-006 now reads "while no phone is connected".**
 
-**OQ-054 · TV lobby status text beside Remove (C-23).** To fit Remove on an occupied seat card, its status line ("Good", "Away") drops from 34 px to 21 px, and Remove and its confirmation ("Remove ⟨name⟩?", Remove, Cancel) are 21 px; empty seats and the TV seat keep 34 px "Scan to join". This changes an approved board, so it goes to Randy as a built comparison with the C-23 stills before v1 closes. Needed by: M8 review.
+**OQ-054 · TV lobby status text beside Remove (C-23).** To fit Remove on an occupied seat card, its status line ("Good", "Away") drops from 34 px to 21 px, and Remove and its confirmation ("Remove ⟨name⟩?", Remove, Cancel) are 21 px; empty seats and the TV seat keep 34 px "Scan to join". This changes an approved board, so it goes to Randy as a built comparison with the C-23 stills before v1 closes. Needed by: M8 review. **Answered 2026-11-20 (D-315): accepted for now; a built comparison comes to Randy before v1 closes.**
 
-**OQ-055 · Tabao Rush: plates baked into the level backgrounds (TR-050, TR-030; A-06, T-17).** A-05's static bodies for the dish rack, plating station and return counter include plates, so A-06 bakes them into each background. The rules count plates: a rack can be empty and dirty plates come back to the return counter, but the baked plates always show, so the TV could show plates the team does not have. Claude proposes that A-05 adds plate-free variants of those three bodies for baking, that levels.py bakes those, and that T-17 draws the plates the rules hold as sprites. The other choice is that T-17 covers the baked plates when the count is low, which costs extra sprites and looks wrong. Related: a baked wall or south counter cannot hide a live sprite behind it (in zi char the south-west wall covers part of the fourth west rack), so T-17 should check that cooks standing behind a south counter look right. Waiting on Randy; T-17 is blocked on the answer before it closes.
+**OQ-055 · Tabao Rush: plates baked into the level backgrounds (TR-050, TR-030; A-06, T-17).** A-05's static bodies for the dish rack, plating station and return counter include plates, so A-06 bakes them into each background. The rules count plates: a rack can be empty and dirty plates come back to the return counter, but the baked plates always show, so the TV could show plates the team does not have. Claude proposes that A-05 adds plate-free variants of those three bodies for baking, that levels.py bakes those, and that T-17 draws the plates the rules hold as sprites. The other choice is that T-17 covers the baked plates when the count is low, which costs extra sprites and looks wrong. Related: a baked wall or south counter cannot hide a live sprite behind it (in zi char the south-west wall covers part of the fourth west rack), so T-17 should check that cooks standing behind a south counter look right. Waiting on Randy; T-17 is blocked on the answer before it closes. **Answered 2026-11-20 (D-315): bake plate-free variants of the three stations and draw the plates the rules hold as sprites.**
 
 ## Assumptions Claude is working to (say if wrong)
 
@@ -209,3 +209,5 @@ Closed 2026-11-18: D-235 — built versions kept; pulse on success only; one tit
 Decided 2026-11-18 (D-250): Firefox by hand at X-09; 15 s "could not connect" state (K-11). Still open: real iPhone and Safari runs (K-07, X-09).
 
 **OQ-052 · Peek Poker reveal: order of tied hands (raised 2026-11-18 by P-07's review).** Hands of equal strength were listed by seat, so the +3 speed winner could sit below a +1 player (P-07 round3-p8/55). Closed 2026-11-18: D-223 — by points, then lock-in time; seat last.
+
+**OQ-056 · Phone Results: should Play again and Continue keep the cross shape? (raised 2026-11-20 by R-19's review; PLAT-022, CTRL-005).** On the platform Results screen the leader's Play again carries the red cross, the platform's "confirm" shape from the game picker. D-222 made Rabakz's own Continue words only. Recommendation: keep the cross on platform controls for one shape language across games, and change it only if Randy prefers words-only buttons there too; a board with both would go to Randy as an artifact before any change. Seen in R-19 round7 15 and 32. **Answered 2026-11-20 (D-315): keep the cross on platform buttons.**

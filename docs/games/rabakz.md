@@ -51,7 +51,7 @@ Declared to the controller kit (CTRL-002):
 | Phase | Phone shows |
 |---|---|
 | Setup (leader only) | The leader taps the settings on the phone: length, categories (tabs "Around the world" and "Singapore") and difficulty; teams are chosen in the lobby. Other phones show "⟨leader⟩ is setting up" (D-157). |
-| Question | Four answer buttons marked **cross, circle, square and triangle** (the same four shapes as the Tabao Rush buttons, D-050), each with its shape, colour and option text; no letters. After pressing: "Locked in" and the chosen option. |
+| Question | Four answer buttons marked **cross, circle, square and triangle** (the same four shapes as the Wok Kaki buttons, D-050), each with its shape, colour and option text; no letters. After pressing: "Locked in" and the chosen option. |
 | Reveal | Right or wrong, points gained, current streak and total. |
 | Scoreboard / end | The player's placing and total. Leader: a **Continue** button (words only, no shape, D-222). **Menu** pauses at any time (D-184). |
 
@@ -64,7 +64,7 @@ Declared to the controller kit (CTRL-002):
 | RZ-032 | MUST | A scoreboard is shown after every 5 questions and a podium at the end; in team mode both show team totals first. |
 | RZ-033 | SHOULD | Sound effects for an answer, correct, wrong and unlock, with the shared volume controls. |
 | RZ-034 | MUST | Players appear as seat number, colour and nickname. Cook characters are not used in this game. |
-| RZ-035 | SHOULD | One original music loop plays during the match, with the shared volume controls (Randy, 2026-11-20, D-300). |
+| RZ-035 | SHOULD | One original music loop, "Kopitiam lo-fi" (the menu's style), plays during the match, with the shared volume controls (Randy, 2026-11-20, D-300, D-314). |
 
 ## 5. Why this game is in v1
 

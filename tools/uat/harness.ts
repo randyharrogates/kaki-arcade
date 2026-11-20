@@ -5,10 +5,12 @@ import { join } from 'node:path';
 import { performance } from 'node:perf_hooks';
 import { setTimeout as delay } from 'node:timers/promises';
 import { devices } from 'playwright';
-import type { Browser, Page, BrowserContext } from 'playwright';
+import type { Browser, Page, BrowserContext, Locator, Request, ConsoleMessage, Response, WebSocket } from 'playwright';
 import { deadline, errorMessage, evidenceName, hostPresets, phonePresets, matchesError, reportSkeleton, safeName } from './core.js';
 import type { ErrorRecord } from './core.js';
 import { thumbs } from './thumb.js';
+import { trackClock, until, settleAnimations } from './helpers.js';
+import type { UntilOptions } from './helpers.js';
 
 export class Harness {
   host!: Page;
@@ -22,9 +24,10 @@ export class Harness {
   readonly viewports = new Set<string>();
   private joinUrl = '';
   readonly errors: ErrorRecord[] = [];
-  readonly steps: { name: string; ms: number; status: string; error?: string }[] = [];
+  readonly steps: { name: string; ms: number; status: string; error?: string; notes?: Record<string, number> }[] = [];
   readonly joins: { name: string; ms: number }[] = [];
   readonly screenshots: string[] = [];
+  readonly roomFailures: { websockets: { url: string; event: 'open' | 'close' | 'frameerror'; ms: number; error?: string }[]; console: { type: string; text: string; url: string }[]; requests: { url: string; status: number | null; timing: ReturnType<Request['timing']>; failure: string | null }[] }[] = [];
   private expected: { pattern: string | RegExp; page: string; url?: string | RegExp }[] = [];
   keepFrames = false;
   signalOrigin = '';
@@ -38,10 +41,23 @@ export class Harness {
   evaluateTimeoutMs = 15000;
   private aborted = false;
   private stepStart = 0;
+  private stepNotes: Record<string, number> = {};
+  /** Record a per-call attempt count; repeated keys are preserved with a numeric suffix. */
+  note(key: string, value: number) {
+    let unique = key; let n = 2;
+    while (unique in this.stepNotes) unique = `${key} #${String(n++)}`;
+    this.stepNotes[unique] = value;
+  }
+  async confirmStable(predicate: () => Promise<boolean>) {
+    let elapsed = 0;
+    await this.until(() => { if (elapsed >= 300) return true; elapsed += 100; return false; },
+      { label: 'Toggle stability', stepMs: 100, timeoutMs: 1000 });
+    return predicate();
+  }
   private isAborted() { return this.aborted; }
   abort(error: Error) {
     this.aborted = true; this.rejectStep?.(error);
-    if (this.activeStep) this.steps.push({ name: this.activeStep, ms: performance.now() - this.stepStart, status: 'failed', error: errorMessage(error) });
+    if (this.activeStep) this.steps.push({ name: this.activeStep, ms: performance.now() - this.stepStart, status: 'failed', error: errorMessage(error), notes: { ...this.stepNotes } });
   }
   private hostContext!: BrowserContext;
   readonly browser: Browser;
@@ -65,6 +81,7 @@ export class Harness {
   }
   private observe(page: Page, label: string) {
     this.boundEvaluations(page);
+    if ('clock' in page) trackClock(page);
     page.setDefaultTimeout(15000); page.setDefaultNavigationTimeout(30000); this.labels.set(page, label);
     const record = (kind: ErrorRecord['kind'], text: string, url = '') => {
       const favicon404 = kind === 'console' && url === new URL('/favicon.ico', this.origin).href &&
@@ -99,24 +116,98 @@ export class Harness {
   async step<T>(name: string, action: () => Promise<T>, timeoutMs = 60000): Promise<T> {
     if (this.aborted) throw new Error('UAT run already aborted');
     if (!Number.isFinite(timeoutMs) || timeoutMs <= 0) throw new Error('Step timeout must be positive');
-    const start = performance.now(); this.stepStart = start; this.activeStep = name;
-    try { const result = await deadline(Promise.race([Promise.resolve().then(action), new Promise<never>((_, reject) => { this.rejectStep = reject; })]), timeoutMs, `Step "${name}"`); this.assertNoUnexpectedErrors(); if (!this.isAborted()) this.steps.push({ name, ms: performance.now() - start, status: 'completed' }); return result; }
-    catch (error) { if (!this.isAborted()) this.steps.push({ name, ms: performance.now() - start, status: 'failed', error: errorMessage(error) }); if (!this.isAborted()) await this.failureShots(); throw error; }
-    finally { this.expected = []; this.rejectStep = undefined; this.activeStep = undefined; if (!this.isAborted()) await this.assertSize(this.steps.at(-1)?.status === 'failed' ? 'failed' : 'running'); }
+    const outer = { stepNotes: this.stepNotes, activeStep: this.activeStep, rejectStep: this.rejectStep, expected: this.expected, stepStart: this.stepStart };
+    this.expected = [...outer.expected];
+    const start = performance.now(); this.stepStart = start; this.activeStep = name; this.stepNotes = {};
+    try { const result = await deadline(Promise.race([Promise.resolve().then(action), new Promise<never>((_, reject) => { this.rejectStep = reject; })]), timeoutMs, `Step "${name}"`); this.assertNoUnexpectedErrors(); if (!this.isAborted()) this.steps.push({ name, ms: performance.now() - start, status: 'completed', notes: { ...this.stepNotes } }); return result; }
+    catch (error) { if (!this.isAborted()) this.steps.push({ name, ms: performance.now() - start, status: 'failed', error: errorMessage(error), notes: { ...this.stepNotes } }); if (!this.isAborted() && !outer.activeStep) await this.failureShots(); throw error; }
+    finally { this.expected = outer.expected; this.rejectStep = outer.rejectStep; this.activeStep = outer.activeStep; this.stepNotes = outer.stepNotes; this.stepStart = outer.stepStart; if (!this.isAborted()) await this.assertSize(this.steps.at(-1)?.status === 'failed' ? 'failed' : 'running'); }
   }
   async createRoom() {
     return this.step('Create room through host page', async () => {
-      await this.host.goto(`${this.origin}/host`);
-      const code = this.host.getByLabel(/^Room code /);
-      await code.waitFor();
-      this.code = (await code.getAttribute('aria-label') ?? '').replace(/^Room code /, '').replace(/\s/g, '');
-      if (!/^[A-Z0-9]{8}$/.test(this.code)) throw new Error('Host did not expose an eight-character room code');
-      const qrLabel = await this.host.getByRole('img', { name: /^Join at / }).getAttribute('aria-label');
-      this.joinUrl = /^Join at (.+)\. Room code /.exec(qrLabel ?? '')?.[1] ?? '';
-      const joinLink = new URL(this.joinUrl);
-      if (joinLink.origin !== this.origin || joinLink.pathname !== '/play' || joinLink.searchParams.get('code') !== this.code) throw new Error('Host QR join link does not match the local room');
-      return this.code;
-    });
+      const started = performance.now();
+      const websockets: { url: string; event: 'open' | 'close' | 'frameerror'; ms: number; error?: string }[] = [];
+      const cleanSockets: (() => void)[] = [];
+      const onWebSocket = (socket: WebSocket) => {
+        const record = (event: 'open' | 'close' | 'frameerror', error?: string) => { websockets.push({ url: socket.url(), event, ms: performance.now() - started, ...(error === undefined ? {} : { error }) }); };
+        record('open');
+        const onClose = () => { record('close'); };
+        const onError = (error: string) => { record('frameerror', error); };
+        socket.on('close', onClose); socket.on('socketerror', onError);
+        cleanSockets.push(() => { socket.off('close', onClose); socket.off('socketerror', onError); });
+      };
+      const consoleMessages: { type: string; text: string; url: string }[] = [];
+      const requests = new Map<Request, { url: string; status: number | null }>();
+      const onConsole = (message: ConsoleMessage) => { consoleMessages.push({ type: message.type(), text: message.text(), url: message.location().url }); };
+      const onRequest = (request: Request) => { if (new URL(request.url()).origin === this.signalOrigin) requests.set(request, { url: request.url(), status: null }); };
+      const onResponse = (response: Response) => { const record = requests.get(response.request()); if (record) record.status = response.status(); };
+      this.host.on('websocket', onWebSocket); this.host.on('console', onConsole); this.host.on('request', onRequest); this.host.on('response', onResponse);
+      try {
+        await this.host.goto(`${this.origin}/host`);
+        const code = this.host.getByLabel(/^Room code /);
+        await code.waitFor({ timeout: 45000 });
+        this.code = (await code.getAttribute('aria-label') ?? '').replace(/^Room code /, '').replace(/\s/g, '');
+        if (!/^[A-Z0-9]{8}$/.test(this.code)) throw new Error('Host did not expose an eight-character room code');
+        const qrLabel = await this.host.getByRole('img', { name: /^Join at / }).getAttribute('aria-label');
+        this.joinUrl = /^Join at (.+)\. Room code /.exec(qrLabel ?? '')?.[1] ?? '';
+        const joinLink = new URL(this.joinUrl);
+        if (joinLink.origin !== this.origin || joinLink.pathname !== '/play' || joinLink.searchParams.get('code') !== this.code) throw new Error('Host QR join link does not match the local room');
+        return this.code;
+      } catch (error) {
+        this.roomFailures.push({ websockets, console: consoleMessages, requests: [...requests].map(([request, record]) => ({ ...record, timing: request.timing(), failure: request.failure()?.errorText ?? null })) });
+        throw error;
+      } finally { this.host.off('websocket', onWebSocket); for (const clean of cleanSockets) clean(); this.host.off('console', onConsole); this.host.off('request', onRequest); this.host.off('response', onResponse); }
+    }, 80000);
+  }
+  until<T>(predicate: () => T | Promise<T>, options: UntilOptions) { return until(this.host, predicate, options); }
+  /** Callers own button labels. orWhen is valid only after this phone has completed a click. pressedLabel matches the whole button name in both states. */
+  async pressUntilPressed(phone: Page, locatorOrName: Locator | string | RegExp, { orWhen, pressedLabel }: { orWhen?: () => boolean | Promise<boolean>; pressedLabel?: RegExp } = {}) {
+    const button = typeof locatorOrName === 'string' || locatorOrName instanceof RegExp
+      ? phone.getByRole('button', { name: pressedLabel ?? locatorOrName, exact: true }) : locatorOrName;
+    const label = `Dropped taps: ${this.labels.get(phone) ?? 'phone'} ${String(locatorOrName)} must acknowledge aria-pressed="true" on its own button`;
+    const noteKey = `${this.labels.get(phone) ?? 'phone'} ${String(locatorOrName)} presses`;
+    let tries = 0; let timeouts = 0;
+    const done = async () => tries > 0 && !!orWhen && await orWhen();
+    const acknowledged = async () => await done() || (await button.count() === 1 && await button.getAttribute('aria-pressed', { timeout: 500 }).catch(() => null) === 'true');
+    try {
+      await this.until(async () => await button.count() === 1 && await button.isVisible(), { label, page: phone, timeoutMs: 30000 });
+      // Keep the retry sequence outside an outer predicate deadline, so no timed-out predicate
+      // can continue issuing presses in the background.
+      for (let cycle = 0; cycle < 5; cycle++) {
+        if (await acknowledged() && await this.confirmStable(acknowledged)) return;
+        if (await button.count() === 1 && await button.isVisible()) {
+          try { await button.click({ timeout: 1000 }); tries++; }
+          catch (error) { if (!(error instanceof Error) || error.name !== 'TimeoutError') throw error; timeouts++; continue; }
+        }
+        try {
+          await this.until(acknowledged, { label, page: phone, stepMs: 100, timeoutMs: 2000 });
+          if (await this.confirmStable(acknowledged)) return;
+        } catch (error) { if (!(error instanceof Error) || !error.message.includes('phase wait timed out')) throw error; }
+        if (tries === 0) throw new Error(`${label}; button disappeared before a press`);
+      }
+      throw new Error(`${label}; no acknowledgement after ${String(tries)} presses`);
+    } finally { this.note(noteKey, tries); if (timeouts) this.note(`${noteKey} click timeouts`, timeouts); }
+  }
+  async readyAll(phones: readonly Page[], name: string | RegExp, options: { orWhen?: () => boolean | Promise<boolean>; pressedLabel?: RegExp } = {}) {
+    for (const phone of phones) await this.pressUntilPressed(phone, name, options);
+  }
+  async newRoom() {
+    const previous = this.code;
+    await this.host.goto(this.origin);
+    await this.host.evaluate(() => { sessionStorage.clear(); localStorage.clear(); });
+    const code = await this.createRoom();
+    if (code === previous) throw new Error('Host reload restored the same room: clear kaki.host-reconnect.v1 in sessionStorage before creating a new room');
+    return code;
+  }
+  async resetPhone(phone: Page) {
+    await phone.goto(this.origin);
+    await phone.evaluate(() => { sessionStorage.clear(); localStorage.clear(); });
+  }
+  async settleAnimations(page: Page = this.host, timeoutMs = 3000) { return settleAnimations(page, timeoutMs); }
+  async one(locator: Locator, { label, timeoutMs = 15000 }: { label: string; timeoutMs?: number }) {
+    const visible = locator.filter({ visible: true });
+    await this.until(async () => await visible.count() === 1, { label: `Crossfade duplicate elements: ${label} (expected exactly one visible match)`, timeoutMs });
+    return visible;
   }
   async newPhone(preset: keyof typeof phonePresets = 'landscape') {
     // Allow one overflow phone for the room-full test, also in an isolated context.
@@ -163,18 +254,7 @@ export class Harness {
   readonly shotStates: { file: string; unsettled: boolean }[] = [];
   async shot(name: string, target: Page = this.host, clip?: { x: number; y: number; width: number; height: number }, settle = true, allowUnsettled = false) {
     // A still is taken once the page's transitions have ended, so it shows the state its name claims; strips pass settle = false.
-    const unsettled = settle ? await deadline(target.evaluate(async () => {
-      // A transition starts a frame or two after the change that causes it, so look again until two looks in a row find nothing running.
-      const frame = () => new Promise(resolve => requestAnimationFrame(resolve));
-      const end = performance.now() + 3000; let quiet = 0;
-      while (quiet < 2 && performance.now() < end) {
-        await frame(); await frame();
-        const running = document.getAnimations().filter(a => a.playState === 'running' || a.pending);
-        if (running.length === 0) quiet += 1;
-        else { quiet = 0; await Promise.race([Promise.all(running.map(a => a.finished.catch(() => undefined))), new Promise(resolve => setTimeout(resolve, Math.max(0, end - performance.now())))]); }
-      }
-      return quiet < 2;
-    }), 5000, 'Settling before a screenshot') : false;
+    const unsettled = settle ? await this.settleAnimations(target) : false;
     const viewport = target.viewportSize(); if (viewport) this.viewports.add(`${String(viewport.width)}×${String(viewport.height)}`);
     // Preserve lossless 4K reference captures; compact the remaining evidence for git.
     const lossless = !clip && viewport?.width === hostPresets['4K'].width;
@@ -253,7 +333,7 @@ export class Harness {
     if (total > this.maxBytes) throw new Error(`Evidence size ${(total / 1048576).toFixed(2)} MB exceeds --max-mb ${String(this.maxBytes / 1048576)}; reduce captures or raise --max-mb`);
   }
   async save(status = 'running', error?: unknown) {
-    const meta = { engines: this.engines, ...(this.coverage ? { coverage: this.coverage } : {}), command: this.command, commit: this.commit, viewports: [...this.viewports], steps: this.steps, joins: this.joins, errors: this.errors, shotStates: this.shotStates };
+    const meta = { engines: this.engines, ...(this.coverage ? { coverage: this.coverage } : {}), command: this.command, commit: this.commit, viewports: [...this.viewports], steps: this.steps, joins: this.joins, errors: this.errors, shotStates: this.shotStates, roomFailures: this.roomFailures };
     await writeFile(join(this.evidence, 'REPORT.md'), reportSkeleton(this.slice, this.screenshots, meta).replace(
       'Automated execution only.',
       `Host browser: ${this.engines?.host.engine ?? 'unrecorded'} ${this.engines?.host.version ?? ''}\nPhone browser: ${this.engines?.phone.engine ?? 'unrecorded'} ${this.engines?.phone.version ?? ''}\n\n${this.coverage ? `${this.coverage}\n\n` : ''}Automated execution only.`));

@@ -1,4 +1,6 @@
-# Peek Poker — Game Spec
+# Ali Bomb — Game Spec
+
+> Formerly Peek Poker; renamed by Randy, 2026-11-20 (D-316). Internal ids and folder names keep the old name.
 
 A memory game scored with poker hands. Cards are shown, then hidden; players pick from memory.
 Rules agreed with Randy on 2026-11-15. Requirements here are part of the PRD and are tracked in
@@ -94,10 +96,10 @@ Declared to the controller kit (CTRL-002):
 | PP-030 | MUST | Cards are large enough on a TV to read rank and suit from 3 m, and suits differ by shape and colour. |
 | PP-031 | MUST | Card flips, swaps and the reveal follow `../DESIGN.md` §3 (masks for reveals, arcs for moving cards, no bounce). |
 | PP-032 | MUST | A running scoreboard is visible between rounds and a final podium at match end. |
-| PP-034 | SHOULD | One original music loop plays during the match, with the shared volume controls (Randy, 2026-11-20, D-300). |
+| PP-034 | SHOULD | Original music plays during the match, with the shared volume controls: two loops, "Arcade bright" and "Gamelan pop", taking turns, one per match (Randy, 2026-11-20, D-300, D-314). |
 
 ## 4. Why this game is second
 
-It is turn-based with private information on phones, the opposite of Tabao Rush. Building it
+It is turn-based with private information on phones, the opposite of Wok Kaki. Building it
 first proves the game interface (PLAT-030 to PLAT-033), the private display panel (CTRL-003)
 and the whole room flow with a small ruleset before the large game starts.

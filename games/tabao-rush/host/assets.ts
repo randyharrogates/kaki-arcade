@@ -10,7 +10,7 @@ export interface Packed { frame: Frame; texture: Texture }
 export async function preload(detail: 'full' | 'half') {
   const url = new URL('../../../assets/dist/manifest.json', import.meta.url);
   const response = await fetch(url);
-  if (!response.ok) throw new Error('Tabao Rush manifest unavailable');
+  if (!response.ok) throw new Error('Wok Kaki manifest unavailable');
   const manifest = await response.json() as AssetManifest;
   const frames = new Map<string, Packed>(), animations = new Map<string, Animation>(), pages: Texture[] = [];
   const divisor = detail === 'half' ? 2 : 1;
@@ -31,7 +31,7 @@ export async function preload(detail: 'full' | 'half') {
     const image = new Image(); image.src = new URL(file.file,url).href; await image.decode(); portraits.set(match[1],image.src);
   }
   if (portraits.size !== 16) throw new Error('Incomplete cook portraits');
-  if (!frames.has('head-cap-e') || !frames.has('idle-e-0') || !frames.has('fire-0')) throw new Error('Incomplete Tabao Rush atlas');
+  if (!frames.has('head-cap-e') || !frames.has('idle-e-0') || !frames.has('fire-0')) throw new Error('Incomplete Wok Kaki atlas');
   return { frames, animations, divisor, portraits, manifestDecodedBytes: manifest.rounds['kopitiam-first-shift']?.totals[detail].gpuBytes, destroy() { for (const f of frames.values()) f.texture.destroy(); for (const p of pages) p.destroy(true); } };
 }
 export type Assets = Awaited<ReturnType<typeof preload>>;

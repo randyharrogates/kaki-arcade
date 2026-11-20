@@ -25,7 +25,7 @@ design gate (board 1); this file is the process.
 | Dishes and ingredients | One model per item and state (raw, chopped, cooked, burnt, plated) | One sprite each, plus a small icon for order cards |
 | Stations | One model per station and state | Sprites for the changing parts; the static body is baked into the level background |
 | Levels | One scene per level | A baked background image, a collision map, and station anchor points exported as JSON |
-| Cards (Peek Poker) | One card model, generated faces | Card face sprites and a back; flip frames |
+| Cards (Ali Bomb) | One card model, generated faces | Card face sprites and a back; flip frames |
 | Effects | Small animated models | Short frame strips (steam, sparks, splash), baked soft shadows |
 
 Cook actions (TR-060): idle, walk, carry-walk, chop, stir/toss, wash, serve, throw, extinguish.
@@ -486,7 +486,7 @@ Divide rect, trim, sourceSize and anchors
 by two in half detail: sourceSize **[17,17]**, centre **[8.5,8.5]**; draw at 2×
 to recover the 34 px TV box. At a TV width of 1280, scale the 1920 layout by 2/3.
 Top-left = requested glyph centre − anchor×scale + trim×scale. The new
-`tabao-rush-step-icons` set preloads with the Tabao Rush round. Renderer wiring
+`tabao-rush-step-icons` set preloads with the Wok Kaki round. Renderer wiring
 belongs to T-07/T-18; this slice adds no runtime usage or recipe mapping.
 
 Render and pack, sequentially:
