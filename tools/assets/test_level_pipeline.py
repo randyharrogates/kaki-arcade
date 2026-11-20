@@ -58,15 +58,17 @@ class LevelPipelineTests(unittest.TestCase):
             self.assertTrue(any(a['kind'] == 'extinguisher' for a in level['stations']))
             self.assertFalse(any(a['id'] in manifest['levelBackgrounds'][level['id']]['bakedBodies'] for a in level['stations'] if a['kind'] == 'extinguisher'))
             atlas = manifest['atlases'][0]
-            self.assertEqual((atlas['full']['width'],atlas['full']['height']), (1920,1080))
-            self.assertEqual((atlas['half']['width'],atlas['half']['height']), (960,540))
-            self.assertEqual(atlas['full']['gpuBytes'], 8294400)
+            bounds = P.contact_bounds(level)
+            width, height = bounds[2]-bounds[0], bounds[3]-bounds[1]
+            self.assertEqual((atlas['full']['width'],atlas['full']['height']), (width,height))
+            self.assertEqual((atlas['half']['width'],atlas['half']['height']), (width//2,height//2))
+            self.assertEqual(atlas['full']['gpuBytes'], width*height*4)
             self.assertEqual(manifest['levelBackgrounds'][level['id']]['bakedBodies'], [a['id'] for a in level['stations'] if P.baked_body(a['kind'])])
-            self.assertEqual(manifest['rounds'][level['id']]['totals']['full']['gpuBytes'], 8294400)
+            self.assertEqual(manifest['rounds'][level['id']]['totals']['full']['gpuBytes'], width*height*4)
             self.assertLess(manifest['rounds'][level['id']]['totals']['full']['bytes'], P.DOWNLOAD)
             with Image.open(folder/'background.png') as image:
                 previews = B.previews(image)
-            self.assertEqual(len(previews[0][0]), atlas['full']['bytes'])
+            self.assertGreater(previews[0][1], atlas['full']['gpuBytes'])
 
     def test_shared_round_sets(self):
         config = P.load_config(P.ROOT/'assets/src/pipeline.json')

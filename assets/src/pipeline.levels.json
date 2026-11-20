@@ -14,7 +14,8 @@
       ],
       "extraInputs": [
         "tools/blender/kalib.py",
-        "tools/blender/station_geometry.py"
+        "tools/blender/station_geometry.py",
+        "tools/assets/pipeline.py"
       ],
       "outputs": [
         "tabao-rush/levels/kopitiam-first-shift/terrazzo/background.png",
@@ -37,7 +38,8 @@
       ],
       "extraInputs": [
         "tools/blender/kalib.py",
-        "tools/blender/station_geometry.py"
+        "tools/blender/station_geometry.py",
+        "tools/assets/pipeline.py"
       ],
       "outputs": [
         "tabao-rush/levels/kopitiam-first-shift/tile/background.png",
@@ -60,7 +62,8 @@
       ],
       "extraInputs": [
         "tools/blender/kalib.py",
-        "tools/blender/station_geometry.py"
+        "tools/blender/station_geometry.py",
+        "tools/assets/pipeline.py"
       ],
       "outputs": [
         "tabao-rush/levels/kopitiam-first-shift/golden/background.png",
@@ -83,7 +86,8 @@
       ],
       "extraInputs": [
         "tools/blender/kalib.py",
-        "tools/blender/station_geometry.py"
+        "tools/blender/station_geometry.py",
+        "tools/assets/pipeline.py"
       ],
       "outputs": [
         "tabao-rush/levels/zi-char-test-kitchen/terrazzo/background.png",
@@ -106,7 +110,8 @@
       ],
       "extraInputs": [
         "tools/blender/kalib.py",
-        "tools/blender/station_geometry.py"
+        "tools/blender/station_geometry.py",
+        "tools/assets/pipeline.py"
       ],
       "outputs": [
         "tabao-rush/levels/zi-char-test-kitchen/tile/background.png",
@@ -129,7 +134,8 @@
       ],
       "extraInputs": [
         "tools/blender/kalib.py",
-        "tools/blender/station_geometry.py"
+        "tools/blender/station_geometry.py",
+        "tools/assets/pipeline.py"
       ],
       "outputs": [
         "tabao-rush/levels/zi-char-test-kitchen/golden/background.png",

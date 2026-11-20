@@ -76,6 +76,34 @@ def project(level, x, y, z=0):
             round(540-((level['height']/2-y-c['Y0'])*.866+z*.5)*120, 4)]
 
 
+# TR-051/PERF-024: maximum receiver margin at the 1080p anchor projection.
+CONTACT_BAND = 21
+ALPHA_THRESHOLD = 8  # discard sampling noise 0..7 / 255
+
+
+def kitchen_bounds(level):
+    """Conservative projected body envelope: slab underside to 1.2-tile walls.
+
+    Includes every body top if a future fixture exceeds the walls. Anchors and
+    floor use the same camera/project function; right/bottom are exclusive.
+    """
+    height = max([1.2] + [body_top(a['kind']) for a in level['stations']
+                              if baked_body(a['kind'])])
+    points = [project(level, x, y, z) for x in (0, level['width'])
+              for y in (0, level['height']) for z in (-.12, height)]
+    return (math.floor(min(p[0] for p in points)), math.floor(min(p[1] for p in points)),
+            math.ceil(max(p[0] for p in points)), math.ceil(max(p[1] for p in points)))
+
+
+def contact_bounds(level):
+    left, top, right, bottom = kitchen_bounds(level)
+    # Round inward to even edges: half detail is exact and never exceeds 21 px.
+    return (max(0, math.ceil((left-CONTACT_BAND)/2)*2),
+            max(0, math.ceil((top-CONTACT_BAND)/2)*2),
+            min(1920, math.floor((right+CONTACT_BAND)/2)*2),
+            min(1080, math.floor((bottom+CONTACT_BAND)/2)*2))
+
+
 def exports(level):
     def point(entry):
         tile = entry['tile']

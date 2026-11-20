@@ -100,3 +100,62 @@ assets build, render, browser/DOM test, dependency install, network or commit ru
 In round 2 incorporate T-11’s tile-45 correction. Render the level jobs above,
 record measured decoded savings, inspect every output,
 and obtain integrator review before acceptance.
+
+## Round 2 — bounded contact shadow (TR-051, PERF-024; D-331)
+
+Inspected the integrator's `l1-on-cream.png` and alpha×8 reference: the receiver
+produces long wall shadows, distant blobs and frame-wide low alpha noise.
+The integrator's modified background and stamp are left untouched.
+
+`levels.kitchen_bounds` derives a conservative rectangle from the same camera
+projection as the anchors, including the slab underside, walls and tallest body.
+`contact_bounds` expands by at most 21 px, rounding inward to even edges.
+The post-process zeros all RGBA outside that rectangle and alpha below **8/255**.
+Exterior shadow alpha is capped by `64 * (1-distance/21)^2`, rounded to an integer,
+then thresholded. This softens only the receiver/contact shadow, preserving
+interior geometry, surface RGB and the shared daylight lighting. It is idempotent,
+so render completion and packing can both enforce it safely. No light settings
+inside the kitchen are changed. Packing uses the deterministic band bounds even
+when the faded edge is transparent; it never derives trim from noisy alpha.
+All six level render jobs hash pipeline.py as an additional post-process input.
+
+Level 1 kitchen envelope: `[300,128,1620,834]` (exclusive right/bottom).
+Band envelope: `[280,108,1640,854]`; frame trim `[280,108]`, size `1360×746`.
+Full decoded: **4,058,240 bytes**, saving **4,236,160** (51.1%) against 8,294,400.
+Half decoded: **1,014,560 bytes** (`680×373`), saving **1,059,040** against 2,073,600.
+These are deterministic packing costs, not a new rendered measurement.
+
+The render-free regression supplies frame-wide alpha=7 noise, alpha=4 inside,
+and a distant alpha=128 blob, checks every pixel outside the band is exactly
+RGBA zero, asserts cleanup idempotence and tests actual full/half WebP packing,
+trim and decoded-byte metadata. A separate test pins the level-one anchor bounds
+and verifies the exterior shadow fades while the kitchen interior is unchanged.
+
+### Close-out
+
+No Blender/render, production packing, browser/DOM test, install, network or
+commit. `station_geometry.py` remains byte-identical to main. Existing render and
+pack handoff commands above still apply; the observed level-one render took the
+integrator 40 seconds. Synthetic packing writes only temporary test directories.
+
+### Requests
+
+Integrator: re-render and inspect short contact shadows and the transparent band
+on cream; the receiver softness is implemented in post-processing so interior
+lighting is preserved. Visual acceptance remains with the integrator.
+
+### Round 2 checks
+
+- Targeted Vitest (tools/assets + host, DOM excluded): **85 passed / 16 files**, 41.09 s.
+- Blender-free `test_levels.py`: **5 passed**.
+- `test_level_pipeline.py` after the final assertion update: **5 passed**, 2.75 s.
+  The old board-preview encoded-size comparison assumed an opaque untrimmed image;
+  it now checks decoded savings against the full-frame board-preview baseline.
+- `pnpm exec tsc -b tsconfig.build.json`: **passed**.
+- `node tools/assets/export_levels.mjs --check`: **passed**.
+- `git diff --check` and station_geometry.py comparison with main: **passed**.
+- ESLint: **not applicable** to the changed Python/JSON files; invocation returned
+  only ignored/unconfigured-file warnings (no lint errors).
+
+Checks ran sequentially with the round-1 environment limits. No `pnpm verify`
+was run: the explicit brief prescribes the targeted checks and excludes DOM tests.
