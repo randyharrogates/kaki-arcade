@@ -103,6 +103,24 @@ Stated on the help page (REL-003):
   "insufficient samples"; a budget that does not apply is "not assessed"; neither is a pass.
   A run under detected contention never reports a pass. These minima are measurement-validity
   rules, not budgets (D-100).
+- Transfer sizes use per-file gzip and decimal byte thresholds. PERF-022 measures the
+  host entry's static closure, the landing and host lobby lazy routes, their CSS/public
+  references (including fonts and the web manifest), and one menu-music encoding at the
+  larger transfer. Privacy, credits and TV help are each measured separately against
+  PERF-022: the landing closure plus that page's lazy route/static closure and menu music
+  (D-338, D-339); they are not added to the lobby shell.
+- PERF-023 measures each installed game's lazy code/static closure and internal lazy
+  loaders, excluding files already charged to the lobby shell, plus its manifest-declared
+  round atlases, music and deployed data. The check conservatively retains both atlas
+  resolutions and music encodings and all declared levels for a game. Wok Kaki includes
+  level backgrounds and manifest-named station anchors/collision data whenever deployed;
+  absent optional data files are not counted. Rabakz includes its question-bank chunks and
+  the photograph manifest and the whole photograph library under RZ-020 (a conservative
+  count), plus both menu-music encodings because its rounds play style A (D-314). Shared game-only
+  chunks count in each game that needs them. Every emitted JS/CSS chunk and public file
+  must belong to a measured closure/round, except the exact on-demand credits download
+  `/rabakz/questions.json`; unknown files and lazy imports fail by name. PERF-020's
+  controller method is unchanged.
 - `pnpm verify` enforces the transfer-size budgets and runs a short smoke of the harness.
   `pnpm perf` is run by the integrator on a quiet machine before any slice that draws a game
   screen is closed, and a failure there blocks the slice (D-100).
