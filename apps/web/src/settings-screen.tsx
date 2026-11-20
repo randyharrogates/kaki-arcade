@@ -14,8 +14,8 @@ export function SettingsScreen({ sound, remote, authorised, present, triggerTarg
   const back = useRef<HTMLButtonElement>(null);
   const surface = useRef<HTMLElement>(null);
   const anchor = useRef({ x: 0, y: 0, scale: 1, clip: 'inset(0)' });
-  // Focus returns to the trigger only when Settings closes, never on mount or a leader change,
-  // so the lobby's own Enter (pick a game) keeps working on the TV.
+  // Tracks the open-to-closed change; focus is never moved to the hint on mount, a leader
+  // change or close, so the lobby's own Enter (pick a game) keeps working on the TV.
   const wasOpen = useRef(false);
   // Apply before focus changes: closing must release inert before restoring the trigger.
   useLayoutEffect(() => {
@@ -38,7 +38,9 @@ export function SettingsScreen({ sound, remote, authorised, present, triggerTarg
         anchor.current = { x: r.x + r.width / 2 - innerWidth / 2, y: r.y + r.height / 2 - innerHeight / 2, scale, clip: `inset(${String(vertical)}% ${String(horizontal)}%)` };
       }
       setVisible(true);
-    } else if (wasOpen.current) trigger.current?.focus();
+    // D-322: on close, focus returns to the page, not to the hint, so the lobby's Enter
+    // (pick a game) works at once; the S key reopens Settings.
+    } else if (wasOpen.current && document.activeElement instanceof HTMLElement && document.activeElement.closest('.settings-screen')) document.activeElement.blur();
     wasOpen.current = open && authorised && triggerVisible;
   }, [open, authorised, triggerVisible]);
   useLayoutEffect(() => {

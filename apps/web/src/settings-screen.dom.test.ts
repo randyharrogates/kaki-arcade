@@ -81,7 +81,8 @@ it('DATA-002 PERF-002 PLAT-006 gates leader controls, supports keyboard and prev
           expect(await page.locator('body').getAttribute('data-joined')).toBeNull();
           await page.keyboard.press('Escape');
           expect(await page.locator('body').getAttribute('data-command')).toBeNull();
-          await expect.poll(() => trigger.evaluate(el => el === document.activeElement)).toBe(true);
+          // D-322: focus returns to the page, so the lobby's Enter picks a game at once.
+          await expect.poll(() => page.evaluate(() => document.activeElement === document.body)).toBe(true);
         }
         await page.keyboard.press('j');
         expect(await page.locator('body').getAttribute('data-joined')).toBe('yes');
@@ -92,7 +93,8 @@ it('DATA-002 PERF-002 PLAT-006 gates leader controls, supports keyboard and prev
         await page.keyboard.press('s');
         await page.getByRole('button',{name:'Back to lobby'}).waitFor();
         await page.keyboard.press('Escape');
-        await expect.poll(()=>trigger.evaluate(el=>el===document.activeElement)).toBe(true);
+        // D-322: the hint is not a focus target; closing returns focus to the page.
+        await expect.poll(()=>page.evaluate(()=>document.activeElement===document.body)).toBe(true);
         await page.evaluate('delete document.body.dataset.joined');
         await page.evaluate('window.lead(true,1,false)');
         await expect.poll(()=>trigger.isHidden()).toBe(true);

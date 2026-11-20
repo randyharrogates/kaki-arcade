@@ -128,7 +128,7 @@ it('PLAT-024 / CTRL-009 keeps board 3 controls absent through 24 phone updates a
           window.__settingsKeys &&= window.mountedHost.picker.screen === 'lobby' && window.mountedHost.room.players.length === 2;
           // Escape must also work with focus on body.
           key('Escape'); await settle();
-          window.__settingsKeys &&= document.activeElement.matches('.settings-hint');
+          window.__settingsKeys &&= document.activeElement === document.body;
           await window.pressTV('j'); await settle();
           window.__settingsKeys &&= window.mountedHost.picker.screen === 'lobby' && window.mountedHost.room.players.length === 3;
         }
@@ -252,7 +252,9 @@ it('PLAT-024 / CTRL-009 keeps board 3 controls absent through 24 phone updates a
     await page.exposeFunction('pressTV', (key: string) => page.keyboard.press(key));
     await page.exposeFunction('resizeTV', (width: number) => page.setViewportSize({width, height: width * 9 / 16}));
     await page.addScriptTag({ type: 'module', content: chunk.code });
-    await page.waitForFunction(() => 'hostKeyboardResult' in window, undefined, { timeout: 20000 }).catch(async (error: unknown) => {
+    // One long scenario (C-12 to C-13b); C-13b's Settings rounds add several seconds of fixed
+    // 250 ms settles, so the harness wait is 45 s. A test-harness limit, not a PERFORMANCE.md budget.
+    await page.waitForFunction(() => 'hostKeyboardResult' in window, undefined, { timeout: 45000 }).catch(async (error: unknown) => {
       const state = await page.evaluate(() => `step ${String(Reflect.get(window, '__step'))}; controls ${[...document.querySelectorAll('.host-shell button')].map(node => node.textContent).join(' | ')}`);
       throw new Error(`Fixture did not finish (${state}): ${errors.join('; ') || String(error)}`);
     });
@@ -302,4 +304,4 @@ it('PLAT-024 / CTRL-009 keeps board 3 controls absent through 24 phone updates a
     expect(await page.evaluate('window.__settingsKeys')).toBe(true);
     for (const flag of ['__settingsFocus', '__settingsPortal', '__closedSettings']) expect(await page.evaluate(flag => Reflect.get(window, flag) === true, flag), flag).toBe(true);
   } finally { await browser.close(); }
-}, 30000);
+}, 90000);
