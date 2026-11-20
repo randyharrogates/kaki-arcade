@@ -15,7 +15,7 @@ it('C-16 real Rabakz defaults receive ten seeded questions before init; other mo
   expect(questions).toHaveLength(10);
   expect((await prepareSession(game, 7)).context.data).toEqual(prepared.context.data);
   const state = game.init(7, [], prepared.settings, prepared.context);
-  expect(game.assets(state)).toEqual([]);
+  expect(game.assets(state)).toHaveLength(2);
   expect(game.publicView(state)).toHaveProperty('correct', null);
   for (const id of ['tabao-rush', 'peek-poker']) {
     const module = await loadGame(id);
@@ -47,7 +47,7 @@ it('validated selection honours Mixed quotas before init', async () => {
   expect(checked.questions.filter(q => q.difficulty === 'easy')).toHaveLength(3);
   expect(checked.questions.filter(q => q.difficulty === 'medium')).toHaveLength(4);
   expect(checked.questions.filter(q => q.difficulty === 'hard')).toHaveLength(3);
-  expect(game.assets(state)).toEqual([]);
+  expect(game.assets(state)).toHaveLength(2);
 });
 
 it('PLAT-025 prepares Rabakz team data/settings with the selected team context', async () => {
@@ -71,7 +71,8 @@ it('RZ-015 seeded selection avoids recent ids, falls back oldest first and never
   const bank = (await import('virtual:rabakz-bank')).default;
   const all = bank.files.flatMap(file => ((JSON.parse(file.text) as { questions?: { id: string }[] }).questions ?? []).map(q => q.id));
   const fallback = (await select(all)).map(q => q.id);
-  expect(new Set(fallback)).toEqual(new Set(all.slice(0, 10)));
+  expect(fallback.filter(id => id.startsWith('pic-'))).toHaveLength(2);
+  expect(new Set(fallback.filter(id => !id.startsWith('pic-')))).toEqual(new Set(all.filter(id => !id.startsWith('pic-')).slice(0, 8)));
   expect(new Set(fallback).size).toBe(10);
 });
 

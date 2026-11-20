@@ -840,7 +840,7 @@
         "Asian koel"
       ],
       "answer": "Common mynah",
-      "difficulty": "easy",
+      "difficulty": "hard",
       "type": "picture",
       "region": "singapore",
       "source": {
@@ -865,7 +865,7 @@
         "Pheasant"
       ],
       "answer": "Red junglefowl",
-      "difficulty": "easy",
+      "difficulty": "hard",
       "type": "picture",
       "region": "singapore",
       "source": {
@@ -890,7 +890,7 @@
         "Common mynah"
       ],
       "answer": "Oriental pied hornbill",
-      "difficulty": "easy",
+      "difficulty": "hard",
       "type": "picture",
       "region": "singapore",
       "source": {
@@ -915,7 +915,7 @@
         "Asian palm civet"
       ],
       "answer": "Smooth-coated otter",
-      "difficulty": "easy",
+      "difficulty": "hard",
       "type": "picture",
       "region": "singapore",
       "source": {
@@ -940,7 +940,7 @@
         "Skink"
       ],
       "answer": "Water monitor",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "type": "picture",
       "region": "singapore",
       "source": {

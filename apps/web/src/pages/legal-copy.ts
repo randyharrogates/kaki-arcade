@@ -22,7 +22,7 @@ export const legalCopy = {
       ...index.credits.flatMap(credit => {
         if (!credit.photograph || !credit.licenceUrl || !credit.url) return [];
         return [{
-        title: credit.photograph, text: `${credit.dataset}. ${credit.licence}. ${credit.notice ?? ''}`,
+        title: `Photograph by ${credit.dataset}`, text: `${credit.dataset}. ${credit.licence}. ${credit.notice ?? ''}`,
         links: [{ label: credit.licence, href: credit.licenceUrl }, { label: 'Source photograph', href: credit.url }],
       }]; }),
       { title: 'Type and sound', text: 'Interface text uses fonts on your device. Card lettering uses DM Sans (SIL Open Font License). Kaki Arcade makes its own sound effects.' },

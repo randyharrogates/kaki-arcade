@@ -267,7 +267,7 @@ describe('Rabakz rules', () => {
     expect(rabakz.assets(state)).toContainEqual({
       key: 'photos/question.webp', kind: 'image',
     });
-    expect(rabakz.publicView(state).question?.picture).toEqual({ file: 'photos/question.webp', alt: 'A photo', credit: 'Photographer' });
+    expect(rabakz.publicView(state).question?.picture).toEqual({ file: 'photos/question.webp', alt: 'A photo' });
     for (const q of state.questions) expect(q.options[q.correct]).toMatch(/^Correct /);
   });
   it('RZ-004 RZ-007 RZ-012 seeded long random matches preserve invariants', () => {

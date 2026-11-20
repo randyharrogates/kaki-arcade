@@ -4497,7 +4497,7 @@
         "Coati"
       ],
       "answer": "Red panda",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "type": "picture",
       "region": "general",
       "source": {
@@ -4547,7 +4547,7 @@
         "Water lily"
       ],
       "answer": "Pitcher plant",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "type": "picture",
       "region": "general",
       "source": {
@@ -4697,7 +4697,7 @@
         "Adelie penguin"
       ],
       "answer": "Emperor penguin",
-      "difficulty": "easy",
+      "difficulty": "hard",
       "type": "picture",
       "region": "general",
       "source": {
@@ -4722,7 +4722,7 @@
         "Bladderwort"
       ],
       "answer": "Venus flytrap",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "type": "picture",
       "region": "general",
       "source": {

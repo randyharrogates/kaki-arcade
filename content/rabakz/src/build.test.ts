@@ -549,3 +549,9 @@ describe('helpers', () => {
     }
   });
 });
+
+it('RZ-021 counts every question reusing a photograph', () => {
+  const file = source('sights', 'Sights', [1, 2].map(n => question({ id: `shared-${String(n)}`, type: 'picture', prompt: `Which sight is shown in frame ${String(n)}?`, picture: picture('shared.jpg') })));
+  const result = buildBank(input([file], { pictures: new Map([['shared.jpg', jpeg(100)]]) }));
+  expect(result.output?.index.credits.find(c => c.photograph === 'shared.jpg')?.questions).toBe(2);
+});

@@ -980,7 +980,7 @@
         "Motor scooter"
       ],
       "answer": "Trishaw",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "type": "picture",
       "region": "singapore",
       "source": {
@@ -1005,7 +1005,7 @@
         "Hawker centre"
       ],
       "answer": "Void deck",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "type": "picture",
       "region": "singapore",
       "source": {

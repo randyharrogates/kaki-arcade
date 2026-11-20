@@ -322,7 +322,7 @@ describe('D-071 review fixes', () => {
     expect(JSON.stringify(selected)).toBe(snapshot);
     expect(s.questions.every((q) => q.options[q.correct] === 'Third')).toBe(true);
     expect(rabakz.publicView(s).question?.picture).toEqual({ file: 'place.webp',
-      alt: 'A building', credit: 'Example photographer' });
+      alt: 'A building' });
     expect(rabakz.assets(s)).toContainEqual({ key: 'place.webp', kind: 'image' });
   });
 });
@@ -390,11 +390,11 @@ describe('round 2', () => {
     const s = rabakz.join(init(2), { id: 'new', seat: 3, name: 'N', colour: 'seat-3' });
     expect(s.players[2]).toMatchObject({ joinedMidGame: false, eligible: true });
   });
-  it('B5 picture credit and alt public; assets use file', () => {
+  it('B5 only picture file and alt public before reveal; assets use file', () => {
     const b = bank(10).map((q) => ({ ...q, type: 'picture' as const, picture: { file: `p-${q.id}.webp`, alt: 'A thing', credit: 'Ann, CC BY 4.0', sourceUrl: 'https://x/merlion', licence: 'CC BY 4.0', bytes: 1 } }));
     const s = rabakz.init(1, makePlayers(2, false), DEFAULT_SETTINGS, { data: { [QUESTION_DATA]: questionData(b) }, saved: null, teams: false });
     const pv = rabakz.publicView(s);
-    expect(required(pv.question).picture).toEqual({ file: 'p-q-0.webp', alt: 'A thing', credit: 'Ann, CC BY 4.0' });
+    expect(required(pv.question).picture).toEqual({ file: 'p-q-0.webp', alt: 'A thing' });
     expect(JSON.stringify(pv).includes('merlion')).toBe(false);
     expect(rabakz.assets(s)).toHaveLength(10);
   });

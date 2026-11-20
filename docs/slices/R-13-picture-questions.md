@@ -542,3 +542,186 @@ explain the empty entries. The Node observer clock is unaffected by the host clo
 was run, and no commit was made. Only the authorised script and this slice note changed.
 Integrator: rerun the two-phone picture UAT and inspect its captures and updated preload
 and network evidence before acceptance.
+
+## Round 7 — Review 1 fixes
+
+Requirements: RZ-002, RZ-021, RZ-024, RZ-025; existing RZ-020 transfer budget.
+Implements the integrator's supplied D-316 rulings. No trackers, contracts, lockfile,
+dependencies, commits, network or browser runs. Existing `staging-review/` is untouched.
+
+1. **Reveal-only attribution.** `games/rabakz/src/rules/views.ts` exposes credit and licence
+   only in reveal, scoreboard and over, matching `correct`. The generic content public
+   question also withholds credit. The TV renders `Photo: <credit> · <licence>` only when
+   supplied, retaining the existing style; its single bounded grid column and ellipsis
+   prevent long attribution from widening the panel. Source URLs remain public on `/credits`
+   and in downloadable credits; only the game's public view withholds them. Full attribution
+   is preserved there. The content helper reviews unique answer words and the known indirect
+   Paris/Eiffel Tower clue. The raw pic-0031 attribution fails that review; the pre-reveal
+   public representation passes because its credit is absent. This stays a **warning**, not
+   a build error: pic-0031 is listed in the build/stats report for continued visibility.
+   Unit tests cover absence before reveal and presence in every revealed phase. The written,
+   **unrun** DOM test covers open/reveal visibility, a 120-character credit's ellipsis,
+   containment and both motion preferences.
+2. **Picture quota and placement.** `content/rabakz/src/select.ts` reserves up to two picture
+   questions from the pool after difficulty, category and region filters, falling back to
+   as many as exist. Fresh pictures take precedence over recent pictures, and the existing
+   difficulty/region mixes are honoured where feasible. The remaining selection and shuffle
+   remain seeded. Pictures are spaced through the match, never first or adjacent; the
+   maximum of half the match follows from that spacing requirement. No-picture categories
+   or regions need no quota. Tests cover all nine match settings, zero/one-picture pools,
+   determinism, transfer budget and a five-picture ten-question match. The default budget is
+   unchanged; a caller's tighter custom budget still takes precedence over taking an image.
+3. **Difficulty grades.** All 74 pictures were reconsidered against their actual distractors:
+   **42 easy, 22 medium, 10 hard** (previously 73/0/1). Medium means recognisable but regional
+   or specialised; hard means close knowledge or plausible visual confusion. Per-question
+   reasons follow below. The whole bank now has 964 easy, 1,080 medium and 690 hard questions.
+4. **Credits headings.** `/credits` heads each entry `Photograph by <author>`. The generated
+   notice says `Resized thumbnail.` and preserves its licence/ShareAlike statement, without
+   repeating a filename. The all-74-photos test identifies individual entries by source URL
+   as well as heading, since an author may supply several photographs.
+5. **Decoded cache.** `apps/web/src/session-loading.ts` clears the cache when the next match
+   is prepared and prunes it to that match's declared assets at loading (including an empty
+   match). It retains deduplication/retry. A stale rejected decode cannot evict a replacement
+   promise. The new cache test loads successive disjoint and empty asset sets and proves
+   old images are decoded again rather than retained indefinitely.
+6. **Cleanups.** Removed the unused `pictureLabel`. The builder still groups photograph
+   attribution by file, but increments its question total on every use. A two-question,
+   one-file regression test requires a credit count of two.
+7. **Measurement and checks.** The table below replaces the earlier Round 6b observations;
+   those figures describe the old selector, before this quota and regrade.
+
+### Round 7 transfer and picture counts
+
+Re-ran the production Vite bank plugin (hashed photograph URLs), selector and normal sfc32
+RNG. All categories, mixed regions, no recent questions; seeds 1–1,000 independently for
+**each** length/difficulty pair. Each sampled selection was also checked for its quota and
+spacing. Mean bytes are rounded; totals are conservative uncompressed chunk-plus-selected-
+image bytes, not measured network transfer. The last column repeats the prior stress case:
+seed 42 with every plain question marked recent, shown as bytes / picture questions.
+
+| Length | Difficulty | Picture questions, min–max | Mean bytes | Largest bytes | Picture-heavy seed 42 |
+| --- | --- | ---: | ---: | ---: | ---: |
+| 10 | Easy | 2–3 | 929,732 | 1,160,463 | 1,161,671 / 5 |
+| 10 | Mixed | 2–3 | 931,319 | 1,116,471 | 1,112,928 / 5 |
+| 10 | Hard | 2–2 | 925,352 | 1,052,977 | 1,157,596 / 5 |
+| 30 | Easy | 2–6 | 945,017 | 1,350,640 | 1,972,076 / 14 |
+| 30 | Mixed | 2–5 | 937,615 | 1,234,093 | 1,964,007 / 15 |
+| 30 | Hard | 2–4 | 925,799 | 1,093,851 | 1,596,972 / 10 |
+| 50 | Easy | 2–8 | 983,288 | 1,408,178 | 1,972,076 / 14 |
+| 50 | Mixed | 2–6 | 950,081 | 1,362,400 | 1,964,007 / 15 |
+| 50 | Hard | 2–4 | 927,371 | 1,109,189 | 1,596,972 / 10 |
+
+All 16 chunks now total **758,133 B**. Two source-cap photographs add at most **300,000 B**
+(2 × 150,000), for **1,058,133 B** including all chunks. The actual two largest distinct bank
+photos add **297,997 B**, giving **1,056,130 B**. Extra selected images remain charged before
+acceptance; the hard per-match ceiling stays **2,000,000 B**. Picture questions that share a
+file charge that image once. Actual photo inventory is unchanged: 74 files / 6,450,257 B.
+
+### Round 7 grading reasons
+
+| Question | Answer | Grade | Reason |
+| --- | --- | --- | --- |
+| pic-0001 | Merlion | easy | Distinctive familiar silhouette or appearance among these options. |
+| pic-0002 | Marina Bay Sands | easy | Distinctive familiar silhouette or appearance among these options. |
+| pic-0003 | Esplanade | hard | Similar cultural buildings require local landmark knowledge. |
+| pic-0004 | Singapore Flyer | easy | Distinctive familiar silhouette or appearance among these options. |
+| pic-0005 | Jewel Changi | easy | Distinctive familiar silhouette or appearance among these options. |
+| pic-0006 | Henderson Waves | medium | Regional pedestrian landmark. |
+| pic-0007 | Supertree Grove | easy | Distinctive familiar silhouette or appearance among these options. |
+| pic-0008 | Helix Bridge | medium | Regional bridge design. |
+| pic-0009 | Raffles Hotel | medium | Regional hotel architecture. |
+| pic-0010 | ArtScience Museum | medium | Regional cultural landmark. |
+| pic-0011 | Chicken rice | easy | Distinctive familiar silhouette or appearance among these options. |
+| pic-0012 | Laksa | medium | Regional noodle dish. |
+| pic-0013 | Satay | easy | Distinctive familiar silhouette or appearance among these options. |
+| pic-0014 | Roti prata | medium | Regional flatbread identification. |
+| pic-0015 | Kaya toast | easy | Distinctive familiar silhouette or appearance among these options. |
+| pic-0016 | Chilli crab | hard | Crab sauces can look alike in a photograph. |
+| pic-0017 | Ice kacang | easy | Distinctive familiar silhouette or appearance among these options. |
+| pic-0018 | Nasi lemak | medium | Regional rice dish. |
+| pic-0019 | Popiah | medium | Regional fresh roll. |
+| pic-0020 | Ondeh ondeh | hard | Similar regional sweets require close food knowledge. |
+| pic-0021 | Smooth-coated otter | hard | Species identification requires close regional wildlife knowledge. |
+| pic-0022 | Oriental pied hornbill | hard | Identifying the hornbill species requires close bird knowledge. |
+| pic-0023 | Common mynah | hard | Similar dark birds require close species knowledge. |
+| pic-0024 | Water monitor | medium | Regional reptile identification. |
+| pic-0025 | Red junglefowl | hard | Junglefowl and domestic-looking birds can be confused. |
+| pic-0026 | HDB flats | easy | Distinctive familiar silhouette or appearance among these options. |
+| pic-0027 | Shophouses | easy | Distinctive familiar silhouette or appearance among these options. |
+| pic-0028 | Trishaw | medium | Regional transport vocabulary. |
+| pic-0030 | Void deck | medium | Regional housing feature. |
+| pic-0031 | Eiffel Tower | easy | Distinctive familiar silhouette or appearance among these options. |
+| pic-0032 | Taj Mahal | easy | Distinctive familiar silhouette or appearance among these options. |
+| pic-0033 | Great Wall of China | easy | Distinctive familiar silhouette or appearance among these options. |
+| pic-0034 | Sydney Opera House | easy | Distinctive familiar silhouette or appearance among these options. |
+| pic-0035 | Colosseum | easy | Distinctive familiar silhouette or appearance among these options. |
+| pic-0036 | Leaning Tower of Pisa | easy | Distinctive familiar silhouette or appearance among these options. |
+| pic-0037 | Statue of Liberty | easy | Distinctive familiar silhouette or appearance among these options. |
+| pic-0038 | Pyramids of Giza | easy | Distinctive familiar silhouette or appearance among these options. |
+| pic-0039 | Machu Picchu | medium | Recognisable but specialised archaeological site. |
+| pic-0040 | Petra | medium | Recognisable but specialised archaeological site. |
+| pic-0041 | Angkor Wat | hard | Similar temple complexes require close architectural knowledge. |
+| pic-0042 | Mount Fuji | easy | Distinctive familiar silhouette or appearance among these options. |
+| pic-0043 | Uluru | medium | Recognisable regional rock formation. |
+| pic-0044 | Grand Canyon | medium | Recognisable but specialised canyon landscape. |
+| pic-0045 | Stonehenge | medium | Recognisable prehistoric monument. |
+| pic-0046 | Tower Bridge | easy | Distinctive familiar silhouette or appearance among these options. |
+| pic-0047 | Golden Gate Bridge | easy | Distinctive familiar silhouette or appearance among these options. |
+| pic-0048 | Christ the Redeemer | easy | Distinctive familiar silhouette or appearance among these options. |
+| pic-0049 | Santorini | medium | Regional island architecture. |
+| pic-0050 | Burj Khalifa | easy | Distinctive familiar silhouette or appearance among these options. |
+| pic-0051 | Giant panda | easy | Distinctive familiar silhouette or appearance among these options. |
+| pic-0052 | Red panda | medium | Less familiar animal identification. |
+| pic-0053 | Giraffe | easy | Distinctive familiar silhouette or appearance among these options. |
+| pic-0054 | Zebra | easy | Distinctive familiar silhouette or appearance among these options. |
+| pic-0055 | African elephant | easy | Distinctive familiar silhouette or appearance among these options. |
+| pic-0056 | Emperor penguin | hard | Similar penguin species require close visual knowledge. |
+| pic-0057 | Flamingo | easy | Distinctive familiar silhouette or appearance among these options. |
+| pic-0058 | Peacock | easy | Distinctive familiar silhouette or appearance among these options. |
+| pic-0059 | Clownfish | easy | Distinctive familiar silhouette or appearance among these options. |
+| pic-0060 | Sunflower | easy | Distinctive familiar silhouette or appearance among these options. |
+| pic-0061 | Venus flytrap | medium | Specialised carnivorous plant. |
+| pic-0062 | Pitcher plant | medium | Specialised carnivorous plant. |
+| pic-0063 | Saturn | easy | Distinctive familiar silhouette or appearance among these options. |
+| pic-0064 | Jupiter | easy | Distinctive familiar silhouette or appearance among these options. |
+| pic-0065 | Moon | easy | Distinctive familiar silhouette or appearance among these options. |
+| pic-0066 | Violin | easy | Distinctive familiar silhouette or appearance among these options. |
+| pic-0068 | Trumpet | easy | Distinctive familiar silhouette or appearance among these options. |
+| pic-0069 | Trombone | easy | Distinctive familiar silhouette or appearance among these options. |
+| pic-0070 | Accordion | medium | Similar free-reed instruments require some familiarity. |
+| pic-0071 | Saxophone | easy | Distinctive familiar silhouette or appearance among these options. |
+| pic-0072 | Grand piano | easy | Distinctive familiar silhouette or appearance among these options. |
+| pic-0073 | Bagpipes | easy | Distinctive familiar silhouette or appearance among these options. |
+| pic-0074 | Tabla | medium | Regional percussion instrument. |
+| pic-0075 | Guzheng | hard | Similar Chinese plucked instruments require close knowledge. |
+| pic-0076 | Drainage canal | easy | Distinctive familiar silhouette or appearance among these options. |
+
+### Round 7 checks
+
+Run **one at a time**, `VITEST_MAX_WORKERS=2`, below the 15-minute limit. The final five
+checks ran in the requested order; DOM/browser tests were excluded from Vitest.
+
+1. Scoped Vitest on content/rabakz, games/rabakz, and touched app unit-test files:
+   **671 passed, 35 files**, 45.30 s (45.67 s including wrapper). Earlier runs exposed old
+   expectations for public credits, filename headings and photo-free default matches;
+   those assertions now reflect the authorised behaviour.
+2. `pnpm --filter @kaki/content-rabakz build -- --out /tmp/r13-build`: **passed**, 0.96 s;
+   2,734 questions / 16 chunks / 74 pictures, zero errors, **35 warnings**, including the
+   non-blocking pic-0031 attribution review. The other warnings are pre-existing content
+   review items.
+3. `pnpm exec tsc -b tsconfig.build.json`: **passed**, 19.23 s.
+4. ESLint on every changed/new TS/TSX file, including the unrun DOM test: **passed**, 7.79 s,
+   zero warnings. Initial lint found three numeric template interpolations in new tests;
+   those now explicitly use `String`.
+5. `pnpm --filter @kaki/content-rabakz stats`: **passed**, 0.66 s; 74 picture questions,
+   2,734 total; 35 non-blocking warnings.
+
+The separate 9,000-selection byte/count measurement passed in 7.08 s. `git diff --check`
+passed. No full verify, browser, UAT, install, network, commit or push was run.
+
+### Round 7 Close-out and Requests
+
+Requested implementation and non-browser checks are complete. Integrator: run the written
+`apps/web/src/rabakz-picture.dom.test.ts` and inspect the reveal credit/long-credit fit.
+Browser/UAT acceptance remains unclaimed. The integrator owns decision logging and trackers
+under the supplied brief. No additional implementation approval is requested.

@@ -717,7 +717,7 @@ describe('toPublicQuestion', () => {
     }
   });
 
-  it('shows of a picture only its file, alt text and credit: the source address names the answer', () => {
+  it('shows only file and alt before reveal: attribution can name the answer', () => {
     const question: Question = {
       id: 'pic-0001',
       type: 'picture',
@@ -740,7 +740,6 @@ describe('toPublicQuestion', () => {
     expect(shown.picture).toEqual({
       file: 'statue-01.jpg',
       alt: 'A white statue spouting water beside a bay',
-      credit: 'Photo: A. Tan, Wikimedia Commons',
     });
     expect(JSON.stringify(shown.picture)).not.toMatch(/merlion/i);
     expect(JSON.stringify(shown)).not.toContain('sourceUrl');
@@ -838,4 +837,43 @@ it('RZ-010 setupTable aggregates regions and separates picture counts from plain
   expect(category?.bytes).toBe(bank.index.categories[0]?.bytes);
   expect(table.budgetBytes).toBeGreaterThan(0);
   expect(setupTable(makeBank({ categories: { sg: { easy: 2 } }, singaporeEvery: 1 }).index).categories[0]?.region).toBe('singapore');
+});
+
+describe('RZ-002 picture quota', () => {
+  const bank = makeBank({ categories: { sights: { easy: 80, medium: 80, hard: 80 } }, pictureEvery: 8 });
+  for (const count of [10, 30, 50] as const) for (const difficulty of ['easy', 'mixed', 'hard'] as const) {
+    it(`${String(count)} ${difficulty} reserves and spreads pictures deterministically within budget`, () => {
+      const run = () => selectQuestions({ index: bank.index, chunks: bank.loaded, settings: settings({ count, difficulty }), random: seeded(42) });
+      const result = run();
+      expect(result).toEqual(run());
+      if (!result.ok) throw new Error(result.reason);
+      expect(result.questions.filter(q => q.picture).length).toBeGreaterThanOrEqual(2);
+      expect(result.questions[0]?.picture).toBeUndefined();
+      result.questions.forEach((q, i) => { if (q.picture) expect(result.questions[i - 1]?.picture).toBeUndefined(); });
+      expect(result.transferBytes).toBeLessThanOrEqual(2_000_000);
+    });
+  }
+});
+
+it('RZ-002 uses one available picture and permits a category or region with none', () => {
+  const one = makeBank({ categories: { sights: { easy: 12 } }, pictureEvery: 12, singaporeEvery: 12 });
+  const result = select(one, { difficulty: 'easy' });
+  if (!result.ok) throw new Error(result.reason);
+  expect(result.questions.filter(q => q.picture)).toHaveLength(1);
+  expect(result.questions[0]?.picture).toBeUndefined();
+  const plainRegion = select(one, { difficulty: 'easy', region: 'general' });
+  if (!plainRegion.ok) throw new Error(plainRegion.reason);
+  expect(plainRegion.pictures).toEqual([]);
+  const plainCategory = select(AMPLE, { categories: ['food'] });
+  if (!plainCategory.ok) throw new Error(plainCategory.reason);
+  expect(plainCategory.pictures).toEqual([]);
+});
+
+it('RZ-002 leaves a plain question between every picture even in a picture-heavy match', () => {
+  const bank = makeBank({ categories: { sights: { easy: 40 } }, pictureEvery: 2 });
+  const result = select(bank, { difficulty: 'easy' }, { recentlyUsed: bank.chunks.flatMap(c => c.questions).filter(q => !q.picture).map(q => q.id) });
+  if (!result.ok) throw new Error(result.reason);
+  expect(result.questions.filter(q => q.picture)).toHaveLength(5);
+  expect(result.questions[0]?.picture).toBeUndefined();
+  result.questions.forEach((q, i) => { if (q.picture) expect(result.questions[i - 1]?.picture).toBeUndefined(); });
 });

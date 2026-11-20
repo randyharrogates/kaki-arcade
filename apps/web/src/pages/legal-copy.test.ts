@@ -59,7 +59,7 @@ it('RZ-021 lists every built photograph with author, linked licence, source and 
   const photos = index.credits.filter(credit => credit.photograph);
   expect(photos).toHaveLength(74);
   for (const photo of photos) {
-    const section = legalCopy.credits.sections.find(section => section.title === photo.photograph);
+    const section = legalCopy.credits.sections.find(section => section.title === `Photograph by ${photo.dataset}` && 'links' in section && section.links.some(link => link.href === photo.url));
     expect(section?.text).toContain(photo.dataset);
     expect(section?.text).toContain(photo.licence);
     expect(section && 'links' in section && section.links).toEqual([

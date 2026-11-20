@@ -3430,7 +3430,7 @@
         "Ruan"
       ],
       "answer": "Guzheng",
-      "difficulty": "easy",
+      "difficulty": "hard",
       "type": "picture",
       "region": "general",
       "source": {
@@ -3480,7 +3480,7 @@
         "Timpani"
       ],
       "answer": "Tabla",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "type": "picture",
       "region": "general",
       "source": {
@@ -3555,7 +3555,7 @@
         "Melodica"
       ],
       "answer": "Accordion",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "type": "picture",
       "region": "general",
       "source": {

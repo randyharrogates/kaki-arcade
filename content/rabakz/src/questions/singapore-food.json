@@ -1038,7 +1038,7 @@
         "Lor mee"
       ],
       "answer": "Laksa",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "type": "picture",
       "region": "singapore",
       "source": {
@@ -1088,7 +1088,7 @@
         "Naan"
       ],
       "answer": "Roti prata",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "type": "picture",
       "region": "singapore",
       "source": {
@@ -1113,7 +1113,7 @@
         "Salted egg crab"
       ],
       "answer": "Chilli crab",
-      "difficulty": "easy",
+      "difficulty": "hard",
       "type": "picture",
       "region": "singapore",
       "source": {
@@ -1163,7 +1163,7 @@
         "Claypot rice"
       ],
       "answer": "Nasi lemak",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "type": "picture",
       "region": "singapore",
       "source": {
@@ -1238,7 +1238,7 @@
         "Dumplings"
       ],
       "answer": "Popiah",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "type": "picture",
       "region": "singapore",
       "source": {
@@ -1263,7 +1263,7 @@
         "Putu piring"
       ],
       "answer": "Ondeh ondeh",
-      "difficulty": "easy",
+      "difficulty": "hard",
       "type": "picture",
       "region": "singapore",
       "source": {

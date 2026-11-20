@@ -3777,7 +3777,7 @@
         "Half Dome"
       ],
       "answer": "Uluru",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "type": "picture",
       "region": "general",
       "source": {
@@ -3802,7 +3802,7 @@
         "Kings Canyon"
       ],
       "answer": "Grand Canyon",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "type": "picture",
       "region": "general",
       "source": {
@@ -3902,7 +3902,7 @@
         "Cinque Terre"
       ],
       "answer": "Santorini",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "type": "picture",
       "region": "general",
       "source": {
@@ -3977,7 +3977,7 @@
         "Machu Picchu"
       ],
       "answer": "Petra",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "type": "picture",
       "region": "general",
       "source": {
@@ -4027,7 +4027,7 @@
         "Acropolis"
       ],
       "answer": "Machu Picchu",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "type": "picture",
       "region": "general",
       "source": {
@@ -4052,7 +4052,7 @@
         "Prambanan"
       ],
       "answer": "Angkor Wat",
-      "difficulty": "easy",
+      "difficulty": "hard",
       "type": "picture",
       "region": "general",
       "source": {
@@ -4077,7 +4077,7 @@
         "Callanish"
       ],
       "answer": "Stonehenge",
-      "difficulty": "easy",
+      "difficulty": "medium",
       "type": "picture",
       "region": "general",
       "source": {

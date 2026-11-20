@@ -2,6 +2,7 @@
 // caller reads the files, lists the pictures and supplies the hash, so the same input always
 // gives the same bytes.
 
+import { creditLeaks } from './credit-leaks';
 import type { Blocklist } from './blocklist';
 import type {
   AnswerBalance,
@@ -257,6 +258,10 @@ export function buildBank(input: BuildInput): BuildResult {
       if (question.picture !== undefined) {
         const picture = question.picture;
         usedPictures.add(picture.file);
+        if (creditLeaks(question.answer, question.options, picture.credit)) problems.push({
+          severity: 'warning', rule: 'picture', file: file.name, question: question.id,
+          message: 'Attribution may identify the answer; keep this credit hidden until reveal. Full attribution remains on /credits.',
+        });
         // RZ-021, RZ-024: each photograph retains its own attribution in the credits page.
         const key = `picture\u0000${picture.file}`;
         credits.set(key, {
@@ -266,12 +271,12 @@ export function buildBank(input: BuildInput): BuildResult {
             licenceUrl: picture.licence.startsWith('CC BY-SA ') ? `https://creativecommons.org/licenses/by-sa/${picture.licence.slice(9)}/` : picture.licence.startsWith('CC BY ') ? `https://creativecommons.org/licenses/by/${picture.licence.slice(6)}/` : picture.licence.startsWith('CC0') ? 'https://creativecommons.org/publicdomain/zero/1.0/' : 'https://creativecommons.org/publicdomain/mark/1.0/',
             licence: picture.licence,
             url: picture.sourceUrl,
-            notice: `Photograph: ${picture.file}. Resized thumbnail.` +
+            notice: 'Resized thumbnail.' +
               (picture.licence.includes('CC BY-SA')
                 ? ` The resized photograph is offered under the same licence, ${picture.licence}.` : ''),
             questions: 1,
           },
-          questions: 1,
+          questions: (credits.get(key)?.questions ?? 0) + 1,
         });
       }
       if (question.source.kind === 'original') originalQuestions += 1;

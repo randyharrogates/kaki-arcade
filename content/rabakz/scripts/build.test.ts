@@ -235,7 +235,7 @@ describe('the build command', () => {
     expect(index.credits).toContainEqual({ dataset: 'Jane Smith', licence: 'CC BY-SA 4.0',
       url: picture.sourceUrl, questions: 1, photograph: 'photo.jpg',
       licenceUrl: 'https://creativecommons.org/licenses/by-sa/4.0/',
-      notice: 'Photograph: photo.jpg. Resized thumbnail. The resized photograph is offered under the same licence, CC BY-SA 4.0.' });
+      notice: 'Resized thumbnail. The resized photograph is offered under the same licence, CC BY-SA 4.0.' });
   });
 
   it('checks picture files and copies the ones in use', () => {

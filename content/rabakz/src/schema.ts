@@ -193,11 +193,11 @@ export interface Question {
 }
 
 /**
- * What players may know of a picture before the reveal: where to load it, what it shows and
- * whom to credit. Not the source address, which often names the subject, nor the licence or
- * the size.
+ * What players may know of a picture before reveal: where to load it and what it shows.
+ * Attribution and source addresses can name the subject, so they stay private, as do the
+ * licence and byte count.
  */
-export type PublicPicture = Pick<Picture, 'file' | 'alt' | 'credit'>;
+export type PublicPicture = Pick<Picture, 'file' | 'alt'>;
 
 /**
  * The only form of a question that may appear in a public view or be sent to a phone before

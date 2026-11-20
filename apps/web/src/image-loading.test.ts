@@ -36,3 +36,19 @@ it('RZ-020 rejects a failed image and retries it on the next loading attempt', a
     expect(fetches).toHaveBeenCalledTimes(2);
   } finally { vi.unstubAllGlobals(); }
 });
+
+it('RZ-024 retains only the current match images, including an empty next match', async () => {
+  const decode = vi.fn().mockResolvedValue(undefined);
+  vi.stubGlobal('Image', class { src = ''; naturalWidth = 640; naturalHeight = 480; decode = decode; });
+  vi.stubGlobal('document', { fonts: { ready: Promise.resolve() } });
+  const game = (keys: string[]) => ({ assets: () => keys.map(key => ({ key, kind: 'image' })) }) as unknown as LoadedGame;
+  try {
+    await loadSessionAssets(game(['/old.jpg']), {});
+    await loadSessionAssets(game(['/new.jpg']), {});
+    await loadImage('/old.jpg');
+    expect(decode).toHaveBeenCalledTimes(3);
+    await loadSessionAssets(game([]), {});
+    await loadImage('/new.jpg');
+    expect(decode).toHaveBeenCalledTimes(4);
+  } finally { vi.unstubAllGlobals(); }
+});

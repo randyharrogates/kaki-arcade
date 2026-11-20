@@ -24,6 +24,7 @@ async function resolveData(game: LoadedGame, context: InitContext, settings: obj
   }
 }
 export async function prepareMatch(game: LoadedGame, seed: number, setup: { context: InitContext }, settings: object) {
+  decodedImages.clear();
   const checked = validateSettings(settingsSchema(game, setup.context), settings);
   if (!checked.ok) throw new Error(checked.errors.join('. '));
   // R-06 (see DECISIONS: game records): read this device's saved record on every Start, never from the cached setup.
@@ -47,14 +48,17 @@ export function loadImage(key: string): Promise<HTMLImageElement> {
     if (!image.naturalWidth || !image.naturalHeight) throw new Error(`Empty image: ${key}`);
     return image;
   }).catch((error: unknown) => {
-    decodedImages.delete(key); // A later Start retries failed assets through the normal failure path.
+    if (decodedImages.get(key) === ready) decodedImages.delete(key); // A later Start retries failed assets through the normal failure path.
     throw error;
   });
   decodedImages.set(key, ready);
   return ready;
 }
 export async function loadSessionAssets(game: LoadedGame, state: unknown): Promise<void> {
-  await Promise.all(game.assets(state).map(asset => {
+  const assets = game.assets(state);
+  const keep = new Set(assets.map(asset => asset.key));
+  for (const key of decodedImages.keys()) if (!keep.has(key)) decodedImages.delete(key);
+  await Promise.all(assets.map(asset => {
     if (asset.kind !== 'image') throw new Error(`No asset resolver registered for ${asset.kind}`);
     return loadImage(asset.key);
   }));
