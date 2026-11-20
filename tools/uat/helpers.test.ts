@@ -2,7 +2,7 @@
 import { expect, it, vi } from 'vitest';
 import type { Browser, Locator, Page } from 'playwright';
 import { Harness } from './harness.js';
-import { settleAnimations, trackClock, until } from './helpers.js';
+import { animationsUnsettled, settleAnimations, trackClock, until } from './helpers.js';
 
 function fixture() {
   const clock = { install: vi.fn(() => Promise.resolve(undefined)), pauseAt: vi.fn(() => Promise.resolve(undefined)), resume: vi.fn(() => Promise.resolve(undefined)), runFor: vi.fn((ms: number) => Promise.resolve(ms).then(() => undefined)) };
@@ -25,18 +25,18 @@ it('advances only a paused installed host clock, including with a phone page (NF
 });
 it('reports phase label, real and simulated budget and last value; bounds a hung predicate (NFR-TEST)', async () => {
   const { page } = fixture(); await page.clock.pauseAt(0);
-  await expect(until(page, () => false, { label: 'reveal', stepMs: 5, timeoutMs: 10 })).rejects.toThrow(/reveal:.*real \d+ ms, simulated 10 ms; last predicate value: false/);
+  await expect(until(page, () => false, { label: 'reveal', stepMs: 5, timeoutMs: 10 })).rejects.toThrow(/reveal:.*real \d+ ms .*simulated 10 ms; last predicate value: false/);
   await expect(until(page, () => new Promise(() => { /* Hung predicate. */ }), { label: 'stuck', timeoutMs: 5 })).rejects.toThrow(/stuck:.*real.*simulated.*last predicate/);
 });
 function toggle(accept = true) {
   let pressed = false;
   const button = { count: vi.fn(() => Promise.resolve(1)), isVisible: vi.fn(() => Promise.resolve(true)), getAttribute: vi.fn(() => Promise.resolve(pressed ? 'true' : 'false')), click: vi.fn(() => { pressed = accept; return Promise.resolve(); }) };
-  const phone = { getByRole: vi.fn(() => button) } as unknown as Page;
+  const phone = { getByRole: vi.fn((_role: string, options: { name: string | RegExp }) => { expect(typeof options.name === 'string' ? options.name === 'Ready' : options.name.test('Ready ✓')).toBe(true); return button; }) } as unknown as Page;
   return { button, phone };
 }
 it('acknowledges each phone own Ready state and accepts a locator (NFR-TEST)', async () => {
   const { h } = fixture(); const first = toggle(), second = toggle();
-  await h.readyAll([first.phone, second.phone]);
+  await h.readyAll([first.phone, second.phone], 'Ready', { pressedLabel: /^Ready(\s*✓)?$/ });
   expect(first.button.click).toHaveBeenCalledTimes(1); expect(second.button.click).toHaveBeenCalledTimes(1);
   await h.pressUntilPressed(first.phone, first.button as unknown as Locator);
   expect(first.button.click).toHaveBeenCalledTimes(1);
@@ -76,9 +76,54 @@ it('waits through crossfade duplicates and returns only visible matches (NFR-TES
 });
 it('settles Web Animations on real time without advancing the fake clock; bounds unfinished animations (NFR-TEST)', async () => {
   const { page, clock } = fixture(); await page.clock.pauseAt(0);
-  vi.mocked(page.evaluate).mockResolvedValueOnce(true).mockResolvedValue(false);
+  vi.mocked(page.evaluate).mockResolvedValue(false);
   expect(await settleAnimations(page, 200)).toBe(false);
-  vi.mocked(page.evaluate).mockResolvedValue(true);
+  vi.mocked(page.evaluate).mockImplementation(() => new Promise(() => { /* Animation never quiet. */ }));
   expect(await settleAnimations(page, 5)).toBe(true);
   expect(clock.runFor).not.toHaveBeenCalled();
+});
+
+it.each([false, true])('requires a press before orWhen acknowledgement, initially %s (NFR-TEST)', async early => {
+  const { h } = fixture(); const { phone, button } = toggle(false);
+  await h.pressUntilPressed(phone, 'Ready', { orWhen: () => early || button.click.mock.calls.length > 0 });
+  expect(button.click).toHaveBeenCalledTimes(1);
+});
+it('retries a toggle that flips back during the stability window (NFR-TEST)', async () => {
+  const { h } = fixture(); const { phone, button } = toggle();
+  vi.spyOn(h, 'confirmStable').mockResolvedValueOnce(false).mockImplementation(predicate => predicate());
+  button.getAttribute.mockImplementation(() => Promise.resolve(button.click.mock.calls.length >= 2 ? 'true' : 'false'));
+  const poll = h.until.bind(h);
+  vi.spyOn(h, 'until').mockImplementation((predicate, options) => poll(predicate, { ...options, timeoutMs: options.timeoutMs === 2000 ? 5 : options.timeoutMs }));
+  await h.pressUntilPressed(phone, 'Ready');
+  expect(button.click).toHaveBeenCalledTimes(2);
+});
+it('handles a vanished attribute and a click timeout as a dropped tap (NFR-TEST)', async () => {
+  const { h } = fixture(); const { phone, button } = toggle();
+  button.getAttribute.mockRejectedValueOnce(new Error('detached'));
+  button.click.mockRejectedValueOnce(Object.assign(new Error('click timeout'), { name: 'TimeoutError' }));
+  const poll = h.until.bind(h);
+  vi.spyOn(h, 'until').mockImplementation((predicate, options) => poll(predicate, { ...options, timeoutMs: options.timeoutMs === 2000 ? 5 : options.timeoutMs }));
+  await h.pressUntilPressed(phone, 'Ready'); expect(button.click).toHaveBeenCalledTimes(2);
+});
+it('excludes paused-clock yields from the work budget and reports wall time (NFR-TEST)', async () => {
+  const { page, clock } = fixture(); await page.clock.pauseAt(0);
+  await expect(until(page, () => false, { label: 'yield', stepMs: 10, timeoutMs: 30 })).rejects.toThrow(/real \d+ ms .*simulated 30 ms/);
+  expect(clock.runFor).toHaveBeenCalledTimes(3);
+});
+it('only running or pending animations are unsettled (NFR-TEST)', () => {
+  expect(animationsUnsettled([{ playState: 'paused', pending: false }, { playState: 'finished', pending: false }, { playState: 'idle', pending: false }])).toBe(false);
+  expect(animationsUnsettled([{ playState: 'running', pending: false }])).toBe(true);
+  expect(animationsUnsettled([{ playState: 'paused', pending: true }])).toBe(true);
+});
+it('surfaces the actual page evaluation error when settling (NFR-TEST)', async () => {
+  const { page } = fixture(); vi.mocked(page.evaluate).mockRejectedValue(new Error('page crashed'));
+  await expect(settleAnimations(page)).rejects.toThrow('page crashed');
+});
+
+it('advances 300 ms before rechecking toggle stability (NFR-TEST)', async () => {
+  const { h, page, clock } = fixture(); await page.clock.pauseAt(0);
+  const predicate = vi.fn(() => Promise.resolve(false));
+  expect(await h.confirmStable(predicate)).toBe(false);
+  expect(clock.runFor.mock.calls.reduce((total, [ms]) => total + ms, 0)).toBe(300);
+  expect(predicate).toHaveBeenCalledTimes(1);
 });

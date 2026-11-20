@@ -1,50 +1,61 @@
 # F-11 — Shared UAT helpers
 
-Requirement: NFR-TEST. Round 1 brief: Randy approved 2026-11-20, D-313.
+Requirement: NFR-TEST. D-313. Round 3 addresses F-11.review1.md findings 1–8,
+plus the requested documentation and robustness changes in 9–10.
 
-Added typed Harness helpers for paused-clock polling, per-phone toggle acknowledgements,
-Ready across phones, fresh rooms and phone storage resets, real-time Web Animation settling,
-and exactly one visible crossfade match. Host clock tracking wraps the public Playwright
-clock methods when pages are observed; no Playwright internals or application state are used.
-Polling bounds both real time and simulated advancement and reports both on failure. Screenshot
-settling uses Node timers so a paused browser clock cannot stall it; unfinished animations
-retain the existing unsettled evidence and failure behaviour. Frame strips retain their opt-out.
+Shared helpers cover bounded paused-host-clock polling, phone toggle acknowledgement,
+caller-labelled Ready sequences, room/phone storage resets, animation settling and exactly
+one visible crossfade match. T-10 retains gameplay assertions and local cross, chop, counter
+and lesson helpers; R-19 uses shared polling and animation settling and has no Ready caller.
 
-Migrated R-19 polling/animation waits and T-10 Ready loops/new-room resets. Gameplay, lesson,
-score, ranking, pixel and tutorial assertions remain in the scripts. Ready acknowledgement now
-uses the explicitly requested strict proof: each phone's own aria-pressed state, never another
-screen's hidden picker or a disappearing button. Documented helpers and absent-attribute selectors
-in docs/UAT.md.
+Ready proof first waits for exactly one visible phone button. After a press attempt it accepts
+that phone's aria-pressed state or the caller's narrow game-transition condition (`orWhen`).
+It rechecks after 300 ms before success; `orWhen` cannot succeed before a press attempt.
+T-10 supplies the Ready/tick regex explicitly. Its second-round picker disappearance proof
+uses a unique picker first waited visible; its tutorial start checks tutorial visibility.
+Click timeouts count as dropped taps. Every retry helper records per-call press or observation
+attempt counts in step notes; run.json retains them and REPORT.md flags counts above one as
+retried. Continuous chop and square-up holds record observation attempts, not extra presses.
+
+Polling caps simulated advancement and real work, excluding measured 30 ms network yields;
+failures include actual wall time. Animation settling ignores paused animations, requires two
+quiet pairs of rAF frames, retains a Node deadline and surfaces page errors with their message.
+
+## Evidence
+
+Committed evidence predates this round's changes:
+
+- `uat/evidence/T-10-tutorial/f11-round11/`: T-10 tutorial, second-round suppression and skip
+  evidence. The independent review found the sampled stills consistent with their step names.
+- `uat/evidence/R-19-rabakz-phone-polish/f11-round1/`: R-19 phone polish evidence, including
+  lock-out, right-answer pulse and team results samples described in the review.
+
+These existing runs do not validate the round 3 implementation. REPORT.md's “What it shows”
+and “Looked at by” columns remain for the integrator to complete after inspecting every still
+and strip, including those the independent reviewer did not open.
 
 ## Validation
 
-Checks run sequentially, each completed within ten minutes, with VITEST_MAX_WORKERS=2:
+Checks run one at a time with VITEST_MAX_WORKERS=2; each finished within ten minutes:
 
-- `pnpm exec vitest run tools/uat --exclude '**/*.dom.test.ts' --exclude '**/layout-fixtures*' --exclude '**/team-polish*'`: 5 files, 50 tests passed.
-- `pnpm exec tsc -b tsconfig.build.json`: passed, including checkJs slice scripts.
-- ESLint on all changed TypeScript and JavaScript files: passed.
-- `node --check` on both migrated scripts: passed.
+- `pnpm exec vitest run tools/uat`: 5 files, 58 tests passed.
+- `pnpm exec tsc -b tsconfig.build.json`: passed.
+- ESLint on changed TypeScript and JavaScript files: passed.
+- `node --check uat/slices/T-10-tutorial.mjs`: passed.
 
-Fake Page/Locator tests cover clock installation/pause/resume, simulated timeout accounting,
-hung predicates, each phone's pressed state, bounded dropped taps and absent buttons, storage
-clearing order and changed room codes, crossfade duplicates, and real-time animation settling.
-The existing screenshot evidence test stubs the settling result; actual bounded polling is
-covered separately without a browser.
+Tests cover early/late orWhen acknowledgement, Ready tick-name regex matching, detached
+attribute reads, click timeouts, bounded dropped taps, toggle stability and 300 ms paused-clock
+advancement, excluded yield time, the pure animation predicate and page errors, alongside the
+existing harness, runner, core and thumb tests. No browsers or UAT were run in round 3.
 
 ## Close-out
 
-Implementation and static/unit validation complete. No browsers, UAT, performance runs,
-installs or commits were performed. No generated visual evidence exists for this round;
-visual acceptance and closure remain with the integrator.
+Round 3 code and documentation are ready for integrator review and browser reruns. No installs,
+commits, tracker edits or evidence acceptance edits were made. Closure awaits fresh UAT,
+complete visual inspection and independent review.
 
 ## Requests
 
-Integrator: run both migrated UAT scripts, inspect every still and frame strip, and review
-strict Ready acknowledgement at the final phone's picker-to-tutorial transition:
-
-```sh
-KAKI_PORT_WEB=4920 KAKI_PORT_SIGNAL=4921 KAKI_PORT_UAT=4922 pnpm uat -- R-19-rabakz-phone-polish --phones 3
-KAKI_PORT_WEB=4920 KAKI_PORT_SIGNAL=4921 KAKI_PORT_UAT=4922 pnpm uat -- T-10-tutorial --phones 3
-```
-
-Record reviewed evidence and shared tracker updates through the integrator's normal workflow.
+Integrator: rerun T-10 and R-19 with KAKI_PORT_WEB=4920, KAKI_PORT_SIGNAL=4921 and
+KAKI_PORT_UAT=4922; inspect all stills/strips and retry counts, complete the evidence report
+acceptance columns, then handle shared trackers and closure through the normal workflow.

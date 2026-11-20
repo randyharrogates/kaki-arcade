@@ -24,7 +24,7 @@ export class Harness {
   readonly viewports = new Set<string>();
   private joinUrl = '';
   readonly errors: ErrorRecord[] = [];
-  readonly steps: { name: string; ms: number; status: string; error?: string }[] = [];
+  readonly steps: { name: string; ms: number; status: string; error?: string; notes?: Record<string, number> }[] = [];
   readonly joins: { name: string; ms: number }[] = [];
   readonly screenshots: string[] = [];
   private expected: { pattern: string | RegExp; page: string; url?: string | RegExp }[] = [];
@@ -40,10 +40,23 @@ export class Harness {
   evaluateTimeoutMs = 15000;
   private aborted = false;
   private stepStart = 0;
+  private stepNotes: Record<string, number> = {};
+  /** Record a per-call attempt count; repeated keys are preserved with a numeric suffix. */
+  note(key: string, value: number) {
+    let unique = key; let n = 2;
+    while (unique in this.stepNotes) unique = `${key} #${String(n++)}`;
+    this.stepNotes[unique] = value;
+  }
+  async confirmStable(predicate: () => Promise<boolean>) {
+    let elapsed = 0;
+    await this.until(() => { if (elapsed >= 300) return true; elapsed += 100; return false; },
+      { label: 'Toggle stability', stepMs: 100, timeoutMs: 1000 });
+    return predicate();
+  }
   private isAborted() { return this.aborted; }
   abort(error: Error) {
     this.aborted = true; this.rejectStep?.(error);
-    if (this.activeStep) this.steps.push({ name: this.activeStep, ms: performance.now() - this.stepStart, status: 'failed', error: errorMessage(error) });
+    if (this.activeStep) this.steps.push({ name: this.activeStep, ms: performance.now() - this.stepStart, status: 'failed', error: errorMessage(error), notes: { ...this.stepNotes } });
   }
   private hostContext!: BrowserContext;
   readonly browser: Browser;
@@ -102,9 +115,9 @@ export class Harness {
   async step<T>(name: string, action: () => Promise<T>, timeoutMs = 60000): Promise<T> {
     if (this.aborted) throw new Error('UAT run already aborted');
     if (!Number.isFinite(timeoutMs) || timeoutMs <= 0) throw new Error('Step timeout must be positive');
-    const start = performance.now(); this.stepStart = start; this.activeStep = name;
-    try { const result = await deadline(Promise.race([Promise.resolve().then(action), new Promise<never>((_, reject) => { this.rejectStep = reject; })]), timeoutMs, `Step "${name}"`); this.assertNoUnexpectedErrors(); if (!this.isAborted()) this.steps.push({ name, ms: performance.now() - start, status: 'completed' }); return result; }
-    catch (error) { if (!this.isAborted()) this.steps.push({ name, ms: performance.now() - start, status: 'failed', error: errorMessage(error) }); if (!this.isAborted()) await this.failureShots(); throw error; }
+    const start = performance.now(); this.stepStart = start; this.activeStep = name; this.stepNotes = {};
+    try { const result = await deadline(Promise.race([Promise.resolve().then(action), new Promise<never>((_, reject) => { this.rejectStep = reject; })]), timeoutMs, `Step "${name}"`); this.assertNoUnexpectedErrors(); if (!this.isAborted()) this.steps.push({ name, ms: performance.now() - start, status: 'completed', notes: { ...this.stepNotes } }); return result; }
+    catch (error) { if (!this.isAborted()) this.steps.push({ name, ms: performance.now() - start, status: 'failed', error: errorMessage(error), notes: { ...this.stepNotes } }); if (!this.isAborted()) await this.failureShots(); throw error; }
     finally { this.expected = []; this.rejectStep = undefined; this.activeStep = undefined; if (!this.isAborted()) await this.assertSize(this.steps.at(-1)?.status === 'failed' ? 'failed' : 'running'); }
   }
   async createRoom() {
@@ -122,33 +135,37 @@ export class Harness {
     });
   }
   until<T>(predicate: () => T | Promise<T>, options: UntilOptions) { return until(this.host, predicate, options); }
-  /** `orWhen`: a condition that also counts as acknowledged, for a press that moves the game on and removes
-   * the button (the last Ready starts the round, so its picker disappears). */
-  // A button can vanish between count() and getAttribute() when a press moves the game on; read that as not pressed.
-  async pressUntilPressed(phone: Page, locatorOrName: Locator | string, { orWhen }: { orWhen?: () => boolean | Promise<boolean> } = {}) {
-    // A pressed toggle may add a tick to its name ("Ready" becomes "Ready ✓"), so a name matches with or without it.
-    const button = typeof locatorOrName === 'string'
-      ? phone.getByRole('button', { name: new RegExp(`^${locatorOrName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(\\s*✓)?$`) })
-      : locatorOrName;
+  /** Callers own button labels. orWhen is valid only after this phone has attempted a press. */
+  async pressUntilPressed(phone: Page, locatorOrName: Locator | string | RegExp, { orWhen, pressedLabel }: { orWhen?: () => boolean | Promise<boolean>; pressedLabel?: RegExp } = {}) {
+    const button = typeof locatorOrName === 'string' || locatorOrName instanceof RegExp
+      ? phone.getByRole('button', { name: pressedLabel ?? locatorOrName, exact: true }) : locatorOrName;
     const label = `Dropped taps: ${this.labels.get(phone) ?? 'phone'} ${String(locatorOrName)} must acknowledge aria-pressed="true" on its own button`;
-    const done = async () => (orWhen ? await orWhen() : false);
-    await this.until(async () => await done() || await button.isVisible(), { label, page: phone, timeoutMs: 30000 });
     let tries = 0;
-    await this.until(async () => {
-      if (await done()) return true;
-      if (await button.count() === 1 && await button.getAttribute('aria-pressed', { timeout: 500 }).catch(() => null) === 'true') return true;
-      if (tries >= 5) throw new Error(`${label}; no acknowledgement after 5 presses`);
-      if (await button.count() === 1 && await button.isVisible()) { await button.click({ timeout: 1000 }); tries++; }
-      // Observe acknowledgement frequently before retrying, including the last press.
-      try {
-        await this.until(async () => await done() || (await button.count() === 1 && await button.getAttribute('aria-pressed', { timeout: 500 }).catch(() => null) === 'true'), { label, page: phone, stepMs: 100, timeoutMs: 2000 });
-        return true;
-      } catch (error) { if (!(error instanceof Error) || !error.message.includes('phase wait timed out')) throw error; }
-      return false;
-    }, { label, page: phone, timeoutMs: 15000 });
+    const done = async () => tries > 0 && !!orWhen && await orWhen();
+    const acknowledged = async () => await done() || (await button.count() === 1 && await button.getAttribute('aria-pressed', { timeout: 500 }).catch(() => null) === 'true');
+    try {
+      await this.until(async () => await button.count() === 1 && await button.isVisible(), { label, page: phone, timeoutMs: 30000 });
+      // Keep the retry sequence outside an outer predicate deadline, so no timed-out predicate
+      // can continue issuing presses in the background.
+      for (let cycle = 0; cycle < 5; cycle++) {
+        if (await acknowledged() && await this.confirmStable(acknowledged)) return;
+        if (tries >= 5) throw new Error(`${label}; no acknowledgement after 5 presses`);
+        if (await button.count() === 1 && await button.isVisible()) {
+          tries++;
+          try { await button.click({ timeout: 1000 }); }
+          catch (error) { if (!(error instanceof Error) || error.name !== 'TimeoutError') throw error; }
+        }
+        try {
+          await this.until(acknowledged, { label, page: phone, stepMs: 100, timeoutMs: 2000 });
+          if (await this.confirmStable(acknowledged)) return;
+        } catch (error) { if (!(error instanceof Error) || !error.message.includes('phase wait timed out')) throw error; }
+        if (tries === 0) throw new Error(`${label}; button disappeared before a press`);
+      }
+      throw new Error(`${label}; no acknowledgement after ${String(tries)} presses`);
+    } finally { this.note(label, tries); }
   }
-  async readyAll(phones: readonly Page[], options: { orWhen?: () => boolean | Promise<boolean> } = {}) {
-    for (const phone of phones) await this.pressUntilPressed(phone, 'Ready', options);
+  async readyAll(phones: readonly Page[], name: string | RegExp, options: { orWhen?: () => boolean | Promise<boolean>; pressedLabel?: RegExp } = {}) {
+    for (const phone of phones) await this.pressUntilPressed(phone, name, options);
   }
   async newRoom() {
     const previous = this.code;

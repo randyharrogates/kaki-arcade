@@ -102,26 +102,42 @@ establish visual acceptance.
 New slice scripts use the typed `Harness` helpers instead of copying polling, Ready retries,
 room resets or animation waits:
 
-- `h.until(predicate, { label, page = h.host, stepMs = 100, timeoutMs })` advances an installed,
-  paused host clock between polls; otherwise it waits in real time. The budget bounds both real
-  and simulated time. Timeouts name the phase and report both times and the last value. Choose
-  a budget that covers the whole phase; predicates should make quick observations.
-- `h.pressUntilPressed(phone, locatorOrName)` retries a dropped toggle tap at most five times,
-  requiring that phone's own button to report `aria-pressed="true"`.
-- `h.readyAll(phones)` applies that acknowledgement check to each phone's Ready button.
-- `h.newRoom()` clears both host stores before `createRoom`, checks the code changed and returns
-  it. Reload alone restores `kaki.host-reconnect.v1` from sessionStorage.
-- `h.resetPhone(phone)` clears both phone stores; call it before `openJoin` for the new room.
-- `h.settleAnimations(page = h.host, timeoutMs = 3000)` waits on real time for Web Animations,
-  returning `true` if unfinished. `h.shot` calls it by default and records/fails unsettled stills;
-  pass its fourth argument as `false` only for intentional animation captures.
-- `h.one(locator, { label, timeoutMs = 15000 })` waits for exactly one visible match during a
-  crossfade and returns a locator filtered to visible elements. Prefer specific text selectors.
+- `h.until(predicate, { label, page = h.host, stepMs = 100, timeoutMs })` advances the
+  installed, paused **host** clock; `page` only labels failures. Otherwise it waits in real
+  time. The budget caps simulated advancement and real work, excluding each 30 ms paused-clock
+  network yield. Worst-case wall time is approximately `timeoutMs + 30 × ceil(timeoutMs / stepMs)`
+  plus scheduling overhead (10 seconds at 100 ms steps is about 13 seconds). Failures report
+  actual wall time, budgeted time, simulated time and the last value. Keep predicates short.
+- `h.pressUntilPressed(phone, locatorOrName, { pressedLabel, orWhen })` attempts at most five
+  presses, observes that phone's `aria-pressed="true"`, then checks again after 300 ms, advancing
+  the paused host clock. Click timeouts count as dropped taps. Callers supply button names and
+  any pressed-label regex (T-10 uses `/^Ready(\s*✓)?$/`); there is no game-specific default.
+  `orWhen` may acknowledge only after that phone has attempted a press. Use it only for a
+  single element whose disappearance can only mean the game moved on, after waiting for that
+  element to be visible first; an arbitrary hidden element is insufficient proof.
+- `h.readyAll(phones, name, options)` applies the same acknowledgement check to each phone.
+- `h.note(key, count)` records each helper call's press or observation-attempt count in its
+  step's `run.json` notes. Repeated keys are retained. REPORT.md marks counts above 1 as
+  **retried**; observation attempts can exceed one during a single continuous hold.
+- `h.newRoom()` clears all host sessionStorage and **all host localStorage**, including
+  settings and detail-benchmark keys, then creates a room and checks its code changed.
+  Reload alone restores `kaki.host-reconnect.v1` from sessionStorage.
+- `h.resetPhone(phone)` clears both phone stores before joining another room.
+- `h.settleAnimations(page = h.host, timeoutMs = 3000)` requires two quiet pairs of rAF
+  frames with no running or pending Web Animations. Paused animations do not block it.
+  A Node deadline returns `true` if still unsettled; page errors retain their actual message.
+  `h.shot` records and fails unsettled stills; intentional animation captures can opt out.
+- `h.one(locator, { label, timeoutMs = 15000 })` waits for exactly one visible crossfade match.
 
-T-10 keeps its game-specific waits in `uat/slices/T-10-tutorial.mjs`:
+T-10 keeps these game-specific helpers in `uat/slices/T-10-tutorial.mjs`:
 
-- `chopUntil(phone, id)` holds circle until the target ingredient’s ID has `kind: "chopped"`, bounded at 15 seconds with cook and item diagnostics.
-- `lessonAdvanced(step)` waits up to 15 seconds for the host view’s tutorial step to advance, or for play after Serve or Skip.
+- `crossUntil` retries up to five cross presses until hands change or the lesson moves on,
+  and rechecks after 300 ms to catch a toggle flipping back.
+- `counter` squares the cook up with a continuous upward push, observing its target tile
+  for at most five seconds and recording the observation-attempt count.
+- `chopUntil` holds circle until the target ingredient is chopped, bounded at 15 seconds,
+  recording observation attempts and cook/item diagnostics on failure.
+- `lessonAdvanced` waits up to 15 seconds for the next lesson or real play.
 
 Boolean data attributes can be absent: use `:not([data-reveal])`, rather than
-`[data-reveal="false"]`. A page-wide `[hidden]` match never proves a phone acknowledged a tap.
+`[data-reveal="false"]`. The narrow `orWhen` exception above requires prior visibility and a unique element.

@@ -128,7 +128,7 @@ export async function prepareEvidence(root: string, slice: string, out: string) 
 export interface ReportMetadata {
   shotStates?: { file: string; unsettled: boolean }[];
   command: string; commit: string; viewports: string[];
-  steps: { name: string; ms: number; status: string }[];
+  steps: { name: string; ms: number; status: string; notes?: Record<string, number> }[];
   joins: { name: string; ms: number }[]; errors: ErrorRecord[];
 }
 export function reportSkeleton(slice: string, shots: string[], meta?: ReportMetadata) {
@@ -151,6 +151,9 @@ Viewports: ${meta?.viewports.join(', ') ?? ''}
 | Timing | ms | Status |
 |---|---:|---|
 ${[...(meta?.steps ?? []), ...(meta?.joins ?? []).map(j => ({ ...j, status: 'joined' }))].map(t => `| ${t.name} | ${t.ms.toFixed(1)} | ${t.status} |`).join('\n')}
+
+Attempt counts (above 1 are retried):
+${(meta?.steps ?? []).flatMap(step => Object.entries(step.notes ?? {}).map(([key, count]) => `- ${step.name}: ${key}: ${String(count)}${count > 1 ? ' — retried' : ''}`)).join('\n') || 'None'}
 
 Expected errors (count):
 ${[...counts].map(([text, count]) => `- ${String(count)} × ${text}`).join('\n') || 'None'}

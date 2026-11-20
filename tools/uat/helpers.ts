@@ -17,13 +17,13 @@ export function trackClock(page: Page) {
 }
 
 export interface UntilOptions { label: string; page?: Page; stepMs?: number; timeoutMs: number }
-/** timeoutMs bounds both real elapsed time and simulated advancement. Predicate errors propagate. */
+/** Bounds simulated advancement and real work time, excluding paused-clock network yields. */
 export async function until<T>(host: Page, predicate: () => T | Promise<T>, { label, page = host, stepMs = 100, timeoutMs }: UntilOptions): Promise<T> {
   if (!Number.isFinite(stepMs) || stepMs <= 0 || !Number.isFinite(timeoutMs) || timeoutMs <= 0) throw new Error('until requires positive finite stepMs and timeoutMs');
   const start = performance.now(); let simulated = 0; let yielded = 0;
   // The 30 ms yields after paused-clock steps do not count against the real-time budget.
   const elapsed = () => performance.now() - start - yielded; let last: T | undefined;
-  const failure = () => `${label}: paused TV clock / phase wait timed out; real ${String(Math.round(elapsed()))} ms, simulated ${String(simulated)} ms; last predicate value: ${String(last)} (${page === host ? 'host' : 'phone'})`;
+  const failure = () => `${label}: paused TV clock / phase wait timed out; real ${String(Math.round(performance.now() - start))} ms (budgeted ${String(Math.round(elapsed()))} ms), simulated ${String(simulated)} ms; last predicate value: ${String(last)} (${page === host ? 'host' : 'phone'})`;
   for (;;) {
     const remaining = timeoutMs - elapsed();
     if (remaining <= 0) throw new Error(failure());
@@ -45,19 +45,31 @@ export async function until<T>(host: Page, predicate: () => T | Promise<T>, { la
       simulated += step;
       // Yield real time to phone/network work so simulated time cannot outrun a phone's input
       // (R-19 waited 30 ms per step); never use a potentially paused page timer.
-      await delay(30); yielded += 30;
+      const yieldStart = performance.now(); await delay(30); yielded += performance.now() - yieldStart;
     } else { await delay(step); }
   }
 }
 
-/** Node timers keep this bounded even when the page's fake clock is paused. Returns true if unsettled. */
+/** Pure predicate, also serialised into the page: only running or pending animations block a still. */
+export function animationsUnsettled(animations: readonly { playState: string; pending: boolean }[]): boolean {
+  return animations.some(a => a.playState === 'running' || a.pending);
+}
+
+/** Two quiet pairs of animation frames; Node deadline bounds a paused rAF or unfinished animation. */
 export async function settleAnimations(page: Page, timeoutMs = 3000): Promise<boolean> {
-  const start = performance.now(); let quiet = 0;
-  while (performance.now() - start < timeoutMs) {
-    const running = await deadline(page.evaluate(() => document.getAnimations().some(a => a.playState !== 'finished' && a.playState !== 'idle' || a.pending)), Math.max(1, timeoutMs - (performance.now() - start)), 'Web Animations real-time settling').catch(() => true);
-    quiet = running ? 0 : quiet + 1;
-    if (quiet >= 2) return false;
-    await delay(Math.min(25, Math.max(0, timeoutMs - (performance.now() - start))));
+  const marker = 'Web Animations real-time settling';
+  try {
+    return await deadline(page.evaluate(async source => {
+      const unsettled = (0, eval)(`(${source})`) as (animations: Animation[]) => boolean;
+      let quiet = 0;
+      while (quiet < 2) {
+        await new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => { resolve(); })));
+        quiet = unsettled(document.getAnimations()) ? 0 : quiet + 1;
+      }
+      return false;
+    }, animationsUnsettled.toString()), timeoutMs, marker);
+  } catch (error) {
+    if (error instanceof Error && error.message === `${marker} timed out after ${String(timeoutMs)} ms`) return true;
+    throw error;
   }
-  return true;
 }

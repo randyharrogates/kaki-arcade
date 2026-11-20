@@ -137,7 +137,7 @@ it('checks each capture against the cap and retains strip frames only on request
   const sources: string[] = [];
   const image = Buffer.from([255, 216, 255, 217]);
   const page = {
-    evaluate: (_action: unknown, data?: { sources: string[] }) => { if (!data) return Promise.resolve(undefined); sources.push(...data.sources); return Promise.resolve(image.toString('base64')); },
+    evaluate: (_action: unknown, data?: { sources: string[] }) => { if (!data || typeof data === 'string') return Promise.resolve(false); sources.push(...data.sources); return Promise.resolve(image.toString('base64')); },
     viewportSize: () => ({ width: 390, height: 844 }),
     screenshot: ({ path }: { path: string }) => writeFile(path, image),
     setDefaultTimeout() { /* Fake page. */ }, setDefaultNavigationTimeout() { /* Fake page. */ }, on() { /* Fake page. */ },
