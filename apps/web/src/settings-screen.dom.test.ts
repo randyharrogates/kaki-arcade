@@ -40,6 +40,8 @@ it('DATA-002 PERF-002 PLAT-006 gates leader controls, supports keyboard and prev
         await page.evaluate('window.remote.command("open")');
         expect(await page.getByRole('main', { name: 'Settings' }).count()).toBe(0);
         await page.evaluate('window.lead(true)');
+        // Leadership re-renders asynchronously: press only once the button is enabled, or the press is lost.
+        await expect.poll(() => trigger.isDisabled()).toBe(false);
         await trigger.focus(); await page.keyboard.press('Enter');
         const heading = page.getByRole('heading', { name: 'Settings', exact: true });
         await heading.waitFor();
