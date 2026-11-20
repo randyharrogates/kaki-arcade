@@ -15,6 +15,9 @@ export function SettingsScreen({ sound, remote, authorised, present, triggerTarg
   const back = useRef<HTMLButtonElement>(null);
   const surface = useRef<HTMLElement>(null);
   const anchor = useRef({ x: 0, y: 0, scaleX: 1, scaleY: 1 });
+  // Focus returns to the trigger only when Settings closes, never on mount or a leader change,
+  // so the lobby's own Enter (pick a game) keeps working on the TV.
+  const wasOpen = useRef(false);
   useLayoutEffect(() => {
     remote.setOpen(open && authorised);
     if (open && authorised) {
@@ -22,7 +25,8 @@ export function SettingsScreen({ sound, remote, authorised, present, triggerTarg
       const board = trigger.current?.closest('.screen')?.getBoundingClientRect();
       if (r) anchor.current = { x: r.x + r.width / 2 - innerWidth / 2, y: r.y + r.height / 2 - innerHeight / 2, scaleX: r.width / (board?.width ?? innerWidth), scaleY: r.height / (board?.height ?? innerHeight) };
       setVisible(true);
-    } else trigger.current?.focus();
+    } else if (wasOpen.current) trigger.current?.focus();
+    wasOpen.current = open && authorised;
   }, [open, authorised]);
   useLayoutEffect(() => {
     const element = surface.current;
