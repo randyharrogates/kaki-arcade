@@ -37,7 +37,10 @@ export default async function rejoinSeat(h) {
   assert.ok(right, 'Shipped correct answer');
   await second.getByRole('button', { name: right, exact: true }).click();
   await h.host.locator('.rz-frame[data-reveal="true"]').waitFor();
-  await h.host.locator('.rz-frame[data-reveal="false"]').waitFor();
+  // The reveal waits for the leader's Continue (or its own longer timer): press it when offered.
+  const next = leader.getByRole('button', { name: 'Continue', exact: true });
+  if (await next.waitFor({ timeout: 5000 }).then(() => true, () => false)) await next.click().catch(() => undefined);
+  await h.host.locator('.rz-frame:not([data-reveal])').waitFor({ timeout: 60000 });
   const before = await identity(second);
   const beforeScore = await second.getByText(/^Score \d+$/).innerText();
   assert.notEqual(beforeScore, 'Score 0', 'Randy earns points before dropping');

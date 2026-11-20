@@ -7,13 +7,6 @@ import { confirmationTone } from '@kaki/platform';
 import { stepLevel } from './pause-level';
 
 export function PausePanel({ paused, resume, quit, sound, waiting, codeGroups = [], joinLink = '' }: { paused: boolean; resume: () => void; quit: () => void; sound: Sound; waiting?: { message: string | null; countdown: number | null } | undefined; codeGroups?: string[]; joinLink?: string }) {
-  const [designWaiting, setDesignWaiting] = useState(false);
-  useEffect(() => {
-    if (!import.meta.env.DEV) return;
-    const update = (): void => { setDesignWaiting(Boolean(document.documentElement.dataset.designWaiting)); };
-    update(); window.addEventListener('kaki-design-change', update);
-    return () => { window.removeEventListener('kaki-design-change', update); };
-  }, []);
   const running = useSoundRunning(sound);
   const [levels, setLevels] = useState(() => ({ effects: sound.getLevel('effects'), music: sound.getLevel('music') }));
   const change = (channel: SoundChannel, direction: -1 | 1): void => {
@@ -46,7 +39,7 @@ export function PausePanel({ paused, resume, quit, sound, waiting, codeGroups = 
     animation.onfinish = () => { if (!paused) setVisible(false); };
     return () => { animation.cancel(); if (!paused) setVisible(false); };
   }, [paused, visible]);
-  return visible ? <div class="host-pause screen" inert={!paused}><section ref={panel} class="ka-panel" role="dialog" aria-modal="true" aria-label="Paused" data-waiting={Boolean(waiting?.message ?? waiting?.countdown)}>{(waiting?.message ?? waiting?.countdown) && <div class="pause-rejoin" role="status"><h2>{waiting.countdown !== null ? <span ref={number} class="rejoin-countdown" key={waiting.countdown}>{import.meta.env.DEV && designWaiting ? `Back in ${String(waiting.countdown)}` : waiting.countdown}</span> : waiting.message}</h2><div class="room-code" aria-label={`Room code ${codeGroups.join(' ')}`}>{codeGroups.map(group => <span key={group}>{group}</span>)}</div>{joinLink && <p>or go to <b>{new URL(joinLink).host}/play</b></p>}</div>}<div class="pause-controls"><h2>Paused</h2><button ref={resumeButton} class="ka-panel ka-pressable" onClick={resume}>{waiting?.message && waiting.countdown === null ? 'Carry on without them' : 'Resume'}</button>{(['effects', 'music'] as const).map(channel => <div class="ka-panel pause-level" role="slider" tabIndex={0} aria-label={channel === 'effects' ? 'Effects' : 'Music'} aria-valuemin={0} aria-valuemax={100} aria-valuenow={levels[channel]} aria-valuetext={running ? undefined : 'Sound is off'} onKeyDown={event => {
+  return visible ? <div class="host-pause screen" inert={!paused}><section ref={panel} class="ka-panel" role="dialog" aria-modal="true" aria-label="Paused" data-waiting={Boolean(waiting?.message ?? waiting?.countdown)}>{(waiting?.message ?? waiting?.countdown) && <div class="pause-rejoin" role="status"><h2>{waiting.countdown !== null ? <span ref={number} class="rejoin-countdown" key={waiting.countdown}>{`Back in ${String(waiting.countdown)}`}</span> : waiting.message}</h2><div class="room-code" aria-label={`Room code ${codeGroups.join(' ')}`}>{codeGroups.map(group => <span key={group}>{group}</span>)}</div>{joinLink && <p>or go to <b>{new URL(joinLink).host}/play</b></p>}</div>}<div class="pause-controls"><h2>Paused</h2><button ref={resumeButton} class="ka-panel ka-pressable" onClick={resume}>{waiting?.message && waiting.countdown === null ? 'Carry on without them' : 'Resume'}</button>{(['effects', 'music'] as const).map(channel => <div class="ka-panel pause-level" role="slider" tabIndex={0} aria-label={channel === 'effects' ? 'Effects' : 'Music'} aria-valuemin={0} aria-valuemax={100} aria-valuenow={levels[channel]} aria-valuetext={running ? undefined : 'Sound is off'} onKeyDown={event => {
     if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
     event.preventDefault(); event.stopPropagation();
     if (event.repeat) return;
