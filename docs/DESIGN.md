@@ -71,7 +71,7 @@ Applies to interface and gameplay alike.
 | Arcs | A tossed wok ingredient, a dealt or swapped card, a served dish travelling to the counter all move on arcs. |
 | Pulse to confirm | A served order, a locked-in pick and a completed station each pulse once. |
 | Enter from the trigger | An order card grows out of the serving window it belongs to; a result panel grows from the scoreboard row. |
-| Masks for reveals | Card flips and the Peek Poker reveal use masks, not a cut. |
+| Masks for reveals | Card flips and the Ali Bomb reveal use masks, not a cut. |
 | Overlap states | Screen changes (lobby → game → results) overlap; there is never a blank frame on the TV. |
 | Same object expands | Selecting a game in the picker expands that game's tile into its start screen. |
 
@@ -106,8 +106,8 @@ golden-ratio variant. Source of the values: `design-gate/02-visual-identity.html
 - Player colours 1 to 8: `#D9483B` `#2F7FD6` `#F2B21B` `#39A85B` `#8E5BD0` `#F07C2A` `#22A6A6`
   `#D95C9A`, always with the seat number. Team themes: red `#D9483B`, blue `#2F7FD6`.
 - **Fixes after the token review (Randy, 2026-11-16, D-056):** seat numbers are drawn in dark
-  ink `#2B2118` on all eight player colours; Peek Poker panel secondary text is `#597469` (was
-  `#5E7A6E`); the stick-area outline on Rabakz and Peek Poker uses the theme's secondary text
+  ink `#2B2118` on all eight player colours; Ali Bomb panel secondary text is `#597469` (was
+  `#5E7A6E`); the stick-area outline on Rabakz and Ali Bomb uses the theme's secondary text
   colour (`#E9B7C8`, `#BFE3D2`), not the chip colour; small text on a team colour is bold.
 - Answer and face-button colours are fixed everywhere: cross red `#D9483B`, circle blue
   `#2F7FD6`, square amber `#B87D0C`, triangle green `#2E9A5B`, each with its own shape and no
@@ -118,9 +118,9 @@ golden-ratio variant. Source of the values: `design-gate/02-visual-identity.html
   `tools/boards/board2b_template.html`:
   - **Rabakz — R1 Bandung:** plum `#4A1F3D` with halftone dots `#5C2A4D`; text `#FFF1F4`;
     secondary `#E9B7C8`; accent rose `#FF9DB8`; chips `#7A3563`; panels white to `#FBEFF2`.
-  - **Peek Poker — K1 Green baize:** felt `#1D5741` with a fine diagonal weave; text `#F6EFE2`;
+  - **Ali Bomb — K1 Green baize:** felt `#1D5741` with a fine diagonal weave; text `#F6EFE2`;
     secondary `#BFE3D2`; accent gold `#E0A63A`; card backs red `#B5371F`; four suit colours.
-  - **Tabao Rush — T1 Order chit:** the kitchen keeps its rendered look; HUD panels are white
+  - **Wok Kaki — T1 Order chit:** the kitchen keeps its rendered look; HUD panels are white
     paper to `#FBF7F0` with red-brown print `#8E2A18` and a 3 px dashed `#B5371F` edge; the
     phone controller uses the console marble with red accents.
 - Trivia pictures are real photographs under a free licence; Codex-generated images only where
@@ -141,28 +141,28 @@ layout functions named below are in `tools/boards/board3_template.html`. Every s
   2 × 2 block matching the phone. **No timer is drawn** (RZ-004 as changed); the "Answered"
   row also shows who is locked out.
 - **Rabakz reveal** (`rzReveal`), **results** (`results`): as shown.
-- **Peek Poker table: 4B** (`ppB`): players down the left with Picking or Picked, the grid in
+- **Ali Bomb table: 4B** (`ppB`): players down the left with Picking or Picked, the grid in
   the centre, round, shared cards and timer on the right.
-- **Tabao Rush HUD: 5A** (`trA`): order cards bottom left, time, score and stars bottom right. Recipe steps on the cards are icons (TR-001), not the board's placeholder text; the speed tip shows in a score pop on each serve, not as a HUD line (D-219, D-220).
-- **Tabao Rush versus** (`vs`): team scores in the top corners, each team's orders under its
+- **Wok Kaki HUD: 5A** (`trA`): order cards bottom left, time, score and stars bottom right. Recipe steps on the cards are icons (TR-001), not the board's placeholder text; the speed tip shows in a score pop on each serve, not as a HUD line (D-219, D-220).
+- **Wok Kaki versus** (`vs`): team scores in the top corners, each team's orders under its
   kitchen, one clock in the middle. Not explicitly confirmed by Randy; taken as accepted.
 - **Versus interaction:** all four forms, one or two per arena (TR-058).
 
 ### 4.4 Phone controller — **decided** (board 4, D-047)
 
-- **Tabao Rush buttons: 1A**, a diamond of four equal buttons, marked with the four shapes
+- **Wok Kaki buttons: 1A**, a diamond of four equal buttons, marked with the four shapes
   **cross, circle, square and triangle** in place of the letters A, B, X and Y. Cross (bottom)
   picks up and puts down, circle (right) acts, square (left) dashes, triangle (top) throws. The
   shapes are drawn by us in the kit's own colours, not the PlayStation colours (Randy, D-048).
 - **Stick: 2B**, floating: it appears where the left thumb lands, inside an outlined area.
 - **Button style: 3A**, filled colour; a press is shown by scale 0.97 and a vibration.
-- **Peek Poker picker: 4B**, grid in the centre with 89 px cells and a 144 px Lock in button
+- **Ali Bomb picker: 4B**, grid in the centre with 89 px cells and a 144 px Lock in button
   under the right thumb.
 - The single-design phone screens on board 4 stand as shown, except the Rabakz play views, which follow D-203 and D-235 (Locked out as a pill and note, the reveal's "Right" at 34 px, the "Connected" header with Menu, Skip in the play area).
 - **Buttons must not be too small** (Randy, D-051). The four face buttons are at least the
   110 px shown on board 4 on phones 844 px wide and wider, and scale up with the phone; on narrower
   phones they scale down with the width, never below 89 px (D-122); any other control a
-  player taps during play is at least 89 px wide and 68 px tall (the Peek Poker grid cell on
+  player taps during play is at least 89 px wide and 68 px tall (the Ali Bomb grid cell on
   board 4, where a 4 × 4 grid of 89 × 68 px cells with 8 px gaps is 296 px tall), and nothing
   tappable anywhere is under 55 px.
 
@@ -211,13 +211,13 @@ golden-ratio variant, and says which proportions use it. The source of each boar
 | # | Board | Options to show | Status |
 |---|---|---|---|
 | 0 | Art finish | Plain / flat vector / rich vector / Blender | **Done** — D chosen |
-| 0B | End-goal vision | Not a choice: one page showing the aim for every screen of the console, controller and three games, with rendered Tabao Rush kitchens. Source `design-gate/00b-end-goal-vision.html`, built by `tools/blender/vision_*.py` and `kalib.py` | Published 2026-11-16 |
+| 0B | End-goal vision | Not a choice: one page showing the aim for every screen of the console, controller and three games, with rendered Wok Kaki kitchens. Source `design-gate/00b-end-goal-vision.html`, built by `tools/blender/vision_*.py` and `kalib.py` | Published 2026-11-16 |
 | 1A | Modelling approach | How stylised (toy / clay / realistic), where models come from (scripted / CC0 / paid AI), how many characters, with memory cost. Source `design-gate/01a-modelling-approach.html`, built by `tools/blender/board1a_*.py` | **Done** — A1 chunky toy, B1 scripted, C2 one body with 8 heads (D-037) |
 | 1 | 3D art style | Four looks of the same kitchen and eight cooks at true game size: finish (glossy or matte), lighting (day or evening), camera tilt (42°, 50°, 60°). Source `design-gate/01-art-style.html`, built by `tools/blender/board1_style.py` and `tools/boards/build_board1.py` | **Done** — C: matte, day, 60° (D-044) |
 | 2 | Visual identity | Three directions: palette, type pairing, surface treatment; plus where trivia photos come from. Source `design-gate/02-visual-identity.html`, built by `tools/boards/build_board2.py` | **Done** — C Marble table as the general rule; real photographs, Codex only as a fallback (D-042) |
-| 2B | A theme for each game | Three variants each for Rabakz, Peek Poker and Tabao Rush inside the Marble table console. Source `design-gate/02b-game-themes.html`, built by `tools/boards/build_board2b.py` | **Done** — R1 Bandung, K1 Green baize, T1 Order chit (D-043) |
-| 3 | Big-screen layouts | Landing, lobby, picker, team setup, Rabakz question and reveal, Peek Poker table, Tabao Rush HUD, versus and how the two kitchens interact, results. Source `design-gate/03-big-screen-layouts.html`, built by `tools/blender/board3_scenes.py` and `tools/boards/build_board3.py` | **Done** — 1B, 2A, 3A, 4B, 5A, all four versus interactions in rotation (D-046) |
-| 4 | Phone controller | Joining, lobby, leader, team and cook pickers, Tabao Rush buttons and stick, button style, Rabakz buzzer states, Peek Poker picker and hand, paused and reconnecting, at 844 × 390. Source `design-gate/04-phone-controller.html`, built by `tools/blender/board4_scenes.py` and `tools/boards/build_board4.py` | **Done** — 1A with shape buttons in our colours, 2B, 3A, 4B (D-047, D-048) |
+| 2B | A theme for each game | Three variants each for Rabakz, Ali Bomb and Wok Kaki inside the Marble table console. Source `design-gate/02b-game-themes.html`, built by `tools/boards/build_board2b.py` | **Done** — R1 Bandung, K1 Green baize, T1 Order chit (D-043) |
+| 3 | Big-screen layouts | Landing, lobby, picker, team setup, Rabakz question and reveal, Ali Bomb table, Wok Kaki HUD, versus and how the two kitchens interact, results. Source `design-gate/03-big-screen-layouts.html`, built by `tools/blender/board3_scenes.py` and `tools/boards/build_board3.py` | **Done** — 1B, 2A, 3A, 4B, 5A, all four versus interactions in rotation (D-046) |
+| 4 | Phone controller | Joining, lobby, leader, team and cook pickers, Wok Kaki buttons and stick, button style, Rabakz buzzer states, Ali Bomb picker and hand, paused and reconnecting, at 844 × 390. Source `design-gate/04-phone-controller.html`, built by `tools/blender/board4_scenes.py` and `tools/boards/build_board4.py` | **Done** — 1A with shape buttons in our colours, 2B, 3A, 4B (D-047, D-048) |
 | 5 | Motion | Live samples of the key transitions, with tempo, easing, card reveal and screen change to choose. Source `design-gate/05-motion.html` | **Done** — 1B, 2A, 3A, 4A (D-051) |
 
 **Any design or graphics choice, not only these boards, goes to Randy as an artifact** with real

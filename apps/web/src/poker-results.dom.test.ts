@@ -149,7 +149,7 @@ it('PP-032 P-10 scoreboard announces the next round or final scores and the podi
       await page.evaluate(({round,totalRounds,phase})=>{
         (Reflect.get(window,'draw') as (round:number,totalRounds:number,phase:string)=>void)(round,totalRounds,phase);
       },{round,totalRounds,phase});
-      expect(await page.locator('.pp-summary > span').textContent()).toBe(phase === 'over' ? 'Peek Poker · final scores' : `Scores · round ${String(round)} of ${String(totalRounds)}`);
+      expect(await page.locator('.pp-summary > span').textContent()).toBe(phase === 'over' ? 'Ali Bomb · final scores' : `Scores · round ${String(round)} of ${String(totalRounds)}`);
       expect(await page.locator('ol').getAttribute('aria-label')).toBe(phase === 'over' ? 'Final podium' : 'Running scoreboard');
       const lines=await page.locator('.pp-summary p').allTextContents();
       expect(lines.filter(line=>line === 'Next round in 5 seconds' || line === 'Final scores in 5 seconds')).toEqual(expected === null ? [] : [expected]);

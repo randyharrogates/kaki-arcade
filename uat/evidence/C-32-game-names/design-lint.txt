@@ -1,0 +1,5 @@
+Command: ['pnpm', 'lint:design']
+$ node tools/lint_design.mjs
+design lint passed: 586 file(s) scanned
+
+Exit: 0; elapsed: 0.2s

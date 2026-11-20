@@ -1,4 +1,4 @@
-// Peek Poker driven only through the dev harness (F-05 request 2; PP-001, PP-002, secrets).
+// Ali Bomb driven only through the dev harness (F-05 request 2; PP-001, PP-002, secrets).
 import { describe, expect, it } from 'vitest';
 import { createBots, createMatch, dumpView, replayMatch } from '@kaki/platform/harness';
 import type { MatchRecording, PlayerScript, ScriptCommand } from '@kaki/platform/harness';
@@ -21,7 +21,7 @@ function script(rounds: number, cells: readonly [number, number]): PlayerScript 
   return commands;
 }
 
-describe('Peek Poker through the harness', { timeout: 60_000 }, () => {  // Whole matches; slow under a loaded verify.
+describe('Ali Bomb through the harness', { timeout: 60_000 }, () => {  // Whole matches; slow under a loaded verify.
   it.each([1, 8])('PP-001 a scripted 3-round match at %i players: pick two, lock in, all reveal', (players) => {
     const match = createMatch(peekPoker, { seed: 42, players, settings: { rounds: 3 } });
     for (const p of match.players) match.script(p.id, script(3, [p.seat - 1, p.seat + 7]));

@@ -1999,3 +1999,32 @@ Randy may overrule.
 **D-313 · 2026-11-20 · Randy (approved Claude's self-review, items 1–5)** (NFR-TEST; process) — (1) The critical path takes the first free Codex slot: T-17, then T-11 with A-06b, then T-12; polish fills spare slots only. (2) F-11 adds shared UAT helpers to `tools/uat` covering the known harness pitfalls, and new slice scripts use them. (3) Slices run a per-slice verify (every check, unit tests for the touched areas; shared packages run all); the full `pnpm verify` runs on `main` after each batch of merges and never beside more than one Codex round. (4) Open branches take `main` once per batch of merges. (5) Shorter trackers: paths only in TRACEABILITY cells, one short STATUS bullet per feature, decisions in at most five lines. Why: rework loops (T-10 took 14 UAT runs), hour-long fix cycles and growing tracker files were slowing v1 more than the code. Details in `WORKFLOW.md` §0, §2 and §5.
 
 **D-314 · 2026-11-20 · Randy** (PLAT-036, RZ-035, PP-034, TR-063; A-12; refines D-300) — Music styles from the A-12 samples board: style A, "Kopitiam lo-fi", for the menus and for Rabakz; styles B, "Arcade bright", and C, "Gamelan pop", on rotation for Peek Poker and Tabao Rush. Menu music is new (PLAT-036), and Tabao Rush's music changes from one loop per setting to the B and C rotation. Integrator's reading of "rotation", which Randy may overrule: the room alternates B and C, starting with B, at each new Peek Poker match and each new Tabao Rush round, kept per game in the room's snapshot.
+
+**D-315 · 2026-11-20 · Randy ("go with all your recommendations", on the decisions page)** (many) — Accepted every recommendation:
+- **OQ-055:** plate-free station bodies baked, plates drawn as sprites.
+- **C-29 follow-up:** room code in the first free corner during play (w); golden-ratio rejoin panel (c).
+- **R-15:** golden-ratio team footer (C).
+- **R-13:** download free-licence photos, Wikimedia Commons first, licence and credit per image; a Codex image only where none is found.
+- **Names (OQ-001):** rename Tabao Rush and Peek Poker, from shortlists Claude checks.
+- **Cloud pilot:** yes, issue branches only, no GitHub Actions.
+- **R-14:** a page of 30 sampled questions with sources.
+- **Hardware:** Randy sets the display to 60 Hz and runs the real-phone check this week.
+- **OQ-056:** keep the cross. **OQ-053:** PLAT-006 says "connected". **OQ-054:** accepted, comparison before close.
+- **At M8:** OQ-030 checklist. **At T-16:** tuning playtests (OQ-032). **At X-09:** browser checks (OQ-051).
+Randy also asked that the work outside Tabao Rush goes first.
+
+**D-316 · 2026-11-20 · Randy, in chat ("go with all ur recommendations except for peek poker (please just rename to Ali Bomb)"; "the singapore based are all correct"; "from now on please just go with ur recommendations")** (PLAT-001, RZ-021, RZ-023, DATA-002, PERF-002)
+- **Names:**
+  - Tabao Rush is now **Wok Kaki**, Claude's recommendation from the names page.
+  - Peek Poker is now **Ali Bomb**, Randy's own pick.
+  - Kaki Arcade and Rabakz are unchanged.
+  - Players see only the new names. Internal ids (`tabao-rush`, `peek-poker`), package and folder names, and historical records (slice notes, this log, the CHANGELOG history, design-gate boards, evidence) keep the old names, so history stays accurate and the code avoids churn.
+  - The living docs (PRD, game specs, CLAUDE.md, STATUS, DESIGN and the rest) now use the new names.
+  - **Clash check (X-07, for the two new names):** a web search found no game called "Wok Kaki" or "Ali Bomb". The nearest are Wok-King, a deck-builder, and "Ally Bomb", a redirect to a Yu-Gi-Oh card name. Neither is close.
+- **R-14:** Randy checked the Singapore pack's 30-question sample and found every one correct. For the rest of the bank, Claude recommends no separate spot-check: those questions are Open Trivia Database "verified" questions, screened at import (R-11).
+- **Settings screen (C-13b):** option C, Claude's recommendation: the golden-ratio 1.618 : 1 list beside a live preview.
+  - The bars must use design tokens, not the browser's default meter colour.
+  - On every option, the heading must not touch the subtitle.
+- **Standing rule:** Claude decides open choices by its own recommendation from now on, and records each one here. The hard gates still stop: money, publishing, DNS, deploys and pushing main.
+
+**D-317 · 2026-11-20 · Randy, in chat ("assume that ali bomb works on the performance check")** (PERF-001; P-09; refines D-305) — Ali Bomb's PERF-001 frame check is taken as passed on Randy's word, so P-09 is closed. The measured figure stays on record: p95 18.3 ms on the built-in panel, which reported no display rate. The 16.7 ms budget is unchanged. Wok Kaki and Rabakz still need their own PERF-001 runs, and the v1 milestone run (D-277) still applies.
