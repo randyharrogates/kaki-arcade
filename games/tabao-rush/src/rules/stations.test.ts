@@ -508,3 +508,29 @@ it('TR-010 TR-009 returning the extinguisher respects an in-flight counter reser
   expect(items(state).map((i) => i.kind).sort()).toEqual(['extinguisher', 'raw']);
   expect(state.inventory.counters[26]?.kind).toBe('raw');
 });
+
+it('TR-020 CTRL-007 shake is one Circle toss at a cooking wok', () => {
+  const state = load('wok');
+  const shake = 1 << BUTTON.SHAKE;
+  const circleResult = step(state, input(circle, circle));
+  expect(circleResult.stations?.[16]?.progress).toBeGreaterThan(step(state).stations?.[16]?.progress ?? 0);
+  expect(step(state, input(shake, shake))).toEqual(circleResult);
+  expect(step(state, input(shake | circle, shake | circle))).toEqual(circleResult);
+  expect(step(state, input(shake, 0))).toEqual(step(state));
+});
+
+it('TR-020 CTRL-007 shake elsewhere or at an inactive wok changes nothing', () => {
+  const shake = 1 << BUTTON.SHAKE;
+  const loaded = itemPress(hand(initial(), 'raw'), 'p0', 'cross');
+  const wok = load('wok');
+  const station = wok.stations?.[16];
+  if (!station?.content) throw new Error('Missing cooking wok');
+  for (const state of [initial(), loaded, aim(initial(), 16),
+    { ...wok, stations: { ...wok.stations, 16: { ...station, fire: true } } },
+    hand({ ...wok, stations: { ...wok.stations, 16: { ...station, fire: true } } }, 'extinguisher'),
+    { ...wok, stations: { ...wok.stations, 16: { ...station, progress: station.total } } },
+    { ...wok, stations: { ...wok.stations, 16: { ...station, content: { ...station.content, kind: 'burnt' as const } } } },
+    hand(wok, 'raw'),
+    { ...initial(), cooks: initial().cooks.map(c => ({ ...c, targetTile: null })) },
+  ]) expect(step(state, input(shake, shake))).toEqual(step(state));
+});

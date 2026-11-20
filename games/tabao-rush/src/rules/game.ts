@@ -27,6 +27,7 @@ const PLAY_LAYOUT: ControllerLayout = {
   revision: 0,
   controls: [
     { kind: 'stick', id: 'move' },
+    { kind: 'shake', id: 'wok-toss', button: 'face-right' },
     { kind: 'button', id: 'cross', button: 'face-bottom', label: 'Pick up' },
     { kind: 'button', id: 'circle', button: 'face-right', label: 'Act' },
     { kind: 'button', id: 'square', button: 'face-left', label: 'Dash' },

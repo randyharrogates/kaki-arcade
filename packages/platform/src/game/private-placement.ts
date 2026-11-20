@@ -77,7 +77,8 @@ export function placeController(layout:Layout,view:PrivateView | null | undefine
   const blocks = privateBlocks(view,leader);
   if (!blocks.length) {
     const result = { ...placeLayout(layout,area,leader,widths,viewport),panel:null,metrics:null };
-    const controls = layout.controls.filter(c => !c.audience || c.audience === 'everyone' || (c.audience === 'leader') === leader);
+    const controls = layout.controls.filter(c => c.kind !== 'shake' && c.kind !== 'tilt')
+      .filter(c => !c.audience || c.audience === 'everyone' || (c.audience === 'leader') === leader);
     const stick = controls.find(c => c.kind === 'stick');
     const faces = controls.filter(c => c.kind === 'button' && c.button.startsWith('face'));
     if (!stick || faces.length !== 4 || controls.length !== 5) return result;

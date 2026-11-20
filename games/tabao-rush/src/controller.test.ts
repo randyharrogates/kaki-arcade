@@ -48,6 +48,17 @@ describe('TR-020 phone controls', () => {
     expect(realGame.privateView(pick,player.id)).toBeNull();
     expect(realGame.privateView({ ...pick,phase:'play' },'unknown')).toBeNull();
   });
+  it('TR-020 CTRL-007 shake keeps every existing controller box unchanged', () => {
+    const layout = tabaoRush.controllerLayout(initial(), player.id);
+    expect(layout.controls).toContainEqual({ kind: 'shake', id: 'wok-toss', button: 'face-right' });
+    expect(checkLayout(layout)).toEqual([]);
+    const baseline = { ...layout, controls: layout.controls.filter(c => c.kind !== 'shake') };
+    for (const [width, height] of [[844, 390], [390, 844]] as const) {
+      const viewport = { width, height }, area = { width, height: height - 68 };
+      expect(placeController(layout, null, area, true, {}, viewport))
+        .toEqual(placeController(baseline, null, area, true, {}, viewport));
+    }
+  });
   it('each face maps to its rule action; Cross and Triangle use press edges', () => {
     const controls = tabaoRush.controllerLayout(initial(),player.id).controls;
     expect(controls.filter(c => c.kind === 'button').map(c => [c.id,c.button,c.disabled ?? false])).toEqual([
