@@ -130,3 +130,44 @@ claimed. No shared trackers, contracts, lockfile or assets were edited.
 Integrator: run and inspect production stills and DOM tests above, exercise real
 leader phones and real-TV performance, then review and integrate. Record D-316 and
 tracker updates in the integration lane. No budget or contract change requested.
+
+## Round 4
+
+DATA-002 / PERF-002 / D-316 regression repair, with PLAT-036/RZ-033 sound
+persistence and PLAT-011 landscape layout preserved. No DOM expectations changed.
+
+- Cause: `hostSound` already serves both PausePanel and SettingsScreen, but its
+  `hostSettings.save` path wrote only the versioned record. The established
+  `kaki.sound.levels` persistence contract stayed at its imported value. The
+  settings store now mirrors successful saves to that sound record, while keeping
+  the versioned record canonical and protecting future-version/blocked records.
+  Added unit assertions for both saved levels and a newly created sound service
+  restoring those levels.
+- Cause: all six settings command buttons were always rendered, and the existing
+  landscape `.phone-actions button` rule made each a full-width row. Replace them
+  with a native command selector beside Pick a game in the existing action row.
+  Both targets retain a 55 px floor; padding and gaps use 8 px tokens. The player
+  column, golden split, confirmation and scrolling rules are unchanged. All six
+  commands remain available, including repeated commands by resetting the selector.
+  Removed the remaining development-only send guard so the production leader can
+  actually send those commands; connected/leader/lobby/naming guards remain.
+
+Checks ran one at a time with `VITEST_MAX_WORKERS=2`:
+
+- Requested `vitest run apps/web --exclude '**/*.dom.test.ts'`: 62 files passed,
+  2 failed; 638 tests passed, 3 failed (641 total). The two non-DOM-named files
+  `layout-fixtures.test.ts` and `team-polish.test.ts` contain browser tests. I
+  missed this before the run; they attempted Chromium launches, blocked by the
+  sandbox (MachPortRendezvous permission denied). No DOM-named test ran.
+- Final browser-free run additionally excluded those two files: **62 files,
+  636 tests passed**, including the sound persistence/restoration assertions.
+- `pnpm exec tsc -b tsconfig.build.json`: passed.
+- ESLint on all four changed TS/TSX files: passed, zero warnings. The first
+  attempt found a redundant truthiness guard on the command union; removed it.
+- Design lint: passed, **592 files scanned**. `git diff --check`: passed.
+
+Round 4 close-out: changes stay within `apps/web/src` and this note; no installs,
+commits, trackers, contracts or lockfile changes. The two reported DOM tests were
+read but not run, and no visual/layout pass is claimed. Requests: integrator to
+rerun the pause-panel and removal-layout DOM tests and inspect the native command
+selector at 667×375, 844×390 and 932×430, including production phone commands.

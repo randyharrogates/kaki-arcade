@@ -179,3 +179,8 @@
 .phone-game-page[data-waiting="true"] .phone-players { gap: var(--ka-space-8); }
 .phone-game-page[data-waiting="true"] .phone-players button,
 .phone-game-page[data-waiting="true"] .phone-player-own { gap: var(--ka-space-13); min-height: var(--ka-space-55); }
+
+/* Settings shares the existing picker action row instead of adding remote rows. */
+.phone-actions[aria-label="TV settings remote"] { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ka-space-8); }
+.phone-actions[aria-label="TV settings remote"] > button,
+.phone-settings-command { min-width: 0; min-height: var(--ka-space-55); padding: var(--ka-space-8); font: inherit; font-size: var(--ka-phone-type-13); }

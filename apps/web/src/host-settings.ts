@@ -1,4 +1,4 @@
-import { createHostDeviceStore, hostDeviceSettingsSchema, defaultHostDeviceSettings, soundLevels } from '@kaki/platform';
+import { createHostDeviceStore, hostDeviceSettingsSchema, defaultHostDeviceSettings, soundLevels, SOUND_STORAGE_KEY } from '@kaki/platform';
 import type { HostDeviceSettings, HostRecordSchema, HostDeviceBackend } from '@kaki/platform';
 export interface HostSettings extends HostDeviceSettings { music: number; effects: number }
 const level = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v) && v >= 0 && v <= 100;
@@ -29,7 +29,15 @@ export function hostSettings(storage: HostDeviceBackend) {
       }
       return { ...defaultHostDeviceSettings(), ...legacy };
     },
-    save: (value: HostSettings) => record.savePoint(value),
+    save: (value: HostSettings) => {
+      const result = record.savePoint(value);
+      // Keep the existing sound persistence contract in step with the canonical
+      // settings record, whichever TV surface changed the levels.
+      if (result.saved) {
+        try { storage.setItem(SOUND_STORAGE_KEY, JSON.stringify({ effects: value.effects, music: value.music })); } catch { /* Storage may become unavailable after saving the record. */ }
+      }
+      return result;
+    },
   };
 }
 export type SettingsAction = 'open' | 'close' | 'next' | 'previous' | 'raise' | 'lower';
