@@ -333,9 +333,8 @@
       ]
     },
     {
-      "kind": "dish-rack",
-      "container": "plate",
-      "id": "dish-rack-28",
+      "id": "plating-extra",
+      "kind": "plating",
       "tile": 45,
       "facing": 0,
       "kitchen": "coop",
