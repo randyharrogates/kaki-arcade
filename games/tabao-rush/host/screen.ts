@@ -1,3 +1,4 @@
+import { matchingBake } from './bake';
 import { roundLevel } from '../src/levels/round';
 import type { ContentBoundsProps } from '../../../packages/platform/src/game/presentation';
 import { wokContentBounds, rasterContentBounds } from './content-bounds';
@@ -17,7 +18,7 @@ import { THEMES } from '../../../packages/ui/src/themes';
 import { ON_COLOUR } from '../../../packages/ui/src/colour';
 import { fontStack, tvType } from '../../../packages/ui/src/type';
 import type { Item } from '../src/rules/state';
-import { action, arcHeight, cookPosition, DIRECTIONS, FixedPool, flightProgress, ITEM_CAP, lerp, TILE, DEPTH, projectX, projectY } from './model';
+import { spriteCapacity, action, arcHeight, cookPosition, DIRECTIONS, FixedPool, flightProgress, lerp, TILE, DEPTH, projectX, projectY } from './model';
 import type { View } from './model';
 import { preload } from './assets';
 import type { Packed, Animation } from './assets';
@@ -57,7 +58,7 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
   const ITEM_DRAW_CAP=itemDrawCap(assets);
   // Reserve every practice board before readiness, even when mounting the picker.
   const stationCapacity = Math.max((initial.view as View).stations.length, ...[TUTORIAL_LEVEL, selectedLevel].map(level => level.tiles.filter(tile => tile.kind === 'station' && tile.stationType && !tile.ingredient).length));
-  const pool = new FixedPool<Node>(8 * 5 + ITEM_CAP * (ITEM_DRAW_CAP+1) + stationCapacity, () => {
+  const pool = new FixedPool<Node>(spriteCapacity(ITEM_DRAW_CAP, stationCapacity), () => {
     const sprite = new Sprite(); return { depth:0, sprite, x: 0, y: 0, oldX: 0, oldY: 0, controlled: false, baseScale:1 };
   });
   const panels=createPanels(stage,assets,Math.max(1,stationCapacity),[...new Map([TUTORIAL_LEVEL,selectedLevel,(initial.view as View).level].map(level=>[level.id,level])).values()]);
@@ -191,7 +192,8 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
     const kitchenTexture = kitchenTextures.get(view.level.id);
     if (!kitchenTexture) throw new Error('Kitchen was not prepared before ready');
     background.texture = kitchenTexture;
-    const baked = assets.levelBackgrounds?.[view.level.id];
+    const candidate = matchingBake(view.level, assets.levelBackgrounds);
+    const baked = candidate && assets.frames.has(candidate.set) ? candidate : undefined;
     background.scale.set(baked ? assets.divisor : 1);
     const packed = baked ? assets.frames.get(baked.set) : undefined;
     background.position.set(packed?.frame.trim[0] ?? 0, packed?.frame.trim[1] ?? 0);
@@ -259,7 +261,8 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
   drawBackground();
   for (const level of [TUTORIAL_LEVEL, selectedLevel, view.level]) {
     if (kitchenTextures.has(level.id)) continue;
-    const baked = assets.levelBackgrounds?.[level.id];
+    const candidate = matchingBake(level, assets.levelBackgrounds);
+    const baked = candidate && assets.frames.has(candidate.set) ? candidate : undefined;
     if (baked) {
       const packed = assets.frames.get(baked.set);
       if (!packed) throw new Error('Baked kitchen frame unavailable');

@@ -56,32 +56,43 @@ function shift(ordinal: number, id: string, name: string, venue: LevelDefinition
   // D-334: seven authored footprints, with two walkways around each island.
   const islands: Record<number, number[]> = {
     2: [33, 34, 48, 49],
-    3: [31, 32, 34, 35, 36, 37, 38, 39, 40, 41, 43],
-    4: [36, 37, 38, 51, 66],
-    5: [46, 47, 48, 50, 51, 52, 53, 54, 56, 57, 58],
-    6: [32, 33, 34, 47, 62, 52, 53, 54],
-    7: [31, 32, 33, 34, 35, 37, 38, 39, 40, 42, 43, 52, 67],
-    8: [34, 35, 49, 50, 39, 40, 54, 55],
+    3: [18, 19, 28, 37, 38, 39, 40, 43, 47, 49, 51, 57, 58, 72, 73],
+    4: [35, 36, 37, 38, 39, 40, 50, 51, 52, 53, 54, 55],
+    5: [18, 35, 40, 41, 42, 52, 53, 55, 64, 72, 73],
+    6: [26, 27, 28, 34, 36, 37, 38, 39, 55, 65, 66, 72, 73],
+    7: [32, 33, 34, 35, 36, 39, 42, 47, 51, 52, 54, 56, 57],
+    8: [16, 19, 24, 25, 26, 40, 50, 52, 53, 63, 73],
   };
   const blocked = new Set(islands[ordinal]);
   const perimeter = [...Array.from({ length: 13 }, (_, i) => i + 1),
     ...Array.from({ length: 13 }, (_, i) => 76 + i), 15, 30, 45, 60, 29, 44, 59, 74];
   const isFloor = (t: number) => t >= 16 && t <= 73 && t % 15 > 0 && t % 15 < 14 && !blocked.has(t);
+  const path = ordinal === 4 ? [56, 57, 58, 57] : ordinal === 6 ? [40, 41, 42, 41] : [36, 37, 38, 37];
+  const stationFloor = (tile: number) => isFloor(tile) && (ordinal % 2 !== 0 || ordinal === 2 || !path.includes(tile));
   const access = (tile: number): Anchor['facing'] => {
-    for (const [delta, direction] of [[15, 2], [-15, 6], [1, 0], [-1, 4]] as const) if (isFloor(tile + delta)) return direction;
+    for (const [delta, direction] of [[15, 2], [-15, 6], [1, 0], [-1, 4]] as const) if (stationFloor(tile + delta)) return direction;
     throw new Error(`No access at ${String(tile)}`);
   };
-  const positions = [...perimeter.filter(t => !(ordinal >= 5 ? [6, 7, 8] : [7]).includes(t) && [15, -15, 1, -1].some(d => isFloor(t + d))), ...(ordinal === 7 ? [67] : [])];
-  // Pantry north, plating/service south: pass counters separate the two work areas.
+  const positions = [...perimeter, ...blocked].filter(t => !(ordinal >= 5 ? [6, 7, 8] : [7]).includes(t) && [15, -15, 1, -1].some(d => stationFloor(t + d)));
+  // Keep cue-bearing bodies on the perimeter; pantry stays above the pass.
+  const assigned = new Map<number, number>();
+  const available = new Set(positions);
+  const assign = (index: number, eligible: (tile: number) => boolean, preferIsland = false) => {
+    const tile = (preferIsland ? [...blocked].find(t => available.has(t) && eligible(t)) : undefined) ?? positions.find(t => available.has(t) && eligible(t));
+    if (tile === undefined) throw new Error('Kitchen has no safe station position');
+    assigned.set(index, tile); available.delete(tile);
+  };
+  entries.forEach((entry, index) => { if (entry.kind === 'crate' && ordinal % 2 !== 0) assign(index, tile => ordinal % 2 === 0 || Math.floor(tile / width) < (ordinal === 5 ? 3 : 2), true); });
+  entries.forEach((entry, index) => { if (!['crate', 'serving', 'return-counter', 'dish-rack'].includes(entry.kind)) assign(index, tile => (tile < width || tile >= width * (height - 1)) && (entry.kind !== 'plating' || Math.floor(tile / width) > (ordinal === 5 ? 3 : 2))); });
+  entries.forEach((entry, index) => { if (entry.kind === 'crate' && ordinal % 2 === 0) assign(index, () => true); });
+  entries.forEach((_, index) => { if (!assigned.has(index)) assign(index, () => true); });
   const stations = entries.map<Anchor>((entry, i) => {
-    const assigned = ordinal === 3 && entry.kind === 'plating' ? positions[entries.findIndex(e => e.kind === 'serving')] : ordinal === 3 && entry.kind === 'serving' ? positions[entries.findIndex(e => e.kind === 'plating')] : positions[i];
-    const tile = ordinal === 7 && entry.kind === 'crate' && entry.ingredient === 'kopi' ? 15 : ordinal === 7 && entry.kind === 'sink' ? 76 : assigned;
-    if (tile === undefined) throw new Error('Kitchen perimeter full');
+    const tile = ordinal === 2 ? positions[i] : assigned.get(i);
+    if (tile === undefined) throw new Error('Kitchen station missing');
     return { ...entry, id: `${entry.kind}-${String(i)}`, tile, facing: access(tile), kitchen: 'coop' };
   });
   if (ordinal >= 5) stations.push({ id: 'extinguisher', kind: 'extinguisher', tile: 7, facing: 2, kitchen: 'coop' });
   const used = new Set(stations.map(s => s.tile));
-  const path = ordinal === 4 ? [56, 57, 58, 57] : ordinal === 6 ? [40, 41, 42, 41] : [36, 37, 38, 37];
   return { id, name, venue, width, height, kitchens: ['coop'],
     collision: Array.from({ length: 90 }, (_, tile) => [0, 14, 75, 89].includes(tile) ? 'wall' : (blocked.has(tile) || !isFloor(tile)) && !used.has(tile) ? 'counter' : 'floor'),
     stations, spawns: Array.from({ length: 90 }, (_, t) => t).filter(t => isFloor(t) && !path.includes(t)).slice(0, 8).map(tile => ({ tile, kitchen: 'coop', facing: 6 as const })),

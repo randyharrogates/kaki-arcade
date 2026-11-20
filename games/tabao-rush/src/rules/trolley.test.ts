@@ -6,6 +6,7 @@ import { LEVELS } from '../levels/catalogue';
 import { loadLevel } from '../levels/loader';
 import { validateLevel } from '../levels/validator';
 import { advanceTrolley, trolleyCollision, TROLLEY_CADENCE, TROLLEY_WARNING } from './trolley';
+import { inventory } from './state';
 import { clearOfWalls } from './level';
 import { moveCooks } from './movement';
 const player = { id: 'p0', seat: 1, name: 'Cook', colour: 'seat-1' as const };
@@ -22,7 +23,11 @@ it.each(LEVELS.filter(l => l.twists.some(t => t.kind === 'moving-trolley')))('TR
   const tile = required(moved.trolley).tile;
   const cook = { ...required(state.cooks[0]), x: tile % level.width + 0.5, y: Math.floor(tile / level.width) + 0.5 };
   expect(advanceTrolley({ ...ready, cooks: [cook] }).trolley).toEqual(state.trolley);
+  expect(advanceTrolley({...ready,inventory:inventory([{id:0,kind:'raw',place:{kind:'floor',tile}}])}).trolley).toEqual(state.trolley);
+  expect(advanceTrolley({...ready,inventory:{...ready.inventory,reserved:{[tile]:1}}}).trolley).toEqual(state.trolley);
   expect(clearOfWalls(trolleyCollision(moved), cook.x, cook.y)).toBe(false);
+  expect(trolleyCollision({...moved,tick:moved.tick+1})).toBe(trolleyCollision(moved));
+  expect(state.level.tiles[tile]?.kind).toBe('floor');
   const neighbour = { ...cook, x: cook.x - 1 };
   let cooks = [neighbour];
   const input = createTick({frames:new Map([['p0',{held:0,pressed:0,released:0,axes:[1,0,0,0],age:0,seq:1}]])});
@@ -32,6 +37,8 @@ it.each(LEVELS.filter(l => l.twists.some(t => t.kind === 'moving-trolley')))('TR
 });
 it('TR-050 validator rejects a trolley that strands a station and missing plating capacity', () => {
   const level = required(LEVELS[7]);
-  expect(validateLevel({ ...level, twists: [{kind:'moving-trolley',path:[62,63,64,63]}] }).join()).toContain('reachability');
+  const facing = {...level,stations:level.stations.map(a=>a.tile===16?{...a,facing:2 as const}:a),twists:[{kind:'moving-trolley' as const,path:[31,32,47,46]}]};
+  expect(facing.stations.some(a=>a.tile===16)).toBe(true);
+  expect(validateLevel(facing).join()).toContain('reachability');
   expect(validateLevel({ ...level, stations: level.stations.filter(a => a.kind !== 'plating' || a === level.stations.find(s => s.kind === 'plating')) }).join()).toContain('two plating');
 });

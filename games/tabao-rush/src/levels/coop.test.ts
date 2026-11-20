@@ -32,7 +32,7 @@ it('TR-050/TR-057 eight valid, distinct layouts with cumulative introductions an
   const floors = LEVELS.map(d => new Set(compileLevel(d).tiles.flatMap((t, i) => t.kind === 'floor' ? [`${String(i % d.width)},${String(Math.floor(i / d.width))}`] : [])));
   for (let i = 1; i < floors.length; i++) for (let j = 0; j < i; j++) {
     const a = required(floors[i]), b = required(floors[j]);
-    expect([...a].filter(t => !b.has(t)).length + [...b].filter(t => !a.has(t)).length).toBeGreaterThanOrEqual(5);
+    expect([...a].filter(t => !b.has(t)).length + [...b].filter(t => !a.has(t)).length).toBeGreaterThanOrEqual(13);
   }
   expect(previous).toHaveLength(7);
 });

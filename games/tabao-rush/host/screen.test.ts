@@ -259,13 +259,13 @@ it('counts uploaded RGBA sources once across atlas frames (PERF-024)', async () 
 });
 interface TextureLike { source: {pixelWidth:number;pixelHeight:number} }
 
-it.each([1,2])('TR-051 uses the prepared baked frame at divisor %s, keeps name plaques and cues over the baked art', async divisor => {
+it.each([{divisor:1,stale:false},{divisor:2,stale:false},{divisor:1,stale:true}])('TR-051 validates baked bodies before drawing ($divisor, stale=$stale)', async ({divisor,stale}) => {
   const {Texture}=await import('pixi.js');
   const {ROUND_LEVEL}=await import('../src/levels/round');
   const texture=new Texture();
   const frame:Packed['frame']={rect:[0,0,1920,1080],trim:[13,21],sourceSize:[1920,1080],anchor:[0,0],anchors:{},metadata:{}};
   const ids=ROUND_LEVEL.tiles.flatMap(t=>t.kind==='station'&&t.stationId?[t.stationId]:[]);
-  const assets:Assets={manifestDecodedBytes:0,frames:new Map([['baked',{texture,frame}]]),animations:new Map(),portraits:new Map(),divisor,levelBackgrounds:{[ROUND_LEVEL.id]:{type:'level-background',set:'baked',look:'terrazzo',bakedBodies:ids,stationAnchors:'',collisionMap:''}},destroy(){}};
+  const assets:Assets={manifestDecodedBytes:0,frames:new Map([['baked',{texture,frame}]]),animations:new Map(),portraits:new Map(),divisor,levelBackgrounds:{[stale ? 'zi-char-test-kitchen' : ROUND_LEVEL.id]:{type:'level-background',set:'baked',look:'terrazzo',bakedBodies:ids,stationAnchors:'',collisionMap:''}},destroy(){}};
   assetConfig.override=assets;
   const canvases:{width:number;height:number;words:string[]}[]=[];
   vi.stubGlobal('document',{fonts:{load:async()=>[],ready:Promise.resolve()},createElement:()=>{
@@ -276,14 +276,15 @@ it.each([1,2])('TR-051 uses the prepared baked frame at divisor %s, keeps name p
   vi.stubGlobal('innerWidth',1920);vi.stubGlobal('innerHeight',1080);
   vi.stubGlobal('matchMedia',()=>({matches:false}));vi.stubGlobal('requestAnimationFrame',()=>1);vi.stubGlobal('cancelAnimationFrame',()=>{});
   const {FIRST_KITCHEN}=await import('../src/levels/catalogue');
-  const state=loadLevel(FIRST_KITCHEN,707,[{id:'a',name:'A',seat:1,colour:'seat-1'}]).state;if(!state)throw new Error('Fixture');
-  const view=tabaoRush.publicView(state) as View;
+  const state=loadLevel(stale ? FULL_KITCHEN : FIRST_KITCHEN,707,[{id:'a',name:'A',seat:1,colour:'seat-1'}]).state;if(!state)throw new Error('Fixture');
+  const view={...tabaoRush.publicView(state) as View,phase:'play' as const};
   const {createScreen}=await import('./screen');
   let provider:ContentBounds|null=null;
   const root={append(){},dataset:{},style:{},querySelectorAll:()=>[],querySelector:()=>null} as unknown as HTMLElement;
   const screen=await createScreen(root,{view,width:1920,height:1080,contentBounds:next=>{provider=next;}},()=>false);
   const stage=apps.stages.at(-1)?.children[1] as unknown as {children:{texture?:Pixi.Texture;position:{x:number;y:number};visible:boolean;scale:{x:number};zIndex:number}[]};
   const background=stage.children.find(n=>n.zIndex===-1);
+  if(stale){expect(view.roundLevelId).toBeUndefined();expect(view.level.id).toBe('zi-char-test-kitchen');expect(background?.texture).not.toBe(texture);expect(background?.scale.x).toBe(1);screen?.destroy();return;}
   expect(background?.texture).toBe(texture);expect(background?.scale.x).toBe(divisor);
   expect(background?.position).toMatchObject({x:13,y:21});
   const labels=stage.children.filter(n=>n.zIndex===-0.5);

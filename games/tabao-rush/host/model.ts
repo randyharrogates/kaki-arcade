@@ -73,3 +73,8 @@ export function projectY(y:number,height:number,z=0):number { return cameraCentr
 
 /** TR-001 urgency follows remaining time, independently of raster quantisation. */
 export function orderUrgency(remaining:number,total:number):number { return remaining<=total/4?2:remaining<=total/2?1:0; }
+
+/** Eight cook rigs, capped composed items and shadows, all fires, and the trolley. */
+export function spriteCapacity(itemDrawCap: number, stationCapacity: number): number {
+  return 8 * 5 + ITEM_CAP * (itemDrawCap + 1) + stationCapacity + 1;
+}

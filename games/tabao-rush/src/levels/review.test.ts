@@ -65,3 +65,13 @@ it.each(LEVELS)('TR-050 $id ASCII map matches its footprint and eight spawns', l
   expect(cells.filter(c => /^[1-8]$/.test(c))).toHaveLength(8);
   process.stdout.write(`T-06 map ${level.id}\n${rows.join('\n')}\n`);
 });
+
+it('TR-050 rejects the former level 4 link and level 6 station pocket', () => {
+  for(const [index,blocked] of [[3,[36,37,38,51,66]],[5,[32,33,34,47,62,52,53,54]]] as const){
+    const level=LEVELS[index];if(!level)throw new Error('Level');
+    // Isolate the topology rule from station identities and trolley checks.
+    const occupied=new Set(level.stations.map(a=>a.tile));
+    const collision=level.collision.map((kind,tile)=>tile>=16&&tile<=73&&tile%15>0&&tile%15<14&&!occupied.has(tile)?blocked.some(b=>b===tile)?'counter':'floor':kind);
+    expect(validateLevel({...level,collision}).join()).toContain('chokepoint');
+  }
+});

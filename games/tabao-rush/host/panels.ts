@@ -76,9 +76,12 @@ export function createPanels(stage:Container,assets:Assets,stationCount:number,l
   let bounds=levelBox(1,1),band=-Infinity;
   let currentView:View|undefined;
   let level:View['level']|undefined;
+  const trolleyPlaques=new Map<number,ReturnType<typeof raster>>();
+  for(const level of levels) for(const twist of level.twists ?? []) if(twist.kind==='moving-trolley') for(const tile of twist.path ?? []) {
+    if(trolleyPlaques.has(tile))continue;
+    const plaque=raster(TILE,34);drawPlaque(plaque.ctx,level,tile,'Trolley',0);plaque.texture.source.update();trolleyPlaques.set(tile,plaque);
+  }
   const trolleyPlaque=raster(TILE,34);
-  const trolleyLevel=levels.find(l=>l.twists?.some(t=>t.kind==='moving-trolley'));
-  if(trolleyLevel){drawPlaque(trolleyPlaque.ctx,trolleyLevel,trolleyLevel.twists?.find(t=>t.kind==='moving-trolley')?.path?.[0] ?? 0,'Trolley',0);trolleyPlaque.texture.source.update();}
   stage.addChild(trolleyPlaque.sprite);trolleyPlaque.sprite.visible=false;
   const rushEvent={type:'lunch-rush' as const,step:0,kitchen:''};
   let rushShownStep=-1,currentViewSeen=false;
@@ -126,7 +129,7 @@ export function createPanels(stage:Container,assets:Assets,stationCount:number,l
     }
     }
     trolleyPlaque.sprite.visible=!!view.trolley;
-    if(view.trolley){const tile=view.trolley.tile;trolleyPlaque.sprite.position.set(projectX(tile%view.level.width,view.level.width),projectY(Math.floor(tile/view.level.width),view.level.height)+PLAQUE_Y);trolleyPlaque.sprite.zIndex=30000;}
+    if(view.trolley){const tile=view.trolley.tile;trolleyPlaque.sprite.texture=trolleyPlaques.get(tile)?.texture ?? trolleyPlaque.texture;trolleyPlaque.sprite.position.set(projectX(tile%view.level.width,view.level.width),projectY(Math.floor(tile/view.level.width),view.level.height)+PLAQUE_Y);trolleyPlaque.sprite.zIndex=30000;}
     const trolleyWarning=!!view.trolley&&view.tick>=TROLLEY_WARNING&&view.tick<TROLLEY_WARNING+TROLLEY_CADENCE&&tickBefore<TROLLEY_WARNING;
     const rush=lunchRushStep(view);
     rushEvent.step=view.tick; rushEvent.kitchen=view.kitchens[0]?.id ?? 'coop';
@@ -241,5 +244,5 @@ export function createPanels(stage:Container,assets:Assets,stationCount:number,l
     }
     positionNotes();
   }
-  return {update,render,vm,hud,stations,labels,layoutWidths,textures:[trolleyPlaque.texture,...labels.map(r=>r.texture),...pops.map(r=>r.texture),...hud.map(r=>r.texture),...cards.map(r=>r.texture),...stations.flatMap(r=>[r.texture,r.cue.texture,r.note.texture]),...seats.map(r=>r.texture)],destroy(){trolleyPlaque.texture.destroy(true);for(const r of labels)r.texture.destroy(true);for(const r of pops)r.texture.destroy(true);for(const r of hud)r.texture.destroy(true);for(const r of cards)r.texture.destroy(true);for(const r of stations){r.texture.destroy(true);r.cue.texture.destroy(true);r.note.texture.destroy(true);}for(const r of seats)r.texture.destroy(true);}};
+  return {update,render,vm,hud,stations,labels,layoutWidths,textures:[...Array.from(trolleyPlaques.values(),p=>p.texture),trolleyPlaque.texture,...labels.map(r=>r.texture),...pops.map(r=>r.texture),...hud.map(r=>r.texture),...cards.map(r=>r.texture),...stations.flatMap(r=>[r.texture,r.cue.texture,r.note.texture]),...seats.map(r=>r.texture)],destroy(){for(const plaque of trolleyPlaques.values())plaque.texture.destroy(true);trolleyPlaque.texture.destroy(true);for(const r of labels)r.texture.destroy(true);for(const r of pops)r.texture.destroy(true);for(const r of hud)r.texture.destroy(true);for(const r of cards)r.texture.destroy(true);for(const r of stations){r.texture.destroy(true);r.cue.texture.destroy(true);r.note.texture.destroy(true);}for(const r of seats)r.texture.destroy(true);}};
 }

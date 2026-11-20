@@ -20,11 +20,20 @@ export function advanceTrolley(state: TabaoState): TabaoState {
   const tile = path[index];
   if (tile === undefined) return state;
   const x = tile % state.level.width, y = Math.floor(tile / state.level.width);
-  if (state.cooks.some(c => c.x + COOK_RADIUS > x && c.x - COOK_RADIUS < x + 1 && c.y + COOK_RADIUS > y && c.y - COOK_RADIUS < y + 1)) return state;
+  if (state.inventory.floor[tile]?.length || state.inventory.reserved[tile] || state.cooks.some(c => c.x + COOK_RADIUS > x && c.x - COOK_RADIUS < x + 1 && c.y + COOK_RADIUS > y && c.y - COOK_RADIUS < y + 1)) return state;
   return { ...state, trolley: { index, tile } };
 }
-/** Movement sees a solid counter, while the authored level keeps its stable identity. */
+const collisionLevels = new WeakMap<Level, Map<number, Level>>();
+/** Cache immutable collision views per authored level/path position; no per-step tile array. */
 export function trolleyCollision(state: TabaoState): Level {
   if (!state.trolley) return state.level;
-  return { ...state.level, tiles: state.level.tiles.map((tile, i) => i === state.trolley?.tile ? { kind: 'counter' as const } : tile) };
+  let positions = collisionLevels.get(state.level);
+  if (!positions) { positions = new Map(); collisionLevels.set(state.level, positions); }
+  const tile = state.trolley.tile;
+  let collision = positions.get(tile);
+  if (!collision) {
+    collision = { ...state.level, tiles: state.level.tiles.map((entry, i) => i === tile ? { kind: 'counter' as const } : entry) };
+    positions.set(tile, collision);
+  }
+  return collision;
 }

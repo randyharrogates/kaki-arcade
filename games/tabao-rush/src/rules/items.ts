@@ -54,7 +54,7 @@ export function floorTile(state: TabaoState, point: Point): number {
   let distance = Infinity;
   let foundFree = false;
   for (let tile = 0; tile < state.level.tiles.length; tile += 1) {
-    if (state.level.tiles[tile]?.kind !== 'floor') continue;
+    if (state.level.tiles[tile]?.kind !== 'floor' || tile === state.trolley?.tile) continue;
     const free = !state.inventory.floor[tile]?.length && !state.inventory.reserved[tile];
     if (foundFree && !free) continue;
     if (free && !foundFree) { foundFree = true; distance = Infinity; }
@@ -152,13 +152,13 @@ function resting(state: TabaoState, start: Point, end: Point): {
   for (const t of candidates) {
     const point = { x: start.x + (end.x - start.x) * t, y: start.y + (end.y - start.y) * t };
     const tile = Math.floor(point.y) * state.level.width + Math.floor(point.x);
-    if (state.level.tiles[tile]?.kind === 'floor' && !state.inventory.floor[tile]?.length && !state.inventory.reserved[tile]) {
+    if (tile !== state.trolley?.tile && state.level.tiles[tile]?.kind === 'floor' && !state.inventory.floor[tile]?.length && !state.inventory.reserved[tile]) {
       return { end: point, rest: { kind: 'floor', tile } };
     }
   }
   // If the whole path is occupied, conserve on the start floor pile.
   const own = Math.floor(start.y) * state.level.width + Math.floor(start.x);
-  const tile = state.level.tiles[own]?.kind === 'floor' ? own : floorTile(state, start);
+  const tile = own !== state.trolley?.tile && state.level.tiles[own]?.kind === 'floor' ? own : floorTile(state, start);
   return { end: start, rest: { kind: 'floor', tile } };
 }
 

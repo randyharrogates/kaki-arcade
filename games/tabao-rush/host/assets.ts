@@ -1,3 +1,6 @@
+import { matchingBake } from './bake';
+import { FULL_KITCHEN, LEVELS } from '../src/levels/catalogue';
+import { compileLevel } from '../src/levels/loader';
 import type { AssetManifest } from '../../../tools/assets/manifest';
 import { ROUND_LEVEL } from '../src/levels/round';
 import { TUTORIAL_LEVEL } from '../src/rules/tutorial';
@@ -20,7 +23,13 @@ export async function preload(detail: 'full' | 'half', levelId = ROUND_LEVEL.id)
   const manifest = await response.json() as AssetManifest;
   const frames = new Map<string, Packed>(), animations = new Map<string, Animation>(), pages: Texture[] = [];
   const divisor = detail === 'half' ? 2 : 1;
-  const reachableSets = new Set([levelId,TUTORIAL_LEVEL.id].map(id=>manifest.levelBackgrounds?.[id]?.set));
+  const chosen = [ROUND_LEVEL, TUTORIAL_LEVEL, ...[...LEVELS, FULL_KITCHEN].map(compileLevel)].find(level => level.id === levelId);
+  const reachableRecords = [chosen, TUTORIAL_LEVEL].flatMap(level => {
+    if (!level) return [];
+    const record = matchingBake(level, manifest.levelBackgrounds);
+    return record && manifest.atlases.some(atlas => atlas.set === record.set && atlas.frames[record.set]) ? [[level.id, record] as const] : [];
+  });
+  const reachableSets = new Set(reachableRecords.map(([, record]) => record.set));
   const backgroundSets = new Set(Object.values(manifest.levelBackgrounds ?? {}).map(record=>record.set));
   for (const atlas of manifest.atlases) {
     if (!atlas.set.startsWith('tabao-rush-')) continue;
@@ -41,5 +50,5 @@ export async function preload(detail: 'full' | 'half', levelId = ROUND_LEVEL.id)
   }
   if (portraits.size !== 16) throw new Error('Incomplete cook portraits');
   if (!frames.has('head-cap-e') || !frames.has('idle-e-0') || !frames.has('fire-0')) throw new Error('Incomplete Wok Kaki atlas');
-  return { frames, animations, divisor, portraits, levelBackgrounds: Object.fromEntries(Object.entries(manifest.levelBackgrounds ?? {}).filter(([,record])=>reachableSets.has(record.set))), manifestDecodedBytes: manifest.rounds[levelId]?.totals[detail].gpuBytes, destroy() { for (const f of frames.values()) f.texture.destroy(); for (const p of pages) p.destroy(true); } };
+  return { frames, animations, divisor, portraits, levelBackgrounds: Object.fromEntries(reachableRecords), manifestDecodedBytes: manifest.rounds[levelId]?.totals[detail].gpuBytes, destroy() { for (const f of frames.values()) f.texture.destroy(); for (const p of pages) p.destroy(true); } };
 }

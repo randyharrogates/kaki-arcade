@@ -57,6 +57,19 @@ export function validateLevel(input: unknown): string[] {
   // A single connected floor also makes nearest-floor leave/drop fallbacks safe (T-02).
   if (distances.some(dist => d.collision.some((_, t) => walkable(t) && !dist.has(t)))) problems.push('Every floor tile must connect to every spawn so floor fallbacks cannot cross a split kitchen.');
   const directions = [[1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1], [0, -1], [1, -1]];
+  const facingAccess = (a: LevelDefinition['stations'][number]) => {
+    const [dx, dy] = directions[a.facing] ?? [0, 0];
+    return a.tile + (dx ?? 0) + (dy ?? 0) * d.width;
+  };
+  // TR-050: no single cook can seal the only route through the work floor.
+  const floorTiles = d.collision.flatMap((_, tile) => walkable(tile) ? [tile] : []);
+  for (const blocked of floorTiles) {
+    const start = floorTiles.find(tile => tile !== blocked);
+    const seen = new Set(start === undefined ? [] : [start]);
+    const queue = [...seen];
+    for (const at of queue) for (const next of adjacent(at)) if (next !== blocked && walkable(next) && !seen.has(next)) { seen.add(next); queue.push(next); }
+    if (seen.size !== floorTiles.length - 1) { problems.push('Work floor must have no single-tile chokepoint (articulation point).'); break; }
+  }
   for (const a of d.stations) {
     const [dx, dy] = directions[a.facing] ?? [0, 0];
     const x = a.tile % d.width + (dx ?? 0), y = Math.floor(a.tile / d.width) + (dy ?? 0);
@@ -108,7 +121,7 @@ export function validateLevel(input: unknown): string[] {
       const seen = new Set(floor.slice(0, 1));
       const queue = [...seen];
       for (const at of queue) for (const next of adjacent(at)) if (next !== blocked && walkable(next) && !seen.has(next)) { seen.add(next); queue.push(next); }
-      if (seen.size !== floor.length || d.stations.some(a => !adjacent(a.tile).some(tile => seen.has(tile)))) problems.push('Trolley must preserve connected floor and station reachability at every position.');
+      if (seen.size !== floor.length || d.stations.some(a => !seen.has(facingAccess(a)))) problems.push('Trolley must preserve connected floor and station reachability at every position.');
     }
     if (!valid) problems.push(`Twist ${t.kind} needs valid station, kitchen or tile references.`);
   }

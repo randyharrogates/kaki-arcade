@@ -7,8 +7,8 @@
     "wall",
     "floor",
     "floor",
-    "floor",
-    "floor",
+    "counter",
+    "counter",
     "floor",
     "floor",
     "counter",
@@ -17,7 +17,7 @@
     "floor",
     "floor",
     "floor",
-    "floor",
+    "counter",
     "wall",
     "counter",
     "floor",
@@ -35,28 +35,6 @@
     "floor",
     "counter",
     "counter",
-    "counter",
-    "counter",
-    "floor",
-    "counter",
-    "counter",
-    "counter",
-    "counter",
-    "counter",
-    "counter",
-    "counter",
-    "counter",
-    "floor",
-    "counter",
-    "counter",
-    "counter",
-    "floor",
-    "floor",
-    "floor",
-    "floor",
-    "floor",
-    "floor",
-    "floor",
     "floor",
     "floor",
     "floor",
@@ -65,6 +43,28 @@
     "floor",
     "counter",
     "counter",
+    "counter",
+    "counter",
+    "floor",
+    "floor",
+    "counter",
+    "counter",
+    "counter",
+    "floor",
+    "counter",
+    "floor",
+    "counter",
+    "floor",
+    "counter",
+    "floor",
+    "floor",
+    "floor",
+    "floor",
+    "floor",
+    "counter",
+    "counter",
+    "counter",
+    "counter",
     "floor",
     "floor",
     "floor",
@@ -76,8 +76,8 @@
     "floor",
     "floor",
     "floor",
-    "floor",
-    "floor",
+    "counter",
+    "counter",
     "counter",
     "wall",
     "floor",
@@ -100,7 +100,7 @@
       "kind": "crate",
       "ingredient": "rice",
       "id": "crate-0",
-      "tile": 1,
+      "tile": 18,
       "facing": 2,
       "kitchen": "coop"
     },
@@ -108,7 +108,7 @@
       "kind": "crate",
       "ingredient": "chicken",
       "id": "crate-1",
-      "tile": 2,
+      "tile": 19,
       "facing": 2,
       "kitchen": "coop"
     },
@@ -116,15 +116,15 @@
       "kind": "crate",
       "ingredient": "cucumber",
       "id": "crate-2",
-      "tile": 3,
-      "facing": 2,
+      "tile": 28,
+      "facing": 4,
       "kitchen": "coop"
     },
     {
       "kind": "crate",
       "ingredient": "kway-teow",
       "id": "crate-3",
-      "tile": 4,
+      "tile": 1,
       "facing": 2,
       "kitchen": "coop"
     },
@@ -132,49 +132,49 @@
       "kind": "crate",
       "ingredient": "kopi",
       "id": "crate-4",
-      "tile": 5,
+      "tile": 2,
       "facing": 2,
       "kitchen": "coop"
     },
     {
       "kind": "chop",
       "id": "chop-5",
-      "tile": 6,
+      "tile": 5,
       "facing": 2,
       "kitchen": "coop"
     },
     {
       "kind": "chop",
       "id": "chop-6",
-      "tile": 8,
+      "tile": 6,
       "facing": 2,
       "kitchen": "coop"
     },
     {
       "kind": "chop",
       "id": "chop-7",
-      "tile": 9,
+      "tile": 8,
       "facing": 2,
       "kitchen": "coop"
     },
     {
       "kind": "rice",
       "id": "rice-8",
-      "tile": 10,
+      "tile": 9,
       "facing": 2,
       "kitchen": "coop"
     },
     {
       "kind": "wok",
       "id": "wok-9",
-      "tile": 11,
+      "tile": 10,
       "facing": 2,
       "kitchen": "coop"
     },
     {
       "kind": "drinks",
       "id": "drinks-10",
-      "tile": 12,
+      "tile": 11,
       "facing": 2,
       "kitchen": "coop"
     },
@@ -188,28 +188,28 @@
     {
       "kind": "serving",
       "id": "serving-12",
-      "tile": 13,
-      "facing": 2,
+      "tile": 78,
+      "facing": 6,
       "kitchen": "coop"
     },
     {
       "kind": "return-counter",
       "id": "return-counter-13",
-      "tile": 77,
+      "tile": 79,
       "facing": 6,
       "kitchen": "coop"
     },
     {
       "kind": "sink",
       "id": "sink-14",
-      "tile": 78,
-      "facing": 6,
+      "tile": 12,
+      "facing": 2,
       "kitchen": "coop"
     },
     {
       "kind": "bin",
       "id": "bin-15",
-      "tile": 79,
+      "tile": 77,
       "facing": 6,
       "kitchen": "coop"
     },
@@ -250,16 +250,6 @@
       "facing": 6
     },
     {
-      "tile": 18,
-      "kitchen": "coop",
-      "facing": 6
-    },
-    {
-      "tile": 19,
-      "kitchen": "coop",
-      "facing": 6
-    },
-    {
       "tile": 20,
       "kitchen": "coop",
       "facing": 6
@@ -276,6 +266,16 @@
     },
     {
       "tile": 23,
+      "kitchen": "coop",
+      "facing": 6
+    },
+    {
+      "tile": 24,
+      "kitchen": "coop",
+      "facing": 6
+    },
+    {
+      "tile": 25,
       "kitchen": "coop",
       "facing": 6
     }
