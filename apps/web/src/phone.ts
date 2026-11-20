@@ -2,7 +2,7 @@ import { phoneSettings } from './phone-settings';
 import type { PhoneSettings } from './phone-settings';
 import { rejoinSeats, rejoinWaiting } from './rejoin';
 import type { RejoinSeat } from './rejoin';
-import { PAD_BUTTON_BIT } from '@kaki/platform';
+import { BUTTON, PAD_BUTTON_BIT } from '@kaki/platform';
 import type { AnalogInput } from '@kaki/protocol';
 import { CLOSED_ROOM_REASON } from './team-setup';
 import { checkLayout, checkPrivateView } from '@kaki/platform';
@@ -108,15 +108,21 @@ export function createPhone(deps: PhoneDependencies, codeQuery: string | null, c
   let peer: { sendPhone(message: PhoneMessage): boolean; inputSender?: { change(buttons: number, analog: AnalogInput): void } | null } | undefined;
   const heldControls = new Map<string, number>();
   let heldStick: string | undefined;
+  let heldTilt: string | undefined;
+  const tiltVector = { x:0, y:0 };
+  let tilt: { x:number; y:number } | null = null;
   let heldButtons = 0;
   let stick = { x: 0, y: 0 };
+  const analog: { stickX:number; stickY:number; tilt: { x:number; y:number } | null } = { stickX:0, stickY:0, tilt:null };
+  const addHeldBit = (bit:number) => { heldButtons |= bit; };
   function sendHeld(): void {
     heldButtons = 0;
-    for (const bit of heldControls.values()) heldButtons |= bit;
-    peer?.inputSender?.change(heldButtons, { stickX: stick.x, stickY: stick.y, tilt: null });
+    heldControls.forEach(addHeldBit);
+    analog.stickX = stick.x; analog.stickY = stick.y; analog.tilt = tilt;
+    peer?.inputSender?.change(heldButtons, analog);
   }
   function neutral(): void {
-    heldControls.clear(); heldStick = undefined; stick = { x: 0, y: 0 };
+    heldControls.clear(); heldTilt = undefined; tilt = null; heldStick = undefined; stick = { x: 0, y: 0 };
     sendHeld();
   }
   function publish(state: PhoneState, input: Partial<PhoneView> = {}): void {
@@ -130,10 +136,10 @@ export function createPhone(deps: PhoneDependencies, codeQuery: string | null, c
     }, 15000);
     const next = phoneView(state, { ...view, ...input });
     if ((view.phase === 'playing' && next.phase !== 'playing') || !next.connected || next.teamSetup) neutral();
-    if (input.gameLayout && (heldStick !== undefined || heldControls.size > 0)) {
+    if (input.gameLayout && (heldStick !== undefined || heldTilt !== undefined || heldControls.size > 0)) {
       const controls = input.gameLayout.controls;
-      if ((heldStick !== undefined && !controls.some(c => c.id === heldStick && c.kind === 'stick')) ||
-        [...heldControls].some(([id, mask]) => !controls.some(c => c.id === id && c.kind === 'button' && (1 << PAD_BUTTON_BIT[c.button]) === mask))) neutral();
+      if ((heldTilt !== undefined && !controls.some(c => c.id === heldTilt && c.kind === 'tilt')) || (heldStick !== undefined && !controls.some(c => c.id === heldStick && c.kind === 'stick')) ||
+        [...heldControls].some(([id, mask]) => !controls.some(c => c.id === id && ((c.kind === 'button' && (1 << PAD_BUTTON_BIT[c.button]) === mask) || (c.kind === 'shake' && mask === (1 << BUTTON.SHAKE)))))) neutral();
     }
     if (!next.connected) naming = false;
     view = { ...next, players: next.connected ? view.players : undefined, teamSetup: next.connected ? (input.teamSetup === undefined ? view.teamSetup : input.teamSetup) : null, layout: next.seat !== null && (input.layout ?? view.layout), picker: next.connected ? (input.picker ?? view.picker) : null, renaming: naming, gameLayout: input.gameLayout ?? view.gameLayout, gameViewRevision: input.gameViewRevision ?? view.gameViewRevision };
@@ -235,15 +241,22 @@ export function createPhone(deps: PhoneDependencies, codeQuery: string | null, c
     },
     controllerInput(output: LayoutOutput): void {
       if (output.phase === 'release' || (output.phase === 'change' && typeof output.value === 'object' && output.value.x === 0 && output.value.y === 0 && heldStick === output.control)) {
-        const wasHeld = heldStick === output.control || heldControls.has(output.control);
+        const wasHeld = heldTilt === output.control || heldStick === output.control || heldControls.has(output.control);
+        if (heldTilt === output.control) { heldTilt = undefined; tilt = null; }
         if (heldStick === output.control) { heldStick = undefined; stick = { x: 0, y: 0 }; }
         heldControls.delete(output.control);
         if (wasHeld) sendHeld();
         return;
       }
       if (!view.connected || view.phase !== 'playing' || !view.layout || view.teamSetup || view.gameViewRevision === undefined) return;
-      const control = view.gameLayout?.controls.find(part => part.id === output.control);
-      if (control?.kind === 'stick') {
+      let control: Layout['controls'][number] | undefined;
+      const controls = view.gameLayout?.controls;
+      for (let i = 0; controls && i < controls.length; i++) { if (controls[i]?.id === output.control) { control = controls[i]; break; } }
+      if (control?.kind === 'tilt' && output.phase === 'change' && typeof output.value === 'object') {
+        heldTilt = output.control; tilt = tiltVector; tilt.x = output.value.x; tilt.y = output.value.y;
+      } else if (control?.kind === 'shake' && output.phase === 'press') {
+        heldControls.set(output.control, 1 << BUTTON.SHAKE);
+      } else if (control?.kind === 'stick') {
         if (output.phase === 'change' && typeof output.value === 'object') { heldStick = output.control; stick = output.value; }
         else return;
       } else if (control?.kind === 'button') {

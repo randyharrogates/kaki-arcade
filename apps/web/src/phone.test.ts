@@ -453,3 +453,26 @@ it.each([['Fern 2', false, 'name-taken'], ['Player 3', true, 'name-replaced']] a
   send('lobby'); expect(f.view.renaming).toBe(true);
   f.phone.stop();
 });
+
+it('CTRL-003 CTRL-007 routes tilt and shake to sampled wire state and clears removed parts', () => {
+  const f = fixture(); f.phone.join(CODE,'Fern'); f.seat();
+  f.dial.onControl({ v:1,t:'room',phase:'playing',players:2,leader:true,team:null });
+  f.dial.onControl({ v:1,t:'layout',rev:1,layout:{ revision:1,controls:[
+    { kind:'tilt',id:'lean' }, { kind:'shake',id:'shake',button:'face-bottom' },
+    { kind:'button',id:'alternative',button:'face-bottom',label:'Act' },
+  ] } });
+  f.dial.onControl({ v:1,t:'view',rev:1,view:null });
+  f.phone.controllerInput({ control:'lean',revision:1,phase:'change',value:{ x:0.5,y:-1 } });
+  expect(f.sampled).toHaveBeenLastCalledWith(0,{ stickX:0,stickY:0,tilt:{ x:0.5,y:-1 } });
+  f.phone.controllerInput({ control:'shake',revision:1,phase:'press',value:true });
+  expect(f.sampled.mock.calls.at(-1)?.[0]).toBe(2048);
+  f.phone.controllerInput({ control:'alternative',revision:1,phase:'press',value:true });
+  f.phone.controllerInput({ control:'shake',revision:1,phase:'release',value:false });
+  expect(f.sampled.mock.calls.at(-1)?.[0]).toBe(16);
+  f.phone.controllerInput({ control:'lean',revision:1,phase:'release',value:{ x:0,y:0 } });
+  expect(f.sampled).toHaveBeenLastCalledWith(16,{ stickX:0,stickY:0,tilt:null });
+  f.phone.controllerInput({ control:'lean',revision:1,phase:'change',value:{ x:1,y:1 } });
+  f.dial.onControl({ v:1,t:'layout',rev:2,layout:{ revision:2,controls:[] } });
+  expect(f.sampled).toHaveBeenLastCalledWith(0,{ stickX:0,stickY:0,tilt:null });
+  f.phone.stop();
+});
