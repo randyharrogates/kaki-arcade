@@ -156,8 +156,9 @@ it('TR-053 waits for a connected human and clears an explicitly wrapped team cho
   const grid = tabaoRush.controllerLayout(picked,human.id).controls.find(c => c.kind === 'grid');
   expect(grid?.kind === 'grid' && grid.cells.some(c => c.badge?.text === 'Bot 2')).toBe(true);
 });
-it('TR-053 has cook-caused progress in every minute across twenty spawn seeds', () => {
-  for (let seed = 0; seed < 20; seed++) for (const humanPresent of [true,false]) {
+// One test per seed and human presence, so each full round keeps the default timeout on a loaded machine.
+it.each(Array.from({ length: 20 }, (_, seed) => [[seed, true], [seed, false]] as const).flat())('TR-053 has cook-caused progress in every minute (spawn seed %i, human %s)', (seed, humanPresent) => {
+  {
     let s = initial(8,seed), progress = false;
     if (!humanPresent) s = { ...s,players: s.players.filter(p => p.bot), cooks: s.cooks.filter(c => c.id !== human.id) };
     const seats = new Set(s.players.filter(p => p.bot).map(p => p.seat));
@@ -171,7 +172,7 @@ it('TR-053 has cook-caused progress in every minute across twenty spawn seeds', 
     }
     expect(s.kitchens?.[0]?.completed, `seed ${String(seed)}`).toBeGreaterThan(0);
   }
-},60000);
+});
 it('TR-053 inherits the human team for simulation participants', () => {
   const s = pickStep(tabaoRush.init(808,[{ ...human,team: 1 }],{}, { ...EMPTY_SETUP,teams: true }),createTick({ leader: human.id, actions: [{ player: human.id,control: 'header-action',value: '8',revision: 0 }] }));
   expect(s.players.every(p => p.team === 1)).toBe(true);
