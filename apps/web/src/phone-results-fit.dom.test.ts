@@ -70,14 +70,14 @@ it('PLAT-022 CTRL-005 D-312 Results content and controls fit supported phone vie
           // A display heading has line-height 1 and visible font ink overflow. Its
           // scrollHeight can exceed its line box without clipping; ancestors still
           // enforce containment, including any ink that reaches a clipping edge.
-          expect(await page.locator('.phone-page, .phone-page > .overlap, .phone-page > .overlap > .incoming, .phone-results-picker, .phone-results, .phone-results > *').evaluateAll(nodes => nodes.flatMap(node => {
+          await page.locator('.phone-page, .phone-page > .overlap, .phone-page > .overlap > .incoming, .phone-results-picker, .phone-results, .phone-results > *').evaluateAll(nodes => nodes.flatMap(node => {
             const r = node.getBoundingClientRect();
             return r.width > 0 && r.height > 0 && r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight &&
               node.scrollWidth <= node.clientWidth + 1 &&
               (node.tagName === 'H2' && getComputedStyle(node).overflowY === 'visible' || node.scrollHeight <= node.clientHeight + 1) ? [] :
               [{ element: node.getAttribute('class') ?? node.tagName, top: r.top, bottom: r.bottom,
                 height: r.height, scrollHeight: node.scrollHeight, clientHeight: node.clientHeight }];
-          })), context).toEqual([]);
+          })).then(found => { if (found.length) throw new Error(`${context}: ${JSON.stringify(found)}`); });
           expect(await page.evaluate(() => document.documentElement.scrollHeight <= innerHeight && document.documentElement.scrollWidth <= innerWidth), context).toBe(true);
         } catch (error) {
           failures.push(`${context}: ${error instanceof Error ? error.message : String(error)}`);
