@@ -194,6 +194,8 @@ export function classifiedBundleSizes(output, manifest) {
         if (!category) throw new Error(`Unclassified lazy import: ${imported}`);
         // Registry loaders are emitted in the entry. Route closures must not hide
         // their own game transfers behind the registry's round-only boundary.
+        // The entry is exempt only because game-registry.ts is the sole code there that declares
+        // game loaders; if lobby code ever moves into main.tsx, this exemption must be narrowed.
         if (games[category] && !games[owner] && key !== 'index.html') throw new Error(`Game lazy import from ${owner}: ${key} -> ${imported}`);
         lazy.set(imported, category);
         if (category === owner && games[owner]) visit(imported);
