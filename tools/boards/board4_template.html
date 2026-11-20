@@ -72,14 +72,14 @@ li.pro::before{content:"+";color:var(--sage)} li.con::before{content:"−";color
   --k-on:#F6EFE2;--k-soft:#D2B48C;--k-p1:#FFFFFF;--k-p2:#F6F1E7;--k-ink:#2B1D14;--k-sub:#7A6A58;--k-acc:#E0A63A;--k-acci:#2B1D14;--k-chip:#6B4426}
 .tR3{--k-bg:#F3E3D3;--k-pat:radial-gradient(circle at 20% 30%,#E6CFBA 0 6px,transparent 6.5px),radial-gradient(circle at 72% 62%,#DDBFA6 0 4px,transparent 4.5px),radial-gradient(circle at 44% 86%,#EAD9C6 0 5px,transparent 5.5px);--k-pats:89px 89px;
   --k-on:#2B2118;--k-soft:#7A6A58;--k-p1:#FFFFFF;--k-p2:#FBF4EC;--k-ink:#2B2118;--k-sub:#7A6A58;--k-acc:#B5371F;--k-acci:#FFFFFF;--k-chip:#6B4426;--k-pstroke:3px solid #E3CDB8}
-/* Ali Bomb */
+/* Peek Poker */
 .tK1{--k-bg:#1D5741;--k-pat:repeating-linear-gradient(45deg,rgba(255,255,255,.04) 0 2px,transparent 2px 5px);--k-pats:auto;
   --k-on:#F6EFE2;--k-soft:#BFE3D2;--k-p1:#FFFFFF;--k-p2:#F6F1E7;--k-ink:#17352A;--k-sub:#5E7A6E;--k-acc:#E0A63A;--k-acci:#17352A;--k-chip:#14402F;--k-back:#B5371F;--k-pstroke:3px solid #CFE3D8}
 .tK2{--k-bg:#EFEAE2;--k-pat:radial-gradient(circle at 20% 30%,#D6CBBB 0 6px,transparent 6.5px),radial-gradient(circle at 72% 62%,#C7B6A2 0 4px,transparent 4.5px),radial-gradient(circle at 44% 86%,#B9C6B6 0 5px,transparent 5.5px);--k-pats:89px 89px;
   --k-on:#2B2118;--k-soft:#5E7A6E;--k-p1:#FFFFFF;--k-p2:#F6F1E7;--k-ink:#2B2118;--k-sub:#7A6A58;--k-acc:#2F6B58;--k-acci:#FFFFFF;--k-chip:#2F6B58;--k-back:#2F6B58;--k-cs:3px solid #D8CDBB}
 .tK3{--k-bg:#14303A;--k-pat:repeating-radial-gradient(circle at 30% 20%,transparent 0 33px,rgba(224,166,58,.13) 33px 35px);--k-pats:auto;
   --k-on:#F6EFE2;--k-soft:#A9CAD3;--k-p1:#FFFDF6;--k-p2:#F3EBDA;--k-ink:#14303A;--k-sub:#58727A;--k-acc:#E0A63A;--k-acci:#14303A;--k-chip:#1F4A58;--k-back:#C9952B;--k-pstroke:3px solid #E0A63A}
-/* Wok Kaki: skins the HUD and the phone; the kitchen keeps its rendered look */
+/* Tabao Rush: skins the HUD and the phone; the kitchen keeps its rendered look */
 .tT1{--k-bg:#EFEAE2;--k-pat:radial-gradient(circle at 20% 30%,#D6CBBB 0 6px,transparent 6.5px),radial-gradient(circle at 72% 62%,#C7B6A2 0 4px,transparent 4.5px),radial-gradient(circle at 44% 86%,#B9C6B6 0 5px,transparent 5.5px);--k-pats:89px 89px;
   --k-on:#2B2118;--k-soft:#7A6A58;--k-p1:#FFFFFF;--k-p2:#FBF7F0;--k-ink:#8E2A18;--k-sub:#8E2A18;--k-acc:#B5371F;--k-acci:#FFFFFF;--k-chip:#B5371F;--k-pstroke:3px dashed #B5371F}
 .tT2{--k-bg:#1F3D34;--k-pat:radial-gradient(#2A4F44 2.5px,transparent 3px);--k-pats:34px 34px;
@@ -219,7 +219,7 @@ li.pro::before{content:"+";color:var(--sage)} li.con::before{content:"−";color
   function cooks(){var g="";for(var i=0;i<8;i++){var taken={0:0,3:1,5:3}[i];g+='<div class="cookc'+(taken!==undefined?" taken":"")+(i==2?" mine":"")+'"><img src="'+H[i]+'" alt="">'+(taken!==undefined?b(taken):"")+(i==2?b(2):"")+"</div>";}
     return id(2,"Ah Boy",'<span style="color:var(--k-soft)">Pick your cook</span>')+'<div class="pb" style="display:grid;grid-template-columns:1.618fr 1fr;gap:21px"><div style="display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:1fr 1fr;gap:8px">'+g+'</div><div class="col" style="justify-content:center;gap:13px"><span class="D" style="font-size:34px">Tap a cook</span><span style="font-size:15px;color:var(--k-soft)">Faded ones are taken. Your apron stays your seat colour.</span><span class="btn">Ready</span></div></div>';}
 
-  /* Wok Kaki */
+  /* Tabao Rush */
   function trButtons(layout,style){var k=style=="K"?"fbk":"";
     if(layout=="A")return '<div class="abxy">'+fb("Y","Throw","#2E9A5B","left:95px;top:0",k)+fb("X","Dash","#B87D0C","left:0;top:95px",k)+fb("B","Chop","#2F7FD6","left:190px;top:95px",k)+fb("A","Pick up","#D9483B","left:95px;top:190px",k)+"</div>";
     return fb("A","Pick up","#D9483B","right:34px;top:212px;width:144px;height:144px;font-size:55px",k)+fb("B","Chop","#2F7FD6","right:199px;top:246px;width:110px;height:110px",k)+fb("Y","Throw","#2E9A5B","right:157px;top:123px;width:100px;height:100px;font-size:28px",k)+fb("X","Dash","#B87D0C","right:34px;top:89px;width:100px;height:100px;font-size:28px",k);}
@@ -233,7 +233,7 @@ li.pro::before{content:"+";color:var(--sage)} li.con::before{content:"−";color
   function rzLeader(){return id(0,"Randy",'<span class="btn ghost" style="padding:5px 21px;font-size:15px">Skip question</span>')+rzBtns([1]);}
   function rzWon(){return id(2,"Ah Boy",'<span style="color:var(--k-soft)">1,120 points</span>')+'<div class="pb col" style="align-items:center;justify-content:center;gap:13px"><span class="chip" style="background:#2E9A5B">Correct</span><span class="D" style="font-size:89px">+150</span><span style="font-size:21px">3 in a row: streak bonus</span></div>';}
 
-  /* Ali Bomb */
+  /* Peek Poker */
   function ppGrid(sz,gap){var g="";for(var i=0;i<16;i++)g+='<div class="pcell'+((i==1||i==10)?" on":"")+'" style="width:'+sz[0]+"px;height:"+sz[1]+'px"></div>';return '<div style="display:grid;grid-template-columns:repeat(4,'+sz[0]+"px);gap:"+gap+'px">'+g+"</div>";}
   function ppA(){return id(1,"Mei",'<span>Pick 2 · 14 s</span>')+'<div class="pb" style="display:grid;grid-template-columns:1fr 1.618fr;gap:21px;align-items:center"><div class="col" style="gap:13px"><span class="D" style="font-size:34px">Your picks are secret</span><span style="font-size:21px;color:var(--k-soft)">Tap two cards.</span><span class="btn">Lock in</span></div><div style="justify-self:center">'+ppGrid([62,68],8)+"</div></div>";}
   function ppB(){return id(1,"Mei",'<span>Pick 2 · 14 s</span>')+'<div class="pb" style="display:grid;grid-template-columns:1fr auto 1fr;gap:21px;align-items:center"><div class="col" style="gap:8px"><span class="D" style="font-size:28px">Your picks are secret</span><span style="font-size:15px;color:var(--k-soft)">Tap two cards. The grid matches the TV.</span></div>'+ppGrid([89,68],8)+'<div class="col" style="align-items:flex-end">'+fb("A","Lock in","#2E9A5B","position:static;width:144px;height:144px;font-size:55px")+"</div></div>";}
@@ -246,21 +246,21 @@ li.pro::before{content:"+";color:var(--sage)} li.con::before{content:"−";color
 
   var SECS=[
    {n:"",t:"Joining",p:"A player scans the QR code on the TV. The code is already filled in; they type a name and join.",multi:[["C",join,"Join: code filled in from the QR, name, one button"],["C",rotate,"Held upright: the only thing shown"],["C",seated,"In the lobby"],["C",leader,"The leader steers the TV with the stick"]]},
-   {n:"",t:"Teams and cooks",p:"Shown only when the game needs them.",multi:[["C",team,"Team picker: tap a side"],["T1",cooks,"Cook picker (Wok Kaki): eight cooks, one each"]]},
-   {n:"1",t:"Wok Kaki: button layout",th:"T1",p:"Four actions: pick up or put down, chop or use a station, throw, dash. The first two are used constantly.",v:[
+   {n:"",t:"Teams and cooks",p:"Shown only when the game needs them.",multi:[["C",team,"Team picker: tap a side"],["T1",cooks,"Cook picker (Tabao Rush): eight cooks, one each"]]},
+   {n:"1",t:"Tabao Rush: button layout",th:"T1",p:"Four actions: pick up or put down, chop or use a station, throw, dash. The first two are used constantly.",v:[
      ["1A","Diamond of four equal buttons",function(){return tr("A","fixed","");},["Familiar from game pads."],["All four are the same size, though two are used ten times as often.","The lower button sits close to the phone's edge."]],
      ["1B","Golden ratio: big Pick up, the rest around it",function(){return tr("B","fixed","");},["Stick side to button side is 1 : 1.618.","Pick up is 144 px under the thumb's resting place, so it is hard to miss without looking.","Chop is next to it; throw and dash are a short reach."],["Less familiar at first glance."],1]]},
-   {n:"2",t:"Wok Kaki: the stick",th:"T1",p:"Players look at the TV, not the phone, so the stick has to be found by feel.",v:[
+   {n:"2",t:"Tabao Rush: the stick",th:"T1",p:"Players look at the TV, not the phone, so the stick has to be found by feel.",v:[
      ["2A","Fixed stick",function(){return tr("B","fixed","");},["Always in the same place."],["If your thumb lands off-centre without looking, the cook walks when you did not mean it."]],
      ["2B","Floating stick",function(){return tr("B","float","");},["The stick appears wherever your left thumb lands, so it is always centred under it.","Works for any hand size."],["Nothing to see until you touch, apart from the outlined area."],1]]},
    {n:"3",t:"Button style",th:"T1",p:"Applies to every game's action buttons.",v:[
      ["3A","Filled colour",function(){return tr("B","float","");},["Strongest colour, matches the answer colours on the TV."],["Flat: the press is shown by scale and vibration only."],1],
      ["3B","Keycap",function(){return tr("B","float","K");},["Looks pressable; the cap sinks when pressed."],["Less colour, so matching a button to the TV by colour is slower."]]]},
    {n:"",t:"Rabakz",p:"Four buttons that match the TV by letter, shape, colour and position. There is no timer.",multi:[["R1",rzAnswer,"Answering"],["R1",rzLocked,"After a wrong answer: locked out until everyone has had a turn"],["R1",rzLeader,"The leader's phone adds Skip; an option already answered wrongly is faded"],["R1",rzWon,"You won the question"]]},
-   {n:"4",t:"Ali Bomb: picking cards",th:"K1",p:"Each player secretly taps two positions in the same 4 × 4 grid that is on the TV.",v:[
+   {n:"4",t:"Peek Poker: picking cards",th:"K1",p:"Each player secretly taps two positions in the same 4 × 4 grid that is on the TV.",v:[
      ["4A","Golden ratio: text beside the grid",ppA,["Text to grid is 1 : 1.618."],["Cells are 62 px wide: tappable, but small."]],
      ["4B","Grid in the centre, big Lock in",ppB,["Cells are 89 px wide, the easiest to hit.","Lock in is a 144 px button under the right thumb."],["Less room for instructions."],1]]},
-   {n:"",t:"Ali Bomb: your hand",p:"After the reveal, only your phone shows what you made.",multi:[["K1",ppHand,"Your hand and its name"]]},
+   {n:"",t:"Peek Poker: your hand",p:"After the reveal, only your phone shows what you made.",multi:[["K1",ppHand,"Your hand and its name"]]},
    {n:"",t:"Shared states",p:"The same in every game.",multi:[["T1",paused,"Paused from the Menu button"],["T1",lost,"Connection lost"]]}
   ];
   function fit(){document.querySelectorAll(".fit").forEach(function(f){var s=f.querySelector(".stage");if(!s)return;s.style.transform="scale("+(f.clientWidth/844)+")";});}

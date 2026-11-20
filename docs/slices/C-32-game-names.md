@@ -106,3 +106,8 @@ Full Vitest: 269 files passed, 1 failed; 4,415 tests passed, 1 failed, 1 skipped
 ## Requests
 
 Integrator to run browser/DOM verification and review before merge. No additional implementation requests.
+
+## Integrator, after review 1
+
+- Reverted the design-gate board templates (`tools/boards/*_template.html`), `tools/blender/vision_template.html`, `tools/blender/vision_scenes.py` and `assets/src/images/shell/options.html` to the old names: D-316 keeps the boards Randy chose from as they were, and no player sees them.
+- C-09's picker UAT (c32-round1, c32-round2) stops at the header alignment check, which the rename did not cause (review 1, item 2); it moves to C-31. The picker tiles, phone picker and announcements show Wok Kaki and Ali Bomb (stills 01 to 06). The start screen heading, "Starting Ali Bomb", the load-failure line, Ali Bomb's results label and the landing line are captured by C-31's C-09 and C-16 runs; PLAT-001's row records that.

@@ -1,4 +1,4 @@
-"""End-goal vision board: a full Wok Kaki kopitiam kitchen (co-op and versus), the 8 cooks and
+"""End-goal vision board: a full Tabao Rush kopitiam kitchen (co-op and versus), the 8 cooks and
 the 7 dishes. First-pass target art to show Randy the aim; the real assets come from track A.
 
 Run: blender -b --factory-startup -P tools/blender/vision_scenes.py -- /abs/outdir
