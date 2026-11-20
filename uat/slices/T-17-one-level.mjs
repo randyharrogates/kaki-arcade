@@ -158,7 +158,9 @@ export default async function oneLevel(h) {
       await p.getByText('Watch until the next round',{exact:true}).waitFor({timeout:30000});await p.getByText(name,{exact:true}).first().waitFor();
       if(i===3)await still(h,'fourth-watching',[p]);
     }
+    const threeBefore=(await view(h.host)).cooks;
     await movingStrip(h,'cooks-moving',phones.slice(0,3));
+    const threeAfter=(await view(h.host)).cooks;assert.ok(threeAfter.length>=3&&threeAfter.every(c=>{const old=threeBefore.find(b=>b.id===c.id);return old&&Math.hypot(c.x-old.x,c.y-old.y)>0.1;}),'a cook did not move in the three-cook strip');
     await still(h,'eight-phones-five-watching',phones);
     await finish(h);const leader=phones[0];assert.ok(leader);await leader.getByRole('button',{name:'Play again',exact:true}).click();await readyPhones(phones);
     await phones[3]?.locator('[data-part="cross"] button').waitFor();assert.equal((await view(h.host)).cooks.length,8);

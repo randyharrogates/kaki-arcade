@@ -29,7 +29,7 @@ This changes UAT tooling only; it does not establish a game or browser UAT pass.
 Checks ran sequentially, with VITEST_MAX_WORKERS=2 and
 PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false. All completed well within 15 minutes.
 
-- `pnpm exec vitest run tools/uat/walk.test.ts`: PASS, 4 tests. Covers routing around
+- `pnpm exec vitest run tools/uat/walk.test.ts`: PASS, 5 tests. Covers routing around
   obstacles, row wrapping, unreachable goals, same-tile correction, arrival thresholds,
   the actual controller model at two stick sizes and convergence with delayed pulses.
 - `pnpm exec tsc -b tsconfig.build.json`: PASS after correcting the slice import
@@ -53,12 +53,17 @@ assets and full-workspace verification.
 
 ## Close-out
 
-Round 1 implementation and requested static/unit checks complete. Browser reliability
-awaits the integrator's three runs; TR-001 evidence is not claimed complete.
+Round 2 complete. The integrator's three consecutive runs on a quiet machine passed
+(uat/evidence/T-17-one-level/u01-l, u01-m, u01-n, 2026-11-21); earlier failures were fixed in
+round 2 or came from an audio-device fault on the machine. Review 1: should-fixes only. At
+merge the integrator added a guard that `finalTolerance` stays above the game's stick dead
+zone and a movement check on the three-cook strip. Carried to the D-318 batch: run
+T-10-tutorial once (it now uses `walkPoints`), and a host-side check that a mid-round joiner
+is registered.
 
 ## Requests
 
-Integrator to run and review the three T-17 UATs, then perform independent review.
+None.
 
 ## Round 2 — State acknowledgements (TR-001)
 

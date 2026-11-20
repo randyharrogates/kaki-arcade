@@ -45,6 +45,8 @@ export function walkDeflection(position: Point, goal: Point, area: { width: numb
 
 /** Real held pointer input only; the caller supplies the public snapshot reader and waypoints. */
 export async function walkPoints(phone: Page, readCook: () => Promise<Point>, points: readonly Point[], finalTolerance = 0.2): Promise<void> {
+  // Below about 0.08 tile the requested stick falls inside the game's own 0.12 dead zone and the cook stops.
+  assert.ok(finalTolerance >= 0.08, `walkPoints finalTolerance ${String(finalTolerance)} is below the game's stick dead zone`);
   const box = await phone.locator('.ka-stick').boundingBox(); assert.ok(box);
   const anchor = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
   await phone.mouse.move(anchor.x, anchor.y); await phone.mouse.down();
