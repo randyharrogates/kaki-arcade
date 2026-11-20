@@ -32,6 +32,19 @@ async function counter(host, phone, id, x) {
   const cook = (await view(host)).cooks.find(c => c.id === id); assert.ok(cook);
   await walk(host, phone, id, cook.x, 2.7); await walk(host, phone, id, x, 2.7);
   await walk(host, phone, id, x, 2.4);
+  // The last small correction can leave the cook facing diagonally, with no target tile.
+  // Push straight up against the counter until the cook has a target to act on.
+  const box = await phone.locator('.ka-stick').boundingBox(); assert.ok(box);
+  const anchor = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+  for (let attempt = 0; attempt < 5; attempt++) {
+    const cook = (await view(host)).cooks.find(c => c.id === id); assert.ok(cook);
+    if (cook.targetTile !== null) return;
+    await phone.mouse.move(anchor.x, anchor.y); await phone.mouse.down();
+    try { await phone.mouse.move(anchor.x, anchor.y - 89); await phone.waitForTimeout(150); } finally { await phone.mouse.up(); }
+    await phone.waitForTimeout(150);
+  }
+  const last = (await view(host)).cooks.find(c => c.id === id);
+  throw new Error(`Cook ${id} at the counter has no target tile: ${JSON.stringify(last)}`);
 }
 /** @param {import('../../tools/uat/harness.ts').Harness} h */
 export default async function tutorial(h) {
