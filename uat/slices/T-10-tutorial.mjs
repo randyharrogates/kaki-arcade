@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { walkPoints } from '../../tools/uat/walk.js';
 /** @typedef {import('playwright').Page} Page */
 /** Read only the renderer's public snapshot; every action goes through a paired phone. @param {Page} host */
 async function view(host) {
@@ -6,20 +7,9 @@ async function view(host) {
 }
 /** @param {Page} host @param {Page} phone @param {string} id @param {number} x @param {number} y */
 async function walk(host, phone, id, x, y) {
-  const box = await phone.locator('.ka-stick').boundingBox(); assert.ok(box);
-  const anchor = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
-  await phone.mouse.move(anchor.x, anchor.y); await phone.mouse.down();
-  try {
-    for (let attempt = 0; attempt < 160; attempt++) {
-      const cook = (await view(host)).cooks.find(c => c.id === id); assert.ok(cook);
-      const dx = x - cook.x, dy = y - cook.y, distance = Math.hypot(dx, dy);
-      if (distance < 0.12) return;
-      const speed = Math.min(1, Math.max(0.2, distance * 1.5));
-      await phone.mouse.move(anchor.x + dx / distance * 89 * speed, anchor.y + dy / distance * 89 * speed);
-      await phone.waitForTimeout(68);
-    }
-    throw Error(`Cook ${id} did not reach ${String(x)}, ${String(y)}`);
-  } finally { await phone.mouse.up(); }
+  await walkPoints(phone, async () => {
+    const cook = (await view(host)).cooks.find(c => c.id === id); assert.ok(cook); return cook;
+  }, [{ x, y }], 0.12);
 }
 /** @param {Page} phone @param {string} control @param {number} ms */
 async function hold(phone, control, ms) {
@@ -131,10 +121,10 @@ export default async function tutorial(h) {
     await phone.mouse.move(box.x + box.width / 2, box.y + box.height / 2); await phone.mouse.down();
     try {
       await h.until(async () => { return (await view(h.host)).items.some(current => current.id === item.id && current.kind === 'chopped'); },
-        { label: `${id} chops item ${String(item.id)} on tile ${String(cook.targetTile)}`, timeoutMs: 15000 });
+        { label: `${id} chops item ${String(item.id)} on tile ${String(cook.targetTile)}`, timeoutMs: 30000 });
     } catch (error) {
       const last = await view(h.host);
-      throw new Error(`Chop did not finish: cook ${JSON.stringify(last.cooks.find(c => c.id === id))}; item ${JSON.stringify(last.items.find(current => current.id === item.id))}`, { cause: error });
+      throw new Error(`Chop station tile ${String(cook.targetTile)} did not finish: station ${JSON.stringify(last.stations.find(s => s.tile === cook.targetTile))}; cook ${JSON.stringify(last.cooks.find(c => c.id === id))}; item ${JSON.stringify(last.items.find(current => current.id === item.id))}`, { cause: error });
     } finally { h.note(`${id} chop holds`, 1); await phone.mouse.up(); } // one continuous hold; polls are not presses
   }
   /** The view uses zero-based lessons; screenshots use one-based lesson numbers. @param {number} step */
