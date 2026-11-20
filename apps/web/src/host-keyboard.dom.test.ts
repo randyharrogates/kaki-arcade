@@ -132,6 +132,9 @@ it('PLAT-024 / CTRL-009 keeps board 3 controls absent through 24 phone updates a
         document.activeElement.blur();
         window.mountedHost.keyboard('open'); await new Promise(resolve=>setTimeout(resolve,50));
         window.mountedHost.keyboard('back'); await settle(); await settle();
+        // The host keyboard restores its last focused control after a screen change; start
+        // the picker scenario from body focus so this Enter exercises the lobby shortcut.
+        document.activeElement.blur();
         window.__settingsPortal = !!document.querySelector('.lobby:not([inert]) .settings-trigger');
         window.__step = 'phones'; key('Enter'); await new Promise(resolve => setTimeout(resolve, 250));
         // Screen crossfades last 377 ms; outgoing hints remain painted but are inert/aria-hidden.
