@@ -30,7 +30,7 @@ Rules for working an issue are in `../PLAN.md` §5 and §6. Status: `todo` · `d
 | F-04 | Game interface: `GameModule` types with settings schema, team support, controller layout schema and private view schema, plus the conformance kit every game must pass | PLAT-030, PLAT-031, PLAT-032, PLAT-025 | F-03 | 1 | merged |
 | F-05 | Game dev harness: run any `GameModule` headless or on a bare dev page with scripted or keyboard controllers, so games are built without the console | PLAT-030, NFR-TEST | F-04 | 1 | merged |
 | F-06 | Design tokens and motion helpers in `packages/ui`, taken from `DESIGN.md` §4 | NN-5, NFR-DES | G-06 | 2 | merged |
-| F-07 | The budget check measures PERF-022 as written (landing to lobby plus one menu-music encoding) and counts each game's code and data with its round under PERF-023 (D-338) | PERF-022, PERF-023 | — | 5 | ready |
+| F-07 | The budget check measures PERF-022 as written (landing to lobby plus one menu-music encoding) and counts each game's code and data with its round under PERF-023 (D-338) | PERF-022, PERF-023 | — | 5 | merged 2026-11-21 |
 
 ## Carried from reviews
 

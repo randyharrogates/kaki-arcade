@@ -36,6 +36,7 @@ export interface Kitchen {
   readonly thresholds: readonly number[];
 }
 export type OrderEvent =
+  | { readonly type: 'lunch-rush'; readonly kitchen: string; readonly step: number }
   | { readonly type: 'served'; readonly kitchen: string; readonly order: number; readonly dish: string; readonly step: number; readonly cook: string; readonly seat: number; readonly points: number; readonly tip: number; readonly delta: number }
   | { readonly type: 'expired'; readonly kitchen: string; readonly order: number; readonly dish: string; readonly step: number; readonly penalty: number; readonly delta: number }
   | { readonly type: 'refused'; readonly kitchen: string; readonly step: number; readonly cook: string; readonly seat: number; readonly counter: number; readonly dish: string | null; readonly reason: Rejection };
@@ -75,7 +76,7 @@ export function ensureOrders(state: TabaoState): TabaoState {
     const order: Order = { id: 0, dish, arrivalStep: state.tick, remaining: total, total, warning: false };
     return { id, cooks: count, cookSteps: 0, elapsedSteps: 0, maximum: scale.maximum,
       targetMaximum: scale.maximum, orders: [order], nextId: 1,
-      nextArrival: state.tick + scale.interval, rng,
+      nextArrival: state.tick + orderInterval(state, count), rng,
       score: 0, tips: 0, expired: 0, completed: 0, thresholds: scale.thresholds };
   });
   return { ...state, kitchens, orderEvents: [] };
@@ -93,15 +94,28 @@ export function resizeOrders(state: TabaoState): TabaoState {
  * Full queues skip a scheduled slot without drawing RNG. Rescaling occurs on the next slot;
  * existing orders retain their patience.
  */
+/** D-330: cadence changes in the final minute; patience and the queue cap do not. */
+export function lunchRushStart(state: TabaoState): number | undefined {
+  return state.level.twists?.some(t => t.kind === 'lunch-rush')
+    ? Math.max(0, state.endTick - secondsToSteps(60)) : undefined;
+}
+export function orderInterval(state: TabaoState, cooks: number): number {
+  const start = lunchRushStart(state);
+  return Math.ceil(scaling(cooks).interval / (start !== undefined && state.tick >= start ? 2 : 1));
+}
 export function arriveOrders(state: TabaoState): TabaoState {
   state = ensureOrders(state);
-  const kitchens = (state.kitchens ?? []).map((kitchen) => {
+  const rushBegins = state.tick === lunchRushStart(state);
+  if (rushBegins) state = { ...state, orderEvents: [...(state.orderEvents ?? []),
+    ...(state.kitchens ?? []).map(k => ({ type: 'lunch-rush' as const, kitchen: k.id, step: state.tick }))] };
+  const kitchens = (state.kitchens ?? []).map((original) => {
+    const kitchen = rushBegins ? { ...original, nextArrival: state.tick + Math.ceil(Math.max(0, original.nextArrival - state.tick) / 2) } : original;
     if (state.tick < kitchen.nextArrival) return kitchen;
     const cooks = cookCount(state, kitchen.id);
     const scale = scaling(cooks);
     const next = { ...kitchen, cooks, maximum: Math.max(kitchen.orders.length, scale.maximum),
       targetMaximum: scale.maximum,
-      nextArrival: state.tick + scale.interval };
+      nextArrival: (lunchRushStart(state) !== undefined && state.tick >= (lunchRushStart(state) ?? Infinity) ? kitchen.nextArrival : state.tick) + orderInterval(state, cooks) };
     if (kitchen.orders.length >= scale.maximum) return next;
     const rng = cloneRng(kitchen.rng);
     const dish = pick(rng, allowedDishes(state)), total = patience(dish);

@@ -1,0 +1,343 @@
+{
+  "id": "pasar-laksa-lane",
+  "venue": "pasar malam",
+  "width": 15,
+  "height": 6,
+  "collision": [
+    "wall",
+    "floor",
+    "floor",
+    "wall",
+    "floor",
+    "floor",
+    "counter",
+    "floor",
+    "counter",
+    "floor",
+    "floor",
+    "floor",
+    "floor",
+    "floor",
+    "wall",
+    "floor",
+    "floor",
+    "floor",
+    "floor",
+    "floor",
+    "floor",
+    "floor",
+    "floor",
+    "floor",
+    "floor",
+    "floor",
+    "floor",
+    "floor",
+    "floor",
+    "counter",
+    "floor",
+    "floor",
+    "floor",
+    "floor",
+    "floor",
+    "floor",
+    "floor",
+    "floor",
+    "floor",
+    "floor",
+    "floor",
+    "floor",
+    "floor",
+    "floor",
+    "counter",
+    "counter",
+    "floor",
+    "floor",
+    "floor",
+    "floor",
+    "floor",
+    "floor",
+    "counter",
+    "counter",
+    "floor",
+    "counter",
+    "floor",
+    "floor",
+    "floor",
+    "counter",
+    "counter",
+    "floor",
+    "floor",
+    "floor",
+    "counter",
+    "floor",
+    "floor",
+    "floor",
+    "floor",
+    "floor",
+    "floor",
+    "floor",
+    "counter",
+    "counter",
+    "wall",
+    "wall",
+    "floor",
+    "floor",
+    "floor",
+    "wall",
+    "floor",
+    "floor",
+    "floor",
+    "floor",
+    "floor",
+    "floor",
+    "floor",
+    "wall",
+    "wall",
+    "wall"
+  ],
+  "stations": [
+    {
+      "kind": "crate",
+      "ingredient": "rice",
+      "id": "crate-0",
+      "tile": 18,
+      "facing": 2,
+      "kitchen": "coop"
+    },
+    {
+      "kind": "crate",
+      "ingredient": "chicken",
+      "id": "crate-1",
+      "tile": 35,
+      "facing": 2,
+      "kitchen": "coop"
+    },
+    {
+      "kind": "crate",
+      "ingredient": "cucumber",
+      "id": "crate-2",
+      "tile": 40,
+      "facing": 6,
+      "kitchen": "coop"
+    },
+    {
+      "kind": "crate",
+      "ingredient": "kway-teow",
+      "id": "crate-3",
+      "tile": 41,
+      "facing": 2,
+      "kitchen": "coop"
+    },
+    {
+      "kind": "crate",
+      "ingredient": "satay",
+      "id": "crate-4",
+      "tile": 42,
+      "facing": 2,
+      "kitchen": "coop"
+    },
+    {
+      "kind": "crate",
+      "ingredient": "laksa-broth",
+      "id": "crate-5",
+      "tile": 1,
+      "facing": 2,
+      "kitchen": "coop"
+    },
+    {
+      "kind": "crate",
+      "ingredient": "noodles",
+      "id": "crate-6",
+      "tile": 2,
+      "facing": 2,
+      "kitchen": "coop"
+    },
+    {
+      "kind": "crate",
+      "ingredient": "kopi",
+      "id": "crate-7",
+      "tile": 4,
+      "facing": 2,
+      "kitchen": "coop"
+    },
+    {
+      "kind": "chop",
+      "id": "chop-8",
+      "tile": 5,
+      "facing": 2,
+      "kitchen": "coop"
+    },
+    {
+      "kind": "chop",
+      "id": "chop-9",
+      "tile": 9,
+      "facing": 2,
+      "kitchen": "coop"
+    },
+    {
+      "kind": "chop",
+      "id": "chop-10",
+      "tile": 10,
+      "facing": 2,
+      "kitchen": "coop"
+    },
+    {
+      "kind": "rice",
+      "id": "rice-11",
+      "tile": 11,
+      "facing": 2,
+      "kitchen": "coop"
+    },
+    {
+      "kind": "wok",
+      "id": "wok-12",
+      "tile": 12,
+      "facing": 2,
+      "kitchen": "coop"
+    },
+    {
+      "kind": "grill",
+      "id": "grill-13",
+      "tile": 13,
+      "facing": 2,
+      "kitchen": "coop"
+    },
+    {
+      "kind": "pot",
+      "id": "pot-14",
+      "tile": 76,
+      "facing": 6,
+      "kitchen": "coop"
+    },
+    {
+      "kind": "drinks",
+      "id": "drinks-15",
+      "tile": 77,
+      "facing": 6,
+      "kitchen": "coop"
+    },
+    {
+      "kind": "plating",
+      "id": "plating-16",
+      "tile": 78,
+      "facing": 6,
+      "kitchen": "coop"
+    },
+    {
+      "kind": "serving",
+      "id": "serving-17",
+      "tile": 83,
+      "facing": 6,
+      "kitchen": "coop"
+    },
+    {
+      "kind": "return-counter",
+      "id": "return-counter-18",
+      "tile": 84,
+      "facing": 6,
+      "kitchen": "coop"
+    },
+    {
+      "kind": "sink",
+      "id": "sink-19",
+      "tile": 80,
+      "facing": 6,
+      "kitchen": "coop"
+    },
+    {
+      "kind": "bin",
+      "id": "bin-20",
+      "tile": 81,
+      "facing": 6,
+      "kitchen": "coop"
+    },
+    {
+      "kind": "plating",
+      "id": "plating-21",
+      "tile": 82,
+      "facing": 6,
+      "kitchen": "coop"
+    },
+    {
+      "kind": "dish-rack",
+      "container": "plate",
+      "id": "dish-rack-22",
+      "tile": 85,
+      "facing": 6,
+      "kitchen": "coop"
+    },
+    {
+      "kind": "dish-rack",
+      "container": "plate",
+      "id": "dish-rack-23",
+      "tile": 86,
+      "facing": 6,
+      "kitchen": "coop"
+    },
+    {
+      "kind": "dish-rack",
+      "container": "bowl",
+      "id": "dish-rack-24",
+      "tile": 15,
+      "facing": 0,
+      "kitchen": "coop"
+    },
+    {
+      "kind": "dish-rack",
+      "container": "cup",
+      "id": "dish-rack-25",
+      "tile": 30,
+      "facing": 0,
+      "kitchen": "coop"
+    },
+    {
+      "id": "extinguisher",
+      "kind": "extinguisher",
+      "tile": 7,
+      "facing": 2,
+      "kitchen": "coop"
+    }
+  ],
+  "spawns": [
+    {
+      "tile": 16,
+      "kitchen": "coop",
+      "facing": 6
+    },
+    {
+      "tile": 17,
+      "kitchen": "coop",
+      "facing": 6
+    },
+    {
+      "tile": 19,
+      "kitchen": "coop",
+      "facing": 6
+    },
+    {
+      "tile": 20,
+      "kitchen": "coop",
+      "facing": 6
+    },
+    {
+      "tile": 21,
+      "kitchen": "coop",
+      "facing": 6
+    },
+    {
+      "tile": 22,
+      "kitchen": "coop",
+      "facing": 6
+    },
+    {
+      "tile": 23,
+      "kitchen": "coop",
+      "facing": 6
+    },
+    {
+      "tile": 24,
+      "kitchen": "coop",
+      "facing": 6
+    }
+  ]
+}

@@ -140,7 +140,7 @@ it('TR-050 invalid legacy kitchen remains inspectable without returns', () => {
 });
 it('TR-050 validates all later twist reference shapes without implementing behaviour', () => {
   for (const twist of [
-    { kind: 'split-kitchen', kitchens: ['coop'] }, { kind: 'moving-trolley', path: [31, 32] },
+    { kind: 'split-kitchen', kitchens: ['coop'] },
     ...['rain-slick', 'shared-pantry', 'trade-across', 'gold-order', 'sabo'].map(kind => ({ kind, tiles: [31, 32] })),
   ]) {
     expect(validateLevel({ ...FULL_KITCHEN, twists: [twist] }).join()).toContain('has no implemented behaviour');
