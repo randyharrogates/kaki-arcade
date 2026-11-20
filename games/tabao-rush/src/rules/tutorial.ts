@@ -31,7 +31,7 @@ export function tutorialKitchen(state: TabaoState): TabaoState {
   return resetKitchen(state, TUTORIAL_LEVEL, 'tutorial');
 }
 function resetKitchen(state: TabaoState, level: Level, phase: 'tutorial' | 'play'): TabaoState {
-  return { phase, ...(phase === 'tutorial' && state.tutorial ? { tutorial: state.tutorial } : {}),
+  return { phase, ...(state.teamSize === undefined ? {} : { teamSize: state.teamSize }), ...(phase === 'tutorial' && state.tutorial ? { tutorial: state.tutorial } : {}),
     picks: state.picks ?? [], pickRevision: (state.pickRevision ?? 0) + (phase === 'play' ? (state.tutorial?.step ?? 0) + 2 : 1), pickSteps: state.pickSteps ?? 0,
     rng: state.rng, level, players: state.players, inventory: inventory(), nextItemId: 0,
     tick: 0, endTick: state.endTick,
@@ -56,7 +56,7 @@ export function tutorialStep(state: TabaoState, inputs: StepInputs): TabaoState 
     cooks: moveCooks(state.level, state.cooks, inputs, state.tick) });
   const done = new Set(lesson.done);
   for (const cook of next.cooks) {
-    if (inputs.disconnected.includes(cook.id)) { done.add(cook.id); continue; }
+    if (state.players.find(p => p.id === cook.id)?.bot || inputs.disconnected.includes(cook.id)) { done.add(cook.id); continue; }
     if (lesson.step === 0 && Math.floor(cook.y) * state.level.width + Math.floor(cook.x) === TUTORIAL_TARGETS[0]) done.add(cook.id);
     if (lesson.step === 1 && next.inventory.held[cook.id]?.ingredient === 'cucumber') done.add(cook.id);
     const chop = [11, 12, 13].map(tile => next.stations?.[tile]).find(station => station !== undefined && station.worker === state.players.find(p => p.id === cook.id)?.seat && station.workedAt === state.tick);
