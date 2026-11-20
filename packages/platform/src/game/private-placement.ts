@@ -90,7 +90,10 @@ export function placeController(layout:Layout,view:PrivateView | null | undefine
     const margin = [space[13], space[8], space[5]].find(m => Math.ceil(span(minimum, space[13])) <= availableAt(m)) ?? space[5];
     const available = availableAt(margin);
     const gap = [space[34], space[21], space[13]].find(g => span(desired, g) <= available) ?? space[13];
-    const size = Math.max(minimum, Math.min(desired, Math.floor((available - Math.SQRT2 * gap) / (1 + Math.SQRT2))));
+    // D-326: a browser's own bars (landscape Safari with tabs) can leave less height than the floor
+    // diamond needs; then the faces shrink to fit, never under the 55 px tap floor.
+    const fit = Math.floor((available - Math.SQRT2 * gap) / (1 + Math.SQRT2));
+    const size = Math.max(PHONE.tappable, fit < minimum ? fit : Math.min(desired, fit));
     const step = (size + gap) / Math.SQRT2;
     const extent = Math.ceil(span(size,gap));
     const left = area.width - margin - extent;
