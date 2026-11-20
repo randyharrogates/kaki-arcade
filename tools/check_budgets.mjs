@@ -170,7 +170,7 @@ export function classifiedBundleSizes(output, manifest) {
     if (['index.html', 'src/landing-route.tsx', 'src/host-route.tsx'].includes(key)) return 'shell';
     if (key === 'src/pages/legal-route.tsx') return '/privacy,/credits';
     if (key === 'src/pages/tv-help-route.tsx') return '/tv-help';
-    for (const id of Object.keys(games)) if (key.startsWith(`../../games/${id}/`)) return id;
+    for (const id of Object.keys(games)) if ([`../../games/${id}/src/index.ts`, `../../games/${id}/host/index.ts`].includes(key)) return id;
     if (key === '../../content/rabakz/src/session.ts' || key === 'virtual:rabakz-bank') return 'rabakz';
     // controller-image-declarations.ts dynamically loads this data-only Wok Kaki leaf.
     if (key.startsWith('_controller-images-') && manifest[key]?.file) return 'tabao-rush';
@@ -192,6 +192,9 @@ export function classifiedBundleSizes(output, manifest) {
       for (const imported of entry.dynamicImports ?? []) {
         const category = boundary(imported) ?? (games[owner] ? owner : undefined);
         if (!category) throw new Error(`Unclassified lazy import: ${imported}`);
+        // Registry loaders are emitted in the entry. Route closures must not hide
+        // their own game transfers behind the registry's round-only boundary.
+        if (games[category] && !games[owner] && key !== 'index.html') throw new Error(`Game lazy import from ${owner}: ${key} -> ${imported}`);
         lazy.set(imported, category);
         if (category === owner && games[owner]) visit(imported);
       }
@@ -227,7 +230,19 @@ export function classifiedBundleSizes(output, manifest) {
     for (const [roundId, round] of Object.entries(data.rounds ?? {})) {
       // Level rounds are explicitly identified by levelBackgrounds; no filename inference.
       const id = games[roundId] ? roundId : data.levelBackgrounds?.[roundId] ? 'tabao-rush' : undefined;
-      if (!id) { if (roundId === 'empty') continue; throw new Error(`Unclassified round: ${roundId}`); }
+      if (roundId === 'empty') {
+        for (const [field, value] of Object.entries(/** @type {Record<string, unknown>} */ (round))) {
+          if (field === 'music' && Array.isArray(value) && value.every(track => track === 'music-a-kopitiam')) continue;
+          if (['atlases', 'files', 'sets'].includes(field) && Array.isArray(value) && value.length === 0) continue;
+          // Generated transfer/GPU byte totals are bookkeeping, not asset declarations.
+          if (field === 'totals' && value && typeof value === 'object' && Object.entries(/** @type {Record<string, unknown>} */ (value)).every(([resolution, detail]) =>
+            ['full', 'half'].includes(resolution) && detail && typeof detail === 'object' && Object.entries(/** @type {Record<string, unknown>} */ (detail)).every(([unit, bytes]) =>
+              ['bytes', 'gpuBytes'].includes(unit) && typeof bytes === 'number' && Number.isSafeInteger(bytes) && bytes >= 0))) continue;
+          throw new Error(`Invalid empty round: ${field}`);
+        }
+        continue;
+      }
+      if (!id) throw new Error(`Unclassified round: ${roundId}`);
       const files = group(games, id);
       for (const atlasId of round.atlases ?? []) {
         const atlas = data.atlases.find(item => item.id === atlasId);

@@ -85,3 +85,39 @@ Claude under the repository workflow.
 
 No implementation requests. Claude retains independent review and integration. No app,
 asset, tracker, threshold, dependency or lockfile changes; no network, installs or commits.
+
+## Round 2 review fixes (PERF-022, PERF-023; D-338, D-339)
+
+Added regression fixtures for the larger of two menu encodings in the lobby and every
+standalone page, a chunk shared by two games, each game's atlas resolutions and music
+encodings, the Rabakz bank/session and whole photograph library, and the controller-images
+leaf. Failure cases cover unclassified rounds, missing round atlas/music, output escapes,
+the near-miss `rabakz/other.json`, and exact budget owners for synthetic overflows.
+
+Game boundaries now name the six registry entries exactly, plus the Rabakz session/bank
+and emitted controller-images leaf. Dynamic game imports declared by lobby/page closures
+fail, including both review probes and a transitive shared dependency. The entry retains
+the registry loaders emitted there by Vite. Internal game lazy imports retain their owner.
+
+The `empty` round accepts only menu music and empty asset/set lists, with generated numeric
+transfer/GPU totals treated as bookkeeping; any other declarations fail. The production
+manifest's `sets` and `totals` fields are covered by the acceptance fixture. Method text now
+states that Rabakz conservatively counts the whole photograph library and both menu music
+encodings because rounds play style A (D-314).
+
+Round 2 build transfer numbers are unchanged from the table above. No thresholds changed.
+
+### Close-out
+
+Round 2 validation: 86/86 budget tests pass; standalone TypeScript passes; ESLint on both
+changed code files passes with zero warnings. Checks run sequentially with the requested
+environment and a 900-second timeout per command. No DOM/browser tests, full verify,
+installs, network, commits or app/game changes. Final `pnpm run build` passes, including
+TypeScript, production transfer enforcement and PERF-023/024 validation of 12 atlases.
+The final budget-test rerun passes all 86 tests. Build log: `/private/tmp/F-07-round2-build.log`.
+`git diff --check` passes. Earlier build attempts exposed the generated empty-round
+bookkeeping and a type-annotation error; both are fixed in the final passing build.
+
+### Requests
+
+Claude retains independent review and integration. No implementation requests.

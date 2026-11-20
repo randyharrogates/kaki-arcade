@@ -1,6 +1,6 @@
 import { RUDE_WORDS } from '../apps/signal/src/core/codes';
 import { randomBytes } from 'node:crypto';
-import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
@@ -324,6 +324,111 @@ describe('D-338/339 deployed transfer classification (PERF-022/023)', () => {
       expect(() => classifiedBundleSizes(output, manifest)).toThrow('Unclassified lazy import: unknown');
     });
   });
+  function assetManifest(output: string, manifest: Parameters<typeof classifiedBundleSizes>[1], data: object) {
+    writeFileSync(join(output, 'manifest-test.json'), JSON.stringify(data));
+    const entry = manifest['index.html'];
+    if (!entry) throw new Error('Missing fixture entry');
+    entry.assets = [...(entry.assets ?? []).filter(file => file !== 'manifest-test.json'), 'manifest-test.json'];
+  }
+  it('charges the larger menu encoding to the lobby and every standalone page', () => {
+    fixture((output, manifest) => {
+      writeFileSync(join(output, 'menu.webm'), randomBytes(300));
+      writeFileSync(join(output, 'menu.m4a'), randomBytes(700));
+      assetManifest(output, manifest, { atlases: [], music: { 'music-a-kopitiam': { webm: { file: 'menu.webm' }, m4a: { file: 'menu.m4a' } } } });
+      const size = classifiedBundleSizes(output, manifest);
+      expect(size.menuGzip).toBe(723);
+      for (const group of [size.shell, ...Object.values(size.pages)]) {
+        const base = group.files.reduce((sum, file) => sum + gzipSync(readFileSync(join(output, file))).length, 0);
+        expect(group.gzip).toBe(base + 723);
+      }
+    });
+  });
+  it('charges a shared game-only chunk to both games and never the shell', () => {
+    fixture((output, manifest) => {
+      manifest['../../games/peek-poker/src/index.ts'] = { file: 'poker.js', imports: ['game-shared'] };
+      manifest['game-shared'] = { file: 'game-shared.js' };
+      manifest['../../games/tabao-rush/src/index.ts']?.imports?.push('game-shared');
+      writeFileSync(join(output, 'poker.js'), 'poker');
+      writeFileSync(join(output, 'game-shared.js'), 'shared round');
+      const size = classifiedBundleSizes(output, manifest);
+      expect(size.shell.files).not.toContain('game-shared.js');
+      for (const id of ['tabao-rush', 'peek-poker']) {
+        expect(size.games[id]?.files).toContain('game-shared.js');
+        expect(size.games[id]?.gzip).toBe(size.games[id]?.files.reduce((sum, file) => sum + gzipSync(readFileSync(join(output, file))).length, 0));
+      }
+    });
+  });
+  it.each(['tabao-rush', 'peek-poker', 'rabakz'])('charges both atlas resolutions and music encodings to %s', id => {
+    fixture((output, manifest) => {
+      for (const file of ['full.webp', 'half.webp', 'round.webm', 'round.m4a']) writeFileSync(join(output, file), file);
+      assetManifest(output, manifest, { atlases: [{ id: 'art', full: { file: 'full.webp' }, half: { file: 'half.webp' } }], music: { tune: { webm: { file: 'round.webm' }, m4a: { file: 'round.m4a' } } }, rounds: { [id]: { atlases: ['art'], music: ['tune'] } } });
+      const size = classifiedBundleSizes(output, manifest);
+      for (const file of ['full.webp', 'half.webp', 'round.webm', 'round.m4a']) {
+        expect(size.games[id]?.files).toContain(file);
+        expect(size.shell.files).not.toContain(file);
+        for (const other of ['tabao-rush', 'peek-poker', 'rabakz'].filter(game => game !== id)) expect(size.games[other]?.files).not.toContain(file);
+      }
+    });
+  });
+  it('charges the bank, session, controller-images leaf and whole photograph library to their games', () => {
+    fixture((output, manifest) => {
+      manifest['virtual:rabakz-bank'] = { file: 'bank.js' };
+      manifest['../../content/rabakz/src/session.ts'] = { file: 'session.js', dynamicImports: ['virtual:rabakz-bank'] };
+      manifest['_controller-images-test.js'] = { file: 'images.js' };
+      for (const file of ['bank.js', 'session.js', 'images.js', 'one.jpg', 'two.jpg']) writeFileSync(join(output, file), file);
+      mkdirSync(join(output, 'assets'));
+      writeFileSync(join(output, 'assets/rabakz-pictures.json'), JSON.stringify({ pictures: ['one.jpg', 'two.jpg'].map(file => ({ file, bytes: Buffer.byteLength(file) })) }));
+      const size = classifiedBundleSizes(output, manifest);
+      expect(size.games.rabakz?.files.sort()).toEqual(['bank.js', 'session.js', 'assets/rabakz-pictures.json', 'one.jpg', 'two.jpg'].sort());
+      expect(size.games['tabao-rush']?.files).toContain('images.js');
+      for (const file of ['bank.js', 'session.js', 'images.js', 'one.jpg', 'two.jpg']) expect(size.shell.files).not.toContain(file);
+    });
+  });
+  it.each([
+    [{ unknown: {} }, 'Unclassified round: unknown'],
+    [{ rabakz: { atlases: ['missing'] } }, 'Missing round atlas: missing'],
+    [{ rabakz: { music: ['missing'] } }, 'Missing round music: missing'],
+    [{ rabakz: { files: [{ file: '../escape.json' }] } }, 'Bundle file outside output: ../escape.json'],
+  ])('rejects invalid round declarations %j', (rounds, message) => {
+    fixture((output, manifest) => {
+      assetManifest(output, manifest, { atlases: [], rounds });
+      expect(() => classifiedBundleSizes(output, manifest)).toThrow(message);
+    });
+  });
+  it.each(['atlases', 'files', 'sets', 'totals', 'stationAnchors', 'collisionMap', 'unexpected', 'music'])('rejects non-menu content in empty round: %s', field => {
+    fixture((output, manifest) => {
+      assetManifest(output, manifest, { atlases: [], rounds: { empty: { [field]: ['other'] } } });
+      expect(() => classifiedBundleSizes(output, manifest)).toThrow(`Invalid empty round: ${field}`);
+    });
+  });
+  it('accepts an empty round containing only menu music', () => {
+    fixture((output, manifest) => {
+      assetManifest(output, manifest, { atlases: [], rounds: { empty: { atlases: [], files: [], sets: [], totals: { full: { bytes: 10, gpuBytes: 0 }, half: { bytes: 10, gpuBytes: 0 } }, music: ['music-a-kopitiam'] } } });
+      expect(() => classifiedBundleSizes(output, manifest)).not.toThrow();
+    });
+  });
+  it.each([
+    ['src/host-route.tsx', '../../games/peek-poker/src/lobby-art.ts', 'Unclassified lazy import'],
+    ['src/host-route.tsx', '../../games/peek-poker/src/index.ts', 'Game lazy import from shell'],
+    ['src/pages/legal-route.tsx', 'virtual:rabakz-bank', 'Game lazy import from /privacy'],
+    ['shared', '../../games/peek-poker/src/index.ts', 'Game lazy import from shell'],
+  ])('rejects route-owned game loaders: %s -> %s', (route, root, message) => {
+    fixture((output, manifest) => {
+      manifest[root] = { file: 'unexpected.js' };
+      writeFileSync(join(output, 'unexpected.js'), 'unexpected');
+      const entry = manifest[route];
+      if (!entry) throw new Error('Missing fixture entry');
+      entry.dynamicImports = [root];
+      expect(() => classifiedBundleSizes(output, manifest)).toThrow(message);
+    });
+  });
+  it('rejects the near-miss on-demand path', () => {
+    fixture((output, manifest) => {
+      mkdirSync(join(output, 'rabakz'));
+      writeFileSync(join(output, 'rabakz/other.json'), '{}');
+      expect(() => classifiedBundleSizes(output, manifest)).toThrow('Unclassified deployed file: rabakz/other.json');
+    });
+  });
   it.each(['stationAnchors', 'collisionMap'])('counts deployed level %s data only when present', field => {
     fixture((output, manifest) => {
       writeFileSync(join(output, 'manifest-test.json'), JSON.stringify({ atlases: [], levelBackgrounds: { level: { [field]: 'anchors.json' } } }));
@@ -349,13 +454,13 @@ describe('D-338/339 deployed transfer classification (PERF-022/023)', () => {
       group.gzip = budget;
       expect(() => { enforceClassifiedBudgets(size); }).not.toThrow();
       group.gzip++;
-      expect(() => { enforceClassifiedBudgets(size); }).toThrow(owner === 'shell' ? 'PERF-022 host' : owner);
+      expect(() => { enforceClassifiedBudgets(size); }).toThrow(owner === 'shell' ? 'PERF-022 host' : `${owner.startsWith('/') ? 'PERF-022' : 'PERF-023'} ${owner}`);
     });
   });
   it.each(['entry.js', 'legal.js', 'game.js'])('fails with actual over-threshold gzip fixture %s', file => {
     fixture((output, manifest) => {
       writeFileSync(join(output, file), randomBytes(file === 'game.js' ? 8_000_000 : 1_500_000));
-      expect(() => { enforceClassifiedBudgets(classifiedBundleSizes(output, manifest)); }).toThrow(/PERF-02[23]/);
+      expect(() => { enforceClassifiedBudgets(classifiedBundleSizes(output, manifest)); }).toThrow(file === 'game.js' ? 'PERF-023 tabao-rush' : file === 'legal.js' ? 'PERF-022 /privacy' : 'PERF-022 host');
     });
   });
 });

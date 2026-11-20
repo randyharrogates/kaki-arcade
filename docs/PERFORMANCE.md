@@ -115,7 +115,8 @@ Stated on the help page (REL-003):
   resolutions and music encodings and all declared levels for a game. Wok Kaki includes
   level backgrounds and manifest-named station anchors/collision data whenever deployed;
   absent optional data files are not counted. Rabakz includes its question-bank chunks and
-  the photograph manifest and photographs for a match under RZ-020. Shared game-only
+  the photograph manifest and the whole photograph library under RZ-020 (a conservative
+  count), plus both menu-music encodings because its rounds play style A (D-314). Shared game-only
   chunks count in each game that needs them. Every emitted JS/CSS chunk and public file
   must belong to a measured closure/round, except the exact on-demand credits download
   `/rabakz/questions.json`; unknown files and lazy imports fail by name. PERF-020's
