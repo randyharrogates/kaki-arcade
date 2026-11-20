@@ -2,6 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { createBots, createMatch, replayMatch } from '@kaki/platform/harness';
 import type { MatchRecording, PlayerScript } from '@kaki/platform/harness';
+import { BUTTON } from '@kaki/platform';
 import { ROUND_STEPS } from './index';
 import { tabaoRush } from './rules/playing.fixture';
 import type { TabaoState } from './index';
@@ -48,22 +49,23 @@ describe('Wok Kaki through the harness', { timeout: 60_000 }, () => {  // Whole 
     expect(replayMatch(tabaoRush, roundTrip(match.recording())).matches).toBe(true);
   });
 
-  it.each([1, 8])('seeded bots play the round at %i players and use the four enabled faces', (players) => {
-    // All four faces are live; bots leave optional motion unused.
+  it.each([1, 8])('seeded bots play the round at %i players and use only the four faces and shake', (players) => {
+    // Every drawn face and the declared motion input must occur; no other bit may reach the game.
+    const allowed = 0b11110000 | (1 << BUTTON.SHAKE);
     let live = 0;
     const guarded = { ...tabaoRush, step: (...args: Parameters<typeof tabaoRush.step>) => {
       for (const frame of args[1].frames.values()) {
-        expect(frame.held & ~0b11110000).toBe(0);
-        live |= frame.held & 0b11110000;
+        expect((frame.held | frame.pressed | frame.released) & ~allowed).toBe(0);
+        live |= frame.held | frame.pressed;
       }
       return tabaoRush.step(...args);
     } };
     const match = createMatch(guarded, { seed: 42, players });
-    const bots = createBots(match, { seed: 11, weights: { shake: 0 } });
+    const bots = createBots(match, { seed: 11 });
     bots.step(ROUND_STEPS);
     expect(match.isOver).toBe(true);
     for (const c of match.state.cooks) expect(Number.isFinite(c.x + c.y)).toBe(true);
-    expect(live).toBe(0b11110000);
+    expect(live).toBe(allowed);
     expect(replayMatch(tabaoRush, roundTrip(match.recording())).matches).toBe(true);
   });
 

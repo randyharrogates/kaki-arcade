@@ -1,4 +1,26 @@
-# T-08b round 1c — automated evidence
+# T-08b — automated evidence
+
+## Round 2
+
+Geometry and before/after boxes are recorded in the slice note. Harness bots now
+include shakes and retain replay and undrawn-input guards (held/pressed/released
+permit only four faces plus shake; all allowed inputs occur).
+
+Each check runs alone with a 900-second cap, `VITEST_MAX_WORKERS=2` and
+`PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false`; `**/*.dom.test.ts` excluded.
+
+- Vitest game/platform scope: passed, 106 files, 1,683 tests passed, one existing
+  skip; 371.52 seconds. The conservation file passed in this broad run.
+- TypeScript build: passed.
+- ESLint on the three changed TypeScript files: passed with zero warnings.
+- Design lint: passed, 658 files scanned.
+
+Round 2 logs: `/tmp/T-08b-round2-{tests,tsc,eslint,design}.log`. No DOM/browser
+checks, installs, commits or network access. Default-weight `pnpm perf` headless
+Wok Kaki runs include shakes; perf was not rerun in this round. Only the wok
+qualifies (there is no pan station); OQ-066 leaves shake equal to one Circle tap.
+
+## Round 1c (historical)
 
 Requirements: TR-020, CTRL-003, CTRL-007. All commands ran serially with a 900-second
 limit, VITEST_MAX_WORKERS=2 and PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false.

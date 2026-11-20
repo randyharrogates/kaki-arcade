@@ -48,15 +48,37 @@ describe('TR-020 phone controls', () => {
     expect(realGame.privateView(pick,player.id)).toBeNull();
     expect(realGame.privateView({ ...pick,phase:'play' },'unknown')).toBeNull();
   });
-  it('TR-020 CTRL-007 shake keeps every existing controller box unchanged', () => {
+  it('TR-020 CTRL-007 D-340 shake fits below the kit status row', () => {
     const layout = tabaoRush.controllerLayout(initial(), player.id);
     expect(layout.controls).toContainEqual({ kind: 'shake', id: 'wok-toss', button: 'face-right' });
     expect(checkLayout(layout)).toEqual([]);
-    const baseline = { ...layout, controls: layout.controls.filter(c => c.kind !== 'shake') };
     for (const [width, height] of [[844, 390], [390, 844]] as const) {
-      const viewport = { width, height }, area = { width, height: height - 68 };
-      expect(placeController(layout, null, area, true, {}, viewport))
-        .toEqual(placeController(baseline, null, area, true, {}, viewport));
+      const statusHeight = 21;
+      const area = { width, height: height - 68 - statusHeight };
+      const placed = placeController(layout, null, area, true, {}, { width, height });
+      expect(placed.fits).toBe(true);
+      expect(placed.parts).toHaveLength(5);
+      const boxes = placed.parts.map(p => ({ ...p, top: p.top + statusHeight }));
+      for (const [i, box] of boxes.entries()) {
+        const floor = width >= 844 ? 110 : 89;
+        expect(box.width).toBeGreaterThanOrEqual(floor);
+        expect(box.height).toBeGreaterThanOrEqual(floor);
+        expect(box.left).toBeGreaterThanOrEqual(0);
+        expect(box.top).toBeGreaterThanOrEqual(statusHeight);
+        expect(box.left + box.width).toBeLessThanOrEqual(width);
+        expect(box.top + box.height).toBeLessThanOrEqual(height - 68);
+        for (const other of boxes.slice(i + 1)) {
+          // Face targets are circles; their transparent bounding-box corners may overlap.
+          if (box.control.kind === 'button' && other.control.kind === 'button') {
+            expect(Math.hypot(box.left + box.width / 2 - other.left - other.width / 2,
+              box.top + box.height / 2 - other.top - other.height / 2))
+              .toBeGreaterThanOrEqual((box.width + other.width) / 2);
+          } else {
+            expect(box.left < other.left + other.width && other.left < box.left + box.width &&
+              box.top < other.top + other.height && other.top < box.top + box.height).toBe(false);
+          }
+        }
+      }
     }
   });
   it('each face maps to its rule action; Cross and Triangle use press edges', () => {
