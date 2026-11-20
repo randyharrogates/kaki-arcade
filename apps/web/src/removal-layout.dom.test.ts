@@ -21,7 +21,11 @@ it('PLAT-011 scrolls eight touch-sized leader rows and fits the column confirmat
         export const phoneView = () => view;
         export const phoneController = () => null;
         export const offersTeamChoice = () => false;
-        export const createPhone = (_deps, _code, present) => { present(view); return {stop(){},removePlayer(seat){document.body.dataset.removed=String(seat); view.players=view.players.filter(player=>player.seat!==seat); present({...view});}}; };`;
+        export const createPhone = (_deps, _code, present) => { present(view);
+        window.longName = () => { view.name='龍龍龍龍龍龍龍龍龍龍龍龍'; present({...view}); };
+        window.settingsView = (open) => { view.settings = open ? {kind:'console-settings',screen:'settings',selected:0,detail:'Auto',music:55,effects:70} : null; present({...view}); };
+        window.watcherView = (leader) => { view.leader = leader; present({...view}); };
+        return {stop(){},changeName(){view.renaming=true;view.state='rename';present({...view});},consoleSettings(action){ document.body.dataset.command=action; },removePlayer(seat){document.body.dataset.removed=String(seat); view.players=view.players.filter(player=>player.seat!==seat); present({...view});}}; };`;
     },
   }], build: { write: false, minify: false, lib: { entry: fixture, formats: ['es'] }, rolldownOptions: { output: { codeSplitting: false } } } });
   const output = Array.isArray(bundle) ? bundle[0] : bundle;
@@ -41,15 +45,88 @@ it('PLAT-011 scrolls eight touch-sized leader rows and fits the column confirmat
       await page.addStyleTag({ content: await readFile(fileURLToPath(new URL(path, import.meta.url)), 'utf8') });
     }
     await page.addScriptTag({ type: 'module', content: chunk.code });
+    for (const [width, height] of [[667, 375], [844, 390], [932, 430], [390, 844], [375, 667], [430, 932]] as const) {
+      await page.setViewportSize({ width, height });
+      if (width === 667) {
+        await page.evaluate('window.longName()');
+        await expect.poll(() => page.locator('.phone-id strong').textContent()).toBe('龍龍龍龍龍龍龍龍龍龍龍龍');
+      }
+      const actions = page.getByRole('button', {name:'Settings',exact:true});
+      await actions.waitFor();
+      // Measure the settled layout, not a crossfade that still holds the old layer.
+      await page.waitForFunction(() => !document.querySelector('.phone-page > .overlap > .outgoing'));
+      const pick = await page.getByRole('button', {name:'Pick a game',exact:true}).boundingBox();
+      const settings = await actions.boundingBox();
+      expect(pick && settings && Math.abs(pick.y - settings.y) < 1 && pick.height >= 55 && settings.height >= 55).toBe(true);
+      expect(await page.locator('.phone-id button, .incoming .phone-lobby-actions button, .incoming .phone-message button, .incoming .phone-status h2, .incoming .phone-leader').evaluateAll(nodes => nodes.every(el => {
+        el.scrollIntoView({block:'nearest',inline:'nearest'});
+        const r = el.getBoundingClientRect();
+        for (let parent = el.parentElement; parent; parent = parent.parentElement) {
+          const style = getComputedStyle(parent), box = parent.getBoundingClientRect();
+          if (['hidden', 'clip', 'auto', 'scroll'].includes(style.overflowY) && (r.top < box.top || r.bottom > box.bottom)) return false;
+          if (['hidden', 'clip', 'auto', 'scroll'].includes(style.overflowX) && (r.left < box.left || r.right > box.right)) return false;
+        }
+        return r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight;
+      }))).toBe(true);
+      await actions.click();
+      expect(await page.locator('body').getAttribute('data-command')).toBe('open');
+      // A command alone does not switch the phone; the TV confirmation does.
+      expect(await page.getByRole('region', {name:'TV Settings',exact:true}).count()).toBe(0);
+      await page.evaluate('window.settingsView(true)');
+      const remote = page.getByRole('region', {name:'TV Settings',exact:true});
+      await remote.waitFor();
+      expect(await page.locator('.phone-page').evaluate(el => {
+        for (const animation of el.getAnimations({subtree:true})) { animation.pause(); animation.currentTime = Number(animation.effect?.getTiming().duration) / 2; }
+        return !!el.querySelector('.outgoing .phone-lobby') && el.scrollHeight <= el.clientHeight + 1;
+      })).toBe(true);
+
+      expect(await remote.locator('output').textContent()).toBe('Auto');
+      expect(await remote.locator('button').evaluateAll(nodes => nodes.every(el => {
+        const r = el.getBoundingClientRect();
+        for (let parent = el.parentElement; parent; parent = parent.parentElement) {
+          const style = getComputedStyle(parent), box = parent.getBoundingClientRect();
+          if (['hidden', 'clip', 'auto', 'scroll'].includes(style.overflowY) && (r.top < box.top || r.bottom > box.bottom)) return false;
+          if (['hidden', 'clip', 'auto', 'scroll'].includes(style.overflowX) && (r.left < box.left || r.right > box.right)) return false;
+        }
+        return r.width >= 55 && r.height >= 55 && r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight && el.scrollWidth <= el.clientWidth + 1 && el.scrollHeight <= el.clientHeight + 1;
+      }))).toBe(true);
+      expect(await remote.evaluate(el => {
+        const r = el.getBoundingClientRect();
+        return r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight && el.scrollWidth <= el.clientWidth + 1 && el.scrollHeight <= el.clientHeight + 1;
+      })).toBe(true);
+      await page.locator('.phone-page').evaluate(el => { for (const animation of el.getAnimations({subtree:true})) animation.finish(); });
+      for (const [name, command] of [['↑ Previous', 'previous'], ['↓ Next', 'next'], ['Decrease', 'lower'], ['Increase', 'raise'], ['Back', 'close']] as const) {
+        await remote.getByRole('button', {name,exact:true}).click();
+        expect(await page.locator('body').getAttribute('data-command')).toBe(command);
+      }
+      await page.evaluate('window.settingsView(false)');
+      // Freeze at the close midpoint while both layers still draw.
+      expect(await page.locator('.phone-page > .overlap').evaluate(el => {
+        for (const animation of el.getAnimations({subtree:true})) { animation.pause(); animation.currentTime = Number(animation.effect?.getTiming().duration) / 2; }
+        const remote = el.querySelector('.outgoing .phone-settings');
+        const page = el.closest('.phone-page');
+        return !!remote && !!el.querySelector('.incoming .phone-lobby') && !!page && page.scrollHeight <= page.clientHeight + 1 && getComputedStyle(remote).display !== 'none';
+      })).toBe(true);
+      expect(await page.locator('.incoming .phone-lobby-actions button').evaluateAll(nodes => nodes.every(el => el.getBoundingClientRect().bottom <= innerHeight))).toBe(true);
+      await page.locator('.phone-page > .overlap').evaluate(el => { for (const animation of el.getAnimations({subtree:true})) animation.finish(); });
+
+      await actions.waitFor();
+      await page.evaluate('window.watcherView(false)');
+      expect(await page.getByRole('button', {name:'Settings',exact:true}).count()).toBe(0);
+      expect(await page.getByRole('button', {name:'Pick a game',exact:true}).count()).toBe(0);
+      await page.evaluate('window.watcherView(true)');
+    }
     for (const [width, height] of [[667, 375], [844, 390], [932, 430]] as const) {
       await page.setViewportSize({ width, height });
       await page.getByRole('button', {name:'Pick a game',exact:true}).waitFor();
+      await page.waitForFunction(() => !document.querySelector('.phone-page > .overlap > .outgoing'));
       expect(await page.getByRole('listitem').count()).toBe(8);
       expect(await page.getByRole('button', {name:'Remove Fern',exact:true}).count()).toBe(0);
       const fits = () => page.locator('.phone-page, .phone-id, .phone-lobby, .phone-message, .phone-status, .phone-player-column, .phone-player-confirm, .phone-page button:not(.phone-players button):not([hidden]), .phone-status h2, .phone-status p').evaluateAll(nodes => nodes.flatMap(el => {
         if (el.closest('ol[aria-hidden="true"]')) return [];
+        el.scrollIntoView({block:'nearest',inline:'nearest'});
         const r = el.getBoundingClientRect();
-        return r.width > 0 && r.height > 0 && r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight && el.scrollWidth <= el.clientWidth + 1 && el.scrollHeight <= el.clientHeight + 1
+        return r.width > 0 && r.height > 0 && r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight && el.scrollWidth <= el.clientWidth + 1 && (getComputedStyle(el).overflowY === 'auto' || el.scrollHeight <= el.clientHeight + 1)
           ? [] : [el.getAttribute('class') ?? el.tagName];
       }));
       expect(await fits()).toEqual([]);
@@ -94,6 +171,7 @@ it('PLAT-011 scrolls eight touch-sized leader rows and fits the column confirmat
       })).toBe(true);
       await confirm.getByRole('button',{name:'Cancel',exact:true}).click();
       await expect.poll(() => confirm.count()).toBe(0);
+      expect(await page.locator('.phone-player-column').boundingBox()).toEqual(columnBounds);
       expect(await page.getByRole('button', {name:'Remove Cloud',exact:true}).evaluate(el => el === document.activeElement)).toBe(true);
       await page.getByRole('button',{name:'Remove Moss',exact:true}).focus();
       await page.keyboard.press('Enter');
@@ -119,5 +197,13 @@ it('PLAT-011 scrolls eight touch-sized leader rows and fits the column confirmat
     }
     expect(await page.getByRole('listitem').count()).toBe(1);
     expect(await page.locator('.phone-player-own').evaluate(el => el === document.activeElement)).toBe(true);
+    await page.getByRole('button',{name:'Change name',exact:true}).click();
+    await page.locator('.incoming #rename').fill('Draft name');
+    await page.evaluate('window.settingsView(true)');
+    await page.getByRole('region',{name:'TV Settings',exact:true}).waitFor();
+    await page.getByRole('button',{name:'Back',exact:true}).click();
+    expect(await page.locator('body').getAttribute('data-command')).toBe('close');
+    await page.evaluate('window.settingsView(false)');
+    await expect.poll(()=>page.locator('.incoming #rename').inputValue()).toBe('Draft name');
   } finally { await browser.close(); }
 }, 120000);

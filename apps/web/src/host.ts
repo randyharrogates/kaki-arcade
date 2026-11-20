@@ -1,4 +1,6 @@
 import { rotateMusic } from '@kaki/platform';
+import type { PhoneSettings } from './phone-settings';
+import type { SettingsAction } from './host-settings';
 import type { SessionStartOptions } from './session-adapter';
 import { firstInRoom } from './first-in-room';
 import { CLOSED_ROOM_REASON } from './team-setup';
@@ -40,6 +42,7 @@ export interface HostDependencies {
   dial(credentials: HostCredentials | undefined, callbacks: DialCallbacks,
     registerStop: (stop: () => void) => void): Promise<HostLink & { reopened: boolean }>;
   session?: { localPeer?(id: string, peer: SessionPeer): void; command?(action: 'pause' | 'resume' | 'quit', id: string): void; continueResults?(): void; setup?(gameId: string, teams: boolean, firstInRoom?: boolean): Promise<PreparedSetup>; start(gameId: string, room: RoomState, settings?: object, options?: SessionStartOptions): Promise<unknown>; allowsRunningJoin?(teams: boolean): boolean; prefetch?(gameId: string): Promise<unknown>; updateRoom?(room: RoomState): void; stop?(): void; control?(id: string, message: unknown): void; dropped?(id: string): void };
+  consoleSettings?: (action: SettingsAction) => void;
   online?: { subscribe(callback: () => void): () => void };
   lifecycle?: { subscribe(callback: (event?: 'pageshow' | 'pagehide' | 'hidden') => void): () => void };
 }
@@ -208,6 +211,13 @@ export function createHost(deps: HostDependencies, changed: (input: Omit<LobbyIn
     if (!data || typeof data !== 'object' || Array.isArray(data)) return;
     const actor = roomAdapter.room.players.find(p => p.connectionId === id && p.disconnectedAt === null);
     if (!actor) return;
+    if (typeof data.control === 'string' && data.control.startsWith('console-settings-')) {
+      if (roomAdapter.room.phase !== 'lobby' || picker.screen !== 'lobby' || actor.seat !== roomAdapter.room.leader) return;
+      const action = data.control.slice('console-settings-'.length);
+      if (action === 'open' && ['creating', 'restoring', 'closed-room'].includes(pairing)) return;
+      if (action === 'open' || action === 'close' || action === 'next' || action === 'previous' || action === 'raise' || action === 'lower') deps.consoleSettings?.(action);
+      return;
+    }
     if (data.control === 'console-pause' && roomAdapter.room.phase === 'playing') deps.session?.command?.('pause', `seat-${String(actor.seat)}`);
     if (data.control === 'console-resume' && roomAdapter.room.phase === 'paused' && actor.seat === roomAdapter.room.leader) deps.session?.command?.('resume', `seat-${String(actor.seat)}`);
     if (data.control === 'console-quit' && roomAdapter.room.phase === 'paused' && actor.seat === roomAdapter.room.leader) deps.session?.command?.('quit', `seat-${String(actor.seat)}`);
@@ -469,6 +479,12 @@ export function createHost(deps: HostDependencies, changed: (input: Omit<LobbyIn
   function returnToPicker(): void { if (roomAdapter?.room.phase !== 'results') return; loadAttempt++; deps.session?.stop?.(); discardTeams(); roomAdapter.host({ type: 'phase', phase: 'lobby', allowRunningJoin: false }); picker = { ...picker, screen: pairing === 'closed-room' ? 'lobby' : 'picker', revision: picker.revision + 1 }; sendPicker(); publish(); }
   return {
     start, playAgain, continueResults,
+    settingsView(value: PhoneSettings): void {
+      if (roomAdapter?.room.phase !== 'lobby' || picker.screen !== 'lobby') return;
+      const leaderSeat = roomAdapter.room.leader;
+      const leader = roomAdapter.room.players.find(p => p.seat === leaderSeat && p.disconnectedAt === null);
+      if (leader) peers.get(leader.connectionId)?.sendHost({ v: 1, t: 'view', rev: 0, view: { ...value } });
+    },
     joinLocal(peer: ReconnectHostPeer & SessionPeer): boolean {
       if (!roomAdapter || pairing !== 'ready' || roomAdapter.room.phase !== 'lobby') return false;
       if (roomAdapter.room.players.some(p => p.connectionId === LOCAL_CONNECTION)) return true;

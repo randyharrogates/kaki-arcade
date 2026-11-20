@@ -62,7 +62,8 @@ it('PLAT-022 CTRL-005 measures lobby, picker and Results on rotation and page mo
         await page.evaluate(() => window.visualViewport?.dispatchEvent(new Event('resize')));
         await expect.poll(() => page.locator('.phone-page').evaluate(node => ({
           height: node.getBoundingClientRect().height,
-          inlineHeight: (node as HTMLElement).style.height,
+          // C-13b: the page height is CSS (100dvh) capped by the visual viewport, which script tracks.
+          inlineHeight: (node as HTMLElement).style.getPropertyValue('--phone-visual-height'),
           viewport: window.visualViewport?.height ?? innerHeight,
         })), { message: `${screen} ${String(width)} × ${String(height)}` }).toEqual({ height, inlineHeight: `${String(height)}px`, viewport: height });
       }
@@ -83,7 +84,7 @@ it('PLAT-022 CTRL-005 measures lobby, picker and Results on rotation and page mo
       await page.waitForSelector(screen === 'results' ? '.phone-results' : '.phone-lobby');
       await expect.poll(() => page.locator('.phone-page').evaluate(node => ({
         height: node.getBoundingClientRect().height,
-        inlineHeight: (node as HTMLElement).style.height,
+        inlineHeight: (node as HTMLElement).style.getPropertyValue('--phone-visual-height'),
       })), { message: `rejoin → rotate → ${screen}` }).toEqual({ height: 844, inlineHeight: '844px' });
     }
     // Real phoneController selector and GameController mount/unmount; only
@@ -101,6 +102,6 @@ it('PLAT-022 CTRL-005 measures lobby, picker and Results on rotation and page mo
     await page.evaluate(() => { (Reflect.get(window, 'unmountPhone') as () => void)(); });
     await page.setViewportSize({ width: 390, height: 844 });
     await page.evaluate(() => { (Reflect.get(window, 'mountPhone') as () => void)(); });
-    await expect.poll(() => page.locator('.phone-page').evaluate(node => (node as HTMLElement).style.height)).toBe('844px');
+    await expect.poll(() => page.locator('.phone-page').evaluate(node => (node as HTMLElement).style.getPropertyValue('--phone-visual-height'))).toBe('844px');
   } finally { await browser.close(); }
 }, 120000);

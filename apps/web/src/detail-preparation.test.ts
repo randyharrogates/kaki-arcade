@@ -1,7 +1,9 @@
 import { describe, expect, it, vi, afterEach } from 'vitest';
 import { decideDetail } from '@kaki/platform';
-import { chooseDetail, detailKey, setDetailSetting, prepareDetail, sampleScene } from './detail-preparation';
+import { chooseDetail as chooseWithProbe, detailKey, setDetailSetting, prepareDetail, sampleScene } from './detail-preparation';
 import type { DetailStorage } from './detail-preparation';
+const idle60 = { median: 1000 / 60, refreshRate: 60 };
+const chooseDetail: typeof chooseWithProbe = (id, mode, storage, measure, env, signal, idle = idle60) => chooseWithProbe(id, mode, storage, measure, env, signal, idle);
 function memory(): DetailStorage {
   const data = new Map<string, string>();
   return { get length() { return data.size; }, key: index => [...data.keys()][index] ?? null,
@@ -31,14 +33,18 @@ describe('PERF-002 Start detail', () => {
     globals();
     const storage = memory(); let calls = 0;
     const measure = () => { calls++; return Promise.resolve('lower' as const); };
+    storage.setItem('kaki.host-device.platform.detail-benchmark-one-v2', 'old');
     expect(await chooseDetail('one', 'auto', storage, measure)).toBe('lower');
+    expect(storage.getItem('kaki.host-device.platform.detail-benchmark-one-v2')).toBeNull();
     expect(await chooseDetail('one', 'auto', storage, measure)).toBe('lower');
     await chooseDetail('two', 'auto', storage, measure); expect(calls).toBe(2);
     setDetailSetting(storage, 'auto'); expect(storage.getItem(detailKey('one'))).toBeNull();
     await chooseDetail('one', 'auto', storage, measure); expect(calls).toBe(3);
   });
   it('PERF-023 waits for half resources on cached lower before returning', async () => {
-    globals();
+    globals(); vi.useFakeTimers();
+    vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) => setTimeout(() => { callback(Date.now()); }, 16));
+    vi.stubGlobal('cancelAnimationFrame', clearTimeout);
     const storage = memory(); await chooseDetail('one', 'auto', storage, () => Promise.resolve('lower'));
     let release = () => { /* Replaced by gate. */ }; let ready = false;
     const loaded: string[] = [];
@@ -47,7 +53,7 @@ describe('PERF-002 Start detail', () => {
       benchmarkScene: () => { throw Error('cached scene must not run'); },
       async loadBenchmarkAssets(detail) { loaded.push(detail); await gate; return {}; },
     }, storage).then(mode => { ready = true; return mode; });
-    await Promise.resolve(); await Promise.resolve();
+    await vi.advanceTimersByTimeAsync(1000);
     expect(loaded).toEqual(['half']); expect(ready).toBe(false);
     release(); expect(await pending).toBe('lower');
   });
@@ -121,4 +127,17 @@ it('PERF-002 a zero interval returns Full without caching an invalid sample', as
   expect(result).toMatchObject({ mode: 'lower', valid: false });
   expect(await chooseDetail('one', 'auto', storage, () => Promise.resolve(result), env)).toBe('full');
   expect(storage.length).toBe(0);
+});
+
+it('PERF-002 Auto invalidates per-game cache on a changed refresh probe and never caches an invalid probe', async () => {
+  const storage = memory();
+  const measure = vi.fn(() => Promise.resolve(decideDetail({ frameTimes: [33, 33, 33], hidden: false })));
+  expect(await chooseDetail('one', 'auto', storage, measure, env, undefined, null)).toBe('full');
+  expect(storage.length).toBe(0); expect(measure).not.toHaveBeenCalled();
+  expect(await chooseDetail('one', 'auto', storage, measure, env)).toBe('lower');
+  expect(await chooseDetail('one', 'auto', storage, measure, env)).toBe('lower');
+  expect(measure).toHaveBeenCalledTimes(1);
+  await chooseDetail('one', 'auto', storage, measure, env, undefined, { median: 1000 / 120, refreshRate: 120 });
+  expect(measure).toHaveBeenCalledTimes(2);
+  expect(JSON.parse(storage.getItem('kaki.host-device.platform.settings') ?? '{}') as unknown).toMatchObject({ data: { measurement: { refreshRate: 120, mode: 'lower' } } });
 });

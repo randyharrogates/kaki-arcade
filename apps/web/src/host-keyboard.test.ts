@@ -71,16 +71,18 @@ import type { RoomState } from '@kaki/platform';
 
 function keyboardFixture() {
   let phase: RoomState['phase'] = 'playing';
+  let picker = 'lobby';
   let active: HTMLElement | null = null;
   let nodes: HTMLElement[] = [];
   const commands: string[] = [];
   const keyboard = hostKeyboard({
-    state: () => ({ phase, teams: false, localSeat: true }), controls: () => nodes, active: () => active,
+    state: () => ({ phase, picker, teams: false, localSeat: true }), controls: () => nodes, active: () => active,
     join() { /* fixture */ }, leave() { /* fixture */ },
     command(action) { commands.push(action); if (action === 'pause') phase = 'paused'; },
   });
   return {
     keyboard, commands,
+    picker(value: string) { picker = value; },
     phase(value: RoomState['phase']) { phase = value; },
     render(labels: string[]) {
       active = null; // Removing the focused DOM node returns focus to the document.
@@ -157,6 +159,26 @@ it('PLAT-024 restores a replaced control by label before the next arrow', () => 
   }
   f.key('ArrowRight');
   expect(f.focused()).toBe('Start');
+});
+
+it('PLAT-024 picker-to-lobby clears old control focus so Enter picks a game', () => {
+  const f = keyboardFixture();
+  f.phase('lobby');
+  f.render(['Remove']);
+  f.focus('Remove');
+  f.picker('picker'); f.render(['Select']);
+  f.picker('lobby'); f.render(['Remove']);
+  expect(f.focused()).toBeUndefined();
+  f.key('Enter');
+  expect(f.commands).toEqual(['open']);
+});
+
+it('PLAT-024 lobby updates restore a replaced Remove control by label', () => {
+  const f = keyboardFixture();
+  f.phase('lobby'); f.render(['Remove']); f.focus('Remove');
+  f.render(['Remove']);
+  expect(f.focused()).toBe('Remove');
+  expect(f.focusedIsCurrent()).toBe(true);
 });
 
 it('PLAT-024 remembers explicit focus before replacement and preserves a user-selected control', () => {
@@ -380,4 +402,38 @@ it.each(['clear', 'hidden'] as const)('CTRL-009 %s drops a latched Space tap', r
   if (reset === 'clear') keyboard.clear();
   else keyboard.visibility(true);
   expect(keyboard.sample().has('Space')).toBe(false);
+});
+
+it('CTRL-009 PLAT-006 Escape closes Settings from body focus; unavailable S is untouched', () => {
+  let open = true;
+  const close = vi.fn(), settings = vi.fn();
+  const keyboard = hostKeyboard({ state: () => ({ phase: 'lobby', teams: false, picker: 'lobby' }), settingsOpen: () => open, settingsClose: close, settingsAvailable: () => false, settings, controls: () => [], active: () => null, join() { /* Fixture. */ }, leave() { /* Fixture. */ }, command() { /* Fixture. */ } });
+  const preventDefault = vi.fn();
+  keyboard.key({ type: 'keydown', key: 'Escape', code: 'Escape', preventDefault } as unknown as KeyboardEvent);
+  expect(close).toHaveBeenCalledOnce(); expect(preventDefault).toHaveBeenCalledOnce();
+  open = false; preventDefault.mockClear();
+  keyboard.key({ type: 'keydown', key: 's', code: 'KeyS', preventDefault } as unknown as KeyboardEvent);
+  expect(settings).not.toHaveBeenCalled(); expect(preventDefault).not.toHaveBeenCalled();
+});
+
+it('CTRL-009 results Escape, Enter and pad B survive an earlier Settings session and stale open state', () => {
+  let phase: RoomState['phase'] = 'lobby';
+  let open = false;
+  const close = vi.fn(() => { open = false; });
+  const keyboard = hostKeyboard({ state: () => ({ phase, teams: false, picker: phase === 'lobby' ? 'lobby' : 'start' }), settingsOpen: () => open, settings: () => { open = true; }, settingsClose: close, controls: () => [], active: () => null, join() { /* Fixture. */ }, leave() { /* Fixture. */ }, command() { /* Fixture. */ } });
+  keyboard.key({ key: 's', code: 'KeyS' } as KeyboardEvent);
+  keyboard.key({ key: 'Escape', code: 'Escape', preventDefault() { /* Fixture. */ } } as KeyboardEvent);
+  expect(open).toBe(false);
+  phase = 'results';
+  for (const stale of [false, true]) {
+    open = stale;
+    for (const mode of ['Escape', 'Enter', 'pad B']) {
+      const again = vi.fn(), back = vi.fn();
+      const event = { key: mode === 'pad B' ? 'Escape' : mode, code: mode, defaultPrevented: false, preventDefault() { this.defaultPrevented = true; } };
+      keyboard.key(event as KeyboardEvent);
+      hostResultsKey(event as KeyboardEvent, again, back);
+      expect(mode === 'Enter' ? again : back).toHaveBeenCalledOnce();
+    }
+  }
+  expect(close).toHaveBeenCalledOnce();
 });

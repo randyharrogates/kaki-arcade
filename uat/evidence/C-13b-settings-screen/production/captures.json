@@ -1,0 +1,34 @@
+{
+  "origin": "http://localhost:5210",
+  "captures": [
+    {
+      "layout": "c",
+      "width": 1920,
+      "height": 1080,
+      "state": "default",
+      "file": "c-1920x1080-default.png"
+    },
+    {
+      "layout": "c",
+      "width": 1920,
+      "height": 1080,
+      "state": "changed",
+      "file": "c-1920x1080-changed.png"
+    },
+    {
+      "layout": "c",
+      "width": 1280,
+      "height": 720,
+      "state": "default",
+      "file": "c-1280x720-default.png"
+    },
+    {
+      "layout": "c",
+      "width": 1280,
+      "height": 720,
+      "state": "changed",
+      "file": "c-1280x720-changed.png"
+    }
+  ],
+  "reviewed": false
+}

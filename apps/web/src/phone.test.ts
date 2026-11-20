@@ -1,3 +1,4 @@
+import type { JsonValue } from '@kaki/platform';
 import type { AnalogInput, PhoneMessage } from '@kaki/protocol';
 import { CLOSED_ROOM_REASON } from './team-setup';
 import { describe, expect, it, vi } from 'vitest';
@@ -407,4 +408,48 @@ describe('TR-020 sampled phone controls', () => {
     expect(f.sampled.mock.calls.every(call => call[1].stickX === 1)).toBe(true);
     expect(f.sent).toEqual([]); f.phone.stop();
   });
+});
+
+it('DATA-002 / PERF-002 projects confirmed TV settings and guards each remote command', () => {
+  const f = fixture(); f.phone.join(CODE, 'Fern'); f.seat();
+  const room = (leader: boolean) => { f.dial.onControl({ v: 1, t: 'room', phase: 'lobby', players: 2, leader, team: null }); };
+  f.dial.onControl({ v: 1, t: 'picker-state', revision: 1, screen: 'lobby', game: null, reason: null, leaderName: 'Fern', failed: false });
+  room(false); f.sent.length = 0;
+  f.phone.consoleSettings('open'); expect(f.sent).toEqual([]);
+  room(true);
+  f.phone.consoleSettings('raise'); expect(f.sent).toEqual([]);
+  f.phone.consoleSettings('open');
+  expect(f.sent).toHaveLength(1); expect(f.view.settings).toBeFalsy();
+  const confirmed = { kind: 'console-settings', screen: 'settings', selected: 0, detail: 'Auto', music: 55, effects: 70 };
+  const send = (value: JsonValue) => { f.dial.onControl({ v: 1, t: 'view', rev: 0, view: value }); };
+  f.phone.changeName(); expect(f.view.renaming).toBe(true);
+  send(confirmed); expect(f.view.settings).toEqual(confirmed);
+  expect(f.view.renaming).toBe(true);
+  f.sent.length = 0;
+  for (const action of ['previous', 'next', 'lower', 'raise', 'close'] as const) f.phone.consoleSettings(action);
+  expect(f.sent).toEqual(['previous', 'next', 'lower', 'raise', 'close'].map(action => ({ v: 1, t: 'action', rev: 0, viewRev: 0, data: { control: `console-settings-${action}` } })));
+  expect(f.view.settings).toEqual(confirmed);
+  for (const detail of ['Full', 'Lower']) { send({ ...confirmed, detail }); expect(f.view.settings?.detail).toBe(detail); }
+  send({ ...confirmed, selected: 2, effects: 75 }); expect(f.view.settings).toMatchObject({ selected: 2, effects: 75 });
+  send({ ...confirmed, selected: 1, music: 60 });
+  expect(f.view.settings).toMatchObject({ selected: 1, music: 60 });
+  send({ ...confirmed, selected: 9 }); expect(f.view.settings?.selected).toBe(1);
+  send({ ...confirmed, screen: 'lobby' }); expect(f.view.settings).toBeNull();
+  send(confirmed); room(false); expect(f.view.settings).toBeNull();
+  f.sent.length = 0; f.phone.consoleSettings('raise'); expect(f.sent).toEqual([]);
+  f.phone.stop();
+});
+
+it.each([['Fern 2', false, 'name-taken'], ['Player 3', true, 'name-replaced']] as const)('PLAT-006 preserves %s welcome through mount and authorisation settings projections', (name, replaced, state) => {
+  const f = fixture(); f.phone.join(CODE, 'Fern'); f.seat(name, replaced);
+  const projection = { kind: 'console-settings', screen: 'lobby', selected: 0, detail: 'Auto', music: 55, effects: 70 };
+  const send = (screen: string) => { f.dial.onControl({ v: 1, t: 'view', rev: 0, view: { ...projection, screen } }); };
+  const notice = f.view.notice;
+  send('lobby');
+  f.dial.onControl({ v: 1, t: 'picker-state', revision: 1, screen: 'lobby', game: null, reason: null, leaderName: name, failed: false });
+  f.dial.onControl({ v: 1, t: 'room', phase: 'lobby', players: 1, leader: true, team: null });
+  for (const screen of ['lobby', 'settings', 'lobby']) { send(screen); expect(f.view.state).toBe(state); expect(f.view.notice).toBe(notice); }
+  f.phone.changeName(); send('settings'); expect(f.view.state).toBe('lobby'); expect(f.view.renaming).toBe(true);
+  send('lobby'); expect(f.view.renaming).toBe(true);
+  f.phone.stop();
 });

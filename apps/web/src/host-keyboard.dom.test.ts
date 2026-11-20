@@ -44,6 +44,7 @@ it('PLAT-024 / CTRL-009 keeps board 3 controls absent through 24 phone updates a
         import { GamePicker } from '${source('./picker-route.tsx')}';
         import { localPlayer } from '${source('./local-player.ts')}';
         import { browserDependencies } from '${source('./browser.ts')}';
+        import { hostKeyboardControls } from '${source('./host-keyboard.ts')}';
         import { HostLobby } from '${source('./host-route.tsx')}';
         let pads = [];
         Object.defineProperty(navigator, 'getGamepads', { value: () => pads });
@@ -71,6 +72,98 @@ it('PLAT-024 / CTRL-009 keeps board 3 controls absent through 24 phone updates a
           window.phoneCallbacks.control(name, { v: 1, t: 'hello', name });
         }
         await settle();
+        window.__settingsFocus = !document.activeElement.matches('.settings-hint');
+        window.phoneCallbacks.control('Phone One', {v:1,t:'set-name',name:'WWWWWWWWWWWW'});
+        for (let i=0;i<5;i++) {
+          const id='extra'+i;
+          window.phoneCallbacks.peer(id, {sendHost:()=>true,bindIdentity(){},close(){}});
+          window.phoneCallbacks.control(id,{v:1,t:'hello',name:id});
+        }
+        await settle(); await settle();
+        key('l','KeyL'); await settle();
+        // Replace the departed keyboard seat with an eighth phone.
+        window.phoneCallbacks.peer('extra5', {sendHost:()=>true,bindIdentity(){},close(){}});
+        window.phoneCallbacks.control('extra5', {v:1,t:'hello',name:'extra5'});
+        await settle(); await settle();
+        window.__settingsBounds = [];
+        window.__settingsClearance = [];
+        let settingsHintCopy;
+        for (const hintState of ['no-pad', 'pad', 'pad-overflow', 'keyboard']) {
+          if (hintState === 'keyboard') {
+            window.phoneCallbacks.control('extra5', {v:1,t:'leave'});
+            key('j','KeyJ'); await settle();
+          }
+          pads = hintState === 'no-pad' ? [] : [{ index: 0, mapping: 'standard', axes: [0, 0], buttons: Array.from({ length: 16 }, () => ({ pressed: false })) }];
+          window.dispatchEvent(new Event(hintState === 'no-pad' ? 'gamepaddisconnected' : 'gamepadconnected'));
+          await settle(); await settle();
+          // Test-only DOM insertion recreates the rejected pad row without changing product code.
+          const liveHints = document.querySelector('.host-shell > .overlap > .incoming .lobby .host-hints');
+          if (hintState === 'no-pad') settingsHintCopy = liveHints.querySelector('.settings-hint').cloneNode(true);
+          if (hintState === 'pad-overflow') liveHints.insertBefore(settingsHintCopy, liveHints.querySelector('.host-pad-hint'));
+          for (const width of hintState === 'pad-overflow' ? [1920] : [1920, 1280]) {
+            await window.resizeTV(width);
+            const scale = width / 1920;
+            document.documentElement.style.setProperty('--screen-scale', String(scale));
+            const lobby = [...document.querySelectorAll('.lobby')].find(el=>!el.closest('.outgoing'));
+            const header = lobby.querySelector('header');
+            const hints = lobby.querySelector('.host-hints');
+            const count = lobby.querySelector('.player-count').getBoundingClientRect();
+            const chip = header.querySelector('.ka-chip').getBoundingClientRect();
+            const boxes = [...hints.children].map(node=>node.getBoundingClientRect());
+            const oneLine = boxes.every((r,i)=>Math.abs(r.top-boxes[0].top)<=0.5 && r.height <= parseFloat(getComputedStyle(hints.children[i]).lineHeight)*scale+0.5);
+            // Header is the board content box: its right edge leaves the 55 px safe margin.
+            const fits = count.right <= header.getBoundingClientRect().right + 0.5
+              && hints.getBoundingClientRect().left >= chip.right + 21*scale - 0.5
+              && hints.scrollWidth <= hints.clientWidth + 0.5;
+            if (hintState === 'pad-overflow') { window.__settingsOverflowFits = fits && oneLine; continue; }
+            const expected = hintState === 'pad' ? !hints.textContent.includes('S: settings') && !!hints.querySelector('.host-pad-hint')
+              : hints.textContent.includes('S: settings') && hints.textContent.includes(hintState === 'keyboard' ? 'L: leave' : 'J: join from this keyboard');
+            const leader = [...lobby.querySelectorAll('.nickname')].some(node=>node.textContent==='WWWWWWWWWWWW');
+            window.__settingsBounds.push(fits && oneLine && expected && leader && parseFloat(getComputedStyle(hints).fontSize)===34 && lobby.querySelectorAll('.seat[data-empty="false"]').length===8);
+            window.__settingsClearance.push({width, hintState, countRight:count.right, contentRight:header.getBoundingClientRect().right});
+          }
+          if (hintState === 'pad-overflow') settingsHintCopy.remove();
+        }
+        key('l','KeyL'); await settle();
+        pads = []; window.dispatchEvent(new Event('gamepaddisconnected')); await settle();
+        for (let i=0;i<6;i++) window.phoneCallbacks.control('extra'+i,{v:1,t:'leave'});
+        window.phoneCallbacks.control('Phone One',{v:1,t:'set-name',name:'Phone One'});
+        await window.resizeTV(1920);
+        document.documentElement.style.setProperty('--screen-scale', '1');
+        await settle(); await settle();
+        window.__settingsKeys = true;
+        for (let round = 0; round < 2; round++) {
+          key('l','KeyL'); await settle();
+          document.activeElement.blur();
+          window.phoneCallbacks.control('Phone One', {v:1,t:'action',rev:0,viewRev:0,data:{control:'console-settings-open'}});
+          await settle();
+          window.__settingsKeys &&= document.activeElement.textContent === 'Back to lobby';
+          const surface = document.querySelector('.settings-screen:not([inert])');
+          const controls = surface.querySelectorAll('button, select');
+          controls[controls.length-1].focus();
+          await window.pressTV('Tab');
+          window.__settingsKeys &&= !document.activeElement.closest('.lobby, .room-code-chip-layer');
+          window.__settingsKeys &&= document.querySelector('.lobby').inert;
+          // The chip layer only renders during play; its wrapper is the lock, so a layer created later is inert too.
+          const codeLayer = document.querySelector('.room-code-lock');
+          window.__settingsKeys &&= !!codeLayer?.closest('[inert]');
+          const lateControl = document.createElement('button');
+          codeLayer?.append(lateControl);
+          window.__settingsKeys &&= !!lateControl.closest('[inert]') && !hostKeyboardControls().includes(lateControl);
+          lateControl.remove();
+          document.activeElement.blur();
+          key('Enter'); key('j','KeyJ'); await settle();
+          window.__settingsKeys &&= window.mountedHost.picker.screen === 'lobby' && window.mountedHost.room.players.length === 2;
+          // Escape must also work with focus on body.
+          key('Escape'); await settle();
+          window.__settingsKeys &&= document.activeElement === document.querySelector('.lobby:not([inert])') && !hostKeyboardControls().includes(document.activeElement);
+          await window.pressTV('j'); await settle();
+          window.__settingsKeys &&= window.mountedHost.picker.screen === 'lobby' && window.mountedHost.room.players.length === 3;
+        }
+        // Exercise the portal target after a complete picker round trip, without focus resets.
+        key('Enter'); await settle(); await settle();
+        key('Escape'); await settle(); await settle();
+        window.__settingsPortal = !!document.querySelector('.lobby:not([inert]) .settings-hint');
         window.__step = 'phones'; key('Enter'); await new Promise(resolve => setTimeout(resolve, 250));
         // Screen crossfades last 377 ms; outgoing hints remain painted but are inert/aria-hidden.
         const currentHint = () => [...document.querySelectorAll('.picker-screen .host-hints')].find(node => !node.closest('.outgoing, [aria-hidden="true"], [inert]'))?.textContent;
@@ -123,6 +216,10 @@ it('PLAT-024 / CTRL-009 keeps board 3 controls absent through 24 phone updates a
         await settle(); await settle();
         const closedHints = root.querySelector('.lobby-hints');
         const closedHintsHidden = !!closedHints && closedHints.hidden && getComputedStyle(closedHints).display === 'none' && root.textContent.includes('Create a new room');
+        key('s','KeyS');
+        window.phoneCallbacks.control('Phone One',{v:1,t:'action',rev:0,viewRev:0,data:{control:'console-settings-open'}});
+        await settle();
+        window.__closedSettings = !document.querySelector('.settings-screen:not([inert])');
         render(null, root); await settle();
         const resultsHost = createHost(browserDependencies(), () => {});
         await resultsHost.start();
@@ -174,8 +271,13 @@ it('PLAT-024 / CTRL-009 keeps board 3 controls absent through 24 phone updates a
     await page.goto('http://localhost/');
     await page.addStyleTag({ content: await readFile(source('../../../packages/ui/tokens.css'), 'utf8') });
     await page.addStyleTag({ content: await readFile(source('./style.css'), 'utf8') });
+    await page.addStyleTag({ content: await readFile(source('./settings-screen.css'), 'utf8') });
+    await page.exposeFunction('pressTV', (key: string) => page.keyboard.press(key));
+    await page.exposeFunction('resizeTV', (width: number) => page.setViewportSize({width, height: width * 9 / 16}));
     await page.addScriptTag({ type: 'module', content: chunk.code });
-    await page.waitForFunction(() => 'hostKeyboardResult' in window, undefined, { timeout: 20000 }).catch(async (error: unknown) => {
+    // One long scenario (C-12 to C-13b); C-13b's Settings rounds add several seconds of fixed
+    // 250 ms settles, so the harness wait is 45 s. A test-harness limit, not a PERFORMANCE.md budget.
+    await page.waitForFunction(() => 'hostKeyboardResult' in window, undefined, { timeout: 45000 }).catch(async (error: unknown) => {
       const state = await page.evaluate(() => `step ${String(Reflect.get(window, '__step'))}; controls ${[...document.querySelectorAll('.host-shell button')].map(node => node.textContent).join(' | ')}`);
       throw new Error(`Fixture did not finish (${state}): ${errors.join('; ') || String(error)}`);
     });
@@ -221,5 +323,10 @@ it('PLAT-024 / CTRL-009 keeps board 3 controls absent through 24 phone updates a
         expect(measurements.stageTop).toBeCloseTo(264.2, 0); // Round 11: the 21 px inset now occupies real layout space.
       }
     }
+    // Two TV sizes × three hint states (no pad; pad without a keyboard seat; keyboard seat).
+    expect(await page.evaluate('window.__settingsBounds')).toEqual(Array.from({ length: 6 }, () => true));
+    expect(await page.evaluate('window.__settingsOverflowFits')).toBe(false);
+    expect(await page.evaluate('window.__settingsKeys')).toBe(true);
+    for (const flag of ['__settingsFocus', '__settingsPortal', '__closedSettings']) expect(await page.evaluate(flag => Reflect.get(window, flag) === true, flag), flag).toBe(true);
   } finally { await browser.close(); }
-}, 30000);
+}, 90000);

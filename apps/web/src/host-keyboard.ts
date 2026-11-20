@@ -3,17 +3,23 @@ import type { RoomState } from '@kaki/platform';
 /** Stable listener: state is read from the authoritative host for every key. */
 export function hostKeyboard(input: {
   state(): { phase: RoomState['phase']; teams: boolean; picker?: string | undefined; localSeat?: boolean };
+  settingsOpen?(): boolean;
+  settings?(): void;
+  settingsClose?(): void;
+  settingsAvailable?(): boolean;
   controls(): HTMLElement[];
   active(): Element | null;
   join(): void;
   leave(): void;
   command(action: 'pause' | 'resume' | 'open' | 'teams-back' | 'back' | 'previous' | 'next' | 'select' | 'start' | 'teams-toggle'): void;
 }) {
+  const settingsActive = (): boolean => { const state = input.state(); return state.phase === 'lobby' && state.picker === 'lobby' && Boolean(input.settingsOpen?.()); };
   const held = new Set<string>();
   const latched = new Set<string>();
   const sampled = new Set<string>();
   const clear = (): void => { held.clear(); latched.clear(); };
   let focusPause = false;
+  let previousPicker = input.state().picker;
   let focused: HTMLElement | undefined;
   let label: string | null = null;
   const focus = (node: HTMLElement | undefined): void => {
@@ -37,6 +43,10 @@ export function hostKeyboard(input: {
     clear,
     visibility: (hidden: boolean): void => { if (hidden) clear(); },
     rendered(): void {
+      const picker = input.state().picker;
+      if (picker !== previousPicker) { focused = undefined; label = null; }
+      previousPicker = picker;
+      if (settingsActive()) return;
       const nodes = input.controls();
       const active = input.active();
       if (nodes.includes(active as HTMLElement)) {
@@ -54,7 +64,9 @@ export function hostKeyboard(input: {
     key: (event: KeyboardEvent): void => {
       if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return;
       if (event.type === 'keyup') { held.delete(event.code); return; }
+      if (settingsActive()) { clear(); if (event.key === 'Escape') { event.preventDefault(); if (!event.repeat) input.settingsClose?.(); } return; }
       const { phase, teams, picker, localSeat } = input.state();
+      if (event.code === 'KeyS' && phase === 'lobby' && picker === 'lobby' && !teams) { if (input.settingsAvailable?.() === false) return; if (!event.repeat) input.settings?.(); return; }
       if (event.code === 'KeyJ' && phase === 'lobby') { input.join(); return; }
       if (event.code === 'KeyL' && phase === 'lobby' && !teams && (picker === undefined || picker === 'lobby' || picker === 'picker' || picker === 'start')) { clear(); input.leave(); return; }
       if (phase === 'playing' && event.code !== 'Escape') {
