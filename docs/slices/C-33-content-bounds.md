@@ -31,3 +31,24 @@ Checks (2026-11-20): run sequentially with VITEST_MAX_WORKERS=2 and PNPM_CONFIG_
 Close-out: implementation prepared for independent review; no commit, network, install, UAT or browser execution authorised in this round.
 
 Requests: integrator to run the written DOM equivalence tests and existing room-code DOM suite, review the slice and perform batch UAT.
+
+## Round 1b — review 1 should-fixes (PLAT-034)
+
+- Froze Rabakz and Ali Bomb's own legacy selector lists in their unit tests. Queries must equal the complete frozen list and membership uses whole selector entries, so dropping a selector fails independently of the provider's exported list. Their DOM tests additionally query real fixture elements for every frozen selector.
+- Wrapped DOM fixtures in the real game root (`.rz-viewport` or a mount div), passed that root to the provider, and placed matching content outside it. Removed the two ineffective hidden-state loops; retained Wok Kaki's meaningful picker/tutorial combinations.
+- Added provider-to-`adaptiveCorner` coverage: occupied top-right selects full bottom-right, with no intersection. Added the permitted measurement-key subscription test: one active registration increments once; outgoing, disposed and late registrations do not increment it.
+- Memoised Rabakz's bounds identity using the fit cache's stable boxes/options and the picture/font values. Imported its contract type from `@kaki/platform`.
+- Added Ali Bomb's destroyed check after preparation awaits readiness, and compared phase/round directly when deciding registration.
+- Made the unguarded registration function private and routed unit/DOM fixtures through guarded registration. A source scan confirmed neither Ali Bomb nor Wok Kaki assigns `.rz-old` or `.rz-block-old`; removed those exclusions from their providers. Removed all three no-op global cleanup hooks.
+
+Checks (2026-11-20): sequential only, with VITEST_MAX_WORKERS=2 and PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false and a 15-minute cutoff per command. The full requested Vitest areas exclude every `*.dom.test.ts`, `layout-fixtures*` and `team-polish*` browser test. DOM tests are written only and are deliberately not executed in this round.
+
+- Full requested Vitest set: passed, 151 files / 1,712 tests, 495.65 seconds.
+- TypeScript build (`pnpm exec tsc -b tsconfig.build.json`): passed, including a repeat after the DOM guard correction.
+- ESLint: first pass caught three non-null assertions in DOM fixtures; replaced with explicit missing-root guards. Final rerun passed with no warnings.
+- Design lint: passed, 615 files scanned.
+- `git diff --check`: passed.
+
+Close-out: changes remain uncommitted for the integrator's review. No installs, network, browser/UAT execution, tracker/contract/architecture/lockfile edits or commits.
+
+Requests: integrator to review Round 1b and run the updated DOM tests and batch UAT. The integrator reported all four room-code DOM files passing at 58b0dd77 before this round.

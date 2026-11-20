@@ -151,13 +151,13 @@ export function PeekPokerScreen(root: HTMLElement, deck: CardDeck) {
   let handsKey='', resultsKey='';
   const rows=new Map<string,{row:HTMLDivElement;name:HTMLSpanElement;status:HTMLSpanElement;locked:boolean}>();
   let current:ScreenOptions|undefined;
-  let prepared = false, boundsKey = '';
+  let prepared = false, destroyed = false;
+  let boundsPhase: PokerPublicView['phase'] | undefined, boundsRound: number | undefined;
   const provider = () => measureContentBounds(root, innerWidth, innerHeight);
   function update(options:ScreenOptions) {
     drawUpdate(options);
-    const next = `${options.view.phase}:${String(options.view.round)}`;
-    if (prepared && (next !== boundsKey || options.contentBounds !== currentBounds)) {
-      boundsKey = next; currentBounds = options.contentBounds; currentBounds?.(provider);
+    if (prepared && (options.view.phase !== boundsPhase || options.view.round !== boundsRound || options.contentBounds !== currentBounds)) {
+      boundsPhase = options.view.phase; boundsRound = options.view.round; currentBounds = options.contentBounds; currentBounds?.(provider);
     }
   }
   let currentBounds: ContentBoundsProps['contentBounds'];
@@ -230,6 +230,6 @@ export function PeekPokerScreen(root: HTMLElement, deck: CardDeck) {
       table.style.removeProperty('opacity');
     });
   }
-  const prepare = async (options: ScreenOptions) => { await ready(options); prepared = true; update(options); };
-  return {update,ready:prepare,destroy(){currentBounds?.(null);window.removeEventListener('resize',resize);cancelAnimationFrame(frame);media.removeEventListener('change',preference);root.replaceChildren();}};
+  const prepare = async (options: ScreenOptions) => { await ready(options); if (destroyed) return; prepared = true; update(options); };
+  return {update,ready:prepare,destroy(){destroyed = true;currentBounds?.(null);window.removeEventListener('resize',resize);cancelAnimationFrame(frame);media.removeEventListener('change',preference);root.replaceChildren();}};
 }

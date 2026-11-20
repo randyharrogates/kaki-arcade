@@ -4,7 +4,7 @@ import type { ContentBox } from '../../../packages/platform/src/game/presentatio
 export const contentSelectors = '.pp-player, .pp-grid, .pp-side > *, .pp-best, .pp-results > *';
 export function measureContentBounds(root: ParentNode, width: number, height: number): ContentBox[] {
   return [...root.querySelectorAll(contentSelectors)].flatMap(element => {
-    if (element.closest('[inert], [hidden], .rz-old, .rz-block-old')) return [];
+    if (element.closest('[inert], [hidden]')) return [];
     const rect = element.getBoundingClientRect();
     return rect.width && rect.height ? [clientRectToBoard(rect, width, height)] : [];
   });

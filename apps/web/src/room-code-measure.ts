@@ -3,7 +3,7 @@ let nextRegistration = 0, activeRegistration = 0;
 let provider: ContentBounds | null = null;
 const listeners = new Set<() => void>();
 /** PLAT-034: registration is a layout change, even when the provider is unchanged. */
-export function registerContentBounds(next: ContentBounds | null) {
+function registerContentBounds(next: ContentBounds | null) {
   provider = next;
   for (const listener of listeners) listener();
 }

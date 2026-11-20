@@ -1,8 +1,8 @@
-import type { ContentBoundsProps } from '../../../packages/platform/src/game/presentation';
+import type { ContentBoundsProps } from '@kaki/platform';
 import { measureContentBounds } from './content-bounds';
 import type { Sound } from '@kaki/platform';
 import { cuesFor, scheduleCue } from './sound';
-import { useContext, useLayoutEffect, useRef, useState } from 'preact/hooks';
+import { useContext, useLayoutEffect, useRef, useState, useMemo } from 'preact/hooks';
 import { createContext } from 'preact';
 import type { ComponentChildren } from 'preact';
 import { crossfade, motionGeometry, countUpAt, countUpDuration, GHOST_OPACITY, STAGGER_MS, duration, exitDuration, easing, reducedMotion, SEAT_NUMERAL, SHAPE_STROKE, space } from '@kaki/ui';
@@ -321,10 +321,11 @@ export function RabakzScreen({ view, width, height, reduced = reducedMotion(), s
   const board = results ? scoreboardModel(view) : undefined;
   const final = view.phase === 'final';
   const card = finalCardModel(view);
+  const boundsIdentity = useMemo(() => model && layoutIdentity(model), [model?.picture, model?.fit.boxes, model?.fit.fontSize, model?.fit.options]);
   useLayoutEffect(() => {
     contentBounds?.(() => viewport.current ? measureContentBounds(viewport.current, innerWidth, innerHeight) : []);
     return () => { contentBounds?.(null); };
-  }, [contentBounds, view.phase, model?.questionId, model && layoutIdentity(model), fontEpoch]);
+  }, [contentBounds, view.phase, model?.questionId, boundsIdentity, fontEpoch]);
   if (!model && !results && !final) return null;
   return <div ref={viewport} class="rz-viewport" data-theme="rabakz" style={viewportStyle(width, height)}>
     <div class="rz-artboard" style={inlineStyle({ transform: `translate(-50%, -50%) scale(${String(screenScale(width, height))})` })}>

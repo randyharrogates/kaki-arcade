@@ -5,7 +5,7 @@ import type { ContentBox } from '../../../packages/platform/src/game/presentatio
 export const contentSelectors = '.tr-tutorial:not([hidden]) .tr-tutorial-rail, .tr-tutorial:not([hidden]) .tr-tutorial-ring, .tr-cook-picker:not([hidden]) h1, .tr-cook-picker:not([hidden]) .tr-cook-card';
 export function measureContentBounds(root: ParentNode, width: number, height: number): ContentBox[] {
   return [...root.querySelectorAll(contentSelectors)].flatMap(element => {
-    if (element.closest('[inert], [hidden], .rz-old, .rz-block-old')) return [];
+    if (element.closest('[inert], [hidden]')) return [];
     const rect = element.getBoundingClientRect();
     return rect.width && rect.height ? [clientRectToBoard(rect, width, height)] : [];
   });

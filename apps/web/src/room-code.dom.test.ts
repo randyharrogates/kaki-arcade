@@ -8,9 +8,9 @@ it('PLAT-034 production chip stays inside TV safe margins in the DOM at both siz
   const entry = path('./c29d-fixture.tsx');
   const result = await build({ configFile: false, build: { write: false, lib: { entry, formats: ['es'] } }, plugins: [{ name: 'c29d-fixture', resolveId: id => id === entry ? id : undefined, load: id => id === entry ? `
     import {h,render,options} from 'preact';
-    import {registerContentBounds} from '${path('./room-code-measure.ts')}';
+    import {contentBoundsRegistration} from '${path('./room-code-measure.ts')}';
     import {measureContentBounds} from '${path('../../../games/rabakz/host/content-bounds.ts')}';
-    registerContentBounds(()=>measureContentBounds(document,innerWidth,innerHeight));
+    contentBoundsRegistration().register(()=>measureContentBounds(document,innerWidth,innerHeight));
     import {RoomCode} from '${path('./room-code.tsx')}';
     let view={phase:'question',round:1,tick:0}; let listener=()=>{}; let gameId='rabakz'; let waiting; let playing=true;
     let renders=0; const beforeRender=options.__r; options.__r=vnode=>{beforeRender?.(vnode); if(vnode.type===RoomCode) renders++;};
