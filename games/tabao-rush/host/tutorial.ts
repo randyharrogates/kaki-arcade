@@ -14,13 +14,15 @@ export function tutorialOutline(step: number, level: View['level']) {
   const top = Math.min(...tiles.map(tile => projectY(Math.floor(tile / level.width), level.height)));
   const right = Math.max(...tiles.map(tile => projectX(tile % level.width, level.width) + TILE));
   const bottom = Math.max(...tiles.map(tile => projectY(Math.floor(tile / level.width), level.height) + TILE * DEPTH));
-  // Border-box: the 8 px stroke sits outside the tile, with no fixed padding.
+  // Border-box: the 8 px stroke sits outside the tile. Chop labels sit at
+  // baseline 100, only 3.92 px above its bottom; reserve 13 px for descenders.
+  const labelClearance = step === 2 ? space[13] : 0;
   const outset = space[8];
   return {
     x: left - TUTORIAL_OFFSET - outset,
     y: top - outset,
     width: right - left + 2 * outset,
-    height: bottom - top + 2 * outset,
+    height: bottom - top + labelClearance + 2 * outset,
   };
 }
 /** DOM text sits over the same sprite renderer; only a step change creates motion. */

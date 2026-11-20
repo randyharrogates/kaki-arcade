@@ -3,8 +3,8 @@
 TR-055; T-10 review follow-up, D-311. Branch: `issue/T-10b-tutorial-polish`.
 
 The target ring has an 8 px gold core and a 3 px inset ink edge. Its rounded
-corners use `--ka-radius-corner`; every target has a uniform 8 px outset hugging
-the projected tiles. One rounded rectangle encloses all three Chop boards.
+corners use `--ka-radius-corner`; every target has an 8 px stroke outset hugging
+the projected tiles, with 13 px extra below the grouped Chop label band. One rounded rectangle encloses all three Chop boards.
 Adjacent tutorial labels reserve a 13 px inset. Rows reserve the same border
 and padding; the leader hint is 34 px and the duration label remains 21 px.
 
@@ -54,6 +54,42 @@ Round 3 checks ran sequentially, each with `VITEST_MAX_WORKERS=2` and a hard
 
 DOM tests and UAT are deliberately unrun for the integrator, as requested.
 No installs, network, Blender or commits.
+
+Round 3b (TR-055 / D-311): fixes the real Chop-label overlap and normalises
+Vite's array build result in the rail DOM test. The ring DOM test remains strict
+for every label, including the targeted stations; no exemption was added.
+
+At 1920×1080, row 1 projects to y=332.16…436.08 (120×0.866=103.92 px).
+The original 8 px outset and 8 px border put the bottom stroke at
+436.08…444.08. Chop baselines are y=432.16 (local 100), so descenders have
+only 3.92 px before the stroke. The grouped outline now extends down 13 px:
+its bottom stroke is 449.08…457.08, leaving 16.92 px below the baseline.
+A unit regression checks even a conservative 13 px descender band fits inside.
+Horizontal origins remain inset 13 px, with a 94 px fitting region per Chop.
+
+All four steps use the same arithmetic: Move has no label and is two rows below
+the labels; Pick up encloses the Cucumber baseline at local 34; Act encloses the
+three Chop baselines at local 100 with the new bottom allowance; Serve encloses
+the counter baseline at local 34 with a 21 px left inset. Cucumber/Serve glyphs
+sit above their bottom stroke. Across neighbouring tiles, a 13 px label inset
+minus the 8 px outline outset leaves 5 px at rest (Serve's 21 px inset leaves
+13 px). The pulse grows at most 4 px per horizontal side, retaining at least
+1 px clearance; vertical growth moves the bottom stroke away from the Chop
+labels. At 1280×720 everything scales by 2/3: tile height 69.28, outset/stroke
+5.333, extra bottom allowance 8.667, old baseline clearance 2.613, new 11.28,
+and neighbour clearance 3.333 at rest / at least 0.667 at peak.
+
+Round 3b checks ran one at a time with `VITEST_MAX_WORKERS=2` and a
+15-minute process-group deadline per command:
+
+- `pnpm exec vitest run games/tabao-rush --exclude '**/*.dom.test.ts'`:
+  passed, 41 files / 440 tests, 263.11 seconds.
+- `pnpm exec tsc -b tsconfig.build.json`: passed, including a repeat after the
+  lint correction below.
+- ESLint on the three changed TypeScript files: passed after changing the build
+  output type alias to an interface as required by the existing lint rule.
+
+DOM tests were not run; no installs, network or commits.
 
 ## Requests
 

@@ -9,8 +9,9 @@ import { TUTORIAL_STEPS } from '../src/rules/tutorial';
 it('fits both leader hints and aligns every step at 720p and 1080p (TR-055)', async () => {
   // Vite belongs to the web app; reuse its existing build tool without a game dependency.
   const requireWeb = createRequire(new URL('../../../apps/web/package.json', import.meta.url));
+  interface BuildOutput { output: { type: string; code: string }[] }
   const { build } = await import(pathToFileURL(requireWeb.resolve('vite')).href) as {
-    build: (config: unknown) => Promise<{ output: { type: string; code: string }[] }>;
+    build: (config: unknown) => Promise<BuildOutput | BuildOutput[] | { close: () => void }>;
   };
   const path = (p: string) => fileURLToPath(new URL(p, import.meta.url));
   const entry = path('./tutorial-rail.fixture.ts');
@@ -23,7 +24,9 @@ it('fits both leader hints and aligns every step at 720p and 1080p (TR-055)', as
       window.draw=(step,localLeader)=>tutorial.update({phase:'tutorial',tutorial:{step,done:[]},level:TUTORIAL_LEVEL},innerWidth,innerHeight,localLeader);
     ` : undefined,
   }] });
-  const chunk = bundle.output.find(c => c.type === 'chunk');
+  const output = Array.isArray(bundle) ? bundle[0] : bundle;
+  if (!output || !('output' in output)) throw Error('bundle');
+  const chunk = output.output.find(c => c.type === 'chunk');
   if (!chunk) throw Error('chunk');
   const browser = await chromium.launch({ headless: true });
   try {

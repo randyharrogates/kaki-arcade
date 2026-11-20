@@ -3,17 +3,18 @@ import { expect, it } from 'vitest';
 import { tutorialOutline, TUTORIAL_OFFSET } from './tutorial';
 import { TUTORIAL_LEVEL } from '../src/rules/tutorial';
 import { projectX, projectY, TILE, DEPTH } from './model';
+import { labelOrigin } from './text';
 import { space } from '../../../packages/ui/src/scale';
 
 const css = readFileSync(new URL('./tutorial.css', import.meta.url), 'utf8');
-it.each([0, 1, 2, 3])('hugs the projected target tiles with only the stroke outset at step %s (TR-055)', step => {
+it.each([0, 1, 2, 3])('clears projected tiles and the Chop label band at step %s (TR-055)', step => {
   const box = tutorialOutline(step, TUTORIAL_LEVEL);
   const tile = [30, 10, 11, 14][step] ?? 30;
   const outset = space[8];
   expect(box.x).toBe(projectX(tile % 8, 8) - TUTORIAL_OFFSET - outset);
   expect(box.y).toBe(projectY(Math.floor(tile / 8), 6) - outset);
   expect(box.width).toBe(TILE * (step === 2 ? 3 : 1) + 2 * outset);
-  expect(box.height).toBeCloseTo(TILE * DEPTH + 2 * outset);
+  expect(box.height).toBeCloseTo(TILE * DEPTH + 2 * outset + (step === 2 ? space[13] : 0));
   expect(css).toContain('border-radius:var(--ka-radius-corner)');
 });
 it('reserves the same border and padding for every row and uses 34 px for the hint (TR-055)', () => {
@@ -24,4 +25,18 @@ it('reserves the same border and padding for every row and uses 34 px for the hi
   expect(current).toBe(' color:var(--ka-panel-ink); border-left-color:var(--ka-highlight); ');
   expect(css).toContain('.tr-tutorial-hint { font-size:var(--ka-type-34)');
   expect(css).toContain('font:var(--ka-type-21) var(--ka-font-body)');
+});
+
+it('keeps the Chop baseline and a 13 px descender band inside the stroke (TR-055 / D-311)', () => {
+  const box = tutorialOutline(2, TUTORIAL_LEVEL);
+  for (const tile of [11, 12, 13]) {
+    const origin = labelOrigin(TUTORIAL_LEVEL, tile, 'station');
+    const x = projectX(tile % 8, 8) - TUTORIAL_OFFSET;
+    const y = projectY(Math.floor(tile / 8), 6);
+    for (const scale of [1, 2 / 3]) {
+      expect((x + origin.x) * scale).toBeGreaterThan((box.x + space[8]) * scale);
+      expect((x + origin.x + origin.width) * scale).toBeLessThan((box.x + box.width - space[8]) * scale);
+      expect((y + origin.y + space[13]) * scale).toBeLessThan((box.y + box.height - space[8]) * scale);
+    }
+  }
 });
