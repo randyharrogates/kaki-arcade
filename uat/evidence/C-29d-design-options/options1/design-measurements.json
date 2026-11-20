@@ -1,0 +1,334 @@
+[
+  {
+    "game": "tabao-rush",
+    "code": "x",
+    "width": 1920,
+    "height": 1080,
+    "codeRect": {
+      "x": 1399,
+      "y": 55,
+      "width": 466,
+      "height": 110
+    },
+    "collisions": [],
+    "unsupported": false,
+    "overlap": false
+  },
+  {
+    "game": "tabao-rush",
+    "code": "y",
+    "width": 1920,
+    "height": 1080,
+    "codeRect": {
+      "x": 727,
+      "y": 55,
+      "width": 466,
+      "height": 55
+    },
+    "collisions": [],
+    "unsupported": true,
+    "overlap": true
+  },
+  {
+    "game": "tabao-rush",
+    "code": "z",
+    "width": 1920,
+    "height": 1080,
+    "codeRect": {
+      "x": 1488,
+      "y": 792,
+      "width": 377,
+      "height": 233
+    },
+    "collisions": [
+      {
+        "selector": "raster HUD conservative band",
+        "x": 1140,
+        "y": 923,
+        "width": 725,
+        "height": 102
+      }
+    ],
+    "unsupported": false,
+    "overlap": true
+  },
+  {
+    "game": "tabao-rush",
+    "code": "x",
+    "width": 1280,
+    "height": 720,
+    "codeRect": {
+      "x": 932.6666870117188,
+      "y": 36.66666793823242,
+      "width": 310.66668701171875,
+      "height": 73.33332824707031
+    },
+    "collisions": [],
+    "unsupported": false,
+    "overlap": false
+  },
+  {
+    "game": "tabao-rush",
+    "code": "y",
+    "width": 1280,
+    "height": 720,
+    "codeRect": {
+      "x": 484.66668701171875,
+      "y": 36.66666793823242,
+      "width": 310.66668701171875,
+      "height": 36.66666793823242
+    },
+    "collisions": [],
+    "unsupported": true,
+    "overlap": true
+  },
+  {
+    "game": "tabao-rush",
+    "code": "z",
+    "width": 1280,
+    "height": 720,
+    "codeRect": {
+      "x": 992,
+      "y": 528,
+      "width": 251.3333740234375,
+      "height": 155.3333740234375
+    },
+    "collisions": [
+      {
+        "selector": "raster HUD conservative band",
+        "x": 760,
+        "y": 615.3333333333333,
+        "width": 483.3333333333333,
+        "height": 68
+      }
+    ],
+    "unsupported": false,
+    "overlap": true
+  },
+  {
+    "game": "peek-poker",
+    "code": "x",
+    "width": 1920,
+    "height": 1080,
+    "codeRect": {
+      "x": 1399,
+      "y": 55,
+      "width": 466,
+      "height": 110
+    },
+    "collisions": [],
+    "unsupported": false,
+    "overlap": false
+  },
+  {
+    "game": "peek-poker",
+    "code": "y",
+    "width": 1920,
+    "height": 1080,
+    "codeRect": {
+      "x": 727,
+      "y": 55,
+      "width": 466,
+      "height": 55
+    },
+    "collisions": [
+      {
+        "selector": "pp-grid",
+        "x": 628.5,
+        "y": 98.5,
+        "width": 663,
+        "height": 883
+      }
+    ],
+    "unsupported": true,
+    "overlap": true
+  },
+  {
+    "game": "peek-poker",
+    "code": "z",
+    "width": 1920,
+    "height": 1080,
+    "codeRect": {
+      "x": 1488,
+      "y": 792,
+      "width": 377,
+      "height": 233
+    },
+    "collisions": [],
+    "unsupported": false,
+    "overlap": false
+  },
+  {
+    "game": "peek-poker",
+    "code": "x",
+    "width": 1280,
+    "height": 720,
+    "codeRect": {
+      "x": 932.6666870117188,
+      "y": 36.66666793823242,
+      "width": 310.66668701171875,
+      "height": 73.33332824707031
+    },
+    "collisions": [],
+    "unsupported": false,
+    "overlap": false
+  },
+  {
+    "game": "peek-poker",
+    "code": "y",
+    "width": 1280,
+    "height": 720,
+    "codeRect": {
+      "x": 484.66668701171875,
+      "y": 36.66666793823242,
+      "width": 310.66668701171875,
+      "height": 36.66666793823242
+    },
+    "collisions": [
+      {
+        "selector": "pp-grid",
+        "x": 419,
+        "y": 65.66667175292969,
+        "width": 442,
+        "height": 588.6666870117188
+      }
+    ],
+    "unsupported": true,
+    "overlap": true
+  },
+  {
+    "game": "peek-poker",
+    "code": "z",
+    "width": 1280,
+    "height": 720,
+    "codeRect": {
+      "x": 992,
+      "y": 528,
+      "width": 251.3333740234375,
+      "height": 155.3333740234375
+    },
+    "collisions": [],
+    "unsupported": false,
+    "overlap": false
+  },
+  {
+    "game": "rabakz",
+    "code": "x",
+    "width": 1920,
+    "height": 1080,
+    "codeRect": {
+      "x": 1399,
+      "y": 55,
+      "width": 466,
+      "height": 110
+    },
+    "collisions": [
+      {
+        "selector": "rz-header-detail",
+        "x": 1584.4375,
+        "y": 60.40625,
+        "width": 280.5625,
+        "height": 57.1875
+      },
+      {
+        "selector": "rz-question",
+        "x": 50,
+        "y": 131,
+        "width": 1820,
+        "height": 81
+      }
+    ],
+    "unsupported": false,
+    "overlap": true
+  },
+  {
+    "game": "rabakz",
+    "code": "y",
+    "width": 1920,
+    "height": 1080,
+    "codeRect": {
+      "x": 727,
+      "y": 55,
+      "width": 466,
+      "height": 55
+    },
+    "collisions": [],
+    "unsupported": false,
+    "overlap": false
+  },
+  {
+    "game": "rabakz",
+    "code": "z",
+    "width": 1920,
+    "height": 1080,
+    "codeRect": {
+      "x": 1488,
+      "y": 792,
+      "width": 377,
+      "height": 233
+    },
+    "collisions": [],
+    "unsupported": false,
+    "overlap": false
+  },
+  {
+    "game": "rabakz",
+    "code": "x",
+    "width": 1280,
+    "height": 720,
+    "codeRect": {
+      "x": 932.6666870117188,
+      "y": 36.66666793823242,
+      "width": 310.66668701171875,
+      "height": 73.33332824707031
+    },
+    "collisions": [
+      {
+        "selector": "rz-header-detail",
+        "x": 1056.291748046875,
+        "y": 40.270835876464844,
+        "width": 187.0416259765625,
+        "height": 38.125
+      },
+      {
+        "selector": "rz-question",
+        "x": 33.333335876464844,
+        "y": 87.33333587646484,
+        "width": 1213.3333740234375,
+        "height": 54.00000762939453
+      }
+    ],
+    "unsupported": false,
+    "overlap": true
+  },
+  {
+    "game": "rabakz",
+    "code": "y",
+    "width": 1280,
+    "height": 720,
+    "codeRect": {
+      "x": 484.66668701171875,
+      "y": 36.66666793823242,
+      "width": 310.66668701171875,
+      "height": 36.66666793823242
+    },
+    "collisions": [],
+    "unsupported": false,
+    "overlap": false
+  },
+  {
+    "game": "rabakz",
+    "code": "z",
+    "width": 1280,
+    "height": 720,
+    "codeRect": {
+      "x": 992,
+      "y": 528,
+      "width": 251.3333740234375,
+      "height": 155.3333740234375
+    },
+    "collisions": [],
+    "unsupported": false,
+    "overlap": false
+  }
+]

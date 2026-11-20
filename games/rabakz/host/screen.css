@@ -81,7 +81,6 @@
 .rz-solo { height: 100%; display: grid; grid-template-columns: minmax(0, 1fr); place-content: center normal; justify-items: center; text-align: center; gap: var(--ka-space-34); font-size: var(--ka-type-55); }
 .rz-solo-total { font-size: var(--ka-type-34); }
 
-.rz-team-mark { display: block; width: var(--ka-space-55); height: var(--ka-space-55); border-radius: var(--ka-radius-corner); }
 .rz-solo > strong { max-width: 100%; overflow-wrap: anywhere; line-height: var(--ka-line-body); }
 .rz-solo-total { padding-block: var(--ka-space-5); display: block; max-width: 100%; line-height: var(--ka-line-body); overflow-wrap: anywhere; }
 
@@ -90,12 +89,9 @@
 .rz-podium-name { width: 100%; max-width: 100%; line-height: var(--rz-podium-line); }
 .rz-podium-name > .rz-rank-name { flex: 0 1 auto; }
 
-
-
-.rz-podium-name > .rz-seat-number, .rz-podium-name > .rz-team-mark { flex-shrink: 0; }
+.rz-podium-name > .rz-seat-number { flex-shrink: 0; }
 
 .rz-podium-player .rz-total { font-size: var(--ka-type-34); line-height: var(--rz-podium-line); }
-
 
 /* Font content headroom stays within the fixed ranked-row height. */
 .rz-rank .rz-total, .rz-rank .rz-delta { padding-block: var(--ka-space-5); }
@@ -121,6 +117,25 @@
 
 .rz-header-detail { display: flex; align-items: baseline; gap: var(--ka-space-8); }
 .rz-play-best { font-size: var(--ka-type-34); white-space: nowrap; }
+
+.rz-team-chip { display: inline-flex; align-items: center; justify-content: center; flex: none; vertical-align: middle; white-space: nowrap; height: var(--ka-space-55); padding-inline: var(--ka-space-13); border-radius: var(--ka-radius-pill); color: var(--ka-seat-numeral); font-size: var(--ka-type-34); font-weight: var(--ka-weight-bold); line-height: var(--ka-line-display); }
+.rz-team-outcome { display: flex; align-items: center; gap: var(--ka-space-8); }
+.rz-answered-teams { display: grid; grid-template-columns: 1fr 1fr; gap: var(--ka-space-21); min-height: 0; }
+.rz-answered-team { min-width: 0; }
+.rz-answered-team > header { display: flex; align-items: center; gap: var(--ka-space-13); height: var(--ka-space-55); margin-bottom: var(--ka-space-5); }
+.rz-team-members { position: relative; display: grid; grid-auto-flow: column; grid-template-rows: repeat(4, var(--ka-space-55)); grid-template-columns: minmax(0, 1fr); gap: var(--ka-space-5); }
+.rz-answered-team[data-columns="2"] .rz-team-members { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--ka-space-13); }
+.rz-team-player .rz-seat-number { flex: none; }
+
+.rz-team-player { display: flex; align-items: center; gap: var(--ka-space-8); min-width: 0; }
+.rz-team-player-name { flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--ka-type-34); line-height: var(--ka-line-body); }
+.rz-team-player-status { flex: 0 0 var(--ka-space-144); margin-left: auto; font-size: var(--ka-type-34); color: var(--ka-secondary); white-space: nowrap; line-height: var(--ka-line-display); }
+.rz-team-status-mark { margin-right: var(--ka-space-8); }
+
+.rz-footer[data-teams] { grid-template-rows: 1fr; }
+
+.rz-footer[data-team-reveal] { grid-template-rows: var(--rz-outcome-height) 1fr; }
+.rz-footer[data-team-reveal] .rz-outcome { line-height: var(--rz-outcome-line); white-space: nowrap; }
 
 /* R-20 — final team places and complete shared podium steps. */
 [data-team-podium] .rz-step { min-width: 0; }
@@ -158,3 +173,10 @@
 @keyframes rz-credit-enter { from { opacity: 0; } to { opacity: 1; } }
 .rz-photo-credit[data-reduced] { animation: none; }
 @media (prefers-reduced-motion: reduce) { .rz-photo-credit { animation: none; } }
+
+/* RZ-012, D-315: golden-ratio footer, full names at one token size. */
+.rz-team-bar { flex: 0 0 var(--ka-space-5); align-self: stretch; }
+.rz-footer[data-teams] .rz-answered-team > header strong,
+.rz-footer[data-team-reveal] .rz-outcome { font-size: var(--ka-type-34); }
+.rz-team-status-accessible { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.rz-results-outgoing[data-destination="over"] .rz-footer[data-team-reveal] .rz-answered-team > header { display: none; }

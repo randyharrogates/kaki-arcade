@@ -16,7 +16,7 @@ function MountedScreen({ Screen, ready, starting, ...options }: ScreenProps & { 
     let active = true;
     const screen = Screen.mount(root, options);
     mounted.current = screen;
-    void screen.ready.then(() => { if (active) { setLoading(false); ready?.(); } }, (error: unknown) => { if (active) ready?.(error); });
+    void screen.ready.then(() => { if (active) { setLoading(false); ready?.(); window.dispatchEvent(new Event('kaki-host-screen-ready')); } }, (error: unknown) => { if (active) ready?.(error); });
     return () => { active = false; mounted.current = undefined; screen.destroy(); };
   }, [Screen, root]);
   useLayoutEffect(() => { mounted.current?.update(options); }, [options.view, options.width, options.height, options.sound, options.soundHistory, options.detail, options.localLeader]);

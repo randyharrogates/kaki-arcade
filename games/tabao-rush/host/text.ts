@@ -1,4 +1,7 @@
+import { space } from '../../../packages/ui/src/scale';
 import { fontStack, tvType } from '../../../packages/ui/src/type';
+import { TILE } from './model';
+import type { Level } from '../src/rules/state';
 import type { Rejection } from '../src/rules/recipes';
 const names:Readonly<Record<string,string>>={'return-counter':'Return',extinguisher:'Extinguisher',serving:'Serve',plating:'Plate','dish-rack':'Rack',rice:'Rice pot','laksa-broth':'Broth','kway-teow':'Kway teow',noodles:'Noodles'};
 export const processing=new Set(['chop','wok','pot','grill','rice','drinks','plating','sink']);
@@ -33,7 +36,16 @@ export function fittedText(ctx:CanvasRenderingContext2D,value:string,x:number,y:
 }
 
 /** Insets only where another labelled tile shares the row. */
-export function nameInset(level:{width:number;extinguisherTile?:number;tiles:readonly {kind:string}[]},tile:number,side:number):number {
+export function nameInset(level:{labelInset?:number;width:number;extinguisherTile?:number;tiles:readonly {kind:string}[]},tile:number,side:number):number {
+  // TR-055 / D-311: leave room for the adjacent tile's tutorial perimeter.
   const neighbour=tile+side;
-  return Math.floor(neighbour/level.width)===Math.floor(tile/level.width)&&(level.tiles[neighbour]?.kind==='station'||neighbour===level.extinguisherTile)?5:0;
+  if(level.labelInset!==undefined)return Math.floor(neighbour/level.width)===Math.floor(tile/level.width)&&['station','counter'].includes(level.tiles[neighbour]?.kind ?? '')?level.labelInset:space[0];
+  return Math.floor(neighbour/level.width)===Math.floor(tile/level.width)&&(level.tiles[neighbour]?.kind==='station'||neighbour===level.extinguisherTile)?space[5]:space[0];
+}
+
+/** Label origins shared by the floor canvas, station panels and geometry tests. */
+export function labelOrigin(level:Level,tile:number,kind:'counter'|'ingredient'|'station') {
+  const left=kind==='counter'?space[21]:nameInset(level,tile,-1);
+  const right=kind==='counter'?space[13]:nameInset(level,tile,1);
+  return {x:left,y:kind==='station'?100:space[34],width:TILE-left-right,maxLines:kind==='station'?1:2};
 }

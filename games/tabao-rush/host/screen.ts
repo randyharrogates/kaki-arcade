@@ -1,9 +1,10 @@
+import { space, tv } from '../../../packages/ui/src/scale';
 import { TUTORIAL_LEVEL } from '../src/rules/tutorial';
 import { TEST_LEVEL } from '../src/rules/level';
 import { duration, bezierAt, bezier } from '../../../packages/ui/src/motion-tokens';
 import { createTutorial, TUTORIAL_OFFSET } from './tutorial';
 /* eslint-disable @typescript-eslint/prefer-for-of -- Indexed hot loops avoid iterator allocation. */
-import { nameText, displayName, nameInset } from './text';
+import { nameText, displayName, labelOrigin } from './text';
 import { createItemModels, itemDrawCap } from './item-model';
 import { createCookPicker } from './cook-picker';
 import { ViewModel, colourFor, tintFor } from './view-model';
@@ -97,9 +98,10 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
       const x=projectX(i%level.width,level.width), y=projectY(Math.floor(i/level.width),level.height);
       ctx.fillStyle = tile.kind === 'floor' ? THEMES.console.panel.to : THEMES.console.chip.fill;
       ctx.fillRect(x,y,TILE,TILE*DEPTH); ctx.strokeRect(x,y,TILE,TILE*DEPTH);
-      if (tile.kind === 'counter' && tile.label) { ctx.fillStyle = ON_COLOUR; nameText(ctx,tile.label,x+21,y+34,TILE-34); }
-      if (i===level.extinguisherTile) { ctx.fillStyle=ON_COLOUR; nameText(ctx,'Extinguisher',x+nameInset(level,i,-1),y+34,TILE-nameInset(level,i,-1)-nameInset(level,i,1)); }
-      if (tile.kind === 'station' && tile.ingredient) { ctx.fillStyle = ON_COLOUR; nameText(ctx,tile.ingredient==='rice'?'Rice':displayName(tile.ingredient),x+nameInset(level,i,-1),y+34,TILE-nameInset(level,i,-1)-nameInset(level,i,1)); }
+      const label=labelOrigin(level,i,tile.kind==='counter'?'counter':'ingredient');
+      if (tile.kind === 'counter' && tile.label) { ctx.fillStyle = ON_COLOUR; nameText(ctx,tile.label,x+label.x,y+label.y,label.width,label.maxLines); }
+      if (i===level.extinguisherTile) { const label=labelOrigin(level,i,'ingredient'); ctx.fillStyle=ON_COLOUR; nameText(ctx,'Extinguisher',x+label.x,y+label.y,label.width,label.maxLines); }
+      if (tile.kind === 'station' && tile.ingredient) { ctx.fillStyle = ON_COLOUR; nameText(ctx,tile.ingredient==='rice'?'Rice':displayName(tile.ingredient),x+label.x,y+label.y,label.width,label.maxLines); }
     }
     return Texture.from(canvas);
   }
@@ -237,5 +239,18 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
   await app.renderer.prepare.upload([...Array.from(assets.frames.values(), packed => packed.texture),...panels.textures,...kitchenTextures.values(),...(backgroundTexture ? [backgroundTexture] : [])]);
   app.render(); // upload and draw every active texture before readiness
   frame=requestAnimationFrame(render);
-  return { update, destroy() { destroyed=true; cancelAnimationFrame(frame); app.destroy(true,{children:true}); panels.destroy(); picker.destroy(); tutorial.destroy(); backgroundTexture?.destroy(true); kitchenTextures.forEach(texture => { texture.destroy(true); }); assets.destroy(); }, capacity: pool.entries.length };
+  // PLAT-034: read-only content bounds for the production room chip. No frame work.
+  const measureContent = (event: Event) => {
+    if (!(event instanceof CustomEvent) || typeof event.detail !== 'function') return;
+    const boxes = stage.children.filter(child => child !== background && child.visible && child.alpha > 0).map(child => {
+      const b = child.getBounds(); return { x: b.x, y: b.y, width: b.width, height: b.height };
+    });
+    // The complete floor remains reserved as cooks move, plus the raster diagnostic line.
+    boxes.push({ x: worldX(0), y: worldY(0), width: view.level.width*TILE, height: view.level.height*TILE*DEPTH });
+    boxes.push({ x: tv.safeMargin, y: space[34], width: tv.width / 2, height: space[21] });
+    const respond = event.detail as (boxes: {x:number;y:number;width:number;height:number}[]) => void;
+    respond(boxes);
+  };
+  if (typeof root.addEventListener === 'function') root.addEventListener('kaki-measure-content', measureContent);
+  return { update, destroy() { if (typeof root.removeEventListener === 'function') root.removeEventListener('kaki-measure-content', measureContent); destroyed=true; cancelAnimationFrame(frame); app.destroy(true,{children:true}); panels.destroy(); picker.destroy(); tutorial.destroy(); kitchenTextures.forEach(texture => { texture.destroy(true); }); backgroundTexture?.destroy(true); assets.destroy(); }, capacity: pool.entries.length };
 }

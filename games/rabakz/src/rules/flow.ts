@@ -9,8 +9,8 @@ export const REVEAL_STEPS = secondsToSteps(4);
 export const SCOREBOARD_STEPS = secondsToSteps(20);
 export const IDLE_STEPS = secondsToSteps(30);
 
-function reveal(state: State): State {
-  const won = state.winners.length > 0;
+/** RZ-012: one award per team, using winner snapshots even after departure. */
+export function teamAwards(state: State): [number, number] {
   const teamGains: [number, number] = [0, 0];
   for (const winner of state.winners) {
     if (winner.info.team === undefined) continue;
@@ -18,6 +18,12 @@ function reveal(state: State): State {
       (finalRound(state) ? 2 : 1);
     teamGains[winner.info.team] = Math.max(teamGains[winner.info.team], gained);
   }
+  return teamGains;
+}
+
+function reveal(state: State): State {
+  const won = state.winners.length > 0;
+  const teamGains = teamAwards(state);
   const players = state.players.map((player) => {
     const winner = state.winners.some((item) => item.incarnation === player.incarnation);
     const streak = winner ? player.streak + 1 : won ? 0 : player.streak;
