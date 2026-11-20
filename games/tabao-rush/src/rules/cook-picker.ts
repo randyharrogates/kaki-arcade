@@ -32,7 +32,7 @@ export function pickLayout(state: TabaoState, id: string): ControllerLayout {
       const apron = player ?? viewer;
       return { image: `cook-${head}`, ...(apron ? { colour: apron.team === undefined ? apron.colour : apron.team === 0 ? 'team-red' as const : 'team-blue' as const } : {}), label: head.charAt(0).toUpperCase() + head.slice(1),
         state: pick?.player === id ? 'selected' : pick ? 'disabled' : 'plain',
-        ...(player ? { badge: { colour: player.colour, text: String(player.seat), tick: pick?.ready === true } } : {}) };
+        ...(player ? { badge: { colour: player.colour, text: String(player.seat), ...(/^Bot \d+$/.test(player.name) ? { label: player.name } : {}), tick: pick?.ready === true } } : {}) };
     }) },
     { kind: 'text', id: 'pick-prompt', text: 'Tap a cook', tone: 'title' },
     { kind: 'text', id: 'pick-note', text: `Faded ones are taken. Your apron stays your ${state.players.some(p => p.team !== undefined) ? 'team' : 'seat'} colour.`, tone: 'note' },

@@ -402,9 +402,9 @@ it('PP-005 copies the full shell felt box and retains its opaque paint during la
   if (typeof dispose === 'function') dispose();
   expect(disconnect).toHaveBeenCalledOnce();
 });
-it('CTRL-003 picture targets retain accessible names, label fallback and token badge metadata', () => {
+it.each([undefined, 'Bot 2'])('CTRL-003 picture targets retain accessible names, label fallback and token badge metadata (%s)', badgeLabel => {
   hooks.index = 0; hooks.effects = [];
-  const node = LayoutEngine({ layout:{revision:0,controls:[{kind:'grid',id:'pictures',rows:1,cols:1,cells:[{image:'portrait',label:'Portrait',colour:'seat-2',badge:{colour:'seat-1',text:'1',tick:true}}]}]}, images:{portrait:'/picture.webp','portrait-mask':'/mask.webp'},area:{width:844,height:314},viewport:{width:844,height:390},onOutput:vi.fn() });
+  const node = LayoutEngine({ layout:{revision:0,controls:[{kind:'grid',id:'pictures',rows:1,cols:1,cells:[{image:'portrait',label:'Portrait',colour:'seat-2',badge:{colour:'seat-1',text:'1',tick:true,...(badgeLabel ? {label:badgeLabel} : {})}}]}]}, images:{portrait:'/picture.webp','portrait-mask':'/mask.webp'},area:{width:844,height:314},viewport:{width:844,height:390},onOutput:vi.fn() });
   const wrapper=children(node)[1]; if(!wrapper)throw Error('Missing part');
   hooks.index=10;
   const partNode=children(wrapper)[0]; if(!partNode)throw Error('Missing content');
@@ -414,7 +414,7 @@ it('CTRL-003 picture targets retain accessible names, label fallback and token b
   const target=invoke(targetNode);
   expect((target.props as Record<string,unknown>)['aria-label']).toBe('Portrait');
   const badge=children(target).find(n=>(n.props as Record<string,unknown>).class==='ka-layout-badge');
-  expect((badge?.props as Record<string,unknown>)['aria-label']).toBe('Seat 1, Ready');
+  expect((badge?.props as Record<string,unknown>)['aria-label']).toBe(`${badgeLabel ?? 'Seat 1'}, Ready`);
   const label=children(target)[0]; if(!label)throw Error('Missing label');
   const picture=children(label)[0]; if(!picture)throw Error('Missing picture');
   expect(picture.props).toMatchObject({url:'/picture.webp',mask:'/mask.webp',colour:'seat-2',label:'Portrait'});

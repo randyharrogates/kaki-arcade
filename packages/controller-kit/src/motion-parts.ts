@@ -1,6 +1,5 @@
 /// <reference lib="dom" />
 import { createElement as h } from 'preact';
-import { createPortal } from 'preact/compat';
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { browserMotion, motionInput } from './motion';
 import type { MotionState } from './motion';
@@ -34,11 +33,10 @@ export function MotionParts({ layout, leader, output }: { layout: Layout; leader
     return () => { controls.forEach(control => { control.stop(); }); };
   }, [parts.map(part => part.id + part.kind).join()]);
   const prompt = states.includes('prompt');
-  const header = document.querySelector('.ka-controller-connection');
-  const note = parts.map((part, index) => part.kind + ' ' + (states[index] === 'active' ? 'on' : states[index] ?? 'waiting')).join(' · ');
+  const note = parts.map((part, index) => (part.kind === 'tilt' ? 'Tilt' : 'Shake') + (states[index] === 'off' ? (part.kind === 'tilt' ? ' off. Use the buttons.' : ' off. Use the Shake button.') : ' on.')).join(' · ');
   return prompt ? h('div', { class: 'ka-motion-parts ka-layout-card' },
       h('button', { class: 'ka-layout-target ka-pressable', type: 'button', onClick: () => { inputs.current.forEach(input => { input.enable(); }); } }, 'Tap to enable motion'),
-      h('span', { class: 'ka-layout-note' }, 'Allow motion.')) : header && createPortal(h('span', { ref:indicator, class: 'ka-layout-note', role: 'status' }, note), header);
+      h('button', { class: 'ka-layout-note', type: 'button', onClick: () => { inputs.current.forEach(input => { input.decline(); }); } }, 'Not now')) : h('span', { ref:indicator, class: 'ka-layout-note ka-motion-status', role: 'status' }, note);
 }
 export function SwipePart({ label, choose }: { label: string; choose: (direction: string) => void }) {
   const root = useRef<HTMLDivElement>(null), latest = useRef(choose); latest.current = choose;

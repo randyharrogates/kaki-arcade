@@ -1,7 +1,9 @@
-import { describe, expect, it, vi } from 'vitest';
-import { motionInput, shakeDetector, tiltAxis } from './motion';
-import type { MotionSource } from './motion';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { shakeDetector, tiltAxis } from './motion';
+import type { MotionSource, motionInput as MotionInput } from './motion';
 import { swipeDirection } from './swipe';
+let motionInput: typeof MotionInput;
+beforeEach(async () => { vi.resetModules(); ({ motionInput } = await import('./motion')); });
 function fixture(permission?: () => Promise<string>, available = true, kind: 'tilt' | 'shake' = 'tilt', hidden = false) {
   const events = new EventTarget(), page = Object.assign(new EventTarget(), { hidden });
   const timers = new Map<number, () => void>(); let id = 0, now = 0;
@@ -40,7 +42,6 @@ describe('CTRL-007 injected sensor lifecycle', () => {
     f.input.enable(); expect(permission).toHaveBeenCalledOnce(); await Promise.resolve();
     f.event({ beta:10, gamma:20 }); f.event({ beta:25, gamma:50 });
     expect(f.sample).toHaveBeenLastCalledWith(0.5,-1);
-    f.input.recentre(); f.event({ beta:25, gamma:50 }); expect(f.sample).toHaveBeenLastCalledWith(0,-0);
     f.input.stop(); expect(f.remove).toHaveBeenCalledWith('deviceorientation', expect.any(Function)); expect(f.timers.size).toBe(0);
   });
   it.each(['denied','throws','rejects'])('falls back when permission %s', async result => {

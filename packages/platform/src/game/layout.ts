@@ -108,7 +108,7 @@ export interface OptionsControl extends ControlBase {
 export interface GridCell {
   /** Id in the module's controllerImages declaration. */
   readonly image?: string;
-  readonly badge?: { readonly colour: ColourToken; readonly text: string; readonly tick?: boolean };
+  readonly badge?: { readonly colour: ColourToken; readonly text: string; readonly label?: string; readonly tick?: boolean };
   readonly faceDown?: boolean;
   readonly label?: string;
   readonly colour?: ColourToken;
@@ -333,7 +333,7 @@ class Problems {
     else if (charCount(value) > max)
       this.add(
         where,
-        `${String(charCount(value))} chars (max ${String(max)})`,
+        `is ${String(charCount(value))} characters; the most that fits is ${String(max)}`,
       );
   }
   oneOf(where: string, value: unknown, allowed: readonly string[], required = true): void {
@@ -346,7 +346,8 @@ class Problems {
     if (typeof value !== 'string' || !TOKEN_SHAPE.test(value)) {
       this.add(
         where,
-        'must be the name of a colour token',
+        'must be the name of a colour token (lower-case words joined by ' +
+          'hyphens), never a colour value',
       );
     }
   }
@@ -410,11 +411,12 @@ function checkCells(problems: Problems, where: string, source: Loose): void {
     if (cell.badge !== undefined) {
       if (!isObject(cell.badge)) problems.add(at, 'badge must be an object');
       else {
-        problems.keys(`${at} badge`, cell.badge, ['colour', 'text', 'tick']);
+        problems.keys(`${at} badge`, cell.badge, ['colour', 'text', 'tick', 'label']);
         if (cell.badge.colour === undefined) problems.add(at, 'badge needs a colour');
         problems.token(`${at} badge colour`, cell.badge.colour);
         problems.text(`${at} badge text`, cell.badge.text, 2);
         problems.flag(`${at} badge tick`, cell.badge.tick);
+        if (cell.badge.label !== undefined) problems.text(`${at} badge label`, cell.badge.label, 34);
       }
     }
     problems.token(`${at} colour`, cell.colour);
@@ -477,15 +479,16 @@ function checkControl(problems: Problems, where: string, control: Loose): void {
       problems.oneOf(`${where} size`, control.size, ['large'], false);
       const options = control.options;
       if (!Array.isArray(options) || options.length === 0) {
-        problems.add(where, 'options must be a non-empty list');
+        problems.add(where, 'options must be a list of at least one');
         break;
       }
       if (options.length > PHONE_LIMITS.optionsPerControl) {
         problems.add(
           where,
-          String(options.length) +
-            ' options (max ' +
-            String(PHONE_LIMITS.optionsPerControl) + ')',
+          'has ' +
+            String(options.length) +
+            ' options; the most that fits is ' +
+            String(PHONE_LIMITS.optionsPerControl),
         );
       }
       const seen = new Set<unknown>();
@@ -543,7 +546,7 @@ export function checkLayout(layout: unknown): string[] {
   if (controls.length > PHONE_LIMITS.controls)
     problems.add(
       'layout',
-      String(controls.length) + ' controls (max ' + String(PHONE_LIMITS.controls) + ')',
+      'has ' + String(controls.length) + ' controls; the most is ' + String(PHONE_LIMITS.controls),
     );
   const ids = new Set<unknown>();
   const once = new Map<string, number>();
@@ -569,7 +572,7 @@ export function checkLayout(layout: unknown): string[] {
       return;
     }
     if (problems.id(where, control.id)) {
-      if (ids.has(control.id)) problems.add(where, 'duplicate id');
+      if (ids.has(control.id)) problems.add(where, 'id is used twice');
       ids.add(control.id);
     }
     checkControl(problems, where, control);
@@ -580,7 +583,7 @@ export function checkLayout(layout: unknown): string[] {
     if (control.kind === 'shake') shakes.push({ where, button: control.button });
   });
   for (const [part, count] of once) {
-    if (count > 1) problems.add('layout', `duplicate ${part}`);
+    if (count > 1) problems.add('layout', `has ${String(count)} of "${part}"; a phone has one`);
   }
   for (const shake of shakes) {
     if (!buttons.has(shake.button))
@@ -588,7 +591,7 @@ export function checkLayout(layout: unknown): string[] {
         shake.where,
         'needs button ' +
           String(shake.button) +
-          ' (CTRL-007)',
+          ' in the layout too, for players who cannot shake (CTRL-007)',
       );
   }
   // CTRL-007: each audience receiving tilt must also receive a non-motion control.

@@ -123,3 +123,47 @@ source assets were changed.
 Motion APIs require a secure context. Run the iPhone check over **HTTPS**; plain-HTTP LAN
 always shows motion off. Check Allow/Deny, both landscape rotations, upright holds,
 physical shake sensitivity, Android without a prompt, and screen lock/wake.
+
+## Round 3 — CTRL-007, CTRL-002, PERF-022
+
+- Status uses sentence-case player copy: “Tilt on.”, “Tilt off. Use the buttons.”,
+  “Shake on.” and “Shake off. Use the Shake button.” Internal state names are hidden.
+- The layout reserves a 21 px status row above placed controls/private content. The note
+  renders directly on first mount, without a portal or access to shell-owned DOM, and uses
+  minimum width zero, no wrapping, overflow hidden and an ellipsis on narrow screens.
+- A page-life refusal flag mirrors the grant flag. Denial, rejection and “Not now” keep
+  motion off across visibility changes and later mounts. “Not now” calls no system prompt.
+  Removed the unused recentre method; first-sample centring remains.
+- Restored original platform diagnostics from `3b42dacf~1`; retained the single tilt
+  fallback diagnostic. Badge data gains only an optional accessible `label`; absent labels
+  retain “Seat N”. Cook-picker supplies “Bot N” for players named Bot N. This checkout had
+  no existing `Bot ` string or bot marker in the game/player model; human badge data is unchanged.
+
+### Requests for K-07 and batch UAT
+
+- K-07: both `DeviceOrientationEvent.requestPermission` and
+  `DeviceMotionEvent.requestPermission` are called in one tap. Check that both succeed on
+  a **real iPhone over HTTPS**, including refusal and later wake/remount behaviour.
+- Batch UAT: show the enable step at **844×340** and **390×780**. Inspect actual boxes,
+  overlap and hit targets; show controls returning after enable and after **Not now**.
+  Check the status row in both orientations. The CSS regex test is not a box check.
+- No DOM/browser tests or screenshots were run in round 3. Visual acceptance remains pending.
+
+### Round 3 checks and close-out
+
+Checks ran serially with a 900-second timeout per invocation and the requested environment.
+- Vitest: 75 files passed, 1,418 tests passed, one existing skip. Includes controller-kit,
+  platform, phone.test.ts and cook-picker.test.ts; excludes DOM and browser tests.
+- TypeScript build: passed after fixing the placement helper's optional badge label and a
+  test assertion type. A subsequent type-only test import adjustment passed ESLint and is
+  included in the production build's TypeScript pass.
+- ESLint on changed TypeScript files: passed, zero warnings.
+- Design lint: passed, 654 files scanned.
+- Production build: repository budgets passed, but the requested round-3 cap FAILED:
+  **PERF-022 deploy shell 1,497,379 B gzip**, **179 B above 1,497,200 B**.
+  Host graph: 804,350 B gzip; controller: 173,339 B gzip; shell without music: 1,014,221 B.
+  Existing chunk-size and ineffective-dynamic-import warnings remain.
+
+Stopped on the requested cap; diagnostics remain restored. No further byte-saving edits,
+commits, installs or network access. Round 3 is not ready for acceptance against its cap.
+Logs: `/private/tmp/k06-r3-{tests,tsc,eslint,design,build}.log`.
