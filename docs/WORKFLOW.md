@@ -81,6 +81,11 @@ type-checked with `tsconfig.build.json` before any check is queued.
 
 ## 3. Test (UAT with screenshots)
 
+**Batched for the rest of v1 (D-318).** The issues still open are built, verified, reviewed and
+merged without their own UAT run. One batch of UATs and performance runs then covers them all on
+main, and Claude looks at every still. A failure goes back to step 1 as a fix issue. Until its
+UAT passes, a requirement is `merged, UAT pending`, never `done`.
+
 Follow `UAT.md`. In short:
 
 1. Run the slice's Playwright UAT script: one host browser plus as many phone browsers as the
