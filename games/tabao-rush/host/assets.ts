@@ -1,4 +1,6 @@
 import type { AssetManifest } from '../../../tools/assets/manifest';
+import { ROUND_LEVEL } from '../src/levels/round';
+import { TUTORIAL_LEVEL } from '../src/rules/tutorial';
 import { Rectangle, Texture } from 'pixi.js';
 export interface Layer {frame:string;slot?:string;anchor?:[number,number];scale?:number;order:number}
 export interface Frame {
@@ -7,15 +9,22 @@ export interface Frame {
 }
 export interface Animation { action: string; releaseFrame?:number; fps: number; loop: boolean; strideTiles?: number; directions?: Record<string, string[]>; frames?: string[] }
 export interface Packed { frame: Frame; texture: Texture }
-export async function preload(detail: 'full' | 'half') {
+export interface Assets {
+  frames: Map<string,Packed>; animations: Map<string,Animation>; divisor: number; portraits: Map<string,string>;
+  levelBackgrounds?: AssetManifest['levelBackgrounds']; manifestDecodedBytes?: number | undefined; destroy(): void;
+}
+export async function preload(detail: 'full' | 'half'): Promise<Assets> {
   const url = new URL('../../../assets/dist/manifest.json', import.meta.url);
   const response = await fetch(url);
   if (!response.ok) throw new Error('Wok Kaki manifest unavailable');
   const manifest = await response.json() as AssetManifest;
   const frames = new Map<string, Packed>(), animations = new Map<string, Animation>(), pages: Texture[] = [];
   const divisor = detail === 'half' ? 2 : 1;
+  const reachableSets = new Set([ROUND_LEVEL,TUTORIAL_LEVEL].map(level=>manifest.levelBackgrounds?.[level.id]?.set));
+  const backgroundSets = new Set(Object.values(manifest.levelBackgrounds ?? {}).map(record=>record.set));
   for (const atlas of manifest.atlases) {
     if (!atlas.set.startsWith('tabao-rush-')) continue;
+    if (backgroundSets.has(atlas.set) && !reachableSets.has(atlas.set)) continue;
     const image = new Image(); image.src = new URL(atlas[detail].file, url).href; await image.decode();
     const page = Texture.from(image); pages.push(page);
     for (const [id, frame] of Object.entries(atlas.frames)) {
@@ -32,6 +41,5 @@ export async function preload(detail: 'full' | 'half') {
   }
   if (portraits.size !== 16) throw new Error('Incomplete cook portraits');
   if (!frames.has('head-cap-e') || !frames.has('idle-e-0') || !frames.has('fire-0')) throw new Error('Incomplete Wok Kaki atlas');
-  return { frames, animations, divisor, portraits, manifestDecodedBytes: manifest.rounds['kopitiam-first-shift']?.totals[detail].gpuBytes, destroy() { for (const f of frames.values()) f.texture.destroy(); for (const p of pages) p.destroy(true); } };
+  return { frames, animations, divisor, portraits, levelBackgrounds: Object.fromEntries(Object.entries(manifest.levelBackgrounds ?? {}).filter(([,record])=>reachableSets.has(record.set))), manifestDecodedBytes: manifest.rounds['kopitiam-first-shift']?.totals[detail].gpuBytes, destroy() { for (const f of frames.values()) f.texture.destroy(); for (const p of pages) p.destroy(true); } };
 }
-export type Assets = Awaited<ReturnType<typeof preload>>;

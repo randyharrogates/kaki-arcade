@@ -2,6 +2,10 @@
 
 Newest first. One entry per closed slice, naming the requirement IDs.
 
+## 2026-11-20 — T-20 merged (D-318 as amended)
+- TR-051, PERF-024: the Wok Kaki TV draws level 1's baked Blender background under the cooks; station, crate and counter names sit on plaques over it; only reachable level backgrounds are decoded (89.1 MB full, 39.9 MB half on level 1).
+- PLAT-034: the kitchen's content box reaches the baked wall tops and keeps the first order-card slot clear, so the room code takes its compact top-right place during play (D-332).
+
 ## 2026-11-20 — A-12, C-13b, C-31, C-33, R-21 merged together (D-318 as amended)
 - PLAT-036, RZ-035, PP-034, TR-063 (music): original music loops on the TV, preloaded before Start, silent rather than late if a track stalls.
 - DATA-002, PERF-002, PLAT-006, CTRL-009: the TV Settings screen (detail, music and effects), opened from the leader's phone, the S key or the "S: settings" hint (D-322).

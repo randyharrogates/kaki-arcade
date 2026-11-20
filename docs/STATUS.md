@@ -167,7 +167,7 @@ bullet per feature; the detail is in `docs/slices/`, `CHANGELOG.md` and `DECISIO
   (rest of CTRL-003).
 - The wok shake (T-08b)
   (ring contrast, step-row offset, larger leader hint).
-- Wok Kaki: level 1 is the real round (T-17, merged, UAT pending), but the TV still draws the generated placeholder kitchen, not the baked background (D-323), T-07's placeholder cues instead of the
+- Wok Kaki: level 1 is the real round (T-17, merged, UAT pending) and the TV draws its baked Blender background (T-20, merged 2026-11-20; the bake's flat margin and plated racks are re-baked in A-06b, D-331), with T-07's placeholder cues instead of the
   A-05 sprite and step words instead of the A-11 icons; real levels, twists and layouts fair at
   eight cooks (T-11); the other six levels and the arenas (A-06b).
 - No real game has a benchmark scene, so Auto means Full (until T-17); no settings screen for Full
