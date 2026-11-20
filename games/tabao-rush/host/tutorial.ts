@@ -1,4 +1,4 @@
-import { arc, easing, crossfade, pulse, reducedMotion, duration, exitDuration, space } from '../../../packages/ui/src/index';
+import { arc, easing, crossfade, pulse, reducedMotion, duration, exitDuration, space, PULSE_SCALE } from '../../../packages/ui/src/index';
 import { TUTORIAL_STEPS, TUTORIAL_TARGETS } from '../src/rules/tutorial';
 import { projectX, projectY, TILE, DEPTH } from './model';
 import type { View } from './model';
@@ -6,13 +6,21 @@ import './tutorial.css';
 export const TUTORIAL_OFFSET = Math.round((1920 - 1187) / 2);
 /** One perimeter; the Act lesson encloses all three adjacent boards (TR-055). */
 export function tutorialOutline(step: number, level: View['level']) {
-  const tile = step === 2 ? 11 : (TUTORIAL_TARGETS[step] ?? TUTORIAL_TARGETS[0]);
-  const outset = step === 2 ? 0 : space[13];
+  const target = TUTORIAL_TARGETS[step] ?? TUTORIAL_TARGETS[0];
+  const tiles = step === 2
+    ? level.tiles.flatMap((tile, index) => tile.kind === 'station' && tile.stationType === 'chop' ? [index] : [])
+    : [target];
+  const left = Math.min(...tiles.map(tile => projectX(tile % level.width, level.width)));
+  const top = Math.min(...tiles.map(tile => projectY(Math.floor(tile / level.width), level.height)));
+  const right = Math.max(...tiles.map(tile => projectX(tile % level.width, level.width) + TILE));
+  const bottom = Math.max(...tiles.map(tile => projectY(Math.floor(tile / level.width), level.height) + TILE * DEPTH));
+  // Border-box: the 8 px stroke sits outside the tile, with no fixed padding.
+  const outset = space[8];
   return {
-    x: projectX(tile % level.width, level.width) - TUTORIAL_OFFSET - outset,
-    y: projectY(Math.floor(tile / level.width), level.height) - space[34],
-    width: TILE * (step === 2 ? 3 : 1) + 2 * outset,
-    height: TILE * DEPTH + 2 * space[34],
+    x: left - TUTORIAL_OFFSET - outset,
+    y: top - outset,
+    width: right - left + 2 * outset,
+    height: bottom - top + 2 * outset,
   };
 }
 /** DOM text sits over the same sprite renderer; only a step change creates motion. */
@@ -47,7 +55,13 @@ export function createTutorial(root: HTMLElement) {
     const animation = node.animate(motion.keyframes, motion.options); animations.set(animation, node);
     void animation.finished.then(() => { animations.delete(animation); finish?.(); animation.cancel(); }, () => { animations.delete(animation); });
   }
-  function arrival(node: HTMLElement) { const motion = pulse(); motion.options.easing = easing.out; animate(node, motion); }
+  function arrival(node: HTMLElement) {
+    const motion = pulse(); motion.options.easing = easing.out;
+    // Even the widest target may expand by only one gap token per side.
+    const peak = Math.min(PULSE_SCALE, 1 + 2 * space[5] / Math.max(parseFloat(node.style.width), parseFloat(node.style.height)));
+    motion.keyframes = motion.keyframes.map(frame => frame.offset === undefined ? frame : { ...frame, transform: `scale(${String(peak)})` });
+    animate(node, motion);
+  }
   return {
     update(view: View, width: number, height: number, localLeader = false) {
       const visible = view.phase === 'tutorial' && view.tutorial !== undefined;

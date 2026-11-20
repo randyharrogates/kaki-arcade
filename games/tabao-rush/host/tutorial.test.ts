@@ -6,26 +6,15 @@ import { projectX, projectY, TILE, DEPTH } from './model';
 import { space } from '../../../packages/ui/src/scale';
 
 const css = readFileSync(new URL('./tutorial.css', import.meta.url), 'utf8');
-it('uses one rectangle across all boards without horizontal outset or internal edges (TR-055)', () => {
-  const box = tutorialOutline(2, TUTORIAL_LEVEL);
-  expect(box.x).toBe(projectX(3, 8) - TUTORIAL_OFFSET);
-  expect(box.width).toBe(3 * TILE);
-  // The centred Chop labels lie inside the perimeter, including its 8 px stroke.
-  for (let board = 0; board < 3; board++) {
-    const label = { x: box.x + board * TILE + space[21], y: projectY(1, 6) + 100 };
-    expect(label.x).toBeGreaterThan(box.x + space[8]);
-    expect(label.x + TILE - 2 * space[21]).toBeLessThan(box.x + box.width - space[8]);
-    expect(label.y + space[8]).toBeLessThan(box.y + box.height - space[8]);
-  }
+it.each([0, 1, 2, 3])('hugs the projected target tiles with only the stroke outset at step %s (TR-055)', step => {
+  const box = tutorialOutline(step, TUTORIAL_LEVEL);
+  const tile = [30, 10, 11, 14][step] ?? 30;
+  const outset = space[8];
+  expect(box.x).toBe(projectX(tile % 8, 8) - TUTORIAL_OFFSET - outset);
+  expect(box.y).toBe(projectY(Math.floor(tile / 8), 6) - outset);
+  expect(box.width).toBe(TILE * (step === 2 ? 3 : 1) + 2 * outset);
+  expect(box.height).toBeCloseTo(TILE * DEPTH + 2 * outset);
   expect(css).toContain('border-radius:var(--ka-radius-corner)');
-});
-it('keeps the crate label clear of all four sides (TR-055)', () => {
-  const box = tutorialOutline(1, TUTORIAL_LEVEL);
-  const x = projectX(2, 8) - TUTORIAL_OFFSET, y = projectY(1, 6);
-  expect(box.x + space[8]).toBeLessThan(x);
-  expect(box.x + box.width - space[8]).toBeGreaterThan(x + TILE - space[5]);
-  expect(box.y + space[8]).toBeLessThan(y);
-  expect(box.y + box.height - space[8]).toBeGreaterThan(y + TILE * DEPTH);
 });
 it('reserves the same border and padding for every row and uses 34 px for the hint (TR-055)', () => {
   const row = /\.tr-tutorial-steps li \{([^}]+)\}/.exec(css)?.[1];

@@ -1,3 +1,4 @@
+import { space } from '../../../packages/ui/src/scale';
 import { fontStack, tvType } from '../../../packages/ui/src/type';
 import type { Rejection } from '../src/rules/recipes';
 const names:Readonly<Record<string,string>>={'return-counter':'Return',extinguisher:'Extinguisher',serving:'Serve',plating:'Plate','dish-rack':'Rack',rice:'Rice pot','laksa-broth':'Broth','kway-teow':'Kway teow',noodles:'Noodles'};
@@ -33,7 +34,9 @@ export function fittedText(ctx:CanvasRenderingContext2D,value:string,x:number,y:
 }
 
 /** Insets only where another labelled tile shares the row. */
-export function nameInset(level:{width:number;extinguisherTile?:number;tiles:readonly {kind:string}[]},tile:number,side:number):number {
+export function nameInset(level:{id?:string;width:number;extinguisherTile?:number;tiles:readonly {kind:string}[]},tile:number,side:number):number {
+  // TR-055 / D-311: leave room for the adjacent tile's tutorial perimeter.
   const neighbour=tile+side;
-  return Math.floor(neighbour/level.width)===Math.floor(tile/level.width)&&(level.tiles[neighbour]?.kind==='station'||neighbour===level.extinguisherTile)?5:0;
+  if(level.id==='tutorial')return Math.floor(neighbour/level.width)===Math.floor(tile/level.width)&&['station','counter'].includes(level.tiles[neighbour]?.kind ?? '')?space[13]:space[0];
+  return Math.floor(neighbour/level.width)===Math.floor(tile/level.width)&&(level.tiles[neighbour]?.kind==='station'||neighbour===level.extinguisherTile)?space[5]:space[0];
 }
