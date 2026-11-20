@@ -21,14 +21,14 @@ it('PLAT-022 CTRL-005 D-312 Results content and controls fit supported phone vie
         const view = {connected:true,seat:1,name:'Cloud Noodle',colour:'var(--ka-seat-1)',leader:true,
           phase:'results',theme:'console',title:'',detail:'',picker:{screen:'start',reason:null},
           resultStats:[],teamSetup:{screen:'choice',enabled:false,teamsOffered:true}};
-        window.draw = (game,leader,teams,starting) => presentView({...view,leader,seat:leader?1:2,
+        window.draw = (game,leader,teams,starting,teamsOffered) => presentView({...view,leader,seat:leader?1:2,
           picker:{screen:starting?'starting':'start',reason:null},
-          teamSetup:{...view.teamSetup,enabled:teams},
+          teamSetup:{...view.teamSetup,enabled:teams,teamsOffered},
           resultStats:[{label:'Place',value:'=1st'},{label:'Score',value:999999},
             ...(game === 'peek-poker'?[{label:'Best',value:999999}]:[])]});
         export const phoneView = () => view;
         export const phoneController = () => null;
-        export const offersTeamChoice = v => v.leader && v.teamSetup.teamsOffered;
+        export const offersTeamChoice = v => v.leader && v.teamSetup?.screen === 'choice' && v.teamSetup.teamsOffered;
         export const createPhone = (_deps,_code,present) => {presentView=present;present(view);window.resultsReady=true;return {stop(){}};};`;
     },
   }], build: { write: false, minify: false, lib: { entry, formats: ['es'] }, rolldownOptions: { output: { codeSplitting: false } } } });
@@ -53,15 +53,15 @@ it('PLAT-022 CTRL-005 D-312 Results content and controls fit supported phone vie
       await page.setViewportSize({ width, height });
       // The page measures its height on the viewport's resize event; wait for it rather than measure mid-resize.
       await page.waitForFunction(h => Math.abs((document.querySelector('.phone-page')?.getBoundingClientRect().height ?? 0) - h) < 1, height);
-      for (const game of ['peek-poker', 'rabakz']) for (const leader of [true, false]) for (const teams of [false, true]) for (const starting of [false, true]) {
+      for (const game of ['peek-poker', 'rabakz']) for (const leader of [true, false]) for (const teams of [false, true]) for (const starting of [false, true]) for (const teamsOffered of leader ? [true, false] : [true]) {
         await page.evaluate(args => {
-          (Reflect.get(window, 'draw') as (game: string, leader: boolean, teams: boolean, starting: boolean) => void)(...args);
-        }, [game, leader, teams, starting] as const);
-        const context = `${game} ${String(width)}x${String(height)} leader=${String(leader)} teams=${String(teams)} starting=${String(starting)}`;
+          (Reflect.get(window, 'draw') as (game: string, leader: boolean, teams: boolean, starting: boolean, teamsOffered: boolean) => void)(...args);
+        }, [game, leader, teams, starting, teamsOffered] as const);
+        const context = `${game} ${String(width)}x${String(height)} leader=${String(leader)} teams=${String(teams)} starting=${String(starting)} teamsOffered=${String(teamsOffered)}`;
         try {
           await expect.poll(() => page.locator('.phone-results p').count(), { message: context }).toBe(game === 'peek-poker' ? 4 : 3);
           await expect.poll(() => page.locator('.phone-page button').allTextContents(), { message: context }).toEqual(leader
-            ? ['Leave', 'Teams offTeams on ✓', ...(starting ? ['Continue'] : ['Play again', 'Back to game picker'])]
+            ? ['Leave', ...(teamsOffered ? ['Teams offTeams on ✓'] : []), ...(starting ? ['Continue'] : ['Play again', 'Back to game picker'])]
             : ['Leave']);
           expect(await page.locator('.phone-page button').evaluateAll(nodes => nodes.flatMap(node => {
             const r = node.getBoundingClientRect();

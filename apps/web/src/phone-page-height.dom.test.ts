@@ -22,11 +22,13 @@ it('PLAT-022 CTRL-005 measures lobby, picker and Results on rotation and page mo
         const view = {connected:true,seat:1,name:'Cloud Noodle',colour:'var(--ka-seat-1)',leader:true,
           phase:'lobby',theme:'console',title:'Waiting for players',detail:'',code:'H7KQ9MXR',
           action:null,players:[],picker:null};
-        window.draw = screen => presentView({...view,phase:screen === 'results' ? 'results' : 'lobby',
+        window.draw = screen => presentView({...view,phase:screen === 'results' ? 'results' : screen === 'playing' ? 'playing' : 'lobby',
+          rejoinSeats:screen === 'rejoin' ? [{seat:1,colour:0,name:'Cloud Noodle'}] : undefined,
+          layout:screen === 'playing' ? {} : undefined,gameLayout:screen === 'playing' ? {revision:1,controls:[]} : undefined,
           picker:screen === 'picker' ? {screen:'picker',games:[],reason:null} : null,
           resultStats:screen === 'results' ? [{label:'Score',value:21}] : []});
         export const phoneView = () => view;
-        export const phoneController = () => null;
+        export {phoneController} from '${path('./phone.ts')}?real-controller';
         export const offersTeamChoice = () => false;
         export const createPhone = (_deps,_code,present) => {presentView=present;present(view);window.phoneReady=true;return {stop(){}};};`;
     },
@@ -57,6 +59,31 @@ it('PLAT-022 CTRL-005 measures lobby, picker and Results on rotation and page mo
         })), { message: `${screen} ${String(width)} × ${String(height)}` }).toEqual({ height, inlineHeight: `${String(height)}px`, viewport: height });
       }
     }
+    // Preact reuses main across rejoin and lobby. Main's missing rejoin ref
+    // leaves its old inline landscape height behind after this rotation.
+    await page.setViewportSize({ width: 667, height: 375 });
+    await page.waitForFunction(() => document.querySelector('.phone-page')?.getBoundingClientRect().height === 375);
+    await page.evaluate(() => { (Reflect.get(window, 'draw') as (screen: string) => void)('rejoin'); });
+    await page.waitForSelector('.rejoin-choice');
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.waitForFunction(() => window.visualViewport?.height === 844);
+    for (const screen of ['lobby', 'results']) {
+      await page.evaluate(screen => { (Reflect.get(window, 'draw') as (screen: string) => void)(screen); }, screen);
+      await page.waitForSelector(screen === 'results' ? '.phone-results' : '.phone-lobby');
+      await expect.poll(() => page.locator('.phone-page').evaluate(node => node.getBoundingClientRect().height),
+        { message: `rejoin → rotate → ${screen}` }).toBe(844);
+    }
+    // Real phoneController selector and GameController mount/unmount; only
+    // transport/state are fixtures. Check the reported post-game squeeze path.
+    await page.setViewportSize({ width: 667, height: 375 });
+    await page.evaluate(() => { (Reflect.get(window, 'draw') as (screen: string) => void)('playing'); });
+    await page.waitForSelector('.phone-game-page');
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.waitForFunction(() => innerHeight === 844);
+    await page.evaluate(() => { (Reflect.get(window, 'draw') as (screen: string) => void)('results'); });
+    await page.waitForSelector('.phone-results');
+    await expect.poll(() => page.locator('.phone-page').evaluate(node => node.getBoundingClientRect().height),
+      { message: 'GameController → rotate → Results' }).toBe(844);
     // Mount a new element after resize events have already fired, with no subsequent event.
     await page.evaluate(() => { (Reflect.get(window, 'unmountPhone') as () => void)(); });
     await page.setViewportSize({ width: 390, height: 844 });

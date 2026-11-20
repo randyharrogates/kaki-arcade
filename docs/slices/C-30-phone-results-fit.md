@@ -10,7 +10,7 @@ Branch: `issue/C-30-phone-results-fit`.
   gap and picker gaps, zero space between the existing summary lines, and
   smaller token padding on Results buttons and Leave. Safe-area insets remain
   respected. Existing grid placement, wrapping, type sizes, control order,
-  minimum 55 px targets and Play again cross are retained. Portrait is unchanged.
+  minimum 55 px targets and Play again cross are retained. The landscape compaction does not change portrait spacing.
 - No game-specific production changes or changes to the TV Results component.
 - Added `apps/web/src/phone-results-fit.dom.test.ts`, rendering the actual
   PhonePage with stubbed transport/state. It covers 667 × 375, 844 × 390,
@@ -67,7 +67,7 @@ The picker remains the existing 1 : 1.618 grid. Its 649 px inner width minus
 the summary occupies row 1 / column 1, Teams row 2 / column 1, Play again
 row 2 / column 2, and Back to game picker row 3 / column 1. Continue replaces
 the two actions in the starting branch. Teams on/off changes the visible
-label, not the row or its size; the fixture offers Teams to every leader.
+label, not the row or its size; the round-2 fixture offered Teams to every leader (expanded in round 5).
 Non-leaders have neither Teams nor action buttons, regardless of teams state.
 
 Round 1 accidentally applied the action's 5 px vertical padding to the Teams
@@ -108,7 +108,7 @@ If Teams is not offered, existing auto-placement puts the first action beside
 the summary and Back below: totals **294.8 / 267.5 px**; Continue totals
 **219.2 / 191.9 px**. No new grid placement is needed. The same 34 px heading
 and 21 px body steps apply at all three landscape sizes; larger widths give
-the labels more room. Portrait CSS is unchanged.
+the labels more room. Portrait spacing CSS is unchanged; the later height fix also affects portrait.
 
 ## Round 2 — Changes and checks
 
@@ -135,3 +135,80 @@ all four supported sizes, including heading ink and safe areas. If a real
 font or safe-area case still requires a new arrangement, take that evidence
 to Randy's design board; no such arrangement was built here. Shared trackers
 remain integrator-owned.
+
+
+## Rounds 3–5 (PLAT-022, CTRL-005)
+
+### Root cause and route fix
+
+Preact reuses `<main>` between phone screens and keeps its stale inline height.
+The rejoin `<main>` had no ref: rotating while it was shown left the previous
+375 px height on the reused element when returning to lobby or Results in an
+844 px portrait viewport. This is the regression identified by review 1.
+
+The existing round 3/4 fix in `phone-route.tsx` gives every phone `<main>`,
+including rejoin, the stable callback ref `setPage`. A layout effect keyed by
+the mounted element measures immediately and on window resize,
+orientationchange and visualViewport resize, using innerHeight as fallback.
+It removes listeners when the element changes, including when GameController
+replaces it. Keyboard scroll-into-view remains. This affects **every phone
+screen**, including portrait; it is not limited to Results compaction.
+
+### Round 5 review fixes
+
+- The height DOM test now explicitly goes from a measured 667 × 375 page to
+  rejoin, rotates to 390 × 844, then enters lobby and Results, asserting 844 px
+  for each. It also uses the real `phoneController` selector (loaded through
+  an unstubbed module query) to mount the actual GameController, rotate, and
+  return to Results. Transport and view state remain fixtures; this is not a
+  simulated match. The reported **245 px of 844 squeeze has not been reproduced**:
+  browser launch is blocked here, so that path's measurements remain unverified.
+- The fit fixture follows the real `offersTeamChoice` rule: leader, choice
+  screen, and `teamsOffered`. It adds leaders with `teamsOffered: false` across
+  all sizes, games and action branches, expecting no Teams button. There are
+  now 96 variants, including 32 without Teams offered.
+- Reduced page padding, shell gap and Leave padding apply only to leader
+  Results via `data-leader`. Watchers retain main's padding. The leader range
+  remains landscape heights up to 430 px to cover 932 × 430 and the same
+  complete set of controls; limiting it to 390 px would leave the taller
+  supported landscape size on different control spacing. The round-2 watcher
+  totals above describe the old compaction and no longer apply to watchers.
+- Teams keeps its overlapping grid states and zero outer padding; each state
+  uses flex alignment to centre its label vertically and horizontally, like
+  Play again. Spacing remains token based, with no new type sizes or colours.
+- The R-19 script has no extra-viewport helper. Added the standalone
+  `tools/design/c30-results-stills.mjs` instead; **not run**. It renders actual
+  PhonePage/CSS with a three-stat Results fixture, captures leaders/watchers
+  at 667 × 375 and 932 × 430, adds leaders without Teams, and captures Results
+  after rejoin → rotation from 667 × 375 to 390 × 844 → lobby → Results.
+  Outputs go to `uat/evidence/C-30-phone-results-fit/round5-stills/`.
+  These are layout stills, not evidence of a completed real match.
+
+### Fail-on-main comparison
+
+The branch route was saved, main's `phone-route.tsx` temporarily installed with
+`git show main:apps/web/src/phone-route.tsx`, and the same new height DOM test
+attempted; the branch route was then restored. Both branch and main bundles
+built successfully, but both tests stopped at Chromium launch with macOS
+`MachPortRendezvousServer: Permission denied (1100)`. Neither reached an
+assertion. **No fail-on-main or pass-on-branch assertion result is claimed.**
+The DOM run belongs to the integrator. A non-DOM test cannot prove Preact DOM
+reuse plus real viewport/layout height, so no substitute was added.
+
+### Close-out and Requests
+
+Review item 3 (blank UAT report and shared tracker updates) remains integrator
+owned. Run both DOM files, repeat the temporary-main route comparison, run
+`node tools/design/c30-results-stills.mjs`, inspect the resulting stills, and
+fill the UAT report and trackers before closure. No installs or commits made.
+
+### Round 5 checks
+
+Checks ran one at a time with `VITEST_MAX_WORKERS=2`; all finished within the
+15-minute limit. Non-DOM apps/web Vitest with the requested exclusions passed
+**60 files / 628 tests** (16.00 s). Build typecheck passed after adding the
+stills script's JavaScript types. ESLint passed on all four changed TS/TSX/MJS
+files, with zero warnings. Design lint passed, **588 files scanned**; CSS is
+covered by that check. The only attempted browser runs were the branch/main
+height-test comparison described above; the fit DOM test and stills script
+were not run. The original route was restored after the main comparison.
