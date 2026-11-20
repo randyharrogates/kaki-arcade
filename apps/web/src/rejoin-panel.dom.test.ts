@@ -1,7 +1,7 @@
 import { fileURLToPath } from 'node:url';
 import { readFile } from 'node:fs/promises';
 import { expect, it } from 'vitest';
-import { duration, exitDuration, easing } from '@kaki/ui';
+import { duration, exitDuration, easing, TAKEN_OPACITY } from '@kaki/ui';
 import { chromium } from 'playwright';
 import { build } from 'vite';
 it('PLAT-035 waiting panel fits both TVs, retains keyboard controls, and reduces countdown motion', async () => {
@@ -9,7 +9,7 @@ it('PLAT-035 waiting panel fits both TVs, retains keyboard controls, and reduces
   const fixture = source('./c29-panel-fixture.tsx');
   const bundle = await build({ configFile: false, build: { write: false, minify: false, lib: { entry: fixture, formats: ['es'] }, rolldownOptions: { output: { codeSplitting: false } } }, esbuild: { jsx: 'automatic', jsxImportSource: 'preact' }, plugins: [{
     name: 'c29-panel', resolveId: id => id === fixture ? id : undefined,
-    load(id) { if (id === fixture) return `import {render} from 'preact'; import {PausePanel} from '${source('./pause-panel.tsx')}'; import {RejoinNotice} from '${source('./rejoin-notice.tsx')}'; import {hostSound} from '${source('./host-sound.ts')}'; const audio=hostSound(); let paused=true; window.setPaused = value => {paused=value; window.showCount(null);}; window.showCount = countdown => render(<><header class="screen"><p>Question 1 of 10</p></header><RejoinNotice notice={{id:1,text:"Randy is back on a new phone"}}/><PausePanel paused={paused} sound={audio.sound} resume={()=>{}} quit={()=>{}} codeGroups={['BCDF','2345']} joinLink="https://arcade.example/play" waiting={{message:'Waiting for Mei and Randy to rejoin',countdown}}/></>,document.getElementById('app')); window.showCount(null);`; return undefined; },
+    load(id) { if (id === fixture) return `import {render} from 'preact'; import {PausePanel} from '${source('./pause-panel.tsx')}'; import {RejoinNotice} from '${source('./rejoin-notice.tsx')}'; import {hostSound} from '${source('./host-sound.ts')}'; const audio=hostSound(); let paused=true; let waiting=true; window.setWaiting = value => {waiting=value; window.showCount(null);}; window.setPaused = value => {paused=value; window.showCount(null);}; window.showCount = countdown => render(<><header class="screen"><p>Question 1 of 10</p></header><RejoinNotice notice={{id:1,text:"Randy is back on a new phone"}}/><PausePanel paused={paused} sound={audio.sound} resume={()=>{}} quit={()=>{}} codeGroups={['BCDF','2345']} joinLink="https://arcade.example/play" waiting={waiting ? {message:'Waiting for Mei and Randy to rejoin',countdown} : undefined}/></>,document.getElementById('app')); window.showCount(null);`; return undefined; },
   }] });
   const output = Array.isArray(bundle) ? bundle[0] : bundle;
   if (!output || !('output' in output)) throw new Error('Missing fixture bundle');
@@ -20,8 +20,26 @@ it('PLAT-035 waiting panel fits both TVs, retains keyboard controls, and reduces
     for (const path of ['../../../packages/ui/tokens.css', './style.css']) await page.addStyleTag({ content: await readFile(source(path), 'utf8') });
     for (const asset of output.output) if (asset.type === 'asset' && asset.fileName.endsWith('.css')) await page.addStyleTag({ content: String(asset.source) });
     await page.addScriptTag({ type: 'module', content: chunk.code });
+    const normalisedOut = await page.evaluate(value => new KeyframeEffect(document.body, [], { easing: value }).getTiming().easing, easing.out);
     const entrance = await page.locator('.host-pause').evaluate(el => el.getAnimations({ subtree: true }).map(a => ({ duration: a.effect?.getTiming().duration, easing: a.effect?.getTiming().easing, pseudo: a.effect instanceof KeyframeEffect ? a.effect.pseudoElement : null })));
-    expect(entrance.some(a => a.pseudo === '::before' && a.duration === duration.base && a.easing === easing.out)).toBe(true);
+    expect(entrance.some(a => a.pseudo === '::before' && a.duration === duration.base && a.easing === normalisedOut)).toBe(true);
+    await page.evaluate(() => Promise.all(document.getAnimations().map(a => a.finished)));
+    for (const waiting of [false, true]) {
+      // Inspect in the render frame, before the short fade can finish.
+      const transition = await page.evaluate(async value => {
+        (Reflect.get(window, 'setWaiting') as (value: boolean) => void)(value);
+        await new Promise<void>(resolve => requestAnimationFrame(() => { resolve(); }));
+        const el = document.querySelector('.host-pause');
+        return el?.getAnimations({ subtree: true }).map(a => ({
+          duration: a.effect?.getTiming().duration, easing: a.effect?.getTiming().easing,
+          pseudo: a.effect instanceof KeyframeEffect ? a.effect.pseudoElement : null,
+          frames: a.effect instanceof KeyframeEffect ? a.effect.getKeyframes().map(frame => frame.opacity) : [],
+        }));
+      }, waiting);
+      expect(transition?.some(a => a.pseudo === '::before' && a.duration === (waiting ? duration.base : exitDuration('base')) && a.easing === normalisedOut && (Number(a.frames[0]) < Number(a.frames[1])) === waiting)).toBe(true);
+      await page.evaluate(() => Promise.all(document.getAnimations().map(a => a.finished)));
+      expect(await page.locator('.host-pause').evaluate(el => Number(getComputedStyle(el, '::before').opacity))).toBe(waiting ? TAKEN_OPACITY : 0);
+    }
     for (const [width, height] of [[1920, 1080], [1280, 720]] as const) {
       await page.setViewportSize({ width, height });
       await page.evaluate(() => { document.documentElement.style.setProperty('--screen-scale', String(innerWidth / 1920)); });
@@ -61,6 +79,12 @@ it('PLAT-035 waiting panel fits both TVs, retains keyboard controls, and reduces
     await page.locator('.host-pause').waitFor({ state: 'detached' });
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.evaluate(() => { (Reflect.get(window, 'setPaused') as (value: boolean) => void)(true); });
+    for (const waiting of [false, true]) {
+      await page.evaluate(value => { (Reflect.get(window, 'setWaiting') as (value: boolean) => void)(value); }, waiting);
+      await expect.poll(() => page.locator('.host-pause section').getAttribute('data-waiting')).toBe(String(waiting));
+      expect(await page.locator('.host-pause').evaluate(el => el.getAnimations({ subtree: true }).length)).toBe(0);
+      await expect.poll(() => page.locator('.host-pause').evaluate(el => Number(getComputedStyle(el, '::before').opacity))).toBe(waiting ? TAKEN_OPACITY : 0);
+    }
     for (const count of [3, 2, 1]) {
       await page.evaluate(count => { (Reflect.get(window, 'showCount') as (value: number) => void)(count); }, count);
       await page.locator('.rejoin-countdown').filter({ hasText: String(count) }).waitFor();

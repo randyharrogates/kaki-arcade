@@ -72,3 +72,9 @@ KAKI_PORT_WEB=5105 KAKI_PORT_SIGNAL=5106 KAKI_PORT_UAT=5107 pnpm uat -- C-29-rej
 ```
 
 Inspect every generated still and strip and complete REPORT.md; the script has not been run here. The new chosen-pause assertion and both extended DOM tests also remain unrun. Integrator owns the quiet-machine production perf run and final acceptance.
+
+### Round 5b
+
+PLAT-035: the veil previously existed only while waiting and animated only with panel visibility; waiting changes inside an open panel could neither enter nor exit correctly. Keep the pseudo-element generated at zero opacity, drive a separate token-based fade from paused/waiting state, and preserve displayed opacity when a fade reverses. Entrance uses `duration.base`/`easing.out`, exit uses `exitDuration('base')`, and reduced motion applies the CSS state without animation. The inline DOM fixture now toggles waiting independently; assertions cover both directions while the panel stays open, final opacity, reduced motion and browser-normalised token easing (the compact token string differs from `getTiming().easing`).
+
+Checks ran one at a time with `VITEST_MAX_WORKERS=2`: web unit tests excluding `*.dom.test.ts` and the two browser-launching files `layout-fixtures.test.ts`/`team-polish.test.ts`: **62 files, 634 tests passed**; `tsc -b tsconfig.build.json`: passed; ESLint on both changed TS/TSX files: passed with zero warnings after fixing a callback style error; design lint: passed, 595 files scanned. No browser or DOM tests, installs or commits. Integrator request: run the extended `rejoin-panel.dom.test.ts`.

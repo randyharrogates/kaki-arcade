@@ -252,7 +252,8 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible, .pause-lev
 .host-rejoin-notice p { margin: 0; padding: var(--ka-space-21) var(--ka-space-34); font-size: calc(var(--ka-type-34) / var(--screen-scale, 1)); }
 
 /* PLAT-035: D-315 waiting panel c, code : controls = phi : 1. */
-.host-pause:has([data-waiting="true"])::before { content: ''; position: fixed; inset: 0; background: var(--ka-seat-numeral); opacity: var(--ka-opacity-taken); }
+.host-pause::before { content: ''; position: fixed; inset: 0; background: var(--ka-seat-numeral); opacity: 0; }
+.host-pause[data-veil="true"]::before { opacity: var(--ka-opacity-taken); }
 .host-pause section[data-waiting="true"] { position: relative; height: calc(var(--ka-space-377) + var(--ka-space-233) + var(--ka-space-144) + var(--ka-space-55)); width: 100%; grid-template-columns: minmax(0, 1.618fr) minmax(0, 1fr); align-items: center; padding: var(--ka-space-34); gap: var(--ka-space-55); }
 .pause-rejoin h2 { height: calc(var(--ka-space-89) + var(--ka-space-21)); display: flex; align-items: center; column-gap: var(--ka-space-13); }
 .rejoin-countdown { font: inherit; }
