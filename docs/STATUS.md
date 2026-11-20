@@ -231,7 +231,7 @@ None run yet (`UAT.md` §5).
 **Platform and console**
 - Sound: a real TV's autoplay block, sound after the TV sleeps and pad-only TVs (one click or key
   needed) are unproven (C-24, X-09). Effects volume needs Randy's ear (D-168).
-- Rejoin: the room code during play and the waiting-panel layout await Randy; no console perf run
+- Rejoin: the room code stays on the TV during play as a corner chip, and the waiting panel shows the code large (C-29d, D-321); merged, UAT pending (D-318); no console perf run yet
   (C-29). A private window or cleared data can rejoin after removal (accepted v1 limit, C-23).
 - Occupied TV lobby cards use 21 px text, waiting for Randy (OQ-054). A keyboard or pad leader
   cannot change settings (OQ-042). Totals kept across reloads are shown on no screen (OQ-044).
