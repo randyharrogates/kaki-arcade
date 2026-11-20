@@ -31,8 +31,8 @@
     "answer": "Marina Bay Sands",
     "difficulty": "easy",
     "commons": [
-      "Marina Bay Sands exterior",
-      "Marina Bay Sands Singapore"
+      "Marina Bay Sands hotel three towers SkyPark",
+      "Marina Bay Sands hotel three towers SkyPark filetype:bitmap"
     ],
     "altHint": "Three towers support a long rooftop platform.",
     "fileName": "view-0002"
@@ -48,12 +48,12 @@
       "Victoria Theatre"
     ],
     "answer": "Esplanade",
-    "difficulty": "easy",
+    "difficulty": "hard",
     "commons": [
       "Esplanade Singapore exterior",
       "Esplanade Singapore"
     ],
-    "altHint": "Rounded waterfront roofs have spiky panels.",
+    "altHint": "A close-up shows rows of pointed roof shades.",
     "fileName": "view-0003"
   },
   {
@@ -107,8 +107,8 @@
     "answer": "Henderson Waves",
     "difficulty": "easy",
     "commons": [
-      "Henderson Waves bridge Singapore",
-      "Henderson Waves Singapore"
+      "Henderson Waves bridge wooden ribs Singapore",
+      "Henderson Waves bridge wooden ribs Singapore filetype:bitmap"
     ],
     "altHint": "A curved wooden walkway crosses above trees.",
     "fileName": "view-0006"
@@ -164,8 +164,8 @@
     "answer": "Raffles Hotel",
     "difficulty": "easy",
     "commons": [
-      "Raffles Hotel Singapore facade",
-      "Raffles Hotel Singapore"
+      "Raffles Hotel Singapore courtyard veranda no sign",
+      "Raffles Hotel Singapore courtyard veranda no sign filetype:bitmap"
     ],
     "altHint": "A white colonial building has shaded verandas.",
     "fileName": "view-0009"
@@ -202,8 +202,8 @@
     "answer": "Chicken rice",
     "difficulty": "easy",
     "commons": [
-      "Hainanese chicken rice Singapore plate",
-      "Chicken rice Singapore"
+      "Hainanese chicken rice sliced chicken rice plate",
+      "Hainanese chicken rice sliced chicken rice plate filetype:bitmap"
     ],
     "altHint": "Sliced pale poultry sits beside a mound of rice.",
     "fileName": "view-0011"
@@ -278,8 +278,8 @@
     "answer": "Kaya toast",
     "difficulty": "easy",
     "commons": [
-      "Singapore kaya toast breakfast",
-      "Kaya toast Singapore"
+      "Kaya toast butter coconut jam sandwich",
+      "Kaya toast butter coconut jam sandwich filetype:bitmap"
     ],
     "altHint": "Thin toasted bread is layered with spread and butter.",
     "fileName": "view-0015"
@@ -354,8 +354,8 @@
     "answer": "Popiah",
     "difficulty": "easy",
     "commons": [
-      "Singapore popiah fresh rolls",
-      "Popiah Singapore"
+      "Popiah fresh spring rolls sliced filling",
+      "Popiah fresh spring rolls sliced filling filetype:bitmap"
     ],
     "altHint": "Soft filled rolls are cut into thick slices.",
     "fileName": "view-0019"
@@ -373,8 +373,8 @@
     "answer": "Ondeh ondeh",
     "difficulty": "easy",
     "commons": [
-      "ondeh ondeh coconut green balls",
-      "Ondeh ondeh Singapore"
+      "Ondeh ondeh green coconut balls dessert",
+      "Ondeh ondeh green coconut balls dessert filetype:bitmap"
     ],
     "altHint": "Small green balls are coated in grated coconut.",
     "fileName": "view-0020"
@@ -392,8 +392,8 @@
     "answer": "Smooth-coated otter",
     "difficulty": "easy",
     "commons": [
-      "smooth coated otter Singapore",
-      "Smooth-coated otter Singapore"
+      "Smooth coated otter Lutrogale perspicillata animal portrait",
+      "Smooth coated otter Lutrogale perspicillata animal portrait filetype:bitmap"
     ],
     "altHint": "A sleek brown mammal rests near the water.",
     "fileName": "view-0021"
@@ -411,8 +411,8 @@
     "answer": "Oriental pied hornbill",
     "difficulty": "easy",
     "commons": [
-      "oriental pied hornbill Singapore",
-      "Oriental pied hornbill Singapore"
+      "Oriental pied hornbill Anthracoceros albirostris perched bird",
+      "Oriental pied hornbill Anthracoceros albirostris perched bird filetype:bitmap"
     ],
     "altHint": "A black and white bird has a large pale bill.",
     "fileName": "view-0022"
@@ -449,8 +449,8 @@
     "answer": "Water monitor",
     "difficulty": "easy",
     "commons": [
-      "Asian water monitor Singapore",
-      "Water monitor Singapore"
+      "Asian water monitor Varanus salvator full body lizard",
+      "Asian water monitor Varanus salvator full body lizard filetype:bitmap"
     ],
     "altHint": "A large long-tailed lizard rests beside vegetation.",
     "fileName": "view-0024"
@@ -532,23 +532,23 @@
     "fileName": "view-0028"
   },
   {
-    "id": "pic-0029",
+    "id": "pic-0076",
     "category": "singapore-life",
-    "prompt": "Which object or place is shown?",
+    "prompt": "Which feature of Singapore life is shown?",
     "options": [
-      "ERP gantry",
-      "Bus shelter",
-      "Pedestrian bridge",
-      "Taxi stand"
+      "Drainage canal",
+      "Reservoir",
+      "Swimming pool",
+      "Marina"
     ],
-    "answer": "ERP gantry",
+    "answer": "Drainage canal",
     "difficulty": "easy",
     "commons": [
-      "Singapore ERP gantry road",
-      "ERP gantry Singapore"
+      "Singapore concrete drainage canal residential park",
+      "Singapore concrete drainage canal residential park filetype:bitmap"
     ],
-    "altHint": "An overhead road frame carries electronic equipment.",
-    "fileName": "view-0029"
+    "altHint": "A concrete water channel runs beside a path.",
+    "fileName": "view-0076"
   },
   {
     "id": "pic-0030",
@@ -620,8 +620,8 @@
     "answer": "Great Wall of China",
     "difficulty": "easy",
     "commons": [
-      "Great Wall China Mutianyu photograph",
-      "Great Wall of China"
+      "Great Wall China ridge panoramic watchtowers",
+      "Great Wall China ridge panoramic watchtowers filetype:bitmap"
     ],
     "altHint": "A stone wall winds over green mountain ridges.",
     "fileName": "view-0033"
@@ -715,8 +715,8 @@
     "answer": "Pyramids of Giza",
     "difficulty": "easy",
     "commons": [
-      "Giza pyramids photograph",
-      "Pyramids of Giza"
+      "Pyramids Giza Egypt desert three pyramids",
+      "Pyramids Giza Egypt desert three pyramids filetype:bitmap"
     ],
     "altHint": "Huge triangular stone structures stand in a desert.",
     "fileName": "view-0038"
@@ -734,8 +734,8 @@
     "answer": "Machu Picchu",
     "difficulty": "easy",
     "commons": [
-      "Machu Picchu ruins photograph",
-      "Machu Picchu"
+      "Machu Picchu Peru terraces ruins panorama",
+      "Machu Picchu Peru terraces ruins panorama filetype:bitmap"
     ],
     "altHint": "Stone terraces and ruins sit high among steep mountains.",
     "fileName": "view-0039"
@@ -753,8 +753,8 @@
     "answer": "Petra",
     "difficulty": "easy",
     "commons": [
-      "Petra Treasury Jordan photograph",
-      "Petra"
+      "Treasury Al-Khazneh Petra facade",
+      "Treasury Al-Khazneh Petra facade filetype:bitmap"
     ],
     "altHint": "An ornate facade is carved into a pink cliff.",
     "fileName": "view-0040"
@@ -772,8 +772,8 @@
     "answer": "Angkor Wat",
     "difficulty": "easy",
     "commons": [
-      "Angkor Wat Cambodia exterior",
-      "Angkor Wat"
+      "Angkor Wat Cambodia five towers reflection facade",
+      "Angkor Wat Cambodia five towers reflection facade filetype:bitmap"
     ],
     "altHint": "Stone towers rise above a broad temple complex.",
     "fileName": "view-0041"
@@ -848,8 +848,8 @@
     "answer": "Stonehenge",
     "difficulty": "easy",
     "commons": [
-      "Stonehenge stones photograph",
-      "Stonehenge"
+      "Stonehenge standing stones circle daylight",
+      "Stonehenge standing stones circle daylight filetype:bitmap"
     ],
     "altHint": "Large standing stones form a circle on grass.",
     "fileName": "view-0045"
@@ -962,8 +962,8 @@
     "answer": "Giant panda",
     "difficulty": "easy",
     "commons": [
-      "giant panda photograph",
-      "Giant panda"
+      "Giant panda Ailuropoda melanoleuca bamboo animal",
+      "Giant panda Ailuropoda melanoleuca bamboo animal filetype:bitmap"
     ],
     "altHint": "A black and white bear sits among green stems.",
     "fileName": "view-0051"
@@ -1019,8 +1019,8 @@
     "answer": "Zebra",
     "difficulty": "easy",
     "commons": [
-      "zebra photograph",
-      "Zebra"
+      "Plains zebra Equus quagga full body animal",
+      "Plains zebra Equus quagga full body animal filetype:bitmap"
     ],
     "altHint": "A hoofed animal has bold black and white stripes.",
     "fileName": "view-0054"
@@ -1031,8 +1031,8 @@
     "prompt": "Which animal, plant or space object is shown?",
     "options": [
       "African elephant",
-      "Asian elephant",
-      "White rhinoceros",
+      "Giraffe",
+      "Rhinoceros",
       "Hippopotamus"
     ],
     "answer": "African elephant",
@@ -1057,8 +1057,8 @@
     "answer": "Emperor penguin",
     "difficulty": "easy",
     "commons": [
-      "emperor penguin adult photograph",
-      "Emperor penguin"
+      "Emperor penguin Aptenodytes forsteri Antarctica ice adult",
+      "Emperor penguin Aptenodytes forsteri Antarctica ice adult filetype:bitmap"
     ],
     "altHint": "An upright black and white bird has pale yellow neck patches.",
     "fileName": "view-0056"
@@ -1152,8 +1152,8 @@
     "answer": "Venus flytrap",
     "difficulty": "easy",
     "commons": [
-      "Venus flytrap plant photograph",
-      "Venus flytrap"
+      "Dionaea muscipula Venus flytrap open traps plant",
+      "Dionaea muscipula Venus flytrap open traps plant filetype:bitmap"
     ],
     "altHint": "A small plant has hinged leaves edged with tooth-like spikes.",
     "fileName": "view-0061"
@@ -1247,8 +1247,8 @@
     "answer": "Violin",
     "difficulty": "easy",
     "commons": [
-      "violin instrument photograph",
-      "Violin"
+      "Violin instrument isolated four strings bow",
+      "Violin instrument isolated four strings bow filetype:bitmap"
     ],
     "altHint": "A small bowed wooden instrument has four strings.",
     "fileName": "view-0066"
@@ -1266,8 +1266,8 @@
     "answer": "Harp",
     "difficulty": "easy",
     "commons": [
-      "concert harp photograph",
-      "Harp"
+      "Concert harp instrument triangular frame strings",
+      "Concert harp instrument triangular frame strings filetype:bitmap"
     ],
     "altHint": "Many strings run inside a tall triangular frame.",
     "fileName": "view-0067"
@@ -1285,8 +1285,8 @@
     "answer": "Trumpet",
     "difficulty": "easy",
     "commons": [
-      "trumpet instrument photograph",
-      "Trumpet"
+      "B flat trumpet instrument three piston valves",
+      "B flat trumpet instrument three piston valves filetype:bitmap"
     ],
     "altHint": "A compact brass instrument has three valves and a flared bell.",
     "fileName": "view-0068"
@@ -1323,8 +1323,8 @@
     "answer": "Accordion",
     "difficulty": "easy",
     "commons": [
-      "piano accordion photograph",
-      "Accordion"
+      "Accordion instrument bellows keyboard isolated",
+      "Accordion instrument bellows keyboard isolated filetype:bitmap"
     ],
     "altHint": "A keyboard and buttons sit on either side of folded bellows.",
     "fileName": "view-0070"
@@ -1361,8 +1361,8 @@
     "answer": "Grand piano",
     "difficulty": "easy",
     "commons": [
-      "grand piano photograph",
-      "Grand piano"
+      "Grand piano instrument open lid full view",
+      "Grand piano instrument open lid full view filetype:bitmap"
     ],
     "altHint": "A large keyboard instrument has a raised horizontal lid.",
     "fileName": "view-0072"
@@ -1381,7 +1381,7 @@
     "difficulty": "easy",
     "commons": [
       "Great Highland bagpipes instrument photograph",
-      "Bagpipes"
+      "Great Highland bagpipes instrument photograph filetype:bitmap"
     ],
     "altHint": "Several pipes connect to a fabric-covered air bag.",
     "fileName": "view-0073"
@@ -1399,8 +1399,8 @@
     "answer": "Tabla",
     "difficulty": "easy",
     "commons": [
-      "tabla drums photograph",
-      "Tabla"
+      "Tabla pair drums dayan bayan instruments",
+      "Tabla pair drums dayan bayan instruments filetype:bitmap"
     ],
     "altHint": "Two small hand drums have dark circular centres.",
     "fileName": "view-0074"

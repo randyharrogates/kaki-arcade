@@ -224,6 +224,19 @@ describe('the build command', () => {
     expect(() => readdirSync(paths.out)).toThrow();
   });
 
+  it('publishes each picture author, licence, source and ShareAlike notice in index credits (RZ-021)', () => {
+    const picture = { file: 'photo.jpg', alt: 'A tall structure beside water',
+      credit: 'Jane Smith', licence: 'CC BY-SA 4.0', sourceUrl: 'https://example.org/photo' };
+    const paths = fixture({ sights: [question('pic-1', 'Which landmark is shown?', { type: 'picture', picture })] });
+    mkdirSync(paths.pictures);
+    writeFileSync(join(paths.pictures, 'photo.jpg'), JPEG);
+    expect(runBuild(paths).code).toBe(0);
+    const index = JSON.parse(readFileSync(join(paths.out, 'index.json'), 'utf8')) as BankIndex;
+    expect(index.credits).toContainEqual({ dataset: 'Jane Smith', licence: 'CC BY-SA 4.0',
+      url: picture.sourceUrl, questions: 1,
+      notice: 'Photograph: photo.jpg. Resized thumbnail. The resized photograph is offered under the same licence, CC BY-SA 4.0.' });
+  });
+
   it('checks picture files and copies the ones in use', () => {
     const picture = {
       file: 'statue.jpg',
@@ -328,7 +341,7 @@ describe('where the build may write (--out)', () => {
     for (const out of [real.sources, resolve(real.sources, '..'), resolve(real.sources, '..', '..')]) {
       const run = runBuildCommand(['--out', out]);
       expect(run.code).toBe(1);
-      expect(run.text).toContain('is not empty and is not the output of an earlier build');
+      expect(run.text).toMatch(/is not empty and is not the output of an earlier build|is the folder the pictures are read from/);
     }
     expect(readAll(real.sources)).toEqual(before);
   });

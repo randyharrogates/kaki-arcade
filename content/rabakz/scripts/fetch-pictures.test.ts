@@ -1,6 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
-import { readFileSync } from 'node:fs';
-import { answerLeaks, cleanCredit, fetchPicture, mapLicence, main } from './fetch-pictures';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { answerLeaks, cleanCredit, fetchPicture, fetchPictures, mapLicence, main } from './fetch-pictures';
 import type { PictureSpec } from './fetch-pictures';
 
 const specs = JSON.parse(readFileSync(new URL('../picture-specs.json', import.meta.url), 'utf8')) as PictureSpec[];
@@ -70,6 +72,55 @@ describe('picture fetch staging (RZ-024, RZ-025)', () => {
       expect(answerLeaks(s.answer, s.fileName, s.altHint)).toBe(false);
       expect(s.fileName).toMatch(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
       expect(s.commons.length).toBeGreaterThanOrEqual(2);
+    }
+  });
+  it('saves distinct numbered candidates across searches and stops at the limit', async () => {
+    const pages = (titles: string[]) => Response.json({ query: { pages: Object.fromEntries(
+      titles.map((title, index) => [String(index), { title, imageinfo: [info()] }]),
+    ) } });
+    const request = vi.fn<typeof fetch>()
+      .mockResolvedValueOnce(pages(['File:A.jpg']))
+      .mockResolvedValueOnce(image(100))
+      .mockResolvedValueOnce(pages(['File:A.jpg', 'File:B.jpg', 'File:C.jpg']))
+      .mockResolvedValueOnce(image(200));
+    const save = vi.fn(async () => { await Promise.resolve(); });
+    const results = await fetchPictures(spec, request, save, 2);
+    expect(results.map(({ file }) => file)).toEqual(['view-0001-1.jpg', 'view-0001-2.jpg']);
+    expect(results.map(({ bytes }) => bytes)).toEqual([100, 200]);
+    expect(save).toHaveBeenCalledTimes(2);
+    expect(request).toHaveBeenCalledTimes(4);
+  });
+  it('returns fewer candidates when searches are exhausted', async () => {
+    const request = vi.fn<typeof fetch>().mockResolvedValueOnce(api())
+      .mockResolvedValueOnce(image(100)).mockResolvedValueOnce(api());
+    expect(await fetchPictures(spec, request, vi.fn(), 3)).toHaveLength(1);
+  });
+  it.each(['0', '-1', '1.5', 'NaN', 'Infinity'])('rejects invalid candidate count %s before fetching', async (value) => {
+    await expect(main(['--dry-run', '--candidates', value])).rejects.toThrow('positive integer');
+  });
+  it.each([false, true])('writes saved candidates into the CLI report, including on later failure: %s', async (failSecond) => {
+    const folder = mkdtempSync(join(tmpdir(), 'r13-candidates-'));
+    const request = vi.spyOn(globalThis, 'fetch')
+      .mockResolvedValueOnce(Response.json({ query: { pages: {
+        a: { title: 'File:A.jpg', imageinfo: [info()] },
+        b: { title: 'File:B.jpg', imageinfo: [info()] },
+      } } }))
+      .mockResolvedValueOnce(image(100));
+    if (failSecond) request.mockRejectedValueOnce(new Error('Download failed'));
+    else request.mockResolvedValueOnce(image(200));
+    let tick = 0;
+    const time = vi.spyOn(Date, 'now').mockImplementation(() => { tick += 3000; return tick; });
+    const output = vi.spyOn(process.stdout, 'write').mockReturnValue(true);
+    try {
+      await main(['--out', folder, '--only', spec.id, '--candidates', '2']);
+      const report = JSON.parse(readFileSync(join(folder, 'fetch-report.json'), 'utf8')) as { results: { file: string }[] };
+      expect(report.results.map(({ file }) => file)).toEqual(['view-0001-1.jpg', failSecond ? undefined : 'view-0001-2.jpg']);
+      expect(readFileSync(join(folder, 'view-0001-1.jpg'))).toHaveLength(100);
+      if (!failSecond) expect(readFileSync(join(folder, 'view-0001-2.jpg'))).toHaveLength(200);
+      expect(request).toHaveBeenCalledTimes(3);
+    } finally {
+      request.mockRestore(); time.mockRestore(); output.mockRestore();
+      rmSync(folder, { recursive: true, force: true });
     }
   });
   it('dry run prints searches without fetching', async () => {

@@ -197,7 +197,7 @@ describe('buildBank: output', () => {
   });
 
   it('lists the datasets to credit and counts our own questions', () => {
-    expect(output?.index.credits).toEqual([
+    expect(output?.index.credits.filter((credit) => credit.dataset === 'Open Trivia Database')).toEqual([
       { dataset: 'Open Trivia Database', licence: 'CC BY-SA 4.0', notice: NOTICE, questions: 2 },
     ]);
     expect(output?.index.originalQuestions).toBe(4);

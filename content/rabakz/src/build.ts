@@ -254,7 +254,24 @@ export function buildBank(input: BuildInput): BuildResult {
     if (validated.category === null) continue;
     const category = validated.category;
     for (const question of kept) {
-      if (question.picture !== undefined) usedPictures.add(question.picture.file);
+      if (question.picture !== undefined) {
+        const picture = question.picture;
+        usedPictures.add(picture.file);
+        // RZ-021, RZ-024: each photograph retains its own attribution in the credits page.
+        const key = `picture\u0000${picture.file}`;
+        credits.set(key, {
+          credit: {
+            dataset: picture.credit,
+            licence: picture.licence,
+            url: picture.sourceUrl,
+            notice: `Photograph: ${picture.file}. Resized thumbnail.` +
+              (picture.licence.includes('CC BY-SA')
+                ? ` The resized photograph is offered under the same licence, ${picture.licence}.` : ''),
+            questions: 1,
+          },
+          questions: 1,
+        });
+      }
       if (question.source.kind === 'original') originalQuestions += 1;
       else {
         const { dataset, licence, licenceUrl, url, notice } = question.source;

@@ -1,79 +1,195 @@
-# R-13 — Picture questions, round 1
+# R-13 — Picture questions, round 2
 
-Requirements: RZ-002, RZ-024, RZ-025; attribution RZ-021. Decisions: D-042, D-315.
+Requirements: RZ-002, RZ-024; attribution RZ-021 and free licences RZ-025.
+Decisions: D-042, D-315. Branch: `issue/R-13-picture-questions`.
 
-## Plan and scope
+## Implementation
 
-Prepare 75 photograph candidates and a dependency-free Commons fetch tool. This round writes
-no images, question-bank entries or credits. Existing category IDs are retained: Singapore
-places 10, food 10, nature 5, life 5; geography 20; science and nature 15; music 10.
-All candidates use neutral numbered file stems and descriptive alt hints without the answer.
-The two Commons searches per candidate are suggestions, not verified search results.
+Imported all 47 integrator-approved photos from `staging-review/`, retaining that folder
+unchanged and untracked. Images are copied byte for byte under the neutral spec filenames.
+Question ids retain the spec ids (`pic-0001`, etc.), which satisfy the bank's slug rule.
+Each question has four distinct options, an answer, difficulty, region, original source note
+and complete picture metadata. Added counts: Singapore places 7, food 6, nature 2, life 4;
+geography 14, science and nature 11, music 3.
 
-Run from the repository root on a networked machine:
+Acted on every review note: pic-0003 is hard and describes the close-up roof shades;
+pic-0008 excludes Marina Bay Sands; pic-0055 excludes Asian elephant and uses three distinct
+other animal distractors. Credits are author names, at most 80 characters; machine-generated
+attribution boilerplate and locations were removed. Commons source URLs retain their original
+titles, including answers: these URLs are allowed by the README and withheld before reveal.
 
-```sh
-node --import ./content/rabakz/scripts/register.ts content/rabakz/scripts/fetch-pictures.ts --out /tmp/r13-photo-review
-node --import ./content/rabakz/scripts/register.ts content/rabakz/scripts/fetch-pictures.ts --out /tmp/r13-photo-subset --only pic-0001,pic-0002
-node --import ./content/rabakz/scripts/register.ts content/rabakz/scripts/fetch-pictures.ts --dry-run
-```
+`CREDITS.md` lists all 47 files, authors, exact licences with versioned links and Commons pages.
+The builder adds one credit entry per photograph, using existing credit fields (`dataset` for
+the author, `url` for the Commons page, and filename plus thumbnail/ShareAlike notice in
+`notice`). No schema or contract changed. Original question source notes remain original.
+Tests cover generated picture credits and retain the OTDB attribution assertions independently
+of the new photo credits.
 
-Use a fresh staging folder for reruns: image files are created exclusively and never overwritten.
-The report is checkpointed after each spec. All requests are serial, spaced by one second,
-use the requested User-Agent and have a 30-second timeout. Each search returns up to ten
-candidates, preferred landscape/640-wide first; unsupported formats and licences are rejected.
-Oversized 640 thumbnails get a 480 retry, then the next candidate/search is tried. A final
-`too big` status means at least one otherwise eligible candidate exceeded the byte limit.
-Per-spec errors are recorded and processing continues. No generated image fallback is attempted.
+All 28 rejected specs have narrower searches based on the review reasons. The second search
+repeats the subject with `filetype:bitmap`; neither search has been tried on the network.
+ERP gantry is replaced by drainage canal (new id pic-0076, file stem view-0076), in Singapore
+life: the readable ERP label would reveal the answer. Other subjects retain their ids.
 
-## Part 2 hand-off
+| Rejected/replacement id | Primary search |
+|---|---|
+| pic-0002 | Marina Bay Sands hotel three towers SkyPark |
+| pic-0006 | Henderson Waves bridge wooden ribs Singapore |
+| pic-0009 | Raffles Hotel Singapore courtyard veranda no sign |
+| pic-0011 | Hainanese chicken rice sliced chicken rice plate |
+| pic-0015 | Kaya toast butter coconut jam sandwich |
+| pic-0019 | Popiah fresh spring rolls sliced filling |
+| pic-0020 | Ondeh ondeh green coconut balls dessert |
+| pic-0021 | Smooth coated otter Lutrogale perspicillata animal portrait |
+| pic-0022 | Oriental pied hornbill Anthracoceros albirostris perched bird |
+| pic-0024 | Asian water monitor Varanus salvator full body lizard |
+| pic-0029 → pic-0076 | Singapore concrete drainage canal residential park |
+| pic-0033 | Great Wall China ridge panoramic watchtowers |
+| pic-0038 | Pyramids Giza Egypt desert three pyramids |
+| pic-0039 | Machu Picchu Peru terraces ruins panorama |
+| pic-0040 | Treasury Al-Khazneh Petra facade |
+| pic-0041 | Angkor Wat Cambodia five towers reflection facade |
+| pic-0045 | Stonehenge standing stones circle daylight |
+| pic-0051 | Giant panda Ailuropoda melanoleuca bamboo animal |
+| pic-0054 | Plains zebra Equus quagga full body animal |
+| pic-0056 | Emperor penguin Aptenodytes forsteri Antarctica ice adult |
+| pic-0061 | Dionaea muscipula Venus flytrap open traps plant |
+| pic-0066 | Violin instrument isolated four strings bow |
+| pic-0067 | Concert harp instrument triangular frame strings |
+| pic-0068 | B flat trumpet instrument three piston valves |
+| pic-0070 | Accordion instrument bellows keyboard isolated |
+| pic-0072 | Grand piano instrument open lid full view |
+| pic-0073 | Great Highland bagpipes instrument photograph |
+| pic-0074 | Tabla pair drums dayan bayan instruments |
 
-The integrator must inspect every saved image and its Commons description page: confirm it is
-a photograph of the intended subject, recognisable at TV size, all-ages, has no distracting
-faces or answer text, and distinguishes the correct option from all three distractors.
-Search ranking does not establish identity. Reject weak or ambiguous candidates and return
-at least 60 approved images, the report, and review notes. Use `--only` to retry selected specs
-into another fresh folder. Review all `answer leak` flags; source URLs commonly name the
-subject and are withheld from public question views. A credit leak needs another image or a
-licence-compliant credit agreed during review, never removal of required attribution.
-
-The report preserves raw Artist and extmetadata for checking shortened credits, attribution
-requirements, licence links, restrictions and modification notices. The 80-character credit
-is a proposed display string, not proof of complete legal attribution. Verify it against the
-source page, including any truncation. Alt hints also need adjustment to the actual photo.
-
-Round 2 will copy only approved images into `pictures/`, using the report's MIME-selected
-extension, and append `type: picture` questions to their existing category files with original
-source notes, difficulty, region and complete picture metadata. Singapore categories use
-`region: singapore`; others use `general`. Add per-image CREDITS.md entries with author,
-source page, exact licence/link and any thumbnail/adaptation notice. Validate image signatures,
-bytes, plain text, attribution and answer leaks through the existing bank validator; confirm
-at least 60 pictures and the build/transfer budgets. Claude handles shared trackers and any
-DECISIONS entry. Generated images require an unsuccessful-photo rationale and human accuracy
-check recorded by the integrator under D-042 before use.
-
-## Close-out
-
-Round 1 implementation complete; validation results are recorded below. Network fetching and
-visual review are intentionally deferred to the integrator; no images were downloaded or added.
-No dependencies, trackers, contracts or lockfile were changed. No commit was made, per brief.
-
-## Requests
-
-Integrator: run the fetch script with network access, inspect every selected photo and licence,
-and return approved assets plus report/review notes for round 2. Do not count unreviewed
-candidates toward the 60-picture launch requirement.
+`fetch-pictures.ts --candidates N` saves up to N distinct candidates, with numbered stems
+when N > 1; the default keeps the original unnumbered naming. Search results are deduplicated
+across searches, all saved candidates appear in the report, and a later download error retains
+earlier saved candidates in the report. Technical eligibility still requires human visual
+review. Mocked tests cover multiple results, deduplication, exhaustion, limit, invalid values,
+CLI files/report and partial download failure. No network calls were made.
 
 ## Validation
 
-All checks ran sequentially with `VITEST_MAX_WORKERS=2` and a 600-second process timeout.
+Checks ran one at a time, in the requested order, with `VITEST_MAX_WORKERS=2` and a
+900-second timeout. No check reached its timeout.
 
-- `pnpm exec vitest run content/rabakz`: 10 files, 277 tests passed.
-- `pnpm exec tsc -b tsconfig.build.json`: passed.
-- ESLint on both new TypeScript files: passed. JSON and Markdown have no applicable ESLint
-  configuration; the candidate structure/content constraints are covered by the unit test.
-- Full `--dry-run`: passed, printed both searches for all 75 candidates; no network or output
-  writes. A mocked-fetch unit test additionally verifies the dry-run does not call fetch.
+1. `pnpm exec vitest run content/rabakz games/rabakz`: **634 passed, 1 failed**, 30 files
+   (29 passed). All content tests passed. The failure is
+   `games/rabakz/src/rules/shuffle.test.ts:48`: source-position shuffle balance is
+   0.2393148148148148, below the strict 0.24 lower bound. That test reads the expanded real
+   bank; neither the test nor game code was changed because both are outside scope.
+2. `pnpm --filter @kaki/content-rabakz build -- --out /tmp/r13-build`: passed,
+   2,707 questions, 16 chunks, 47 pictures, zero errors and 34 same-options warnings
+   on existing text questions. All 47 generated picture credits were additionally compared
+   with the reviewed report; source URLs/licences and required ShareAlike notices match.
+3. `pnpm exec tsc -b tsconfig.build.json`: passed.
+4. ESLint on all six changed TypeScript files: passed after replacing the literal licence
+   regular-expression test with `includes()` as requested by the lint rule.
+5. `pnpm --filter @kaki/content-rabakz stats`: passed (without `--check`), reporting the
+   expected 13-picture launch shortfall. Output below, excluding the repeated warning details.
 
-Live Commons responses, downloads, licences and actual photographic content remain unverified
-until the networked integration/review round.
+The first test run caught a duplicate elephant distractor and old assertions assuming no photo
+credits. These were corrected; output-folder protection still verifies refusal without writes
+and now accepts the more specific pictures-source protection diagnostic. Fetch tests cover
+all saved report entries even if a later download fails. The final bank was also checked to
+contain exactly the 47 approved ids and byte-identical copies of all approved images.
+
+```text
+$ node --import ./scripts/register.ts scripts/stats.ts
+Rabakz question bank
+
+Category                         easy     medium       hard    general  singapore    picture      total
+arts-and-literature                56         85         51        192          0          0        192
+film-and-tv                       107         79         54        240          0          0        240
+games-comics-and-anime            106         54         77        237          0          0        237
+general-knowledge                 134         99         40        272          1          0        273
+geography                          90        119         60        267          2         14        269
+history                            74        148         83        302          3          0        305
+music                              90         91         62        243          0          3        243
+science-and-nature                101        133         87        321          0         11        321
+singapore-arts-and-sport            9         23         15          0         47          0         47
+singapore-food                     25         22         16          0         63          6         63
+singapore-history                  10         17         23          0         50          0         50
+singapore-life                     26         21          8          0         55          4         55
+singapore-nature                   14         19         15          0         48          2         48
+singapore-places                   24         19         18          0         61          7         61
+sport                              42         44         17        103          0          0        103
+technology                         60         85         55        200          0          0        200
+All                               968       1058        681       2377        330         47       2707
+
+By type: multiple choice 2660, true or false 0, picture 47
+Written for Kaki Arcade: 365. From datasets: 2342.
+  Open Trivia Database (CC BY-SA 4.0): 2342
+  Diego Delso (CC BY-SA 4.0): 1
+  Inkwina (CC BY-SA 3.0): 1
+  Uwe Aranas (CC BY-SA 3.0): 1
+  Mike Peel (CC BY-SA 4.0): 1
+  Mustang Joe (CC0 1.0): 1
+  Diego Delso (CC BY-SA 4.0): 1
+  Basile Morin (CC BY-SA 4.0): 1
+  JaventheAlderick (CC BY-SA 4.0): 1
+  PattayaPatrol (CC BY-SA 4.0): 1
+  Jpatokal (CC BY-SA 3.0): 1
+  Dekcuf (CC BY-SA 2.0): 1
+  Orderinchaos (CC BY-SA 4.0): 1
+  Exdintary (CC BY-SA 4.0): 1
+  Andrew Thomas (CC BY-SA 2.0): 1
+  Lip Kee (CC BY-SA 2.0): 1
+  ProjectManhattan (CC BY-SA 3.0): 1
+  Basile Morin (CC BY-SA 4.0): 1
+  Terence Ong (CC BY 2.5): 1
+  Yuqiao (CC BY 4.0): 1
+  Getfunky Paris (CC BY 2.0): 1
+  Matthew T Rader (CC BY-SA 4.0): 1
+  BennyG3255 (CC BY-SA 4.0): 1
+  Ank Kumar (CC BY-SA 4.0): 1
+  MHoser (CC BY-SA 4.0): 1
+  William Warby (CC BY 2.0): 1
+  Romain Guy (CC0 1.0): 1
+  Dietmar Rabich (CC BY-SA 4.0): 1
+  Tuxyso (CC BY-SA 3.0): 1
+  Diliff (CC BY-SA 3.0): 1
+  Frank Schulenburg (CC BY-SA 4.0): 1
+  Donatas Dabravolskas (CC BY-SA 4.0): 1
+  Giles Laurent (CC BY-SA 4.0): 1
+  Sergei Gussev (CC BY 2.0): 1
+  Mathias Appel (CC0 1.0): 1
+  Byrdyak (CC BY-SA 4.0): 1
+  Timothy Akolamazima (CC BY-SA 4.0): 1
+  Giles Laurent (CC BY-SA 4.0): 1
+  M.S Dulan De Silva (CC BY-SA 4.0): 1
+  Diego Delso (CC BY-SA 4.0): 1
+  George Chernilevsky (CC BY 4.0): 1
+  geoff mckay (CC BY 2.0): 1
+  NASA / JPL-Caltech / SSI / Cornell (Public domain): 1
+  NASA, ESA, J. Nichols (Public domain): 1
+  NASA (Public domain): 1
+  Jonathanischoice (CC BY 4.0): 1
+  TR001 (CC BY-SA 3.0): 1
+  Glenn Francis (CC BY-SA 4.0): 1
+
+True-or-false answers: True 0, False 0 (shown in the fixed order True, False)
+Four-option answers by source position: 2467 / 77 / 90 / 73 (not a fault: the game shuffles these)
+Pictures: 47 file(s), 4419330 bytes, largest 149709
+
+Launch sizes (RZ-024)
+  Questions in total     2707 of 1500  met
+  Singapore pack          330 of 200   met
+  Picture questions        47 of 60    short by 13
+
+All chunks together: 742944 bytes uncompressed, 37% of the 2 MB match budget (RZ-020) before pictures.
+The bank is not yet at launch size.
+Warnings: 34 (same-options; all on existing text questions)
+```
+
+## Close-out
+
+Round 2 implementation is ready for integrator review; 47/60 picture questions are present,
+13 short of RZ-024 until replacements are approved. No dependencies, shared trackers,
+contracts, lockfile, commits or network operations. Staging is retained for the integrator.
+
+## Requests
+
+Integrator: fetch replacement candidates on a networked machine with `--candidates 3`, review
+the images and attribution, then return approved selections. Investigate the existing game
+shuffle test's deterministic balance threshold; it is outside this issue's permitted paths.

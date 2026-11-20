@@ -109,11 +109,16 @@ export function politeFetch(fetcher: typeof fetch = fetch, gapMs = 2000): typeof
   };
 }
 
-export async function fetchPicture(
+export async function fetchPictures(
   spec: PictureSpec,
   request: typeof fetch,
   save: (file: string, bytes: Uint8Array) => Promise<void>,
-): Promise<PhotoResult> {
+  candidates = 1,
+  onSaved?: (result: PhotoResult) => void,
+): Promise<PhotoResult[]> {
+  if (!Number.isSafeInteger(candidates) || candidates < 1) throw new Error('--candidates must be a positive integer');
+  const results: PhotoResult[] = [];
+  const seen = new Set<string>();
   const query = async (search: string, width: number, title?: string): Promise<Page[]> => {
     const params = new URLSearchParams({ action: 'query', format: 'json', prop: 'imageinfo',
       iiprop: 'url|size|mime|extmetadata', iiurlwidth: String(width) });
@@ -134,6 +139,8 @@ export async function fetchPicture(
     };
     pages.sort((a, b) => preferred(b) - preferred(a));
     for (const page of pages) {
+      if (seen.has(page.title)) continue;
+      seen.add(page.title);
       let info = page.imageinfo?.[0];
       if (!info || !extensions[info.mime]) continue;
       const licence = mapLicence(info.extmetadata?.LicenseShortName?.value ?? '');
@@ -156,31 +163,53 @@ export async function fetchPicture(
       const width = info.thumbwidth;
       const height = info.thumbheight;
       if (!width || !height) continue;
-      const file = `${spec.fileName}.${ext}`;
+      const file = `${spec.fileName}${candidates > 1 ? `-${String(results.length + 1)}` : ''}.${ext}`;
       const leak = answerLeaks(spec.answer, artistRaw, credit, info.descriptionurl);
       const flags = [];
       if (leak) flags.push('answer leak');
       if (cleanCredit(artistRaw).length === 80) flags.push('credit may be truncated; review full attribution');
       await save(file, bytes);
-      return { id: spec.id, status: leak ? 'answer leak' : 'saved', title: page.title,
+      const result: PhotoResult = { id: spec.id, status: leak ? 'answer leak' : 'saved', title: page.title,
         sourceUrl: info.descriptionurl, licence, credit, artistRaw, metadata: info.extmetadata,
         file, bytes: bytes.byteLength, width, height, flags };
+      results.push(result);
+      onSaved?.(result);
+      if (results.length >= candidates) return results;
     }
   }
-  return { id: spec.id, status: tooBig ? 'too big' : 'no acceptable photo' };
+  return results.length ? results : [{ id: spec.id, status: tooBig ? 'too big' : 'no acceptable photo' }];
+}
+
+/** Compatibility helper for callers requesting one photo. */
+export async function fetchPicture(
+  spec: PictureSpec,
+  request: typeof fetch,
+  save: (file: string, bytes: Uint8Array) => Promise<void>,
+): Promise<PhotoResult> {
+  const result = (await fetchPictures(spec, request, save))[0];
+  if (!result) throw new Error('Missing photo result');
+  return result;
 }
 
 export async function main(args: string[]): Promise<void> {
   let out: string | undefined;
   let only: string[] | undefined;
   let dry = false;
+  let candidates = 1;
   for (let i = 0; i < args.length; i++) {
     const arg = args[i];
     if (arg === '--dry-run') dry = true;
-    else if (arg === '--out' || arg === '--only') {
+    else if (arg === '--out' || arg === '--only' || arg === '--candidates') {
       const value = args[++i];
       if (!value || value.startsWith('--')) throw new Error(`Missing value for ${arg}`);
-      if (arg === '--out') out = value; else only = value.split(',');
+      if (arg === '--out') out = value;
+      else if (arg === '--only') only = value.split(',');
+      else {
+        candidates = Number(value);
+        if (!/^\d+$/.test(value) || !Number.isSafeInteger(candidates) || candidates < 1) {
+          throw new Error('--candidates must be a positive integer');
+        }
+      }
     } else throw new Error(`Unknown argument: ${arg ?? ''}`);
   }
   const root = fileURLToPath(new URL('../', import.meta.url));
@@ -203,12 +232,13 @@ export async function main(args: string[]): Promise<void> {
   const results: PhotoResult[] = [];
   const request = politeFetch();
   for (const spec of selected) {
+    const saved: PhotoResult[] = [];
     try {
-      results.push(await fetchPicture(spec, request, async (file, bytes) => {
+      results.push(...await fetchPictures(spec, request, async (file, bytes) => {
         await writeFile(join(actual, file), bytes, { flag: 'wx' });
-      }));
+      }, candidates, (result) => { saved.push(result); }));
     } catch (error) {
-      results.push({ id: spec.id, status: 'error', error: String(error) });
+      results.push(...saved, { id: spec.id, status: 'error', error: String(error) });
     }
     await writeFile(join(actual, 'fetch-report.json'), `${JSON.stringify({ results,
       noAcceptablePhoto: results.filter((result) => !result.file).map(({ id, status }) => ({ id, status })),

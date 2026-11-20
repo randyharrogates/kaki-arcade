@@ -1027,6 +1027,156 @@
         "kind": "original",
         "note": "The soft-boiled eggs are seasoned with soy sauce (usually dark) and white pepper. Check: National Library Board Infopedia, entry on kaya toast."
       }
+    },
+    {
+      "id": "pic-0012",
+      "prompt": "Which food is shown?",
+      "options": [
+        "Laksa",
+        "Mee rebus",
+        "Fish soup",
+        "Lor mee"
+      ],
+      "answer": "Laksa",
+      "difficulty": "easy",
+      "type": "picture",
+      "region": "singapore",
+      "source": {
+        "kind": "original",
+        "note": "Original identification question; subject checked against the reviewed Wikimedia Commons photograph."
+      },
+      "picture": {
+        "file": "view-0012.jpg",
+        "alt": "Noodles sit in an orange coconut broth.",
+        "credit": "JaventheAlderick",
+        "licence": "CC BY-SA 4.0",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Bowl_of_Katong_Laksa.jpg"
+      }
+    },
+    {
+      "id": "pic-0013",
+      "prompt": "Which food is shown?",
+      "options": [
+        "Satay",
+        "Otah",
+        "Popiah",
+        "Rojak"
+      ],
+      "answer": "Satay",
+      "difficulty": "easy",
+      "type": "picture",
+      "region": "singapore",
+      "source": {
+        "kind": "original",
+        "note": "Original identification question; subject checked against the reviewed Wikimedia Commons photograph."
+      },
+      "picture": {
+        "file": "view-0013.jpg",
+        "alt": "Grilled meat skewers sit beside a dipping sauce.",
+        "credit": "PattayaPatrol",
+        "licence": "CC BY-SA 4.0",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:DFC_2193_Sticky_char-grilled_skewers_of_savory_satay_glazed_in_a_rich_peanut_sauce_resting_on_a_banana_leaf.jpg"
+      }
+    },
+    {
+      "id": "pic-0014",
+      "prompt": "Which food is shown?",
+      "options": [
+        "Roti prata",
+        "Thosai",
+        "Chapati",
+        "Naan"
+      ],
+      "answer": "Roti prata",
+      "difficulty": "easy",
+      "type": "picture",
+      "region": "singapore",
+      "source": {
+        "kind": "original",
+        "note": "Original identification question; subject checked against the reviewed Wikimedia Commons photograph."
+      },
+      "picture": {
+        "file": "view-0014.jpg",
+        "alt": "Flaky flatbread sits beside a small bowl of curry.",
+        "credit": "Jpatokal",
+        "licence": "CC BY-SA 3.0",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Roti_Prata_Curry_Large.JPG"
+      }
+    },
+    {
+      "id": "pic-0016",
+      "prompt": "Which food is shown?",
+      "options": [
+        "Chilli crab",
+        "Black pepper crab",
+        "Steamed crab",
+        "Salted egg crab"
+      ],
+      "answer": "Chilli crab",
+      "difficulty": "easy",
+      "type": "picture",
+      "region": "singapore",
+      "source": {
+        "kind": "original",
+        "note": "Original identification question; subject checked against the reviewed Wikimedia Commons photograph."
+      },
+      "picture": {
+        "file": "view-0016.jpg",
+        "alt": "A whole shellfish is covered in thick red sauce.",
+        "credit": "Dekcuf",
+        "licence": "CC BY-SA 2.0",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Chilli_crab-01.jpg"
+      }
+    },
+    {
+      "id": "pic-0017",
+      "prompt": "Which food is shown?",
+      "options": [
+        "Ice kacang",
+        "Chendol",
+        "Ice cream",
+        "Mango pudding"
+      ],
+      "answer": "Ice kacang",
+      "difficulty": "easy",
+      "type": "picture",
+      "region": "singapore",
+      "source": {
+        "kind": "original",
+        "note": "Original identification question; subject checked against the reviewed Wikimedia Commons photograph."
+      },
+      "picture": {
+        "file": "view-0017.jpg",
+        "alt": "A mound of shaved ice is covered in colourful syrup.",
+        "credit": "Orderinchaos",
+        "licence": "CC BY-SA 4.0",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Desserts_at_Food_Republic_2017-07.jpg"
+      }
+    },
+    {
+      "id": "pic-0018",
+      "prompt": "Which food is shown?",
+      "options": [
+        "Nasi lemak",
+        "Chicken rice",
+        "Biryani",
+        "Claypot rice"
+      ],
+      "answer": "Nasi lemak",
+      "difficulty": "easy",
+      "type": "picture",
+      "region": "singapore",
+      "source": {
+        "kind": "original",
+        "note": "Original identification question; subject checked against the reviewed Wikimedia Commons photograph."
+      },
+      "picture": {
+        "file": "view-0018.jpg",
+        "alt": "Rice is served with small fish, nuts and spicy paste.",
+        "credit": "Exdintary",
+        "licence": "CC BY-SA 4.0",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Nasi_Lemak_with_two_big_chickens.jpg"
+      }
     }
   ]
 }

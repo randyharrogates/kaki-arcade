@@ -4361,6 +4361,281 @@
       "answer": "Talc",
       "difficulty": "medium",
       "region": "general"
+    },
+    {
+      "id": "pic-0053",
+      "prompt": "Which animal, plant or space object is shown?",
+      "options": [
+        "Giraffe",
+        "Okapi",
+        "Zebra",
+        "Antelope"
+      ],
+      "answer": "Giraffe",
+      "difficulty": "easy",
+      "type": "picture",
+      "region": "general",
+      "source": {
+        "kind": "original",
+        "note": "Original identification question; subject checked against the reviewed Wikimedia Commons photograph."
+      },
+      "picture": {
+        "file": "view-0053.jpg",
+        "alt": "A spotted hoofed animal has a very long neck.",
+        "credit": "Byrdyak",
+        "licence": "CC BY-SA 4.0",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Three_giraffes_01.jpg"
+      }
+    },
+    {
+      "id": "pic-0055",
+      "prompt": "Which animal, plant or space object is shown?",
+      "options": [
+        "African elephant",
+        "Giraffe",
+        "Rhinoceros",
+        "Hippopotamus"
+      ],
+      "answer": "African elephant",
+      "difficulty": "easy",
+      "type": "picture",
+      "region": "general",
+      "source": {
+        "kind": "original",
+        "note": "Original identification question; subject checked against the reviewed Wikimedia Commons photograph."
+      },
+      "picture": {
+        "file": "view-0055.jpg",
+        "alt": "A large grey mammal has a trunk and broad ears.",
+        "credit": "Timothy Akolamazima",
+        "licence": "CC BY-SA 4.0",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:African_Elephant_Closeup.jpg"
+      }
+    },
+    {
+      "id": "pic-0057",
+      "prompt": "Which animal, plant or space object is shown?",
+      "options": [
+        "Flamingo",
+        "Heron",
+        "Stork",
+        "Spoonbill"
+      ],
+      "answer": "Flamingo",
+      "difficulty": "easy",
+      "type": "picture",
+      "region": "general",
+      "source": {
+        "kind": "original",
+        "note": "Original identification question; subject checked against the reviewed Wikimedia Commons photograph."
+      },
+      "picture": {
+        "file": "view-0057.jpg",
+        "alt": "A pink wading bird has a curved bill and long legs.",
+        "credit": "Giles Laurent",
+        "licence": "CC BY-SA 4.0",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:001_Greater_flamingo_in_flight_in_the_Camargue_Photo_by_Giles_Laurent.jpg"
+      }
+    },
+    {
+      "id": "pic-0058",
+      "prompt": "Which animal, plant or space object is shown?",
+      "options": [
+        "Peacock",
+        "Pheasant",
+        "Turkey",
+        "Cassowary"
+      ],
+      "answer": "Peacock",
+      "difficulty": "easy",
+      "type": "picture",
+      "region": "general",
+      "source": {
+        "kind": "original",
+        "note": "Original identification question; subject checked against the reviewed Wikimedia Commons photograph."
+      },
+      "picture": {
+        "file": "view-0058.jpg",
+        "alt": "A bird fans a broad tail covered in eye-like patterns.",
+        "credit": "M.S Dulan De Silva",
+        "licence": "CC BY-SA 4.0",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Indian_peacock_displaying,_Udawalawe_NP.jpg"
+      }
+    },
+    {
+      "id": "pic-0059",
+      "prompt": "Which animal, plant or space object is shown?",
+      "options": [
+        "Clownfish",
+        "Lionfish",
+        "Butterflyfish",
+        "Angelfish"
+      ],
+      "answer": "Clownfish",
+      "difficulty": "easy",
+      "type": "picture",
+      "region": "general",
+      "source": {
+        "kind": "original",
+        "note": "Original identification question; subject checked against the reviewed Wikimedia Commons photograph."
+      },
+      "picture": {
+        "file": "view-0059.jpg",
+        "alt": "An orange reef fish has broad white bands.",
+        "credit": "Diego Delso",
+        "licence": "CC BY-SA 4.0",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Pez_payaso_com%C3%BAn_(Amphiprion_ocellaris)_en_una_an%C3%A9mona_magn%C3%ADfica_(Heteractis_magnifica),_Anilao,_Filipinas,_2023-08-22,_DD_08.jpg"
+      }
+    },
+    {
+      "id": "pic-0052",
+      "prompt": "Which animal, plant or space object is shown?",
+      "options": [
+        "Red panda",
+        "Raccoon",
+        "Red fox",
+        "Coati"
+      ],
+      "answer": "Red panda",
+      "difficulty": "easy",
+      "type": "picture",
+      "region": "general",
+      "source": {
+        "kind": "original",
+        "note": "Original identification question; subject checked against the reviewed Wikimedia Commons photograph."
+      },
+      "picture": {
+        "file": "view-0052.jpg",
+        "alt": "A reddish furry mammal has a long ringed tail.",
+        "credit": "Mathias Appel",
+        "licence": "CC0 1.0",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Red_Panda_(24986761703).jpg"
+      }
+    },
+    {
+      "id": "pic-0060",
+      "prompt": "Which animal, plant or space object is shown?",
+      "options": [
+        "Sunflower",
+        "Daisy",
+        "Marigold",
+        "Chrysanthemum"
+      ],
+      "answer": "Sunflower",
+      "difficulty": "easy",
+      "type": "picture",
+      "region": "general",
+      "source": {
+        "kind": "original",
+        "note": "Original identification question; subject checked against the reviewed Wikimedia Commons photograph."
+      },
+      "picture": {
+        "file": "view-0060.jpg",
+        "alt": "Large yellow petals surround a dark circular centre.",
+        "credit": "George Chernilevsky",
+        "licence": "CC BY 4.0",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Sunflower_head_2026_G1.jpg"
+      }
+    },
+    {
+      "id": "pic-0062",
+      "prompt": "Which animal, plant or space object is shown?",
+      "options": [
+        "Pitcher plant",
+        "Venus flytrap",
+        "Sundew",
+        "Water lily"
+      ],
+      "answer": "Pitcher plant",
+      "difficulty": "easy",
+      "type": "picture",
+      "region": "general",
+      "source": {
+        "kind": "original",
+        "note": "Original identification question; subject checked against the reviewed Wikimedia Commons photograph."
+      },
+      "picture": {
+        "file": "view-0062.jpg",
+        "alt": "A hanging cup-shaped leaf has a lid above its opening.",
+        "credit": "geoff mckay",
+        "licence": "CC BY 2.0",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Pitcher_Plant_(Nepenthaceae)_Nepenthes_Veitchii_Pink_(49360096312).jpg"
+      }
+    },
+    {
+      "id": "pic-0063",
+      "prompt": "Which animal, plant or space object is shown?",
+      "options": [
+        "Saturn",
+        "Jupiter",
+        "Neptune",
+        "Mars"
+      ],
+      "answer": "Saturn",
+      "difficulty": "easy",
+      "type": "picture",
+      "region": "general",
+      "source": {
+        "kind": "original",
+        "note": "Original identification question; subject checked against the reviewed Wikimedia Commons photograph."
+      },
+      "picture": {
+        "file": "view-0063.jpg",
+        "alt": "A pale banded planet is surrounded by broad rings.",
+        "credit": "NASA / JPL-Caltech / SSI / Cornell",
+        "licence": "Public domain",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Top_view_of_the_rings_of_Saturn_by_Cassini_-_October_10,_2013.jpg"
+      }
+    },
+    {
+      "id": "pic-0064",
+      "prompt": "Which animal, plant or space object is shown?",
+      "options": [
+        "Jupiter",
+        "Saturn",
+        "Uranus",
+        "Venus"
+      ],
+      "answer": "Jupiter",
+      "difficulty": "easy",
+      "type": "picture",
+      "region": "general",
+      "source": {
+        "kind": "original",
+        "note": "Original identification question; subject checked against the reviewed Wikimedia Commons photograph."
+      },
+      "picture": {
+        "file": "view-0064.jpg",
+        "alt": "A banded planet has a prominent oval storm.",
+        "credit": "NASA, ESA, J. Nichols",
+        "licence": "Public domain",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Hubble_Captures_Vivid_Auroras_in_Jupiter%27s_Atmosphere.jpg"
+      }
+    },
+    {
+      "id": "pic-0065",
+      "prompt": "Which animal, plant or space object is shown?",
+      "options": [
+        "Moon",
+        "Mars",
+        "Mercury",
+        "Venus"
+      ],
+      "answer": "Moon",
+      "difficulty": "easy",
+      "type": "picture",
+      "region": "general",
+      "source": {
+        "kind": "original",
+        "note": "Original identification question; subject checked against the reviewed Wikimedia Commons photograph."
+      },
+      "picture": {
+        "file": "view-0065.jpg",
+        "alt": "A grey cratered disc is seen against a dark sky.",
+        "credit": "NASA",
+        "licence": "Public domain",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Full_moon_partially_obscured_by_atmosphere.jpg"
+      }
     }
   ]
 }

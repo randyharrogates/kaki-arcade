@@ -973,6 +973,181 @@
         "kind": "original",
         "note": "'Telok' (teluk) means bay. Check: Kamus Dewan (Dewan Bahasa dan Pustaka), 'teluk'."
       }
+    },
+    {
+      "id": "pic-0001",
+      "prompt": "Which Singapore landmark is shown?",
+      "options": [
+        "Merlion",
+        "Esplanade",
+        "Singapore Flyer",
+        "Marina Bay Sands"
+      ],
+      "answer": "Merlion",
+      "difficulty": "easy",
+      "type": "picture",
+      "region": "singapore",
+      "source": {
+        "kind": "original",
+        "note": "Original identification question; subject checked against the reviewed Wikimedia Commons photograph."
+      },
+      "picture": {
+        "file": "view-0001.jpg",
+        "alt": "A white waterfront sculpture sprays water.",
+        "credit": "Diego Delso",
+        "licence": "CC BY-SA 4.0",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Merli%C3%B3n,_Marina_Bay,_Singapur,_2023-08-18,_DD_45-47_HDR.jpg"
+      }
+    },
+    {
+      "id": "pic-0003",
+      "prompt": "Which Singapore landmark is shown?",
+      "options": [
+        "Esplanade",
+        "ArtScience Museum",
+        "National Gallery",
+        "Victoria Theatre"
+      ],
+      "answer": "Esplanade",
+      "difficulty": "hard",
+      "type": "picture",
+      "region": "singapore",
+      "source": {
+        "kind": "original",
+        "note": "Original identification question; subject checked against the reviewed Wikimedia Commons photograph."
+      },
+      "picture": {
+        "file": "view-0003.jpg",
+        "alt": "A close-up shows rows of pointed roof shades.",
+        "credit": "Inkwina",
+        "licence": "CC BY-SA 3.0",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Esplanade_theatre_dome.JPG"
+      }
+    },
+    {
+      "id": "pic-0004",
+      "prompt": "Which Singapore landmark is shown?",
+      "options": [
+        "Singapore Flyer",
+        "Supertree Grove",
+        "Henderson Waves",
+        "Helix Bridge"
+      ],
+      "answer": "Singapore Flyer",
+      "difficulty": "easy",
+      "type": "picture",
+      "region": "singapore",
+      "source": {
+        "kind": "original",
+        "note": "Original identification question; subject checked against the reviewed Wikimedia Commons photograph."
+      },
+      "picture": {
+        "file": "view-0004.jpg",
+        "alt": "A large observation wheel stands beside the water.",
+        "credit": "Uwe Aranas",
+        "licence": "CC BY-SA 3.0",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Singapore_Singapore-Flyer-Ferris-wheel-01.jpg"
+      }
+    },
+    {
+      "id": "pic-0005",
+      "prompt": "Which Singapore landmark is shown?",
+      "options": [
+        "Jewel Changi",
+        "Cloud Forest",
+        "Flower Dome",
+        "National Museum"
+      ],
+      "answer": "Jewel Changi",
+      "difficulty": "easy",
+      "type": "picture",
+      "region": "singapore",
+      "source": {
+        "kind": "original",
+        "note": "Original identification question; subject checked against the reviewed Wikimedia Commons photograph."
+      },
+      "picture": {
+        "file": "view-0005.jpg",
+        "alt": "An indoor waterfall drops through a circular opening.",
+        "credit": "Mike Peel",
+        "licence": "CC BY-SA 4.0",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:At_Jewel_Changi,_Singapore_2023_36.jpg"
+      }
+    },
+    {
+      "id": "pic-0007",
+      "prompt": "Which Singapore landmark is shown?",
+      "options": [
+        "Supertree Grove",
+        "Botanic Gardens",
+        "Fort Canning",
+        "East Coast Park"
+      ],
+      "answer": "Supertree Grove",
+      "difficulty": "easy",
+      "type": "picture",
+      "region": "singapore",
+      "source": {
+        "kind": "original",
+        "note": "Original identification question; subject checked against the reviewed Wikimedia Commons photograph."
+      },
+      "picture": {
+        "file": "view-0007.jpg",
+        "alt": "Tall branching metal structures rise above greenery.",
+        "credit": "Mustang Joe",
+        "licence": "CC0 1.0",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Supertree_Grove,_Gardens_by_the_Bay,_Singapore1.jpg"
+      }
+    },
+    {
+      "id": "pic-0008",
+      "prompt": "Which Singapore landmark is shown?",
+      "options": [
+        "Helix Bridge",
+        "Henderson Waves",
+        "Cavenagh Bridge",
+        "Elgin Bridge"
+      ],
+      "answer": "Helix Bridge",
+      "difficulty": "easy",
+      "type": "picture",
+      "region": "singapore",
+      "source": {
+        "kind": "original",
+        "note": "Original identification question; subject checked against the reviewed Wikimedia Commons photograph."
+      },
+      "picture": {
+        "file": "view-0008.jpg",
+        "alt": "A pedestrian bridge has interwoven metal spirals.",
+        "credit": "Diego Delso",
+        "licence": "CC BY-SA 4.0",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Puente_Helix,_Marina_Bay,_Singapur,_2023-08-16,_DD_144-146_HDR.jpg"
+      }
+    },
+    {
+      "id": "pic-0010",
+      "prompt": "Which Singapore landmark is shown?",
+      "options": [
+        "ArtScience Museum",
+        "Esplanade",
+        "National Gallery",
+        "Victoria Theatre"
+      ],
+      "answer": "ArtScience Museum",
+      "difficulty": "easy",
+      "type": "picture",
+      "region": "singapore",
+      "source": {
+        "kind": "original",
+        "note": "Original identification question; subject checked against the reviewed Wikimedia Commons photograph."
+      },
+      "picture": {
+        "file": "view-0010.jpg",
+        "alt": "White petal-like forms rise beside a bay.",
+        "credit": "Basile Morin",
+        "licence": "CC BY-SA 4.0",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:ArtScience_Museum,_Marina_Bay_Sands,_Singapore.jpg"
+      }
     }
   ]
 }

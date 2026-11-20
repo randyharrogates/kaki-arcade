@@ -829,6 +829,56 @@
         "kind": "original",
         "note": "'Buloh' (buluh) is bamboo: 'bamboo river'. Check: Kamus Dewan, 'buluh'; NLB Singapore Infopedia, 'Sungei Buloh Wetland Reserve'."
       }
+    },
+    {
+      "id": "pic-0023",
+      "prompt": "Which animal or plant is shown?",
+      "options": [
+        "Common mynah",
+        "House crow",
+        "Rock pigeon",
+        "Asian koel"
+      ],
+      "answer": "Common mynah",
+      "difficulty": "easy",
+      "type": "picture",
+      "region": "singapore",
+      "source": {
+        "kind": "original",
+        "note": "Original identification question; subject checked against the reviewed Wikimedia Commons photograph."
+      },
+      "picture": {
+        "file": "view-0023.jpg",
+        "alt": "A brown bird has a black head and yellow eye patch.",
+        "credit": "Andrew Thomas",
+        "licence": "CC BY-SA 2.0",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Common_Myna,_Singapore,_August_25_2012._(8324159088).jpg"
+      }
+    },
+    {
+      "id": "pic-0025",
+      "prompt": "Which animal or plant is shown?",
+      "options": [
+        "Red junglefowl",
+        "Peacock",
+        "Turkey",
+        "Pheasant"
+      ],
+      "answer": "Red junglefowl",
+      "difficulty": "easy",
+      "type": "picture",
+      "region": "singapore",
+      "source": {
+        "kind": "original",
+        "note": "Original identification question; subject checked against the reviewed Wikimedia Commons photograph."
+      },
+      "picture": {
+        "file": "view-0025.jpg",
+        "alt": "A colourful ground bird has a red comb and arched tail.",
+        "credit": "Lip Kee",
+        "licence": "CC BY-SA 2.0",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Red_Junglefowl_(Gallus_gallus)_(21450877289).jpg"
+      }
     }
   ]
 }

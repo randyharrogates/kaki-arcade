@@ -3369,6 +3369,81 @@
       "answer": "2 Chainz",
       "difficulty": "easy",
       "region": "general"
+    },
+    {
+      "id": "pic-0069",
+      "prompt": "Which musical instrument is shown?",
+      "options": [
+        "Trombone",
+        "Trumpet",
+        "French horn",
+        "Tuba"
+      ],
+      "answer": "Trombone",
+      "difficulty": "easy",
+      "type": "picture",
+      "region": "general",
+      "source": {
+        "kind": "original",
+        "note": "Original identification question; subject checked against the reviewed Wikimedia Commons photograph."
+      },
+      "picture": {
+        "file": "view-0069.jpg",
+        "alt": "A brass instrument has a long sliding tube.",
+        "credit": "Jonathanischoice",
+        "licence": "CC BY 4.0",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:WANZ_Instrument_2024-09_IMG_7780_Rath_R9D_bass_trombone_(crop).jpg"
+      }
+    },
+    {
+      "id": "pic-0071",
+      "prompt": "Which musical instrument is shown?",
+      "options": [
+        "Saxophone",
+        "Clarinet",
+        "Oboe",
+        "Bassoon"
+      ],
+      "answer": "Saxophone",
+      "difficulty": "easy",
+      "type": "picture",
+      "region": "general",
+      "source": {
+        "kind": "original",
+        "note": "Original identification question; subject checked against the reviewed Wikimedia Commons photograph."
+      },
+      "picture": {
+        "file": "view-0071.jpg",
+        "alt": "A curved metal wind instrument has many keys.",
+        "credit": "TR001",
+        "licence": "CC BY-SA 3.0",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Yamaha_YAS-25_Alto_Saxophone_20080502.jpg"
+      }
+    },
+    {
+      "id": "pic-0075",
+      "prompt": "Which musical instrument is shown?",
+      "options": [
+        "Guzheng",
+        "Pipa",
+        "Erhu",
+        "Ruan"
+      ],
+      "answer": "Guzheng",
+      "difficulty": "easy",
+      "type": "picture",
+      "region": "general",
+      "source": {
+        "kind": "original",
+        "note": "Original identification question; subject checked against the reviewed Wikimedia Commons photograph."
+      },
+      "picture": {
+        "file": "view-0075.jpg",
+        "alt": "A long wooden instrument has many strings and movable bridges.",
+        "credit": "Glenn Francis",
+        "licence": "CC BY-SA 4.0",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Guzheng_2020_by_Glenn_Francis.jpg"
+      }
     }
   ]
 }
