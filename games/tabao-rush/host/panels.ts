@@ -1,3 +1,4 @@
+import { TROLLEY_CADENCE, TROLLEY_WARNING } from '../src/rules/trolley';
 /* eslint-disable @typescript-eslint/prefer-for-of -- Indexed hot loops avoid iterator allocation. */
 import { fittedText, nameText, displayName, rejectionText, labelOrigin } from './text';
 import { cueLayout, drawCue, hasCue, levelBox, rejectionBox, markerPosition, markerBand, filledCells, placeCue, cuePulse } from './station-cue';
@@ -75,8 +76,12 @@ export function createPanels(stage:Container,assets:Assets,stationCount:number,l
   let bounds=levelBox(1,1),band=-Infinity;
   let currentView:View|undefined;
   let level:View['level']|undefined;
+  const trolleyPlaque=raster(TILE,34);
+  const trolleyLevel=levels.find(l=>l.twists?.some(t=>t.kind==='moving-trolley'));
+  if(trolleyLevel){drawPlaque(trolleyPlaque.ctx,trolleyLevel,trolleyLevel.twists?.find(t=>t.kind==='moving-trolley')?.path?.[0] ?? 0,'Trolley',0);trolleyPlaque.texture.source.update();}
+  stage.addChild(trolleyPlaque.sprite);trolleyPlaque.sprite.visible=false;
   const rushEvent={type:'lunch-rush' as const,step:0,kitchen:''};
-  let rushShownStep=-1;
+  let rushShownStep=-1,currentViewSeen=false;
   let hudSeconds=-1,hudScore=-1,hudStars=-1,servedAt=-1000,triggerX=0,triggerY=0,tick=0;
   function fitHud(index:number,value:string,label:string,secondary=''){
     const r=hud[index];if(!r)return;
@@ -90,6 +95,8 @@ export function createPanels(stage:Container,assets:Assets,stationCount:number,l
     currentView=view;
     for(let i=0;i<labels.length;i++){const r=labels[i];if(r)r.sprite.visible=r.level===view.level.id;}
     if(level!==view.level||view.tick<tick){for(let cardIndex=0;cardIndex<cards.length;cardIndex++){const card=cards[cardIndex];if(!card)continue;card.sprite.visible=false;card.id=-1;}servedAt=-1000;rushShownStep=-1;for(let pi=0;pi<pops.length;pi++){const pop=pops[pi];if(pop){pop.sprite.visible=false;pop.step=-1000;}}}
+    if(!currentViewSeen){rushShownStep=lunchRushStep(view) ?? -1;currentViewSeen=true;}
+    const tickBefore=tick;
     vm.update(view);tick=view.tick;
     if(level!==view.level){level=view.level;bounds=levelBox(level.width,level.height);let serving=0;for(let i=0;i<level.tiles.length;i++){const tile=level.tiles[i];if(tile?.kind==='station'&&tile.stationType==='serving'){serving=i;break;}}triggerX=projectX(serving%level.width+0.5,level.width);triggerY=projectY(Math.floor(serving/level.width)+0.5,level.height);}
     for(let eventIndex=0;eventIndex<view.orderEvents.length;eventIndex++){const event=view.orderEvents[eventIndex];if(event?.type==='served')servedAt=event.step;}
@@ -118,11 +125,14 @@ export function createPanels(stage:Container,assets:Assets,stationCount:number,l
       }
     }
     }
+    trolleyPlaque.sprite.visible=!!view.trolley;
+    if(view.trolley){const tile=view.trolley.tile;trolleyPlaque.sprite.position.set(projectX(tile%view.level.width,view.level.width),projectY(Math.floor(tile/view.level.width),view.level.height)+PLAQUE_Y);trolleyPlaque.sprite.zIndex=30000;}
+    const trolleyWarning=!!view.trolley&&view.tick>=TROLLEY_WARNING&&view.tick<TROLLEY_WARNING+TROLLEY_CADENCE&&tickBefore<TROLLEY_WARNING;
     const rush=lunchRushStep(view);
     rushEvent.step=view.tick; rushEvent.kitchen=view.kitchens[0]?.id ?? 'coop';
     for(let ei=0;ei<=view.orderEvents.length;ei++){
       const event=ei===view.orderEvents.length
-        ? rush!==undefined&&rushShownStep!==rush?rushEvent:undefined
+        ? (rush!==undefined&&rushShownStep!==rush)||trolleyWarning?rushEvent:undefined
         : view.orderEvents[ei]?.type==='served'?view.orderEvents[ei]:undefined;
       if(event?.type!=='served'&&event?.type!=='lunch-rush')continue;
       const order=event.type==='served'?event.order:-1;
@@ -132,7 +142,7 @@ export function createPanels(stage:Container,assets:Assets,stationCount:number,l
         pop.step=event.step;pop.kitchen=event.kitchen;pop.order=order;pop.x=55;pop.y=1080-55-HEIGHT;
         for(let ci=0;ci<cards.length;ci++){const card=cards[ci];if(card?.id===order&&card.kitchen===event.kitchen){pop.x=card.toX;pop.y=card.toY;break;}}
         pop.ctx.clearRect(0,0,377,55);pop.ctx.fillStyle=theme.panel.ink;pop.ctx.font=`bold 34px ${fontStack.body}`;
-        pop.ctx.fillText(event.type==='lunch-rush'?'Lunch rush!':`+${String(event.points)}${event.tip?` · tip +${String(event.tip)}`:''}`,0,34);
+        pop.ctx.fillText(event.type==='lunch-rush'?(trolleyWarning?'Trolley coming':'Lunch rush!'):`+${String(event.points)}${event.tip?` · tip +${String(event.tip)}`:''}`,0,34);
         pop.texture.source.update();pop.sprite.visible=true;if(event.type==='lunch-rush')rushShownStep=rush ?? -1;break;
       }
     }
@@ -231,5 +241,5 @@ export function createPanels(stage:Container,assets:Assets,stationCount:number,l
     }
     positionNotes();
   }
-  return {update,render,vm,hud,stations,labels,layoutWidths,textures:[...labels.map(r=>r.texture),...pops.map(r=>r.texture),...hud.map(r=>r.texture),...cards.map(r=>r.texture),...stations.flatMap(r=>[r.texture,r.cue.texture,r.note.texture]),...seats.map(r=>r.texture)],destroy(){for(const r of labels)r.texture.destroy(true);for(const r of pops)r.texture.destroy(true);for(const r of hud)r.texture.destroy(true);for(const r of cards)r.texture.destroy(true);for(const r of stations){r.texture.destroy(true);r.cue.texture.destroy(true);r.note.texture.destroy(true);}for(const r of seats)r.texture.destroy(true);}};
+  return {update,render,vm,hud,stations,labels,layoutWidths,textures:[trolleyPlaque.texture,...labels.map(r=>r.texture),...pops.map(r=>r.texture),...hud.map(r=>r.texture),...cards.map(r=>r.texture),...stations.flatMap(r=>[r.texture,r.cue.texture,r.note.texture]),...seats.map(r=>r.texture)],destroy(){trolleyPlaque.texture.destroy(true);for(const r of labels)r.texture.destroy(true);for(const r of pops)r.texture.destroy(true);for(const r of hud)r.texture.destroy(true);for(const r of cards)r.texture.destroy(true);for(const r of stations){r.texture.destroy(true);r.cue.texture.destroy(true);r.note.texture.destroy(true);}for(const r of seats)r.texture.destroy(true);}};
 }

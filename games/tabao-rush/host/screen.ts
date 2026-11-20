@@ -2,7 +2,6 @@ import { roundLevel } from '../src/levels/round';
 import type { ContentBoundsProps } from '../../../packages/platform/src/game/presentation';
 import { wokContentBounds, rasterContentBounds } from './content-bounds';
 import { TUTORIAL_LEVEL } from '../src/rules/tutorial';
-import { ROUND_LEVEL } from '../src/levels/round';
 import { duration, bezierAt, bezier } from '../../../packages/ui/src/motion-tokens';
 import { createTutorial, TUTORIAL_OFFSET } from './tutorial';
 /* eslint-disable @typescript-eslint/prefer-for-of -- Indexed hot loops avoid iterator allocation. */
@@ -40,7 +39,9 @@ const WALL_Z = 1.2;
 /** A single WebGL sprite scene. UI text is rasterised only at publication, never in RAF. */
 export async function createScreen(root: HTMLElement, initial: Options, cancelled: () => boolean) {
   await Promise.all([document.fonts.load(`34px ${fontStack.body}`, 'Time Score Stars Tips 0123456789 ★☆'),document.fonts.load(`bold 34px ${fontStack.body}`),document.fonts.load(`55px ${fontStack.display}`, 'Time Score Stars Tips 0123456789 ★☆'),document.fonts.ready]);
-  const assets = await preload(initial.detail ?? 'full');
+  const selectedId = (initial.view as View).roundLevelId;
+  const selectedLevel = selectedId ? roundLevel({ levelId: selectedId }) : (initial.view as View).phase === 'tutorial' ? roundLevel() : (initial.view as View).level;
+  const assets = await preload(initial.detail ?? 'full', selectedLevel.id);
   if (cancelled()) { assets.destroy(); return undefined; }
   const app = new Application();
   await app.init({ width: 1920, height: 1080, preference: 'webgl', autoStart: false, antialias: false });
@@ -55,13 +56,11 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
   const background = new Sprite(); stage.addChild(background); background.zIndex=-1;
   const ITEM_DRAW_CAP=itemDrawCap(assets);
   // Reserve every practice board before readiness, even when mounting the picker.
-  const selectedId = (initial.view as View).roundLevelId;
-  const selectedLevel = roundLevel(selectedId ? { levelId: selectedId } : {});
-  const stationCapacity = Math.max((initial.view as View).stations.length, ...[TUTORIAL_LEVEL, ROUND_LEVEL, selectedLevel].map(level => level.tiles.filter(tile => tile.kind === 'station' && tile.stationType && !tile.ingredient).length));
+  const stationCapacity = Math.max((initial.view as View).stations.length, ...[TUTORIAL_LEVEL, selectedLevel].map(level => level.tiles.filter(tile => tile.kind === 'station' && tile.stationType && !tile.ingredient).length));
   const pool = new FixedPool<Node>(8 * 5 + ITEM_CAP * (ITEM_DRAW_CAP+1) + stationCapacity, () => {
     const sprite = new Sprite(); return { depth:0, sprite, x: 0, y: 0, oldX: 0, oldY: 0, controlled: false, baseScale:1 };
   });
-  const panels=createPanels(stage,assets,Math.max(1,stationCapacity),[...new Map([TUTORIAL_LEVEL,ROUND_LEVEL,(initial.view as View).level].map(level=>[level.id,level])).values()]);
+  const panels=createPanels(stage,assets,Math.max(1,stationCapacity),[...new Map([TUTORIAL_LEVEL,selectedLevel,(initial.view as View).level].map(level=>[level.id,level])).values()]);
   const itemModels=createItemModels(assets,ITEM_DRAW_CAP,pool);
   const cookClips=new Map<string,Animation>(),maskNames=new Map<string,string>();
   for(const [name,clip] of assets.animations)if(name.startsWith('tabao-rush-cook-body:')){cookClips.set(clip.action,clip);if(!clip.action.endsWith('-mask'))maskNames.set(clip.action,clip.action+'-mask');}
@@ -221,6 +220,7 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
       }
       for(let slot=cookBegin;slot<pool.used;slot++){const n=pool.entries[slot];if(n)setDepth(n,y*10+(slot-cookBegin)*0.1);}
     }
+    if(view.trolley){const tile=view.trolley.tile;place(assets.frames.get('station-plating'),worldX(tile%view.level.width+0.5),worldY(Math.floor(tile/view.level.width)+0.5),'root');}
     drawItems();
     for(let stationIndex=0;stationIndex<view.stations.length;stationIndex++){const s=view.stations[stationIndex];if(s?.fire){const fire=place(fireFrames[motion.matches?0:Math.floor(view.tick/60*(fireAnimation?.fps ?? 0))%fireFrames.length],worldX(s.tile%view.level.width)+TILE-21,worldY(Math.floor(s.tile/view.level.width))+34,'origin',1,undefined,false,-10000-s.tile);if(fire)setDepth(fire,19999.5);}}
     panels.update(view,motion.matches);
@@ -257,7 +257,7 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
   root.style.background=THEMES.console.background.colour;
   root.style.height="100%";
   drawBackground();
-  for (const level of [TUTORIAL_LEVEL, ROUND_LEVEL, selectedLevel, view.level]) {
+  for (const level of [TUTORIAL_LEVEL, selectedLevel, view.level]) {
     if (kitchenTextures.has(level.id)) continue;
     const baked = assets.levelBackgrounds?.[level.id];
     if (baked) {

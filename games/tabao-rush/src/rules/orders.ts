@@ -101,7 +101,7 @@ export function lunchRushStart(state: TabaoState): number | undefined {
 }
 export function orderInterval(state: TabaoState, cooks: number): number {
   const start = lunchRushStart(state);
-  return scaling(cooks).interval / (start !== undefined && state.tick >= start ? 2 : 1);
+  return Math.ceil(scaling(cooks).interval / (start !== undefined && state.tick >= start ? 2 : 1));
 }
 export function arriveOrders(state: TabaoState): TabaoState {
   state = ensureOrders(state);

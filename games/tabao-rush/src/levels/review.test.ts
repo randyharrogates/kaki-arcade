@@ -36,7 +36,7 @@ it('TR-050 catalogue ids ignore case and ordinals are unique', () => {
 it('TR-050 D-093 seeds use default stars, venues and no unimplemented twists', () => {
   for (const level of LEVELS) {
     expect(level.soloThresholds).toEqual([200, 400, 600]);
-    expect(level.twists).toEqual([{ kind: 'lunch-rush' }]);
+    expect(level.twists[0]?.kind).toBe(level.ordinal <= 2 ? 'lunch-rush' : level.ordinal % 2 ? 'pass-counter' : 'moving-trolley');
     expect(validateLevel(level)).toEqual([]);
   }
   expect(validateLevel(st(X, a => a.ingredient === 'kopi' ? { ...a, ingredient: 'teh' } : a))).toEqual([]);
@@ -58,7 +58,7 @@ it.each(LEVELS)('TR-050 $id ASCII map matches its footprint and eight spawns', l
   const cells = level.collision.map((tile, i) => {
     const anchor = level.stations.find(a => a.tile === i);
     const spawn = level.spawns.findIndex(s => s.tile === i);
-    return anchor ? symbols[anchor.kind] ?? '?' : spawn >= 0 ? String(spawn + 1) : tile === 'wall' ? 'X' : '.';
+    return anchor ? symbols[anchor.kind] ?? '?' : spawn >= 0 ? String(spawn + 1) : tile === 'wall' ? 'X' : tile === 'counter' ? '=' : '.';
   });
   const rows = Array.from({ length: level.height }, (_, y) => cells.slice(y * level.width, (y + 1) * level.width).join(''));
   expect(rows.every(row => row.length === level.width)).toBe(true);

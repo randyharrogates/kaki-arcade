@@ -13,14 +13,14 @@ export interface Assets {
   frames: Map<string,Packed>; animations: Map<string,Animation>; divisor: number; portraits: Map<string,string>;
   levelBackgrounds?: AssetManifest['levelBackgrounds']; manifestDecodedBytes?: number | undefined; destroy(): void;
 }
-export async function preload(detail: 'full' | 'half'): Promise<Assets> {
+export async function preload(detail: 'full' | 'half', levelId = ROUND_LEVEL.id): Promise<Assets> {
   const url = new URL('../../../assets/dist/manifest.json', import.meta.url);
   const response = await fetch(url);
   if (!response.ok) throw new Error('Wok Kaki manifest unavailable');
   const manifest = await response.json() as AssetManifest;
   const frames = new Map<string, Packed>(), animations = new Map<string, Animation>(), pages: Texture[] = [];
   const divisor = detail === 'half' ? 2 : 1;
-  const reachableSets = new Set([ROUND_LEVEL,TUTORIAL_LEVEL].map(level=>manifest.levelBackgrounds?.[level.id]?.set));
+  const reachableSets = new Set([levelId,TUTORIAL_LEVEL.id].map(id=>manifest.levelBackgrounds?.[id]?.set));
   const backgroundSets = new Set(Object.values(manifest.levelBackgrounds ?? {}).map(record=>record.set));
   for (const atlas of manifest.atlases) {
     if (!atlas.set.startsWith('tabao-rush-')) continue;
@@ -41,5 +41,5 @@ export async function preload(detail: 'full' | 'half'): Promise<Assets> {
   }
   if (portraits.size !== 16) throw new Error('Incomplete cook portraits');
   if (!frames.has('head-cap-e') || !frames.has('idle-e-0') || !frames.has('fire-0')) throw new Error('Incomplete Wok Kaki atlas');
-  return { frames, animations, divisor, portraits, levelBackgrounds: Object.fromEntries(Object.entries(manifest.levelBackgrounds ?? {}).filter(([,record])=>reachableSets.has(record.set))), manifestDecodedBytes: manifest.rounds['kopitiam-first-shift']?.totals[detail].gpuBytes, destroy() { for (const f of frames.values()) f.texture.destroy(); for (const p of pages) p.destroy(true); } };
+  return { frames, animations, divisor, portraits, levelBackgrounds: Object.fromEntries(Object.entries(manifest.levelBackgrounds ?? {}).filter(([,record])=>reachableSets.has(record.set))), manifestDecodedBytes: manifest.rounds[levelId]?.totals[detail].gpuBytes, destroy() { for (const f of frames.values()) f.texture.destroy(); for (const p of pages) p.destroy(true); } };
 }

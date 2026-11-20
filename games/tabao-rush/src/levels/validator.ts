@@ -67,6 +67,7 @@ export function validateLevel(input: unknown): string[] {
   const recipes = RECIPES.filter(r => d.allowedDishes.includes(r.id));
   for (const kitchen of d.kitchens) {
     const anchors = d.stations.filter(a => a.kitchen === kitchen);
+    if (recipes.length >= 5 && anchors.filter(a => a.kind === 'plating').length < 2) problems.push(`Kitchen ${kitchen} needs two plating counters for five or more dishes.`);
     const needs = new Set(['serving', 'sink', 'bin', 'plating', ...recipes.flatMap(r => r.ingredients.flatMap(p => p.steps.map(s => s === 'spread' || s === 'mix' ? 'plating' : s)))]);
     for (const kind of needs) if (!anchors.some(a => a.kind === kind)) problems.push(`Kitchen ${kitchen} needs a ${kind} station.`);
     if (anchors.filter(a => a.kind === 'return-counter').length !== 1) problems.push(`Kitchen ${kitchen} needs exactly one reachable return counter.`);
@@ -98,10 +99,17 @@ export function validateLevel(input: unknown): string[] {
   }
   if (new Set(d.twists.map(t => t.kind)).size !== d.twists.length) problems.push('Twist kinds must be unique.');
   for (const t of d.twists) {
-    const valid = t.kind === 'lunch-rush' ? true : t.kind === 'shared-wok' ? d.stations.some(a => a.id === t.station && a.kind === 'wok')
+    const valid = t.kind === 'pass-counter' ? Array.isArray(t.tiles) && t.tiles.length >= 5 && t.tiles.every((tile: unknown) => typeof tile === 'number' && Number.isInteger(tile) && d.collision[tile] === 'counter') : t.kind === 'lunch-rush' ? true : t.kind === 'shared-wok' ? d.stations.some(a => a.id === t.station && a.kind === 'wok')
       : t.kind === 'split-kitchen' ? strings(t.kitchens) && d.kitchens.length === 2 && new Set(t.kitchens).size === 2 && t.kitchens.every(k => d.kitchens.includes(k))
-      : ['moving-trolley', 'rain-slick', 'shared-pantry', 'trade-across', 'gold-order', 'sabo'].includes(t.kind) && Array.isArray(t.kind === 'moving-trolley' ? t.path : 'tiles' in t ? t.tiles : undefined) && (() => { const tiles = t.kind === 'moving-trolley' ? t.path : 'tiles' in t ? t.tiles : []; return tiles.length > 0 && tiles.every(inside) && (t.kind !== 'rain-slick' && t.kind !== 'moving-trolley' || tiles.every(walkable)) && (t.kind !== 'moving-trolley' || tiles.every((tile, i) => i === 0 || adjacent(tiles[i - 1] ?? -1).includes(tile))) && (!['sabo', 'shared-pantry', 'trade-across', 'gold-order'].includes(t.kind) || d.kitchens.length === 2); })();
-    if (t.kind !== 'lunch-rush') problems.push(`Twist ${t.kind} has no implemented behaviour.`);
+      : ['moving-trolley', 'rain-slick', 'shared-pantry', 'trade-across', 'gold-order', 'sabo'].includes(t.kind) && Array.isArray(t.kind === 'moving-trolley' ? t.path : 'tiles' in t ? t.tiles : undefined) && (() => { const tiles = t.kind === 'moving-trolley' ? t.path : 'tiles' in t ? t.tiles : []; return tiles.length > 0 && tiles.every(inside) && (t.kind !== 'rain-slick' && t.kind !== 'moving-trolley' || tiles.every(walkable)) && (t.kind !== 'moving-trolley' || tiles.length >= 2 && !d.spawns.some(s => tiles.includes(s.tile)) && tiles.every((tile, i) => adjacent(tiles[(i + tiles.length - 1) % tiles.length] ?? -1).includes(tile))) && (!['sabo', 'shared-pantry', 'trade-across', 'gold-order'].includes(t.kind) || d.kitchens.length === 2); })();
+    if (!['lunch-rush', 'pass-counter', 'moving-trolley'].includes(t.kind)) problems.push(`Twist ${t.kind} has no implemented behaviour.`);
+    if (t.kind === 'moving-trolley' && valid) for (const blocked of t.path) {
+      const floor = d.collision.flatMap((_, tile) => walkable(tile) && tile !== blocked ? [tile] : []);
+      const seen = new Set(floor.slice(0, 1));
+      const queue = [...seen];
+      for (const at of queue) for (const next of adjacent(at)) if (next !== blocked && walkable(next) && !seen.has(next)) { seen.add(next); queue.push(next); }
+      if (seen.size !== floor.length || d.stations.some(a => !adjacent(a.tile).some(tile => seen.has(tile)))) problems.push('Trolley must preserve connected floor and station reachability at every position.');
+    }
     if (!valid) problems.push(`Twist ${t.kind} needs valid station, kitchen or tile references.`);
   }
   return problems;

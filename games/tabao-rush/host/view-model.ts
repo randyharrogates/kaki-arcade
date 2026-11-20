@@ -1,3 +1,4 @@
+import { secondsToSteps } from '@kaki/platform';
 /* eslint-disable @typescript-eslint/prefer-for-of -- Indexed hot loops avoid iterator allocation. */
 import { PLAYER_COLOURS, TEAM_THEMES, ON_COLOUR } from '../../../packages/ui/src/colour';
 import { RECIPES } from '../src/rules/recipes';
@@ -38,7 +39,7 @@ export function tintFor(colour:string){return TINTS.get(colour) ?? Number.parseI
 
 /** Persistent timing hook: a TV publication may skip the one-step order event. */
 export function lunchRushStep(view: Pick<View, 'phase' | 'tick' | 'timer' | 'level'>): number | undefined {
-  const start = Math.max(0, view.timer.total - 60 * 60);
+  const start = Math.max(0, view.timer.total - secondsToSteps(60));
   if (view.phase === 'pick' || view.phase === 'tutorial' || view.tick < start) return undefined;
   const twists = view.level.twists;
   if (twists) for (let i = 0; i < twists.length; i++) if (twists[i]?.kind === 'lunch-rush') return start;

@@ -30,8 +30,8 @@ export interface Level {
   readonly venue?: 'kopitiam' | 'hawker centre' | 'pasar malam' | 'zi char';
   readonly id: string;
   readonly name?: string;
-  /** Inert hooks retained for later level behaviours. */
-  readonly twists?: readonly { readonly kind: string }[];
+  /** Authored twists; the trolley path is shared by rules and rendering. */
+  readonly twists?: readonly { readonly kind: string; readonly path?: readonly number[] }[];
   readonly kitchenIds?: readonly string[];
   /** T-06 level hooks; omitted means first introduced dish and the default round. */
   readonly allowedDishes?: readonly string[];
@@ -107,6 +107,7 @@ export interface Item {
 }
 
 export interface TabaoState {
+  readonly trolley?: { readonly index: number; readonly tile: number };
   readonly roundLevelId?: string | undefined;
   readonly phase?: 'pick' | 'tutorial' | 'play';
   readonly tutorial?: Tutorial;

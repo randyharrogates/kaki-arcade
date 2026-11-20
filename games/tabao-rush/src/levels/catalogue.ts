@@ -33,7 +33,9 @@ function kitchen(id: string, name: string, all: boolean): LevelDefinition {
     allowedDishes: all ? dishes.map(r => r.id) : ['chicken-rice'], roundSeconds: 210, soloThresholds: [200, 400, 600], ordinal: all ? 5 : 1, firesEnabled: all };
 }
 export const FIRST_KITCHEN: LevelDefinition = { ...kitchen('kopitiam-first-shift', 'Kopitiam first shift', false), twists: [{ kind: 'lunch-rush' }] };
-export const FULL_KITCHEN = kitchen('zi-char-test-kitchen', 'Zi char test kitchen', true);
+const legacyKitchen = kitchen('zi-char-test-kitchen', 'Zi char test kitchen', true);
+const spareRack = legacyKitchen.stations.filter(a => a.kind === 'dish-rack' && a.container === 'plate').at(-1);
+export const FULL_KITCHEN: LevelDefinition = { ...legacyKitchen, stations: legacyKitchen.stations.map<Anchor>(a => a === spareRack ? { id: 'plating-extra', kind: 'plating', tile: a.tile, facing: a.facing, kitchen: a.kitchen } : a) };
 /** TR-040/TR-050: cumulative menu; the test kitchen stays outside progression. */
 const introduction = ['chicken-rice', 'kopi-teh', 'char-kway-teow', 'satay', 'laksa', 'rojak', 'kaya-toast'];
 function shift(ordinal: number, id: string, name: string, venue: LevelDefinition['venue']): LevelDefinition {
@@ -47,30 +49,44 @@ function shift(ordinal: number, id: string, name: string, venue: LevelDefinition
     ...Array.from({ length: 3 }, () => ({ kind: 'chop' as const })),
     ...processes.map(kind => ({ kind })),
     ...(['plating', 'serving', 'return-counter', 'sink', 'bin'] as const).map(kind => ({ kind })),
+    ...(ordinal >= 5 ? [{ kind: 'plating' as const }] : []),
     ...Array.from({ length: 2 }, () => ({ kind: 'dish-rack' as const, container: 'plate' as const })),
     ...([...new Set(dishes.map(r => r.container))].filter(c => c !== 'plate')).map(container => ({ kind: 'dish-rack' as const, container })),
   ];
-  // Reserve label clearance around the central extinguisher and a north chopping board.
-  // Every burnable access is <=15 steps from the extinguisher.
+  // D-334: seven authored footprints, with two walkways around each island.
+  const islands: Record<number, number[]> = {
+    2: [33, 34, 48, 49],
+    3: [31, 32, 34, 35, 36, 37, 38, 39, 40, 41, 43],
+    4: [36, 37, 38, 51, 66],
+    5: [46, 47, 48, 50, 51, 52, 53, 54, 56, 57, 58],
+    6: [32, 33, 34, 47, 62, 52, 53, 54],
+    7: [31, 32, 33, 34, 35, 37, 38, 39, 40, 42, 43, 52, 67],
+    8: [34, 35, 49, 50, 39, 40, 54, 55],
+  };
+  const blocked = new Set(islands[ordinal]);
   const perimeter = [...Array.from({ length: 13 }, (_, i) => i + 1),
-    ...Array.from({ length: 13 }, (_, i) => 76 + i), 15, 30, 45, 60, 29, 44, 59, 74].filter(t => ![4, 6, 7, 8].includes(t));
-  const offset = (ordinal - 2) * 4;
-  const positions = [...perimeter.slice(offset), ...perimeter.slice(0, offset)];
-  const facing = (tile: number): Anchor['facing'] => tile < width ? 2 : tile >= 75 ? 6 : tile % width === 0 ? 0 : 4;
-  let position = 0, northBoard = false;
+    ...Array.from({ length: 13 }, (_, i) => 76 + i), 15, 30, 45, 60, 29, 44, 59, 74];
+  const isFloor = (t: number) => t >= 16 && t <= 73 && t % 15 > 0 && t % 15 < 14 && !blocked.has(t);
+  const access = (tile: number): Anchor['facing'] => {
+    for (const [delta, direction] of [[15, 2], [-15, 6], [1, 0], [-1, 4]] as const) if (isFloor(tile + delta)) return direction;
+    throw new Error(`No access at ${String(tile)}`);
+  };
+  const positions = [...perimeter.filter(t => !(ordinal >= 5 ? [6, 7, 8] : [7]).includes(t) && [15, -15, 1, -1].some(d => isFloor(t + d))), ...(ordinal === 7 ? [67] : [])];
+  // Pantry north, plating/service south: pass counters separate the two work areas.
   const stations = entries.map<Anchor>((entry, i) => {
-    const reserveBoard = entry.kind === 'chop' && !northBoard;
-    const tile = reserveBoard ? 4 : positions[position++];
-    if (reserveBoard) northBoard = true;
+    const assigned = ordinal === 3 && entry.kind === 'plating' ? positions[entries.findIndex(e => e.kind === 'serving')] : ordinal === 3 && entry.kind === 'serving' ? positions[entries.findIndex(e => e.kind === 'plating')] : positions[i];
+    const tile = ordinal === 7 && entry.kind === 'crate' && entry.ingredient === 'kopi' ? 15 : ordinal === 7 && entry.kind === 'sink' ? 76 : assigned;
     if (tile === undefined) throw new Error('Kitchen perimeter full');
-    return { ...entry, id: `${entry.kind}-${String(i)}`, tile, facing: facing(tile), kitchen: 'coop' };
+    return { ...entry, id: `${entry.kind}-${String(i)}`, tile, facing: access(tile), kitchen: 'coop' };
   });
   if (ordinal >= 5) stations.push({ id: 'extinguisher', kind: 'extinguisher', tile: 7, facing: 2, kitchen: 'coop' });
   const used = new Set(stations.map(s => s.tile));
+  const path = ordinal === 4 ? [56, 57, 58, 57] : ordinal === 6 ? [40, 41, 42, 41] : [36, 37, 38, 37];
   return { id, name, venue, width, height, kitchens: ['coop'],
-    collision: Array.from({ length: 90 }, (_, tile) => [0, 14, 75, 89].includes(tile) ? 'wall' : (tile < 15 || tile >= 75 || tile % 15 === 0 || tile % 15 === 14) && !used.has(tile) ? 'counter' : 'floor'),
-    stations, spawns: Array.from({ length: 8 }, (_, i) => ({ tile: 31 + i, kitchen: 'coop', facing: 6 as const })),
-    allowedDishes, ordinal, firesEnabled: ordinal >= 5, twists: [{ kind: 'lunch-rush' }],
+    collision: Array.from({ length: 90 }, (_, tile) => [0, 14, 75, 89].includes(tile) ? 'wall' : (blocked.has(tile) || !isFloor(tile)) && !used.has(tile) ? 'counter' : 'floor'),
+    stations, spawns: Array.from({ length: 90 }, (_, t) => t).filter(t => isFloor(t) && !path.includes(t)).slice(0, 8).map(tile => ({ tile, kitchen: 'coop', facing: 6 as const })),
+    allowedDishes, ordinal, firesEnabled: ordinal >= 5,
+    twists: ordinal === 2 ? [{ kind: 'lunch-rush' }] : ordinal % 2 ? [{ kind: 'pass-counter', tiles: [...blocked].filter(t => !used.has(t)) }] : [{ kind: 'moving-trolley', path }],
     roundSeconds: 210, soloThresholds: [200, 400, 600] };
 }
 export const LEVELS: readonly LevelDefinition[] = [FIRST_KITCHEN,

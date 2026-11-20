@@ -1,3 +1,4 @@
+import { advanceTrolley, initialTrolley, trolleyCollision } from './trolley';
 import { TUTORIAL_STEPS, tutorialStep } from './tutorial';
 import { HEADS, pickLayout, pickStep } from './cook-picker';
 import { controllerImages } from './controller-images';
@@ -55,13 +56,13 @@ function spawn(state: TabaoState, player: PlayerInfo): Cook {
 }
 
 function initialiseRound(seed: number, players: readonly PlayerInfo[], options: RoundOptions, context: SetupContext): TabaoState {
+  const rng = createRng(seed), level = roundLevel(options);
   let state: TabaoState = {
     phase: 'pick', pickRevision: 0,
     ...(context.firstInRoom ? { tutorial: { step: 0, done: [] } } : {}),
     inventory: inventory(),
     nextItemId: 0,
-    rng: createRng(seed),
-    level: roundLevel(options),
+    rng, level, ...initialTrolley(level, rng),
     ...(options.levelId === undefined ? {} : { roundLevelId: options.levelId }),
     players: [],
     cooks: [],
@@ -86,12 +87,13 @@ export const tabaoRush: GameModule<TabaoState> = {
     if (state.tick >= end) return state.orderEvents?.length || state.serviceEvents?.length
       ? { ...state, orderEvents: [], serviceEvents: [] } : state;
     if (end !== state.endTick) state = { ...state, endTick: end };
+    state = advanceTrolley(state);
     const ready = ensureOrders({ ...state, serviceEvents: [], orderEvents: [] });
     const interacted = ageOrders(advanceStations(interactItems(prepareStations(ready), inputs)));
     const next = landItems({
       ...interacted,
       tick: state.tick + 1,
-      cooks: moveCooks(state.level, state.cooks, inputs, state.tick),
+      cooks: moveCooks(trolleyCollision(state), state.cooks, inputs, state.tick),
     });
     return next.tick < next.endTick ? arriveOrders(next) : next;
   },
@@ -127,6 +129,7 @@ export const tabaoRush: GameModule<TabaoState> = {
       ...(state.phase === 'tutorial' ? { tutorial: state.tutorial } : {}),
       picks: state.picks ?? [],
       heads: Object.fromEntries((state.picks ?? []).map(p => [p.player, HEADS[p.head] ?? 'cap'])),
+      ...(state.trolley ? { trolley: state.trolley } : {}),
       level: state.level,
       items: items(prepared).filter((item) => !inTransit.has(item.id)),
       stations: stationViews(prepared),

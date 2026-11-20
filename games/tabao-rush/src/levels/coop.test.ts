@@ -1,9 +1,10 @@
+import { required, walkToAccess } from './journey.fixture';
 import { readFileSync } from 'node:fs';
 import { availableParallelism, loadavg } from 'node:os';
 import { expect, it } from 'vitest';
 import { createTick, STEP_MS, EMPTY_SETUP, secondsToSteps } from '@kaki/platform';
 import { createBots, createMatch } from '@kaki/platform/harness';
-import { LEVELS, FIRST_KITCHEN } from './catalogue';
+import { LEVELS, FIRST_KITCHEN, FULL_KITCHEN } from './catalogue';
 import { compileLevel, loadLevel } from './loader';
 import { validateCatalogue, validateLevel } from './validator';
 import { tabaoRush, createRound } from '../rules/game';
@@ -17,20 +18,22 @@ const player = { id: 'p0', seat: 1, name: 'Cook', colour: 'seat-1' as const };
 it('TR-050/TR-057 eight valid, distinct layouts with cumulative introductions and baked source parity', () => {
   expect(LEVELS).toHaveLength(8);
   expect(validateCatalogue(LEVELS)).toEqual([]);
-  const layouts = new Set<string>();
   let previous: readonly string[] = [];
   for (const level of LEVELS) {
     expect(previous.every(d => level.allowedDishes.includes(d))).toBe(true);
     expect(level.allowedDishes.filter(d => !previous.includes(d)).length).toBeLessThanOrEqual(2);
     previous = level.allowedDishes;
     expect(level.twists.length).toBeGreaterThan(0);
-    layouts.add(JSON.stringify([level.collision, level.stations]));
     const { id, venue, width, height, collision, stations, spawns } = level;
     const expected = JSON.stringify({ id, venue, width, height, collision, stations, spawns }, null, 2) + '\n';
     expect(readFileSync(new URL(`../../../../assets/src/tabao-rush/levels/${id}.json`, import.meta.url), 'utf8')).toBe(expected);
     expect(level.firesEnabled).toBe(level.ordinal >= 5);
   }
-  expect(layouts.size).toBe(8);
+  const floors = LEVELS.map(d => new Set(compileLevel(d).tiles.flatMap((t, i) => t.kind === 'floor' ? [`${String(i % d.width)},${String(Math.floor(i / d.width))}`] : [])));
+  for (let i = 1; i < floors.length; i++) for (let j = 0; j < i; j++) {
+    const a = required(floors[i]), b = required(floors[j]);
+    expect([...a].filter(t => !b.has(t)).length + [...b].filter(t => !a.has(t)).length).toBeGreaterThanOrEqual(5);
+  }
   expect(previous).toHaveLength(7);
 });
 it('TR-050/D-330 level 1 layout bytes still equal the pre-T-11 baked source', () => {
@@ -47,12 +50,12 @@ it('TR-050/D-330 lunch rush halves the arrival interval exactly at the last minu
   const start = { ...loaded, tick: boundary, kitchens: loaded.kitchens.map(k => ({ ...k, orders: [], nextArrival: boundary })) };
   const rush = arriveOrders(start);
   expect(rush).toEqual(arriveOrders(JSON.parse(JSON.stringify(start)) as typeof start));
-  expect(orderInterval(rush, 1)).toBe(scaling(1).interval / 2);
-  expect(rush.kitchens?.[0]?.nextArrival).toBe(boundary + scaling(1).interval / 2);
+  expect(orderInterval(rush, 1)).toBe(Math.ceil(scaling(1).interval / 2));
+  expect(rush.kitchens?.[0]?.nextArrival).toBe(boundary + Math.ceil(scaling(1).interval / 2));
   expect(rush.orderEvents?.filter(e => e.type === 'lunch-rush')).toHaveLength(1);
   const next = tabaoRush.step(rush, createTick(), STEP_MS);
   expect(next.orderEvents?.filter(e => e.type === 'lunch-rush')).toHaveLength(0);
-  for (const count of [1, 8]) expect(orderInterval({ ...rush, tick: rush.endTick - 1 }, count)).toBe(scaling(count).interval / 2);
+  for (const count of [1, 8]) expect(orderInterval({ ...rush, tick: rush.endTick - 1 }, count)).toBe(Math.ceil(scaling(count).interval / 2));
   const arrivals = (tick: number) => {
     let current: TabaoState = { ...loaded, tick, kitchens: (loaded.kitchens ?? []).map(k => ({ ...k, orders: [], nextArrival: tick })) };
     let count = 0;
@@ -73,6 +76,7 @@ it.each(LEVELS)('TR-050 $id survives picker and tutorial skip with its chosen le
   const round = tabaoRush.step(tutorial, createTick({ leader: 'p0', actions: [{ player: 'p0', control: 'header-action', value: 'skip-tutorial', revision: tabaoRush.controllerLayout(tutorial, 'p0').revision }] }), STEP_MS);
   expect(round.phase).toBe('play');
   expect(round.level).toEqual(compileLevel(level));
+  expect(!!round.trolley).toBe(level.twists.some(t => t.kind === 'moving-trolley'));
   expect(tabaoRush.init(1, [player], {}, EMPTY_SETUP).level.id).toBe(FIRST_KITCHEN.id);
   expect(() => createRound({ levelId: 'absent' })).toThrow('Unknown');
 });
@@ -94,32 +98,7 @@ class ShiftCook extends Journey {
     return anchor;
   }
   override walk(tile: number) {
-    const { width, tiles } = this.state.level;
-    const anchor = this.anchor(a => a.tile === tile);
-    const directions = [[1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1], [0, -1], [1, -1]];
-    const [ax = 0, ay = 0] = directions[anchor.facing] ?? [];
-    const goal = tile + ax + ay * width;
-    const cook = this.state.cooks[0];
-    if (!cook) throw new Error('Missing cook');
-    const origin = Math.floor(cook.y) * width + Math.floor(cook.x);
-    const paths = new Map<number, number[]>([[origin, []]]);
-    const queue = [origin];
-    for (const at of queue) for (const next of [at - width, at + width, ...(at % width ? [at - 1] : []), ...(at % width < width - 1 ? [at + 1] : [])]) {
-      if (tiles[next]?.kind === 'floor' && !paths.has(next)) { paths.set(next, [...(paths.get(at) ?? []), next]); queue.push(next); }
-    }
-    const path = paths.get(goal);
-    if (!path) throw new Error('Unreachable access');
-    for (const at of [origin, ...path]) {
-      for (let attempts = 0; attempts < 300; attempts++) {
-        const c = this.state.cooks[0];
-        if (!c) throw new Error('Missing cook');
-        const dx = at % width + 0.5 - c.x, dy = Math.floor(at / width) + 0.5 - c.y;
-        if (Math.hypot(dx, dy) < 0.015) break;
-        this.tick(0, Math.max(-1, Math.min(1, dx * 20)), Math.max(-1, Math.min(1, dy * 20)));
-      }
-    }
-    this.tick(0, -ax * 0.2, -ay * 0.2); this.tick();
-    expect(this.state.cooks[0]?.targetTile).toBe(tile);
+    walkToAccess(this, tile, this.anchor(a => a.tile === tile).facing);
   }
   serveFirstDish() {
     const plating = this.anchor(a => a.kind === 'plating').tile;
@@ -161,6 +140,7 @@ it('PERF-040/TR-050 busiest co-op level, eight seeded bots, complete warm-up and
     const bots = createBots(match, { seed });
     for (let step = 0; step < 14000 && !match.isOver; step++) bots.step(1);
     expect(match.isOver).toBe(true);
+    process.stdout.write(`T-11 PERF-040 seed=${String(seed)} completed=${String(match.state.kitchens?.reduce((n,k)=>n+k.completed,0))} expired=${String(match.state.kitchens?.reduce((n,k)=>n+k.expired,0))}\n`);
     measured = true;
   }
   samples.sort((a, b) => a - b);
@@ -179,4 +159,15 @@ it.each(LEVELS)('TR-010 $id only ignites burnt food from level 5', level => {
     content: { id: 1000, kind: 'burnt' as const, ingredient: 'rice', processes: ['rice' as const], place: { kind: 'counter' as const, tile: rice.tile } } } } };
   const next = advanceStations(state);
   expect(next.stations?.[rice.tile]?.fire).toBe(level.ordinal >= 5);
+});
+
+it('TR-057 legacy test kitchen export remains guarded', () => {
+  const { id, venue, width, height, collision, stations, spawns } = FULL_KITCHEN;
+  expect(JSON.parse(readFileSync(new URL(`../../../../assets/src/tabao-rush/levels/${id}.json`, import.meta.url), 'utf8'))).toEqual({ id, venue, width, height, collision, stations, spawns });
+});
+
+it.each(LEVELS.filter(d => d.twists.some(t => t.kind === 'pass-counter')))('TR-050 $id pantry and plating straddle the pass', level => {
+  const row = level.ordinal === 5 ? 3 : 2;
+  expect(level.stations.filter(s => s.kind === 'crate').every(s => Math.floor(s.tile / level.width) < row)).toBe(true);
+  expect(level.stations.some(s => s.kind === 'plating' && Math.floor(s.tile / level.width) > row)).toBe(true);
 });

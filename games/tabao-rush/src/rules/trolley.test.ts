@@ -1,0 +1,37 @@
+import { required } from '../levels/journey.fixture';
+import { createRng } from '@kaki/sim-core';
+import { expect, it } from 'vitest';
+import { createTick } from '@kaki/platform';
+import { LEVELS } from '../levels/catalogue';
+import { loadLevel } from '../levels/loader';
+import { validateLevel } from '../levels/validator';
+import { advanceTrolley, trolleyCollision, TROLLEY_CADENCE, TROLLEY_WARNING } from './trolley';
+import { clearOfWalls } from './level';
+import { moveCooks } from './movement';
+const player = { id: 'p0', seat: 1, name: 'Cook', colour: 'seat-1' as const };
+it.each(LEVELS.filter(l => l.twists.some(t => t.kind === 'moving-trolley')))('TR-050 $id trolley is seeded, waits for cooks and blocks movement', level => {
+  const state = required(loadLevel(level, 808, [player]).state);
+  const path = level.twists.find(t => t.kind === 'moving-trolley');
+  if (path?.kind !== 'moving-trolley') throw new Error('Missing path');
+  expect(state.trolley?.index).toBe(createRng(808).a % path.path.length);
+  expect(advanceTrolley({ ...state, tick: TROLLEY_WARNING })).toEqual({ ...state, tick: TROLLEY_WARNING });
+  const ready = { ...state, tick: TROLLEY_WARNING + TROLLEY_CADENCE };
+  const moved = advanceTrolley(ready);
+  expect(moved.trolley?.index).toBe(((state.trolley?.index ?? 0) + 1) % path.path.length);
+  expect(moved).toEqual(advanceTrolley(JSON.parse(JSON.stringify(ready)) as typeof ready));
+  const tile = required(moved.trolley).tile;
+  const cook = { ...required(state.cooks[0]), x: tile % level.width + 0.5, y: Math.floor(tile / level.width) + 0.5 };
+  expect(advanceTrolley({ ...ready, cooks: [cook] }).trolley).toEqual(state.trolley);
+  expect(clearOfWalls(trolleyCollision(moved), cook.x, cook.y)).toBe(false);
+  const neighbour = { ...cook, x: cook.x - 1 };
+  let cooks = [neighbour];
+  const input = createTick({frames:new Map([['p0',{held:0,pressed:0,released:0,axes:[1,0,0,0],age:0,seq:1}]])});
+  for(let tick=0;tick<60;tick++) cooks = [...moveCooks(trolleyCollision(moved), cooks, input, tick)];
+  expect(cooks[0]?.x).toBeLessThanOrEqual(tile % level.width - 0.2 + 1e-8);
+  expect(validateLevel(level)).toEqual([]);
+});
+it('TR-050 validator rejects a trolley that strands a station and missing plating capacity', () => {
+  const level = required(LEVELS[7]);
+  expect(validateLevel({ ...level, twists: [{kind:'moving-trolley',path:[62,63,64,63]}] }).join()).toContain('reachability');
+  expect(validateLevel({ ...level, stations: level.stations.filter(a => a.kind !== 'plating' || a === level.stations.find(s => s.kind === 'plating')) }).join()).toContain('two plating');
+});

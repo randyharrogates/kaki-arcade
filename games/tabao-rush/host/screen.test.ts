@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/no-empty-function, @typescript-eslint/require-await -- Minimal Pixi/DOM stubs count allocations without a browser. */
 /// <reference lib="dom" />
+import { required } from '../src/levels/journey.fixture';
 import { afterEach, expect, it, vi } from 'vitest';
 import ts from 'typescript';
 import type * as Pixi from 'pixi.js';
@@ -306,4 +307,38 @@ it.each([1,2])('TR-051 uses the prepared baked frame at divisor %s, keeps name p
   screen?.update({view:{...view,level:TUTORIAL_LEVEL,phase:'tutorial'},width:1920,height:1080});
   expect(labels.every(n=>!n.visible)).toBe(true);
   screen?.destroy();
+});
+it('TR-050 selected kitchen survives a tutorial mount; rush does not repeat on remount and trolley is announced', async () => {
+  const words: string[] = [];
+  const ctx = new Proxy({ fillText: (word: string) => words.push(word), measureText: () => ({width:0}), createLinearGradient: () => ({addColorStop(){}}) }, {get:(target,key)=>key in target?target[key as keyof typeof target]:()=>{}});
+  vi.stubGlobal('document', {fonts:{load:async()=>[],ready:Promise.resolve()},createElement:()=>({width:0,height:0,getContext:()=>ctx,toDataURL:()=>''})});
+  vi.stubGlobal('matchMedia',()=>({matches:false}));vi.stubGlobal('requestAnimationFrame',()=>1);vi.stubGlobal('cancelAnimationFrame',()=>{});
+  const { LEVELS, FIRST_KITCHEN } = await import('../src/levels/catalogue');
+  const { TUTORIAL_LEVEL } = await import('../src/rules/tutorial');
+  const { createScreen } = await import('./screen');
+  const { TROLLEY_WARNING } = await import('../src/rules/trolley');
+  const player = {id:'a',name:'A',seat:1,colour:'seat-1' as const};
+  const root = () => ({append(){},dataset:{},style:{}} as unknown as HTMLElement);
+  const selected = required(LEVELS[7]);
+  const state = required(loadLevel(selected,808,[player]).state);
+  const view = {...tabaoRush.publicView(state) as View,phase:'play' as const,roundLevelId:selected.id};
+  const screen = await createScreen(root(),{view:{...view,phase:'tutorial',level:TUTORIAL_LEVEL},width:1920,height:1080},()=>false);
+  expect(() => screen?.update({view,width:1920,height:1080})).not.toThrow();
+  screen?.update({view:{...view,tick:TROLLEY_WARNING},width:1920,height:1080});
+  expect(words).toContain('Trolley coming');
+  screen?.destroy();
+  const rushState = required(loadLevel(FIRST_KITCHEN,808,[player]).state);
+  const rush = {...tabaoRush.publicView(rushState) as View,phase:'play' as const,tick:8999};
+  const before = words.filter(w=>w==='Lunch rush!').length;
+  const first = await createScreen(root(),{view:rush,width:1920,height:1080},()=>false);
+  first?.update({view:{...rush,tick:9005},width:1920,height:1080});
+  expect(words.filter(w=>w==='Lunch rush!')).toHaveLength(before+1);
+  first?.destroy();
+  const remounted = await createScreen(root(),{view:{...rush,tick:9010},width:1920,height:1080},()=>false);
+  remounted?.update({view:{...rush,tick:9015},width:1920,height:1080});
+  expect(words.filter(w=>w==='Lunch rush!')).toHaveLength(before+1);
+  remounted?.destroy();
+  const defaultTutorial = await createScreen(root(),{view:{...rush,tick:0,phase:'tutorial',level:TUTORIAL_LEVEL},width:1920,height:1080},()=>false);
+  expect(() => defaultTutorial?.update({view:{...rush,tick:0},width:1920,height:1080})).not.toThrow();
+  defaultTutorial?.destroy();
 });

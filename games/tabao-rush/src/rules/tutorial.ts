@@ -1,3 +1,4 @@
+import { initialTrolley } from './trolley';
 import type { StepInputs } from '@kaki/platform';
 import { advanceStations, prepareStations } from './stations';
 import { interactItems, landItems } from './items';
@@ -33,6 +34,7 @@ export function tutorialKitchen(state: TabaoState): TabaoState {
 function resetKitchen(state: TabaoState, level: Level, phase: 'tutorial' | 'play'): TabaoState {
   return { phase, ...(state.roundLevelId === undefined ? {} : { roundLevelId: state.roundLevelId }), ...(phase === 'tutorial' && state.tutorial ? { tutorial: state.tutorial } : {}),
     picks: state.picks ?? [], pickRevision: (state.pickRevision ?? 0) + (phase === 'play' ? (state.tutorial?.step ?? 0) + 2 : 1), pickSteps: state.pickSteps ?? 0,
+    ...(phase === 'play' ? initialTrolley(level, state.rng) : {}),
     rng: state.rng, level, players: state.players, inventory: inventory(), nextItemId: 0,
     tick: 0, endTick: state.endTick,
     cooks: state.players.filter(p => !p.spectating).map((p, index) => {
