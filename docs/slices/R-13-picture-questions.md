@@ -233,3 +233,76 @@ Final round implementation ready for integrator review. Changes are confined to
 
 Integrator: review and integrate the final picture bank. No further photographs are needed
 to meet RZ-024. No pending fetch work.
+
+## Round 5 UAT — RZ-002, RZ-021, RZ-024
+
+Added `uat/slices/R-13-picture-questions.mjs`. Run with two isolated phone contexts,
+real room pairing, WebRTC, the phone game picker and the normal default Rabakz settings.
+There is no picture-only setting. The script uses the production content selector to
+search seeds 1–100,000 for three distinct photographs within the first five questions,
+then applies R-06's existing host-only `Uint32Array(1)` seed override. It clears the
+Rabakz recent-question record and records the seed, selected questions and shipped
+picture count in `picture-selection.json`. R-08/R-19's routed read-only session observer
+checks that the real match follows that selection; no question or transport is replaced.
+No product code or new fixture was added.
+
+For three different pictures it captures the TV at 1920 × 1080, with four options,
+and the leader phone while the simulation stays on the same question. It requires an
+actual visible `img`, a matching image URL, `complete`, positive `naturalWidth` and
+`naturalHeight`, and the expected alt description. A placeholder or broken image fails.
+It answers each photographed question correctly through the phone, waits for the host's
+acknowledgement, checks the revealed answer and awarded score, and captures the photo
+reveal on TV and phone. Text questions are allowed to time out unanswered (awkward path).
+
+The observer records the resource timeline immediately after asset readiness and before
+the runner starts. Every selected picture must have completed loading by that boundary.
+The TV and both phones log image/picture requests; any such request during the observed
+play interval fails, even if served from cache. `picture-preload.json` records the
+boundary and resource entries; `picture-network.json` is written even on failure.
+After the third reveal, a separate page opens `/credits`. For each shown photograph,
+the script requires the actual source link and its enclosing credit entry's author and
+licence, then captures that part of the credits page.
+
+Slice-script pitfalls handled:
+
+- **Paused clock:** setup runs with a live clock; install the host clock once, pause only
+  after the first question mounts, and pump it while awaiting simulation acknowledgements
+  and real WebRTC delivery. Resume in `finally`. Reduced motion keeps stills settled.
+- **Absent attributes:** unrevealed state requires an absent `data-reveal`, rather than
+  querying `data-reveal="false"`; outgoing inert blocks and phone ghosts are excluded.
+- **Dropped taps:** wait for this question's four phone option labels, send one answer,
+  and advance the host clock until the reveal acknowledges it. No blind repeat taps or
+  clock reinstall that would move the receive limiter backwards.
+- **Remembered seats:** each phone uses `newPhone()`'s fresh isolated context, joins
+  explicitly under its own name and waits for seating; no restored tab or reused identity.
+
+The outer step calling `createRoom()` explicitly has a **120-second timeout**, above
+80 seconds as requested. The current checkout's `docs/UAT.md` does not yet contain the
+new timeout paragraph or named pitfall list; the script follows this round's explicit
+instructions and the established R-08/R-19/R-06 patterns.
+
+### Validation and known blockers
+
+Checks executed sequentially with `VITEST_MAX_WORKERS=2`:
+
+1. `node --check uat/slices/R-13-picture-questions.mjs`: passed.
+2. `pnpm exec tsc -b tsconfig.build.json`: passed.
+
+No browser, UAT, install or commit was run. Automated acceptance and visual review remain
+with the integrator. Inspection found existing product blockers that this UAT deliberately
+fails rather than bypasses: `loadSessionAssets` in `apps/web/src/session-loading.ts`
+throws for non-empty declared assets; `games/rabakz/host/Screen.tsx` renders a neutral
+picture placeholder; and `apps/web/src/pages/legal-copy.ts` has no picture credits.
+These require product implementation outside this round's authorised paths. A dev-only
+seam cannot supply player-visible photographs, real preloading or public credits as
+valid evidence. The script is ready to exercise those behaviours once implemented.
+
+Integrator command (ports supplied for this worktree):
+
+```sh
+KAKI_PORT_WEB=5750 KAKI_PORT_SIGNAL=5751 KAKI_PORT_UAT=5752 pnpm uat -- R-13-picture-questions --phones 2 --out round1
+```
+
+Evidence will be generated under `uat/evidence/R-13-picture-questions/round1/`.
+Open every TV/phone/credits capture before recording acceptance. No trackers, contracts,
+lockfile or pre-existing untracked staging files were changed.
