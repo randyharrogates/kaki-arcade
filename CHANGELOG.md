@@ -2,6 +2,10 @@
 
 Newest first. One entry per closed slice, naming the requirement IDs.
 
+## 2026-11-21 — K-06 merged (D-318 as amended)
+- CTRL-003, CTRL-007: the controller kit drives tilt, shake and swipe parts; on iPhone a full-area "Tap to enable motion" step (with Not now) covers the controls until motion is on or off, the choice is kept for the page per kind, and a refused, unavailable or silent sensor falls back to the part's buttons with a plain note (D-335).
+- CTRL-002: a grid badge may carry its own accessible label, so Wok Kaki's bot cells read "Bot 2".
+
 ## 2026-11-21 — F-07 merged (D-338, D-339)
 - PERF-022, PERF-023: the budget check measures the TV shell as written (landing to lobby plus one menu-music encoding, 835 KB of 1.5 MB); privacy, credits and TV help each fit 1.5 MB as their own landing; each game's code and data count with its round under 8 MB; any deployed file or lazy import the check cannot place fails the build.
 
