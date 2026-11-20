@@ -122,28 +122,32 @@ export class Harness {
     });
   }
   until<T>(predicate: () => T | Promise<T>, options: UntilOptions) { return until(this.host, predicate, options); }
-  async pressUntilPressed(phone: Page, locatorOrName: Locator | string) {
+  /** `orWhen`: a condition that also counts as acknowledged, for a press that moves the game on and removes
+   * the button (the last Ready starts the round, so its picker disappears). */
+  async pressUntilPressed(phone: Page, locatorOrName: Locator | string, { orWhen }: { orWhen?: () => boolean | Promise<boolean> } = {}) {
     // A pressed toggle may add a tick to its name ("Ready" becomes "Ready ✓"), so a name matches with or without it.
     const button = typeof locatorOrName === 'string'
       ? phone.getByRole('button', { name: new RegExp(`^${locatorOrName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(\\s*✓)?$`) })
       : locatorOrName;
     const label = `Dropped taps: ${this.labels.get(phone) ?? 'phone'} ${String(locatorOrName)} must acknowledge aria-pressed="true" on its own button`;
-    await this.until(() => button.isVisible(), { label, page: phone, timeoutMs: 30000 });
+    const done = async () => (orWhen ? await orWhen() : false);
+    await this.until(async () => await done() || await button.isVisible(), { label, page: phone, timeoutMs: 30000 });
     let tries = 0;
     await this.until(async () => {
+      if (await done()) return true;
       if (await button.count() === 1 && await button.getAttribute('aria-pressed', { timeout: 500 }) === 'true') return true;
       if (tries >= 5) throw new Error(`${label}; no acknowledgement after 5 presses`);
       if (await button.count() === 1 && await button.isVisible()) { await button.click({ timeout: 1000 }); tries++; }
       // Observe acknowledgement frequently before retrying, including the last press.
       try {
-        await this.until(async () => await button.count() === 1 && await button.getAttribute('aria-pressed', { timeout: 500 }) === 'true', { label, page: phone, stepMs: 100, timeoutMs: 2000 });
+        await this.until(async () => await done() || (await button.count() === 1 && await button.getAttribute('aria-pressed', { timeout: 500 }) === 'true'), { label, page: phone, stepMs: 100, timeoutMs: 2000 });
         return true;
       } catch (error) { if (!(error instanceof Error) || !error.message.includes('phase wait timed out')) throw error; }
       return false;
     }, { label, page: phone, timeoutMs: 15000 });
   }
-  async readyAll(phones: readonly Page[]) {
-    for (const phone of phones) await this.pressUntilPressed(phone, 'Ready');
+  async readyAll(phones: readonly Page[], options: { orWhen?: () => boolean | Promise<boolean> } = {}) {
+    for (const phone of phones) await this.pressUntilPressed(phone, 'Ready', options);
   }
   async newRoom() {
     const previous = this.code;

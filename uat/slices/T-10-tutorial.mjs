@@ -51,7 +51,7 @@ export default async function tutorial(h) {
     await leader.getByRole('button', { name: 'Select', exact: true }).click();
     await leader.getByRole('button', { name: 'Start', exact: true }).click();
     const tutorialUp = h.host.locator('.tr-tutorial[data-step="1"]:not([hidden])');
-    await h.readyAll(phones);
+    await h.readyAll(phones, { orWhen: () => tutorialUp.isVisible() });
     await tutorialUp.waitFor();
   }
   /** @param {number} step */
@@ -125,7 +125,9 @@ export default async function tutorial(h) {
     await leader.getByRole('button', { name: 'Play again', exact: true }).waitFor({ timeout: 240000 });
     await leader.getByRole('button', { name: 'Play again', exact: true }).click();
     const pickerGone = h.host.locator('.tr-cook-picker[hidden]');
-    await h.readyAll(phones);
+    await h.host.locator('.tr-cook-picker:not([hidden])').waitFor();
+    // The last Ready starts the round at once, so the picker hiding also counts as acknowledged.
+    await h.readyAll(phones, { orWhen: async () => await pickerGone.count() > 0 });
     await pickerGone.waitFor({ state: 'attached' });
     assert.equal((await view(h.host)).phase, 'play'); assert.equal(await leader.getByRole('button', { name: 'Skip tutorial', exact: true }).count(), 0); await h.shot('tv-second-round-no-tutorial');
   }, 260000);
