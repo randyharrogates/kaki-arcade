@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { allContrastPairs, blend, CONTRAST_MINIMUM, contrastRatio, luminance, measure } from './contrast';
 import { PLAYER_COLOURS, SEAT_NUMERAL } from './colour';
-import { PEEK_POKER_CARDS, THEMES } from './themes';
+import { TARGET_RING, PEEK_POKER_CARDS, THEMES } from './themes';
 
 /**
  * Decided colour pairs that measure under the minimum today. The colours are Randy's
@@ -86,4 +86,10 @@ describe('WCAG contrast', () => {
     }
     expect(failures).toEqual(KNOWN_FAILURES);
   });
+});
+
+it('keeps the tutorial ring visible on counters and floor (TR-055)', () => {
+  expect(contrastRatio(TARGET_RING.core, THEMES.console.chip.fill)).toBeGreaterThanOrEqual(3);
+  expect(contrastRatio(TARGET_RING.edge, THEMES.console.panel.to)).toBeGreaterThanOrEqual(3);
+  expect(contrastRatio(TARGET_RING.core, TARGET_RING.edge)).toBeGreaterThanOrEqual(3);
 });

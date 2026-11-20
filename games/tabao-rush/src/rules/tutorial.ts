@@ -17,7 +17,7 @@ export const TUTORIAL_STEPS = [
 ] as const;
 /** Short counter, eight distinct starts, real crate, chopping board and placement rules. */
 export const TUTORIAL_LEVEL: Level = {
-  id: 'tutorial', name: 'Tutorial', width: 8, height: 6, firesEnabled: false,
+  labelInset: 13, id: 'tutorial', name: 'Tutorial', width: 8, height: 6, firesEnabled: false,
   tiles: Array.from({ length: 48 }, (_, tile): Tile => {
     if (tile === 10) return { kind: 'station', stationId: 'cucumber', ingredient: 'cucumber' };
     if ([11, 12, 13].includes(tile)) return { kind: 'station', stationId: `chop-${String(tile)}`, stationType: 'chop' };
