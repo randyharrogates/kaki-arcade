@@ -299,7 +299,7 @@ it.each([1,2])('TR-051 uses the prepared baked frame at divisor %s, keeps name p
   expect(boxes.some(b=>b.width===1920&&b.height===1080)).toBe(false);
   const {adaptiveCorner}=await import('../../../apps/web/src/room-code-layout');
   // The kitchen box reaches the top of the baked walls, and the room chip never sits on the kitchen.
-  const kitchen=boxes.find(b=>b.width===view.level.width*120)!;expect(kitchen.y).toBeLessThanOrEqual(134);
+  const kitchen=boxes.find(b=>b.width===view.level.width*120);expect(kitchen?.y).toBeLessThanOrEqual(134);
   // Level 1 fills every corner (kitchen walls at the top, order card and HUD at the bottom): compact fallback, top right (D-332).
   expect(adaptiveCorner(boxes)).toMatchObject({fallback:true,corner:'top-right',compact:true});
   const {TUTORIAL_LEVEL}=await import('../src/rules/tutorial');
