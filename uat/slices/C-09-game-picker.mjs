@@ -393,6 +393,7 @@ async function assertTileFrame(page, change) {
     const errors = [];
     const heading = document.querySelector('.picker-screen header .incoming h1');
     const count = document.querySelector('.picker-screen .player-count');
+    // Board 3 option 2A (DESIGN §4.3) places the count beside the first heading line.
     if (heading && count && Math.abs(heading.getBoundingClientRect().top - count.getBoundingClientRect().top) > 1) errors.push('Player count is not level with header first line');
     const ghost = Number(getComputedStyle(document.documentElement).getPropertyValue('--ka-opacity-ghost'));
     /** @typedef {{ left: number, top: number, right: number, bottom: number }} Rect */

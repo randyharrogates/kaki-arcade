@@ -165,7 +165,7 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible, .pause-lev
 .lobby .host-hints, .picker-screen .host-hints { position: static; line-height: var(--ka-line-body); }
 .host-pad-hint { font-size: var(--ka-type-34); line-height: var(--ka-line-body); }
 .lobby header .player-count { margin-left: 0; flex: none; }
-.picker-header-side { grid-column: 2; grid-row: 1; display: grid; justify-items: end; gap: var(--ka-space-21); }
+.picker-header-side { padding-top: var(--ka-space-21); grid-column: 2; grid-row: 1; display: grid; justify-items: end; gap: var(--ka-space-21); }
 .picker-screen > header .host-hints { justify-content: flex-end; white-space: nowrap; gap: var(--ka-space-21); }
 .team-keyboard-hints { flex-wrap: wrap; }
 
