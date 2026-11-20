@@ -42,7 +42,8 @@ export function screenScale(width: number, height: number): number {
 }
 
 export function questionFit(prompt: string, options: readonly string[], picture: boolean, reveal = false, measure: MeasureText = fallbackMeasure, teams = false) {
-  const footer = space[377] + (teams ? space[144] + space[13] : 0);
+  const footer = space[377];
+  // Team rows and the two-line display-leading outcome now share the FFA reserve.
   const top = SCREEN.safe + SCREEN.header + SCREEN.headerGap;
   const available = SCREEN.innerHeight - SCREEN.header - SCREEN.headerGap;
   const contentHeight = available - footer - SCREEN.sectionGap;
@@ -94,7 +95,7 @@ export function questionFit(prompt: string, options: readonly string[], picture:
     awards: { x: SCREEN.safe, y: top + contentHeight + SCREEN.sectionGap, width: SCREEN.innerWidth, height: footer },
   };
   const needed = Math.max(chosen.used, mediaHeight) + SCREEN.sectionGap + footer;
-  return { reveal, boxes, width, size, fontSize: cssLength(size), promptHeight: cssLength(promptHeight), promptHeadroom: cssLength(chosen.promptHeadroom), promptDescenders: cssLength(chosen.promptDescenders), lines, options: fitted, marksHeight: chosen.marksHeight, optionHeight, needed, available, fits: needed <= available };
+  return { teams, reveal, boxes, width, size, fontSize: cssLength(size), promptHeight: cssLength(promptHeight), promptHeadroom: cssLength(chosen.promptHeadroom), promptDescenders: cssLength(chosen.promptDescenders), lines, options: fitted, marksHeight: chosen.marksHeight, optionHeight, needed, available, fits: needed <= available };
 
 }
 
@@ -138,14 +139,17 @@ export function teamFooterFit(view: RabakzPublicView, width: number, height: num
     const members = view.players.filter(p => p.team === id);
     const columns = members.length > 4 ? 2 : 1;
     const columnWidth = (widths[id] - (columns - 1) * space[13]) / columns;
-    const statusWidth = space[144];
+    // Both visible pieces share one line; reserve the widest status/award and score.
+    const markWidth = Math.max(...['••• ', '⊘ ', '→ ', ...members.map(p => p.gained > 0 ? `✓ +${String(p.gained)}` : '✓ ')].map(text => measure(text, tvType.body, 'body')));
+    const scoreWidth = Math.max(space[144], ...members.map(p => measure(`${String(p.score)} pts`, tvType.body, 'body')));
+    const statusWidth = markWidth + space[8] + scoreWidth;
     const nameWidth = columnWidth - space[55] - space[5] - statusWidth - 3 * space[8];
     const rows = Math.min(4, members.length);
-    const rowHeight = space[89];
-    const needed = (reveal ? space[89] : space[55]) + space[8] + space[55] + space[5] + rows * rowHeight + Math.max(0, rows - 1) * space[5];
+    const rowHeight = space[55];
+    const needed = (reveal ? space[55] + space[13] + space[8] : 0) + space[55] + space[5] + rows * rowHeight + Math.max(0, rows - 1) * space[5];
     return { id, width: widths[id], columns, rows, rowHeight, statusWidth, nameWidth, needed,
       names: members.map(p => ({ id: p.id, fontSize: cssLength(tvType.body) })),
-      fits: members.length <= 4 * columns && members.every(p => textLines(p.name, nameWidth, tvType.body, measure).length <= 2 && textLines(p.name, nameWidth, tvType.body, measure).length * tvType.body * lineHeight.body <= rowHeight) && needed <= height };
+      fits: members.length <= 4 * columns && nameWidth > 0 && needed <= height };
   });
   return { halves, fits: halves.every(h => h.fits) && (!reveal || view.teamAwards !== undefined) };
 }
@@ -175,7 +179,7 @@ export function screenModel(view: RabakzPublicView, measure: MeasureText = fallb
   }));
   return {
     teamFooter,
-    teams: hasTeams ? ([0, 1] as const).map(id => ({ id, total: view.teamScores[id] })) : [],
+    teams: hasTeams ? ([0, 1] as const).map(id => ({ id, total: view.teamScores[id], gained: reveal ? view.teamAwards?.[id] ?? 0 : 0 })) : [],
     outcomeTeams: reveal ? outcomeTeams(view) : [],
     doublePoints: view.finalRound, soloBest: view.soloBest, questionId: q.id, identity: `${q.id}:${view.phase}:${view.wrong.join(',')}`, reveal, category: categoryTitle(q.category), heading: `Question ${String(view.round)} of ${String(view.length)}`,
     prompt: q.prompt, fit, picture,

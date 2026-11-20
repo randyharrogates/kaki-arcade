@@ -22,7 +22,7 @@ it('PLAT-025 RZ-012 supplies each own team badge in every phone phase, absent in
 it('PLAT-025 RZ-012 splits teams red then blue with current totals', () => {
   const state = scenario('reveal-teams');
   const model = screenModel(rabakz.publicView(state));
-  expect(model?.teams).toEqual([{ id: 0, total: state.teamScores[0] }, { id: 1, total: state.teamScores[1] }]);
+  expect(model?.teams).toEqual([{ id: 0, total: state.teamScores[0], gained: rabakz.publicView(state).teamAwards?.[0] ?? 0 }, { id: 1, total: state.teamScores[1], gained: rabakz.publicView(state).teamAwards?.[1] ?? 0 }]);
   expect(model?.players.every(p => p.team === 0 || p.team === 1)).toBe(true);
   expect(screenModel(rabakz.publicView(scenario('open')))?.teams).toEqual([]);
 });
