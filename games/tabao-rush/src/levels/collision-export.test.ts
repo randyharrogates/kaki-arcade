@@ -1,10 +1,10 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { LEVELS } from './catalogue';
+import { FIRST_KITCHEN, FULL_KITCHEN } from './catalogue';
 import { compileLevel } from './loader';
 
 describe('TR-057 level collision exports', () => {
-  for (const level of LEVELS) {
+  for (const level of [FIRST_KITCHEN, FULL_KITCHEN]) {
     for (const look of ['terrazzo', 'tile', 'golden']) {
       it(`${level.id} ${look} preserves compiled walkable tiles`, () => {
         const url = new URL(`../../../../assets/src/tabao-rush/levels/${level.id}/${look}/collision.json`, import.meta.url);

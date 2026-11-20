@@ -1,8 +1,18 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import type { AssetManifest } from '../../../tools/assets/manifest';
+import { LEVELS } from '../src/levels/catalogue';
+import { compileLevel } from '../src/levels/loader';
 import { preload } from './assets';
+import { matchingBake } from './bake';
 const manifest=JSON.parse(readFileSync(new URL('../../../assets/dist/manifest.json',import.meta.url),'utf8')) as AssetManifest;
+function stubFetch(manifestFetch: () => Promise<{ ok: boolean; json: () => Promise<AssetManifest> }>) {
+  vi.stubGlobal('fetch', async (url: URL) => {
+    if (url.pathname.endsWith('manifest.json')) return manifestFetch();
+    if (url.pathname.endsWith('test-anchors.json')) return {ok: true, json: () => Promise.resolve({stations: LEVELS.find(level => level.id === 'hawker-wok-line')?.stations})};
+    return { ok: true, json: () => Promise.resolve(JSON.parse(readFileSync(new URL(`../../../assets/dist/${url.pathname.split('/').at(-1) ?? 'missing.json'}`, import.meta.url), 'utf8')) as unknown) };
+  });
+}
 vi.mock('pixi.js',()=>({
   Rectangle:vi.fn(),
   Texture:class {
@@ -14,7 +24,7 @@ vi.mock('pixi.js',()=>({
 afterEach(()=>vi.unstubAllGlobals());
 it.each(['full','half'] as const)('TR-051 PERF-024 only decodes reachable level backgrounds at %s detail',async detail=>{
   const decoded:string[]=[];
-  vi.stubGlobal('fetch',()=>Promise.resolve({ok:true,json:()=>Promise.resolve(manifest)}));
+  stubFetch(()=>Promise.resolve({ok:true,json:()=>Promise.resolve(manifest)}));
   vi.stubGlobal('Image',class {src='';decode(){decoded.push(this.src);return Promise.resolve();}});
   const assets=await preload(detail);
   const round=manifest.atlases.find(a=>a.set==='tabao-rush-level-kopitiam-first-shift');
@@ -25,5 +35,91 @@ it.each(['full','half'] as const)('TR-051 PERF-024 only decodes reachable level 
   expect(assets.frames.has('tabao-rush-level-zi-char-test-kitchen')).toBe(false);
   // A level whose background was not decoded has no baked record, so the screen draws its generated kitchen.
   expect(Object.keys(assets.levelBackgrounds ?? {})).toEqual(['kopitiam-first-shift']);
+  assets.destroy();
+});
+it.each(['full','half'] as const)('PERF-024 chosen round excludes the default bake at %s detail', async detail => {
+  const chosen = 'hawker-wok-line';
+  const decoded: string[] = [];
+  const selected = structuredClone(manifest);
+  const round = selected.rounds['kopitiam-first-shift'];
+  if (!round) throw new Error('Missing round');
+  selected.rounds[chosen] = { ...round, totals: { ...round.totals, [detail]: { ...round.totals[detail], gpuBytes: 123 } } };
+  stubFetch( () => Promise.resolve({ ok: true, json: () => Promise.resolve(selected) }));
+  vi.stubGlobal('Image', class { src=''; decode(){decoded.push(this.src);return Promise.resolve();} });
+  const assets = await preload(detail, chosen);
+  expect(assets.frames.has('tabao-rush-level-kopitiam-first-shift')).toBe(false);
+  expect(assets.levelBackgrounds).toEqual({});
+  expect(assets.manifestDecodedBytes).toBe(123);
+  assets.destroy();
+  const fallback = await preload(detail, 'zi-char-full-house');
+  expect(fallback.manifestDecodedBytes).toBeUndefined();
+  fallback.destroy();
+});
+it('PERF-024 decodes a chosen bake when the manifest supplies one', async () => {
+  const selected = structuredClone(manifest);
+  const record = selected.levelBackgrounds?.['kopitiam-first-shift'];
+  if (!record) throw new Error('Missing bake');
+  const chosen = LEVELS.find(level => level.id === 'hawker-wok-line');
+  if (!chosen) throw new Error('Missing level');
+  record.bakedBodies = compileLevel(chosen).tiles.flatMap(tile => tile.kind === 'station' && tile.stationId ? [tile.stationId] : []);
+  selected.levelBackgrounds = { 'hawker-wok-line': record };
+  record.stationAnchors = 'test-anchors.json';
+  stubFetch( () => Promise.resolve({ ok: true, json: () => Promise.resolve(selected) }));
+  vi.stubGlobal('Image', class { src=''; decode(){return Promise.resolve();} });
+  const assets = await preload('full', 'hawker-wok-line');
+  expect(assets.levelBackgrounds?.['hawker-wok-line']).toEqual(record);
+  expect(assets.frames.has(record.set)).toBe(true);
+  assets.destroy();
+});
+
+it('TR-051 refuses the stale dev test-kitchen atlas before decoding', async () => {
+  const decoded: string[] = [];
+  stubFetch( () => Promise.resolve({ok:true,json:()=>Promise.resolve(manifest)}));
+  vi.stubGlobal('Image', class {src='';decode(){decoded.push(this.src);return Promise.resolve();}});
+  const assets = await preload('full', 'zi-char-test-kitchen');
+  const atlas = manifest.atlases.find(a => a.set === 'tabao-rush-level-zi-char-test-kitchen');
+  expect(decoded.some(url => url.endsWith(atlas?.full.file ?? 'missing'))).toBe(false);
+  expect(assets.levelBackgrounds).toEqual({});
+  assets.destroy();
+});
+
+it('TR-051 skips a background atlas when its named frame is absent', async () => {
+  const selected = structuredClone(manifest);
+  const record = selected.levelBackgrounds?.['kopitiam-first-shift'];
+  const atlas = selected.atlases.find(a => a.set === record?.set);
+  if (!record || !atlas) throw new Error('Missing bake');
+  atlas.frames = Object.fromEntries(Object.entries(atlas.frames).filter(([id]) => id !== record.set));
+  const decoded: string[] = [];
+  stubFetch( () => Promise.resolve({ok:true,json:()=>Promise.resolve(selected)}));
+  vi.stubGlobal('Image', class {src='';decode(){decoded.push(this.src);return Promise.resolve();}});
+  const assets = await preload('full');
+  expect(decoded.some(url => url.endsWith(atlas.full.file))).toBe(false);
+  expect(assets.levelBackgrounds).toEqual({});
+  assets.destroy();
+});
+
+it('TR-051 rejects a station moved with its id unchanged', async () => {
+  const selected = structuredClone(manifest);
+  const record = selected.levelBackgrounds?.['kopitiam-first-shift'];
+  if (!record) throw new Error('Missing bake');
+  const anchors = JSON.parse(readFileSync(new URL(`../../../assets/dist/${record.stationAnchors}`, import.meta.url), 'utf8')) as {stations: {id: string; tile: number}[]};
+  const first = anchors.stations[0];
+  if (!first) throw new Error('Missing station');
+  const definition = LEVELS[0];
+  if (!definition) throw new Error('Missing level');
+  const original = compileLevel(definition);
+  expect(matchingBake(original, selected.levelBackgrounds, {[original.id]: anchors})).toBeDefined();
+  const tiles = [...original.tiles];
+  const destination = tiles.findIndex(tile => tile.kind === 'floor');
+  const body = tiles[first.tile];
+  if (!body) throw new Error('Missing station body');
+  tiles[first.tile] = {kind:'floor'};
+  tiles[destination] = body;
+  expect(matchingBake({...original,tiles}, selected.levelBackgrounds, {[original.id]: anchors})).toBeUndefined();
+  first.tile++;
+  vi.stubGlobal('fetch', (url: URL) => Promise.resolve({ok: true, json: () => Promise.resolve(url.pathname.endsWith('manifest.json') ? selected : anchors)}));
+  vi.stubGlobal('Image', class {src='';decode(){return Promise.resolve();}});
+  const assets = await preload('full');
+  expect(assets.levelBackgrounds).toEqual({});
   assets.destroy();
 });

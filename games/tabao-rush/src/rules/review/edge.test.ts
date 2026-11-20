@@ -68,7 +68,7 @@ it('TR-009 catches respect radius and full hands; crate pickup precedes catch re
   expect(items(state)).toHaveLength(2);
 });
 
-it('TR-009 occupied endpoints walk back along the path from either direction and publish the resting point', () => {
+it('TR-009 occupied endpoints rest back along the path with a walked-back endpoint', () => {
   const map = build('pass', ['###########', '#.........#', '#....c....#', '#.........#', '###########'], []);
   for (const [x, facing, expected] of [[1.5, 0, 26], [9.5, 4, 28]] as const) {
     let state = initial([cook('p1', x, 2.5, facing, map)],

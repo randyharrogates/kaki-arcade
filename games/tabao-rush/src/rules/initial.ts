@@ -1,3 +1,4 @@
+import { initialTrolley } from './trolley';
 import { createRng } from '@kaki/sim-core';
 import { secondsToSteps } from '@kaki/platform';
 import type { PlayerInfo } from '@kaki/platform';
@@ -19,7 +20,8 @@ export function initialLevelState(level: Level, seed: number, players: readonly 
     return { id: p.id, x: spawn.x, y: spawn.y, ...(spawn.kitchen ? { kitchen: spawn.kitchen } : {}), facing,
       vx: 0, vy: 0, targetTile: targetTile(level, spawn.x, spawn.y, facing) };
   });
-  return { level, cooks,
+  const rng = createRng(seed);
+  return { level, cooks, ...initialTrolley(level, rng),
     players: players.map(p => participant(p, 0)), inventory: inventory(), nextItemId: 0,
-    rng: createRng(seed), tick: 0, endTick: secondsToSteps(level.roundSeconds ?? 210) };
+    rng, tick: 0, endTick: secondsToSteps(level.roundSeconds ?? 210) };
 }

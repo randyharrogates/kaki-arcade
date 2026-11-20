@@ -10,11 +10,11 @@ registerHooks({ resolve(specifier, context, nextResolve) {
   }
   return nextResolve(specifier, context);
 } });
-const { LEVELS } = await import('../../games/tabao-rush/src/levels/catalogue');
+const { LEVELS, FULL_KITCHEN } = await import('../../games/tabao-rush/src/levels/catalogue');
 const out = new URL('../../assets/src/tabao-rush/levels/', import.meta.url);
 const check = process.argv.includes('--check');
 if (!check) mkdirSync(out, { recursive: true });
-for (const level of LEVELS) {
+for (const level of [...LEVELS, FULL_KITCHEN]) {
   const { id, venue, width, height, collision, stations, spawns } = level;
   const value = { id, venue, width, height, collision, stations, spawns };
   const path = fileURLToPath(new URL(id + '.json', out));
