@@ -22,7 +22,7 @@ import {
 } from './motion-tokens';
 import { FINAL_HINT_BAND, CARD_PERSPECTIVE, GOLDEN_ASPECT, GOLDEN_COLUMNS, GOLDEN_COLUMNS_REVERSED, PHI, phone, px, radius, SPACING, tv } from './scale';
 import type { RadiusName } from './scale';
-import { PEEK_POKER_CARDS, THEME_NAMES, THEMES } from './themes';
+import { TARGET_RING, PEEK_POKER_CARDS, THEME_NAMES, THEMES } from './themes';
 import type { Theme } from './themes';
 import { fontStack, fontWeight, lineHeight, PHONE_TYPE_SIZES, TEAM_TEXT_WEIGHT, TV_TYPE_SIZES } from './type';
 
@@ -46,6 +46,9 @@ const EASING_CSS_NAME = { out: 'out', inOut: 'in-out', in: 'in', linear: 'linear
 /** Declarations that are the same in every theme. */
 export function sharedDeclarations(): Declaration[] {
   return [
+    ['--ka-target-ring', TARGET_RING.core],
+    ['--ka-target-ring-edge', TARGET_RING.edge],
+    ['--ka-target-ring-edge-width', px(TARGET_RING.edgeWidth)],
     ['--ka-card-perspective', px(CARD_PERSPECTIVE)],
     ['--ka-final-hint-band', px(FINAL_HINT_BAND)],
     ...SPACING.map((value): Declaration => [`--ka-space-${String(value)}`, px(value)]),
