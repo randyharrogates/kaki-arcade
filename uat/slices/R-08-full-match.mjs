@@ -176,24 +176,29 @@ export default async function fullMatch(h) {
       const dom = await phone.locator('body').evaluate(el => el.outerHTML);
       const received = await phone.evaluate(() => JSON.stringify(Reflect.get(window, 'r08Private')));
       assert.notEqual(received, '[]', 'Private-view capture must receive real wire messages');
+      /** @type {unknown} */
+      const parsed = JSON.parse(received);
+      const captured = /** @type {(Record<string, unknown> | null)[]} */ (parsed);
+      const publicRosters = new Set();
+      for (const message of captured) if (message?.kind === 'room-players') {
+        assert.ok(Array.isArray(message.players), 'room-players has a player list');
+        for (const player of /** @type {unknown[]} */ (message.players)) {
+          assert.ok(player !== null && typeof player === 'object' && !Array.isArray(player), 'Roster entry is an object');
+          assert.deepEqual(Object.keys(player).sort(), ['connected', 'name', 'seat'], 'Public roster has exactly seat, name and connected');
+        }
+        publicRosters.add(message);
+      }
       for (const [j, name] of names.entries()) if (i !== j) {
         assert.ok(!dom.includes(name), `Other identity ${name} absent from phone DOM`);
         // The shell's rosters name every player (team-setup and C-29's room-players: seat, name, connected;
         // all on the TV too); game views must not.
-        /** @type {unknown} */
-        const parsed = JSON.parse(received);
-        const carrier = /** @type {(Record<string, unknown> | null)[]} */ (parsed).find(m => m !== null && m.kind !== 'team-setup' && m.kind !== 'room-players' && JSON.stringify(m).includes(name));
+        const carrier = captured.find(m => m !== null && m.kind !== 'team-setup' && !publicRosters.has(m) && JSON.stringify(m).includes(name));
         assert.ok(!carrier, `Other identity ${name} absent from received private views: ${carrier ? JSON.stringify(carrier).slice(0,600) : ''}`);
       }
       // Public option labels are allowed; attributed choices/players are not.
-      const messages = await phone.evaluate(() => {
-        /** @type {unknown} */
-        const captured = Reflect.get(window, 'r08Private');
-        return /** @type {(Record<string, unknown> | null)[]} */ (captured);
-      });
       // The room message's `players` is a head count; only a list could carry other seats.
       // The shell's team-setup message lists teams before play (public on the TV); only game views can carry answers.
-      for (const m of messages.filter(/** @param {Record<string, unknown> | null} m @returns {m is Record<string, unknown>} */ m => m !== null && m.kind !== 'team-setup' && m.kind !== 'room-players')) assert.ok(!['players','answers','winners'].some(k => Array.isArray(m[k]) && m[k].length > 0), `No other-player answer collection on private wire: ${JSON.stringify(m).slice(0,600)}`);
+      for (const m of captured.filter(/** @param {Record<string, unknown> | null} m @returns {m is Record<string, unknown>} */ m => m !== null && m.kind !== 'team-setup' && !publicRosters.has(m))) assert.ok(!['players','answers','winners'].some(k => Array.isArray(m[k]) && m[k].length > 0), `No other-player answer collection on private wire: ${JSON.stringify(m).slice(0,600)}`);
     }
   }
   await click('Pick a game');

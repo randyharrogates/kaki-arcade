@@ -189,7 +189,7 @@ function MaskedChoice({ children, reduced, slow, index }: { children: ComponentC
   return <span ref={root}>{children}</span>;
 }
 
-function SeatSlot({ player, children, reduced, slow, team = false }: { team?: boolean; player: ScreenModel['players'][number] | undefined; children: (p: ScreenModel['players'][number]) => ComponentChildren; reduced: boolean; slow: number }) {
+function SeatSlot({ player, children, reduced, slow, team = false, identity }: { identity?: string; team?: boolean; player: ScreenModel['players'][number] | undefined; children: (p: ScreenModel['players'][number]) => ComponentChildren; reduced: boolean; slow: number }) {
   const root = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     if (!team || !player || reduced) return;
@@ -198,8 +198,8 @@ function SeatSlot({ player, children, reduced, slow, team = false }: { team?: bo
   }, [player?.id, team, reduced, slow]);
   const bounds = useRef<Record<string, string>>({});
   useLayoutEffect(() => {
-    if (team && player && root.current) bounds.current = { position: 'absolute', left: cssLength(root.current.offsetLeft), top: cssLength(root.current.offsetTop), width: cssLength(root.current.offsetWidth), height: cssLength(space[55]) };
-  });
+    if (team && player && root.current) bounds.current = { position: 'absolute', left: cssLength(root.current.offsetLeft), top: cssLength(root.current.offsetTop), width: cssLength(root.current.offsetWidth), height: cssLength(root.current.offsetHeight) };
+  }, [team, player, identity]);
   const retained = useRef(player);
   if (player) retained.current = player;
   const p = player ?? retained.current;
@@ -214,12 +214,10 @@ export function QuestionFrame({ model, reduced = reducedMotion(), slow = 1, froz
       <div class="rz-outcome"><Copy identity={model.reveal ? model.identity : 'Players'} reduced={reduced} slow={slow}>{model.reveal ? model.teams.length ? <span class="rz-team-outcome">{model.outcomeTeams.map(team => <TeamChip key={team} team={team} />)}<span>{model.outcome}</span></span> : model.outcome : model.teams.length ? 'Answered' : 'Players'}</Copy></div>
       {model.teams.length ? <div class="rz-answered-teams" style={inlineStyle({ gridTemplateColumns: model.teamFooter.halves.map(h => `minmax(0, ${String(h.width)}fr)`).join(' ') })}>{model.teams.map(team => <section class="rz-answered-team" key={team.id} data-columns={model.teamFooter.halves[team.id]?.columns} aria-label={team.id === 0 ? 'Red team' : 'Blue team'}>
         <header><TeamChip team={team.id} /><strong>{team.total}</strong></header>
-        <div class="rz-team-members">{Array.from({ length: 8 }, (_, seat) => model.players.find(p => p.team === team.id && p.seat === seat + 1)).map((player, index) => <SeatSlot key={index} player={player} team reduced={reduced} slow={slow}>{p => <div class="rz-team-player"><span class="rz-team-bar" aria-hidden="true" style={inlineStyle({ background: teamIdentity(team.id).colour })} />
+        <div class="rz-team-members">{Array.from({ length: 8 }, (_, seat) => model.players.find(p => p.team === team.id && p.seat === seat + 1)).map((player, index) => <SeatSlot key={index} player={player} identity={model.identity} team reduced={reduced} slow={slow}>{p => <div class="rz-team-player"><span class="rz-team-bar" aria-hidden="true" style={inlineStyle({ background: teamIdentity(team.id).colour })} />
           <span class="rz-seat-number" style={inlineStyle({ background: p.colour, color: SEAT_NUMERAL })}>{p.seat}</span>
           <span class="rz-team-player-name" title={p.name}>{p.name}</span>
-          <span class="rz-team-player-status" aria-label={model.reveal ? `${p.wonLabel ?? ''} ${String(p.score)} pts` : p.status}><Copy identity={model.reveal ? model.identity : p.status} reduced={reduced} slow={slow}>{model.reveal ? <>
-            {model.winners.includes(p.id) && <span aria-label="Winner">✓ </span>}{p.wonLabel && <span class="rz-gained">{p.wonLabel}<span class="rz-team-score"> · </span></span>}<span class="rz-team-score"><Score index={index} from={p.score - p.gained} to={p.score} reduced={reduced} slow={slow} frozenAt={frozenAt} /> pts</span>
-          </> : <>{p.status === 'Locked out' ? '⊘ ' : p.status === 'Thinking' ? '••• ' : '→ '}<span class="rz-team-status-word">{p.status}</span></>}</Copy></span>
+          <span class="rz-team-player-status"><span class="rz-team-status-accessible">{model.reveal ? `${model.winners.includes(p.id) ? 'Winner ' : ''}${p.wonLabel ?? ''} ${String(p.score)} pts` : `${p.status} ${String(p.score)} pts`}</span><span aria-hidden="true"><Copy identity={`${model.identity}:${p.status}:${String(p.score)}`} reduced={reduced} slow={slow}><span class="rz-team-status-mark">{model.reveal ? `${model.winners.includes(p.id) ? '✓ ' : ''}${p.wonLabel ?? ''}` : p.status === 'Locked out' ? '⊘ ' : p.status === 'Thinking' ? '••• ' : '→ '}</span><span class="rz-team-score">{p.score} pts</span></Copy></span></span>
         </div>}</SeatSlot>)}</div>
       </section>)}</div> : <div class="rz-seats">{Array.from({ length: 8 }, (_, index) => <SeatSlot key={index} player={model.players.find(p => p.seat === index + 1)} reduced={reduced} slow={slow}>{p => <div class="rz-seat-row" style={inlineStyle({ gridColumn: String((p.seat - 1) % 4 + 1), gridRow: String(Math.floor((p.seat - 1) / 4) + 1) })}><div class="rz-seat">
         <span class="rz-seat-number" style={inlineStyle({ background: p.colour, color: SEAT_NUMERAL })}>{p.seat}</span>
@@ -311,7 +309,7 @@ export function RabakzScreen({ view, width, height, reduced = reducedMotion(), s
   }, []);
   const retained = useRef<ScreenModel | null>(null);
   const [fitCache] = useState(() => createFitCache());
-  const model = screenModel(view, measure, view.question ? fitCache(view.question, width, height, measure, fontEpoch) : undefined) ?? retained.current;
+  const model = screenModel(view, measure, view.question ? fitCache(view.question, width, height, measure, fontEpoch, view.players.some(p => p.team === 0 || p.team === 1)) : undefined) ?? retained.current;
   if (model) retained.current = model;
   const results = view.phase === 'scoreboard' || view.phase === 'over';
   const board = results ? scoreboardModel(view) : undefined;

@@ -93,7 +93,7 @@ it('RZ-012 fits every seven/eight-player split and wide names with four rows at 
         if (!model) throw new Error('Missing screen model');
         expect(model.fit.fits).toBe(true);
         expect(model.teamFooter.halves.every(h => h.rows <= 4)).toBe(true);
-        expect(model.teamFooter.halves.flatMap(h => h.names).every(n => n.fontSize === '21px')).toBe(true);
+        expect(model.teamFooter.halves.flatMap(h => h.names).every(n => n.fontSize === '34px')).toBe(true);
         expect(teamFooterFit(view, 233, 377).fits).toBe(false);
         expect(teamFooterFit(view, 1810, 144).fits).toBe(false);
       }

@@ -78,6 +78,7 @@ it('PLAT-025 RZ-012 renders team chips, ordered halves, awards and generic phone
               const scale = box.width / 1810;
               return {
                 fit: document.querySelector('.rz-frame')?.getAttribute('data-fit'),
+                readable: Array.from(footer.querySelectorAll('header .rz-team-chip, header strong, .rz-outcome'), el => getComputedStyle(el).fontSize === '34px').every(Boolean),
                 rows: Array.from(footer.querySelectorAll('.rz-team-player'), row => {
                   const r = row.getBoundingClientRect();
                   const seat = row.querySelector('.rz-seat-number');
@@ -86,14 +87,15 @@ it('PLAT-025 RZ-012 renders team chips, ordered halves, awards and generic phone
                   const disc = seat.getBoundingClientRect();
                   return { inside: row.scrollWidth <= row.clientWidth + 1 && r.top >= box.top - 1 && r.bottom <= box.bottom + 1 && r.left >= box.left - 1 && r.right <= box.right + 1,
                     disc: Math.abs(disc.width / scale - 55) < 1 && Math.abs(disc.height / scale - 55) < 1,
-                    full: name.scrollWidth <= name.clientWidth + 1 && getComputedStyle(name).fontSize === '21px', single: getComputedStyle(name).whiteSpace === 'nowrap', title: name.getAttribute('title') };
+                    full: name.scrollWidth <= name.clientWidth + 1 && name.scrollHeight <= name.clientHeight + 1 && getComputedStyle(name).fontSize === '34px', twoLines: name.getBoundingClientRect().height / scale <= 68 + 1, score: (row.querySelector('.rz-team-player-status')?.scrollWidth ?? Infinity) <= (row.querySelector('.rz-team-player-status')?.clientWidth ?? 0) + 1 && row.querySelector('.rz-team-score')?.textContent.endsWith(' pts') && getComputedStyle(row.querySelector('.rz-team-player-status') ?? row).fontSize === '34px', title: name.getAttribute('title') };
                 }),
               };
             });
             expect(result.fit, JSON.stringify({ width, count, split, name, phase })).toBe('fits');
+            expect(result.readable).toBe(true);
             expect(result.rows).toHaveLength(count);
-            if (phase === 'lock-out') expect(await page.locator('.rz-team-player-status[aria-label="Locked out"]').count()).toBe(2);
-            expect(result.rows.every(r => r.inside && r.disc && r.single && r.full && r.title === name)).toBe(true);
+            if (phase === 'lock-out') expect(await page.locator('.rz-team-status-accessible').filter({ hasText: /^Locked out / }).count()).toBe(2);
+            expect(result.rows.every(r => r.inside && r.disc && r.twoLines && r.full && r.score && r.title === name)).toBe(true);
           }
         }
       }

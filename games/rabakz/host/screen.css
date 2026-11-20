@@ -125,19 +125,20 @@
 .rz-team-outcome { display: flex; align-items: center; gap: var(--ka-space-8); }
 .rz-answered-teams { display: grid; grid-template-columns: 1fr 1fr; gap: var(--ka-space-21); min-height: 0; }
 .rz-answered-team { min-width: 0; }
-.rz-answered-team > header { display: flex; align-items: center; gap: var(--ka-space-13); margin-bottom: var(--ka-space-8); }
-.rz-team-members { position: relative; display: grid; grid-auto-flow: column; grid-template-rows: repeat(4, var(--ka-space-55)); grid-template-columns: minmax(0, 1fr); gap: var(--ka-space-5); }
+.rz-answered-team > header { display: flex; align-items: center; gap: var(--ka-space-13); height: var(--ka-space-55); margin-bottom: var(--ka-space-5); }
+.rz-team-members { position: relative; display: grid; grid-auto-flow: column; grid-template-rows: repeat(4, calc(var(--ka-space-55) + var(--ka-space-13))); grid-template-columns: minmax(0, 1fr); gap: var(--ka-space-5); }
 .rz-answered-team[data-columns="2"] .rz-team-members { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--ka-space-13); }
 .rz-team-player .rz-seat-number { flex: none; }
-.rz-team-status-word, .rz-team-score { display: none; }
+
 .rz-team-player { display: flex; align-items: center; gap: var(--ka-space-8); min-width: 0; }
-.rz-team-player-name { flex: 1 1 0; min-width: 0; white-space: nowrap; font-size: var(--ka-type-21); }
-.rz-team-player-status { flex: 0 0 var(--ka-space-144); margin-left: auto; font-size: var(--ka-type-34); color: var(--ka-secondary); white-space: nowrap; }
+.rz-team-player-name { flex: 1 1 0; min-width: 0; overflow-wrap: anywhere; font-size: var(--ka-type-34); line-height: var(--ka-line-display); }
+.rz-team-player-status { flex: 0 0 var(--ka-space-144); margin-left: auto; font-size: var(--ka-type-34); color: var(--ka-secondary); white-space: nowrap; line-height: var(--ka-line-display); }
+.rz-team-status-mark, .rz-team-score { display: block; }
 
 .rz-footer[data-teams] { grid-template-rows: var(--ka-space-55) 1fr; }
 
 .rz-footer[data-team-reveal] { grid-template-rows: var(--ka-space-89) 1fr; }
-.rz-results-outgoing[data-destination="over"] .rz-footer[data-team-reveal] { grid-template-rows: var(--ka-space-89) 1fr; }
+
 
 /* R-20 — final team places and complete shared podium steps. */
 [data-team-podium] .rz-step { min-width: 0; }
@@ -167,8 +168,7 @@
 
 /* RZ-012, D-315: golden-ratio footer, full names at one token size. */
 .rz-team-bar { flex: 0 0 var(--ka-space-5); align-self: stretch; }
-.rz-footer[data-teams] .rz-answered-team > header { display: flex; height: var(--ka-space-34); margin-bottom: var(--ka-space-5); }
-.rz-footer[data-teams] header .rz-team-chip { height: var(--ka-space-34); font-size: var(--ka-type-21); }
 .rz-footer[data-teams] .rz-answered-team > header strong,
-.rz-footer[data-team-reveal] .rz-outcome { font-size: var(--ka-type-21); }
+.rz-footer[data-team-reveal] .rz-outcome { font-size: var(--ka-type-34); }
+.rz-team-status-accessible { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .rz-results-outgoing[data-destination="over"] .rz-footer[data-team-reveal] .rz-answered-team > header { display: none; }

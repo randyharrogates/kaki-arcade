@@ -16,7 +16,7 @@ PLAT-025 and RZ-012 (D-216). RZ-012 is the team presentation requirement for all
   its colour token and text without game or team knowledge. Phone chips use bold ink at 21 px
   on a 34 px pill; TV chips use 34 px on a 55 px pill.
 - `host/TeamChip.tsx`, `Screen.tsx` and `screen.css` render red-left/blue-right Answered groups,
-  headed by chips and current team totals. Player identities carry chips in question, lock-out
+  headed by chips and current team totals. Player rows carry colour bars in question, lock-out
   and reveal. The reveal has room for two outcome lines. Scoreboard team panels share the chip.
 - `host/view-model.ts` retains R-18's outcome and optional streak/bonus fitting, reserving chip
   padding, text width, gaps and the team award. Awards use the once-per-team maximum, including
@@ -27,7 +27,8 @@ PLAT-025 and RZ-012 (D-216). RZ-012 is the team presentation requirement for all
   excluding answer option labels.
 
 PrivateView and ARCHITECTURE §3 changed in 8a83aa79 to carry the generic header badge.
-No tracker, dependency or lockfile changed. The platform validation test covers that badge.
+Tracker and decision updates belong to the integrator. No dependency or lockfile changed.
+The platform validation test covers that badge.
 
 ## Tests
 
@@ -35,7 +36,7 @@ No tracker, dependency or lockfile changed. The platform validation test covers 
   and totals, 100/150/300 awards, fitting with chip widths, tied-team awards and departed winners.
 - `packages/platform/src/game/header-badge.test.ts`: accepts a badge; rejects over-long text,
   an unknown colour and an extra key.
-- `games/rabakz/host/team-chips.dom.test.ts`: written for the integrator, not executed. Covers TV
+- `games/rabakz/host/team-chips.dom.test.ts`: passed in the integrator’s round-6 run (review 3: 5 DOM files, 15 tests). Covers TV
   identity chips, ordering, scoreboard panels, streak award copy, 1080p/720p group bounds, both
   teams' phone badges and free-for-all absence. It reuses apps/web's installed Vite tool through
   module resolution, adding no dependency.
@@ -53,11 +54,11 @@ Run after generating the missing `content/rabakz/generated/` bank with
 `PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false pnpm --filter @kaki/content-rabakz build`:
 
 ```sh
-PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false KAKI_PORT_WEB=5770 KAKI_PORT_SIGNAL=5771 KAKI_PORT_UAT=5772 pnpm uat -- R-15-team-chips --phones 4 --out round1c
+PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false KAKI_PORT_WEB=5770 KAKI_PORT_SIGNAL=5771 KAKI_PORT_UAT=5772 pnpm uat -- R-15-team-chips --phones 4 --out round7
 ```
 
-Round1c passed at 3538be08; evidence: `uat/evidence/R-15-team-chips/round1c/`.
-The integrator runs round2, R-08 r15-teams and performance checks.
+Review 3 inspected round3-split4/5/7 evidence for footer C before the 34 px correction.
+Round 7 needs fresh stills, a team-mode R-08 run and passing performance evidence.
 
 ## Close-out
 
@@ -78,8 +79,8 @@ No commit, verify, UAT, performance or install command was run, following the ro
 
 ## Requests
 
-Integrator: run the DOM tests, round2 UAT, R-08 r15-teams and performance checks;
-inspect the stills and review before merging. Round1c passed at 3538be08.
+Integrator: rerun the DOM tests, team-mode R-08 and performance checks on round 7;
+inspect fresh stills and review before merging.
 No further contract change is requested.
 
 ## Review rounds and decisions
@@ -95,7 +96,7 @@ No further contract change is requested.
   TeamChip uses the UI colour labels; pure rules retain their own labels.
 - Removed the TV chip fade; retained the phone badge fade. Added a phone-route forwarding DOM
   test and a final-round R-08 phone badge assertion.
-- D-283: team totals remain off reveal because the 377 px footer cannot hold header and outcome
+- Historical round-2 proposal, superseded by footer C (not a recorded D-283): team totals remain off reveal because the 377 px footer cannot hold header and outcome
   rows (finding 7 not taken). The outcome row remains 110 px, two 55 px tokens (finding 10 not taken).
 - The integrator runs round2, R-08 r15-teams and perf. No DOM tests, UAT or perf run by this agent.
 
@@ -112,7 +113,7 @@ none exceeded ten minutes.
 - Prescribed ESLint command: **passed** after removing two existing unused R-08 imports.
 - `pnpm run lint:design`: **passed**, 523 files scanned.
 - `git diff --check`: **passed**.
-- DOM tests remain unexecuted: `games/rabakz/host/team-chips.dom.test.ts` and
+- Historical round-2 status (superseded by the integrator’s passing round-6 DOM run): `games/rabakz/host/team-chips.dom.test.ts` and
   `apps/web/src/rabakz-phone.dom.test.ts` are for the integrator.
 
 No commit, verify, UAT, perf or install was run in round 2. Existing round1c evidence was left intact.
@@ -152,7 +153,10 @@ including `late-team-reveal` and phone-route badge forwarding, and
 `games/rabakz/host/team-chips.dom.test.ts` for the existing team-chip regression coverage.
 
 
-## Round 4
+## Round 4 — superseded by rounds 6 and 7
+
+Historical implementation below: the type stepping, ellipsis and outgoing-only shrink
+were removed in round 6. Round 7 replaces the 21 px footer text with 34 px.
 
 RZ-012, PLAT-025: each team keeps its own half of the TV footer. Up to four members
 read down one column. Five to seven read down four rows, then continue at the top of
@@ -160,7 +164,7 @@ a second column inside the same half. Seat discs stay round at 55 px. Names stay
 one line: first 34 px, then the next token size, 21 px, then an ellipsis if needed;
 the full name remains in the title. In two-column halves the repeated team chip uses
 21 px and the fixed status area shows the status glyph, or the winner tick and award.
-Full status and score remain in the accessible label. Single-column halves retain the
+Full status and score remained in the accessible label (replaced in round 7). Single-column halves retain the
 words and totals. The ordinary 4–4 short-name layout stays unchanged apart from the
 disc correction. All spacing and type use tokens.
 
@@ -362,3 +366,53 @@ None reached the limit.
 
 `git diff --check` passed. No conflict markers remain in either resolved file;
 the index still reports both as unmerged because staging was sandbox-denied.
+
+## Round 7 — review 3 corrections (PLAT-025, RZ-012; D-216, D-283, D-315, D-316)
+
+- Footer C retains its φ widths, four-row column flow, colour bars and 55 px discs.
+  Names, totals, header chips, reveal copy, status marks and individual points use 34 px.
+  Full names can wrap to two 34 px display lines, without ellipsis or type stepping.
+  Rows reserve 55 + 13 px; the team footer grows from 377 to 377 + 89 px, taking
+  89 px from question space. Free-for-all keeps its original budget. This cost needs
+  the integrator’s rendered and performance review. No TV footer text remains at 21 px.
+  The unchanged phone badge uses 21 px on its phone-scale 34 px pill (D-216).
+- Each 144 px status column shows its status/award and individual “N pts”. Points are
+  static snapshot text: no hidden Score component, count-up rAF or per-frame setState.
+  Status meaning uses visually hidden text, replacing the plain-span aria-label.
+- SeatSlot bounds depend on player, model identity and team mode; retained exits keep
+  the measured row height. Removed the dead outgoing footer rule and merged headings.
+- R-08 validates every room-players entry’s exact keys before permitting that public
+  roster through either privacy check. Extra keys fail, including score/pick/answers.
+- The full 7/8-player × every split × W/麗/😀 × question/lock-out/reveal × 1080/720
+  DOM matrix remains, now checking 34 px, two-line names and visible points.
+
+### Close-out and Requests
+
+No commits, installs, UAT, perf or evidence deletion. Integrator owns review items 1,
+2, 4, 5 and 10, including trackers, D-283, REPORTs and stale evidence removal.
+Review 3 confirms the prior DOM suite passed; round-7 DOM changes are unexecuted.
+Run `games/rabakz/host/team-chips.dom.test.ts`, `apps/web/src/rabakz-phone.dom.test.ts`,
+`apps/web/src/rabakz-host.dom.test.ts`, `apps/web/src/rabakz-podium.dom.test.ts` and
+`apps/web/src/final-hint.dom.test.ts`, then fresh stills, team R-08 and perf.
+
+The first prescribed unit glob accidentally selected browser tests in layout-fixtures
+and team-polish (their filenames lack `.dom`); their browser launches failed. Subsequent
+unit runs explicitly exclude these two browser suites as well as `.dom.test.ts`.
+
+### Round-7 check results
+
+Checks ran sequentially with VITEST_MAX_WORKERS=2,
+PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false and a 900-second process-group timeout.
+None timed out.
+
+1. Non-browser Vitest suite: **82 files, 1,000 tests passed** (49.66 seconds).
+   Excluded `.dom.test.ts`, `layout-fixtures*` and `team-polish*`; the latter two
+   contain browser tests despite their names. Earlier failures caught the old
+   377 px footer expectations and missing compact status glyph; both corrected.
+2. `pnpm exec tsc -b tsconfig.build.json`: **passed**, including after typing fixes.
+3. ESLint on all six changed TS/TSX/MJS files: **passed**, zero warnings, after
+   correcting unknown JSON typing and an unnecessary optional chain.
+4. `pnpm lint:design`: **passed**, 591 files scanned.
+5. `node --check uat/slices/R-08-full-match.mjs`: **passed**.
+
+`git diff --check` passed. No DOM/UAT/perf pass is claimed for round 7.
