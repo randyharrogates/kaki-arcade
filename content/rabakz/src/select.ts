@@ -456,18 +456,12 @@ export function selectQuestions(input: SelectInput): Selection {
       if (isRecent) reusedRecent += 1;
     }
   };
-  // Reserve the eligible picture quota before plain questions consume the match.
-  const quota = Math.min(2, pool.filter(q => q.picture).length);
-  for (const candidates of [fresh, recent]) {
-    for (const q of candidates.filter(q => q.picture)) {
+  // D-320: only fresh pictures qualify; RZ-015 governs all recent fallback.
+  const quota = Math.min(2, fresh.filter(q => q.picture).length);
+  for (const keepMix of [true, false]) {
+    for (const q of fresh.filter(q => q.picture)) {
       if (chosen.length >= quota) break;
-      take([q], true, lastSeen.has(q.id));
-    }
-  }
-  if (chosen.length < quota) {
-    for (const q of [...fresh, ...recent].filter(q => q.picture)) {
-      if (chosen.length >= quota) break;
-      take([q], false, lastSeen.has(q.id));
+      take([q], keepMix, false);
     }
   }
   take(fresh, true, false);
@@ -480,11 +474,13 @@ export function selectQuestions(input: SelectInput): Selection {
   shuffle(chosen, random);
   const photos = chosen.filter(q => q.picture);
   const plain = chosen.filter(q => !q.picture);
-  // Evenly spaced slots exclude question one and always leave a plain question between photos.
+  // Seeded offsets within bands exclude question one and leave room for later photos.
   let previousSlot = -1;
   for (let i = 0; i < photos.length; i++) {
     const photo = photos[i];
-    const slot = Math.max(previousSlot + 2, Math.floor((i + 1) * count / (photos.length + 1)));
+    const low = Math.max(previousSlot + 2, Math.floor(i * (count - 1) / photos.length) + 1);
+    const high = Math.min(Math.floor((i + 1) * (count - 1) / photos.length), count - 1 - 2 * (photos.length - i - 1));
+    const slot = low + Math.floor(random() * (high - low + 1));
     if (photo) plain.splice(slot, 0, photo);
     previousSlot = slot;
   }

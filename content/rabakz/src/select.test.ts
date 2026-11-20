@@ -877,3 +877,67 @@ it('RZ-002 leaves a plain question between every picture even in a picture-heavy
   expect(result.questions[0]?.picture).toBeUndefined();
   result.questions.forEach((q, i) => { if (q.picture) expect(result.questions[i - 1]?.picture).toBeUndefined(); });
 });
+
+it('RZ-015 reserves only the one fresh picture while fresh text remains', () => {
+  const bank = makeBank({ categories: { sights: { easy: 80 } }, pictureEvery: 8 });
+  const photos = bank.chunks.flatMap(c => c.questions).filter(q => q.picture);
+  const recentlyUsed = photos.slice(1).map(q => q.id);
+  const result = select(bank, { difficulty: 'easy' }, { recentlyUsed });
+  if (!result.ok) throw new Error(result.reason);
+  expect(result.questions.filter(q => q.picture).map(q => q.id)).toEqual([photos[0]?.id]);
+  expect(result.reusedRecent).toBe(0);
+});
+
+it('RZ-015 Hard + Music with one picture does not repeat it in the second match', () => {
+  const bank = makeBank({ categories: { music: { hard: 40 } }, pictureEvery: 40 });
+  const options = { difficulty: 'hard', categories: ['music'] } as const;
+  const first = select(bank, options);
+  if (!first.ok) throw new Error(first.reason);
+  expect(first.pictures).toHaveLength(1);
+  const second = select(bank, options, { seed: 2, recentlyUsed: first.questions.map(q => q.id) });
+  if (!second.ok) throw new Error(second.reason);
+  expect(second.pictures).toHaveLength(0);
+  expect(second.reusedRecent).toBe(0);
+});
+
+it('RZ-015 recent pictures remain available after the fresh pool runs out', () => {
+  const bank = makeBank({ categories: { music: { hard: 12 } }, pictureEvery: 12 });
+  const first = select(bank, { difficulty: 'hard' });
+  if (!first.ok) throw new Error(first.reason);
+  const second = select(bank, { difficulty: 'hard' }, { recentlyUsed: first.questions.map(q => q.id) });
+  if (!second.ok) throw new Error(second.reason);
+  expect(second.pictures).toHaveLength(1);
+  expect(second.reusedRecent).toBe(8);
+});
+
+it('RZ-002 seeded picture bands cover every allowed slot over 1,000 seeds', () => {
+  const bank = makeBank({ categories: { sights: { easy: 200 } }, pictureEvery: 100 });
+  for (const count of [10, 30, 50] as const) {
+    const slots = new Set<number>();
+    for (let seed = 0; seed < 1_000; seed++) {
+      const result = select(bank, { count, difficulty: 'easy' }, { seed });
+      if (!result.ok) throw new Error(result.reason);
+      expect(result).toEqual(select(bank, { count, difficulty: 'easy' }, { seed }));
+      expect(result.pictures).toHaveLength(2);
+      expect(result.questions[0]?.picture).toBeUndefined();
+      result.questions.forEach((q, i) => {
+        if (!q.picture) return;
+        slots.add(i);
+        expect(result.questions[i - 1]?.picture).toBeUndefined();
+      });
+    }
+    expect([...slots].sort((a, b) => a - b)).toEqual(Array.from({ length: count - 1 }, (_, i) => i + 1));
+  }
+});
+
+it('RZ-002 picture-heavy seeded bands always leave a text question between photos over 1,000 seeds', () => {
+  const bank = makeBank({ categories: { sights: { easy: 200 } }, pictureEvery: 2 });
+  for (let seed = 0; seed < 1_000; seed++) {
+    const result = select(bank, { difficulty: 'easy' }, { seed });
+    if (!result.ok) throw new Error(result.reason);
+    expect(result.questions[0]?.picture).toBeUndefined();
+    result.questions.forEach((q, i) => {
+      if (q.picture) expect(result.questions[i - 1]?.picture).toBeUndefined();
+    });
+  }
+});

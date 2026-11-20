@@ -617,27 +617,27 @@ photos add **297,997 B**, giving **1,056,130 B**. Extra selected images remain c
 acceptance; the hard per-match ceiling stays **2,000,000 B**. Picture questions that share a
 file charge that image once. Actual photo inventory is unchanged: 74 files / 6,450,257 B.
 
-### Round 7 grading reasons
+### Round 7 grading reasons (amended in Round 8)
 
 | Question | Answer | Grade | Reason |
 | --- | --- | --- | --- |
-| pic-0001 | Merlion | easy | Distinctive familiar silhouette or appearance among these options. |
-| pic-0002 | Marina Bay Sands | easy | Distinctive familiar silhouette or appearance among these options. |
+| pic-0001 | Merlion | easy | The lion head and fish body identify the Merlion; the other options are buildings or a wheel. |
+| pic-0002 | Marina Bay Sands | easy | Three hotel towers joined by a roof deck distinguish Marina Bay Sands from the other hotels. |
 | pic-0003 | Esplanade | hard | Similar cultural buildings require local landmark knowledge. |
-| pic-0004 | Singapore Flyer | easy | Distinctive familiar silhouette or appearance among these options. |
-| pic-0005 | Jewel Changi | easy | Distinctive familiar silhouette or appearance among these options. |
+| pic-0004 | Singapore Flyer | easy | The large observation wheel separates the Flyer from gardens and bridges. |
+| pic-0005 | Jewel Changi | easy | The indoor waterfall beneath a glass roof distinguishes Jewel from the other attractions. |
 | pic-0006 | Henderson Waves | medium | Regional pedestrian landmark. |
-| pic-0007 | Supertree Grove | easy | Distinctive familiar silhouette or appearance among these options. |
+| pic-0007 | Supertree Grove | easy | The tall artificial tree structures distinguish Supertree Grove from the listed parks. |
 | pic-0008 | Helix Bridge | medium | Regional bridge design. |
 | pic-0009 | Raffles Hotel | medium | Regional hotel architecture. |
 | pic-0010 | ArtScience Museum | medium | Regional cultural landmark. |
-| pic-0011 | Chicken rice | easy | Distinctive familiar silhouette or appearance among these options. |
+| pic-0011 | Chicken rice | medium | Pale chicken and plain rice must be distinguished from other rice meals, including nasi lemak and fried rice. |
 | pic-0012 | Laksa | medium | Regional noodle dish. |
-| pic-0013 | Satay | easy | Distinctive familiar silhouette or appearance among these options. |
+| pic-0013 | Satay | easy | Meat threaded on skewers separates satay from wrapped fish, rolls and mixed salad. |
 | pic-0014 | Roti prata | medium | Regional flatbread identification. |
-| pic-0015 | Kaya toast | easy | Distinctive familiar silhouette or appearance among these options. |
+| pic-0015 | Kaya toast | easy | The thin toast sandwich and accompanying breakfast distinguish kaya toast from the other bread dishes. |
 | pic-0016 | Chilli crab | hard | Crab sauces can look alike in a photograph. |
-| pic-0017 | Ice kacang | easy | Distinctive familiar silhouette or appearance among these options. |
+| pic-0017 | Ice kacang | easy | The mound of coloured shaved ice with toppings separates ice kacang from pudding and ice cream. |
 | pic-0018 | Nasi lemak | medium | Regional rice dish. |
 | pic-0019 | Popiah | medium | Regional fresh roll. |
 | pic-0020 | Ondeh ondeh | hard | Similar regional sweets require close food knowledge. |
@@ -646,55 +646,55 @@ file charge that image once. Actual photo inventory is unchanged: 74 files / 6,4
 | pic-0023 | Common mynah | hard | Similar dark birds require close species knowledge. |
 | pic-0024 | Water monitor | medium | Regional reptile identification. |
 | pic-0025 | Red junglefowl | hard | Junglefowl and domestic-looking birds can be confused. |
-| pic-0026 | HDB flats | easy | Distinctive familiar silhouette or appearance among these options. |
-| pic-0027 | Shophouses | easy | Distinctive familiar silhouette or appearance among these options. |
+| pic-0026 | HDB flats | easy | Repeated high-rise residential blocks distinguish HDB flats from low-rise houses and warehouses. |
+| pic-0027 | Shophouses | easy | Narrow adjoining facades with ground-floor shops distinguish shophouses from towers and factories. |
 | pic-0028 | Trishaw | medium | Regional transport vocabulary. |
 | pic-0030 | Void deck | medium | Regional housing feature. |
-| pic-0031 | Eiffel Tower | easy | Distinctive familiar silhouette or appearance among these options. |
-| pic-0032 | Taj Mahal | easy | Distinctive familiar silhouette or appearance among these options. |
-| pic-0033 | Great Wall of China | easy | Distinctive familiar silhouette or appearance among these options. |
-| pic-0034 | Sydney Opera House | easy | Distinctive familiar silhouette or appearance among these options. |
-| pic-0035 | Colosseum | easy | Distinctive familiar silhouette or appearance among these options. |
-| pic-0036 | Leaning Tower of Pisa | easy | Distinctive familiar silhouette or appearance among these options. |
-| pic-0037 | Statue of Liberty | easy | Distinctive familiar silhouette or appearance among these options. |
-| pic-0038 | Pyramids of Giza | easy | Distinctive familiar silhouette or appearance among these options. |
+| pic-0031 | Eiffel Tower | easy | The tapering lattice tower and broad arched base distinguish the Eiffel Tower from the other towers. |
+| pic-0032 | Taj Mahal | easy | The white central dome and four minarets distinguish the Taj Mahal from the other Indian buildings. |
+| pic-0033 | Great Wall of China | easy | The long fortified wall following a mountain ridge distinguishes it from the listed urban walls. |
+| pic-0034 | Sydney Opera House | easy | The cluster of white sail-shaped shells identifies Sydney Opera House among the other venues. |
+| pic-0035 | Colosseum | easy | The oval tiered arcade separates the Colosseum from temples and the Roman Forum. |
+| pic-0036 | Leaning Tower of Pisa | easy | The visibly leaning cylindrical bell tower distinguishes Pisa from the other towers. |
+| pic-0037 | Statue of Liberty | easy | The raised torch and crown distinguish Liberty from the other statues. |
+| pic-0038 | Pyramids of Giza | easy | The large stone pyramids in open desert distinguish Giza from the other archaeological sites. |
 | pic-0039 | Machu Picchu | medium | Recognisable but specialised archaeological site. |
 | pic-0040 | Petra | medium | Recognisable but specialised archaeological site. |
 | pic-0041 | Angkor Wat | hard | Similar temple complexes require close architectural knowledge. |
-| pic-0042 | Mount Fuji | easy | Distinctive familiar silhouette or appearance among these options. |
+| pic-0042 | Mount Fuji | easy | The isolated snow-capped symmetrical cone is the familiar view of Fuji among these mountain options. |
 | pic-0043 | Uluru | medium | Recognisable regional rock formation. |
 | pic-0044 | Grand Canyon | medium | Recognisable but specialised canyon landscape. |
 | pic-0045 | Stonehenge | medium | Recognisable prehistoric monument. |
-| pic-0046 | Tower Bridge | easy | Distinctive familiar silhouette or appearance among these options. |
-| pic-0047 | Golden Gate Bridge | easy | Distinctive familiar silhouette or appearance among these options. |
-| pic-0048 | Christ the Redeemer | easy | Distinctive familiar silhouette or appearance among these options. |
+| pic-0046 | Tower Bridge | medium | Naming Tower Bridge requires resolving the common London Bridge mix-up, despite its visible twin towers. |
+| pic-0047 | Golden Gate Bridge | easy | The red suspension towers distinguish Golden Gate from the stone, bascule and arch bridges listed. |
+| pic-0048 | Christ the Redeemer | easy | The monumental figure with arms extended sideways identifies Christ the Redeemer among these statues. |
 | pic-0049 | Santorini | medium | Regional island architecture. |
-| pic-0050 | Burj Khalifa | easy | Distinctive familiar silhouette or appearance among these options. |
-| pic-0051 | Giant panda | easy | Distinctive familiar silhouette or appearance among these options. |
+| pic-0050 | Burj Khalifa | easy | The very slender stepped spire distinguishes Burj Khalifa from the other skyscrapers. |
+| pic-0051 | Giant panda | easy | Black eye patches and white fur distinguish the giant panda from the other bears. |
 | pic-0052 | Red panda | medium | Less familiar animal identification. |
-| pic-0053 | Giraffe | easy | Distinctive familiar silhouette or appearance among these options. |
-| pic-0054 | Zebra | easy | Distinctive familiar silhouette or appearance among these options. |
-| pic-0055 | African elephant | easy | Distinctive familiar silhouette or appearance among these options. |
+| pic-0053 | Giraffe | easy | The very long neck and spotted coat distinguish the giraffe from the other hoofed animals. |
+| pic-0054 | Zebra | easy | The full-body black-and-white stripes distinguish the zebra from the other equids and okapi. |
+| pic-0055 | African elephant | easy | The trunk and broad ears distinguish the elephant; no other elephant species is offered. |
 | pic-0056 | Emperor penguin | hard | Similar penguin species require close visual knowledge. |
-| pic-0057 | Flamingo | easy | Distinctive familiar silhouette or appearance among these options. |
-| pic-0058 | Peacock | easy | Distinctive familiar silhouette or appearance among these options. |
-| pic-0059 | Clownfish | easy | Distinctive familiar silhouette or appearance among these options. |
-| pic-0060 | Sunflower | easy | Distinctive familiar silhouette or appearance among these options. |
+| pic-0057 | Flamingo | easy | Pink plumage and the curved bill separate the flamingo from the other long-legged birds. |
+| pic-0058 | Peacock | easy | The spread eye-spotted tail distinguishes the peacock from the other large birds. |
+| pic-0059 | Clownfish | easy | Orange colouring with broad white bands distinguishes the clownfish from the other reef fish. |
+| pic-0060 | Sunflower | easy | The large dark central disc surrounded by yellow petals separates the sunflower from the other flowers. |
 | pic-0061 | Venus flytrap | medium | Specialised carnivorous plant. |
 | pic-0062 | Pitcher plant | medium | Specialised carnivorous plant. |
-| pic-0063 | Saturn | easy | Distinctive familiar silhouette or appearance among these options. |
-| pic-0064 | Jupiter | easy | Distinctive familiar silhouette or appearance among these options. |
-| pic-0065 | Moon | easy | Distinctive familiar silhouette or appearance among these options. |
-| pic-0066 | Violin | easy | Distinctive familiar silhouette or appearance among these options. |
-| pic-0068 | Trumpet | easy | Distinctive familiar silhouette or appearance among these options. |
-| pic-0069 | Trombone | easy | Distinctive familiar silhouette or appearance among these options. |
+| pic-0063 | Saturn | easy | The prominent ring system distinguishes Saturn from the other planet images implied by these options. |
+| pic-0064 | Jupiter | easy | The broad cloud bands and Great Red Spot distinguish Jupiter from the other planets listed. |
+| pic-0065 | Moon | easy | The familiar grey cratered lunar disc distinguishes the Moon from the listed planets. |
+| pic-0066 | Violin | easy | The small bowed wooden instrument with a chin rest distinguishes the violin from larger strings and mandolin. |
+| pic-0068 | Trumpet | easy | The compact brass instrument with three valves distinguishes the trumpet from slide and coiled instruments. |
+| pic-0069 | Trombone | easy | The long extending slide distinguishes the trombone from the three valved brass alternatives. |
 | pic-0070 | Accordion | medium | Similar free-reed instruments require some familiarity. |
-| pic-0071 | Saxophone | easy | Distinctive familiar silhouette or appearance among these options. |
-| pic-0072 | Grand piano | easy | Distinctive familiar silhouette or appearance among these options. |
-| pic-0073 | Bagpipes | easy | Distinctive familiar silhouette or appearance among these options. |
+| pic-0071 | Saxophone | easy | The curved brass body with keys distinguishes the saxophone from the straight woodwind alternatives. |
+| pic-0072 | Grand piano | medium | A horizontal keyboard case must be distinguished from a harpsichord as well as upright piano and celesta. |
+| pic-0073 | Bagpipes | easy | The air bag and multiple projecting pipes distinguish bagpipes from single pipes and panpipes. |
 | pic-0074 | Tabla | medium | Regional percussion instrument. |
 | pic-0075 | Guzheng | hard | Similar Chinese plucked instruments require close knowledge. |
-| pic-0076 | Drainage canal | easy | Distinctive familiar silhouette or appearance among these options. |
+| pic-0076 | Drainage canal | easy | The narrow concrete-lined channel distinguishes a drainage canal from a reservoir, pool and marina. |
 
 ### Round 7 checks
 
@@ -725,3 +725,75 @@ Requested implementation and non-browser checks are complete. Integrator: run th
 `apps/web/src/rabakz-picture.dom.test.ts` and inspect the reveal credit/long-credit fit.
 Browser/UAT acceptance remains unclaimed. The integrator owns decision logging and trackers
 under the supplied brief. No additional implementation approval is requested.
+
+## Round 8 — Review 2 fixes
+
+Requirement IDs: RZ-002, RZ-015, RZ-021, RZ-024. Review:
+`../_briefs/R-13.review2.md`; D-320 (amended) was read from local `main`.
+The Round 8 brief overrides the usual commit/full-verify/UAT steps: no commits,
+network, installs or browser runs; only the five requested checks, sequentially.
+
+1. **Fresh pictures only (RZ-002, RZ-015).** The quota considers fresh pictures
+   exclusively, relaxing the mix within that fresh pool if needed. Recent pictures
+   remain eligible through the ordinary oldest-first fallback after fresh questions
+   are exhausted. Tests cover one fresh picture with many recent pictures while text
+   remains, two successive Hard + Music matches with a one-picture pool, and eventual
+   recent-picture reuse after fresh questions run out.
+2. **Stable reveal (RZ-021, RZ-024).** An empty, aria-hidden credit row reserves a
+   fixed 34 px token height throughout the question. The same row holds the credit
+   at reveal, with a fast ease-out opacity entrance; reduced motion removes it.
+   `games/rabakz/host/picture.dom.test.ts` compares the image rectangle before and
+   after reveal at 1920 × 1080 and 1280 × 720, with both motion preferences.
+   This DOM test is written and type-checked, **not run**, as requested.
+3. **Single attribution prefix (RZ-024).** The TV renders the supplied credit
+   followed by ` · <licence>`, with no added prefix. The DOM fixture uses pic-0072's
+   exact `Photo: © Copyright Steinway & Sons` credit and checks the complete string.
+4. **Seeded positions (RZ-002).** Each picture receives a seeded offset within its
+   band, bounded by the preceding picture and the space needed for later pictures.
+   Question one stays text and pictures never touch. Across 1,000 seeds for each
+   supported match length (10, 30, 50), the two-picture test covers every index from
+   1 through count−1 and checks determinism and spacing. A further 1,000-seed
+   picture-heavy test checks spacing when selection approaches its half-match cap.
+5. **Grades (RZ-021).** The Round 7 table above is amended with individual reasons
+   for every easy picture. Chicken rice (pic-0011), Tower Bridge (pic-0046) and grand
+   piano (pic-0072) move to medium: distinguishing the rice meals, the London Bridge
+   name confusion and the harpsichord alternative each need more than broad subject
+   recognition. Their question JSON changes only `difficulty`.
+
+Current picture grades: **39 easy / 25 medium / 10 hard = 74**.
+Current whole-bank grades: **961 easy / 1,083 medium / 690 hard = 2,734**.
+Round 7's check and transfer tables remain historical; the grading table is explicitly
+marked as amended in this round.
+
+### Round 8 checks
+
+All requested commands use `VITEST_MAX_WORKERS=2`, run one at a time and have a
+900-second subprocess deadline. DOM tests and browser tests are excluded from Vitest.
+
+1. **Vitest passed:** 32 files, 655 tests, 24.12 s. Command:
+   `pnpm exec vitest run content/rabakz games/rabakz --exclude '**/*.dom.test.ts' --exclude '**/*browser*' --maxWorkers 2`.
+   The first run exposed an invalid 20-question test setting; corrected to the supported
+   30-question length before this passing run.
+2. **Content build passed:**
+   `pnpm --filter @kaki/content-rabakz build -- --out /tmp/r13-build`;
+   2,734 questions, 16 chunks, 74 pictures, zero errors, 35 existing warnings.
+3. **TypeScript passed:** `pnpm exec tsc -b tsconfig.build.json`, including the new
+   DOM test. Initial checks caught Vite resolution and callback typing in that test;
+   it now resolves the web app's existing Vite installation through `createRequire`
+   and a small fixture-bundle interface. Checked again after the lint fixes.
+4. **ESLint passed:** changed files plus the new DOM test, using `--no-warn-ignored`
+   for files outside ESLint's configured types. Initial runs caught the duration
+   string conversion and fixture typing/style issues; all corrected, no suppressions.
+5. **Stats passed:** `pnpm --filter @kaki/content-rabakz stats`; counts as above,
+   every launch size met, zero errors and the same 35 existing warnings (34
+   same-options warnings and pic-0031's pre-reveal attribution notice).
+
+No check reached its 15-minute deadline. No DOM/browser test, UAT, performance run,
+full `pnpm verify`, installation, network operation or commit was performed.
+
+### Round 8 Close-out and Requests
+
+All five review findings are addressed in the permitted paths. The amended D-320
+ruling resolves the former quota/recency conflict. Integrator review and the unrun
+DOM assertions remain for Claude, followed by the batch UAT required by D-318.
+The pre-existing untracked `content/rabakz/staging-review/` directory was left alone.
