@@ -2026,3 +2026,5 @@ Randy also asked that the work outside Tabao Rush goes first.
   - The bars must use design tokens, not the browser's default meter colour.
   - On every option, the heading must not touch the subtitle.
 - **Standing rule:** Claude decides open choices by its own recommendation from now on, and records each one here. The hard gates still stop: money, publishing, DNS, deploys and pushing main.
+
+**D-317 · 2026-11-20 · Randy, in chat ("assume that ali bomb works on the performance check")** (PERF-001; P-09; refines D-305) — Ali Bomb's PERF-001 frame check is taken as passed on Randy's word, so P-09 is closed. The measured figure stays on record: p95 18.3 ms on the built-in panel, which reported no display rate. The 16.7 ms budget is unchanged. Wok Kaki and Rabakz still need their own PERF-001 runs, and the v1 milestone run (D-277) still applies.

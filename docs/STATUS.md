@@ -188,7 +188,7 @@ bullet per feature; the detail is in `docs/slices/`, `CHANGELOG.md` and `DECISIO
 Latest figure per budget, on the dev Mac (Apple M3). Only PERF-020 has been assessed, in an
 emulated browser.
 
-- **PERF-001 frame (16.7 ms p95): not assessed.** Ali Bomb full match, 8 phones, production
+- **PERF-001 frame (16.7 ms p95):** Ali Bomb taken as passed by Randy (D-317); measured full match, 8 phones, production
   Chrome: median 16.7, p95 18.3 (over budget), max 33.3 ms, no long tasks; macOS reported no
   display rate (P-09).
 - Diagnostics, development build: Wok Kaki tutorial-to-round p95 18.0 ms, max 18.8
