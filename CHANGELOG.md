@@ -2,6 +2,12 @@
 
 Newest first. One entry per closed slice, naming the requirement IDs.
 
+## 2026-11-20 — T-10b: Wok Kaki tutorial polish
+- TR-055: the target ring hugs its stations with the corner radius and an 8 px outset, reads on counter tiles (light core, ink edge), and pulses at most 4 px; one outline surrounds the three chop boards and clears their labels; tutorial labels sit 13 px in; every step row lines up; the leader hint is 34 px (D-311).
+- The card tokens have their own file, so the cards job no longer depends on all the themes.
+- T-10's UAT now runs the round on the paused clock (well under a minute instead of 3:30) and walks the cooks apart in the second room.
+- Merged without its own UAT (D-318): the T-10 script goes in the batch.
+
 ## 2026-11-20 — R-15: teams during Rabakz play
 - PLAT-025: a game may give each phone a header badge (text and a colour token); the phone shell draws it beside the nickname without knowing the game. Rabakz shows "Red team" or "Blue team" in every team phase, and the late joiner's interim line is gone (RZ-014; D-283).
 - RZ-012: on the TV each team keeps its half of the footer, split 1.618 : 1 when the teams are unequal, led by its chip and total; rows carry a colour bar, the seat, the name, the status and the player's points. The award reads "+100 to Red team", +150 or +300 on a streak; scoreboard and podium team panels use the same chip.
