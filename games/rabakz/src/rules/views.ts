@@ -1,6 +1,7 @@
 import type { ControllerLayout, FaceButton, PrivateView, Results } from '@kaki/platform';
 import { finalRound, question } from './model';
 import type { State } from './model';
+import { teamAwards } from './flow';
 
 const FACES: readonly FaceButton[] = ['face-bottom', 'face-right', 'face-left', 'face-top'];
 export function controllerLayout(state: State, id: string): ControllerLayout {
@@ -28,6 +29,7 @@ export function controllerLayout(state: State, id: string): ControllerLayout {
 function playerView(state: State, id: string): PrivateView | null {
   const player = state.players.find((item) => item.info.id === id);
   if (!player) return null;
+  const header = state.teams && (player.info.team === 0 || player.info.team === 1) ? { headerBadge: { text: player.info.team === 0 ? 'Red team' : 'Blue team', colour: player.info.team === 0 ? 'team-red' as const : 'team-blue' as const } } : {};
   const revealed = state.phase === 'reveal';
   const lastPick = player.answers.at(-1);
   const lockedOut = state.phase === 'question' && player.pick !== null &&
@@ -46,25 +48,25 @@ function playerView(state: State, id: string): PrivateView | null {
     const suffix = place % 100 >= 11 && place % 100 <= 13 ? 'th' :
       ({ 1: 'st', 2: 'nd', 3: 'rd' } as Record<number, string>)[place % 10] ?? 'th';
     const placing = `${tied ? '=' : ''}${String(place)}${suffix}`;
-    return { revision: revision * 100 + place * 2 + Number(tied), blocks: [
+    return { ...header, revision: revision * 100 + place * 2 + Number(tied), blocks: [
       ...(!state.teams || teamPlace ? [{ kind: 'stat' as const, label: 'Place', value: placing }] : []),
       ...(state.teams ? [text(teamPlace ? `${team === 0 ? 'Red' : 'Blue'} team` : 'No team', 'body')] : []),
       { kind: 'stat', label: 'Score', value: player.score },
     ] };
   }
-  if (revealed) return { revision, blocks: [
+  if (revealed) return { ...header, revision, blocks: [
     text(lastPick === undefined ? (player.skipped ? 'Skipped' : 'No answer') : lastPick === question(state).correct ? 'Right' : 'Wrong', 'title'),
     { kind: 'stat', label: 'Points gained', value: `+${String(player.gained)}` },
     text(`Streak ${String(player.streak)}`, 'body'),
     text(`Score ${String(player.score)}`, 'body'),
     ...(lastPick === undefined ? [] : [text(question(state).options[lastPick] ?? '')]),
   ] };
-  if (state.phase === 'final') return { revision, blocks: [text('Final round · Double points', 'title')] };
-  if (!player.eligible) return { revision, blocks: [text('You join at the next question', 'title')] };
-  if (player.pick === null) return { revision, blocks: [
+  if (state.phase === 'final') return { ...header, revision, blocks: [text('Final round · Double points', 'title')] };
+  if (!player.eligible) return { ...header, revision, blocks: [text('You join at the next question', 'title')] };
+  if (player.pick === null) return { ...header, revision, blocks: [
     text(`Score ${String(player.score)}`),
   ] };
-  return { revision, blocks: [
+  return { ...header, revision, blocks: [
     text(lockedOut ? 'Locked out' : 'Locked in', 'title'),
     ...(lockedOut ? [text('Wrong answer. Wait until everyone has taken a turn.')] : []),
     text(`${lockedOut ? 'Your answer: ' : ''}${question(state).options[player.pick] ?? ''}`),
@@ -72,18 +74,15 @@ function playerView(state: State, id: string): PrivateView | null {
   ] };
 }
 export function privateView(state: State, id: string): PrivateView | null {
-  const view = playerView(state, id);
-  const player = state.players.find(item => item.info.id === id);
-  // The scoreboard and Results already name the team on their own line.
-  if (!view || !state.teams || !player?.joinedMidGame || state.phase === 'scoreboard' || state.phase === 'over' ||
-    (player.info.team !== 0 && player.info.team !== 1)) return view;
-  return { ...view, blocks: [...view.blocks, { kind: 'text', tone: 'note',
-    text: `You're on ${player.info.team === 0 ? 'Red' : 'Blue'} team` }] };
+  // The header badge names the team in every phase, including late joins.
+  return playerView(state, id);
 }
 export function publicView(state: State) {
   const q = question(state);
   const baseline = state.phase === 'scoreboard' ? state.scoreboardTotals?.previous : state.scoreboardTotals?.current;
-  return { ...(state.soloBest !== undefined ? { soloBest: state.soloBest } : {}), newBest: false, wrongPresses: state.wrongPresses, phase: state.phase, round: state.round + 1, length: state.settings.length,
+  // Winner snapshots survive a departure and retain the pre-award streak.
+  // Publish only the once-per-team award after the reveal, never before it.
+  return { ...(state.teams && state.phase === 'reveal' ? { teamAwards: teamAwards(state) } : {}), ...(state.soloBest !== undefined ? { soloBest: state.soloBest } : {}), newBest: false, wrongPresses: state.wrongPresses, phase: state.phase, round: state.round + 1, length: state.settings.length,
     winners: state.phase === 'reveal' ? state.winners.map((winner) => ({ ...winner.info })) : [],
     finalRound: finalRound(state), question: state.phase === 'final' ? null : {
       id: q.id, prompt: q.prompt, options: [...q.options], category: q.category,

@@ -6,7 +6,12 @@
 export const TAKEN_OPACITY = 0.3;
 
 /** Seat numerals use dark ink on every player colour (D-056). */
-export const SEAT_NUMERAL = '#2B2118';
+const WARM_INK = '#2B2118';
+export const SEAT_NUMERAL = WARM_INK;
+
+/** PLAT-035: pause veil, using the shared warm palette ink. */
+export const PAUSE_SCRIM_COLOUR = WARM_INK;
+export const PAUSE_SCRIM_OPACITY = 0.3;
 
 /** Text and symbols drawn on a team, shape or chip colour. */
 export const ON_COLOUR = '#FFFFFF';

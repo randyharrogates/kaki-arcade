@@ -18,7 +18,7 @@ function model(name: typeof SCENARIOS[number]) {
 describe('R-03 public screen model', () => {
   for (const name of SCENARIOS.filter(name => !name.startsWith('scoreboard') && !name.startsWith('podium'))) it(`RZ-003 RZ-031 ${name} uses a stepped real rule state`, () => {
     const m = model(name);
-    expect(m.heading).toBe(name === 'reveal-teams' ? 'Question 10 of 10' : (name === 'next-question' || name === 'perf-next-question') ? 'Question 2 of 10' : 'Question 1 of 10');
+    expect(m.heading).toBe(name.startsWith('reveal-teams') ? 'Question 10 of 10' : (name === 'next-question' || name === 'perf-next-question') ? 'Question 2 of 10' : 'Question 1 of 10');
     expect(m.options.map(o => o.shape)).toEqual(['cross', 'circle', 'square', 'triangle']);
     expect(m.options).toHaveLength(4);
     expect(JSON.stringify(m)).not.toMatch(/timer|countdown|time left|progress|elapsed|fastest|seconds/iu);
@@ -57,12 +57,12 @@ describe('R-03 public screen model', () => {
     const schema = readFileSync('content/rabakz/src/schema.ts', 'utf8');
     expect(schema).toContain('prompt: 120'); expect(schema).toContain('option: 40');
     expect(LONG_PROMPT).toHaveLength(120); expect(LONG_OPTION).toHaveLength(40);
-    for (const picture of [false, true]) {
+    for (const teams of [false, true]) for (const picture of [false, true]) {
       for (const reveal of [false, true]) {
-        const fit = questionFit(LONG_PROMPT, Array.from({ length: 4 }, () => LONG_OPTION), picture, reveal);
+        const fit = questionFit(LONG_PROMPT, Array.from({ length: 4 }, () => LONG_OPTION), picture, reveal, fallbackMeasure, teams);
         expect(fit.fits).toBe(true);
         expect(fit.options.every(o => o.size === tvType.body)).toBe(true);
-        for (const [width, height] of [[1280, 720], [1920, 1080], [3840, 2160]] as const) {
+        for (const [width, height] of [[720, 405], [1280, 720], [1920, 1080], [3840, 2160]] as const) {
           const scale = screenScale(width, height);
           expect(fit.needed * scale).toBeLessThanOrEqual(fit.available * scale);
           expect(SCREEN.width * scale).toBeLessThanOrEqual(width);
@@ -124,7 +124,7 @@ it('NFR-A11Y every text/shape/seat pair clears large-text and graphical contrast
 });
 
 it('RZ-030 CSS length boundary always supplies units to Preact', () => {
-  for (const [width, height] of [[1280, 720], [1920, 1080], [3840, 2160]] as const) {
+  for (const [width, height] of [[720, 405], [1280, 720], [1920, 1080], [3840, 2160]] as const) {
     for (const value of Object.values(viewportStyle(width, height))) expect(value).toMatch(/^\d+px$/u);
   }
   for (const name of SCENARIOS.filter(name => !name.startsWith('scoreboard') && !name.startsWith('podium'))) {
@@ -156,17 +156,19 @@ it('RZ-030 measurements decide stepping; CSS receives unbroken text', () => {
 
 
 it('RZ-030 picture boxes retain a readable golden media panel at every output size', () => {
-  for (const name of ['picture', 'longest-text'] as const) {
-    const fit = model(name).fit;
+  for (const teams of [false, true]) for (const name of ['picture', 'longest-text'] as const) {
+    const view = rabakz.publicView(scenario(name));
+    if (!view.question) throw new Error('Missing question');
+    const fit = questionFit(view.question.prompt, view.question.options, true, false, fallbackMeasure, teams);
     const media = fit.boxes.media;
     expect(media.height).toBeGreaterThanOrEqual(name === 'picture' ? 377 : 144);
     expect(media.width / media.height).toBeCloseTo(1.618, 3);
 
-    for (const [width, height] of [[1280, 720], [1920, 1080], [3840, 2160]] as const) {
+    for (const [width, height] of [[720, 405], [1280, 720], [1920, 1080], [3840, 2160]] as const) {
       const scale = screenScale(width, height);
       expect(media.height * scale).toBeGreaterThanOrEqual((name === 'picture' ? 377 : 144) * scale);
       expect((media.x + media.width) * scale).toBeLessThan(width);
-      expect(fit.boxes.options.y + fit.boxes.options.height).toBeLessThanOrEqual(1080 - 55 - 377 - 13);
+      expect(fit.boxes.options.y + fit.boxes.options.height).toBeLessThanOrEqual(fit.boxes.awards.y - 13);
       expect(fit.fits).toBe(true);
     }
   }
@@ -267,7 +269,7 @@ it('RZ-030 picture maximum copy, eight wide names and three winners fit beside m
   const open = screenModel({ ...rabakz.publicView(scenario('longest-reveal')), phase: 'question' });
   expect(open?.fit.boxes).toEqual(fit.boxes);
   expect(open?.fit.options).toEqual(fit.options);
-  for (const [width, height] of [[1280, 720], [1920, 1080], [3840, 2160]] as const) {
+  for (const [width, height] of [[720, 405], [1280, 720], [1920, 1080], [3840, 2160]] as const) {
     const scale = screenScale(width, height);
     expect(fit.boxes.media.height * scale).toBe(144 * scale);
     expect(fit.boxes.media.x + fit.boxes.media.width).toBeLessThan(fit.boxes.prompt.x);
@@ -305,6 +307,9 @@ it('RZ-005 locked-out copy has one visible and accessible status', () => {
   const source = readFileSync('games/rabakz/host/Screen.tsx', 'utf8');
   expect(source).not.toContain('Answered, locked out');
   expect(source).not.toContain("' ⊘ Locked out'");
+  const teamPath = source.slice(source.indexOf('class="rz-team-player-status"'), source.indexOf('</section>)}</div>'));
+  expect(teamPath).toContain('<Copy identity=');
+  expect(teamPath).toContain("p.status === 'Locked out' ? '⊘ ' : p.status === 'Thinking' ? '••• ' : '→ '");
   expect(source).toContain("p.status === 'Locked out' ? '⊘ '");
 });
 
@@ -316,7 +321,7 @@ it('RZ-005 every public field and visible seat field hides a correct answer unti
     expect(after).toEqual(before);
     expect(screenModel(after)).toEqual(screenModel(before));
   }
-  expect(readFileSync('games/rabakz/host/Screen.tsx', 'utf8')).not.toContain('Answered');
+  expect(screenModel(before)?.teams).toEqual([]); // The split Answered row is team-only (D-216).
 });
 it('RZ-030 fit cache measures once per question, measure and font epoch, independent of viewport', () => {
   const fit = createFitCache();
@@ -541,7 +546,7 @@ it('RZ-032 results boundary animations match the shared crossfade helper', async
 it('RZ-030 RZ-031 question and reveal reserve header clearance and report failed copy honestly', () => {
   for (const state of SCENARIOS.filter(name => !name.startsWith('scoreboard') && !name.startsWith('podium'))) {
     const m = model(state);
-    for (const [width, height] of [[1280, 720], [1920, 1080], [3840, 2160]] as const) {
+    for (const [width, height] of [[720, 405], [1280, 720], [1920, 1080], [3840, 2160]] as const) {
       const scale = screenScale(width, height);
       expect(Number.parseFloat(m.fit.promptHeadroom)).toBeGreaterThanOrEqual(m.fit.size * 10 / 55);
       const descenders = Number.parseFloat(m.fit.promptDescenders);
@@ -732,5 +737,17 @@ it.each(['question → final', 'final → question'])('RZ-009 %s uses the paired
       expect(incoming.animate.mock.calls[0]).toEqual([paired.incoming.keyframes, { ...paired.incoming.options, delay: paired.incoming.options.delay }]);
       expect(outgoing.animate.mock.calls[0]).toEqual([paired.outgoing.keyframes, { ...paired.outgoing.options, delay: paired.outgoing.options.delay }]);
     }
+  }
+});
+
+it('RZ-005 RZ-012 team public fields and screen hide each correct press until reveal', () => {
+  const open = scenario('open');
+  const state = { ...open, teams: true, players: open.players.map((p, i) => ({ ...p, info: { ...p.info, team: (i % 2) as 0 | 1 } })) };
+  const before = rabakz.publicView(state);
+  for (let seat = 0; seat < 8; seat++) {
+    const after = rabakz.publicView(advance(state, [answer(state, seat, state.questions[0]?.correct ?? 0)]));
+    expect(after).toEqual(before);
+    expect(after.teamAwards ?? [0, 0]).toEqual([0, 0]);
+    expect(screenModel(after)).toEqual(screenModel(before));
   }
 });

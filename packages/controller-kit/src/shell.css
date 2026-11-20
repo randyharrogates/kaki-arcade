@@ -28,4 +28,7 @@ html.ka-controller-locked, .ka-controller-locked body { overflow: hidden; oversc
 @keyframes ka-turn { from { transform: rotate(0); } to { transform: rotate(90deg); } }
 @media (prefers-reduced-motion: reduce) { .ka-controller-icons span { transition: none; } .ka-controller-rotate { animation: none; transform: rotate(90deg); } }
 
+.ka-controller-badge { flex: none; display: inline-flex; align-items: center; height: var(--ka-space-34); padding-inline: var(--ka-space-8); border-radius: var(--ka-radius-pill); font-size: var(--ka-phone-type-21); font-weight: var(--ka-weight-bold); color: var(--ka-seat-numeral); animation: ka-badge-enter var(--ka-duration-fast) var(--ka-ease-out) both; }
+@keyframes ka-badge-enter { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .ka-controller-badge { animation: none; } }
 .ka-controller-connection { display:flex; justify-self:end; align-items:center; gap:var(--ka-space-5); }

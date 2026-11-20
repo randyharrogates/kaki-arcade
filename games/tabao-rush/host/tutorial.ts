@@ -1,9 +1,30 @@
-import { arc, easing, crossfade, pulse, reducedMotion, duration, exitDuration, space } from '../../../packages/ui/src/index';
+import { arc, easing, crossfade, pulse, reducedMotion, duration, exitDuration, space, PULSE_SCALE } from '../../../packages/ui/src/index';
 import { TUTORIAL_STEPS, TUTORIAL_TARGETS } from '../src/rules/tutorial';
 import { projectX, projectY, TILE, DEPTH } from './model';
 import type { View } from './model';
 import './tutorial.css';
 export const TUTORIAL_OFFSET = Math.round((1920 - 1187) / 2);
+/** One perimeter; the Act lesson encloses all three adjacent boards (TR-055). */
+export function tutorialOutline(step: number, level: View['level']) {
+  const target = TUTORIAL_TARGETS[step] ?? TUTORIAL_TARGETS[0];
+  const tiles = step === 2
+    ? level.tiles.flatMap((tile, index) => tile.kind === 'station' && tile.stationType === 'chop' ? [index] : [])
+    : [target];
+  const left = Math.min(...tiles.map(tile => projectX(tile % level.width, level.width)));
+  const top = Math.min(...tiles.map(tile => projectY(Math.floor(tile / level.width), level.height)));
+  const right = Math.max(...tiles.map(tile => projectX(tile % level.width, level.width) + TILE));
+  const bottom = Math.max(...tiles.map(tile => projectY(Math.floor(tile / level.width), level.height) + TILE * DEPTH));
+  // Border-box: the 8 px stroke sits outside the tile. Chop labels sit at
+  // baseline 100, only 3.92 px above its bottom; reserve 13 px for descenders.
+  const labelClearance = step === 2 ? space[13] : 0;
+  const outset = space[8];
+  return {
+    x: left - TUTORIAL_OFFSET - outset,
+    y: top - outset,
+    width: right - left + 2 * outset,
+    height: bottom - top + labelClearance + 2 * outset,
+  };
+}
 /** DOM text sits over the same sprite renderer; only a step change creates motion. */
 export function createTutorial(root: HTMLElement) {
   const layer = document.createElement('section'); layer.className = 'tr-tutorial';
@@ -22,7 +43,6 @@ export function createTutorial(root: HTMLElement) {
   const hint = document.createElement('p'); hint.className = 'tr-tutorial-hint'; hint.textContent = 'Leader: Skip on your phone';
   rail.append(count, titles, instruction, list, hint);
   const ring = document.createElement('div'); ring.className = 'tr-tutorial-ring'; ring.setAttribute('aria-hidden', 'true');
-  const boards = [11, 13].map(() => { const node = ring.cloneNode() as HTMLDivElement; layer.append(node); return node; });
   ring.classList.add('tr-tutorial-main');
   layer.append(ring, rail); root.append(layer);
   let lastLeader: boolean | undefined;
@@ -37,7 +57,13 @@ export function createTutorial(root: HTMLElement) {
     const animation = node.animate(motion.keyframes, motion.options); animations.set(animation, node);
     void animation.finished.then(() => { animations.delete(animation); finish?.(); animation.cancel(); }, () => { animations.delete(animation); });
   }
-  function arrival(node: HTMLElement) { const motion = pulse(); motion.options.easing = easing.out; animate(node, motion); }
+  function arrival(node: HTMLElement) {
+    const motion = pulse(); motion.options.easing = easing.out;
+    // Even the widest target may expand by only 4 px per side, preserving clearance at the pulse peak.
+    const peak = Math.min(PULSE_SCALE, 1 + space[8] / Math.max(parseFloat(node.style.width), parseFloat(node.style.height)));
+    motion.keyframes = motion.keyframes.map(frame => frame.offset === undefined ? frame : { ...frame, transform: `scale(${String(peak)})` });
+    animate(node, motion);
+  }
   return {
     update(view: View, width: number, height: number, localLeader = false) {
       const visible = view.phase === 'tutorial' && view.tutorial !== undefined;
@@ -64,19 +90,10 @@ export function createTutorial(root: HTMLElement) {
       titles.querySelectorAll('h1').forEach(node => { if (node !== old) node.remove(); });
       const title = document.createElement('h1'); title.textContent = copy.title; titles.append(title);
       instruction.textContent = copy.instruction;
-      const tile = TUTORIAL_TARGETS[step] ?? TUTORIAL_TARGETS[0];
-      const destination = { x: projectX(tile % view.level.width, view.level.width) - TUTORIAL_OFFSET,
-        y: projectY(Math.floor(tile / view.level.width), view.level.height) };
-      ring.style.width = `${String(TILE + 2 * space[13])}px`; ring.style.height = `${String(TILE * DEPTH + 2 * space[13])}px`;
-      ring.style.left = `${String(destination.x - space[13])}px`; ring.style.top = `${String(destination.y - space[13])}px`;
-      boards.forEach((node, index) => {
-        node.hidden = step !== 2;
-        if (step === 2 && !reducedMotion()) arrival(node);
-        const tile = [11, 13][index] ?? 11;
-        node.style.cssText = ring.style.cssText;
-        node.style.left = `${String(projectX(tile % view.level.width, view.level.width) - TUTORIAL_OFFSET - space[13])}px`;
-        node.style.top = `${String(projectY(Math.floor(tile / view.level.width), view.level.height) - space[13])}px`;
-      });
+      const outline = tutorialOutline(step, view.level);
+      const destination = { x: outline.x, y: outline.y };
+      ring.style.width = `${String(outline.width)}px`; ring.style.height = `${String(outline.height)}px`;
+      ring.style.left = `${String(outline.x)}px`; ring.style.top = `${String(outline.y)}px`;
       if (previous >= 0 && !reducedMotion()) {
         const move = arc(point, destination); move.options.easing = easing.inOut;
         // The element's base is already at its destination; offset the whole sampled arc.

@@ -370,7 +370,7 @@ describe('Rabakz rules', () => {
     const newcomer = { ...required(makePlayers(4, true)[3]), team };
     state = rabakz.join(state, newcomer);
     expect(state.players.at(-1)).toMatchObject({ score: 0, eligible: false, joinedMidGame: true, info: { team: 1 } });
-    expect(JSON.stringify(privateView(state, newcomer.id))).toContain("You're on Blue team");
+    expect(privateView(state, newcomer.id)?.headerBadge).toEqual({ text: 'Blue team', colour: 'team-blue' });
     state = tick(state, [[3, correct(state)]]);
     expect(state.players.at(-1)?.pick).toBeNull();
     for (const phase of ['scoreboard', 'over'] as const) {
@@ -384,6 +384,20 @@ describe('Rabakz rules', () => {
     expect(state.players.at(-1)?.score).toBe(100);
     expect(state.teamScores[1]).toBe(100);
     expect(rabakz.results(state).players.find(p => p.id === newcomer.id)?.joinedMidGame).toBe(true);
+  });
+  it.each([0, 1] as const)('PLAT-025 RZ-014 late team %s uses only the header badge in every phase', team => {
+    const newcomer = { ...required(makePlayers(4, true)[3]), team };
+    const joined = rabakz.join(tick(init(3, 10, true)), newcomer);
+    expect(privateView(joined, newcomer.id)?.blocks).toContainEqual({
+      kind: 'text', tone: 'title', text: 'You join at the next question',
+    });
+    for (const phase of ['question', 'final', 'reveal', 'scoreboard', 'over'] as const) {
+      const view = required(privateView({ ...joined, phase }, newcomer.id));
+      expect(view.headerBadge).toEqual({
+        text: team === 0 ? 'Red team' : 'Blue team', colour: team === 0 ? 'team-red' : 'team-blue',
+      });
+      expect(JSON.stringify(view.blocks)).not.toContain("You're on");
+    }
   });
   it('RZ-001 RZ-012 passes conformance at minimum and maximum in FFA and teams', () => {
     const data = { [QUESTION_DATA]: questionData(bank()),

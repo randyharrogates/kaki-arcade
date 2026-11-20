@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/prefer-for-of -- Indexed hot loops avoid iterator allocation. */
-import { fittedText, nameText, displayName, rejectionText, nameInset } from './text';
+import { fittedText, nameText, displayName, rejectionText, labelOrigin } from './text';
 import { cueLayout, drawCue, hasCue, levelBox, rejectionBox, markerPosition, markerBand, filledCells, placeCue, cuePulse } from './station-cue';
 import { Container, Sprite, Texture } from 'pixi.js';
 import { THEMES } from '../../../packages/ui/src/themes';
@@ -116,9 +116,9 @@ export function createPanels(stage:Container,assets:Assets,stationCount:number){
       const rejection=station.rejection===r.rejectionRef?r.rejection:station.rejection?rejectionText(station.rejection):'';
       r.rejectionRef=station.rejection;
       if(r.nameLevel!==view.level||r.nameTile!==station.tile||r.nameType!==station.type){
-        const left=nameInset(view.level,station.tile,-1),right=nameInset(view.level,station.tile,1),name=displayName(station.type);
+        const label=labelOrigin(view.level,station.tile,'station'),name=displayName(station.type);
         r.ctx.clearRect(0,0,STATION_WIDTH,TILE*DEPTH);
-        r.ctx.fillStyle=THEMES.console.chip.fill;r.ctx.fillRect(0,68,TILE,34);r.ctx.fillStyle=ON_COLOUR;nameText(r.ctx,name,left,100,TILE-left-right,1);
+        r.ctx.fillStyle=THEMES.console.chip.fill;r.ctx.fillRect(0,68,TILE,34);r.ctx.fillStyle=ON_COLOUR;nameText(r.ctx,name,label.x,label.y,label.width,label.maxLines);
         r.texture.source.update();r.nameLevel=view.level;r.nameTile=station.tile;r.nameType=station.type;
       }
       const cells=filledCells(station.status,station.total?station.progress/station.total:0);

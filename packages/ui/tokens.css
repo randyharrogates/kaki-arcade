@@ -8,6 +8,9 @@
  */
 
 :root {
+  --ka-target-ring: #E0A63A;
+  --ka-target-ring-edge: #2B2118;
+  --ka-target-ring-edge-width: 3px;
   --ka-card-perspective: 610px;
   --ka-final-hint-band: 89px;
   --ka-space-0: 0;
@@ -65,6 +68,8 @@
   --ka-disabled-panel-treatment: linear-gradient(165deg, #B8B8B8, #ADADAD);
   --ka-disabled-card-back-treatment: repeating-linear-gradient(45deg, #C3C3C3 0 5px, transparent 5px 13px);
   --ka-seat-numeral: #2B2118;
+  --ka-pause-scrim-colour: #2B2118;
+  --ka-pause-scrim-opacity: 0.3;
   --ka-team-text-weight: 700;
   --ka-seat-1: #D9483B;
   --ka-seat-2: #2F7FD6;

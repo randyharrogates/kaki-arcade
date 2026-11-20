@@ -106,6 +106,7 @@ bullet per feature; the detail is in `docs/slices/`, `CHANGELOG.md` and `DECISIO
   team place in teams (R-02, R-17, R-19; D-221, D-222, D-235, D-312).
 - Scoreboard and final podium: one step per place, ties together, team columns with totals in
   teams, "No team" for a teamless late player (R-05, R-20; D-221, D-233, D-295).
+- Teams during play: a Red team or Blue team chip in every phone header; on the TV each team keeps its half of the footer (1.618 : 1 when unequal) with colour bars, the team total and each player's points; long names end in "…" (R-15; D-216, D-283). Merged, UAT pending (D-318).
 - Setup: Questions 10/30/50, Categories with Mixed, Difficulty, Teams; too few questions is
   refused with the count and a fix (R-04; D-174).
 - Solo score attack against a best kept on the TV per length; recently seen questions avoided
@@ -163,7 +164,7 @@ bullet per feature; the detail is in `docs/slices/`, `CHANGELOG.md` and `DECISIO
 
 - Rabakz picture questions (R-13); music playback, styles chosen (A-12; D-314); tilt, shake and swipe
   (rest of CTRL-003).
-- Team colours and names during Rabakz play (R-15); the wok shake (T-08b); T-10b tutorial polish
+- The wok shake (T-08b)
   (ring contrast, step-row offset, larger leader hint).
 - Wok Kaki: the TV still draws a placeholder floor (T-17), T-07's placeholder cues instead of the
   A-05 sprite and step words instead of the A-11 icons; real levels, twists and layouts fair at
@@ -231,7 +232,7 @@ None run yet (`UAT.md` §5).
 **Platform and console**
 - Sound: a real TV's autoplay block, sound after the TV sleeps and pad-only TVs (one click or key
   needed) are unproven (C-24, X-09). Effects volume needs Randy's ear (D-168).
-- Rejoin: the room code during play and the waiting-panel layout await Randy; no console perf run
+- Rejoin: the room code stays on the TV during play as a corner chip, and the waiting panel shows the code large (C-29d, D-321); merged, UAT pending (D-318); no console perf run yet
   (C-29). A private window or cleared data can rejoin after removal (accepted v1 limit, C-23).
 - Occupied TV lobby cards use 21 px text, waiting for Randy (OQ-054). A keyboard or pad leader
   cannot change settings (OQ-042). Totals kept across reloads are shown on no screen (OQ-044).

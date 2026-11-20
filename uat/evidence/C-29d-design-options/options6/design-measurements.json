@@ -1,0 +1,4316 @@
+[
+  {
+    "game": "tabao-rush",
+    "state": "play",
+    "code": "x",
+    "width": 1920,
+    "height": 1080,
+    "codeRect": {
+      "x": 1399,
+      "y": 55,
+      "width": 466,
+      "height": 144
+    },
+    "obstacles": [
+      {
+        "x": 360,
+        "y": 98.55999999999995,
+        "width": 120,
+        "height": 103,
+        "selector": "raster content/HUD"
+      },
+      {
+        "x": 600.0306169599385,
+        "y": 285.95959967571673,
+        "width": 124,
+        "height": 120,
+        "selector": "raster content/HUD"
+      },
+      {
+        "x": 600.0306169599385,
+        "y": 287.95959967571673,
+        "width": 124,
+        "height": 90,
+        "selector": "raster content/HUD"
+      },
+      {
+        "x": 608.0306169599385,
+        "y": 237.95959967571673,
+        "width": 108,
+        "height": 118,
+        "selector": "raster content/HUD"
+      },
+      {
+        "x": 534.0306169599385,
+        "y": 187.95959967571673,
+        "width": 2,
+        "height": 2,
+        "selector": "raster content/HUD"
+      },
+      {
+        "x": 718,
+        "y": 287.8597634887695,
+        "width": 124,
+        "height": 120,
+        "selector": "raster content/HUD"
+      },
+      {
+        "x": 718,
+        "y": 289.8597634887695,
+        "width": 124,
+        "height": 90,
+        "selector": "raster content/HUD"
+      },
+      {
+        "x": 722,
+        "y": 231.8597634887695,
+        "width": 118,
+        "height": 106,
+        "selector": "raster content/HUD"
+      },
+      {
+        "x": 652,
+        "y": 189.8597634887695,
+        "width": 2,
+        "height": 2,
+        "selector": "raster content/HUD"
+      },
+      {
+        "x": 637.9999436187122,
+        "y": 308.19271937848765,
+        "width": 116,
+        "height": 138,
+        "selector": "raster content/HUD"
+      },
+      {
+        "x": 659.9999436187122,
+        "y": 312.19271937848765,
+        "width": 76,
+        "height": 114,
+        "selector": "raster content/HUD"
+      },
+      {
+        "x": 643.9999436187122,
+        "y": 272.0231026792689,
+        "width": 120,
+        "height": 108,
+        "selector": "raster content/HUD"
+      },
+      {
+        "x": 645.9999436187122,
+        "y": 272.0231026792689,
+        "width": 118,
+        "height": 106,
+        "selector": "raster content/HUD"
+      },
+      {
+        "x": 634.5306169599385,
+        "y": 212.4598361869472,
+        "width": 55,
+        "height": 55,
+        "selector": "raster content/HUD"
+      },
+      {
+        "x": 752.5,
+        "y": 214.35999999999996,
+        "width": 55,
+        "height": 55,
+        "selector": "raster content/HUD"
+      },
+      {
+        "x": 668.4999436187122,
+        "y": 252.69295588971812,
+        "width": 55,
+        "height": 55,
+        "selector": "raster content/HUD"
+      },
+      {
+        "x": 55,
+        "y": 881,
+        "width": 1810,
+        "height": 144,
+        "selector": "raster content/HUD"
+      },
+      {
+        "x": 360,
+        "y": 98.55999999999995,
+        "width": 1200,
+        "height": 727.4399999999999,
+        "selector": "raster content/HUD"
+      },
+      {
+        "x": 55,
+        "y": 34,
+        "width": 960,
+        "height": 21,
+        "selector": "raster content/HUD"
+      }
+    ],
+    "collisions": [
+      {
+        "x": 360,
+        "y": 98.55999999999995,
+        "width": 1200,
+        "height": 727.4399999999999,
+        "selector": "raster content/HUD"
+      }
+    ],
+    "codeSize": 55.012,
+    "addressSize": 34,
+    "addressNoWrap": true,
+    "overflow": false,
+    "compact": false,
+    "unsupported": false,
+    "overlap": true
+  },
+  {
+    "game": "tabao-rush",
+    "state": "play",
+    "code": "y",
+    "width": 1920,
+    "height": 1080,
+    "codeRect": {
+      "x": 727,
+      "y": 55,
+      "width": 466,
+      "height": 89
+    },
+    "obstacles": [
+      {
+        "x": 360,
+        "y": 98.55999999999995,
+        "width": 120,
+        "height": 103,
+        "selector": "raster content/HUD"
+      },
+      {
+        "x": 602.0306169599385,
+        "y": 283.95959967571673,
+        "width": 122,
+        "height": 122,
+        "selector": "raster content/HUD"
+      },
+      {
+        "x": 602.0306169599385,
+        "y": 285.95959967571673,
+        "width": 118,
+        "height": 92,
+        "selector": "raster content/HUD"
+      },
+      {
+        "x": 608.6306230634541,
+        "y": 236.30960577923236,
+        "width": 108,
+        "height": 118,
+        "selector": "raster content/HUD"
+      },
+      {
+        "x": 534.6306230634541,
+        "y": 186.30960577923236,
+        "width": 2,
+        "height": 2,
+        "selector": "raster content/HUD"
+      },
+      {
+        "x": 720,
+        "y": 285.8597634887695,
+        "width": 122,
+        "height": 122,
+        "selector": "raster content/HUD"
+      },
+      {
+        "x": 720,
+        "y": 287.8597634887695,
+        "width": 118,
+        "height": 92,
+        "selector": "raster content/HUD"
+      },
+      {
+        "x": 722.6000061035156,
+        "y": 230.2097695922851,
+        "width": 118,
+        "height": 106,
+        "selector": "raster content/HUD"
+      },
+      {
+        "x": 652.6000061035156,
+        "y": 188.2097695922851,
+        "width": 2,
+        "height": 2,
+        "selector": "raster content/HUD"
+      },
+      {
+        "x": 637.9999436187122,
+        "y": 308.19271937848765,
+        "width": 116,
+        "height": 138,
+        "selector": "raster content/HUD"
+      },
+      {
+        "x": 659.9999436187122,
+        "y": 312.19271937848765,
+        "width": 76,
+        "height": 114,
+        "selector": "raster content/HUD"
+      },
+      {
+        "x": 643.9999436187122,
+        "y": 272.0231026792689,
+        "width": 120,
+        "height": 108,
+        "selector": "raster content/HUD"
+      },
+      {
+        "x": 645.9999436187122,
+        "y": 272.0231026792689,
+        "width": 118,
+        "height": 106,
+        "selector": "raster content/HUD"
+      },
+      {
+        "x": 634.5306169599385,
+        "y": 212.4598361869472,
+        "width": 55,
+        "height": 55,
+        "selector": "raster content/HUD"
+      },
+      {
+        "x": 752.5,
+        "y": 214.35999999999996,
+        "width": 55,
+        "height": 55,
+        "selector": "raster content/HUD"
+      },
+      {
+        "x": 668.4999436187122,
+        "y": 252.69295588971812,
+        "width": 55,
+        "height": 55,
+        "selector": "raster content/HUD"
+      },
+      {
+        "x": 55,
+        "y": 881,
+        "width": 1810,
+        "height": 144,
+        "selector": "raster content/HUD"
+      },
+      {
+        "x": 360,
+        "y": 98.55999999999995,
+        "width": 1200,
+        "height": 727.4399999999999,
+        "selector": "raster content/HUD"
+      },
+      {
+        "x": 55,
+        "y": 34,
+        "width": 960,
+        "height": 21,
+        "selector": "raster content/HUD"
+      }
+    ],
+    "collisions": [
+      {
+        "x": 360,
+        "y": 98.55999999999995,
+        "width": 1200,
+        "height": 727.4399999999999,
+        "selector": "raster content/HUD"
+      }
+    ],
+    "codeSize": 55.012,
+    "addressSize": null,
+    "addressNoWrap": true,
+    "overflow": false,
+    "compact": false,
+    "unsupported": true,
+    "overlap": true
+  },
+  {
+    "game": "tabao-rush",
+    "state": "play",
+    "code": "z",
+    "width": 1920,
+    "height": 1080,
+    "codeRect": {
+      "x": 1399,
+      "y": 881,
+      "width": 466,
+      "height": 144
+    },
+    "obstacles": [
+      {
+        "x": 360,
+        "y": 98.55999999999995,
+        "width": 120,
+        "height": 103,
+        "selector": "raster content/HUD"
+      },
+      {
+        "x": 602.0306169599385,
+        "y": 283.95959967571673,
+        "width": 122,
+        "height": 122,
+        "selector": "raster content/HUD"
+      },
+      {
+        "x": 602.0306169599385,
+        "y": 285.95959967571673,
+        "width": 118,
+        "height": 92,
+        "selector": "raster content/HUD"
+      },
+      {
+        "x": 608.6306230634541,
+        "y": 236.30960577923236,
+        "width": 108,
+        "height": 118,
+        "selector": "raster content/HUD"
+      },
+      {
+        "x": 534.6306230634541,
+        "y": 186.30960577923236,
+        "width": 2,
+        "height": 2,
+        "selector": "raster content/HUD"
+      },
+      {
+        "x": 720,
+        "y": 285.8597634887695,
+        "width": 122,
+        "height": 122,
+        "selector": "raster content/HUD"
+      },
+      {
+        "x": 720,
+        "y": 287.8597634887695,
+        "width": 118,
+        "height": 92,
+        "selector": "raster content/HUD"
+      },
+      {
+        "x": 722.6000061035156,
+        "y": 230.2097695922851,
+        "width": 118,
+        "height": 106,
+        "selector": "raster content/HUD"
+      },
+      {
+        "x": 652.6000061035156,
+        "y": 188.2097695922851,
+        "width": 2,
+        "height": 2,
+        "selector": "raster content/HUD"
+      },
+      {
+        "x": 637.9999436187122,
+        "y": 310.19271937848765,
+        "width": 116,
+        "height": 136,
+        "selector": "raster content/HUD"
+      },
+      {
+        "x": 659.9999436187122,
+        "y": 312.19271937848765,
+        "width": 76,
+        "height": 114,
+        "selector": "raster content/HUD"
+      },
+      {
+        "x": 643.9999436187122,
+        "y": 274.1927193784877,
+        "width": 120,
+        "height": 108,
+        "selector": "raster content/HUD"
+      },
+      {
+        "x": 645.9999436187122,
+        "y": 274.1927193784877,
+        "width": 118,
+        "height": 106,
+        "selector": "raster content/HUD"
+      },
+      {
+        "x": 634.5306169599385,
+        "y": 212.4598361869472,
+        "width": 55,
+        "height": 55,
+        "selector": "raster content/HUD"
+      },
+      {
+        "x": 752.5,
+        "y": 214.35999999999996,
+        "width": 55,
+        "height": 55,
+        "selector": "raster content/HUD"
+      },
+      {
+        "x": 668.4999436187122,
+        "y": 252.69295588971812,
+        "width": 55,
+        "height": 55,
+        "selector": "raster content/HUD"
+      },
+      {
+        "x": 55,
+        "y": 881,
+        "width": 1810,
+        "height": 144,
+        "selector": "raster content/HUD"
+      },
+      {
+        "x": 360,
+        "y": 98.55999999999995,
+        "width": 1200,
+        "height": 727.4399999999999,
+        "selector": "raster content/HUD"
+      },
+      {
+        "x": 55,
+        "y": 34,
+        "width": 960,
+        "height": 21,
+        "selector": "raster content/HUD"
+      }
+    ],
+    "collisions": [
+      {
+        "x": 55,
+        "y": 881,
+        "width": 1810,
+        "height": 144,
+        "selector": "raster content/HUD"
+      }
+    ],
+    "codeSize": 55.012,
+    "addressSize": 34,
+    "addressNoWrap": true,
+    "overflow": false,
+    "compact": false,
+    "unsupported": false,
+    "overlap": true
+  },
+  {
+    "game": "tabao-rush",
+    "state": "play",
+    "code": "w",
+    "width": 1920,
+    "height": 1080,
+    "codeRect": {
+      "x": 1564,
+      "y": 55,
+      "width": 301,
+      "height": 89
+    },
+    "obstacles": [
+      {
+        "x": 360,
+        "y": 98.55999999999995,
+        "width": 120,
+        "height": 103,
+        "selector": "raster content/HUD"
+      },
+      {
+        "x": 600.0306169599385,
+        "y": 285.95959967571673,
+        "width": 124,
+        "height": 120,
+        "selector": "raster content/HUD"
+      },
+      {
+        "x": 600.0306169599385,
+        "y": 287.95959967571673,
+        "width": 124,
+        "height": 90,
+        "selector": "raster content/HUD"
+      },
+      {
+        "x": 608.0306169599385,
+        "y": 237.95959967571673,
+        "width": 108,
+        "height": 118,
+        "selector": "raster content/HUD"
+      },
+      {
+        "x": 534.0306169599385,
+        "y": 187.95959967571673,
+        "width": 2,
+        "height": 2,
+        "selector": "raster content/HUD"
+      },
+      {
+        "x": 718,
+        "y": 287.8597634887695,
+        "width": 124,
+        "height": 120,
+        "selector": "raster content/HUD"
+      },
+      {
+        "x": 718,
+        "y": 289.8597634887695,
+        "width": 124,
+        "height": 90,
+        "selector": "raster content/HUD"
+      },
+      {
+        "x": 722,
+        "y": 231.8597634887695,
+        "width": 118,
+        "height": 106,
+        "selector": "raster content/HUD"
+      },
+      {
+        "x": 652,
+        "y": 189.8597634887695,
+        "width": 2,
+        "height": 2,
+        "selector": "raster content/HUD"
+      },
+      {
+        "x": 637.9999436187122,
+        "y": 306.19271937848765,
+        "width": 116,
+        "height": 140,
+        "selector": "raster content/HUD"
+      },
+      {
+        "x": 659.9999436187122,
+        "y": 306.19271937848765,
+        "width": 76,
+        "height": 116,
+        "selector": "raster content/HUD"
+      },
+      {
+        "x": 643.9999436187122,
+        "y": 269.85348598005015,
+        "width": 120,
+        "height": 108,
+        "selector": "raster content/HUD"
+      },
+      {
+        "x": 645.9999436187122,
+        "y": 269.85348598005015,
+        "width": 118,
+        "height": 106,
+        "selector": "raster content/HUD"
+      },
+      {
+        "x": 634.5306169599385,
+        "y": 212.4598361869472,
+        "width": 55,
+        "height": 55,
+        "selector": "raster content/HUD"
+      },
+      {
+        "x": 752.5,
+        "y": 214.35999999999996,
+        "width": 55,
+        "height": 55,
+        "selector": "raster content/HUD"
+      },
+      {
+        "x": 668.4999436187122,
+        "y": 252.69295588971812,
+        "width": 55,
+        "height": 55,
+        "selector": "raster content/HUD"
+      },
+      {
+        "x": 55,
+        "y": 881,
+        "width": 1810,
+        "height": 144,
+        "selector": "raster content/HUD"
+      },
+      {
+        "x": 360,
+        "y": 98.55999999999995,
+        "width": 1200,
+        "height": 727.4399999999999,
+        "selector": "raster content/HUD"
+      },
+      {
+        "x": 55,
+        "y": 34,
+        "width": 960,
+        "height": 21,
+        "selector": "raster content/HUD"
+      }
+    ],
+    "collisions": [],
+    "codeSize": 55.012,
+    "addressSize": null,
+    "addressNoWrap": true,
+    "overflow": false,
+    "corner": "top-right",
+    "compact": true,
+    "unsupported": false,
+    "overlap": false
+  },
+  {
+    "game": "tabao-rush",
+    "state": "play",
+    "code": "x",
+    "width": 1280,
+    "height": 720,
+    "codeRect": {
+      "x": 1399.0000305175781,
+      "y": 55.00000190734863,
+      "width": 466.0000305175781,
+      "height": 144
+    },
+    "obstacles": [
+      {
+        "x": 360,
+        "y": 98.55999999999995,
+        "width": 120,
+        "height": 103,
+        "selector": "raster content/HUD"
+      },
+      {
+        "x": 602.0306169599385,
+        "y": 281.95959967571673,
+        "width": 122,
+        "height": 124,
+        "selector": "raster content/HUD"
+      },
+      {
+        "x": 604.0306169599385,
+        "y": 283.95959967571673,
+        "width": 116,
+        "height": 94,
+        "selector": "raster content/HUD"
+      },
+      {
+        "x": 609.2306139081807,
+        "y": 234.65959662395892,
+        "width": 108,
+        "height": 118,
+        "selector": "raster content/HUD"
+      },
+      {
+        "x": 535.2306139081807,
+        "y": 184.65959662395892,
+        "width": 2,
+        "height": 2,
+        "selector": "raster content/HUD"
+      },
+      {
+        "x": 720,
+        "y": 283.8597634887695,
+        "width": 122,
+        "height": 124,
+        "selector": "raster content/HUD"
+      },
+      {
+        "x": 722,
+        "y": 285.8597634887695,
+        "width": 116,
+        "height": 94,
+        "selector": "raster content/HUD"
+      },
+      {
+        "x": 723.1999969482422,
+        "y": 228.55976043701168,
+        "width": 118,
+        "height": 106,
+        "selector": "raster content/HUD"
+      },
+      {
+        "x": 653.1999969482422,
+        "y": 186.55976043701168,
+        "width": 2,
+        "height": 2,
+        "selector": "raster content/HUD"
+      },
+      {
+        "x": 637.9999436187122,
+        "y": 310.19271937848765,
+        "width": 116,
+        "height": 136,
+        "selector": "raster content/HUD"
+      },
+      {
+        "x": 659.9999436187122,
+        "y": 312.19271937848765,
+        "width": 76,
+        "height": 114,
+        "selector": "raster content/HUD"
+      },
+      {
+        "x": 643.9999436187122,
+        "y": 274.1927193784877,
+        "width": 120,
+        "height": 108,
+        "selector": "raster content/HUD"
+      },
+      {
+        "x": 645.9999436187122,
+        "y": 274.1927193784877,
+        "width": 118,
+        "height": 106,
+        "selector": "raster content/HUD"
+      },
+      {
+        "x": 634.5306169599385,
+        "y": 212.4598361869472,
+        "width": 55,
+        "height": 55,
+        "selector": "raster content/HUD"
+      },
+      {
+        "x": 752.5,
+        "y": 214.35999999999996,
+        "width": 55,
+        "height": 55,
+        "selector": "raster content/HUD"
+      },
+      {
+        "x": 668.4999436187122,
+        "y": 252.69295588971812,
+        "width": 55,
+        "height": 55,
+        "selector": "raster content/HUD"
+      },
+      {
+        "x": 55,
+        "y": 881,
+        "width": 1810,
+        "height": 144,
+        "selector": "raster content/HUD"
+      },
+      {
+        "x": 360,
+        "y": 98.55999999999995,
+        "width": 1200,
+        "height": 727.4399999999999,
+        "selector": "raster content/HUD"
+      },
+      {
+        "x": 55,
+        "y": 34,
+        "width": 960,
+        "height": 21,
+        "selector": "raster content/HUD"
+      }
+    ],
+    "collisions": [
+      {
+        "x": 360,
+        "y": 98.55999999999995,
+        "width": 1200,
+        "height": 727.4399999999999,
+        "selector": "raster content/HUD"
+      }
+    ],
+    "codeSize": 55.012,
+    "addressSize": 34,
+    "addressNoWrap": true,
+    "overflow": false,
+    "compact": false,
+    "unsupported": false,
+    "overlap": true
+  },
+  {
+    "game": "tabao-rush",
+    "state": "play",
+    "code": "y",
+    "width": 1280,
+    "height": 720,
+    "codeRect": {
+      "x": 727.0000305175781,
+      "y": 55.00000190734863,
+      "width": 466.0000305175781,
+      "height": 88.99999809265137
+    },
+    "obstacles": [
+      {
+        "x": 360,
+        "y": 98.55999999999995,
+        "width": 120,
+        "height": 103,
+        "selector": "raster content/HUD"
+      },
+      {
+        "x": 600.0306169599385,
+        "y": 285.95959967571673,
+        "width": 124,
+        "height": 120,
+        "selector": "raster content/HUD"
+      },
+      {
+        "x": 600.0306169599385,
+        "y": 287.95959967571673,
+        "width": 124,
+        "height": 90,
+        "selector": "raster content/HUD"
+      },
+      {
+        "x": 608.0306169599385,
+        "y": 237.95959967571673,
+        "width": 108,
+        "height": 118,
+        "selector": "raster content/HUD"
+      },
+      {
+        "x": 534.0306169599385,
+        "y": 187.95959967571673,
+        "width": 2,
+        "height": 2,
+        "selector": "raster content/HUD"
+      },
+      {
+        "x": 718,
+        "y": 287.8597634887695,
+        "width": 124,
+        "height": 120,
+        "selector": "raster content/HUD"
+      },
+      {
+        "x": 718,
+        "y": 289.8597634887695,
+        "width": 124,
+        "height": 90,
+        "selector": "raster content/HUD"
+      },
+      {
+        "x": 722,
+        "y": 231.8597634887695,
+        "width": 118,
+        "height": 106,
+        "selector": "raster content/HUD"
+      },
+      {
+        "x": 652,
+        "y": 189.8597634887695,
+        "width": 2,
+        "height": 2,
+        "selector": "raster content/HUD"
+      },
+      {
+        "x": 637.9999436187122,
+        "y": 308.19271937848765,
+        "width": 116,
+        "height": 138,
+        "selector": "raster content/HUD"
+      },
+      {
+        "x": 659.9999436187122,
+        "y": 312.19271937848765,
+        "width": 76,
+        "height": 114,
+        "selector": "raster content/HUD"
+      },
+      {
+        "x": 643.9999436187122,
+        "y": 272.0231026792689,
+        "width": 120,
+        "height": 108,
+        "selector": "raster content/HUD"
+      },
+      {
+        "x": 645.9999436187122,
+        "y": 272.0231026792689,
+        "width": 118,
+        "height": 106,
+        "selector": "raster content/HUD"
+      },
+      {
+        "x": 634.5306169599385,
+        "y": 212.4598361869472,
+        "width": 55,
+        "height": 55,
+        "selector": "raster content/HUD"
+      },
+      {
+        "x": 752.5,
+        "y": 214.35999999999996,
+        "width": 55,
+        "height": 55,
+        "selector": "raster content/HUD"
+      },
+      {
+        "x": 668.4999436187122,
+        "y": 252.69295588971812,
+        "width": 55,
+        "height": 55,
+        "selector": "raster content/HUD"
+      },
+      {
+        "x": 55,
+        "y": 881,
+        "width": 1810,
+        "height": 144,
+        "selector": "raster content/HUD"
+      },
+      {
+        "x": 360,
+        "y": 98.55999999999995,
+        "width": 1200,
+        "height": 727.4399999999999,
+        "selector": "raster content/HUD"
+      },
+      {
+        "x": 55,
+        "y": 34,
+        "width": 960,
+        "height": 21,
+        "selector": "raster content/HUD"
+      }
+    ],
+    "collisions": [
+      {
+        "x": 360,
+        "y": 98.55999999999995,
+        "width": 1200,
+        "height": 727.4399999999999,
+        "selector": "raster content/HUD"
+      }
+    ],
+    "codeSize": 55.012,
+    "addressSize": null,
+    "addressNoWrap": true,
+    "overflow": false,
+    "compact": false,
+    "unsupported": true,
+    "overlap": true
+  },
+  {
+    "game": "tabao-rush",
+    "state": "play",
+    "code": "z",
+    "width": 1280,
+    "height": 720,
+    "codeRect": {
+      "x": 1399.0000305175781,
+      "y": 881.0000610351562,
+      "width": 466.0000305175781,
+      "height": 144
+    },
+    "obstacles": [
+      {
+        "x": 360,
+        "y": 98.55999999999995,
+        "width": 120,
+        "height": 103,
+        "selector": "raster content/HUD"
+      },
+      {
+        "x": 602.0306169599385,
+        "y": 283.95959967571673,
+        "width": 122,
+        "height": 122,
+        "selector": "raster content/HUD"
+      },
+      {
+        "x": 602.0306169599385,
+        "y": 285.95959967571673,
+        "width": 118,
+        "height": 92,
+        "selector": "raster content/HUD"
+      },
+      {
+        "x": 608.6306230634541,
+        "y": 236.30960577923236,
+        "width": 108,
+        "height": 118,
+        "selector": "raster content/HUD"
+      },
+      {
+        "x": 534.6306230634541,
+        "y": 186.30960577923236,
+        "width": 2,
+        "height": 2,
+        "selector": "raster content/HUD"
+      },
+      {
+        "x": 720,
+        "y": 285.8597634887695,
+        "width": 122,
+        "height": 122,
+        "selector": "raster content/HUD"
+      },
+      {
+        "x": 720,
+        "y": 287.8597634887695,
+        "width": 118,
+        "height": 92,
+        "selector": "raster content/HUD"
+      },
+      {
+        "x": 722.6000061035156,
+        "y": 230.2097695922851,
+        "width": 118,
+        "height": 106,
+        "selector": "raster content/HUD"
+      },
+      {
+        "x": 652.6000061035156,
+        "y": 188.2097695922851,
+        "width": 2,
+        "height": 2,
+        "selector": "raster content/HUD"
+      },
+      {
+        "x": 637.9999436187122,
+        "y": 308.19271937848765,
+        "width": 116,
+        "height": 138,
+        "selector": "raster content/HUD"
+      },
+      {
+        "x": 659.9999436187122,
+        "y": 312.19271937848765,
+        "width": 76,
+        "height": 114,
+        "selector": "raster content/HUD"
+      },
+      {
+        "x": 643.9999436187122,
+        "y": 272.0231026792689,
+        "width": 120,
+        "height": 108,
+        "selector": "raster content/HUD"
+      },
+      {
+        "x": 645.9999436187122,
+        "y": 272.0231026792689,
+        "width": 118,
+        "height": 106,
+        "selector": "raster content/HUD"
+      },
+      {
+        "x": 634.5306169599385,
+        "y": 212.4598361869472,
+        "width": 55,
+        "height": 55,
+        "selector": "raster content/HUD"
+      },
+      {
+        "x": 752.5,
+        "y": 214.35999999999996,
+        "width": 55,
+        "height": 55,
+        "selector": "raster content/HUD"
+      },
+      {
+        "x": 668.4999436187122,
+        "y": 252.69295588971812,
+        "width": 55,
+        "height": 55,
+        "selector": "raster content/HUD"
+      },
+      {
+        "x": 55,
+        "y": 881,
+        "width": 1810,
+        "height": 144,
+        "selector": "raster content/HUD"
+      },
+      {
+        "x": 360,
+        "y": 98.55999999999995,
+        "width": 1200,
+        "height": 727.4399999999999,
+        "selector": "raster content/HUD"
+      },
+      {
+        "x": 55,
+        "y": 34,
+        "width": 960,
+        "height": 21,
+        "selector": "raster content/HUD"
+      }
+    ],
+    "collisions": [
+      {
+        "x": 55,
+        "y": 881,
+        "width": 1810,
+        "height": 144,
+        "selector": "raster content/HUD"
+      }
+    ],
+    "codeSize": 55.012,
+    "addressSize": 34,
+    "addressNoWrap": true,
+    "overflow": false,
+    "compact": false,
+    "unsupported": false,
+    "overlap": true
+  },
+  {
+    "game": "tabao-rush",
+    "state": "play",
+    "code": "w",
+    "width": 1280,
+    "height": 720,
+    "codeRect": {
+      "x": 1564.0001220703125,
+      "y": 55.00000190734863,
+      "width": 300.99993896484375,
+      "height": 88.99999809265137
+    },
+    "obstacles": [
+      {
+        "x": 360,
+        "y": 98.55999999999995,
+        "width": 120,
+        "height": 103,
+        "selector": "raster content/HUD"
+      },
+      {
+        "x": 602.0306169599385,
+        "y": 283.95959967571673,
+        "width": 122,
+        "height": 122,
+        "selector": "raster content/HUD"
+      },
+      {
+        "x": 602.0306169599385,
+        "y": 285.95959967571673,
+        "width": 118,
+        "height": 92,
+        "selector": "raster content/HUD"
+      },
+      {
+        "x": 608.6306230634541,
+        "y": 236.30960577923236,
+        "width": 108,
+        "height": 118,
+        "selector": "raster content/HUD"
+      },
+      {
+        "x": 534.6306230634541,
+        "y": 186.30960577923236,
+        "width": 2,
+        "height": 2,
+        "selector": "raster content/HUD"
+      },
+      {
+        "x": 720,
+        "y": 285.8597634887695,
+        "width": 122,
+        "height": 122,
+        "selector": "raster content/HUD"
+      },
+      {
+        "x": 720,
+        "y": 287.8597634887695,
+        "width": 118,
+        "height": 92,
+        "selector": "raster content/HUD"
+      },
+      {
+        "x": 722.6000061035156,
+        "y": 230.2097695922851,
+        "width": 118,
+        "height": 106,
+        "selector": "raster content/HUD"
+      },
+      {
+        "x": 652.6000061035156,
+        "y": 188.2097695922851,
+        "width": 2,
+        "height": 2,
+        "selector": "raster content/HUD"
+      },
+      {
+        "x": 637.9999436187122,
+        "y": 310.19271937848765,
+        "width": 116,
+        "height": 136,
+        "selector": "raster content/HUD"
+      },
+      {
+        "x": 659.9999436187122,
+        "y": 312.19271937848765,
+        "width": 76,
+        "height": 114,
+        "selector": "raster content/HUD"
+      },
+      {
+        "x": 643.9999436187122,
+        "y": 274.1927193784877,
+        "width": 120,
+        "height": 108,
+        "selector": "raster content/HUD"
+      },
+      {
+        "x": 645.9999436187122,
+        "y": 274.1927193784877,
+        "width": 118,
+        "height": 106,
+        "selector": "raster content/HUD"
+      },
+      {
+        "x": 634.5306169599385,
+        "y": 212.4598361869472,
+        "width": 55,
+        "height": 55,
+        "selector": "raster content/HUD"
+      },
+      {
+        "x": 752.5,
+        "y": 214.35999999999996,
+        "width": 55,
+        "height": 55,
+        "selector": "raster content/HUD"
+      },
+      {
+        "x": 668.4999436187122,
+        "y": 252.69295588971812,
+        "width": 55,
+        "height": 55,
+        "selector": "raster content/HUD"
+      },
+      {
+        "x": 55,
+        "y": 881,
+        "width": 1810,
+        "height": 144,
+        "selector": "raster content/HUD"
+      },
+      {
+        "x": 360,
+        "y": 98.55999999999995,
+        "width": 1200,
+        "height": 727.4399999999999,
+        "selector": "raster content/HUD"
+      },
+      {
+        "x": 55,
+        "y": 34,
+        "width": 960,
+        "height": 21,
+        "selector": "raster content/HUD"
+      }
+    ],
+    "collisions": [],
+    "codeSize": 55.012,
+    "addressSize": null,
+    "addressNoWrap": true,
+    "overflow": false,
+    "corner": "top-right",
+    "compact": true,
+    "unsupported": false,
+    "overlap": false
+  },
+  {
+    "game": "peek-poker",
+    "state": "memorise",
+    "code": "x",
+    "width": 1920,
+    "height": 1080,
+    "codeRect": {
+      "x": 1399,
+      "y": 55,
+      "width": 466,
+      "height": 144
+    },
+    "obstacles": [
+      {
+        "selector": "pp-player",
+        "x": 55,
+        "y": 396.5,
+        "width": 518.5,
+        "height": 87
+      },
+      {
+        "selector": "pp-player",
+        "x": 55,
+        "y": 496.5,
+        "width": 518.5,
+        "height": 87
+      },
+      {
+        "selector": "pp-player",
+        "x": 55,
+        "y": 596.5,
+        "width": 518.5,
+        "height": 87
+      },
+      {
+        "selector": "pp-grid",
+        "x": 628.5,
+        "y": 98.5,
+        "width": 663,
+        "height": 883
+      },
+      {
+        "selector": "",
+        "x": 1346.5,
+        "y": 288,
+        "width": 518.5,
+        "height": 89
+      },
+      {
+        "selector": "pp-shared",
+        "x": 1346.5,
+        "y": 411,
+        "width": 518.5,
+        "height": 258
+      },
+      {
+        "selector": "pp-timer",
+        "x": 1346.5,
+        "y": 703,
+        "width": 518.5,
+        "height": 89
+      }
+    ],
+    "collisions": [],
+    "codeSize": 55.012,
+    "addressSize": 34,
+    "addressNoWrap": true,
+    "overflow": false,
+    "compact": false,
+    "unsupported": false,
+    "overlap": false
+  },
+  {
+    "game": "peek-poker",
+    "state": "memorise",
+    "code": "y",
+    "width": 1920,
+    "height": 1080,
+    "codeRect": {
+      "x": 727,
+      "y": 55,
+      "width": 466,
+      "height": 89
+    },
+    "obstacles": [
+      {
+        "selector": "pp-player",
+        "x": 55,
+        "y": 396.5,
+        "width": 518.5,
+        "height": 87
+      },
+      {
+        "selector": "pp-player",
+        "x": 55,
+        "y": 496.5,
+        "width": 518.5,
+        "height": 87
+      },
+      {
+        "selector": "pp-player",
+        "x": 55,
+        "y": 596.5,
+        "width": 518.5,
+        "height": 87
+      },
+      {
+        "selector": "pp-grid",
+        "x": 628.5,
+        "y": 98.5,
+        "width": 663,
+        "height": 883
+      },
+      {
+        "selector": "",
+        "x": 1346.5,
+        "y": 288,
+        "width": 518.5,
+        "height": 89
+      },
+      {
+        "selector": "pp-shared",
+        "x": 1346.5,
+        "y": 411,
+        "width": 518.5,
+        "height": 258
+      },
+      {
+        "selector": "pp-timer",
+        "x": 1346.5,
+        "y": 703,
+        "width": 518.5,
+        "height": 89
+      }
+    ],
+    "collisions": [
+      {
+        "selector": "pp-grid",
+        "x": 628.5,
+        "y": 98.5,
+        "width": 663,
+        "height": 883
+      }
+    ],
+    "codeSize": 55.012,
+    "addressSize": null,
+    "addressNoWrap": true,
+    "overflow": false,
+    "compact": false,
+    "unsupported": true,
+    "overlap": true
+  },
+  {
+    "game": "peek-poker",
+    "state": "memorise",
+    "code": "z",
+    "width": 1920,
+    "height": 1080,
+    "codeRect": {
+      "x": 1399,
+      "y": 881,
+      "width": 466,
+      "height": 144
+    },
+    "obstacles": [
+      {
+        "selector": "pp-player",
+        "x": 55,
+        "y": 396.5,
+        "width": 518.5,
+        "height": 87
+      },
+      {
+        "selector": "pp-player",
+        "x": 55,
+        "y": 496.5,
+        "width": 518.5,
+        "height": 87
+      },
+      {
+        "selector": "pp-player",
+        "x": 55,
+        "y": 596.5,
+        "width": 518.5,
+        "height": 87
+      },
+      {
+        "selector": "pp-grid",
+        "x": 628.5,
+        "y": 98.5,
+        "width": 663,
+        "height": 883
+      },
+      {
+        "selector": "",
+        "x": 1346.5,
+        "y": 288,
+        "width": 518.5,
+        "height": 89
+      },
+      {
+        "selector": "pp-shared",
+        "x": 1346.5,
+        "y": 411,
+        "width": 518.5,
+        "height": 258
+      },
+      {
+        "selector": "pp-timer",
+        "x": 1346.5,
+        "y": 703,
+        "width": 518.5,
+        "height": 89
+      }
+    ],
+    "collisions": [],
+    "codeSize": 55.012,
+    "addressSize": 34,
+    "addressNoWrap": true,
+    "overflow": false,
+    "compact": false,
+    "unsupported": false,
+    "overlap": false
+  },
+  {
+    "game": "peek-poker",
+    "state": "memorise",
+    "code": "w",
+    "width": 1920,
+    "height": 1080,
+    "codeRect": {
+      "x": 1399,
+      "y": 55,
+      "width": 466,
+      "height": 144
+    },
+    "obstacles": [
+      {
+        "selector": "pp-player",
+        "x": 55,
+        "y": 396.5,
+        "width": 518.5,
+        "height": 87
+      },
+      {
+        "selector": "pp-player",
+        "x": 55,
+        "y": 496.5,
+        "width": 518.5,
+        "height": 87
+      },
+      {
+        "selector": "pp-player",
+        "x": 55,
+        "y": 596.5,
+        "width": 518.5,
+        "height": 87
+      },
+      {
+        "selector": "pp-grid",
+        "x": 628.5,
+        "y": 98.5,
+        "width": 663,
+        "height": 883
+      },
+      {
+        "selector": "",
+        "x": 1346.5,
+        "y": 288,
+        "width": 518.5,
+        "height": 89
+      },
+      {
+        "selector": "pp-shared",
+        "x": 1346.5,
+        "y": 411,
+        "width": 518.5,
+        "height": 258
+      },
+      {
+        "selector": "pp-timer",
+        "x": 1346.5,
+        "y": 703,
+        "width": 518.5,
+        "height": 89
+      }
+    ],
+    "collisions": [],
+    "codeSize": 55.012,
+    "addressSize": 34,
+    "addressNoWrap": true,
+    "overflow": false,
+    "corner": "top-right",
+    "compact": false,
+    "unsupported": false,
+    "overlap": false
+  },
+  {
+    "game": "peek-poker",
+    "state": "memorise",
+    "code": "x",
+    "width": 1280,
+    "height": 720,
+    "codeRect": {
+      "x": 1399.0000305175781,
+      "y": 55.00000190734863,
+      "width": 466.0000305175781,
+      "height": 144
+    },
+    "obstacles": [
+      {
+        "selector": "pp-player",
+        "x": 55.00000190734863,
+        "y": 396.50001525878906,
+        "width": 518.5000305175781,
+        "height": 87
+      },
+      {
+        "selector": "pp-player",
+        "x": 55.00000190734863,
+        "y": 496.5,
+        "width": 518.5000305175781,
+        "height": 87
+      },
+      {
+        "selector": "pp-player",
+        "x": 55.00000190734863,
+        "y": 596.5000305175781,
+        "width": 518.5000305175781,
+        "height": 87
+      },
+      {
+        "selector": "pp-grid",
+        "x": 628.5,
+        "y": 98.50000762939453,
+        "width": 663,
+        "height": 883.0000305175781
+      },
+      {
+        "selector": "",
+        "x": 1346.5000305175781,
+        "y": 288,
+        "width": 518.5000305175781,
+        "height": 89.00001525878906
+      },
+      {
+        "selector": "pp-shared",
+        "x": 1346.5000305175781,
+        "y": 411,
+        "width": 518.5000305175781,
+        "height": 258
+      },
+      {
+        "selector": "pp-timer",
+        "x": 1346.5000305175781,
+        "y": 703.0000305175781,
+        "width": 518.5000305175781,
+        "height": 88.99996948242188
+      }
+    ],
+    "collisions": [],
+    "codeSize": 55.012,
+    "addressSize": 34,
+    "addressNoWrap": true,
+    "overflow": false,
+    "compact": false,
+    "unsupported": false,
+    "overlap": false
+  },
+  {
+    "game": "peek-poker",
+    "state": "memorise",
+    "code": "y",
+    "width": 1280,
+    "height": 720,
+    "codeRect": {
+      "x": 727.0000305175781,
+      "y": 55.00000190734863,
+      "width": 466.0000305175781,
+      "height": 88.99999809265137
+    },
+    "obstacles": [
+      {
+        "selector": "pp-player",
+        "x": 55.00000190734863,
+        "y": 396.50001525878906,
+        "width": 518.5000305175781,
+        "height": 87
+      },
+      {
+        "selector": "pp-player",
+        "x": 55.00000190734863,
+        "y": 496.5,
+        "width": 518.5000305175781,
+        "height": 87
+      },
+      {
+        "selector": "pp-player",
+        "x": 55.00000190734863,
+        "y": 596.5000305175781,
+        "width": 518.5000305175781,
+        "height": 87
+      },
+      {
+        "selector": "pp-grid",
+        "x": 628.5,
+        "y": 98.50000762939453,
+        "width": 663,
+        "height": 883.0000305175781
+      },
+      {
+        "selector": "",
+        "x": 1346.5000305175781,
+        "y": 288,
+        "width": 518.5000305175781,
+        "height": 89.00001525878906
+      },
+      {
+        "selector": "pp-shared",
+        "x": 1346.5000305175781,
+        "y": 411,
+        "width": 518.5000305175781,
+        "height": 258
+      },
+      {
+        "selector": "pp-timer",
+        "x": 1346.5000305175781,
+        "y": 703.0000305175781,
+        "width": 518.5000305175781,
+        "height": 88.99996948242188
+      }
+    ],
+    "collisions": [
+      {
+        "selector": "pp-grid",
+        "x": 628.5,
+        "y": 98.50000762939453,
+        "width": 663,
+        "height": 883.0000305175781
+      }
+    ],
+    "codeSize": 55.012,
+    "addressSize": null,
+    "addressNoWrap": true,
+    "overflow": false,
+    "compact": false,
+    "unsupported": true,
+    "overlap": true
+  },
+  {
+    "game": "peek-poker",
+    "state": "memorise",
+    "code": "z",
+    "width": 1280,
+    "height": 720,
+    "codeRect": {
+      "x": 1399.0000305175781,
+      "y": 881.0000610351562,
+      "width": 466.0000305175781,
+      "height": 144
+    },
+    "obstacles": [
+      {
+        "selector": "pp-player",
+        "x": 55.00000190734863,
+        "y": 396.50001525878906,
+        "width": 518.5000305175781,
+        "height": 87
+      },
+      {
+        "selector": "pp-player",
+        "x": 55.00000190734863,
+        "y": 496.5,
+        "width": 518.5000305175781,
+        "height": 87
+      },
+      {
+        "selector": "pp-player",
+        "x": 55.00000190734863,
+        "y": 596.5000305175781,
+        "width": 518.5000305175781,
+        "height": 87
+      },
+      {
+        "selector": "pp-grid",
+        "x": 628.5,
+        "y": 98.50000762939453,
+        "width": 663,
+        "height": 883.0000305175781
+      },
+      {
+        "selector": "",
+        "x": 1346.5000305175781,
+        "y": 288,
+        "width": 518.5000305175781,
+        "height": 89.00001525878906
+      },
+      {
+        "selector": "pp-shared",
+        "x": 1346.5000305175781,
+        "y": 411,
+        "width": 518.5000305175781,
+        "height": 258
+      },
+      {
+        "selector": "pp-timer",
+        "x": 1346.5000305175781,
+        "y": 703.0000305175781,
+        "width": 518.5000305175781,
+        "height": 88.99996948242188
+      }
+    ],
+    "collisions": [],
+    "codeSize": 55.012,
+    "addressSize": 34,
+    "addressNoWrap": true,
+    "overflow": false,
+    "compact": false,
+    "unsupported": false,
+    "overlap": false
+  },
+  {
+    "game": "peek-poker",
+    "state": "memorise",
+    "code": "w",
+    "width": 1280,
+    "height": 720,
+    "codeRect": {
+      "x": 1399.0000305175781,
+      "y": 55.00000190734863,
+      "width": 466.0000305175781,
+      "height": 144
+    },
+    "obstacles": [
+      {
+        "selector": "pp-player",
+        "x": 55.00000190734863,
+        "y": 396.50001525878906,
+        "width": 518.5000305175781,
+        "height": 87
+      },
+      {
+        "selector": "pp-player",
+        "x": 55.00000190734863,
+        "y": 496.5,
+        "width": 518.5000305175781,
+        "height": 87
+      },
+      {
+        "selector": "pp-player",
+        "x": 55.00000190734863,
+        "y": 596.5000305175781,
+        "width": 518.5000305175781,
+        "height": 87
+      },
+      {
+        "selector": "pp-grid",
+        "x": 628.5,
+        "y": 98.50000762939453,
+        "width": 663,
+        "height": 883.0000305175781
+      },
+      {
+        "selector": "",
+        "x": 1346.5000305175781,
+        "y": 288,
+        "width": 518.5000305175781,
+        "height": 89.00001525878906
+      },
+      {
+        "selector": "pp-shared",
+        "x": 1346.5000305175781,
+        "y": 411,
+        "width": 518.5000305175781,
+        "height": 258
+      },
+      {
+        "selector": "pp-timer",
+        "x": 1346.5000305175781,
+        "y": 703.0000305175781,
+        "width": 518.5000305175781,
+        "height": 88.99996948242188
+      }
+    ],
+    "collisions": [],
+    "codeSize": 55.012,
+    "addressSize": 34,
+    "addressNoWrap": true,
+    "overflow": false,
+    "corner": "top-right",
+    "compact": false,
+    "unsupported": false,
+    "overlap": false
+  },
+  {
+    "game": "peek-poker",
+    "state": "pick",
+    "code": "x",
+    "width": 1920,
+    "height": 1080,
+    "codeRect": {
+      "x": 1399,
+      "y": 55,
+      "width": 466,
+      "height": 144
+    },
+    "obstacles": [
+      {
+        "selector": "pp-player",
+        "x": 55,
+        "y": 396.5,
+        "width": 518.5,
+        "height": 87
+      },
+      {
+        "selector": "pp-player",
+        "x": 55,
+        "y": 496.5,
+        "width": 518.5,
+        "height": 87
+      },
+      {
+        "selector": "pp-player",
+        "x": 55,
+        "y": 596.5,
+        "width": 518.5,
+        "height": 87
+      },
+      {
+        "selector": "pp-grid",
+        "x": 628.5,
+        "y": 98.5,
+        "width": 663,
+        "height": 883
+      },
+      {
+        "selector": "",
+        "x": 1346.5,
+        "y": 288,
+        "width": 518.5,
+        "height": 89
+      },
+      {
+        "selector": "pp-shared",
+        "x": 1346.5,
+        "y": 411,
+        "width": 518.5,
+        "height": 258
+      },
+      {
+        "selector": "pp-timer",
+        "x": 1346.5,
+        "y": 703,
+        "width": 518.5,
+        "height": 89
+      }
+    ],
+    "collisions": [],
+    "codeSize": 55.012,
+    "addressSize": 34,
+    "addressNoWrap": true,
+    "overflow": false,
+    "compact": false,
+    "unsupported": false,
+    "overlap": false
+  },
+  {
+    "game": "peek-poker",
+    "state": "pick",
+    "code": "y",
+    "width": 1920,
+    "height": 1080,
+    "codeRect": {
+      "x": 727,
+      "y": 55,
+      "width": 466,
+      "height": 89
+    },
+    "obstacles": [
+      {
+        "selector": "pp-player",
+        "x": 55,
+        "y": 396.5,
+        "width": 518.5,
+        "height": 87
+      },
+      {
+        "selector": "pp-player",
+        "x": 55,
+        "y": 496.5,
+        "width": 518.5,
+        "height": 87
+      },
+      {
+        "selector": "pp-player",
+        "x": 55,
+        "y": 596.5,
+        "width": 518.5,
+        "height": 87
+      },
+      {
+        "selector": "pp-grid",
+        "x": 628.5,
+        "y": 98.5,
+        "width": 663,
+        "height": 883
+      },
+      {
+        "selector": "",
+        "x": 1346.5,
+        "y": 288,
+        "width": 518.5,
+        "height": 89
+      },
+      {
+        "selector": "pp-shared",
+        "x": 1346.5,
+        "y": 411,
+        "width": 518.5,
+        "height": 258
+      },
+      {
+        "selector": "pp-timer",
+        "x": 1346.5,
+        "y": 703,
+        "width": 518.5,
+        "height": 89
+      }
+    ],
+    "collisions": [
+      {
+        "selector": "pp-grid",
+        "x": 628.5,
+        "y": 98.5,
+        "width": 663,
+        "height": 883
+      }
+    ],
+    "codeSize": 55.012,
+    "addressSize": null,
+    "addressNoWrap": true,
+    "overflow": false,
+    "compact": false,
+    "unsupported": true,
+    "overlap": true
+  },
+  {
+    "game": "peek-poker",
+    "state": "pick",
+    "code": "z",
+    "width": 1920,
+    "height": 1080,
+    "codeRect": {
+      "x": 1399,
+      "y": 881,
+      "width": 466,
+      "height": 144
+    },
+    "obstacles": [
+      {
+        "selector": "pp-player",
+        "x": 55,
+        "y": 396.5,
+        "width": 518.5,
+        "height": 87
+      },
+      {
+        "selector": "pp-player",
+        "x": 55,
+        "y": 496.5,
+        "width": 518.5,
+        "height": 87
+      },
+      {
+        "selector": "pp-player",
+        "x": 55,
+        "y": 596.5,
+        "width": 518.5,
+        "height": 87
+      },
+      {
+        "selector": "pp-grid",
+        "x": 628.5,
+        "y": 98.5,
+        "width": 663,
+        "height": 883
+      },
+      {
+        "selector": "",
+        "x": 1346.5,
+        "y": 288,
+        "width": 518.5,
+        "height": 89
+      },
+      {
+        "selector": "pp-shared",
+        "x": 1346.5,
+        "y": 411,
+        "width": 518.5,
+        "height": 258
+      },
+      {
+        "selector": "pp-timer",
+        "x": 1346.5,
+        "y": 703,
+        "width": 518.5,
+        "height": 89
+      }
+    ],
+    "collisions": [],
+    "codeSize": 55.012,
+    "addressSize": 34,
+    "addressNoWrap": true,
+    "overflow": false,
+    "compact": false,
+    "unsupported": false,
+    "overlap": false
+  },
+  {
+    "game": "peek-poker",
+    "state": "pick",
+    "code": "w",
+    "width": 1920,
+    "height": 1080,
+    "codeRect": {
+      "x": 1399,
+      "y": 55,
+      "width": 466,
+      "height": 144
+    },
+    "obstacles": [
+      {
+        "selector": "pp-player",
+        "x": 55,
+        "y": 396.5,
+        "width": 518.5,
+        "height": 87
+      },
+      {
+        "selector": "pp-player",
+        "x": 55,
+        "y": 496.5,
+        "width": 518.5,
+        "height": 87
+      },
+      {
+        "selector": "pp-player",
+        "x": 55,
+        "y": 596.5,
+        "width": 518.5,
+        "height": 87
+      },
+      {
+        "selector": "pp-grid",
+        "x": 628.5,
+        "y": 98.5,
+        "width": 663,
+        "height": 883
+      },
+      {
+        "selector": "",
+        "x": 1346.5,
+        "y": 288,
+        "width": 518.5,
+        "height": 89
+      },
+      {
+        "selector": "pp-shared",
+        "x": 1346.5,
+        "y": 411,
+        "width": 518.5,
+        "height": 258
+      },
+      {
+        "selector": "pp-timer",
+        "x": 1346.5,
+        "y": 703,
+        "width": 518.5,
+        "height": 89
+      }
+    ],
+    "collisions": [],
+    "codeSize": 55.012,
+    "addressSize": 34,
+    "addressNoWrap": true,
+    "overflow": false,
+    "corner": "top-right",
+    "compact": false,
+    "unsupported": false,
+    "overlap": false
+  },
+  {
+    "game": "peek-poker",
+    "state": "pick",
+    "code": "x",
+    "width": 1280,
+    "height": 720,
+    "codeRect": {
+      "x": 1399.0000305175781,
+      "y": 55.00000190734863,
+      "width": 466.0000305175781,
+      "height": 144
+    },
+    "obstacles": [
+      {
+        "selector": "pp-player",
+        "x": 55.00000190734863,
+        "y": 396.50001525878906,
+        "width": 518.5000305175781,
+        "height": 87
+      },
+      {
+        "selector": "pp-player",
+        "x": 55.00000190734863,
+        "y": 496.5,
+        "width": 518.5000305175781,
+        "height": 87
+      },
+      {
+        "selector": "pp-player",
+        "x": 55.00000190734863,
+        "y": 596.5000305175781,
+        "width": 518.5000305175781,
+        "height": 87
+      },
+      {
+        "selector": "pp-grid",
+        "x": 628.5,
+        "y": 98.50000762939453,
+        "width": 663,
+        "height": 883.0000305175781
+      },
+      {
+        "selector": "",
+        "x": 1346.5000305175781,
+        "y": 288,
+        "width": 518.5000305175781,
+        "height": 89.00001525878906
+      },
+      {
+        "selector": "pp-shared",
+        "x": 1346.5000305175781,
+        "y": 411,
+        "width": 518.5000305175781,
+        "height": 258
+      },
+      {
+        "selector": "pp-timer",
+        "x": 1346.5000305175781,
+        "y": 703.0000305175781,
+        "width": 518.5000305175781,
+        "height": 88.99996948242188
+      }
+    ],
+    "collisions": [],
+    "codeSize": 55.012,
+    "addressSize": 34,
+    "addressNoWrap": true,
+    "overflow": false,
+    "compact": false,
+    "unsupported": false,
+    "overlap": false
+  },
+  {
+    "game": "peek-poker",
+    "state": "pick",
+    "code": "y",
+    "width": 1280,
+    "height": 720,
+    "codeRect": {
+      "x": 727.0000305175781,
+      "y": 55.00000190734863,
+      "width": 466.0000305175781,
+      "height": 88.99999809265137
+    },
+    "obstacles": [
+      {
+        "selector": "pp-player",
+        "x": 55.00000190734863,
+        "y": 396.50001525878906,
+        "width": 518.5000305175781,
+        "height": 87
+      },
+      {
+        "selector": "pp-player",
+        "x": 55.00000190734863,
+        "y": 496.5,
+        "width": 518.5000305175781,
+        "height": 87
+      },
+      {
+        "selector": "pp-player",
+        "x": 55.00000190734863,
+        "y": 596.5000305175781,
+        "width": 518.5000305175781,
+        "height": 87
+      },
+      {
+        "selector": "pp-grid",
+        "x": 628.5,
+        "y": 98.50000762939453,
+        "width": 663,
+        "height": 883.0000305175781
+      },
+      {
+        "selector": "",
+        "x": 1346.5000305175781,
+        "y": 288,
+        "width": 518.5000305175781,
+        "height": 89.00001525878906
+      },
+      {
+        "selector": "pp-shared",
+        "x": 1346.5000305175781,
+        "y": 411,
+        "width": 518.5000305175781,
+        "height": 258
+      },
+      {
+        "selector": "pp-timer",
+        "x": 1346.5000305175781,
+        "y": 703.0000305175781,
+        "width": 518.5000305175781,
+        "height": 88.99996948242188
+      }
+    ],
+    "collisions": [
+      {
+        "selector": "pp-grid",
+        "x": 628.5,
+        "y": 98.50000762939453,
+        "width": 663,
+        "height": 883.0000305175781
+      }
+    ],
+    "codeSize": 55.012,
+    "addressSize": null,
+    "addressNoWrap": true,
+    "overflow": false,
+    "compact": false,
+    "unsupported": true,
+    "overlap": true
+  },
+  {
+    "game": "peek-poker",
+    "state": "pick",
+    "code": "z",
+    "width": 1280,
+    "height": 720,
+    "codeRect": {
+      "x": 1399.0000305175781,
+      "y": 881.0000610351562,
+      "width": 466.0000305175781,
+      "height": 144
+    },
+    "obstacles": [
+      {
+        "selector": "pp-player",
+        "x": 55.00000190734863,
+        "y": 396.50001525878906,
+        "width": 518.5000305175781,
+        "height": 87
+      },
+      {
+        "selector": "pp-player",
+        "x": 55.00000190734863,
+        "y": 496.5,
+        "width": 518.5000305175781,
+        "height": 87
+      },
+      {
+        "selector": "pp-player",
+        "x": 55.00000190734863,
+        "y": 596.5000305175781,
+        "width": 518.5000305175781,
+        "height": 87
+      },
+      {
+        "selector": "pp-grid",
+        "x": 628.5,
+        "y": 98.50000762939453,
+        "width": 663,
+        "height": 883.0000305175781
+      },
+      {
+        "selector": "",
+        "x": 1346.5000305175781,
+        "y": 288,
+        "width": 518.5000305175781,
+        "height": 89.00001525878906
+      },
+      {
+        "selector": "pp-shared",
+        "x": 1346.5000305175781,
+        "y": 411,
+        "width": 518.5000305175781,
+        "height": 258
+      },
+      {
+        "selector": "pp-timer",
+        "x": 1346.5000305175781,
+        "y": 703.0000305175781,
+        "width": 518.5000305175781,
+        "height": 88.99996948242188
+      }
+    ],
+    "collisions": [],
+    "codeSize": 55.012,
+    "addressSize": 34,
+    "addressNoWrap": true,
+    "overflow": false,
+    "compact": false,
+    "unsupported": false,
+    "overlap": false
+  },
+  {
+    "game": "peek-poker",
+    "state": "pick",
+    "code": "w",
+    "width": 1280,
+    "height": 720,
+    "codeRect": {
+      "x": 1399.0000305175781,
+      "y": 55.00000190734863,
+      "width": 466.0000305175781,
+      "height": 144
+    },
+    "obstacles": [
+      {
+        "selector": "pp-player",
+        "x": 55.00000190734863,
+        "y": 396.50001525878906,
+        "width": 518.5000305175781,
+        "height": 87
+      },
+      {
+        "selector": "pp-player",
+        "x": 55.00000190734863,
+        "y": 496.5,
+        "width": 518.5000305175781,
+        "height": 87
+      },
+      {
+        "selector": "pp-player",
+        "x": 55.00000190734863,
+        "y": 596.5000305175781,
+        "width": 518.5000305175781,
+        "height": 87
+      },
+      {
+        "selector": "pp-grid",
+        "x": 628.5,
+        "y": 98.50000762939453,
+        "width": 663,
+        "height": 883.0000305175781
+      },
+      {
+        "selector": "",
+        "x": 1346.5000305175781,
+        "y": 288,
+        "width": 518.5000305175781,
+        "height": 89.00001525878906
+      },
+      {
+        "selector": "pp-shared",
+        "x": 1346.5000305175781,
+        "y": 411,
+        "width": 518.5000305175781,
+        "height": 258
+      },
+      {
+        "selector": "pp-timer",
+        "x": 1346.5000305175781,
+        "y": 703.0000305175781,
+        "width": 518.5000305175781,
+        "height": 88.99996948242188
+      }
+    ],
+    "collisions": [],
+    "codeSize": 55.012,
+    "addressSize": 34,
+    "addressNoWrap": true,
+    "overflow": false,
+    "corner": "top-right",
+    "compact": false,
+    "unsupported": false,
+    "overlap": false
+  },
+  {
+    "game": "rabakz",
+    "state": "question",
+    "code": "x",
+    "width": 1920,
+    "height": 1080,
+    "codeRect": {
+      "x": 1399,
+      "y": 55,
+      "width": 466,
+      "height": 144
+    },
+    "obstacles": [
+      {
+        "selector": "",
+        "x": 55,
+        "y": 55,
+        "width": 411.640625,
+        "height": 68
+      },
+      {
+        "selector": "rz-header-detail",
+        "x": 1784.59375,
+        "y": 60.40625,
+        "width": 80.40625,
+        "height": 57.1875
+      },
+      {
+        "selector": "rz-question",
+        "x": 50,
+        "y": 131,
+        "width": 1820,
+        "height": 81
+      },
+      {
+        "selector": "rz-card-box",
+        "x": 55,
+        "y": 225,
+        "width": 894.5,
+        "height": 194.5
+      },
+      {
+        "selector": "rz-card-box",
+        "x": 970.5,
+        "y": 225,
+        "width": 894.5,
+        "height": 194.5
+      },
+      {
+        "selector": "rz-card-box",
+        "x": 55,
+        "y": 440.5,
+        "width": 894.5,
+        "height": 194.5
+      },
+      {
+        "selector": "rz-card-box",
+        "x": 970.5,
+        "y": 440.5,
+        "width": 894.5,
+        "height": 194.5
+      },
+      {
+        "selector": "rz-outcome",
+        "x": 55,
+        "y": 648,
+        "width": 1810,
+        "height": 89
+      },
+      {
+        "selector": "rz-seat-row",
+        "x": 55,
+        "y": 745,
+        "width": 442.75,
+        "height": 133.5
+      },
+      {
+        "selector": "rz-seat-row",
+        "x": 510.75,
+        "y": 745,
+        "width": 442.75,
+        "height": 133.5
+      },
+      {
+        "selector": "rz-seat-row",
+        "x": 966.5,
+        "y": 745,
+        "width": 442.75,
+        "height": 133.5
+      }
+    ],
+    "collisions": [
+      {
+        "selector": "rz-header-detail",
+        "x": 1784.59375,
+        "y": 60.40625,
+        "width": 80.40625,
+        "height": 57.1875
+      },
+      {
+        "selector": "rz-question",
+        "x": 50,
+        "y": 131,
+        "width": 1820,
+        "height": 81
+      }
+    ],
+    "codeSize": 55.012,
+    "addressSize": 34,
+    "addressNoWrap": true,
+    "overflow": false,
+    "compact": false,
+    "unsupported": false,
+    "overlap": true
+  },
+  {
+    "game": "rabakz",
+    "state": "question",
+    "code": "y",
+    "width": 1920,
+    "height": 1080,
+    "codeRect": {
+      "x": 727,
+      "y": 55,
+      "width": 466,
+      "height": 89
+    },
+    "obstacles": [
+      {
+        "selector": "",
+        "x": 55,
+        "y": 55,
+        "width": 411.640625,
+        "height": 68
+      },
+      {
+        "selector": "rz-header-detail",
+        "x": 1784.59375,
+        "y": 60.40625,
+        "width": 80.40625,
+        "height": 57.1875
+      },
+      {
+        "selector": "rz-question",
+        "x": 50,
+        "y": 131,
+        "width": 1820,
+        "height": 81
+      },
+      {
+        "selector": "rz-card-box",
+        "x": 55,
+        "y": 225,
+        "width": 894.5,
+        "height": 194.5
+      },
+      {
+        "selector": "rz-card-box",
+        "x": 970.5,
+        "y": 225,
+        "width": 894.5,
+        "height": 194.5
+      },
+      {
+        "selector": "rz-card-box",
+        "x": 55,
+        "y": 440.5,
+        "width": 894.5,
+        "height": 194.5
+      },
+      {
+        "selector": "rz-card-box",
+        "x": 970.5,
+        "y": 440.5,
+        "width": 894.5,
+        "height": 194.5
+      },
+      {
+        "selector": "rz-outcome",
+        "x": 55,
+        "y": 648,
+        "width": 1810,
+        "height": 89
+      },
+      {
+        "selector": "rz-seat-row",
+        "x": 55,
+        "y": 745,
+        "width": 442.75,
+        "height": 133.5
+      },
+      {
+        "selector": "rz-seat-row",
+        "x": 510.75,
+        "y": 745,
+        "width": 442.75,
+        "height": 133.5
+      },
+      {
+        "selector": "rz-seat-row",
+        "x": 966.5,
+        "y": 745,
+        "width": 442.75,
+        "height": 133.5
+      }
+    ],
+    "collisions": [
+      {
+        "selector": "rz-question",
+        "x": 50,
+        "y": 131,
+        "width": 1820,
+        "height": 81
+      }
+    ],
+    "codeSize": 55.012,
+    "addressSize": null,
+    "addressNoWrap": true,
+    "overflow": false,
+    "compact": false,
+    "unsupported": false,
+    "overlap": true
+  },
+  {
+    "game": "rabakz",
+    "state": "question",
+    "code": "z",
+    "width": 1920,
+    "height": 1080,
+    "codeRect": {
+      "x": 1399,
+      "y": 881,
+      "width": 466,
+      "height": 144
+    },
+    "obstacles": [
+      {
+        "selector": "",
+        "x": 55,
+        "y": 55,
+        "width": 411.640625,
+        "height": 68
+      },
+      {
+        "selector": "rz-header-detail",
+        "x": 1784.59375,
+        "y": 60.40625,
+        "width": 80.40625,
+        "height": 57.1875
+      },
+      {
+        "selector": "rz-question",
+        "x": 50,
+        "y": 131,
+        "width": 1820,
+        "height": 81
+      },
+      {
+        "selector": "rz-card-box",
+        "x": 55,
+        "y": 225,
+        "width": 894.5,
+        "height": 194.5
+      },
+      {
+        "selector": "rz-card-box",
+        "x": 970.5,
+        "y": 225,
+        "width": 894.5,
+        "height": 194.5
+      },
+      {
+        "selector": "rz-card-box",
+        "x": 55,
+        "y": 440.5,
+        "width": 894.5,
+        "height": 194.5
+      },
+      {
+        "selector": "rz-card-box",
+        "x": 970.5,
+        "y": 440.5,
+        "width": 894.5,
+        "height": 194.5
+      },
+      {
+        "selector": "rz-outcome",
+        "x": 55,
+        "y": 648,
+        "width": 1810,
+        "height": 89
+      },
+      {
+        "selector": "rz-seat-row",
+        "x": 55,
+        "y": 745,
+        "width": 442.75,
+        "height": 133.5
+      },
+      {
+        "selector": "rz-seat-row",
+        "x": 510.75,
+        "y": 745,
+        "width": 442.75,
+        "height": 133.5
+      },
+      {
+        "selector": "rz-seat-row",
+        "x": 966.5,
+        "y": 745,
+        "width": 442.75,
+        "height": 133.5
+      }
+    ],
+    "collisions": [],
+    "codeSize": 55.012,
+    "addressSize": 34,
+    "addressNoWrap": true,
+    "overflow": false,
+    "compact": false,
+    "unsupported": false,
+    "overlap": false
+  },
+  {
+    "game": "rabakz",
+    "state": "question",
+    "code": "w",
+    "width": 1920,
+    "height": 1080,
+    "codeRect": {
+      "x": 1399,
+      "y": 881,
+      "width": 466,
+      "height": 144
+    },
+    "obstacles": [
+      {
+        "selector": "",
+        "x": 55,
+        "y": 55,
+        "width": 411.640625,
+        "height": 68
+      },
+      {
+        "selector": "rz-header-detail",
+        "x": 1784.59375,
+        "y": 60.40625,
+        "width": 80.40625,
+        "height": 57.1875
+      },
+      {
+        "selector": "rz-question",
+        "x": 50,
+        "y": 131,
+        "width": 1820,
+        "height": 81
+      },
+      {
+        "selector": "rz-card-box",
+        "x": 55,
+        "y": 225,
+        "width": 894.5,
+        "height": 194.5
+      },
+      {
+        "selector": "rz-card-box",
+        "x": 970.5,
+        "y": 225,
+        "width": 894.5,
+        "height": 194.5
+      },
+      {
+        "selector": "rz-card-box",
+        "x": 55,
+        "y": 440.5,
+        "width": 894.5,
+        "height": 194.5
+      },
+      {
+        "selector": "rz-card-box",
+        "x": 970.5,
+        "y": 440.5,
+        "width": 894.5,
+        "height": 194.5
+      },
+      {
+        "selector": "rz-outcome",
+        "x": 55,
+        "y": 648,
+        "width": 1810,
+        "height": 89
+      },
+      {
+        "selector": "rz-seat-row",
+        "x": 55,
+        "y": 745,
+        "width": 442.75,
+        "height": 133.5
+      },
+      {
+        "selector": "rz-seat-row",
+        "x": 510.75,
+        "y": 745,
+        "width": 442.75,
+        "height": 133.5
+      },
+      {
+        "selector": "rz-seat-row",
+        "x": 966.5,
+        "y": 745,
+        "width": 442.75,
+        "height": 133.5
+      }
+    ],
+    "collisions": [],
+    "codeSize": 55.012,
+    "addressSize": 34,
+    "addressNoWrap": true,
+    "overflow": false,
+    "corner": "bottom-right",
+    "compact": false,
+    "unsupported": false,
+    "overlap": false
+  },
+  {
+    "game": "rabakz",
+    "state": "question",
+    "code": "x",
+    "width": 1280,
+    "height": 720,
+    "codeRect": {
+      "x": 1399.0000305175781,
+      "y": 55.00000190734863,
+      "width": 466.0000305175781,
+      "height": 144
+    },
+    "obstacles": [
+      {
+        "selector": "",
+        "x": 55.00000190734863,
+        "y": 55.00000190734863,
+        "width": 411.64064025878906,
+        "height": 67.99999809265137
+      },
+      {
+        "selector": "rz-header-detail",
+        "x": 1784.5938720703125,
+        "y": 60.406253814697266,
+        "width": 80.40618896484375,
+        "height": 57.1875
+      },
+      {
+        "selector": "rz-question",
+        "x": 50.000003814697266,
+        "y": 131.00000381469727,
+        "width": 1820.0000610351562,
+        "height": 81.0000114440918
+      },
+      {
+        "selector": "rz-card-box",
+        "x": 55.00000190734863,
+        "y": 225,
+        "width": 894.4999694824219,
+        "height": 194.50003051757812
+      },
+      {
+        "selector": "rz-card-box",
+        "x": 970.5,
+        "y": 225,
+        "width": 894.5000610351562,
+        "height": 194.50003051757812
+      },
+      {
+        "selector": "rz-card-box",
+        "x": 55.00000190734863,
+        "y": 440.5000305175781,
+        "width": 894.4999694824219,
+        "height": 194.49998474121094
+      },
+      {
+        "selector": "rz-card-box",
+        "x": 970.5,
+        "y": 440.5000305175781,
+        "width": 894.5000610351562,
+        "height": 194.49998474121094
+      },
+      {
+        "selector": "rz-outcome",
+        "x": 55.00000190734863,
+        "y": 648,
+        "width": 1810.0001220703125,
+        "height": 89.00001525878906
+      },
+      {
+        "selector": "rz-seat-row",
+        "x": 55.00000190734863,
+        "y": 745.0000305175781,
+        "width": 442.7500305175781,
+        "height": 133.5
+      },
+      {
+        "selector": "rz-seat-row",
+        "x": 510.75,
+        "y": 745.0000305175781,
+        "width": 442.7500305175781,
+        "height": 133.5
+      },
+      {
+        "selector": "rz-seat-row",
+        "x": 966.5000610351562,
+        "y": 745.0000305175781,
+        "width": 442.74993896484375,
+        "height": 133.5
+      }
+    ],
+    "collisions": [
+      {
+        "selector": "rz-header-detail",
+        "x": 1784.5938720703125,
+        "y": 60.406253814697266,
+        "width": 80.40618896484375,
+        "height": 57.1875
+      },
+      {
+        "selector": "rz-question",
+        "x": 50.000003814697266,
+        "y": 131.00000381469727,
+        "width": 1820.0000610351562,
+        "height": 81.0000114440918
+      }
+    ],
+    "codeSize": 55.012,
+    "addressSize": 34,
+    "addressNoWrap": true,
+    "overflow": false,
+    "compact": false,
+    "unsupported": false,
+    "overlap": true
+  },
+  {
+    "game": "rabakz",
+    "state": "question",
+    "code": "y",
+    "width": 1280,
+    "height": 720,
+    "codeRect": {
+      "x": 727.0000305175781,
+      "y": 55.00000190734863,
+      "width": 466.0000305175781,
+      "height": 88.99999809265137
+    },
+    "obstacles": [
+      {
+        "selector": "",
+        "x": 55.00000190734863,
+        "y": 55.00000190734863,
+        "width": 411.64064025878906,
+        "height": 67.99999809265137
+      },
+      {
+        "selector": "rz-header-detail",
+        "x": 1784.5938720703125,
+        "y": 60.406253814697266,
+        "width": 80.40618896484375,
+        "height": 57.1875
+      },
+      {
+        "selector": "rz-question",
+        "x": 50.000003814697266,
+        "y": 131.00000381469727,
+        "width": 1820.0000610351562,
+        "height": 81.0000114440918
+      },
+      {
+        "selector": "rz-card-box",
+        "x": 55.00000190734863,
+        "y": 225,
+        "width": 894.4999694824219,
+        "height": 194.50003051757812
+      },
+      {
+        "selector": "rz-card-box",
+        "x": 970.5,
+        "y": 225,
+        "width": 894.5000610351562,
+        "height": 194.50003051757812
+      },
+      {
+        "selector": "rz-card-box",
+        "x": 55.00000190734863,
+        "y": 440.5000305175781,
+        "width": 894.4999694824219,
+        "height": 194.49998474121094
+      },
+      {
+        "selector": "rz-card-box",
+        "x": 970.5,
+        "y": 440.5000305175781,
+        "width": 894.5000610351562,
+        "height": 194.49998474121094
+      },
+      {
+        "selector": "rz-outcome",
+        "x": 55.00000190734863,
+        "y": 648,
+        "width": 1810.0001220703125,
+        "height": 89.00001525878906
+      },
+      {
+        "selector": "rz-seat-row",
+        "x": 55.00000190734863,
+        "y": 745.0000305175781,
+        "width": 442.7500305175781,
+        "height": 133.5
+      },
+      {
+        "selector": "rz-seat-row",
+        "x": 510.75,
+        "y": 745.0000305175781,
+        "width": 442.7500305175781,
+        "height": 133.5
+      },
+      {
+        "selector": "rz-seat-row",
+        "x": 966.5000610351562,
+        "y": 745.0000305175781,
+        "width": 442.74993896484375,
+        "height": 133.5
+      }
+    ],
+    "collisions": [
+      {
+        "selector": "rz-question",
+        "x": 50.000003814697266,
+        "y": 131.00000381469727,
+        "width": 1820.0000610351562,
+        "height": 81.0000114440918
+      }
+    ],
+    "codeSize": 55.012,
+    "addressSize": null,
+    "addressNoWrap": true,
+    "overflow": false,
+    "compact": false,
+    "unsupported": false,
+    "overlap": true
+  },
+  {
+    "game": "rabakz",
+    "state": "question",
+    "code": "z",
+    "width": 1280,
+    "height": 720,
+    "codeRect": {
+      "x": 1399.0000305175781,
+      "y": 881.0000610351562,
+      "width": 466.0000305175781,
+      "height": 144
+    },
+    "obstacles": [
+      {
+        "selector": "",
+        "x": 55.00000190734863,
+        "y": 55.00000190734863,
+        "width": 411.64064025878906,
+        "height": 67.99999809265137
+      },
+      {
+        "selector": "rz-header-detail",
+        "x": 1784.5938720703125,
+        "y": 60.406253814697266,
+        "width": 80.40618896484375,
+        "height": 57.1875
+      },
+      {
+        "selector": "rz-question",
+        "x": 50.000003814697266,
+        "y": 131.00000381469727,
+        "width": 1820.0000610351562,
+        "height": 81.0000114440918
+      },
+      {
+        "selector": "rz-card-box",
+        "x": 55.00000190734863,
+        "y": 225,
+        "width": 894.4999694824219,
+        "height": 194.50003051757812
+      },
+      {
+        "selector": "rz-card-box",
+        "x": 970.5,
+        "y": 225,
+        "width": 894.5000610351562,
+        "height": 194.50003051757812
+      },
+      {
+        "selector": "rz-card-box",
+        "x": 55.00000190734863,
+        "y": 440.5000305175781,
+        "width": 894.4999694824219,
+        "height": 194.49998474121094
+      },
+      {
+        "selector": "rz-card-box",
+        "x": 970.5,
+        "y": 440.5000305175781,
+        "width": 894.5000610351562,
+        "height": 194.49998474121094
+      },
+      {
+        "selector": "rz-outcome",
+        "x": 55.00000190734863,
+        "y": 648,
+        "width": 1810.0001220703125,
+        "height": 89.00001525878906
+      },
+      {
+        "selector": "rz-seat-row",
+        "x": 55.00000190734863,
+        "y": 745.0000305175781,
+        "width": 442.7500305175781,
+        "height": 133.5
+      },
+      {
+        "selector": "rz-seat-row",
+        "x": 510.75,
+        "y": 745.0000305175781,
+        "width": 442.7500305175781,
+        "height": 133.5
+      },
+      {
+        "selector": "rz-seat-row",
+        "x": 966.5000610351562,
+        "y": 745.0000305175781,
+        "width": 442.74993896484375,
+        "height": 133.5
+      }
+    ],
+    "collisions": [],
+    "codeSize": 55.012,
+    "addressSize": 34,
+    "addressNoWrap": true,
+    "overflow": false,
+    "compact": false,
+    "unsupported": false,
+    "overlap": false
+  },
+  {
+    "game": "rabakz",
+    "state": "question",
+    "code": "w",
+    "width": 1280,
+    "height": 720,
+    "codeRect": {
+      "x": 1399.0000305175781,
+      "y": 881.0000610351562,
+      "width": 466.0000305175781,
+      "height": 144
+    },
+    "obstacles": [
+      {
+        "selector": "",
+        "x": 55.00000190734863,
+        "y": 55.00000190734863,
+        "width": 411.64064025878906,
+        "height": 67.99999809265137
+      },
+      {
+        "selector": "rz-header-detail",
+        "x": 1784.5938720703125,
+        "y": 60.406253814697266,
+        "width": 80.40618896484375,
+        "height": 57.1875
+      },
+      {
+        "selector": "rz-question",
+        "x": 50.000003814697266,
+        "y": 131.00000381469727,
+        "width": 1820.0000610351562,
+        "height": 81.0000114440918
+      },
+      {
+        "selector": "rz-card-box",
+        "x": 55.00000190734863,
+        "y": 225,
+        "width": 894.4999694824219,
+        "height": 194.50003051757812
+      },
+      {
+        "selector": "rz-card-box",
+        "x": 970.5,
+        "y": 225,
+        "width": 894.5000610351562,
+        "height": 194.50003051757812
+      },
+      {
+        "selector": "rz-card-box",
+        "x": 55.00000190734863,
+        "y": 440.5000305175781,
+        "width": 894.4999694824219,
+        "height": 194.49998474121094
+      },
+      {
+        "selector": "rz-card-box",
+        "x": 970.5,
+        "y": 440.5000305175781,
+        "width": 894.5000610351562,
+        "height": 194.49998474121094
+      },
+      {
+        "selector": "rz-outcome",
+        "x": 55.00000190734863,
+        "y": 648,
+        "width": 1810.0001220703125,
+        "height": 89.00001525878906
+      },
+      {
+        "selector": "rz-seat-row",
+        "x": 55.00000190734863,
+        "y": 745.0000305175781,
+        "width": 442.7500305175781,
+        "height": 133.5
+      },
+      {
+        "selector": "rz-seat-row",
+        "x": 510.75,
+        "y": 745.0000305175781,
+        "width": 442.7500305175781,
+        "height": 133.5
+      },
+      {
+        "selector": "rz-seat-row",
+        "x": 966.5000610351562,
+        "y": 745.0000305175781,
+        "width": 442.74993896484375,
+        "height": 133.5
+      }
+    ],
+    "collisions": [],
+    "codeSize": 55.012,
+    "addressSize": 34,
+    "addressNoWrap": true,
+    "overflow": false,
+    "corner": "bottom-right",
+    "compact": false,
+    "unsupported": false,
+    "overlap": false
+  },
+  {
+    "game": "rabakz",
+    "state": "reveal",
+    "code": "x",
+    "width": 1920,
+    "height": 1080,
+    "codeRect": {
+      "x": 1399,
+      "y": 55,
+      "width": 466,
+      "height": 144
+    },
+    "obstacles": [
+      {
+        "selector": "",
+        "x": 55,
+        "y": 55,
+        "width": 411.640625,
+        "height": 68
+      },
+      {
+        "selector": "rz-header-detail",
+        "x": 1784.59375,
+        "y": 60.40625,
+        "width": 80.40625,
+        "height": 57.1875
+      },
+      {
+        "selector": "rz-question",
+        "x": 50,
+        "y": 131,
+        "width": 1820,
+        "height": 81
+      },
+      {
+        "selector": "rz-card-box",
+        "x": 55,
+        "y": 225,
+        "width": 894.5,
+        "height": 194.5
+      },
+      {
+        "selector": "rz-card-box",
+        "x": 970.5,
+        "y": 225,
+        "width": 894.5,
+        "height": 194.5
+      },
+      {
+        "selector": "rz-card-box",
+        "x": 55,
+        "y": 440.5,
+        "width": 894.5,
+        "height": 194.5
+      },
+      {
+        "selector": "rz-card-box",
+        "x": 970.5,
+        "y": 440.5,
+        "width": 894.5,
+        "height": 194.5
+      },
+      {
+        "selector": "rz-outcome",
+        "x": 55,
+        "y": 648,
+        "width": 1810,
+        "height": 89
+      },
+      {
+        "selector": "rz-seat-row",
+        "x": 55,
+        "y": 745,
+        "width": 442.75,
+        "height": 133.5
+      },
+      {
+        "selector": "rz-seat-row",
+        "x": 510.75,
+        "y": 745,
+        "width": 442.75,
+        "height": 133.5
+      },
+      {
+        "selector": "rz-seat-row",
+        "x": 966.5,
+        "y": 745,
+        "width": 442.75,
+        "height": 133.5
+      }
+    ],
+    "collisions": [
+      {
+        "selector": "rz-header-detail",
+        "x": 1784.59375,
+        "y": 60.40625,
+        "width": 80.40625,
+        "height": 57.1875
+      },
+      {
+        "selector": "rz-question",
+        "x": 50,
+        "y": 131,
+        "width": 1820,
+        "height": 81
+      }
+    ],
+    "codeSize": 55.012,
+    "addressSize": 34,
+    "addressNoWrap": true,
+    "overflow": false,
+    "compact": false,
+    "unsupported": false,
+    "overlap": true
+  },
+  {
+    "game": "rabakz",
+    "state": "reveal",
+    "code": "y",
+    "width": 1920,
+    "height": 1080,
+    "codeRect": {
+      "x": 727,
+      "y": 55,
+      "width": 466,
+      "height": 89
+    },
+    "obstacles": [
+      {
+        "selector": "",
+        "x": 55,
+        "y": 55,
+        "width": 411.640625,
+        "height": 68
+      },
+      {
+        "selector": "rz-header-detail",
+        "x": 1784.59375,
+        "y": 60.40625,
+        "width": 80.40625,
+        "height": 57.1875
+      },
+      {
+        "selector": "rz-question",
+        "x": 50,
+        "y": 131,
+        "width": 1820,
+        "height": 81
+      },
+      {
+        "selector": "rz-card-box",
+        "x": 55,
+        "y": 225,
+        "width": 894.5,
+        "height": 194.5
+      },
+      {
+        "selector": "rz-card-box",
+        "x": 970.5,
+        "y": 225,
+        "width": 894.5,
+        "height": 194.5
+      },
+      {
+        "selector": "rz-card-box",
+        "x": 55,
+        "y": 440.5,
+        "width": 894.5,
+        "height": 194.5
+      },
+      {
+        "selector": "rz-card-box",
+        "x": 970.5,
+        "y": 440.5,
+        "width": 894.5,
+        "height": 194.5
+      },
+      {
+        "selector": "rz-outcome",
+        "x": 55,
+        "y": 648,
+        "width": 1810,
+        "height": 89
+      },
+      {
+        "selector": "rz-seat-row",
+        "x": 55,
+        "y": 745,
+        "width": 442.75,
+        "height": 133.5
+      },
+      {
+        "selector": "rz-seat-row",
+        "x": 510.75,
+        "y": 745,
+        "width": 442.75,
+        "height": 133.5
+      },
+      {
+        "selector": "rz-seat-row",
+        "x": 966.5,
+        "y": 745,
+        "width": 442.75,
+        "height": 133.5
+      }
+    ],
+    "collisions": [
+      {
+        "selector": "rz-question",
+        "x": 50,
+        "y": 131,
+        "width": 1820,
+        "height": 81
+      }
+    ],
+    "codeSize": 55.012,
+    "addressSize": null,
+    "addressNoWrap": true,
+    "overflow": false,
+    "compact": false,
+    "unsupported": false,
+    "overlap": true
+  },
+  {
+    "game": "rabakz",
+    "state": "reveal",
+    "code": "z",
+    "width": 1920,
+    "height": 1080,
+    "codeRect": {
+      "x": 1399,
+      "y": 881,
+      "width": 466,
+      "height": 144
+    },
+    "obstacles": [
+      {
+        "selector": "",
+        "x": 55,
+        "y": 55,
+        "width": 411.640625,
+        "height": 68
+      },
+      {
+        "selector": "rz-header-detail",
+        "x": 1784.59375,
+        "y": 60.40625,
+        "width": 80.40625,
+        "height": 57.1875
+      },
+      {
+        "selector": "rz-question",
+        "x": 50,
+        "y": 131,
+        "width": 1820,
+        "height": 81
+      },
+      {
+        "selector": "rz-card-box",
+        "x": 55,
+        "y": 225,
+        "width": 894.5,
+        "height": 194.5
+      },
+      {
+        "selector": "rz-card-box",
+        "x": 970.5,
+        "y": 225,
+        "width": 894.5,
+        "height": 194.5
+      },
+      {
+        "selector": "rz-card-box",
+        "x": 55,
+        "y": 440.5,
+        "width": 894.5,
+        "height": 194.5
+      },
+      {
+        "selector": "rz-card-box",
+        "x": 970.5,
+        "y": 440.5,
+        "width": 894.5,
+        "height": 194.5
+      },
+      {
+        "selector": "rz-outcome",
+        "x": 55,
+        "y": 648,
+        "width": 1810,
+        "height": 89
+      },
+      {
+        "selector": "rz-seat-row",
+        "x": 55,
+        "y": 745,
+        "width": 442.75,
+        "height": 133.5
+      },
+      {
+        "selector": "rz-seat-row",
+        "x": 510.75,
+        "y": 745,
+        "width": 442.75,
+        "height": 133.5
+      },
+      {
+        "selector": "rz-seat-row",
+        "x": 966.5,
+        "y": 745,
+        "width": 442.75,
+        "height": 133.5
+      }
+    ],
+    "collisions": [],
+    "codeSize": 55.012,
+    "addressSize": 34,
+    "addressNoWrap": true,
+    "overflow": false,
+    "compact": false,
+    "unsupported": false,
+    "overlap": false
+  },
+  {
+    "game": "rabakz",
+    "state": "reveal",
+    "code": "w",
+    "width": 1920,
+    "height": 1080,
+    "codeRect": {
+      "x": 1399,
+      "y": 881,
+      "width": 466,
+      "height": 144
+    },
+    "obstacles": [
+      {
+        "selector": "",
+        "x": 55,
+        "y": 55,
+        "width": 411.640625,
+        "height": 68
+      },
+      {
+        "selector": "rz-header-detail",
+        "x": 1784.59375,
+        "y": 60.40625,
+        "width": 80.40625,
+        "height": 57.1875
+      },
+      {
+        "selector": "rz-question",
+        "x": 50,
+        "y": 131,
+        "width": 1820,
+        "height": 81
+      },
+      {
+        "selector": "rz-card-box",
+        "x": 55,
+        "y": 225,
+        "width": 894.5,
+        "height": 194.5
+      },
+      {
+        "selector": "rz-card-box",
+        "x": 970.5,
+        "y": 225,
+        "width": 894.5,
+        "height": 194.5
+      },
+      {
+        "selector": "rz-card-box",
+        "x": 55,
+        "y": 440.5,
+        "width": 894.5,
+        "height": 194.5
+      },
+      {
+        "selector": "rz-card-box",
+        "x": 970.5,
+        "y": 440.5,
+        "width": 894.5,
+        "height": 194.5
+      },
+      {
+        "selector": "rz-outcome",
+        "x": 55,
+        "y": 648,
+        "width": 1810,
+        "height": 89
+      },
+      {
+        "selector": "rz-seat-row",
+        "x": 55,
+        "y": 745,
+        "width": 442.75,
+        "height": 133.5
+      },
+      {
+        "selector": "rz-seat-row",
+        "x": 510.75,
+        "y": 745,
+        "width": 442.75,
+        "height": 133.5
+      },
+      {
+        "selector": "rz-seat-row",
+        "x": 966.5,
+        "y": 745,
+        "width": 442.75,
+        "height": 133.5
+      }
+    ],
+    "collisions": [],
+    "codeSize": 55.012,
+    "addressSize": 34,
+    "addressNoWrap": true,
+    "overflow": false,
+    "corner": "bottom-right",
+    "compact": false,
+    "unsupported": false,
+    "overlap": false
+  },
+  {
+    "game": "rabakz",
+    "state": "reveal",
+    "code": "x",
+    "width": 1280,
+    "height": 720,
+    "codeRect": {
+      "x": 1399.0000305175781,
+      "y": 55.00000190734863,
+      "width": 466.0000305175781,
+      "height": 144
+    },
+    "obstacles": [
+      {
+        "selector": "",
+        "x": 55.00000190734863,
+        "y": 55.00000190734863,
+        "width": 411.64064025878906,
+        "height": 67.99999809265137
+      },
+      {
+        "selector": "rz-header-detail",
+        "x": 1784.5938720703125,
+        "y": 60.406253814697266,
+        "width": 80.40618896484375,
+        "height": 57.1875
+      },
+      {
+        "selector": "rz-question",
+        "x": 50.000003814697266,
+        "y": 131.00000381469727,
+        "width": 1820.0000610351562,
+        "height": 81.0000114440918
+      },
+      {
+        "selector": "rz-card-box",
+        "x": 55.00000190734863,
+        "y": 225,
+        "width": 894.4999694824219,
+        "height": 194.50003051757812
+      },
+      {
+        "selector": "rz-card-box",
+        "x": 970.5,
+        "y": 225,
+        "width": 894.5000610351562,
+        "height": 194.50003051757812
+      },
+      {
+        "selector": "rz-card-box",
+        "x": 55.00000190734863,
+        "y": 440.5000305175781,
+        "width": 894.4999694824219,
+        "height": 194.49998474121094
+      },
+      {
+        "selector": "rz-card-box",
+        "x": 970.5,
+        "y": 440.5000305175781,
+        "width": 894.5000610351562,
+        "height": 194.49998474121094
+      },
+      {
+        "selector": "rz-outcome",
+        "x": 55.00000190734863,
+        "y": 648,
+        "width": 1810.0001220703125,
+        "height": 89.00001525878906
+      },
+      {
+        "selector": "rz-seat-row",
+        "x": 55.00000190734863,
+        "y": 745.0000305175781,
+        "width": 442.7500305175781,
+        "height": 133.5
+      },
+      {
+        "selector": "rz-seat-row",
+        "x": 510.75,
+        "y": 745.0000305175781,
+        "width": 442.7500305175781,
+        "height": 133.5
+      },
+      {
+        "selector": "rz-seat-row",
+        "x": 966.5000610351562,
+        "y": 745.0000305175781,
+        "width": 442.74993896484375,
+        "height": 133.5
+      }
+    ],
+    "collisions": [
+      {
+        "selector": "rz-header-detail",
+        "x": 1784.5938720703125,
+        "y": 60.406253814697266,
+        "width": 80.40618896484375,
+        "height": 57.1875
+      },
+      {
+        "selector": "rz-question",
+        "x": 50.000003814697266,
+        "y": 131.00000381469727,
+        "width": 1820.0000610351562,
+        "height": 81.0000114440918
+      }
+    ],
+    "codeSize": 55.012,
+    "addressSize": 34,
+    "addressNoWrap": true,
+    "overflow": false,
+    "compact": false,
+    "unsupported": false,
+    "overlap": true
+  },
+  {
+    "game": "rabakz",
+    "state": "reveal",
+    "code": "y",
+    "width": 1280,
+    "height": 720,
+    "codeRect": {
+      "x": 727.0000305175781,
+      "y": 55.00000190734863,
+      "width": 466.0000305175781,
+      "height": 88.99999809265137
+    },
+    "obstacles": [
+      {
+        "selector": "",
+        "x": 55.00000190734863,
+        "y": 55.00000190734863,
+        "width": 411.64064025878906,
+        "height": 67.99999809265137
+      },
+      {
+        "selector": "rz-header-detail",
+        "x": 1784.5938720703125,
+        "y": 60.406253814697266,
+        "width": 80.40618896484375,
+        "height": 57.1875
+      },
+      {
+        "selector": "rz-question",
+        "x": 50.000003814697266,
+        "y": 131.00000381469727,
+        "width": 1820.0000610351562,
+        "height": 81.0000114440918
+      },
+      {
+        "selector": "rz-card-box",
+        "x": 55.00000190734863,
+        "y": 225,
+        "width": 894.4999694824219,
+        "height": 194.50003051757812
+      },
+      {
+        "selector": "rz-card-box",
+        "x": 970.5,
+        "y": 225,
+        "width": 894.5000610351562,
+        "height": 194.50003051757812
+      },
+      {
+        "selector": "rz-card-box",
+        "x": 55.00000190734863,
+        "y": 440.5000305175781,
+        "width": 894.4999694824219,
+        "height": 194.49998474121094
+      },
+      {
+        "selector": "rz-card-box",
+        "x": 970.5,
+        "y": 440.5000305175781,
+        "width": 894.5000610351562,
+        "height": 194.49998474121094
+      },
+      {
+        "selector": "rz-outcome",
+        "x": 55.00000190734863,
+        "y": 648,
+        "width": 1810.0001220703125,
+        "height": 89.00001525878906
+      },
+      {
+        "selector": "rz-seat-row",
+        "x": 55.00000190734863,
+        "y": 745.0000305175781,
+        "width": 442.7500305175781,
+        "height": 133.5
+      },
+      {
+        "selector": "rz-seat-row",
+        "x": 510.75,
+        "y": 745.0000305175781,
+        "width": 442.7500305175781,
+        "height": 133.5
+      },
+      {
+        "selector": "rz-seat-row",
+        "x": 966.5000610351562,
+        "y": 745.0000305175781,
+        "width": 442.74993896484375,
+        "height": 133.5
+      }
+    ],
+    "collisions": [
+      {
+        "selector": "rz-question",
+        "x": 50.000003814697266,
+        "y": 131.00000381469727,
+        "width": 1820.0000610351562,
+        "height": 81.0000114440918
+      }
+    ],
+    "codeSize": 55.012,
+    "addressSize": null,
+    "addressNoWrap": true,
+    "overflow": false,
+    "compact": false,
+    "unsupported": false,
+    "overlap": true
+  },
+  {
+    "game": "rabakz",
+    "state": "reveal",
+    "code": "z",
+    "width": 1280,
+    "height": 720,
+    "codeRect": {
+      "x": 1399.0000305175781,
+      "y": 881.0000610351562,
+      "width": 466.0000305175781,
+      "height": 144
+    },
+    "obstacles": [
+      {
+        "selector": "",
+        "x": 55.00000190734863,
+        "y": 55.00000190734863,
+        "width": 411.64064025878906,
+        "height": 67.99999809265137
+      },
+      {
+        "selector": "rz-header-detail",
+        "x": 1784.5938720703125,
+        "y": 60.406253814697266,
+        "width": 80.40618896484375,
+        "height": 57.1875
+      },
+      {
+        "selector": "rz-question",
+        "x": 50.000003814697266,
+        "y": 131.00000381469727,
+        "width": 1820.0000610351562,
+        "height": 81.0000114440918
+      },
+      {
+        "selector": "rz-card-box",
+        "x": 55.00000190734863,
+        "y": 225,
+        "width": 894.4999694824219,
+        "height": 194.50003051757812
+      },
+      {
+        "selector": "rz-card-box",
+        "x": 970.5,
+        "y": 225,
+        "width": 894.5000610351562,
+        "height": 194.50003051757812
+      },
+      {
+        "selector": "rz-card-box",
+        "x": 55.00000190734863,
+        "y": 440.5000305175781,
+        "width": 894.4999694824219,
+        "height": 194.49998474121094
+      },
+      {
+        "selector": "rz-card-box",
+        "x": 970.5,
+        "y": 440.5000305175781,
+        "width": 894.5000610351562,
+        "height": 194.49998474121094
+      },
+      {
+        "selector": "rz-outcome",
+        "x": 55.00000190734863,
+        "y": 648,
+        "width": 1810.0001220703125,
+        "height": 89.00001525878906
+      },
+      {
+        "selector": "rz-seat-row",
+        "x": 55.00000190734863,
+        "y": 745.0000305175781,
+        "width": 442.7500305175781,
+        "height": 133.5
+      },
+      {
+        "selector": "rz-seat-row",
+        "x": 510.75,
+        "y": 745.0000305175781,
+        "width": 442.7500305175781,
+        "height": 133.5
+      },
+      {
+        "selector": "rz-seat-row",
+        "x": 966.5000610351562,
+        "y": 745.0000305175781,
+        "width": 442.74993896484375,
+        "height": 133.5
+      }
+    ],
+    "collisions": [],
+    "codeSize": 55.012,
+    "addressSize": 34,
+    "addressNoWrap": true,
+    "overflow": false,
+    "compact": false,
+    "unsupported": false,
+    "overlap": false
+  },
+  {
+    "game": "rabakz",
+    "state": "reveal",
+    "code": "w",
+    "width": 1280,
+    "height": 720,
+    "codeRect": {
+      "x": 1399.0000305175781,
+      "y": 881.0000610351562,
+      "width": 466.0000305175781,
+      "height": 144
+    },
+    "obstacles": [
+      {
+        "selector": "",
+        "x": 55.00000190734863,
+        "y": 55.00000190734863,
+        "width": 411.64064025878906,
+        "height": 67.99999809265137
+      },
+      {
+        "selector": "rz-header-detail",
+        "x": 1784.5938720703125,
+        "y": 60.406253814697266,
+        "width": 80.40618896484375,
+        "height": 57.1875
+      },
+      {
+        "selector": "rz-question",
+        "x": 50.000003814697266,
+        "y": 131.00000381469727,
+        "width": 1820.0000610351562,
+        "height": 81.0000114440918
+      },
+      {
+        "selector": "rz-card-box",
+        "x": 55.00000190734863,
+        "y": 225,
+        "width": 894.4999694824219,
+        "height": 194.50003051757812
+      },
+      {
+        "selector": "rz-card-box",
+        "x": 970.5,
+        "y": 225,
+        "width": 894.5000610351562,
+        "height": 194.50003051757812
+      },
+      {
+        "selector": "rz-card-box",
+        "x": 55.00000190734863,
+        "y": 440.5000305175781,
+        "width": 894.4999694824219,
+        "height": 194.49998474121094
+      },
+      {
+        "selector": "rz-card-box",
+        "x": 970.5,
+        "y": 440.5000305175781,
+        "width": 894.5000610351562,
+        "height": 194.49998474121094
+      },
+      {
+        "selector": "rz-outcome",
+        "x": 55.00000190734863,
+        "y": 648,
+        "width": 1810.0001220703125,
+        "height": 89.00001525878906
+      },
+      {
+        "selector": "rz-seat-row",
+        "x": 55.00000190734863,
+        "y": 745.0000305175781,
+        "width": 442.7500305175781,
+        "height": 133.5
+      },
+      {
+        "selector": "rz-seat-row",
+        "x": 510.75,
+        "y": 745.0000305175781,
+        "width": 442.7500305175781,
+        "height": 133.5
+      },
+      {
+        "selector": "rz-seat-row",
+        "x": 966.5000610351562,
+        "y": 745.0000305175781,
+        "width": 442.74993896484375,
+        "height": 133.5
+      }
+    ],
+    "collisions": [],
+    "codeSize": 55.012,
+    "addressSize": 34,
+    "addressNoWrap": true,
+    "overflow": false,
+    "corner": "bottom-right",
+    "compact": false,
+    "unsupported": false,
+    "overlap": false
+  },
+  {
+    "part": "waiting",
+    "waiting": "a",
+    "state": "waiting",
+    "width": 1920,
+    "codeWidth": 830,
+    "controlsWidth": 830,
+    "ratio": 1,
+    "panelWidth": 1810,
+    "panelHeight": 809
+  },
+  {
+    "part": "waiting",
+    "waiting": "b",
+    "state": "waiting",
+    "width": 1920,
+    "codeWidth": 1768,
+    "controlsWidth": 1768,
+    "ratio": 1,
+    "panelWidth": 1810,
+    "panelHeight": 809
+  },
+  {
+    "part": "waiting",
+    "waiting": "c",
+    "state": "waiting",
+    "width": 1920,
+    "codeWidth": 1038.90625,
+    "controlsWidth": 642.09375,
+    "ratio": 1.61799776123035,
+    "panelWidth": 1810,
+    "panelHeight": 809
+  },
+  {
+    "part": "waiting",
+    "waiting": "a",
+    "state": "waiting",
+    "width": 1280,
+    "codeWidth": 553.3333740234375,
+    "controlsWidth": 553.3333740234375,
+    "ratio": 1,
+    "panelWidth": 1206.666748046875,
+    "panelHeight": 539.3333740234375
+  },
+  {
+    "part": "waiting",
+    "waiting": "b",
+    "state": "waiting",
+    "width": 1280,
+    "codeWidth": 1178.666748046875,
+    "controlsWidth": 1178.666748046875,
+    "ratio": 1,
+    "panelWidth": 1206.666748046875,
+    "panelHeight": 539.3333740234375
+  },
+  {
+    "part": "waiting",
+    "waiting": "c",
+    "state": "waiting",
+    "width": 1280,
+    "codeWidth": 692.6041870117188,
+    "controlsWidth": 428.06256103515625,
+    "ratio": 1.6179975780569047,
+    "panelWidth": 1206.666748046875,
+    "panelHeight": 539.3333740234375
+  },
+  {
+    "part": "waiting",
+    "waiting": "a",
+    "state": "countdown",
+    "width": 1920,
+    "codeWidth": 830,
+    "controlsWidth": 830,
+    "ratio": 1,
+    "panelWidth": 1810,
+    "panelHeight": 809
+  },
+  {
+    "part": "waiting",
+    "waiting": "b",
+    "state": "countdown",
+    "width": 1920,
+    "codeWidth": 1768,
+    "controlsWidth": 1768,
+    "ratio": 1,
+    "panelWidth": 1810,
+    "panelHeight": 809
+  },
+  {
+    "part": "waiting",
+    "waiting": "c",
+    "state": "countdown",
+    "width": 1920,
+    "codeWidth": 1038.90625,
+    "controlsWidth": 642.09375,
+    "ratio": 1.61799776123035,
+    "panelWidth": 1810,
+    "panelHeight": 809
+  },
+  {
+    "part": "waiting",
+    "waiting": "a",
+    "state": "countdown",
+    "width": 1280,
+    "codeWidth": 553.3333740234375,
+    "controlsWidth": 553.3333740234375,
+    "ratio": 1,
+    "panelWidth": 1206.666748046875,
+    "panelHeight": 539.3333740234375
+  },
+  {
+    "part": "waiting",
+    "waiting": "b",
+    "state": "countdown",
+    "width": 1280,
+    "codeWidth": 1178.666748046875,
+    "controlsWidth": 1178.666748046875,
+    "ratio": 1,
+    "panelWidth": 1206.666748046875,
+    "panelHeight": 539.3333740234375
+  },
+  {
+    "part": "waiting",
+    "waiting": "c",
+    "state": "countdown",
+    "width": 1280,
+    "codeWidth": 692.6041870117188,
+    "controlsWidth": 428.06256103515625,
+    "ratio": 1.6179975780569047,
+    "panelWidth": 1206.666748046875,
+    "panelHeight": 539.3333740234375
+  }
+]

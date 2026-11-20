@@ -77,6 +77,7 @@ export async function crossUntil(h, phone, id, wantHolding, what, ended) {
 export default async function tutorial(h) {
   assert.equal(h.maxPhones, 3, 'Use --phones 3');
   await h.createRoom();
+  await h.host.clock.install();
   /** @type {Page[]} */ const phones = [];
   for (let index = 0; index < 3; index++) {
     const phone = await h.newPhone(); phones.push(phone); await phone.setViewportSize({ width: 844, height: 390 });
@@ -154,7 +155,11 @@ export default async function tutorial(h) {
         await h.frameStrip(reduced ? 'ring-move-reduced' : 'ring-move', h.host, { frames: 8, everyMs: 89, checkFrame: frame => { if (frame === 1) moving = walk(h.host, phone, id, 6.5, 3.5); return Promise.resolve(); } });
         await moving;
       } else await walk(h.host, phone, id, 6.5, 3.5);
-      await walk(h.host, phone, id, 5.5 - index, 3.5); await walk(h.host, phone, id, 5.5 - index, 4.5);
+      // Return above the idle cooks, then park left-to-right in the empty bottom row.
+      // Each leg retains walk's arrival assertion, naming the cook and waypoint.
+      await walk(h.host, phone, id, 6.5, 2.7);
+      await walk(h.host, phone, id, 1.5 + index, 2.7);
+      await walk(h.host, phone, id, 1.5 + index, 4.5);
     }
   }
   await h.step('Start and capture the first lesson', async () => { await start(); await stills(1); });
@@ -187,7 +192,12 @@ export default async function tutorial(h) {
     await h.host.locator('.tr-tutorial[hidden]').waitFor({ state: 'attached' }); assert.equal((await view(h.host)).phase, 'play'); await h.shot('tv-first-real-round');
   }, 90000);
   await h.step('After a completed real round the same room has no tutorial', async () => {
-    await leader.getByRole('button', { name: 'Play again', exact: true }).waitFor({ timeout: 240000 });
+    await h.host.clock.pauseAt(await h.host.evaluate(() => Date.now()) + 50);
+    try {
+      // Execute every simulation frame, yielding between chunks for real WebRTC delivery.
+      await h.until(async () => await leader.getByRole('button', { name: 'Play again', exact: true }).isVisible(),
+        { label: 'Completed real round offers Play again', stepMs: 5000, timeoutMs: 230000 });
+    } finally { await h.host.clock.resume(); }
     await leader.getByRole('button', { name: 'Play again', exact: true }).click();
     const pickerGone = h.host.locator('.tr-cook-picker[hidden]');
     await h.host.locator('.tr-cook-picker:not([hidden])').waitFor();
@@ -195,7 +205,7 @@ export default async function tutorial(h) {
     await h.readyAll(phones, 'Ready', { pressedLabel: /^Ready(\s*✓)?$/, orWhen: async () => await pickerGone.count() > 0 });
     await pickerGone.waitFor({ state: 'attached' });
     assert.equal((await view(h.host)).phase, 'play'); assert.equal(await leader.getByRole('button', { name: 'Skip tutorial', exact: true }).count(), 0); await h.shot('tv-second-round-no-tutorial');
-  }, 260000);
+  }, 55000);
   await h.step('New room with reduced motion and leader skip at step two', async () => {
     await h.newRoom();
     for (const [index, phone] of phones.entries()) {

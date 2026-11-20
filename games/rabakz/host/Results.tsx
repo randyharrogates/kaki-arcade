@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef } from 'preact/hooks';
 import { FINAL_HINT_BAND, COLOUR_TOKENS, PHI, tvType, lineHeight, duration, easing, space, STAGGER_MS, SEAT_NUMERAL, enter, pulse, EDGE_WIDTH } from '@kaki/ui';
+import { TeamChip, teamIdentity } from './TeamChip';
 import { Score, inlineStyle } from './Screen';
 import { cssLength, SCREEN } from './view-model';
 import type { ComponentChildren } from 'preact';
@@ -17,7 +18,7 @@ export const RESULTS_HEIGHT = SCREEN.innerHeight - SCREEN.header - RESULTS_HEADE
 export function rowPosition(index: number, final = false, finalGap: number = space[8]) {
   return { x: 0, y: index * (final ? space[55] + finalGap : space[89] + space[8]), width: SCREEN.innerWidth, height: final ? space[55] : space[89] };
 }
-export const teamMark = (team: number) => ({ colour: COLOUR_TOKENS[team === 0 ? 'team-red' : 'team-blue'], name: team === 0 ? 'Red team' : 'Blue team' });
+export const teamMark = teamIdentity;
 export const stepHeight = (place: number) => place === 1 ? space[89] + space[55] : place === 2 ? space[89] : space[55];
 export const placing = (p: StandingPlayer) => `${p.tied ? '=' : ''}${String(p.place)}`;
 export function PlayerRow({ player: p, index, box, reduced, slow, frozenAt, compact = false, final = false }: {
@@ -66,13 +67,13 @@ export function ResultsFrame({ view, board, reduced, slow, frozenAt }: {
   const list = end ? [] : board.ordered;
   const grouped = board.teams.length > 0;
   const groupStarts = list.flatMap((p, i) => p.team !== undefined && (i === 0 || p.team !== list[i - 1]?.team) ? [i] : []);
-  const groupHeight = tvType.body * lineHeight.body + space[5];
+  const groupHeight = space[55] + space[5];
   const unteamedStart = grouped ? list.findIndex(p => p.team === undefined) : -1;
   const unteamedGap = unteamedStart > 0 ? space[5] : 0;
   const bodyHeight = height;
   return <section data-fit="fits" class="rz-frame rz-results" data-theme="rabakz" data-final={end || undefined} style={inlineStyle({ '--rz-name-fr': `${String(PHI)}fr`, '--rz-edge': cssLength(EDGE_WIDTH), '--rz-podium-line': String(lineHeight.body) })}>
     <header class="rz-header"><h1>{end ? 'Final results' : <>Scoreboard <span class="rz-round-label">after question {board.round}</span></>}</h1><span>{!end && `Leader can continue · automatic after ${String(SCOREBOARD_STEPS * STEP_MS / 1000)} s`}</span></header>
-    {board.teams.length > 0 && !end && <div class="rz-team-totals">{board.teams.map(t => <div class="rz-team-panel" key={t.id}><span class="rz-row-team" aria-hidden="true" style={inlineStyle({ background: teamMark(t.id).colour })} /><span>{t.name}</span><span class="rz-total">{t.score}</span><span class="rz-delta" data-chip={t.delta !== 0 || undefined}>+{t.delta}</span></div>)}</div>}
+    {board.teams.length > 0 && !end && <div class="rz-team-totals">{board.teams.map(t => <div class="rz-team-panel" key={t.id}><TeamChip team={t.id} /><span class="rz-total">{t.score}</span><span class="rz-delta" data-chip={t.delta !== 0 || undefined}>+{t.delta}</span></div>)}</div>}
     {!end && <div class="rz-column-headings"><span /><span /><span /><span class="rz-score-area"><span>Points</span><span>Gained</span></span></div>}
     <div class="rz-results-body" style={inlineStyle({ height: cssLength(bodyHeight), ...(end ? { position: 'absolute', width: cssLength(SCREEN.innerWidth), top: cssLength(SCREEN.safe + SCREEN.header + RESULTS_HEADER_GAP + (finalHeight - bodyHeight) / 2), marginTop: '0' } : {}) })}>
       {solo && <div class="rz-solo"><strong class="rz-podium-name"><span class="rz-seat-number" style={inlineStyle({ background: board.players[0]?.colour ?? COLOUR_TOKENS['seat-1'], color: SEAT_NUMERAL })}>{board.players[0]?.seat}</span><span class="rz-rank-name">{board.players[0]?.name}</span></strong><span class="rz-solo-total">{board.players[0]?.score} pts</span>{view.soloBest !== undefined && <SoloBest value={view.soloBest} fresh={view.newBest} reduced={reduced} slow={slow} />}</div>}
@@ -81,7 +82,7 @@ export function ResultsFrame({ view, board, reduced, slow, frozenAt }: {
         const box = rowPosition(index, grouped);
         if (grouped) box.y += groupStarts.filter(start => start <= index).length * groupHeight;
         if (unteamedStart > 0 && index >= unteamedStart) box.y += unteamedGap;
-        return <>{grouped && groupStarts.includes(index) && <div class="rz-group-label" style={inlineStyle({ position: 'absolute', top: cssLength(box.y - groupHeight), height: cssLength(groupHeight) })}>{p.team !== undefined && <span class="rz-row-team" style={inlineStyle({ background: teamMark(p.team).colour })} />}{p.team === undefined ? 'No team' : teamMark(p.team).name}</div>}<PlayerRow key={p.id} player={p} index={index} box={box} reduced={reduced} slow={slow} frozenAt={frozenAt} compact={grouped} final={end} /></>;
+        return <>{grouped && groupStarts.includes(index) && <div class="rz-group-label" style={inlineStyle({ position: 'absolute', top: cssLength(box.y - groupHeight), height: cssLength(groupHeight) })}>{p.team !== undefined && <TeamChip team={p.team} />}{p.team === undefined ? 'No team' : null}</div>}<PlayerRow key={p.id} player={p} index={index} box={box} reduced={reduced} slow={slow} frozenAt={frozenAt} compact={grouped} final={end} /></>;
       })}
       </div>
     </div>
@@ -130,7 +131,7 @@ function FinalPodium({ board, reduced, slow, frozenAt }: {
         <strong class="rz-step-place">{step.label}</strong>
         <div class="rz-step-members" data-columns={step.teams.length || 1}>
           {step.teams.length ? step.teams.map(team => <div data-final-team key={team.id} data-team={team.id}>
-            <div class="rz-group-label" data-final-team-title><span class="rz-team-mark" aria-hidden="true" style={inlineStyle({ background: teamMark(team.id).colour })} />{team.name}</div>
+            <div class="rz-group-label" data-final-team-title><TeamChip team={team.id} /></div>
             <div class="rz-total" data-final-team-total><Score from={team.before} to={team.score} index={0} reduced={reduced} slow={slow} frozenAt={frozenAt} /> pts</div>
             {team.players.map(player)}
           </div>) : step.players.map(player)}

@@ -1,4 +1,5 @@
-import { blend, GHOST_OPACITY, THEMES, COLOUR_TOKENS, PHI, SHAPE_BUTTONS, SHAPE_NAMES, space, tv, tvType, lineHeight } from '@kaki/ui';
+import { FINAL_HINT_BAND, blend, GHOST_OPACITY, THEMES, COLOUR_TOKENS, PHI, SHAPE_BUTTONS, SHAPE_NAMES, space, tv, tvType, lineHeight } from '@kaki/ui';
+import { teamIdentity } from './TeamChip';
 import { finalRoundCount } from '../src/rules/model';
 import { categoryTitle } from './categories';
 import type { publicView } from '../src/rules/views';
@@ -40,8 +41,9 @@ export function screenScale(width: number, height: number): number {
   return Math.min(width / tv.width, height / tv.height);
 }
 
-export function questionFit(prompt: string, options: readonly string[], picture: boolean, reveal = false, measure: MeasureText = fallbackMeasure) {
+export function questionFit(prompt: string, options: readonly string[], picture: boolean, reveal = false, measure: MeasureText = fallbackMeasure, teams = false) {
   const footer = space[377];
+  // Team rows and the one-line body-leading outcome now share the FFA reserve.
   const top = SCREEN.safe + SCREEN.header + SCREEN.headerGap;
   const available = SCREEN.innerHeight - SCREEN.header - SCREEN.headerGap;
   const contentHeight = available - footer - SCREEN.sectionGap;
@@ -93,8 +95,22 @@ export function questionFit(prompt: string, options: readonly string[], picture:
     awards: { x: SCREEN.safe, y: top + contentHeight + SCREEN.sectionGap, width: SCREEN.innerWidth, height: footer },
   };
   const needed = Math.max(chosen.used, mediaHeight) + SCREEN.sectionGap + footer;
-  return { reveal, boxes, width, size, fontSize: cssLength(size), promptHeight: cssLength(promptHeight), promptHeadroom: cssLength(chosen.promptHeadroom), promptDescenders: cssLength(chosen.promptDescenders), lines, options: fitted, marksHeight: chosen.marksHeight, optionHeight, needed, available, fits: needed <= available };
+  return { teams, reveal, boxes, width, size, fontSize: cssLength(size), promptHeight: cssLength(promptHeight), promptHeadroom: cssLength(chosen.promptHeadroom), promptDescenders: cssLength(chosen.promptDescenders), lines, options: fitted, marksHeight: chosen.marksHeight, optionHeight, needed, available, fits: needed <= available };
 
+}
+
+/** Shared with the footer CSS through QuestionFrame's custom properties. */
+export const TEAM_OUTCOME = { height: space[55], lineHeight: lineHeight.body } as const;
+const teamOutcomeFits = (text: string, width: number, measure: MeasureText) =>
+  textLines(text, width, tvType.body, measure).length === 1 &&
+  tvType.body * TEAM_OUTCOME.lineHeight <= TEAM_OUTCOME.height;
+
+/** Reserve the maximum question award before reveal; both halves share this width. */
+export function teamStatusWidth(view: RabakzPublicView, measure: MeasureText = fallbackMeasure) {
+  const mark = Math.max(...['✓ +300', '••• ', '⊘ ', '→ '].map(text => measure(text, tvType.body, 'body')));
+  const score = Math.max(space[144], ...view.players.map(p =>
+    measure(`${String(p.score - (view.phase === 'reveal' ? p.gained : 0) + 300)} pts`, tvType.body, 'body')));
+  return mark + space[8] + score;
 }
 
 /** RZ-008: keep the winner's name intact; optional streak copy yields first. */
@@ -105,28 +121,77 @@ export function revealOutcome(view: RabakzPublicView, width: number, measure: Me
     view.winners.map(p => p.name).join(' and ') + (view.winners.length === 1 ? ' got it' : view.winners.length === 2 ? ' both got it' : ' all got it');
   const winner = view.winners.length === 1 ? view.winners[0] : undefined;
   const streak = winner ? view.players.find(p => p.id === winner.id)?.streak ?? 0 : 0;
-  if (streak < 2) return base;
+  const teams = outcomeTeams(view);
+  const awards = teams.map(team => `+${String(view.teamAwards?.[team])} to ${teamIdentity(team).name}`).join(' · ');
+  const award = awards ? ` · ${awards}` : '';
+  const chipWidth = teams.reduce((sum, team) => sum + measure(teamIdentity(team).name, tvType.body, 'body') + 2 * space[13] + space[8], 0);
+  const fits = (text: string) => measure(text + award, tvType.body, 'body') + chipWidth <= width;
+  const fittedBase = teams.length === 0 || teamOutcomeFits(base + award, width - chipWidth, measure) ? base : `${String(view.winners.length)} got it`;
+  if (streak < 2) return fittedBase + award;
   const suffix = ` · Streak ${String(streak)}`;
   const candidates = streak >= 3 ? [base + suffix + ` · +${String(view.finalRound ? 100 : 50)} bonus`, base + suffix] : [base + suffix];
-  return candidates.find(text => measure(text, tvType.body, 'body') <= width) ?? base;
+  return (candidates.find(fits) ?? fittedBase) + award;
 }
 
-export function screenModel(view: RabakzPublicView, measure: MeasureText = fallbackMeasure, cachedFit?: ReturnType<typeof questionFit>) {
+export function outcomeTeams(view: RabakzPublicView): number[] {
+  return [...new Set(view.winners.flatMap(p => p.team === 0 || p.team === 1 ? [p.team] : []))];
+}
+
+/** RZ-012: divide only the usable width; the shared gutter stays fixed. */
+export function teamFooterWidths(counts: readonly [number, number], width: number) {
+  const weights: [number, number] = counts[0] === counts[1] ? [1, 1] : counts[0] > counts[1] ? [PHI, 1] : [1, PHI];
+  const unit = (width - space[21]) / (weights[0] + weights[1]);
+  return [unit * weights[0], unit * weights[1]] as const;
+}
+
+/** RZ-012: mirror the footer's fixed rows and measured inline budgets. */
+export function teamFooterFit(view: RabakzPublicView, width: number, height: number, measure: MeasureText = fallbackMeasure, statusWidth = teamStatusWidth(view, measure)) {
+  const reveal = view.phase === 'reveal';
+  const widths = teamFooterWidths([view.players.filter(p => p.team === 0).length, view.players.filter(p => p.team === 1).length], width);
+  const halves = ([0, 1] as const).map(id => {
+    const members = view.players.filter(p => p.team === id);
+    const columns = members.length > 4 ? 2 : 1;
+    const columnWidth = (widths[id] - (columns - 1) * space[13]) / columns;
+    // Keep six average Latin characters plus an ellipsis; never accept only “…”.
+    const minimumNameWidth = measure('abcdefghijklmnopqrstuvwxyz', tvType.body, 'body') / 26 * 6 + measure('…', tvType.body, 'body');
+    const nameWidth = columnWidth - space[55] - space[5] - statusWidth - 3 * space[8];
+    const rows = Math.min(4, members.length);
+    const rowHeight = space[55];
+    const needed = (reveal ? TEAM_OUTCOME.height + space[8] : 0) + space[55] + space[5] + rows * rowHeight + Math.max(0, rows - 1) * space[5];
+    return { id, width: widths[id], columns, rows, rowHeight, statusWidth, nameWidth, minimumNameWidth, needed,
+      names: members.map(p => ({ id: p.id, fontSize: cssLength(tvType.body) })),
+      fits: members.length <= 4 * columns && nameWidth >= minimumNameWidth && needed <= height };
+  });
+  return { halves, fits: halves.every(h => h.fits) && (!reveal || view.teamAwards !== undefined) };
+}
+
+export function screenModel(view: RabakzPublicView, measure: MeasureText = fallbackMeasure, cachedFit?: ReturnType<typeof questionFit>, statusWidth?: number) {
   if (view.phase !== 'question' && view.phase !== 'reveal') return null;
   const q = view.question;
   if (q?.options.length !== 4) return null;
   const reveal = view.phase === 'reveal';
   // Persistent option indices and player IDs are the render keys in both phases.
   const picture = q.type === 'picture';
-  const fit = cachedFit ?? questionFit(q.prompt, q.options, picture, false, measure);
+  const hasTeams = view.players.some(p => p.team === 0 || p.team === 1);
+  const question = cachedFit ?? questionFit(q.prompt, q.options, picture, false, measure, hasTeams);
+  const teamFooter = teamFooterFit(view, question.boxes.awards.width, question.boxes.awards.height, measure, statusWidth);
+  const hintClear = !reveal || question.boxes.awards.y + Math.max(...teamFooter.halves.map(h => h.needed)) - (space[55] + space[5]) <= SCREEN.height - FINAL_HINT_BAND;
+  const fit = { ...question, fits: question.fits && (!hasTeams || teamFooter.fits && hintClear) };
+  if (hasTeams && reveal) {
+    const chips = outcomeTeams(view).reduce((sum, id) => sum + measure(teamIdentity(id).name, tvType.body, 'body') + 2 * space[13] + space[8], 0);
+    fit.fits &&= teamOutcomeFits(revealOutcome(view, fit.boxes.awards.width, measure), fit.boxes.awards.width - chips, measure);
+  }
   const players = [...view.players].sort((a, b) => a.seat - b.seat).map(p => ({
-    id: p.id, seat: p.seat, name: p.name, colour: COLOUR_TOKENS[p.colour],
+    id: p.id, seat: p.seat, name: p.name, team: p.team, colour: COLOUR_TOKENS[p.colour],
     status: p.waiting ? 'Next question' : p.lockedOut ? 'Locked out' : 'Thinking',
     lockedOut: p.lockedOut,
     score: p.score, gained: p.gained, wonLabel: p.gained > 0 ? `+${String(p.gained)}` : null, streak: p.streak,
     picks: reveal ? p.answers ?? [] : [],
   }));
   return {
+    teamFooter,
+    teams: hasTeams ? ([0, 1] as const).map(id => ({ id, total: view.teamScores[id], gained: reveal ? view.teamAwards?.[id] ?? 0 : 0 })) : [],
+    outcomeTeams: reveal ? outcomeTeams(view) : [],
     doublePoints: view.finalRound, soloBest: view.soloBest, questionId: q.id, identity: `${q.id}:${view.phase}:${view.wrong.join(',')}`, reveal, category: categoryTitle(q.category), heading: `Question ${String(view.round)} of ${String(view.length)}`,
     prompt: q.prompt, fit, picture,
     pictureLabel: 'Picture slot',
@@ -149,11 +214,11 @@ export type ScreenModel = NonNullable<ReturnType<typeof screenModel>>;
 
 /** Per-screen cache: reveal and seat updates never measure question copy again. */
 export function createFitCache() {
-  let last: { id: string; measure: MeasureText; epoch: number; fit: ReturnType<typeof questionFit> } | undefined;
-  return (q: NonNullable<RabakzPublicView['question']>, _width: number, _height: number, measure: MeasureText, epoch: number) => {
-    if (last?.id === q.id && last.measure === measure && last.epoch === epoch) return last.fit;
-    const fit = questionFit(q.prompt, q.options, q.type === 'picture', false, measure);
-    last = { id: q.id, measure, epoch, fit };
+  let last: { id: string; measure: MeasureText; epoch: number; teams: boolean; fit: ReturnType<typeof questionFit> } | undefined;
+  return (q: NonNullable<RabakzPublicView['question']>, _width: number, _height: number, measure: MeasureText, epoch: number, teams = false) => {
+    if (last?.id === q.id && last.measure === measure && last.epoch === epoch && last.teams === teams) return last.fit;
+    const fit = questionFit(q.prompt, q.options, q.type === 'picture', false, measure, teams);
+    last = { id: q.id, measure, epoch, teams, fit };
     return fit;
   };
 }

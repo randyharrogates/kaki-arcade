@@ -1,7 +1,6 @@
 // RZ-001–016, RZ-020, RZ-026, RZ-030–034, PLAT-025/033.
 import assert from 'node:assert/strict';
-import { access, writeFile } from 'node:fs/promises';
-import { join } from 'node:path';
+import { access } from 'node:fs/promises';
 import { countUpDuration, STAGGER_MS } from '../../packages/ui/src/index';
 
 /** @param {import('../../tools/uat/harness.ts').Harness} h */
@@ -177,23 +176,29 @@ export default async function fullMatch(h) {
       const dom = await phone.locator('body').evaluate(el => el.outerHTML);
       const received = await phone.evaluate(() => JSON.stringify(Reflect.get(window, 'r08Private')));
       assert.notEqual(received, '[]', 'Private-view capture must receive real wire messages');
+      /** @type {unknown} */
+      const parsed = JSON.parse(received);
+      const captured = /** @type {(Record<string, unknown> | null)[]} */ (parsed);
+      const publicRosters = new Set();
+      for (const message of captured) if (message?.kind === 'room-players') {
+        assert.ok(Array.isArray(message.players), 'room-players has a player list');
+        for (const player of /** @type {unknown[]} */ (message.players)) {
+          assert.ok(player !== null && typeof player === 'object' && !Array.isArray(player), 'Roster entry is an object');
+          assert.deepEqual(Object.keys(player).sort(), ['connected', 'name', 'seat'], 'Public roster has exactly seat, name and connected');
+        }
+        publicRosters.add(message);
+      }
       for (const [j, name] of names.entries()) if (i !== j) {
         assert.ok(!dom.includes(name), `Other identity ${name} absent from phone DOM`);
-        // The shell's team-setup roster names every player (it is on the TV too); game views must not.
-        /** @type {unknown} */
-        const parsed = JSON.parse(received);
-        const carrier = /** @type {(Record<string, unknown> | null)[]} */ (parsed).find(m => m !== null && m.kind !== 'team-setup' && JSON.stringify(m).includes(name));
+        // The shell's rosters name every player (team-setup and C-29's room-players: seat, name, connected;
+        // all on the TV too); game views must not.
+        const carrier = captured.find(m => m !== null && m.kind !== 'team-setup' && !publicRosters.has(m) && JSON.stringify(m).includes(name));
         assert.ok(!carrier, `Other identity ${name} absent from received private views: ${carrier ? JSON.stringify(carrier).slice(0,600) : ''}`);
       }
       // Public option labels are allowed; attributed choices/players are not.
-      const messages = await phone.evaluate(() => {
-        /** @type {unknown} */
-        const captured = Reflect.get(window, 'r08Private');
-        return /** @type {(Record<string, unknown> | null)[]} */ (captured);
-      });
       // The room message's `players` is a head count; only a list could carry other seats.
       // The shell's team-setup message lists teams before play (public on the TV); only game views can carry answers.
-      for (const m of messages.filter(/** @param {Record<string, unknown> | null} m @returns {m is Record<string, unknown>} */ m => m !== null && m.kind !== 'team-setup')) assert.ok(!['players','answers','winners'].some(k => Array.isArray(m[k]) && m[k].length > 0), `No other-player answer collection on private wire: ${JSON.stringify(m).slice(0,600)}`);
+      for (const m of captured.filter(/** @param {Record<string, unknown> | null} m @returns {m is Record<string, unknown>} */ m => m !== null && m.kind !== 'team-setup' && !publicRosters.has(m))) assert.ok(!['players','answers','winners'].some(k => Array.isArray(m[k]) && m[k].length > 0), `No other-player answer collection on private wire: ${JSON.stringify(m).slice(0,600)}`);
     }
   }
   await click('Pick a game');
@@ -241,24 +246,27 @@ export default async function fullMatch(h) {
     if (round === 1) await shots('question');
     if (teams) {
       assert.ok(current.players.every(p => p.team === 0 || p.team === 1));
-      if (round === 1) await h.step('KNOWN GAP PLAT-025: no team colour on phones or TV during play', async () => {
-        /** @param {import('playwright').Page} page @param {string} selector */
-        const appearance = (page, selector) => page.evaluate(selector => ({
-          text: document.body.innerText,
-          teamNameText: document.body.innerText.match(/(?:Red|Blue)(?: team)?/g) ?? [],
-          seatColours: Array.from(document.querySelectorAll(selector), el => ({
-            text: el.textContent, colour: getComputedStyle(el).backgroundColor,
-          })),
-        }), selector);
-        const observations = [];
+      if (round === 1) await h.step('PLAT-025: team identity on phones and TV', async () => {
+        /** @param {import('playwright').Locator} badge @param {number} team */
+        async function badgeColour(badge, team) {
+          const colours = await badge.evaluate((el, team) => {
+            const expected = document.createElement('span');
+            expected.style.backgroundColor = getComputedStyle(el).getPropertyValue(team === 0 ? '--ka-team-red' : '--ka-team-blue');
+            return [getComputedStyle(el).backgroundColor, expected.style.backgroundColor];
+          }, team);
+          assert.ok(colours[1], 'Team colour token exists');
+          assert.equal(colours[0], colours[1], 'Badge uses its team colour');
+        }
         for (const [i, phone] of phones.entries()) {
           const player = current.players.find(p => p.name === names[i]); assert.ok(player);
-          observations.push({ name: names[i], team: player.team, ...await appearance(phone, '.ka-controller-seat') });
+          const badge = phone.locator('.ka-controller-header .ka-controller-badge');
+          assert.equal(await badge.innerText(), player.team === 0 ? 'Red team' : 'Blue team');
+          await badgeColour(badge, player.team ?? -1);
         }
-        await writeFile(join(h.evidence, 'known-gap-PLAT-025.json'), JSON.stringify({
-          gap: 'PLAT-025: no team colour on phones or TV during play', round,
-          phones: observations, tv: await appearance(h.host, '.rz-seat-number'),
-        }, null, 2) + '\n');
+        // Only identity chips count; answer option labels may themselves name colours.
+        const chips = h.host.locator('.rz-answered-team > header .rz-team-chip');
+        assert.deepEqual(await chips.allTextContents(), ['Red team', 'Blue team']);
+        for (const team of [0, 1]) await badgeColour(chips.nth(team), team);
       });
     }
     if (round === 2 && h.maxPhones === 8) {
@@ -270,7 +278,9 @@ export default async function fullMatch(h) {
         const p = (await view()).players.find(p => p.name === 'R08Newcomer'); assert.ok(p); assert.ok(p.waiting); assert.equal(p.score, 0);
         if (teams) {
           assert.ok(p.team === 0 || p.team === 1);
-          await joiner.getByText(`You're on ${p.team === 0 ? 'Red' : 'Blue'} team`, { exact: true }).waitFor();
+          const badge = joiner.locator('.ka-controller-badge');
+          await badge.waitFor({ state: 'visible' });
+          assert.equal(await badge.innerText(), p.team === 0 ? 'Red team' : 'Blue team');
         }
         phones.push(joiner); names[names.length - 1] = 'R08Newcomer'; expected.set('R08Newcomer', 0);
       }
@@ -336,6 +346,10 @@ export default async function fullMatch(h) {
         assert.match(await card.innerText(), /The last question scores double/);
         assert.match(await card.innerText(), /×2/);
         for (const phone of phones) await phone.getByText('Final round · Double points', { exact: true }).waitFor();
+        if (teams) for (const [index, phone] of phones.entries()) {
+          const player = required((await view()).players.find(p => p.name === names[index]), 'final-round player');
+          assert.equal(await phone.locator('.ka-controller-badge').innerText(), player.team === 0 ? 'Red team' : 'Blue team');
+        }
         const panelBox = await card.boundingBox(); assert.ok(panelBox);
         const centre = { x: Math.floor(panelBox.x + panelBox.width / 2), y: Math.floor(panelBox.y + panelBox.height / 2), width: 1, height: 1 };
         /** @param {string} name */
