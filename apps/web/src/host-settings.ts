@@ -33,10 +33,6 @@ export function hostSettings(storage: HostDeviceBackend) {
   };
 }
 export type SettingsAction = 'open' | 'close' | 'next' | 'previous' | 'raise' | 'lower';
-export function settingsLayout(dev: boolean, search: string): 'a' | 'b' | 'c' | null {
-  const layout = new URLSearchParams(search).get('settingsLayout');
-  return dev && (layout === 'a' || layout === 'b' || layout === 'c') ? layout : null;
-}
 export const settingsInventory = ['detailMode', 'music', 'effects'] as const;
 
 export interface SettingsRemote { subscribe(listener: (action: SettingsAction) => void): () => void; command(action: SettingsAction): void }

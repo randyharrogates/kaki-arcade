@@ -1,0 +1,68 @@
+import { fileURLToPath } from 'node:url';
+import { readFile } from 'node:fs/promises';
+import { expect, it } from 'vitest';
+import { chromium } from 'playwright';
+import { build } from 'vite';
+
+it('DATA-002 PERF-002 PLAT-006 gates leader controls, supports keyboard and previews values without heading overlap', async () => {
+  const source = (name: string) => fileURLToPath(new URL(name, import.meta.url));
+  const fixture = source('./settings-screen-fixture.tsx');
+  const bundle = await build({ configFile: false, esbuild: { jsx: 'automatic', jsxImportSource: 'preact' }, build: { write: false, target: 'esnext', lib: { entry: fixture, formats: ['es'] }, rolldownOptions: { output: { codeSplitting: false } } }, plugins: [{
+    name: 'settings-fixture', resolveId: id => id === fixture ? id : undefined,
+    load: id => id === fixture ? `import {render} from 'preact';
+      import {SettingsScreen} from '${source('./settings-screen.tsx')}';
+      import {settingsRemote} from '${source('./host-settings.ts')}';
+      import {hostSound} from '${source('./host-sound.ts')}';
+      import {hashHostUserAgent} from '@kaki/platform';
+      const remote=settingsRemote(), audio=hostSound();
+      window.remote=remote;
+      window.lead=authorised=>render(<SettingsScreen sound={audio.sound} remote={remote} authorised={authorised}/>,document.getElementById('app'));
+      window.measure=()=>localStorage.setItem('kaki.host-device.platform.settings',JSON.stringify({schemaVersion:2,data:{detailMode:'auto',music:55,effects:70,measurement:{mode:'lower',userAgentHash:hashHostUserAgent(navigator.userAgent),screen:{width:screen.width,height:screen.height,devicePixelRatio:devicePixelRatio},refreshRate:60}}}));
+      window.lead(false);` : undefined,
+  }] });
+  const result = Array.isArray(bundle) ? bundle[0] : bundle;
+  if (!result || !('output' in result)) throw Error('Missing bundle');
+  const chunk = result.output.find(item => item.type === 'chunk');
+  if (!chunk) throw Error('Missing script');
+  const browser = await chromium.launch();
+  try {
+    for (const viewport of [{ width: 1920, height: 1080 }, { width: 1280, height: 720 }]) {
+      for (const theme of ['console', 'rabakz']) {
+        const page = await browser.newPage({ viewport });
+        await page.route('http://settings.test/', route => route.fulfill({ contentType: 'text/html', body: '<div id="app"></div>' }));
+        await page.goto('http://settings.test/');
+        for (const name of ['../../../packages/ui/tokens.css', './style.css', './settings-screen.css']) await page.addStyleTag({ content: await readFile(source(name), 'utf8') });
+        await page.evaluate(({ theme }) => { document.documentElement.dataset.theme = theme; document.documentElement.style.setProperty('--screen-scale', String(innerWidth / 1920)); }, { theme });
+        await page.addScriptTag({ type: 'module', content: chunk.code });
+        const trigger = page.getByRole('button', { name: 'Settings', exact: true });
+        await trigger.waitFor();
+        expect(await trigger.isDisabled()).toBe(true);
+        await page.evaluate('window.remote.command("open")');
+        expect(await page.getByRole('main', { name: 'Settings' }).count()).toBe(0);
+        await page.evaluate('window.lead(true)');
+        await trigger.focus(); await page.keyboard.press('Enter');
+        const heading = page.getByRole('heading', { name: 'Settings', exact: true });
+        await heading.waitFor();
+        const title = await heading.boundingBox(), subtitle = await page.getByText('Saved on this TV · Leader controls').boundingBox();
+        expect(title && subtitle && subtitle.y - title.y - title.height).toBeGreaterThanOrEqual(13);
+        expect(await page.getByRole('meter', { name: 'Music', exact: true }).getAttribute('aria-valuenow')).toBe('55');
+        expect(await page.getByRole('meter', { name: 'Effects', exact: true }).getAttribute('aria-valuenow')).toBe('70');
+        await page.getByRole('button', { name: 'Raise music' }).focus(); await page.keyboard.press('Space');
+        expect(await page.getByRole('meter', { name: 'Music', exact: true }).getAttribute('aria-valuenow')).toBe('60');
+        const select = page.getByLabel('Detail level', { exact: true });
+        await select.focus(); await page.keyboard.press('Home'); await page.keyboard.press('ArrowDown'); await page.keyboard.press('Enter');
+        expect(await select.inputValue()).toBe('full');
+        expect(await page.getByText('Full · full resolution').count()).toBe(1);
+        await select.selectOption('lower');
+        expect(await page.locator('.settings-table').getAttribute('data-detail')).toBe('lower');
+        await page.keyboard.press('Escape');
+        await trigger.waitFor();
+        await page.evaluate('window.measure()'); await trigger.click();
+        expect(await page.getByText('Auto · last resolved to Lower on this TV; checked per game').count()).toBe(1);
+        await page.evaluate('window.lead(false)');
+        await trigger.waitFor(); expect(await trigger.isDisabled()).toBe(true);
+        await page.close();
+      }
+    }
+  } finally { await browser.close(); }
+}, 60000);

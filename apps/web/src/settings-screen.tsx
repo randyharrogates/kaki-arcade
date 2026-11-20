@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'preact/hooks';
+import { hashHostUserAgent } from '@kaki/platform';
 import type { Sound } from '@kaki/platform';
 import { browserDetailStorage, setDetailSetting } from './detail-preparation';
 import { hostSettings } from './host-settings';
 import type { SettingsRemote } from './host-settings';
-import './settings-options.css';
-/** Only imported by the dev-only host route branch. No animation loop or renderer. */
-export function SettingsOptions({ layout, sound, remote, authorised }: { layout: 'a' | 'b' | 'c'; sound: Sound; remote: SettingsRemote; authorised: boolean }) {
+import './settings-screen.css';
+/** DATA-002 / PERF-002 / PLAT-006: event-driven TV preferences, no recurring work. */
+export function SettingsScreen({ sound, remote, authorised }: { sound: Sound; remote: SettingsRemote; authorised: boolean }) {
   const [open, setOpen] = useState(false);
   const [selected, select] = useState(0);
   const [values, setValues] = useState(() => hostSettings(browserDetailStorage).read());
@@ -31,14 +32,19 @@ export function SettingsOptions({ layout, sound, remote, authorised }: { layout:
   }), [remote, authorised, open, selected]);
   useEffect(() => { if (!authorised) setOpen(false); }, [authorised]);
   if (!open) return <button class="ka-panel ka-pressable settings-trigger" onKeyDown={event => { event.stopPropagation(); }} disabled={!authorised} onClick={() => { remote.command('open'); }}>Settings</button>;
+  const measured = values.measurement;
+  const resolved = measured?.userAgentHash === hashHostUserAgent(navigator.userAgent)
+    && measured.screen.width === screen.width && measured.screen.height === screen.height
+    && measured.screen.devicePixelRatio === window.devicePixelRatio ? measured.mode : null;
+  const previewDetail = values.detailMode === 'auto' ? resolved : values.detailMode;
   const row = (index: number) => <div class="ka-panel settings-row" data-selected={index === selected} key={index}>
     <label for={`setting-${String(index)}`}>{['Detail level', 'Music', 'Effects'][index]}</label>
     {index === 0 ? <select id="setting-0" class="ka-panel" value={values.detailMode} onFocus={() => { select(index); }} onChange={event => { if (authorised) { setDetailSetting(browserDetailStorage, event.currentTarget.value as 'auto' | 'full' | 'lower'); refresh(); } }}><option value="auto">Auto</option><option value="full">Full</option><option value="lower">Lower</option></select> : <div class="settings-volume"><button class="ka-panel ka-pressable" aria-label={`Lower ${index === 1 ? 'music' : 'effects'}`} onFocus={() => { select(index); }} onClick={() => { change(index, -1); }}>−</button><output id={`setting-${String(index)}`}>{index === 1 ? values.music : values.effects}%</output><button class="ka-panel ka-pressable" aria-label={`Raise ${index === 1 ? 'music' : 'effects'}`} onFocus={() => { select(index); }} onClick={() => { change(index, 1); }}>+</button></div>}
   </div>;
-  return <main class="screen ka-surface settings-options" data-layout={layout} aria-label={`Settings option ${layout.toUpperCase()}`} onKeyDown={event => { event.stopPropagation(); if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); remote.command('close'); } }}>
+  return <main class="screen ka-surface settings-screen" aria-label="Settings" onKeyDown={event => { event.stopPropagation(); if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); remote.command('close'); } }}>
     <header><div><h1>Settings</h1><p>Saved on this TV · Leader controls</p></div><button autoFocus class="ka-panel ka-pressable" onClick={() => { remote.command('close'); }}>Back to lobby</button></header>
-    <div class="settings-body">{layout === 'b' ? <><section class="ka-panel settings-group"><h2>Display</h2>{row(0)}<p>Auto checks each game as its first round prepares.</p></section><section class="ka-panel settings-group"><h2>Sound</h2>{row(1)}{row(2)}</section></> : <section class="settings-list" aria-label="Settings">{[0, 1, 2].map(row)}</section>}
-    {layout === 'c' && <aside class="ka-panel settings-preview"><h2>Live preview</h2><div class="ka-surface settings-table" data-theme="peek-poker" data-detail={values.detailMode} aria-label="Illustrative table detail preview">{values.detailMode !== 'lower' && <span aria-hidden="true">✦</span>}<div class="ka-panel">♠</div><div class="ka-panel">♥</div><div class="ka-panel">♣</div>{values.detailMode !== 'lower' && <span aria-hidden="true">✦</span>}</div><p>{values.detailMode === 'auto' ? 'Auto · measured per game' : values.detailMode === 'lower' ? 'Lower · half resolution, 30 fps' : 'Full · full resolution'}</p>{(['music', 'effects'] as const).map(channel => <label class="settings-meter">{channel === 'music' ? 'Music' : 'Effects'}<meter min="0" max="100" value={values[channel]}/><span>{values[channel]}%</span></label>)}</aside>}</div>
+    <div class="settings-body"><section class="settings-list" aria-label="Settings">{[0, 1, 2].map(row)}</section>
+    <aside class="ka-panel settings-preview"><h2>Live preview</h2><div class="ka-surface settings-table" data-theme="peek-poker" data-detail={previewDetail ?? 'auto'} aria-label="Illustrative table detail preview">{previewDetail !== 'lower' && <span aria-hidden="true">✦</span>}<div class="ka-panel">♠</div><div class="ka-panel">♥</div><div class="ka-panel">♣</div>{previewDetail !== 'lower' && <span aria-hidden="true">✦</span>}</div><p>{values.detailMode === 'auto' ? `Auto · ${resolved ? `last resolved to ${resolved === 'lower' ? 'Lower' : 'Full'} on this TV; checked per game` : 'checked as each game prepares'}` : values.detailMode === 'lower' ? 'Lower · half resolution, 30 fps' : 'Full · full resolution'}</p>{(['music', 'effects'] as const).map(channel => <div class="settings-meter" key={channel}>{channel === 'music' ? 'Music' : 'Effects'}<span class="settings-meter-track" role="meter" aria-label={channel === 'music' ? 'Music' : 'Effects'} aria-valuemin={0} aria-valuemax={100} aria-valuenow={values[channel]}><span class="settings-meter-fill" style={{ width: `${String(values[channel])}%` }}/></span><span>{values[channel]}%</span></div>)}</aside></div>
     <footer>Use your phone to choose a row and adjust it, or Tab on this keyboard.</footer>
   </main>;
 }

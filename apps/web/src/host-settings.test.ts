@@ -1,5 +1,5 @@
 import { expect, it, vi } from 'vitest';
-import { hostSettings, settingsInventory, settingsLayout } from './host-settings';
+import { hostSettings, settingsInventory } from './host-settings';
 import { createHost } from './host';
 import { CODE, SECRET, Clock, MemoryStorage } from './testing.fixture';
 import type { DialCallbacks } from './host';
@@ -23,13 +23,6 @@ it('DATA-002 migrates detail-only v1, tolerates blocked storage and protects fut
   const blocked = hostSettings({ getItem() { throw Error('blocked'); }, setItem() { throw Error('blocked'); } });
   expect(blocked.read().detailMode).toBe('auto');
   expect(blocked.save(blocked.read()).saved).toBe(false);
-});
-it('PERF-002/PLAT-006 dev variants require an explicit valid query', () => {
-  for (const variant of ['a', 'b', 'c']) {
-    expect(settingsLayout(true, `?settingsLayout=${variant}`)).toBe(variant);
-    expect(settingsLayout(false, `?settingsLayout=${variant}`)).toBeNull();
-  }
-  expect(settingsLayout(true, '?settingsLayout=d')).toBeNull();
 });
 it('PLAT-006/DATA-002 accepts only the connected current leader, with no settings in outbound messages', async () => {
   const clock = new Clock(); let callbacks: DialCallbacks | undefined;
@@ -62,4 +55,12 @@ it('DATA-002 phone code never imports or opens the host settings store', () => {
     const code = readFileSync(new URL(name, import.meta.url), 'utf8');
     expect(code).not.toMatch(/hostSettings|host-settings|browserDetailStorage|kaki.host-device|kaki.sound.levels/);
   }
+});
+it('PLAT-006 ships the chosen Settings screen and leader phone remote without a layout query', () => {
+  const host = readFileSync(new URL('./host-route.tsx', import.meta.url), 'utf8');
+  const phone = readFileSync(new URL('./phone-route.tsx', import.meta.url), 'utf8');
+  expect(host).toContain('<SettingsScreen');
+  expect(host).toContain('dependencies.consoleSettings =');
+  expect(phone).toContain('view.connected && view.leader && picker?.screen === \'lobby\' && <div class="phone-actions" aria-label="TV settings remote"');
+  expect(host + phone).not.toMatch(/settingsLayout|settings-options/);
 });
