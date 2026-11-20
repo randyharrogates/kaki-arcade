@@ -68,3 +68,24 @@ visual inspection and independent review.
 Integrator: fill in round 5 reruns using KAKI_PORT_WEB=4920, KAKI_PORT_SIGNAL=4921 and
 KAKI_PORT_UAT=4922; inspect all stills/strips and attempt counts, complete the evidence report
 columns, then handle shared trackers and closure through the normal workflow.
+
+## Round 6
+
+Requirement: NFR-TEST. Addresses review 4 B1, S-A and the requested S-B items.
+
+- B1: nested steps copy the outer expected-error list and restore it on exit. A regression
+  test registers an outer expectation and emits the matching error inside the nested step.
+  Confirmed that this test fails against round 5 code. A separate test checks that inner
+  registrations do not leak into the outer step.
+- S-A: changed K-10's “Room created and two phones seated through real pairing” step from
+  the default 60 seconds to 120 seconds. Checked every `uat/slices/*.mjs` room-creation call:
+  this is the only step needing a timeout change; T-10's “New room with reduced motion and
+  leader skip at step two” already uses 120 seconds, and all other calls are outside steps.
+  Added the enclosing-step timeout rule to `docs/UAT.md`.
+- S-B: the report header explains retries, zero presses and click-timeout flags. Nested
+  failures take failure shots only in the outermost step; a three-level regression test
+  checks that all steps fail and shots are taken once with the outer step active.
+- Validation: all four requested checks passed sequentially, each with
+  `VITEST_MAX_WORKERS=2` and a 15-minute limit: `pnpm exec vitest run tools/uat`
+  (5 files, 72 tests), `pnpm exec tsc -b tsconfig.build.json`, ESLint on all changed
+  TypeScript and JavaScript files, and `node --check uat/slices/K-10-selected-card.mjs`.

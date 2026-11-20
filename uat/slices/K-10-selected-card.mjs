@@ -20,7 +20,7 @@ export default async function selectedCard(h) {
     await phone.getByRole('button',{name:'Join',exact:true}).click();
     await h.waitSeated(phone,`Player ${String(i+1)}`);
   }
-  });
+  },120000);
   const leader = phones[0], other = phones[1]; assert.ok(leader && other);
   await h.step('PP-005: start Peek Poker and reach the private pick phase',async () => {
     await leader.getByRole('button',{name:'Pick a game',exact:true}).click();

@@ -359,3 +359,35 @@ it('rejects the outer step immediately on a crash after a nested step (NFR-TEST)
   }, 100)).rejects.toThrow('host crashed');
   expect(h.steps.at(-1)).toMatchObject({ name: 'outer', status: 'failed' });
 });
+
+it('inherits outer expected errors inside nested steps (NFR-TEST)', async () => {
+  const { h, host } = await nestedFixture();
+  await h.step('outer', async () => {
+    h.expectError('expected inside inner', 'host');
+    await expect(h.step('inner', () => {
+      host.emit('console', { type: () => 'error', text: () => 'expected inside inner', location: () => ({ url: '' }) });
+      return Promise.resolve();
+    })).resolves.toBeUndefined();
+  });
+  expect(h.errors.map(error => error.expected)).toEqual([true]);
+});
+it('keeps inner expected-error registrations inside the nested step (NFR-TEST)', async () => {
+  const { h, host } = await nestedFixture();
+  await expect(h.step('outer', async () => {
+    await h.step('inner', () => { h.expectError('inner only', 'host'); return Promise.resolve(); });
+    host.emit('console', { type: () => 'error', text: () => 'inner only', location: () => ({ url: '' }) });
+  })).rejects.toThrow();
+  expect(h.errors.map(error => error.expected)).toEqual([false]);
+});
+it('takes failure shots once in the outermost failing step (NFR-TEST)', async () => {
+  const { h } = await nestedFixture();
+  const shots = vi.spyOn(h, 'failureShots').mockImplementation(() => {
+    expect(h.activeStep).toBe('outer');
+    return Promise.resolve();
+  });
+  await expect(h.step('outer', () => h.step('middle', () => h.step('inner', () => {
+    throw new Error('nested failure');
+  })))).rejects.toThrow('nested failure');
+  expect(shots).toHaveBeenCalledTimes(1);
+  expect(h.steps.map(step => step.status)).toEqual(['failed', 'failed', 'failed']);
+});

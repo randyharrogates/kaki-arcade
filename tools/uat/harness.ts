@@ -117,10 +117,10 @@ export class Harness {
     if (this.aborted) throw new Error('UAT run already aborted');
     if (!Number.isFinite(timeoutMs) || timeoutMs <= 0) throw new Error('Step timeout must be positive');
     const outer = { stepNotes: this.stepNotes, activeStep: this.activeStep, rejectStep: this.rejectStep, expected: this.expected, stepStart: this.stepStart };
-    this.expected = [];
+    this.expected = [...outer.expected];
     const start = performance.now(); this.stepStart = start; this.activeStep = name; this.stepNotes = {};
     try { const result = await deadline(Promise.race([Promise.resolve().then(action), new Promise<never>((_, reject) => { this.rejectStep = reject; })]), timeoutMs, `Step "${name}"`); this.assertNoUnexpectedErrors(); if (!this.isAborted()) this.steps.push({ name, ms: performance.now() - start, status: 'completed', notes: { ...this.stepNotes } }); return result; }
-    catch (error) { if (!this.isAborted()) this.steps.push({ name, ms: performance.now() - start, status: 'failed', error: errorMessage(error), notes: { ...this.stepNotes } }); if (!this.isAborted()) await this.failureShots(); throw error; }
+    catch (error) { if (!this.isAborted()) this.steps.push({ name, ms: performance.now() - start, status: 'failed', error: errorMessage(error), notes: { ...this.stepNotes } }); if (!this.isAborted() && !outer.activeStep) await this.failureShots(); throw error; }
     finally { this.expected = outer.expected; this.rejectStep = outer.rejectStep; this.activeStep = outer.activeStep; this.stepNotes = outer.stepNotes; this.stepStart = outer.stepStart; if (!this.isAborted()) await this.assertSize(this.steps.at(-1)?.status === 'failed' ? 'failed' : 'running'); }
   }
   async createRoom() {

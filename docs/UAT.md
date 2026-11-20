@@ -53,6 +53,8 @@ phones never seat (D-212).
 | `perf.json`, `PERF.md` | Written by `pnpm perf` into its own marked run folder (`simulation/perf`, `<scenario>/perf-<phones>`, or `--slice`/`--out`); replaced each run, ignored by git; copy a reviewed run to an unmarked folder such as `integrator-run-1/` to keep it |
 | `.uat-run` | The harness's ownership marker |
 
+A step that calls createRoom or newRoom needs a timeout above 80 s plus its own work.
+
 Expected browser errors are registered inside a step, before the action, scoped to the page and
 the pairing address with a pattern that names the reason. Unexpected errors fail the run. A
 still fails if motion has not settled within 3 seconds unless the caller passes

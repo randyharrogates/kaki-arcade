@@ -153,7 +153,7 @@ Viewports: ${meta?.viewports.join(', ') ?? ''}
 |---|---:|---|
 ${[...(meta?.steps ?? []), ...(meta?.joins ?? []).map(j => ({ ...j, status: 'joined' }))].map(t => `| ${t.name} | ${t.ms.toFixed(1)} | ${t.status} |`).join('\n')}
 
-Attempt counts (above 1 are retried):
+Attempt counts (above 1 are retries; flags also mark 0 presses and click timeouts):
 ${(meta?.steps ?? []).flatMap(step => Object.entries(step.notes ?? {}).map(([key, count]) => `- ${step.name}: ${key}: ${String(count)}${key.includes('click timeouts') ? (count >= 1 ? ' — click did not complete, retried' : '') : count === 0 && key.includes('presses') ? ' — no press needed, already in state' : count > 1 ? ' — retried' : ''}`)).join('\n') || 'None'}
 
 Room creation failure diagnostics (console, pairing requests and WebSockets, including timing):
