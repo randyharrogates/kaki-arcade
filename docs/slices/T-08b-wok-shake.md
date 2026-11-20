@@ -50,7 +50,7 @@ and `PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false`; `**/*.dom.test.ts` excluded.
 - ESLint on the three round 2 TypeScript files, `--max-warnings 0`: passed.
 - `pnpm lint:design`: passed, 658 files scanned.
 
-Round 2 command output is in `/tmp/T-08b-round2-{tests,tsc,eslint,design}.log`;
+Round 2 command output is in `uat/evidence/T-08b-wok-shake/round2-{tests,tsc,eslint,design,boxes}.log`;
 documentation/evidence changes in the repo are confined to this slice note and
 the allowed evidence `REPORT.md`.
 

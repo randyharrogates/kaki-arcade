@@ -15,7 +15,7 @@ Each check runs alone with a 900-second cap, `VITEST_MAX_WORKERS=2` and
 - ESLint on the three changed TypeScript files: passed with zero warnings.
 - Design lint: passed, 658 files scanned.
 
-Round 2 logs: `/tmp/T-08b-round2-{tests,tsc,eslint,design}.log`. No DOM/browser
+Round 2 logs: `uat/evidence/T-08b-wok-shake/round2-{tests,tsc,eslint,design,boxes}.log`. No DOM/browser
 checks, installs, commits or network access. Default-weight `pnpm perf` headless
 Wok Kaki runs include shakes; perf was not rerun in this round. Only the wok
 qualifies (there is no pan station); OQ-066 leaves shake equal to one Circle tap.
