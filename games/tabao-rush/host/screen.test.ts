@@ -251,7 +251,7 @@ it('counts uploaded RGBA sources once across atlas frames (PERF-024)', async () 
 });
 interface TextureLike { source: {pixelWidth:number;pixelHeight:number} }
 
-it.each([1,2])('TR-051 uses the prepared baked frame at divisor %s, hides baked plaques and retains cues', async divisor => {
+it.each([1,2])('TR-051 uses the prepared baked frame at divisor %s, keeps name plaques and cues over the baked art', async divisor => {
   const {Texture,Container}=await import('pixi.js');
   const {ROUND_LEVEL}=await import('../src/levels/round');
   const {createPanels}=await import('./panels');
@@ -272,7 +272,9 @@ it.each([1,2])('TR-051 uses the prepared baked frame at divisor %s, hides baked 
   const background=stage.children.find(n=>n.zIndex===-1);
   expect(background?.texture).toBe(texture);expect(background?.scale.x).toBe(divisor);
   const panels=createPanels(new Container(),assets,view.stations.length);panels.update(view,false);
-  expect(panels.stations.every(s=>!s.sprite.visible)).toBe(true);
+  // The baked art has no words: station name plaques stay visible (T-20).
+  expect(panels.stations.every(s=>s.sprite.visible)).toBe(true);
+  expect(stage.children.some(n=>n.zIndex===-0.5)).toBe(true);
   expect(panels.stations.some(s=>s.cue.sprite.visible)).toBe(true);
   panels.destroy();screen?.destroy();
 });
