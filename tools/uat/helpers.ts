@@ -20,10 +20,12 @@ export interface UntilOptions { label: string; page?: Page; stepMs?: number; tim
 /** timeoutMs bounds both real elapsed time and simulated advancement. Predicate errors propagate. */
 export async function until<T>(host: Page, predicate: () => T | Promise<T>, { label, page = host, stepMs = 100, timeoutMs }: UntilOptions): Promise<T> {
   if (!Number.isFinite(stepMs) || stepMs <= 0 || !Number.isFinite(timeoutMs) || timeoutMs <= 0) throw new Error('until requires positive finite stepMs and timeoutMs');
-  const start = performance.now(); let simulated = 0; let last: T | undefined;
-  const failure = () => `${label}: paused TV clock / phase wait timed out; real ${String(Math.round(performance.now() - start))} ms, simulated ${String(simulated)} ms; last predicate value: ${String(last)} (${page === host ? 'host' : 'phone'})`;
+  const start = performance.now(); let simulated = 0; let yielded = 0;
+  // The 30 ms yields after paused-clock steps do not count against the real-time budget.
+  const elapsed = () => performance.now() - start - yielded; let last: T | undefined;
+  const failure = () => `${label}: paused TV clock / phase wait timed out; real ${String(Math.round(elapsed()))} ms, simulated ${String(simulated)} ms; last predicate value: ${String(last)} (${page === host ? 'host' : 'phone'})`;
   for (;;) {
-    const remaining = timeoutMs - (performance.now() - start);
+    const remaining = timeoutMs - elapsed();
     if (remaining <= 0) throw new Error(failure());
     const bounded = async <R>(action: Promise<R>, budget: number): Promise<R> => {
       const name = failure();
@@ -36,14 +38,14 @@ export async function until<T>(host: Page, predicate: () => T | Promise<T>, { la
     last = await bounded(Promise.resolve().then(predicate), remaining);
     if (last) return last;
     if (simulated >= timeoutMs) throw new Error(failure());
-    const step = Math.min(stepMs, timeoutMs - simulated, Math.max(1, timeoutMs - (performance.now() - start)));
+    const step = Math.min(stepMs, timeoutMs - simulated, Math.max(1, timeoutMs - elapsed()));
     const clock = clocks.get(host.clock);
     if (clock?.installed && clock.paused) {
-      await bounded(host.clock.runFor(step), Math.max(1, timeoutMs - (performance.now() - start)));
+      await bounded(host.clock.runFor(step), Math.max(1, timeoutMs - elapsed()));
       simulated += step;
       // Yield real time to phone/network work so simulated time cannot outrun a phone's input
       // (R-19 waited 30 ms per step); never use a potentially paused page timer.
-      await delay(30);
+      await delay(30); yielded += 30;
     } else { await delay(step); }
   }
 }
