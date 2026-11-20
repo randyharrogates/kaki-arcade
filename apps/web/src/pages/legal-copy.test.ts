@@ -1,4 +1,4 @@
-import { expect, it } from 'vitest';
+import { expect, it, vi } from 'vitest';
 import { contrastRatio, THEMES } from '@kaki/ui';
 import { legalCopy } from './legal-copy';
 const privacy = legalCopy.privacy.sections.map(s => s.text).join(' ');
@@ -45,4 +45,26 @@ it('DATA-005 expiry copy matches signal core constants without bundling signal c
 it('DATA-003 DATA-005 describe brief memory use without technical jargon or a no-storage promise', () => {
   expect(privacy.match(/keeping it only in memory/g)).toHaveLength(2);
   expect(privacy).not.toMatch(/hash|rate limit|identifier|never stor/i);
+});
+
+vi.mock('virtual:rabakz-bank-index', async () => {
+  const { rabakzBank } = await import('@kaki/content-rabakz/vite');
+  const source = await rabakzBank().load('\0virtual:rabakz-bank-index');
+  if (!source) throw new Error('Missing bank index');
+  return { default: JSON.parse(source.slice('export default '.length)) as unknown };
+});
+
+it('RZ-021 lists every built photograph with author, linked licence, source and ShareAlike notice', async () => {
+  const { default: index } = await import('virtual:rabakz-bank-index');
+  const photos = index.credits.filter(credit => credit.photograph);
+  expect(photos).toHaveLength(74);
+  for (const photo of photos) {
+    const section = legalCopy.credits.sections.find(section => section.title === `Photograph by ${photo.dataset}` && 'links' in section && section.links.some(link => link.href === photo.url));
+    expect(section?.text).toContain(photo.dataset);
+    expect(section?.text).toContain(photo.licence);
+    expect(section && 'links' in section && section.links).toEqual([
+      { label: photo.licence, href: photo.licenceUrl }, { label: 'Source photograph', href: photo.url },
+    ]);
+  }
+  expect(legalCopy.credits.sections.find(section => section.title === 'Photographs')?.text).toContain('same licence');
 });

@@ -24,6 +24,7 @@ async function resolveData(game: LoadedGame, context: InitContext, settings: obj
   }
 }
 export async function prepareMatch(game: LoadedGame, seed: number, setup: { context: InitContext }, settings: object) {
+  decodedImages.clear();
   const checked = validateSettings(settingsSchema(game, setup.context), settings);
   if (!checked.ok) throw new Error(checked.errors.join('. '));
   // R-06 (see DECISIONS: game records): read this device's saved record on every Start, never from the cached setup.
@@ -36,8 +37,30 @@ export async function prepareSession(game: LoadedGame, seed: number, teams = fal
   const setup = await prepareSetup(game, teams);
   return prepareMatch(game, seed, setup, defaultSettings(setup.schema));
 }
-/** No installed module currently declares non-data assets. Fail closed until a resolver exists. */
+/** Retain decoded images for the session so rendering reuses the ready browser image cache. */
+const decodedImages = new Map<string, Promise<HTMLImageElement>>();
+export function loadImage(key: string): Promise<HTMLImageElement> {
+  const existing = decodedImages.get(key);
+  if (existing) return existing;
+  const image = new Image();
+  image.src = key;
+  const ready = image.decode().then(() => {
+    if (!image.naturalWidth || !image.naturalHeight) throw new Error(`Empty image: ${key}`);
+    return image;
+  }).catch((error: unknown) => {
+    if (decodedImages.get(key) === ready) decodedImages.delete(key); // A later Start retries failed assets through the normal failure path.
+    throw error;
+  });
+  decodedImages.set(key, ready);
+  return ready;
+}
 export async function loadSessionAssets(game: LoadedGame, state: unknown): Promise<void> {
-  if (game.assets(state).length) throw new Error('No asset resolver registered');
+  const assets = game.assets(state);
+  const keep = new Set(assets.map(asset => asset.key));
+  for (const key of decodedImages.keys()) if (!keep.has(key)) decodedImages.delete(key);
+  await Promise.all(assets.map(asset => {
+    if (asset.kind !== 'image') throw new Error(`No asset resolver registered for ${asset.kind}`);
+    return loadImage(asset.key);
+  }));
   await document.fonts.ready;
 }

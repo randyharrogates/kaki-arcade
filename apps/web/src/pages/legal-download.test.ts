@@ -1,4 +1,4 @@
-import { it, expect } from 'vitest';
+import { it, expect, vi } from 'vitest';
 import { build } from 'vite';
 import { rabakzBank } from '@kaki/content-rabakz/vite';
 import type { Chunk, SourceCredit } from '@kaki/content-rabakz';
@@ -22,7 +22,7 @@ it('RZ-021 emits exactly the shipped OTDB questions and their scoped credits', a
   expect(download.questions.length).toBeGreaterThan(0);
   expect(download.questions.every(question => question.id.startsWith('otdb-'))).toBe(true);
   expect(download.credits).toEqual(bank.index.credits);
-  expect(download.credits).toEqual([expect.objectContaining({ licence: 'CC BY-SA 4.0', questions: questions.length })]);
+  expect(download.credits.filter(credit => !credit.photograph)).toEqual([expect.objectContaining({ licence: 'CC BY-SA 4.0', questions: questions.length })]);
   expect(result.output.filter(file => file.type === 'chunk').some(chunk => chunk.code.includes('/rabakz/questions.json'))).toBe(false);
 });
 
@@ -31,4 +31,11 @@ it('RZ-021 does not emit a download when the bundle has no bank module', async (
     build: { write: false, rolldownOptions: { input: 'apps/web/src/pages/legal-copy.ts', preserveEntrySignatures: 'strict' } } });
   if (!('output' in result)) throw new Error('Expected build output');
   expect(result.output.some(file => file.fileName === 'rabakz/questions.json')).toBe(false);
+});
+
+vi.mock('virtual:rabakz-bank-index', async () => {
+  const { rabakzBank } = await import('@kaki/content-rabakz/vite');
+  const source = await rabakzBank().load('\0virtual:rabakz-bank-index');
+  if (!source) throw new Error('Missing bank index');
+  return { default: JSON.parse(source.slice('export default '.length)) as unknown };
 });
