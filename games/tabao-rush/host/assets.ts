@@ -41,5 +41,5 @@ export async function preload(detail: 'full' | 'half'): Promise<Assets> {
   }
   if (portraits.size !== 16) throw new Error('Incomplete cook portraits');
   if (!frames.has('head-cap-e') || !frames.has('idle-e-0') || !frames.has('fire-0')) throw new Error('Incomplete Wok Kaki atlas');
-  return { frames, animations, divisor, portraits, levelBackgrounds: manifest.levelBackgrounds, manifestDecodedBytes: manifest.rounds['kopitiam-first-shift']?.totals[detail].gpuBytes, destroy() { for (const f of frames.values()) f.texture.destroy(); for (const p of pages) p.destroy(true); } };
+  return { frames, animations, divisor, portraits, levelBackgrounds: Object.fromEntries(Object.entries(manifest.levelBackgrounds ?? {}).filter(([,record])=>reachableSets.has(record.set))), manifestDecodedBytes: manifest.rounds['kopitiam-first-shift']?.totals[detail].gpuBytes, destroy() { for (const f of frames.values()) f.texture.destroy(); for (const p of pages) p.destroy(true); } };
 }

@@ -23,5 +23,7 @@ it.each(['full','half'] as const)('TR-051 PERF-024 only decodes reachable level 
   expect(decoded.some(url=>url.endsWith(unused?.[detail].file ?? 'missing'))).toBe(false);
   expect(assets.frames.has('tabao-rush-level-kopitiam-first-shift')).toBe(true);
   expect(assets.frames.has('tabao-rush-level-zi-char-test-kitchen')).toBe(false);
+  // A level whose background was not decoded has no baked record, so the screen draws its generated kitchen.
+  expect(Object.keys(assets.levelBackgrounds ?? {})).toEqual(['kopitiam-first-shift']);
   assets.destroy();
 });

@@ -289,7 +289,7 @@ it.each([1,2])('TR-051 uses the prepared baked frame at divisor %s, keeps name p
   expect(labels).toHaveLength(3);
   expect(labels.every(n=>n.visible&&n.texture?.source.pixelWidth===120&&n.texture.source.pixelHeight===34)).toBe(true);
   for(const word of ['Chicken','Cucumber','Rice'])expect(canvases.filter(c=>c.height===34).some(c=>c.words.includes(word))).toBe(true);
-  const plaques=stage.children.filter(n=>n.texture?.source.pixelWidth===120&&n.texture.source.pixelHeight===103);
+  const plaques=stage.children.filter(n=>n.texture?.source.pixelWidth===120&&n.texture.source.pixelHeight===103&&n.zIndex<20000);
   for(const word of ['Chop','Plate'])expect(canvases.some(c=>c.height>34&&c.words.includes(word))).toBe(true);
   expect(plaques.filter(n=>n.visible).length).toBeGreaterThanOrEqual(view.stations.length);
   expect(stage.children.some(n=>n.zIndex===20000&&n.visible)).toBe(true);
@@ -300,9 +300,8 @@ it.each([1,2])('TR-051 uses the prepared baked frame at divisor %s, keeps name p
   const {adaptiveCorner}=await import('../../../apps/web/src/room-code-layout');
   // The kitchen box reaches the top of the baked walls, and the room chip never sits on the kitchen.
   const kitchen=boxes.find(b=>b.width===view.level.width*120)!;expect(kitchen.y).toBeLessThanOrEqual(134);
-  const pick=adaptiveCorner(boxes),r=pick.rect;
-  const overlaps=r.x<kitchen.x+kitchen.width&&kitchen.x<r.x+r.width&&r.y<kitchen.y+kitchen.height&&kitchen.y<r.y+r.height;
-  expect(('fallback' in pick&&pick.fallback)||!overlaps).toBe(true);
+  // Level 1 fills every corner (kitchen walls at the top, order card and HUD at the bottom): compact fallback, top right (D-332).
+  expect(adaptiveCorner(boxes)).toMatchObject({fallback:true,corner:'top-right',compact:true});
   const {TUTORIAL_LEVEL}=await import('../src/rules/tutorial');
   screen?.update({view:{...view,level:TUTORIAL_LEVEL,phase:'tutorial'},width:1920,height:1080});
   expect(labels.every(n=>!n.visible)).toBe(true);

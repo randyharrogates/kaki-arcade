@@ -34,9 +34,9 @@ export function uploadedTextureBytes(textures: readonly Texture[]): number {
 }
 export interface Options extends ContentBoundsProps { localLeader?: boolean; view: unknown; width: number; height: number; detail?: 'full' | 'half'; heads?: Readonly<Record<string,string>> }
 interface Node { depth:number; sprite: Sprite; x: number; y: number; oldX: number; oldY: number; controlled: boolean; baseScale:number }
-/** A single WebGL sprite scene. UI text is rasterised only at publication, never in RAF. */
 /** Wall height in world units, as baked by tools/blender/levels.py; walls rise above the floor box. */
 const WALL_Z = 1.2;
+/** A single WebGL sprite scene. UI text is rasterised only at publication, never in RAF. */
 export async function createScreen(root: HTMLElement, initial: Options, cancelled: () => boolean) {
   await Promise.all([document.fonts.load(`34px ${fontStack.body}`, 'Time Score Stars Tips 0123456789 ★☆'),document.fonts.load(`bold 34px ${fontStack.body}`),document.fonts.load(`55px ${fontStack.display}`, 'Time Score Stars Tips 0123456789 ★☆'),document.fonts.ready]);
   const assets = await preload(initial.detail ?? 'full');
@@ -274,8 +274,8 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
   await app.renderer.prepare.upload(uploaded);
   app.render(); // upload and draw every active texture before readiness
   frame=requestAnimationFrame(render);
-  // PLAT-034: the kitchen box starts at the top of the baked walls (1.2 units tall in tools/blender/levels.py).
-  // PLAT-034: read-only content bounds for the production room chip. No frame work.
+  // PLAT-034: read-only content bounds for the production room chip. No frame work. The kitchen box starts at
+  // the baked wall tops; on level 1 every corner is then taken and the chip uses its compact fallback (D-332).
   const measureContent = () => wokContentBounds(root, innerWidth, innerHeight, () => rasterContentBounds(stage.children, background,
     { x: worldX(0)+stage.position.x, y: projectY(0,view.level.height,WALL_Z), width: view.level.width*TILE, height: worldY(view.level.height)-projectY(0,view.level.height,WALL_Z) }, panels.labels.map(label=>label.sprite)).concat(
     // The first order card arrives after the chip has placed itself; keep its slot clear during play.

@@ -23,16 +23,25 @@ network, Blender, DOM/browser tests or commits.
   before upload, selected by level and hidden on the tutorial. Changing items,
   cues, progress, timers and fire keep their existing paths.
 - The strip origin is derived from projected TILE × DEPTH and the 34 px strip token.
-  Content bounds remain the kitchen rectangle, including stage translation, plus
-  other visible overlays. Background and extra label plaques are excluded from
-  raster boxes; the plaques already sit within the kitchen rectangle.
+  Content bounds are the kitchen rectangle raised to the baked wall tops (`WALL_Z` 1.2,
+  as in `tools/blender/levels.py`), including stage translation, plus other visible
+  overlays and, during play, the first order-card slot (the card arrives after the
+  room chip places itself). Background and label plaques are excluded from raster
+  boxes; the plaques sit within the kitchen rectangle. On level 1 every corner is
+  then taken, so the room chip uses its compact top-right fallback: the code stays
+  readable, the join address is not shown during play (integrator, D-332).
+- `preload` decodes only the backgrounds of reachable levels (round and tutorial)
+  and returns baked records only for those, so any other level (the dev renderer's
+  test kitchen) draws the generated kitchen instead of failing.
 - The anchor test guards the TypeScript projection against Python `project()` in
   `tools/blender/levels.py`, which produces the packed station anchors. It does not
   measure rendered pixels. Pixel alignment is shown by the reviewed stills; those
   stills are earlier evidence, not fresh UAT of this round.
 - Screen tests inspect the mounted screen's plaques and cues, actual label visibility
   and texture sizes, non-zero trim at both details, full-board canvas count, the
-  registered content provider and `adaptiveCorner` returning a fit on level one.
+  registered content provider and `adaptiveCorner` returning the compact top-right
+  fallback on level one; `assets.test.ts` checks only reachable backgrounds decode
+  and carry baked records.
 
 ## PERF-024 accounting
 
@@ -79,21 +88,22 @@ No DOM or browser tests ran. No browser measurements or new UAT evidence claimed
 Integrator: capture current-commit full/half level one at 1 and 8 cooks; inspect top
 and bottom rows, plaques, held/thrown/station items, fire, cues and target rings.
 Show tutorial fallback and transition to the bake with no blank frame or new loads.
-Read the room chip's `data-fit` (expect `fits`) and `trTextureBytes` at both details.
-Show emptied and stocked racks side by side. Re-shoot evidence with an accurate
-commit/tree identifier: the earlier t20-look3 report names d4e1cf3e, before 0e5aed76.
+Read the room chip's `data-fit` (expect `fallback`, compact top-right, D-332) and `trTextureBytes` at both details.
+Show emptied and stocked racks side by side, and a cook at the Plate counter (the
+cook covers the "Plate" word in t20-look4 03). Run T-07-tv-renderer (the test kitchen
+draws its generated kitchen). Integrator stills t20-look4 to t20-look6 were shot on
+uncommitted trees ahead of the commit their REPORT.md names; re-shoot in the batch.
 
 ## Close-out
 
 Round 1b implementation and requested automated checks pass, ready for integrator
 review. No visual or performance acceptance claimed.
-No commit made, as requested.
 
 ## Requests
 
-- Asset lane / OQ: baked plates remain on racks (also inspect plating). Re-bake without
-  consumable plate bodies, then show an empty rack; no asset change was allowed here.
-- Randy: decide the flat margin treatment around the kitchen with rendered options.
+- Baked plates on the racks and the Plate station: OQ-060, re-baked in A-06b (D-331).
+- Flat margin around the kitchen: OQ-061, board put to Randy; trim applies until he
+  picks (D-331), re-baked in A-06b.
 - Randy: resolve 21 px plaque words (Chicken, Cucumber, Rice pot) against the 34 px
   in-play floor. This round retains existing D-257 fitting behaviour.
 - Integrator: run and inspect batch UAT and quiet-machine performance, refresh evidence,
