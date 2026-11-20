@@ -101,3 +101,11 @@ it('readiness requires a live process and an expected response (NFR-TEST)', asyn
     await expect(ready('http://localhost', () => { throw new Error('Web exited'); }, new AbortController().signal)).rejects.toThrow('Web exited');
   } finally { vi.unstubAllGlobals(); }
 });
+
+it('reports attempt counts and flags only actual retries (NFR-TEST)', () => {
+  const report = reportSkeleton('F-11', [], { command: '', commit: '', viewports: [], joins: [], errors: [], steps: [{ name: 'Ready', ms: 1, status: 'completed', notes: { 'phone1 Ready presses': 2, 'seat-1 cross presses': 1, 'phone1 Ready presses click timeouts': 2 } }] });
+  expect(report).toContain('Attempt counts');
+  expect(report).toContain('phone1 Ready presses: 2 — retried');
+  expect(report).toContain('seat-1 cross presses: 1\n');
+  expect(report).toContain('click timeouts: 2\n');
+});

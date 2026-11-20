@@ -55,21 +55,24 @@ export function animationsUnsettled(animations: readonly { playState: string; pe
   return animations.some(a => a.playState === 'running' || a.pending);
 }
 
-/** Two quiet pairs of animation frames; Node deadline bounds a paused rAF or unfinished animation. */
+/** Two quiet Node-timer polls, including when the page clock is paused. No in-page loop survives timeout. */
 export async function settleAnimations(page: Page, timeoutMs = 3000): Promise<boolean> {
   const marker = 'Web Animations real-time settling';
+  const start = performance.now(); let quiet = 0;
   try {
-    return await deadline(page.evaluate(async source => {
-      const unsettled = (0, eval)(`(${source})`) as (animations: Animation[]) => boolean;
-      let quiet = 0;
-      while (quiet < 2) {
-        await new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => { resolve(); })));
-        quiet = unsettled(document.getAnimations()) ? 0 : quiet + 1;
-      }
-      return false;
-    }, animationsUnsettled.toString()), timeoutMs, marker);
+    while (quiet < 2) {
+      const remaining = timeoutMs - (performance.now() - start);
+      if (remaining <= 0) return true;
+      const unsettled = await deadline(page.evaluate(source => {
+        const predicate = (0, eval)(`(${source})`) as (animations: Animation[]) => boolean;
+        return predicate(document.getAnimations());
+      }, animationsUnsettled.toString()), remaining, marker);
+      quiet = unsettled ? 0 : quiet + 1;
+      if (quiet < 2) await delay(Math.min(30, remaining));
+    }
+    return false;
   } catch (error) {
-    if (error instanceof Error && error.message === `${marker} timed out after ${String(timeoutMs)} ms`) return true;
+    if (error instanceof Error && error.message.startsWith(`${marker} timed out after `)) return true;
     throw error;
   }
 }

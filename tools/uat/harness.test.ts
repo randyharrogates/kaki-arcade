@@ -267,3 +267,41 @@ it.each([
     }]);
   } finally { await rm(folder, { recursive: true, force: true }); }
 });
+
+it('records host console and all pairing requests on room creation failure (NFR-TEST)', async () => {
+  const folder = await mkdtemp(join(tmpdir(), 'kaki-room-failure-'));
+  const waitFor = vi.fn(() => Promise.reject(new Error('room code timeout')));
+  class Host extends EventEmitter {
+    evaluate() { return Promise.resolve(); }
+    setDefaultTimeout() { /* Fake page. */ }
+    setDefaultNavigationTimeout() { /* Fake page. */ }
+    getByLabel() { return { waitFor }; }
+    goto() {
+      this.emit('console', { type: () => 'log', text: () => 'Creating your room', location: () => ({ url: 'http://localhost/host' }) });
+      for (const status of [201, null]) {
+        const request = { url: () => 'http://localhost:4921/rooms', timing: () => ({ startTime: 123, responseEnd: status ? 40 : -1 }), failure: () => status ? null : { errorText: 'connection reset' } };
+        this.emit('request', request);
+        if (status) this.emit('response', { request: () => request, status: () => status });
+      }
+      return Promise.resolve();
+    }
+  }
+  const host = new Host();
+  const browser = { newContext: () => Promise.resolve({ newPage: () => Promise.resolve(host) }) } as unknown as Browser;
+  const network = { stopSignal: () => Promise.resolve(), startSignal: () => Promise.resolve(), resetSignal: () => Promise.resolve() };
+  try {
+    const h = new Harness(browser, 'http://localhost', folder, 'F-11', 1, network);
+    h.signalOrigin = 'http://localhost:4921'; await h.init();
+    vi.spyOn(h, 'failureShots').mockResolvedValue();
+    await expect(h.createRoom()).rejects.toThrow('room code timeout');
+    expect(waitFor).toHaveBeenCalledWith({ timeout: 45000 });
+    const run = JSON.parse(await readFile(join(folder, 'run.json'), 'utf8')) as { roomFailures: unknown[] };
+    expect(run.roomFailures).toEqual([{ console: [{ type: 'log', text: 'Creating your room', url: 'http://localhost/host' }], requests: [
+      { url: 'http://localhost:4921/rooms', status: 201, timing: { startTime: 123, responseEnd: 40 }, failure: null },
+      { url: 'http://localhost:4921/rooms', status: null, timing: { startTime: 123, responseEnd: -1 }, failure: 'connection reset' },
+    ] }]);
+    const report = await readFile(join(folder, 'REPORT.md'), 'utf8');
+    expect(report).toContain('Creating your room'); expect(report).toContain('connection reset'); expect(report).toContain('responseEnd');
+    expect(host.listenerCount('request')).toBe(0); expect(host.listenerCount('response')).toBe(0);
+  } finally { await rm(folder, { recursive: true, force: true }); }
+});

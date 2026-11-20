@@ -126,6 +126,7 @@ export async function prepareEvidence(root: string, slice: string, out: string) 
   return folder;
 }
 export interface ReportMetadata {
+  roomFailures?: { console: unknown[]; requests: unknown[] }[];
   shotStates?: { file: string; unsettled: boolean }[];
   command: string; commit: string; viewports: string[];
   steps: { name: string; ms: number; status: string; notes?: Record<string, number> }[];
@@ -153,7 +154,10 @@ Viewports: ${meta?.viewports.join(', ') ?? ''}
 ${[...(meta?.steps ?? []), ...(meta?.joins ?? []).map(j => ({ ...j, status: 'joined' }))].map(t => `| ${t.name} | ${t.ms.toFixed(1)} | ${t.status} |`).join('\n')}
 
 Attempt counts (above 1 are retried):
-${(meta?.steps ?? []).flatMap(step => Object.entries(step.notes ?? {}).map(([key, count]) => `- ${step.name}: ${key}: ${String(count)}${count > 1 ? ' — retried' : ''}`)).join('\n') || 'None'}
+${(meta?.steps ?? []).flatMap(step => Object.entries(step.notes ?? {}).map(([key, count]) => `- ${step.name}: ${key}: ${String(count)}${count > 1 && !key.includes('click timeouts') ? ' — retried' : ''}`)).join('\n') || 'None'}
+
+Room creation failure diagnostics (console and pairing requests, including timing):
+${meta?.roomFailures?.length ? JSON.stringify(meta.roomFailures, null, 2) : 'None'}
 
 Expected errors (count):
 ${[...counts].map(([text, count]) => `- ${String(count)} × ${text}`).join('\n') || 'None'}

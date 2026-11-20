@@ -31,7 +31,7 @@ it('reports phase label, real and simulated budget and last value; bounds a hung
 function toggle(accept = true) {
   let pressed = false;
   const button = { count: vi.fn(() => Promise.resolve(1)), isVisible: vi.fn(() => Promise.resolve(true)), getAttribute: vi.fn(() => Promise.resolve(pressed ? 'true' : 'false')), click: vi.fn(() => { pressed = accept; return Promise.resolve(); }) };
-  const phone = { getByRole: vi.fn((_role: string, options: { name: string | RegExp }) => { expect(typeof options.name === 'string' ? options.name === 'Ready' : options.name.test('Ready ✓')).toBe(true); return button; }) } as unknown as Page;
+  const phone = { getByRole: vi.fn((_role: string, options: { name: string | RegExp; exact?: boolean }) => { expect(typeof options.name === 'string' ? (options.exact ? (pressed ? 'Ready ✓' : 'Ready') === options.name : (pressed ? 'Ready ✓' : 'Ready').includes(options.name)) : options.name.test('Ready ✓')).toBe(true); return button; }) } as unknown as Page;
   return { button, phone };
 }
 it('acknowledges each phone own Ready state and accepts a locator (NFR-TEST)', async () => {
@@ -89,13 +89,22 @@ it.each([false, true])('requires a press before orWhen acknowledgement, initiall
   expect(button.click).toHaveBeenCalledTimes(1);
 });
 it('retries a toggle that flips back during the stability window (NFR-TEST)', async () => {
-  const { h } = fixture(); const { phone, button } = toggle();
-  vi.spyOn(h, 'confirmStable').mockResolvedValueOnce(false).mockImplementation(predicate => predicate());
-  button.getAttribute.mockImplementation(() => Promise.resolve(button.click.mock.calls.length >= 2 ? 'true' : 'false'));
+  const { h, page, clock } = fixture(); const { phone, button } = toggle();
+  await page.clock.pauseAt(0);
+  let state = false; let readsTrue = 0; let flipped = false;
+  button.click.mockImplementation(() => { state = button.click.mock.calls.length >= 2; return Promise.resolve(); });
+  button.getAttribute.mockImplementation(() => { if (state) readsTrue++; return Promise.resolve(state ? 'true' : 'false'); });
+  clock.runFor.mockImplementation(() => {
+    // The ignored first press arrives late after the second press has acknowledged.
+    if (button.click.mock.calls.length === 2 && readsTrue > 0 && !flipped) { state = false; flipped = true; }
+    return Promise.resolve(undefined);
+  });
   const poll = h.until.bind(h);
-  vi.spyOn(h, 'until').mockImplementation((predicate, options) => poll(predicate, { ...options, timeoutMs: options.timeoutMs === 2000 ? 5 : options.timeoutMs }));
+  vi.spyOn(h, 'until').mockImplementation((predicate, options) => poll(predicate, { ...options, timeoutMs: options.timeoutMs === 2000 ? 100 : options.timeoutMs }));
   await h.pressUntilPressed(phone, 'Ready');
-  expect(button.click).toHaveBeenCalledTimes(2);
+  expect(flipped).toBe(true);
+  expect(button.click).toHaveBeenCalledTimes(3);
+  expect(await button.getAttribute()).toBe('true');
 });
 it('handles a vanished attribute and a click timeout as a dropped tap (NFR-TEST)', async () => {
   const { h } = fixture(); const { phone, button } = toggle();
@@ -103,7 +112,7 @@ it('handles a vanished attribute and a click timeout as a dropped tap (NFR-TEST)
   button.click.mockRejectedValueOnce(Object.assign(new Error('click timeout'), { name: 'TimeoutError' }));
   const poll = h.until.bind(h);
   vi.spyOn(h, 'until').mockImplementation((predicate, options) => poll(predicate, { ...options, timeoutMs: options.timeoutMs === 2000 ? 5 : options.timeoutMs }));
-  await h.pressUntilPressed(phone, 'Ready'); expect(button.click).toHaveBeenCalledTimes(2);
+  await h.pressUntilPressed(phone, 'Ready', { orWhen: () => true }); expect(button.click).toHaveBeenCalledTimes(2);
 });
 it('excludes paused-clock yields from the work budget and reports wall time (NFR-TEST)', async () => {
   const { page, clock } = fixture(); await page.clock.pauseAt(0);
@@ -126,4 +135,28 @@ it('advances 300 ms before rechecking toggle stability (NFR-TEST)', async () => 
   expect(await h.confirmStable(predicate)).toBe(false);
   expect(clock.runFor.mock.calls.reduce((total, [ms]) => total + ms, 0)).toBe(300);
   expect(predicate).toHaveBeenCalledTimes(1);
+});
+
+it('preserves repeated note keys and keeps timed-out clicks separate from presses (NFR-TEST)', async () => {
+  const { h } = fixture();
+  vi.spyOn(h, 'assertSize').mockResolvedValue();
+  await h.step('notes', () => { h.note('seat-1 cross presses', 1); h.note('seat-1 cross presses', 2); h.note('seat-1 cross presses', 3); return Promise.resolve(); });
+  expect(h.steps[0]?.notes).toEqual({ 'seat-1 cross presses': 1, 'seat-1 cross presses #2': 2, 'seat-1 cross presses #3': 3 });
+  const { phone, button } = toggle(false);
+  button.click.mockRejectedValueOnce(Object.assign(new Error('timeout'), { name: 'TimeoutError' }));
+  await h.step('press', () => h.pressUntilPressed(phone, 'Ready', { orWhen: () => true }));
+  expect(button.click).toHaveBeenCalledTimes(2);
+  expect(h.steps[1]?.notes).toEqual({ 'phone Ready presses': 1, 'phone Ready presses click timeouts': 1 });
+});
+it('polls animations from Node and stops polling after timeout on a paused page (NFR-TEST)', async () => {
+  const { page, clock } = fixture(); await page.clock.pauseAt(0);
+  vi.mocked(page.evaluate).mockResolvedValueOnce(true).mockResolvedValue(false);
+  expect(await settleAnimations(page, 200)).toBe(false);
+  expect(page.evaluate).toHaveBeenCalledTimes(3);
+  vi.mocked(page.evaluate).mockClear().mockResolvedValue(true);
+  expect(await settleAnimations(page, 5)).toBe(true);
+  const calls = vi.mocked(page.evaluate).mock.calls.length;
+  await new Promise(resolve => setTimeout(resolve, 40));
+  expect(page.evaluate).toHaveBeenCalledTimes(calls);
+  expect(clock.runFor).not.toHaveBeenCalled();
 });

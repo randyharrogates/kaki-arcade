@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { performance } from 'node:perf_hooks';
 import { setTimeout as delay } from 'node:timers/promises';
 import { devices } from 'playwright';
-import type { Browser, Page, BrowserContext, Locator } from 'playwright';
+import type { Browser, Page, BrowserContext, Locator, Request, ConsoleMessage, Response } from 'playwright';
 import { deadline, errorMessage, evidenceName, hostPresets, phonePresets, matchesError, reportSkeleton, safeName } from './core.js';
 import type { ErrorRecord } from './core.js';
 import { thumbs } from './thumb.js';
@@ -27,6 +27,7 @@ export class Harness {
   readonly steps: { name: string; ms: number; status: string; error?: string; notes?: Record<string, number> }[] = [];
   readonly joins: { name: string; ms: number }[] = [];
   readonly screenshots: string[] = [];
+  readonly roomFailures: { console: { type: string; text: string; url: string }[]; requests: { url: string; status: number | null; timing: ReturnType<Request['timing']>; failure: string | null }[] }[] = [];
   private expected: { pattern: string | RegExp; page: string; url?: string | RegExp }[] = [];
   keepFrames = false;
   signalOrigin = '';
@@ -122,25 +123,37 @@ export class Harness {
   }
   async createRoom() {
     return this.step('Create room through host page', async () => {
-      await this.host.goto(`${this.origin}/host`);
-      const code = this.host.getByLabel(/^Room code /);
-      await code.waitFor();
-      this.code = (await code.getAttribute('aria-label') ?? '').replace(/^Room code /, '').replace(/\s/g, '');
-      if (!/^[A-Z0-9]{8}$/.test(this.code)) throw new Error('Host did not expose an eight-character room code');
-      const qrLabel = await this.host.getByRole('img', { name: /^Join at / }).getAttribute('aria-label');
-      this.joinUrl = /^Join at (.+)\. Room code /.exec(qrLabel ?? '')?.[1] ?? '';
-      const joinLink = new URL(this.joinUrl);
-      if (joinLink.origin !== this.origin || joinLink.pathname !== '/play' || joinLink.searchParams.get('code') !== this.code) throw new Error('Host QR join link does not match the local room');
-      return this.code;
+      const consoleMessages: { type: string; text: string; url: string }[] = [];
+      const requests = new Map<Request, { url: string; status: number | null }>();
+      const onConsole = (message: ConsoleMessage) => { consoleMessages.push({ type: message.type(), text: message.text(), url: message.location().url }); };
+      const onRequest = (request: Request) => { if (new URL(request.url()).origin === this.signalOrigin) requests.set(request, { url: request.url(), status: null }); };
+      const onResponse = (response: Response) => { const record = requests.get(response.request()); if (record) record.status = response.status(); };
+      this.host.on('console', onConsole); this.host.on('request', onRequest); this.host.on('response', onResponse);
+      try {
+        await this.host.goto(`${this.origin}/host`);
+        const code = this.host.getByLabel(/^Room code /);
+        await code.waitFor({ timeout: 45000 });
+        this.code = (await code.getAttribute('aria-label') ?? '').replace(/^Room code /, '').replace(/\s/g, '');
+        if (!/^[A-Z0-9]{8}$/.test(this.code)) throw new Error('Host did not expose an eight-character room code');
+        const qrLabel = await this.host.getByRole('img', { name: /^Join at / }).getAttribute('aria-label');
+        this.joinUrl = /^Join at (.+)\. Room code /.exec(qrLabel ?? '')?.[1] ?? '';
+        const joinLink = new URL(this.joinUrl);
+        if (joinLink.origin !== this.origin || joinLink.pathname !== '/play' || joinLink.searchParams.get('code') !== this.code) throw new Error('Host QR join link does not match the local room');
+        return this.code;
+      } catch (error) {
+        this.roomFailures.push({ console: consoleMessages, requests: [...requests].map(([request, record]) => ({ ...record, timing: request.timing(), failure: request.failure()?.errorText ?? null })) });
+        throw error;
+      } finally { this.host.off('console', onConsole); this.host.off('request', onRequest); this.host.off('response', onResponse); }
     });
   }
   until<T>(predicate: () => T | Promise<T>, options: UntilOptions) { return until(this.host, predicate, options); }
-  /** Callers own button labels. orWhen is valid only after this phone has attempted a press. */
+  /** Callers own button labels. orWhen is valid only after this phone has completed a click. pressedLabel matches the whole button name in both states. */
   async pressUntilPressed(phone: Page, locatorOrName: Locator | string | RegExp, { orWhen, pressedLabel }: { orWhen?: () => boolean | Promise<boolean>; pressedLabel?: RegExp } = {}) {
     const button = typeof locatorOrName === 'string' || locatorOrName instanceof RegExp
       ? phone.getByRole('button', { name: pressedLabel ?? locatorOrName, exact: true }) : locatorOrName;
     const label = `Dropped taps: ${this.labels.get(phone) ?? 'phone'} ${String(locatorOrName)} must acknowledge aria-pressed="true" on its own button`;
-    let tries = 0;
+    const noteKey = `${this.labels.get(phone) ?? 'phone'} ${String(locatorOrName)} presses`;
+    let tries = 0; let timeouts = 0;
     const done = async () => tries > 0 && !!orWhen && await orWhen();
     const acknowledged = async () => await done() || (await button.count() === 1 && await button.getAttribute('aria-pressed', { timeout: 500 }).catch(() => null) === 'true');
     try {
@@ -149,11 +162,9 @@ export class Harness {
       // can continue issuing presses in the background.
       for (let cycle = 0; cycle < 5; cycle++) {
         if (await acknowledged() && await this.confirmStable(acknowledged)) return;
-        if (tries >= 5) throw new Error(`${label}; no acknowledgement after 5 presses`);
         if (await button.count() === 1 && await button.isVisible()) {
-          tries++;
-          try { await button.click({ timeout: 1000 }); }
-          catch (error) { if (!(error instanceof Error) || error.name !== 'TimeoutError') throw error; }
+          try { await button.click({ timeout: 1000 }); tries++; }
+          catch (error) { if (!(error instanceof Error) || error.name !== 'TimeoutError') throw error; timeouts++; continue; }
         }
         try {
           await this.until(acknowledged, { label, page: phone, stepMs: 100, timeoutMs: 2000 });
@@ -162,7 +173,7 @@ export class Harness {
         if (tries === 0) throw new Error(`${label}; button disappeared before a press`);
       }
       throw new Error(`${label}; no acknowledgement after ${String(tries)} presses`);
-    } finally { this.note(label, tries); }
+    } finally { this.note(noteKey, tries); if (timeouts) this.note(`${noteKey} click timeouts`, timeouts); }
   }
   async readyAll(phones: readonly Page[], name: string | RegExp, options: { orWhen?: () => boolean | Promise<boolean>; pressedLabel?: RegExp } = {}) {
     for (const phone of phones) await this.pressUntilPressed(phone, name, options);
@@ -309,7 +320,7 @@ export class Harness {
     if (total > this.maxBytes) throw new Error(`Evidence size ${(total / 1048576).toFixed(2)} MB exceeds --max-mb ${String(this.maxBytes / 1048576)}; reduce captures or raise --max-mb`);
   }
   async save(status = 'running', error?: unknown) {
-    const meta = { engines: this.engines, ...(this.coverage ? { coverage: this.coverage } : {}), command: this.command, commit: this.commit, viewports: [...this.viewports], steps: this.steps, joins: this.joins, errors: this.errors, shotStates: this.shotStates };
+    const meta = { engines: this.engines, ...(this.coverage ? { coverage: this.coverage } : {}), command: this.command, commit: this.commit, viewports: [...this.viewports], steps: this.steps, joins: this.joins, errors: this.errors, shotStates: this.shotStates, roomFailures: this.roomFailures };
     await writeFile(join(this.evidence, 'REPORT.md'), reportSkeleton(this.slice, this.screenshots, meta).replace(
       'Automated execution only.',
       `Host browser: ${this.engines?.host.engine ?? 'unrecorded'} ${this.engines?.host.version ?? ''}\nPhone browser: ${this.engines?.phone.engine ?? 'unrecorded'} ${this.engines?.phone.version ?? ''}\n\n${this.coverage ? `${this.coverage}\n\n` : ''}Automated execution only.`));

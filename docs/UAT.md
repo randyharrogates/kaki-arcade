@@ -110,22 +110,21 @@ room resets or animation waits:
   actual wall time, budgeted time, simulated time and the last value. Keep predicates short.
 - `h.pressUntilPressed(phone, locatorOrName, { pressedLabel, orWhen })` attempts at most five
   presses, observes that phone's `aria-pressed="true"`, then checks again after 300 ms, advancing
-  the paused host clock. Click timeouts count as dropped taps. Callers supply button names and
-  any pressed-label regex (T-10 uses `/^Ready(\s*✓)?$/`); there is no game-specific default.
-  `orWhen` may acknowledge only after that phone has attempted a press. Use it only for a
+  the paused host clock. Click timeouts are recorded separately and do not count as presses or unlock `orWhen`. Callers supply button names and
+  any whole-name regex (the legacy option is named `pressedLabel`) (T-10 uses `/^Ready(\s*✓)?$/`); there is no game-specific default.
+  `orWhen` may acknowledge only after that phone has completed a click. Use it only for a
   single element whose disappearance can only mean the game moved on, after waiting for that
   element to be visible first; an arbitrary hidden element is insufficient proof.
 - `h.readyAll(phones, name, options)` applies the same acknowledgement check to each phone.
-- `h.note(key, count)` records each helper call's press or observation-attempt count in its
-  step's `run.json` notes. Repeated keys are retained. REPORT.md marks counts above 1 as
-  **retried**; observation attempts can exceed one during a single continuous hold.
+- `h.note(key, count)` records each helper call's press, hold or push count in its
+  step's `run.json` notes. Repeated keys are retained with `#2`, `#3` suffixes. REPORT.md marks counts above 1 as
+  **retried**; click timeout notes are separate and are not flagged as retries.
 - `h.newRoom()` clears all host sessionStorage and **all host localStorage**, including
   settings and detail-benchmark keys, then creates a room and checks its code changed.
   Reload alone restores `kaki.host-reconnect.v1` from sessionStorage.
 - `h.resetPhone(phone)` clears both phone stores before joining another room.
-- `h.settleAnimations(page = h.host, timeoutMs = 3000)` requires two quiet pairs of rAF
-  frames with no running or pending Web Animations. Paused animations do not block it.
-  A Node deadline returns `true` if still unsettled; page errors retain their actual message.
+- `h.settleAnimations(page = h.host, timeoutMs = 3000)` requires two quiet polls from Node timers with no running or pending Web Animations. Paused animations do not block it.
+  It works on paused-clock pages without starting an in-page loop. A Node deadline returns `true` if still unsettled; page errors retain their actual message.
   `h.shot` records and fails unsettled stills; intentional animation captures can opt out.
 - `h.one(locator, { label, timeoutMs = 15000 })` waits for exactly one visible crossfade match.
 
@@ -134,10 +133,17 @@ T-10 keeps these game-specific helpers in `uat/slices/T-10-tutorial.mjs`:
 - `crossUntil` retries up to five cross presses until hands change or the lesson moves on,
   and rechecks after 300 ms to catch a toggle flipping back.
 - `counter` squares the cook up with a continuous upward push, observing its target tile
-  for at most five seconds and recording the observation-attempt count.
+  for at most five seconds and recording one push for that continuous action.
 - `chopUntil` holds circle until the target ingredient is chopped, bounded at 15 seconds,
-  recording observation attempts and cook/item diagnostics on failure.
+  recording one hold and cook/item diagnostics on failure.
 - `lessonAdvanced` waits up to 15 seconds for the next lesson or real play.
 
 Boolean data attributes can be absent: use `:not([data-reveal])`, rather than
 `[data-reveal="false"]`. The narrow `orWhen` exception above requires prior visibility and a unique element.
+
+Room creation waits up to 45 seconds for the host room code. Failures retain host console
+messages and pairing-server request URLs, statuses, failures and timing in run.json and REPORT.md.
+
+F-11 evidence: T-10 `f11-round12` and R-19 `f11-round3` are committed. T-10
+`f11-round13` is pending the integrator rerun after round 4; visual acceptance columns remain
+for the integrator.

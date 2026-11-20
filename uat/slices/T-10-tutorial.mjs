@@ -38,18 +38,16 @@ async function counter(h, phone, id, x) {
   const box = await phone.locator('.ka-stick').boundingBox(); assert.ok(box);
   const anchor = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
   await phone.mouse.move(anchor.x, anchor.y); await phone.mouse.down();
-  let attempts = 0;
   try {
     await phone.mouse.move(anchor.x, anchor.y - 89);
     await h.until(async () => {
-      attempts++;
       const cook = (await view(host)).cooks.find(c => c.id === id); assert.ok(cook);
       return cook.targetTile !== null;
     }, { label: `Cook ${id} at the counter must have a target tile`, timeoutMs: 5000 });
   } catch (error) {
     const last = (await view(host)).cooks.find(c => c.id === id);
     throw new Error(`Cook ${id} at the counter has no target tile: ${JSON.stringify(last)}`, { cause: error });
-  } finally { h.note(`${id} counter square-up attempts`, attempts); await phone.mouse.up(); }
+  } finally { h.note(`${id} counter square-up pushes`, 1); await phone.mouse.up(); }
 }
 /** @param {import('../../tools/uat/harness.ts').Harness} h */
 export default async function tutorial(h) {
@@ -104,25 +102,22 @@ export default async function tutorial(h) {
   async function crossUntil(phone, id, wantHolding, what, ended) {
     const holding = async () => (await view(h.host)).items.some(item => item.place.kind === 'held' && item.place.cook === id);
     let presses = 0;
-    try { await h.until(async () => {
-      if ((ended && await ended()) || await holding() === wantHolding) return await h.confirmStable(async () => (ended ? await ended() : false) || await holding() === wantHolding);
-      if (presses >= 5) {
-        // Say why: where the cook stands and faces, and what sits nearby, so a failure is diagnosable.
-        const state = await view(h.host); const me = state.cooks.find(c => c.id === id);
-        throw new Error(`Dropped taps: ${id} ${what} not done after ${String(presses)} cross presses; cook ${JSON.stringify(me)}; items ${JSON.stringify(state.items.map(item => item.place))}`);
-      }
+    try { for (let cycle = 0; cycle < 5; cycle++) {
+      if ((ended && await ended()) || await holding() === wantHolding) { if (await h.confirmStable(async () => (ended ? await ended() : false) || await holding() === wantHolding)) return; }
       await hold(phone, 'cross', 150); presses++;
       // Cross toggles pick up and put down: give the TV time to apply this press before judging it,
       // or a second press undoes the first.
       try {
         await h.until(async () => (ended ? await ended() : false) || await holding() === wantHolding,
           { label: `${id} ${what}: acknowledge cross press ${String(presses)}`, timeoutMs: 1500 });
-        return await h.confirmStable(async () => (ended ? await ended() : false) || await holding() === wantHolding);
+        if (await h.confirmStable(async () => (ended ? await ended() : false) || await holding() === wantHolding)) return;
       } catch (error) {
         if (!(error instanceof Error) || !error.message.includes('phase wait timed out')) throw error;
       }
-      return false;
-    }, { label: `${id} ${what}`, timeoutMs: 30000 }); } finally { h.note(`${id} ${what} cross presses`, presses); }
+    }
+    const state = await view(h.host); const me = state.cooks.find(c => c.id === id);
+    throw new Error(`Dropped taps: ${id} ${what} not done after ${String(presses)} cross presses; cook ${JSON.stringify(me)}; items ${JSON.stringify(state.items.map(item => item.place))}`);
+    } finally { h.note(`${id} ${what} cross presses`, presses); }
   }
   /** Hold circle until the same ingredient on the faced board is chopped.
    * @param {Page} phone @param {string} id */
