@@ -1177,6 +1177,31 @@
         "licence": "CC BY-SA 4.0",
         "sourceUrl": "https://commons.wikimedia.org/wiki/File:Nasi_Lemak_with_two_big_chickens.jpg"
       }
+    },
+    {
+      "id": "pic-0011",
+      "prompt": "Which food is shown?",
+      "options": [
+        "Chicken rice",
+        "Nasi lemak",
+        "Biryani",
+        "Fried rice"
+      ],
+      "answer": "Chicken rice",
+      "difficulty": "easy",
+      "type": "picture",
+      "region": "singapore",
+      "source": {
+        "kind": "original",
+        "note": "Original identification question; subject checked against the reviewed Wikimedia Commons photograph."
+      },
+      "picture": {
+        "file": "view-0011.jpg",
+        "alt": "Sliced pale poultry sits beside a mound of rice.",
+        "credit": "Takeaway",
+        "licence": "CC BY-SA 3.0",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Khao_mun_kai_CM.jpg"
+      }
     }
   ]
 }

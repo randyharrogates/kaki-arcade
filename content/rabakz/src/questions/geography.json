@@ -3941,6 +3941,56 @@
         "licence": "CC BY 2.0",
         "sourceUrl": "https://commons.wikimedia.org/wiki/File:Burj_Khalifa_Night_View_01.jpg"
       }
+    },
+    {
+      "id": "pic-0038",
+      "prompt": "Which landmark is shown?",
+      "options": [
+        "Pyramids of Giza",
+        "Machu Picchu",
+        "Petra",
+        "Chichen Itza"
+      ],
+      "answer": "Pyramids of Giza",
+      "difficulty": "easy",
+      "type": "picture",
+      "region": "general",
+      "source": {
+        "kind": "original",
+        "note": "Original identification question; subject checked against the reviewed Wikimedia Commons photograph."
+      },
+      "picture": {
+        "file": "view-0038.jpg",
+        "alt": "Huge triangular stone structures stand in a desert.",
+        "credit": "Morhaf Kamal Aljanee",
+        "licence": "CC BY-SA 3.0",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:The_Giza_Pyramids.jpg"
+      }
+    },
+    {
+      "id": "pic-0040",
+      "prompt": "Which landmark is shown?",
+      "options": [
+        "Petra",
+        "Pompeii",
+        "Ephesus",
+        "Machu Picchu"
+      ],
+      "answer": "Petra",
+      "difficulty": "easy",
+      "type": "picture",
+      "region": "general",
+      "source": {
+        "kind": "original",
+        "note": "Original identification question; subject checked against the reviewed Wikimedia Commons photograph."
+      },
+      "picture": {
+        "file": "view-0040.jpg",
+        "alt": "An ornate facade is carved into a pink cliff.",
+        "credit": "Dosseman",
+        "licence": "CC BY-SA 4.0",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Petra_detail_of_Al_Khazneh_(The_treasury)_1831.jpg"
+      }
     }
   ]
 }

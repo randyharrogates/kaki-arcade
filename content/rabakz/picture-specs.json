@@ -31,8 +31,8 @@
     "answer": "Marina Bay Sands",
     "difficulty": "easy",
     "commons": [
-      "Marina Bay Sands hotel three towers SkyPark",
-      "Marina Bay Sands hotel three towers SkyPark filetype:bitmap"
+      "Marina Bay Sands",
+      "Marina Bay hotel"
     ],
     "altHint": "Three towers support a long rooftop platform.",
     "fileName": "view-0002"
@@ -107,8 +107,8 @@
     "answer": "Henderson Waves",
     "difficulty": "easy",
     "commons": [
-      "Henderson Waves bridge wooden ribs Singapore",
-      "Henderson Waves bridge wooden ribs Singapore filetype:bitmap"
+      "Henderson Waves",
+      "Henderson Waves Singapore"
     ],
     "altHint": "A curved wooden walkway crosses above trees.",
     "fileName": "view-0006"
@@ -164,8 +164,8 @@
     "answer": "Raffles Hotel",
     "difficulty": "easy",
     "commons": [
-      "Raffles Hotel Singapore courtyard veranda no sign",
-      "Raffles Hotel Singapore courtyard veranda no sign filetype:bitmap"
+      "Raffles Hotel",
+      "Raffles Hotel Singapore"
     ],
     "altHint": "A white colonial building has shaded verandas.",
     "fileName": "view-0009"
@@ -278,8 +278,8 @@
     "answer": "Kaya toast",
     "difficulty": "easy",
     "commons": [
-      "Kaya toast butter coconut jam sandwich",
-      "Kaya toast butter coconut jam sandwich filetype:bitmap"
+      "Kaya toast",
+      "Kaya toast Singapore"
     ],
     "altHint": "Thin toasted bread is layered with spread and butter.",
     "fileName": "view-0015"
@@ -354,8 +354,8 @@
     "answer": "Popiah",
     "difficulty": "easy",
     "commons": [
-      "Popiah fresh spring rolls sliced filling",
-      "Popiah fresh spring rolls sliced filling filetype:bitmap"
+      "Popiah Singapore",
+      "Popiah rolls"
     ],
     "altHint": "Soft filled rolls are cut into thick slices.",
     "fileName": "view-0019"
@@ -373,8 +373,8 @@
     "answer": "Ondeh ondeh",
     "difficulty": "easy",
     "commons": [
-      "Ondeh ondeh green coconut balls dessert",
-      "Ondeh ondeh green coconut balls dessert filetype:bitmap"
+      "Ondeh ondeh",
+      "Onde onde"
     ],
     "altHint": "Small green balls are coated in grated coconut.",
     "fileName": "view-0020"
@@ -392,8 +392,8 @@
     "answer": "Smooth-coated otter",
     "difficulty": "easy",
     "commons": [
-      "Smooth coated otter Lutrogale perspicillata animal portrait",
-      "Smooth coated otter Lutrogale perspicillata animal portrait filetype:bitmap"
+      "Smooth-coated otter",
+      "Lutrogale perspicillata"
     ],
     "altHint": "A sleek brown mammal rests near the water.",
     "fileName": "view-0021"
@@ -404,9 +404,9 @@
     "prompt": "Which animal or plant is shown?",
     "options": [
       "Oriental pied hornbill",
-      "Toucan",
-      "Kingfisher",
-      "Mynah"
+      "Toco toucan",
+      "White-throated kingfisher",
+      "Common mynah"
     ],
     "answer": "Oriental pied hornbill",
     "difficulty": "easy",
@@ -449,8 +449,8 @@
     "answer": "Water monitor",
     "difficulty": "easy",
     "commons": [
-      "Asian water monitor Varanus salvator full body lizard",
-      "Asian water monitor Varanus salvator full body lizard filetype:bitmap"
+      "Water monitor",
+      "Varanus salvator"
     ],
     "altHint": "A large long-tailed lizard rests beside vegetation.",
     "fileName": "view-0024"
@@ -544,8 +544,9 @@
     "answer": "Drainage canal",
     "difficulty": "easy",
     "commons": [
-      "Singapore concrete drainage canal residential park",
-      "Singapore concrete drainage canal residential park filetype:bitmap"
+      "Singapore canal",
+      "Singapore drainage canal",
+      "Alexandra canal Singapore"
     ],
     "altHint": "A concrete water channel runs beside a path.",
     "fileName": "view-0076"
@@ -620,8 +621,8 @@
     "answer": "Great Wall of China",
     "difficulty": "easy",
     "commons": [
-      "Great Wall China ridge panoramic watchtowers",
-      "Great Wall China ridge panoramic watchtowers filetype:bitmap"
+      "Great Wall",
+      "Great Wall China"
     ],
     "altHint": "A stone wall winds over green mountain ridges.",
     "fileName": "view-0033"
@@ -734,8 +735,8 @@
     "answer": "Machu Picchu",
     "difficulty": "easy",
     "commons": [
-      "Machu Picchu Peru terraces ruins panorama",
-      "Machu Picchu Peru terraces ruins panorama filetype:bitmap"
+      "Machu Picchu",
+      "Machu Picchu Peru"
     ],
     "altHint": "Stone terraces and ruins sit high among steep mountains.",
     "fileName": "view-0039"
@@ -772,8 +773,8 @@
     "answer": "Angkor Wat",
     "difficulty": "easy",
     "commons": [
-      "Angkor Wat Cambodia five towers reflection facade",
-      "Angkor Wat Cambodia five towers reflection facade filetype:bitmap"
+      "Angkor Wat",
+      "Angkor Wat Cambodia"
     ],
     "altHint": "Stone towers rise above a broad temple complex.",
     "fileName": "view-0041"
@@ -848,8 +849,8 @@
     "answer": "Stonehenge",
     "difficulty": "easy",
     "commons": [
-      "Stonehenge standing stones circle daylight",
-      "Stonehenge standing stones circle daylight filetype:bitmap"
+      "Stonehenge monument",
+      "Stonehenge Wiltshire"
     ],
     "altHint": "Large standing stones form a circle on grass.",
     "fileName": "view-0045"
@@ -962,8 +963,8 @@
     "answer": "Giant panda",
     "difficulty": "easy",
     "commons": [
-      "Giant panda Ailuropoda melanoleuca bamboo animal",
-      "Giant panda Ailuropoda melanoleuca bamboo animal filetype:bitmap"
+      "Giant panda",
+      "Panda bear"
     ],
     "altHint": "A black and white bear sits among green stems.",
     "fileName": "view-0051"
@@ -1057,8 +1058,8 @@
     "answer": "Emperor penguin",
     "difficulty": "easy",
     "commons": [
-      "Emperor penguin Aptenodytes forsteri Antarctica ice adult",
-      "Emperor penguin Aptenodytes forsteri Antarctica ice adult filetype:bitmap"
+      "Emperor penguin",
+      "Aptenodytes forsteri"
     ],
     "altHint": "An upright black and white bird has pale yellow neck patches.",
     "fileName": "view-0056"
@@ -1152,8 +1153,8 @@
     "answer": "Venus flytrap",
     "difficulty": "easy",
     "commons": [
-      "Dionaea muscipula Venus flytrap open traps plant",
-      "Dionaea muscipula Venus flytrap open traps plant filetype:bitmap"
+      "Venus flytrap",
+      "Dionaea muscipula"
     ],
     "altHint": "A small plant has hinged leaves edged with tooth-like spikes.",
     "fileName": "view-0061"
@@ -1247,8 +1248,8 @@
     "answer": "Violin",
     "difficulty": "easy",
     "commons": [
-      "Violin instrument isolated four strings bow",
-      "Violin instrument isolated four strings bow filetype:bitmap"
+      "Violin instrument",
+      "Violin bow"
     ],
     "altHint": "A small bowed wooden instrument has four strings.",
     "fileName": "view-0066"
@@ -1266,8 +1267,8 @@
     "answer": "Harp",
     "difficulty": "easy",
     "commons": [
-      "Concert harp instrument triangular frame strings",
-      "Concert harp instrument triangular frame strings filetype:bitmap"
+      "Concert harp",
+      "Pedal harp"
     ],
     "altHint": "Many strings run inside a tall triangular frame.",
     "fileName": "view-0067"
@@ -1285,8 +1286,8 @@
     "answer": "Trumpet",
     "difficulty": "easy",
     "commons": [
-      "B flat trumpet instrument three piston valves",
-      "B flat trumpet instrument three piston valves filetype:bitmap"
+      "Trumpet instrument",
+      "Trumpet brass"
     ],
     "altHint": "A compact brass instrument has three valves and a flared bell.",
     "fileName": "view-0068"
@@ -1323,8 +1324,8 @@
     "answer": "Accordion",
     "difficulty": "easy",
     "commons": [
-      "Accordion instrument bellows keyboard isolated",
-      "Accordion instrument bellows keyboard isolated filetype:bitmap"
+      "Accordion instrument",
+      "Piano accordion"
     ],
     "altHint": "A keyboard and buttons sit on either side of folded bellows.",
     "fileName": "view-0070"
@@ -1361,8 +1362,8 @@
     "answer": "Grand piano",
     "difficulty": "easy",
     "commons": [
-      "Grand piano instrument open lid full view",
-      "Grand piano instrument open lid full view filetype:bitmap"
+      "Grand piano",
+      "Grand piano open"
     ],
     "altHint": "A large keyboard instrument has a raised horizontal lid.",
     "fileName": "view-0072"

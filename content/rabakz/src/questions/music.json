@@ -3444,6 +3444,56 @@
         "licence": "CC BY-SA 4.0",
         "sourceUrl": "https://commons.wikimedia.org/wiki/File:Guzheng_2020_by_Glenn_Francis.jpg"
       }
+    },
+    {
+      "id": "pic-0073",
+      "prompt": "Which musical instrument is shown?",
+      "options": [
+        "Bagpipes",
+        "Panpipes",
+        "Recorder",
+        "Shawm"
+      ],
+      "answer": "Bagpipes",
+      "difficulty": "easy",
+      "type": "picture",
+      "region": "general",
+      "source": {
+        "kind": "original",
+        "note": "Original identification question; subject checked against the reviewed Wikimedia Commons photograph."
+      },
+      "picture": {
+        "file": "view-0073.jpg",
+        "alt": "Several pipes connect to a fabric-covered air bag.",
+        "credit": "William Murphy",
+        "licence": "CC BY-SA 2.0",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Bagpipers_In_Dublin_(Men_And_Women_In_Kilts).jpg"
+      }
+    },
+    {
+      "id": "pic-0074",
+      "prompt": "Which musical instrument is shown?",
+      "options": [
+        "Tabla",
+        "Bongos",
+        "Congas",
+        "Timpani"
+      ],
+      "answer": "Tabla",
+      "difficulty": "easy",
+      "type": "picture",
+      "region": "general",
+      "source": {
+        "kind": "original",
+        "note": "Original identification question; subject checked against the reviewed Wikimedia Commons photograph."
+      },
+      "picture": {
+        "file": "view-0074.jpg",
+        "alt": "Two small hand drums have dark circular centres.",
+        "credit": "Naveed.yzi",
+        "licence": "CC BY-SA 4.0",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Tabla,_musical_instrument..JPG"
+      }
     }
   ]
 }

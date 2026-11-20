@@ -1,4 +1,4 @@
-# R-13 — Picture questions, round 2
+# R-13 — Picture questions, round 3
 
 Requirements: RZ-002, RZ-024; attribution RZ-021 and free licences RZ-025.
 Decisions: D-042, D-315. Branch: `issue/R-13-picture-questions`.
@@ -182,14 +182,85 @@ The bank is not yet at launch size.
 Warnings: 34 (same-options; all on existing text questions)
 ```
 
-## Close-out
+## Round 2 close-out (historical)
 
 Round 2 implementation is ready for integrator review; 47/60 picture questions are present,
 13 short of RZ-024 until replacements are approved. No dependencies, shared trackers,
 contracts, lockfile, commits or network operations. Staging is retained for the integrator.
 
-## Requests
+## Round 2 requests (historical)
 
 Integrator: fetch replacement candidates on a networked machine with `--candidates 3`, review
 the images and attribution, then return approved selections. Investigate the existing game
 shuffle test's deterministic balance threshold; it is outside this issue's permitted paths.
+
+
+## Round 3 implementation
+
+Requirements: RZ-024, RZ-002, RZ-021, RZ-025. Added the seven integrator-selected
+round 3 photographs: pic-0011, pic-0022, pic-0038, pic-0040, pic-0054, pic-0073
+and pic-0074. Moved the selected JPEGs byte for byte to their neutral spec filenames
+under `pictures/`; `staging-review/` remains untracked. Inspected all seven selected
+images locally. Each question uses answer-free alt text, a plain author credit, the
+reviewed licence and Commons source URL. Added all seven rows to `CREDITS.md`.
+The fetched answer-leak flags concern source metadata; source URLs remain withheld
+before reveal under the existing pipeline.
+
+The first scoped test run caught a length-giveaway warning for pic-0022. Its distractors
+are now Toco toucan, White-throated kingfisher and Common mynah, in both the spec and
+question bank. The correct answer remains Oriental pied hornbill.
+
+All 21 still-needed specs retain their subjects, ids, categories, four options and answers.
+Replaced each over-specific search list with two or three searches of two or three words.
+No searches were executed; these are prepared for the integrator's next fetch and review.
+
+| Spec id | New searches |
+|---|---|
+| pic-0002 | Marina Bay Sands; Marina Bay hotel |
+| pic-0006 | Henderson Waves; Henderson Waves Singapore |
+| pic-0009 | Raffles Hotel; Raffles Hotel Singapore |
+| pic-0015 | Kaya toast; Kaya toast Singapore |
+| pic-0019 | Popiah Singapore; Popiah rolls |
+| pic-0020 | Ondeh ondeh; Onde onde |
+| pic-0021 | Smooth-coated otter; Lutrogale perspicillata |
+| pic-0024 | Water monitor; Varanus salvator |
+| pic-0076 | Singapore canal; Singapore drainage canal; Alexandra canal Singapore |
+| pic-0033 | Great Wall; Great Wall China |
+| pic-0039 | Machu Picchu; Machu Picchu Peru |
+| pic-0041 | Angkor Wat; Angkor Wat Cambodia |
+| pic-0045 | Stonehenge monument; Stonehenge Wiltshire |
+| pic-0051 | Giant panda; Panda bear |
+| pic-0056 | Emperor penguin; Aptenodytes forsteri |
+| pic-0061 | Venus flytrap; Dionaea muscipula |
+| pic-0066 | Violin instrument; Violin bow |
+| pic-0067 | Concert harp; Pedal harp |
+| pic-0068 | Trumpet instrument; Trumpet brass |
+| pic-0070 | Accordion instrument; Piano accordion |
+| pic-0072 | Grand piano; Grand piano open |
+
+## Round 3 validation
+
+Checks ran one at a time in the requested order, with `VITEST_MAX_WORKERS=2` and
+900-second limits. None timed out. No whole-repo Vitest or verify run was made.
+
+1. `pnpm exec vitest run content/rabakz games/rabakz`: **635 passed**, 30 files.
+   First run: 634 passed, one failed on the pic-0022 length giveaway; fixed above.
+   The previous round's shuffle-balance failure does not reproduce with this bank.
+2. `pnpm --filter @kaki/content-rabakz build -- --out /tmp/r13-build3`: passed;
+   2,714 questions, 16 chunks, **54 pictures**, zero errors, 34 existing same-options
+   warnings on text questions.
+3. `pnpm exec tsc -b tsconfig.build.json`: passed.
+4. ESLint on changed `.ts` files: not applicable; no TypeScript files changed.
+5. `pnpm --filter @kaki/content-rabakz stats`: passed; **54 picture questions**, six
+   short of the 60 required by RZ-024. The 21 revised specs await fetch and visual review.
+
+## Close-out
+
+Round 3 is ready for integrator review: all seven chosen photos are imported with credits,
+and all 21 remaining specs have short searches. Changes stay within `content/rabakz/`
+and this slice note. No network, installs, dependencies or commits. Staging remains untracked.
+
+## Requests
+
+Integrator: fetch the 21 revised specs, review the candidates and return approved picks.
+At least six more approved photos are needed to meet RZ-024.

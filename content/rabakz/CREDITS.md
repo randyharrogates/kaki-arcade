@@ -83,3 +83,10 @@ for Kaki Arcade.
 | view-0069.jpg | Jonathanischoice | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | [Commons page](https://commons.wikimedia.org/wiki/File:WANZ_Instrument_2024-09_IMG_7780_Rath_R9D_bass_trombone_(crop).jpg) |
 | view-0071.jpg | TR001 | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) | [Commons page](https://commons.wikimedia.org/wiki/File:Yamaha_YAS-25_Alto_Saxophone_20080502.jpg) |
 | view-0075.jpg | Glenn Francis | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | [Commons page](https://commons.wikimedia.org/wiki/File:Guzheng_2020_by_Glenn_Francis.jpg) |
+| view-0011.jpg | Takeaway | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) | [Commons page](https://commons.wikimedia.org/wiki/File:Khao_mun_kai_CM.jpg) |
+| view-0022.jpg | Rohitjahnavi | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | [Commons page](https://commons.wikimedia.org/wiki/File:Oriental_Pied_Hornbill_male.jpg) |
+| view-0038.jpg | Morhaf Kamal Aljanee | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) | [Commons page](https://commons.wikimedia.org/wiki/File:The_Giza_Pyramids.jpg) |
+| view-0040.jpg | Dosseman | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | [Commons page](https://commons.wikimedia.org/wiki/File:Petra_detail_of_Al_Khazneh_(The_treasury)_1831.jpg) |
+| view-0054.jpg | Dietmar Rabich | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | [Commons page](https://commons.wikimedia.org/wiki/File:Makalali_Game_Reserve_(ZA),_Zebra_--_2024_--_1779.jpg) |
+| view-0073.jpg | William Murphy | [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/) | [Commons page](https://commons.wikimedia.org/wiki/File:Bagpipers_In_Dublin_(Men_And_Women_In_Kilts).jpg) |
+| view-0074.jpg | Naveed.yzi | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | [Commons page](https://commons.wikimedia.org/wiki/File:Tabla,_musical_instrument..JPG) |

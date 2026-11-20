@@ -4636,6 +4636,31 @@
         "licence": "Public domain",
         "sourceUrl": "https://commons.wikimedia.org/wiki/File:Full_moon_partially_obscured_by_atmosphere.jpg"
       }
+    },
+    {
+      "id": "pic-0054",
+      "prompt": "Which animal, plant or space object is shown?",
+      "options": [
+        "Zebra",
+        "Okapi",
+        "Donkey",
+        "Wild horse"
+      ],
+      "answer": "Zebra",
+      "difficulty": "easy",
+      "type": "picture",
+      "region": "general",
+      "source": {
+        "kind": "original",
+        "note": "Original identification question; subject checked against the reviewed Wikimedia Commons photograph."
+      },
+      "picture": {
+        "file": "view-0054.jpg",
+        "alt": "A hoofed animal has bold black and white stripes.",
+        "credit": "Dietmar Rabich",
+        "licence": "CC BY-SA 4.0",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Makalali_Game_Reserve_(ZA),_Zebra_--_2024_--_1779.jpg"
+      }
     }
   ]
 }
