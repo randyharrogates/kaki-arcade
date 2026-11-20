@@ -79,6 +79,9 @@ it('TR-009/TR-050 evaluates both arcs continuously at their shared endpoint', ()
   const pose = { x: 0, y: 0, height: 0, release: 0 };
   expect(flightPose(item, 23, pose)).toEqual({ x: 5, y: 1, height: 0, release: 0 });
   expect(flightPose(item, 22.999, pose).x).toBeCloseTo(5, 3);
-  expect(flightPose(item, 27.5, pose)).toEqual({ x: 5.25, y: 1.75, height: 120, release: 0 });
+  expect(flightPose(item, 27.5, pose)).toEqual({ x: 5.25, y: 1.75, height: 30 * Math.hypot(0.5, 1.5), release: 0 });
   expect(flightPose(item, 32, pose)).toEqual({ x: 5.5, y: 2.5, height: 0, release: 0 });
+  if (item.place.kind !== 'flight' || !item.place.hop) throw new Error('Missing hop fixture');
+  const shortHop: Item = { ...item, place: { ...item.place, hop: { ...item.place.hop, end: { x: 6, y: 1 } } } };
+  expect(flightPose(shortHop, 27.5, pose).height).toBe(30);
 });

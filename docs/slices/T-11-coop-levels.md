@@ -280,3 +280,59 @@ Final logs: `/private/tmp/t11-r7-{vitest-final,lint-cleanup-tests,probes,tsc-fin
 ### Requests
 
 None added.
+
+## Round 8 — bots and the trolley (TR-050, TR-053; D-336, D-337; DESIGN §3)
+
+### Close-out
+
+Bots exclude every trolley-path tile from parking, work approaches and yielding. BFS prefers routes off the track, permits crossings when needed, and blocks the trolley's current and next tiles (including reverse direction). A cook on the track takes the shortest off-track exit before reconsidering work. Work reservations cannot erase that evacuation route. Cooks clear the track with their full collision radius before waiting. Empty routes on trolley levels are reconsidered when an obstruction clears. Recipe and order selection are unchanged.
+
+Round 8b traced the 148-tick failure to a cook circling another cook while centring on a track waypoint, then following the old crossing along the track before reversing. Prioritising the shortest exit fixes that case. Evacuation uses its own route so ordinary idle/work reservations cannot replace it with an empty path. Physical cook collision and the current/next trolley blocks still apply.
+
+The hop's peak is `0.25 × distance in tiles × TILE`; a one-tile hop peaks at 30 px. Leg 1 retains its existing height. The model test covers shared endpoints, the diagonal hop and a one-tile hop.
+
+`trolley-bots.test.ts` runs full eight-bot rounds on levels 4, 6 and 8, seeds 808–811. It checks at least 40 trolley moves, a longest still spell under 10 s, no continuous bot occupancy of the path over 2 s, safe cached routes/goals and parking. The stuck diagnostic follows review 7's progress-anchor method; it does not count cooks already at a goal. General bot stalls away from the path remain outside this round (T-12b).
+
+`l1-parity.test.ts` checks seeds 808/809, team sizes 4/8 with an idle human, both with the authored lunch rush and with main's cadence in the fixture. **Exact authored-level parity conflicts with D-330:** the required lunch rush changes the seed-808/team-4 score by one point. Removing only that twist in the comparison fixture matches main exactly. Production lunch-rush behaviour is retained; no recipe/order logic or level data was changed.
+
+Full-round results, seeds listed individually; cook-blocked share uses all 12,600 round ticks. “Stuck” counts bots with a route that made no progress for over 10 s; the one stall is away from the trolley path and remains T-12b.
+
+| Level | Seed | Moves | Longest still (s) | Cook-blocked | Bots stuck >10 s | Longest path occupancy (ticks) |
+|---|---:|---:|---:|---:|---:|---:|
+| 4 | 808 | 69 | 5.02 | 0.032% | 0 | 20 |
+| 4 | 809 | 69 | 5.02 | 0% | 0 | 12 |
+| 4 | 810 | 69 | 5.02 | 0.111% | 0 | 0 |
+| 4 | 811 | 69 | 5.02 | 0.111% | 0 | 20 |
+| 6 | 808 | 68 | 6.00 | 1.270% | 0 | 60 |
+| 6 | 809 | 69 | 5.02 | 0% | 0 | 0 |
+| 6 | 810 | 69 | 5.02 | 0.627% | 1 | 22 |
+| 6 | 811 | 69 | 5.02 | 0.032% | 0 | 0 |
+| 8 | 808 | 69 | 5.02 | 0% | 0 | 0 |
+| 8 | 809 | 69 | 5.02 | 0% | 0 | 0 |
+| 8 | 810 | 69 | 5.02 | 0.841% | 0 | 23 |
+| 8 | 811 | 69 | 5.02 | 0.032% | 0 | 4 |
+
+| Seed | Team | Authored dishes / score | Main-cadence dishes / score |
+|---|---:|---:|---:|
+| 808 | 4 | 12 / 1151 | 12 / 1152 |
+| 808 | 8 | 14 / 1343 | 14 / 1343 |
+| 809 | 4 | 12 / 1151 | 12 / 1151 |
+| 809 | 8 | 14 / 1346 | 14 / 1346 |
+
+Checks ran one at a time under the 1,200-second process-group cutoff with `VITEST_MAX_WORKERS=2`, `PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false` and ports 6270/6271/6272. The initial ESLint run found unfinished-test typing/output issues and dynamic deletion; these were corrected, then lint and the affected tests/typecheck reran successfully.
+
+| Check | Result |
+|---|---|
+| games/tabao-rush non-DOM Vitest | PASS — 55 files, 679 tests, 413.95 s |
+| Focused tests after lint cleanup | PASS — 3 files, 13 tests |
+| `pnpm exec tsc -b tsconfig.build.json` after cleanup | PASS |
+| ESLint on all five changed TypeScript files | PASS — zero warnings |
+| Design lint | PASS — 657 files |
+| `node tools/assets/export_levels.mjs --check` | PASS |
+| `git diff --check` | PASS |
+
+Evidence: [round 8 logs](../../uat/evidence/T-11-coop-levels/round8/). Branch remains `issue/T-11-coop-levels`; work is uncommitted as the brief requires. No DOM/browser tests, installs, network, layout changes, recipe/order changes, commits or pushes. All pre-existing work and evidence were preserved. The literal authored-level main-score parity is the single outstanding brief conflict described above; it is not reported as an exact parity pass.
+
+### Requests
+
+Integrator: reconcile the literal main-score parity requirement with D-330's level-1 lunch rush. The known one-point difference is retained rather than changing the authored twist or bot recipe/order logic. Batch visual review still needs the landing/hop frame strip noted in review 7; no DOM/browser test is authorised for this round.

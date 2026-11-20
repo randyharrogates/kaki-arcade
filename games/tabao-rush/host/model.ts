@@ -48,7 +48,7 @@ export function flightPose(item: Item, tick: number, out: FlightPose): FlightPos
   const elapsed = tick - flight.startStep - (hopping ? flight.duration : 0);
   const p = Math.max(0, Math.min(1, elapsed / leg.duration));
   out.x = lerp(leg.start.x, leg.end.x, p); out.y = lerp(leg.start.y, leg.end.y, p);
-  out.height = arcHeight(p); out.release = hopping ? 0 : 1 - p;
+  out.height = arcHeight(p) * (hopping ? 0.25 * Math.hypot(leg.end.x - leg.start.x, leg.end.y - leg.start.y) : 1); out.release = hopping ? 0 : 1 - p;
   return out;
 }
 export function itemFrame(item: Item): string {
