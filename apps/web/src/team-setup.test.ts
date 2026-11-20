@@ -58,7 +58,7 @@ it('PLAT-025 eight-player switches and leader moves succeed, returning to picker
 it('PLAT-025 none metadata skips team choice and setup', async () => {
   const f = await fixture(); f.input('back'); f.input('back');
   f.host.leaderInput('p1', 'open'); f.clock.advance(150);
-  // Reopen retains Rabakz focus; move back once to Peek Poker.
+  // Reopen retains Rabakz focus; move back once to Ali Bomb.
   f.host.leaderInput('p1', 'previous'); f.clock.advance(150);
   f.host.leaderInput('p1', 'select'); f.clock.advance(150);
   expect(f.host.teamSetup).toBeNull(); f.host.leaderInput('p1', 'start');

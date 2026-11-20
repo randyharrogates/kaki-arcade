@@ -1,0 +1,386 @@
+{
+  "slice": "R-19-rabakz-phone-polish",
+  "status": "completed-awaiting-visual-review",
+  "engines": {
+    "host": {
+      "engine": "chromium",
+      "version": "156.0.8078.4"
+    },
+    "phone": {
+      "engine": "chromium (legacy iPhone emulation)",
+      "version": "156.0.8078.4"
+    }
+  },
+  "command": "node tools/uat/run.mjs -- R-19-rabakz-phone-polish --phones 3 --out c30-round3",
+  "commit": "41a82dfa4e8548e4762a3092b64a7756b42a3fbf",
+  "viewports": [
+    "844×390"
+  ],
+  "steps": [
+    {
+      "name": "Create room through host page",
+      "ms": 1100.945667,
+      "status": "completed"
+    },
+    {
+      "name": "ffa question 1",
+      "ms": 4092.4617499999995,
+      "status": "completed"
+    },
+    {
+      "name": "ffa question 2",
+      "ms": 2439.5083750000013,
+      "status": "completed"
+    },
+    {
+      "name": "ffa question 3",
+      "ms": 2436.701833000001,
+      "status": "completed"
+    },
+    {
+      "name": "ffa question 4",
+      "ms": 2489.170082999999,
+      "status": "completed"
+    },
+    {
+      "name": "ffa question 5",
+      "ms": 3281.3257080000003,
+      "status": "completed"
+    },
+    {
+      "name": "ffa question 6",
+      "ms": 2548.482,
+      "status": "completed"
+    },
+    {
+      "name": "ffa question 7",
+      "ms": 2462.704708000001,
+      "status": "completed"
+    },
+    {
+      "name": "ffa question 8",
+      "ms": 2522.874416999999,
+      "status": "completed"
+    },
+    {
+      "name": "ffa question 9",
+      "ms": 2471.068583,
+      "status": "completed"
+    },
+    {
+      "name": "ffa question 10",
+      "ms": 3981.302082999995,
+      "status": "completed"
+    },
+    {
+      "name": "teams question 1",
+      "ms": 4520.016874999994,
+      "status": "completed"
+    },
+    {
+      "name": "teams question 2",
+      "ms": 2574.225083999998,
+      "status": "completed"
+    },
+    {
+      "name": "teams question 3",
+      "ms": 2484.7958750000034,
+      "status": "completed"
+    },
+    {
+      "name": "teams question 4",
+      "ms": 2444.620458999998,
+      "status": "completed"
+    },
+    {
+      "name": "teams question 5",
+      "ms": 3283.0300419999985,
+      "status": "completed"
+    },
+    {
+      "name": "teams question 6",
+      "ms": 2504.773083,
+      "status": "completed"
+    },
+    {
+      "name": "teams question 7",
+      "ms": 2427.899458,
+      "status": "completed"
+    },
+    {
+      "name": "teams question 8",
+      "ms": 2447.4184170000008,
+      "status": "completed"
+    },
+    {
+      "name": "teams question 9",
+      "ms": 2402.0978749999995,
+      "status": "completed"
+    },
+    {
+      "name": "teams question 10",
+      "ms": 4009.665165999999,
+      "status": "completed"
+    }
+  ],
+  "joins": [],
+  "errors": [],
+  "shotStates": [
+    {
+      "file": "01-phone1-ffa-locked-out.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "02-phone1-ffa-wrong.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "03-phone2-ffa-right.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "04-phone2-ffa-right-pulse-frame01.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "05-phone2-ffa-right-pulse-frame02.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "06-phone2-ffa-right-pulse-frame03.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "07-phone2-ffa-right-pulse-frame04.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "08-phone2-ffa-right-pulse-frame05.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "09-phone2-ffa-right-pulse-frame06.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "11-phone1-ffa-continue.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "12-phone1-ffa-place-phone1.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "13-phone2-ffa-place-phone2.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "14-phone3-ffa-place-phone3.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "15-phone1-ffa-final-place-phone1.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "16-phone2-ffa-final-place-phone2.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "17-phone3-ffa-final-place-phone3.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "18-phone1-teams-locked-out.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "19-phone1-teams-wrong.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "20-phone2-teams-right.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "21-phone2-teams-right-pulse-frame01.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "22-phone2-teams-right-pulse-frame02.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "23-phone2-teams-right-pulse-frame03.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "24-phone2-teams-right-pulse-frame04.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "25-phone2-teams-right-pulse-frame05.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "26-phone2-teams-right-pulse-frame06.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "28-phone1-teams-continue.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "29-phone1-teams-place-phone1.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "30-phone2-teams-place-phone2.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "31-phone3-teams-place-phone3.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "32-phone1-teams-final-place-phone1.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "33-phone2-teams-final-place-phone2.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "34-phone3-teams-final-place-phone3.jpg",
+      "unsettled": false
+    }
+  ],
+  "screenshots": [
+    "01-phone1-ffa-locked-out.jpg",
+    "02-phone1-ffa-wrong.jpg",
+    "03-phone2-ffa-right.jpg",
+    "10-strip-ffa-right-pulse.jpg",
+    "11-phone1-ffa-continue.jpg",
+    "12-phone1-ffa-place-phone1.jpg",
+    "13-phone2-ffa-place-phone2.jpg",
+    "14-phone3-ffa-place-phone3.jpg",
+    "15-phone1-ffa-final-place-phone1.jpg",
+    "16-phone2-ffa-final-place-phone2.jpg",
+    "17-phone3-ffa-final-place-phone3.jpg",
+    "18-phone1-teams-locked-out.jpg",
+    "19-phone1-teams-wrong.jpg",
+    "20-phone2-teams-right.jpg",
+    "27-strip-teams-right-pulse.jpg",
+    "28-phone1-teams-continue.jpg",
+    "29-phone1-teams-place-phone1.jpg",
+    "30-phone2-teams-place-phone2.jpg",
+    "31-phone3-teams-place-phone3.jpg",
+    "32-phone1-teams-final-place-phone1.jpg",
+    "33-phone2-teams-final-place-phone2.jpg",
+    "34-phone3-teams-final-place-phone3.jpg"
+  ],
+  "files": [
+    {
+      "file": ".uat-run",
+      "bytes": 37
+    },
+    {
+      "file": "01-phone1-ffa-locked-out.jpg",
+      "bytes": 219663
+    },
+    {
+      "file": "02-phone1-ffa-wrong.jpg",
+      "bytes": 126715
+    },
+    {
+      "file": "03-phone2-ffa-right.jpg",
+      "bytes": 132240
+    },
+    {
+      "file": "10-strip-ffa-right-pulse.jpg",
+      "bytes": 840731
+    },
+    {
+      "file": "11-phone1-ffa-continue.jpg",
+      "bytes": 118797
+    },
+    {
+      "file": "12-phone1-ffa-place-phone1.jpg",
+      "bytes": 118797
+    },
+    {
+      "file": "13-phone2-ffa-place-phone2.jpg",
+      "bytes": 112164
+    },
+    {
+      "file": "14-phone3-ffa-place-phone3.jpg",
+      "bytes": 109183
+    },
+    {
+      "file": "15-phone1-ffa-final-place-phone1.jpg",
+      "bytes": 142575
+    },
+    {
+      "file": "16-phone2-ffa-final-place-phone2.jpg",
+      "bytes": 101086
+    },
+    {
+      "file": "17-phone3-ffa-final-place-phone3.jpg",
+      "bytes": 97681
+    },
+    {
+      "file": "18-phone1-teams-locked-out.jpg",
+      "bytes": 208002
+    },
+    {
+      "file": "19-phone1-teams-wrong.jpg",
+      "bytes": 125256
+    },
+    {
+      "file": "20-phone2-teams-right.jpg",
+      "bytes": 128312
+    },
+    {
+      "file": "27-strip-teams-right-pulse.jpg",
+      "bytes": 818113
+    },
+    {
+      "file": "28-phone1-teams-continue.jpg",
+      "bytes": 128096
+    },
+    {
+      "file": "29-phone1-teams-place-phone1.jpg",
+      "bytes": 128096
+    },
+    {
+      "file": "30-phone2-teams-place-phone2.jpg",
+      "bytes": 119026
+    },
+    {
+      "file": "31-phone3-teams-place-phone3.jpg",
+      "bytes": 114134
+    },
+    {
+      "file": "32-phone1-teams-final-place-phone1.jpg",
+      "bytes": 146134
+    },
+    {
+      "file": "33-phone2-teams-final-place-phone2.jpg",
+      "bytes": 101579
+    },
+    {
+      "file": "34-phone3-teams-final-place-phone3.jpg",
+      "bytes": 97428
+    },
+    {
+      "file": "REPORT.md",
+      "bytes": 3208
+    },
+    {
+      "file": "run.json",
+      "bytes": 8568
+    }
+  ],
+  "totalBytes": 4245621,
+  "maxBytes": 12582912
+}

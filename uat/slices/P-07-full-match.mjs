@@ -160,7 +160,7 @@ export default async function fullMatch(h) {
       }
     });
     const leader = phones[0]; assert.ok(leader);
-    await step('Picker → default five rounds → Start real Peek Poker',async () => {
+    await step('Picker → default five rounds → Start real Ali Bomb',async () => {
       await leader.getByRole('button',{name:'Pick a game',exact:true}).click();
       await leader.getByRole('button',{name:'Next',exact:true}).click();
       await h.host.locator('[data-game="peek-poker"][data-focused="true"]').waitFor();
@@ -344,7 +344,7 @@ export default async function fullMatch(h) {
             } else assert.deepEqual(blocks,[{kind:'text',text:'Watch the TV for the reveal'}]);
           } else if(m.t==='picker-state') {
             // The console's final starting acknowledgement can arrive after the first game layout.
-            assert.deepEqual(m,{v:1,t:'picker-state',revision:m.revision,screen:'starting',leaderName:'Player 1',game:{id:'peek-poker',name:'Peek Poker',blurb:'Memorise the grid, then pick two cards to make the best hand.',min:1,max:8},reason:null,failed:false});
+            assert.deepEqual(m,{v:1,t:'picker-state',revision:m.revision,screen:'starting',leaderName:'Player 1',game:{id:'peek-poker',name:'Ali Bomb',blurb:'Memorise the grid, then pick two cards to make the best hand.',min:1,max:8},reason:null,failed:false});
           } else assert.fail(`Unexpected pre-reveal message: ${m.t}`);
           assert.ok(!/"picks"|"hands"|"players":\[/.test(JSON.stringify(m)),'Deny patterns remain a second line');
         }

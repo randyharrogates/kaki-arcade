@@ -1,0 +1,4 @@
+Command: ['python3', '-c', 'import subprocess,sys\nfiles=[\'uat/perf/peek-poker-console.mjs\', \'uat/slices/C-09-game-picker.mjs\', \'uat/slices/C-16b-private-panel.mjs\', \'uat/slices/C-17-late-join.mjs\', \'uat/slices/C-27-local-seat.mjs\', \'uat/slices/K-10-selected-card.mjs\', \'uat/slices/P-03-phone-pick.mjs\', \'uat/slices/P-07-full-match.mjs\', \'uat/slices/T-09-cook-picker.mjs\', \'uat/slices/X-05-browser-matrix.mjs\']\nfor f in files:\n r=subprocess.run(["node","--check",f])\n if r.returncode: sys.exit(r.returncode)\nprint("node --check passed:",len(files),"files")\n']
+node --check passed: 10 files
+
+Exit: 0; elapsed: 0.3s

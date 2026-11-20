@@ -20,9 +20,9 @@ export default async function selectedCard(h) {
     await phone.getByRole('button',{name:'Join',exact:true}).click();
     await h.waitSeated(phone,`Player ${String(i+1)}`);
   }
-  });
+  },120000);
   const leader = phones[0], other = phones[1]; assert.ok(leader && other);
-  await h.step('PP-005: start Peek Poker and reach the private pick phase',async () => {
+  await h.step('PP-005: start Ali Bomb and reach the private pick phase',async () => {
     await leader.getByRole('button',{name:'Pick a game',exact:true}).click();
     await leader.getByRole('button',{name:'Next',exact:true}).click();
     await h.host.locator('[data-game="peek-poker"][data-focused="true"]').waitFor();
@@ -46,8 +46,10 @@ export default async function selectedCard(h) {
     assert.fail(`PP-005: phone did not show ${String(n)} selected`);
   };
   try {
-    // Peek Poker phones play in landscape (D-164, P-07): the two common phone sizes turned sideways.
+    // Ali Bomb phones play in landscape (D-164, P-07): the two common phone sizes turned sideways.
     for(const size of [{width:667,height:375},{width:844,height:390}]) {
+      // The phone goes fullscreen when a game starts (phone-fullscreen.ts); Chromium refuses to resize a fullscreen window.
+      await leader.evaluate(async () => { if (document.fullscreenElement) await document.exitFullscreen(); });
       await leader.setViewportSize(size);
       // Start each size from no selection, so the clicks below select rather than toggle off.
       const pressed = leader.locator('.ka-layout-engine:not(.ka-layout-ghost) button.ka-layout-card-back[aria-pressed="true"]');

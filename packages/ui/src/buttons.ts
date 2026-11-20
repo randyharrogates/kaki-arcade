@@ -1,6 +1,6 @@
 // Button-size floors on the phone (docs/DESIGN.md §4.4, D-051, corrected by D-053): "buttons
 // must not be too small". Sizes are in CSS px. 68 is a size, not a spacing value: it is the
-// height of the Peek Poker grid cell on board 4.
+// height of the Ali Bomb grid cell on board 4.
 
 import { phone } from './scale';
 import type { Size } from './scale';
