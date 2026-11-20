@@ -137,7 +137,8 @@ it('PLAT-024 / CTRL-009 keeps board 3 controls absent through 24 phone updates a
           await window.pressTV('Tab');
           window.__settingsKeys &&= !document.activeElement.closest('.lobby, .room-code-chip-layer');
           window.__settingsKeys &&= document.querySelector('.lobby').inert;
-          const codeLayer = document.querySelector('.room-code-chip-layer');
+          // The chip layer only renders during play; its wrapper is the lock, so a layer created later is inert too.
+          const codeLayer = document.querySelector('.room-code-lock');
           window.__settingsKeys &&= !!codeLayer?.closest('[inert]');
           const lateControl = document.createElement('button');
           codeLayer?.append(lateControl);
@@ -315,7 +316,8 @@ it('PLAT-024 / CTRL-009 keeps board 3 controls absent through 24 phone updates a
         expect(measurements.stageTop).toBeCloseTo(264.2, 0); // Round 11: the 21 px inset now occupies real layout space.
       }
     }
-    expect(await page.evaluate('window.__settingsBounds')).toEqual([true, true, true]);
+    // Two TV sizes × three hint states (no pad; pad without a keyboard seat; keyboard seat).
+    expect(await page.evaluate('window.__settingsBounds')).toEqual(Array.from({ length: 6 }, () => true));
     expect(await page.evaluate('window.__settingsKeys')).toBe(true);
     for (const flag of ['__settingsFocus', '__settingsPortal', '__closedSettings']) expect(await page.evaluate(flag => Reflect.get(window, flag) === true, flag), flag).toBe(true);
   } finally { await browser.close(); }
