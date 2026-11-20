@@ -6,8 +6,8 @@ nothing to install.
 
 v1 ships three original games:
 
-- **Tabao Rush** — real-time co-op cooking in a Singapore hawker centre.
-- **Peek Poker** — a memory game scored with poker hands.
+- **Wok Kaki** — real-time co-op cooking in a Singapore hawker centre.
+- **Ali Bomb** — a memory game scored with poker hands.
 - **Rabakz** — a trivia night where everyone answers at once on their phone.
 
 **Status:** planning complete, no application code yet. See [`docs/STATUS.md`](docs/STATUS.md).

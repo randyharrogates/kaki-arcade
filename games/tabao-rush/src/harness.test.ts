@@ -1,4 +1,4 @@
-// Tabao Rush movement driven only through the dev harness. Its View type is unknown, so read the typed state (F-05 request 3; TR-002, TR-020).
+// Wok Kaki movement driven only through the dev harness. Its View type is unknown, so read the typed state (F-05 request 3; TR-002, TR-020).
 import { describe, expect, it } from 'vitest';
 import { createBots, createMatch, replayMatch } from '@kaki/platform/harness';
 import type { MatchRecording, PlayerScript } from '@kaki/platform/harness';
@@ -18,7 +18,7 @@ const walk: PlayerScript = Array.from({ length: Math.ceil(ROUND_STEPS / 60) }, (
 // Saved and loaded as a fixture file would be.
 const roundTrip = (file: MatchRecording): MatchRecording => JSON.parse(JSON.stringify(file)) as MatchRecording;
 
-describe('Tabao Rush through the harness', { timeout: 60_000 }, () => {  // Whole matches; slow under a loaded verify.
+describe('Wok Kaki through the harness', { timeout: 60_000 }, () => {  // Whole matches; slow under a loaded verify.
   it('TR-020 a held stick moves the cook every step it is held, and stops when released', () => {
     const match = createMatch(tabaoRush, { seed: 42, players: 1 });
     const start = match.state.cooks[0];

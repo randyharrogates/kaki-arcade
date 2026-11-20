@@ -227,7 +227,7 @@ contract declares a result-stat flag; tied places use string values such as "=2"
   controlled cook is drawn at its latest simulated position (design rule: no tween while held).
 - **Renderer (spike):** PixiJS (WebGL) for game scenes on the host. Sprites come from texture
   atlases; a level's static kitchen is one baked background image. Shell screens (landing,
-  lobby, picker, results) are DOM with CSS and the Web Animations API. Peek Poker's table
+  lobby, picker, results) are DOM with CSS and the Web Animations API. Ali Bomb's table
   (P-04) draws its cards on one 2D canvas from the card atlas, with the seat list and hands
   list in DOM beside it; everything it draws is decoded and warmed before the table reports
   ready, so the first flip, swap or lock-in costs no frame (one 350 ms first-use frame was
@@ -249,7 +249,7 @@ contract declares a result-stat flag; tied places use string values such as "=2"
   renderer as well as a Preact component. The shell mounts it with the initial public
   view while Start is pending, awaits its `ready` promise, and only then subscribes
   simulation frames. Rejection fails Start; cancellation destroys the mounted renderer.
-  Peek Poker uses this gate to fetch/decode the card atlas and await P-04's fonts,
+  Ali Bomb uses this gate to fetch/decode the card atlas and await P-04's fonts,
   sprite uploads and mounted phase warm-up. Updates after readiness only draw public
   snapshots; no assets are loaded during play.
 - **Picker state:** `packages/platform/src/picker.ts` is the pure picker state machine (no

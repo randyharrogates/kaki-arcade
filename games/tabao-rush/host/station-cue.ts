@@ -8,7 +8,7 @@ export interface Box {x:number;y:number;width:number;height:number}
 export interface CueLayout {plaque:Box;bar:Box}
 const palette=THEMES.console;
 // Placeholder art for the A-05 cue sprite: A-05's art palette gold (station_geometry.py PALETTE.gold,
-// equal to Peek Poker's accent); replaced by the packed sprite when A-05 lands.
+// equal to Ali Bomb's accent); replaced by the packed sprite when A-05 lands.
 const gold=THEMES['peek-poker'].accent.fill;
 /** A-05 uses 120 pixels per tile; root is the station body's centre. */
 export function cueLayout(anchors?:Frame['anchors'],width=TILE):CueLayout {

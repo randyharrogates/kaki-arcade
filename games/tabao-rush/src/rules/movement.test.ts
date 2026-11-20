@@ -65,7 +65,7 @@ function invariants(level: Level, cooks: readonly Cook[]): void {
   }
 }
 
-describe('Tabao Rush pure movement', () => {
+describe('Wok Kaki pure movement', () => {
   it('TR-020 solo convex corners and random maps never steer beyond the stick displacement', () => {
     const rng = createRng(77);
     const levels = [map(['######', '#....#', '#.#..#', '#....#', '######'])];

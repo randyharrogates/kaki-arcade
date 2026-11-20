@@ -24,8 +24,8 @@ Work is split so that tracks touch different folders and meet only at contracts.
 | **C** Console | `backlog/C-console.md` | Rooms, pairing, lobby, picker, teams, sessions | `apps/signal`, `apps/web`, `packages/netcode`, `packages/platform` |
 | **K** Controller | `backlog/K-controller.md` | The phone controller kit | `packages/controller-kit` |
 | **R** Rabakz | `backlog/R-rabakz.md` | Trivia game and its question bank | `games/rabakz`, `content/rabakz` |
-| **P** Peek Poker | `backlog/P-peek-poker.md` | Memory poker game | `games/peek-poker` |
-| **T** Tabao Rush | `backlog/T-tabao-rush.md` | Cooking game | `games/tabao-rush` |
+| **P** Ali Bomb | `backlog/P-peek-poker.md` | Memory poker game | `games/peek-poker` |
+| **T** Wok Kaki | `backlog/T-tabao-rush.md` | Cooking game | `games/tabao-rush` |
 | **A** Art | `backlog/A-art.md` | Blender pipeline and every sprite | `tools/blender`, `assets/` |
 | **X** Release | `backlog/X-release.md` | Public pages, limits, deploy, soak | `apps/web/src/pages`, deploy config |
 
