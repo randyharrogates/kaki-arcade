@@ -34,7 +34,7 @@ Wave 1 issues are pure rules with unit tests; nothing is drawn.
 
 | ID | Issue | Requirements | Depends on | Wave | Status |
 |---|---|---|---|---|---|
-| T-20 | Draw the baked level background on the TV: the round level's Blender background (manifest `levelBackgrounds`, its atlas frame) replaces T-07's generated placeholder kitchen; baked station bodies are not drawn again as sprites; cooks, items, cues and HUD stay aligned to the station anchors (OQ-057, D-323) | TR-051, PERF-024 | T-17, A-06 | 3 | todo |
+| T-20 | Draw the baked level background on the TV: the round level's Blender background (manifest `levelBackgrounds`, its atlas frame) replaces T-07's generated placeholder kitchen; baked station bodies are not drawn again as sprites; cooks, items, cues and HUD stay aligned to the station anchors (OQ-057, D-323) | TR-051, PERF-024 | T-17, A-06 | 3 | merged 2026-11-20 (UAT in the D-318 batch; D-331, D-332) |
 | T-11 | The 8 co-op levels across the four venues, dishes introduced gradually, fires from level 5 | TR-040, TR-050, TR-010 | T-17, A-06 | 3 | todo |
 | T-12 | Bots that do useful work, keep out of doorways and yield to people | TR-053 | T-17 | 3 | todo |
 | T-13 | Level select with saved stars | TR-054 | T-11 | 3 | todo |
