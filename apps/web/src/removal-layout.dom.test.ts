@@ -48,6 +48,8 @@ it('PLAT-011 scrolls eight touch-sized leader rows and fits the column confirmat
       await page.setViewportSize({ width, height });
       const actions = page.getByRole('button', {name:'Settings',exact:true});
       await actions.waitFor();
+      // Measure the settled layout, not a crossfade that still holds the old layer.
+      await page.waitForFunction(() => !document.querySelector('.phone-page > .overlap > .outgoing'));
       const pick = await page.getByRole('button', {name:'Pick a game',exact:true}).boundingBox();
       const settings = await actions.boundingBox();
       expect(pick && settings && Math.abs(pick.y - settings.y) < 1 && pick.height >= 55 && settings.height >= 55).toBe(true);
@@ -81,6 +83,7 @@ it('PLAT-011 scrolls eight touch-sized leader rows and fits the column confirmat
     for (const [width, height] of [[667, 375], [844, 390], [932, 430]] as const) {
       await page.setViewportSize({ width, height });
       await page.getByRole('button', {name:'Pick a game',exact:true}).waitFor();
+      await page.waitForFunction(() => !document.querySelector('.phone-page > .overlap > .outgoing'));
       expect(await page.getByRole('listitem').count()).toBe(8);
       expect(await page.getByRole('button', {name:'Remove Fern',exact:true}).count()).toBe(0);
       const fits = () => page.locator('.phone-page, .phone-id, .phone-lobby, .phone-message, .phone-status, .phone-player-column, .phone-player-confirm, .phone-page button:not(.phone-players button):not([hidden]), .phone-status h2, .phone-status p').evaluateAll(nodes => nodes.flatMap(el => {
