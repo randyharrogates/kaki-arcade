@@ -178,10 +178,11 @@ export default async function fullMatch(h) {
       assert.notEqual(received, '[]', 'Private-view capture must receive real wire messages');
       for (const [j, name] of names.entries()) if (i !== j) {
         assert.ok(!dom.includes(name), `Other identity ${name} absent from phone DOM`);
-        // The shell's team-setup roster names every player (it is on the TV too); game views must not.
+        // The shell's rosters name every player (team-setup and C-29's room-players: seat, name, connected;
+        // all on the TV too); game views must not.
         /** @type {unknown} */
         const parsed = JSON.parse(received);
-        const carrier = /** @type {(Record<string, unknown> | null)[]} */ (parsed).find(m => m !== null && m.kind !== 'team-setup' && JSON.stringify(m).includes(name));
+        const carrier = /** @type {(Record<string, unknown> | null)[]} */ (parsed).find(m => m !== null && m.kind !== 'team-setup' && m.kind !== 'room-players' && JSON.stringify(m).includes(name));
         assert.ok(!carrier, `Other identity ${name} absent from received private views: ${carrier ? JSON.stringify(carrier).slice(0,600) : ''}`);
       }
       // Public option labels are allowed; attributed choices/players are not.
