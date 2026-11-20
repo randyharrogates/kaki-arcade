@@ -2,6 +2,17 @@
 
 Newest first. One entry per closed slice, naming the requirement IDs.
 
+## 2026-11-20 — R-15: teams during Rabakz play
+- PLAT-025: a game may give each phone a header badge (text and a colour token); the phone shell draws it beside the nickname without knowing the game. Rabakz shows "Red team" or "Blue team" in every team phase, and the late joiner's interim line is gone (RZ-014; D-283).
+- RZ-012: on the TV each team keeps its half of the footer, split 1.618 : 1 when the teams are unequal, led by its chip and total; rows carry a colour bar, the seat, the name, the status and the player's points. The award reads "+100 to Red team", +150 or +300 on a streak; scoreboard and podium team panels use the same chip.
+- RZ-030, RZ-031: names and totals at 34 px on one line; long names end in "…", never below six characters; the question keeps its free-for-all height; the reveal outcome is one line, or "N got it" when the names do not fit.
+- Merged without its own UAT (D-318): `uat/slices/R-15-team-chips.mjs`, R-08 teams and the Rabakz perf run go in the batch.
+
+## 2026-11-20 — C-29d: room code during play and the waiting panel
+- PLAT-034: the room code stays on the TV during play as a small chip in a corner the game's content leaves free. It moves with a crossfade, falls back to a compact chip top-right when no corner is free, and hides while the waiting panel shows the code large. It redraws only when the game or screen changes, not every frame.
+- PLAT-035: the waiting panel sits over a 0.3 scrim with its own tokens, so the paused game shows through (D-321); only the countdown numeral changes.
+- Merged without its own UAT (D-318): `uat/slices/C-29d-production-chip.mjs` and the console perf run go in the batch.
+
 ## 2026-11-20 — C-30: phone Results fit and page height
 - PLAT-022, CTRL-005: the leader's Results shows Teams, Play again and Back to game picker in full at 667 × 375, 844 × 390 and 932 × 430, every target 55 px or more; tighter spacing applies to the leader only.
 - Every phone page measures its height again on rotation, rejoin and when a new page mounts, so it no longer stays at the old landscape height (seen in 2 of 6 rotations on main).

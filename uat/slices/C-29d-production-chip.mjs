@@ -1,0 +1,123 @@
+// PLAT-034, PLAT-035; D-315. Production pixels through real paired inputs only.
+import assert from 'node:assert/strict';
+import { registerHooks } from 'node:module';
+import { resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+/** @param {import('../../tools/uat/harness.ts').Harness} h */
+export default async function productionChip(h) {
+  assert.equal(h.maxPhones, 3, 'Use --phones 3');
+  const html = await (await h.host.request.get(h.origin)).text();
+  assert.ok(!html.includes('/@vite/client') && html.includes('/assets/'), 'Production build required');
+  /** @type {import('playwright').Page[]} */ const phones = [];
+  await h.host.clock.install();
+  /** Paused clocks need simulation time as well as real Web Animation time.
+   * @param {() => Promise<boolean>} predicate @param {string} label */
+  async function until(predicate, label) {
+    for (let n = 0; n < 2400; n++) {
+      if (await predicate()) return;
+      await h.host.clock.runFor(100); await h.host.waitForTimeout(10);
+    }
+    assert.fail(`Timed out: ${label}`);
+  }
+  /** T-19: keep pressing until the receiving state acknowledges the action.
+   * @param {import('playwright').Locator} button @param {() => Promise<boolean>} changed */
+  async function press(button, changed) {
+    for (let n = 0; n < 10; n++) {
+      if (await changed()) return;
+      if (await button.isVisible()) await button.click();
+      await h.host.clock.runFor(200); await h.host.waitForTimeout(100);
+    }
+    assert.ok(await changed(), 'Input acknowledged');
+  }
+  /** @param {string} name */
+  async function capture(name) {
+    for (const [width, height] of [[1920, 1080], [1280, 720]]) {
+      assert.ok(width && height); await h.host.setViewportSize({ width, height });
+      await h.host.clock.runFor(600); await h.host.waitForTimeout(600);
+      const chip = h.host.locator('.room-code-chip:not([data-outgoing])');
+      assert.ok(await chip.isVisible(), `${name}: chip visible`);
+      assert.equal((await chip.locator('strong').innerText()).replace(/\s/g, ''), h.code);
+      await h.shot(`${name}-${String(width)}`);
+    }
+  }
+  try {
+    for (const game of ['tabao-rush', 'peek-poker', 'rabakz']) {
+      await h.host.clock.resume();
+      await h.host.goto(h.origin);
+      await h.host.evaluate(() => { sessionStorage.clear(); localStorage.removeItem('kaki.host-reconnect.v1'); });
+      const oldCode = h.code; await h.createRoom(); assert.notEqual(h.code, oldCode);
+      for (let index = 0; index < 3; index++) {
+        const phone = phones[index] ?? await h.newPhone(); phones[index] = phone;
+        // Reuse three contexts; discard remembered seats before joining a new group.
+        await phone.goto(h.origin); await phone.evaluate(() => { localStorage.clear(); sessionStorage.clear(); });
+        await h.openJoin(phone, `Player ${String(index + 1)}`);
+        await phone.getByRole('button', { name: 'Join', exact: true }).click();
+        await h.waitSeated(phone, `Player ${String(index + 1)}`);
+      }
+      const leader = phones[0]; assert.ok(leader);
+      await leader.getByRole('button', { name: 'Pick a game', exact: true }).click();
+      for (let n = 0; n < 3 && !await h.host.locator(`[data-game="${game}"][data-focused="true"]`).count(); n++) {
+        await leader.getByRole('button', { name: 'Next', exact: true }).click(); await leader.waitForTimeout(400);
+      }
+      await h.host.locator(`[data-game="${game}"][data-focused="true"]`).waitFor();
+      await leader.getByRole('button', { name: 'Select', exact: true }).click();
+      await leader.getByRole('button', { name: 'Start', exact: true }).click();
+      if (game === 'tabao-rush') {
+        const tutorial = h.host.locator('.tr-tutorial:not([hidden])');
+        for (const phone of phones) {
+          const ready = phone.getByRole('button', { name: 'Ready', exact: true });
+          await ready.waitFor();
+          await press(ready, async () => await tutorial.isVisible() || await ready.getAttribute('aria-pressed').catch(() => null) === 'true');
+        }
+        await tutorial.waitFor(); await h.host.clock.pauseAt(await h.host.evaluate(() => Date.now()) + 50);
+        await capture('wok-kaki-tutorial');
+        await h.host.setViewportSize({ width: 1920, height: 1080 }); await h.host.clock.runFor(600); await h.host.waitForTimeout(600);
+        const before = await h.host.locator('.room-code-chip:not([data-outgoing])').getAttribute('data-corner');
+        const strip = h.frameStrip('tutorial-to-kitchen-corner-change', h.host, { frames: 10, everyMs: 150, checkFrame: async index => {
+          if (index === 1) await press(leader.getByRole('button', { name: 'Skip tutorial', exact: true }), async () => !await tutorial.isVisible());
+          await h.host.clock.runFor(100);
+        } });
+        await strip; await until(async () => !await tutorial.isVisible(), 'kitchen');
+        await capture('wok-kaki-kitchen');
+        assert.notEqual(await h.host.locator('.room-code-chip:not([data-outgoing])').getAttribute('data-corner'), before, 'Strip covers a corner change');
+      } else {
+        const first = game === 'peek-poker' ? '.pp-table[data-phase="memorise"]' : '.rz-question';
+        await h.host.locator(first).waitFor();
+        await h.host.clock.pauseAt(await h.host.evaluate(() => Date.now()) + 50);
+        await capture(game === 'peek-poker' ? 'ali-bomb-memorise' : 'rabakz-question');
+        if (game === 'rabakz') {
+          await h.host.keyboard.press('Escape'); await h.host.clock.runFor(600); await h.host.waitForTimeout(400);
+          assert.ok(await h.host.locator('.host-pause').isVisible(), 'Chosen pause opens during question');
+          assert.ok(await h.host.locator('.room-code-chip:not([data-outgoing])').isVisible(), 'Chip survives chosen pause');
+          await h.shot('chosen-pause-chip');
+          await h.host.getByRole('button', { name: 'Resume', exact: true }).click(); await h.host.clock.runFor(600); await h.host.waitForTimeout(400);
+        }
+        const next = game === 'peek-poker' ? '.pp-table[data-phase="pick"]' : '.rz-frame[data-reveal="true"]';
+        await until(async () => await h.host.locator(next).isVisible(), next);
+        await capture(game === 'peek-poker' ? 'ali-bomb-pick' : 'rabakz-reveal');
+        if (game === 'rabakz') {
+          await until(async () => {
+            if (await h.host.locator('.rz-results').isVisible()) return true;
+            const button = leader.getByRole('button', { name: 'Continue', exact: true });
+            if (await button.isVisible()) await button.click();
+            return false;
+          }, 'Rabakz results');
+          await capture('rabakz-results');
+          await h.host.emulateMedia({ reducedMotion: 'reduce' }); await capture('rabakz-chip-reduced-motion');
+        }
+      }
+    }
+  } finally { await h.host.clock.resume(); }
+}
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const library = new URL('../../tools/uat/', import.meta.url).href;
+  registerHooks({ resolve(specifier, context, nextResolve) {
+    const url = new URL(specifier, context.parentURL ?? import.meta.url);
+    return nextResolve(url.href.startsWith(library) && url.pathname.endsWith('.js') ? url.href.replace(/\.js$/, '.ts') : specifier, context);
+  } });
+  const loaded = /** @type {unknown} */ (await import(new URL('../../tools/uat/runner.ts', import.meta.url).href));
+  const { run } = /** @type {typeof import('../../tools/uat/runner.js')} */ (loaded);
+  await run(['C-29d-production-chip', '--phones', '3', ...process.argv.slice(2)], {
+    production: true, command: ['node uat/slices/C-29d-production-chip.mjs', ...process.argv.slice(2)].join(' '), script: fileURLToPath(import.meta.url), execute: productionChip,
+  });
+}
