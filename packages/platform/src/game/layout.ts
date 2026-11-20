@@ -108,7 +108,7 @@ export interface OptionsControl extends ControlBase {
 export interface GridCell {
   /** Id in the module's controllerImages declaration. */
   readonly image?: string;
-  readonly badge?: { readonly colour: ColourToken; readonly text: string; readonly tick?: boolean };
+  readonly badge?: { readonly colour: ColourToken; readonly text: string; readonly label?: string; readonly tick?: boolean };
   readonly faceDown?: boolean;
   readonly label?: string;
   readonly colour?: ColourToken;
@@ -411,11 +411,12 @@ function checkCells(problems: Problems, where: string, source: Loose): void {
     if (cell.badge !== undefined) {
       if (!isObject(cell.badge)) problems.add(at, 'badge must be an object');
       else {
-        problems.keys(`${at} badge`, cell.badge, ['colour', 'text', 'tick']);
+        problems.keys(`${at} badge`, cell.badge, ['colour', 'text', 'tick', 'label']);
         if (cell.badge.colour === undefined) problems.add(at, 'badge needs a colour');
         problems.token(`${at} badge colour`, cell.badge.colour);
         problems.text(`${at} badge text`, cell.badge.text, 2);
         problems.flag(`${at} badge tick`, cell.badge.tick);
+        if (cell.badge.label !== undefined) problems.text(`${at} badge label`, cell.badge.label, 34);
       }
     }
     problems.token(`${at} colour`, cell.colour);
@@ -592,6 +593,14 @@ export function checkLayout(layout: unknown): string[] {
           String(shake.button) +
           ' in the layout too, for players who cannot shake (CTRL-007)',
       );
+  }
+  // CTRL-007: each audience receiving tilt must also receive a non-motion control.
+  for (const leader of [false, true]) {
+    const visible = (controls as LayoutControl[]).filter(control => isObject(control) && inAudience(control, leader));
+    if (visible.some(control => control.kind === 'tilt') && !visible.some(control => ['stick', 'dpad', 'button'].includes(control.kind))) {
+      problems.add('layout', 'tilt needs stick/pad/button (CTRL-007)');
+      break;
+    }
   }
   const bytes = jsonSize(layout);
   if (bytes > PHONE_LIMITS.layoutBytes)

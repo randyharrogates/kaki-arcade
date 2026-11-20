@@ -341,7 +341,7 @@ it('PP-005 D-164 names face-down grid targets by row-major index and preserves s
     expect(props['aria-label']).toBe(`Card ${String(index+1)}`);
     expect(props['aria-pressed']).toBe(index === 5);
     expect(props.class).toContain('ka-layout-card-back');
-    expect(children(button).at(-1)?.props.children).toBeNull();
+    expect(children(button).at(-1)?.props.children ?? null).toBeNull();
   });
 });
 
@@ -402,9 +402,9 @@ it('PP-005 copies the full shell felt box and retains its opaque paint during la
   if (typeof dispose === 'function') dispose();
   expect(disconnect).toHaveBeenCalledOnce();
 });
-it('CTRL-003 picture targets retain accessible names, label fallback and token badge metadata', () => {
+it.each([undefined, 'Bot 2'])('CTRL-003 picture targets retain accessible names, label fallback and token badge metadata (%s)', badgeLabel => {
   hooks.index = 0; hooks.effects = [];
-  const node = LayoutEngine({ layout:{revision:0,controls:[{kind:'grid',id:'pictures',rows:1,cols:1,cells:[{image:'portrait',label:'Portrait',colour:'seat-2',badge:{colour:'seat-1',text:'1',tick:true}}]}]}, images:{portrait:'/picture.webp','portrait-mask':'/mask.webp'},area:{width:844,height:314},viewport:{width:844,height:390},onOutput:vi.fn() });
+  const node = LayoutEngine({ layout:{revision:0,controls:[{kind:'grid',id:'pictures',rows:1,cols:1,cells:[{image:'portrait',label:'Portrait',colour:'seat-2',badge:{colour:'seat-1',text:'1',tick:true,...(badgeLabel ? {label:badgeLabel} : {})}}]}]}, images:{portrait:'/picture.webp','portrait-mask':'/mask.webp'},area:{width:844,height:314},viewport:{width:844,height:390},onOutput:vi.fn() });
   const wrapper=children(node)[1]; if(!wrapper)throw Error('Missing part');
   hooks.index=10;
   const partNode=children(wrapper)[0]; if(!partNode)throw Error('Missing content');
@@ -414,7 +414,7 @@ it('CTRL-003 picture targets retain accessible names, label fallback and token b
   const target=invoke(targetNode);
   expect((target.props as Record<string,unknown>)['aria-label']).toBe('Portrait');
   const badge=children(target).find(n=>(n.props as Record<string,unknown>).class==='ka-layout-badge');
-  expect((badge?.props as Record<string,unknown>)['aria-label']).toBe('Seat 1, Ready');
+  expect((badge?.props as Record<string,unknown>)['aria-label']).toBe(`${badgeLabel ?? 'Seat 1'}, Ready`);
   const label=children(target)[0]; if(!label)throw Error('Missing label');
   const picture=children(label)[0]; if(!picture)throw Error('Missing picture');
   expect(picture.props).toMatchObject({url:'/picture.webp',mask:'/mask.webp',colour:'seat-2',label:'Portrait'});
@@ -511,4 +511,24 @@ it('CTRL-002 CTRL-003 single-option Lock in emits once across selection crossfad
     expect(output.mock.calls.map(call => call[0])).toEqual([{ control: 'lock', phase: 'choose', value: 'go', revision: 1 }]);
     if (typeof cleanup === 'function') cleanup();
   } finally { if (typeof dispose === 'function') dispose(); }
+});
+
+it('D-328 counts the motion row when fitting every placed box at 844×340', () => {
+  const tree = LayoutEngine({ layout:{ revision:1, controls:[{ kind:'tilt', id:'tilt' }, { kind:'stick', id:'move' }, { kind:'button', id:'a', button:'face-bottom', label:'Act' }, { kind:'button', id:'b', button:'face-top', label:'Back' }] }, area:{ width:844, height:340 }, viewport:{ width:844, height:390 }, onOutput:vi.fn() });
+  const style = (tree.props as unknown as { style:Record<string,string> }).style;
+  const scale = Number(style.transform?.match(/scale\(([^)]+)\)/)?.[1] ?? 1);
+  const parts = children(tree).filter(node => (node.props as Record<string,unknown>)['data-part']);
+  expect(parts.length).toBeGreaterThan(0);
+  for (const part of parts) {
+    const box = (part.props as unknown as { style:Record<string,string> }).style;
+    expect((parseFloat(box.top ?? '0') + parseFloat(box.height ?? '0')) * scale).toBeLessThanOrEqual(340);
+    // Scaling uses the top-centre origin, leaving equal horizontal insets.
+    const left = (844 - 844 * scale) / 2 + parseFloat(box.left ?? '0') * scale;
+    expect(left).toBeGreaterThanOrEqual(0);
+    expect(left + parseFloat(box.width ?? '0') * scale).toBeLessThanOrEqual(844);
+  }
+});
+it('CTRL-002 reserves no motion row for another audience', () => {
+  const tree = engine({ revision:1, controls:[{ kind:'tilt', id:'tilt', audience:'leader' }, { kind:'button', id:'a', button:'face-bottom', label:'Act' }] });
+  expect(children(tree).some(node => typeof node.type === 'function' && node.type.name === 'MotionParts')).toBe(false);
 });
