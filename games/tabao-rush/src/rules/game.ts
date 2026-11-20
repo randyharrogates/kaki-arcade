@@ -1,3 +1,4 @@
+import { botInputs } from './bots';
 import { TUTORIAL_STEPS, tutorialStep } from './tutorial';
 import { HEADS, pickLayout, pickStep } from './cook-picker';
 import { controllerImages } from './controller-images';
@@ -80,6 +81,8 @@ export const tabaoRush: GameModule<TabaoState> = {
     if (state.tick >= end) return state.orderEvents?.length || state.serviceEvents?.length
       ? { ...state, orderEvents: [], serviceEvents: [] } : state;
     if (end !== state.endTick) state = { ...state, endTick: end };
+    const driven = botInputs(prepareStations(ensureOrders(state)), inputs);
+    state = driven.state; inputs = driven.inputs;
     const ready = ensureOrders({ ...state, serviceEvents: [], orderEvents: [] });
     const interacted = ageOrders(advanceStations(interactItems(prepareStations(ready), inputs)));
     const next = landItems({
@@ -90,7 +93,12 @@ export const tabaoRush: GameModule<TabaoState> = {
     return next.tick < next.endTick ? arriveOrders(next) : next;
   },
   join(state, player) {
-    if (state.players.some((entry) => entry.id === player.id) || state.players.length >= 8) {
+    // Simulation-only seats must never prevent a phone joining the picker.
+    if (state.phase === 'pick' && !state.players.some(p => p.id === player.id)) {
+      const replaced = state.players.find(p => p.bot && p.seat === player.seat) ?? (state.players.length >= 8 ? state.players.findLast(p => p.bot) : undefined);
+      if (replaced) state = tabaoRush.leave(state, replaced.id);
+    }
+    if (state.players.some((entry) => entry.id === player.id) || state.players.filter(p => !p.bot).length >= 8) {
       return state;
     }
     const joined = participant(player, state.tick);
@@ -164,7 +172,7 @@ export const tabaoRush: GameModule<TabaoState> = {
     return {
       mode: 'coop', score,
       ...(state.phase !== 'tutorial' && state.players.length ? { extras: { stars: kitchens[0] ? stars(kitchens[0]) : 0 } } : {}),
-      players: state.players.map((player) => ({
+      players: state.players.filter(p => !p.bot).map((player) => ({
         id: player.id, place: 1, score, joinedMidGame: player.joinedMidGame,
       })),
     };

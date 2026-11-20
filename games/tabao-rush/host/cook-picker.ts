@@ -25,6 +25,7 @@ export function createCookPicker(root: HTMLElement, portraits: ReadonlyMap<strin
         void screen.animate(motion.outgoing.keyframes,motion.outgoing.options).finished.then(() => { if (!visible) screen.hidden = true; }, () => { /* Destroy cancels the fade. */ });
       } else if (picking || reducedMotion()) screen.hidden = !picking;
       visible = picking;
+      heading.textContent = `Pick your cook on your phone · ${String(view.players.length)} cooks`;
       const nextKey = JSON.stringify([view.picks,view.players]);
       if (key === nextKey) return; key = nextKey;
       cells.forEach((cell,index) => {
@@ -39,7 +40,7 @@ export function createCookPicker(root: HTMLElement, portraits: ReadonlyMap<strin
         cell.querySelector('.tr-cook-seat')?.remove();
         if (player) {
           const badge = document.createElement('span'); badge.className = 'tr-cook-seat'; badge.style.backgroundColor = colourTokenVar(player.colour);
-          badge.textContent = `${String(player.seat)}${pick?.ready ? ' ✓' : ''}`; badge.setAttribute('aria-label',`Seat ${String(player.seat)}${pick?.ready ? ', Ready' : ''}`); cell.append(badge);
+          badge.textContent = `${player.bot ? 'Bot ' : ''}${String(player.seat)}${pick?.ready ? ' ✓' : ''}`; badge.setAttribute('aria-label',`Seat ${String(player.seat)}${pick?.ready ? ', Ready' : ''}`); cell.append(badge);
           if (!reducedMotion()) {
             badge.animate([{ opacity: 0 }, { opacity: 1 }], { duration: duration.fast, easing: easing.out, iterations: 1, fill: 'none' });
           }
