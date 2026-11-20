@@ -8,7 +8,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 SOURCES = ["docs/PRD.md", "docs/games/tabao-rush.md", "docs/games/peek-poker.md",
            "docs/games/rabakz.md", "docs/PERFORMANCE.md"]
 ID_ROW = re.compile(r"^\|\s*\**((?:NFR-[A-Z0-9]+)|(?:[A-Z]{2,4}-\d+))\**\s*\|")
-STATUSES = {"not started", "in progress", "partial", "done", "later", "not met"}
+STATUSES = {"not started", "in progress", "partial", "merged, uat pending", "done", "later", "not met"}  # D-318 adds "merged, UAT pending"
 
 
 def ids_in(path):
