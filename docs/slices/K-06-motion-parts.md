@@ -9,7 +9,8 @@
   Recognised shakes show a token outline and request the existing optional vibration tick.
 - Tilt: first valid orientation sample sets the centre. Each subsequent sample maps directly
   to [-1, 1], saturating at 30 degrees, with landscape screen rotation applied and no smoothing.
-  Centre tilt releases to neutral and takes the next sample as the new centre. The phone
+  The sensor input retains its neutral/recentre operation; the full-step ruling leaves only
+  a small status note after enabling, with no floating recentre button. The phone
   copies the reusable vector into its sampled tilt field, rather than hard-coding null.
 - Swipe: pointer capture, 34 px minimum distance, dominant axis at least 1.5 times the other
   axis. One directional action on pointerup; cancellation produces no action. Held feedback
@@ -17,8 +18,8 @@
 - Permission: the sensor constructor's permission method is called synchronously inside the
   enable button's click. Denial, throws, rejection, missing hardware or 1.5 s with no valid
   initial event turns motion off. A periodic watchdog also detects later silence within
-  1.5–3 s. The note says tilt/shake is off and points to the existing other controls/button.
-  Retrying requires another enable tap. Page hiding stops sensor listeners, clears timers and
+  1.5–3 s. The header note says tilt/shake is on, off or waiting; accessible controls remain.
+  Page hiding stops sensor listeners, clears timers and
   releases wire input; removal also disposes lifecycle listeners. Pending grants are fenced. A part mounted on an already hidden page starts off too,
   so it cannot remain waiting without a sensor listener.
 - Sensor samples reuse vectors and layout output objects. The phone's analogue envelope is
@@ -30,7 +31,7 @@
 - Permission and status UI reuse kit target/text styles and tokens. No new colours, sizes
   or animation treatments. Its appearance still needs Randy's later board review.
 
-## Validation
+## Round 1b validation
 
 The final serial run passed unit tests (70 files; 1,389 passed, one existing skip),
 `pnpm exec tsc -b tsconfig.build.json`, ESLint on every changed TypeScript file and
@@ -55,7 +56,7 @@ import warnings remain in the build output.
 
 ## Close-out
 
-Implementation and the requested checks are complete, ready for integrator review. No commits,
+Round 1b was committed as `3b42dacf`. Round 2 makes no additional commits,
 installs, network access, game changes or shared-tracker edits. Browser UAT and real-device
 permission checks remain with the integrator, as instructed.
 
@@ -65,3 +66,60 @@ permission checks remain with the integrator, as instructed.
 - Integrator to run and inspect UAT and test iPhone/Android sensors, including landscape
   orientation signs and physical shake sensitivity; these cannot be assessed by fake sources.
 - Update shared trackers and record visual decisions through the lead's normal workflow.
+
+
+## Round 2 — CTRL-007, CTRL-002, PERF-022
+
+- One centred enable step covers the controller whenever any motion input needs permission.
+  It uses existing target/panel treatments and the in-play height floor. Placed game/private
+  parts have `display:none` during the step, so they have no boxes or hit targets; the step
+  sits at z-index 2, above placed parts (including highlighted parts at z-index 1).
+- A single click synchronously enables both tilt and shake. A grant is remembered for the
+  page's life; later mounts start without a prompt. Unavailable sensors go off
+  with no enable button. After the step, only a compact status note occupies the existing
+  shell header connection area. Shake feedback retains its outline and optional vibration.
+- Visibility restoration restarts permission-free or granted inputs; ungranted inputs return
+  to the prompt. Pending grants remain fenced against restarting a hidden page.
+- Swipe held feedback now uses the press-scale token (0.97), without tweening, including
+  reduced motion. Its outline rule is shared with shake feedback.
+- Tilt fallback validation reports one problem even if both audiences lack alternatives.
+  Layout diagnostics for duplicates, lengths, counts and colour tokens are shorter; their
+  validation rules and limits are unchanged. The byte-limit diagnostic stays unchanged for
+  the conformance classifier.
+- The card-label test accepts either absent or null empty children: importing Preact's existing
+  portal helper normalises empty children, without changing the rendered card label.
+
+The non-DOM overlap check uses the review probe's tilt + stick + button fixtures at
+844×340 and 390×780. It checks placement, removal of placed boxes during the enable step,
+and the covering step's centring and stacking rules. This is a structural check, not a
+rendered bounding-box or hit-testing result; those remain for batch UAT. No DOM or browser
+test was run.
+
+### Round 2 checks and close-out
+
+Final checks ran one at a time, each with a 900-second timeout,
+`VITEST_MAX_WORKERS=2` and `PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false`:
+
+- Vitest: 73 files passed; 1,398 tests passed and one existing skip. Covers controller-kit,
+  platform and `apps/web/src/phone.test.ts`, excluding DOM and browser tests.
+- `pnpm exec tsc -b tsconfig.build.json`: passed.
+- ESLint on every changed TypeScript file: passed with zero warnings.
+- `pnpm lint:design`: passed, 653 files scanned.
+- `pnpm build`: passed, including transfer budgets and PERF-023/024 asset verification
+  (12 atlases). Existing chunk-size and ineffective dynamic-import warnings remain.
+
+PERF-022 round 2 baseline at `3b42dacf`: **1,497,200 B gzip** deploy shell.
+Final: **1,497,188 B gzip**, a **12 B reduction**, within the requested 1,497,200 B cap;
+2,812 B remain below the repository's 1,500,000 B ceiling. Host graph: 804,159 B gzip;
+shell without menu music: 1,014,030 B gzip. PERF-020 controller: 173,175 B gzip
+(baseline 173,196 B), below 300,000 B. Logs: `/private/tmp/k06-{tests,tsc,eslint,design,build}.log`.
+
+Ready for integrator review, with rendered overlap/hit-testing and real-phone UAT pending.
+Round 2 adds no commits, installs or network access; no trackers, contracts, lockfile or
+source assets were changed.
+
+### K-07 hand-off
+
+Motion APIs require a secure context. Run the iPhone check over **HTTPS**; plain-HTTP LAN
+always shows motion off. Check Allow/Deny, both landscape rotations, upright holds,
+physical shake sensitivity, Android without a prompt, and screen lock/wake.

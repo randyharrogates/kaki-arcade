@@ -333,7 +333,7 @@ class Problems {
     else if (charCount(value) > max)
       this.add(
         where,
-        `is ${String(charCount(value))} characters; the most that fits is ${String(max)}`,
+        `${String(charCount(value))} chars (max ${String(max)})`,
       );
   }
   oneOf(where: string, value: unknown, allowed: readonly string[], required = true): void {
@@ -346,8 +346,7 @@ class Problems {
     if (typeof value !== 'string' || !TOKEN_SHAPE.test(value)) {
       this.add(
         where,
-        'must be the name of a colour token (lower-case words joined by ' +
-          'hyphens), never a colour value',
+        'must be the name of a colour token',
       );
     }
   }
@@ -478,16 +477,15 @@ function checkControl(problems: Problems, where: string, control: Loose): void {
       problems.oneOf(`${where} size`, control.size, ['large'], false);
       const options = control.options;
       if (!Array.isArray(options) || options.length === 0) {
-        problems.add(where, 'options must be a list of at least one');
+        problems.add(where, 'options must be a non-empty list');
         break;
       }
       if (options.length > PHONE_LIMITS.optionsPerControl) {
         problems.add(
           where,
-          'has ' +
-            String(options.length) +
-            ' options; the most that fits is ' +
-            String(PHONE_LIMITS.optionsPerControl),
+          String(options.length) +
+            ' options (max ' +
+            String(PHONE_LIMITS.optionsPerControl) + ')',
         );
       }
       const seen = new Set<unknown>();
@@ -545,7 +543,7 @@ export function checkLayout(layout: unknown): string[] {
   if (controls.length > PHONE_LIMITS.controls)
     problems.add(
       'layout',
-      'has ' + String(controls.length) + ' controls; the most is ' + String(PHONE_LIMITS.controls),
+      String(controls.length) + ' controls (max ' + String(PHONE_LIMITS.controls) + ')',
     );
   const ids = new Set<unknown>();
   const once = new Map<string, number>();
@@ -571,7 +569,7 @@ export function checkLayout(layout: unknown): string[] {
       return;
     }
     if (problems.id(where, control.id)) {
-      if (ids.has(control.id)) problems.add(where, 'id is used twice');
+      if (ids.has(control.id)) problems.add(where, 'duplicate id');
       ids.add(control.id);
     }
     checkControl(problems, where, control);
@@ -582,7 +580,7 @@ export function checkLayout(layout: unknown): string[] {
     if (control.kind === 'shake') shakes.push({ where, button: control.button });
   });
   for (const [part, count] of once) {
-    if (count > 1) problems.add('layout', `has ${String(count)} of "${part}"; a phone has one`);
+    if (count > 1) problems.add('layout', `duplicate ${part}`);
   }
   for (const shake of shakes) {
     if (!buttons.has(shake.button))
@@ -590,14 +588,16 @@ export function checkLayout(layout: unknown): string[] {
         shake.where,
         'needs button ' +
           String(shake.button) +
-          ' in the layout too, for players who cannot shake (CTRL-007)',
+          ' (CTRL-007)',
       );
   }
   // CTRL-007: each audience receiving tilt must also receive a non-motion control.
   for (const leader of [false, true]) {
     const visible = (controls as LayoutControl[]).filter(control => isObject(control) && inAudience(control, leader));
-    if (visible.some(control => control.kind === 'tilt') && !visible.some(control => ['stick', 'dpad', 'button'].includes(control.kind)))
-      problems.add('layout', 'tilt needs a stick, pad or buttons for the same audience (CTRL-007)');
+    if (visible.some(control => control.kind === 'tilt') && !visible.some(control => ['stick', 'dpad', 'button'].includes(control.kind))) {
+      problems.add('layout', 'tilt needs stick/pad/button (CTRL-007)');
+      break;
+    }
   }
   const bytes = jsonSize(layout);
   if (bytes > PHONE_LIMITS.layoutBytes)

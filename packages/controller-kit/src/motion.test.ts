@@ -72,3 +72,21 @@ describe('CTRL-007 injected sensor lifecycle', () => {
     f.timeout(); expect(f.release).toHaveBeenCalled(); f.input.stop();
   });
 });
+
+it.each([false, true])('CTRL-007 restarts on visibility after grant=%s', async permissionNeeded => {
+  const permission = vi.fn(() => Promise.resolve('granted'));
+  const f = fixture(permissionNeeded ? permission : undefined);
+  if (permissionNeeded) { f.input.enable(); await Promise.resolve(); }
+  f.page.hidden = true; f.page.dispatchEvent(new Event('visibilitychange'));
+  f.page.hidden = false; f.page.dispatchEvent(new Event('visibilitychange'));
+  f.event({ beta:0, gamma:0 });
+  expect(f.state).toHaveBeenLastCalledWith('active');
+  expect(permission).toHaveBeenCalledTimes(permissionNeeded ? 1 : 0);
+  f.input.stop();
+});
+it('CTRL-007 returns ungranted motion to the prompt on visibility', () => {
+  const f = fixture(() => Promise.resolve('denied'));
+  f.page.hidden = true; f.page.dispatchEvent(new Event('visibilitychange'));
+  f.page.hidden = false; f.page.dispatchEvent(new Event('visibilitychange'));
+  expect(f.state).toHaveBeenLastCalledWith('prompt'); f.input.stop();
+});

@@ -25,23 +25,25 @@ export interface MotionSource {
   schedule(callback: () => void, ms: number): unknown;
   cancel(timer: unknown): void;
 }
+let pageGranted = false;
 export function browserMotion(kind: 'tilt' | 'shake'): MotionSource {
   const host = window as unknown as Record<string, { requestPermission?: () => Promise<string> } | undefined>;
   const sensor = host[kind === 'tilt' ? 'DeviceOrientationEvent' : 'DeviceMotionEvent'];
   const rotation = window as unknown as { orientation?: number; screen: { orientation?: { angle:number } } };
-  return { events: window, page: document, available: !!sensor, permission: sensor?.requestPermission?.bind(sensor),
+  return { events: window, page: document, available: !!sensor, permission: pageGranted ? undefined : sensor?.requestPermission?.bind(sensor),
     angle: () => rotation.screen.orientation?.angle ?? rotation.orientation ?? 0, now: () => performance.now(),
     schedule: (callback, ms) => setTimeout(callback, ms), cancel: timer => { clearTimeout(timer as ReturnType<typeof setTimeout>); } };
 }
 /** Permission invocation is synchronous with enable(), including WebKit's tap requirement. */
 export function motionInput(kind: 'tilt' | 'shake', source: MotionSource, state: (value: MotionState) => void, sample: (x: number, y: number) => void, release: () => void) {
+  let permission = source.permission;
   let alive = true, listening = false, generation = 0, timer: unknown, pulse: unknown;
   let beta: number | undefined, gamma = 0;
   let gx: number | undefined, gy = 0, gz = 0;
   const detect = shakeDetector();
   const type = kind === 'tilt' ? 'deviceorientation' : 'devicemotion';
   let lastEvent = 0;
-  let status: MotionState = source.permission ? 'prompt' : 'waiting';
+  let status: MotionState = permission ? 'prompt' : 'waiting';
   const report = (next: MotionState) => { if (status !== next) { status = next; state(next); } };
   const stop = () => {
     generation++; source.cancel(timer); source.cancel(pulse);
@@ -50,7 +52,6 @@ export function motionInput(kind: 'tilt' | 'shake', source: MotionSource, state:
   };
   const off = () => { stop(); report('off'); };
   const watch = () => { if (source.now() - lastEvent >= 1500) off(); else timer = source.schedule(watch, 1500); };
-  const watchdog = () => { lastEvent = source.now(); source.cancel(timer); timer = source.schedule(watch, 1500); };
   const event = (raw: Event) => {
     if (kind === 'tilt') {
       const e = raw as DeviceOrientationEvent;
@@ -77,18 +78,17 @@ export function motionInput(kind: 'tilt' | 'shake', source: MotionSource, state:
   const start = () => {
     if (!alive || source.page.hidden || listening) return;
     if (!source.available) { off(); return; }
-    report('waiting'); listening = true; source.events.addEventListener(type, event); watchdog();
+    report('waiting'); listening = true; source.events.addEventListener(type, event); lastEvent = source.now(); timer = source.schedule(watch, 1500);
   };
   const enable = () => {
     const current = ++generation;
-    if (!source.permission) { start(); return; }
-    try { void source.permission().then(result => { if (alive && current === generation) { if (result === 'granted') start(); else off(); } }, () => { if (alive && current === generation) off(); }); }
+    if (!permission) { start(); return; }
+    try { void permission().then(result => { if (alive && current === generation) { if (result === 'granted') { permission = undefined; pageGranted = true; start(); } else off(); } }, () => { if (alive && current === generation) off(); }); }
     catch { off(); }
   };
-  const hidden = () => { if (source.page.hidden) off(); };
-  const pagehide = () => { off(); };
-  source.page.addEventListener('visibilitychange', hidden); source.events.addEventListener('pagehide', pagehide);
+  const hidden = () => { if (source.page.hidden) off(); else if (!permission) start(); else report(source.available ? 'prompt' : 'off'); };
+  source.page.addEventListener('visibilitychange', hidden); source.events.addEventListener('pagehide', off);
   state(status);
-  if (source.page.hidden) off(); else if (!source.permission) start();
-  return { enable, recentre() { beta = undefined; release(); }, stop() { alive = false; stop(); source.page.removeEventListener('visibilitychange', hidden); source.events.removeEventListener('pagehide', pagehide); } };
+  if (source.page.hidden || !source.available) off(); else if (!permission) start();
+  return { enable, recentre() { beta = undefined; release(); }, stop() { alive = false; stop(); source.page.removeEventListener('visibilitychange', hidden); source.events.removeEventListener('pagehide', off); } };
 }

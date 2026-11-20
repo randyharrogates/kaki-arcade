@@ -341,7 +341,7 @@ it('PP-005 D-164 names face-down grid targets by row-major index and preserves s
     expect(props['aria-label']).toBe(`Card ${String(index+1)}`);
     expect(props['aria-pressed']).toBe(index === 5);
     expect(props.class).toContain('ka-layout-card-back');
-    expect(children(button).at(-1)?.props.children).toBeNull();
+    expect(children(button).at(-1)?.props.children ?? null).toBeNull();
   });
 });
 

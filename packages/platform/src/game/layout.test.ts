@@ -240,7 +240,7 @@ describe('checkLayout', () => {
           { kind: 'dpad', id: 'a' },
         ],
       }),
-    ).toMatch(/control 1 \(a\): id is used twice/);
+    ).toMatch(/control 1 \(a\): duplicate id/);
     expect(
       bad({
         revision: 1,
@@ -249,7 +249,7 @@ describe('checkLayout', () => {
           { kind: 'stick', id: 'b' },
         ],
       }),
-    ).toMatch(/layout: has 2 of "stick"; a phone has one/);
+    ).toMatch(/layout: duplicate stick/);
     expect(
       bad({
         revision: 1,
@@ -258,18 +258,18 @@ describe('checkLayout', () => {
           { kind: 'button', id: 'b', button: 'face-top', label: 'B' },
         ],
       }),
-    ).toMatch(/has 2 of "button face-top"; a phone has one/);
+    ).toMatch(/duplicate button face-top/);
     expect(one({ kind: 'button', id: 'go', button: 'face-top', label: 'Fourteen chars' })).toMatch(
-      /label: is 14 characters; the most that fits is 13/,
+      /label: 14 chars \(max 13\)/,
     );
     expect(one({ kind: 'button', id: 'go', button: 'face-top', label: ' ' })).toMatch(
       /label: must not be empty/,
     );
     expect(one({ kind: 'text', id: 'x', text: 'x'.repeat(121) })).toMatch(
-      /text: is 121 characters; the most that fits is 120/,
+      /text: 121 chars \(max 120\)/,
     );
     expect(one({ kind: 'options', id: 'o', options: [] })).toMatch(
-      /options must be a list of at least one/,
+      /options must be a non-empty list/,
     );
     expect(
       one({
@@ -277,7 +277,7 @@ describe('checkLayout', () => {
         id: 'o',
         options: Array.from({ length: 9 }, (_, i) => ({ id: `o${String(i)}`, label: 'x' })),
       }),
-    ).toMatch(/has 9 options; the most that fits is 8/);
+    ).toMatch(/9 options \(max 8\)/);
     expect(
       one({
         kind: 'options',
@@ -287,7 +287,7 @@ describe('checkLayout', () => {
           { id: 'a', label: 'y' },
         ],
       }),
-    ).toMatch(/41 characters; the most that fits is 40[\s\S]*id "a" is used twice/);
+    ).toMatch(/41 chars \(max 40\)[\s\S]*id "a" is used twice/);
     expect(one({ kind: 'grid', id: 'g', rows: 13, cols: 13, cells: [] })).toMatch(
       new RegExp(
         'rows must be a whole number from 1 to 4[\\s\\S]*cols must be a ' +
@@ -302,7 +302,7 @@ describe('checkLayout', () => {
       one({ kind: 'grid', id: 'g', rows: 1, cols: 1, cells: [{ label: 'four', state: 'lit' }] }),
     ).toMatch(
       new RegExp(
-        'cell 0 label: is 4 characters[\\s\\S]*cell 0 state: must be one of ' +
+        'cell 0 label: 4 chars[\\s\\S]*cell 0 state: must be one of ' +
           'plain, selected, disabled',
         '',
       ),
@@ -326,11 +326,10 @@ describe('checkLayout', () => {
           text: 'x',
         })),
       }),
-    ).toMatch(/has 14 controls; the most is 13/);
+    ).toMatch(/14 controls \(max 13\)/);
     expect(one({ kind: 'shake', id: 'toss', button: 'face-right' })).toMatch(
       new RegExp(
-        'needs button face-right in the layout too, for players who cannot ' +
-          'shake \\(CTRL-007\\)',
+        'needs button face-right \\(CTRL-007\\)',
         '',
       ),
     );
@@ -368,7 +367,7 @@ describe('checkPrivateView', () => {
     );
     expect(
       bad({ revision: 0, blocks: [{ kind: 'stat', label: 'Points', value: 'x'.repeat(14) }] }),
-    ).toMatch(/value: is 14 characters; the most that fits is 13/);
+    ).toMatch(/value: 14 chars \(max 13\)/);
     expect(bad({ revision: 0, blocks: [{ kind: 'stat', label: 'Points', value: true }] })).toMatch(
       /value: must be text/,
     );
