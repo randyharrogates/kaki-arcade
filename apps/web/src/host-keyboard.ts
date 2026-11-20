@@ -45,6 +45,9 @@ export function hostKeyboard(input: {
       if (settingsActive()) return;
       const nodes = input.controls();
       const active = input.active();
+      // Lobby Enter is a shortcut after a screen change; do not resurrect an old
+      // Remove button when its replacement mounts in a new crossfade layer.
+      if (input.state().picker === 'lobby' && focused && !focused.isConnected) { focused = undefined; label = null; }
       if (nodes.includes(active as HTMLElement)) {
         focused = active as HTMLElement; label = focused.textContent;
       } else if (focused && !nodes.includes(focused) && label !== null &&

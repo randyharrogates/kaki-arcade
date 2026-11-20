@@ -271,7 +271,7 @@ Creating, restoring and closed-room states omit the visible trigger. RoomCode
 remains beside SettingsScreen at the route level.
 
 A layout effect focuses Back to lobby on every open, including phone commands;
-closing restores trigger focus. The settings remote exposes its open state to
+closing focuses the lobby main (D-322, Round 6d). The settings remote exposes its open state to
 the host keyboard so no lobby shortcuts or focus restoration run behind Settings.
 The screen expands from the trigger rectangle using the base entrance/ease-out
 tokens and folds back with base-exit/ease-in (233/186 ms); reduced motion changes
@@ -316,9 +316,9 @@ No screenshot or browser validation is claimed.
 ## Round 6b — re-review (DATA-002, PLAT-006, PLAT-011, CTRL-005, CTRL-009)
 
 1. Removed trigger key propagation blocking and kept the integrator's `wasOpen`
-   transition-only focus restoration. Native Enter activates the focused trigger;
-   J/L/S/arrows can reach the host listener. The phones/picker fixture explicitly
-   blurs the trigger before Enter because that step tests the lobby shortcut.
+   transition-only close handling. J/L/S/arrows reach the host listener. D-322
+   skips the hint in Tab order; Round 6d focuses the lobby main on close and
+   removes the phones/picker fixture focus resets.
    DOM coverage checks native J after Escape, initial leader authorisation,
    reconnect and leader-change remount focus without stealing it.
 2. Lobby settings projections retain the phone state and welcome notice.
@@ -337,7 +337,7 @@ No screenshot or browser validation is claimed.
    seats and every seat rectangle with/without the trigger, tolerance 0.5 px,
    at 1920/1280/3840, with eight seats and a three-line long-name leader.
 4. A layout effect makes lobby and RoomCode inert before opening focus moves;
-   cleanup releases them before returning trigger focus. Unit coverage checks
+   Round 6d replaces this mutation with declarative inert and lobby close focus. Unit coverage checks
    both backgrounds; native Tab from the final Settings control is covered in DOM.
 5. Body-focused Escape explicitly closes Settings in the host keyboard handler.
 6. The stable slot ref ignores an outgoing null ref while the current target is
@@ -395,9 +395,9 @@ clearance, and review the button in the bottom board strip and motion frame stri
   check after Cancel. The supplied 267.70 → 307.70 measurement is integrator
   evidence; the fix has not been browser measured here.
 - Placement (D-316): replace the bottom slot/button with the existing unchanged
-  `S: settings` span, now `role="button"`, `tabIndex={0}`, click and Enter/Space
+  `S: settings` span, now `role="button"`, `tabIndex={-1}`, click and Enter/Space
   handlers, and `aria-disabled` when unavailable. S and the phone action remain.
-  The hint supplies the motion rectangle and receives focus only via `wasOpen`.
+  The hint supplies the motion rectangle; D-322 sends close focus to the lobby main.
   No header sizing, spacing or typography changes. Geometry coverage compares
   the same boxes with/without interactive semantics and asserts one-line 34 px
   hints against the count at 1920/1280/3840 with the long-name leader.
@@ -424,3 +424,45 @@ fallback has been introduced. No commits, installs, network or tracker changes.
   team-polish.test.ts: their browser launch attempts failed. The run was stopped;
   final file enumeration excluded DOM/browser suites and files importing
   Playwright. No DOM results, screenshots or hint-width measurements are claimed.
+
+
+## Round 6d — D-322 re-review (PLAT-006, PLAT-011, CTRL-009)
+
+- Hide only S: settings while the pad join hint is present. Geometry coverage uses
+  eight occupied seats and a 12-character leader at 1920/1280 in all three hint
+  states. It checks the player count against the header content edge, chip clearance
+  and single-line 34 px hints. On 50265c36 the pad-state expected-hint assertion
+  necessarily fails because S is present; the new count boundary also targets the
+  overflow identified by the reviewer. No browser measurement or red run is claimed.
+- Close focus moves to the tabindex -1 lobby region after its declarative inert
+  prop clears. The lobby main is excluded from hostKeyboardControls. The hint
+  remains clickable, skips Tab, advertises S, has token hover and disabled colour.
+- Lobby and the RoomCode boundary receive inert from the Settings publication;
+  new descendants inherit the lock. Removed querySelectorAll mutation/cleanup.
+- Removed picker preamble blurs. A separate Enter/Escape sequence checks the portal.
+  Keyboard restoration forgets a disconnected lobby control rather than finding a
+  new Remove button with the same label after a crossfade.
+- The bounded phone message column can scroll. Ancestor clipping coverage now
+  includes Change name, status heading and leader copy with the long CJK name at
+  667 × 375; targets scroll into view before measuring their clipping ancestors.
+- Availability uses one helper for render and keyboard.
+
+Close-out: DOM tests written, not run; visual/layout verification remains pending.
+Requests: integrator to run DOM coverage and inspect the batch UAT. No commits,
+network, installs, trackers, contracts or lockfile changes.
+
+### Round 6d checks
+
+Run sequentially, each with a 900-second subprocess timeout and
+VITEST_MAX_WORKERS=2 / PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false:
+
+1. Browser-free Vitest: 121 files passed; 1,795 tests passed, one skipped (43.60 s).
+   Explicit file enumeration excluded every DOM suite and browser-tool import.
+2. `pnpm exec tsc -b tsconfig.build.json`: passed.
+3. ESLint on every changed TS/TSX file: passed with zero warnings. Repeated after
+   the final DOM fixture edits. CSS is covered by design lint.
+4. `pnpm run lint:design`: passed, 619 files scanned.
+
+DOM/browser tests were not run. No visual pass or measured red/green geometry
+result is claimed. The pad-state old-markup failure is established by its visible
+S hint contradicting the new assertion, not by executing a browser test.

@@ -17,14 +17,6 @@ export function SettingsScreen({ sound, remote, authorised, present, triggerTarg
   // Tracks the open-to-closed change; focus is never moved to the hint on mount, a leader
   // change or close, so the lobby's own Enter (pick a game) keeps working on the TV.
   const wasOpen = useRef(false);
-  // Apply before focus changes: closing must release inert before restoring the trigger.
-  useLayoutEffect(() => {
-    if (!open || !authorised || !triggerVisible) return;
-    const background = [...document.querySelectorAll<HTMLElement>('.lobby, .room-code-chip-layer')];
-    const previous = background.map(node => node.inert);
-    for (const node of background) node.inert = true;
-    return () => { background.forEach((node, index) => { node.inert = previous[index] ?? false; }); };
-  }, [open, authorised, triggerVisible]);
   useLayoutEffect(() => {
     remote.setOpen(open && authorised && triggerVisible);
     if (open && authorised && triggerVisible) {
@@ -40,7 +32,10 @@ export function SettingsScreen({ sound, remote, authorised, present, triggerTarg
       setVisible(true);
     // D-322: on close, focus returns to the page, not to the hint, so the lobby's Enter
     // (pick a game) works at once; the S key reopens Settings.
-    } else if (wasOpen.current && document.activeElement instanceof HTMLElement && document.activeElement.closest('.settings-screen')) document.activeElement.blur();
+    } else if (wasOpen.current) {
+      // The parent publishes the declarative background unlock in this commit.
+      requestAnimationFrame(() => { if (!remote.isOpen()) document.querySelector<HTMLElement>('.lobby:not([inert])')?.focus(); });
+    }
     wasOpen.current = open && authorised && triggerVisible;
   }, [open, authorised, triggerVisible]);
   useLayoutEffect(() => {

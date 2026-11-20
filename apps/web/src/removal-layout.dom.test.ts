@@ -58,7 +58,8 @@ it('PLAT-011 scrolls eight touch-sized leader rows and fits the column confirmat
       const pick = await page.getByRole('button', {name:'Pick a game',exact:true}).boundingBox();
       const settings = await actions.boundingBox();
       expect(pick && settings && Math.abs(pick.y - settings.y) < 1 && pick.height >= 55 && settings.height >= 55).toBe(true);
-      expect(await page.locator('.incoming .phone-lobby-actions button').evaluateAll(nodes => nodes.every(el => {
+      expect(await page.locator('.phone-id button, .incoming .phone-lobby-actions button, .incoming .phone-message button, .incoming .phone-status h2, .incoming .phone-leader').evaluateAll(nodes => nodes.every(el => {
+        el.scrollIntoView({block:'nearest',inline:'nearest'});
         const r = el.getBoundingClientRect();
         for (let parent = el.parentElement; parent; parent = parent.parentElement) {
           const style = getComputedStyle(parent), box = parent.getBoundingClientRect();
@@ -123,8 +124,9 @@ it('PLAT-011 scrolls eight touch-sized leader rows and fits the column confirmat
       expect(await page.getByRole('button', {name:'Remove Fern',exact:true}).count()).toBe(0);
       const fits = () => page.locator('.phone-page, .phone-id, .phone-lobby, .phone-message, .phone-status, .phone-player-column, .phone-player-confirm, .phone-page button:not(.phone-players button):not([hidden]), .phone-status h2, .phone-status p').evaluateAll(nodes => nodes.flatMap(el => {
         if (el.closest('ol[aria-hidden="true"]')) return [];
+        el.scrollIntoView({block:'nearest',inline:'nearest'});
         const r = el.getBoundingClientRect();
-        return r.width > 0 && r.height > 0 && r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight && el.scrollWidth <= el.clientWidth + 1 && el.scrollHeight <= el.clientHeight + 1
+        return r.width > 0 && r.height > 0 && r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight && el.scrollWidth <= el.clientWidth + 1 && (getComputedStyle(el).overflowY === 'auto' || el.scrollHeight <= el.clientHeight + 1)
           ? [] : [el.getAttribute('class') ?? el.tagName];
       }));
       expect(await fits()).toEqual([]);

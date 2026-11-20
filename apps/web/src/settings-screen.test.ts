@@ -34,7 +34,6 @@ vi.mock('preact/hooks', () => {
     useLayoutEffect: (callback: () => undefined | (() => void), deps: unknown[]) => { effect(callback, deps, true); },
   };
 });
-let background: { inert: boolean }[];
 let storage: MemoryStorage;
 let remote: ReturnType<typeof settingsRemote>;
 let sound: Sound;
@@ -63,8 +62,8 @@ beforeEach(() => {
   hooks.slots = []; hooks.cursor = 0; hooks.pending = [];
   storage = new MemoryStorage();
   vi.stubGlobal('localStorage', storage);
-  background = [{ inert: false }, { inert: false }];
-  vi.stubGlobal('document', { querySelectorAll: () => background });
+  vi.stubGlobal('document', { querySelector: () => null });
+  vi.stubGlobal('requestAnimationFrame', () => 0);
   remote = settingsRemote();
   const levels = { music: 55, effects: 70 };
   sound = { play() { /* Silent fixture. */ }, getLevel: channel => levels[channel], setLevel: (channel, value) => { levels[channel] = value; } };
@@ -105,24 +104,15 @@ it('DATA-002/PLAT-006 keeps one subscription and uses current open, selection an
   expect(subscribe).toHaveBeenCalledTimes(1);
 });
 
-it('PLAT-006 makes lobby and RoomCode inert only while Settings is open', () => {
-  render(true); remote.command('open'); render(true);
-  expect(background.map(node => node.inert)).toEqual([true, true]);
-  remote.command('close'); render(true);
-  expect(background.map(node => node.inert)).toEqual([false, false]);
-});
-
-it('PLAT-006 resets remote and inert on picker departure, leader loss and unmount', () => {
+it('PLAT-006 resets remote on picker departure, leader loss and unmount', () => {
   render(true); remote.command('open'); render(true);
   expect(remote.isOpen()).toBe(true);
   render(true, false);
   expect(remote.isOpen()).toBe(false);
   render(true, false);
-  expect(background.map(node => node.inert)).toEqual([false, false]);
   render(true); remote.command('open'); render(true);
   render(false); expect(remote.isOpen()).toBe(false);
   render(true); remote.command('open'); render(true);
   for (const slot of hooks.slots) if (slot && typeof slot === 'object' && 'cleanup' in slot) (slot as EffectSlot).cleanup?.();
   expect(remote.isOpen()).toBe(false);
-  expect(background.map(node => node.inert)).toEqual([false, false]);
 });

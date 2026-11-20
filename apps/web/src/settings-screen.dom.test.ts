@@ -20,6 +20,7 @@ it('DATA-002 PERF-002 PLAT-006 gates leader controls, supports keyboard and prev
       const keyboard=hostKeyboard({state:()=>({phase:'lobby',teams:false,picker:'lobby'}),settingsOpen:()=>remote.isOpen(),settingsClose:()=>remote.command('close'),settings:()=>remote.command('open'), controls:()=>[...document.querySelectorAll('.settings-hint')],active:()=>document.activeElement,join:()=>document.body.dataset.joined='yes',leave:()=>document.body.dataset.left='yes',command:action=>document.body.dataset.command=action});
       window.addEventListener('keydown',keyboard.key);
 
+      const lobby=document.createElement('main'); lobby.className='lobby'; lobby.tabIndex=-1; document.body.append(lobby);
       const trigger=document.createElement('button'); trigger.className='settings-hint'; trigger.textContent='Settings'; document.body.append(trigger); trigger.onclick=()=>remote.command('open'); window.lead=(authorised,key=0,triggerVisible=true)=>{trigger.disabled=!authorised;trigger.hidden=!triggerVisible;render(<SettingsScreen key={key} triggerTarget={trigger} triggerVisible={triggerVisible} sound={audio.sound} remote={remote} authorised={authorised}/>,document.getElementById('app'));};
       window.measure=()=>localStorage.setItem('kaki.host-device.platform.settings',JSON.stringify({schemaVersion:2,data:{detailMode:'auto',music:55,effects:70,measurement:{mode:'lower',userAgentHash:hashHostUserAgent(navigator.userAgent),screen:{width:screen.width,height:screen.height,devicePixelRatio:devicePixelRatio},refreshRate:60}}}));
       window.lead(false);` : undefined,
@@ -82,7 +83,7 @@ it('DATA-002 PERF-002 PLAT-006 gates leader controls, supports keyboard and prev
           await page.keyboard.press('Escape');
           expect(await page.locator('body').getAttribute('data-command')).toBeNull();
           // D-322: focus returns to the page, so the lobby's Enter picks a game at once.
-          await expect.poll(() => page.evaluate(() => document.activeElement === document.body)).toBe(true);
+          await expect.poll(() => page.evaluate(() => document.activeElement === document.querySelector('.lobby'))).toBe(true);
         }
         await page.keyboard.press('j');
         expect(await page.locator('body').getAttribute('data-joined')).toBe('yes');
@@ -94,7 +95,7 @@ it('DATA-002 PERF-002 PLAT-006 gates leader controls, supports keyboard and prev
         await page.getByRole('button',{name:'Back to lobby'}).waitFor();
         await page.keyboard.press('Escape');
         // D-322: the hint is not a focus target; closing returns focus to the page.
-        await expect.poll(()=>page.evaluate(()=>document.activeElement===document.body)).toBe(true);
+        await expect.poll(()=>page.evaluate(()=>document.activeElement===document.querySelector('.lobby'))).toBe(true);
         await page.evaluate('delete document.body.dataset.joined');
         await page.evaluate('window.lead(true,1,false)');
         await expect.poll(()=>trigger.isHidden()).toBe(true);

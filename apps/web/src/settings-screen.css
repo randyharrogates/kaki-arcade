@@ -24,9 +24,6 @@
 .settings-preview p { color: var(--ka-panel-secondary); }
 .settings-preview p, .settings-meter { font-size: var(--ka-type-21); }
 
-/* The 55 px strip below the seats is outside the lobby grid's content box.
-   Absolute positioning leaves the chosen header, join panel and seat geometry intact. */
-
-.settings-hint { cursor: pointer; }
-.settings-hint[aria-disabled="true"] { pointer-events: none; }
-.settings-hint:focus-visible { outline: var(--ka-space-5) solid var(--ka-ink); outline-offset: var(--ka-space-5); }
+ .settings-hint { cursor: pointer; }
+.settings-hint[aria-disabled="true"] { pointer-events: none; color: var(--ka-secondary); }
+.settings-hint:hover { outline: var(--ka-panel-edge); }

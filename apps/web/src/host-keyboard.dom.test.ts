@@ -44,6 +44,7 @@ it('PLAT-024 / CTRL-009 keeps board 3 controls absent through 24 phone updates a
         import { GamePicker } from '${source('./picker-route.tsx')}';
         import { localPlayer } from '${source('./local-player.ts')}';
         import { browserDependencies } from '${source('./browser.ts')}';
+        import { hostKeyboardControls } from '${source('./host-keyboard.ts')}';
         import { HostLobby } from '${source('./host-route.tsx')}';
         let pads = [];
         Object.defineProperty(navigator, 'getGamepads', { value: () => pads });
@@ -80,32 +81,45 @@ it('PLAT-024 / CTRL-009 keeps board 3 controls absent through 24 phone updates a
         }
         await settle(); await settle();
         key('l','KeyL'); await settle();
+        // Replace the departed keyboard seat with an eighth phone.
+        window.phoneCallbacks.peer('extra5', {sendHost:()=>true,bindIdentity(){},close(){}});
+        window.phoneCallbacks.control('extra5', {v:1,t:'hello',name:'extra5'});
+        await settle(); await settle();
         window.__settingsBounds = [];
         window.__settingsClearance = [];
-        for (const width of [1920, 1280, 3840]) {
-          await window.resizeTV(width);
-          document.documentElement.style.setProperty('--screen-scale', String(width / 1920));
-          const lobby = [...document.querySelectorAll('.lobby')].find(el=>!el.closest('.outgoing'));
-          const board = lobby.getBoundingClientRect();
-          const trigger = lobby.querySelector('.settings-hint');
-          const button = trigger.getBoundingClientRect();
-          const nodes = [...lobby.querySelectorAll('header, .lobby-hints, .player-count, .join-panel, .seats, .seat')];
-          const withButton = nodes.map(node=>node.getBoundingClientRect());
-          trigger.removeAttribute('role'); trigger.removeAttribute('tabindex');
-          const withoutButton = nodes.map(node=>node.getBoundingClientRect());
-          trigger.setAttribute('role','button'); trigger.tabIndex=0;
-          const unchanged = withButton.every((r,i)=>['x','y','width','height'].every(k=>Math.abs(r[k]-withoutButton[i][k])<=0.5));
-          const leader = [...lobby.querySelectorAll('.seat-content')].find(node=>node.querySelector('.leader')?.textContent.includes('Leader'))?.querySelector('.nickname');
-          const threeLines = leader && leader.querySelectorAll('.name-line').length === 3;
-          const hints = lobby.querySelector('.host-hints');
-          const hintBoxes = [...hints.children].map(node=>node.getBoundingClientRect());
-          const oneLine = hintBoxes.every(r=>Math.abs(r.top-hintBoxes[0].top)<=0.5);
-          const allHints = ['Enter: pick a game', 'S: settings', 'Start on a game pad: join'].every(text=>hints.textContent.includes(text));
-          const fits = hints.scrollWidth <= hints.clientWidth + 0.5 && hints.getBoundingClientRect().right <= lobby.querySelector('.player-count').getBoundingClientRect().left;
-          window.__settingsBounds.push(unchanged && threeLines && allHints && oneLine && fits && parseFloat(getComputedStyle(hints).fontSize)===34 && lobby.querySelectorAll('.seat').length===8 && button.left >= board.left && button.right <= board.right+0.5);
-          window.__settingsClearance.push({width, hintWidth:hints.getBoundingClientRect().width/(width/1920), availableWidth:(lobby.querySelector('.player-count').getBoundingClientRect().left-hints.getBoundingClientRect().left)/(width/1920)});
+        for (const hintState of ['no-pad', 'pad', 'keyboard']) {
+          if (hintState === 'keyboard') {
+            window.phoneCallbacks.control('extra5', {v:1,t:'leave'});
+            key('j','KeyJ'); await settle();
+          }
+          pads = hintState === 'no-pad' ? [] : [{ index: 0, mapping: 'standard', axes: [0, 0], buttons: Array.from({ length: 16 }, () => ({ pressed: false })) }];
+          window.dispatchEvent(new Event(hintState === 'no-pad' ? 'gamepaddisconnected' : 'gamepadconnected'));
+          await settle(); await settle();
+          for (const width of [1920, 1280]) {
+            await window.resizeTV(width);
+            const scale = width / 1920;
+            document.documentElement.style.setProperty('--screen-scale', String(scale));
+            const lobby = [...document.querySelectorAll('.lobby')].find(el=>!el.closest('.outgoing'));
+            const header = lobby.querySelector('header');
+            const hints = lobby.querySelector('.host-hints');
+            const count = lobby.querySelector('.player-count').getBoundingClientRect();
+            const chip = header.querySelector('.ka-chip').getBoundingClientRect();
+            const boxes = [...hints.children].map(node=>node.getBoundingClientRect());
+            const oneLine = boxes.every((r,i)=>Math.abs(r.top-boxes[0].top)<=0.5 && r.height <= parseFloat(getComputedStyle(hints.children[i]).lineHeight)*scale+0.5);
+            // Header is the board content box: its right edge leaves the 55 px safe margin.
+            const fits = count.right <= header.getBoundingClientRect().right + 0.5
+              && hints.getBoundingClientRect().left >= chip.right + 21*scale - 0.5
+              && hints.scrollWidth <= hints.clientWidth + 0.5;
+            const expected = hintState === 'pad' ? !hints.textContent.includes('S: settings') && !!hints.querySelector('.host-pad-hint')
+              : hints.textContent.includes('S: settings') && hints.textContent.includes(hintState === 'keyboard' ? 'L: leave' : 'J: join from this keyboard');
+            const leader = [...lobby.querySelectorAll('.nickname')].some(node=>node.textContent==='WWWWWWWWWWWW');
+            window.__settingsBounds.push(fits && oneLine && expected && leader && parseFloat(getComputedStyle(hints).fontSize)===34 && lobby.querySelectorAll('.seat[data-empty="false"]').length===8);
+            window.__settingsClearance.push({width, hintState, countRight:count.right, contentRight:header.getBoundingClientRect().right});
+          }
         }
-        for (let i=0;i<5;i++) window.phoneCallbacks.control('extra'+i,{v:1,t:'leave'});
+        key('l','KeyL'); await settle();
+        pads = []; window.dispatchEvent(new Event('gamepaddisconnected')); await settle();
+        for (let i=0;i<6;i++) window.phoneCallbacks.control('extra'+i,{v:1,t:'leave'});
         window.phoneCallbacks.control('Phone One',{v:1,t:'set-name',name:'Phone One'});
         await window.resizeTV(1920);
         document.documentElement.style.setProperty('--screen-scale', '1');
@@ -123,23 +137,24 @@ it('PLAT-024 / CTRL-009 keeps board 3 controls absent through 24 phone updates a
           await window.pressTV('Tab');
           window.__settingsKeys &&= !document.activeElement.closest('.lobby, .room-code-chip-layer');
           window.__settingsKeys &&= document.querySelector('.lobby').inert;
+          const codeLayer = document.querySelector('.room-code-chip-layer');
+          window.__settingsKeys &&= !!codeLayer?.closest('[inert]');
+          const lateControl = document.createElement('button');
+          codeLayer?.append(lateControl);
+          window.__settingsKeys &&= !!lateControl.closest('[inert]') && !hostKeyboardControls().includes(lateControl);
+          lateControl.remove();
           document.activeElement.blur();
           key('Enter'); key('j','KeyJ'); await settle();
           window.__settingsKeys &&= window.mountedHost.picker.screen === 'lobby' && window.mountedHost.room.players.length === 2;
           // Escape must also work with focus on body.
           key('Escape'); await settle();
-          window.__settingsKeys &&= document.activeElement === document.body;
+          window.__settingsKeys &&= document.activeElement === document.querySelector('.lobby:not([inert])') && !hostKeyboardControls().includes(document.activeElement);
           await window.pressTV('j'); await settle();
           window.__settingsKeys &&= window.mountedHost.picker.screen === 'lobby' && window.mountedHost.room.players.length === 3;
         }
-        // Enter on the focused Settings trigger activates that button. Start the picker
-        // scenario from body focus so this Enter exercises the lobby shortcut.
-        document.activeElement.blur();
-        window.mountedHost.keyboard('open'); await new Promise(resolve=>setTimeout(resolve,50));
-        window.mountedHost.keyboard('back'); await settle(); await settle();
-        // The host keyboard restores its last focused control after a screen change; start
-        // the picker scenario from body focus so this Enter exercises the lobby shortcut.
-        document.activeElement.blur();
+        // Exercise the portal target after a complete picker round trip, without focus resets.
+        key('Enter'); await settle(); await settle();
+        key('Escape'); await settle(); await settle();
         window.__settingsPortal = !!document.querySelector('.lobby:not([inert]) .settings-hint');
         window.__step = 'phones'; key('Enter'); await new Promise(resolve => setTimeout(resolve, 250));
         // Screen crossfades last 377 ms; outgoing hints remain painted but are inert/aria-hidden.

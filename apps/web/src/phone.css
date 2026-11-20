@@ -212,3 +212,7 @@
   .phone-page .phone-results-picker > .phone-teams-choice { padding: 0; }
   .phone-results-picker .phone-teams-state { display: flex; align-items: center; justify-content: center; }
 }
+
+/* Keep growing lobby copy reachable inside the bounded crossfade layer. */
+.phone-lobby[data-players="true"] > .phone-message { min-height: 0; max-height: 100%; overflow-y: auto; touch-action: pan-y; }
+ .phone-lobby[data-players="true"] > .phone-message > * { flex-shrink: 0; }
