@@ -1,3 +1,4 @@
+import { botInputs } from './bots';
 import { TUTORIAL_STEPS, tutorialStep } from './tutorial';
 import { HEADS, pickLayout, pickStep } from './cook-picker';
 import { controllerImages } from './controller-images';
@@ -80,6 +81,8 @@ export const tabaoRush: GameModule<TabaoState> = {
     if (state.tick >= end) return state.orderEvents?.length || state.serviceEvents?.length
       ? { ...state, orderEvents: [], serviceEvents: [] } : state;
     if (end !== state.endTick) state = { ...state, endTick: end };
+    const driven = botInputs(prepareStations(ensureOrders(state)), inputs);
+    state = driven.state; inputs = driven.inputs;
     const ready = ensureOrders({ ...state, serviceEvents: [], orderEvents: [] });
     const interacted = ageOrders(advanceStations(interactItems(prepareStations(ready), inputs)));
     const next = landItems({
@@ -90,14 +93,20 @@ export const tabaoRush: GameModule<TabaoState> = {
     return next.tick < next.endTick ? arriveOrders(next) : next;
   },
   join(state, player) {
-    if (state.players.some((entry) => entry.id === player.id) || state.players.length >= 8) {
+    const hadBots = state.players.some(p => p.bot);
+    // Free a simulation seat in every phase before admitting a phone.
+    if (!state.players.some(p => p.id === player.id)) {
+      const replaced = state.players.find(p => p.bot && p.seat === player.seat) ?? (state.players.length >= (state.teamSize ?? 8) ? state.players.findLast(p => p.bot) : undefined);
+      if (replaced) state = tabaoRush.leave(state, replaced.id);
+    }
+    if (state.players.some((entry) => entry.id === player.id) || state.players.filter(p => !p.bot).length >= 8) {
       return state;
     }
     const joined = participant(player, state.tick);
     const midGame = state.tick > 0 || (state.pickSteps ?? 0) > 0;
-    const players = [...state.players, { ...joined, joinedMidGame: midGame, spectating: state.phase === 'pick' ? false : state.phase === 'play' || joined.spectating }]
+    const players = [...state.players, { ...joined, joinedMidGame: midGame, spectating: state.phase === undefined ? joined.spectating : state.phase !== 'pick' && !(state.phase === 'tutorial' && !hadBots) }]
       .sort((a, b) => a.seat - b.seat);
-    const cooks = state.tick === 0 && !(state.phase === 'play' && (state.pickSteps ?? 0) > 0) ? [...state.cooks, spawn(state, player)] : state.cooks;
+    const cooks = (state.tick === 0 || (state.phase === 'tutorial' && !hadBots)) && (state.phase !== 'tutorial' || !hadBots) && !(state.phase === 'play' && (state.pickSteps ?? 0) > 0) ? [...state.cooks, spawn(state, player)] : state.cooks;
     const taken = new Set(state.picks?.map(p => p.head));
     const head = HEADS.findIndex((_, i) => !taken.has(i));
     return { ...state, players, cooks, ...(state.picks ? { picks: [...state.picks, { player: player.id, head, ready: false }], pickRevision: (state.pickRevision ?? 0) + (state.phase === 'pick' ? 1 : 0) } : {}) };
@@ -105,8 +114,10 @@ export const tabaoRush: GameModule<TabaoState> = {
   leave(state, id) {
     if (!state.players.some((entry) => entry.id === id)) return state;
     const dropped = dropLeaving(state, id);
+    const botPlans = Object.fromEntries(Object.entries(state.botPlans ?? {}).filter(([player]) => player !== id));
     return resizeOrders({
       ...dropped,
+      ...(state.botPlans ? { botPlans } : {}),
       ...(state.picks ? { picks: state.picks.filter(p => p.player !== id), pickRevision: (state.pickRevision ?? 0) + (state.phase === 'pick' ? 1 : 0) } : {}),
       players: state.players.filter((entry) => entry.id !== id),
       cooks: state.cooks.filter((cook) => cook.id !== id),
@@ -164,7 +175,7 @@ export const tabaoRush: GameModule<TabaoState> = {
     return {
       mode: 'coop', score,
       ...(state.phase !== 'tutorial' && state.players.length ? { extras: { stars: kitchens[0] ? stars(kitchens[0]) : 0 } } : {}),
-      players: state.players.map((player) => ({
+      players: state.players.filter(p => !p.bot).map((player) => ({
         id: player.id, place: 1, score, joinedMidGame: player.joinedMidGame,
       })),
     };

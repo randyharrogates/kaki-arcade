@@ -94,7 +94,8 @@ it('TR-055 TR-056 a joiner during the tutorial spawns in round one', () => {
   let state = step(begin(1));
   const joiner = makePlayers(2, false)[1]; if (!joiner) throw new Error('Joiner');
   state = tabaoRush.join(state, joiner);
-  expect(state.players.find(p => p.id === joiner.id)?.spectating).toBe(true);
+  expect(state.players.find(p => p.id === joiner.id)?.spectating).toBe(false);
+  expect(state.cooks.some(c => c.id === joiner.id)).toBe(true);
   const leader = state.players[0]?.id ?? '';
   state = step(state, createTick({ leader, actions: [{ player: leader, control: 'header-action', value: 'skip-tutorial', revision: tabaoRush.controllerLayout(state, leader).revision }] }));
   expect(state.phase).toBe('play');

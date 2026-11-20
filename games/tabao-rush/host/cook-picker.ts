@@ -15,7 +15,7 @@ export function createCookPicker(root: HTMLElement, portraits: ReadonlyMap<strin
   });
   screen.hidden = true;
   root.append(screen);
-  let key = '', visible = false;
+  let key = '', visible = false, headingCount = -1;
   return {
     update(view: View, width: number, height: number) {
       screen.style.transform = `translateX(-50%) scale(${String(Math.min(width/1920,height/1080))})`;
@@ -27,19 +27,23 @@ export function createCookPicker(root: HTMLElement, portraits: ReadonlyMap<strin
       visible = picking;
       const nextKey = JSON.stringify([view.picks,view.players]);
       if (key === nextKey) return; key = nextKey;
+      if (headingCount !== view.players.length) {
+        headingCount = view.players.length;
+        heading.textContent = `Pick your cook on your phone · ${String(headingCount)} cooks`;
+      }
       cells.forEach((cell,index) => {
         const pick = view.picks?.find(p => p.head === index);
         const player = view.players.find(p => p.id === pick?.player);
         cell.dataset.taken = String(Boolean(player));
         const tint = cell.querySelector<HTMLElement>('.tr-cook-apron');
         if (tint) { tint.hidden = !player; if (player) tint.style.backgroundColor = colourTokenVar(player.team === undefined ? player.colour : player.team === 0 ? 'team-red' : 'team-blue'); }
-        const badgeKey = JSON.stringify([player?.seat,player?.colour,pick?.ready]);
+        const badgeKey = JSON.stringify([player?.seat,player?.colour,player?.bot,pick?.ready]);
         if (cell.dataset.badgeKey === badgeKey) return;
         cell.dataset.badgeKey = badgeKey;
         cell.querySelector('.tr-cook-seat')?.remove();
         if (player) {
           const badge = document.createElement('span'); badge.className = 'tr-cook-seat'; badge.style.backgroundColor = colourTokenVar(player.colour);
-          badge.textContent = `${String(player.seat)}${pick?.ready ? ' ✓' : ''}`; badge.setAttribute('aria-label',`Seat ${String(player.seat)}${pick?.ready ? ', Ready' : ''}`); cell.append(badge);
+          badge.textContent = `${player.bot ? 'Bot ' : ''}${String(player.seat)}${pick?.ready ? ' ✓' : ''}`; badge.setAttribute('aria-label',`${player.bot ? 'Bot' : 'Seat'} ${String(player.seat)}${pick?.ready ? ', Ready' : ''}`); cell.append(badge);
           if (!reducedMotion()) {
             badge.animate([{ opacity: 0 }, { opacity: 1 }], { duration: duration.fast, easing: easing.out, iterations: 1, fill: 'none' });
           }

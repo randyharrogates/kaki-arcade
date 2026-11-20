@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import type { Frame } from './assets';
 import { expect, it } from 'vitest';
-import { cueLayout, drawCue, hasCue, intersects, levelBox, rejectionBox, placeCue, markerBand, markerPosition, cuePulse } from './station-cue';
+import { botMarkerBox, cueLayout, drawCue, hasCue, intersects, levelBox, rejectionBox, placeCue, markerBand, markerPosition, cuePulse } from './station-cue';
 import { THEMES } from '../../../packages/ui/src/themes';
 import { PLAYER_COLOURS } from '../../../packages/ui/src/colour';
 import { duration, PULSE_SCALE } from '../../../packages/ui/src/motion-tokens';
@@ -122,6 +122,14 @@ it('sweeps every reachable cook against both pulse sizes with head socket cleara
       if(!legal)continue;
       const mx=projectX(x,level.width),feet=projectY(y,level.height),normal=feet-116.5,my=markerPosition(normal,band);
       if(my>feet+head||Math.abs(markerPosition(normal+1,band)-my)>1)throw new Error('Head/continuity');
+      if(xi%50===0&&yi%50===0){
+        const obstacles=cues.map(({worldCue:{plaque:p,bar:b}})=>{
+          const cx=b.x+b.width/2,cy=(p.y+b.y+b.height)/2;
+          return {x:cx-b.width*PULSE_SCALE/2,y:cy-(b.y+b.height-p.y)*PULSE_SCALE/2,width:b.width*PULSE_SCALE,height:(b.y+b.height-p.y)*PULSE_SCALE};
+        });
+        const pill={x:0,y:0,width:0,height:0};botMarkerBox(pill,mx,my,obstacles,obstacles.length);
+        for(const obstacle of obstacles)expect(intersects(pill,obstacle)).toBe(false);
+      }
       for(const scale of [1,PULSE_SCALE])for(const {worldCue:{plaque:p,bar:b}} of cues){
         const cx=b.x+b.width/2,cy=(p.y+b.y+b.height)/2;
         for(const box of [p,{x:b.x+2,y:b.y+3,width:b.width-4,height:b.height-6}]){
@@ -180,4 +188,17 @@ it('retains marker geometry and numeral size (TR-061)',()=>{
   expect(MARKER_OUTER_RADIUS).toBe(MARKER_RADIUS+MARKER_LINE_WIDTH/2);
   expect(MARKER_LINE_WIDTH).toBeGreaterThanOrEqual(3);
   expect(MARKER_NUMERAL_SIZE).toBe(34);
+});
+
+it('TR-053 keeps eight crowded bot pills clear of each other and maximum-pulse cues',()=>{
+  for(const scale of [1,PULSE_SCALE]){
+    const cue={x:800,y:100,width:89*scale,height:55*scale};
+    const boxes:Box[]=[cue];
+    for(let i=0;i<8;i++){
+      const box={x:0,y:0,width:0,height:0};botMarkerBox(box,850+i*5,180+i*5,boxes,boxes.length);
+      expect(box.width).toBe(108);expect(box.height).toBe(42);
+      for(const other of boxes)expect(intersects(box,other)).toBe(false);
+      boxes.push(box);
+    }
+  }
 });
