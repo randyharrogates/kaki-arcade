@@ -2,6 +2,10 @@
 
 Newest first. One entry per closed slice, naming the requirement IDs.
 
+## 2026-11-20 — T-19: first Ready on the cook picker
+- CTRL-006: the leader's first Ready tap was dropped because the phone showed game controls while the host was still preparing; controls now appear only once the room is playing, so every press lands first time. T-09's picture gate is kept.
+- Merged without its own UAT (D-318): the T-10 press counts in the batch must show every phone's first Ready landing.
+
 ## 2026-11-20 — T-10b: Wok Kaki tutorial polish
 - TR-055: the target ring hugs its stations with the corner radius and an 8 px outset, reads on counter tiles (light core, ink edge), and pulses at most 4 px; one outline surrounds the three chop boards and clears their labels; tutorial labels sit 13 px in; every step row lines up; the leader hint is 34 px (D-311).
 - The card tokens have their own file, so the cards job no longer depends on all the themes.
