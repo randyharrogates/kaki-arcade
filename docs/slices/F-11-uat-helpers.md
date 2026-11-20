@@ -1,6 +1,6 @@
 # F-11 — Shared UAT helpers
 
-Requirement: NFR-TEST. D-313. Round 5 addresses F-11.review3.md findings M1 and S1–S4.
+Requirement: NFR-TEST. D-313. Shared UAT helpers, through six rounds and five reviews (F-11.review1–5).
 
 Shared helpers cover bounded paused-host-clock polling, phone toggle acknowledgement,
 caller-labelled Ready sequences, room/phone storage resets, animation settling and exactly
