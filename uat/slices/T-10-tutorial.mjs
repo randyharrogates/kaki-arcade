@@ -50,19 +50,8 @@ export default async function tutorial(h) {
     await h.host.locator('[data-game="tabao-rush"][data-focused="true"]').waitFor();
     await leader.getByRole('button', { name: 'Select', exact: true }).click();
     await leader.getByRole('button', { name: 'Start', exact: true }).click();
-    // Retry until the phone acknowledges Ready (as in T-08).
     const tutorialUp = h.host.locator('.tr-tutorial[data-step="1"]:not([hidden])');
-    for (const [index, phone] of phones.entries()) {
-      const ready = phone.getByRole('button', { name: 'Ready', exact: true });
-      await ready.waitFor({ timeout: 30000 });
-      let attempts = 0;
-      for (; attempts < 5 && !await tutorialUp.isVisible() && await ready.getAttribute('aria-pressed', { timeout: 2000 }).catch(() => 'true') !== 'true'; attempts++) {
-        await ready.click();
-        await phone.locator('button[aria-pressed="true"]', { hasText: 'Ready' }).waitFor({ timeout: 2000 }).catch(() => undefined);
-      }
-      assert.ok((attempts > 0 && await tutorialUp.isVisible()) || await phone.locator('button[aria-pressed="true"]', { hasText: 'Ready' }).count() > 0,
-        `Phone ${String(index + 1)} never acknowledged Ready after ${String(attempts)} presses on the first pick`);
-    }
+    await h.readyAll(phones);
     await tutorialUp.waitFor();
   }
   /** @param {number} step */
@@ -135,32 +124,17 @@ export default async function tutorial(h) {
   await h.step('After a completed real round the same room has no tutorial', async () => {
     await leader.getByRole('button', { name: 'Play again', exact: true }).waitFor({ timeout: 240000 });
     await leader.getByRole('button', { name: 'Play again', exact: true }).click();
-    // Keep the retry; report the phone and actual press count if Ready is never acknowledged.
     const pickerGone = h.host.locator('.tr-cook-picker[hidden]');
-    for (const [index, phone] of phones.entries()) {
-      const ready = phone.getByRole('button', { name: 'Ready', exact: true });
-      await ready.waitFor({ timeout: 30000 });
-      let attempts = 0;
-      // Judge each phone by its own button: the previous screen's hidden picker can already match pickerGone.
-      for (; attempts < 5 && await ready.getAttribute('aria-pressed', { timeout: 2000 }).catch(() => 'true') !== 'true'; attempts++) {
-        await ready.click();
-        await phone.locator('button[aria-pressed="true"]', { hasText: 'Ready' }).waitFor({ timeout: 2000 }).catch(() => undefined);
-      }
-      assert.ok(await phone.locator('button[aria-pressed="true"]', { hasText: 'Ready' }).count() > 0 || await ready.count() === 0,
-        `Phone ${String(index + 1)} never acknowledged Ready after ${String(attempts)} presses after Play again`);
-    }
+    await h.readyAll(phones);
     await pickerGone.waitFor({ state: 'attached' });
     assert.equal((await view(h.host)).phase, 'play'); assert.equal(await leader.getByRole('button', { name: 'Skip tutorial', exact: true }).count(), 0); await h.shot('tv-second-round-no-tutorial');
   }, 260000);
   await h.step('New room with reduced motion and leader skip at step two', async () => {
-    // A genuinely new room: the host's reopen snapshot lives in sessionStorage, so clear it or /host reopens the same room (PLAT-009).
-    const oldCode = h.code;
-    await h.host.goto(h.origin); await h.host.evaluate(() => { sessionStorage.clear(); localStorage.removeItem('kaki.host-reconnect.v1'); }); await h.createRoom();
-    assert.notEqual(h.code, oldCode, 'The TV opened a new room');
+    await h.newRoom();
     for (const [index, phone] of phones.entries()) {
       await phone.emulateMedia({ reducedMotion: 'reduce' });
       // A new group: forget the old room's seat and device, then join the new code.
-      await phone.evaluate(() => { localStorage.clear(); sessionStorage.clear(); });
+      await h.resetPhone(phone);
       await h.openJoin(phone, `Cook ${String(index + 1)}`); await phone.getByRole('button', { name: 'Join', exact: true }).click(); await h.waitSeated(phone, `Cook ${String(index + 1)}`);
     }
     await h.host.emulateMedia({ reducedMotion: 'reduce' }); await start(); await moveLesson(true);

@@ -31,21 +31,8 @@ export default async function phonePolish(h) {
   const leader = required(phones[0], 'leader phone'), winner = required(phones[1], 'winner phone');
   /** @param {string} name */
   const click = name => leader.getByRole('button',{name,exact:true}).click();
-  /** @param {() => Promise<boolean>} predicate @param {string} label */
-  async function until(predicate,label) {
-    for (let i=0;i<100;i++) {
-      if (await predicate()) return;
-      await h.host.clock.runFor(100); await leader.waitForTimeout(30);
-    }
-    assert.fail(`Timed out: ${label}`);
-  }
   /** @param {import('playwright').Page} phone */
   const panel = phone => phone.locator('.ka-private-panel:not(.ka-private-ghost)');
-  /** Wait on the real animation timeline: the host fake clock cannot finish Web Animations.
-   * @param {import('playwright').Page} phone */
-  const settle = phone => phone.evaluate(async () => {
-    await Promise.all(document.getAnimations().map(animation => animation.finished.catch(() => undefined)));
-  });
   /** @param {Public} totals @param {Public['players'][number]} player @param {boolean} teams */
   function placing(totals,player,teams) {
     const scores = teams ? totals.teamScores : totals.players.map(p=>p.score);
@@ -89,17 +76,17 @@ export default async function phonePolish(h) {
       await h.host.locator('.rz-question').waitFor();
       await h.host.clock.pauseAt(await h.host.evaluate(() => Date.now())+50);
       for (let round=1;round<=10;round++) await h.step(`${mode} question ${String(round)}`,async () => {
-        await until(async () => { const v=await view(); return v.round === round && v.phase === 'question'; },'question');
+        await h.until(async () => { const v=await view(); return v.round === round && v.phase === 'question'; }, { label: 'question', timeoutMs: 10000 });
         const current = await view(), q = current.question; assert.ok(q);
         const right = answers[q.prompt], wrong = q.options.find(option => option !== right);
         assert.ok(right && wrong);
         if (round === 1) {
           await leader.getByRole('button',{name:wrong,exact:true}).click();
           // The TV clock is paused: advance it until the host applies the wrong answer (as R-15 does).
-          await until(async () => await panel(leader).getByText('Locked out',{exact:true}).count() > 0,'lock-out');
+          await h.until(async () => await panel(leader).getByText('Locked out',{exact:true}).count() > 0, { label: 'lock-out', timeoutMs: 10000 });
           assert.ok((await panel(leader).innerText()).includes(`Your answer: ${wrong}`));
           assert.equal(await panel(leader).locator('.ka-layout-title > span').filter({hasText:'Locked out'}).evaluate(node => node.getAnimations().length),0,'Locked out has no animations');
-          await settle(leader);
+          await h.settleAnimations(leader);
           await h.shot(`${mode}-locked-out`,leader);
           // Stop the pulse at its first frame as soon as it is created.
           await winner.evaluate(() => {
@@ -124,14 +111,14 @@ export default async function phonePolish(h) {
           assert.ok(opponent >= 0);
           await required(phones[opponent],'opposite-team phone').getByRole('button',{name:right,exact:true}).click();
         } else await click('Skip');
-        await until(async () => (await view()).phase === 'reveal','reveal');
+        await h.until(async () => (await view()).phase === 'reveal', { label: 'reveal', timeoutMs: 10000 });
         if (round === 1) {
           await panel(leader).getByText('Wrong',{exact:true}).waitFor();
           await panel(winner).getByText('Right',{exact:true}).waitFor();
           assert.equal(await panel(winner).locator('.ka-layout-title > span').filter({hasText:'Right'}).evaluate(node => node.getAnimations().filter(animation =>
             animation.effect instanceof KeyframeEffect && animation.effect.getKeyframes().some(frame => String(frame.transform).includes('1.05'))).length),1,'Right has one success pulse');
           assert.equal(await panel(leader).locator('.ka-layout-title > span').filter({hasText:'Wrong'}).evaluate(node => node.getAnimations().length),0,'Wrong has no pulse');
-          await settle(leader);
+          await h.settleAnimations(leader);
           await h.shot(`${mode}-wrong`,leader); await h.shot(`${mode}-right`,winner,undefined,false);
           await h.frameStrip(`${mode}-right-pulse`,winner,{frames:6,everyMs:0,checkFrame:async index => {
             await winner.evaluate(index => {
@@ -142,14 +129,14 @@ export default async function phonePolish(h) {
             },index);
           }});
           await winner.evaluate(() => { for (const animation of document.getAnimations()) animation.finish(); });
-          await settle(winner);
+          await h.settleAnimations(winner);
         }
-        await until(async () => (await view()).phase !== 'reveal','after reveal');
+        await h.until(async () => (await view()).phase !== 'reveal', { label: 'after reveal', timeoutMs: 10000 });
         if (round === 5) {
           assert.equal((await view()).phase,'scoreboard');
           const next = leader.getByRole('button',{name:'Continue',exact:true}); await next.waitFor();
           assert.equal(await next.locator('svg').count(),0);
-          await settle(leader);
+          await h.settleAnimations(leader);
           await h.shot(`${mode}-continue`,leader);
           const totals = await view();
           for (const [i,phone] of phones.entries()) {
@@ -157,7 +144,7 @@ export default async function phonePolish(h) {
             const expected = placing(totals,player,teams);
             await panel(phone).getByText(expected,{exact:true}).waitFor();
             if (teams) await panel(phone).getByText(`${player.team === 0 ? 'Red' : 'Blue'} team`,{exact:true}).waitFor();
-            await settle(phone);
+            await h.settleAnimations(phone);
             await h.shot(`${mode}-place-phone${String(i+1)}`,phone);
           }
           if (teams) assert.equal(totals.teamScores[0],totals.teamScores[1],'Teams tie for =1st');
@@ -165,22 +152,22 @@ export default async function phonePolish(h) {
           await click('Continue');
         }
       });
-      await until(async () => (await view()).phase === 'over','results');
+      await h.until(async () => (await view()).phase === 'over', { label: 'results', timeoutMs: 10000 });
       // The final standings show each phone's place; the leader's Continue then ends the match (as in R-06).
       const finalContinue = leader.getByRole('button',{name:'Continue',exact:true});
-      await until(async () => await finalContinue.isVisible(),'final Continue');
+      await h.until(async () => await finalContinue.isVisible(), { label: 'final Continue', timeoutMs: 10000 });
       const totals = await view();
       if (teams) assert.equal(totals.teamScores[0],totals.teamScores[1],'Final teams tie for =1st');
       await finalContinue.click();
       // The TV clock is paused: advance it until the results controls reach the leader's phone.
-      await until(async () => await leader.getByRole('button',{name:'Back to game picker',exact:true}).isVisible(),'final controls');
+      await h.until(async () => await leader.getByRole('button',{name:'Back to game picker',exact:true}).isVisible(), { label: 'final controls', timeoutMs: 10000 });
       for (const [i,phone] of phones.entries()) {
         const player = required(totals.players[i],'final player');
         const results = phone.locator('.phone-results');
         await results.getByRole('heading',{name:'Results',exact:true}).waitFor();
         await results.getByText(`Place ${placing(totals,player,teams)}`,{exact:true}).waitFor();
         await results.getByText(`Score ${String(player.score)}`,{exact:true}).waitFor();
-        await settle(phone);
+        await h.settleAnimations(phone);
         await h.shot(`${mode}-final-place-phone${String(i+1)}`,phone);
       }
     }

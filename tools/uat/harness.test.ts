@@ -5,7 +5,7 @@ import { EventEmitter } from 'node:events';
 import { mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { it, expect } from 'vitest';
+import { it, expect, vi } from 'vitest';
 import type { Browser, Page } from 'playwright';
 import { Harness } from './harness.js';
 
@@ -198,6 +198,7 @@ it('records unsettled shots, fails their step, and permits explicit opt-in (NFR-
   const network = { stopSignal: () => Promise.resolve(), startSignal: () => Promise.resolve(), resetSignal: () => Promise.resolve() };
   try {
     const h = new Harness(browser, '', folder, 'F-07', 1, network); await h.init();
+    vi.spyOn(h, 'settleAnimations').mockResolvedValue(true);
     await expect(h.step('unsettled still', async () => { await h.shot('moving'); })).rejects.toThrow('unsettled after 3000 ms');
     expect(await h.shot('allowed', h.host, undefined, true, true)).toMatchObject({ unsettled: true });
     const run = JSON.parse(await readFile(join(folder, 'run.json'), 'utf8')) as { shotStates: { unsettled: boolean }[] };

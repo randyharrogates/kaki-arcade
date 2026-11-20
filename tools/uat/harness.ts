@@ -5,10 +5,12 @@ import { join } from 'node:path';
 import { performance } from 'node:perf_hooks';
 import { setTimeout as delay } from 'node:timers/promises';
 import { devices } from 'playwright';
-import type { Browser, Page, BrowserContext } from 'playwright';
+import type { Browser, Page, BrowserContext, Locator } from 'playwright';
 import { deadline, errorMessage, evidenceName, hostPresets, phonePresets, matchesError, reportSkeleton, safeName } from './core.js';
 import type { ErrorRecord } from './core.js';
 import { thumbs } from './thumb.js';
+import { trackClock, until, settleAnimations } from './helpers.js';
+import type { UntilOptions } from './helpers.js';
 
 export class Harness {
   host!: Page;
@@ -65,6 +67,7 @@ export class Harness {
   }
   private observe(page: Page, label: string) {
     this.boundEvaluations(page);
+    if ('clock' in page) trackClock(page);
     page.setDefaultTimeout(15000); page.setDefaultNavigationTimeout(30000); this.labels.set(page, label);
     const record = (kind: ErrorRecord['kind'], text: string, url = '') => {
       const favicon404 = kind === 'console' && url === new URL('/favicon.ico', this.origin).href &&
@@ -118,6 +121,45 @@ export class Harness {
       return this.code;
     });
   }
+  until<T>(predicate: () => T | Promise<T>, options: UntilOptions) { return until(this.host, predicate, options); }
+  async pressUntilPressed(phone: Page, locatorOrName: Locator | string) {
+    const button = typeof locatorOrName === 'string' ? phone.getByRole('button', { name: locatorOrName, exact: true }) : locatorOrName;
+    const label = `Dropped taps: ${this.labels.get(phone) ?? 'phone'} ${String(locatorOrName)} must acknowledge aria-pressed="true" on its own button`;
+    await this.until(() => button.isVisible(), { label, page: phone, timeoutMs: 30000 });
+    let tries = 0;
+    await this.until(async () => {
+      if (await button.count() === 1 && await button.getAttribute('aria-pressed', { timeout: 500 }) === 'true') return true;
+      if (tries >= 5) throw new Error(`${label}; no acknowledgement after 5 presses`);
+      if (await button.count() === 1 && await button.isVisible()) { await button.click({ timeout: 1000 }); tries++; }
+      // Observe acknowledgement frequently before retrying, including the last press.
+      try {
+        await this.until(async () => await button.count() === 1 && await button.getAttribute('aria-pressed', { timeout: 500 }) === 'true', { label, page: phone, stepMs: 100, timeoutMs: 2000 });
+        return true;
+      } catch (error) { if (!(error instanceof Error) || !error.message.includes('phase wait timed out')) throw error; }
+      return false;
+    }, { label, page: phone, timeoutMs: 15000 });
+  }
+  async readyAll(phones: readonly Page[]) {
+    for (const phone of phones) await this.pressUntilPressed(phone, 'Ready');
+  }
+  async newRoom() {
+    const previous = this.code;
+    await this.host.goto(this.origin);
+    await this.host.evaluate(() => { sessionStorage.clear(); localStorage.clear(); });
+    const code = await this.createRoom();
+    if (code === previous) throw new Error('Host reload restored the same room: clear kaki.host-reconnect.v1 in sessionStorage before creating a new room');
+    return code;
+  }
+  async resetPhone(phone: Page) {
+    await phone.goto(this.origin);
+    await phone.evaluate(() => { sessionStorage.clear(); localStorage.clear(); });
+  }
+  async settleAnimations(page: Page = this.host, timeoutMs = 3000) { return settleAnimations(page, timeoutMs); }
+  async one(locator: Locator, { label, timeoutMs = 15000 }: { label: string; timeoutMs?: number }) {
+    const visible = locator.filter({ visible: true });
+    await this.until(async () => await visible.count() === 1, { label: `Crossfade duplicate elements: ${label} (expected exactly one visible match)`, timeoutMs });
+    return visible;
+  }
   async newPhone(preset: keyof typeof phonePresets = 'landscape') {
     // Allow one overflow phone for the room-full test, also in an isolated context.
     if (this.phones.length >= this.maxPhones + 1) throw new Error('Phone context limit reached');
@@ -163,18 +205,7 @@ export class Harness {
   readonly shotStates: { file: string; unsettled: boolean }[] = [];
   async shot(name: string, target: Page = this.host, clip?: { x: number; y: number; width: number; height: number }, settle = true, allowUnsettled = false) {
     // A still is taken once the page's transitions have ended, so it shows the state its name claims; strips pass settle = false.
-    const unsettled = settle ? await deadline(target.evaluate(async () => {
-      // A transition starts a frame or two after the change that causes it, so look again until two looks in a row find nothing running.
-      const frame = () => new Promise(resolve => requestAnimationFrame(resolve));
-      const end = performance.now() + 3000; let quiet = 0;
-      while (quiet < 2 && performance.now() < end) {
-        await frame(); await frame();
-        const running = document.getAnimations().filter(a => a.playState === 'running' || a.pending);
-        if (running.length === 0) quiet += 1;
-        else { quiet = 0; await Promise.race([Promise.all(running.map(a => a.finished.catch(() => undefined))), new Promise(resolve => setTimeout(resolve, Math.max(0, end - performance.now())))]); }
-      }
-      return quiet < 2;
-    }), 5000, 'Settling before a screenshot') : false;
+    const unsettled = settle ? await this.settleAnimations(target) : false;
     const viewport = target.viewportSize(); if (viewport) this.viewports.add(`${String(viewport.width)}×${String(viewport.height)}`);
     // Preserve lossless 4K reference captures; compact the remaining evidence for git.
     const lossless = !clip && viewport?.width === hostPresets['4K'].width;

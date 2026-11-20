@@ -1,0 +1,60 @@
+/// <reference lib="dom" />
+import { performance } from 'node:perf_hooks';
+import { setTimeout as delay } from 'node:timers/promises';
+import type { Page } from 'playwright';
+import { deadline } from './core.js';
+
+const clocks = new WeakMap<Page['clock'], { installed: boolean; paused: boolean }>();
+/** Track public clock calls without relying on Playwright internals. Context pages share a clock. */
+export function trackClock(page: Page) {
+  const clock = page.clock;
+  if (clocks.has(clock)) return;
+  const state = { installed: false, paused: false }; clocks.set(clock, state);
+  const install = clock.install.bind(clock), pauseAt = clock.pauseAt.bind(clock), resume = clock.resume.bind(clock);
+  clock.install = async options => { await install(options); state.installed = true; };
+  clock.pauseAt = async time => { await pauseAt(time); state.installed = true; state.paused = true; };
+  clock.resume = async () => { await resume(); state.paused = false; };
+}
+
+export interface UntilOptions { label: string; page?: Page; stepMs?: number; timeoutMs: number }
+/** timeoutMs bounds both real elapsed time and simulated advancement. Predicate errors propagate. */
+export async function until<T>(host: Page, predicate: () => T | Promise<T>, { label, page = host, stepMs = 100, timeoutMs }: UntilOptions): Promise<T> {
+  if (!Number.isFinite(stepMs) || stepMs <= 0 || !Number.isFinite(timeoutMs) || timeoutMs <= 0) throw new Error('until requires positive finite stepMs and timeoutMs');
+  const start = performance.now(); let simulated = 0; let last: T | undefined;
+  const failure = () => `${label}: paused TV clock / phase wait timed out; real ${String(Math.round(performance.now() - start))} ms, simulated ${String(simulated)} ms; last predicate value: ${String(last)} (${page === host ? 'host' : 'phone'})`;
+  for (;;) {
+    const remaining = timeoutMs - (performance.now() - start);
+    if (remaining <= 0) throw new Error(failure());
+    const bounded = async <R>(action: Promise<R>, budget: number): Promise<R> => {
+      const name = failure();
+      try { return await deadline(action, budget, name); }
+      catch (error) {
+        if (error instanceof Error && error.message === `${name} timed out after ${String(budget)} ms`) throw new Error(failure(), { cause: error });
+        throw error;
+      }
+    };
+    last = await bounded(Promise.resolve().then(predicate), remaining);
+    if (last) return last;
+    if (simulated >= timeoutMs) throw new Error(failure());
+    const step = Math.min(stepMs, timeoutMs - simulated, Math.max(1, timeoutMs - (performance.now() - start)));
+    const clock = clocks.get(host.clock);
+    if (clock?.installed && clock.paused) {
+      await bounded(host.clock.runFor(step), Math.max(1, timeoutMs - (performance.now() - start)));
+      simulated += step;
+      // Yield to phone/network work; never use a potentially paused page timer.
+      await delay(0);
+    } else { await delay(step); }
+  }
+}
+
+/** Node timers keep this bounded even when the page's fake clock is paused. Returns true if unsettled. */
+export async function settleAnimations(page: Page, timeoutMs = 3000): Promise<boolean> {
+  const start = performance.now(); let quiet = 0;
+  while (performance.now() - start < timeoutMs) {
+    const running = await deadline(page.evaluate(() => document.getAnimations().some(a => a.playState !== 'finished' && a.playState !== 'idle' || a.pending)), Math.max(1, timeoutMs - (performance.now() - start)), 'Web Animations real-time settling').catch(() => true);
+    quiet = running ? 0 : quiet + 1;
+    if (quiet >= 2) return false;
+    await delay(Math.min(25, Math.max(0, timeoutMs - (performance.now() - start))));
+  }
+  return true;
+}

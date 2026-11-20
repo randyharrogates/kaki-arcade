@@ -96,3 +96,27 @@ Claude run the checklist below on real hardware and record results in `STATUS.md
 Each UAT script names the requirement IDs it exercises in its header. `tools/trace_check.py`
 verifies `done` rows against their listed evidence paths; it does not read script headers or
 establish visual acceptance.
+
+## Helpers
+
+New slice scripts use the typed `Harness` helpers instead of copying polling, Ready retries,
+room resets or animation waits:
+
+- `h.until(predicate, { label, page = h.host, stepMs = 100, timeoutMs })` advances an installed,
+  paused host clock between polls; otherwise it waits in real time. The budget bounds both real
+  and simulated time. Timeouts name the phase and report both times and the last value. Choose
+  a budget that covers the whole phase; predicates should make quick observations.
+- `h.pressUntilPressed(phone, locatorOrName)` retries a dropped toggle tap at most five times,
+  requiring that phone's own button to report `aria-pressed="true"`.
+- `h.readyAll(phones)` applies that acknowledgement check to each phone's Ready button.
+- `h.newRoom()` clears both host stores before `createRoom`, checks the code changed and returns
+  it. Reload alone restores `kaki.host-reconnect.v1` from sessionStorage.
+- `h.resetPhone(phone)` clears both phone stores; call it before `openJoin` for the new room.
+- `h.settleAnimations(page = h.host, timeoutMs = 3000)` waits on real time for Web Animations,
+  returning `true` if unfinished. `h.shot` calls it by default and records/fails unsettled stills;
+  pass its fourth argument as `false` only for intentional animation captures.
+- `h.one(locator, { label, timeoutMs = 15000 })` waits for exactly one visible match during a
+  crossfade and returns a locator filtered to visible elements. Prefer specific text selectors.
+
+Boolean data attributes can be absent: use `:not([data-reveal])`, rather than
+`[data-reveal="false"]`. A page-wide `[hidden]` match never proves a phone acknowledged a tap.
