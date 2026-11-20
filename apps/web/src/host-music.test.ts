@@ -106,9 +106,10 @@ for (const stalled of ['fetch', 'track fetch', 'decode'] as const) it(`PLAT-036 
   const f = fixture();
   const warning = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
   let settle = () => { /* Resolve the stalled attempt below. */ };
+  let stalledSignal: AbortSignal | undefined;
   const fetchTrack = f.fetch.getMockImplementation();
   if (stalled === 'track fetch' && fetchTrack) f.fetch.mockImplementationOnce(fetchTrack);
-  if (stalled !== 'decode') f.fetch.mockImplementationOnce(() => new Promise(resolve => { settle = () => { resolve({ ok: true, arrayBuffer: () => Promise.resolve(new ArrayBuffer(1)) }); }; }));
+  if (stalled !== 'decode') f.fetch.mockImplementationOnce((_url: unknown, init?: { signal?: AbortSignal }) => new Promise(resolve => { stalledSignal = init?.signal; settle = () => { resolve({ ok: true, arrayBuffer: () => Promise.resolve(new ArrayBuffer(1)) }); }; }));
   else f.decode.mockImplementationOnce(() => new Promise(resolve => { settle = () => { resolve({ duration: 32 }); }; }));
   let callbacks: DialCallbacks | undefined;
   const host = createHost({
@@ -127,8 +128,11 @@ for (const stalled of ['fetch', 'track fetch', 'decode'] as const) it(`PLAT-036 
     }
     await vi.advanceTimersByTimeAsync(MUSIC_PRELOAD_TIMEOUT_MS - 1);
     expect(host.room.phase).not.toBe('playing');
+    if (stalled === 'track fetch') expect(stalledSignal?.aborted).toBe(false);
     await vi.advanceTimersByTimeAsync(1);
     expect(host.room.phase).toBe('playing');
+    // Nothing loads during play: the stalled track download is cancelled at the limit.
+    if (stalled === 'track fetch') expect(stalledSignal?.aborted).toBe(true);
     expect(warning).toHaveBeenCalledTimes(1);
     f.audio.selectMusic('B'); f.audio.start();
     settle(); await vi.advanceTimersByTimeAsync(0);

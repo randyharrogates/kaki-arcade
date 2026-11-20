@@ -90,6 +90,8 @@ export function hostSound(target: Window = window) {
         let task = pending.get(id);
         if (!task) {
           let expired = false;
+          // Cancels a stalled track download at the time limit, so nothing keeps loading into play.
+          const abort = new AbortController();
           const isExpired = () => expired;
           let timer: ReturnType<typeof setTimeout>;
           const loading = Promise.resolve().then(async () => {
@@ -106,7 +108,7 @@ export function hostSound(target: Window = window) {
                   if (isExpired()) return;
                   const entry = entries?.[type];
                   if (!entry || !(entry.frames > 0) || !(entry.rate > 0)) throw new Error('Music track timing missing');
-                  const responseAudio = await fetch(new URL(entry.file, manifestURL));
+                  const responseAudio = await fetch(new URL(entry.file, manifestURL), { signal: abort.signal });
                   if (isExpired()) return;
                   if (!responseAudio.ok) throw new Error('Music track unavailable');
                   const data = await responseAudio.arrayBuffer();
@@ -124,6 +126,7 @@ export function hostSound(target: Window = window) {
           task = Promise.race([loading, new Promise<void>(resolve => {
             timer = setTimeout(() => {
               expired = true;
+              abort.abort();
               pending.delete(id);
               manifestTask = undefined;
               fault(id, new Error(`Music preload timed out after ${String(MUSIC_PRELOAD_TIMEOUT_MS)} ms`));
