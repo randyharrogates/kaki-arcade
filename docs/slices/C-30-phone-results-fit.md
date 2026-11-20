@@ -296,3 +296,12 @@ subprocess deadline; all passed within the limit.
 - `pnpm exec tsc -b tsconfig.build.json`: passed, including the modified DOM test's types.
 - `pnpm exec eslint apps/web/src/phone-page-height.dom.test.ts apps/web/src/phone.css docs/slices/C-30-phone-results-fit.md --max-warnings 0 --no-warn-ignored`: passed. CSS and Markdown are outside ESLint's configured scope; design lint covers CSS.
 - `pnpm lint:design`: passed, **588 files scanned**.
+
+### Integrator, after round 6 (2026-11-20)
+
+- Proof run with `$S/adhoc-test.sh apps/web/src/phone-page-height.dom.test.ts`, the branch route backed up and restored:
+  - with main's `phone-route.tsx`: **fails** at "rejoin → rotate → lobby": `expected { height: 375, inlineHeight: '375px' } to deeply equal { height: 844, inlineHeight: '844px' }`;
+  - with the branch's: **passes** (1/1).
+  - Logs: `uat/evidence/C-30-phone-results-fit/round6-proof/`.
+- Stills re-shot on the round 6 code (`node tools/design/c30-results-stills.mjs`): `667x375-watcher.png` and `932x430-watcher.png` show main's summary spacing for watchers again; leader stills are unchanged. Looked at by the integrator.
+- `c30-round3` (UAT at 41a82dfa) predates round 6; its watcher stills 16, 17, 33 and 34 show the earlier, tighter summary lines.
