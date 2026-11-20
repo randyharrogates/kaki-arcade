@@ -53,8 +53,10 @@ it('PLAT-011 scrolls eight touch-sized leader rows and fits the column confirmat
       }
       const actions = page.getByRole('button', {name:'Settings',exact:true});
       await actions.waitFor();
-      // Measure the settled layout, not a crossfade that still holds the old layer.
-      await page.waitForFunction(() => !document.querySelector('.phone-page > .overlap > .outgoing'));
+      // Measure the settled layout, not a crossfade that still holds the old layer. Let a crossfade
+      // the last update or resize starts begin first, then wait for every animation to finish.
+      await page.evaluate(() => new Promise(resolve => { requestAnimationFrame(() => { requestAnimationFrame(resolve); }); }));
+      await page.waitForFunction(() => !document.querySelector('.phone-page > .overlap > .outgoing') && document.getAnimations().every(a => a.playState !== 'running'));
       const pick = await page.getByRole('button', {name:'Pick a game',exact:true}).boundingBox();
       const settings = await actions.boundingBox();
       expect(pick && settings && Math.abs(pick.y - settings.y) < 1 && pick.height >= 55 && settings.height >= 55).toBe(true);
