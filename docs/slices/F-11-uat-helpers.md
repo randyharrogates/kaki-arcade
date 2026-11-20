@@ -43,8 +43,8 @@ Earlier runs (T-10 rounds 11 to 14, R-19 rounds 1 to 4) are superseded by these.
 
 - T-10's "After a completed real round" step plays a 3:30 round in real time and can pass its 260 s
   limit on a loaded machine. Stepping the paused clock through that round is left for T-10b.
-- `abort()` (`tools/uat/harness.ts:59-60`) records only the innermost active step. Accepted: the
-  failure shots and notes of outer steps are still taken when each one unwinds.
+- `abort()` (`tools/uat/harness.ts:59-60`) records only the innermost active step. Accepted: after an
+  abort only the innermost active step is recorded, and the runner's save captures the error.
 - Failure shots are taken only in the outermost step, so an outer action that catches a nested step's
   failure and carries on gets none; no script does this.
 
@@ -61,7 +61,7 @@ Earlier runs (T-10 rounds 11 to 14, R-19 rounds 1 to 4) are superseded by these.
 
 Checks run one at a time with VITEST_MAX_WORKERS=2; each limited to 15 minutes:
 
-- `pnpm exec vitest run tools/uat`: 5 files, 69 tests passed.
+- `pnpm exec vitest run tools/uat`: 5 files, 72 tests passed.
 - `pnpm exec tsc -b tsconfig.build.json`: passed.
 - ESLint on changed TypeScript and JavaScript files: passed.
 - `node --check uat/slices/T-10-tutorial.mjs`: passed.
