@@ -97,9 +97,8 @@
       "kitchen": "coop"
     },
     {
-      "kind": "crate",
-      "ingredient": "kopi",
-      "id": "crate-3",
+      "kind": "chop",
+      "id": "chop-3",
       "tile": 4,
       "facing": 2,
       "kitchen": "coop"
