@@ -282,7 +282,8 @@ it('RZ-016 places teams by team totals and marks free-for-all ties', () => {
       expect(privateView({...state,phase},player.info.id)?.blocks).toEqual([
         {kind:'stat',label:'Place',value:i === 2 ? '1st' : '2nd'},
         {kind:'text',tone:'body',text:i === 2 ? 'Blue team' : 'Red team'},
-        {kind:'stat',label:'Score',value:player.score},
+        {kind:'stat',label:'Team score',value:i === 2 ? 200 : 100},
+        {kind:'text',tone:'note',text:`Your points ${String(player.score)}`},
       ]);
     }
   }
@@ -307,4 +308,43 @@ it('RZ-016 gives a teamless player No team and no individual place', () => {
       {kind:'stat',label:'Score',value:0},
     ]);
   }
+});
+
+
+describe.each(['scoreboard', 'over'] as const)('RZ-016 / PLAT-022 %s score revisions', phase => {
+  it('redraws team totals and own points even when placing stays the same', () => {
+    const initial = twin({ ...options, players: 3 }).match.state;
+    const state: State = { ...initial, phase, teams: true, teamScores: [100, 200],
+      players: initial.players.map((p, i) => ({ ...p, score: i === 0 ? 100 : 0,
+        info: { ...p.info, team: i === 2 ? 1 : 0 } })),
+    };
+    for (const player of state.players.slice(0, 2)) {
+      const view = privateView(state, player.info.id);
+      expect(view?.blocks).toContainEqual({ kind: 'stat', label: 'Team score', value: 100 });
+      expect(view?.blocks).toContainEqual({ kind: 'text', tone: 'note', text: `Your points ${String(player.score)}` });
+      const changed = privateView({ ...state, teamScores: [150, 200] }, player.info.id);
+      expect(changed?.blocks[0]).toEqual(view?.blocks[0]);
+      expect(changed?.revision).not.toBe(view?.revision);
+      const ownPoints = { ...state, players: state.players.map(p => p === player ? { ...p, score: p.score + 50 } : p) };
+      expect(privateView(ownPoints, player.info.id)?.revision).not.toBe(view?.revision);
+      expect(privateView({ ...state, tick: state.tick + 1 }, player.info.id)).toEqual(view);
+    }
+    for (const player of state.players) {
+      expect(privateView({ ...state, teamScores: [100, 100] }, player.info.id)?.blocks[0])
+        .toEqual({ kind: 'stat', label: 'Place', value: '=1st' });
+    }
+  });
+  it.each([false, true])('redraws own score for solo or No team (teams=%s)', teams => {
+    const initial = twin({ ...options, players: 1 }).match.state;
+    const state = { ...initial, phase, teams };
+    const id = state.players[0]?.info.id ?? '';
+    const view = privateView(state, id);
+    expect(view?.blocks).toEqual([
+      ...(teams ? [{ kind: 'text', tone: 'body', text: 'No team' }] : [{ kind: 'stat', label: 'Place', value: '1st' }]),
+      { kind: 'stat', label: 'Score', value: 0 },
+    ]);
+    const changed = privateView({ ...state, players: state.players.map(p => ({ ...p, score: 100 })) }, id);
+    expect(changed?.blocks).toContainEqual({ kind: 'stat', label: 'Score', value: 100 });
+    expect(changed?.revision).not.toBe(view?.revision);
+  });
 });

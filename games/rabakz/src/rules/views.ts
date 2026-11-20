@@ -1,4 +1,5 @@
 import type { ControllerLayout, FaceButton, PrivateView, Results } from '@kaki/platform';
+import { hashState } from '@kaki/sim-core';
 import { finalRound, question } from './model';
 import type { State } from './model';
 import { teamAwards } from './flow';
@@ -48,11 +49,15 @@ function playerView(state: State, id: string): PrivateView | null {
     const suffix = place % 100 >= 11 && place % 100 <= 13 ? 'th' :
       ({ 1: 'st', 2: 'nd', 3: 'rd' } as Record<number, string>)[place % 10] ?? 'th';
     const placing = `${tied ? '=' : ''}${String(place)}${suffix}`;
-    return { ...header, revision: revision * 100 + place * 2 + Number(tied), blocks: [
+    const blocks: PrivateView['blocks'] = [
       ...(!state.teams || teamPlace ? [{ kind: 'stat' as const, label: 'Place', value: placing }] : []),
       ...(state.teams ? [text(teamPlace ? `${team === 0 ? 'Red' : 'Blue'} team` : 'No team', 'body')] : []),
-      { kind: 'stat', label: 'Score', value: player.score },
-    ] };
+      { kind: 'stat', label: teamPlace ? 'Team score' : 'Score', value: score },
+      ...(teamPlace ? [text(`Your points ${String(player.score)}`)] : []),
+    ];
+    // Include every displayed value, even when a score changes without a new place.
+    // Thirteen hex digits keep the content fingerprint within a safe integer.
+    return { ...header, revision: Number.parseInt(hashState({ header, blocks, revision }).slice(0, 13), 16), blocks };
   }
   if (revealed) return { ...header, revision, blocks: [
     text(lastPick === undefined ? (player.skipped ? 'Skipped' : 'No answer') : lastPick === question(state).correct ? 'Right' : 'Wrong', 'title'),
