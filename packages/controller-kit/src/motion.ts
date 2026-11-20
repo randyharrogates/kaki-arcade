@@ -25,12 +25,12 @@ export interface MotionSource {
   schedule(callback: () => void, ms: number): unknown;
   cancel(timer: unknown): void;
 }
-let pageGranted = false, pageDenied = false;
+const pageGranted = { tilt:false, shake:false }, pageDenied = { tilt:false, shake:false };
 export function browserMotion(kind: 'tilt' | 'shake'): MotionSource {
   const host = window as unknown as Record<string, { requestPermission?: () => Promise<string> } | undefined>;
   const sensor = host[kind === 'tilt' ? 'DeviceOrientationEvent' : 'DeviceMotionEvent'];
   const rotation = window as unknown as { orientation?: number; screen: { orientation?: { angle:number } } };
-  return { events: window, page: document, available: !!sensor, permission: pageGranted ? undefined : sensor?.requestPermission?.bind(sensor),
+  return { events: window, page: document, available: !!sensor, permission: pageGranted[kind] ? undefined : sensor?.requestPermission?.bind(sensor),
     angle: () => rotation.screen.orientation?.angle ?? rotation.orientation ?? 0, now: () => performance.now(),
     schedule: (callback, ms) => setTimeout(callback, ms), cancel: timer => { clearTimeout(timer as ReturnType<typeof setTimeout>); } };
 }
@@ -43,7 +43,7 @@ export function motionInput(kind: 'tilt' | 'shake', source: MotionSource, state:
   const detect = shakeDetector();
   const type = kind === 'tilt' ? 'deviceorientation' : 'devicemotion';
   let lastEvent = 0;
-  let status: MotionState = pageDenied ? 'off' : permission ? 'prompt' : 'waiting';
+  let status: MotionState = pageDenied[kind] ? 'off' : permission ? 'prompt' : 'waiting';
   const report = (next: MotionState) => { if (status !== next) { status = next; state(next); } };
   const stop = () => {
     generation++; source.cancel(timer); source.cancel(pulse);
@@ -51,7 +51,7 @@ export function motionInput(kind: 'tilt' | 'shake', source: MotionSource, state:
     beta = undefined; gx = undefined; release();
   };
   const off = () => { stop(); report('off'); };
-  const decline = () => { pageDenied = true; off(); };
+  const decline = () => { pageDenied[kind] = true; off(); };
   const watch = () => { if (source.now() - lastEvent >= 1500) off(); else timer = source.schedule(watch, 1500); };
   const event = (raw: Event) => {
     if (kind === 'tilt') {
@@ -77,19 +77,20 @@ export function motionInput(kind: 'tilt' | 'shake', source: MotionSource, state:
     report('active'); lastEvent = source.now();
   };
   const start = () => {
-    if (!alive || source.page.hidden || listening || pageDenied) return;
+    if (!alive || source.page.hidden || pageDenied[kind]) { off(); return; }
+    if (listening) return;
     if (!source.available) { off(); return; }
     report('waiting'); listening = true; source.events.addEventListener(type, event); lastEvent = source.now(); timer = source.schedule(watch, 1500);
   };
   const enable = () => {
     const current = ++generation;
     if (!permission) { start(); return; }
-    try { void permission().then(result => { if (alive && current === generation) { if (result === 'granted') { permission = undefined; pageGranted = true; start(); } else decline(); } }, () => { if (alive && current === generation) decline(); }); }
+    try { void permission().then(result => { if (alive && current === generation) { if (result === 'granted') { permission = undefined; pageGranted[kind] = true; start(); } else decline(); } }, () => { if (alive && current === generation) decline(); }); }
     catch { decline(); }
   };
-  const hidden = () => { if (source.page.hidden) off(); else if (pageDenied) off(); else if (!permission) start(); else report(source.available ? 'prompt' : 'off'); };
+  const hidden = () => { if (source.page.hidden) off(); else if (pageDenied[kind]) off(); else if (!permission) start(); else report(source.available ? 'prompt' : 'off'); };
   source.page.addEventListener('visibilitychange', hidden); source.events.addEventListener('pagehide', off);
   state(status);
-  if (pageDenied || source.page.hidden || !source.available) off(); else if (!permission) start();
+  if (pageDenied[kind] || source.page.hidden || !source.available) off(); else if (!permission) start();
   return { enable, decline, stop() { alive = false; stop(); source.page.removeEventListener('visibilitychange', hidden); source.events.removeEventListener('pagehide', off); } };
 }

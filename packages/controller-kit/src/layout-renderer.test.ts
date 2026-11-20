@@ -512,3 +512,23 @@ it('CTRL-002 CTRL-003 single-option Lock in emits once across selection crossfad
     if (typeof cleanup === 'function') cleanup();
   } finally { if (typeof dispose === 'function') dispose(); }
 });
+
+it('D-328 counts the motion row when fitting every placed box at 844×340', () => {
+  const tree = LayoutEngine({ layout:{ revision:1, controls:[{ kind:'tilt', id:'tilt' }, { kind:'stick', id:'move' }, { kind:'button', id:'a', button:'face-bottom', label:'Act' }, { kind:'button', id:'b', button:'face-top', label:'Back' }] }, area:{ width:844, height:340 }, viewport:{ width:844, height:390 }, onOutput:vi.fn() });
+  const style = (tree.props as unknown as { style:Record<string,string> }).style;
+  const scale = Number(style.transform?.match(/scale\(([^)]+)\)/)?.[1] ?? 1);
+  const parts = children(tree).filter(node => (node.props as Record<string,unknown>)['data-part']);
+  expect(parts.length).toBeGreaterThan(0);
+  for (const part of parts) {
+    const box = (part.props as unknown as { style:Record<string,string> }).style;
+    expect((parseFloat(box.top ?? '0') + parseFloat(box.height ?? '0')) * scale).toBeLessThanOrEqual(340);
+    // Scaling uses the top-centre origin, leaving equal horizontal insets.
+    const left = (844 - 844 * scale) / 2 + parseFloat(box.left ?? '0') * scale;
+    expect(left).toBeGreaterThanOrEqual(0);
+    expect(left + parseFloat(box.width ?? '0') * scale).toBeLessThanOrEqual(844);
+  }
+});
+it('CTRL-002 reserves no motion row for another audience', () => {
+  const tree = engine({ revision:1, controls:[{ kind:'tilt', id:'tilt', audience:'leader' }, { kind:'button', id:'a', button:'face-bottom', label:'Act' }] });
+  expect(children(tree).some(node => typeof node.type === 'function' && node.type.name === 'MotionParts')).toBe(false);
+});

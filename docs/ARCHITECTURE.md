@@ -127,8 +127,9 @@ viewport change, never per frame. A screen without a provider gets the compact f
 apps/web holds no game's selectors or events for this.
 
 Grid cells may declare `image` (an id in `controllerImages`, with a required accessible
-`label`) and `badge: { colour: ColourToken; text: string; tick?: boolean }` (at most two
-characters). Pictures fill the cell with contain sizing and a 5 px inset; until decoded,
+`label`) and `badge: { colour: ColourToken; text: string; label?: string; tick?: boolean }` (`text` at most two
+characters; the optional `label`, at most 34 characters, is used only as the badge's accessible
+name, replacing the default "Seat <text>", for example "Bot 2"). Pictures fill the cell with contain sizing and a 5 px inset; until decoded,
 the label remains visible. A declared companion picture named `<id>-mask` is an optional
 alpha mask for tinting with the cell's existing `colour`; the mask uses the same source
 box as the base image and multiplies only those pixels, retaining their shading. Badges are 34 px with a 3 px edge. Existing `disabled` cells

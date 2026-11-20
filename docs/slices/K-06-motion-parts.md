@@ -136,8 +136,8 @@ physical shake sensitivity, Android without a prompt, and screen lock/wake.
   Removed the unused recentre method; first-sample centring remains.
 - Restored original platform diagnostics from `3b42dacf~1`; retained the single tilt
   fallback diagnostic. Badge data gains only an optional accessible `label`; absent labels
-  retain “Seat N”. Cook-picker supplies “Bot N” for players named Bot N. This checkout had
-  no existing `Bot ` string or bot marker in the game/player model; human badge data is unchanged.
+  retain “Seat N”. Cook-picker supplies “Bot N” from `player.bot`; a human named “Bot N” keeps the human
+  badge accessible name.
 
 ### Requests for K-07 and batch UAT
 
@@ -167,3 +167,43 @@ Checks ran serially with a 900-second timeout per invocation and the requested e
 Stopped on the requested cap; diagnostics remain restored. No further byte-saving edits,
 commits, installs or network access. Round 3 is not ready for acceptance against its cap.
 Logs: `/private/tmp/k06-r3-{tests,tsc,eslint,design,build}.log`.
+
+## Round 4 — CTRL-007, CTRL-002, D-328
+
+- Permission grants and refusals are remembered separately for tilt and shake. A blocked
+  start reports off. Split-result tests cover both resolution orders, then hide/return:
+  granted tilt stays active and refused shake stays off, with no prompt state remaining.
+- Fit scaling includes the status row in required height. The non-DOM 844×340 regression
+  checks every placed stick/button box against both area bounds after scaling.
+- Only motion parts visible to this phone reserve/render the row. Unknown and waiting
+  sources say “starting…”; only a valid sensor event permits “on”. The row uses the
+  placement margin on both sides.
+- “Not now” uses the kit's pressable class. After either action removes the step, the
+  renderer focuses the first placed control, making a stick/swipe focusable if needed.
+  Non-DOM tests cover both action callbacks and the handoff after prompt dismissal;
+  rendered focus and overlap remain for batch UAT.
+- Corrected the round-3 badge explanation: bot labels come from `player.bot`.
+- Item 3 remains the integrator's architecture-document update at merge.
+
+### Close-out and requests
+
+No DOM/browser tests, network access, installs or commits. Integrator to review and run
+real-phone and rendered UAT, including split permission outcomes and focus after both actions.
+
+### Round 4 checks
+
+Checks ran one at a time with a 900-second timeout, `VITEST_MAX_WORKERS=2` and
+`PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false`:
+
+- Vitest: 75 files passed; 1,425 tests passed, one existing skip. Requested controller-kit,
+  platform, phone and cook-picker scope; DOM and browser tests excluded.
+- `pnpm exec tsc -b tsconfig.build.json`: passed after correcting test-only VNode assertions.
+- ESLint on changed TypeScript files: passed with zero warnings.
+- Design lint: passed (657 files scanned).
+- `pnpm run build`: passed, including transfer budgets and asset verification.
+  PERF-020 controller: 173,488 B gzip / 300,000 B. Current PERF-022 shell calculation:
+  837,576 B gzip / 1,500,000 B. The build also reports the previous deploy-shell method
+  at 1,501,246 B gzip; this round specifies repository budgets, without the earlier custom cap.
+  Existing chunk-size and ineffective dynamic-import warnings remain.
+
+Logs: `/private/tmp/k06-r4-{tests,tsc,eslint,design,build}.log`.

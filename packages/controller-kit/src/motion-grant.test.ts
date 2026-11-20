@@ -10,7 +10,7 @@ it('CTRL-007 remembers a page grant across later mounts', async () => {
     const input = motionInput('tilt', source, vi.fn(), vi.fn(), vi.fn());
     input.enable(); await Promise.resolve(); input.stop();
     expect(browserMotion('tilt').permission).toBeUndefined();
-    expect(browserMotion('shake').permission).toBeUndefined();
+    expect(browserMotion('shake').permission).toBeTypeOf('function');
     expect(requestPermission).toHaveBeenCalledOnce();
   } finally { vi.unstubAllGlobals(); }
 });

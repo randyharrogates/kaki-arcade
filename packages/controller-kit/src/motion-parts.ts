@@ -8,7 +8,7 @@ import { bindSwipe } from './swipe';
 import type { Layout, LayoutOutput } from './layout-types';
 import { visibleParts } from './layout-types';
 /** One permission step for every visible motion input. */
-export function MotionParts({ layout, leader, output }: { layout: Layout; leader: boolean; output: (value: LayoutOutput) => void }) {
+export function MotionParts({ layout, leader, output, onReady }: { onReady?: () => void; layout: Layout; leader: boolean; output: (value: LayoutOutput) => void }) {
   const indicator = useRef<HTMLSpanElement>(null);
   const inputs = useRef<ReturnType<typeof motionInput>[]>([]);
   const [states, setStates] = useState<MotionState[]>([]);
@@ -33,10 +33,14 @@ export function MotionParts({ layout, leader, output }: { layout: Layout; leader
     return () => { controls.forEach(control => { control.stop(); }); };
   }, [parts.map(part => part.id + part.kind).join()]);
   const prompt = states.includes('prompt');
-  const note = parts.map((part, index) => (part.kind === 'tilt' ? 'Tilt' : 'Shake') + (states[index] === 'off' ? (part.kind === 'tilt' ? ' off. Use the buttons.' : ' off. Use the Shake button.') : ' on.')).join(' · ');
+  const dismissed = useRef(false);
+  useLayoutEffect(() => {
+    if (dismissed.current && !prompt) { dismissed.current = false; onReady?.(); }
+  }, [prompt]);
+  const note = parts.map((part, index) => (part.kind === 'tilt' ? 'Tilt' : 'Shake') + (states[index] === 'off' ? (part.kind === 'tilt' ? ' off. Use the buttons.' : ' off. Use the Shake button.') : states[index] === 'active' ? ' on.' : ' starting…')).join(' · ');
   return prompt ? h('div', { class: 'ka-motion-parts ka-layout-card' },
-      h('button', { class: 'ka-layout-target ka-pressable', type: 'button', onClick: () => { inputs.current.forEach(input => { input.enable(); }); } }, 'Tap to enable motion'),
-      h('button', { class: 'ka-layout-note', type: 'button', onClick: () => { inputs.current.forEach(input => { input.decline(); }); } }, 'Not now')) : h('span', { ref:indicator, class: 'ka-layout-note ka-motion-status', role: 'status' }, note);
+      h('button', { class: 'ka-layout-target ka-pressable', type: 'button', onClick: () => { dismissed.current = true; inputs.current.forEach(input => { input.enable(); }); } }, 'Tap to enable motion'),
+      h('button', { class: 'ka-layout-note ka-pressable', type: 'button', onClick: () => { dismissed.current = true; inputs.current.forEach(input => { input.decline(); }); } }, 'Not now')) : h('span', { ref:indicator, class: 'ka-layout-note ka-motion-status', role: 'status' }, note);
 }
 export function SwipePart({ label, choose }: { label: string; choose: (direction: string) => void }) {
   const root = useRef<HTMLDivElement>(null), latest = useRef(choose); latest.current = choose;
