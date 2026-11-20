@@ -1,3 +1,4 @@
+import { sharedHostSound } from './host-sound';
 import { prepareDetail } from './detail-preparation';
 import { hostCounts } from './counts';
 import { viewChannel } from './view-channel';
@@ -88,6 +89,7 @@ export function browserDependencies(baseUrl: string, transportFactory: typeof cr
   });
   return {
     clock,
+    music: track => { sharedHostSound().selectMusic(track); },
     session: {
       localPeer: (id, peer) => { links.peer(id, peer); },
       command: (action, id) => { session.command(action, id); },

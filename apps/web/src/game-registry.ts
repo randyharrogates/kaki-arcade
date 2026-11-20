@@ -1,7 +1,7 @@
 import { THEMES } from '@kaki/ui';
 import { createRng, nextFloat } from '@kaki/sim-core';
 import { settingsSchema, validateSettings } from '@kaki/platform';
-import type { GameModule, JsonValue, InitContext, SoundCue } from '@kaki/platform';
+import type { GameModule, GameMeta, JsonValue, InitContext, SoundCue } from '@kaki/platform';
 // The registry is the sole app-level knowledge of installed modules (PLAT-020).
 import { meta as tabaoRush } from '../../../games/tabao-rush/src/meta';
 import { meta as peekPoker } from '../../../games/peek-poker/src/meta';
@@ -9,7 +9,7 @@ import { meta as peekPoker } from '../../../games/peek-poker/src/meta';
 import { meta as rabakz } from '../../../games/rabakz/src/meta';
 import type { HostScreen } from './session-adapter';
 export const consoleE2eEnabled = import.meta.env.DEV && typeof location !== 'undefined' && new URLSearchParams(location.search).get('fixture') === 'console-e2e';
-export const gameMetas = consoleE2eEnabled ? [{ id: 'console-e2e', name: 'Console test', blurb: 'Development console integration fixture.', players: { min: 1, max: 8 }, teams: 'none' as const, coop: true, solo: true, localSeat: 'play' as const, midGameJoin: false }] : [tabaoRush, peekPoker, rabakz];
+export const gameMetas: readonly GameMeta[] = consoleE2eEnabled ? [{ id: 'console-e2e', name: 'Console test', blurb: 'Development console integration fixture.', players: { min: 1, max: 8 }, teams: 'none' as const, coop: true, solo: true, localSeat: 'play' as const, midGameJoin: false }] : [tabaoRush, peekPoker, rabakz];
 export { loadControllerImages } from './controller-image-declarations';
 const selectionChecks = new Map<string, (id: string, settings: JsonValue) => boolean>();
 /** Called only by the host start adapter; phones and the picker import metadata alone. */

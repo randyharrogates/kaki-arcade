@@ -1,3 +1,4 @@
+import { sharedHostSound } from './host-sound';
 import { readSaved } from './session-storage';
 export { saveSession } from './session-storage';
 import { defaultSettings, settingsSchema, validateSettings } from '@kaki/platform';
@@ -39,5 +40,6 @@ export async function prepareSession(game: LoadedGame, seed: number, teams = fal
 /** No installed module currently declares non-data assets. Fail closed until a resolver exists. */
 export async function loadSessionAssets(game: LoadedGame, state: unknown): Promise<void> {
   if (game.assets(state).length) throw new Error('No asset resolver registered');
+  await sharedHostSound().preloadMusic(['music-a-kopitiam', ...(game.meta.music ?? [])]);
   await document.fonts.ready;
 }

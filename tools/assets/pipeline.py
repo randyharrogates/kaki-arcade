@@ -22,6 +22,7 @@ except ImportError:
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]/'blender'))
 from levels import baked_body
+from music import pack_music, attach_music, check_music, music_bytes
 
 ROOT = Path(__file__).resolve().parents[2]
 # ART-PIPELINE.md §3: atlases no larger than 2048 × 2048 (not a PERF dimension row).
@@ -505,6 +506,7 @@ def pack(config, source, output):
             bakedBodies=[a['id'] for a in read_json(source_path(source, g['levelSource']))['stations'] if baked_body(a['kind'])],
             **{k: rounds[read_json(source_path(source, g['levelSource']))['id']][k] for k in ('stationAnchors', 'collisionMap')})
         for g in config['sets'] if g.get('type') == 'level-background'}
+    attach_music(manifest, pack_music(source, output))
     write_json(output / 'manifest.json', manifest)
     check(output / 'manifest.json')
     return manifest
@@ -514,6 +516,7 @@ def check(path):
     manifest = read_json(path)
     if manifest['version'] != 1 or not isinstance(manifest['atlases'], list):
         raise ValueError('Invalid manifest version/atlases')
+    check_music(manifest, Path(path).parent)
     atlases = manifest['atlases']
     ids = [a['id'] for a in atlases]
     if len(ids) != len(set(ids)):
@@ -591,6 +594,7 @@ def check(path):
         for detail in ('full', 'half'):
             amounts = total(chosen, detail)
             amounts['bytes'] += sum(f['bytes'] for f in group.get('files', []))
+            amounts['bytes'] += music_bytes(manifest, group)
             amounts['gpuBytes'] += file_gpu_bytes(Path(path).parent, group.get('files', []))
             if group['totals'][detail] != amounts:
                 raise ValueError(f'Round {name}: totals mismatch')
@@ -809,6 +813,7 @@ def main():
     mode.add_argument('--refresh-item-metadata', action='store_true')
     mode.add_argument('--migrate-items-stamp', metavar='COMMIT')
     mode.add_argument('--render', action='store_true')
+    mode.add_argument('--music', action='store_true', help='Render music and update an existing packed manifest only')
     parser.add_argument('--check', type=Path)
     parser.add_argument('--only')
     mode.add_argument('--check-stale', action='store_true')
@@ -821,6 +826,13 @@ def main():
     if args.check:
         check(args.check)
     else:
+        if args.music:
+            manifest_path = args.output / 'manifest.json'
+            manifest = read_json(manifest_path)
+            attach_music(manifest, pack_music(args.config.parent, args.output))
+            write_json(manifest_path, manifest)
+            check(manifest_path)
+            return 0
         config = render_config(args.config)
         if args.migrate_items_stamp:
             migrate_items_stamp(config, args.config.parent, args.migrate_items_stamp)

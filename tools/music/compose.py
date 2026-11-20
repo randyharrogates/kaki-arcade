@@ -143,12 +143,12 @@ def write_wav(path, pcm):
         output.writeframes(pcm)
 
 
-def compose(path):
+def compose(path, output=None):
     score = validate(json.loads(path.read_text()))
     if not re.fullmatch(r'[a-z0-9-]+', path.stem):
         raise ValueError('score filename must use lowercase letters, digits and hyphens')
     pcm = render(score)
-    output = ROOT / 'assets/dist/music'
+    output = output or ROOT / 'assets/dist/music'
     output.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix='kaki-music-') as temporary:
         wav = Path(temporary) / (path.stem + '.wav')
@@ -156,7 +156,7 @@ def compose(path):
         for suffix, codec in [('webm', 'libopus'), ('m4a', 'aac')]:
             target = output / (path.stem + '.' + suffix)
             subprocess.run(['ffmpeg', '-hide_banner', '-loglevel', 'error', '-y', '-i', str(wav), '-map_metadata', '-1', '-c:a', codec, '-b:a', '96k', str(target)], check=True, timeout=120)
-            print(f'{target.relative_to(ROOT)}: {target.stat().st_size} bytes; {len(pcm) / (RATE * 4):.6f} s', flush=True)
+            print(f'{target}: {target.stat().st_size} bytes; {len(pcm) / (RATE * 4):.6f} s', flush=True)
     return pcm
 
 

@@ -1,12 +1,25 @@
-import { createSoundEngine, soundLevels, SOUND_STORAGE_KEY } from '@kaki/platform';
+import { createMusicPlayer, createSoundEngine, soundLevels, SOUND_STORAGE_KEY } from '@kaki/platform';
 import type { Sound } from '@kaki/platform';
 import type { ObservableSound } from './sound-state';
 
 /** One engine per TV page, initialised synchronously in the first gesture. */
 export function hostSound(target: Window = window) {
   let disposed = false;
+  let activated = false;
   let context: AudioContext | undefined;
   let engine: Sound | undefined;
+  let player: ReturnType<typeof createMusicPlayer> | undefined;
+  let requested: string | undefined;
+  const pending = new Map<string, Promise<void>>();
+  const ensure = () => {
+    if (!context) {
+      context = new AudioContext();
+      context.addEventListener('statechange', update);
+      engine = createSoundEngine(context, { getItem: () => JSON.stringify(levels), setItem: (_key, value) => storage?.setItem(SOUND_STORAGE_KEY, value) });
+      if (requested) { player = createMusicPlayer(context, engine); player.select(requested); }
+    }
+    return context;
+  };
   let storage: Storage | undefined;
   try { storage = target.localStorage; } catch { /* Defaults remain available. */ }
   const levels = soundLevels(storage);
@@ -18,6 +31,8 @@ export function hostSound(target: Window = window) {
   };
   const update = () => {
     if (disposed) return;
+    player?.unlock(activated && context?.state === 'running');
+    if (import.meta.env.DEV) Reflect.set(target, '__kakiMusic', () => player?.state() ?? { track: null, requested: requested ?? null, unlocked: false });
     if (context?.state === 'running') remove();
     else {
       target.addEventListener('click', start, options);
@@ -26,12 +41,9 @@ export function hostSound(target: Window = window) {
     for (const listener of listeners) listener();
   };
   const start = () => {
+    activated = true;
     try {
-      if (!context) {
-        context = new AudioContext();
-        context.addEventListener('statechange', update);
-        engine = createSoundEngine(context, { getItem: () => JSON.stringify(levels), setItem: (_key, value) => storage?.setItem(SOUND_STORAGE_KEY, value) });
-      }
+      const context = ensure();
       if (context.state !== 'running' && context.state !== 'closed') void context.resume().then(update).catch(() => undefined);
       update();
     } catch { /* Audio unavailable: the TV remains playable. */ }
@@ -48,15 +60,46 @@ export function hostSound(target: Window = window) {
         levels[channel] = Math.max(0, Math.min(100, level));
         try { storage?.setItem(SOUND_STORAGE_KEY, JSON.stringify(levels)); } catch { /* Keep session levels. */ }
         engine?.setLevel(channel, levels[channel]);
+        if (channel === 'music') player?.levelChanged();
       },
     };
   return {
     sound,
+    selectMusic(id?: string) { requested = id; if (context && engine && id && !player) player = createMusicPlayer(context, engine); player?.select(id); player?.unlock(activated && context?.state === 'running'); },
+    pauseMusic(paused: boolean) { player?.pause(paused); },
+    async preloadMusic(ids: readonly string[]) {
+      await Promise.all(ids.map(id => {
+        let task = pending.get(id);
+        if (!task) {
+          task = (async () => {
+            try {
+              const audio = ensure();
+              if (!player && engine) player = createMusicPlayer(audio, engine);
+              player?.select(requested); player?.unlock(activated && audio.state === 'running');
+              const manifestURL = new URL('../../../assets/dist/manifest.json', import.meta.url);
+              const response = await fetch(manifestURL);
+              if (!response.ok) throw new Error('Music manifest unavailable');
+              const manifest = await response.json() as { music?: Record<string, Record<string, { file: string }>> };
+              const type = document.createElement('audio').canPlayType('audio/webm; codecs="opus"') ? 'webm' : 'm4a';
+              const entry = manifest.music?.[id]?.[type];
+              if (!entry) throw new Error('Music track missing');
+              const responseAudio = await fetch(new URL(entry.file, manifestURL));
+              if (!responseAudio.ok) throw new Error('Music track unavailable');
+              const buffer = await audio.decodeAudioData(await responseAudio.arrayBuffer());
+              if (!disposed) player?.supply(id, buffer);
+            } catch (error) { console.warn(`Music ${id} unavailable; continuing silently`, error); }
+          })();
+          pending.set(id, task);
+        }
+        return task;
+      }));
+    },
     start,
     dispose() {
       disposed = true;
       remove();
       listeners.clear();
+      player?.dispose();
       context?.removeEventListener('statechange', update);
       void context?.close().catch(() => undefined);
     },

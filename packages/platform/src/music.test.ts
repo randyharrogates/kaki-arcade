@@ -1,0 +1,35 @@
+import { expect, it, vi } from 'vitest';
+import { rotateMusic } from './sound';
+import { createHostSnapshotStore } from './reconnect/host-store';
+import { createRoom } from './room/room';
+import { musicFixture } from './music.fixture';
+it('PLAT-036 loops decoded buffers only after TV unlock and overlaps equal-power transitions', () => {
+  const f = musicFixture(); f.player.select('A'); expect(f.sources).toHaveLength(0);
+  f.player.unlock(true); expect(f.sources[0]?.loop).toBe(true); expect(f.sources[0]?.start).toHaveBeenCalledWith(10);
+  f.context.currentTime = 12; f.player.select('B');
+  expect(f.sources[1]?.start).toHaveBeenCalledWith(12);
+  expect(f.sources[0]?.stop).toHaveBeenCalledWith(13);
+  expect(f.gains[6]?.gain.setValueAtTime).toHaveBeenCalledWith(Math.fround(Math.SQRT1_2), 12.5);
+  f.player.select('B'); expect(f.sources).toHaveLength(2);
+});
+it('PLAT-036 Music zero stops playback, slider restores it, pause ducks without changing the saved level', () => {
+  const f = musicFixture(); f.player.unlock(true); f.player.select('A');
+  f.player.pause(true); expect(f.gains[4]?.gain.setTargetAtTime).toHaveBeenLastCalledWith(1 / 3, 10, 0.02);
+  f.player.pause(false); expect(f.gains[4]?.gain.setTargetAtTime).toHaveBeenLastCalledWith(1, 10, 0.02);
+  f.sound.setLevel('music', 0); f.player.levelChanged();
+  expect(f.player.state().track).toBeNull(); expect(f.sources[0]?.stop).toHaveBeenLastCalledWith(10);
+  f.sound.setLevel('music', 80); f.player.levelChanged();
+  expect(f.player.state().track).toBe('A'); expect(f.sound.getLevel('music')).toBe(80);
+  expect(f.gains[2]?.gain.setTargetAtTime).toHaveBeenLastCalledWith(0.8, 10, 0.02);
+});
+it('D-314 rotates in order per game and retains the next track through the room snapshot store', () => {
+  const game = { id: 'one', music: ['B', 'C'] };
+  let rotated = rotateMusic({}, game); expect(rotated.track).toBe('B');
+  let raw: string | null = null;
+  const store = createHostSnapshotStore({ clock: { now: () => 1000, schedule: vi.fn(), cancel: vi.fn() }, storage: { getItem: () => raw, setItem: (_key, value) => { raw = value; }, removeItem: vi.fn() }, validateSelection: () => true });
+  expect(store.write({ credentials: { code: 'ABCDEFGH', hostToken: 'a'.repeat(64) }, createdAt: 1000, room: createRoom(), scores: {}, results: [], selection: null, musicRotation: rotated.indices })).toBe(true);
+  const restored = store.read(); expect(restored).not.toBeNull();
+  rotated = rotateMusic(restored?.musicRotation ?? {}, game); expect(rotated.track).toBe('C');
+  expect(rotateMusic(rotated.indices, { ...game, id: 'two' }).track).toBe('B');
+  expect(rotateMusic(rotated.indices, game).track).toBe('B');
+});

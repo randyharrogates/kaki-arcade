@@ -1,3 +1,4 @@
+import { rotateMusic } from '@kaki/platform';
 import type { SessionStartOptions } from './session-adapter';
 import { firstInRoom } from './first-in-room';
 import { CLOSED_ROOM_REASON } from './team-setup';
@@ -32,6 +33,7 @@ export interface DialCallbacks {
   state(state: PairingState): void;
 }
 export interface HostDependencies {
+  music?: (track: string) => void;
   clock: ReconnectClock;
   storage: ReconnectStorage;
   mintToken(): string;
@@ -283,6 +285,9 @@ export function createHost(deps: HostDependencies, changed: (input: Omit<LobbyIn
         if (!stopped && loading === loadAttempt && picker.screen === 'starting' && roomAdapter?.room.phase === 'lobby') {
           const allowRunningJoin = deps.session?.allowsRunningJoin?.(teamsInUse) ?? ((gameMetas.find(meta => meta.id === gameId)?.midGameJoin ?? false) && !teamsInUse);
           runningAllowsJoin = allowRunningJoin;
+          const rotated = rotateMusic(snapshot?.musicRotation ?? {}, gameMetas.find(meta => meta.id === gameId) ?? { id: gameId });
+          if (snapshot) snapshot.musicRotation = rotated.indices;
+          deps.music?.(rotated.track ?? '');
           roomAdapter.host({ type: 'phase', phase: 'playing', allowRunningJoin });
         }
       }).catch(() => {
@@ -397,6 +402,7 @@ export function createHost(deps: HostDependencies, changed: (input: Omit<LobbyIn
           claimTimer = deps.clock.schedule(() => { rejoinNotice = null; publish(); }, 5000);
         },
         changed: room => {
+          if (room.phase !== 'playing' && room.phase !== 'paused') deps.music?.('music-a-kopitiam');
           if (snapshot) snapshot.scores = Object.fromEntries(Object.entries(snapshot.scores).filter(([id]) => room.players.some(p => id === `seat-${String(p.seat)}`)));
           if (!room.players.length) { savedTeams = null; teamNotices.clear(); teamSetup = null; teamRevision++; sendTeams(); }
           if (savedTeams && !confirmingTeams) savedTeams = { ...savedTeams, players: reconcileTeams(savedTeams.players, roomPlayers(playingRoom(room)), room.leader) };
