@@ -1,4 +1,4 @@
-# T-11 — Co-op levels, round 3
+# T-11 — Co-op levels, round 4
 
 Goal: eight distinct co-op kitchens with working twists, eight-cook plating capacity and the chosen kitchen on the TV.
 
@@ -8,7 +8,7 @@ The seven new kitchens have authored floor footprints, rather than rotated stati
 
 Lunch rush applies only to levels 1–2: the final minute halves the arrival interval, rounded up to an integer step. The TV catches a skipped publication across the boundary but suppresses a catch-up pop when first mounted after that boundary.
 
-Trolleys apply to levels 4, 6 and 8. The seed chooses an initial index in each level's fixed cyclic path. A warning uses the existing score-pop raster at two seconds; the first move is at five seconds, then every three seconds. A cook's collision footprint, floor item or reserved throw landing in the destination makes that move wait until the next cadence. Movement treats the occupied tile as a counter; the authored level stays immutable. The TV draws station-plating with the existing plaque raster labelled “Trolley”. The validator checks path floor, cardinal moves including wraparound, safe spawns, connected floor and station access at every occupied position. No final trolley artwork is supplied.
+Trolleys apply to levels 4, 6 and 8. The seed chooses an initial index in each level's fixed cyclic path. A warning uses the existing score-pop raster at two seconds; the first move is at five seconds, then every three seconds. A cook's collision footprint makes that move wait until a later cadence after the cook leaves. A floor item or reserved throw landing starts a two-second wait, then reverses the trolley along its four-tile loop. Movement treats the occupied tile as a counter; the authored level stays immutable. The TV draws station-plating with the existing plaque raster labelled “Trolley”. The validator checks path floor, cardinal moves including wraparound, safe spawns, connected floor without single-tile chokepoints and station access at every occupied position. No final trolley artwork is supplied.
 
 Levels 5–8 each have two plating counters. The legacy all-dish test kitchen also converts a spare plate rack to plating, preserving its collision footprint and ample plate stock. It remains outside progression; its source JSON has a parity assertion in the game suite.
 
@@ -21,11 +21,11 @@ Menus are cumulative in this order: chicken-rice, kopi-teh, char-kway-teow, sata
 | kopitiam-first-shift | kopitiam | 1 | lunch rush | original 11 × 6 perimeter, unchanged | 1 | No |
 | kopitiam-coffee-break | kopitiam | 2 | lunch rush | square island with circulation on both sides | 1 | No |
 | hawker-wok-line | hawker centre | 3 | pass counter | north/central pass clusters with alternate routes; plating south | 1 | No |
-| hawker-satay-supper | hawker centre | 4 | trolley | central 6 × 2 island; loops west/east and north/south | 1 | No |
+| hawker-satay-supper | hawker centre | 4 | trolley | staggered northern/western counters; southern trolley loop | 1 | No |
 | pasar-laksa-lane | pasar malam | 5 | pass counter | southern pass clusters with alternate routes | 2 | Yes |
-| pasar-rojak-night | pasar malam | 6 | trolley | two-wide western lane; central islands and northern trolley aisle | 2 | Yes |
+| pasar-rojak-night | pasar malam | 6 | trolley | western/southern counter clusters; central trolley loop | 2 | Yes |
 | zi-char-toast-shift | zi char | 7 | pass counter | northern pass clusters with alternate routes | 2 | Yes |
-| zi-char-full-house | zi char | 7 | trolley | staggered islands and central trolley route | 2 | Yes |
+| zi-char-full-house | zi char | 7 | trolley | southern/eastern counter clusters; northern trolley loop | 2 | Yes |
 
 ## TV and batch UAT hand-off
 
@@ -96,3 +96,51 @@ Logs: /private/tmp/t11-tests-pass.log, /private/tmp/t11-registry-final.log, /pri
  All checks run sequentially with a 1,200-second cap, VITEST_MAX_WORKERS=2 and PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false; no DOM/browser tests, network, installs, commits or Blender.
 
 Integrator/Randy notes retained: “Trolley coming” remains on the existing order-card pop slot. The plating-counter trolley body needs its own design board. Pass counters invite hand-over but do not force it; forcing it needs split kitchens (T-14/OQ-063). PERF-024 for levels without manifest rounds remains unassessed until A-06b; no GPU-byte budget claim or visual UAT claim is made here.
+
+
+## Round 4 — TR-050, TR-051
+
+Acceptance: removing the trolley tile and then any cook tile leaves all remaining floor connected at every path position; all eight layouts remain distinct by at least thirteen tiles; every dish remains servable; levels 1–2 stay byte-identical. Items and reserved throw landings trigger reversal after two seconds of continuous waiting; cooks keep the trolley waiting until they move. Baked backgrounds require matching station ids and tiles from their manifest station-anchor sidecar, fetched during preload. A missing or mismatched sidecar falls back to the generated kitchen. The screen caches that comparison per level id.
+
+The round 3 parked-trolley chokepoints have regression tests isolated from station placement. Levels 4, 6 and 8 are re-laid and their source JSON regenerated; no other level source changed. The level 4 path moves away from the east edge, where parking at 57/58 unavoidably leaves a single-link spur. Interior counter/island tiles (15 × 6, zero-based):
+
+- Level 4: [16,17,25,31,35,36,38,46,53,56,57,61]; trolley [49,50,65,64].
+- Level 6: [21,38,46,47,51,52,53,61,62,63,64,70,71]; trolley [40,41,56,55].
+- Level 8: [28,33,40,41,51,55,56,61,62,63,68]; trolley [20,21,36,35].
+
+All three trolleys now use four-tile loops: the previous backtracking paths could still strand a trolley at an endpoint when its only neighbour held a plate. A test puts a plate on the next tile from every starting position and confirms movement away after reversal. The trolley keeps its three-second movement cadence. Item-wait timing is deterministic simulation state; clearing the obstruction resets the wait and cooks suppress reversal. Regression tests cover a dropped plate, reserved landing, two-second boundary and indefinite cook waiting. The pool saturation test now expects the literal 3,147 slots, and the plaque loop uses `candidateLevel` to avoid shadowing.
+
+No DOM/browser tests or visual UAT are authorised this round. Integrator UAT should inspect the three re-laid kitchens and the reversal cue/body, then serve dishes from both plating counters.
+
+### Close-out
+
+All checks ran sequentially with VITEST_MAX_WORKERS=2, PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false and a 1,200-second cap per command:
+
+| Check | Result |
+|---|---|
+| Vitest games/tabao-rush, excluding *.dom.test.ts | PASS — 50 files, 592 tests, 304.25 s |
+| Final asset/trolley tests after lint-only test edits | PASS — 2 files, 19 tests |
+| pnpm exec tsc -b tsconfig.build.json | PASS |
+| ESLint on all 13 changed TypeScript files | PASS — zero warnings |
+| pnpm run lint:design | PASS — 651 files scanned |
+| node tools/assets/export_levels.mjs --check | PASS |
+| Independent topology, item and secondary-plating probes | PASS — 29 tests; all 25 secondary-plating dishes served |
+| git diff --check; levels 1–2 source diffs | PASS; empty source diffs |
+
+The independent topology probe finds no articulation points with any trolley parked, including FULL_KITCHEN. The minimum pairwise floor difference is 13. The secondary-plating probe uses a stash counter outside the trolley loop: its original first-counter stash could ask the sampled routing fixture to enter the currently occupied trolley tile while the cook itself prevented its next move. Using another legal counter serves all 25 dishes without changing simulation rules or moving a cook artificially.
+
+Eight-bot complete-round trolley moves, in seed order 808 / 809 / 810:
+
+| Level | 808 | 809 | 810 |
+|---|---:|---:|---:|
+| 4 hawker-satay-supper | 25 | 36 | 25 |
+| 6 pasar-rojak-night | 40 | 30 | 29 |
+| 8 zi-char-full-house | 19 | 17 | 17 |
+
+Across all nine matches, the trolley never shared its tile with a floor item, reserved landing or in-flight floor destination. Cook waits still suppress movement. The full-suite PERF-040 case measured 12,600 eight-cook steps at p95 0.029000 ms / p99 0.055500 ms, with no detected contention. This remains a walking/order-arrival simulation, not a dish-throughput claim.
+
+Final logs and the exact probes are saved in `uat/evidence/T-11-coop-levels/round4/`. No DOM/browser tests, commits, installs, network, generated dist changes or out-of-lane edits.
+
+### Requests
+
+A-06b must bake the latest level 4/6/8 station positions and footprint; the round 3 re-bake requests remain. Claude/integrator owns visual UAT and merge.

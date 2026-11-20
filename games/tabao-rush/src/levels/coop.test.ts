@@ -36,10 +36,11 @@ it('TR-050/TR-057 eight valid, distinct layouts with cumulative introductions an
   }
   expect(previous).toHaveLength(7);
 });
-it('TR-050/D-330 level 1 layout bytes still equal the pre-T-11 baked source', () => {
+it('TR-050/D-330 level 1 source and level 2 spawn positions stay unchanged', () => {
   const baked = readFileSync(new URL('../../../../assets/src/tabao-rush/levels/kopitiam-first-shift.json', import.meta.url), 'utf8');
   const { id, venue, width, height, collision, stations, spawns } = FIRST_KITCHEN;
   expect(JSON.stringify({ id, venue, width, height, collision, stations, spawns }, null, 2) + '\n').toBe(baked);
+  expect(LEVELS[1]?.spawns.map(spawn => spawn.tile)).toEqual([16,17,18,19,20,21,22,23]);
 });
 it('TR-050/D-330 lunch rush halves the arrival interval exactly at the last minute, announces once and replays', () => {
   const loaded = loadLevel(FIRST_KITCHEN, 808, [player]).state;

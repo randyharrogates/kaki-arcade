@@ -107,7 +107,7 @@ export interface Item {
 }
 
 export interface TabaoState {
-  readonly trolley?: { readonly index: number; readonly tile: number };
+  readonly trolley?: { readonly index: number; readonly tile: number; readonly direction?: 1 | -1; readonly blockedSince?: number };
   readonly roundLevelId?: string | undefined;
   readonly phase?: 'pick' | 'tutorial' | 'play';
   readonly tutorial?: Tutorial;

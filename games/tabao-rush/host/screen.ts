@@ -73,6 +73,11 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
   let view = initial.view as View, previous = view, publishedAt = performance.now(), frame = 0, destroyed = false;
   let viewportWidth=-1,viewportHeight=-1;
   let backgroundTexture: Texture | undefined;
+  const bakeCache = new Map<string, ReturnType<typeof matchingBake>>();
+  const bakeFor = (level: typeof selectedLevel) => {
+    if (!bakeCache.has(level.id)) bakeCache.set(level.id, matchingBake(level, assets.levelBackgrounds, assets.stationAnchors));
+    return bakeCache.get(level.id);
+  };
   const kitchenTextures = new Map<string, Texture>();
   const generatedKitchens = new Set<Texture>();
   let stageFrom = 0, stageTo = 0, stageAt = 0;
@@ -192,7 +197,7 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
     const kitchenTexture = kitchenTextures.get(view.level.id);
     if (!kitchenTexture) throw new Error('Kitchen was not prepared before ready');
     background.texture = kitchenTexture;
-    const candidate = matchingBake(view.level, assets.levelBackgrounds);
+    const candidate = bakeFor(view.level);
     const baked = candidate && assets.frames.has(candidate.set) ? candidate : undefined;
     background.scale.set(baked ? assets.divisor : 1);
     const packed = baked ? assets.frames.get(baked.set) : undefined;
@@ -261,7 +266,7 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
   drawBackground();
   for (const level of [TUTORIAL_LEVEL, selectedLevel, view.level]) {
     if (kitchenTextures.has(level.id)) continue;
-    const candidate = matchingBake(level, assets.levelBackgrounds);
+    const candidate = bakeFor(level);
     const baked = candidate && assets.frames.has(candidate.set) ? candidate : undefined;
     if (baked) {
       const packed = assets.frames.get(baked.set);

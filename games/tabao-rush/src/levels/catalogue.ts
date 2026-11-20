@@ -57,17 +57,17 @@ function shift(ordinal: number, id: string, name: string, venue: LevelDefinition
   const islands: Record<number, number[]> = {
     2: [33, 34, 48, 49],
     3: [18, 19, 28, 37, 38, 39, 40, 43, 47, 49, 51, 57, 58, 72, 73],
-    4: [35, 36, 37, 38, 39, 40, 50, 51, 52, 53, 54, 55],
+    4: [16, 17, 25, 31, 35, 36, 38, 46, 53, 56, 57, 61],
     5: [18, 35, 40, 41, 42, 52, 53, 55, 64, 72, 73],
-    6: [26, 27, 28, 34, 36, 37, 38, 39, 55, 65, 66, 72, 73],
+    6: [21, 38, 46, 47, 51, 52, 53, 61, 62, 63, 64, 70, 71],
     7: [32, 33, 34, 35, 36, 39, 42, 47, 51, 52, 54, 56, 57],
-    8: [16, 19, 24, 25, 26, 40, 50, 52, 53, 63, 73],
+    8: [28, 33, 40, 41, 51, 55, 56, 61, 62, 63, 68],
   };
   const blocked = new Set(islands[ordinal]);
   const perimeter = [...Array.from({ length: 13 }, (_, i) => i + 1),
     ...Array.from({ length: 13 }, (_, i) => 76 + i), 15, 30, 45, 60, 29, 44, 59, 74];
   const isFloor = (t: number) => t >= 16 && t <= 73 && t % 15 > 0 && t % 15 < 14 && !blocked.has(t);
-  const path = ordinal === 4 ? [56, 57, 58, 57] : ordinal === 6 ? [40, 41, 42, 41] : [36, 37, 38, 37];
+  const path = ordinal === 4 ? [49, 50, 65, 64] : ordinal === 6 ? [40, 41, 56, 55] : ordinal === 8 ? [20, 21, 36, 35] : [36, 37, 38, 37];
   const stationFloor = (tile: number) => isFloor(tile) && (ordinal % 2 !== 0 || ordinal === 2 || !path.includes(tile));
   const access = (tile: number): Anchor['facing'] => {
     for (const [delta, direction] of [[15, 2], [-15, 6], [1, 0], [-1, 4]] as const) if (stationFloor(tile + delta)) return direction;

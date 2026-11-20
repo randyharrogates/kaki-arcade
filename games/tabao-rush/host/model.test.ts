@@ -60,12 +60,13 @@ it('reserves the HUD gap for the full review kitchen and uses exact urgency boun
 });
 
 it('TR-051 reserves a trolley slot when cook, item, shadow and fire slots are at the cap', async () => {
-  const {FixedPool,ITEM_CAP,spriteCapacity}=await import('./model');
+  const {FixedPool,spriteCapacity}=await import('./model');
   const draws=5,stations=34;
   const pool=new FixedPool(spriteCapacity(draws,stations),()=>({visible:false}));
-  for(let i=0;i<8*5+ITEM_CAP*(draws+1)+stations;i++) expect(pool.take()).toBeDefined();
+  for(let i=0;i<3146;i++) expect(pool.take()).toBeDefined();
   expect(pool.take()).toBeDefined(); // trolley
-  expect(pool.used).toBe(pool.entries.length);
+  expect(pool.used).toBe(3147);
+  expect(pool.entries).toHaveLength(3147);
   expect(pool.overflow).toBe(0);
   expect(pool.take()).toBeUndefined();
   expect(pool.overflow).toBe(1);

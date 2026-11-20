@@ -118,6 +118,12 @@ export function validateLevel(input: unknown): string[] {
     if (!['lunch-rush', 'pass-counter', 'moving-trolley'].includes(t.kind)) problems.push(`Twist ${t.kind} has no implemented behaviour.`);
     if (t.kind === 'moving-trolley' && valid) for (const blocked of t.path) {
       const floor = d.collision.flatMap((_, tile) => walkable(tile) && tile !== blocked ? [tile] : []);
+      for (const cook of floor) {
+        const reached = new Set(floor.filter(tile => tile !== cook).slice(0, 1));
+        const pending = [...reached];
+        for (const at of pending) for (const next of adjacent(at)) if (next !== blocked && next !== cook && walkable(next) && !reached.has(next)) { reached.add(next); pending.push(next); }
+        if (reached.size !== floor.length - 1) { problems.push('Trolley must preserve floor without single-tile chokepoints at every position.'); break; }
+      }
       const seen = new Set(floor.slice(0, 1));
       const queue = [...seen];
       for (const at of queue) for (const next of adjacent(at)) if (next !== blocked && walkable(next) && !seen.has(next)) { seen.add(next); queue.push(next); }

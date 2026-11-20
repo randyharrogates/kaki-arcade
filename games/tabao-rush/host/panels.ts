@@ -77,9 +77,9 @@ export function createPanels(stage:Container,assets:Assets,stationCount:number,l
   let currentView:View|undefined;
   let level:View['level']|undefined;
   const trolleyPlaques=new Map<number,ReturnType<typeof raster>>();
-  for(const level of levels) for(const twist of level.twists ?? []) if(twist.kind==='moving-trolley') for(const tile of twist.path ?? []) {
+  for(const candidateLevel of levels) for(const twist of candidateLevel.twists ?? []) if(twist.kind==='moving-trolley') for(const tile of twist.path ?? []) {
     if(trolleyPlaques.has(tile))continue;
-    const plaque=raster(TILE,34);drawPlaque(plaque.ctx,level,tile,'Trolley',0);plaque.texture.source.update();trolleyPlaques.set(tile,plaque);
+    const plaque=raster(TILE,34);drawPlaque(plaque.ctx,candidateLevel,tile,'Trolley',0);plaque.texture.source.update();trolleyPlaques.set(tile,plaque);
   }
   const trolleyPlaque=raster(TILE,34);
   stage.addChild(trolleyPlaque.sprite);trolleyPlaque.sprite.visible=false;

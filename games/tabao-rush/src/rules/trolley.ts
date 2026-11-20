@@ -11,17 +11,30 @@ export function initialTrolley(level: Level, rng: RngState): Pick<TabaoState, 't
   const tile = path?.[index];
   return tile === undefined ? {} : { trolley: { index, tile } };
 }
-/** D-334: seed selects the starting path index; blocked moves wait a full cadence. */
+/** TR-050: cooks wait indefinitely; item blocks reverse after two seconds. */
 export function advanceTrolley(state: TabaoState): TabaoState {
   const trolley = state.trolley;
   const path = state.level.twists?.find(t => t.kind === 'moving-trolley')?.path;
-  if (!trolley || !path || state.tick < TROLLEY_WARNING + TROLLEY_CADENCE || (state.tick - TROLLEY_WARNING) % TROLLEY_CADENCE !== 0) return state;
-  const index = (trolley.index + 1) % path.length;
+  if (!trolley || !path || state.tick < TROLLEY_WARNING + TROLLEY_CADENCE) return state;
+  const direction = trolley.direction ?? 1;
+  const index = (trolley.index + direction + path.length) % path.length;
   const tile = path[index];
   if (tile === undefined) return state;
   const x = tile % state.level.width, y = Math.floor(tile / state.level.width);
-  if (state.inventory.floor[tile]?.length || state.inventory.reserved[tile] || state.cooks.some(c => c.x + COOK_RADIUS > x && c.x - COOK_RADIUS < x + 1 && c.y + COOK_RADIUS > y && c.y - COOK_RADIUS < y + 1)) return state;
-  return { ...state, trolley: { index, tile } };
+  if (state.cooks.some(c => c.x + COOK_RADIUS > x && c.x - COOK_RADIUS < x + 1 && c.y + COOK_RADIUS > y && c.y - COOK_RADIUS < y + 1)) {
+    if (trolley.blockedSince === undefined) return state;
+    return { ...state, trolley: { index: trolley.index, tile: trolley.tile, ...(trolley.direction ? { direction } : {}) } };
+  }
+  if (state.inventory.floor[tile]?.length || state.inventory.reserved[tile]) {
+    const blockedSince = trolley.blockedSince ?? state.tick;
+    if (state.tick - blockedSince >= TROLLEY_WARNING) return { ...state, trolley: { index: trolley.index, tile: trolley.tile, direction: direction === 1 ? -1 : 1 } };
+    return { ...state, trolley: { ...trolley, blockedSince } };
+  }
+  if ((state.tick - TROLLEY_WARNING) % TROLLEY_CADENCE !== 0) {
+    if (trolley.blockedSince === undefined) return state;
+    return { ...state, trolley: { index: trolley.index, tile: trolley.tile, ...(trolley.direction ? { direction } : {}) } };
+  }
+  return { ...state, trolley: { index, tile, ...(trolley.direction ? { direction } : {}) } };
 }
 const collisionLevels = new WeakMap<Level, Map<number, Level>>();
 /** Cache immutable collision views per authored level/path position; no per-step tile array. */

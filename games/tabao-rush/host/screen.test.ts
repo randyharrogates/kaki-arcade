@@ -265,7 +265,7 @@ it.each([{divisor:1,stale:false},{divisor:2,stale:false},{divisor:1,stale:true}]
   const texture=new Texture();
   const frame:Packed['frame']={rect:[0,0,1920,1080],trim:[13,21],sourceSize:[1920,1080],anchor:[0,0],anchors:{},metadata:{}};
   const ids=ROUND_LEVEL.tiles.flatMap(t=>t.kind==='station'&&t.stationId?[t.stationId]:[]);
-  const assets:Assets={manifestDecodedBytes:0,frames:new Map([['baked',{texture,frame}]]),animations:new Map(),portraits:new Map(),divisor,levelBackgrounds:{[stale ? 'zi-char-test-kitchen' : ROUND_LEVEL.id]:{type:'level-background',set:'baked',look:'terrazzo',bakedBodies:ids,stationAnchors:'',collisionMap:''}},destroy(){}};
+  const assets:Assets={manifestDecodedBytes:0,frames:new Map([['baked',{texture,frame}]]),animations:new Map(),portraits:new Map(),divisor,stationAnchors:{[ROUND_LEVEL.id]:{stations:ROUND_LEVEL.tiles.flatMap((tile,i)=>tile.kind==='station'&&tile.stationId?[{id:tile.stationId,tile:i}]:[])}},levelBackgrounds:{[stale ? 'zi-char-test-kitchen' : ROUND_LEVEL.id]:{type:'level-background',set:'baked',look:'terrazzo',bakedBodies:ids,stationAnchors:'',collisionMap:''}},destroy(){}};
   assetConfig.override=assets;
   const canvases:{width:number;height:number;words:string[]}[]=[];
   vi.stubGlobal('document',{fonts:{load:async()=>[],ready:Promise.resolve()},createElement:()=>{
