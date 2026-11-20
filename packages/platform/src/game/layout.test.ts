@@ -90,7 +90,7 @@ const peekPokerHand: PrivateView = {
 };
 describe('the schema fits the three games', () => {
   it.each([
-    ['Tabao Rush', tabaoRush, null],
+    ['Wok Kaki', tabaoRush, null],
     ['Rabakz question', rabakzQuestion, null],
     [
       'Rabakz reveal',
@@ -100,8 +100,8 @@ describe('the schema fits the three games', () => {
       } satisfies ControllerLayout,
       rabakzReveal,
     ],
-    ['Peek Poker pick', peekPokerPick, null],
-    ['Peek Poker reveal', { revision: 8, controls: [] } satisfies ControllerLayout, peekPokerHand],
+    ['Ali Bomb pick', peekPokerPick, null],
+    ['Ali Bomb reveal', { revision: 8, controls: [] } satisfies ControllerLayout, peekPokerHand],
   ])('%s is sound, within the caps and fits a phone', (_name, layout, view) => {
     expect(checkLayout(layout)).toEqual([]);
     expect(checkPrivateView(view)).toEqual([]);

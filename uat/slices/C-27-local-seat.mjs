@@ -18,7 +18,7 @@ export default async function localSeat(h) {
   /** @param {string} key */
   async function press(key) { await h.host.keyboard.press(key); await h.host.waitForTimeout(600); }
   await press('Enter'); await press('ArrowRight'); await press('Enter'); await press('Enter');
-  const refusal = 'Peek Poker needs a phone. Go back and scan the code in the lobby to join.';
+  const refusal = 'Ali Bomb needs a phone. Go back and scan the code in the lobby to join.';
   await h.host.locator('.setup-mirror-problem [role="status"]').filter({ hasText: refusal }).waitFor();
   assert.equal(await h.host.getByRole('main', { name: 'Game picker' }).count(), 1);
   await h.host.getByRole('heading', { name: 'Waiting for a phone', exact: true }).waitFor();

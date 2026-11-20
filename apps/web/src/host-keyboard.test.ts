@@ -309,7 +309,7 @@ it('CTRL-009 PLAT-006 PLAT-021 TV keys keep the earliest phone leader and local-
   key('open'); key('next'); key('select'); key('start');
   expect(host.picker.focus).toBe('peek-poker');
   expect(host.picker.screen).toBe('start');
-  expect(host.picker.error).toBe('Peek Poker needs a phone. Go back and scan the code in the lobby to join.');
+  expect(host.picker.error).toBe('Ali Bomb needs a phone. Go back and scan the code in the lobby to join.');
   expect(start).not.toHaveBeenCalled();
   key('back'); expect(host.picker.screen).toBe('picker');
   key('back'); expect(host.picker.screen).toBe('lobby');
@@ -326,7 +326,7 @@ it('CTRL-009 PLAT-006 PLAT-021 TV keys keep the earliest phone leader and local-
   host.stop();
 });
 
-it('CTRL-009 Tabao Rush still starts with the TV seat alone', async () => {
+it('CTRL-009 Wok Kaki still starts with the TV seat alone', async () => {
   let now = 1000; const start = vi.fn(() => Promise.resolve());
   const host = createHost({ clock: { now: () => now, schedule: () => 1, cancel() { /* fixture */ } },
     storage: { getItem: () => null, setItem() { /* fixture */ }, removeItem() { /* fixture */ } },
