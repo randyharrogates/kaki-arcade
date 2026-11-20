@@ -442,3 +442,71 @@ manifest references as it does atlas references, while retaining their RZ-020 pe
 charge. The measurement above excludes them explicitly; the unmodified whole build-budget
 scanner is **not claimed to pass**. No budget threshold was loosened and no tooling file
 outside this round's authorised paths was edited.
+
+## Round 6c — Build-budget photograph classification
+
+Requirement IDs: RZ-002, RZ-020, PERF-022.
+
+Blocked on a mismatch between the brief and the current build output. The brief asks the
+scanner to read the bank's generated manifest from the build output. In
+`content/rabakz/scripts/vite-bank.ts`, `generateBundle` emits only
+`rabakz/questions.json` and the photograph binaries. The generated bank index, including
+`categories[].pictures[].file`, is embedded in the virtual bank modules rather than
+emitted as a JSON manifest. The downloadable `questions.json` includes only Open Trivia
+DB questions and credits; its credits retain source photograph names, not the rewritten
+content-hashed output paths. Vite's own manifest is not the bank index.
+
+### Round 6c Close-out and Requests
+
+No scanner or test changes were made. No checks, production build, budget scanner,
+browsers, installs or commits were run. Existing untracked staging-review content was
+left untouched. The 1,500,000-byte PERF-022 threshold remains unchanged.
+
+Request: authorise a narrow change to `content/rabakz/scripts/vite-bank.ts` to emit the
+already-generated bank index (for example, `rabakz/index.json`), or identify an existing
+emitted manifest containing the complete rewritten photograph paths. Then the scanner
+can validate each listed path against the build's files, exclude only those photographs
+from the shell, report their raw/gzip totals and run the four requested checks in order.
+
+## Round 6c — Authorised photograph classification (round 6d execution)
+
+Requirement IDs: RZ-002, RZ-020, PERF-022. The integrator authorised the build-only
+manifest requested above. `vite-bank.ts` now emits `assets/rabakz-pictures.json`, listing
+all emitted photographs by hashed output-relative path and raw bytes. No runtime code
+loads this manifest. Its 5,073 raw bytes count against the shell.
+
+The deployment scanner validates each named photograph's path inside the output, presence
+in the walked build files and exact byte count. Only those photographs are excluded from
+`shellGzip`; unnamed images and the manifest still count. Round atlas handling and the
+1,500,000-byte threshold remain unchanged. Photographs are reported separately for RZ-020;
+the report describes the whole bank inventory, not the bytes selected for a particular match.
+
+### Checks
+
+Run one at a time with `VITEST_MAX_WORKERS=2`, all below 15 minutes:
+
+1. Vitest on `tools/check_budgets.test.ts` and `content/rabakz/scripts/vite-bank.test.ts`:
+   **40 passed, 2 files**, 10.92 seconds. Covers named exclusion, unnamed image and manifest
+   counting, missing/escaping paths, and exact manifest coverage of all 74 emitted photos.
+2. `pnpm exec tsc -b tsconfig.build.json`: passed.
+3. ESLint on the four changed code/test files: passed, zero warnings after adding the
+   photograph set's string type annotation.
+4. `node tools/check_budgets.mjs`: production web build and budget checks passed:
+
+```text
+PERF-022 host: 2717716 bytes raw, 788751 bytes gzip / 1500000
+PERF-020 controller (shared entry): 802710 bytes raw, 165292 bytes gzip / 300000
+Deployment total (including round atlases and photographs): 14889243 bytes raw, 12403097 bytes gzip
+PERF-022 deploy shell excluding round atlases and photographs: 998893 bytes gzip / 1500000
+Rabakz round photographs (RZ-020, per match): 74 files, 6450257 bytes raw, 6412960 gzip
+```
+
+### Round 6c Close-out and Requests
+
+The full scanner exited zero, including `PERF-023/024 passed: 12 atlases; manifest
+463570 bytes`. `git diff --check` passed.
+
+Authorised scanner classification is implemented. No browsers, installs or commits were
+run. No trackers, budgets, contracts or lockfile were edited. Existing staging-review
+content and the prior stopped-round note were preserved. Integrator review remains due;
+no additional tooling authorisation is requested.

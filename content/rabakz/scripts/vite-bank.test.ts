@@ -29,4 +29,8 @@ it('RZ-020 validates and emits every referenced photograph under its content has
     }
   }
   expect(pictures).toBe(74);
+  const manifest = JSON.parse(String(emitted.get('/assets/rabakz-pictures.json'))) as { pictures: { file: string; bytes: number }[] };
+  const photographs = [...emitted].filter(([path]) => path.startsWith('/rabakz/pictures/'));
+  expect(manifest.pictures).toEqual(photographs.map(([path, bytes]) => ({ file: path.slice(1), bytes: Buffer.byteLength(bytes) })));
+  expect(manifest.pictures).toHaveLength(74);
 }, 30_000);

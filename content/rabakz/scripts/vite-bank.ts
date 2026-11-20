@@ -25,6 +25,9 @@ export function rabakzBank() {
       if (!Object.values(bundle).some(file => file.type === 'chunk' && file.modules && ('\0' + id) in file.modules)) return;
       if (!bank) throw new Error('Missing Rabakz bank');
       this.emitFile({ type: 'asset', fileName: downloadPath.slice(1), source: download() });
+      this.emitFile({ type: 'asset', fileName: 'assets/rabakz-pictures.json', source: JSON.stringify({
+        pictures: [...images].map(([path, bytes]) => ({ file: path.slice(1), bytes: bytes.length })),
+      }) + '\n' });
       for (const [path, bytes] of images) this.emitFile({ type: 'asset', fileName: path.slice(1), source: bytes });
     },
     configureServer(server: { middlewares: { use: (path: string, handler: (request: IncomingMessage, response: ServerResponse, next: (error?: unknown) => void) => void) => void } }) {
