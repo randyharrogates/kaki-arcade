@@ -1,15 +1,34 @@
 """D-303/D-314 build-time music packing and conservative round transfer accounting."""
 import hashlib
 import importlib.util
+import json
+import re
 from pathlib import Path
 
-TRACKS = ('music-a-kopitiam', 'music-b-arcade', 'music-c-gamelan')
+ROOT = Path(__file__).resolve().parents[2]
+MENU = 'music-a-kopitiam'
 
+
+def game_music():
+    result = {}
+    for path in sorted((ROOT / 'games').glob('*/src/**/meta.ts')):
+        text = path.read_text()
+        tracks = re.search(r'\bmusic:\s*\[([^]]*)\]', text)
+        identity = re.search(r"\bid:\s*'([^']+)'", text)
+        if tracks and identity:
+            result[identity[1]] = re.findall(r"'([^']+)'", tracks[1])
+    if not result:
+        raise ValueError('No GameMeta.music declarations found')
+    return result
+
+
+TRACKS = tuple(dict.fromkeys([MENU, *(track for tracks in game_music().values() for track in tracks)]))
 
 def pack_music(source, output, render=True):
     scores = source / 'music'
-    if not all((scores / (track + '.json')).exists() for track in TRACKS):
-        return {}
+    for track in TRACKS:
+        if not (scores / (track + '.json')).is_file():
+            raise ValueError(f'Declared music score missing: {track}')
     if render:
         spec = importlib.util.spec_from_file_location('music_compose', Path(__file__).parents[1] / 'music/compose.py')
         composer = importlib.util.module_from_spec(spec)
@@ -18,20 +37,24 @@ def pack_music(source, output, render=True):
             composer.compose(scores / (track + '.json'), output / 'music')
     music = {}
     for track in TRACKS:
+        score = json.loads((scores / (track + '.json')).read_text())
+        rate = 48000
+        frames = round(score['bars'] * 4 * (60 / score['tempo']) * rate)
         music[track] = {}
         for codec in ('webm', 'm4a'):
             data = (output / 'music' / (track + '.' + codec)).read_bytes()
             digest = hashlib.sha256(data).hexdigest()
             name = f'{track}.{digest[:16]}.{codec}'
             (output / name).write_bytes(data)
-            music[track][codec] = dict(file=name, bytes=len(data), sha256=digest)
+            music[track][codec] = dict(file=name, bytes=len(data), sha256=digest, frames=frames, rate=rate)
     return music
 
 
 def round_music(name, group):
-    if name == 'peek-poker' or name == 'tabao-rush' or any(s.startswith('tabao-rush-') for s in group['sets']):
-        return list(TRACKS)  # Includes shell A and both preloaded rotation alternatives.
-    return [TRACKS[0]]
+    declarations = game_music()
+    game = name if name in declarations else next((game for game in declarations
+        if any(s.startswith(game + '-') for s in group['sets'])), None)
+    return list(dict.fromkeys([MENU, *declarations.get(game, [])]))
 
 
 def music_bytes(manifest, group):

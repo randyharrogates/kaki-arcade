@@ -54,3 +54,12 @@ it('PLAT-036 schedules native equal-power curves and releases outgoing and dispo
   ended(); expect(f.sources[0]?.disconnect).toHaveBeenCalled();
   f.player.dispose(); expect(f.sources[1]?.stop).toHaveBeenCalledWith(12);
 });
+
+it('PLAT-036 loops at PCM frames/rate even when the decoder includes padding', () => {
+  const f = musicFixture();
+  f.player.supply('padded', { duration: 35 }, { frames: 1645714, rate: 48000 });
+  f.player.select('padded'); f.player.unlock(true);
+  expect(f.sources[0]?.loopStart).toBe(0);
+  expect(f.sources[0]?.loopEnd).toBe(1645714 / 48000);
+  expect(f.sources[0]?.loopEnd).toBeLessThan(35);
+});

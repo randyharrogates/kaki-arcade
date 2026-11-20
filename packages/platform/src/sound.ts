@@ -11,7 +11,7 @@ export interface SoundParam {
 }
 export interface MusicBuffer { readonly duration: number }
 export interface MusicSource extends SoundNode {
-  buffer: MusicBuffer | null; loop: boolean;
+  buffer: MusicBuffer | null; loop: boolean; loopStart?: number; loopEnd?: number;
   start(time: number): void; stop(time: number): void;
   addEventListener(type: 'ended', listener: () => void): void;
 }
@@ -106,7 +106,7 @@ export const confirmationTone: SoundCue = (context, time, output) => {
 
 /** PLAT-036: decoded, gapless loops through the existing Music bus. */
 export function createMusicPlayer(context: MusicContext, sound: Sound) {
-  const buffers = new Map<string, MusicBuffer>();
+  const buffers = new Map<string, { buffer: MusicBuffer; end: number }>();
   let desired: string | undefined;
   let enabled = false;
   let paused = false;
@@ -139,7 +139,8 @@ export function createMusicPlayer(context: MusicContext, sound: Sound) {
     if (!id || !buffer || !sound.musicOutput) return;
     const source = context.createBufferSource();
     const gain = context.createGain();
-    source.buffer = buffer; source.loop = true;
+    source.buffer = buffer.buffer; source.loop = true;
+    source.loopStart = 0; source.loopEnd = buffer.end;
     source.connect(gain); gain.connect(duck);
     const voice = { id, source, gain, started: now }; voices.add(voice); current = voice;
     source.addEventListener('ended', () => { source.disconnect(); gain.disconnect(); voices.delete(voice); });
@@ -147,7 +148,7 @@ export function createMusicPlayer(context: MusicContext, sound: Sound) {
     source.start(now);
   }
   return {
-    supply(id: string, buffer: MusicBuffer) { buffers.set(id, buffer); sync(); },
+    supply(id: string, buffer: MusicBuffer, loop: { frames: number; rate: number }) { buffers.set(id, { buffer, end: loop.frames / loop.rate }); sync(); },
     select(id?: string) { desired = id; sync(); },
     unlock(value: boolean) { enabled = value; sync(); },
     levelChanged() { sync(); },

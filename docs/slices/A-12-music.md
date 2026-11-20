@@ -85,8 +85,8 @@ schema, tempo, events, arrangement, gain, pan and voice cases are rejected.
 
 ## Later wiring plan — no wiring implemented
 
-After Randy chooses a style, compose the final Peek Poker and Rabakz loops and
-one loop per Tabao Rush venue. Select one supported encoding per track, load and
+After Randy chooses a style, compose the final Ali Bomb and Rabakz loops and
+one loop per Wok Kaki venue. Select one supported encoding per track, load and
 decode it before round readiness, then create an AudioBufferSource with `loop = true`.
 Schedule and connect it via `Sound.play(cue, 'music')` using the cue's supplied time
 and output, so the existing saved Music level controls it. The current structural
@@ -132,7 +132,7 @@ scores now use the production `music-*` names. Their notes are unchanged.
 Opus and M4A AAC, hash/size manifest entries and conservative round accounting.
 It added a DOM-free platform buffer-loop player on the Music bus, one-second
 equal-power crossfades, mute/slider handling and one-third pause ducking. Game
-metadata declares A for Rabakz and B/C for Peek Poker and Tabao Rush. The console
+metadata declares A for Rabakz and B/C for Ali Bomb and Wok Kaki. The console
 preloads/decodes before Start completes, selects menu A and match tracks, and
 stores the next rotation index per game in the room snapshot. It also supplied
 player/rotation/metadata tests and an initial real-room UAT script.
@@ -179,8 +179,8 @@ below PERF-023's 8,000,000-byte limit; the pipeline also passed PERF-024.
 
 | Packed round | Full bytes | Half bytes |
 |---|---:|---:|
-| Peek Poker | 2,985,344 | 2,305,626 |
-| Tabao Rush (shared round) | 4,614,838 | 3,198,904 |
+| Ali Bomb | 2,985,344 | 2,305,626 |
+| Wok Kaki (shared round) | 4,614,838 | 3,198,904 |
 | Kopitiam first shift | 4,713,488 | 3,240,674 |
 | Zi char test kitchen | 4,756,010 | 3,257,912 |
 | Rabakz (music and manifest only) | 951,651 | 951,651 |
@@ -203,7 +203,7 @@ verify, installs or commits were run in this round, as instructed by the brief.
 ## Integrator commands and remaining acceptance
 
 From this worktree, run the DOM regressions, real-room UAT and real-console
-Peek Poker performance capture **one at a time**:
+Ali Bomb performance capture **one at a time**:
 
 ```sh
 export KAKI_PORT_WEB=6550 KAKI_PORT_SIGNAL=6551 KAKI_PORT_UAT=6552
@@ -220,7 +220,7 @@ screenshot before accepting; listen to loop wraps and crossfades on Chrome and
 Safari, including AAC priming, pause/resume and slider zero/restore. Fake-context
 unit tests establish scheduling, not audible codec seams or speaker quality.
 Production Chrome perf requires the existing quiet-machine/display-rate guards.
-The current Rabakz/Tabao Rush renderer scenarios are dev-fixture diagnostics and
+The current Rabakz/Wok Kaki renderer scenarios are dev-fixture diagnostics and
 do not exercise console music; they cannot establish music performance acceptance.
 
 ## Close-out — round 2b
@@ -231,7 +231,7 @@ as required by the brief. Shared trackers and contracts were not edited.
 
 ## Requests — round 2b
 
-1. **Foundation/build-budget lane:** update `tools/check_budgets.mjs` and its tests
+1. **Closed by 994050ee — Foundation/build-budget lane:** update `tools/check_budgets.mjs` and its tests
    before production perf/full verify. `deployBundleSize` currently subtracts only
    manifest-named WebP atlases from the deployed shell total; it will count all six
    newly published music codecs against PERF-022 (2,879,729 gzip bytes for
@@ -241,12 +241,12 @@ as required by the brief. Shared trackers and contracts were not edited.
    accounting. Keep all round music charged to PERF-023 by the pipeline. This file
    is outside the round's listed paths, so it is left for the integrator under
    PLAN §5's outside-lane request rule; no budget threshold should change.
-2. **Foundation/asset-manifest contract owner:** expose the optional `music` map and
+2. **Closed by 994050ee — Foundation/asset-manifest contract owner:** expose the optional `music` map and
    round `music` lists in `tools/assets/manifest.d.ts` if consumers need typed
    access. Runtime adapters use a local structural type; that shared contract was
    not edited in this round.
 3. Run the commands above, review their evidence, and check audible decoded loops
-   on supported TV browsers. Rabakz/Tabao Rush need a real-console audio perf run
+   on supported TV browsers. Rabakz/Wok Kaki need a real-console audio perf run
    when their corresponding console scenarios are available.
 
 ### Final automated results (round 2b)
@@ -265,4 +265,40 @@ No check reached its 600-second limit. Initial lint findings were corrected and
 rerun; the final focused tests cover the player/adapter changes after those fixes.
 Successful raw outputs are preserved in
 `uat/evidence/A-12-music/checks/check-results.txt` (the individual `.log` files are
-also retained locally). `git diff --check` passed. Nothing was committed.
+also retained locally). `git diff --check` passed.
+
+
+# A-12 round 3 — Shell transfer accounting
+
+Commit 994050ee closed round 2b requests 1 and 2: codec publication remains
+complete, the shell charges menu A once, and the manifest contract exposes music.
+PERF-022 gzip bytes: before 3,851,623; after 1,452,146; without music 968,988;
+menu A 483,158. The remaining 47,854-byte headroom needs integrator tracking.
+Evidence: `uat/evidence/A-12-music/checks/round3-shell.json`.
+
+# A-12 round 4 — Review 1 fixes
+
+Requirements: PLAT-036, RZ-035, PP-034, TR-063 (music), PERF-022/023; D-314.
+Assigned findings 2, 4, 5, 6, 7, 9, 11 and 13: explicit PCM loop timing,
+codec fallback, shared manifest/retry cache, optional music fault isolation,
+metadata-derived track lists and missing-score errors, updated evidence/docs/names.
+The composer signal suite now runs through Vitest and therefore `pnpm verify`.
+No DOM/browser tests or full verify are authorised in this round.
+
+## Close-out — round 4
+
+Automated results and exact PCM loop measurements are saved in
+`uat/evidence/A-12-music/checks/round4-results.txt`. Requested Vitest coverage passed
+across the broad run and corrected pipeline rerun (141 files, 2,090 tests passed,
+1 skipped); final focused regressions passed 51 tests in 15.76 s, including the
+composer wrapper in 15.574 s. Standalone Python: 3 tests, 11.711 s; typecheck:
+9.03 s; ESLint: 4.64 s, zero warnings. PCM frame counts at 48 kHz are
+1,645,714 / 1,536,000 / 1,843,200, with matching explicit loop ends.
+Browser listening and codec trimming validation remain pending with the integrator.
+No commits, installs, network operations or shared tracker edits in this round.
+
+## Requests — round 4
+
+Integrator owns review items 1, 3, 8, 10 and 12, and the shared manifest contract's
+new `frames` and `rate` fields (emitted on each codec entry). Keep browser/audio UAT
+pending until the batch run and listening review.

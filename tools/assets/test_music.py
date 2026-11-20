@@ -14,11 +14,13 @@ class MusicTests(unittest.TestCase):
             (source / 'music').mkdir(parents=True)
             (output / 'music').mkdir(parents=True)
             for track in TRACKS:
-                (source / 'music' / (track + '.json')).write_text('{}')
+                (source / 'music' / (track + '.json')).write_text('{"bars": 1, "tempo": 120}')
                 for codec, size in [('webm', 17), ('m4a', 13)]:
                     (output / 'music' / (track + '.' + codec)).write_bytes(b'x' * size)
             music = pack_music(source, output, render=False)
             self.assertEqual(set(music), set(TRACKS))
+            self.assertEqual(music[TRACKS[0]]['webm']['frames'], 96000)
+            self.assertEqual(music[TRACKS[0]]['webm']['rate'], 48000)
             check_music({'music': music}, output)
             manifest = dict(rounds={name: dict(sets=sets, totals={d: dict(bytes=100, gpuBytes=200) for d in ('full', 'half')})
                 for name, sets in [('peek-poker', []), ('kopitiam-first-shift', ['tabao-rush-floor']), ('empty', [])]})
@@ -33,3 +35,13 @@ class MusicTests(unittest.TestCase):
             (output / entry['file']).write_bytes(b'broken')
             with self.assertRaisesRegex(ValueError, 'size/hash'):
                 check_music(manifest, output)
+
+    def test_missing_declared_score_fails(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            with self.assertRaisesRegex(ValueError, 'Declared music score missing'):
+                pack_music(Path(temporary), Path(temporary), render=False)
+
+    def test_metadata_is_round_source(self):
+        from music import game_music, round_music, MENU
+        for game, tracks in game_music().items():
+            self.assertEqual(round_music(game, {'sets': []}), list(dict.fromkeys([MENU, *tracks])))

@@ -45,6 +45,16 @@ export interface HostDependencies {
 }
 /** All credentials and peers remain inside this closure; subscribers receive a projection later. */
 export function createHost(deps: HostDependencies, changed: (input: Omit<LobbyInput, 'origin'>) => void) {
+  let musicWarned = false;
+  const selectMusic = (track: string) => {
+    try { deps.music?.(track); } catch (error) {
+      if (!musicWarned) {
+        musicWarned = true;
+        // eslint-disable-next-line no-console
+        console.warn('Music unavailable; continuing silently', error);
+      }
+    }
+  };
   const store = createHostSnapshotStore({ storage: deps.storage, clock: deps.clock, validateSelection: validGameSelection });
   let picker = initialPicker(gameMetas);
   let teamSetup: (TeamSetupView & { refusal?: SetupRefusal | null }) | null = null;
@@ -287,7 +297,7 @@ export function createHost(deps: HostDependencies, changed: (input: Omit<LobbyIn
           runningAllowsJoin = allowRunningJoin;
           const rotated = rotateMusic(snapshot?.musicRotation ?? {}, gameMetas.find(meta => meta.id === gameId) ?? { id: gameId });
           if (snapshot) snapshot.musicRotation = rotated.indices;
-          deps.music?.(rotated.track ?? '');
+          selectMusic(rotated.track ?? '');
           roomAdapter.host({ type: 'phase', phase: 'playing', allowRunningJoin });
         }
       }).catch(() => {
@@ -402,7 +412,7 @@ export function createHost(deps: HostDependencies, changed: (input: Omit<LobbyIn
           claimTimer = deps.clock.schedule(() => { rejoinNotice = null; publish(); }, 5000);
         },
         changed: room => {
-          if (room.phase !== 'playing' && room.phase !== 'paused') deps.music?.('music-a-kopitiam');
+          if (room.phase !== 'playing' && room.phase !== 'paused') selectMusic('music-a-kopitiam');
           if (snapshot) snapshot.scores = Object.fromEntries(Object.entries(snapshot.scores).filter(([id]) => room.players.some(p => id === `seat-${String(p.seat)}`)));
           if (!room.players.length) { savedTeams = null; teamNotices.clear(); teamSetup = null; teamRevision++; sendTeams(); }
           if (savedTeams && !confirmingTeams) savedTeams = { ...savedTeams, players: reconcileTeams(savedTeams.players, roomPlayers(playingRoom(room)), room.leader) };

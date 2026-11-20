@@ -10,6 +10,10 @@ from synthetic import generate
 
 class PipelineTests(unittest.TestCase):
     def setUp(self):
+        # Synthetic art fixtures have no music; music packing has its own real-score tests.
+        music = patch.object(p, 'pack_music', return_value={})
+        music.start()
+        self.addCleanup(music.stop)
         (p.ROOT / 'assets/dist').mkdir(parents=True, exist_ok=True)
         self.temp = tempfile.TemporaryDirectory(dir=p.ROOT / 'assets/dist')
         self.addCleanup(self.temp.cleanup)
@@ -210,6 +214,16 @@ class PipelineTests(unittest.TestCase):
         result = p.subprocess.run(command, cwd=self.root, capture_output=True, text=True)
         self.assertEqual(result.returncode, 0)
         self.assertIn('no bundles yet', result.stdout)
+        # The real subprocess packer requires declared scores: keep this fixture to one bar.
+        import json
+        score_dir = self.source / 'music'
+        score_dir.mkdir()
+        for path in (p.ROOT / 'assets/src/music').glob('*.json'):
+            score = json.loads(path.read_text())
+            score['bars'] = 1
+            for instrument in score['instruments']:
+                instrument['arrangement'] = instrument['arrangement'][:1]
+            (score_dir / path.name).write_text(json.dumps(score))
         assets = self.root / 'assets'
         assets.mkdir()
         (assets / 'src').symlink_to(self.source, target_is_directory=True)

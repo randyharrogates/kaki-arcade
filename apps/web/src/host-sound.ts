@@ -12,6 +12,19 @@ export function hostSound(target: Window = window) {
   let player: ReturnType<typeof createMusicPlayer> | undefined;
   let requested: string | undefined;
   let paused = false;
+  let manifestTask: Promise<AssetManifest> | undefined;
+  const manifestURL = new URL('../../../assets/dist/manifest.json', import.meta.url);
+  const warned = new Set<string>();
+  const fault = (key: string, error: unknown) => {
+    if (warned.has(key)) return;
+    warned.add(key);
+    // eslint-disable-next-line no-console
+    console.warn(`Music ${key} unavailable; continuing silently`, error);
+  };
+  const manifest = () => manifestTask ??= fetch(manifestURL).then(async response => {
+    if (!response.ok) throw new Error('Music manifest unavailable');
+    return await response.json() as AssetManifest;
+  }).catch((error: unknown) => { manifestTask = undefined; throw error; });
   const pending = new Map<string, Promise<void>>();
   const ensure = () => {
     if (!context) {
@@ -47,7 +60,7 @@ export function hostSound(target: Window = window) {
       const context = ensure();
       if (context.state !== 'running' && context.state !== 'closed') void context.resume().then(update).catch(() => undefined);
       update();
-    } catch { /* Audio unavailable: the TV remains playable. */ }
+    } catch (error) { fault('playback', error); }
   };
   target.addEventListener('click', start, options);
   target.addEventListener('keydown', start, options);
@@ -67,36 +80,40 @@ export function hostSound(target: Window = window) {
   if (import.meta.env.DEV) Reflect.set(target, '__kakiMusic', () => player?.state() ?? { track: null, requested: requested ?? null, paused, unlocked: false });
   return {
     sound,
-    selectMusic(id?: string) { requested = id; if (context && engine && id && !player) player = createMusicPlayer(context, engine); player?.select(id); player?.unlock(activated && context?.state === 'running'); },
-    pauseMusic(value: boolean) { paused = value; player?.pause(value); },
+    selectMusic(id?: string) { requested = id; try { if (context && engine && id && !player) player = createMusicPlayer(context, engine); player?.select(id); player?.unlock(activated && context?.state === 'running'); } catch (error) { fault('playback', error); } },
+    pauseMusic(value: boolean) { paused = value; try { player?.pause(value); } catch (error) { fault('playback', error); } },
     async preloadMusic(ids: readonly string[]) {
       if (disposed) return;
       await Promise.all(ids.map(id => {
         let task = pending.get(id);
         if (!task) {
-          task = (async () => {
+          task = Promise.resolve().then(async () => {
             try {
               const audio = ensure();
               if (!player && engine) player = createMusicPlayer(audio, engine);
               player?.pause(paused);
               player?.select(requested); player?.unlock(activated && audio.state === 'running');
-              const manifestURL = new URL('../../../assets/dist/manifest.json', import.meta.url);
-              const response = await fetch(manifestURL);
-              if (!response.ok) throw new Error('Music manifest unavailable');
-              const manifest = await response.json() as AssetManifest;
-              const type = document.createElement('audio').canPlayType('audio/webm; codecs="opus"') ? 'webm' : 'm4a';
-              const entry = manifest.music?.[id]?.[type];
-              if (!entry) throw new Error('Music track missing');
-              const responseAudio = await fetch(new URL(entry.file, manifestURL));
-              if (!responseAudio.ok) throw new Error('Music track unavailable');
-              const buffer = await audio.decodeAudioData(await responseAudio.arrayBuffer());
-              if (!disposed) player?.supply(id, buffer);
+              const entries = (await manifest()).music?.[id];
+              const preferred = document.createElement('audio').canPlayType('audio/webm; codecs="opus"') ? 'webm' : 'm4a';
+              let failure: unknown = new Error('Music track missing');
+              for (const type of [preferred, preferred === 'webm' ? 'm4a' : 'webm'] as const) {
+                try {
+                  // PCM timing is emitted by the writer; the shared contract owner adds its fields separately.
+                  const entry = entries?.[type] as (NonNullable<typeof entries>[typeof type] & { frames: number; rate: number }) | undefined;
+                  if (!entry || !(entry.frames > 0) || !(entry.rate > 0)) throw new Error('Music track timing missing');
+                  const responseAudio = await fetch(new URL(entry.file, manifestURL));
+                  if (!responseAudio.ok) throw new Error('Music track unavailable');
+                  const buffer = await audio.decodeAudioData(await responseAudio.arrayBuffer());
+                  if (!disposed) player?.supply(id, buffer, entry);
+                  return;
+                } catch (error) { failure = error; }
+              }
+              throw failure;
             } catch (error) {
-              // A failed optional track must be diagnosable without blocking Start (PLAT-036).
-              // eslint-disable-next-line no-console
-              console.warn(`Music ${id} unavailable; continuing silently`, error);
+              pending.delete(id);
+              fault(id, error);
             }
-          })();
+          });
           pending.set(id, task);
         }
         return task;

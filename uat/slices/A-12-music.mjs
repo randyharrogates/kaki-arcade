@@ -82,13 +82,13 @@ export default async function music(h) {
   await h.step('Quit Rabakz returns to menu A', async () => { await quit(); await record('03-picker-A', 'music-a-kopitiam'); });
   await start('peek-poker');
   await h.host.locator('.pp-table').waitFor();
-  await h.step('Peek Poker first match plays B', () => record('04-peek-poker-B', 'music-b-arcade'));
+  await h.step('Ali Bomb first match plays B', () => record('04-peek-poker-B', 'music-b-arcade'));
   // A real quit ends this match and presents Play again; no game state is injected.
   await h.host.keyboard.press('Escape');
   await press(h.host, 'Quit');
   await results();
   await press(phone, 'Play again');
-  await h.step('Play again rotates Peek Poker to C', () => record('05-peek-poker-again-C', 'music-c-gamelan'));
+  await h.step('Play again rotates Ali Bomb to C', () => record('05-peek-poker-again-C', 'music-c-gamelan'));
   await quit();
   await start('tabao-rush');
   const ready = phone.getByRole('button', { name: 'Ready', exact: true });
@@ -106,6 +106,6 @@ export default async function music(h) {
     return view?.phase === 'play';
   });
   await h.host.locator('canvas').first().waitFor();
-  await h.step('Tabao Rush first round plays B', () => record('06-tabao-rush-B', 'music-b-arcade'));
+  await h.step('Wok Kaki first round plays B', () => record('06-tabao-rush-B', 'music-b-arcade'));
   await writeFile(join(h.evidence, 'music-tracks.json'), JSON.stringify(records, null, 2) + '\n');
 }

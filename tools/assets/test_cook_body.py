@@ -151,6 +151,12 @@ class CookDecisionJobTests(unittest.TestCase):
                 self.assertIsNone(p.stale_reason(outputs, stamp, digest), job['id'])
 
 class CookEncodingTests(unittest.TestCase):
+    def setUp(self):
+        # Art-only fixtures do not exercise the separately tested music packer.
+        music = patch.object(p, 'pack_music', return_value={})
+        music.start()
+        self.addCleanup(music.stop)
+
     def test_q90_passes_q50_fails_and_alpha_is_exact(self):
         import io
         from PIL import Image

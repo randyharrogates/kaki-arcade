@@ -478,3 +478,16 @@ it('PLAT-036 / PP-034 rotates only completed starts, menu results and Play again
   const saved = JSON.parse(f.values.get(HOST_STORAGE_KEY) ?? '{}') as { musicRotation?: Record<string, number> };
   expect(saved.musicRotation?.['peek-poker']).toBe(0);
 });
+
+it('PLAT-036 a throwing music player cannot fail Start', async () => {
+  const f = fixture(); const warning = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+  f.deps.music = () => { throw new Error('music scheduling'); };
+  f.deps.session = { start: () => Promise.resolve(), stop: vi.fn() };
+  const host = f.make(); await host.start();
+  f.callbacks.peer('a', f.peer()); f.callbacks.control('a', { v, t: 'hello', name: 'Fern' });
+  for (const action of ['open', 'next', 'select', 'start'] as const) { f.advance(200); host.leaderInput('a', action); }
+  await Promise.resolve(); await Promise.resolve();
+  expect(host.room.phase).toBe('playing');
+  expect(warning).toHaveBeenCalledTimes(1);
+  host.stop(); warning.mockRestore();
+});

@@ -7,6 +7,7 @@ from pathlib import Path
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 from PIL import Image
 import pipeline as P
 import station_strips as S
@@ -17,6 +18,10 @@ import station_geometry as G
 
 class StationPipelineTests(unittest.TestCase):
     def setUp(self):
+        # Art-only fixtures do not exercise the separately tested music packer.
+        music = patch.object(P, 'pack_music', return_value={})
+        music.start()
+        self.addCleanup(music.stop)
         self.config = json.loads((P.ROOT/'assets/src/pipeline.json').read_text())
         self.group = next(g for g in self.config['sets'] if g['id']=='tabao-rush-stations')
         self.jobs = [j for j in self.config['renders'] if j['id'].startswith('station-')]
