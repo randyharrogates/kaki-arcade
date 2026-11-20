@@ -1,0 +1,107 @@
+{
+  "slice": "T-17-one-level",
+  "status": "failed",
+  "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n\nnull !== 6\n\n    at walk (file:///Users/randy/projects/personal/web-apps/kaki-arcade-wt/T-17/uat/slices/T-17-one-level.mjs:72:10)\n    at async file:///Users/randy/projects/personal/web-apps/kaki-arcade-wt/T-17/uat/slices/T-17-one-level.mjs:106:52\n    at async deadline (file:///Users/randy/projects/personal/web-apps/kaki-arcade-wt/T-17/tools/uat/core.ts:186:16)\n    at async Harness.step (file:///Users/randy/projects/personal/web-apps/kaki-arcade-wt/T-17/tools/uat/harness.ts:103:26)\n    at async oneLevel (file:///Users/randy/projects/personal/web-apps/kaki-arcade-wt/T-17/uat/slices/T-17-one-level.mjs:100:3)\n    at async work (file:///Users/randy/projects/personal/web-apps/kaki-arcade-wt/T-17/tools/uat/runner.ts:118:7)\n    at async Module.run (file:///Users/randy/projects/personal/web-apps/kaki-arcade-wt/T-17/tools/uat/runner.ts:126:5)\n    at async file:///Users/randy/projects/personal/web-apps/kaki-arcade-wt/T-17/tools/uat/run.mjs:20:1",
+  "engines": {
+    "host": {
+      "engine": "chromium",
+      "version": "156.0.8078.4"
+    },
+    "phone": {
+      "engine": "chromium (legacy iPhone emulation)",
+      "version": "156.0.8078.4"
+    }
+  },
+  "command": "node tools/uat/run.mjs -- T-17-one-level --phones 8 --out round3",
+  "commit": "a405b58e4b5f22f69c9db44069f0518b25042e46",
+  "viewports": [
+    "1920×1080",
+    "844×390"
+  ],
+  "steps": [
+    {
+      "name": "Create room through host page",
+      "ms": 1911.8088749999997,
+      "status": "completed"
+    },
+    {
+      "name": "Solo level 1, tutorial skipped",
+      "ms": 7051.426707999999,
+      "status": "completed"
+    },
+    {
+      "name": "Cook and serve chicken rice using the paired phone",
+      "ms": 25096.848749999997,
+      "status": "failed",
+      "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n\nnull !== 6\n\n    at walk (file:///Users/randy/projects/personal/web-apps/kaki-arcade-wt/T-17/uat/slices/T-17-one-level.mjs:72:10)\n    at async file:///Users/randy/projects/personal/web-apps/kaki-arcade-wt/T-17/uat/slices/T-17-one-level.mjs:106:52\n    at async deadline (file:///Users/randy/projects/personal/web-apps/kaki-arcade-wt/T-17/tools/uat/core.ts:186:16)\n    at async Harness.step (file:///Users/randy/projects/personal/web-apps/kaki-arcade-wt/T-17/tools/uat/harness.ts:103:26)\n    at async oneLevel (file:///Users/randy/projects/personal/web-apps/kaki-arcade-wt/T-17/uat/slices/T-17-one-level.mjs:100:3)\n    at async work (file:///Users/randy/projects/personal/web-apps/kaki-arcade-wt/T-17/tools/uat/runner.ts:118:7)\n    at async Module.run (file:///Users/randy/projects/personal/web-apps/kaki-arcade-wt/T-17/tools/uat/runner.ts:126:5)\n    at async file:///Users/randy/projects/personal/web-apps/kaki-arcade-wt/T-17/tools/uat/run.mjs:20:1"
+    }
+  ],
+  "joins": [],
+  "errors": [],
+  "shotStates": [
+    {
+      "file": "01-host-tv-solo-start.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "02-phone1-phone-1-solo-start.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "03-host-tv-plate-ready.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "04-phone1-phone-1-plate-ready.jpg",
+      "unsettled": false
+    }
+  ],
+  "screenshots": [
+    "01-host-tv-solo-start.jpg",
+    "02-phone1-phone-1-solo-start.jpg",
+    "03-host-tv-plate-ready.jpg",
+    "04-phone1-phone-1-plate-ready.jpg",
+    "06-phone1-failure.png",
+    "05-host-failure.png"
+  ],
+  "files": [
+    {
+      "file": ".uat-run",
+      "bytes": 37
+    },
+    {
+      "file": "01-host-tv-solo-start.jpg",
+      "bytes": 170400
+    },
+    {
+      "file": "02-phone1-phone-1-solo-start.jpg",
+      "bytes": 180393
+    },
+    {
+      "file": "03-host-tv-plate-ready.jpg",
+      "bytes": 168590
+    },
+    {
+      "file": "04-phone1-phone-1-plate-ready.jpg",
+      "bytes": 179874
+    },
+    {
+      "file": "05-host-failure.png",
+      "bytes": 151333
+    },
+    {
+      "file": "06-phone1-failure.png",
+      "bytes": 183032
+    },
+    {
+      "file": "REPORT.md",
+      "bytes": 1172
+    },
+    {
+      "file": "run.json",
+      "bytes": 4275
+    }
+  ],
+  "totalBytes": 1039106,
+  "maxBytes": 12582912
+}

@@ -1,0 +1,13 @@
+
+ RUN  v4.1.12 /Users/randy/projects/personal/web-apps/kaki-arcade-wt/T-17
+
+T-06 kopitiam-first-shift 1 cooks 3000 steps/reload: 27.7ms
+T-06 kopitiam-first-shift 8 cooks 3000 steps/reload: 63.5ms
+T-06 zi-char-test-kitchen 1 cooks 3000 steps/reload: 32.6ms
+T-06 zi-char-test-kitchen 8 cooks 3000 steps/reload: 47.3ms
+
+ Test Files  6 passed (6)
+      Tests  64 passed (64)
+   Start at  15:01:26
+   Duration  143.56s (transform 875ms, setup 0ms, import 1.56s, tests 234.45s, environment 1ms)
+

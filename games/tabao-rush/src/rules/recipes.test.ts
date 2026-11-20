@@ -321,7 +321,7 @@ describe('TR-003 TR-004 TR-040 full recipe matches', { timeout: 240000 }, () => 
         if (!player) return {};
         return { pads: { [player.id]: driver.pads[context.step] ?? { stick: [0, 0], buttons: [] } } };
       },
-    })), { sources: readSources(fs, new URL('.', import.meta.url).pathname) });
+    })), { sources: readSources(fs, new URL('..', import.meta.url).pathname) });
     save('conformance.txt', formatReport(report)); save('conformance.json', JSON.stringify(report, null, 2));
     expect(report.ok, formatReport(report)).toBe(true);
   });

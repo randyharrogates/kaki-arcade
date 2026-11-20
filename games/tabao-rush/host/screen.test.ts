@@ -25,7 +25,7 @@ vi.mock('pixi.js',()=>{
     removeChild(node:Container){this.children.splice(this.children.indexOf(node),1);node.parent=undefined;}
     addChild(...nodes:Container[]){for(const node of nodes){this.children.push(node);node.parent=this;}}
   }
-  class Texture{dynamic=false;frame={width:0,height:0};orig={width:0,height:0};source={update(){metrics.uploads++;},resize(){}};update(){}constructor(){metrics.textures++;}static from(){return new Texture();}destroy(){}}
+  class Texture{dynamic=false;frame={width:0,height:0};orig={width:0,height:0};source={pixelWidth:89,pixelHeight:89,update(){metrics.uploads++;},resize(){}};update(){}constructor(){metrics.textures++;}static from(){return new Texture();}destroy(){}}
   class Sprite extends Container{texture:Texture|undefined;tint=0;constructor(texture?:Texture){super();this.texture=texture;}}
   class Application{stage=new Container();canvas={style:{},setAttribute(){}};renderer={prepare:{async upload(){}}};async init(){apps.stages.push(this.stage);}stop(){}render(){}destroy(){}}
   return {Container,Texture,Sprite,Application};
@@ -47,9 +47,11 @@ it('drives the mounted update through changing cooks, items, station progress an
   const view=tabaoRush.publicView(state) as View;
   // Prepare views outside the measured update path; no unchanged-view identity tautology.
   const views=Array.from({length:32},(_,i)=>({...view,tick:120+i,cooks:view.cooks.map(c=>({...c,x:2+i/32,y:3,facing:0 as const})),items:[{id:1,kind:'raw' as const,ingredient:'chicken' as const,place:{kind:'held' as const,cook:'a'}}],kitchens:[{id:'coop',score:120,tips:20,stars:2,orders:Array.from({length:6},(_,n)=>({id:n,dish:'chicken-rice',remaining:2400-i*60,total:3600,warning:false,arrivalStep:0}))}],orderEvents:[{type:'served' as const,kitchen:'coop',order:i%6,dish:'chicken-rice',step:120+i,cook:'a',seat:1,points:100,tip:i%2?12:0,delta:100}],stations:view.stations.map(s=>({...s,progress:i+1,total:60}))}));
-  const {createScreen}=await import('./screen');const screen=await createScreen(root,{view:views[0],width:1920,height:1080},()=>false);expect(screen).toBeDefined();
+  const {createScreen}=await import('./screen');const screen=await createScreen(root,{view:views[0],width:1920,height:1080},()=>false);expect(screen).toBeDefined();expect(Number(root.dataset.trTextureBytes)).toBeGreaterThan(0);
   // TR-055: backdrop is a fixed sibling; tutorial exit only selects uploaded textures.
   const { TUTORIAL_LEVEL } = await import('../src/rules/tutorial');
+  expect(() => screen?.update({view:{...view,level:structuredClone(view.level)},width:1920,height:1080})).not.toThrow();
+  expect(() => screen?.update({view:{...view,level:{...view.level,id:'unprepared'}},width:1920,height:1080})).toThrow('Kitchen was not prepared before ready');
   const prepared = { ...metrics };
   screen?.update({ view: { ...view, phase: 'tutorial', level: TUTORIAL_LEVEL, tutorial: { step: 0, done: [] } }, width: 1920, height: 1080 });
   render(performance.now()+1000);
@@ -124,6 +126,11 @@ it('drives the mounted update through changing cooks, items, station progress an
   const beforeTypeChange=metrics.uploads;working.type=working.type==='sink'?'chop':'sink';isolated.update({...sweep,tick:917},false);expect(metrics.uploads-beforeTypeChange).toBe(2);
   isolated.destroy();
   panels.destroy();screen?.destroy();
+  const { ConsoleScreen } = await import('./index');
+  const mounted=ConsoleScreen.mount(root,{view,width:1920,height:1080});
+  mounted.update({view:{...view,level:{...view.level,id:'not-prepared'}},width:1920,height:1080});
+  await expect(mounted.ready).rejects.toThrow('Kitchen was not prepared before ready');
+  mounted.destroy();
 });
 function scanHotPath(planted?:string){
   const forbidden:string[]=[];
@@ -216,7 +223,7 @@ it('fits a composed counter dish in full-resolution coordinates with half-detail
   assetConfig.override={frames:new Map<string,Packed>([
     ['container-plate-clean',base],['portion-rice-cooked',layer],
     ['dish-chicken-rice-plated',{...base,frame:{...base.frame,metadata:{composition:[{frame:'portion-rice-cooked',anchor:[80,10],order:1}]}}}],
-  ]),animations:new Map(),portraits:new Map(),divisor:2,destroy(){}};
+  ]),animations:new Map(),portraits:new Map(),divisor:2,manifestDecodedBytes:0,destroy(){}};
   const ctx=new Proxy({measureText:()=>({width:0}),createLinearGradient:()=>({addColorStop(){}})},{get:(target,key)=>key in target?target[key as keyof typeof target]:()=>{}});
   vi.stubGlobal('document',{fonts:{load:async()=>[],ready:Promise.resolve()},createElement:()=>({getContext:()=>ctx,toDataURL:()=>''})});
   vi.stubGlobal('matchMedia',()=>({matches:false}));vi.stubGlobal('requestAnimationFrame',()=>1);vi.stubGlobal('cancelAnimationFrame',()=>{});
@@ -235,3 +242,11 @@ it('fits a composed counter dish in full-resolution coordinates with half-detail
   expect((food?.zIndex ?? 0)-(plate?.zIndex ?? 0)).toBeCloseTo(0.0001);
   screen?.destroy();
 });
+
+it('counts uploaded RGBA sources once across atlas frames (PERF-024)', async () => {
+  const { uploadedTextureBytes } = await import('./screen');
+  const source = { pixelWidth: 1920, pixelHeight: 1080 };
+  const other = { pixelWidth: 512, pixelHeight: 256 };
+  expect(uploadedTextureBytes([{source},{source},{source:other}] as TextureLike[] as unknown as Pixi.Texture[])).toBe((1920*1080+512*256)*4);
+});
+interface TextureLike { source: {pixelWidth:number;pixelHeight:number} }

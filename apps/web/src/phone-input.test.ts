@@ -128,9 +128,27 @@ it('TR-020 Cross picks up cucumber through the real sender and receiver', () => 
   const r = rig();
   r.t.buffer.receive('seat-2', 0, 0, [0, 1, 0, 0]); r.advance(15);
   r.t.buffer.receive('seat-2', 1, 0, [0, 0, 0, 0]);
-  r.hold('move', { x: 1, y: 0 }); r.advance(40);
-  r.hold('move', { x: 0, y: -1 }); r.advance(1);
+  const level = r.t.session.state?.level;
+  if (!level) throw new Error('No level');
+  const crate = level.tiles.findIndex(tile => tile.kind === 'station' && tile.ingredient === 'cucumber');
+  const anchor = level.tiles[crate];
+  if (anchor?.kind !== 'station') throw new Error('No cucumber crate');
+  const vectors = [[1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1], [0, -1], [1, -1]] as const;
+  const [x, y] = vectors[anchor.facing ?? 2];
+  const goalX = crate % level.width + 0.5 + x;
+  const goalY = Math.floor(crate / level.width) + 0.5 + y;
+  // The perimeter crate faces the open work floor. Steer by position, not elapsed steps.
+  for (let step = 0; step < 600; step++) {
+    const cook = r.t.session.state?.cooks.find(c => c.id === 'seat-1');
+    if (!cook) throw new Error('No cook');
+    const dx = goalX - cook.x, dy = goalY - cook.y;
+    if (Math.hypot(dx, dy) < 0.04) break;
+    r.hold('move', { x: Math.max(-1, Math.min(1, dx * 15)), y: Math.max(-1, Math.min(1, dy * 15)) });
+    r.advance();
+  }
+  r.hold('move', { x: -x * 0.2, y: -y * 0.2 }); r.advance();
   r.hold('move', { x: 0, y: 0 }); r.advance();
+  expect(r.t.session.state?.cooks.find(c => c.id === 'seat-1')?.targetTile).toBe(crate);
   r.hold('cross', true); r.advance();
   expect(r.t.session.state?.inventory.held['seat-1']?.ingredient).toBe('cucumber');
   r.phone.stop();

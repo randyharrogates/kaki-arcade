@@ -2,7 +2,7 @@ import type { StepInputs } from '@kaki/platform';
 import { advanceStations, prepareStations } from './stations';
 import { interactItems, landItems } from './items';
 import { moveCooks } from './movement';
-import { TEST_LEVEL } from './level';
+import { ROUND_LEVEL } from '../levels/round';
 import { inventory } from './state';
 import type { Level, TabaoState, Tile } from './state';
 import { targetTile } from './target';
@@ -44,7 +44,7 @@ function resetKitchen(state: TabaoState, level: Level, phase: 'tutorial' | 'play
   };
 }
 export function startRound(state: TabaoState): TabaoState {
-  return resetKitchen(state.phase === 'tutorial' ? { ...state, players: state.players.map(p => ({ ...p, spectating: false })) } : state, TEST_LEVEL, 'play');
+  return resetKitchen(state.phase === 'tutorial' ? { ...state, players: state.players.map(p => ({ ...p, spectating: false })) } : state, ROUND_LEVEL, 'play');
 }
 export function tutorialStep(state: TabaoState, inputs: StepInputs): TabaoState {
   const lesson = state.tutorial;
