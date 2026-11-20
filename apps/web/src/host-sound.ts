@@ -1,3 +1,4 @@
+import type { AssetManifest } from '../../../tools/assets/manifest';
 import { createMusicPlayer, createSoundEngine, soundLevels, SOUND_STORAGE_KEY } from '@kaki/platform';
 import type { Sound } from '@kaki/platform';
 import type { ObservableSound } from './sound-state';
@@ -82,7 +83,7 @@ export function hostSound(target: Window = window) {
               const manifestURL = new URL('../../../assets/dist/manifest.json', import.meta.url);
               const response = await fetch(manifestURL);
               if (!response.ok) throw new Error('Music manifest unavailable');
-              const manifest = await response.json() as { music?: Record<string, Record<string, { file: string }>> };
+              const manifest = await response.json() as AssetManifest;
               const type = document.createElement('audio').canPlayType('audio/webm; codecs="opus"') ? 'webm' : 'm4a';
               const entry = manifest.music?.[id]?.[type];
               if (!entry) throw new Error('Music track missing');

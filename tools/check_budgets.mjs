@@ -50,6 +50,10 @@ export function deployBundleSize(output) {
   const words = [...(/RUDE_WORDS = \[([\s\S]*?)\]/.exec(source)?.[1] ?? '').matchAll(/'([^']+)'/g)].map(match => match[1] ?? '');
   /** @type {Set<string>} */
   const atlasFiles = new Set();
+  /** @type {Set<string>} */
+  const musicFiles = new Set();
+  /** @type {Set<string>} */
+  const menuFiles = new Set();
   let raw = 0; let gzip = 0;
   for (const file of files) {
     if (/\.map$|\.tsbuildinfo$/.test(file)) throw new Error(`Non-deployable build output: ${file}`);
@@ -61,6 +65,20 @@ export function deployBundleSize(output) {
     if (/(?:^|\/)manifest-[^/]+\.json$/.test(file)) {
       const parsed = /** @type {unknown} */ (JSON.parse(text));
       if (!parsed || typeof parsed !== 'object' || !('atlases' in parsed) || !Array.isArray(parsed.atlases)) throw new Error('Missing or invalid atlas: ' + file);
+      if ('music' in parsed) {
+        if (!parsed.music || typeof parsed.music !== 'object' || Array.isArray(parsed.music)) throw new Error('Missing or invalid music: ' + file);
+        for (const [track, codecs] of Object.entries(/** @type {Record<string, unknown>} */ (parsed.music))) {
+          if (!codecs || typeof codecs !== 'object' || Array.isArray(codecs) || Object.keys(codecs).sort().join(',') !== 'm4a,webm') throw new Error('Missing or invalid music: ' + file);
+          for (const [codec, detail] of Object.entries(/** @type {Record<string, unknown>} */ (codecs))) {
+            if (!detail || typeof detail !== 'object' || !('file' in detail) || typeof detail.file !== 'string' || !new RegExp(`^[\\w.-]+\\.${codec}$`).test(detail.file)) throw new Error('Missing or invalid music: ' + file);
+            const target = resolve(output, dirname(file), detail.file);
+            const path = relative(resolve(output), target);
+            if (path.startsWith('..') || isAbsolute(path) || !existsSync(target) || !files.includes(path)) throw new Error(`Missing or invalid music: ${file} -> ${detail.file}`);
+            musicFiles.add(path);
+            if (track === 'music-a-kopitiam') menuFiles.add(path);
+          }
+        }
+      }
       for (const atlas of /** @type {unknown[]} */ (parsed.atlases)) {
         if (!atlas || typeof atlas !== 'object' || !('full' in atlas) || !('half' in atlas)) throw new Error('Missing or invalid atlas: ' + file);
         for (const detail of [atlas.full, atlas.half]) {
@@ -77,10 +95,12 @@ export function deployBundleSize(output) {
     if (text.includes('RUDE_WORDS') || quoted.length >= 3) throw new Error(`Server code filter shipped: ${file}`);
     raw += bytes.length; gzip += gzipSync(bytes).length;
   }
-  // PERF-022 covers the shell. Manifest-named atlases are prepared on demand for a round
-  // (PERF-023/024); unrelated public assets still count against the shell budget.
-  const atlasGzip = [...atlasFiles].reduce((sum, file) => sum + gzipSync(readFileSync(resolve(output, file))).length, 0);
-  return { raw, gzip, shellGzip: gzip - atlasGzip, files };
+  // PERF-023/024 retain all round codecs and atlases in deployment. PERF-022
+  // charges only one menu-A codec, conservatively using the larger transfer.
+  const roundFiles = new Set([...atlasFiles, ...musicFiles]);
+  const roundGzip = [...roundFiles].reduce((sum, file) => sum + gzipSync(readFileSync(resolve(output, file))).length, 0);
+  const menuGzip = Math.max(0, ...[...menuFiles].map(file => gzipSync(readFileSync(resolve(output, file))).length));
+  return { raw, gzip, shellGzip: gzip - roundGzip + menuGzip, menuGzip, files };
 }
 /** PERF-020: decimal KB, as transferred. @param {number} gzip */
 export function withinControllerBudget(gzip) { return gzip <= 300_000; }
@@ -149,8 +169,9 @@ export function checkHostBundle() {
   console.log(`PERF-020 controller (shared entry): ${String(controller.raw)} bytes raw, ${String(controller.gzip)} bytes gzip / 300000`);
   if (!withinControllerBudget(controller.gzip)) throw new Error('PERF-020 controller transfer budget exceeded');
   const deployed = deployBundleSize(output);
-  console.log(`Deployment total (including round atlases): ${String(deployed.raw)} bytes raw, ${String(deployed.gzip)} bytes gzip`);
-  console.log(`PERF-022 deploy shell excluding round atlases: ${String(deployed.shellGzip)} bytes gzip / 1500000`);
+  console.log(`Deployment total (including round atlases and music): ${String(deployed.raw)} bytes raw, ${String(deployed.gzip)} bytes gzip`);
+  console.log(`PERF-022 deploy shell (one menu music encoding): ${String(deployed.shellGzip)} bytes gzip / 1500000`);
+  console.log(`PERF-022 shell without music: ${String(deployed.shellGzip - deployed.menuGzip)} bytes gzip`);
   if (!withinHostBudget(deployed.shellGzip)) throw new Error('PERF-022 host transfer budget exceeded');
 }
 

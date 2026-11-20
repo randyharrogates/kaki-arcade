@@ -23,10 +23,12 @@ export interface Atlas {
 }
 export interface Totals { full: SizeTotals; half: SizeTotals }
 export interface DataFile { file: string; source: string; bytes: number; sha256: string }
+export interface MusicFile { file: string; bytes: number; sha256: string }
 export interface AssetManifest {
+  music?: Record<string, Record<'webm' | 'm4a', MusicFile>>;
   version: 1; alphaMode: 'straight'; mipmaps: false; halfRule: string;
   atlases: Atlas[]; totals: Totals;
   sets: Record<string, { anchors: string[]; layers: string[]; metadata: string[]; encoding: 'lossless' | 'lossy'; quality: number; atlases: string[]; animations: Animation[]; totals: Totals }>;
-  rounds: Record<string, { sets: string[]; atlases: string[]; files: DataFile[]; collisionMap?: string; stationAnchors?: string; totals: Totals }>;
+  rounds: Record<string, { music?: string[]; sets: string[]; atlases: string[]; files: DataFile[]; collisionMap?: string; stationAnchors?: string; totals: Totals }>;
   levelBackgrounds?: Record<string, { type: 'level-background'; set: string; look: string; bakedBodies: string[]; stationAnchors: string; collisionMap: string }>;
 }

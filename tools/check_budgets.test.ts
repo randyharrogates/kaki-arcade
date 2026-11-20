@@ -192,3 +192,58 @@ it('PERF-010 rejects the development action hook in any deployed chunk', () => {
     expect(() => deployBundleSize(output)).not.toThrow();
   } finally { rmSync(output, { recursive: true, force: true }); }
 });
+
+it.each(['webm', 'm4a'])('rejects a missing deployed music %s path', codec => {
+  const output = mkdtempSync(join(tmpdir(), 'kaki-music-missing-'));
+  try {
+    writeFileSync(join(output, 'a.webm'), 'opus');
+    writeFileSync(join(output, 'a.m4a'), 'aac');
+    const music = { 'music-a-kopitiam': { webm: { file: 'a.webm' }, m4a: { file: 'a.m4a' }, [codec]: { file: 'missing.' + codec } } };
+    writeFileSync(join(output, 'manifest-hash.json'), JSON.stringify({ atlases: [], music }));
+    expect(() => deployBundleSize(output)).toThrow('Missing or invalid music');
+  } finally { rmSync(output, { recursive: true, force: true }); }
+});
+
+it.each(['../outside.webm', '/outside.webm', 'a.m4a', '', 'https://example.com/a.webm'])('rejects invalid music path %s', file => {
+  const output = mkdtempSync(join(tmpdir(), 'kaki-music-invalid-'));
+  try {
+    writeFileSync(join(output, 'manifest-hash.json'), JSON.stringify({ atlases: [], music: {
+      'music-a-kopitiam': { webm: { file }, m4a: { file: 'a.m4a' } },
+    } }));
+    expect(() => deployBundleSize(output)).toThrow('Missing or invalid music');
+  } finally { rmSync(output, { recursive: true, force: true }); }
+});
+
+it.each(['webm', 'm4a'])('PERF-022 charges A once at its larger %s encoding, retains all codecs and excludes B/C', larger => {
+  const output = mkdtempSync(join(tmpdir(), 'kaki-music-budget-'));
+  try {
+    mkdirSync(join(output, 'assets'));
+    const music: Record<string, Record<string, { file: string }>> = {};
+    let musicGzip = 0;
+    let menuGzip = 0;
+    for (const track of ['music-a-kopitiam', 'music-b-arcade', 'music-c-gamelan']) {
+      const codecs: Record<string, { file: string }> = {};
+      for (const codec of ['webm', 'm4a']) {
+        const file = `${track}.${codec}`;
+        const data = randomBytes(codec === larger ? 400_000 : 200_000);
+        writeFileSync(join(output, 'assets', file), data);
+        codecs[codec] = { file };
+        musicGzip += gzipSync(data).length;
+        if (track === 'music-a-kopitiam') menuGzip = Math.max(menuGzip, gzipSync(data).length);
+      }
+      music[track] = codecs;
+    }
+    const manifest = JSON.stringify({ atlases: [], music });
+    writeFileSync(join(output, 'assets/manifest-hash.json'), manifest);
+    let size = deployBundleSize(output);
+    expect(size.files).toHaveLength(7);
+    expect(size.shellGzip).toBe(gzipSync(manifest).length + menuGzip);
+    expect(size.gzip - size.shellGzip).toBe(musicGzip - menuGzip);
+    expect(withinHostBudget(size.shellGzip)).toBe(true);
+    // The shell alone fits; adding its required menu track breaches PERF-022.
+    writeFileSync(join(output, 'shell.bin'), randomBytes(1_200_000));
+    size = deployBundleSize(output);
+    expect(withinHostBudget(size.shellGzip - menuGzip)).toBe(true);
+    expect(withinHostBudget(size.shellGzip)).toBe(false);
+  } finally { rmSync(output, { recursive: true, force: true }); }
+});
