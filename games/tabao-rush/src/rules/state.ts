@@ -1,3 +1,4 @@
+import type { BotPlan } from './bots';
 import type { Tutorial } from './tutorial';
 import type { CookPick } from './cook-picker';
 import type { Kitchen, OrderEvent } from './orders';
@@ -65,6 +66,7 @@ export interface Cook {
 }
 
 export interface Participant {
+  readonly bot?: boolean;
   readonly team?: 0 | 1;
   readonly id: string;
   readonly seat: number;
@@ -110,6 +112,10 @@ export interface Item {
 export interface TabaoState {
   readonly trolley?: { readonly index: number; readonly tile: number; readonly direction?: 1 | -1; readonly blockedSince?: number };
   readonly roundLevelId?: string | undefined;
+  readonly teamSize?: number;
+  readonly botCrates?: Readonly<Record<string, number>>;
+  readonly botParking?: readonly number[];
+  readonly botPlans?: Readonly<Record<string, BotPlan>>;
   readonly phase?: 'pick' | 'tutorial' | 'play';
   readonly tutorial?: Tutorial;
   readonly picks?: readonly CookPick[];

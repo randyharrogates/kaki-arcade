@@ -98,6 +98,8 @@ it('drives the mounted update through changing cooks, items, station progress an
   expect(panels.stations[view.stations.indexOf(north)]?.sprite.zIndex).toBeLessThan(cookDepth);
   expect(panels.stations.every(s=>s.cue.sprite.zIndex>cookDepth&&s.cue.sprite.zIndex<30000)).toBe(true);
   expect(drawn.some(value=>['Empty','Work','Done','Fire','Burnt'].includes(value))).toBe(false);
+  panels.update({...view,players:view.players.map(p=>({...p,bot:true}))},false);
+  expect(drawn).toContain('Bot 1');
   // A raw progress sweep publishes only the eight changes in visible cell count.
   const working:View['stations'][number]={...north,status:'working',fire:false,total:800,progress:0};
   const sweep={...view,orderEvents:[],stations:[working]};
@@ -155,7 +157,7 @@ function scanHotPath(planted?:string){
     'hudSeconds!==vm.seconds','hudScore!==vm.score','hudStars!==vm.stars',
     'card.patience!==patience||card.urgency!==urgency',
     'r.nameLevel!==view.level||r.nameTile!==station.tile||r.nameType!==station.type',
-    'r.rejection!==rejection','colour!==r.colour||seat!==r.seat',
+    'r.rejection!==rejection','colour!==r.colour||seat!==r.seat||!!player?.bot!==r.bot',
     // DOM picker work runs only before play or once at its exit.
     "view.phase==='pick'||previous.phase==='pick'",
     'level!==view.level','r.note.sprite.visible&&r.notePending',
