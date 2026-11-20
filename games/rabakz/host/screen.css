@@ -126,12 +126,12 @@
 .rz-answered-teams { display: grid; grid-template-columns: 1fr 1fr; gap: var(--ka-space-21); min-height: 0; }
 .rz-answered-team { min-width: 0; }
 .rz-answered-team > header { display: flex; align-items: center; gap: var(--ka-space-13); height: var(--ka-space-55); margin-bottom: var(--ka-space-5); }
-.rz-team-members { position: relative; display: grid; grid-auto-flow: column; grid-template-rows: repeat(4, calc(var(--ka-space-55) + var(--ka-space-13))); grid-template-columns: minmax(0, 1fr); gap: var(--ka-space-5); }
+.rz-team-members { position: relative; display: grid; grid-auto-flow: column; grid-template-rows: repeat(4, var(--ka-space-89)); grid-template-columns: minmax(0, 1fr); gap: var(--ka-space-5); }
 .rz-answered-team[data-columns="2"] .rz-team-members { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--ka-space-13); }
 .rz-team-player .rz-seat-number { flex: none; }
 
 .rz-team-player { display: flex; align-items: center; gap: var(--ka-space-8); min-width: 0; }
-.rz-team-player-name { flex: 1 1 0; min-width: 0; overflow-wrap: anywhere; font-size: var(--ka-type-34); line-height: var(--ka-line-display); }
+.rz-team-player-name { flex: 1 1 0; min-width: 0; overflow-wrap: anywhere; font-size: var(--ka-type-34); line-height: var(--ka-line-body); }
 .rz-team-player-status { flex: 0 0 var(--ka-space-144); margin-left: auto; font-size: var(--ka-type-34); color: var(--ka-secondary); white-space: nowrap; line-height: var(--ka-line-display); }
 .rz-team-status-mark, .rz-team-score { display: block; }
 

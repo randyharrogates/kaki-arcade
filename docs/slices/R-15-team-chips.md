@@ -369,6 +369,8 @@ the index still reports both as unmerged because staging was sandbox-denied.
 
 ## Round 7 — review 3 corrections (PLAT-025, RZ-012; D-216, D-283, D-315, D-316)
 
+- Round 7b (PLAT-025, RZ-012): names use body line height (1.3), two-line rows use 89 px, and the footer reserves 377 + 144 + 13 px (534 px); fit checks include line height and the DOM two-line bound follows the token.
+
 - Footer C retains its φ widths, four-row column flow, colour bars and 55 px discs.
   Names, totals, header chips, reveal copy, status marks and individual points use 34 px.
   Full names can wrap to two 34 px display lines, without ellipsis or type stepping.

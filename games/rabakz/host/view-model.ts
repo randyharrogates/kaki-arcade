@@ -42,7 +42,7 @@ export function screenScale(width: number, height: number): number {
 }
 
 export function questionFit(prompt: string, options: readonly string[], picture: boolean, reveal = false, measure: MeasureText = fallbackMeasure, teams = false) {
-  const footer = space[377] + (teams ? space[89] : 0);
+  const footer = space[377] + (teams ? space[144] + space[13] : 0);
   const top = SCREEN.safe + SCREEN.header + SCREEN.headerGap;
   const available = SCREEN.innerHeight - SCREEN.header - SCREEN.headerGap;
   const contentHeight = available - footer - SCREEN.sectionGap;
@@ -141,10 +141,11 @@ export function teamFooterFit(view: RabakzPublicView, width: number, height: num
     const statusWidth = space[144];
     const nameWidth = columnWidth - space[55] - space[5] - statusWidth - 3 * space[8];
     const rows = Math.min(4, members.length);
-    const needed = (reveal ? space[89] : space[55]) + space[8] + space[55] + space[5] + rows * (space[55] + space[13]) + Math.max(0, rows - 1) * space[5];
-    return { id, width: widths[id], columns, rows, statusWidth, nameWidth, needed,
+    const rowHeight = space[89];
+    const needed = (reveal ? space[89] : space[55]) + space[8] + space[55] + space[5] + rows * rowHeight + Math.max(0, rows - 1) * space[5];
+    return { id, width: widths[id], columns, rows, rowHeight, statusWidth, nameWidth, needed,
       names: members.map(p => ({ id: p.id, fontSize: cssLength(tvType.body) })),
-      fits: members.length <= 4 * columns && members.every(p => textLines(p.name, nameWidth, tvType.body, measure).length <= 2) && needed <= height };
+      fits: members.length <= 4 * columns && members.every(p => textLines(p.name, nameWidth, tvType.body, measure).length <= 2 && textLines(p.name, nameWidth, tvType.body, measure).length * tvType.body * lineHeight.body <= rowHeight) && needed <= height };
   });
   return { halves, fits: halves.every(h => h.fits) && (!reveal || view.teamAwards !== undefined) };
 }
