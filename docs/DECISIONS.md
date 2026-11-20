@@ -2060,3 +2060,5 @@ Randy may overrule, for example to wrap names and give up question space instead
 
 
 **D-326 · 2026-11-20 · Randy, in chat (iPhone controller cut off in landscape Safari; "we need this fix fast", no tests)** (CTRL-002; D-051) — When the browser leaves less play height than the 110 px face-button diamond needs (landscape Safari with its tab bar), the four face buttons shrink to fit the height there is, never under the 55 px tap floor. Untested hot-fix; the batch UAT must cover a short landscape viewport (about 844 x 270) on Wok Kaki.
+
+**D-327 · 2026-11-20 · Randy, in chat ("can we remove the bar when in game?")** (CTRL-002, PLAT-002) — A page cannot hide iPhone Safari's bars, so the existing full-screen manifest (`display: fullscreen`, landscape, start at /play) is now linked from the page head with the iOS web-app tags. A phone that adds Kaki Arcade to its Home Screen opens the controller with no browser bars and joins by typing the room code. Untested on a real iPhone; check at X-09.
