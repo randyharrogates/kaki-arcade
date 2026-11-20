@@ -203,6 +203,7 @@ emulated browser.
   (P-13, development build, Chromium).
 - **PERF-020 controller start-up (2,000 ms):** 174.4 ms (R-19, production build, headless
   Chromium slowed 4x). Controller page about 165 KB gzip of 300,000 B (165,356 B at T-19's check, 2026-11-20).
+  TV deploy shell (PERF-022) 1,494,443 B gzip of 1,500,000 with menu music and the Settings screen on main (2026-11-20); about 5.5 KB of headroom, so the next shell change must find bytes first.
 - **PERF-040 game step (3.34 ms):** not assessed, run under contention (load about 20 on 8 cores):
   p99 Ali Bomb 0.0031, Rabakz 0.0048, Wok Kaki 0.0406 ms (F-10).
 - **Transfer and decoded size:** deploy shell 684,398 B gzip of 1,500,000 (X-10); Wok Kaki

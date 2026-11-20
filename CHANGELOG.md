@@ -2,6 +2,14 @@
 
 Newest first. One entry per closed slice, naming the requirement IDs.
 
+## 2026-11-20 — A-12, C-13b, C-31, C-33, R-21 merged together (D-318 as amended)
+- PLAT-036, RZ-035, PP-034, TR-063 (music): original music loops on the TV, preloaded before Start, silent rather than late if a track stalls.
+- DATA-002, PERF-002, PLAT-006, CTRL-009: the TV Settings screen (detail, music and effects), opened from the leader's phone, the S key or the "S: settings" hint (D-322).
+- PLAT-031, PLAT-033: each game screen reports where its content is, so the room code keeps clear of it (C-33).
+- PLAT-020, CTRL-002, CTRL-008: picker header spacing and the start-game UAT for all three games (C-31).
+- RZ-016, PLAT-022: the Rabakz team place screen shows the team score and the player's own points (R-21).
+- Randy asked to merge everything and run one full check on main.
+
 ## 2026-11-20 — T-17: Wok Kaki level 1, end to end
 - TR-051, TR-056: catalogue level 1 is the real round for 1 to 8 cooks; mid-round joiners watch until the next round and Play again seats them.
 - TR-040 (part): level 1 introduces chicken rice only; its drinks station and cup rack are plain counters and a third chop board replaces the kopi crate (D-323).
