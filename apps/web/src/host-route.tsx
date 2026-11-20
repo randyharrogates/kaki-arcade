@@ -1,3 +1,5 @@
+import { settingsLayout, settingsRemote } from './host-settings';
+import type { SettingsOptions } from './settings-options';
 import { RejoinNotice } from './rejoin-notice';
 import { SoundHint } from './sound-hint';
 import { preloadShellPictures } from './shell-images';
@@ -70,6 +72,10 @@ function hasSavedRoom(): boolean {
 }
 export function HostLobby() {
   useEffect(() => { void preloadShellPictures().catch(() => undefined); }, []);
+  const layout = settingsLayout(import.meta.env.DEV, location.search);
+  const remote = useMemo(settingsRemote, []);
+  const [Options, setOptions] = useState<typeof SettingsOptions | null>(null);
+  useEffect(() => { if (import.meta.env.DEV && layout) void import('./settings-options').then(module => { setOptions(() => module.SettingsOptions); }); }, [layout]);
   const audio = useMemo(() => sharedHostSound(), []);
   const [view, setView] = useState(() => lobbyView({ room: createRoom(), links: new Map(), code: '', pairing: hasSavedRoom() ? 'restoring' : 'creating', origin: location.origin }));
   const displays = useMemo(sessionDisplayStore, []);
@@ -102,7 +108,13 @@ export function HostLobby() {
     const present = (input: Parameters<typeof lobbyView>[0]): void => {
       if (alive) { setRejoinNotice(input.rejoinNotice ?? null); setPicker(input.picker ?? initialPicker(gameMetas)); setRoom(input.room); setTeamSetup(input.teamSetup ?? null); }
       latest = { ...input, origin: location.origin, joinOrigin: String(import.meta.env.KAKI_JOIN_ORIGIN) };
-      if (alive) setView(lobbyView(latest, demoClock ? { now: () => performance.now() - demoStart } : clock));
+      const nextView = lobbyView(latest, demoClock ? { now: () => performance.now() - demoStart } : clock);
+      if (import.meta.env.DEV && layout && nextView.joinLink) {
+        const url = new URL(nextView.joinLink); url.searchParams.set('settingsLayout', layout);
+        nextView.joinLink = url.href;
+        if (nextView.qrPayload) nextView.qrPayload = url.href;
+      }
+      if (alive) setView(nextView);
     };
     const demoStart = performance.now();
     const tick = window.setInterval(() => { if (latest?.room.players.some(player => player.disconnectedAt !== null)) present(latest); }, 1000);
@@ -121,7 +133,9 @@ export function HostLobby() {
         window.setTimeout(() => { if (alive && params.has('change')) present({ ...demoChange(input, params.get('change') ?? ''), origin: location.origin }); }, 2000);
       });
     } else {
-      const controller = createHost(browserDependencies(String(import.meta.env.KAKI_SIGNAL_URL), undefined, undefined, value => { if (alive) displays.publish(value); }, event => { host.current?.sessionEvent(event); }), input => { present({ ...input, origin: location.origin }); });
+      const dependencies = browserDependencies(String(import.meta.env.KAKI_SIGNAL_URL), undefined, undefined, value => { if (alive) displays.publish(value); }, event => { host.current?.sessionEvent(event); });
+      if (import.meta.env.DEV && layout) dependencies.consoleSettings = action => { remote.command(action); };
+      const controller = createHost(dependencies, input => { present({ ...input, origin: location.origin }); });
       host.current = controller; void controller.start();
     }
     return () => {
@@ -187,7 +201,7 @@ export function HostLobby() {
     <div class="announcements" aria-live="polite" aria-atomic="true">{announcement.current}</div>
     <ol class="seats" data-wrap={view.seats.some(seat => seat.connection === 'Scan to join' || seat.connection === 'Seat held')} aria-label="Player seats">{view.seats.map((seat, index) => <Seat key={seat.number} localSeat={room.players.find(isLocalSeat)?.seat} seat={seat} remove={() => { host.current?.removePlayer(seat.number); }} index={changedSeats > 1 ? index : 0}/>)}</ol>
   </main>;
-  return <><RejoinNotice notice={rejoinNotice}/><SessionSurface sound={audio.sound} displays={displays} room={room} picker={picker} lobby={lobby} teamSetup={teamSetup} localDevice={localDevice} command={(action, value) => { host.current?.keyboard(action, value); }}
+  return <>{import.meta.env.DEV && layout && Options && room.phase === 'lobby' && picker.screen === 'lobby' && <Options layout={layout} sound={audio.sound} remote={remote} authorised={room.players.some(p => p.seat === room.leader && p.disconnectedAt === null)}/>}<RejoinNotice notice={rejoinNotice}/><SessionSurface sound={audio.sound} displays={displays} room={room} picker={picker} lobby={lobby} teamSetup={teamSetup} localDevice={localDevice} command={(action, value) => { host.current?.keyboard(action, value); }}
     startTeams={() => { host.current?.keyboard('teams-start'); }}
     back={() => { host.current?.returnToPicker(); }} again={() => { host.current?.playAgain(); }} continued={() => { host.current?.continueResults(); }}/>
     <SessionPausePanel displays={displays} codeGroups={view.codeGroups} joinLink={view.joinLink} sound={audio.sound} paused={room.phase === 'paused'} resume={() => { host.current?.keyboard('resume'); }} quit={() => { host.current?.keyboard('quit'); }}/></>;

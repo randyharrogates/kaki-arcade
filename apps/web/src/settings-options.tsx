@@ -1,0 +1,44 @@
+import { useEffect, useState } from 'preact/hooks';
+import type { Sound } from '@kaki/platform';
+import { browserDetailStorage, setDetailSetting } from './detail-preparation';
+import { hostSettings } from './host-settings';
+import type { SettingsRemote } from './host-settings';
+import './settings-options.css';
+/** Only imported by the dev-only host route branch. No animation loop or renderer. */
+export function SettingsOptions({ layout, sound, remote, authorised }: { layout: 'a' | 'b' | 'c'; sound: Sound; remote: SettingsRemote; authorised: boolean }) {
+  const [open, setOpen] = useState(false);
+  const [selected, select] = useState(0);
+  const [values, setValues] = useState(() => hostSettings(browserDetailStorage).read());
+  const refresh = (): void => { setValues({ ...hostSettings(browserDetailStorage).read(), music: sound.getLevel('music'), effects: sound.getLevel('effects') }); };
+  const change = (index: number, direction: -1 | 1): void => {
+    if (!authorised) return;
+    if (index === 0) {
+      const modes = ['auto', 'full', 'lower'] as const;
+      const current = hostSettings(browserDetailStorage).read().detailMode;
+      setDetailSetting(browserDetailStorage, modes[(modes.indexOf(current) + direction + 3) % 3] ?? 'auto');
+    } else {
+      const channel = index === 1 ? 'music' : 'effects';
+      sound.setLevel(channel, Math.max(0, Math.min(100, sound.getLevel(channel) + direction * 5)));
+    }
+    refresh();
+  };
+  useEffect(() => remote.subscribe(action => {
+    if (!authorised) return;
+    if (action === 'open') { refresh(); setOpen(true); }
+    else if (action === 'close') setOpen(false);
+    else if (open && (action === 'previous' || action === 'next')) select((selected + (action === 'next' ? 1 : 2)) % 3);
+    else if (open) change(selected, action === 'raise' ? 1 : -1);
+  }), [remote, authorised, open, selected]);
+  useEffect(() => { if (!authorised) setOpen(false); }, [authorised]);
+  if (!open) return <button class="ka-panel ka-pressable settings-trigger" onKeyDown={event => { event.stopPropagation(); }} disabled={!authorised} onClick={() => { remote.command('open'); }}>Settings</button>;
+  const row = (index: number) => <div class="ka-panel settings-row" data-selected={index === selected} key={index}>
+    <label for={`setting-${String(index)}`}>{['Detail level', 'Music', 'Effects'][index]}</label>
+    {index === 0 ? <select id="setting-0" class="ka-panel" value={values.detailMode} onFocus={() => { select(index); }} onChange={event => { if (authorised) { setDetailSetting(browserDetailStorage, event.currentTarget.value as 'auto' | 'full' | 'lower'); refresh(); } }}><option value="auto">Auto</option><option value="full">Full</option><option value="lower">Lower</option></select> : <div class="settings-volume"><button class="ka-panel ka-pressable" aria-label={`Lower ${index === 1 ? 'music' : 'effects'}`} onFocus={() => { select(index); }} onClick={() => { change(index, -1); }}>−</button><output id={`setting-${String(index)}`}>{index === 1 ? values.music : values.effects}%</output><button class="ka-panel ka-pressable" aria-label={`Raise ${index === 1 ? 'music' : 'effects'}`} onFocus={() => { select(index); }} onClick={() => { change(index, 1); }}>+</button></div>}
+  </div>;
+  return <main class="screen ka-surface settings-options" data-layout={layout} aria-label={`Settings option ${layout.toUpperCase()}`} onKeyDown={event => { event.stopPropagation(); if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); remote.command('close'); } }}>
+    <header><div><h1>Settings</h1><p>Saved on this TV · Leader controls</p></div><button autoFocus class="ka-panel ka-pressable" onClick={() => { remote.command('close'); }}>Back to lobby</button></header>
+    <div class="settings-body">{layout === 'b' ? <><section class="ka-panel settings-group"><h2>Display</h2>{row(0)}<p>Auto checks each game as its first round prepares.</p></section><section class="ka-panel settings-group"><h2>Sound</h2>{row(1)}{row(2)}</section></> : <section class="settings-list" aria-label="Settings">{[0, 1, 2].map(row)}</section>}
+    {layout === 'c' && <aside class="ka-panel settings-preview"><h2>Live preview</h2><div class="ka-surface settings-table" data-theme="peek-poker" data-detail={values.detailMode} aria-label="Illustrative table detail preview">{values.detailMode !== 'lower' && <span aria-hidden="true">✦</span>}<div class="ka-panel">♠</div><div class="ka-panel">♥</div><div class="ka-panel">♣</div>{values.detailMode !== 'lower' && <span aria-hidden="true">✦</span>}</div><p>{values.detailMode === 'auto' ? 'Auto · measured per game' : values.detailMode === 'lower' ? 'Lower · half resolution, 30 fps' : 'Full · full resolution'}</p>{(['music', 'effects'] as const).map(channel => <label class="settings-meter">{channel === 'music' ? 'Music' : 'Effects'}<meter min="0" max="100" value={values[channel]}/><span>{values[channel]}%</span></label>)}</aside>}</div>
+    <footer>Use your phone to choose a row and adjust it, or Tab on this keyboard.</footer>
+  </main>;
+}

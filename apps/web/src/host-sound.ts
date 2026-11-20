@@ -1,4 +1,5 @@
-import { createSoundEngine, soundLevels, SOUND_STORAGE_KEY } from '@kaki/platform';
+import { hostSettings } from './host-settings';
+import { createSoundEngine } from '@kaki/platform';
 import type { Sound } from '@kaki/platform';
 import type { ObservableSound } from './sound-state';
 
@@ -9,7 +10,9 @@ export function hostSound(target: Window = window) {
   let engine: Sound | undefined;
   let storage: Storage | undefined;
   try { storage = target.localStorage; } catch { /* Defaults remain available. */ }
-  const levels = soundLevels(storage);
+  const settings = hostSettings({ getItem: key => storage?.getItem(key) ?? null, setItem: (key, value) => { storage?.setItem(key, value); } });
+  const saved = settings.read();
+  const levels = { music: saved.music, effects: saved.effects };
   const listeners = new Set<() => void>();
   const options = { capture: true };
   const remove = () => {
@@ -30,7 +33,7 @@ export function hostSound(target: Window = window) {
       if (!context) {
         context = new AudioContext();
         context.addEventListener('statechange', update);
-        engine = createSoundEngine(context, { getItem: () => JSON.stringify(levels), setItem: (_key, value) => storage?.setItem(SOUND_STORAGE_KEY, value) });
+        engine = createSoundEngine(context, { getItem: () => JSON.stringify(levels), setItem: () => undefined });
       }
       if (context.state !== 'running' && context.state !== 'closed') void context.resume().then(update).catch(() => undefined);
       update();
@@ -46,7 +49,8 @@ export function hostSound(target: Window = window) {
       setLevel: (channel, level) => {
         if (!Number.isFinite(level)) return;
         levels[channel] = Math.max(0, Math.min(100, level));
-        try { storage?.setItem(SOUND_STORAGE_KEY, JSON.stringify(levels)); } catch { /* Keep session levels. */ }
+        settings.save({ ...settings.read(), ...levels });
+        for (const listener of listeners) listener();
         engine?.setLevel(channel, levels[channel]);
       },
     };
