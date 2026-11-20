@@ -1,10 +1,11 @@
+import type { ContentBoundsProps } from '../../../packages/platform/src/game/presentation';
 import { PeekPokerScreen, sameTable } from './Screen';
 // Share the mounted renderer's field comparison so publication and drawing agree.
 export { sameTable } from './Screen';
 import { preloadCards } from './assets';
 import type { PokerPublicView } from './view-model';
 
-interface Options { view: PokerPublicView; width: number; height: number }
+interface Options extends ContentBoundsProps { view: PokerPublicView; width: number; height: number }
 /** Public-only adapter; all network, decode and mounted warm-up precede ready. */
 export const ConsoleScreen = {
   mount(root: HTMLElement, initial: Options) {

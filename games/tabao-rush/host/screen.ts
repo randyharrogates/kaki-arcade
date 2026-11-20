@@ -1,4 +1,5 @@
-import { space, tv } from '../../../packages/ui/src/scale';
+import type { ContentBoundsProps } from '../../../packages/platform/src/game/presentation';
+import { wokContentBounds, rasterContentBounds } from './content-bounds';
 import { TUTORIAL_LEVEL } from '../src/rules/tutorial';
 import { TEST_LEVEL } from '../src/rules/level';
 import { duration, bezierAt, bezier } from '../../../packages/ui/src/motion-tokens';
@@ -24,7 +25,7 @@ const depthOrder=(a:Container,b:Container)=>a.zIndex-b.zIndex;
 const kitchenMoveCurve = Array.from({ length: duration.slow + 1 }, (_, i) => bezierAt(bezier.inOut, i / duration.slow));
 const NEUTRAL_TINT=Number.parseInt(ON_COLOUR.slice(1),16);
 const theme = THEMES['tabao-rush'];
-export interface Options { localLeader?: boolean; view: unknown; width: number; height: number; detail?: 'full' | 'half'; heads?: Readonly<Record<string,string>> }
+export interface Options extends ContentBoundsProps { localLeader?: boolean; view: unknown; width: number; height: number; detail?: 'full' | 'half'; heads?: Readonly<Record<string,string>> }
 interface Node { depth:number; sprite: Sprite; x: number; y: number; oldX: number; oldY: number; controlled: boolean; baseScale:number }
 /** A single WebGL sprite scene. UI text is rasterised only at publication, never in RAF. */
 export async function createScreen(root: HTMLElement, initial: Options, cancelled: () => boolean) {
@@ -155,6 +156,8 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
     for(let i=0;i<model.used;i++){const draw=model.draws[i];if(draw){const node=place(draw.packed,x+draw.x*fit,y+draw.y*fit,undefined,draw.scale*fit,undefined,controlled,item.id*(ITEM_DRAW_CAP+1)+i+1);if(node)setDepth(node,y*10+i/10000);}}
   }
   let publishedCards=-1,publishedOverflow=-1;
+  let boundsReady = false;
+  let currentBounds = initial.contentBounds;
   function update(options:Options) {
     const next=options.view as View;
     if(next.level!==view.level || next.tick<view.tick){poseActions.fill('idle');poseStart.fill(next.tick);distances.fill(0);vm.positions.fill(NaN);}
@@ -171,6 +174,7 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
     if (motion.matches) stage.position.x = stageTo;
     if(view.phase==='tutorial'||previous.phase==='tutorial')tutorial.update(view, options.width, options.height, options.localLeader);
     if(view.phase==='pick'||previous.phase==='pick')picker.update(view,options.width,options.height);
+    if (boundsReady && (view.phase !== previous.phase || view.tutorial?.step !== previous.tutorial?.step || currentBounds !== options.contentBounds)) { currentBounds = options.contentBounds; currentBounds?.(measureContent); }
     background.texture = kitchenTextures.get(view.level) ?? kitchenTextures.get(view.phase === 'tutorial' ? TUTORIAL_LEVEL : TEST_LEVEL) ?? Texture.EMPTY;
     for(let i=0;i<view.cooks.length;i++) {
       const cook=view.cooks[i]; if(!cook) continue;
@@ -239,17 +243,9 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
   app.render(); // upload and draw every active texture before readiness
   frame=requestAnimationFrame(render);
   // PLAT-034: read-only content bounds for the production room chip. No frame work.
-  const measureContent = (event: Event) => {
-    if (!(event instanceof CustomEvent) || typeof event.detail !== 'function') return;
-    const boxes = stage.children.filter(child => child !== background && child.visible && child.alpha > 0).map(child => {
-      const b = child.getBounds(); return { x: b.x, y: b.y, width: b.width, height: b.height };
-    });
-    // The complete floor remains reserved as cooks move, plus the raster diagnostic line.
-    boxes.push({ x: worldX(0), y: worldY(0), width: view.level.width*TILE, height: view.level.height*TILE*DEPTH });
-    boxes.push({ x: tv.safeMargin, y: space[34], width: tv.width / 2, height: space[21] });
-    const respond = event.detail as (boxes: {x:number;y:number;width:number;height:number}[]) => void;
-    respond(boxes);
-  };
-  if (typeof root.addEventListener === 'function') root.addEventListener('kaki-measure-content', measureContent);
-  return { update, destroy() { if (typeof root.removeEventListener === 'function') root.removeEventListener('kaki-measure-content', measureContent); destroyed=true; cancelAnimationFrame(frame); app.destroy(true,{children:true}); panels.destroy(); picker.destroy(); tutorial.destroy(); kitchenTextures.forEach(texture => { texture.destroy(true); }); backgroundTexture?.destroy(true); assets.destroy(); }, capacity: pool.entries.length };
+  const measureContent = () => wokContentBounds(root, innerWidth, innerHeight, () => rasterContentBounds(stage.children, background,
+    { x: worldX(0), y: worldY(0), width: view.level.width*TILE, height: view.level.height*TILE*DEPTH }));
+  boundsReady = true;
+  currentBounds?.(measureContent);
+  return { update, destroy() { currentBounds?.(null); destroyed=true; cancelAnimationFrame(frame); app.destroy(true,{children:true}); panels.destroy(); picker.destroy(); tutorial.destroy(); kitchenTextures.forEach(texture => { texture.destroy(true); }); backgroundTexture?.destroy(true); assets.destroy(); }, capacity: pool.entries.length };
 }

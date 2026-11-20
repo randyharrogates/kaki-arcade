@@ -3,14 +3,14 @@ import type { hostCounts } from './counts';
 import { prepareSetup, prepareMatch } from './session-loading';
 import type { PreparedSetup } from './game-setup';
 import { createSession, gamePlayers } from '@kaki/platform';
-import type { GameModule, InitContext, JsonValue, RoomState, SessionEvent, SessionFrames, SessionTransport, Sound, TeamId, GamePresentation } from '@kaki/platform';
+import type { GameModule, InitContext, JsonValue, RoomState, SessionEvent, SessionFrames, SessionTransport, Sound, TeamId, GamePresentation, ContentBoundsProps } from '@kaki/platform';
 import { createInputBuffer } from '@kaki/sim-core';
 import { INPUT_STALE_STEPS, SEQ_MODULO } from '@kaki/protocol';
 import type { ComponentType } from 'preact';
 
 // The registry erases the individual module's state/settings types at this boundary only.
 export type LoadedGame = GameModule<unknown, object>;
-export interface ScreenProps { localLeader?: boolean; view: never; width: number; height: number; detail?: 'full' | 'half'; sound?: Sound | undefined; soundHistory?: { previous: unknown } | undefined }
+export interface ScreenProps extends ContentBoundsProps { localLeader?: boolean; view: never; width: number; height: number; detail?: 'full' | 'half'; sound?: Sound | undefined; soundHistory?: { previous: unknown } | undefined }
 export interface MountedHostScreen extends GamePresentation<HTMLElement, unknown> {
   mount(root: HTMLElement, options: ScreenProps): { ready: Promise<void>; update(options: ScreenProps): void; destroy(): void };
 }

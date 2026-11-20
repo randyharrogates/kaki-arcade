@@ -1,3 +1,5 @@
+import type { ContentBoundsProps } from '../../../packages/platform/src/game/presentation';
+import { measureContentBounds } from './content-bounds';
 import { bestLabel } from './best';
 import { resultsBoard, updateResultBest } from './results';
 import { must } from '../src/rules/invariant';
@@ -130,7 +132,7 @@ export function sameTable(a:PokerPublicView|undefined,b:PokerPublicView):boolean
   for(let i=0;i<a.hands.length;i++) {const p=must(a.hands[i]),q=must(b.hands[i]);if(p.id !== q.id || p.name !== q.name || p.points !== q.points) return false;}
   return true;
 }
-export interface ScreenOptions {view:PokerPublicView;width:number;height:number;reduced?:boolean;at?:number}
+export interface ScreenOptions extends ContentBoundsProps {view:PokerPublicView;width:number;height:number;reduced?:boolean;at?:number}
 /** Mount once and feed public snapshots. Layout boxes supply canvas coordinates. */
 export function PeekPokerScreen(root: HTMLElement, deck: CardDeck) {
   root.innerHTML='<div class="pp-viewport"><section class="pp-table" data-theme="peek-poker"><canvas width="1920" height="1080"></canvas><aside class="pp-players"></aside><div class="pp-grid"></div><aside class="pp-side"><h1></h1><div class="pp-shared"><p>Shared cards</p><div class="pp-shared-cards"><i></i><i></i><i></i></div></div><div class="pp-timer"><strong></strong><span></span></div><ol class="pp-hands"></ol></aside></section></div>';
@@ -149,7 +151,17 @@ export function PeekPokerScreen(root: HTMLElement, deck: CardDeck) {
   let handsKey='', resultsKey='';
   const rows=new Map<string,{row:HTMLDivElement;name:HTMLSpanElement;status:HTMLSpanElement;locked:boolean}>();
   let current:ScreenOptions|undefined;
+  let prepared = false, boundsKey = '';
+  const provider = () => measureContentBounds(root, innerWidth, innerHeight);
   function update(options:ScreenOptions) {
+    drawUpdate(options);
+    const next = `${options.view.phase}:${String(options.view.round)}`;
+    if (prepared && (next !== boundsKey || options.contentBounds !== currentBounds)) {
+      boundsKey = next; currentBounds = options.contentBounds; currentBounds?.(provider);
+    }
+  }
+  let currentBounds: ContentBoundsProps['contentBounds'];
+  function drawUpdate(options:ScreenOptions) {
     const {view,width,height,at}=options;const quiet=options.reduced ?? media.matches;
     if(sameTable(snapshot,view) && oldWidth === width && oldHeight === height && oldQuiet === quiet && oldAt === at) return;
     current=options;oldWidth=width;oldHeight=height;oldQuiet=quiet;oldAt=at;
@@ -218,5 +230,6 @@ export function PeekPokerScreen(root: HTMLElement, deck: CardDeck) {
       table.style.removeProperty('opacity');
     });
   }
-  return {update,ready,destroy(){window.removeEventListener('resize',resize);cancelAnimationFrame(frame);media.removeEventListener('change',preference);root.replaceChildren();}};
+  const prepare = async (options: ScreenOptions) => { await ready(options); prepared = true; update(options); };
+  return {update,ready:prepare,destroy(){currentBounds?.(null);window.removeEventListener('resize',resize);cancelAnimationFrame(frame);media.removeEventListener('change',preference);root.replaceChildren();}};
 }

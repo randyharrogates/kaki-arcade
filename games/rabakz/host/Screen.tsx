@@ -1,3 +1,5 @@
+import type { ContentBoundsProps } from '../../../packages/platform/src/game/presentation';
+import { measureContentBounds } from './content-bounds';
 import type { Sound } from '@kaki/platform';
 import { cuesFor, scheduleCue } from './sound';
 import { useContext, useLayoutEffect, useRef, useState } from 'preact/hooks';
@@ -276,7 +278,7 @@ export function loadScreenFonts(fonts: { ready: Promise<unknown>; load: (name: s
   }).catch(() => { /* Keep the current fallback fit when a face cannot load. */ });
 }
 
-export function RabakzScreen({ view, width, height, reduced = reducedMotion(), slow = 1, frozenAt, sound, soundHistory }: {
+export function RabakzScreen({ view, width, height, reduced = reducedMotion(), slow = 1, frozenAt, sound, soundHistory, contentBounds }: ContentBoundsProps & {
   view: RabakzPublicView; width: number; height: number; sound?: Sound | undefined; soundHistory?: { previous: unknown } | undefined; reduced?: boolean; slow?: number; frozenAt?: number | undefined;
 }) {
   const previousSoundView = useRef<RabakzPublicView | null>(null);
@@ -319,6 +321,10 @@ export function RabakzScreen({ view, width, height, reduced = reducedMotion(), s
   const board = results ? scoreboardModel(view) : undefined;
   const final = view.phase === 'final';
   const card = finalCardModel(view);
+  useLayoutEffect(() => {
+    contentBounds?.(() => viewport.current ? measureContentBounds(viewport.current, innerWidth, innerHeight) : []);
+    return () => { contentBounds?.(null); };
+  }, [contentBounds, view.phase, model?.questionId, model && layoutIdentity(model), fontEpoch]);
   if (!model && !results && !final) return null;
   return <div ref={viewport} class="rz-viewport" data-theme="rabakz" style={viewportStyle(width, height)}>
     <div class="rz-artboard" style={inlineStyle({ transform: `translate(-50%, -50%) scale(${String(screenScale(width, height))})` })}>
