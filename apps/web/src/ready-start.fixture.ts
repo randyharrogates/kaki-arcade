@@ -61,6 +61,7 @@ export async function readyStartFixture(changed: (view: PhoneView) => void = () 
   await output;
   return {
     phone, get view() { return view; }, get sent() { return sent; }, get accepted() { return accepted; },
+    // Copies apps/web/src/host.ts: the room becomes `playing` only after the session start resolves.
     async finish() { releaseAssets(); await starting; receive({ v: 1, t: 'room', phase: 'playing', players: 3, leader: true, team: null }); },
     step() { frame?.(1000 / 60); },
     stop() { phone.stop(); adapter.stop(); links.stop(); },

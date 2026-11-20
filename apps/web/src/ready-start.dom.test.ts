@@ -5,7 +5,7 @@ import { build } from 'vite';
 import { rabakzBank } from '@kaki/content-rabakz/vite';
 import { expect, it } from 'vitest';
 
-it('CTRL-005 CTRL-006 TR-020 leader startup and Ready selection crossfade accept exactly one real press', async () => {
+it('CTRL-005 CTRL-006 leader startup and Ready selection crossfade accept exactly one real press', async () => {
   const path = (name: string) => fileURLToPath(new URL(name, import.meta.url));
   const entry = path('./ready-start-dom.fixture.ts');
   const bundle = await build({ configFile: false, esbuild: { jsx: 'automatic', jsxImportSource: 'preact' },

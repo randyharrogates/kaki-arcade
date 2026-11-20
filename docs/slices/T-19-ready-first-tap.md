@@ -1,6 +1,6 @@
 # T-19 — First Ready, round 2
 
-CTRL-005, CTRL-006, TR-020. Round 1's picture-gate diagnosis was incorrect. The supplied
+CTRL-005, CTRL-006. Round 1's picture-gate diagnosis was incorrect. The supplied
 `uat/evidence/T-10-tutorial/t19-round3/run.json:34` (also :95 and :112) still records
 leader 2 presses, others 1, with no click timeouts. No browser/UAT was run in round 2.
 
@@ -96,7 +96,7 @@ Sequential checks, all with `VITEST_MAX_WORKERS=2`, each completed within 15 min
 - ESLint on all six changed/new TypeScript files: final run passed, 0 errors/warnings. Initial fixture type-style findings were fixed.
 - `git diff --check`: passed. DOM test was typechecked/linted only, never executed.
 
-## Round 2b — DOM fixture picture gate (CTRL-005, CTRL-006, TR-020)
+## Round 2b — DOM fixture picture gate (CTRL-005, CTRL-006)
 
 Fixture only: the former picker message in `ready-start.fixture.ts:38` supplied an
 empty `blurb`. `packages/protocol/src/channel.ts:305` requires 1–89 characters;
@@ -130,3 +130,9 @@ Round 2b sequential checks (all with `VITEST_MAX_WORKERS=2`):
 - `pnpm exec eslint apps/web/src/ready-start.fixture.ts apps/web/src/ready-start.test.ts apps/web/src/ready-start.dom.test.ts --max-warnings 0`: passed.
 - `git diff --check`: passed. DOM test not executed; real press/crossfade confirmation
   is still requested from the integrator.
+
+## Review 2 (integrator)
+
+- Clean. TR-020 was dropped from the tests and this note: it is about stick movement, not Ready.
+- The fixture's `finish()` sends room `playing` itself after the start resolves, copying the host's ordering in `apps/web/src/host.ts` (the room becomes `playing` only once start completes). If that ordering changes, update the fixture; the fix itself keys on the phase the phone receives.
+- `controllerInput` still drops input silently outside `playing` (`phone.ts`); the phase gate prevents the known case.

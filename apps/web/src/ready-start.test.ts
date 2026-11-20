@@ -2,7 +2,7 @@ import { expect, it } from 'vitest';
 import { phoneController } from './phone';
 import { readyStartFixture } from './ready-start.fixture';
 
-it('CTRL-005 CTRL-006 TR-020 initial leader layout stays in starting until input can be accepted', async () => {
+it('CTRL-005 CTRL-006 initial leader layout stays in starting until input can be accepted', async () => {
   const f = await readyStartFixture();
   try {
     // The real reconnect receiver validates picker metadata before publishing it.
