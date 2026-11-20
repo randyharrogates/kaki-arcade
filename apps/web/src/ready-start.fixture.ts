@@ -35,7 +35,8 @@ export async function readyStartFixture(changed: (view: PhoneView) => void = () 
   const receive = dial.onControl;
   receive({ v: 1, t: 'seat', seat: 1, colour: 0, name: 'Cook 1', nameReplaced: false, resumed: false, seatToken: SECRET });
   receive({ v: 1, t: 'room', phase: 'lobby', players: 3, leader: true, team: null });
-  receive({ v: 1, t: 'picker-state', revision: 1, screen: 'starting', leaderName: 'Cook 1', game: { id: 'tabao-rush', name: 'Wok Kaki', blurb: '', min: 1, max: 8 }, reason: null, failed: false });
+  const { id, name, blurb, players } = tabaoRush.meta;
+  receive({ v: 1, t: 'picker-state', revision: 1, screen: 'starting', leaderName: 'Cook 1', game: { id, name, blurb, min: players.min, max: players.max }, reason: null, failed: false });
   links.peer('c1', { bindInput() { /* No held input. */ }, sendHost(message) {
     return channel.send(message, wire => { receive(wire); return true; });
   } });

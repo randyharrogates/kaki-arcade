@@ -95,3 +95,38 @@ Sequential checks, all with `VITEST_MAX_WORKERS=2`, each completed within 15 min
 - `pnpm exec tsc -b tsconfig.build.json`: passed, including final recheck after test edits.
 - ESLint on all six changed/new TypeScript files: final run passed, 0 errors/warnings. Initial fixture type-style findings were fixed.
 - `git diff --check`: passed. DOM test was typechecked/linted only, never executed.
+
+## Round 2b — DOM fixture picture gate (CTRL-005, CTRL-006, TR-020)
+
+Fixture only: the former picker message in `ready-start.fixture.ts:38` supplied an
+empty `blurb`. `packages/protocol/src/channel.ts:305` requires 1–89 characters;
+`packages/platform/src/reconnect/phone.ts:124–125` silently rejects the whole message.
+Thus `view.picker` remained null. `phone-route.tsx:145–146` derived an empty game ID
+and skipped preloading entirely, even with the working Vite stub. The picture-bearing
+layout then kept `picturesPending` true (:178). Overlap was not cancelling the preload:
+no preload had started. Its keyed incoming layer retains the mounted controller
+(`Overlap.tsx:57–59`); outgoing layers are inert (:77).
+
+Production `host.ts:205` uses `pickerView`, whose metadata projection
+(`packages/platform/src/picker.ts:53`) includes the registered game's nonempty blurb
+(`games/tabao-rush/src/rules/meta.ts:7`). The fixture now uses those same metadata
+fields instead of handwritten substitutes. No production change is needed for this
+failure, and it does not establish another cause for the original dropped Ready.
+
+The unit regression asserts the received game ID before and after `finish()`, catching
+this fixture fault without a browser. The DOM test waits for the controls' settled,
+non-inert picture gate before its real mouse press; its kit handler, crossfades,
+held feedback and exactly-one sent/accepted assertions remain intact. Integrator's
+pre-resolver image stub and mouse movement are preserved.
+
+Close-out: DOM/browser execution remains for the integrator, per the round 2b brief.
+No network, installs or commits. Only apps/web and this slice note were edited.
+
+Round 2b sequential checks (all with `VITEST_MAX_WORKERS=2`):
+
+- Unit command recorded above, excluding DOM/browser cases: 99 files and 1,034 tests
+  passed in 301.23 seconds, including the new picker-ID assertions.
+- `pnpm exec tsc -b tsconfig.build.json`: passed.
+- `pnpm exec eslint apps/web/src/ready-start.fixture.ts apps/web/src/ready-start.test.ts apps/web/src/ready-start.dom.test.ts --max-warnings 0`: passed.
+- `git diff --check`: passed. DOM test not executed; real press/crossfade confirmation
+  is still requested from the integrator.

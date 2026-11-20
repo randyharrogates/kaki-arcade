@@ -53,6 +53,8 @@ it('CTRL-005 CTRL-006 TR-020 leader startup and Ready selection crossfade accept
     await page.evaluate(async () => { await (Reflect.get(window, 'finish') as () => Promise<void>)(); });
     const ready = page.getByRole('button', { name: 'Ready', exact: true });
     await ready.waitFor();
+    // Visibility precedes the passive picture-preload effect. Wait for its gate before pressing.
+    await page.waitForSelector('.phone-game-controls[aria-busy="false"]:not([inert])');
     // Real pointer events at the button's centre. Playwright's hover() actionability wait never
     // settled in this fixture although the button is visible, unmoving and unchanged (checked per frame).
     const box = await ready.boundingBox();
@@ -69,6 +71,7 @@ it('CTRL-005 CTRL-006 TR-020 leader startup and Ready selection crossfade accept
     await page.waitForTimeout(300);
     expect(await page.evaluate(() => (Reflect.get(window, 'counts') as () => unknown)())).toEqual({ sent: 1, accepted: 1 });
     expect(await selected.getAttribute('aria-pressed')).toBe('true');
-    expect(await page.locator('button.ka-layout-ghost').count()).toBe(0);
+    // The selection crossfade's ghost leaves when its animation ends; wait for it, bounded.
+    await expect.poll(() => page.locator('button.ka-layout-ghost').count(), { timeout: 2000 }).toBe(0);
   } finally { await browser.close(); }
 }, 60000);
