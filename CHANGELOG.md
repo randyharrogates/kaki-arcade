@@ -2,6 +2,10 @@
 
 Newest first. One entry per closed slice, naming the requirement IDs.
 
+## 2026-11-20 — C-32: game display names
+- PLAT-001, D-316: players see Wok Kaki (was Tabao Rush) and Ali Bomb (was Peek Poker) on the picker, phones, start screens, results, landing, canvas labels, dev pages and the specimen. Ids, folders, package names, CSS prefixes, design-gate boards and historical records keep the old names.
+- Picker evidence: `uat/evidence/C-09-game-picker/c32-round2`. Not yet: start-screen, results and landing stills, which come with C-31's UAT runs; C-09's header alignment check fails on main and moves to C-31.
+
 ## 2026-11-20 — R-19: Rabakz phone polish
 - RZ-031: the phone's status title pulses once only on success ("Right"); "Wrong", "Locked out" and neutral titles stay still; reduced motion drops the pulse and keeps the state (D-235). A game opts a title into the kit's pulse from its own stylesheet; the kit matches no text.
 - Titles in one status strip share the smallest size any of them needs at that width.

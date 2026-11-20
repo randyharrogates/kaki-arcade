@@ -23,6 +23,7 @@ bullet per feature; the detail is in `docs/slices/`, `CHANGELOG.md` and `DECISIO
   player and a game pad one more (C-12; D-162, D-165).
 - The TV seat watches Ali Bomb and Rabakz ("Watching", no hand or scores) and plays Wok Kaki; a
   connected phone always leads (C-27; D-230, D-231, D-282).
+- Players see the games as Wok Kaki and Ali Bomb everywhere (C-32; D-316).
 - Game picker: the leader picks on the phone; games that cannot be played say why; the tile grows
   into a start screen with the game's picture, settings mirrored from the leader's phone and the
   seats (C-09, A-09, R-04; D-174).
