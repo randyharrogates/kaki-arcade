@@ -41,8 +41,9 @@ export async function until<T>(host: Page, predicate: () => T | Promise<T>, { la
     if (clock?.installed && clock.paused) {
       await bounded(host.clock.runFor(step), Math.max(1, timeoutMs - (performance.now() - start)));
       simulated += step;
-      // Yield to phone/network work; never use a potentially paused page timer.
-      await delay(0);
+      // Yield real time to phone/network work so simulated time cannot outrun a phone's input
+      // (R-19 waited 30 ms per step); never use a potentially paused page timer.
+      await delay(30);
     } else { await delay(step); }
   }
 }
