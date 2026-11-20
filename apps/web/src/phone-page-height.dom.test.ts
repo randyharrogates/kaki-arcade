@@ -70,8 +70,10 @@ it('PLAT-022 CTRL-005 measures lobby, picker and Results on rotation and page mo
     for (const screen of ['lobby', 'results']) {
       await page.evaluate(screen => { (Reflect.get(window, 'draw') as (screen: string) => void)(screen); }, screen);
       await page.waitForSelector(screen === 'results' ? '.phone-results' : '.phone-lobby');
-      await expect.poll(() => page.locator('.phone-page').evaluate(node => node.getBoundingClientRect().height),
-        { message: `rejoin → rotate → ${screen}` }).toBe(844);
+      await expect.poll(() => page.locator('.phone-page').evaluate(node => ({
+        height: node.getBoundingClientRect().height,
+        inlineHeight: (node as HTMLElement).style.height,
+      })), { message: `rejoin → rotate → ${screen}` }).toEqual({ height: 844, inlineHeight: '844px' });
     }
     // Real phoneController selector and GameController mount/unmount; only
     // transport/state are fixtures. Check the reported post-game squeeze path.

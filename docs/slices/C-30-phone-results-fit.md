@@ -212,3 +212,15 @@ files, with zero warnings. Design lint passed, **588 files scanned**; CSS is
 covered by that check. The only attempted browser runs were the branch/main
 height-test comparison described above; the fit DOM test and stills script
 were not run. The original route was restored after the main comparison.
+
+## Integrator, after round 5 (2026-11-20)
+
+- **The page-height change is withdrawn.**
+  - With main's `phone-route.tsx`, the rotation test passes: rendered and inline height are both 844 after rejoin, rotate, lobby, then Results, once the viewport has settled.
+  - The reviewer's probe read main's stale inline height 200 ms after rotating, before main's own `visualViewport` resize listener had run.
+  - The "245 px of 844" squeeze was never reproduced. It came from the fit test's race, now fixed by waiting for the page to take the new viewport height.
+  - So no page-height defect exists on main, and a change to every phone screen is not justified. `phone-route.tsx` now differs from main only by `data-results`, `data-leader` and the `phone-results-picker` class that the CSS uses. The rotation test stays as regression cover.
+- **The fix is proven.**
+  - With main's `phone.css` swapped in, `phone-results-fit.dom.test.ts` fails: "Back to game picker" does not fit, at the landscape sizes.
+  - With this branch's CSS it passes, and so does `phone-page-height.dom.test.ts` (2 files, both pass).
+- **"Portrait is unchanged" is true again:** only landscape Results at heights up to 430 px change, and only for the leader.
