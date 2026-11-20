@@ -1,0 +1,66 @@
+import { fileURLToPath } from 'node:url';
+import preact from '@preact/preset-vite';
+import { chromium } from 'playwright';
+import { build } from 'vite';
+import { expect, it } from 'vitest';
+
+it('PLAT-022 CTRL-005 measures lobby, picker and Results on rotation and page mount', async () => {
+  const path = (relative: string) => fileURLToPath(new URL(relative, import.meta.url));
+  const entry = path('./phone-page-height-fixture.tsx');
+  const built = await build({ configFile: false, define: { 'import.meta.env.DEV': 'false' }, plugins: [preact(), {
+    name: 'phone-page-height-fixture',
+    resolveId: id => id === entry ? id : undefined,
+    load(id) {
+      if (id === entry) return `import {render} from 'preact'; import {PhonePage} from '${path('./phone-route.tsx')}';
+        window.mountPhone = () => render(<PhonePage/>, document.body);
+        window.unmountPhone = () => render(null, document.body);
+        window.mountPhone();`;
+      if (id.endsWith('/phone-browser.ts')) return 'export const phoneBrowserDependencies = () => ({});';
+      if (id.endsWith('/phone-demo.ts')) return 'export const phoneDemo = () => null;';
+      if (id !== path('./phone.ts')) return;
+      return `let presentView;
+        const view = {connected:true,seat:1,name:'Cloud Noodle',colour:'var(--ka-seat-1)',leader:true,
+          phase:'lobby',theme:'console',title:'Waiting for players',detail:'',code:'H7KQ9MXR',
+          action:null,players:[],picker:null};
+        window.draw = screen => presentView({...view,phase:screen === 'results' ? 'results' : 'lobby',
+          picker:screen === 'picker' ? {screen:'picker',games:[],reason:null} : null,
+          resultStats:screen === 'results' ? [{label:'Score',value:21}] : []});
+        export const phoneView = () => view;
+        export const phoneController = () => null;
+        export const offersTeamChoice = () => false;
+        export const createPhone = (_deps,_code,present) => {presentView=present;present(view);window.phoneReady=true;return {stop(){}};};`;
+    },
+  }], build: { write: false, minify: false, lib: { entry, formats: ['es'] }, rolldownOptions: { output: { codeSplitting: false } } } });
+  const output = Array.isArray(built) ? built[0] : built;
+  if (!output || !('output' in output)) throw new Error('Missing phone height bundle');
+  const chunk = output.output.find(item => item.type === 'chunk');
+  if (!chunk) throw new Error('Missing phone height code');
+  const browser = await chromium.launch({ headless: true });
+  try {
+    const page = await browser.newPage({ viewport: { width: 667, height: 375 } });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.addStyleTag({ content: '* { box-sizing: border-box; } body { margin: 0; }' });
+    for (const asset of output.output) {
+      if (asset.type === 'asset' && asset.fileName.endsWith('.css')) await page.addStyleTag({ content: String(asset.source) });
+    }
+    await page.addScriptTag({ type: 'module', content: chunk.code });
+    await page.waitForFunction(() => Reflect.get(window, 'phoneReady') === true);
+    for (const screen of ['lobby', 'picker', 'results']) {
+      await page.evaluate(screen => { (Reflect.get(window, 'draw') as (screen: string) => void)(screen); }, screen);
+      await page.waitForSelector(screen === 'results' ? '.phone-results' : screen === 'picker' ? '.phone-picker' : '.phone-lobby');
+      for (const [width, height] of [[667, 375], [390, 844], [667, 375]] as const) {
+        await page.setViewportSize({ width, height });
+        await expect.poll(() => page.locator('.phone-page').evaluate(node => ({
+          height: node.getBoundingClientRect().height,
+          inlineHeight: (node as HTMLElement).style.height,
+          viewport: window.visualViewport?.height ?? innerHeight,
+        })), { message: `${screen} ${String(width)} × ${String(height)}` }).toEqual({ height, inlineHeight: `${String(height)}px`, viewport: height });
+      }
+    }
+    // Mount a new element after resize events have already fired, with no subsequent event.
+    await page.evaluate(() => { (Reflect.get(window, 'unmountPhone') as () => void)(); });
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.evaluate(() => { (Reflect.get(window, 'mountPhone') as () => void)(); });
+    await expect.poll(() => page.locator('.phone-page').evaluate(node => (node as HTMLElement).style.height)).toBe('844px');
+  } finally { await browser.close(); }
+}, 120000);
