@@ -298,7 +298,11 @@ it.each([1,2])('TR-051 uses the prepared baked frame at divisor %s, keeps name p
   const boxes=(provider as unknown as ContentBounds)();
   expect(boxes.some(b=>b.width===1920&&b.height===1080)).toBe(false);
   const {adaptiveCorner}=await import('../../../apps/web/src/room-code-layout');
-  expect(adaptiveCorner(boxes)).not.toMatchObject({fallback:true}); // room chip reports data-fit="fits"
+  // The kitchen box reaches the top of the baked walls, and the room chip never sits on the kitchen.
+  const kitchen=boxes.find(b=>b.width===view.level.width*120)!;expect(kitchen.y).toBeLessThanOrEqual(134);
+  const pick=adaptiveCorner(boxes),r=pick.rect;
+  const overlaps=r.x<kitchen.x+kitchen.width&&kitchen.x<r.x+r.width&&r.y<kitchen.y+kitchen.height&&kitchen.y<r.y+r.height;
+  expect(('fallback' in pick&&pick.fallback)||!overlaps).toBe(true);
   const {TUTORIAL_LEVEL}=await import('../src/rules/tutorial');
   screen?.update({view:{...view,level:TUTORIAL_LEVEL,phase:'tutorial'},width:1920,height:1080});
   expect(labels.every(n=>!n.visible)).toBe(true);

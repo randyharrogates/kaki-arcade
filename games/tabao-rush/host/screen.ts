@@ -9,7 +9,7 @@ import { nameText, displayName, labelOrigin } from './text';
 import { createItemModels, itemDrawCap } from './item-model';
 import { createCookPicker } from './cook-picker';
 import { ViewModel, colourFor, tintFor } from './view-model';
-import { createPanels } from './panels';
+import { CARD_LAYOUT, createPanels } from './panels';
 // Registers renderer.prepare (PixiJS 8 adds it only through this extension), used to upload every texture before play.
 import 'pixi.js/prepare';
 import { Application, Container, Sprite, Texture } from 'pixi.js';
@@ -35,6 +35,8 @@ export function uploadedTextureBytes(textures: readonly Texture[]): number {
 export interface Options extends ContentBoundsProps { localLeader?: boolean; view: unknown; width: number; height: number; detail?: 'full' | 'half'; heads?: Readonly<Record<string,string>> }
 interface Node { depth:number; sprite: Sprite; x: number; y: number; oldX: number; oldY: number; controlled: boolean; baseScale:number }
 /** A single WebGL sprite scene. UI text is rasterised only at publication, never in RAF. */
+/** Wall height in world units, as baked by tools/blender/levels.py; walls rise above the floor box. */
+const WALL_Z = 1.2;
 export async function createScreen(root: HTMLElement, initial: Options, cancelled: () => boolean) {
   await Promise.all([document.fonts.load(`34px ${fontStack.body}`, 'Time Score Stars Tips 0123456789 ★☆'),document.fonts.load(`bold 34px ${fontStack.body}`),document.fonts.load(`55px ${fontStack.display}`, 'Time Score Stars Tips 0123456789 ★☆'),document.fonts.ready]);
   const assets = await preload(initial.detail ?? 'full');
@@ -272,9 +274,12 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
   await app.renderer.prepare.upload(uploaded);
   app.render(); // upload and draw every active texture before readiness
   frame=requestAnimationFrame(render);
+  // PLAT-034: the kitchen box starts at the top of the baked walls (1.2 units tall in tools/blender/levels.py).
   // PLAT-034: read-only content bounds for the production room chip. No frame work.
   const measureContent = () => wokContentBounds(root, innerWidth, innerHeight, () => rasterContentBounds(stage.children, background,
-    { x: worldX(0)+stage.position.x, y: worldY(0), width: view.level.width*TILE, height: view.level.height*TILE*DEPTH }, panels.labels.map(label=>label.sprite)));
+    { x: worldX(0)+stage.position.x, y: projectY(0,view.level.height,WALL_Z), width: view.level.width*TILE, height: worldY(view.level.height)-projectY(0,view.level.height,WALL_Z) }, panels.labels.map(label=>label.sprite)).concat(
+    // The first order card arrives after the chip has placed itself; keep its slot clear during play.
+    view.phase === 'tutorial' ? [] : [{ x: CARD_LAYOUT.x, y: CARD_LAYOUT.y, width: CARD_LAYOUT.width, height: CARD_LAYOUT.height }]));
   boundsReady = true;
   currentBounds?.(measureContent);
   return { update, destroy() { currentBounds?.(null); destroyed=true; cancelAnimationFrame(frame); app.destroy(true,{children:true}); panels.destroy(); picker.destroy(); tutorial.destroy(); generatedKitchens.forEach(texture => { texture.destroy(true); }); backgroundTexture?.destroy(true); assets.destroy(); }, capacity: pool.entries.length };
