@@ -93,11 +93,15 @@ function shift(ordinal: number, id: string, name: string, venue: LevelDefinition
   });
   if (ordinal >= 5) stations.push({ id: 'extinguisher', kind: 'extinguisher', tile: 7, facing: 2, kitchen: 'coop' });
   const used = new Set(stations.map(s => s.tile));
+  // D-337: inaccessible surfaces are walls, never unusable stash counters.
+  const collision = Array.from({ length: 90 }, (_, tile) => [0, 14, 75, 89].includes(tile) ? 'wall' as const : (blocked.has(tile) || !isFloor(tile)) && !used.has(tile) ? 'counter' as const : 'floor' as const);
+  const counterAccess = (tile: number) => [tile - width, tile + width, ...(tile % width ? [tile - 1] : []), ...(tile % width < width - 1 ? [tile + 1] : [])].some(t => collision[t] === 'floor' && !used.has(t) && (ordinal % 2 !== 0 || ordinal === 2 || !path.includes(t)));
+  const accessibleCollision = collision.map((kind, tile) => kind === 'counter' && !counterAccess(tile) ? 'wall' as const : kind);
   return { id, name, venue, width, height, kitchens: ['coop'],
-    collision: Array.from({ length: 90 }, (_, tile) => [0, 14, 75, 89].includes(tile) ? 'wall' : (blocked.has(tile) || !isFloor(tile)) && !used.has(tile) ? 'counter' : 'floor'),
+    collision: accessibleCollision,
     stations, spawns: Array.from({ length: 90 }, (_, t) => t).filter(t => isFloor(t) && !path.includes(t)).slice(0, 8).map(tile => ({ tile, kitchen: 'coop', facing: 6 as const })),
     allowedDishes, ordinal, firesEnabled: ordinal >= 5,
-    twists: ordinal === 2 ? [{ kind: 'lunch-rush' }] : ordinal % 2 ? [{ kind: 'pass-counter', tiles: [...blocked].filter(t => !used.has(t)) }] : [{ kind: 'moving-trolley', path }],
+    twists: ordinal === 2 ? [{ kind: 'lunch-rush' }] : ordinal % 2 ? [{ kind: 'pass-counter', tiles: [...blocked].filter(t => accessibleCollision[t] === 'counter') }] : [{ kind: 'moving-trolley', path }],
     roundSeconds: 210, soloThresholds: [200, 400, 600] };
 }
 export const LEVELS: readonly LevelDefinition[] = [FIRST_KITCHEN,

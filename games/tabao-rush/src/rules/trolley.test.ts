@@ -89,3 +89,45 @@ it.each(LEVELS.filter(level => level.twists.some(t => t.kind === 'moving-trolley
     expect(waiting.trolley.tile).not.toBe(blocked);
   }
 });
+
+it.each(LEVELS.filter(l => l.twists.some(t => t.kind === 'moving-trolley')))('TR-050/D-337 $id drops and throws never rest on any path tile', async level => {
+  const { dropLeaving, floorTile, itemPress, landItems, THROW_STEPS } = await import('./items');
+  const state = required(loadLevel(level, 811, [player]).state);
+  const path = required(level.twists.find(t => t.kind === 'moving-trolley'));
+  for (const tile of path.path) {
+    const x = tile % level.width + 0.5, y = Math.floor(tile / level.width) + 0.5;
+    const cook = { ...required(state.cooks[0]), x, y, facing: 0 as const };
+    const item = { id: 1, kind: 'raw' as const, ingredient: 'chicken' as const, processes: [], place: { kind: 'held' as const, cook: player.id } };
+    const held = { ...state, cooks: [cook], inventory: { ...inventory(), held: { [player.id]: item } } };
+    const expected = state.level.tiles.flatMap((t, i) => t.kind === 'floor' && !path.path.includes(i) ? [i] : []).sort((a, b) => {
+      const distance = (i: number) => (i % level.width + 0.5 - x) ** 2 + (Math.floor(i / level.width) + 0.5 - y) ** 2;
+      return distance(a) - distance(b) || a - b;
+    })[0];
+    expect(floorTile(held, cook)).toBe(expected);
+    expect(dropLeaving(held, player.id).inventory.floor[required(expected)]).toHaveLength(1);
+    // Isolate landing selection: a clear four-tile throw ends on each path tile.
+    const launch = { ...cook, x: x < 4.5 ? x + 4 : x - 4, facing: x < 4.5 ? 4 as const : 0 as const };
+    const clear = { ...held, cooks: [launch], level: { ...held.level, tiles: held.level.tiles.map(() => ({ kind: 'floor' as const })) } };
+    const planned = required(itemPress(clear, player.id, 'triangle').inventory.flights[0]).place;
+    if (planned.kind !== 'flight') throw new Error('Missing path landing');
+    const nearest = floorTile(clear, cook);
+    expect(planned.rest).toEqual({ kind: 'floor', tile: nearest });
+    expect(planned.end).toEqual({ x: nearest % level.width + 0.5, y: Math.floor(nearest / level.width) + 0.5 });
+    for (const facing of [0, 2, 4, 6] as const) {
+      const thrown = itemPress({ ...held, cooks: [{ ...cook, facing }] }, player.id, 'triangle');
+      const flight = required(thrown.inventory.flights[0]).place;
+      if (flight.kind !== 'flight') throw new Error('Missing flight');
+      if (flight.rest.kind === 'floor') expect(path.path).not.toContain(flight.rest.tile);
+      expect(Math.floor(flight.end.y) * level.width + Math.floor(flight.end.x)).toBe(flight.rest.tile);
+      const landed = landItems({ ...thrown, tick: thrown.tick + THROW_STEPS });
+      for (const pathTile of path.path) expect(landed.inventory.floor[pathTile] ?? []).toHaveLength(0);
+    }
+  }
+});
+
+it.each(LEVELS)('TR-050/D-337 $id validates counter access off trolley paths', level => {
+  expect(validateLevel(level)).toEqual([]);
+  const tile = level.collision.findIndex(kind => kind === 'counter');
+  const collision = level.collision.map((kind, i) => i === tile ? kind : 'wall');
+  expect(validateLevel({ ...level, collision }).join()).toContain(`Counter ${String(tile)} needs access floor off the trolley path.`);
+});

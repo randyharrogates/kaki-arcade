@@ -56,6 +56,8 @@ export function validateLevel(input: unknown): string[] {
   const distance = (tile: number, dist: Map<number, number>) => Math.min(...adjacent(tile).map(t => dist.get(t) ?? Infinity));
   // A single connected floor also makes nearest-floor leave/drop fallbacks safe (T-02).
   if (distances.some(dist => d.collision.some((_, t) => walkable(t) && !dist.has(t)))) problems.push('Every floor tile must connect to every spawn so floor fallbacks cannot cross a split kitchen.');
+  const trolleyPath = new Set(d.twists.flatMap(t => t.kind === 'moving-trolley' && Array.isArray(t.path) ? t.path as readonly number[] : []));
+  for (let tile = 0; tile < d.collision.length; tile++) if (d.collision[tile] === 'counter' && !adjacent(tile).some(t => walkable(t) && !trolleyPath.has(t))) problems.push(`Counter ${String(tile)} needs access floor off the trolley path.`);
   const directions = [[1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1], [0, -1], [1, -1]];
   const facingAccess = (a: LevelDefinition['stations'][number]) => {
     const [dx, dy] = directions[a.facing] ?? [0, 0];

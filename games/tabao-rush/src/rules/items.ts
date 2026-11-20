@@ -14,6 +14,8 @@ export const THROW_RANGE = 4;
 export const THROW_STEPS = secondsToSteps(0.377);
 export const FLOOR_LIMIT = 24;
 
+const trolleyPath = (state: TabaoState): readonly number[] => state.level.twists?.find(t => t.kind === 'moving-trolley')?.path ?? (state.trolley ? [state.trolley.tile] : []);
+
 export function heldItem(state: TabaoState, id: string): Item | undefined {
   return state.inventory.held[id];
 }
@@ -46,7 +48,8 @@ export function relocate(state: TabaoState, item: Item, place: ItemLocation): Ta
   return { ...state, inventory: index };
 }
 
-/** Emergency fallback for a leave or a path with no unoccupied floor tile.
+/** Nearest off-path floor, with ascending tile index breaking distance ties.
+ * Emergency fallback for a leave or a path with no unoccupied floor tile.
  * Reachability across split kitchens belongs to T-06.
  */
 export function floorTile(state: TabaoState, point: Point): number {
@@ -54,7 +57,7 @@ export function floorTile(state: TabaoState, point: Point): number {
   let distance = Infinity;
   let foundFree = false;
   for (let tile = 0; tile < state.level.tiles.length; tile += 1) {
-    if (state.level.tiles[tile]?.kind !== 'floor' || tile === state.trolley?.tile) continue;
+    if (state.level.tiles[tile]?.kind !== 'floor' || trolleyPath(state).includes(tile)) continue;
     const free = !state.inventory.floor[tile]?.length && !state.inventory.reserved[tile];
     if (foundFree && !free) continue;
     if (free && !foundFree) { foundFree = true; distance = Infinity; }
@@ -128,7 +131,7 @@ function throwEnd(state: TabaoState, cook: Cook): Point {
 }
 
 /** Sample the bounded four-tile segment backwards, recording each crossed tile once.
- * The selected point stays on that segment, so publication and resting agree.
+ * D-337 redirects path landings to the nearest off-path floor centre.
  */
 function resting(state: TabaoState, start: Point, end: Point): {
   end: Point; rest: { kind: 'counter' | 'floor'; tile: number };
@@ -136,6 +139,10 @@ function resting(state: TabaoState, start: Point, end: Point): {
   const endpoint = Math.floor(end.y) * state.level.width + Math.floor(end.x);
   if (endpoint !== state.level.extinguisherTile && state.level.tiles[endpoint]?.kind === 'counter' && !state.inventory.counters[endpoint] && !state.inventory.reserved[endpoint]) {
     return { end, rest: { kind: 'counter', tile: endpoint } };
+  }
+  if (trolleyPath(state).includes(endpoint)) {
+    const tile = floorTile(state, end);
+    return { end: { x: tile % state.level.width + 0.5, y: Math.floor(tile / state.level.width) + 0.5 }, rest: { kind: 'floor', tile } };
   }
   // Tile-boundary parameters give exact traversal even for very short corner intersections.
   const ts = [0, 1];
@@ -152,14 +159,18 @@ function resting(state: TabaoState, start: Point, end: Point): {
   for (const t of candidates) {
     const point = { x: start.x + (end.x - start.x) * t, y: start.y + (end.y - start.y) * t };
     const tile = Math.floor(point.y) * state.level.width + Math.floor(point.x);
-    if (tile !== state.trolley?.tile && state.level.tiles[tile]?.kind === 'floor' && !state.inventory.floor[tile]?.length && !state.inventory.reserved[tile]) {
+    if (state.level.tiles[tile]?.kind === 'floor' && !state.inventory.floor[tile]?.length && !state.inventory.reserved[tile]) {
+      if (trolleyPath(state).includes(tile)) {
+        const destination = floorTile(state, point);
+        return { end: { x: destination % state.level.width + 0.5, y: Math.floor(destination / state.level.width) + 0.5 }, rest: { kind: 'floor', tile: destination } };
+      }
       return { end: point, rest: { kind: 'floor', tile } };
     }
   }
   // If the whole path is occupied, conserve on the start floor pile.
   const own = Math.floor(start.y) * state.level.width + Math.floor(start.x);
-  const tile = own !== state.trolley?.tile && state.level.tiles[own]?.kind === 'floor' ? own : floorTile(state, start);
-  return { end: start, rest: { kind: 'floor', tile } };
+  const tile = !trolleyPath(state).includes(own) && state.level.tiles[own]?.kind === 'floor' ? own : floorTile(state, start);
+  return { end: tile === own ? start : { x: tile % state.level.width + 0.5, y: Math.floor(tile / state.level.width) + 0.5 }, rest: { kind: 'floor', tile } };
 }
 
 function throwItem(state: TabaoState, cook: Cook): TabaoState {

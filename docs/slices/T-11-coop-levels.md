@@ -144,3 +144,48 @@ Final logs and the exact probes are saved in `uat/evidence/T-11-coop-levels/roun
 ### Requests
 
 A-06b must bake the latest level 4/6/8 station positions and footprint; the round 3 re-bake requests remain. Claude/integrator owns visual UAT and merge.
+
+## Round 5 — review 4 / D-337 (TR-050, TR-051, PERF-024)
+
+The supplied D-337 ruling authorises full trolley-path exclusion for loose items, off-path access for every counter, and production publication of the station-anchor sidecars. Only the requested source/test paths and this slice note are changed; no commits, installs, network, DOM/browser tests or persistent generated-dist changes are made.
+
+- `apps/web/atlas-assets.ts` publishes every distinct `levelBackgrounds[*].stationAnchors` beside the manifest. JSON is allowed only for those explicit references, with the existing safe basename restriction. The real-manifest regression compares every published sidecar's bytes and verifies that no other JSON is emitted; negative cases reject an unreferenced JSON atlas and an unsafe anchor path.
+- `rules/items.ts` excludes the entire path from drop/throw resting places and emergency floor selection. Path landings use the nearest free non-path floor by squared distance, with ascending tile index breaking ties; occupied and reserved floor is avoided before the existing conservation fallback. Redirected flights publish the destination tile centre. Backtracking throws also redirect a selected path tile. The current-tile guard remains for isolated states without a path. D-336's deterministic two-second reversal is retained for reserved landings.
+- The validator requires every counter to have a cardinally adjacent, walkable, non-station access tile off the path, on all eight levels. Inaccessible counters become walls; pass-counter hooks retain only actual counters. Stations, spawn tiles, work-floor routes and trolley paths are unchanged. Tests validate all eight levels and reject inaccessible-counter variants.
+- The level 1/2 regression is renamed to describe its actual baked-source and spawn-fixture comparisons.
+
+Re-laid surfaces (zero-based counter → wall tiles): level 3 [3,4,13,29,44,58,59,73,74,87,88]; level 4 [1,2,10,15,16,30,45,60,76,79,80]; level 5 [3,74,79,87,88]; level 6 [6,45,60,61,62,76,77,78,79,85,86]; level 8 [5,6,13,29,60,76,77,78,83]. Levels 1, 2 and 7 are unchanged, including their source JSON.
+
+### Close-out
+
+Evidence and the exact trolley/plating probes are under `uat/evidence/T-11-coop-levels/round5/`. Each command uses VITEST_MAX_WORKERS=2 and PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false, has a 1,200-second cap and excludes DOM/browser testing. Final Vitest uses an explicit two-worker limit as well.
+
+| Check | Result |
+|---|---|
+| Final games/tabao-rush + atlas-assets Vitest, excluding *.dom.test.ts | PASS — 51 files, 608 tests, 384.25 s |
+| Final independent trolley + original review plating probes | PASS — 38 tests: 12 complete eight-bot rounds and all 35 plating journeys |
+| Follow-up after lint-only edits | PASS — 2 files, 27 tests |
+| pnpm exec tsc -b tsconfig.build.json | PASS; repeated by production build after lint-only edits |
+| ESLint, all seven changed TypeScript files | PASS — zero warnings |
+| Design lint | PASS — 651 files |
+| node tools/assets/export_levels.mjs --check | PASS |
+| Production compilation and actual output sidecars | PASS — both sidecars present and byte-identical to assets/dist source |
+| Round asset budgets, `pipeline.py --check assets/dist/manifest.json` | PASS — PERF-023/024 on the production source manifest |
+| Production transfer budgets | FAIL — deploy shell 1,504,752 gzip bytes / 1,500,000 (4,752 over); host entry 809,262 / 1,500,000 and controller entry 171,186 / 300,000 PASS |
+
+The two published JSON sidecars add 25,578 raw / 2,461 gzip bytes to deployment. Level 1's `data-514b1e6af6c83b74.json` and the legacy test kitchen's `data-acecefc716c4d86c.json` are both present in the actual production output. No unrelated JSON is added by the publisher. The shell failure stops the standard build before its round-asset budget phase, so the exact production source manifest is checked separately with `python3 tools/assets/pipeline.py --check assets/dist/manifest.json`. An unnecessary scratch repack into `/private/tmp/t11-round5-assets` was stopped in favour of this direct production-manifest check; no rendering or persistent assets/dist changes were made. No threshold is changed.
+
+Final complete-round trolley probe: each cell is moves / longest still spell in simulation steps (60 Hz), including initial warning and movement cadence. Every round ended normally. All 12 rounds had zero floor items or reserved landings anywhere on the trolley path, and zero reversals. Bots served no dishes; this is movement evidence, with dish servability covered separately by the plating journeys.
+
+| Level | Seed 808 | Seed 809 | Seed 810 | Seed 811 |
+|---|---:|---:|---:|---:|
+| 4 | 49 / 719 | 53 / 719 | 40 / 1499 | 43 / 899 |
+| 6 | 53 / 660 | 46 / 959 | 60 / 719 | 54 / 539 |
+| 8 | 39 / 899 | 50 / 1079 | 55 / 539 | 51 / 1079 |
+
+Level 8 seed 811 improves from the review's 8 moves / 4,859 still steps to 51 moves / 1,079 still steps (17.98 seconds). Cook occupancy continues to delay the trolley. The initial suite exposed the isolated no-path trolley regression; the restored current-tile fallback passed its rerun and the final full suite. ESLint's type/assertion fixes passed the follow-up tests and final lint.
+
+
+### Requests
+
+A-06b/integrator: reflect the counter-to-wall surfaces in levels 3/4/5/6/8 in the next bake, alongside the previous station/footprint bake requests. Claude owns the visual review and integration UAT. The shell transfer budget needs 4,752 gzip bytes reclaimed by the owning lane/integrator; optimisation outside this brief and any threshold change are not authorised. This round is not fully verified until that production-budget failure is resolved.

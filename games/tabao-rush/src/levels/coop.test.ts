@@ -36,7 +36,7 @@ it('TR-050/TR-057 eight valid, distinct layouts with cumulative introductions an
   }
   expect(previous).toHaveLength(7);
 });
-it('TR-050/D-330 level 1 source and level 2 spawn positions stay unchanged', () => {
+it('TR-050/D-330 level 1 matches its baked source and level 2 matches its spawn fixture', () => {
   const baked = readFileSync(new URL('../../../../assets/src/tabao-rush/levels/kopitiam-first-shift.json', import.meta.url), 'utf8');
   const { id, venue, width, height, collision, stations, spawns } = FIRST_KITCHEN;
   expect(JSON.stringify({ id, venue, width, height, collision, stations, spawns }, null, 2) + '\n').toBe(baked);
