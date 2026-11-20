@@ -112,13 +112,13 @@ it.each(LEVELS.filter(l => l.twists.some(t => t.kind === 'moving-trolley')))('TR
     if (planned.kind !== 'flight') throw new Error('Missing path landing');
     const nearest = floorTile(clear, cook);
     expect(planned.rest).toEqual({ kind: 'floor', tile: nearest });
-    expect(planned.end).toEqual({ x: nearest % level.width + 0.5, y: Math.floor(nearest / level.width) + 0.5 });
+    expect(planned.end).toEqual({ x, y });
     for (const facing of [0, 2, 4, 6] as const) {
       const thrown = itemPress({ ...held, cooks: [{ ...cook, facing }] }, player.id, 'triangle');
       const flight = required(thrown.inventory.flights[0]).place;
       if (flight.kind !== 'flight') throw new Error('Missing flight');
       if (flight.rest.kind === 'floor') expect(path.path).not.toContain(flight.rest.tile);
-      expect(Math.floor(flight.end.y) * level.width + Math.floor(flight.end.x)).toBe(flight.rest.tile);
+      expect(Math.hypot(flight.end.x - cook.x, flight.end.y - cook.y)).toBeLessThanOrEqual(4);
       const landed = landItems({ ...thrown, tick: thrown.tick + THROW_STEPS });
       for (const pathTile of path.path) expect(landed.inventory.floor[pathTile] ?? []).toHaveLength(0);
     }

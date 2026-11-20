@@ -189,3 +189,38 @@ Level 8 seed 811 improves from the review's 8 moves / 4,859 still steps to 51 mo
 ### Requests
 
 A-06b/integrator: reflect the counter-to-wall surfaces in levels 3/4/5/6/8 in the next bake, alongside the previous station/footprint bake requests. Claude owns the visual review and integration UAT. The shell transfer budget needs 4,752 gzip bytes reclaimed by the owning lane/integrator; optimisation outside this brief and any threshold change are not authorised. This round is not fully verified until that production-budget failure is resolved.
+
+## Round 6 — review 5 (TR-009, TR-050; D-337)
+
+- `rules/items.ts` keeps the flight endpoint at `throwEnd`, so swept catches follow the aimed segment and stay within THROW_RANGE. Only the uncaught resting tile is redirected. The level 4 tile-20/down → tile-65 teammate regression catches successfully. Existing endpoint tests now distinguish the aimed flight endpoint from the resting tile.
+- Off-path floor selection traverses cardinal floor adjacency from the aimed endpoint, excludes stations/walls/counters, and rejects direct relocation segments that cut through those surfaces (including corner ties). It prefers free/unreserved tiles, then nearest floor-adjacent distance, squared distance and ascending tile index; a full eligible area conserves the item on an occupied off-path tile. Level 8 tile 22/facing 3 and tile 36/down with six nearer choices occupied are covered by reachability and segment-obstruction assertions.
+- `rules/stations.ts` checks path exclusion before using the cook's floor tile for a separated cup, otherwise using the same off-path selector. The regression uses a bin cardinally adjacent to a path tile with neighbouring counters unavailable, exercising the floor fallback.
+
+### Close-out
+
+The supplied `flight` and `flightold` probes both pass. Catch misses exclude the trolley's current tile:
+
+| Level | HEAD~1 (`flightold`) | Round 6 (`flight`) |
+|---|---:|---:|
+| 4 | 1 | 1 |
+| 6 | 2 | 2 |
+| 8 | 7 | 7 |
+
+Both probes report zero flight segments crossing a wall/station and zero flights beyond THROW_RANGE. The focused landing/trolley/edge rerun passes 33 tests; the final explicit six-tile crowded fixture rerun passes all three landing tests. The supplied `settle` and `crowd` probes pass (two tests), with no obstruction crossings in the crowd relocation sequences. The initial complete suite exposed old redirected-endpoint assertions and a cup fixture that selected an available counter instead of the intended floor fallback; both are corrected before the final run.
+
+All commands run sequentially with a 1,200-second cap, VITEST_MAX_WORKERS=2, PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false and the supplied ports; Vitest explicitly excludes `*.dom.test.ts` and uses `--maxWorkers=2`. Logs are under `/private/tmp/t11-{vitest-final,focused,flight,settle-crowd,landing-final,tsc,eslint,design,export}.log`.
+
+| Check | Result |
+|---|---|
+| Final games/tabao-rush non-DOM Vitest | PASS — 51 files, 606 tests, 243.79 s |
+| `pnpm exec tsc -b tsconfig.build.json` | PASS |
+| ESLint on all five changed TypeScript files | PASS — zero warnings |
+| Design lint | PASS — 652 files |
+| `node tools/assets/export_levels.mjs --check` | PASS |
+| `git diff --check` | PASS |
+
+No layout, asset, contract, tracker or dependency changes. No DOM/browser tests, production build, network, installs or commits. The existing untracked evidence folder is left untouched. Visual UAT remains with Claude/integrator.
+
+### Requests
+
+None added in this round. Earlier bake/integration requests remain with their owners; this round does not assess or change the separately owned PERF-022 measurement.
