@@ -1,3 +1,4 @@
+import { roundLevel } from '../src/levels/round';
 import type { ContentBoundsProps } from '../../../packages/platform/src/game/presentation';
 import { wokContentBounds, rasterContentBounds } from './content-bounds';
 import { TUTORIAL_LEVEL } from '../src/rules/tutorial';
@@ -52,7 +53,9 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
   const background = new Sprite(); stage.addChild(background); background.zIndex=-1;
   const ITEM_DRAW_CAP=itemDrawCap(assets);
   // Reserve every practice board before readiness, even when mounting the picker.
-  const stationCapacity = Math.max((initial.view as View).stations.length, ...[TUTORIAL_LEVEL, ROUND_LEVEL].map(level => level.tiles.filter(tile => tile.kind === 'station' && tile.stationType && !tile.ingredient).length));
+  const selectedId = (initial.view as View).roundLevelId;
+  const selectedLevel = roundLevel(selectedId ? { levelId: selectedId } : {});
+  const stationCapacity = Math.max((initial.view as View).stations.length, ...[TUTORIAL_LEVEL, ROUND_LEVEL, selectedLevel].map(level => level.tiles.filter(tile => tile.kind === 'station' && tile.stationType && !tile.ingredient).length));
   const pool = new FixedPool<Node>(8 * 5 + ITEM_CAP * (ITEM_DRAW_CAP+1) + stationCapacity, () => {
     const sprite = new Sprite(); return { depth:0, sprite, x: 0, y: 0, oldX: 0, oldY: 0, controlled: false, baseScale:1 };
   });
@@ -247,7 +250,7 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
   root.style.background=THEMES.console.background.colour;
   root.style.height="100%";
   drawBackground();
-  for (const level of [TUTORIAL_LEVEL, ROUND_LEVEL, view.level]) {
+  for (const level of [TUTORIAL_LEVEL, ROUND_LEVEL, selectedLevel, view.level]) {
     if (!kitchenTextures.has(level.id)) kitchenTextures.set(level.id, drawKitchen(level));
   }
   update(initial);

@@ -5,9 +5,10 @@ import { meta } from './meta';
 import { ageOrders, arriveOrders, ensureOrders, resizeOrders, stars } from './orders';
 import { createRng } from '@kaki/sim-core';
 import { secondsToSteps } from '@kaki/platform';
-import type { ControllerLayout, GameModule, PlayerInfo } from '@kaki/platform';
+import type { ControllerLayout, GameModule, PlayerInfo, SetupContext } from '@kaki/platform';
 import { prepareStations, advanceStations, stationViews } from './stations';
-import { ROUND_LEVEL } from '../levels/round';
+import { roundLevel } from '../levels/round';
+import type { RoundOptions } from '../levels/round';
 import { dropLeaving, floorPickup, interactItems, landItems, actionPreview } from './items';
 import { moveCooks } from './movement';
 import { inventory, items, participant, SOFT_SEPARATION } from './state';
@@ -53,25 +54,30 @@ function spawn(state: TabaoState, player: PlayerInfo): Cook {
   };
 }
 
+function initialiseRound(seed: number, players: readonly PlayerInfo[], options: RoundOptions, context: SetupContext): TabaoState {
+  let state: TabaoState = {
+    phase: 'pick', pickRevision: 0,
+    ...(context.firstInRoom ? { tutorial: { step: 0, done: [] } } : {}),
+    inventory: inventory(),
+    nextItemId: 0,
+    rng: createRng(seed),
+    level: roundLevel(options),
+    ...(options.levelId === undefined ? {} : { roundLevelId: options.levelId }),
+    players: [],
+    cooks: [],
+    tick: 0,
+    endTick: ROUND_STEPS,
+  };
+  for (const player of players) state = tabaoRush.join(state, player);
+  return { ...state, picks: state.players.map(p => ({ player: p.id, head: p.seat - 1, ready: false })) };
+}
+
 export const tabaoRush: GameModule<TabaoState> = {
   meta,
   controllerImages,
   settings: { fields: [] },
   init(seed, players, _settings, context) {
-    let state: TabaoState = {
-      phase: 'pick', pickRevision: 0,
-      ...(context.firstInRoom ? { tutorial: { step: 0, done: [] } } : {}),
-      inventory: inventory(),
-      nextItemId: 0,
-      rng: createRng(seed),
-      level: ROUND_LEVEL,
-      players: [],
-      cooks: [],
-      tick: 0,
-      endTick: ROUND_STEPS,
-    };
-    for (const player of players) state = tabaoRush.join(state, player);
-    return { ...state, picks: state.players.map(p => ({ player: p.id, head: p.seat - 1, ready: false })) };
+    return initialiseRound(seed, players, {}, context);
   },
   step(state, inputs) {
     if (state.phase === 'pick') return pickStep(state, inputs);
@@ -117,6 +123,7 @@ export const tabaoRush: GameModule<TabaoState> = {
     const inTransit = new Set(prepared.returns?.map((r) => r.item.id));
     return {
       phase: state.phase ?? 'play',
+      ...(state.roundLevelId === undefined ? {} : { roundLevelId: state.roundLevelId }),
       ...(state.phase === 'tutorial' ? { tutorial: state.tutorial } : {}),
       picks: state.picks ?? [],
       heads: Object.fromEntries((state.picks ?? []).map(p => [p.player, HEADS[p.head] ?? 'cap'])),
@@ -172,3 +179,11 @@ export const tabaoRush: GameModule<TabaoState> = {
   assets: () => [],
   secrets: () => [],
 };
+
+/** T-11: select a round programmatically without adding a lobby setting (T-13). */
+export function createRound(options: RoundOptions = {}): GameModule<TabaoState> {
+  roundLevel(options); // Refuse an unknown id before a session starts.
+  return { ...tabaoRush, init(seed, players, _settings, context) {
+    return initialiseRound(seed, players, options, context);
+  } };
+}

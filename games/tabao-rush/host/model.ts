@@ -6,6 +6,7 @@ import type { Kitchen, OrderEvent } from '../src/rules/orders';
 import type { stationViews } from '../src/rules/stations';
 /** The simulation's GameModule intentionally erases its public return to unknown. */
 export interface View {
+  readonly roundLevelId?: string | undefined;
   readonly phase?: 'pick' | 'tutorial' | 'play';
   readonly tutorial?: Tutorial;
   readonly picks?: readonly CookPick[];

@@ -36,7 +36,7 @@ it('TR-050 catalogue ids ignore case and ordinals are unique', () => {
 it('TR-050 D-093 seeds use default stars, venues and no unimplemented twists', () => {
   for (const level of LEVELS) {
     expect(level.soloThresholds).toEqual([200, 400, 600]);
-    expect(level.twists).toEqual([]);
+    expect(level.twists).toEqual([{ kind: 'lunch-rush' }]);
     expect(validateLevel(level)).toEqual([]);
   }
   expect(validateLevel(st(X, a => a.ingredient === 'kopi' ? { ...a, ingredient: 'teh' } : a))).toEqual([]);

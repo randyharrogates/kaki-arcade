@@ -9,7 +9,7 @@ import { duration, exitDuration, bezierAt, bezier, POPOVER_START_SCALE, PULSE_SC
 import { projectX, projectY, orderUrgency, TILE, DEPTH } from './model';
 import type { View } from './model';
 import type { Assets } from './assets';
-import { RECIPE_LABELS, ViewModel, playerFor, colourFor } from './view-model';
+import { RECIPE_LABELS, ViewModel, playerFor, colourFor, lunchRushStep } from './view-model';
 const theme=THEMES['tabao-rush'];
 export const MARKER_RADIUS=19.5,MARKER_LINE_WIDTH=3,MARKER_OUTER_RADIUS=MARKER_RADIUS+MARKER_LINE_WIDTH/2,MARKER_NUMERAL_SIZE=34;
 export const CARD_LAYOUT={x:55,y:881,width:178,height:144,gap:13};
@@ -58,6 +58,8 @@ export function createPanels(stage:Container,assets:Assets,stationCount:number){
   let bounds=levelBox(1,1),band=-Infinity;
   let currentView:View|undefined;
   let level:View['level']|undefined;
+  const rushEvent={type:'lunch-rush' as const,step:0,kitchen:''};
+  let rushShownStep=-1;
   let hudSeconds=-1,hudScore=-1,hudStars=-1,servedAt=-1000,triggerX=0,triggerY=0,tick=0;
   function fitHud(index:number,value:string,label:string,secondary=''){
     const r=hud[index];if(!r)return;
@@ -69,7 +71,7 @@ export function createPanels(stage:Container,assets:Assets,stationCount:number){
     layer.visible = view.phase !== 'tutorial';
     const levelChanged=level!==view.level;
     currentView=view;
-    if(level!==view.level||view.tick<tick){for(let cardIndex=0;cardIndex<cards.length;cardIndex++){const card=cards[cardIndex];if(!card)continue;card.sprite.visible=false;card.id=-1;}servedAt=-1000;for(let pi=0;pi<pops.length;pi++){const pop=pops[pi];if(pop){pop.sprite.visible=false;pop.step=-1000;}}}
+    if(level!==view.level||view.tick<tick){for(let cardIndex=0;cardIndex<cards.length;cardIndex++){const card=cards[cardIndex];if(!card)continue;card.sprite.visible=false;card.id=-1;}servedAt=-1000;rushShownStep=-1;for(let pi=0;pi<pops.length;pi++){const pop=pops[pi];if(pop){pop.sprite.visible=false;pop.step=-1000;}}}
     vm.update(view);tick=view.tick;
     if(level!==view.level){level=view.level;bounds=levelBox(level.width,level.height);let serving=0;for(let i=0;i<level.tiles.length;i++){const tile=level.tiles[i];if(tile?.kind==='station'&&tile.stationType==='serving'){serving=i;break;}}triggerX=projectX(serving%level.width+0.5,level.width);triggerY=projectY(Math.floor(serving/level.width)+0.5,level.height);}
     for(let eventIndex=0;eventIndex<view.orderEvents.length;eventIndex++){const event=view.orderEvents[eventIndex];if(event?.type==='served')servedAt=event.step;}
@@ -98,16 +100,22 @@ export function createPanels(stage:Container,assets:Assets,stationCount:number){
       }
     }
     }
-    for(let ei=0;ei<view.orderEvents.length;ei++){
-      const event=view.orderEvents[ei];if(event?.type!=='served')continue;
-      let known=false;for(let pi=0;pi<pops.length;pi++){const pop=pops[pi];if(pop?.step===event.step&&pop.kitchen===event.kitchen&&pop.order===event.order)known=true;}
+    const rush=lunchRushStep(view);
+    rushEvent.step=view.tick; rushEvent.kitchen=view.kitchens[0]?.id ?? 'coop';
+    for(let ei=0;ei<=view.orderEvents.length;ei++){
+      const event=ei===view.orderEvents.length
+        ? rush!==undefined&&rushShownStep!==rush?rushEvent:undefined
+        : view.orderEvents[ei]?.type==='served'?view.orderEvents[ei]:undefined;
+      if(event?.type!=='served'&&event?.type!=='lunch-rush')continue;
+      const order=event.type==='served'?event.order:-1;
+      let known=false;for(let pi=0;pi<pops.length;pi++){const pop=pops[pi];if(pop?.step===event.step&&pop.kitchen===event.kitchen&&pop.order===order)known=true;}
       if(known)continue;
       for(let pi=0;pi<pops.length;pi++){const pop=pops[pi];if(!pop||pop.sprite.visible)continue;
-        pop.step=event.step;pop.kitchen=event.kitchen;pop.order=event.order;pop.x=55;pop.y=1080-55-HEIGHT;
-        for(let ci=0;ci<cards.length;ci++){const card=cards[ci];if(card?.id===event.order&&card.kitchen===event.kitchen){pop.x=card.toX;pop.y=card.toY;break;}}
+        pop.step=event.step;pop.kitchen=event.kitchen;pop.order=order;pop.x=55;pop.y=1080-55-HEIGHT;
+        for(let ci=0;ci<cards.length;ci++){const card=cards[ci];if(card?.id===order&&card.kitchen===event.kitchen){pop.x=card.toX;pop.y=card.toY;break;}}
         pop.ctx.clearRect(0,0,377,55);pop.ctx.fillStyle=theme.panel.ink;pop.ctx.font=`bold 34px ${fontStack.body}`;
-        pop.ctx.fillText(`+${String(event.points)}${event.tip?` · tip +${String(event.tip)}`:''}`,0,34);
-        pop.texture.source.update();pop.sprite.visible=true;break;
+        pop.ctx.fillText(event.type==='lunch-rush'?'Lunch rush!':`+${String(event.points)}${event.tip?` · tip +${String(event.tip)}`:''}`,0,34);
+        pop.texture.source.update();pop.sprite.visible=true;if(event.type==='lunch-rush')rushShownStep=rush ?? -1;break;
       }
     }
     for(let ci=0;ci<cards.length;ci++){const card=cards[ci];if(card&&card.sprite.visible&&!card.seen&&!card.exiting){card.exiting=true;card.exitAt=tick;card.fromX=card.sprite.x;card.fromY=card.sprite.y;}}

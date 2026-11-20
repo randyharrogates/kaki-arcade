@@ -34,7 +34,7 @@ export function validateLevel(input: unknown): string[] {
   if (!Array.isArray(d.soloThresholds) || (input.soloThresholds as unknown[]).length !== 3 || !d.soloThresholds.every((n, i, a) => Number.isSafeInteger(n) && n > (a[i - 1] ?? 0))) problems.push('Solo thresholds must be three increasing positive integers.');
   if (!Number.isInteger(d.ordinal) || d.ordinal < 1 || d.ordinal > 99 || typeof d.firesEnabled !== 'boolean' || d.firesEnabled && d.ordinal < 5) problems.push('Level ordinal must be positive and fires may start only at level 5.');
   const occupied = new Set(d.stations.map(a => a.tile));
-  if (new Set(d.stations.map(a => a.id)).size !== d.stations.length) problems.push('Station ids must be unique.');
+  if (new Set(d.stations.map(a => a.id.toLowerCase())).size !== d.stations.length) problems.push('Station ids must be unique.');
   if (occupied.size !== d.stations.length) problems.push('Stations must use distinct tiles.');
   for (const a of d.stations) {
     if (!inside(a.tile) || d.collision[a.tile] !== 'floor') problems.push(`Station ${a.id} must be on an unblocked floor tile.`);
@@ -77,7 +77,8 @@ export function validateLevel(input: unknown): string[] {
     if (containers.has('plate') && plates < 6) problems.push(`Kitchen ${kitchen} needs at least 6 clean plates.`);
     // D-093 e: worst recipe, at the fastest eight-cook arrival cadence.
     const chops = Math.max(...recipes.map(r => r.ingredients.filter(p => p.steps.includes('chop')).length));
-    const orders = 1 + Math.floor(d.roundSeconds / (24 / 8 ** 0.8));
+    const effectiveSeconds = d.roundSeconds + (d.twists.some(t => t.kind === 'lunch-rush') ? 60 : 0);
+    const orders = 1 + Math.floor(effectiveSeconds / (24 / 8 ** 0.8));
     if (anchors.filter(a => a.kind === 'chop').length * d.roundSeconds / 3 < orders * chops) problems.push(`Kitchen ${kitchen} needs chopping capacity for ${String(orders * chops)} portions at three seconds each.`);
   }
   if (d.fireNeighbours !== undefined) {
@@ -95,11 +96,12 @@ export function validateLevel(input: unknown): string[] {
       if (e && distance(a.tile, dist) > MAX_EXTINGUISHER_WALK) problems.push(`Extinguisher must be within 15 walking tiles of ${a.id}.`);
     }
   }
+  if (new Set(d.twists.map(t => t.kind)).size !== d.twists.length) problems.push('Twist kinds must be unique.');
   for (const t of d.twists) {
-    const valid = t.kind === 'shared-wok' ? d.stations.some(a => a.id === t.station && a.kind === 'wok')
+    const valid = t.kind === 'lunch-rush' ? true : t.kind === 'shared-wok' ? d.stations.some(a => a.id === t.station && a.kind === 'wok')
       : t.kind === 'split-kitchen' ? strings(t.kitchens) && d.kitchens.length === 2 && new Set(t.kitchens).size === 2 && t.kitchens.every(k => d.kitchens.includes(k))
       : ['moving-trolley', 'rain-slick', 'shared-pantry', 'trade-across', 'gold-order', 'sabo'].includes(t.kind) && Array.isArray(t.kind === 'moving-trolley' ? t.path : 'tiles' in t ? t.tiles : undefined) && (() => { const tiles = t.kind === 'moving-trolley' ? t.path : 'tiles' in t ? t.tiles : []; return tiles.length > 0 && tiles.every(inside) && (t.kind !== 'rain-slick' && t.kind !== 'moving-trolley' || tiles.every(walkable)) && (t.kind !== 'moving-trolley' || tiles.every((tile, i) => i === 0 || adjacent(tiles[i - 1] ?? -1).includes(tile))) && (!['sabo', 'shared-pantry', 'trade-across', 'gold-order'].includes(t.kind) || d.kitchens.length === 2); })();
-    problems.push(`Twist ${t.kind} has no implemented behaviour.`);
+    if (t.kind !== 'lunch-rush') problems.push(`Twist ${t.kind} has no implemented behaviour.`);
     if (!valid) problems.push(`Twist ${t.kind} needs valid station, kitchen or tile references.`);
   }
   return problems;

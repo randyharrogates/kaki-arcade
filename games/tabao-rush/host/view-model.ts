@@ -35,3 +35,12 @@ export function colourFor(view:View,index:number){const cook=view.cooks[index],p
 
 const TINTS=new Map<string,number>(PLAYER_COLOURS.map(player=>[player.colour,Number.parseInt(player.colour.slice(1),16)]));
 export function tintFor(colour:string){return TINTS.get(colour) ?? Number.parseInt(ON_COLOUR.slice(1),16);}
+
+/** Persistent timing hook: a TV publication may skip the one-step order event. */
+export function lunchRushStep(view: Pick<View, 'phase' | 'tick' | 'timer' | 'level'>): number | undefined {
+  const start = Math.max(0, view.timer.total - 60 * 60);
+  if (view.phase === 'pick' || view.phase === 'tutorial' || view.tick < start) return undefined;
+  const twists = view.level.twists;
+  if (twists) for (let i = 0; i < twists.length; i++) if (twists[i]?.kind === 'lunch-rush') return start;
+  return undefined;
+}

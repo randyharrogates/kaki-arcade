@@ -107,6 +107,7 @@ export interface Item {
 }
 
 export interface TabaoState {
+  readonly roundLevelId?: string | undefined;
   readonly phase?: 'pick' | 'tutorial' | 'play';
   readonly tutorial?: Tutorial;
   readonly picks?: readonly CookPick[];
