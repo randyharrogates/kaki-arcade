@@ -4,6 +4,7 @@ import { cueLayout, drawCue, hasCue, levelBox, rejectionBox, markerPosition, mar
 import { Container, Sprite, Texture } from 'pixi.js';
 import { THEMES } from '../../../packages/ui/src/themes';
 import { ON_COLOUR, SEAT_NUMERAL, SHAPE_BUTTONS } from '../../../packages/ui/src/colour';
+import { space } from '../../../packages/ui/src/scale';
 import { fontStack, tvType } from '../../../packages/ui/src/type';
 import { duration, exitDuration, bezierAt, bezier, POPOVER_START_SCALE, PULSE_SCALE } from '../../../packages/ui/src/motion-tokens';
 import { projectX, projectY, orderUrgency, TILE, DEPTH } from './model';
@@ -51,7 +52,7 @@ export function createPanels(stage:Container,assets:Assets,stationCount:number){
   const hud=Array.from({length:3},(_,i)=>{const w=hudWidths[i] ?? 178,h=hudHeights[i] ?? 102;const region=raster(w,h);layer.addChild(region.sprite);region.sprite.pivot.set(w/2,h/2);region.sprite.position.set(hudX+w/2,1080-55-h/2);hudX+=w+13;return {...region,drawnWidth:0,drawnBox:{x:0,y:0,width:0,height:0}};});
   const cards=Array.from({length:12},()=>{const region=raster(CARD,HEIGHT);const group=new Container();const icon=new Sprite();group.addChild(region.sprite,icon);layer.addChild(group);group.visible=false;return {...region,sprite:group,icon,id:-1,kitchen:'',dish:'',patience:-1,warning:false,urgency:-1,seen:false,exiting:false,arrival:0,fromX:0,fromY:0,toX:0,toY:0,moved:0,exitAt:0};});
   const stations=Array.from({length:stationCount},()=>{const region=raster(STATION_WIDTH,TILE*DEPTH);stage.addChild(region.sprite);const cue=raster(TILE,TILE*DEPTH);stage.addChild(cue.sprite);cue.sprite.zIndex=20000;const note=raster(377,144);stage.addChild(note.sprite);note.sprite.zIndex=20002;return {...region,cue,note,geometry:cueLayout(),worldCue:cueLayout(),noteBox:{x:0,y:0,width:0,height:0},cells:-1,nameLevel:undefined as View['level']|undefined,nameTile:-1,nameType:'',notePending:false,doneAt:-1000,noteWidth:0,noteHeight:0,status:'',fire:false,warning:false,rejection:'',rejectionRef:null as View['stations'][number]['rejection'],tile:-1,type:''};});
-  const seats=Array.from({length:8},()=>{const region=raster(55,55);stage.addChild(region.sprite);region.sprite.zIndex=30000;return {...region,colour:'',seat:-1};});
+  const seats=Array.from({length:8},()=>{const region=raster(space[89]+2*space[13],55);stage.addChild(region.sprite);region.sprite.zIndex=30000;return {...region,colour:'',seat:-1,bot:false};});
   const pops=Array.from({length:12},()=>{const r=raster(377,55);layer.addChild(r.sprite);r.sprite.visible=false;return {...r,step:-1000,kitchen:'',order:-1,x:0,y:0};});
   const obstacles=Array.from({length:23+2*stationCount},()=>({x:-10000,y:-10000,width:0,height:0}));
   const screenBounds={x:5,y:5,width:1910,height:1070};
@@ -152,10 +153,20 @@ export function createPanels(stage:Container,assets:Assets,stationCount:number){
     if(levelChanged)band=markerBand(stations,view.level.width);
     for(let i=0;i<seats.length;i++){const r=seats[i],cook=view.cooks[i];if(!r)continue;r.sprite.visible=!!cook;if(!cook)continue;
       const player=playerFor(view,cook.id),colour=colourFor(view,i),seat=player?.seat ?? i+1;
-      if(colour!==r.colour||seat!==r.seat){r.ctx.clearRect(0,0,55,55);r.ctx.fillStyle=colour;r.ctx.beginPath();r.ctx.arc(55/2,55/2,MARKER_RADIUS,0,Math.PI*2);r.ctx.fill();r.ctx.strokeStyle=THEMES.console.panel.ink;r.ctx.lineWidth=MARKER_LINE_WIDTH;r.ctx.stroke();r.ctx.fillStyle=SEAT_NUMERAL;r.ctx.font=`bold ${String(MARKER_NUMERAL_SIZE)}px ${fontStack.body}`;r.ctx.textAlign='center';const numeral=String(seat),glyph=r.ctx.measureText(numeral);r.ctx.fillText(numeral,55/2,55/2+(glyph.actualBoundingBoxAscent-glyph.actualBoundingBoxDescent)/2);r.texture.source.update();r.colour=colour;r.seat=seat;}
+      if(colour!==r.colour||seat!==r.seat||!!player?.bot!==r.bot){
+        const width=space[89]+2*space[13],center=player?.bot ? width/2 : 55/2;
+        r.ctx.clearRect(0,0,width,55);r.ctx.fillStyle=colour;r.ctx.beginPath();
+        if(player?.bot)r.ctx.roundRect(space[5],55/2-MARKER_RADIUS,width-2*space[5],2*MARKER_RADIUS,MARKER_RADIUS);
+        else r.ctx.arc(center,55/2,MARKER_RADIUS,0,Math.PI*2);
+        r.ctx.fill();r.ctx.strokeStyle=THEMES.console.panel.ink;r.ctx.lineWidth=MARKER_LINE_WIDTH;r.ctx.stroke();
+        r.ctx.fillStyle=SEAT_NUMERAL;r.ctx.font=`bold ${String(MARKER_NUMERAL_SIZE)}px ${fontStack.body}`;r.ctx.textAlign='center';
+        const numeral=`${player?.bot ? 'Bot ' : ''}${String(seat)}`,glyph=r.ctx.measureText(numeral);
+        r.ctx.fillText(numeral,center,55/2+(glyph.actualBoundingBoxAscent-glyph.actualBoundingBoxDescent)/2);
+        r.texture.source.update();r.colour=colour;r.seat=seat;r.bot=!!player?.bot;
+      }
       const markerY=projectY(cook.y,view.level.height)-144+55/2;
       const marker=markerPosition(markerY,band);
-      r.sprite.position.set(projectX(cook.x,view.level.width)-55/2,marker-55/2);
+      r.sprite.position.set(projectX(cook.x,view.level.width)-(player?.bot ? (space[89]+2*space[13])/2 : 55/2),marker-55/2);
       r.sprite.zIndex=30000+projectY(cook.y,view.level.height);
     }
     render(tick,reduced);

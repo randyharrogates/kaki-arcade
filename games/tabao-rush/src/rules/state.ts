@@ -110,6 +110,8 @@ export interface Item {
 
 export interface TabaoState {
   readonly teamSize?: number;
+  readonly botCrates?: Readonly<Record<string, number>>;
+  readonly botParking?: readonly number[];
   readonly botPlans?: Readonly<Record<string, BotPlan>>;
   readonly phase?: 'pick' | 'tutorial' | 'play';
   readonly tutorial?: Tutorial;
