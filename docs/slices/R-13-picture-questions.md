@@ -625,7 +625,7 @@ file charge that image once. Actual photo inventory is unchanged: 74 files / 6,4
 | pic-0002 | Marina Bay Sands | easy | Three hotel towers joined by a roof deck distinguish Marina Bay Sands from the other hotels. |
 | pic-0003 | Esplanade | hard | Similar cultural buildings require local landmark knowledge. |
 | pic-0004 | Singapore Flyer | easy | The large observation wheel separates the Flyer from gardens and bridges. |
-| pic-0005 | Jewel Changi | easy | The indoor waterfall beneath a glass roof distinguishes Jewel from the other attractions. |
+| pic-0005 | Jewel Changi | medium | Cloud Forest also has an indoor waterfall under glass; the circular roof opening the water falls through is Jewel's, and players must notice it. |
 | pic-0006 | Henderson Waves | medium | Regional pedestrian landmark. |
 | pic-0007 | Supertree Grove | easy | The tall artificial tree structures distinguish Supertree Grove from the listed parks. |
 | pic-0008 | Helix Bridge | medium | Regional bridge design. |
@@ -652,7 +652,7 @@ file charge that image once. Actual photo inventory is unchanged: 74 files / 6,4
 | pic-0030 | Void deck | medium | Regional housing feature. |
 | pic-0031 | Eiffel Tower | easy | The tapering lattice tower and broad arched base distinguish the Eiffel Tower from the other towers. |
 | pic-0032 | Taj Mahal | easy | The white central dome and four minarets distinguish the Taj Mahal from the other Indian buildings. |
-| pic-0033 | Great Wall of China | easy | The long fortified wall following a mountain ridge distinguishes it from the listed urban walls. |
+| pic-0033 | Great Wall of China | easy | The brick watchtowers along a wall that climbs a steep mountain ridge are the Great Wall's; Hadrian's Wall is low stone without towers, and the other options are city walls. |
 | pic-0034 | Sydney Opera House | easy | The cluster of white sail-shaped shells identifies Sydney Opera House among the other venues. |
 | pic-0035 | Colosseum | easy | The oval tiered arcade separates the Colosseum from temples and the Roman Forum. |
 | pic-0036 | Leaning Tower of Pisa | easy | The visibly leaning cylindrical bell tower distinguishes Pisa from the other towers. |
@@ -797,3 +797,7 @@ All five review findings are addressed in the permitted paths. The amended D-320
 ruling resolves the former quota/recency conflict. Integrator review and the unrun
 DOM assertions remain for Claude, followed by the batch UAT required by D-318.
 The pre-existing untracked `content/rabakz/staging-review/` directory was left alone.
+
+## Review 3 (integrator)
+
+- pic-0005 (Jewel Changi) is regraded medium: Cloud Forest also has an indoor waterfall under glass. pic-0033's reason is corrected: Hadrian's Wall is rural too, so the difference is the watchtowers and the steep climb. Picture grades are now 38 easy, 26 medium and 10 hard.
