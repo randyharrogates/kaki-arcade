@@ -1,4 +1,4 @@
-/** @typedef {import('../../games/tabao-rush/dev/console-perf.ts')} ConsolePerf */
+/** @typedef {typeof import('../../games/tabao-rush/dev/console-perf.ts')} ConsolePerf */
 import assert from 'node:assert/strict';
 import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -15,7 +15,9 @@ const scenario={
     if(development){
       await capture.observe(h.host);
       await h.host.evaluate(async url=>{
-        const module=await import(/* @vite-ignore */ url);
+        const loaded=/** @type {unknown} */ (await import(/* @vite-ignore */ url));
+        const module=/** @type {ConsolePerf} */ (loaded);
+        if(!window.__kakiPerfRecord)throw new Error('Timing capture was not installed');
         window.__trPerfRecord=window.__kakiPerfRecord;module.install();
       },`/@fs${new URL('../../games/tabao-rush/dev/console-perf.ts',import.meta.url).pathname}`);
     }

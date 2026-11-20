@@ -3,13 +3,14 @@ import assert from 'node:assert/strict';
 /** @typedef {import('../../tools/uat/harness.ts').Harness} Harness */
 /** @param {Page} host */
 export async function view(host) {
-  return /** @type {import('../../games/tabao-rush/host/model.ts').View} */ (await host.evaluate(() => Reflect.get(document.querySelector('[data-tr-texture-bytes]') ?? {}, '__trView')));
+  return /** @type {import('../../games/tabao-rush/host/model.ts').View} */ (await host.evaluate(() => /** @type {unknown} */ (Reflect.get(document.querySelector('[data-tr-texture-bytes]') ?? {}, '__trView'))));
 }
-/** @param {Harness} h @param {number} count */
-export async function joinPhones(h,count) {
+/** @param {Harness} h @param {number} count @param {Page[]} existing */
+export async function joinPhones(h,count,existing=[]) {
   /** @type {Page[]} */ const phones=[];
   for(let i=0;i<count;i++) {
-    const phone=await h.newPhone();phones.push(phone);await phone.setViewportSize({width:844,height:390});
+    const phone=existing[i] ?? await h.newPhone();phones.push(phone);
+    if(existing[i])await phone.evaluate(()=>{localStorage.clear();sessionStorage.clear();});await phone.setViewportSize({width:844,height:390});
     const name=`Cook ${String(i+1)}`;await h.openJoin(phone,name);await phone.getByRole('button',{name:'Join',exact:true}).click();await h.waitSeated(phone,name);
   }
   return phones;
@@ -17,7 +18,7 @@ export async function joinPhones(h,count) {
 /** @param {Page[]} phones */
 export async function readyPhones(phones) {
   for(const phone of phones) {
-    const ready=phone.getByRole('button',{name:/^Ready(?: ✓)?$/});
+    const ready=phone.locator('.ka-layout-engine:not(.ka-layout-ghost)').getByRole('button',{name:/^Ready(?: ✓)?$/});
     await ready.waitFor({timeout:30000});
     for(let attempt=0;attempt<5;attempt++) {
       if(await ready.getAttribute('aria-pressed').catch(()=>null)==='true')break;
@@ -75,11 +76,21 @@ async function still(h,name,phones) {
   for(const page of [h.host,...phones])await page.evaluate(async()=>{await Promise.all(document.getAnimations().map(a=>a.finished.catch(()=>undefined)));});
   await h.shot(`tv-${name}`);for(const [i,p] of phones.entries())await h.shot(`phone-${String(i+1)}-${name}`,p);
 }
+/** @param {Harness} h @param {string} name @param {Page[]} phones */
+async function movingStrip(h,name,phones) {
+  /** @type {Promise<void[]> | undefined} */ let moving;
+  try {
+    await h.frameStrip(name,h.host,{frames:8,everyMs:89,checkFrame:i=>{
+      if(i===1)moving=Promise.all(phones.map(p=>stick(p,0,1,500)));
+      return Promise.resolve();
+    }});
+  } finally {await moving;}
+}
 /** @param {Harness} h */
 async function finish(h) {
-  await h.host.clock.install();await h.host.clock.pauseAt(new Date());
-  try {for(let i=0;i<230&&!(await h.host.getByText('Play again',{exact:true}).count());i++)await h.host.clock.runFor(1000);}
-  finally {await h.host.clock.resume();}
+  // Keep the paired phones and host on real time: fast-forwarding only the host
+  // would also advance its disconnect deadlines ahead of the phones' heartbeats.
+  await h.host.getByText('Play again',{exact:true}).waitFor({timeout:240000});
 }
 /** @param {Harness} h */
 export default async function oneLevel(h) {
@@ -100,22 +111,24 @@ export default async function oneLevel(h) {
     await h.frameStrip('dish-served',h.host,{frames:8,everyMs:89,checkFrame:async i=>{if(i===1)await hold(phone,'cross');}});
     assert.ok(((await view(h.host)).kitchens[0]?.score ?? 0)>=100);await still(h,'served',solo);
   },180000);
-  await h.step('Solo results',async()=>{await finish(h);await phone.getByRole('button',{name:'Play again',exact:true}).waitFor();await still(h,'solo-results',solo);},90000);
+  await h.step('Solo results',async()=>{await finish(h);await phone.getByRole('button',{name:'Play again',exact:true}).waitFor();await still(h,'solo-results',solo);},240000);
   await h.step('New room: three cooks, fourth phone joins mid-round, eight phones connected',async()=>{
-    await h.host.goto(h.origin);await h.host.evaluate(()=>sessionStorage.clear());await h.createRoom();
-    const phones=await joinPhones(h,3);await start(h,phones);await still(h,'three-cooks',phones);
+    const oldCode=h.code;
+    await h.host.goto(h.origin);await h.host.evaluate(()=>{sessionStorage.clear();});await h.createRoom();
+    assert.notEqual(h.code,oldCode,'The TV opened a new room');
+    const phones=await joinPhones(h,3,solo);await start(h,phones);await still(h,'three-cooks',phones);
     for(let i=3;i<8;i++) {
       const p=await h.newPhone();await p.setViewportSize({width:844,height:390});const name=`Cook ${String(i+1)}`;await h.openJoin(p,name);await p.getByRole('button',{name:'Join',exact:true}).click();await h.waitSeated(p,name);phones.push(p);
       await p.getByText('Watch until the next round',{exact:true}).waitFor();
       if(i===3)await still(h,'fourth-watching',[p]);
     }
-    await h.frameStrip('cooks-moving',h.host,{frames:8,everyMs:89,checkFrame:async i=>{if(i===1)await Promise.all(phones.slice(0,3).map(p=>stick(p,0,1,500)));}});
+    await movingStrip(h,'cooks-moving',phones.slice(0,3));
     await still(h,'eight-phones-five-watching',phones);
     await finish(h);const leader=phones[0];assert.ok(leader);await leader.getByRole('button',{name:'Play again',exact:true}).click();await readyPhones(phones);
     await phones[3]?.locator('[data-part="cross"] button').waitFor();assert.equal((await view(h.host)).cooks.length,8);
     const before=(await view(h.host)).cooks;
-    await h.frameStrip('eight-cooks-moving',h.host,{frames:8,everyMs:89,checkFrame:async i=>{if(i===1)await Promise.all(phones.map(p=>stick(p,0,1,500)));}});
+    await movingStrip(h,'eight-cooks-moving',phones);
     const after=(await view(h.host)).cooks;assert.ok(after.every(c=>{const old=before.find(b=>b.id===c.id);return old&&Math.hypot(c.x-old.x,c.y-old.y)>0.1;}));
     await still(h,'play-again-eight-cooks',phones);
-  },180000);
+  },360000);
 }

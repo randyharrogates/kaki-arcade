@@ -19,7 +19,7 @@ it.each([1,4,8])('TR-051 completes chicken rice on level 1 with %i cooks', count
   expect(run.state.kitchens?.[0]?.score).toBeGreaterThanOrEqual(100);
   const score=run.state.kitchens?.[0]?.score ?? 0;
   const thresholds=run.state.kitchens?.[0]?.thresholds ?? [];
-  expect(tabaoRush.results(run.state).extras?.stars).toBe(thresholds.filter(t=>score>=t).length);
+  expect(tabaoRush.results(run.state)).toMatchObject({extras:{stars:thresholds.filter(t=>score>=t).length}});
   // Open orders incur no penalty at the endpoint; results retain the final team score.
   while(!tabaoRush.isOver(run.state))run.tick();
   expect(tabaoRush.results(run.state).players).toHaveLength(count);
@@ -27,20 +27,26 @@ it.each([1,4,8])('TR-051 completes chicken rice on level 1 with %i cooks', count
 });
 it.each([0,1])('TR-056 late joiner at tick %i watches until the next round starts',tick=>{
   const run=new FirstShift(3);if(tick)run.tick();
-  run.state=tabaoRush.join(run.state,cooks[3]!);
+  const joiner=cooks[3];if(!joiner)throw new Error('Missing fourth cook');
+  run.state=tabaoRush.join(run.state,joiner);
   expect(run.state.cooks).toHaveLength(3);
   expect(tabaoRush.controllerLayout(run.state,'p4').controls).toEqual([{kind:'text',id:'watch',text:'Watch until the next round'}]);
   const next=tabaoRush.init(18,cooks.slice(0,4),{}, {firstInRoom:false,data:{},saved:null,teams:false});
-  const playing=tabaoRush.step(next,createTick({actions:cooks.slice(0,4).map(p=>({player:p.id,control:'ready',value:'ready'}))}),STEP_MS);
+  const playing=tabaoRush.step(next,createTick({actions:cooks.slice(0,4).map(p=>({player:p.id,control:'ready',value:'ready',revision:0}))}),STEP_MS);
   expect(playing.cooks.some(c=>c.id==='p4')).toBe(true);
   expect(tabaoRush.controllerLayout(playing,'p4').controls.some(c=>c.kind==='stick')).toBe(true);
 });
 it('TR-051 level 1 conforms at 1, 4 and 8 cooks', {timeout:conformanceTimeout(60000)},()=>{
   const scenarios:Scenario[]=[1,4,8].map((players):Scenario=>{
     const run=new FirstShift(players);run.dish();const pads=run.pads;
-    return {name:`Level 1, ${String(players)} cooks`,players,seed:17,steps:12602,script:context=>context.step===0
-      ? {actions:context.players.map(p=>({player:p.id,control:'ready',value:'ready'}))}
-      : {pads:{p1:pads[context.step-1] ?? {buttons:[],stick:[0,0]}}}};
+    return {name:`Level 1, ${String(players)} cooks`,players,seed:17,steps:12602,script:context=>({
+      // Membership replay can leave or rejoin while the picker is still open.
+      // Acknowledge the current seats rather than only the original first tick.
+      actions:context.players.filter(p=>context.layout(p.id).controls.some(control=>
+        control.kind==='options'&&control.id==='ready'&&control.options.some(option=>option.state!=='selected')
+      )).map(p=>({player:p.id,control:'ready',value:'ready',revision:0})),
+      pads:{p1:pads[context.step-1] ?? {buttons:[],stick:[0,0]}},
+    })};
   });
   const report=runConformance(tabaoRush,scenarios, {sources:readSources(fs,new URL('./',import.meta.url).pathname)});
   expect(report.ok,formatReport(report)).toBe(true);

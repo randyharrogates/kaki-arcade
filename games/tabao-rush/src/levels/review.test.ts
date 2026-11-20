@@ -8,11 +8,11 @@ const st = (level: LevelDefinition, f: (a: Anchor) => Anchor | null) => ({ ...le
 const attacks: readonly [string, unknown, string][] = [
   ['serving faces wall', st(F, a => a.kind === 'serving' ? { ...a, facing: ((a.facing + 4) % 8) as Anchor['facing'] } : a), 'facing'],
   ['zero cups kopi only', { ...st(F, a => a.container === 'cup' ? { ...a, stock: 0 } : a), allowedDishes: ['kopi-teh'] }, 'cup rack'],
-  ['zero cups both dishes', st(F, a => a.container === 'cup' ? { ...a, stock: 0 } : a), 'cup rack'],
+  ['zero cups both dishes', st(X, a => a.container === 'cup' ? { ...a, stock: 0 } : a), 'cup rack'],
   ['five plates', st(F, a => a.container === 'plate' ? { ...a, stock: a.id === F.stations.find(s => s.container === 'plate')?.id ? 2 : 1 } : a), '6 clean plates'],
   ['no bowls for laksa', st(X, a => a.container === 'bowl' ? null : a), 'bowl rack'],
   ['unused crate', { ...F, stations: [...F.stations, { id: 'pine', tile: 64, facing: 6, kitchen: 'coop', kind: 'crate', ingredient: 'pineapple' }] }, 'known ingredient'],
-  ['drink crate', st(F, a => a.ingredient === 'kopi' ? { ...a, ingredient: 'drink' } : a), 'known ingredient'],
+  ['drink crate', st(X, a => a.ingredient === 'kopi' ? { ...a, ingredient: 'drink' } : a), 'known ingredient'],
   ['ordinal billion', { ...F, ordinal: 1e9 }, 'ordinal'],
   ['ordinal fraction', { ...F, ordinal: 1.5 }, 'ordinal'],
   ['bad venue', { ...F, venue: 'restaurant' }, 'Venue'],
@@ -39,7 +39,7 @@ it('TR-050 D-093 seeds use default stars, venues and no unimplemented twists', (
     expect(level.twists).toEqual([]);
     expect(validateLevel(level)).toEqual([]);
   }
-  expect(validateLevel(st(F, a => a.ingredient === 'kopi' ? { ...a, ingredient: 'teh' } : a))).toEqual([]);
+  expect(validateLevel(st(X, a => a.ingredient === 'kopi' ? { ...a, ingredient: 'teh' } : a))).toEqual([]);
 });
 it('TR-057 rejects 200x200 with 400 stations before traversal', () => {
   const data = { ...X, width: 200, height: 200, collision: Array.from({ length: 40000 }, () => 'floor'),

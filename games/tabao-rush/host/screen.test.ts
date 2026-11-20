@@ -248,4 +248,4 @@ it('counts uploaded RGBA sources once across atlas frames (PERF-024)', async () 
   const other = { pixelWidth: 512, pixelHeight: 256 };
   expect(uploadedTextureBytes([{source},{source},{source:other}] as TextureLike[] as unknown as Pixi.Texture[])).toBe((1920*1080+512*256)*4);
 });
-type TextureLike = { source: {pixelWidth:number;pixelHeight:number} };
+interface TextureLike { source: {pixelWidth:number;pixelHeight:number} }
