@@ -2,6 +2,9 @@
 
 Newest first. One entry per closed slice, naming the requirement IDs.
 
+## 2026-11-21 — F-07 merged (D-338, D-339)
+- PERF-022, PERF-023: the budget check measures the TV shell as written (landing to lobby plus one menu-music encoding, 835 KB of 1.5 MB); privacy, credits and TV help each fit 1.5 MB as their own landing; each game's code and data count with its round under 8 MB; any deployed file or lazy import the check cannot place fails the build.
+
 ## 2026-11-21 — U-01 merged (D-318 as amended)
 - TR-001 (UAT tooling): the Wok Kaki one-level UAT walks cooks with real held stick input along a floor route, waits on game state instead of fixed timings, seats mid-round joiners on the watch screen, and checks that cooks actually move; three consecutive runs passed (uat/evidence/T-17-one-level/u01-n).
 
