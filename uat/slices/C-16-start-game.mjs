@@ -291,7 +291,8 @@ export default async function startGame(h) {
           assert.ok((await h.host.locator('.rz-question').innerText()).trim().length, 'Real question is visible');
         } else if (game === 'peek-poker') {
           await h.host.getByRole('heading', { name: /^Round 1 of / }).waitFor();
-          await h.host.locator('.pp-timer').getByText('Memorise the cards', { exact: true }).waitFor();
+          await h.host.locator('.pp-table[data-phase="memorise"]').waitFor();
+          for (const name of names) await h.host.locator('.pp-players').getByText(name, { exact: true }).waitFor();
         } else {
           await h.host.getByRole('heading', { name: 'Pick your cook on your phone', exact: true }).waitFor();
         }
@@ -306,7 +307,9 @@ export default async function startGame(h) {
             await play.locator('[data-part="answer"] button').nth(3).waitFor();
             assert.equal(await play.locator('[data-part="answer"] button').count(), 4);
           } else if (game === 'peek-poker') {
-            await play.getByText('Watch the TV', { exact: true }).waitFor();
+            await play.locator('[data-part="watch"]').getByText('Watch the TV', { exact: true }).waitFor();
+            // D-164(4): Seconds distinguishes memorise from the swap-phase watch text.
+            await play.locator('.ka-private-panel').getByText('Seconds', { exact: true }).waitFor();
           } else {
             await play.locator('[data-part="cooks"] button').nth(7).waitFor();
             assert.equal(await play.locator('[data-part="cooks"] button').count(), 8);

@@ -2,7 +2,8 @@
 
 Goal: make the existing start-game and picker UAT checks meaningful against the shipped games.
 
-Requirement IDs: PLAT-012, CTRL-001 (existing start and controller coverage).
+Requirement IDs: PLAT-020 (picker header), PLAT-031 and PLAT-033 (three games through one interface),
+CTRL-002 (per-phase controller layouts), CTRL-008 (phone seat, name and Connected).
 
 Acceptance: each of the three games reaches its real first TV screen and phone controller;
 controller seat, player name and Connected remain checked; the picker count aligns with the
@@ -70,3 +71,23 @@ pending the integrator's batched UAT; no new screenshot evidence was produced in
 
 Integrator: run the new DOM test and existing C-09/C-16 UATs, review their captures, and record
 acceptance in the shared trackers. No changes to requirements or design decisions requested.
+
+## Round 1b
+
+Corrected the requirement IDs above and in the DOM test title. Ali Bomb now waits for
+`.pp-table[data-phase="memorise"]`, checks both names in `.pp-players`, and requires the
+phone's `watch` part plus the private panel's Seconds stat (D-164(4)). The C-09 alignment
+comment now cites board 3 option 2A (DESIGN §4.3).
+
+The DOM fixture uses the 12-character leader name `WWWWWWWWWWWW`. At both 1920 × 1080
+and 1280 × 720, picker assertions cover the unchanged 175.2 board-pixel header height,
+21 board pixels between count and hints, and at least 21 board pixels between hints and
+subtitle on one axis. The height reference comes from pre-fix `d4a3cf11^` `style.css`:
+`--picker-copy-band` and the fixed overlap height, using `89 × 1 + 34 × 1.3 + 21 + 21`.
+
+Round 1b validation: both `node --check` commands, `pnpm exec tsc -b tsconfig.build.json`,
+and ESLint on the changed scripts/test passed. Markdown has no ESLint configuration and
+was passed with `--no-warn-ignored`. Checks ran one at a time with
+`VITEST_MAX_WORKERS=2` and `PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false`, each capped at
+900 seconds. No dependencies were installed and no commit was made.
+No UAT, DOM test or browser is run; the integrator retains those acceptance checks.
