@@ -1,3 +1,4 @@
+import type { PhoneSettings } from './phone-settings';
 import { settingsRemote } from './host-settings';
 import { SettingsScreen } from './settings-screen';
 import { RejoinNotice } from './rejoin-notice';
@@ -94,6 +95,7 @@ export function HostLobby() {
   if (announcements) announcement.current = announcements;
   previous.current = view.seats;
   const host = useRef<ReturnType<typeof createHost>>(null);
+  const presentSettings = useMemo(() => (value: PhoneSettings) => { host.current?.settingsView(value); }, []);
   useEffect(() => {
     // PLAT-009: route markup can change before passive cleanup flushes the final checkpoint.
     if (import.meta.env.DEV) document.documentElement.dataset.hostLifecycle = 'live';
@@ -193,7 +195,7 @@ export function HostLobby() {
     <div class="announcements" aria-live="polite" aria-atomic="true">{announcement.current}</div>
     <ol class="seats" data-wrap={view.seats.some(seat => seat.connection === 'Scan to join' || seat.connection === 'Seat held')} aria-label="Player seats">{view.seats.map((seat, index) => <Seat key={seat.number} localSeat={room.players.find(isLocalSeat)?.seat} seat={seat} remove={() => { host.current?.removePlayer(seat.number); }} index={changedSeats > 1 ? index : 0}/>)}</ol>
   </main>;
-  return <>{room.phase === 'lobby' && picker.screen === 'lobby' && <SettingsScreen sound={audio.sound} remote={remote} authorised={room.players.some(p => p.seat === room.leader && p.disconnectedAt === null)}/>}<RejoinNotice notice={rejoinNotice}/><SessionSurface sound={audio.sound} displays={displays} room={room} picker={picker} lobby={lobby} teamSetup={teamSetup} localDevice={localDevice} command={(action, value) => { host.current?.keyboard(action, value); }}
+  return <>{room.phase === 'lobby' && picker.screen === 'lobby' && <SettingsScreen key={room.leader} present={presentSettings} sound={audio.sound} remote={remote} authorised={room.players.some(p => p.seat === room.leader && p.disconnectedAt === null)}/>}<RejoinNotice notice={rejoinNotice}/><SessionSurface sound={audio.sound} displays={displays} room={room} picker={picker} lobby={lobby} teamSetup={teamSetup} localDevice={localDevice} command={(action, value) => { host.current?.keyboard(action, value); }}
     startTeams={() => { host.current?.keyboard('teams-start'); }}
     back={() => { host.current?.returnToPicker(); }} again={() => { host.current?.playAgain(); }} continued={() => { host.current?.continueResults(); }}/>
     <SessionPausePanel displays={displays} codeGroups={view.codeGroups} joinLink={view.joinLink} sound={audio.sound} paused={room.phase === 'paused'} resume={() => { host.current?.keyboard('resume'); }} quit={() => { host.current?.keyboard('quit'); }}/></>;

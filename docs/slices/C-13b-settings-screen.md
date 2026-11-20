@@ -171,3 +171,55 @@ commits, trackers, contracts or lockfile changes. The two reported DOM tests wer
 read but not run, and no visual/layout pass is claimed. Requests: integrator to
 rerun the pause-panel and removal-layout DOM tests and inspect the native command
 selector at 667×375, 844×390 and 932×430, including production phone commands.
+
+## Round 5
+
+DATA-002 / PERF-002 / PLAT-011; D-316: replace round 4's native command
+selector with the specified leader phone controls. The sound-levels fix in
+`host-settings.ts` is unchanged.
+
+- Lobby: Settings and Pick a game are equal kit buttons in the same action row,
+  both with the 55 px floor. Watchers receive neither action.
+- Settings: a dedicated phone view shows the TV's selected row and its confirmed
+  Auto / Full / Lower or sound percentage. Previous / Next, decrease / increase
+  and Back each send one immediate command. There are no optimistic phone changes.
+  Existing panel/press classes supply the treated surface and 0.97 press feedback;
+  layout spacing and type use existing tokens, with 55 px targets.
+- The existing generic view channel carries a validated display projection to the
+  current connected leader only. No storage record, measurement, UA or performance
+  data is sent. The TV publishes after rendered row/value changes and on close.
+  Back and TV Escape therefore return the phone to the lobby; there is no Settings
+  timeout. Disconnection, leadership loss and leaving the lobby clear the phone
+  view. A leadership change remounts the TV screen closed. No polling, timers or
+  gameplay-frame work were added.
+- Unit coverage checks leader guards, all six commands, lack of optimistic
+  changes, confirmed detail modes and sound values, malformed row rejection,
+  close and leadership loss. Host coverage checks the single display projection.
+  `removal-layout.dom.test.ts` now also covers the lobby action row, watcher
+  actions, five settings buttons, command/confirmation separation and settings
+  bounds at 667×375, 844×390, 932×430 and portrait 390×844.
+
+### Round 5 close-out and requests
+
+Changes are confined to `apps/web/src` and this note. No installs, commits,
+trackers, contracts or lockfile edits. No browser or DOM tests were run and no
+visual/layout pass is claimed. Existing evidence was left untouched.
+
+Integrator: run `apps/web/src/removal-layout.dom.test.ts` and
+`apps/web/src/settings-screen.dom.test.ts`; inspect the phone at all four sizes,
+including TV keyboard row/value edits and Escape, phone Back, leadership transfer
+and a reconnect. Retain the earlier host keyboard, detail-preparation and pause-panel
+DOM regression checks. Run real-phone/TV UAT and independent review before merge.
+
+Round 5 checks (one at a time, `VITEST_MAX_WORKERS=2`):
+
+- Browser-free Vitest: **62 files / 637 tests passed**, with explicit exclusions
+  `**/*.dom.test.ts`, `**/layout-fixtures.test.ts`, `**/team-polish.test.ts`.
+- `pnpm exec tsc -b tsconfig.build.json`: passed.
+- ESLint on all **9 changed TS/TSX files**: passed, zero warnings.
+- Design lint: passed, **593 files scanned**. `git diff --check`: passed.
+
+Initial checks caught a malformed picker test fixture, missing pre-start host
+narrowing, a DOM-test tuple type and lint/style issues; these were corrected.
+Final results above supersede those attempts. DOM coverage was authored and
+TypeScript-checked only; browser/layout and real-TV performance remain unverified.

@@ -41,6 +41,10 @@ it('PLAT-006/DATA-002 accepts only the connected current leader, with no setting
   const send = (id: string, control = 'open') => callbacks?.control(id, { v: 1, t: 'action', rev: 0, viewRev: 0, data: { control: `console-settings-${control}` } });
   send('other'); send('unknown'); expect(command).not.toHaveBeenCalled();
   send('leader'); expect(command).toHaveBeenLastCalledWith('open');
+  sent.length = 0;
+  host.settingsView({ kind: 'console-settings', screen: 'settings', selected: 2, detail: 'Lower', music: 55, effects: 70 });
+  expect(sent).toEqual([{ v: 1, t: 'view', rev: 0, view: { kind: 'console-settings', screen: 'settings', selected: 2, detail: 'Lower', music: 55, effects: 70 } }]);
+  sent.length = 0;
   send('leader', 'unrecognised'); expect(command).toHaveBeenCalledTimes(1);
   callbacks?.control('leader', { v: 1, t: 'leave' });
   send('leader'); expect(command).toHaveBeenCalledTimes(1);

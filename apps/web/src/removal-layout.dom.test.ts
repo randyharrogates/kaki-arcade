@@ -21,7 +21,10 @@ it('PLAT-011 scrolls eight touch-sized leader rows and fits the column confirmat
         export const phoneView = () => view;
         export const phoneController = () => null;
         export const offersTeamChoice = () => false;
-        export const createPhone = (_deps, _code, present) => { present(view); return {stop(){},removePlayer(seat){document.body.dataset.removed=String(seat); view.players=view.players.filter(player=>player.seat!==seat); present({...view});}}; };`;
+        export const createPhone = (_deps, _code, present) => { present(view);
+        window.settingsView = (open) => { view.settings = open ? {kind:'console-settings',screen:'settings',selected:0,detail:'Auto',music:55,effects:70} : null; present({...view}); };
+        window.watcherView = (leader) => { view.leader = leader; present({...view}); };
+        return {stop(){},consoleSettings(action){ document.body.dataset.command=action; },removePlayer(seat){document.body.dataset.removed=String(seat); view.players=view.players.filter(player=>player.seat!==seat); present({...view});}}; };`;
     },
   }], build: { write: false, minify: false, lib: { entry: fixture, formats: ['es'] }, rolldownOptions: { output: { codeSplitting: false } } } });
   const output = Array.isArray(bundle) ? bundle[0] : bundle;
@@ -41,6 +44,40 @@ it('PLAT-011 scrolls eight touch-sized leader rows and fits the column confirmat
       await page.addStyleTag({ content: await readFile(fileURLToPath(new URL(path, import.meta.url)), 'utf8') });
     }
     await page.addScriptTag({ type: 'module', content: chunk.code });
+    for (const [width, height] of [[667, 375], [844, 390], [932, 430], [390, 844]] as const) {
+      await page.setViewportSize({ width, height });
+      const actions = page.getByRole('button', {name:'Settings',exact:true});
+      await actions.waitFor();
+      const pick = await page.getByRole('button', {name:'Pick a game',exact:true}).boundingBox();
+      const settings = await actions.boundingBox();
+      expect(pick && settings && Math.abs(pick.y - settings.y) < 1 && pick.height >= 55 && settings.height >= 55).toBe(true);
+      await actions.click();
+      expect(await page.locator('body').getAttribute('data-command')).toBe('open');
+      // A command alone does not switch the phone; the TV confirmation does.
+      expect(await page.getByRole('region', {name:'TV Settings',exact:true}).count()).toBe(0);
+      await page.evaluate('window.settingsView(true)');
+      const remote = page.getByRole('region', {name:'TV Settings',exact:true});
+      await remote.waitFor();
+      expect(await remote.locator('output').textContent()).toBe('Auto');
+      expect(await remote.locator('button').evaluateAll(nodes => nodes.every(el => {
+        const r = el.getBoundingClientRect();
+        return r.width >= 55 && r.height >= 55 && r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight && el.scrollWidth <= el.clientWidth + 1 && el.scrollHeight <= el.clientHeight + 1;
+      }))).toBe(true);
+      expect(await remote.evaluate(el => {
+        const r = el.getBoundingClientRect();
+        return r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight && el.scrollWidth <= el.clientWidth + 1 && el.scrollHeight <= el.clientHeight + 1;
+      })).toBe(true);
+      for (const [name, command] of [['↑ Previous', 'previous'], ['↓ Next', 'next'], ['Decrease', 'lower'], ['Increase', 'raise'], ['Back', 'close']] as const) {
+        await remote.getByRole('button', {name,exact:true}).click();
+        expect(await page.locator('body').getAttribute('data-command')).toBe(command);
+      }
+      await page.evaluate('window.settingsView(false)');
+      await actions.waitFor();
+      await page.evaluate('window.watcherView(false)');
+      expect(await page.getByRole('button', {name:'Settings',exact:true}).count()).toBe(0);
+      expect(await page.getByRole('button', {name:'Pick a game',exact:true}).count()).toBe(0);
+      await page.evaluate('window.watcherView(true)');
+    }
     for (const [width, height] of [[667, 375], [844, 390], [932, 430]] as const) {
       await page.setViewportSize({ width, height });
       await page.getByRole('button', {name:'Pick a game',exact:true}).waitFor();

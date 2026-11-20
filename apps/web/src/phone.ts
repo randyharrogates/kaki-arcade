@@ -1,3 +1,5 @@
+import { phoneSettings } from './phone-settings';
+import type { PhoneSettings } from './phone-settings';
 import { rejoinSeats, rejoinWaiting } from './rejoin';
 import type { RejoinSeat } from './rejoin';
 import { PAD_BUTTON_BIT } from '@kaki/platform';
@@ -65,6 +67,7 @@ export const phoneCopy = {
 } as const;
 export type PhoneState = keyof typeof phoneCopy;
 export interface PhoneView {
+  settings?: PhoneSettings | null;
   rejoinSeats?: RejoinSeat[] | undefined;
   waiting?: { message: string | null; countdown: number | null } | undefined;
   players?: readonly { seat: number; name: string; connected?: boolean }[] | undefined;
@@ -135,6 +138,7 @@ export function createPhone(deps: PhoneDependencies, codeQuery: string | null, c
     if (!next.connected) naming = false;
     view = { ...next, players: next.connected ? view.players : undefined, teamSetup: next.connected ? (input.teamSetup === undefined ? view.teamSetup : input.teamSetup) : null, layout: next.seat !== null && (input.layout ?? view.layout), picker: next.connected ? (input.picker ?? view.picker) : null, renaming: naming, gameLayout: input.gameLayout ?? view.gameLayout, gameViewRevision: input.gameViewRevision ?? view.gameViewRevision };
     if (view.seat === null || !view.connected) { view.gamePrivateView = null; view.resultStats = []; }
+    if (!view.connected || !view.leader || view.phase !== 'lobby' || view.picker?.screen !== 'lobby') view.settings = null;
     view.theme = view.connected && !view.teamSetup && (view.picker?.screen === 'starting' || view.phase === 'playing' || view.phase === 'paused') ? phoneThemes[view.picker?.game?.id ?? ''] ?? 'console' : 'console';
     changed(view);
   }
@@ -148,6 +152,8 @@ export function createPhone(deps: PhoneDependencies, codeQuery: string | null, c
       const notice = message.nameReplaced ? 'Your name was changed by the room.' : !message.resumed && message.name !== requestedName ? 'Name taken. The room added a number to your name.' : '';
       publish(message.nameReplaced ? 'name-replaced' : notice ? 'name-taken' : 'lobby', { seat: message.seat, colour: `var(--ka-seat-${String(message.colour + 1)})`, name: message.name, notice });
     } else if (message.t === 'view') {
+      const settings = phoneSettings(message.view);
+      if (settings) { publish(view.state, { settings: settings.screen === 'settings' ? settings : null }); return; }
       const setup = teamSetupView(message.view);
       if (setup) publish(view.state, { gamePrivateView: null, gameViewRevision: message.rev, teamSetup: { ...setup, revision: message.rev } });
       else if (message.view === null) publish(view.state, { gamePrivateView: null, gameViewRevision: message.rev, teamSetup: null });
@@ -250,7 +256,7 @@ export function createPhone(deps: PhoneDependencies, codeQuery: string | null, c
       sendHeld();
     },
     consoleSettings(action: 'open' | 'close' | 'next' | 'previous' | 'raise' | 'lower'): void {
-      if (view.connected && view.leader && view.picker?.screen === 'lobby' && !naming) peer?.sendPhone({ v: 1, t: 'action', rev: 0, viewRev: 0, data: { control: `console-settings-${action}` } });
+      if (view.connected && view.leader && view.picker?.screen === 'lobby' && !naming && (action === 'open' ? !view.settings : view.settings?.screen === 'settings')) peer?.sendPhone({ v: 1, t: 'action', rev: 0, viewRev: 0, data: { control: `console-settings-${action}` } });
     },
     teamInput(control: string, value?: string): void {
       if (view.connected && view.teamSetup) peer?.sendPhone({ v: 1, t: 'action', rev: 0, viewRev: view.teamSetup.revision, data: { control, ...(value === undefined ? {} : { value }) } });

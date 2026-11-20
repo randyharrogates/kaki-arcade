@@ -1,3 +1,4 @@
+import type { PhoneSettings } from './phone-settings';
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { hashHostUserAgent } from '@kaki/platform';
 import type { Sound } from '@kaki/platform';
@@ -6,7 +7,7 @@ import { hostSettings } from './host-settings';
 import type { SettingsRemote } from './host-settings';
 import './settings-screen.css';
 /** DATA-002 / PERF-002 / PLAT-006: event-driven TV preferences, no recurring work. */
-export function SettingsScreen({ sound, remote, authorised }: { sound: Sound; remote: SettingsRemote; authorised: boolean }) {
+export function SettingsScreen({ sound, remote, authorised, present }: { present?: (view: PhoneSettings) => void; sound: Sound; remote: SettingsRemote; authorised: boolean }) {
   const [open, setOpen] = useState(false);
   const [selected, select] = useState(0);
   const [values, setValues] = useState(() => hostSettings(browserDetailStorage).read());
@@ -38,6 +39,10 @@ export function SettingsScreen({ sound, remote, authorised }: { sound: Sound; re
     } else if (state.open) state.change(state.selected, action === 'raise' ? 1 : -1);
   }), [remote]);
   useLayoutEffect(() => { if (!authorised) { current.current.open = false; setOpen(false); } }, [authorised]);
+  useLayoutEffect(() => {
+    present?.({ kind: 'console-settings', screen: open && authorised ? 'settings' : 'lobby', selected, detail: values.detailMode === 'auto' ? 'Auto' : values.detailMode === 'full' ? 'Full' : 'Lower', music: values.music, effects: values.effects });
+  }, [open, authorised, selected, values, present]);
+  useLayoutEffect(() => () => { present?.({ kind: 'console-settings', screen: 'lobby', selected: 0, detail: 'Auto', music: 0, effects: 0 }); }, []);
   if (!open) return <button class="ka-panel ka-pressable settings-trigger" onKeyDown={event => { event.stopPropagation(); }} disabled={!authorised} onClick={() => { remote.command('open'); }}>Settings</button>;
   const measured = values.measurement;
   const resolved = measured?.userAgentHash === hashHostUserAgent(navigator.userAgent)

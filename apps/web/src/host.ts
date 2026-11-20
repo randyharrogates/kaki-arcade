@@ -1,3 +1,4 @@
+import type { PhoneSettings } from './phone-settings';
 import type { SettingsAction } from './host-settings';
 import type { SessionStartOptions } from './session-adapter';
 import { firstInRoom } from './first-in-room';
@@ -460,6 +461,12 @@ export function createHost(deps: HostDependencies, changed: (input: Omit<LobbyIn
   function returnToPicker(): void { if (roomAdapter?.room.phase !== 'results') return; loadAttempt++; deps.session?.stop?.(); discardTeams(); roomAdapter.host({ type: 'phase', phase: 'lobby', allowRunningJoin: false }); picker = { ...picker, screen: pairing === 'closed-room' ? 'lobby' : 'picker', revision: picker.revision + 1 }; sendPicker(); publish(); }
   return {
     start, playAgain, continueResults,
+    settingsView(value: PhoneSettings): void {
+      if (roomAdapter?.room.phase !== 'lobby' || picker.screen !== 'lobby') return;
+      const leaderSeat = roomAdapter.room.leader;
+      const leader = roomAdapter.room.players.find(p => p.seat === leaderSeat && p.disconnectedAt === null);
+      if (leader) peers.get(leader.connectionId)?.sendHost({ v: 1, t: 'view', rev: 0, view: { ...value } });
+    },
     consoleSettings(action: SettingsAction): void {
       const leader = roomAdapter?.room.players.find(p => p.seat === roomAdapter?.room.leader && p.disconnectedAt === null);
       if (leader) sessionInput(leader.connectionId, { v: 1, t: 'action', rev: 0, viewRev: 0, data: { control: `console-settings-${action}` } });
