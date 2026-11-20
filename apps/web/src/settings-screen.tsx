@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'preact/hooks';
+import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { hashHostUserAgent } from '@kaki/platform';
 import type { Sound } from '@kaki/platform';
 import { browserDetailStorage, setDetailSetting } from './detail-preparation';
@@ -23,14 +23,21 @@ export function SettingsScreen({ sound, remote, authorised }: { sound: Sound; re
     }
     refresh();
   };
-  useEffect(() => remote.subscribe(action => {
-    if (!authorised) return;
-    if (action === 'open') { refresh(); setOpen(true); }
-    else if (action === 'close') setOpen(false);
-    else if (open && (action === 'previous' || action === 'next')) select((selected + (action === 'next' ? 1 : 2)) % 3);
-    else if (open) change(selected, action === 'raise' ? 1 : -1);
-  }), [remote, authorised, open, selected]);
-  useEffect(() => { if (!authorised) setOpen(false); }, [authorised]);
+  // A rendered enabled trigger and the remote must see the same authority.
+  // Keep the subscription stable, including while a phone sends consecutive commands.
+  const current = useRef({ authorised, open, selected, refresh, change });
+  current.current = { authorised, open, selected, refresh, change };
+  useLayoutEffect(() => remote.subscribe(action => {
+    const state = current.current;
+    if (!state.authorised) return;
+    if (action === 'open') { state.refresh(); state.open = true; setOpen(true); }
+    else if (action === 'close') { state.open = false; setOpen(false); }
+    else if (state.open && (action === 'previous' || action === 'next')) {
+      state.selected = (state.selected + (action === 'next' ? 1 : 2)) % 3;
+      select(state.selected);
+    } else if (state.open) state.change(state.selected, action === 'raise' ? 1 : -1);
+  }), [remote]);
+  useLayoutEffect(() => { if (!authorised) { current.current.open = false; setOpen(false); } }, [authorised]);
   if (!open) return <button class="ka-panel ka-pressable settings-trigger" onKeyDown={event => { event.stopPropagation(); }} disabled={!authorised} onClick={() => { remote.command('open'); }}>Settings</button>;
   const measured = values.measurement;
   const resolved = measured?.userAgentHash === hashHostUserAgent(navigator.userAgent)
