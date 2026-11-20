@@ -70,8 +70,9 @@ export async function chooseDetail(id: string, mode: DetailSetting, storage: Det
   const decision = typeof result === 'string' ? { mode: verdict, valid: true, lowerBudgetMet: false, median: null, p95: null, max: null } : result;
   const measurement = createDetailMeasurement(decision, idle, current.userAgent, current.screen);
   if (!measurement) return 'full';
-  store.savePoint({ ...measurement,
+  const saved = store.savePoint({ ...measurement,
     lowerBudgetMet: typeof result === 'string' ? false : result.lowerBudgetMet });
+  if (saved.saved) { try { storage.removeItem(`${prefix}${id}-v2`); } catch { /* Storage may become blocked. */ } }
   const settings = settingsRecord(storage); settings.save({ ...settings.read(), measurement });
   return effectiveDetail({ detailMode: mode, measurement }, current.userAgent, current.screen, idle.median);
 }
@@ -104,7 +105,7 @@ export async function prepareDetail(id: string, presentation: GamePresentation<H
   const load = presentation.loadBenchmarkAssets?.bind(presentation);
   const setting = readDetailSetting(storage);
   const idle = setting === 'auto' && scene ? await idleCadence(signal) : null;
-  const mode = await chooseDetail(id, readDetailSetting(storage), storage, scene ? async () => {
+  const mode = await chooseDetail(id, setting, storage, scene ? async () => {
     const assets = await load?.('full'); cancelled(signal);
     const target = document.createElement('div');
     const width = window.innerWidth * window.devicePixelRatio, height = window.innerHeight * window.devicePixelRatio;

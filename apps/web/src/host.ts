@@ -199,7 +199,8 @@ export function createHost(deps: HostDependencies, changed: (input: Omit<LobbyIn
     if (!data || typeof data !== 'object' || Array.isArray(data)) return;
     const actor = roomAdapter.room.players.find(p => p.connectionId === id && p.disconnectedAt === null);
     if (!actor) return;
-    if (typeof data.control === 'string' && data.control.startsWith('console-settings-') && roomAdapter.room.phase === 'lobby' && picker.screen === 'lobby' && actor.seat === roomAdapter.room.leader) {
+    if (typeof data.control === 'string' && data.control.startsWith('console-settings-')) {
+      if (roomAdapter.room.phase !== 'lobby' || picker.screen !== 'lobby' || actor.seat !== roomAdapter.room.leader) return;
       const action = data.control.slice('console-settings-'.length);
       if (action === 'open' || action === 'close' || action === 'next' || action === 'previous' || action === 'raise' || action === 'lower') deps.consoleSettings?.(action);
       return;
@@ -466,10 +467,6 @@ export function createHost(deps: HostDependencies, changed: (input: Omit<LobbyIn
       const leaderSeat = roomAdapter.room.leader;
       const leader = roomAdapter.room.players.find(p => p.seat === leaderSeat && p.disconnectedAt === null);
       if (leader) peers.get(leader.connectionId)?.sendHost({ v: 1, t: 'view', rev: 0, view: { ...value } });
-    },
-    consoleSettings(action: SettingsAction): void {
-      const leader = roomAdapter?.room.players.find(p => p.seat === roomAdapter?.room.leader && p.disconnectedAt === null);
-      if (leader) sessionInput(leader.connectionId, { v: 1, t: 'action', rev: 0, viewRev: 0, data: { control: `console-settings-${action}` } });
     },
     joinLocal(peer: ReconnectHostPeer & SessionPeer): boolean {
       if (!roomAdapter || pairing !== 'ready' || roomAdapter.room.phase !== 'lobby') return false;

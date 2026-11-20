@@ -75,6 +75,7 @@ function hasSavedRoom(): boolean {
 export function HostLobby() {
   useEffect(() => { void preloadShellPictures().catch(() => undefined); }, []);
   const remote = useMemo(settingsRemote, []);
+  const [settingsTarget, setSettingsTarget] = useState<HTMLSpanElement | null>(null);
   const audio = useMemo(() => sharedHostSound(), []);
   const [view, setView] = useState(() => lobbyView({ room: createRoom(), links: new Map(), code: '', pairing: hasSavedRoom() ? 'restoring' : 'creating', origin: location.origin }));
   const displays = useMemo(sessionDisplayStore, []);
@@ -144,6 +145,8 @@ export function HostLobby() {
   const [localDevice, setLocalDevice] = useState<'keyboard' | 'controller'>('keyboard');
   const keyboard = useMemo(() => hostKeyboard({
     state: () => ({ phase: host.current?.room.phase ?? 'lobby', teams: host.current?.teamSetup?.screen === 'teams', localSeat: host.current?.room.players.some(isLocalSeat) ?? false, picker: host.current?.picker.screen }),
+    settingsOpen: () => remote.isOpen(),
+    settings: () => { remote.command('open'); },
     controls: hostKeyboardControls,
     active: () => document.activeElement,
     join: () => { if (host.current?.joinLocal(local)) setLocalDevice('keyboard'); },
@@ -178,7 +181,7 @@ export function HostLobby() {
   }, [keyboard, local]);
   const action = (element: HTMLButtonElement | null): void => { element?.focus(); };
   const lobby = <main class="screen lobby" aria-label="Host lobby">
-    <header data-crowded={padConnected && room.players.length > 0 && !room.players.some(isLocalSeat)}><h1>Kaki Arcade</h1><span class="ka-chip" role="status">{view.pairing === 'reconnecting' ? 'Reconnecting' : 'Lobby'}</span><div class="lobby-hints" hidden={view.pairing === 'closed-room'}><p class="host-hints"><SoundHint sound={audio.sound}>{room.players.length > 0 && <span>Enter: pick a game</span>}{room.players.some(isLocalSeat) ? <span>L: leave</span> : <span>J: join from this keyboard</span>}{padConnected && !room.players.some(isLocalSeat) && <span class="host-pad-hint">Start on a game pad: join</span>}</SoundHint></p></div><span class="player-count">{view.count}</span></header>
+    <header data-crowded={padConnected && room.players.length > 0 && !room.players.some(isLocalSeat)}><h1>Kaki Arcade</h1><span class="ka-chip" role="status">{view.pairing === 'reconnecting' ? 'Reconnecting' : 'Lobby'}</span><div class="lobby-hints" hidden={view.pairing === 'closed-room'}><p class="host-hints"><SoundHint sound={audio.sound}>{room.players.length > 0 && <span>Enter: pick a game</span>}<span>S: settings</span>{room.players.some(isLocalSeat) ? <span>L: leave</span> : <span>J: join from this keyboard</span>}{padConnected && !room.players.some(isLocalSeat) && <span class="host-pad-hint">Start on a game pad: join</span>}</SoundHint></p></div><span class="settings-slot" ref={setSettingsTarget}/><span class="player-count">{view.count}</span></header>
     <section class="ka-panel join-panel" aria-label="Join the room">
       <Overlap identity={view.pairing + view.joinLink}>
         {view.qrPayload ? <div class="join-content">
@@ -196,7 +199,7 @@ export function HostLobby() {
     <div class="announcements" aria-live="polite" aria-atomic="true">{announcement.current}</div>
     <ol class="seats" data-wrap={view.seats.some(seat => seat.connection === 'Scan to join' || seat.connection === 'Seat held')} aria-label="Player seats">{view.seats.map((seat, index) => <Seat key={seat.number} localSeat={room.players.find(isLocalSeat)?.seat} seat={seat} remove={() => { host.current?.removePlayer(seat.number); }} index={changedSeats > 1 ? index : 0}/>)}</ol>
   </main>;
-  return <>{room.phase === 'lobby' && picker.screen === 'lobby' && <SettingsScreen key={room.leader} present={presentSettings} sound={audio.sound} remote={remote} authorised={room.players.some(p => p.seat === room.leader && p.disconnectedAt === null)}/>}<RoomCode displays={displays} codeGroups={view.codeGroups} joinLink={view.joinLink} playing={room.phase === 'playing' || room.phase === 'paused'}/><RejoinNotice notice={rejoinNotice}/><SessionSurface sound={audio.sound} displays={displays} room={room} picker={picker} lobby={lobby} teamSetup={teamSetup} localDevice={localDevice} command={(action, value) => { host.current?.keyboard(action, value); }}
+  return <>{room.phase === 'lobby' && picker.screen === 'lobby' && <SettingsScreen key={room.leader} triggerTarget={settingsTarget} triggerVisible={!['creating', 'restoring', 'closed-room'].includes(view.pairing)} present={presentSettings} sound={audio.sound} remote={remote} authorised={room.players.some(p => p.seat === room.leader && p.disconnectedAt === null)}/>}<RoomCode displays={displays} codeGroups={view.codeGroups} joinLink={view.joinLink} playing={room.phase === 'playing' || room.phase === 'paused'}/><RejoinNotice notice={rejoinNotice}/><SessionSurface sound={audio.sound} displays={displays} room={room} picker={picker} lobby={lobby} teamSetup={teamSetup} localDevice={localDevice} command={(action, value) => { host.current?.keyboard(action, value); }}
     startTeams={() => { host.current?.keyboard('teams-start'); }}
     back={() => { host.current?.returnToPicker(); }} again={() => { host.current?.playAgain(); }} continued={() => { host.current?.continueResults(); }}/>
     <SessionPausePanel displays={displays} codeGroups={view.codeGroups} joinLink={view.joinLink} sound={audio.sound} paused={room.phase === 'paused'} resume={() => { host.current?.keyboard('resume'); }} quit={() => { host.current?.keyboard('quit'); }}/></>;

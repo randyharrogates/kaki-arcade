@@ -181,8 +181,8 @@
 .phone-game-page[data-waiting="true"] .phone-player-own { gap: var(--ka-space-13); min-height: var(--ka-space-55); }
 
 /* Settings shares the existing picker action row instead of adding remote rows. */
-.phone-actions[aria-label="TV settings remote"] { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ka-space-8); }
-.phone-actions[aria-label="TV settings remote"] > button { min-width: 0; min-height: var(--ka-space-55); padding: var(--ka-space-8); font: inherit; font-size: var(--ka-phone-type-13); }
+.phone-lobby-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ka-space-8); }
+.phone-lobby-actions > button { min-width: 0; min-height: var(--ka-space-55); padding: var(--ka-space-8); font: inherit; font-size: var(--ka-phone-type-21); }
 
 /* DATA-002 / PLAT-011: one-tap settings remote with confirmed TV values. */
 .phone-settings { display: grid; grid-template-columns: var(--ka-golden-columns); grid-template-rows: minmax(0, 1fr); gap: var(--ka-space-21); align-items: center; height: 100%; min-height: 0; min-width: 0; }
@@ -197,7 +197,7 @@
 
 /* Give Settings a definite box below the shared header rather than resolving
    percentage heights against an intrinsically sized transition grid row. */
-.phone-page[data-seated="true"] > .overlap > .incoming:has(> .phone-settings) { position: absolute; inset: 0; min-height: 0; }
+.phone-page[data-seated="true"] > .overlap > :is(.incoming, .outgoing):has(> .phone-settings) { position: absolute; inset: 0; min-height: 0; }
 
 /* PLAT-022, CTRL-005 (D-312): retain the Results grid and its implicit rows.
    Compact only the short landscape spacing, including the optional Teams row. */

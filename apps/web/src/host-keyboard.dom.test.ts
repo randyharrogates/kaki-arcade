@@ -71,6 +71,29 @@ it('PLAT-024 / CTRL-009 keeps board 3 controls absent through 24 phone updates a
           window.phoneCallbacks.control(name, { v: 1, t: 'hello', name });
         }
         await settle();
+        window.__settingsBounds = [];
+        for (const width of [1920, 1280, 3840]) {
+          await window.resizeTV(width);
+          document.documentElement.style.setProperty('--screen-scale', String(width / 1920));
+          const board = document.querySelector('.lobby').getBoundingClientRect();
+          const button = document.querySelector('.settings-trigger').getBoundingClientRect();
+          const obstacles = ['.join-panel', '.seats', '.lobby-hints'].map(selector => document.querySelector(selector).getBoundingClientRect());
+          window.__settingsBounds.push(button.left >= board.left && button.right <= board.right && button.top >= board.top && button.bottom <= board.bottom && obstacles.every(r => button.right <= r.left || button.left >= r.right || button.bottom <= r.top || button.top >= r.bottom));
+        }
+        await window.resizeTV(1920);
+        document.documentElement.style.setProperty('--screen-scale', '1');
+        window.__settingsKeys = true;
+        for (let round = 0; round < 2; round++) {
+          document.activeElement.blur();
+          window.phoneCallbacks.control('Phone One', {v:1,t:'action',rev:0,viewRev:0,data:{control:'console-settings-open'}});
+          await settle();
+          window.__settingsKeys &&= document.activeElement.textContent === 'Back to lobby';
+          const press = (key, code=key) => document.activeElement.dispatchEvent(new KeyboardEvent('keydown',{key,code,bubbles:true,cancelable:true}));
+          press('Escape'); await settle();
+          window.__settingsKeys &&= document.activeElement.matches('.settings-trigger');
+          press('Enter'); press('j','KeyJ'); await settle();
+          window.__settingsKeys &&= window.mountedHost.picker.screen === 'lobby' && window.mountedHost.room.players.length === 3;
+        }
         window.__step = 'phones'; key('Enter'); await new Promise(resolve => setTimeout(resolve, 250));
         // Screen crossfades last 377 ms; outgoing hints remain painted but are inert/aria-hidden.
         const currentHint = () => [...document.querySelectorAll('.picker-screen .host-hints')].find(node => !node.closest('.outgoing, [aria-hidden="true"], [inert]'))?.textContent;
@@ -174,6 +197,8 @@ it('PLAT-024 / CTRL-009 keeps board 3 controls absent through 24 phone updates a
     await page.goto('http://localhost/');
     await page.addStyleTag({ content: await readFile(source('../../../packages/ui/tokens.css'), 'utf8') });
     await page.addStyleTag({ content: await readFile(source('./style.css'), 'utf8') });
+    await page.addStyleTag({ content: await readFile(source('./settings-screen.css'), 'utf8') });
+    await page.exposeFunction('resizeTV', (width: number) => page.setViewportSize({width, height: width * 9 / 16}));
     await page.addScriptTag({ type: 'module', content: chunk.code });
     await page.waitForFunction(() => 'hostKeyboardResult' in window, undefined, { timeout: 20000 }).catch(async (error: unknown) => {
       const state = await page.evaluate(() => `step ${String(Reflect.get(window, '__step'))}; controls ${[...document.querySelectorAll('.host-shell button')].map(node => node.textContent).join(' | ')}`);
@@ -221,5 +246,7 @@ it('PLAT-024 / CTRL-009 keeps board 3 controls absent through 24 phone updates a
         expect(measurements.stageTop).toBeCloseTo(264.2, 0); // Round 11: the 21 px inset now occupies real layout space.
       }
     }
+    expect(await page.evaluate('window.__settingsBounds')).toEqual([true, true, true]);
+    expect(await page.evaluate('window.__settingsKeys')).toBe(true);
   } finally { await browser.close(); }
 }, 30000);

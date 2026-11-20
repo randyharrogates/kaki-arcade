@@ -33,7 +33,9 @@ describe('PERF-002 Start detail', () => {
     globals();
     const storage = memory(); let calls = 0;
     const measure = () => { calls++; return Promise.resolve('lower' as const); };
+    storage.setItem('kaki.host-device.platform.detail-benchmark-one-v2', 'old');
     expect(await chooseDetail('one', 'auto', storage, measure)).toBe('lower');
+    expect(storage.getItem('kaki.host-device.platform.detail-benchmark-one-v2')).toBeNull();
     expect(await chooseDetail('one', 'auto', storage, measure)).toBe('lower');
     await chooseDetail('two', 'auto', storage, measure); expect(calls).toBe(2);
     setDetailSetting(storage, 'auto'); expect(storage.getItem(detailKey('one'))).toBeNull();

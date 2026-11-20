@@ -3,6 +3,8 @@ import type { RoomState } from '@kaki/platform';
 /** Stable listener: state is read from the authoritative host for every key. */
 export function hostKeyboard(input: {
   state(): { phase: RoomState['phase']; teams: boolean; picker?: string | undefined; localSeat?: boolean };
+  settingsOpen?(): boolean;
+  settings?(): void;
   controls(): HTMLElement[];
   active(): Element | null;
   join(): void;
@@ -37,6 +39,7 @@ export function hostKeyboard(input: {
     clear,
     visibility: (hidden: boolean): void => { if (hidden) clear(); },
     rendered(): void {
+      if (input.settingsOpen?.()) return;
       const nodes = input.controls();
       const active = input.active();
       if (nodes.includes(active as HTMLElement)) {
@@ -54,7 +57,9 @@ export function hostKeyboard(input: {
     key: (event: KeyboardEvent): void => {
       if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return;
       if (event.type === 'keyup') { held.delete(event.code); return; }
+      if (input.settingsOpen?.()) { clear(); return; }
       const { phase, teams, picker, localSeat } = input.state();
+      if (event.code === 'KeyS' && phase === 'lobby' && picker === 'lobby' && !teams) { if (!event.repeat) input.settings?.(); return; }
       if (event.code === 'KeyJ' && phase === 'lobby') { input.join(); return; }
       if (event.code === 'KeyL' && phase === 'lobby' && !teams && (picker === undefined || picker === 'lobby' || picker === 'picker' || picker === 'start')) { clear(); input.leave(); return; }
       if (phase === 'playing' && event.code !== 'Escape') {

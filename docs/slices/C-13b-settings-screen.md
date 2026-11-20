@@ -260,3 +260,56 @@ Close-out: only `phone-route.tsx`, `phone.css` and this note changed; no browser
 DOM tests or commits. Requests: integrator to rerun the unchanged removal-layout
 assertions, including portrait-to-landscape immediately after closing Settings;
 no browser/layout pass is claimed.
+
+
+## Round 6 — final review (DATA-002, PERF-002, PLAT-006, PLAT-011, PLAT-022, CTRL-005)
+
+The TV trigger now portals into a reserved lobby header slot, before the player
+count, inside the scaled board. Hints use a separate 21 px row, including
+“S: settings”; the S shortcut opens Settings. The trigger is 233 × 89 board px:
+233 × 89 at 1920 × 1080, 155.33 × 59.33 at 1280 × 720, and 466 × 178 at
+3840 × 2160. These are calculated dimensions, not browser measurements. Creating,
+restoring and closed-room states omit the visible trigger. RoomCode remains
+beside SettingsScreen at the route level.
+
+A layout effect focuses Back to lobby on every open, including phone commands;
+closing restores trigger focus. The settings remote exposes its open state to
+the host keyboard so no lobby shortcuts or focus restoration run behind Settings.
+The screen expands from the trigger rectangle using the base entrance/ease-out
+tokens and folds back with base-exit/ease-in (233/186 ms); reduced motion changes
+state directly. The outgoing TV screen is inert. No recurring work was added.
+
+The phone retains its outgoing remote through the close crossfade. Both remote
+layers occupy the same absolute box. A settings confirmation ends renaming so
+the leader can immediately use the remote. The lobby action row uses a class
+hook and retains 21 px type. Dead consoleSettings and settingsInventory exports
+were removed; the real codec round-trip tests remain. Detail preparation uses its
+existing setting snapshot and removes the old per-game v2 key after a successful
+v3 write. Non-leader settings actions return immediately.
+
+DOM tests added/extended (not run): board bounds and non-intersection at all
+three TV sizes; repeated phone opens from body focus; automatic Back focus and
+Escape/Enter/J isolation; both phone crossfade midpoints, page height and visible
+controls; 375 × 667 and 430 × 932 portrait; 12-character CJK name at 667 × 375;
+ancestor overflow clipping checks for the action row and remote. Settled checks
+remain. Unit tests cover rename handoff and v2 cache removal.
+
+Close-out: no commit, installs, network, tracker or architecture edits. Existing
+untracked UAT evidence was left untouched. Must-fix 4 (architecture documentation)
+and should-fix 5 (probe-cost log/real-TV latency) remain with the integrator.
+Requests: run and inspect the DOM tests and TV/phone frame strips before accepting
+layout or motion; no browser/layout pass is claimed.
+
+Validation: checks ran one at a time, each with a 900-second timeout and
+VITEST_MAX_WORKERS=2 / PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false. Final Vitest:
+120 files passed, 1,789 tests passed, one skipped (53.43 s). Exclusions:
+**/*.dom.test.ts, **/layout-fixtures.test.ts, **/team-polish.test.ts; the latter
+two import Playwright despite lacking a DOM suffix. Build TypeScript passed;
+ESLint on every changed TS/TSX file passed with zero warnings; design lint passed.
+CSS is covered by design lint, with no matching ESLint configuration.
+
+The initial Vitest filter excluded DOM and browser-named files but missed those
+two misnamed browser suites: their Chromium launch attempts were sandbox-rejected.
+No DOM suite ran. The browser-free reruns excluded both explicitly. Initial
+component-fixture type/lint failures were fixed before the final passing sequence.
+No screenshot or browser validation is claimed.

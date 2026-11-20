@@ -16,6 +16,10 @@ it('DATA-002 PERF-002 PLAT-006 gates leader controls, supports keyboard and prev
       import {hashHostUserAgent} from '@kaki/platform';
       const remote=settingsRemote(), audio=hostSound();
       window.remote=remote;
+      import {hostKeyboard} from '${source('./host-keyboard.ts')}';
+      const keyboard=hostKeyboard({state:()=>({phase:'lobby',teams:false,picker:'lobby'}),settingsOpen:()=>remote.isOpen(), controls:()=>[...document.querySelectorAll('.settings-trigger')],active:()=>document.activeElement,join:()=>document.body.dataset.joined='yes',leave:()=>{},command:action=>document.body.dataset.command=action});
+      window.addEventListener('keydown',keyboard.key);
+
       window.lead=authorised=>render(<SettingsScreen sound={audio.sound} remote={remote} authorised={authorised}/>,document.getElementById('app'));
       window.measure=()=>localStorage.setItem('kaki.host-device.platform.settings',JSON.stringify({schemaVersion:2,data:{detailMode:'auto',music:55,effects:70,measurement:{mode:'lower',userAgentHash:hashHostUserAgent(navigator.userAgent),screen:{width:screen.width,height:screen.height,devicePixelRatio:devicePixelRatio},refreshRate:60}}}));
       window.lead(false);` : undefined,
@@ -26,7 +30,7 @@ it('DATA-002 PERF-002 PLAT-006 gates leader controls, supports keyboard and prev
   if (!chunk) throw Error('Missing script');
   const browser = await chromium.launch();
   try {
-    for (const viewport of [{ width: 1920, height: 1080 }, { width: 1280, height: 720 }]) {
+    for (const viewport of [{ width: 1920, height: 1080 }, { width: 1280, height: 720 }, { width: 3840, height: 2160 }]) {
       for (const theme of ['console', 'rabakz']) {
         const page = await browser.newPage({ viewport });
         await page.route('http://settings.test/', route => route.fulfill({ contentType: 'text/html', body: '<div id="app"></div>' }));
@@ -45,6 +49,7 @@ it('DATA-002 PERF-002 PLAT-006 gates leader controls, supports keyboard and prev
         await trigger.focus(); await page.keyboard.press('Enter');
         const heading = page.getByRole('heading', { name: 'Settings', exact: true });
         await heading.waitFor();
+        await expect.poll(() => page.locator('.settings-screen').evaluate(el => el.getAnimations().every(animation => animation.playState === 'finished'))).toBe(true);
         const title = await heading.boundingBox(), subtitle = await page.getByText('Saved on this TV · Leader controls').boundingBox();
         expect(title && subtitle && subtitle.y - title.y - title.height).toBeGreaterThanOrEqual(13);
         expect(await page.getByRole('meter', { name: 'Music', exact: true }).getAttribute('aria-valuenow')).toBe('55');
@@ -60,6 +65,19 @@ it('DATA-002 PERF-002 PLAT-006 gates leader controls, supports keyboard and prev
         expect(await page.locator('.settings-table').getAttribute('data-detail')).toBe('lower');
         await page.keyboard.press('Escape');
         await trigger.waitFor();
+        for (let round = 0; round < 2; round++) {
+          await page.evaluate('document.activeElement.blur(); window.remote.command("open")');
+          await expect.poll(() => page.getByRole('button', {name:'Back to lobby'}).evaluate(el => el === document.activeElement)).toBe(true);
+          await page.evaluate('document.activeElement.blur()');
+          await page.keyboard.press('Enter'); await page.keyboard.press('j');
+          await page.getByRole('button', {name:'Back to lobby'}).focus();
+          expect(await page.locator('body').getAttribute('data-command')).toBeNull();
+          expect(await page.locator('body').getAttribute('data-joined')).toBeNull();
+          await page.evaluate('window.remote.command("open")');
+          await page.keyboard.press('Escape');
+          expect(await page.locator('body').getAttribute('data-command')).toBeNull();
+          await expect.poll(() => trigger.evaluate(el => el === document.activeElement)).toBe(true);
+        }
         await page.evaluate('window.measure()'); await trigger.click();
         expect(await page.getByText('Auto · last resolved to Lower on this TV; checked per game').count()).toBe(1);
         await page.evaluate('window.lead(false)');

@@ -39,7 +39,11 @@ let remote: ReturnType<typeof settingsRemote>;
 let sound: Sound;
 function render(authorised: boolean): VNode {
   hooks.cursor = 0;
-  return SettingsScreen({ sound, remote, authorised });
+  SettingsScreen({ sound, remote, authorised });
+  hooks.cursor = 0;
+  const node = SettingsScreen({ sound, remote, authorised });
+  if (!node) throw Error('Missing Settings fixture');
+  return node as VNode;
 }
 function paint(): void { hooks.pending.splice(0).forEach(effect => { effect(); }); }
 function selected(node: VNode): number {
@@ -72,13 +76,13 @@ it('DATA-002/PLAT-006 opens in the same tick that the leader becomes authorised,
   const trigger = render(true);
   expect((trigger.props as { disabled?: boolean }).disabled).toBe(false);
   remote.command('open');
-  expect(render(true).type).toBe('main');
+  render(true); expect(remote.isOpen()).toBe(true);
 });
 it('DATA-002/PLAT-006 keeps one subscription and uses current open, selection and authorisation for phone commands', () => {
   const subscribe = vi.spyOn(remote, 'subscribe');
   render(true); paint();
   remote.command('open');
-  expect(render(true).type).toBe('main');
+  render(true); expect(remote.isOpen()).toBe(true);
   remote.command('next');
   expect(selected(render(true))).toBe(1);
   remote.command('raise');
@@ -90,12 +94,12 @@ it('DATA-002/PLAT-006 keeps one subscription and uses current open, selection an
   remote.command('previous'); remote.command('raise');
   expect(hostSettings(storage).read().detailMode).toBe('full');
   remote.command('close'); remote.command('raise');
-  expect(render(true).type).toBe('button');
+  render(true); expect(remote.isOpen()).toBe(false);
   expect(hostSettings(storage).read().detailMode).toBe('full');
   remote.command('open'); render(false);
   for (const action of ['open', 'close', 'next', 'previous', 'raise', 'lower'] as const) remote.command(action);
   expect(hostSettings(storage).read().detailMode).toBe('full');
   paint();
-  expect(render(false).type).toBe('button');
+  render(false); expect(remote.isOpen()).toBe(false);
   expect(subscribe).toHaveBeenCalledTimes(1);
 });

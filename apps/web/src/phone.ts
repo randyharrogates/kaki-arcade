@@ -153,7 +153,7 @@ export function createPhone(deps: PhoneDependencies, codeQuery: string | null, c
       publish(message.nameReplaced ? 'name-replaced' : notice ? 'name-taken' : 'lobby', { seat: message.seat, colour: `var(--ka-seat-${String(message.colour + 1)})`, name: message.name, notice });
     } else if (message.t === 'view') {
       const settings = phoneSettings(message.view);
-      if (settings) { publish(view.state, { settings: settings.screen === 'settings' ? settings : null }); return; }
+      if (settings) { if (settings.screen === 'settings') naming = false; publish('lobby', { settings: settings.screen === 'settings' ? settings : null }); return; }
       const setup = teamSetupView(message.view);
       if (setup) publish(view.state, { gamePrivateView: null, gameViewRevision: message.rev, teamSetup: { ...setup, revision: message.rev } });
       else if (message.view === null) publish(view.state, { gamePrivateView: null, gameViewRevision: message.rev, teamSetup: null });

@@ -1,12 +1,11 @@
 import { expect, it, vi } from 'vitest';
-import { hostSettings, settingsInventory } from './host-settings';
+import { hostSettings } from './host-settings';
 import { createHost } from './host';
 import { CODE, SECRET, Clock, MemoryStorage } from './testing.fixture';
 import type { DialCallbacks } from './host';
 import { readFileSync } from 'node:fs';
 it('DATA-002 inventories and restores only the existing host preferences through a versioned codec', () => {
   const storage = new MemoryStorage(), settings = hostSettings(storage);
-  expect(settingsInventory).toEqual(['detailMode', 'music', 'effects']);
   expect(settings.read()).toEqual({ detailMode: 'auto', measurement: null, music: 55, effects: 70 });
   expect(settings.save({ detailMode: 'lower', measurement: null, music: 0, effects: 25 }).saved).toBe(true);
   expect(hostSettings(storage).read()).toEqual({ detailMode: 'lower', measurement: null, music: 0, effects: 25 });
@@ -65,6 +64,6 @@ it('PLAT-006 ships the chosen Settings screen and leader phone remote without a 
   const phone = readFileSync(new URL('./phone-route.tsx', import.meta.url), 'utf8');
   expect(host).toContain('<SettingsScreen');
   expect(host).toContain('dependencies.consoleSettings =');
-  expect(phone).toContain('view.connected && view.leader && picker?.screen === \'lobby\' && <div class="phone-actions" aria-label="TV settings remote"');
+  expect(phone).toContain('view.connected && view.leader && picker?.screen === \'lobby\' && <div class="phone-actions phone-lobby-actions"');
   expect(host + phone).not.toMatch(/settingsLayout|settings-options/);
 });

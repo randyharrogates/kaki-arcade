@@ -41,10 +41,10 @@ export function hostSettings(storage: HostDeviceBackend) {
   };
 }
 export type SettingsAction = 'open' | 'close' | 'next' | 'previous' | 'raise' | 'lower';
-export const settingsInventory = ['detailMode', 'music', 'effects'] as const;
 
-export interface SettingsRemote { subscribe(listener: (action: SettingsAction) => void): () => void; command(action: SettingsAction): void }
+export interface SettingsRemote { isOpen(): boolean; setOpen(open: boolean): void; subscribe(listener: (action: SettingsAction) => void): () => void; command(action: SettingsAction): void }
 export function settingsRemote(): SettingsRemote {
+  let open = false;
   const listeners = new Set<(action: SettingsAction) => void>();
-  return { subscribe(listener) { listeners.add(listener); return () => { listeners.delete(listener); }; }, command(action) { for (const listener of listeners) listener(action); } };
+  return { isOpen: () => open, setOpen(value) { open = value; }, subscribe(listener) { listeners.add(listener); return () => { listeners.delete(listener); }; }, command(action) { for (const listener of listeners) listener(action); } };
 }
