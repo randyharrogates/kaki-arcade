@@ -1,0 +1,108 @@
+{
+  "slice": "C-09-game-picker",
+  "status": "failed",
+  "error": "AssertionError [ERR_ASSERTION]: Every strip frame clips text to its tile and has at most one strong title\n+ actual - expected\n\n+ [\n+   'Player count is not level with header first line'\n+ ]\n- []\n\n    at assertTileFrame (file:///Users/randy/projects/personal/web-apps/kaki-arcade-wt/C-32/uat/slices/C-09-game-picker.mjs:481:10)\n    at async file:///Users/randy/projects/personal/web-apps/kaki-arcade-wt/C-32/uat/slices/C-09-game-picker.mjs:74:5\n    at async deadline (file:///Users/randy/projects/personal/web-apps/kaki-arcade-wt/C-32/tools/uat/core.ts:186:16)\n    at async Harness.step (file:///Users/randy/projects/personal/web-apps/kaki-arcade-wt/C-32/tools/uat/harness.ts:103:26)\n    at async picker (file:///Users/randy/projects/personal/web-apps/kaki-arcade-wt/C-32/uat/slices/C-09-game-picker.mjs:61:3)\n    at async work (file:///Users/randy/projects/personal/web-apps/kaki-arcade-wt/C-32/tools/uat/runner.ts:118:7)\n    at async Module.run (file:///Users/randy/projects/personal/web-apps/kaki-arcade-wt/C-32/tools/uat/runner.ts:126:5)\n    at async file:///Users/randy/projects/personal/web-apps/kaki-arcade-wt/C-32/tools/uat/run.mjs:20:1",
+  "engines": {
+    "host": {
+      "engine": "chromium",
+      "version": "156.0.8078.4"
+    },
+    "phone": {
+      "engine": "chromium (legacy iPhone emulation)",
+      "version": "156.0.8078.4"
+    }
+  },
+  "command": "node tools/uat/run.mjs -- C-09-game-picker --phones 2 --out c32-round2",
+  "commit": "a30cc9becd618bdc7ed30a591cafb0209866901a",
+  "viewports": [
+    "1920×1080",
+    "844×390"
+  ],
+  "steps": [
+    {
+      "name": "Create room through host page",
+      "ms": 1866.0066660000002,
+      "status": "completed"
+    },
+    {
+      "name": "Join Cloud Noodle",
+      "ms": 505.2888330000005,
+      "status": "completed"
+    },
+    {
+      "name": "Join Pebble Puff",
+      "ms": 334.59770800000024,
+      "status": "completed"
+    },
+    {
+      "name": "Real leader and watcher follow focus, expand, collapse and start",
+      "ms": 889.4249580000005,
+      "status": "failed",
+      "error": "AssertionError [ERR_ASSERTION]: Every strip frame clips text to its tile and has at most one strong title\n+ actual - expected\n\n+ [\n+   'Player count is not level with header first line'\n+ ]\n- []\n\n    at assertTileFrame (file:///Users/randy/projects/personal/web-apps/kaki-arcade-wt/C-32/uat/slices/C-09-game-picker.mjs:481:10)\n    at async file:///Users/randy/projects/personal/web-apps/kaki-arcade-wt/C-32/uat/slices/C-09-game-picker.mjs:74:5\n    at async deadline (file:///Users/randy/projects/personal/web-apps/kaki-arcade-wt/C-32/tools/uat/core.ts:186:16)\n    at async Harness.step (file:///Users/randy/projects/personal/web-apps/kaki-arcade-wt/C-32/tools/uat/harness.ts:103:26)\n    at async picker (file:///Users/randy/projects/personal/web-apps/kaki-arcade-wt/C-32/uat/slices/C-09-game-picker.mjs:61:3)\n    at async work (file:///Users/randy/projects/personal/web-apps/kaki-arcade-wt/C-32/tools/uat/runner.ts:118:7)\n    at async Module.run (file:///Users/randy/projects/personal/web-apps/kaki-arcade-wt/C-32/tools/uat/runner.ts:126:5)\n    at async file:///Users/randy/projects/personal/web-apps/kaki-arcade-wt/C-32/tools/uat/run.mjs:20:1"
+    }
+  ],
+  "joins": [],
+  "errors": [],
+  "shotStates": [
+    {
+      "file": "01-host-real-picker.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "02-phone1-real-picker.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "03-phone2-real-picker.jpg",
+      "unsettled": false
+    }
+  ],
+  "screenshots": [
+    "01-host-real-picker.jpg",
+    "02-phone1-real-picker.jpg",
+    "03-phone2-real-picker.jpg",
+    "04-host-failure.png",
+    "06-phone2-failure.png",
+    "05-phone1-failure.png"
+  ],
+  "files": [
+    {
+      "file": ".uat-run",
+      "bytes": 37
+    },
+    {
+      "file": "01-host-real-picker.jpg",
+      "bytes": 249367
+    },
+    {
+      "file": "02-phone1-real-picker.jpg",
+      "bytes": 143125
+    },
+    {
+      "file": "03-phone2-real-picker.jpg",
+      "bytes": 113424
+    },
+    {
+      "file": "04-host-failure.png",
+      "bytes": 592311
+    },
+    {
+      "file": "05-phone1-failure.png",
+      "bytes": 257583
+    },
+    {
+      "file": "06-phone2-failure.png",
+      "bytes": 116902
+    },
+    {
+      "file": "REPORT.md",
+      "bytes": 1175
+    },
+    {
+      "file": "run.json",
+      "bytes": 4507
+    }
+  ],
+  "totalBytes": 1478431,
+  "maxBytes": 12582912
+}

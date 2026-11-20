@@ -21,7 +21,7 @@ Vitest discovers `tools/perf/*.test.ts`, including a 12-step fixture smoke.
 Simulation runs use the module's fixed-timestep harness until `isOver`, rather than a
 hard-coded game length. Unsupported player counts are reported, never substituted.
 The 216000-step safety cap is an operational deadline, not a performance threshold;
-a match reaching it fails the command. A full unmeasured warm-up precedes each timing run; further V8 compilation may still affect maxima. Tabao Rush round length is conformance scaffolding until T-05. Default module settings are measured, not a
+a match reaching it fails the command. A full unmeasured warm-up precedes each timing run; further V8 compilation may still affect maxima. Wok Kaki round length is conformance scaffolding until T-05. Default module settings are measured, not a
 claim to the heaviest rendered level. Rabakz gets a synthetic bank matching its
 module-declared default length. Bots are repeatable, not optimal play or a worst-case
 workload. The allocation run must reach the same final state hash as the timing run.
@@ -229,7 +229,7 @@ A document capture listener timestamps the trusted pointerdown before the contro
 handler. The next phone presentation frame checks the actual button's held attribute
 and computed transform before recording feedback. Missing visuals remain missing
 feedback; the existing correlation rules prevent a pass. The touch remains held for
-two presentation callbacks before cleanup. Lock controls in Peek Poker are exercised
+two presentation callbacks before cleanup. Lock controls in Ali Bomb are exercised
 separately; its 160 measured grid presses alone exceed both 100-observation minima.
 
 `capture.build` exposes the selected build to scenarios. Production reports explicitly

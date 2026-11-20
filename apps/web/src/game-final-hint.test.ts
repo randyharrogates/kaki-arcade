@@ -26,7 +26,7 @@ it('PLAT-024 Rabakz final hint uses theme secondary text at TV size with contras
   expect(hintText({ theme: THEMES.rabakz, keyboard: true }).props.children).toBe('Enter: Continue');
 });
 
-it('PLAT-024 registry carries the Tabao Rush final-hint theme', () => {
+it('PLAT-024 registry carries the Wok Kaki final-hint theme', () => {
   expect(sessionRegistrations['tabao-rush']?.finalHintTheme).toBe(THEMES['tabao-rush']);
   expect(hintText({ theme: sessionRegistrations['tabao-rush']?.finalHintTheme, keyboard: false }).props.style.color).toBe(THEMES['tabao-rush'].background.secondary);
 });

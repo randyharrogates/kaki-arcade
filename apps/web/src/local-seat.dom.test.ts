@@ -37,7 +37,7 @@ it('CTRL-009 PLAT-021 marks the TV seat Watching and draws the exact refusal in 
     await seat.getByText('Watching', { exact: true }).waitFor();
     const refusal = page.locator('.setup-mirror-problem [role="status"]');
     await refusal.waitFor();
-    expect(await refusal.textContent()).toBe('Peek Poker needs a phone. Go back and scan the code in the lobby to join.');
+    expect(await refusal.textContent()).toBe('Ali Bomb needs a phone. Go back and scan the code in the lobby to join.');
     expect(await refusal.isVisible()).toBe(true);
     const tile = page.locator('[data-game="peek-poker"]');
     expect(await tile.textContent()).not.toContain('Needs at least');

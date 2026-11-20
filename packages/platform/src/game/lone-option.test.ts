@@ -132,7 +132,7 @@ it('CTRL-002 shares spare width among the other parts, including text, without g
   expect((action?.left ?? 0)+(action?.width ?? 0)).toBe(area.width-13);
 });
 
-it('PP-005 CTRL-005 D-164 keeps the Peek Poker pick action large and all sixteen cells in the play area', () => {
+it('PP-005 CTRL-005 D-164 keeps the Ali Bomb pick action large and all sixteen cells in the play area', () => {
   const layout:Layout = { revision:1,controls:[
     { kind:'grid',id:'grid',rows:4,cols:4,cells:Array.from({ length:16 },() => ({ faceDown:true })) },
     { kind:'options',id:'lock',size:'large',options:[{ id:'go',label:'Lock in' }] },
