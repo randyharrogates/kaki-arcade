@@ -24,7 +24,7 @@ it('TR-002 TR-009 TR-023 TR-020 TR-021 TR-022 passes whole-match conformance at 
       { name: 'solo co-op', players: 1, steps: ROUND_STEPS + 1, seed: 4201, script: buttonsAndSupply },
       { name: 'eight-cook co-op', players: 8, steps: ROUND_STEPS + 1, seed: 4208, script: buttonsAndSupply },
     ], {
-      sources: readSources(fs, new URL('./rules', import.meta.url).pathname),
+      sources: readSources(fs, new URL('./', import.meta.url).pathname),
     });
     // Explicit flags only: normal verification never refreshes tracked evidence.
     for (const [flag, slice] of [['T01_EVIDENCE', 'T-01-tabao-movement'], ['T02_EVIDENCE', 'T-02-tabao-items']]) {

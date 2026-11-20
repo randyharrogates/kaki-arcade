@@ -20,6 +20,6 @@ it('TR-055 first-run tutorial conforms for 1, 4 and 8 cooks with disconnect and 
           ? [{ player: p.id, control: 'header-action', value: 'skip-tutorial' }] : [];
       }),
     }),
-  })), { sources: readSources(fs, new URL('./rules/', import.meta.url).pathname) });
+  })), { sources: readSources(fs, new URL('./', import.meta.url).pathname) });
   expect(report.ok, formatReport(report)).toBe(true);
 });

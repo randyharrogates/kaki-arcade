@@ -1,5 +1,5 @@
 import { TUTORIAL_LEVEL } from '../src/rules/tutorial';
-import { TEST_LEVEL } from '../src/rules/level';
+import { ROUND_LEVEL } from '../src/rules/level';
 import { duration, bezierAt, bezier } from '../../../packages/ui/src/motion-tokens';
 import { createTutorial, TUTORIAL_OFFSET } from './tutorial';
 /* eslint-disable @typescript-eslint/prefer-for-of -- Indexed hot loops avoid iterator allocation. */
@@ -23,6 +23,13 @@ const depthOrder=(a:Container,b:Container)=>a.zIndex-b.zIndex;
 const kitchenMoveCurve = Array.from({ length: duration.slow + 1 }, (_, i) => bezierAt(bezier.inOut, i / duration.slow));
 const NEUTRAL_TINT=Number.parseInt(ON_COLOUR.slice(1),16);
 const theme = THEMES['tabao-rush'];
+/** PERF-024: atlas frame textures share one source; count its physical RGBA pixels once. */
+export function uploadedTextureBytes(textures: readonly Texture[]): number {
+  const sources = new Set(textures.map(texture => texture.source));
+  let bytes = 0;
+  for (const source of sources) bytes += source.pixelWidth * source.pixelHeight * 4;
+  return bytes;
+}
 export interface Options { localLeader?: boolean; view: unknown; width: number; height: number; detail?: 'full' | 'half'; heads?: Readonly<Record<string,string>> }
 interface Node { depth:number; sprite: Sprite; x: number; y: number; oldX: number; oldY: number; controlled: boolean; baseScale:number }
 /** A single WebGL sprite scene. UI text is rasterised only at publication, never in RAF. */
@@ -43,7 +50,7 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
   const background = new Sprite(); stage.addChild(background); background.zIndex=-1;
   const ITEM_DRAW_CAP=itemDrawCap(assets);
   // Reserve every practice board before readiness, even when mounting the picker.
-  const stationCapacity = Math.max((initial.view as View).stations.length, ...[TUTORIAL_LEVEL, TEST_LEVEL].map(level => level.tiles.filter(tile => tile.kind === 'station' && tile.stationType && !tile.ingredient).length));
+  const stationCapacity = Math.max((initial.view as View).stations.length, ...[TUTORIAL_LEVEL, ROUND_LEVEL].map(level => level.tiles.filter(tile => tile.kind === 'station' && tile.stationType && !tile.ingredient).length));
   const pool = new FixedPool<Node>(8 * 5 + ITEM_CAP * (ITEM_DRAW_CAP+1) + stationCapacity, () => {
     const sprite = new Sprite(); return { depth:0, sprite, x: 0, y: 0, oldX: 0, oldY: 0, controlled: false, baseScale:1 };
   });
@@ -170,7 +177,9 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
     if (motion.matches) stage.position.x = stageTo;
     if(view.phase==='tutorial'||previous.phase==='tutorial')tutorial.update(view, options.width, options.height, options.localLeader);
     if(view.phase==='pick'||previous.phase==='pick')picker.update(view,options.width,options.height);
-    background.texture = kitchenTextures.get(view.level) ?? kitchenTextures.get(view.phase === 'tutorial' ? TUTORIAL_LEVEL : TEST_LEVEL) ?? Texture.EMPTY;
+    const kitchenTexture = kitchenTextures.get(view.level);
+    if (!kitchenTexture) throw new Error('Kitchen was not prepared before ready');
+    background.texture = kitchenTexture;
     for(let i=0;i<view.cooks.length;i++) {
       const cook=view.cooks[i]; if(!cook) continue;
       const direction=DIRECTIONS[cook.facing];
@@ -232,9 +241,13 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
   root.style.background=THEMES.console.background.colour;
   root.style.height="100%";
   drawBackground();
-  for (const level of new Set([TUTORIAL_LEVEL, TEST_LEVEL, view.level])) kitchenTextures.set(level, drawKitchen(level));
+  for (const level of new Set([TUTORIAL_LEVEL, ROUND_LEVEL, view.level])) kitchenTextures.set(level, drawKitchen(level));
   update(initial);
-  await app.renderer.prepare.upload([...Array.from(assets.frames.values(), packed => packed.texture),...panels.textures,...kitchenTextures.values(),...(backgroundTexture ? [backgroundTexture] : [])]);
+  const uploaded = [...Array.from(assets.frames.values(), packed => packed.texture),...panels.textures,...kitchenTextures.values(),...(backgroundTexture ? [backgroundTexture] : [])];
+  const decodedBytes = uploadedTextureBytes(uploaded);
+  root.dataset.trTextureBytes = String(decodedBytes);
+  root.dataset.trManifestTextureBytes = String(assets.manifestDecodedBytes ?? 0);
+  await app.renderer.prepare.upload(uploaded);
   app.render(); // upload and draw every active texture before readiness
   frame=requestAnimationFrame(render);
   return { update, destroy() { destroyed=true; cancelAnimationFrame(frame); app.destroy(true,{children:true}); panels.destroy(); picker.destroy(); tutorial.destroy(); backgroundTexture?.destroy(true); kitchenTextures.forEach(texture => { texture.destroy(true); }); assets.destroy(); }, capacity: pool.entries.length };

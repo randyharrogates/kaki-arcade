@@ -1,0 +1,47 @@
+import type { Scenario } from '@kaki/platform/kit';
+import * as fs from 'node:fs';
+import { expect, it } from 'vitest';
+import { createTick, STEP_MS } from '@kaki/platform';
+import { runConformance, formatReport, conformanceTimeout, readSources } from '@kaki/platform/kit';
+import { FirstShift, cooks } from '../dev/one-level.fixture';
+import { tabaoRush } from './rules/game';
+import { FIRST_KITCHEN } from './levels/catalogue';
+import { validateLevel } from './levels/validator';
+import { ROUND_LEVEL } from './rules/level';
+
+it.each([1,4,8])('TR-051 completes chicken rice on level 1 with %i cooks', count=>{
+  expect(validateLevel(FIRST_KITCHEN)).toEqual([]);
+  const run=new FirstShift(count);
+  expect(run.state.level).toBe(ROUND_LEVEL);
+  expect(run.state.level.allowedDishes).toEqual(['chicken-rice']);
+  run.dish();
+  expect(run.state.serviceEvents?.[0]).toMatchObject({type:'served',dish:'chicken-rice'});
+  expect(run.state.kitchens?.[0]?.score).toBeGreaterThanOrEqual(100);
+  const score=run.state.kitchens?.[0]?.score ?? 0;
+  const thresholds=run.state.kitchens?.[0]?.thresholds ?? [];
+  expect(tabaoRush.results(run.state).extras?.stars).toBe(thresholds.filter(t=>score>=t).length);
+  // Open orders incur no penalty at the endpoint; results retain the final team score.
+  while(!tabaoRush.isOver(run.state))run.tick();
+  expect(tabaoRush.results(run.state).players).toHaveLength(count);
+  expect(tabaoRush.results(run.state).score).toBe(run.state.kitchens?.[0]?.score);
+});
+it.each([0,1])('TR-056 late joiner at tick %i watches until the next round starts',tick=>{
+  const run=new FirstShift(3);if(tick)run.tick();
+  run.state=tabaoRush.join(run.state,cooks[3]!);
+  expect(run.state.cooks).toHaveLength(3);
+  expect(tabaoRush.controllerLayout(run.state,'p4').controls).toEqual([{kind:'text',id:'watch',text:'Watch until the next round'}]);
+  const next=tabaoRush.init(18,cooks.slice(0,4),{}, {firstInRoom:false,data:{},saved:null,teams:false});
+  const playing=tabaoRush.step(next,createTick({actions:cooks.slice(0,4).map(p=>({player:p.id,control:'ready',value:'ready'}))}),STEP_MS);
+  expect(playing.cooks.some(c=>c.id==='p4')).toBe(true);
+  expect(tabaoRush.controllerLayout(playing,'p4').controls.some(c=>c.kind==='stick')).toBe(true);
+});
+it('TR-051 level 1 conforms at 1, 4 and 8 cooks', {timeout:conformanceTimeout(60000)},()=>{
+  const scenarios:Scenario[]=[1,4,8].map((players):Scenario=>{
+    const run=new FirstShift(players);run.dish();const pads=run.pads;
+    return {name:`Level 1, ${String(players)} cooks`,players,seed:17,steps:12602,script:context=>context.step===0
+      ? {actions:context.players.map(p=>({player:p.id,control:'ready',value:'ready'}))}
+      : {pads:{p1:pads[context.step-1] ?? {buttons:[],stick:[0,0]}}}};
+  });
+  const report=runConformance(tabaoRush,scenarios, {sources:readSources(fs,new URL('./',import.meta.url).pathname)});
+  expect(report.ok,formatReport(report)).toBe(true);
+});

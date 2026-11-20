@@ -7,7 +7,7 @@ function kitchen(id: string, name: string, all: boolean): LevelDefinition {
   const ingredients = [...new Set(dishes.flatMap(r => r.ingredients.map(p => p.ingredient === 'drink' ? 'kopi' : p.ingredient)))];
   const kinds = [...new Set(dishes.flatMap(r => r.ingredients.flatMap(p => p.steps.map(s => s === 'spread' ? 'plating' : s))))];
   const entries: Omit<Anchor, 'tile' | 'facing' | 'kitchen' | 'id'>[] = [
-    ...ingredients.map(ingredient => ({ kind: 'crate' as const, ingredient })),
+    ...ingredients.map(ingredient => !all && ingredient === 'kopi' ? { kind: 'chop' as const } : { kind: 'crate' as const, ingredient }),
     ...Array.from({ length: all ? 2 : 1 }, () => ({ kind: 'chop' as const })),
     ...kinds.map(kind => ({ kind: kind as Anchor['kind'] })),
     ...(['plating', 'serving', 'return-counter', 'sink', 'bin'] as const).filter(kind => !kinds.includes(kind)).map(kind => ({ kind })),
@@ -27,7 +27,7 @@ function kitchen(id: string, name: string, all: boolean): LevelDefinition {
     stations: entries.map((entry, i) => { const tile = positions[i]; if (tile === undefined) throw new Error('Kitchen perimeter full');
       return { ...entry, id: `${entry.kind}-${String(i)}`, tile, facing: tile < width ? 2 : tile >= width * (height - 1) ? 6 : tile % width === 0 ? 0 : 4, kitchen: 'coop' }; }),
     twists: [], venue: all ? 'zi char' : 'kopitiam',
-    allowedDishes: dishes.map(r => r.id), roundSeconds: 210, soloThresholds: [200, 400, 600], ordinal: all ? 5 : 1, firesEnabled: all };
+    allowedDishes: all ? dishes.map(r => r.id) : ['chicken-rice'], roundSeconds: 210, soloThresholds: [200, 400, 600], ordinal: all ? 5 : 1, firesEnabled: all };
 }
 export const FIRST_KITCHEN = kitchen('kopitiam-first-shift', 'Kopitiam first shift', false);
 export const FULL_KITCHEN = kitchen('zi-char-test-kitchen', 'Zi char test kitchen', true);
