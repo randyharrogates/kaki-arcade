@@ -33,7 +33,7 @@ Measured from the touch event on the phone to the simulation step that applies i
 | PERF-020 | Controller page | ≤ 300 KB transferred; interactive ≤ 2 s on a mid-range phone on Wi-Fi |
 | PERF-021 | QR scan to seated in lobby | ≤ 5 s |
 | PERF-022 | Host shell (landing to lobby) | ≤ 1.5 MB transferred |
-| PERF-023 | One round of any game (a Tabao Rush level, a Peek Poker or Rabakz round), all assets | ≤ 8 MB transferred; loaded before the round starts, never during it |
+| PERF-023 | One round of any game (a Wok Kaki level, a Ali Bomb or Rabakz round), all assets | ≤ 8 MB transferred; loaded before the round starts, never during it |
 | PERF-024 | Texture memory in a round | ≤ 256 MB decoded on the host |
 
 ### Stability
@@ -62,7 +62,7 @@ Measured from the touch event on the phone to the simulation step that applies i
 - **No allocation in the render loop.** Object pools for particles and order cards; no per-frame
   array or object creation in render. A simulation `step` may return a new state that shares
   every unchanged part with the old one (Randy, D-048); it must not copy the whole state, and
-  Tabao Rush must still meet its frame budget and show no garbage-collection pause over a full
+  Wok Kaki must still meet its frame budget and show no garbage-collection pause over a full
   round in `pnpm perf`.
 - **Fixed timestep.** Simulation cost is constant and independent of frame rate.
 - **Everything loaded before play.** No network requests, decoding or shader compilation during
@@ -85,7 +85,7 @@ Stated on the help page (REL-003):
 
 ## 4. Measurement
 
-- `pnpm perf` runs every installed game at 1, 4 and 8 players with seeded bots at the fixed timestep until the match ends, and reports step time, allocation per step (whole run and game only) and observed garbage-collection pauses. At 8 players, after one unmeasured warm-up match, it repeats complete matches on successive seeds from 808 until it has at least 10,000 step samples per game, timing only `GameModule.step`, and assesses each game against PERF-040. A fail, too few samples or a module that cannot seat eight players blocks. Contention is read at the start and end of the run; if either shows detected contention (one-minute load above the logical CPUs), a pass becomes "not assessed", a fail stays a fail, and the run exits non-zero. The load average cannot prove a quiet machine, so being quiet is the integrator's duty (D-100, D-277). 1 and 4 players, allocation and pauses are reported (§2's Tabao Rush rule applies). The heaviest level remains the aim; default settings are what is measured until T-05.
+- `pnpm perf` runs every installed game at 1, 4 and 8 players with seeded bots at the fixed timestep until the match ends, and reports step time, allocation per step (whole run and game only) and observed garbage-collection pauses. At 8 players, after one unmeasured warm-up match, it repeats complete matches on successive seeds from 808 until it has at least 10,000 step samples per game, timing only `GameModule.step`, and assesses each game against PERF-040. A fail, too few samples or a module that cannot seat eight players blocks. Contention is read at the start and end of the run; if either shows detected contention (one-minute load above the logical CPUs), a pass becomes "not assessed", a fail stays a fail, and the run exits non-zero. The load average cannot prove a quiet machine, so being quiet is the integrator's duty (D-100, D-277). 1 and 4 players, allocation and pauses are reported (§2's Wok Kaki rule applies). The heaviest level remains the aim; default settings are what is measured until T-05.
 - `pnpm perf -- <scenario> [--phones 1|4|8]` uses the local pairing stack, one 1920 × 1080
   host and separate phone contexts in a visible browser (Playwright Chromium by default; assessed milestone PERF-001 runs use
   branded Chrome, on a production build and a 60 Hz display mode). It records host frame times, frames over 50 ms, long tasks, the display's refresh

@@ -94,7 +94,7 @@ describe('PLAT-007 PLAT-009 peekPoker reconnect', { timeout: 60_000 }, () => {
   });
 });
 
-describe('DATA-002 Peek Poker stored secrets', () => {
+describe('DATA-002 Ali Bomb stored secrets', () => {
   it('scans hidden faces and every private pick in a running round', () => {
     const r = setup();
     for (let i = 0; i < 5000 && r.session.state?.phase !== 'pick'; i++)

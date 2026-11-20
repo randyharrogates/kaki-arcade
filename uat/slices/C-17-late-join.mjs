@@ -123,7 +123,7 @@ export default async function lateJoin(h) {
     await quit(); await shots('05-rabakz-picker');
     await late.getByRole('button', { name: 'Leave', exact: true }).click();
   });
-  await h.step('Peek Poker running with two players', async () => { await start('peek-poker'); await shots('06-poker-two'); });
+  await h.step('Ali Bomb running with two players', async () => { await start('peek-poker'); await shots('06-poker-two'); });
   await h.step('Third phone seated with no private cards and next-round message', async () => {
     await join(2); await late.getByText('You join at the next round', { exact: true }).waitFor();
     assert.equal(await late.locator('.ka-controller-seat').innerText(), '3');
@@ -133,7 +133,7 @@ export default async function lateJoin(h) {
     assert.equal(snapshot.players.find(p => p.id === 'seat-3')?.waiting, true);
     await shots('07-poker-waiting');
   });
-  await h.step('Peek Poker next round enables the third player at zero', async () => {
+  await h.step('Ali Bomb next round enables the third player at zero', async () => {
     // Advance browser time through the normal simulation, without changing its state.
     // Winding the page clock ahead of the signal server can trip the host socket's keepalive in fake time;
     // the host then reconnects, and its upgrade-status probe (browser.ts upgradeStatus) is a plain GET that gets 426.

@@ -51,7 +51,7 @@ Declared to the controller kit (CTRL-002):
 | Phase | Phone shows |
 |---|---|
 | Setup (leader only) | The leader taps the settings on the phone: length, categories (tabs "Around the world" and "Singapore") and difficulty; teams are chosen in the lobby. Other phones show "⟨leader⟩ is setting up" (D-157). |
-| Question | Four answer buttons marked **cross, circle, square and triangle** (the same four shapes as the Tabao Rush buttons, D-050), each with its shape, colour and option text; no letters. After pressing: "Locked in" and the chosen option. |
+| Question | Four answer buttons marked **cross, circle, square and triangle** (the same four shapes as the Wok Kaki buttons, D-050), each with its shape, colour and option text; no letters. After pressing: "Locked in" and the chosen option. |
 | Reveal | Right or wrong, points gained, current streak and total. |
 | Scoreboard / end | The player's placing and total. Leader: a **Continue** button (words only, no shape, D-222). **Menu** pauses at any time (D-184). |
 

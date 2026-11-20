@@ -28,7 +28,7 @@ differ.
 
 1. Pick the next requirement IDs from `TRACEABILITY.md`, following `ROADMAP.md` order.
    **The critical path comes first** (D-313): the issues that unblock the most remaining work
-   (today Tabao Rush: T-17, then T-11 with A-06b, then T-12) take the first free Codex slot.
+   (today Wok Kaki: T-17, then T-11 with A-06b, then T-12) take the first free Codex slot.
    Polish and follow-ups fill only slots the critical path cannot use.
 2. Create `docs/slices/NNN-short-name.md` with:
    - **Goal** in one sentence.
@@ -80,6 +80,11 @@ they need something that just landed), not after every single merge, and the bat
 type-checked with `tsconfig.build.json` before any check is queued.
 
 ## 3. Test (UAT with screenshots)
+
+**Batched for the rest of v1 (D-318).** The issues still open are built, verified, reviewed and
+merged without their own UAT run. One batch of UATs and performance runs then covers them all on
+main, and Claude looks at every still. A failure goes back to step 1 as a fix issue. Until its
+UAT passes, a requirement is `merged, UAT pending`, never `done`.
 
 Follow `UAT.md`. In short:
 

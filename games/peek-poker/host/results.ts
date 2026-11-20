@@ -6,7 +6,7 @@ export function resultsBoard(root: HTMLElement, view: PokerPublicView, reduced: 
   const board=scoreboardModel(view), final=view.phase === 'over';
   root.replaceChildren();
   const summary=document.createElement('div');summary.className='pp-summary';
-  const label=document.createElement('span');label.textContent=final ? 'Peek Poker · final scores' : `Scores · round ${String(view.round)} of ${String(view.totalRounds)}`;
+  const label=document.createElement('span');label.textContent=final ? 'Ali Bomb · final scores' : `Scores · round ${String(view.round)} of ${String(view.totalRounds)}`;
   const title=document.createElement('h1');
   const winners=board.filter(p=>p.place === 1);
   title.textContent=final && view.players.length === 1 ? 'Match complete' : winners.length === 1 ? `${winners[0]?.name ?? ''} ${final ? 'wins!' : 'leads'}` : `${String(winners.length)} players share first`;

@@ -1,4 +1,4 @@
-// C-10 review: Peek Poker through createSession and the harness with identical inputs; privacy.
+// C-10 review: Ali Bomb through createSession and the harness with identical inputs; privacy.
 import { describe, expect, it } from 'vitest';
 import type { ControllerLayout, PrivateView } from '@kaki/platform';
 import { applyHostEvent, applyPhoneEvent } from '@kaki/platform';
@@ -26,7 +26,7 @@ function play(t: ReturnType<typeof twin>, limit: number): number {
   return mismatches;
 }
 
-describe('C-10 review: Peek Poker through the session runner', { timeout: 60_000 }, () => {
+describe('C-10 review: Ali Bomb through the session runner', { timeout: 60_000 }, () => {
   it.each([1, 8])('whole 3-round match at %i players: same hash as harness, no leak', (n) => {
     const t = twin({ game: peekPoker, seed: 42, players: n, settings: { rounds: 3 } });
     const mismatches = play(t, 20_000);
@@ -56,7 +56,7 @@ describe('C-10 review: Peek Poker through the session runner', { timeout: 60_000
   });
 });
 
-it('PLAT-007 reconnected real Peek Poker phone can pick immediately without ack', () => {
+it('PLAT-007 reconnected real Ali Bomb phone can pick immediately without ack', () => {
   const t = twin({ game: peekPoker, seed: 9, players: 2, settings: { rounds: 3 } });
   for (let i = 0; i < 2000 && t.match.publicView().phase !== 'pick'; i++) t.step();
   expect(t.match.publicView().phase).toBe('pick');

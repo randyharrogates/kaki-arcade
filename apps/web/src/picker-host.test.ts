@@ -60,7 +60,7 @@ it('PLAT-020 coalesces flooded inputs without immediate publishing and recovers 
   cb?.control('two', { v: 1, t: 'hello', name: 'Leaf' });
   expect(host.room.players).toHaveLength(2);
   await Promise.resolve(); await Promise.resolve();
-  expect(host.picker.screen).toBe('start'); expect(host.picker.error).toBe('Could not load Peek Poker. Try again.');
+  expect(host.picker.screen).toBe('start'); expect(host.picker.error).toBe('Could not load Ali Bomb. Try again.');
   expect(messages.at(-1)).toMatchObject({ t: 'picker-state', failed: true, screen: 'start', reason: host.picker.error });
   host.stop();
 });

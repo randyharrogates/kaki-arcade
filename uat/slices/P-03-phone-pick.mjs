@@ -86,7 +86,7 @@ export default async function phonePick(h) {
     await h.host.locator('[data-game="peek-poker"][data-focused="true"]').waitFor();
     await leader.getByRole('button', { name: 'Select', exact: true }).click();
     await leader.getByRole('button', { name: 'Start', exact: true }).click();
-    // The console does not load Peek Poker's TV table yet (STATUS, P-04), so phases are read from
+    // The console does not load Ali Bomb's TV table yet (STATUS, P-04), so phases are read from
     // the host's own public view captured above, not from the TV's markup.
     await h.host.waitForFunction(() => Reflect.get(window, '__p03Phase') === 'memorise', undefined, { timeout: 30000 });
     await h.host.clock.install();

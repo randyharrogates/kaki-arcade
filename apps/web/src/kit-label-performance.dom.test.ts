@@ -4,7 +4,7 @@ import { chromium } from 'playwright';
 import { build } from 'vite';
 import { expect, it } from 'vitest';
 
-it('PERF-012 CTRL-003 measures Peek Poker 4×4 and Rabakz options within a quarter frame', async () => {
+it('PERF-012 CTRL-003 measures Ali Bomb 4×4 and Rabakz options within a quarter frame', async () => {
   const path = (relative:string) => fileURLToPath(new URL(relative,import.meta.url));
   const entry = path('./kit-label-performance-fixture.ts');
   const bundle = await build({configFile:false,build:{write:false,target:'esnext',minify:false,

@@ -1,8 +1,8 @@
 # CLAUDE.md — Kaki Arcade
 
 A browser games platform: one big screen shows the game, phones are the controllers, up to 8
-players. v1 ships three original games, **Tabao Rush** (co-op hawker-centre cooking),
-**Peek Poker** (memory poker) and **Rabakz** (trivia night). Owner: Randy.
+players. v1 ships three original games, **Wok Kaki** (co-op hawker-centre cooking),
+**Ali Bomb** (memory poker) and **Rabakz** (trivia night). Owner: Randy.
 
 **New to this repo? Read `docs/HANDOFF.md` first**: it carries the planning context, Randy's
 own words, environment facts and the first task.
@@ -32,8 +32,8 @@ or art work: `docs/DESIGN.md`. This file is the short binding version; the docs 
    cannot meet a budget is marked as such. Record the choice in `docs/DECISIONS.md`.
 6. **No lag.** The budgets in `docs/PERFORMANCE.md` are requirements. `pnpm verify` fails when
    one is exceeded. Fix the cause; never loosen a threshold.
-7. **Originality.** Tabao Rush is an original game. Do not copy the name, characters, art,
-   music, levels or look of any existing game. Peek Poker has no betting or real-money element.
+7. **Originality.** Wok Kaki is an original game. Do not copy the name, characters, art,
+   music, levels or look of any existing game. Ali Bomb has no betting or real-money element.
 8. **Claude leads and reviews; Codex implements.** Claude plans, briefs, integrates and merges.
    Implementation is done by Codex only (Randy, 2026-11-16, D-055), one issue each, in git
    worktrees, under the lane rules and the loop. Every issue is reviewed by a Claude reviewer,
