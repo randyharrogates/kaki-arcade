@@ -3,17 +3,17 @@ import { chromium } from 'playwright';
 import { build } from 'vite';
 import { fileURLToPath } from 'node:url';
 import { readFile } from 'node:fs/promises';
-it('PLAT-034 all code options stay inside TV safe margins in the DOM at both sizes', async () => {
+it('PLAT-034 production chip stays inside TV safe margins in the DOM at both sizes', async () => {
   const path = (name: string) => fileURLToPath(new URL(name, import.meta.url));
   const entry = path('./c29d-fixture.tsx');
-  const result = await build({ configFile: false, define: { 'import.meta.env.DEV': 'true' }, build: { write: false, lib: { entry, formats: ['es'] } }, plugins: [{ name: 'c29d-fixture', resolveId: id => id === entry ? id : undefined, load: id => id === entry ? `
+  const result = await build({ configFile: false, build: { write: false, lib: { entry, formats: ['es'] } }, plugins: [{ name: 'c29d-fixture', resolveId: id => id === entry ? id : undefined, load: id => id === entry ? `
     import {h,render} from 'preact';
-    import {DesignOptions} from '${path('./design-options.tsx')}';
+    import {RoomCode} from '${path('./room-code.tsx')}';
     let view={phase:'question',round:1}; let listener=()=>{};
     const current=()=>({gameId:'rabakz',Screen:()=>null,view});
     const displays={get:current,subscribe:next=>{listener=next;return ()=>{};}};
-    Reflect.set(window,'designPublish',phase=>{view={...view,phase};listener(current());});
-    render(h(DesignOptions,{displays,codeGroups:['ABCD','EFGH'],joinLink:'http://192.168.100.100:5105/play',playing:true}),document.body);
+    Reflect.set(window,'publishScreen',phase=>{view={...view,phase};listener(current());});
+    render(h(RoomCode,{displays,codeGroups:['ABCD','EFGH'],joinLink:'http://192.168.100.100:5105/play',playing:true}),document.body);
   ` : undefined }] });
   const bundle = Array.isArray(result) ? result[0] : result;
   if (!bundle || !('output' in bundle)) throw Error('Missing bundle');
@@ -26,16 +26,15 @@ it('PLAT-034 all code options stay inside TV safe margins in the DOM at both siz
     const chunk = bundle.output.find(asset => asset.type === 'chunk');
     if (!chunk) throw Error('Missing JS');
     await page.addScriptTag({ type: 'module', content: chunk.code });
-    await page.waitForFunction(() => Boolean(Reflect.get(window, '__kakiDesign')));
+    await page.locator('.room-code-chip').waitFor();
     for (const [width, height] of [[1920, 1080], [1280, 720]] as const) {
       await page.setViewportSize({ width, height });
       await page.evaluate(scale => { document.documentElement.style.setProperty('--screen-scale', String(scale)); }, width / 1920);
-      for (const game of ['tabao-rush', 'peek-poker', 'rabakz']) for (const code of ['x', 'y', 'z', 'w'] as const) {
-        await page.evaluate(({ code, game }) => {
-          (Reflect.get(window, '__kakiDesign') as { set(value: { code: string }): void }).set({ code });
-          document.querySelector('.design-code-layer')?.setAttribute('data-theme', game);
-        }, { code, game });
-        const chip = page.locator(`[data-code-variant="${code}"]:not([data-outgoing])`);
+      for (const game of ['tabao-rush', 'peek-poker', 'rabakz']) {
+        await page.evaluate(({ game }) => {
+          document.querySelector('.room-code-chip-layer')?.setAttribute('data-theme', game);
+        }, { game });
+        const chip = page.locator('.room-code-chip:not([data-outgoing])');
         await chip.waitFor();
         await page.waitForTimeout(700);
         const box = await chip.boundingBox(); if (!box) throw Error('Missing chip');
@@ -45,32 +44,32 @@ it('PLAT-034 all code options stay inside TV safe margins in the DOM at both siz
         expect(box.x + box.width).toBeLessThanOrEqual(width - margin + 0.5);
         expect(box.y + box.height).toBeLessThanOrEqual(height - margin + 0.5);
         expect(await chip.locator('strong').evaluate(el => parseFloat(getComputedStyle(el).fontSize))).toBeGreaterThanOrEqual(34 * 1.618);
-        if (code !== 'y') expect(await chip.locator('span').evaluate(el => getComputedStyle(el).whiteSpace)).toBe('nowrap');
+        expect(await chip.locator('span').evaluate(el => getComputedStyle(el).whiteSpace)).toBe('nowrap');
         expect(await chip.evaluate(el => el.scrollWidth <= el.clientWidth && el.scrollHeight <= el.clientHeight)).toBe(true);
       }
     }
     await page.setViewportSize({ width: 1920, height: 1080 });
     await page.evaluate(() => { document.documentElement.style.setProperty('--screen-scale', '1'); });
     await page.waitForTimeout(700);
-    const active = page.locator('.design-code:not([data-outgoing])');
+    const active = page.locator('.room-code-chip:not([data-outgoing])');
     expect(await active.getAttribute('data-corner')).toBe('top-right');
     await page.evaluate(() => {
       const obstacle = document.createElement('div'); obstacle.className = 'rz-card-box';
-      const box = document.querySelector('.design-code:not([data-outgoing])')?.getBoundingClientRect();
+      const box = document.querySelector('.room-code-chip:not([data-outgoing])')?.getBoundingClientRect();
       if (!box) throw Error('Missing code');
       Object.assign(obstacle.style, { position: 'absolute', left: `${String(box.x)}px`, top: `${String(box.y)}px`, width: `${String(box.width)}px`, height: `${String(box.height)}px` });
       document.body.append(obstacle);
-      (Reflect.get(window, 'designPublish') as (phase: string) => void)('question');
+      (Reflect.get(window, 'publishScreen') as (phase: string) => void)('question');
     });
     await page.waitForTimeout(700);
     expect(await active.getAttribute('data-corner')).toBe('top-right'); // publication alone cannot move it
-    await page.evaluate(() => { (Reflect.get(window, 'designPublish') as (phase: string) => void)('reveal'); });
+    await page.evaluate(() => { (Reflect.get(window, 'publishScreen') as (phase: string) => void)('reveal'); });
     await page.waitForTimeout(700);
     expect(await active.getAttribute('data-corner')).toBe('bottom-right');
     for (const phase of ['question', 'reveal', 'question', 'reveal']) {
-      await page.evaluate(phase => { (Reflect.get(window, 'designPublish') as (phase: string) => void)(phase); }, phase);
+      await page.evaluate(phase => { (Reflect.get(window, 'publishScreen') as (phase: string) => void)(phase); }, phase);
       await page.waitForTimeout(700);
-      expect(await page.locator('.design-code').count()).toBe(1);
+      expect(await page.locator('.room-code-chip').count()).toBe(1);
     }
     await page.evaluate(() => {
       document.querySelectorAll('.rz-card-box').forEach(el => { el.remove(); });
@@ -79,17 +78,11 @@ it('PLAT-034 all code options stay inside TV safe margins in the DOM at both siz
         Object.assign(obstacle.style, { position: 'absolute', left: `${String(rect.x)}px`, top: `${String(rect.y)}px`, width: `${String(rect.width)}px`, height: `${String(rect.height)}px` });
         document.body.append(obstacle);
       }
-      (Reflect.get(window, 'designPublish') as (phase: string) => void)('compact');
+      (Reflect.get(window, 'publishScreen') as (phase: string) => void)('compact');
     });
     await page.waitForTimeout(700);
     expect(await active.getAttribute('data-compact')).toBe('true');
     expect(await active.locator('span').count()).toBe(0);
     expect(await active.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
-    await page.evaluate(() => { (Reflect.get(window, '__kakiDesign') as { set(value: { code: string }): void }).set({ code: 'z' }); });
-    await page.waitForTimeout(34);
-    expect(await page.locator('.design-code').count()).toBe(1);
-    expect(await page.locator('.design-code').getAttribute('data-code-variant')).toBe('z');
-    const z = await page.locator('.design-code').boundingBox();
-    expect(z?.width).toBe(466); expect(z?.height).toBe(144);
   } finally { await browser.close(); }
 }, 60_000);

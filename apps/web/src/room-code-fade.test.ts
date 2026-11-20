@@ -1,8 +1,8 @@
 import { expect, it, vi } from 'vitest';
 import { duration } from '@kaki/ui';
-import { fadeChip } from './design-options-fade';
+import { fadeChip } from './room-code-fade';
 
-it('PLAT-034 leaves one chip after repeated moves, variant cleanup and stalled fades', async () => {
+it('PLAT-034 leaves one chip after repeated moves, cleanup and stalled fades', async () => {
   vi.useFakeTimers();
   const nodes = new Set<unknown>();
   const animation = () => ({ cancel: vi.fn(), finished: new Promise<void>(() => undefined) });

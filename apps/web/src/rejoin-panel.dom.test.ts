@@ -17,10 +17,13 @@ it('PLAT-035 waiting panel fits both TVs, retains keyboard controls, and reduces
   try {
     const page = await browser.newPage(); await page.setContent('<div id="app"></div>');
     for (const path of ['../../../packages/ui/tokens.css', './style.css']) await page.addStyleTag({ content: await readFile(source(path), 'utf8') });
+    for (const asset of output.output) if (asset.type === 'asset' && asset.fileName.endsWith('.css')) await page.addStyleTag({ content: String(asset.source) });
     await page.addScriptTag({ type: 'module', content: chunk.code });
     for (const [width, height] of [[1920, 1080], [1280, 720]] as const) {
       await page.setViewportSize({ width, height });
       await page.evaluate(() => { document.documentElement.style.setProperty('--screen-scale', String(innerWidth / 1920)); });
+      const columns = await page.locator('.host-pause section').evaluate(el => getComputedStyle(el).gridTemplateColumns.split(' ').map(Number.parseFloat));
+      expect((columns[0] ?? 0) / (columns[1] ?? 1)).toBeCloseTo(1.618, 2);
       for (const countdown of [null, 3]) {
         await page.evaluate(count => { (Reflect.get(window, 'showCount') as (value: number | null) => void)(count); }, countdown);
         await page.getByRole('button', { name: countdown === null ? 'Carry on without them' : 'Resume', exact: true }).waitFor();
@@ -46,7 +49,7 @@ it('PLAT-035 waiting panel fits both TVs, retains keyboard controls, and reduces
           const scale = innerWidth / 1920;
           return box.left >= 55 * scale - 0.5 && box.right <= innerWidth - 55 * scale + 0.5 && box.bottom <= innerHeight - 55 * scale + 0.5;
         })).toBe(true);
-        expect(await page.locator('.room-code').evaluate(el => getComputedStyle(el).fontSize)).toBe('233px');
+        expect(await page.locator('.room-code').evaluate(el => getComputedStyle(el).fontSize)).toBe('144px');
       }
     }
     await page.emulateMedia({ reducedMotion: 'reduce' });
