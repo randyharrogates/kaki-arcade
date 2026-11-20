@@ -2,6 +2,12 @@
 
 Newest first. One entry per closed slice, naming the requirement IDs.
 
+## 2026-11-20 — F-11: shared UAT helpers
+- NFR-TEST, D-313: `tools/uat` helpers for waiting with the paused clock, pressing until a control shows pressed, readying every phone, opening a genuinely new room, and settling animations; REPORT.md counts every press and flags retries, click timeouts and steps that needed no press; room creation keeps console, request and WebSocket diagnostics; nested steps keep the outer step's state and expected errors.
+- T-10, R-19 and K-10 use them. K-10 now leaves the phone's game fullscreen before resizing (fullscreen since K-12 broke it).
+- Evidence: T-10 f11-round16 (9/9), R-19 f11-round5 (21/21), K-10 f11-round3. The press counts show T-19 (phone 1's first Ready dropped).
+- Known limits are in the slice note.
+
 ## 2026-11-20 — C-32: game display names
 - PLAT-001, D-316: players see Wok Kaki (was Tabao Rush) and Ali Bomb (was Peek Poker) on the picker, phones, start screens, results, landing, canvas labels, dev pages and the specimen. Ids, folders, package names, CSS prefixes, design-gate boards and historical records keep the old names.
 - Picker evidence: `uat/evidence/C-09-game-picker/c32-round2`. Not yet: start-screen, results and landing stills, which come with C-31's UAT runs; C-09's header alignment check fails on main and moves to C-31.

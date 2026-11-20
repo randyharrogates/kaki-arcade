@@ -141,6 +141,7 @@ bullet per feature; the detail is in `docs/slices/`, `CHANGELOG.md` and `DECISIO
 - Blender 5.2 LTS runs headlessly on the dev Mac.
 
 ### Tooling and performance
+- Shared UAT helpers: paused-clock waits, press until pressed, Ready for every phone, true press counts with retries flagged in REPORT.md, room-creation diagnostics (F-11; D-313).
 - `pnpm verify` runs workspace, types, ESLint, design lint, unit tests, budgets and the trace
   check, and fails on each (F-01); `trace_check.py` tracks 152 requirements (PRD v1.1).
 - Design tokens and motion helpers in `packages/ui` with reduced-motion handling (F-06).
