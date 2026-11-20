@@ -1,3 +1,5 @@
+import type { SessionStartOptions } from './session-adapter';
+import { firstInRoom } from './first-in-room';
 import { CLOSED_ROOM_REASON } from './team-setup';
 import { REFUSAL_HOLD_MS } from './team-setup';
 import type { SetupRefusal } from './game-setup-route';
@@ -35,7 +37,7 @@ export interface HostDependencies {
   mintToken(): string;
   dial(credentials: HostCredentials | undefined, callbacks: DialCallbacks,
     registerStop: (stop: () => void) => void): Promise<HostLink & { reopened: boolean }>;
-  session?: { localPeer?(id: string, peer: SessionPeer): void; command?(action: 'pause' | 'resume' | 'quit', id: string): void; continueResults?(): void; setup?(gameId: string, teams: boolean): Promise<PreparedSetup>; start(gameId: string, room: RoomState, settings?: object, assignTeam?: (seat: number, team: TeamId) => void): Promise<unknown>; allowsRunningJoin?(teams: boolean): boolean; prefetch?(gameId: string): Promise<unknown>; updateRoom?(room: RoomState): void; stop?(): void; control?(id: string, message: unknown): void; dropped?(id: string): void };
+  session?: { localPeer?(id: string, peer: SessionPeer): void; command?(action: 'pause' | 'resume' | 'quit', id: string): void; continueResults?(): void; setup?(gameId: string, teams: boolean, firstInRoom?: boolean): Promise<PreparedSetup>; start(gameId: string, room: RoomState, settings?: object, options?: SessionStartOptions): Promise<unknown>; allowsRunningJoin?(teams: boolean): boolean; prefetch?(gameId: string): Promise<unknown>; updateRoom?(room: RoomState): void; stop?(): void; control?(id: string, message: unknown): void; dropped?(id: string): void };
   online?: { subscribe(callback: () => void): () => void };
   lifecycle?: { subscribe(callback: (event?: 'pageshow' | 'pagehide' | 'hidden') => void): () => void };
 }
@@ -46,6 +48,9 @@ export function createHost(deps: HostDependencies, changed: (input: Omit<LobbyIn
   let teamSetup: (TeamSetupView & { refusal?: SetupRefusal | null }) | null = null;
   let teamRevision = 0;
   let refusalTimer: unknown;
+  let rejoinNotice: Exclude<LobbyInput['rejoinNotice'], undefined> = null;
+  let claimSerial = 0;
+  let claimTimer: unknown;
   const chosenSettings = new Map<string, SettingsValues>();
   const preparedSetups = new Map<string, PreparedSetup>();
   let setupGeneration = 0;
@@ -72,7 +77,7 @@ export function createHost(deps: HostDependencies, changed: (input: Omit<LobbyIn
     setupLoading = deps.session?.setup !== undefined && (rebuild || cached?.context.teams !== enabled); setupProblem = null;
     updateSettingsView(); sendTeams(); publish();
     if (!setupLoading || !deps.session?.setup) { if (!offered && !cached?.schema.fields.length) { teamSetup = null; sendTeams(); publish(); } return; }
-    void deps.session.setup(gameId, enabled).then(setup => {
+    void deps.session.setup(gameId, enabled, firstInRoom(snapshot?.scores ?? {}, gameId)).then(setup => {
       if (stopped || generation !== setupGeneration || picker.focus !== gameId || picker.screen !== 'start') return;
       preparedSetups.set(gameId, setup);
       chosenSettings.set(gameId, reconcileSettings(setup.schema, chosenSettings.get(gameId)));
@@ -116,7 +121,7 @@ export function createHost(deps: HostDependencies, changed: (input: Omit<LobbyIn
   }
   const unsubscribeOnline = deps.online?.subscribe(() => { if (pairing === 'unreachable') void start(); });
   function publish(): void {
-    if (!stopped) changed({ room: roomAdapter?.room ?? createRoom(), links, pairing, code, picker, teamSetup });
+    if (!stopped) changed({ room: roomAdapter?.room ?? createRoom(), links, pairing, code, picker, teamSetup, rejoinNotice });
   }
   function sendTeams(): void {
     if (!roomAdapter) return;
@@ -200,7 +205,7 @@ export function createHost(deps: HostDependencies, changed: (input: Omit<LobbyIn
     const base = pickerView(picker, roomAdapter.room, gameMetas);
     const message = pairing === 'closed-room' && roomAdapter.room.phase === 'lobby' ? { ...base, reason: CLOSED_ROOM_REASON } : base;
     for (const player of roomAdapter.room.players) if (player.disconnectedAt === null) {
-      if (player.seat === roomAdapter.room.leader && !isLocalSeat(player)) peers.get(player.connectionId)?.sendHost({ v: 1, t: 'view', rev: 0, view: { kind: 'room-players', players: roomAdapter.room.players.filter(p => !isLocalSeat(p)).map(p => ({ seat: p.seat, name: p.name })) } });
+      if (!isLocalSeat(player)) peers.get(player.connectionId)?.sendHost({ v: 1, t: 'view', rev: 0, view: { kind: 'room-players', players: roomAdapter.room.players.filter(p => !isLocalSeat(p)).map(p => ({ seat: p.seat, name: p.name, connected: p.disconnectedAt === null })) } });
       peers.get(player.connectionId)?.sendHost(message);
     }
   }
@@ -274,7 +279,7 @@ export function createHost(deps: HostDependencies, changed: (input: Omit<LobbyIn
       const loading = ++loadAttempt; const gameId = picker.focus;
       const teamsInUse = confirmingTeams && savedTeams?.enabled === true;
       const assignTeam = (seat: number, team: TeamId): void => { roomAdapter?.host({ type: 'team', seat, team: team === 0 ? 'red' : 'blue' }); };
-      void deps.session?.start(gameId, roomAdapter.room, chosenSettings.get(gameId), assignTeam).then(() => {
+      void deps.session?.start(gameId, roomAdapter.room, chosenSettings.get(gameId), { firstInRoom: firstInRoom(snapshot?.scores ?? {}, gameId), assignTeam }).then(() => {
         if (!stopped && loading === loadAttempt && picker.screen === 'starting' && roomAdapter?.room.phase === 'lobby') {
           const allowRunningJoin = deps.session?.allowsRunningJoin?.(teamsInUse) ?? ((gameMetas.find(meta => meta.id === gameId)?.midGameJoin ?? false) && !teamsInUse);
           runningAllowsJoin = allowRunningJoin;
@@ -296,6 +301,7 @@ export function createHost(deps: HostDependencies, changed: (input: Omit<LobbyIn
     if (picker.screen === 'starting') picker = pickerFailed(picker, gameMetas);
     loadAttempt++; acceptedAt = -Infinity; acceptedLeader = null;
     deps.clock.cancel(refusalTimer);
+    deps.clock.cancel(claimTimer); rejoinNotice = null;
     checkpoints?.stop(); checkpoints = undefined;
     roomAdapter?.stop(); roomAdapter = undefined;
     link?.stop(); link = undefined;
@@ -385,6 +391,11 @@ export function createHost(deps: HostDependencies, changed: (input: Omit<LobbyIn
       const captured = snapshot;
       let previousRoom = captured.room;
       roomAdapter = createReconnectRoom({ room: captured.room, clock: deps.clock, mintToken: () => deps.mintToken(),
+        claimed: name => {
+          deps.clock.cancel(claimTimer);
+          rejoinNotice = { id: ++claimSerial, text: `${name} is back on a new phone` };
+          claimTimer = deps.clock.schedule(() => { rejoinNotice = null; publish(); }, 5000);
+        },
         changed: room => {
           if (snapshot) snapshot.scores = Object.fromEntries(Object.entries(snapshot.scores).filter(([id]) => room.players.some(p => id === `seat-${String(p.seat)}`)));
           if (!room.players.length) { savedTeams = null; teamNotices.clear(); teamSetup = null; teamRevision++; sendTeams(); }
@@ -471,6 +482,7 @@ export function createHost(deps: HostDependencies, changed: (input: Omit<LobbyIn
     leaderInput(connection: string, action: PickerInput, revision = picker.revision): void { input(connection, { v: 1, t: 'picker-input', input: action, revision }); },
     roomInput(event: HostEvent): void { roomAdapter?.host(event); },
     sessionEvent(event: SessionEvent): void {
+      if (event.type === 'waiting') return; // Presentation/status only; not a match lifecycle transition.
       if (event.type === 'paused') roomAdapter?.host({ type: 'phase', phase: event.paused ? 'paused' : 'playing', allowRunningJoin: runningAllowsJoin });
       else if (event.type === 'results') {
         if (snapshot && roomAdapter?.room.phase !== 'results') {
