@@ -71,29 +71,68 @@ it('PLAT-024 / CTRL-009 keeps board 3 controls absent through 24 phone updates a
           window.phoneCallbacks.control(name, { v: 1, t: 'hello', name });
         }
         await settle();
+        window.__settingsFocus = !document.activeElement.matches('.settings-trigger');
+        window.phoneCallbacks.control('Phone One', {v:1,t:'set-name',name:'WWWWWWWWWWWW'});
+        for (let i=0;i<5;i++) {
+          const id='extra'+i;
+          window.phoneCallbacks.peer(id, {sendHost:()=>true,bindIdentity(){},close(){}});
+          window.phoneCallbacks.control(id,{v:1,t:'hello',name:id});
+        }
+        await settle(); await settle();
         window.__settingsBounds = [];
+        window.__settingsClearance = [];
         for (const width of [1920, 1280, 3840]) {
           await window.resizeTV(width);
           document.documentElement.style.setProperty('--screen-scale', String(width / 1920));
-          const board = document.querySelector('.lobby').getBoundingClientRect();
-          const button = document.querySelector('.settings-trigger').getBoundingClientRect();
-          const obstacles = ['.join-panel', '.seats', '.lobby-hints'].map(selector => document.querySelector(selector).getBoundingClientRect());
-          window.__settingsBounds.push(button.left >= board.left && button.right <= board.right && button.top >= board.top && button.bottom <= board.bottom && obstacles.every(r => button.right <= r.left || button.left >= r.right || button.bottom <= r.top || button.top >= r.bottom));
+          const lobby = [...document.querySelectorAll('.lobby')].find(el=>!el.closest('.outgoing'));
+          const board = lobby.getBoundingClientRect();
+          const trigger = lobby.querySelector('.settings-trigger');
+          const button = trigger.getBoundingClientRect();
+          const nodes = [...lobby.querySelectorAll('header, .lobby-hints, .player-count, .join-panel, .seats, .seat')];
+          const withButton = nodes.map(node=>node.getBoundingClientRect());
+          trigger.hidden=true;
+          const withoutButton = nodes.map(node=>node.getBoundingClientRect());
+          trigger.hidden=false;
+          const unchanged = withButton.every((r,i)=>['x','y','width','height'].every(k=>Math.abs(r[k]-withoutButton[i][k])<=0.5));
+          const obstacles = withButton;
+          const leader = [...lobby.querySelectorAll('.seat-content')].find(node=>node.querySelector('.leader')?.textContent.includes('Leader'))?.querySelector('.nickname');
+          const threeLines = leader && leader.querySelectorAll('.name-line').length === 3;
+          window.__settingsBounds.push(unchanged && threeLines && lobby.querySelectorAll('.seat').length===8 && button.left >= board.left && button.right <= board.right+0.5 && button.top >= board.top && button.bottom <= board.bottom+0.5 && obstacles.every(r => button.right <= r.left+0.5 || button.left >= r.right-0.5 || button.bottom <= r.top+0.5 || button.top >= r.bottom-0.5));
+          window.__settingsClearance.push({width, height:button.height/(width/1920), seatGap:(button.top-lobby.querySelector('.seats').getBoundingClientRect().bottom)/(width/1920)});
         }
+        for (let i=0;i<5;i++) window.phoneCallbacks.control('extra'+i,{v:1,t:'leave'});
+        window.phoneCallbacks.control('Phone One',{v:1,t:'set-name',name:'Phone One'});
         await window.resizeTV(1920);
         document.documentElement.style.setProperty('--screen-scale', '1');
+        await settle(); await settle();
         window.__settingsKeys = true;
         for (let round = 0; round < 2; round++) {
+          key('l','KeyL'); await settle();
           document.activeElement.blur();
           window.phoneCallbacks.control('Phone One', {v:1,t:'action',rev:0,viewRev:0,data:{control:'console-settings-open'}});
           await settle();
           window.__settingsKeys &&= document.activeElement.textContent === 'Back to lobby';
-          const press = (key, code=key) => document.activeElement.dispatchEvent(new KeyboardEvent('keydown',{key,code,bubbles:true,cancelable:true}));
-          press('Escape'); await settle();
+          const surface = document.querySelector('.settings-screen:not([inert])');
+          const controls = surface.querySelectorAll('button, select');
+          controls[controls.length-1].focus();
+          await window.pressTV('Tab');
+          window.__settingsKeys &&= !document.activeElement.closest('.lobby, .room-code-chip-layer');
+          window.__settingsKeys &&= document.querySelector('.lobby').inert;
+          document.activeElement.blur();
+          key('Enter'); key('j','KeyJ'); await settle();
+          window.__settingsKeys &&= window.mountedHost.picker.screen === 'lobby' && window.mountedHost.room.players.length === 2;
+          // Escape must also work with focus on body.
+          key('Escape'); await settle();
           window.__settingsKeys &&= document.activeElement.matches('.settings-trigger');
-          press('Enter'); press('j','KeyJ'); await settle();
+          await window.pressTV('j'); await settle();
           window.__settingsKeys &&= window.mountedHost.picker.screen === 'lobby' && window.mountedHost.room.players.length === 3;
         }
+        // Enter on the focused Settings trigger activates that button. Start the picker
+        // scenario from body focus so this Enter exercises the lobby shortcut.
+        document.activeElement.blur();
+        window.mountedHost.keyboard('open'); await new Promise(resolve=>setTimeout(resolve,50));
+        window.mountedHost.keyboard('back'); await settle(); await settle();
+        window.__settingsPortal = !!document.querySelector('.lobby:not([inert]) .settings-trigger');
         window.__step = 'phones'; key('Enter'); await new Promise(resolve => setTimeout(resolve, 250));
         // Screen crossfades last 377 ms; outgoing hints remain painted but are inert/aria-hidden.
         const currentHint = () => [...document.querySelectorAll('.picker-screen .host-hints')].find(node => !node.closest('.outgoing, [aria-hidden="true"], [inert]'))?.textContent;
@@ -146,6 +185,10 @@ it('PLAT-024 / CTRL-009 keeps board 3 controls absent through 24 phone updates a
         await settle(); await settle();
         const closedHints = root.querySelector('.lobby-hints');
         const closedHintsHidden = !!closedHints && closedHints.hidden && getComputedStyle(closedHints).display === 'none' && root.textContent.includes('Create a new room');
+        key('s','KeyS');
+        window.phoneCallbacks.control('Phone One',{v:1,t:'action',rev:0,viewRev:0,data:{control:'console-settings-open'}});
+        await settle();
+        window.__closedSettings = !document.querySelector('.settings-screen:not([inert])');
         render(null, root); await settle();
         const resultsHost = createHost(browserDependencies(), () => {});
         await resultsHost.start();
@@ -198,6 +241,7 @@ it('PLAT-024 / CTRL-009 keeps board 3 controls absent through 24 phone updates a
     await page.addStyleTag({ content: await readFile(source('../../../packages/ui/tokens.css'), 'utf8') });
     await page.addStyleTag({ content: await readFile(source('./style.css'), 'utf8') });
     await page.addStyleTag({ content: await readFile(source('./settings-screen.css'), 'utf8') });
+    await page.exposeFunction('pressTV', (key: string) => page.keyboard.press(key));
     await page.exposeFunction('resizeTV', (width: number) => page.setViewportSize({width, height: width * 9 / 16}));
     await page.addScriptTag({ type: 'module', content: chunk.code });
     await page.waitForFunction(() => 'hostKeyboardResult' in window, undefined, { timeout: 20000 }).catch(async (error: unknown) => {
@@ -248,5 +292,6 @@ it('PLAT-024 / CTRL-009 keeps board 3 controls absent through 24 phone updates a
     }
     expect(await page.evaluate('window.__settingsBounds')).toEqual([true, true, true]);
     expect(await page.evaluate('window.__settingsKeys')).toBe(true);
+    for (const flag of ['__settingsFocus', '__settingsPortal', '__closedSettings']) expect(await page.evaluate(flag => Reflect.get(window, flag) === true, flag), flag).toBe(true);
   } finally { await browser.close(); }
 }, 30000);

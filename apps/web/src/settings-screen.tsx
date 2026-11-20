@@ -14,16 +14,30 @@ export function SettingsScreen({ sound, remote, authorised, present, triggerTarg
   const trigger = useRef<HTMLButtonElement>(null);
   const back = useRef<HTMLButtonElement>(null);
   const surface = useRef<HTMLElement>(null);
-  const anchor = useRef({ x: 0, y: 0, scaleX: 1, scaleY: 1 });
+  const anchor = useRef({ x: 0, y: 0, scale: 1, clip: 'inset(0)' });
   // Focus returns to the trigger only when Settings closes, never on mount or a leader change,
   // so the lobby's own Enter (pick a game) keeps working on the TV.
   const wasOpen = useRef(false);
+  // Apply before focus changes: closing must release inert before restoring the trigger.
+  useLayoutEffect(() => {
+    if (!open || !authorised) return;
+    const background = [...document.querySelectorAll<HTMLElement>('.lobby, .room-code-chip-layer')];
+    const previous = background.map(node => node.inert);
+    for (const node of background) node.inert = true;
+    return () => { background.forEach((node, index) => { node.inert = previous[index] ?? false; }); };
+  }, [open, authorised]);
   useLayoutEffect(() => {
     remote.setOpen(open && authorised);
     if (open && authorised) {
       const r = trigger.current?.getBoundingClientRect();
       const board = trigger.current?.closest('.screen')?.getBoundingClientRect();
-      if (r) anchor.current = { x: r.x + r.width / 2 - innerWidth / 2, y: r.y + r.height / 2 - innerHeight / 2, scaleX: r.width / (board?.width ?? innerWidth), scaleY: r.height / (board?.height ?? innerHeight) };
+      if (r) {
+        const width = board?.width ?? innerWidth, height = board?.height ?? innerHeight;
+        const scale = Math.max(r.width / width, r.height / height);
+        const horizontal = (1 - r.width / (width * scale)) * 50;
+        const vertical = (1 - r.height / (height * scale)) * 50;
+        anchor.current = { x: r.x + r.width / 2 - innerWidth / 2, y: r.y + r.height / 2 - innerHeight / 2, scale, clip: `inset(${String(vertical)}% ${String(horizontal)}%)` };
+      }
       setVisible(true);
     } else if (wasOpen.current) trigger.current?.focus();
     wasOpen.current = open && authorised;
@@ -36,8 +50,8 @@ export function SettingsScreen({ sound, remote, authorised, present, triggerTarg
     const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const duration = parseFloat(style.getPropertyValue(open ? '--ka-duration-base' : '--ka-duration-base-exit'));
     const a = anchor.current;
-    const folded = { opacity: 0, transform: `translate(-50%, -50%) translate(${String(a.x)}px, ${String(a.y)}px) scale(var(--screen-scale, 1)) scale(${String(a.scaleX)}, ${String(a.scaleY)})` };
-    const expanded = { opacity: 1, transform: 'translate(-50%, -50%) scale(var(--screen-scale, 1))' };
+    const folded = { opacity: 0, clipPath: a.clip, transform: `translate(-50%, -50%) translate(${String(a.x)}px, ${String(a.y)}px) scale(var(--screen-scale, 1)) scale(${String(a.scale)})` };
+    const expanded = { opacity: 1, clipPath: 'inset(0)', transform: 'translate(-50%, -50%) scale(var(--screen-scale, 1))' };
     if (reduced) { if (!open) setVisible(false); return; }
     const motion = element.animate(open ? [folded, expanded] : [expanded, folded], { duration, easing: style.getPropertyValue(open ? '--ka-ease-out' : '--ka-ease-in').trim(), fill: 'both' });
     motion.onfinish = () => { if (!open) setVisible(false); };
@@ -61,11 +75,12 @@ export function SettingsScreen({ sound, remote, authorised, present, triggerTarg
   };
   // A rendered enabled trigger and the remote must see the same authority.
   // Keep the subscription stable, including while a phone sends consecutive commands.
-  const current = useRef({ authorised, open, selected, refresh, change });
-  current.current = { authorised, open, selected, refresh, change };
+  const current = useRef({ authorised, triggerVisible, open, selected, refresh, change });
+  current.current = { authorised, triggerVisible, open, selected, refresh, change };
   useLayoutEffect(() => remote.subscribe(action => {
     const state = current.current;
     if (!state.authorised) return;
+    if (action === 'open' && !state.triggerVisible) return;
     if (action === 'open') { state.refresh(); state.open = true; setOpen(true); }
     else if (action === 'close') { state.open = false; setOpen(false); }
     else if (state.open && (action === 'previous' || action === 'next')) {
@@ -73,12 +88,12 @@ export function SettingsScreen({ sound, remote, authorised, present, triggerTarg
       select(state.selected);
     } else if (state.open) state.change(state.selected, action === 'raise' ? 1 : -1);
   }), [remote]);
-  useLayoutEffect(() => { if (!authorised) { current.current.open = false; setOpen(false); } }, [authorised]);
+  useLayoutEffect(() => { if (!authorised || !triggerVisible) { current.current.open = false; setOpen(false); } }, [authorised, triggerVisible]);
   useLayoutEffect(() => {
     present?.({ kind: 'console-settings', screen: open && authorised ? 'settings' : 'lobby', selected, detail: values.detailMode === 'auto' ? 'Auto' : values.detailMode === 'full' ? 'Full' : 'Lower', music: values.music, effects: values.effects });
   }, [open, authorised, selected, values, present]);
   useLayoutEffect(() => () => { present?.({ kind: 'console-settings', screen: 'lobby', selected: 0, detail: 'Auto', music: 0, effects: 0 }); }, []);
-  const button = <button ref={trigger} class="ka-panel ka-pressable settings-trigger" hidden={!triggerVisible} onKeyDown={event => { event.stopPropagation(); }} disabled={!authorised} onClick={() => { remote.command('open'); }}>Settings</button>;
+  const button = <button ref={trigger} class="ka-panel ka-pressable settings-trigger" hidden={!triggerVisible} disabled={!authorised} onClick={() => { remote.command('open'); }}>Settings</button>;
   const triggerNode = triggerTarget ? createPortal(button, triggerTarget) : triggerTarget === undefined ? button : null;
   if (!visible) return triggerNode;
   const measured = values.measurement;

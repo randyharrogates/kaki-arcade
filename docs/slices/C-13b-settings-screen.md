@@ -264,13 +264,11 @@ no browser/layout pass is claimed.
 
 ## Round 6 — final review (DATA-002, PERF-002, PLAT-006, PLAT-011, PLAT-022, CTRL-005)
 
-The TV trigger now portals into a reserved lobby header slot, before the player
-count, inside the scaled board. Hints use a separate 21 px row, including
-“S: settings”; the S shortcut opens Settings. The trigger is 233 × 89 board px:
-233 × 89 at 1920 × 1080, 155.33 × 59.33 at 1280 × 720, and 466 × 178 at
-3840 × 2160. These are calculated dimensions, not browser measurements. Creating,
-restoring and closed-room states omit the visible trigger. RoomCode remains
-beside SettingsScreen at the route level.
+Round 6 originally portalled the trigger into a header slot and added a separate
+21 px hint row. That header redesign is reverted in Round 6b below: the chosen
+89 px header, original hint positions and 34 px hint/pad type are retained.
+Creating, restoring and closed-room states omit the visible trigger. RoomCode
+remains beside SettingsScreen at the route level.
 
 A layout effect focuses Back to lobby on every open, including phone commands;
 closing restores trigger focus. The settings remote exposes its open state to
@@ -280,8 +278,9 @@ tokens and folds back with base-exit/ease-in (233/186 ms); reduced motion change
 state directly. The outgoing TV screen is inert. No recurring work was added.
 
 The phone retains its outgoing remote through the close crossfade. Both remote
-layers occupy the same absolute box. A settings confirmation ends renaming so
-the leader can immediately use the remote. The lobby action row uses a class
+layers occupy the same absolute box. Round 6 ended renaming on a settings
+confirmation; Round 6b instead preserves naming and the typed draft while
+allowing the leader to use the remote. The lobby action row uses a class
 hook and retains 21 px type. Dead consoleSettings and settingsInventory exports
 were removed; the real codec round-trip tests remain. Detail preparation uses its
 existing setting snapshot and removes the old per-game v2 key after a successful
@@ -313,3 +312,65 @@ two misnamed browser suites: their Chromium launch attempts were sandbox-rejecte
 No DOM suite ran. The browser-free reruns excluded both explicitly. Initial
 component-fixture type/lint failures were fixed before the final passing sequence.
 No screenshot or browser validation is claimed.
+
+## Round 6b — re-review (DATA-002, PLAT-006, PLAT-011, CTRL-005, CTRL-009)
+
+1. Removed trigger key propagation blocking and kept the integrator's `wasOpen`
+   transition-only focus restoration. Native Enter activates the focused trigger;
+   J/L/S/arrows can reach the host listener. The phones/picker fixture explicitly
+   blurs the trigger before Enter because that step tests the lobby shortcut.
+   DOM coverage checks native J after Escape, initial leader authorisation,
+   reconnect and leader-change remount focus without stealing it.
+2. Lobby settings projections retain the phone state and welcome notice.
+   Opening Settings normalises only an active rename to lobby; naming remains
+   active. Unit coverage includes name-replaced/name-taken through mount,
+   authorisation, open and close projections.
+3. Removed all Round 6 lobby header/hint overrides. The absolute trigger slot is
+   below the seat grid, right-aligned at 55 board px, in the board's bottom 55 px
+   strip. Button: 233 × 55 board px, 21 px type, 5/21 px padding. It occupies no
+   grid/flex layout space. Calculated box: x=1632..1865, y=1025..1080 on the
+   1920 × 1080 board; calculated gap to the seat grid is 0 px, right board edge
+   clearance 55 px, bottom clearance 0 px. This uses the bottom margin and needs
+   the integrator's visual review. These are CSS calculations, **not measured
+   browser clearance**: no browser execution is authorised. The DOM test records
+   actual board-unit clearance and compares header, hints, count, join panel,
+   seats and every seat rectangle with/without the trigger, tolerance 0.5 px,
+   at 1920/1280/3840, with eight seats and a three-line long-name leader.
+4. A layout effect makes lobby and RoomCode inert before opening focus moves;
+   cleanup releases them before returning trigger focus. Unit coverage checks
+   both backgrounds; native Tab from the final Settings control is covered in DOM.
+5. Body-focused Escape explicitly closes Settings in the host keyboard handler.
+6. The stable slot ref ignores an outgoing null ref while the current target is
+   connected. DOM coverage opens picker and returns after 50 ms, then checks
+   the trigger after the outgoing lobby's removal.
+7. Naming and the route-owned draft survive the remote overlay; remote commands
+   are allowed while naming. Closing restores the rename form. Unit coverage
+   checks the naming flag/commands; DOM coverage types a draft and checks it
+   after opening Settings and returning.
+8. Host rejects open commands while creating/restoring/closed-room, the screen
+   rejects hidden-trigger opens, and S checks visibility and a connected leader.
+   Unit/DOM coverage checks hidden and closed-room rejection. Unavailable S
+   neither opens Settings nor prevents the key's default action.
+9. Entrance/exit now use a uniform scale and clip-path mask reveal. Existing
+   base/ease-out and base-exit/ease-in tokens remain (233/186 ms, ~20% shorter
+   exit), with reduced-motion behaviour retained and no overshoot.
+
+Validation: checks ran **one at a time**, each wrapped in a 900-second process-group
+timeout, with VITEST_MAX_WORKERS=2 and PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false.
+1. Vitest apps/web + packages/platform: **120 files passed, 1,793 tests passed,
+   one skipped**, 57.98 s. Explicit exclusions: **/*.dom.test.ts,
+   **/layout-fixtures.test.ts and **/team-polish.test.ts (the latter two launch
+   Playwright despite their names). First run exposed the inert effect's missing
+   document fixture; added background elements and an inert-restoration assertion,
+   then reran the full permitted set successfully.
+2. `pnpm exec tsc -b tsconfig.build.json`: passed.
+3. ESLint on all 13 changed TS/TSX files: passed, zero warnings. Corrected an
+   unsafe-any return in a new DOM assertion before the passing rerun. CSS has no
+   ESLint configuration and is covered by design lint.
+4. `pnpm run lint:design`: passed, 612 files scanned.
+DOM and browser tests were written but **not run**. No measured layout or visual
+pass is claimed.
+
+Close-out: no installs, network, commits, tracker/contract/lockfile edits or UAT
+execution. Requests: integrator to run and inspect the DOM tests, record measured
+clearance, and review the button in the bottom board strip and motion frame strips.

@@ -202,6 +202,7 @@ export function createHost(deps: HostDependencies, changed: (input: Omit<LobbyIn
     if (typeof data.control === 'string' && data.control.startsWith('console-settings-')) {
       if (roomAdapter.room.phase !== 'lobby' || picker.screen !== 'lobby' || actor.seat !== roomAdapter.room.leader) return;
       const action = data.control.slice('console-settings-'.length);
+      if (action === 'open' && ['creating', 'restoring', 'closed-room'].includes(pairing)) return;
       if (action === 'open' || action === 'close' || action === 'next' || action === 'previous' || action === 'raise' || action === 'lower') deps.consoleSettings?.(action);
       return;
     }

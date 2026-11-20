@@ -17,10 +17,10 @@ it('DATA-002 PERF-002 PLAT-006 gates leader controls, supports keyboard and prev
       const remote=settingsRemote(), audio=hostSound();
       window.remote=remote;
       import {hostKeyboard} from '${source('./host-keyboard.ts')}';
-      const keyboard=hostKeyboard({state:()=>({phase:'lobby',teams:false,picker:'lobby'}),settingsOpen:()=>remote.isOpen(), controls:()=>[...document.querySelectorAll('.settings-trigger')],active:()=>document.activeElement,join:()=>document.body.dataset.joined='yes',leave:()=>{},command:action=>document.body.dataset.command=action});
+      const keyboard=hostKeyboard({state:()=>({phase:'lobby',teams:false,picker:'lobby'}),settingsOpen:()=>remote.isOpen(),settingsClose:()=>remote.command('close'),settings:()=>remote.command('open'), controls:()=>[...document.querySelectorAll('.settings-trigger')],active:()=>document.activeElement,join:()=>document.body.dataset.joined='yes',leave:()=>document.body.dataset.left='yes',command:action=>document.body.dataset.command=action});
       window.addEventListener('keydown',keyboard.key);
 
-      window.lead=authorised=>render(<SettingsScreen sound={audio.sound} remote={remote} authorised={authorised}/>,document.getElementById('app'));
+      window.lead=(authorised,key=0,triggerVisible=true)=>render(<SettingsScreen key={key} triggerVisible={triggerVisible} sound={audio.sound} remote={remote} authorised={authorised}/>,document.getElementById('app'));
       window.measure=()=>localStorage.setItem('kaki.host-device.platform.settings',JSON.stringify({schemaVersion:2,data:{detailMode:'auto',music:55,effects:70,measurement:{mode:'lower',userAgentHash:hashHostUserAgent(navigator.userAgent),screen:{width:screen.width,height:screen.height,devicePixelRatio:devicePixelRatio},refreshRate:60}}}));
       window.lead(false);` : undefined,
   }] });
@@ -46,6 +46,13 @@ it('DATA-002 PERF-002 PLAT-006 gates leader controls, supports keyboard and prev
         await page.evaluate('window.lead(true)');
         // Leadership re-renders asynchronously: press only once the button is enabled, or the press is lost.
         await expect.poll(() => trigger.isDisabled()).toBe(false);
+        expect(await trigger.evaluate(el => el === document.activeElement)).toBe(false);
+        // Reconnecting and leader-change remounts must not take TV focus.
+        await page.evaluate('window.lead(false)'); await expect.poll(()=>trigger.isDisabled()).toBe(true);
+        await page.evaluate('window.lead(true)'); await expect.poll(()=>trigger.isDisabled()).toBe(false);
+        expect(await trigger.evaluate(el => el === document.activeElement)).toBe(false);
+        await page.evaluate('window.lead(true,1)'); await expect.poll(()=>trigger.isDisabled()).toBe(false);
+        expect(await trigger.evaluate(el => el === document.activeElement)).toBe(false);
         await trigger.focus(); await page.keyboard.press('Enter');
         const heading = page.getByRole('heading', { name: 'Settings', exact: true });
         await heading.waitFor();
@@ -70,14 +77,28 @@ it('DATA-002 PERF-002 PLAT-006 gates leader controls, supports keyboard and prev
           await expect.poll(() => page.getByRole('button', {name:'Back to lobby'}).evaluate(el => el === document.activeElement)).toBe(true);
           await page.evaluate('document.activeElement.blur()');
           await page.keyboard.press('Enter'); await page.keyboard.press('j');
-          await page.getByRole('button', {name:'Back to lobby'}).focus();
           expect(await page.locator('body').getAttribute('data-command')).toBeNull();
           expect(await page.locator('body').getAttribute('data-joined')).toBeNull();
-          await page.evaluate('window.remote.command("open")');
           await page.keyboard.press('Escape');
           expect(await page.locator('body').getAttribute('data-command')).toBeNull();
           await expect.poll(() => trigger.evaluate(el => el === document.activeElement)).toBe(true);
         }
+        await page.keyboard.press('j');
+        expect(await page.locator('body').getAttribute('data-joined')).toBe('yes');
+        await page.keyboard.press('l');
+        expect(await page.locator('body').getAttribute('data-left')).toBe('yes');
+        await page.keyboard.press('ArrowRight');
+        expect(await trigger.evaluate(el=>el===document.activeElement)).toBe(true);
+        await page.keyboard.press('s');
+        await page.getByRole('button',{name:'Back to lobby'}).waitFor();
+        await page.keyboard.press('Escape');
+        await expect.poll(()=>trigger.evaluate(el=>el===document.activeElement)).toBe(true);
+        await page.evaluate('delete document.body.dataset.joined');
+        await page.evaluate('window.lead(true,1,false)');
+        await expect.poll(()=>trigger.isHidden()).toBe(true);
+        await page.evaluate('window.remote.command("open")');
+        expect(await page.locator('.settings-screen:not([inert])').count()).toBe(0);
+        await page.evaluate('window.lead(true,1,true)');
         await page.evaluate('window.measure()'); await trigger.click();
         expect(await page.getByText('Auto · last resolved to Lower on this TV; checked per game').count()).toBe(1);
         await page.evaluate('window.lead(false)');

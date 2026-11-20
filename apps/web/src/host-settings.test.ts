@@ -51,6 +51,14 @@ it('PLAT-006/DATA-002 accepts only the connected current leader, with no setting
   host.leaderInput('other', 'open');
   send('other'); expect(command).toHaveBeenCalledTimes(2);
   for (const message of sent) expect(JSON.stringify(message)).not.toMatch(/detailMode|measurement|userAgentHash|refreshRate|"music"|"effects"/);
+  host.roomInput({ type: 'phase', phase: 'playing', allowRunningJoin: false });
+  callbacks?.state('expired');
+  host.sessionEvent({ type: 'results', results: { mode: 'players', players: [] } });
+  host.returnToPicker();
+  expect(host.picker.screen).toBe('lobby');
+  expect(host.room.players.some(p => p.connectionId === 'other' && p.disconnectedAt === null)).toBe(true);
+  const beforeClosed = command.mock.calls.length;
+  send('other'); expect(command).toHaveBeenCalledTimes(beforeClosed);
   host.stop();
 });
 it('DATA-002 phone code never imports or opens the host settings store', () => {

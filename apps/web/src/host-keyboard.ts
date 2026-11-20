@@ -5,6 +5,8 @@ export function hostKeyboard(input: {
   state(): { phase: RoomState['phase']; teams: boolean; picker?: string | undefined; localSeat?: boolean };
   settingsOpen?(): boolean;
   settings?(): void;
+  settingsClose?(): void;
+  settingsAvailable?(): boolean;
   controls(): HTMLElement[];
   active(): Element | null;
   join(): void;
@@ -57,9 +59,9 @@ export function hostKeyboard(input: {
     key: (event: KeyboardEvent): void => {
       if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return;
       if (event.type === 'keyup') { held.delete(event.code); return; }
-      if (input.settingsOpen?.()) { clear(); return; }
+      if (input.settingsOpen?.()) { clear(); if (event.key === 'Escape') { event.preventDefault(); if (!event.repeat) input.settingsClose?.(); } return; }
       const { phase, teams, picker, localSeat } = input.state();
-      if (event.code === 'KeyS' && phase === 'lobby' && picker === 'lobby' && !teams) { if (!event.repeat) input.settings?.(); return; }
+      if (event.code === 'KeyS' && phase === 'lobby' && picker === 'lobby' && !teams) { if (input.settingsAvailable?.() === false) return; if (!event.repeat) input.settings?.(); return; }
       if (event.code === 'KeyJ' && phase === 'lobby') { input.join(); return; }
       if (event.code === 'KeyL' && phase === 'lobby' && !teams && (picker === undefined || picker === 'lobby' || picker === 'picker' || picker === 'start')) { clear(); input.leave(); return; }
       if (phase === 'playing' && event.code !== 'Escape') {

@@ -381,3 +381,15 @@ it.each(['clear', 'hidden'] as const)('CTRL-009 %s drops a latched Space tap', r
   else keyboard.visibility(true);
   expect(keyboard.sample().has('Space')).toBe(false);
 });
+
+it('CTRL-009 PLAT-006 Escape closes Settings from body focus; unavailable S is untouched', () => {
+  let open = true;
+  const close = vi.fn(), settings = vi.fn();
+  const keyboard = hostKeyboard({ state: () => ({ phase: 'lobby', teams: false, picker: 'lobby' }), settingsOpen: () => open, settingsClose: close, settingsAvailable: () => false, settings, controls: () => [], active: () => null, join() { /* Fixture. */ }, leave() { /* Fixture. */ }, command() { /* Fixture. */ } });
+  const preventDefault = vi.fn();
+  keyboard.key({ type: 'keydown', key: 'Escape', code: 'Escape', preventDefault } as unknown as KeyboardEvent);
+  expect(close).toHaveBeenCalledOnce(); expect(preventDefault).toHaveBeenCalledOnce();
+  open = false; preventDefault.mockClear();
+  keyboard.key({ type: 'keydown', key: 's', code: 'KeyS', preventDefault } as unknown as KeyboardEvent);
+  expect(settings).not.toHaveBeenCalled(); expect(preventDefault).not.toHaveBeenCalled();
+});

@@ -153,7 +153,11 @@ export function createPhone(deps: PhoneDependencies, codeQuery: string | null, c
       publish(message.nameReplaced ? 'name-replaced' : notice ? 'name-taken' : 'lobby', { seat: message.seat, colour: `var(--ka-seat-${String(message.colour + 1)})`, name: message.name, notice });
     } else if (message.t === 'view') {
       const settings = phoneSettings(message.view);
-      if (settings) { if (settings.screen === 'settings') naming = false; publish('lobby', { settings: settings.screen === 'settings' ? settings : null }); return; }
+      if (settings) {
+        // Preserve join notices; naming survives the remote so its draft can resume.
+        publish(settings.screen === 'settings' && naming ? 'lobby' : view.state, { settings: settings.screen === 'settings' ? settings : null });
+        return;
+      }
       const setup = teamSetupView(message.view);
       if (setup) publish(view.state, { gamePrivateView: null, gameViewRevision: message.rev, teamSetup: { ...setup, revision: message.rev } });
       else if (message.view === null) publish(view.state, { gamePrivateView: null, gameViewRevision: message.rev, teamSetup: null });
@@ -256,7 +260,7 @@ export function createPhone(deps: PhoneDependencies, codeQuery: string | null, c
       sendHeld();
     },
     consoleSettings(action: 'open' | 'close' | 'next' | 'previous' | 'raise' | 'lower'): void {
-      if (view.connected && view.leader && view.picker?.screen === 'lobby' && !naming && (action === 'open' ? !view.settings : view.settings?.screen === 'settings')) peer?.sendPhone({ v: 1, t: 'action', rev: 0, viewRev: 0, data: { control: `console-settings-${action}` } });
+      if (view.connected && view.leader && view.picker?.screen === 'lobby' && (action === 'open' ? !view.settings : view.settings?.screen === 'settings')) peer?.sendPhone({ v: 1, t: 'action', rev: 0, viewRev: 0, data: { control: `console-settings-${action}` } });
     },
     teamInput(control: string, value?: string): void {
       if (view.connected && view.teamSetup) peer?.sendPhone({ v: 1, t: 'action', rev: 0, viewRev: view.teamSetup.revision, data: { control, ...(value === undefined ? {} : { value }) } });

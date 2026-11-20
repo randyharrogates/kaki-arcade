@@ -25,7 +25,7 @@ it('PLAT-011 scrolls eight touch-sized leader rows and fits the column confirmat
         window.longName = () => { view.name='龍龍龍龍龍龍龍龍龍龍龍龍'; present({...view}); };
         window.settingsView = (open) => { view.settings = open ? {kind:'console-settings',screen:'settings',selected:0,detail:'Auto',music:55,effects:70} : null; present({...view}); };
         window.watcherView = (leader) => { view.leader = leader; present({...view}); };
-        return {stop(){},consoleSettings(action){ document.body.dataset.command=action; },removePlayer(seat){document.body.dataset.removed=String(seat); view.players=view.players.filter(player=>player.seat!==seat); present({...view});}}; };`;
+        return {stop(){},changeName(){view.renaming=true;view.state='rename';present({...view});},consoleSettings(action){ document.body.dataset.command=action; },removePlayer(seat){document.body.dataset.removed=String(seat); view.players=view.players.filter(player=>player.seat!==seat); present({...view});}}; };`;
     },
   }], build: { write: false, minify: false, lib: { entry: fixture, formats: ['es'] }, rolldownOptions: { output: { codeSplitting: false } } } });
   const output = Array.isArray(bundle) ? bundle[0] : bundle;
@@ -194,5 +194,13 @@ it('PLAT-011 scrolls eight touch-sized leader rows and fits the column confirmat
     }
     expect(await page.getByRole('listitem').count()).toBe(1);
     expect(await page.locator('.phone-player-own').evaluate(el => el === document.activeElement)).toBe(true);
+    await page.getByRole('button',{name:'Change name',exact:true}).click();
+    await page.locator('.incoming #rename').fill('Draft name');
+    await page.evaluate('window.settingsView(true)');
+    await page.getByRole('region',{name:'TV Settings',exact:true}).waitFor();
+    await page.getByRole('button',{name:'Back',exact:true}).click();
+    expect(await page.locator('body').getAttribute('data-command')).toBe('close');
+    await page.evaluate('window.settingsView(false)');
+    await expect.poll(()=>page.locator('.incoming #rename').inputValue()).toBe('Draft name');
   } finally { await browser.close(); }
 }, 120000);

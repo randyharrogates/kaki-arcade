@@ -110,7 +110,7 @@ export function PhonePage() {
           <button type="submit" class="ka-panel ka-pressable">Save name</button>
           <button type="button" class="ka-panel ka-pressable" onClick={() => { setName(view.name); phone.current?.cancelName(); }}>Cancel</button>
         </div>
-        {view.state !== 'rename' && <p>{view.title}. {view.detail}</p>}
+        {view.state !== 'rename' && view.state !== 'lobby' && <p>{view.title}. {view.detail}</p>}
       </form>
     </section> : picker && picker.screen !== 'lobby' ? <section class="phone-picker">
       <div class="phone-status picker-status"><h2>{picker.screen === 'starting' ? `Starting ${picker.game?.name ?? 'the game'}` : view.leader ? picker.screen === 'start' ? 'Ready to start?' : 'You choose the game' : picker.screen === 'start' ? `${picker.leaderName ?? 'The leader'} starts the game` : `${picker.leaderName ?? 'The leader'} is choosing`}</h2><p>Watch the TV.</p><strong>{picker.screen !== 'starting' && !picker.failed && picker.game?.name}{picker.reason && <span class="phone-picker-reason"><Icon kind="weak"/>{picker.reason}</span>}</strong></div>

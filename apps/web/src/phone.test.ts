@@ -420,7 +420,7 @@ it('DATA-002 / PERF-002 projects confirmed TV settings and guards each remote co
   const send = (value: JsonValue) => { f.dial.onControl({ v: 1, t: 'view', rev: 0, view: value }); };
   f.phone.changeName(); expect(f.view.renaming).toBe(true);
   send(confirmed); expect(f.view.settings).toEqual(confirmed);
-  expect(f.view.renaming).toBe(false);
+  expect(f.view.renaming).toBe(true);
   f.sent.length = 0;
   for (const action of ['previous', 'next', 'lower', 'raise', 'close'] as const) f.phone.consoleSettings(action);
   expect(f.sent).toEqual(['previous', 'next', 'lower', 'raise', 'close'].map(action => ({ v: 1, t: 'action', rev: 0, viewRev: 0, data: { control: `console-settings-${action}` } })));
@@ -433,5 +433,19 @@ it('DATA-002 / PERF-002 projects confirmed TV settings and guards each remote co
   send({ ...confirmed, screen: 'lobby' }); expect(f.view.settings).toBeNull();
   send(confirmed); room(false); expect(f.view.settings).toBeNull();
   f.sent.length = 0; f.phone.consoleSettings('raise'); expect(f.sent).toEqual([]);
+  f.phone.stop();
+});
+
+it.each([['Fern 2', false, 'name-taken'], ['Player 3', true, 'name-replaced']] as const)('PLAT-006 preserves %s welcome through mount and authorisation settings projections', (name, replaced, state) => {
+  const f = fixture(); f.phone.join(CODE, 'Fern'); f.seat(name, replaced);
+  const projection = { kind: 'console-settings', screen: 'lobby', selected: 0, detail: 'Auto', music: 55, effects: 70 };
+  const send = (screen: string) => { f.dial.onControl({ v: 1, t: 'view', rev: 0, view: { ...projection, screen } }); };
+  const notice = f.view.notice;
+  send('lobby');
+  f.dial.onControl({ v: 1, t: 'picker-state', revision: 1, screen: 'lobby', game: null, reason: null, leaderName: name, failed: false });
+  f.dial.onControl({ v: 1, t: 'room', phase: 'lobby', players: 1, leader: true, team: null });
+  for (const screen of ['lobby', 'settings', 'lobby']) { send(screen); expect(f.view.state).toBe(state); expect(f.view.notice).toBe(notice); }
+  f.phone.changeName(); send('settings'); expect(f.view.state).toBe('lobby'); expect(f.view.renaming).toBe(true);
+  send('lobby'); expect(f.view.renaming).toBe(true);
   f.phone.stop();
 });

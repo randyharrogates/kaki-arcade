@@ -76,8 +76,13 @@ export function HostLobby() {
   useEffect(() => { void preloadShellPictures().catch(() => undefined); }, []);
   const remote = useMemo(settingsRemote, []);
   const [settingsTarget, setSettingsTarget] = useState<HTMLSpanElement | null>(null);
+  const settingsSlot = useMemo(() => (node: HTMLSpanElement | null) => {
+    setSettingsTarget(current => node ?? (current?.isConnected ? current : null));
+  }, []);
   const audio = useMemo(() => sharedHostSound(), []);
   const [view, setView] = useState(() => lobbyView({ room: createRoom(), links: new Map(), code: '', pairing: hasSavedRoom() ? 'restoring' : 'creating', origin: location.origin }));
+  const currentView = useRef(view);
+  currentView.current = view;
   const displays = useMemo(sessionDisplayStore, []);
   const [picker, setPicker] = useState(initialPicker(gameMetas));
   const [teamSetup, setTeamSetup] = useState<TeamSetupView | null>(null);
@@ -147,6 +152,8 @@ export function HostLobby() {
     state: () => ({ phase: host.current?.room.phase ?? 'lobby', teams: host.current?.teamSetup?.screen === 'teams', localSeat: host.current?.room.players.some(isLocalSeat) ?? false, picker: host.current?.picker.screen }),
     settingsOpen: () => remote.isOpen(),
     settings: () => { remote.command('open'); },
+    settingsClose: () => { remote.command('close'); },
+    settingsAvailable: () => { const h = host.current; return !!h && !['creating', 'restoring', 'closed-room'].includes(currentView.current.pairing) && h.room.players.some(p => p.seat === h.room.leader && p.disconnectedAt === null); },
     controls: hostKeyboardControls,
     active: () => document.activeElement,
     join: () => { if (host.current?.joinLocal(local)) setLocalDevice('keyboard'); },
@@ -181,7 +188,7 @@ export function HostLobby() {
   }, [keyboard, local]);
   const action = (element: HTMLButtonElement | null): void => { element?.focus(); };
   const lobby = <main class="screen lobby" aria-label="Host lobby">
-    <header data-crowded={padConnected && room.players.length > 0 && !room.players.some(isLocalSeat)}><h1>Kaki Arcade</h1><span class="ka-chip" role="status">{view.pairing === 'reconnecting' ? 'Reconnecting' : 'Lobby'}</span><div class="lobby-hints" hidden={view.pairing === 'closed-room'}><p class="host-hints"><SoundHint sound={audio.sound}>{room.players.length > 0 && <span>Enter: pick a game</span>}<span>S: settings</span>{room.players.some(isLocalSeat) ? <span>L: leave</span> : <span>J: join from this keyboard</span>}{padConnected && !room.players.some(isLocalSeat) && <span class="host-pad-hint">Start on a game pad: join</span>}</SoundHint></p></div><span class="settings-slot" ref={setSettingsTarget}/><span class="player-count">{view.count}</span></header>
+    <header data-crowded={padConnected && room.players.length > 0 && !room.players.some(isLocalSeat)}><h1>Kaki Arcade</h1><span class="ka-chip" role="status">{view.pairing === 'reconnecting' ? 'Reconnecting' : 'Lobby'}</span><div class="lobby-hints" hidden={view.pairing === 'closed-room'}><p class="host-hints"><SoundHint sound={audio.sound}>{room.players.length > 0 && <span>Enter: pick a game</span>}<span>S: settings</span>{room.players.some(isLocalSeat) ? <span>L: leave</span> : <span>J: join from this keyboard</span>}{padConnected && !room.players.some(isLocalSeat) && <span class="host-pad-hint">Start on a game pad: join</span>}</SoundHint></p></div><span class="settings-slot" ref={settingsSlot}/><span class="player-count">{view.count}</span></header>
     <section class="ka-panel join-panel" aria-label="Join the room">
       <Overlap identity={view.pairing + view.joinLink}>
         {view.qrPayload ? <div class="join-content">
