@@ -250,3 +250,29 @@ it('counts uploaded RGBA sources once across atlas frames (PERF-024)', async () 
   expect(uploadedTextureBytes([{source},{source},{source:other}] as TextureLike[] as unknown as Pixi.Texture[])).toBe((1920*1080+512*256)*4);
 });
 interface TextureLike { source: {pixelWidth:number;pixelHeight:number} }
+
+it.each([1,2])('TR-051 uses the prepared baked frame at divisor %s, hides baked plaques and retains cues', async divisor => {
+  const {Texture,Container}=await import('pixi.js');
+  const {ROUND_LEVEL}=await import('../src/levels/round');
+  const {createPanels}=await import('./panels');
+  const texture=new Texture();
+  const frame:Packed['frame']={rect:[0,0,1920,1080],trim:[0,0],sourceSize:[1920,1080],anchor:[0,0],anchors:{},metadata:{}};
+  const ids=ROUND_LEVEL.tiles.flatMap(t=>t.kind==='station'&&t.stationId?[t.stationId]:[]);
+  const assets:Assets={manifestDecodedBytes:0,frames:new Map([['baked',{texture,frame}]]),animations:new Map(),portraits:new Map(),divisor,levelBackgrounds:{[ROUND_LEVEL.id]:{type:'level-background',set:'baked',look:'terrazzo',bakedBodies:ids,stationAnchors:'',collisionMap:''}},destroy(){}};
+  assetConfig.override=assets;
+  const ctx=new Proxy({measureText:()=>({width:0}),createLinearGradient:()=>({addColorStop(){}})},{get:(target,key)=>key in target?target[key as keyof typeof target]:()=>{}});
+  vi.stubGlobal('document',{fonts:{load:async()=>[],ready:Promise.resolve()},createElement:()=>({getContext:()=>ctx,toDataURL:()=>''})});
+  vi.stubGlobal('matchMedia',()=>({matches:false}));vi.stubGlobal('requestAnimationFrame',()=>1);vi.stubGlobal('cancelAnimationFrame',()=>{});
+  const {FIRST_KITCHEN}=await import('../src/levels/catalogue');
+  const state=loadLevel(FIRST_KITCHEN,707,[{id:'a',name:'A',seat:1,colour:'seat-1'}]).state;if(!state)throw new Error('Fixture');
+  const view=tabaoRush.publicView(state) as View;
+  const {createScreen}=await import('./screen');
+  const screen=await createScreen({append(){},dataset:{},style:{}} as unknown as HTMLElement,{view,width:1920,height:1080},()=>false);
+  const stage=apps.stages.at(-1)?.children[1] as unknown as {children:{texture:unknown;scale:{x:number};zIndex:number}[]};
+  const background=stage.children.find(n=>n.zIndex===-1);
+  expect(background?.texture).toBe(texture);expect(background?.scale.x).toBe(divisor);
+  const panels=createPanels(new Container(),assets,view.stations.length);panels.update(view,false);
+  expect(panels.stations.every(s=>!s.sprite.visible)).toBe(true);
+  expect(panels.stations.some(s=>s.cue.sprite.visible)).toBe(true);
+  panels.destroy();screen?.destroy();
+});

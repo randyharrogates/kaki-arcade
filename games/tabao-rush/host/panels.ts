@@ -113,6 +113,10 @@ export function createPanels(stage:Container,assets:Assets,stationCount:number){
     for(let ci=0;ci<cards.length;ci++){const card=cards[ci];if(card&&card.sprite.visible&&!card.seen&&!card.exiting){card.exiting=true;card.exitAt=tick;card.fromX=card.sprite.x;card.fromY=card.sprite.y;}}
     for(let i=0;i<stations.length;i++){
       const r=stations[i],station=view.stations[i];if(!r)continue;r.sprite.visible=!!station;if(!station){r.cue.sprite.visible=false;r.note.sprite.visible=false;continue;}
+      // Static fixtures and their plaques already belong to the baked image.
+      const tile=view.level.tiles[station.tile];
+      const stationId=tile?.kind==='station'?tile.stationId:undefined;
+      r.sprite.visible=!(stationId && assets.levelBackgrounds?.[view.level.id]?.bakedBodies.includes(stationId));
       const rejection=station.rejection===r.rejectionRef?r.rejection:station.rejection?rejectionText(station.rejection):'';
       r.rejectionRef=station.rejection;
       if(r.nameLevel!==view.level||r.nameTile!==station.tile||r.nameType!==station.type){

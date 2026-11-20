@@ -32,6 +32,6 @@ export async function preload(detail: 'full' | 'half') {
   }
   if (portraits.size !== 16) throw new Error('Incomplete cook portraits');
   if (!frames.has('head-cap-e') || !frames.has('idle-e-0') || !frames.has('fire-0')) throw new Error('Incomplete Wok Kaki atlas');
-  return { frames, animations, divisor, portraits, manifestDecodedBytes: manifest.rounds['kopitiam-first-shift']?.totals[detail].gpuBytes, destroy() { for (const f of frames.values()) f.texture.destroy(); for (const p of pages) p.destroy(true); } };
+  return { frames, animations, divisor, portraits, levelBackgrounds: manifest.levelBackgrounds, manifestDecodedBytes: manifest.rounds['kopitiam-first-shift']?.totals[detail].gpuBytes, destroy() { for (const f of frames.values()) f.texture.destroy(); for (const p of pages) p.destroy(true); } };
 }
-export type Assets = Awaited<ReturnType<typeof preload>>;
+export type Assets = Omit<Awaited<ReturnType<typeof preload>>, 'levelBackgrounds'> & { levelBackgrounds?: AssetManifest['levelBackgrounds'] };

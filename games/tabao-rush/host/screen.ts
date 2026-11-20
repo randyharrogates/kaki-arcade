@@ -69,6 +69,7 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
   let viewportWidth=-1,viewportHeight=-1;
   let backgroundTexture: Texture | undefined;
   const kitchenTextures = new Map<string, Texture>();
+  const generatedKitchens = new Set<Texture>();
   let stageFrom = 0, stageTo = 0, stageAt = 0;
   const distances=new Float64Array(8),poseStart=new Float64Array(8),poseActions=Array<string>(8).fill('idle');
   const vm=new ViewModel(pool.entries.length);
@@ -93,7 +94,7 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
     ctx.fillStyle = THEMES.console.background.colour; ctx.fillRect(0,0,1920,1080);
     const paints=THEMES.console.background.treatment.paints;for(let y=0;y<1080;y+=89)for(let x=0;x<1920;x+=89){for(let i=0;i<paints.length;i++){ctx.fillStyle=paints[i] ?? THEMES.console.background.colour;ctx.beginPath();ctx.arc(x+89*(i+1)/(paints.length+1),y+89*(i%2?0.62:0.3),5,0,Math.PI*2);ctx.fill();}}
     ctx.fillStyle = theme.panel.ink; ctx.font = `${String(tvType.label)}px ${fontStack.body}`;
-    ctx.fillText('A-06 geometry placeholder · A-05 station placeholders · A-11 step-icon placeholders',55,55);
+    ctx.fillText('A-11 step-icon placeholders',55,55);
     root.style.backgroundImage=`url(${canvas.toDataURL()})`;
     backgroundTexture = Texture.from(canvas); backdrop.texture = backgroundTexture;
   }
@@ -186,6 +187,10 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
     const kitchenTexture = kitchenTextures.get(view.level.id);
     if (!kitchenTexture) throw new Error('Kitchen was not prepared before ready');
     background.texture = kitchenTexture;
+    const baked = assets.levelBackgrounds?.[view.level.id];
+    background.scale.set(baked ? assets.divisor : 1);
+    const packed = baked ? assets.frames.get(baked.set) : undefined;
+    background.position.set(packed?.frame.trim[0] ?? 0, packed?.frame.trim[1] ?? 0);
     for(let i=0;i<view.cooks.length;i++) {
       const cook=view.cooks[i]; if(!cook) continue;
       const direction=DIRECTIONS[cook.facing];
@@ -248,7 +253,16 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
   root.style.height="100%";
   drawBackground();
   for (const level of [TUTORIAL_LEVEL, ROUND_LEVEL, view.level]) {
-    if (!kitchenTextures.has(level.id)) kitchenTextures.set(level.id, drawKitchen(level));
+    if (kitchenTextures.has(level.id)) continue;
+    const baked = assets.levelBackgrounds?.[level.id];
+    if (baked) {
+      const packed = assets.frames.get(baked.set);
+      if (!packed) throw new Error('Baked kitchen frame unavailable');
+      kitchenTextures.set(level.id, packed.texture);
+    } else {
+      const texture = drawKitchen(level);
+      kitchenTextures.set(level.id, texture); generatedKitchens.add(texture);
+    }
   }
   update(initial);
   const uploaded = [...Array.from(assets.frames.values(), packed => packed.texture),...panels.textures,...kitchenTextures.values(),...(backgroundTexture ? [backgroundTexture] : [])];
@@ -260,8 +274,8 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
   frame=requestAnimationFrame(render);
   // PLAT-034: read-only content bounds for the production room chip. No frame work.
   const measureContent = () => wokContentBounds(root, innerWidth, innerHeight, () => rasterContentBounds(stage.children, background,
-    { x: worldX(0), y: worldY(0), width: view.level.width*TILE, height: view.level.height*TILE*DEPTH }));
+    assets.levelBackgrounds?.[view.level.id] ? background.getBounds() : { x: worldX(0)+stage.position.x, y: worldY(0), width: view.level.width*TILE, height: view.level.height*TILE*DEPTH }));
   boundsReady = true;
   currentBounds?.(measureContent);
-  return { update, destroy() { currentBounds?.(null); destroyed=true; cancelAnimationFrame(frame); app.destroy(true,{children:true}); panels.destroy(); picker.destroy(); tutorial.destroy(); kitchenTextures.forEach(texture => { texture.destroy(true); }); backgroundTexture?.destroy(true); assets.destroy(); }, capacity: pool.entries.length };
+  return { update, destroy() { currentBounds?.(null); destroyed=true; cancelAnimationFrame(frame); app.destroy(true,{children:true}); panels.destroy(); picker.destroy(); tutorial.destroy(); generatedKitchens.forEach(texture => { texture.destroy(true); }); backgroundTexture?.destroy(true); assets.destroy(); }, capacity: pool.entries.length };
 }
