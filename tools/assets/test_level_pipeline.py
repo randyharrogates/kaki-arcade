@@ -4,12 +4,19 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import patch
 from PIL import Image
 import pipeline as P
 import level_board as B
 
 
 class LevelPipelineTests(unittest.TestCase):
+    def setUp(self):
+        # Art-only fixtures do not exercise the separately tested music packer.
+        music = patch.object(P, 'pack_music', return_value={})
+        music.start()
+        self.addCleanup(music.stop)
+
     def test_jobs_hash_only_render_inputs(self):
         source = P.ROOT/'assets/src'
         config = P.load_config(source/'pipeline.json')

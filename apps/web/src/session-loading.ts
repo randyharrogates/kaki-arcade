@@ -1,3 +1,4 @@
+import { sharedHostSound } from './host-sound';
 import { readSaved } from './session-storage';
 export { saveSession } from './session-storage';
 import { defaultSettings, settingsSchema, validateSettings } from '@kaki/platform';
@@ -58,9 +59,13 @@ export async function loadSessionAssets(game: LoadedGame, state: unknown): Promi
   const assets = game.assets(state);
   const keep = new Set(assets.map(asset => asset.key));
   for (const key of decodedImages.keys()) if (!keep.has(key)) decodedImages.delete(key);
-  await Promise.all(assets.map(asset => {
-    if (asset.kind !== 'image') throw new Error(`No asset resolver registered for ${asset.kind}`);
-    return loadImage(asset.key);
-  }));
+  // Round pictures (R-13) and round music (A-12) load together before Start; music faults never fail it.
+  await Promise.all([
+    ...assets.map(asset => {
+      if (asset.kind !== 'image') throw new Error(`No asset resolver registered for ${asset.kind}`);
+      return loadImage(asset.key);
+    }),
+    sharedHostSound().preloadMusic(['music-a-kopitiam', ...(game.meta.music ?? [])]),
+  ]);
   await document.fonts.ready;
 }

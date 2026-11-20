@@ -10,6 +10,7 @@ from pathlib import Path
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 from PIL import Image
 import pipeline as P
 import step_icon_sheets as S
@@ -27,6 +28,10 @@ def aligned(mask, size):
 
 class StepIconTests(unittest.TestCase):
     def setUp(self):
+        # Art-only fixtures do not exercise the separately tested music packer.
+        music = patch.object(P, 'pack_music', return_value={})
+        music.start()
+        self.addCleanup(music.stop)
         self.source = P.ROOT/'assets/src'
         self.config = P.load_config(self.source/'pipeline.json')
         self.group = next(g for g in self.config['sets'] if g['id'] == S.SET)

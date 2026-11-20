@@ -2,6 +2,7 @@ import type { GameMeta } from '@kaki/platform';
 
 /** Picker metadata: no simulation or content imports. */
 export const meta: GameMeta = {
+    music: ['music-b-arcade', 'music-c-gamelan'],
     id: 'tabao-rush',
     name: 'Wok Kaki',
     blurb: 'Move together around a Singapore hawker stall.',

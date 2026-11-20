@@ -3,10 +3,19 @@
 export interface SoundNode { connect(node: SoundNode): unknown; disconnect(): void }
 export interface SoundParam {
   value: number;
+  cancelScheduledValues?(time: number): unknown;
+  setValueCurveAtTime?(values: Float32Array, time: number, duration: number): unknown;
   setValueAtTime(value: number, time: number): unknown;
   exponentialRampToValueAtTime(value: number, time: number): unknown;
   setTargetAtTime(value: number, time: number, constant: number): unknown;
 }
+export interface MusicBuffer { readonly duration: number }
+export interface MusicSource extends SoundNode {
+  buffer: MusicBuffer | null; loop: boolean; loopStart?: number; loopEnd?: number;
+  start(time: number): void; stop(time: number): void;
+  addEventListener(type: 'ended', listener: () => void): void;
+}
+export interface MusicContext extends SoundContext { createBufferSource(): MusicSource }
 export interface SoundGain extends SoundNode { gain: SoundParam }
 export interface SoundOscillator extends SoundNode {
   type: string; frequency: { value: number };
@@ -26,6 +35,7 @@ export interface Sound {
   play(cue: SoundCue, channel?: SoundChannel): void;
   setLevel(channel: SoundChannel, level: number): void;
   getLevel(channel: SoundChannel): number;
+  musicOutput?: SoundNode;
 }
 export const SOUND_STORAGE_KEY = 'kaki.sound.levels';
 export function soundLevels(storage?: SoundStorage) {
@@ -59,6 +69,7 @@ export function createSoundEngine(context: SoundContext, storage?: SoundStorage)
   limiter.connect(compensation);
   compensation.connect(master);
   return {
+    musicOutput: outputs.music,
     play(cue, channel = 'effects') {
       cue(context, context.currentTime + 0.02, outputs[channel]);
     },
@@ -92,3 +103,64 @@ export const confirmationTone: SoundCue = (context, time, output) => {
     oscillator.start(time); oscillator.stop(time + decay + 0.02);
   }
 };
+
+/** PLAT-036: decoded, gapless loops through the existing Music bus. */
+export function createMusicPlayer(context: MusicContext, sound: Sound) {
+  const buffers = new Map<string, { buffer: MusicBuffer; end: number }>();
+  let desired: string | undefined;
+  let enabled = false;
+  let paused = false;
+  let current: { id: string; source: MusicSource; gain: SoundGain; started: number } | undefined;
+  const voices = new Set<{ source: MusicSource; gain: SoundGain }>();
+  const duck = context.createGain();
+  if (sound.musicOutput) duck.connect(sound.musicOutput);
+  function envelope(gain: SoundGain, values: Float32Array, time: number, duration: number) {
+    gain.gain.cancelScheduledValues?.(time);
+    if (gain.gain.setValueCurveAtTime) gain.gain.setValueCurveAtTime(values, time, duration);
+    else values.forEach((value, i) => gain.gain.setValueAtTime(value, time + i / (values.length - 1) * duration));
+  }
+  function sync() {
+    if (!enabled || sound.getLevel('music') === 0) {
+      for (const voice of voices) { voice.source.stop(context.currentTime); voice.source.disconnect(); voice.gain.disconnect(); }
+      voices.clear(); current = undefined;
+      return;
+    }
+    const id = desired;
+    if (id === current?.id) return;
+    const buffer = id ? buffers.get(id) : undefined;
+    const now = context.currentTime;
+    // A missing loop is silent; no loading is performed here.
+    const old = current; current = undefined;
+    if (old) {
+      const level = Math.sin(Math.min(1, now - old.started) * Math.PI / 2);
+      envelope(old.gain, Float32Array.from({ length: 65 }, (_, i) => level * Math.cos(i / 64 * Math.PI / 2)), now, 1);
+      old.source.stop(now + 1);
+    }
+    if (!id || !buffer || !sound.musicOutput) return;
+    const source = context.createBufferSource();
+    const gain = context.createGain();
+    source.buffer = buffer.buffer; source.loop = true;
+    source.loopStart = 0; source.loopEnd = buffer.end;
+    source.connect(gain); gain.connect(duck);
+    const voice = { id, source, gain, started: now }; voices.add(voice); current = voice;
+    source.addEventListener('ended', () => { source.disconnect(); gain.disconnect(); voices.delete(voice); });
+    envelope(gain, Float32Array.from({ length: 65 }, (_, i) => Math.sin(i / 64 * Math.PI / 2)), now, 1);
+    source.start(now);
+  }
+  return {
+    supply(id: string, buffer: MusicBuffer, loop: { frames: number; rate: number }) { buffers.set(id, { buffer, end: loop.frames / loop.rate }); sync(); },
+    select(id?: string) { desired = id; sync(); },
+    unlock(value: boolean) { enabled = value; sync(); },
+    levelChanged() { sync(); },
+    pause(value: boolean) { paused = value; duck.gain.setTargetAtTime(value ? 1 / 3 : 1, context.currentTime, 0.02); },
+    state: () => ({ track: current?.id ?? null, requested: desired ?? null, paused, unlocked: enabled }),
+    dispose() { for (const voice of voices) { voice.source.stop(context.currentTime); voice.source.disconnect(); voice.gain.disconnect(); } voices.clear(); current = undefined; duck.disconnect(); },
+  };
+}
+
+/** D-314: the next index belongs to the room snapshot, independently per game. */
+export function rotateMusic(indices: Readonly<Record<string, number>>, game: { id: string; music?: readonly string[] }) {
+  const tracks = game.music ?? [];
+  const index = indices[game.id] ?? 0;
+  return { track: tracks[index % tracks.length], indices: { ...indices, [game.id]: tracks.length ? (index + 1) % tracks.length : 0 } };
+}

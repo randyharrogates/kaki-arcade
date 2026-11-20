@@ -63,6 +63,8 @@ export interface PlayerInfo {
   readonly team?: TeamId;
 }
 export interface GameMeta {
+  /** Original loop ids, rotated once per match by the room shell (D-314). */
+  readonly music?: readonly string[];
   /** Folder-style id, for example `peek-poker`. Lower-case letters, digits and hyphens. */
   readonly id: string;
   /** Shown in the picker (PLAT-020). */

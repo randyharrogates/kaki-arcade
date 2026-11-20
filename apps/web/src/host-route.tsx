@@ -72,6 +72,7 @@ function hasSavedRoom(): boolean {
 export function HostLobby() {
   useEffect(() => { void preloadShellPictures().catch(() => undefined); }, []);
   const audio = useMemo(() => sharedHostSound(), []);
+  useEffect(() => { audio.selectMusic('music-a-kopitiam'); void audio.preloadMusic(['music-a-kopitiam']); return () => { audio.selectMusic(); }; }, [audio]);
   const [view, setView] = useState(() => lobbyView({ room: createRoom(), links: new Map(), code: '', pairing: hasSavedRoom() ? 'restoring' : 'creating', origin: location.origin }));
   const displays = useMemo(sessionDisplayStore, []);
   const [picker, setPicker] = useState(initialPicker(gameMetas));
@@ -203,6 +204,7 @@ export function SessionSurface({ displays, room, picker, lobby, teamSetup, start
   const [size, setSize] = useState({ width: innerWidth, height: innerHeight });
   useEffect(() => displays.subscribe(setSession), [displays]);
   useEffect(() => { const resize = (): void => { setSize({ width: innerWidth, height: innerHeight }); }; window.addEventListener('resize', resize); return () => { window.removeEventListener('resize', resize); }; }, []);
+  useEffect(() => { sharedHostSound().pauseMusic(room.phase === 'paused'); }, [room.phase]);
   const Screen = session?.Screen;
   const [keyboard, setKeyboard] = useState(false);
   useEffect(() => { const used = (): void => { setKeyboard(true); }; window.addEventListener('keydown', used); return () => { window.removeEventListener('keydown', used); }; }, []);

@@ -2,6 +2,9 @@ import { expect, it, vi } from 'vitest';
 import { loadImage, loadSessionAssets } from './session-loading';
 import type { LoadedGame } from './session-adapter';
 
+// Round music (A-12) loads beside the pictures; it has its own tests in host-music.test.ts.
+vi.mock('./host-sound', () => ({ sharedHostSound: () => ({ preloadMusic: () => Promise.resolve() }) }));
+
 it('RZ-020 fetches and decodes once before readiness, and never fetches again after loading', async () => {
   let finish: () => void = () => undefined;
   const decode = vi.fn(() => new Promise<void>(resolve => { finish = resolve; }));
@@ -12,7 +15,7 @@ it('RZ-020 fetches and decodes once before readiness, and never fetches again af
   });
   vi.stubGlobal('document', { fonts: { ready: Promise.resolve() } });
   try {
-    const game = { assets: () => [{ key: '/success.jpg', kind: 'image' }] } as unknown as LoadedGame;
+    const game = { meta: {}, assets: () => [{ key: '/success.jpg', kind: 'image' }] } as unknown as LoadedGame;
     let complete = false;
     const loading = loadSessionAssets(game, {}).then(() => { complete = true; });
     await Promise.resolve(); expect(complete).toBe(false);
@@ -41,7 +44,7 @@ it('RZ-024 retains only the current match images, including an empty next match'
   const decode = vi.fn().mockResolvedValue(undefined);
   vi.stubGlobal('Image', class { src = ''; naturalWidth = 640; naturalHeight = 480; decode = decode; });
   vi.stubGlobal('document', { fonts: { ready: Promise.resolve() } });
-  const game = (keys: string[]) => ({ assets: () => keys.map(key => ({ key, kind: 'image' })) }) as unknown as LoadedGame;
+  const game = (keys: string[]) => ({ meta: {}, assets: () => keys.map(key => ({ key, kind: 'image' })) }) as unknown as LoadedGame;
   try {
     await loadSessionAssets(game(['/old.jpg']), {});
     await loadSessionAssets(game(['/new.jpg']), {});

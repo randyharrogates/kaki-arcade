@@ -557,3 +557,16 @@ band is a render acceptance gate, not a claim that unrendered sources pass.
 full/half WebP costs. Golden splits the 0.60-tile counter front height into a
 cream upper section and jade lower band at 1.618 : 1, without a floor border.
 The board names this split; regenerate it after rendering before visual review.
+
+
+## Original music (PLAT-036, RZ-035, PP-034, TR-063)
+
+Scores live in `assets/src/music/*.json`: tempo, bars, seed, instruments, patterns
+and arrangements are inputs to the deterministic Python synthesiser
+`tools/music/compose.py`. Game metadata supplies round track lists. System ffmpeg
+is required at build time only to encode WebM/Opus and M4A/AAC; browsers load one
+encoding before Start. No runtime ffmpeg or downloaded samples are used.
+
+Run `python3 tools/assets/pipeline.py --music` to render and pack music into an
+existing generated manifest. The writer records hashes, sizes, PCM frames and
+sample rate per encoding; the player loops at frames / rate to exclude padding.

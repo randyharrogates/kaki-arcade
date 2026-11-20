@@ -51,6 +51,10 @@ export function deployBundleSize(output) {
   /** @type {Set<string>} */
   const atlasFiles = new Set();
   /** @type {Set<string>} */
+  const musicFiles = new Set();
+  /** @type {Set<string>} */
+  const menuFiles = new Set();
+  /** @type {Set<string>} */
   const photographFiles = new Set();
   let raw = 0; let gzip = 0;
   for (const file of files) {
@@ -63,6 +67,20 @@ export function deployBundleSize(output) {
     if (/(?:^|\/)manifest-[^/]+\.json$/.test(file)) {
       const parsed = /** @type {unknown} */ (JSON.parse(text));
       if (!parsed || typeof parsed !== 'object' || !('atlases' in parsed) || !Array.isArray(parsed.atlases)) throw new Error('Missing or invalid atlas: ' + file);
+      if ('music' in parsed) {
+        if (!parsed.music || typeof parsed.music !== 'object' || Array.isArray(parsed.music)) throw new Error('Missing or invalid music: ' + file);
+        for (const [track, codecs] of Object.entries(/** @type {Record<string, unknown>} */ (parsed.music))) {
+          if (!codecs || typeof codecs !== 'object' || Array.isArray(codecs) || Object.keys(codecs).sort().join(',') !== 'm4a,webm') throw new Error('Missing or invalid music: ' + file);
+          for (const [codec, detail] of Object.entries(/** @type {Record<string, unknown>} */ (codecs))) {
+            if (!detail || typeof detail !== 'object' || !('file' in detail) || typeof detail.file !== 'string' || !new RegExp(`^[\\w.-]+\\.${codec}$`).test(detail.file)) throw new Error('Missing or invalid music: ' + file);
+            const target = resolve(output, dirname(file), detail.file);
+            const path = relative(resolve(output), target);
+            if (path.startsWith('..') || isAbsolute(path) || !existsSync(target) || !files.includes(path)) throw new Error(`Missing or invalid music: ${file} -> ${detail.file}`);
+            musicFiles.add(path);
+            if (track === 'music-a-kopitiam') menuFiles.add(path);
+          }
+        }
+      }
       for (const atlas of /** @type {unknown[]} */ (parsed.atlases)) {
         if (!atlas || typeof atlas !== 'object' || !('full' in atlas) || !('half' in atlas)) throw new Error('Missing or invalid atlas: ' + file);
         for (const detail of [atlas.full, atlas.half]) {
@@ -90,16 +108,19 @@ export function deployBundleSize(output) {
     if (text.includes('RUDE_WORDS') || quoted.length >= 3) throw new Error(`Server code filter shipped: ${file}`);
     raw += bytes.length; gzip += gzipSync(bytes).length;
   }
-  // PERF-022 covers the shell. Manifest-named atlases are prepared on demand for a round
-  // (PERF-023/024), as are manifest-named Rabakz photos (RZ-020).
+  // PERF-023/024 retain all round codecs and atlases in deployment. PERF-022 covers the shell:
+  // manifest-named atlases, round music and manifest-named Rabakz photos (RZ-020) are prepared on
+  // demand for a round, while one menu-A codec is charged, conservatively at the larger transfer.
   // Unrelated public assets and the manifests still count against the shell budget.
-  const atlasGzip = [...atlasFiles].reduce((sum, file) => sum + gzipSync(readFileSync(resolve(output, file))).length, 0);
+  const roundFiles = new Set([...atlasFiles, ...musicFiles]);
+  const roundGzip = [...roundFiles].reduce((sum, file) => sum + gzipSync(readFileSync(resolve(output, file))).length, 0);
+  const menuGzip = Math.max(0, ...[...menuFiles].map(file => gzipSync(readFileSync(resolve(output, file))).length));
   const photographs = { files: photographFiles.size, raw: 0, gzip: 0 };
   for (const file of photographFiles) {
     const bytes = readFileSync(resolve(output, file));
     photographs.raw += bytes.length; photographs.gzip += gzipSync(bytes).length;
   }
-  return { raw, gzip, shellGzip: gzip - atlasGzip - photographs.gzip, files, photographs };
+  return { raw, gzip, shellGzip: gzip - roundGzip - photographs.gzip + menuGzip, menuGzip, files, photographs };
 }
 /** PERF-020: decimal KB, as transferred. @param {number} gzip */
 export function withinControllerBudget(gzip) { return gzip <= 300_000; }
@@ -168,8 +189,9 @@ export function checkHostBundle() {
   console.log(`PERF-020 controller (shared entry): ${String(controller.raw)} bytes raw, ${String(controller.gzip)} bytes gzip / 300000`);
   if (!withinControllerBudget(controller.gzip)) throw new Error('PERF-020 controller transfer budget exceeded');
   const deployed = deployBundleSize(output);
-  console.log(`Deployment total (including round atlases and photographs): ${String(deployed.raw)} bytes raw, ${String(deployed.gzip)} bytes gzip`);
-  console.log(`PERF-022 deploy shell excluding round atlases and photographs: ${String(deployed.shellGzip)} bytes gzip / 1500000`);
+  console.log(`Deployment total (including round atlases, music and photographs): ${String(deployed.raw)} bytes raw, ${String(deployed.gzip)} bytes gzip`);
+  console.log(`PERF-022 deploy shell (one menu music encoding; round atlases, round music and photographs excluded): ${String(deployed.shellGzip)} bytes gzip / 1500000`);
+  console.log(`PERF-022 shell without music: ${String(deployed.shellGzip - deployed.menuGzip)} bytes gzip`);
   console.log(`Rabakz round photographs (RZ-020, per match): ${String(deployed.photographs.files)} files, ${String(deployed.photographs.raw)} bytes raw, ${String(deployed.photographs.gzip)} gzip`);
   if (!withinHostBudget(deployed.shellGzip)) throw new Error('PERF-022 host transfer budget exceeded');
 }

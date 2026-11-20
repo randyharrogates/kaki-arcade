@@ -1,0 +1,24 @@
+
+COMMAND ['pnpm', 'exec', 'vitest', 'run', 'apps/web/src/host-music.test.ts', '--maxWorkers=2']
+
+ RUN  v4.1.12 /Users/randy/projects/personal/web-apps/kaki-arcade-wt/A-12
+
+
+ Test Files  1 passed (1)
+      Tests  10 passed (10)
+   Start at  16:45:16
+   Duration  667ms (transform 342ms, setup 0ms, import 419ms, tests 123ms, environment 0ms)
+
+
+COMMAND ['python3', '-m', 'unittest', 'discover', '-s', 'tools/assets', '-p', 'test_music.py']
+.....
+----------------------------------------------------------------------
+Ran 5 tests in 0.060s
+
+OK
+
+COMMAND ['pnpm', 'exec', 'tsc', '-b', 'tsconfig.build.json']
+
+COMMAND ['pnpm', 'exec', 'eslint', 'apps/web/src/host-sound.ts', 'apps/web/src/host-music.test.ts', 'tools/music/compose.test.ts', 'uat/slices/A-12-music.mjs', '--max-warnings=0']
+
+COMMAND ['node', '--check', 'uat/slices/A-12-music.mjs']

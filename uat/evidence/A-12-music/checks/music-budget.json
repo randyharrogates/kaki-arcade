@@ -1,0 +1,105 @@
+{
+  "manifestBytes": 464972,
+  "tracks": {
+    "music-a-kopitiam": {
+      "m4a": {
+        "bytes": 433458,
+        "file": "music-a-kopitiam.161ddb797653ddcd.m4a",
+        "sha256": "161ddb797653ddcd121791efb9f25dc9d72f571f6bb83ccf15434e128fceb2fd"
+      },
+      "webm": {
+        "bytes": 486679,
+        "file": "music-a-kopitiam.119ec7781512186b.webm",
+        "sha256": "119ec7781512186bd1efeeefdbab4aaab2b442ec167b905638c1789a48ee393f"
+      }
+    },
+    "music-b-arcade": {
+      "m4a": {
+        "bytes": 427955,
+        "file": "music-b-arcade.058a8c94f91efe4b.m4a",
+        "sha256": "058a8c94f91efe4b0376b1cf42f31abe2a2e58b16b20007162b5a664c310bd0c"
+      },
+      "webm": {
+        "bytes": 488510,
+        "file": "music-b-arcade.10a04c51b27cb60e.webm",
+        "sha256": "10a04c51b27cb60e9091f81a3aadcaeaa5bdf65e517abd6a12dbc9319f75d4e0"
+      }
+    },
+    "music-c-gamelan": {
+      "m4a": {
+        "bytes": 494803,
+        "file": "music-c-gamelan.e424de2c4165ff96.m4a",
+        "sha256": "e424de2c4165ff962bc0eb254ff2200786714406e6b41c0b4c15d78a130b143d"
+      },
+      "webm": {
+        "bytes": 629723,
+        "file": "music-c-gamelan.c9caf4f8c8c05a29.webm",
+        "sha256": "c9caf4f8c8c05a29732fcf06906670505afb088900e90f316ac0d47c8af6f04a"
+      }
+    }
+  },
+  "rounds": {
+    "empty": {
+      "music": [
+        "music-a-kopitiam"
+      ],
+      "full": 486679,
+      "half": 486679,
+      "fullWithManifest": 951651,
+      "halfWithManifest": 951651
+    },
+    "kopitiam-first-shift": {
+      "music": [
+        "music-a-kopitiam",
+        "music-b-arcade",
+        "music-c-gamelan"
+      ],
+      "full": 4248516,
+      "half": 2775702,
+      "fullWithManifest": 4713488,
+      "halfWithManifest": 3240674
+    },
+    "peek-poker": {
+      "music": [
+        "music-a-kopitiam",
+        "music-b-arcade",
+        "music-c-gamelan"
+      ],
+      "full": 2520372,
+      "half": 1840654,
+      "fullWithManifest": 2985344,
+      "halfWithManifest": 2305626
+    },
+    "rabakz": {
+      "music": [
+        "music-a-kopitiam"
+      ],
+      "full": 486679,
+      "half": 486679,
+      "fullWithManifest": 951651,
+      "halfWithManifest": 951651
+    },
+    "tabao-rush": {
+      "music": [
+        "music-a-kopitiam",
+        "music-b-arcade",
+        "music-c-gamelan"
+      ],
+      "full": 4149866,
+      "half": 2733932,
+      "fullWithManifest": 4614838,
+      "halfWithManifest": 3198904
+    },
+    "zi-char-test-kitchen": {
+      "music": [
+        "music-a-kopitiam",
+        "music-b-arcade",
+        "music-c-gamelan"
+      ],
+      "full": 4291038,
+      "half": 2792940,
+      "fullWithManifest": 4756010,
+      "halfWithManifest": 3257912
+    }
+  }
+}

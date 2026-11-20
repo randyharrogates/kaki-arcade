@@ -453,3 +453,41 @@ it('PLAT-034 publishes the exact claim notice for five seconds and never for sam
   f.callbacks.control('return', { v, t: 'hello', name: 'Mei', browserId: 'original-browser-123456' });
   expect(inputs.at(-1)?.rejoinNotice).toBeNull(); host.stop();
 });
+
+it('PLAT-036 / PP-034 rotates only completed starts, menu results and Play again use the real host hand-off', async () => {
+  const f = fixture(); const music = vi.fn(); f.deps.music = music;
+  let finish = () => { /* Replaced by session start. */ };
+  f.deps.session = { start: () => new Promise<void>(resolve => { finish = resolve; }), stop: vi.fn() };
+  const host = f.make(); await host.start();
+  f.callbacks.peer('a', f.peer()); f.callbacks.control('a', { v, t: 'hello', name: 'Fern' });
+  for (const action of ['open', 'next', 'select', 'start'] as const) { f.advance(200); host.leaderInput('a', action); }
+  expect(host.picker.focus).toBe('peek-poker');
+  expect(music).not.toHaveBeenCalledWith('music-b-arcade');
+  finish(); await Promise.resolve();
+  expect(music).toHaveBeenLastCalledWith('music-b-arcade');
+  host.sessionEvent({ type: 'paused', paused: true });
+  host.sessionEvent({ type: 'paused', paused: false });
+  expect(music).toHaveBeenLastCalledWith('music-b-arcade');
+  host.sessionEvent({ type: 'results', results: { mode: 'players', players: [] } });
+  expect(music).toHaveBeenLastCalledWith('music-a-kopitiam');
+  host.playAgain(); finish(); await Promise.resolve();
+  expect(music).toHaveBeenLastCalledWith('music-c-gamelan');
+  host.sessionEvent({ type: 'results', results: { mode: 'players', players: [] } });
+  host.returnToPicker(); expect(music).toHaveBeenLastCalledWith('music-a-kopitiam');
+  host.stop();
+  const saved = JSON.parse(f.values.get(HOST_STORAGE_KEY) ?? '{}') as { musicRotation?: Record<string, number> };
+  expect(saved.musicRotation?.['peek-poker']).toBe(0);
+});
+
+it('PLAT-036 a throwing music player cannot fail Start', async () => {
+  const f = fixture(); const warning = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+  f.deps.music = () => { throw new Error('music scheduling'); };
+  f.deps.session = { start: () => Promise.resolve(), stop: vi.fn() };
+  const host = f.make(); await host.start();
+  f.callbacks.peer('a', f.peer()); f.callbacks.control('a', { v, t: 'hello', name: 'Fern' });
+  for (const action of ['open', 'next', 'select', 'start'] as const) { f.advance(200); host.leaderInput('a', action); }
+  await Promise.resolve(); await Promise.resolve();
+  expect(host.room.phase).toBe('playing');
+  expect(warning).toHaveBeenCalledTimes(1);
+  host.stop(); warning.mockRestore();
+});

@@ -1,0 +1,58 @@
+A-12 round 2b checks — 2026-11-20
+All commands ran sequentially with VITEST_MAX_WORKERS=2 and a 600-second outer limit.
+No browsers, UAT or perf were run.
+
+=== vitest.log ===
+
+ RUN  v4.1.12 /Users/randy/projects/personal/web-apps/kaki-arcade-wt/A-12
+
+
+ Test Files  119 passed (119)
+      Tests  1782 passed | 1 skipped (1783)
+   Start at  10:03:58
+   Duration  133.50s (transform 4.96s, setup 0ms, import 12.88s, tests 190.65s, environment 10ms)
+
+CHECK EXIT 0; 134.43 s
+
+=== music-final.log ===
+
+ RUN  v4.1.12 /Users/randy/projects/personal/web-apps/kaki-arcade-wt/A-12
+
+
+ Test Files  5 passed (5)
+      Tests  51 passed (51)
+   Start at  10:10:46
+   Duration  3.01s (transform 2.66s, setup 0ms, import 3.53s, tests 525ms, environment 1ms)
+
+CHECK EXIT 0; 3.93 s
+
+=== composer.log ===
+...
+----------------------------------------------------------------------
+Ran 3 tests in 28.927s
+
+OK
+CHECK EXIT 0; 29.15 s
+
+=== render-pipeline.log ===
+/Users/randy/projects/personal/web-apps/kaki-arcade-wt/A-12/assets/dist/music/music-a-kopitiam.webm: 486679 bytes; 34.285708 s
+/Users/randy/projects/personal/web-apps/kaki-arcade-wt/A-12/assets/dist/music/music-a-kopitiam.m4a: 433458 bytes; 34.285708 s
+/Users/randy/projects/personal/web-apps/kaki-arcade-wt/A-12/assets/dist/music/music-b-arcade.webm: 488510 bytes; 32.000000 s
+/Users/randy/projects/personal/web-apps/kaki-arcade-wt/A-12/assets/dist/music/music-b-arcade.m4a: 427955 bytes; 32.000000 s
+/Users/randy/projects/personal/web-apps/kaki-arcade-wt/A-12/assets/dist/music/music-c-gamelan.webm: 629723 bytes; 38.400000 s
+/Users/randy/projects/personal/web-apps/kaki-arcade-wt/A-12/assets/dist/music/music-c-gamelan.m4a: 494803 bytes; 38.400000 s
+PERF-023/024 passed: 12 atlases; manifest 464972 bytes
+CHECK EXIT 0; 20.30 s
+
+=== typecheck-final.log ===
+CHECK EXIT 0; 36.26 s
+
+=== eslint-final.log ===
+Files: apps/web/atlas-assets.test.ts, apps/web/atlas-assets.ts, apps/web/src/browser.ts, apps/web/src/game-registry.ts, apps/web/src/host-music.test.ts, apps/web/src/host-route.tsx, apps/web/src/host-sound.ts, apps/web/src/host.test.ts, apps/web/src/host.ts, apps/web/src/music.test.ts, apps/web/src/session-loading.ts, games/peek-poker/src/rules/meta.ts, games/rabakz/src/meta.ts, games/tabao-rush/src/rules/meta.ts, packages/platform/src/game/types.ts, packages/platform/src/music.fixture.ts, packages/platform/src/music.test.ts, packages/platform/src/reconnect/host-store.ts, packages/platform/src/sound.ts, uat/slices/A-12-music.mjs
+CHECK EXIT 0; 5.12 s
+
+=== design-lint.log ===
+$ node tools/lint_design.mjs
+design lint passed: 590 file(s) scanned
+CHECK EXIT 0; 0.24 s
+

@@ -14,6 +14,7 @@ export const ROOM_MAX_AGE_MS = 43200000;
 export const HOST_SNAPSHOT_MAX_AGE_MS = ROOM_MAX_AGE_MS;
 export interface HostCredentials { code: string; hostToken: string }
 export interface HostSnapshotInput {
+  musicRotation?: Readonly<Record<string, number>>;
   credentials: HostCredentials;
   createdAt: number;
   room: RoomState;
@@ -91,7 +92,8 @@ function validResults(value: unknown): boolean {
 export type ValidateSelection = (id: string, settings: JsonValue) => boolean;
 function valid(value: unknown, now: number, selection: ValidateSelection): value is HostSnapshot {
   if (!safeJson(value) || !object(value) || !keys(value, ['version', 'writtenAt', 'createdAt',
-    'credentials', 'room', 'scores', 'results', 'selection']) ||
+    'credentials', 'room', 'scores', 'results', 'selection', ...('musicRotation' in value ? ['musicRotation'] : [])]) ||
+    (value.musicRotation !== undefined && (!object(value.musicRotation) || Object.keys(value.musicRotation).length > 64 || !Object.entries(value.musicRotation).every(([id, n]) => /^[a-z0-9-]+$/.test(id) && natural(n)))) ||
     value.version !== HOST_SNAPSHOT_VERSION || !natural(value.writtenAt) ||
     !natural(value.createdAt) || value.createdAt > value.writtenAt || value.writtenAt > now + 5000 ||
     now - value.writtenAt >= HOST_SNAPSHOT_MAX_AGE_MS ||
@@ -119,6 +121,7 @@ function persistable(input: HostSnapshotInput, now: number): HostSnapshot {
       players: input.room.players.map(p => ({ seat: p.seat, colour: p.colour, name: p.name,
         ...(p.seatKey ? { seatKey: p.seatKey } : {}), ...(p.tokenRotated !== undefined ? { tokenRotated: p.tokenRotated } : {}), ...(p.formerClaimers ? { formerClaimers: p.formerClaimers } : {}), ...(p.browserId ? { browserId: p.browserId } : {}), ...(p.claimedBy ? { claimedBy: p.claimedBy } : {}), seatToken: p.seatToken, deviceId: '', connectionId: '', disconnectedAt: p.disconnectedAt,
         midGameJoin: p.midGameJoin, team: p.team, quality: null })) },
+    ...(input.musicRotation ? { musicRotation: input.musicRotation } : {}),
     scores: input.scores, results, selection };
 }
 export function createHostSnapshotStore(o: {
