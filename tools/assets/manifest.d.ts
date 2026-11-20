@@ -23,7 +23,8 @@ export interface Atlas {
 }
 export interface Totals { full: SizeTotals; half: SizeTotals }
 export interface DataFile { file: string; source: string; bytes: number; sha256: string }
-export interface MusicFile { file: string; bytes: number; sha256: string }
+/** A-12: `frames` and `rate` are the PCM length and sample rate; the player loops 0 → frames / rate. */
+export interface MusicFile { file: string; bytes: number; sha256: string; frames: number; rate: number }
 export interface AssetManifest {
   music?: Record<string, Record<'webm' | 'm4a', MusicFile>>;
   version: 1; alphaMode: 'straight'; mipmaps: false; halfRule: string;
