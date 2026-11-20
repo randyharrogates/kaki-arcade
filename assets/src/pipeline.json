@@ -3787,7 +3787,7 @@
         "tools/blender/kalib.py",
         "tools/blender/card_checks.py",
         "tools/blender/card_tokens.py",
-        "packages/ui/src/themes.ts",
+        "packages/ui/src/card-tokens.ts",
         "assets/src/fonts/dm-sans/DMSans-Bold.ttf"
       ],
       "outputs": [
