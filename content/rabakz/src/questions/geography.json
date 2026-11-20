@@ -3591,6 +3591,506 @@
       "answer": "Madison",
       "difficulty": "hard",
       "region": "general"
+    },
+    {
+      "id": "pic-0031",
+      "prompt": "Which landmark is shown?",
+      "options": [
+        "Eiffel Tower",
+        "Tokyo Tower",
+        "CN Tower",
+        "Space Needle"
+      ],
+      "answer": "Eiffel Tower",
+      "difficulty": "easy",
+      "type": "picture",
+      "region": "general",
+      "source": {
+        "kind": "original",
+        "note": "Original identification question; subject checked against the reviewed Wikimedia Commons photograph."
+      },
+      "picture": {
+        "file": "view-0031.jpg",
+        "alt": "A tall iron lattice tower rises above a city.",
+        "credit": "Getfunky Paris",
+        "licence": "CC BY 2.0",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Eiffel_Tower_and_Pont_Alexandre_III_at_night.jpg"
+      }
+    },
+    {
+      "id": "pic-0032",
+      "prompt": "Which landmark is shown?",
+      "options": [
+        "Taj Mahal",
+        "Hawa Mahal",
+        "Red Fort",
+        "Mysore Palace"
+      ],
+      "answer": "Taj Mahal",
+      "difficulty": "easy",
+      "type": "picture",
+      "region": "general",
+      "source": {
+        "kind": "original",
+        "note": "Original identification question; subject checked against the reviewed Wikimedia Commons photograph."
+      },
+      "picture": {
+        "file": "view-0032.jpg",
+        "alt": "A white domed building stands beyond a reflecting pool.",
+        "credit": "Matthew T Rader",
+        "licence": "CC BY-SA 4.0",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Taj_Mahal_Exterior_with_a_minaret.jpg"
+      }
+    },
+    {
+      "id": "pic-0034",
+      "prompt": "Which landmark is shown?",
+      "options": [
+        "Sydney Opera House",
+        "Royal Albert Hall",
+        "Guggenheim Museum",
+        "Walt Disney Concert Hall"
+      ],
+      "answer": "Sydney Opera House",
+      "difficulty": "easy",
+      "type": "picture",
+      "region": "general",
+      "source": {
+        "kind": "original",
+        "note": "Original identification question; subject checked against the reviewed Wikimedia Commons photograph."
+      },
+      "picture": {
+        "file": "view-0034.jpg",
+        "alt": "White sail-shaped roofs stand beside a harbour.",
+        "credit": "BennyG3255",
+        "licence": "CC BY-SA 4.0",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Exterior_of_Sydney_Opera_House.jpg"
+      }
+    },
+    {
+      "id": "pic-0035",
+      "prompt": "Which landmark is shown?",
+      "options": [
+        "Colosseum",
+        "Pantheon",
+        "Parthenon",
+        "Roman Forum"
+      ],
+      "answer": "Colosseum",
+      "difficulty": "easy",
+      "type": "picture",
+      "region": "general",
+      "source": {
+        "kind": "original",
+        "note": "Original identification question; subject checked against the reviewed Wikimedia Commons photograph."
+      },
+      "picture": {
+        "file": "view-0035.jpg",
+        "alt": "An oval stone arena has several tiers of arches.",
+        "credit": "Ank Kumar",
+        "licence": "CC BY-SA 4.0",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Colosseum_exterior_at_night,_Rome,_Italy_(Ank_Kumar)_11.jpg"
+      }
+    },
+    {
+      "id": "pic-0036",
+      "prompt": "Which landmark is shown?",
+      "options": [
+        "Leaning Tower of Pisa",
+        "Eiffel Tower",
+        "Giralda",
+        "Big Ben"
+      ],
+      "answer": "Leaning Tower of Pisa",
+      "difficulty": "easy",
+      "type": "picture",
+      "region": "general",
+      "source": {
+        "kind": "original",
+        "note": "Original identification question; subject checked against the reviewed Wikimedia Commons photograph."
+      },
+      "picture": {
+        "file": "view-0036.jpg",
+        "alt": "A pale cylindrical bell tower tilts to one side.",
+        "credit": "MHoser",
+        "licence": "CC BY-SA 4.0",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:The_Duomo_and_Tower_of_Pisa_at_sunrise.jpg"
+      }
+    },
+    {
+      "id": "pic-0037",
+      "prompt": "Which landmark is shown?",
+      "options": [
+        "Statue of Liberty",
+        "Christ the Redeemer",
+        "Little Mermaid",
+        "Manneken Pis"
+      ],
+      "answer": "Statue of Liberty",
+      "difficulty": "easy",
+      "type": "picture",
+      "region": "general",
+      "source": {
+        "kind": "original",
+        "note": "Original identification question; subject checked against the reviewed Wikimedia Commons photograph."
+      },
+      "picture": {
+        "file": "view-0037.jpg",
+        "alt": "A green robed figure holds a torch above its head.",
+        "credit": "William Warby",
+        "licence": "CC BY 2.0",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Statue_of_Liberty,_NY.jpg"
+      }
+    },
+    {
+      "id": "pic-0042",
+      "prompt": "Which landmark is shown?",
+      "options": [
+        "Mount Fuji",
+        "Mount Etna",
+        "Kilimanjaro",
+        "Mount Cook"
+      ],
+      "answer": "Mount Fuji",
+      "difficulty": "easy",
+      "type": "picture",
+      "region": "general",
+      "source": {
+        "kind": "original",
+        "note": "Original identification question; subject checked against the reviewed Wikimedia Commons photograph."
+      },
+      "picture": {
+        "file": "view-0042.jpg",
+        "alt": "A snow-capped cone rises above the surrounding landscape.",
+        "credit": "Romain Guy",
+        "licence": "CC0 1.0",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Mount_Fuji_at_sunset,_March_2025.jpg"
+      }
+    },
+    {
+      "id": "pic-0043",
+      "prompt": "Which landmark is shown?",
+      "options": [
+        "Uluru",
+        "Kata Tjuta",
+        "Table Mountain",
+        "Half Dome"
+      ],
+      "answer": "Uluru",
+      "difficulty": "medium",
+      "type": "picture",
+      "region": "general",
+      "source": {
+        "kind": "original",
+        "note": "Original identification question; subject checked against the reviewed Wikimedia Commons photograph."
+      },
+      "picture": {
+        "file": "view-0043.jpg",
+        "alt": "A massive red rock rises from a flat dry plain.",
+        "credit": "Dietmar Rabich",
+        "licence": "CC BY-SA 4.0",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Petermann_Ranges_(AU),_Uluru-Kata_Tjuta_National_Park,_Uluru_--_2019_--_3688.jpg"
+      }
+    },
+    {
+      "id": "pic-0044",
+      "prompt": "Which landmark is shown?",
+      "options": [
+        "Grand Canyon",
+        "Bryce Canyon",
+        "Antelope Canyon",
+        "Kings Canyon"
+      ],
+      "answer": "Grand Canyon",
+      "difficulty": "medium",
+      "type": "picture",
+      "region": "general",
+      "source": {
+        "kind": "original",
+        "note": "Original identification question; subject checked against the reviewed Wikimedia Commons photograph."
+      },
+      "picture": {
+        "file": "view-0044.jpg",
+        "alt": "Deep layered cliffs spread across a vast rocky gorge.",
+        "credit": "Tuxyso",
+        "licence": "CC BY-SA 3.0",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Grand_Canyon_Powell_Point_Evening_Light_02_2013.jpg"
+      }
+    },
+    {
+      "id": "pic-0046",
+      "prompt": "Which landmark is shown?",
+      "options": [
+        "Tower Bridge",
+        "London Bridge",
+        "Brooklyn Bridge",
+        "Golden Gate Bridge"
+      ],
+      "answer": "Tower Bridge",
+      "difficulty": "medium",
+      "type": "picture",
+      "region": "general",
+      "source": {
+        "kind": "original",
+        "note": "Original identification question; subject checked against the reviewed Wikimedia Commons photograph."
+      },
+      "picture": {
+        "file": "view-0046.jpg",
+        "alt": "Two stone towers support a bridge over a river.",
+        "credit": "Diliff",
+        "licence": "CC BY-SA 3.0",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Tower_Bridge_London_Dusk_Feb_2006.jpg"
+      }
+    },
+    {
+      "id": "pic-0047",
+      "prompt": "Which landmark is shown?",
+      "options": [
+        "Golden Gate Bridge",
+        "Brooklyn Bridge",
+        "Tower Bridge",
+        "Sydney Harbour Bridge"
+      ],
+      "answer": "Golden Gate Bridge",
+      "difficulty": "easy",
+      "type": "picture",
+      "region": "general",
+      "source": {
+        "kind": "original",
+        "note": "Original identification question; subject checked against the reviewed Wikimedia Commons photograph."
+      },
+      "picture": {
+        "file": "view-0047.jpg",
+        "alt": "An orange suspension bridge crosses a wide strait.",
+        "credit": "Frank Schulenburg",
+        "licence": "CC BY-SA 4.0",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Golden_Gate_Bridge_as_seen_from_Marshall%E2%80%99s_Beach,_March_2018.jpg"
+      }
+    },
+    {
+      "id": "pic-0048",
+      "prompt": "Which landmark is shown?",
+      "options": [
+        "Christ the Redeemer",
+        "Statue of Liberty",
+        "Little Mermaid",
+        "Great Sphinx"
+      ],
+      "answer": "Christ the Redeemer",
+      "difficulty": "easy",
+      "type": "picture",
+      "region": "general",
+      "source": {
+        "kind": "original",
+        "note": "Original identification question; subject checked against the reviewed Wikimedia Commons photograph."
+      },
+      "picture": {
+        "file": "view-0048.jpg",
+        "alt": "A huge hilltop statue stretches both arms out.",
+        "credit": "Donatas Dabravolskas",
+        "licence": "CC BY-SA 4.0",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Unique_Moment_with_the_Moon_and_Christ_the_Redeemer_3.jpg"
+      }
+    },
+    {
+      "id": "pic-0049",
+      "prompt": "Which landmark is shown?",
+      "options": [
+        "Santorini",
+        "Venice",
+        "Dubrovnik",
+        "Cinque Terre"
+      ],
+      "answer": "Santorini",
+      "difficulty": "medium",
+      "type": "picture",
+      "region": "general",
+      "source": {
+        "kind": "original",
+        "note": "Original identification question; subject checked against the reviewed Wikimedia Commons photograph."
+      },
+      "picture": {
+        "file": "view-0049.jpg",
+        "alt": "White buildings and blue domes overlook the sea.",
+        "credit": "Giles Laurent",
+        "licence": "CC BY-SA 4.0",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:1000_Three_domes_of_Oia_in_Santorini_Photo_by_Giles_Laurent.jpg"
+      }
+    },
+    {
+      "id": "pic-0050",
+      "prompt": "Which landmark is shown?",
+      "options": [
+        "Burj Khalifa",
+        "Taipei 101",
+        "Shanghai Tower",
+        "Petronas Towers"
+      ],
+      "answer": "Burj Khalifa",
+      "difficulty": "easy",
+      "type": "picture",
+      "region": "general",
+      "source": {
+        "kind": "original",
+        "note": "Original identification question; subject checked against the reviewed Wikimedia Commons photograph."
+      },
+      "picture": {
+        "file": "view-0050.jpg",
+        "alt": "A slender stepped skyscraper ends in a tall spire.",
+        "credit": "Sergei Gussev",
+        "licence": "CC BY 2.0",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Burj_Khalifa_Night_View_01.jpg"
+      }
+    },
+    {
+      "id": "pic-0038",
+      "prompt": "Which landmark is shown?",
+      "options": [
+        "Pyramids of Giza",
+        "Machu Picchu",
+        "Petra",
+        "Chichen Itza"
+      ],
+      "answer": "Pyramids of Giza",
+      "difficulty": "easy",
+      "type": "picture",
+      "region": "general",
+      "source": {
+        "kind": "original",
+        "note": "Original identification question; subject checked against the reviewed Wikimedia Commons photograph."
+      },
+      "picture": {
+        "file": "view-0038.jpg",
+        "alt": "Huge triangular stone structures stand in a desert.",
+        "credit": "Morhaf Kamal Aljanee",
+        "licence": "CC BY-SA 3.0",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:The_Giza_Pyramids.jpg"
+      }
+    },
+    {
+      "id": "pic-0040",
+      "prompt": "Which landmark is shown?",
+      "options": [
+        "Petra",
+        "Pompeii",
+        "Ephesus",
+        "Machu Picchu"
+      ],
+      "answer": "Petra",
+      "difficulty": "medium",
+      "type": "picture",
+      "region": "general",
+      "source": {
+        "kind": "original",
+        "note": "Original identification question; subject checked against the reviewed Wikimedia Commons photograph."
+      },
+      "picture": {
+        "file": "view-0040.jpg",
+        "alt": "An ornate facade is carved into a pink cliff.",
+        "credit": "Dosseman",
+        "licence": "CC BY-SA 4.0",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Petra_detail_of_Al_Khazneh_(The_treasury)_1831.jpg"
+      }
+    },
+    {
+      "id": "pic-0033",
+      "prompt": "Which landmark is shown?",
+      "options": [
+        "Great Wall of China",
+        "Hadrian wall",
+        "Berlin Wall",
+        "City walls of York"
+      ],
+      "answer": "Great Wall of China",
+      "difficulty": "easy",
+      "type": "picture",
+      "region": "general",
+      "source": {
+        "kind": "original",
+        "note": "Original identification question; subject checked against the reviewed Wikimedia Commons photograph."
+      },
+      "picture": {
+        "file": "view-0033.jpg",
+        "alt": "A stone wall winds over green mountain ridges.",
+        "credit": "Velatrix",
+        "licence": "CC0 1.0",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Great_Wall_of_China_July_2006.JPG"
+      }
+    },
+    {
+      "id": "pic-0039",
+      "prompt": "Which landmark is shown?",
+      "options": [
+        "Machu Picchu",
+        "Angkor Wat",
+        "Petra",
+        "Acropolis"
+      ],
+      "answer": "Machu Picchu",
+      "difficulty": "medium",
+      "type": "picture",
+      "region": "general",
+      "source": {
+        "kind": "original",
+        "note": "Original identification question; subject checked against the reviewed Wikimedia Commons photograph."
+      },
+      "picture": {
+        "file": "view-0039.jpg",
+        "alt": "Stone terraces and ruins sit high among steep mountains.",
+        "credit": "Diego Delso",
+        "licence": "CC BY-SA 4.0",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Machu_Picchu,_Per%C3%BA,_2015-07-30,_DD_47.JPG"
+      }
+    },
+    {
+      "id": "pic-0041",
+      "prompt": "Which landmark is shown?",
+      "options": [
+        "Angkor Wat",
+        "Borobudur",
+        "Bagan",
+        "Prambanan"
+      ],
+      "answer": "Angkor Wat",
+      "difficulty": "hard",
+      "type": "picture",
+      "region": "general",
+      "source": {
+        "kind": "original",
+        "note": "Original identification question; subject checked against the reviewed Wikimedia Commons photograph."
+      },
+      "picture": {
+        "file": "view-0041.jpg",
+        "alt": "Stone towers rise above a broad temple complex.",
+        "credit": "Jakub Hałun",
+        "licence": "CC BY-SA 4.0",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:20171126_Angkor_Wat_4712_DxO.jpg"
+      }
+    },
+    {
+      "id": "pic-0045",
+      "prompt": "Which landmark is shown?",
+      "options": [
+        "Stonehenge",
+        "Avebury",
+        "Carnac",
+        "Callanish"
+      ],
+      "answer": "Stonehenge",
+      "difficulty": "medium",
+      "type": "picture",
+      "region": "general",
+      "source": {
+        "kind": "original",
+        "note": "Original identification question; subject checked against the reviewed Wikimedia Commons photograph."
+      },
+      "picture": {
+        "file": "view-0045.jpg",
+        "alt": "Large standing stones form a circle on grass.",
+        "credit": "Sumit Surai",
+        "licence": "CC BY-SA 4.0",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Stonehenge_from_the_north.jpg"
+      }
     }
   ]
 }

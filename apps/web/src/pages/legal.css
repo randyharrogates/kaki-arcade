@@ -1,6 +1,6 @@
 /* The same 1920 × 1080 board and uniform scale as the shell. */
-.legal-page { position: absolute; left: 50%; top: 50%; width: var(--ka-tv-width); height: var(--ka-tv-height); transform: translate(-50%, -50%) scale(var(--screen-scale, 1)); padding: var(--ka-space-55); overflow: hidden; font-size: var(--ka-type-34); line-height: var(--ka-line-body); }
-.legal-reading { min-width: 0; height: 100%; padding: var(--ka-space-21); padding-bottom: var(--ka-space-34); text-align: left; }
+.legal-page { position: absolute; left: 50%; top: 50%; width: var(--ka-tv-width); height: var(--ka-tv-height); transform: translate(-50%, -50%) scale(var(--screen-scale, 1)); padding: var(--ka-space-55); overflow-y: auto; font-size: var(--ka-type-34); line-height: var(--ka-line-body); }
+.legal-reading { min-width: 0; min-height: 100%; padding: var(--ka-space-21); padding-bottom: var(--ka-space-34); text-align: left; }
 .legal-reading > a { float: right; }
 .legal-reading > h1 { margin-bottom: var(--ka-space-21); font-size: var(--ka-type-89); }
 .legal-sections { display: grid; grid-template-columns: var(--ka-golden-columns); gap: var(--ka-space-34); }
@@ -18,3 +18,5 @@
   .legal-column { display: contents; }
   .legal-sections h2 { font-size: var(--ka-phone-type-34); }
 }
+
+.legal-sections h2 { overflow-wrap: anywhere; }

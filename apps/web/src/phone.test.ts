@@ -209,6 +209,8 @@ it('C-16 layout mounts the controller decision and session end restores picker (
   const f = fixture(); f.phone.join(CODE, 'Fern'); f.dial.onState('control-open'); f.seat();
   expect(phoneController(f.view)).toBeNull();
   f.dial.onControl({ v: 1, t: 'layout', rev: 0, layout: { revision: 0, controls: [] } });
+  expect(phoneController(f.view)).toBeNull();
+  f.dial.onControl({ v: 1, t: 'room', phase: 'playing', players: 1, leader: true, team: null });
   expect(phoneController(f.view)).toEqual({ seat: 3, name: 'Fern', theme: 'console', link: 'connected' });
   f.dial.onState('closed'); expect(phoneController(f.view)?.link).toBe('reconnecting');
   f.clock.advance(1000); f.dial.onState('control-open'); f.seat();
@@ -219,6 +221,7 @@ it('C-16 layout mounts the controller decision and session end restores picker (
 it('C-16 a late start failure clears a previously delivered controller layout', () => {
   const f = fixture(); f.phone.join(CODE, 'Fern'); f.seat();
   f.dial.onControl({ v: 1, t: 'layout', rev: 0, layout: { revision: 0, controls: [] } });
+  f.dial.onControl({ v: 1, t: 'room', phase: 'playing', players: 1, leader: true, team: null });
   expect(phoneController(f.view)).not.toBeNull();
   f.dial.onControl({ v: 1, t: 'picker-state', revision: 1, screen: 'start', game: null, leaderName: 'Fern', reason: null, failed: true });
   expect(phoneController(f.view)).toBeNull(); f.phone.stop();
@@ -241,8 +244,9 @@ it('PLAT-025 preserves the game layout after teams and sends an answer with wire
   expect(phoneController(f.view)).toBeNull();
   f.dial.onControl({ v: 1, t: 'view', rev: 13, view: null });
   expect(f.view.gameLayout).toEqual(layout);
-  expect(phoneController(f.view)).not.toBeNull();
+  expect(phoneController(f.view)).toBeNull();
   f.dial.onControl({ v: 1, t: 'room', phase: 'playing', players: 1, leader: true, team: null });
+  expect(phoneController(f.view)).not.toBeNull();
   f.phone.controllerInput({ control: 'answer', revision: 4, phase: 'choose', value: '1' });
   expect(f.sent.at(-1)).toEqual({ v: 1, t: 'action', rev: 4, viewRev: 13, data: { control: 'answer', value: '1' } });
   f.phone.stop();

@@ -79,6 +79,7 @@ export function privateView(state: State, id: string): PrivateView | null {
 }
 export function publicView(state: State) {
   const q = question(state);
+  const revealed = ['reveal', 'over', 'scoreboard'].includes(state.phase);
   const baseline = state.phase === 'scoreboard' ? state.scoreboardTotals?.previous : state.scoreboardTotals?.current;
   // Winner snapshots survive a departure and retain the pre-award streak.
   // Publish only the once-per-team award after the reveal, never before it.
@@ -87,7 +88,7 @@ export function publicView(state: State) {
     finalRound: finalRound(state), question: state.phase === 'final' ? null : {
       id: q.id, prompt: q.prompt, options: [...q.options], category: q.category,
       difficulty: q.difficulty, type: q.type, region: q.region,
-      picture: q.picture ? { file: q.picture.file, alt: q.picture.alt, credit: q.picture.credit } : null,
+      picture: q.picture ? { file: q.picture.file, alt: q.picture.alt, ...(revealed ? { credit: q.picture.credit, licence: q.picture.licence } : {}) } : null,
     }, wrong: [...state.wrong],
     correct: state.phase === 'reveal' || state.phase === 'over' || state.phase === 'scoreboard' ? q.correct : null,
     players: state.players.map((player) => ({
