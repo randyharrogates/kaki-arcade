@@ -33,7 +33,10 @@ it('RZ-026 uniformly positions correct answers across real bank questions and se
     for (let offset = 0; offset < questions.length; offset += 10) {
       const chosen = questions.slice(offset, offset + 10);
       if (chosen.length < 10) break;
-      const state = rabakz.init(seed, makePlayers(1, false), DEFAULT_SETTINGS, {
+      // Each window gets its own seed. With one seed per pass, every window under a seed got the same
+      // ten shuffles, so 40 passes held only 400 independent permutations and the 24% floor sat inside
+      // their noise (R-13, 2026-11-20: 23.93% on a fair shuffle). The threshold is unchanged.
+      const state = rabakz.init(seed * 100_000 + offset, makePlayers(1, false), DEFAULT_SETTINGS, {
         data: { [QUESTION_DATA]: questionData(chosen) }, saved: null, teams: false,
       });
       for (const q of state.questions) {

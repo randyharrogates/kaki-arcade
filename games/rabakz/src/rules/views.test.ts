@@ -348,3 +348,14 @@ describe.each(['scoreboard', 'over'] as const)('RZ-016 / PLAT-022 %s score revis
     expect(changed?.revision).not.toBe(view?.revision);
   });
 });
+
+it('RZ-002 withholds attribution until the answer reveal', () => {
+  const state = twin({ ...options, players: 1 }).match.state;
+  const questions = state.questions.map(q => ({ ...q, type: 'picture' as const, picture: {
+    file: 'view.jpg', alt: 'A tower', credit: 'Getfunky Paris', licence: 'CC BY 4.0', sourceUrl: 'https://example.org', bytes: 100,
+  } }));
+  expect(rabakz.publicView({ ...state, questions }).question?.picture).toEqual({ file: 'view.jpg', alt: 'A tower' });
+  for (const phase of ['reveal', 'scoreboard', 'over'] as const) {
+    expect(rabakz.publicView({ ...state, questions, phase }).question?.picture).toMatchObject({ credit: 'Getfunky Paris', licence: 'CC BY 4.0' });
+  }
+});

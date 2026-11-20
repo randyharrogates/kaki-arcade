@@ -1,0 +1,17 @@
+
+/Users/randy/projects/personal/web-apps/kaki-arcade-wt/T-17/games/tabao-rush/dev/console-perf.ts
+  18:11  error  Unexpected aliasing of 'this' to local variable  @typescript-eslint/no-this-alias
+
+/Users/randy/projects/personal/web-apps/kaki-arcade-wt/T-17/games/tabao-rush/host/console-perf.test.ts
+   7:22  error  A method that is not declared with `this: void` may cause unintentional scoping of `this` when separated from its object.
+Consider using an arrow function or explicitly `.bind()`ing the method to avoid calling the method with an unintended `this` value. 
+If a function does not access `this`, it can be annotated with `this: void`  @typescript-eslint/unbound-method
+  12:10  error  '_data' is defined but never used                                                                                                                                                                                                                                                                                                           @typescript-eslint/no-unused-vars
+
+/Users/randy/projects/personal/web-apps/kaki-arcade-wt/T-17/uat/slices/T-17-one-level.mjs
+  73:96   error  Invalid type "number" of template literal expression  @typescript-eslint/restrict-template-expressions
+  73:140  error  Invalid type "number" of template literal expression  @typescript-eslint/restrict-template-expressions
+  79:93   error  Invalid type "number" of template literal expression  @typescript-eslint/restrict-template-expressions
+
+✖ 6 problems (6 errors, 0 warnings)
+

@@ -94,8 +94,19 @@ it('DATA-004 RZ-021 footer links render both pages without horizontal scrolling'
               return { clearance: (el.getBoundingClientRect().bottom - Math.max(...bottoms)) / scale, required: parseFloat(getComputedStyle(el).getPropertyValue('--ka-space-34')) };
             });
             expect(fit.clearance, `${name} ${String(viewport.width)}: ${JSON.stringify(fit)}`).toBeGreaterThanOrEqual(fit.required);
-            expect(await page.locator('.legal-page').evaluate(el => el.scrollHeight <= el.clientHeight)).toBe(true);
-            expect(await page.locator('.legal-reading').evaluate(el => el.getBoundingClientRect().bottom <= innerHeight)).toBe(true);
+            if (name === 'Privacy') {
+              expect(await page.locator('.legal-page').evaluate(el => el.scrollHeight <= el.clientHeight)).toBe(true);
+              expect(await page.locator('.legal-reading').evaluate(el => el.getBoundingClientRect().bottom <= innerHeight)).toBe(true);
+            } else {
+              // RZ-021: all 74 photographs remain readable beyond the first TV screen.
+              expect(await page.locator('.legal-page').evaluate(el => el.scrollHeight > el.clientHeight)).toBe(true);
+              const lastCredit = page.getByRole('link', { name: 'Source photograph', exact: true }).last();
+              await lastCredit.scrollIntoViewIfNeeded();
+              expect(await lastCredit.evaluate(el => {
+                const rect = el.getBoundingClientRect();
+                return rect.top >= 0 && rect.bottom <= innerHeight;
+              })).toBe(true);
+            }
           }
           if (viewport.width < 1000) {
             const backLink = await page.getByRole('link', { name: 'Back to Kaki Arcade' }).evaluate(el => {

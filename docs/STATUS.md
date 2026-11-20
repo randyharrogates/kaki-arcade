@@ -106,6 +106,7 @@ bullet per feature; the detail is in `docs/slices/`, `CHANGELOG.md` and `DECISIO
   team place in teams (R-02, R-17, R-19; D-221, D-222, D-235, D-312).
 - Scoreboard and final podium: one step per place, ties together, team columns with totals in
   teams, "No team" for a teamless late player (R-05, R-20; D-221, D-233, D-295).
+- Picture questions: 74 credited photographs; at least two fresh pictures a match when the filters allow, never first; credits shown from the reveal (R-13; D-320). Merged, UAT pending (D-318).
 - Teams during play: a Red team or Blue team chip in every phone header; on the TV each team keeps its half of the footer (1.618 : 1 when unequal) with colour bars, the team total and each player's points; long names end in "…" (R-15; D-216, D-283). Merged, UAT pending (D-318).
 - Setup: Questions 10/30/50, Categories with Mixed, Difficulty, Teams; too few questions is
   refused with the count and a fix (R-04; D-174).
@@ -162,11 +163,11 @@ bullet per feature; the detail is in `docs/slices/`, `CHANGELOG.md` and `DECISIO
 
 ## Does not exist yet
 
-- Rabakz picture questions (R-13); music playback, styles chosen (A-12; D-314); tilt, shake and swipe
+- Music playback, styles chosen (A-12; D-314); tilt, shake and swipe
   (rest of CTRL-003).
 - The wok shake (T-08b)
   (ring contrast, step-row offset, larger leader hint).
-- Wok Kaki: the TV still draws a placeholder floor (T-17), T-07's placeholder cues instead of the
+- Wok Kaki: level 1 is the real round (T-17, merged, UAT pending), but the TV still draws the generated placeholder kitchen, not the baked background (D-323), T-07's placeholder cues instead of the
   A-05 sprite and step words instead of the A-11 icons; real levels, twists and layouts fair at
   eight cooks (T-11); the other six levels and the arenas (A-06b).
 - No real game has a benchmark scene, so Auto means Full (until T-17); no settings screen for Full
@@ -201,7 +202,7 @@ emulated browser.
 - **PERF-010 input (50 ms p95):** 32.2 ms at 8 phones, every press shown on the next frame
   (P-13, development build, Chromium).
 - **PERF-020 controller start-up (2,000 ms):** 174.4 ms (R-19, production build, headless
-  Chromium slowed 4x). Controller page 73,837 B gzip of 300,000 B (K-08).
+  Chromium slowed 4x). Controller page about 165 KB gzip of 300,000 B (165,356 B at T-19's check, 2026-11-20).
 - **PERF-040 game step (3.34 ms):** not assessed, run under contention (load about 20 on 8 cores):
   p99 Ali Bomb 0.0031, Rabakz 0.0048, Wok Kaki 0.0406 ms (F-10).
 - **Transfer and decoded size:** deploy shell 684,398 B gzip of 1,500,000 (X-10); Wok Kaki

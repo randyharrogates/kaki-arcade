@@ -380,7 +380,7 @@ it('TR-007 TR-008 TR-010 TR-030 station work passes unmodified conformance kit a
           ? [-1, 0] : context.players.length === 8 && p.seat === 7 && context.step === 201 ? [0, -1] : [0, 0],
       }])) };
     },
-  })), { sources: readSources(fs, new URL('.', import.meta.url).pathname) });
+  })), { sources: readSources(fs, new URL('..', import.meta.url).pathname) });
   if (process.env.T03_EVIDENCE === '1') {
     const root = new URL('../../../../uat/evidence/T-03-tabao-stations/', import.meta.url);
     fs.writeFileSync(new URL('conformance.txt', root), formatReport(report));

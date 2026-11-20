@@ -102,7 +102,7 @@ it('TR-006 two kitchens assign cooks before order scaling', () => {
 it.each(LEVELS.flatMap(level => [1, 8].map(count => ({ level, count }))))('TR-050 TR-057 $level.id short round at $count cooks: serve, return, expiry and reload', ({ level, count }) => {
   const start = performance.now();
   const loaded = loadLevel(level, 9, players.slice(0, count)).state;
-  const recipe = RECIPES.find(r => r.id === 'kopi-teh');
+  const recipe = RECIPES.find(r => r.id === 'chicken-rice');
   if (!loaded || !recipe) throw new Error('Missing fixture');
   const serving = Object.values(loaded.stations ?? {}).find(s => s.type === 'serving');
   const returns = Object.values(loaded.stations ?? {}).find(s => s.type === 'return-counter');
@@ -114,8 +114,9 @@ it.each(LEVELS.flatMap(level => [1, 8].map(count => ({ level, count }))))('TR-05
   let next = tabaoRush.step(state, createTick({ frames: new Map([['p0', { held: mask, pressed: mask, released: 0, axes: [0, 0, 0, 0], age: 0, seq: 0 }]]) }), STEP_MS);
   expect(next.serviceEvents?.some(e => e.type === 'served')).toBe(true);
   expect(next.kitchens?.[0]?.score).toBeGreaterThan(0);
-  // Guarantee a 40-second order is open immediately after service.
+  // Give the open chicken-rice order 40 seconds remaining so it expires in this short round.
   next = withOrder(next, recipe.id);
+  next = { ...next, kitchens: (next.kitchens ?? []).map(k => ({ ...k, orders: k.orders.map(o => ({ ...o, remaining: 2400 })) })) };
   let replay = JSON.parse(JSON.stringify(next)) as typeof next;
   const tick = createTick();
   for (let i = 1; i < 3000; i++) {

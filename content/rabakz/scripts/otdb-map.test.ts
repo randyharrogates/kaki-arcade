@@ -728,7 +728,7 @@ describe('the imported questions in this package', () => {
   });
 
   it('are credited in the index with the licence and the share-alike notice (RZ-021)', () => {
-    expect(index?.credits).toEqual([
+    expect(index?.credits.filter((credit) => credit.dataset === OTDB_SOURCE.dataset)).toEqual([
       {
         dataset: OTDB_SOURCE.dataset,
         licence: OTDB_SOURCE.licence,

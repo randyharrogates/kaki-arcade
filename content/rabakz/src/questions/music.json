@@ -3369,6 +3369,231 @@
       "answer": "2 Chainz",
       "difficulty": "easy",
       "region": "general"
+    },
+    {
+      "id": "pic-0069",
+      "prompt": "Which musical instrument is shown?",
+      "options": [
+        "Trombone",
+        "Trumpet",
+        "French horn",
+        "Tuba"
+      ],
+      "answer": "Trombone",
+      "difficulty": "easy",
+      "type": "picture",
+      "region": "general",
+      "source": {
+        "kind": "original",
+        "note": "Original identification question; subject checked against the reviewed Wikimedia Commons photograph."
+      },
+      "picture": {
+        "file": "view-0069.jpg",
+        "alt": "A brass instrument has a long sliding tube.",
+        "credit": "Jonathanischoice",
+        "licence": "CC BY 4.0",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:WANZ_Instrument_2024-09_IMG_7780_Rath_R9D_bass_trombone_(crop).jpg"
+      }
+    },
+    {
+      "id": "pic-0071",
+      "prompt": "Which musical instrument is shown?",
+      "options": [
+        "Saxophone",
+        "Clarinet",
+        "Oboe",
+        "Bassoon"
+      ],
+      "answer": "Saxophone",
+      "difficulty": "easy",
+      "type": "picture",
+      "region": "general",
+      "source": {
+        "kind": "original",
+        "note": "Original identification question; subject checked against the reviewed Wikimedia Commons photograph."
+      },
+      "picture": {
+        "file": "view-0071.jpg",
+        "alt": "A curved metal wind instrument has many keys.",
+        "credit": "TR001",
+        "licence": "CC BY-SA 3.0",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Yamaha_YAS-25_Alto_Saxophone_20080502.jpg"
+      }
+    },
+    {
+      "id": "pic-0075",
+      "prompt": "Which musical instrument is shown?",
+      "options": [
+        "Guzheng",
+        "Pipa",
+        "Erhu",
+        "Ruan"
+      ],
+      "answer": "Guzheng",
+      "difficulty": "hard",
+      "type": "picture",
+      "region": "general",
+      "source": {
+        "kind": "original",
+        "note": "Original identification question; subject checked against the reviewed Wikimedia Commons photograph."
+      },
+      "picture": {
+        "file": "view-0075.jpg",
+        "alt": "A long wooden instrument has many strings and movable bridges.",
+        "credit": "Glenn Francis",
+        "licence": "CC BY-SA 4.0",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Guzheng_2020_by_Glenn_Francis.jpg"
+      }
+    },
+    {
+      "id": "pic-0073",
+      "prompt": "Which musical instrument is shown?",
+      "options": [
+        "Bagpipes",
+        "Panpipes",
+        "Recorder",
+        "Shawm"
+      ],
+      "answer": "Bagpipes",
+      "difficulty": "easy",
+      "type": "picture",
+      "region": "general",
+      "source": {
+        "kind": "original",
+        "note": "Original identification question; subject checked against the reviewed Wikimedia Commons photograph."
+      },
+      "picture": {
+        "file": "view-0073.jpg",
+        "alt": "Several pipes connect to a fabric-covered air bag.",
+        "credit": "William Murphy",
+        "licence": "CC BY-SA 2.0",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Bagpipers_In_Dublin_(Men_And_Women_In_Kilts).jpg"
+      }
+    },
+    {
+      "id": "pic-0074",
+      "prompt": "Which musical instrument is shown?",
+      "options": [
+        "Tabla",
+        "Bongos",
+        "Congas",
+        "Timpani"
+      ],
+      "answer": "Tabla",
+      "difficulty": "medium",
+      "type": "picture",
+      "region": "general",
+      "source": {
+        "kind": "original",
+        "note": "Original identification question; subject checked against the reviewed Wikimedia Commons photograph."
+      },
+      "picture": {
+        "file": "view-0074.jpg",
+        "alt": "Two small hand drums have dark circular centres.",
+        "credit": "Naveed.yzi",
+        "licence": "CC BY-SA 4.0",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Tabla,_musical_instrument..JPG"
+      }
+    },
+    {
+      "id": "pic-0066",
+      "prompt": "Which musical instrument is shown?",
+      "options": [
+        "Violin",
+        "Mandolin",
+        "Cello",
+        "Double bass"
+      ],
+      "answer": "Violin",
+      "difficulty": "easy",
+      "type": "picture",
+      "region": "general",
+      "source": {
+        "kind": "original",
+        "note": "Original identification question; subject checked against the reviewed Wikimedia Commons photograph."
+      },
+      "picture": {
+        "file": "view-0066.jpg",
+        "alt": "A small bowed wooden instrument has four strings.",
+        "credit": "Unknown author; released by Smithsonian",
+        "licence": "CC0 1.0",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Ginger_Smock%27s_violin,_at_the_Smithsonian.jpg"
+      }
+    },
+    {
+      "id": "pic-0068",
+      "prompt": "Which musical instrument is shown?",
+      "options": [
+        "Trumpet",
+        "Trombone",
+        "French horn",
+        "Tuba"
+      ],
+      "answer": "Trumpet",
+      "difficulty": "easy",
+      "type": "picture",
+      "region": "general",
+      "source": {
+        "kind": "original",
+        "note": "Original identification question; subject checked against the reviewed Wikimedia Commons photograph."
+      },
+      "picture": {
+        "file": "view-0068.jpg",
+        "alt": "A compact brass instrument has three valves and a flared bell.",
+        "credit": "Yamaha Corporation",
+        "licence": "CC BY-SA 4.0",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Yamaha_Trumpet_YTR-8335LA_crop.jpg"
+      }
+    },
+    {
+      "id": "pic-0070",
+      "prompt": "Which musical instrument is shown?",
+      "options": [
+        "Accordion",
+        "Concertina",
+        "Harmonica",
+        "Melodica"
+      ],
+      "answer": "Accordion",
+      "difficulty": "medium",
+      "type": "picture",
+      "region": "general",
+      "source": {
+        "kind": "original",
+        "note": "Original identification question; subject checked against the reviewed Wikimedia Commons photograph."
+      },
+      "picture": {
+        "file": "view-0070.jpg",
+        "alt": "A keyboard and buttons sit on either side of folded bellows.",
+        "credit": "Uberprutser",
+        "licence": "CC BY-SA 3.0",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Charron_Freres_Accordion.jpg"
+      }
+    },
+    {
+      "id": "pic-0072",
+      "prompt": "Which musical instrument is shown?",
+      "options": [
+        "Grand piano",
+        "Harpsichord",
+        "Upright piano",
+        "Celesta"
+      ],
+      "answer": "Grand piano",
+      "difficulty": "medium",
+      "type": "picture",
+      "region": "general",
+      "source": {
+        "kind": "original",
+        "note": "Original identification question; subject checked against the reviewed Wikimedia Commons photograph."
+      },
+      "picture": {
+        "file": "view-0072.png",
+        "alt": "A large keyboard instrument has a raised horizontal lid.",
+        "credit": "Photo: © Copyright Steinway & Sons",
+        "licence": "CC BY-SA 3.0",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Steinway_%26_Sons_concert_grand_piano,_model_D-274,_manufactured_at_Steinway%27s_factory_in_Hamburg,_Germany.png"
+      }
     }
   ]
 }

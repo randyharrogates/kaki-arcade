@@ -238,7 +238,7 @@ describe('TR-001 TR-004 TR-005 TR-006 complete rounds', { timeout: 120000 }, () 
         counts.set(count, seen);
         const player = context.players[0];
         return player ? { pads: { [player.id]: driver.pads[context.step] ?? { stick: [0, 0], buttons: [] } } } : {};
-      } })), { sources: readSources(fs, new URL('.', import.meta.url).pathname) });
+      } })), { sources: readSources(fs, new URL('..', import.meta.url).pathname) });
     save('conformance.txt', formatReport(report));
     expect(report.ok, formatReport(report)).toBe(true);
     for (const count of [1, 8]) { expect(counts.get(count)?.served).toBeGreaterThan(0); expect(counts.get(count)?.expired).toBeGreaterThan(0); }

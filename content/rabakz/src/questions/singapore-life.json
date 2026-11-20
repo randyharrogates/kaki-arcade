@@ -919,6 +919,131 @@
         "kind": "original",
         "note": "The Central Provident Fund, set up in 1955, is the compulsory savings scheme. Check: NLB Singapore Infopedia, 'Central Provident Fund'."
       }
+    },
+    {
+      "id": "pic-0026",
+      "prompt": "Which object or place is shown?",
+      "options": [
+        "HDB flats",
+        "Shophouses",
+        "Black and white houses",
+        "Warehouse units"
+      ],
+      "answer": "HDB flats",
+      "difficulty": "easy",
+      "type": "picture",
+      "region": "singapore",
+      "source": {
+        "kind": "original",
+        "note": "Original identification question; subject checked against the reviewed Wikimedia Commons photograph."
+      },
+      "picture": {
+        "file": "view-0026.jpg",
+        "alt": "Tall residential blocks have repeated rows of windows.",
+        "credit": "ProjectManhattan",
+        "licence": "CC BY-SA 3.0",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Maisonette_HDB_flats_in_Singapore_-_20140131.jpg"
+      }
+    },
+    {
+      "id": "pic-0027",
+      "prompt": "Which object or place is shown?",
+      "options": [
+        "Shophouses",
+        "HDB flats",
+        "Office towers",
+        "Factory units"
+      ],
+      "answer": "Shophouses",
+      "difficulty": "easy",
+      "type": "picture",
+      "region": "singapore",
+      "source": {
+        "kind": "original",
+        "note": "Original identification question; subject checked against the reviewed Wikimedia Commons photograph."
+      },
+      "picture": {
+        "file": "view-0027.jpg",
+        "alt": "Narrow colourful buildings have decorated upper floors.",
+        "credit": "Basile Morin",
+        "licence": "CC BY-SA 4.0",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Colorful_shophouses_in_Koon_Seng_Road,_Singapore.jpg"
+      }
+    },
+    {
+      "id": "pic-0028",
+      "prompt": "Which object or place is shown?",
+      "options": [
+        "Trishaw",
+        "Rickshaw",
+        "Bicycle",
+        "Motor scooter"
+      ],
+      "answer": "Trishaw",
+      "difficulty": "medium",
+      "type": "picture",
+      "region": "singapore",
+      "source": {
+        "kind": "original",
+        "note": "Original identification question; subject checked against the reviewed Wikimedia Commons photograph."
+      },
+      "picture": {
+        "file": "view-0028.jpg",
+        "alt": "A three-wheeled cycle has a passenger seat.",
+        "credit": "Terence Ong",
+        "licence": "CC BY 2.5",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Trishaws_in_downtown_Singapore_-_20060529.jpg"
+      }
+    },
+    {
+      "id": "pic-0030",
+      "prompt": "Which object or place is shown?",
+      "options": [
+        "Void deck",
+        "Roof terrace",
+        "Bus interchange",
+        "Hawker centre"
+      ],
+      "answer": "Void deck",
+      "difficulty": "medium",
+      "type": "picture",
+      "region": "singapore",
+      "source": {
+        "kind": "original",
+        "note": "Original identification question; subject checked against the reviewed Wikimedia Commons photograph."
+      },
+      "picture": {
+        "file": "view-0030.jpg",
+        "alt": "An open ground floor has concrete columns and seating.",
+        "credit": "Yuqiao",
+        "licence": "CC BY 4.0",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:HDB_Void_Deck_at_497_Tampines_St_45,_Singapore_1.jpg"
+      }
+    },
+    {
+      "id": "pic-0076",
+      "prompt": "Which feature of Singapore life is shown?",
+      "options": [
+        "Drainage canal",
+        "Reservoir",
+        "Swimming pool",
+        "Marina"
+      ],
+      "answer": "Drainage canal",
+      "difficulty": "easy",
+      "type": "picture",
+      "region": "singapore",
+      "source": {
+        "kind": "original",
+        "note": "Original identification question; subject checked against the reviewed Wikimedia Commons photograph."
+      },
+      "picture": {
+        "file": "view-0076.jpg",
+        "alt": "A concrete water channel runs beside a path.",
+        "credit": "Terence",
+        "licence": "CC BY 2.5",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Alexandra_Canal,_Singapore.JPG"
+      }
     }
   ]
 }

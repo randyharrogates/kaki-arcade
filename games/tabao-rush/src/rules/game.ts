@@ -7,7 +7,7 @@ import { createRng } from '@kaki/sim-core';
 import { secondsToSteps } from '@kaki/platform';
 import type { ControllerLayout, GameModule, PlayerInfo } from '@kaki/platform';
 import { prepareStations, advanceStations, stationViews } from './stations';
-import { TEST_LEVEL } from './level';
+import { ROUND_LEVEL } from '../levels/round';
 import { dropLeaving, floorPickup, interactItems, landItems, actionPreview } from './items';
 import { moveCooks } from './movement';
 import { inventory, items, participant, SOFT_SEPARATION } from './state';
@@ -15,9 +15,9 @@ import type { Cook, TabaoState } from './state';
 import { targetTile } from './target';
 
 export const ROUND_STEPS = secondsToSteps(210);
-/** Level data may override the default before the first step; the endpoint then stays fixed. */
+/** At tick zero, level duration replaces only the default endpoint; custom endTick wins. */
 function endTick(state: TabaoState): number {
-  if (state.tick !== 0 || state.level.roundSeconds === undefined) return state.endTick;
+  if (state.tick !== 0 || state.level.roundSeconds === undefined || state.endTick !== ROUND_STEPS) return state.endTick;
   const steps = secondsToSteps(state.level.roundSeconds);
   if (!Number.isSafeInteger(steps) || steps < 1) throw new Error('Round length must be positive');
   return steps;
@@ -64,7 +64,7 @@ export const tabaoRush: GameModule<TabaoState> = {
       inventory: inventory(),
       nextItemId: 0,
       rng: createRng(seed),
-      level: TEST_LEVEL,
+      level: ROUND_LEVEL,
       players: [],
       cooks: [],
       tick: 0,
