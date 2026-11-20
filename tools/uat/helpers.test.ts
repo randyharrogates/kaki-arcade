@@ -160,3 +160,24 @@ it('polls animations from Node and stops polling after timeout on a paused page 
   expect(page.evaluate).toHaveBeenCalledTimes(calls);
   expect(clock.runFor).not.toHaveBeenCalled();
 });
+
+it('reports already-pressed Ready with zero presses after checking stability (NFR-TEST)', async () => {
+  const { h } = fixture(); const { phone, button } = toggle();
+  button.getAttribute.mockResolvedValue('true');
+  vi.spyOn(h, 'assertSize').mockResolvedValue();
+  const stable = vi.spyOn(h, 'confirmStable');
+  await h.step('already Ready', () => h.pressUntilPressed(phone, button as unknown as Locator));
+  expect(button.click).not.toHaveBeenCalled(); expect(stable).toHaveBeenCalledTimes(1);
+  const { reportSkeleton } = await import('./core.js');
+  expect(reportSkeleton('F-11', [], { command: '', commit: '', viewports: [], joins: [], errors: [], steps: h.steps })).toContain('presses: 0 — no press needed, already in state');
+});
+
+it.each(['holding', 'ended'])('reports T-10 cross already in state via %s with zero presses (NFR-TEST)', async path => {
+  const { reportSkeleton } = await import('./core.js');
+  const { crossUntil } = await import('../../uat/slices/T-10-tutorial.mjs');
+  const { h } = fixture(); vi.spyOn(h, 'assertSize').mockResolvedValue();
+  vi.mocked(h.host.evaluate).mockResolvedValue({ items: path === 'holding' ? [{ place: { kind: 'held', cook: 'seat-1' } }] : [] });
+  // Any attempted press would fail: this fake page has no mouse or button locator.
+  await h.step('already cross', () => crossUntil(h, h.host, 'seat-1', true, 'pickup', () => Promise.resolve(path === 'ended')));
+  expect(reportSkeleton('F-11', [], { command: '', commit: '', viewports: [], joins: [], errors: [], steps: h.steps })).toContain('cross presses: 0 — no press needed, already in state');
+});

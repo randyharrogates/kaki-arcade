@@ -270,20 +270,24 @@ it.each([
 
 it('records host console and all pairing requests on room creation failure (NFR-TEST)', async () => {
   const folder = await mkdtemp(join(tmpdir(), 'kaki-room-failure-'));
-  const waitFor = vi.fn(() => Promise.reject(new Error('room code timeout')));
+  vi.useFakeTimers();
+  const waitFor = vi.fn(() => new Promise((_, reject) => { setTimeout(() => { reject(new Error('room code timeout')); }, 45000); }));
+  const socket = Object.assign(new EventEmitter(), { url: () => 'ws://localhost:4921/rooms/host' });
   class Host extends EventEmitter {
     evaluate() { return Promise.resolve(); }
     setDefaultTimeout() { /* Fake page. */ }
     setDefaultNavigationTimeout() { /* Fake page. */ }
     getByLabel() { return { waitFor }; }
     goto() {
+      this.emit('websocket', socket);
+      socket.emit('socketerror', 'socket frame failed'); socket.emit('close');
       this.emit('console', { type: () => 'log', text: () => 'Creating your room', location: () => ({ url: 'http://localhost/host' }) });
       for (const status of [201, null]) {
         const request = { url: () => 'http://localhost:4921/rooms', timing: () => ({ startTime: 123, responseEnd: status ? 40 : -1 }), failure: () => status ? null : { errorText: 'connection reset' } };
         this.emit('request', request);
         if (status) this.emit('response', { request: () => request, status: () => status });
       }
-      return Promise.resolve();
+      return new Promise<void>(resolve => { setTimeout(resolve, 29000); });
     }
   }
   const host = new Host();
@@ -293,15 +297,65 @@ it('records host console and all pairing requests on room creation failure (NFR-
     const h = new Harness(browser, 'http://localhost', folder, 'F-11', 1, network);
     h.signalOrigin = 'http://localhost:4921'; await h.init();
     vi.spyOn(h, 'failureShots').mockResolvedValue();
-    await expect(h.createRoom()).rejects.toThrow('room code timeout');
+    const failed = expect(h.createRoom()).rejects.toThrow('room code timeout');
+    await vi.advanceTimersByTimeAsync(74000);
+    await failed;
     expect(waitFor).toHaveBeenCalledWith({ timeout: 45000 });
     const run = JSON.parse(await readFile(join(folder, 'run.json'), 'utf8')) as { roomFailures: unknown[] };
-    expect(run.roomFailures).toEqual([{ console: [{ type: 'log', text: 'Creating your room', url: 'http://localhost/host' }], requests: [
+    expect(run.roomFailures).toEqual([{ websockets: [
+      { url: socket.url(), event: 'open', ms: expect.any(Number) as unknown },
+      { url: socket.url(), event: 'frameerror', ms: expect.any(Number) as unknown, error: 'socket frame failed' },
+      { url: socket.url(), event: 'close', ms: expect.any(Number) as unknown },
+    ], console: [{ type: 'log', text: 'Creating your room', url: 'http://localhost/host' }], requests: [
       { url: 'http://localhost:4921/rooms', status: 201, timing: { startTime: 123, responseEnd: 40 }, failure: null },
       { url: 'http://localhost:4921/rooms', status: null, timing: { startTime: 123, responseEnd: -1 }, failure: 'connection reset' },
     ] }]);
     const report = await readFile(join(folder, 'REPORT.md'), 'utf8');
     expect(report).toContain('Creating your room'); expect(report).toContain('connection reset'); expect(report).toContain('responseEnd');
     expect(host.listenerCount('request')).toBe(0); expect(host.listenerCount('response')).toBe(0);
-  } finally { await rm(folder, { recursive: true, force: true }); }
+    expect(host.listenerCount('websocket')).toBe(0); expect(socket.listenerCount('close')).toBe(0);
+    expect(report).toContain('socket frame failed');
+  } finally { vi.useRealTimers(); await rm(folder, { recursive: true, force: true }); }
+});
+
+async function nestedFixture() {
+  class Host extends EventEmitter {
+    evaluate() { return Promise.resolve(); } isClosed() { return true; } url() { return 'http://localhost/host'; }
+    setDefaultTimeout() { /* Fake page. */ } setDefaultNavigationTimeout() { /* Fake page. */ }
+  }
+  const host = new Host();
+  const browser = { newContext: () => Promise.resolve({ newPage: () => Promise.resolve(host) }) } as unknown as Browser;
+  const network = { stopSignal: () => Promise.resolve(), startSignal: () => Promise.resolve(), resetSignal: () => Promise.resolve() };
+  const h = new Harness(browser, 'http://localhost', tmpdir(), 'F-11', 1, network);
+  await h.init(); vi.spyOn(h, 'assertSize').mockResolvedValue();
+  return { h, host };
+}
+it('restores outer notes after nested steps (NFR-TEST)', async () => {
+  const { h } = await nestedFixture();
+  await h.step('outer', async () => {
+    h.note('before', 1);
+    await h.step('inner', () => { h.note('inner', 2); return Promise.resolve(); });
+    h.note('after', 3);
+    expect(h.activeStep).toBe('outer');
+  });
+  expect(h.steps.map(step => step.notes)).toEqual([{ inner: 2 }, { before: 1, after: 3 }]);
+});
+it('restores outer expectations and accepts expectError after nested steps (NFR-TEST)', async () => {
+  const { h, host } = await nestedFixture();
+  const emit = (text: string) => host.emit('console', { type: () => 'error', text: () => text, location: () => ({ url: '' }) });
+  await h.step('outer', async () => {
+    h.expectError('before', 'host');
+    await h.step('inner', () => Promise.resolve());
+    h.expectError('after', 'host'); emit('before'); emit('after');
+  });
+  expect(h.errors.map(error => error.expected)).toEqual([true, true]);
+});
+it('rejects the outer step immediately on a crash after a nested step (NFR-TEST)', async () => {
+  const { h, host } = await nestedFixture();
+  await expect(h.step('outer', async () => {
+    await h.step('inner', () => Promise.resolve());
+    host.emit('crash');
+    await new Promise(() => { /* Outer action hangs after crash. */ });
+  }, 100)).rejects.toThrow('host crashed');
+  expect(h.steps.at(-1)).toMatchObject({ name: 'outer', status: 'failed' });
 });

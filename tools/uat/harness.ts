@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { performance } from 'node:perf_hooks';
 import { setTimeout as delay } from 'node:timers/promises';
 import { devices } from 'playwright';
-import type { Browser, Page, BrowserContext, Locator, Request, ConsoleMessage, Response } from 'playwright';
+import type { Browser, Page, BrowserContext, Locator, Request, ConsoleMessage, Response, WebSocket } from 'playwright';
 import { deadline, errorMessage, evidenceName, hostPresets, phonePresets, matchesError, reportSkeleton, safeName } from './core.js';
 import type { ErrorRecord } from './core.js';
 import { thumbs } from './thumb.js';
@@ -27,7 +27,7 @@ export class Harness {
   readonly steps: { name: string; ms: number; status: string; error?: string; notes?: Record<string, number> }[] = [];
   readonly joins: { name: string; ms: number }[] = [];
   readonly screenshots: string[] = [];
-  readonly roomFailures: { console: { type: string; text: string; url: string }[]; requests: { url: string; status: number | null; timing: ReturnType<Request['timing']>; failure: string | null }[] }[] = [];
+  readonly roomFailures: { websockets: { url: string; event: 'open' | 'close' | 'frameerror'; ms: number; error?: string }[]; console: { type: string; text: string; url: string }[]; requests: { url: string; status: number | null; timing: ReturnType<Request['timing']>; failure: string | null }[] }[] = [];
   private expected: { pattern: string | RegExp; page: string; url?: string | RegExp }[] = [];
   keepFrames = false;
   signalOrigin = '';
@@ -116,19 +116,32 @@ export class Harness {
   async step<T>(name: string, action: () => Promise<T>, timeoutMs = 60000): Promise<T> {
     if (this.aborted) throw new Error('UAT run already aborted');
     if (!Number.isFinite(timeoutMs) || timeoutMs <= 0) throw new Error('Step timeout must be positive');
+    const outer = { stepNotes: this.stepNotes, activeStep: this.activeStep, rejectStep: this.rejectStep, expected: this.expected, stepStart: this.stepStart };
+    this.expected = [];
     const start = performance.now(); this.stepStart = start; this.activeStep = name; this.stepNotes = {};
     try { const result = await deadline(Promise.race([Promise.resolve().then(action), new Promise<never>((_, reject) => { this.rejectStep = reject; })]), timeoutMs, `Step "${name}"`); this.assertNoUnexpectedErrors(); if (!this.isAborted()) this.steps.push({ name, ms: performance.now() - start, status: 'completed', notes: { ...this.stepNotes } }); return result; }
     catch (error) { if (!this.isAborted()) this.steps.push({ name, ms: performance.now() - start, status: 'failed', error: errorMessage(error), notes: { ...this.stepNotes } }); if (!this.isAborted()) await this.failureShots(); throw error; }
-    finally { this.expected = []; this.rejectStep = undefined; this.activeStep = undefined; if (!this.isAborted()) await this.assertSize(this.steps.at(-1)?.status === 'failed' ? 'failed' : 'running'); }
+    finally { this.expected = outer.expected; this.rejectStep = outer.rejectStep; this.activeStep = outer.activeStep; this.stepNotes = outer.stepNotes; this.stepStart = outer.stepStart; if (!this.isAborted()) await this.assertSize(this.steps.at(-1)?.status === 'failed' ? 'failed' : 'running'); }
   }
   async createRoom() {
     return this.step('Create room through host page', async () => {
+      const started = performance.now();
+      const websockets: { url: string; event: 'open' | 'close' | 'frameerror'; ms: number; error?: string }[] = [];
+      const cleanSockets: (() => void)[] = [];
+      const onWebSocket = (socket: WebSocket) => {
+        const record = (event: 'open' | 'close' | 'frameerror', error?: string) => { websockets.push({ url: socket.url(), event, ms: performance.now() - started, ...(error === undefined ? {} : { error }) }); };
+        record('open');
+        const onClose = () => { record('close'); };
+        const onError = (error: string) => { record('frameerror', error); };
+        socket.on('close', onClose); socket.on('socketerror', onError);
+        cleanSockets.push(() => { socket.off('close', onClose); socket.off('socketerror', onError); });
+      };
       const consoleMessages: { type: string; text: string; url: string }[] = [];
       const requests = new Map<Request, { url: string; status: number | null }>();
       const onConsole = (message: ConsoleMessage) => { consoleMessages.push({ type: message.type(), text: message.text(), url: message.location().url }); };
       const onRequest = (request: Request) => { if (new URL(request.url()).origin === this.signalOrigin) requests.set(request, { url: request.url(), status: null }); };
       const onResponse = (response: Response) => { const record = requests.get(response.request()); if (record) record.status = response.status(); };
-      this.host.on('console', onConsole); this.host.on('request', onRequest); this.host.on('response', onResponse);
+      this.host.on('websocket', onWebSocket); this.host.on('console', onConsole); this.host.on('request', onRequest); this.host.on('response', onResponse);
       try {
         await this.host.goto(`${this.origin}/host`);
         const code = this.host.getByLabel(/^Room code /);
@@ -141,10 +154,10 @@ export class Harness {
         if (joinLink.origin !== this.origin || joinLink.pathname !== '/play' || joinLink.searchParams.get('code') !== this.code) throw new Error('Host QR join link does not match the local room');
         return this.code;
       } catch (error) {
-        this.roomFailures.push({ console: consoleMessages, requests: [...requests].map(([request, record]) => ({ ...record, timing: request.timing(), failure: request.failure()?.errorText ?? null })) });
+        this.roomFailures.push({ websockets, console: consoleMessages, requests: [...requests].map(([request, record]) => ({ ...record, timing: request.timing(), failure: request.failure()?.errorText ?? null })) });
         throw error;
-      } finally { this.host.off('console', onConsole); this.host.off('request', onRequest); this.host.off('response', onResponse); }
-    });
+      } finally { this.host.off('websocket', onWebSocket); for (const clean of cleanSockets) clean(); this.host.off('console', onConsole); this.host.off('request', onRequest); this.host.off('response', onResponse); }
+    }, 80000);
   }
   until<T>(predicate: () => T | Promise<T>, options: UntilOptions) { return until(this.host, predicate, options); }
   /** Callers own button labels. orWhen is valid only after this phone has completed a click. pressedLabel matches the whole button name in both states. */

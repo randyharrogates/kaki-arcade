@@ -141,9 +141,14 @@ T-10 keeps these game-specific helpers in `uat/slices/T-10-tutorial.mjs`:
 Boolean data attributes can be absent: use `:not([data-reveal])`, rather than
 `[data-reveal="false"]`. The narrow `orWhen` exception above requires prior visibility and a unique element.
 
-Room creation waits up to 45 seconds for the host room code. Failures retain host console
-messages and pairing-server request URLs, statuses, failures and timing in run.json and REPORT.md.
+Room creation waits up to 45 seconds for the host room code within an 80-second step deadline.
+Failures retain host console messages, pairing-server request URLs, statuses, failures and timing,
+and WebSocket URLs, open/close events and frame errors with elapsed timing in run.json and REPORT.md.
+REPORT.md flags nonzero click-timeout counts and zero-press success (already in state).
 
-F-11 evidence: T-10 `f11-round12` and R-19 `f11-round3` are committed. T-10
-`f11-round13` is pending the integrator rerun after round 4; visual acceptance columns remain
-for the integrator.
+F-11 evidence: `uat/evidence/T-10-tutorial/f11-round13` (9/9) and
+`uat/evidence/R-19-rabakz-phone-polish/f11-round4` (21/21), both at commit `a0f9f908`.
+Phone 1's Ready retries (2 presses in all three Ready steps) are platform bug T-19, not a
+helper fault. Runs from round 5 onwards follow round 5's helper changes.
+Round 5 reruns: integrator fills in
+Visual acceptance columns remain for the integrator.

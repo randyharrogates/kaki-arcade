@@ -49,6 +49,30 @@ async function counter(h, phone, id, x) {
     throw new Error(`Cook ${id} at the counter has no target tile: ${JSON.stringify(last)}`, { cause: error });
   } finally { h.note(`${id} counter square-up pushes`, 1); await phone.mouse.up(); }
 }
+/** A cross tap can be dropped (UAT pitfall): press until the cook is (or is not) holding something,
+ * or until `ended` says the press already moved the tutorial on.
+ * @param {import('../../tools/uat/harness.ts').Harness} h @param {Page} phone @param {string} id @param {boolean} wantHolding @param {string} what @param {() => Promise<boolean>} [ended] */
+export async function crossUntil(h, phone, id, wantHolding, what, ended) {
+  const holding = async () => (await view(h.host)).items.some(item => item.place.kind === 'held' && item.place.cook === id);
+  let presses = 0;
+  try { for (let cycle = 0; cycle < 5; cycle++) {
+    if ((ended && await ended()) || await holding() === wantHolding) { if (await h.confirmStable(async () => (ended ? await ended() : false) || await holding() === wantHolding)) return; }
+    await hold(phone, 'cross', 150); presses++;
+    // Cross toggles pick up and put down: give the TV time to apply this press before judging it,
+    // or a second press undoes the first.
+    try {
+      await h.until(async () => (ended ? await ended() : false) || await holding() === wantHolding,
+        { label: `${id} ${what}: acknowledge cross press ${String(presses)}`, timeoutMs: 1500 });
+      if (await h.confirmStable(async () => (ended ? await ended() : false) || await holding() === wantHolding)) return;
+    } catch (error) {
+      if (!(error instanceof Error) || !error.message.includes('phase wait timed out')) throw error;
+    }
+  }
+  const state = await view(h.host); const me = state.cooks.find(c => c.id === id);
+  throw new Error(`Dropped taps: ${id} ${what} not done after ${String(presses)} cross presses; cook ${JSON.stringify(me)}; items ${JSON.stringify(state.items.map(item => item.place))}`);
+  } finally { h.note(`${id} ${what} cross presses`, presses); }
+}
+
 /** @param {import('../../tools/uat/harness.ts').Harness} h */
 export default async function tutorial(h) {
   assert.equal(h.maxPhones, 3, 'Use --phones 3');
@@ -96,29 +120,6 @@ export default async function tutorial(h) {
     assert.equal(await other.getByRole('button', { name: 'Skip tutorial', exact: true }).count(), 0);
     if (step === 1) { await h.host.setViewportSize({ width: 1280, height: 720 }); await h.shot('tv-step-1-1280'); await h.host.setViewportSize({ width: 1920, height: 1080 }); }
   }
-  /** A cross tap can be dropped (UAT pitfall): press until the cook is (or is not) holding something,
-   * or until `ended` says the press already moved the tutorial on.
-   * @param {Page} phone @param {string} id @param {boolean} wantHolding @param {string} what @param {() => Promise<boolean>} [ended] */
-  async function crossUntil(phone, id, wantHolding, what, ended) {
-    const holding = async () => (await view(h.host)).items.some(item => item.place.kind === 'held' && item.place.cook === id);
-    let presses = 0;
-    try { for (let cycle = 0; cycle < 5; cycle++) {
-      if ((ended && await ended()) || await holding() === wantHolding) { if (await h.confirmStable(async () => (ended ? await ended() : false) || await holding() === wantHolding)) return; }
-      await hold(phone, 'cross', 150); presses++;
-      // Cross toggles pick up and put down: give the TV time to apply this press before judging it,
-      // or a second press undoes the first.
-      try {
-        await h.until(async () => (ended ? await ended() : false) || await holding() === wantHolding,
-          { label: `${id} ${what}: acknowledge cross press ${String(presses)}`, timeoutMs: 1500 });
-        if (await h.confirmStable(async () => (ended ? await ended() : false) || await holding() === wantHolding)) return;
-      } catch (error) {
-        if (!(error instanceof Error) || !error.message.includes('phase wait timed out')) throw error;
-      }
-    }
-    const state = await view(h.host); const me = state.cooks.find(c => c.id === id);
-    throw new Error(`Dropped taps: ${id} ${what} not done after ${String(presses)} cross presses; cook ${JSON.stringify(me)}; items ${JSON.stringify(state.items.map(item => item.place))}`);
-    } finally { h.note(`${id} ${what} cross presses`, presses); }
-  }
   /** Hold circle until the same ingredient on the faced board is chopped.
    * @param {Page} phone @param {string} id */
   async function chopUntil(phone, id) {
@@ -161,7 +162,7 @@ export default async function tutorial(h) {
   await h.step('All three cooks pick up from the real crate', async () => {
     for (let index = 0; index < phones.length; index++) {
       const phone = phones[index]; assert.ok(phone); const id = `seat-${String(index + 1)}`;
-      await counter(h, phone, id, 2.5); await crossUntil(phone, id, true, 'picks up a cucumber');
+      await counter(h, phone, id, 2.5); await crossUntil(h, phone, id, true, 'picks up a cucumber');
       await walk(h.host, phone, id, 2.5, 3.5); await walk(h.host, phone, id, 5.5 - index, 3.5); await walk(h.host, phone, id, 5.5 - index, 4.5);
     }
     await lessonAdvanced(2); await stills(3);
@@ -169,8 +170,8 @@ export default async function tutorial(h) {
   await h.step('Every cook places and chops their ingredient with cross and held circle', async () => {
     for (let index = 0; index < phones.length; index++) {
       const phone = phones[index]; assert.ok(phone); const id = `seat-${String(index + 1)}`;
-      await counter(h, phone, id, 4.5); await crossUntil(phone, id, false, 'puts the cucumber on the board'); await chopUntil(phone, id);
-      await crossUntil(phone, id, true, 'picks up the chopped cucumber');
+      await counter(h, phone, id, 4.5); await crossUntil(h, phone, id, false, 'puts the cucumber on the board'); await chopUntil(phone, id);
+      await crossUntil(h, phone, id, true, 'picks up the chopped cucumber');
       await walk(h.host, phone, id, 4.5, 3.5); await walk(h.host, phone, id, 5.5 - index, 3.5); await walk(h.host, phone, id, 5.5 - index, 4.5);
     }
     await lessonAdvanced(3); await stills(4);
@@ -179,7 +180,7 @@ export default async function tutorial(h) {
     for (let index = 0; index < phones.length; index++) {
       const phone = phones[index]; assert.ok(phone); const id = `seat-${String(index + 1)}`;
       await counter(h, phone, id, 6.5);
-      await crossUntil(phone, id, false, 'places on Serve', async () => await h.host.locator('.tr-tutorial[hidden]').count() > 0);
+      await crossUntil(h, phone, id, false, 'places on Serve', async () => await h.host.locator('.tr-tutorial[hidden]').count() > 0);
       if (index < phones.length - 1) { await walk(h.host, phone, id, 6.5, 3.5); await walk(h.host, phone, id, 5.5 - index, 3.5); await walk(h.host, phone, id, 5.5 - index, 4.5); }
     }
     await lessonAdvanced(4);

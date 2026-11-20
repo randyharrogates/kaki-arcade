@@ -1,6 +1,6 @@
 # F-11 — Shared UAT helpers
 
-Requirement: NFR-TEST. D-313. Round 4 addresses F-11.review2.md findings 1–8 and room-creation diagnostics.
+Requirement: NFR-TEST. D-313. Round 5 addresses F-11.review3.md findings M1 and S1–S4.
 
 Shared helpers cover bounded paused-host-clock polling, phone toggle acknowledgement,
 caller-labelled Ready sequences, room/phone storage resets, animation settling and exactly
@@ -14,7 +14,7 @@ T-10 supplies the Ready/tick regex explicitly. Its second-round picker disappear
 uses a unique picker first waited visible; its tutorial start checks tutorial visibility.
 Click timeouts are separate notes and do not unlock orWhen. Helpers record per-call press,
 hold or push counts in step notes; run.json retains them and REPORT.md flags counts above one as
-retried. Chop records one hold; square-up records one push per continuous action.
+retried; every nonzero click-timeout count is flagged, as is zero-press success. Chop records one hold; square-up records one push per continuous action.
 
 Polling caps simulated advancement and real work, excluding measured 30 ms network yields;
 failures include actual wall time. Animation settling ignores paused animations, requires two
@@ -22,23 +22,33 @@ quiet Node-timer polls even on paused-clock pages, retains a Node deadline and s
 
 ## Evidence
 
-Committed evidence predates this round's changes:
+Both runs were made at commit `a0f9f908`:
 
-- `uat/evidence/T-10-tutorial/f11-round12/`: T-10 tutorial, second-round suppression and skip
-  evidence. The independent review found the sampled stills consistent with their step names.
-- `uat/evidence/R-19-rabakz-phone-polish/f11-round3/`: R-19 phone polish evidence, including
-  lock-out, right-answer pulse and team results samples described in the review.
+- `uat/evidence/T-10-tutorial/f11-round13` (9/9).
+- `uat/evidence/R-19-rabakz-phone-polish/f11-round4` (21/21).
 
-T-10 `f11-round13` is pending the integrator rerun after round 4. These existing runs do not
-validate the round 4 implementation. REPORT.md's “What it shows”
-and “Looked at by” columns remain for the integrator to complete after inspecting every still
-and strip, including those the independent reviewer did not open.
+Phone 1's Ready retries (2 presses in all three Ready steps) are the platform bug T-19,
+not a helper fault. Runs from round 5 onwards will follow round 5's helper changes.
+
+Round 5 reruns: integrator fills in
+
+The integrator must inspect every still and strip and fill both REPORT.md files' “What it
+shows”, “Looked at by” and acceptance columns before closure.
+
+## Round 5
+
+- M1: corrected the evidence paths, commit and T-19 attribution.
+- S1: REPORT.md flags every nonzero click-timeout count.
+- S2: REPORT.md flags zero-press success, including T-10 cross state and ended paths.
+- S3: nested steps restore outer notes, active step, error expectations and crash rejection.
+- S4: room creation has an 80-second step deadline and timed WebSocket diagnostics alongside
+  console and HTTP requests; a simulated failure past 60 seconds tests diagnostic retention.
 
 ## Validation
 
-Checks run one at a time with VITEST_MAX_WORKERS=2; each finished within ten minutes:
+Checks run one at a time with VITEST_MAX_WORKERS=2; each limited to 15 minutes:
 
-- `pnpm exec vitest run tools/uat`: 5 files, 62 tests passed.
+- `pnpm exec vitest run tools/uat`: 5 files, 69 tests passed.
 - `pnpm exec tsc -b tsconfig.build.json`: passed.
 - ESLint on changed TypeScript and JavaScript files: passed.
 - `node --check uat/slices/T-10-tutorial.mjs`: passed.
@@ -46,23 +56,15 @@ Checks run one at a time with VITEST_MAX_WORKERS=2; each finished within ten min
 Tests cover early/late orWhen acknowledgement, Ready tick-name regex matching, detached
 attribute reads, click timeouts, bounded dropped taps, toggle stability and 300 ms paused-clock
 advancement, excluded yield time, the pure animation predicate and page errors, alongside the
-existing harness, runner, core and thumb tests. No browsers or UAT were run in round 4.
+existing harness, runner, core and thumb tests.
 
 ## Close-out
 
-Round 4 code and documentation are ready for integrator review and browser reruns. No installs,
-commits, tracker edits or evidence acceptance edits were made. Closure awaits fresh UAT,
-complete visual inspection and independent review.
+Round 5 fixes are ready for integrator review. Closure requires round 5 reruns, complete
+visual inspection and independent review.
 
 ## Requests
 
-Integrator: rerun T-10 as f11-round13 with KAKI_PORT_WEB=4920, KAKI_PORT_SIGNAL=4921 and
-KAKI_PORT_UAT=4922; inspect all stills/strips and retry counts, complete the evidence report
-acceptance columns, then handle shared trackers and closure through the normal workflow.
-
-Room creation now waits 45 seconds for the code and saves all host console messages and
-pairing request URL/status/timing/failure diagnostics on failure in run.json and REPORT.md.
-
-The flip-back test fails with the post-acknowledgement stability check replaced by a bare
-`return`; the original check was restored. The real test observes acknowledgement, simulates
-a late first press during the paused-clock stability window, and requires a third click.
+Integrator: fill in round 5 reruns using KAKI_PORT_WEB=4920, KAKI_PORT_SIGNAL=4921 and
+KAKI_PORT_UAT=4922; inspect all stills/strips and attempt counts, complete the evidence report
+columns, then handle shared trackers and closure through the normal workflow.
