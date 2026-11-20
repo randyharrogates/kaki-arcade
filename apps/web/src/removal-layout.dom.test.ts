@@ -169,6 +169,7 @@ it('PLAT-011 scrolls eight touch-sized leader rows and fits the column confirmat
       })).toBe(true);
       await confirm.getByRole('button',{name:'Cancel',exact:true}).click();
       await expect.poll(() => confirm.count()).toBe(0);
+      expect(await page.locator('.phone-player-column').boundingBox()).toEqual(columnBounds);
       expect(await page.getByRole('button', {name:'Remove Cloud',exact:true}).evaluate(el => el === document.activeElement)).toBe(true);
       await page.getByRole('button',{name:'Remove Moss',exact:true}).focus();
       await page.keyboard.press('Enter');

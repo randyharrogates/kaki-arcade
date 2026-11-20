@@ -26,5 +26,7 @@
 
 /* The 55 px strip below the seats is outside the lobby grid's content box.
    Absolute positioning leaves the chosen header, join panel and seat geometry intact. */
-.settings-slot { position: absolute; bottom: 0; right: var(--ka-space-55); width: var(--ka-space-233); height: var(--ka-space-55); }
-.settings-trigger { width: var(--ka-space-233); height: var(--ka-space-55); min-height: var(--ka-space-55); padding: var(--ka-space-5) var(--ka-space-21); font-size: var(--ka-type-21); }
+
+.settings-hint { cursor: pointer; }
+.settings-hint[aria-disabled="true"] { pointer-events: none; }
+.settings-hint:focus-visible { outline: var(--ka-space-5) solid var(--ka-ink); outline-offset: var(--ka-space-5); }

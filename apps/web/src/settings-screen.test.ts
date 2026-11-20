@@ -38,13 +38,12 @@ let background: { inert: boolean }[];
 let storage: MemoryStorage;
 let remote: ReturnType<typeof settingsRemote>;
 let sound: Sound;
-function render(authorised: boolean): VNode {
+function render(authorised: boolean, triggerVisible = true): VNode {
   hooks.cursor = 0;
-  SettingsScreen({ sound, remote, authorised });
+  SettingsScreen({ sound, remote, authorised, triggerVisible });
   hooks.cursor = 0;
-  const node = SettingsScreen({ sound, remote, authorised });
-  if (!node) throw Error('Missing Settings fixture');
-  return node as VNode;
+  const node = SettingsScreen({ sound, remote, authorised, triggerVisible });
+  return (node ?? { props: { disabled: !authorised } }) as VNode;
 }
 function paint(): void { hooks.pending.splice(0).forEach(effect => { effect(); }); }
 function selected(node: VNode): number {
@@ -76,8 +75,7 @@ afterEach(() => {
 });
 it('DATA-002/PLAT-006 opens in the same tick that the leader becomes authorised, before passive effects', () => {
   render(false); paint();
-  const trigger = render(true);
-  expect((trigger.props as { disabled?: boolean }).disabled).toBe(false);
+  render(true);
   remote.command('open');
   render(true); expect(remote.isOpen()).toBe(true);
 });
@@ -111,5 +109,20 @@ it('PLAT-006 makes lobby and RoomCode inert only while Settings is open', () => 
   render(true); remote.command('open'); render(true);
   expect(background.map(node => node.inert)).toEqual([true, true]);
   remote.command('close'); render(true);
+  expect(background.map(node => node.inert)).toEqual([false, false]);
+});
+
+it('PLAT-006 resets remote and inert on picker departure, leader loss and unmount', () => {
+  render(true); remote.command('open'); render(true);
+  expect(remote.isOpen()).toBe(true);
+  render(true, false);
+  expect(remote.isOpen()).toBe(false);
+  render(true, false);
+  expect(background.map(node => node.inert)).toEqual([false, false]);
+  render(true); remote.command('open'); render(true);
+  render(false); expect(remote.isOpen()).toBe(false);
+  render(true); remote.command('open'); render(true);
+  for (const slot of hooks.slots) if (slot && typeof slot === 'object' && 'cleanup' in slot) (slot as EffectSlot).cleanup?.();
+  expect(remote.isOpen()).toBe(false);
   expect(background.map(node => node.inert)).toEqual([false, false]);
 });

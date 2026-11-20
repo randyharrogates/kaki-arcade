@@ -13,6 +13,7 @@ export function hostKeyboard(input: {
   leave(): void;
   command(action: 'pause' | 'resume' | 'open' | 'teams-back' | 'back' | 'previous' | 'next' | 'select' | 'start' | 'teams-toggle'): void;
 }) {
+  const settingsActive = (): boolean => { const state = input.state(); return state.phase === 'lobby' && state.picker === 'lobby' && Boolean(input.settingsOpen?.()); };
   const held = new Set<string>();
   const latched = new Set<string>();
   const sampled = new Set<string>();
@@ -41,7 +42,7 @@ export function hostKeyboard(input: {
     clear,
     visibility: (hidden: boolean): void => { if (hidden) clear(); },
     rendered(): void {
-      if (input.settingsOpen?.()) return;
+      if (settingsActive()) return;
       const nodes = input.controls();
       const active = input.active();
       if (nodes.includes(active as HTMLElement)) {
@@ -59,7 +60,7 @@ export function hostKeyboard(input: {
     key: (event: KeyboardEvent): void => {
       if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return;
       if (event.type === 'keyup') { held.delete(event.code); return; }
-      if (input.settingsOpen?.()) { clear(); if (event.key === 'Escape') { event.preventDefault(); if (!event.repeat) input.settingsClose?.(); } return; }
+      if (settingsActive()) { clear(); if (event.key === 'Escape') { event.preventDefault(); if (!event.repeat) input.settingsClose?.(); } return; }
       const { phase, teams, picker, localSeat } = input.state();
       if (event.code === 'KeyS' && phase === 'lobby' && picker === 'lobby' && !teams) { if (input.settingsAvailable?.() === false) return; if (!event.repeat) input.settings?.(); return; }
       if (event.code === 'KeyJ' && phase === 'lobby') { input.join(); return; }

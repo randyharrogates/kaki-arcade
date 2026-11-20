@@ -71,7 +71,7 @@ it('PLAT-024 / CTRL-009 keeps board 3 controls absent through 24 phone updates a
           window.phoneCallbacks.control(name, { v: 1, t: 'hello', name });
         }
         await settle();
-        window.__settingsFocus = !document.activeElement.matches('.settings-trigger');
+        window.__settingsFocus = !document.activeElement.matches('.settings-hint');
         window.phoneCallbacks.control('Phone One', {v:1,t:'set-name',name:'WWWWWWWWWWWW'});
         for (let i=0;i<5;i++) {
           const id='extra'+i;
@@ -79,6 +79,7 @@ it('PLAT-024 / CTRL-009 keeps board 3 controls absent through 24 phone updates a
           window.phoneCallbacks.control(id,{v:1,t:'hello',name:id});
         }
         await settle(); await settle();
+        key('l','KeyL'); await settle();
         window.__settingsBounds = [];
         window.__settingsClearance = [];
         for (const width of [1920, 1280, 3840]) {
@@ -86,19 +87,23 @@ it('PLAT-024 / CTRL-009 keeps board 3 controls absent through 24 phone updates a
           document.documentElement.style.setProperty('--screen-scale', String(width / 1920));
           const lobby = [...document.querySelectorAll('.lobby')].find(el=>!el.closest('.outgoing'));
           const board = lobby.getBoundingClientRect();
-          const trigger = lobby.querySelector('.settings-trigger');
+          const trigger = lobby.querySelector('.settings-hint');
           const button = trigger.getBoundingClientRect();
           const nodes = [...lobby.querySelectorAll('header, .lobby-hints, .player-count, .join-panel, .seats, .seat')];
           const withButton = nodes.map(node=>node.getBoundingClientRect());
-          trigger.hidden=true;
+          trigger.removeAttribute('role'); trigger.removeAttribute('tabindex');
           const withoutButton = nodes.map(node=>node.getBoundingClientRect());
-          trigger.hidden=false;
+          trigger.setAttribute('role','button'); trigger.tabIndex=0;
           const unchanged = withButton.every((r,i)=>['x','y','width','height'].every(k=>Math.abs(r[k]-withoutButton[i][k])<=0.5));
-          const obstacles = withButton;
           const leader = [...lobby.querySelectorAll('.seat-content')].find(node=>node.querySelector('.leader')?.textContent.includes('Leader'))?.querySelector('.nickname');
           const threeLines = leader && leader.querySelectorAll('.name-line').length === 3;
-          window.__settingsBounds.push(unchanged && threeLines && lobby.querySelectorAll('.seat').length===8 && button.left >= board.left && button.right <= board.right+0.5 && button.top >= board.top && button.bottom <= board.bottom+0.5 && obstacles.every(r => button.right <= r.left+0.5 || button.left >= r.right-0.5 || button.bottom <= r.top+0.5 || button.top >= r.bottom-0.5));
-          window.__settingsClearance.push({width, height:button.height/(width/1920), seatGap:(button.top-lobby.querySelector('.seats').getBoundingClientRect().bottom)/(width/1920)});
+          const hints = lobby.querySelector('.host-hints');
+          const hintBoxes = [...hints.children].map(node=>node.getBoundingClientRect());
+          const oneLine = hintBoxes.every(r=>Math.abs(r.top-hintBoxes[0].top)<=0.5);
+          const allHints = ['Enter: pick a game', 'S: settings', 'Start on a game pad: join'].every(text=>hints.textContent.includes(text));
+          const fits = hints.scrollWidth <= hints.clientWidth + 0.5 && hints.getBoundingClientRect().right <= lobby.querySelector('.player-count').getBoundingClientRect().left;
+          window.__settingsBounds.push(unchanged && threeLines && allHints && oneLine && fits && parseFloat(getComputedStyle(hints).fontSize)===34 && lobby.querySelectorAll('.seat').length===8 && button.left >= board.left && button.right <= board.right+0.5);
+          window.__settingsClearance.push({width, hintWidth:hints.getBoundingClientRect().width/(width/1920), availableWidth:(lobby.querySelector('.player-count').getBoundingClientRect().left-hints.getBoundingClientRect().left)/(width/1920)});
         }
         for (let i=0;i<5;i++) window.phoneCallbacks.control('extra'+i,{v:1,t:'leave'});
         window.phoneCallbacks.control('Phone One',{v:1,t:'set-name',name:'Phone One'});
@@ -123,7 +128,7 @@ it('PLAT-024 / CTRL-009 keeps board 3 controls absent through 24 phone updates a
           window.__settingsKeys &&= window.mountedHost.picker.screen === 'lobby' && window.mountedHost.room.players.length === 2;
           // Escape must also work with focus on body.
           key('Escape'); await settle();
-          window.__settingsKeys &&= document.activeElement.matches('.settings-trigger');
+          window.__settingsKeys &&= document.activeElement.matches('.settings-hint');
           await window.pressTV('j'); await settle();
           window.__settingsKeys &&= window.mountedHost.picker.screen === 'lobby' && window.mountedHost.room.players.length === 3;
         }
@@ -135,7 +140,7 @@ it('PLAT-024 / CTRL-009 keeps board 3 controls absent through 24 phone updates a
         // The host keyboard restores its last focused control after a screen change; start
         // the picker scenario from body focus so this Enter exercises the lobby shortcut.
         document.activeElement.blur();
-        window.__settingsPortal = !!document.querySelector('.lobby:not([inert]) .settings-trigger');
+        window.__settingsPortal = !!document.querySelector('.lobby:not([inert]) .settings-hint');
         window.__step = 'phones'; key('Enter'); await new Promise(resolve => setTimeout(resolve, 250));
         // Screen crossfades last 377 ms; outgoing hints remain painted but are inert/aria-hidden.
         const currentHint = () => [...document.querySelectorAll('.picker-screen .host-hints')].find(node => !node.closest('.outgoing, [aria-hidden="true"], [inert]'))?.textContent;

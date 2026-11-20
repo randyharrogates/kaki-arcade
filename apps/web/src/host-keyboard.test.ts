@@ -393,3 +393,25 @@ it('CTRL-009 PLAT-006 Escape closes Settings from body focus; unavailable S is u
   keyboard.key({ type: 'keydown', key: 's', code: 'KeyS', preventDefault } as unknown as KeyboardEvent);
   expect(settings).not.toHaveBeenCalled(); expect(preventDefault).not.toHaveBeenCalled();
 });
+
+it('CTRL-009 results Escape, Enter and pad B survive an earlier Settings session and stale open state', () => {
+  let phase: RoomState['phase'] = 'lobby';
+  let open = false;
+  const close = vi.fn(() => { open = false; });
+  const keyboard = hostKeyboard({ state: () => ({ phase, teams: false, picker: phase === 'lobby' ? 'lobby' : 'start' }), settingsOpen: () => open, settings: () => { open = true; }, settingsClose: close, controls: () => [], active: () => null, join() { /* Fixture. */ }, leave() { /* Fixture. */ }, command() { /* Fixture. */ } });
+  keyboard.key({ key: 's', code: 'KeyS' } as KeyboardEvent);
+  keyboard.key({ key: 'Escape', code: 'Escape', preventDefault() { /* Fixture. */ } } as KeyboardEvent);
+  expect(open).toBe(false);
+  phase = 'results';
+  for (const stale of [false, true]) {
+    open = stale;
+    for (const mode of ['Escape', 'Enter', 'pad B']) {
+      const again = vi.fn(), back = vi.fn();
+      const event = { key: mode === 'pad B' ? 'Escape' : mode, code: mode, defaultPrevented: false, preventDefault() { this.defaultPrevented = true; } };
+      keyboard.key(event as KeyboardEvent);
+      hostResultsKey(event as KeyboardEvent, again, back);
+      expect(mode === 'Enter' ? again : back).toHaveBeenCalledOnce();
+    }
+  }
+  expect(close).toHaveBeenCalledOnce();
+});

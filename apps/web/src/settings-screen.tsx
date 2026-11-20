@@ -1,4 +1,3 @@
-import { createPortal } from 'preact/compat';
 import type { PhoneSettings } from './phone-settings';
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { hashHostUserAgent } from '@kaki/platform';
@@ -11,7 +10,7 @@ import './settings-screen.css';
 export function SettingsScreen({ sound, remote, authorised, present, triggerTarget, triggerVisible = true }: { triggerTarget?: HTMLElement | null; triggerVisible?: boolean; present?: (view: PhoneSettings) => void; sound: Sound; remote: SettingsRemote; authorised: boolean }) {
   const [open, setOpen] = useState(false);
   const [visible, setVisible] = useState(false);
-  const trigger = useRef<HTMLButtonElement>(null);
+  const trigger = { current: triggerTarget };
   const back = useRef<HTMLButtonElement>(null);
   const surface = useRef<HTMLElement>(null);
   const anchor = useRef({ x: 0, y: 0, scale: 1, clip: 'inset(0)' });
@@ -20,15 +19,15 @@ export function SettingsScreen({ sound, remote, authorised, present, triggerTarg
   const wasOpen = useRef(false);
   // Apply before focus changes: closing must release inert before restoring the trigger.
   useLayoutEffect(() => {
-    if (!open || !authorised) return;
+    if (!open || !authorised || !triggerVisible) return;
     const background = [...document.querySelectorAll<HTMLElement>('.lobby, .room-code-chip-layer')];
     const previous = background.map(node => node.inert);
     for (const node of background) node.inert = true;
     return () => { background.forEach((node, index) => { node.inert = previous[index] ?? false; }); };
-  }, [open, authorised]);
+  }, [open, authorised, triggerVisible]);
   useLayoutEffect(() => {
-    remote.setOpen(open && authorised);
-    if (open && authorised) {
+    remote.setOpen(open && authorised && triggerVisible);
+    if (open && authorised && triggerVisible) {
       const r = trigger.current?.getBoundingClientRect();
       const board = trigger.current?.closest('.screen')?.getBoundingClientRect();
       if (r) {
@@ -40,8 +39,8 @@ export function SettingsScreen({ sound, remote, authorised, present, triggerTarg
       }
       setVisible(true);
     } else if (wasOpen.current) trigger.current?.focus();
-    wasOpen.current = open && authorised;
-  }, [open, authorised]);
+    wasOpen.current = open && authorised && triggerVisible;
+  }, [open, authorised, triggerVisible]);
   useLayoutEffect(() => {
     const element = surface.current;
     if (!element) return;
@@ -93,9 +92,7 @@ export function SettingsScreen({ sound, remote, authorised, present, triggerTarg
     present?.({ kind: 'console-settings', screen: open && authorised ? 'settings' : 'lobby', selected, detail: values.detailMode === 'auto' ? 'Auto' : values.detailMode === 'full' ? 'Full' : 'Lower', music: values.music, effects: values.effects });
   }, [open, authorised, selected, values, present]);
   useLayoutEffect(() => () => { present?.({ kind: 'console-settings', screen: 'lobby', selected: 0, detail: 'Auto', music: 0, effects: 0 }); }, []);
-  const button = <button ref={trigger} class="ka-panel ka-pressable settings-trigger" hidden={!triggerVisible} disabled={!authorised} onClick={() => { remote.command('open'); }}>Settings</button>;
-  const triggerNode = triggerTarget ? createPortal(button, triggerTarget) : triggerTarget === undefined ? button : null;
-  if (!visible) return triggerNode;
+  if (!visible) return null;
   const measured = values.measurement;
   const resolved = measured?.userAgentHash === hashHostUserAgent(navigator.userAgent)
     && measured.screen.width === screen.width && measured.screen.height === screen.height
@@ -105,7 +102,7 @@ export function SettingsScreen({ sound, remote, authorised, present, triggerTarg
     <label for={`setting-${String(index)}`}>{['Detail level', 'Music', 'Effects'][index]}</label>
     {index === 0 ? <select id="setting-0" class="ka-panel" value={values.detailMode} onFocus={() => { select(index); }} onChange={event => { if (authorised) { setDetailSetting(browserDetailStorage, event.currentTarget.value as 'auto' | 'full' | 'lower'); refresh(); } }}><option value="auto">Auto</option><option value="full">Full</option><option value="lower">Lower</option></select> : <div class="settings-volume"><button class="ka-panel ka-pressable" aria-label={`Lower ${index === 1 ? 'music' : 'effects'}`} onFocus={() => { select(index); }} onClick={() => { change(index, -1); }}>−</button><output id={`setting-${String(index)}`}>{index === 1 ? values.music : values.effects}%</output><button class="ka-panel ka-pressable" aria-label={`Raise ${index === 1 ? 'music' : 'effects'}`} onFocus={() => { select(index); }} onClick={() => { change(index, 1); }}>+</button></div>}
   </div>;
-  return <>{triggerNode}<main ref={surface} inert={!open} aria-hidden={!open || undefined} class="screen ka-surface settings-screen" aria-label="Settings" onKeyDown={event => { event.stopPropagation(); if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); remote.command('close'); } }}>
+  return <><main ref={surface} inert={!open} aria-hidden={!open || undefined} class="screen ka-surface settings-screen" aria-label="Settings" onKeyDown={event => { event.stopPropagation(); if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); remote.command('close'); } }}>
     <header><div><h1>Settings</h1><p>Saved on this TV · Leader controls</p></div><button ref={back} class="ka-panel ka-pressable" onClick={() => { remote.command('close'); }}>Back to lobby</button></header>
     <div class="settings-body"><section class="settings-list" aria-label="Settings">{[0, 1, 2].map(row)}</section>
     <aside class="ka-panel settings-preview"><h2>Live preview</h2><div class="ka-surface settings-table" data-theme="peek-poker" data-detail={previewDetail ?? 'auto'} aria-label="Illustrative table detail preview">{previewDetail !== 'lower' && <span aria-hidden="true">✦</span>}<div class="ka-panel">♠</div><div class="ka-panel">♥</div><div class="ka-panel">♣</div>{previewDetail !== 'lower' && <span aria-hidden="true">✦</span>}</div><p>{values.detailMode === 'auto' ? `Auto · ${resolved ? `last resolved to ${resolved === 'lower' ? 'Lower' : 'Full'} on this TV; checked per game` : 'checked as each game prepares'}` : values.detailMode === 'lower' ? 'Lower · half resolution, 30 fps' : 'Full · full resolution'}</p>{(['music', 'effects'] as const).map(channel => <div class="settings-meter" key={channel}>{channel === 'music' ? 'Music' : 'Effects'}<span class="settings-meter-track" role="meter" aria-label={channel === 'music' ? 'Music' : 'Effects'} aria-valuemin={0} aria-valuemax={100} aria-valuenow={values[channel]}><span class="settings-meter-fill" style={{ width: `${String(values[channel])}%` }}/></span><span>{values[channel]}%</span></div>)}</aside></div>

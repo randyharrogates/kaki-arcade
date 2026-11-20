@@ -17,10 +17,10 @@ it('DATA-002 PERF-002 PLAT-006 gates leader controls, supports keyboard and prev
       const remote=settingsRemote(), audio=hostSound();
       window.remote=remote;
       import {hostKeyboard} from '${source('./host-keyboard.ts')}';
-      const keyboard=hostKeyboard({state:()=>({phase:'lobby',teams:false,picker:'lobby'}),settingsOpen:()=>remote.isOpen(),settingsClose:()=>remote.command('close'),settings:()=>remote.command('open'), controls:()=>[...document.querySelectorAll('.settings-trigger')],active:()=>document.activeElement,join:()=>document.body.dataset.joined='yes',leave:()=>document.body.dataset.left='yes',command:action=>document.body.dataset.command=action});
+      const keyboard=hostKeyboard({state:()=>({phase:'lobby',teams:false,picker:'lobby'}),settingsOpen:()=>remote.isOpen(),settingsClose:()=>remote.command('close'),settings:()=>remote.command('open'), controls:()=>[...document.querySelectorAll('.settings-hint')],active:()=>document.activeElement,join:()=>document.body.dataset.joined='yes',leave:()=>document.body.dataset.left='yes',command:action=>document.body.dataset.command=action});
       window.addEventListener('keydown',keyboard.key);
 
-      window.lead=(authorised,key=0,triggerVisible=true)=>render(<SettingsScreen key={key} triggerVisible={triggerVisible} sound={audio.sound} remote={remote} authorised={authorised}/>,document.getElementById('app'));
+      const trigger=document.createElement('button'); trigger.className='settings-hint'; trigger.textContent='Settings'; document.body.append(trigger); trigger.onclick=()=>remote.command('open'); window.lead=(authorised,key=0,triggerVisible=true)=>{trigger.disabled=!authorised;trigger.hidden=!triggerVisible;render(<SettingsScreen key={key} triggerTarget={trigger} triggerVisible={triggerVisible} sound={audio.sound} remote={remote} authorised={authorised}/>,document.getElementById('app'));};
       window.measure=()=>localStorage.setItem('kaki.host-device.platform.settings',JSON.stringify({schemaVersion:2,data:{detailMode:'auto',music:55,effects:70,measurement:{mode:'lower',userAgentHash:hashHostUserAgent(navigator.userAgent),screen:{width:screen.width,height:screen.height,devicePixelRatio:devicePixelRatio},refreshRate:60}}}));
       window.lead(false);` : undefined,
   }] });

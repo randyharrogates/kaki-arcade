@@ -76,7 +76,7 @@ export function HostLobby() {
   useEffect(() => { void preloadShellPictures().catch(() => undefined); }, []);
   const remote = useMemo(settingsRemote, []);
   const [settingsTarget, setSettingsTarget] = useState<HTMLSpanElement | null>(null);
-  const settingsSlot = useMemo(() => (node: HTMLSpanElement | null) => {
+  const settingsHint = useMemo(() => (node: HTMLSpanElement | null) => {
     setSettingsTarget(current => node ?? (current?.isConnected ? current : null));
   }, []);
   const audio = useMemo(() => sharedHostSound(), []);
@@ -150,7 +150,7 @@ export function HostLobby() {
   const [localDevice, setLocalDevice] = useState<'keyboard' | 'controller'>('keyboard');
   const keyboard = useMemo(() => hostKeyboard({
     state: () => ({ phase: host.current?.room.phase ?? 'lobby', teams: host.current?.teamSetup?.screen === 'teams', localSeat: host.current?.room.players.some(isLocalSeat) ?? false, picker: host.current?.picker.screen }),
-    settingsOpen: () => remote.isOpen(),
+    settingsOpen: () => host.current?.room.phase === 'lobby' && host.current.picker.screen === 'lobby' && remote.isOpen(),
     settings: () => { remote.command('open'); },
     settingsClose: () => { remote.command('close'); },
     settingsAvailable: () => { const h = host.current; return !!h && !['creating', 'restoring', 'closed-room'].includes(currentView.current.pairing) && h.room.players.some(p => p.seat === h.room.leader && p.disconnectedAt === null); },
@@ -187,8 +187,10 @@ export function HostLobby() {
     return () => { document.removeEventListener('visibilitychange', hidden); window.removeEventListener('gamepaddisconnected', disconnected); stopPolling(); window.clearInterval(keyboardTick); window.removeEventListener('keydown', key); window.removeEventListener('keyup', key); window.removeEventListener('blur', clear); window.removeEventListener('focusin', remember); };
   }, [keyboard, local]);
   const action = (element: HTMLButtonElement | null): void => { element?.focus(); };
+  const settingsAvailable = !['creating', 'restoring', 'closed-room'].includes(view.pairing) && room.players.some(p => p.seat === room.leader && p.disconnectedAt === null);
+  useLayoutEffect(() => { if (room.phase !== 'lobby' || picker.screen !== 'lobby' || !settingsAvailable) remote.setOpen(false); }, [room.phase, picker.screen, settingsAvailable, remote]);
   const lobby = <main class="screen lobby" aria-label="Host lobby">
-    <header data-crowded={padConnected && room.players.length > 0 && !room.players.some(isLocalSeat)}><h1>Kaki Arcade</h1><span class="ka-chip" role="status">{view.pairing === 'reconnecting' ? 'Reconnecting' : 'Lobby'}</span><div class="lobby-hints" hidden={view.pairing === 'closed-room'}><p class="host-hints"><SoundHint sound={audio.sound}>{room.players.length > 0 && <span>Enter: pick a game</span>}<span>S: settings</span>{room.players.some(isLocalSeat) ? <span>L: leave</span> : <span>J: join from this keyboard</span>}{padConnected && !room.players.some(isLocalSeat) && <span class="host-pad-hint">Start on a game pad: join</span>}</SoundHint></p></div><span class="settings-slot" ref={settingsSlot}/><span class="player-count">{view.count}</span></header>
+    <header data-crowded={padConnected && room.players.length > 0 && !room.players.some(isLocalSeat)}><h1>Kaki Arcade</h1><span class="ka-chip" role="status">{view.pairing === 'reconnecting' ? 'Reconnecting' : 'Lobby'}</span><div class="lobby-hints" hidden={view.pairing === 'closed-room'}><p class="host-hints"><SoundHint sound={audio.sound}>{room.players.length > 0 && <span>Enter: pick a game</span>}<span ref={settingsHint} class="settings-hint" role="button" tabIndex={0} aria-disabled={!settingsAvailable} onClick={() => { if (settingsAvailable) remote.command('open'); }} onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); if (!event.repeat && settingsAvailable) remote.command('open'); } }}>S: settings</span>{room.players.some(isLocalSeat) ? <span>L: leave</span> : <span>J: join from this keyboard</span>}{padConnected && !room.players.some(isLocalSeat) && <span class="host-pad-hint">Start on a game pad: join</span>}</SoundHint></p></div><span class="player-count">{view.count}</span></header>
     <section class="ka-panel join-panel" aria-label="Join the room">
       <Overlap identity={view.pairing + view.joinLink}>
         {view.qrPayload ? <div class="join-content">

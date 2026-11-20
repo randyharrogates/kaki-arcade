@@ -374,3 +374,53 @@ pass is claimed.
 Close-out: no installs, network, commits, tracker/contract/lockfile edits or UAT
 execution. Requests: integrator to run and inspect the DOM tests, record measured
 clearance, and review the button in the bottom board strip and motion frame strips.
+
+## Round 6c — results guard, phone bounds and hint control (DATA-002, PLAT-006, PLAT-011, CTRL-009)
+
+- Results: the previous keyboard guard trusted the remote boolean before reading
+  phase/picker. A stale true could consume Escape (including pad B) and suppress
+  Enter. The guard now requires lobby phase and lobby picker; HostLobby also
+  clears the remote on departure or loss of availability. Settings includes
+  trigger visibility in its open/inert publication. Existing unmount cleanup
+  already resets the remote and restores the backgrounds: source inspection
+  does **not** establish why the integrator saw stale state. This is a defensive
+  fix; the reported DOM failure is not claimed resolved without the rerun.
+  Unit coverage exercises results Escape/Enter/pad B after opening/closing and
+  with a stale flag, plus visibility, leader loss and unmount cleanup.
+- Phone: Round 6 changed the lobby action row to two 21 px buttons. The lobby
+  still resolved percentage heights through an intrinsic transition grid row;
+  focusing confirmation could change that row's sizing. Give the player-lobby
+  transition layer the same absolute, definite remaining-height box as Settings.
+  The existing three-landscape-size DOM bounds check remains, with an additional
+  check after Cancel. The supplied 267.70 → 307.70 measurement is integrator
+  evidence; the fix has not been browser measured here.
+- Placement (D-316): replace the bottom slot/button with the existing unchanged
+  `S: settings` span, now `role="button"`, `tabIndex={0}`, click and Enter/Space
+  handlers, and `aria-disabled` when unavailable. S and the phone action remain.
+  The hint supplies the motion rectangle and receives focus only via `wasOpen`.
+  No header sizing, spacing or typography changes. Geometry coverage compares
+  the same boxes with/without interactive semantics and asserts one-line 34 px
+  hints against the count at 1920/1280/3840 with the long-name leader.
+  Widths are recorded by that test, not measured here. SoundHint currently
+  replaces the other hints while sound is suspended; it does not show a sound
+  hint alongside them. That existing visible behaviour is preserved.
+
+### Close-out and Requests
+
+DOM/browser checks and hint width measurement remain for the integrator. Do not
+accept placement if the one-line/geometry assertion fails; no shrink or reflow
+fallback has been introduced. No commits, installs, network or tracker changes.
+
+### Round 6c checks
+
+- Browser-free Vitest, explicitly enumerated 120 apps/web and packages/platform
+  files: **120 passed; 1,795 tests passed, one skipped**. Changed unit suites:
+  35/35 passed. Broad preliminary runs were interrupted before results; final
+  run completed in 36.12 seconds. Each command had a 900-second limit and used
+  VITEST_MAX_WORKERS=2 / PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false.
+- TypeScript build, changed TypeScript ESLint and design lint passed. CSS uses
+  the design lint; ESLint has no CSS configuration.
+- Initial suffix-only exclusion missed layout-fixtures.test.ts and
+  team-polish.test.ts: their browser launch attempts failed. The run was stopped;
+  final file enumeration excluded DOM/browser suites and files importing
+  Playwright. No DOM results, screenshots or hint-width measurements are claimed.
