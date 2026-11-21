@@ -126,3 +126,22 @@ it.each(['Chicken rice','Char kway teow','Kaya toast set'])('fits %s at the larg
 it('keeps the body title token when one line and the icon row fit (TR-001)',()=>{
   const {ctx}=canvasText();expect(versusCardTitle(ctx,'Tea').size).toBe(tvType.body);
 });
+
+// Widths deliberately exceed the device-font fixture: fallback must not depend
+// on a particular machine's installed display face.
+it.each([1920,1280])('squeezes every wide dish at the label floor on a %i TV stage (TR-001, TR-058)',stageWidth=>{
+  const scale=stageWidth/1920,contentWidth=128;
+  for(const recipe of [...RECIPE_LABELS.values(),{name:'Unbreakablylongdishname'}]){
+    const drawn:{value:string;width:number;y:number;size:number;maxWidth:number|undefined}[]=[];
+    const stub={font:'',measureText(value:string){return {width:value.length*parseFloat(stub.font),actualBoundingBoxDescent:13};},fillText(value:string,_x:number,y:number,maxWidth?:number){drawn.push({value,width:Math.min(stub.measureText(value).width,maxWidth??Infinity),y,size:parseFloat(stub.font),maxWidth});}};
+    const layout=versusCardTitle(stub as unknown as CanvasRenderingContext2D,recipe.name);
+    expect(drawn.map(line=>line.value).join(' ')).toBe(recipe.name);
+    expect(drawn.length).toBeLessThanOrEqual(2);
+    for(const line of drawn){
+      expect(line.size).toBeGreaterThanOrEqual(tvType.label);
+      expect(line.width*scale).toBeLessThanOrEqual(contentWidth*scale);
+    }
+    expect(layout.titleBottom+5+versusIconRow(4).size).toBeLessThanOrEqual(VERSUS_URGENCY_Y-5);
+    if(recipe.name==='Char kway teow')expect(drawn).toEqual([expect.objectContaining({size:21,maxWidth:contentWidth})]);
+  }
+});

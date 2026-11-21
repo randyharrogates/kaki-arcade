@@ -90,7 +90,12 @@ export function versusCardTitle(ctx:CanvasRenderingContext2D,value:string,iconCo
     });
     return {size,titleLines,titleBottom:Math.ceil(titleBottom)};
   }
-  throw new Error(`Versus title does not fit: ${value}`);
+  // Keep the label token and the complete title even when font metrics defeat
+  // wrapping. One baseline leaves room for the unchanged, single icon row.
+  ctx.font=`${String(tvType.label)}px ${fontStack.display}`;
+  const descent=ctx.measureText(value).actualBoundingBoxDescent;
+  ctx.fillText(value,CARD_INSET,tvType.label,width);
+  return {size:tvType.label,titleLines:[value],titleBottom:Math.ceil(tvType.label+(Number.isFinite(descent)?descent:space[8]))};
 }
 /** One line leaves both the label and points bands clear. */
 export function goldDishTitle(ctx:CanvasRenderingContext2D,value:string){

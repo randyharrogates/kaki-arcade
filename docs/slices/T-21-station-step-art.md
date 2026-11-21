@@ -225,3 +225,44 @@ Evidence: uat/evidence/T-21-station-step-art/round-6-checks.md.
 Requests: integrator rerun and visually inspect the versus cards at 1920 and 1280,
 including urgent orders, all four icons, bottom station labels and kitchen clearance.
 Visual confirmation remains pending; no new screenshots were produced in this round.
+
+## Round 7 — keep wide display titles renderable
+
+Requirements: TR-001, TR-058; D-220.
+
+The three preferred title layouts remain: 34 px on one line, 34 px on two lines,
+then 21 px on two lines, with measured ink clearance above the icon row. When
+none fits, versusCardTitle now draws the entire title on one 21 px baseline with
+canvas fillText's maxWidth set to the 128 px content band. This horizontally
+squeezes wide titles without dropping words, shrinking the label token or moving
+icons into another row. Removed the per-title render-path throw.
+
+Added all-RECIPE_LABELS unit coverage at 1920 and 1280 stage scales with deliberately
+wide glyph metrics and 13 px descenders, including an unbreakable word. The Char
+kway teow regression explicitly requires the maxWidth fallback. Both stages use
+the same logical 144 px card canvas; screen.ts scales the 1920 px stage to the
+viewport, yielding 144 and 96 px displayed cards respectively. Assertions cover
+complete text, at most two lines, label floor, scaled width and icon clearance.
+
+Corrected both DOM test pages to load the display stack and await document.fonts.ready
+before canvas measurement. The versus test checks every recipe at both stage scales,
+including effective maxWidth, label size, line count and icon clearance. Both inline
+scripts were syntax-parsed without launching a browser; their braces are balanced.
+
+Font investigation: this checkout has no display @font-face declaration, FontFace
+loader or DM Serif Display asset. packages/ui/src/type.ts explicitly documents device
+fallbacks until font bundling is implemented. screen.ts loads 55px fontStack.display
+through document.fonts.load; the DOM test now mirrors that exact load. The only font
+asset found is DM Sans Bold for art tooling. No substitute font asset was introduced.
+
+Close-out: checks ran one at a time with VITEST_MAX_WORKERS=2 and
+PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false. Targeted text.test.ts passed (17 tests);
+pnpm exec tsc -b passed; ESLint on text.ts, text.test.ts and text.dom.test.ts passed;
+design lint passed (729 files). Static parsing of both generated DOM inline scripts
+passed. No git, DOM/browser tests or pnpm uat ran.
+Evidence: uat/evidence/T-21-station-step-art/round-7-checks.md.
+
+Requests: integrator rerun the updated DOM test and T-07 versus showcase at 1920
+and 1280, inspecting Char kway teow, full titles and all icons. If the UAT environment
+injects a display webfont outside this checkout, provide that loader/asset so the DOM
+test can reproduce it; the test currently mirrors the checked-in host loader.
