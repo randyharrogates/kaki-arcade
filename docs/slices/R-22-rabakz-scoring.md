@@ -114,3 +114,25 @@ RZ-004, RZ-007, RZ-031 and PERF-001:
 Final targeted checks passed with `VITEST_MAX_WORKERS=2` and `PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false`: 335 distinct tests in ten files (Rabakz rules including conformance, views, host screen; platform layout, private placement, option metrics, session comparison and the new session timer test; controller-kit renderer; web game setup). Failures from the first run were corrected; only affected checks were repeated. `tsc -b tsconfig.build.json`, ESLint on changed TypeScript files (zero warnings), and design lint passed. Check logs are under `uat/evidence/R-22-rabakz-scoring/review2/`.
 
 No git command, commit, dependency change, shared tracker edit, DOM/browser test or performance/browser scenario was run. Visual and PERF-001 closure remain with the integrator as requested.
+
+## Round 5 — DOM regression follow-up
+
+RZ-003/004/005/009; CTRL-002. No git commands or commits.
+
+- Phone placement now checks the actual selected option-column geometry against the 89 × 68 in-play floors as well as label fit. Previously a long-label grid could select four rows of 40.75 px at 667 × 375 and still claim to fit. When the existing 55 px private strips cannot preserve those floors, short landscape placement tries a 34 px private strip with the existing compact margins/gaps. Answers take priority over spare private-strip height; the timer retains its full-width 21 px digit row and 5 px separation. This is game-neutral and still requires the private text and all controls to fit. Existing fitting strips, portrait packing, and the 844 × 390 short-name geometry remain unchanged.
+- The real-layout unit test now asserts answer-cell floors and that the required canvas cannot cause uniform downscaling at 667 × 375, 844 × 390 and 390 × 844, for leaders and guests.
+- TV keeps its event-resynchronised local linear animation (no per-frame allocations). Its bar has `data-question-timer-bar`; the three host DOM transition waits exclude only animations targeting that attribute. There was no existing timer filter. This preserves transition completion checks without awaiting a question-long clock; CSS transitions would also appear in `getAnimations()`.
+
+### Round 5 Close-out
+
+207 distinct unit tests passed across `games/rabakz/host/screen.test.ts`, `games/rabakz/src/rules/views.test.ts`, `packages/platform/src/game/layout.test.ts` and `packages/platform/src/game/private-placement.test.ts`. The new floor assertions first reproduced the failure; after the fix, only the affected views/private-placement files were repeated (56 passed). TypeScript build, changed-file ESLint (zero warnings), and design lint passed. Logs: `uat/evidence/R-22-rabakz-scoring/review2/round5-*.txt`. All commands used the requested environment flags where applicable. No DOM/browser tests, whole-suite verify, installs or shared tracker changes.
+
+Static impact review for integrator (these DOM tests were identified/read, **not run**):
+- `apps/web/src/rabakz-phone.dom.test.ts`: intended correction to all four font cases; retains the existing locked-status strips and 844 short-name geometry via passing unit coverage. Re-run required to confirm actual font metrics.
+- `apps/web/src/rabakz-host.dom.test.ts`: intended timer-only wait exclusion in both motion modes; all screen-transition animations remain awaited.
+- Other Rabakz DOM files expected unaffected: `apps/web/src/rabakz-phone-polish.dom.test.ts` (status-only/scoreboard fixtures), `apps/web/src/rabakz-picture.dom.test.ts` and `games/rabakz/host/picture.dom.test.ts` (TV photograph layout), `apps/web/src/rabakz-podium.dom.test.ts` (final TV results), `apps/web/src/room-code-rabakz.dom.test.ts` (TV room-code bounds), `games/rabakz/host/team-chips.dom.test.ts` (TV chips and shell badges). TV geometry, CSS and timer behaviour are unchanged; phone fallback requires a four-option grid and text-only private strip.
+- Also expected unaffected: previously passing `game-setup.dom.test.ts`, `phone-results-fit.dom.test.ts`, and `phone-controller-resize.dom.test.ts`; setup/results paths and physical-control placement are unchanged.
+
+### Round 5 Requests
+
+Integrator: run the two corrected DOM files and inspect phone text/target geometry at 667 × 375 (all font cases), 844 × 390 and 390 × 844. DOM fit and visual confirmation remain pending; unit placement checks are not browser evidence. The supplied `_briefs/R-22.r4-phone-dom.txt` was absent in this worktree; the failure description and new unit assertion supplied the reproduction. Update the round 4 architecture paste block to mention the short-landscape private-strip fallback if used at merge.

@@ -127,7 +127,7 @@ function QuestionTimer({ model, reduced }: { model: ScreenModel; reduced: boolea
     update();
     return () => { animation?.cancel(); clearTimeout(timeout); };
   }, [model.questionId, model.questionStartedStep, model.timerOffsetSteps, model.timerPaused, model.totalSteps, reduced]);
-  return <div class="rz-timer" role="timer" aria-label="Time remaining"><div class="rz-timer-track"><div ref={bar} /></div><span ref={digit} /></div>;
+  return <div class="rz-timer" role="timer" aria-label="Time remaining"><div class="rz-timer-track"><div ref={bar} data-question-timer-bar /></div><span ref={digit} /></div>;
 }
 
 function OptionGrid({ model, reduced, slow }: { model: ScreenModel; reduced: boolean; slow: number }) {

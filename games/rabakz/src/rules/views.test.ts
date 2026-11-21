@@ -126,6 +126,10 @@ for (const [width, height] of [[667,375], [844,390], [390,844]] as const) for (c
     const columns = optionColumns(answerOptions,answer.width,answer.height,placed.gap);
     const rows = Math.ceil(answerOptions.length / columns);
     const box = {width:(answer.width-(columns-1)*placed.gap)/columns,height:(answer.height-(rows-1)*placed.gap)/rows};
+    expect(placed.required.width).toBeLessThanOrEqual(area.width);
+    expect(placed.required.height).toBeLessThanOrEqual(area.height);
+    expect(box.width).toBeGreaterThanOrEqual(89);
+    expect(box.height).toBeGreaterThanOrEqual(68);
     expect(optionLabelStep('Short',box.width,box.height,true)).toBeGreaterThanOrEqual(21);
     for (const label of longOptions) {
       expect(label.length).toBeGreaterThanOrEqual(38);

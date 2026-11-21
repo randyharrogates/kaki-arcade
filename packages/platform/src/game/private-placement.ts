@@ -70,7 +70,9 @@ export function controlContentFits(parts:ReturnType<typeof packLayout>['parts'],
     }
     if (c.kind !== 'options') return true;
     const columns = optionColumns(c.options,width,height,gap), rows = Math.ceil(c.options.length/Math.max(1,columns));
-    return c.options.every(o => optionLabelStep(o.label,(width-(columns-1)*gap)/columns,(height-(rows-1)*gap)/rows,Boolean(o.face),c.options.length === 1) !== null);
+    return (width-(columns-1)*gap)/columns >= PHONE.inPlay.width &&
+      (height-(rows-1)*gap)/rows >= PHONE.inPlay.height &&
+      c.options.every(o => optionLabelStep(o.label,(width-(columns-1)*gap)/columns,(height-(rows-1)*gap)/rows,Boolean(o.face),c.options.length === 1) !== null);
   });
 }
 /** The kit and conformance reserve the same persistent row for visible motion. */
@@ -213,9 +215,12 @@ function placeControls(layout:Layout,view:PrivateView | null | undefined,area:Si
   const action = result.parts.find(p => p.control.kind === 'options' && p.control.options.length === 1 && !p.control.options[0]?.face);
   // Four-option grids with only an optional plain action prefer text above
   // the controls, leaving their full width available to option labels.
-  const strip = (compact = false) => {
+  const strip = (compact = false, short = false) => {
     if (!answers || result.parts.some(p => p !== answers && p !== action) || !blocks.every(b => b.kind === 'text')) return null;
-    const margin = compact ? space[8] : space[13], gap = compact ? space[5] : space[8], height = space[55];
+    const margin = compact ? space[8] : space[13], gap = compact ? space[5] : space[8];
+    // On short landscape screens the timer keeps its readable row; the private
+    // strip yields spare height before answer targets or labels can shrink.
+    const height = short ? space[34] : space[55];
     const separation = compact ? space[5] : space[13];
     const actionGap = compact ? space[13] : space[34];
     const width = area.width-2*margin;
@@ -236,7 +241,7 @@ function placeControls(layout:Layout,view:PrivateView | null | undefined,area:Si
       metrics:{fits:true,step:Math.min(...steps),steps,heights:blocks.map(() => height),widths},
     };
   };
-  const preferredStrip = strip() ?? strip(true);
+  const preferredStrip = strip() ?? strip(true) ?? (viewport.width > viewport.height && viewport.height < PHONE.height ? strip(true,true) : null);
   if (preferredStrip) return preferredStrip;
   if (answers && action) {
     const left = answers.left+answers.width+space[34];
