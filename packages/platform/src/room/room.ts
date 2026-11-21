@@ -46,7 +46,7 @@ export interface RoomPlayer {
   readonly midGameJoin: boolean;
   readonly awaitingRestore?: boolean;
   readonly restoreDeadline?: number | undefined;
-  readonly team: null | 'red' | 'blue';
+  readonly team: null | 'red' | 'blue' | 'gold' | 'green';
   readonly quality: Json;
 }
 export interface RoomState {
@@ -75,7 +75,7 @@ export type HostEvent = {
 } | {
   readonly type: 'team';
   readonly seat: number;
-  readonly team: null | 'red' | 'blue';
+  readonly team: null | 'red' | 'blue' | 'gold' | 'green';
 } | {
   readonly type: 'quality';
   readonly seat: number;
@@ -217,7 +217,7 @@ function validEvent(value: unknown, host: boolean): boolean {
       case 'phase': return ROOM_PHASES.some((p) => p === value.phase) &&
         typeof value.allowRunningJoin === 'boolean';
       case 'team': return seat && (value.team === null || value.team === 'red' ||
-        value.team === 'blue');
+        value.team === 'blue' || value.team === 'gold' || value.team === 'green');
       case 'quality': return seat && isJson(value.quality);
       default: return false;
     }

@@ -52,7 +52,7 @@ export function scenario(name: Scenario, count = name === 'one-player' ? 1 : 8):
       const late = state.players.at(-1);
       if (late?.info.team !== undefined) {
         const teamScores: [number, number] = [...state.teamScores];
-        teamScores[late.info.team] -= late.score;
+        teamScores[late.info.team as 0 | 1] -= late.score;
         // Historical scoreboard baselines describe the earlier membership.
         state = { ...state, teamScores };
       }
