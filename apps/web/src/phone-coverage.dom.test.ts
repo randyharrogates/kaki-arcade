@@ -197,6 +197,8 @@ it('PP-005 phone game surface covers the viewport and K-09 targets fit all three
         const activeMenu = page.locator('.ka-layout-engine:not(.ka-layout-ghost)');
         await activeMenu.getByRole('button', { name: 'Choose', exact: true }).waitFor();
         await page.waitForFunction(() => document.querySelector('.ka-layout-engine:not(.ka-layout-ghost)')?.getAttribute('data-fits') === 'true');
+        // Measure the settled controller, not its entrance (it overlaps the old state and scales in).
+        await page.evaluate(() => Promise.all(document.getAnimations().filter(a => a.effect?.getComputedTiming().iterations !== Infinity).map(a => a.finished)));
         expect(await page.getByRole('dialog', { name: 'Paused', exact: true }).count()).toBe(0);
         expect(await page.locator('.phone-menu-status').innerText()).toBe('Paused');
         // The header Menu action is replaced by the controller, not disabled under a veil.
