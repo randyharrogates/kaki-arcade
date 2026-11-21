@@ -335,7 +335,7 @@ it('PLAT-020/025 safely leaves an open field when a later Teams revision replace
 
 it.each([0, 1, 2].flatMap(index => (['continue-results', 'play-again', 'return-to-setup', 'failed-start'] as const).map(route => ({ index, route }))))('PLAT-020/025 resets moved focus on $route setup re-entry for game $index', async ({ index, route }) => {
   const f = await hostFixture(index);
-  const startRow = fields.length + Number(index === 2);
+  const startRow = fields.length + Number(f.host.teamSetup?.teamsOffered);
   const key = (key: string) => f.cb?.control('one', { v: 1, t: 'action', rev: 0, viewRev: f.host.teamSetup?.revision, data: { control: 'console-menu', key } });
   try {
     await f.finish();
