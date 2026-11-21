@@ -492,6 +492,69 @@ it('PLAT-036 a throwing music player cannot fail Start', async () => {
   host.stop(); warning.mockRestore();
 });
 
+it('PLAT-030 authenticates menu keys, forwards actor authority and rejects gameplay/stale menu presses', async () => {
+  const f = fixture(); const menu = vi.fn(); f.deps.menuInput = menu;
+  const host = f.make(); await host.start();
+  for (const id of ['a', 'b']) { f.callbacks.peer(id, f.peer()); f.callbacks.control(id, { v, t: 'hello', name: id }); }
+  const press = (id: string, key = 'Enter') => { f.callbacks.control(id, { v, t: 'action', rev: 0, viewRev: null, data: { control: 'console-menu', key } }); };
+  press('b'); expect(menu).not.toHaveBeenCalled();
+  host.roomInput({ type: 'phase', phase: 'paused', allowRunningJoin: false });
+  press('stranger'); press('b', 'KeyJ'); expect(menu).not.toHaveBeenCalled();
+  press('b', 'ArrowDown'); expect(menu).toHaveBeenLastCalledWith('ArrowDown', false);
+  press('a'); expect(menu).toHaveBeenLastCalledWith('Enter', true);
+  menu.mockClear(); host.roomInput({ type: 'phase', phase: 'playing', allowRunningJoin: false });
+  press('b'); expect(menu).not.toHaveBeenCalled(); host.stop();
+});
+
+it('PLAT-006 / PLAT-020 real phone dispatch preserves leader authority on picker, start, settings and results', async () => {
+  const f = fixture(); const menu = vi.fn(); f.deps.menuInput = menu;
+  const host = f.make(); await host.start();
+  for (const id of ['a', 'b']) { f.callbacks.peer(id, f.peer()); f.callbacks.control(id, { v, t: 'hello', name: id }); }
+  const check = () => {
+    for (const key of ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Enter', 'Escape']) {
+      menu.mockClear();
+      f.callbacks.control('b', { v, t: 'action', rev: 0, viewRev: null, data: { control: 'console-menu', key } });
+      expect(menu).not.toHaveBeenCalled();
+      f.callbacks.control('a', { v, t: 'action', rev: 0, viewRev: null, data: { control: 'console-menu', key } });
+      expect(menu).toHaveBeenCalledExactlyOnceWith(key, true);
+    }
+  };
+  host.settingsView({ kind: 'console-settings', screen: 'settings', selected: 0, detail: 'Auto', music: 50, effects: 50 });
+  check();
+  f.advance(200); host.leaderInput('a', 'open'); expect(host.picker.screen).toBe('picker'); check();
+  f.advance(200); host.leaderInput('a', 'select'); expect(host.picker.screen).toBe('start'); check();
+  host.roomInput({ type: 'phase', phase: 'results', allowRunningJoin: false }); check();
+  host.stop();
+});
+
+it('PLAT-025 stale settings cannot admit console-menu keys during team assignment', async () => {
+  const f = fixture(); const menu = vi.fn(); f.deps.menuInput = menu;
+  f.deps.session = { start: vi.fn().mockResolvedValue(undefined), control: vi.fn() };
+  const host = f.make(); await host.start();
+  for (const id of ['a', 'b']) { f.callbacks.peer(id, f.peer()); f.callbacks.control(id, { v, t: 'hello', name: id }); }
+  host.settingsView({ kind: 'console-settings', screen: 'settings', selected: 0, detail: 'Auto', music: 50, effects: 50 });
+  for (const action of ['open', 'next', 'next', 'select'] as const) { f.advance(200); host.leaderInput('a', action); }
+  host.teamInput('a', 'teams-toggle'); f.advance(200); host.leaderInput('a', 'start');
+  expect(host.teamSetup?.screen).toBe('teams');
+  host.settingsView({ kind: 'console-settings', screen: 'lobby', selected: 0, detail: 'Auto', music: 50, effects: 50 });
+  for (const key of ['Enter', 'Escape', 'ArrowLeft']) f.callbacks.control('a', { v, t: 'action', rev: 0, viewRev: null, data: { control: 'console-menu', key } });
+  expect(menu).not.toHaveBeenCalled(); host.stop();
+});
+
+it('PLAT-020 clears stale Settings before returning on a starting screen', async () => {
+  const f = fixture(); const menu = vi.fn(); f.deps.menuInput = menu;
+  f.deps.session = { start: () => new Promise<void>(() => undefined), stop: vi.fn() };
+  const host = f.make(); await host.start();
+  f.callbacks.peer('a', f.peer()); f.callbacks.control('a', { v, t: 'hello', name: 'Fern' });
+  host.settingsView({ kind: 'console-settings', screen: 'settings', selected: 0, detail: 'Auto', music: 50, effects: 50 });
+  for (const action of ['open', 'select', 'start'] as const) { f.advance(200); host.leaderInput('a', action); }
+  expect(host.picker.screen).toBe('starting');
+  expect(host.room.phase).toBe('lobby');
+  host.settingsView({ kind: 'console-settings', screen: 'lobby', selected: 0, detail: 'Auto', music: 50, effects: 50 });
+  f.callbacks.control('a', { v, t: 'action', rev: 0, viewRev: null, data: { control: 'console-menu', key: 'Enter' } });
+  expect(menu).not.toHaveBeenCalled(); host.stop();
+});
+
 it('TR-054 a pre-round back request returns to the existing setup with the same seats', async () => {
   const f = fixture(); f.deps.session = { start: vi.fn().mockResolvedValue(undefined), stop: vi.fn() };
   const host = f.make(); await host.start();
