@@ -2,6 +2,10 @@
 
 Newest first. One entry per closed slice, naming the requirement IDs.
 
+## 2026-11-22 — C-61 shake hint
+
+- With shake off, the phone names the real button to use, e.g. "Use the ○ Act button" (CTRL-007, C-61).
+
 ## 2026-11-22 — C-56, C-57, C-58 phone waiting and remote fit
 
 - While waiting for a player to rejoin, the phone shows one clear panel and its game controls cannot be pressed (C-56).
