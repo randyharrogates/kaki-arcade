@@ -19,9 +19,9 @@ The host calls the detector on published state updates, outside both simulation 
 frames. Session sound history survives remounts and consumes silent/inactive updates. Same
 cue bursts collapse to one; a cue may recur after five simulation steps (83.33 ms), no faster
 than the board's 83 ms cook-lane staggering. There is no deferred queue. Station work cues
-repeat only when work progress advances; warnings/completions sound on entry. Tutorial
+repeat only when a 0.4-second progress beat rises; warnings/completions sound on entry. Tutorial
 work can sound, but picker and tutorial entry are silent. Countdown covers the last three
-seconds. Trolley warning follows entry to the two-second warning window before each cadence;
+seconds. Trolley warning sounds once with the visual warning at tick 120, before the first move at tick 300;
 blocked follows the exposed item-block timestamp. A cook waiting in the path has no blocked
 timestamp in current rules and does not add a separate blocked cue.
 
@@ -119,3 +119,33 @@ This adds no runtime service or behaviour. This slice note is the only other out
 
 Integrator: run the batch listening UAT and performance checks above, then independent review.
 No contract, dependency, tracker or asset changes requested. No commits made, per round brief.
+
+## Review 1 fixes — round 2b (TR-063; D-346)
+
+1. Work cues now use `floor(progress / (0.4 * STEPS_PER_SECOND))` crossings for chop,
+   wash and assembly, and the same beat for extinguishing. Completion remains a separate
+   transition cue. The real held-Circle full-WORK_STEPS chop test hears seven work cues and
+   one completion; 60 extinguish progress steps produce two cues.
+2. Served and expired use each kitchen's public running totals, emitting once per rise even
+   if the total rises by two and intermediate publications were skipped. These two cues bypass
+   the five-step burst throttle so consecutive increases cannot be lost. Refused remains a
+   best-effort order event.
+3. Trolley sounds once on the same warning crossing/window as panels.ts (tick 120), never
+   on movement, blockage or reversal. The timing test calls advanceTrolley and observes real
+   moves at ticks 300, 480, 660 and 840, with only one warning at 120.
+4. Fresh history past the first second no longer plays start. Rejection fixtures retain the
+   real `{ code, ... }` reason object; serviceEvents.step distinguishes repeated rejections
+   with the same code and suppresses an already-seen event.
+5. Removed per-view JSON serialisation. Order event arrays compare by identity; reusable
+   entity/order maps replace per-view Map construction and repeated entity find scans.
+6. Batch listening cue reuse: burnt deliberately sounds like wrong; cooked also sounds on
+   washing completion. Listen for whether these remain understandable in the busy kitchen.
+
+Round 2b checks (sequential, both requested environment variables set, all below ten minutes):
+- Targeted Vitest: sound.test.ts and levels.test.ts — 131 tests passed (2 files).
+- `pnpm exec tsc -b tsconfig.build.json` — passed.
+- ESLint on sound.ts, sound.test.ts and model.ts — initially found a test non-null assertion;
+  replaced it with the known fixture station; rerun passed with zero warnings.
+
+No servers, browser/DOM tests, installs, network, commits or src edits. Batch listening UAT
+and hardware performance remain with the integrator; the fixes do not claim those checks.

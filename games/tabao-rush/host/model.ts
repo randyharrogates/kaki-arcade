@@ -1,3 +1,4 @@
+import type { ServiceEvent } from '../src/rules/recipes';
 import type { Tutorial } from '../src/rules/tutorial';
 /* eslint-disable @typescript-eslint/prefer-for-of -- Hot action selection uses indexed loops. */
 import type { CookPick } from '../src/rules/cook-picker';
@@ -17,7 +18,8 @@ export interface View {
   readonly players: readonly Participant[];
   readonly items: readonly Item[];
   readonly stations: ReturnType<typeof stationViews>;
-  readonly kitchens: readonly (Pick<Kitchen,'id'|'orders'|'score'|'tips'> & { readonly stars: number })[];
+  readonly kitchens: readonly (Pick<Kitchen,'id'|'orders'|'score'|'tips'|'completed'|'expired'> & { readonly stars: number })[];
+  readonly serviceEvents?: readonly ServiceEvent[];
   readonly orderEvents: readonly OrderEvent[];
   readonly timer: { readonly remaining: number; readonly total: number };
   readonly tick: number;

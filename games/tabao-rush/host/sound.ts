@@ -1,3 +1,4 @@
+import { STEPS_PER_SECOND } from '@kaki/platform';
 import type { Sound, SoundCue } from '@kaki/platform';
 import type { View } from './model';
 import { lunchRushStep } from './view-model';
@@ -41,60 +42,78 @@ export function scheduleCue(cue: Cue): SoundCue {
   };
 }
 
+const WORK_BEAT = 0.4 * STEPS_PER_SECOND;
+const beatRises = (before: number, after: number) => Math.floor(after / WORK_BEAT) > Math.floor(before / WORK_BEAT);
+// Reused synchronous detector scratch: no per-publication maps or repeated entity scans.
+const itemsBefore = new Map<number, View['items'][number]>();
+const cooksBefore = new Map<string, View['cooks'][number]>();
+const stationsBefore = new Map<string, View['stations'][number]>();
+const kitchensBefore = new Map<string, View['kitchens'][number]>();
+const ordersBefore = new Map<number, View['kitchens'][number]['orders'][number]>();
+
 /** Compare published state only. Never called by step or by the render frame loop. */
 export function cuesFor(previous: View | null, next: View): Cue[] {
   if (next.phase === 'pick') return [];
   const fresh = previous?.level.id !== next.level.id || previous.phase !== next.phase || next.tick < previous.tick;
-  if (fresh) return next.phase === 'tutorial' ? [] : ['start'];
+  if (fresh) return next.phase === 'tutorial' || next.tick > STEPS_PER_SECOND ? [] : ['start'];
   if (next.tick <= previous.tick) return [];
   const cues: Cue[] = [];
-  const beforeItems = new Map(previous.items.map(item => [item.id, item]));
+  itemsBefore.clear(); cooksBefore.clear(); stationsBefore.clear(); kitchensBefore.clear();
+  for (const item of previous.items) itemsBefore.set(item.id, item);
+  for (const cook of previous.cooks) cooksBefore.set(cook.id, cook);
+  for (const station of previous.stations) stationsBefore.set(station.id, station);
+  for (const kitchen of previous.kitchens) kitchensBefore.set(kitchen.id, kitchen);
   for (const item of next.items) {
-    const old = beforeItems.get(item.id);
+    const old = itemsBefore.get(item.id);
     if (item.place.kind === 'flight' && old?.place.kind !== 'flight') cues.push('throw');
     else if (item.place.kind === 'held' && (old?.place.kind !== 'held' || old.place.cook !== item.place.cook)) cues.push(old?.place.kind === 'flight' ? 'catch' : 'pickup');
     else if (old?.place.kind === 'held' && item.place.kind !== 'held') cues.push('putdown');
     if (old && item.kind === 'dish' && old.kind !== 'dish') cues.push('plate');
   }
-  for (const cook of next.cooks) if ((cook.dashReadyAt ?? 0) > (previous.cooks.find(c => c.id === cook.id)?.dashReadyAt ?? 0)) cues.push('dash');
+  for (const cook of next.cooks) if ((cook.dashReadyAt ?? 0) > (cooksBefore.get(cook.id)?.dashReadyAt ?? 0)) cues.push('dash');
   for (const station of next.stations) {
-    const old = previous.stations.find(s => s.id === station.id);
+    const old = stationsBefore.get(station.id);
     if (!old) continue;
     if (station.fire && !old.fire) cues.push('fire');
     if (!station.fire && old.fire) cues.push('fireOut');
-    if (station.extinguish > old.extinguish) cues.push('extinguish');
+    if (beatRises(old.extinguish, station.extinguish)) cues.push('extinguish');
     if (station.warning && !old.warning) cues.push('warning');
     if (station.status === 'burnt' && old.status !== 'burnt') cues.push('burnt');
-    if (station.rejection && station.rejection !== old.rejection) cues.push('wrong');
     if (station.progress > old.progress) {
-      if (station.type === 'chop') cues.push('chop');
-      else if (station.type === 'sink') cues.push('wash');
-      else if (old.progress === 0 && station.type !== 'plating') cues.push('cooking');
+      if (station.type === 'chop' && beatRises(old.progress, station.progress)) cues.push('chop');
+      else if (station.type === 'sink' && beatRises(old.progress, station.progress)) cues.push('wash');
+      else if (station.type === 'plating' && beatRises(old.progress, station.progress)) cues.push('plate');
+      else if (old.progress === 0 && !['plating', 'chop', 'sink'].includes(station.type)) cues.push('cooking');
     }
     if (station.status === 'done' && old.status !== 'done') cues.push(station.type === 'chop' ? 'chopped' : station.type === 'plating' ? 'plate' : 'cooked');
     if (station.type === 'plating' && station.contents && old.contents && station.contents !== old.contents && (station.contents.contents?.length ?? 0) > (old.contents.contents?.length ?? 0)) cues.push('plate');
   }
   for (const kitchen of next.kitchens) {
-    const old = previous.kitchens.find(k => k.id === kitchen.id);
+    const old = kitchensBefore.get(kitchen.id);
     if (!old) continue;
     if (kitchen.stars > old.stars) cues.push('stars');
+    if (kitchen.completed > old.completed) cues.push('served');
+    if (kitchen.expired > old.expired) cues.push('expired');
+    ordersBefore.clear();
+    for (const order of old.orders) ordersBefore.set(order.id, order);
     for (const order of kitchen.orders) {
-      const before = old.orders.find(o => o.id === order.id);
+      const before = ordersBefore.get(order.id);
       if (!before) cues.push('order');
       else if (order.warning && !before.warning) cues.push('impatient');
     }
   }
-  for (const event of next.orderEvents) if (event.step >= previous.tick && !previous.orderEvents.some(e => JSON.stringify(e) === JSON.stringify(event))) {
-    if (event.type === 'served') cues.push('served');
-    if (event.type === 'expired') cues.push('expired');
-    if (event.type === 'refused') cues.push('wrong');
+  if (next.orderEvents !== previous.orderEvents) for (const event of next.orderEvents) {
+    if (event.type === 'refused' && event.step >= previous.tick) cues.push('wrong');
+  }
+  if (next.serviceEvents !== previous.serviceEvents) for (const event of next.serviceEvents ?? []) {
+    if (event.type === 'rejected' && event.step >= previous.tick &&
+      !previous.serviceEvents?.some(old => old.type === 'rejected' && old.counter === event.counter && old.step === event.step)) cues.push('wrong');
   }
   if (lunchRushStep(next) !== undefined && lunchRushStep(previous) === undefined) cues.push('rush');
   if (next.trolley) {
     if (next.trolley.blockedSince !== undefined && previous.trolley?.blockedSince === undefined) cues.push('blocked');
-    // Same two-second warning window as the authored trolley cadence.
-    const window = (tick: number) => Math.floor((tick + TROLLEY_WARNING) / TROLLEY_CADENCE);
-    if (window(next.tick) > window(previous.tick)) cues.push('trolley');
+    // One cue with panels.ts's visual warning at tick 120; first move is tick 300.
+    if (previous.tick < TROLLEY_WARNING && next.tick >= TROLLEY_WARNING && next.tick < TROLLEY_WARNING + TROLLEY_CADENCE) cues.push('trolley');
   }
   const seconds = Math.ceil(next.timer.remaining / 60);
   if (seconds > 0 && seconds <= 3 && seconds !== Math.ceil(previous.timer.remaining / 60)) cues.push('countdown');
@@ -114,7 +133,7 @@ export function createKitchenSound() {
     local = next;
     if (history) history.previous = next;
     if (!sound || sound.getLevel('effects') === 0) return;
-    for (const cue of new Set(cues)) if (next.tick - (last.get(cue) ?? -Infinity) >= 5) {
+    for (const cue of new Set(cues)) if (cue === 'served' || cue === 'expired' || next.tick - (last.get(cue) ?? -Infinity) >= 5) {
       last.set(cue, next.tick);
       sound.play(scheduleCue(cue));
     }
