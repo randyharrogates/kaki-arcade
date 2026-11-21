@@ -1,5 +1,4 @@
-import { readyPhones } from '../../tools/uat/cook-picker.js';
-import { prepareController } from '../../tools/uat/controller.js';
+import { enterLevelPlay, readyPhones } from '../../tools/uat/cook-picker.js';
 import { tvAction } from '../../tools/uat/tv-select.js';
 // D-355: public selections use the leader phone remote on the TV.
 import assert from 'node:assert/strict';
@@ -63,9 +62,7 @@ export async function start(h,phones,index=0) {
   await tvAction(h, leader, 'Select');await tvAction(h, leader, 'Start');
   await chooseLevel(h,leader,index);
   await readyPhones(phones,h.host);
-  await prepareController(leader);
-  await leader.getByRole('button',{name:'Skip tutorial',exact:true}).click();
-  await leader.getByRole('button',{name:'Skip tutorial',exact:true}).waitFor({state:'hidden'});
+  await enterLevelPlay(phones,h.host);
   await leader.locator('[data-part="cross"] button').waitFor();
 }
 /** @param {Page} phone @param {number} x @param {number} y @param {number} ms */

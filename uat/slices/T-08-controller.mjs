@@ -1,4 +1,4 @@
-import { readyPhones } from '../../tools/uat/cook-picker.js';
+import { enterLevelPlay, readyPhones } from '../../tools/uat/cook-picker.js';
 import { resizeViewport } from '../../tools/uat/viewport.js';
 import { tvAction } from '../../tools/uat/tv-select.js';
 import { chooseLevel } from './T-17-one-level.mjs';
@@ -55,6 +55,7 @@ export default async function controller(h) {
   await tvAction(h, phone, 'Start');
   await chooseLevel(h,phone,'kopitiam-first-shift');
   await readyPhones(phones,h.host);
+  await enterLevelPlay(phones,h.host);
   await phone.locator('[data-target="cross"]').waitFor();
   } catch (error) { await h.shot('failure-phone', phone); await h.shot('failure-second', second); await h.shot('failure-tv'); throw error; }
   for(const size of [{width:844,height:390},{width:667,height:375},{width:932,height:430}]) {

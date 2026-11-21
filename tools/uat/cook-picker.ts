@@ -32,3 +32,25 @@ export async function readyPhones(phones: readonly Page[], host: Page): Promise<
     await prepareController(phone);
   }
 }
+
+/** TR-055 / D-311 / D-395: non-tutorial slices use the leader's real skip action.
+ * Readiness must finish first; the tutorial precedes the chosen level, not a separate level. */
+export async function enterLevelPlay(phones: readonly Page[], host: Page): Promise<void> {
+  const leader = phones[0];
+  assert.ok(leader, 'A leader is required to skip the first-run tutorial');
+  // These shipped phase layers also exist in production (the __trView seam does not).
+  await host.locator('.tr-cook-picker[hidden]').waitFor({ state: 'attached' });
+  const tutorialLayer = host.locator('.tr-tutorial');
+  const tutorial = await tutorialLayer.isVisible();
+  if (tutorial) {
+    const skip = leader.getByRole('button', { name: 'Skip tutorial', exact: true });
+    await skip.waitFor();
+    await skip.click();
+  }
+  await host.locator('.tr-tutorial[hidden]').waitFor({ state: 'attached' });
+  for (const phone of phones) {
+    await phone.locator('.ka-motion-parts:visible').or(phone.locator('.ka-layout-engine:not(.ka-layout-ghost) [data-part="cross"] button')).first().waitFor();
+    await prepareController(phone);
+    await phone.locator('.ka-layout-engine:not(.ka-layout-ghost) [data-part="cross"] button').waitFor();
+  }
+}

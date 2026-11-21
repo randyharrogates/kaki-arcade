@@ -1199,3 +1199,42 @@ is retained except one extra TV Continue still per mode; runtime/phone counts
 otherwise remain as each slice declares. Verification: targeted cook-picker
 and rerun unit tests pass (24 tests); tsc -b passes; design lint passes (738
 files). ESLint's optional-chain finding was corrected and rerun.
+
+## Round 24 — phone join clocks and first-run tutorial (TR-055, TR-064, D-311, D-395)
+
+- X-12-rabakz-teams: rerun 4 log confirms waitSeated's 15-second timeout.
+  The phone clock was paused before openJoin, freezing page startup timers.
+  Install remains before join, but pauseAt now runs only after waitSeated.
+  Reduced motion and paused seated controllers still provide stable stills.
+  Existing phones still resume before resetPhone; later gameplay pause/resume
+  sequences are unchanged. Swept all uat/slices clock.install/pauseAt calls:
+  no other phone clock is paused before openJoin/goto; remaining installations
+  are on the host. No additional clock fixes required.
+- Correction to round 23: there is no missing tutorial catalogue entry or
+  T-24 mismatch. Tutorial is the first-run phase before the selected level.
+  The leader's Skip tutorial action is supported real input under D-395,
+  not an app workaround. The previously reported T-08 blocker is withdrawn.
+- Added enterLevelPlay alongside readyPhones: after readiness, wait for the
+  TV cook picker to close, click the leader's Skip tutorial if the tutorial
+  is visible, wait for the TV tutorial layer to close, dismiss motion prompts
+  through prepareController, then wait for each in-play controller. Uses
+  shipped DOM phase layers so production does not depend on dev __trView.
+- T-08-controller, T-09-cook-picker and C-16-start-game now call that flow
+  after readyPhones. T-17-one-level uses it in start instead of unconditionally
+  clicking Skip tutorial, accepting rooms already past their first run.
+- Tutorial sweep: A-12-music and X-13-wok-kaki-versus already skip before
+  waiting for play. C-29d-production-chip deliberately captures tutorial and
+  its skip-to-kitchen transition and already uses the real skip input.
+  C-16b and X-11 stop at cook-picker checks rather than entering gameplay.
+  T-10 remains unchanged and plays through the tutorial. T-07 uses fixtures.
+
+### Close-out and Requests
+
+Checks ran sequentially with VITEST_MAX_WORKERS=2 and
+PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false: cook-picker.test.ts passed (7 tests,
+non-DOM doubles, including tutorial and already-playing paths); pnpm exec
+ tsc -b passed; ESLint on all seven changed source/test files passed; design
+lint passed (738 files). No git, browser/DOM tests or pnpm uat ran. No new
+runtime evidence or runtime pass claimed. Integrator should rerun X-12 and
+the affected Wok Kaki slices. No new app fault identified by this repair;
+the earlier R-19 TV Continue app-fault report is unchanged.

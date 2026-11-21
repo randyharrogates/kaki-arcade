@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/require-await -- Non-DOM Playwright doubles preserve asynchronous contracts. */
 import { expect, it } from 'vitest';
 import type { Page } from 'playwright';
-import { readyPhones } from './cook-picker';
+import { enterLevelPlay, readyPhones } from './cook-picker';
 
 function phone(initial: 'picker' | 'ready' | 'tutorial' | 'play', stuck = false) {
   let state = initial;
@@ -53,4 +53,18 @@ it('TR-064 readies a seat when its phone heading is stale but the TV says choosi
   p.page.evaluate = (async () => true) as Page['evaluate'];
   await readyPhones([p.page], { evaluate: async () => p.ready(), waitForTimeout: async () => undefined } as unknown as Page);
   expect(p.calls.filter(call => call === 'Circle')).toHaveLength(1);
+});
+
+it.each([true, false])('TR-055 enters level play with tutorial=%s using only leader skip', async tutorial => {
+  const calls: string[] = [];
+  const controller = { waitFor: async () => { calls.push('controller'); }, or() { return this; }, first() { return this; } };
+  const leader = {
+    getByRole: () => ({ waitFor: async () => { calls.push('skip visible'); }, click: async () => { calls.push('skip'); } }),
+    locator: (selector: string) => selector === '.ka-motion-parts' ? { count: async () => 0 } : controller,
+  } as unknown as Page;
+  const host = {
+    locator: () => ({ waitFor: async () => { calls.push('phase wait'); }, isVisible: async () => tutorial }),
+  } as unknown as Page;
+  await enterLevelPlay([leader], host);
+  expect(calls).toEqual(['phase wait', ...(tutorial ? ['skip visible', 'skip'] : []), 'phase wait', 'controller', 'controller']);
 });

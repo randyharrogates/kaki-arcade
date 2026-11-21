@@ -75,11 +75,12 @@ export default async function teamsAndClocks(h) {
     // D-355: landscape exposes the menu remote; portrait shows the rotation prompt.
     await resizeViewport(phone, { width: 844, height: 390 });
     await phone.clock.install();
-    await phone.clock.pauseAt(await phone.evaluate(() => Date.now()) + 50);
     await phone.emulateMedia({ reducedMotion: 'reduce' });
     await h.openJoin(phone, `X12Guest${String(index + 1)}`);
     await phone.getByRole('button', { name: 'Join', exact: true }).click();
     await h.waitSeated(phone, `X12Guest${String(index + 1)}`);
+    // Keep join/render timers running; freeze only seated controllers for stable stills.
+    await phone.clock.pauseAt(await phone.evaluate(() => Date.now()) + 50);
     return phone;
   }
   /** @param {number} count @param {number} seconds */
