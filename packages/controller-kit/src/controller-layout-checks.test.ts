@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
-import { layoutFit } from './layout-fit';
+import { layoutFit, layoutPartStyle } from './layout-fit';
 import { controlSizes, faceSpan } from './button-sizing';
 import { placeController } from './private-panel';
 import { layoutFixtures } from './test-fixtures/layout-fixtures';
@@ -55,7 +55,7 @@ it.each([[667,375,307],[844,390,322],[932,430,362]])('CTRL-002 K-04 D-306 ring p
   }
   const [a,b] = faces;
   if (!a || !b) throw new Error('Missing faces');
-  expect(Math.hypot(a.left-b.left,a.top-b.top)-a.width).toBeCloseTo(placed.gap);
+  expect(Math.hypot(a.left-b.left,a.top-b.top)-a.width).toBeCloseTo(placed.gap,1);
 });
 
 it('CTRL-003 K-05 reproduces the text panel boxes independently of browser font measurement', () => {
@@ -94,3 +94,37 @@ it.each([[667,375,307],[667,443,375],[844,390,322],[932,430,362]])('CTRL-003 D-2
   expect(placed.parts.map(p => p.control.id)).toEqual(['answers']);
   for (const part of placed.parts) expect(part.top-placed.panel.top-placed.panel.height).toBeCloseTo(placed.margin === 13 ? 13 : 5);
 });
+
+// K-04: reproduce the renderer's inline border boxes and CSS layout precision,
+// rather than testing only ideal floating-point placement coordinates.
+it.each([[667,375,307,108,13],[844,390,322,110,21],[932,430,362,121,21]])(
+  'CTRL-002 rendered outer rim boxes at %s × %s', (width,height,playHeight,size,gap) => {
+    const layout = layoutFixtures['stick-faces'];
+    if (!layout) throw Error('Missing stick fixture');
+    const area = {width,height:playHeight};
+    const placed = placeController(layout,null,area,false,{}, {width,height});
+    const fit = layoutFit(area,placed.required);
+    expect(fit.scale).toBe(1);
+    const boxes = placed.parts.filter(p => p.control.kind === 'button').map(p => {
+      const style = layoutPartStyle(p);
+      const cssPixel = (value:string) => Math.floor(parseFloat(value)*64)/64;
+      return {left:cssPixel(style.left),top:cssPixel(style.top),width:cssPixel(style.width),height:cssPixel(style.height)};
+    });
+    expect(boxes).toHaveLength(4);
+    expect(placed.gap).toBe(gap);
+    for (const box of boxes) { expect(box.width).toBe(size); expect(box.height).toBe(size); }
+    let adjacent = 0;
+    for (const [i,a] of boxes.entries()) for (const b of boxes.slice(i+1)) {
+      const distance = Math.hypot(a.left+a.width/2-b.left-b.width/2,a.top+a.height/2-b.top-b.height/2)-(a.width+b.width)/2;
+      expect(distance).toBeGreaterThanOrEqual(0); // circular outer rims never overlap
+      expect(distance).toBeGreaterThanOrEqual(gap-0.01);
+      if (a.left !== b.left && a.top !== b.top) {
+        adjacent++;
+        expect(distance).toBeLessThan(gap+Math.SQRT2/64);
+      }
+    }
+    expect(adjacent).toBe(4);
+    const css = readFileSync(new URL('./layout.css',import.meta.url),'utf8');
+    expect(css).toMatch(/\.ka-layout-target \{[^}]*box-sizing: border-box;[^}]*width: 100%; height: 100%/);
+    expect(css).toMatch(/\.ka-layout-face \{[^}]*border: var\(--ka-space-5\) solid/);
+  });

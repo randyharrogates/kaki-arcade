@@ -70,7 +70,7 @@ it.each(areas)('CTRL-002 no motion preserves placement at %i × %i', (width,heig
   if (!golden) throw Error('Missing baseline');
   const [left,top,stickWidth,stickHeight,faceLeft,faceTop,size,gap] = golden as [number,number,number,number,number,number,number,number];
   expect(placed.parts[0]).toMatchObject({left,top,width:stickWidth,height:stickHeight});
-  const step = (size+gap)/Math.SQRT2;
+  const step = Math.ceil((size+gap)/Math.SQRT2*64)/64;
   for (const [i,offset] of [[step,0],[0,step],[2*step,step],[step,2*step]].entries()) {
     expect(placed.parts[i+1]?.left).toBeCloseTo(faceLeft+(offset[0] ?? 0));
     expect(placed.parts[i+1]?.top).toBeCloseTo(faceTop+(offset[1] ?? 0));

@@ -193,8 +193,10 @@ function placeControls(layout:Layout,view:PrivateView | null | undefined,area:Si
     const available = availableAt(margin);
     const gap = [space[34], space[21], space[13]].find(g => span(desired, g) <= available) ?? space[13];
     const size = Math.max(minimum, Math.min(desired, Math.floor((available - Math.SQRT2 * gap) / (1 + Math.SQRT2))));
-    const step = (size + gap) / Math.SQRT2;
-    const extent = Math.ceil(span(size,gap));
+    // Browser layout uses fractional CSS pixels. Round outward so quantisation cannot
+    // reduce D-306's clearance between the outer edges of the white border rings.
+    const step = Math.ceil((size + gap) / Math.SQRT2 * 64) / 64;
+    const extent = Math.ceil(size+2*step);
     const left = area.width - margin - extent;
     const top = margin + Math.max(0,Math.floor((area.height - 2 * margin - extent) / 2));
     const parts = [{ control: stick, left: margin, top: margin, width: left - 2 * margin, height: area.height - 2 * margin },
