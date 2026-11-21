@@ -68,3 +68,18 @@ fieldset.setup-teams-row { border: 0; padding: 0; margin: 0; min-width: 0; }
   .phone-game-setup[data-four-rows="true"][data-expanded="false"] .setup-teams-row { grid-column: 1 / -1; grid-row: 3; }
   .phone-game-setup[data-four-rows="true"][data-expanded="false"] footer { grid-column: 1 / -1; grid-row: 4; }
 }
+/* PLAT-020 / D-359: one visible host-owned focus, reading down the settings column. */
+.game-setup-mirror[data-selecting="true"] { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; grid-auto-flow: row; position: relative; }
+.game-setup-mirror[data-selecting="true"] .setup-mirror-row { padding: var(--ka-space-5) var(--ka-space-8); border: var(--ka-space-5) solid transparent; }
+.game-setup-mirror [data-focused="true"] { border-color: var(--ka-ink); }
+.tv-setting-choices { position: absolute; inset: 0; z-index: 3; padding: var(--ka-space-13); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ka-space-5); font-size: var(--ka-type-21); }
+.tv-setting-choices strong { grid-column: 1 / -1; }
+.tv-setting-choices > div { border: var(--ka-space-5) solid transparent; padding: var(--ka-space-5); }
+.tv-setting-choices > div[data-focused="true"] { border-color: var(--ka-ink); }
+.game-tile[data-expanded="true"] .game-tile-content:has(.game-setup-mirror) .game-copy { display: contents; }
+.game-tile[data-expanded="true"] .game-tile-content:has(.game-setup-mirror) .game-metadata { grid-column: 1; grid-row: 2; }
+.game-tile[data-expanded="true"] .game-copy > .game-setup-slot { grid-column: 2; grid-row: 1 / span 2; }
+.game-tile[data-expanded="true"] .game-tile-content:has(.game-setup-mirror) .game-detail { grid-row: 3; grid-column: 1 / -1; }
+.game-tile[data-expanded="true"] .game-tile-content:has(.game-setup-mirror) .game-metadata h2 { font-size: var(--ka-type-55); }
+.game-tile[data-expanded="true"] .game-tile-content:has(.game-setup-mirror) .game-metadata p { font-size: var(--ka-type-21); }
+.game-setup-mirror[data-selecting="true"] .setup-mirror-problem { position: relative; inset: auto; grid-column: 1 / -1; }

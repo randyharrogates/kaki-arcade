@@ -264,3 +264,20 @@ it('CTRL-002 existing game layout families retain fit at both phone sizes', asyn
     }
   }
 });
+
+it('PLAT-020 D-359 TV settings refuse non-leaders and invalid Start, retaining multi focus', async () => {
+  const f = await hostFixture(); await f.finish();
+  const key = (key: string, who = 'one') => f.cb?.control(who, { v: 1, t: 'action', rev: 0, viewRev: f.host.teamSetup?.revision, data: { control: 'console-menu', key } });
+  const revision = f.host.teamSetup?.revision;
+  key('ArrowDown', 'two'); key('ArrowRight', 'two'); key('Enter', 'two');
+  expect(f.host.teamSetup?.revision).toBe(revision);
+  key('ArrowRight'); expect(f.host.teamSetup?.settings?.fields[0]).toMatchObject({options:[{}, {chosen:true}, {}]});
+  key('ArrowRight'); expect(JSON.stringify(f.messages.at(-1))).toContain('Choose a larger pool');
+  key('ArrowDown'); key('Enter'); key('ArrowRight');
+  expect(f.host.teamSetup?.focus).toEqual({ row: 1, option: 0 });
+  expect(f.host.teamSetup?.settings?.problem).toBe('Choose a larger pool');
+  key('Escape');
+  for (let i = 0; i < 5; i++) key('ArrowDown');
+  key('Enter'); expect(f.session.start).not.toHaveBeenCalled();
+  f.clock.advance(150); key('Escape'); expect(f.host.picker.screen).toBe('picker'); f.host.stop();
+});

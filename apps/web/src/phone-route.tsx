@@ -1,5 +1,5 @@
 import { PhoneMenuPanel, PhoneMenuHeading } from './phone-menu-panel';
-import { menuScreen, controllerLayout } from './menu-controller';
+import { menuScreen, controllerLayout, selectionStatus } from './menu-controller';
 import { TEAM_LABELS } from '@kaki/platform';
 import { isSelectionRemote, phoneHeaderHeading } from './phone-heading';
 import '../../../packages/controller-kit/src/layout.css';
@@ -8,8 +8,8 @@ import '../../../packages/controller-kit/src/buttons.css';
 import '../../../packages/controller-kit/src/stick.css';
 import type { ComponentChildren } from 'preact';
 import { createPortal } from 'preact/compat';
-import { GameSetup } from './game-setup-route';
-import { PhoneTeams, TeamsToggle } from './team-setup-route';
+
+
 import { installPhoneFullscreen, installPhoneManifest } from './phone-fullscreen';
 import { pageWake, shellAfterWake } from './phone-wake';
 import type { LayoutOutput } from '@kaki/controller-kit';
@@ -18,7 +18,7 @@ import '@kaki/controller-kit/shell.css';
 import { pickerAnnouncement } from './picker-announcement';
 import { duration } from '@kaki/ui';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
-import { createPhone, phoneView, phoneController, offersTeamChoice } from './phone';
+import { createPhone, phoneView, phoneController } from './phone';
 import type { PhoneView } from './phone';
 import { phoneBrowserDependencies } from './phone-browser';
 import { Icon } from './icons';
@@ -95,16 +95,16 @@ export function PhonePage() {
   const teamAnnouncement = ownTeam === undefined ? '' : ` Your team is ${TEAM_LABELS[ownTeam]}. ${view.teamSetup?.notice ?? ''}`;
   const form = view.action === 'Join' && !view.renaming;
   const feedback = (): void => { if ('vibrate' in navigator) navigator.vibrate(duration.fast); };
-  const teamChoice = offersTeamChoice(view) && view.teamSetup?.screen === 'choice' ? <TeamsToggle reason={view.teamSetup.teamsReason} locked={Boolean(view.teamSetup.teamsLocked)} enabled={view.teamSetup.enabled} toggle={() => { feedback(); phone.current?.teamInput('teams-toggle'); }}/> : null;
+  const teamChoice = null;
   if (view.rejoinSeats) return <main ref={setPage} class="phone-page ka-surface" data-theme="console"><section class="phone-join ka-panel"><h1>Are you one of these players?</h1><div class="phone-fields">{view.rejoinSeats.map(player => <button class="ka-panel ka-pressable rejoin-choice" key={player.seat} onClick={() => { phone.current?.claimSeat(player.seat); }}><span class="rejoin-colour" style={{ background: `var(--ka-seat-${String(player.colour + 1)})` }}>{player.seat}</span>{player.name}</button>)}<button class="ka-panel ka-pressable" onClick={() => { phone.current?.claimSeat(null); }}>I'm new</button></div></section></main>;
-  if (controller && wakeReady) return <GameController removePlayer={seat => { phone.current?.removePlayer(seat); }} leave={() => { phone.current?.leave(); }} teamChoice={teamChoice} sessionCommand={action => { phone.current?.sessionCommand(action); }} menuOptions={view.leader && view.picker?.screen === 'start' && view.teamSetup?.screen === 'choice' ? <GameSetup setup={view.teamSetup} leader leaderName={view.name} change={(id, value) => { feedback(); phone.current?.settingInput(id, value); }} toggle={() => { feedback(); phone.current?.teamInput('teams-toggle'); }} start={() => { feedback(); phone.current?.pickerInput('start'); }} back={() => { feedback(); phone.current?.pickerInput('back'); }}/> : null} controller={controller} view={view} send={output => { phone.current?.controllerInput(output); }}/>;
+  if (controller && wakeReady) return <GameController removePlayer={seat => { phone.current?.removePlayer(seat); }} leave={() => { phone.current?.leave(); }} teamChoice={teamChoice} sessionCommand={action => { phone.current?.sessionCommand(action); }} menuOptions={null} controller={controller} view={view} send={output => { phone.current?.controllerInput(output); }}/>;
   return <main ref={setPage} class="phone-page ka-surface" data-seated={view.seat !== null} data-setup={view.leader && view.teamSetup?.screen === 'choice' && picker?.screen === 'start'} data-theme={view.theme} data-results={results} data-leader={view.leader} aria-label="Phone lobby">
     <PhoneLive announcement={announcement}><span>{teamAnnouncement}</span></PhoneLive>
     {view.seat !== null && <header class="phone-id"><span class="phone-badge" style={{ backgroundColor: view.colour }}>{view.seat}</span><strong>{view.name}</strong><span class="phone-connection" role="img" aria-label={view.connected ? 'Connected' : 'Disconnected'} data-connected={view.connected}><Icon kind={view.connected ? 'good' : 'weak'}/><span aria-hidden="true">{view.connected ? 'Connected' : 'Disconnected'}{ownTeam === undefined ? '' : ` · on ${TEAM_LABELS[ownTeam]}`}</span></span><button class="phone-leave ka-panel ka-pressable" onClick={() => { feedback(); phone.current?.leave(); }}>Leave</button></header>}
     <Overlap fade identity={view.settings ? 'settings' : view.teamSetup?.screen === 'teams' ? 'teams' : results ? 'results' : picker && picker.screen !== 'lobby' ? 'picker' : view.renaming ? 'rename' : form ? 'form' : 'lobby'}>{() => view.connected && view.leader && view.settings ? <section class="phone-settings" aria-label="TV Settings">
       <div class="phone-status" aria-live="polite"><h2>TV Settings</h2><strong>{['Detail level', 'Music', 'Effects'][view.settings.selected]}</strong><output>{view.settings.selected === 0 ? view.settings.detail : `${String(view.settings.selected === 1 ? view.settings.music : view.settings.effects)}%`}</output></div>
       <div class="phone-settings-controls">{([['previous', '↑ Previous'], ['next', '↓ Next'], ['lower', '−'], ['raise', '+'], ['close', 'Back']] as const).map(([action, label]) => <button class="ka-panel ka-pressable" aria-label={action === 'lower' ? 'Decrease' : action === 'raise' ? 'Increase' : label} onClick={() => { feedback(); phone.current?.consoleSettings(action); }}>{label}</button>)}</div>
-    </section> : view.connected && view.teamSetup?.screen === 'teams' ? <PhoneTeams setup={view.teamSetup} seat={view.seat} leader={view.leader} send={(control, value) => { feedback(); phone.current?.teamInput(control, value); }}/> : view.connected && view.teamSetup?.screen === 'choice' && !results && picker?.screen === 'start' ? <GameSetup setup={view.teamSetup} leader={view.leader} leaderName={picker.leaderName ?? 'The leader'} change={(id, value) => { feedback(); phone.current?.settingInput(id, value); }} toggle={() => { feedback(); phone.current?.teamInput('teams-toggle'); }} start={() => { feedback(); phone.current?.pickerInput('start'); }} back={() => { feedback(); phone.current?.pickerInput('back'); }}/> : view.renaming ? <section class="phone-join ka-panel">
+    </section> : view.renaming ? <section class="phone-join ka-panel">
       <div class="phone-intro"><h1>Change your name</h1></div>
       <form class="phone-fields" onSubmit={event => { event.preventDefault(); feedback(); phone.current?.saveName(name); }}>
         <label for="rename">Your name</label>
@@ -186,7 +186,7 @@ export function GameController({ menuOptions, controller, view, send, sessionCom
   // Every picture preload settles before controls unlock; failures keep labelled fallbacks.
   const picturesPending = needsPictures && pictures?.id !== gameId;
   const blocked = !view.connected;
-  const dimmed = consoleMenu && view.phase !== 'paused' && !view.leader;
+  const dimmed = consoleMenu && view.phase !== 'paused' && view.teamSetup?.screen !== 'teams' && !view.leader;
   const veil = !view.connected ? 'lost' : view.phase === 'paused' ? 'paused' : 'playing';
   const veils = useRef<HTMLDivElement>(null);
   const menu = useRef<HTMLButtonElement>(null);
@@ -209,7 +209,7 @@ export function GameController({ menuOptions, controller, view, send, sessionCom
   const notice = !view.connected ? 'Host disconnected. Reconnecting… Your seat is kept for 2 minutes.' : view.phase === 'paused' ? view.waiting?.message ?? (view.leader ? 'Paused.' : 'Paused. Only the leader can quit.') : '';
   return <div class="phone-game-page" data-menu={consoleMenu} data-paused={view.phase === 'paused'} data-console-controls={Boolean(sessionCommand)} data-waiting={Boolean(view.waiting?.message)} data-blocked={blocked} data-theme={controller.theme}>
     <PhoneLive announcement={notice}/>
-    <ControllerShell {...controller} selectionRemote={!consoleMenu && isSelectionRemote(view.gameLayout)} badge={view.gamePrivateView?.headerBadge} {...(consoleMenu ? { heading: <PhoneMenuHeading stats={view.phase === 'results' ? view.resultStats ?? [] : []} status={typeof view.waiting?.countdown === 'number' ? `Back in ${String(view.waiting.countdown)}` : view.waiting?.message ?? (view.phase === 'paused' ? 'Paused' : dimmed ? `${view.picker?.leaderName ?? view.roomLeaderName ?? 'The leader'} chooses` : 'Watch the TV')}/> } : pictureHeading?.kind === 'text' ? { heading: pictureHeading.text } : {})}>
+    <ControllerShell {...controller} selectionRemote={view.teamSetup?.screen === 'teams' || !consoleMenu && isSelectionRemote(view.gameLayout)} badge={view.gamePrivateView?.headerBadge} {...(consoleMenu ? { heading: <PhoneMenuHeading stats={view.phase === 'results' ? view.resultStats ?? [] : []} status={typeof view.waiting?.countdown === 'number' ? `Back in ${String(view.waiting.countdown)}` : view.waiting?.message ?? (selectionStatus(view) ?? (view.phase === 'paused' ? 'Paused' : dimmed ? `${view.picker?.leaderName ?? view.roomLeaderName ?? 'The leader'} chooses` : 'Watch the TV'))}/> } : pictureHeading?.kind === 'text' ? { heading: pictureHeading.text } : {})}>
       {header && !consoleMenu && headerAction?.kind === 'options' && createPortal(<button class="phone-header-action ka-panel ka-pressable" disabled={blocked} onClick={() => { const option = headerAction.options[0]; if (option && view.gameLayout) send({ control: headerAction.id, revision: view.gameLayout.revision, phase: 'choose', value: option.id }); }}><span class="phone-session-pill">{headerAction.options[0]?.label}</span></button>, header)}
       {header && !consoleMenu && sessionCommand && createPortal(<button ref={menu} class="phone-session-button ka-pressable" disabled={blocked} onClick={() => { sessionCommand(); }}><span class="phone-session-pill">Menu</span></button>, header)}
       <div ref={controls} class="phone-game-controls" inert={blocked || picturesPending || dimmed} data-dimmed={dimmed} aria-busy={picturesPending} aria-hidden={blocked}>{area && renderedLayout && <LayoutEngine images={pictures?.urls ?? {}} layout={renderedLayout} privateView={consoleMenu ? null : view.gamePrivateView} area={area} viewport={area.viewport} isLeader={view.leader} onOutput={output => { if (!blocked && !picturesPending && !dimmed) send(output); }}/>}</div>

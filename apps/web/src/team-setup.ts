@@ -6,6 +6,9 @@ import { validSettingsView } from './game-setup';
 import type { SettingsView } from './game-setup';
 import type { PlayerInfo, RoomState } from '@kaki/platform';
 interface TeamSetupBase {
+  focus?: { row: number; option: number | null };
+  direct?: boolean;
+  markerFocus?: string | null; markerHeld?: boolean;
   kind: 'team-setup'; revision: number; enabled: boolean;
   players: PlayerInfo[]; error: string | null;
   notice?: string | null; refused?: boolean;
@@ -27,6 +30,12 @@ export function teamSetupView(value: unknown): TeamSetupView | null {
     !('players' in value) || !Array.isArray(value.players) ||
     ('notice' in value && value.notice !== null && typeof value.notice !== 'string') ||
     ('refused' in value && typeof value.refused !== 'boolean') ||
+    ('direct' in value && typeof value.direct !== 'boolean') ||
+    ('markerHeld' in value && typeof value.markerHeld !== 'boolean') ||
+    ('markerFocus' in value && value.markerFocus !== null && typeof value.markerFocus !== 'string') ||
+    ('focus' in value && (!value.focus || typeof value.focus !== 'object' ||
+      !('row' in value.focus) || typeof value.focus.row !== 'number' || !Number.isSafeInteger(value.focus.row) || value.focus.row < 0 ||
+      !('option' in value.focus) || value.focus.option !== null && (typeof value.focus.option !== 'number' || !Number.isSafeInteger(value.focus.option) || value.focus.option < 0))) ||
     (value.screen === 'choice' && (!('teamsOffered' in value) || !('teamsReason' in value) || !('settings' in value))) ||
     ('teamsOffered' in value && typeof value.teamsOffered !== 'boolean') ||
     ('teamsReason' in value && value.teamsReason !== null && typeof value.teamsReason !== 'string') ||

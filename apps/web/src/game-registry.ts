@@ -51,6 +51,7 @@ export function validGameSelection(id: string, settings: JsonValue): boolean {
 }
 
 interface SessionRegistration {
+  menuContinue?: string;
   selecting?: (view: unknown) => boolean;
   roundAfterSelection?: (view: unknown) => LoadedGame | null;
   backToSetup?: (view: unknown) => boolean;
@@ -91,6 +92,7 @@ export const sessionRegistrations: Record<string, SessionRegistration> = {
     viewKey: async () => (await import('../../../games/peek-poker/host')).publicViewKey,
   },
   rabakz: {
+    menuContinue: 'continue',
     record: async () => {
       const { RECORD_VERSION, savedView, validRecord, emptyRecord } = await import('@kaki/game-rabakz');
       return { version: RECORD_VERSION, validate: (value: unknown): value is JsonValue => validRecord(value), empty: () => emptyRecord() as unknown as JsonValue,

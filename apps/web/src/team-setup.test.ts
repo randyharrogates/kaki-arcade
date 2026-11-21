@@ -127,3 +127,22 @@ it('PLAT-025 the TV header counts teams and players in plain English', async () 
   expect(teamHeader('Rabakz', 4, 8)).toBe('Rabakz · 4 teams · 8 players');
   expect(teamHeader('Rabakz', 2, 1)).toBe('Rabakz · 2 teams · 1 player');
 });
+
+it('PLAT-025 D-359 authenticates personal marker movement and leader pickup, drop and start', async () => {
+  const f = await fixture(4); f.host.teamInput('p1', 'teams-toggle'); f.input('start');
+  const key = (who: string, key: string, navigation = false, player = 'seat-1') => f.callbacks?.control(who, { v: 1, t: 'action', rev: 0, viewRev: f.host.teamSetup?.revision, data: { control: 'console-menu', key, navigation, player } });
+  const before = f.host.teamSetup?.players.find(p => p.seat === 1)?.team;
+  key('p2', 'ArrowLeft');
+  expect(f.host.teamSetup?.players.find(p => p.seat === 1)?.team).toBe(before);
+  expect(f.host.teamSetup?.players.find(p => p.seat === 2)?.team).toBe(0);
+  key('p2', 'Enter'); key('p2', 'Escape'); expect(f.session.start).not.toHaveBeenCalled();
+  // Leader's D-pad focuses a marker; Circle picks up, stick moves, Circle drops.
+  key('p1', 'ArrowDown', true); key('p1', 'ArrowDown', true);
+  expect(f.host.teamSetup?.markerFocus).toBe('seat-2');
+  key('p1', 'Enter'); expect(f.host.teamSetup?.markerHeld).toBe(true);
+  key('p1', 'ArrowRight'); expect(f.host.teamSetup?.players.find(p => p.seat === 2)?.team).toBe(1);
+  key('p1', 'Enter'); expect(f.host.teamSetup?.markerHeld).toBe(false);
+  key('p1', 'ArrowUp', true); key('p1', 'ArrowUp', true);
+  expect(f.host.teamSetup?.markerFocus).toBeNull();
+  key('p1', 'Enter'); expect(f.session.start).toHaveBeenCalledOnce(); f.host.stop();
+});

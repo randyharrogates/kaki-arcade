@@ -4,7 +4,7 @@ import { chromium } from 'playwright';
 import { build } from 'vite';
 import preact from '@preact/preset-vite';
 
-it('PLAT-006/025 keeps setup watchers identified and their message within both landscape screens', async () => {
+it('PLAT-006/025 shows setup controllers and leader status without phone choices at both orientations', async () => {
   const route = fileURLToPath(new URL('./phone-route.tsx', import.meta.url));
   const fixture = fileURLToPath(new URL('./phone-setup-dom-fixture.tsx', import.meta.url));
   const phone = fileURLToPath(new URL('./phone.ts', import.meta.url));
@@ -23,7 +23,7 @@ it('PLAT-006/025 keeps setup watchers identified and their message within both l
         window.leaderSetup = () => { Object.assign(view,{seat:1,leader:true,teamSetup:{screen:'choice',enabled:false,teamsOffered:true,teamsReason:null,players:[],settings:{fields:[{kind:'choice',id:'length',label:'Questions',help:null,options:[{value:10,label:'10',chosen:true,reason:null},{value:30,label:'30',chosen:false,reason:null}]}]}}}); presentView({...view}); };
         const input = () => { document.body.dataset.inputs = String(Number(document.body.dataset.inputs || 0) + 1); };
         export const phoneView = () => view;
-        export const phoneController = () => null;
+        export const phoneController = () => ({seat:view.seat,name:view.name,theme:'console',link:'connected'});
         export const offersTeamChoice = v => v.leader && v.teamSetup?.screen === 'choice' && v.teamSetup.teamsOffered;
         export const createPhone = (_deps, _code, present) => { presentView = present; present(view); return {settingInput:input,pickerInput:input,teamInput:input,stop(){},leave(){document.body.dataset.left='true';}}; };`;
     },
@@ -45,36 +45,17 @@ it('PLAT-006/025 keeps setup watchers identified and their message within both l
       await page.addStyleTag({ content: await readFile(fileURLToPath(new URL(path, import.meta.url)), 'utf8') });
     }
     await page.addScriptTag({ type: 'module', content: chunk.code });
-    for (const [width, height] of [[667, 375], [844, 390]] as const) {
+    for (const [width, height] of [[390, 844], [844, 390]] as const) {
       await page.setViewportSize({ width, height });
-      const header = page.locator('.phone-id');
-      await expect.poll(() => header.isVisible()).toBe(true);
-      expect(await header.locator('.phone-badge').innerText()).toBe('2');
-      expect(await header.locator('strong').innerText()).toBe('Watcher');
-      expect(await header.getByRole('img', { name: 'Connected', exact: true }).isVisible()).toBe(true);
-      expect(await header.getByRole('button', { name: 'Leave', exact: true }).isVisible()).toBe(true);
-      expect(await page.locator('.picker-status h2').innerText()).toBe('Alexandertan is setting up');
-      expect(await page.locator('.picker-status p').innerText()).toBe('Watch the TV.');
-      expect(await page.locator('.picker-status h2').evaluate(el => el.getBoundingClientRect().height <= parseFloat(getComputedStyle(el).fontSize) * 1.5)).toBe(true);
-      expect(await page.locator('.phone-page, .phone-id, .phone-picker, .picker-status, .picker-status h2, .picker-status p').evaluateAll(nodes => nodes.flatMap(el => {
-        const r = el.getBoundingClientRect();
-        const fitsContent = el.tagName === 'H2'
-          ? getComputedStyle(el).overflow === 'visible' && getComputedStyle(el.parentElement ?? el).overflow === 'visible'
-          : el.scrollWidth <= el.clientWidth + 1 && el.scrollHeight <= el.clientHeight + 1;
-        return r.width > 0 && r.height > 0 && r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight && fitsContent
-          ? [] : [el.getAttribute('class') ?? el.tagName];
-      }))).toEqual([]);
+      await expect.poll(() => page.locator('.ka-layout-engine').count()).toBe(1);
+      expect(await page.locator('.phone-game-controls').getAttribute('data-dimmed')).toBe('true');
+      expect(await page.locator('.phone-menu-status').textContent()).toContain('Alexandertan chooses');
+      expect(await page.locator('.phone-game-setup, .phone-team-buttons').count()).toBe(0);
     }
-    // The watcher can leave; then the same page becomes the leader's setup.
-    await page.getByRole('button', { name: 'Leave', exact: true }).click();
-    expect(await page.locator('body').getAttribute('data-left')).toBe('true');
-    // Exercise the real PhonePage callbacks, including an ordinary setting tap.
-    await page.evaluate(() => {
-      Object.defineProperty(navigator, 'vibrate', {configurable:true,value:() => {document.body.dataset.vibrations = String(Number(document.body.dataset.vibrations ?? 0) + 1); return true;}});
-      (Reflect.get(window, 'leaderSetup') as () => void)();
-    });
-    for (const name of ['30', 'Start', 'Back']) await page.getByRole('button', {name,exact:true}).click();
-    expect(await page.locator('body').getAttribute('data-vibrations')).toBe('3');
-    expect(await page.locator('body').getAttribute('data-inputs')).toBe('3');
+    await page.evaluate(() => { (Reflect.get(window, 'leaderSetup') as () => void)(); });
+    await expect.poll(() => page.locator('.phone-game-controls').getAttribute('data-dimmed')).toBe('false');
+    expect(await page.locator('.phone-game-setup, .phone-team-buttons').count()).toBe(0);
+    expect(await page.locator('.phone-menu-status').textContent()).toContain('Questions: 10');
+    expect(await page.getByRole('button', {name:'Start',exact:true}).count()).toBe(0);
   } finally { await browser.close(); }
 }, 120000);

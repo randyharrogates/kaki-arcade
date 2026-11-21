@@ -23,6 +23,7 @@ it('PLAT-006/025 fits generic setup and grouped panels on phones and mirrors TV 
         let setup; let schema; let values; let tv = false; let focused = 2; let hideSettings = false;
         const room = {...createRoom(),leader:1,players:Array.from({length:8}, (_,i)=>({seat:i+1,name:['MOHAMMAD ALI','Wan Ting Lim','WWWWWWWWWWWW'][i%3],disconnectedAt:i === 2 ? 1 : null}))};
         function draw() { setup = {...setup, settings: settingsView(schema, values)}; render(tv ? <GamePicker state={{...initialPicker(gameMetas),screen:'start',focus:gameMetas[focused].id}} room={room} setup={hideSettings ? null : setup}/> : <GameSetup setup={setup} leader leaderName="Leader" change={(id, value) => {const reason = id === 'items' && value.includes('b') ? 'Only 8 questions. Add a category.' : settingChange(schema, values, id, value).reason; if (!reason) values = {...values, [id]:value}; setup = {...setup, revision:setup.revision+1, refusal:reason ? {field:id,sentence:reason,revision:setup.revision+1} : null}; draw();}} toggle={() => {setup.enabled = !setup.enabled; draw();}} start={() => {}} back={() => {}}/>, root); }
+        window.focusTV = (row, option = null) => { setup = {...setup,revision:setup.revision+1,focus:{row,option}}; draw(); };
         window.longRefusal = sentence => { setup = {...setup, refusal:{field:'difficulty',sentence,revision:2}}; schema = {...schema,check:()=>sentence}; draw(); };
         window.teamState = (enabled) => { setup = {...setup,enabled,teamsReason:'Teams need 2 players'}; draw(); };
         window.noSettings = () => { schema = {fields:[]}; values = {}; draw(); };
@@ -49,7 +50,7 @@ it('PLAT-006/025 fits generic setup and grouped panels on phones and mirrors TV 
   const browser = await chromium.launch({ headless: true });
   try {
     const page = await browser.newPage();
-    for (const path of ['../../../packages/ui/tokens.css', './style.css', './phone.css', './team-setup.css', './game-setup.css']) await page.addStyleTag({ content: await readFile(fileURLToPath(new URL(path, import.meta.url)), 'utf8') });
+    for (const path of ['../../../packages/ui/tokens.css', './style.css', './tv-selection.css', './phone.css', './team-setup.css', './game-setup.css']) await page.addStyleTag({ content: await readFile(fileURLToPath(new URL(path, import.meta.url)), 'utf8') });
     await page.addStyleTag({ content: 'html, body { margin: 0; height: 100%; } * { box-sizing: border-box; }' });
     await page.addScriptTag({ type: 'module', content: chunk.code });
     const setFixture = (index: number, mirror = false) => page.evaluate(async ({ index, mirror }) => (Reflect.get(window, 'setFixture') as (index: number, mirror: boolean) => Promise<unknown>)(index, mirror), { index, mirror });
@@ -270,7 +271,7 @@ it('PLAT-006/025 fits generic setup and grouped panels on phones and mirrors TV 
       expect(baseline[0]?.height).toBeGreaterThan(0);
       expect(await card.locator('.game-metadata h2').innerText()).toBe('Rabakz');
       expect(await card.locator('.game-metadata p').first().innerText()).not.toBe('');
-      expect(await card.locator('.setup-mirror-row dt').allTextContents()).toEqual(['Questions', 'Categories', 'Time per question', 'Difficulty', 'Teams']);
+      expect(await card.locator('.setup-mirror-row dt').allTextContents()).toEqual(['Questions', 'Categories', 'Time per question', 'Difficulty', 'Teams', '○ Start']);
       expect(await card.locator('.game-picture-slot, .game-metadata h2, .game-metadata p, .game-start-content h3, .picker-players, .game-setup-mirror, .setup-mirror-row, .setup-mirror-row dt, .setup-mirror-row dd').evaluateAll(nodes => nodes.flatMap(el => {
         const r = el.getBoundingClientRect();
         // Headings may let display glyphs run past a tight line box; that is only a defect if something clips them.
@@ -300,5 +301,12 @@ it('PLAT-006/025 fits generic setup and grouped panels on phones and mirrors TV 
       const r = el.getBoundingClientRect(); const tile = el.closest('.game-tile')?.getBoundingClientRect();
       return tile !== undefined && parseFloat(getComputedStyle(el).fontSize) >= 34 && r.left >= tile.left && r.top >= tile.top && r.right <= tile.right && r.bottom <= tile.bottom && r.right <= innerWidth && r.bottom <= innerHeight;
     }))).toBe(true);
+    await page.evaluate(() => { (Reflect.get(window, 'focusTV') as (row:number,option:number|null)=>void)(1,0); });
+    await expect.poll(() => page.locator('.tv-setting-choices').count()).toBe(1);
+    expect(await page.locator('.tv-setting-choices [data-focused="true"]').count()).toBe(1);
+    expect(await page.locator('.tv-setting-choices').textContent()).toContain('← → toggle · × back');
+    await page.emulateMedia({reducedMotion:'reduce'});
+    await page.evaluate(() => { (Reflect.get(window, 'focusTV') as (row:number,option:number|null)=>void)(1,1); });
+    expect(await page.locator('.tv-selection-focus').evaluate(el=>el.getAnimations().length)).toBe(0);
   } finally { await browser.close(); }
 }, 120000);

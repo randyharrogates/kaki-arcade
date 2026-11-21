@@ -109,3 +109,8 @@
 .team-quadrant[data-empty="true"] h2 { font-size: var(--ka-type-34); }
 .phone-page .phone-teams:is([data-count="3"], [data-count="4"]) .phone-team-buttons button { font-size: var(--ka-phone-type-21); }
 .phone-teams:is([data-count="3"], [data-count="4"]) .phone-team-buttons button[aria-pressed="true"] { outline: var(--ka-panel-edge); outline-color: var(--ka-panel-ink); }
+/* D-359 option B: seat identity is an outline, independent of quadrant colour. */
+.team-player { border: var(--ka-space-5) solid var(--ka-ink); border-radius: var(--ka-space-21); }
+.team-player[data-focused="true"], .team-screen button[data-focused="true"] { outline: var(--ka-space-5) solid var(--ka-ink); outline-offset: var(--ka-space-5); }
+.team-player[data-held="true"] { border-style: dashed; }
+.team-player { border-color: var(--marker-colour, var(--ka-ink)); }

@@ -139,7 +139,7 @@ export function createPhone(deps: PhoneDependencies, codeQuery: string | null, c
       if (view.state === 'connecting') publish('could-not-connect');
     }, 15000);
     const next = phoneView(state, { ...view, ...input });
-    if ((view.phase === 'playing' && next.phase !== 'playing') || !next.connected || next.teamSetup) neutral();
+    if ((view.phase === 'playing' && next.phase !== 'playing') || !next.connected || next.teamSetup && next.teamSetup.screen !== view.teamSetup?.screen) neutral();
     if (input.gameLayout && (heldStick !== undefined || heldTilt !== undefined || heldControls.size > 0)) {
       const controls = input.gameLayout.controls;
       if ((heldTilt !== undefined && !controls.some(c => c.id === heldTilt && c.kind === 'tilt')) || (heldStick !== undefined && !controls.some(c => c.id === heldStick && c.kind === 'stick')) ||
@@ -250,7 +250,7 @@ export function createPhone(deps: PhoneDependencies, codeQuery: string | null, c
           if (key === menuStickKey) return;
           menuStickKey = key;
         }
-        if (key) peer?.sendPhone({ v: 1, t: 'action', rev: 0, viewRev: null, data: { control: 'console-menu', key } });
+        if (key) peer?.sendPhone({ v: 1, t: 'action', rev: view.gameLayout?.revision ?? 0, viewRev: view.teamSetup?.revision ?? view.gameViewRevision ?? null, data: { control: 'console-menu', key, ...(view.teamSetup ? { navigation: output.control === 'console-menu-pad', direct: output.control === 'console-menu-stick' } : {}) } });
         return;
       }
       if (output.phase === 'release' || (output.phase === 'change' && typeof output.value === 'object' && output.value.x === 0 && output.value.y === 0 && heldStick === output.control)) {

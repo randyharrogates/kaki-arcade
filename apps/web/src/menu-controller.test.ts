@@ -68,7 +68,7 @@ it('PLAT-030 console menus replace gameplay controls only where the TV owns the 
 
   }
   expect(menuScreen({ ...base, connected: false, phase: 'paused' })).toBe(false);
-  expect(menuScreen({ ...base, settings: { kind: 'console-settings', screen: 'settings', selected: 0, detail: 'Auto', music: 50, effects: 50 }, teamSetup: { screen: 'teams' } } as never)).toBe(false);
+  expect(menuScreen({ ...base, settings: { kind: 'console-settings', screen: 'settings', selected: 0, detail: 'Auto', music: 50, effects: 50 }, teamSetup: { screen: 'teams' } } as never)).toBe(true);
   expect(menuLayout.controls.map(c => c.kind)).toEqual(['dpad', 'button', 'button']);
 });
 
@@ -136,4 +136,15 @@ it('CTRL-001 fresh stick directions require entry strength across axes and after
   expect(move(0, 0.42, null)).toBeNull();
   expect(move(0, 0.5, null)).toBe('ArrowDown');
   expect(move(0.42, 0, 'ArrowRight')).toBe('ArrowRight');
+});
+
+it('PLAT-025 D-359 team remotes fit both phone orientations, including leader marker navigation', () => {
+  for (const leader of [true, false]) for (const [width, height] of [[390,844],[844,390]] as const) {
+    const view = { ...phoneView('lobby'), connected:true, seat:1, leader, teamSetup:{screen:'teams',players:[]} } as never;
+    const layout = controllerLayout(view);
+    expect(layout?.controls.some(c=>c.kind === 'stick')).toBe(true);
+    expect(layout?.controls.some(c=>c.kind === 'dpad')).toBe(leader);
+    if (!layout) throw new Error('Missing team remote');
+    expect(placeController(layout, null, {width,height:height-89}, leader, {}, {width,height}).fits).toBe(true);
+  }
 });

@@ -19,11 +19,12 @@ it('PLAT-006/025 contains setup in the real host route and scaled TV stage', asy
         clock: { now: () => Date.now(), schedule: (fn, ms) => setTimeout(fn, ms), cancel: timer => clearTimeout(timer) },
         storage: { getItem: () => null, setItem() {}, removeItem() {} }, mintToken: (() => { let n = 0; return () => 'fixture-token-' + String(++n).padStart(4, '0'); })(),
         dial: async (_, callbacks) => {
-          let revision = 0;
+          let revision = 0; let setupRevision = 0;
           window.joinPhone = () => {
-            callbacks.peer('one', { sendHost(message) { if (message.t === 'picker-state') revision = message.revision; return true; }, bindIdentity() {}, close() {} });
+            callbacks.peer('one', { sendHost(message) { if (message.t === 'picker-state') revision = message.revision; if (message.t === 'view' && message.view?.kind === 'team-setup') setupRevision = message.view.revision; return true; }, bindIdentity() {}, close() {} });
             callbacks.control('one', { v: 1, t: 'hello', name: 'Player 1' });
           };
+          window.menuKey = key => callbacks.control('one', {v:1,t:'action',rev:0,viewRev:setupRevision,data:{control:'console-menu',key}});
           window.phoneInput = input => callbacks.control('one', { v: 1, t: 'picker-input', input, revision });
           return { credentials: { code: 'H7KQ9MXR', hostToken: 'a'.repeat(32) }, reopened: false, stop() {} };
         }
@@ -44,7 +45,7 @@ it('PLAT-006/025 contains setup in the real host route and scaled TV stage', asy
   try {
     const page = await browser.newPage({ viewport: { width: 1920, height: 1080 } });
     for (const asset of output.output) if (asset.type === 'asset' && asset.fileName.endsWith('.css')) await page.addStyleTag({ content: typeof asset.source === 'string' ? asset.source : new TextDecoder().decode(asset.source) });
-    for (const path of ['../../../packages/ui/tokens.css', './style.css', './team-setup.css', './game-setup.css']) await page.addStyleTag({ content: await readFile(source(path), 'utf8') });
+    for (const path of ['../../../packages/ui/tokens.css', './style.css', './tv-selection.css', './team-setup.css', './game-setup.css']) await page.addStyleTag({ content: await readFile(source(path), 'utf8') });
     await page.addScriptTag({ type: 'module', content: chunk.code });
     await expect.poll(() => page.locator('.lobby').count()).toBe(1);
     await page.evaluate(() => { (Reflect.get(window, 'joinPhone') as () => void)(); });
@@ -55,11 +56,10 @@ it('PLAT-006/025 contains setup in the real host route and scaled TV stage', asy
     await expect.poll(() => page.locator('.seat[data-empty="false"]').count()).toBe(1);
     await input('open');
     await expect.poll(() => page.locator('.picker-screen').count()).toBe(1);
-    const idlePictureGaps = new Map<number, number[]>();
     for (const game of ['tabao-rush', 'peek-poker', 'rabakz']) {
       await input('select');
       const card = page.locator('.game-tile[data-expanded="true"]');
-      if (game !== 'tabao-rush') await expect.poll(() => card.locator('.setup-mirror-row').count()).toBe(game === 'rabakz' ? 5 : 2);
+      if (game !== 'tabao-rush') await expect.poll(() => card.locator('.setup-mirror-row').count()).toBe(game === 'rabakz' ? 6 : 4);
       await expect.poll(() => card.locator('.setup-mirror-problem [role="status"]').allTextContents()).toEqual(game === 'tabao-rush' ? [] : ['']);
       // Wait for the real picker expansion and host surface crossfade to finish.
       await expect.poll(() => page.evaluate(() => document.getAnimations().filter(a => a.playState === 'running').length)).toBe(0);
@@ -71,7 +71,7 @@ it('PLAT-006/025 contains setup in the real host route and scaled TV stage', asy
           const box = (node: Element) => { const r = node.getBoundingClientRect(); return { left: r.left, top: r.top, right: r.right, bottom: r.bottom, width: r.width }; };
           const mirror = el.querySelector('.game-setup-mirror');
           const title = el.querySelector('.game-metadata h2');
-          const slot = el.querySelector('.game-copy');
+          const slot = el.querySelector('.game-setup-mirror') ?? el.querySelector('.game-copy');
           const players = el.querySelector('.game-detail');
           const picture = el.querySelector('.game-picture-slot');
           const playerHeading = el.querySelector('.game-start-content h3');
@@ -93,18 +93,29 @@ it('PLAT-006/025 contains setup in the real host route and scaled TV stage', asy
             contentFits: content.scrollHeight <= content.clientHeight + 1 && content.scrollWidth <= content.clientWidth + 1 };
         });
         expect(geometry, `${String(width)} × ${String(height)}: ${JSON.stringify(geometry)}`).toMatchObject({ cardFits: true, titleFits: true, mirrorFits: true, columnFits: true, widthFits: true, playersFit: true, playersClear: true, contentFits: true });
-        // Measure the heading itself, in design pixels (the 720p stage scales by 2/3).
-        expect(Math.abs(geometry.headingPictureGap - geometry.copyExcess - 13)).toBeLessThanOrEqual(1);
-        if (geometry.copyExcess <= 1) {
-          const gaps = idlePictureGaps.get(width) ?? [];
-          gaps.push(geometry.headingPictureGap);
-          idlePictureGaps.set(width, gaps);
-          expect(Math.max(...gaps) - Math.min(...gaps)).toBeLessThanOrEqual(1);
-        }
-        expect(Math.abs(geometry.pictureRowGap - 13)).toBeLessThanOrEqual(1);
-        expect(Math.abs(geometry.pictureTopInset - 13)).toBeLessThanOrEqual(1);
+        // D-359 gives the settings the golden larger column; identity stays to its left.
         expect(geometry.pictureRatio).toBeCloseTo(1.618, 2);
-        expect(geometry.pictureWidth).toBeGreaterThanOrEqual(656);
+        expect(geometry.pictureWidth).toBeGreaterThan(0);
+        if (game !== 'tabao-rush') {
+          const ratio = await card.evaluate(el => {
+            const settings = el.querySelector('.game-setup-mirror')?.getBoundingClientRect();
+            const identity = el.querySelector('.game-picture-slot')?.getBoundingClientRect();
+            return settings && identity ? settings.width / identity.width : 0;
+          });
+          expect(ratio).toBeCloseTo(1.618, 1);
+        }
+      }
+      if (game === 'rabakz') {
+        const key = async (key: string) => {
+          await page.evaluate(key => { (Reflect.get(window, 'menuKey') as (key:string)=>void)(key); }, key);
+          await page.evaluate(() => new Promise<void>(resolve => { requestAnimationFrame(() => { resolve(); }); }));
+        };
+        await key('ArrowDown'); await key('Enter');
+        await expect.poll(() => page.locator('.tv-setting-choices').count()).toBe(1);
+        await key('ArrowRight'); await key('ArrowRight'); await key('Escape');
+        expect(await page.locator('.tv-setting-choices').count()).toBe(0);
+        await key('ArrowDown'); await key('ArrowRight');
+        expect(await card.locator('[data-field="timePerQuestion"] dd').textContent()).toContain('30 s');
       }
       await input('back');
       if (game !== 'rabakz') await input('next');
