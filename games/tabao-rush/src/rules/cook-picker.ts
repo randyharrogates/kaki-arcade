@@ -6,7 +6,7 @@ import type { ControllerLayout, StepInputs } from '@kaki/platform';
 import { targetTile } from './target';
 import type { TabaoState } from './state';
 export const HEADS = ['cap', 'uncle', 'auntie', 'makcik', 'bun', 'specs', 'turban', 'songkok'] as const;
-export interface CookPick { readonly player: string; readonly head: number; readonly ready: boolean; readonly cursor?: number; readonly direction?: number; readonly held?: boolean; readonly repeat?: number; readonly teamChoice?: number; readonly gridCursor?: number }
+export interface CookPick { readonly player: string; readonly head: number; readonly ready: boolean; readonly cursor?: number; readonly direction?: number; readonly held?: boolean; readonly heldSince?: number; readonly teamChoice?: number; readonly gridCursor?: number }
 /** Simulation seats use spare room seats and the next free character (TR-053). */
 function fillTeam(state: TabaoState, size: number): TabaoState {
   const humans = state.players.filter(p => !p.bot);
@@ -22,13 +22,14 @@ function fillTeam(state: TabaoState, size: number): TabaoState {
     picks.push({ player: id, head: HEADS.findIndex((_, i) => !picks.some(p => p.head === i)), ready: true });
   }
   const base = { ...state }; delete base.teamSize;
-  return { ...base, ...(size === humans.length ? {} : { teamSize: size }), players: players.sort((a,b) => a.seat-b.seat), cooks, picks, pickRevision: (state.pickRevision ?? 0) + 1 };
+  return { ...base, ...(size === humans.length ? {} : { teamSize: size }), players: players.sort((a,b) => a.seat-b.seat), cooks, picks };
 }
 /** A connected human is present and every connected cook is Ready (bots are always Ready). */
 function everyoneReady(state: TabaoState, picks: readonly NonNullable<TabaoState['picks']>[number][], inputs: StepInputs): boolean {
   return picks.some(p => !state.players.find(h => h.id === p.player)?.bot && !inputs.disconnected.includes(p.player)) && picks.every(p => p.ready || inputs.disconnected.includes(p.player));
 }
 export function pickStep(state: TabaoState, inputs: StepInputs): TabaoState {
+  const before = state;
   if (state.teamSize && state.players.length < state.teamSize) state = fillTeam(state, Math.max(state.teamSize, state.players.filter(p => !p.bot).length));
   let picks = state.picks ?? [];
   // Seat order is the explicit same-step tie break, independent of frame-map order.
@@ -44,8 +45,8 @@ export function pickStep(state: TabaoState, inputs: StepInputs): TabaoState {
       : down & (1 << BUTTON.DPAD_UP) ? -4 : down & (1 << BUTTON.DPAD_DOWN) ? 4
       : down & (1 << BUTTON.DPAD_LEFT) ? -1 : down & (1 << BUTTON.DPAD_RIGHT) ? 1 : 0;
     const held = analog || !!(direction && !(frame?.pressed && frame.pressed & down));
-    const repeat = direction && direction === current.direction ? ((current.repeat ?? 0)+1)%12 : 0;
-    const move = !!direction && (direction !== current.direction || repeat % 12 === 0);
+    const heldSince = direction !== (current.direction ?? 0) ? (state.pickSteps ?? 0) : current.heldSince;
+    const move = !!direction && (direction !== current.direction || ((state.pickSteps ?? 0) - (heldSince ?? 0)) % 12 === 0);
     const leader = !state.versus && player.id === inputs.leader;
     let cursor = current.cursor ?? current.head;
     let gridCursor = current.gridCursor ?? current.head;
@@ -61,7 +62,8 @@ export function pickStep(state: TabaoState, inputs: StepInputs): TabaoState {
       }
     }
     if (!leader && cursor === 8) cursor = gridCursor;
-    let next: CookPick = { ...current, cursor, direction, held, repeat, teamChoice, gridCursor };
+    let next: CookPick = direction || current.direction || frame?.pressed || cursor !== (current.cursor ?? current.head)
+      ? { ...current, cursor, direction, held, ...(heldSince === undefined ? {} : { heldSince }), teamChoice, gridCursor } : current;
     if (frame && wasPressed(frame, BUTTON.FACE_BOTTOM)) {
       next = cursor === 8 ? { ...next, cursor: gridCursor, teamChoice: state.players.length } : { ...next, ready: false };
     } else if (frame && wasPressed(frame, BUTTON.FACE_RIGHT)) {
@@ -86,8 +88,10 @@ export function pickStep(state: TabaoState, inputs: StepInputs): TabaoState {
       taken.add(head); return head === p.head ? p : { ...p, head };
     });
   }
-  const next: TabaoState = { ...state, picks, pickLeader: inputs.leader, pickSteps: (state.pickSteps ?? 0) + 1, pickRevision: (state.pickRevision ?? 0) + (picks === state.picks && !allReady ? 0 : 1), phase: allReady ? 'play' : 'pick' };
-  return allReady && state.tutorial ? tutorialKitchen(next) : next;
+  const next: TabaoState = { ...state, picks, pickLeader: inputs.leader, pickSteps: (state.pickSteps ?? 0) + 1, pickRevision: state.pickRevision ?? 0, phase: allReady ? 'play' : 'pick' };
+  const statusChanged = before.players.some(p => pickStatus(before, p.id) !== pickStatus(next, p.id));
+  const published = statusChanged ? { ...next, pickRevision: (state.pickRevision ?? 0) + 1 } : next;
+  return allReady && state.tutorial ? tutorialKitchen(published) : published;
 }
 /** Cardinal snapping on a 2 × 4 grid; only the co-op leader can reach row 8. */
 export function moveCursor(cursor: number, direction: number, leader = false): number {
@@ -100,13 +104,16 @@ export function moveCursor(cursor: number, direction: number, leader = false): n
 export function cookName(head: number): string {
   const name = HEADS[head] ?? 'cap'; return name.charAt(0).toUpperCase()+name.slice(1);
 }
-export function pickLayout(state: TabaoState, id: string): ControllerLayout {
+function pickStatus(state: TabaoState, id: string): string {
   const own = state.picks?.find(p => p.player === id);
   const cursor = own?.cursor ?? own?.head ?? 0;
   const taker = state.picks?.find(p => p.ready && p.head === cursor && p.player !== id);
   const seat = state.players.find(p => p.id === taker?.player)?.seat;
-  const status = cursor === 8 ? `Team size ‹ ${String(Math.max(state.players.filter(p => !p.bot).length, own?.teamChoice ?? state.players.length))} cooks › · Circle confirms`
+  return cursor === 8 ? `Team size ‹ ${String(Math.max(state.players.filter(p => !p.bot).length, own?.teamChoice ?? state.players.length))} cooks › · Circle confirms`
     : own?.ready ? 'Ready · Cross to release' : taker ? `Taken by Seat ${String(seat)}` : `You are on ${cookName(cursor)} · Circle to take`;
+}
+export function pickLayout(state: TabaoState, id: string): ControllerLayout {
+  const status = pickStatus(state, id);
   return { revision: state.pickRevision ?? 0, controls: [
     { kind: 'text', id: 'header-heading', text: status },
     { kind: 'stick', id: 'move' },

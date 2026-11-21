@@ -126,3 +126,10 @@ it.each(['connected', 'reconnecting', 'lost'] as const)('CTRL-008 heading preser
   expect(heading?.props).toMatchObject({ children: 'Choose a picture' });
   expect((heading?.props as { role?: string }).role).toBeUndefined();
 });
+
+it('TR-064 TR-061 CTRL-008 portrait access requires an explicit selection remote attribute', () => {
+  const gameplay = ControllerShell({ seat: 1, name: 'Cook', heading: 'Step 1 of 4', link: 'connected' });
+  expect(gameplay.props).toHaveProperty('data-selection-remote', undefined);
+  const remote = ControllerShell({ seat: 1, name: 'Cook', heading: 'Circle to take', link: 'connected', selectionRemote: true });
+  expect(remote.props).toHaveProperty('data-selection-remote', 'true');
+});

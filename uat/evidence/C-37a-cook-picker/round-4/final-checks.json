@@ -1,0 +1,121 @@
+[
+  {
+    "name": "rules-cook-picker-final",
+    "command": [
+      "pnpm",
+      "exec",
+      "vitest",
+      "run",
+      "games/tabao-rush/src/rules/cook-picker.test.ts"
+    ],
+    "exitCode": 0
+  },
+  {
+    "name": "host-cook-picker-final",
+    "command": [
+      "pnpm",
+      "exec",
+      "vitest",
+      "run",
+      "games/tabao-rush/host/cook-picker.test.ts"
+    ],
+    "exitCode": 0
+  },
+  {
+    "name": "controller",
+    "command": [
+      "pnpm",
+      "exec",
+      "vitest",
+      "run",
+      "games/tabao-rush/src/controller.test.ts"
+    ],
+    "exitCode": 0
+  },
+  {
+    "name": "cook-picker-conformance",
+    "command": [
+      "pnpm",
+      "exec",
+      "vitest",
+      "run",
+      "games/tabao-rush/src/cook-picker-conformance.test.ts"
+    ],
+    "exitCode": 0
+  },
+  {
+    "name": "selector-final",
+    "command": [
+      "pnpm",
+      "exec",
+      "vitest",
+      "run",
+      "games/tabao-rush/src/conformance.test.ts",
+      "-t",
+      "TR-054 selector"
+    ],
+    "exitCode": 0
+  },
+  {
+    "name": "typecheck-final",
+    "command": [
+      "pnpm",
+      "exec",
+      "tsc",
+      "-b",
+      "tsconfig.build.json"
+    ],
+    "exitCode": 0
+  },
+  {
+    "name": "eslint",
+    "command": [
+      "pnpm",
+      "exec",
+      "eslint",
+      "--max-warnings",
+      "0",
+      "--format",
+      "json",
+      "games/tabao-rush/src/rules/cook-picker.ts",
+      "games/tabao-rush/src/rules/picker.fixture.ts",
+      "games/tabao-rush/src/rules/tutorial.test.ts",
+      "games/tabao-rush/src/levels/coop.test.ts",
+      "games/tabao-rush/dev/one-level.fixture.ts",
+      "games/tabao-rush/dev/tutorial.fixture.ts",
+      "games/tabao-rush/src/one-level.test.ts",
+      "games/tabao-rush/src/rules/l1-parity.test.ts",
+      "games/tabao-rush/src/rules/trolley-bots.test.ts",
+      "games/tabao-rush/src/rules/bots-diagnostic.test.ts",
+      "games/tabao-rush/src/conformance.test.ts",
+      "games/tabao-rush/src/tutorial-conformance.test.ts",
+      "games/tabao-rush/src/replay-picker.test.ts",
+      "games/tabao-rush/host/cook-picker.ts",
+      "games/tabao-rush/host/cook-picker.test.ts",
+      "games/tabao-rush/host/cook-picker.dom.test.ts",
+      "packages/controller-kit/src/shell.ts",
+      "packages/controller-kit/src/shell.test.ts",
+      "apps/web/src/phone-heading.ts",
+      "apps/web/src/phone-heading.test.ts",
+      "apps/web/src/phone-route.tsx",
+      "games/tabao-rush/src/rules/controller-images.ts",
+      "games/tabao-rush/src/rules/cook-picker.test.ts",
+      "apps/web/src/tabao-cook-picker.dom.test.ts",
+      "apps/web/src/tabao-cook-picker-motion.dom.test.ts",
+      "uat/slices/T-09-cook-picker.mjs",
+      "uat/slices/T-17-one-level.mjs",
+      "games/tabao-rush/src/cook-picker-conformance.test.ts",
+      "games/tabao-rush/src/controller.test.ts"
+    ],
+    "exitCode": 0
+  },
+  {
+    "name": "design-lint",
+    "command": [
+      "pnpm",
+      "run",
+      "lint:design"
+    ],
+    "exitCode": 0
+  }
+]

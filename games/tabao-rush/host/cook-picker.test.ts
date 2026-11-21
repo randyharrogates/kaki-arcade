@@ -15,7 +15,9 @@ class ElementStub {
   hidden = false;
   children: ElementStub[] = [];
   animate = vi.fn();
-  setAttribute = vi.fn();
+  attributes = new Map<string, string>();
+  getAttribute(name: string) { return this.attributes.get(name) ?? null; }
+  setAttribute = vi.fn((name: string, value: string) => { this.attributes.set(name, value); });
   append(...children: ElementStub[]) { this.children.push(...children); }
   querySelector(selector: string): ElementStub | undefined {
     return this.children.find(child => `.${child.className}` === selector);
@@ -24,7 +26,7 @@ class ElementStub {
 
 afterEach(() => vi.unstubAllGlobals());
 
-it.each([false, true])('TR-061 cursor and Ready confirmation respect reduced motion %s', reduced => {
+it.each([false, true])('TR-064 TR-061 cursor and Ready confirmation respect reduced motion %s', reduced => {
   vi.stubGlobal('document', { createElement: () => new ElementStub() });
   vi.stubGlobal('matchMedia', () => ({ matches: reduced }));
   const root = new ElementStub();
@@ -32,7 +34,7 @@ it.each([false, true])('TR-061 cursor and Ready confirmation respect reduced mot
   const state = tabaoRush.init(42, [{ id: 'p1', seat: 1, name: 'Cook', colour: 'seat-1' }], {}, EMPTY_SETUP);
   const base = tabaoRush.publicView(state) as View;
   picker.update(base, 1920, 1080);
-  const layer = root.children[0]?.children[2]?.children[8];
+  const layer = root.children[0]?.children[1]?.children[8];
   const badge = layer?.children[0];
   expect(badge).toHaveProperty('textContent', '1');
   expect(badge?.animate).not.toHaveBeenCalled();
@@ -48,7 +50,7 @@ it.each([false, true])('TR-061 cursor and Ready confirmation respect reduced mot
   expect(css).toContain('@media (prefers-reduced-motion:reduce)');
 });
 
-it('TR-061 all eight cursors share one row with token gaps without allocating nodes on publication', () => {
+it('TR-064 TR-061 all eight cursors share one row with token gaps without allocating nodes on publication', () => {
   const createElement = vi.fn(()=>new ElementStub());
   vi.stubGlobal('document',{createElement});
   vi.stubGlobal('matchMedia',()=>({matches:true}));
@@ -59,21 +61,21 @@ it('TR-061 all eight cursors share one row with token gaps without allocating no
   const mounts = createElement.mock.calls.length;
   picker.update(view,1280,720); picker.update(view,1280,720);
   expect(createElement.mock.calls).toHaveLength(mounts);
-  const grid = root.children[0]?.children[2];
+  const grid = root.children[0]?.children[1];
   const badges = grid?.children.slice(8).map(layer=>layer.children[0]);
   expect(badges).toHaveLength(8);
   expect(new Set(badges?.map(b=>JSON.stringify(b?.style))).size).toBe(8);
   badges?.forEach((badge,index) => {
     expect(badge?.style).toHaveProperty('top', 'var(--ka-space-55)');
-    expect(badge?.style).toHaveProperty('left', `calc(var(--ka-space-13) + ${String(index)} * (var(--ka-space-34) + var(--ka-space-5)))`);
+    expect(badge?.style).toHaveProperty('left', `calc(var(--ka-space-13) + ${String(index)} * (var(--ka-space-34) + var(--ka-space-13)))`);
   });
   const css = readFileSync(new URL('./cook-picker.css', import.meta.url), 'utf8');
-  expect(css).toContain('margin-top:calc(var(--ka-space-34) + var(--ka-space-13))');
-  expect(css).toContain('outline-offset:calc(-1 * var(--ka-space-5))');
+  expect(css).toContain('margin-top:var(--ka-space-55)');
+  expect(css).toContain('outline-offset:0');
   expect(root.children[0]?.style).toHaveProperty('transform', 'translateX(-50%) scale(0.6666666666666666)');
 });
 
-it.each([false, true])('TR-064 picker exit fades once and hides on completion (reduced=%s)', async reduced => {
+it.each([false, true])('TR-064 TR-061 picker exit fades once and hides on completion (reduced=%s)', async reduced => {
   vi.stubGlobal('document', { createElement: () => new ElementStub() });
   vi.stubGlobal('matchMedia', () => ({ matches: reduced }));
   const root = new ElementStub();
@@ -97,7 +99,7 @@ it.each([false, true])('TR-064 picker exit fades once and hides on completion (r
   }
 });
 
-it.each([false, true])('TR-064 first play view leaves the picker hidden (reduced=%s)', reduced => {
+it.each([false, true])('TR-064 TR-061 first play view leaves the picker hidden (reduced=%s)', reduced => {
   vi.stubGlobal('document', { createElement: () => new ElementStub() });
   vi.stubGlobal('matchMedia', () => ({ matches: reduced }));
   const root = new ElementStub();
@@ -109,7 +111,7 @@ it.each([false, true])('TR-064 first play view leaves the picker hidden (reduced
   expect(root.children[0]?.animate).not.toHaveBeenCalled();
 });
 
-it('TR-061 TR-053 taken portraits retain tint and owner badge, rail names cooks and team row names leader', () => {
+it('TR-064 TR-061 TR-053 taken portraits retain tint and owner badge, rail names cooks and team row explains leader focus', () => {
   vi.stubGlobal('document', { createElement: () => new ElementStub() });
   vi.stubGlobal('matchMedia', () => ({ matches: true }));
   const root = new ElementStub();
@@ -120,15 +122,29 @@ it('TR-061 TR-053 taken portraits retain tint and owner badge, rail names cooks 
   ], {}, EMPTY_SETUP);
   const base = tabaoRush.publicView(state) as View;
   picker.update({ ...base, pickLeader: 'p1', picks: (base.picks ?? []).map(p => ({ ...p, ready: p.player === 'p1' })) }, 1920, 1080);
-  const screen = root.children[0], card = screen?.children[2]?.children[0];
+  const screen = root.children[0], card = screen?.children[1]?.children[0];
   expect(card?.dataset).toHaveProperty('taken', 'true');
   expect(card?.children[1]?.children[1]?.hidden).toBe(false);
   expect(card?.children[1]?.children[1]?.style).toHaveProperty('backgroundColor', 'var(--ka-seat-1)');
   expect(card?.children[3]?.hidden).toBe(false);
   expect(card?.children[3]).toHaveProperty('textContent', '1');
-  expect(screen?.children[3]?.children[0]?.children[1]).toHaveProperty('textContent', 'Randy · Cap · ✓ Ready');
-  expect(screen?.children[3]?.children[1]?.children[1]).toHaveProperty('textContent', 'Player 4 · choosing');
-  expect(screen?.children[4]).toHaveProperty('textContent', 'Randy: Team size ‹ 2 cooks › · ↓ to change · Circle confirms · Cross returns');
+  expect(screen?.children[2]?.children[0]?.children[1]).toHaveProperty('textContent', 'Randy · Cap · ✓ Ready');
+  expect(screen?.children[2]?.children[1]?.children[1]).toHaveProperty('textContent', 'Player 4 · choosing');
+  expect(screen?.children[3]).toHaveProperty('textContent', 'Leader: ↓ for Team size · 2 cooks');
   const css = readFileSync(new URL('./cook-picker.css', import.meta.url), 'utf8');
   expect(css).not.toContain('--ka-opacity-taken');
+});
+
+it('TR-064 TR-061 TR-053 team instructions follow focus and spectators are watching', () => {
+  vi.stubGlobal('document', { createElement: () => new ElementStub() });
+  vi.stubGlobal('matchMedia', () => ({ matches: true }));
+  const root = new ElementStub();
+  const picker = createCookPicker(root as unknown as HTMLElement, new Map());
+  const state = tabaoRush.init(42, [{ id: 'p1', seat: 1, name: 'Cook', colour: 'seat-1' }], {}, EMPTY_SETUP);
+  const base = tabaoRush.publicView(state) as View;
+  picker.update({ ...base, pickLeader: 'p1', picks: base.picks?.map(p => ({ ...p, cursor: 8, teamChoice: 8 })) ?? [] }, 1920, 1080);
+  expect(root.children[0]?.children[3]).toHaveProperty('textContent', 'Team size ‹ 8 › · ‹ › to change · Circle confirms · Cross returns');
+  picker.update({ ...base, players: base.players.map(p => ({ ...p, spectating: true })) }, 1920, 1080);
+  expect(root.children[0]?.children[2]?.children[0]?.children[1]).toHaveProperty('textContent', 'Cook · watching');
+  expect(root.children[0]?.children[1]?.children[8]?.hidden).toBe(true);
 });

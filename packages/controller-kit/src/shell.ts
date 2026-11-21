@@ -14,6 +14,7 @@ export interface ControllerShellProps {
   seat: SeatNumber;
   name: string;
   heading?: string;
+  selectionRemote?: boolean;
   link: LinkState;
   children?: ComponentChildren;
   badge?: HeaderBadge | undefined;
@@ -28,7 +29,7 @@ export function ControllerShell(props: ControllerShellProps) {
     return () => { unlock(); stopWake(); };
   }, []);
   const model = headerModel(props.seat, props.name, props.link);
-  return h('main', { class: 'ka-controller-shell', 'data-theme': props.theme ?? 'console', 'aria-label': 'Controller' },
+  return h('main', { class: 'ka-controller-shell', 'data-theme': props.theme ?? 'console', 'data-selection-remote': props.selectionRemote === true ? 'true' : undefined, 'aria-label': 'Controller' },
     h('header', { class: 'ka-controller-header' },
       h('div', { class: 'ka-controller-player' },
         h('span', { class: 'ka-controller-seat', style: { backgroundColor: model.colour } }, model.seat),

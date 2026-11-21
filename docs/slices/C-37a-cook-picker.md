@@ -1,6 +1,6 @@
 # C-37a — TV cook picker, round 1
 
-TR-061, TR-053, PLAT-020; D-355, D-357, D-359 and D-360.
+TR-064, TR-061, TR-053; D-355, D-357, D-359 and D-360.
 Authorisation: Randy's “Go as recommended for C37”, 2026-11-21; the C-37a brief.
 Worktree supplied at babcc001. No git commands, installs, network, commits, DOM/browser tests or full verification run.
 
@@ -11,7 +11,7 @@ Worktree supplied at babcc001. No git commands, installs, network, commits, DOM/
   four-column, two-row ready rail. Eight cursors can share a card in two rows of four.
 - Stick dominant-axis snapping and D-pad input, no wrap, a half-axis dead zone, and
   held-direction repeat every 12 simulation steps. Only the sender's cursor changes.
-  Cursor position, previous direction, repeat and held state are serialisable game state.
+  Cursor position, previous direction, heldSince and held state are serialisable game state.
 - Circle takes and readies; Cross releases. Ascending seat number resolves simultaneous
   takes, independently of frame-map order. The loser retains focus and gets “Taken by Seat N”.
   Unready seats do not reserve cooks. A disconnected unready seat receives an unused head
@@ -22,18 +22,18 @@ Worktree supplied at babcc001. No git commands, installs, network, commits, DOM/
   seat/spawn/head filling is retained. Versus keeps team assignments and has no size row.
 - Phones expose only status, stick, Circle and Cross. No cook grid or selection options.
   Default/blocked/ready status copy comes from authoritative picker state.
-- Token-based 233 ms ease-in-out cursor transitions for discrete moves; held stick/repeats
+- Token-based 233 ms ease-in-out cursor transitions for discrete D-pad/keyboard moves; held stick/repeats
   bypass transitions. Reduced motion drops transitions and the token pulse on a take.
   Nodes are allocated at mount; the existing PERF-001 draw-path scanner still passes.
 
 ## Game-neutral piece
 
 `packages/controller-kit/src/shell.css`: a shell with a status heading gives that heading
-its own 13 px line and keeps its controller visible in portrait. A shell without a heading
-retains its landscape prompt. This uses existing generic shell markup, changes no game
+its own 13 px line. Only a shell marked `data-selection-remote="true"` keeps its controls
+visible in portrait. Tutorial gameplay retains its landscape prompt even with a heading. This uses existing generic shell markup, changes no game
 contract and contains no cook or Wok Kaki rules. It is necessary because the old shell
-hid the entire picker controller at 390 × 844 even though its controls fit. The existing
-level-selection heading also benefits from this shared behaviour; check it in batch UAT.
+hid the entire picker controller at 390 × 844 even though its controls fit. Other
+selection remotes must be checked separately during batch UAT.
 
 ## Checks
 
@@ -60,7 +60,7 @@ errors were corrected. No contracts or unrelated level-selection code were chang
 ## DOM tests for batch UAT — written, deliberately unrun
 
 `games/tabao-rush/host/cook-picker.dom.test.ts`:
-“TR-061 PLAT-020 option A fits TV safe margins with eight cursors, rail and reduced motion”.
+“TR-064 TR-061 D-355 option A fits TV safe margins with eight cursors, rail and reduced motion”.
 Uses real packed portraits/masks, checks 1920 × 1080 / 1280 × 720 safe margins,
 light/dark, reduced/normal motion, stacked badge non-overlap, all statuses and overflow.
 It also mounts the real shared phone shell and controller at 390 × 844, 667 × 375 and
@@ -72,7 +72,7 @@ It also mounts the real shared phone shell and controller at 390 × 844, 667 × 
   Inspect the real portraits/masks, cook names, seat tint/number pairing, tick/taken labels,
   every name/status in the rail, Team size and 55 px scaled safe margins. Check sofa readability.
 - Stack all eight cursors on one card; move each independently, across every edge, using
-  analog and D-pad. Capture discrete 233 ms moves, held movement without tweening, a take
+  analog and D-pad. Capture discrete D-pad/keyboard 233 ms moves, held stick movement without tweening, a take
   pulse and reduced-motion stills/frame strips.
 - Race two phones for one cook, release it and take again. Confirm loser focus/status,
   duplicate-take refusal, Ready, disconnect/reconnect, join/leave and distinct play heads.
@@ -196,3 +196,45 @@ Integrator: run the updated `games/tabao-rush/host/cook-picker.dom.test.ts`, rec
 actual portrait box width × height and card height at 1920 × 1080, and inspect sofa
 recognition and the one-row cursor clearance at both TV sizes. Rendered measurements
 and visual acceptance remain the only round-3 checks deferred by the no-browser brief.
+
+## Round 4 — review 1 fixes
+
+TR-064, TR-061, TR-053; D-355, D-359, D-362. This round supersedes the
+historical round-2/3 geometry and heading-based portrait exception above. D-362 settles
+the implementation direction: cook choice is on the TV; the TR-064 wording amendment
+remains with the integrator and Randy. PLAT-020 is not a cook-picker requirement.
+
+- All named test and development callers now use Circle frames. A shared picker fixture
+  supplies take frames and drives Team size with D-pad navigation, confirm and return.
+  Selector conformance explicitly observes play and requires the round to end; it releases
+  Circle between level selection and the cook take. T-09/T-17 use the phone's Circle control.
+- The hint shares the h1 line. Team size shares the ready rail's row; the rail uses 34 px
+  seats. The freed height goes to both portrait rows. Batch DOM assertions require rendered
+  portrait boxes ≥233 px at 1920 × 1080 and ≥155 px at 1280 × 720, retaining all eight cards,
+  the rail and scaled safe margins. These are unrun assertions, not measured results.
+- Cursor discs remain 34 px, with outline-offset 0 and 13 px gaps. A single 55 px token
+  reserves the cursor band; the former composed 47 px spacing is removed. Geometry tests
+  check disc size, spacing, one row, outline containment and portrait clearance.
+- Held repeat uses `heldSince` and a 12-step interval. The picks array changes only on
+  cursor/status input changes, and the phone revision changes only with picker status text.
+  Host publications compare text, attributes, hidden state and styles before writes.
+- Only shells marked `data-selection-remote="true"` bypass portrait rotation. A generic
+  layout classifier marks stick plus two-button selection remotes; Wok Kaki tutorial
+  gameplay has four buttons and retains the landscape prompt. Non-DOM tests cover both.
+- Phones download no cook images. The generic picture-grid test has no cook-image count;
+  `test_cook_portraits.py` checks the packed TV portraits/masks and remains applicable.
+- Team size instructions distinguish focus; spectators say “watching”. Picker join coverage
+  again asserts the lowest free head. Discrete 233 ms moves describe D-pad/keyboard input;
+  held stick input jumps without tweening.
+
+### Close-out
+
+Targeted verification results and real command output are recorded in
+`uat/evidence/C-37a-cook-picker/round-4/REPORT.md`. No DOM/browser tests, git commands,
+commits, dependency changes or shared-tracker edits are authorised or performed this round.
+
+### Requests
+
+Integrator: run the three rewritten/updated picker DOM files and T-09/T-17 during batch
+UAT, inspect the rendered portrait sizes and all eight cursor outlines, and complete the
+D-362/TR-064 wording and tracker updates. Visual and performance acceptance remain pending.

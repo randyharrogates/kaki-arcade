@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest';
 import { createTick, STEP_MS, EMPTY_SETUP } from '@kaki/platform';
 import { createRound } from './game';
-import { pickStep } from './cook-picker';
+import { chooseSize } from './picker.fixture';
 import { LEVELS } from '../levels/catalogue';
 import { COOK_RADIUS } from './state';
 const ORD = [4, 6, 8];
@@ -14,7 +14,7 @@ it('TR-050/TR-053 keeps eight bots clear of the trolley for complete rounds', ()
     const game = createRound({ levelId: def.id });
     const human = { id: 'human', name: 'H', seat: 1, colour: 'seat-1' as const };
     let s: TabaoState = game.init(seed, [human], {}, EMPTY_SETUP);
-    s = pickStep(s, createTick({ leader: human.id, actions: [{ player: human.id, control: 'header-action', value: '8', revision: 0 }] }));
+    s = chooseSize(s, 8);
     s = { ...s, phase: 'play', players: s.players.map((p) => ({ ...p, bot: true })),
       cooks: s.cooks.map((c, i) => ({ ...c, ...s.level.spawns[(i + seed) % 8], targetTile: null })) };
     const path: readonly number[] = def.twists.find((t) => t.kind === 'moving-trolley')?.path ?? [];

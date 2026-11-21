@@ -48,7 +48,7 @@ describe('TR-020 phone controls', () => {
     expect(realGame.privateView(pick,player.id)).toBeNull();
     expect(realGame.privateView({ ...pick,phase:'play' },'unknown')).toBeNull();
   });
-  it.each([[390,844],[667,375],[844,390]])('PLAT-020 picker controller fits %i × %i at faceFloor', (width,height) => {
+  it.each([[390,844],[667,375],[844,390]])('TR-064 TR-061 D-355 picker controller fits %i × %i at faceFloor', (width,height) => {
     const state = realGame.init(42,[player],{},EMPTY_SETUP);
     const layout = realGame.controllerLayout(state,player.id);
     const placed = placeController(layout,null,{width,height:height-68},true,{}, {width,height});

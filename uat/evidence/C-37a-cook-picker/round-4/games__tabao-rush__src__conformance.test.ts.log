@@ -1,0 +1,67 @@
+
+ RUN  v4.1.12 /Users/randy/projects/personal/web-apps/kaki-arcade-wt/C-37
+
+ ❯ games/tabao-rush/src/conformance.test.ts (2 tests | 1 failed) 82606ms
+   × TR-054 selector passes shared conformance including leader controls and phone fit 50517ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  games/tabao-rush/src/conformance.test.ts > TR-054 selector passes shared conformance including leader controls and phone fit
+AssertionError: Conformance kit: tabao-rush (returns-new) FAILS
+    step ms: mean 0.0026, p95 0.0037, worst 0.5405; allocation counts unavailable (report only)
+  scenario "solo selector": 1 player, 12610 steps, match not finished, final hash 4088977523d4b3da
+    step ms: mean 0.0226, p95 0.0264, worst 0.0782; allocation counts unavailable (report only)
+  scenario "eight-seat selector": 8 players, 12610 steps, match not finished, final hash dfd78f63612fbc6a
+  membership replay "solo selector": 12706 steps, over at step 12705
+  membership replay "eight-seat selector": 12647 steps, over at step 12646
+  pass  meta            Picker details are complete and consistent (applied 1 times)
+  pass  settings        The settings schema is sound and its defaults validate (applied 1 times)
+  pass  purity          The source has no clock, timer or unseeded randomness (applied 1 times)
+  pass  init            A match starts for every player count, with and without teams (applied 8 times)
+  pass  runs            init, step, hooks and views never throw (applied 966912 times)
+  pass  determinism     The same seed, players, settings and inputs give the same state at every step (applied 4 times)
+  pass  seed            A different seed gives a different run (applied 2 times)
+  pass  replay          A saved recording replays to the same hashes (sim-core recorder) (applied 4 times)
+  pass  reload          State survives encodeState and decodeState mid-run and the run goes on identically (applied 8 times)
+  pass  clone           step(cloneState(s)) equals step(s) (applied 50573 times)
+  pass  previous-state  A finished step is not changed by the next one (real, reused input buffer) (applied 101146 times)
+  pass  sharing         Non-trivial returns-new steps share objects with their input (applied 50484 times)
+   N/A  private-revision Private view revisions change whenever their content changes (not applicable: nothing to examine)
+  pass  state-contract  step treats its state and inputs as its stepMode promises (applied 50573 times)
+  pass  views-json      Views are plain JSON within the byte caps (applied 381752 times)
+  pass  views-pure      Views are pure: equal when called twice, and the state is untouched (applied 432697 times)
+  pass  layout          Layouts fit a phone at the decided sizes; a revision changes exactly when the taps on offer do (applied 139931 times)
+   N/A  repeat-taps     A tap the next layout would refuse does nothing if it arrives in the same step (not applicable: nothing to examine)
+   N/A  late-taps       A tap that arrives one step late is not dropped while the taps on offer are unchanged (not applicable: nothing to examine)
+  pass  secrets         No secret reaches the TV or another phone, plainly or in disguise (applied 50946 times)
+  pass  join-leave      Joining, dropping and leaving mid-match never throws and never changes a score (applied 89 times)
+  FAIL  min-players     A whole match is played at the fewest and the most players; leaving never throws, even to nobody (applied 111 times)
+        - no scenario with 1 player (the fewest) played a whole match: isOver never held
+        - no scenario with 8 players (the most) played a whole match: isOver never held
+  pass  pause           A pause changes nothing (applied 12 times)
+  FAIL  results         Results and saved data are complete and well ordered (applied 50949 times)
+        - no scenario reached the end of a match (isOver never held), so final results were never checked: add a scenario that finishes
+  pass  assets          Nothing loads during play (applied 1704 times): expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ games/tabao-rush/src/conformance.test.ts:56:43
+     55|     return selectAndPlay(context);
+     56|   };
+     57|   const report = runConformance(createLevelSelect(), [
+       |                                      ^
+     58|     { name: 'solo selector', players: 1, steps: ROUND_STEPS + 10, seed…
+     59|     { name: 'eight-seat selector', players: 8, steps: ROUND_STEPS + 10…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed (2)
+   Start at  15:11:26
+   Duration  83.08s (transform 302ms, setup 0ms, import 373ms, tests 82.61s, environment 0ms)
+

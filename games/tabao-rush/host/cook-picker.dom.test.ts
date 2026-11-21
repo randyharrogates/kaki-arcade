@@ -5,7 +5,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { chromium } from 'playwright';
 import { expect, it } from 'vitest';
 
-it('TR-061 PLAT-020 option A fits TV safe margins with eight cursors, rail and reduced motion', async () => {
+it('TR-064 TR-061 D-355 option A fits TV safe margins with eight cursors, rail and reduced motion', async () => {
   const requireWeb = createRequire(new URL('../../../apps/web/package.json', import.meta.url));
   interface BuildOutput { output: { type: string; code: string }[] }
   const { build } = await import(pathToFileURL(requireWeb.resolve('vite')).href) as { build: (config: unknown) => Promise<BuildOutput | BuildOutput[] | { close: () => void }> };
@@ -31,7 +31,7 @@ it('TR-061 PLAT-020 option A fits TV safe margins with eight cursors, rail and r
         screen.destroy();
         const layout=tabaoRush.controllerLayout(state,'p7');
         const heading=layout.controls.find(c=>c.id==='header-heading').text;
-        render(h('div',{class:'phone-game-page','data-console-controls':'true'},h(ControllerShell,{seat:8,name:'Player 8',link:'connected',heading},h(LayoutEngine,{layout,privateView:null,isLeader:false,area:{width:innerWidth,height:innerHeight-89},viewport:{width:innerWidth,height:innerHeight},onOutput:()=>{}}))),document.body);
+        render(h('div',{class:'phone-game-page','data-console-controls':'true'},h(ControllerShell,{seat:8,name:'Player 8',link:'connected',heading,selectionRemote:true},h(LayoutEngine,{layout,privateView:null,isLeader:false,area:{width:innerWidth,height:innerHeight-89},viewport:{width:innerWidth,height:innerHeight},onOutput:()=>{}}))),document.body);
       };
     `:undefined,
   }] });
@@ -58,12 +58,12 @@ it('TR-061 PLAT-020 option A fits TV safe margins with eight cursors, rail and r
         }))).toBe(true);
         expect(await page.getByText('Randy · Cap · ✓ Ready',{exact:true}).count()).toBe(1);
         expect(await page.getByText('Player 4 · choosing',{exact:true}).count()).toBe(1);
-        expect(await page.locator('.tr-cook-team').textContent()).toBe('Randy: Team size ‹ 8 cooks › · ↓ to change · Circle confirms · Cross returns');
+        expect(await page.locator('.tr-cook-team').textContent()).toBe('Leader: ↓ for Team size · 8 cooks');
         expect(await page.locator('.tr-cook-card[data-taken="true"] img, .tr-cook-card[data-taken="true"] .tr-cook-apron').evaluateAll(nodes=>nodes.every(node=>getComputedStyle(node).opacity==='1'))).toBe(true);
         expect(await page.locator('.tr-cook-owner:not([hidden])').count()).toBe(3);
         expect(await page.locator('.tr-cook-art').evaluateAll(nodes=>nodes.every(node=>{
           const card=node.parentElement;
-          return card !== null && node.getBoundingClientRect().height >= card.getBoundingClientRect().height * 0.55;
+          return card !== null && node.getBoundingClientRect().height >= (innerWidth === 1920 ? 233 : 155);
         }))).toBe(true);
         for (const count of [1,4,8]) {
           await page.evaluate(count=>{ (Reflect.get(window,'renderTV') as (count:number)=>void)(count); },count);
@@ -71,19 +71,19 @@ it('TR-061 PLAT-020 option A fits TV safe margins with eight cursors, rail and r
           expect(await badges.count()).toBe(count);
           const boxes = await badges.evaluateAll(nodes=>nodes.map(node=>{
             const r=node.getBoundingClientRect(),style=getComputedStyle(node),outline=Math.max(0,parseFloat(style.outlineWidth)+parseFloat(style.outlineOffset))*innerWidth/1920;
-            return {x:r.x-outline,y:r.y-outline,w:r.width+2*outline,h:r.height+2*outline};
+            return {x:r.x,y:r.y,w:r.width,h:r.height,outline};
           }));
           const portrait = await page.locator('.tr-cook-art').first().boundingBox();
           const card = await page.locator('.tr-cook-card').first().boundingBox();
           if (!portrait || !card) throw Error('Missing portrait or card box');
-          expect(portrait.height).toBeGreaterThanOrEqual(card.height * 0.55);
+          expect(portrait.height).toBeGreaterThanOrEqual(width === 1920 ? 233 : 155);
           expect(new Set(boxes.map(box=>Math.round(box.y*10))).size).toBe(1);
           for (const [i,a] of boxes.entries()) {
             expect(a.w).toBeCloseTo(34 * width / 1920, 1);
             const previous = boxes[i-1];
-            if (previous) expect(a.x - (previous.x + previous.w)).toBeCloseTo(5 * width / 1920, 1);
+            if (previous) expect(a.x - (previous.x + previous.w)).toBeCloseTo(13 * width / 1920, 1);
             expect(a.x+a.w<=portrait.x || portrait.x+portrait.width<=a.x || a.y+a.h<=portrait.y || portrait.y+portrait.height<=a.y).toBe(true);
-            expect(a.x>=card.x && a.y>=card.y && a.x+a.w<=card.x+card.width && a.y+a.h<=card.y+card.height).toBe(true);
+            expect(a.x-a.outline>=card.x && a.y-a.outline>=card.y && a.x+a.w+a.outline<=card.x+card.width && a.y+a.h+a.outline<=card.y+card.height).toBe(true);
             for (const b of boxes.slice(i+1)) expect(a.x+a.w<=b.x || b.x+b.w<=a.x || a.y+a.h<=b.y || b.y+b.h<=a.y).toBe(true);
           }
         }

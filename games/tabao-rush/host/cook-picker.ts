@@ -2,10 +2,16 @@ import { colourTokenVar, crossfade, pulse, reducedMotion } from '../../../packag
 import { cookName, HEADS } from '../src/rules/cook-picker';
 import type { View } from './model';
 import './cook-picker.css';
+function assign<T extends object, K extends keyof T>(target: T, key: K, value: T[K]) {
+  if (target[key] !== value) target[key] = value;
+}
+function label(target: HTMLElement, value: string) {
+  if (target.getAttribute('aria-label') !== value) target.setAttribute('aria-label', value);
+}
 export function createCookPicker(root: HTMLElement, portraits: ReadonlyMap<string,string>) {
   const screen = document.createElement('section'); screen.className = 'tr-cook-picker'; screen.setAttribute('aria-label', 'Cook picker');
   const heading = document.createElement('h1'); heading.textContent = 'Pick your cook'; screen.append(heading);
-  const hint = document.createElement('p'); hint.textContent = 'Stick moves · Circle takes + readies · Cross releases'; screen.append(hint);
+  const hint = document.createElement('span'); hint.className = 'tr-cook-hint'; hint.textContent = 'Stick moves · Circle takes + readies · Cross releases'; heading.append(hint);
   const grid = document.createElement('div'); grid.className = 'tr-cook-grid'; screen.append(grid);
   const cells = HEADS.map((head,index) => {
     const cell = document.createElement('div'); cell.className = 'tr-cook-card';
@@ -36,33 +42,33 @@ export function createCookPicker(root: HTMLElement, portraits: ReadonlyMap<strin
   return {
     update(view: View, width: number, height: number) {
       const nextScale = Math.min(width/1920,height/1080);
-      if (scale !== nextScale) { scale = nextScale; screen.style.transform = `translateX(-50%) scale(${String(scale)})`; }
+      if (scale !== nextScale) { scale = nextScale; assign(screen.style, 'transform', `translateX(-50%) scale(${String(scale)})`); }
       const picking = view.phase === 'pick';
       if (visible && !picking && !reducedMotion()) {
         const motion = crossfade({ exitOnly: true });
-        void screen.animate(motion.outgoing.keyframes,motion.outgoing.options).finished.then(() => { if (!visible) screen.hidden = true; }, () => { /* Destroy cancels the fade. */ });
-      } else if (picking || reducedMotion()) screen.hidden = !picking;
+        void screen.animate(motion.outgoing.keyframes,motion.outgoing.options).finished.then(() => { if (!visible) assign(screen, 'hidden', true); }, () => { /* Destroy cancels the fade. */ });
+      } else if (picking || reducedMotion()) assign(screen, 'hidden', !picking);
       visible = picking;
       if (previous && previous.picks === view.picks && previous.players === view.players && previous.pickLeader === view.pickLeader) return;
       previous = view;
       cells.forEach(({cell,tint,taken,mask,owner},index) => {
         const pick = view.picks?.find(p => p.head === index && p.ready);
         const player = view.players.find(p => p.id === pick?.player);
-        cell.dataset.taken = String(Boolean(player));
-        tint.hidden = !player || !mask;
-        owner.hidden = !player;
+        assign(cell.dataset, 'taken', String(Boolean(player)));
+        assign(tint, 'hidden', !player || !mask);
+        assign(owner, 'hidden', !player);
         if (player) {
-          owner.textContent = String(player.seat); owner.style.backgroundColor = colourTokenVar(player.colour);
-          owner.setAttribute('aria-label', `Taken by Seat ${String(player.seat)}`);
+          assign(owner, 'textContent', String(player.seat)); assign(owner.style, 'backgroundColor', colourTokenVar(player.colour));
+          label(owner, `Taken by Seat ${String(player.seat)}`);
         }
-        if (player) tint.style.backgroundColor = colourTokenVar(player.team === undefined ? player.colour : player.team === 0 ? 'team-red' : 'team-blue');
-        taken.textContent = player ? `✓ Taken · Seat ${String(player.seat)}` : 'Available';
+        if (player) assign(tint.style, 'backgroundColor', colourTokenVar(player.team === undefined ? player.colour : player.team === 0 ? 'team-red' : 'team-blue'));
+        assign(taken, 'textContent', player ? `✓ Taken · Seat ${String(player.seat)}` : 'Available');
       });
       cursors.forEach((cursor,index) => {
         const player = view.players[index], row = seats[index];
-        cursor.layer.hidden = !player || !!player.bot || player.spectating;
+        if (!player) assign(cursor.layer, 'hidden', true);
         if (!row) return;
-        row.row.hidden = !player;
+        assign(row.row, 'hidden', !player);
         if (!player) return;
         const pick = view.picks?.find(p => p.player === player.id);
         const focus = pick?.cursor ?? pick?.head ?? 0;
@@ -73,27 +79,28 @@ export function createCookPicker(root: HTMLElement, portraits: ReadonlyMap<strin
         }
         // One row of eight badges occupies the reserved band below the name, above the portrait.
         const transform = `translate(calc(${String(focus%4)} * (100% + var(--ka-space-21)) / 4), calc(${String(Math.floor(focus/4))} * (100% + var(--ka-space-21)) / 2))`;
-        cursor.layer.dataset.held = String(pick?.held === true);
-        cursor.layer.hidden = cursor.layer.hidden || focus === 8;
-        cursor.layer.style.transform = transform;
-        cursor.badge.style.left = `calc(var(--ka-space-13) + ${String(stack)} * (var(--ka-space-34) + var(--ka-space-5)))`;
-        cursor.badge.style.top = 'var(--ka-space-55)';
+        assign(cursor.layer.dataset, 'held', String(pick?.held === true));
+        assign(cursor.layer, 'hidden', !!player.bot || player.spectating || focus === 8);
+        assign(cursor.layer.style, 'transform', transform);
+        assign(cursor.badge.style, 'left', `calc(var(--ka-space-13) + ${String(stack)} * (var(--ka-space-34) + var(--ka-space-13)))`);
+        assign(cursor.badge.style, 'top', 'var(--ka-space-55)');
         for (const badge of [cursor.badge,row.badge]) {
-          badge.style.backgroundColor = colourTokenVar(player.colour); badge.textContent = String(player.seat);
-          badge.setAttribute('aria-label',`Seat ${String(player.seat)}`);
+          assign(badge.style, 'backgroundColor', colourTokenVar(player.colour)); assign(badge, 'textContent', String(player.seat));
+          label(badge, `Seat ${String(player.seat)}`);
         }
-        row.text.textContent = `${player.bot ? `Bot ${String(player.seat)}` : player.name} · ${pick?.ready ? `${cookName(pick.head)} · ✓ Ready` : 'choosing'}`;
+        assign(row.text, 'textContent', `${player.bot ? `Bot ${String(player.seat)}` : player.name} · ${player.spectating ? 'watching' : pick?.ready ? `${cookName(pick.head)} · ✓ Ready` : 'choosing'}`);
         if (pick?.ready && !cursor.ready && !reducedMotion()) {
           const motion = pulse(); cursor.badge.animate(motion.keyframes,motion.options);
         }
         cursor.ready = pick?.ready === true;
       });
       const leaderPick = view.picks?.find(p => p.player === view.pickLeader);
-      const leader = view.players.find(p => p.id === view.pickLeader);
-      team.hidden = view.versus === true;
-      team.dataset.focus = String(leaderPick?.cursor === 8);
+      assign(team, 'hidden', view.versus === true);
+      assign(team.dataset, 'focus', String(leaderPick?.cursor === 8));
       const count = Math.max(view.players.filter(p => !p.bot).length, leaderPick?.cursor === 8 ? leaderPick.teamChoice ?? view.players.length : view.players.length);
-      team.textContent = `${leader?.name ?? 'Leader'}: Team size ‹ ${String(count)} cooks › · ↓ to change · Circle confirms · Cross returns`;
+      assign(team, 'textContent', leaderPick?.cursor === 8
+        ? `Team size ‹ ${String(count)} › · ‹ › to change · Circle confirms · Cross returns`
+        : `Leader: ↓ for Team size · ${String(count)} cooks`);
     },
     destroy() { screen.remove(); },
   };

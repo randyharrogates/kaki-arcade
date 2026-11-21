@@ -10,12 +10,9 @@ it('TR-055 first-run tutorial conforms for 1, 4 and 8 cooks with disconnect and 
     // Respond to the current phase instead of assuming picker/tutorial tick numbers.
     script: ({ step, players: seated, leader, layout }) => ({
       ...(step === 2 ? { disconnected: seated.slice(1).map(p => p.id) } : {}),
+      pads: Object.fromEntries(seated.filter(p => layout(p.id).controls.some(c => c.id === 'circle' && c.kind === 'button' && c.label === 'Take')).map(p => [p.id, { buttons: ['FACE_RIGHT'] as const }])),
       actions: seated.flatMap(p => {
         const controls = layout(p.id).controls;
-        if (controls.some(control => control.kind === 'options' && control.id === 'ready' &&
-            control.options.some(option => option.id === 'ready' && option.state !== 'selected'))) {
-          return [{ player: p.id, control: 'ready', value: 'ready' }];
-        }
         return p.id === leader && controls.some(control => control.id === 'header-action')
           ? [{ player: p.id, control: 'header-action', value: 'skip-tutorial' }] : [];
       }),
