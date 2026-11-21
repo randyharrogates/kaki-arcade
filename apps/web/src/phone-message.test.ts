@@ -49,7 +49,7 @@ it('TR-055 RZ-012 gameplay retains Board 4 pills; menu actions retain bordered b
   expect(route).toContain('class="phone-header-action ka-panel ka-pressable"');
   expect(route).toContain('<span class="phone-session-pill">Menu</span>');
   expect(route).toContain('ref={menu} class="phone-session-button ka-panel ka-pressable"');
-  expect(route).toContain('header && consoleMenu && createPortal(<aside');
+  expect(route).toContain('header && consoleMenu && !waiting && createPortal(<aside');
   expect(css).toContain('grid-template-rows: var(--ka-space-34)');
   expect(css).not.toContain('[data-menu="false"]');
 });

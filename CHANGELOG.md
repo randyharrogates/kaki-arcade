@@ -2,6 +2,13 @@
 
 Newest first. One entry per closed slice, naming the requirement IDs.
 
+## 2026-11-22 — C-56, C-57, C-58 phone waiting and remote fit
+
+- While waiting for a player to rejoin, the phone shows one clear panel and its game controls cannot be pressed (C-56).
+- The TV's final hint reads "○ Leader continues" (C-56).
+- Phones are no longer sent empty waiting messages on every room change (C-57).
+- The phone remote fits a 667 × 375 phone with its buttons inside the header bar (C-58).
+
 ## 2026-11-22 — C-55 TV headers
 
 - Game TV headers keep clear of the room code; the Rabakz scoreboard's automatic-continue hint is readable again (PLAT-034, C-55).
