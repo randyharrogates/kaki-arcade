@@ -118,9 +118,12 @@ export default async function phonePick(h) {
       throw Error(`Did not reach ${phase}`);
     };
     await h.step('Phone memorise, pick, lock and reveal', async () => {
-      // D-352: acknowledge the game phase, allowing the paused start to complete.
+      // D-352: the initial public phase precedes host-ready / room-playing.
       await advance('memorise');
-      await leader.getByText(/Watch the TV\.?/).waitFor();
+      // Keep polling non-blocking so h.until can run the paused TV's frames.
+      const watch = leader.locator('.ka-controller-play .ka-layout-engine:not(.ka-layout-ghost) [data-part="watch"]').getByText('Watch the TV', { exact: true });
+      await h.until(async () => await watch.count() === 1 && await watch.isVisible(),
+        { label: 'Ali Bomb memorise controller after host-ready', page: leader, timeoutMs: 15000 });
       await shots('memorise');
       await advance('pick');
       await leader.getByRole('button', { name: 'Card 1', exact: true }).waitFor();
@@ -233,5 +236,10 @@ export default async function phonePick(h) {
       }
     }
     for (const frame of captured.frames) assert.equal(frame.hands, '', `Early TV hand: ${frame.text}`);
-  } finally { for (const phone of phones) await phone.close(); }
+  } finally {
+    // Preserve wire revisions even when a controller wait fails (before payloads.json.gz).
+    const sends = await h.host.evaluate(() => /** @type {unknown} */ (Reflect.get(window, '__p03Sends')) ?? []);
+    await writeFile(join(h.evidence, 'controller-wire.json.gz'), gzipSync(JSON.stringify({ sends, received })));
+    for (const phone of phones) await phone.close();
+  }
 }

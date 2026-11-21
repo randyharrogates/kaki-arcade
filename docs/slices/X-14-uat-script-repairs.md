@@ -716,3 +716,58 @@ No git, DOM/browser tests or pnpm uat run; no new UAT evidence claimed.
 Integrator: rerun K-12 with --phones 1 --phone-browser chromium on the
 assigned ports 6850/6851/6852 and inspect all three stills. Runtime behaviour
 remains for browser verification; no app workaround was introduced.
+
+## Round 16 — P-03 memorise controller acknowledgement (PP-005, PP-020)
+
+### Cause and evidence
+
+Classification: (a), a script acknowledgement defect supported by the start
+ordering; runtime confirmation remains for the integrator. Inspected rerun4
+P-03's 02-phone1-failure.png: Starting Ali Bomb / Watch the TV., with Leave
+and the lobby identity header, rather than a controller. The log and run.json
+show the 15-second failure inside shots' geometry wait, no completed shotStates,
+and no browser errors. The unscoped regex accepts that starting copy.
+
+The initial publicView callback in apps/web/src/session-adapter.ts runs while
+createSession is constructed, before assets, detail preparation and the mounted
+screen's ready promise complete. Only after that promise does start subscribe
+the frame runner and resolve. apps/web/src/host.ts then publishes room playing.
+Thus __p03Phase === memorise is not a D-352 start acknowledgement. P-03 pauses
+the TV immediately on this initial view; advance('memorise') returns without
+running a single frame. apps/web/src/phone.ts phoneController requires room
+playing/paused plus layout; phone-route.tsx then also awaits shellAfterWake.
+The starting copy alone does not demonstrate a phone view-switch fault.
+
+The saved run contains no DEV receipts or phone wire revisions: payloads.json.gz
+was written only after the whole script succeeded. Consequently this evidence
+cannot establish that game layout/view AND room-playing reached the phone, nor
+prove that more frames resolve this particular run. Do not claim a new runtime
+pass or a conclusively excluded app fault from these stills.
+
+### Fix and sweep
+
+- P-03-phone-pick: wait with shared h.until (100 ms clock steps/network yields)
+  for the active .ka-controller-play / non-ghost engine / data-part=watch element
+  with exact Watch the TV text. The predicate uses immediate count/isVisible,
+  leaving the shared paused-clock loop free to advance. Geometry assertions and
+  their failure remain unchanged. Save controller-wire.json.gz in finally with
+  host sends and decoded phone receipts, including revisions, even on failure.
+- P-08-production-atlas: scope its existing exact text wait to the same controller
+  watch element. It has a running clock, so no clock-advancing wait is needed.
+
+Swept all uat/slices/P-*.mjs. No other /Watch the TV/ regex wait after a paused
+advance exists. P-07's Watch the TV uses inspect/assert wire controls, not locator
+waits. P-03's Watch the TV for the reveal is a distinct exact private-panel text.
+No app code changed and no app fault has been worked around.
+
+### Close-out and Requests
+
+TypeScript build, ESLint on both changed scripts and design lint passed, run
+sequentially with the requested environment. ESLint initially identified an
+unsafe Reflect.get diagnostic value; fixed with an unknown annotation. No
+changed tools/uat files: targeted helper unit tests are not applicable. No git,
+DOM/browser tests or pnpm uat run. The integrator should rerun P-03 with 1, 2 and
+8 phones (existing requirement), retaining all screenshot names and geometry
+checks. If the controller still fails, inspect controller-wire.json.gz against
+the phone.ts room/layout gate and report the app fault rather than broadening
+the wait or bypassing start.

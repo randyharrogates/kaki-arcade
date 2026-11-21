@@ -38,7 +38,7 @@ export default async function productionAtlas(h) {
   await h.host.locator('.pp-table[data-phase="memorise"]').waitFor();
   // Shoot settled frames: wait until finite animations (the Starting crossfade, the phone theme change) end.
   for (const page of [h.host, phone]) assert.equal(await h.settleAnimations(page), false, 'Starting animations settle');
-  await phone.getByText('Watch the TV', { exact: true }).waitFor();
+  await phone.locator('.ka-controller-play .ka-layout-engine:not(.ka-layout-ghost) [data-part="watch"]').getByText('Watch the TV', { exact: true }).waitFor();
   const paint = await phone.locator('.ka-layout-engine:not(.ka-layout-ghost) > .ka-layout-surface').evaluate((surface, expected) => {
     const probe = document.createElement('div');
     probe.style.backgroundColor = expected.colour; probe.style.backgroundImage = expected.treatment.image;
