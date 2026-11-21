@@ -294,5 +294,26 @@ it('NFR-REL classifies host refusals without forgiving lost or duplicate presses
   expect(stuckInput(refused('duplicate-in-one-step'))).toBe(true);
   expect(stuckInput(refused('unknown'))).toBe(true);
   expect(stuckInput(lost)).toBe(true);
-  expect(inputOutcomes([[lost, refused('superseded'), { ...lost, appliedMs: 120 }]])).toEqual({ applied: 1, refused: 1, lost: 1, reasons: { superseded: 1 } });
+  expect(inputOutcomes([[lost, refused('superseded'), { ...lost, appliedMs: 120 }]])).toEqual({ applied: 1, refused: 1, lost: 1, interrupted: 0, reasons: { superseded: 1 } });
+});
+
+it('PERF-030 retries stale choices before dispatch and bounds layout churn', async () => {
+  const { retryGameplayChoice } = await import('./soak.js');
+  let attempts = 0;
+  await retryGameplayChoice(() => Promise.resolve(++attempts < 3));
+  expect(attempts).toBe(3);
+  attempts = 0;
+  await retryGameplayChoice(() => { attempts++; return Promise.resolve(true); });
+  expect(attempts).toBe(4);
+  await expect(retryGameplayChoice(() => Promise.reject(Error('dispatch failed')))).rejects.toThrow('dispatch failed');
+});
+it('PERF-030 separates interrupted observation from lost and preserves host receipts', () => {
+  const sample = { pressedMs: 100, releasedMs: 189, appliedMs: null, clearedMs: null };
+  expect(inputOutcomes([[sample, { ...sample, interrupted: true }, { ...sample, interrupted: true, appliedMs: 120 },
+    { ...sample, interrupted: true, refusal: { reason: 'superseded', at: 110, connectionId: 'a' } }]]))
+    .toEqual({ applied: 1, refused: 1, lost: 1, interrupted: 1, reasons: { superseded: 1 } });
+  const result = complete();
+  result.crashes.push('scenario crash');
+  result.inputs[0]?.push({ ...sample, interrupted: true });
+  expect(assessSoak(result).status).toBe('fail');
 });

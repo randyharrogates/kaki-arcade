@@ -799,3 +799,41 @@ lint passed (736 files). No git, browser/DOM tests, perf or UAT commands ran.
 Close-out: ready for independent review; browser runtime acceptance remains with
 the integrator. Requests: run the all-games soak and inspect every lost press and
 refusal reason, including a closed-question race and an unchanged late tap.
+
+## Round 18 — layout-safe choice and interrupted observations (PERF-030, NFR-REL)
+
+Replaced eligible-count/nth locator selection with a single page task selecting
+and retaining the actual eligible node. The existing pre-dispatch probe checks
+that retained node's geometry, connection, eligibility and controller state.
+Stale/disabled choices retry from the current layout, bounded to four attempts
+per phone per gameplay sweep; ongoing churn yields to the next sweep. No retry
+path follows dispatch. Pre-dispatch target probe failures no longer crash when
+play continues. Other failures still reach the scenario crash assessment.
+
+Observations remain interrupted until timestamp and host receipt collection
+completes. Failure cleanup preserves any available application/refusal receipt
+before clearing the host arm. Outcome aggregation gives those receipts priority,
+then counts interrupted separately from lost. Completed observation timeouts
+remain lost; interrupted samples do not remove scenario crashes or relax the
+stuck-input assessment. PERF.md and perf.json use the existing common aggregate,
+which now includes interrupted. D-390 and round 16 cycle sampling are unchanged:
+normal duration expiry finishes the current three-game cycle, recording each
+measured picker boundary and its heap diagnostics.
+
+The supplied run does NOT confirm the suggested interrupted press. The only
+unmatched record is phone 5, sample index 177, Rabakz answer:2. It has populated
+phone/host press/release times, press layout/state and clearedMs, which are copied
+after observation completes. Thus it predates the subsequent count/nth selection
+crash and remains lost on available evidence. Compact extract and conclusion:
+`uat/evidence/X-08-soak/round18/press-audit.json`. No historical run was rewritten.
+
+Validation: 35 targeted non-DOM soak tests passed, including stale-choice retries,
+bounded churn, dispatch error propagation and interrupted/receipt precedence.
+Both requested tsc builds passed; changed-file ESLint passed with zero warnings;
+design lint passed (736 files). Checks ran individually with the requested env.
+No git, browser/DOM tests, perf/UAT, network or dependency changes.
+
+Close-out: ready for independent review; no new browser acceptance claimed.
+Requests: integrator run the crash-free 30-minute soak, inspect complete-cycle
+heap series, and investigate the remaining answer:2 without treating it as a
+crash-interrupted observation.

@@ -1,0 +1,68 @@
+{
+  "source": "soak30b-1122/perf.json",
+  "unmatched": [
+    {
+      "phone": 5,
+      "sampleIndex": 177,
+      "observation": {
+        "uncertaintyMs": 2,
+        "hostPressedMs": 1795288065516.7998,
+        "hostReleasedMs": 1795288065651.7,
+        "pressedMs": 1795288065531.757,
+        "appliedMs": null,
+        "releasedMs": 1795288065648.457,
+        "clearedMs": 1795288065663.8499,
+        "pressLayout": {
+          "revision": 56,
+          "controls": [
+            {
+              "kind": "timer",
+              "id": "question-time",
+              "totalMs": 20000,
+              "remainingMs": 19483
+            },
+            {
+              "kind": "options",
+              "id": "answer",
+              "options": [
+                {
+                  "id": "0",
+                  "label": "Syria",
+                  "face": "face-bottom",
+                  "state": "disabled"
+                },
+                {
+                  "id": "1",
+                  "label": "Iran",
+                  "face": "face-right",
+                  "state": "disabled"
+                },
+                {
+                  "id": "2",
+                  "label": "Israel",
+                  "face": "face-left",
+                  "state": "plain"
+                },
+                {
+                  "id": "3",
+                  "label": "Saudi Arabia",
+                  "face": "face-top",
+                  "state": "disabled"
+                }
+              ]
+            }
+          ]
+        },
+        "game": "rabakz",
+        "control": "answer",
+        "target": "answer:2",
+        "pressState": {
+          "control": "answer",
+          "id": "answer:2",
+          "reason": null
+        }
+      }
+    }
+  ],
+  "conclusion": "The unmatched observation completed timestamp and host acknowledgement reads; it was not the pre-dispatch locator selection that crashed. No retroactive interrupted classification is supported."
+}

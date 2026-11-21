@@ -1,7 +1,7 @@
 import { meta as wokMeta } from '../../games/tabao-rush/src/rules/meta.js';
 import { meta as aliMeta } from '../../games/peek-poker/src/rules/meta.js';
 import { meta as rabakzMeta } from '../../games/rabakz/src/meta.js';
-import { gameplayTargetRejection, phoneInputTimes, pairViewReceipt, needsTeamSetup, settleViewSends, continueSoak, parseHeapSnapshotSummary, constructorGrowth } from '../../tools/perf/soak.js';
+import { gameplayTargetRejection, phoneInputTimes, pairViewReceipt, needsTeamSetup, settleViewSends, continueSoak, parseHeapSnapshotSummary, constructorGrowth, retryGameplayChoice } from '../../tools/perf/soak.js';
 import { chooseLevel } from '../slices/T-17-one-level.mjs';
 /** @typedef {import('playwright').Page} Page */
 /** @typedef {{game:string,elapsedMs:number,main:string|null,phase:string|null,cookPickerHidden:boolean|null}} HostChange */
@@ -338,15 +338,20 @@ const scenario = {
     }
     /** @param {Page} phone @param {number} i */
     async function input(phone, i) {
+      await retryGameplayChoice(async () => (await inputAttempt(phone, i)) === true);
+    }
+    /** @param {Page} phone @param {number} i @returns {Promise<boolean|void>} */
+    async function inputAttempt(phone, i) {
       if (!await inPlay()) return;
       await phone.evaluate(() => { Reflect.set(window, '__soakGameplay', true); });
       let targetProbe = false;
-      /** @type {import('playwright').ElementHandle<HTMLElement|SVGElement>|null} */
+      /** @type {import('../../tools/perf/soak.ts').InputObservation|null} */
+      let pending = null;
+      /** @type {import('playwright').ElementHandle<Element>|null} */
       let targetHandle = null;
       try {
         const root = phone.locator('.ka-layout-engine:not(.ka-layout-ghost)');
         const buttons = root.locator('[data-part] button:not([aria-disabled="true"]):not(:disabled)').filter({ visible: true });
-        const sticks = root.locator('.ka-stick:not([aria-disabled="true"])').filter({ visible: true });
         const decline = phone.locator('.ka-motion-parts').getByRole('button', { name: 'Not now', exact: true }).filter({ visible: true }).first();
         const deadline = performance.now() + 100;
         // Recheck on every probe: a new game or controller remount can prompt again.
@@ -361,23 +366,29 @@ const scenario = {
             // Dismissal is setup only; arm and record gameplay after controls render.
             continue;
           }
-          if (await sticks.count() || await buttons.count()) break;
+          if (await root.locator('.ka-stick').count() || await buttons.count()) break;
           await phone.waitForTimeout(Math.min(50, Math.max(1, deadline - performance.now())));
         }
-        const eligible = await buttons.evaluateAll(nodes => {
-          /** @type {unknown} */ const raw_guard = Reflect.get(window, '__soakTargetRejection');
-          const guard = /** @type {(state: {phase?:string,layout?:{controls:{id:string,kind:string,cells?:{state?:string}[]}[]}}|undefined, control:string, target:string) => string|null} */ (raw_guard);
-          /** @type {unknown} */ const raw_state = Reflect.get(window, '__kakiSoakPhone');
-          const state = /** @type {{phase?:string,layout?:{controls:{id:string,kind:string,cells?:{state?:string}[]}[]}}|undefined} */ (raw_state);
-          return nodes.flatMap((node, index) => guard(state, node.closest('[data-part]')?.getAttribute('data-part') ?? '', node.getAttribute('data-control') ?? '') === null ? [index] : []);
-        });
-        const count = eligible.length;
-        const moving = await sticks.count() > 0 && (count === 0 || random() < 0.5);
-        if (await decline.isVisible() || (!count && !moving)) return;
-        enabledPhones.add(i);
-        const candidate = moving ? sticks.first() : buttons.nth(eligible[Math.floor(random() * count)] ?? 0);
-        const handle = await candidate.elementHandle({ timeout: 250 });
+        // Select and retain the actual node in one page task. No count/nth race.
+        const selection = await phone.evaluateHandle(draw => {
+          const root = document.querySelector('.ka-layout-engine:not(.ka-layout-ghost)');
+          /** @type {unknown} */ const raw = Reflect.get(window, '__soakTargetRejection');
+          const guard = /** @type {typeof gameplayTargetRejection} */ (raw);
+          /** @type {unknown} */ const rawState = Reflect.get(window, '__kakiSoakPhone');
+          const state = /** @type {{phase?:string,layout?:{controls:{id:string,kind:string,cells?:{state?:string}[]}[]}}|undefined} */ (rawState);
+          const nodes = [...(root?.querySelectorAll('[data-part] button, .ka-stick') ?? [])].filter(node => {
+            const rect = node.getBoundingClientRect();
+            return rect.width > 0 && rect.height > 0 && getComputedStyle(node).visibility !== 'hidden' &&
+              !node.matches(':disabled, [aria-disabled="true"]') &&
+              guard(state, node.closest('[data-part]')?.getAttribute('data-part') ?? '', node.getAttribute('data-control') ?? '') === null;
+          });
+          return nodes[Math.floor(draw * nodes.length)] ?? null;
+        }, random());
+        const handle = selection.asElement();
+        if (!handle) { await selection.dispose(); return false; }
         const target = handle; targetHandle = handle;
+        const moving = await target.evaluate(node => node.matches('.ka-stick'));
+        enabledPhones.add(i);
         targetProbe = true;
         const detail = await bounded('describe gameplay target', () => target.evaluate(node => ({ control: node.closest('[data-part]')?.getAttribute('data-part') ?? '', kind: node.closest('[data-kind]')?.getAttribute('data-kind'), id: node.getAttribute('data-control') ?? '', question: [...document.querySelectorAll('.ka-layout-engine:not(.ka-layout-ghost) [data-part="answer"] button')].map(button => button.textContent).join('|') })));
         targetProbe = false;
@@ -415,17 +426,18 @@ const scenario = {
         targetProbe = false;
         const playing = probe.phase === 'playing';
         if (!box && playing && !(currentGame === 'rabakz' && detail.control === 'answer' && (probe.locked || probe.disabled || probe.phase !== 'playing'))) {
-          throw Error(`Phone ${String(i + 1)} gameplay target has no bounds while answer remains open`);
+          return true;
         }
         const rejection = probe.rejection ?? (!box || !playing ? 'target gone at press' : probe.inactive ? 'controller inactive at press time' : probe.disabled ? 'control disabled at press time' : null);
         if (rejection) {
           inputsRejectedByRule.push({ phone: i + 1, step, control: detail.control, reason: rejection });
-          return;
+          return true;
         }
         if (!box) throw Error('Missing bounds after press probe');
         pressLog.push({ elapsedMs: performance.now() - started, step, phoneIndex: i + 1, control: `gameplay: ${detail.control}` });
         // Persist the attempt before sending: failures and missing observations must survive.
-        const observation = { uncertaintyMs: Math.max(2, clocks[`phone-${String(i + 1)}`]?.uncertaintyMs ?? NaN), hostPressedMs: /** @type {number|null} */ (null), hostReleasedMs: /** @type {number|null} */ (null), pressedMs: NaN, appliedMs: /** @type {number|null} */ (null), releasedMs: NaN, clearedMs: /** @type {number|null} */ (null) };
+        const observation = { interrupted: true, uncertaintyMs: Math.max(2, clocks[`phone-${String(i + 1)}`]?.uncertaintyMs ?? NaN), hostPressedMs: /** @type {number|null} */ (null), hostReleasedMs: /** @type {number|null} */ (null), pressedMs: NaN, appliedMs: /** @type {number|null} */ (null), releasedMs: NaN, clearedMs: /** @type {number|null} */ (null) };
+        pending = observation;
         result.inputs[i]?.push(observation);
         const thumb = await h.thumbs(phone);
         try {
@@ -446,11 +458,18 @@ const scenario = {
         Object.assign(observation, { pressLayout: await phone.evaluate(() => /** @type {unknown} */ (Reflect.get(window, '__soakPressLayout'))), game: currentGame, control: detail.control, target: detail.id, pressState });
         const times = await bounded('read phone timestamps', () => phone.evaluate(() => window.__soakTimes));
         const observed = await bounded('read host acknowledgement', () => h.host.evaluate(() => window.__soak.arm));
-        Object.assign(observation, { ...phoneInputTimes(times, offset), hostPressedMs: observed?.pressedMs ?? null, hostReleasedMs: observed?.releasedMs ?? null, ...(observed?.refusal ? { refusal: observed.refusal } : {}), appliedMs: observed?.appliedMs ?? null, clearedMs: observed?.clearedMs ?? null });
+        Object.assign(observation, { interrupted: false, ...phoneInputTimes(times, offset), hostPressedMs: observed?.pressedMs ?? null, hostReleasedMs: observed?.releasedMs ?? null, ...(observed?.refusal ? { refusal: observed.refusal } : {}), appliedMs: observed?.appliedMs ?? null, clearedMs: observed?.clearedMs ?? null });
       } catch (error) {
-        if (!targetProbe || await inPlay()) throw error;
+        if (!targetProbe) throw error;
+        if (await inPlay()) return true;
         inputsSkippedAtPhaseEnd.push({ phone: i + 1, step });
       } finally {
+        // Preserve any receipt already obtained even when later scenario work failed.
+        if (pending?.interrupted) {
+          const observed = await h.host.evaluate(() => window.__soak.arm).catch(() => null);
+          if (observed) Object.assign(pending, { appliedMs: observed.appliedMs, clearedMs: observed.clearedMs,
+            ...(observed.refusal ? { refusal: observed.refusal } : {}) });
+        }
         await phone.evaluate(() => { Reflect.set(window, '__soakGameplay', false); });
         await targetHandle?.dispose();
         await bounded('clear host arm', () => h.host.evaluate(() => { window.__soak.arm = null; }));

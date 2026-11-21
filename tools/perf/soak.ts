@@ -3,6 +3,7 @@ import { summary, type Assessment } from './metrics.js';
 /** PERF-030, NFR-REL: observation times use one calibrated monotonic clock. */
 export interface HeapSample { elapsedMs: number; bytes: number; boundary?: 'baseline' | 'cycle-end' }
 export interface InputObservation {
+  interrupted?: boolean;
   refusal?: { reason: string; at: number; connectionId: string };
   uncertaintyMs?: number;
   hostPressedMs?: number | null;
@@ -271,12 +272,18 @@ export function invalidTargetReason(reason: string): boolean {
   return reason === 'superseded' || /^(no control ".*" in the layout|option ".*" is disabled|cell \d+ is disabled|card ".*" is disabled|".*" has no (option|cell|card) .*)$/.test(reason);
 }
 export function inputOutcomes(inputs: readonly (readonly InputObservation[])[]) {
-  const counts = { applied: 0, refused: 0, lost: 0 };
+  const counts = { applied: 0, refused: 0, lost: 0, interrupted: 0 };
   const reasons: Record<string, number> = {};
   for (const sample of inputs.flat()) {
     if (sample.refusal) { counts.refused++; reasons[sample.refusal.reason] = (reasons[sample.refusal.reason] ?? 0) + 1; }
     else if (sample.appliedMs !== null) counts.applied++;
+    else if (sample.interrupted) counts.interrupted++;
     else counts.lost++;
   }
   return { ...counts, reasons };
+}
+
+/** Retry only pre-dispatch stale choices; sent presses must finish observation once. */
+export async function retryGameplayChoice(attempt: () => Promise<boolean>, limit = 4): Promise<void> {
+  for (let i = 0; i < limit; i++) if (!await attempt()) return;
 }
