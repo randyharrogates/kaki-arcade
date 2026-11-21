@@ -1,7 +1,7 @@
 import type * as TabaoModule from '../../../games/tabao-rush/src/index';
 import { THEMES } from '@kaki/ui';
 import { createRng, nextFloat } from '@kaki/sim-core';
-import { settingsSchema, validateSettings, withSettingDefaults } from '@kaki/platform';
+import { settingsSchema, validateSettings } from '@kaki/platform';
 import type { GameModule, GameMeta, JsonValue, InitContext, SoundCue } from '@kaki/platform';
 // The registry is the sole app-level knowledge of installed modules (PLAT-020).
 import { meta as tabaoRush } from '../../../games/tabao-rush/src/meta';
@@ -41,10 +41,7 @@ function register<State, Settings extends object, View>(game: GameModule<State, 
 function selectionCheck<State, Settings extends object, View>(game: GameModule<State, Settings, View>) {
   return (id: string, settings: JsonValue): boolean => {
     if (id !== game.meta.id) return false;
-    try {
-      const schema = settingsSchema(game, { firstInRoom: false, data: {}, saved: null, teams: false });
-      return validateSettings(schema, withSettingDefaults(schema, settings)).ok;
-    }
+    try { return validateSettings(settingsSchema(game, { firstInRoom: false, data: {}, saved: null, teams: false }), settings).ok; }
     catch { return false; }
   };
 }
