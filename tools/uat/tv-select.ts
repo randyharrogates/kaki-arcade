@@ -136,6 +136,8 @@ export async function tvAction(h: Harness, phone: Page, action: string): Promise
   if (action === 'Teams') {
     await focusSetting(h, phone, 'Teams');
     const before = await settingRow(h, 'Teams').locator('dd').innerText();
+    // D-349: with five or more Rabakz players Teams is required and Circle rightly changes nothing.
+    if (/\bRequired\b/.test(before)) { if (!/^On\b/.test(before)) throw new Error(`Required Teams row is not On: ${before}`); return; }
     await remotePress(h, phone, 'Circle', async () => await settingRow(h, 'Teams').locator('dd').innerText() !== before, 'TV Teams toggles'); return;
   }
   if (action === 'Start') {
