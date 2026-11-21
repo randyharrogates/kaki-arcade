@@ -196,3 +196,42 @@ Serial targeted checks with `VITEST_MAX_WORKERS=2` and `PNPM_CONFIG_VERIFY_DEPS_
 ### Round 8 Requests
 
 Integrator: run the four reported DOM suites and existing game-setup DOM coverage; inspect keyboard header fit and both scoreboard phones. Capture a frame strip of a held D-pad marker move interrupted by another phone's move, confirming the ring ends on the marker. Browser and visual results are pending; the code/unit checks do not establish those outcomes.
+
+## Round 9 — TV hint and heading DOM corrections (PLAT-006/024/025, CTRL-009)
+
+The round 9 ruling supersedes round 8's device-only hint switch. Both TV routes now use
+`keyboardLeader`: only a local-seat leader with the keyboard selected gets keyboard hints.
+A local pad leader and a phone leader (including when the host last used its keyboard) get
+controller hints. `selection-hints.test.ts` covers these cases and the empty room.
+
+`PickerHeading` measures at the selected token font size and elides the leader name when
+necessary, keeping the confirmation suffix. The full heading remains in its title and accessible
+name. The non-DOM heading test checks both fitting and unchanged text. The existing DOM range,
+21 px clearance and 55 px safe-margin assertions remain; its obsolete controller-copy string
+now checks the full title with Circle. Phone/pad heading expectations use “starts with ○”; an
+explicit local keyboard leader render checks “starts with Enter”.
+
+The host-keyboard fixture's T → Enter path selected the first settings row rather than Start.
+It now moves past settings and Teams to Start, and requires the real mounted team screen before
+reading team-copy coverage. Connected phones take leadership under the existing election rule;
+keyboard-copy renders therefore use an explicit local-leader room with the real mounted picker
+and team state. The full keyboard team hint/status and local keyboard start/teams hint expectations
+are retained. The production team hint marker was already present.
+
+### Round 9 Close-out
+
+Checks ran serially with `VITEST_MAX_WORKERS=2` and
+`PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false`:
+
+- `selection-hints.test.ts`: 2 pass; `team-setup.test.ts`: 27 pass; `host.test.ts`: 46 pass.
+- `pnpm exec tsc -b tsconfig.build.json`: pass after completing the new test's RoomPlayer fixture.
+- ESLint on the five changed TS/TSX files: pass.
+- Design lint: pass, 717 files scanned.
+
+Only apps/web and this slice note changed. No git, network, installs, commits, DOM/browser tests
+or layout-fixtures runs. No visual evidence was captured or claimed.
+
+### Round 9 Requests
+
+Integrator: rerun the three reported DOM files and inspect the long-name header at the existing
+viewport matrix. Browser navigation, rendered clearance and visual fit remain unverified here.

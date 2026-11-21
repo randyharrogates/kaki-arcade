@@ -1,4 +1,4 @@
-import { LOCAL_CONNECTION } from './local-player';
+import { keyboardLeader, fitPickerHeading } from './selection-hints';
 import { preloadShellPictures, shellPictures, shellPicturesReady } from './shell-images';
 import { useEffect } from 'preact/hooks';
 import { GameSetupMirror } from './game-setup-route';
@@ -101,14 +101,15 @@ function ReadyGamePicker({ state, room, setup = null, localDevice = 'keyboard' }
     previous.current = state;
   }, [expanded, state.focus]);
   useLayoutEffect(() => () => { for (const clip of clips.current.values()) clip.clear(); for (const animation of animations.current) animation.cancel(); }, []);
+  const keyboard = keyboardLeader(room, localDevice);
   const leaderPlayer = room.players.find(player => player.seat === room.leader);
   const leader = leaderPlayer?.name ?? 'The leader';
   const waiting = gameMetas.find(game => game.id === state.focus)?.localSeat === 'watch' && room.players.some(isLocalSeat) && room.players.every(isLocalSeat);
-  const starts = waiting ? 'Waiting for a phone' : `${leader} starts with ${leaderPlayer?.connectionId === LOCAL_CONNECTION && localDevice === 'keyboard' ? 'Enter' : '○'}`;
+  const starts = waiting ? 'Waiting for a phone' : `${leader} starts with ${keyboard ? 'Enter' : '○'}`;
   const localStartProblem = gameMetas.find(game => game.id === state.focus)?.localSeat === 'watch' && room.players.every(isLocalSeat) ? state.error : undefined;
   const params = import.meta.env.DEV ? new URLSearchParams(location.search) : null;
   return <main class="screen picker-screen" aria-label="Game picker" data-art={import.meta.env.DEV && params?.get('art') === '1' ? 'placeholder' : undefined}>
-    <header data-start={expanded}><Overlap fade identity={expanded ? state.screen : 'picker'}><PickerHeading expanded={expanded} text={expanded ? state.screen === 'starting' ? 'Starting…' : starts : 'Pick a game'}/>{(!expanded || (state.error && !localStartProblem)) && <p>{state.error ? <><Icon kind="weak"/>{state.error}</> : `${leader} is choosing: ${gameMetas.find(game => game.id === state.focus)?.name ?? ''}`}</p>}</Overlap><div class="picker-header-side"><span class="player-count">{room.players.length} of {MAX_PLAYERS} players</span><p class="host-hints">{localDevice === 'keyboard' ? expanded ? <>{!waiting && <><span>Up/Down: focus · Left/Right: change</span><span>Enter: select/start</span></>}<span>Esc: back</span>{gameMetas.find(game => game.id === state.focus)?.teams !== 'none' && !setup?.teamsReason && <span>T: teams</span>}</> : <><span>Left and Right: choose</span><span>Enter: select</span><span>Esc: back</span></> : <><span>{expanded ? '↑ ↓ focus · ← → change' : 'Stick: choose'}</span><span>{expanded ? '○ Start · × Back' : '○ Select · × Back'}</span></>}</p></div></header>
+    <header data-start={expanded}><Overlap fade identity={expanded ? state.screen : 'picker'}><PickerHeading expanded={expanded} text={expanded ? state.screen === 'starting' ? 'Starting…' : starts : 'Pick a game'}/>{(!expanded || (state.error && !localStartProblem)) && <p>{state.error ? <><Icon kind="weak"/>{state.error}</> : `${leader} is choosing: ${gameMetas.find(game => game.id === state.focus)?.name ?? ''}`}</p>}</Overlap><div class="picker-header-side"><span class="player-count">{room.players.length} of {MAX_PLAYERS} players</span><p class="host-hints">{keyboard ? expanded ? <>{!waiting && <><span>Up/Down: focus · Left/Right: change</span><span>Enter: select/start</span></>}<span>Esc: back</span>{gameMetas.find(game => game.id === state.focus)?.teams !== 'none' && !setup?.teamsReason && <span>T: teams</span>}</> : <><span>Left and Right: choose</span><span>Enter: select</span><span>Esc: back</span></> : <><span>{expanded ? '↑ ↓ focus · ← → change' : 'Stick: choose'}</span><span>{expanded ? '○ Start · × Back' : '○ Select · × Back'}</span></>}</p></div></header>
     <div class="announcements" aria-live="polite" aria-atomic="true">{state.error ?? `${state.screen === 'starting' ? 'Starting ' + (gameMetas.find(game => game.id === state.focus)?.name ?? 'the game') : expanded ? starts : leader + ' is choosing'}${expanded ? '' : ' ' + (gameMetas.find(game => game.id === state.focus)?.name ?? '')}`}</div>
     <div class="picker-stage" role="list" aria-label="Installed games">
       {gameMetas.map(game => {
@@ -141,6 +142,7 @@ function PickerHeading({ expanded, text }: { expanded: boolean; text: string }) 
     let alive = true;
     const fit = () => {
       if (!alive) return;
+      element.textContent = text;
       element.style.removeProperty('font-size');
 
       const context = document.createElement('canvas').getContext('2d');
@@ -154,6 +156,11 @@ function PickerHeading({ expanded, text }: { expanded: boolean; text: string }) 
       const column = parseFloat(getComputedStyle(header).gridTemplateColumns.split(' ')[0] ?? '0');
       const token = width <= column ? 'var(--ka-type-89)' : 'var(--ka-type-55)';
       element.style.fontSize = token;
+      context.font = `${css.fontWeight} ${getComputedStyle(element).fontSize} ${css.fontFamily}`;
+      element.textContent = fitPickerHeading(text, column, value => {
+        const measured = context.measureText(value);
+        return Math.max(measured.width, measured.actualBoundingBoxRight);
+      });
       if (!element.closest('.outgoing')) header.style.setProperty('--picker-heading-size', token);
     };
     fit();
@@ -161,5 +168,5 @@ function PickerHeading({ expanded, text }: { expanded: boolean; text: string }) 
     void document.fonts.ready.then(fit);
     return () => { alive = false; observer.disconnect(); };
   }, [expanded, text]);
-  return <h1 ref={heading}>{text}</h1>;
+  return <h1 ref={heading} title={text} aria-label={text}>{text}</h1>;
 }

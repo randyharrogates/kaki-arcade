@@ -42,6 +42,8 @@ it('PLAT-024 / CTRL-009 keeps board 3 controls absent through 24 phone updates a
         import { Results } from '${source('./results.tsx')}';
         import { createHost } from '${source('./host.ts')}';
         import { GamePicker } from '${source('./picker-route.tsx')}';
+        import { TeamSetup } from '${source('./team-setup-route.tsx')}';
+        import { isLocalSeat } from '@kaki/platform';
         import { localPlayer } from '${source('./local-player.ts')}';
         import { browserDependencies } from '${source('./browser.ts')}';
         import { hostKeyboardControls } from '${source('./host-keyboard.ts')}';
@@ -168,18 +170,35 @@ it('PLAT-024 / CTRL-009 keeps board 3 controls absent through 24 phone updates a
         // Screen crossfades last 377 ms; outgoing hints remain painted but are inert/aria-hidden.
         const currentHint = () => [...document.querySelectorAll('.picker-screen .host-hints')].find(node => !node.closest('.outgoing, [aria-hidden="true"], [inert]'))?.textContent;
         for (let attempt = 0; attempt < 20 && currentHint() === undefined; attempt++) await settle();
-        const pickerHint = currentHint();
+        // Phones take leadership when present. Render keyboard-copy coverage with a
+        // local-leader room, using the real mounted picker's state and setup.
+        const keyboardRoot = document.createElement('div');
+        const keyboardRoom = () => ({ ...window.mountedHost.room, leader: window.mountedHost.room.players.find(isLocalSeat)?.seat });
+        const keyboardHint = async () => {
+          render(<GamePicker state={window.mountedHost.picker} room={keyboardRoom()} setup={window.mountedHost.teamSetup} localDevice="keyboard"/>, keyboardRoot);
+          await settle();
+          const hint = keyboardRoot.querySelector('.host-hints')?.textContent;
+          render(null, keyboardRoot);
+          return hint;
+        };
+        const pickerHint = await keyboardHint();
         key('Enter'); await new Promise(resolve => setTimeout(resolve, 50));
         const bands = [...document.querySelectorAll('.picker-screen header > .overlap > .incoming, .picker-screen header > .overlap > .outgoing')];
         const equalHeaderBands = bands.length === 2 && Math.abs(bands[0].getBoundingClientRect().height - bands[1].getBoundingClientRect().height) <= 0.5;
         await settle(); await settle(); key('Escape'); await settle(); await settle();
         key('ArrowRight'); await new Promise(resolve => setTimeout(resolve, 250)); key('Enter'); await settle();
-        const startHint = currentHint();
+        const startHint = await keyboardHint();
         key('Escape'); await settle(); key('ArrowRight'); await settle(); key('Enter'); await settle();
-        const teamsHint = currentHint();
-        key('t', 'KeyT'); await settle(); key('Enter'); await settle();
-        const teamStatus = document.querySelector('.team-screen footer [role="status"]')?.textContent;
-        const teamHint = document.querySelector('.team-keyboard-hints')?.textContent;
+        const teamsHint = await keyboardHint();
+        key('t', 'KeyT'); await settle();
+        // Enter acts on the focused settings row; move past fields and Teams to Start.
+        for (let row = 0; row < (window.mountedHost.teamSetup.settings?.fields.length ?? 0) + 1; row++) { key('ArrowDown'); await settle(); }
+        key('Enter'); await settle();
+        if (!document.querySelector('.team-screen') || window.mountedHost.teamSetup?.screen !== 'teams') throw new Error('Keyboard navigation did not reach teams');
+        render(<TeamSetup setup={window.mountedHost.teamSetup} room={keyboardRoom()} game="Rabakz" localDevice="keyboard" start={() => {}}/>, keyboardRoot);
+        const teamStatus = keyboardRoot.querySelector('.team-screen footer [role="status"]')?.textContent;
+        const teamHint = keyboardRoot.querySelector('.team-keyboard-hints')?.textContent;
+        render(null, keyboardRoot);
         key('Escape'); await settle(); key('ArrowLeft'); await settle(); key('Enter'); await settle();
         let stable = true;
         for (let update = 0; update < 24; update++) {
@@ -238,6 +257,10 @@ it('PLAT-024 / CTRL-009 keeps board 3 controls absent through 24 phone updates a
         hints[0].blur(); enter(window);
         const unfocusedAgain = again === 2 && resultsHost.room.phase === 'lobby' && resultsHost.picker.screen === 'start';
         resultsHost.joinLocal(localPlayer());
+        render(<GamePicker state={{ ...resultsHost.picker, screen: 'start' }} room={resultsHost.room} localDevice="keyboard"/>, root);
+        await settle();
+        const keyboardHeading = root.querySelector('header .incoming h1')?.textContent;
+        const localKeyboardHeading = keyboardHeading === resultsHost.room.players.find(player => player.seat === resultsHost.room.leader)?.name + ' starts with Enter';
         const longRoom = { ...resultsHost.room, players: resultsHost.room.players.map(player => ({ ...player, name: 'Abcdefghijkl' })) };
         render(<GamePicker state={{ ...resultsHost.picker, screen: 'start' }} room={longRoom} localDevice="controller"/>, root);
         await settle();
@@ -246,13 +269,13 @@ it('PLAT-024 / CTRL-009 keeps board 3 controls absent through 24 phone updates a
         const headingBox = headingRange.getBoundingClientRect();
         const hintBox = root.querySelector('.host-hints').getBoundingClientRect();
         const countBox = root.querySelector('.player-count').getBoundingClientRect();
-        const longHeadingSafe = longHeading.textContent === 'Abcdefghijkl starts with the controller' &&
+        const longHeadingSafe = longHeading.title === 'Abcdefghijkl starts with ○' &&
           headingBox.right + 21 <= Math.min(hintBox.left, countBox.left) &&
           headingBox.left >= 55 && headingBox.right <= innerWidth - 55;
         // Expose real picker renders for the viewport safety matrix below.
         window.renderSafetyScreen = screen => render(<GamePicker state={{ ...resultsHost.picker, screen }} room={{ ...longRoom, players: longRoom.players.map(player => ({ ...player, name: 'WWWWWWWWWWWW', connectionId: 'phone-leader' })) }}/>, root);
         resultsHost.stop();
-        window.hostKeyboardResult = { closedHintsHidden, equalHeaderBands, integratedResults, longHeadingSafe, emptyHint, padHint, pickerHint, startHint, teamsHint, teamStatus, teamHint, stable, localHeading, phoneHeading, zeroStaysLobby, hintJoined, sharedSeat, padHeading, focusedBack, focusedAgain, unfocusedAgain };
+        window.hostKeyboardResult = { localKeyboardHeading, closedHintsHidden, equalHeaderBands, integratedResults, longHeadingSafe, emptyHint, padHint, pickerHint, startHint, teamsHint, teamStatus, teamHint, stable, localHeading, phoneHeading, zeroStaysLobby, hintJoined, sharedSeat, padHeading, focusedBack, focusedAgain, unfocusedAgain };
       `;
     },
   }] });
@@ -282,9 +305,9 @@ it('PLAT-024 / CTRL-009 keeps board 3 controls absent through 24 phone updates a
       throw new Error(`Fixture did not finish (${state}): ${errors.join('; ') || String(error)}`);
     });
     expect(await page.evaluate(() => Reflect.get(window, 'hostKeyboardResult') as unknown)).toEqual({
-      closedHintsHidden: true, equalHeaderBands: true, integratedResults: true, longHeadingSafe: true, emptyHint: true, padHint: 'Start on a game pad: join', pickerHint: 'Left and Right: chooseEnter: selectEsc: back', startHint: 'Up/Down: focus · Left/Right: changeEnter: select/startEsc: back', teamsHint: 'Up/Down: focus · Left/Right: changeEnter: select/startEsc: backT: teams', teamStatus: 'Arrows: select / move · Enter: pick / drop / Start · Esc: drop / back', teamHint: 'Arrows: select / move · Enter: pick / drop / Start · Esc: drop / back',
-      stable: true, focusedBack: true, focusedAgain: true, unfocusedAgain: true, zeroStaysLobby: true, hintJoined: true, sharedSeat: true, padHeading: 'Phone One starts on their phone',
-      localHeading: 'Phone One starts on their phone', phoneHeading: 'Phone One starts on their phone',
+      localKeyboardHeading: true, closedHintsHidden: true, equalHeaderBands: true, integratedResults: true, longHeadingSafe: true, emptyHint: true, padHint: 'Start on a game pad: join', pickerHint: 'Left and Right: chooseEnter: selectEsc: back', startHint: 'Up/Down: focus · Left/Right: changeEnter: select/startEsc: back', teamsHint: 'Up/Down: focus · Left/Right: changeEnter: select/startEsc: backT: teams', teamStatus: 'Arrows: select / move · Enter: pick / drop / Start · Esc: drop / back', teamHint: 'Arrows: select / move · Enter: pick / drop / Start · Esc: drop / back',
+      stable: true, focusedBack: true, focusedAgain: true, unfocusedAgain: true, zeroStaysLobby: true, hintJoined: true, sharedSeat: true, padHeading: 'Phone One starts with ○',
+      localHeading: 'Phone One starts with ○', phoneHeading: 'Phone One starts with ○',
     });
     for (const viewport of [{ width: 1920, height: 1080 }, { width: 1280, height: 720 }]) {
       await page.setViewportSize(viewport);

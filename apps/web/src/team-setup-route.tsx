@@ -1,3 +1,4 @@
+import { keyboardLeader } from './selection-hints';
 import { TVSelectionFocus } from './TVSelectionFocus';
 import { TEAM_KEYS, TEAM_LABELS } from '@kaki/platform';
 import { TEAM_THEMES } from '@kaki/ui';
@@ -78,7 +79,7 @@ export function TeamSetup({ setup, room, game, start, move, localDevice = 'keybo
   const upperRows = rows([0, 1]), lowerRows = rows([2, 3]);
   const lowerHeader = upperRows + 3;
 
-  const keyboard = localDevice === 'keyboard';
+  const keyboard = keyboardLeader(room, localDevice);
   const leader = room.players.find(p => p.seat === room.leader)?.name ?? 'The leader';
   return <main class="screen team-screen" aria-label="Team setup">
     <TVSelectionFocus layout revision={setup.revision} direct={setup.direct}/>
