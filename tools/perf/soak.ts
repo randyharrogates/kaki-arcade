@@ -3,6 +3,7 @@ import { summary, type Assessment } from './metrics.js';
 /** PERF-030, NFR-REL: observation times use one calibrated monotonic clock. */
 export interface HeapSample { elapsedMs: number; bytes: number; boundary?: 'baseline' | 'cycle-end' }
 export interface InputObservation {
+  refusal?: { reason: string; at: number; connectionId: string };
   uncertaintyMs?: number;
   hostPressedMs?: number | null;
   hostReleasedMs?: number | null;
@@ -69,6 +70,7 @@ function inputLatency(start: number, end: number | null, uncertaintyMs = 2): num
 
 /** Every press and release requires an authoritative host observation. */
 export function stuckInput(sample: InputObservation, budgetMs = STUCK_INPUT_MS): boolean {
+  if (sample.refusal) return !invalidTargetReason(sample.refusal.reason) || !valid(sample.refusal.at);
   const { pressedMs, appliedMs, releasedMs, clearedMs } = sample;
   return !valid(budgetMs) || !valid(pressedMs) || !valid(releasedMs) || releasedMs < pressedMs ||
     appliedMs === null || clearedMs === null || !valid(appliedMs) || !valid(clearedMs) ||
@@ -173,6 +175,7 @@ export function assessSoak(result: SoakResult): Assessment {
 /** Harness-injected browser state, never imported by the application. */
 export interface SoakArm {
   player: string; control: string; value: string | number; continuous: boolean;
+  refusal?: { reason: string; at: number; connectionId: string };
   pressedMs: number | null; appliedMs: number | null; releasedMs: number | null; clearedMs: number | null;
 }
 export interface SoakBrowserState {
@@ -261,4 +264,19 @@ export function cycleHeapDiagnostics(heap: readonly HeapSample[]) {
 
 export function parseHeapSnapshotSummary(json: string): ConstructorHeap[] {
   return summarizeHeapSnapshot(JSON.parse(json) as Parameters<typeof summarizeHeapSnapshot>[0]);
+}
+
+/** Only explicit host evidence of an invalid target excuses a refused press. */
+export function invalidTargetReason(reason: string): boolean {
+  return reason === 'superseded' || /^(no control ".*" in the layout|option ".*" is disabled|cell \d+ is disabled|card ".*" is disabled|".*" has no (option|cell|card) .*)$/.test(reason);
+}
+export function inputOutcomes(inputs: readonly (readonly InputObservation[])[]) {
+  const counts = { applied: 0, refused: 0, lost: 0 };
+  const reasons: Record<string, number> = {};
+  for (const sample of inputs.flat()) {
+    if (sample.refusal) { counts.refused++; reasons[sample.refusal.reason] = (reasons[sample.refusal.reason] ?? 0) + 1; }
+    else if (sample.appliedMs !== null) counts.applied++;
+    else counts.lost++;
+  }
+  return { ...counts, reasons };
 }

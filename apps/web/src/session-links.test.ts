@@ -181,7 +181,11 @@ it.each(['unchanged', 'disabled', 'absent', 'label', 'value', 'kind'] as const)(
     ...o, ...(change === 'disabled' ? { state: 'disabled' } : {}), ...(change === 'label' ? { label: 'New question' } : {}), ...(change === 'value' ? { id: 'other' } : {}),
   }) }] });
   links.transport.sendPrivateView('a', { revision: 11, blocks: [] });
+  const receipt = vi.fn<NonNullable<typeof globalThis.__kakiSoakTapReceipt>>(); globalThis.__kakiSoakTapReceipt = receipt;
   links.control('a', { v: 1, t: 'action', rev: 0, viewRev: 0, data: { control: 'answer', value: '3' } });
+  globalThis.__kakiSoakTapReceipt = undefined;
+  expect(receipt).toHaveBeenCalledTimes(change === 'unchanged' ? 0 : 1);
+  if (change !== 'unchanged') expect(receipt).toHaveBeenCalledWith(expect.objectContaining({ connectionId: 'a', seat: 1, control: 'answer', value: '3', reason: 'superseded' }));
   if (change === 'unchanged') {
     expect(receive).toHaveBeenCalledExactlyOnceWith({ type: 'tap', connectionId: 'a', action: { control: 'answer', value: '3', revision: 11 } });
     expect(links.tapDrops.superseded).toBe(0);

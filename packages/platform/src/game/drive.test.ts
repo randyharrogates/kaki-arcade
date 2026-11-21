@@ -229,11 +229,14 @@ it(
       tap('cells', 0),
       tap('cells', 2),
     ];
-    expect(acceptedActions(game, { round: 1, events: [] }, createTick({ actions }))).toEqual([
+    const reasons: string[] = [];
+    expect(acceptedActions(game, { round: 1, events: [] }, createTick({ actions }), (_action, reason) => { reasons.push(reason); })).toEqual([
       actions[2],
       actions[4],
       actions[5],
     ]);
+    expect(reasons).toContain('duplicate-in-one-step');
+    expect(reasons).toContain('option "b" is disabled');
   },
 );
 it('exports exact step units and forwards per-player connectivity', async () => {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { assessSoak, desynchronised, memoryGrowth, stuckInput, inputLatencyDiagnostics, inputLatencyMarkdown, phoneInputTimes, revisionReached, pairViewReceipt, viewTimingDiagnostics } from './soak.js';
+import { inputOutcomes, assessSoak, desynchronised, memoryGrowth, stuckInput, inputLatencyDiagnostics, inputLatencyMarkdown, phoneInputTimes, revisionReached, pairViewReceipt, viewTimingDiagnostics } from './soak.js';
 import { needsTeamSetup, inputObservationTimeout } from './soak.js';
 import { meta as aliMeta } from '../../games/peek-poker/src/rules/meta.js';
 import { meta as wokMeta } from '../../games/tabao-rush/src/rules/meta.js';
@@ -283,4 +283,16 @@ it('PERF-030 aggregates snapshot names, growth and cycle slopes', async () => {
   expect(diagnostics.bytesPerCycle).toBe(10);
   expect(diagnostics.bytesPerMinute).toBe(10);
   expect(cycleHeapDiagnostics([]).bytesPerCycle).toBeNull();
+});
+
+it('NFR-REL classifies host refusals without forgiving lost or duplicate presses', () => {
+  const lost = { pressedMs: 100, releasedMs: 189, appliedMs: null, clearedMs: null };
+  const refused = (reason: string) => ({ ...lost, refusal: { reason, at: 110, connectionId: 'a' } });
+  expect(stuckInput(refused('superseded'))).toBe(false);
+  expect(stuckInput(refused('option "a" is disabled'))).toBe(false);
+  expect(stuckInput(refused('no control "answer" in the layout'))).toBe(false);
+  expect(stuckInput(refused('duplicate-in-one-step'))).toBe(true);
+  expect(stuckInput(refused('unknown'))).toBe(true);
+  expect(stuckInput(lost)).toBe(true);
+  expect(inputOutcomes([[lost, refused('superseded'), { ...lost, appliedMs: 120 }]])).toEqual({ applied: 1, refused: 1, lost: 1, reasons: { superseded: 1 } });
 });

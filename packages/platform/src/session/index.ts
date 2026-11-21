@@ -67,6 +67,7 @@ export interface SessionOptions<State, Settings extends object, View> {
   record?(tick: Tick, step: number): void;
   assignTeam?(seat: number, team: TeamId): void;
   resumeFenceSteps?: number;
+  tapReceipt?(connectionId: string, action: Omit<PlayerAction, 'player'>, reason: string): void;
   recordInput?(input: SessionInput, step: number): void;
 }
 interface Seat {
@@ -317,7 +318,10 @@ export function createSession<State, Settings extends object, View>(o: SessionOp
       },
       step(state, input, dt) {
         operation = 'record'; o.record?.(input, loop?.tick ?? 0); o.recordInput?.({ kind: 'tick', tick: input }, loop?.tick ?? 0);
-        operation = 'step'; return driveStep(o.game, state, input, dt);
+        operation = 'step'; return driveStep(o.game, state, input, dt, o.tapReceipt ? (action, reason) => {
+          const seat = seats.find(s => s.player.id === action.player);
+          if (seat) o.tapReceipt?.(seat.room.connectionId, action, reason);
+        } : undefined);
       },
       onStep() { taps.length = 0; output(); operation = 'isOver'; if (loop && o.game.isOver(loop.state)) finish(); },
     });
@@ -418,7 +422,7 @@ export function createSession<State, Settings extends object, View>(o: SessionOp
         const old = s.revisions.get(e.action.revision);
         if (e.action.revision === s.wire || unchangedTap(old, s.layout, e.action)) {
           taps.push({ ...e.action, revision: s.layout.revision, player: s.player.id });
-        } else tapDrops.superseded++;
+        } else { tapDrops.superseded++; o.tapReceipt?.(e.connectionId, e.action, 'superseded'); }
       }
     });
   }

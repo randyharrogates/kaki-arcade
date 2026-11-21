@@ -771,3 +771,31 @@ fault to the web/platform owner. Build type-check errors need owner fixes.
 Final changed-file ESLint passed with zero warnings; design lint passed (734
 files). The snapshot parser test also checks that string contents collapse into
 `(string)` while an object's constructor name and self size remain available.
+
+## Round 17 — host refusal receipts (PERF-030, NFR-REL)
+
+Added DEV-only `__kakiSoakTapReceipt` beside the existing soak hooks. The wire
+bridge reports `superseded`; an optional platform session diagnostics callback
+reports session supersession and the driver's exact `rejectAction` reason or
+`duplicate-in-one-step`. The web adapter supplies the callback only in DEV.
+Platform diagnostics contain no browser globals, clock reads or game-specific
+rules. Receipts include the authenticated connection, seat, control, value and
+host epoch; the armed press matches seat/control/value and a receipt after its
+host arm timestamp, and retains the connection in evidence.
+
+The scenario retains sent presses even when observation times out at a phase
+boundary or the phone reports a rule rejection. Only host evidence classifies a
+refusal. Explicit supersession, missing controls/options/cells/cards and disabled
+targets excuse refusal; duplicates and unrecognised reasons still fail. A press
+without application or refusal remains lost and fails. Continuous controls still
+require application and release acknowledgement. No timing budget was loosened.
+`perf.json` retains each refusal and aggregates applied/refused/lost counts plus
+all refusal reasons; PERF.md includes the same aggregate and reason counts.
+
+Validation: five targeted non-DOM files, 125 tests passed; both requested tsc
+builds passed. Changed-file ESLint passed after fixing its two findings; design
+lint passed (736 files). No git, browser/DOM tests, perf or UAT commands ran.
+
+Close-out: ready for independent review; browser runtime acceptance remains with
+the integrator. Requests: run the all-games soak and inspect every lost press and
+refusal reason, including a closed-question race and an unchanged late tap.

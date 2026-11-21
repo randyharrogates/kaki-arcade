@@ -1,7 +1,7 @@
 import { meta as wokMeta } from '../../games/tabao-rush/src/rules/meta.js';
 import { meta as aliMeta } from '../../games/peek-poker/src/rules/meta.js';
 import { meta as rabakzMeta } from '../../games/rabakz/src/meta.js';
-import { gameplayTargetRejection, phoneInputTimes, pairViewReceipt, needsTeamSetup, inputObservationTimeout, settleViewSends, continueSoak, parseHeapSnapshotSummary, constructorGrowth } from '../../tools/perf/soak.js';
+import { gameplayTargetRejection, phoneInputTimes, pairViewReceipt, needsTeamSetup, settleViewSends, continueSoak, parseHeapSnapshotSummary, constructorGrowth } from '../../tools/perf/soak.js';
 import { chooseLevel } from '../slices/T-17-one-level.mjs';
 /** @typedef {import('playwright').Page} Page */
 /** @typedef {{game:string,elapsedMs:number,main:string|null,phase:string|null,cookPickerHidden:boolean|null}} HostChange */
@@ -126,6 +126,10 @@ const scenario = {
       Reflect.set(window, '__soak', state);
       const peers = window.__kakiPerfPeers;
       for (const peer of peers) peer.addEventListener('connectionstatechange', () => { if (['disconnected', 'failed', 'closed'].includes(peer.connectionState)) state.disconnected = true; });
+      Reflect.set(window, '__kakiSoakTapReceipt', /** @param {{connectionId:string,seat:number,control:string,value?:string|number,reason:string,at:number}} receipt */ receipt => {
+        const arm = state.arm;
+        if (arm && !arm.continuous && arm.player === `seat-${String(receipt.seat)}` && arm.control === receipt.control && arm.value === receipt.value && arm.pressedMs !== null && receipt.at >= arm.pressedMs && !arm.refusal && arm.appliedMs === null) arm.refusal = receipt;
+      });
       Reflect.set(window, '__kakiSoak', /** @param {{kind:'step', inputs:{frames:ReadonlyMap<string,{held:number,axes:readonly number[]}>,actions:readonly {player:string,control:string,value?:string|number}[]}} | {kind:'layout'|'view',seat:number,revision:number|null} | {kind:'complete',gameId:string} | {kind:'error',message:string} | {kind:'connection',connected:boolean}} event */ event => {
         const now = performance.timeOrigin + performance.now() + state.offsetMs;
         if (event.kind === 'error') {
@@ -431,28 +435,18 @@ const scenario = {
         } finally { try { await thumb.up(); } finally { await thumb.dispose(); } }
         await bounded('mark host release', () => h.host.evaluate(() => { const s = window.__soak; if (s.arm) s.arm.releasedMs = performance.timeOrigin + performance.now(); }));
         // Bound observation separately from the 250 ms stuck-input budget.
-        const observationTimedOut = await h.host.waitForFunction(() => {
+        await h.host.waitForFunction(() => {
           const arm = window.__soak.arm;
-          return !!arm && arm.appliedMs !== null && arm.clearedMs !== null;
+          return !!arm && (arm.refusal !== undefined || (arm.appliedMs !== null && arm.clearedMs !== null));
         }, undefined, { timeout: 1000 }).then(() => false).catch((/** @type {unknown} */ error) => {
           if (!(error instanceof Error) || error.name !== 'TimeoutError') throw error;
           return true;
         });
-        if (observationTimedOut && inputObservationTimeout(await inPlay()) === 'skip') {
-          result.inputs[i]?.splice(result.inputs[i].indexOf(observation), 1);
-          inputsSkippedAtPhaseEnd.push({ phone: i + 1, step });
-          return;
-        }
         const pressState = await bounded('read press-time state', () => phone.evaluate(() => window.__soakPressState));
         Object.assign(observation, { pressLayout: await phone.evaluate(() => /** @type {unknown} */ (Reflect.get(window, '__soakPressLayout'))), game: currentGame, control: detail.control, target: detail.id, pressState });
-        if (observationTimedOut && pressState?.reason) {
-          result.inputs[i]?.splice(result.inputs[i].indexOf(observation), 1);
-          inputsRejectedByRule.push({ phone: i + 1, step, control: detail.control, reason: pressState.reason });
-          return;
-        }
         const times = await bounded('read phone timestamps', () => phone.evaluate(() => window.__soakTimes));
         const observed = await bounded('read host acknowledgement', () => h.host.evaluate(() => window.__soak.arm));
-        Object.assign(observation, { ...phoneInputTimes(times, offset), hostPressedMs: observed?.pressedMs ?? null, hostReleasedMs: observed?.releasedMs ?? null, appliedMs: observed?.appliedMs ?? null, clearedMs: observed?.clearedMs ?? null });
+        Object.assign(observation, { ...phoneInputTimes(times, offset), hostPressedMs: observed?.pressedMs ?? null, hostReleasedMs: observed?.releasedMs ?? null, ...(observed?.refusal ? { refusal: observed.refusal } : {}), appliedMs: observed?.appliedMs ?? null, clearedMs: observed?.clearedMs ?? null });
       } catch (error) {
         if (!targetProbe || await inPlay()) throw error;
         inputsSkippedAtPhaseEnd.push({ phone: i + 1, step });

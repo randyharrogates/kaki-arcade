@@ -81,7 +81,9 @@ export function sessionLinks() {
         const viewKnown = checked.value.viewRev === currentView ||
           (typeof checked.value.viewRev === 'number' && currentView !== null && checked.value.viewRev < currentView);
         if (!viewKnown || !unchangedTap(old, layout.layout, { control: data.control, revision: layout.session,
-          ...(data.value === undefined ? {} : { value: data.value }) })) { tapDrops.superseded++; return; }
+          ...(data.value === undefined ? {} : { value: data.value }) })) { tapDrops.superseded++;
+          if (import.meta.env.DEV) globalThis.__kakiSoakTapReceipt?.({ connectionId: id, seat: room.players.find(p => p.connectionId === id)?.seat ?? 0, control: data.control, ...(data.value === undefined ? {} : { value: data.value }), reason: 'superseded', at: performance.timeOrigin + performance.now() });
+          return; }
       }
       receive({ type: 'tap', connectionId: id, action: { control: data.control, revision: layout.session, ...(data.value === undefined ? {} : { value: data.value }) } });
     },

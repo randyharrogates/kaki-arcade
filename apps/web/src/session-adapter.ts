@@ -121,6 +121,9 @@ export function createSessionAdapter(o: AdapterOptions) {
         return result;
       } }) : loaded.game;
       const next = createSession({ game: observedGame, ...prepared, context: { ...prepared.context, firstInRoom }, seed, room: latestRoom, buffer,
+        ...(import.meta.env.DEV ? { tapReceipt(connectionId: string, action: { control: string; value?: string | number }, reason: string) {
+          globalThis.__kakiSoakTapReceipt?.({ connectionId, seat: latestRoom?.players.find(p => p.connectionId === connectionId)?.seat ?? 0, ...action, reason, at: performance.timeOrigin + performance.now() });
+        } } : {}),
         ...(assignTeam ? { assignTeam } : {}),
         transport: { ...o.transport, sendLayout(connection, layout) {
           const sent = o.transport.sendLayout(connection, layout);
@@ -251,6 +254,7 @@ declare global {
 
 /** X-08: harness-installed DEV observer; borrowed inputs must be consumed synchronously. */
 declare global {
+  var __kakiSoakTapReceipt: ((receipt: { connectionId: string; seat: number; control: string; value?: string | number; reason: string; at: number }) => void) | undefined;
   var __kakiSoak: ((event: SoakEvent) => void) | undefined;
 }
 
