@@ -2,6 +2,9 @@
 
 Newest first. One entry per closed slice, naming the requirement IDs.
 
+## 2026-11-22 — T-24 tutorial kitchen art
+- T-24: the Wok Kaki tutorial kitchen is now baked through the Blender pipeline in level 1's kopitiam look (48 KB), instead of placeholder brown tiles with word labels. It serves at a real serving station drawn as art (TR-055, TR-041).
+
 ## 2026-11-22 — T-23 order cards name what to build
 - T-23: Wok Kaki order cards now show one picture per part of the dish, as it goes on the plate, in one row: chicken rice is rice · chicken · cucumber · plate, rojak is pineapple · turnip · cucumber · mix. Repeated steps no longer merge, and card size and the kitchen view are unchanged (TR-001, TR-003, TR-041; D-391, board https://claude.ai/artifact/X5ioWNJUtKB4imsjXdGwfy).
 
