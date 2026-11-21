@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { assessSoak, desynchronised, memoryGrowth, stuckInput, inputLatencyDiagnostics, inputLatencyMarkdown, phoneInputTimes, revisionReached, viewTimingDiagnostics } from './soak.js';
+import { assessSoak, desynchronised, memoryGrowth, stuckInput, inputLatencyDiagnostics, inputLatencyMarkdown, phoneInputTimes, revisionReached, pairViewReceipt, viewTimingDiagnostics } from './soak.js';
 import type { SoakResult } from './soak.js';
 
 function complete(): SoakResult {
@@ -150,4 +150,19 @@ it('includes 61-second heap gaps, rejects larger gaps and uncovered boundaries',
   expect(assessSoak(r).status).toBe('insufficient samples');
   r.heap = complete().heap.slice(0, -1);
   expect(assessSoak(r).status).toBe('insufficient samples');
+});
+
+it('NFR-REL pairs source revisions only with receipts after the calibrated send window', () => {
+  const history = [
+    { layout: '4', view: '9', phase: 'playing', at: 812264.3 },
+    { layout: '5', view: '10', phase: 'playing', at: 813200 },
+  ];
+  expect(pairViewReceipt(history, 'view', 8, 813191.6, 10, 2)).toBe(813210);
+  expect(pairViewReceipt(history.slice(0, 1), 'view', 8, 813191.6, 10, 2)).toBeNull();
+  expect(pairViewReceipt(history, 'view', 11, 810731.2, 10, 2)).toBeNull();
+  expect(pairViewReceipt(history, 'view', 8, 810731.2, 10, 2)).toBe(812274.3);
+  expect(pairViewReceipt([{ layout: '4', view: '9', phase: 'playing', at: 813300, privateAt: 812264.3 }], 'view', 8, 813191.6, 10, 2)).toBeNull();
+  expect(pairViewReceipt([], 'view', 0, 813191.6, 10, 2)).toBeNull();
+  expect(pairViewReceipt([{ layout: '4', view: '9', phase: 'playing', at: 99 }], 'layout', 4, 100, 0, 2)).toBe(99);
+  expect(pairViewReceipt([{ layout: '4', view: '9', phase: 'results', at: 812264.3 }], 'view', 8, 810731.2, 10, 2)).toBeNull();
 });

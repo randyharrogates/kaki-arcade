@@ -26,7 +26,7 @@ it('CTRL-003 / PLAT-031 stores validated private content and only replaces it wi
   f.send({ v: 1, t: 'view', rev: 5, view: { revision: 5, blocks: [{ kind: 'script', text: 'Bad' }] } });
   expect(f.view.gamePrivateView?.revision).toBe(4); expect(f.view.gameViewRevision).toBe(4);
   f.send({ v: 1, t: 'view', rev: 6, view: { revision: 0, blocks: [] } });
-  expect(f.view.gamePrivateView).toEqual({ revision: 6, blocks: [] }); f.phone.stop();
+  expect(f.view.gamePrivateView).toEqual({ revision: 6, blocks: [] }); expect(f.view.gameSourceRevision).toBe(0); f.phone.stop();
 });
 it.each(['lobby', 'picker', 'results', 'seat-loss', 'leave', 'null'] as const)('CTRL-003 / PLAT-031 clears private content on %s', action => {
   const f = fixture(); f.room('playing'); f.privateView(3); expect(f.view.gamePrivateView?.revision).toBe(3);

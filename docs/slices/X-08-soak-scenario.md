@@ -394,3 +394,53 @@ then the full default soak on a quiet machine. Runtime proof of Ali Bomb, Rabakz
 team setup, transitions, warm-up reset and final acceptance remains outstanding.
 
 Final check: design lint passed (734 files scanned).
+
+## Round 11 — phase-end input races and receipt pairing (PERF-030, NFR-REL)
+
+The gameplay loop now checks the same host snapshot reader used by the timeline
+before every phone attempt and exits when play ends. Wok uses `__trView.phase ===
+'play'`; Ali Bomb uses `.pp-table[data-phase]` (ending at `over`); Rabakz uses its
+mounted viewport and final results marker. Results and session completion also
+end input. Ali Bomb's intermediate scoreboard and Rabakz's final-question intro
+remain part of the running game. After the terminal screen, the loop waits up to
+ten seconds for session completion before following the existing Results route.
+Target description and bounding-box lookup each have a 250 ms timeout. A missing
+target is skipped only when the host has left play, with a phone/step entry in
+`inputsSkippedAtPhaseEnd`; it remains an error during play. Only target probes
+receive this exception: calibration, transport and already-sent input failures
+retain their existing failure handling. The host input arm is always cleared.
+
+Revision-space audit: session-adapter reports the private view's source revision;
+view-channel replaces the envelope revision with a per-connection wire revision,
+and phone.ts previously copied that envelope revision into gamePrivateView.
+Roster/rejoin/settings views bypass that wire sequence. The DEV soak attribute
+now exposes the separately retained source revision, while controller action
+fencing continues to use its wire revision. Phone private-view acceptance also
+stores its own epoch timestamp; history includes this as `privateAt`, rather than
+using a later animation-frame observation as the receipt time.
+
+`pairViewReceipt` compares source to source (layout observations remain in their
+existing shared layout space), keeps the >= supersession rule, converts the
+phone receipt epoch by its calibrated offset, and rejects receipts earlier than
+send minus combined host/phone calibration uncertainty. Host revision maps and
+phone histories still reset for every game. It never clamps returned times.
+The existing >50 ms invalidation for real view inversions is unchanged.
+
+Checks, sequentially with `VITEST_MAX_WORKERS=2` and
+`PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false`: 35 non-DOM tests in soak.test.ts and
+phone-private.test.ts passed; `pnpm exec tsc -b` passed; ESLint on the six changed
+code/test files passed; design lint passed (734 files). Pairing tests cover the
+813191.6/812274.3 early-receipt shape, 810731.2 with no qualifying revision,
+later source revisions, empty per-game history, Results exclusion, calibrated
+uncertainty and an old actual receipt observed in a later animation frame.
+Phone tests confirm source revision 0 remains separate from wire revision 6.
+Validation record: `uat/evidence/X-08-soak/round-11/checks.txt`.
+
+Close-out: ready for independent review. No git commands, DOM/browser tests,
+perf/UAT runs, installs or network used. Existing cycle-1122 evidence is unchanged.
+No dependencies, budgets, contracts or shared trackers changed.
+
+Requests: integrator to rerun the 15-minute all-games diagnostic and inspect
+`inputsSkippedAtPhaseEnd`, all phone convergence pairs, the timeline and final
+screens. Then run the full default soak on a quiet machine. Runtime acceptance
+and independent screenshot review remain outstanding.

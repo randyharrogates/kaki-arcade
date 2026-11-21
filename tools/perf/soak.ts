@@ -55,6 +55,15 @@ export function revisionReached(actual: string | null, expected: number | null |
   return actual !== null && actual.trim() !== '' && expected !== null && expected !== undefined && Number.isFinite(Number(actual)) && Number(actual) >= expected;
 }
 
+/** Pair only receipts in this game's source revision space and send-time window. */
+export function pairViewReceipt(history: readonly SoakPhoneRevision[], kind: 'layout' | 'view', expected: number | null | undefined, sentMs: number, offsetMs: number, uncertaintyMs: number): number | null {
+  if (!valid(sentMs) || !Number.isFinite(offsetMs) || !valid(uncertaintyMs)) return null;
+  const received = (s: SoakPhoneRevision) => (kind === 'view' ? s.privateAt ?? s.at : s.at) + offsetMs;
+  const entry = history.find(s => s.phase === 'playing' && revisionReached(s[kind], expected) &&
+    valid(received(s)) && received(s) >= sentMs - uncertaintyMs);
+  return entry ? received(entry) : null;
+}
+
 export function viewTimingDiagnostics(views: readonly (readonly ViewObservation[])[]) {
   const inversions = views.flat().flatMap(s => valid(s.sentMs) && s.convergedMs !== null && valid(s.convergedMs) && s.convergedMs < s.sentMs ? [s.sentMs - s.convergedMs] : []);
   return { inversions: inversions.length, maxInversionMs: Math.max(0, ...inversions) };
@@ -144,7 +153,7 @@ export interface SoakBrowserState {
   layoutTimes: Record<string, number>; viewTimes: Record<string, number>;
   completed: string[]; disconnected: boolean; offsetMs: number;
 }
-export interface SoakPhoneRevision { layout: string | null; view: string | null; phase: string | null; at: number }
+export interface SoakPhoneRevision { layout: string | null; view: string | null; phase: string | null; at: number; privateAt?: number }
 declare global {
   interface Window {
     __kakiPerfPeers: RTCPeerConnection[];
