@@ -82,12 +82,12 @@
 
 .phone-teams:is([data-count="3"], [data-count="4"])[data-moving="true"] .phone-team-moves { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
 
-.results-ranking:is([data-team-count="3"], [data-team-count="4"]) li { padding: var(--ka-space-5) var(--ka-space-21); }
+.results-ranking:is([data-team-count="3"], [data-team-count="4"], [data-detail="true"]) li { padding: var(--ka-space-5) var(--ka-space-21); }
 .team-quadrant { border-top: var(--ka-space-8) solid var(--team-colour); }
 .team-swatch { display: inline-block; width: var(--ka-space-34); height: var(--ka-space-34); background: var(--team-colour); border-radius: var(--ka-radius-corner); }
 .team-unassigned { display: flex; justify-content: center; gap: var(--ka-space-21); padding: var(--ka-space-13) var(--ka-space-21); font-size: var(--ka-type-34); }
 .phone-teams:is([data-count="3"], [data-count="4"]) .phone-team-buttons button { border-top: var(--ka-space-8) solid var(--team-colour); color: var(--ka-panel-ink); }
-.results-ranking:is([data-team-count="3"], [data-team-count="4"]) li { line-height: 1; }
+.results-ranking:is([data-team-count="3"], [data-team-count="4"], [data-detail="true"]) li { line-height: 1; }
 
 .phone-team-buttons .team-swatch { width: var(--ka-space-21); height: var(--ka-space-21); }
 
@@ -102,10 +102,10 @@
   .phone-teams:is([data-count="3"], [data-count="4"])[data-moving="false"] .phone-team-actions { display: flex; flex-wrap: nowrap; }
 }
 
-.results-ranking:is([data-team-count="3"], [data-team-count="4"]) { gap: var(--ka-space-5); }
-.results-ranking:is([data-team-count="3"], [data-team-count="4"]) li[data-team] .seat-number { width: var(--ka-space-34); height: var(--ka-space-34); font-size: var(--ka-type-34); }
+.results-ranking:is([data-team-count="3"], [data-team-count="4"], [data-detail="true"]) { gap: var(--ka-space-5); }
+.results-ranking:is([data-team-count="3"], [data-team-count="4"], [data-detail="true"]) li[data-team] .seat-number { width: var(--ka-space-55); height: var(--ka-space-55); font-size: var(--ka-type-34); }
 .team-quadrant h2 { display: flex; align-items: center; gap: var(--ka-space-13); }
-.team-quadrant[data-empty="true"] { display: grid; place-items: center; }
+.team-quadrant[data-empty="true"] { border-top: var(--ka-panel-edge); display: grid; place-items: center; }
 .team-quadrant[data-empty="true"] h2 { font-size: var(--ka-type-34); }
 .phone-page .phone-teams:is([data-count="3"], [data-count="4"]) .phone-team-buttons button { font-size: var(--ka-phone-type-21); }
 .phone-teams:is([data-count="3"], [data-count="4"]) .phone-team-buttons button[aria-pressed="true"] { outline: var(--ka-panel-edge); outline-color: var(--ka-panel-ink); }

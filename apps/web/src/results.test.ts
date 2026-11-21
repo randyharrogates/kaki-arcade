@@ -203,18 +203,17 @@ it.each([3, 4])('PLAT-025 sorts %i teams by place with a partial tie for first',
   expect(nodes(tree).filter(node => node.props.class === 'ranking-name').map(node => node.props.children)).toEqual(['Blue team', 'Gold team', 'Red team', ...(count === 4 ? ['Green team'] : [])]);
 });
 
-it('PLAT-025 four detailed teams and eight players fit the scaled safe area including borders', () => {
-  const css = readFileSync(new URL('./team-setup.css', import.meta.url), 'utf8');
-  expect(css).toContain('gap: var(--ka-space-5)');
-  const height = 4 * (34 + 34 + 2 * 5 + 2 * 3) + 8 * (55 + 2 * 5 + 2 * 3) + 11 * 5;
-  expect(height).toBe(959);
-  for (const scale of [1, 1280 / 1920]) expect(height * scale).toBeLessThanOrEqual((1080 - 2 * 55) * scale);
-});
-
 it.each([2, 3, 4])('PLAT-025 result badges retain the ruled marks and ink for %i teams', count => {
   const teams = Array.from({length: count}, (_,team) => ({team: team as 0 | 1 | 2 | 3, score: 1, place: 1}));
   const tree = Results({room: createRoom(), keyboard: false, back: vi.fn(), again: vi.fn(), session: {gameId: 'fixture', view: null, results: {mode: 'teams', teams, players: []}}});
   const badges = nodes(tree).filter(node => node.props.class === 'seat-number');
   expect(badges.map(node => node.props.children)).toEqual([0,1].flatMap(() => count === 2 ? ['R','B'] : ['Re','Bl','Go','Gr'].slice(0,count)));
   if (count === 2) for (const node of badges) expect((node.props as {style?: {color: string}}).style?.color).toBe('var(--ka-seat-numeral)');
+});
+
+it.each([2, 3, 4])('PLAT-025 marks the ranking compact when any of %i teams has a detail', count => {
+  const teams = Array.from({ length: count }, (_, team) => ({ team: team as 0 | 1 | 2 | 3, score: 1, place: team + 1, ...(team === 1 ? { extras: { detail: 'x'.repeat(89) } } : {}) }));
+  const props = { room: createRoom(), keyboard: false, back: vi.fn(), again: vi.fn(), session: { gameId: 'fixture', view: null, results: { mode: 'teams' as const, teams, players: [] } } };
+  expect(nodes(Results(props)).find(node => node.type === 'ol')?.props).toMatchObject({ 'data-detail': true });
+  expect(nodes(Results({ ...props, session: { ...props.session, results: { ...props.session.results, teams: teams.map(({ team, score, place }) => ({ team, score, place })) } } })).find(node => node.type === 'ol')?.props).toMatchObject({ 'data-detail': false });
 });

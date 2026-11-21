@@ -1,6 +1,6 @@
 # C-35 — Two to four teams
 
-PLAT-025, TR-061; D-349, D-350 and D-353 (option B Quadrants). Round 2 on
+PLAT-025, TR-061; D-349, D-350 and D-353 (option B Quadrants). Review round 4 on
 `issue/C-35-four-teams`. Rabakz's rule changes remain R-23.
 
 ## Built
@@ -30,7 +30,8 @@ PLAT-025, TR-061; D-349, D-350 and D-353 (option B Quadrants). Round 2 on
 
 All checks are targeted, serial, with VITEST_MAX_WORKERS=2 and
 PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false; check processes have a 15-minute limit.
-No installs, servers, network, commits, DOM or browser tests.
+Issue-agent checks use no installs, servers, network, commits, DOM or browser tests.
+The integrator subsequently committed round 3 and passed the DOM checks recorded below.
 
 - Targeted run: 18 files / 292 tests passed, including each game's conformance,
   Wok Kaki host/screen.test.ts, changed non-DOM tests, team/session/reconnect tests
@@ -45,7 +46,8 @@ No installs, servers, network, commits, DOM or browser tests.
   The initial full four-team fixture used min=max=8, preventing the required
   membership exercise; min=7/max=8 with both scenarios now passes every gate.
 - `apps/web/src/four-teams.dom.test.ts` adds DOM fit assertions for fixed quadrants,
-  phone choice controls and reduced motion. Written and typechecked, not run.
+  phone choice controls and reduced motion. Passed by the integrator on ad1d400a;
+  round-4 fit-loop additions are typechecked/linted and await the integrator run.
 
 ## Batch UAT
 
@@ -66,7 +68,7 @@ No installs, servers, network, commits, DOM or browser tests.
 ## Close-out
 
 Implementation is available for review; visual fit is unverified pending batch UAT.
-Round 2 was committed by the integrator at 08102eb2. Round 3 makes no commits and runs no git commands.
+Round 2 was committed by the integrator at 08102eb2. Round 3 was committed by the integrator at b4f77724 and ad1d400a. Round 4 runs no git commands and makes no commits.
 
 ## Requests
 
@@ -120,10 +122,10 @@ Round 2 was committed by the integrator at 08102eb2. Round 3 makes no commits an
 
 ## Round 3 review fixes (PLAT-025; D-350, D-353)
 
-- Multi-team results use a 5 px gap and smaller team badges. The worst-case
+- Multi-team results use a 5 px gap; round 4 restores 55 px team badges. The worst-case
   vertical arithmetic is 4 × 84 + 8 × 71 + 11 × 5 = 959 px including 3 px
   borders, within 970 px; the same inequality holds at 1280 × 720 scale.
-  An arithmetic regression and unrun DOM assertions cover both resolutions.
+  The DOM fit assertions cover both resolutions; round 4 drops the tautological arithmetic regression.
 - Option B uses 34 px numerals in 55 px seat badges, rounded-square swatches,
   centred unassigned text with 21 px gap, centred single-line empty-panel copy,
   flex headings with 13 px gap, 21 px portrait phone labels and 3 px pressed outline.
@@ -142,7 +144,7 @@ Round 2 was committed by the integrator at 08102eb2. Round 3 makes no commits an
   row borders within 55 px margins at 1920 × 1080 and scaled 1280 × 720.
 - Check two-team R/B and three/four-team Re/Bl/Go/Gr, light/dark phone move marks,
   normal/reduced quadrant motion, the empty fourth panel and portrait pressed state.
-- Visual fit remains unverified: no DOM/browser tests or screenshots run here.
+- The integrator passed the DOM checks on ad1d400a; visual fit remains unverified pending opened batch UAT screenshots.
 
 ### Round 3 requests
 
@@ -165,5 +167,51 @@ review these fixes and run/open the batch UAT evidence before closure.
   linted, with the sole unsafe Array spread corrected and rechecked; design lint
   passed. Explicit zero exit statuses are recorded in the check logs.
 - Each check ran serially with the requested environment; none reached 15 minutes.
-  No git, commits, network, DOM tests or browser tests were run. No round 3
+  The issue agent ran no git, commits, network, DOM tests or browser tests. The integrator subsequently committed round 3 and ran the DOM checks below. No round 3
   contract changes or game source changes. No shared trackers were edited.
+
+## Round 4 review fixes (PLAT-025; D-349, D-350, D-353)
+
+- Any team detail sets `data-detail="true"` on the results list, enabling compact
+  5 px padding/gaps and line-height 1 for two, three or four teams. Team row
+  badges are restored to 55 px, with 34 px multi-team marks inside the circle.
+  Detailed team rows remain max(68, 55) + 10 + 6 = 84 px; player rows are
+  55 + 10 + 6 = 71 px. Two detailed teams plus eight players and nine gaps use
+  2 × 84 + 8 × 71 + 9 × 5 = 781 px; four detailed teams use 959 px.
+  Both fit the 970 px safe area, including borders, with the 55 px badges.
+- Empty quadrants retain all four panel edges. The TV header shows
+  “{game} · n teams · m players” so automatic counts are visible.
+- Removed the literal arithmetic test; the real DOM fit test guards layout.
+  Added a non-DOM regression for the detail flag and extended the DOM fit loop
+  to two, three and four teams, eight players and 89-character details at both
+  TV resolutions. The integrator runs the extended DOM test.
+- Historical correction: round 3 was committed by the integrator at b4f77724
+  and ad1d400a. The integrator fixed the DOM fixture build with `rabakzBank()`
+  and `codeSplitting: false`; four-teams, game-setup, phone-results-fit,
+  team-chips and rabakz-podium DOM tests passed on ad1d400a (integrator report).
+- D-355 team setup moves to the TV in C-37 under D-359, option B outlined
+  markers: phone Join team/Your team buttons, the leader's Move players roster
+  and the TV footer “Tap your side on your phone” are all in that scope.
+  Those controls and footer are unchanged here; round-3 phone label/pressed
+  polish will be superseded by C-37. The integrator logs the two-letter mark ruling.
+
+### Round 4 batch UAT additions
+
+- Two teams × four players, both 89-character detail lines: inspect complete
+  borders within the 55 px margins at 1920 × 1080 and scaled 1280 × 720,
+  light/dark. Repeat the four-team/eight-player detail case with restored
+  55 px badges; inspect Re/Bl/Go/Gr inside their circles.
+- Inspect all four edges of the empty quadrant and TV header team/player counts.
+
+### Round 4 checks
+
+- Required targeted run: 5 files / 87 tests passed (`round4-targeted.log`).
+- Typecheck initially found the new test's attribute typing; corrected to use
+  `toMatchObject`. Final `tsc -b tsconfig.build.json` passed
+  (`round4-tsc-pass.log`); results recheck passed 35 tests
+  (`round4-results-final.log`).
+- ESLint on all four changed TypeScript files passed (`round4-eslint-final.log`);
+  design lint passed, 676 files (`round4-design.log`).
+- Checks used VITEST_MAX_WORKERS=2 and PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false.
+  No DOM/browser execution, git commands, commits or shared tracker edits.
+  Visual fit remains unverified pending integrator batch UAT.
