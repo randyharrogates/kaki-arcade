@@ -22,13 +22,13 @@ export function worth(state: State, live = false): number {
 }
 
 /** RZ-012: one award per team, using winner snapshots even after departure. */
-export function teamAwards(state: State): [number, number] {
-  const teamGains: [number, number] = [0, 0];
+export function teamAwards(state: State): number[] {
+  const teamGains = state.teamScores.map(() => 0);
   for (const winner of state.winners) {
     if (winner.info.team === undefined) continue;
     const gained = (worth(state) + (winner.streak >= 2 ? 50 : 0)) *
       (finalRound(state) ? 2 : 1);
-    teamGains[winner.info.team as 0 | 1] = Math.max(teamGains[winner.info.team as 0 | 1], gained);
+    teamGains[winner.info.team] = Math.max(teamGains[winner.info.team] ?? 0, gained);
   }
   return teamGains;
 }
@@ -44,16 +44,15 @@ function reveal(state: State): State {
     return { ...player, streak, gained: player.gained + gained, score: player.score + gained,
       privateRevision: player.privateRevision + 1 };
   });
-  return { ...state, teamChanges: [ (state.teamChanges?.[0] ?? 0) + teamGains[0], (state.teamChanges?.[1] ?? 0) + teamGains[1] ], phase: 'reveal', firstWorth: worth(state), elapsed: 0, players,
-    teamScores: [state.teamScores[0] + teamGains[0],
-      state.teamScores[1] + teamGains[1]] };
+  return { ...state, teamChanges: state.teamScores.map((_, i) => (state.teamChanges?.[i] ?? 0) + (teamGains[i] ?? 0)), phase: 'reveal', firstWorth: worth(state), elapsed: 0, players,
+    teamScores: state.teamScores.map((score, i) => score + (teamGains[i] ?? 0)) };
 }
 function advance(state: State): State {
   if (state.round + 1 === state.settings.length) return { ...state, phase: 'over' };
   const round = state.round + 1;
   return { ...state, round,
     phase: finalRound({ ...state, round }) && !finalRound(state) ? 'final' : 'question', elapsed: 0,
-    teamChanges: [0, 0], firstWorth: null, firstCorrect: null, wrong: [], wrongPresses: {}, winners: [], players: state.players.map((player) => ({
+    teamChanges: state.teamScores.map(() => 0), firstWorth: null, firstCorrect: null, wrong: [], wrongPresses: {}, winners: [], players: state.players.map((player) => ({
       ...player, eligible: true, pick: null, gained: 0, answers: [], skipped: false,
       privateRevision: player.privateRevision + 1,
     })) };
@@ -65,15 +64,15 @@ function answer(state: State, id: string, pick: number, disabled: readonly numbe
   const correct = pick === question(state).correct;
   const players = state.players.slice();
   const cost = correct ? 0 : Math.min(50, player.score);
-  const teamScores: [number, number] = [...state.teamScores];
+  const teamScores: number[] = [...state.teamScores];
   if (!correct && state.teams && player.info.team !== undefined) {
-    const team = player.info.team as 0 | 1; // R-23 widens Rabakz to four teams
-    teamScores[team] = Math.max(0, teamScores[team] - 50);
+    const team = player.info.team;
+    teamScores[team] = Math.max(0, (teamScores[team] ?? 0) - 50);
   }
   players[index] = { ...player, score: player.score - cost, gained: player.gained - cost, pick, streak: correct ? player.streak : 0,
     answers: [...player.answers, pick], privateRevision: player.privateRevision + 1 };
   return { ...state, players, teamScores,
-    teamChanges: [ (state.teamChanges?.[0] ?? 0) + teamScores[0] - state.teamScores[0], (state.teamChanges?.[1] ?? 0) + teamScores[1] - state.teamScores[1] ],
+    teamChanges: teamScores.map((score, i) => (state.teamChanges?.[i] ?? 0) + score - (state.teamScores[i] ?? 0)),
     firstWorth: correct ? state.firstWorth ?? stepWorth : state.firstWorth ?? null,
     wrongPresses: correct ? state.wrongPresses : { ...state.wrongPresses, [player.info.seat]: (state.wrongPresses[player.info.seat] ?? 0) + 1 },
     winners: correct ? [...state.winners, player] : state.winners,

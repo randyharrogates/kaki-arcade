@@ -40,7 +40,7 @@ export interface Seat {
 /** Public totals only; absent until the first scoreboard (zero baseline). */
 export interface ScoreboardTotals {
   readonly players: readonly { readonly incarnation: number; readonly score: number }[];
-  readonly teams: readonly [number, number];
+  readonly teams: readonly number[];
 }
 export interface State {
   readonly savedRecord: RabakzRecord;
@@ -59,8 +59,8 @@ export interface State {
   readonly settings: Settings;
   readonly players: readonly Seat[];
   readonly teams: boolean;
-  readonly teamScores: readonly [number, number];
-  readonly teamChanges?: readonly [number, number];
+  readonly teamScores: readonly number[];
+  readonly teamChanges?: readonly number[];
   readonly round: number;
   readonly phase: 'question' | 'final' | 'reveal' | 'scoreboard' | 'over';
   readonly tick: number;

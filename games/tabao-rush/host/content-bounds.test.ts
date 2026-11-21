@@ -44,3 +44,7 @@ it('PLAT-034 excludes plaque textures already inside the kitchen rectangle',()=>
   expect(boxes).toContain(floor);
   expect(boxes.some(box=>box.width===1920&&box.height===1080)).toBe(false);
 });
+
+it('PLAT-034 picker includes left heading and hint, rail and Team size', () => {
+  for (const part of ['h1','.tr-cook-hint','.tr-cook-rail','.tr-cook-team']) expect(contentSelectors.split(', ')).toContain(`.tr-cook-picker:not([hidden]) ${part}`);
+});

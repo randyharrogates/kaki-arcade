@@ -1,3 +1,4 @@
+import { takeCooks } from '../src/rules/picker.fixture';
 import { BUTTON, createTick, STEP_MS } from '@kaki/platform';
 import { tabaoRush } from '../src/rules/game';
 import { WORK_STEPS, COOK_STEPS } from '../src/rules/stations';
@@ -11,7 +12,7 @@ export class FirstShift {
   readonly pads: PadState[] = [];
   constructor(count: number) {
     this.state = tabaoRush.init(17,cooks.slice(0,count),{}, {firstInRoom:false,data:{},saved:null,teams:false});
-    this.state = tabaoRush.step(this.state,createTick({actions:cooks.slice(0,count).map(p=>({player:p.id,control:'ready',value:'ready',revision:tabaoRush.controllerLayout(this.state,p.id).revision}))}),STEP_MS);
+    this.state = takeCooks(this.state);
   }
   tick(mask=0,x=0,y=0,pressed=mask) {
     this.pads.push({stick:[x,y],buttons:mask===16?['FACE_BOTTOM']:mask===32?['FACE_RIGHT']:[]});

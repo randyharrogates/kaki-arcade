@@ -19,15 +19,14 @@ export async function joinPhones(h,count,existing=[]) {
 /** @param {Page[]} phones */
 export async function readyPhones(phones) {
   for(const phone of phones) {
-    const ready=phone.locator('.ka-layout-engine:not(.ka-layout-ghost)').getByRole('button',{name:/^Ready(?: ✓)?$/});
-    await ready.waitFor({timeout:30000});
-    for(let attempt=0;attempt<5;attempt++) {
-      if(await ready.getAttribute('aria-pressed').catch(()=>null)==='true')break;
-      await ready.click();
-      await ready.locator('xpath=self::*[@aria-pressed="true"]').waitFor({timeout:2000}).catch(()=>undefined);
-      if(await ready.count()===0)break; // The final acknowledgement can immediately replace the layout.
+    const circle=phone.locator('[data-selection-remote="true"] .ka-layout-engine:not(.ka-layout-ghost) [data-part="circle"] button');
+    await circle.waitFor({timeout:30000});
+    const acknowledged = () => phone.evaluate(() => document.querySelector('.ka-controller-heading')?.textContent === 'Ready · Cross to release' || !document.querySelector('[data-selection-remote="true"] [data-part="circle"] button'));
+    for (let attempt=0; attempt<5 && !await acknowledged(); attempt++) {
+      await circle.click();
+      await phone.waitForFunction(()=>document.querySelector('.ka-controller-heading')?.textContent==='Ready · Cross to release' || !document.querySelector('[data-selection-remote="true"] [data-part="circle"] button'), undefined, {timeout:2000}).catch(()=>undefined);
     }
-    assert.ok(await ready.count()===0||await ready.getAttribute('aria-pressed')==='true','Own Ready acknowledgement');
+    assert.ok(await acknowledged(), 'Circle must ready the seat or leave the selection remote');
   }
 }
 /** Choose through real leader input, acknowledging each move and the kitchen mount.

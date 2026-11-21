@@ -102,6 +102,7 @@ bullet per feature; the detail is in `docs/slices/`, `CHANGELOG.md` and `DECISIO
   questions, 2,660 in all, in a validating, seeded bank (R-10, R-11, R-12).
 - Rules: buzzer race with tie window, lock-out, leader skip, a timed question (20 s by default; 15, 20 or 30 s; R-22, D-351) with TV and phone clocks, a 50-point team cost for a wrong answer, streaks and a
   doubled final round, teams, a scoreboard every five questions (R-01).
+- Teams from two to four (R-23, D-371, D-373). With 5 to 8 players the game is always in teams. The TV footer keeps each team in its own corner. With three or four teams, each row reads "⊘ 1500" / "✓ 1500". The scoreboard and podium show "=N" places. Batch UAT is pending.
 - Full match in the console with 1 phone, 8 phones and 8 in teams; a reloaded phone keeps its seat
   and score; no other nickname reaches a phone (R-08).
 - TV: question with four lettered, shaped options, who has answered, lock-outs and the reveal;
@@ -130,8 +131,10 @@ bullet per feature; the detail is in `docs/slices/`, `CHANGELOG.md` and `DECISIO
   T-18; D-271–D-276, D-286, D-291).
 - Phone: stick on the left, Pick up, Act, Dash and Throw on the right; the cook moves on the next
   step with no smoothing; Dash one tile with a 1 s cooldown (T-08; D-280, D-306).
-- Cook picker before each round: eight cooks, taken ones faded with the owner's badge, Ready
-  locks, the round starts when all are ready; the TV shows the chosen heads (T-09; D-287).
+- Cook picker on the TV before each round (C-37a, merged 2026-11-21, UAT pending; D-355, D-362): eight cook
+  cards with large portraits; each phone steers its numbered cursor with the stick, takes a cook with
+  Circle (taking readies it) and releases with Cross; the leader sets Team size from the rail; the
+  round starts when all are ready.
 - First-run tutorial in a practice kitchen (four lessons, each waits for every cook); only the
   leader can skip; it does not return once a round has finished in the room (T-10; D-311).
 

@@ -1,4 +1,4 @@
-import { chooseLevel } from './T-17-one-level.mjs';
+import { chooseLevel, readyPhones } from './T-17-one-level.mjs';
 import assert from 'node:assert/strict';
 import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -100,7 +100,7 @@ export default async function music(h) {
   await chooseLevel(h,phone);
   await h.host.locator('.tr-cook-picker:not([hidden])').waitFor();
   const tutorialUp = h.host.locator('.tr-tutorial[data-step="1"]:not([hidden])');
-  await h.readyAll([phone], 'Ready', { pressedLabel: /^Ready(\s*✓)?$/, orWhen: () => tutorialUp.isVisible() });
+  await readyPhones([phone]);
   await tutorialUp.waitFor();
   await press(phone, 'Skip tutorial');
   await h.host.locator('.tr-tutorial[hidden]').waitFor({ state: 'attached' });

@@ -2230,3 +2230,40 @@ Record alongside D-351: TV question/reveal headings use the original CSS rule at
 shrinks. Local clocks resynchronise after dropped host simulation time and on pause
 or resume. Timer restarts change layout revision; increasing remaining time also
 triggers delivery. This corrects the earlier incomplete architecture paste blocks.
+
+**D-371 · 2026-11-21 · Claude, integrator, from R-23 review 1** — Rabakz with three or four teams (RZ-006, RZ-008, RZ-012, RZ-016, PLAT-025; under D-345).
+- **Running joins in free-for-all.** A match keeps the mode it started in. A free-for-all started with 1–4 players stays a free-for-all when players join mid-match, up to 8. RZ-012's "5 or more play in teams" is applied when the match starts.
+  - Options were: refuse a fifth running join, or allow it.
+  - Allowing it was chosen because refusing would lock friends out of a party game for a reason they cannot see.
+  - One eight-player free-for-all fixture stays in the tests.
+- **TV footer during a question.** Teams keep their own corner in team-id order (D-350) and never reorder mid-question.
+- **Scoreboard and podium.** These rank teams by place. With three or four teams, player rows show each player's overall place, ordered by score, beside the team colour bar.
+- **Reveal line.** At every team count the TV keeps the reveal line, including the streak ("Streak N · +50 bonus") and "Nobody got it right".
+- **Uneven splits.** Every legal split from 5 to 8 players must fit the footer at 1920 × 1080, for example 3-1-1, 3-2-1-1 and 5-1-1-1. This is a fit requirement, not a cap on team size.
+- **Full-tie wording.** "Tied for first" stays for two teams, where the sentence reads naturally. Three or four teams use "=1" places.
+
+**D-372 · 2026-11-21 · Claude, integrator, from C-02 review 5** — Relay fallback choices (NET-003, NET-004; amends D-179 wording; under D-345).
+- **Degraded grants refresh quickly.** When the provider is slow or failing, a grant carries STUN only. It now has a TTL short enough that the phone fetches a real grant within seconds of joining, so redials no longer go out with STUN only. Per-room grant reuse is not built, because the short TTL closes the same gap with less state.
+- **One piece of advice.** When the relay limit is reached, the phone shows the existing "could not connect" advice: "This phone could not connect to the big screen. Connect it to the same Wi-Fi as the big screen and scan again.", with Try again (D-250). There is no separate "relay-limit-reached" wording. This applies to phones that were seated before and to phones that never were.
+- **Local development stays offline.** Without TURN settings, the pairing server sends an empty ICE-server list, as before. Local, UAT and performance runs make no outbound STUN requests. The STUN-only grant is used only when TURN is configured but a grant cannot be given.
+- **A host upgrade for an expired room spends no credential.**
+- **Still to check against the real service (Randy's Cloudflare account; does not block merge):** the response shape, the usage query, the rate limit, whether a host-side relay alone gets a phone through when UDP is blocked, how long real browsers take to report "failed", and current pricing. These are listed in docs/slices/C-02-relay.md.
+
+**D-373 · 2026-11-21 · Claude, integrator, from R-23 review 3** — Rabakz winner rows at three and four teams (RZ-012, RZ-016, RZ-031, PLAT-025; under D-345).
+- **What a member row shows.** With three or four teams, the TV shows the status glyph and the score on one 34 px line: "⊘ 1500", "••• 1500", "→ 1500", and "✓ 1500" for a reveal winner. The row drops "pts" and the "+N" gain.
+- **Where the gain still appears.** The team header, the reveal outcome line and the accessible text (which keeps "pts").
+- **Options considered:**
+  - (a) keep "✓ +N 1500 pts" and shrink names below six characters;
+  - (b) stack a 21 px glyph above the score, which was unreadable at TV distance;
+  - (c) the single line above.
+- **Chosen:** (c), so every name keeps at least six characters and an ellipsis.
+- Two teams are unchanged.
+
+**D-374 · 2026-11-21 · Claude, integrator, from T-14c review 2** (TR-053, TR-056, TR-061; D-368) — Wok Kaki versus bots.
+- **Bot seats.** Bots added to top up a versus team exist only during play: they are added at Ready and removed when the round ends.
+- **Late joins.** When a phone joins mid-round, it watches and never takes a bot's place. The next round's Ready rebalances the teams.
+- **Seat 9 and above.** If every seat is full, a bot moves to seat 9 or above and keeps its old colour token. During play the TV marks versus cooks by team colour, so nothing visible shows. A bot can never reach a pick screen. Options were a team-neutral token, or this note. This note was chosen, because nothing visible changes.
+- **Carried to T-16.** The review's test findings move to T-16, which works in the same bot code:
+  - N1: a same-seed replay and a `publicView` key check for versus.
+  - N2: served floors per configuration, and failing a holding bot that the recovery rescues.
+  - N4: arena-derived goals in the scripted human.

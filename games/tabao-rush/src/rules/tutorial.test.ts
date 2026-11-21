@@ -1,3 +1,4 @@
+import { takeCooks } from './picker.fixture';
 import { expect, it } from 'vitest';
 import { cloneState, deepFreeze, hashState } from '@kaki/sim-core';
 import { BUTTON, createTick, EMPTY_SETUP, STEP_MS } from '@kaki/platform';
@@ -10,7 +11,7 @@ import { WORK_STEPS } from './stations';
 
 function begin(count: number, firstInRoom = true) {
   let state = tabaoRush.init(41, makePlayers(count, false), {}, { ...EMPTY_SETUP, firstInRoom });
-  state = tabaoRush.step(state, createTick({ actions: state.players.map(p => ({ player: p.id, control: 'ready', value: 'ready', revision: 0 })) }), STEP_MS);
+  state = takeCooks(state);
   return state;
 }
 function step(state: TabaoState, inputs: StepInputs = createTick()) { return tabaoRush.step(deepFreeze(state), inputs, STEP_MS); }

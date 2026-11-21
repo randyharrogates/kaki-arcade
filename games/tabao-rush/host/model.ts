@@ -18,6 +18,7 @@ export interface View {
   readonly levelSelect?: { readonly index: number; readonly leader: string; readonly best: Readonly<Record<string, number>> };
   readonly tutorial?: Tutorial;
   readonly picks?: readonly CookPick[];
+  readonly pickLeader?: string | null;
   readonly heads?: Readonly<Record<string,string>>;
   readonly level: Level;
   readonly cooks: readonly Cook[];
