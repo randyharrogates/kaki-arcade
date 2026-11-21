@@ -41,6 +41,9 @@ def cylinder(root, at, radius, depth, colour, rotation=(0, 0, 0)):
 
 
 def trolley(option):
+    if option == 'c':
+        from trolley import build
+        return build()
     root = K.new_root('trolley-'+option)
     # All geometry, including handles and wheels, stays inside one XY tile.
     # D's BODY envelope is .84 long × (.84/phi) tall, excluding wheels/cargo.
@@ -82,19 +85,6 @@ def trolley(option):
         for x in (-.12, -.04, .04, .12, .20):
             box(root, (x, 0, top+.335), (.018, .33, .014), 'wood')
         box(root, (.04, 0, top+.37), (.10, .035, .05), 'ink')
-    else:
-        box(root, (0, 0, top+.035), (.58, .45, .035), 'wood')
-        for x in (-.16, .08):
-            for y in (-.12, .12):
-                cylinder(root, (x, y, top+.105), .057, .12, 'cream')
-                cylinder(root, (x, y, top+.167), .043, .006, 'ink')
-                ring(root, (x+.063, y, top+.10), .032, 'cream', (K.rad(90), 0, 0), .012)
-        for x in (-.34, .34):
-            box(root, (x, .25, top+.25), (.025, .025, .50), 'steel')
-        box(root, (0, .24, top+.51), (.78, .23, .06), 'red')
-        box(root, (0, .115, top+.46), (.78, .025, .08), 'red')
-        for x in (-.26, 0, .26):
-            box(root, (x, .098, top+.46), (.08, .012, .08), 'cream')
     return root
 
 
