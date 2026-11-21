@@ -1,3 +1,4 @@
+import { gameMetas } from './game-registry';
 import { CLOSED_ROOM_REASON } from './team-setup';
 import { describe, expect, it, vi } from 'vitest';
 import { HOST_STORAGE_KEY } from '@kaki/platform';
@@ -506,8 +507,10 @@ it('PLAT-030 authenticates menu keys, forwards actor authority and rejects gamep
   press('b'); expect(menu).not.toHaveBeenCalled(); host.stop();
 });
 
-it('PLAT-006 / PLAT-020 real phone dispatch preserves leader authority on picker, start, settings and results', async () => {
+it.each([0, 1, 2])('PLAT-006 / PLAT-020 real phone dispatch preserves leader authority on picker, start, settings and results for game %i', async index => {
   const f = fixture(); const menu = vi.fn(); f.deps.menuInput = menu;
+  const start = vi.fn().mockResolvedValue(undefined);
+  f.deps.session = { start };
   const host = f.make(); await host.start();
   for (const id of ['a', 'b']) { f.callbacks.peer(id, f.peer()); f.callbacks.control(id, { v, t: 'hello', name: id }); }
   const check = () => {
@@ -522,8 +525,37 @@ it('PLAT-006 / PLAT-020 real phone dispatch preserves leader authority on picker
   host.settingsView({ kind: 'console-settings', screen: 'settings', selected: 0, detail: 'Auto', music: 50, effects: 50 });
   check();
   f.advance(200); host.leaderInput('a', 'open'); expect(host.picker.screen).toBe('picker'); check();
-  f.advance(200); host.leaderInput('a', 'select'); expect(host.picker.screen).toBe('start'); check();
-  host.roomInput({ type: 'phase', phase: 'results', allowRunningJoin: false }); check();
+  for (let step = 0; step < index; step++) { f.advance(200); host.leaderInput('a', 'next'); }
+  f.advance(200); host.leaderInput('a', 'select'); expect(host.picker.screen).toBe('start');
+  const press = (id: string, key: string) => { f.callbacks.control(id, { v, t: 'action', rev: 0, viewRev: host.teamSetup?.revision ?? null, data: { control: 'console-menu', key } }); };
+  const hasSetup = host.teamSetup !== null;
+  if (hasSetup) {
+    expect(host.teamSetup).toMatchObject({ screen: 'choice', enabled: false, focus: { row: 0, option: null } });
+    const before = host.teamSetup;
+    for (const key of ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Enter', 'Escape']) press('b', key);
+    expect(host.teamSetup).toEqual(before);
+    expect(start).not.toHaveBeenCalled();
+    press('a', 'ArrowDown'); expect(host.teamSetup.focus).toEqual({ row: 1, option: null });
+    press('a', 'ArrowUp'); expect(host.teamSetup.focus).toEqual({ row: 0, option: null });
+    press('a', 'ArrowRight'); expect(host.teamSetup.enabled).toBe(true);
+    press('a', 'ArrowLeft'); expect(host.teamSetup.enabled).toBe(false);
+    press('a', 'Enter'); expect(host.teamSetup.enabled).toBe(true);
+    f.advance(200); press('a', 'Escape'); expect(host.picker.screen).toBe('picker');
+    f.advance(200); host.leaderInput('a', 'select');
+    expect(host.teamSetup.enabled).toBe(false);
+    press('a', 'ArrowDown'); // Start follows the optional Teams row.
+  } else check();
+  f.advance(200); press('b', 'Enter'); expect(start).not.toHaveBeenCalled();
+  if (hasSetup) press('a', 'Enter');
+  else {
+    menu.mockClear(); press('a', 'Enter');
+    expect(menu).toHaveBeenCalledExactlyOnceWith('Enter', true);
+    host.leaderInput('a', 'start'); // The console menu maps Enter to Start.
+  }
+  expect(start).toHaveBeenCalledExactlyOnceWith(gameMetas[index]?.id, expect.anything(), undefined, expect.objectContaining({ firstInRoom: true }));
+  await Promise.resolve();
+  expect(host.room.phase).toBe('playing');
+  host.sessionEvent({ type: 'results', results: { mode: 'players', players: [] } }); check();
   host.stop();
 });
 
