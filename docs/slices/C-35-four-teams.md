@@ -66,7 +66,7 @@ No installs, servers, network, commits, DOM or browser tests.
 ## Close-out
 
 Implementation is available for review; visual fit is unverified pending batch UAT.
-Round 1 and the protocol change were committed by the integrator; no round 2 commit was made, as requested. The pre-existing/generated `_board/` is untracked.
+Round 2 was committed by the integrator at 08102eb2. Round 3 makes no commits and runs no git commands.
 
 ## Requests
 
@@ -87,8 +87,9 @@ Round 1 and the protocol change were committed by the integrator; no round 2 com
   result marks, stable tied ordering and compact multi-team shared-first headlines.
 - Option B top borders, swatches, headings/seat numbers, unassigned panel, empty
   fourth panel, phone singular copy and portrait actions are restored. Results
-  detail uses 34 px; compact rows reserve 920 px for four detailed teams and eight
-  players (including gaps) inside the 970 px safe area. Browser fit remains unverified.
+  detail uses 34 px; round 2 rows actually required 992 px including borders. Round 3 uses a 5 px gap,
+  reserving 959 px for four detailed teams and eight players including borders
+  inside the 970 px safe area. Browser fit remains unverified.
 - The leader choice survives a forced match; cycling skips full teams; Start has
   a capacity/empty-team reason; threshold copy uses the game's threshold. Removed
   teams alone redistribute to smallest retained teams; lone Blue stays Blue.
@@ -116,3 +117,53 @@ Round 1 and the protocol change were committed by the integrator; no round 2 com
   files, and design lint passed (676 files). Each check had a 900-second limit.
   `uat/evidence/C-35-four-teams/checks.json` names the exact logs and superseded
   failures. DOM/browser tests remain unrun, with batch UAT still required.
+
+## Round 3 review fixes (PLAT-025; D-350, D-353)
+
+- Multi-team results use a 5 px gap and smaller team badges. The worst-case
+  vertical arithmetic is 4 × 84 + 8 × 71 + 11 × 5 = 959 px including 3 px
+  borders, within 970 px; the same inequality holds at 1280 × 720 scale.
+  An arithmetic regression and unrun DOM assertions cover both resolutions.
+- Option B uses 34 px numerals in 55 px seat badges, rounded-square swatches,
+  centred unassigned text with 21 px gap, centred single-line empty-panel copy,
+  flex headings with 13 px gap, 21 px portrait phone labels and 3 px pressed outline.
+- Failed loads preserve the leader choice; empty retained teams take one player
+  from the largest team (three/four teams; legacy two-team behaviour retained); Start lists only applicable empty/capacity reasons.
+- Two-team results retain dark R/B; three/four-team results use Re/Bl/Go/Gr.
+  Multi-team phone marks use the team theme ink on its fill, checked explicitly
+  in the contrast harness. Two-team phone marks retain the existing theme ink.
+- Specimen team blocks use their theme ink. Details ellipsise and have full
+  titles; conformance accepts 89 characters. Snapshot and validator controls,
+  overall threshold conformance and normal-motion frames have regressions.
+
+### Round 3 batch UAT additions
+
+- Four teams, eight players, all four 89-character detail lines: check complete
+  row borders within 55 px margins at 1920 × 1080 and scaled 1280 × 720.
+- Check two-team R/B and three/four-team Re/Bl/Go/Gr, light/dark phone move marks,
+  normal/reduced quadrant motion, the empty fourth panel and portrait pressed state.
+- Visual fit remains unverified: no DOM/browser tests or screenshots run here.
+
+### Round 3 requests
+
+Integrator: record the ruled multi-team marks in DECISIONS (outside this lane),
+review these fixes and run/open the batch UAT evidence before closure.
+
+- The stronger overall conformance regression found two-team assumptions in the
+  membership minimum and return roster. These now use the match team count.
+
+### Round 3 checks
+
+- Initial targeted run: 194/196 passed; the legacy two-team expectation and
+  stronger conformance regression exposed issues, corrected in follow-ups.
+- Team regressions and Ali Bomb conformance passed in round3-regressions.log.
+  Results passed all 33 tests in round3-final-tests.log.
+- Final platform plus all three game conformance suites: 65 tests passed in
+  round3-conformance-final.log. The initial run also passed Wok Kaki host/screen
+  and all changed host, phone, recording, snapshot and contrast tests.
+- Build typecheck passed (round3-tsc-pass.log); all 15 changed TypeScript files
+  linted, with the sole unsafe Array spread corrected and rechecked; design lint
+  passed. Explicit zero exit statuses are recorded in the check logs.
+- Each check ran serially with the requested environment; none reached 15 minutes.
+  No git, commits, network, DOM tests or browser tests were run. No round 3
+  contract changes or game source changes. No shared trackers were edited.

@@ -270,8 +270,15 @@ it.each([4, 'purple'])('PLAT-025 snapshot refuses invalid room and result teams 
     const stored = JSON.parse(f.storage.getItem(HOST_STORAGE_KEY) ?? '{}') as { room: {players: {team: unknown}[]}; results: unknown[] };
     const first = stored.room.players[0]; if (!first) throw new Error('Missing fixture player');
     if (target === 'room') first.team = team;
-    else stored.results = [{ mode: 'teams', players: [], teams: [{team, place: 1, score: 0}] }];
+    else stored.results = [{ mode: 'teams', players: [], teams: [{team: 0, place: 1, score: 0}, {team, place: 2, score: 0}] }];
     f.storage.setItem(HOST_STORAGE_KEY, JSON.stringify(stored));
     expect(f.store.read()).toBeNull();
   }
+});
+
+it('PLAT-025 accepts two valid result team rows as validator control', () => {
+  const f = setup();
+  const results = [{mode: 'teams' as const, players: [], teams: [{team: 0 as const, place: 1, score: 0}, {team: 3 as const, place: 2, score: 0}]}];
+  expect(f.store.write({...f.input, results})).toBe(true);
+  expect(f.store.read()?.results).toEqual(results);
 });

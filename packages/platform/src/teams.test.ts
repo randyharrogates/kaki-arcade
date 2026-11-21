@@ -78,3 +78,11 @@ it('PLAT-025 repairs an overfull retained team', () => {
   expect(next.filter(p => p.team === 0)).toHaveLength(3);
   expect(next.filter(p => p.team === 1)).toHaveLength(3);
 });
+
+it('PLAT-025 a 3-2-2-1 leave moves only one retained player', () => {
+  const before = players(8).map((p, i) => ({ ...p, team: ([0,0,0,1,1,2,2,3] as const)[i] ?? 0 }));
+  const remaining = before.slice(0, 7);
+  const next = reconcileTeams(before, remaining, 1, { maxTeams: 4 });
+  expect(next.filter((p, i) => p.team !== remaining[i]?.team)).toHaveLength(1);
+  expect([0,1,2,3].map(team => next.filter(p => p.team === team).length)).toEqual([2,2,2,1]);
+});

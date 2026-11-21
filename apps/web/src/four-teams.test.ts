@@ -70,3 +70,34 @@ it('PLAT-025 invalid retained teams refuse Start with a reason', async () => {
   expect(f.host.teamSetup?.error).toContain('Teams hold up to 4.');
   f.host.stop();
 });
+
+it('PLAT-025 failed load retains the saved leader choice below the threshold', async () => {
+  const f = await fixture(5); f.input('start');
+  f.start.mockRejectedValueOnce(new Error('fixture load failed'));
+  f.host.teamInput('p1', 'teams-start');
+  await Promise.resolve(); await Promise.resolve(); await Promise.resolve();
+  f.leave(5);
+  expect(f.host.teamSetup).toMatchObject({ enabled: false, teamsLocked: false });
+  f.host.stop();
+});
+it.each([
+  { teams: [0,0,1,1,1], reason: 'Every team needs at least one player.' },
+  { teams: [0,0,0,0,0,1,2], reason: 'Teams hold up to 4.' },
+])('PLAT-025 Start gives only the applicable reason: $reason', async ({teams, reason}) => {
+  const f = await fixture(teams.length); f.input('start');
+  const setup = f.host.teamSetup;
+  if (!setup) throw new Error('Missing setup');
+  setup.teamCount = 3;
+  setup.players.splice(0, setup.players.length, ...setup.players.map((p,i) => ({...p,team: teams[i] as 0 | 1 | 2})));
+  f.host.teamInput('p1', 'teams-start');
+  expect(f.host.teamSetup?.error).toBe(reason); f.host.stop();
+});
+
+it('PLAT-025 quadrant frames start at the previous position and end at the destination', async () => {
+  const { teamMoveFrames } = await import('./team-setup-route');
+  const frames = teamMoveFrames(100, 200, true);
+  expect(frames[0]?.transform).toContain('translate(100px, 200px)');
+  expect(frames.at(-1)?.transform).toContain('translate(100px, 200px)');
+  expect(frames.at(-1)?.transform).toContain('-100');
+  expect(frames.at(-1)?.transform).toContain('-200');
+});

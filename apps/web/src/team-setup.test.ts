@@ -117,3 +117,7 @@ it.each([4, -1, 1.5, 'purple'])('PLAT-025 phone refuses invalid team %s', team =
 it.each([{teamCount: 5}, {teamCount: 1}, {teamCount: 2.5}, {maxTeams: 5}, {maxTeams: '4'}, {teamsLocked: 1}])('PLAT-025 phone refuses invalid fields %j', fields => {
   expect(teamSetupView({ kind: 'team-setup', revision: 1, screen: 'teams', enabled: true, players: [], error: null, ...fields })).toBeNull();
 });
+
+it('PLAT-025 phone accepts Green in four teams', () => {
+  expect(teamSetupView({ kind: 'team-setup', revision: 1, screen: 'teams', enabled: true, players: [{ team: 3 }], teamCount: 4, maxTeams: 4, error: null })).not.toBeNull();
+});

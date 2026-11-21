@@ -191,7 +191,9 @@ export function createHost(deps: HostDependencies, changed: (input: Omit<LobbyIn
         const game = gameMetas.find(g => g.id === picker.focus);
         if (!game || teamSetup.players.length < game.players.min || teamSetup.players.length > game.players.max) return;
         if (!validTeams(teamSetup.players, teamSetup.teamCount ?? 2, game)) {
-          const reason = game.maxTeamSize ? `Every team needs a player. Teams hold up to ${String(game.maxTeamSize)}.` : 'Every team needs at least one player.';
+          const empty = Array.from({ length: teamSetup.teamCount ?? 2 }, (_, team) => team).some(team => !teamSetup?.players.some(p => p.team === team));
+          const full = game.maxTeamSize !== undefined && Array.from({ length: teamSetup.teamCount ?? 2 }, (_, team) => teamSetup?.players.filter(p => p.team === team).length ?? 0).some(size => size > (game.maxTeamSize ?? Infinity));
+          const reason = [empty ? 'Every team needs at least one player.' : '', full ? `Teams hold up to ${String(game.maxTeamSize)}.` : ''].filter(Boolean).join(' ');
           teamNotices.set(actor.seat, { notice: reason, refused: true });
           teamSetup = { ...teamSetup, error: reason }; reviseTeams(); return;
         }
@@ -335,8 +337,7 @@ export function createHost(deps: HostDependencies, changed: (input: Omit<LobbyIn
       }).catch(() => {
         if (stopped || loading !== loadAttempt || picker.screen !== 'starting' || picker.focus !== gameId) return;
         picker = pickerFailed(picker, gameMetas);
-        const playing = playingRoom(roomAdapter?.room ?? createRoom()).players;
-        openSetup(playing.length > 1 && playing.every(p => p.team !== null));
+        openSetup(leaderTeamsChoice);
         sendPicker(); publish();
       });
     }

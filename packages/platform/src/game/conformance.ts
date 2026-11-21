@@ -1278,11 +1278,11 @@ class Kit<State> {
         }
       }
       // The console resumes only once the match has its fewest players again, one in each team.
-      const back = Math.max(module.meta.players.min, teams ? 2 : 1);
+      const back = Math.max(module.meta.players.min, teams ? this.teamCount : 1);
       const returned: PlayerInfo[] = [];
       for (let seat = 1; seat <= back; seat += 1) {
         const player = Object.freeze({
-          ...makePlayer(seat, teams ? (((seat - 1) % 2) as TeamId) : undefined),
+          ...makePlayer(seat, teams ? (((seat - 1) % this.teamCount) as TeamId) : undefined),
           id: roster.find((player) => player.seat === seat)?.id ?? `back${String(seat)}`,
         });
         returned.push(player);
@@ -1409,7 +1409,7 @@ class Kit<State> {
       }
     >();
     // Moving: the room fills and churns, then empties to the fewest players and plays on.
-    const floor = Math.max(min, teams ? 2 : 1);
+    const floor = Math.max(min, teams ? this.teamCount : 1);
     const churnAt = new Set<number>([1, steps - 3]);
     for (let part = 0; part < 20; part += 1) {
       churnAt.add(

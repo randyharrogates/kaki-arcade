@@ -265,14 +265,18 @@ it.each([42, 'x'.repeat(90), null])('PLAT-025 results refuse invalid extras.deta
 it('PLAT-025 no-team init is skipped at the forced threshold and automatic counts cover two to four', { timeout: conformanceTimeout(2680) }, () => {
   const seen = new Set<number>();
   const game: typeof dots = { ...dots, meta: { ...dots.meta, maxTeams: 4, teamsFromPlayers: 5 },
+    results(state) {
+      const result = dots.results(state);
+      return !state.teams ? result : { ...result, teams: rank((state as typeof state & { fixtureTeams: (0 | 1 | 2 | 3)[] }).fixtureTeams.map(team => ({team, score: state.dots.filter(dot => dot.team === team).reduce((sum, dot) => sum + dot.score, 0)}))) };
+    },
     init(seed, players, settings, context) {
       if (players.length >= 5 && !context.teams) throw new Error('teams required');
       if (context.teams) seen.add(new Set(players.map(p => p.team)).size);
-      return dots.init(seed, players, settings, context);
+      return { ...dots.init(seed, players, settings, context), fixtureTeams: [...new Set(players.flatMap(p => p.team === undefined ? [] : [p.team]))] };
     },
   };
-  const report = runConformance(game, [], { sources: DOTS_SOURCES });
-  expect(report.checks.find(check => check.id === 'init')?.failures).toEqual([]);
+  const report = runConformance(game, [{name: "solo", players: 1, teams: false, settings: {seconds: 20}}, {name: "threshold teams", players: 8, teams: true, settings: {seconds: 20}}], { sources: DOTS_SOURCES });
+  expect(report.ok, formatReport(report)).toBe(true);
   expect([...seen].sort()).toEqual([2, 3, 4]);
 });
 it.each([{ maxTeams: 4 as const }, { teamsFromPlayers: 5 }])('PLAT-025 meta refuses team limits with no teams: %j', fields => {
@@ -289,4 +293,9 @@ it('PLAT-025 settings omit the teams-off variant when every supported count forc
   runConformance(game, [], { sources: DOTS_SOURCES });
   expect(variants.length).toBeGreaterThan(0);
   expect(variants.every(Boolean)).toBe(true);
+});
+
+it('PLAT-025 accepts an 89-character result detail', () => {
+  const players = makePlayers(2, true);
+  expect(checkResults({ mode: 'teams', players: players.map(p => ({id:p.id,score:0,place:1,joinedMidGame:false})), teams: [0,1].map(team => ({team,place:1,score:0,extras:{detail:'x'.repeat(89)}})) }, players)).toEqual([]);
 });
