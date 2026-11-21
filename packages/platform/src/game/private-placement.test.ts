@@ -145,7 +145,7 @@ it('CTRL-002 narrow tall phones retain readable long options in full-width rows'
 });
 
 
-it.each([[667,375],[844,390],[932,430],[390,844]])('RZ-003 RZ-004 RZ-005 CTRL-002 question targets retain their floors at %i × %i', (width,height) => {
+it.each([[667,375],[740,360],[812,375],[844,390],[932,430],[390,844]])('RZ-003 RZ-004 RZ-005 CTRL-002 question targets retain their floors at %i × %i', (width,height) => {
   for (const leader of [true,false]) for (const longLabels of [true,false]) {
     const options = (longLabels ? ['Another long reply with forty characters','These words fill the last lengthy option','A lovely hot bowl of noodles with prawns','The top place to meet friends for dinner'] : ['One','Two','Three','Four'])
       .map((label,i) => ({id:String(i),label,face:'face-bottom' as const}));
@@ -169,7 +169,7 @@ it.each([[667,375],[844,390],[932,430],[390,844]])('RZ-003 RZ-004 RZ-005 CTRL-00
     const rows = Math.ceil(options.length/columns);
     const cellWidth = (answers.width-(columns-1)*placed.gap)/columns;
     const cellHeight = (answers.height-(rows-1)*placed.gap)/rows;
-    const face = width >= PHONE.width ? Math.max(PHONE.inPlay.width,PHONE.face*Math.min(1,Math.max(width,height)/PHONE.width)) : 0;
+    const face = width > height ? Math.max(PHONE.inPlay.width,PHONE.face*Math.min(1,Math.max(width,height)/PHONE.width)) : 0;
     for (const option of options) {
       expect(cellWidth).toBeGreaterThanOrEqual(Math.max(PHONE.inPlay.width,face));
       expect(cellHeight).toBeGreaterThanOrEqual(Math.max(PHONE.inPlay.height,face));

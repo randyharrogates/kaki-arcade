@@ -19,7 +19,7 @@
 .rz-seat-status > span { display: inline; }
 .rz-wrong { font-weight: var(--ka-weight-bold); white-space: nowrap; }
 .rz-choices { display: grid; grid-auto-flow: column; grid-auto-columns: var(--ka-space-55); gap: var(--ka-space-8); font-family: var(--ka-font-mono); line-height: 1; }
-.rz-header > :first-child { font-family: var(--ka-font-display); font-size: var(--ka-type-55); line-height: var(--ka-line-display); }
+.rz-header > :first-child { font-family: var(--ka-font-display); font-size: var(--ka-type-34); line-height: var(--ka-line-display); }
 .rz-question { display: grid; align-items: start; z-index: 3; overflow: hidden; }
 .rz-seat-row { min-height: 0; display: grid; align-items: center; height: 100%; }
 .rz-reveal-surface { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; box-shadow: inset 0 0 0 var(--ka-space-5) var(--ka-secondary); }
@@ -190,5 +190,3 @@
 .rz-header-detail .rz-double-chip, .rz-header-detail .rz-play-best { font-size: inherit; }
 
 .rz-clock { position: absolute; }
-
-.rz-frame:not(.rz-results) .rz-header > :first-child { font-size: var(--ka-type-34); }

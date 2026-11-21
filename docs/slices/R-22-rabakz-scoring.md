@@ -158,3 +158,102 @@ No git commands, commits, DOM/browser tests, dependency changes or shared tracke
 ### Round 6 Requests
 
 Integrator: re-run the Rabakz phone DOM test and inspect 844 × 390 / 932 × 430 face targets, timer readability, private question/status text and Skip, plus the preserved 667 × 375 and portrait layouts. Browser and visual confirmation remain pending as required by the brief.
+
+## Round 7 — review 3 corrections
+
+RZ-004, RZ-005, RZ-031, CTRL-002; D-351, D-203, D-122.
+
+- After an advance drops simulation time, the session invalidates both layout caches for every connected seat, publishes authoritative remaining time and emits a game-neutral `clock-resync` with the completed step. The app adapter forwards that correction separately from the display key; the TV timer leaf re-phases from the question start step. Corrections are consumed once, so later pause/preference changes cannot reuse an old step. Normal steps retain local timer animation and stable display keys.
+- Layout pause decoration copies only when a timer's `paused` differs. Timer comparison detects increasing remaining time; the phone timer effect also depends on the wire revision. Tests cover an eight-second dropped frame for all seats, adapter delivery with a stable display key, timer restarts and revision-dependent effect inputs without DOM rendering.
+- Landscape answer options use the scaled face floor at every width, with no face floor in portrait. Added 812 × 375 and 740 × 360; existing two-face stick/button placement passes. The compact 55 px strip tries a 5 px outer margin before the short strip. At 844 × 390 this preserves 110.5 px answer rows and a 34 px locked-status title. The 34 px strip removes vertical title padding to retain at least 21 px titles on the smaller tested phones; horizontal pill padding stays 21 px. Title assertions cover all six phone sizes and long labels.
+- The TV heading's original CSS rule now carries the 34 px size; the later override is removed. Normalised the reported setup-file and review2-log EOF whitespace. No git commands or commits.
+
+### Ready-to-paste ARCHITECTURE replacement — Text strip with four-option controls
+
+Replace that entire subsection, up to the next heading, with:
+
+```markdown
+### Text strip with four-option controls (CTRL-002, CTRL-003; D-203 amended)
+
+When the visible controls consist solely of one four-option grid and optionally one
+single option without a face glyph, text-only private blocks prefer a horizontal
+55 px strip above the grid. The first candidate uses 13 px outer margins and strip
+separation, 8 px internal gaps, and the action's measured width plus 34 px beside
+the grid (5 px at the unused edge without an action). Compact candidates use 8 px
+outer margins, 5 px internal gaps and strip separation, and 13 px beside the action.
+A further compact candidate uses 5 px outer margins, retaining the 55 px strip and
+34 px title at 844 × 390 with 110.5 px answer rows. Landscape can finally use a
+34 px strip; its title has no vertical padding so it can retain the 21 px type step.
+Other title pills retain 5 px vertical and 21 px horizontal padding. Locked-status
+titles stay at least 21 px on the tested phones, with 34 px at the reference size.
+
+Portrait four-option placement stacks the private panel, answers and optional
+single action, using 13 px margins and 8 px gaps. It selects a panel height from
+55, 89, 144 and 233 px, preferring one that retains the 34 px title. This branch
+also applies without a timer. Other control combinations retain side-panel packing;
+the strip never relocates a subset of controls.
+
+Every candidate must fit its text, remain within the available area and keep all
+boxes disjoint. `controlContentFits` checks actual option-column geometry and label
+fit for every game: all option targets are at least 89 × 68 px; landscape options
+with face glyphs also meet `faceFloor(viewport)` in both dimensions at every width
+(scaled below 844 px, never below 89 px). The face floor is not applied in portrait.
+The renderer uses these same boxes to cap option type size. Option wrapping follows
+D-204; each options or interactive-grid group shares its smallest measured step
+(D-205), with one frame-deduplicated batched measurement pass per group on placement,
+font, viewport, group-size and shell-theme changes. Separate controls keep their own
+step; 21 px bold applies only to coloured targets (D-206).
+
+A visible read-only timer reserves a full-width 21 px row plus 5 px separation above
+the private/controller content. Phone timer digits use 21 px at a one-em line height.
+The kit animates locally from authoritative remaining milliseconds and freezes while
+paused. Decreasing remaining time alone does not resend a layout; increasing time,
+changed duration, pause state or revision does. A restarted timer changes the layout
+revision, and that revision is a timer-effect dependency even when its values match.
+Pause/resume and dropped simulation time invalidate both layout caches for every
+connected seat. After dropped time the session also emits a game-neutral clock-resync
+with the current completed step. The adapter delivers it independently of the public
+view key; TV timer leaves can recompute elapsed time from their start step. Local
+animations and whole-second digit/reduced-motion updates resume from the correction.
+```
+
+### Ready-to-paste DECISIONS amendment to D-203
+
+```markdown
+**Amend D-203 — four-option private strips and timer floors (RZ-004, RZ-005,
+RZ-031, CTRL-002; D-122, D-351).** Apply the review-3 ruling: preserve the 55 px
+private strip and 34 px Locked in/Locked out title at 844 × 390 by trying a 5 px
+outer margin. Keep the original 13 px-margin strip first, followed by the compact
+8 px-margin / 5 px-gap-and-separation / 13 px-action-gap strip, then the 5 px-margin
+candidate. Landscape may fall back to a 34 px strip with zero vertical title padding
+and at least 21 px title type; retain 21 px horizontal pill padding. Prefer this over
+13 px status titles, which would make the primary locked status the same size as notes.
+Portrait stacks panel, four answers and optional action at 13 px margins / 8 px gaps,
+with panel heights 55/89/144/233 px; it also works without timers. All games' option
+cells pass `controlContentFits`: 89 × 68 px minimum, plus the scaled face floor for
+face-bearing landscape options at every width, never in portrait. Reserve the timer's
+21 px row and 5 px separation before packing content. These choices preserve targets
+and readable status before spare padding. No per-frame render or network work is
+added; batch visual UAT and performance evidence remain required before closure.
+
+Record alongside D-351: TV question/reveal headings use the original CSS rule at
+34 px, matching the 34 px timer row; category text elides before required play text
+shrinks. Local clocks resynchronise after dropped host simulation time and on pause
+or resume. Timer restarts change layout revision; increasing remaining time also
+triggers delivery. This corrects the earlier incomplete architecture paste blocks.
+```
+
+### Round 7 Close-out
+
+Targeted checks and final exit results are recorded under `uat/evidence/R-22-rabakz-scoring/review3/`.
+No whole-workspace verification, DOM/browser tests, visual UAT or performance scenario was run,
+as directed. Earlier round-6 statements about 13 px titles and narrow-phone floors are superseded
+by this round. Initial failed checks remain in the evidence for review; final checks are listed
+in the validation log.
+
+### Round 7 Requests
+
+Integrator: paste the replacement subsection and decision amendment above, including the 34 px
+TV heading record. Inspect phone titles, pills, faces, timer corrections after a hidden-tab stall,
+and two-face placement during batch UAT; run the deferred Rabakz performance scenario. Shared
+trackers and authoritative architecture/decision files were left for the integrator.

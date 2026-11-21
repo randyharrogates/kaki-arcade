@@ -19,11 +19,11 @@ function gridLabelFits(cells:readonly { readonly label?:string; readonly faceDow
 }
 /** Reserve every floor, independently grow each block, then share remaining space.
  * Grid geometry keeps square cells inside its box; labels are measured inside each cell. */
-export function panelMetrics(blocks:readonly PanelBlock[],width:number,height:number,gap:number): { fits:boolean; step:number; steps:number[]; heights:number[]; widths?:number[] } {
+export function panelMetrics(blocks:readonly PanelBlock[],width:number,height:number,gap:number,titlePadding:number = space[5]): { fits:boolean; step:number; steps:number[]; heights:number[]; widths?:number[] } {
   const gridGap = gap === 5 ? 5 : 8;
   const steps: number[] = blocks.map(b => b.kind === 'stat' ? 21 : 13);
   const need = (b:PanelBlock,step:number) => {
-    if (b.kind === 'text') return textHeight(b.text,step,width-(b.tone === 'title' ? 2*space[21] : 0),true)+(b.tone === 'title' ? 2*space[5] : 0);
+    if (b.kind === 'text') return textHeight(b.text,step,width-(b.tone === 'title' ? 2*space[21] : 0),true)+(b.tone === 'title' ? 2*titlePadding : 0);
     if (b.kind === 'stat') return textHeight(b.label,13,width,true)+(textWidth(String(b.value),step) <= width ? Math.ceil(step*PRIVATE_LINE_HEIGHT) : Infinity);
     if (b.kind === 'cards') return PRIVATE_CARD_FLOOR*PHONE.card.height/PHONE.card.width;
     // CSS cells use space-5 padding and panel-edge on both sides. Reserve
@@ -72,7 +72,7 @@ export function controlContentFits(parts:ReturnType<typeof packLayout>['parts'],
     if (c.kind !== 'options') return true;
     const columns = optionColumns(c.options,width,height,gap), rows = Math.ceil(c.options.length/Math.max(1,columns));
     // Face-bearing options keep the same viewport floor as physical faces.
-    const face = viewport && viewport.width >= PHONE.width && c.options.some(o => o.face) ? faceFloor(viewport) : 0;
+    const face = viewport && viewport.width > viewport.height && c.options.some(o => o.face) ? faceFloor(viewport) : 0;
     return (width-(columns-1)*gap)/columns >= Math.max(PHONE.inPlay.width,face) &&
       (height-(rows-1)*gap)/rows >= Math.max(PHONE.inPlay.height,face) &&
       c.options.every(o => optionLabelStep(o.label,(width-(columns-1)*gap)/columns,(height-(rows-1)*gap)/rows,Boolean(o.face),c.options.length === 1) !== null);
@@ -251,9 +251,9 @@ function placeControls(layout:Layout,view:PrivateView | null | undefined,area:Si
   const action = result.parts.find(p => p.control.kind === 'options' && p.control.options.length === 1 && !p.control.options[0]?.face);
   // Four-option grids with only an optional plain action prefer text above
   // the controls, leaving their full width available to option labels.
-  const strip = (compact = false, short = false) => {
+  const strip = (compact = false, short = false, tight = false) => {
     if (!answers || result.parts.some(p => p !== answers && p !== action) || !blocks.every(b => b.kind === 'text')) return null;
-    const margin = compact ? space[8] : space[13], gap = compact ? space[5] : space[8];
+    const margin = tight ? space[5] : compact ? space[8] : space[13], gap = compact ? space[5] : space[8];
     // On short landscape screens the timer keeps its readable row; the private
     // strip yields spare height before answer targets or labels can shrink.
     const height = short ? space[34] : space[55];
@@ -261,7 +261,7 @@ function placeControls(layout:Layout,view:PrivateView | null | undefined,area:Si
     const actionGap = compact ? space[13] : space[34];
     const width = area.width-2*margin;
     const widths = blocks.map(() => (width-(blocks.length-1)*gap)/blocks.length);
-    const measured = blocks.map((block,i) => panelMetrics([block],widths[i] ?? 0,height,gap));
+    const measured = blocks.map((block,i) => panelMetrics([block],widths[i] ?? 0,height,gap,short ? 0 : space[5]));
     if (!measured.every(m => m.fits)) return null;
     const answerWidth = width-(action ? action.width+actionGap : space[5]);
     const parts = result.parts.map(p => p === answers ? {
@@ -277,7 +277,7 @@ function placeControls(layout:Layout,view:PrivateView | null | undefined,area:Si
       metrics:{fits:true,step:Math.min(...steps),steps,heights:blocks.map(() => height),widths},
     };
   };
-  const preferredStrip = strip() ?? strip(true) ?? (viewport.width > viewport.height ? strip(true,true) : null);
+  const preferredStrip = strip() ?? strip(true) ?? (viewport.width > viewport.height ? strip(true,false,true) ?? strip(true,true) : null);
   if (preferredStrip) return preferredStrip;
   if (answers && action) {
     const left = answers.left+answers.width+space[34];

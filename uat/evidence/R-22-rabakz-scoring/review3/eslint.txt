@@ -1,0 +1,8 @@
+/Users/randy/projects/personal/web-apps/kaki-arcade-wt/R-22/packages/controller-kit/src/layout-renderer.ts
+  442:2424  error  Unnecessary optional chain on a non-nullish value  @typescript-eslint/no-unnecessary-condition
+
+/Users/randy/projects/personal/web-apps/kaki-arcade-wt/R-22/packages/platform/src/session/index.ts
+  357:11  error  Unnecessary conditional, value is always truthy  @typescript-eslint/no-unnecessary-condition
+  357:21  error  Unnecessary conditional, value is always truthy  @typescript-eslint/no-unnecessary-condition
+
+✖ 3 problems (3 errors, 0 warnings)

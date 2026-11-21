@@ -12,12 +12,12 @@ import type { ComponentType } from 'preact';
 // The registry erases the individual module's state/settings types at this boundary only.
 export type AppSessionEvent = SessionEvent & { returnToSetup?: boolean; roundStarted?: boolean };
 export type LoadedGame = GameModule<unknown, object>;
-export interface ScreenProps extends ContentBoundsProps { localLeader?: boolean; view: never; width: number; height: number; detail?: 'full' | 'half'; sound?: Sound | undefined; soundHistory?: { previous: unknown } | undefined }
+export interface ScreenProps extends ContentBoundsProps { clockResync?: { step: number } | undefined; localLeader?: boolean; view: never; width: number; height: number; detail?: 'full' | 'half'; sound?: Sound | undefined; soundHistory?: { previous: unknown } | undefined }
 export interface MountedHostScreen extends GamePresentation<HTMLElement, unknown> {
   mount(root: HTMLElement, options: ScreenProps): { ready: Promise<void>; update(options: ScreenProps): void; destroy(): void };
 }
 export type HostScreen = (ComponentType<ScreenProps> & GamePresentation<HTMLElement, unknown>) | MountedHostScreen;
-export interface SessionDisplay { detail?: 'full' | 'half'; gameId: string; view: unknown; Screen?: HostScreen; ready?: (error?: unknown) => void; soundHistory?: { previous: unknown }; paused?: boolean; waiting?: { message: string | null; countdown: number | null }; finalScreen?: boolean; results?: Extract<SessionEvent, { type: 'results' }>['results'] }
+export interface SessionDisplay { clockResync?: { step: number }; detail?: 'full' | 'half'; gameId: string; view: unknown; Screen?: HostScreen; ready?: (error?: unknown) => void; soundHistory?: { previous: unknown }; paused?: boolean; waiting?: { message: string | null; countdown: number | null }; finalScreen?: boolean; results?: Extract<SessionEvent, { type: 'results' }>['results'] }
 export function hostScreen(display: SessionDisplay | null, lobby: boolean): string { return display ? display.results ? display.finalScreen ? 'game' : 'results' : 'game' : lobby ? 'lobby' : 'picker'; }
 export interface SessionStartOptions { round?: LoadedGame; firstInRoom?: boolean; assignTeam?: (seat: number, team: TeamId) => void }
 export interface AdapterOptions {
@@ -158,6 +158,7 @@ export function createSessionAdapter(o: AdapterOptions) {
           previousView = key; display = { ...display, view }; if (runner) o.display(display);
         },
         event(event) {
+          if (event.type === 'clock-resync') { display = { ...display, clockResync: { step: event.step } }; if (runner) o.display(display); }
           if (event.type === 'waiting') { display = { ...display, waiting: { message: event.message, countdown: event.countdown } }; if (runner) o.display(display); }
           if (event.type === 'paused') { display = { ...display, paused: event.paused }; if (runner) o.display(display); }
           if (event.type === 'error') { setup.failed = true; o.counts?.add('error:host:session'); o.counts?.stop(); }

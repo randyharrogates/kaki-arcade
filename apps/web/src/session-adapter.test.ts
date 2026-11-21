@@ -332,3 +332,14 @@ it('TR-054 Play again restarts the real cached registration with the played leve
     expect(LEVELS[index]?.id).toBe(level);
   } finally { adapter.stop(); }
 });
+
+it('RZ-004 delivers a clock correction even when the display key is stable', async () => {
+  const f = fixture();
+  f.game.isOver = () => false;
+  f.load.mockResolvedValue({ game: f.game, viewKey: () => 1 } as Awaited<ReturnType<typeof f.load>>);
+  await f.adapter.start('test', f.room);
+  f.frame(8000);
+  expect(f.display?.clockResync).toEqual({ step: 6 });
+  expect(f.events.at(-1)).toEqual({ type: 'clock-resync', step: 6 });
+  f.adapter.stop();
+});

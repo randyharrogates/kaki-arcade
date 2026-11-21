@@ -35,6 +35,7 @@ export type SessionEvent =
   | { type: 'error'; seed: number; step: number; operation: string }
   | { type: 'picker' }
   | { type: 'paused'; paused: boolean }
+  | { type: 'clock-resync'; step: number }
   | { type: 'waiting'; message: string | null; countdown: number | null };
 /** Host-only lifecycle log supplements sampled ticks for replay across room and pause changes. */
 export type SessionInput = MatchEvent;
@@ -137,7 +138,9 @@ export function createSession<State, Settings extends object, View>(o: SessionOp
       const sourceLayout = o.game.controllerLayout(loop.state, s.player.id);
       if (inPlace || sourceLayout !== s.sourceLayout || s.audienceLeader !== isLeader || !s.layout) {
         const visible = layoutFor(sourceLayout, isLeader);
-        const layout = { ...visible, controls: visible.controls.map(c => c.kind === 'timer' ? { ...c, paused } : c) };
+        const layout = visible.controls.some(c => c.kind === 'timer' && c.paused !== paused)
+          ? { ...visible, controls: visible.controls.map(c => c.kind === 'timer' && c.paused !== paused ? { ...c, paused } : c) }
+          : visible;
         if (!sameLayout(s.layout, layout)) {
           const revision = s.wire + 1;
           if (o.transport.sendLayout(s.room.connectionId, { ...layout, revision })) {
@@ -349,7 +352,14 @@ export function createSession<State, Settings extends object, View>(o: SessionOp
     if (isEnded()) return;
     if (shortSince !== null && elapsed - shortSince >= RECONNECT_WINDOW_MS) { guard(finish); return; }
     if (paused || wasPaused) { guard(output); return; }
-    try { loop.advance(elapsedMs); } catch (error) { if (error !== INTERRUPTED) fail(); }
+    try {
+      loop.advance(elapsedMs);
+      if (!ended && !paused && loop.clock.droppedMs > 0) {
+        for (const s of seats) if (s.connected) { s.layout = undefined; delete s.sourceLayout; }
+        output();
+        o.event({ type: 'clock-resync', step: loop.tick });
+      }
+    } catch (error) { if (error !== INTERRUPTED) fail(); }
   }
   function receive(e: SessionTransportEvent): void {
     if (ended) return;

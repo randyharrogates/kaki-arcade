@@ -49,6 +49,7 @@ export function blockMasks() {
   };
 }
 const BlockMotion = createContext(false);
+const ClockResync = createContext<{ step: number } | undefined>(undefined);
 export function needsBlockWipe(before: ScreenModel, after: ScreenModel) {
   return before.questionId !== after.questionId && layoutIdentity(before) !== layoutIdentity(after);
 }
@@ -102,7 +103,8 @@ function QuestionBlock({ model, reduced, slow }: { model: ScreenModel; reduced: 
 function QuestionTimer({ model, reduced }: { model: ScreenModel; reduced: boolean }) {
   const bar = useRef<HTMLDivElement>(null);
   const digit = useRef<HTMLSpanElement>(null);
-  const clock = useRef({ start: 0, offset: 0, paused: false, question: '' });
+  const correction = useContext(ClockResync);
+  const clock = useRef({ start: 0, offset: 0, paused: false, question: '', correction: undefined as { step: number } | undefined });
   useLayoutEffect(() => {
     const now = performance.now();
     const c = clock.current;
@@ -110,6 +112,10 @@ function QuestionTimer({ model, reduced }: { model: ScreenModel; reduced: boolea
       c.start = now;
       if (c.question !== model.questionId || model.timerPaused) c.offset = model.timerOffsetSteps;
       c.paused = model.timerPaused; c.question = model.questionId;
+    }
+    if (correction && c.correction !== correction) {
+      if (!model.timerPaused && correction.step >= model.questionStartedStep) { c.start = now; c.offset = correction.step - model.questionStartedStep; }
+      c.correction = correction;
     }
     const total = model.totalSteps * 1000 / 60;
     const left = () => Math.max(0, total - c.offset * 1000 / 60 - (c.paused ? 0 : performance.now() - c.start));
@@ -126,7 +132,7 @@ function QuestionTimer({ model, reduced }: { model: ScreenModel; reduced: boolea
     };
     update();
     return () => { animation?.cancel(); clearTimeout(timeout); };
-  }, [model.questionId, model.questionStartedStep, model.timerOffsetSteps, model.timerPaused, model.totalSteps, reduced]);
+  }, [correction, model.questionId, model.questionStartedStep, model.timerOffsetSteps, model.timerPaused, model.totalSteps, reduced]);
   return <div class="rz-timer" role="timer" aria-label="Time remaining"><div class="rz-timer-track"><div ref={bar} data-question-timer-bar /></div><span ref={digit} /></div>;
 }
 
@@ -313,8 +319,8 @@ export function loadScreenFonts(fonts: { ready: Promise<unknown>; load: (name: s
   }).catch(() => { /* Keep the current fallback fit when a face cannot load. */ });
 }
 
-export function RabakzScreen({ view, width, height, reduced = reducedMotion(), slow = 1, frozenAt, sound, soundHistory, contentBounds }: ContentBoundsProps & {
-  view: RabakzPublicView; width: number; height: number; sound?: Sound | undefined; soundHistory?: { previous: unknown } | undefined; reduced?: boolean; slow?: number; frozenAt?: number | undefined;
+export function RabakzScreen({ view, width, height, reduced = reducedMotion(), slow = 1, frozenAt, sound, soundHistory, contentBounds, clockResync }: ContentBoundsProps & {
+  clockResync?: { step: number } | undefined; view: RabakzPublicView; width: number; height: number; sound?: Sound | undefined; soundHistory?: { previous: unknown } | undefined; reduced?: boolean; slow?: number; frozenAt?: number | undefined;
 }) {
   const previousSoundView = useRef<RabakzPublicView | null>(null);
   useLayoutEffect(() => {
@@ -365,7 +371,7 @@ export function RabakzScreen({ view, width, height, reduced = reducedMotion(), s
   return <div ref={viewport} class="rz-viewport" data-theme="rabakz" style={viewportStyle(width, height)}>
     <div class="rz-artboard" style={inlineStyle({ transform: `translate(-50%, -50%) scale(${String(screenScale(width, height))})` })}>
       <ResultsBoundary identity={final ? 'final' : results ? view.phase : 'question'} reduced={reduced} slow={slow}>
-        {final ? <section class="rz-frame rz-final"><div class="rz-final-panel" style={inlineStyle({ width: cssLength(card.width), height: cssLength(card.height) })}><h1>{card.title}</h1><p>{card.line}</p><span class="rz-double-badge">{card.badge}</span></div></section> : results && board ? <ResultsFrame view={view} board={board} reduced={reduced} slow={slow} frozenAt={frozenAt} /> : model && <QuestionFrame model={model} reduced={reduced} slow={slow} frozenAt={frozenAt} />}
+        {final ? <section class="rz-frame rz-final"><div class="rz-final-panel" style={inlineStyle({ width: cssLength(card.width), height: cssLength(card.height) })}><h1>{card.title}</h1><p>{card.line}</p><span class="rz-double-badge">{card.badge}</span></div></section> : results && board ? <ResultsFrame view={view} board={board} reduced={reduced} slow={slow} frozenAt={frozenAt} /> : model && <ClockResync.Provider value={clockResync}><QuestionFrame model={model} reduced={reduced} slow={slow} frozenAt={frozenAt} /></ClockResync.Provider>}
       </ResultsBoundary>
     </div>
   </div>;

@@ -1,0 +1,64 @@
+RUN  v4.1.12 /Users/randy/projects/personal/web-apps/kaki-arcade-wt/R-22
+
+ ❯ games/rabakz/src/rules/views.test.ts (34 tests | 1 failed) 525ms
+   × RZ-003 keeps the four short names at 34 in the shipped 844 guest cells 7ms
+ ❯ packages/platform/src/session/timer.test.ts (2 tests | 1 failed) 30ms
+   × RZ-004 pause and resume resend every connected phone with host time after wall time advances 27ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  packages/platform/src/session/timer.test.ts > RZ-004 pause and resume resend every connected phone with host time after wall time advances
+AssertionError: expected { kind: 'timer', id: 'clock', …(2) } to match object { remainingMs: 18980, paused: false }
+(3 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "paused": false,
+    "remainingMs": 18980,
+  }
+
+ ❯ packages/platform/src/session/timer.test.ts:23:100
+     21|   t.session.resume('seat-1');
+     22|   expect(sends()).toBe(9);
+     23|   for (const p of t.players) expect(t.transport.lastLayout.get(`c${Str…
+       |                                                                                                    ^
+     24| });
+     25|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  games/rabakz/src/rules/views.test.ts > RZ-003 keeps the four short names at 34 in the shipped 844 guest cells
+AssertionError: expected { …(5) } to match object { left: 8, top: 73, width: 823, …(1) }
+(4 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "height": 241,
+-   "left": 8,
+-   "top": 73,
+-   "width": 823,
++   "height": 226,
++   "left": 5,
++   "top": 91,
++   "width": 829,
+  }
+
+ ❯ games/rabakz/src/rules/views.test.ts:231:18
+    229|   if (!answer) throw new Error('Missing answers');
+    230|   expect(placed.fits).toBe(true);
+    231|   expect(answer).toMatchObject({ left:8,top:73,width:823,height:241 });
+       |                  ^
+    232|   expect(placed.gap).toBe(5);
+    233|   expect((answer.height-placed.gap)/2).toBeGreaterThanOrEqual(110);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  2 failed | 6 passed (8)
+      Tests  2 failed | 262 passed (264)
+   Start at  14:27:39
+   Duration  2.00s (transform 837ms, setup 0ms, import 1.25s, tests 2.01s, environment 0ms)

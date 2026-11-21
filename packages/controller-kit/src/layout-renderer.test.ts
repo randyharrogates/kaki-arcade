@@ -3,14 +3,14 @@ import type { VNode } from 'preact';
 import { motionStatusHeight } from '@kaki/platform/private-placement';
 import { LayoutEngine } from './layout-renderer';
 import type { Layout, LayoutOutput } from './layout-types';
-const hooks = vi.hoisted(() => ({ updates:[] as unknown[], refs:[] as { current:unknown }[], index:0, effects:[] as (() => undefined | (() => void))[] }));
+const hooks = vi.hoisted(() => ({ updates:[] as unknown[], refs:[] as { current:unknown }[], index:0, deps:[] as unknown[][], effects:[] as (() => undefined | (() => void))[] }));
 vi.mock('preact/hooks',() => ({
   useMemo:(compute:() => unknown) => compute(),
   useRef:(initial:unknown) => hooks.refs[hooks.index++] ?? (hooks.refs[hooks.index-1] = { current:initial }),
   useState:(initial:unknown) => [initial,(value:unknown) => { hooks.updates.push(value); }],
-  useLayoutEffect:(effect:() => undefined | (() => void)) => { hooks.effects.push(effect); },
+  useLayoutEffect:(effect:() => undefined | (() => void), deps:unknown[]) => { hooks.effects.push(effect); hooks.deps.push(deps); },
 }));
-afterEach(() => { hooks.updates = []; hooks.refs = []; hooks.index = 0; hooks.effects = []; vi.unstubAllGlobals(); vi.useRealTimers(); });
+afterEach(() => { hooks.updates = []; hooks.refs = []; hooks.index = 0; hooks.effects = []; hooks.deps = []; vi.unstubAllGlobals(); vi.useRealTimers(); });
 function engine(layout:Layout,onOutput:(output:LayoutOutput) => void = vi.fn()) {
   hooks.index = 0; hooks.effects = [];
   return LayoutEngine({ layout,viewport:{ width:844,height:390 }, area:{ width:844,height:322 },onOutput });
@@ -575,6 +575,12 @@ it('CTRL-002 timer is a full-width read-only part with no tap meaning', async ()
   expect((content.props as Record<string,unknown>)['data-kind']).toBe('timer');
   const timerChild = children(content)[0];
   if (!timerChild) throw new Error('Missing timer');
+  expect((timerChild.props as Record<string,unknown>).revision).toBe(1);
+  hooks.deps = [];
   const timer = invoke(timerChild);
+  const before = hooks.deps.at(-1);
+  expect(before).toEqual([20000,5000,false,1]);
+  invoke({ ...timerChild, props: { ...timerChild.props, revision:2 } } as VNode<Record<string,unknown>>);
+  expect(hooks.deps.at(-1)).toEqual([20000,5000,false,2]);
   expect((timer.props as Record<string,unknown>).role).toBe('timer');
 });

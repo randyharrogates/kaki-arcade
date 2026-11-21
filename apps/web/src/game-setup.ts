@@ -68,4 +68,3 @@ function validField(value: unknown): boolean {
 export function validSettingsView(value: unknown): value is SettingsView {
   return record(value) && typeof value.loading === 'boolean' && textOrNull(value.problem) && Array.isArray(value.fields) && value.fields.every(validField);
 }
-

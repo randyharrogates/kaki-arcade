@@ -177,7 +177,7 @@ it('RZ-005 status remains at least as large as every secondary line at both phon
       expect(placed.fits).toBe(true);
       const steps = placed.metrics?.steps ?? [];
       // The private question strip yields before the 110 px answer faces.
-      expect(steps[0]).toBe(phase === 'question' && width === 844 ? 13 : 34);
+      expect(steps[0]).toBe(34);
       expect(steps.slice(1).every(step => step <= (steps[0] ?? 0))).toBe(true);
       if (phase === 'reveal') expect(steps.slice(0,4)).toEqual([34,34,21,21]);
     }
@@ -194,7 +194,7 @@ it('RZ-005 keeps long-option locked statuses in a fitting private strip', () => 
     lastOption,
   ] })) };
   const id = t.players[0]?.id ?? '';
-  for (const [width,height] of [[667,375],[844,390],[390,844],[932,430]] as const) {
+  for (const [width,height] of [[667,375],[740,360],[812,375],[844,390],[390,844],[932,430]] as const) {
     const correct = state.questions[0]?.correct ?? 0;
     for (const [phase,pick,label] of [
       ['question',correct,'Locked in'], ['question',(correct+1)%4,'Locked out'],
@@ -209,10 +209,10 @@ it('RZ-005 keeps long-option locked statuses in a fitting private strip', () => 
       expect(placed.panel).not.toBeNull();
       if (width === 667 && phase === 'question') expect(placed.metrics?.widths).toHaveLength(3);
       if (placed.metrics?.widths) {
-        expect(placed.panel.height).toBe(width === 844 && phase === 'question' ? 34 : 55);
+        expect(placed.panel.height).toBe((width === 740 || width === 812) && phase === 'question' ? 34 : 55);
         expect(placed.metrics.widths.reduce((sum,w) => sum+w,0)+2*placed.gap).toBeCloseTo(width-2*placed.margin);
         expect(placed.metrics.heights).toEqual(Array.from({length:3},() => placed.panel.height));
-        expect(placed.metrics.steps[0]).toBeGreaterThanOrEqual(width === 844 && phase === 'question' ? 13 : 21);
+        expect(placed.metrics.steps[0]).toBeGreaterThanOrEqual(21);
       }
     }
   }
@@ -228,7 +228,7 @@ it('RZ-003 keeps the four short names at 34 in the shipped 844 guest cells', () 
   const answer = placed.parts.find(p => p.control.id === 'answer');
   if (!answer) throw new Error('Missing answers');
   expect(placed.fits).toBe(true);
-  expect(answer).toMatchObject({ left:8,top:73,width:823,height:241 });
+  expect(answer).toMatchObject({ left:5,top:91,width:829,height:226 });
   expect(placed.gap).toBe(5);
   expect((answer.height-placed.gap)/2).toBeGreaterThanOrEqual(110);
   expect(names.map(label => optionLabelStep(label,(answer.width-placed.gap)/2,(answer.height-placed.gap)/2,true))).toEqual([34,34,34,34]);
