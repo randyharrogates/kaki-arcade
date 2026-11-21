@@ -290,16 +290,20 @@ it('PLAT-006/025 fits generic setup and grouped panels on phones and mirrors TV 
         return ok ? [] : [`${el.tagName}.${el.getAttribute('class') ?? ''} ${String(Math.round(r.left))},${String(Math.round(r.top))}–${String(Math.round(r.right))},${String(Math.round(r.bottom))} overflow ${String(el.scrollHeight - el.clientHeight)}`];
       }))).toEqual([]);
       expect(await card.locator('.game-tile-content').evaluateAll(nodes => nodes.every(el => el.scrollHeight <= el.clientHeight + 1 && el.scrollWidth <= el.clientWidth + 1))).toBe(true);
-      // No-settings games retain their original card geometry and have no mirror.
-      for (const index of [0, 1]) {
-        await setFixture(index, true);
-        if (index === 1) await page.evaluate(() => { (Reflect.get(window, 'noSettings') as () => void)(); });
-        await page.evaluate(() => { (Reflect.get(window, 'hideSettings') as (hidden: boolean) => void)(true); });
-        const without = await geometry();
-        await page.evaluate(() => { (Reflect.get(window, 'hideSettings') as (hidden: boolean) => void)(false); });
-        expect(await card.locator('.game-setup-mirror').count()).toBe(0);
-        expect(await geometry()).toEqual(without);
-      }
+      // A game with no settings and no Teams choice keeps its original card geometry and has no mirror.
+      await setFixture(1, true);
+      await page.evaluate(() => { (Reflect.get(window, 'noSettings') as () => void)(); });
+      await page.evaluate(() => { (Reflect.get(window, 'hideSettings') as (hidden: boolean) => void)(true); });
+      const without = await geometry();
+      await page.evaluate(() => { (Reflect.get(window, 'hideSettings') as (hidden: boolean) => void)(false); });
+      expect(await card.locator('.game-setup-mirror').count()).toBe(0);
+      expect(await geometry()).toEqual(without);
+      // A game with no settings but an optional Teams row shows Teams, Start and Back on the TV (T-25, C-63).
+      await setFixture(0, true);
+      await page.evaluate(() => { (Reflect.get(window, 'noSettings') as () => void)(); });
+      expect(await card.locator('.game-setup-mirror').count()).toBe(1);
+      expect((await card.locator('.setup-mirror-row dt').allTextContents()).map(t => t.trim())).toEqual(['Teams', '○ Start', '× Back']);
+      expect(await card.locator('.game-tile-content').evaluateAll(nodes => nodes.every(el => el.scrollHeight <= el.clientHeight + 1 && el.scrollWidth <= el.clientWidth + 1))).toBe(true);
     }
     await page.setViewportSize({ width: 1920, height: 1080 });
     await page.evaluate(() => { document.documentElement.style.setProperty('--screen-scale', '1'); });

@@ -52,7 +52,7 @@ it('TR-064 TR-061 held stick repeats on simulation steps, neutral re-arms and bo
 it('TR-064 TR-061 take readies, Cross releases and held Circle never toggles Ready', () => {
   let s = drive(init(2),'p1',0,0,circle);
   expect(s.picks?.[0]).toMatchObject({head:0,ready:true});
-  expect(pickLayout(s,'p1').controls[0]).toMatchObject({text:'Ready · Cross to release'});
+  expect(pickLayout(s,'p1').controls[0]).toMatchObject({text:'Ready · × to release'});
   s = drive(s,'p1',0,0,0,'p1',circle); expect(s.picks?.[0]?.ready).toBe(true);
   s = drive(s,'p1',0,0,cross); expect(s.picks?.[0]?.ready).toBe(false);
   s = drive(s,'p1',1); s = drive(s,'p1',0,0,circle);
@@ -109,7 +109,7 @@ it('TR-064 TR-061 D-355 phone has only status, stick, Circle and Cross; stale pi
   const s = init(2), controls = pickLayout(s,'p1').controls;
   expect(controllerImages).toEqual({});
   expect(controls.map(c=>c.kind)).toEqual(['text','stick','button','button']);
-  expect(controls[0]).toMatchObject({text:'You are on Cap · Circle to take'});
+  expect(controls[0]).toMatchObject({text:'Cap · ○ to take'});
   expect(pickStep(s,createTick({actions:[{player:'p1',control:'cooks',value:7,revision:0},{player:'p1',control:'ready',revision:0}]})).picks?.[0]?.ready).toBe(false);
 });
 
