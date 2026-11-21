@@ -2,6 +2,9 @@
 
 Newest first. One entry per closed slice, naming the requirement IDs.
 
+## 2026-11-22 — T-23 order cards name what to build
+- T-23: Wok Kaki order cards now show one picture per part of the dish, as it goes on the plate, in one row: chicken rice is rice · chicken · cucumber · plate, rojak is pineapple · turnip · cucumber · mix. Repeated steps no longer merge, and card size and the kitchen view are unchanged (TR-001, TR-003, TR-041; D-391, board https://claude.ai/artifact/X5ioWNJUtKB4imsjXdGwfy).
+
 ## 2026-11-22 — C-47 picker presses after a TV reload
 - C-47: after the TV page reloads, or a phone reconnects at results, the leader's Circle reaches the picker again; the phone no longer tags lobby and results presses with the finished game's view number, which the fresh TV dropped (PLAT-020, PLAT-023, NFR-REL).
 
