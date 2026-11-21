@@ -205,7 +205,7 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible, .pause-lev
   .landing-help { display: inline-flex; align-items: center; min-height: var(--ka-space-55); font-size: var(--ka-phone-type-21); }
 }
 /* PLAT-020: reserve real landscape media without stretching or reducing type. */
-.game-picture-slot { flex: none; width: min(656px, calc(100% - var(--ka-space-21) * 2)); height: auto; aspect-ratio: var(--ka-golden-aspect); align-self: center; border: 0; overflow: hidden; }
+.game-picture-slot { flex: none; width: min(calc(var(--ka-space-377) + var(--ka-space-233) + var(--ka-space-34) + var(--ka-space-13)), calc(100% - var(--ka-space-21) * 2)); height: auto; aspect-ratio: var(--ka-golden-aspect); align-self: center; border: 0; overflow: hidden; }
 .game-picture-slot img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .game-tile[data-focused="false"] > .game-tile-content:not([data-snapshot]), .game-tile-content[data-snapshot="false"][data-snapshot-focused="false"] { flex-direction: row; align-items: center; }
 .game-tile[data-focused="false"] > .game-tile-content:not([data-snapshot]) .game-picture-slot, .game-tile-content[data-snapshot="false"][data-snapshot-focused="false"] .game-picture-slot { flex: none; width: 38.2%; margin: var(--ka-space-21); outline: none; }

@@ -166,3 +166,33 @@ Round 7 checks (serial; `VITEST_MAX_WORKERS=2`, `PNPM_CONFIG_VERIFY_DEPS_BEFORE_
 - ESLint on all 19 changed TS/TSX files, including authored DOM tests: pass. Initial lint findings were corrected and those files rerun.
 - Design lint: pass, 714 files scanned.
 - DOM files updated but not run: `game-setup.dom.test.ts`, `game-setup-host.dom.test.ts`, `phone-setup.dom.test.ts`. They cover the one-column Circle overlay and scoreboard Menu availability. Browser/visual evidence remains for the integrator; no DOM/browser test or `layout-fixtures.test.ts` was run.
+
+
+## Round 8 — review 2 and DOM regressions (PLAT-006/023/024/025, CTRL-001/005, PLAT-022)
+
+Integrator rulings supersede round 7's strict-revision description: only Circle/Cross remain strict on the team screen. Held arrows require the opening epoch and a revision at least the pickup's `holdRevision`; D-pad focus requires the epoch. The token is renewed on either Circle or TV pointer pickup. Refused leader inputs send a private “Press again” notice for the existing 3000 ms refusal hold. No-op arrows preserve notices until a state update or expiry.
+
+Review mapping:
+- A: `host.ts` records and gates held input with `holdRevision`; `team-setup.ts` validates it. `team-setup.test.ts` covers another phone's concurrent move, consecutive held moves from one revision and rejection after another pickup.
+- 1: `TVSelectionFocus.tsx` keeps its animation in a ref; revision cleanup only disconnects observation. Its unit test checks revision 3 with revision 2's box does not cancel, plus unmount cancellation and reduced motion.
+- 2: team focus uses offset layout coordinates, including intermediate ancestor borders, independently of FLIP's transformed rectangles. The unit assertion supplies a deliberately unrelated transformed rectangle and verifies final layout position.
+- 3: epoch-gated relative focus, strict Circle/Cross and an expiring private refusal; unit coverage includes stale focus, an old epoch and notice expiry.
+- 4: picture width uses the same 377 + 233 + 34 + 13 token arithmetic as its grid track.
+- 5: removed every `.phone-picker-controls` selector and the dead `.phone-teams` selector from phone/team CSS; historical compatibility controls listed above remain.
+- 6: removed the extra focused-marker/Start outline; the moving ring remains, with dashed borders for held markers.
+- 7: `phone.test.ts` now asserts a stick action sends epoch 42 from its authoritative teams view.
+- 8: notice deletion follows no-op checks; removed the blank picker line. The host test resends notices after a boundary no-op to check host/phone agreement.
+
+DOM regressions:
+1. Hints wrongly required the local connection identity, although the host keyboard drives the menu with a phone leader as well. Picker/team hints now follow the selected keyboard/controller device. Keyboard settings copy names Up/Down focus, Left/Right change and Enter select/start. The keyboard DOM expectations and restored `.team-keyboard-hints` marker reflect current team controls.
+2. Results-fit still expected a removed phone Teams toggle. It now expects Leave only and keeps every fit/target assertion. The TV settings mirror renders the offered Teams row in `game-setup-route.tsx`; the existing `game-setup.dom.test.ts` row assertion includes Teams. `continueResults()` restores the team-choice settings for the next game.
+3. On the leader scoreboard, the absolute Menu target shared the right header edge with the higher-z-index Leave action. Menu now joins Leave in the same flex action row; the non-leader keeps its ordinary game header Menu. The existing `phone-setup.dom.test.ts` click loop remains unchanged for integrator validation.
+4. The height fixture uses the real controller selector, which now renders picker/Results as a controller menu. It waits for `.phone-menu-status`, measures `.phone-game-page` there, and retains viewport-height checks on rotation and game → Results. Lobby/rejoin/remount still check the inline visual-height value on `.phone-page`; it explicitly returns to lobby before the rejoin scenario.
+
+### Round 8 Close-out
+
+Serial targeted checks with `VITEST_MAX_WORKERS=2` and `PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false`: team-setup 27, menu-controller 9, tv-selection-focus 3, phone 110, host 46 — **195 tests pass**. TypeScript build, ESLint on the 12 changed TS/TSX files, and design lint pass (715 files scanned). Final test-only changes and implementation corrections were rechecked in the affected layer. No git, network, installs, commits, DOM/browser tests or layout-fixtures runs. Changes stay inside apps/web and this note; no new visual evidence was captured.
+
+### Round 8 Requests
+
+Integrator: run the four reported DOM suites and existing game-setup DOM coverage; inspect keyboard header fit and both scoreboard phones. Capture a frame strip of a held D-pad marker move interrupted by another phone's move, confirming the ring ends on the marker. Browser and visual results are pending; the code/unit checks do not establish those outcomes.

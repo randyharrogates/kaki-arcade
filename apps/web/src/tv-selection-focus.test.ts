@@ -1,11 +1,11 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import { duration } from '@kaki/ui';
 import type * as UI from '@kaki/ui';
-import { focusMove, focusPosition, TVSelectionFocus } from './TVSelectionFocus';
-const hooks = vi.hoisted(() => ({ index:0, refs:[] as {current:unknown}[], effect:undefined as undefined | (()=>(()=>void)|undefined), reduced:false }));
+import { focusMove, focusPosition, layoutFocusPosition, TVSelectionFocus } from './TVSelectionFocus';
+const hooks = vi.hoisted(() => ({ index:0, refs:[] as {current:unknown}[], effect:undefined as undefined | (()=>(()=>void)|undefined), unmount:undefined as undefined | (()=>(()=>void)|undefined), reduced:false }));
 vi.mock('preact/hooks',()=>({
   useRef:(initial:unknown)=>{const index=hooks.index++; return hooks.refs[index] ??= {current:initial};},
-  useLayoutEffect:(effect:()=>undefined|(()=>void))=>{hooks.effect=effect;},
+  useLayoutEffect:(effect:()=>undefined|(()=>void),deps:unknown[])=>{if (deps.length === 0) hooks.unmount=effect; else hooks.effect=effect;},
 }));
 vi.mock('@kaki/ui',async importOriginal=>({...await importOriginal<typeof UI>(),reducedMotion:()=>hooks.reduced}));
 afterEach(()=>{vi.unstubAllGlobals();hooks.refs=[];hooks.reduced=false;});
@@ -31,9 +31,11 @@ it('PLAT-020 focus follows scaled TV coordinates, eases taps and tracks held inp
   left=150;draw(2);
   expect(animate).toHaveBeenCalledWith(expect.any(Array),expect.objectContaining({duration:duration.base}));
   expect(duration.base).toBeGreaterThan(0); expect(cancel).not.toHaveBeenCalled();
+  draw(3); expect(cancel).not.toHaveBeenCalled();
   animate.mockClear();left=200;draw(3,true);expect(animate).not.toHaveBeenCalled();
   hooks.reduced=true;left=250;draw(4);expect(animate).not.toHaveBeenCalled();
   expect(ring.style).toMatchObject({left:px(400)});cleanup?.();
+  cancel.mockClear(); hooks.unmount?.()?.(); expect(cancel).toHaveBeenCalledOnce();
 });
 
 it('PLAT-025 stores stage coordinates across viewport scales and skips resized or different containers', () => {
@@ -50,4 +52,12 @@ it('PLAT-025 stores stage coordinates across viewport scales and skips resized o
   expect(focusMove(first, {...scaled,parentHeight:500})).toBeNull();
   expect(focusMove(first, {...scaled,container:{} as Element})).toBeNull();
   expect(focusPosition(target, {...box,width:0}, 1000, 600, container)).toBeNull();
+});
+
+it('PLAT-025 measures the final marker layout despite in-flight transformed rectangles', () => {
+  const parent = {offsetWidth:1000,offsetHeight:600};
+  const field = {offsetLeft:55,offsetTop:89,clientLeft:3,clientTop:3,offsetParent:parent};
+  const target = {offsetLeft:144,offsetTop:34,offsetWidth:233,offsetHeight:55,offsetParent:field,
+    getBoundingClientRect:()=>({left:999,top:999,width:1,height:1})};
+  expect(layoutFocusPosition(target as unknown as HTMLElement, parent as HTMLElement)).toMatchObject({left:202,top:126,width:233,height:55});
 });

@@ -551,10 +551,11 @@ it('RZ-032 D-355 scoreboard Circle preserves current action revisions without ph
 
 it('PLAT-025 keeps the stick latch across authoritative marker updates', () => {
   const f = fixture(); f.phone.join(CODE,'Fern'); f.seat();
-  const setup = {kind:'team-setup',revision:1,screen:'teams',enabled:true,players:[],error:null};
+  const setup = {kind:'team-setup',epoch:42,revision:1,screen:'teams',enabled:true,players:[],error:null};
   f.dial.onControl({v:1,t:'view',rev:1,view:setup});
   const move = () => { f.phone.controllerInput({control:'console-menu-stick',revision:0,phase:'change',value:{x:1,y:0}}); };
   f.sent.length=0; move(); expect(f.sent).toHaveLength(1);
+  expect(f.sent[0]).toMatchObject({data:{epoch:42}});
   f.dial.onControl({v:1,t:'view',rev:2,view:{...setup,revision:2}});
   move(); expect(f.sent).toHaveLength(1); f.phone.stop();
 });

@@ -181,7 +181,7 @@ export function createHost(deps: HostDependencies, changed: (input: Omit<LobbyIn
       updateSettingsView(); reviseTeams(); return;
     }
     if (data.control === 'teams-focus' && leader && teamSetup.screen === 'teams' && typeof data.value === 'string' && teamSetup.players.some(p => p.id === data.value)) {
-      teamSetup = { ...teamSetup, markerFocus: data.value, markerHeld: teamSetup.markerFocus === data.value ? !teamSetup.markerHeld : true, direct: false }; reviseTeams(); return;
+      teamSetup = { ...teamSetup, markerFocus: data.value, markerHeld: teamSetup.markerFocus === data.value ? !teamSetup.markerHeld : true, direct: false, holdRevision: teamRevision + 1 }; reviseTeams(); return;
     }
     if (data.control === 'teams-dismiss') { teamSetup = { ...teamSetup, error: null }; reviseTeams(); return; }
     if (data.control === 'teams-toggle' && leader && teamSetup.screen === 'choice') {
@@ -252,19 +252,33 @@ export function createHost(deps: HostDependencies, changed: (input: Omit<LobbyIn
       if (phase === 'lobby' && teamSetup?.screen === 'teams' && typeof data.key === 'string') {
         const leader = actor.seat === roomAdapter.room.leader;
         const key = data.key;
-        const leaderAction = leader && (data.navigation === true || teamSetup.markerHeld === true || key === 'Enter' || key === 'Escape');
-        if (leaderAction ? message.viewRev !== teamSetup.revision : data.epoch !== teamSetup.epoch) return;
-        teamNotices.delete(actor.seat);
+        const strict = leader && (key === 'Enter' || key === 'Escape');
+        const heldArrow = leader && teamSetup.markerHeld && key.startsWith('Arrow');
+        const accepted = strict ? message.viewRev === teamSetup.revision
+          : data.epoch === teamSetup.epoch && (!heldArrow || typeof message.viewRev === 'number' && message.viewRev >= (teamSetup.holdRevision ?? Infinity));
+        if (!accepted) {
+          if (leader) {
+            const notice = { notice: 'Press again', refused: true };
+            teamNotices.set(actor.seat, notice); sendTeams();
+            deps.clock.schedule(() => {
+              if (!stopped && teamNotices.get(actor.seat) === notice) { teamNotices.delete(actor.seat); sendTeams(); }
+            }, REFUSAL_HOLD_MS);
+          }
+          return;
+        }
         if (leader && data.navigation === true && !teamSetup.markerHeld && key.startsWith('Arrow')) {
+          teamNotices.delete(actor.seat);
           teamSetup = { ...teamSetup, markerFocus: markerFocusDestination(teamSetup.players, teamSetup.markerFocus ?? null, key), direct: false }; reviseTeams(); return;
         }
         if (key === 'Escape' && leader) {
+          teamNotices.delete(actor.seat);
           if (teamSetup.markerHeld) { teamSetup = { ...teamSetup, markerHeld: false }; reviseTeams(); }
           else teamInput(id, { ...message, data: { control: 'teams-back' } });
           return;
         }
         if (key === 'Enter' && leader) {
-          if (teamSetup.markerFocus) { teamSetup = { ...teamSetup, markerHeld: !teamSetup.markerHeld }; reviseTeams(); }
+          teamNotices.delete(actor.seat);
+          if (teamSetup.markerFocus) { teamSetup = { ...teamSetup, markerHeld: !teamSetup.markerHeld, holdRevision: teamRevision + 1 }; reviseTeams(); }
           else teamInput(id, { ...message, data: { control: 'teams-start' } });
           return;
         }
@@ -275,6 +289,7 @@ export function createHost(deps: HostDependencies, changed: (input: Omit<LobbyIn
         if (destination === player.team) return;
         const game = gameMetas.find(g => g.id === picker.focus);
         if (!game) return;
+        teamNotices.delete(actor.seat);
         const result = switchTeam(teamSetup.players, player.id, destination as TeamId, game);
         const reason = result.reason ? result.reason.startsWith('Teams hold') ? `${player.name}: ${result.reason}` : `${player.name} can't leave ${TEAM_LABELS[player.team ?? 0]}: it needs at least one player.` : null;
         if (reason) teamNotices.set(actor.seat, { notice: reason, refused: true });

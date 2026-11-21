@@ -282,7 +282,7 @@ it('PLAT-024 / CTRL-009 keeps board 3 controls absent through 24 phone updates a
       throw new Error(`Fixture did not finish (${state}): ${errors.join('; ') || String(error)}`);
     });
     expect(await page.evaluate(() => Reflect.get(window, 'hostKeyboardResult') as unknown)).toEqual({
-      closedHintsHidden: true, equalHeaderBands: true, integratedResults: true, longHeadingSafe: true, emptyHint: true, padHint: 'Start on a game pad: join', pickerHint: 'Left and Right: chooseEnter: selectEsc: back', startHint: 'Enter: startEsc: back', teamsHint: 'Enter: startEsc: backT: teams', teamStatus: 'Tap your side on your phone. Phone One starts.', teamHint: 'Arrows and Enter: chooseEsc: back',
+      closedHintsHidden: true, equalHeaderBands: true, integratedResults: true, longHeadingSafe: true, emptyHint: true, padHint: 'Start on a game pad: join', pickerHint: 'Left and Right: chooseEnter: selectEsc: back', startHint: 'Up/Down: focus · Left/Right: changeEnter: select/startEsc: back', teamsHint: 'Up/Down: focus · Left/Right: changeEnter: select/startEsc: backT: teams', teamStatus: 'Arrows: select / move · Enter: pick / drop / Start · Esc: drop / back', teamHint: 'Arrows: select / move · Enter: pick / drop / Start · Esc: drop / back',
       stable: true, focusedBack: true, focusedAgain: true, unfocusedAgain: true, zeroStaysLobby: true, hintJoined: true, sharedSeat: true, padHeading: 'Phone One starts on their phone',
       localHeading: 'Phone One starts on their phone', phoneHeading: 'Phone One starts on their phone',
     });

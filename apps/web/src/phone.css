@@ -47,15 +47,12 @@
 
 .phone-picker { display: grid; grid-template-columns: var(--ka-golden-columns-reversed); gap: var(--ka-space-21); align-items: center; }
 .phone-picker h2 { font-size: var(--ka-phone-type-34); }
-.phone-picker-controls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ka-space-13); }
-.phone-picker-controls button { min-width: var(--ka-button-in-play-width-floor); min-height: var(--ka-space-89); }
-:is(.phone-picker-controls, .phone-game-setup) button:disabled { cursor: default; color: var(--ka-panel-secondary); border-style: dashed; }
+:is(.phone-game-setup) button:disabled { cursor: default; color: var(--ka-panel-secondary); border-style: dashed; }
 @media (orientation: portrait) { .phone-picker { grid-template-columns: minmax(0, 1fr); } }
 
 .phone-page button.phone-leave { margin-left: var(--ka-space-21); flex: none; min-width: var(--ka-space-55); min-height: var(--ka-space-55); font-size: var(--ka-phone-type-21); color: var(--ka-panel-secondary); }
-.phone-picker-controls button { display: flex; align-items: center; justify-content: center; gap: var(--ka-space-8); }
 .phone-picker-reason { display: flex; align-items: center; gap: var(--ka-space-8); }
-:is(.phone-picker-controls, .phone-game-setup, .phone-teams, .team-screen) .picker-primary:disabled { color: var(--ka-panel-secondary); background: linear-gradient(var(--ka-panel-from), var(--ka-panel-to)); border-color: var(--ka-panel-secondary); border-style: dashed; text-decoration: none; }
+:is(.phone-game-setup, .team-screen) .picker-primary:disabled { color: var(--ka-panel-secondary); background: linear-gradient(var(--ka-panel-from), var(--ka-panel-to)); border-color: var(--ka-panel-secondary); border-style: dashed; text-decoration: none; }
 
 /* The seated shell measures the header intrinsically; content uses the remaining height. */
 .phone-page[data-seated="true"] { display: flex; flex-direction: column; gap: var(--ka-space-21); }
@@ -73,7 +70,6 @@
   .phone-connection { grid-column: 3; grid-row: 1; }
   .phone-connection > span { display: none; }
   .phone-page button.phone-leave { grid-column: 4; grid-row: 1; }
-  .phone-picker-controls button { min-height: var(--ka-space-55); min-width: 0; }
   .phone-page[data-seated="true"] h1, .phone-page[data-seated="true"] h2 { font-size: var(--ka-phone-type-34); }
   .phone-page[data-seated="true"] .phone-join { padding: var(--ka-space-13); gap: var(--ka-space-21); }
   .phone-message { grid-template-columns: var(--ka-golden-columns); gap: var(--ka-space-13) var(--ka-space-21); align-items: center; }
@@ -83,15 +79,11 @@
   .phone-message > .phone-actions { grid-column: 2; grid-row: 2; }
   .phone-message > .phone-actions button { width: 100%; }
 }
-@media (max-width: 360px) {
-  .phone-picker-controls button { min-height: var(--ka-space-55); min-width: 0; padding: var(--ka-space-8); }
-}
 .phone-picker button .result-shape { width: var(--ka-space-34); height: var(--ka-space-34); vertical-align: middle; margin-right: var(--ka-space-13); fill: none; stroke-width: 3; }
 .phone-picker .cross { stroke: var(--ka-seat-1); }
 .phone-picker .circle { stroke: var(--ka-seat-2); }
 
 .phone-picker > .phone-teams-choice { grid-column: 1; }
-.phone-picker:has(> .phone-teams-choice) > .phone-picker-controls { grid-column: 2; grid-row: 1 / 3; }
 
 /* Keep the game surface anchored to the viewport across lobby/controller changes. */
 .phone-game-page { position: fixed; inset: 0; overflow: hidden; }

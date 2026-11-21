@@ -60,9 +60,7 @@ it('PLAT-022 CTRL-005 D-312 Results content and controls fit supported phone vie
         const context = `${game} ${String(width)}x${String(height)} leader=${String(leader)} teams=${String(teams)} starting=${String(starting)} teamsOffered=${String(teamsOffered)}`;
         try {
           await expect.poll(() => page.locator('.phone-results p').count(), { message: context }).toBe(game === 'peek-poker' ? 4 : 3);
-          await expect.poll(() => page.locator('.phone-page button').allTextContents(), { message: context }).toEqual(leader
-            ? ['Leave', ...(teamsOffered ? ['Teams offTeams on ✓'] : [])] // D-352/D-355: Play again, Back and Continue are Circle/Cross on the menu controller
-            : ['Leave']);
+          await expect.poll(() => page.locator('.phone-page button').allTextContents(), { message: context }).toEqual(['Leave']); // D-355: Teams is a TV game-settings row (game-setup.dom.test.ts).
           expect(await page.locator('.phone-page button').evaluateAll(nodes => nodes.flatMap(node => {
             const r = node.getBoundingClientRect();
             return r.height >= 55 && r.width >= 55 && r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight &&

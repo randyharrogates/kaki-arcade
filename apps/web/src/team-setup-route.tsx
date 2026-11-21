@@ -1,4 +1,3 @@
-import { LOCAL_CONNECTION } from './local-player';
 import { TVSelectionFocus } from './TVSelectionFocus';
 import { TEAM_KEYS, TEAM_LABELS } from '@kaki/platform';
 import { TEAM_THEMES } from '@kaki/ui';
@@ -79,10 +78,10 @@ export function TeamSetup({ setup, room, game, start, move, localDevice = 'keybo
   const upperRows = rows([0, 1]), lowerRows = rows([2, 3]);
   const lowerHeader = upperRows + 3;
 
-  const keyboard = localDevice === 'keyboard' && room.players.some(p => p.seat === room.leader && p.connectionId === LOCAL_CONNECTION);
+  const keyboard = localDevice === 'keyboard';
   const leader = room.players.find(p => p.seat === room.leader)?.name ?? 'The leader';
   return <main class="screen team-screen" aria-label="Team setup">
-    <TVSelectionFocus revision={setup.revision} direct={setup.direct}/>
+    <TVSelectionFocus layout revision={setup.revision} direct={setup.direct}/>
     <header><h1>Pick a side</h1><p>{teamHeader(game, count, setup.players.length)}</p></header>
     <section class={`team-field ${count > 2 ? "team-quadrants" : ""}`} aria-label="Teams" style={count > 2 ? { gridTemplateRows: `var(--ka-space-89) repeat(${String(upperRows)}, minmax(var(--ka-space-55), 1fr)) var(--ka-space-89) var(--ka-space-89) repeat(${String(lowerRows)}, minmax(var(--ka-space-55), 1fr))`, '--team-row-gap': `var(--ka-space-${upperRows + lowerRows > 6 ? '5' : '13'})` } : undefined}>
       {count > 2 && <>{TEAM_KEYS.map((key, team) => <section key={key} class="ka-panel team-quadrant" data-empty={team >= count} style={{ "--team-colour": team < count ? `var(--ka-${TEAM_THEMES[key].token})` : "transparent", gridColumn: team % 2 + 1, gridRow: team < 2 ? `1 / ${String(upperRows + 2)}` : `${String(lowerHeader)} / ${String(lowerHeader + lowerRows + 1)}` }}><h2>{team < count ? <><span class="team-swatch"/> {TEAM_LABELS[team]} · {setup.players.filter(p => p.team === team).length}</> : "No fourth team · 3 teams"}</h2></section>)}<div class="ka-panel team-unassigned" style={{ gridRow: upperRows + 2 }}>Unassigned · {setup.players.filter(p => p.team === undefined).length}<span>Everyone has a team</span></div></>}
@@ -96,7 +95,7 @@ export function TeamSetup({ setup, room, game, start, move, localDevice = 'keybo
         <span class="seat-number" style={{ backgroundColor: `var(--ka-seat-${String(p.seat)})` }}>{p.seat}</span><TeamName name={p.name}/>{p.seat === room.leader && <span class="team-leader"><Icon kind="leader"/> Leader</span>}
       </div>)}
     </section>
-    <footer><p role="status">{setup.error ?? (keyboard ? 'Arrows: select / move · Enter: pick / drop / Start · Esc: drop / back' : `Stick: move · ${leader}: D-pad selects player · ○ pick / drop / Start · × back`)}</p><button data-focused={!setup.markerFocus} class="ka-panel ka-pressable picker-primary" onClick={start} disabled={setup.players.length < 2}>Start</button></footer>
+    <footer><p class={keyboard ? 'team-keyboard-hints' : undefined} role="status">{setup.error ?? (keyboard ? 'Arrows: select / move · Enter: pick / drop / Start · Esc: drop / back' : `Stick: move · ${leader}: D-pad selects player · ○ pick / drop / Start · × back`)}</p><button data-focused={!setup.markerFocus} class="ka-panel ka-pressable picker-primary" onClick={start} disabled={setup.players.length < 2}>Start</button></footer>
   </main>;
 }
 /** Text and the stronger border share the same motion timing. */

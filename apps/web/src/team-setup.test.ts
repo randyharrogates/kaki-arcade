@@ -185,3 +185,41 @@ it('PLAT-025 Cross drops before backing out; personal refusals and forced moves 
   menuPress(f, 'p1', 'Escape'); menuPress(f, 'p1', 'Escape'); expect(f.host.teamSetup).toBeNull();
   f.host.stop();
 });
+
+it('PLAT-025 held moves survive concurrent and consecutive revisions but reject previous holds', async () => {
+  const f = await fixture(8); f.host.teamInput('p1', 'teams-toggle'); f.input('start');
+  menuPress(f, 'p1', 'ArrowUp', true);
+  menuPress(f, 'p1', 'Enter');
+  const revision = f.host.teamSetup?.revision, epoch = f.host.teamSetup?.epoch;
+  const target = f.host.teamSetup?.markerFocus;
+  expect(f.host.teamSetup?.holdRevision).toBe(revision);
+  menuPress(f, 'p2', 'ArrowLeft');
+  menuPress(f, 'p1', 'ArrowRight', false, revision, epoch);
+  expect(f.host.teamSetup?.players.find(p => p.id === target)?.team).toBe(1);
+  menuPress(f, 'p1', 'ArrowLeft', false, revision, epoch);
+  expect(f.host.teamSetup?.players.find(p => p.id === target)?.team).toBe(0);
+  menuPress(f, 'p1', 'Enter'); menuPress(f, 'p1', 'Enter');
+  menuPress(f, 'p1', 'ArrowRight', false, revision, epoch);
+  expect(f.host.teamSetup?.players.find(p => p.id === target)?.team).toBe(0);
+  f.host.stop();
+});
+it('PLAT-025 leader focus uses the epoch; strict refusals expire and no-op arrows preserve notices', async () => {
+  const f = await fixture(8); f.host.teamInput('p1', 'teams-toggle'); f.input('start');
+  const revision = f.host.teamSetup?.revision, epoch = f.host.teamSetup?.epoch;
+  menuPress(f, 'p2', 'ArrowLeft');
+  menuPress(f, 'p1', 'ArrowUp', true, revision, epoch);
+  expect(f.host.teamSetup?.markerFocus).toBeTruthy();
+  menuPress(f, 'p1', 'Enter', false, revision, epoch);
+  expect(f.host.teamSetup?.markerHeld).not.toBe(true);
+  const own = () => f.privateMessages.get('p1')?.filter(m => m.t === 'view').at(-1);
+  expect(own()).toMatchObject({view:{notice:'Press again',refused:true}});
+  menuPress(f, 'p1', 'ArrowLeft'); // Own marker is already on the left edge.
+  menuPress(f, 'p2', 'ArrowRight'); // Resend every phone's current notice.
+  expect(own()).toMatchObject({view:{notice:'Press again'}});
+  f.clock.advance(3000);
+  expect(own()).not.toMatchObject({view:{notice:'Press again'}});
+  const focus = f.host.teamSetup?.markerFocus;
+  menuPress(f, 'p1', 'ArrowDown', true, revision, (epoch ?? 0) - 1);
+  expect(f.host.teamSetup?.markerFocus).toBe(focus);
+  f.host.stop();
+});
