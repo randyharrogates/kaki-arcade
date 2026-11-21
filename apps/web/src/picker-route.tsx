@@ -40,6 +40,9 @@ function ReadyGamePicker({ state, room, setup = null, localDevice = 'keyboard' }
   const expanded = state.screen === 'start' || state.screen === 'starting';
   const changing = previous.current.focus !== state.focus ||
     (previous.current.screen === 'start' || previous.current.screen === 'starting') !== expanded;
+  // Capture the painted boxes before Preact changes layout-affecting attributes/content.
+  const painted = useRef<Map<string, DOMRect> | undefined>(undefined);
+  if (changing) painted.current = pickerRects(tiles.current);
   // Freeze outgoing content before Preact updates it; geometry is owned by the layout effect.
   if (changing) for (const [id, tile] of tiles.current) {
     const content = tile.querySelector<HTMLElement>('.game-tile-content:not([data-snapshot])');
@@ -55,8 +58,9 @@ function ReadyGamePicker({ state, room, setup = null, localDevice = 'keyboard' }
   useLayoutEffect(() => {
     const screen = tiles.current.values().next().value?.closest<HTMLElement>('.screen');
     const scale = screen ? screen.getBoundingClientRect().width / screen.offsetWidth : 1;
-    // Read in-flight geometry against its saved destination before cancellation.
-    const visible = pickerRects(tiles.current, scale);
+    // Use the pre-render capture; on mount there is no outgoing layout yet.
+    const visible = painted.current ?? pickerRects(tiles.current);
+    painted.current = undefined;
     for (const [id, clip] of clips.current) { const box = clip.interrupt(); if (box) visible.set(id, box as DOMRect); }
     for (const animation of animations.current) animation.cancel();
     animations.current = [];
