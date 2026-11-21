@@ -94,7 +94,8 @@ export function placeController(layout:Layout,view:PrivateView | null | undefine
   const controls = visibleParts(layout,leader).filter(c => c.kind !== 'tilt' && c.kind !== 'shake');
   const diamond = !privateBlocks(view,leader).length && controls.length === 5 && controls.filter(c => c.kind === 'button' && c.button.startsWith('face')).length === 4;
   const minimum = diamond ? (viewport.width >= PHONE.width ? PHONE.face : PHONE.inPlay.width) : 2*PHONE.inPlay.width;
-  if (!column.fits || !stick || stick.height-statusHeight < minimum) return result;
+  // Preserve the no-row required canvas even when D-328 must scale it.
+  if (!stick || stick.height-statusHeight < minimum) return result;
   const status = { left:stick.left,top:stick.top,width:stick.width,height:statusHeight };
   // Other columns must stay clear of the row as well as the shortened stick.
   const overlaps = (p:{ left:number; top:number; width:number; height:number }) =>

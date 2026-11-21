@@ -71,3 +71,29 @@ it('CTRL-007 only visible motion reserves a row', () => {
   expect(motionStatusHeight(layout,false)).toBe(0);
   expect(motionStatusHeight(layout,true)).toBe(21);
 });
+
+it.each([874,844])('CTRL-007 CTRL-002 short %i × 290 keeps the no-motion scale', width => {
+  const area = { width,height:290 }, viewport = { width,height:358 };
+  const before = placeController(plain,null,area,false,{},viewport);
+  const after = placeController(motion,null,area,false,{},viewport,21);
+  const scale = (p:typeof before) => Math.min(1,area.width/p.required.width,area.height/p.required.height);
+  expect(after.fits).toBe(false);
+  expect(scale(after)).toBeCloseTo(scale(before),3);
+  expect(after.required).toEqual(before.required);
+  const stick = before.parts[0];
+  if (!stick || !after.status) throw Error('Missing stick or status');
+  expect(after.status).toEqual({ left:stick.left,top:stick.top,width:stick.width,height:21 });
+  expect(after.parts[0]).toEqual({ ...stick,top:stick.top+21,height:stick.height-21 });
+  expect(after.parts[0]?.height).toBeGreaterThanOrEqual(110);
+  expect(after.parts.slice(1)).toEqual(before.parts.slice(1));
+  for (const part of after.parts) expect(overlap(part,after.status)).toBe(false);
+});
+it('CTRL-007 retains full-row fallback when the stick cannot spare the row height', () => {
+  const area = { width:874,height:130 }, viewport = { width:874,height:198 };
+  const before = placeController(plain,null,{ ...area,height:area.height-21 },false,{},viewport);
+  const after = placeController(motion,null,area,false,{},viewport,21);
+  expect(after.fits).toBe(false);
+  expect(after.status).toEqual({ left:before.margin,top:0,width:area.width-2*before.margin,height:21 });
+  expect(after.parts).toEqual(before.parts.map(p => ({ ...p,top:p.top+21 })));
+  expect(after.required.height).toBe(before.required.height+21);
+});
