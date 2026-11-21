@@ -48,39 +48,71 @@ describe('TR-020 phone controls', () => {
     expect(realGame.privateView(pick,player.id)).toBeNull();
     expect(realGame.privateView({ ...pick,phase:'play' },'unknown')).toBeNull();
   });
-  it('TR-020 CTRL-007 D-340 shake fits below the kit status row', () => {
-    const layout = tabaoRush.controllerLayout(initial(), player.id);
-    expect(layout.controls).toContainEqual({ kind: 'shake', id: 'wok-toss', button: 'face-right' });
-    expect(checkLayout(layout)).toEqual([]);
-    for (const [width, height] of [[844, 390], [390, 844]] as const) {
-      const statusHeight = 21;
-      const area = { width, height: height - 68 - statusHeight };
-      const placed = placeController(layout, null, area, true, {}, { width, height });
-      expect(placed.fits).toBe(true);
+  it.each([[844, 322], [390, 776], [844, 301], [874, 301], [874, 290]])(
+    'TR-020 CTRL-007 D-341 shake placement at %i × %i', (width, height) => {
+      const layout = tabaoRush.controllerLayout(initial(), player.id);
+      expect(layout.controls).toContainEqual({ kind: 'shake', id: 'wok-toss', button: 'face-right' });
+      expect(checkLayout(layout)).toEqual([]);
+      const area = { width, height }, viewport = { width, height: height + 68 };
+      const placed = placeController(layout, null, area, true, {}, viewport, 21);
+      const plain = { ...layout, controls: layout.controls.filter(c => c.kind !== 'shake') };
+      const before = placeController(plain, null, area, true, {}, viewport);
+      const scale = (p: typeof placed) => Math.min(1, width / p.required.width, height / p.required.height);
+      expect(placed.fits).toBe(height !== 290);
       expect(placed.parts).toHaveLength(5);
-      const boxes = placed.parts.map(p => ({ ...p, top: p.top + statusHeight }));
-      for (const [i, box] of boxes.entries()) {
-        const floor = width >= 844 ? 110 : 89;
+      if (!placed.status) throw Error('Missing status row');
+      const floor = width >= 844 ? 110 : 89;
+      const fullRow = height > 301;
+      const margin = height === 776 ? 13 : height === 290 ? 5 : 8;
+      const stickWidth = height === 776 ? 91 : width - (height === 290 ? 299 : 308);
+      expect(placed.status).toEqual(fullRow
+        ? { left: margin, top: 0, width: width - 2 * margin, height: 21 }
+        : { left: margin, top: margin, width: stickWidth, height: 21 });
+      expect(placed.parts.find(p => p.control.kind === 'stick')).toMatchObject({
+        left: margin, top: margin + 21, width: stickWidth, height: height - 2 * margin - 21,
+      });
+      const size = height === 776 ? 100 : 110;
+      const step = (size + 13) / Math.SQRT2;
+      const left = height === 776 ? 117 : width - (height === 290 ? 289 : 292);
+      const top = height === 776 ? 268 : height === 322 ? 29 : margin;
+      const offsets = { 'face-top': [step, 0], 'face-left': [0, step],
+        'face-right': [2 * step, step], 'face-bottom': [step, 2 * step] };
+      for (const box of placed.parts) {
         expect(box.width).toBeGreaterThanOrEqual(floor);
         expect(box.height).toBeGreaterThanOrEqual(floor);
-        expect(box.left).toBeGreaterThanOrEqual(0);
-        expect(box.top).toBeGreaterThanOrEqual(statusHeight);
-        expect(box.left + box.width).toBeLessThanOrEqual(width);
-        expect(box.top + box.height).toBeLessThanOrEqual(height - 68);
-        for (const other of boxes.slice(i + 1)) {
-          // Face targets are circles; their transparent bounding-box corners may overlap.
-          if (box.control.kind === 'button' && other.control.kind === 'button') {
-            expect(Math.hypot(box.left + box.width / 2 - other.left - other.width / 2,
-              box.top + box.height / 2 - other.top - other.height / 2))
-              .toBeGreaterThanOrEqual((box.width + other.width) / 2);
-          } else {
-            expect(box.left < other.left + other.width && other.left < box.left + box.width &&
-              box.top < other.top + other.height && other.top < box.top + box.height).toBe(false);
-          }
+        if (box.control.kind === 'button') {
+          const offset = offsets[box.control.button as keyof typeof offsets];
+          expect(box.left).toBeCloseTo(left + (offset[0] ?? 0));
+          expect(box.top).toBeCloseTo(top + (offset[1] ?? 0));
+          expect(box.width).toBe(size);
+          expect(box.height).toBe(size);
         }
       }
-    }
-  });
+      const overlaps = (a: typeof placed.status, b: typeof placed.status) =>
+        a.left < b.left + b.width && b.left < a.left + a.width &&
+        a.top < b.top + b.height && b.top < a.top + a.height;
+      for (const [i, box] of placed.parts.entries()) {
+        expect(overlaps(box, placed.status)).toBe(false);
+        for (const other of placed.parts.slice(i + 1)) {
+          if (box.control.kind === 'button' && other.control.kind === 'button') {
+            expect(Math.hypot(box.left - other.left, box.top - other.top))
+              .toBeGreaterThanOrEqual((box.width + other.width) / 2);
+          } else expect(overlaps(box, other)).toBe(false);
+        }
+      }
+      for (const box of [...placed.parts, placed.status]) {
+        expect(box.left).toBeGreaterThanOrEqual(0);
+        expect(box.top).toBeGreaterThanOrEqual(0);
+        expect((1 - scale(placed)) * width / 2 + (box.left + box.width) * scale(placed)).toBeLessThanOrEqual(width);
+        expect((box.top + box.height) * scale(placed)).toBeLessThanOrEqual(height);
+      }
+      if (height === 290) {
+        expect(scale(placed)).toBeCloseTo(scale(before), 10);
+        expect(placed.required).toEqual(before.required);
+        expect(placed.parts.filter(p => p.control.kind === 'button'))
+          .toEqual(before.parts.filter(p => p.control.kind === 'button'));
+      } else expect(scale(placed)).toBe(1);
+    });
   it('each face maps to its rule action; Cross and Triangle use press edges', () => {
     const controls = tabaoRush.controllerLayout(initial(),player.id).controls;
     expect(controls.filter(c => c.kind === 'button').map(c => [c.id,c.button,c.disabled ?? false])).toEqual([
