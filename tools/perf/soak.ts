@@ -50,10 +50,20 @@ export function stuckInput(sample: InputObservation, budgetMs = STUCK_INPUT_MS):
     inputLatency(releasedMs, clearedMs, sample.uncertaintyMs) === null || clearedMs - releasedMs > budgetMs;
 }
 
-/** Match the exact per-phone revision/phase sent by the host, not another phone. */
+/** A later revision supersedes the expected revision for the same phone. */
+export function revisionReached(actual: string | null, expected: number | null | undefined): boolean {
+  return actual !== null && actual.trim() !== '' && expected !== null && expected !== undefined && Number.isFinite(Number(actual)) && Number(actual) >= expected;
+}
+
+export function viewTimingDiagnostics(views: readonly (readonly ViewObservation[])[]) {
+  const inversions = views.flat().flatMap(s => valid(s.sentMs) && s.convergedMs !== null && valid(s.convergedMs) && s.convergedMs < s.sentMs ? [s.sentMs - s.convergedMs] : []);
+  return { inversions: inversions.length, maxInversionMs: Math.max(0, ...inversions) };
+}
+
+/** Raw inversions are counted separately, with the D-388 50 ms cap. */
 export function desynchronised(sample: ViewObservation): boolean {
   return !valid(sample.sentMs) || sample.convergedMs === null || !valid(sample.convergedMs) ||
-    sample.convergedMs < sample.sentMs || sample.convergedMs - sample.sentMs > 1000;
+    sample.convergedMs - sample.sentMs > 1000;
 }
 
 export interface SoakResult {
@@ -104,6 +114,8 @@ export function assessSoak(result: SoakResult): Assessment {
   const failures: string[] = [];
   const { maxInversionMs } = inputLatencyDiagnostics(result.inputs);
   if (maxInversionMs > MAX_INPUT_INVERSION_MS) failures.push(`input timing measurement unreliable: inversion ${String(maxInversionMs)} ms > ${String(MAX_INPUT_INVERSION_MS)} ms`);
+  const viewTiming = viewTimingDiagnostics(result.views);
+  if (viewTiming.maxInversionMs > 50) failures.push(`view timing measurement unreliable: inversion ${String(viewTiming.maxInversionMs)} ms > 50 ms`);
   if (result.crashes.length) failures.push(`${String(result.crashes.length)} crash/error/disconnect events`);
   if (growth === null && result.heap.length >= 2) failures.push('invalid heap series');
   else if (growth !== null && result.warmupComplete !== false && growth >= 0.1) failures.push(`heap growth ${String(growth * 100)}% is not under 10%`);

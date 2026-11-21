@@ -172,7 +172,7 @@ export function createSessionAdapter(o: AdapterOptions) {
           if (event.type === 'clock-resync') { display = { ...display, clockResync: { droppedMs: event.droppedMs, sequence: event.sequence } }; if (runner) o.display(display); }
           if (event.type === 'waiting') { display = { ...display, waiting: { message: event.message, countdown: event.countdown } }; if (runner) o.display(display); }
           if (event.type === 'paused') { display = { ...display, paused: event.paused }; if (runner) o.display(display); }
-          if (event.type === 'error') { setup.failed = true; o.counts?.add('error:host:session'); o.counts?.stop(); }
+          if (event.type === 'error') { soak?.({ kind: 'error', message: `${event.operation} (seed ${String(event.seed)}, step ${String(event.step)})` }); setup.failed = true; o.counts?.add('error:host:session'); o.counts?.stop(); }
           if (event.type === 'results') {
             soak?.({ kind: 'complete', gameId });
             resultsEnded = true;
@@ -259,4 +259,4 @@ declare global {
   var __kakiSoak: ((event: SoakEvent) => void) | undefined;
 }
 
-export type SoakEvent = { kind: 'step'; inputs: Parameters<LoadedGame['step']>[1] } | { kind: 'layout' | 'view'; seat: number; revision: number | null } | { kind: 'complete'; gameId: string } | { kind: 'connection'; connected: boolean };
+export type SoakEvent = { kind: 'error'; message: string } | { kind: 'step'; inputs: Parameters<LoadedGame['step']>[1] } | { kind: 'layout' | 'view'; seat: number; revision: number | null } | { kind: 'complete'; gameId: string } | { kind: 'connection'; connected: boolean };

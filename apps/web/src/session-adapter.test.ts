@@ -384,3 +384,16 @@ it('PERF-030 DEV observer sees consumed frames, per-seat wire views and completi
     expect(hook.mock.calls.some(([event]) => event.kind === 'complete' && event.gameId === 'test')).toBe(true);
   } finally { f.adapter.stop(); globalThis.__kakiSoak = undefined; }
 });
+
+
+it('PERF-030 DEV observer records contained host session errors', async () => {
+  const hook = vi.fn<NonNullable<typeof globalThis.__kakiSoak>>();
+  globalThis.__kakiSoak = hook;
+  const f = fixture();
+  f.game.step = () => { throw Error('simulation failed'); };
+  try {
+    await f.adapter.start('test', f.room);
+    f.frame(17);
+    expect(hook.mock.calls.some(([event]) => event.kind === 'error' && event.message.includes('step') && event.message.includes('seed 7'))).toBe(true);
+  } finally { f.adapter.stop(); globalThis.__kakiSoak = undefined; }
+});

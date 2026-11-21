@@ -335,3 +335,62 @@ complete soak and evidence review.
 
 Requests: rerun the diagnostic to inspect inversion count and maximum in perf.json,
 PERF.md and REPORT.md, then run the full soak when timing remains reliable.
+
+## Round 10 — complete-cycle diagnostics and independent sampling (PERF-030, NFR-REL)
+
+Heap sampling now runs on its own 30-second Node timer through gameplay, Results,
+picker and setup. Samples are serialised with the warm-up reset so an in-flight
+sample cannot pollute the new baseline. The final sample drains that queue first.
+Each evaluate and CDP send has a named five-second bound; timeout errors retain the
+current scenario step. Sampling failures are recorded as errors. Phone heaps use
+`performance.memory` when available and are report-only (`phoneHeaps`); the strict
+10% budget still applies only to the host after warm-up.
+
+Inactive phones are skipped on each input tick. The five-second controller failure
+and ten-second aggregate input guard were removed: Ali Bomb memorisation/turn waits
+and Rabakz reveal are legitimate inactive intervals. At game completion the scenario
+still requires gameplay input from every phone, and reports phones that never had
+an enabled controller during the whole observed play phase. The 15-minute game
+completion guard remains. Host revision maps and timestamps reset before each game;
+phone history accepts a playing revision greater than or equal to the expected
+revision for that seat. View timestamps retain their raw calibrated values. View
+inversions are counted, reported in JSON/PERF.md/REPORT.md, and invalidate the run
+above 50 ms (exactly 50 ms is accepted), following D-388's input policy.
+
+The existing DEV observer now forwards contained host session errors, including
+operation, seed and step. These reach the scenario immediately via an exposed
+binding. Console errors on the host and all phones are crash entries. There are
+no console-error exclusions (`consoleErrorAllowList: []`).
+
+Integrator diagnostic command (not executed here):
+
+```sh
+KAKI_SOAK_MIN=15 KAKI_SOAK_GAMES=all VITEST_MAX_WORKERS=2 PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false pnpm perf -- X-08-soak --phones 8 --build development --host-browser chrome
+```
+
+`all` stops after each game has completed once or the time limit expires. It still
+returns through Results to the picker after each completion. `cycleCompletedGames`
+includes the first, warm-up game; `completedGames` retains its existing post-warm-up
+meaning. Inspect both along with `warmupComplete`, all eight input/view arrays,
+heap cadence and crash entries. A short complete cycle remains diagnostic and
+cannot pass the 30-minute PERF-030 assessment. For acceptance, omit
+`KAKI_SOAK_GAMES` and run the default 30 measured minutes after warm-up. This change
+does not claim that the full cycle or acceptance pass has been observed.
+
+Checks run one at a time with the requested environment: 34 non-DOM perf tests
+(soak.test.ts and browser.test.ts), then 29 session adapter tests
+(session-adapter.test.ts and session-adapter.peek-poker.test.ts); typecheck;
+ESLint on the six changed code/test files. New cases cover the inclusive 61-second
+heap gap and uncovered start/end, revision supersession, raw view inversion counts
+and the 50/51 ms boundary, and contained session error forwarding. Typecheck and
+ESLint findings in the new timeout helper were corrected; both checks passed.
+
+Close-out: implementation ready for independent review. No git commands, browser
+or DOM tests, perf/UAT runs, installs or network used; existing dry6 evidence is
+unchanged. No dependencies, budgets, protocols or shared trackers changed.
+
+Requests: integrator to run and inspect the 15-minute complete-cycle diagnostic,
+then the full default soak on a quiet machine. Runtime proof of Ali Bomb, Rabakz,
+team setup, transitions, warm-up reset and final acceptance remains outstanding.
+
+Final check: design lint passed (734 files scanned).

@@ -1,4 +1,4 @@
-import { phoneInputTimes } from '../../tools/perf/soak.js';
+import { phoneInputTimes, revisionReached } from '../../tools/perf/soak.js';
 import { chooseLevel } from '../slices/T-17-one-level.mjs';
 /** @typedef {import('playwright').Page} Page */
 /** @typedef {{game:string,elapsedMs:number,main:string|null,phase:string|null,cookPickerHidden:boolean|null}} HostChange */
@@ -11,6 +11,13 @@ const scenario = {
   feedbackReason: 'PERF-030 stability soak does not assess visual feedback',
   async afterCapture(h) { await h.shot('soak-host'); if (h.phones[0]) await h.shot('soak-phone', h.phones[0]); },
   async run(h, capture) {
+    /** @template T @param {string} label @param {() => Promise<T>} operation @returns {Promise<T>} */
+    async function bounded(label, operation) {
+      /** @type {ReturnType<typeof setTimeout>|undefined} */
+      let timer;
+      try { return await Promise.race([operation(), /** @type {Promise<never>} */ (new Promise(/** @param {(reason:Error) => void} reject */ (_, reject) => { timer = setTimeout(() => { reject(Error(`Timeout: ${step}: ${label}`)); }, 5000); }))]); }
+      finally { clearTimeout(timer); }
+    }
     const minutes = Number(process.env.KAKI_SOAK_MIN ?? 30);
     if (!Number.isFinite(minutes) || minutes <= 0 || capture.build !== 'development' || h.maxPhones !== 8) throw Error('X-08 requires development, eight phones and positive KAKI_SOAK_MIN');
     const result = { elapsedMs: 0, warmupComplete: false, phones: 8, completedGames: /** @type {string[]} */ ([]), heap: /** @type {import('../../tools/perf/soak.ts').HeapSample[]} */ ([]), crashes: /** @type {string[]} */ ([]), inputs: Array.from({ length: 8 }, () => /** @type {import('../../tools/perf/soak.ts').InputObservation[]} */ ([])), views: Array.from({ length: 8 }, () => /** @type {import('../../tools/perf/soak.ts').ViewObservation[]} */ ([])) };
@@ -29,30 +36,24 @@ const scenario = {
       await h.host.keyboard.press(key);
     }
     async function readTimeline() {
-      const entries = await h.host.evaluate(() => {
+      const entries = await bounded('read host timeline', () => h.host.evaluate(() => {
         /** @type {unknown} */ const stored = Reflect.get(window, '__soakHostTimeline');
         return (/** @type {HostChange[]|undefined} */ (stored))?.splice(0);
-      });
+      }));
       if (Array.isArray(entries)) timeline.push(...entries);
     }
     let seed = 808;
     const random = () => { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed / 4294967296; };
     let began = 0;
     let watching = true;
-    // Keep partial evidence useful even if the harness deadline interrupts a wait.
-    let playDeadline = 0, playInputs = 0, playStep = '', noInputs = false;
     /** @type {ReturnType<typeof setInterval>|undefined} */
     let progress;
-    const hasNoInputs = () => noInputs;
-    await h.host.exposeFunction('__soakPlayStarted', (/** @type {string} */ game) => {
-      playDeadline = performance.now() + 10000;
-      playInputs = result.inputs.flat().length;
-      playStep = `${game}: gameplay`;
-    });
+    const enabledPhones = new Set();
     h.host.setDefaultTimeout(10000);
     h.host.setDefaultNavigationTimeout(30000);
     /** @param {Page} page @param {string} name */
     function watch(page, name) {
+      page.on('console', message => { if (watching && message.type() === 'error') result.crashes.push(`${name}: console error: ${message.text()}`); });
       page.on('crash', () => { if (watching) result.crashes.push(`${name}: renderer crash`); });
       page.on('pageerror', error => { if (watching) result.crashes.push(`${name}: ${error.message}`); });
       page.on('close', () => { if (watching) result.crashes.push(`${name}: closed`); });
@@ -66,7 +67,7 @@ const scenario = {
       await page.exposeFunction('__soakPress', (/** @type {string} */ control) => {
         pressLog.push({ elapsedMs: performance.now() - started, step, phoneIndex: i + 1, control });
       });
-      await page.evaluate(() => {
+      await bounded('install phone observers', () => page.evaluate(() => {
         for (const type of ['pointerdown', 'pointerup', 'pointercancel']) document.addEventListener(type, event => {
           const target = event.target instanceof Element ? event.target : null;
           const control = target?.closest('[data-part]')?.getAttribute('data-part') ?? target?.closest('button')?.textContent ?? 'pointer';
@@ -92,15 +93,21 @@ const scenario = {
           }
           requestAnimationFrame(tick);
         }; requestAnimationFrame(tick);
-      });
+      }));
     }
-    await h.host.evaluate(() => {
+    await h.host.exposeFunction('__soakSessionError', (/** @type {string} */ message) => { result.crashes.push(`host session error: ${message}`); });
+    await bounded('install host DEV observer', () => h.host.evaluate(() => {
       const state = /** @type {State} */ ({ arm: null, layouts: {}, views: {}, layoutTimes: {}, viewTimes: {}, completed: [], disconnected: false, offsetMs: 0 });
       Reflect.set(window, '__soak', state);
       const peers = window.__kakiPerfPeers;
       for (const peer of peers) peer.addEventListener('connectionstatechange', () => { if (['disconnected', 'failed', 'closed'].includes(peer.connectionState)) state.disconnected = true; });
-      Reflect.set(window, '__kakiSoak', /** @param {{kind:'step', inputs:{frames:ReadonlyMap<string,{held:number,axes:readonly number[]}>,actions:readonly {player:string,control:string,value?:string|number}[]}} | {kind:'layout'|'view',seat:number,revision:number|null} | {kind:'complete',gameId:string} | {kind:'connection',connected:boolean}} event */ event => {
+      Reflect.set(window, '__kakiSoak', /** @param {{kind:'step', inputs:{frames:ReadonlyMap<string,{held:number,axes:readonly number[]}>,actions:readonly {player:string,control:string,value?:string|number}[]}} | {kind:'layout'|'view',seat:number,revision:number|null} | {kind:'complete',gameId:string} | {kind:'error',message:string} | {kind:'connection',connected:boolean}} event */ event => {
         const now = performance.timeOrigin + performance.now() + state.offsetMs;
+        if (event.kind === 'error') {
+          /** @type {unknown} */ const binding = Reflect.get(window, '__soakSessionError');
+          const report = /** @type {(message:string) => Promise<void>} */ (binding);
+          void report(event.message); return;
+        }
         if (event.kind === 'layout') { state.layouts[String(event.seat)] = event.revision; state.layoutTimes[String(event.seat)] = now; }
         if (event.kind === 'view') { state.views[String(event.seat)] = event.revision; state.viewTimes[String(event.seat)] = now; }
         if (event.kind === 'complete') state.completed.push(event.gameId);
@@ -111,7 +118,7 @@ const scenario = {
         if (arm.pressedMs !== null && arm.appliedMs === null && (arm.continuous ? held : event.inputs.actions.some(a => a.player === arm.player && a.control === arm.control && a.value === arm.value))) arm.appliedMs = now;
         if (arm.releasedMs !== null && arm.clearedMs === null && frame && !held) arm.clearedMs = now;
       });
-    });
+    }));
     const clocks = /** @type {Record<string,{offsetMs:number,uncertaintyMs:number}>} */ ({});
     Object.assign(result, { clocks, seed: 808 });
     /** @param {Page} page @param {string} name */
@@ -119,25 +126,32 @@ const scenario = {
       let offsetMs = 0, uncertaintyMs = Infinity;
       for (let i = 0; i < 5; i++) {
         const before = performance.timeOrigin + performance.now();
-        const remote = await page.evaluate(() => performance.timeOrigin + performance.now());
+        const remote = await bounded('calibrate clock', () => page.evaluate(() => performance.timeOrigin + performance.now()));
         const after = performance.timeOrigin + performance.now(), uncertainty = (after - before) / 2;
         if (uncertainty < uncertaintyMs) { offsetMs = (before + after) / 2 - remote; uncertaintyMs = uncertainty; }
       }
       clocks[name] = { offsetMs, uncertaintyMs };
       return offsetMs;
     }
-    await h.host.evaluate(offset => { window.__soak.offsetMs = offset; }, await calibrate(h.host, 'host'));
+    await bounded('set host clock', async () => h.host.evaluate(offset => { window.__soak.offsetMs = offset; }, await calibrate(h.host, 'host')));
     const cdp = await h.host.context().newCDPSession(h.host);
-    await cdp.send('Performance.enable');
-    let nextHeap = 0;
+    await bounded('enable heap metrics', () => cdp.send('Performance.enable'));
+    /** @type {ReturnType<typeof setInterval>|undefined} */
+    let heapTimer;
+    let heapPending = Promise.resolve();
+    const phoneHeaps = Array.from({ length: 8 }, () => /** @type {{elapsedMs:number,bytes:number}[]} */ ([]));
+    Object.assign(result, { phoneHeaps });
     async function heap() {
-      await h.host.evaluate(offset => { window.__soak.offsetMs = offset; }, await calibrate(h.host, 'host'));
-      await cdp.send('HeapProfiler.collectGarbage');
-      const metrics = await cdp.send('Performance.getMetrics');
+      await bounded('refresh heap clock', async () => h.host.evaluate(offset => { window.__soak.offsetMs = offset; }, await calibrate(h.host, 'host')));
+      await bounded('collect host garbage', () => cdp.send('HeapProfiler.collectGarbage'));
+      const metrics = await bounded('read host heap', () => cdp.send('Performance.getMetrics'));
       const bytes = metrics.metrics.find(m => m.name === 'JSHeapUsedSize')?.value;
       if (!bytes) throw Error('Missing Chromium JS heap metric');
       result.heap.push({ elapsedMs: performance.now() - (began || started), bytes });
-      nextHeap = performance.now() + 55000;
+      await Promise.all(h.phones.map(async (phone, i) => {
+        const bytes = await bounded('read phone heap', () => phone.evaluate(() => /** @type {{memory?:{usedJSHeapSize:number}}} */ (performance).memory?.usedJSHeapSize ?? null));
+        if (bytes !== null) phoneHeaps[i]?.push({ elapsedMs: performance.now() - (began || started), bytes });
+      }));
     }
     async function startSetup() {
       await h.until(async () => !(await h.host.locator('.setup-mirror-problem').allTextContents()).some(text => text.includes('Loading settings…')), { label: 'settings loaded', timeoutMs: 30000 });
@@ -154,21 +168,16 @@ const scenario = {
     /** @param {string} game */
     async function start(game) {
       await readTimeline();
-      await h.host.evaluate(({ game, origin }) => {
+      await bounded('reset game revisions', () => h.host.evaluate(() => { const s = window.__soak; s.layouts = {}; s.views = {}; s.layoutTimes = {}; s.viewTimes = {}; }));
+      await bounded('install game timeline', () => h.host.evaluate(({ game, origin }) => {
         /** @type {unknown} */ const previousStop = Reflect.get(window, '__soakHostStop');
         (/** @type {(() => void)|undefined} */ (previousStop))?.();
         Reflect.set(window, '__soakHostTimeline', []);
-        let last = '', frame = 0, reportedPlay = false;
+        let last = '', frame = 0;
         const sample = () => {
           const root = document.querySelector('[data-tr-texture-bytes]');
           /** @type {unknown} */ const snapshot = Reflect.get(root ?? {}, '__trView');
           const view = /** @type {{phase?:string}|undefined} */ (snapshot);
-          if (view?.phase === 'play' && !reportedPlay) {
-            reportedPlay = true;
-            /** @type {unknown} */ const binding = Reflect.get(window, '__soakPlayStarted');
-            const report = /** @type {(game:string) => Promise<void>} */ (binding);
-            void report(game);
-          }
           const picker = document.querySelector('.tr-cook-picker');
           const state = { main: document.querySelector('main')?.getAttribute('aria-label') ?? null, phase: view?.phase ?? null, cookPickerHidden: picker ? picker.hasAttribute('hidden') : null };
           const signature = JSON.stringify(state);
@@ -184,9 +193,9 @@ const scenario = {
         observer.observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ['aria-label', 'hidden'] });
         Reflect.set(window, '__soakHostStop', () => { observer.disconnect(); cancelAnimationFrame(frame); });
         tick();
-      }, { game, origin });
+      }, { game, origin }));
       step = `${game}: picker`;
-      for (const phone of h.phones) await phone.evaluate(() => { window.__soakHistory.splice(0); });
+      for (const phone of h.phones) await bounded('clear phone revision history', () => phone.evaluate(() => { window.__soakHistory.splice(0); }));
       if (await h.host.getByRole('main', { name: 'Host lobby', exact: true }).count()) await keyPress('Enter');
       await h.host.getByRole('main', { name: 'Game picker', exact: true }).waitFor();
       for (let i = 0; i < 4 && !await h.host.locator(`[data-game="${game}"][data-focused="true"]`).count(); i++) {
@@ -219,7 +228,7 @@ const scenario = {
           step = `${game}: cook confirmations phone ${String(i + 1)}`;
           const circle = phone.locator('[data-selection-remote="true"] .ka-layout-engine:not(.ka-layout-ghost) [data-part="circle"] button');
           await circle.waitFor({ timeout: 30000 });
-          const acknowledged = () => phone.evaluate(() => document.querySelector('.ka-controller-heading')?.textContent === 'Ready · Cross to release' || !document.querySelector('[data-selection-remote="true"] [data-part="circle"] button'));
+          const acknowledged = () => bounded('cook acknowledgement', () => phone.evaluate(() => document.querySelector('.ka-controller-heading')?.textContent === 'Ready · Cross to release' || !document.querySelector('[data-selection-remote="true"] [data-part="circle"] button')));
           for (let attempt = 0; attempt < 5 && !await acknowledged(); attempt++) {
             // Never send Circle to the game-picker remote after a host transition.
             await h.host.locator('.tr-cook-picker:not([hidden]) .tr-cook-person:not([hidden])')
@@ -231,12 +240,12 @@ const scenario = {
         }
         await h.host.locator('.tr-cook-picker[hidden]').waitFor({ state: 'attached' });
         step = `${game}: tutorial or play`;
-        await h.until(async () => await h.host.evaluate(() => {
+        await h.until(async () => await bounded('read Wok phase', () => h.host.evaluate(() => {
           /** @type {unknown} */
           const snapshot = Reflect.get(document.querySelector('[data-tr-texture-bytes]') ?? {}, '__trView');
           const view = /** @type {{phase?:string}|undefined} */ (snapshot);
           return view?.phase === 'tutorial' || view?.phase === 'play';
-        }), { label: step, timeoutMs: 30000 });
+        })), { label: step, timeoutMs: 30000 });
         if (await h.host.locator('.tr-tutorial:not([hidden])').isVisible()) await leader.getByRole('button', { name: 'Skip tutorial', exact: true }).click();
       }
       step = `${game}: ready for play`;
@@ -255,7 +264,7 @@ const scenario = {
       const buttons = root.locator('[data-part] button:not([aria-disabled="true"]):not(:disabled)').filter({ visible: true });
       const sticks = root.locator('.ka-stick').filter({ visible: true });
       const decline = phone.locator('.ka-motion-parts').getByRole('button', { name: 'Not now', exact: true }).filter({ visible: true }).first();
-      const deadline = performance.now() + 5000;
+      const deadline = performance.now() + 100;
       // Recheck on every probe: a new game or controller remount can prompt again.
       while (performance.now() < deadline) {
         if (await decline.isVisible()) {
@@ -273,17 +282,18 @@ const scenario = {
       }
       const count = await buttons.count();
       const moving = await sticks.count() > 0 && (count === 0 || random() < 0.5);
-      if (await decline.isVisible() || (!count && !moving)) throw Error(`no controller after motion prompt phone ${String(i + 1)}`);
+      if (await decline.isVisible() || (!count && !moving)) return;
+      enabledPhones.add(i);
       const target = moving ? sticks.first() : buttons.nth(Math.floor(random() * count));
-      const detail = await target.evaluate(node => ({ control: node.closest('[data-part]')?.getAttribute('data-part') ?? '', kind: node.closest('[data-kind]')?.getAttribute('data-kind'), id: node.getAttribute('data-control') ?? '' }));
+      const detail = await bounded('describe gameplay target', () => target.evaluate(node => ({ control: node.closest('[data-part]')?.getAttribute('data-part') ?? '', kind: node.closest('[data-kind]')?.getAttribute('data-kind'), id: node.getAttribute('data-control') ?? '' })));
       // Game buttons send continuous frames; options and grid send discrete actions.
       const arm = { player: `seat-${String(i + 1)}`, control: detail.control, value: detail.kind === 'grid' ? Number(detail.id.split(':').at(-1)) : detail.id.slice(detail.control.length + 1), continuous: moving || detail.kind === 'button' || detail.kind === 'dpad', pressedMs: null, appliedMs: null, releasedMs: null, clearedMs: null };
       const offset = await calibrate(phone, `phone-${String(i + 1)}`);
-      await h.host.evaluate(arm => { const state = window.__soak; state.arm = arm; }, arm);
+      await bounded('arm host input', () => h.host.evaluate(arm => { const state = window.__soak; state.arm = arm; }, arm));
       // Trusted input timestamps are copied back without putting timing in the protocol.
-      await phone.evaluate(() => { Reflect.set(window, '__soakTimes', { down: null, up: null }); });
+      await bounded('reset phone timestamps', () => phone.evaluate(() => { Reflect.set(window, '__soakTimes', { down: null, up: null }); }));
       // Arm before pointerdown; host times are epoch timestamps on the same machine.
-      await h.host.evaluate(() => { const s = window.__soak; if (s.arm) s.arm.pressedMs = performance.timeOrigin + performance.now(); });
+      await bounded('mark host press', () => h.host.evaluate(() => { const s = window.__soak; if (s.arm) s.arm.pressedMs = performance.timeOrigin + performance.now(); }));
       const box = await target.boundingBox();
       if (!box) throw Error(`Phone ${String(i + 1)} gameplay target has no bounds`);
       pressLog.push({ elapsedMs: performance.now() - started, step, phoneIndex: i + 1, control: `gameplay: ${detail.control}` });
@@ -296,7 +306,7 @@ const scenario = {
         if (moving) await thumb.move([{ x: box.x + box.width / 2 + (random() < 0.5 ? -34 : 34), y: box.y + box.height / 2 + (random() < 0.5 ? -21 : 21) }], { steps: 1, everyMs: 0 });
         await phone.waitForTimeout(89);
       } finally { try { await thumb.up(); } finally { await thumb.dispose(); } }
-      await h.host.evaluate(() => { const s = window.__soak; if (s.arm) s.arm.releasedMs = performance.timeOrigin + performance.now(); });
+      await bounded('mark host release', () => h.host.evaluate(() => { const s = window.__soak; if (s.arm) s.arm.releasedMs = performance.timeOrigin + performance.now(); }));
       // Bound observation separately from the 250 ms stuck-input budget.
       await h.host.waitForFunction(() => {
         const arm = window.__soak.arm;
@@ -304,24 +314,24 @@ const scenario = {
       }, undefined, { timeout: 1000 }).catch((/** @type {unknown} */ error) => {
         result.crashes.push(`Scenario failed at ${step}: phone ${String(i + 1)} input observation: ${error instanceof Error ? error.message : String(error)}`);
       });
-      const times = await phone.evaluate(() => window.__soakTimes);
-      const observed = await h.host.evaluate(() => window.__soak.arm);
+      const times = await bounded('read phone timestamps', () => phone.evaluate(() => window.__soakTimes));
+      const observed = await bounded('read host acknowledgement', () => h.host.evaluate(() => window.__soak.arm));
       Object.assign(observation, { ...phoneInputTimes(times, offset), hostPressedMs: observed?.pressedMs ?? null, hostReleasedMs: observed?.releasedMs ?? null, appliedMs: observed?.appliedMs ?? null, clearedMs: observed?.clearedMs ?? null });
-      await h.host.evaluate(() => { window.__soak.arm = null; });
+      await bounded('clear host arm', () => h.host.evaluate(() => { window.__soak.arm = null; }));
     }
     async function views() {
-      const expected = await h.host.evaluate(() => { const s = window.__soak; return { layouts: s.layouts, views: s.views, layoutTimes: s.layoutTimes, viewTimes: s.viewTimes }; });
+      const expected = await bounded('read expected revisions', () => h.host.evaluate(() => { const s = window.__soak; return { layouts: s.layouts, views: s.views, layoutTimes: s.layoutTimes, viewTimes: s.viewTimes }; }));
       await Promise.all(h.phones.map(async (phone, i) => {
         const seat = String(i + 1), beganWaiting = performance.now();
         const offset = await calibrate(phone, `phone-${String(i + 1)}`);
         let layoutAt = null, viewAt = null;
         const layoutSent = expected.layoutTimes[seat] ?? NaN, viewSent = expected.viewTimes[seat] ?? NaN;
         while (performance.now() - beganWaiting <= 1000) {
-          const history = await phone.evaluate(() => window.__soakHistory);
-          const layout = history.find(s => s.phase === 'playing' && s.layout === String(expected.layouts[seat]));
-          const view = history.find(s => s.phase === 'playing' && s.view === String(expected.views[seat]));
-          if (layout) layoutAt = Math.max(layoutSent, layout.at + offset);
-          if (view) viewAt = Math.max(viewSent, view.at + offset);
+          const history = await bounded('read phone revision history', () => phone.evaluate(() => window.__soakHistory));
+          const layout = history.find(s => s.phase === 'playing' && revisionReached(s.layout, expected.layouts[seat]));
+          const view = history.find(s => s.phase === 'playing' && revisionReached(s.view, expected.views[seat]));
+          if (layout) layoutAt = layout.at + offset;
+          if (view) viewAt = view.at + offset;
           if (layoutAt !== null && viewAt !== null) break;
           await phone.waitForTimeout(21);
         }
@@ -332,44 +342,45 @@ const scenario = {
     try {
       progress = setInterval(() => {
         result.elapsedMs = performance.now() - (began || started);
-        if (playDeadline && performance.now() >= playDeadline && result.inputs.flat().length === playInputs) {
-          result.crashes.push(`Scenario failed at ${playStep}: no gameplay inputs`);
-          noInputs = true;
-        }
-        if (playDeadline && performance.now() >= playDeadline) playDeadline = 0;
       }, 250);
       await heap();
+      heapTimer = setInterval(() => {
+        heapPending = heapPending.then(heap).catch((/** @type {unknown} */ error) => { result.crashes.push(`Heap sampling: ${String(error)}`); });
+      }, 30000);
       let gameIndex = 0, warmed = false, nextViews = 0;
       result.warmupComplete = false;
+      const allGames = process.env.KAKI_SOAK_GAMES === 'all';
+      const cycled = new Set();
+      Object.assign(result, { cycleCompletedGames: [], consoleErrorAllowList: [] });
       const expired = () => minutes < 30 ? performance.now() - started >= minutes * 60000 : !!began && performance.now() - began >= minutes * 60000;
       const games = ['tabao-rush', 'peek-poker', 'rabakz'];
-      while (!expired()) {
+      while (!expired() && !(allGames && cycled.size === 3)) {
         const game = games[gameIndex++ % games.length];
         if (!game) throw Error('Missing game');
         await start(game);
         step = `${game}: gameplay`;
-        if (game !== 'tabao-rush') {
-          playDeadline = performance.now() + 10000; playInputs = result.inputs.flat().length; playStep = step;
-        }
+        enabledPhones.clear();
         const gameStart = performance.now(), counts = result.inputs.map(samples => samples.length);
         let completed = false;
         while (performance.now() - gameStart < 900000) {
-          if (hasNoInputs()) throw Error('no gameplay inputs');
-          completed = await h.host.evaluate(game => window.__soak.completed.includes(game), game);
+          completed = await bounded('read game completion', () => h.host.evaluate(game => window.__soak.completed.includes(game), game));
           if (completed || expired()) break;
           for (const [i, phone] of h.phones.entries()) await input(phone, i);
-          if (performance.now() >= nextHeap) await heap();
-          if (performance.now() >= nextViews && !await h.host.evaluate(() => window.__soak.completed.length > 0)) { await views(); nextViews = performance.now() + 10000; }
+          if (performance.now() >= nextViews && !await bounded('check completion before views', () => h.host.evaluate(() => window.__soak.completed.length > 0))) { await views(); nextViews = performance.now() + 10000; }
           await h.host.waitForTimeout(100);
         }
-        playDeadline = 0;
         if (!completed && !expired()) throw Error(`Game ${game} did not complete in 15 minutes`);
+        if (completed && enabledPhones.size !== 8) throw Error(`Game ${game}: no controller for whole play phase on phones ${h.phones.map((_, i) => enabledPhones.has(i) ? null : i + 1).filter(i => i !== null).join(', ')}`);
         if (completed && result.inputs.some((samples, i) => samples.length === counts[i])) throw Error(`Game ${game} completed without inputs from every phone`);
+        if (completed) { cycled.add(game); Object.assign(result, { cycleCompletedGames: [...cycled] }); }
         if (completed && warmed) result.completedGames.push(game);
         if (completed && !warmed) {
           warmed = true; result.inputs.forEach(samples => samples.splice(0));
-          began = performance.now(); result.heap.splice(0);
-          await heap(); const baseline = result.heap[0]; if (baseline) baseline.elapsedMs = 0; result.warmupComplete = true;
+          heapPending = heapPending.then(async () => {
+            began = performance.now(); result.heap.splice(0);
+            await heap(); const baseline = result.heap[0]; if (baseline) baseline.elapsedMs = 0; result.warmupComplete = true;
+          });
+          await heapPending;
         }
         if (expired()) break;
         step = `${game}: results`;
@@ -377,7 +388,7 @@ const scenario = {
         await h.host.getByRole('main', { name: 'Results', exact: true }).waitFor();
         await keyPress('Escape');
         await h.host.getByRole('main', { name: 'Game picker', exact: true }).waitFor();
-        await h.host.evaluate(() => { window.__soak.completed = []; });
+        await bounded('clear completion', () => h.host.evaluate(() => { window.__soak.completed = []; }));
       }
     } catch (error) {
       await readTimeline().catch(() => undefined);
@@ -387,16 +398,18 @@ const scenario = {
     }
     finally {
       clearInterval(progress);
+      clearInterval(heapTimer);
+      await heapPending.catch((/** @type {unknown} */ error) => { result.crashes.push(`Pending heap: ${String(error)}`); });
       result.elapsedMs = performance.now() - (began || started);
       await readTimeline().catch(() => undefined);
-      await h.host.evaluate(() => {
+      await bounded('stop host timeline', () => h.host.evaluate(() => {
         /** @type {unknown} */ const stop = Reflect.get(window, '__soakHostStop');
         (/** @type {(() => void)|undefined} */ (stop))?.();
-      }).catch(() => undefined);
-      if (await h.host.evaluate(() => window.__soak.disconnected)) result.crashes.push('Phone transport disconnected');
+      })).catch(() => undefined);
+      await bounded('read transport status', () => h.host.evaluate(() => window.__soak.disconnected)).then(disconnected => { if (disconnected) result.crashes.push('Phone transport disconnected'); }).catch((/** @type {unknown} */ error) => { result.crashes.push(`Final transport check: ${String(error)}`); });
       result.elapsedMs = performance.now() - (began || started);
-      await heap();
-      watching = false; h.browser.off('disconnected', disconnected); await cdp.detach();
+      await heap().catch((/** @type {unknown} */ error) => { result.crashes.push(`Final heap: ${String(error)}`); });
+      watching = false; h.browser.off('disconnected', disconnected); await bounded('detach heap session', () => cdp.detach()).catch((/** @type {unknown} */ error) => { result.crashes.push(`CDP detach: ${String(error)}`); });
     }
   },
 };

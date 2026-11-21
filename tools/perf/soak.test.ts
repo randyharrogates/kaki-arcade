@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { assessSoak, desynchronised, memoryGrowth, stuckInput, inputLatencyDiagnostics, inputLatencyMarkdown, phoneInputTimes } from './soak.js';
+import { assessSoak, desynchronised, memoryGrowth, stuckInput, inputLatencyDiagnostics, inputLatencyMarkdown, phoneInputTimes, revisionReached, viewTimingDiagnostics } from './soak.js';
 import type { SoakResult } from './soak.js';
 
 function complete(): SoakResult {
@@ -39,9 +39,9 @@ describe('PERF-030 stuck inputs and NFR-REL convergence', () => {
     expect(stuckInput({ ...s, appliedMs: 250, clearedMs: 350 })).toBe(false);
     for (const patch of [{ appliedMs: null }, { clearedMs: null }, { appliedMs: 251 }, { clearedMs: 351 }, { appliedMs: -1 }, { clearedMs: NaN }, { releasedMs: -1 }]) expect(stuckInput({ ...s, ...patch })).toBe(true);
   });
-  it('includes one second, rejects missing and backwards convergence', () => {
+  it('includes one second, rejects missing convergence and counts backwards timing separately', () => {
     expect(desynchronised({ sentMs: 100, convergedMs: 1100 })).toBe(false);
-    for (const convergedMs of [null, 1101, 99, NaN, Infinity]) expect(desynchronised({ sentMs: 100, convergedMs })).toBe(true);
+    for (const convergedMs of [null, 1101, NaN, Infinity]) expect(desynchronised({ sentMs: 100, convergedMs })).toBe(true);
   });
   it('fails one bad phone even when seven converge', () => {
     const r = complete();
@@ -119,4 +119,35 @@ it('fails unreliable timing above 50 ms anywhere, independently of stuck inputs 
   expect(diagnostics.applyMs.max).toBe(0);
   expect(inputLatencyMarkdown(diagnostics)).toContain('Inversions: 2; max inversion:');
   expect(stuckInput({ ...sample, releasedMs: 99 })).toBe(true);
+});
+
+
+it('accepts only same-phone numeric revisions at or above the expected revision', () => {
+  expect(revisionReached('12', 12)).toBe(true);
+  expect(revisionReached('13', 12)).toBe(true);
+  for (const actual of ['11', null, '', 'NaN', 'Infinity']) expect(revisionReached(actual, 12)).toBe(false);
+  expect(revisionReached('13', null)).toBe(false);
+});
+
+it('counts raw view inversions and caps timing reliability at 50 ms', () => {
+  const r = complete();
+  r.views[7] = [{ sentMs: 100, convergedMs: 50 }, { sentMs: 100, convergedMs: 99.2 }];
+  expect(viewTimingDiagnostics(r.views)).toEqual({ inversions: 2, maxInversionMs: 50 });
+  expect(desynchronised({ sentMs: 100, convergedMs: 50 })).toBe(false);
+  expect(assessSoak(r).status).toBe('pass');
+  r.views[7].push({ sentMs: 100, convergedMs: 49 });
+  expect(assessSoak(r)).toMatchObject({ status: 'fail', reason: 'view timing measurement unreliable: inversion 51 ms > 50 ms' });
+  expect(viewTimingDiagnostics([])).toEqual({ inversions: 0, maxInversionMs: 0 });
+});
+
+it('includes 61-second heap gaps, rejects larger gaps and uncovered boundaries', () => {
+  const r = complete();
+  r.heap[1] = { elapsedMs: 61000, bytes: 1001 };
+  expect(assessSoak(r).status).toBe('pass');
+  r.heap[1] = { elapsedMs: 61001, bytes: 1001 };
+  expect(assessSoak(r).status).toBe('insufficient samples');
+  r.heap = complete().heap.slice(1);
+  expect(assessSoak(r).status).toBe('insufficient samples');
+  r.heap = complete().heap.slice(0, -1);
+  expect(assessSoak(r).status).toBe('insufficient samples');
 });
