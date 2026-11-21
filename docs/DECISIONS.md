@@ -2396,4 +2396,4 @@ accept either catalogue when no mode is given, init still choosing by Teams; (b)
 prefix; (c) change the UAT script to stop using the override. Chosen (a): smallest, keeps the override useful for every
 arena, and init already compiles by the TV Teams choice (TR-058). Production never passes the override. The host setup
 boundary now logs the rejected loader's error and lets its own follow-up errors surface instead of relabelling them as a
-settings failure. Evidence: `kaki-arcade-wt/C-70/uat/evidence/X-13-wok-kaki-versus/c70-diag` and `c70-fix`.
+settings failure. Evidence: `/tmp/claude-502-c70-evidence/X-13-wok-kaki-versus/ (c70-diag, c70-fix), copied before the worktree was removed.
