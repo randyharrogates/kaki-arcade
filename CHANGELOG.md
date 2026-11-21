@@ -2,6 +2,9 @@
 
 Newest first. One entry per closed slice, naming the requirement IDs.
 
+## 2026-11-22 — C-47 picker presses after a TV reload
+- C-47: after the TV page reloads, or a phone reconnects at results, the leader's Circle reaches the picker again; the phone no longer tags lobby and results presses with the finished game's view number, which the fresh TV dropped (PLAT-020, PLAT-023, NFR-REL).
+
 ## 2026-11-22 — P-14 Ali Bomb TV join chip clear of the heading
 - P-14: Ali Bomb's right column now starts below the TV join chip, so the chip no longer covers "Round 1 of 5"; the faded second chip was a crossfade frame from the corner move, which no longer happens (PP-005, PLAT-002).
 
