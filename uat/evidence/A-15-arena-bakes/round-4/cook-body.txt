@@ -1,0 +1,17 @@
+.....F...
+======================================================================
+FAIL: test_retired_jobs_and_stamp_changes (test_cook_body.CookDecisionJobTests.test_retired_jobs_and_stamp_changes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/randy/projects/personal/web-apps/kaki-arcade-wt/A-15/tools/assets/test_cook_body.py", line 153, in test_retired_jobs_and_stamp_changes
+    self.assertIsNone(p.stale_reason(outputs, stamp, digest), job['id'])
+AssertionError: 'content stamp differs' is not None : level-arena-1-terrazzo
+
+----------------------------------------------------------------------
+Ran 9 tests in 3.136s
+
+FAILED (failures=1)
+tabao-rush-cook-body-0: 20×40, waste 36.0%, 98 bytes, 3200 decoded
+tabao-rush-cook-heads-0: 20×40, waste 36.0%, 98 bytes, 3200 decoded
+PERF-023/024 passed: 2 atlases; manifest 2113 bytes
+q90 cook difference: {'rgbMae': 1.9173932318604996, 'alphaMax': 0}

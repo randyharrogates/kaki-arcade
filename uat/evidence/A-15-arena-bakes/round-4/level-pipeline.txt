@@ -1,0 +1,7 @@
+.....
+----------------------------------------------------------------------
+Ran 5 tests in 3.459s
+
+OK
+tabao-rush-level-zi-char-test-kitchen: 3724/8000000 bytes; 5490560/256000000 decoded
+PERF-023/024 passed: 1 atlases; manifest 2464 bytes

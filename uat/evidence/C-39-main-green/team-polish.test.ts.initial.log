@@ -1,0 +1,59 @@
+
+ RUN  v4.1.12 /Users/randy/projects/personal/web-apps/kaki-arcade-wt/C-39
+
+transforming...
+✓ 67 modules transformed.
+rendering chunks...
+stdout | apps/web/src/team-polish.test.ts > PLAT-025 renders headed halves, refits names and exposes pressed Teams state
+vite v8.3.8 building client environment for production...
+
+stdout | apps/web/src/team-polish.test.ts > PLAT-025 renders headed halves, refits names and exposes pressed Teams state
+✓ built in 44ms
+
+ ❯ apps/web/src/team-polish.test.ts (2 tests | 1 failed) 242ms
+   × PLAT-025 renders headed halves, refits names and exposes pressed Teams state 227ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  apps/web/src/team-polish.test.ts > PLAT-025 renders headed halves, refits names and exposes pressed Teams state
+Error: browserType.launch: Target page, context or browser has been closed
+Browser logs:
+
+<launching> /Users/randy/Library/Caches/ms-playwright/chromium_headless_shell-1248/chrome-headless-shell-mac-arm64/chrome-headless-shell --disable-field-trial-config --disable-background-networking --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-back-forward-cache --disable-breakpad --disable-client-side-phishing-detection --disable-component-extensions-with-background-pages --disable-component-update --no-default-browser-check --disable-default-apps --disable-dev-shm-usage --disable-edgeupdater --disable-extensions --disable-features=AvoidUnnecessaryBeforeUnloadCheckSync,DestroyProfileOnBrowserClose,DialMediaRouteProvider,GlobalMediaControls,HttpsUpgrades,LensOverlay,MediaRouter,PaintHolding,ThirdPartyStoragePartitioning,BlockOriginHeaderModificationOnRedirect,Translate,AutoDeElevate,OptimizationHints,NetworkTimeServiceQuerying,AimEnabled,msForceBrowserSignIn,msEdgeUpdateLaunchServicesPreferredVersion --enable-features=CDPScreenshotNewSurface --allow-pre-commit-input --disable-hang-monitor --disable-ipc-flooding-protection --disable-popup-blocking --disable-prompt-on-repost --disable-renderer-backgrounding --disable-updater-scheduler --force-color-profile=srgb --metrics-recording-only --no-first-run --password-store=basic --use-mock-keychain --no-service-autorun --export-tagged-pdf --disable-search-engine-choice-screen --unsafely-disable-devtools-self-xss-warnings --edge-skip-compat-layer-relaunch --disable-infobars --disable-search-engine-choice-screen --disable-sync --enable-unsafe-swiftshader --headless --hide-scrollbars --mute-audio --blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4 --no-sandbox --user-data-dir=/var/folders/s8/3bp_3qqd6zl1x5v3d1g8nzgr0000gp/T/playwright_chromiumdev_profile-SXQk04 --remote-debugging-pipe --no-startup-window
+<launched> pid=21430
+[pid=21430][err] [1121/154616.642320:ERROR:base/power_monitor/thermal_state_observer_mac.mm:122] ThermalStateObserverMac unable to register to power notifications. Result: 9
+[pid=21430][err] [1121/154616.661464:ERROR:net/dns/dns_config_service_posix.cc:139] DNS config watch failed to start.
+[pid=21430][err] [1121/154616.664268:WARNING:net/dns/dns_config_service_posix.cc:198] Failed to read DnsConfig.
+[pid=21430][err] [1121/154616.669005:FATAL:base/apple/mach_port_rendezvous_mac.cc:159] Check failed: kr == KERN_SUCCESS. bootstrap_check_in org.chromium.Chromium.MachPortRendezvousServer.21430: Permission denied (1100)
+Call log:
+[2m  - <launching> /Users/randy/Library/Caches/ms-playwright/chromium_headless_shell-1248/chrome-headless-shell-mac-arm64/chrome-headless-shell --disable-field-trial-config --disable-background-networking --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-back-forward-cache --disable-breakpad --disable-client-side-phishing-detection --disable-component-extensions-with-background-pages --disable-component-update --no-default-browser-check --disable-default-apps --disable-dev-shm-usage --disable-edgeupdater --disable-extensions --disable-features=AvoidUnnecessaryBeforeUnloadCheckSync,DestroyProfileOnBrowserClose,DialMediaRouteProvider,GlobalMediaControls,HttpsUpgrades,LensOverlay,MediaRouter,PaintHolding,ThirdPartyStoragePartitioning,BlockOriginHeaderModificationOnRedirect,Translate,AutoDeElevate,OptimizationHints,NetworkTimeServiceQuerying,AimEnabled,msForceBrowserSignIn,msEdgeUpdateLaunchServicesPreferredVersion --enable-features=CDPScreenshotNewSurface --allow-pre-commit-input --disable-hang-monitor --disable-ipc-flooding-protection --disable-popup-blocking --disable-prompt-on-repost --disable-renderer-backgrounding --disable-updater-scheduler --force-color-profile=srgb --metrics-recording-only --no-first-run --password-store=basic --use-mock-keychain --no-service-autorun --export-tagged-pdf --disable-search-engine-choice-screen --unsafely-disable-devtools-self-xss-warnings --edge-skip-compat-layer-relaunch --disable-infobars --disable-search-engine-choice-screen --disable-sync --enable-unsafe-swiftshader --headless --hide-scrollbars --mute-audio --blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4 --no-sandbox --user-data-dir=/var/folders/s8/3bp_3qqd6zl1x5v3d1g8nzgr0000gp/T/playwright_chromiumdev_profile-SXQk04 --remote-debugging-pipe --no-startup-window[22m
+[2m  - <launched> pid=21430[22m
+[2m  - [pid=21430][err] [1121/154616.642320:ERROR:base/power_monitor/thermal_state_observer_mac.mm:122] ThermalStateObserverMac unable to register to power notifications. Result: 9[22m
+[2m  - [pid=21430][err] [1121/154616.661464:ERROR:net/dns/dns_config_service_posix.cc:139] DNS config watch failed to start.[22m
+[2m  - [pid=21430][err] [1121/154616.664268:WARNING:net/dns/dns_config_service_posix.cc:198] Failed to read DnsConfig.[22m
+[2m  - [pid=21430][err] [1121/154616.669005:FATAL:base/apple/mach_port_rendezvous_mac.cc:159] Check failed: kr == KERN_SUCCESS. bootstrap_check_in org.chromium.Chromium.MachPortRendezvousServer.21430: Permission denied (1100)[22m
+[2m  - [pid=21430] <gracefully close start>[22m
+[2m  - [pid=21430] <kill>[22m
+[2m  - [pid=21430] <will force kill>[22m
+[2m  - [pid=21430] exception while trying to kill process: Error: kill EPERM[22m
+[2m  - [pid=21430] <process did exit: exitCode=null, signal=SIGTRAP>[22m
+[2m  - [pid=21430] starting temporary directories cleanup[22m
+[2m  - [pid=21430] finished temporary directories cleanup[22m
+[2m  - [pid=21430] <gracefully close end>[22m
+
+ ❯ apps/web/src/team-polish.test.ts:35:34
+     33|     },
+     34|   }] });
+     35|   const browser = await chromium.launch({ headless: true });
+       |                                  ^
+     36|   try {
+     37|     const page = await browser.newPage();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed (2)
+   Start at  15:46:15
+   Duration  799ms (transform 81ms, setup 0ms, import 432ms, tests 242ms, environment 0ms)
+

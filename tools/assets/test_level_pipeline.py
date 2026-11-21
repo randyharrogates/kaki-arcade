@@ -20,8 +20,8 @@ class LevelPipelineTests(unittest.TestCase):
     def test_jobs_hash_only_render_inputs(self):
         source = P.ROOT/'assets/src'
         config = P.load_config(source/'pipeline.json')
-        jobs = [j for j in config['renders'] if j['script']=='levels.py']
-        self.assertEqual(len(jobs), 13)
+        jobs = [j for j in config['renders'] if j['script'] in ('levels.py', 'arena_props.py')]
+        self.assertEqual(len(jobs), 16)
         for job in jobs:
             self.assertEqual(len(job['inputs']), 1)
             before = P.render_job(job, source)[3]
@@ -97,10 +97,11 @@ class LevelPipelineTests(unittest.TestCase):
 
     def test_committed_speckled_floors(self):
         from level_floor import measure_floor, FLOOR_STDDEV_BAND
-        for level in ('kopitiam-first-shift', 'zi-char-test-kitchen'):
-            for look in ('terrazzo', 'golden'):
+        for level in ('kopitiam-first-shift', 'zi-char-test-kitchen', 'arena-1', 'arena-2', 'arena-3'):
+            arena = level.startswith('arena-')
+            for look in (('terrazzo',) if arena else ('terrazzo', 'golden')):
                 path = P.ROOT/'assets/src/tabao-rush/levels'/level/look/'background.png'
                 with self.subTest(level=level, look=look), Image.open(path) as image:
-                    value = measure_floor(image, (800, 450, 1100, 550))
+                    value = measure_floor(image, (400, 400, 700, 500) if arena else (800, 450, 1100, 550))
                     self.assertGreaterEqual(value, FLOOR_STDDEV_BAND[0])
                     self.assertLessEqual(value, FLOOR_STDDEV_BAND[1])

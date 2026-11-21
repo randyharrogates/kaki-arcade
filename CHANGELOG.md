@@ -2,6 +2,13 @@
 
 Newest first. One entry per closed slice, naming the requirement IDs.
 
+## 2026-11-21 — C-39 merged
+- Main's non-DOM suite is green again: eight tests left behind by C-34, C-35, T-13, T-14a and A-15 now describe the decided behaviour (D-352, D-354; table in docs/slices/C-39-main-green.md), and the design-token specimen is regenerated. No assertion removed; team-polish's browser checks moved to a DOM test.
+
+## 2026-11-21 — A-15 merged (D-292, D-331, D-360, D-365)
+- TR-052, TR-058: the three versus arenas are baked in Blender: mirrored kitchens with red and blue trim, a shared centre counter, and each arena's twist prop (pantry shelf, trade hatches, a flat gold-order plaque, steel sabo hatches either side of the centre). Arena rounds load only their own bake, at full or half detail. A failed arena bake can no longer be stamped as fresh.
+- Also merged: C-38, room team edits no longer pause a match that has already started (PLAT-025; D-082).
+
 ## 2026-11-21 — C-34 merged (D-348, D-352, D-355)
 - PLAT-023, PLAT-030, CTRL-001: wherever the choice is on the TV (pause panel with its volumes, game picker and start, settings, results), every phone becomes a menu controller: D-pad (and stick in stick games) moves the TV's focus, Circle chooses, Cross goes back. During pause anyone can drive it; Quit stays the leader's. On the leader's screens other phones show a dimmed controller with "<leader> chooses".
 

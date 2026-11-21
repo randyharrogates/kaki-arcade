@@ -1,0 +1,3 @@
+level-arena-1-terrazzo content stamp differs
+level-arena-2-terrazzo content stamp differs
+level-arena-3-terrazzo content stamp differs

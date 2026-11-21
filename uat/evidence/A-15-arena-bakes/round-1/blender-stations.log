@@ -1,0 +1,13 @@
+........F
+======================================================================
+FAIL: test_twist_props_are_distinct_contained_and_bake_only (test_station_geometry.StationGeometryTests.test_twist_props_are_distinct_contained_and_bake_only)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/randy/projects/personal/web-apps/kaki-arcade-wt/A-15/tools/blender/test_station_geometry.py", line 155, in test_twist_props_are_distinct_contained_and_bake_only
+    self.assertGreaterEqual(part['at'][2]-part['size'][2]/2, .675)
+AssertionError: 0.67 not greater than or equal to 0.675
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.041s
+
+FAILED (failures=1)

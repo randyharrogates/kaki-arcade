@@ -85,6 +85,7 @@ Commands (from the repository root):
 Each render job may set `timeoutSeconds` to a positive integer (default 300). On timeout or
 interruption, the pipeline kills the Blender process group, waits and propagates the failure.
 Timeout and missing-output errors name the job id, its script and the limit.
+Arena bakes (`arena_props.py`) run the D-331 background cleaning in a subprocess, because Blender's Python has no Pillow. That subprocess uses `KAKI_PIPELINE_PYTHON` if set, else `python3` on `PATH`; either must be the interpreter with the pipeline's pinned Pillow and libwebp, or the pipeline's version guard fails the job. A Python error under `blender -P` exits 0 by default; `arena_props.py` exits non-zero on any error so a failed bake is never stamped.
 Cook rendering uses one job per action (`cook-body-idle`, `cook-body-walk`,
 `cook-body-carry-walk`, `cook-body-chop`, `cook-body-stir`, `cook-body-wash`,
 `cook-body-serve`, `cook-body-throw`, `cook-body-extinguish`) plus `cook-head-cap`.
