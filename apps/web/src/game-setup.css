@@ -15,7 +15,11 @@
 .setup-teams-row { display: flex; align-items: center; gap: var(--ka-space-13); }
 .phone-game-setup footer { display: flex; align-items: center; gap: var(--ka-space-13); margin-top: auto; }
 .phone-game-setup footer p { flex: 1; margin: 0; }
-.game-setup-mirror { width: 100%; min-width: 0; grid-template-columns: minmax(0, 1fr); margin: 0; align-content: start; grid-auto-rows: max-content; display: grid; gap: var(--ka-space-8); font-size: var(--ka-type-34); line-height: var(--ka-line-body); }
+/* RZ-004 / D-170: body rows keep their glyphs inside the line box.
+   Larger mirrors fill left then right, with Teams last in reading order. */
+.game-setup-mirror { width: 100%; min-width: 0; grid-template-columns: minmax(0, 1fr); margin: 0; align-content: start; grid-auto-rows: max-content; display: grid; gap: var(--ka-space-5); font-size: var(--ka-type-34); line-height: var(--ka-line-body); }
+.game-setup-mirror:has(> .setup-mirror-row:nth-child(4)) { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(2, max-content); grid-auto-flow: column; column-gap: var(--ka-space-21); }
+.game-setup-mirror:has(> .setup-mirror-row:nth-child(5)) { grid-template-rows: repeat(3, max-content); }
 .setup-mirror-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.618fr); gap: var(--ka-space-21); }
 .game-setup-mirror p { margin: 0; }
 
@@ -52,6 +56,15 @@ fieldset.setup-teams-row { border: 0; padding: 0; margin: 0; min-width: 0; }
 .phone-game-setup footer p, .setup-mirror-problem p { display: flex; align-items: center; gap: var(--ka-space-8); }
 .phone-game-setup footer .icon, .setup-mirror-problem .icon { flex-shrink: 0; }
 /* The content root owns the containing block, across both card columns. */
-.setup-mirror-problem { position: absolute; left: var(--ka-space-34); right: var(--ka-space-34); bottom: calc(var(--ka-space-13) + var(--ka-space-13)); }
+.setup-mirror-problem { line-height: var(--ka-line-body); position: absolute; left: var(--ka-space-34); right: var(--ka-space-34); bottom: calc(var(--ka-space-13) + var(--ka-space-13)); }
 
 .setup-mirror-problem .setup-problem-outgoing { position: absolute; left: 0; right: 0; bottom: 0; }
+
+/* Four settings retain 55px targets; column-major order matches reading order. */
+@media (orientation: landscape) {
+  .phone-game-setup[data-four-rows="true"][data-expanded="false"] { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(2, max-content) max-content 1fr; grid-auto-flow: column; column-gap: var(--ka-space-21); }
+  .phone-game-setup[data-four-rows="true"][data-expanded="false"] .setup-field-row { flex-wrap: wrap; gap: var(--ka-space-5); }
+  .phone-game-setup[data-four-rows="true"][data-expanded="false"] .setup-field-heading { height: var(--ka-space-34); flex-basis: 100%; }
+  .phone-game-setup[data-four-rows="true"][data-expanded="false"] .setup-teams-row { grid-column: 1 / -1; grid-row: 3; }
+  .phone-game-setup[data-four-rows="true"][data-expanded="false"] footer { grid-column: 1 / -1; grid-row: 4; }
+}

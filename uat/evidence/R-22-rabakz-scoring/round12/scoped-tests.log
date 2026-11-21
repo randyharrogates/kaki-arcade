@@ -1,0 +1,33 @@
+
+ RUN  v4.1.12 /Users/randy/projects/personal/web-apps/kaki-arcade-wt/R-22
+
+ ❯ packages/platform/src/game/lone-option.test.ts (12 tests | 1 failed) 43ms
+   × CTRL-002 reduces gaps only for option label overflow, retaining margins 6ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  packages/platform/src/game/lone-option.test.ts > CTRL-002 reduces gaps only for option label overflow, retaining margins
+AssertionError: expected 13 to be 8 // Object.is equality
+
+- Expected
++ Received
+
+- 8
++ 13
+
+ ❯ packages/platform/src/game/lone-option.test.ts:61:27
+     59|     const placement = placeLayout(layout,area,false,{},area);
+     60|     expect(placement.margin).toBe(13);
+     61|     expect(placement.gap).toBe(gap);
+       |                           ^
+     62|     const part = placement.parts[0];
+     63|     expect(part).toBeDefined();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 87 passed (88)
+      Tests  1 failed | 1678 passed | 1 skipped (1680)
+   Start at  15:37:06
+   Duration  135.05s (transform 3.79s, setup 0ms, import 10.83s, tests 245.78s, environment 8ms)
+

@@ -1,0 +1,225 @@
+
+ RUN  v4.1.12 /Users/randy/projects/personal/web-apps/kaki-arcade-wt/R-22
+
+ ❯ games/rabakz/host/results.test.ts (28 tests | 1 failed) 323ms
+   × RZ-032 every results header reserves display-font scroll clearance, not only finals 15ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  games/rabakz/host/results.test.ts > RZ-032 every results header reserves display-font scroll clearance, not only finals
+AssertionError: expected '.rz-viewport { position: relative; ov…' to contain '.rz-results .rz-header > :first-child…'
+
+- Expected
++ Received
+
+- .rz-results .rz-header > :first-child { padding-bottom: var(--ka-space-13); }
++ .rz-viewport { position: relative; overflow: hidden; background: var(--ka-bg); background-image: var(--ka-bg-treatment); background-size: var(--ka-bg-treatment-size); }
++ .rz-artboard { position: absolute; left: 50%; top: 50%; width: var(--ka-tv-width); height: var(--ka-tv-height); transform-origin: center; }
++ .rz-frame { box-sizing: border-box; width: 100%; height: 100%; padding: var(--ka-tv-safe-margin); position: relative; font-family: var(--ka-font-body); font-size: var(--ka-type-34); line-height: var(--ka-line-body); color: var(--ka-ink); background-color: var(--ka-bg); background-image: var(--ka-bg-treatment); background-size: var(--ka-bg-treatment-size); background-position: var(--ka-bg-treatment-position); }
++ .rz-frame * { box-sizing: border-box; min-width: 0; }
++ .rz-header { margin-bottom: var(--ka-space-8); display: flex; align-items: center; justify-content: space-between; gap: var(--ka-space-21); }
++ .rz-question h1 { margin: 0; font-family: var(--ka-font-display); font-weight: var(--ka-weight-regular); line-height: var(--ka-line-display); text-wrap: balance; overflow-wrap: anywhere; }
++ .rz-option { position: relative; overflow: hidden; padding: var(--ka-space-5); display: grid; grid-template-columns: var(--ka-space-55) 1fr; gap: var(--ka-space-13); align-items: center; border-radius: var(--ka-radius-corner); color: var(--ka-panel-ink); background: var(--ka-panel-treatment); row-gap: var(--ka-space-5); grid-template-rows: 1fr var(--rz-marks-height); }
++ .rz-shape { width: var(--ka-space-55); height: var(--ka-space-55); }
++ .rz-option-text { overflow-wrap: anywhere; line-height: var(--ka-line-body); font-weight: var(--ka-weight-bold); }
++ .rz-marks { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: var(--ka-space-13); row-gap: var(--ka-space-8); align-content: center; min-height: var(--rz-marks-height); height: var(--rz-marks-height); overflow: hidden; }
++ .rz-correct { display: inline-block; white-space: nowrap; color: var(--ka-panel-ink); font-weight: var(--ka-weight-bold); }
++ .rz-footer { height: 100%; display: grid; grid-template-rows: var(--ka-space-89) 1fr; gap: var(--ka-space-8); }
++ .rz-outcome { line-height: var(--ka-line-body); font-weight: var(--ka-weight-bold); }
++ .rz-seats { display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: 1fr 1fr; gap: var(--ka-space-13); }
++ .rz-seat { display: grid; grid-template-columns: var(--ka-space-55) 1fr; align-items: center; gap: var(--ka-space-8); row-gap: 0; }
++ .rz-seat-number { display: grid; place-items: center; width: var(--ka-space-55); height: var(--ka-space-55); border-radius: var(--ka-radius-pill); font-family: var(--ka-font-mono); font-weight: var(--ka-weight-bold); line-height: 1; }
++ .rz-seat-name { overflow-wrap: anywhere; line-height: var(--ka-line-body); }
++ .rz-seat-status { line-height: var(--ka-line-body); color: var(--ka-secondary); white-space: normal; grid-column: 1 / -1; }
++ .rz-seat-status > span { display: inline; }
++ .rz-wrong { font-weight: var(--ka-weight-bold); white-space: nowrap; }
++ .rz-choices { display: grid; grid-auto-flow: column; grid-auto-columns: var(--ka-space-55); gap: var(--ka-space-8); font-family: var(--ka-font-mono); line-height: 1; }
++ .rz-frame:not(.rz-results) .rz-header > :first-child { font-family: var(--ka-font-display); font-size: var(--ka-type-34); line-height: var(--ka-line-display); }
++ .rz-question { display: grid; align-items: start; z-index: 3; overflow: hidden; }
++ .rz-seat-row { min-height: 0; display: grid; align-items: center; height: 100%; }
++ .rz-reveal-surface { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; box-shadow: inset 0 0 0 var(--ka-space-5) var(--ka-secondary); }
++ .rz-reveal-surface::before { content: ''; position: absolute; inset: 0; border-radius: inherit; background: var(--ka-panel-ink); opacity: var(--ka-opacity-ghost); }
++ .rz-reveal-surface[data-correct] { box-shadow: none; }
++ .rz-reveal-surface[data-correct]::before { content: none; }
++ .rz-option > :not(.rz-reveal-surface) { position: relative; }
++ .rz-gained { font-weight: var(--ka-weight-bold); }
++ .rz-media { display: grid; place-items: center; max-width: 100%; background: var(--ka-panel-treatment); color: var(--ka-panel-ink); border-radius: var(--ka-radius-corner); z-index: 1; overflow: hidden; }
++ .rz-copy { position: relative; overflow: hidden; max-width: 100%; }
++ .rz-old { position: absolute; inset: 0; pointer-events: none; max-width: 100%; max-height: 100%; overflow: hidden; }
++ .rz-marks > .rz-copy { width: 100%; height: 100%; }
++ .rz-marks .rz-copy > div { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ka-space-13); row-gap: var(--ka-space-8); height: 100%; align-content: center; }
++
++ .rz-question, .rz-media, .rz-player-strip { position: absolute; }
++ .rz-card-box { position: absolute; z-index: 2; overflow: hidden; }
++ .rz-card-box > .rz-option { width: 100%; height: 100%; }
++ .rz-player-strip { overflow: hidden; }
++ .rz-seat-slot > .rz-copy, .rz-seat-slot > .rz-copy > div { height: 100%; }
++ .rz-pulse-ring { position: absolute; inset: 0; opacity: 0; border-radius: inherit; box-shadow: inset 0 0 0 var(--ka-space-8) var(--rz-success-colour); }
++ .rz-block { position: absolute; inset: 0; pointer-events: none; isolation: isolate; }
++ .rz-name-tail { white-space: nowrap; }
++ .rz-winner, .rz-winner > .rz-copy, .rz-winner > .rz-copy > div { display: inline-block; vertical-align: bottom; }
++ @media (prefers-reduced-motion: reduce) { .rz-pulse-ring { display: none; } }
++
++ .rz-winner { margin-left: var(--ka-space-5); }
++ .rz-results-body { position: relative; margin-top: var(--ka-space-5); }
++ .rz-rank, .rz-column-headings { display: grid; grid-template-columns: var(--ka-space-144) var(--ka-space-55) minmax(0, var(--rz-name-fr)) minmax(0, 1fr); align-items: center; column-gap: var(--ka-space-13); padding-inline: var(--ka-space-13); }
++ .rz-rank { position: absolute; border-radius: var(--ka-radius-corner); color: var(--ka-ink); font-size: var(--ka-type-55); line-height: var(--ka-line-body); }
++ .rz-rank[data-leader] { background: var(--ka-panel-treatment); color: var(--ka-panel-ink); box-shadow: inset 0 0 0 var(--rz-edge) var(--ka-panel-edge-colour); }
++ .rz-place { font-family: var(--ka-font-display); font-weight: var(--ka-weight-regular); color: var(--ka-secondary); text-align: right; padding-inline: var(--ka-space-13); padding-block: var(--ka-space-5); }
++ .rz-rank .rz-seat-number { font-size: var(--ka-type-34); }
++ .rz-rank[data-leader] .rz-place { color: var(--ka-panel-ink); }
++ .rz-player-name { display: flex; align-items: center; gap: var(--ka-space-13); }
++ .rz-rank-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
++ .rz-row-team { display: inline-block; flex-shrink: 0; width: var(--ka-space-21); height: var(--ka-space-21); }
++ .rz-score-area { display: grid; grid-template-columns: minmax(0, 1fr) var(--ka-space-233); gap: var(--ka-space-13); align-items: center; text-align: right; }
++ .rz-score-area > :last-child { justify-self: end; }
++ .rz-total, .rz-solo-total { font-family: var(--ka-font-mono); font-variant-numeric: tabular-nums; }
++ .rz-total { white-space: nowrap; }
++ .rz-delta { font-family: var(--ka-font-mono); font-variant-numeric: tabular-nums; font-size: var(--ka-type-34); color: var(--ka-secondary); }
++ .rz-delta[data-chip] { background: var(--ka-chip); color: var(--ka-accent); border-radius: var(--ka-radius-pill); padding: var(--ka-space-8) var(--ka-space-21); }
++ .rz-rank[data-leader] .rz-delta:not([data-chip]) { color: var(--ka-panel-secondary); }
++ .rz-results .rz-header h1 { font-family: var(--ka-font-display); font-size: var(--ka-type-55); line-height: var(--ka-line-display); margin: 0; font-weight: var(--ka-weight-regular); }
++ .rz-results .rz-header { align-items: baseline; margin-bottom: var(--ka-space-21); }
++ .rz-results .rz-header > :last-child { font-size: var(--ka-type-34); color: var(--ka-secondary); line-height: var(--ka-line-display); }
++ .rz-round-label { font-family: var(--ka-font-body); font-size: var(--ka-type-34); color: var(--ka-secondary); }
++ .rz-column-headings { font-size: var(--ka-type-34); color: var(--ka-secondary); line-height: var(--ka-line-body); margin-top: 0; }
++ .rz-team-totals { display: grid; grid-template-columns: var(--ka-golden-columns); gap: var(--ka-space-13); margin-top: var(--ka-space-5); }
++ .rz-team-panel { display: flex; align-items: center; gap: var(--ka-space-13); height: calc(var(--ka-type-55) * var(--ka-line-body)); padding-inline: var(--ka-space-13); background: var(--ka-panel-treatment); color: var(--ka-panel-ink); border-radius: var(--ka-radius-corner); box-shadow: inset 0 0 0 var(--rz-edge) var(--ka-panel-edge-colour); font-size: var(--ka-type-34); line-height: var(--ka-line-display); }
++ .rz-team-panel .rz-delta:not([data-chip]) { line-height: var(--ka-line-body); }
++ .rz-team-panel .rz-total { margin-left: auto; font-size: var(--ka-type-55); line-height: var(--ka-line-body); }
++ .rz-podium { display: flex; align-items: end; gap: var(--rz-column-gap); }
++ .rz-step { flex: 1; display: flex; flex-direction: column; justify-content: end; align-items: center; gap: var(--rz-member-gap); color: var(--ka-ink); }
++ .rz-step-place { order: 2; display: grid; place-items: center; width: 100%; height: var(--rz-step-height); border-radius: var(--ka-radius-corner); background: var(--ka-panel-treatment); color: var(--ka-panel-ink); box-shadow: inset 0 0 0 var(--rz-edge) var(--ka-panel-edge-colour); font-family: var(--ka-font-display); padding-block: var(--ka-space-5); flex-shrink: 0; font-size: var(--rz-step-type); font-weight: var(--ka-weight-regular); line-height: var(--ka-line-body); }
++ .rz-step-members { width: 100%; display: grid; grid-template-columns: 1fr; gap: var(--rz-member-gap); }
++ .rz-podium-name { display: flex; justify-content: center; align-items: center; gap: var(--ka-space-13); }
++ .rz-podium-player { display: grid; text-align: center; line-height: var(--ka-line-display); justify-items: center; }
++ .rz-solo { height: 100%; display: grid; grid-template-columns: minmax(0, 1fr); place-content: center normal; justify-items: center; text-align: center; gap: var(--ka-space-34); font-size: var(--ka-type-55); }
++ .rz-solo-total { font-size: var(--ka-type-34); }
++
++ .rz-solo > strong { max-width: 100%; overflow-wrap: anywhere; line-height: var(--ka-line-body); }
++ .rz-solo-total { padding-block: var(--ka-space-5); display: block; max-width: 100%; line-height: var(--ka-line-body); overflow-wrap: anywhere; }
++
++ .rz-rank[data-compact] { font-size: var(--ka-type-34); }
++ .rz-no-team { color: var(--ka-secondary); font-size: var(--ka-type-34); white-space: nowrap; flex-shrink: 0; }
++ .rz-podium-name { width: 100%; max-width: 100%; line-height: var(--rz-podium-line); }
++ .rz-podium-name > .rz-rank-name { flex: 0 1 auto; }
++
++ .rz-podium-name > .rz-seat-number { flex-shrink: 0; }
++
++ .rz-podium-player .rz-total { font-size: var(--ka-type-34); line-height: var(--rz-podium-line); }
++
++ /* Font content headroom stays within the fixed ranked-row height. */
++ .rz-rank .rz-total, .rz-rank .rz-delta { padding-block: var(--ka-space-5); }
++
++ .rz-rank[data-leader] .rz-no-team { color: var(--ka-panel-secondary); }
++ .rz-podium-name .rz-seat-number { font-size: var(--ka-type-34); }
++ .rz-group-label { display: flex; align-items: center; gap: var(--ka-space-13); font-size: var(--ka-type-34); line-height: var(--ka-line-body); color: var(--ka-secondary); }
++
++ .rz-rank[data-compact] .rz-delta[data-chip] { padding-block: var(--ka-space-5); }
++
++ /* Keep both font edges inside the prompt swap mask and its measured box. */
++ .rz-question h1 > .rz-copy > div { padding-top: var(--rz-prompt-headroom); padding-bottom: var(--rz-prompt-descenders); }
++
++ /* The 55px line plus 13px bottom clearance and 8px gap retain the
++    original 55 + 21px header-to-prompt budget without negative margins. */
++ .rz-header > :first-child .rz-copy > div { padding-top: 0; padding-bottom: var(--ka-space-13); }
++ .rz-question h1 > .rz-copy > div { padding-inline: var(--ka-space-5); }
++
++ /* Centre category ink on the heading line, above its descender clearance. */
++ .rz-header > :last-child .rz-copy > div { padding-bottom: var(--ka-space-13); }
++
++ .rz-solo-best { display: block; font-size: var(--ka-type-34); line-height: var(--ka-line-body); }
++
++ .rz-header-detail { line-height: var(--ka-line-display); display: flex; align-items: baseline; gap: var(--ka-space-8); }
++ .rz-play-best { font-size: var(--ka-type-34); white-space: nowrap; }
++
++ .rz-team-chip { display: inline-flex; align-items: center; justify-content: center; flex: none; vertical-align: middle; white-space: nowrap; height: var(--ka-space-55); padding-inline: var(--ka-space-13); border-radius: var(--ka-radius-pill); color: var(--ka-seat-numeral); font-size: var(--ka-type-34); font-weight: var(--ka-weight-bold); line-height: var(--ka-line-display); }
++ .rz-team-outcome { display: flex; align-items: center; gap: var(--ka-space-8); }
++ .rz-answered-teams { display: grid; grid-template-columns: 1fr 1fr; gap: var(--ka-space-21); min-height: 0; }
++ .rz-answered-team { min-width: 0; }
++ .rz-answered-team > header { display: flex; align-items: center; gap: var(--ka-space-13); height: var(--ka-space-55); margin-bottom: var(--ka-space-5); }
++ .rz-team-members { position: relative; display: grid; grid-auto-flow: column; grid-template-rows: repeat(4, var(--ka-space-55)); grid-template-columns: minmax(0, 1fr); gap: var(--ka-space-5); }
++ .rz-answered-team[data-columns="2"] .rz-team-members { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--ka-space-13); }
++ .rz-team-player .rz-seat-number { flex: none; }
++
++ .rz-team-player { display: flex; align-items: center; gap: var(--ka-space-8); min-width: 0; }
++ .rz-team-player-name { flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--ka-type-34); line-height: var(--ka-line-body); }
++ .rz-team-player-status { flex: 0 0 var(--ka-space-144); margin-left: auto; font-size: var(--ka-type-34); color: var(--ka-secondary); white-space: nowrap; line-height: var(--ka-line-display); }
++ .rz-team-status-mark { margin-right: var(--ka-space-8); }
++
++ .rz-footer[data-teams] { grid-template-rows: 1fr; }
++
++ .rz-footer[data-team-reveal] { grid-template-rows: var(--rz-outcome-height) 1fr; }
++ .rz-footer[data-team-reveal] .rz-outcome { line-height: var(--rz-outcome-line); white-space: nowrap; }
++
++ /* R-20 — final team places and complete shared podium steps. */
++ [data-team-podium] .rz-step { min-width: 0; }
++ [data-team-podium] .rz-step-members { grid-template-columns: minmax(0, 1fr); gap: 0; }
++ [data-team-podium] .rz-step-members[data-columns="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--ka-space-21); }
++ [data-team-podium] [data-final-member] { display: grid; grid-template-columns: var(--ka-space-55) minmax(0, 1fr) max-content; align-items: center; gap: var(--ka-space-13); height: var(--ka-space-55); font-size: var(--ka-type-34); line-height: var(--ka-line-body); text-align: left; justify-items: stretch; }
++ [data-team-podium] [data-final-member] .rz-rank-name { padding-block: var(--ka-space-5); }
++ [data-team-podium] [data-final-member] .rz-total { padding-block: var(--ka-space-5); line-height: var(--ka-line-body); }
++ [data-final-team] { min-width: 0; }
++ [data-final-team-title] { height: var(--ka-space-55); display: flex; align-items: center; justify-content: center; gap: var(--ka-space-13); color: var(--ka-ink); font-size: var(--ka-type-34); font-weight: var(--ka-team-text-weight); line-height: var(--ka-line-body); }
++ [data-final-team-total] { height: var(--ka-space-55); display: flex; align-items: center; justify-content: center; white-space: pre; margin-bottom: var(--ka-space-13); font-size: var(--ka-type-34); line-height: var(--ka-line-body); }
++ [data-final-unassigned] { display: flex; align-items: center; gap: var(--ka-space-13); font-size: var(--ka-type-34); line-height: var(--ka-line-body); }
++ [data-final-unassigned] [data-final-member] { flex: 1; }
++
++ /* The display face scroll box extends below its 55px line even when ink fits.
++    Reserve the same phi clearance for scoreboards, solo finals and podiums. */
++ .rz-results .rz-frame:not(.rz-results) .rz-header > :first-child { padding-bottom: var(--ka-space-13); }
++ /* Finals have no gained-points column. Keep the total in its own bounded cell. */
++ [data-team-podium] .rz-rank .rz-score-area { grid-template-columns: minmax(0, 1fr); }
++
++ .rz-final { display: grid; place-items: center; }
++ .rz-final-panel { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--ka-space-55); padding: var(--ka-space-55); border-radius: var(--ka-radius-corner); background: var(--ka-panel-treatment); color: var(--ka-panel-ink); text-align: center; }
++ .rz-final-panel h1 { margin: 0; font: var(--ka-weight-regular) var(--ka-type-144) / var(--ka-line-display) var(--ka-font-display); }
++ .rz-final-panel p { margin: 0; font-size: var(--ka-type-55); }
++ .rz-double-badge { font-size: var(--ka-type-144); font-family: var(--ka-font-mono); }
++ .rz-double-chip { font-size: var(--ka-type-34); padding: var(--ka-space-5) var(--ka-space-13); border-radius: var(--ka-radius-pill); background: var(--ka-chip); color: var(--ka-chip-ink); white-space: nowrap; }
++
++ .rz-media { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; gap: var(--ka-space-5); padding: var(--ka-space-8); box-sizing: border-box; }
++ .rz-media img { width: 100%; height: 100%; min-height: 0; object-fit: contain; }
++ .rz-photo-credit { font-size: var(--ka-type-21); white-space: nowrap; max-width: 100%; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
++
++ /* Reserve the attribution row before reveal so the photograph never resizes. */
++ .rz-photo-credit-row { justify-self: stretch; height: var(--ka-space-34); min-height: var(--ka-space-34); min-width: 0; overflow: hidden; }
++ .rz-photo-credit { line-height: var(--ka-space-34); animation: rz-credit-enter var(--rz-credit-duration, var(--ka-duration-fast)) var(--ka-ease-out); }
++ @keyframes rz-credit-enter { from { opacity: 0; } to { opacity: 1; } }
++ .rz-photo-credit[data-reduced] { animation: none; }
++ @media (prefers-reduced-motion: reduce) { .rz-photo-credit { animation: none; } }
++
++ /* RZ-012, D-315: golden-ratio footer, full names at one token size. */
++ .rz-team-bar { flex: 0 0 var(--ka-space-5); align-self: stretch; }
++ .rz-footer[data-teams] .rz-answered-team > header strong,
++ .rz-footer[data-team-reveal] .rz-outcome { font-size: var(--ka-type-34); }
++ .rz-team-status-accessible { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
++ .rz-results-outgoing[data-destination="over"] .rz-footer[data-team-reveal] .rz-answered-team > header { display: none; }
++
++ .rz-worth-chip { padding-inline: var(--ka-space-8); border-radius: var(--ka-radius-pill); background: var(--ka-chip); white-space: nowrap; }
++ .rz-timer { line-height: 1; display: flex; align-items: center; gap: var(--ka-space-8); height: var(--ka-space-34); font-size: var(--ka-type-34); }
++ .rz-timer-track { flex: 1; height: var(--ka-space-5); background: var(--ka-chip); }
++ .rz-timer-track > div { height: 100%; background: var(--ka-accent); transform-origin: left; }
++ .rz-timer > span { min-width: var(--ka-space-21); }
++
++ .rz-header-detail .rz-double-chip, .rz-header-detail .rz-play-best { font-size: inherit; }
++
++ .rz-clock { position: absolute; }
++
+
+ ❯ games/rabakz/host/results.test.ts:375:15
+    373| it('RZ-032 every results header reserves display-font scroll clearance…
+    374|   const css = readFileSync('games/rabakz/host/screen.css', 'utf8');
+    375|   expect(css).toContain('.rz-results .rz-header > :first-child { paddi…
+       |               ^
+    376|   expect(css).not.toContain('.rz-results[data-final] .rz-header > :fir…
+    377|   // Round-3 Chromium: 65px scroll content in the unpadded 55px line.
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 27 passed (28)
+   Start at  14:44:26
+   Duration  1.40s (transform 764ms, setup 0ms, import 919ms, tests 323ms, environment 0ms)
+

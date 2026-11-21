@@ -1,0 +1,14 @@
+R-22 round 10 / review 6 — RZ-004; D-351
+All commands used VITEST_MAX_WORKERS=2 PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false.
+Sequential commands and observed exit status:
+0 pnpm exec vitest run packages/platform/src/session/timer.test.ts — timer.txt (5 passed)
+0 pnpm exec vitest run apps/web/src/session-adapter.test.ts — adapter.txt (26 passed)
+0 pnpm exec vitest run games/rabakz/host/screen.test.ts — screen.txt (126 passed)
+0 pnpm exec tsc -b tsconfig.build.json — typecheck.txt (no output)
+0 pnpm exec eslint packages/platform/src/session/index.ts packages/platform/src/session/timer.test.ts apps/web/src/session-adapter.ts games/rabakz/host/Screen.tsx games/rabakz/host/screen.test.ts --max-warnings 0 — eslint.txt (no output)
+0 pnpm run lint:design — design-lint.txt
+No DOM/browser tests, git commands or commits run.
+Code-read limitation: deleting only the mount/question-change sequence assignment
+cannot be distinguished by requested readings: the zero-count cap plus unconditional
+sequence recording in applyClockCorrection has identical observable behaviour.
+See slice note for detailed case reasoning. DOM fixture was written but not run.

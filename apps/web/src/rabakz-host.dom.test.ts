@@ -73,7 +73,8 @@ it.each([false, true])('RZ-009 host card, paired transitions and header fit (red
           } finally { olds.forEach(o => { o.setAttribute('inert', ''); delete o.dataset.outgoing; }); }
         } finally { layers.forEach((layer, i) => { layer.style.pointerEvents = previous[i] ?? ''; }); }
         for (const animation of blocks) animation.play();
-        await Promise.all(document.getAnimations().map(a => a.finished.catch(() => undefined)));
+        await Promise.all(document.getAnimations().filter(a => !(a.effect instanceof KeyframeEffect &&
+          a.effect.target instanceof Element && a.effect.target.hasAttribute('data-question-timer-bar'))).map(a => a.finished.catch(() => undefined)));
         return { keyframes, oldOpacity, isolated, titleOnTop, podiumOnTop };
       }, phase);
       expect(frames.podiumOnTop, `${phase} podium steps and names paint above the outgoing screen`).toBe(true);
@@ -89,7 +90,8 @@ it.each([false, true])('RZ-009 host card, paired transitions and header fit (red
       await page.setViewportSize({ width, height });
       for (const [length, line] of [[10, 'The last question scores double'], [30, 'The last 3 questions score double'], [50, 'The last 5 questions score double']] as const) {
         await page.evaluate(length => { const draw = Reflect.get(window, 'draw') as (length: number, phase: string, final: boolean) => void; draw(length, 'final', true); }, length);
-        await page.evaluate(async () => { await Promise.all(document.getAnimations().map(a => a.finished.catch(() => undefined))); });
+        await page.evaluate(async () => { await Promise.all(document.getAnimations().filter(a => !(a.effect instanceof KeyframeEffect &&
+          a.effect.target instanceof Element && a.effect.target.hasAttribute('data-question-timer-bar'))).map(a => a.finished.catch(() => undefined))); });
         const panel = page.locator('.rz-final-panel');
         expect(await panel.innerText()).toContain(line);
         expect(await panel.evaluate(element => {
@@ -100,7 +102,8 @@ it.each([false, true])('RZ-009 host card, paired transitions and header fit (red
       }
       for (const final of [true, false]) {
         await page.evaluate(final => { const draw = Reflect.get(window, 'draw') as (length: number, phase: string, final: boolean) => void; draw(10, 'question', final); }, final);
-        await page.evaluate(async () => { await Promise.all(document.getAnimations().map(a => a.finished.catch(() => undefined))); });
+        await page.evaluate(async () => { await Promise.all(document.getAnimations().filter(a => !(a.effect instanceof KeyframeEffect &&
+          a.effect.target instanceof Element && a.effect.target.hasAttribute('data-question-timer-bar'))).map(a => a.finished.catch(() => undefined))); });
         expect(await page.locator('.rz-double-chip').count()).toBe(final ? 1 : 0);
         if (final) expect(await page.locator('.rz-header').evaluate(header => {
           const box = header.getBoundingClientRect();

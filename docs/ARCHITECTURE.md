@@ -56,6 +56,10 @@ docs/
 
 - Controller placement dependency: controller-kit imports the pure `@kaki/platform/{layout,phone-placement,phone-placement-types,private-placement}` exports; conformance imports those same modules.
 - Motion status row (K-06b, D-341): a layout with a visible tilt or shake part reserves a 21 px status row, and `placeController` places it (it takes the row height as an input and returns the row's box with the part boxes). Where the controls fit with a full-width row it spans the area; otherwise it takes height only from the stick's column, so no control goes below its floor because of it. Conformance checks motion layouts without a private view with `checkPrivatePhoneFit` (the same `placeController` call the phone makes, D-306), not the board-4 packer, and names the motion row in its failure text. They depend on the phone contract and the pure UI line-height token, never the renderer or DOM.
+- **Timers and settings (R-22; RZ-004, D-351, D-364, D-367).** Every Start goes through `prepareMatch`, which fills missing fields from schema defaults and drops unknown keys by design (D-364 as amended by D-367, DATA-002). No production saved-settings reader exists today: live leader and restarted-round settings are already complete and checked. Present invalid values are rejected; live leader input remains strictly validated before Start.
+  **Read-only timer control (RZ-004, D-351).** A `timer` control has `id`, whole-number `totalMs > 0`, whole-number `remainingMs` in `[0, totalMs]`, and optional boolean `paused` (default false). It never emits input. The controller kit draws a local linear countdown from each received snapshot; while paused it freezes at that snapshot. Digits and reduced-motion bar steps update on whole remaining-second boundaries using timeouts re-phased on every snapshot. A full-width 21 px row with 5 px separation is reserved above controller/private content by placement and conformance packing; it is not an information column. Timer digits use the 21 px phone step with a one-em line height.
+  The runner sends again whenever that phone’s layout content differs, **except that a timer’s decreasing `remainingMs` alone does not trigger a send**. It compares timer identity, total duration and paused state. New question revisions, other control changes, reconnects, and pause/resume refresh the authoritative remaining time. Both layout caches are cleared for every connected seat on pause and resume; the wire revision advances for each resend.
+  Rabakz’s TV clock is a leaf with a local linear animation per question, resynchronised on pause/resume. Public question-clock fields contain total steps and a transient pause offset/flag rather than a changing per-step remaining count. Resume restores pure rule state; the leaf retains the last authoritative offset. Whole-second timeouts drive digits and reduced-motion steps. Its 34 px row is included in question fit, and the question frame renders only on display events.
 
 ## 3. The game interface (PLAT-030 to PLAT-033)
 
@@ -211,21 +215,45 @@ Rules:
   revisions, taps, joins and leaves across a whole match, phone size limits, a source scan for
   impurity). The types are a contract: changed only by the integrator (`PLAN.md` §2).
 
-### Text strip with four-option controls (CTRL-003; D-203)
+### Text strip with four-option controls (CTRL-002, CTRL-003; D-203 amended)
 
 When the visible controls consist solely of one four-option grid and optionally one
 single option without a face glyph, text-only private blocks prefer a horizontal
-55 px strip above the grid. Placement uses 13 px outer margins and strip separation,
-8 px internal gaps, and reserves the action's measured width plus 34 px beside the
-grid (5 px at the unused edge without an action). Each private block must fit its
-share of the strip. Every placed box must remain inside the phone area and be
-disjoint from every other box before this candidate can report a fit. Other control
-combinations retain side-panel packing; the strip never relocates a subset of them.
-The renderer uses these same placed boxes to cap option type size. Option wrapping
-metrics follow D-204. Each options or interactive-grid group shares its smallest
-measured step (D-205), with one frame-deduplicated, batched measurement pass per
-group on placement, font, viewport, group-size and shell-theme changes. Separate
-controls keep their own step; 21 px bold applies only to coloured targets (D-206).
+55 px strip above the grid. The first candidate uses 13 px outer margins and strip
+separation, 8 px internal gaps, and the action's measured width plus 34 px beside
+the grid (5 px at the unused edge without an action). Compact candidates use 8 px
+outer margins, 5 px internal gaps and strip separation, and 13 px beside the action.
+A further landscape-only compact candidate uses 5 px outer margins, retaining the 55 px strip and
+34 px title at 844 × 390 with 110.5 px answer rows. Landscape can finally use a
+34 px compact strip with 8 px outer margins and 5 px gaps; its title has no vertical padding so it can retain the 21 px type step.
+Other title pills retain 5 px vertical and 21 px horizontal padding. Locked-status
+titles stay at least 21 px on the tested phones, with 34 px at the reference size.
+
+Portrait four-option placement stacks the private panel, answers and optional
+single action, using 13 px margins and 8 px gaps. It selects a panel height from
+55, 89, 144 and 233 px, preferring one that retains the 34 px title. This branch
+also applies without a timer. Other control combinations retain side-panel packing;
+the strip never relocates a subset of controls.
+
+Every candidate must fit its text, remain within the available area and keep all
+boxes disjoint. `controlContentFits` checks actual option-column geometry and label
+fit for every game: all option targets are at least 89 × 68 px; landscape options
+with face glyphs also meet `faceFloor(viewport)` in both dimensions at every width
+(scaled below 844 px, never below 89 px). The face floor is not applied in portrait.
+The renderer uses these same boxes to cap option type size. Option wrapping follows
+D-204; each options or interactive-grid group shares its smallest measured step
+(D-205), with one frame-deduplicated batched measurement pass per group on placement,
+font, viewport, group-size and shell-theme changes. Separate controls keep their own
+step; 21 px bold applies only to coloured targets (D-206).
+
+A visible read-only timer reserves a full-width 21 px row plus 5 px separation above
+the private/controller content. Phone timer digits use 21 px at a one-em line height.
+The kit animates locally from authoritative remaining milliseconds and freezes while
+paused. Decreasing remaining time alone does not resend a layout; increasing time,
+changed duration, pause state or revision does. A restarted timer changes the layout
+revision, and that revision is a timer-effect dependency even when its values match.
+Pause/resume invalidates both layout caches for every connected seat. Dropped time accumulates to 100 ms and immediately emits a TV-only, game-neutral clock-resync carrying dropped milliseconds and a sequence number, without an event throttle. Phone layout resends alone are throttled to once per second and target only seats whose sent layout contains a timer. The adapter delivers corrections independently of the public view key and clears them when that key changes; the TV leaf keeps question identity and subtracts dropped milliseconds from its local offset once per sequence, capped at wall time counted since the question's start or the last resume; a correction arriving with a question change or mount is recorded but not applied. Drops reaching the threshold during reveal are delivered before the next question mounts; sub-100 ms remainders are bounded by the counted-time cap. Resume discards pending dropped time and phone resends. Shown time is clamped to the question total. Local
+animations and whole-second digit/reduced-motion updates resume from the correction.
 
 ### Pre-round selection modules (TR-054; D-354)
 

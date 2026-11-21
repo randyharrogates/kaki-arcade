@@ -10,6 +10,7 @@ export type LayoutPart = Base & (
   | { readonly kind: 'options'; readonly options: readonly (Item & { readonly id: string; readonly label: string })[]; readonly size?: 'large' }
   | { readonly kind: 'grid'; readonly rows: number; readonly cols: number; readonly cells: readonly Item[] }
   | { readonly kind: 'cards'; readonly cards: readonly (Item & { readonly id: string; readonly label: string })[]; readonly tappable?: boolean }
+  | { readonly kind: 'timer'; readonly totalMs: number; readonly remainingMs: number; readonly paused?: boolean }
   | { readonly kind: 'text'; readonly text: string; readonly tone?: 'title' | 'body' | 'note' }
 );
 export interface Layout { readonly revision: number; readonly controls: readonly LayoutPart[] }

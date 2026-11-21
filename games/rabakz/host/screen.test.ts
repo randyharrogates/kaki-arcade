@@ -1,6 +1,6 @@
 import { isValidElement, toChildArray } from 'preact';
 import type { ComponentChildren } from 'preact';
-import { QuestionFrame, inlineStyle, revealTransition, animateBlockWipe, needsBlockWipe, blockMasks, layoutIdentity, successFrames, loadScreenFonts } from './Screen';
+import { applyClockCorrection, QuestionFrame, inlineStyle, revealTransition, animateBlockWipe, needsBlockWipe, blockMasks, layoutIdentity, successFrames, loadScreenFonts } from './Screen';
 import * as ts from 'typescript';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
@@ -21,7 +21,7 @@ describe('R-03 public screen model', () => {
     expect(m.heading).toBe(name.startsWith('reveal-teams') ? 'Question 10 of 10' : (name === 'next-question' || name === 'perf-next-question') ? 'Question 2 of 10' : 'Question 1 of 10');
     expect(m.options.map(o => o.shape)).toEqual(['cross', 'circle', 'square', 'triangle']);
     expect(m.options).toHaveLength(4);
-    expect(JSON.stringify(m)).not.toMatch(/timer|countdown|time left|progress|elapsed|fastest|seconds/iu);
+    expect(JSON.stringify(m)).not.toMatch(/firstCorrect|firstWorth|elapsed|fastest/iu);
     expect(m.players).toHaveLength(name === 'one-player' ? 1 : ['departed-winner', 'departed-during-reveal'].includes(name) ? 7 : 8);
     expect(m.fit.fits).toBe(true);
   });
@@ -92,11 +92,11 @@ describe('R-03 public screen model', () => {
       }
     }
   });
-  it('RZ-003 has no runtime rules-state dependency, HTML sink or time-pressure element', () => {
+  it('RZ-003 has no runtime rules-state dependency or HTML sink', () => {
     const component = readFileSync('games/rabakz/host/Screen.tsx', 'utf8');
     const vm = readFileSync('games/rabakz/host/view-model.ts', 'utf8');
     expect(vm).toContain("import type { publicView }");
-    expect(component).not.toMatch(/from ['"].*rules|innerHTML|dangerouslySetInnerHTML|<progress|<time\b|countdown|timer/iu);
+    expect(component).not.toMatch(/from ['"].*rules\/(?!signed)|innerHTML|dangerouslySetInnerHTML/iu);
     expect(vm).not.toMatch(/\bState\b|\.questions\b|\.elapsed\b|\.tick\b|\.firstCorrect\b/u);
     expect(component).toContain('clipPath'); expect(component).toContain('GHOST_OPACITY');
   });
@@ -280,7 +280,7 @@ it('RZ-030 picture maximum copy, eight wide names and three winners fit beside m
       expect((box.y + box.height) * scale).toBeLessThanOrEqual(height - 55 * scale);
     }
     for (const option of fit.options) {
-      expect(option.lines.length * option.size * 1.3 + 55 + 5 + 16).toBeLessThanOrEqual(fit.optionHeight);
+      expect(option.lines.length * option.size * 1.3 + 55 + 5 + 2 * SCREEN.padding).toBeLessThanOrEqual(fit.optionHeight);
     }
     expect(fit.boxes.options.y + fit.boxes.options.height).toBeLessThan(fit.boxes.awards.y);
   }
@@ -623,7 +623,7 @@ it('RZ-030 RZ-032 round 26 pads header ink inside its layout and prompt ink insi
   expect(css).toContain('.rz-question h1 > .rz-copy > div { padding-inline: var(--ka-space-5); }');
   // Incoming and .rz-old are both direct div children; their clearance matches.
   expect(css).toContain('.rz-header > :last-child .rz-copy > div { padding-bottom: var(--ka-space-13); }');
-  expect(55 + 0 + 13 + 8).toBe(SCREEN.header + SCREEN.headerGap);
+  expect(34 + 0 + 13 + 8).toBe(SCREEN.header + SCREEN.headerGap);
   const source = readFileSync('games/rabakz/host/Screen.tsx', 'utf8');
   expect(source).toContain('x: m.fit.boxes.prompt.x - space[5], width: m.fit.boxes.prompt.width + 2 * space[5]');
 });
@@ -750,4 +750,94 @@ it('RZ-005 RZ-012 team public fields and screen hide each correct press until re
     expect(after.teamAwards ?? [0, 0]).toEqual([0, 0]);
     expect(screenModel(after)).toEqual(screenModel(before));
   }
+});
+
+it('RZ-007 carries worth and signed losses to the TV reveal model', () => {
+  const view = rabakz.publicView(scenario('reveal-tie'));
+  const display = screenModel({ ...view, worth: 30,
+    players: view.players.map((p, index) => index === 0 ? { ...p, gained: -50 } : p) });
+  expect(display?.worth).toBe(30);
+  expect(display?.players[0]?.wonLabel).toBe('−50');
+});
+
+it('RZ-007 metadata fits at the 34px floor with category elision', async () => {
+  const { headerFit } = await import('./view-model');
+  {
+    const fit = headerFit('Question 50 of 50', 'Games, comics and anime', true, 99999);
+    expect(fit.fits).toBe(true);
+    expect(fit.size).toBeGreaterThanOrEqual(34);
+    expect(fit.width).toBeLessThanOrEqual(fit.available);
+    const long = headerFit('Question 50 of 50', 'Category '.repeat(30), true, 99999);
+    expect(long.category).toContain('…');
+    expect(long.fits).toBe(true);
+  }
+});
+
+it('RZ-006 Red reveal header counts from the total before its net −50 change', () => {
+  const view = rabakz.publicView(scenario('reveal-teams'));
+  const display = screenModel({...view,teamScores:[50,100],teamChanges:[-50,0]});
+  expect(display?.teams[0]).toMatchObject({total:50,gained:-50});
+  expect((display?.teams[0]?.total ?? 0)-(display?.teams[0]?.gained ?? 0)).toBe(100);
+});
+
+
+it('PERF-001 display key is stable across question, reveal, scoreboard and final intro steps', async () => {
+  const { publicViewKey } = await import('./index');
+  let state = scenario('open');
+  const first = publicViewKey(rabakz.publicView(state));
+  for (let i = 0; i < 120; i++) {
+    state = advance(state, []);
+    expect(publicViewKey(rabakz.publicView(state))).toBe(first);
+  }
+  const scoreboard = scenario('scoreboard');
+  let final = scenario('open');
+  for (let i = 0; i < 20000 && final.phase !== 'final'; i++) {
+    final = advance(final, final.phase === 'question' ? [answer(final, 0, final.questions[final.round]?.correct ?? 0)] : []);
+  }
+  expect(final.phase).toBe('final');
+  for (const initial of [scenario('reveal-one-winner'), scoreboard, final]) {
+    let current = initial;
+    const key = publicViewKey(rabakz.publicView(current));
+    for (let i = 0; i < 120; i++) {
+      current = advance(current, []);
+      expect(current.phase).toBe(initial.phase);
+      expect(publicViewKey(rabakz.publicView(current))).toBe(key);
+    }
+  }
+  const paused = rabakz.pause?.(state) ?? state;
+  expect(publicViewKey(rabakz.publicView(paused))).not.toBe(first);
+  const resumed = rabakz.resume?.(paused) ?? paused;
+  expect(rabakz.publicView(resumed)).toEqual(rabakz.publicView(state));
+});
+
+it('RZ-007 header failure contributes to the TV fit result and clock reserves 34px', () => {
+  const display = screenModel(rabakz.publicView(scenario('open')), () => 10000);
+  expect(display?.header.size).toBeGreaterThanOrEqual(tvType.body);
+  expect(display?.header.fits).toBe(false);
+  expect(display?.fit.fits).toBe(false);
+  expect(display?.fit.boxes.timer.height).toBeGreaterThanOrEqual(tvType.body);
+});
+
+
+it('RZ-004 corrections cannot remove more wall time than a leaf counted', () => {
+  const clock = { offset: 0, sequence: 0 };
+  applyClockCorrection(clock, { droppedMs: 8000, sequence: 1 }, false, 200);
+  expect(clock).toEqual({ offset: -12, sequence: 1 });
+  applyClockCorrection(clock, { droppedMs: 8000, sequence: 1 }, false, 400);
+  expect(clock.offset).toBe(-12);
+});
+
+it('RZ-031 question and results header sizes retain their CSS scope', () => {
+  const css = readFileSync('games/rabakz/host/screen.css', 'utf8');
+  expect(css).toMatch(/\.rz-frame:not\(\.rz-results\) \.rz-header > :first-child\s*\{[^}]*font-size: var\(--ka-type-34\)/u);
+  expect(css).toMatch(/\.rz-results \.rz-header h1\s*\{[^}]*font-size: var\(--ka-type-55\)/u);
+});
+
+
+it('RZ-004 records paused corrections without applying them', () => {
+  const clock = { offset: 0, sequence: 0 };
+  applyClockCorrection(clock, { droppedMs: 700, sequence: 1 }, true, 800);
+  expect(clock).toEqual({ offset: 0, sequence: 1 });
+  applyClockCorrection(clock, { droppedMs: 700, sequence: 2 }, false, 800);
+  expect(clock).toEqual({ offset: -42, sequence: 2 });
 });

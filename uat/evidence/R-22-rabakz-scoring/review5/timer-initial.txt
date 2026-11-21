@@ -1,0 +1,33 @@
+
+ RUN  v4.1.12 /Users/randy/projects/personal/web-apps/kaki-arcade-wt/R-22
+
+ ❯ packages/platform/src/session/timer.test.ts (4 tests | 1 failed) 29ms
+   × RZ-004 resume discards drops held by the resync throttle 3ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  packages/platform/src/session/timer.test.ts > RZ-004 resume discards drops held by the resync throttle
+AssertionError: expected [ { type: 'clock-resync', …(2) } ] to have a length of 2 but got 1
+
+- Expected
++ Received
+
+- 2
++ 1
+
+ ❯ packages/platform/src/session/timer.test.ts:77:23
+     75|   t.session.advance(700);
+     76|   const corrections = t.events.filter(e => e.type === 'clock-resync');
+     77|   expect(corrections).toHaveLength(2);
+       |                       ^
+     78|   expect(corrections[1]).toMatchObject({ droppedMs: 600 });
+     79| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 3 passed (4)
+   Start at  15:01:01
+   Duration  287ms (transform 148ms, setup 0ms, import 183ms, tests 29ms, environment 0ms)
+

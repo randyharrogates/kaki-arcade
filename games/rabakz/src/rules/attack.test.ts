@@ -61,11 +61,11 @@ describe('attacks', () => {
     expect(back).toMatchObject({ eligible: false, joinedMidGame: true, gained: 0 });
     expect(back.score).toBe(0);
   });
-  it('A4 30 s runs from question start and wrong answers do not reset it', () => {
+  it('A4 default 20 s runs from question start and wrong answers do not reset it', () => {
     let s = init();
     s = wait(s, 1000);
     s = step(s, [ans(s, 0, W(s))]);
-    s = wait(s, 798);
+    s = wait(s, 198);
     expect(s.phase).toBe('question');
     s = step(s);
     expect(s.phase).toBe('reveal');
@@ -82,7 +82,7 @@ describe('attacks', () => {
   it('A6 everyone disconnected: idle still reveals, no unlock churn', () => {
     let s = init();
     const all = s.players.map((p) => p.info.id);
-    for (let i = 0; i < 1800; i++) s = step(s, [], all);
+    for (let i = 0; i < 1200; i++) s = step(s, [], all);
     expect(s.phase).toBe('reveal');
   });
   it('A7 player who answered wrong then disconnects does not block unlock', () => {
@@ -334,7 +334,7 @@ function required<T>(value: T | undefined | null): T {
 
 it('RZ-001 RZ-032 a whole match finishes automatically with a null leader', () => {
   let s = init();
-  for (let i = 0; i < 21839; i++) s = step(s, [], [], null);
+  for (let i = 0; i < 15839; i++) s = step(s, [], [], null);
   expect(rabakz.isOver(s)).toBe(false);
   s = step(s, [], [], null);
   expect(rabakz.isOver(s)).toBe(true);
