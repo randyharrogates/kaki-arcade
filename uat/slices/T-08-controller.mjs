@@ -1,6 +1,6 @@
-import { placeController, motionStatusHeight } from '../../packages/platform/src/game/private-placement.js';
-import { EMPTY_SETUP } from '../../packages/platform/src/index.js';
-import { tabaoRush } from '../../games/tabao-rush/src/rules/game.js';
+import { placeController, motionStatusHeight } from '../../packages/platform/src/game/private-placement';
+import { EMPTY_SETUP } from '../../packages/platform/src/index';
+import { tabaoRush } from '../../games/tabao-rush/src/rules/game';
 import { enterLevelPlay, readyPhones } from '../../tools/uat/cook-picker.js';
 import { resizeViewport } from '../../tools/uat/viewport.js';
 import { tvAction } from '../../tools/uat/tv-select.js';
