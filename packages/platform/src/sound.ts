@@ -18,7 +18,7 @@ export interface MusicSource extends SoundNode {
 export interface MusicContext extends SoundContext { createBufferSource(): MusicSource }
 export interface SoundGain extends SoundNode { gain: SoundParam }
 export interface SoundOscillator extends SoundNode {
-  type: string; frequency: { value: number };
+  type: string; frequency: { value: number; setValueAtTime?(value: number, time: number): unknown; exponentialRampToValueAtTime?(value: number, time: number): unknown };
   start(time: number): void; stop(time: number): void;
   addEventListener(type: 'ended', listener: () => void): void;
 }
