@@ -22,7 +22,7 @@ export async function joinPhones(h,count,existing=[]) {
 /** Choose through real leader input, acknowledging each move and the kitchen mount.
  * @param {Harness} h @param {Page} leader @param {number | string} selection */
 export async function chooseLevel(h,leader,selection=0) {
-  const { LEVELS } = await import('../../games/tabao-rush/src/levels/catalogue.js');
+  const { LEVELS } = await import('../../games/tabao-rush/src/levels/catalogue');
   const index = typeof selection === 'number' ? selection : LEVELS.findIndex(level => level.id === selection);
   assert.ok(index >= 0, `Missing intended level ${String(selection)}`);
   const cards=h.host.locator('.tr-level-select:not([hidden]) .tr-level-card');
