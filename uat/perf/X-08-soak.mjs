@@ -1,7 +1,7 @@
 import { meta as wokMeta } from '../../games/tabao-rush/src/rules/meta.js';
 import { meta as aliMeta } from '../../games/peek-poker/src/rules/meta.js';
 import { meta as rabakzMeta } from '../../games/rabakz/src/meta.js';
-import { phoneInputTimes, pairViewReceipt, needsTeamSetup, inputObservationTimeout, settleViewSends, continueSoak } from '../../tools/perf/soak.js';
+import { gameplayTargetRejection, phoneInputTimes, pairViewReceipt, needsTeamSetup, inputObservationTimeout, settleViewSends, continueSoak } from '../../tools/perf/soak.js';
 import { chooseLevel } from '../slices/T-17-one-level.mjs';
 /** @typedef {import('playwright').Page} Page */
 /** @typedef {{game:string,elapsedMs:number,main:string|null,phase:string|null,cookPickerHidden:boolean|null}} HostChange */
@@ -74,13 +74,21 @@ const scenario = {
       await page.exposeFunction('__soakPress', (/** @type {string} */ control) => {
         pressLog.push({ elapsedMs: performance.now() - started, step, phoneIndex: i + 1, control });
       });
+      await page.addScriptTag({ content: `window.__soakTargetRejection = ${gameplayTargetRejection.toString()}` });
       await bounded('install phone observers', () => page.evaluate(() => {
         for (const type of ['pointerdown', 'pointerup', 'pointercancel']) document.addEventListener(type, event => {
           const target = event.target instanceof Element ? event.target : null;
           if (type === 'pointerdown') {
             const button = target?.closest('[data-control], .ka-stick');
+            /** @type {unknown} */ const raw_guard = Reflect.get(window, '__soakTargetRejection');
+          const guard = /** @type {(state: {phase?:string,layout?:{controls:{id:string,kind:string,cells?:{state?:string}[]}[]}}|undefined, control:string, target:string) => string|null} */ (raw_guard);
+            /** @type {unknown} */ const raw_state = Reflect.get(window, '__kakiSoakPhone');
+          const state = /** @type {{phase?:string,layout?:{controls:{id:string,kind:string,cells?:{state?:string}[]}[]}}|undefined} */ (raw_state);
+            const reason = Reflect.get(window, '__soakGameplay') ? guard(state, button?.closest('[data-part]')?.getAttribute('data-part') ?? '', button?.getAttribute('data-control') ?? '') : null;
+            if (reason) { event.preventDefault(); event.stopImmediatePropagation(); }
             window.__soakPressState = { control: button?.closest('[data-part]')?.getAttribute('data-part') ?? '', id: button?.getAttribute('data-control') ?? '',
-              reason: button?.matches(':disabled, [aria-disabled="true"]') ? 'disabled at pointerdown' : button?.closest('[inert], [aria-hidden="true"], .ka-layout-ghost') ? 'inactive controller at pointerdown' : null };
+              reason: reason ?? (button?.matches(':disabled, [aria-disabled="true"]') ? 'disabled at pointerdown' : button?.closest('[inert], [aria-hidden="true"], .ka-layout-ghost') ? 'inactive controller at pointerdown' : null) };
+            Reflect.set(window, '__soakPressLayout', state?.layout);
           }
           const control = target?.closest('[data-part]')?.getAttribute('data-part') ?? target?.closest('button')?.textContent ?? 'pointer';
           /** @type {unknown} */ const binding = Reflect.get(window, '__soakPress');
@@ -305,6 +313,7 @@ const scenario = {
     /** @param {Page} phone @param {number} i */
     async function input(phone, i) {
       if (!await inPlay()) return;
+      await phone.evaluate(() => { Reflect.set(window, '__soakGameplay', true); });
       let targetProbe = false;
       /** @type {import('playwright').ElementHandle<HTMLElement|SVGElement>|null} */
       let targetHandle = null;
@@ -329,11 +338,18 @@ const scenario = {
           if (await sticks.count() || await buttons.count()) break;
           await phone.waitForTimeout(Math.min(50, Math.max(1, deadline - performance.now())));
         }
-        const count = await buttons.count();
+        const eligible = await buttons.evaluateAll(nodes => {
+          /** @type {unknown} */ const raw_guard = Reflect.get(window, '__soakTargetRejection');
+          const guard = /** @type {(state: {phase?:string,layout?:{controls:{id:string,kind:string,cells?:{state?:string}[]}[]}}|undefined, control:string, target:string) => string|null} */ (raw_guard);
+          /** @type {unknown} */ const raw_state = Reflect.get(window, '__kakiSoakPhone');
+          const state = /** @type {{phase?:string,layout?:{controls:{id:string,kind:string,cells?:{state?:string}[]}[]}}|undefined} */ (raw_state);
+          return nodes.flatMap((node, index) => guard(state, node.closest('[data-part]')?.getAttribute('data-part') ?? '', node.getAttribute('data-control') ?? '') === null ? [index] : []);
+        });
+        const count = eligible.length;
         const moving = await sticks.count() > 0 && (count === 0 || random() < 0.5);
         if (await decline.isVisible() || (!count && !moving)) return;
         enabledPhones.add(i);
-        const candidate = moving ? sticks.first() : buttons.nth(Math.floor(random() * count));
+        const candidate = moving ? sticks.first() : buttons.nth(eligible[Math.floor(random() * count)] ?? 0);
         const handle = await candidate.elementHandle({ timeout: 250 });
         const target = handle; targetHandle = handle;
         targetProbe = true;
@@ -359,12 +375,15 @@ const scenario = {
           const state = /** @type {{phase?:string,layout?:{controls:{id:string,kind:string,options?:{state?:string}[]}[]},privateView?:{blocks:{kind:string,text?:string,tone?:string}[]}}|undefined} */ (storedState);
           const titles = state?.privateView?.blocks.filter(block => block.kind === 'text' && block.tone === 'title').map(block => block.text) ?? [];
           const closed = titles.some(title => ['Locked in', 'Locked out', 'Right', 'Wrong', 'No answer', 'Skipped', 'Final round · Double points', 'You join at the next question'].includes(title ?? '')) || state?.layout?.controls.some(control => control.id === 'answer') === false;
+          /** @type {unknown} */ const raw_guard = Reflect.get(window, '__soakTargetRejection');
+          const guard = /** @type {(state: {phase?:string,layout?:{controls:{id:string,kind:string,cells?:{state?:string}[]}[]}}|undefined, control:string, target:string) => string|null} */ (raw_guard);
+          const rejection = guard(state, node.closest('[data-part]')?.getAttribute('data-part') ?? '', node.getAttribute('data-control') ?? '');
           const rect = node.getBoundingClientRect();
           const visible = node.isConnected && rect.width > 0 && rect.height > 0 && getComputedStyle(node).visibility !== 'hidden';
           const inactive = !!node.closest('[inert], [aria-hidden="true"], .ka-layout-ghost');
           const disabled = node.matches(':disabled, [aria-disabled="true"]');
           return { box: visible ? { x: rect.x, y: rect.y, width: rect.width, height: rect.height } : null,
-            locked: locked || moved || (options.length === 0 && closed), inactive, disabled, phase: state?.phase ?? document.querySelector('[data-soak-phase]')?.getAttribute('data-soak-phase') ?? null };
+            rejection, locked: locked || moved || (options.length === 0 && closed), inactive, disabled, phase: state?.phase ?? document.querySelector('[data-soak-phase]')?.getAttribute('data-soak-phase') ?? null };
         }, detail.question));
         const box = probe.box;
         targetProbe = false;
@@ -372,11 +391,9 @@ const scenario = {
         if (!box && playing && !(currentGame === 'rabakz' && detail.control === 'answer' && (probe.locked || probe.disabled || probe.phase !== 'playing'))) {
           throw Error(`Phone ${String(i + 1)} gameplay target has no bounds while answer remains open`);
         }
-        const rejection = !box || !playing ? 'target gone at press' : probe.inactive ? 'controller inactive at press time' : probe.disabled ? 'control disabled at press time' : detail.control.startsWith('console-menu-') ? 'platform console remote; no game-step acknowledgement' : null;
+        const rejection = probe.rejection ?? (!box || !playing ? 'target gone at press' : probe.inactive ? 'controller inactive at press time' : probe.disabled ? 'control disabled at press time' : null);
         if (rejection) {
           inputsRejectedByRule.push({ phone: i + 1, step, control: detail.control, reason: rejection });
-          // Platform remotes still advance the TV menus, but never enter game-step latency samples.
-          if (detail.control.startsWith('console-menu-')) await target.click({ timeout: 250 });
           return;
         }
         if (!box) throw Error('Missing bounds after press probe');
@@ -405,7 +422,7 @@ const scenario = {
           return;
         }
         const pressState = await bounded('read press-time state', () => phone.evaluate(() => window.__soakPressState));
-        Object.assign(observation, { game: currentGame, control: detail.control, target: detail.id, pressState });
+        Object.assign(observation, { pressLayout: await phone.evaluate(() => /** @type {unknown} */ (Reflect.get(window, '__soakPressLayout'))), game: currentGame, control: detail.control, target: detail.id, pressState });
         if (observationTimedOut && pressState?.reason) {
           result.inputs[i]?.splice(result.inputs[i].indexOf(observation), 1);
           inputsRejectedByRule.push({ phone: i + 1, step, control: detail.control, reason: pressState.reason });
@@ -418,6 +435,7 @@ const scenario = {
         if (!targetProbe || await inPlay()) throw error;
         inputsSkippedAtPhaseEnd.push({ phone: i + 1, step });
       } finally {
+        await phone.evaluate(() => { Reflect.set(window, '__soakGameplay', false); });
         await targetHandle?.dispose();
         await bounded('clear host arm', () => h.host.evaluate(() => { window.__soak.arm = null; }));
       }

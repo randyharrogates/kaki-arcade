@@ -684,3 +684,39 @@ final picker and inspect saved wire sends, raw phone receipts, exits and
 in that view is a product fault and must retain the failing assessment. The
 requested definitive disposition of the old 930 nulls requires receipt/phase
 artifacts that this run did not save; they cannot be recreated after the fact.
+
+## Round 15 — gameplay-only targets and PP-005 eligibility
+
+PERF-030 / NFR-REL: remove the gameplay path that clicked console-menu controls.
+Candidate buttons must belong to the current game layout; console, session and
+header controls are rejected even if present in that layout. The pre-press probe
+checks the same predicate, and a capture-phase pointerdown guard rechecks it
+synchronously before the controller receives the trusted press. Results, over
+and every other non-playing phone phase are rejected. Setup/menu navigation
+outside the gameplay loop keeps its existing explicit helpers.
+
+PP-005: use layout cell selection states to exclude a third new pick. Selected
+cells remain valid deselection targets. Missing/disabled cells and a grid removed
+by phase change or lock are rejected. Pointerdown rule rejections retain their
+reason; observations now also save the press-time layout. Enabled valid inputs
+with no acknowledgement still fail PERF-030.
+
+The historical grid:5 input cannot be conclusively classified: its saved record
+has neither picks nor phase at press. Rules permit shared cells and deselection;
+they ignore a third new pick. The layout keeps such cells enabled, which explains
+a concrete harness eligibility fault but does not prove the old sample's cause.
+No product fault confirmed; the historical failure is not reclassified as a pass.
+The artifact stores it at inputs[4][196], although the brief calls it phone 4.
+See `uat/evidence/X-08-soak/round15/rule-audit.md` for exact source and validation.
+
+Validation: 31 targeted non-DOM tests passed; `pnpm exec tsc -b`, ESLint on the
+three changed code files (zero warnings), and design lint (734 files) passed.
+Checks ran one at a time with `VITEST_MAX_WORKERS=2` and
+`PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false`. No git, browser/DOM tests, perf/UAT,
+installs, dependencies or shared/protected documents changed.
+
+Close-out: ready for independent review; browser acceptance remains integrator-owned.
+Requests: rerun the soak, confirm gameplay pressLog has no shell/console actions,
+and use pressLayout plus pointerdown rejection reasons to diagnose any remaining
+grid acknowledgement failure. The old sample needs a missing pick/phase snapshot
+for a definitive rule-versus-product disposition.

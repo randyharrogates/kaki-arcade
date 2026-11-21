@@ -208,3 +208,18 @@ export function inputObservationTimeout(playing: boolean): 'sample' | 'skip' {
 export function continueSoak(allGames: boolean, measuredCycles: number, expired: boolean, gameIndex: number): boolean {
   return allGames ? measuredCycles < 1 : !(expired && gameIndex % 3 === 0);
 }
+
+/** PERF-030: self-contained so the identical predicate can guard trusted pointerdown. */
+export function gameplayTargetRejection(state: { phase?: string | undefined; layout?: { controls: readonly { id: string; kind: string; cells?: readonly { state?: string }[] }[] } } | undefined, control: string, target: string): string | null {
+  if (state?.phase !== 'playing') return 'non-play phase';
+  if (/^(console-|session-|header-)/.test(control)) return 'shell or console control';
+  const own = state.layout?.controls.find(item => item.id === control);
+  if (!own || own.kind === 'text') return 'outside game layout';
+  if (own.kind === 'grid') {
+    const index = Number(target.slice(control.length + 1));
+    const cell = target.startsWith(`${control}:`) && Number.isInteger(index) ? own.cells?.[index] : undefined;
+    if (!cell || cell.state === 'disabled') return 'grid cell unavailable';
+    if (control === 'grid' && cell.state !== 'selected' && (own.cells?.filter(item => item.state === 'selected').length ?? 0) >= 2) return 'PP-005: third pick ignored';
+  }
+  return null;
+}

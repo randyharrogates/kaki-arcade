@@ -242,3 +242,29 @@ it('D-390 all-games mode ends after warm-up and one measured cycle even when tim
   expect(continueSoak(false, 0, true, 3)).toBe(false);
   expect(continueSoak(false, 0, true, 2)).toBe(true);
 });
+
+import { gameplayTargetRejection } from './soak.js';
+describe('PERF-030 gameplay eligibility', () => {
+  const state = { phase: 'playing', layout: { controls: [
+    { id: 'grid', kind: 'grid', cells: Array.from({ length: 16 }, (_, i) => ({ state: i < 2 ? 'selected' : 'plain' })) },
+    { id: 'lock', kind: 'options' }, { id: 'console-menu-back', kind: 'button' },
+    { id: 'console-pause', kind: 'button' },
+  ] } };
+  it('rejects shell controls even if present in the published layout', () => {
+    for (const id of ['console-menu-back', 'console-menu-confirm', 'console-pause', 'session-menu', 'header-leave', 'Menu', 'Leave']) {
+      expect(gameplayTargetRejection(state, id, id)).not.toBeNull();
+    }
+    expect(gameplayTargetRejection(state, 'lock', 'lock:go')).toBeNull();
+  });
+  it.each(['over', 'results', 'lobby', 'paused', undefined])('stops in phase %s', phase => {
+    expect(gameplayTargetRejection({ ...state, phase }, 'grid', 'grid:0')).toBe('non-play phase');
+  });
+  it('PP-005 rejects a third new pick but permits deselection and a second pick', () => {
+    expect(gameplayTargetRejection(state, 'grid', 'grid:5')).toBe('PP-005: third pick ignored');
+    expect(gameplayTargetRejection(state, 'grid', 'grid:0')).toBeNull();
+    const one = { phase: 'playing', layout: { controls: [{ id: 'grid', kind: 'grid', cells: [{ state: 'selected' }, { state: 'plain' }] }] } };
+    expect(gameplayTargetRejection(one, 'grid', 'grid:1')).toBeNull();
+    expect(gameplayTargetRejection(one, 'grid', 'grid:16')).toBe('grid cell unavailable');
+    expect(gameplayTargetRejection({ phase: 'playing', layout: { controls: [] } }, 'grid', 'grid:5')).toBe('outside game layout');
+  });
+});
