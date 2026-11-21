@@ -444,3 +444,45 @@ Requests: integrator to rerun the 15-minute all-games diagnostic and inspect
 `inputsSkippedAtPhaseEnd`, all phone convergence pairs, the timeline and final
 screens. Then run the full default soak on a quiet machine. Runtime acceptance
 and independent screenshot review remain outstanding.
+
+## Round 12 — observation timeouts and declared teams (PERF-030, NFR-REL)
+
+Per the integrator's D-389 ruling, start routing now reads the three games' actual
+metadata. Ali Bomb (`teams: 'none'`) bypasses team setup and waits for `.pp-table`;
+Wok Kaki retains its own setup; Rabakz (`teams: 'optional', teamsFromPlayers: 5`)
+uses team setup at five to eight seats under D-349. No game metadata changed.
+This supersedes the round 3 statement that Ali Bomb requires a team screen.
+D-389 was supplied in the round 12 brief as a decision on main; it is not present
+in this worktree's decision log, which was left unchanged.
+
+The host input observation wait remains bounded at one second. Only its
+TimeoutError is handled as a missing observation; other errors still propagate.
+After timeout the scenario checks the authoritative play phase. During play it
+retains the press with both appliedMs and clearedMs null, so D-388's existing
+stuck-input assessment fails PERF-030 with the unacknowledged/late input or
+uncleared release reason, without adding a crash. After play ends it removes
+that attempted sample and records inputsSkippedAtPhaseEnd instead. The arm is
+cleared in the existing finally block in either case. This supersedes rounds
+5/11's timeout-as-crash behaviour for already-sent observation waits only.
+
+Source inspection confirms a single shared Results route for all three games:
+Enter if needed to reach platform Results, wait for Results, press Escape, then
+wait for Game picker. Ali Bomb and Rabakz therefore use the same host keyboard
+path reported working for Wok Kaki; no separate navigation was introduced.
+Runtime confirmation remains for the integrator.
+
+Checks passed sequentially with the requested environment: 20 non-DOM tests in
+soak.test.ts, pnpm exec tsc -b, ESLint on the three changed code/test files and
+design lint (734 files). New cases cover timeout disposition, null observations
+failing via the input assessment without crashes, and actual metadata routing
+for every seat count from one through eight. Validation record:
+`uat/evidence/X-08-soak/round-12/checks.txt`.
+
+Close-out: ready for independent review and integrator rerun. No git commands,
+DOM/browser tests, perf/UAT runs, network, installs or dependency changes. No
+shared trackers or protected documents changed. Existing runtime evidence was
+left unchanged; no browser acceptance claimed.
+
+Requests: rerun the 15-minute all-games diagnostic, inspect null input samples
+versus inputsSkippedAtPhaseEnd, Ali Bomb's direct memorise entry, Rabakz team
+setup and both games' Results-to-picker transitions; then run the full soak.

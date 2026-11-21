@@ -1,4 +1,7 @@
-import { phoneInputTimes, pairViewReceipt } from '../../tools/perf/soak.js';
+import { meta as wokMeta } from '../../games/tabao-rush/src/rules/meta.js';
+import { meta as aliMeta } from '../../games/peek-poker/src/rules/meta.js';
+import { meta as rabakzMeta } from '../../games/rabakz/src/meta.js';
+import { phoneInputTimes, pairViewReceipt, needsTeamSetup, inputObservationTimeout } from '../../tools/perf/soak.js';
 import { chooseLevel } from '../slices/T-17-one-level.mjs';
 /** @typedef {import('playwright').Page} Page */
 /** @typedef {{game:string,elapsedMs:number,main:string|null,phase:string|null,cookPickerHidden:boolean|null}} HostChange */
@@ -222,7 +225,9 @@ const scenario = {
       await h.host.locator('.game-tile[data-expanded="true"]').waitFor();
       step = `${game}: setup Start`;
       await startSetup();
-      if (game !== 'tabao-rush') {
+      const meta = [wokMeta, aliMeta, rabakzMeta].find(meta => meta.id === game);
+      if (!meta) throw Error(`Unknown game ${game}`);
+      if (needsTeamSetup(meta, h.maxPhones)) {
         step = `${game}: team setup`;
         await h.host.locator('.team-screen').waitFor();
         const footer = h.host.locator('.team-screen footer button[data-focused="true"]');
@@ -233,7 +238,8 @@ const scenario = {
         }
         await footer.waitFor();
         await keyPress('Enter');
-      } else {
+      }
+      if (game === 'tabao-rush') {
         const leader = h.phones[0]; if (!leader) throw Error('Missing leader');
         step = `${game}: level or cook picker`;
         await h.host.locator('.tr-level-select:not([hidden]), .tr-cook-picker:not([hidden])').first().waitFor({ timeout: 60000 });
@@ -339,15 +345,21 @@ const scenario = {
         } finally { try { await thumb.up(); } finally { await thumb.dispose(); } }
         await bounded('mark host release', () => h.host.evaluate(() => { const s = window.__soak; if (s.arm) s.arm.releasedMs = performance.timeOrigin + performance.now(); }));
         // Bound observation separately from the 250 ms stuck-input budget.
-        await h.host.waitForFunction(() => {
+        const observationTimedOut = await h.host.waitForFunction(() => {
           const arm = window.__soak.arm;
           return !!arm && arm.appliedMs !== null && arm.clearedMs !== null;
-        }, undefined, { timeout: 1000 }).catch((/** @type {unknown} */ error) => {
-          result.crashes.push(`Scenario failed at ${step}: phone ${String(i + 1)} input observation: ${error instanceof Error ? error.message : String(error)}`);
+        }, undefined, { timeout: 1000 }).then(() => false).catch((/** @type {unknown} */ error) => {
+          if (!(error instanceof Error) || error.name !== 'TimeoutError') throw error;
+          return true;
         });
+        if (observationTimedOut && inputObservationTimeout(await inPlay()) === 'skip') {
+          result.inputs[i]?.splice(result.inputs[i].indexOf(observation), 1);
+          inputsSkippedAtPhaseEnd.push({ phone: i + 1, step });
+          return;
+        }
         const times = await bounded('read phone timestamps', () => phone.evaluate(() => window.__soakTimes));
         const observed = await bounded('read host acknowledgement', () => h.host.evaluate(() => window.__soak.arm));
-        Object.assign(observation, { ...phoneInputTimes(times, offset), hostPressedMs: observed?.pressedMs ?? null, hostReleasedMs: observed?.releasedMs ?? null, appliedMs: observed?.appliedMs ?? null, clearedMs: observed?.clearedMs ?? null });
+        Object.assign(observation, { ...phoneInputTimes(times, offset), hostPressedMs: observed?.pressedMs ?? null, hostReleasedMs: observed?.releasedMs ?? null, appliedMs: observationTimedOut ? null : observed?.appliedMs ?? null, clearedMs: observationTimedOut ? null : observed?.clearedMs ?? null });
       } catch (error) {
         if (!targetProbe || await inPlay()) throw error;
         inputsSkippedAtPhaseEnd.push({ phone: i + 1, step });

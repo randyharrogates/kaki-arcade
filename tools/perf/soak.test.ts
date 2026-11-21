@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { assessSoak, desynchronised, memoryGrowth, stuckInput, inputLatencyDiagnostics, inputLatencyMarkdown, phoneInputTimes, revisionReached, pairViewReceipt, viewTimingDiagnostics } from './soak.js';
+import { needsTeamSetup, inputObservationTimeout } from './soak.js';
+import { meta as aliMeta } from '../../games/peek-poker/src/rules/meta.js';
+import { meta as wokMeta } from '../../games/tabao-rush/src/rules/meta.js';
+import { meta as rabakzMeta } from '../../games/rabakz/src/meta.js';
 import type { SoakResult } from './soak.js';
 
 function complete(): SoakResult {
@@ -165,4 +169,25 @@ it('NFR-REL pairs source revisions only with receipts after the calibrated send 
   expect(pairViewReceipt([], 'view', 0, 813191.6, 10, 2)).toBeNull();
   expect(pairViewReceipt([{ layout: '4', view: '9', phase: 'playing', at: 99 }], 'layout', 4, 100, 0, 2)).toBe(99);
   expect(pairViewReceipt([{ layout: '4', view: '9', phase: 'results', at: 812264.3 }], 'view', 8, 810731.2, 10, 2)).toBeNull();
+});
+
+describe('soak phase and team routing (D-388, D-389)', () => {
+  it('retains timed-out presses during play as stuck samples without a crash', () => {
+    expect(inputObservationTimeout(true)).toBe('sample');
+    const r = complete();
+    r.inputs[0]?.push({ pressedMs: 100, releasedMs: 189, appliedMs: null, clearedMs: null });
+    expect(r.crashes).toEqual([]);
+    expect(assessSoak(r)).toMatchObject({ status: 'fail' });
+    expect(assessSoak(r).reason).toBe('unacknowledged/late input or uncleared release');
+  });
+  it('skips observation timeouts only after the phase ends', () => {
+    expect(inputObservationTimeout(false)).toBe('skip');
+  });
+  it('uses current metadata: Ali Bomb and Wok bypass teams; Rabakz uses teams at 5–8', () => {
+    for (let players = 1; players <= 8; players++) {
+      expect(needsTeamSetup(aliMeta, players)).toBe(false);
+      expect(needsTeamSetup(wokMeta, players)).toBe(false);
+      expect(needsTeamSetup(rabakzMeta, players)).toBe(players >= 5);
+    }
+  });
 });

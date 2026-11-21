@@ -1,0 +1,305 @@
+{
+  "slice": "X-08-soak",
+  "status": "failed",
+  "error": "Error: Performance budget exceeded; see perf.json\n    at browserScenario (file:///Users/randy/projects/personal/web-apps/kaki-arcade-wt/X-08/tools/perf/browser.ts:161:156)\n    at async work (file:///Users/randy/projects/personal/web-apps/kaki-arcade-wt/X-08/tools/uat/runner.ts:118:7)\n    at async run (file:///Users/randy/projects/personal/web-apps/kaki-arcade-wt/X-08/tools/uat/runner.ts:126:5)\n    at async Module.main (file:///Users/randy/projects/personal/web-apps/kaki-arcade-wt/X-08/tools/perf/cli.ts:59:5)\n    at async file:///Users/randy/projects/personal/web-apps/kaki-arcade-wt/X-08/tools/perf/run.mjs:5:7",
+  "engines": {
+    "host": {
+      "engine": "chrome",
+      "version": "157.0.8103.80"
+    },
+    "phone": {
+      "engine": "chromium (legacy iPhone emulation)",
+      "version": "156.0.8078.4"
+    }
+  },
+  "coverage": "View timing inversions: 0; max inversion: 0 ms (invalid above 50 ms).\n\nInput latency in milliseconds (diagnostic; PERF-010 is assessed on production builds (D-249, D-385)):\n\n| Observation | Count | Median | p95 | Max |\n|---|---:|---:|---:|---:|\n| applyMs | 0 | unknown | unknown | unknown |\n| clearMs | 0 | unknown | unknown | unknown |\n\nClamped input samples: 0 (ordering inversions within calibrated uncertainty, minimum 2 ms). Inversions: 0; max inversion: 0 ms (D-388).",
+  "command": "node --expose-gc tools/perf/run.mjs X-08-soak --phones 8 --build development --host-browser chrome --out cycle2-1122",
+  "commit": "d1cda441370de871d2817689f50a0c95fe181d8b",
+  "viewports": [
+    "1920×1080",
+    "844×390"
+  ],
+  "steps": [
+    {
+      "name": "Create room through host page",
+      "ms": 1037.1802500000003,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Join Soak 1",
+      "ms": 657.0881250000002,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Join Soak 2",
+      "ms": 367.60762499999964,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Join Soak 3",
+      "ms": 346.09249999999975,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Join Soak 4",
+      "ms": 348.0338750000001,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Join Soak 5",
+      "ms": 378.16970800000036,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Join Soak 6",
+      "ms": 363.735584,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Join Soak 7",
+      "ms": 344.423417,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Join Soak 8",
+      "ms": 364.15741699999944,
+      "status": "completed",
+      "notes": {}
+    }
+  ],
+  "joins": [
+    {
+      "name": "Soak 1",
+      "ms": 203.26208399999996
+    },
+    {
+      "name": "Soak 2",
+      "ms": 114.79512499999964
+    },
+    {
+      "name": "Soak 3",
+      "ms": 115.68945799999983
+    },
+    {
+      "name": "Soak 4",
+      "ms": 115.8802080000005
+    },
+    {
+      "name": "Soak 5",
+      "ms": 123.62304099999983
+    },
+    {
+      "name": "Soak 6",
+      "ms": 123.79670900000019
+    },
+    {
+      "name": "Soak 7",
+      "ms": 109.11491599999954
+    },
+    {
+      "name": "Soak 8",
+      "ms": 123.80283299999974
+    }
+  ],
+  "errors": [
+    {
+      "page": "host",
+      "kind": "console",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "http://127.0.0.1:6780/favicon.ico",
+      "expected": true
+    },
+    {
+      "page": "phone1",
+      "kind": "console",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "http://127.0.0.1:6780/favicon.ico",
+      "expected": true
+    },
+    {
+      "page": "phone2",
+      "kind": "console",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "http://127.0.0.1:6780/favicon.ico",
+      "expected": true
+    },
+    {
+      "page": "phone3",
+      "kind": "console",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "http://127.0.0.1:6780/favicon.ico",
+      "expected": true
+    },
+    {
+      "page": "phone4",
+      "kind": "console",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "http://127.0.0.1:6780/favicon.ico",
+      "expected": true
+    },
+    {
+      "page": "phone5",
+      "kind": "console",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "http://127.0.0.1:6780/favicon.ico",
+      "expected": true
+    },
+    {
+      "page": "phone6",
+      "kind": "console",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "http://127.0.0.1:6780/favicon.ico",
+      "expected": true
+    },
+    {
+      "page": "phone7",
+      "kind": "console",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "http://127.0.0.1:6780/favicon.ico",
+      "expected": true
+    },
+    {
+      "page": "phone8",
+      "kind": "console",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "http://127.0.0.1:6780/favicon.ico",
+      "expected": true
+    }
+  ],
+  "shotStates": [
+    {
+      "file": "01-host-soak-failed-host.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "02-phone1-soak-failed-phone-1.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "03-phone2-soak-failed-phone-2.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "04-phone3-soak-failed-phone-3.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "05-phone4-soak-failed-phone-4.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "06-phone5-soak-failed-phone-5.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "07-phone6-soak-failed-phone-6.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "08-phone7-soak-failed-phone-7.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "09-phone8-soak-failed-phone-8.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "10-host-soak-host.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "11-phone1-soak-phone.jpg",
+      "unsettled": false
+    }
+  ],
+  "roomFailures": [],
+  "screenshots": [
+    "01-host-soak-failed-host.jpg",
+    "02-phone1-soak-failed-phone-1.jpg",
+    "03-phone2-soak-failed-phone-2.jpg",
+    "04-phone3-soak-failed-phone-3.jpg",
+    "05-phone4-soak-failed-phone-4.jpg",
+    "06-phone5-soak-failed-phone-5.jpg",
+    "07-phone6-soak-failed-phone-6.jpg",
+    "08-phone7-soak-failed-phone-7.jpg",
+    "09-phone8-soak-failed-phone-8.jpg",
+    "10-host-soak-host.jpg",
+    "11-phone1-soak-phone.jpg"
+  ],
+  "files": [
+    {
+      "file": ".uat-run",
+      "bytes": 37
+    },
+    {
+      "file": "01-host-soak-failed-host.jpg",
+      "bytes": 343903
+    },
+    {
+      "file": "02-phone1-soak-failed-phone-1.jpg",
+      "bytes": 367385
+    },
+    {
+      "file": "03-phone2-soak-failed-phone-2.jpg",
+      "bytes": 368397
+    },
+    {
+      "file": "04-phone3-soak-failed-phone-3.jpg",
+      "bytes": 368333
+    },
+    {
+      "file": "05-phone4-soak-failed-phone-4.jpg",
+      "bytes": 367836
+    },
+    {
+      "file": "06-phone5-soak-failed-phone-5.jpg",
+      "bytes": 367957
+    },
+    {
+      "file": "07-phone6-soak-failed-phone-6.jpg",
+      "bytes": 368456
+    },
+    {
+      "file": "08-phone7-soak-failed-phone-7.jpg",
+      "bytes": 367804
+    },
+    {
+      "file": "09-phone8-soak-failed-phone-8.jpg",
+      "bytes": 368080
+    },
+    {
+      "file": "10-host-soak-host.jpg",
+      "bytes": 343903
+    },
+    {
+      "file": "11-phone1-soak-phone.jpg",
+      "bytes": 367372
+    },
+    {
+      "file": "PERF.md",
+      "bytes": 3134
+    },
+    {
+      "file": "REPORT.md",
+      "bytes": 3538
+    },
+    {
+      "file": "perf.json",
+      "bytes": 1359238
+    },
+    {
+      "file": "run.json",
+      "bytes": 8125
+    }
+  ],
+  "totalBytes": 5373498,
+  "maxBytes": 12582912
+}

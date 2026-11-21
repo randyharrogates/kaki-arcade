@@ -162,3 +162,13 @@ declare global {
     __soakHistory: SoakPhoneRevision[];
   }
 }
+
+/** D-389: use the game's declaration; D-349 enables Rabakz teams from five seats. */
+export function needsTeamSetup(meta: { teams: 'none' | 'optional' | 'required'; teamsFromPlayers?: number }, players: number): boolean {
+  return meta.teams === 'required' || (meta.teams === 'optional' && players >= (meta.teamsFromPlayers ?? Infinity));
+}
+
+/** PERF-030: an observation timeout is a stuck sample unless play has ended. */
+export function inputObservationTimeout(playing: boolean): 'sample' | 'skip' {
+  return playing ? 'sample' : 'skip';
+}
