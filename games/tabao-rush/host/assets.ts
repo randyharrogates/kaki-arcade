@@ -59,6 +59,6 @@ export async function preload(detail: 'full' | 'half', levelId = ROUND_LEVEL.id)
     const image = new Image(); image.src = new URL(file.file,url).href; await image.decode(); portraits.set(match[1],image.src);
   }
   if (portraits.size !== 16) throw new Error('Incomplete cook portraits');
-  if (!frames.has('head-cap-e') || !frames.has('idle-e-0') || !frames.has('fire-0')) throw new Error('Incomplete Wok Kaki atlas');
+  if (!frames.has('head-cap-e') || !frames.has('idle-e-0') || !frames.has('fire-0') || !frames.has('station-trolley')) throw new Error('Incomplete Wok Kaki atlas');
   return { frames, animations, divisor, portraits, stationAnchors, levelBackgrounds: Object.fromEntries(reachableRecords), manifestDecodedBytes: manifest.rounds[levelId]?.totals[detail].gpuBytes, destroy() { for (const f of frames.values()) f.texture.destroy(); for (const p of pages) p.destroy(true); } };
 }

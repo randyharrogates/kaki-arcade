@@ -1,6 +1,7 @@
 import type { Sound } from '@kaki/platform';
 import { createKitchenSound } from './sound';
 import type { SoundHistory } from './sound';
+import { trolleySprite } from './trolley-sprite';
 import { matchingBake } from './bake';
 import { roundLevel } from '../src/levels/round';
 import type { ContentBoundsProps } from '../../../packages/platform/src/game/presentation';
@@ -242,7 +243,7 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
       }
       for(let slot=cookBegin;slot<pool.used;slot++){const n=pool.entries[slot];if(n)setDepth(n,y*10+(slot-cookBegin)*0.1);}
     }
-    if(view.trolley){const tile=view.trolley.tile;place(assets.frames.get('station-plating'),worldX(tile%view.level.width+0.5),worldY(Math.floor(tile/view.level.width)+0.5),'root');}
+    if(view.trolley){const sprite=trolleySprite(assets,view.trolley.tile,view.level.width);place(sprite.packed,worldX(sprite.x),worldY(sprite.y),'root');}
     drawItems();
     for(let stationIndex=0;stationIndex<view.stations.length;stationIndex++){const s=view.stations[stationIndex];if(s?.fire){const fire=place(fireFrames[motion.matches?0:Math.floor(view.tick/60*(fireAnimation?.fps ?? 0))%fireFrames.length],worldX(s.tile%view.level.width)+TILE-21,worldY(Math.floor(s.tile/view.level.width))+34,'origin',1,undefined,false,-10000-s.tile);if(fire)setDepth(fire,19999.5);}}
     panels.update(view,motion.matches);

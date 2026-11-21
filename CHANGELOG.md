@@ -2,6 +2,9 @@
 
 Newest first. One entry per closed slice, naming the requirement IDs.
 
+## 2026-11-21 — A-14 merged (D-346)
+- TR-050, TR-051: the moving trolley on levels 4, 6 and 8 has its own Blender sprite, a kopitiam drinks cart with wheels and a red awning, in its own small atlas; level bakes are unchanged.
+
 ## 2026-11-21 — T-15 merged (D-346, D-344)
 - TR-063: Wok Kaki plays kitchen-percussion sound for every action (pick up, chop on a beat, cook, burn, fire, serve, orders, trolley, rush, countdown, stars), never stacking when eight cooks are busy; music alternates Arcade bright and Gamelan pop per round; the existing music and effects volumes apply.
 
