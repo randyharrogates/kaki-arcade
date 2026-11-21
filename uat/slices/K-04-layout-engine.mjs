@@ -21,6 +21,7 @@ export default async function layoutEngine(h) {
       // K-06 hides controls during permission: measure them only after declining.
       const decline = page.getByRole('button', { name:'Not now',exact:true });
       if (await decline.isVisible()) {
+        if (name === 'stick-faces' && width === 844) await h.shot('stick-faces-844-motion-prompt',page);
         if (name === 'every' && width === 667) await h.shot('every-667-motion-prompt',page);
         await decline.click();
       }
@@ -58,7 +59,7 @@ export default async function layoutEngine(h) {
       // so placement reports false while D-328/D-329 scales its preserved floors.
       const fits = await page.locator('.ka-layout-engine').getAttribute('data-fits');
       if (name === 'every') {
-        for (const target of geometry.targets) assert.ok(target.left >= -1 && target.top >= -1 && target.right <= geometry.width+1 && target.bottom <= geometry.height+1,`every: ${target.id} inside play box`);
+        for (const target of geometry.targets) assert.ok(target.left >= -0.5 && target.top >= -0.5 && target.right <= geometry.width+0.5 && target.bottom <= geometry.height+0.5,`every: ${target.id} inside play box`);
         assert.equal(fits,'false','every: reported as not fitting'); await h.shot(`every-${String(width)}`,page); return; }
       const diamond = ['stick-faces','shoulders','disabled-faces'].includes(name);
       const cannotFit = diamond && geometry.height < faceFloor*(1+2*95/110)+16;

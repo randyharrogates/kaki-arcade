@@ -1,4 +1,4 @@
-# K-13 — controller layout checks, rounds 1–4
+# K-13 — controller layout checks, rounds 1–8
 
 Requirements: CTRL-001, CTRL-002, CTRL-003, CTRL-005, CTRL-007.
 
@@ -105,7 +105,7 @@ Requirements: CTRL-001, CTRL-002, CTRL-003, CTRL-005, CTRL-007.
 
 **Prompt evidence (CTRL-007):** K-04 schedules `every-667-motion-prompt.jpg` before clicking “Not now”. No screenshot was captured in this browser-free round; the integrator must run and inspect it.
 
-**K-05 evidence and geometry (CTRL-003):** retain every fixture at the smallest viewport, but only layout-sensitive cases at larger sizes; animation strips use four frames rather than eight. All assertions still run at every size. The harness retains its default 12 MiB cap (D-290(5)); no cap override or JPEG-quality change. Exact strip separation is 13 px for normal margins and 5 px for compact candidates (D-203 / D-370), with horizontal bounds checked for every part and horizontal separation retained for parts beside the panel. **D-383** explicitly records the titled-body 21 → 13 ladder capped by the shared title, implemented since `b485254e`; the script cites it.
+**K-05 evidence and geometry (CTRL-003):** retain every fixture at the smallest viewport, but only layout-sensitive cases at larger sizes; animation strips use four frames rather than eight. All assertions still run at every size. The harness retains its default 12 MiB cap (D-290(5)); no cap override or JPEG-quality change. Exact strip separation is 13 px for normal margins and 5 px for compact candidates (D-203 / D-370), with horizontal bounds checked for every part. Parts without horizontal overlap need no further separation assertion. **D-383** explicitly records the titled-body 21 → 13 ladder capped by the shared title, implemented since `b485254e`; the script cites it.
 
 **Unit pins:** remove the literal idle-box arithmetic, export/use the sizing code's face span, pin exact `controlSizes` objects and text-panel heights, and copy only the necessary fixtures into the kit test folder. Kit tests no longer import the app's fixtures. The optional K-01 idle anchoring change was skipped.
 
@@ -184,3 +184,22 @@ The renderer now takes its part inline border-box styles from pure `layoutPartSt
 Checks ran one at a time with `VITEST_MAX_WORKERS=2` and `PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false`: changed placement/renderer/geometry unit tests passed (**3 files, 99 tests**); `pnpm exec tsc -b` passed; ESLint on all five changed TypeScript files passed with zero warnings; design lint passed. Logs: `uat/evidence/K-13-controller-layout-checks/r7-{vitest,typecheck,eslint,design}.log`.
 
 No git command, DOM/browser test or `pnpm uat` was run. No dependencies, lockfile, shared trackers or UAT assertions changed. Integrator: rerun K-04 on ports 5480/5481/5482 and inspect the new ring evidence. Browser acceptance remains pending; no other requests.
+
+## Round 8 — review 2 corrections (CTRL-002, CTRL-003, CTRL-007)
+
+D-384 records the both-axes centring correction and D-306 ring sizes: **108 / 110 / 121 px**, with gaps **13 / 21 / 21 px**, at the three landscape fixtures. The Tabao controller test now pins those values and reconstructs face offsets using the realised step `ceil((size + gap) / √2 × 64) / 64`, matching round 7's placement. All 12 Tabao controller tests pass. At **844 × 322 with the 21 px motion row**, neither its gap nor its position expectation needs to move: the remaining 301 px canvas uses margin 8 and gap 13, with 110 px faces, ring origin (552, 29), and realised step 86.984375 px. The no-motion 844 × 322 case instead has gap 21. These are different available canvases.
+
+K-04 now checks scaled `every` bounds within **±0.5 px**. It requests `stick-faces-844-motion-prompt.jpg` at **844 × 390**, while “Not now” is visible and before clicking it; this fitting layout has scale 1 and full-size prompt buttons. Source ordering is checked here; the integrator must capture and inspect the shot. K-05 drops its tautological non-overlap `else`: horizontal margins are checked for every part, and horizontally overlapping parts must have the exact strip separation. The round 4 description above has been corrected accordingly. The copied layout-fixture file now names its app source and says to keep the copies in step. D-384's doubled dot texture follow-up remains untouched.
+
+### Round 8 validation, Close-out and Requests
+
+Ran checks one at a time with `VITEST_MAX_WORKERS=2` and `PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false`:
+
+- Tests: all six root-level game test files found by `rg -l 'placeController|controller' games/*/src/*.test.ts` (Tabao controller, replay-picker, level-select and one-level; Peek Poker reconnect; Rabakz phone-polish), plus Peek Poker `rules/phone.test.ts` and `rules/views.test.ts`, Rabakz `rules/phone-render.test.ts` and `rules/views.test.ts`, every `packages/platform/src/game/*.test.ts` and every non-DOM `packages/controller-kit/src/*.test.ts`. Final results across **48 files: 540 passed, 1 skipped**. The initial 46-file run had three failures, all in platform's `placement-regression.test.ts`; its three snapshots still used the unrounded diagonal step. Updated only the corresponding snapshot artifact and inspected the saved diff: only cook-ring coordinates and required widths change to the realised 1/64 px step. The three snapshot cases and both additional game view files then passed (41 tests). No other game test required an edit; the only edited game file is `games/tabao-rush/src/controller.test.ts`.
+- `pnpm exec tsc -b` — passed.
+- ESLint on the four round 8 changed TypeScript/UAT files, `--max-warnings 0` — passed.
+- Design lint — passed, 730 files scanned.
+
+Logs and the inspected snapshot diff: `uat/evidence/K-13-controller-layout-checks/r8-*`. No git command, DOM/browser test or `pnpm uat` was run. No game source, dependencies, lockfile or shared trackers changed.
+
+Integrator: capture and inspect the new fitting-layout motion-prompt shot and rerun the amended K-04/K-05 assertions on ports 5480/5481/5482. Browser acceptance remains pending. D-384 is cited from the integrator's review brief; it is on main and absent from this worktree's decision log, which was left untouched.

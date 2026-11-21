@@ -93,7 +93,6 @@ export default async function privatePanel(h) {
           const separation = geometry.margin === 13 ? 13 : 5; // D-203 / D-370 compact strip.
           assert.ok(Math.abs(part.top-panel.bottom-separation) <= 0.01,'exact private strip separation');
         }
-        else assert.ok(part.right <= panel.left || part.left >= panel.right);
       }
       for (const text of geometry.text) assert.ok(text.fits,'private text stays in its box');
       assert.equal(geometry.fits,'true','D-132 combined layout fits');

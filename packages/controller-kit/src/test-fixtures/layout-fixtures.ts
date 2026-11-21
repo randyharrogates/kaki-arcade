@@ -1,3 +1,4 @@
+// Copies apps/web/src/layout-fixtures.ts; keep these fixtures in step with the app.
 import type { Layout, LayoutPart } from '../layout-types';
 const faces: LayoutPart[] = [
   { kind:'button',id:'pick',button:'face-bottom',label:'Pick up' },
