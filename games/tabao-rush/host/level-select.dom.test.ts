@@ -55,7 +55,7 @@ it('TR-054 option A keeps eight cards inside 1920 × 1080 and removes focus moti
       await page.waitForFunction(() => Reflect.has(window, 'renderPhone'));
       await page.evaluate(isLeader => { (Reflect.get(window, 'renderPhone') as (value: boolean) => void)(isLeader); }, leader);
       expect(await page.locator('.ka-layout-engine').getAttribute('data-fits')).toBe('true');
-      expect(await page.getByText(leader ? /You choose the level/ : 'Mei is choosing the level', { exact: true }).count()).toBe(1);
+      expect(await page.getByText(leader ? /Watch the TV\./ : 'Mei is choosing the level', { exact: true }).count()).toBe(1);
       expect(await page.getByRole('button', { name: 'Choose', exact: true }).count()).toBe(leader ? 1 : 0);
       await page.close();
     }
