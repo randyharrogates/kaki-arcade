@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { CloudflareTurnProvider, CloudflareUsageSource, UsageMeter, createRelay, stunGrant } from './relay';
+import { CloudflareTurnProvider, CloudflareUsageSource, UsageMeter, createRelay, stunGrant, emptyGrant } from './relay';
 const response = () => Response.json({ iceServers: [{ urls: ['stun:stun.cloudflare.com:3478'] }, { urls: ['turn:turn.cloudflare.com:3478?transport=udp', 'turn:turn.cloudflare.com:53?transport=udp', 'turn:turn.cloudflare.com:3478?transport=tcp', 'turn:turn.cloudflare.com:80?transport=tcp', 'turns:turn.cloudflare.com:5349?transport=tcp', 'turns:turn.cloudflare.com:443?transport=tcp'], username: 'short-user', credential: 'short-secret' }] });
 describe('C-02 TURN provider', () => {
   it('posts key, bearer and TTL; never logs credentials or token', async () => {
@@ -17,13 +17,13 @@ describe('C-02 TURN provider', () => {
       if (kind === 'throw') return Promise.reject(new Error('private-token short-secret'));
       return Promise.resolve(kind === 'http' ? new Response('private-token', { status: 403 }) : kind === 'json' ? new Response('bad json') : Response.json({ iceServers: [] }));
     });
-    const log = vi.fn(); expect(await new CloudflareTurnProvider('key', 'private-token', 60, request, log).grant()).toEqual({ ...stunGrant(), ttlS: 60 });
+    const log = vi.fn(); expect(await new CloudflareTurnProvider('key', 'private-token', 60, request, log).grant()).toEqual({ ...stunGrant(), ttlS: 30 });
     expect(stunGrant().ttlS).toBe(0);
     expect(JSON.stringify(log.mock.calls)).not.toMatch(/private-token|short-secret/);
   });
   it('unconfigured dev logs once and never calls fetch', async () => {
     const request = vi.fn<typeof fetch>(); const log = vi.fn(); const provider = createRelay({}, () => undefined, request, log);
-    expect(await provider.grant()).toEqual(stunGrant()); await provider.grant(); expect(log).toHaveBeenCalledTimes(1); expect(request).not.toHaveBeenCalled();
+    expect(await provider.grant()).toEqual(emptyGrant()); await provider.grant(); expect(log).toHaveBeenCalledTimes(1); expect(request).not.toHaveBeenCalled();
   });
 });
 describe('C-02 usage meter', () => {

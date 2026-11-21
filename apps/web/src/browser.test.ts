@@ -20,7 +20,7 @@ describe('browser error mapping with injected transport (PLAT-009)', () => {
     let options: Parameters<typeof createHostTransport>[0] | undefined;
     const credentials = { code: 'H7KQ9MXR', hostToken: 'private-host-token' };
     const stop = vi.fn();
-    const refresh = vi.fn(() => false);
+    const refresh = vi.fn(() => true);
     const factory = vi.fn<typeof createHostTransport>(input => {
       options = input;
       return Promise.resolve({ credentials, stop, peers: new Map(), send: () => true, iceExpiresAt: 0, refreshIceIfExpired: refresh, refreshIce: () => false });
@@ -45,6 +45,8 @@ describe('browser error mapping with injected transport (PLAT-009)', () => {
     vi.useFakeTimers();
     const f = fixture(); let stop = (): void => undefined;
     const pending = f.deps.dial(undefined, f.callbacks, next => { stop = next; });
+    await Promise.resolve(); await Promise.resolve();
+    expect(f.refresh).not.toHaveBeenCalled();
     f.options.onRoom({ v: 1, t: 'created', ...f.credentials, reopened: false, ice: { servers: [], ttlS: 60, relay: 'available' } });
     await pending;
     expect(f.refresh).toHaveBeenCalledTimes(1);

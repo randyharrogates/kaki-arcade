@@ -23,18 +23,19 @@ D-121 and D-119 as supplied by the integrator; no protocol changes or new relay 
   The attempt sets nextAt; failure does not push it out. Success resets backoff.
   Snapshots include first attempt and retry state so hibernation preserves grace.
   Monthly usage is monotonic; a late previous-month result cannot overwrite this month.
-- Unconfigured dev grants retain TTL zero. Degraded and withheld grants have a 60 s TTL.
+- Unconfigured dev grants have empty server lists and TTL zero. Degraded grants have a
+  30 s TTL (round 5); withheld grants have a 60 s TTL.
   Netcode also refreshes legacy withheld grants with TTL zero, 30 s before expiry.
   The browser host checks renewal every 15 seconds, including with no phones present.
   Grants for join/relay messages and authenticated host upgrades are fetched before the
   critical section. apply reconciles current presence and sends synchronously inside it;
   grants with no remaining recipient are discarded. RoomObject regressions cover a closing
   phone, departing host and host reconnect/drop during pending grant work.
-- Phone advice is selected only by unreachable('relay-limit-reached'), forwarded by the
-  browser adapter before reconnect error handling. Joining with a withheld grant never
-  selects it. Negotiation timeout/failure maps only before the control channel ever opens;
-  a later failed connection does not blame relay. Exact copy is retained through retry wait:
-  **“Join the same Wi-Fi as the big screen.”** No layout or style changes.
+- Limited grants are recorded by the browser feedback adapter. An attempt that never opens
+  control shows D-250's `could-not-connect` advice when the reconnect driver ends it, for
+  fresh and previously seated phones. This mapping precedes host-disconnected and hold-over.
+  The advice includes Try again; there is no separate relay-limit-reached UI state.
+  Control-open clears the limited-attempt flag, including for later grants on that channel.
 - Usage snapshots are not written after room expiry. Meters remain per room for v1,
   each querying the same account/key aggregate. Known limit for Randy: D-121 requires one
   analytics reading per new room; room creation therefore exposes the account analytics API
@@ -45,14 +46,15 @@ D-121 and D-119 as supplied by the integrator; no protocol changes or new relay 
 Environment only: TURN_KEY_ID, TURN_API_TOKEN, TURN_ACCOUNT_ID, TURN_ANALYTICS_TOKEN,
 TURN_TTL_S (3600, bounded 1–86400), TURN_LIMIT_GB (800 decimal GB),
 TURN_USAGE_CACHE_S (600, minimum 1), TURN_USAGE_GRACE_S (1800).
-Missing credential bindings mean local STUN-only mode. No dependency, deployment binding,
+Missing credential bindings mean an empty ICE-server list (no outbound STUN). No dependency, deployment binding,
 secret, lockfile, protocol contract or shared tracker was changed.
 
 ## Validation
 
 Only the requested commands are used: `pnpm exec vitest run apps/signal packages/netcode apps/web`,
 `pnpm exec tsc -b tsconfig.build.json`, ESLint on changed TypeScript files and
-`pnpm run lint:design`. No full verify, network requests, UAT or evidence writes.
+`pnpm run lint:design`. No full verify, network requests, UAT or repository evidence writes. Round-5 commands and
+results are recorded below; earlier command descriptions are historical.
 
 Phone mutation checks individually remove reason retention, connecting-state retention,
 wait-state retention and browser forwarding. All four failed their targeted regression;
@@ -115,18 +117,125 @@ The integrator must stage and commit these changes in its writable checkout.
 - The onJoined reset, onError reset and renewal-cancel mutants each fail their regression.
   The browser fixture now models numeric browser timer handles so cancellation is observable.
 - Join credential waits are capped at 500 ms and shortened to leave 50 ms before the
-  opening deadline. Slow requests fall back to STUN with TTL 60 s for later refresh;
+  opening deadline. Slow requests originally fell back to STUN with TTL 60 s (superseded by round 5);
   pending grants remain shared until settled. A join arriving at 2.4 s completes by 2.9 s.
 - No protocol contract, shared tracker, dependency, deployment or network operation changed.
 
 Round-4 checks: **666 tests passed in 35 files** with
 `VITEST_MAX_WORKERS=2 pnpm exec vitest run apps/signal packages/netcode apps/web --exclude '**/*.dom.test.ts'`.
 `pnpm exec tsc -b tsconfig.build.json`, ESLint on the seven changed TypeScript files,
-and `git diff --check` passed. No full verify was run. Local test and mutation logs
-are saved under `uat/evidence/C-02-relay/round-4/`. Integrator review and the real-service
+and `git diff --check` passed. No full verify was run. The previously claimed
+`uat/evidence/C-02-relay/round-4/` logs are absent from this resumed worktree and, per
+review 5, were not committed. They are not available evidence; the counts above are the
+round-4 reported results, not checks rerun in round 5. Integrator review and the real-service
 checks in Requests remain outstanding; this round does not mark the issue done.
 
-Round-4 staging was blocked: git could not create the parent repository's
-`.git/worktrees/C-02/index.lock` (Operation not permitted). No round-4 commit was
-created. The integrator must stage and commit the changes; intended commit:
-`fix(relay): validate before credentials and preserve restored meter gate (NET-003, NET-004, DATA-005; C-02)`.
+Round 4 was committed by the integrator as `9c6153af`. The earlier statement that no
+round-4 commit existed was stale. Review 5 identifies `eb0a7b50` as the subsequent main
+merge. Round 5 resumed from parking after that integrator merge, on the supplied
+`issue/C-02-relay` worktree. No git command is used in this round.
+
+## Round 5 — NET-003, NET-004, DATA-005
+
+Implements D-372 and review 5. No platform reconnect changes were needed. The existing
+`could-not-connect` demo is already seatless in `apps/web/src/phone-demo.ts:13`, so that
+file needs no change. No per-room grant reuse is built, as ruled in D-372 (finding 5).
+
+| Finding | Fix file:line | Test |
+| --- | --- | --- |
+| 1 — degraded refresh | `apps/signal/src/core/relay.ts:56`, `apps/signal/src/room-object.ts:152`: TTL 30 s makes the expiry-minus-30 s check refresh on the first offer; 3 s existing refresh timeout remains | `apps/signal/src/core/relay.test.ts:15` provider failures; `apps/signal/src/room-object.test.ts:454` configured/unconfigured slow joins; `packages/netcode/src/review-r2.test.ts:711` real room core + host/phone transport builds the next phone peer with TURN |
+| 2, 9 — reachable, single advice | `apps/web/src/phone.ts:205`, `:213`, `:220`: remember limited grants until control opens, map before host-disconnected/hold-over to D-250 advice and Try again; separate copy removed | `apps/web/src/phone-relay.test.ts:22`: real createPhone + reconnect driver + transport, fresh and actually previously seated phone, delayed offer and PC that never connects; `apps/web/src/phone.test.ts:208` retention/reset and successful-control regressions |
+| 3 — host initial mint | `apps/web/src/browser.ts:138` starts renewal only with matching created acknowledgement and transport; `packages/netcode/src/transport.ts:21` initial expiry is Infinity | `apps/web/src/browser.test.ts:44` refresh stub returns true but is not called before created; `packages/netcode/src/review-r2.test.ts:733` no relay queued before created |
+| 4 — bucket accounting | `apps/signal/src/room-object.ts:164` reserved-token path retained and covered | `apps/signal/src/room-object.test.ts:466`: 60 back-to-back messages → 60 ICE replies and 60 grants; 61 messages → 60 replies/grants and one refusal. `bucketReserved: false` mutant fails both (30 replies), restored afterwards |
+| 5 — reuse | No cache, per D-372; short degraded TTL closes the redial gap | First-offer TURN regression above |
+| 6, 7 — integrator-owned docs | Exact recommended text below; protocol and ARCHITECTURE not edited | Documentation review by integrator |
+| 8 — offline local mode | `apps/signal/src/core/relay.ts:11`, `:120`, `apps/signal/src/core/room.ts:179`, `:227`, `:250`, `apps/signal/src/room-object.ts:82`, `:152`: empty unconfigured grants; STUN fallback only with TURN configured | `apps/signal/src/core/relay.test.ts:24` never fetches; `apps/signal/src/room-object.test.ts:454`, `:482` offline slow join/host/join/renewal; configured provider failure tests retain STUN |
+| 10 — expired upgrade | `apps/signal/src/room-object.ts:62`: require !candidate.expired before grant | `apps/signal/src/room-object.test.ts:475`: expired authenticated host upgrade returns 404 with no grant |
+| 11 — slice accuracy | This note corrects round-4 commit/evidence and records resume | No git command; commit/merge IDs supplied by brief/review |
+
+### Recommended protocol comment text (finding 6; integrator to apply)
+
+Replace the `off` bullet in `packages/protocol/src/signal.ts` with:
+
+```ts
+ * - `off`            no TURN servers: unconfigured local mode (empty list), or a
+ *                    temporary configured-provider fallback (STUN only)
+```
+
+Replace the `IceGrant.ttlS` comment with:
+
+```ts
+  /** Grant lifetime in seconds; refresh 30 s before expiry. TURN defaults to 3600 s;
+   * degraded STUN-only grants use 30 s, withheld grants 60 s. Zero means no expiry
+   * for unconfigured local mode (empty servers); legacy withheld zero retries at 60 s. */
+```
+
+### Recommended ARCHITECTURE Relay text (finding 7; integrator to apply)
+
+Replace the Relay bullet with:
+
+> **Relay (NET-003, NET-004; D-119, D-121, D-372):** ICE tries direct paths first.
+> Cloudflare TURN credentials default to 3600 s (configured range 1–86400 s).
+> Configured-provider failures or join-budget timeouts return STUN only with TTL 30 s;
+> withheld grants use STUN only with TTL 60 s. Without TURN settings, grants have an
+> empty server list and TTL zero: local development, UAT and performance runs make
+> no outbound STUN requests. Transports refresh 30 s before expiry, so degraded
+> phone grants refresh on the first offer; the host checks every 15 s after its
+> first created acknowledgement. A refresh unanswered for 3 s uses the existing grant.
+> One grant may be in flight per socket; join credential waits are capped at 500 ms
+> and shortened to leave 50 ms before the opening deadline. There is no per-room grant cache.
+> Each room has its own usage meter and waits up to 2 s for its first reading (D-121).
+> An over-limit reading withholds TURN; an under-limit, failed or timed-out reading
+> permits it. Thereafter D-119 permits unknown usage for 30 minutes from the last
+> good reading or first attempt; equality with the configured limit permits issuance.
+> One analytics call per new room is the known account API load limit; there is no
+> shared meter. Delayed readings, grace and issued credentials permit overshoot:
+> this is an issuance cut-off, not a billing cap. A limited phone attempt that never
+> opens control shows the D-250 could-not-connect advice with Try again, including
+> previously seated phones. Environment settings: TURN_KEY_ID, TURN_API_TOKEN,
+> TURN_ACCOUNT_ID, TURN_ANALYTICS_TOKEN, TURN_TTL_S (3600), TURN_LIMIT_GB (800 decimal GB),
+> TURN_USAGE_CACHE_S (600) and TURN_USAGE_GRACE_S (1800).
+
+Suggested integrator log line: “C-02 review 5: document relay lifetimes, first-offer refresh,
+per-room metering and its load limit, issuance cut-off, environment settings, offline local
+mode, one in-flight grant per socket and the join credential budget (D-119/D-121/D-372).”
+
+### Real-service checks for Randy (review 5; do not block merge)
+
+1. `generate-ice-servers` with key ID, bearer token and TTL: verify `iceServers` array,
+   STUN and port-53 TURN URLs, and whether browsers should filter port-53 URLs.
+2. GraphQL `callsTurnUsageAdaptiveGroups`: verify `sum.egressBytes`, filters `keyId`,
+   `datetime_geq`, `datetime_leq`, acceptance of a month-long UTC range, analytics
+   delay, and whether egress is billed in decimal GB.
+3. Confirm the analytics API rate limit against one reading per new room.
+4. Test whether host-side relay alone connects a phone when UDP is blocked.
+5. Measure real browsers' time to `connectionState === 'failed'` when no pair succeeds.
+6. Confirm current pricing: the review's 1,000 GB free then US$0.05/GB remains unverified here.
+
+Integrator also owns findings 6/7, the shared trackers and the X-release help-page re-check
+for finding 9. Real-device/UAT advice screenshots and independent review remain outstanding;
+this round does not mark NET-003/004 done. No DOM/browser runner, network, install, commit,
+git, tracker, contract, lockfile or ARCHITECTURE edit was made.
+
+### Round-5 check results
+
+All checks ran sequentially with `VITEST_MAX_WORKERS=2` and
+`PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false`; the combined run also set web/signal/UAT
+ports to 5100/5101/5102.
+
+- Targeted tests: the seven changed/affected test files passed after correcting the bucket
+  rejection expectation. The final affected phone/room subset passed 163 tests in 3 files.
+- `pnpm exec tsc -b tsconfig.build.json`: passed after correcting the configured fixture's
+  environment cast.
+- ESLint on all 12 changed TypeScript files with `--max-warnings 0`: passed after typing
+  the test's parsed signal.
+- `pnpm run lint:design`: passed, 713 files scanned.
+- Exactly one combined run:
+  `pnpm exec vitest run apps/signal packages/netcode packages/protocol packages/platform apps/web --exclude '**/*.dom.test.ts' --exclude 'apps/web/src/layout-fixtures.test.ts'`:
+  **165 files passed; 2,768 tests passed, 1 skipped (2,769 total)**, 62.21 s.
+- The reserved-token mutant was tested separately: both bucket regressions failed as
+  expected, 30 ICE replies versus 60. Implementation restored before all final checks.
+  Its local diagnostic log is `/tmp/C-02-round5-bucket-mutant.log`, not repository/UAT evidence.
+
+No round-5 commit was attempted, per the brief. Independent review, integration of the
+recommended documentation and the real-service/UAT checks above remain the close-out requests.

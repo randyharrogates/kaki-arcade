@@ -8,6 +8,7 @@ export const relayLog: RelayLog = message => {
   // eslint-disable-next-line no-console
   console.warn(message);
 };
+export const emptyGrant = (): IceGrant => ({ servers: [], ttlS: 0, relay: 'off' });
 export const stunGrant = (relay: IceGrant['relay'] = 'off'): IceGrant => ({
   servers: [{ urls: ['stun:stun.cloudflare.com:3478'], username: null, credential: null }], ttlS: relay === 'off' ? 0 : 60, relay,
 });
@@ -52,7 +53,7 @@ export class CloudflareTurnProvider implements TurnProvider {
       const checked = decodeToPhoneSignal(JSON.stringify({ v: 1, t: 'ice', ice }));
       if (!checked.ok || !turn.length || turn.some(server => !server.username || !server.credential)) throw new Error();
       return ice;
-    } catch { this.log('TURN credential request failed; using STUN only'); return { ...stunGrant(), ttlS: 60 }; }
+    } catch { this.log('TURN credential request failed; using STUN only'); return { ...stunGrant(), ttlS: 30 }; }
   }
 }
 export class CloudflareUsageSource implements UsageSource {
@@ -115,8 +116,8 @@ export function createRelay(env: RelayEnv, waitUntil: (promise: Promise<void>) =
   request: typeof fetch = (input, init) => fetch(input, init), log: RelayLog = relayLog,
   storage?: { get(): Promise<UsageSnapshot | undefined>; put(value: UsageSnapshot): Promise<void> }): TurnProvider {
   if (!env.TURN_KEY_ID || !env.TURN_API_TOKEN) {
-    log('TURN not configured; using STUN only');
-    return { grant: () => Promise.resolve(stunGrant()) };
+    log('TURN not configured; using no ICE servers');
+    return { grant: () => Promise.resolve(emptyGrant()) };
   }
   const provider = new CloudflareTurnProvider(env.TURN_KEY_ID, env.TURN_API_TOKEN,
     Math.max(1, Math.floor(number(env.TURN_TTL_S, 3600, 86400))), request, log);

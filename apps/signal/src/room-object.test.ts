@@ -43,9 +43,9 @@ function object(ctx: FakeState): RoomObject {
 function socket(s: FakeSocket): Parameters<RoomObject['webSocketMessage']>[0] {
     return s as unknown as Parameters<RoomObject['webSocketMessage']>[0];
 }
-async function setup() {
+async function setup(configured = false) {
     const ctx = new FakeState();
-    const room = object(ctx);
+    const room = configured ? new RoomObject(ctx as unknown as ConstructorParameters<typeof RoomObject>[0], { TURN_KEY_ID: 'k', TURN_API_TOKEN: 't' } as ConstructorParameters<typeof RoomObject>[1]) : object(ctx);
     await room.fetch(new Request('https://room/init?code=BCDF2345', { method: 'POST' }));
     const saved = ctx.records.get('room') as RoomState;
     const upgrade = async (route = 'phone', token: string | null = saved.hostToken) => {
@@ -451,12 +451,39 @@ it.each(['available', 'limit-reached'] as const)('NET-003 host relay replies wit
     await h.send(host, { t: 'relay' });
     expect(messages(host).at(-1)).toEqual({ v: 1, t: 'ice', ice });
 });
-it('NET-003 slow join credentials fall back before the opening deadline', async () => {
-    const h = await setup(); const phone = (await h.upgrade()).ws;
+it.each([false, true])('NET-003 slow join credentials fall back before the opening deadline (configured=%s)', async configured => {
+    const h = await setup(configured); const phone = (await h.upgrade()).ws;
     vi.spyOn((h.room as unknown as { relay: { grant(): Promise<IceGrant> } }).relay, 'grant').mockReturnValue(new Promise(() => undefined));
     vi.setSystemTime(2400);
     const pending = h.send(phone, { t: 'join', code: 'BCDF2345', roomToken: null });
     await vi.advanceTimersByTimeAsync(500); await pending;
     expect(phone.closed).toBe(false);
-    expect(messages(phone).at(-1)).toMatchObject({ t: 'joined', ice: { relay: 'off', ttlS: 60 } });
+    expect(messages(phone).at(-1)).toMatchObject({ t: 'joined', ice: configured
+        ? { relay: 'off', ttlS: 30, servers: [{ urls: ['stun:stun.cloudflare.com:3478'] }] }
+        : { relay: 'off', ttlS: 0, servers: [] } });
+});
+
+it.each([60, 61])('DATA-005 %i back-to-back relay messages mint only allowed grants without double charging', async count => {
+    const h = await setup(); const host = await h.host();
+    const grant = vi.spyOn((h.room as unknown as { relay: { grant(): Promise<IceGrant> } }).relay, 'grant');
+    for (let i = 0; i < count; i++) await h.send(host, { t: 'relay' });
+    const replies = messages(host).filter(message => message.t === 'ice');
+    expect(replies).toHaveLength(60);
+    expect(grant).toHaveBeenCalledTimes(60);
+    expect(messages(host).filter(message => message.t === 'error')).toHaveLength(count - 60);
+});
+it('NET-003 DATA-005 expired host upgrades spend no credential', async () => {
+    const h = await setup(); await h.host();
+    vi.setSystemTime(ABSOLUTE_MS + 1); await h.room.alarm();
+    const grant = vi.spyOn((h.room as unknown as { relay: { grant(): Promise<IceGrant> } }).relay, 'grant');
+    expect((await h.upgrade('host')).status).toBe(404);
+    expect(grant).not.toHaveBeenCalled();
+});
+it('NET-003 unconfigured host, join and renewal have no outbound ICE servers', async () => {
+    const h = await setup(); const host = await h.host(); const phone = (await h.upgrade()).ws;
+    await h.send(phone, { t: 'join', code: 'BCDF2345', roomToken: null });
+    await h.send(host, { t: 'relay' });
+    for (const message of [...messages(host), ...messages(phone)].filter(message => ['created', 'joined', 'ice'].includes(String(message.t)))) {
+        expect(message.ice).toEqual({ servers: [], ttlS: 0, relay: 'off' });
+    }
 });

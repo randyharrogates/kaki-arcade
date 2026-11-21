@@ -8,7 +8,7 @@ export const IDLE_MS = 10 * 60 * 1000;
 export const OPENING_MS = 3000;
 export const MAX_UNIDENTIFIED = 16;
 export const ABSOLUTE_MS = 12 * 60 * 60 * 1000;
-import { stunGrant } from './relay';
+import { emptyGrant } from './relay';
 export interface SocketState {
     id: string;
     role: 'opening' | 'host' | 'phone';
@@ -176,7 +176,7 @@ function handleConnect(context: Transition, event: Extract<Event, { t: 'connect'
     });
     if (event.authenticatedHost) {
         send(event.id, { v, t: 'created', code: state.code, hostToken: state.hostToken,
-            reopened: state.hostOpened, ice: stunGrant() });
+            reopened: state.hostOpened, ice: emptyGrant() });
         state.hostOpened = true;
         for (const p of phones()) {
             send(p.id, { v, t: 'host', present: true });
@@ -224,7 +224,7 @@ function handleOpening(
             }
             s.role = 'phone';
             send(s.id, { v, t: 'joined', peer: s.id, roomToken: s.roomToken, hostPresent:
-              !!host(), ice: stunGrant() });
+              !!host(), ice: emptyGrant() });
             const h = host();
             if (h)
                 send(h.id, { v, t: 'peer-joined', peer: s.id });
@@ -247,7 +247,7 @@ function handleEstablished(
                 send(s.id, { v, t: 'pong' });
                 break;
             case 'relay':
-                send(s.id, { v, t: 'ice', ice: stunGrant() });
+                send(s.id, { v, t: 'ice', ice: emptyGrant() });
                 break;
             case 'to-host': {
                 const h = host();

@@ -18,7 +18,7 @@ export async function createHostTransport(options: HostTransportOptions) {
   let ice: IceGrant = { servers: [], ttlS: 0, relay: 'off' };
   let pairing: Pairing | null = null;
   let stopped = false;
-  let iceExpiresAt = 0;
+  let iceExpiresAt = Infinity;
   const pending: ToHostSignal[] = [];
   const waitingPeers = new Set<string>();
   let refreshing = false;

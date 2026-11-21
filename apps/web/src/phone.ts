@@ -56,7 +56,6 @@ export const phoneCopy = {
   'room-full': ['This room is full', 'All 8 seats are taken. Try another room.'],
   'room-not-found': ['Room not found', 'Check the code on the TV and try again.'],
   'room-gone': ['This room has closed', 'Join the new room on the TV.'],
-  'relay-limit-reached': ['Can’t connect to the big screen', 'Join the same Wi-Fi as the big screen.'],
   unreachable: ['Can’t reach the room', 'We’ll keep trying.'],
   'host-disconnected': ['Host disconnected', 'We’ll rejoin your seat when the host returns.'],
   replaced: ['You’re connected in another tab', 'Use that tab to stay in your seat.'],
@@ -108,6 +107,7 @@ export function createPhone(deps: PhoneDependencies, codeQuery: string | null, c
   let everSeated = false;
   let unavailable = false;
   let relayLimited = false;
+  let relayAdviceShown = false;
   let naming = false;
   let peer: { sendPhone(message: PhoneMessage): boolean; inputSender?: { change(buttons: number, analog: AnalogInput): void } | null } | undefined;
   const heldControls = new Map<string, number>();
@@ -134,12 +134,13 @@ export function createPhone(deps: PhoneDependencies, codeQuery: string | null, c
   function publish(state: PhoneState, input: Partial<PhoneView> = {}): void {
     if (stopped) return;
     // Signalling retries must not hide the advice; a host seat still proceeds normally.
-    if (state === 'connecting' && view.state === 'could-not-connect') state = 'could-not-connect';
+    if (state === 'connecting' && view.state === 'could-not-connect' && (!relayAdviceShown || relayLimited)) state = 'could-not-connect';
     if (state !== 'connecting') cancelConnecting();
     else if (connectingTimer === undefined) connectingTimer = deps.clock.schedule(() => {
       connectingTimer = undefined;
       if (view.state === 'connecting') publish('could-not-connect');
     }, 15000);
+    if (state === 'could-not-connect' && view.state !== state) relayAdviceShown = relayLimited;
     const next = phoneView(state, { ...view, ...input });
     if ((view.phase === 'playing' && next.phase !== 'playing') || !next.connected || next.teamSetup) neutral();
     if (input.gameLayout && (heldStick !== undefined || heldTilt !== undefined || heldControls.size > 0)) {
@@ -201,26 +202,27 @@ export function createPhone(deps: PhoneDependencies, codeQuery: string | null, c
         if (state === 'back-in-seat') { if (view.seat !== null) publish('lobby'); return; } // Seat message supplies the public identity.
         // No host has answered a fresh join yet: keep its connecting window running.
         // A phone that never had a seat has no hold to end: keep (or show) the advice instead (D-267).
-        const mapped = state === 'hold-over' && !everSeated ? 'could-not-connect' : state === 'host-disconnected' && !everSeated ? 'connecting' : state === 'connecting' && relayLimited ? 'relay-limit-reached' : state === 'connecting' && unavailable ? 'unreachable' : state === 'connecting' && everSeated ? 'host-disconnected' : state === 'room-gone' && !everSeated ? 'room-not-found' : state;
+        const mapped = relayLimited && ['connecting', 'host-disconnected', 'hold-over'].includes(state) ? 'could-not-connect' : state === 'hold-over' && !everSeated ? 'could-not-connect' : state === 'host-disconnected' && !everSeated ? 'connecting' : state === 'connecting' && unavailable ? 'unreachable' : state === 'connecting' && everSeated ? 'host-disconnected' : state === 'room-gone' && !everSeated ? 'room-not-found' : state;
         publish(mapped, state === 'left' ? { seat: null, colour: '', leader: false } : {});
       }, message: input => { if (current === generation) message(input); },
       dial(options) {
+        let controlOpened = false;
         let cancelled = false; let link: { stop(): void } | undefined; let timer: unknown;
         const start = (): void => {
           if (cancelled || current !== generation) return;
-          link = deps.dial({ ...options, onJoined(joined) { if (joined.ice.relay !== 'limit-reached') relayLimited = false; options.onJoined(joined); }, onError(reason) { if (reason !== 'relay-limit-reached') relayLimited = false; options.onError(reason); }, onPeer(next) { peer = next; neutral(); options.onPeer(next); } }, {
+          link = deps.dial({ ...options, onJoined(joined) { if (joined.ice.relay !== 'limit-reached') relayLimited = false; options.onJoined(joined); }, onError(reason) { if (reason !== 'relay-limit-reached') relayLimited = false; options.onError(reason); }, onState(state) { if (state === 'control-open') { controlOpened = true; relayLimited = false; } options.onState(state); }, onPeer(next) { peer = next; neutral(); options.onPeer(next); } }, {
             unreachable(reason) {
               if (cancelled || current !== generation) return;
               unavailable = true; relayLimited = reason === 'relay-limit-reached';
               allowedAt = Math.max(allowedAt, deps.clock.now() + Math.min(30000, 1000 * 2 ** Math.min(failures++, 5)));
-              publish(reason === 'relay-limit-reached' ? 'relay-limit-reached' : 'unreachable');
+              publish(reason === 'relay-limit-reached' ? 'could-not-connect' : 'unreachable');
             },
-            grant(limited) { if (!limited && current === generation && !cancelled) relayLimited = false; },
+            grant(limited) { if (current === generation && !cancelled) relayLimited = limited && !controlOpened; },
             retryAfter(ms) { if (cancelled || current !== generation) return; if (Number.isFinite(ms) && ms > 0) allowedAt = Math.max(allowedAt, deps.clock.now() + Math.min(30000, ms)); },
           });
         };
         const wait = allowedAt - deps.clock.now();
-        if (wait > 0) { publish(relayLimited ? 'relay-limit-reached' : 'unreachable'); timer = deps.clock.schedule(start, wait); } else start();
+        if (wait > 0) { publish(relayLimited ? 'could-not-connect' : 'unreachable'); timer = deps.clock.schedule(start, wait); } else start();
         return { stop() { cancelled = true; deps.clock.cancel(timer); link?.stop(); } };
       },
     });

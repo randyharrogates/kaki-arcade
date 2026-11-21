@@ -1,4 +1,4 @@
-import { createRelay, stunGrant, relayLog } from './core/relay';
+import { createRelay, stunGrant, emptyGrant, relayLog } from './core/relay';
 import type { IceGrant } from '@kaki/protocol';
 import type { RelayEnv, TurnProvider } from './core/relay';
 import { dailyCounts } from './counts';
@@ -59,7 +59,7 @@ export class RoomObject {
         const candidate = await this.load();
         const secret = parseHostSubprotocols((request.headers.get('Sec-WebSocket-Protocol') ?? '').split(',').map(value => value.trim()));
         const ice = request.headers.get('Upgrade')?.toLowerCase() === 'websocket' &&
-            new URL(request.url).pathname.endsWith('/host') && candidate && secret && equalSecret(secret, candidate.hostToken)
+            new URL(request.url).pathname.endsWith('/host') && candidate && !candidate.expired && secret && equalSecret(secret, candidate.hostToken)
             ? await this.relay.grant() : undefined;
         return this.critical(async () => {
             const url = new URL(request.url);
@@ -79,7 +79,7 @@ export class RoomObject {
                     code,
                     hostToken: room.hostToken,
                     reopened: false,
-                    ice: stunGrant(),
+                    ice: emptyGrant(),
                 });
             }
             await this.apply({ t: 'alarm' });
@@ -149,7 +149,7 @@ export class RoomObject {
                 const budget = Math.max(0, Math.min(500, prepared.openedAt + OPENING_MS - Date.now() - 50));
                 let timer: ReturnType<typeof setTimeout> | undefined;
                 try { ice = await Promise.race([pending, new Promise<IceGrant>(resolve => {
-                    timer = setTimeout(() => { resolve({ ...stunGrant(), ttlS: 60 }); }, budget);
+                    timer = setTimeout(() => { resolve(this.env?.TURN_KEY_ID && this.env.TURN_API_TOKEN ? { ...stunGrant(), ttlS: 30 } : emptyGrant()); }, budget);
                 })]); } finally { if (timer !== undefined) clearTimeout(timer); }
             } else ice = await pending;
         }

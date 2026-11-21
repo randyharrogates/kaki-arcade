@@ -707,3 +707,34 @@ it.each(['phone', 'host'] as const)('NET-004 %s queued SDP failure after control
   peer.signal({ kind: role === 'host' ? 'answer' : 'offer', sdp: 'rejected' });
   await flush(); expect(peer.closed).toBe(true); expect(errors).toEqual([]);
 });
+
+it('NET-003 degraded join refreshes on the first offer and builds the next peer with TURN', async () => {
+  const clock = new Clock(); const server = new RealServer(clock); const configs: IceConfigurationLike[] = [];
+  const turn: IceGrant = { servers: [{ urls: ['turn:relay.example:3478'], username: 'u', credential: 'c' }], ttlS: 3600, relay: 'available' };
+  const phone = createPhoneTransport({ ...base(clock), code: CODE,
+    socket: (url, protocols) => {
+      const socket = server.socket(url, protocols); const receive = socket.receive.bind(socket);
+      socket.receive = data => {
+        const message = JSON.parse(data as string) as { t: string; ice?: IceGrant };
+        if (message.t === 'joined') message.ice = { servers: [{ urls: ['stun:degraded.example'], username: null, credential: null }], ttlS: 30, relay: 'off' };
+        if (message.t === 'ice') message.ice = turn;
+        receive(JSON.stringify(message));
+      }; return socket;
+    }, factory: config => { configs.push(config); return new FakePC(clock); }, onJoined: noop, onPeer: noop, onError: noop });
+  await settle(clock, 100);
+  expect(configs).toHaveLength(1);
+  const host = await createHostTransport({ ...base(clock), socket: server.socket, credentials: { code: CODE, hostToken: SECRET }, fetch: () => { throw new Error('unused'); }, factory: () => new FakePC(clock), onRoom: noop, onPeer: noop, onError: noop });
+  await settle(clock, 100);
+  expect(server.log.filter(message => message.t === 'ice')).toHaveLength(1);
+  expect(configs).toHaveLength(2);
+  expect(configs.at(-1)?.iceServers).toEqual([{ urls: ['turn:relay.example:3478'], username: 'u', credential: 'c' }]);
+  expect(phone.peer?.hasRemoteDescription).toBe(true); phone.stop(); host.stop();
+});
+it('NET-003 host cannot queue renewal before its first created grant', async () => {
+  const clock = new Clock(); const socket = new FakeSocket();
+  const host = await createHostTransport({ ...base(clock), socket: () => socket, credentials: { code: CODE, hostToken: SECRET }, fetch: () => { throw new Error('unused'); }, factory: () => new FakePC(clock), onRoom: noop, onPeer: noop, onError: noop });
+  expect(host.refreshIceIfExpired()).toBe(false);
+  socket.open(); expect(socket.sent.some(message => (JSON.parse(message) as { t: string }).t === 'relay')).toBe(false);
+  socket.receive(JSON.stringify({ v, t: 'created', code: CODE, hostToken: SECRET, reopened: false, ice: { ...grant(), ttlS: 30 } }));
+  expect(host.refreshIceIfExpired()).toBe(true); host.stop();
+});
