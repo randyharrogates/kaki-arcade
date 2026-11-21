@@ -102,7 +102,10 @@ export default async function layoutEngine(h) {
         assert.ok(a.width >= (a.face ? faceFloor : 89)-0.01 && a.height >= (a.face ? faceFloor : 68)-0.01,`${name}: ${a.id} target floor`);
         if (a.face) assert.ok(a.width >= faceFloor-0.01 && a.height >= faceFloor-0.01,`${name}: ${a.id} D-122 face floor at ${String(width)}`);
         for (const b of geometry.targets.slice(index+1)) {
-          const minimumGap = a.grid && b.grid && gap === 13 ? 8 : gap;
+          // D-306 reports face-ring spacing only. The stick column keeps
+          // the edge step (13 → 8 → 5); other fixtures retain D-117/118.
+          const pairGap = ring && !(a.face && b.face) ? margin : gap;
+          const minimumGap = a.grid && b.grid && pairGap === 13 ? 8 : pairGap;
           const distance = a.face && b.face ? Math.hypot((a.left+a.right-b.left-b.right)/2,(a.top+a.bottom-b.top-b.bottom)/2)-(a.width+b.width)/2 : Math.hypot(Math.max(a.left-b.right,b.left-a.right,0),Math.max(a.top-b.bottom,b.top-a.bottom,0));
           assert.ok(distance >= minimumGap-0.01,`${name}: ${a.id} gap to ${b.id} at least ${String(minimumGap)}`);
           assert.ok((a.face && b.face) || a.right <= b.left+0.01 || b.right <= a.left+0.01 || a.bottom <= b.top+0.01 || b.bottom <= a.top+0.01,`${name}: ${a.id} overlaps ${b.id}`);

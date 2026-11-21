@@ -44,6 +44,18 @@ it.each([[667,375,307],[844,390,322],[932,430,362]])('CTRL-002 K-04 D-306 ring p
     expect(part.top+part.height).toBeLessThanOrEqual(playHeight-13);
   }
   const faces = placed.parts.filter(p => p.control.kind === 'button');
+  const stick = placed.parts.find(p => p.control.kind === 'stick');
+  if (!stick) throw new Error('Missing stick');
+  const stickDistances = faces.map(face => Math.hypot(
+    Math.max(stick.left-face.left-face.width,face.left-stick.left-stick.width,0),
+    Math.max(stick.top-face.top-face.height,face.top-stick.top-stick.height,0)));
+  // D-306's reported ring gap is distinct from the stick column clearance.
+  expect(Math.min(...stickDistances)).toBeCloseTo(13);
+  for (const distance of stickDistances) expect(distance).toBeGreaterThanOrEqual(placed.margin-0.01);
+  for (const [index,a] of faces.entries()) for (const b of faces.slice(index+1)) {
+    const distance = Math.hypot(a.left-b.left,a.top-b.top)-a.width;
+    expect(distance).toBeGreaterThanOrEqual(placed.gap-0.01);
+  }
   const [a,b] = faces;
   if (!a || !b) throw new Error('Missing faces');
   expect(Math.hypot(a.left-b.left,a.top-b.top)-a.width).toBeCloseTo(placed.gap);

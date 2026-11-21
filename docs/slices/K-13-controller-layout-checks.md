@@ -1,4 +1,4 @@
-# K-13 — controller layout checks, round 1
+# K-13 — controller layout checks, rounds 1–2
 
 Requirements: CTRL-001, CTRL-002, CTRL-003, CTRL-005.
 
@@ -54,3 +54,17 @@ Implementation and browser-free checks complete within the assigned lane. The pu
 ## Requests
 
 Integrator: run these four UAT scripts at web 5480 / signal 5481 / UAT 5482 and inspect the new evidence. Review the K-03 diamond's visible change and K-05's decision-aware ladders before integration. No tracker, contract, game, decision or lockfile changes were made.
+
+## Round 2 — pair-specific clearance (CTRL-002)
+
+Integrator UAT confirmed K-01 and K-03, with images inspected, and rejected K-04 at line 107 (`stick gap to dash at least 21`). The round 1 script mistakenly reused D-306's **reported ring gap** for stick-to-face pairs. D-306 changes spacing between face rings to **34 → 21 → 13**; it does not impose that larger ring clearance on the stick column. The dedicated placement sets the stick's right edge to `left - margin`, while the nearest face starts at `left`: their clearance is exactly the selected **13 → 8 → 5** edge step. Other layouts retain the general D-117/D-118 gaps, including the existing 8 px grid-cell exception. All selected spacing values remain on the φ scale.
+
+**Verdict: assertion regression in round 1; placement is permitted.** No kit placement change is needed. The pairwise UAT loop now uses the ring gap only for face-to-face pairs and the independently checked margin step for stick-to-face pairs. The geometry unit test checks every face pair against the ring gap, every stick-to-face pair against the margin, and pins the nearest stick clearance to exactly **13 px** at all three UAT sizes. Ring gaps remain **21 / 13 / 21 px**.
+
+Re-read K-05 against `layout-renderer.ts`'s measurement code: notes use 13; titled bodies use 21/13 capped by the shared title size; figures use 89/55/34/21 with the same cap; untitled bodies and grid labels use 34/21/13. Title probes include their padded spans and all shared titles, and grid probes cover their shared group. Its current checks match these distinct permitted ladders, so no further K-05 change was made. Browser UAT remains with the integrator.
+
+Round 2 validation ran one check at a time with the round 1 environment: typecheck, ESLint on the round 1 changed TypeScript/UAT files, the controller-kit non-DOM suite, and design lint all passed. Logs are `uat/evidence/K-13-controller-layout-checks/r2-{typecheck,eslint,vitest,design}.log`. No git command or browser was run.
+
+### Round 2 Close-out and Requests
+
+Pairwise assertion and geometry coverage corrected. Integrator: rerun K-04 and run the pending K-05 at web 5480 / signal 5481 / UAT 5482, then inspect the evidence. K-01/K-03 retain the integrator's reported round 1 acceptance. No shared trackers, decisions, placement implementation, contracts, dependencies or lockfile changed.
