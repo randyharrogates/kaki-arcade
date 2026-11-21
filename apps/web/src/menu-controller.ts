@@ -1,3 +1,6 @@
+import { MENU_CONTINUE } from './menu-continue';
+import { fieldSummary } from './game-setup';
+import { TEAM_LABELS } from '@kaki/platform';
 import type { LayoutOutput } from '@kaki/controller-kit';
 import type { Layout } from '@kaki/platform/phone-placement-types';
 import type { PhoneView } from './phone';
@@ -8,10 +11,17 @@ export const menuLayout: Layout = { revision: 0, controls: [
   { kind: 'button', id: 'console-menu-choose', button: 'face-right', label: 'Choose' },
   { kind: 'button', id: 'console-menu-back', button: 'face-bottom', label: 'Back' },
 ] };
+/** RZ-032 / D-355: use the registered game action, retaining gameplay pause. */
+export function scoreboardRemote(view: PhoneView): boolean {
+  const control = MENU_CONTINUE[view.picker?.game?.id ?? ''];
+  return view.phase === 'playing' && !!control && !!view.gameLayout?.controls.some(c => c.id === control);
+}
 export function menuScreen(view: PhoneView): boolean {
   if (!view.connected || view.seat === null) return false;
   if (view.phase === 'paused' || view.phase === 'results') return true;
-  if (view.renaming || view.teamSetup?.screen === 'teams') return false;
+  if (view.renaming) return false;
+  if (view.teamSetup?.screen === 'teams') return true;
+  if (view.phase === 'playing' && view.leader && scoreboardRemote(view)) return true;
   if (view.settings) return true;
   return view.phase === 'lobby' && (view.picker?.screen === 'picker' || view.picker?.screen === 'start');
 }
@@ -51,5 +61,19 @@ export function dispatchMenuKey(key: string, leader: boolean, paused: boolean, w
 
 /** Shared by the route and non-DOM gameplay-layout checks. */
 export function controllerLayout(view: PhoneView): Layout | null | undefined {
-  return menuScreen(view) ? menuLayoutFor(view.gameLayout) : view.gameLayout;
+  if (!menuScreen(view)) return view.gameLayout ? { ...view.gameLayout, controls: view.gameLayout.controls.filter(c => !c.audience || c.audience === 'everyone' || (c.audience === 'leader') === view.leader) } : view.gameLayout;
+  if (!view.leader && view.phase !== 'paused' && view.teamSetup?.screen !== 'teams') return { revision: 0, controls: [] };
+  return view.teamSetup?.screen === 'teams' ? { ...menuLayout, controls: [{ kind: 'stick', id: 'console-menu-stick' }, ...menuLayout.controls.filter(c => view.leader || c.kind !== 'dpad')] } : menuLayoutFor(view.gameLayout);
+}
+
+/** D-355: a single status accompanies the controller, never a phone picker. */
+export function selectionStatus(view: PhoneView): string | null {
+  const setup = view.teamSetup;
+  if (setup?.screen === 'teams') return `${setup.notice ? `${setup.notice} · ` : ''}You are on ${TEAM_LABELS[setup.players.find(p => p.seat === view.seat)?.team ?? 0]} · Stick to move${view.leader ? '' : ` · ${view.picker?.leaderName ?? view.roomLeaderName ?? 'The leader'} starts`}`;
+  if (setup?.screen !== 'choice') return null;
+  if (!view.leader) return `${view.picker?.leaderName ?? view.roomLeaderName ?? 'The leader'} chooses`;
+  const fields = setup.settings?.fields ?? [];
+  const row = setup.focus?.row ?? 0;
+  const field = fields[row];
+  return field ? `${field.label}: ${fieldSummary(field)} · ← → change` : setup.teamsOffered && row === fields.length ? `Teams ${setup.enabled ? 'on' : 'off'} · ← → change` : 'Circle to start · Cross back';
 }

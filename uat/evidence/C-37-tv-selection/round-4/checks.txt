@@ -1,0 +1,9 @@
+C-37b round 4 — PLAT-006, PLAT-025; D-355, D-359
+All invocations used VITEST_MAX_WORKERS=2 and PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false.
+Targeted vitest: tv-selection-focus 2 passed; game-setup 17 passed; tv-selection 4 passed; host 46 passed.
+tsc -b tsconfig.build.json: passed.
+ESLint changed TS/TSX: passed after prefer-optional-chain correction.
+Design lint: passed, 714 files.
+Single web merge-layer invocation (excluding **/*.dom.test.ts and apps/web/src/layout-fixtures.test.ts): 77 files, 770 tests passed.
+No DOM/browser tests, git, commits, network or installs.
+Rendered geometry is pending integrator validation.

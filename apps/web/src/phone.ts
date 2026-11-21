@@ -145,7 +145,7 @@ export function createPhone(deps: PhoneDependencies, codeQuery: string | null, c
     }, Math.max(0, 15000 - (deps.clock.now() - joinStartedAt)));
     if (state === 'could-not-connect' && view.state !== state) relayAdviceShown = relayLimited;
     const next = phoneView(state, { ...view, ...input });
-    if ((view.phase === 'playing' && next.phase !== 'playing') || !next.connected || next.teamSetup) neutral();
+    if ((view.phase === 'playing' && next.phase !== 'playing') || !next.connected || next.teamSetup && next.teamSetup.screen !== view.teamSetup?.screen) neutral();
     if (input.gameLayout && (heldStick !== undefined || heldTilt !== undefined || heldControls.size > 0)) {
       const controls = input.gameLayout.controls;
       if ((heldTilt !== undefined && !controls.some(c => c.id === heldTilt && c.kind === 'tilt')) || (heldStick !== undefined && !controls.some(c => c.id === heldStick && c.kind === 'stick')) ||
@@ -294,7 +294,7 @@ export function createPhone(deps: PhoneDependencies, codeQuery: string | null, c
           if (key === menuStickKey) return;
           menuStickKey = key;
         }
-        if (key) peer?.sendPhone({ v: 1, t: 'action', rev: 0, viewRev: null, data: { control: 'console-menu', key } });
+        if (key) peer?.sendPhone({ v: 1, t: 'action', rev: view.gameLayout?.revision ?? 0, viewRev: view.teamSetup?.revision ?? view.gameViewRevision ?? null, data: { control: 'console-menu', key, ...(view.teamSetup ? { epoch: view.teamSetup.epoch ?? null, navigation: output.control === 'console-menu-pad', direct: output.control === 'console-menu-stick' } : {}) } });
         return;
       }
       if (output.phase === 'release' || (output.phase === 'change' && typeof output.value === 'object' && output.value.x === 0 && output.value.y === 0 && heldStick === output.control)) {
@@ -334,9 +334,6 @@ export function createPhone(deps: PhoneDependencies, codeQuery: string | null, c
     },
     teamInput(control: string, value?: string): void {
       if (view.connected && view.teamSetup) peer?.sendPhone({ v: 1, t: 'action', rev: 0, viewRev: view.teamSetup.revision, data: { control, ...(value === undefined ? {} : { value }) } });
-    },
-    settingInput(id: string, value: unknown): void {
-      if (view.connected && view.leader && view.teamSetup) peer?.sendPhone({ v: 1, t: 'action', rev: 0, viewRev: view.teamSetup.revision, data: { control: 'setting', id, value: value as JsonValue } });
     },
     pickerInput(input: PickerInput): void {
       if (view.connected && view.leader && view.picker && !naming) peer?.sendPhone({ v: 1, t: 'picker-input', revision: view.picker.revision, input });

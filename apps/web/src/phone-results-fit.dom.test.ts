@@ -27,7 +27,7 @@ it('PLAT-022 CTRL-005 D-312 Results content and controls fit supported phone vie
           resultStats:[{label:'Place',value:'=1st'},{label:'Score',value:999999},
             ...(game === 'peek-poker'?[{label:'Best',value:999999}]:[])]});
         export const phoneView = () => view;
-        export const phoneController = () => null;
+        export {phoneController} from '${path('./phone.ts')}?real-controller';
         export const offersTeamChoice = v => v.leader && v.teamSetup?.screen === 'choice' && v.teamSetup.teamsOffered;
         export const createPhone = (_deps,_code,present) => {presentView=present;present(view);window.resultsReady=true;return {stop(){}};};`;
     },
@@ -51,28 +51,23 @@ it('PLAT-022 CTRL-005 D-312 Results content and controls fit supported phone vie
     const failures: string[] = [];
     for (const [width, height] of [[667, 375], [844, 390], [932, 430], [390, 844]] as const) {
       await page.setViewportSize({ width, height });
-      // The page measures its height on the viewport's resize event; wait for it rather than measure mid-resize.
-      await page.waitForFunction(h => Math.abs((document.querySelector('.phone-page')?.getBoundingClientRect().height ?? 0) - h) < 1, height);
+      // Wait for the fixed controller page to match the resized viewport.
+      await page.waitForFunction(h => Math.abs((document.querySelector('.phone-game-page')?.getBoundingClientRect().height ?? 0) - h) < 1, height);
       for (const game of ['peek-poker', 'rabakz']) for (const leader of [true, false]) for (const teams of [false, true]) for (const starting of [false, true]) for (const teamsOffered of leader ? [true, false] : [true]) {
         await page.evaluate(args => {
           (Reflect.get(window, 'draw') as (game: string, leader: boolean, teams: boolean, starting: boolean, teamsOffered: boolean) => void)(...args);
         }, [game, leader, teams, starting, teamsOffered] as const);
         const context = `${game} ${String(width)}x${String(height)} leader=${String(leader)} teams=${String(teams)} starting=${String(starting)} teamsOffered=${String(teamsOffered)}`;
         try {
-          await expect.poll(() => page.locator('.phone-results p').count(), { message: context }).toBe(game === 'peek-poker' ? 4 : 3);
-          await expect.poll(() => page.locator('.phone-page button').allTextContents(), { message: context }).toEqual(leader
-            ? ['Leave', ...(teamsOffered ? ['Teams offTeams on ✓'] : [])] // D-352/D-355: Play again, Back and Continue are Circle/Cross on the menu controller
-            : ['Leave']);
-          expect(await page.locator('.phone-page button').evaluateAll(nodes => nodes.flatMap(node => {
+          await expect.poll(() => page.locator('.phone-menu-stats').textContent(), { message: context }).toBe(game === 'peek-poker' ? 'Place =1st · Score 999999 · Best 999999' : 'Place =1st · Score 999999');
+          await expect.poll(() => page.locator('.phone-menu-actions button').allTextContents(), { message: context }).toEqual(['Leave']); // D-355: Teams is a TV game-settings row (game-setup.dom.test.ts).
+          expect(await page.locator('.phone-game-page button').evaluateAll(nodes => nodes.flatMap(node => {
             const r = node.getBoundingClientRect();
             return r.height >= 55 && r.width >= 55 && r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight &&
               node.scrollWidth <= node.clientWidth && node.scrollHeight <= node.clientHeight ? [] : [node.textContent];
           })), context).toEqual([]);
           // Check every ancestor that could clip a control, and all the visible copy.
-          // A display heading has line-height 1 and visible font ink overflow. Its
-          // scrollHeight can exceed its line box without clipping; ancestors still
-          // enforce containment, including any ink that reaches a clipping edge.
-          await page.locator('.phone-page, .phone-page > .overlap, .phone-page > .overlap > .incoming, .phone-results-picker, .phone-results, .phone-results > *').evaluateAll(nodes => nodes.flatMap(node => {
+          await page.locator('.phone-game-page, .ka-controller-shell, .ka-controller-header, .ka-controller-heading, .phone-menu-actions, .phone-menu-actions button, .phone-menu-status, .phone-menu-stats').evaluateAll(nodes => nodes.flatMap(node => {
             const r = node.getBoundingClientRect();
             return r.width > 0 && r.height > 0 && r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight &&
               node.scrollWidth <= node.clientWidth + 1 &&

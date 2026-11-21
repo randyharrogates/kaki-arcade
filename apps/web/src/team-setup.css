@@ -11,58 +11,21 @@
 .team-red-label { grid-column: 1; color: var(--ka-team-red); }
 .team-blue-label { grid-column: 2; color: var(--ka-team-blue); text-align: right; }
 .team-line { position: absolute; left: 50%; top: var(--ka-space-21); bottom: var(--ka-space-21); width: var(--ka-space-5); background: var(--ka-ink); }
-.team-player { position: relative; z-index: 1; display: flex; align-items: center; gap: var(--ka-space-13); padding: var(--ka-space-5) var(--ka-space-21); max-width: 100%; min-width: 0; width: max-content; justify-self: start; align-self: center; border-radius: var(--ka-radius-corner); }
+.team-player { border: var(--ka-space-5) solid var(--marker-colour, var(--ka-ink)); position: relative; z-index: 1; display: flex; align-items: center; gap: var(--ka-space-13); padding: var(--ka-space-5) var(--ka-space-21); max-width: 100%; min-width: 0; width: max-content; justify-self: start; align-self: center; border-radius: var(--ka-radius-corner); }
 .team-player[data-team='0'] { justify-self: end; }
 .team-player-name { font-size: var(--ka-type-34); white-space: nowrap; flex: 0 1 auto; min-width: 0; }
 .team-player .seat-number { flex-shrink: 0; width: var(--ka-space-55); height: var(--ka-space-55); font-size: var(--ka-type-34); color: var(--ka-ink); }
 .team-leader { flex-shrink: 0; font-size: var(--ka-type-34); color: var(--ka-panel-secondary); }
-.phone-teams { min-height: 0; overflow: hidden; padding: var(--ka-space-13) var(--ka-space-21); display: grid; gap: var(--ka-space-8); align-content: center; }
-.phone-team-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: var(--ka-space-21); }
-.phone-team-buttons button { min-height: var(--ka-space-144); font-size: var(--ka-phone-type-34); font-weight: var(--ka-team-text-weight); color: var(--ka-ink); border: var(--ka-panel-edge); border-radius: var(--ka-radius-corner); }
-.phone-team-red { background: var(--ka-team-red); }
-.phone-team-blue { background: var(--ka-team-blue); }
-.phone-teams p { margin: 0; font-size: var(--ka-phone-type-13); }
-.phone-teams .phone-picker-reason { font-size: var(--ka-phone-type-21); }
-.phone-team-moves { position: relative; font-weight: var(--ka-team-text-weight); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ka-space-8); }
-.phone-teams button, .phone-teams-choice { min-height: var(--ka-space-55); padding: var(--ka-space-8) var(--ka-space-13); font-weight: var(--ka-team-text-weight); }
-.phone-team-actions { display: flex; justify-content: space-between; gap: var(--ka-space-13); }
+.phone-teams-choice { min-height: var(--ka-space-55); padding: var(--ka-space-8) var(--ka-space-13); font-weight: var(--ka-team-text-weight); }
 
-.phone-page .phone-team-buttons button { min-height: var(--ka-space-144); font-size: var(--ka-phone-type-34); font-weight: var(--ka-team-text-weight); }
-
-/* Each headed half receives one equal-width column per three players. */
-.phone-page[data-seated="true"]:has(.phone-teams) { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: var(--ka-space-8); overflow: hidden; padding: var(--ka-space-13); }
-.phone-page[data-seated="true"]:has(.phone-teams) > .overlap { min-height: 0; }
-.phone-page .phone-team-moves button { display: grid; justify-items: center; align-content: center; gap: 0; min-width: 0; padding: 0 var(--ka-space-5); font-size: var(--ka-phone-type-21); line-height: 1; }
-.phone-team-moves .team-player-name { width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: var(--ka-phone-type-21); }
-.phone-team-mark { display: grid; place-items: center; flex-shrink: 0; width: var(--ka-space-21); height: var(--ka-space-21); border-radius: var(--ka-radius-pill); color: var(--ka-ink); font-size: var(--ka-phone-type-21); font-weight: var(--ka-team-text-weight); }
 .phone-teams-choice { display: grid; padding: 0; overflow: hidden; transition: border-color var(--ka-duration-base) var(--ka-ease-in-out), transform var(--ka-duration-fast) var(--ka-ease-out); }
 .phone-teams-choice[aria-pressed="true"] { border-color: var(--ka-panel-secondary); }
 .phone-teams-state { grid-area: 1 / 1; padding: var(--ka-space-8) var(--ka-space-13); opacity: 0; transition: opacity var(--ka-duration-base) var(--ka-ease-in-out); }
 .phone-teams-state[data-visible="true"] { opacity: 1; }
-.phone-team-half { min-width: 0; }
-.phone-page[data-seated="true"] .phone-team-half h2 { font-size: var(--ka-phone-type-21); line-height: 1; margin: 0 0 var(--ka-space-5); }
-.phone-team-half + .phone-team-half { position: relative; }
-.phone-team-half + .phone-team-half::before { content: ""; position: absolute; top: calc(var(--ka-space-21) + var(--ka-space-5)); bottom: 0; left: calc(0px - var(--ka-space-5)); border-left: var(--ka-panel-edge); }
-.phone-team-roster { display: grid; grid-template-columns: repeat(var(--team-columns), minmax(0, 1fr)); gap: var(--ka-space-8); align-content: start; }
-.phone-teams[data-moving="true"] { grid-template-columns: minmax(0, 1fr); gap: 0; padding: 0; }
 
-.phone-teams[data-moving="true"] .phone-team-moves { grid-row: 1; }
-.phone-teams[data-moving="true"] .phone-team-actions { flex-direction: row; gap: var(--ka-space-8); }
-.phone-page .phone-team-actions button { padding: var(--ka-space-5) var(--ka-space-8); }
 /* D-151: Start uses the console primary, never a team colour. */
-.phone-teams p[role="status"] strong { font-size: var(--ka-phone-type-21); }
 
-.phone-teams[data-moving="true"] > p .icon { width: var(--ka-phone-type-21); height: var(--ka-phone-type-21); }
-
-/* D-153: refusal and team headings share one fixed-height row. */
-.phone-team-half h2, .phone-team-heading-refusal { opacity: 1; transition: opacity var(--ka-duration-base) var(--ka-ease-in-out); }
-.phone-team-heading-refusal { position: absolute; inset: 0 0 auto; height: var(--ka-phone-type-21); line-height: 1; white-space: nowrap; opacity: 0; pointer-events: none; }
-.phone-team-heading-refusal .icon { width: var(--ka-phone-type-21); height: var(--ka-phone-type-21); }
-.phone-team-moves[data-heading-refused="true"] h2 { opacity: 0; transition-duration: var(--ka-duration-base-exit); }
-.phone-team-moves[data-heading-refused="true"] .phone-team-heading-refusal { opacity: 1; }
-.phone-team-moves[data-heading-refused="false"] .phone-team-heading-refusal { transition-duration: var(--ka-duration-base-exit); }
-
-:is(.phone-picker-controls, .phone-game-setup, .phone-teams, .team-screen) .picker-primary { background-image: none; background-color: var(--ka-chip); color: var(--ka-chip-ink); border-color: var(--ka-chip); font-weight: var(--ka-weight-bold); }
+:is(.phone-game-setup, .team-screen) .picker-primary { background-image: none; background-color: var(--ka-chip); color: var(--ka-chip-ink); border-color: var(--ka-chip); font-weight: var(--ka-weight-bold); }
 /* PLAT-025 / D-350: fixed corners, including the reserved fourth panel. */
 .team-quadrants { gap: var(--team-row-gap) var(--ka-space-21); padding: 0; align-content: stretch; background: transparent; border: 0; }
 .team-quadrant { min-width: 0; padding: var(--ka-space-13) var(--ka-space-21); }
@@ -70,42 +33,22 @@
 .team-quadrants .team-player { justify-self: stretch; margin: 0 var(--ka-space-13); padding: 0 var(--ka-space-8); }
 .team-quadrants .team-player[data-team='0'] { justify-self: stretch; }
 .team-unassigned { grid-column: 1 / 3; text-align: center; align-self: center; }
-.phone-team-buttons small { display: block; font-size: var(--ka-phone-type-13); }
-.phone-teams:is([data-count="3"], [data-count="4"]) .phone-team-actions { flex-wrap: wrap; }
 .ranking-name small { display: block; font-size: var(--ka-type-34); line-height: 1; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-@media (orientation: landscape) {
-  .phone-teams:is([data-count="3"], [data-count="4"]) .phone-team-buttons button { min-height: var(--ka-space-55); font-size: var(--ka-phone-type-21); }
-}
 
 .team-quadrants .team-player .seat-number { width: var(--ka-space-55); height: var(--ka-space-55); font-size: var(--ka-type-34); }
-.phone-teams:is([data-count="3"], [data-count="4"]) .phone-team-buttons button { background: linear-gradient(var(--ka-panel-from), var(--ka-panel-to)); }
-
-.phone-teams:is([data-count="3"], [data-count="4"])[data-moving="true"] .phone-team-moves { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
 
 .results-ranking:is([data-team-count="3"], [data-team-count="4"], [data-detail="true"]) li { padding: var(--ka-space-5) var(--ka-space-21); }
 .team-quadrant { border-top: var(--ka-space-8) solid var(--team-colour); }
 .team-swatch { display: inline-block; width: var(--ka-space-34); height: var(--ka-space-34); background: var(--team-colour); border-radius: var(--ka-radius-corner); }
 .team-unassigned { display: flex; justify-content: center; gap: var(--ka-space-21); padding: var(--ka-space-13) var(--ka-space-21); font-size: var(--ka-type-34); }
-.phone-teams:is([data-count="3"], [data-count="4"]) .phone-team-buttons button { border-top: var(--ka-space-8) solid var(--team-colour); color: var(--ka-panel-ink); }
 .results-ranking:is([data-team-count="3"], [data-team-count="4"], [data-detail="true"]) li { line-height: 1; }
 
-.phone-team-buttons .team-swatch { width: var(--ka-space-21); height: var(--ka-space-21); }
-
 .team-quadrants .team-player .seat-number { color: var(--ka-seat-numeral); }
-.phone-teams:is([data-count="3"], [data-count="4"]) .phone-team-mark { color: var(--team-ink); }
-
-.phone-teams:is([data-count="3"], [data-count="4"]) .phone-team-buttons { gap: var(--ka-space-13); }
-.phone-teams:is([data-count="3"], [data-count="4"]) .phone-team-buttons button { min-height: var(--ka-space-89); }
-.phone-teams:is([data-count="3"], [data-count="4"])[data-moving="false"] .phone-team-actions { display: grid; }
-@media (orientation: landscape) {
-  .phone-teams:is([data-count="3"], [data-count="4"]) .phone-team-buttons button { min-height: var(--ka-space-55); }
-  .phone-teams:is([data-count="3"], [data-count="4"])[data-moving="false"] .phone-team-actions { display: flex; flex-wrap: nowrap; }
-}
 
 .results-ranking:is([data-team-count="3"], [data-team-count="4"], [data-detail="true"]) { gap: var(--ka-space-5); }
 .results-ranking:is([data-team-count="3"], [data-team-count="4"], [data-detail="true"]) li[data-team] .seat-number { width: var(--ka-space-55); height: var(--ka-space-55); font-size: var(--ka-type-34); }
 .team-quadrant h2 { display: flex; align-items: center; gap: var(--ka-space-13); }
 .team-quadrant[data-empty="true"] { border-top: var(--ka-panel-edge); display: grid; place-items: center; }
 .team-quadrant[data-empty="true"] h2 { font-size: var(--ka-type-34); }
-.phone-page .phone-teams:is([data-count="3"], [data-count="4"]) .phone-team-buttons button { font-size: var(--ka-phone-type-21); }
-.phone-teams:is([data-count="3"], [data-count="4"]) .phone-team-buttons button[aria-pressed="true"] { outline: var(--ka-panel-edge); outline-color: var(--ka-panel-ink); }
+/* D-359 option B: seat identity is an outline, independent of quadrant colour. */
+.team-player[data-held="true"] { border-style: dashed; }
