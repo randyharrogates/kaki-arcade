@@ -2,6 +2,9 @@
 
 Newest first. One entry per closed slice, naming the requirement IDs.
 
+## 2026-11-22 — C-48 picker rapid moves
+- C-48: moving the picker highlight twice quickly no longer makes the game tiles jump; a new move starts from where each tile is drawn (PLAT-020; DESIGN motion).
+
 ## 2026-11-22 — F-12 build type-check
 - F-12: main passes `pnpm typecheck` (the stricter build config) again. Recent merges had been checked only with the root config. The fixes are types only, with no behaviour change and no loosened config.
 
