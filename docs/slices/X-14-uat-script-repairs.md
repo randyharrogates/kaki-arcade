@@ -977,3 +977,95 @@ under two minutes, within the 20-minute runner allowance. Runtime and
 visual confirmation of the repaired flow remain pending. If the seated
 phone cannot start or the watching TV keyboard cannot operate pause,
 report an app fault rather than bypassing the assertions.
+
+## Round 21 — R-08 team Start and R-13 setup evaluation (2026-11-22)
+
+### Cause and changes
+
+- **R-08-full-match (PLAT-025, RZ-001/014/033):** read rerun4 log and
+  inspected `R-08-full-match/rerun4-1122/01-host-failure.png` in the X-14
+  worktree. It shows four nonempty teams, sizes 2/2/2/1, Start focused,
+  and the ordinary controller footer with no refusal. This split is valid:
+  `packages/platform/src/teams.ts:validTeams` requires nonempty teams and
+  respects a game's size cap, but does not require equal sizes. Rabakz
+  declares maxTeams 4 and teamsFromPlayers 5, with no maxTeamSize cap
+  (`games/rabakz/src/meta.ts`; D-349/D-353). D-234/D-285 describe running
+  admission, not a balanced-team Start restriction. Invalid teams are
+  refused in `apps/web/src/host.ts:teamInput`, the `teams-start` branch,
+  with “Every team needs at least one player.” / “Teams hold up to …”.
+  `TeamSetup` renders `setup.error` in its visible footer status. Thus an
+  uneven split does not explain this failure, and no missing uneven-split
+  warning is established.
+- The old log only identifies the final bare `.rz-question.waitFor()`;
+  it contains no authenticated Start receipt, so it cannot distinguish a
+  lost press, refusal or stalled transition retrospectively. The script
+  now pauses before Start and uses shared `tvAction`/`remotePress` and
+  `h.until` to advance that clock for both team setup and question waits.
+  A read-only routed-source observer marks entry to the authenticated,
+  current-revision, leader-only TV `teams-start` branch. The second press
+  must reach it. `team-start.json` records that receipt and the visible
+  footer status even when Start throws; the receipt is also a numeric
+  harness note. No host-side input substitutes for the phone remote.
+- **App fault status:** none proven by the historical evidence. A valid
+  acknowledged Start that retains team setup without a reason must remain
+  failing. Relevant silent-return paths are `settingsBlocked()` and the
+  game/player-count guard at the top of `host.ts`'s `teams-start` branch.
+  On success that branch clears team setup, commits teams and forwards
+  picker Start; `tvAction` requires team-screen disappearance before
+  returning. The new receipt plus footer evidence distinguishes failure
+  before that branch from failure after entry. No validation is bypassed.
+- **R-13-picture-questions (RZ-002/021/024):** read log and run.json and
+  inspected both `02-phone1-failure.png` and `03-phone2-failure.png`.
+  Contrary to “before any step”, room creation completed; both phones are
+  seated and the leader shows Rabakz Questions settings. The old generic
+  setup error cannot identify a unique evaluate. At this point the slice
+  has one large evaluate importing the bank, selector and RNG, then trying
+  up to 100,000 seeds synchronously. Every trial calls production
+  `selectQuestions`, including chunk checking and pool construction. This
+  can monopolise the host event loop past the harness's 15-second evaluate
+  deadline; failure evidence contains no host shot, consistent with that
+  diagnosis. This is the strongest source/evidence diagnosis, not a timed
+  reproduction. Clock installation and Start occur later, so this search
+  cannot be waiting on the paused TV clock or picture decoding.
+- Bank import, Node seed search and installation of the chosen seed now
+  have separately named harness steps. `tools/uat/picture-seed.ts` runs
+  the unchanged production selector/RNG against the bank read from the
+  actual Vite module, outside page.evaluate, yielding Node every 25 seeds
+  so runner deadlines remain responsive. It retains the 100,000-seed
+  bound, first-five/three-distinct-picture condition, original selected
+  questions and missing-chunk/selection failure checks. Its step budget
+  is 120 seconds; failures identify this operation rather than “setup”.
+  No question substitution, picture preload or decode workaround added.
+  First-question waiting also uses `h.until`. Picture network/decode and
+  credit assertions and screenshot names remain unchanged.
+
+### Validation
+
+Checks ran one at a time with `VITEST_MAX_WORKERS=2` and
+`PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false`: picture-seed unit tests — 2
+passed (distinct-photo search, unchanged selection, bounded failure,
+missing chunks and selector refusal); `pnpm exec tsc -b` — passed;
+ESLint on the four changed MJS/TS files — passed; design lint — passed,
+738 files scanned. Type and lint errors during implementation were fixed
+before the final passing checks. No git, browser/DOM tests, UAT, app edits,
+new dependencies or shared tracker edits.
+
+### Close-out and Requests
+
+Integrator: rerun R-08 with 8 phones and R08_TEAMS=1; inspect the retained
+team-setup stills (PLAT-025), `team-start.json`, and first-question privacy
+stills before the existing reveal/score/late-join/podium sequence. The
+historical failure remains unclassified beyond ruling out uneven-team
+validation until this receipt is observed at runtime. Separately, later
+R-08 assertions still assume only Red/Blue (player-team range, identity
+chips and final score checks); those conflict with the current four-team
+seven-player default and need a follow-up migration, not an app workaround.
+R-08 also supports its existing one-phone non-team mode.
+
+Rerun R-13 with exactly 2 phones; inspect three distinct picture TV/phone
+question and reveal pairs (RZ-002/024), then their three credit stills
+(RZ-021). A new labelled bank-import failure indicates module-loading
+setup; a later match asset/decode failure should be reported against the
+app's session preload path, without scripting around it. Runtime/visual
+validation remains pending. Seed preparation has a two-minute bound;
+both slices retain their existing overall runner allowances.
