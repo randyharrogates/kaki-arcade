@@ -1,3 +1,4 @@
+import { focusByKeyboard } from '../../tools/uat/keyboard-focus.js';
 import { phonePickerHintCopy } from '../../tools/uat/picker-copy.js';
 import { resizeViewport } from '../../tools/uat/viewport.js';
 import { waitSettingsSettled } from '../../tools/uat/tv-select.js';
@@ -77,22 +78,10 @@ export default async function hostKeyboard(h) {
     if (key && !(name === 'Start' && await h.host.getByRole('main', { name: 'Team setup' }).count())) {
       await h.host.keyboard.press(key); await h.host.waitForTimeout(600); return;
     }
-    /** @type {string[]} */
-    const trail = [];
-    // Wait for the screen that holds the control, as a person would, before stepping to it.
-    await h.host.getByRole('button', { name, exact: true }).first().waitFor({ state: 'visible' });
-    for (let i = 0; i < 20; i++) {
-      if (await h.host.evaluate(label => document.activeElement?.textContent === label, name)) {
-        // Assert focus immediately before activation, including Start after both phones join.
-        assert.equal(await h.host.evaluate(() => document.activeElement?.textContent), name);
-        await h.host.keyboard.press('Enter'); return;
-      }
-      await h.host.keyboard.press('ArrowRight');
-      trail.push(await h.host.evaluate(() => { const a = document.activeElement; return a ? `${a.tagName}:${(a.textContent).trim().slice(0, 24)}:${String(a.isConnected)}` : 'none'; }));
-    }
-    await h.shot(`unreachable-${name.toLowerCase().replace(/[^a-z]+/g, '-')}`);
-    const seen = await h.host.evaluate(() => Array.from(document.querySelectorAll('button, a[href]')).map(node => node.textContent.trim()).join(' | '));
-    throw new Error(`Keyboard could not reach ${name}; controls on screen: ${seen}; focus after each arrow: ${trail.join(' > ')}`);
+    const target = h.host.getByRole('button', { name, exact: true }).first();
+    await focusByKeyboard(h.host, target);
+    assert.ok(await target.evaluate(el => el === document.activeElement), `Keyboard focuses ${name}`);
+    await h.host.keyboard.press('Enter');
   }
   await activate('Pick a game');
   await h.host.getByRole('main', { name: 'Game picker' }).waitFor();

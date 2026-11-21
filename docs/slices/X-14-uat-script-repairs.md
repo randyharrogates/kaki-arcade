@@ -1238,3 +1238,45 @@ lint passed (738 files). No git, browser/DOM tests or pnpm uat ran. No new
 runtime evidence or runtime pass claimed. Integrator should rerun X-12 and
 the affected Wok Kaki slices. No new app fault identified by this repair;
 the earlier R-19 TV Continue app-fault report is unchanged.
+
+## Round 25 — keyboard focus axis (PLAT-024, CTRL-009)
+
+- C-12-host-keyboard: rerun 5 log shows the generic activate loop using
+  ArrowRight on Effects, raising 70 to 100 without moving focus. This is a
+  script fault, consistent with the TV's focus/change contract, not an app
+  fault. Replaced that loop with tools/uat/keyboard-focus.ts. It reads the
+  screen's keyboard/phone hint first, then aria-orientation or computed
+  flex/grid orientation of the shared control container. Vertical traversal
+  uses Down/Up and horizontal traversal Right/Left, towards the target's
+  control order. No axis is selected by button name. Pause's grid container
+  supplies its vertical orientation even when no hint is rendered.
+- The helper checks focus immediately before returning; C-12 asserts it again
+  before Enter. A slider changed by a navigation press is restored to its
+  captured starting aria-valuenow through real Left/Right input before failing
+  explicitly. Thus an unexpected app fault is reported rather than bypassed,
+  and changed Effects/Music do not leak into later stills. A fresh rerun keeps
+  its own starting values; no hard-coded reset to 70 or storage mutation.
+- Sweep: searched every slice and tools/uat for ArrowRight/ArrowLeft.
+  No other vertical-menu traversal with Right found, so no other slice needed
+  modification. R-07-pause-levels uses Right/Left intentionally to change
+  levels and Down to move focus; C-23-host-kick traverses lobby controls and
+  its horizontal confirmation buttons; C-27-local-seat selects a picker tile;
+  X-01-landing tests both axes and reverses each. Other C-12 occurrences are
+  landing/lobby focus, horizontal picker selection, team movement and Results
+  key coverage. Existing settings/team Start traversal already uses Down.
+
+### Validation
+
+Sequential checks with VITEST_MAX_WORKERS=2 and
+PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false: keyboard-focus.test.ts — 2 passed
+(pure hint/orientation precedence, unknown-orientation rejection and all four
+focus directions); pnpm exec tsc -b — passed; changed-file ESLint — passed
+following a nullable assertion correction; design lint — passed, 738 files.
+
+### Close-out and Requests
+
+No git, app changes, dependencies, browser/DOM tests or pnpm uat. No runtime
+pass or new evidence claimed. Integrator: rerun C-12 with 2 phones, inspect
+pause/quit and later stills; confirm Effects retains its initial value after
+traversal. Existing shot names/order remain. Runtime/visual confirmation is
+pending; no app fault established by the supplied log.
