@@ -1,3 +1,4 @@
+import { resizeViewport } from '../../tools/uat/viewport.js';
 import { tvAction } from '../../tools/uat/tv-select.js';
 import { chooseLevel, readyPhones } from './T-17-one-level.mjs';
 import assert from 'node:assert/strict';
@@ -72,7 +73,7 @@ export default async function tutorial(h) {
   await h.host.clock.install();
   /** @type {Page[]} */ const phones = [];
   for (let index = 0; index < 3; index++) {
-    const phone = await h.newPhone(); phones.push(phone); await phone.setViewportSize({ width: 844, height: 390 });
+    const phone = await h.newPhone(); phones.push(phone); await resizeViewport(phone, { width: 844, height: 390 });
     await h.openJoin(phone, `Cook ${String(index + 1)}`); await phone.getByRole('button', { name: 'Join', exact: true }).click(); await h.waitSeated(phone, `Cook ${String(index + 1)}`);
   }
   const leaderPhone = phones[0], otherPhone = phones[1];
@@ -91,7 +92,7 @@ export default async function tutorial(h) {
   /** @param {number} step */
   async function stills(step) {
     await h.host.locator(`.tr-tutorial[data-step="${String(step)}"]:not([hidden])`).waitFor();
-    await h.host.setViewportSize({ width: 1920, height: 1080 }); await h.shot(`tv-step-${String(step)}`);
+    await resizeViewport(h.host, { width: 1920, height: 1080 }); await h.shot(`tv-step-${String(step)}`);
     // Decode the actual composite screenshot, including the Pixi canvas.
     const png = await h.host.screenshot();
     const pixels = await h.host.evaluate(async source => {
@@ -112,7 +113,7 @@ export default async function tutorial(h) {
     assert.ok(pixels.captionStart >= 53 && pixels.captionStart <= 60, `Caption begins near x=55: ${String(pixels.captionStart)}`);
     await h.shot(`phone-leader-step-${String(step)}`, leader); await h.shot(`phone-cook-step-${String(step)}`, other);
     assert.equal(await other.getByRole('button', { name: 'Skip tutorial', exact: true }).count(), 0);
-    if (step === 1) { await h.host.setViewportSize({ width: 1280, height: 720 }); await h.shot('tv-step-1-1280'); await h.host.setViewportSize({ width: 1920, height: 1080 }); }
+    if (step === 1) { await resizeViewport(h.host, { width: 1280, height: 720 }); await h.shot('tv-step-1-1280'); await resizeViewport(h.host, { width: 1920, height: 1080 }); }
   }
   /** Hold circle until the same ingredient on the faced board is chopped.
    * @param {Page} phone @param {string} id */

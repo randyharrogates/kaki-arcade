@@ -51,8 +51,8 @@ export async function until<T>(host: Page, predicate: () => T | Promise<T>, { la
 }
 
 /** Pure predicate, also serialised into the page: only running or pending animations block a still. */
-export function animationsUnsettled(animations: readonly { playState: string; pending: boolean }[]): boolean {
-  return animations.some(a => a.playState === 'running' || a.pending);
+export function animationsUnsettled(animations: readonly { playState: string; pending: boolean; live?: boolean }[]): boolean {
+  return animations.some(a => !a.live && (a.playState === 'running' || a.pending));
 }
 
 /** Two quiet Node-timer polls, including when the page clock is paused. No in-page loop survives timeout. */
@@ -64,8 +64,15 @@ export async function settleAnimations(page: Page, timeoutMs = 3000): Promise<bo
       const remaining = timeoutMs - (performance.now() - start);
       if (remaining <= 0) return true;
       const unsettled = await deadline(page.evaluate(source => {
-        const predicate = (0, eval)(`(${source})`) as (animations: Animation[]) => boolean;
-        return predicate(document.getAnimations());
+        const predicate = (0, eval)(`(${source})`) as typeof animationsUnsettled;
+        return predicate(document.getAnimations().map(a => ({
+          playState: a.playState, pending: a.pending,
+          // RZ-032 / CTRL-009: timers and infinite ambient/pulse loops are live
+          // content. Entrance/exit/layout animations still block the static layer.
+          live: a.effect?.getComputedTiming().iterations === Infinity ||
+            (a.effect instanceof KeyframeEffect && a.effect.target instanceof Element &&
+              a.effect.target.matches('[data-question-timer-bar], .ka-timer-fill')),
+        })));
       }, animationsUnsettled.toString()), remaining, marker);
       quiet = unsettled ? 0 : quiet + 1;
       if (quiet < 2) await delay(Math.min(30, remaining));
@@ -75,4 +82,15 @@ export async function settleAnimations(page: Page, timeoutMs = 3000): Promise<bo
     if (error instanceof Error && error.message.startsWith(`${marker} timed out after `)) return true;
     throw error;
   }
+}
+
+/** RZ-032: hold the host phase across a state read and controller press. */
+export async function withClockPaused<T>(page: Page, action: () => Promise<T>): Promise<T> {
+  trackClock(page);
+  const state = clocks.get(page.clock);
+  const wasPaused = state?.paused ?? false;
+  if (!state?.installed) await page.clock.install();
+  if (!wasPaused) await page.clock.pauseAt(await page.evaluate(() => Date.now() + 50));
+  try { return await action(); }
+  finally { if (!wasPaused) await page.clock.resume(); }
 }

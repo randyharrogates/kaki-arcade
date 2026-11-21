@@ -1,3 +1,5 @@
+import { settleAnimations } from '../../tools/uat/helpers.js';
+import { resizeViewport } from '../../tools/uat/viewport.js';
 import { tvAction } from '../../tools/uat/tv-select.js';
 // PLAT-006, PLAT-009, PLAT-020, PLAT-021; NFR-A11Y, NFR-DES, NFR-TEST.
 import assert from 'node:assert/strict';
@@ -21,7 +23,7 @@ export default async function picker(h) {
   };
   if (h.maxPhones < 2) throw new Error('C-09 requires --phones 2');
   if (process.env.C09_DEMO_MATRIX === '1') {
-    await h.host.setViewportSize(hostPresets['1080p']);
+    await resizeViewport(h.host, hostPresets['1080p']);
     for (const layout of ['b']) for (const players of [1, 8]) for (const art of [0, 1]) {
       await h.step(`Start layout ${layout}, ${String(players)} seats, art ${String(art)}`, async () => {
         await h.host.goto(`${h.origin}/host?demo=picker&state=start&players=${String(players)}&art=${String(art)}`);
@@ -163,7 +165,7 @@ export default async function picker(h) {
   });
   // D-098: leaving the final seat returns to the join code.
   for (const [preset, viewport] of Object.entries(hostPresets)) {
-    await h.host.setViewportSize(viewport);
+    await resizeViewport(h.host, viewport);
     // 4K stills are lossless and about 1 MB each: two are enough to judge the layout there.
     for (const query of ['players=0', 'players=8&state=start', ...(preset === '1080p' ? ['players=1&state=start'] : [])]) {
       await h.step(`Demo ${preset} ${query}`, async () => {
@@ -186,7 +188,7 @@ export default async function picker(h) {
     }
   }
   for (const preset of /** @type {const} */ (['720p', '1080p'])) await h.step(`Stable stage band ${preset} with wide names`, async () => {
-    await h.host.setViewportSize(hostPresets[preset]);
+    await resizeViewport(h.host, hostPresets[preset]);
     const boxes = [];
     for (const state of ['picker', 'start']) {
       await h.host.goto(`${h.origin}/host?demo=picker&names=wide&state=${state}`);
@@ -198,7 +200,7 @@ export default async function picker(h) {
   });
   for (const [orientation, viewport] of Object.entries(phoneMatrix)) {
     for (const page of [leader, watcher]) for (const names of ['', '&names=wide']) {
-      await page.setViewportSize(viewport);
+      await resizeViewport(page, viewport);
       for (const state of ['', '&state=start', '&state=starting', '&players=0', '&state=start&players=0', '&state=start&failure=1']) {
         await page.goto(`${h.origin}/play?demo=picker-${page === leader ? 'leader' : 'watcher'}${state}${names}`);
         await page.locator('.phone-menu-status').waitFor(); await leaveGeometry(page); if (orientation === '390x844' && !names) await h.shot(`demo-${orientation}-${state.replace(/[=&]+/g, '-').replace(/^-/, '') || 'picker'}`, page); await noScroll(page);
@@ -206,12 +208,12 @@ export default async function picker(h) {
     }
   }
   for (const [orientation, viewport] of Object.entries(phoneMatrix)) for (const state of ['lobby', 'rename']) for (const names of ['', '&names=wide']) {
-    await leader.setViewportSize(viewport);
+    await resizeViewport(leader, viewport);
     await leader.goto(`${h.origin}/play?demo=${state}&leader=1${names}`);
     await leader.getByRole('button', { name: 'Leave', exact: true }).waitFor();
     await leaveGeometry(leader); await noScroll(leader); if (orientation === '320x568' && names) await h.shot(`phone-${state}-leave-${orientation}-wide`, leader);
   }
-  await h.host.setViewportSize(hostPresets['1080p']);
+  await resizeViewport(h.host, hostPresets['1080p']);
   await h.host.goto(`${h.origin}/host?demo=picker&state=start&players=2`);
   await tileSettled(h.host); await h.host.evaluate(() => document.fonts.ready);
   assert.equal(await h.host.locator('.picker-screen .incoming h1').evaluate(heading => getComputedStyle(heading).fontSize), realHeadingSize, 'Real and demo headers have identical typography at the same viewport and name');
@@ -219,16 +221,14 @@ export default async function picker(h) {
   await h.host.locator('.picker-screen header p').filter({ hasText: 'Could not load Wok Kaki. Try again.' }).waitFor();
   await tileSettled(h.host);
   await h.shot('load-failure');
-  await h.host.setViewportSize(hostPresets['720p']);
+  await resizeViewport(h.host, hostPresets['720p']);
   for (const change of ['focus', 'expand', 'collapse']) {
     await h.step(`Same-node ${change} slow10 strip`, async () => {
       // The script triggers the change after initial layout and content have settled.
       await h.host.goto(`${h.origin}/host?demo=picker&focus=tabao-rush&change=${change}${change === 'collapse' ? '&state=start' : ''}`);
       await h.host.locator('[data-game="tabao-rush"]').waitFor();
-      await h.host.evaluate(async () => {
-        const end = performance.now() + 1500; let quiet = 0;
-        while (quiet < 2 && performance.now() < end) { await new Promise(requestAnimationFrame); quiet = document.getAnimations().some(a => a.playState === 'running' || a.pending) ? 0 : quiet + 1; }
-        if (quiet < 2) throw new Error('Picker did not settle before the demo change');
+      assert.equal(await h.settleAnimations(h.host, 1500), false, 'Demo entrance must settle');
+      await h.host.evaluate(() => {
         const url = new URL(location.href); url.searchParams.set('slow', '10'); history.replaceState(null, '', url);
       });
       // Half-resolution strip pixels keep all nine complete-stage frames within 12 MB.
@@ -257,7 +257,7 @@ export default async function picker(h) {
     });
   }
   for (const interruptAt of [60, 144]) await h.step(`Interrupted focus at ${String(interruptAt)} ms preserves every rectangle`, async () => {
-    await h.host.setViewportSize(hostPresets['1080p']);
+    await resizeViewport(h.host, hostPresets['1080p']);
     await h.host.goto(`${h.origin}/host?demo=picker&change=focus`);
     await h.host.locator('.picker-stage').waitFor(); await tileSettled(h.host);
     const result = await h.host.evaluate(async interruptAt => {
@@ -366,8 +366,7 @@ async function watchTileSettles(page) {
 /** Assert the real rect matches the final CSS grid layout, with no filled clip effect.
  * @param {import('playwright').Page} page */
 async function tileSettled(page) {
-  await page.waitForFunction(() => [...document.querySelectorAll('[data-game]')].every(tile =>
-    tile.getAnimations({ subtree: true }).every(a => a.playState !== 'running' && !a.pending)));
+  assert.equal(await settleAnimations(page), false, 'Picker static layer must settle');
   assert.equal(await page.locator('[data-game]').evaluateAll(tiles => tiles.every(tile => {
     const actual = tile.getBoundingClientRect();
     const clip = getComputedStyle(tile).clipPath;

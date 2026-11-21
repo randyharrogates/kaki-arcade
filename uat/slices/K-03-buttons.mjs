@@ -1,3 +1,4 @@
+import { resizeViewport } from '../../tools/uat/viewport.js';
 // CTRL-001, CTRL-005, CTRL-006, PERF-012. Integrator runs and reviews evidence.
 import assert from 'node:assert/strict';
 /** @type {unknown} */
@@ -8,7 +9,7 @@ export default async function buttons(h) {
   const page = await h.newPhone();
   for (const [width, height] of /** @type {[number, number][]} */ ([[667, 375], [844, 390], [932, 430]])) {
     await h.step(`layout-${String(width)}x${String(height)}`, async () => {
-      await page.setViewportSize({ width, height });
+      await resizeViewport(page, { width, height });
       await page.goto(`${h.origin}/play?demo=controller&controls=buttons`);
       await page.getByRole('button', { name: 'Cross', exact: true }).waitFor();
       await page.waitForTimeout(100);

@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict';
+import { withClockPaused } from './helpers.js';
+import { prepareController } from './controller.js';
 import type { Page, Locator } from 'playwright';
 import type { Harness } from './harness';
 
@@ -30,14 +32,18 @@ export function remoteControl(phone: Page, key: RemoteKey): Locator {
  * with host keyboard input or infer acknowledgement from the remote mounting.
  */
 export async function remotePress(h: Harness, phone: Page, key: RemoteKey, done: () => Promise<boolean>, label: string): Promise<void> {
-  for (let attempt = 0; attempt < 5; attempt++) {
-    if (await done()) return;
-    await h.until(() => visible(remoteControl(phone, key)), { label: `${label}: remote mounted`, timeoutMs: 15000 });
-    await remoteControl(phone, key).click();
-    try { await h.until(done, { label, timeoutMs: 1800 }); return; }
-    catch (error) { if (!(error instanceof Error) || !error.message.includes('phase wait timed out')) throw error; }
-  }
-  assert.ok(await done(), `${label}: no host acknowledgement after five presses`);
+  await withClockPaused(h.host, async () => {
+    for (let attempt = 0; attempt < 5; attempt++) {
+      if (await done()) return;
+      await h.until(async () => await done() || await visible(remoteControl(phone, key)), { label: `${label}: remote mounted`, timeoutMs: 15000 });
+      if (await done()) return;
+      await prepareController(phone);
+      await remoteControl(phone, key).click();
+      try { await h.until(done, { label, timeoutMs: 1800 }); return; }
+      catch (error) { if (!(error instanceof Error) || !error.message.includes('phase wait timed out')) throw error; }
+    }
+    assert.ok(await done(), `${label}: no host acknowledgement after five presses`);
+  });
 }
 const expanded = (h: Harness) => h.host.locator('.game-tile[data-expanded="true"]');
 const rows = (h: Harness) => expanded(h).locator('.setup-mirror-row');
@@ -130,9 +136,14 @@ export async function tvAction(h: Harness, phone: Page, action: string): Promise
     await remotePress(h, phone, 'Circle', async () => !await visible(host.getByRole('main', { name: 'Results', exact: true })), 'Results play again'); return;
   }
   if (action === 'Continue') {
-    await h.until(() => canContinue(h), { label: 'TV offers Continue', timeoutMs: 15000 });
-    const before = await continueState(h);
-    await remotePress(h, phone, 'Circle', async () => await continueState(h) !== before, 'Continue TV scoreboard'); return;
+    // A running scoreboard can auto-advance before the caller reaches Continue.
+    // Pause the read/press pair so a new question cannot be confirmed accidentally.
+    await withClockPaused(host, async () => {
+      const before = await continueState(h);
+      if (before === 'question' || before === 'results') return;
+      await remotePress(h, phone, 'Circle', async () => await continueState(h) !== before, 'Continue TV scoreboard');
+    });
+    return;
   }
   await phone.getByRole('button', { name: action, exact: true }).click();
 }

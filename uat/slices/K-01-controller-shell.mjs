@@ -1,3 +1,4 @@
+import { resizeViewport } from '../../tools/uat/viewport.js';
 // CTRL-004, CTRL-008. Dev route only; browser execution belongs to the integrator.
 import assert from 'node:assert/strict';
 /** @param {import('../../tools/uat/harness.ts').Harness} h */
@@ -22,7 +23,7 @@ export default async function controllerShell(h) {
     for (const seat of [1, 8]) for (const link of ['connected', 'reconnecting', 'lost']) {
       const label = `${String(width)}x${String(height)}-seat${String(seat)}-${link}`;
       await h.step(label, async () => {
-        await page.setViewportSize({ width, height });
+        await resizeViewport(page, { width, height });
         await goto(`seat=${String(seat)}&name=WWWWWWWWWWWW&link=${link}&deny=1`);
         await page.locator('.ka-controller-wake').waitFor();
         await headerFits(page);
@@ -43,7 +44,7 @@ export default async function controllerShell(h) {
     }
   }
   await h.step('Overlap detector rejects deliberately restored overflowing layout', async () => {
-    await page.setViewportSize({ width: 320, height: 568 });
+    await resizeViewport(page, { width: 320, height: 568 });
     await goto(`name=${'W'.repeat(30)}&link=reconnecting`);
     await headerFits(page);
     assert.equal(await page.locator('.ka-controller-player strong').evaluate(node => getComputedStyle(node).textOverflow === 'ellipsis' && node.scrollWidth > node.clientWidth && node.clientWidth > 0), true);
@@ -82,7 +83,7 @@ export default async function controllerShell(h) {
     assert.equal(await contextPrevented(), false);
   });
   await h.step('Link crossfade and portrait turn frame strips', async () => {
-    await page.setViewportSize({ width: 568, height: 320 });
+    await resizeViewport(page, { width: 568, height: 320 });
     await goto('slow=10');
     // Event advances the same live state as cycle=1, at a deterministic capture boundary.
     await page.evaluate(() => { window.dispatchEvent(new Event('controller-demo-link')); });
@@ -91,7 +92,7 @@ export default async function controllerShell(h) {
         const opacity = Number(getComputedStyle(node).opacity); return opacity > 0 && opacity < 1;
       }).length === 2), true, 'Outgoing and incoming icons overlap mid-crossfade');
     } });
-    await page.setViewportSize({ width: 320, height: 568 });
+    await resizeViewport(page, { width: 320, height: 568 });
     await h.frameStrip('portrait-turn', page, { frames: 6, everyMs: 600, checkFrame: async frame => {
       if (frame === 1) assert.equal(await page.locator('.ka-controller-rotate').evaluate(node => node.getAnimations().some(a => {
         const p = a.effect?.getComputedTiming().progress; return p !== null && p !== undefined && p > 0 && p < 1;

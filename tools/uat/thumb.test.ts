@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/require-await -- Non-DOM Playwright doubles preserve asynchronous method contracts. */
 import { it, expect } from 'vitest';
 import type { Page } from 'playwright';
 import { thumbs } from './thumb.js';
@@ -5,7 +6,7 @@ import { thumbs } from './thumb.js';
 it('sends simultaneous trusted CDP fingers and keeps the held button down while the stick moves (NFR-TEST)', async () => {
   const events: { type: string; touchPoints: { id: number; x: number; y: number }[] }[] = [];
   let detached = false;
-  const page = { context: () => ({ newCDPSession: () => Promise.resolve({
+  const page = { locator: () => ({ count: async () => 0 }), context: () => ({ newCDPSession: () => Promise.resolve({
     send: (_method: string, params: typeof events[number]) => { events.push(params); return Promise.resolve(); },
     detach: () => { detached = true; return Promise.resolve(); },
   }) }) } as unknown as Page;
@@ -27,7 +28,7 @@ it('sends simultaneous trusted CDP fingers and keeps the held button down while 
 
 it('cancels a finger still down when disposed (NFR-TEST)', async () => {
   const events: { type: string }[] = [];
-  const page = { context: () => ({ newCDPSession: () => Promise.resolve({
+  const page = { locator: () => ({ count: async () => 0 }), context: () => ({ newCDPSession: () => Promise.resolve({
     send: (_method: string, params: { type: string }) => { events.push(params); return Promise.resolve(); },
     detach: () => Promise.resolve(),
   }) }) } as unknown as Page;
@@ -39,7 +40,7 @@ it('cancels a finger still down when disposed (NFR-TEST)', async () => {
 
 it('does not retain a failed down, and always detaches after a failed cancellation (NFR-TEST)', async () => {
   let failStart = true, detached = 0; const events: string[] = [];
-  const page = { context: () => ({ newCDPSession: () => Promise.resolve({
+  const page = { locator: () => ({ count: async () => 0 }), context: () => ({ newCDPSession: () => Promise.resolve({
     send: (_method: string, params: { type: string }) => { events.push(params.type); return params.type === 'touchCancel' || failStart ? Promise.reject(new Error('send failed')) : Promise.resolve(); },
     detach: () => { detached++; return Promise.resolve(); },
   }) }) } as unknown as Page;

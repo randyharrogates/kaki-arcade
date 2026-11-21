@@ -1,3 +1,4 @@
+import { resizeViewport } from '../../tools/uat/viewport.js';
 import { remotePress } from '../../tools/uat/tv-select.js';
 // RZ-004/005/007/012/016/031/032, PLAT-022/025; D-349/350/353/360/371/373/378.
 // Integrator: --phones 8 --timeout-min 20 --max-mb 32. No browser execution in the issue lane.
@@ -10,7 +11,7 @@ import { setTimeout as delay } from 'node:timers/promises';
 export default async function teamsAndClocks(h) {
   assert.equal(h.maxPhones, 8, 'X-12 requires --phones 8');
   await h.host.emulateMedia({ reducedMotion: 'reduce' });
-  await h.host.setViewportSize({ width: 1920, height: 1080 });
+  await resizeViewport(h.host, { width: 1920, height: 1080 });
   // Fixed seed and read-only public observation, as in R-08. Never expose bank/state to phones.
   await h.host.route('**/src/session-adapter.ts', async route => {
     const response = await route.fetch(), source = await response.text();
@@ -71,7 +72,7 @@ export default async function teamsAndClocks(h) {
     if (existing) await phone.clock.resume();
     await h.resetPhone(phone);
     // D-355: landscape exposes the menu remote; portrait shows the rotation prompt.
-    await phone.setViewportSize({ width: 844, height: 390 });
+    await resizeViewport(phone, { width: 844, height: 390 });
     await phone.clock.install();
     await phone.clock.pauseAt(await phone.evaluate(() => Date.now()) + 50);
     await phone.emulateMedia({ reducedMotion: 'reduce' });
@@ -199,12 +200,12 @@ export default async function teamsAndClocks(h) {
   async function sizes(phone, label) {
     for (const [width, height] of [[844, 390], [667, 375], [390, 844]]) {
       await phone.evaluate(async () => { if (document.fullscreenElement) await document.exitFullscreen(); });
-      await phone.setViewportSize({ width: need(width), height: need(height) }); await delay(150);
+      await resizeViewport(phone, { width: need(width), height: need(height) }); await delay(150);
       assert.equal(await phone.locator('.ka-layout-engine:not(.ka-layout-ghost) [data-part="answer"] button').count(), 4);
       await fits(phone, '.ka-controller-header, .ka-private-panel:not(.ka-private-ghost), .ka-layout-engine:not(.ka-layout-ghost) [data-part]');
       await shot(`${label}-${String(width)}x${String(height)}-phone`, phone);
     }
-    await phone.setViewportSize({ width: 844, height: 390 });
+    await resizeViewport(phone, { width: 844, height: 390 });
   }
   /** D-378: scoreboard audiences differ; final results use the shell (PLAT-022/C-37c).
    * @param {string} label @param {boolean} final */
@@ -213,7 +214,7 @@ export default async function teamsAndClocks(h) {
       const phone = need(phones[Number(index)]);
       for (const [width, height] of [[844, 390], [390, 844]]) {
         await phone.evaluate(async () => { if (document.fullscreenElement) await document.exitFullscreen(); });
-        await phone.setViewportSize({ width: need(width), height: need(height) });
+        await resizeViewport(phone, { width: need(width), height: need(height) });
         await until(() => phone.locator(final ? '.phone-game-page[data-results="true"]' : '.ka-controller-shell').isVisible(), `${label} ${String(role)} ready`);
         const header = phone.locator('.ka-controller-header');
         if (final && width === 390) {
@@ -251,7 +252,7 @@ export default async function teamsAndClocks(h) {
         }
         await shot(`${label}-${String(role)}-${String(width)}x${String(height)}-${final && width === 390 ? 'rotate-only' : final ? 'compact-heading' : index === 0 ? 'remote-menu-leave' : 'team-stats-watch-tv'}-phone`, phone);
       }
-      await phone.setViewportSize({ width: 844, height: 390 });
+      await resizeViewport(phone, { width: 844, height: 390 });
     }
   }
   /** Real Chromium foreground change, with real elapsed time and no spoofed visibility API.

@@ -1,3 +1,5 @@
+import '../../tools/uat/register.mjs';
+const { resizeViewport } = await import('../../tools/uat/viewport.js');
 // REL-006. Run by the integrator; screenshots still require visual review.
 import assert from 'node:assert/strict';
 const heading = 'This browser can’t run Kaki Arcade';
@@ -6,7 +8,7 @@ const phone = 'Open the join link in an up-to-date Safari on iPhone or Chrome on
 /** @param {import('../../tools/uat/harness.ts').Harness} h */
 export default async function unsupported(h) {
   for (const viewport of [{ width: 1280, height: 720 }, { width: 390, height: 844 }, { width: 320, height: 568 }]) {
-    await h.host.setViewportSize(viewport);
+    await resizeViewport(h.host, viewport);
     for (const path of ['/', '/host', '/play']) {
       const label = `${path === '/' ? 'landing' : path.slice(1)}-${String(viewport.width)}`;
       await h.step(`Unsupported demo ${label}`, async () => {

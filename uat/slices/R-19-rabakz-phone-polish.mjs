@@ -1,3 +1,4 @@
+import { tvAction } from '../../tools/uat/tv-select.js';
 // RZ-016 RZ-031 RZ-032 PLAT-022: three real phones, FFA ties and team places.
 import assert from 'node:assert/strict';
 
@@ -30,7 +31,7 @@ export default async function phonePolish(h) {
   const required = (value, what) => { if (value === undefined) throw new Error(`Missing ${what}`); return value; };
   const leader = required(phones[0], 'leader phone'), winner = required(phones[1], 'winner phone');
   /** @param {string} name */
-  const click = name => leader.getByRole('button',{name,exact:true}).click();
+  const click = name => tvAction(h, leader, name);
   /** @param {import('playwright').Page} phone */
   const panel = phone => phone.locator('.ka-private-panel:not(.ka-private-ghost)');
   /** @param {Public} totals @param {Public['players'][number]} player @param {boolean} teams */
@@ -44,7 +45,7 @@ export default async function phonePolish(h) {
   for (const id of ['peek-poker','rabakz']) {
     await click('Next'); await h.host.locator(`[data-game="${id}"][data-focused="true"]`).waitFor();
   }
-  await click('Select'); await leader.getByRole('region',{name:'Game settings'}).waitFor();
+  await click('Select'); await h.host.locator('.game-tile[data-expanded="true"] .game-setup-mirror').waitFor();
   // R-08 oracle: read the shipped bank on the host, never on a phone.
   const answers = await h.host.evaluate(async () => {
     const path = '/@id/__x00__virtual:rabakz-bank';
@@ -66,12 +67,12 @@ export default async function phonePolish(h) {
         // The first match left the TV clock paused: run it normally through the set-up screens.
         await h.host.clock.resume();
         await click('Back to game picker'); await click('Select');
-        await leader.getByRole('region',{name:'Game settings'}).waitFor();
+        await h.host.locator('.game-tile[data-expanded="true"] .game-setup-mirror').waitFor();
         await click('Teams');
       }
       await click('Start');
       if (teams) {
-        await leader.getByRole('region',{name:'Pick a side'}).waitFor(); await click('Start');
+        await h.host.locator('.team-screen').waitFor(); await click('Start');
       }
       await h.host.locator('.rz-question').waitFor();
       await h.host.clock.pauseAt(await h.host.evaluate(() => Date.now())+50);

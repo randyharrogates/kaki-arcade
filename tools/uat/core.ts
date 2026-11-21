@@ -127,7 +127,7 @@ export async function prepareEvidence(root: string, slice: string, out: string) 
 }
 export interface ReportMetadata {
   roomFailures?: { console: unknown[]; requests: unknown[]; websockets?: unknown[] }[];
-  shotStates?: { file: string; unsettled: boolean }[];
+  shotStates?: { file: string; unsettled: boolean; liveAnimation?: boolean }[];
   command: string; commit: string; viewports: string[];
   steps: { name: string; ms: number; status: string; notes?: Record<string, number> }[];
   joins: { name: string; ms: number }[]; errors: ErrorRecord[];
@@ -166,7 +166,7 @@ ${[...groups].map(([section, files]) => `## ${section}
 
 | Screenshot | What it shows | Looked at by |
 |---|---|---|
-${files.map(file => `| ![${file}](${file}) | ${meta?.shotStates?.find(s => s.file === file)?.unsettled ? "UNSETTLED " : ""}| |`).join('\n')}`).join('\n\n')}
+${files.map(file => `| ![${file}](${file}) | ${meta?.shotStates?.find(s => s.file === file)?.unsettled ? "UNSETTLED " : meta?.shotStates?.find(s => s.file === file)?.liveAnimation ? "unsettled (live animation) " : ""}| |`).join('\n')}`).join('\n\n')}
 
 | Acceptance statement | Pass / fail | Evidence |
 |---|---|---|

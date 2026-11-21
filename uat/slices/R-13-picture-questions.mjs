@@ -1,3 +1,5 @@
+import { resizeViewport } from '../../tools/uat/viewport.js';
+import { tvAction } from '../../tools/uat/tv-select.js';
 // RZ-002, RZ-021, RZ-024: real two-phone picture questions, preload and attribution.
 import assert from 'node:assert/strict';
 import { writeFile } from 'node:fs/promises';
@@ -79,8 +81,8 @@ export default async function pictureQuestions(h) {
   }
   const leader = phones[0]; assert.ok(leader);
   /** @param {string} name */
-  const click = name => leader.getByRole('button', { name, exact: true }).click();
-  await h.host.setViewportSize({ width: 1920, height: 1080 });
+  const click = name => tvAction(h, leader, name);
+  await resizeViewport(h.host, { width: 1920, height: 1080 });
   await h.host.emulateMedia({ reducedMotion: 'reduce' });
   await click('Pick a game');
   for (const id of ['peek-poker', 'rabakz']) {
@@ -88,7 +90,7 @@ export default async function pictureQuestions(h) {
     await h.host.locator(`[data-game="${id}"][data-focused="true"]`).waitFor();
   }
   await click('Select');
-  await leader.getByRole('region', { name: 'Game settings' }).waitFor();
+  await h.host.locator('.game-tile[data-expanded="true"] .game-setup-mirror').waitFor();
 
   // No picture-only setting exists. Search with the actual pure production selector,
   // then apply R-06's existing Uint32 seed override. Never substitute question data.

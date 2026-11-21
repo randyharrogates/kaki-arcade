@@ -1,3 +1,4 @@
+import { resizeViewport } from '../../tools/uat/viewport.js';
 import assert from 'node:assert/strict';
 const demo = `/@fs${new URL('../../games/rabakz/dev/index.html', import.meta.url).pathname}`;
 /** RZ-012 RZ-016 RZ-032. Integrator runs and visually reviews every still. */
@@ -21,7 +22,7 @@ export default async function podium(h) {
     { state: 'scoreboard-teams-late', players: 8, name: 'late-no-team-scoreboard' },
   ];
   for (const width of [1920, 1280]) for (const item of cases) await h.step(`${item.name}-${String(width)}`, async () => {
-    await h.host.setViewportSize({ width, height: width * 1080 / 1920 });
+    await resizeViewport(h.host, { width, height: width * 1080 / 1920 });
     await h.host.goto(`${h.origin}${demo}?state=${item.state}&players=${String(item.players)}&at=2500`);
     await h.host.waitForFunction(() => document.documentElement.dataset.rzReady === '1');
     await h.host.evaluate(() => document.fonts.ready);
@@ -37,7 +38,7 @@ export default async function podium(h) {
     if (item.state === 'podium-teams-split') assert.deepEqual((await h.host.locator('[data-final-team]').evaluateAll(teams => teams.map(t => t.querySelectorAll('[data-player]').length))).sort((a, b) => a - b), [1, 7]);
     await h.shot(`${item.name}-${String(width)}`);
   });
-  await h.host.setViewportSize({ width: 1920, height: 1080 });
+  await resizeViewport(h.host, { width: 1920, height: 1080 });
   await h.host.goto(`${h.origin}${demo}?state=podium-teams&players=8&at=0`);
   await h.host.waitForFunction(() => document.documentElement.dataset.rzReady === '1');
   // Compose locally because the shared harness labels strips with wall-clock time.
@@ -51,7 +52,7 @@ export default async function podium(h) {
   }
   const strip = await h.host.context().newPage();
   try {
-    await strip.setViewportSize({ width: 1920, height: 1108 * frames.length });
+    await resizeViewport(strip, { width: 1920, height: 1108 * frames.length });
     await strip.setContent('<body style="margin:0"></body>');
     await strip.evaluate(async frames => {
       for (const frame of frames) {

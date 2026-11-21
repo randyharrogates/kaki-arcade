@@ -1,3 +1,4 @@
+import { resizeViewport } from '../../tools/uat/viewport.js';
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
 const colourModule=/** @type {unknown} */ (await import(new URL('../../packages/ui/src/colour.ts',import.meta.url).href));
@@ -12,7 +13,7 @@ async function fixture(page,name,at=0){
 export default async function tabaoScreen(h){
   h.coverage='North-facing north-counter stills and approach strip: the held item is hidden behind the body by design (depth −0.1). At the north counter a held item shows only when the cook faces s, se or sw; otherwise it is behind the body by design. South/east/west stills at y=1.2 cover this ordering. The disc lower edge is at worst feet −90.5, hands −31.4 (e/w) and −18.5 (s): at least 59 px clearance. Seat-5 recolours seat 1, so its disc reads 1. Lossless edge/cap checks: north-seat-1-1280-lossless.png and north-seat-5-1280-lossless.png. Visual acceptance is pending.';
   for(const players of [1,8])for(const [width,height] of /** @type {const} */ ([[1920,1080],[1280,720]]))await h.step(`${String(players)} cooks at ${String(width)}`,async()=>{
-    await h.host.setViewportSize({width,height});await h.host.goto(`${h.origin}${demo}?players=${String(players)}`);
+    await resizeViewport(h.host, {width,height});await h.host.goto(`${h.origin}${demo}?players=${String(players)}`);
     await h.host.waitForFunction(()=>document.documentElement.dataset.trReady==='1');
     assert.equal(await h.host.locator('canvas').count(),1);
     assert.equal(await h.host.locator('[data-tr-cards]').getAttribute('data-tr-cards'),'6');
@@ -21,7 +22,7 @@ export default async function tabaoScreen(h){
     await h.shot(`${String(players)}-cooks-${String(width)}-showcase`);
   });
   await h.step('HUD drawn width and Rack column',async()=>{
-    await h.host.setViewportSize({width:1920,height:1080});await fixture(h.host,'showcase');
+    await resizeViewport(h.host, {width:1920,height:1080});await fixture(h.host,'showcase');
     // Decode the actual lossless screenshot; texture bounds cannot detect a stale quad.
     const pixels=(await h.host.screenshot({type:'png'})).toString('base64');
     const columns=await h.host.evaluate(async encoded=>{
@@ -49,7 +50,7 @@ export default async function tabaoScreen(h){
     await h.host.emulateMedia({reducedMotion:'no-preference'});
   });
   await h.step('Mid-clip actions at their stations',async()=>{
-    await h.host.setViewportSize({width:1920,height:1080});
+    await resizeViewport(h.host, {width:1920,height:1080});
     for(const name of ['idle','walk','carry-walk','chop','stir','wash','serve','throw','extinguish','rejection']){
       await fixture(h.host,name);await fixture(h.host,name,8);await h.shot(`action-${name}`);
     }
@@ -94,19 +95,19 @@ export default async function tabaoScreen(h){
   });
   await h.step('North counter holding an item at y 1.2',async()=>{
     for(const [width,height] of /** @type {const} */ ([[1920,1080],[1280,720]])){
-      await h.host.setViewportSize({width,height});await fixture(h.host,'north',48);await h.shot(`north-held-${String(width)}`);
+      await resizeViewport(h.host, {width,height});await fixture(h.host,'north',48);await h.shot(`north-held-${String(width)}`);
     }
-    await h.host.setViewportSize({width:1920,height:1080});
+    await resizeViewport(h.host, {width:1920,height:1080});
     await h.frameStrip('north-approach-2-to-1-2',h.host,{frames:9,everyMs:0,checkFrame:async index=>{await fixture(h.host,'north',index*6);}});
   });
   await h.step('North held item depth ordering south, east and west',async()=>{
     for(const facing of ['east','west','south'])for(const [width,height] of /** @type {const} */ ([[1920,1080],[1280,720]])){
-      await h.host.setViewportSize({width,height});await fixture(h.host,`north-${facing}`,48);
+      await resizeViewport(h.host, {width,height});await fixture(h.host,`north-${facing}`,48);
       await h.shot(`north-held-${facing}-${String(width)}`);
     }
   });
   await h.step('Lossless 1280 marker edge contrast against seat 1 and seat 5 caps',async()=>{
-    await h.host.setViewportSize({width:1280,height:720});
+    await resizeViewport(h.host, {width:1280,height:720});
     for(const seat of [1,5]){
       await fixture(h.host,seat===1?'north':'north-seat5',48);
       const png=(await h.host.screenshot({type:'png',path:join(h.evidence,`north-seat-${String(seat)}-1280-lossless.png`)})).toString('base64');
@@ -150,11 +151,11 @@ export default async function tabaoScreen(h){
     assert.ok(dishes?.includes('"kopi-teh"'),'two-icon drinks/cup dish is visible');
     h.coverage+=` Versus shots include Kopi / teh, the widest title measured at 21 px, and Kaya toast set: ${String(dishes)}.`;
     for(const [width,height] of /** @type {const} */ ([[1920,1080],[1280,720]])){
-      await h.host.setViewportSize({width,height});await fixture(h.host,'showcase');await h.shot(`versus-cards-${String(width)}`);
+      await resizeViewport(h.host, {width,height});await fixture(h.host,'showcase');await h.shot(`versus-cards-${String(width)}`);
     }
   });
   await h.step('Letterbox portrait window',async()=>{
-    await h.host.setViewportSize({width:1080,height:1080});
+    await resizeViewport(h.host, {width:1080,height:1080});
     const size=await h.host.locator('canvas').boundingBox();assert.ok(size);assert.equal(size.width/size.height,16/9);await h.shot('letterboxed');
   });
 }

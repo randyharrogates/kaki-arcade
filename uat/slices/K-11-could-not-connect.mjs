@@ -1,3 +1,4 @@
+import { resizeViewport } from '../../tools/uat/viewport.js';
 // REL-006, D-250. The room remains on the signalling server after the host closes.
 import assert from 'node:assert/strict';
 /** @param {import('../../tools/uat/harness.ts').Harness} h */
@@ -13,7 +14,7 @@ export default async function couldNotConnect(h) {
   });
   for (const viewport of [{ width: 390, height: 844 }, { width: 375, height: 667 }]) {
     await h.step(`Settled timeout at ${String(viewport.width)}`, async () => {
-      await phone.setViewportSize(viewport);
+      await resizeViewport(phone, viewport);
       await phone.getByText('Connect it to the same Wi-Fi as the big screen and scan again.', { exact: true }).waitFor();
       const retry = phone.getByRole('button', { name: 'Try again', exact: true });
       const box = await retry.boundingBox();

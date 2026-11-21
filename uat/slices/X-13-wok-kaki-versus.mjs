@@ -1,4 +1,6 @@
+import { resizeViewport } from '../../tools/uat/viewport.js';
 import assert from 'node:assert/strict';
+import { remotePress } from '../../tools/uat/tv-select.js';
 import { floorRoute, walkPoints, stationWorkDone } from '../../tools/uat/walk.js';
 import { joinPhones, view, stick } from './T-17-one-level.mjs';
 
@@ -23,7 +25,12 @@ const held=(v,seat)=>v.items.find(i=>i.place.kind==='held'&&i.place.cook===cook(
 /** Retry only after observing the intended effect on the TV.
  * @param {Harness} h @param {Page} p @param {string} part @param {()=>Promise<boolean>} done */
 async function press(h,p,part,done) {
+  if (part === 'console-menu-choose' || part === 'console-menu-back') {
+    await remotePress(h, p, part === 'console-menu-choose' ? 'Circle' : 'Cross', done, `${part} acknowledged`);
+    return;
+  }
   for(let n=1;n<=5;n++) {
+    if (await done()) return;
     await h.until(() => button(p,part).isVisible(), {label:`${part} mounted`,timeoutMs:15000});
     await button(p,part).click();
     // X-uat-common pitfall 1: apply the press before inspecting its acknowledgement.
@@ -241,7 +248,7 @@ async function finish(h,bots=false,noSabo=false) {
 /** @param {Harness} h */
 export default async function versusUat(h) {
   assert.equal(h.maxPhones,8,'Use --phones 8 (four humans plus a late watcher; co-op has seven bots)');
-  await h.host.setViewportSize({width:1920,height:1080});
+  await resizeViewport(h.host, {width:1920,height:1080});
   h.coverage='TR-052/053/056/058, seed 808. Real paired controllers, full and half detail. T-16 integration required for level 7. Automated bot scores do not establish human playtest/star fairness (D-376). Every still and strip awaits integrator visual review.';
   /** @type {Page[]} */ let phones=[];
   for(const detail of /** @type {const} */ (['full','half']))for(const arena of [1,2,3]) {
@@ -282,7 +289,7 @@ export default async function versusUat(h) {
     assert.deepEqual([0,1].map(t=>v.cooks.filter(c=>v.players.find(p=>p.id===c.id)?.team===t).length),[3,3]);
     assert.ok(v.players.filter(p=>p.bot).every(p=>p.team===1));
     await h.shot('tv-3v1-ready-balances-to-3v3');
-    const late=await h.newPhone();phones.push(late);await late.setViewportSize({width:844,height:390});
+    const late=await h.newPhone();phones.push(late);await resizeViewport(late, {width:844,height:390});
     await h.openJoin(late,'Late watcher');await late.getByRole('button',{name:'Join',exact:true}).click();
     await h.until(()=>late.getByText('Watch until the next round',{exact:true}).isVisible(),{label:'Late phone watches',timeoutMs:30000});
     const joined=await view(h.host);assert.equal(joined.cooks.length,6);assert.equal(joined.players.filter(p=>p.bot).length,2);

@@ -1,3 +1,4 @@
+import { resizeViewport } from '../../tools/uat/viewport.js';
 import { tvAction, changeSetting, focusSetting, settingRow, setCategories, remotePress, visible, canContinue } from '../../tools/uat/tv-select.js';
 // RZ-001, RZ-010, RZ-011, RZ-012, PLAT-006, PLAT-025.
 import assert from 'node:assert/strict';
@@ -16,10 +17,10 @@ export default async function setup(h) {
   const click = async name => { if (/^\d+$/.test(name)) await changeSetting(h, leader, 'Questions', Number(name)); else await tvAction(h, leader, name); };
   /** @param {import('playwright').Page} page @param {number} width */
   // The phone page follows the viewport through a listener, so let two frames pass before measuring.
-  const size = async (page, width) => { await page.setViewportSize({ width, height: width === 667 ? 375 : 390 }); await page.evaluate(() => new Promise(resolve => { requestAnimationFrame(() => { requestAnimationFrame(() => { resolve(undefined); }); }); })); };
+  const size = async (page, width) => { await resizeViewport(page, { width, height: width === 667 ? 375 : 390 }); await page.evaluate(() => new Promise(resolve => { requestAnimationFrame(() => { requestAnimationFrame(() => { resolve(undefined); }); }); })); };
   /** @param {string} name @param {import('playwright').Page} page */
   async function shot(name, page) {
-    await page.evaluate(async () => { await Promise.all(document.getAnimations().filter(a => a.effect?.getTiming().iterations !== Infinity).map(a => a.finished.catch(() => undefined))); });
+    assert.equal(await h.settleAnimations(page), false, "Static layer must settle");
     // A viewport resize reaches the page's resize listener only at the next frame; measure after it.
     await page.evaluate(() => new Promise(resolve => { requestAnimationFrame(() => { requestAnimationFrame(() => { resolve(undefined); }); }); }));
     const tv = page === h.host;
@@ -45,8 +46,8 @@ export default async function setup(h) {
     for (const width of [667, 844]) { await size(leader, width); await shot(`setup-leader-default-${String(width)}`, leader); }
     if (phones[1]) for (const width of [667, 844]) { await size(phones[1], width); await shot(`setup-watcher-${String(width)}`, phones[1]); }
     await shot('setup-tv-default', h.host);
-    await h.host.setViewportSize({width:1280,height:720}); await shot('setup-tv-default-720', h.host);
-    await h.host.setViewportSize({width:1920,height:1080});
+    await resizeViewport(h.host, {width:1280,height:720}); await shot('setup-tv-default-720', h.host);
+    await resizeViewport(h.host, {width:1920,height:1080});
   });
   await h.step('Other installed schemas need no console-specific code', async () => {
     const ids = await h.host.locator('.game-tile').evaluateAll(tiles => tiles.map(tile => tile.getAttribute('data-game') ?? ''));
@@ -88,7 +89,7 @@ export default async function setup(h) {
     await setCategories(h, leader, singapore);
     assert.match(await settingRow(h, 'Categories').locator('dd').innerText(), /Singapore/);
     await shot('categories-group-844', leader); await shot('setup-tv-categories', h.host);
-    await h.host.setViewportSize({width:1280,height:720}); await shot('setup-tv-categories-720', h.host); await h.host.setViewportSize({width:1920,height:1080});
+    await resizeViewport(h.host, {width:1280,height:720}); await shot('setup-tv-categories-720', h.host); await resizeViewport(h.host, {width:1920,height:1080});
     await setCategories(h, leader, ['Food', 'Life', 'Nature', 'Places'].map(name => `Singapore · ${name}`));
     assert.match(await settingRow(h, 'Categories').innerText(), /Food, Life, Nature \+1 more/);
     await shot('long-categories-phone', leader); await shot('long-categories-tv', h.host);
@@ -103,7 +104,7 @@ export default async function setup(h) {
     assert.match(await refusal().innerText(), /Only \d+.*questions\./);
     assert.doesNotMatch((await h.host.locator('footer').allTextContents()).join(' '), /Only \d+.*questions\./);
     await shot('difficulty-refused-leader-667', leader); await shot('difficulty-refused-tv', h.host);
-    await h.host.setViewportSize({width:1280,height:720}); await shot('difficulty-refused-tv-720', h.host); await h.host.setViewportSize({width:1920,height:1080});
+    await resizeViewport(h.host, {width:1280,height:720}); await shot('difficulty-refused-tv-720', h.host); await resizeViewport(h.host, {width:1920,height:1080});
   });
   await h.step('RZ-001/010 category changes may strand 50 questions and disable Start', async () => {
     await size(leader, 844);

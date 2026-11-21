@@ -60,31 +60,7 @@ export default async function lateTeam(h) {
   }
   /** @param {string} name @param {import('playwright').Page} [page] */
   async function shot(name, page = h.host) {
-    let expired = false;
-    const settled = async () => {
-      let quiet = 0;
-      while (quiet < 2 && !expired) {
-        const count = await page.evaluate(async () => {
-          const running = document.getAnimations().filter(a =>
-            (a.playState === 'running' || a.pending) && a.effect?.getComputedTiming().iterations !== Infinity);
-          await Promise.all(running.map(a => a.finished.catch(() => undefined)));
-          return running.length;
-        });
-        quiet = count === 0 ? quiet + 1 : 0;
-        // Runner time: host page timers are deliberately paused.
-        await new Promise(resolve => setTimeout(resolve, 20));
-      }
-    };
-    let timer;
-    try {
-      await Promise.race([settled(), new Promise((_, reject) => {
-        timer = setTimeout(() => {
-          expired = true;
-          reject(new Error(`Still ${name}: finite animations did not settle within 3000 ms`));
-        }, 3000);
-      })]);
-    } finally { clearTimeout(timer); }
-    await h.shot(name, page, undefined, false);
+    await h.shot(name, page);
   }
   const before = await view();
   const red = before.players.filter(p => p.team === 0).length;

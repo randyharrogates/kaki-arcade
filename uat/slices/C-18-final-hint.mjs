@@ -1,3 +1,4 @@
+import { resizeViewport } from '../../tools/uat/viewport.js';
 import { tvAction, canContinue } from '../../tools/uat/tv-select.js';
 import assert from 'node:assert/strict';
 
@@ -123,10 +124,11 @@ export default async function finalHint(h) {
       }
       for (const keyboard of [false, true]) {
         if (keyboard) await h.host.keyboard.press('Shift');
-        await h.host.getByText(keyboard ? 'Enter: Continue' : 'The leader continues on their phone', { exact: true }).waitFor();
+        // D-352: current GameFinalHint copy, shared by all games.
+        await h.host.getByText(keyboard ? 'Enter: Continue' : 'The leader chooses with their phone', { exact: true }).waitFor();
         for (const width of (count < 8 || scoring ? [1920] : [1920, 1280, 3840])) {
           await h.step(`${match}: ${String(width)} ${keyboard ? 'keyboard' : 'phone'} band clearance`, async () => {
-            await h.host.setViewportSize({ width, height: width * 1080 / 1920 });
+            await resizeViewport(h.host, { width, height: width * 1080 / 1920 });
             await h.host.evaluate(async () => { await document.fonts.ready; await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))); });
             const geometry = await h.host.locator('.game-final-hint').evaluate((hint, rows) => {
               const box = hint.getBoundingClientRect();

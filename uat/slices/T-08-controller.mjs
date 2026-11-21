@@ -1,3 +1,5 @@
+import { resizeViewport } from '../../tools/uat/viewport.js';
+import { tvAction } from '../../tools/uat/tv-select.js';
 import { chooseLevel, readyPhones } from './T-17-one-level.mjs';
 import assert from 'node:assert/strict';
 /** @typedef {{cooks: readonly import('../../games/tabao-rush/src/index.ts').Cook[], items: readonly import('../../games/tabao-rush/src/index.ts').Item[], actSeen?: boolean, tick: number}} View */
@@ -20,7 +22,7 @@ export default async function controller(h) {
   const phones=[];
   for(let i=0;i<2;i++) {
     const phone=await h.newPhone();phones.push(phone);
-    await phone.setViewportSize({width:844,height:390});
+    await resizeViewport(phone, {width:844,height:390});
     const name=`Cook ${String(i+1)}`;await h.openJoin(phone,name);
     await phone.getByRole('button',{name:'Join',exact:true}).click();await h.waitSeated(phone,name);
   }
@@ -46,16 +48,16 @@ export default async function controller(h) {
     };
   },moduleUrl);
   try {
-  await phone.getByRole('button',{name:'Pick a game',exact:true}).click();
+  await tvAction(h, phone, 'Pick a game');
   await h.host.locator('[data-game="tabao-rush"][data-focused="true"]').waitFor();
-  await phone.getByRole('button',{name:'Select',exact:true}).click();
-  await phone.getByRole('button',{name:'Start',exact:true}).click();
+  await tvAction(h, phone, 'Select');
+  await tvAction(h, phone, 'Start');
   await chooseLevel(h,phone);
   await readyPhones(phones);
   await phone.locator('[data-target="cross"]').waitFor();
   } catch (error) { await h.shot('failure-phone', phone); await h.shot('failure-second', second); await h.shot('failure-tv'); throw error; }
   for(const size of [{width:844,height:390},{width:667,height:375},{width:932,height:430}]) {
-    await phone.setViewportSize(size);await phone.locator('.ka-layout-engine[data-fits="true"]').waitFor();
+    await resizeViewport(phone, size);await phone.locator('.ka-layout-engine[data-fits="true"]').waitFor();
     await phone.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>{resolve(null);}))));
     const play=await phone.locator('.ka-controller-play').boundingBox();assert.ok(play);
     const stickBox=await phone.locator('.ka-stick').boundingBox();assert.ok(stickBox);
@@ -76,7 +78,7 @@ export default async function controller(h) {
     }
     await h.shot(`phone-${String(size.width)}`,phone);
   }
-  await phone.setViewportSize({width:844,height:390});
+  await resizeViewport(phone, {width:844,height:390});
   await stick(second,0,1,700);
   const before=(await view(h.host)).cooks[0];assert.ok(before);
   const box=await phone.locator('.ka-stick').boundingBox();assert.ok(box);

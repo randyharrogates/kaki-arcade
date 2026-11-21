@@ -1,3 +1,5 @@
+import { resizeViewport } from '../../tools/uat/viewport.js';
+import { tvAction } from '../../tools/uat/tv-select.js';
 // RZ-001–016, RZ-020, RZ-026, RZ-030–034, PLAT-025/033.
 import assert from 'node:assert/strict';
 import { access } from 'node:fs/promises';
@@ -69,7 +71,7 @@ export default async function fullMatch(h) {
   const required = (value, what) => { if (value === undefined) throw new Error(`Missing ${what}`); return value; };
   const leader = required(phones[0], 'leader phone');
   /** @param {string} name */
-  const click = async name => leader.getByRole('button', { name, exact: true }).click();
+  const click = async name => tvAction(h, leader, name);
   /** @param {() => Promise<boolean>} ready @param {string} label */
   async function until(ready, label) {
     for (let i = 0; i < 90; i++) {
@@ -80,31 +82,7 @@ export default async function fullMatch(h) {
   }
   /** @param {string} name @param {import('playwright').Page} [page] */
   async function shot(name, page = h.host) {
-    let expired = false;
-    const settled = async () => {
-      let quiet = 0;
-      while (quiet < 2 && !expired) {
-        const count = await page.evaluate(async () => {
-          const running = document.getAnimations().filter(a =>
-            (a.playState === 'running' || a.pending) && a.effect?.getComputedTiming().iterations !== Infinity);
-          await Promise.all(running.map(a => a.finished.catch(() => undefined)));
-          return running.length;
-        });
-        quiet = count === 0 ? quiet + 1 : 0;
-        // Runner time: host page timers are deliberately paused.
-        await new Promise(resolve => setTimeout(resolve, 20));
-      }
-    };
-    let timer;
-    try {
-      await Promise.race([settled(), new Promise((_, reject) => {
-        timer = setTimeout(() => {
-          expired = true;
-          reject(new Error(`Still ${name}: finite animations did not settle within 3000 ms`));
-        }, 3000);
-      })]);
-    } finally { clearTimeout(timer); }
-    await h.shot(name, page, undefined, false);
+    await h.shot(name, page);
   }
   /** @param {string} label @param {boolean} [host] */
   async function shots(label, host = true) {
@@ -205,7 +183,7 @@ export default async function fullMatch(h) {
   for (const id of ['peek-poker', 'rabakz']) {
     await click('Next'); await h.host.locator(`[data-game="${id}"][data-focused="true"]`).waitFor();
   }
-  await click('Select'); await leader.getByRole('region', { name: 'Game settings' }).waitFor();
+  await click('Select'); await h.host.locator('.game-tile[data-expanded="true"] .game-setup-mirror').waitFor();
   if (teams) await click('Teams');
   // Independent oracle from shipped content, on the host only (R-06 pattern).
   const answers = await h.host.evaluate(async () => {
@@ -224,7 +202,7 @@ export default async function fullMatch(h) {
   await h.host.clock.install();
   await click('Start');
   if (teams) {
-    await leader.getByRole('region', { name: 'Pick a side' }).waitFor();
+    await h.host.locator('.team-screen').waitFor();
     await shot('team-setup-tv'); await shot('team-setup-phone', leader); await click('Start');
   }
   await h.host.locator('.rz-question').waitFor();
@@ -373,21 +351,21 @@ export default async function fullMatch(h) {
         }
         try {
           await cardStrip('final-round-card-in');
-          await h.host.setViewportSize({ width: 1920, height: 1080 });
+          await resizeViewport(h.host, { width: 1920, height: 1080 });
           await shot('final-round-card-1920-tv');
-          await h.host.setViewportSize({ width: 1280, height: 720 });
+          await resizeViewport(h.host, { width: 1280, height: 720 });
           await shot('final-round-card-1280-tv');
-          await h.host.setViewportSize({ width: 1440, height: 900 });
+          await resizeViewport(h.host, { width: 1440, height: 900 });
           await shot('final-round-card-1440-letterbox-tv');
           await shots('final-round-double-points', false);
-          await h.host.setViewportSize({ width: 1920, height: 1080 });
+          await resizeViewport(h.host, { width: 1920, height: 1080 });
           while ((await view()).phase !== 'question') await h.host.clock.runFor(16);
           await freezeBoundary();
           await cardStrip('final-round-card-out');
           for (const phone of phones) assert.equal(await phone.getByText('Final round · Double points', { exact: true }).count(), 0);
           assert.equal(await h.host.locator('.rz-double-chip').innerText(), 'Double points');
           for (const [width, height] of [[1920, 1080], [1280, 720]]) {
-            assert.ok(width && height); await h.host.setViewportSize({ width, height });
+            assert.ok(width && height); await resizeViewport(h.host, { width, height });
             assert.ok(await h.host.locator('.rz-header').evaluate(header => {
               const box = header.getBoundingClientRect();
               const chip = header.querySelector('.rz-double-chip')?.getBoundingClientRect();
@@ -397,8 +375,8 @@ export default async function fullMatch(h) {
             }), 'Double points chip fits the header without overlapping category or solo best');
             await shot(`final-question-double-points-${String(width)}-tv`);
           }
-          await h.host.setViewportSize({ width: 1920, height: 1080 });
-        } finally { await h.host.setViewportSize({ width: 1920, height: 1080 }); }
+          await resizeViewport(h.host, { width: 1920, height: 1080 });
+        } finally { await resizeViewport(h.host, { width: 1920, height: 1080 }); }
       });
     }
     if (teams && joiner) assert.ok((await view()).players.some(p => p.name === 'R08Newcomer' && (p.team === 0 || p.team === 1)));

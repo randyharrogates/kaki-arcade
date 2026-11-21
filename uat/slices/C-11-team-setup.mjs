@@ -1,3 +1,4 @@
+import { resizeViewport } from '../../tools/uat/viewport.js';
 import { stick } from './T-17-one-level.mjs';
 import { tvAction, pickGame, settingRow, moveMarker } from '../../tools/uat/tv-select.js';
 // PLAT-025, D-143, D-349. Run with --phones 4: optional Teams needs at most four players.
@@ -82,7 +83,7 @@ export default async function teamSetup(h) {
   });
   await h.step('Both phone sizes, including the leader move list', async () => {
     for (const page of [leader, watcher]) for (const size of [{ width: 667, height: 375 }, { width: 844, height: 390 }]) {
-      await page.setViewportSize(size);
+      await resizeViewport(page, size);
       await h.shot(`teams-${String(size.width)}-${page === leader ? 'leader' : 'player'}`, page);
       // D-355 replaces the two 144px phone team choices with stick/face controls.
       // Preserve touch floors and clipping checks for every replacement target.

@@ -1,4 +1,4 @@
-# X-14 — UAT script repairs, rounds 1–5
+# X-14 — UAT script repairs, rounds 1–7
 
 Requirements: PLAT-001, PLAT-020/022/023/024/025, CTRL-009, RZ-012/032,
 TR-040/041/064 and the existing assertions in each repaired slice.
@@ -161,3 +161,101 @@ DOM/browser tests, pnpm uat, app edits or new screenshots were run/generated.
 Integrator: rerun the affected scripts on ports 6840–6842 with the counts above
 and inspect their images/strips. Runtime and visual acceptance remain pending;
 C-44 remains with its separate owner.
+
+## Round 7 — Rerun 3 (PLAT-020/022/024/025, CTRL-004/009, RZ-032/033, DATA-004, NFR-TEST)
+
+Scope is scripts, shared UAT helpers and rerun tooling. No app code, shared
+trackers, dependencies, git operations, browsers, DOM tests or `pnpm uat`.
+The integrator must still run and visually inspect evidence; no new screenshots
+are claimed here.
+
+### Slice → cause → fix
+
+| Slice | Cause | Fix / disposition |
+| --- | --- | --- |
+| HARNESS | Live timer bars/ambient loops never become quiet | The one Node-timer settle helper ignores infinite loops and the explicit Rabakz/phone timer-bar targets. Finite entrance/exit/layout animations still block and time out. Shots with live motion record `liveAnimation` in run.json and `unsettled (live animation)` in REPORT.md. |
+| A-12 | Real-clock Rabakz timer | Shared static-layer settle; keep the real audio clock outside controller presses. |
+| C-16 | Phone timer/controller motion | Shared static-layer settle. |
+| C-17 | Rabakz TV motion | Shared settle; existing local menu wrapper already calls tvAction. |
+| C-21 | Duplicate finite-animation wait | Removed polling copy; calls h.shot and its shared settle helper. |
+| R-06 | Match-start TV timer | Shared static-layer settle. |
+| X-05 | Rabakz question timer | Shared static-layer settle. |
+| T-10 | Motion permission card covers stick | prepareController declines `.ka-motion-parts` via Not now, then waits for removal; walkPoints, trusted-thumb creation and harness/controller button helpers use it. |
+| C-11 | Native maximised/fullscreen window rejects resize | Shared resize helper exits DOM fullscreen and restores Chromium's native window to normal before resizing. |
+| R-02 | Same window-state error | Shared resize helper. |
+| R-04 | Same resize error; selection audit | Shared resize helper. Existing menu wrapper already calls tvAction. |
+| All resize callers | Auxiliary pages and rotations bypassed X-11-only helper | Migrated unprotected slice call sites to resizeViewport; harness wraps its page setters and extra host tabs, covering the unchanged protected slices. |
+| C-29d | Dev invocation for production assertion | Manifest uses direct production entry, --phones 3 --frames. Bootstrap registers TS source resolution before dynamically importing helpers and T-17. |
+| P-08 | Dev invocation for production HTML assertion | Manifest uses direct production entry, --phones 1; same bootstrap-order repair. |
+| K-12 | Legacy iPhone emulation | Manifest supplies --phone-browser chromium and --phones 1. |
+| C-14 | Optional production entry found by flag audit | Listed in manifest with --production; direct entry receives the same bootstrap repair. |
+| X-13 | Documented --frames flags; paused-clock remote acknowledgement | Manifest includes all documented flags; console Circle/Cross use shared remotePress with clock advancement and post-state checks. |
+| C-12 | Phones joined only after first keyboard Start | Move both joins and waitSeated before the first Start. Capture the seat snapshot after joining; assert the first phone retains leadership after Quit. |
+| C-16b | Nested shells both carry data-theme | Read only main.ka-controller-shell. |
+| C-18 | Stale final-hint copy | Match GameFinalHint's D-352 “The leader chooses with their phone”. |
+| K-10 | Removed phone Next/Select | tvAction drives the TV remote. |
+| P-07 | Removed phone Next/Select; duplicate settle | tvAction; shared still settling. |
+| P-10 | Removed phone Next/Select; duplicate settle | tvAction; shared still settling. |
+| P-12 | Removed phone Next/Select | tvAction, including Start. |
+| T-08 | Removed phone Select | tvAction. |
+| T-09 | Removed phone Select | tvAction. |
+| P-13 | Local wrapper clicked removed menu buttons | Wrapper delegates to tvAction; shared settle. |
+| R-08 | Local wrapper clicked removed menu buttons; duplicate settle | tvAction and TV settings locator; shared still settling. Animation sampling/phase assertions remain. |
+| R-13 | Local wrapper clicked removed menu buttons | tvAction and TV settings locator. |
+| R-15 | Duplicate settle; selection audit | Shared still settling; existing menu wrapper already calls tvAction. |
+| R-18 | Local wrapper clicked removed menu buttons | tvAction and TV settings locator; shared settle. |
+| R-19 | Local wrapper clicked removed menu buttons | tvAction and TV settings/team-screen locators. |
+| P-03 | Paused Starting phase; exact old phone copy | Advance observed public phase to memorise before the phone check; accept Watch the TV with punctuation. |
+| R-07 | Expanded whichever game initially had focus | Move keyboard focus to data-game=rabakz before Enter; wait for Rabakz question, replacing the unrelated Wok Kaki level/cook flow. No-row Start is already supported in the shared TV helper. |
+| R-17 | Expected literal +0 | Read the Points stat's `.ka-private-stat-value` and assert 0. |
+| X-03 | Obsolete Credits fit assertions | Keep Privacy fit checks; Credits must scroll, reach the last photo credit, avoid horizontal overflow and clear the top/side edges (D-381). |
+| C-29 | Scoreboard remote can mount late or scoreboard can advance | Continue accepts an already-visible question/results. Shared remotePress rechecks post-state while waiting for the remote; clock-controlled state read/press prevents an intervening phase change. |
+| X-04 | Same stale Continue state | Same shared Continue repair. |
+| X-11 step 04b | Old run called hook component as a plain function | Already repaired in this worktree: presentation/team.tsx uses render(h(TeamSetup, props), document.body). Retained. |
+| X-11 step 06 | Scoreboard Continue | Shared Continue/remote clock repair. |
+| X-12 | Obsolete You're in join heading | Shared waitSeated requires the acknowledged seated lobby/game page plus the TV seat, rather than literal heading copy. |
+| C-15 | Post-game picker press | Expected fixed by C-45/C-46; unchanged, rerun first. |
+| C-25 | Post-game picker press | Expected fixed by C-45/C-46; unchanged, rerun first. |
+| P-05 | Match bounced to picker on clock resync | Expected fixed by C-45/C-46; unchanged, rerun first. |
+| T-17 | Eight-phone readiness/bounce signature | Expected fixed by C-45/C-46; unchanged, rerun first. Its local settle copy is intentionally retained under the explicit no-change instruction. |
+| C-24 | Local keyboard seat/picker transition | Expected fixed by C-45/C-46; unchanged, rerun first. Its scoped pause-panel settle is retained under the explicit no-change instruction. |
+| X-11 steps 03/04 | Paused team/setup waits | Expected fixed by C-45/C-46; unchanged, rerun first. |
+| C-09 | Phone imports host controller imagery | Expected fixed by T-22; no app-boundary workaround. Resize/settle consolidation only. |
+| A-09 possible refusal fault | Hard → Mixed refusal may be stale app state or screenshot timing | App-owner follow-up required if reproduced; no host unit test/app edit in X-14's lane. Existing screenshots do not establish which cause applies. |
+| T-10 possible prompt styling fault | Not now may lose kit styling while pressed | Integrator to confirm with pressed-state evidence and open a K issue (ID not assigned); no script workaround or app styling change. |
+
+Other page-wide animation waits now call the shared settle helper. Specific
+animation/geometry assertions and deliberate strip sampling are retained.
+Searching every slice for quoted Next/Previous/Select and local wrappers finds
+no remaining phone list-button targets; the unchanged X-11 “↓ Next” fixture is
+its explicit remote presentation test, not an obsolete phone menu.
+
+### Rerun flags and order
+
+The build/browser/frame grep found C-14, C-29d, P-08, K-12 and X-13. All five
+are listed in tools/uat/slice-flags.json, including the production entry points;
+there is no slice assertion requiring a special host browser. The manifest also
+records exact phone-count assertions, including C-11=4, C-12=2 and A-12=1.
+
+`node tools/uat/rerun.mjs --dry-run <slice> ...` prints the actual commands.
+Without slice names the serial runner starts with C-15, C-25, P-05, T-17, C-24,
+X-11. Pass the remaining Rerun 3 slice names explicitly for the next batch.
+Production entries build and preview production themselves. The runner uses
+ports 6840–6842 and the requested environment; it continues after a failed
+slice and returns failure if any slice fails.
+
+### Close-out and Requests
+
+Validation results are recorded below after the final serial checks. No visual
+or runtime pass is claimed. Integrator: run the rerun-first list, then the
+remaining table entries, using the manifest; inspect every still/strip. If any
+failure returns unexpectedly to the picker, or the host does not acknowledge a
+valid remote press with clock time advancing, report it as an app fault in a
+separate issue rather than adding retries or bypasses here.
+
+Final round-7 checks: **81 distinct non-DOM unit tests passed** across controller,
+helpers, harness, core, thumb, walk, viewport, TV selection and rerun tests;
+`pnpm exec tsc -b`, ESLint on edited code and design lint (734 files) passed.
+Initial test-double/lint errors were corrected before these final results.
+Validation record: `uat/evidence/X-14-uat-script-repairs/round-7/validation.txt`.
+No git commands, browser/DOM tests or UAT ran. No commit was made, as requested.

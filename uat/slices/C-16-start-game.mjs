@@ -1,3 +1,4 @@
+import { resizeViewport } from '../../tools/uat/viewport.js';
 import { tvAction, canContinue } from '../../tools/uat/tv-select.js';
 import { chooseLevel } from './T-17-one-level.mjs';
 // PLAT-022, PLAT-023, PLAT-030, PLAT-031, PLAT-033, NN-1, NN-2.
@@ -47,13 +48,13 @@ export default async function startGame(h) {
   const atColour = (pixel, colour) => { assert.ok(pixel); pixel.forEach((channel, index) => { const expected = colour[index]; assert.ok(expected !== undefined); assert.ok(Math.abs(channel - expected) <= 1, 'Surface finishes at the incoming colour'); }); };
   const phones = [await h.newPhone(), await h.newPhone()];
   const names = ['Cloud Noodle', 'Pebble Puff'];
-  for (const phone of phones) await phone.setViewportSize({ width: 844, height: 390 });
+  for (const phone of phones) await resizeViewport(phone, { width: 844, height: 390 });
   try {
   // Isolated presentation fixtures exercise results combinations without changing a live match.
   const fixture = await h.browser.newPage();
   try {
     for (const viewport of [{ width: 1920, height: 1080 }, { width: 1280, height: 720 }]) {
-      await fixture.setViewportSize(viewport);
+      await resizeViewport(fixture, viewport);
       await fixture.goto(`${h.origin}/host`);
       for (const scenario of [
         { id: 'ajay', name: 'Ajay Kumar', keyboard: true, mode: 'players', count: 1, expectedSize: 144 },

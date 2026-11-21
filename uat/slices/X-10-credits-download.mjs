@@ -1,3 +1,4 @@
+import { resizeViewport } from '../../tools/uat/viewport.js';
 // RZ-021, DATA-004; D-232. Runs against dev Vite; production emission is covered by apps/web/src/pages/legal-download.test.ts.
 import assert from 'node:assert/strict';
 import { readFile, writeFile } from 'node:fs/promises';
@@ -10,7 +11,7 @@ export default async function creditsDownload(h) {
   const measurements = [];
   const activations = [];
   for (const viewport of [{ width: 1920, height: 1080 }, { width: 1280, height: 720 }, { width: 390, height: 844 }]) {
-    await h.host.setViewportSize(viewport);
+    await resizeViewport(h.host, viewport);
     requested = false;
     await h.host.goto(`${h.origin}/credits`);
     const link = h.host.getByRole('link', { name: 'Download our questions (CC BY‑SA 4.0)', exact: true });

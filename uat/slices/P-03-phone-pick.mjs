@@ -1,3 +1,4 @@
+import { resizeViewport } from '../../tools/uat/viewport.js';
 import { tvAction } from '../../tools/uat/tv-select.js';
 // PP-005, PP-020. Integrator: run separately with --phones 1, 2 and 8.
 import assert from 'node:assert/strict';
@@ -73,7 +74,7 @@ export default async function phonePick(h) {
         await route.fulfill({ response, body: source.replace(marker,
           'onControl: message => { window.p03Received(message); options.onControl(message); }') });
       });
-      await phone.setViewportSize({ width: index % 2 ? 844 : 667, height: index % 2 ? 390 : 375 });
+      await resizeViewport(phone, { width: index % 2 ? 844 : 667, height: index % 2 ? 390 : 375 });
       const name = `Player ${String(index + 1)}`;
       await h.openJoin(phone, name);
       await phone.getByRole('button', { name: 'Join', exact: true }).click();
@@ -94,7 +95,7 @@ export default async function phonePick(h) {
     /** @param {string} label */
     const shots = async label => {
       for (const width of [667, 844]) {
-        await leader.setViewportSize({ width, height: width === 667 ? 375 : 390 });
+        await resizeViewport(leader, { width, height: width === 667 ? 375 : 390 });
         await leader.waitForFunction(() => {
           const play = document.querySelector('.ka-controller-play')?.getBoundingClientRect();
           const engine = document.querySelector('.ka-layout-engine:not(.ka-layout-ghost)')?.getBoundingClientRect();
@@ -117,7 +118,9 @@ export default async function phonePick(h) {
       throw Error(`Did not reach ${phase}`);
     };
     await h.step('Phone memorise, pick, lock and reveal', async () => {
-      await leader.getByText('Watch the TV', { exact: true }).waitFor();
+      // D-352: acknowledge the game phase, allowing the paused start to complete.
+      await advance('memorise');
+      await leader.getByText(/Watch the TV\.?/).waitFor();
       await shots('memorise');
       await advance('pick');
       await leader.getByRole('button', { name: 'Card 1', exact: true }).waitFor();
@@ -125,7 +128,7 @@ export default async function phonePick(h) {
       const measurements = [];
       for (const size of [{ width: 667, height: 375 }, { width: 844, height: 390 }, { width: 932, height: 430 }]) {
         const { width, height } = size;
-        await leader.setViewportSize(size);
+        await resizeViewport(leader, size);
         await leader.waitForFunction(({ width, height }) => {
           const play = document.querySelector('.ka-controller-play')?.getBoundingClientRect();
           const engine = document.querySelector('.ka-layout-engine:not(.ka-layout-ghost)');

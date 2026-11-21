@@ -1,3 +1,4 @@
+import { resizeViewport } from '../../tools/uat/viewport.js';
 // CTRL-002. Run by the integrator; this script alone does not constitute visual acceptance.
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
@@ -15,7 +16,7 @@ export default async function layoutEngine(h) {
   for (const [width,height] of [[667,375],[844,390],[932,430]]) {
     assert.ok(width && height);
     const faceFloor = width >= 844 ? 110 : Math.max(89,110*width/844); // D-122, checked at every size.
-    await page.setViewportSize({ width,height });
+    await resizeViewport(page, { width,height });
     for (const name of names) await h.step(`${name}-${String(width)}x${String(height)}`,async () => {
       await open(name);
       // K-06 hides controls during permission: measure them only after declining.

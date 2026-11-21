@@ -1,3 +1,4 @@
+import { resizeViewport } from '../../tools/uat/viewport.js';
 import assert from 'node:assert/strict';
 /** @param {import('../../tools/uat/harness.ts').Harness} h */
 export default async function hostKick(h) {
@@ -13,13 +14,13 @@ export default async function hostKick(h) {
     await page.getByRole('button', { name: 'Join', exact: true }).click();
     await h.waitSeated(page, name);
   }
-  await leader.setViewportSize({ width: 667, height: 375 });
+  await resizeViewport(leader, { width: 667, height: 375 });
   await h.shot('leader-lobby-667-before-removal', leader);
-  await leader.setViewportSize({ width: 844, height: 390 });
+  await resizeViewport(leader, { width: 844, height: 390 });
   await h.shot('leader-lobby-844-before-removal', leader);
   const card = h.host.getByRole('listitem').filter({ has: h.host.getByText('Cloud', { exact: true }) });
   for (const { width, height } of [{ width: 1920, height: 1080 }, { width: 1280, height: 720 }]) {
-    await h.host.setViewportSize({ width, height });
+    await resizeViewport(h.host, { width, height });
     await assertTvCards(h);
     const nonLeader = h.host.getByRole('listitem').filter({ has: h.host.getByText(nonLeaderName, { exact: true }) });
     assert.equal(await nonLeader.locator('.name-line').count(), 3, 'non-leader worst-case name occupies three lines');
@@ -31,10 +32,10 @@ export default async function hostKick(h) {
   }
   assert.ok(await card.getByRole('button', { name: 'Remove', exact: true }).evaluate(el => el === document.activeElement));
   await h.host.keyboard.press('Enter');
-  await h.host.setViewportSize({ width: 1920, height: 1080 });
+  await resizeViewport(h.host, { width: 1920, height: 1080 });
   await assertTvCards(h);
   await h.shot('01-tv-confirm-1920');
-  await h.host.setViewportSize({ width: 1280, height: 720 });
+  await resizeViewport(h.host, { width: 1280, height: 720 });
   await assertTvCards(h);
   await h.shot('02-tv-confirm-1280');
   await h.host.keyboard.press('ArrowLeft');

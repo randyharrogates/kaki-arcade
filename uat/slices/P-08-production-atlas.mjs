@@ -1,4 +1,6 @@
-import { tvAction } from '../../tools/uat/tv-select.js';
+import '../../tools/uat/register.mjs';
+const { resizeViewport } = await import('../../tools/uat/viewport.js');
+const { tvAction } = await import('../../tools/uat/tv-select.js');
 // PP-030, PP-031, PERF-020. Direct execution always builds and previews production.
 // node uat/slices/P-08-production-atlas.mjs
 import assert from 'node:assert/strict';
@@ -22,7 +24,7 @@ export default async function productionAtlas(h) {
   assert.ok(!html.includes('/@vite/client') && html.includes('/assets/'), 'Production HTML required');
   await h.createRoom();
   const phone = await h.newPhone();
-  await phone.setViewportSize({ width: 844, height: 390 });
+  await resizeViewport(phone, { width: 844, height: 390 });
   await h.openJoin(phone, 'Player 1');
   await phone.getByRole('button', { name: 'Join', exact: true }).click();
   await h.waitSeated(phone, 'Player 1');

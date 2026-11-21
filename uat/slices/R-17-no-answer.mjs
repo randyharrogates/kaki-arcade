@@ -1,10 +1,11 @@
+import { resizeViewport } from '../../tools/uat/viewport.js';
 import { tvAction } from '../../tools/uat/tv-select.js';
 // RZ-005, RZ-007: solo skip and idle timeout through real paired phone input.
 import assert from 'node:assert/strict';
 /** @param {import('../../tools/uat/harness.ts').Harness} h */
 export default async function noAnswer(h) {
   const phone = await h.newPhone();
-  await phone.setViewportSize({ width: 844, height: 390 });
+  await resizeViewport(phone, { width: 844, height: 390 });
   // Install once before Start so the session's simulation uses the fake clock.
   await h.host.clock.install();
   await h.createRoom();
@@ -36,7 +37,7 @@ export default async function noAnswer(h) {
     // Let phone crossfades finish in real time; keep the host within its reveal.
     await phone.waitForTimeout(1000);
     await live.getByText(title, { exact: true }).waitFor();
-    assert.ok((await live.innerText()).includes('+0'), 'No answer or skip gains zero points');
+    assert.equal((await live.locator('.ka-private-stat').filter({ has: phone.getByText('Points', { exact: true }) }).locator('.ka-private-stat-value').innerText()).trim(), '0', 'No answer or skip gains zero points');
     assert.equal(await phone.locator('.ka-private-ghost').count(), 0, 'Phone reveal has settled');
     await h.shot(name, phone);
   }

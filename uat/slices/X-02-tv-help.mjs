@@ -1,8 +1,9 @@
+import { resizeViewport } from '../../tools/uat/viewport.js';
 import assert from 'node:assert/strict';
 /** REL-003. @param {import('../../tools/uat/harness.ts').Harness} h */
 export default async function tvHelp(h) {
   await h.step('Landing link opens the help page lazily', async () => {
-    await h.host.setViewportSize({ width: 1920, height: 1080 });
+    await resizeViewport(h.host, { width: 1920, height: 1080 });
     /** @type {string[]} */
     const requests = [];
     h.host.on('request', request => requests.push(request.url()));
@@ -15,7 +16,7 @@ export default async function tvHelp(h) {
     await h.host.locator('.tv-help h1').waitFor();
   });
   for (const { width, height } of [{ width: 1920, height: 1080 }, { width: 1280, height: 720 }, { width: 960, height: 540 }, { width: 390, height: 844 }, { width: 844, height: 390 }]) await h.step(`Help at ${String(width)} × ${String(height)}`, async () => {
-    await h.host.setViewportSize({ width, height });
+    await resizeViewport(h.host, { width, height });
     await h.host.goto(`${h.origin}/tv-help`);
     await h.host.locator('.tv-help h1').waitFor();
     assert.equal(await h.host.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);

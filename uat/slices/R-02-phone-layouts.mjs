@@ -1,3 +1,4 @@
+import { resizeViewport } from '../../tools/uat/viewport.js';
 import { tvAction, canContinue } from '../../tools/uat/tv-select.js';
 // RZ-003, RZ-005: real console, two paired phones, no injected game state.
 import assert from 'node:assert/strict';
@@ -25,7 +26,7 @@ export default async function phoneLayouts(h) {
   }
   await h.createRoom();
   for (const [i, phone] of phones.entries()) {
-    await phone.setViewportSize({ width: 844, height: 390 });
+    await resizeViewport(phone, { width: 844, height: 390 });
     await h.openJoin(phone, `Player ${String(i + 1)}`);
     await phone.getByRole('button', { name: 'Join', exact: true }).click();
     await h.waitSeated(phone, `Player ${String(i + 1)}`);
@@ -45,7 +46,7 @@ export default async function phoneLayouts(h) {
       for (const [i, phone] of phones.entries()) {
         assert.equal(await guest.getByRole('button', { name: 'Skip', exact: true }).count(), 0, 'Guest never sees Skip at a capture');
         assert.equal(await leader.getByRole('button', { name: 'Skip', exact: true }).count(), ['answering','locked-out','unlocked','locked-in','four-longest-options'].includes(name) ? 1 : 0, 'Leader Skip follows the question phase at every capture');
-        await phone.setViewportSize({ width, height });
+        await resizeViewport(phone, { width, height });
         await phone.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
         const failures = await phone.locator('.ka-layout-engine:not(.ka-layout-ghost) button').evaluateAll(buttons => buttons.flatMap(button => {
           const b = button.getBoundingClientRect();
@@ -89,7 +90,7 @@ export default async function phoneLayouts(h) {
   assert.equal(await guest.getByRole('button', { name: 'Skip', exact: true }).count(), 0);
   await capture('answering');
   // Console pause is distinct from holding the test clock above (C-15).
-  for (const phone of phones) await phone.setViewportSize({width:667,height:375});
+  for (const phone of phones) await resizeViewport(phone, {width:667,height:375});
   await leader.getByRole('button',{name:'Menu',exact:true}).click();
   await h.host.clock.runFor(100);
   for (const [i,phone] of phones.entries()) {
@@ -156,7 +157,7 @@ export default async function phoneLayouts(h) {
   for (const state of ['scoreboard','over','waiting']) for (const [i,phone] of phones.entries()) {
     for (const [width,height] of [[667,375],[844,390]]) {
       assert.ok(width && height);
-      await phone.setViewportSize({width,height});
+      await resizeViewport(phone, {width,height});
       await phone.goto(`${h.origin}${fixture}?leader=${i === 0 ? '1' : '0'}&state=${state}`);
       await phone.waitForFunction(() => document.documentElement.dataset.rzReady === '1');
       await phone.getByText(state === 'waiting' ? 'You join at the next question' : '2nd · 700',{exact:true}).waitFor();

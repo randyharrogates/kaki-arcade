@@ -1,3 +1,5 @@
+import { resizeViewport } from '../../tools/uat/viewport.js';
+import { tvAction } from '../../tools/uat/tv-select.js';
 // RZ-008: real console, one phone, three consecutive wins.
 import assert from 'node:assert/strict';
 
@@ -10,13 +12,13 @@ export default async function tvStreak(h) {
   await phone.getByRole('button', { name: 'Join', exact: true }).click();
   await h.waitSeated(phone, 'WWWWWWWWWWWW');
   /** @param {string} name */
-  const click = async name => phone.getByRole('button', { name, exact: true }).click();
+  const click = async name => tvAction(h, phone, name);
   await click('Pick a game');
   for (const id of ['peek-poker', 'rabakz']) {
     await click('Next'); await h.host.locator(`[data-game="${id}"][data-focused="true"]`).waitFor();
   }
   await click('Select');
-  await phone.getByRole('region', { name: 'Game settings' }).waitFor();
+  await h.host.locator('.game-tile[data-expanded="true"] .game-setup-mirror').waitFor();
   // Independent oracle from shipped content on the host only, as in R-08.
   const answers = await h.host.evaluate(async () => {
     const path = '/@id/__x00__virtual:rabakz-bank';
@@ -55,12 +57,10 @@ export default async function tvStreak(h) {
       const expected = 'WWWWWWWWWWWW got it' + (win === 1 ? '' : ` · Streak ${String(win)}` + (win === 3 ? ' · +50 bonus' : ''));
       for (const [width, height] of win === 3 ? [[1920, 1080], [1280, 720]] : [[1920, 1080]]) {
         assert.ok(width && height);
-        await h.host.setViewportSize({ width, height });
+        await resizeViewport(h.host, { width, height });
         // Advance resize listeners and settle existing reveal animations without expiring the reveal.
         await h.host.clock.runFor(100);
-        await h.host.evaluate(async () => {
-          await Promise.all(document.getAnimations().filter(a => a.effect?.getTiming().iterations !== Infinity).map(a => a.finished.catch(() => undefined)));
-        });
+        assert.equal(await h.settleAnimations(h.host), false, "Static layer must settle");
         assert.equal(await h.host.locator('.rz-outcome').innerText(), expected);
         assert.equal(await h.host.locator('.rz-frame').getAttribute('data-fit'), 'fits');
         assert.ok(await h.host.locator('.rz-outcome .rz-copy').first().evaluate(el => el.scrollWidth <= el.clientWidth));

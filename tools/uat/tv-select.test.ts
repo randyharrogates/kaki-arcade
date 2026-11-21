@@ -1,7 +1,10 @@
+/* eslint-disable @typescript-eslint/require-await -- Non-DOM Playwright doubles preserve asynchronous method contracts. */
 import { describe, expect, it } from 'vitest';
 import type { Page } from 'playwright';
 import type { Harness } from './harness';
 import { tvAction, rowDirection, valueDirection, waitSettingsSettled } from './tv-select';
+const clockHost = () => ({ clock: { install: async () => undefined, pauseAt: async () => undefined, resume: async () => undefined }, evaluate: async () => 100 });
+
 describe('D-355 TV navigation decisions', () => {
   it('moves in reading order and stops on the target', () => {
     expect(rowDirection(['Questions', 'Teams', '○ Start'], 'Questions', '○ Start')).toBe('Down');
@@ -43,13 +46,38 @@ it('starts a settled game without setup rows using Circle (PLAT-022)', async () 
   const absent = { count: () => Promise.resolve(0), isVisible: () => Promise.resolve(false) };
   const tile = { count: () => Promise.resolve(1), isVisible: () => Promise.resolve(true), locator: (selector: string) => selector === '.setup-mirror-problem' ? { allTextContents: () => Promise.resolve([]) } : absent };
   const host = {
+    ...clockHost(),
     locator: (selector: string) => selector.includes('.game-tile') ? tile : absent,
     getByText: () => absent,
     getByRole: () => ({ count: () => Promise.resolve(started ? 0 : 1), isVisible: () => Promise.resolve(!started) }),
   };
   const button = { count: () => Promise.resolve(1), isVisible: () => Promise.resolve(true), click: () => { started = true; return Promise.resolve(); } };
-  const phone = { locator: () => ({ locator: () => button }) };
+  const phone = { locator: () => ({ count: async () => 0, locator: () => button }) };
   const h = { host, until: async (done: () => Promise<boolean>) => { expect(await done()).toBe(true); } };
   await tvAction(h as unknown as Harness, phone as unknown as Page, 'Start');
   expect(started).toBe(true);
+});
+
+it.each(['question', 'results'])('does not press Continue after the scoreboard already left for %s (RZ-032)', async phase => {
+  const { trackClock } = await import('./helpers');
+  let paused = false;
+  const host = {
+    clock: { install: async () => undefined, pauseAt: async () => { paused = true; }, resume: async () => { paused = false; } },
+    evaluate: async () => { expect(paused).toBe(true); return phase; },
+  } as unknown as Page;
+  trackClock(host); await host.clock.install(); await host.clock.pauseAt(0);
+  const phone = { locator: () => { throw new Error('must not press the next question'); } } as unknown as Page;
+  await tvAction({ host } as unknown as Harness, phone, 'Continue');
+  expect(paused).toBe(true);
+});
+
+it('acknowledges progress while waiting for a scoreboard remote (RZ-032)', async () => {
+  const { remotePress } = await import('./tv-select');
+  let moved = false;
+  const button = { count: async () => 0, isVisible: async () => false, click: async () => { throw new Error('stale remote'); } };
+  const phone = { locator: () => ({ locator: () => button }) } as unknown as Page;
+  const h = { host: clockHost(), until: async (done: () => Promise<boolean>) => {
+    expect(await done()).toBe(false); moved = true; expect(await done()).toBe(true);
+  } } as unknown as Harness;
+  await remotePress(h, phone, 'Circle', async () => moved, 'Continue');
 });

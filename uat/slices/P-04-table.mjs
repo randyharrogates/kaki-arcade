@@ -1,3 +1,4 @@
+import { resizeViewport } from '../../tools/uat/viewport.js';
 import assert from 'node:assert/strict';
 import { copyFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -5,7 +6,7 @@ const demo = `/@fs${new URL('../../games/peek-poker/dev/index.html', import.meta
 /** PP-003/004/008/021/030/031. Integrator runs and visually reviews every output. */
 /** @param {import('../../tools/uat/harness.ts').Harness} h */
 export default async function table(h) {
-  await h.host.setViewportSize({width:1920,height:1080});
+  await resizeViewport(h.host, {width:1920,height:1080});
   for (const players of [1,4,8]) {
     await h.host.goto(`${h.origin}${demo}?players=${String(players)}`);
     await h.host.waitForFunction(()=>document.documentElement.dataset.ppReady === '1');

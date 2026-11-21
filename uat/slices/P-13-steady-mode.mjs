@@ -1,3 +1,5 @@
+import { resizeViewport } from '../../tools/uat/viewport.js';
+import { tvAction } from '../../tools/uat/tv-select.js';
 // PP-033, PP-011: real leader setup and three rounds, using P-07's observation seam.
 import assert from 'node:assert/strict';
 /** @typedef {{phase:string,round:number,seconds:number,swap:unknown}} View */
@@ -10,7 +12,7 @@ export default async function steadyMode(h) {
       schemaVersion: 1, data: { bests: { rising: 40, steady: 12 } },
     }));
   });
-  await h.host.setViewportSize({ width: 1920, height: 1080 });
+  await resizeViewport(h.host, { width: 1920, height: 1080 });
   /** @type {View[]} */ const views = [];
   await h.host.exposeFunction('p13Public', /** @param {View} view */ view => { views.push(view); });
   await h.host.route('**/src/session-adapter.ts', async route => {
@@ -29,7 +31,7 @@ export default async function steadyMode(h) {
   }
   const leader = phones[0]; assert.ok(leader);
   /** @param {string} name */
-  const click = name => leader.getByRole('button', { name, exact: true }).click();
+  const click = name => tvAction(h, leader, name);
   await h.step('Choose Steady on the leader phone and mirror it on TV', async () => {
     await click('Pick a game'); await click('Next');
     await h.host.locator('[data-game="peek-poker"][data-focused="true"]').waitFor();
@@ -61,7 +63,7 @@ export default async function steadyMode(h) {
         assert.equal(await label.textContent(), 'Steady best 12');
         // Let the set-up screen finish fading into the table. Web Animations run on real time, not the paused fake clock.
         await h.host.clock.runFor(1000);
-        await h.host.evaluate(() => Promise.all(document.getAnimations().map(a => a.finished.catch(() => undefined))));
+        assert.equal(await h.settleAnimations(h.host), false, "Static layer must settle");
         await h.shot('steady-best-play-tv', h.host, undefined, false);
       });
       for (let round = 1; round <= 7; round++) {
@@ -84,7 +86,7 @@ export default async function steadyMode(h) {
         assert.ok(Number(text.split(' · ')[1]) > 12);
         // Let the results rows and the hand-off line finish entering: Web Animations run on real time, not the paused fake clock.
         await h.host.clock.runFor(1500);
-        await h.host.evaluate(() => Promise.all(document.getAnimations().map(a => a.finished.catch(() => undefined))));
+        assert.equal(await h.settleAnimations(h.host), false, "Static layer must settle");
         await h.shot('steady-best-final-tv', h.host, undefined, false);
       });
       return;

@@ -1,10 +1,11 @@
+import { resizeViewport } from '../../tools/uat/viewport.js';
 import { tvAction, canContinue } from '../../tools/uat/tv-select.js';
 // RZ-013, RZ-015, DATA-002. Run outside the sandbox; inspect every TV still.
 import assert from 'node:assert/strict';
 /** @param {import('../../tools/uat/harness.ts').Harness} h */
 export default async function soloBest(h) {
   const phone = await h.newPhone();
-  await phone.setViewportSize({ width: 844, height: 390 });
+  await resizeViewport(phone, { width: 844, height: 390 });
   // Install once before play. Reinstalling after accelerated match 1 resets wall
   // time backwards, making the real peer receive limiter drop phone input.
   await h.host.clock.install();

@@ -1,3 +1,4 @@
+import { resizeViewport } from '../../tools/uat/viewport.js';
 import { tvAction, setCategories, focusSetting, remotePress } from '../../tools/uat/tv-select.js';
 // REL-002, PLAT-020, PERF-022; run with --phones 1.
 import assert from 'node:assert/strict';
@@ -7,7 +8,7 @@ export default async function imagery(h) {
   /** @param {string} name */
   const capture = async name => {
     if (name.includes('-start-')) await h.host.getByRole('status').filter({ hasText: 'Loading settings…' }).waitFor({ state: 'hidden' });
-    await h.host.evaluate(async () => { await document.fonts.ready; await Promise.all(document.getAnimations().filter(a => a.effect?.getTiming().iterations !== Infinity).map(a => a.finished.catch(() => undefined))); });
+    await h.host.evaluate(() => document.fonts.ready); assert.equal(await h.settleAnimations(h.host), false, "Static layer must settle");
     await h.host.evaluate(() => new Promise(resolve => { requestAnimationFrame(() => { requestAnimationFrame(() => { resolve(undefined); }); }); }));
     const failures = await h.host.locator('.landing-copy, .game-tile:not([data-hidden="true"]), .game-metadata, .game-setup-mirror, .picker-players').evaluateAll(nodes => nodes.filter(el => {
       if (!el.checkVisibility()) return false;
@@ -24,7 +25,7 @@ export default async function imagery(h) {
     await h.shot(name);
   };
   for (const size of [...sizes, { width: 844, height: 390 }]) {
-    await h.host.setViewportSize(size); await h.host.goto(h.origin); await h.host.locator('.landing-copy').waitFor();
+    await resizeViewport(h.host, size); await h.host.goto(h.origin); await h.host.locator('.landing-copy').waitFor();
     await h.host.locator('.landing-picture').evaluate(async el => { if (el instanceof HTMLImageElement) await el.decode(); });
     await capture(`landing-${String(size.width)}`);
     if (size.width <= 1000) {
@@ -42,14 +43,14 @@ export default async function imagery(h) {
   await heldPhone.getByRole('button', { name: 'Change name', exact: true }).click();
   await heldPhone.locator('#rename').fill('WWWWWWWWWWWW');
   await heldPhone.getByRole('button', { name: 'Save name', exact: true }).click();
-  await h.host.setViewportSize({ width: 1920, height: 1080 });
+  await resizeViewport(h.host, { width: 1920, height: 1080 });
   await h.host.emulateMedia({ reducedMotion: 'no-preference' });
   await phone.getByRole('button', { name: 'Pick a game', exact: true }).click();
   await h.host.locator('[data-game="tabao-rush"][data-focused="true"]').waitFor();
   /** @param {string} name @param {string} button */
   const motion = async (name, button) => {
-    await h.host.setViewportSize({ width: 1920, height: 1080 });
-    await h.host.evaluate(async () => { await Promise.all(document.getAnimations().filter(a => a.effect?.getTiming().iterations !== Infinity).map(a => a.finished.catch(() => undefined))); });
+    await resizeViewport(h.host, { width: 1920, height: 1080 });
+    assert.equal(await h.settleAnimations(h.host), false, "Static layer must settle");
     const strip = h.frameStrip(name, h.host, { frames: 6, everyMs: 100 });
     await tvAction(h, phone, button);
     await strip;
@@ -60,7 +61,7 @@ export default async function imagery(h) {
 
   for (const game of ['tabao-rush', 'peek-poker', 'rabakz']) {
     await h.host.locator(`[data-game="${game}"][data-focused="true"]`).waitFor();
-    for (const size of sizes) { await h.host.setViewportSize(size); await capture(`${game}-picker-${String(size.width)}`); }
+    for (const size of sizes) { await resizeViewport(h.host, size); await capture(`${game}-picker-${String(size.width)}`); }
     const tile = await h.host.locator(`[data-game="${game}"]`).elementHandle();
     assert.ok(tile);
     if (game === 'peek-poker') await tvAction(h, phone, 'Select');
@@ -75,10 +76,10 @@ export default async function imagery(h) {
     assert.ok(await tile.evaluate(el => el === document.querySelector('.game-tile[data-expanded="true"]')));
     for (const size of sizes) {
       if (game === 'rabakz' && size.width === 1920) continue; // The settings-loaded still already captures this state.
-      await h.host.setViewportSize(size); await capture(`${game}-start-${String(size.width)}`);
+      await resizeViewport(h.host, size); await capture(`${game}-start-${String(size.width)}`);
     }
     if (game === 'rabakz') {
-      await h.host.setViewportSize({ width: 1920, height: 1080 });
+      await resizeViewport(h.host, { width: 1920, height: 1080 });
       // D-355: narrow the TV category list with the leader's remote.
       await setCategories(h, phone, ['Singapore · Life']);
       const categories = h.host.locator('[data-field="categories"] dd');
@@ -100,7 +101,7 @@ export default async function imagery(h) {
       const held = h.host.locator('.game-tile[data-expanded="true"] .picker-players li').filter({ hasText: 'WWWWWWWWWWWW' });
       await held.getByText('Seat held', { exact: true }).waitFor();
       for (const size of sizes.slice(0, 2)) {
-        await h.host.setViewportSize(size);
+        await resizeViewport(h.host, size);
         await capture(`rabakz-held-long-name-start-${String(size.width)}`);
       }
     }

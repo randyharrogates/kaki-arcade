@@ -1,3 +1,4 @@
+import { resizeViewport } from '../../tools/uat/viewport.js';
 // CTRL-003. Integrator runs this on web 5400 / signal 5401 / UAT 5402.
 import assert from 'node:assert/strict';
 /** @param {import('../../tools/uat/harness.ts').Harness} h */
@@ -11,7 +12,7 @@ export default async function privatePanel(h) {
   };
   for (const [width,height] of [[667,375],[667,443],[844,390],[932,430]]) {
     assert.ok(width && height);
-    await phone.setViewportSize({ width,height });
+    await resizeViewport(phone, { width,height });
     const pairs = ['text','cards','cards-3','cards-5','stats','stats-second','rabakz','long-text','text-cards','grid','grid-words','empty','picker'].map(name => ({ layout:name === 'picker' ? 'picker' : 'empty',name }));
     pairs.push({ layout:'picker',name:'stats' },{ layout:'picker',name:'stats-second' },{ layout:'long-answer',name:'picker' },{ layout:'eight-long-options',name:'text' });
     for (const { layout,name } of pairs) await h.step(`${layout}-${name}-${String(width)}x${String(height)}`,async () => {
@@ -123,7 +124,7 @@ export default async function privatePanel(h) {
   await h.frameStrip('private-arrangement-crossfade',phone,{ frames:4,everyMs:55 });
   await settled();
   for (const [width,height] of [[667,375],[932,430]]) {
-    assert.ok(width && height); await phone.setViewportSize({ width,height });
+    assert.ok(width && height); await resizeViewport(phone, { width,height });
     for (const [from,to] of [['cards','text'],['cards','stats'],['revealed','text'],['grid','text'],['stats','rabakz'],['rabakz','stats']]) {
       for (const name of [from,to]) {
         await phone.evaluate(name => { window.dispatchEvent(new CustomEvent('controller-demo-private',{ detail:name ?? 'empty' })); },name);

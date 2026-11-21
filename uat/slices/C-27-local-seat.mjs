@@ -1,3 +1,4 @@
+import { resizeViewport } from '../../tools/uat/viewport.js';
 import { tvAction } from '../../tools/uat/tv-select.js';
 import assert from 'node:assert/strict';
 /** @typedef {{players: {id: string}[]}} Public */
@@ -12,7 +13,7 @@ export default async function localSeat(h) {
       Reflect.set(window, 'c27Public', () => next.state ? loaded.game.publicView(next.state) : null);`) });
   });
   await h.createRoom();
-  await h.host.setViewportSize({ width: 1920, height: 1080 });
+  await resizeViewport(h.host, { width: 1920, height: 1080 });
   await h.host.getByRole('main', { name: 'Host lobby' }).waitFor();
   await h.host.keyboard.press('KeyJ');
   await h.host.getByText('L: leave', { exact: true }).waitFor();

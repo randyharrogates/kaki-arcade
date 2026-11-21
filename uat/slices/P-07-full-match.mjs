@@ -1,3 +1,5 @@
+import { resizeViewport } from '../../tools/uat/viewport.js';
+import { tvAction } from '../../tools/uat/tv-select.js';
 // PP-001..013, PP-020..022, PP-030..032, PLAT-033 (see slice note for limits).
 import assert from 'node:assert/strict';
 import { writeFile } from 'node:fs/promises';
@@ -87,36 +89,7 @@ export default async function fullMatch(h) {
   };
   /** @param {string} name @param {import('playwright').Page} page */
   const still = async (name,page) => {
-    let expired = false;
-    const settled = async () => {
-      let quiet = 0;
-      while (quiet < 2 && !expired) {
-        const count = await page.evaluate(async () => {
-          const running = document.getAnimations().filter(a =>
-            (a.playState === 'running' || a.pending) && a.effect?.getComputedTiming().iterations !== Infinity);
-          await Promise.all(running.map(a => a.finished.catch(() => undefined)));
-          return running.length;
-        });
-        quiet = count === 0 ? quiet + 1 : 0;
-        // Use the runner's clock: the host's page timers are deliberately paused.
-        await new Promise(resolve => setTimeout(resolve,20));
-      }
-    };
-    let timer;
-    try {
-      await Promise.race([settled(),new Promise((_,reject) => {
-        timer = setTimeout(() => {
-          expired = true;
-          reject(new Error(`Still ${name}: finite animations did not settle within 3000 ms`));
-        },3000);
-      })]);
-    } finally { clearTimeout(timer); }
-    if(page===h.host && (await view()).phase==='reveal') {
-      // document.getAnimations() cannot see the canvas requestAnimationFrame flip.
-      await h.host.clock.runFor(600); // More than duration.slow (377 ms).
-      await h.host.waitForFunction(n=>document.querySelectorAll('.pp-hands li').length===n,phones.length);
-    }
-    await h.shot(name,page,undefined,false);
+    await h.shot(name,page);
   };
   /** @param {string} label */ const shots = async label => {
     await h.host.clock.runFor(600);
@@ -128,7 +101,7 @@ export default async function fullMatch(h) {
     await step('Lobby: all phones join through real pairing', async () => {
       for (let i=0;i<h.maxPhones;i++) {
         const phone = await h.newPhone(); phones.push(phone);
-        await phone.setViewportSize({width:844,height:390});
+        await resizeViewport(phone, {width:844,height:390});
         // CSS-resolution stills avoid ninefold pixel duplication from mobile DPR 3.
         const screenshot=phone.screenshot.bind(phone);
         phone.screenshot=options=>screenshot({...options,scale:'css'});
@@ -161,11 +134,11 @@ export default async function fullMatch(h) {
     });
     const leader = phones[0]; assert.ok(leader);
     await step('Picker → default five rounds → Start real Ali Bomb',async () => {
-      await leader.getByRole('button',{name:'Pick a game',exact:true}).click();
-      await leader.getByRole('button',{name:'Next',exact:true}).click();
+      await tvAction(h, leader, 'Pick a game');
+      await tvAction(h, leader, 'Next');
       await h.host.locator('[data-game="peek-poker"][data-focused="true"]').waitFor();
-      await leader.getByRole('button',{name:'Select',exact:true}).click();
-      await leader.getByRole('button',{name:'Start',exact:true}).click();
+      await tvAction(h, leader, 'Select');
+      await tvAction(h, leader, 'Start');
       await h.host.locator('.pp-table[data-phase="memorise"]').waitFor();
       await h.host.clock.install();
       await h.host.clock.pauseAt(await h.host.evaluate(() => new Date(Date.now()+50)));
@@ -448,7 +421,7 @@ export default async function fullMatch(h) {
         assert.deepEqual(await row.locator('strong').allTextContents(),[`${tied?'=':''}${String(place)}`,String(totals[seat])]);
       }
       for(const width of [1920,1280]) {
-        await h.host.setViewportSize({width,height:width===1920?1080:720});
+        await resizeViewport(h.host, {width,height:width===1920?1080:720});
         await h.host.clock.runFor(600);
         await still(`podium-${String(width)}`,h.host);
       }
@@ -459,9 +432,9 @@ export default async function fullMatch(h) {
         assert.deepEqual(await phone.locator('.phone-results p strong').allTextContents(),[`${tied?'=':''}${String(place)}`,String(totals[i])]);
         await still(`podium-phone${String(i+1)}`,phone);
       }
-      await leader.getByRole('button',{name:'Continue',exact:true}).click();
+      await tvAction(h, leader, 'Continue');
       await h.host.clock.runFor(600);
-      await leader.getByRole('button',{name:'Back to game picker',exact:true}).click();
+      await tvAction(h, leader, 'Back to game picker');
       await h.host.clock.runFor(600);
       await h.host.getByRole('main',{name:'Game picker',exact:true}).waitFor();
       await still('continue-picker',h.host);

@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/require-await -- Non-DOM Playwright doubles preserve asynchronous method contracts. */
 /* eslint-disable @typescript-eslint/unbound-method -- Assertions inspect mocked methods without invoking them. */
 import { expect, it, vi } from 'vitest';
 import type { Browser, Locator, Page } from 'playwright';
@@ -31,7 +32,7 @@ it('reports phase label, real and simulated budget and last value; bounds a hung
 function toggle(accept = true) {
   let pressed = false;
   const button = { count: vi.fn(() => Promise.resolve(1)), isVisible: vi.fn(() => Promise.resolve(true)), getAttribute: vi.fn(() => Promise.resolve(pressed ? 'true' : 'false')), click: vi.fn(() => { pressed = accept; return Promise.resolve(); }) };
-  const phone = { getByRole: vi.fn((_role: string, options: { name: string | RegExp; exact?: boolean }) => { expect(typeof options.name === 'string' ? (options.exact ? (pressed ? 'Ready ✓' : 'Ready') === options.name : (pressed ? 'Ready ✓' : 'Ready').includes(options.name)) : options.name.test('Ready ✓')).toBe(true); return button; }) } as unknown as Page;
+  const phone = { locator: () => ({ count: async () => 0 }), getByRole: vi.fn((_role: string, options: { name: string | RegExp; exact?: boolean }) => { expect(typeof options.name === 'string' ? (options.exact ? (pressed ? 'Ready ✓' : 'Ready') === options.name : (pressed ? 'Ready ✓' : 'Ready').includes(options.name)) : options.name.test('Ready ✓')).toBe(true); return button; }) } as unknown as Page;
   return { button, phone };
 }
 it('acknowledges each phone own Ready state and accepts a locator (NFR-TEST)', async () => {
@@ -180,4 +181,20 @@ it.each(['holding', 'ended'])('reports T-10 cross already in state via %s with z
   // Any attempted press would fail: this fake page has no mouse or button locator.
   await h.step('already cross', () => crossUntil(h, h.host, 'seat-1', true, 'pickup', () => Promise.resolve(path === 'ended')));
   expect(reportSkeleton('F-11', [], { command: '', commit: '', viewports: [], joins: [], errors: [], steps: h.steps })).toContain('cross presses: 0 — no press needed, already in state');
+});
+
+it('settles the static layer while keeping finite transitions blocking (RZ-032)', () => {
+  expect(animationsUnsettled([{ playState: 'running', pending: false, live: true }])).toBe(false);
+  expect(animationsUnsettled([{ playState: 'running', pending: false, live: true }, { playState: 'running', pending: false }])).toBe(true);
+});
+
+it('holds a phase read/press pair and restores only clocks it paused (RZ-032)', async () => {
+  const { page } = fixture();
+  const paused = vi.spyOn(page.clock, 'pauseAt'), resumed = vi.spyOn(page.clock, 'resume');
+  const { withClockPaused } = await import('./helpers');
+  await withClockPaused(page, async () => { expect(paused).toHaveBeenCalledTimes(1); });
+  expect(resumed).toHaveBeenCalledTimes(1);
+  await page.clock.pauseAt(0);
+  await expect(withClockPaused(page, async () => { throw new Error('input failed'); })).rejects.toThrow('input failed');
+  expect(resumed).toHaveBeenCalledTimes(1);
 });

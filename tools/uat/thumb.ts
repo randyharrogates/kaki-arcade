@@ -1,3 +1,4 @@
+import { prepareController } from './controller.js';
 import type { Page, CDPSession } from 'playwright';
 import { setTimeout as delay } from 'node:timers/promises';
 import { thumbPath } from './core.js';
@@ -5,6 +6,7 @@ import type { Point } from './core.js';
 
 /** CDP emits trusted touch events; Chromium derives pointer events from them. */
 export async function thumbs(page: Page) {
+  await prepareController(page);
   const session: CDPSession = await page.context().newCDPSession(page);
   const active = new Map<number, Point>();
   const send = async (type: 'touchStart' | 'touchMove' | 'touchEnd' | 'touchCancel', points = active) => {

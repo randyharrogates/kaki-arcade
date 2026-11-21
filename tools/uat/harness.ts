@@ -9,6 +9,8 @@ import type { Browser, Page, BrowserContext, Locator, Request, ConsoleMessage, R
 import { deadline, errorMessage, evidenceName, hostPresets, phonePresets, matchesError, reportSkeleton, safeName } from './core.js';
 import type { ErrorRecord } from './core.js';
 import { waitForRoomRetry } from './room-retry.js';
+import { prepareController } from './controller.js';
+import { installViewportRestore } from './viewport.js';
 import { thumbs } from './thumb.js';
 import { trackClock, until, settleAnimations } from './helpers.js';
 import type { UntilOptions } from './helpers.js';
@@ -78,9 +80,12 @@ export class Harness {
   async init() {
     await mkdir(this.evidence, { recursive: true });
     this.hostContext = await this.browser.newContext({ viewport: hostPresets['1080p'], deviceScaleFactor: 1 });
+    // Auxiliary host tabs (C-24) use the same resize contract without slice changes.
+    if ('on' in this.hostContext) this.hostContext.on('page', installViewportRestore);
     this.host = await this.hostContext.newPage(); this.observe(this.host, 'host');
   }
   private observe(page: Page, label: string) {
+    installViewportRestore(page);
     this.boundEvaluations(page);
     if ('clock' in page) trackClock(page);
     page.setDefaultTimeout(15000); page.setDefaultNavigationTimeout(30000); this.labels.set(page, label);
@@ -185,6 +190,7 @@ export class Harness {
   until<T>(predicate: () => T | Promise<T>, options: UntilOptions) { return until(this.host, predicate, options); }
   /** Callers own button labels. orWhen is valid only after this phone has completed a click. pressedLabel matches the whole button name in both states. */
   async pressUntilPressed(phone: Page, locatorOrName: Locator | string | RegExp, { orWhen, pressedLabel }: { orWhen?: () => boolean | Promise<boolean>; pressedLabel?: RegExp } = {}) {
+    await prepareController(phone);
     const button = typeof locatorOrName === 'string' || locatorOrName instanceof RegExp
       ? phone.getByRole('button', { name: pressedLabel ?? locatorOrName, exact: true }) : locatorOrName;
     const label = `Dropped taps: ${this.labels.get(phone) ?? 'phone'} ${String(locatorOrName)} must acknowledge aria-pressed="true" on its own button`;
@@ -263,7 +269,8 @@ export class Harness {
   }
   async waitSeated(page: Page, name: string, timeout?: number) {
     // A host seat alone cannot prove that the phone received its acknowledgement.
-    await page.getByRole('heading', { name: /You.re in/ }).waitFor(timeout === undefined ? undefined : { timeout });
+    // D-355: the controller replaces the old join heading. Require its acknowledged shell.
+    await page.locator('.phone-lobby[data-seated="true"], .phone-game-page').first().waitFor(timeout === undefined ? undefined : { timeout });
     await this.hostSeat(name).waitFor(timeout === undefined ? undefined : { timeout });
   }
   hostSeatContent() { return this.host.getByRole('list', { name: 'Player seats' }).locator('[data-held]:not([aria-hidden="true"]):not([aria-hidden="true"] *)'); }
@@ -274,16 +281,20 @@ export class Harness {
   hostText() { return this.host.locator('body').innerText(); }
   phoneText(page: Page | undefined = this.phones[0]) { if (!page) throw new Error('No phone'); return page.locator('body').innerText(); }
   thumbs(page: Page) { return thumbs(page); }
-  readonly shotStates: { file: string; unsettled: boolean }[] = [];
+  readonly shotStates: { file: string; unsettled: boolean; liveAnimation?: boolean }[] = [];
   async shot(name: string, target: Page = this.host, clip?: { x: number; y: number; width: number; height: number }, settle = true, allowUnsettled = false) {
     // A still is taken once the page's transitions have ended, so it shows the state its name claims; strips pass settle = false.
     const unsettled = settle ? await this.settleAnimations(target) : false;
+    const live = settle ? await target.evaluate(() => document.getAnimations().filter(a =>
+      (a.playState === 'running' || a.pending) && (a.effect?.getComputedTiming().iterations === Infinity ||
+      (a.effect instanceof KeyframeEffect && a.effect.target instanceof Element && a.effect.target.matches('[data-question-timer-bar], .ka-timer-fill')))).map(() => true)) : [];
+    const liveAnimation = Array.isArray(live) && live.length > 0;
     const viewport = target.viewportSize(); if (viewport) this.viewports.add(`${String(viewport.width)}×${String(viewport.height)}`);
     // Preserve lossless 4K reference captures; compact the remaining evidence for git.
     const lossless = !clip && viewport?.width === hostPresets['4K'].width;
     const file = evidenceName(++this.sequence, this.labels.get(target) ?? 'page', name).replace(/\.png$/, lossless ? '.png' : '.jpg');
     await target.screenshot({ path: join(this.evidence, file), ...(lossless ? { type: 'png' as const } : { type: 'jpeg' as const, quality: 90 }), ...(clip ? { clip } : {}) });
-    this.screenshots.push(file); this.shotStates.push({ file, unsettled }); await this.assertSize();
+    this.screenshots.push(file); this.shotStates.push({ file, unsettled, ...(liveAnimation ? { liveAnimation: true } : {}) }); await this.assertSize();
     if (unsettled && !allowUnsettled) throw new Error(`Screenshot ${file} unsettled after 3000 ms`);
     return { file, unsettled };
   }
@@ -305,7 +316,8 @@ export class Harness {
       }
     }
     // A separate page avoids disturbing or injecting anything into the app under test.
-    const context = await this.browser.newContext(); const page = await context.newPage(); this.boundEvaluations(page);
+    const context = await this.browser.newContext(); const page = await context.newPage(); installViewportRestore(page);
+    this.boundEvaluations(page);
     try {
       const data = await page.evaluate(async ({ sources, times, background }) => {
         const decoded = await Promise.all(sources.map(async source => { const image = new Image(); image.src = source; await image.decode(); return image; }));

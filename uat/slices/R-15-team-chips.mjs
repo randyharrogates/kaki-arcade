@@ -1,3 +1,4 @@
+import { resizeViewport } from '../../tools/uat/viewport.js';
 import { tvAction, moveMarker } from '../../tools/uat/tv-select.js';
 // D-355: public selections use the leader phone remote on the TV.
 // PLAT-025, RZ-012; D-216, D-349/D-353. Run --phones 8.
@@ -63,41 +64,17 @@ async function runSplit(h, split) {
   }
   /** @param {string} name @param {import('playwright').Page} [page] */
   async function shot(name, page = h.host) {
-    let expired = false;
-    const settled = async () => {
-      let quiet = 0;
-      while (quiet < 2 && !expired) {
-        const count = await page.evaluate(async () => {
-          const running = document.getAnimations().filter(a =>
-            (a.playState === 'running' || a.pending) && a.effect?.getComputedTiming().iterations !== Infinity);
-          await Promise.all(running.map(a => a.finished.catch(() => undefined)));
-          return running.length;
-        });
-        quiet = count === 0 ? quiet + 1 : 0;
-        // Runner time: host page timers are deliberately paused.
-        await new Promise(resolve => setTimeout(resolve, 20));
-      }
-    };
-    let timer;
-    try {
-      await Promise.race([settled(), new Promise((_, reject) => {
-        timer = setTimeout(() => {
-          expired = true;
-          reject(new Error(`Still ${name}: finite animations did not settle within 3000 ms`));
-        }, 3000);
-      })]);
-    } finally { clearTimeout(timer); }
-    await h.shot(`split${String(split)}-${name}`, page, undefined, false);
+    await h.shot(`split${String(split)}-${name}`, page);
   }
   /** @param {string} label */
   async function shots(label) {
     await h.host.clock.runFor(800);
     const viewport = h.host.viewportSize(); assert.ok(viewport);
     for (const { width, height } of [{ width: 1920, height: 1080 }, { width: 1280, height: 720 }]) {
-      await h.host.setViewportSize({ width, height });
+      await resizeViewport(h.host, { width, height });
       await shot(`${label}-${String(width)}-tv`, h.host);
     }
-    await h.host.setViewportSize(viewport);
+    await resizeViewport(h.host, viewport);
     for (const [i, phone] of phones.entries()) await shot(`${label}-phone${String(i + 1)}`, phone);
   }
   await click('Pick a game');
@@ -160,9 +137,9 @@ async function runSplit(h, split) {
       await until(async () => (await view()).players.filter(p => p.lockedOut).length === 2, 'split Answered row');
       await shot('answered-split-tv');
       const viewport = h.host.viewportSize(); assert.ok(viewport);
-      await h.host.setViewportSize({ width: 1280, height: 720 });
+      await resizeViewport(h.host, { width: 1280, height: 720 });
       await shot('answered-split-720-tv');
-      await h.host.setViewportSize(viewport);
+      await resizeViewport(h.host, viewport);
     }
     // Choose a seat that stays eligible after both wrong presses; repeat wins force a streak.
     const winner = phones[split === 2 ? 1 : 2]; assert.ok(winner);

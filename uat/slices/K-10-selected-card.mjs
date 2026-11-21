@@ -1,3 +1,5 @@
+import { resizeViewport } from '../../tools/uat/viewport.js';
+import { tvAction } from '../../tools/uat/tv-select.js';
 // PP-005 D-218: real pairing and private picks; settled CSS-resolution stills.
 import assert from 'node:assert/strict';
 
@@ -13,7 +15,7 @@ export default async function selectedCard(h) {
   await h.createRoom();
   for (let i=0;i<2;i++) {
     const phone = await h.newPhone(); phones.push(phone);
-    await phone.setViewportSize({width:667,height:375});
+    await resizeViewport(phone, {width:667,height:375});
     const screenshot = phone.screenshot.bind(phone);
     phone.screenshot = options => screenshot({...options,scale:'css'});
     await h.openJoin(phone,`Player ${String(i+1)}`);
@@ -23,11 +25,11 @@ export default async function selectedCard(h) {
   },120000);
   const leader = phones[0], other = phones[1]; assert.ok(leader && other);
   await h.step('PP-005: start Ali Bomb and reach the private pick phase',async () => {
-    await leader.getByRole('button',{name:'Pick a game',exact:true}).click();
-    await leader.getByRole('button',{name:'Next',exact:true}).click();
+    await tvAction(h, leader, 'Pick a game');
+    await tvAction(h, leader, 'Next');
     await h.host.locator('[data-game="peek-poker"][data-focused="true"]').waitFor();
-    await leader.getByRole('button',{name:'Select',exact:true}).click();
-    await leader.getByRole('button',{name:'Start',exact:true}).click();
+    await tvAction(h, leader, 'Select');
+    await tvAction(h, leader, 'Start');
     await h.host.locator('.pp-table[data-phase="memorise"]').waitFor();
     await h.host.clock.install();
     await h.host.clock.pauseAt(await h.host.evaluate(() => new Date(Date.now()+50)));
@@ -50,7 +52,7 @@ export default async function selectedCard(h) {
     for(const size of [{width:667,height:375},{width:844,height:390}]) {
       // The phone goes fullscreen when a game starts (phone-fullscreen.ts); Chromium refuses to resize a fullscreen window.
       await leader.evaluate(async () => { if (document.fullscreenElement) await document.exitFullscreen(); });
-      await leader.setViewportSize(size);
+      await resizeViewport(leader, size);
       // Start each size from no selection, so the clicks below select rather than toggle off.
       const pressed = leader.locator('.ka-layout-engine:not(.ka-layout-ghost) button.ka-layout-card-back[aria-pressed="true"]');
       while(await pressed.count()) { await pressed.first().click(); await h.host.clock.runFor(50); await leader.waitForTimeout(50); }
@@ -59,7 +61,7 @@ export default async function selectedCard(h) {
           const cards = leader.locator('.ka-layout-engine:not(.ka-layout-ghost) button.ka-layout-card-back');
           await cards.nth(count-1).click();
           await settlePicks(count);
-          await leader.evaluate(async () => { await document.fonts.ready; await Promise.all(document.getAnimations().filter(a => a.effect?.getComputedTiming().iterations !== Infinity).map(a => a.finished.catch(() => undefined))); });
+          await leader.evaluate(() => document.fonts.ready); assert.equal(await h.settleAnimations(leader), false, "Static layer must settle");
           const states = await cards.evaluateAll(nodes => nodes.map(node => ({selected:node.getAttribute('aria-pressed')==='true',state:node.getAttribute('data-state'),disc:getComputedStyle(node,'::before').opacity,tick:getComputedStyle(node,'::after').opacity,discSize:getComputedStyle(node,'::before').width,tickSize:getComputedStyle(node,'::after').width,text:node.textContent,mask:getComputedStyle(node,'::after').maskImage})));
           assert.equal(states.length,16);
           assert.equal(states.filter(s=>s.selected).length,count);

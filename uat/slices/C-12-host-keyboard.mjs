@@ -1,3 +1,4 @@
+import { resizeViewport } from '../../tools/uat/viewport.js';
 import { waitSettingsSettled } from '../../tools/uat/tv-select.js';
 import assert from 'node:assert/strict';
 import { rename } from 'node:fs/promises';
@@ -7,7 +8,7 @@ import { join } from 'node:path';
 export default async function hostKeyboard(h) {
   assert.ok([2].includes(h.maxPhones), 'C-12 requires --phones 2; D-349 teams remain optional');
   await h.createRoom();
-  await h.host.setViewportSize({ width: 1920, height: 1080 });
+  await resizeViewport(h.host, { width: 1920, height: 1080 });
   await h.host.goto(h.origin);
   // Wait for the page to draw before pressing keys; a key sent before then is lost.
   const hostLink = h.host.getByRole('link', { name: 'Host a game', exact: true });
@@ -42,7 +43,13 @@ export default async function hostKeyboard(h) {
   await h.host.getByText('L: leave', { exact: true }).waitFor();
   await checkSafe();
   await namedShot('11-host-lobby-hint-joined');
-  const localSeatBeforeQuit = await h.host.locator('.lobby .seat[data-empty="false"]').evaluate(el => ({ seat: el.querySelector('.seat-number')?.textContent, name: el.querySelector('.nickname')?.textContent, leader: el.querySelector('.leader')?.textContent }));
+  // PP-001 / D-389: Ali Bomb needs seated phones before keyboard Start.
+  for (const name of ['WWWWWWWWWWWW', 'Phone Two']) {
+    const phone = await h.newPhone(); await h.openJoin(phone, name);
+    await phone.getByRole('button', { name: 'Join', exact: true }).click();
+    await h.waitSeated(phone, name);
+  }
+  const localSeatBeforeQuit = await h.host.locator('.lobby .seat[data-empty="false"]').filter({ has: h.host.locator('.nickname').filter({ hasText: /^Player 1$/ }) }).evaluate(el => ({ seat: el.querySelector('.seat-number')?.textContent, name: el.querySelector('.nickname')?.textContent, leader: el.querySelector('.leader')?.textContent }));
   /** @param {string} name */
   async function activate(name) {
     /** @type {Record<string, string>} */
@@ -113,14 +120,9 @@ export default async function hostKeyboard(h) {
   await h.host.getByRole('main', { name: 'Host lobby' }).waitFor();
   const firstSeat = h.host.locator('.incoming .seat').first();
   assert.match((await firstSeat.textContent()) ?? '', /Player 1/);
-  assert.match((await firstSeat.textContent()) ?? '', /Leader/);
+  assert.match((await h.hostSeat('WWWWWWWWWWWW').textContent()) ?? '', /Leader/, 'The first phone retains leadership');
   assert.deepEqual(await firstSeat.evaluate(el => ({ seat: el.querySelector('.seat-number')?.textContent, name: el.querySelector('.nickname')?.textContent, leader: el.querySelector('.leader')?.textContent })), localSeatBeforeQuit, 'Quit preserves the same local seat and leadership');
   await namedShot('12-host-quit-keeps-seat');
-  for (const name of ['WWWWWWWWWWWW', 'Phone Two']) {
-    const phone = await h.newPhone(); await h.openJoin(phone, name);
-    await phone.getByRole('button', { name: 'Join', exact: true }).click();
-    await h.waitSeated(phone, name);
-  }
   await h.host.keyboard.press('KeyJ');
   assert.equal(await h.host.locator('.seat[data-empty="false"]').count(), 3);
   await namedShot('07-host-local-and-two-phones');
@@ -200,9 +202,9 @@ export default async function hostKeyboard(h) {
   }
   /** @param {string} name */
   async function smallShot(name) {
-    await h.host.setViewportSize({ width: 1280, height: 720 });
+    await resizeViewport(h.host, { width: 1280, height: 720 });
     await h.host.waitForTimeout(600); await checkSafe(); await namedShot(name);
-    await h.host.setViewportSize({ width: 1920, height: 1080 }); await h.host.waitForTimeout(600);
+    await resizeViewport(h.host, { width: 1920, height: 1080 }); await h.host.waitForTimeout(600);
   }
   /** @param {string} name */
   async function namedShot(name) {

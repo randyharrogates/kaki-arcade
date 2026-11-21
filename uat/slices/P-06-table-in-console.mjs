@@ -1,3 +1,4 @@
+import { resizeViewport } from '../../tools/uat/viewport.js';
 import { tvAction } from '../../tools/uat/tv-select.js';
 // PP-030, PP-031, PLAT-033. Integrator: run with --phones 1, 2 and 8.
 import assert from 'node:assert/strict';
@@ -75,7 +76,7 @@ async function runTable(h, reduced) {
     // The reduced-motion pass needs only one phone: the harness allows maxPhones + 1 phone contexts in all.
     for (let i = 0; i < (reduced ? 1 : h.maxPhones); i++) {
       const phone = await h.newPhone(); phones.push(phone);
-      await phone.setViewportSize({ width: 844, height: 390 });
+      await resizeViewport(phone, { width: 844, height: 390 });
       const name = `Player ${String(i + 1)}`;
       await h.openJoin(phone, name);
       await phone.getByRole('button', { name: 'Join', exact: true }).click();
@@ -120,14 +121,7 @@ async function runTable(h, reduced) {
     assert.equal(await h.host.locator('.pp-shared-cards [data-face-down="true"]').count(),3);
     const started = await h.host.evaluate(() => Number(document.documentElement.dataset.p06Started));
     await h.host.clock.install();
-    // Advance real host animation frames, including Overlap cleanup, before freezing ink.
-    for (let frame = 0; frame < 120; frame++) {
-      await h.host.clock.runFor(16);
-      if (await h.host.evaluate(() => document.getAnimations().every(animation =>
-        animation.playState === 'finished' || animation.effect?.getTiming().iterations === Infinity))) break;
-    }
-    assert.ok(await h.host.evaluate(() => document.getAnimations().every(animation =>
-      animation.playState === 'finished' || animation.effect?.getTiming().iterations === Infinity)), 'Host entrance animations finished');
+    assert.equal(await h.settleAnimations(), false, 'Host entrance animations finished');
     await h.shot(reduced ? 'tv-memorise-reduced' : 'tv-memorise', h.host, undefined, false);
     if (reduced) {
       assert.ok(await h.host.evaluate(() => document.getAnimations().every(animation =>
@@ -135,10 +129,10 @@ async function runTable(h, reduced) {
       return;
     }
     const viewport = h.host.viewportSize(); assert.ok(viewport);
-    await h.host.setViewportSize({ width: 1280, height: 720 });
+    await resizeViewport(h.host, { width: 1280, height: 720 });
     await h.host.clock.runFor(100);
     await h.shot('tv-memorise-1280x720', h.host, undefined, false);
-    await h.host.setViewportSize(viewport);
+    await resizeViewport(h.host, viewport);
     await h.host.clock.runFor(100);
     for (let second = 0; second < 60; second++) {
       if (await h.host.locator('.pp-table[data-phase="pick"]').count()) break;

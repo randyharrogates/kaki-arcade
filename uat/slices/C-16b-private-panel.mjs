@@ -1,3 +1,4 @@
+import { resizeViewport } from '../../tools/uat/viewport.js';
 import { tvAction, canContinue, settingRow } from '../../tools/uat/tv-select.js';
 import { chooseLevel } from './T-17-one-level.mjs';
 // CTRL-003, PLAT-031. Run by the integrator with --phones 2.
@@ -25,7 +26,7 @@ export default async function privatePanel(h) {
     });
     await h.createRoom();
     for (const [index, phone] of phones.entries()) {
-      await phone.setViewportSize(index === 0 ? { width: 667, height: 375 } : { width: 844, height: 390 });
+      await resizeViewport(phone, index === 0 ? { width: 667, height: 375 } : { width: 844, height: 390 });
       const name = index === 0 ? 'Cloud Noodle' : 'Pebble Puff';
       await h.openJoin(phone, name);
       await phone.getByRole('button', { name: 'Join', exact: true }).click();
@@ -45,7 +46,7 @@ export default async function privatePanel(h) {
       await phone.locator('.ka-controller-shell[data-theme="rabakz"]').waitFor();
       await phone.locator('.ka-layout-engine:not(.ka-layout-ghost)').waitFor();
       assert.equal(await phone.locator('.ka-controller-shell').getAttribute('data-theme'), 'rabakz');
-      assert.equal(await phone.locator('main.ka-controller-shell, .phone-game-page').getAttribute('data-theme'), 'rabakz');
+      assert.equal(await phone.locator('main.ka-controller-shell').getAttribute('data-theme'), 'rabakz');
       await h.shot(index === 0 ? 'phone-question-667' : 'phone-question-844', phone);
     }
     // R-02 currently sends Score/Streak at the question stage. Check the live
@@ -56,7 +57,7 @@ export default async function privatePanel(h) {
     // Rabakz's question panel does not change on an answer; use a real paused panel for shot 03.
     await h.host.evaluate(() => { window.dispatchEvent(new CustomEvent('c16b-session', { detail: 'pause' })); });
     await h.host.waitForFunction(() => document.documentElement.dataset.c16bPaused === 'true');
-    assert.equal(await leader.locator('main.ka-controller-shell, .phone-game-page').getAttribute('data-theme'), 'rabakz');
+    assert.equal(await leader.locator('main.ka-controller-shell').getAttribute('data-theme'), 'rabakz');
     await panel.waitFor({ state: 'visible' });
     await h.host.evaluate(() => { window.dispatchEvent(new CustomEvent('c16b-session', { detail: 'resume' })); });
     await h.host.locator('.rz-question').waitFor();
@@ -83,14 +84,14 @@ export default async function privatePanel(h) {
     await h.host.locator('.rz-question').waitFor();
     await h.host.evaluate(() => { window.dispatchEvent(new CustomEvent('c16b-session', { detail: 'pause' })); });
     await h.host.waitForFunction(() => document.documentElement.dataset.c16bPaused === 'true');
-    assert.equal(await leader.locator('main.ka-controller-shell, .phone-game-page').getAttribute('data-theme'), 'rabakz');
+    assert.equal(await leader.locator('main.ka-controller-shell').getAttribute('data-theme'), 'rabakz');
     await leader.locator('.ka-private-panel:not(.ka-private-ghost)').waitFor({ state: 'visible' });
     await h.shot('phone-paused-667', leader);
 
     // K-05 fixture fallback: exercises the same private cards renderer without playing a full poker round.
     const hand = phones[1]; assert.ok(hand);
     const realPhoneUrl = hand.url();
-    await hand.setViewportSize({ width: 667, height: 375 });
+    await resizeViewport(hand, { width: 667, height: 375 });
     await hand.goto(`${h.origin}/play?demo=controller&layout=empty&private=cards-5`);
     await hand.locator('.ka-private-panel .ka-layout-card-face').first().waitFor();
     await hand.locator('.ka-controller-shell').evaluate(node => { node.setAttribute('data-theme', 'peek-poker'); });
@@ -112,9 +113,9 @@ export default async function privatePanel(h) {
     await tvAction(h, leader, 'Select');
     await tvAction(h, leader, 'Start');
     await chooseLevel(h,leader);
-    await leader.setViewportSize({ width: 844, height: 390 });
+    await resizeViewport(leader, { width: 844, height: 390 });
     await leader.locator('.ka-controller-shell[data-theme="tabao-rush"]').waitFor();
-    assert.equal(await leader.locator('main.ka-controller-shell, .phone-game-page').getAttribute('data-theme'), 'tabao-rush');
+    assert.equal(await leader.locator('main.ka-controller-shell').getAttribute('data-theme'), 'tabao-rush');
     await h.shot('tabao-rush-phone-844', leader);
     await h.host.evaluate(() => { window.dispatchEvent(new CustomEvent('c16b-session', { detail: 'pause' })); window.dispatchEvent(new CustomEvent('c16b-session', { detail: 'quit' })); });
     await h.host.locator('.game-tile[data-focused="true"]').waitFor();
@@ -128,7 +129,7 @@ export default async function privatePanel(h) {
     await tvAction(h, leader, 'Start');
     // D-355: team choices are on the TV.
     await h.host.locator('.team-screen').waitFor();
-    await leader.setViewportSize({ width: 667, height: 375 });
+    await resizeViewport(leader, { width: 667, height: 375 });
     assert.equal(await leader.locator('.phone-game-page').getAttribute('data-theme'), 'console');
     await h.shot('team-setup-console-667', leader);
   } finally { for (const phone of phones) await phone.close(); }

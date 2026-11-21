@@ -1,3 +1,4 @@
+import { resizeViewport } from '../../tools/uat/viewport.js';
 // NFR-TEST; PLAT-001, PLAT-004, PLAT-009, PLAT-010. Demo captures are labelled as demos.
 import assert from 'node:assert/strict';
 import { hostPresets } from '../../tools/uat/core.js';
@@ -26,7 +27,7 @@ export default async function lobby(h) {
     await h.host.getByRole('heading', { name: 'This room has expired' }).waitFor(); assert.equal(await h.host.evaluate(() => sessionStorage.getItem('kaki.host-reconnect.v1')), null); await h.shot('real-expired');
   });
   for (const [preset, viewport] of Object.entries(hostPresets)) {
-    await h.host.setViewportSize(viewport);
+    await resizeViewport(h.host, viewport);
     for (const query of ['demo=0', 'demo=1', 'demo=3', 'demo=8', 'demo=8&names=long', ...['creating', 'restoring', 'unreachable', 'expired', 'replaced'].map(state => `demo=8&state=${state}`)]) {
       if (preset === '4K' && !['demo=8', 'demo=8&names=long'].includes(query)) continue;
       await h.step(`Demo ${preset} ${query}`, async () => {
@@ -37,7 +38,7 @@ export default async function lobby(h) {
     }
   }
   await h.step('Demo 720p keyboard-focused Remove', async () => {
-    await h.host.setViewportSize(hostPresets['720p']);
+    await resizeViewport(h.host, hostPresets['720p']);
     await h.host.goto(`${h.origin}/host?demo=8`);
     const remove = h.host.locator('.seat .incoming .remove-player > button').first();
     await remove.waitFor();
@@ -71,20 +72,14 @@ export default async function lobby(h) {
     await h.shot('demo-720p-game-pad-hint');
     await assertLayout(h);
   });
-  await h.host.setViewportSize(hostPresets['1080p']);
+  await resizeViewport(h.host, hostPresets['1080p']);
   // The demo timer is fixed at 2000 ms. Settle normally, then slow only future wipes.
   for (const change of ['join', 'held', 'leave', 'return']) {
     await h.step('Slowed demo ' + change + ' strip', async () => {
       await h.host.goto(`${h.origin}/host?demo=3&change=${change}`);
       await h.hostSeat('Cloud Noodle').waitFor();
-      await h.host.evaluate(async () => {
-        const deadline = performance.now() + 1500;
-        let quiet = 0;
-        while (quiet < 2 && performance.now() < deadline) {
-          await new Promise(requestAnimationFrame);
-          quiet = document.getAnimations().some(a => a.playState === 'running' || a.pending) ? 0 : quiet + 1;
-        }
-        if (quiet < 2) throw new Error('Initial demo reveal did not settle before change timer');
+      assert.equal(await h.settleAnimations(h.host, 1500), false, 'Demo entrance must settle');
+      await h.host.evaluate(() => {
         const url = new URL(location.href); url.searchParams.set('slow', '10');
         history.replaceState(null, '', url);
       });

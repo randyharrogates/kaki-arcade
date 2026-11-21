@@ -1,3 +1,4 @@
+import { resizeViewport } from '../../tools/uat/viewport.js';
 // CTRL-004, D-297. Run with --phones 1 --phone-browser chromium.
 import assert from 'node:assert/strict';
 /** @param {import('../../tools/uat/harness.ts').Harness} h */
@@ -39,7 +40,7 @@ export default async function fullscreen(h) {
   assert.equal(manifest.start_url, '/play');
   await h.createRoom();
   const phone = await h.newPhone();
-  await phone.setViewportSize({ width: 844, height: 390 });
+  await resizeViewport(phone, { width: 844, height: 390 });
   await h.openJoin(phone, 'Fern');
   await phone.getByRole('button', { name: 'Join', exact: true }).tap();
   await h.waitSeated(phone, 'Fern');
@@ -68,7 +69,7 @@ export default async function fullscreen(h) {
     await phone.waitForFunction(() => !document.fullscreenElement);
     // Out of fullscreen the window can be resized again: match the viewport so the still is portrait.
     await cdp.send('Emulation.clearDeviceMetricsOverride');
-    await phone.setViewportSize({ width: 390, height: 844 });
+    await resizeViewport(phone, { width: 390, height: 844 });
     assert.equal(await phone.evaluate(() => Boolean(document.fullscreenElement)), false);
     assert.ok(await phone.evaluate(() => matchMedia('(orientation: portrait)').matches), 'Phone is portrait');
     await h.shot('portrait', phone);

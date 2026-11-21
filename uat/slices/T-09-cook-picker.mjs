@@ -1,3 +1,5 @@
+import { resizeViewport } from '../../tools/uat/viewport.js';
+import { tvAction } from '../../tools/uat/tv-select.js';
 import { chooseLevel, stick, readyPhones } from './T-17-one-level.mjs';
 import assert from 'node:assert/strict';
 /** TR-064 TR-061; D-355, D-359, D-362. @param {import('../../tools/uat/harness.ts').Harness} h */
@@ -7,26 +9,26 @@ export default async function cookPicker(h) {
   const phones=[];
   for(let i=0;i<3;i++) {
     const phone=await h.newPhone(); phones.push(phone);
-    await phone.setViewportSize({width:844,height:390});
+    await resizeViewport(phone, {width:844,height:390});
     await h.openJoin(phone,`Cook ${String(i+1)}`);
     await phone.getByRole('button',{name:'Join',exact:true}).click();
     await h.waitSeated(phone,`Cook ${String(i+1)}`);
   }
   const leader=phones[0],second=phones[1];assert.ok(leader&&second);
-  await leader.getByRole('button',{name:'Pick a game',exact:true}).click();
+  await tvAction(h, leader, 'Pick a game');
   await h.host.locator('[data-game="tabao-rush"][data-focused="true"]').waitFor();
-  await leader.getByRole('button',{name:'Select',exact:true}).click();
-  await leader.getByRole('button',{name:'Start',exact:true}).click();
+  await tvAction(h, leader, 'Select');
+  await tvAction(h, leader, 'Start');
   await chooseLevel(h,leader);
   for(const size of [{width:390,height:844},{width:667,height:375},{width:844,height:390}]) {
-    await leader.setViewportSize(size);
+    await resizeViewport(leader, size);
     await leader.locator('.ka-layout-engine[data-fits="true"]').waitFor();
     assert.equal(await leader.locator('.ka-layout-engine button').count(),2);
     await h.shot(`phone-remote-${String(size.width)}`,leader);
   }
-  await leader.setViewportSize({width:844,height:390});
+  await resizeViewport(leader, {width:844,height:390});
   for(const size of [{width:1920,height:1080},{width:1280,height:720}]) {
-    await h.host.setViewportSize(size);await h.shot(`tv-picker-${String(size.width)}`);
+    await resizeViewport(h.host, size);await h.shot(`tv-picker-${String(size.width)}`);
   }
   // Seat 2 starts on Uncle. Move left to Cap, taken by Seat 1, to inspect refusal.
   await leader.locator('[data-part="circle"] button').click();
@@ -37,7 +39,7 @@ export default async function cookPicker(h) {
   await stick(second,1,0,55);
   await second.getByText('You are on Uncle · Circle to take',{exact:true}).waitFor();
   const fourth=await h.newPhone(); phones.push(fourth);
-  await fourth.setViewportSize({width:844,height:390});
+  await resizeViewport(fourth, {width:844,height:390});
   await h.openJoin(fourth,'Cook 4');await fourth.getByRole('button',{name:'Join',exact:true}).click();
   // A joiner receives the lowest head not assigned to an existing seat.
   await fourth.getByText('You are on Makcik · Circle to take',{exact:true}).waitFor();
