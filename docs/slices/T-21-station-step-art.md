@@ -189,3 +189,6 @@ Evidence: uat/evidence/T-21-station-step-art/round-5-checks.md.
 
 Requests: integrator rerun T-07 and inspect north cook 1's red cap/badge and all four cue
 edges, including the restored south position. Visual confirmation remains outstanding.
+
+## Integrator note (round 5 merge prep)
+No level has a cue-bearing station in the right column (versus arenas put only dish racks there; co-op puts racks and the extinguisher, none with a cue), so the right-column cue shot and its `right-cue` fixture state were removed; the mirrored placement rule stays covered by station-cue.test.ts.

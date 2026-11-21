@@ -76,7 +76,6 @@ function fixture(name:string,at=0){
     state={...state,stations:varied};
   }
   if(versus)state={...state,kitchens:state.kitchens?.map(k=>({...k,orders:k.orders.slice(0,3).map((order,i)=>({...order,dish:['chicken-rice','char-kway-teow','kaya-toast'][i] ?? 'chicken-rice'}))})) ?? []};
-  if(name==='right-cue'){const right=Object.values(stations).find(s=>s.tile%state.level.width===state.level.width-1&&s.type==='bin');if(!right)throw new Error('Right-column cue fixture needs the versus arena');state={...state,stations:{...state.stations,[right.tile]:{...right,fire:true}}};}
   if(name==='exit')state={...state,kitchens:state.kitchens?.map(k=>({...k,orders:k.orders.slice(1)})) ?? []};
   if(name==='serve')state={...state,orderEvents:[{type:'served',kitchen:'coop',order:0,dish:'chicken-rice',step:120,cook:players[0]?.id ?? '',seat:1,points:100,tip:12,delta:112}]};
   publish();

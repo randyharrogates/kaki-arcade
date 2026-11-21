@@ -149,7 +149,6 @@ export default async function tabaoScreen(h){
     for(const [width,height] of /** @type {const} */ ([[1920,1080],[1280,720]])){
       await h.host.setViewportSize({width,height});await fixture(h.host,'showcase');await h.shot(`versus-cards-${String(width)}`);
     }
-    await h.host.setViewportSize({width:1920,height:1080});await fixture(h.host,'right-cue');await h.shot('right-column-cue');
   });
   await h.step('Letterbox portrait window',async()=>{
     await h.host.setViewportSize({width:1080,height:1080});
