@@ -62,6 +62,7 @@ Rules for working an issue are in `../PLAN.md` §5 and §6. Status: `todo` · `d
 | C-33 | A `contentBounds()` method on the game screen interface, so each game reports where its content is and apps/web stops measuring game-specific selectors for the room-code chip (`room-code-measure.ts`, the `kaki-measure-content` and `kaki-host-screen-ready` events; C-29d review S8) | PLAT-034 | C-29d | 4 | merged, UAT pending (D-318) |
 | C-37c | C-37b review 4 follow-ups: drop the constant phone `data-dimmed` and its dead CSS; limit the in-play "Watch the TV" heading to the scoreboard (D-377); memoise `controllerLayout` so a view update reuses the layout; `PickerHeading` keeps its fitted text in state and trims by code point, with tests for no separator and an empty name; grow the focus ring's corner radius with its 5 px offset; portrait 390 × 844 screenshots of paused, picker/start and leader-scoreboard phones | PLAT-020, PLAT-022, PLAT-023, PLAT-025 | C-37b | 4 | merged, UAT pending (D-318) |
 | C-40 | Lobby at 1280 × 720 (batch UAT C-07): a named seat wraps its name to two lines and its status row drops below the others; "Scan to join" wraps on empty seats. Seat names and status rows align at 720p and 1080p | PLAT-004 | C-37c | 2 | todo |
+| C-41 | Credits page scrolls at 1280 px and wider (batch UAT X-10): fit every credit, including the R-13 photo credits, on one screen at 1280 × 720 and 1920 × 1080 without scrolling, as X-10 and legal.dom measure (D-232) | RZ-021, DATA-004 | X-10 | 2 | in progress |
 
 ## Carried from reviews
 
