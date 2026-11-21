@@ -1,3 +1,4 @@
+import { readyPhones } from '../../tools/uat/cook-picker.js';
 import { resizeViewport } from '../../tools/uat/viewport.js';
 import { tvAction, canContinue } from '../../tools/uat/tv-select.js';
 import { chooseLevel } from './T-17-one-level.mjs';
@@ -333,6 +334,8 @@ export default async function startGame(h) {
       }
       for (const [index, phone] of phones.entries()) await h.shot(`${game}-controller-${String(index + 1)}`, phone);
       await h.shot(`${game}-running`);
+      // Keep the picker layout/status assertions and stills above; share round readiness.
+      if (game === 'tabao-rush') await readyPhones(phones);
       // The cook picker has portraits and seat badges, not the retired placeholder's name list.
       // Each player's name is still checked in their controller shell above.
       if (game === 'rabakz') {

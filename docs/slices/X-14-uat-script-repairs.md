@@ -314,3 +314,88 @@ Phone contracts among changed scripts: X-11 and T-17 require eight, C-25 require
 one; C-24 and R-07 do not assert an exact phone count. Expected run ceilings remain
 25 min for X-11 and 20 min for the other repaired slices; these are allowances,
 not newly measured runtimes. No commit was made, as instructed.
+
+## Round 9 — shared cook-picker readiness (2026-11-22)
+
+Scope: TR-064, CTRL-009, D-355; scripts and tools/uat only. No git,
+app edits, browser/DOM tests or UAT. Ports remain 6850/6851/6852.
+
+A-12-music's external rerun4-1122/07-phone1-failure.png was opened: it
+shows Step 1 of 4, Skip tutorial and the optional motion prompt. The picker
+has already completed; waiting exclusively for its Circle is stale.
+Moved round 8's readyPhones from T-17 into tools/uat/cook-picker.ts. It
+accepts picker Circle, tutorial or play controls, dismisses motion through
+controller.ts prepareController, and readies only a visible selection remote.
+It retains the acknowledgement/retry limit and fails if readiness never lands.
+All callers import the helper directly rather than importing it from a slice.
+
+Selector/local-copy audit (`rg` across uat/slices for data-selection-remote,
+data-part="circle", readyPhones, Ready and Circle to take):
+
+| Slice | Change / retained assertions |
+|---|---|
+| A-12-music | Shared readiness after level choice; accepts the observed tutorial and declines motion before further input. |
+| T-17-one-level | Removed the only local readyPhones implementation; shared helper for initial start and replay. |
+| T-10-tutorial | Shared helper for both round starts. Chopping Circle is gameplay input and remains unchanged. |
+| T-08-controller | Shared helper for round start; face-button layout assertions remain. |
+| T-09-cook-picker | Shared final readiness. Earlier Circle presses deliberately test taking/releasing heads, collisions and cursor status; retained rather than replacing those assertions with automatic readiness. |
+| C-29d-production-chip | Shared helper after level choice. |
+| C-16-start-game | Shared readiness after the existing picker/controller assertions and stills. Its Circle/Cross/status waits deliberately prove the two-player picker layout; retained before readiness so those assertions and screenshot contents are not weakened. |
+
+No local readyPhones copies remain under uat/slices, nor any selection-remote
+Circle selector there. Other Circle references are K-04 layout inspection,
+X-11 explicit cook-selection/TV navigation tests, X-13 explicit versus cook
+selection or gameplay input, and T-10/T-17 cooking. These are behavioural
+assertions or gameplay operations, not stale generic readiness waits; retained.
+
+### Solo start investigation
+
+One player does **not** skip the cook picker by design in the inspected code:
+
+- games/tabao-rush/src/rules/game.ts:62–84 initialiseRound always starts in
+  phase pick and gives every non-spectating player ready:false, including one
+  human. createRound at :217–221 uses that same initialisation.
+- games/tabao-rush/src/rules/cook-picker.ts:52–56 everyoneReady requires a
+  connected human and all connected picks ready. :85–110 makes Circle take
+  the current head, then moves to play/tutorial only when all are ready.
+  There is no one-human shortcut; solo can move the cursor before confirming.
+- apps/web/src/session-adapter.ts:82–90 uses the selected round module;
+  :147–151 restarts through adapter.start after level selection, preserving
+  firstInRoom. :121 constructs the platform session with that module.
+- packages/platform/src/session/index.ts:270–305 validates teams/settings,
+  invokes game.init with the seats and samples normal input frames. It has
+  no solo cook-picker bypass. New seats reset their input buffer at :228–231.
+- Grepped docs/DECISIONS.md for cook picker and solo. D-356/D-359/D-361
+  choose the TV grid and Circle readiness; D-362 records TR-064's phone/TV
+  wording conflict. D-287 specifies local-seat readiness on an explicit
+  press; D-333 ends picker processing once everyone is ready. None of these
+  authorises skipping character choice in solo.
+
+The screenshot proves an already-started tutorial, not what made it ready.
+Round 8's suggestion that level Choose caused it remains a hypothesis, not
+an established cause. The shared helper accepts the valid post-state but does
+not prove that the user had a chance to pick a cook. **Possible app gap against
+TR-064:** if a fresh one-player start always reaches tutorial without allowing
+cursor/head choice, report that as an app fault; this code inspection does not
+establish that runtime behaviour, and no workaround or app change was made.
+
+### Close-out and Requests
+
+Checks ran one at a time with VITEST_MAX_WORKERS=2 and
+PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false:
+
+- cook-picker.test.ts and controller.test.ts: 5 non-DOM tests pass (picker,
+  already-ready, tutorial with motion prompt, already-playing and failed ack).
+- pnpm exec tsc -b: pass.
+- pnpm exec tsc -b tsconfig.build.json: fails in the same untouched files as
+  round 8: host/text.ts:88,93; apps/web/src/host.ts:95;
+  apps/web/src/game-setup.test.ts:327; host/screen.test.ts:456;
+  host/station-art.test.ts:20,25,28,55. No changed-file diagnostics.
+- ESLint on all nine changed code files: pass.
+- Design lint: pass, 734 files.
+
+Integrator: rerun A-12-music and the shared-helper callers and inspect their
+stills; explicitly verify that a solo human can choose a different cook before
+confirming. Preserve a report of any inability to choose as a possible TR-064
+app fault. No new visual pass or measured runtime is claimed. Existing phone
+contracts and run ceilings are unchanged. No commit was made, as instructed.

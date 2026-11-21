@@ -1,3 +1,4 @@
+import { readyPhones } from '../../tools/uat/cook-picker.js';
 import { prepareController } from '../../tools/uat/controller.js';
 import { tvAction } from '../../tools/uat/tv-select.js';
 // D-355: public selections use the leader phone remote on the TV.
@@ -18,22 +19,6 @@ export async function joinPhones(h,count,existing=[]) {
     const name=`Cook ${String(i+1)}`;await h.openJoin(phone,name);await phone.getByRole('button',{name:'Join',exact:true}).click();await h.waitSeated(phone,name,30000);
   }
   return phones;
-}
-/** @param {Page[]} phones */
-export async function readyPhones(phones) {
-  for(const phone of phones) {
-    const circle=phone.locator('[data-selection-remote="true"] .ka-layout-engine:not(.ka-layout-ghost) [data-part="circle"] button');
-    // TR-064: selection can finish before this waiter mounts (including solo).
-    await circle.or(phone.getByRole('button',{name:'Skip tutorial',exact:true})).or(phone.locator('.ka-layout-engine:not(.ka-layout-ghost) [data-part="cross"] button')).first().waitFor({timeout:30000});
-    await prepareController(phone);
-    if (!await circle.isVisible()) continue;
-    const acknowledged = () => phone.evaluate(() => document.querySelector('.ka-controller-heading')?.textContent === 'Ready · Cross to release' || !document.querySelector('[data-selection-remote="true"] [data-part="circle"] button'));
-    for (let attempt=0; attempt<5 && !await acknowledged(); attempt++) {
-      await circle.click();
-      await phone.waitForFunction(()=>document.querySelector('.ka-controller-heading')?.textContent==='Ready · Cross to release' || !document.querySelector('[data-selection-remote="true"] [data-part="circle"] button'), undefined, {timeout:2000}).catch(()=>undefined);
-    }
-    assert.ok(await acknowledged(), 'Circle must ready the seat or leave the selection remote');
-  }
 }
 /** Choose through real leader input, acknowledging each move and the kitchen mount.
  * @param {Harness} h @param {Page} leader @param {number} index */

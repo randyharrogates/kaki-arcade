@@ -1,7 +1,8 @@
+import { readyPhones } from '../../tools/uat/cook-picker.js';
 import '../../tools/uat/register.mjs';
 const { resizeViewport } = await import('../../tools/uat/viewport.js');
 const { tvAction, canContinue } = await import('../../tools/uat/tv-select.js');
-const { chooseLevel, readyPhones } = await import('./T-17-one-level.mjs');
+const { chooseLevel } = await import('./T-17-one-level.mjs');
 // PLAT-034, PLAT-035; D-315. Production pixels through real paired inputs only.
 import assert from 'node:assert/strict';
 import { registerHooks } from 'node:module';

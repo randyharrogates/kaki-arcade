@@ -1,5 +1,6 @@
+import { readyPhones } from '../../tools/uat/cook-picker.js';
 import { tvAction, pickGame, settingRow, waitSettingsSettled } from '../../tools/uat/tv-select.js';
-import { chooseLevel, readyPhones } from './T-17-one-level.mjs';
+import { chooseLevel } from './T-17-one-level.mjs';
 import assert from 'node:assert/strict';
 import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';

@@ -1,6 +1,7 @@
+import { readyPhones } from '../../tools/uat/cook-picker.js';
 import { resizeViewport } from '../../tools/uat/viewport.js';
 import { tvAction } from '../../tools/uat/tv-select.js';
-import { chooseLevel, readyPhones } from './T-17-one-level.mjs';
+import { chooseLevel } from './T-17-one-level.mjs';
 import assert from 'node:assert/strict';
 import { walkPoints } from '../../tools/uat/walk.js';
 /** @typedef {import('playwright').Page} Page */
