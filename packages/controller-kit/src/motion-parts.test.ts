@@ -46,3 +46,10 @@ it.each([0, 1])('CTRL-007 action %i restores placed-control focus after the step
   MotionParts(props); model.effects.at(-1)?.();
   expect(onReady).toHaveBeenCalledOnce();
 });
+
+it('CTRL-007 status uses the placement box without changing its copy', () => {
+  model.states = ['active'];
+  const tree = MotionParts({ layout:{ revision:1,controls:[{id:'shake',kind:'shake',button:'face-bottom'}] },leader:false,output:vi.fn(),statusBox:{left:8,top:8,width:536,height:21} });
+  expect(tree.props.children).toBe('Shake on.');
+  expect((tree.props as {style?:unknown}).style).toEqual({left:'8px',top:'8px',width:'536px',height:'21px',right:'auto'});
+});

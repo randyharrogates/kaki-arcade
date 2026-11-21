@@ -1,4 +1,4 @@
-import { placeController } from './private-placement';
+import { placeController, motionStatusHeight } from './private-placement';
 // The conformance kit (PLAT-030 to PLAT-033, PLAT-025): what every game must pass before it
 // is put in front of the console. A game's own test file calls it:
 //
@@ -67,7 +67,7 @@ import type {
 /** D-132: conformance and the phone engine call the same pure placement. */
 export function checkPrivatePhoneFit(layout: ControllerLayout, view: PrivateView | null, area = { width:667,height:307 }, viewport = { width:area.width,height:area.height+68 }): string[] {
   for (const leader of [false,true]) {
-    if (!placeController(layout,view,area,leader,{},viewport).fits) return [`D-132: layout plus private view cannot fit a ${String(area.width)} × ${String(area.height)} play area with control floors, 13 px wrapped text and 55 px private cards (${leader ? 'leader' : 'non-leader'})`];
+    if (!placeController(layout,view,area,leader,{},viewport,motionStatusHeight(layout,leader)).fits) return [`D-132: layout plus private view cannot fit a ${String(area.width)} × ${String(area.height)} play area with control floors, 13 px wrapped text and 55 px private cards (${leader ? 'leader' : 'non-leader'})`];
   }
   return [];
 }
@@ -824,7 +824,7 @@ class Kit<State> {
           const fitKey = JSON.stringify([layout.controls, view?.blocks ?? null]);
           let fit = this.phoneFitChecks.get(fitKey);
           if (fit === undefined) {
-            fit = view?.blocks.length ? checkPrivatePhoneFit(layout, view) : checkPhoneFit(layout, view);
+            fit = view?.blocks.length || layout.controls.some(c => c.kind === 'tilt' || c.kind === 'shake') ? checkPrivatePhoneFit(layout, view) : checkPhoneFit(layout, view);
             if (this.phoneFitChecks.size >= 512) this.phoneFitChecks.clear();
             this.phoneFitChecks.set(fitKey, fit);
           }
