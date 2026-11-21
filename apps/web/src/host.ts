@@ -27,6 +27,12 @@ import type { HostCredentials, HostSnapshotInput, ReconnectClock, ReconnectHostP
 import type { LinkSnapshot } from '@kaki/netcode';
 import type { PairingState, LobbyInput } from './view-model';
 
+type TeamStartReason = 'started' | 'not-leader' | 'too-few-players' | 'settings-blocked' | 'player-count' | 'invalid-teams';
+// Installed only by development UAT observers.
+declare global {
+  var __kakiTeamStartReceipt: ((receipt: { at: number; seq: number; actorSeat: number; leaderSeat: number | null; accepted: boolean; reason: TeamStartReason; teamCount: number; players: TeamSetupView['players'] }) => void) | undefined;
+}
+
 export interface HostLink { credentials: HostCredentials; stop(): void }
 export interface DialCallbacks {
   retryAfter?(ms: number): void;
@@ -68,6 +74,7 @@ export function createHost(deps: HostDependencies, changed: (input: Omit<LobbyIn
   let picker = initialPicker(gameMetas);
   let teamSetup: (TeamSetupView & { refusal?: SetupRefusal | null }) | null = null;
   let teamRevision = 0;
+  let teamStartSeq = 0;
   let refusalTimer: unknown;
   let rejoinNotice: Exclude<LobbyInput['rejoinNotice'], undefined> = null;
   let claimSerial = 0;
@@ -201,17 +208,30 @@ export function createHost(deps: HostDependencies, changed: (input: Omit<LobbyIn
       if (data.control === 'teams-back' && leader) {
         savedTeams = null; teamNotices.clear();
         teamSetup = null; teamRevision++; picker = { ...picker, screen: 'picker', revision: picker.revision + 1 }; sendTeams(); sendPicker(); publish();
-      } else if (data.control === 'teams-start' && leader && teamSetup.players.length >= 2) {
-        if (settingsBlocked()) return;
+      } else if (data.control === 'teams-start') {
+        const receipt = (reason: TeamStartReason): void => {
+          if (import.meta.env.DEV) {
+            try {
+              globalThis.__kakiTeamStartReceipt?.({ at: deps.clock.now(), seq: ++teamStartSeq, actorSeat: actor.seat,
+                leaderSeat: roomAdapter?.room.leader ?? null, accepted: reason === 'started', reason,
+                teamCount: teamSetup?.teamCount ?? 2, players: teamSetup?.players.map(player => ({ ...player })) ?? [] });
+            } catch { /* Observation must never affect Start. */ }
+          }
+        };
+        if (!leader) { receipt('not-leader'); return; }
+        if (teamSetup.players.length < 2) { receipt('too-few-players'); return; }
+        if (settingsBlocked()) { receipt('settings-blocked'); return; }
         const game = gameMetas.find(g => g.id === picker.focus);
-        if (!game || teamSetup.players.length < game.players.min || teamSetup.players.length > game.players.max) return;
+        if (!game || teamSetup.players.length < game.players.min || teamSetup.players.length > game.players.max) { receipt('player-count'); return; }
         if (!validTeams(teamSetup.players, teamSetup.teamCount ?? 2, game)) {
           const empty = Array.from({ length: teamSetup.teamCount ?? 2 }, (_, team) => team).some(team => !teamSetup?.players.some(p => p.team === team));
           const full = game.maxTeamSize !== undefined && Array.from({ length: teamSetup.teamCount ?? 2 }, (_, team) => teamSetup?.players.filter(p => p.team === team).length ?? 0).some(size => size > (game.maxTeamSize ?? Infinity));
           const reason = [empty ? 'Every team needs at least one player.' : '', full ? `Teams hold up to ${String(game.maxTeamSize)}.` : ''].filter(Boolean).join(' ');
           teamNotices.set(actor.seat, { notice: reason, refused: true });
+          receipt('invalid-teams');
           teamSetup = { ...teamSetup, error: reason }; reviseTeams(); return;
         }
+        receipt('started');
         savedTeams = { ...teamSetup, error: null };
         teamNotices.clear();
         confirmingTeams = true;

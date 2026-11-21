@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { gameMetas } from './game-registry';
 import { CLOSED_ROOM_REASON } from './team-setup';
 import { describe, expect, it, vi } from 'vitest';
@@ -679,4 +680,54 @@ it('PLAT-024 reports seated phone presses before menu routing, including non-lea
   f.callbacks.control('a', { v, t: 'picker-input', revision: host.picker.revision, input: 'open' });
   expect(phonePress).toHaveBeenCalledTimes(3);
   host.stop();
+});
+
+
+it.each(['started', 'not-leader', 'invalid-teams', 'throwing', 'production'] as const)('PLAT-025 PLAT-006 passive team Start receipt: %s', async scenario => {
+  const f = fixture(); const start = vi.fn().mockResolvedValue(undefined);
+  f.deps.session = { start };
+  const receipt = vi.fn((value: Parameters<NonNullable<typeof globalThis.__kakiTeamStartReceipt>>[0]) => {
+    if (scenario === 'throwing') throw new Error('Observer failed');
+    // Observers receive copies, never the live setup players.
+    value.players.length = 0;
+  });
+  vi.stubGlobal('__kakiTeamStartReceipt', receipt);
+  vi.stubEnv('DEV', scenario !== 'production');
+  const host = f.make();
+  try {
+    await host.start();
+    for (const id of ['a', 'b']) { f.callbacks.peer(id, f.peer()); f.callbacks.control(id, { v, t: 'hello', name: id }); }
+    for (const action of ['open', 'next', 'next', 'select'] as const) { f.advance(200); host.leaderInput('a', action); }
+    host.teamInput('a', 'teams-toggle'); f.advance(200); host.leaderInput('a', 'start');
+    const setup = host.teamSetup;
+    if (setup?.screen !== 'teams') throw new Error('Missing team assignment');
+    if (scenario === 'invalid-teams') setup.players.splice(0, setup.players.length, ...setup.players.map(player => ({ ...player, team: 0 as const })));
+    const actor = scenario === 'not-leader' ? 'b' : 'a';
+    f.callbacks.control(actor, { v, t: 'action', rev: 0, viewRev: setup.revision, data: { control: 'teams-start' } });
+    const accepted = !['not-leader', 'invalid-teams'].includes(scenario);
+    expect(start).toHaveBeenCalledTimes(accepted ? 1 : 0);
+    if (scenario === 'production') expect(receipt).not.toHaveBeenCalled();
+    else {
+      expect(receipt).toHaveBeenCalledTimes(1);
+      expect(receipt).toHaveBeenCalledWith(expect.objectContaining({ seq: 1,
+        actorSeat: actor === 'a' ? 1 : 2, leaderSeat: 1, accepted,
+        reason: scenario === 'throwing' ? 'started' : scenario, teamCount: 2 }));
+    }
+    if (!accepted) expect(setup.players).toHaveLength(2);
+  } finally { host.stop(); vi.unstubAllGlobals(); vi.unstubAllEnvs(); }
+});
+
+it('PLAT-025 team Start observation stays behind the production-eliminated DEV guard', () => {
+  const source = readFileSync(new URL('./host.ts', import.meta.url), 'utf8');
+  expect(source).toMatch(/if \(import.meta.env.DEV\) \{\s*try \{\s*globalThis\.__kakiTeamStartReceipt\?\./);
+  expect(source.match(/globalThis\.__kakiTeamStartReceipt/g)).toHaveLength(1);
+});
+
+it('PLAT-025 production host bundle omits the team Start observer', async () => {
+  const { build } = await import('vite');
+  const result = await build({ configFile: false, logLevel: 'silent', define: { 'import.meta.env.DEV': 'false' },
+    build: { write: false, minify: false, rolldownOptions: { input: 'apps/web/src/host.ts',
+      external: id => !id.endsWith('/apps/web/src/host.ts') && id !== 'apps/web/src/host.ts', preserveEntrySignatures: 'strict' } } });
+  if (!('output' in result)) throw new Error('Expected build output');
+  expect(result.output.filter(chunk => chunk.type === 'chunk').map(chunk => chunk.code).join('\n')).not.toContain('__kakiTeamStartReceipt');
 });
