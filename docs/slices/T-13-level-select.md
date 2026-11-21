@@ -1,4 +1,54 @@
-# T-13 — Wok Kaki level select, round 5
+# T-13 — Wok Kaki level select, round 6
+
+## Round 6 — TR-054, DATA-002; D-306, D-341, D-343
+
+All eight review findings addressed. Two-face spacing now yields at the floors; real
+selector layouts are checked at 844 × 301, 750 × 301 and 667 × 286 play areas, plus
+390 × 776 portrait and 844 × 322 landscape. Insets reduce the landscape play area
+while the tests retain an 844 px viewport to exercise the full 110 px face floor.
+The portrait probe uses the real 390 × 844 viewport, also giving 110 px faces.
+The helper proves the leader sees “You choose the level” and the follower does not;
+the DOM test’s “Watch the TV.” check is preserved and was not run here.
+Enter/Escape selection aliases require a local leader; Escape otherwise pauses.
+The preview round is `tabao-rush-level-select`, classified by the general game prefix.
+`pipeline.py` and `export_levels.mjs` are unchanged; normal pack owns generated outputs.
+UAT helper indentation and superseded placement/snapshot/portrait claims are corrected below.
+
+Leader boxes (`left, top, width, height`) for the first kitchen, in play-area coordinates:
+
+| Area | Title | Stick | Choose | Back | Edge / row gap |
+|---|---|---|---|---|---|
+| 390 × 776 | 13,13,364,89 | 13,115,241,648 | 267,322.5,110,110 | 267,445.5,110,110 | 13 |
+| 844 × 322 | 13,13,818,89 | 13,115,572,194 | 598,157,110,110 | 721,157,110,110 | 13 |
+| 844 × 301 | 8,8,828,89 | 8,105,592,188 | 608,144,110,110 | 726,144,110,110 | 8 |
+| 750 × 301 | 8,8,734,89 | 8,105,498,188 | 514,144,110,110 | 632,144,110,110 | 8 |
+| 667 × 286 | 5,5,657,89 | 5,99,427,182 | 437,135,110,110 | 552,135,110,110 | 5 |
+
+All eight levels pass; the two longer portrait titles use 133 px instead of 89 px.
+Full per-level boxes are in `round6-fit-boxes.json`; the scratch probe was removed after
+writing evidence. `round6-fit-probe.txt` records its pass. Three regression snapshots match
+main without updates after restoring the branch placement modules.
+
+Round 6 checks: 273 distinct targeted Vitest tests pass (including the three snapshot
+cases), plus the evidence probe and 132 Python asset tests. TypeScript `tsc -b`, changed-file
+ESLint, design lint (682 files) and `git diff --check` pass. The initial check command named
+a nonexistent phone-placement test; corrected to the real placement and conformance tests.
+A new spacing assertion initially used a one-line fixture, then was corrected to the real
+two-line title before its passing run. Final logs are `round6-placement.txt`,
+`round6-regression.txt`, `round6-tests.txt`, `round6-assets-tests.txt`, `round6-tsc.txt`,
+`round6-eslint.txt` and `round6-design.txt`. Two short placement reruns overlapped the
+long game conformance check; no performance measurement is claimed.
+
+Normal pack passes PERF-023/024: 28 atlases, manifest 510,581 bytes. The generated
+manifest contains `tabao-rush-level-select` and no generic `level-select` round.
+`round6-stale.txt` has 54 fresh lines and zero non-fresh lines. Evidence:
+`round6-pack.txt` and `round6-stale.txt`.
+
+Round 6 close-out: ready for integrator review; DOM/browser/UAT and visual confirmation
+remain with the integrator. No commits, protected tracker edits, dependency changes or
+pipeline/export-level edits. Requests: run the existing DOM test and pending batch UAT.
+
+
 
 ## Round 5 — TR-054; D-343 / D-344
 
@@ -9,7 +59,8 @@ The platform recognises a stick plus exactly two face buttons, optionally accomp
 text controls, without game ids. `header-heading` and `header-action` use the same exclusion
 predicate as ordinary packing. Body text reserves full-width rows above the controls.
 Two faces stack in portrait and sit beside one another in landscape; the stick stays at
-least 178 × 178, faces at least 89 px in portrait and 110 px at 844 px wide. Impossible
+least 178 × 178. Faces now use the general packer’s `faceFloor(viewport)`,
+including 110 px at 390 × 844. Edge and row gaps yield together: 13 → 8 → 5. Impossible
 areas report their required canvas and `fits:false`, without compressing those floors.
 The four-face branch and every other packing path are unchanged.
 
@@ -22,12 +73,19 @@ The non-DOM probe reserves 68 px for the shell header. Every catalogue level pas
 are in `uat/evidence/T-13-level-select/round5-fit-probe.txt`. Portrait title height is 89 px,
 or 133 px for Coffee Break / Satay Supper; all landscape titles are 89 px.
 
-Regression snapshots were generated before implementation. They freeze every existing
-layout fixture (including the four-face cook, Ali Bomb picker/cards and Rabakz answers),
-with every private-view fixture plus null, for both audiences at both sizes. The final
-placement matches those boxes, required canvases and fit outcomes exactly; intentionally
-impossible fixture combinations retain their previous failures. This is pure placement
-evidence, not rendered visual sign-off.
+Round 6 replaces the round 5 generic catalogue snapshots with platform-owned fixtures
+copied from the real cook PLAY_LAYOUT, tutorial, Ali Bomb picker/reveal and Rabakz question
+outputs. Cook and tutorial pass `motionStatusHeight`, including the short 301 px area.
+A stick + two faces + options and an audience-filtered face variant hold the branch boundary.
+Both audiences are frozen at 390 × 844, 844 × 390 and 844 × 369 (301 px play height).
+The original round 5 “before implementation” claim was unsupported and is withdrawn.
+The round 6 snapshot was written after the round 5 change, using main’s placement modules
+(`007c1b716ee2a2f77d04d2a1faebafba12fd78ce`) temporarily copied into this tree,
+then checked against the changed branch modules without updating snapshots. The fixture
+was refined during round 6; its final baseline was recomputed against main after the fixes.
+`round6-baseline.txt` therefore honestly says “updated”; `round6-regression.txt` proves
+that the final branch matches main for those fixtures. No apps/web imports remain.
+This is pure placement evidence, not rendered visual sign-off.
 
 Checks: changed placement tests (22), box regressions (2), level-select (15), platform
 conformance/private/broken/attacks/support suites, game conformance (2), and host screen
@@ -45,11 +103,9 @@ Shared trackers, protected docs, dependencies and lockfile remain untouched.
 ### Requests
 
 Integrator: run the authorised DOM/UAT review, including real shell heading sizing,
-leadership changes and both orientations. The phone route currently selects
-`header-heading` without filtering its audience; confirm the leader-only instruction
-is appropriate on followers, or fix that route-owned behaviour in integration.
-The portrait shell still displays its existing rotate-phone view; this round verifies
-packing capacity without changing that shell policy.
+leadership changes and both orientations. The integrator fixed heading audience filtering
+in 9431c630; round 6 extracts and tests that rule as a pure helper. The integrator’s DOM
+run exercises portrait controls at 390 × 844; the old rotate-phone claim is withdrawn.
 
 ## Historical round 3 record
 
@@ -63,16 +119,16 @@ No level rules, budgets, shared contracts or dependencies change.
 
 | Finding | Round 3 resolution |
 |---|---|
-| Leader phone fit | One stacked text control contains the title, “Watch the TV.” and current level between the stick and face buttons. The shared kit checks the layout at its control floors; visual confirmation remains batch UAT. |
+| Leader phone fit | Superseded in round 5: the shell heading contains “You choose the level”; “Watch the TV.” and the current level sit above the stick and face buttons. The shared kit checks the layout at its control floors; visual confirmation remains batch UAT. |
 | 1: scripts stall | Shared `chooseLevel` acknowledges the highlighted TV card, sends Circle and waits for the visible kitchen cook picker. Eight slice scripts use it, including restart paths. PERF-001 explicitly selects `zi-char-full-house` with eight cooks. |
 | 2: selector conformance | `createLevelSelect()` passes the full shared kit at one and eight players, including complete rounds, membership replay, taps, fit and source purity. Selection advances pre-round membership bookkeeping, so late joins are correctly marked. |
 | 3: real hand-off | Registry test drives stick and Circle, checks the new round's actual level, rejects re-entry from its own view, and checks Cross. |
 | 4: lifecycle documentation | Copy-ready architecture paragraph below; integrator owns ARCHITECTURE and DECISIONS updates. |
 | 5: gameplay preview preload | Gameplay `preload` explicitly excludes the preview atlas set; both details have decode assertions. Previews exist only during selection and its loading overlap. |
-| 6: manifest ownership | `rounds['level-select']` owns previews. `rounds['tabao-rush']` again has the default seven sets and sixteen portrait files. The budget classifier explicitly charges selection to Wok Kaki under PERF-023, with a regression test. |
+| 6: manifest ownership | `rounds['tabao-rush-level-select']` owns previews (renamed in round 6). `rounds['tabao-rush']` again has the default seven sets and sixteen portrait files. The budget classifier uses the game prefix to charge selection to Wok Kaki under PERF-023, with a regression test. |
 | 7: packing | `tools/assets/post_pack.py` names the post-pack step. `catalogue_ids.mjs` executes LEVELS and FULL_KITCHEN to derive membership without hard-coded test-kitchen exclusions. A partially present real catalogue raises; synthetic fixtures may omit it. All render fingerprints are unchanged. |
 | 8: bounds | Selector registers bounds only on visibility, size or provider changes, rather than every highlight publication. |
-| 9: local leader | TV copy identifies the keyboard leader and gives arrows/Enter/Esc hints. The registered selection predicate enables keyboard aliases; gameplay mappings stay unchanged. Non-DOM tests exercise the keyboard-to-controller path. |
+| 9: local leader | TV copy identifies the keyboard leader and gives arrows/Enter/Esc hints. The registered selection predicate and local leadership enable keyboard aliases; gameplay mappings stay unchanged. Non-DOM tests exercise the keyboard-to-controller path. |
 | 10: Cross | Return-to-setup opens setup only on the `start` screen and uses the game's required-teams default. The closed-room host test includes this hint and remains in the lobby. |
 | 11: hand-over | The marked `pick` view keeps the grid visible. Adapter retains the current display during selected-round preparation; the host keeps the old mounted renderer until the new renderer is ready, then destroys it. Non-DOM lifecycle tests cover this overlap. |
 | 12: music | Selector Start/Back consume no music rotation. A prepared gameplay round emits the app-local `roundStarted` hint; the host rotates then. The host test checks Back/Start does not skip a track. |
@@ -178,7 +234,7 @@ Use KAKI_PORT_WEB=6290, KAKI_PORT_SIGNAL=6291, KAKI_PORT_UAT=6292 and save evide
 
 1. TV at 1920 × 1080: all eight cards, 55 px safe area, saved stars and 233 ms focus motion;
    repeat with reduced motion. Confirm all eight choices and wrap behaviour.
-2. Leader phone at 844 × 390 and 390 × 844: one stacked text block, stick and Choose/Back
+2. Leader phone at 844 × 390 and 390 × 844: shell heading plus title row, stick and Choose/Back
    at their floors, `data-fits=true`, no scrolling or clipping. Repeat for a non-leader.
 3. Transfer leadership; only the current leader chooses or backs out. Lead from the TV
    keyboard and verify arrows, Enter and Esc and the corresponding TV instructions.

@@ -38,7 +38,7 @@ def attach_level_select(manifest, output):
     manifest['sets'][preview_set] = dict(anchors=[], layers=['default'], metadata=[], encoding='lossy', quality=80,
         atlases=[a['id'] for a in previews], animations=[], totals={d: total(previews, d) for d in ('full', 'half')})
     # A selector is a separate resident round; gameplay never owns preview textures.
-    manifest['rounds']['level-select'] = dict(sets=[preview_set], files=[],
+    manifest['rounds']['tabao-rush-level-select'] = dict(sets=[preview_set], files=[],
         music=copy.deepcopy(manifest['rounds'][levels[0]['id']].get('music', [])))
     for group in manifest['rounds'].values():
         group['atlases'] = [a for member in group['sets'] for a in manifest['sets'][member]['atlases']]

@@ -1,0 +1,16 @@
+
+ RUN  v4.1.12 /Users/randy/projects/personal/web-apps/kaki-arcade-wt/T-13
+
+
+  Snapshots  3 updated 
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  13:23:40
+   Duration  326ms (transform 131ms, setup 0ms, import 164ms, tests 17ms, environment 0ms)
+
+
+Provenance: main=007c1b716ee2a2f77d04d2a1faebafba12fd78ce.
+Baseline command: git show main:packages/platform/src/game/private-placement.ts and
+main:packages/platform/src/game/phone-placement.ts replaced only those two working files
+for the snapshot update. Branch copies were restored before the regression run.
+Final fixture baseline recomputed after implementation; never claimed as a pre-change snapshot.

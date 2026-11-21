@@ -43,10 +43,10 @@ class LevelSelectTests(unittest.TestCase):
                     with Image.open(output / entry['file']) as image:
                         self.assertEqual(image.size, size)
                     self.assertEqual(entry['gpuBytes'], size[0] * size[1] * 4)
-                self.assertIn(atlas['id'], manifest['rounds']['level-select']['atlases'])
+                self.assertIn(atlas['id'], manifest['rounds']['tabao-rush-level-select']['atlases'])
             for ident in manifest['levelBackgrounds']:
                 self.assertNotIn('tabao-rush-level-previews', manifest['rounds'][ident]['sets'])
-            self.assertEqual(manifest['rounds']['level-select']['totals']['full']['gpuBytes'], 8*416*234*4)
+            self.assertEqual(manifest['rounds']['tabao-rush-level-select']['totals']['full']['gpuBytes'], 8*416*234*4)
             before = copy.deepcopy(manifest)
             from level_select import attach_level_select
             attach_level_select(manifest, output)

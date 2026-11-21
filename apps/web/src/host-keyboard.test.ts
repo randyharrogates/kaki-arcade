@@ -440,8 +440,18 @@ it('CTRL-009 results Escape, Enter and pad B survive an earlier Settings session
 
 it('TR-054 selector Esc reaches the local frame without pausing the room', () => {
   const command = vi.fn();
-  const keyboard = hostKeyboard({ state: () => ({ phase: 'playing', teams: false, localSeat: true, selection: true }), controls: () => [], active: () => null, join() { /* Fixture. */ }, leave() { /* Fixture. */ }, command });
+  const keyboard = hostKeyboard({ state: () => ({ phase: 'playing', teams: false, localSeat: true, localLeader: true, selection: true }), controls: () => [], active: () => null, join() { /* Fixture. */ }, leave() { /* Fixture. */ }, command });
   keyboard.key({ type: 'keydown', key: 'Escape', code: 'Escape', preventDefault() { /* Fixture. */ } } as KeyboardEvent);
   expect(keyboard.sample().has('Space')).toBe(true);
   expect(command).not.toHaveBeenCalled();
+});
+
+it.each([false,true])('TR-054 selector Escape pauses when local seat=%s does not lead', localSeat => {
+  const command = vi.fn();
+  const keyboard = hostKeyboard({state: () => ({phase:'playing',teams:false,localSeat,localLeader:false,selection:true}),controls: () => [],active: () => null,join() { /* Fixture. */ },leave() { /* Fixture. */ },command});
+  keyboard.key({type:'keydown',key:'Enter',code:'Enter',preventDefault() { /* Fixture. */ }} as KeyboardEvent);
+  expect(keyboard.sample().has('KeyE')).toBe(false);
+  keyboard.key({type:'keydown',key:'Escape',code:'Escape',preventDefault() { /* Fixture. */ }} as KeyboardEvent);
+  expect(command).toHaveBeenCalledWith('pause');
+  expect(keyboard.sample().has('Space')).toBe(false);
 });
