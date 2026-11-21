@@ -346,7 +346,7 @@ it('PP-005 D-164 names face-down grid targets by row-major index and preserves s
   });
 });
 
-it('PP-020 private notes stay at 13 while Points fits at 89', () => {
+it('PP-020 D-175 private notes stay at 13 while Points fits at 89', () => {
   const note = new PrivateNode(), stat = new PrivateNode(), panel = new PrivateNode(), root = new PrivateNode();
   note.classes.add('ka-layout-note');
   panel.querySelectorAll = selector => selector === '.ka-layout-text' ? [note] : selector === '.ka-private-stat-value' ? [stat] : [];

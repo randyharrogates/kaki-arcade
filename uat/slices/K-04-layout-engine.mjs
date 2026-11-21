@@ -53,11 +53,20 @@ export default async function layoutEngine(h) {
       if (cannotFit) { assert.equal(fits,'false','square diamond retains its floor on an insufficient canvas'); await h.shot(`${name}-${String(width)}`,page); return; }
       const margin = Number(await page.locator('.ka-layout-engine').getAttribute('data-margin'));
       const gap = Number(await page.locator('.ka-layout-engine').getAttribute('data-gap'));
-      assert.ok(gap === 13 || gap === 8 || gap === 5, `${name}: valid gap`);
+      assert.ok((name === 'stick-faces' ? [34,21,13] : [13,8,5]).includes(gap), `${name}: valid gap`);
       if (gap === 5) assert.equal(margin,8,`${name}: compact gaps follow compact margin`);
       // Independent floor sums: D-122 scaled diamond, 296 px grid, and edge margins.
-      const expectedMargin = (diamond && geometry.height < faceFloor*(1+2*95/110)+26) || (['picker','peek-pick'].includes(name) && geometry.height < 322) ? 8 : 13;
-      const expectedGap = ['picker','peek-pick'].includes(name) && geometry.height < 312 ? 5 : expectedMargin;
+      // D-306 gives the stick + four faces its own ring-gap and edge ladder.
+      const ring = name === 'stick-faces';
+      const ringFloor = width >= 844 ? 110 : 89;
+      /** @param {number} size @param {number} ringGap */
+      const ringSpan = (size, ringGap) => size + 2*(size+ringGap)/Math.SQRT2;
+      const ringMargin = [13,8,5].find(m => Math.ceil(ringSpan(ringFloor,13)) <= Math.floor(Math.min(geometry.height-2*m,geometry.width-3*m-ringFloor))) ?? 5;
+      const ringAvailable = Math.floor(Math.min(geometry.height-2*ringMargin,geometry.width-3*ringMargin-ringFloor));
+      const ringPreferred = Math.max(ringFloor,...geometry.targets.filter(t => t.face).map(t => t.width));
+      const ringGap = [34,21,13].find(g => ringSpan(ringPreferred,g) <= ringAvailable) ?? 13;
+      const expectedMargin = ring ? ringMargin : (diamond && geometry.height < faceFloor*(1+2*95/110)+26) || (['picker','peek-pick'].includes(name) && geometry.height < 322) ? 8 : 13;
+      const expectedGap = ring ? ringGap : ['picker','peek-pick'].includes(name) && geometry.height < 312 ? 5 : expectedMargin;
       assert.equal(margin,expectedMargin,`${name}: D-117 margin from floor sums`);
       assert.equal(gap,expectedGap,`${name}: D-118 spacing from floor sums`);
       if (diamond) {

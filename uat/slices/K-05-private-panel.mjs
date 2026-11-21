@@ -37,17 +37,27 @@ export default async function privatePanel(h) {
         const labels = [...engine.querySelectorAll('.ka-private-panel:not(.ka-private-ghost) .ka-layout-text, .ka-private-panel:not(.ka-private-ghost) .ka-private-stat-value, .ka-private-panel:not(.ka-private-ghost) .ka-private-grid-label')].map(element => {
           assertElement(element);
           const size = parseFloat(getComputedStyle(element).fontSize);
-          const steps = element.classList.contains('ka-private-stat-value') ? [89,55,34,21] : [34,21,13];
+          const titles = [...engine.querySelectorAll('.ka-private-panel:not(.ka-private-ghost) .ka-layout-title')];
+          const titleSize = Math.min(Infinity,...titles.map(title => parseFloat(getComputedStyle(title).fontSize)));
+          // D-175 fixes private notes at 13 px. D-203 retains the titled-panel
+          // type cap; D-132's largest-fitting test applies within that allowed ladder.
+          const steps = element.classList.contains('ka-private-stat-value') ? [89,55,34,21].filter(step => step <= titleSize) :
+            element.classList.contains('ka-layout-note') ? [13] :
+            element.classList.contains('ka-layout-body') && titles.length ? [21,13].filter(step => step <= titleSize) : [34,21,13];
           const next = steps[steps.indexOf(size)-1];
           const fits = element.scrollWidth <= element.clientWidth && element.scrollHeight <= element.clientHeight;
           const original = element.style.fontSize;
           let nextFits = false;
           if (next) {
-            element.style.fontSize = `var(--ka-phone-type-${String(next)})`;
-            const peers = element.classList.contains('ka-private-grid-label') ? [...(element.closest('.ka-layout-grid')?.querySelectorAll('.ka-private-grid-label') ?? [])] : [element];
+            const peers = element.classList.contains('ka-private-grid-label') ? [...(element.closest('.ka-layout-grid')?.querySelectorAll('.ka-private-grid-label') ?? [])] : element.classList.contains('ka-layout-title') ? [...(element.closest('.ka-private-panel')?.querySelectorAll('.ka-layout-title') ?? [])] : [element];
             const originals = peers.map(peer => peer instanceof HTMLElement ? peer.style.fontSize : '');
             peers.forEach(peer => { if (peer instanceof HTMLElement) peer.style.fontSize = `var(--ka-phone-type-${String(next)})`; });
-            nextFits = peers.every(peer => peer.scrollWidth <= peer.clientWidth && peer.scrollHeight <= peer.clientHeight);
+            // D-132: title padding belongs to the fitting box, too.
+            nextFits = peers.every(peer => {
+              const span = peer.querySelector('span');
+              return peer.scrollWidth <= peer.clientWidth && peer.scrollHeight <= peer.clientHeight &&
+                (!peer.classList.contains('ka-layout-title') || !span || span.scrollWidth <= span.clientWidth && span.scrollHeight <= span.clientHeight && span.offsetWidth <= peer.clientWidth && span.offsetHeight <= peer.clientHeight);
+            });
             peers.forEach((peer,index) => { if (peer instanceof HTMLElement) peer.style.fontSize = originals[index] ?? ''; });
             element.style.fontSize = original;
           }

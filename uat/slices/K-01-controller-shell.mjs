@@ -26,7 +26,12 @@ export default async function controllerShell(h) {
         await goto(`seat=${String(seat)}&name=WWWWWWWWWWWW&link=${link}&deny=1`);
         await page.locator('.ka-controller-wake').waitFor();
         await headerFits(page);
+        assert.equal(await page.locator('.ka-stick').getAttribute('data-held'), 'false');
+        assert.equal(await page.locator('.ka-stick-base').evaluate(node => getComputedStyle(node).opacity), '0');
         assert.deepEqual(await page.locator('.ka-controller-shell').evaluate(shell => [shell, ...shell.querySelectorAll('*')].filter(node => {
+          // DESIGN §4: the floating stick appears on touch (D-116 clamps its active base).
+          // Its transparent idle decoration has no initial anchor. Check that state separately.
+          if (node.closest('.ka-stick[data-held="false"] .ka-stick-base')) return false;
           const r = node.getBoundingClientRect();
           return r.width && r.height && (r.left < -0.5 || r.top < -0.5 || r.right > innerWidth + 0.5 || r.bottom > innerHeight + 0.5);
         }).map(node => node.getAttribute('class'))), [], 'Every shell element stays inside the viewport');

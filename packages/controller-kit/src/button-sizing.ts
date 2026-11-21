@@ -1,18 +1,18 @@
-import { buttonSizes, BUTTON_FLOOR, space } from '@kaki/ui';
+import { buttonSizes, BUTTON_FLOOR, faceFloor, space } from '@kaki/ui';
 import type { Size } from '@kaki/ui';
 /** Size from the phone; the demo play area only limits layouts that cannot fit. */
 export function controlSizes(viewport: Size, playArea?: Size) {
   const desired = buttonSizes(viewport);
   if (!playArea) return desired;
   const sizesAt = (factor: number) => ({
-    face: Math.max(BUTTON_FLOOR.face, Math.floor(desired.face * factor)),
+    face: Math.max(faceFloor(viewport), Math.floor(desired.face * factor)),
     inPlayWidth: Math.max(BUTTON_FLOOR.inPlayWidth, Math.floor(desired.inPlayWidth * factor)),
     inPlayHeight: Math.max(BUTTON_FLOOR.inPlayHeight, Math.floor(desired.inPlayHeight * factor)),
     minimum: Math.max(BUTTON_FLOOR.minimum, Math.floor(desired.minimum * factor)),
   });
   const fits = (size: typeof desired) => {
     const gap = space[13];
-    const faceSpan = size.face + 2 * ((size.face + space[5]) / Math.SQRT2 + gap);
+    const faceSpan = size.face + 2 * (size.face + gap) / Math.SQRT2;
     const padWidth = 3 * size.inPlayWidth + 2 * gap;
     // Bottom diamonds, the upper row, and their margins/clearance in controller-demo.css.
     return Math.max(faceSpan + padWidth + 3 * gap, 4 * size.inPlayWidth + 5 * gap) <= playArea.width
