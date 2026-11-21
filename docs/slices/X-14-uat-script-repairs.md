@@ -1496,3 +1496,95 @@ Integrator: fix C-29 waiting-title heading semantics and the live Circle/panel
 occlusion; rerun C-29 after the app fix. Bring the Rabakz final hint into line
 with D-400 before rerunning R-19. Rerun C-18 to inspect existing final stills
 at the actual TV team count. Runtime passes remain unclaimed.
+
+## Round 30 — P-07 privacy shell and K-12 port refusal (2026-11-22)
+
+- P-07-full-match (PP-020/021, PLAT-008/034): the pre-reveal audit now
+  recognises exactly `{kind, message, countdown}` for `kind: 'rejoin-waiting'`.
+  Countdown must be null or an integer 1–3. Message must be null or the exact
+  app sentence naming one/two players from the TV public roster, or a public
+  count of 3–8 players. Extra fields, private suffixes and arbitrary strings
+  fail; the existing recursive card-code check still runs before this branch.
+  Null/null is permitted as a privacy payload, not accepted as correct match
+  behaviour. No app fix or reconnect workaround was added.
+- **App fault: unsolicited rejoin-wait shell during a normal match.** Source:
+  `packages/platform/src/session/index.ts:435` (`updateRoom`) unconditionally
+  sends waitingMessage/waitingCount to every connected seat after sync/check,
+  even when both are null. `apps/web/src/session-links.ts:49` serialises this
+  as the shell view. Host room/link changes (`apps/web/src/host.ts`) feed the
+  session; host.ts:650 treats waiting events as presentation only.
+  Rerun5 `secrecy.json.gz` has 16 waiting messages, two per phone, all exactly
+  `{kind:'rejoin-waiting',message:null,countdown:null}`, receivedAt
+  8228.053541–8876.705791 ms, host/phone round 1 memorise, public viewCount 2–3,
+  before any taps. P-07 joins each phone once in the lobby and never reloads,
+  disconnects or rejoins a phone anywhere in the script. `run.json` lists
+  Create → lobby joins → picker/start → R1 memorise/picks → privacy failure,
+  no reconnect step and no errors (its joins array is empty, not a connection
+  history). The supplied log contains only the privacy assertion failure.
+  This supports an unsolicited null waiting broadcast on room updates, not
+  a demonstrated actual transport drop or a non-null waiting overlay.
+  Evidence read from ../X-14/uat/evidence/P-07-full-match/rerun5-1122/;
+  supplied log /tmp/claude-502-rerun5-logs/P-07-full-match.log.
+- K-12-fullscreen (NFR-TEST): no slice change. Existing runner pre-flight at
+  tools/uat/runner.ts:43 checks web/signal ports before evidence preparation
+  or server launch. assertPortFree previously exposed raw EADDRINUSE without
+  listener identity. It now names port/address and includes lsof's listener
+  command/PID/user table, with a two-second lookup timeout and an explicit
+  unavailable-details fallback. No process is killed. The stale signal server
+  on 6841 remains an integrator cleanup issue.
+
+### Validation
+
+Sequential checks with VITEST_MAX_WORKERS=2 and
+PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false: core.test.ts 13/13 passed;
+`pnpm exec tsc -b` passed; ESLint on the three changed code files passed;
+design lint passed (738 files). Initial live-socket test hit sandbox EPERM;
+replaced it with a mocked EADDRINUSE/listener diagnostic test, which also
+checks immediate refusal after one bind attempt. An initial ESM spy setup was
+corrected to Vitest module spies. ESLint's unnecessary optional chain was
+removed. No git, DOM/browser tests, pnpm uat, app edits or new runtime evidence.
+
+### Close-out and Requests
+
+Integrator: review/fix the unsolicited waiting broadcast on updateRoom before
+claiming normal-match rejoin behaviour passes; the expanded privacy allow-list
+does not resolve that app fault. Stop the stale listener before rerunning K-12.
+Rerun P-07 (3 or 8 phones, cap 24 MiB) and K-12 with the existing evidence steps;
+runtime and visual acceptance remain unclaimed.
+
+
+## Round 31 — P-13 TV settings (2026-11-22)
+
+- P-13-steady-mode (PP-033, PP-011): rerun5 stalled on the obsolete
+  phone Rising button. Read the supplied log and inspected both host and
+  phone1 failure stills under ../X-14/uat/evidence/P-13-steady-mode/rerun5-1122/.
+  The TV shows Difficulty: Rising and Rounds: 5; the phone shows the remote.
+  This is a script migration fault under D-355, with no app fault identified
+  by this evidence.
+- Replaced the phone setting selectors with changeSetting, which focuses the
+  TV row and sends acknowledged Left/Right remote input. Assert the TV
+  Difficulty value equals Steady. Solo also sets and asserts Rounds: 7 via
+  the same helper, using only the single leader phone. Kept all subsequent
+  gameplay, timing, no-swap and best-score checks and screenshot names.
+- Sweep: searched all uat/slices for phone button selectors and semantic
+  clicks containing Rising, Steady, Easy, Mixed, 15 s, 20 s, 30 s, On and Off,
+  including multiline getByRole calls and data-field selectors. Only P-13
+  retained obsolete setting calls (Rising wait, Steady click and phone
+  difficulty assertion, plus solo's numeric 7 click). No other slices needed
+  changes; R-04 numeric calls already delegate to TV changeSetting and
+  C-11/X-12 already inspect TV rows.
+
+### Validation
+
+Sequential, with VITEST_MAX_WORKERS=2 and
+PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false: tsc -b passed; existing non-DOM
+TV helper unit tests passed (11/11); ESLint on P-13 passed; design lint passed
+(738 files). No tools/uat files changed. No git, browser/DOM tests or pnpm uat
+ran, and no new runtime evidence was produced.
+
+### Close-out and Requests
+
+Integrator: rerun P-13 with three phones (rerun5-1122) and one phone
+(rerun5-solo-1122), then inspect the unchanged setup stills, multiplayer
+round-three memorise/pick stills (PP-033/PP-011), and solo play/final best
+stills (PP-033). Runtime and visual acceptance remain unclaimed.

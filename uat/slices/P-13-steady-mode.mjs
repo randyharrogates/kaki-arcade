@@ -1,5 +1,5 @@
 import { resizeViewport } from '../../tools/uat/viewport.js';
-import { tvAction } from '../../tools/uat/tv-select.js';
+import { tvAction, changeSetting, settingRow } from '../../tools/uat/tv-select.js';
 // PP-033, PP-011: real leader setup and three rounds, using P-07's observation seam.
 import assert from 'node:assert/strict';
 /** @typedef {{phase:string,round:number,seconds:number,swap:unknown}} View */
@@ -32,15 +32,17 @@ export default async function steadyMode(h) {
   const leader = phones[0]; assert.ok(leader);
   /** @param {string} name */
   const click = name => tvAction(h, leader, name);
-  await h.step('Choose Steady on the leader phone and mirror it on TV', async () => {
+  await h.step('Choose Steady on the TV with the leader remote', async () => {
     await click('Pick a game'); await click('Next');
     await h.host.locator('[data-game="peek-poker"][data-focused="true"]').waitFor();
     await click('Select');
-    await leader.getByRole('button', { name: 'Rising', exact: true }).waitFor();
-    await click('Steady');
-    if (solo) await click('7');
-    await leader.locator('[data-field="difficulty"] button[aria-pressed="true"]').filter({ hasText: 'Steady' }).waitFor();
-    await h.host.locator('[data-field="difficulty"]').filter({ hasText: 'Steady' }).waitFor();
+    // D-355: settings live on TV; the phone moves focus and changes the row value.
+    await changeSetting(h, leader, 'Difficulty', 'Steady', ['Rising', 'Steady']);
+    if (solo) {
+      await changeSetting(h, leader, 'Rounds', '7', ['3', '5', '7']);
+      assert.equal(await settingRow(h, 'Rounds').locator('.setup-mirror-value > strong').innerText(), '7');
+    }
+    assert.equal(await settingRow(h, 'Difficulty').locator('.setup-mirror-value > strong').innerText(), 'Steady');
     await h.shot('setup-steady-phone', leader); await h.shot('setup-steady-tv', h.host);
     await click('Start');
     await h.host.locator('.pp-table[data-phase="memorise"]').waitFor();

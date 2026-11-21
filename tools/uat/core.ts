@@ -58,7 +58,11 @@ export function memoryGate(run: () => { status: number | null; stdout: string; s
 }
 export async function assertPortFree(port: number) {
   for (const host of ['127.0.0.1', '::1', 'localhost']) await new Promise<void>((resolve, reject) => {
-    const server = createServer(); server.once('error', reject);
+    const server = createServer(); server.once('error', (error: NodeJS.ErrnoException) => {
+      if (error.code !== 'EADDRINUSE') { reject(error); return; }
+      const owner = spawnSync('lsof', ['-nP', `-iTCP:${String(port)}`, '-sTCP:LISTEN'], { encoding: 'utf8', timeout: 2000 });
+      reject(new Error(`UAT pre-flight: port ${String(port)} is busy on ${host}. Stop its listener before rerunning.\n${(owner.stdout || '').trim() || 'Listener process unavailable (lsof returned no process details).'}`, { cause: error }));
+    });
     server.listen(port, host, () => { server.close(error => { if (error) reject(error); else resolve(); }); });
   });
 }
