@@ -66,8 +66,10 @@ function answer(state: State, id: string, pick: number, disabled: readonly numbe
   const players = state.players.slice();
   const cost = correct ? 0 : Math.min(50, player.score);
   const teamScores: [number, number] = [...state.teamScores];
-  if (!correct && state.teams && player.info.team !== undefined)
-    teamScores[player.info.team] = Math.max(0, teamScores[player.info.team] - 50);
+  if (!correct && state.teams && player.info.team !== undefined) {
+    const team = player.info.team as 0 | 1; // R-23 widens Rabakz to four teams
+    teamScores[team] = Math.max(0, teamScores[team] - 50);
+  }
   players[index] = { ...player, score: player.score - cost, gained: player.gained - cost, pick, streak: correct ? player.streak : 0,
     answers: [...player.answers, pick], privateRevision: player.privateRevision + 1 };
   return { ...state, players, teamScores,
