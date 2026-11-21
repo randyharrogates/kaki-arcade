@@ -12,6 +12,7 @@ export function buttonRouter(callbacks: ButtonCallbacks) {
     if (id !== null) {
       const held = [...pointers.values()].includes(id);
       pointers.set(pointer, id); if (!held) callbacks.onPress(id);
+      else if ((import.meta as ImportMeta & { env: { DEV: boolean } }).env.DEV) (Reflect.get(globalThis, '__kakiSoakPressReceipt') as ((receipt: Record<string, unknown>) => void) | undefined)?.({ at: performance.timeOrigin + performance.now(), stage: 'phone-drop', target: id, reason: 'target-already-held' });
     }
   };
   return { route, clear() { for (const pointer of [...pointers.keys()]) route(pointer, null); } };
@@ -35,9 +36,17 @@ export function bindControlEvents(node: ControlTarget, windowTarget: EventTarget
   const router = buttonRouter(options);
   const down = (raw: Event) => {
     const event = raw as PointerEvent;
-    if (event.button !== 0) return;
+    if ((import.meta as ImportMeta & { env: { DEV: boolean } }).env.DEV) (Reflect.get(globalThis, '__kakiSoakPressReceipt') as ((receipt: Record<string, unknown>) => void) | undefined)?.({ at: performance.timeOrigin + performance.now(), stage: 'phone-attempt', target: (event.target as Partial<Pick<HTMLElement, 'dataset'>> | null)?.dataset?.control ?? null });
+    if (event.button !== 0) {
+      if ((import.meta as ImportMeta & { env: { DEV: boolean } }).env.DEV) (Reflect.get(globalThis, '__kakiSoakPressReceipt') as ((receipt: Record<string, unknown>) => void) | undefined)?.({ at: performance.timeOrigin + performance.now(), stage: 'phone-drop', reason: 'non-primary-button' });
+      return;
+    }
     const id = options.hit(event);
-    if (!id && !options.slide) return;
+    if (!id && !options.slide) {
+      if ((import.meta as ImportMeta & { env: { DEV: boolean } }).env.DEV) (Reflect.get(globalThis, '__kakiSoakPressReceipt') as ((receipt: Record<string, unknown>) => void) | undefined)?.({ at: performance.timeOrigin + performance.now(), stage: 'phone-drop', reason: 'hit-rejected' });
+      return;
+    }
+    if ((import.meta as ImportMeta & { env: { DEV: boolean } }).env.DEV && active.get(event.pointerId) === id) (Reflect.get(globalThis, '__kakiSoakPressReceipt') as ((receipt: Record<string, unknown>) => void) | undefined)?.({ at: performance.timeOrigin + performance.now(), stage: 'phone-drop', target: id, reason: 'pointer-already-held' });
     event.preventDefault(); active.set(event.pointerId, id);
     node.setPointerCapture(event.pointerId); router.route(event.pointerId, id);
   };

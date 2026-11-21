@@ -1,7 +1,7 @@
 import { meta as wokMeta } from '../../games/tabao-rush/src/rules/meta.js';
 import { meta as aliMeta } from '../../games/peek-poker/src/rules/meta.js';
 import { meta as rabakzMeta } from '../../games/rabakz/src/meta.js';
-import { gameplayTargetRejection, phoneInputTimes, pairViewReceipt, needsTeamSetup, settleViewSends, continueSoak, parseHeapSnapshotSummary, constructorGrowth, retryGameplayChoice } from '../../tools/perf/soak.js';
+import { correlatePress, gameplayTargetRejection, phoneInputTimes, pairViewReceipt, needsTeamSetup, settleViewSends, continueSoak, parseHeapSnapshotSummary, constructorGrowth, retryGameplayChoice } from '../../tools/perf/soak.js';
 import { chooseLevel } from '../slices/T-17-one-level.mjs';
 /** @typedef {import('playwright').Page} Page */
 /** @typedef {{game:string,elapsedMs:number,main:string|null,phase:string|null,cookPickerHidden:boolean|null}} HostChange */
@@ -102,6 +102,12 @@ const scenario = {
         }, { capture: true });
         const history = /** @type {{layout:string|null, view:string|null, phase:string|null, at:number, privateAt:number, layoutAt:number}[]} */ ([]);
         Reflect.set(window, '__soakHistory', history);
+        Reflect.set(window, '__soakPressReceipts', []);
+        Reflect.set(window, '__kakiSoakPressReceipt', (/** @type {import('../../tools/perf/soak.ts').PressReceipt} */ receipt) => {
+          const raw = /** @type {unknown} */ (Reflect.get(window, '__soakPressReceipts'));
+          const records = /** @type {import('../../tools/perf/soak.ts').PressReceipt[]} */ (raw);
+          records.push(receipt); if (records.length > 256) records.shift();
+        });
         window.__kakiSoakReceipt = (kind, revision, at) => {
           history.push({ layout: kind === 'layout' ? String(revision) : null, view: kind === 'view' ? String(revision) : null,
             phase: 'playing', at, privateAt: at, layoutAt: at });
@@ -124,6 +130,12 @@ const scenario = {
     await bounded('install host DEV observer', () => h.host.evaluate(() => {
       const state = /** @type {State} */ ({ arm: null, sends: [], layouts: {}, views: {}, layoutTimes: {}, viewTimes: {}, completed: [], disconnected: false, offsetMs: 0 });
       Reflect.set(window, '__soak', state);
+      Reflect.set(window, '__soakPressReceipts', []);
+      Reflect.set(window, '__kakiSoakPressReceipt', (/** @type {import('../../tools/perf/soak.ts').PressReceipt} */ receipt) => {
+        const raw = /** @type {unknown} */ (Reflect.get(window, '__soakPressReceipts'));
+          const records = /** @type {import('../../tools/perf/soak.ts').PressReceipt[]} */ (raw);
+        records.push(receipt); if (records.length > 256) records.shift();
+      });
       const peers = window.__kakiPerfPeers;
       for (const peer of peers) peer.addEventListener('connectionstatechange', () => { if (['disconnected', 'failed', 'closed'].includes(peer.connectionState)) state.disconnected = true; });
       Reflect.set(window, '__kakiSoakTapReceipt', /** @param {{connectionId:string,seat:number,control:string,value?:string|number,reason:string,at:number}} receipt */ receipt => {
@@ -437,6 +449,8 @@ const scenario = {
         pressLog.push({ elapsedMs: performance.now() - started, step, phoneIndex: i + 1, control: `gameplay: ${detail.control}` });
         // Persist the attempt before sending: failures and missing observations must survive.
         const observation = { interrupted: true, uncertaintyMs: Math.max(2, clocks[`phone-${String(i + 1)}`]?.uncertaintyMs ?? NaN), hostPressedMs: /** @type {number|null} */ (null), hostReleasedMs: /** @type {number|null} */ (null), pressedMs: NaN, appliedMs: /** @type {number|null} */ (null), releasedMs: NaN, clearedMs: /** @type {number|null} */ (null) };
+        await phone.evaluate(() => { Reflect.set(window, '__soakPressReceipts', []); });
+        await h.host.evaluate(() => { Reflect.set(window, '__soakPressReceipts', []); });
         pending = observation;
         result.inputs[i]?.push(observation);
         const thumb = await h.thumbs(phone);
@@ -459,6 +473,17 @@ const scenario = {
         const times = await bounded('read phone timestamps', () => phone.evaluate(() => window.__soakTimes));
         const observed = await bounded('read host acknowledgement', () => h.host.evaluate(() => window.__soak.arm));
         Object.assign(observation, { interrupted: false, ...phoneInputTimes(times, offset), hostPressedMs: observed?.pressedMs ?? null, hostReleasedMs: observed?.releasedMs ?? null, ...(observed?.refusal ? { refusal: observed.refusal } : {}), appliedMs: observed?.appliedMs ?? null, clearedMs: observed?.clearedMs ?? null });
+        const rawPhoneTrace = await phone.evaluate(() => /** @type {unknown} */ (Reflect.get(window, '__soakPressReceipts')));
+        const phoneTrace = /** @type {import('../../tools/perf/soak.ts').PressReceipt[]} */ (rawPhoneTrace);
+        const rawHostTrace = await h.host.evaluate(() => /** @type {unknown} */ (Reflect.get(window, '__soakPressReceipts')));
+        const hostTrace = /** @type {import('../../tools/perf/soak.ts').PressReceipt[]} */ (rawHostTrace);
+        const rawLayout = /** @type {unknown} */ (Reflect.get(observation, 'pressLayout'));
+        const layout = /** @type {{revision?:number}|undefined} */ (rawLayout);
+        Object.assign(observation, { pressPath: correlatePress([
+          ...phoneTrace.map(r => ({ ...r, at: r.at + offset })), ...hostTrace.map(r => ({ ...r, at: r.at + (clocks.host?.offsetMs ?? 0) })),
+        ], { control: detail.control, target: detail.id, value: arm.value, revision: layout?.revision ?? -1,
+          seat: i + 1, start: observation.pressedMs - observation.uncertaintyMs, end: Infinity }, observation.appliedMs !== null) });
+
       } catch (error) {
         if (!targetProbe) throw error;
         if (await inPlay()) return true;
@@ -469,6 +494,9 @@ const scenario = {
           const observed = await h.host.evaluate(() => window.__soak.arm).catch(() => null);
           if (observed) Object.assign(pending, { appliedMs: observed.appliedMs, clearedMs: observed.clearedMs,
             ...(observed.refusal ? { refusal: observed.refusal } : {}) });
+          const phoneTrace = await phone.evaluate(() => /** @type {unknown} */ (Reflect.get(window, '__soakPressReceipts'))).catch(() => null);
+          const hostTrace = await h.host.evaluate(() => /** @type {unknown} */ (Reflect.get(window, '__soakPressReceipts'))).catch(() => null);
+          Object.assign(pending, { interruptedPressReceipts: { phone: phoneTrace, host: hostTrace, phoneOffsetMs: clocks[`phone-${String(i + 1)}`]?.offsetMs ?? null, hostOffsetMs: clocks.host?.offsetMs ?? null } });
         }
         await phone.evaluate(() => { Reflect.set(window, '__soakGameplay', false); });
         await targetHandle?.dispose();

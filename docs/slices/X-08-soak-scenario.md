@@ -837,3 +837,79 @@ Close-out: ready for independent review; no new browser acceptance claimed.
 Requests: integrator run the crash-free 30-minute soak, inspect complete-cycle
 heap series, and investigate the remaining answer:2 without treating it as a
 crash-interrupted observation.
+
+## Round 19 — phone-to-host press receipts (PERF-030, NFR-REL)
+
+Added optional DEV-only `__kakiSoakPressReceipt` observers at pointerdown,
+controller output, phone state/value rejection, peer send attempt/success/failure,
+and every `session-links.control()` early return. Send records retain the action
+(including wire rev and viewRev), actual reliable-channel readyState and
+bufferedAmount. Transport reasons distinguish wrong role, closed peer, channel
+not open, backpressure, validation rejection and a thrown send; exceptions retain
+their original behaviour. Host reasons distinguish no receiver, unknown player,
+disconnected player, invalid message, non-action message, missing layout, invalid
+data/value and supersession. A host-forward receipt marks successful exit from
+this bridge. Observers and receipt clocks are guarded by import.meta.env.DEV;
+package-local type assertions supply the DEV shape without dependencies or
+changes to shared contracts. Production retains the original channel-send path.
+
+The soak installs capped 256-record buffers on each phone and the host, clears
+those buffers immediately before each scripted press, calibrates both receipt
+clocks, and writes `inputs[phone][sample].pressPath` with matched receipts,
+`stoppedAt` and `failed`. Matching uses the press window, seat when known,
+control/value, target and layout revision. A specific transport drop takes
+precedence over the caller's generic send-failed receipt. No application plus
+phone-sent alone means transport-or-host-entry; host-forward without application
+means after-host-forward; no phone receipt means before-phone-handler. These are
+bounded locations, not claims that a network packet was delivered. Interrupted
+cleanup retains raw phone/host receipts and offsets for investigation. Existing
+application/refusal hooks still cover the session and game after forwarding.
+Disconnected-player and invalid-message drops are failures; no new drop is
+excused by correlation or removed from stuck-input assessment.
+
+Source audit, without a new run: options Target.onPress calls output('choose')
+immediately on pointerdown, via Part's current layout revision, then
+phone.controllerInput checks its state and calls peer.sendPhone. No
+acknowledgement-animation hold gates this path, and pointerup after a layout swap
+cannot cancel an already emitted choice. Selection ghosts are inert and set
+pointer-events:none.
+
+Product fault found, deliberately **not fixed**: Target's bindControlEvents
+feeds buttonRouter.route. If a previous pointer still owns the same target,
+route records a new pointer owner but suppresses callbacks.onPress while held
+is true. A second press on a plain, visible option can therefore produce no
+choose and no send. The same pointer ID re-entering without a release also
+returns at old === id. Plain/selected layout updates do not clear that router.
+Receipts now expose target-already-held / pointer-already-held. Normal stationary
+pointer movement is not labelled as a duplicate attempt. This source path is
+confirmed; its role in the historical loss is **not established**.
+
+Historical per-press report: phone 5, sample 177, Rabakz answer:2, revision 56
+remains lost and failing. Its exact stop is unknown because round 18 lacks these
+receipts. `uat/evidence/X-08-soak/round19/press-path-audit.json` records that
+limitation and the source audit; no historical run was rewritten and no runtime
+acceptance is claimed.
+
+The phone also reports menu-took-over if an option's choose reaches
+controllerInput after a menu transition. A non-DOM test covers that previously
+silent return. This is transition evidence, not proof about the historical
+press's phone state.
+
+Validation: seven targeted non-DOM files passed (279 distinct tests after the
+new cases). Targeted reruns followed diagnostic changes and corrected one test
+expectation: an absent channel reports bufferedAmount:null, not zero. Both
+requested type-checks passed on the final source. Changed-file ESLint passed
+with zero warnings after correcting type annotations and avoiding false duplicate
+receipts on stationary movement. Design lint passed (736 files). Checks ran
+individually with VITEST_MAX_WORKERS=2 and
+PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false. No git, DOM/browser tests, perf/UAT,
+network, installation or dependency changes.
+
+Close-out: implementation and source audit ready for independent review. The
+held-pointer product fault remains unfixed as requested. Historical phone 5
+answer:2 remains an unexplained failure, not an accepted refusal.
+Requests: integrator run the DEV soak on the quiet machine and inspect each
+unapplied sample's pressPath; retain interruptedPressReceipts on scenario errors.
+Use the exact drop reason when present; otherwise investigate the bounded gap
+reported by stoppedAt. Runtime evidence is required to assign the historical
+fault to a particular stage or confirm a new run passes.

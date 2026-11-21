@@ -194,3 +194,23 @@ it.each(['unchanged', 'disabled', 'absent', 'label', 'value', 'kind'] as const)(
   }
   links.stop();
 });
+
+it('PERF-030 records pre-validation control drops including unknown players', () => {
+  const receipts: Record<string, unknown>[] = [];
+  Reflect.set(globalThis, '__kakiSoakPressReceipt', (r: Record<string, unknown>) => receipts.push(r));
+  try {
+    const links = sessionLinks();
+    links.control('a', null);
+    links.transport.subscribe(() => undefined);
+    links.control('a', null);
+    const room = applyPhoneEvent(createRoom(), { deviceId: 'd', connectionId: 'a' }, { type: 'join', name: 'Fern', seatToken: '1'.repeat(32) }, 0).state;
+    links.setup(room, createInputBuffer<string>({ seqModulus: 65536, staleAfterSteps: 15, axisCount: 4 }));
+    links.control('a', null);
+    links.control('a', { v: 1, t: 'hello', name: 'Fern' });
+    links.control('a', { v: 1, t: 'action', rev: 0, viewRev: null, data: { control: 'answer', value: '2' } });
+    expect(receipts.map(r => r.reason)).toEqual(['no-receiver', 'player-not-found', 'invalid-message', 'not-action', 'no-layout']);
+    links.updateRoom({ ...room, players: room.players.map(p => ({ ...p, disconnectedAt: 1 })) });
+    links.control('a', null);
+    expect(receipts.at(-1)?.reason).toBe('player-disconnected');
+  } finally { Reflect.deleteProperty(globalThis, '__kakiSoakPressReceipt'); }
+});

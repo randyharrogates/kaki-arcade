@@ -648,3 +648,28 @@ it('PLAT-011 NFR-REL C-47 results menu presses after a phone reconnect carry no 
   expect(fresh.receive(action)).toMatchObject({ viewRev: null, data: { control: 'console-menu', key: 'Enter' } });
   f.phone.stop();
 });
+
+it('PERF-030 records a phone output rejected before sending while disconnected', () => {
+  const records: Record<string, unknown>[] = [];
+  Reflect.set(globalThis, '__kakiSoakPressReceipt', (r: Record<string, unknown>) => records.push(r));
+  const f = fixture();
+  try {
+    f.phone.controllerInput({ control: 'answer', value: '2', revision: 56, phase: 'choose' });
+    expect(records.map(r => r.stage)).toEqual(['phone-output', 'phone-drop']);
+    expect(records.at(-1)?.reason).toBe('disconnected'); expect(f.sent).toEqual([]);
+  } finally { f.phone.stop(); Reflect.deleteProperty(globalThis, '__kakiSoakPressReceipt'); }
+});
+
+it('PERF-030 records a gameplay choice reaching a phone after the menu takes over', () => {
+  const records: Record<string, unknown>[] = [];
+  Reflect.set(globalThis, '__kakiSoakPressReceipt', (r: Record<string, unknown>) => records.push(r));
+  const f = fixture();
+  try {
+    f.phone.join(CODE, 'Fern'); f.seat();
+    f.dial.onControl({ v: 1, t: 'room', phase: 'paused', players: 1, leader: true, team: null });
+    const before = f.sent.length;
+    f.phone.controllerInput({ control: 'answer', value: '2', revision: 56, phase: 'choose' });
+    expect(records.at(-1)).toMatchObject({ stage: 'phone-drop', reason: 'menu-took-over' });
+    expect(f.sent).toHaveLength(before);
+  } finally { f.phone.stop(); Reflect.deleteProperty(globalThis, '__kakiSoakPressReceipt'); }
+});

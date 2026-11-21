@@ -287,3 +287,30 @@ export function inputOutcomes(inputs: readonly (readonly InputObservation[])[]) 
 export async function retryGameplayChoice(attempt: () => Promise<boolean>, limit = 4): Promise<void> {
   for (let i = 0; i < limit; i++) if (!await attempt()) return;
 }
+
+/** PERF-030 / NFR-REL: raw DEV records retain each boundary without excusing drops. */
+export interface PressReceipt {
+  at: number; stage: string; reason?: string; target?: string | null;
+  seat?: number; connectionId?: string;
+  message?: { rev?: number; viewRev?: number | null; data?: { control?: string; value?: unknown } };
+  output?: { control: string; value: unknown; revision: number };
+  readyState?: string; bufferedAmount?: number | null;
+}
+export function correlatePress(receipts: readonly PressReceipt[], press: {
+  control: string; target: string; value: unknown; revision: number;
+  seat: number; start: number; end: number;
+}, applied: boolean) {
+  const matched = receipts.filter(r => {
+    if (r.at < press.start || r.at > press.end || (r.seat !== undefined && r.seat !== 0 && r.seat !== press.seat)) return false;
+    const data = r.message?.data ?? r.output;
+    if (data && (data.control !== press.control || data.value !== press.value)) return false;
+    const revision = r.message?.rev ?? r.output?.revision;
+    return (revision === undefined || revision === press.revision) && (!r.target || r.target === press.target);
+  }).sort((a, b) => a.at - b.at);
+  // Prefer the specific transport drop to the caller's generic send-failed record.
+  const drop = matched.find(r => r.stage.endsWith('-drop') && r.reason !== 'send-failed') ?? matched.find(r => r.stage.endsWith('-drop'));
+  const last = matched.at(-1);
+  return { receipts: matched, stoppedAt: applied ? 'applied' : drop ? `${drop.stage}:${drop.reason ?? 'unknown'}` :
+    last?.stage === 'phone-sent' ? 'transport-or-host-entry' : last?.stage === 'host-forward' ? 'after-host-forward' : last?.stage ?? 'before-phone-handler',
+    failed: !applied };
+}

@@ -548,3 +548,15 @@ describe('control and link checks', () => {
     await meter.inspect(pc); expect(meter.snapshot().path).toBe('direct');
   });
 });
+
+it('PERF-030 records actual channel state at a failed phone action send', () => {
+  const records: Record<string, unknown>[] = [];
+  Reflect.set(globalThis, '__kakiSoakPressReceipt', (r: Record<string, unknown>) => records.push(r));
+  const clock = new Clock(); const pc = new FakePC(clock);
+  const phone = createPeer({ ...peerOptions(clock, pc), role: 'phone' });
+  try {
+    expect(phone.sendPhone({ v, t: 'action', rev: 56, viewRev: 80, data: { control: 'answer', value: '2' } })).toBe(false);
+    expect(records.map(r => r.stage)).toEqual(['phone-send-attempt', 'phone-drop']);
+    expect(records.at(-1)).toMatchObject({ reason: 'channel-not-open', readyState: 'missing', bufferedAmount: null });
+  } finally { phone.close(); Reflect.deleteProperty(globalThis, '__kakiSoakPressReceipt'); }
+});

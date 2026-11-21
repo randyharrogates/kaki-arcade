@@ -264,10 +264,26 @@ export function createPeer(options: PeerOptions) {
       return true;
     },
     sendPhone(message: PhoneMessage): boolean {
-      if (options.role !== 'phone' || closed || control?.readyState !== 'open' || control.bufferedAmount > 16384) return false;
+      if ((import.meta as ImportMeta & { env: { DEV: boolean } }).env.DEV && message.t === 'action') (Reflect.get(globalThis, '__kakiSoakPressReceipt') as ((receipt: Record<string, unknown>) => void) | undefined)?.({ at: receiptEpoch(), stage: 'phone-send-attempt', message, readyState: control?.readyState ?? 'missing', bufferedAmount: control?.bufferedAmount ?? null });
+      if (options.role !== 'phone' || closed || control?.readyState !== 'open' || control.bufferedAmount > 16384) {
+        const reason = (import.meta as ImportMeta & { env: { DEV: boolean } }).env.DEV ? (options.role !== 'phone' ? 'wrong-role' : closed ? 'closed' : control?.readyState !== 'open' ? 'channel-not-open' : 'backpressure') : undefined;
+        if ((import.meta as ImportMeta & { env: { DEV: boolean } }).env.DEV && message.t === 'action') (Reflect.get(globalThis, '__kakiSoakPressReceipt') as ((receipt: Record<string, unknown>) => void) | undefined)?.({ at: receiptEpoch(), stage: 'phone-drop', reason, message, readyState: control?.readyState ?? 'missing', bufferedAmount: control?.bufferedAmount ?? null });
+        return false;
+      }
       const checked = validatePhoneMessage(message);
-      if (!checked.ok) return false;
-      control.send(encodePhoneMessage(checked.value)); return true;
+      if (!checked.ok) {
+        if ((import.meta as ImportMeta & { env: { DEV: boolean } }).env.DEV && message.t === 'action') (Reflect.get(globalThis, '__kakiSoakPressReceipt') as ((receipt: Record<string, unknown>) => void) | undefined)?.({ at: receiptEpoch(), stage: 'phone-drop', reason: 'invalid-message', message });
+        return false;
+      }
+      if ((import.meta as ImportMeta & { env: { DEV: boolean } }).env.DEV) {
+        try { control.send(encodePhoneMessage(checked.value)); }
+        catch (error) {
+          if (message.t === 'action') (Reflect.get(globalThis, '__kakiSoakPressReceipt') as ((receipt: Record<string, unknown>) => void) | undefined)?.({ at: receiptEpoch(), stage: 'phone-drop', reason: 'send-threw', message, readyState: control.readyState, bufferedAmount: control.bufferedAmount });
+          throw error;
+        }
+        if (message.t === 'action') (Reflect.get(globalThis, '__kakiSoakPressReceipt') as ((receipt: Record<string, unknown>) => void) | undefined)?.({ at: receiptEpoch(), stage: 'phone-sent', message, readyState: control.readyState, bufferedAmount: control.bufferedAmount });
+      } else control.send(encodePhoneMessage(checked.value));
+      return true;
     },
     /** Useful for deterministic adapters/tests; catches negotiation failures internally. */
     settled(): Promise<void> { return work; },
@@ -276,3 +292,9 @@ export function createPeer(options: PeerOptions) {
 export type Peer = ReturnType<typeof createPeer>;
 // Consumers construct protocol messages with the protocol version; no transport envelope.
 export const NETCODE_PROTOCOL_VERSION = v;
+
+/** DEV receipt clock is read only from guarded observer calls, never simulation time. */
+function receiptEpoch(): number {
+  const clock = Reflect.get(globalThis, 'performance') as { timeOrigin: number; now(): number };
+  return clock.timeOrigin + clock.now();
+}

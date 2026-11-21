@@ -297,6 +297,7 @@ export function createPhone(deps: PhoneDependencies, codeQuery: string | null, c
       peer?.sendPhone({ v: 1, t: 'action', rev: view.gameLayout?.revision ?? 0, viewRev: view.gameViewRevision ?? 0, data: { control: action === 'quit' ? 'console-quit' : view.phase === 'paused' ? 'console-resume' : 'console-pause' } });
     },
     controllerInput(output: LayoutOutput): void {
+      if (import.meta.env.DEV) (Reflect.get(globalThis, '__kakiSoakPressReceipt') as ((receipt: Record<string, unknown>) => void) | undefined)?.({ at: performance.timeOrigin + performance.now(), stage: 'phone-output', output });
       if (menuScreen(view)) {
         const key = menuKey(output, menuStickKey);
         if (output.control === 'console-menu-stick') {
@@ -307,6 +308,7 @@ export function createPhone(deps: PhoneDependencies, codeQuery: string | null, c
         // reconnected phone has a fresh channel with no game revision, and the host checks phase and leader itself.
         const viewRev = view.teamSetup?.revision ?? (view.phase === 'lobby' || view.phase === 'results' ? null : view.gameViewRevision ?? null);
         if (key) peer?.sendPhone({ v: 1, t: 'action', rev: view.gameLayout?.revision ?? 0, viewRev, data: { control: 'console-menu', key, ...(view.teamSetup ? { epoch: view.teamSetup.epoch ?? null, navigation: output.control === 'console-menu-pad', direct: output.control === 'console-menu-stick' } : {}) } });
+        if (import.meta.env.DEV && !key && output.phase === 'choose') (Reflect.get(globalThis, '__kakiSoakPressReceipt') as ((receipt: Record<string, unknown>) => void) | undefined)?.({ at: performance.timeOrigin + performance.now(), stage: 'phone-drop', output, reason: 'menu-took-over' });
         return;
       }
       if (output.phase === 'release' || (output.phase === 'change' && typeof output.value === 'object' && output.value.x === 0 && output.value.y === 0 && heldStick === output.control)) {
@@ -317,7 +319,10 @@ export function createPhone(deps: PhoneDependencies, codeQuery: string | null, c
         if (wasHeld) sendHeld();
         return;
       }
-      if (!view.connected || view.phase !== 'playing' || !view.layout || view.teamSetup || view.gameViewRevision === undefined) return;
+      if (!view.connected || view.phase !== 'playing' || !view.layout || view.teamSetup || view.gameViewRevision === undefined) {
+        if (import.meta.env.DEV) (Reflect.get(globalThis, '__kakiSoakPressReceipt') as ((receipt: Record<string, unknown>) => void) | undefined)?.({ at: performance.timeOrigin + performance.now(), stage: 'phone-drop', output, reason: !view.connected ? 'disconnected' : view.phase !== 'playing' ? 'not-playing' : !view.layout ? 'no-layout' : view.teamSetup ? 'team-setup' : 'no-view-revision' });
+        return;
+      }
       let control: Layout['controls'][number] | undefined;
       const controls = view.gameLayout?.controls;
       for (let i = 0; controls && i < controls.length; i++) { if (controls[i]?.id === output.control) { control = controls[i]; break; } }
@@ -335,8 +340,12 @@ export function createPhone(deps: PhoneDependencies, codeQuery: string | null, c
       } else {
         // Dpad is tap-only for now; a future game needing held directions must use the sampled path.
         const value = output.value;
-        if (typeof value !== 'string' && typeof value !== 'number') return;
-        peer?.sendPhone({ v: 1, t: 'action', rev: output.revision, viewRev: view.gameViewRevision, data: { control: output.control, value } });
+        if (typeof value !== 'string' && typeof value !== 'number') {
+          if (import.meta.env.DEV) (Reflect.get(globalThis, '__kakiSoakPressReceipt') as ((receipt: Record<string, unknown>) => void) | undefined)?.({ at: performance.timeOrigin + performance.now(), stage: 'phone-drop', output, reason: 'invalid-value' });
+          return;
+        }
+        const sent = peer?.sendPhone({ v: 1, t: 'action', rev: output.revision, viewRev: view.gameViewRevision, data: { control: output.control, value } });
+        if (import.meta.env.DEV && !sent) (Reflect.get(globalThis, '__kakiSoakPressReceipt') as ((receipt: Record<string, unknown>) => void) | undefined)?.({ at: performance.timeOrigin + performance.now(), stage: 'phone-drop', output, reason: peer ? 'send-failed' : 'no-peer' });
         return;
       }
       sendHeld();

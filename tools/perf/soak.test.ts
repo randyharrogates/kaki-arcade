@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { inputOutcomes, assessSoak, desynchronised, memoryGrowth, stuckInput, inputLatencyDiagnostics, inputLatencyMarkdown, phoneInputTimes, revisionReached, pairViewReceipt, viewTimingDiagnostics } from './soak.js';
+import { correlatePress, inputOutcomes, assessSoak, desynchronised, memoryGrowth, stuckInput, inputLatencyDiagnostics, inputLatencyMarkdown, phoneInputTimes, revisionReached, pairViewReceipt, viewTimingDiagnostics } from './soak.js';
 import { needsTeamSetup, inputObservationTimeout } from './soak.js';
 import { meta as aliMeta } from '../../games/peek-poker/src/rules/meta.js';
 import { meta as wokMeta } from '../../games/tabao-rush/src/rules/meta.js';
@@ -316,4 +316,21 @@ it('PERF-030 separates interrupted observation from lost and preserves host rece
   result.crashes.push('scenario crash');
   result.inputs[0]?.push({ ...sample, interrupted: true });
   expect(assessSoak(result).status).toBe('fail');
+});
+
+it('PERF-030 correlates every press boundary and keeps all explicit drops as failures', () => {
+  const press = { control: 'answer', target: 'answer:2', value: '2', revision: 56, seat: 5, start: 100, end: 200 };
+  const message = { rev: 56, viewRev: 80, data: { control: 'answer', value: '2' } };
+  const sent = { at: 110, stage: 'phone-sent', message, readyState: 'open', bufferedAmount: 0 };
+  expect(correlatePress([], press, false).stoppedAt).toBe('before-phone-handler');
+  expect(correlatePress([sent], press, false).stoppedAt).toBe('transport-or-host-entry');
+  for (const reason of ['player-disconnected', 'invalid-message', 'no-receiver', 'no-layout', 'superseded']) {
+    const result = correlatePress([sent, { at: 120, stage: 'host-drop', seat: 5, message, reason }], press, false);
+    expect(result.stoppedAt).toBe(`host-drop:${reason}`); expect(result.failed).toBe(true);
+  }
+  expect(correlatePress([{ at: 102, stage: 'phone-drop', target: 'answer:2', reason: 'target-already-held' }], press, false).stoppedAt).toBe('phone-drop:target-already-held');
+  expect(correlatePress([sent, { at: 120, stage: 'host-forward', seat: 5, message }], press, false).stoppedAt).toBe('after-host-forward');
+  expect(correlatePress([sent], press, true).failed).toBe(false);
+  expect(correlatePress([sent, { ...sent, at: 99 }, { ...sent, message: { ...message, rev: 55 } },
+    { ...sent, seat: 4 }, { ...sent, target: 'answer:1' }, { ...sent, message: { ...message, data: { control: 'answer', value: '1' } } }], press, false).receipts).toEqual([sent]);
 });

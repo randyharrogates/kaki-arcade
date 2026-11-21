@@ -103,3 +103,18 @@ describe('Controls event binding (CTRL-005, CTRL-006)', () => {
     expect(1 >= box.left && 1 < box.left + box.width).toBe(true);
   });
 });
+
+it('PERF-030 records a second attempt suppressed by an existing pointer owner', () => {
+  const records: Record<string, unknown>[] = [];
+  Reflect.set(globalThis, '__kakiSoakPressReceipt', (r: Record<string, unknown>) => records.push(r));
+  const node = new Target(); let presses = 0;
+  const dispose = bindControlEvents(node, new Target(), new Target(), { hit: () => 'answer:2', onPress() { presses++; }, onRelease() { /* No held game input in this choice probe. */ } });
+  try {
+    pointer(node, 'pointerdown', 1); pointer(node, 'pointermove', 1);
+    expect(records.some(r => r.stage === 'phone-drop')).toBe(false);
+    pointer(node, 'pointerdown', 2);
+    expect(presses).toBe(1);
+    expect(records.filter(r => r.stage === 'phone-attempt')).toHaveLength(2);
+    expect(records.at(-1)).toMatchObject({ stage: 'phone-drop', target: 'answer:2', reason: 'target-already-held' });
+  } finally { dispose(); Reflect.deleteProperty(globalThis, '__kakiSoakPressReceipt'); }
+});
