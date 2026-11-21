@@ -1,0 +1,16 @@
+--- /Users/randy/projects/personal/web-apps/kaki-arcade/packages/platform/src/game/option-metrics.ts	2026-11-18 19:24:40
++++ packages/platform/src/game/option-metrics.ts	2026-11-21 13:56:34
+@@ -29,3 +29,13 @@
+   }
+   return null;
+ }
++
++/** Preserve two columns where labels fit; narrow tall phones can use full-width rows. */
++export function optionColumns(options: readonly { readonly label: string; readonly face?: unknown }[], width: number, height: number, gap: number): number {
++  const columns = Math.min(2, options.length);
++  const rows = Math.ceil(options.length / Math.max(1,columns));
++  // Never choose two cells narrower than the shared in-play width floor.
++  if (columns > 1 && (width-gap)/columns < space[89]) return 1;
++  if (columns < 2 || options.every(o => optionLabelStep(o.label,(width-gap)/2,(height-(rows-1)*gap)/rows,Boolean(o.face)) !== null)) return columns;
++  return options.every(o => optionLabelStep(o.label,width,(height-(options.length-1)*gap)/options.length,Boolean(o.face)) !== null) ? 1 : columns;
++}

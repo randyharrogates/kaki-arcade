@@ -20,18 +20,21 @@ export function placeLayout(layout: Layout, area: Size, leader: boolean, optionW
     // Content pressure reduces gaps without changing the chosen margins.
     let result = preferred;
     for (const gap of [8,5] as const) {
-      if (optionLabelsFit(result)) break;
+      if (optionLabelsFit(result,viewport)) break;
       result = packLayout(layout,area,leader,optionWidths,result.margin,gap,viewport);
     }
     return result;
   }
   const compact = packLayout(layout, area, leader, optionWidths, space[8], space[8], viewport);
-  return compact.fits && optionLabelsFit(compact) ? compact : packLayout(layout, area, leader, optionWidths, space[8], space[5], viewport);
+  return compact.fits && optionLabelsFit(compact,viewport) ? compact : packLayout(layout, area, leader, optionWidths, space[8], space[5], viewport);
 }
-function optionLabelsFit(placement:Placement):boolean {
+function optionLabelsFit(placement:Placement,viewport:Size):boolean {
   return placement.parts.every(({ control:c,width,height }) => {
     if (c.kind !== 'options') return true;
-    const columns = optionColumns(c.options,width,height,placement.gap), rows = Math.ceil(c.options.length/Math.max(1,columns));
+    // Landscape grids exhaust the gap ladder before the renderer adapts columns.
+    // Portrait phones retain full-width rows for narrow answer labels.
+    const columns = viewport.width > viewport.height ? Math.min(2,c.options.length) : optionColumns(c.options,width,height,placement.gap);
+    const rows = Math.ceil(c.options.length/Math.max(1,columns));
     return c.options.every(o => optionLabelStep(o.label,(width-(columns-1)*placement.gap)/columns,(height-(rows-1)*placement.gap)/rows,Boolean(o.face),c.options.length === 1) !== null);
   });
 }

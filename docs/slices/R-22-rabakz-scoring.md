@@ -382,3 +382,32 @@ Validation (D-344; `VITEST_MAX_WORKERS=2`, `PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=f
 ### Requests
 
 Integrator: review D-364 implementation and paste the architecture sentence; assess the separate lone-option gap failure before merge. Shared trackers and architecture source remain for the integrator.
+
+
+## Round 13 — landscape option gap pressure (CTRL-002, RZ-003, RZ-005)
+
+### Close-out
+
+Restored the CTRL-002 landscape gap ladder without changing the test table or
+snapshots. The regression was the adaptive `optionColumns` call in
+`phone-placement.ts`'s `optionLabelsFit`: it accepted one-column labels at gap 13
+before the original two-column grid could request gap 8 or 5. At width 506 the
+13-gap cells are 233.5 px wide, below the 235 px compact label requirement;
+gap 8 gives 236 px. Landscape now checks that original grid for gap pressure,
+retaining margins; portrait still checks adaptive rows. The landscape-only 5 px
+private-strip candidate, 34 px compact strip, timer reservation and face floor are
+unchanged. They were not involved in this `placeLayout` fixture. All R-22 placement
+snapshots and Rabakz views tests pass unchanged; no R-22 case conflicts.
+
+Validation (D-344; `VITEST_MAX_WORKERS=2`,
+`PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false`): the five requested targeted files pass
+(86 tests); the shared non-DOM suite ran once (102 files pass; 1815 tests pass,
+1 skipped). `tsc -b tsconfig.build.json`, ESLint on the changed TypeScript file
+with `--max-warnings 0`, and design lint pass. Evidence and root-cause calculations:
+`uat/evidence/R-22-rabakz-scoring/round13/`. No DOM/browser tests, git commands or
+commits were run.
+
+### Requests
+
+Integrator: review the focused landscape overflow check. Deferred visual UAT and
+performance remain with the integrator; no snapshot update is required.
