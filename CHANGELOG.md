@@ -2,6 +2,9 @@
 
 Newest first. One entry per closed slice, naming the requirement IDs.
 
+## 2026-11-22 — C-51 controller fits
+- C-51: on a sideways phone the top bar stays one line, so the controls no longer get cut off when the bar shows a setting or "Paused" (CTRL-001, CTRL-002; D-394).
+
 ## 2026-11-22 — C-50 final hint
 - C-50: the TV's end-of-game hint now names the phone or the keyboard by whoever is driving the TV, instead of switching to keyboard copy for good (PLAT-022, PLAT-024; D-393).
 
