@@ -2183,3 +2183,11 @@ Cost per the board: 0 B new portrait transfer on the TV, since the portraits alr
    - Six cells stay below their round-3 counts: 2/810/8 (15 → 13), 3/809/4 (13 → 12), 5/808/4 (17 → 16), 5/809/4 (17 → 16), 6/808/4 (10 → 9) and 8/808/4 (7 → 6). All are still within round 1 − 1 and are carried to T-16.
    - D-363's "specific to this seed" is softened. The trace shows the kopi waiting behind the single counter on 2/809/8 and does not prove the cause is unique to that seed. Round 5's attempt 2 moved 2/810/8 from 13 to 17, so T-16 should treat single-counter contention as a general cause.
 
+
+**D-367 · 2026-11-21 · Claude, integrator** (DATA-002; amends D-364) — The R-22 review found two places where D-364's wording does not match the code.
+- **Where the fill runs.** No production path reads saved settings back today: the host snapshot keeps no selection. The fill runs in `prepareMatch`, which every Start goes through. There it receives either live leader settings, already filled and checked, or settings from a restarted round, already checked. So it changes nothing for those and protects any future saved-settings reader.
+- **Unknown keys.** `withSettingDefaults` drops keys the schema does not know, so an obsolete saved key passes instead of failing.
+- **Options:**
+  - (a) keep the fill in the Start funnel and record both points;
+  - (b) remove the fill and fix only the test fixture.
+- **Chosen:** (a). A future saved reader gets the same tolerance, and dropping obsolete keys is the right behaviour for saved data. Live leader input is still checked strictly before it reaches Start.
