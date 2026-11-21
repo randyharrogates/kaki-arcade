@@ -83,6 +83,7 @@ it('RZ-012 PLAT-025 Rabakz TV scoreboard and final results fit four teams with a
           const state = {...question, teams:true, teamScores:[300,200,100,0],
             players:question.players.map((p,i)=>({...p,streak:i===0?3:0,info:{...p.info,team:reveal?i%4:i<5?0:i-4,name:'Long player name '+(i+1)}}))};
           const view = rabakz.publicView({...state,phase:reveal?'reveal':'question'});
+          render(null,document.body);
           render(h(RabakzScreen,{view:reveal?{...view,winners:[view.players[0]],teamAwards:[150,0,0,0]}:view,width:1920,height:1080,reduced:true}),document.body);
         };
         window.drawRabakz(false);` : undefined }] });
