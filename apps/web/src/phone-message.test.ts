@@ -57,5 +57,5 @@ it('TR-055 RZ-012 gameplay retains Board 4 pills; menu actions retain bordered b
 it('PLAT-022 CTRL-005 portrait Results show the rotation prompt without remote targets', () => {
   const route = readFileSync(new URL('./phone-route.tsx', import.meta.url), 'utf8');
   expect(route).toContain("selectionRemote={consoleMenu ? view.phase !== 'results' : isSelectionRemote(view.gameLayout)}");
-  expect(route).toContain("area && (view.phase !== 'results' || area.viewport.width > area.viewport.height) && renderedLayout && <LayoutEngine");
+  expect(route).toContain("area && (view.phase !== 'results' || !portraitNow()) && renderedLayout && <LayoutEngine");
 });
