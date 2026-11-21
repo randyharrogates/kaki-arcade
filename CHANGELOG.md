@@ -2,6 +2,9 @@
 
 Newest first. One entry per closed slice, naming the requirement IDs.
 
+## 2026-11-21 — K-13 controller layout checks merged
+- The stick and four-button ring now shrinks its gap before its buttons (D-306): Wok Kaki's phone buttons are 108/110/121 px with 13/21/21 px gaps at 667/844/932 wide. Layouts too big for the phone are scaled and centred so nothing is cut off (D-384). "Not now" on the motion prompt is styled like its sibling. Controller UAT scripts follow the current decisions. (CTRL-002, CTRL-007)
+
 ## 2026-11-21 — C-44 TV settings focus merged
 - A press on the TV settings card during "Loading settings…" no longer lands on a different row once the settings arrive: the focus keeps its item if the leader moved, starts on the first setting otherwise, and resets when the card reopens after a round or a failed start. (PLAT-006, PLAT-020, PLAT-025)
 
