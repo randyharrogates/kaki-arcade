@@ -8,7 +8,7 @@ import '../../../packages/controller-kit/src/buttons.css';
 import '../../../packages/controller-kit/src/stick.css';
 import type { ComponentChildren } from 'preact';
 import { createPortal } from 'preact/compat';
-import { installPhoneFullscreen, installPhoneManifest } from './phone-fullscreen';
+import { installPhoneFullscreen } from './phone-fullscreen';
 import { pageWake, shellAfterWake } from './phone-wake';
 import type { LayoutOutput } from '@kaki/controller-kit';
 import { ControllerShell, LayoutEngine } from '@kaki/controller-kit';
@@ -32,9 +32,8 @@ export function PhonePage() {
   const [name, setName] = useState('');
   const lastView = useRef(view);
   useEffect(() => {
-    const removeManifest = installPhoneManifest(document);
     const stopFullscreen = installPhoneFullscreen(document, window, () => lastView.current.seat !== null, location.pathname);
-    return () => { stopFullscreen(); removeManifest(); };
+    return () => { stopFullscreen(); };
   }, []);
   const [page, setPage] = useState<HTMLElement | null>(null);
   const phone = useRef<ReturnType<typeof createPhone>>(null);
