@@ -472,11 +472,13 @@ it.each([60, 61])('DATA-005 %i back-to-back relay messages mint only allowed gra
     expect(grant).toHaveBeenCalledTimes(60);
     expect(messages(host).filter(message => message.t === 'error')).toHaveLength(count - 60);
 });
-it('NET-003 DATA-005 expired host upgrades spend no credential', async () => {
-    const h = await setup(); await h.host();
-    vi.setSystemTime(ABSOLUTE_MS + 1); await h.room.alarm();
+it.each(['absolute', 'idle'])('NET-003 DATA-005 %s deadline before alarm spends no credential', async deadline => {
+    const h = await setup(); if (deadline === 'absolute') await h.host();
+    vi.setSystemTime(deadline === 'absolute' ? ABSOLUTE_MS : IDLE_MS);
     const grant = vi.spyOn((h.room as unknown as { relay: { grant(): Promise<IceGrant> } }).relay, 'grant');
-    expect((await h.upgrade('host')).status).toBe(404);
+    expect((await h.room.fetch(new Request('https://room/rooms/BCDF2345/host', {
+        headers: { Upgrade: 'websocket', 'Sec-WebSocket-Protocol': `kaki.v1, kaki.host.${h.saved.hostToken}` },
+    }))).status).toBe(404);
     expect(grant).not.toHaveBeenCalled();
 });
 it('NET-003 unconfigured host, join and renewal have no outbound ICE servers', async () => {

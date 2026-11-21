@@ -7,7 +7,7 @@ import type { AdmissionEnv, AdmissionTicket } from './admission-object';
 import { encodeSignal, parseHostSubprotocols, PROTOCOL_VERSION, SIGNAL_PING_TEXT, SIGNAL_PONG_TEXT, SIGNAL_SUBPROTOCOL, } from '@kaki/protocol';
 import { generateToken } from './core/codes';
 import { BURST } from './core/bucket';
-import { handle, newRoom, MAX_UNIDENTIFIED, equalSecret, OPENING_MS } from './core/room';
+import { handle, newRoom, MAX_UNIDENTIFIED, equalSecret, OPENING_MS, ABSOLUTE_MS, IDLE_MS } from './core/room';
 import type { SignalErrorCode } from '@kaki/protocol';
 import type { Event, RoomState, SocketState } from './core/room';
 const random = (n: number): Uint8Array => crypto.getRandomValues(new Uint8Array(n));
@@ -59,7 +59,8 @@ export class RoomObject {
         const candidate = await this.load();
         const secret = parseHostSubprotocols((request.headers.get('Sec-WebSocket-Protocol') ?? '').split(',').map(value => value.trim()));
         const ice = request.headers.get('Upgrade')?.toLowerCase() === 'websocket' &&
-            new URL(request.url).pathname.endsWith('/host') && candidate && !candidate.expired && secret && equalSecret(secret, candidate.hostToken)
+            new URL(request.url).pathname.endsWith('/host') && candidate && !candidate.expired && Date.now() < candidate.createdAt + ABSOLUTE_MS &&
+            (candidate.emptyAt === null || Date.now() < candidate.emptyAt + IDLE_MS) && secret && equalSecret(secret, candidate.hostToken)
             ? await this.relay.grant() : undefined;
         return this.critical(async () => {
             const url = new URL(request.url);

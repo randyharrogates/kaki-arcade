@@ -153,7 +153,7 @@ file needs no change. No per-room grant reuse is built, as ruled in D-372 (findi
 | 10 — expired upgrade | `apps/signal/src/room-object.ts:62`: require !candidate.expired before grant | `apps/signal/src/room-object.test.ts:475`: expired authenticated host upgrade returns 404 with no grant |
 | 11 — slice accuracy | This note corrects round-4 commit/evidence and records resume | No git command; commit/merge IDs supplied by brief/review |
 
-### Recommended protocol comment text (finding 6; integrator to apply)
+### Round-5 protocol comment recommendation (applied in b725e383; round-6 correction below)
 
 Replace the `off` bullet in `packages/protocol/src/signal.ts` with:
 
@@ -170,7 +170,7 @@ Replace the `IceGrant.ttlS` comment with:
    * for unconfigured local mode (empty servers); legacy withheld zero retries at 60 s. */
 ```
 
-### Recommended ARCHITECTURE Relay text (finding 7; integrator to apply)
+### Round-5 ARCHITECTURE recommendation (applied in b725e383; round-6 correction below)
 
 Replace the Relay bullet with:
 
@@ -200,7 +200,7 @@ Suggested integrator log line: “C-02 review 5: document relay lifetimes, first
 per-room metering and its load limit, issuance cut-off, environment settings, offline local
 mode, one in-flight grant per socket and the join credential budget (D-119/D-121/D-372).”
 
-### Real-service checks for Randy (review 5; do not block merge)
+### Real-service checks for Randy (reviews 5/6; do not block merge)
 
 1. `generate-ice-servers` with key ID, bearer token and TTL: verify `iceServers` array,
    STUN and port-53 TURN URLs, and whether browsers should filter port-53 URLs.
@@ -211,6 +211,9 @@ mode, one in-flight grant per socket and the join credential budget (D-119/D-121
 4. Test whether host-side relay alone connects a phone when UDP is blocked.
 5. Measure real browsers' time to `connectionState === 'failed'` when no pair succeeds.
 6. Confirm current pricing: the review's 1,000 GB free then US$0.05/GB remains unverified here.
+7. Measure first-grant latency: up to 2 s for the initial usage reading plus 2.5 s for
+   the provider exceeds the phone's 3 s refresh timeout; a refresh during that first
+   reading can therefore proceed STUN-only.
 
 Integrator also owns findings 6/7, the shared trackers and the X-release help-page re-check
 for finding 9. Real-device/UAT advice screenshots and independent review remain outstanding;
@@ -237,5 +240,56 @@ ports to 5100/5101/5102.
   expected, 30 ICE replies versus 60. Implementation restored before all final checks.
   Its local diagnostic log is `/tmp/C-02-round5-bucket-mutant.log`, not repository/UAT evidence.
 
-No round-5 commit was attempted, per the brief. Independent review, integration of the
-recommended documentation and the real-service/UAT checks above remain the close-out requests.
+Round 5 was committed by the integrator as `fd5f1a56`, with documentation in `b725e383`.
+Independent review and the real-service/UAT checks above remain the close-out requests.
+
+
+## Round 6 — NET-003, NET-004 (D-250, D-267, D-372)
+
+- M1: `apps/web/src/phone.ts:207` requires an ended attempt before mapping a limited
+  grant to advice. The dial wrapper (`:224`, `:231`) suppresses arming while the host
+  is absent and re-arms from the last grant when it returns. Host absence cancels the
+  shell connecting timer. A seated phone keeps Host disconnected; a never-seated phone
+  keeps Joining the room… during the absence. Control-open prevents later arming.
+  `apps/web/src/phone-relay.test.ts:61` reuses review 6's probe setup with the real driver
+  and transport: seated/never-seated × joined-absent/presence-event, absence beyond 15 s,
+  host return, then failed-attempt advice. The two existing attempt-end cases remain.
+- S1: `apps/web/src/phone.ts:138` retains shown relay advice through automatic retry
+  states and non-relay errors. Non-limited grants, seat, begin and terminal transitions
+  release it. `apps/web/src/phone.test.ts:231` retains grant/seat/begin reset coverage;
+  `:574` covers socket-closed and negotiation-failed retry retention. Timeout tests now
+  use a host-present deadline and the live retry rather than callbacks on a stopped dial.
+- S2: `apps/signal/src/room-object.ts:62` checks absolute and idle deadlines before
+  credential work. `apps/signal/src/room-object.test.ts:475` checks both at equality
+  without calling alarm first, requiring 404 and zero credential requests.
+
+### Exact integrator replacements
+
+Replace the ARCHITECTURE Relay **Phones** bullet with:
+
+> - **Phones.** When an attempt ends with a limited grant, the host was present and control never opened, the phone shows D-250's same-Wi-Fi advice with Try again, whether or not it was seated before. Host absence keeps Host disconnected for a seated phone and Joining the room… for a never-seated phone; host return re-arms from the attempt's last grant. Once shown, advice stays through automatic retries and non-relay errors; a non-limited grant, a seat, begin (Try again or a new join), or a terminal state clears it (D-267).
+
+Replace the `IceGrant.ttlS` comment with:
+
+```ts
+  /** Grant lifetime in seconds; clients refresh 30 s before expiry. TURN grants default to
+   * 3600 s, STUN-only fallbacks use 30 s and withheld grants (`limit-reached`) 60 s. Zero means
+   * no expiry: unconfigured local mode or the empty POST /rooms creation reply (ignored by
+   * pairing clients); credentials are issued on the authenticated host WebSocket upgrade. */
+```
+
+### Round-6 checks and Close-out
+
+All commands ran one at a time with `VITEST_MAX_WORKERS=2` and
+`PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false`.
+
+- `phone-relay.test.ts`: 6 passed; `phone.test.ts`: 115 passed;
+  `room-object.test.ts`: 47 passed. Earlier targeted failures were corrected before passing.
+- `tsc -b tsconfig.build.json`: passed.
+- ESLint on the five changed TypeScript files: passed after removing an unnecessary optional chain.
+- Design lint: passed, 713 files scanned.
+
+No combined suite, git, commit, install, network, DOM/browser test, tracker, contract,
+ARCHITECTURE or lockfile edit. No UAT evidence was produced. Requests: integrator applies
+these two exact doc replacements, reviews the changes and handles real-service checks 1–7
+and advice screenshots. NET-003/NET-004 remain in progress pending integration/UAT.

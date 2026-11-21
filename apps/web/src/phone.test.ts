@@ -228,14 +228,12 @@ it('NET-004 joined alone never sets limited advice during another connecting tra
   f.clock.advance(1000); expect(f.view.state).not.toBe('could-not-connect'); f.phone.stop();
 });
 
-it.each(['grant', 'failure', 'seat', 'begin', 'joined', 'error'])('NET-004 clears stale advice on %s', action => {
+it.each(['grant', 'seat', 'begin', 'joined'])('NET-004 clears stale advice on %s', action => {
   const f = fixture(); f.phone.join(CODE, 'Fern');
   f.feedback.unreachable('relay-limit-reached');
   expect(f.view.state).toBe('could-not-connect');
   if (action === 'joined') f.dial.onJoined({ v: 1, t: 'joined', peer: 'p', roomToken: SECRET, hostPresent: true, ice: { servers: [], ttlS: 60, relay: 'available' } });
-  if (action === 'error') f.dial.onError('negotiation-failed');
   if (action === 'grant') f.feedback.grant?.(false);
-  if (action === 'failure') f.feedback.unreachable('negotiation-failed');
   if (action === 'seat') f.seat();
   if (action === 'begin') { f.phone.edit(); f.phone.join(CODE, 'Fern'); }
   f.dial.onState('closed'); f.clock.advance(1000);
@@ -319,13 +317,12 @@ it('PLAT-023 paused controls cannot send game inputs and only the leader can res
 describe('REL-006 connecting timeout', () => {
   it('keeps connecting at 14.9 s, offers retry at 15 s and closes the old attempt', () => {
     const f = fixture(); f.phone.join(CODE, 'Fern');
-    f.dial.onHost(false);
     f.clock.advance(14900); expect(f.view.state).toBe('connecting');
     f.clock.advance(100); expect(f.view.state).toBe('could-not-connect');
     expect(`${f.view.title} ${f.view.detail}`).toBe('This phone could not connect to the big screen. Connect it to the same Wi-Fi as the big screen and scan again.');
     expect(f.view.action).toBe('Try again');
     const old = f.dial; const closes = f.closes;
-    f.phone.retry(); expect(f.closes).toBe(closes + 1);
+    f.phone.retry(); expect(f.closes).toBe(closes);
     expect(f.closes).toBeGreaterThan(0); expect(f.times).toHaveLength(2);
     expect(f.dial).not.toBe(old); expect(f.dial.code).toBe(CODE);
     expect(f.view.state).toBe('connecting');
@@ -352,7 +349,7 @@ describe('REL-006 connecting timeout', () => {
   });
   it('keeps the timeout visible across signalling presence changes until seated', () => {
     const f = fixture(); f.phone.join(CODE, 'Fern');
-    f.dial.onHost(false); f.clock.advance(15000);
+    f.clock.advance(15000); f.clock.advance(1000);
     f.dial.onHost(true); expect(f.view.state).toBe('could-not-connect');
     f.dial.onHost(false); expect(f.view.state).toBe('could-not-connect');
     f.seat(); expect(f.view.state).toBe('lobby'); f.phone.stop();
@@ -572,4 +569,12 @@ it('CTRL-001 menu stick clears its latch on a sub-threshold axis crossing', () =
   expect(f.sent.at(-1)).toMatchObject({ data: { control: 'console-menu', key: 'ArrowRight' } });
   expect(f.sampled).not.toHaveBeenCalled();
   f.phone.stop();
+});
+
+it.each(['socket-closed', 'negotiation-failed'])('NET-004 advice stays through automatic %s retries', reason => {
+  const f = fixture(); f.phone.join(CODE, 'Fern');
+  f.feedback.unreachable('relay-limit-reached');
+  f.dial.onError(reason); f.clock.advance(1000);
+  f.feedback.unreachable(reason); f.dial.onState('closed'); f.clock.advance(2000);
+  expect(f.view.state).toBe('could-not-connect'); f.phone.stop();
 });

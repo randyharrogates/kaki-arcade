@@ -108,6 +108,7 @@ export function createPhone(deps: PhoneDependencies, codeQuery: string | null, c
   let unavailable = false;
   let relayLimited = false;
   let relayAdviceShown = false;
+  let relayAttemptEnded = false;
   let naming = false;
   let peer: { sendPhone(message: PhoneMessage): boolean; inputSender?: { change(buttons: number, analog: AnalogInput): void } | null } | undefined;
   const heldControls = new Map<string, number>();
@@ -134,7 +135,8 @@ export function createPhone(deps: PhoneDependencies, codeQuery: string | null, c
   function publish(state: PhoneState, input: Partial<PhoneView> = {}): void {
     if (stopped) return;
     // Signalling retries must not hide the advice; a host seat still proceeds normally.
-    if (state === 'connecting' && view.state === 'could-not-connect' && (!relayAdviceShown || relayLimited)) state = 'could-not-connect';
+    if (view.state === 'could-not-connect' && (state === 'connecting' || (relayAdviceShown && ['host-disconnected', 'hold-over', 'unreachable'].includes(state)))) state = 'could-not-connect';
+    if (!['could-not-connect', 'connecting', 'host-disconnected', 'hold-over', 'unreachable'].includes(state)) relayAdviceShown = false;
     if (state !== 'connecting') cancelConnecting();
     else if (connectingTimer === undefined) connectingTimer = deps.clock.schedule(() => {
       connectingTimer = undefined;
@@ -161,7 +163,7 @@ export function createPhone(deps: PhoneDependencies, codeQuery: string | null, c
     else if (message.t === 'view' && roomPlayers(message.view)) { view = { ...view, players: roomPlayers(message.view) ?? [], roomLeaderName: message.view && typeof message.view === 'object' && !Array.isArray(message.view) && typeof message.view.leaderName === 'string' ? message.view.leaderName : undefined }; changed(view); }
     else if (message.t === 'seat') {
       view = { ...view, rejoinSeats: undefined };
-      naming = false; everSeated = true; failures = 0; allowedAt = 0; unavailable = false; relayLimited = false;
+      naming = false; everSeated = true; failures = 0; allowedAt = 0; unavailable = false; relayLimited = false; relayAdviceShown = false;
       const notice = message.nameReplaced ? 'Your name was changed by the room.' : !message.resumed && message.name !== requestedName ? 'Name taken. The room added a number to your name.' : '';
       publish(message.nameReplaced ? 'name-replaced' : notice ? 'name-taken' : 'lobby', { seat: message.seat, colour: `var(--ka-seat-${String(message.colour + 1)})`, name: message.name, notice });
     } else if (message.t === 'view') {
@@ -190,7 +192,7 @@ export function createPhone(deps: PhoneDependencies, codeQuery: string | null, c
   function begin(code: string, name: string | null, restoring: boolean): void {
     cancelConnecting();
     generation++; driver?.stop(); naming = false; neutral(); peer = undefined; const current = generation;
-    requestedName = name ?? ''; unavailable = false; relayLimited = false;
+    requestedName = name ?? ''; unavailable = false; relayLimited = false; relayAdviceShown = false;
     // A deliberate retry starts a new 15-second window, unlike automatic retries.
     view = { ...view, state: 'entry' };
     publish('connecting', { code, ...(restoring ? {} : { phase: 'lobby', name: name ?? '', seat: null, colour: '', leader: false, notice: '' }) });
@@ -202,28 +204,60 @@ export function createPhone(deps: PhoneDependencies, codeQuery: string | null, c
         if (state === 'back-in-seat') { if (view.seat !== null) publish('lobby'); return; } // Seat message supplies the public identity.
         // No host has answered a fresh join yet: keep its connecting window running.
         // A phone that never had a seat has no hold to end: keep (or show) the advice instead (D-267).
-        const mapped = relayLimited && ['connecting', 'host-disconnected', 'hold-over'].includes(state) ? 'could-not-connect' : state === 'hold-over' && !everSeated ? 'could-not-connect' : state === 'host-disconnected' && !everSeated ? 'connecting' : state === 'connecting' && unavailable ? 'unreachable' : state === 'connecting' && everSeated ? 'host-disconnected' : state === 'room-gone' && !everSeated ? 'room-not-found' : state;
+        const mapped = relayLimited && relayAttemptEnded && ['connecting', 'host-disconnected', 'hold-over'].includes(state) ? 'could-not-connect' : state === 'hold-over' && !everSeated ? 'could-not-connect' : state === 'host-disconnected' && !everSeated ? 'connecting' : state === 'connecting' && unavailable ? 'unreachable' : state === 'connecting' && everSeated ? 'host-disconnected' : state === 'room-gone' && !everSeated ? 'room-not-found' : state;
         publish(mapped, state === 'left' ? { seat: null, colour: '', leader: false } : {});
       }, message: input => { if (current === generation) message(input); },
       dial(options) {
+        relayAttemptEnded = false;
         let controlOpened = false;
+        let hostPresent = true;
+        let lastGrantLimited = false;
         let cancelled = false; let link: { stop(): void } | undefined; let timer: unknown;
+        function clearRelayAdvice(): void {
+          relayLimited = false; relayAdviceShown = false;
+          // Release the sticky view so the next driver transition can publish normally.
+          if (view.state === 'could-not-connect') view = { ...view, state: 'connecting' };
+        }
         const start = (): void => {
           if (cancelled || current !== generation) return;
-          link = deps.dial({ ...options, onJoined(joined) { if (joined.ice.relay !== 'limit-reached') relayLimited = false; options.onJoined(joined); }, onError(reason) { if (reason !== 'relay-limit-reached') relayLimited = false; options.onError(reason); }, onState(state) { if (state === 'control-open') { controlOpened = true; relayLimited = false; } options.onState(state); }, onPeer(next) { peer = next; neutral(); options.onPeer(next); } }, {
+          link = deps.dial({ ...options,
+            onJoined(joined) {
+              hostPresent = joined.hostPresent;
+              relayLimited = lastGrantLimited && hostPresent && !controlOpened;
+              if (joined.ice.relay !== 'limit-reached') clearRelayAdvice();
+              options.onJoined(joined);
+              if (!hostPresent) cancelConnecting();
+            },
+            onHost(present) {
+              hostPresent = present;
+              relayLimited = lastGrantLimited && present && !controlOpened;
+              options.onHost(present);
+              if (!present) cancelConnecting();
+            },
+            onState(state) {
+              if (state === 'control-open') { controlOpened = true; relayLimited = false; }
+              options.onState(state);
+            },
+            onPeer(next) { peer = next; neutral(); options.onPeer(next); },
+          }, {
             unreachable(reason) {
               if (cancelled || current !== generation) return;
-              unavailable = true; relayLimited = reason === 'relay-limit-reached';
+              unavailable = true; if (reason === 'relay-limit-reached') relayLimited = true;
               allowedAt = Math.max(allowedAt, deps.clock.now() + Math.min(30000, 1000 * 2 ** Math.min(failures++, 5)));
               publish(reason === 'relay-limit-reached' ? 'could-not-connect' : 'unreachable');
             },
-            grant(limited) { if (current === generation && !cancelled) relayLimited = limited && !controlOpened; },
+            grant(limited) {
+              if (current !== generation || cancelled) return;
+              lastGrantLimited = limited;
+              relayLimited = limited && hostPresent && !controlOpened;
+              if (!limited) clearRelayAdvice();
+            },
             retryAfter(ms) { if (cancelled || current !== generation) return; if (Number.isFinite(ms) && ms > 0) allowedAt = Math.max(allowedAt, deps.clock.now() + Math.min(30000, ms)); },
           });
         };
         const wait = allowedAt - deps.clock.now();
         if (wait > 0) { publish(relayLimited ? 'could-not-connect' : 'unreachable'); timer = deps.clock.schedule(start, wait); } else start();
-        return { stop() { cancelled = true; deps.clock.cancel(timer); link?.stop(); } };
+        return { stop() { relayAttemptEnded = true; cancelled = true; deps.clock.cancel(timer); link?.stop(); } };
       },
     });
     if (current === generation) driver = created; else created.stop();
