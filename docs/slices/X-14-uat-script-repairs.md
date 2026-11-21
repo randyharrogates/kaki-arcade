@@ -1,4 +1,4 @@
-# X-14 — UAT script repairs, rounds 1–7
+# X-14 — UAT script repairs, rounds 1–8
 
 Requirements: PLAT-001, PLAT-020/022/023/024/025, CTRL-009, RZ-012/032,
 TR-040/041/064 and the existing assertions in each repaired slice.
@@ -259,3 +259,58 @@ helpers, harness, core, thumb, walk, viewport, TV selection and rerun tests;
 Initial test-double/lint errors were corrected before these final results.
 Validation record: `uat/evidence/X-14-uat-script-repairs/round-7/validation.txt`.
 No git commands, browser/DOM tests or UAT ran. No commit was made, as requested.
+
+## Round 8 — rerun 4 triage (2026-11-22)
+
+Scope: NFR-TEST, CTRL-009, PLAT-024/025, TR-064 and PERF-023 script
+assertions only. Worktree X-14b; no git, app edits, browser/DOM tests or UAT runs.
+The requesting integrator must run and visually review the repaired scripts.
+
+| Slice | Cause → fix / finding |
+|---|---|
+| Rerun tooling | Earlier chain's allowances were missing from most invocation contracts. Restored X-11 64 MiB / 25 min, X-13 128 MiB / 50 min / frames, T-07 48 MiB and P-07 24 MiB; other entries get 32 MiB / 20 min. Generic slices receive the same defaults. Searched all slice scripts for their own max-mb/timeout-min declarations; none declares larger allowances beyond X-11/X-13. P-07's explicit upper cap remains 24 MiB. Rerun honours supplied port variables, defaulting to 6850/6851/6852 here. |
+| C-24, R-07, X-11 step 04 | Sound unlock does **not** consume J: host-sound.ts `start` is a capture observer which calls ensure/resume/update without preventDefault or propagation cancellation. host-route.tsx's capture selectionKey only handles team-screen navigation keys; host-keyboard.ts's bubble handler accepts KeyJ during lobby and invokes joinLocal through host-route.tsx. SoundHint only substitutes hint text. Added shared joinKeyboard: lobby count mounted, bringToFront, window focus/blur active control, two animation frames for passive lobby effects, one J, then require 1 of 8 players before Enter. No repeated J or extra unlock key hides a failed first press. Focus/handler mounting is the remaining script hypothesis; browser confirmation is pending. |
+| X-11 step 03 | Both marker inputs were released after 100 ms before waiting for host acknowledgement. Hold both through simultaneousMoves' h.until predicate, releasing in finally. The shared wait advances a tracked paused host clock and checks post-state first. The rerun log actually reports simulated 0 ms here, so its generic “paused TV clock” message alone does not establish that the clock was paused. |
+| X-11 step 04 | Wok Kaki's expanded screen has no settings rows in the failure image. picker-route.tsx only mounts GameSetupMirror when hasSettings is true. Use shared waitSettingsSettled, including the legitimate no-row post-state; retain the keyboard Enter/Esc hint assertions. A count of Loading settings text was also unsuitable for hidden text. |
+| X-11 step 04b | Round 7's fix **is present**: presentation/team.tsx already calls render(h(TeamSetup, props)), not TeamSetup(props). Its raw /@fs Preact package import can bypass the optimised runtime used by hooks. Build the presentation as one standalone Vite IIFE with its emitted CSS and inject it after navigating, so renderer/component/hooks resolve together, following the existing host-keyboard DOM fixture's bundling approach. Non-browser unit test builds the actual fixture. This runtime diagnosis is an inference pending integrator rerun. |
+| T-17 | game.ts initialiseRound creates unready picks for humans even in solo; cook-picker.ts advances as soon as everyoneReady is true and opens tutorialKitchen on the first round. There is no unconditional solo auto-ready. Thus the observed tutorial means the pick already completed before readyPhones' stale Circle wait (level Choose also uses Circle). Wait for selection Circle **or** tutorial/gameplay controls; retain readiness assertions while selection is active. Dismiss optional motion through prepareController, including before Skip tutorial. |
+| C-25 | browser.ts times the whole prepareDetail await. Cached auto awaits idleCadence (probeIdleCadence samples 30 idle intervals plus warm-up) before checking cached refresh rate. This is idle sampling, not benchmark scene work. Explicit full/no-scene return without the cadence probe. Full cached paths do not fetch benchmark assets or construct/sample a scene; only uncached measurement loads full benchmark assets, and a lower verdict loads half assets. Removed the unrelated <100 ms elapsed-time assertion while retaining zero scene runs, no assets/atlas and full detail. Also updated the stale v2 storage key to the app's current v3 key so cache clearing/measurement reads address the real record. Exact timings now persist before assertions to detail.json, detail-timings.md and harness notes. |
+
+### Evidence inspected
+
+Read rerun4 logs and opened these external X-14 rerun4-1122 images:
+C-24 `06-host-failure.png` (unlocked lobby, zero seats), T-17
+`02-phone1-failure.png` (tutorial step 1 and motion prompt), X-11
+`23-host-failure.png` (team marker state), `33-host-failure.png` (expanded
+Wok Kaki, no setup rows), `96-host-failure.png` (fresh lobby, sound hint,
+zero seats), C-25 `07-host-failure.png` (console transition after start).
+No new visual pass is claimed.
+
+C-25 measured value from rerun 4: **at least 100 ms; exact number unavailable**.
+The log/run.json retains only the failed comparison, REPORT.md contains room/join
+timings rather than preparation timing, and detail.json was written only after all
+scenarios succeeded, so it does not exist. No number has been inferred from those
+unrelated timings. The next authorised browser run will retain the exact measurement.
+
+### Close-out and Requests
+
+Targeted non-browser tests: 8 passing across rerun, keyboard and presentation tests.
+Root `pnpm exec tsc -b` passed. The common brief’s additional
+`pnpm exec tsc -b tsconfig.build.json` failed in untouched app/game files:
+`games/tabao-rush/host/text.ts:88,93`, `apps/web/src/host.ts:95`,
+`apps/web/src/game-setup.test.ts:327`,
+`games/tabao-rush/host/screen.test.ts:456`, and
+`games/tabao-rush/host/station-art.test.ts:20,25,28,55`. These remain outside
+this script lane. Changed-file ESLint passed; design lint passed (734 files). Dry-run invocations are saved at
+`uat/evidence/X-14-uat-script-repairs/round8/rerun-dry-run.jsonl`.
+No app fault is established by these code paths; no app workaround was added.
+The previously reported tutorial art gap remains outside this lane (T-24).
+
+Integrator: rerun C-24, R-07, X-11, T-17 and C-25 on the supplied ports and inspect
+all resulting stills/strips. In particular confirm first-press J joins, 04b renders
+without hook errors, both concurrent marker moves land, and retain C-25's new exact
+timing report. Existing screenshot names/order and requirement assertions are retained.
+Phone contracts among changed scripts: X-11 and T-17 require eight, C-25 requires
+one; C-24 and R-07 do not assert an exact phone count. Expected run ceilings remain
+25 min for X-11 and 20 min for the other repaired slices; these are allowances,
+not newly measured runtimes. No commit was made, as instructed.

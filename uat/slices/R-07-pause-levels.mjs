@@ -1,10 +1,11 @@
+import { joinKeyboard } from '../../tools/uat/keyboard.js';
 import { resizeViewport } from '../../tools/uat/viewport.js';
 import assert from 'node:assert/strict';
 /** RZ-033 / D-168: keyboard-only TV pause levels. No phones needed. */
 /** @param {import('../../tools/uat/harness.ts').Harness} h */
 export default async function pauseLevels(h) {
   await h.createRoom();
-  await h.host.keyboard.press('KeyJ');
+  await joinKeyboard(h.host);
   await h.host.keyboard.press('Enter');
   await h.host.getByRole('main', { name: 'Game picker' }).waitFor();
   // RZ-033: select Rabakz explicitly rather than expanding the first tile.

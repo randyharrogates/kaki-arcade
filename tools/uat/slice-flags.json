@@ -2,7 +2,11 @@
   "C-14-unsupported-browser": {
     "entry": "uat/slices/C-14-unsupported-browser.mjs",
     "flags": [
-      "--production"
+      "--production",
+      "--timeout-min",
+      "20",
+      "--max-mb",
+      "32"
     ],
     "reason": "Optional production-only checks (direct entry builds/previews production)"
   },
@@ -11,7 +15,11 @@
     "flags": [
       "--phones",
       "3",
-      "--frames"
+      "--frames",
+      "--timeout-min",
+      "20",
+      "--max-mb",
+      "32"
     ],
     "reason": "Production build required; direct entry builds/previews production; batch-uat-notes frames"
   },
@@ -19,7 +27,11 @@
     "entry": "uat/slices/P-08-production-atlas.mjs",
     "flags": [
       "--phones",
-      "1"
+      "1",
+      "--timeout-min",
+      "20",
+      "--max-mb",
+      "32"
     ],
     "reason": "Production HTML required; direct entry builds/previews production"
   },
@@ -28,7 +40,11 @@
       "--phones",
       "1",
       "--phone-browser",
-      "chromium"
+      "chromium",
+      "--timeout-min",
+      "20",
+      "--max-mb",
+      "32"
     ],
     "reason": "Explicit Chromium Android emulation assertion"
   },
@@ -47,148 +63,254 @@
   "C-18-final-hint": {
     "flags": [
       "--phones",
-      "8"
+      "8",
+      "--timeout-min",
+      "20",
+      "--max-mb",
+      "32"
     ],
     "reason": "Exact phone-count assertion"
   },
   "K-10-selected-card": {
     "flags": [
       "--phones",
-      "2"
+      "2",
+      "--timeout-min",
+      "20",
+      "--max-mb",
+      "32"
     ],
     "reason": "Exact phone-count assertion"
   },
   "T-09-cook-picker": {
     "flags": [
       "--phones",
-      "4"
+      "4",
+      "--timeout-min",
+      "20",
+      "--max-mb",
+      "32"
     ],
     "reason": "Exact phone-count assertion"
   },
   "P-12-shared-cards": {
     "flags": [
       "--phones",
-      "3"
+      "3",
+      "--timeout-min",
+      "20",
+      "--max-mb",
+      "32"
     ],
     "reason": "Exact phone-count assertion"
   },
   "T-10-tutorial": {
     "flags": [
       "--phones",
-      "3"
+      "3",
+      "--timeout-min",
+      "20",
+      "--max-mb",
+      "32"
     ],
     "reason": "Exact phone-count assertion"
   },
   "X-12-rabakz-teams": {
     "flags": [
       "--phones",
-      "8"
+      "8",
+      "--timeout-min",
+      "20",
+      "--max-mb",
+      "32"
     ],
     "reason": "Exact phone-count assertion"
   },
   "C-21-late-joiner-team": {
     "flags": [
       "--phones",
-      "4"
+      "4",
+      "--timeout-min",
+      "20",
+      "--max-mb",
+      "32"
     ],
     "reason": "Exact phone-count assertion"
   },
   "C-12-host-keyboard": {
     "flags": [
       "--phones",
-      "2"
+      "2",
+      "--timeout-min",
+      "20",
+      "--max-mb",
+      "32"
     ],
     "reason": "Exact phone-count assertion"
   },
   "C-15-console-e2e": {
     "flags": [
       "--phones",
-      "8"
+      "8",
+      "--timeout-min",
+      "20",
+      "--max-mb",
+      "32"
     ],
     "reason": "Exact phone-count assertion"
   },
   "C-25-detail-benchmark": {
     "flags": [
       "--phones",
-      "1"
+      "1",
+      "--timeout-min",
+      "20",
+      "--max-mb",
+      "32"
     ],
     "reason": "Exact phone-count assertion"
   },
   "R-19-rabakz-phone-polish": {
     "flags": [
       "--phones",
-      "3"
+      "3",
+      "--timeout-min",
+      "20",
+      "--max-mb",
+      "32"
     ],
     "reason": "Exact phone-count assertion"
   },
   "X-11-tv-selection": {
     "flags": [
       "--phones",
-      "8"
+      "8",
+      "--timeout-min",
+      "25",
+      "--max-mb",
+      "64"
     ],
     "reason": "Exact phone-count assertion"
   },
   "R-13-picture-questions": {
     "flags": [
       "--phones",
-      "2"
+      "2",
+      "--timeout-min",
+      "20",
+      "--max-mb",
+      "32"
     ],
     "reason": "Exact phone-count assertion"
   },
   "A-12-music": {
     "flags": [
       "--phones",
-      "1"
+      "1",
+      "--timeout-min",
+      "20",
+      "--max-mb",
+      "32"
     ],
     "reason": "Exact phone-count assertion"
   },
   "X-05-browser-matrix": {
     "flags": [
       "--phones",
-      "2"
+      "2",
+      "--timeout-min",
+      "20",
+      "--max-mb",
+      "32"
     ],
     "reason": "Exact phone-count assertion"
   },
   "R-15-team-chips": {
     "flags": [
       "--phones",
-      "8"
+      "8",
+      "--timeout-min",
+      "20",
+      "--max-mb",
+      "32"
     ],
     "reason": "Exact phone-count assertion"
   },
   "T-08-controller": {
     "flags": [
       "--phones",
-      "2"
+      "2",
+      "--timeout-min",
+      "20",
+      "--max-mb",
+      "32"
     ],
     "reason": "Exact phone-count assertion"
   },
   "P-10-final-scoreboard": {
     "flags": [
       "--phones",
-      "1"
+      "1",
+      "--timeout-min",
+      "20",
+      "--max-mb",
+      "32"
     ],
     "reason": "Exact phone-count assertion"
   },
   "R-18-tv-streak": {
     "flags": [
       "--phones",
-      "1"
+      "1",
+      "--timeout-min",
+      "20",
+      "--max-mb",
+      "32"
     ],
     "reason": "Exact phone-count assertion"
   },
   "T-17-one-level": {
     "flags": [
       "--phones",
-      "8"
+      "8",
+      "--timeout-min",
+      "20",
+      "--max-mb",
+      "32"
     ],
     "reason": "Exact phone-count assertion"
   },
   "C-11-team-setup": {
     "flags": [
       "--phones",
-      "4"
+      "4",
+      "--timeout-min",
+      "20",
+      "--max-mb",
+      "32"
     ],
     "reason": "Four-phone team setup assertion"
+  },
+  "P-07-full-match": {
+    "flags": [
+      "--phones",
+      "8",
+      "--timeout-min",
+      "20",
+      "--max-mb",
+      "24"
+    ],
+    "reason": "Earlier rerun chain evidence cap"
+  },
+  "T-07-tv-renderer": {
+    "flags": [
+      "--phones",
+      "8",
+      "--timeout-min",
+      "20",
+      "--max-mb",
+      "48"
+    ],
+    "reason": "Earlier rerun chain evidence cap"
   }
 }

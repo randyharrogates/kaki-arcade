@@ -1,3 +1,4 @@
+import { joinKeyboard } from '../../tools/uat/keyboard.js';
 import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import assert from 'node:assert/strict';
@@ -41,7 +42,7 @@ export default async function soundUnlock(h) {
     const after = await h.host.locator('.room-code').textContent();
     if (restore) assert.equal(after, before); else assert.notEqual(after, before);
     assert.equal(await h.host.evaluate(() => document.documentElement.dataset.soundContexts), '1');
-    await h.host.keyboard.press('KeyJ');
+    await joinKeyboard(h.host);
     await h.host.getByText('1 of 8 players', { exact: true }).waitFor();
     await h.host.keyboard.press('KeyL');
     await h.host.getByText('0 of 8 players', { exact: true }).waitFor();
@@ -67,7 +68,7 @@ export default async function soundUnlock(h) {
     await direct.setViewportSize({ width: 1280, height: 720 });
     await h.shot('03-lobby-unlocked-720p');
     await direct.setViewportSize({ width: 1920, height: 1080 });
-    await direct.keyboard.press('KeyJ');
+    await joinKeyboard(direct);
     await direct.keyboard.press('Enter');
     await direct.getByRole('main', { name: 'Game picker' }).waitFor();
     await direct.waitForTimeout(600);

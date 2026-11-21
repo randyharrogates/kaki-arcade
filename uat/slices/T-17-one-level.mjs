@@ -1,3 +1,4 @@
+import { prepareController } from '../../tools/uat/controller.js';
 import { tvAction } from '../../tools/uat/tv-select.js';
 // D-355: public selections use the leader phone remote on the TV.
 import assert from 'node:assert/strict';
@@ -22,7 +23,10 @@ export async function joinPhones(h,count,existing=[]) {
 export async function readyPhones(phones) {
   for(const phone of phones) {
     const circle=phone.locator('[data-selection-remote="true"] .ka-layout-engine:not(.ka-layout-ghost) [data-part="circle"] button');
-    await circle.waitFor({timeout:30000});
+    // TR-064: selection can finish before this waiter mounts (including solo).
+    await circle.or(phone.getByRole('button',{name:'Skip tutorial',exact:true})).or(phone.locator('.ka-layout-engine:not(.ka-layout-ghost) [data-part="cross"] button')).first().waitFor({timeout:30000});
+    await prepareController(phone);
+    if (!await circle.isVisible()) continue;
     const acknowledged = () => phone.evaluate(() => document.querySelector('.ka-controller-heading')?.textContent === 'Ready · Cross to release' || !document.querySelector('[data-selection-remote="true"] [data-part="circle"] button'));
     for (let attempt=0; attempt<5 && !await acknowledged(); attempt++) {
       await circle.click();
@@ -71,6 +75,7 @@ export async function start(h,phones,index=0) {
   await tvAction(h, leader, 'Select');await tvAction(h, leader, 'Start');
   await chooseLevel(h,leader,index);
   await readyPhones(phones);
+  await prepareController(leader);
   await leader.getByRole('button',{name:'Skip tutorial',exact:true}).click();
   await leader.getByRole('button',{name:'Skip tutorial',exact:true}).waitFor({state:'hidden'});
   await leader.locator('[data-part="cross"] button').waitFor();

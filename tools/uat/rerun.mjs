@@ -13,11 +13,12 @@ let failed = false;
 for (const slice of slices) {
   if (!/^[A-Z]-\d+[a-z]?-[a-z0-9-]+$/.test(slice)) throw new Error(`Invalid slice: ${slice}`);
   const config = flags[slice] ?? { entry: undefined, flags: ['--phones', '8'], reason: 'Generic eight-phone run' };
+  for (const [flag, value] of Object.entries({ '--timeout-min': '20', '--max-mb': '32' })) if (!config.flags.includes(flag)) config.flags.push(flag, value);
   const args = config.entry ? [config.entry, ...config.flags] : ['tools/uat/run.mjs', slice, ...(config.flags.includes('--phones') ? [] : ['--phones', '8']), ...config.flags];
   process.stdout.write(`${JSON.stringify([process.execPath, ...args])}\n`);
   if (dry) continue;
   const result = spawnSync(process.execPath, args, {
-    stdio: 'inherit', env: { ...process.env, KAKI_PORT_WEB: '6840', KAKI_PORT_SIGNAL: '6841', KAKI_PORT_UAT: '6842', VITEST_MAX_WORKERS: '2', PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN: 'false' },
+    stdio: 'inherit', env: { ...process.env, KAKI_PORT_WEB: process.env.KAKI_PORT_WEB ?? '6850', KAKI_PORT_SIGNAL: process.env.KAKI_PORT_SIGNAL ?? '6851', KAKI_PORT_UAT: process.env.KAKI_PORT_UAT ?? '6852', VITEST_MAX_WORKERS: '2', PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN: 'false' },
   });
   if (result.error || result.status !== 0) failed = true;
 }
