@@ -1,3 +1,4 @@
+import { chooseLevel } from './T-17-one-level.mjs';
 // CTRL-003, PLAT-031. Run by the integrator with --phones 2.
 import assert from 'node:assert/strict';
 /** @param {import('../../tools/uat/harness.ts').Harness} h */
@@ -106,6 +107,7 @@ export default async function privatePanel(h) {
     await h.host.locator('[data-game="tabao-rush"][data-focused="true"]').waitFor();
     await leader.getByRole('button', { name: 'Select', exact: true }).click();
     await leader.getByRole('button', { name: 'Start', exact: true }).click();
+    await chooseLevel(h,leader);
     await leader.setViewportSize({ width: 844, height: 390 });
     await leader.locator('.ka-controller-shell[data-theme="tabao-rush"]').waitFor();
     assert.equal(await leader.locator('main.ka-controller-shell, main.phone-page').getAttribute('data-theme'), 'tabao-rush');

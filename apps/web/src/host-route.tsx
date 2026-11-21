@@ -162,7 +162,7 @@ export function HostLobby() {
   const [padConnected, setPadConnected] = useState(false);
   const [localDevice, setLocalDevice] = useState<'keyboard' | 'controller'>('keyboard');
   const keyboard = useMemo(() => hostKeyboard({
-    state: () => ({ phase: host.current?.room.phase ?? 'lobby', teams: host.current?.teamSetup?.screen === 'teams', localSeat: host.current?.room.players.some(isLocalSeat) ?? false, picker: host.current?.picker.screen }),
+    state: () => ({ localLeader: host.current?.room.players.some(p => isLocalSeat(p) && p.seat === host.current?.room.leader) ?? false, selection: sessionRegistrations[displays.get()?.gameId ?? '']?.selecting?.(displays.get()?.view) ?? false, phase: host.current?.room.phase ?? 'lobby', teams: host.current?.teamSetup?.screen === 'teams', localSeat: host.current?.room.players.some(isLocalSeat) ?? false, picker: host.current?.picker.screen }),
     settingsOpen: () => host.current?.room.phase === 'lobby' && host.current.picker.screen === 'lobby' && remote.isOpen(),
     settings: () => { remote.command('open'); },
     settingsClose: () => { remote.command('close'); },

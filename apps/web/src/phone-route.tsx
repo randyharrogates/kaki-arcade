@@ -1,5 +1,6 @@
 import { PhoneMenuPanel, PhoneMenuHeading } from './phone-menu-panel';
 import { menuScreen, controllerLayout } from './menu-controller';
+import { phoneHeaderHeading } from './phone-heading';
 import '../../../packages/controller-kit/src/layout.css';
 import '../../../games/rabakz/controller.css';
 import '../../../packages/controller-kit/src/buttons.css';
@@ -176,7 +177,7 @@ export function GameController({ menuOptions, controller, view, send, sessionCom
   const [header, setHeader] = useState<Element | null>(null);
   useEffect(() => { setHeader(document.querySelector('.ka-controller-header')); }, []);
   const needsPictures = !menuScreen(view) && view.gameLayout?.controls.some(c => c.kind === 'grid' && c.cells.some(cell => cell.image)) === true;
-  const headerHeading = view.gameLayout?.controls.find(c => c.id === 'header-heading' && c.kind === 'text');
+  const headerHeading = phoneHeaderHeading(view.gameLayout,view.leader);
   const headerAction = view.gameLayout?.controls.find(c => c.id === 'header-action' && c.kind === 'options' && c.options.length === 1 && (!c.audience || c.audience === 'everyone' || (c.audience === 'leader') === view.leader));
   const pictureHeading = menuScreen(view) ? undefined : headerHeading ?? (needsPictures ? view.gameLayout?.controls.find(c => c.kind === 'text' && c.tone === 'note') : undefined);
   const consoleMenu = menuScreen(view);

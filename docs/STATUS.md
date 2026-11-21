@@ -167,6 +167,7 @@ bullet per feature; the detail is in `docs/slices/`, `CHANGELOG.md` and `DECISIO
   (rest of CTRL-003).
 - The wok shake (T-08b)
   (ring contrast, step-row offset, larger leader hint).
+- Wok Kaki level select (T-13, merged 2026-11-21, batch UAT pending): after co-op is chosen the TV shows the eight levels as a 4 × 2 grid with thumbnails and each level's best stars saved on this TV; the leader picks on their phone with the stick, Circle and Cross, other phones say who is choosing; Play again highlights the level just played.
 - Wok Kaki: bots fill short-handed rooms to the leader's chosen team size (T-12, merged 2026-11-21, UAT pending). Level 1 is the real round (T-17, merged, UAT pending) and the TV draws its baked Blender background (T-20, merged 2026-11-20; the bake's flat margin and plated racks are re-baked in A-06b, D-331), with T-07's placeholder cues instead of the
   A-05 sprite and step words instead of the A-11 icons; the eight co-op levels with twists, a moving trolley and fires from level 5 (T-11) and a
   trimmed Blender bake for every level (A-06b) are merged, UAT pending (2026-11-21); the versus

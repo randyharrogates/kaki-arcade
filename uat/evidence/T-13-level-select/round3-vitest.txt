@@ -1,0 +1,87 @@
+
+ RUN  v4.1.12 /Users/randy/projects/personal/web-apps/kaki-arcade-wt/T-13
+
+T-06 kopitiam-first-shift 1 cooks 3000 steps/reload: 21.0ms
+T-06 kopitiam-first-shift 8 cooks 3000 steps/reload: 40.2ms
+T-06 kopitiam-coffee-break 1 cooks 3000 steps/reload: 14.5ms
+T-06 kopitiam-coffee-break 8 cooks 3000 steps/reload: 36.6ms
+T-06 hawker-wok-line 1 cooks 3000 steps/reload: 11.8ms
+T-06 hawker-wok-line 8 cooks 3000 steps/reload: 32.2ms
+T-06 hawker-satay-supper 1 cooks 3000 steps/reload: 22.6ms
+T-06 hawker-satay-supper 8 cooks 3000 steps/reload: 41.3ms
+T-06 pasar-laksa-lane 1 cooks 3000 steps/reload: 17.4ms
+T-06 pasar-laksa-lane 8 cooks 3000 steps/reload: 38.3ms
+T-06 pasar-rojak-night 1 cooks 3000 steps/reload: 18.7ms
+T-06 pasar-rojak-night 8 cooks 3000 steps/reload: 39.1ms
+T-06 zi-char-toast-shift 1 cooks 3000 steps/reload: 15.0ms
+T-06 zi-char-toast-shift 8 cooks 3000 steps/reload: 33.7ms
+T-06 zi-char-full-house 1 cooks 3000 steps/reload: 17.2ms
+T-06 zi-char-full-house 8 cooks 3000 steps/reload: 37.9ms
+ ❯ games/tabao-rush/src/conformance.test.ts (2 tests | 1 failed) 37236ms
+   × TR-054 selector passes shared conformance including leader controls and phone fit 9336ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  games/tabao-rush/src/conformance.test.ts > TR-054 selector passes shared conformance including leader controls and phone fit
+AssertionError: Conformance kit: tabao-rush (returns-new) FAILS
+    step ms: mean 0.0001, p95 0.0001, worst 0.0044; allocation counts unavailable (report only)
+  scenario "solo selector": 1 player, 2000 steps, match not finished, final hash fdd5ccd9e48b5073
+    step ms: mean 0.0001, p95 0.0001, worst 0.0007; allocation counts unavailable (report only)
+  scenario "eight-seat selector": 8 players, 2000 steps, match not finished, final hash 6b1cf01909c78f89
+  membership replay "solo selector": 8000 steps, over at step -1
+  membership replay "eight-seat selector": 8000 steps, over at step -1
+  pass  meta            Picker details are complete and consistent (applied 1 times)
+  pass  settings        The settings schema is sound and its defaults validate (applied 1 times)
+  pass  purity          The source has no clock, timer or unseeded randomness (applied 1 times)
+  pass  init            A match starts for every player count, with and without teams (applied 8 times)
+  pass  runs            init, step, hooks and views never throw (applied 303076 times)
+  pass  determinism     The same seed, players, settings and inputs give the same state at every step (applied 4 times)
+  pass  seed            A different seed gives a different run (applied 2 times)
+  pass  replay          A saved recording replays to the same hashes (sim-core recorder) (applied 4 times)
+  pass  reload          State survives encodeState and decodeState mid-run and the run goes on identically (applied 8 times)
+  pass  clone           step(cloneState(s)) equals step(s) (applied 20000 times)
+  pass  previous-state  A finished step is not changed by the next one (real, reused input buffer) (applied 40000 times)
+  pass  sharing         Non-trivial returns-new steps share objects with their input (applied 19911 times)
+   N/A  private-revision Private view revisions change whenever their content changes (not applicable: nothing to examine)
+  pass  state-contract  step treats its state and inputs as its stepMode promises (applied 20000 times)
+  pass  views-json      Views are plain JSON within the byte caps (applied 110980 times)
+  pass  views-pure      Views are pure: equal when called twice, and the state is untouched (applied 131352 times)
+  pass  layout          Layouts fit a phone at the decided sizes; a revision changes exactly when the taps on offer do (applied 35118 times)
+   N/A  repeat-taps     A tap the next layout would refuse does nothing if it arrives in the same step (not applicable: nothing to examine)
+   N/A  late-taps       A tap that arrives one step late is not dropped while the taps on offer are unchanged (not applicable: nothing to examine)
+  pass  secrets         No secret reaches the TV or another phone, plainly or in disguise (applied 20373 times)
+  FAIL  join-leave      Joining, dropping and leaving mid-match never throws and never changes a score (applied 133 times)
+        - scenario "solo selector" with players joining and leaving, step 1: p2-s1 must be marked joinedMidGame
+        ... 44 failures in all
+  FAIL  min-players     A whole match is played at the fewest and the most players; leaving never throws, even to nobody (applied 107 times)
+        - scenario "solo selector" with players joining and leaving: the join/leave replay did not play on to the end at the minimum
+        - no scenario with 1 player (the fewest) played a whole match: isOver never held
+        - no scenario with 8 players (the most) played a whole match: isOver never held
+        ... 4 failures in all
+  pass  pause           A pause changes nothing (applied 12 times)
+  FAIL  results         Results and saved data are complete and well ordered (applied 20376 times)
+        - no scenario reached the end of a match (isOver never held), so final results were never checked: add a scenario that finishes
+  pass  assets          Nothing loads during play (applied 684 times): expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ games/tabao-rush/src/conformance.test.ts:50:43
+     48|     { name: 'eight-seat selector', players: 8, steps: 120, seed: 55 },
+     49|   ], { sources: readSources(fs, new URL('./', import.meta.url).pathnam…
+     50|   expect(report.ok, formatReport(report)).toBe(true);
+       |                                           ^
+     51| });
+     52|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 11 passed (12)
+      Tests  1 failed | 311 passed (312)
+   Start at  12:46:52
+   Duration  45.99s (transform 1.05s, setup 0ms, import 1.65s, tests 51.93s, environment 1ms)
+

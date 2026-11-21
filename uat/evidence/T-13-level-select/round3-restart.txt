@@ -1,0 +1,30 @@
+
+ RUN  v4.1.12 /Users/randy/projects/personal/web-apps/kaki-arcade-wt/T-13
+
+ ❯ apps/web/src/session-adapter.test.ts (24 tests | 1 failed) 1606ms
+   × TR-054 Play again restarts the real cached registration with the played level highlighted 1079ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  apps/web/src/session-adapter.test.ts > TR-054 Play again restarts the real cached registration with the played level highlighted
+AssertionError: expected 'level-select' to be 'pick' // Object.is equality
+
+Expected: "pick"
+Received: "level-select"
+
+ ❯ apps/web/src/session-adapter.test.ts:323:51
+    321|     const index = view().levelSelect!.index;
+    322|     adapter.buffer.receive('seat-1', 1, 2, [0, 0, 0, 0]); frame?.(17);
+    323|     await vi.waitFor(() => { expect(view().phase).toBe('pick'); expect…
+       |                                                   ^
+    324|     const level = view().roundLevelId;
+    325|     adapter.command('quit', 'seat-1');
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 64 passed (65)
+   Start at  12:52:48
+   Duration  1.93s (transform 463ms, setup 0ms, import 484ms, tests 1.65s, environment 0ms)
+

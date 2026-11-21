@@ -326,7 +326,7 @@ it('D-099 preserves linked players and session, refuses new peers and offers a n
   const stranger = f.peer(); f.callbacks.peer('new', stranger); expect(stranger.close).toHaveBeenCalledOnce();
   f.callbacks.state('ready'); expect(f.views.at(-1)?.pairing).toBe('closed-room');
   host.keyboard('pause'); expect(command).toHaveBeenCalledWith('pause', 'seat-1');
-  host.sessionEvent({ type: 'picker' });
+  host.sessionEvent({ type: 'picker', returnToSetup: true });
   expect(host.picker.screen).toBe('lobby'); expect(f.views.at(-1)?.newRoom).toBe(true);
   expect(peer.sendHost).toHaveBeenCalledWith(expect.objectContaining({ t: 'picker-state', screen: 'lobby', reason: CLOSED_ROOM_REASON }));
   f.callbacks.control('new', { v, t: 'hello', name: 'Stranger' }); expect(host.room.players).toHaveLength(1);
@@ -553,4 +553,33 @@ it('PLAT-020 clears stale Settings before returning on a starting screen', async
   host.settingsView({ kind: 'console-settings', screen: 'lobby', selected: 0, detail: 'Auto', music: 50, effects: 50 });
   f.callbacks.control('a', { v, t: 'action', rev: 0, viewRev: null, data: { control: 'console-menu', key: 'Enter' } });
   expect(menu).not.toHaveBeenCalled(); host.stop();
+});
+
+it('TR-054 a pre-round back request returns to the existing setup with the same seats', async () => {
+  const f = fixture(); f.deps.session = { start: vi.fn().mockResolvedValue(undefined), stop: vi.fn() };
+  const host = f.make(); await host.start();
+  f.callbacks.peer('a', f.peer()); f.callbacks.control('a', { v, t: 'hello', name: 'Mei' });
+  for (const input of ['open', 'select', 'start'] as const) { f.advance(200); host.leaderInput('a', input); }
+  await Promise.resolve(); await Promise.resolve();
+  const players = host.room.players;
+  host.sessionEvent({ type: 'picker', returnToSetup: true });
+  expect(host.picker.screen).toBe('start'); expect(host.room.phase).toBe('lobby'); expect(host.room.players).toEqual(players);
+  host.stop();
+});
+
+it('TR-063 selector Start and Back do not rotate; a prepared selected round rotates once', async () => {
+  const f = fixture(), music = vi.fn(); f.deps.music = music;
+  f.deps.session = { start: vi.fn().mockResolvedValue(undefined), stop: vi.fn() };
+  const host = f.make(); await host.start();
+  f.callbacks.peer('a', f.peer()); f.callbacks.control('a', { v, t: 'hello', name: 'Mei' });
+  for (const input of ['open', 'select', 'start'] as const) { f.advance(200); host.leaderInput('a', input); }
+  await Promise.resolve(); await Promise.resolve();
+  expect(music).not.toHaveBeenCalledWith('music-b-arcade');
+  host.sessionEvent({ type: 'picker', returnToSetup: true });
+  f.advance(200); host.leaderInput('a', 'start');
+  await Promise.resolve(); await Promise.resolve();
+  expect(music).not.toHaveBeenCalledWith('music-c-gamelan');
+  host.sessionEvent({ type: 'waiting', message: null, countdown: null, roundStarted: true });
+  expect(music).toHaveBeenLastCalledWith('music-b-arcade');
+  host.stop();
 });
