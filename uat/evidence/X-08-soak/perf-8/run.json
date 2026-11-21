@@ -1,0 +1,159 @@
+{
+  "slice": "X-08-soak",
+  "status": "failed",
+  "error": "Error: Performance budget exceeded; see perf.json\n    at browserScenario (file:///Users/randy/projects/personal/web-apps/kaki-arcade-wt/X-08/tools/perf/browser.ts:152:156)\n    at async work (file:///Users/randy/projects/personal/web-apps/kaki-arcade-wt/X-08/tools/uat/runner.ts:118:7)\n    at async run (file:///Users/randy/projects/personal/web-apps/kaki-arcade-wt/X-08/tools/uat/runner.ts:126:5)\n    at async Module.main (file:///Users/randy/projects/personal/web-apps/kaki-arcade-wt/X-08/tools/perf/cli.ts:59:5)\n    at async file:///Users/randy/projects/personal/web-apps/kaki-arcade-wt/X-08/tools/perf/run.mjs:5:7",
+  "engines": {
+    "host": {
+      "engine": "chromium",
+      "version": "156.0.8078.4"
+    },
+    "phone": {
+      "engine": "chromium (legacy iPhone emulation)",
+      "version": "156.0.8078.4"
+    }
+  },
+  "command": "node --expose-gc tools/perf/run.mjs X-08-soak --phones 8 --headless",
+  "commit": "70847c3d39587b1b83d56a46fb26797a2b4b1d9e",
+  "viewports": [
+    "1920×1080",
+    "844×390"
+  ],
+  "steps": [
+    {
+      "name": "Create room through host page",
+      "ms": 1352.683583,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Join Soak 1",
+      "ms": 258.82379199999923,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Join Soak 2",
+      "ms": 222.09104099999968,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Join Soak 3",
+      "ms": 240.36041600000044,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Join Soak 4",
+      "ms": 221.78904199999943,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Join Soak 5",
+      "ms": 220.8017920000002,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Join Soak 6",
+      "ms": 238.02820799999972,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Join Soak 7",
+      "ms": 223.77549999999974,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Join Soak 8",
+      "ms": 240.1710839999996,
+      "status": "completed",
+      "notes": {}
+    }
+  ],
+  "joins": [
+    {
+      "name": "Soak 1",
+      "ms": 115.36133299999983
+    },
+    {
+      "name": "Soak 2",
+      "ms": 105.69850000000042
+    },
+    {
+      "name": "Soak 3",
+      "ms": 117.99112500000047
+    },
+    {
+      "name": "Soak 4",
+      "ms": 107.39308400000118
+    },
+    {
+      "name": "Soak 5",
+      "ms": 105.48354199999994
+    },
+    {
+      "name": "Soak 6",
+      "ms": 118.03600000000006
+    },
+    {
+      "name": "Soak 7",
+      "ms": 108.75529199999983
+    },
+    {
+      "name": "Soak 8",
+      "ms": 115.62504199999967
+    }
+  ],
+  "errors": [],
+  "shotStates": [
+    {
+      "file": "01-host-soak-host.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "02-phone1-soak-phone.jpg",
+      "unsettled": false
+    }
+  ],
+  "roomFailures": [],
+  "screenshots": [
+    "01-host-soak-host.jpg",
+    "02-phone1-soak-phone.jpg"
+  ],
+  "files": [
+    {
+      "file": ".uat-run",
+      "bytes": 37
+    },
+    {
+      "file": "01-host-soak-host.jpg",
+      "bytes": 216392
+    },
+    {
+      "file": "02-phone1-soak-phone.jpg",
+      "bytes": 133388
+    },
+    {
+      "file": "PERF.md",
+      "bytes": 2552
+    },
+    {
+      "file": "REPORT.md",
+      "bytes": 1466
+    },
+    {
+      "file": "perf.json",
+      "bytes": 37457
+    },
+    {
+      "file": "run.json",
+      "bytes": 3576
+    }
+  ],
+  "totalBytes": 394868,
+  "maxBytes": 12582912
+}
