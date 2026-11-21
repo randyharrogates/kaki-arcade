@@ -133,15 +133,21 @@ Only when verify, UAT and review are all clean:
 
 ## Human gates
 
-Claude runs the loop on its own inside a milestone. It stops for Randy at:
+**Standing rules (Randy, 2026-11-21, D-344/D-345 — important; CLAUDE.md rules 10 and 11):**
+- **Decide by recommendation.** Every open choice (design, graphics, tuning, process, spike
+  outcomes, milestone go/no-go) is decided by the integrator's recommendation without waiting,
+  logged in `DECISIONS.md` with the options, the reason and any board link; Randy may overrule.
+  Design and graphics choices are still built as options and published as an artifact board.
+- **Test once per layer.** In step 1 Codex runs only the tests for the files it changes, `tsc -b`,
+  ESLint and the design lint; in step 4 the reviewer reads code and runs at most one targeted
+  test file; step 2's full check runs once per merge batch on `main`, not once per slice.
+
+Claude runs the loop on its own. It stops for Randy only at:
 
 | Gate | Why |
 |---|---|
-| The design gate (`DESIGN.md` §5) | Randy chooses from artifact boards before any UI or game code |
-| End of each milestone | Demo, and go or no-go for the next |
-| Any change to `PRD.md`, `DESIGN.md` §1 to §4 or a `PERFORMANCE.md` budget | Randy owns requirements |
-| Anything that costs money, publishes publicly, or touches DNS | Outward and hard to undo |
-| A spike result that contradicts the plan | The plan changes, so the owner decides |
+| Any change to `PRD.md`, `DESIGN.md` §1 to §4, a `PERFORMANCE.md` budget or `games/*.md` | Randy owns requirements |
+| Anything that costs money, publishes publicly, deploys or touches DNS; making the repo public or pushing `main` | Outward and hard to undo |
 
 ## Definition of done for a requirement
 

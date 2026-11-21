@@ -44,6 +44,7 @@ it('uses packed cue/progress centres and the 192 px fallback geometry (TR-030)',
   expect(packed.plaque.x-fallback.plaque.x).toBe(6);expect(packed.plaque.y-fallback.plaque.y).toBe(4);
   expect(packed.bar.x-fallback.bar.x).toBe(4);expect(packed.bar.y-fallback.bar.y).toBe(4);
   for(const type of ['serving','dish-rack','return-counter','ingredient-crate','bin'])expect(hasCue(type,0)).toBe(false);
+  expect(hasCue('ingredient-crate',1)).toBe(false);
   for(const type of ['chop','sink','plating'])expect(hasCue(type,0)).toBe(true);
 });
 it('snapshots five distinct shape command streams, without drawing text (TR-031)',()=>{
@@ -68,7 +69,7 @@ it('keeps a rejection at every fixture station inside the level and away from ca
   for(let tile=0;tile<level.tiles.length;tile++){
     const entry=level.tiles[tile];if(entry?.kind!=='station')continue;
     obstacles.push({x:projectX(tile%level.width+0.5,level.width)+21-34,y:projectY(Math.floor(tile/level.width)+0.5,level.height)-68,width:68,height:68});
-    if(!hasCue(entry.stationType ?? '',1))continue;
+    if(!entry.stationType||!hasCue(entry.stationType,1))continue;
     const world=cueLayout();placeCue(world,cueLayout(),bounds.x+tile%level.width*TILE,bounds.y+Math.floor(tile/level.width)*TILE*DEPTH,tile<level.width?safe:bounds);
     const p=world.plaque,b=world.bar,cx=b.x+b.width/2,cy=(p.y+b.y+b.height)/2;
     obstacles.push({x:cx-b.width*PULSE_SCALE/2,y:cy-(b.y+b.height-p.y)*PULSE_SCALE/2,width:b.width*PULSE_SCALE,height:(b.y+b.height-p.y)*PULSE_SCALE});
@@ -102,7 +103,7 @@ it('sweeps every reachable cook against both pulse sizes with head socket cleara
     const state=loadLevel(definition,707,[{id:'a',name:'A',seat:1,colour:'seat-1'}]).state;if(!state)throw new Error('Level');
     const level=state.level,bounds=levelBox(level.width,level.height),safe={x:5,y:5,width:1910,height:1070};
     const cues=level.tiles.flatMap((tile,index)=>{
-      if(tile.kind!=='station'||!hasCue(tile.stationType ?? '',1))return [];
+      if(tile.kind!=='station'||!tile.stationType||!hasCue(tile.stationType,1))return [];
       const geometry=cueLayout(packed.get(`station-${tile.stationType ?? ''}`)?.anchors);
       const worldCue=cueLayout();placeCue(worldCue,geometry,projectX(index%level.width,level.width),projectY(Math.floor(index/level.width),level.height),index<level.width?safe:bounds);
       return [{worldCue,type:tile.stationType ?? '',tile:index}];
@@ -130,11 +131,11 @@ it('sweeps every reachable cook against both pulse sizes with head socket cleara
         const pill={x:0,y:0,width:0,height:0};botMarkerBox(pill,mx,my,obstacles,obstacles.length);
         for(const obstacle of obstacles)expect(intersects(pill,obstacle)).toBe(false);
       }
-      for(const scale of [1,PULSE_SCALE])for(const {worldCue:{plaque:p,bar:b}} of cues){
+      for(const scale of [1,PULSE_SCALE])for(const {worldCue:{plaque:p,bar:b},tile} of cues){
         const cx=b.x+b.width/2,cy=(p.y+b.y+b.height)/2;
         for(const box of [p,{x:b.x+2,y:b.y+3,width:b.width-4,height:b.height-6}]){
           const bx=cx+(box.x-cx)*scale,by=cy+(box.y-cy)*scale;
-          if(Math.hypot(Math.max(bx-mx,0,mx-bx-box.width*scale),Math.max(by-my,0,my-by-box.height*scale))<MARKER_OUTER_RADIUS-1e-8)throw new Error('Cue intersection');
+          if(Math.hypot(Math.max(bx-mx,0,mx-bx-box.width*scale),Math.max(by-my,0,my-by-box.height*scale))<MARKER_OUTER_RADIUS-1e-8)throw new Error(`Cue intersection ${definition.id} station=${String(tile)} cook=${String(x)},${String(y)}`);
         }
       }
     }
@@ -161,10 +162,11 @@ it('sweeps every reachable cook against both pulse sizes with head socket cleara
         if(overlap>worstOverlap){worstOverlap=overlap;overlapAngle=angle;}
         if(cover>worstCover){worstCover=cover;coverAngle=angle;}
       }
-      expect(worstOverlap).toBeCloseTo(y===1.2?8.3448:4.5888,4);
+      const compressed=y===1.2&&Number.isFinite(band);
+      expect(worstOverlap).toBeCloseTo(compressed?8.3448:4.5888,4);
       expect(overlapAngle).toBe(90);
-      expect(worstCover).toBeCloseTo(y===1.2?1.91687:0,5);
-      expect(coverAngle).toBe(y===1.2?65.28:0);
+      expect(worstCover).toBeCloseTo(compressed?1.91687:0,5);
+      expect(coverAngle).toBe(compressed?65.28:0);
     }
   }
 },20000); // Review measured 6.05 s under contention; allow over three times that.

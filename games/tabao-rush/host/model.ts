@@ -6,6 +6,8 @@ import type { Kitchen, OrderEvent } from '../src/rules/orders';
 import type { stationViews } from '../src/rules/stations';
 /** The simulation's GameModule intentionally erases its public return to unknown. */
 export interface View {
+  readonly trolley?: { readonly index: number; readonly tile: number };
+  readonly roundLevelId?: string | undefined;
   readonly phase?: 'pick' | 'tutorial' | 'play';
   readonly tutorial?: Tutorial;
   readonly picks?: readonly CookPick[];
@@ -35,6 +37,19 @@ export function cookPosition(previous: number, latest: number, alpha: number, co
 export function arcHeight(progress: number): number { const p = Math.max(0, Math.min(1, progress)); return 4 * p * (1 - p) * TILE; }
 export function flightProgress(item: Item, tick: number): number {
   return item.place.kind === 'flight' ? Math.max(0, Math.min(1, (tick - item.place.startStep) / item.place.duration)) : 1;
+}
+// Both arcs share their boundary point; evaluate against the render clock, never blend sprites.
+export interface FlightPose { x: number; y: number; height: number; release: number }
+export function flightPose(item: Item, tick: number, out: FlightPose): FlightPose {
+  const flight = item.place;
+  if (flight.kind !== 'flight') throw new Error('Expected flight');
+  const hopping = !!flight.hop && tick >= flight.startStep + flight.duration;
+  const leg = hopping ? flight.hop : flight;
+  const elapsed = tick - flight.startStep - (hopping ? flight.duration : 0);
+  const p = Math.max(0, Math.min(1, elapsed / leg.duration));
+  out.x = lerp(leg.start.x, leg.end.x, p); out.y = lerp(leg.start.y, leg.end.y, p);
+  out.height = arcHeight(p) * (hopping ? 0.25 * Math.hypot(leg.end.x - leg.start.x, leg.end.y - leg.start.y) : 1); out.release = hopping ? 0 : 1 - p;
+  return out;
 }
 export function itemFrame(item: Item): string {
   if (item.kind === 'extinguisher') return 'item-extinguisher';
@@ -71,3 +86,8 @@ export function projectY(y:number,height:number,z=0):number { return cameraCentr
 
 /** TR-001 urgency follows remaining time, independently of raster quantisation. */
 export function orderUrgency(remaining:number,total:number):number { return remaining<=total/4?2:remaining<=total/2?1:0; }
+
+/** Eight cook rigs, capped composed items and shadows, all fires, and the trolley. */
+export function spriteCapacity(itemDrawCap: number, stationCapacity: number): number {
+  return 8 * 5 + ITEM_CAP * (itemDrawCap + 1) + stationCapacity + 1;
+}

@@ -143,3 +143,10 @@
 .ka-layout-face { container-type: size; }
 .ka-layout-face > svg { width: min(var(--ka-space-55), 45cqmin); height: min(var(--ka-space-55), 45cqmin); }
 .ka-layout-face > span { font-size: min(var(--ka-phone-type-13), 13cqmin); line-height: 1; }
+
+.ka-motion-parts { position:absolute; inset:0; z-index:2; align-content:center; gap:var(--ka-space-13); }
+.ka-motion-parts button { height:var(--ka-button-in-play-height-floor); width:auto; }
+.ka-layout-engine:has(.ka-motion-parts) > :is(.ka-layout-part, .ka-private-panel) { display:none; }
+[data-kind='swipe'] > [data-held='true'], .ka-layout-note[data-held] { outline:var(--ka-space-5) solid var(--ka-accent); }
+[data-kind='swipe'] > [data-held='true'] { transform:scale(var(--ka-press-scale)); }
+.ka-motion-status { position:absolute; top:0; left:var(--layout-margin); right:var(--layout-margin); height:var(--ka-space-21); min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }

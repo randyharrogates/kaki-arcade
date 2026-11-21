@@ -1,7 +1,8 @@
+import { matchingBake } from './bake';
+import { roundLevel } from '../src/levels/round';
 import type { ContentBoundsProps } from '../../../packages/platform/src/game/presentation';
 import { wokContentBounds, rasterContentBounds } from './content-bounds';
 import { TUTORIAL_LEVEL } from '../src/rules/tutorial';
-import { ROUND_LEVEL } from '../src/levels/round';
 import { duration, bezierAt, bezier } from '../../../packages/ui/src/motion-tokens';
 import { createTutorial, TUTORIAL_OFFSET } from './tutorial';
 /* eslint-disable @typescript-eslint/prefer-for-of -- Indexed hot loops avoid iterator allocation. */
@@ -17,7 +18,7 @@ import { THEMES } from '../../../packages/ui/src/themes';
 import { ON_COLOUR } from '../../../packages/ui/src/colour';
 import { fontStack, tvType } from '../../../packages/ui/src/type';
 import type { Item } from '../src/rules/state';
-import { action, arcHeight, cookPosition, DIRECTIONS, FixedPool, flightProgress, ITEM_CAP, lerp, TILE, DEPTH, projectX, projectY } from './model';
+import { spriteCapacity, action, cookPosition, DIRECTIONS, FixedPool, flightPose, lerp, TILE, DEPTH, projectX, projectY } from './model';
 import type { View } from './model';
 import { preload } from './assets';
 import type { Packed, Animation } from './assets';
@@ -39,7 +40,9 @@ const WALL_Z = 1.2;
 /** A single WebGL sprite scene. UI text is rasterised only at publication, never in RAF. */
 export async function createScreen(root: HTMLElement, initial: Options, cancelled: () => boolean) {
   await Promise.all([document.fonts.load(`34px ${fontStack.body}`, 'Time Score Stars Tips 0123456789 ★☆'),document.fonts.load(`bold 34px ${fontStack.body}`),document.fonts.load(`55px ${fontStack.display}`, 'Time Score Stars Tips 0123456789 ★☆'),document.fonts.ready]);
-  const assets = await preload(initial.detail ?? 'full');
+  const selectedId = (initial.view as View).roundLevelId;
+  const selectedLevel = selectedId ? roundLevel({ levelId: selectedId }) : (initial.view as View).phase === 'tutorial' ? roundLevel() : (initial.view as View).level;
+  const assets = await preload(initial.detail ?? 'full', selectedLevel.id);
   if (cancelled()) { assets.destroy(); return undefined; }
   const app = new Application();
   await app.init({ width: 1920, height: 1080, preference: 'webgl', autoStart: false, antialias: false });
@@ -54,11 +57,11 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
   const background = new Sprite(); stage.addChild(background); background.zIndex=-1;
   const ITEM_DRAW_CAP=itemDrawCap(assets);
   // Reserve every practice board before readiness, even when mounting the picker.
-  const stationCapacity = Math.max((initial.view as View).stations.length, ...[TUTORIAL_LEVEL, ROUND_LEVEL].map(level => level.tiles.filter(tile => tile.kind === 'station' && tile.stationType && !tile.ingredient).length));
-  const pool = new FixedPool<Node>(8 * 5 + ITEM_CAP * (ITEM_DRAW_CAP+1) + stationCapacity, () => {
+  const stationCapacity = Math.max((initial.view as View).stations.length, ...[TUTORIAL_LEVEL, selectedLevel].map(level => level.tiles.filter(tile => tile.kind === 'station' && tile.stationType && !tile.ingredient).length));
+  const pool = new FixedPool<Node>(spriteCapacity(ITEM_DRAW_CAP, stationCapacity), () => {
     const sprite = new Sprite(); return { depth:0, sprite, x: 0, y: 0, oldX: 0, oldY: 0, controlled: false, baseScale:1 };
   });
-  const panels=createPanels(stage,assets,Math.max(1,stationCapacity),[...new Map([TUTORIAL_LEVEL,ROUND_LEVEL,(initial.view as View).level].map(level=>[level.id,level])).values()]);
+  const panels=createPanels(stage,assets,Math.max(1,stationCapacity),[...new Map([TUTORIAL_LEVEL,selectedLevel,(initial.view as View).level].map(level=>[level.id,level])).values()]);
   const itemModels=createItemModels(assets,ITEM_DRAW_CAP,pool);
   const cookClips=new Map<string,Animation>(),maskNames=new Map<string,string>();
   for(const [name,clip] of assets.animations)if(name.startsWith('tabao-rush-cook-body:')){cookClips.set(clip.action,clip);if(!clip.action.endsWith('-mask'))maskNames.set(clip.action,clip.action+'-mask');}
@@ -70,6 +73,11 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
   let view = initial.view as View, previous = view, publishedAt = performance.now(), frame = 0, destroyed = false;
   let viewportWidth=-1,viewportHeight=-1;
   let backgroundTexture: Texture | undefined;
+  const bakeCache = new Map<string, ReturnType<typeof matchingBake>>();
+  const bakeFor = (level: typeof selectedLevel) => {
+    if (!bakeCache.has(level.id)) bakeCache.set(level.id, matchingBake(level, assets.levelBackgrounds, assets.stationAnchors));
+    return bakeCache.get(level.id);
+  };
   const kitchenTextures = new Map<string, Texture>();
   const generatedKitchens = new Set<Texture>();
   let stageFrom = 0, stageTo = 0, stageAt = 0;
@@ -126,10 +134,18 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
   }
 
   function cookIndex(id:string){for(let i=0;i<view.cooks.length;i++)if(view.cooks[i]?.id===id)return i;return -1;}
+  const poseBuffer = { x: 0, y: 0, height: 0, release: 0 };
+  const flying = new FixedPool<{ item: Item | undefined; node: Node | undefined; x: number; y: number; handHeight: number; shadow: boolean }>(
+    pool.entries.length, () => ({ item: undefined, node: undefined, x: 0, y: 0, handHeight: 0, shadow: false }));
+  function trackFlight(item: Item, node: Node, x: number, y: number, handHeight: number, shadow: boolean) {
+    const entry=flying.take();if(!entry)return;
+    entry.item=item;entry.node=node;entry.x=x;entry.y=y;entry.handHeight=handHeight;entry.shadow=shadow;
+  }
   function drawItems() {
+    flying.reset();
     for (let itemIndex=0;itemIndex<view.items.length;itemIndex++) {
       const item=view.items[itemIndex];if(!item)continue;
-      let x:number,y:number,controlled=false;
+      let x:number,y:number,controlled=false,releaseHeight=0;
       if (item.place.kind==='held') {
         const index=cookIndex(item.place.cook);
         const cook=view.cooks[index]; if (!cook) continue;
@@ -137,8 +153,8 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
         const hand=body?.frame.anchors.hands, rootAnchor=body?.frame.anchors.root;
         x=worldX(cook.x)+(hand && rootAnchor ? hand[0]-rootAnchor[0] : 0); y=worldY(cook.y)+(hand && rootAnchor ? hand[1]-rootAnchor[1] : -55); controlled=true;
       } else if (item.place.kind==='flight') {
-        const p=flightProgress(item,view.tick);
-        const groundX=worldX(lerp(item.place.start.x,item.place.end.x,p)),groundY=worldY(lerp(item.place.start.y,item.place.end.y,p));
+        const pose=flightPose(item,view.tick,poseBuffer);
+        const groundX=worldX(pose.x),groundY=worldY(pose.y);
         let handHeight=0;
         const thrower=cookIndex(item.place.thrower);
         const cook=view.cooks[thrower];
@@ -146,14 +162,16 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
         const release=cook?assets.frames.get(clip?.directions?.[DIRECTIONS[cook.facing]]?.[clip.releaseFrame ?? 0] ?? ''):undefined;
         const hand=release?.frame.anchors.throwHand,origin=release?.frame.anchors.root;
         if(hand && origin)handHeight=origin[1]-hand[1];
-        const height=arcHeight(p)+handHeight*(1-p);
+        releaseHeight=handHeight;
+        const height=pose.height+handHeight*pose.release;
         const shadowFactor=1/(1+height/(TILE*0.5));
-        const shadow=place(assets.frames.get('shadow-0'),groundX,groundY,'origin',shadowFactor,undefined,false,item.id*(ITEM_DRAW_CAP+1)+ITEM_DRAW_CAP+1);
-        if(shadow){shadow.sprite.alpha=shadowFactor;setDepth(shadow,0);}
-        x=worldX(lerp(item.place.start.x,item.place.end.x,p)); y=worldY(lerp(item.place.start.y,item.place.end.y,p))-height;
+        const shadow=place(assets.frames.get('shadow-0'),groundX,groundY,'origin',shadowFactor,undefined,true,item.id*(ITEM_DRAW_CAP+1)+ITEM_DRAW_CAP+1);
+        if(shadow){shadow.sprite.alpha=shadowFactor;setDepth(shadow,0);trackFlight(item,shadow,(shadow.x-groundX)/shadowFactor,(shadow.y-groundY)/shadowFactor,handHeight,true);}
+        x=groundX; y=groundY-height; controlled=true;
       } else { x=worldX(item.place.tile%view.level.width+0.5); y=worldY(Math.floor(item.place.tile/view.level.width)+0.5);if(item.place.kind==='counter'){x+=21;y-=34;} }
       const begin=pool.used;
       drawItem(item,x,y,controlled,item.place.kind==='counter');
+      if(item.place.kind==='flight')for(let i=begin;i<pool.used;i++){const node=pool.entries[i];if(node)trackFlight(item,node,node.x-x,node.y-y,releaseHeight,false);}
       if(item.place.kind==='held'){
         const index=cookIndex(item.place.cook);
         const cook=view.cooks[index];
@@ -189,7 +207,8 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
     const kitchenTexture = kitchenTextures.get(view.level.id);
     if (!kitchenTexture) throw new Error('Kitchen was not prepared before ready');
     background.texture = kitchenTexture;
-    const baked = assets.levelBackgrounds?.[view.level.id];
+    const candidate = bakeFor(view.level);
+    const baked = candidate && assets.frames.has(candidate.set) ? candidate : undefined;
     background.scale.set(baked ? assets.divisor : 1);
     const packed = baked ? assets.frames.get(baked.set) : undefined;
     background.position.set(packed?.frame.trim[0] ?? 0, packed?.frame.trim[1] ?? 0);
@@ -218,6 +237,7 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
       }
       for(let slot=cookBegin;slot<pool.used;slot++){const n=pool.entries[slot];if(n)setDepth(n,y*10+(slot-cookBegin)*0.1);}
     }
+    if(view.trolley){const tile=view.trolley.tile;place(assets.frames.get('station-plating'),worldX(tile%view.level.width+0.5),worldY(Math.floor(tile/view.level.width)+0.5),'root');}
     drawItems();
     for(let stationIndex=0;stationIndex<view.stations.length;stationIndex++){const s=view.stations[stationIndex];if(s?.fire){const fire=place(fireFrames[motion.matches?0:Math.floor(view.tick/60*(fireAnimation?.fps ?? 0))%fireFrames.length],worldX(s.tile%view.level.width)+TILE-21,worldY(Math.floor(s.tile/view.level.width))+34,'origin',1,undefined,false,-10000-s.tile);if(fire)setDepth(fire,19999.5);}}
     panels.update(view,motion.matches);
@@ -245,6 +265,14 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
       const n=pool.entries[i];if(!n)continue;
       n.sprite.position.set(cookPosition(n.oldX,n.x,alpha,n.controlled),cookPosition(n.oldY,n.y,alpha,n.controlled));
     }
+    for(let i=0;i<flying.used;i++){
+      const entry=flying.entries[i];if(!entry?.item || !entry.node)continue;
+      const pose=flightPose(entry.item,view.tick+(motion.matches?0:Math.min(1,(now-publishedAt)*60/1000)),poseBuffer);
+      const height=pose.height+entry.handHeight*pose.release;
+      const factor=entry.shadow?1/(1+height/(TILE*0.5)):1;
+      entry.node.sprite.position.set(worldX(pose.x)+entry.x*factor,worldY(pose.y)+entry.y*factor-(entry.shadow?0:height));
+      if(entry.shadow){entry.node.sprite.alpha=factor;entry.node.sprite.scale.set(assets.divisor*factor);}
+    }
     panels.render(view.tick+(now-publishedAt)*60/1000,motion.matches);
     const progress = motion.matches ? 1 : Math.min(1, (now-stageAt)/duration.slow);
     stage.position.x = lerp(stageFrom,stageTo,kitchenMoveCurve[Math.max(0, Math.round(progress * duration.slow))] ?? 1);
@@ -254,9 +282,10 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
   root.style.background=THEMES.console.background.colour;
   root.style.height="100%";
   drawBackground();
-  for (const level of [TUTORIAL_LEVEL, ROUND_LEVEL, view.level]) {
+  for (const level of [TUTORIAL_LEVEL, selectedLevel, view.level]) {
     if (kitchenTextures.has(level.id)) continue;
-    const baked = assets.levelBackgrounds?.[level.id];
+    const candidate = bakeFor(level);
+    const baked = candidate && assets.frames.has(candidate.set) ? candidate : undefined;
     if (baked) {
       const packed = assets.frames.get(baked.set);
       if (!packed) throw new Error('Baked kitchen frame unavailable');

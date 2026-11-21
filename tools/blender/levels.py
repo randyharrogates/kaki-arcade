@@ -12,6 +12,13 @@ import sys
 # Venue trim jade (kopitiam tiles, from the A-06 board; kept here, not in the station palette,
 # so the station renders' stamps do not change). Named in the A-06 decision.
 VENUE_JADE = '#5E9C84'
+# D-292: venue-only floor tones; shared fixture palette stays unchanged.
+VENUE_FLOORS = {
+    'kopitiam': '#EFEAE2',
+    'hawker centre': '#E2E6DF',  # muted jade-grey, steel/jade family
+    'pasar malam': '#E9DFD5',  # pale warm wood family
+    'zi char': '#E6DCC3',
+}
 
 # Blender runs this file with -P, which does not put its folder on the path; kalib sits beside it.
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -32,6 +39,18 @@ def baked_body(kind):
     # consumable) are absent by default, including future item station kinds.
     import station_geometry as G
     return body_kind(kind) in G.FIXTURES and G.metadata(body_kind(kind))['staticBody']
+
+
+def bake_geometry(kind):
+    """TR-050: keep A-05 fixture bodies, omitting consumable plates in bakes."""
+    import station_geometry as G
+    kind = body_kind(kind)
+    parts = G.geometry(kind)
+    # These fixtures use balls only for plates; rack uprights and counter
+    # boxes remain byte-for-byte the shared station geometry's metadata.
+    if kind in ('plating', 'dish-rack', 'return-counter'):
+        return [part for part in parts if part['shape'] != 'ball']
+    return parts
 
 
 def body_top(kind):
@@ -62,6 +81,34 @@ def project(level, x, y, z=0):
     c = camera(level)
     return [round(960+120*(x-level['width']/2), 4),
             round(540-((level['height']/2-y-c['Y0'])*.866+z*.5)*120, 4)]
+
+
+# TR-051/PERF-024: maximum receiver margin at the 1080p anchor projection.
+CONTACT_BAND = 21
+ALPHA_THRESHOLD = 8  # discard sampling noise 0..7 / 255
+
+
+def kitchen_bounds(level):
+    """Conservative projected body envelope: slab underside to 1.2-tile walls.
+
+    Includes every body top if a future fixture exceeds the walls. Anchors and
+    floor use the same camera/project function; right/bottom are exclusive.
+    """
+    height = max([1.2] + [body_top(a['kind']) for a in level['stations']
+                              if baked_body(a['kind'])])
+    points = [project(level, x, y, z) for x in (0, level['width'])
+              for y in (0, level['height']) for z in (-.12, height)]
+    return (math.floor(min(p[0] for p in points)), math.floor(min(p[1] for p in points)),
+            math.ceil(max(p[0] for p in points)), math.ceil(max(p[1] for p in points)))
+
+
+def contact_bounds(level):
+    left, top, right, bottom = kitchen_bounds(level)
+    # Round inward to even edges: half detail is exact and never exceeds 21 px.
+    return (max(0, math.ceil((left-CONTACT_BAND)/2)*2),
+            max(0, math.ceil((top-CONTACT_BAND)/2)*2),
+            min(1920, math.floor((right+CONTACT_BAND)/2)*2),
+            min(1080, math.floor((bottom+CONTACT_BAND)/2)*2))
 
 
 def exports(level):
@@ -146,11 +193,12 @@ def build(level, look, out):
 
     cream = material('#F4F1E8')
     trim = material(G.PALETTE['wood'] if look == 'tile' else VENUE_JADE)
-    floor = material('#EFEAE2' if level['venue'] == 'kopitiam' else '#E6DCC3',
+    floor = material(VENUE_FLOORS[level['venue']],
                      'tile' if look == 'tile' else 'terrazzo')
     w, h = level['width'], level['height']
-    # Quiet grain backdrop continues behind HUD; no kitchen fixtures enter that band.
-    K.rbox(None, (0, 0, -.24), (60, 60, .12), material('#EFEAE2'), bevel=0)
+    # Transparent receiver keeps only contact shadows outside the finite slab.
+    K.floor(catcher=True)
+    bpy.context.object.location.z = -.12
     # Finite floor extent leaves HUD clear. World surface is at z=0.
     K.rbox(None, (0, 0, -.06), (w, h, .12), floor, bevel=.015)
     band = golden_band_height() if look == 'golden' else .21
@@ -175,7 +223,7 @@ def build(level, look, out):
             continue
         kind = body_kind(anchor['kind'])
         root = K.new_root(anchor['id'])
-        for part in G.geometry(kind):
+        for part in bake_geometry(kind):
             m = K.mat(G.PALETTE[part['colour']])
             if part['shape'] == 'box':
                 K.rbox(root, part['at'], part['size'], m, bevel=.04)
@@ -186,7 +234,7 @@ def build(level, look, out):
         root.location = (anchor['tile'] % w+.5-w/2, h/2-(anchor['tile']//w+.5), 0)
     K.lights()
     # Blender orthographic scale is frame WIDTH in landscape, hence 1920/120.
-    K.render('background', 1920, 1080, (0, camera(level)['Y0'], 0), 60, 16)
+    K.render('background', 1920, 1080, (0, camera(level)['Y0'], 0), 60, 16, transparent=True)
     write_exports(level, out)
 
 

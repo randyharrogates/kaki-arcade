@@ -1,6 +1,6 @@
 import { makePlayers } from '@kaki/platform/kit';
 import { peekPoker } from '../../../games/peek-poker/src';
-import { expect, it } from 'vitest';
+import { afterEach, expect, it, vi } from 'vitest';
 import { sessionRegistrations } from './game-registry';
 import { ConsoleScreen, publicViewKey } from '../../../games/peek-poker/host';
 it('PP-030 PP-031 registers the public-only console table', async () => {
@@ -22,4 +22,18 @@ it('PP-012 registers the shell record codec with a non-null empty record', async
   state.players.forEach(player => { player.score = 10; });
   const tie = peekPoker.publicView(state);
   expect(record?.savedView(tie, state)).toBe(tie);
+});
+
+afterEach(() => { vi.unstubAllEnvs(); vi.unstubAllGlobals(); });
+it.each([true,false])('TR-051 level query selects a round only in DEV=%s', async dev => {
+  vi.stubEnv('DEV',dev);
+  vi.stubGlobal('location',{search:'?level=zi-char-full-house'});
+  const {loadGame} = await import('./game-registry');
+  const {tabaoRush}=await import('../../../games/tabao-rush/src');
+  const game = await loadGame('tabao-rush') as typeof tabaoRush;
+  const state = game.init(808,makePlayers(1,false),{}, {firstInRoom:false,data:{},saved:null,teams:false});
+  const view = game.publicView(state) as {roundLevelId?:string;level:{id:string}};
+  expect(view.level.id).toBe(dev ? 'zi-char-full-house' : 'kopitiam-first-shift');
+  expect(view.roundLevelId).toBe(dev ? 'zi-char-full-house' : undefined);
+  if(!dev)expect(game).toBe(tabaoRush);
 });

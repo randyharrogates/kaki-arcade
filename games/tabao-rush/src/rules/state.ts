@@ -31,8 +31,8 @@ export interface Level {
   readonly venue?: 'kopitiam' | 'hawker centre' | 'pasar malam' | 'zi char';
   readonly id: string;
   readonly name?: string;
-  /** Inert hooks retained for later level behaviours. */
-  readonly twists?: readonly { readonly kind: string }[];
+  /** Authored twists; the trolley path is shared by rules and rendering. */
+  readonly twists?: readonly { readonly kind: string; readonly path?: readonly number[] }[];
   readonly kitchenIds?: readonly string[];
   /** T-06 level hooks; omitted means first introduced dish and the default round. */
   readonly allowedDishes?: readonly string[];
@@ -84,6 +84,7 @@ export type ItemLocation =
   | { readonly kind: 'floor'; readonly tile: number }
   | { readonly kind: 'flight'; readonly start: Point; readonly end: Point;
       readonly rest: { readonly kind: 'counter' | 'floor'; readonly tile: number };
+      readonly hop?: { readonly start: Point; readonly end: Point; readonly duration: number };
       readonly startStep: number; readonly duration: number; readonly thrower: string };
 
 /** Processing replaces kind in place, preserving identity and ingredient; carrying relocates. */
@@ -109,6 +110,8 @@ export interface Item {
 }
 
 export interface TabaoState {
+  readonly trolley?: { readonly index: number; readonly tile: number; readonly direction?: 1 | -1; readonly blockedSince?: number };
+  readonly roundLevelId?: string | undefined;
   readonly teamSize?: number;
   readonly botCrates?: Readonly<Record<string, number>>;
   readonly botParking?: readonly number[];

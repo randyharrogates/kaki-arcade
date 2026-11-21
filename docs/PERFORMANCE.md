@@ -112,7 +112,8 @@ Stated on the help page (REL-003):
 - PERF-023 measures each installed game's lazy code/static closure and internal lazy
   loaders, excluding files already charged to the lobby shell, plus its manifest-declared
   round atlases, music and deployed data. The check conservatively retains both atlas
-  resolutions and music encodings and all declared levels for a game. Wok Kaki includes
+  resolutions and music encodings. A game with several levels or arenas is measured per round:
+  shared code, data and round assets plus the largest single level's own files (D-342). Wok Kaki includes
   level backgrounds and manifest-named station anchors/collision data whenever deployed;
   absent optional data files are not counted. Rabakz includes its question-bank chunks and
   the photograph manifest and the whole photograph library under RZ-020 (a conservative

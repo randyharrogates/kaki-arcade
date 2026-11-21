@@ -2,7 +2,7 @@ import { BUTTON } from '@kaki/platform';
 import type { StepInputs } from '@kaki/platform';
 import { accepts, automatic } from './stations';
 import { assemblyAction, checkRecipe, containerOf, RECIPES, readyForContainer } from './recipes';
-import { items } from './state';
+import { COOK_RADIUS, items } from './state';
 import type { Cook, Station, TabaoState } from './state';
 
 export interface BotPlan {
@@ -26,6 +26,13 @@ function neighbours(s: TabaoState, tile: number): number[] {
   return [-s.level.width, 1, s.level.width, -1].map(d => tile + d).filter(t =>
     Math.abs(t % s.level.width - tile % s.level.width) + Math.abs(Math.floor(t / s.level.width) - Math.floor(tile / s.level.width)) === 1 && s.level.tiles[t]?.kind === 'floor');
 }
+function trolleyPath(s: TabaoState): readonly number[] {
+  return s.level.twists?.find(t => t.kind === 'moving-trolley')?.path ?? [];
+}
+function trolleyBlocked(s: TabaoState, tile: number): boolean {
+  const track = trolleyPath(s), trolley = s.trolley;
+  return !!trolley && (tile === trolley.tile || tile === track[(trolley.index + (trolley.direction ?? 1) + track.length) % track.length]);
+}
 function distance(s: TabaoState, c: Cook, tile: number): number {
   return Math.hypot(tile % s.level.width + 0.5 - c.x, Math.floor(tile / s.level.width) + 0.5 - c.y);
 }
@@ -34,18 +41,18 @@ function parking(
   blocked: Set<number>, claimed: Set<number>, plans: Readonly<Record<string, BotPlan>>,
 ): boolean {
   return (s.botParking?.includes(tile) ?? (s.level.tiles[tile]?.kind === 'floor' && neighbours(s, tile).length === 4 && neighbours(s, tile).every(t => neighbours(s, t).length !== 2))) &&
-    !blocked.has(tile) && !claimed.has(tile) &&
+    !trolleyPath(s).includes(tile) && !blocked.has(tile) && !claimed.has(tile) &&
     (!workingCook || workingCook.id === c.id || distance(s, workingCook, tile) > 1.5) &&
     !Object.entries(plans).some(([id, plan]) => id !== c.id && plan.path.includes(tile));
 }
-/** Bounded BFS only on task changes or obstruction, never on every step. */
-function path(s: TabaoState, c: Cook, goal: number, blocked: Set<number>): number[] {
+/** Bounded BFS for work routes and immediate track evacuation. */
+function path(s: TabaoState, c: Cook, goal: number, blocked: Set<number>, crossing = false): number[] {
   const start = ownTile(s, c), queue = [start], previous = new Map<number, number>([[start, -1]]);
   for (const at of queue) {
     if (at === goal) { const result: number[] = []; let t = at; while (t !== start) { result.unshift(t); t = previous.get(t) ?? start; } return result; }
-    for (const next of neighbours(s, at)) if (!previous.has(next) && !blocked.has(next)) { previous.set(next, at); queue.push(next); }
+    for (const next of neighbours(s, at)) if (!previous.has(next) && !blocked.has(next) && !trolleyBlocked(s, next) && (crossing || !trolleyPath(s).includes(next))) { previous.set(next, at); queue.push(next); }
   }
-  return [];
+  return !crossing && trolleyPath(s).length ? path(s, c, goal, blocked, true) : [];
 }
 function task(s: TabaoState, c: Cook, reserved: Set<number>, orderIndex = 0, ownerId = c.id): { tile: number; act?: boolean; floor?: boolean } | undefined {
   const kitchenStations = Object.values(s.stations ?? {}).filter(t => !t.fire && (!t.kitchen || t.kitchen === c.kitchen));
@@ -115,8 +122,9 @@ function support(s: TabaoState, c: Cook, reserved: Set<number>): { tile: number;
 export function botInputs(state: TabaoState, inputs: StepInputs): { state: TabaoState; inputs: StepInputs } {
   if (!state.players.some(p => p.bot)) return { state, inputs };
   if (!state.botCrates) state = { ...state, botCrates: Object.fromEntries(state.level.tiles.flatMap((tile,index) => tile.kind === 'station' && tile.ingredient ? [[tile.ingredient,index] as const] : [])) };
-  const parkingTiles = state.botParking ?? state.level.tiles.flatMap((_, tile) => neighbours(state, tile).length === 4 && neighbours(state, tile).every(t => neighbours(state, t).length !== 2) ? [tile] : []);
-  const frames = new Map(inputs.frames), plans = { ...state.botPlans }, reserved = new Set<number>();
+  const parkingTiles = (state.botParking ?? state.level.tiles.flatMap((_, tile) => neighbours(state, tile).length === 4 && neighbours(state, tile).every(t => neighbours(state, t).length !== 2) ? [tile] : [])).filter(tile => !trolleyPath(state).includes(tile));
+  const frames = new Map(inputs.frames), reserved = new Set<number>();
+  let plans: Record<string, BotPlan> = { ...state.botPlans };
   const humans = state.cooks.filter(c => !state.players.find(p => p.id === c.id)?.bot);
   const claimed = new Set<number>();
   for (const cook of state.cooks) {
@@ -133,7 +141,7 @@ export function botInputs(state: TabaoState, inputs: StepInputs): { state: Tabao
     // A stranded worker can route through parking spaces briefly; their idle
     // occupants then see the route and choose another safe parking tile.
     const routeUntil = (plans[cook.id]?.stalled ?? 0) >= 59 ? state.tick+120 : plans[cook.id]?.routeUntil ?? 0;
-    const blocked = new Set<number>();
+    const blocked = new Set<number>(trolleyPath(state).filter(tile => trolleyBlocked(state, tile)));
     for (const human of humans) {
       blocked.add(ownTile(state, human));
       const frame = inputs.frames.get(human.id);
@@ -142,7 +150,7 @@ export function botInputs(state: TabaoState, inputs: StepInputs): { state: Tabao
     for (const other of state.cooks) if (other.id !== cook.id && state.players.find(p => p.id === other.id)?.bot && !plans[other.id]?.path.length && (routeUntil <= state.tick || state.inventory.held[other.id] || plans[other.id]?.pressed)) blocked.add(ownTile(state, other));
     // Reserve work positions, and park idle cooks in open floor rather than passages.
     if (blocked.has(ownTile(state, cook))) target = -1;
-    const approaches = target < 0 ? [] : (choice?.floor ? [target] : neighbours(state, target)).filter(t => !blocked.has(t) && !claimed.has(t));
+    const approaches = target < 0 ? [] : (choice?.floor ? [target] : neighbours(state, target)).filter(t => !trolleyPath(state).includes(t) && !blocked.has(t) && !claimed.has(t));
     let goal = approaches.sort((a, b) => distance(state, cook, a) - distance(state, cook, b))[0];
     if (goal === undefined) {
       target = -1;
@@ -165,13 +173,33 @@ export function botInputs(state: TabaoState, inputs: StepInputs): { state: Tabao
         .sort((a,b) => distance(state,cook,a)-distance(state,cook,b))[0];
       yieldUntil = state.tick+120;
     }
-    if (yieldUntil > state.tick && yieldGoal !== undefined && !blocked.has(yieldGoal)) { goal = yieldGoal; target = -1; }
+    if (yieldUntil > state.tick && yieldGoal !== undefined && !trolleyPath(state).includes(yieldGoal) && !blocked.has(yieldGoal)) { goal = yieldGoal; target = -1; }
+    const crossing = previous?.path.some(tile => trolleyPath(state).includes(tile)) &&
+      !previous.path.some(tile => blocked.has(tile));
+    let exitRoute: number[] | undefined;
+    // Clear the track before reconsidering work or yielding.
+    if (trolleyPath(state).includes(ownTile(state, cook))) {
+      // Work reservations must not strand a cook on the track. Cook collision
+      // still applies; choose the shortest exit instead of completing a long crossing.
+      const exitBlocked = new Set(trolleyPath(state).filter(tile => trolleyBlocked(state, tile)));
+      const escape = state.level.tiles.flatMap((tile, i) => tile.kind === 'floor' && !trolleyPath(state).includes(i) && !exitBlocked.has(i) ? [i] : [])
+        .map(tile => ({ tile, route: path(state, cook, tile, exitBlocked) }))
+        .filter(exit => exit.route.length > 0)
+        .sort((a, b) => a.route.length - b.route.length || distance(state, cook, a.tile) - distance(state, cook, b.tile))[0];
+      if (escape) { goal = escape.tile; target = -1; exitRoute = escape.route; }
+    }
+    if (!trolleyPath(state).includes(ownTile(state, cook)) && trolleyPath(state).some(tile =>
+      cook.x + COOK_RADIUS > tile % state.level.width && cook.x - COOK_RADIUS < tile % state.level.width + 1 &&
+      cook.y + COOK_RADIUS > Math.floor(tile / state.level.width) && cook.y - COOK_RADIUS < Math.floor(tile / state.level.width) + 1)) {
+      goal = crossing && previous ? previous.target : ownTile(state, cook); target = -1;
+    }
     let x = 0, y = 0, mask = 0;
     if (goal !== undefined) {
       claimed.add(goal); if (target >= 0) reserved.add(target);
       let plan = plans[cook.id];
       const stalled = plan?.x === cook.x && plan.y === cook.y && ownTile(state, cook) !== goal ? (plan.stalled ?? 0) + 1 : 0;
-      if (plan?.target !== goal || stalled >= 60 || plan.path.some(t => blocked.has(t))) plan = { target: goal, path: path(state, cook, goal, blocked) };
+      if (plan?.target !== goal || stalled >= 60 || plan.path.some(t => blocked.has(t)) || (state.trolley && !plan.path.length && ownTile(state, cook) !== goal)) plan = { target: goal, path: path(state, cook, goal, blocked) };
+      if (exitRoute) plan = { target: goal, path: exitRoute };
       let route = plan.path;
       while (route[0] !== undefined && Math.hypot(route[0] % state.level.width + 0.5 - cook.x, Math.floor(route[0] / state.level.width) + 0.5 - cook.y) < 0.06) route = route.slice(1);
       plans[cook.id] = { ...plan, path: route, x: cook.x, y: cook.y, stalled: stalled >= 60 ? 0 : stalled };
@@ -187,6 +215,9 @@ export function botInputs(state: TabaoState, inputs: StepInputs): { state: Tabao
         else if (cook.targetTile === target) mask = 1 << (choice?.act ? BUTTON.FACE_RIGHT : BUTTON.FACE_BOTTOM);
         else { x = (target % state.level.width + 0.5 - cook.x) * 0.2; y = (Math.floor(target / state.level.width) + 0.5 - cook.y) * 0.2; }
       }
+    } else if (state.trolley) {
+      // A worker with no available goal must not retain an obsolete crossing.
+      plans = Object.fromEntries(Object.entries(plans).filter(([id]) => id !== cook.id));
     }
     const carrying = state.inventory.held[cook.id]?.id ?? -1;
     // Release after a successful transfer before issuing the next Pick-up edge

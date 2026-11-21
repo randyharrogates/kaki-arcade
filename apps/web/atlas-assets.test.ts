@@ -29,3 +29,26 @@ it('PLAT-036 publishes both hashed music codecs beside the production manifest',
   expect(() => { publishAtlases(JSON.stringify({ atlases: [], music: { A: { webm: { file: '../outside.webm' } } } }),
     'assets/manifest.json', () => new Uint8Array(), emit); }).toThrow('Invalid atlas');
 });
+
+it('TR-051/PERF-024 publishes every real manifest station anchor beside the atlases', async () => {
+  const { readFileSync } = await import('node:fs');
+  const root = new URL('../../assets/dist/', import.meta.url);
+  const source = readFileSync(new URL('manifest.json', root), 'utf8');
+  const manifest = JSON.parse(source) as { levelBackgrounds: Record<string, { stationAnchors: string }> };
+  const emitted = new Map<string, Uint8Array>();
+  publishAtlases(source, 'assets/manifest.json', file => readFileSync(new URL(file, root)),
+    (file, bytes) => { emitted.set(file, bytes); });
+  const anchors = [...new Set(Object.values(manifest.levelBackgrounds).map(b => b.stationAnchors))];
+  expect(anchors.length).toBeGreaterThan(0);
+  expect([...emitted.keys()].filter(file => file.endsWith('.json')).sort()).toEqual(anchors.map(file => `assets/${file}`).sort());
+  for (const file of anchors) expect(emitted.get(`assets/${file}`)).toEqual(readFileSync(new URL(file, root)));
+});
+
+it('TR-051 only permits safe JSON filenames explicitly named as station anchors', () => {
+  const publish = (file: string, anchor: boolean) => { publishAtlases(JSON.stringify({
+    atlases: anchor ? [] : [{ full: { file }, half: { file } }],
+    levelBackgrounds: anchor ? { kitchen: { stationAnchors: file } } : {},
+  }), 'assets/manifest.json', () => new Uint8Array(), vi.fn()); };
+  expect(() => { publish('other.json', false); }).toThrow('Invalid atlas');
+  expect(() => { publish('../outside.json', true); }).toThrow('Invalid atlas');
+});

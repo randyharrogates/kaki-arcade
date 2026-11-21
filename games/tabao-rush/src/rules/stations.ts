@@ -1,7 +1,7 @@
 import { arriveOrders, completeOrder, kitchenId } from './orders';
 import { secondsToSteps } from '@kaki/platform';
 import type { Cook, Item, Station, StationType, TabaoState } from './state';
-import { floorTile, heldItem, relocate } from './items';
+import { floorTile, heldItem, relocate, trolleyPath } from './items';
 import { readyForContainer, assemblyAction, CAPACITY, checkRecipe, containerOf, food, ingredientAccepted, potAddition, REJECTION_STEPS } from './recipes';
 
 export const ASSEMBLY_STEPS = secondsToSteps(1);
@@ -99,7 +99,7 @@ function separateCup(state: TabaoState, plate: Item, tile: number, cook?: string
   if (beside !== undefined) return { ...state, inventory: { ...state.inventory, counters: { ...state.inventory.counters, [beside]: { ...cup, place: { kind: 'counter', tile: beside } } } } };
   const point = state.cooks.find((c) => c.id === cook) ?? { x: tile % state.level.width + 0.5, y: Math.floor(tile / state.level.width) + 0.5 };
   const own = Math.floor(point.y) * state.level.width + Math.floor(point.x);
-  const floor = state.level.tiles[own]?.kind === 'floor' ? own : floorTile(state, point);
+  const floor = state.level.tiles[own]?.kind === 'floor' && !trolleyPath(state).includes(own) ? own : floorTile(state, point);
   return { ...state, inventory: { ...state.inventory, floorCount: state.inventory.floorCount + 1, floor: { ...state.inventory.floor, [floor]: [...(state.inventory.floor[floor] ?? []), { ...cup, place: { kind: 'floor', tile: floor } } as Item].sort((a, b) => a.id - b.id) } } };
 
 }

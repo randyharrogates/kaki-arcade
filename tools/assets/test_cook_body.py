@@ -146,6 +146,7 @@ class CookDecisionJobTests(unittest.TestCase):
             self.assertNotEqual(changed_digest, digest)
             self.assertEqual(p.stale_reason(outputs, stamp, changed_digest), 'content stamp differs')
         for job in config['renders']:
+            # Level and station jobs must be fresh after integrator rendering.
             if job['script'] not in ('cook.py', 'cook_walk.py'):
                 _, outputs, stamp, digest, _ = p.render_job(job, source)
                 self.assertIsNone(p.stale_reason(outputs, stamp, digest), job['id'])
