@@ -399,3 +399,68 @@ stills; explicitly verify that a solo human can choose a different cook before
 confirming. Preserve a report of any inability to choose as a possible TR-064
 app fault. No new visual pass or measured runtime is claimed. Existing phone
 contracts and run ceilings are unchanged. No commit was made, as instructed.
+
+## Round 10 — absent marker focus blocks paused-clock polling (PLAT-025)
+
+### Cause and fix
+
+Inspected rerun4-1122 C-11's 12-host-failure.png and 14-phone2-failure.png.
+The TV shows Pick a side, Red 1 / Blue 3 and Cloud Noodle as leader; the
+second phone shows its Blue identity and Stick to move. These are existing
+failure stills, not a new UAT pass.
+
+The brief's proposed local C-11 focus wait is not present in this worktree:
+C-11 already calls moveMarker → focusMarker → remotePress in tv-select.ts.
+The failure is inside that shared path. Its focus signature used
+getAttribute on `.team-player[data-focused="true"]`, catching an absent
+marker only after Playwright's locator timeout. remotePress checks that
+signature inside its remote-mounted predicate. The predicate never returns,
+so h.until cannot reach runFor: this explains simulated 0 ms and the last
+predicate value being undefined. The diagnostic alone does not establish
+an app fault.
+
+Added focusedMarkerSeat, an immediate evaluateAll snapshot returning null
+when focus is absent. Shared marker navigation and team Start navigation
+now use it, leaving the shared h.until loop free to advance the paused TV
+clock. No app input or phone contract was changed.
+
+### Sweep and complete list of slices changed
+
+- X-11-tv-selection: replaced its duplicate console remote retry/mount loop
+  with shared remotePress. Its team Start signature and acknowledgement
+  now use focusedMarkerSeat instead of a timeout-catching getAttribute.
+
+C-11-team-setup itself is unchanged: the fix is in its existing shared
+helper. Its ownMove already uses h.until with a non-blocking predicate on
+an existing marker/status. Its leave/join waits run with the clock restored
+by remotePress, so they were retained.
+
+Swept uat/slices for `paused TV clock`, `h.until(`, `waitForFunction`,
+`remote mounted`, local until loops and clock install/pause/resume sites.
+The other h.until callers already delegate advancement to helpers.until;
+X-12's wrapper also advances installed phone clocks with the TV. C-09's
+new-leader mount predicate uses count. X-13's mount/ack waits use h.until.
+X-11's cook face-button mount/ack loop likewise uses h.until and is a
+different controller layout, so it remains. Local phase loops in C-21,
+C-29d, R-08, R-13 and R-15 already call clock.runFor. Host waitForFunction
+sites in fixture renderers, keyboard/lobby scripts and viewport checks
+were retained; X-12 explicitly resumes before its visibility waits, and
+its rzReady wait loads a presentation fixture rather than acknowledging a
+phone press. No other wait in the searched class required changing.
+
+### Close-out and Requests
+
+Checks ran one at a time with VITEST_MAX_WORKERS=2 and
+PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false:
+
+- tools/uat/tv-select.test.ts: 10 non-DOM tests pass. New regression starts
+  with absent marker focus and absent phone remote, delivers focus only
+  when runFor executes, and confirms completion without a stale press.
+- pnpm exec tsc -b: pass.
+- ESLint on tv-select.ts, tv-select.test.ts and X-11-tv-selection.mjs: pass
+  after correcting a type-import lint error in the new test.
+- Design lint: pass, 734 files scanned.
+
+Integrator: rerun C-11 with --phones 4 and X-11 with eight phones, inspecting
+marker navigation and team Start. No browser/DOM tests, pnpm uat, git,
+commits or new visual-pass claims were made. Ports remain 6850/6851/6852.

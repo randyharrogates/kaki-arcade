@@ -1,4 +1,4 @@
-import { waitSettingsSettled } from '../../tools/uat/tv-select.js';
+import { waitSettingsSettled, remotePress, focusedMarkerSeat } from '../../tools/uat/tv-select.js';
 import { keyboardTeamsBundle } from '../../tools/uat/presentation.mjs';
 import { joinKeyboard } from '../../tools/uat/keyboard.js';
 import { resizeViewport } from '../../tools/uat/viewport.js';
@@ -51,14 +51,7 @@ export default async function tvSelection(h) {
   /** Retry only after waiting for an authoritative effect. No retries for negative checks.
    * @param {Page} page @param {Key} key @param {() => Promise<boolean>} done @param {string} label */
   async function press(page, key, done, label) {
-    for (let attempt = 0; attempt < 5; attempt++) {
-      if (await done()) return;
-      await until(() => visible(control(page, key)), `${label}: remote mounted`);
-      await control(page, key).click();
-      try { await until(done, label, 1800); return; }
-      catch (error) { if (!(error instanceof Error) || !error.message.includes('phase wait timed out')) throw error; }
-    }
-    assert.ok(await done(), `${label}: no acknowledgement after five presses`);
+    await remotePress(h, page, key, done, label);
   }
   /** Game picker presses also acknowledge the host before retrying.
    * @param {Page} page @param {'circle'|'cross'} face @param {() => Promise<boolean>} done @param {string} label */
@@ -189,8 +182,8 @@ export default async function tvSelection(h) {
   }
   async function startMatch() {
     for (let i = 0; i < 10 && !await visible(h.host.locator('.team-screen footer button[data-focused="true"]')); i++) {
-      const before = await h.host.locator('.team-player[data-focused="true"]').getAttribute('data-seat').catch(() => null);
-      await press(leader(), 'Down', async () => await visible(h.host.locator('.team-screen footer button[data-focused="true"]')) || await h.host.locator('.team-player[data-focused="true"]').getAttribute('data-seat').catch(() => null) !== before, 'focus team Start');
+      const before = await focusedMarkerSeat(h);
+      await press(leader(), 'Down', async () => await visible(h.host.locator('.team-screen footer button[data-focused="true"]')) || await focusedMarkerSeat(h) !== before, 'focus team Start');
     }
     await press(leader(), 'Circle', () => visible(h.host.locator('.rz-question')), 'start Rabakz question');
     matchReady = true;
