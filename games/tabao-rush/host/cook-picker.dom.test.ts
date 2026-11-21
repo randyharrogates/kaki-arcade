@@ -110,7 +110,7 @@ it('TR-064 TR-061 D-355 option A fits TV safe margins with eight cursors, rail a
       expect(await page.locator('.ka-layout-engine').getAttribute('data-fits')).toBe('true');
       expect(await page.locator('.ka-controller-play').isVisible()).toBe(true);
       expect(await page.locator('.ka-controller-portrait').isVisible()).toBe(false);
-      expect(await page.getByText('You are on Songkok · Circle to take',{exact:true}).count()).toBe(1);
+      expect(await page.getByText('Songkok · ○ to take',{exact:true}).count()).toBe(1);
       expect(await page.locator('.ka-controller-heading').evaluate(node=>node.scrollWidth<=node.clientWidth)).toBe(true);
       expect(await page.locator('.ka-layout-engine button').count()).toBe(2);
       await page.close();
