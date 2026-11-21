@@ -61,18 +61,27 @@ it('TR-061 PLAT-020 option A fits TV safe margins with eight cursors, rail and r
         expect(await page.locator('.tr-cook-team').textContent()).toBe('Randy: Team size ‹ 8 cooks › · ↓ to change · Circle confirms · Cross returns');
         expect(await page.locator('.tr-cook-card[data-taken="true"] img, .tr-cook-card[data-taken="true"] .tr-cook-apron').evaluateAll(nodes=>nodes.every(node=>getComputedStyle(node).opacity==='1'))).toBe(true);
         expect(await page.locator('.tr-cook-owner:not([hidden])').count()).toBe(3);
+        expect(await page.locator('.tr-cook-art').evaluateAll(nodes=>nodes.every(node=>{
+          const card=node.parentElement;
+          return card !== null && node.getBoundingClientRect().height >= card.getBoundingClientRect().height * 0.55;
+        }))).toBe(true);
         for (const count of [1,4,8]) {
           await page.evaluate(count=>{ (Reflect.get(window,'renderTV') as (count:number)=>void)(count); },count);
           const badges = page.locator('.tr-cook-cursor:not([hidden]) .tr-cook-seat');
           expect(await badges.count()).toBe(count);
           const boxes = await badges.evaluateAll(nodes=>nodes.map(node=>{
-            const r=node.getBoundingClientRect(),outline=parseFloat(getComputedStyle(node).outlineWidth)*innerWidth/1920;
+            const r=node.getBoundingClientRect(),style=getComputedStyle(node),outline=Math.max(0,parseFloat(style.outlineWidth)+parseFloat(style.outlineOffset))*innerWidth/1920;
             return {x:r.x-outline,y:r.y-outline,w:r.width+2*outline,h:r.height+2*outline};
           }));
           const portrait = await page.locator('.tr-cook-art').first().boundingBox();
           const card = await page.locator('.tr-cook-card').first().boundingBox();
           if (!portrait || !card) throw Error('Missing portrait or card box');
+          expect(portrait.height).toBeGreaterThanOrEqual(card.height * 0.55);
+          expect(new Set(boxes.map(box=>box.y)).size).toBe(1);
           for (const [i,a] of boxes.entries()) {
+            expect(a.w).toBeCloseTo(34 * width / 1920, 2);
+            const previous = boxes[i-1];
+            if (previous) expect(a.x - (previous.x + previous.w)).toBeCloseTo(5 * width / 1920, 2);
             expect(a.x+a.w<=portrait.x || portrait.x+portrait.width<=a.x || a.y+a.h<=portrait.y || portrait.y+portrait.height<=a.y).toBe(true);
             expect(a.x>=card.x && a.y>=card.y && a.x+a.w<=card.x+card.width && a.y+a.h<=card.y+card.height).toBe(true);
             for (const b of boxes.slice(i+1)) expect(a.x+a.w<=b.x || b.x+b.w<=a.x || a.y+a.h<=b.y || b.y+b.h<=a.y).toBe(true);

@@ -48,7 +48,7 @@ it.each([false, true])('TR-061 cursor and Ready confirmation respect reduced mot
   expect(css).toContain('@media (prefers-reduced-motion:reduce)');
 });
 
-it('TR-061 all eight cursors stack without allocating nodes on publication', () => {
+it('TR-061 all eight cursors share one row with token gaps without allocating nodes on publication', () => {
   const createElement = vi.fn(()=>new ElementStub());
   vi.stubGlobal('document',{createElement});
   vi.stubGlobal('matchMedia',()=>({matches:true}));
@@ -63,6 +63,14 @@ it('TR-061 all eight cursors stack without allocating nodes on publication', () 
   const badges = grid?.children.slice(8).map(layer=>layer.children[0]);
   expect(badges).toHaveLength(8);
   expect(new Set(badges?.map(b=>JSON.stringify(b?.style))).size).toBe(8);
+  badges?.forEach((badge,index) => {
+    expect(badge?.style).toHaveProperty('top', 'var(--ka-space-55)');
+    expect(badge?.style).toHaveProperty('left', `calc(var(--ka-space-13) + ${String(index)} * (var(--ka-space-34) + var(--ka-space-5)))`);
+  });
+  const css = readFileSync(new URL('./cook-picker.css', import.meta.url), 'utf8');
+  expect(css).toContain('margin-top:calc(var(--ka-space-34) + var(--ka-space-13))');
+  expect(css).toContain('outline-offset:calc(-1 * var(--ka-space-5))');
+  expect(root.children[0]?.style).toHaveProperty('transform', 'translateX(-50%) scale(0.6666666666666666)');
 });
 
 it.each([false, true])('TR-064 picker exit fades once and hides on completion (reduced=%s)', async reduced => {

@@ -71,13 +71,13 @@ export function createCookPicker(root: HTMLElement, portraits: ReadonlyMap<strin
           const other = view.players[i], otherPick = view.picks?.find(p => p.player === other?.id);
           if (other && !other.bot && !other.spectating && (otherPick?.cursor ?? otherPick?.head) === focus) stack++;
         }
-        // Two rows of four badges occupy the reserved band below the name, above the portrait.
+        // One row of eight badges occupies the reserved band below the name, above the portrait.
         const transform = `translate(calc(${String(focus%4)} * (100% + var(--ka-space-21)) / 4), calc(${String(Math.floor(focus/4))} * (100% + var(--ka-space-21)) / 2))`;
         cursor.layer.dataset.held = String(pick?.held === true);
         cursor.layer.hidden = cursor.layer.hidden || focus === 8;
         cursor.layer.style.transform = transform;
-        cursor.badge.style.left = `calc(var(--ka-space-13) + ${String(stack%4)} * (var(--ka-space-34) + var(--ka-space-13)))`;
-        cursor.badge.style.top = `calc(var(--ka-space-55) + ${String(Math.floor(stack/4))} * (var(--ka-space-34) + var(--ka-space-13)))`;
+        cursor.badge.style.left = `calc(var(--ka-space-13) + ${String(stack)} * (var(--ka-space-34) + var(--ka-space-5)))`;
+        cursor.badge.style.top = 'var(--ka-space-55)';
         for (const badge of [cursor.badge,row.badge]) {
           badge.style.backgroundColor = colourTokenVar(player.colour); badge.textContent = String(player.seat);
           badge.setAttribute('aria-label',`Seat ${String(player.seat)}`);

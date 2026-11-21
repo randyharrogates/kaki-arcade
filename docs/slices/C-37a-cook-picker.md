@@ -143,3 +143,56 @@ No new rendered evidence was produced; visual acceptance remains pending.
 Integrator: re-run `games/tabao-rush/host/cook-picker.dom.test.ts` and inspect the TV
 at 1920 × 1080 and 1280 × 720, especially portrait readability with the reserved band,
 full-strength taken portraits, owner badges, cursor outline clearance and ready cook names.
+
+
+## Round 3 — portraits back to sofa size
+
+TR-061; D-357, D-359. Requested by Randy through the integrator at f649ad6a.
+Opened and inspected `/Users/randy/projects/personal/web-apps/kaki-arcade-wt/_briefs/shots/C-37a-r2-tv-1920.png`:
+taken tint, owner badges and rail names are visible, but the two-row cursor reservation
+leaves the cooks too small for sofa recognition.
+
+### Changes
+
+- Card order remains name → reserved cursor band → portrait → status, with the owner
+  badge at the name row's right. The band now reserves 47 px (34 + 13), replacing
+  102 px (89 + 13), returning 55 px to every portrait box.
+- All eight 34 px seat badges share one row with 5 px gaps: 307 px total. The 5 px
+  outline sits inside each badge, so the visible outlines cannot intersect across the gaps.
+  Badge tops remain 55 px below the card origin and the row ends at 89 px, before
+  the portrait starts at 92 px (3 px border + 8 px padding + 34 px name + 47 px band).
+  All values scale uniformly by 2/3 at 1280 × 720.
+- Updated the stub unit test for all eight positions, shared row, inset outline and
+  proportional screen transform. Updated the DOM fixture to assert every portrait box
+  is at least 55% of its card, badges share one row with 34 px sizes / 5 px gaps, and
+  badges remain mutually clear, within the card and outside the portrait.
+
+### Checks
+
+Sequential checks with `VITEST_MAX_WORKERS=2` and
+`PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false`:
+
+- Stub-only `host/cook-picker.test.ts`: pass, 8 tests; no DOM/browser environment.
+- `tsc -b tsconfig.build.json`: pass.
+- ESLint on the three changed TypeScript files: pass, zero warnings.
+- Design lint: pass, 691 files scanned.
+- DOM/browser tests, full verification, git and commits: not run, as requested.
+
+### Close-out
+
+Ready for integrator review and the permitted batch DOM/UAT run. Changes are limited to
+picker TS/CSS, its unit and DOM tests, this note and
+`uat/evidence/C-37a-cook-picker/round-3.md`. No dependencies or shared trackers changed.
+
+Measured rendered portrait box: pending integrator measurement; no new DOM/browser run
+was permitted. For the reported 295 px card height, the 55% floor is 162.25 px; the
+change restores 55 px to the previous box, and the unrun DOM assertions enforce the
+floor at both TV sizes. These are layout calculations, not a measured browser result.
+No new screenshot evidence or visual acceptance is claimed.
+
+### Requests
+
+Integrator: run the updated `games/tabao-rush/host/cook-picker.dom.test.ts`, record the
+actual portrait box width × height and card height at 1920 × 1080, and inspect sofa
+recognition and the one-row cursor clearance at both TV sizes. Rendered measurements
+and visual acceptance remain the only round-3 checks deferred by the no-browser brief.
