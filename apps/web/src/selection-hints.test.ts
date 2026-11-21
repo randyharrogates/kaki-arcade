@@ -22,3 +22,15 @@ it('PLAT-024 fits the heading while retaining the confirmation action and full t
   expect(fitted).toBe('Abcde… starts with ○');
   expect(measure(fitted)).toBeLessThanOrEqual(20);
 });
+
+it('PLAT-020 fits headings without a separator and preserves the action at the narrowest widths', () => {
+  const measure = (value: string) => value.length;
+  expect(fitPickerHeading('Choose a game', 7, measure)).toBe('Choose…');
+  expect(fitPickerHeading('Alex starts with ○', 1, measure)).toBe('… starts with ○');
+});
+
+it('PLAT-020 trims a trailing emoji by code point without leaving a lone surrogate', () => {
+  const text = 'Alex😀 starts with ○';
+  const measure = (value: string) => value.length;
+  expect(fitPickerHeading(text, text.length - 1, measure)).toBe('Alex… starts with ○');
+});

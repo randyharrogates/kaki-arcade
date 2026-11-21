@@ -1,5 +1,5 @@
 import { PhoneMenuPanel, PhoneMenuHeading } from './phone-menu-panel';
-import { menuScreen, controllerLayout, selectionStatus, scoreboardRemote } from './menu-controller';
+import { menuScreen, controllerLayout, selectionStatus, scoreboardRemote, gameplayWatchHeading } from './menu-controller';
 import { TEAM_LABELS } from '@kaki/platform';
 import { isSelectionRemote, phoneHeaderHeading } from './phone-heading';
 import '../../../packages/controller-kit/src/layout.css';
@@ -15,7 +15,7 @@ import { ControllerShell, LayoutEngine } from '@kaki/controller-kit';
 import '@kaki/controller-kit/shell.css';
 import { pickerAnnouncement } from './picker-announcement';
 import { duration } from '@kaki/ui';
-import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useRef, useState, useMemo } from 'preact/hooks';
 import { createPhone, phoneView, phoneController } from './phone';
 import type { PhoneView } from './phone';
 import { phoneBrowserDependencies } from './phone-browser';
@@ -176,8 +176,12 @@ export function GameController({ controller, view, send, sessionCommand, removeP
   const headerAction = view.gameLayout?.controls.find(c => c.id === 'header-action' && c.kind === 'options' && c.options.length === 1 && (!c.audience || c.audience === 'everyone' || (c.audience === 'leader') === view.leader));
   const pictureHeading = menuScreen(view) ? undefined : headerHeading ?? (needsPictures ? view.gameLayout?.controls.find(c => c.kind === 'text' && c.tone === 'note') : undefined);
   const consoleMenu = menuScreen(view);
-  const audienceLayout = controllerLayout(view);
-  const renderedLayout = !consoleMenu && audienceLayout ? { ...audienceLayout, controls: audienceLayout.controls.filter(c => c !== pictureHeading && c !== headerAction) } : audienceLayout;
+  const audienceLayout = useMemo(() => controllerLayout(view),
+    [view.gameLayout, view.leader, consoleMenu, view.phase, view.teamSetup?.screen]);
+  const renderedLayout = useMemo(() => {
+    if (consoleMenu || !audienceLayout?.controls.some(c => c === pictureHeading || c === headerAction)) return audienceLayout;
+    return { ...audienceLayout, controls: audienceLayout.controls.filter(c => c !== pictureHeading && c !== headerAction) };
+  }, [consoleMenu, audienceLayout, pictureHeading, headerAction]);
   // Every picture preload settles before controls unlock; failures keep labelled fallbacks.
   const picturesPending = needsPictures && pictures?.id !== gameId;
   const blocked = !view.connected;
@@ -204,10 +208,10 @@ export function GameController({ controller, view, send, sessionCommand, removeP
   const notice = !view.connected ? 'Host disconnected. Reconnecting… Your seat is kept for 2 minutes.' : view.phase === 'paused' ? view.waiting?.message ?? (view.leader ? 'Paused.' : 'Paused. Only the leader can quit.') : '';
   return <div class="phone-game-page" data-menu={consoleMenu} data-results={view.phase === 'results'} data-paused={view.phase === 'paused'} data-console-controls={Boolean(sessionCommand)} data-waiting={Boolean(view.waiting?.message)} data-blocked={blocked} data-theme={controller.theme}>
     <PhoneLive announcement={notice}/>
-    <ControllerShell {...controller} selectionRemote={consoleMenu ? view.phase !== 'results' : isSelectionRemote(view.gameLayout)} badge={view.gamePrivateView?.headerBadge} {...(consoleMenu ? { heading: <PhoneMenuHeading stats={view.phase === 'results' ? view.resultStats ?? [] : []} status={typeof view.waiting?.countdown === 'number' ? `Back in ${String(view.waiting.countdown)}` : view.waiting?.message ?? (selectionStatus(view) ?? (view.phase === 'paused' ? 'Paused' : watching ? `${view.picker?.leaderName ?? view.roomLeaderName ?? 'The leader'} chooses` : 'Watch the TV'))}/> } : { heading: pictureHeading?.kind === 'text' ? pictureHeading.text : renderedLayout?.controls.length === 0 ? 'Watch the TV' : undefined })}>
+    <ControllerShell {...controller} selectionRemote={consoleMenu ? view.phase !== 'results' : isSelectionRemote(view.gameLayout)} badge={view.gamePrivateView?.headerBadge} {...(consoleMenu ? { heading: <PhoneMenuHeading stats={view.phase === 'results' ? view.resultStats ?? [] : []} status={typeof view.waiting?.countdown === 'number' ? `Back in ${String(view.waiting.countdown)}` : view.waiting?.message ?? (selectionStatus(view) ?? (view.phase === 'paused' ? 'Paused' : watching ? `${view.picker?.leaderName ?? view.roomLeaderName ?? 'The leader'} chooses` : 'Watch the TV'))}/> } : { heading: pictureHeading?.kind === 'text' ? pictureHeading.text : gameplayWatchHeading(view) })}>
       {header && !consoleMenu && headerAction?.kind === 'options' && createPortal(<button class="phone-header-action ka-panel ka-pressable" disabled={blocked} onClick={() => { const option = headerAction.options[0]; if (option && view.gameLayout) send({ control: headerAction.id, revision: view.gameLayout.revision, phase: 'choose', value: option.id }); }}><span class="phone-session-pill">{headerAction.options[0]?.label}</span></button>, header)}
       {header && !consoleMenu && sessionCommand && createPortal(<button ref={menu} class="phone-session-button ka-pressable" disabled={blocked} onClick={() => { sessionCommand(); }}><span class="phone-session-pill">Menu</span></button>, header)}
-      <div ref={controls} class="phone-game-controls" inert={blocked || picturesPending} data-dimmed="false" aria-busy={picturesPending} aria-hidden={blocked}>{area && (view.phase !== 'results' || !portraitNow()) && renderedLayout && <LayoutEngine images={pictures?.urls ?? {}} layout={renderedLayout} privateView={consoleMenu ? null : view.gamePrivateView} area={area} viewport={area.viewport} isLeader={view.leader} onOutput={output => { if (!blocked && !picturesPending) send(output); }}/>}</div>
+      <div ref={controls} class="phone-game-controls" inert={blocked || picturesPending} aria-busy={picturesPending} aria-hidden={blocked}>{area && (view.phase !== 'results' || !portraitNow()) && renderedLayout && <LayoutEngine images={pictures?.urls ?? {}} layout={renderedLayout} privateView={consoleMenu ? null : view.gamePrivateView} area={area} viewport={area.viewport} isLeader={view.leader} onOutput={output => { if (!blocked && !picturesPending) send(output); }}/>}</div>
     </ControllerShell>
     {header && consoleMenu && createPortal(<aside class="phone-menu-actions">
       {scoreboardRemote(view) && sessionCommand && <button ref={menu} class="phone-session-button ka-panel ka-pressable" disabled={blocked} onClick={() => { sessionCommand(); }}>Menu</button>}

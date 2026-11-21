@@ -12,7 +12,7 @@ export function fitPickerHeading(text: string, width: number, measure: (text: st
   if (measure(text) <= width) return text;
   const split = text.indexOf(' starts with ');
   const suffix = split < 0 ? '' : text.slice(split);
-  let name = split < 0 ? text : text.slice(0, split);
-  while (name.length && measure(`${name}…${suffix}`) > width) name = name.slice(0, -1);
-  return `${name}…${suffix}`;
+  const name = Array.from(split < 0 ? text : text.slice(0, split));
+  while (name.length && measure(`${name.join('')}…${suffix}`) > width) name.pop();
+  return `${name.join('')}…${suffix}`;
 }

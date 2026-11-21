@@ -214,7 +214,6 @@
 
 .phone-game-page[data-menu="true"] .phone-game-controls { position: relative; z-index: 1; }
 
-.phone-game-controls[data-dimmed="true"] { opacity: var(--ka-opacity-dimmed); pointer-events: none; }
 
 .phone-menu-actions { position: relative; grid-column: 3; grid-row: 1; z-index: 3; display: flex; gap: var(--ka-space-8); align-items: center; }
 .phone-menu-actions > button, .phone-menu-actions > div > button { min-height: var(--ka-space-55); padding: var(--ka-space-8) var(--ka-space-13); cursor: pointer; }
@@ -238,8 +237,6 @@
 
 .phone-menu-status { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-/* PLAT-020: preserve each dimmed control's body on marble and felt. */
-.phone-game-controls[data-dimmed="true"] :is(.ka-kit-button, .ka-stick) { outline: var(--ka-panel-edge); outline-color: var(--ka-ink); outline-offset: 0; }
 
 /* Game settings may use the phone width; the action row stays in view. */
 .phone-menu-details:has(.phone-game-setup) { width: calc(100dvw - env(safe-area-inset-left) - env(safe-area-inset-right) - var(--ka-space-13) - var(--ka-space-13)); }

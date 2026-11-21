@@ -216,8 +216,8 @@ it('PP-005 phone game surface covers the viewport and K-09 targets fit all three
         // The header Menu action is replaced by the controller, not disabled under a veil.
         expect(await menu.count()).toBe(0);
         expect(await page.locator('.phone-game-controls').evaluate(n => ({
-          inert: n.hasAttribute('inert'), dimmed: n.getAttribute('data-dimmed'), opacity: getComputedStyle(n).opacity,
-        }))).toEqual({ inert: false, dimmed: 'false', opacity: '1' });
+          inert: n.hasAttribute('inert'), opacity: getComputedStyle(n).opacity,
+        }))).toEqual({ inert: false, opacity: '1' });
         const targets = activeMenu.getByRole('button');
         expect(await targets.count()).toBe(6);
         for (const name of ['Up', 'Down', 'Left', 'Right', 'Choose', 'Back']) {

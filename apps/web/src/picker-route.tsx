@@ -136,20 +136,21 @@ function ReadyGamePicker({ state, room, setup = null, localDevice = 'keyboard' }
 
 function PickerHeading({ expanded, text }: { expanded: boolean; text: string }) {
   const heading = useRef<HTMLHeadingElement>(null);
+  const [fitted, setFitted] = useState({ text, value: text });
   useLayoutEffect(() => {
     const element = heading.current;
     if (!element) return;
     let alive = true;
     const fit = () => {
       if (!alive) return;
-      element.textContent = text;
+      setFitted({ text, value: text });
       element.style.removeProperty('font-size');
 
       const context = document.createElement('canvas').getContext('2d');
       if (!context) return;
       const css = getComputedStyle(element);
       context.font = `${css.fontWeight} ${css.fontSize} ${css.fontFamily}`;
-      const metrics = context.measureText(element.textContent);
+      const metrics = context.measureText(text);
       const width = Math.max(metrics.width, metrics.actualBoundingBoxRight);
       const header = element.closest('header');
       if (!header) return;
@@ -157,10 +158,11 @@ function PickerHeading({ expanded, text }: { expanded: boolean; text: string }) 
       const token = width <= column ? 'var(--ka-type-89)' : 'var(--ka-type-55)';
       element.style.fontSize = token;
       context.font = `${css.fontWeight} ${getComputedStyle(element).fontSize} ${css.fontFamily}`;
-      element.textContent = fitPickerHeading(text, column, value => {
+      const value = fitPickerHeading(text, column, value => {
         const measured = context.measureText(value);
         return Math.max(measured.width, measured.actualBoundingBoxRight);
       });
+      setFitted({ text, value });
       if (!element.closest('.outgoing')) header.style.setProperty('--picker-heading-size', token);
     };
     fit();
@@ -168,5 +170,5 @@ function PickerHeading({ expanded, text }: { expanded: boolean; text: string }) 
     void document.fonts.ready.then(fit);
     return () => { alive = false; observer.disconnect(); };
   }, [expanded, text]);
-  return <h1 ref={heading} title={text} aria-label={text}>{text}</h1>;
+  return <h1 ref={heading} title={text} aria-label={text}>{fitted.text === text ? fitted.value : text}</h1>;
 }
