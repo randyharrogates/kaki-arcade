@@ -1,8 +1,9 @@
 import type { Locator, Page } from 'playwright';
 
 /** PLAT-024 / CTRL-009: follow the visible navigation contract, never a control name. */
-export function focusAxis(hint: string, orientation: string | null, layout: string): 'vertical' | 'horizontal' {
+export function focusAxis(hint: string, orientation: string | null, layout: string, hasSliders = false): 'vertical' | 'horizontal' {
   if (/↑\s*↓\s*focus|Up\s*\/\s*Down:\s*focus/i.test(hint)) return 'vertical';
+  if (hasSliders) return 'vertical';
   if (/Left and Right:\s*choose|←\s*→\s*(?:choose|focus)/i.test(hint)) return 'horizontal';
   if (orientation === 'vertical' || orientation === 'horizontal') return orientation;
   if (layout === 'column' || layout === 'grid-row') return 'vertical';
@@ -10,8 +11,8 @@ export function focusAxis(hint: string, orientation: string | null, layout: stri
   throw new Error('Keyboard focus orientation is not exposed by hints or container layout');
 }
 
-export function focusKey(axis: 'vertical' | 'horizontal', current: number, target: number): string {
-  return axis === 'vertical' ? target < current ? 'ArrowUp' : 'ArrowDown' : target < current ? 'ArrowLeft' : 'ArrowRight';
+export function focusKey(axis: 'vertical' | 'horizontal', current: number, target: number, sliderFocused = false): string {
+  return axis === 'vertical' || sliderFocused ? target < current ? 'ArrowUp' : 'ArrowDown' : target < current ? 'ArrowLeft' : 'ArrowRight';
 }
 
 /** Reach a real DOM control by keys; preserve slider values before activation/stills. */
@@ -28,6 +29,10 @@ export async function focusByKeyboard(page: Page, target: Locator): Promise<void
       const screen = node.closest('[role="dialog"], main, .screen') ?? container;
       return {
         reached: active === node,
+        container: `${container.tagName}.${container.className}`,
+        screen: `${screen.tagName}.${screen.className}`,
+        hasSliders: controls.some(control => control.getAttribute('role') === 'slider'),
+        sliderFocused: active?.getAttribute('role') === 'slider',
         current: active ? controls.indexOf(active) : -1, target: controls.indexOf(node),
         hint: [...screen.querySelectorAll('.host-hints, [role="status"]')].map(el => el.textContent).join(' '),
         orientation: container.getAttribute('aria-orientation'),
@@ -35,15 +40,22 @@ export async function focusByKeyboard(page: Page, target: Locator): Promise<void
       };
     });
     if (state.reached) return;
-    const axis = focusAxis(state.hint, state.orientation, state.layout);
+    const axis = focusAxis(state.hint, state.orientation, state.layout, state.hasSliders);
     const slider = page.locator('[role="slider"]:focus');
     const before = await slider.count() ? await slider.getAttribute('aria-valuenow') : null;
-    await page.keyboard.press(focusKey(axis, state.current, state.target));
+    const key = focusKey(axis, state.current, state.target, state.sliderFocused);
+    console.info('Keyboard focus move', { ...state, axis, key });
+    await page.keyboard.press(key);
+    await page.waitForFunction(() => new Promise(resolve => requestAnimationFrame(() => { resolve(true); })));
     if (before !== null && await slider.count() && await slider.getAttribute('aria-valuenow') !== before) {
       // A navigation press must not change a setting. Restore via real input, then report it.
       for (let restore = 0; restore < 20 && await slider.getAttribute('aria-valuenow') !== before; restore++) {
         const value = Number(await slider.getAttribute('aria-valuenow'));
         await page.keyboard.press(value > Number(before) ? 'ArrowLeft' : 'ArrowRight');
+        await page.waitForFunction(previous => {
+          const focused = document.querySelector('[role="slider"]:focus');
+          return focused !== null && Number(focused.getAttribute('aria-valuenow')) !== previous;
+        }, value);
       }
       if (await slider.getAttribute('aria-valuenow') !== before) throw new Error('Could not restore slider after keyboard stepping');
       throw new Error('App fault: focus navigation changed a slider; starting value restored');

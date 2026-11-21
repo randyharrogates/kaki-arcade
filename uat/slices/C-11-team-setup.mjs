@@ -1,3 +1,4 @@
+import { phoneTeamNotice } from '../../apps/web/src/menu-controller';
 import { resizeViewport } from '../../tools/uat/viewport.js';
 import { stick } from './T-17-one-level.mjs';
 import { tvAction, pickGame, settingRow, moveMarker, teamMatchStarted } from '../../tools/uat/tv-select.js';
@@ -77,8 +78,11 @@ export default async function teamSetup(h) {
     }
     await ownMove(watcher, 2, 1, true);
     assert.equal(await h.host.locator('.team-player[data-seat="2"]').getAttribute('data-team'), '0');
-    await watcher.locator('.phone-menu-status').filter({ hasText: /can't leave Red: it needs at least one player/ }).waitFor();
-    await h.host.getByRole('status').filter({ hasText: "Player 2 can't leave Red: it needs at least one player." }).waitFor();
+    const refusal = "Player 2 can't leave Red: it needs at least one player.";
+    // D-397: the TV retains the full refusal; phones show the source's short copy.
+    await watcher.locator('.phone-menu-status').filter({ hasText: phoneTeamNotice(refusal) }).waitFor();
+    assert.equal(await watcher.locator('.phone-menu-status').innerText(), phoneTeamNotice(refusal));
+    await h.host.getByRole('status').filter({ hasText: refusal }).waitFor();
     await h.shot('refusal-tapping-phone', watcher); await h.shot('refusal-other-phone', leader); await h.shot('refusal-tv');
   });
   await h.step('Both phone sizes, including the leader move list', async () => {

@@ -1914,3 +1914,54 @@ requires its deliberately tied fourth match; if differing live awards make
 that scenario untied, report the actual public totals rather than relaxing
 its tie assertion or changing game state. No app code or shared trackers
 were changed.
+
+## Round 38 — C-11 refusal copy / C-12 keyboard focus (PLAT-025, PLAT-024, CTRL-009)
+
+### Cause and changes
+
+- C-11-team-setup: rerun6 timed out expecting the TV's long refusal on the
+  phone. Inspected rerun6-1122/18-phone2-failure.png: Player 2 shows
+  “Red needs a player”. D-397 intentionally abbreviates phone notices.
+  Import phoneTeamNotice directly from apps/web/src/menu-controller without
+  a .js extension; assert its exact result on the phone while retaining the
+  full “Player 2 can't leave Red: it needs at least one player.” on the TV.
+- Sweep of all uat/slices and tools/uat for long empty-team and
+  “Teams hold up to” refusals found only C-11's phone assertion. Other
+  matches: C-11's TV refusal/clear checks and tools/uat/tv-select.ts's TV
+  footer acknowledgement. These correctly retain the full TV copy.
+- C-12-host-keyboard: the supplied stack identifies activate('Quit to
+  picker') in the TV pause panel. Its target belongs to .pause-controls;
+  the helper scopes hints to the Paused dialog, which contains no
+  .host-hints. Therefore it cannot read navigation hints elsewhere on the
+  screen. Current source gives .pause-controls grid-row (vertical), so the
+  precise historical horizontal layout/hint cannot be recovered from the
+  stack alone. No browser was run to invent a runtime observation.
+  Each navigation now logs container, screen, hint, orientation, layout,
+  slider presence/focus, indices, selected axis and key for the next rerun.
+- keyboard-focus: explicit ↑ ↓ focus continues to outrank orientation and
+  layout; slider-containing containers use vertical navigation before any
+  horizontal/layout fallback. focusKey independently prevents horizontal
+  navigation while a slider is focused. Picker tile rows remain horizontal.
+  Wait one rendered frame after navigation before checking values; if an
+  unexpected change occurs, each restoration press waits for aria-valuenow
+  to change before reading again. Restoration still reports an app fault
+  rather than silently continuing. Added pure pause-hint, picker-row and
+  slider-focused regression cases (no DOM).
+
+### Validation
+
+Sequential checks with VITEST_MAX_WORKERS=2 and
+PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false: keyboard-focus.test.ts passed
+(4 tests); pnpm exec tsc -b passed; pnpm exec tsc -b tsconfig.build.json
+passed; ESLint on the three changed code/test files passed (fixed a
+void-arrow style error); design lint passed (744 files). No git,
+DOM/browser tests, pnpm uat, dependencies or app changes.
+
+### Close-out and Requests
+
+Integrator: rerun C-11 with four phones and C-12 with two phones using the
+existing ports/flags. Screenshot names and scenario coverage are unchanged.
+Review the refusal TV/phone captures and pause navigation. The next C-12
+log now records the actual state used for axis selection; the supplied
+rerun6 log did not. Runtime acceptance remains pending; no app fault is
+established by these logs. No script workaround for an app fault added.
