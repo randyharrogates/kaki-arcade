@@ -214,4 +214,4 @@ that cannot reach the host directly. The fourth review's open items, to brief on
 | C-47 | After the TV reloads, the leader's Circle no longer opens the highlighted game (C-15 rerun 4: five acknowledged presses, the TV stays on "Phone 1 is choosing") | PLAT-020, PLAT-023, NFR-REL | C-45 | — | merged 510c4040 (UAT: C-15 host-reload step in the batch) |
 | C-48 | Picker tiles jump when the highlight moves twice within an animation (C-09 rerun 4: about 370 px in one frame at 175 ms against 105 allowed) | PLAT-020 | — | — | merged 5c2df170 (UAT C-09 in the batch) |
 | C-49 | A phone tap is silently dropped when the host advanced its layout or view revision while the tap was in flight (X-08 soak: Rabakz answer:3, twice) | NFR-REL, PLAT-008 | — | — | merged 7968ef6a (D-392; recheck in the X-08 soak) |
-| C-50 | The final-results hint stays on keyboard copy after any key press, even while a phone leads (C-18 rerun 4) | PLAT-022, PLAT-024, D-352 | — | — | in progress |
+| C-50 | The final-results hint stays on keyboard copy after any key press, even while a phone leads (C-18 rerun 4) | PLAT-022, PLAT-024, D-352 | — | — | merged 4140376e (D-393; UAT C-18 in the batch) |
