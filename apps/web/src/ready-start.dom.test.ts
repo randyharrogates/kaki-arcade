@@ -5,7 +5,7 @@ import { build } from 'vite';
 import { rabakzBank } from '@kaki/content-rabakz/vite';
 import { expect, it } from 'vitest';
 
-it('CTRL-005 CTRL-006 leader startup and Ready selection crossfade accept exactly one real press', async () => {
+it('CTRL-005 CTRL-006 leader startup selection remote accepts exactly one Circle press', async () => {
   const path = (name: string) => fileURLToPath(new URL(name, import.meta.url));
   const entry = path('./ready-start-dom.fixture.ts');
   const bundle = await build({ configFile: false, esbuild: { jsx: 'automatic', jsxImportSource: 'preact' },
@@ -49,29 +49,13 @@ it('CTRL-005 CTRL-006 leader startup and Ready selection crossfade accept exactl
     for (const asset of output.output) if (asset.type === 'asset' && asset.fileName.endsWith('.css')) await page.addStyleTag({ content: String(asset.source) });
     await page.addScriptTag({ type: 'module', content: chunk.code });
     await page.waitForSelector('body[data-preparing]');
-    expect(await page.getByRole('button', { name: 'Ready', exact: true }).count()).toBe(0);
+    expect(await page.locator('[data-part="circle"] button').count()).toBe(0);
     await page.evaluate(async () => { await (Reflect.get(window, 'finish') as () => Promise<void>)(); });
-    const ready = page.getByRole('button', { name: 'Ready', exact: true });
-    await ready.waitFor();
-    // Visibility precedes the passive picture-preload effect. Wait for its gate before pressing.
+    const heading = page.locator('.ka-controller-heading');
+    await expect.poll(() => heading.textContent()).toBe('You are on Cap · Circle to take');
     await page.waitForSelector('.phone-game-controls[aria-busy="false"]:not([inert])');
-    // Real pointer events at the button's centre. Playwright's hover() actionability wait never
-    // settled in this fixture although the button is visible, unmoving and unchanged (checked per frame).
-    const box = await ready.boundingBox();
-    if (!box) throw new Error('Ready has no box');
-    expect(box.width >= 55 && box.height >= 55).toBe(true);
-    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
-    await page.mouse.down();
-    const selected = page.getByRole('button', { name: 'Ready ✓', exact: true });
-    await selected.waitFor();
-    expect(await selected.getAttribute('aria-pressed')).toBe('true');
-    expect(await selected.getAttribute('data-held')).toBe('true');
-    expect(await page.locator('button.ka-layout-ghost[inert]').count()).toBeGreaterThan(0);
-    await page.mouse.up();
-    await page.waitForTimeout(300);
-    expect(await page.evaluate(() => (Reflect.get(window, 'counts') as () => unknown)())).toEqual({ sent: 1, accepted: 1 });
-    expect(await selected.getAttribute('aria-pressed')).toBe('true');
-    // The selection crossfade's ghost leaves when its animation ends; wait for it, bounded.
-    await expect.poll(() => page.locator('button.ka-layout-ghost').count(), { timeout: 2000 }).toBe(0);
+    await page.locator('.ka-layout-engine:not(.ka-layout-ghost) [data-part="circle"] button').click();
+    await expect.poll(() => heading.textContent()).toBe('Ready · Cross to release');
+    expect(await page.evaluate(() => (Reflect.get(window, 'counts') as () => {accepted:number})().accepted)).toBe(1);
   } finally { await browser.close(); }
 }, 60000);

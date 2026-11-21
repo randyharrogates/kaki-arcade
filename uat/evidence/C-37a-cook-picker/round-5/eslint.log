@@ -1,0 +1,1 @@
+ESLint --max-warnings 0 on all changed TS and MJS files: exit 0 (no diagnostics).

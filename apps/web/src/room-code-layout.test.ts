@@ -35,3 +35,25 @@ it('PLAT-034 chosen w covers no recorded play area or HUD at 1920 and 1280', () 
     for (const obstacle of screen.obstacles) expect(intersects(scaled(placement.rect), scaled(obstacle))).toBe(false);
   }
 });
+
+it.each([1920, 1280])('PLAT-034 TR-061 picker leaves the full chip corner free at %i', width => {
+  // Design geometry: 144 px header, 8 px outer/grid gaps, 81 px two-row rail.
+  // Mirror screen-space boxes at each viewport, then convert as the provider does.
+  const scale = width / 1920;
+  const cards = Array.from({ length: 8 }, (_, i) => ({
+    x: 55 + (i % 4) * 454.5, y: 207 + Math.floor(i / 4) * 368.5,
+    width: 446.5, height: 360.5,
+  }));
+  const board = [
+    { x: 55, y: 55, width: 600, height: 66 },
+    { x: 55, y: 129, width: 600, height: 26 },
+    ...cards,
+    { x: 55, y: 944, width: 1400, height: 81 },
+    { x: 1463, y: 944, width: 402, height: 81 },
+  ];
+  const screen = board.map(box => ({ x: box.x * scale, y: box.y * scale, width: box.width * scale, height: box.height * scale }));
+  const placement = adaptiveCorner(screen.map(box => ({ x: box.x / scale, y: box.y / scale, width: box.width / scale, height: box.height / scale })));
+  expect(placement).toMatchObject({ corner: 'top-right', compact: false, rect: { x: 1399, y: 55, width: 466, height: 144 } });
+  expect('fallback' in placement && placement.fallback).toBeFalsy();
+  for (const box of board) expect(intersects(placement.rect, box)).toBe(false);
+});

@@ -1,3 +1,4 @@
+import { takeCooks } from './rules/picker.fixture';
 import type { Scenario } from '@kaki/platform/kit';
 import * as fs from 'node:fs';
 import { expect, it } from 'vitest';
@@ -32,7 +33,7 @@ it.each([0,1])('TR-056 late joiner at tick %i watches until the next round start
   expect(run.state.cooks).toHaveLength(3);
   expect(tabaoRush.controllerLayout(run.state,'p4').controls).toEqual([{kind:'text',id:'watch',text:'Watch until the next round'}]);
   const next=tabaoRush.init(18,cooks.slice(0,4),{}, {firstInRoom:false,data:{},saved:null,teams:false});
-  const playing=tabaoRush.step(next,createTick({actions:cooks.slice(0,4).map(p=>({player:p.id,control:'ready',value:'ready',revision:tabaoRush.controllerLayout(next,p.id).revision}))}),STEP_MS);
+  const playing=takeCooks(next);
   expect(playing.cooks.some(c=>c.id==='p4')).toBe(true);
   expect(tabaoRush.controllerLayout(playing,'p4').controls.some(c=>c.kind==='stick')).toBe(true);
 });
@@ -42,10 +43,9 @@ it('TR-051 level 1 conforms at 1, 4 and 8 cooks', {timeout:conformanceTimeout(60
     return {name:`Level 1, ${String(players)} cooks`,players,seed:17,steps:12602,script:context=>({
       // Membership replay can leave or rejoin while the picker is still open.
       // Acknowledge the current seats rather than only the original first tick.
-      actions:context.players.filter(p=>context.layout(p.id).controls.some(control=>
-        control.kind==='options'&&control.id==='ready'&&control.options.some(option=>option.state!=='selected')
-      )).map(p=>({player:p.id,control:'ready',value:'ready',revision:context.layout(p.id).revision})),
-      pads:{p1:pads[context.step-1] ?? {buttons:[],stick:[0,0]}},
+      pads: context.players.some(p => context.layout(p.id).controls.some(c => c.id === 'circle' && c.kind === 'button' && c.label === 'Take'))
+        ? Object.fromEntries(context.players.map(p => [p.id, { buttons: ['FACE_RIGHT'] as const }]))
+        : {p1:pads[context.step-1] ?? {buttons:[],stick:[0,0]}},
     })};
   });
   const report=runConformance(tabaoRush,scenarios, {sources:readSources(fs,new URL('./',import.meta.url).pathname)});
@@ -57,8 +57,7 @@ it.each([0, 1])('TR-051 membership changes still finish on the timer with %i coo
   // Apply departures before reading the remaining cook’s live layout.
   state = driveStep(tabaoRush, state, createTick({ departed: cooks.slice(1, 4).map(p => p.id),
   }), STEP_MS);
-  state = driveStep(tabaoRush, state, createTick({ actions: [{ player: 'p1', control: 'ready', value: 'ready',
-    revision: tabaoRush.controllerLayout(state, 'p1').revision }] }), STEP_MS);
+  state = takeCooks(state);
   expect(state.phase).toBe('play');
   state = tabaoRush.step(state, createTick(), STEP_MS);
   const endpoint = state.endTick;
@@ -82,7 +81,7 @@ it('TR-051 picker join and leave each change the layout revision', () => {
   if (!joiner) throw new Error('Missing second cook');
   state = tabaoRush.join(state, joiner);
   const joined = tabaoRush.controllerLayout(state, 'p1');
-  expect(joined.controls).not.toEqual(before.controls);
+  expect(joined.controls).toEqual(before.controls);
   expect(joined.revision).toBeGreaterThan(before.revision);
   state = tabaoRush.leave(state, joiner.id);
   const left = tabaoRush.controllerLayout(state, 'p1');

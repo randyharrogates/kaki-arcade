@@ -1,4 +1,4 @@
-import { chooseLevel } from './T-17-one-level.mjs';
+import { chooseLevel, readyPhones } from './T-17-one-level.mjs';
 import assert from 'node:assert/strict';
 import { walkPoints } from '../../tools/uat/walk.js';
 /** @typedef {import('playwright').Page} Page */
@@ -84,7 +84,7 @@ export default async function tutorial(h) {
     await leader.getByRole('button', { name: 'Start', exact: true }).click();
     await chooseLevel(h,leader);
     const tutorialUp = h.host.locator('.tr-tutorial[data-step="1"]:not([hidden])');
-    await h.readyAll(phones, 'Ready', { pressedLabel: /^Ready(\s*✓)?$/, orWhen: () => tutorialUp.isVisible() });
+    await readyPhones(phones);
     await tutorialUp.waitFor();
   }
   /** @param {number} step */
@@ -195,7 +195,7 @@ export default async function tutorial(h) {
     const pickerGone = h.host.locator('.tr-cook-picker[hidden]');
     await h.host.locator('.tr-cook-picker:not([hidden])').waitFor();
     // The last Ready starts the round at once, so the picker hiding also counts as acknowledged.
-    await h.readyAll(phones, 'Ready', { pressedLabel: /^Ready(\s*✓)?$/, orWhen: async () => await pickerGone.count() > 0 });
+    await readyPhones(phones);
     await pickerGone.waitFor({ state: 'attached' });
     assert.equal((await view(h.host)).phase, 'play'); assert.equal(await leader.getByRole('button', { name: 'Skip tutorial', exact: true }).count(), 0); await h.shot('tv-second-round-no-tutorial');
   }, 55000);

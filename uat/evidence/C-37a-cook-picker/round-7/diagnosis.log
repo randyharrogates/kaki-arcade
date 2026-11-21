@@ -1,0 +1,41 @@
+
+ RUN  v4.1.12 /Users/randy/projects/personal/web-apps/kaki-arcade-wt/C-37
+
+stdout | packages/platform/src/session/c10r2-perf.test.ts > real-game diagnostic ports complete all steps with expected phase layout sends
+round-7 diagnosis {
+  name: 'tabao',
+  step: 1,
+  ended: true,
+  paused: false,
+  events: [
+    { type: 'error', seed: 1, step: 1, operation: 'controllerLayout' }
+  ],
+  phase: 'pick'
+}
+
+ ❯ packages/platform/src/session/c10r2-perf.test.ts (2 tests | 1 failed) 219ms
+   × real-game diagnostic ports complete all steps with expected phase layout sends 41ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  packages/platform/src/session/c10r2-perf.test.ts > real-game diagnostic ports complete all steps with expected phase layout sends
+AssertionError: expected 1 to be 6500 // Object.is equality
+
+- Expected
++ Received
+
+- 6500
++ 1
+
+ ❯ measureGame packages/platform/src/session/c10r2-perf.test.ts:87:26
+
+ ❯ packages/platform/src/session/c10r2-perf.test.ts:97:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed (2)
+   Start at  16:22:46
+   Duration  1.30s (transform 749ms, setup 0ms, import 912ms, tests 219ms, environment 0ms)
+

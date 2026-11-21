@@ -1,0 +1,33 @@
+
+ RUN  v4.1.12 /Users/randy/projects/personal/web-apps/kaki-arcade-wt/C-37
+
+ ❯ games/tabao-rush/src/rules/cook-picker.test.ts (13 tests | 1 failed) 27ms
+   × TR-053 disconnect or leadership hand-off cannot leave a stale size row blocking start 4ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  games/tabao-rush/src/rules/cook-picker.test.ts > TR-053 disconnect or leadership hand-off cannot leave a stale size row blocking start
+AssertionError: expected 8 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ 8
+
+ ❯ games/tabao-rush/src/rules/cook-picker.test.ts:127:37
+    125|   expect(pickStep(state,createTick({leader:'p2',disconnected:['p1']}))…
+    126|   const handed = drive({...state,picks:state.picks.map(p=>({...p,ready…
+    127|   expect(handed.picks?.[0]?.cursor).toBe(0);
+       |                                     ^
+    128| });
+    129|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 12 passed (13)
+   Start at  15:08:41
+   Duration  528ms (transform 313ms, setup 0ms, import 391ms, tests 27ms, environment 0ms)
+

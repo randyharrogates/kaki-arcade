@@ -5,6 +5,7 @@ import { createHostInput, createPhoneInput } from '../../../packages/netcode/src
 import { createPhone } from './phone';
 import { Clock, MemoryStorage, CODE, SECRET } from './testing.fixture';
 import { twin } from '../../../packages/platform/src/session/testing.fixture';
+import { pickFrames } from '../../../games/tabao-rush/src/rules/picker.fixture';
 import { tabaoRush } from '../../../games/tabao-rush/src/rules/game';
 
 function rig() {
@@ -23,8 +24,7 @@ function rig() {
   if (!dial) throw new Error('No dial');
   dial.onControl({ v: 1, t: 'seat', seat: 1, colour: 0, name: 'Cook', nameReplaced: false, resumed: false, seatToken: SECRET });
   dial.onControl({ v: 1, t: 'room', phase: 'playing', players: 2, leader: true, team: null });
-  t.transport.tap('c1', 'ready', 'ready');
-  t.transport.tap('c2', 'ready', 'ready');
+  for (const [id, frame] of pickFrames(['seat-1', 'seat-2'])) t.buffer.receive(id, 65535, frame.held, frame.axes);
   t.session.advance(STEP_MS);
   expect(t.session.state?.phase).toBe('play');
   const layout = t.transport.lastLayout.get('c1');
