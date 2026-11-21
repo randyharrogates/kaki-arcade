@@ -2,6 +2,11 @@
 
 Newest first. One entry per closed slice, naming the requirement IDs.
 
+## 2026-11-21 — C-40 lobby at 720p merged (D-380)
+
+- **Lobby seats (PLAT-004, PLAT-011):** at 1280 × 720 every seat's status lines up, long names keep their two- and three-line fitting, "Relayed" and "Seat held" never break inside a word, and the TV focus ring sits inside Remove so it no longer covers the status. The header hints stay right-aligned and clear of the player count.
+- **Credits:** two photos by one photographer no longer share a list key.
+
 ## 2026-11-21 — T-16b bot follow-ups merged (D-379)
 
 - **Lone bots (TR-053, TR-006):** a single bot beside a human no longer stalls when food is stuck on a plate another dish needs; it works one counter until the stall clears. One-bot crews serve 104 dishes across the test cells, up from 95, and none serves fewer than 3. The bot planner allocates less per step.
