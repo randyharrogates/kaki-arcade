@@ -1,9 +1,9 @@
-import { readyPhones } from '../../tools/uat/cook-picker.js';
-import { resizeViewport } from '../../tools/uat/viewport.js';
-import { tvAction } from '../../tools/uat/tv-select.js';
+import { readyPhones } from '../../tools/uat/cook-picker';
+import { resizeViewport } from '../../tools/uat/viewport';
+import { tvAction } from '../../tools/uat/tv-select';
 import { chooseLevel } from './T-17-one-level.mjs';
 import assert from 'node:assert/strict';
-import { walkPoints } from '../../tools/uat/walk.js';
+import { walkPoints } from '../../tools/uat/walk';
 /** @typedef {import('playwright').Page} Page */
 /** Read only the renderer's public snapshot; every action goes through a paired phone. @param {Page} host */
 async function view(host) {
@@ -200,9 +200,11 @@ export default async function tutorial(h) {
   await h.step('After a completed real round the same room has no tutorial', async () => {
     await h.host.clock.pauseAt(await h.host.evaluate(() => Date.now()) + 50);
     try {
-      // Execute every simulation frame, yielding between chunks for real WebRTC delivery.
+      // Preserve every simulation frame and real WebRTC yields. Rerun7 advanced
+      // only 13 game seconds in 55 real seconds: a 210-second round needs about
+      // 15 real minutes here. Allow 18 minutes, inside the 20-minute step budget.
       await h.until(async () => await h.host.getByRole('main', { name: 'Results', exact: true }).isVisible(),
-        { label: 'Completed real round offers Play again', stepMs: 5000, timeoutMs: 230000 });
+        { label: 'Completed real round offers Play again', stepMs: 5000, timeoutMs: 1080000 });
     } finally { await h.host.clock.resume(); }
     await tvAction(h, leader, 'Play again');
     await chooseLevel(h,leader);
@@ -212,7 +214,7 @@ export default async function tutorial(h) {
     await readyPhones(phones,h.host);
     await pickerGone.waitFor({ state: 'attached' });
     assert.equal((await view(h.host)).phase, 'play'); assert.equal(await leader.getByRole('button', { name: 'Skip tutorial', exact: true }).count(), 0); await h.shot('tv-second-round-no-tutorial');
-  }, 55000);
+  }, 1200000);
   await h.step('New room with reduced motion and leader skip at step two', async () => {
     await h.newRoom();
     for (const [index, phone] of phones.entries()) {

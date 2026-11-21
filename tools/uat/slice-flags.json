@@ -119,11 +119,11 @@
       "--phones",
       "3",
       "--timeout-min",
-      "20",
+      "30",
       "--max-mb",
       "32"
     ],
-    "reason": "Exact phone-count assertion"
+    "reason": "Exact phone-count assertion; full-frame real round allows a 20-minute step plus tutorial setup and replay"
   },
   "X-12-rabakz-teams": {
     "flags": [

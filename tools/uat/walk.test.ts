@@ -6,9 +6,10 @@ import { clearOfWalls } from '../../games/tabao-rush/src/rules/level';
 import { moveCooks } from '../../games/tabao-rush/src/rules/movement';
 import type { Cook } from '../../games/tabao-rush/src/rules/state';
 import type { Page } from 'playwright';
+import { trackClock } from './helpers';
 import { describe, expect, it } from 'vitest';
 import { stickModel } from '../../packages/controller-kit/src/stick-model';
-import { floorRoute, stationWorkDone, walkArrived, walkDeflection, walkPoints } from './walk';
+import { faceStation, floorRoute, stationWorkDone, walkArrived, walkDeflection, walkPoints } from './walk';
 
 const area = { left: 0, top: 0, width: 178, height: 178 };
 const origin = { x: 0, y: 0 };
@@ -131,4 +132,38 @@ it('TR-001 reaches the reported floor centre using shipped collision, radius and
     }]]) }), tick);
   }
   expect(walkArrived(cooks[0] ?? origin, { x: 7.5, y: 4.5 }, true)).toBe(true);
+});
+
+// No browser: the paused host consumes the latest stick only on clock.runFor.
+it('TR-001 holds facing across host clock reads and reports blocked station details before releasing', async () => {
+  for (const blocked of [false, true]) {
+    let held = false, reads = 0, consumed = 0;
+    let pointer = { x: 89, y: 89 };
+    const cook = { x: 1.5, y: 1.5, facing: 0, targetTile: null as number | null };
+    const phone = {
+      locator: (selector: string) => selector === '.ka-stick'
+        ? { boundingBox: () => Promise.resolve({ ...area, x: 0, y: 0 }) } : { count: () => Promise.resolve(0) },
+      mouse: {
+        move: (x: number, y: number) => { pointer = { x, y }; return Promise.resolve(); },
+        down: () => { held = true; return Promise.resolve(); },
+        up: () => { held = false; return Promise.resolve(); },
+      },
+    } as unknown as Page;
+    const host = { clock: {
+      install: () => Promise.resolve(), pauseAt: () => Promise.resolve(), resume: () => Promise.resolve(),
+      runFor: () => {
+        expect(held).toBe(true); expect(pointer.y).toBeLessThan(89);
+        consumed++; cook.facing = 6;
+        if (!blocked && consumed === 2) cook.targetTile = 1;
+        return Promise.resolve();
+      },
+    } } as unknown as Page;
+    trackClock(host); await host.clock.pauseAt(0);
+    const result = faceStation(host, phone, () => { reads++; return Promise.resolve({ ...cook }); },
+      { width: 3, tiles: Array.from({ length: 9 }, () => ({ kind: 'station' })) }, 1, { x: 0, y: -1 }, 150);
+    if (blocked) await expect(result).rejects.toThrow(/app fault:.*cook tile 4, position \(1.5, 1.5\), facing 6, targetTile null, station tile 1/);
+    else await result;
+    expect(consumed).toBeGreaterThanOrEqual(2); expect(reads).toBeGreaterThan(consumed);
+    expect(held).toBe(false);
+  }
 });

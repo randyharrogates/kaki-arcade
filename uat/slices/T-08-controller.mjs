@@ -1,3 +1,6 @@
+import { faceStation } from '../../tools/uat/walk';
+import { FIRST_KITCHEN } from '../../games/tabao-rush/src/levels/catalogue';
+import { compileLevel } from '../../games/tabao-rush/src/levels/loader';
 import { measureHitBox } from '../../tools/uat/hit-box';
 import { placeController, motionStatusHeight } from '../../packages/platform/src/game/private-placement';
 import { EMPTY_SETUP } from '../../packages/platform/src/index';
@@ -120,12 +123,8 @@ export default async function controller(h) {
     if(Math.abs(dx)<0.06)break;
     await stick(phone,Math.sign(dx),0,Math.min(200,Math.abs(dx)/3*1000));
   }
-  for(let attempt=0;attempt<10;attempt++) {
-    const cook=(await view(h.host)).cooks[0];assert.ok(cook);
-    if(cook.targetTile===13)break;
-    await stick(phone,0,-1,55);
-  }
-  assert.equal((await view(h.host)).cooks[0]?.targetTile,13);
+  await faceStation(h.host,phone,async()=>{const current=(await view(h.host)).cooks[0];assert.ok(current);return current;},
+    compileLevel(FIRST_KITCHEN),13,{x:0,y:-1});
   await phone.getByRole('button',{name:'Pick up',exact:true}).click();
   await h.host.waitForFunction(()=>/** @type {{__trControllerView:View}} */ (/** @type {unknown} */ (window)).__trControllerView.items.some(i=>i.place.kind==='held'&&i.place.cook==='seat-1'));
   await stick(phone,0,1,89);

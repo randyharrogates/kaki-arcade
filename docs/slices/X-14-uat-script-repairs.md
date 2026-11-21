@@ -2218,3 +2218,58 @@ changed code files **passed**; design lint **passed** (745 files).
 Initial ESLint failures from the explicit stop's control-flow narrowing and an
 unused import were corrected; final checks above cover the final code.
 No git, DOM/browser tests, pnpm uat or full workspace suite ran.
+
+## Round 43 — Results expectations, held facing, honest tutorial budget
+
+Scope: RZ-016/031/032, PLAT-022, TR-001, TR-064, CTRL-001/005,
+NFR-TEST. Scripts and tools/uat only; no git or app source patches.
+
+- R-19-rabakz-phone-polish: inspected rerun7 `17-phone1-failure.png`:
+  leader has D-pad, Choose, Back, Leave and Questions/Place/Score, without
+  Watch the TV. The shared continuation assertion now distinguishes Results
+  from the scoreboard (D-377). Results checks the remote, Leave and stats;
+  scoreboard retains Watch the TV and the TV leader-continues hint. Followers
+  retain Watch the TV checks on scoreboard and final Results. Final personal
+  Place/Score checks and existing screenshots remain. C-68 moves stats below
+  the bar, so assertions use the stats element, without requiring its old
+  header position. Existing session-adapter source-rewrite observation remains
+  the round-42 blocker; this repair does not establish a runtime pass.
+- T-08-controller / T-17-one-level: replaced their short station-facing pulses
+  with shared `faceStation` in tools/uat/walk.ts. The stick stays held while
+  `until` reads the authoritative cook, advances a paused host clock in 50 ms
+  chunks and yields real time for WebRTC. Release occurs after targetTile
+  matches, or in finally on failure. No alternate station, teleports or app
+  changes. Failure stops with `app fault` and cook tile, position, facing,
+  targetTile, station tile/coordinates and held direction from the snapshot.
+  Non-browser unit coverage models delayed host consumption and a blocked
+  station, checks input stays held across reads and releases in both cases.
+- T-10-tutorial: inspected rerun7 `24-host-failure.png` (3:17 remaining).
+  Chose the explicitly permitted honest real-budget increase: observed
+  55 real seconds / 13 game seconds projects about 15 real minutes for the
+  210-second round. The inner full-round wait allows 18 minutes and the whole
+  step 20 minutes, preserving every simulation frame, 5-second fake-clock
+  chunks and the helper's real network yields. The rerun manifest now allows
+  30 minutes for T-10, including tutorial setup and replay/skip checks; larger
+  chunks alone cannot remove the cost of executing every simulation frame.
+  Actual runtime must be measured by the integrator; this is a budget, not a
+  claimed speed-up. No source patch was added.
+- Updated source imports in touched scripts to omit `.js` as requested.
+
+### Close-out and Requests
+
+Retain ports 6850/6851/6852, logs `/tmp/claude-502-rerun7-logs/<slice>.log`
+and evidence in the X-14 worktree's `uat/evidence/<slice>/rerun7-1122/`.
+No browsers, DOM tests, pnpm uat, git or full workspace suite ran, and no new
+runtime evidence is claimed. Integrator should rerun these slices and inspect
+all existing stills/strips. If held facing fails, report the helper's complete
+snapshot diagnostic as an app fault; do not add further nudges or fallbacks.
+
+Round 43 validation, one check at a time with the requested environment:
+walk.test.ts **8 passed**, rerun.test.ts **19 passed**; both `pnpm exec tsc -b`
+and `pnpm exec tsc -b tsconfig.build.json` **passed**; ESLint on all six
+changed code files **passed**; design lint **passed** (745 files).
+The initial new test double omitted bounding-box x/y; corrected before the
+passing unit run. ESLint does not configure JSON files: including the manifest
+produced an ignored-file warning, so final ESLint covers code files; rerun tests
+parse and validate the manifest. Final review kept Questions status separate
+from `.phone-menu-stats`, which contains Place/Score.

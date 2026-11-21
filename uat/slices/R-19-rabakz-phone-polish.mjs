@@ -1,5 +1,5 @@
-import { loadAnswerMap } from '../../tools/uat/rabakz-oracle.js';
-import { tvAction } from '../../tools/uat/tv-select.js';
+import { loadAnswerMap } from '../../tools/uat/rabakz-oracle';
+import { tvAction } from '../../tools/uat/tv-select';
 // RZ-016 RZ-031 RZ-032 PLAT-022: three real phones, FFA ties and team places.
 import assert from 'node:assert/strict';
 
@@ -12,11 +12,22 @@ export default async function phonePolish(h) {
     await leader.locator('[data-part="console-menu-pad"]').waitFor();
     await leader.getByRole('button',{name:'Choose',exact:true}).waitFor();
     await leader.getByRole('button',{name:'Back',exact:true}).waitFor();
-    await leader.getByText('Watch the TV',{exact:false}).waitFor();
+    // D-377: Watch the TV belongs to the scoreboard; the Results leader
+    // has its remote, Leave and personal stats (C-68 places stats below the bar).
+    const results = await leader.locator('.phone-game-page[data-results="true"]').count() > 0;
+    if (results) {
+      await leader.getByRole('button',{name:'Leave',exact:true}).waitFor();
+      await leader.locator('.phone-menu-stats').filter({hasText:/Place .*Score /}).waitFor();
+    } else {
+      await leader.getByText('Watch the TV',{exact:false}).waitFor();
+      for (const follower of phones.slice(1)) await follower.getByText('Watch the TV',{exact:false}).waitFor();
+    }
     assert.equal(await leader.getByRole('button',{name:'Continue',exact:true}).count(),0);
     assert.equal(await leader.locator('.ka-layout-engine:not(.ka-layout-ghost) button').count(),6,'Only D-pad, Choose and Back on the phone');
-    const hint = h.host.getByText('○ Leader continues', { exact: false });
-    await h.until(() => hint.isVisible(), { label: 'TV leader continues hint', timeoutMs: 10000 });
+    if (!results) {
+      const hint = h.host.getByText('○ Leader continues', { exact: false });
+      await h.until(() => hint.isVisible(), { label: 'TV leader continues hint', timeoutMs: 10000 });
+    }
   }
   // R-08's read-only public-view seam. Inputs always travel from the phones.
   await h.host.route('**/src/session-adapter.ts',async route => {
@@ -198,6 +209,12 @@ export default async function phonePolish(h) {
       await h.until(async () => await h.host.getByRole('main',{name:'Results',exact:true}).isVisible(), { label: 'final controls', timeoutMs: 10000 });
       for (const [i,phone] of phones.entries()) {
         const player = required(totals.players[i],'final player');
+        if (phone === leader) {
+          await phone.locator('[data-part="console-menu-pad"]').waitFor();
+          await phone.getByRole('button',{name:'Choose',exact:true}).waitFor();
+          await phone.getByRole('button',{name:'Back',exact:true}).waitFor();
+          await phone.getByRole('button',{name:'Leave',exact:true}).waitFor();
+        } else await phone.getByText('Watch the TV',{exact:false}).waitFor();
         // Phone results: the console-menu phone shows 'Place x · Score y' in .phone-menu-stats; other phones show .phone-results (D-355).
         const results = phone.locator('.phone-results, .phone-menu-stats').filter({hasText:/Place .*Score /}).first();
         await results.waitFor();
