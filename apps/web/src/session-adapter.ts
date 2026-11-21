@@ -99,14 +99,16 @@ export function createSessionAdapter(o: AdapterOptions) {
       // P-09 test-only observer: absent from production, never changes wire data or rules.
       // Only when the perf harness installed its hook before load; otherwise the game object is passed through untouched.
       const timing = import.meta.env.DEV ? globalThis.__kakiActionTiming : undefined;
+      const soak = import.meta.env.DEV ? globalThis.__kakiSoak : undefined;
       const gameRevisions = new Map<string, number>();
       const wireRevisions = new Map<string, Map<number, number>>();
       const received: { player: string; control: string; value?: string | number; wireRevision: number; gameRevision: number }[] = [];
-      const observedGame: LoadedGame = timing ? Object.assign(Object.create(loaded.game) as LoadedGame, { controllerLayout(state: unknown, player: string) {
+      const observedGame: LoadedGame = timing || soak ? Object.assign(Object.create(loaded.game) as LoadedGame, { controllerLayout(state: unknown, player: string) {
         const layout = loaded.game.controllerLayout(state, player);
         gameRevisions.set(player, layout.revision); return layout;
       }, step(state: unknown, inputs: Parameters<LoadedGame['step']>[1], dt: number) {
         const result = loaded.game.step(state, inputs, dt);
+        soak?.({ kind: 'step', inputs });
         for (const action of inputs.actions) {
           const index = received.findIndex(r => r.player === action.player && r.control === action.control && r.value === action.value && r.gameRevision === action.revision);
           const receipt = index < 0 ? undefined : received.splice(index, 1)[0];
@@ -120,8 +122,13 @@ export function createSessionAdapter(o: AdapterOptions) {
       } }) : loaded.game;
       const next = createSession({ game: observedGame, ...prepared, context: { ...prepared.context, firstInRoom }, seed, room: latestRoom, buffer,
         ...(assignTeam ? { assignTeam } : {}),
-        transport: { ...o.transport, sendLayout(connection, layout) {
+        transport: { ...o.transport, ...(soak ? { sendPrivateView(connection: string, view: Parameters<SessionTransport['sendPrivateView']>[1]) {
+          const sent = o.transport.sendPrivateView(connection, view);
+          if (sent) soak({ kind: 'view', seat: latestRoom?.players.find(p => p.connectionId === connection)?.seat ?? 0, revision: view?.revision ?? null });
+          return sent;
+        } } : {}), sendLayout(connection, layout) {
           const sent = o.transport.sendLayout(connection, layout);
+          if (sent) soak?.({ kind: 'layout', seat: latestRoom?.players.find(p => p.connectionId === connection)?.seat ?? 0, revision: layout.revision });
           if (timing && sent) {
             const seat = latestRoom?.players.find(p => p.connectionId === connection)?.seat;
             const player = `seat-${String(seat)}`, revision = gameRevisions.get(player);
@@ -133,6 +140,7 @@ export function createSessionAdapter(o: AdapterOptions) {
           }
           return sent;
         }, subscribe(receive) { stopTransport = o.transport.subscribe(event => {
+          if (event.type === 'connection') soak?.({ kind: 'connection', connected: event.connected });
           if (timing && event.type === 'tap') {
             const seat = latestRoom?.players.find(p => p.connectionId === event.connectionId)?.seat;
             if (seat !== undefined) {
@@ -166,6 +174,7 @@ export function createSessionAdapter(o: AdapterOptions) {
           if (event.type === 'paused') { display = { ...display, paused: event.paused }; if (runner) o.display(display); }
           if (event.type === 'error') { setup.failed = true; o.counts?.add('error:host:session'); o.counts?.stop(); }
           if (event.type === 'results') {
+            soak?.({ kind: 'complete', gameId });
             resultsEnded = true;
             stopFrames?.(); stopFrames = undefined; o.counts?.end();
             // Results can arrive inside advance(). Save only after that frame returns.
@@ -244,3 +253,10 @@ export const wireJson = (value: unknown): JsonValue => value as JsonValue;
 declare global {
   var __kakiActionTiming: ((stage: 'receipt' | 'applied', player: string, control: string, value?: string | number, accepted?: { round: number | null; wireRevision: number; gameRevision: number }) => void) | undefined;
 }
+
+/** X-08: harness-installed DEV observer; borrowed inputs must be consumed synchronously. */
+declare global {
+  var __kakiSoak: ((event: SoakEvent) => void) | undefined;
+}
+
+export type SoakEvent = { kind: 'step'; inputs: Parameters<LoadedGame['step']>[1] } | { kind: 'layout' | 'view'; seat: number; revision: number | null } | { kind: 'complete'; gameId: string } | { kind: 'connection'; connected: boolean };

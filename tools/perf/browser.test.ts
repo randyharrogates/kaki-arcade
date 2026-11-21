@@ -146,3 +146,19 @@ it('production frame runs explicitly leave development input budgets unassessed'
   expect(report?.assessments[1]?.reason).toContain('frames only');
   expect(report?.requiredAssessments).toEqual([]);
 });
+
+it('PERF-030 is assessed and retained only for X-08-soak', async () => {
+  const soak = {
+    elapsedMs: 1800000, phones: 8, completedGames: ['tabao-rush', 'peek-poker', 'rabakz'], crashes: [],
+    heap: Array.from({ length: 31 }, (_, i) => ({ elapsedMs: i * 60000, bytes: 1000 })),
+    inputs: Array.from({ length: 8 }, () => [{ pressedMs: 0, appliedMs: 10, releasedMs: 100, clearedMs: 110 }]),
+    views: Array.from({ length: 8 }, () => [{ sentMs: 0, convergedMs: 10 }]),
+  };
+  for (const name of ['test', 'X-08-soak']) {
+    const report = await runScenario((_h, capture) => { capture.soak = soak; return Promise.resolve(); }, 600, false, { name, frameReason: 'stability only' }, 'development');
+    expect(report?.assessments.find(a => a.id === 'PERF-030')?.status).toBe(name === 'test' ? 'not assessed' : 'pass');
+    expect(report?.measurements[0]).toMatchObject({ soak });
+  }
+  await expect(runScenario((_h, capture) => { capture.soak = { ...soak, crashes: ['phone pageerror'] }; return Promise.resolve(); }, 600, false, { name: 'X-08-soak', frameReason: 'stability only' }, 'development')).rejects.toThrow('budget exceeded');
+  expect(saved.report?.assessments.find(a => a.id === 'PERF-030')).toMatchObject({ status: 'fail', reason: '1 crash/error/disconnect events' });
+});

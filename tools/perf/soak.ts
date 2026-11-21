@@ -65,3 +65,24 @@ export function assessSoak(result: SoakResult): Assessment {
   }
   return { id: 'PERF-030', status: 'pass', reason: `No crash; heap growth ${String((growth ?? 0) * 100)}% <10%; every observed press/release acknowledged within 50 ms; all eight phone views converged within 1 second` };
 }
+
+/** Harness-injected browser state, never imported by the application. */
+export interface SoakArm {
+  player: string; control: string; value: string | number; continuous: boolean;
+  pressedMs: number | null; appliedMs: number | null; releasedMs: number | null; clearedMs: number | null;
+}
+export interface SoakBrowserState {
+  arm: SoakArm | null;
+  layouts: Record<string, number | null>; views: Record<string, number | null>;
+  layoutTimes: Record<string, number>; viewTimes: Record<string, number>;
+  completed: string[]; disconnected: boolean; offsetMs: number;
+}
+export interface SoakPhoneRevision { layout: string | null; view: string | null; phase: string | null; at: number }
+declare global {
+  interface Window {
+    __kakiPerfPeers: RTCPeerConnection[];
+    __soak: SoakBrowserState;
+    __soakTimes: { down: number | null; up: number | null };
+    __soakHistory: SoakPhoneRevision[];
+  }
+}

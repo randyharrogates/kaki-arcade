@@ -1,66 +1,91 @@
 # X-08 — eight-player soak scenario
 
-Requirement IDs: PERF-030, NFR-REL.
+Requirement IDs: PERF-030, NFR-REL. Implements D-385 (development build and host keyboard).
 
-Goal: exercise all three games through the leader's real TV remote for thirty
-measured minutes after the first complete warm-up game, with eight active phones.
+## Run and evidence
 
-## Acceptance and intended run
-
-The integrator runs on a quiet machine:
+On a quiet machine, from this worktree, the integrator runs the two-minute diagnostic:
 
 ```sh
 KAKI_PORT_WEB=6780 KAKI_PORT_SIGNAL=6781 KAKI_PORT_UAT=6782 \
-  pnpm perf -- X-08-soak --phones 8 --build production --host-browser chrome
+VITEST_MAX_WORKERS=2 PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false KAKI_SOAK_MIN=2 \
+pnpm perf -- X-08-soak --phones 8 --headless
 ```
 
-The requested `KAKI_SOAK_MIN` override should permit a short diagnostic run; a run
-under thirty measured minutes must never pass PERF-030. This command is the target
-interface, **not implemented or runnable by this round's changes**.
+Full thirty-minute assessment:
 
-Assertions required: no host or phone crash/pageerror/renderer termination or
-disconnect; GC-normalised host heap at the post-warm-up baseline, each sixty
-seconds and the end, with end/start − 1 strictly under 10%; every phone press
-applied and every release cleared on the host within the input budget; each
-phone's own revision/phase converges to its authoritative host view within 1 s.
-All three games must complete and loop for the measured duration. Keep evidence
-to a few screenshots and a JSON series within the harness's 12 MiB default cap.
+```sh
+KAKI_PORT_WEB=6780 KAKI_PORT_SIGNAL=6781 KAKI_PORT_UAT=6782 \
+VITEST_MAX_WORKERS=2 PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false \
+pnpm perf -- X-08-soak --phones 8 --host-browser chrome
+```
 
-## Implemented
+Both use the default development build. Do not add `--build production`.
+The measured duration starts after the first complete Wok Kaki warm-up game, so
+wall time includes pairing, warm-up and setup. The runner deadline is the requested
+measured duration plus thirty minutes. The dry run intentionally returns non-zero
+with PERF-030 `insufficient samples` when otherwise healthy: it cannot satisfy the
+thirty-minute/all-three-games requirement. Any actual failure takes precedence.
 
-`tools/perf/soak.ts` contains pure assessment maths for heap growth, individual
-press/release deadlines, convergence and full-session coverage. Invalid or absent
-observations do not pass. Real failures take precedence over insufficient duration.
-`tools/perf/soak.test.ts` covers these boundaries without DOM or browsers.
+Evidence goes to `uat/evidence/X-08-soak/perf-8/`: `perf.json` includes the heap
+series, per-phone input and revision observations, completed games, errors, seeded
+input identity and latest clock calibration offsets/uncertainties. `PERF.md` gives
+the assessment and reason. Two JPEGs show the final host and first phone. Revision
+histories are bounded to 120 changes per phone; no screenshots per turn, traces or
+video. The existing 12 MiB evidence cap remains in force. Review the report and both
+images before claiming acceptance. No browser evidence was generated in this worktree.
 
-## Requests
+## Behaviour and assertions
 
-The production observation path needs an integration decision before the browser
-driver can honestly assess the requested assertions:
+The scenario uses real pairing, host Arrow/Enter/Escape controls through the picker,
+start, required team screen and results, then cycles Wok Kaki, Ali Bomb and Rabakz.
+It never toggles teams off and does not use `tools/uat/tv-select.ts`. Wok Kaki's
+in-game level/cook setup uses the existing controller helpers; gameplay uses all
+eight phones with trusted CDP touches and seed 808. A complete match must have
+input observations from every phone. Timers run at normal speed.
 
-- `tools/perf/action-timing.ts` returns undefined for production builds.
-- `apps/web/src/session-adapter.ts` gates its game wrapper and application callback
-  on `import.meta.env.DEV`. That callback observes discrete actions, not continuous
-  input-frame release/held state.
-- The phone layout renderer exposes `data-revision`, but there is no corresponding
-  exposed authoritative per-phone host snapshot with application/held state.
-  Phone pressed styling or transport receipt cannot prove host application.
-- Request: allow a narrowly scoped opt-in production observer in the session and
-  web integration, including applied input frames and per-phone expected views,
-  with no gameplay protocol change; alternatively supply the integration hook.
+After warm-up, host heap is sampled after Chromium garbage collection, every
+55 seconds (headroom for the required 60-second cadence) and at the end. Assessment
+requires end/start − 1 strictly below 10%. Any page error, renderer crash, page or
+browser closure, or observed WebRTC/session disconnect fails. Every scripted gameplay
+press must reach the actual game step within 50 ms; after trusted pointer release,
+a subsequent authoritative step must show no held buttons or non-zero axes within
+50 ms. Missing observations fail. Layout and private-view revisions are sampled
+about every ten seconds, compared with that seat's bounded rendered history and
+playing phase; convergence must be within one second of the authoritative send.
+Clocks use the lowest of five Node/browser round trips, refreshed for phone probes
+and host heap samples. Offsets and half-round-trip uncertainty remain diagnostic;
+this local run does not establish real phone hardware or Wi-Fi performance.
 
-`tools/uat/tv-select.ts` is absent here. Read the explicitly permitted X-14 file
-at `/Users/randy/projects/personal/web-apps/kaki-arcade-wt/X-14/tools/uat/tv-select.ts`;
-no code copied. The future driver depends on integrating that helper. Its r3
-comment documents five-press remote acknowledgement failures in X-11/C-16;
-the integrator must resolve/validate that path, without host-keyboard bypasses.
+`tools/perf/browser.ts` uses `assessSoak` only for `X-08-soak`, retains its observations
+in the report and preserves other scenarios' unassessed PERF-030 entry. Production
+frame-time and visual-feedback budgets remain separate assessments.
+
+## DEV hooks
+
+The smallest additional observations live in the owning app modules:
+
+- `apps/web/src/session-adapter.ts`: harness-installed `__kakiSoak`, gated by
+  `import.meta.env.DEV`, wraps the real step and observes successfully sent wire
+  layout/private revisions, completion and connection events. Borrowed inputs are
+  consumed synchronously. The private-view transport wrapper is installed only
+  when the DEV hook exists. No gameplay protocol or simulation rule changes.
+- `apps/web/src/phone-route.tsx`: DEV-only `data-soak-private` and `data-soak-phase`
+  beside the existing layout `data-revision`, to observe the rendered phone view.
 
 ## Close-out
 
-Partial implementation; PERF-030 and NFR-REL remain open. No browser scenario or
-browser assessment integration is claimed. No evidence was generated and no
-browser, DOM tests, installs, network commands or git commands were run. The
-integrator owns browser execution and visual evidence review.
+Implementation ready for integrator browser execution and independent review;
+PERF-030 and NFR-REL acceptance remains pending that evidence. No git, DOM/browser
+tests, `pnpm perf`, `pnpm uat`, installs or network commands were run. No shared
+trackers, protected documents, lockfile or dependencies changed.
 
-Checks: targeted non-DOM test file passed (8 tests); `pnpm exec tsc -b` passed.
-ESLint and design lint results are recorded in the hand-off report.
+Checks passed: 60 targeted non-DOM unit tests across `soak.test.ts`,
+`browser.test.ts`, `cli.test.ts`, `session-adapter.test.ts` and
+`phone-message.test.ts`; `pnpm exec tsc -b`; ESLint on all changed code files;
+`pnpm run lint:design` (727 files scanned).
+
+## Requests
+
+Integrator: run the diagnostic and full commands above, review the small evidence
+set, and record acceptance in the shared trackers. No X-14 dependency remains.
