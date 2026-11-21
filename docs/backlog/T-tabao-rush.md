@@ -55,6 +55,7 @@ Wave 1 issues are pure rules with unit tests; nothing is drawn.
 | T-14b | Versus TV screen (board 3 `vs`) with team colour themes | TR-052, TR-061, PLAT-025 | T-14a | 3 | merged (UAT in the D-318 batch) |
 | T-14c | Bots in versus fill each team to the chosen size | TR-053, TR-052 | T-14a, T-12b | 3 | merged 2026-11-21 |
 | T-18 | The renderer draws served dishes from the composition fields (portion anchors, containment footprints, outline flags) in `assets/src/pipeline.json`; half-detail metadata anchors are not halved (ART-PIPELINE §10) | TR-041, TR-040 | T-07, A-10 | 3 | merged 2026-11-19, in progress (closure owes a legible held dish and the 3 m TV check; D-286) |
+| T-22 | Phones request Wok Kaki's `rules/controller-images.ts` for the picture preload (batch rerun C-09): move the phone-safe declarations out of `rules/` and guard the boundary with a test | TR-064, PLAT-020 | T-21 | — | in progress |
 
 ## Carried from reviews
 
