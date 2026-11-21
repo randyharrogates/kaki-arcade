@@ -890,3 +890,46 @@ persistent clipping as an app layout fault using the paths above. Runtime
 confirmation remains outstanding because browser execution is forbidden here.
 Run P-13 through rerun for three phones; separately invoke the shared runner with
 `P-13-steady-mode --phones 1 --timeout-min 20 --max-mb 32` for solo-best coverage.
+
+## Round 19 — question identity and single-phone rerun flags
+
+- **R-06-solo-best (RZ-013, RZ-015, DATA-002):** rerun 4 stopped at
+  question 7 because fifteen distinct picture questions share the prompt
+  “Which animal, plant or space object is shown?”. Prompt text also overwrote
+  answer-oracle entries. The public view already exposes `question.id`
+  (`games/rabakz/src/rules/views.ts`); the script now observes that public view
+  through the same session-adapter route seam used by other slices. Both the
+  shipped-bank answer oracle and within-/between-match comparisons use IDs.
+  The seam must provide the current numbered question; absent IDs fail rather
+  than falling back to ambiguous copy. A duplicate ID within a match fails
+  explicitly as an **app fault (RZ-015)**. No app fault is established by the
+  supplied prompt-only failure log.
+- **Phone manifest audit (NFR-TEST):** added `--phones 1`, `--timeout-min 20`,
+  `--max-mb 32` for R-06-solo-best, R-17-no-answer, C-27-local-seat,
+  K-01-controller-shell, K-02-left-stick, K-03-buttons, K-04-layout-engine,
+  K-05-private-panel and K-11-could-not-connect. R-06 starts with one player
+  for solo bests and later creates a second phone for multiplayer exclusion;
+  the harness permits maxPhones + 1 contexts. C-27 includes a local keyboard
+  seat and one phone. The K slices each use one controller page.
+  Grepped other slices for solo names, solo branches and newPhone/maxPhones
+  usage: P-05, P-13, R-04 and R-08 support explicit solo/multiplayer variants,
+  rather than being single-phone designs. Their multiplayer batch behaviour
+  is retained (P-13 already has its three-phone entry); solo variant coverage
+  still needs separate invocations. T-17 and C-18 include solo stages but
+  require eight phones overall and already have entries.
+
+### Validation
+
+Checks ran sequentially with `VITEST_MAX_WORKERS=2` and
+`PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false`: `tools/uat/rerun.test.ts` —
+17 passed, including dry-run assertions for all nine new entries;
+`pnpm exec tsc -b` — passed; ESLint on changed MJS/TS files with
+`--max-warnings 0` — passed after correcting the seam reader's typing;
+design lint — passed, 738 files scanned.
+
+### Close-out and Requests
+
+No git, app edits, dependencies, DOM/browser tests or UAT execution.
+Integrator: rerun R-06 with its manifest flags and inspect the existing TV
+stills/strips. Runtime confirmation is outstanding. Report any duplicate
+question ID as an RZ-015 app fault; do not bypass the strict assertion.

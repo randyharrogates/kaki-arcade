@@ -4,6 +4,14 @@ import { tvAction, canContinue } from '../../tools/uat/tv-select.js';
 import assert from 'node:assert/strict';
 /** @param {import('../../tools/uat/harness.ts').Harness} h */
 export default async function soloBest(h) {
+  // Observe the mounted game's public view only; IDs distinguish picture questions
+  // whose copy is deliberately identical (RZ-015).
+  await h.host.route('**/src/session-adapter.ts', async route => {
+    const response = await route.fetch(); const source = await response.text();
+    assert.ok(source.includes('runner = next;'));
+    await route.fulfill({ response, body: source.replace('runner = next;', `runner = next;
+      Reflect.set(window, 'r06Public', () => runner === next && next.state ? loaded.game.publicView(next.state) : null);`) });
+  });
   const phone = await h.newPhone();
   await resizeViewport(phone, { width: 844, height: 390 });
   // Install once before play. Reinstalling after accelerated match 1 resets wall
@@ -42,11 +50,11 @@ export default async function soloBest(h) {
         return Object.fromEntries(bank.files.flatMap(file => {
           /** @type {unknown} */
           const raw = JSON.parse(file.text);
-          const chunk = /** @type {{ questions?: { prompt: string, options: string[], correct: number }[] }} */ (raw);
-          return (chunk.questions ?? []).map(q => [q.prompt, q.options[q.correct]]);
+          const chunk = /** @type {{ questions?: { id: string, options: string[], correct: number }[] }} */ (raw);
+          return (chunk.questions ?? []).map(q => [q.id, q.options[q.correct]]);
         }));
       });
-      assert.ok(Object.keys(answers).length >= 20, 'Mixed defaults have enough unique prompts for two matches');
+      assert.ok(Object.keys(answers).length >= 20, 'Mixed defaults have enough unique question IDs for two matches');
       await tvAction(h, phone, 'Start');
       await h.host.locator('.rz-question').waitFor();
       if (match) await h.host.getByText(`Best ${match === 1 ? '100' : '200'}`, { exact: false }).first().waitFor();
@@ -61,7 +69,7 @@ export default async function soloBest(h) {
         assert.fail(`Timed out waiting for ${description}`);
       }
       /** @type {string[]} */
-      const prompts = [];
+      const questionIds = [];
       // First match scores one correct answer; second scores two, then skips the rest.
       for (let round = 0; round < 10; round++) {
         // Skip exists on every question, so its presence alone cannot prove progress.
@@ -70,10 +78,18 @@ export default async function soloBest(h) {
           await h.host.getByText(`Question ${String(round + 1)} of 10`, { exact: true }).count() > 0 &&
           await phone.getByRole('button', { name: 'Skip', exact: true }).count() > 0,
         `question ${String(round + 1)} in match ${String(match + 1)}`);
-        const prompt = await h.host.locator('.rz-question h1 .rz-copy > div:not(.rz-old)').last().innerText();
-        assert.ok(!prompts.includes(prompt), `Duplicate prompt at question ${String(round + 1)}: ${prompt}`); prompts.push(prompt);
+        const questionId = await h.host.evaluate(expectedRound => {
+          /** @type {unknown} */
+          const seam = Reflect.get(window, 'r06Public');
+          const read = /** @type {undefined | (() => unknown)} */ (seam);
+          const view = /** @type {{ round: number, question?: { id: string } } | null} */ (typeof read === 'function' ? read() : null);
+          if (view?.round !== expectedRound || !view.question?.id) throw new Error('Current public question ID unavailable');
+          return view.question.id;
+        }, round + 1);
+        assert.ok(!questionIds.includes(questionId), `App fault (RZ-015): duplicate question at question ${String(round + 1)}: ${questionId}`);
+        questionIds.push(questionId);
         if (round < ([1, 2, 0, 2][match] ?? 0)) {
-          const answer = answers[prompt]; assert.ok(answer, `Answer exists for ${prompt}`);
+          const answer = answers[questionId]; assert.ok(answer, `Answer exists for ${questionId}`);
           await phone.getByRole('button', { name: answer, exact: false }).click();
         } else await phone.getByRole('button', { name: 'Skip', exact: true }).click();
         // Give the real phone transport time to deliver the tap, then observe the
@@ -130,7 +146,7 @@ export default async function soloBest(h) {
         assert.equal(best, 200, 'Tie/unbeaten match does not change the saved best');
       }
       await h.shot(`match-${String(match + 1)}-end-tv`);
-      shown.push(prompts);
+      shown.push(questionIds);
       if (match < 3) {
         await tvAction(h, phone, 'Continue');
         await tvAction(h, phone, 'Back to game picker');
@@ -141,7 +157,7 @@ export default async function soloBest(h) {
       }
     }, 240000);
   }
-  assert.ok(shown[1]?.every(prompt => !shown[0]?.includes(prompt)), 'Same seed avoids the first match’s questions');
+  assert.ok(shown[1]?.every(id => !shown[0]?.includes(id)), 'Same seed avoids the first match’s questions');
   // Seed a valid four-digit record through C-13 before navigating to the new room.
   await h.host.evaluate(async ({ platformPath, recordsPath }) => {
     /** @type {unknown} */

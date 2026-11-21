@@ -93,7 +93,14 @@
     "reason": "Exact phone-count assertion"
   },
   "P-13-steady-mode": {
-    "flags": ["--phones", "3", "--timeout-min", "20", "--max-mb", "32"],
+    "flags": [
+      "--phones",
+      "3",
+      "--timeout-min",
+      "20",
+      "--max-mb",
+      "32"
+    ],
     "reason": "PP-033 three-phone Steady rounds; solo PP-011 best-score coverage requires a separate --phones 1 invocation"
   },
   "P-12-shared-cards": {
@@ -315,5 +322,104 @@
       "48"
     ],
     "reason": "Earlier rerun chain evidence cap"
+  },
+  "R-06-solo-best": {
+    "flags": [
+      "--phones",
+      "1",
+      "--timeout-min",
+      "20",
+      "--max-mb",
+      "32"
+    ],
+    "reason": "RZ-013 solo best matches, followed by a second phone for multiplayer exclusion"
+  },
+  "R-17-no-answer": {
+    "flags": [
+      "--phones",
+      "1",
+      "--timeout-min",
+      "20",
+      "--max-mb",
+      "32"
+    ],
+    "reason": "Single-phone slice design"
+  },
+  "C-27-local-seat": {
+    "flags": [
+      "--phones",
+      "1",
+      "--timeout-min",
+      "20",
+      "--max-mb",
+      "32"
+    ],
+    "reason": "Single-phone slice design"
+  },
+  "K-01-controller-shell": {
+    "flags": [
+      "--phones",
+      "1",
+      "--timeout-min",
+      "20",
+      "--max-mb",
+      "32"
+    ],
+    "reason": "Single-phone slice design"
+  },
+  "K-02-left-stick": {
+    "flags": [
+      "--phones",
+      "1",
+      "--timeout-min",
+      "20",
+      "--max-mb",
+      "32"
+    ],
+    "reason": "Single-phone slice design"
+  },
+  "K-03-buttons": {
+    "flags": [
+      "--phones",
+      "1",
+      "--timeout-min",
+      "20",
+      "--max-mb",
+      "32"
+    ],
+    "reason": "Single-phone slice design"
+  },
+  "K-04-layout-engine": {
+    "flags": [
+      "--phones",
+      "1",
+      "--timeout-min",
+      "20",
+      "--max-mb",
+      "32"
+    ],
+    "reason": "Single-phone slice design"
+  },
+  "K-05-private-panel": {
+    "flags": [
+      "--phones",
+      "1",
+      "--timeout-min",
+      "20",
+      "--max-mb",
+      "32"
+    ],
+    "reason": "Single-phone slice design"
+  },
+  "K-11-could-not-connect": {
+    "flags": [
+      "--phones",
+      "1",
+      "--timeout-min",
+      "20",
+      "--max-mb",
+      "32"
+    ],
+    "reason": "Single-phone slice design"
   }
 }

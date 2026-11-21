@@ -44,3 +44,9 @@ it('PP-033 plans Steady mode with three phones rather than the generic eight', (
   const args = JSON.parse(execFileSync(process.execPath, ['tools/uat/rerun.mjs', '--dry-run', 'P-13-steady-mode'], { encoding: 'utf8' })) as string[];
   expect(args.slice(1)).toEqual(['tools/uat/run.mjs', 'P-13-steady-mode', '--phones', '3', '--timeout-min', '20', '--max-mb', '32']);
 });
+
+
+it.each(['R-06-solo-best', 'R-17-no-answer', 'C-27-local-seat', 'K-01-controller-shell', 'K-02-left-stick', 'K-03-buttons', 'K-04-layout-engine', 'K-05-private-panel', 'K-11-could-not-connect'])('NFR-TEST plans %s with its single-phone design', slice => {
+  const args = JSON.parse(execFileSync(process.execPath, ['tools/uat/rerun.mjs', '--dry-run', slice], { encoding: 'utf8' })) as string[];
+  expect(args.slice(1)).toEqual(['tools/uat/run.mjs', slice, '--phones', '1', '--timeout-min', '20', '--max-mb', '32']);
+});
