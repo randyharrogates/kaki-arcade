@@ -2,6 +2,9 @@
 
 Newest first. One entry per closed slice, naming the requirement IDs.
 
+## 2026-11-21 — C-45 second game after results
+- After a finished game, the leader's phone presses on the TV picker are no longer dropped: the lobby settings view no longer moves the phone-action revision (found by the batch rerun of C-15). (PLAT-011, CTRL-001)
+
 ## 2026-11-21 — T-22 phone/rules boundary merged
 - Phones no longer load anything from Wok Kaki's rules folder: the phone picture declarations moved to a data-only module, and a test walks the phone-side import graph (found by the batch rerun of C-09). (TR-064, PLAT-020)
 
