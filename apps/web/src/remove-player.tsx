@@ -13,7 +13,7 @@ export function RemovePlayer({ name, remove }: { name: string; remove: () => voi
     wasConfirm.current = confirm;
   }, [confirm]);
   return <div class="remove-player" data-confirm={confirm} onKeyDown={event => { if (event.key === 'Escape' && confirm) { event.stopPropagation(); setConfirm(false); } }}>
-    <button ref={trigger} class="ka-panel ka-pressable" hidden={confirm} aria-expanded={confirm} onClick={() => { setConfirm(true); }}>Remove</button>
+    <button ref={trigger} data-focus-inset class="ka-panel ka-pressable" hidden={confirm} aria-expanded={confirm} onClick={() => { setConfirm(true); }}>Remove</button>
     <Overlap fade tempo="base" identity={String(confirm)}>{confirm && <div class="remove-confirm" role="group" aria-label={`Remove ${name}?`}>
       <p>Remove {name}?</p>
       <button class="ka-panel ka-pressable" onClick={remove}>Remove</button>

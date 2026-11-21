@@ -1,0 +1,17 @@
+C-40 round 6 — PLAT-004, PLAT-011
+All commands sequential; environment for each:
+VITEST_MAX_WORKERS=2 PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false
+
+pnpm exec tsc -b tsconfig.build.json
+PASS (exit 0; no output)
+
+pnpm exec vitest run apps/web/src/host-keyboard-layout.test.ts
+PASS: 1 test file, 3 tests
+
+pnpm exec eslint apps/web/src/menu-focus.tsx apps/web/src/remove-player.tsx apps/web/src/host-keyboard-layout.test.ts apps/web/src/host-kick-layout.dom.test.ts --max-warnings 0
+PASS (exit 0; no output)
+
+pnpm run lint:design
+PASS: 726 files scanned
+
+No git, DOM/browser tests or UAT run. No rendered evidence produced.

@@ -1,0 +1,13 @@
+C-40 round 4 — PLAT-004, PLAT-011
+All checks sequential; environment:
+VITEST_MAX_WORKERS=2 PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false
+
+pnpm exec tsc -b tsconfig.build.json: PASS (exit 0)
+Initial attempt: TS7006 on route parameter; corrected with Playwright Route JSDoc.
+pnpm exec vitest run apps/web/src/host-keyboard-layout.test.ts: PASS (1 file, 3 tests)
+pnpm exec eslint apps/web/src/host-keyboard-layout.test.ts apps/web/src/host-kick-layout.dom.test.ts uat/slices/C-07-host-lobby.mjs --max-warnings 0: PASS (exit 0)
+Initial attempt: forbidden non-null assertions; replaced with explicit null checks.
+pnpm run lint:design: PASS (726 files; exit 0)
+
+No git commands or browser/DOM/UAT tests run. No screenshots generated.
+Geometry assertions and screenshot scenarios await integrator execution and visual review.

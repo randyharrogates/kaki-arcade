@@ -36,6 +36,41 @@ export default async function lobby(h) {
       });
     }
   }
+  await h.step('Demo 720p keyboard-focused Remove', async () => {
+    await h.host.setViewportSize(hostPresets['720p']);
+    await h.host.goto(`${h.origin}/host?demo=8`);
+    const remove = h.host.locator('.seat .incoming .remove-player > button').first();
+    await remove.waitFor();
+    await h.host.keyboard.press('Tab');
+    await remove.focus();
+    assert.ok(await remove.evaluate(el => el === document.activeElement && el.matches(':focus-visible')), 'Remove must have keyboard focus');
+    await h.shot('demo-720p-remove-keyboard-focus');
+    await assertLayout(h);
+  });
+  await h.step('Demo 720p game pad hint', async () => {
+    await h.host.goto(`${h.origin}/host?demo=8`);
+    await h.host.getByRole('list', { name: 'Player seats' }).waitFor();
+    await h.host.keyboard.press('Shift');
+    await h.host.evaluate(() => {
+      Object.defineProperty(navigator, 'getGamepads', { configurable: true, value: () => [{ index: 0, mapping: 'standard', axes: [0, 0], buttons: Array.from({ length: 16 }, () => ({ pressed: false })) }] });
+      window.dispatchEvent(new Event('gamepadconnected'));
+    });
+    await h.host.getByText('Start on a game pad: join', { exact: true }).waitFor();
+    await h.host.getByLabel(/^Room code /).waitFor();
+    await h.host.waitForFunction(() => document.querySelectorAll('.seat .incoming .connection').length === 8 &&
+      [...document.querySelectorAll('.seat .incoming .nickname')].every(el => el.textContent.trim() && !/^Seat \d+$/.test(el.textContent.trim())) &&
+      document.getAnimations().every(a => a.playState !== 'running' && !a.pending));
+    const header = await h.host.locator('.lobby header').evaluate(el => {
+      const hints = el.querySelector('.host-hints');
+      const count = el.querySelector('.player-count');
+      if (!hints || !count) throw new Error('Missing hints or count');
+      return { gap: count.getBoundingClientRect().left - hints.getBoundingClientRect().right, height: el.getBoundingClientRect().height / (innerWidth / 1920) };
+    });
+    assert.ok(header.gap >= 13, 'Header hints and count must have at least 13 screen px clearance');
+    assert.ok(Math.abs(header.height - 89) < 0.1, 'Header must stay 89 board px tall');
+    await h.shot('demo-720p-game-pad-hint');
+    await assertLayout(h);
+  });
   await h.host.setViewportSize(hostPresets['1080p']);
   // The demo timer is fixed at 2000 ms. Settle normally, then slow only future wipes.
   for (const change of ['join', 'held', 'leave', 'return']) {

@@ -1,0 +1,19 @@
+C-40 round 3 — PLAT-004, PLAT-011 — D-380
+2026-11-21
+Checks run sequentially, each with:
+VITEST_MAX_WORKERS=2 PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false
+
+pnpm exec tsc -b tsconfig.build.json
+PASS (exit 0, no diagnostics)
+
+pnpm exec vitest run apps/web/src/host-keyboard-layout.test.ts
+PASS (exit 0, 1 file, 2 tests)
+
+pnpm exec eslint apps/web/src/host-route.tsx apps/web/src/host-keyboard-layout.test.ts --max-warnings 0
+PASS (exit 0, no diagnostics; CSS has no ESLint configuration)
+
+pnpm run lint:design
+PASS (exit 0, 726 files scanned)
+
+No browser or DOM checks run under the brief. Integrator owns rendered checks.
+No git commands run.
