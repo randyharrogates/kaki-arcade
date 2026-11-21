@@ -20,9 +20,10 @@ it('PLAT-006/025 contains setup in the real host route and scaled TV stage', asy
         storage: { getItem: () => null, setItem() {}, removeItem() {} }, mintToken: (() => { let n = 0; return () => 'fixture-token-' + String(++n).padStart(4, '0'); })(),
         dial: async (_, callbacks) => {
           let revision = 0; let setupRevision = 0;
-          window.joinPhone = () => {
-            callbacks.peer('one', { sendHost(message) { if (message.t === 'picker-state') revision = message.revision; if (message.t === 'view' && message.view?.kind === 'team-setup') setupRevision = message.view.revision; return true; }, bindIdentity() {}, close() {} });
-            callbacks.control('one', { v: 1, t: 'hello', name: 'Player 1' });
+          window.joinPhone = (seat = 1) => {
+            const connection = seat === 1 ? 'one' : 'phone-' + seat;
+            callbacks.peer(connection, { sendHost(message) { if (message.t === 'picker-state') revision = message.revision; if (message.t === 'view' && message.view?.kind === 'team-setup') setupRevision = message.view.revision; return true; }, bindIdentity() {}, close() {} });
+            callbacks.control(connection, { v: 1, t: 'hello', name: 'Player ' + seat });
           };
           window.menuKey = key => callbacks.control('one', {v:1,t:'action',rev:0,viewRev:setupRevision,data:{control:'console-menu',key}});
           window.phoneInput = input => callbacks.control('one', { v: 1, t: 'picker-input', input, revision });
@@ -57,8 +58,15 @@ it('PLAT-006/025 contains setup in the real host route and scaled TV stage', asy
     await input('open');
     await expect.poll(() => page.locator('.picker-screen').count()).toBe(1);
     for (const game of ['tabao-rush', 'peek-poker', 'rabakz']) {
+      // Round 6: retain the 656px floor and golden aspect with a full Rabakz roster.
+      if (game === 'rabakz') {
+        await page.evaluate(() => {
+          for (let seat = 2; seat <= 8; seat++) (Reflect.get(window, 'joinPhone') as (seat: number) => void)(seat);
+        });
+      }
       await input('select');
       const card = page.locator('.game-tile[data-expanded="true"]');
+      await expect.poll(() => card.locator('.picker-players li').count()).toBe(game === 'rabakz' ? 8 : 1);
       if (game !== 'tabao-rush') await expect.poll(() => card.locator('.setup-mirror-row').count()).toBe(game === 'rabakz' ? 7 : 5);
       await expect.poll(() => card.locator('.setup-mirror-problem [role="status"]').allTextContents()).toEqual(game === 'tabao-rush' ? [] : ['']);
       // Wait for the real picker expansion and host surface crossfade to finish.

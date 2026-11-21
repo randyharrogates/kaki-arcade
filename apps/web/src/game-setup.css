@@ -55,7 +55,7 @@ fieldset.setup-teams-row { border: 0; padding: 0; margin: 0; min-width: 0; }
 /* Feedback flows directly below Back inside the settings column. */
 .setup-mirror-problem { font-size: var(--ka-type-21); line-height: var(--ka-line-body); position: relative; margin-top: var(--ka-space-5); }
 
-.setup-mirror-problem .setup-problem-outgoing { position: absolute; left: 0; right: 0; bottom: 0; }
+.setup-mirror-problem .setup-problem-outgoing { position: absolute; left: 0; right: 0; top: 0; }
 
 /* Four settings retain 55px targets; column-major order matches reading order. */
 @media (orientation: landscape) {

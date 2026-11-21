@@ -112,3 +112,29 @@ Checks ran one at a time with `VITEST_MAX_WORKERS=2` and `PNPM_CONFIG_VERIFY_DEP
 ### Round 5 Requests
 
 Integrator: run the updated `game-setup.dom.test.ts` and `game-setup-host.dom.test.ts`, inspect the invalid eight-player Rabakz refusal, and confirm Wok Kaki picture width, copy gap and containment at all three TV sizes. Preserve the accepted Rabakz option C composition.
+
+## Round 6 — golden picture and refusal overlap (PLAT-006, PLAT-025; D-359, DESIGN §3)
+
+- Added a size container for the settings picture's grid area. The picture width is `min(100cqw, 100cqh * 1.618)`; height is automatic from its aspect ratio. This uses the actual remaining row height without independently clamping the picture's two dimensions. The wrapper is `display: contents` outside settings, retaining Wok Kaki's existing 657px picture track and the collapsed picker layout. Image cropping is unchanged.
+- The outgoing refusal now anchors to the top of the same positioned wrapper as the live status. Its original text determines its original height at the unchanged column width; replacing it with shorter text cannot shift it upwards through bottom alignment. Reduced motion continues to replace immediately without creating an outgoing copy.
+- Extended the deferred real-host DOM fixture to join eight distinct phones for Rabakz; Ali Bomb and Wok Kaki retain one player. The existing three-viewport aspect, 656-stage-pixel minimum, containment and overflow assertions remain unchanged. The existing refusal DOM test already checks all four old/new rectangle coordinates within 1px.
+
+### Geometry review (static, not rendered evidence)
+
+All three requested viewports use the same 1920 × 1080 stage at scales 2/3, 1 and 2. At the integrator's reported approximately 657 stage-pixel identity width, the picture needs approximately 406.1 stage pixels of height. The eight-entry compact roster uses one horizontal row; conservatively allowing two text lines gives 115.6px per card (34px seat, 5px gap, 54.6px text, 16px padding, 6px border). With the 44.2px heading and 8px gap, the roster is 167.8px. Metadata uses 119.6px. From the 760.8px stage height, subtracting 26px padding, 26px grid gaps, metadata and roster leaves 421.4px for the picture row, exceeding the approximately 406.1px needed. Rabakz's eight-player case therefore has no static height conflict with the 656px floor; no threshold was loosened.
+
+Projected picture sizes using that approximate measured width:
+
+| Viewport | Ali Bomb / Rabakz picture (screen px) | Wok Kaki picture (screen px) |
+| --- | --- | --- |
+| 1280 × 720 | ~438 × 270.7 | 438 × 270.7 |
+| 1920 × 1080 | ~657 × 406.1 | 657 × 406.1 |
+| 3840 × 2160 | ~1314 × 812.1 | 1314 × 812.1 |
+
+### Round 6 Close-out
+
+Checks ran serially with `VITEST_MAX_WORKERS=2` and `PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false`: game-setup 17 passed; `tsc -b tsconfig.build.json` passed; ESLint on changed TSX and the changed DOM fixture passed; design lint passed (714 files). Logs: `uat/evidence/C-37-tv-selection/round-6/`. CSS files have no separate unit suites; the changed DOM test was not executed as instructed. No git, commits, installs, network or browser/DOM tests were run.
+
+### Round 6 Requests
+
+Integrator: run `game-setup-host.dom.test.ts` (now eight-player Rabakz) and `game-setup.dom.test.ts`; inspect all three TV sizes. The dimensions above are static projections, not browser verification.
