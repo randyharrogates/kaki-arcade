@@ -2267,3 +2267,11 @@ triggers delivery. This corrects the earlier incomplete architecture paste block
   - N1: a same-seed replay and a `publicView` key check for versus.
   - N2: served floors per configuration, and failing a holding bot that the recovery rescues.
   - N4: arena-derived goals in the scripted human.
+
+**D-375 · 2026-11-21 · Claude, integrator, from C-37b review 1** (PLAT-006, PLAT-023, PLAT-025; D-355, D-359) — TV team setup and settings.
+- **Leader pick-up and drop.** The leader's D-pad focuses a player on the TV, Circle picks up their marker and the stick moves it, Circle drops it. This refines board B ("each player moves their own marker") so the leader can still place a player whose phone is idle. Options were: drop the leader move, or keep it with pick-up/drop. Keeping it was chosen, because PLAT-025 lets the leader move players.
+- **Own-marker moves** are accepted while the team screen is open, gated by a team-screen epoch, not the whole-view revision, so presses at the same moment from several phones all apply. Leader-only actions keep the strict revision check.
+- **Leader focus** moves spatially: Left/Right between team columns, Up/Down within one, Down from the bottom row reaches Start. Cross drops a held marker before it backs out.
+- **Multi-select settings** use one column: Up/Down move, Circle toggles.
+- **Rabakz scoreboard.** Every phone keeps the Menu (pause) button; only the leader's phone gets the menu remote for Continue.
+- **Main's Tabao Rush bot tests.** C-37a's merge replaced the action-driven cook picker, and the bot matrix tests on main still sent the old `header-action` and `ready` actions, so their rounds never started (65 of 66 matrix tests fail on main). T-14c round 3 ports them to the frame picker before T-14c merges, with every floor unchanged. Merge layers must include `games/tabao-rush` whenever its picker changes.
