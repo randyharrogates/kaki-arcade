@@ -6,7 +6,8 @@
 .pp-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pp-seat { flex-shrink: 0; width: var(--ka-space-55); height: var(--ka-space-55); display: grid; place-items: center; border-radius: var(--ka-radius-corner); }
 .pp-grid { width: var(--pp-grid-width); height: var(--pp-grid-height); }
-.pp-side { min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: var(--ka-space-34); }
+/* PP-005 PLAT-002: reserve the top-right join chip (89 + 55 = codePlacement().height in apps/web/src/room-code-layout.ts; guarded by room-code-p14.test.ts) plus a token gap. */
+.pp-side { min-width: 0; align-self: stretch; box-sizing: border-box; padding-top: calc(var(--ka-space-89) + var(--ka-space-55) + var(--ka-space-21)); display: flex; flex-direction: column; justify-content: flex-start; gap: var(--ka-space-21); }
 .pp-side h1 { margin: 0; font: var(--ka-type-89) / var(--ka-line-display) var(--ka-font-display); }
 .pp-side p { margin: 0 0 var(--ka-space-13); color: var(--ka-secondary); }
 .pp-shared-cards { display: flex; gap: var(--ka-space-21); }
