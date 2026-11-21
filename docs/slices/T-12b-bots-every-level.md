@@ -622,3 +622,29 @@ remaining baseline exception and the six lost round-3 numerical gains. No
 assertion, budget, recipe, layout, order-rate, scoring or star-threshold change
 is requested. Shared trackers remain untouched; review and batched UAT remain
 with the integrator.
+
+## Round 5 — bounded container-prefetch attempts (TR-053, TR-006; D-333)
+
+Two policy attempts targeted ready secondary food blocked behind a partial
+plate. Both produced 15 dishes for level 2 / seed 809 / team 8, below the
+starting 16 and required 17. The second elected a single rack runner after the
+first showed cancellation between incoming plans. It recovered two of the six
+round-3 gains but did not coordinate the staged cup's delivery when the counter
+freed. Both attempts were discarded; `bots.ts` and both guard-test files match
+the round-4 source hashes exactly. No assertion or tolerance changed.
+
+Evidence and the exact trace transitions are in
+`uat/evidence/T-12b-bots-every-level/round5-exceptions.md`; the discarded
+candidate patch, both 12,600-tick compressed traces, matrices and final check
+logs all use the `round5-` prefix. Final checks run sequentially under D-344 on
+the restored starting source. The per-level PERF-040 measurements are in
+`round5-perf.json`; the final check summary is `round5-checks.md`.
+
+### Round-5 Close-out and Requests
+
+The requested fix remains incomplete after two unsuccessful policy attempts.
+The restored comparison matrix remains 65 passes / 1 failure (16 < 17), and
+the six round-3 gains remain as documented in round 4. Review the failed
+prefetch-to-delivery handoff before another policy attempt. No waiver, budget
+change or assertion change is requested. No git commands, commits, browser or
+DOM tests, dependency changes or shared-tracker edits were performed.
