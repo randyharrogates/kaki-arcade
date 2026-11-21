@@ -1,0 +1,12 @@
+{
+  "games/tabao-rush/src/rules/bots.ts": "0cfd9d528f16d5e0925027ce40a015cb66752d4d25e18128d8b24c3d99d57ff1",
+  "games/tabao-rush/src/rules/bots-round2-matrix.test.ts": "1b009c8aaba791626357dd63c5d87c43a7c0b5ca511fadd7adf3545f8409c5cf",
+  "games/tabao-rush/src/rules/versus-bots.test.ts": "e5048ec45cbb3e79ec464800adaee5bde0941585749f969cac20b76be7326de7",
+  "games/tabao-rush/src/rules/tuning.fixture.ts": "74b0fe180c643bd1044841b8d15771c4faca39397180d075f1bb3d1d727b1433",
+  "games/tabao-rush/src/rules/tuning.test.ts": "62c4bd2bcb03f02db4f9ef95bca19feffc0912b3a0c88c685d56833dcc0367d1",
+  "games/tabao-rush/src/levels/catalogue.ts": "79889383ad0be1cbde11841ba57d0b958a3688d98b83fe7431251b4bc78293db",
+  "games/tabao-rush/src/levels/validator.ts": "05968db70af93f3c09a89bc866f5916d35d0ad49f048772dc73c2a562f2456f0",
+  "games/tabao-rush/src/levels/review.test.ts": "24359f21574017ae9b6e0cf8414dfd9fcd40904a1c1fbdc53f1a3e74c9de4c42",
+  "games/tabao-rush/src/rules/orders.ts": "04ed687fb3a6d9790709499de169f646daa1abe58bb16833ab9baa0f28fc7c5a",
+  "games/tabao-rush/src/rules/bots.test.ts": "5c49b64a2f22339d05d65efa1b0ac022112fae4760f607224d70bafa43c2e01f"
+}

@@ -1,0 +1,12 @@
+{
+  "tuning": {
+    "expectedCells": 96,
+    "combinedCells": 96,
+    "mismatches": []
+  },
+  "matrix": {
+    "expectedCells": 66,
+    "combinedCells": 66,
+    "mismatches": []
+  }
+}

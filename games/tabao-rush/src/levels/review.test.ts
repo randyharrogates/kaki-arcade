@@ -33,9 +33,13 @@ it('TR-050 catalogue ids ignore case and ordinals are unique', () => {
   expect(validateCatalogue([F, { ...X, ordinal: F.ordinal, firesEnabled: false }]).join()).toContain('ordinals must be unique');
   expect(validateCatalogue(LEVELS)).toEqual([]);
 });
-it('TR-050 D-093 seeds use default stars, venues and no unimplemented twists', () => {
+it('TR-005 TR-050 D-093 seeds use authored star bases, venues and implemented twists', () => {
+  const entryBases: Readonly<Record<number, number>> = {
+    5: 30, // T-16: the two-cook entry star stays within one of level 4 on seed 808.
+    7: 20, // T-16: the two-cook entry star stays within one of level 6 on seed 809.
+  };
   for (const level of LEVELS) {
-    expect(level.soloThresholds).toEqual([200, 400, 600]);
+    expect(level.soloThresholds).toEqual([entryBases[level.ordinal] ?? 200, 400, 600]);
     expect(level.twists[0]?.kind).toBe(level.ordinal <= 2 ? 'lunch-rush' : level.ordinal % 2 ? 'pass-counter' : 'moving-trolley');
     expect(validateLevel(level)).toEqual([]);
   }

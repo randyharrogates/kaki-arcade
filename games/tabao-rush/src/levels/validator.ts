@@ -1,3 +1,5 @@
+import { STEPS_PER_SECOND } from '@kaki/platform';
+import { scaling } from '../rules/orders';
 import { RECIPES } from '../rules/recipes';
 import type { LevelDefinition } from './format';
 
@@ -6,6 +8,10 @@ import type { LevelDefinition } from './format';
 export const SCREEN_FIT = { width: 1920, height: 1080, margin: 55, tile: 120,
   depthScale: 0.866, hud: 144, props: 120 } as const;
 export const MAX_EXTINGUISHER_WALK = 15;
+/** D-093: opening card plus the documented cadence over the effective round. */
+export function choppingOrderFloor(seconds: number, cooks: number): number {
+  return 1 + Math.floor(seconds * STEPS_PER_SECOND / scaling(cooks).interval);
+}
 const kinds = ['crate', 'extinguisher', 'chop', 'wok', 'pot', 'grill', 'rice', 'drinks', 'plating', 'sink', 'bin', 'serving', 'dish-rack', 'return-counter'];
 const safe = new Set(['serving', 'dish-rack', 'return-counter']);
 const record = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
@@ -99,7 +105,7 @@ export function validateLevel(input: unknown): string[] {
     // D-093 e: worst recipe, at the fastest eight-cook arrival cadence.
     const chops = Math.max(...recipes.map(r => r.ingredients.filter(p => p.steps.includes('chop')).length));
     const effectiveSeconds = d.roundSeconds + (d.twists.some(t => t.kind === 'lunch-rush') ? 60 : 0);
-    const orders = 1 + Math.floor(effectiveSeconds / (24 / 8 ** 0.8));
+    const orders = choppingOrderFloor(effectiveSeconds, 8);
     if (anchors.filter(a => a.kind === 'chop').length * d.roundSeconds / 3 < orders * chops) problems.push(`Kitchen ${kitchen} needs chopping capacity for ${String(orders * chops)} portions at three seconds each.`);
   }
   if (d.fireNeighbours !== undefined) {

@@ -1,0 +1,55 @@
+{
+  "environment": {
+    "VITEST_MAX_WORKERS": "2",
+    "PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN": "false",
+    "KAKI_PORT_WEB": "6320",
+    "KAKI_PORT_SIGNAL": "6321",
+    "KAKI_PORT_UAT": "6322"
+  },
+  "targeted": {
+    "bots-round2-matrix": [
+      "Test Files  1 passed (1)",
+      "Tests  66 passed (66)"
+    ],
+    "tuning": [
+      "Test Files  1 passed (1)",
+      "Tests  101 passed (101)"
+    ],
+    "versus-bots": [
+      "Test Files  1 passed (1)",
+      "Tests  33 passed (33)"
+    ],
+    "bots": [
+      "Test Files  1 passed (1)",
+      "Tests  61 passed | 1 expected fail (62)"
+    ],
+    "levels": [
+      "Test Files  1 passed (1)",
+      "Tests  72 passed (72)"
+    ],
+    "conformance": [
+      "Test Files  1 passed (1)",
+      "Tests  2 passed (2)"
+    ],
+    "screen": [
+      "Test Files  1 passed (1)",
+      "Tests  22 passed (22)"
+    ],
+    "review": [
+      "Test Files  1 passed (1)",
+      "Tests  29 passed (29)"
+    ]
+  },
+  "tsc": "pass",
+  "eslint": "pass",
+  "design": "pass",
+  "combined": {
+    "command": "pnpm exec vitest run games/tabao-rush packages/platform/src/session/c10r2-perf.test.ts --exclude '**/*.dom.test.ts'",
+    "summaries": [
+      "Test Files  1 failed | 64 passed (65)",
+      "Tests  1 failed | 1126 passed | 1 expected fail (1128)"
+    ],
+    "reruns": 0,
+    "context": "The single combined run found the old all-levels-default-bases assertion in levels/review.test.ts. That assertion was updated to pin the two explicitly permitted authored exceptions; review.test.ts, tsc, changed-file ESLint and design lint pass afterwards. The combined command was not rerun, as requested."
+  }
+}
