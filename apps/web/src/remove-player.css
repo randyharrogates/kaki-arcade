@@ -27,6 +27,8 @@
   justify-items: center;
 }
 .lobby .seat-content:has(.remove-player) { padding-inline: var(--ka-space-5); }
+/* Names keep the same 13 px inset as seats without Remove. */
+.lobby .seat-content:has(.remove-player) .nickname { padding-inline: var(--ka-space-8); }
 .lobby .seat-number { grid-area: 1 / 1 / 2 / -1; }
 .lobby .nickname { grid-area: 2 / 1 / 3 / -1; height: auto; line-height: var(--ka-line-body); max-height: calc(var(--ka-type-34) * var(--ka-line-body) * 3); }
 .lobby .seat-content .connection { grid-area: 3 / 1; height: auto; min-height: 0; margin: 0; gap: var(--ka-space-5); align-self: start; }
@@ -37,7 +39,9 @@
 .lobby .leader { grid-area: 4 / 1 / 5 / -1; height: calc(var(--ka-type-34) * var(--ka-line-body)); line-height: var(--ka-line-body); display: flex; align-items: center; gap: var(--ka-space-5); }
 .lobby .leader .icon { display: block; overflow: visible; }
 .lobby .remove-player { grid-area: 3 / 2; min-width: 0; width: 100%; min-height: var(--ka-space-55); }
-.lobby .remove-player button { font-size: var(--ka-type-21); min-width: 0; padding: var(--ka-space-5); }
+.lobby .remove-player button { font-size: var(--ka-type-21); min-width: 0; padding: var(--ka-space-5) var(--ka-space-8); }
+/* Fallback when the shared follower hides (fading layer): keep the browser ring inside Remove. */
+.lobby .remove-player button:focus-visible { outline-offset: calc(-1 * var(--ka-space-5)); }
 /* Retained fade layers must stay out of track sizing even after Cancel. */
 .lobby .remove-player > .overlap {
   position: absolute;
