@@ -43,9 +43,17 @@ it('TR-055 TV rail and phone guidance fit every required viewport with reduced m
             const headerHeight = await page.locator('.ka-controller-header').evaluate(n => n.getBoundingClientRect().height);
             if (leader) {
               leaderHeaderHeight = headerHeight;
-              const skip = await page.getByRole('button', { name: 'Skip tutorial', exact: true }).boundingBox();
-              expect(skip?.height).toBeGreaterThanOrEqual(55);
-              expect(skip?.width).toBeGreaterThanOrEqual(55);
+              // D-407: the visible action stays inside the 50px bar; ::after extends its target.
+              const skip = await page.getByRole('button', { name: 'Skip tutorial', exact: true }).evaluate(n => {
+                const r = n.getBoundingClientRect(), after = getComputedStyle(n, '::after');
+                const top = after.content === 'none' ? r.top : r.top + parseFloat(after.top || '0');
+                const height = after.content === 'none' ? r.height : parseFloat(after.height);
+                return { width: r.width, height: Math.max(r.bottom, top + height) - Math.min(r.top, top),
+                  inside: r.left >= 0 && r.right <= innerWidth && Math.min(r.top, top) >= 0 && Math.max(r.bottom, top + height) <= innerHeight };
+              });
+              expect(skip.height).toBeGreaterThanOrEqual(68);
+              expect(skip.width).toBeGreaterThanOrEqual(89);
+              expect(skip.inside).toBe(true);
             } else expect(headerHeight).toBe(leaderHeaderHeight);
             expect(await page.locator('[data-highlighted="true"]').getAttribute('data-part')).toBe(['move', 'cross', 'circle', 'cross'][step]);
             expect(await page.locator('.ka-controller-heading').textContent()).toBe(`Step ${String(step + 1)} of 4`);

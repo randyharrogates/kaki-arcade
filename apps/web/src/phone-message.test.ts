@@ -51,6 +51,13 @@ it('TR-055 RZ-012 gameplay retains Board 4 pills; menu actions retain bordered b
   expect(route).toContain('ref={menu} class="phone-session-button ka-panel ka-pressable"');
   expect(route).toContain('header && consoleMenu && !waiting && createPortal(<aside');
   expect(css).toContain('grid-template-rows: var(--ka-space-34)');
+  // Direct portal buttons must stay out of grid flow; the shared sizing rule must
+  // not override their absolute positioning through :is() specificity.
+  const shared = /\.phone-game-page \.ka-controller-shell \.ka-controller-header :is\(\.phone-menu-actions > button, \.phone-menu-actions > div > button, \.phone-session-button, \.phone-header-action\) \{([^}]+)\}/.exec(css)?.[1];
+  expect(shared).toBeDefined();
+  expect(shared).not.toMatch(/position:|top:/);
+  expect(css).toContain('.ka-controller-header > :is(.phone-session-button, .phone-header-action) { position: absolute; top: var(--remote-action-top); }');
+  expect(css).toContain('height: var(--remote-action-target)');
   expect(css).not.toContain('[data-menu="false"]');
 });
 
