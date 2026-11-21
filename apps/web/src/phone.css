@@ -255,7 +255,7 @@
 /* C-51 / Board 4: landscape has one 50 px identity bar. Action targets
    extend into the outer play margin without taking another row of height. */
 @media (orientation: landscape) {
-  .phone-game-page .ka-controller-header,
+  .ka-controller-shell .ka-controller-header,
   .phone-game-page[data-console-controls="true"] .ka-controller-header,
   .phone-game-page[data-menu="true"] .ka-controller-header {
     height: calc(var(--ka-space-34) + var(--ka-space-8) + var(--ka-space-8));
@@ -264,18 +264,18 @@
     gap: var(--ka-space-8);
     position: relative;
   }
-  .phone-game-page .ka-controller-header .ka-controller-connection { display: contents; }
-  .phone-game-page .ka-controller-header .ka-controller-player { grid-column: 1; grid-row: 1; overflow: hidden; }
-  .phone-game-page .ka-controller-header .ka-controller-heading,
+  .ka-controller-shell .ka-controller-header .ka-controller-connection { display: contents; }
+  .ka-controller-shell .ka-controller-header .ka-controller-player { grid-column: 1; grid-row: 1; overflow: hidden; }
+  .ka-controller-shell .ka-controller-header .ka-controller-heading,
   .phone-game-page[data-menu="true"] .ka-controller-header .ka-controller-heading {
     grid-column: 2; grid-row: 1; min-width: 0;
     overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
     font: var(--ka-phone-type-13)/var(--ka-space-21) var(--ka-font-body);
   }
-  .phone-game-page .ka-controller-header .ka-controller-link,
-  .phone-game-page[data-menu="true"] .ka-controller-header .ka-controller-link { grid-column: 3; grid-row: 1; }
+  .ka-controller-shell .ka-controller-header .ka-controller-link,
+  .phone-game-page[data-menu="true"] .ka-controller-header .ka-controller-link { grid-column: 3; grid-row: 1; min-width: max-content; }
   .phone-game-page[data-menu="true"] .ka-controller-header { padding-right: var(--ka-space-13); }
-  .phone-game-page[data-menu="true"] .phone-menu-actions { grid-column: 4; grid-row: 1; height: var(--ka-space-34); align-items: start; top: calc(-1 * var(--ka-space-5)); }
+  .phone-game-page[data-menu="true"] .phone-menu-actions { grid-column: 4; grid-row: 1; height: var(--ka-space-34); min-width: max-content; align-items: start; top: calc(-1 * var(--ka-space-5)); }
   .phone-game-page .phone-menu-status,
   .phone-game-page .phone-menu-stats { display: inline; white-space: nowrap; }
   .phone-game-page .phone-menu-stats::before { content: ' · '; }
