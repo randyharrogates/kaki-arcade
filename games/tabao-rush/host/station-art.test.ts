@@ -34,12 +34,19 @@ it('TR-030/TR-031 rejects missing station art after status mapping',()=>{
   for(const status of [...statuses,'fire'])expect(()=>stationLayers(body,status,false)).toThrow('Unsupported station state: unknown');
   expect(()=>stationLayers({frame,texture:Texture.EMPTY},'empty',true)).toThrow('Unsupported station state');
 });
-it('TR-001 cards show ordered processes and the container last, at most four packed glyphs',()=>{
+it('TR-001 TR-003 TR-041 D-391 cards show every finished part without merging',()=>{
   const expected:Record<string,string[]>={
-    'chicken-rice':['rice','chop','chop','plate'],'char-kway-teow':['chop','wok','plate'],satay:['chop','grill','chop','plate'],laksa:['pot','pot','bowl'],rojak:['chop','mix','plate'],'kaya-toast':['grill','spread','drinks','plate'],'kopi-teh':['drinks','cup'],
+    'chicken-rice':['portion-rice-cooked','portion-chicken-chopped','portion-cucumber-chopped','step-plate'],
+    'char-kway-teow':['portion-kway-teow-cooked','step-plate'],
+    satay:['portion-satay-cooked','portion-cucumber-chopped','step-plate'],
+    laksa:['portion-laksa-broth-cooked','portion-noodles-cooked','step-bowl'],
+    rojak:['portion-pineapple-chopped','portion-turnip-chopped','portion-cucumber-chopped','step-mix'],
+    'kaya-toast':['portion-bread-spread','portion-kopi-cooked','step-plate'],
+    'kopi-teh':['portion-kopi-cooked'],
   };
-  for(const [dish,steps] of Object.entries(expected)){
-    const icons=RECIPE_LABELS.get(dish)?.icons;expect(icons).toEqual(steps.map(step=>`step-${step}`));expect(icons?.length).toBeLessThanOrEqual(4);for(const id of icons ?? [])expect(frames.has(id),id).toBe(true);
+  expect([...RECIPE_LABELS.keys()].sort()).toEqual(Object.keys(expected).sort());
+  for(const [dish,row] of Object.entries(expected)){
+    const icons=RECIPE_LABELS.get(dish)?.icons;expect(icons).toEqual(row);expect(icons?.length).toBeLessThanOrEqual(4);for(const id of icons ?? [])expect(frames.has(id),id).toBe(true);
   }
 });
 

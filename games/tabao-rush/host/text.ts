@@ -71,9 +71,13 @@ export function versusIconRow(count:number,titleBottom=0){
   const top=titleBottom+space[5],bottom=VERSUS_URGENCY_Y-space[5];
   return {size,gap,x:Math.round((VERSUS_CARD_WIDTH-count*size-Math.max(0,count-1)*gap)/2),y:Math.round(top+(bottom-top-size)/2)};
 }
-/** Preserve the final container when malformed runtime data exceeds the row. */
+/** Rows are capped by the recipe model; never replace a finished part with a container. */
 export function cardStepIcon(icons:readonly string[],index:number){
-  return index<3?icons[index]:index===3?icons[Math.max(3,icons.length-1)]:undefined;
+  return index<4?icons[index]:undefined;
+}
+/** Portions use their tight packed bounds; glyphs retain their 34 px canvas. */
+export function cardIconScale(id:string,width:number,height:number,size:number){
+  return size/(id.startsWith('portion-')?Math.max(width,height):space[34]);
 }
 /** Fit title ink and one icon row above the separate urgency and patience bands. */
 export function versusCardTitle(ctx:CanvasRenderingContext2D,value:string,iconCount=4){
