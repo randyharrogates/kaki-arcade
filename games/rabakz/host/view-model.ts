@@ -45,7 +45,7 @@ export function screenScale(width: number, height: number): number {
 /** RZ-007: header detail shares the fit model on the fixed TV artboard. */
 export function headerFit(heading: string, category: string, double: boolean, best: number | undefined, measure: MeasureText = fallbackMeasure) {
   const size = tvType.body;
-  const available = SCREEN.innerWidth - measure(heading, tvType.body, 'display') - space[21];
+  const available = SCREEN.innerWidth - (space[377] + space[89] + space[21]) - measure(heading, tvType.body, 'display') - space[21];
   const widthAt = (label: string) => ['Worth 100', ...(double ? ['Double points'] : []), ...(label ? [label] : []), ...(best === undefined ? [] : [` · Best ${String(best)}`])].reduce((sum, text) => sum + measure(text, size, 'body') + space[8], space[8] + (double ? 2 * space[13] : 0));
   let label = category;
   while (label && widthAt(label) > available) {

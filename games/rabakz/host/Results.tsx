@@ -15,6 +15,7 @@ import type { StandingPlayer, Standings } from './standings';
 export const TITLE_DESCENDER_RATIO = 10 / 55;
 export const RESULTS_HEADER_GAP = SCREEN.headerGap;
 export const RESULTS_HEADER_HEIGHT = tvType.title;
+export const RESULTS_HINT_HEIGHT = tvType.body * lineHeight.display + space[8];
 export const RESULTS_HEIGHT = SCREEN.innerHeight - RESULTS_HEADER_HEIGHT - RESULTS_HEADER_GAP;
 /** Fixed rows end naturally, regardless of player count. */
 export function rowPosition(index: number, final = false, finalGap: number = space[8]) {
@@ -65,7 +66,7 @@ export function ResultsFrame({ view, board, reduced, slow, frozenAt }: {
   // Budget against the shell reserve before selecting the row/podium rhythm.
   // Retain one row-entrance distance below the body while rows settle into place.
   const finalHeight = RESULTS_HEIGHT - (FINAL_HINT_BAND - SCREEN.safe) - space[13];
-  const height = end ? finalHeight : RESULTS_HEIGHT - teamHeight - tvType.body * lineHeight.body - space[5];
+  const height = end ? finalHeight : RESULTS_HEIGHT - RESULTS_HINT_HEIGHT - teamHeight - tvType.body * lineHeight.body - space[5];
   const list = end ? [] : board.ordered;
   const grouped = board.teams.length > 0;
   const multi = board.teams.length > 2;
