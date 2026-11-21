@@ -5,7 +5,8 @@ import assert from 'node:assert/strict';
 export default async function privatePanel(h) {
   const phone = await h.newPhone();
   const settled = async () => {
-    await phone.waitForFunction(() => !document.querySelector('.ka-private-ghost') && [...document.getAnimations()].every(a => a.playState !== 'running'));
+    assert.equal(await h.settleAnimations(phone), false, 'Private panel animations settle');
+    await phone.locator('.ka-private-ghost').waitFor({ state: 'detached' });
     assert.equal(await phone.locator('.ka-layout-engine:not(.ka-layout-ghost)').getAttribute('data-fits'),'true');
     await phone.locator('.ka-private-panel').waitFor({ state:'visible' });
     assert.ok(await phone.locator('.ka-private-panel:not(.ka-private-ghost) > .ka-private-block').evaluateAll(nodes => nodes.every(node => node instanceof HTMLElement && !node.style.backgroundImage && !node.style.zIndex && !node.style.position)),'settled live blocks have no temporary fade styles');

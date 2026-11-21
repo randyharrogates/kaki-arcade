@@ -339,6 +339,11 @@ export default async function startGame(h) {
       // The cook picker has portraits and seat badges, not the retired placeholder's name list.
       // Each player's name is still checked in their controller shell above.
       if (game === 'rabakz') {
+        // The Start strip is complete. Keep gameplay/final entrances at production speed:
+        // slow=10 makes the finite 377 ms crossfade outlast the 3000 ms still limit.
+        await h.host.evaluate(() => {
+          const url = new URL(location.href); url.searchParams.delete('slow'); history.replaceState(null, '', url);
+        });
         // Existing browser test clock seam: run the real ten-question match to its idle end.
         // No game state, answer, settings or production timer is replaced.
         await h.host.clock.install();
@@ -349,6 +354,10 @@ export default async function startGame(h) {
         }
         await h.host.clock.resume();
         await h.shot('rabakz-game-final');
+        // Slow the next shell transition only, after the settled final-game still.
+        await h.host.evaluate(() => {
+          const url = new URL(location.href); url.searchParams.set('slow', '10'); history.replaceState(null, '', url);
+        });
         let outgoingSeen = false; let resultsFrame = 0;
         /** @type {number[][]} */
         const resultsPixels = []; let resultsPixel;

@@ -97,7 +97,7 @@ export default async function soundUnlock(h) {
     // Measure only once finite animations have finished: the Paused popover enters from scale 0.95,
     // so a rect taken mid-entrance differs from the settled one by a fraction of a pixel.
     const rects = async () => {
-      await direct.evaluate(async () => { await Promise.all(document.getAnimations().filter(a => a.effect?.getComputedTiming().iterations !== Infinity).map(a => a.finished.catch(() => undefined))); });
+      assert.equal(await h.settleAnimations(direct), false, 'Paused popover animations settle');
       return direct.locator('.host-pause section, .host-pause button').evaluateAll(nodes => nodes.map(node => { const { x, y, width, height } = node.getBoundingClientRect(); return { x, y, width, height }; }));
     };
     const blocked1080 = await rects();

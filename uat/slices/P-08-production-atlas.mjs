@@ -37,9 +37,7 @@ export default async function productionAtlas(h) {
   await tvAction(h, phone, 'Start');
   await h.host.locator('.pp-table[data-phase="memorise"]').waitFor();
   // Shoot settled frames: wait until finite animations (the Starting crossfade, the phone theme change) end.
-  /** @param {import('playwright').Page} page */
-  const settled = page => page.waitForFunction(() => document.getAnimations().every(a => a.playState !== 'running' || a.effect?.getTiming().iterations === Infinity));
-  await settled(h.host); await settled(phone);
+  for (const page of [h.host, phone]) assert.equal(await h.settleAnimations(page), false, 'Starting animations settle');
   await phone.getByText('Watch the TV', { exact: true }).waitFor();
   const paint = await phone.locator('.ka-layout-engine:not(.ka-layout-ghost) > .ka-layout-surface').evaluate((surface, expected) => {
     const probe = document.createElement('div');

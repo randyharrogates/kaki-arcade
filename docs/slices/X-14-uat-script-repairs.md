@@ -521,3 +521,77 @@ particularly 10-host-picker-heading, 05-host-keyboard-start and
 12-host-quit-keeps-seat (PLAT-024/CTRL-009). Screenshot names and the step
 order are unchanged. No new runtime measurement or UAT pass is claimed.
 No git, browser/DOM tests or pnpm uat were run. Ports remain 6850/6851/6852.
+
+## Round 12 — C-16 final still and shared settling (PLAT-022, RZ-032, CTRL-003, CTRL-009, NFR-TEST)
+
+### Cause and fix
+
+Read /tmp/claude-502-rerun4-logs/C-16-start-game.log and inspected
+X-14/uat/evidence/C-16-start-game/rerun4-1122/79-host-failure.png.
+The image shows Final results, both players on zero, Tied for first and
+Enter: Continue. The log fails at h.shot('rabakz-game-final'). C-16 has
+no separate shot/settle implementation: Harness.shot calls
+Harness.settleAnimations, which delegates to tools/uat/helpers.ts.
+
+A third cause is visible in the script: it enables the dev slow=10 URL
+parameter for the Start crossfade and leaves it set through the match.
+apps/web/src/game-final-hint.tsx GameFinalHint starts a finite opacity
+crossfade on .game-final-layer when the hint mounts. It reads slow from
+the current URL. packages/ui/src/motion.ts crossfade uses duration.slow
+(377 ms), so this entrance lasts 3,770 ms, beyond the shared 3,000 ms
+settle limit. Resuming the host clock immediately before the shot does
+not shorten that animation. This also explains why accepting known live
+animations in round 7 does not help: this is a finite entrance.
+
+C-16 now removes slow before advancing the real match, then restores
+slow=10 after the settled final-game still and before the results shell
+crossfade strip. Existing evidence names, colour-ramp assertions, timing
+limits and shared animation policy are retained.
+
+Source audit for the requested possible app fault: games/rabakz/host/Screen.tsx
+ResultsBoundary animates opacity on incoming .rz-block and outgoing
+.rz-block.rz-results-outgoing via animateResultsCrossfade/play. Its
+animation depends on old/reduced/slow, ends with clearing old, and has no
+infinite iterations. games/rabakz/host/Results.tsx PlayerRow entrances,
+chip confirmation pulses and PodiumStep .rz-step reveals are finite;
+SoloBest confirms once. apps/web/src/game-final-hint.tsx has a mount-only
+finite entrance; apps/web/src/Overlap.tsx FadeLayer likewise uses finite
+crossfades. No endless results animation was identified in these paths,
+and no animation was added to an allow-list. The screenshot/log do not
+identify the exact running Animation object, so the slow-motion diagnosis
+is source-based pending the integrator's runtime rerun. If the normal-speed
+rerun still fails, record the running element/timing as an app fault for
+DESIGN §3 / idle-cost review; do not suppress it in the helper.
+
+Grep of uat/slices found six other general page-settling copies, now
+routed through h.settleAnimations with explicit success assertions:
+
+- C-07-host-lobby: split content readiness from shared animation settling.
+- C-24-sound-unlock: settle before measuring blocked popover rectangles.
+- K-05-private-panel: shared settle plus the existing ghost-removal condition
+  as an explicit detached locator wait; layout/style assertions retained.
+- P-08-production-atlas: replace its local settled function for host/phone.
+- P-12-shared-cards: settle each phone before card assertions.
+- T-17-one-level: replace unbounded animation.finished waits before stills.
+
+Animation-specific measurements, deliberate pause/finish operations, and
+reduced-motion conformance assertions remain local (including K-03 button
+animation waits, C-09 tile measurements, C-07 reduced-motion next-frame
+checks and P-06 reduced-motion checks). These test particular animation
+behaviour rather than implement a general still-settling policy.
+
+### Close-out and Requests
+
+Checks ran one at a time with VITEST_MAX_WORKERS=2 and
+PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false: helpers.test.ts and
+harness.test.ts passed (45 non-DOM tests); pnpm exec tsc -b passed;
+ESLint on all seven changed scripts passed; design lint passed (734 files).
+No tools/uat source files changed; the existing shared helper and harness
+unit tests cover the settling dependency used by the migrated scripts.
+
+Integrator: rerun C-16 with at least two phones and inspect the unchanged
+rabakz-game-final still and rabakz-results-crossfade strip, then the TV and
+phone Results stills (PLAT-022/RZ-032). Runtime allowance remains the
+existing 240-second Rabakz step limit; no new runtime or visual pass is
+claimed. No git, browser/DOM tests, pnpm uat or app/game edits were made.
+Ports remain 6850/6851/6852.

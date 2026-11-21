@@ -132,7 +132,7 @@ async function walk(h,phone,tile) {
 }
 /** @param {Harness} h @param {string} name @param {Page[]} phones */
 async function still(h,name,phones) {
-  for(const page of [h.host,...phones])await page.evaluate(async()=>{await Promise.all(document.getAnimations().map(a=>a.finished.catch(()=>undefined)));});
+  for(const page of [h.host,...phones]) assert.equal(await h.settleAnimations(page), false, 'Still animations settle');
   await h.shot(`tv-${name}`);for(const [i,p] of phones.entries())await h.shot(`phone-${String(i+1)}-${name}`,p);
 }
 /** @param {Harness} h @param {string} name @param {Page[]} phones */
