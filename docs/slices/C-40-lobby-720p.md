@@ -45,3 +45,53 @@ status tops within 1 px, type-21 only beside Remove, type-34 elsewhere,
 two-line empty statuses inside cards, unchanged card heights, header/count
 separation, and at least 5 screen pixels between focused Remove and “Good”.
 Rendered geometry remains unverified here, as requested.
+
+## Round 4 — review 1 follow-up (PLAT-004, PLAT-011)
+
+- Preserved D-380: status boxes start at the same third-track top; empty
+  statuses still span tracks 3–4 with the blank leader hidden.
+- Bounded the type-21 status to its column and allowed its text to wrap,
+  including within “Relayed”, beside a fixed-size icon. This prevents ink
+  overflowing the 8 board px column gap into Remove. Status boxes beside
+  Remove have a 55 px minimum height with vertically centred contents.
+  Restricted the later wrapped-seat minimum-height reset to seats without
+  Remove so it cannot cancel that height.
+- Restored right-end header hints and removed the dead auto margin.
+- Held local seats retain type-34. Their inline inset uses the 5 px token
+  instead of 13 px, allowing “Seat held” plus its icon on one line across
+  both columns, above the countdown. Card size and shared tracks stay fixed.
+- The CSS-rule test now reads both stylesheets and pins the three requested
+  D-380 declarations, status wrapping/centering, local held inset/nowrap,
+  and header alignment.
+- Extended the existing DOM 3/8-player × 720p/1080p loop with eight status
+  tops within 1 screen px, text Range/icon rectangles at least 5 board px
+  before each Remove border, and a held local status/countdown clearance.
+  The fixture covers Relayed, Weak, Good and Seat held beside Remove.
+- Added three explicitly named 720p UAT shots: keyboard-focused Remove,
+  two-line header hints with a game pad, and a held local seat/countdown.
+  The held-local shot intercepts only the demo module response to mark its
+  already-held fourth player local; production and demo sources are unchanged.
+
+### Close-out
+
+Checks ran sequentially with `VITEST_MAX_WORKERS=2` and
+`PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false`:
+
+- TypeScript build: passed (after correcting a missing route parameter type).
+- `host-keyboard-layout.test.ts`: passed, 3 tests.
+- ESLint on both changed test files and C-07 UAT script: passed (after
+  replacing forbidden non-null assertions with explicit fixture checks).
+- Design lint: passed, 726 files.
+
+Check record: `uat/evidence/C-40-lobby-720p/checks-round-4.txt`.
+No git, browser/DOM tests, UAT, installs, network or shared tracker changes.
+No rendered evidence was produced or visually verified in this round.
+
+### Requests
+
+Integrator: run the extended DOM test and C-07 UAT; inspect the three new
+720p shots plus 1080p, especially wrapped Relayed, status/Remove vertical
+alignment and held-local countdown separation. The shots and geometry
+assertions are authored but unexecuted here, per the brief. The earlier
+round 3 evidence provenance remains as described in review 1; this round
+makes no claim that those captures identify this working tree.

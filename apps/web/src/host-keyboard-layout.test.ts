@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
 
-const css = readFileSync(new URL('./style.css', import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+const css = ['./style.css', './remove-player.css'].map(path => readFileSync(new URL(path, import.meta.url), 'utf8')).join('\n').replace(/\/\*[\s\S]*?\*\//g, '');
 const tokens = readFileSync(new URL('../../../packages/ui/tokens.css', import.meta.url), 'utf8');
 const token = (name: string) => Number(new RegExp(`${name}:\\s*([\\d.]+)`).exec(tokens)?.[1]);
 // Read the production declarations, including later overrides, rather than copying the gaps.
@@ -45,4 +45,18 @@ it('PLAT-004 reserves at least 13 screen pixels between lobby hints and the coun
     const scale = Math.min((width ?? 0) / token('--ka-tv-width'), (height ?? 0) / token('--ka-tv-height'));
     expect(token(gapToken ?? '') * scale).toBeGreaterThanOrEqual(13);
   }
+});
+
+it('PLAT-004, PLAT-011 pins D-380 status tops and empty-seat space', () => {
+  expect(rule('.lobby .seat-content .connection')['align-self']).toBe('start');
+  expect(rule('.lobby .seat-content[data-empty="true"] .connection')['grid-row']).toBe('3 / 5');
+  expect(rule('.lobby .seat-content[data-empty="true"] .leader').display).toBe('none');
+  expect(rule('.lobby .seat-content:has(.remove-player) .connection')).toMatchObject({
+    'min-height': 'var(--ka-space-55)', 'align-items': 'center', 'max-width': '100%', 'min-width': '0',
+  });
+  expect(rule('.lobby .seat-content:has(.remove-player) .connection > span')).toMatchObject({ 'min-width': '0', 'overflow-wrap': 'anywhere' });
+  expect(rule('.lobby .host-hints')).toMatchObject({ 'justify-content': 'flex-end', 'text-align': 'end' });
+  expect(rule('.lobby-hints')['margin-left']).toBeUndefined();
+  expect(rule('.lobby .seat-content[data-held="true"]:not(:has(.remove-player))')['padding-inline']).toBe('var(--ka-space-5)');
+  expect(rule('.lobby .seat-content[data-held="true"]:not(:has(.remove-player)) .connection')['white-space']).toBe('nowrap');
 });

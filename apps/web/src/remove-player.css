@@ -29,8 +29,9 @@
 .lobby .seat-number { grid-area: 1 / 1 / 2 / -1; }
 .lobby .nickname { grid-area: 2 / 1 / 3 / -1; height: auto; line-height: var(--ka-line-body); max-height: calc(var(--ka-type-34) * var(--ka-line-body) * 3); }
 .lobby .seat-content .connection { grid-area: 3 / 1; height: auto; min-height: 0; margin: 0; gap: var(--ka-space-5); align-self: start; }
-.lobby .seat-content:has(.remove-player) .connection { font-size: var(--ka-type-21); }
-.lobby .seat-content:has(.remove-player) .connection .icon { width: var(--ka-type-21); height: var(--ka-type-21); }
+.lobby .seat-content:has(.remove-player) .connection { font-size: var(--ka-type-21); min-height: var(--ka-space-55); align-items: center; max-width: 100%; min-width: 0; }
+.lobby .seat-content:has(.remove-player) .connection .icon { width: var(--ka-type-21); height: var(--ka-type-21); flex-shrink: 0; }
+.lobby .seat-content:has(.remove-player) .connection > span { min-width: 0; overflow-wrap: anywhere; }
 /* Keep 34 px body glyphs inside their body-height row, including font descent. */
 .lobby .leader { grid-area: 4 / 1 / 5 / -1; height: calc(var(--ka-type-34) * var(--ka-line-body)); line-height: var(--ka-line-body); display: flex; align-items: center; gap: var(--ka-space-5); }
 .lobby .leader .icon { display: block; overflow: visible; }
@@ -51,7 +52,7 @@
 .lobby .seat-content:has(.remove-player[data-confirm="true"]) > .connection { visibility: hidden; }
 .lobby .remove-confirm { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto var(--ka-space-55); align-content: center; font-size: var(--ka-type-21); }
 .lobby .remove-confirm p { grid-column: 1 / -1; overflow-wrap: anywhere; }
-.lobby .seats[data-wrap="true"] .connection { min-height: 0; }
+.lobby .seats[data-wrap="true"] .seat-content:not(:has(.remove-player)) .connection { min-height: 0; }
 .lobby .seat-content:not(:has(.remove-player)) .connection { grid-column: 1 / -1; }
 
 .lobby .remove-player button:focus-visible { outline-offset: calc(-1 * var(--ka-space-5)); }
@@ -59,3 +60,8 @@
 /* D-380: the two-line empty status uses the blank leader track without resizing cards. */
 .lobby .seat-content[data-empty="true"] .connection { grid-row: 3 / 5; }
 .lobby .seat-content[data-empty="true"] .leader { display: none; }
+
+/* The 5 px inset gives the type-34 local held label and icon one line above the countdown. */
+.lobby .seat-content[data-held="true"]:not(:has(.remove-player)) { padding-inline: var(--ka-space-5); }
+.lobby .seat-content[data-held="true"]:not(:has(.remove-player)) .connection { white-space: nowrap; }
+.lobby .seat-content[data-held="true"]:not(:has(.remove-player)) .connection .icon { flex-shrink: 0; }

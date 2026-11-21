@@ -14,7 +14,7 @@ it('PLAT-011 keeps TV cards and confirmation inside the safe margin for three an
     load(id) {
       if (id !== fixture) return;
       return `import {render} from 'preact'; import {Seat} from '${source('./host-route.tsx')}';
-        window.showSeats = count => render(<main class="screen lobby"><header>Lobby</header><section class="join-panel ka-panel"><div class="join-content"><div class="qr"/></div></section><ol class="seats" data-wrap="true">{Array.from({length:8},(_,i)=><Seat index={i} seat={{number:i+1,occupied:i<count,name:i<count?['漢字漢字漢字漢字漢字漢字','😀😀😀😀😀😀😀😀😀😀😀😀','Cloud','Player Four','Player Five','Player Six','Player Seven','Player Eight'][i]:'Join',colour:'var(--ka-seat-1)',leader:i===0,connection:i<count?'Good':'Scan to join',icon:'good'}} localSeat={3} remove={()=>{}}/>)}</ol></main>,document.getElementById('app')); window.showSeats(3);`;
+        window.showSeats = count => render(<main class="screen lobby"><header>Lobby</header><section class="join-panel ka-panel"><div class="join-content"><div class="qr"/></div></section><ol class="seats" data-wrap="true">{Array.from({length:8},(_,i)=><Seat index={i} seat={{number:i+1,occupied:i<count,name:i<count?['漢字漢字漢字漢字漢字漢字','😀😀😀😀😀😀😀😀😀😀😀😀','Cloud','Player Four','Player Five','Player Six','Player Seven','Player Eight'][i]:'Join',colour:'var(--ka-seat-1)',leader:i===0,held:i===2,holdSeconds:i===2?120:undefined,connection:i<count?(i===2?'Seat held':['Relayed','Weak','Good','Seat held'][i%4]):'Scan to join',icon:'good'}} localSeat={3} remove={()=>{}}/>)}</ol></main>,document.getElementById('app')); window.showSeats(3);`;
     },
   }], build: { write: false, minify: false, lib: { entry: fixture, formats: ['es'] }, rolldownOptions: { output: { codeSplitting: false } } } });
   const output = Array.isArray(bundle) ? bundle[0] : bundle;
@@ -45,6 +45,34 @@ it('PLAT-011 keeps TV cards and confirmation inside the safe margin for three an
       for (const index of [0, 1]) expect(await cards.nth(index).locator('.name-line').count()).toBe(3);
       const iconSizes = await page.locator('.seat-content .connection .icon').evaluateAll(nodes => nodes.map(el => el.getBoundingClientRect().width / (innerWidth / 1920)));
       for (const [index, size] of iconSizes.entries()) expect(size).toBeCloseTo(index < count && index !== 2 ? 21 : 34);
+      const statuses = await page.locator('.seat-content .connection').evaluateAll(nodes => nodes.map(el => el.getBoundingClientRect().top));
+      expect(statuses).toHaveLength(8);
+      expect(Math.max(...statuses) - Math.min(...statuses)).toBeLessThanOrEqual(1);
+      // Range rectangles track the last text line, rather than a flex item's allocated width.
+      const clearances = await page.locator('.seat-content').evaluateAll(nodes => nodes.map(card => {
+        const status = card.querySelector('.connection');
+        const label = status?.querySelector('span');
+        const leader = card.querySelector('.leader');
+        if (!status || !label || !leader) throw new Error('Missing seat status, label or countdown');
+        const range = document.createRange();
+        range.selectNodeContents(label);
+        const ink = [...range.getClientRects(), ...Array.from(status.querySelectorAll('.icon'), icon => icon.getBoundingClientRect())];
+        const button = card.querySelector('.remove-player > button');
+        const scale = innerWidth / 1920;
+        return {
+          gap: button ? (button.getBoundingClientRect().left - Math.max(...ink.map(r => r.right))) / scale : null,
+          heldLocal: card.getAttribute('data-held') === 'true' && !button,
+          lines: range.getClientRects().length,
+          countdownGap: (leader.getBoundingClientRect().top - Math.max(...ink.map(r => r.bottom))) / scale,
+        };
+      }));
+      for (const result of clearances) {
+        if (result.gap !== null) expect(result.gap).toBeGreaterThanOrEqual(5);
+        if (result.heldLocal) {
+          expect(result.lines).toBe(1);
+          expect(result.countdownGap).toBeGreaterThanOrEqual(5);
+        }
+      }
       const bounds = await cards.evaluateAll(nodes => nodes.map(el => el.getBoundingClientRect().height));
       const fits = () => cards.evaluateAll(nodes => nodes.flatMap(card => {
         const r = card.getBoundingClientRect(), bottom = innerHeight - 55 * innerWidth / 1920;
