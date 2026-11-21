@@ -44,6 +44,7 @@ export interface HostDependencies {
   dial(credentials: HostCredentials | undefined, callbacks: DialCallbacks,
     registerStop: (stop: () => void) => void): Promise<HostLink & { reopened: boolean }>;
   session?: { localPeer?(id: string, peer: SessionPeer): void; command?(action: 'pause' | 'resume' | 'quit', id: string): void; continueResults?(): void; setup?(gameId: string, teams: boolean, firstInRoom?: boolean): Promise<PreparedSetup>; start(gameId: string, room: RoomState, settings?: object, options?: SessionStartOptions): Promise<unknown>; allowsRunningJoin?(teams: boolean): boolean; prefetch?(gameId: string): Promise<unknown>; updateRoom?(room: RoomState): void; stop?(): void; control?(id: string, message: unknown): void; dropped?(id: string): void };
+  phonePress?: () => void;
   menuInput?: (key: string, leader: boolean) => void;
   consoleSettings?: (action: SettingsAction) => void;
   online?: { subscribe(callback: () => void): () => void };
@@ -466,6 +467,7 @@ export function createHost(deps: HostDependencies, changed: (input: Omit<LobbyIn
       peer: (id, peer) => { if (pairing === 'closed-room') { peer.close(); return; } run(() => { peers.set(id, peer); roomAdapter?.attach(id, peer); }); },
       control: (id, message) => { if (pairing === 'closed-room' && !roomAdapter?.room.players.some(p => p.connectionId === id && p.disconnectedAt === null)) return; const checked = validatePhoneMessage(message); if (!checked.ok) return;
         run(() => { const value = checked.value;
+          if ((value.t === 'action' || value.t === 'picker-input') && roomAdapter?.room.players.some(p => p.connectionId === id && p.disconnectedAt === null && !isLocalSeat(p))) deps.phonePress?.();
           if (value.t === 'action' && value.data && typeof value.data === 'object' && !Array.isArray(value.data) && typeof value.data.control === 'string' && value.data.control.startsWith('console-')) { sessionInput(id, value); return; }
           if (value.t === 'action' && value.data && typeof value.data === 'object' && !Array.isArray(value.data) && value.data.control === 'remove-player') { roomAdapter?.receive(id, value); return; }
           teamInput(id, value); input(id, value); roomAdapter?.receive(id, value); deps.session?.control?.(id, value);
