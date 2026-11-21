@@ -4,8 +4,8 @@ import { duration, easing, exitDuration, POPOVER_START_SCALE, reducedMotion } fr
 
 /** PLAT-011: keep the panel mounted until its exit to the trigger finishes. */
 export function PhoneMenuPanel({ label, available = true, initialOpen = false, children }: { label: string; available?: boolean; initialOpen?: boolean; children: ComponentChildren }) {
-  const [open, setOpen] = useState(initialOpen);
-  const [visible, setVisible] = useState(initialOpen);
+  const [open, setOpen] = useState(available && initialOpen);
+  const [visible, setVisible] = useState(available && initialOpen);
   const panel = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const content = useRef({ label, children });

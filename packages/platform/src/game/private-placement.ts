@@ -115,25 +115,6 @@ function placeControls(layout:Layout,view:PrivateView | null | undefined,area:Si
     // Two faces use a vertical column so the stick retains its 178 px floor in portrait.
     const body = controls.filter(c => !isHeaderControl(c));
     const words = body.filter(c => c.kind === 'text');
-    // Narrow canvases stack movement above two faces instead of scaling their floors.
-    // This depends only on control kinds, not console or game control IDs.
-    const movement = body.filter(c => c.kind === 'stick' || c.kind === 'dpad');
-    if (!result.fits && faces.length === 2 && body.length === movement.length+faces.length && movement.length) {
-      const margin = space[13], gap = space[13], face = faceFloor(viewport);
-      const width = area.width-2*margin;
-      let top:number = margin;
-      const parts:PlacedPart[] = movement.map(control => {
-        const height = control.kind === 'dpad' ? 3*PHONE.inPlay.height+2*gap : 2*PHONE.inPlay.width;
-        const controlWidth = control.kind === 'dpad' ? 3*PHONE.inPlay.width+2*gap : width;
-        const part = {control,left:margin+(width-controlWidth)/2,top,width:controlWidth,height};
-        top += height+gap;
-        return part;
-      });
-      faces.forEach((control,i) => parts.push({control,left:margin+(width-2*face-gap)/2+i*(face+gap),top,width:face,height:face}));
-      const required = {width:2*margin+Math.max(2*face+gap,...parts.map(p => p.width)),height:top+face+margin};
-      if (required.width <= area.width && required.height <= area.height) return {...result,parts,margin,gap,required,fits:true};
-    }
-
     if (stick && faces.length === 2 && body.length === 3+words.length) {
       const compact = (margin:13|8|5) => {
         const gap = margin;
@@ -163,6 +144,28 @@ function placeControls(layout:Layout,view:PrivateView | null | undefined,area:Si
         if (placed.fits || margin === 5) return placed;
       }
     }
+    // Narrow canvases stack movement above two faces instead of scaling their floors.
+    // This depends only on control kinds, not console or game control IDs.
+    const movement = body.filter(c => c.kind === 'stick' || c.kind === 'dpad');
+    if (!result.fits && faces.length === 2 && body.length === movement.length+faces.length && movement.length) {
+      const margin = space[13], gap = space[13], face = faceFloor(viewport);
+      const width = area.width-2*margin;
+      let top:number = margin;
+      const parts:PlacedPart[] = movement.map(control => {
+        const height = control.kind === 'dpad' ? 3*PHONE.inPlay.height+2*gap : 2*PHONE.inPlay.width;
+        const controlWidth = control.kind === 'dpad' ? 3*PHONE.inPlay.width+2*gap : width;
+        const part = {control,left:margin+(width-controlWidth)/2,top,width:controlWidth,height};
+        top += height+gap;
+        return part;
+      });
+      faces.forEach((control,i) => parts.push({control,left:margin+(width-2*face-gap)/2+i*(face+gap),top,width:face,height:face}));
+      const required = {width:2*margin+Math.max(2*face+gap,...parts.map(p => p.width)),height:top+face+margin};
+      if (required.width <= area.width && required.height <= area.height) {
+        const offset = (area.height-required.height)/2;
+        return {...result,parts:parts.map(part => ({...part,top:part.top+offset})),margin,gap,required,fits:true};
+      }
+    }
+
     if (!stick || faces.length !== 4 || controls.length !== 5) return result;
     // Face floor: 110 px from 844 px wide; below that it reuses the 89 px in-play control floor (D-306).
     const minimum = viewport.width >= PHONE.width ? PHONE.face : PHONE.inPlay.width;

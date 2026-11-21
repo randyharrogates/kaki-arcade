@@ -15,7 +15,7 @@ it('PP-005 phone game surface covers the viewport and K-09 targets fit all three
       load(id) { if (id !== entry) return; return `
         import {h,render} from 'preact';
         import {GameController} from '${path('./phone-route.tsx')}';
-        import {phoneView} from '${path('./phone.ts')}';
+        import {createPhone,phoneView} from '${path('./phone.ts')}';
         import {peekPoker} from '${path('../../../games/peek-poker/src/rules/game.ts')}';
         import {deal,startPicking} from '${path('../../../games/peek-poker/src/rules/round.ts')}';
         import {makePlayers} from '@kaki/platform/kit';
@@ -23,12 +23,24 @@ it('PP-005 phone game surface covers the viewport and K-09 targets fit all three
         let state=deal(peekPoker.init(42,makePlayers(2,false),{rounds:3},EMPTY_SETUP));
         let theme='console';
         let view={...phoneView('lobby',{seat:1,leader:true,phase:'playing'}),gameLayout:peekPoker.controllerLayout(state,'p1'),gamePrivateView:peekPoker.privateView(state,'p1')};
+        import {Clock,MemoryStorage,CODE,SECRET} from '${path('./testing.fixture.ts')}';
+        let dial;
+        const hostMessages=[];
+        window.hostMessages=hostMessages;
+        const phone=createPhone({clock:new Clock(),storage:new MemoryStorage(),dial(options){
+          dial=options;
+          options.onPeer({inputSender:{change(){}},sendPhone(message){hostMessages.push(message);return true;}});
+          return {stop(){}};
+        }},null,()=>{});
+        phone.join(CODE,'Fern');
+        dial.onState('control-open');
+        dial.onControl({v:1,t:'seat',seat:1,colour:0,name:'Fern',nameReplaced:false,resumed:false,seatToken:SECRET});
         const app=document.createElement('div');app.id='app';document.body.append(app);
-        const draw=()=>render(h(GameController,{controller:{seat:1,name:'Fern',theme:view.connected?theme:'console',link:view.connected?'connected':'reconnecting'},view,send(){},removePlayer(){},sessionCommand(action){document.body.dataset.command=action??'menu';}}),app);
+        const draw=()=>render(h(GameController,{controller:{seat:1,name:'Fern',theme:view.connected?theme:'console',link:view.connected?'connected':'reconnecting'},view,send(output){phone.controllerInput(output);},removePlayer(){},sessionCommand(action){document.body.dataset.command=action??'menu';}}),app);
         window.showPoker=()=>{theme='peek-poker';draw();};
         window.showPicking=()=>{state=startPicking(state);view={...view,gameLayout:peekPoker.controllerLayout(state,'p1'),gamePrivateView:null};draw();};
         window.waitingState=leader=>{view={...view,phase:'paused',connected:true,leader,waiting:{message:'Waiting for Randy to rejoin',countdown:null},players:[{seat:1,name:'Mei',connected:true},{seat:2,name:'Randy',connected:false},{seat:3,name:'Cloud',connected:true}]};draw();};
-        window.consoleState=(phase,leader,connected)=>{view={...view,phase,leader,connected,waiting:null};draw();};draw();
+        window.consoleState=(phase,leader,connected)=>{dial.onControl({v:1,t:'room',phase,players:2,leader,team:null});view={...view,phase,leader,connected,waiting:null};draw();};draw();
       `; },
     }] });
   const output = Array.isArray(bundle) ? bundle[0] : bundle;
@@ -219,7 +231,18 @@ it('PP-005 phone game surface covers the viewport and K-09 targets fit all three
           expect(r && r.width >= (face ? floor : 89) && r.height >= (face ? floor : 68) &&
             r.x >= 0 && r.y >= 0 && r.x + r.width <= (width ?? 667) && r.y + r.height <= (height ?? 375)).toBe(true);
         }
+        if (!leader) {
+          await page.evaluate(() => { (Reflect.get(window, 'hostMessages') as unknown[]).length = 0; });
+          await activeMenu.getByRole('button', { name: 'Right', exact: true }).click();
+          await activeMenu.getByRole('button', { name: 'Choose', exact: true }).click();
+          expect(await page.evaluate(() => Reflect.get(window, 'hostMessages') as unknown[])).toEqual([
+            { v: 1, t: 'action', rev: 0, viewRev: null, data: { control: 'console-menu', key: 'ArrowRight' } },
+            { v: 1, t: 'action', rev: 0, viewRev: null, data: { control: 'console-menu', key: 'Enter' } },
+          ]);
+        }
         await page.evaluate(leader => { (window as unknown as { consoleState(phase: string, leader: boolean, connected: boolean): void }).consoleState('playing', leader, true); }, leader);
+        // Pause now uses a TV-driven controller, so there is no focused Paused
+        // dialog to return from. Reconnect-dialog focus return is still checked below.
         expect(await menu.isEnabled()).toBe(true);
       }
       await page.evaluate(() => { (window as unknown as { consoleState(phase: string, leader: boolean, connected: boolean): void }).consoleState('playing', false, false); });

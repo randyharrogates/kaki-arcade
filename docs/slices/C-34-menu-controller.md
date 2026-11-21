@@ -1,4 +1,4 @@
-# C-34 — Console menu controller (round 5)
+# C-34 — Console menu controller (round 8)
 
 Requirements: PLAT-006, PLAT-011, PLAT-020, PLAT-023, PLAT-030, CTRL-001; D-348, D-352 and D-355. Disconnect behaviour retains PLAT-035 / D-301 and D-321; phone results retain D-209 / D-210.
 
@@ -51,7 +51,7 @@ Initial fixture/check errors were corrected before the passing targeted reruns. 
 
 ## Close-out
 
-Round 5 implementation is ready for independent review and batch UAT. No commit, per the brief. Automated checks do not claim visual acceptance.
+Round 8 implementation is ready for independent review and batch UAT. No commit, per the brief. Automated checks do not claim visual acceptance.
 
 ## Requests
 
@@ -90,7 +90,7 @@ The phone Settings panel is replaced by the TV Settings screen driven by the D-p
 
 GameSetup Options can grow to viewport width minus two 13 px margins. Rows/options wrap, expanded option lists scroll, and the Start/Back footer sticks inside the bounded scrolling popover. Targets remain 55 px. Fit is pending browser measurement; no non-DOM calculation is claimed to prove text layout. Integrator DOM test to add/run: `GameSetup Options keeps Start/Back inside the visual viewport with Rabakz four fields plus Teams at 667x375, 844x390 and 390x844`, including expanded multi-choice, long summaries, refusal messages and safe-area insets. No DOM test was written or run here.
 
-Round 4 outlined dimmed Circle/Cross, D-pad buttons and the stick base/knob, but the latter never painted at rest because the base is transparent until held. Round 5 corrects this by outlining the visible .ka-stick zone instead; all these outlines use the existing --ka-panel-edge pattern with --ka-ink as their colour. Opacity stays 0.38. Diagnostic outline/background contrast figures are saved in round4/opacity-contrast.txt; visual acceptance remains pending. The in-play reconnect veil again uses ghost opacity.
+Round 4 outlined dimmed Circle/Cross, D-pad buttons and the stick base/knob, but the latter never painted at rest because the base is transparent until held. Round 5 corrects this by outlining the visible .ka-stick zone instead; all these outlines use the existing --ka-panel-edge pattern with --ka-ink as their colour. Opacity stays 0.38. Diagnostic button outline/background contrast figures are saved in round4/opacity-contrast.txt; stick-zone figures are in round5/opacity-contrast.txt; visual acceptance remains pending. The in-play reconnect veil again uses ghost opacity.
 
 Stick direction changes require magnitude 0.5 even from another latched axis; release remains below 0.35. Non-DOM tests cover axis crossing, neutral re-entry at 0.42, threshold entry and same-direction retention. Players follows initialOpen true-to-false through the existing animated exit (immediate under reduced motion). Integrator DOM test to add/run: `Players exits when disconnect wait clears while pause continues`, including reduced motion and interruption by another wait.
 
@@ -119,7 +119,7 @@ T-13 compatibility: menuScreen/controllerLayout are unchanged. Leader level sele
 
 ### Round 5 batch UAT / integrator DOM checks
 
-1. On non-leader dimmed results controllers, capture the resting stick zone, D-pad and Circle/Cross on marble and felt; inspect visible ink edges.
+1. On non-leader dimmed results controllers, capture the resting stick zone, D-pad and Circle/Cross on marble and felt; inspect the dimmed stick zone’s two edges (solid outline and dashed border). If cluttered, recolour the dashed border with the ink token instead of adding an outline.
 2. Repeat GameSetup Options fit at 667 × 375, 844 × 390 and 390 × 844 with expanded choices, long labels/refusals and the sticky Start/Back footer. Check real devices with horizontal and vertical safe-area insets; browser emulation alone does not prove this. Verify full width and footer reach within the safe viewport.
 3. On a non-leader, clear disconnect waiting while remaining paused with Players open: retain outgoing content/trigger through the 186 ms exit, then remove both. Repeat with Options open when menuOptions becomes null. Test reduced motion (immediate removal) and a new wait interrupting the exit (cancel exit and reopen). Repeat leader exit coverage.
 4. Capture the actual menu-controller results header on the leader's phone at 667 × 375 and 844 × 390: own Place/Score, long values/name, Options and Leave must fit and remain reachable. Do not substitute the fallback phone-page results fixture.
@@ -139,8 +139,22 @@ The plain menu used the full face diamond bounds even though only Circle and Cro
 
 Game-neutral phone placement now trims empty face rows/columns for two faces alongside movement controls, retaining their diamond-relative positions. The existing multiple-movement trimming remains. Narrow canvases that cannot fit movement and two faces horizontally use a vertical stack with 13 px gaps/margins, D-pad arms 89 × 68, stick height 178 and faces at faceFloor. This rule uses only control kinds and counts, with no console or game IDs. The stack allows both menu variants to fit the requested portrait geometry; the shell's existing portrait rotation prompt remains unchanged.
 
+Round 8 confines the new two-face trim to layouts without panels: existing placement snapshots have no changes. It also keeps the existing compact stick-plus-two-face branch ahead of the stack, preserving that compact result. The stack is now vertically centred.
+
 The menu unit regression places both menuLayoutFor variants at 390 × 844, 667 × 375, 844 × 390 and 932 × 430, conservatively reserving 89 px for heading/results/status. It asserts fits, scale exactly 1, containment, face floors, D-pad arm floors and movement/face separation. This includes 301 px at 844 × 390, below the reported failing boundary, and the previous small-phone 286 px area. Targets are not reduced to recover space.
 
 ### Round 7 close-out and requests
 
 All targeted checks passed; results are in uat/evidence/C-34-menu-controller/round7/checks.md. No git commands, commits, DOM or browser tests. Integrator: rerun phone-coverage.dom.test.ts and inspect actual paused/results headers and controllers at the named sizes, including the stick variant. Browser acceptance remains pending that run. No contracts, dependencies, shared trackers or heading CSS changed.
+
+## Round 8 — review 5 (CTRL-002, PP-005, PLAT-023; D-348, D-352)
+
+Limited the new two-face diamond trim to layouts with no panels; existing placement snapshots remain unchanged and were not regenerated. Kept the compact stick-plus-two-face branch before the stack and vertically centred the stack. Both menu variants retain the round-7 fit/scale/floor regression at four sizes.
+
+The phone-coverage DOM fixture now sends non-leader paused Right and Choose presses through createPhone to an observable peer sendPhone boundary and asserts the exact console-menu messages. The old pause-to-Menu focus assertion no longer applies: the Paused dialog was replaced by a TV-driven controller and no dialog receives focus on pause. The connection-loss dialog still asserts focus returns to Menu. Integrator must run this DOM test.
+
+Both PhoneMenuPanel state initialisers now require available && initialOpen, preventing an unavailable fresh mount from rendering an empty popover. This hook component needs DOM rendering to test its first frame; no DOM test was run here. Add a first-frame unavailable/initialOpen case to integrator phone-menu DOM coverage.
+
+### Round 8 close-out and requests
+
+Targeted checks and their real output are in uat/evidence/C-34-menu-controller/round8/. No git commands, commits, DOM or browser tests. Integrator: run phone-coverage.dom.test.ts and the phone-menu lifecycle/first-frame checks, then inspect batch UAT including the dimmed stick zone’s two edges; if cluttered, recolour the dashed border with the ink token instead. No snapshot, contracts, dependencies or shared trackers changed.

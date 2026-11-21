@@ -87,10 +87,10 @@ export function packLayout(layout: Layout, area: Size, leader: boolean, optionWi
   // preserving the face buttons' relative positions and every target floor.
   const faceOffsets = { 'face-top': [1,0], 'face-left': [0,1], 'face-right': [2,1], 'face-bottom': [1,2] } as const;
   const occupiedFaces = faces.flatMap(c => c.kind === 'button' && c.button.startsWith('face') ? [faceOffsets[c.button as keyof typeof faceOffsets]] : []);
-  const trimX = (moving.length > 1 || moving.length > 0 && faces.length === 2) && occupiedFaces.length ? Math.min(...occupiedFaces.map(p => p[0])) : 0;
-  const trimY = (moving.length > 1 || moving.length > 0 && faces.length === 2) && occupiedFaces.length ? Math.min(...occupiedFaces.map(p => p[1])) : 0;
-  const spanX = (moving.length > 1 || moving.length > 0 && faces.length === 2) && occupiedFaces.length ? Math.max(...occupiedFaces.map(p => p[0])) - trimX : 2;
-  const spanY = (moving.length > 1 || moving.length > 0 && faces.length === 2) && occupiedFaces.length ? Math.max(...occupiedFaces.map(p => p[1])) - trimY : 2;
+  const trimX = (moving.length > 1 || moving.length > 0 && faces.length === 2 && panels.length === 0) && occupiedFaces.length ? Math.min(...occupiedFaces.map(p => p[0])) : 0;
+  const trimY = (moving.length > 1 || moving.length > 0 && faces.length === 2 && panels.length === 0) && occupiedFaces.length ? Math.min(...occupiedFaces.map(p => p[1])) : 0;
+  const spanX = (moving.length > 1 || moving.length > 0 && faces.length === 2 && panels.length === 0) && occupiedFaces.length ? Math.max(...occupiedFaces.map(p => p[0])) - trimX : 2;
+  const spanY = (moving.length > 1 || moving.length > 0 && faces.length === 2 && panels.length === 0) && occupiedFaces.length ? Math.max(...occupiedFaces.map(p => p[1])) - trimY : 2;
   const faceSize = Math.max(faceFloor(viewport), Math.min(space[144], bodyH/(1+spanY*95/110), availableFaceWidth/(1+spanX*95/110)));
   const span = faces.length ? faceSize * (1+spanX*95/110) : 0;
   const grid = panels.find(c => c.kind === 'grid');
