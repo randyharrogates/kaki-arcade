@@ -42,7 +42,7 @@ it('CTRL-001 CTRL-002 keeps the landscape status in the Board 4 bar with its ful
   expect(landscape).toContain('height: calc(var(--ka-space-34) + var(--ka-space-8) + var(--ka-space-8))');
   expect(landscape).toContain('grid-column: 2; grid-row: 1; min-width: 0;');
   expect(landscape).toContain('overflow: hidden; text-overflow: ellipsis; white-space: nowrap;');
-  expect(landscape).toContain('.phone-menu-actions { grid-column: 4; grid-row: 1; height: var(--ka-space-34); align-items: start; top: calc(-1 * var(--ka-space-5)); }');
+  expect(landscape).toContain('.phone-menu-actions { grid-column: 4; grid-row: 1; height: var(--ka-space-34); min-width: max-content; align-items: start; top: calc(-1 * var(--ka-space-5)); }');
   expect(css).toContain('min-height: var(--ka-space-55);');
   const layoutCSS = readFileSync(new URL('../../../packages/controller-kit/src/layout.css', import.meta.url), 'utf8');
   expect(layoutCSS).not.toMatch(/transition: (?:left|top|width|height)/);
