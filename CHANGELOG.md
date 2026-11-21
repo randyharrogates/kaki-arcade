@@ -2,6 +2,9 @@
 
 Newest first. One entry per closed slice, naming the requirement IDs.
 
+## 2026-11-21 — T-21 Wok Kaki TV station and step-icon art
+- The Wok Kaki TV now draws the finished station states (empty, working, done, burning, on fire) and the step icons on the order cards. On versus cards the dish name is 21 px and the steps sit in one row: 34 px icons for up to three steps, 28 px for four, container last (D-383, D-386, D-387). (TR-001, TR-030, TR-031, TR-010, TR-061, TR-058)
+
 ## 2026-11-21 — C-46 a slow frame no longer ends the match
 - One long frame on the TV (about 200 ms, e.g. a garbage-collection pause) used to end the running game and return to the game picker with no message. The host now handles every session event by name; a clock resync only corrects the display. Found by the X-08 soak. (NFR-REL, PLAT-020, PERF-030)
 
