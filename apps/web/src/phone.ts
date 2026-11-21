@@ -294,8 +294,9 @@ export function createPhone(deps: PhoneDependencies, codeQuery: string | null, c
           if (key === menuStickKey) return;
           menuStickKey = key;
         }
-        // Lobby shell menus belong to the current room, not the previous game's view channel.
-        const viewRev = view.teamSetup?.revision ?? (view.phase === 'lobby' ? null : view.gameViewRevision ?? null);
+        // Lobby and results menus belong to the room, not the finished game's view channel: a reloaded host or a
+        // reconnected phone has a fresh channel with no game revision, and the host checks phase and leader itself.
+        const viewRev = view.teamSetup?.revision ?? (view.phase === 'lobby' || view.phase === 'results' ? null : view.gameViewRevision ?? null);
         if (key) peer?.sendPhone({ v: 1, t: 'action', rev: view.gameLayout?.revision ?? 0, viewRev, data: { control: 'console-menu', key, ...(view.teamSetup ? { epoch: view.teamSetup.epoch ?? null, navigation: output.control === 'console-menu-pad', direct: output.control === 'console-menu-stick' } : {}) } });
         return;
       }
