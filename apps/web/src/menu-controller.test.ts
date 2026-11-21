@@ -1,6 +1,7 @@
 import { expect, it, vi } from 'vitest';
 import { createSoundEngine, soundLevels } from '@kaki/platform';
 import type { SoundContext } from '@kaki/platform';
+import { faceFloor } from '@kaki/platform/phone-placement';
 import { placeController } from '@kaki/platform/private-placement';
 import { MemoryStorage } from './testing.fixture';
 import type { LayoutOutput } from '@kaki/controller-kit';
@@ -71,9 +72,36 @@ it('PLAT-030 console menus replace gameplay controls only where the TV owns the 
   expect(menuLayout.controls.map(c => c.kind)).toEqual(['dpad', 'button', 'button']);
 });
 
-it('CTRL-001 menu layout fits small and large phone play areas without compressing floors', () => {
-  for (const [width, height, playHeight] of [[667, 375, 286], [844, 390, 322]] as const) {
-    expect(placeController(menuLayout, null, { width: width, height: playHeight }, false, {}, { width: width, height: height }).fits, `${String(width)} × ${String(playHeight)}`).toBe(true);
+it('PP-005 / K-09 / PLAT-023 / CTRL-002 menu variants fit without scale-down at phone sizes', () => {
+  const stickLayout = menuLayoutFor({ revision: 1, controls: [{ kind: 'stick', id: 'move' }] });
+  for (const [width, height] of [[390, 844], [667, 375], [844, 390], [932, 430]] as const) {
+    // Reserve a conservative 89 px for the menu heading, results stats and
+    // wake status, including the 286 px small-phone area used by the route tests.
+    const area = { width, height: height-89 }, viewport = { width, height };
+    for (const layout of [menuLayout, stickLayout]) {
+      const placed = placeController(layout, null, area, false, {}, viewport);
+      expect(placed.fits, `${String(width)} × ${String(height)}, ${String(layout.controls.length)} controls`).toBe(true);
+      expect(Math.min(1, area.width/placed.required.width, area.height/placed.required.height)).toBe(1);
+      for (const p of placed.parts) {
+        expect(p.left).toBeGreaterThanOrEqual(0);
+        expect(p.top).toBeGreaterThanOrEqual(0);
+        expect(p.left+p.width).toBeLessThanOrEqual(area.width);
+        expect(p.top+p.height).toBeLessThanOrEqual(area.height);
+        if (p.control.kind === 'button') {
+          expect(p.width).toBeGreaterThanOrEqual(faceFloor(viewport));
+          expect(p.height).toBeGreaterThanOrEqual(faceFloor(viewport));
+        }
+        if (p.control.kind === 'dpad') {
+          expect((p.width-2*placed.gap)/3).toBeGreaterThanOrEqual(89);
+          expect((p.height-2*placed.gap)/3).toBeGreaterThanOrEqual(68);
+        }
+      }
+      for (const [i, a] of placed.parts.entries()) for (const b of placed.parts.slice(i+1)) {
+        if (a.control.kind === 'button' && b.control.kind === 'button') {
+          expect(Math.hypot(a.left-b.left, a.top-b.top)).toBeGreaterThanOrEqual((a.width+b.width)/2);
+        } else expect(a.left < b.left+b.width && b.left < a.left+a.width && a.top < b.top+b.height && b.top < a.top+a.height).toBe(false);
+      }
+    }
   }
 });
 
