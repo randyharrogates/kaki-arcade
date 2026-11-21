@@ -1,4 +1,4 @@
-const geometryModule = `/@fs${new URL('../../tools/uat/hit-box', import.meta.url).pathname}`;
+const geometryModule = `/@fs${new URL('../../tools/uat/hit-box.ts', import.meta.url).pathname}`;
 import { settleAnimations, withClockRunning } from '../../tools/uat/helpers';
 import { resizeViewport } from '../../tools/uat/viewport';
 import { tvAction, remoteControl } from '../../tools/uat/tv-select';

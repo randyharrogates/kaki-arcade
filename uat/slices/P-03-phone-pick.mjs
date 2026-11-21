@@ -1,5 +1,5 @@
 import { measureHitBox } from '../../tools/uat/hit-box';
-const geometryModule = `/@fs${new URL('../../tools/uat/hit-box', import.meta.url).pathname}`;
+const geometryModule = `/@fs${new URL('../../tools/uat/hit-box.ts', import.meta.url).pathname}`;
 import { resizeViewport } from '../../tools/uat/viewport';
 import { tvAction } from '../../tools/uat/tv-select';
 // PP-005, PP-020. Integrator: run separately with --phones 1, 2 and 8.

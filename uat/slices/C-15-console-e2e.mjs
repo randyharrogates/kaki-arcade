@@ -1,4 +1,4 @@
-const geometryModule = `/@fs${new URL('../../tools/uat/hit-box', import.meta.url).pathname}`;
+const geometryModule = `/@fs${new URL('../../tools/uat/hit-box.ts', import.meta.url).pathname}`;
 import { tvAction, focusPauseControl, remoteControl } from '../../tools/uat/tv-select';
 // PLAT-030, PLAT-033 (console seam only), NN-1, NN-2; PLAT-007/009/023, CTRL-003.
 import assert from 'node:assert/strict';

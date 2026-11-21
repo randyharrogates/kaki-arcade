@@ -1,4 +1,4 @@
-const geometryModule = `/@fs${new URL('../../tools/uat/hit-box', import.meta.url).pathname}`;
+const geometryModule = `/@fs${new URL('../../tools/uat/hit-box.ts', import.meta.url).pathname}`;
 import { resizeViewport } from '../../tools/uat/viewport';
 // CTRL-003. Integrator runs this on web 5400 / signal 5401 / UAT 5402.
 import assert from 'node:assert/strict';

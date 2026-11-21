@@ -1,4 +1,4 @@
-const geometryModule = `/@fs${new URL('../../tools/uat/hit-box', import.meta.url).pathname}`;
+const geometryModule = `/@fs${new URL('../../tools/uat/hit-box.ts', import.meta.url).pathname}`;
 import { tvAction } from '../../tools/uat/tv-select';
 import { waitSettingsSettled, remotePress, focusedMarkerSeat } from '../../tools/uat/tv-select';
 import { keyboardTeamsBundle } from '../../tools/uat/presentation.mjs';
