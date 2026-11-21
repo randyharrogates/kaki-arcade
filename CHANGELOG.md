@@ -7,6 +7,7 @@ Newest first. One entry per closed slice, naming the requirement IDs.
 - Wok Kaki can be played as two teams; the level select then shows the versus arenas (TR-052, TR-058, TR-061, PLAT-025; T-25).
 - Rabakz's team footer makes room for the room code on the TV (PLAT-034, RZ-012; C-59).
 - A phone tap counts only for the question it was made on (PLAT-030, CTRL-001; C-60).
+- When a player rejoins, phones show "Back in 3" and the leader can Resume straight away (PLAT-035; C-65).
 - On the TV, Wok Kaki's setup shows its Teams and Start rows (PLAT-025; C-63).
 - The Wok Kaki cook picker's phone line fits on small phones: "Songkok · ○ to take" (CTRL-001, TR-061; C-62).
 
