@@ -1,0 +1,12 @@
+Round 4 browser-free validation
+Environment: PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false VITEST_MAX_WORKERS=2
+controller-layout-checks.test.ts: 18 tests passed
+layout-renderer.test.ts: 40 tests passed
+pnpm exec tsc -b: passed
+ESLint changed TypeScript/UAT scripts --max-warnings 0: passed
+pnpm run lint:design: passed, 730 files
+Initial pin-discovery test run failed on placeholder expected objects/heights; exact computed values now pinned.
+Initial ESLint found an unsafe dynamic import assignment; corrected through unknown and rerun passed.
+No DOM/browser tests, layout-fixtures.test.ts, pnpm uat or git commands run.
+Previous K-05 images retained under new selection: 38 JPEGs, 6,214,106 bytes, conservatively retaining all old animation frames.
+New screenshots and actual evidence cap validation remain with integrator.

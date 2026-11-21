@@ -116,3 +116,25 @@ Targeted geometry tests: 18 passed. Renderer tests: 40 passed. `pnpm exec tsc -b
 Integrator: run K-04 and K-05 on ports 5480/5481/5482 with the default evidence cap, inspect the motion prompt and scaled `every` pictures, and confirm the new K-05 evidence folder stays within 12 MiB. These browser outcomes remain unverified here. No shared trackers, contracts, dependencies or lockfile changed.
 
 Round 4 final checks: ESLint passed on all changed TypeScript and UAT scripts (`--max-warnings 0`), after correcting the dynamic-import unknown type; design lint passed (730 files). Applying the new still-selection rules to the previous K-05 JPEGs retains 38 images totalling 6,214,106 bytes, conservatively including all old animation frames. This is below 12 MiB; the next actual run remains subject to the unchanged harness cap.
+
+## Round 5 — preferred-size mismatch (CTRL-002, CTRL-007)
+
+**Diagnosis:** (a), with an order violation as a consequence. `private-placement.ts:188` takes `desired` from the general packer's already constrained face widths, rather than `buttonSizes(viewport).face`. D-306 requires gaps 34 → 21 → 13 before shrinking preferred faces; D-122 allows narrow-phone shrink but does not redefine this preferred size. The general packer's size is neither consistently the UI preference nor a fixed floor. The round 4 check exposes a real mismatch and must not be changed to bless the constrained packer's preference.
+
+DOM-free diagnostic using the real placement entry points (phone dimensions below are listed short × long; placement uses landscape, as K-04 does):
+
+| Phone | Landscape play area | UI preferred face | Packer's starting face | Available ring span | Chosen gap | Chosen face | Expected gap / face using UI preference |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 375 × 667 | 667 × 307 | 110 | 103.033333 | 281 | 21 | 103.033333 | 13 / 108 |
+| 390 × 844 | 844 × 322 | 110 | 112.2 | 296 | 13 | 112.2 | 21 / 110 |
+| 430 × 932 | 932 × 362 | 121 | 123.2 | 336 | 21 | 123.2 | 21 / 121 |
+
+All dimensions are CSS px. Evidence: `uat/evidence/K-13-controller-layout-checks/r5-sizing.json` and `r5-diagnostic.log`. The temporary diagnostic test passed and was removed; it is not a retained regression test.
+
+**Close-out / lane conflict:** implementation remains incomplete. The authoritative function is now in `packages/platform/src/game/private-placement.ts`; controller-kit only re-exports it. The referenced brief confines edits to controller-kit and the named UAT scripts (plus tools/uat helpers), excluding platform/game code. AGENTS.md explicitly says “If the brief and a document disagree, stop and say so in your report.” No implementation or assertion change was made across that boundary. The required fix is to use the shared UI preferred face in the dedicated D-306 branch, and pin the expected gap/face pairs above in the existing kit geometry test. Integrator must authorise that platform implementation path or make that change in its owning lane.
+
+**Motion evidence:** K-04 lines 23–25 still await `h.shot('every-667-motion-prompt',page)` while “Not now” is visible, before awaiting `decline.click()`. The harness supplies the JPEG filename. This confirms source ordering only; no browser was run or screenshot captured. Integrator reports K-05 passed round 4 at 7.6 MB, under the default 12 MiB cap.
+
+No git, DOM/browser test or UAT command was run. No dependency, contract, tracker or lockfile changed. Full requested code validation and retained regression pins await resolution of the lane conflict.
+
+Round 5 checks ran sequentially with the requested environment: temporary DOM-free diagnostic (1 test), `pnpm exec tsc -b`, ESLint on K-04 (`--max-warnings 0`), and design lint all passed. Logs use the `r5-` prefix in the evidence folder. No production/test source file remains changed by round 5.
