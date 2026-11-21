@@ -26,7 +26,19 @@ export function adaptiveCorner(obstacles: readonly DesignRect[]) {
   const full = freeCorner(obstacles);
   if (full) return { ...full, compact: false };
   const compact = freeCorner(obstacles, { x: 0, y: 0, width: space[233] + space[55] + space[13], height: space[89] });
-  return compact ? { ...compact, compact: true, fallback: false } : {
+  if (compact) return { ...compact, compact: true, fallback: false };
+  // Keep corner priority, then let the compact chip yield beside occupied content.
+  const width = space[233] + space[55] + space[13], height = space[89];
+  const xs = [tv.width - tv.safeMargin - width, tv.safeMargin,
+    ...obstacles.flatMap(box => [box.x - space[21] - width, box.x + box.width + space[21]])];
+  const ys = [tv.safeMargin, tv.height - tv.safeMargin - height,
+    ...obstacles.flatMap(box => [box.y - space[21] - height, box.y + box.height + space[21]])];
+  for (const y of ys) for (const x of xs) {
+    const rect = { x, y, width, height };
+    if (x < tv.safeMargin || y < tv.safeMargin || x + width > tv.width - tv.safeMargin || y + height > tv.height - tv.safeMargin) continue;
+    if (!obstacles.some(box => intersects(rect, box))) return { corner: 'top-right' as const, rect, compact: true, fallback: false };
+  }
+  return {
     corner: 'top-right' as const, compact: true, fallback: true,
     rect: { x: tv.width - tv.safeMargin - (space[233] + space[55] + space[13]), y: tv.safeMargin, width: space[233] + space[55] + space[13], height: space[89] },
   };

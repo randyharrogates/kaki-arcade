@@ -42,7 +42,7 @@ export function RoomCode({ displays, codeGroups, joinLink, playing }: { displays
       const boxes = measureContent();
       const next = adaptiveCorner(boxes ?? [{ x: 0, y: 0, width: tv.width, height: tv.height }]);
       setFallback('fallback' in next && next.fallback);
-      setPlacement(old => old?.corner === next.corner && old.compact === next.compact ? old : next);
+      setPlacement(old => old?.corner === next.corner && old.compact === next.compact && old.rect.x === next.rect.x && old.rect.y === next.rect.y ? old : next);
     }, delay);
     return () => { clearTimeout(timer); };
   }, [screenKey, size, playing, display.gameId, display.hasScreen, displays]);
