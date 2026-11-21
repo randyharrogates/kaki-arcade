@@ -41,3 +41,15 @@ it('PLAT-034 PLAT-035 name lists and waiting status bypass game revisions; only 
   expect(channel.receive({ v: 1, t: 'action', rev: 0, viewRev: null, data: { control: 'rejoin-seat', seat: 2 } })).toMatchObject({ data: { seat: 2 } });
   expect(channel.receive({ v: 1, t: 'action', rev: 0, viewRev: 0, data: { control: 'play' } })).toMatchObject({ viewRev: 7 });
 });
+
+it('PLAT-020 PLAT-025 PLAT-006 fresh shell controls bypass absent views while game and stale numeric actions stay fenced', () => {
+  const channel = viewChannel();
+  const action = { v: 1, t: 'action', rev: 0, viewRev: null, data: { control: 'console-menu', key: 'ArrowRight' } };
+  expect(channel.receive(action)).toEqual(action);
+  const settings = { ...action, data: { control: 'console-settings-open' } };
+  expect(channel.receive(settings)).toEqual(settings);
+  expect(channel.receive({ ...action, viewRev: 0 })).toBeNull();
+  expect(channel.receive({ ...action, data: { control: 'play' } })).toBeNull();
+  channel.send({ v: 1, t: 'view', rev: 7, view: null }, () => true);
+  expect(channel.receive({ ...action, viewRev: 9 })).toBeNull();
+});

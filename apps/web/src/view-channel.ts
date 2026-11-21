@@ -16,10 +16,10 @@ export function viewChannel() {
     receive(message: unknown): unknown {
       const checked = validatePhoneMessage(message);
       if (!checked.ok || checked.value.t !== 'action') return message;
-      // Removal addresses a room seat, independently of any game/private view.
-      // The room reducer authenticates the connected actor and current leader.
+      // Room seats and shell controls do not require a game/private view.
+      // The host authenticates the connected actor and checks leader/setup rights.
       const { data, viewRev } = checked.value;
-      if (viewRev === null && data && typeof data === 'object' && !Array.isArray(data) && (data.control === 'remove-player' || data.control === 'rejoin-seat')) return checked.value;
+      if (viewRev === null && data && typeof data === 'object' && !Array.isArray(data) && (data.control === 'remove-player' || data.control === 'rejoin-seat' || data.control === 'console-menu' || typeof data.control === 'string' && data.control.startsWith('console-settings-'))) return checked.value;
       if (viewRev !== latest?.wire) return null;
       return { ...checked.value, viewRev: latest.source };
     },

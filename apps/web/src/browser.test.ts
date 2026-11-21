@@ -1,3 +1,4 @@
+import type { HostMessage } from '@kaki/protocol';
 import * as countsModule from './counts';
 import type { CountDelivery } from './counts';
 import { createRoom } from '@kaki/platform';
@@ -5,6 +6,7 @@ import type { loadGame } from './game-registry';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { createHostTransport } from '@kaki/netcode';
 import { browserDependencies, retryAfterDelay } from './browser';
+import { createHost } from './host';
 import type { DialCallbacks } from './host';
 
 afterEach(() => { vi.useRealTimers(); vi.restoreAllMocks(); vi.unstubAllGlobals(); });
@@ -185,4 +187,42 @@ it('DATA-003 counts one reconnect:signal per signalling outage, not per retry or
   f.documentEvents.dispatchEvent(new Event('visibilitychange'));
   expect(JSON.parse(f.fetch.mock.calls[0]?.[1]?.body as string)).toEqual({ 'reconnect:signal': 2 });
   f.unsubscribe?.();
+});
+
+it('PLAT-020 PLAT-025 PLAT-006 fresh phone remote reaches host menu input through the real browser view channel', async () => {
+  vi.useFakeTimers();
+  vi.stubGlobal('window', { setTimeout, clearTimeout, location: { origin: 'https://arcade.example' } });
+  let options: Parameters<typeof createHostTransport>[0] | undefined;
+  const credentials = { code: 'H7KQ9MXR', hostToken: 'private-host-token' };
+  const factory = vi.fn<typeof createHostTransport>(input => {
+    options = input;
+    return Promise.resolve({ credentials, stop: vi.fn(), peers: new Map(), send: () => true, iceExpiresAt: 0, refreshIceIfExpired: () => false, refreshIce: () => false });
+  });
+  const menuInput = vi.fn(); const consoleSettings = vi.fn();
+  const values = new Map<string, string>();
+  const deps = browserDependencies('', factory);
+  delete deps.lifecycle; delete deps.online; delete deps.music;
+  const host = createHost({
+    ...deps,
+    storage: { getItem: key => values.get(key) ?? null, setItem: (key, value) => { values.set(key, value); }, removeItem: key => { values.delete(key); } },
+    mintToken: () => 'seat-private-123456789012345678901234', menuInput, consoleSettings,
+  }, () => undefined);
+  try {
+    const pending = host.start();
+    await Promise.resolve();
+    if (!options) throw new Error('No transport');
+    options.onRoom({ v: 1, t: 'created', ...credentials, reopened: false, ice: { servers: [], ttlS: 0, relay: 'available' } });
+    await pending;
+    const sendHost = vi.fn<(message: HostMessage) => boolean>(() => true);
+    options.onPeer('phone', { sendHost, bindIdentity: vi.fn(), close: vi.fn(), closed: false, hasSeenOffer: false, connected: true, hasRemoteDescription: false, controlBufferedAmount: 0, bindInput: vi.fn(), inputSender: null, signal: vi.fn(), sendPhone: () => true, settled: () => Promise.resolve() });
+    options.onControl({ v: 1, t: 'hello', name: 'Mei Ling' }, { connectionId: 'phone', deviceId: 'device' }, 'phone');
+    // Joining sends roster/picker messages, but no revisioned private/game view.
+    expect(sendHost.mock.calls.some(([message]) => message.t === 'view' && message.view === null)).toBe(false);
+    options.onControl({ v: 1, t: 'action', rev: 0, viewRev: null, data: { control: 'console-settings-open' } }, { connectionId: 'phone', deviceId: 'device' }, 'phone');
+    expect(consoleSettings).toHaveBeenCalledExactlyOnceWith('open');
+    options.onControl({ v: 1, t: 'picker-input', revision: host.picker.revision, input: 'open' }, { connectionId: 'phone', deviceId: 'device' }, 'phone');
+    expect(host.picker.screen).toBe('picker');
+    options.onControl({ v: 1, t: 'action', rev: 0, viewRev: null, data: { control: 'console-menu', key: 'ArrowRight' } }, { connectionId: 'phone', deviceId: 'device' }, 'phone');
+    expect(menuInput).toHaveBeenCalledExactlyOnceWith('ArrowRight', true);
+  } finally { host.stop(); }
 });
