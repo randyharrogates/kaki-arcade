@@ -34,7 +34,7 @@ export function validateLevel(input: unknown): string[] {
   if (!Array.isArray(d.soloThresholds) || (input.soloThresholds as unknown[]).length !== 3 || !d.soloThresholds.every((n, i, a) => Number.isSafeInteger(n) && n > (a[i - 1] ?? 0))) problems.push('Solo thresholds must be three increasing positive integers.');
   if (!Number.isInteger(d.ordinal) || d.ordinal < 1 || d.ordinal > 99 || typeof d.firesEnabled !== 'boolean' || d.firesEnabled && d.ordinal < 5) problems.push('Level ordinal must be positive and fires may start only at level 5.');
   const occupied = new Set(d.stations.map(a => a.tile));
-  if (new Set(d.stations.map(a => a.id)).size !== d.stations.length) problems.push('Station ids must be unique.');
+  if (new Set(d.stations.map(a => a.id.toLowerCase())).size !== d.stations.length) problems.push('Station ids must be unique.');
   if (occupied.size !== d.stations.length) problems.push('Stations must use distinct tiles.');
   for (const a of d.stations) {
     if (!inside(a.tile) || d.collision[a.tile] !== 'floor') problems.push(`Station ${a.id} must be on an unblocked floor tile.`);
@@ -56,7 +56,22 @@ export function validateLevel(input: unknown): string[] {
   const distance = (tile: number, dist: Map<number, number>) => Math.min(...adjacent(tile).map(t => dist.get(t) ?? Infinity));
   // A single connected floor also makes nearest-floor leave/drop fallbacks safe (T-02).
   if (distances.some(dist => d.collision.some((_, t) => walkable(t) && !dist.has(t)))) problems.push('Every floor tile must connect to every spawn so floor fallbacks cannot cross a split kitchen.');
+  const trolleyPath = new Set(d.twists.flatMap(t => t.kind === 'moving-trolley' && Array.isArray(t.path) ? t.path as readonly number[] : []));
+  for (let tile = 0; tile < d.collision.length; tile++) if (d.collision[tile] === 'counter' && !adjacent(tile).some(t => walkable(t) && !trolleyPath.has(t))) problems.push(`Counter ${String(tile)} needs access floor off the trolley path.`);
   const directions = [[1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1], [0, -1], [1, -1]];
+  const facingAccess = (a: LevelDefinition['stations'][number]) => {
+    const [dx, dy] = directions[a.facing] ?? [0, 0];
+    return a.tile + (dx ?? 0) + (dy ?? 0) * d.width;
+  };
+  // TR-050: no single cook can seal the only route through the work floor.
+  const floorTiles = d.collision.flatMap((_, tile) => walkable(tile) ? [tile] : []);
+  for (const blocked of floorTiles) {
+    const start = floorTiles.find(tile => tile !== blocked);
+    const seen = new Set(start === undefined ? [] : [start]);
+    const queue = [...seen];
+    for (const at of queue) for (const next of adjacent(at)) if (next !== blocked && walkable(next) && !seen.has(next)) { seen.add(next); queue.push(next); }
+    if (seen.size !== floorTiles.length - 1) { problems.push('Work floor must have no single-tile chokepoint (articulation point).'); break; }
+  }
   for (const a of d.stations) {
     const [dx, dy] = directions[a.facing] ?? [0, 0];
     const x = a.tile % d.width + (dx ?? 0), y = Math.floor(a.tile / d.width) + (dy ?? 0);
@@ -67,6 +82,7 @@ export function validateLevel(input: unknown): string[] {
   const recipes = RECIPES.filter(r => d.allowedDishes.includes(r.id));
   for (const kitchen of d.kitchens) {
     const anchors = d.stations.filter(a => a.kitchen === kitchen);
+    if (recipes.length >= 5 && anchors.filter(a => a.kind === 'plating').length < 2) problems.push(`Kitchen ${kitchen} needs two plating counters for five or more dishes.`);
     const needs = new Set(['serving', 'sink', 'bin', 'plating', ...recipes.flatMap(r => r.ingredients.flatMap(p => p.steps.map(s => s === 'spread' || s === 'mix' ? 'plating' : s)))]);
     for (const kind of needs) if (!anchors.some(a => a.kind === kind)) problems.push(`Kitchen ${kitchen} needs a ${kind} station.`);
     if (anchors.filter(a => a.kind === 'return-counter').length !== 1) problems.push(`Kitchen ${kitchen} needs exactly one reachable return counter.`);
@@ -77,7 +93,8 @@ export function validateLevel(input: unknown): string[] {
     if (containers.has('plate') && plates < 6) problems.push(`Kitchen ${kitchen} needs at least 6 clean plates.`);
     // D-093 e: worst recipe, at the fastest eight-cook arrival cadence.
     const chops = Math.max(...recipes.map(r => r.ingredients.filter(p => p.steps.includes('chop')).length));
-    const orders = 1 + Math.floor(d.roundSeconds / (24 / 8 ** 0.8));
+    const effectiveSeconds = d.roundSeconds + (d.twists.some(t => t.kind === 'lunch-rush') ? 60 : 0);
+    const orders = 1 + Math.floor(effectiveSeconds / (24 / 8 ** 0.8));
     if (anchors.filter(a => a.kind === 'chop').length * d.roundSeconds / 3 < orders * chops) problems.push(`Kitchen ${kitchen} needs chopping capacity for ${String(orders * chops)} portions at three seconds each.`);
   }
   if (d.fireNeighbours !== undefined) {
@@ -95,11 +112,25 @@ export function validateLevel(input: unknown): string[] {
       if (e && distance(a.tile, dist) > MAX_EXTINGUISHER_WALK) problems.push(`Extinguisher must be within 15 walking tiles of ${a.id}.`);
     }
   }
+  if (new Set(d.twists.map(t => t.kind)).size !== d.twists.length) problems.push('Twist kinds must be unique.');
   for (const t of d.twists) {
-    const valid = t.kind === 'shared-wok' ? d.stations.some(a => a.id === t.station && a.kind === 'wok')
+    const valid = t.kind === 'pass-counter' ? Array.isArray(t.tiles) && t.tiles.length >= 5 && t.tiles.every((tile: unknown) => typeof tile === 'number' && Number.isInteger(tile) && d.collision[tile] === 'counter') : t.kind === 'lunch-rush' ? true : t.kind === 'shared-wok' ? d.stations.some(a => a.id === t.station && a.kind === 'wok')
       : t.kind === 'split-kitchen' ? strings(t.kitchens) && d.kitchens.length === 2 && new Set(t.kitchens).size === 2 && t.kitchens.every(k => d.kitchens.includes(k))
-      : ['moving-trolley', 'rain-slick', 'shared-pantry', 'trade-across', 'gold-order', 'sabo'].includes(t.kind) && Array.isArray(t.kind === 'moving-trolley' ? t.path : 'tiles' in t ? t.tiles : undefined) && (() => { const tiles = t.kind === 'moving-trolley' ? t.path : 'tiles' in t ? t.tiles : []; return tiles.length > 0 && tiles.every(inside) && (t.kind !== 'rain-slick' && t.kind !== 'moving-trolley' || tiles.every(walkable)) && (t.kind !== 'moving-trolley' || tiles.every((tile, i) => i === 0 || adjacent(tiles[i - 1] ?? -1).includes(tile))) && (!['sabo', 'shared-pantry', 'trade-across', 'gold-order'].includes(t.kind) || d.kitchens.length === 2); })();
-    problems.push(`Twist ${t.kind} has no implemented behaviour.`);
+      : ['moving-trolley', 'rain-slick', 'shared-pantry', 'trade-across', 'gold-order', 'sabo'].includes(t.kind) && Array.isArray(t.kind === 'moving-trolley' ? t.path : 'tiles' in t ? t.tiles : undefined) && (() => { const tiles = t.kind === 'moving-trolley' ? t.path : 'tiles' in t ? t.tiles : []; return tiles.length > 0 && tiles.every(inside) && (t.kind !== 'rain-slick' && t.kind !== 'moving-trolley' || tiles.every(walkable)) && (t.kind !== 'moving-trolley' || tiles.length >= 2 && !d.spawns.some(s => tiles.includes(s.tile)) && tiles.every((tile, i) => adjacent(tiles[(i + tiles.length - 1) % tiles.length] ?? -1).includes(tile))) && (!['sabo', 'shared-pantry', 'trade-across', 'gold-order'].includes(t.kind) || d.kitchens.length === 2); })();
+    if (!['lunch-rush', 'pass-counter', 'moving-trolley'].includes(t.kind)) problems.push(`Twist ${t.kind} has no implemented behaviour.`);
+    if (t.kind === 'moving-trolley' && valid) for (const blocked of t.path) {
+      const floor = d.collision.flatMap((_, tile) => walkable(tile) && tile !== blocked ? [tile] : []);
+      for (const cook of floor) {
+        const reached = new Set(floor.filter(tile => tile !== cook).slice(0, 1));
+        const pending = [...reached];
+        for (const at of pending) for (const next of adjacent(at)) if (next !== blocked && next !== cook && walkable(next) && !reached.has(next)) { reached.add(next); pending.push(next); }
+        if (reached.size !== floor.length - 1) { problems.push('Trolley must preserve floor without single-tile chokepoints at every position.'); break; }
+      }
+      const seen = new Set(floor.slice(0, 1));
+      const queue = [...seen];
+      for (const at of queue) for (const next of adjacent(at)) if (next !== blocked && walkable(next) && !seen.has(next)) { seen.add(next); queue.push(next); }
+      if (seen.size !== floor.length || d.stations.some(a => !seen.has(facingAccess(a)))) problems.push('Trolley must preserve connected floor and station reachability at every position.');
+    }
     if (!valid) problems.push(`Twist ${t.kind} needs valid station, kitchen or tile references.`);
   }
   return problems;

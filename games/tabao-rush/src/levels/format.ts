@@ -12,6 +12,8 @@ export interface Anchor {
   readonly stock?: number;
 }
 export type Twist =
+  | { readonly kind: 'lunch-rush' }
+  | { readonly kind: 'pass-counter'; readonly tiles: readonly number[] }
   | { readonly kind: 'split-kitchen'; readonly kitchens: readonly string[] }
   | { readonly kind: 'moving-trolley'; readonly path: readonly number[] }
   | { readonly kind: 'rain-slick'; readonly tiles: readonly number[] }

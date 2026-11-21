@@ -16,7 +16,11 @@ const selectionChecks = new Map<string, (id: string, settings: JsonValue) => boo
 export async function loadGame(id: string) {
   switch (id) {
     case 'console-e2e': if (consoleE2eEnabled) return register((await import('./console-e2e.fixture')).consoleE2e); throw new Error('Fixture disabled');
-    case 'tabao-rush': return register((await import('../../../games/tabao-rush/src/index')).tabaoRush);
+    case 'tabao-rush': {
+      const module = await import('../../../games/tabao-rush/src/index');
+      const levelId = import.meta.env.DEV && typeof location !== 'undefined' ? new URLSearchParams(location.search).get('level') : null;
+      return register(levelId ? module.createRound({ levelId }) : module.tabaoRush);
+    }
     case 'peek-poker': return register((await import('../../../games/peek-poker/src/index')).peekPoker);
     case 'rabakz': {
       const module = await import('@kaki/game-rabakz');

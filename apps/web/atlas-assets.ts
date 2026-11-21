@@ -7,10 +7,11 @@ import type { Plugin } from 'vite';
 /** Pipeline names already contain content hashes. Keep them relative to Vite's manifest. */
 export function publishAtlases(source: string, manifestFile: string, read: (file: string) => Uint8Array,
   emit: (fileName: string, source: Uint8Array) => void) {
-  const manifest = JSON.parse(source) as Pick<AssetManifest, 'atlases' | 'music'> & Partial<Pick<AssetManifest, 'rounds'>>;
-  const files = new Set([...Object.values(manifest.music ?? {}).flatMap(codecs => Object.values(codecs).map(entry => entry.file)), ...manifest.atlases.flatMap(atlas => [atlas.full.file, atlas.half.file]), ...Object.values(manifest.rounds ?? {}).flatMap(round => round.files.filter(file => file.file.endsWith('.webp')).map(file => file.file))]);
+  const manifest = JSON.parse(source) as Pick<AssetManifest, 'atlases' | 'music'> & Partial<Pick<AssetManifest, 'rounds' | 'levelBackgrounds'>>;
+  const anchors = new Set(Object.values(manifest.levelBackgrounds ?? {}).map(background => background.stationAnchors));
+  const files = new Set([...anchors, ...Object.values(manifest.music ?? {}).flatMap(codecs => Object.values(codecs).map(entry => entry.file)), ...manifest.atlases.flatMap(atlas => [atlas.full.file, atlas.half.file]), ...Object.values(manifest.rounds ?? {}).flatMap(round => round.files.filter(file => file.file.endsWith('.webp')).map(file => file.file))]);
   for (const file of files) {
-    if (!/^[\w.-]+\.(?:webp|webm|m4a)$/.test(file)) throw new Error(`Invalid atlas filename: ${file}`);
+    if (!/^[\w.-]+\.(?:webp|webm|m4a)$/.test(file) && !(anchors.has(file) && /^[\w.-]+\.json$/.test(file))) throw new Error(`Invalid atlas filename: ${file}`);
     emit(posix.join(posix.dirname(manifestFile), file), read(file));
   }
 }
