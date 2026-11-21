@@ -161,7 +161,8 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible, .pause-lev
 
 /* Hints participate in header layout so counts reserve their actual width. */
 .lobby header { height: var(--ka-space-89); flex-wrap: nowrap; gap: var(--ka-space-21); }
-.lobby-hints { margin-left: auto; white-space: nowrap; }
+.lobby-hints { min-width: 0; flex: 1; }
+.lobby .host-hints { flex-wrap: wrap; justify-content: flex-end; text-align: end; }
 .lobby .host-hints, .picker-screen .host-hints { position: static; line-height: var(--ka-line-body); }
 .host-pad-hint { font-size: var(--ka-type-34); line-height: var(--ka-line-body); }
 .lobby header .player-count { margin-left: 0; flex: none; }
@@ -276,5 +277,6 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible, .pause-lev
 .pause-rejoin .room-code { gap: var(--ka-space-13); font-size: var(--ka-type-144); flex-wrap: nowrap; }
 
 .console-menu-focus { position: fixed; z-index: 13; pointer-events: none; box-sizing: border-box; outline: var(--ka-space-5) solid var(--ka-ink); outline-offset: var(--ka-space-5); transform-origin: top left; }
+.console-menu-focus[data-inset] { outline-offset: calc(-1 * var(--ka-space-5)); }
 .console-menu-focus[hidden] { display: none; }
 body:has(.console-menu-focus:not([hidden])) :is(.host-pause, .host-shell, .settings-screen) :focus-visible { outline-color: transparent; }

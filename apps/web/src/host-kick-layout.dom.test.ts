@@ -13,8 +13,8 @@ it('PLAT-011 keeps TV cards and confirmation inside the safe margin for three an
     name: 'host-kick-layout', resolveId: id => id === fixture ? id : undefined,
     load(id) {
       if (id !== fixture) return;
-      return `import {render} from 'preact'; import {Seat} from '${source('./host-route.tsx')}';
-        window.showSeats = count => render(<main class="screen lobby"><header>Lobby</header><section class="join-panel ka-panel"><div class="join-content"><div class="qr"/></div></section><ol class="seats" data-wrap="true">{Array.from({length:8},(_,i)=><Seat index={i} seat={{number:i+1,occupied:i<count,name:i<count?['漢字漢字漢字漢字漢字漢字','😀😀😀😀😀😀😀😀😀😀😀😀','Cloud','Player Four','Player Five','Player Six','Player Seven','Player Eight'][i]:'Join',colour:'var(--ka-seat-1)',leader:i===0,connection:i<count?'Good':'Scan to join',icon:'good'}} localSeat={3} remove={()=>{}}/>)}</ol></main>,document.getElementById('app')); window.showSeats(3);`;
+      return `import {render} from 'preact'; import {Seat} from '${source('./host-route.tsx')}'; import {MenuFocus} from '${source('./menu-focus.tsx')}';
+        window.showSeats = count => render(<><MenuFocus/><main class="screen lobby"><header>Lobby</header><section class="join-panel ka-panel"><div class="join-content"><div class="qr"/></div></section><ol class="seats" data-wrap="true">{Array.from({length:8},(_,i)=><Seat index={i} seat={{number:i+1,occupied:i<count,name:i<count?['漢字漢字漢字漢字漢字漢字','😀😀😀😀😀😀😀😀😀😀😀😀','Cloud','Player Four','Player Five','Player Six','Player Seven','Player Eight'][i]:'Join',colour:'var(--ka-seat-1)',leader:i===0,held:i===2,holdSeconds:i===2?120:undefined,connection:i<count?(i===2?'Seat held':['Relayed','Weak','Good','Seat held'][i%4]):'Scan to join',icon:'good'}} localSeat={3} remove={()=>{}}/>)}</ol></main></>,document.getElementById('app')); window.showSeats(3);`;
     },
   }], build: { write: false, minify: false, lib: { entry: fixture, formats: ['es'] }, rolldownOptions: { output: { codeSplitting: false } } } });
   const output = Array.isArray(bundle) ? bundle[0] : bundle;
@@ -25,7 +25,7 @@ it('PLAT-011 keeps TV cards and confirmation inside the safe margin for three an
   try {
     const page = await browser.newPage();
     await page.emulateMedia({ reducedMotion: 'reduce' });
-    await page.setContent('<div id="app"></div>');
+    await page.setContent('<div id="app" class="host-shell"></div>');
     for (const asset of output.output) if (asset.type === 'asset' && asset.fileName.endsWith('.css')) await page.addStyleTag({ content: String(asset.source) });
     for (const path of ['../../../packages/ui/tokens.css', './style.css']) await page.addStyleTag({ content: await readFile(source(path), 'utf8') });
     await page.addScriptTag({ type: 'module', content: script.code });
@@ -45,6 +45,80 @@ it('PLAT-011 keeps TV cards and confirmation inside the safe margin for three an
       for (const index of [0, 1]) expect(await cards.nth(index).locator('.name-line').count()).toBe(3);
       const iconSizes = await page.locator('.seat-content .connection .icon').evaluateAll(nodes => nodes.map(el => el.getBoundingClientRect().width / (innerWidth / 1920)));
       for (const [index, size] of iconSizes.entries()) expect(size).toBeCloseTo(index < count && index !== 2 ? 21 : 34);
+      const statuses = await page.locator('.seat-content .connection').evaluateAll(nodes => nodes.map(el => el.getBoundingClientRect().top));
+      expect(statuses).toHaveLength(8);
+      expect(Math.max(...statuses) - Math.min(...statuses)).toBeLessThanOrEqual(1);
+      // Range rectangles track the last text line, rather than a flex item's allocated width.
+      const clearances = await page.locator('.seat-content').evaluateAll(nodes => nodes.map(card => {
+        const status = card.querySelector('.connection');
+        const label = status?.querySelector('span');
+        const leader = card.querySelector('.leader');
+        if (!status || !label || !leader) throw new Error('Missing seat status, label or countdown');
+        const range = document.createRange();
+        range.selectNodeContents(label);
+        const ink = [...range.getClientRects(), ...Array.from(status.querySelectorAll('.icon'), icon => icon.getBoundingClientRect())];
+        const button = card.querySelector('.remove-player > button');
+        const scale = innerWidth / 1920;
+        return {
+          gap: button ? (button.getBoundingClientRect().left - Math.max(...ink.map(r => r.right))) / scale : null,
+          heldLocal: card.getAttribute('data-held') === 'true' && !button,
+          lines: range.getClientRects().length,
+          countdownGap: (leader.getBoundingClientRect().top - Math.max(...ink.map(r => r.bottom))) / scale,
+        };
+      }));
+      for (const result of clearances) {
+        if (result.gap !== null) expect(result.gap).toBeGreaterThanOrEqual(5);
+        if (result.heldLocal) {
+          expect(result.lines).toBe(1);
+          expect(result.countdownGap).toBeGreaterThanOrEqual(5);
+        }
+      }
+      const wordLines = await page.locator('.connection > span').evaluateAll(labels => labels.flatMap(label => {
+        const walker = document.createTreeWalker(label, NodeFilter.SHOW_TEXT);
+        const words: { word: string; lines: number }[] = [];
+        for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+          for (const match of (node.textContent ?? '').matchAll(/\S+/g)) {
+            const range = document.createRange();
+            range.setStart(node, match.index);
+            range.setEnd(node, match.index + match[0].length);
+            words.push({ word: match[0], lines: new Set(Array.from(range.getClientRects(), r => Math.round(r.top * 100) / 100)).size });
+          }
+        }
+        return words;
+      }));
+      for (const word of wordLines) expect(word.lines, word.word).toBe(1);
+      if (count === 8) for (const word of ['Good', 'Weak', 'Relayed', 'Seat', 'held']) expect(wordLines.some(item => item.word === word)).toBe(true);
+      const removes = page.locator('.seat .remove-player > button');
+      expect(await removes.evaluateAll(nodes => nodes.every(el => el.scrollWidth <= el.clientWidth))).toBe(true);
+      // Establish keyboard modality before focusing each trigger directly.
+      await page.keyboard.press('Tab');
+      for (let index = 0; index < await removes.count(); index++) {
+        const remove = removes.nth(index);
+        await remove.focus();
+        expect(await remove.evaluate(el => el === document.activeElement && el.matches(':focus-visible'))).toBe(true);
+        await expect.poll(() => page.locator('.console-menu-focus[data-inset]:not([hidden])').count()).toBe(1);
+        const focus = await remove.evaluate(button => {
+          const label = button.closest('.seat-content')?.querySelector('.connection > span');
+          if (!label) throw new Error('Missing focused status');
+          const range = document.createRange();
+          range.selectNodeContents(label);
+          const follower = document.querySelector<HTMLElement>('.console-menu-focus');
+          if (!follower) throw new Error('Missing focus follower');
+          const style = getComputedStyle(follower);
+          const scale = innerWidth / 1920;
+          // The fixed follower is in screen coordinates, outside the scaled board.
+          const grow = parseFloat(style.outlineWidth) + parseFloat(style.outlineOffset);
+          return {
+            gap: (follower.getBoundingClientRect().left - grow - Math.max(...Array.from(range.getClientRects(), r => r.right))) / scale,
+            inward: grow <= 0,
+            visible: style.outlineStyle !== 'none' && style.outlineColor !== 'transparent' && !style.outlineColor.endsWith(', 0)'),
+            followerVisible: !follower.hidden && style.display !== 'none' && follower.hasAttribute('data-inset'),
+            followsButton: Math.abs(follower.getBoundingClientRect().left - button.getBoundingClientRect().left) <= 1,
+          };
+        });
+        expect(focus.inward && focus.visible && focus.followerVisible && focus.followsButton).toBe(true);
+        expect(focus.gap).toBeGreaterThanOrEqual(5);
+      }
       const bounds = await cards.evaluateAll(nodes => nodes.map(el => el.getBoundingClientRect().height));
       const fits = () => cards.evaluateAll(nodes => nodes.flatMap(card => {
         const r = card.getBoundingClientRect(), bottom = innerHeight - 55 * innerWidth / 1920;

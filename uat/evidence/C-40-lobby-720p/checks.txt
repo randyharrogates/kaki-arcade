@@ -1,0 +1,23 @@
+C-40 round 1 — PLAT-004
+Environment for every check: VITEST_MAX_WORKERS=2 PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false
+Checks ran sequentially; no browser, DOM suite, git, installs or network used.
+
+PASS pnpm exec tsc -b tsconfig.build.json (exit 0)
+PASS pnpm exec vitest run apps/web/src/host-keyboard-layout.test.ts (exit 0; 1 file, 2 tests)
+PASS pnpm exec eslint apps/web/src/host-route.tsx apps/web/src/host-keyboard-layout.test.ts apps/web/src/style.css apps/web/src/remove-player.css --no-warn-ignored --max-warnings 0 (exit 0)
+     CSS files have no applicable ESLint configuration; design lint checks them.
+PASS pnpm run lint:design (exit 0; 726 files scanned)
+
+Inspected supplied before screenshot: /Users/randy/projects/personal/web-apps/kaki-arcade-wt/_briefs/C-40-before-720p.png
+After screenshots and measured DOM alignment: integrator responsibility; not run here.
+
+C-40 round 2 — PLAT-004
+Environment: VITEST_MAX_WORKERS=2 PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false
+All checks sequential; no git or browser commands.
+PASS pnpm exec tsc -b tsconfig.build.json (exit 0)
+PASS pnpm exec vitest run apps/web/src/host-keyboard-layout.test.ts (exit 0; 2 tests)
+PASS pnpm exec eslint apps/web/src/host-route.tsx apps/web/src/host-keyboard-layout.test.ts --max-warnings 0 (exit 0)
+PASS pnpm run lint:design (exit 0; 726 files)
+Restored Nickname component/import/use and nickname CSS rule from main checkout using filesystem reads.
+Status width: 182.875 board px available; DM Sans Bold at 21 px with icon/gap uses 145.742 px.
+Rendered alignment, scrolling and screenshots await integrator UAT.
