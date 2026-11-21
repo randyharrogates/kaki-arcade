@@ -1,0 +1,29 @@
+
+ RUN  v4.1.12 /Users/randy/projects/personal/web-apps/kaki-arcade-wt/C-37
+
+ ❯ packages/platform/src/session/c10r2-perf.test.ts (2 tests | 1 failed) 167ms
+   × real-game diagnostic ports complete all steps with expected phase layout sends 25ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  packages/platform/src/session/c10r2-perf.test.ts > real-game diagnostic ports complete all steps with expected phase layout sends
+AssertionError: expected 1 to be 6500 // Object.is equality
+
+- Expected
++ Received
+
+- 6500
++ 1
+
+ ❯ measureGame packages/platform/src/session/c10r2-perf.test.ts:86:26
+
+ ❯ packages/platform/src/session/c10r2-perf.test.ts:96:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed (2)
+   Start at  16:22:36
+   Duration  1.25s (transform 775ms, setup 0ms, import 947ms, tests 167ms, environment 0ms)
+

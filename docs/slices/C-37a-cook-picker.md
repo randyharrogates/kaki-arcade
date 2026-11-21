@@ -301,3 +301,33 @@ or commits were run. No rendered evidence or visual acceptance is claimed.
 Integrator: run the two changed DOM files and production chip screenshots at 1920/1280;
 inspect portrait floors, full-chip data-fit, margins and cursor clearance. Complete the
 outstanding review screenshot/performance evidence during batch UAT.
+
+## Round 7 — real-game diagnostic driver (TR-064, PERF-040; D-362)
+
+This was an obsolete diagnostic-driver assumption, not a game stall. With eight humans
+holding [0.5, 0.5] from pick step zero, the TV picker moves cursors and legitimately sends
+updated status layouts within the same phase. The diagnostic's onSend assertion forbids
+any second layout for a phone in a phase. That assertion throws inside sendLayout; the
+session contains it and ends at step 1 with an error event whose operation is
+`controllerLayout`. It is not paused, and the diagnostic already overrides isOver to
+false. The before/diagnosis logs capture the failure and lifecycle state.
+
+The Wok Kaki diagnostic now initialises its measured session after all eight humans take
+cooks using the shared fixture's Circle frames. It asserts play and eight ready picks
+before measurement. All original assertions remain: 6500 steps, no events, eight Wok Kaki
+layout sends, and all phase layout counts (including Ali Bomb's 72 sends/nine phases).
+A separate real-session regression holds all eight sticks for 30 steps without the
+inapplicable layout observer and checks continuing pick steps, no pause/end and no events.
+No production game change was needed.
+
+### Close-out
+
+Requested checks: diagnostic file 3/3 tests pass; session plus cook-picker non-DOM suite
+13/13 files and 116/116 tests pass. Build typecheck and changed-file ESLint pass.
+Evidence: `uat/evidence/C-37a-cook-picker/round-7/REPORT.md` and adjacent logs.
+No DOM/browser tests, git commands or commits were run.
+
+### Requests
+
+Integrator: review the driver correction with the preserved diagnostic assertions.
+Prior visual/batch UAT requests remain pending; this round adds no visual changes.
