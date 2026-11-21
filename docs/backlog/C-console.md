@@ -231,5 +231,5 @@ that cannot reach the host directly. The fourth review's open items, to brief on
 | C-64 | Game picker tiles still jump on two quick Next presses after C-48 and C-52 (C-09 rerun 6); real-browser diagnosis first | PLAT-020 | C-52 | — | merged (no product fault; C-09 check fix in X-14 r39) |
 | C-65 | Rejoin 3-2-1: phone keeps "Waiting for … to rejoin" and "Carry on without them"; Resume gone (C-29 rerun 7; regression from C-56) | PLAT-035, PLAT-023, CTRL-001 | C-56 | — | merged, UAT pending (C-29 rerun 8) |
 
-| C-66 | Ali Bomb phone felt surface no longer aligned with the shell after C-58 (phone-coverage.dom.test.ts l.142; bisected to d13724cc) | PP-005, CTRL-001 | C-58 | — | in progress |
+| C-66 | Ali Bomb phone felt surface no longer aligned with the shell after C-58 (phone-coverage.dom.test.ts l.142; bisected to d13724cc) | PP-005, CTRL-001 | C-58 | — | merged (phone-coverage.dom passes), UAT pending (P-08, R-02 rerun 8) |
 | C-67 | Phones link the web-app manifest twice: index.html (D-327) and the older runtime installer in phone-route (K-12 rerun 7) | CTRL-002, CTRL-004 | — | — | merged by the integrator, UAT pending (K-12 rerun 8) |
