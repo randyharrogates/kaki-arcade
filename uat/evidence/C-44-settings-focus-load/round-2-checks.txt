@@ -1,0 +1,13 @@
+C-44 round 2 — PLAT-020, PLAT-025, PLAT-006
+All checks sequential; VITEST_MAX_WORKERS=2 PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false
+
+pnpm exec vitest run apps/web/src/game-setup.test.ts apps/web/src/host.test.ts
+PASS: 2 files, 69 tests
+pnpm exec tsc -b
+PASS (exit 0)
+pnpm exec eslint apps/web/src/host.ts apps/web/src/game-setup.test.ts --max-warnings 0
+PASS (exit 0)
+pnpm run lint:design
+PASS: 727 files scanned
+
+No DOM/browser tests or pnpm uat run. DOM test unchanged. No git commands run.
