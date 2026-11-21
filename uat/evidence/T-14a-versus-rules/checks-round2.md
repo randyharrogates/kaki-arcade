@@ -1,5 +1,9 @@
 # T-14a round 2 checks
 
+> Superseded historical evidence: the score contract conflict below was resolved
+> by the round-3/4 close-outs in docs/slices/T-14a-versus-rules.md.
+> Current validation: checks-round4.md. TR-055 remains an integration request.
+
 Branch: issue/T-14a-versus-rules. No commits, network, installs or browser tests.
 D-344 targeted checks only, VITEST_MAX_WORKERS=2,
 PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false. Commands run one at a time except an
@@ -25,8 +29,8 @@ limit; arena conformance uses the repository correctness timeout helper.
 Supply scenario: throughput-arena-1.json and throughput-arena-3.json. Each has
 four cooks per team, 12600 real steps, pantry consumption 27/26, raw scores
 3174/3056 and three stars for both teams. Preparation and travel are supplied
-by fixtures; supply/orders/service/expiry/star rules are real. This proves supply
-capacity, not an end-to-end movement or cooking schedule.
+by fixtures; supply/orders/service/expiry/star rules are real. This is a supply
+ceiling check. End-to-end two-star play remains open for T-14c bots / TV UAT.
 
 PERF-040: standalone script (outside unit discovery), Node v24.21.0; one complete
 warm-up and one measured 12600-step round per arena, eight scripted human inputs.

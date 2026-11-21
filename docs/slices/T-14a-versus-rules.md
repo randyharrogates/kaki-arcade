@@ -60,7 +60,7 @@ counter, sink, bin and two racks (eight clean plates). No arena fires or trolley
   a 23-step / 377 ms arc. Clean plates and ingredients do nothing. The sink
   destination is preferred. A busy sink sends the arc to the nearest free adjacent
   counter, else adjacent floor, inside that kitchen. Launch and landing events include
-  the destination tile; a sink filled during flight also falls back beside it. No launch that cannot land before
+  the destination tile; a sink filled during flight adds a 9-step / 144 ms hop from the old endpoint to the fallback tile. No launch that cannot land before
   the round ends. The receiving cook washes the plate normally. The item remains
   in the published sabo list and the complete item inventory throughout its trip.
 
@@ -68,7 +68,7 @@ Scores are raw kitchen points divided by time-averaged cooks (`cookSteps / elaps
 with current count used before the first step and a minimum divisor of one. Published
 scores round half up to whole points; places use those published scores. Both team
 rows always appear, sorted by place; equal published normalised scores share first place and draw. Each team has extras `rawPoints`,
-`stars` and `cooks`. Player rows carry their team's normalised score and place.
+`stars` and `cooks`. Player rows carry their team's normalised score; each place is one plus the number of non-bot player rows with a higher published score.
 Existing per-kitchen star calculation is unchanged.
 
 ## Integration anchors and follow-ups
@@ -187,7 +187,7 @@ TR-058: independent pantry clocks provide up to 56 chicken / 38 plates across th
 provides 28 chicken per kitchen against roughly 27 order arrivals per four cooks.
 The throughput probe fixture-assists preparation/travel, but consumes the pantry
 and runs real arrivals, expiry, serving and stars through step; it is a supply
-capacity check, not movement/bot UAT. No scoring constants or thresholds changed.
+ceiling check, not movement/bot UAT. No scoring constants or thresholds changed.
 PERF-040 moved out of unit discovery into `games/tabao-rush/perf/versus.ts`; run
 `T14A_EVIDENCE=1 node --import ./tools/perf/hooks.mjs games/tabao-rush/perf/versus.ts`.
 The integrator can wire this into `pnpm perf` outside this lane.
@@ -203,7 +203,7 @@ conformance 1. Build typecheck, standalone perf typecheck, changed-file ESLint,
 design lint and diff whitespace check passed. See
 `uat/evidence/T-14a-versus-rules/checks-round2.md`.
 
-The four-cook supply probes on arenas 1 and 3 each reached three stars per team
+The four-cook supply ceiling probes on arenas 1 and 3 each report fixture-assisted three-star scores
 (3174 / 3056 raw points; 27 / 26 chicken consumed), with preparation/travel
 fixture-assisted. PERF-040 p95 ms: arena 1 0.009542, arena 2 0.009167, arena 3
 0.009625; p99 ms 0.013834 / 0.012000 / 0.012333. Full data in perf.json.
@@ -223,3 +223,33 @@ Targeted checks passed with `VITEST_MAX_WORKERS=2` and
 (3 files, 103 tests); `tsc -b tsconfig.build.json`; ESLint on both changed
 TypeScript files. Diff whitespace check passed. No commits made; no DOM or browser
 tests run.
+
+### Round 4 close-out (TR-052, TR-058; D-347)
+
+Decisive player results use competition ranking over non-bot published player scores;
+team rows remain first/second. Tests cover 4 v 4, 1 v 4 and existing draws.
+Round end clears sabo events. A landing re-chosen during flight adds a short
+9-step hop from the previous endpoint, with landing emitted only on arrival.
+Both teams now exercise the non-trade no-cross throw boundary.
+
+Throughput JSON is a supply ceiling check only. The end-to-end claim that a
+four-cook kitchen can reach two stars stays open for T-14c bots / TV UAT;
+Integrator: preserve that limitation in STATUS on integration.
+
+PERF-040 is referenced by `tsconfig.build.json`. Run from the repository root:
+`PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false node --import ./tools/perf/hooks.mjs games/tabao-rush/perf/versus.ts`.
+Optional `T14A_EVIDENCE=1` refreshes perf.json. Request to integrator: in
+`tools/perf/` dispatch and the root `pnpm perf` release gate, invoke this versus
+harness alongside existing simulations, propagate non-zero exit status, and
+retain its eight-cook per-arena sample counts and p95/p99 budget assertions.
+Those tools/package script changes are outside this lane.
+
+Round-2 score-conflict evidence is historical, superseded by round 3's published
+score tie fix and round 4's decisive player ranking fix. See checks-round4.md
+for current targeted validation. No commits or DOM/browser tests.
+
+Round-4 validation passed: four targeted files / 125 tests (347.39 seconds),
+build typecheck including PERF-040, changed-file ESLint, design lint and diff
+whitespace check. The documented standalone PERF command passed with 12,600
+samples per arena; p95 ms 0.017792 / 0.016709 / 0.020083 and p99 ms
+0.032791 / 0.027167 / 0.035708. This command check retains the older perf.json.

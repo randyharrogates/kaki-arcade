@@ -1,1 +1,6 @@
-{"extends":"../../../tsconfig.test.base.json","include":["*.ts"]}
+{
+  "extends": "../../../tsconfig.test.base.json",
+  "compilerOptions": { "tsBuildInfoFile": "../dist/.perf.tsbuildinfo" },
+  "include": ["*.ts"],
+  "references": [{ "path": "../tsconfig.lib.json" }]
+}

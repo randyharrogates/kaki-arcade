@@ -2,7 +2,7 @@ import * as fs from 'node:fs';
 import { expect, it } from 'vitest';
 import { createInputFrame } from '@kaki/sim-core';
 import { BUTTON, createTick, STEP_MS } from '@kaki/platform';
-import { conformanceTimeout, formatReport, fuzzScript, makePlayers, readSources, runConformance } from '@kaki/platform/kit';
+import { checkResults, conformanceTimeout, formatReport, fuzzScript, makePlayers, readSources, runConformance } from '@kaki/platform/kit';
 import { ARENAS, FIRST_KITCHEN } from '../levels/catalogue';
 import { compileLevel, loadLevel } from '../levels/loader';
 import { validateLevel } from '../levels/validator';
@@ -159,12 +159,15 @@ it('TR-009 arena 2 column-three throw lands on accessible floor and is retrieved
   s = pressStep(s, id);
   expect(s.inventory.held[id]?.ingredient).toBe('rice');
 });
-it.each([0, 2])('TR-058 arena index %i cannot throw across the centre', index => {
-  let s = face(hold(setup(index), 0, { ingredient: 'rice' }), 0, 22);
-  s = pressStep(s, cookId(s, 0), BUTTON.FACE_TOP);
+it.each([[0, 0], [0, 1], [2, 0], [2, 1]])('TR-058 arena index %i team %i cannot throw across the centre', (index, team) => {
+  let s = face(hold(setup(index), team, { ingredient: 'rice' }), team, 22);
+  s = pressStep(s, cookId(s, team), BUTTON.FACE_TOP);
   const flight = s.inventory.flights[0];
   expect(flight?.place.kind).toBe('flight');
-  if (flight?.place.kind === 'flight') expect(flight.place.end.x).toBeLessThan(7);
+  if (flight?.place.kind === 'flight') {
+    if (team === 0) expect(flight.place.end.x).toBeLessThan(7);
+    else expect(flight.place.end.x).toBeGreaterThan(8);
+  }
 });
 it.each([0, 1])('TR-058 busy sink team %i still receives sabo on an arc beside it', team => {
   let s = face(hold(setup(2), team, { kind: 'dirty-plate', container: 'plate' }), team, team ? 68 : 66);
@@ -200,7 +203,7 @@ it.each(ARENAS)('TR-057 $id detects asymmetric collision, spawns and extra team-
 
 // Supply/order capacity probe: recipe preparation and travel are fixture-assisted;
 // pantry consumption, order arrival, service, expiry, clock and stars run through step.
-it.each([0, 2])('TR-058 arena index %i four-cook kitchens have two-star supply throughput', index => {
+it.each([0, 2])('TR-058 arena index %i four-cook kitchen supply ceiling', index => {
   let s = setup(index);
   let pending: number | undefined;
   const taken = [0, 0];
@@ -223,7 +226,7 @@ it.each([0, 2])('TR-058 arena index %i four-cook kitchens have two-star supply t
   expect(teams.every(t => t.extras.stars >= 2)).toBe(true);
   if (process.env.T14A_THROUGHPUT_EVIDENCE === '1') {
     const dir = 'uat/evidence/T-14a-versus-rules'; fs.mkdirSync(dir, { recursive: true });
-    fs.writeFileSync(`${dir}/throughput-arena-${String(index + 1)}.json`, JSON.stringify({ arena: s.level.id, steps: s.tick, cooksPerTeam: 4, pantryTaken: taken, method: 'Fixture-assisted preparation and travel; real step pantry, orders, service, expiry and stars', teams }, null, 2));
+    fs.writeFileSync(`${dir}/throughput-arena-${String(index + 1)}.json`, JSON.stringify({ arena: s.level.id, steps: s.tick, cooksPerTeam: 4, pantryTaken: taken, method: 'Supply ceiling only: fixture-assisted preparation and travel; not end-to-end two-star evidence', teams }, null, 2));
   }
 });
 
@@ -238,4 +241,38 @@ it('TR-052 equal published scores draw when team 1 has more raw points', () => {
   const s = setup();
   const result = versusResults({ ...s, kitchens: required(s.kitchens).map((k, i) => ({ ...k, score: 1000 + i, cookSteps: 4, elapsedSteps: 1 })) });
   expect(result.teams.map(t => [t.team, t.place, t.score])).toEqual([[0, 1, 250], [1, 1, 250]]);
+});
+
+it.each([false, true])('TR-052 decisive player ranking conforms, uneven=%s', uneven => {
+  const players = uneven ? people.filter(p => p.team === 1 || p.seat === 1) : people;
+  const s = setup(0, players);
+  const result = tabaoRush.results({ ...s, kitchens: required(s.kitchens).map((k, i) => ({ ...k, score: i ? 1000 : 1200 })) });
+  expect(checkResults(result, players)).toEqual([]);
+  expect(result.teams?.map(t => t.place)).toEqual([1, 2]);
+  expect(result.players.map(p => p.place)).toEqual(uneven ? [1, 2, 2, 2, 2] : [1, 1, 1, 1, 5, 5, 5, 5]);
+});
+it('TR-058 round end clears published sabo events', () => {
+  const s = setup(2);
+  const ended = tabaoRush.step({ ...s, tick: s.endTick, saboEvents: [{ type: 'landed', step: s.endTick - 1, sink: 59, tile: 59 }] }, createTick(), STEP_MS);
+  expect(ended.saboEvents).toEqual([]);
+  expect(tabaoRush.publicView(ended)).toMatchObject({ saboEvents: [] });
+});
+it.each([0, 1])('TR-058 sink filled mid-flight gives team %i plate a short hop', team => {
+  let s = face(hold(setup(2), team, { kind: 'dirty-plate', container: 'plate' }), team, team ? 68 : 66);
+  s = pressStep(s, cookId(s, team));
+  const flight = required(s.sabo?.[0]), sink = required(s.stations?.[flight.sink]);
+  const occupied: Item = { id: 2000, kind: 'dirty-plate', place: { kind: 'counter', tile: sink.tile } };
+  s = advanceVersus({ ...s, tick: flight.due, saboEvents: [], stations: { ...s.stations, [sink.tile]: { ...sink, content: occupied } } });
+  const hop = required(s.sabo?.[0]);
+  expect(hop.start).toEqual(flight.end);
+  expect(hop.end).not.toEqual(flight.end);
+  expect(hop.due - hop.startStep).toBe(9);
+  expect(s.saboEvents).toEqual([]);
+  expect(s.inventory.floorCount).toBe(0);
+  s = advanceVersus({ ...s, tick: hop.due });
+  const tile = Math.floor(hop.end.y) * s.level.width + Math.floor(hop.end.x);
+  expect(s.sabo).toEqual([]);
+  expect(s.stations?.[sink.tile]?.content).toEqual(occupied);
+  expect(s.inventory.floor[tile]?.[0]?.id).toBe(flight.item.id);
+  expect(s.saboEvents).toEqual([{ type: 'landed', step: hop.due, sink: sink.tile, tile }]);
 });
