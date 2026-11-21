@@ -167,7 +167,7 @@ describe('Rabakz rules', () => {
     const team = state.players[0]?.info.team;
     const indices = state.players.flatMap((p, i) => p.info.team === team ? [i] : []);
     const won = win(state, indices);
-    expect(won.teamScores[team ?? 0]).toBe(100);
+    expect(won.teamScores[(team ?? 0) as 0 | 1]).toBe(100);
     expect(won.players.filter((p) => p.gained === 100)).toHaveLength(indices.length);
     let solo = init(1);
     solo = tick(solo, [[0, (correct(solo) + 1) % 4]]);
@@ -210,7 +210,7 @@ describe('Rabakz rules', () => {
     expect(state.teamScores).toBe(scores);
     state = wait(state, 16);
     expect(state.phase).toBe('reveal');
-    expect(state.teamScores[winner.info.team ?? 0]).toBe(100);
+    expect(state.teamScores[(winner.info.team ?? 0) as 0 | 1]).toBe(100);
   });
   it('RZ-006 disconnected opponents do not turn a multiplayer match into solo', () => {
     let state = init(3);

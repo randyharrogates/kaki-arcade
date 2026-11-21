@@ -1,0 +1,30 @@
+
+/Users/randy/projects/personal/web-apps/kaki-arcade-wt/C-35/apps/web/src/four-teams.dom.test.ts
+  29:94  error  A method that is not declared with `this: void` may cause unintentional scoping of `this` when separated from its object.
+Consider using an arrow function or explicitly `.bind()`ing the method to avoid calling the method with an unintended `this` value. 
+If a function does not access `this`, it can be annotated with `this: void`  @typescript-eslint/unbound-method
+  31:40  error  Unsafe return of a value of type `any`                                                                                                                                                                                                                                                                                                      @typescript-eslint/no-unsafe-return
+
+/Users/randy/projects/personal/web-apps/kaki-arcade-wt/C-35/apps/web/src/host.ts
+  85:60  error  Unnecessary optional chain on a non-nullish value  @typescript-eslint/no-unnecessary-condition
+
+/Users/randy/projects/personal/web-apps/kaki-arcade-wt/C-35/apps/web/src/phone-route.tsx
+   93:74   error  Unnecessary conditional, expected left-hand side of `??` operator to be possibly null or undefined  @typescript-eslint/no-unnecessary-condition
+  101:457  error  Unnecessary conditional, expected left-hand side of `??` operator to be possibly null or undefined  @typescript-eslint/no-unnecessary-condition
+
+/Users/randy/projects/personal/web-apps/kaki-arcade-wt/C-35/apps/web/src/team-setup.ts
+  38:33  error  Unnecessary conditional, value is always falsy  @typescript-eslint/no-unnecessary-condition
+
+/Users/randy/projects/personal/web-apps/kaki-arcade-wt/C-35/packages/platform/src/reconnect/host-store.test.ts
+  271:28  error  Forbidden non-null assertion  @typescript-eslint/no-non-null-assertion
+
+/Users/randy/projects/personal/web-apps/kaki-arcade-wt/C-35/packages/platform/src/room/team-validation.test.ts
+  6:31  error  This assertion is unnecessary since the receiver accepts the original type of the expression  @typescript-eslint/no-unnecessary-type-assertion
+
+/Users/randy/projects/personal/web-apps/kaki-arcade-wt/C-35/packages/platform/src/teams.test.ts
+  72:31  error  Forbidden non-null assertion                                                       @typescript-eslint/no-non-null-assertion
+  75:60  error  This assertion is unnecessary since it does not change the type of the expression  @typescript-eslint/no-unnecessary-type-assertion
+
+✖ 10 problems (10 errors, 0 warnings)
+  2 errors and 0 warnings potentially fixable with the `--fix` option.
+

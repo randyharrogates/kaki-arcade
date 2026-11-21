@@ -714,7 +714,8 @@ describe('data channel: field rules', () => {
     expect(room({ players: 0 })).toBe('accepted');
     expect(room({ players: -1 })).toBe('bad-field:players');
     expect(room({ players: 9 })).toBe('bad-field:players');
-    expect(room({ team: { id: 2, name: 'Green' } })).toBe('bad-field:team');
+    expect(room({ team: { id: 3, name: 'Green' } })).toBe('accepted');
+    expect(room({ team: { id: 4, name: 'Purple' } })).toBe('bad-field:team');
     expect(room({ team: { id: 0, name: 'x'.repeat(49) } })).toBe('too-large:team');
     expect(room({ team: { id: 0 } })).toBe('bad-field:team');
   });

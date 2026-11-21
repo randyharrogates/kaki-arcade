@@ -162,3 +162,11 @@ describe('F-05 headless harness (PLAT-030, NFR-TEST)', () => {
     expect(() => match.step(2)).toThrow(/timed out/);
   });
 });
+
+it('PLAT-025 headless matches seat four teams and stop when any team empties', () => {
+  const game = { ...phasedFixture, meta: { ...phasedFixture.meta, maxTeams: 4 as const } };
+  const match = createMatch(game, { seed: 42, players: 8, teams: true });
+  expect(match.players.map(p => p.team)).toEqual([0, 1, 2, 3, 0, 1, 2, 3]);
+  for (const p of match.players.filter(p => p.team === 3)) match.leave(p.id);
+  expect(match.step()).toBe(0);
+});
