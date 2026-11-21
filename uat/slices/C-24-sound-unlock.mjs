@@ -1,4 +1,5 @@
-import { joinKeyboard } from '../../tools/uat/keyboard.js';
+import { joinKeyboard, focusKeyboardStart } from '../../tools/uat/keyboard.js';
+import { readyKeyboardCook } from '../../tools/uat/cook-picker.js';
 import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import assert from 'node:assert/strict';
@@ -52,76 +53,70 @@ export default async function soundUnlock(h) {
   const previous = h.host;
   try {
     h.host = direct;
-    await direct.goto(`${h.origin}/host`);
-    const noGestureState = await direct.evaluate(async () => { const context = new AudioContext(); const state = context.state; await context.close(); return state; });
-    await writeFile(join(h.evidence, 'sound-policy.json'), JSON.stringify({ noGestureState }, null, 2) + '\n');
-    await direct.setViewportSize({ width: 1920, height: 1080 });
-    await direct.getByText('Click or press a key on this screen to turn on sound', { exact: true }).waitFor();
-    await h.shot('02-lobby-blocked-1080p');
-    await direct.setViewportSize({ width: 1280, height: 720 });
-    await h.shot('02-lobby-blocked-720p');
-    await direct.setViewportSize({ width: 1920, height: 1080 });
-    await direct.keyboard.press('KeyA');
-    await direct.getByText('J: join from this keyboard', { exact: true }).waitFor();
-    await direct.waitForFunction(() => document.documentElement.dataset.soundState === 'running');
-    await h.shot('03-lobby-unlocked-1080p');
-    await direct.setViewportSize({ width: 1280, height: 720 });
-    await h.shot('03-lobby-unlocked-720p');
-    await direct.setViewportSize({ width: 1920, height: 1080 });
-    await joinKeyboard(direct);
-    await direct.keyboard.press('Enter');
-    await direct.getByRole('main', { name: 'Game picker' }).waitFor();
-    await direct.waitForTimeout(600);
-    await direct.keyboard.press('Enter'); await direct.waitForTimeout(600);
-    const start = direct.locator('.setup-mirror-row').filter({ has: direct.getByText('○ Start', { exact: true }) });
-    await start.waitFor();
-    for (let move = 0; move < 8 && await start.getAttribute('data-focused') !== 'true'; move++) {
-      const before = await direct.locator('.setup-mirror-row[data-focused="true"]').textContent();
-      await direct.keyboard.press('ArrowDown');
-      await direct.waitForFunction(before => document.querySelector('.setup-mirror-row[data-focused="true"]')?.textContent !== before, before);
-    }
-    assert.equal(await start.getAttribute('data-focused'), 'true');
-    await direct.keyboard.press('Enter');
-    // D-355 / C-37a: Escape is Cross in selection; take a cook first.
-    await direct.locator('.tr-level-select:not([hidden])').waitFor();
-    await direct.keyboard.press('Enter');
-    await direct.getByRole('region', { name: 'Cook picker' }).waitFor();
-    await direct.keyboard.press('Enter');
-    await direct.locator('.tr-cook-picker:not([hidden])').waitFor({ state: 'hidden' });
-    await direct.keyboard.press('Escape');
-    await direct.getByRole('dialog', { name: 'Paused' }).waitFor();
-    // Suspend the real context to inspect the blocked row without another TV gesture.
-    await direct.evaluate(() => { document.dispatchEvent(new Event('c24-suspend')); });
-    await direct.getByText('Sound is off', { exact: true }).first().waitFor();
-    assert.deepEqual(await direct.locator('.pause-level-value').allTextContents(), ['', '']);
-    // Measure only once finite animations have finished: the Paused popover enters from scale 0.95,
-    // so a rect taken mid-entrance differs from the settled one by a fraction of a pixel.
-    const rects = async () => {
-      assert.equal(await h.settleAnimations(direct), false, 'Paused popover animations settle');
-      return direct.locator('.host-pause section, .host-pause button').evaluateAll(nodes => nodes.map(node => { const { x, y, width, height } = node.getBoundingClientRect(); return { x, y, width, height }; }));
-    };
-    const blocked1080 = await rects();
-    assert.equal(blocked1080.length, 7);
-    await h.shot('04-pause-sound-off-1080p');
-    await direct.setViewportSize({ width: 1280, height: 720 });
-    await h.shot('04-pause-sound-off-720p');
-    const blocked720 = await rects();
-    await direct.getByRole('heading', { name: 'Paused', exact: true }).click();
-    await direct.waitForFunction(() => document.documentElement.dataset.soundState === 'running');
-    await direct.getByText('Sound is off', { exact: true }).first().waitFor({ state: 'hidden' });
-    assert.deepEqual(await rects(), blocked720);
-    await h.shot('05-pause-click-unlocked-720p');
-    await direct.setViewportSize({ width: 1920, height: 1080 });
-    assert.deepEqual(await rects(), blocked1080);
-    await h.shot('05-pause-click-unlocked-1080p');
-    const effects = direct.getByRole('slider', { name: 'Effects' });
-    while (Number(await effects.getAttribute('aria-valuenow')) < 100) await direct.getByRole('button', { name: 'Raise effects', exact: true }).click();
-    assert.equal(await effects.locator('.pause-level-value').textContent(), '100');
-    assert.equal(await effects.locator('.pause-level-value').evaluate(node => {
-      const text = node.firstElementChild?.getBoundingClientRect();
-      const column = node.getBoundingClientRect();
-      return node.scrollWidth <= node.clientWidth && !!text && text.left >= column.left && text.right <= column.right && text.top >= column.top && text.bottom <= column.bottom;
-    }), true);
-    await h.shot('06-pause-effects-100-1080p');
+    await h.step('Keyboard TV sound unlock and pause', async () => {
+      await direct.goto(`${h.origin}/host`);
+      const noGestureState = await direct.evaluate(async () => { const context = new AudioContext(); const state = context.state; await context.close(); return state; });
+      await writeFile(join(h.evidence, 'sound-policy.json'), JSON.stringify({ noGestureState }, null, 2) + '\n');
+      await direct.setViewportSize({ width: 1920, height: 1080 });
+      await direct.getByText('Click or press a key on this screen to turn on sound', { exact: true }).waitFor();
+      await h.shot('02-lobby-blocked-1080p');
+      await direct.setViewportSize({ width: 1280, height: 720 });
+      await h.shot('02-lobby-blocked-720p');
+      await direct.setViewportSize({ width: 1920, height: 1080 });
+      await direct.keyboard.press('KeyA');
+      await direct.getByText('J: join from this keyboard', { exact: true }).waitFor();
+      await direct.waitForFunction(() => document.documentElement.dataset.soundState === 'running');
+      await h.shot('03-lobby-unlocked-1080p');
+      await direct.setViewportSize({ width: 1280, height: 720 });
+      await h.shot('03-lobby-unlocked-720p');
+      await direct.setViewportSize({ width: 1920, height: 1080 });
+      await joinKeyboard(direct);
+      await direct.keyboard.press('Enter');
+      await direct.getByRole('main', { name: 'Game picker' }).waitFor();
+      await direct.locator('.game-tile[data-focused="true"][data-game="tabao-rush"]').waitFor();
+      await h.settleAnimations(direct);
+      await direct.keyboard.press('Enter');
+      await focusKeyboardStart(direct);
+      await direct.keyboard.press('Enter');
+      // D-355 / C-37a: Escape is Cross in selection; take a cook first.
+      await direct.locator('.tr-level-select:not([hidden])').waitFor();
+      await direct.keyboard.press('Enter');
+      await readyKeyboardCook(direct);
+      await direct.keyboard.press('Escape');
+      await direct.getByRole('dialog', { name: 'Paused' }).waitFor();
+      // Suspend the real context to inspect the blocked row without another TV gesture.
+      await direct.evaluate(() => { document.dispatchEvent(new Event('c24-suspend')); });
+      await direct.getByText('Sound is off', { exact: true }).first().waitFor();
+      assert.deepEqual(await direct.locator('.pause-level-value').allTextContents(), ['', '']);
+      // Measure only once finite animations have finished: the Paused popover enters from scale 0.95,
+      // so a rect taken mid-entrance differs from the settled one by a fraction of a pixel.
+      const rects = async () => {
+        assert.equal(await h.settleAnimations(direct), false, 'Paused popover animations settle');
+        return direct.locator('.host-pause section, .host-pause button').evaluateAll(nodes => nodes.map(node => { const { x, y, width, height } = node.getBoundingClientRect(); return { x, y, width, height }; }));
+      };
+      const blocked1080 = await rects();
+      assert.equal(blocked1080.length, 7);
+      await h.shot('04-pause-sound-off-1080p');
+      await direct.setViewportSize({ width: 1280, height: 720 });
+      await h.shot('04-pause-sound-off-720p');
+      const blocked720 = await rects();
+      await direct.getByRole('heading', { name: 'Paused', exact: true }).click();
+      await direct.waitForFunction(() => document.documentElement.dataset.soundState === 'running');
+      await direct.getByText('Sound is off', { exact: true }).first().waitFor({ state: 'hidden' });
+      assert.deepEqual(await rects(), blocked720);
+      await h.shot('05-pause-click-unlocked-720p');
+      await direct.setViewportSize({ width: 1920, height: 1080 });
+      assert.deepEqual(await rects(), blocked1080);
+      await h.shot('05-pause-click-unlocked-1080p');
+      const effects = direct.getByRole('slider', { name: 'Effects' });
+      while (Number(await effects.getAttribute('aria-valuenow')) < 100) await direct.getByRole('button', { name: 'Raise effects', exact: true }).click();
+      assert.equal(await effects.locator('.pause-level-value').textContent(), '100');
+      assert.equal(await effects.locator('.pause-level-value').evaluate(node => {
+        const text = node.firstElementChild?.getBoundingClientRect();
+        const column = node.getBoundingClientRect();
+        return node.scrollWidth <= node.clientWidth && !!text && text.left >= column.left && text.right <= column.right && text.top >= column.top && text.bottom <= column.bottom;
+      }), true);
+      await h.shot('06-pause-effects-100-1080p');
+    });
   } finally { h.host = previous; await direct.close(); }
 }

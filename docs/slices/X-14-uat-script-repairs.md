@@ -1370,3 +1370,72 @@ inspect the existing stills; confirm the required four-team Start proceeds to
 questions. The later explicit-team variants still contain two-team final
 expectations; those are retained and require review against current four-team
 rules if reached by this rerun.
+
+## Round 28 — C-24 rerun 5 (2026-11-22)
+
+Requirements: RZ-033 / TR-063 sound unlock, CTRL-009 local input,
+PLAT-006/024 keyboard leadership/setup, TR-055/064 tutorial/cook selection,
+NFR-TEST failure evidence. No git commands or app changes.
+
+C-24 cause: the current Start copy remains `○ Start` in `.setup-mirror-row`
+(`game-setup-route.tsx`, styled in `game-setup.css`). However,
+`picker-route.tsx` renders the mirror only for nonempty/loading/problem settings.
+Wok Kaki declares `teams: 'none'` in `games/tabao-rush/src/rules/meta.ts`
+and empty settings in `rules/game.ts`. `host.ts:openSetup` clears that empty
+setup; `host-keyboard.ts` then accepts Enter directly on the expanded tile.
+There is no keyboard-only start app fault in this path (PLAT-006/024,
+CTRL-009). Do not navigate nonexistent settings rows.
+
+Fix: shared `focusKeyboardStart` waits for expanded/settings-loaded state,
+focuses a visible Start row if present, otherwise permits direct Enter. It
+reports an app fault if the TV advertises team choices but renders no rows;
+it never navigates hidden rows. C-24 replaces both 600 ms sleeps with picker,
+focus and settings state waits. It selects the level on TV with Enter (D-355),
+then uses `cook-picker.ts:readyKeyboardCook` for Enter/Circle readiness and the
+local leader's K / Skip tutorial action on a first run (TR-055/064). It waits
+for the cook and tutorial layers to become hidden before Escape pauses play.
+
+Failure evidence cause: `direct` was created via context.newPage(), whereas
+only h.host and explicitly joined phones were labelled. Also C-24 closed
+`direct` in finally before the runner catch took its screenshots. Harness
+host-context page events now observe extra tabs once; failure capture also
+enumerates pages in every context in both harness browsers, skips closed pages,
+and retains the existing one-capture guard. C-24 wraps its direct-page work in
+a harness step, so capture happens before its existing finally closes the tab.
+No slice-specific page registration or capture implementation was added.
+The supplied 06-host-failure.png was inspected: it is the unrelated lobby,
+0 of 8 players. No direct-page runtime state can be inferred from that image.
+
+Sweep: C-27-local-seat and R-07-pause-levels now share optional-row keyboard
+Start navigation; C-27 also uses joinKeyboard and acknowledges each picker
+transition rather than its 600 ms press helper. C-12-host-keyboard shares the
+same Start navigation. Its unrelated screenshot/pause sleeps are outside this
+migration. Remaining row users: C-21-late-joiner-team, A-09-shell-imagery,
+R-04-setup, R-15-team-chips and X-12-rabakz-teams inspect actual Rabakz/Ali
+Bomb settings; their row selectors still match current markup. X-11's
+startTeams targets Rabakz, so its row wait remains appropriate.
+
+App fault / separate blocked slice: X-13-wok-kaki-versus setup expects a Teams
+row and a focused Start row for Wok Kaki, but current
+`games/tabao-rush/src/rules/meta.ts` says `teams: 'none'` and `rules/game.ts`
+has empty settings. `apps/web/src/picker-route.tsx:hasSettings` therefore
+suppresses that mirror. Its versus setup cannot be repaired by changing a
+selector or navigating invisible rows; no workaround added. Integrator should
+reconcile this with X-13's TR-052/053/056/058 versus brief.
+
+### Validation
+
+Sequential, VITEST_MAX_WORKERS=2 and
+PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false: changed tools/uat unit files passed
+(37 tests across harness, keyboard and cook-picker; keyboard/harness rerun only
+after subsequent changes); `pnpm exec tsc -b` passed; changed-file ESLint passed.
+Design lint passed (738 files). No DOM/browser tests or pnpm uat.
+
+### Close-out and Requests
+
+Integrator: rerun C-24 under the same sound-policy conditions and inspect the
+original still sequence (lobby blocked/unlocked, paused sound off, click unlock,
+effects 100 at both TV sizes). Failure evidence should additionally include
+host-tab2, the direct TV. C-24 uses zero phones; runtime not measured here.
+No new browser evidence or runtime pass claimed. Review X-13's app mismatch
+before attempting its versus setup again.

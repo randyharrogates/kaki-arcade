@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/require-await -- Non-DOM Playwright doubles preserve asynchronous contracts. */
 import { expect, it } from 'vitest';
 import type { Page } from 'playwright';
-import { enterLevelPlay, readyPhones } from './cook-picker';
+import { enterLevelPlay, readyPhones, readyKeyboardCook } from './cook-picker';
 
 function phone(initial: 'picker' | 'ready' | 'tutorial' | 'play', stuck = false) {
   let state = initial;
@@ -67,4 +67,17 @@ it.each([true, false])('TR-055 enters level play with tutorial=%s using only lea
   } as unknown as Page;
   await enterLevelPlay([leader], host);
   expect(calls).toEqual(['phase wait', ...(tutorial ? ['skip visible', 'skip'] : []), 'phase wait', 'controller', 'controller']);
+});
+
+it.each([true, false])('CTRL-009 local cook waits for phases and skips tutorial=%s with K', async tutorial => {
+  const calls: string[] = [];
+  const host = {
+    locator: (selector: string) => ({
+      waitFor: () => { calls.push(selector); return Promise.resolve(); },
+      isVisible: () => Promise.resolve(tutorial),
+    }),
+    keyboard: { press: (key: string) => { calls.push(key); return Promise.resolve(); } },
+  } as unknown as Page;
+  await readyKeyboardCook(host);
+  expect(calls).toEqual(['.tr-cook-picker:not([hidden])', 'Enter', '.tr-cook-picker[hidden]', ...(tutorial ? ['KeyK'] : []), '.tr-tutorial[hidden]']);
 });

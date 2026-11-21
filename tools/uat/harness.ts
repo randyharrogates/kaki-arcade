@@ -81,10 +81,13 @@ export class Harness {
     await mkdir(this.evidence, { recursive: true });
     this.hostContext = await this.browser.newContext({ viewport: hostPresets['1080p'], deviceScaleFactor: 1 });
     // Auxiliary host tabs (C-24) use the same resize contract without slice changes.
-    if ('on' in this.hostContext) this.hostContext.on('page', installViewportRestore);
+    if ('on' in this.hostContext) this.hostContext.on('page', page => {
+      this.observe(page, this.labels.size === 0 ? 'host' : `host-tab${String(this.labels.size + 1)}`);
+    });
     this.host = await this.hostContext.newPage(); this.observe(this.host, 'host');
   }
   private observe(page: Page, label: string) {
+    if (this.labels.has(page)) return;
     installViewportRestore(page);
     this.boundEvaluations(page);
     if ('clock' in page) trackClock(page);
@@ -116,6 +119,13 @@ export class Harness {
   async failureShots() {
     if (this.failureShotsTaken) return;
     this.failureShotsTaken = true;
+    // Include pages opened directly by slices, even outside the host context.
+    for (const browser of new Set([this.browser, this.phoneEngine?.browser])) {
+      if (!browser || !('contexts' in browser)) continue;
+      for (const context of browser.contexts()) for (const page of context.pages()) {
+        if (!this.labels.has(page)) this.labels.set(page, `page${String(this.labels.size + 1)}`);
+      }
+    }
     await Promise.allSettled([...this.labels].filter(([page]) => !page.isClosed()).map(async ([page, label]) => {
       const file = evidenceName(++this.sequence, label, 'failure');
       await deadline(page.screenshot({ path: join(this.evidence, file), timeout: 5000 }), 6000, 'Failure screenshot');

@@ -455,3 +455,31 @@ it('takes failure images once when a step failure reaches the runner catch (NFR-
     expect(harness.screenshots).toHaveLength(1);
   } finally { await rm(folder, { recursive: true, force: true }); }
 });
+
+it('NFR-TEST observes auxiliary host tabs and captures them on failure without duplicate listeners', async () => {
+  const folder = await mkdtemp(join(tmpdir(), 'kaki-extra-tab-'));
+  class FakePage extends EventEmitter {
+    evaluate() { return Promise.resolve(); }
+    isClosed() { return false; }
+    screenshot({ path }: { path: string }) { return writeFile(path, 'image'); }
+    setDefaultTimeout() { /* Fake page. */ }
+    setDefaultNavigationTimeout() { /* Fake page. */ }
+  }
+  const context = Object.assign(new EventEmitter(), {
+    newPage: () => { const page = new FakePage(); context.emit('page', page); return Promise.resolve(page); },
+  });
+  const outside = new FakePage();
+  const browser = { newContext: () => Promise.resolve(context), contexts: () => [{ pages: () => [outside] }] } as unknown as Browser;
+  const network = { stopSignal: () => Promise.resolve(), startSignal: () => Promise.resolve(), resetSignal: () => Promise.resolve() };
+  try {
+    const h = new Harness(browser, 'http://localhost', folder, 'C-24', 1, network);
+    await h.init(); const direct = await context.newPage(); const closed = await context.newPage();
+    closed.isClosed = () => true;
+    expect(direct.listenerCount('pageerror')).toBe(1);
+    await expect(h.step('extra TV failed', () => Promise.reject(new Error('direct failed')))).rejects.toThrow('direct failed');
+    await h.failureShots();
+    expect(h.screenshots).toHaveLength(3);
+    expect(h.screenshots.some(name => name.includes('host-tab2'))).toBe(true);
+    expect((h.host as unknown as FakePage).listenerCount('pageerror')).toBe(1);
+  } finally { await rm(folder, { recursive: true, force: true }); }
+});

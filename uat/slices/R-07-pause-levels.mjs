@@ -1,5 +1,5 @@
 import { tvAction } from '../../tools/uat/tv-select.js';
-import { joinKeyboard } from '../../tools/uat/keyboard.js';
+import { joinKeyboard, focusKeyboardStart } from '../../tools/uat/keyboard.js';
 import { resizeViewport } from '../../tools/uat/viewport.js';
 import assert from 'node:assert/strict';
 /** RZ-033 / D-168: TV keyboard pause levels with one phone for Rabakz (D-230/D-282). Integrator: --phones 1. */
@@ -18,15 +18,7 @@ export default async function pauseLevels(h) {
   }
   assert.equal(await h.host.locator('[data-game="rabakz"][data-focused="true"]').count(), 1);
   await h.host.keyboard.press('Enter');
-  await h.host.waitForTimeout(600);
-  const start = h.host.locator('.setup-mirror-row').filter({ has: h.host.getByText('○ Start', { exact: true }) });
-  await start.waitFor();
-  for (let move = 0; move < 8 && await start.getAttribute('data-focused') !== 'true'; move++) {
-    const before = await h.host.locator('.setup-mirror-row[data-focused="true"]').textContent();
-    await h.host.keyboard.press('ArrowDown');
-    await h.host.waitForFunction(before => document.querySelector('.setup-mirror-row[data-focused="true"]')?.textContent !== before, before);
-  }
-  assert.equal(await start.getAttribute('data-focused'), 'true');
+  await focusKeyboardStart(h.host);
   await h.host.keyboard.press('Enter');
   // D-282: a keyboard seat watches Rabakz, so Start must refuse before a phone joins.
   await h.host.getByRole('heading', { name: 'Waiting for a phone', exact: true }).waitFor();
