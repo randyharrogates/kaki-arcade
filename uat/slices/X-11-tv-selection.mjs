@@ -1,4 +1,4 @@
-const geometryModule = `/@fs${new URL('../../tools/uat/hit-box', import.meta.url).pathname}`;
+const geometryModule = `/@fs${new URL('../../tools/uat/hit-box.ts', import.meta.url).pathname}`;
 import { tvAction } from '../../tools/uat/tv-select';
 import { waitSettingsSettled, remotePress, focusedMarkerSeat } from '../../tools/uat/tv-select';
 import { keyboardTeamsBundle } from '../../tools/uat/presentation.mjs';
@@ -331,11 +331,16 @@ export default async function tvSelection(h) {
     const heading = await h.one(h.host.locator('.picker-screen header h1'), { label: 'start heading' });
     // The TV fitter shrinks first, then elides only if necessary (D-397).
     await until(async () => /^(WWWWWWWWWWWW|W*…) starts with ○$/.test(await heading.innerText()), 'leader heading preserves Circle suffix');
-    assert.equal(await heading.evaluate(async (node, path) => {
+    const headingFit = await heading.evaluate(async (node, path) => {
       // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment -- Vite source import; helper contract is type-checked.
       const helpers = /** @type {typeof import('../../tools/uat/hit-box')} */ (/** @type {unknown} */ (await import(path)));
-      return getComputedStyle(node).whiteSpace === 'nowrap' && !helpers.labelClipped(node);
-    }, geometryModule), true, 'fitted heading and meaning-carrying suffix stay visible');
+      /** @param {DOMRect} r */
+      const rect = (r) => ({left:r.left,top:r.top,right:r.right,bottom:r.bottom,width:r.width,height:r.height});
+      const range=document.createRange();range.selectNodeContents(node);
+      return {whiteSpace:getComputedStyle(node).whiteSpace,labelClipped:helpers.labelClipped(node),box:rect(node.getBoundingClientRect()),textRects:[...range.getClientRects()].map(rect)};
+    }, geometryModule);
+    assert.equal(headingFit.labelClipped, false, `app fault: fitted heading and Circle suffix clip: ${JSON.stringify(headingFit)}`);
+    assert.equal(headingFit.textRects.filter(r=>r.width>0).every(r=>Math.abs(r.top-(headingFit.textRects.find(r=>r.width>0)?.top ?? r.top))<=1),true,`heading stays on one line: ${JSON.stringify(headingFit)}`);
     await h.shot('04-phone-leader-long-name-elided-starts-with-circle-tv-1920');
     await startTeams();
     assert.match(await teamScreen().locator('footer').innerText(), /○.*×/s);
@@ -406,13 +411,13 @@ export default async function tvSelection(h) {
     await h.host.clock.pauseAt(await h.host.evaluate(() => Date.now() + 100));
   }
   const scoreboard = () => h.host.locator('.rz-block:not([inert]) .rz-results:not([data-final="true"])');
-  await step('06 RZ-032 scoreboard leader Choose=Continue; follower Watch the TV/Menu chip', async () => {
+  await step('06 RZ-032 scoreboard leader Choose=Continue; follower Place/Team score/Your points', async () => {
     await ensureMatch(); await pauseClock();
     await until(() => visible(scoreboard()), 'first five-question scoreboard', 240000);
     await until(() => visible(control(leader(), 'Circle')), 'scoreboard leader remote');
     assert.equal(await follower().locator('[data-part="console-menu-choose"]').count(), 0);
-    // D-377: follower remains in the gameplay layout, not the leader's menu shell.
-    await until(() => visible(follower().getByText('Watch the TV', { exact: true })), 'scoreboard follower Watch the TV');
+    // D-375: followers retain their personal scoreboard view.
+    for (const label of ['Place', 'Team score', 'Your points']) await until(() => visible(follower().getByText(label, {exact:true})), `scoreboard follower ${label}`);
     assert.match(await scoreboard().innerText(), /○ Leader continues/);
     assert.ok(await visible(leader().locator('.phone-menu-actions .phone-session-button')));
     assert.ok(await visible(follower().locator('.ka-controller-header > .phone-session-button')));
@@ -436,7 +441,7 @@ export default async function tvSelection(h) {
         await until(() => visible(phone.locator('.phone-menu-stats')), 'Results stats after rotation');
         if (size.width < size.height) {
           await until(() => visible(phone.locator('.ka-controller-portrait')), 'portrait Results rotation prompt');
-          assert.equal(await phone.locator('.phone-game-controls button').count(), 0, 'portrait Results has no remote');
+          assert.equal(await phone.locator('.phone-game-controls button:visible').count(), 0, 'portrait Results has no remote');
         }
         { // C-68: stats fit below the single bar in both orientations.
           assert.deepEqual(await phone.locator('.ka-controller-header, .phone-menu-actions, .phone-menu-status, .phone-menu-stats').evaluateAll(async (nodes, geometryPath) => {

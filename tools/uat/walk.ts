@@ -92,6 +92,9 @@ export async function faceStation(host: Page, phone: Page,
   const anchor = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
   let cook = await readCook();
   if (cook.targetTile === target) return;
+  const dx = target % level.width - Math.floor(cook.x);
+  const dy = Math.floor(target / level.width) - Math.floor(cook.y);
+  direction = Math.abs(dx) >= Math.abs(dy) ? { x: Math.sign(dx), y: 0 } : { x: 0, y: Math.sign(dy) };
   await phone.mouse.move(anchor.x, anchor.y); await phone.mouse.down();
   try {
     const offset = walkDeflection({ x: 0, y: 0 }, direction, box);

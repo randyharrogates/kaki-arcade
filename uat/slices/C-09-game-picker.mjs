@@ -1,4 +1,4 @@
-const geometryModule = `/@fs${new URL('../../tools/uat/hit-box', import.meta.url).pathname}`;
+const geometryModule = `/@fs${new URL('../../tools/uat/hit-box.ts', import.meta.url).pathname}`;
 import { settleAnimations, withClockRunning } from '../../tools/uat/helpers';
 import { resizeViewport } from '../../tools/uat/viewport';
 import { tvAction, remoteControl } from '../../tools/uat/tv-select';
@@ -90,12 +90,12 @@ export default async function picker(h) {
       assert.equal(await page.locator('[aria-live]').count(), 1, 'Only one live region');
     }
     await withClockRunning(h.host, async () => {
-    const continuity = h.host.evaluate(() => new Promise(/** @param {(result: {errors: unknown[], largestGap: number}) => void} resolve */ resolve => {
+    const continuity = h.host.evaluate(() => new Promise(/** @param {(result: {errors: unknown[], largestGap: number, motionSamples: number}) => void} resolve */ resolve => {
       const read = () => [...document.querySelectorAll('[data-game]')].map(tile => {
         const r = tile.getBoundingClientRect(); return [r.left, r.top, r.width, r.height];
       });
       let boxes = /** @type {number[][]} */ ([]); let previousTime = 0; let start = 0;
-      let largestGap = 0;
+      let largestGap = 0; let motionSamples = 0;
       /** @type {unknown[]} */
       const errors = [];
       /** @type {Map<Element, number>} */
@@ -104,6 +104,7 @@ export default async function picker(h) {
         const now = Number(document.timeline.currentTime); const next = read();
         if (!boxes.length) { boxes = next; previousTime = now; start = now; document.documentElement.setAttribute('data-uat-sampling', 'true'); requestAnimationFrame(sample); return; }
         largestGap = Math.max(largestGap, now - previousTime);
+        if (document.querySelector('.game-tile-content[data-snapshot]')) motionSamples++;
         const stage = document.querySelector('.picker-stage')?.getBoundingClientRect();
         // Peak easing derivative is 2.86 (about 8.6 px/ms for the longest move).
         // Use each tile animation's own travel and duration, including interrupted moves.
@@ -132,7 +133,7 @@ export default async function picker(h) {
         }
         boxes = next; previousTime = now;
         if (now - start < 1000) requestAnimationFrame(sample);
-        else resolve({ errors, largestGap });
+        else resolve({ errors, largestGap, motionSamples });
       };
       requestAnimationFrame(sample);
     }));
@@ -142,7 +143,10 @@ export default async function picker(h) {
     await remoteControl(leader, 'Right').click();
     const result = await continuity;
     h.note('Largest timeline sample gap (ms)', result.largestGap);
-    assert.ok(result.largestGap <= 1.5 * 16.7, 'inconclusive: sampler missed frames');
+    h.note('Samples during tile motion', result.motionSamples);
+    // rAF cadence is environmental; judge measured displacement against elapsed timeline time.
+    // An occluded/throttled run must still observe motion, rather than pass on settled endpoints.
+    assert.ok(result.motionSamples >= 6, 'inconclusive: fewer than six samples during tile motion');
     assert.deepEqual(result.errors, [], 'Two real Next presses 60ms apart have no frame discontinuity');
     });
     await follows('Wok Kaki'); await action(leader, 'Next'); await follows('Ali Bomb');

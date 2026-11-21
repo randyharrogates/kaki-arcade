@@ -1,7 +1,7 @@
-import { resizeViewport } from '../../tools/uat/viewport.js';
+import { resizeViewport } from '../../tools/uat/viewport';
 import assert from 'node:assert/strict';
-import { remotePress } from '../../tools/uat/tv-select.js';
-import { floorRoute, walkPoints, stationWorkDone } from '../../tools/uat/walk.js';
+import { remotePress } from '../../tools/uat/tv-select';
+import { floorRoute, walkPoints, stationWorkDone } from '../../tools/uat/walk';
 import { joinPhones, view, stick } from './T-17-one-level.mjs';
 
 /** TR-052, TR-053, TR-056, TR-058; D-358/368/374/376.
@@ -12,6 +12,8 @@ import { joinPhones, view, stick } from './T-17-one-level.mjs';
  * @typedef {import('playwright').Page} Page
  * @typedef {import('../../games/tabao-rush/host/model.ts').View} View
  */
+/** @type {Page[]} */
+let activePhones=[];
 const engine='.ka-layout-engine:not(.ka-layout-ghost)';
 /** @param {Page} p @param {string} part */
 const button=(p,part)=>p.locator(`${engine} [data-part="${part}"] button`);
@@ -54,7 +56,8 @@ async function room(h,phones,count,level,detail) {
   },{level,detail});
   // No reload: game-registry reads location at loadGame; seed override affects only one-word draws.
   for(const p of phones) {if(await p.evaluate(()=>!!document.fullscreenElement))await p.evaluate(()=>document.exitFullscreen());await h.resetPhone(p);}
-  return joinPhones(h,count,phones);
+  activePhones=await joinPhones(h,count,phones);
+  return activePhones;
 }
 
 /** @param {Harness} h @param {Page[]} phones @param {boolean} versus @param {boolean} uneven */
@@ -113,11 +116,28 @@ async function walkFloor(h,phone,seat,goal) {
 }
 /** @param {Harness} h @param {Page} p @param {number} seat @param {number} tile */
 async function face(h,p,seat,tile) {
-  const v=await view(h.host),w=v.level.width,c=cook(v,seat),anchor=v.level.tiles[tile];
+  let v=await view(h.host),w=v.level.width,c=cook(v,seat),anchor=v.level.tiles[tile];
   // Prefer authored station access; twists use reachable cardinal neighbours.
   const directions=[[1,0],[1,1],[0,1],[-1,1],[-1,0],[-1,-1],[0,-1],[1,-1]];
   const authored=anchor?.kind==='station'?directions[anchor.facing ?? 2]:undefined;
   const candidates=authored?[authored]:[[1,0],[-1,0],[0,1],[0,-1]];
+  for (const [dx=0,dy=0] of candidates) {
+    const approach=tile+dx+dy*w;
+    if(v.level.tiles[approach]?.kind!=='floor')continue;
+    for(const blocker of v.cooks.filter(o=>o.id!==c.id&&Math.floor(o.y)*w+Math.floor(o.x)===approach)) {
+      const owner=v.players.find(player=>player.id===blocker.id&&!player.bot);
+      assert.ok(owner,`Access ${String(approach)} blocked by cook without a human phone`);
+      const phone=activePhones[owner.seat-1];assert.ok(phone);
+      let moved=false;
+      for(let goal=0;goal<v.level.tiles.length;goal++) {
+        if(goal===approach||v.level.tiles[goal]?.kind!=='floor'||v.cooks.some(o=>Math.floor(o.y)*w+Math.floor(o.x)===goal))continue;
+        try { floorRoute(v.level,blocker,goal); } catch { continue; }
+        await walkFloor(h,phone,owner.seat,goal);moved=true;break;
+      }
+      assert.ok(moved,`Move blocking seat ${String(owner.seat)} off access ${String(approach)}`);
+      v=await view(h.host);
+    }
+  }
   const access=candidates.filter(([x=0,y=0])=>v.level.tiles[tile+x+y*w]?.kind==='floor')
     .filter(([x=0,y=0])=>v.cooks.every(o=>o.id===c.id||Math.hypot(o.x-(tile%w+x+0.5),o.y-(Math.floor(tile/w)+y+0.5))>0.45))
     .find(([x=0,y=0])=>{try{floorRoute(v.level,c,tile+x+y*w);return true;}catch{return false;}});

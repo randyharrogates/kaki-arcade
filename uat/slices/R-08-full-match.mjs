@@ -54,7 +54,22 @@ export default async function fullMatch(h) {
         constructor(configuration) {
           super(configuration);
           this.addEventListener('datachannel', event => {
-            if (event.channel.label === 'kaki-control') Reflect.set(window, 'r08Control', event.channel);
+            if (event.channel.label === 'kaki-control') {
+              Reflect.set(window, 'r08Control', event.channel);
+              Reflect.set(window, 'r08Sent', []);
+              const send = event.channel.send.bind(event.channel);
+              event.channel.send = data => {
+                if (typeof data === 'string') {
+                  /** @type {unknown} */ const captured = Reflect.get(window, 'r08Sent');
+                  const sent = /** @type {string[]} */ (captured);
+                  sent.push(data);
+                }
+                if (typeof data === 'string') send(data);
+                else if (data instanceof Blob) send(data);
+                else if (data instanceof ArrayBuffer) send(data);
+                else send(data);
+              };
+            }
             event.channel.addEventListener('message', message => {
               if (typeof message.data !== 'string') return;
               try {
@@ -75,7 +90,9 @@ export default async function fullMatch(h) {
     });
   }
   await h.createRoom();
-  // Seat seven at 8 phones in both modes, so the joiner has a free seat (teams and FFA both admit the newcomer, D-234).
+  // Intentionally open only seven phones initially: the eighth is first opened
+  // at question two as R08Newcomer to test next-question admission (RZ-014, D-234).
+  // It is neither watching nor waiting in setup; --phones 8 is the final capacity.
   for (const name of names.slice(0, h.maxPhones === 8 ? 7 : h.maxPhones)) {
     const phone = await h.newPhone(); await observe(phone); phones.push(phone);
     await h.openJoin(phone, name); await phone.getByRole('button', { name: 'Join', exact: true }).click();
@@ -203,6 +220,7 @@ export default async function fullMatch(h) {
   await click('Start');
   if (teams) {
     await h.until(async () => await h.host.locator('.team-screen').isVisible(), { label: 'R-08 team setup mounted', timeoutMs: 15000 });
+    assert.equal(await h.host.locator('.team-player').count(), 7, 'Seven initial players; seat eight reserved for question-two newcomer');
     await shot('team-setup-tv'); await shot('team-setup-phone', leader);
     const follower = required(phones[1], 'follower phone');
     const before = await h.host.locator('.team-screen').evaluate(el => el.outerHTML);
@@ -224,9 +242,17 @@ export default async function fullMatch(h) {
     assert.equal(refusal.leaderSeat, 1);
     assert.equal(await h.host.locator('.team-screen').evaluate(el => el.outerHTML), before, 'Follower Start changes nothing on TV');
     assert.equal(await h.host.locator('.rz-question').count(), 0);
-    await click('Start');
   }
-  await h.until(async () => await h.host.locator('.rz-question').isVisible(), { label: 'R-08 first question after acknowledged Start', timeoutMs: 15000 });
+  try {
+    if (teams) await click('Start');
+    await h.until(async () => await h.host.locator('.rz-question').isVisible(), { label: 'R-08 first question after acknowledged Start', timeoutMs: 15000 });
+  } catch (error) {
+    if (!teams) throw error;
+    const wire = await Promise.all(phones.map(phone => phone.evaluate(() => ({
+      sent: /** @type {unknown} */ (Reflect.get(window, 'r08Sent')), received: /** @type {unknown} */ (Reflect.get(window, 'r08Private')),
+    }))));
+    throw new Error(`R-08 team Start failed: ${error instanceof Error ? error.message : String(error)}; all team-Start receipts=${JSON.stringify(await receipts())}; phone wire (seat order)=${JSON.stringify(wire)}`, { cause: error });
+  }
   if (teams) {
     const all = await receipts(), accepted = all.filter(r => r.accepted);
     assert.equal(accepted.length, 1, 'Exactly one accepted team Start');

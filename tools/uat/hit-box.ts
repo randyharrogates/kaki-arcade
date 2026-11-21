@@ -40,5 +40,5 @@ export async function measureHitBox(locator: Locator): Promise<ReturnType<typeof
   return locator.evaluate(async (element, path) => {
     const { hitBox } = await import(path) as typeof Geometry;
     return hitBox(element);
-  }, `/@fs${new URL('./hit-box', import.meta.url).pathname}`);
+  }, `/@fs${new URL('./hit-box.ts', import.meta.url).pathname}`);
 }

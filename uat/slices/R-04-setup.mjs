@@ -1,4 +1,4 @@
-const geometryModule = `/@fs${new URL('../../tools/uat/hit-box', import.meta.url).pathname}`;
+const geometryModule = `/@fs${new URL('../../tools/uat/hit-box.ts', import.meta.url).pathname}`;
 import { resizeViewport } from '../../tools/uat/viewport';
 import { tvAction, changeSetting, focusSetting, settingRow, setCategories, remotePress, visible, canContinue } from '../../tools/uat/tv-select';
 // RZ-001, RZ-010, RZ-011, RZ-012, PLAT-006, PLAT-025.
@@ -34,9 +34,28 @@ export default async function setup(h) {
     assert.deepEqual(overflow, [], `${name}: setup must fit its screen`);
     if (tv) assert.ok(await page.locator('.setup-mirror-row dt, .setup-mirror-value > strong:not(.setup-value-outgoing)').evaluateAll(nodes => nodes.every(el => parseFloat(getComputedStyle(el).fontSize) >= 34)));
     else {
-      assert.ok(await page.locator('button:visible').evaluateAll(async (nodes, geometryPath) => {
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment -- Vite variable source URL; the imported module contract is checked below.
-    const geometryHelpers = /** @type {typeof import('../../tools/uat/hit-box')} */ (await import(geometryPath)); return nodes.every(el => { const r = geometryHelpers.hitBox(el); return r.width >= 55 && r.height >= 55 && !geometryHelpers.labelClipped(el) && r.bottom <= innerHeight && parseFloat(getComputedStyle(el).fontSize) >= 21; }); }, geometryModule));
+      const failures = await page.locator('button:visible').evaluateAll(async (nodes, geometryPath) => {
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment -- Vite source URL; imported contract checked below.
+        const geometryHelpers = /** @type {typeof import('../../tools/uat/hit-box')} */ (await import(geometryPath));
+        return nodes.flatMap(el => {
+          const hitBox = geometryHelpers.hitBox(el);
+          const rect = el.getBoundingClientRect();
+          const fontSize = parseFloat(getComputedStyle(el).fontSize);
+          // D-407 header actions use 13 px labels on 34 px visuals with 89×68 targets.
+          const headerAction = el.matches('.ka-controller-header .phone-menu-actions > button, .ka-controller-header .phone-menu-actions > div > button, .ka-controller-header .phone-session-button, .ka-controller-header .phone-header-action');
+          const predicates = {
+            hitWidth: hitBox.width >= 55,
+            hitHeight: hitBox.height >= 55,
+            labelUnclipped: !geometryHelpers.labelClipped(el),
+            hitBottomInViewport: hitBox.bottom <= innerHeight,
+            fontSize: fontSize >= (headerAction ? 13 : 21),
+          };
+          const failed = Object.entries(predicates).filter(([, ok]) => !ok).map(([key]) => key);
+          return failed.length ? [{ text: el.textContent, hitBox, visibleRect: { left: rect.left, top: rect.top, right: rect.right, bottom: rect.bottom, width: rect.width, height: rect.height }, fontSize, failed }] : [];
+        });
+      }, geometryModule);
+      if (failures.length) await h.shot(`${name}-button-failures`, page);
+      assert.deepEqual(failures, [], `${name}: phone button failures: ${JSON.stringify(failures)}`);
       assert.ok(await page.locator('[aria-pressed]:visible, [aria-disabled]:visible').evaluateAll(nodes => nodes.every(el => ['true', 'false'].includes(el.getAttribute('aria-pressed') ?? el.getAttribute('aria-disabled') ?? ''))));
     }
     await h.shot(name, page);

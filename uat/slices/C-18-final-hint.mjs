@@ -1,6 +1,6 @@
-import { loadAnswerMap, observeRabakz, currentQuestionId } from '../../tools/uat/rabakz-oracle.js';
-import { resizeViewport } from '../../tools/uat/viewport.js';
-import { tvAction, canContinue } from '../../tools/uat/tv-select.js';
+import { loadAnswerMap, observeRabakz, currentQuestionId } from '../../tools/uat/rabakz-oracle';
+import { resizeViewport } from '../../tools/uat/viewport';
+import { tvAction, canContinue } from '../../tools/uat/tv-select';
 import assert from 'node:assert/strict';
 
 /** PLAT-022, PLAT-024, PP-032, RZ-032: real eight-phone matches, accelerated only with the browser clock.
@@ -196,5 +196,9 @@ export default async function finalHint(h) {
         await h.host.locator('.game-final-layer').waitFor({ state: 'detached' });
       }
     }
+  } catch (error) {
+    // Setup and post-round assertions can fail outside h.step; retain connected seats.
+    await h.failureShots();
+    throw error;
   } finally { for (const phone of phones) await phone.close(); }
 }

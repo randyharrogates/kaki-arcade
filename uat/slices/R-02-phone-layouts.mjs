@@ -1,4 +1,4 @@
-const geometryModule = `/@fs${new URL('../../tools/uat/hit-box', import.meta.url).pathname}`;
+const geometryModule = `/@fs${new URL('../../tools/uat/hit-box.ts', import.meta.url).pathname}`;
 import { pressOnce } from '../../tools/uat/press-once';
 import { loadAnswerMap, observeRabakz, readRabakz } from '../../tools/uat/rabakz-oracle';
 import { resizeViewport } from '../../tools/uat/viewport';
@@ -47,11 +47,13 @@ export default async function phoneLayouts(h) {
     // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment -- Vite variable source URL; the imported module contract is checked below.
     const geometryHelpers = /** @type {typeof import('../../tools/uat/hit-box')} */ (await import(geometryPath)); return buttons.flatMap(button => {
           const b = geometryHelpers.hitBox(button);
-          const wakeTop = document.querySelector('.ka-controller-wake')?.getBoundingClientRect().top ?? innerHeight;
-          return b.bottom > wakeTop + 1 || b.width < 89 || b.height < 68 || b.left < 0 || b.top < 0 || b.right > innerWidth + 1 || b.bottom > innerHeight + 1 ? [button.textContent] : [];
+          // The wake hint may sit above or below the controls; a target must not overlap it.
+          const wake = document.querySelector('.ka-controller-wake')?.getBoundingClientRect();
+          const overlapsWake = !!wake && wake.height > 0 && b.left < wake.right - 1 && b.right > wake.left + 1 && b.top < wake.bottom - 1 && b.bottom > wake.top + 1;
+          return overlapsWake || b.width < 89 || b.height < 68 || b.left < 0 || b.top < 0 || b.right > innerWidth + 1 || b.bottom > innerHeight + 1 ? [button.textContent] : [];
         }); }, geometryModule);
         if (failures.length) await h.shot(`${name}-layout-fault-${String(width)}-phone${String(i + 1)}`, phone);
-        assert.deepEqual(failures, [], `Settled in-play targets fit above the wake band and meet 89 × 68 floors (${name}, ${String(width)})`);
+        assert.deepEqual(failures, [], `Settled in-play targets clear the wake band and meet 89 × 68 floors (${name}, ${String(width)})`);
         const labelFaults = await phone.locator('.ka-layout-options button').evaluateAll(buttons => buttons.map(button => {
           const label = button.querySelector('span'); if (!label) return 'no label';
           const style = getComputedStyle(label), size = parseFloat(style.fontSize);

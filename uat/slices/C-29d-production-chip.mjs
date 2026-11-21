@@ -96,19 +96,35 @@ export default async function productionChip(h) {
           }
           if (game === 'rabakz') await until(async () => !await h.host.locator('.host-pause:not([inert])').isVisible(), 'Resume acknowledged: pause dismissed');
           const next = game === 'peek-poker' ? '.pp-table[data-phase="pick"]' : '.rz-frame[data-reveal="true"]';
-          await until(async () => await h.host.locator(next).isVisible(), next);
+          await until(async () => {
+            if (await h.host.locator(next).isVisible()) return true;
+            if (game === 'rabakz') {
+              const skip = leader.getByRole('button', { name: 'Skip', exact: true });
+              if (await skip.isVisible() && await skip.isEnabled()) await skip.click();
+            }
+            return false;
+          }, next);
           await capture(game === 'peek-poker' ? 'ali-bomb-pick' : 'rabakz-reveal');
           if (game === 'rabakz') {
-            await until(async () => {
+            const heading = await h.host.locator('.rz-header > span').first().innerText();
+            const progress = /Question (\d+) of (\d+)/.exec(heading);
+            assert.ok(progress, `Rabakz question progress: ${heading}`);
+            const remaining = Number(progress[2]) - Number(progress[1]) + 1;
+            assert.ok(remaining > 0 && remaining <= 10, `Remaining questions: ${String(remaining)}`);
+            // Per question: input delivery, reveal, scoreboard/Continue and final transition.
+            // Include the current reveal; the parent also reserves setup/capture time.
+            await phaseWait(h, async () => {
               if (await h.host.locator('.rz-results').isVisible()) return true;
+              const skip = leader.getByRole('button', { name: 'Skip', exact: true });
+              if (await skip.isVisible() && await skip.isEnabled()) await skip.click();
               if (await canContinue(h)) await tvAction(h, leader, 'Continue');
               return false;
-            }, 'Rabakz results');
+            }, 'Rabakz results', 100, remaining * 45000);
             await capture('rabakz-results');
             await h.host.emulateMedia({ reducedMotion: 'reduce' }); await capture('rabakz-chip-reduced-motion');
           }
         }
-      }, 240000);
+      }, game === 'rabakz' ? 120000 + 10 * 45000 : 240000);
     }
   } catch (error) { failed = true; throw error; }
   finally { if (!failed) await budgetStep(h, 'cleanup clock.resume', () => h.host.clock.resume(), 5000); }

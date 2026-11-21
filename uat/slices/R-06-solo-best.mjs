@@ -1,6 +1,6 @@
-import { loadAnswerMap } from '../../tools/uat/rabakz-oracle.js';
-import { resizeViewport } from '../../tools/uat/viewport.js';
-import { tvAction, canContinue } from '../../tools/uat/tv-select.js';
+import { loadAnswerMap } from '../../tools/uat/rabakz-oracle';
+import { resizeViewport } from '../../tools/uat/viewport';
+import { tvAction, canContinue } from '../../tools/uat/tv-select';
 // RZ-013, RZ-015, DATA-002. Run outside the sandbox; inspect every TV still.
 import assert from 'node:assert/strict';
 /** @param {import('../../tools/uat/harness.ts').Harness} h */
@@ -197,10 +197,17 @@ export default async function soloBest(h) {
     // Count lines by height: inline icons (the thinking dots) sit at a different top on the same line.
     const style = getComputedStyle(element);
     const line = parseFloat(style.lineHeight) || parseFloat(style.fontSize) * 1.2;
-    return { fontSize: parseFloat(style.fontSize), lines: Math.round(element.getBoundingClientRect().height / line), height: element.getBoundingClientRect().height, line, overflow: element.scrollWidth > element.clientWidth || element.scrollHeight > element.clientHeight };
+    /** @param {DOMRect} box */
+    const rect = box => ({ x: box.x, y: box.y, width: box.width, height: box.height, top: box.top, right: box.right, bottom: box.bottom, left: box.left });
+    return { fontSize: parseFloat(style.fontSize), lines: Math.round(element.getBoundingClientRect().height / line), height: element.getBoundingClientRect().height, line,
+      scrollWidth: element.scrollWidth, clientWidth: element.clientWidth, scrollHeight: element.scrollHeight, clientHeight: element.clientHeight,
+      rect: rect(element.getBoundingClientRect()), parentRect: element.parentElement ? rect(element.parentElement.getBoundingClientRect()) : null,
+      overflowX: style.overflowX, overflowY: style.overflowY, textOverflow: style.textOverflow,
+      // Integer CSSOM dimensions may differ by one pixel for fractional text metrics.
+      overflow: element.scrollWidth > element.clientWidth + 1 || element.scrollHeight > element.clientHeight + 1 };
   });
   assert.equal(fit.lines, 1, `Four-digit best and status stay on one line (${JSON.stringify(fit)})`);
-  assert.equal(fit.overflow, false);
+  assert.equal(fit.overflow, false, `App fault: best status overflows beyond 1 px (${JSON.stringify(fit)})`);
   assert.ok(fit.fontSize >= 34, 'Four-digit best respects the TV type floor');
   await h.shot('long-best-status-tv');
   const second = await h.newPhone();

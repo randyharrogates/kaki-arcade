@@ -185,7 +185,7 @@ export default async function pictureQuestions(h) {
         const revealed = await view(); assert.ok(revealed);
         assert.equal(revealed.correct, q.options.indexOf(right));
         assert.ok(revealed.players.some(p => p.name === 'R13Mango' && p.score > 0), 'Phone answer awarded points');
-        await frame.locator('[data-correct="true"]').waitFor();
+        await frame.locator('.rz-option[data-correct="true"]').waitFor();
         assert.ok(await image.evaluate(node => /** @type {HTMLImageElement} */ (node).naturalWidth > 0), 'Reveal retains decoded photo');
         await h.shot(`${label}-reveal-tv`, h.host, undefined, false);
         await h.shot(`${label}-reveal-phone`, leader);
