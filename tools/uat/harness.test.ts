@@ -1,3 +1,4 @@
+import * as roomRetry from './room-retry';
 import { stripTypeScriptTypes } from 'node:module';
 import { readdir } from 'node:fs/promises';
 import { devices } from 'playwright';
@@ -390,4 +391,43 @@ it('takes failure shots once in the outermost failing step (NFR-TEST)', async ()
   })))).rejects.toThrow('nested failure');
   expect(shots).toHaveBeenCalledTimes(1);
   expect(h.steps.map(step => step.status)).toEqual(['failed', 'failed', 'failed']);
+});
+
+
+it('PLAT-001 retries host navigation once after a room 429 and its admission wait', async () => {
+  const visits: string[] = [];
+  let attempts = 0;
+  class Host extends EventEmitter {
+    evaluate() { return Promise.resolve(); }
+    setDefaultTimeout() { /* Fake page. */ }
+    setDefaultNavigationTimeout() { /* Fake page. */ }
+    getByLabel() { return { waitFor: () => attempts === 1 ? new Promise<void>(() => undefined) : Promise.resolve(), getAttribute: () => Promise.resolve('Room code ABCD1234') }; }
+    getByRole() { return { getAttribute: () => Promise.resolve('Join at http://localhost/play?code=ABCD1234. Room code ABCD1234') }; }
+    goto(url: string) {
+      visits.push(url);
+      if (url.endsWith('/host') && ++attempts === 1) {
+        const request = { url: () => 'http://localhost:4921/rooms', method: () => 'POST' };
+        this.emit('response', { request: () => request, url: request.url, status: () => 429, headers: () => ({ 'retry-after': '60' }) });
+        this.emit('console', { type: () => 'error', text: () => 'Failed to load resource: the server responded with a status of 429 (Too Many Requests)', location: () => ({ url: request.url() }) });
+      }
+      return Promise.resolve();
+    }
+  }
+  const host = new Host();
+  const browser = { newContext: () => Promise.resolve({ newPage: () => Promise.resolve(host) }) } as unknown as Browser;
+  const network = { stopSignal: () => Promise.resolve(), startSignal: () => Promise.resolve(), resetSignal: () => Promise.resolve() };
+  const wait = vi.spyOn(roomRetry, 'waitForRoomRetry').mockImplementation(() => {
+    expect(visits).toEqual(['http://localhost/host', 'about:blank']);
+    return Promise.resolve();
+  });
+  try {
+    const h = new Harness(browser, 'http://localhost', tmpdir(), 'F-11', 1, network);
+    h.signalOrigin = 'http://localhost:4921'; await h.init();
+    vi.spyOn(h, 'assertSize').mockResolvedValue();
+    expect(await h.createRoom()).toBe('ABCD1234');
+    expect(wait).toHaveBeenCalledExactlyOnceWith('60');
+    expect(visits).toEqual(['http://localhost/host', 'about:blank', 'http://localhost/host']);
+    expect(h.errors).toMatchObject([{ expected: true }]);
+    expect(host.listenerCount('response')).toBe(0);
+  } finally { wait.mockRestore(); }
 });

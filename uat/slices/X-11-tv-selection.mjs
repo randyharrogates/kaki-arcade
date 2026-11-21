@@ -290,6 +290,8 @@ export default async function tvSelection(h) {
     await h.host.keyboard.press('Enter');
     await until(async () => await h.host.locator('.game-tile[data-expanded="true"]').count() === 1, 'keyboard start screen');
     assert.match(await h.host.locator('.picker-screen .host-hints').innerText(), /Enter.*Esc/s);
+    await until(async () => !await h.host.getByText('Loading settings…', { exact: true }).count() &&
+      await h.host.locator('.game-tile[data-expanded="true"] .setup-mirror-row').first().isVisible(), 'keyboard settings loaded and rows visible');
     await h.shot('04-keyboard-leader-start-enter-hints-tv-1920');
     await room(8); await openGame('rabakz');
     assert.match(await h.host.locator('.picker-screen .host-hints').innerText(), /○.*×/s);

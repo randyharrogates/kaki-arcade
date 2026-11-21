@@ -8,6 +8,7 @@ import { devices } from 'playwright';
 import type { Browser, Page, BrowserContext, Locator, Request, ConsoleMessage, Response, WebSocket } from 'playwright';
 import { deadline, errorMessage, evidenceName, hostPresets, phonePresets, matchesError, reportSkeleton, safeName } from './core.js';
 import type { ErrorRecord } from './core.js';
+import { waitForRoomRetry } from './room-retry.js';
 import { thumbs } from './thumb.js';
 import { trackClock, until, settleAnimations } from './helpers.js';
 import type { UntilOptions } from './helpers.js';
@@ -140,12 +141,30 @@ export class Harness {
       const requests = new Map<Request, { url: string; status: number | null }>();
       const onConsole = (message: ConsoleMessage) => { consoleMessages.push({ type: message.type(), text: message.text(), url: message.location().url }); };
       const onRequest = (request: Request) => { if (new URL(request.url()).origin === this.signalOrigin) requests.set(request, { url: request.url(), status: null }); };
-      const onResponse = (response: Response) => { const record = requests.get(response.request()); if (record) record.status = response.status(); };
+      let refused: ((header: string | undefined) => void) | undefined;
+      const roomUrl = `${this.signalOrigin}/rooms`;
+      const onResponse = (response: Response) => {
+        const record = requests.get(response.request()); if (record) record.status = response.status();
+        if (response.status() === 429 && response.url() === roomUrl && response.request().method() === 'POST') {
+          refused?.(response.headers()['retry-after']);
+        }
+      };
       this.host.on('websocket', onWebSocket); this.host.on('console', onConsole); this.host.on('request', onRequest); this.host.on('response', onResponse);
       try {
-        await this.host.goto(`${this.origin}/host`);
+        // Recognise only this endpoint's resource-load 429; a second refusal still
+        // fails the step. Wait outside the request: the app's fetch has a timeout.
+        this.expectError('Failed to load resource: the server responded with a status of 429 (Too Many Requests)', 'host', roomUrl);
         const code = this.host.getByLabel(/^Room code /);
-        await code.waitFor({ timeout: 45000 });
+        for (let attempt = 0; ; attempt++) {
+          const refusal = new Promise<{ header: string | undefined }>(resolve => { refused = header => { resolve({ header }); }; });
+          await this.host.goto(`${this.origin}/host`);
+          const result = await Promise.race([code.waitFor({ timeout: 45000 }).then(() => null), refusal]);
+          if (result === null) break;
+          if (attempt > 0) throw new Error('POST /rooms still rate-limited after pacing retry');
+          // Stop the failed page's own reconnect timers while pacing.
+          await this.host.goto('about:blank');
+          await waitForRoomRetry(result.header);
+        }
         this.code = (await code.getAttribute('aria-label') ?? '').replace(/^Room code /, '').replace(/\s/g, '');
         if (!/^[A-Z0-9]{8}$/.test(this.code)) throw new Error('Host did not expose an eight-character room code');
         const qrLabel = await this.host.getByRole('img', { name: /^Join at / }).getAttribute('aria-label');
@@ -157,7 +176,7 @@ export class Harness {
         this.roomFailures.push({ websockets, console: consoleMessages, requests: [...requests].map(([request, record]) => ({ ...record, timing: request.timing(), failure: request.failure()?.errorText ?? null })) });
         throw error;
       } finally { this.host.off('websocket', onWebSocket); for (const clean of cleanSockets) clean(); this.host.off('console', onConsole); this.host.off('request', onRequest); this.host.off('response', onResponse); }
-    }, 80000);
+    }, 150000);
   }
   until<T>(predicate: () => T | Promise<T>, options: UntilOptions) { return until(this.host, predicate, options); }
   /** Callers own button labels. orWhen is valid only after this phone has completed a click. pressedLabel matches the whole button name in both states. */

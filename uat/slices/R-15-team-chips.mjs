@@ -1,15 +1,19 @@
-import { tvAction } from '../../tools/uat/tv-select.js';
+import { tvAction, moveMarker } from '../../tools/uat/tv-select.js';
 // D-355: public selections use the leader phone remote on the TV.
-// PLAT-025, RZ-012; D-216. Eight-phone team identity and streak awards.
+// PLAT-025, RZ-012; D-216, D-349/D-353. Run --phones 8.
+// R15_SPLIT=3 (3:1), 2 (2:2, long names), 4 (eight players, four pairs).
 import assert from 'node:assert/strict';
 import { access } from 'node:fs/promises';
 
 /** @param {import('../../tools/uat/harness.ts').Harness} h */
 export default async function teamChips(h) {
   assert.equal(h.maxPhones, 8, 'Use --phones 8');
-  // Run with R15_SPLIT=5, 7 and 4; the last run uses unique 12-character W names.
-  const split = Number(process.env.R15_SPLIT ?? 5);
-  assert.ok([4, 5, 7].includes(split), 'R15_SPLIT must be 4, 5 or 7');
+  const split = Number(process.env.R15_SPLIT ?? 3);
+  assert.ok([2, 3, 4].includes(split), 'R15_SPLIT must be 2, 3 or 4');
+  // D-349/D-353: four is the largest player count offering two teams.
+  const playerCount = split === 4 ? 8 : 4;
+  const teamCount = playerCount === 8 ? 4 : 2;
+  const labels = ['Red team', 'Blue team', 'Gold team', 'Green team'].slice(0, teamCount);
   try { await access(new URL('../../content/rabakz/generated/', import.meta.url)); }
   catch { throw new Error('Missing content/rabakz/generated/. Before starting dev, run pnpm --filter @kaki/content-rabakz build; R-15 does not build content.'); }
   // Reuse C-17's read-only public-view observation seam. Never inspect simulation secrets.
@@ -28,14 +32,14 @@ export default async function teamChips(h) {
   });
   /** @type {import('playwright').Page[]} */
   const phones = [];
-  const names = Array.from({ length: h.maxPhones }, (_, i) => split === 4 ? i === 0 ? 'W'.repeat(12) : 'W'.repeat(10) + ` ${String(i + 1)}` : `R15Guest${String(i + 1)}`);
+  const names = Array.from({ length: playerCount }, (_, i) => split === 2 ? i === 0 ? 'W'.repeat(12) : 'W'.repeat(10) + ` ${String(i + 1)}` : `R15Guest${String(i + 1)}`);
   await h.createRoom();
   for (const name of names) {
     const phone = await h.newPhone(); phones.push(phone);
-    await h.openJoin(phone, split === 4 ? 'W'.repeat(12) : name); await phone.getByRole('button', { name: 'Join', exact: true }).click();
+    await h.openJoin(phone, split === 2 ? 'W'.repeat(12) : name); await phone.getByRole('button', { name: 'Join', exact: true }).click();
     try {
       // A duplicate name is numbered by the room, and the phone says "Name taken" in place of "You're in".
-      if (split === 4 && phones.length > 1) { await phone.getByRole('heading', { name: 'Name taken', exact: true }).waitFor(); await h.hostSeat(name).waitFor(); }
+      if (split === 2 && phones.length > 1) { await phone.getByRole('heading', { name: 'Name taken', exact: true }).waitFor(); await h.hostSeat(name).waitFor(); }
       else await h.waitSeated(phone, name);
     } catch (error) { await h.shot('join-failure-phone', phone); await h.shot('join-failure-tv'); throw error; }
   }
@@ -115,16 +119,12 @@ export default async function teamChips(h) {
   await h.host.clock.install();
   await click('Start');
   await h.until(() => h.host.locator('.team-screen').isVisible(), { label: 'TV team setup', timeoutMs: 15000 });
-  // Preserve the original two-team checks: D-349 currently blocks this eight-player scenario.
-  assert.match(await h.host.locator('.team-screen header p').innerText(), /2 teams/, 'R-15 requires two-team 5:3, 7:1 and 4:4 coverage; D-349 now forces four teams at eight players');
-  // Assign through the TV team setup, never through simulation state.
+  assert.match(await h.host.locator('.team-screen header p').innerText(), new RegExp(`${String(teamCount)} teams`));
+  // The four-team run keeps automatic pairs; two-team runs cover 3:1 and 2:2.
   for (let i = 0; i < phones.length; i++) {
     const card = h.host.locator(`.team-player[data-seat="${String(i + 1)}"]`);
-    const target = i < split ? '0' : '1';
-    if (await card.getAttribute('data-team') !== target) {
-      await card.click();
-      await until(async () => await card.getAttribute('data-team') === target, 'host team assignment');
-    }
+    const target = String(teamCount === 4 ? i % 4 : i < split ? 0 : 1);
+    if (await card.getAttribute('data-team') !== target) await moveMarker(h, leader, i + 1, Number(target));
   }
   await shot('team-setup-tv'); await shot('team-setup-phone', leader); await click('Start');
   await h.host.locator('.rz-question').waitFor();
@@ -133,14 +133,14 @@ export default async function teamChips(h) {
     await until(async () => { const v = await view(); return v.round === round && v.phase === 'question'; }, 'question');
     const current = await view(); const q = current.question; assert.ok(q);
     const right = answers[q.prompt]; assert.ok(right);
-    assert.deepEqual(await h.host.locator('.rz-answered-team > header .rz-team-chip').allTextContents(), ['Red team', 'Blue team']);
+    assert.deepEqual(await h.host.locator('.rz-answered-team > header .rz-team-chip').allTextContents(), labels);
     for (const [i, phone] of phones.entries()) {
       const player = current.players.find(p => p.seat === i + 1); assert.ok(player);
-      assert.equal(await phone.locator('.ka-controller-badge').innerText(), player.team === 0 ? 'Red team' : 'Blue team');
+      assert.equal(await phone.locator('.ka-controller-badge').innerText(), labels[player.team ?? 0]);
     }
     if (round === 1) {
       await shots('question');
-      // One player from each team locks out while the other two remain eligible.
+      // One player from Red and Blue locks out; the other players remain eligible.
       for (const team of [0, 1]) {
         const index = current.players.findIndex(p => p.team === team);
         const phone = phones[index]; assert.ok(phone);
@@ -159,13 +159,13 @@ export default async function teamChips(h) {
       await shot('answered-split-720-tv');
       await h.host.setViewportSize(viewport);
     }
-    // Seat three remains eligible after the first two wrong presses; repeat wins force a streak.
-    const winner = phones[2]; assert.ok(winner);
+    // Choose a seat that stays eligible after both wrong presses; repeat wins force a streak.
+    const winner = phones[split === 2 ? 1 : 2]; assert.ok(winner);
     await winner.getByRole('button', { name: right, exact: true }).click();
     await until(async () => (await view()).phase === 'reveal', 'reveal');
     const reveal = await view();
     const award = reveal.players.filter(p => p.gained > 0).reduce((sum, p) => sum + p.gained, 0);
-    assert.match(await h.host.locator('.rz-outcome').innerText(), new RegExp(`\\+${String(award)} to (Red|Blue) team`));
+    assert.match(await h.host.locator('.rz-outcome').innerText(), new RegExp(`\\+${String(award)} to (Red|Blue|Gold|Green) team`));
     if (round === 1) await shots('reveal-award');
     if (round === 3) {
       assert.match(await h.host.locator('.rz-outcome').innerText(), /Streak 3/);
@@ -174,7 +174,7 @@ export default async function teamChips(h) {
     }
   }, 180000);
   await until(async () => (await view()).phase === 'scoreboard', 'scoreboard');
-  assert.equal(await h.host.locator('.rz-team-panel .rz-team-chip').count(), 2);
+  assert.equal(await h.host.locator('.rz-team-panel .rz-team-chip').count(), teamCount);
   await shots('scoreboard');
   await h.host.clock.resume();
 }

@@ -12,8 +12,10 @@ export default async function servedDishes(h){
     assert.equal(await h.host.locator('[data-tr-pool-overflow]').getAttribute('data-tr-pool-overflow'),'0');
     await h.shot(`${detail}-${drink}-${String(width)}-served-dishes`);
     if(drink==='kopi'){
+      assert.equal(await h.host.locator('html').getAttribute('data-tr-held-dish'),'east-plated');
       await h.host.evaluate(()=>{(/** @type {{__trState(name:string):void}} */(/** @type {unknown} */(window))).__trState('held-dish');});
       await h.host.waitForTimeout(250);
+      assert.equal(await h.host.locator('html').getAttribute('data-tr-held-dish'),'south-plated');
       await h.shot(`${detail}-${String(width)}-held-dish`);
     }
   });
