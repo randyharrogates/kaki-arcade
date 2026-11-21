@@ -2241,3 +2241,20 @@ triggers delivery. This corrects the earlier incomplete architecture paste block
 - **Reveal line.** At every team count the TV keeps the reveal line, including the streak ("Streak N · +50 bonus") and "Nobody got it right".
 - **Uneven splits.** Every legal split from 5 to 8 players must fit the footer at 1920 × 1080, for example 3-1-1, 3-2-1-1 and 5-1-1-1. This is a fit requirement, not a cap on team size.
 - **Full-tie wording.** "Tied for first" stays for two teams, where the sentence reads naturally. Three or four teams use "=1" places.
+
+**D-372 · 2026-11-21 · Claude, integrator, from C-02 review 5** — Relay fallback choices (NET-003, NET-004; amends D-179 wording; under D-345).
+- **Degraded grants refresh quickly.** When the provider is slow or failing, a grant carries STUN only. It now has a TTL short enough that the phone fetches a real grant within seconds of joining, so redials no longer go out with STUN only. Per-room grant reuse is not built, because the short TTL closes the same gap with less state.
+- **One piece of advice.** When the relay limit is reached, the phone shows the existing "could not connect" advice: "This phone could not connect to the big screen. Connect it to the same Wi-Fi as the big screen and scan again.", with Try again (D-250). There is no separate "relay-limit-reached" wording. This applies to phones that were seated before and to phones that never were.
+- **Local development stays offline.** Without TURN settings, the pairing server sends an empty ICE-server list, as before. Local, UAT and performance runs make no outbound STUN requests. The STUN-only grant is used only when TURN is configured but a grant cannot be given.
+- **A host upgrade for an expired room spends no credential.**
+- **Still to check against the real service (Randy's Cloudflare account; does not block merge):** the response shape, the usage query, the rate limit, whether a host-side relay alone gets a phone through when UDP is blocked, how long real browsers take to report "failed", and current pricing. These are listed in docs/slices/C-02-relay.md.
+
+**D-373 · 2026-11-21 · Claude, integrator, from R-23 review 3** — Rabakz winner rows at three and four teams (RZ-012, RZ-016, RZ-031, PLAT-025; under D-345).
+- **What a member row shows.** With three or four teams, the TV shows the status glyph and the score on one 34 px line: "⊘ 1500", "••• 1500", "→ 1500", and "✓ 1500" for a reveal winner. The row drops "pts" and the "+N" gain.
+- **Where the gain still appears.** The team header, the reveal outcome line and the accessible text (which keeps "pts").
+- **Options considered:**
+  - (a) keep "✓ +N 1500 pts" and shrink names below six characters;
+  - (b) stack a 21 px glyph above the score, which was unreadable at TV distance;
+  - (c) the single line above.
+- **Chosen:** (c), so every name keeps at least six characters and an ellipsis.
+- Two teams are unchanged.
