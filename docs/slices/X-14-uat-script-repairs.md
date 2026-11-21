@@ -682,3 +682,37 @@ No tools/uat files changed, so no targeted tools/uat unit tests apply.
 No git, DOM/browser tests or pnpm uat run. Integrator should rerun C-29
 and inspect its evidence; browser behaviour is not verified here. Existing
 screenshots, minimum three phones and scenario flow are unchanged.
+
+## Round 15 — K-12 shared installation head (CTRL-004, CTRL-002, PLAT-002)
+
+- K-12-fullscreen → rerun4 stopped at the landing-page assertion (three
+  installation tags versus zero). D-327 (Randy, 2026-11-20; authoritative
+  main-repo DECISIONS.md) supersedes D-307: apps/web/index.html deliberately
+  supplies the full-screen installation head on every route. This is a stale
+  script assertion, not an app fault.
+- Replaced both D-307-era absence assertions: the initial landing page and
+  the host after room creation now require exactly one manifest link in the
+  head. The phone's old combined count of three installation elements now
+  checks the same explicit head contract. Each page requires exactly one of
+  each capable tag (apple and mobile, content yes), plus the iOS status-bar
+  style (black-translucent) and app title (Kaki Arcade).
+- Fetch and parse the landing head's actual linked manifest, rather than an
+  independently hard-coded URL; retain display fullscreen, orientation
+  landscape and start_url /play assertions. Phone and host must link the
+  same manifest. Read the whole slice: no other D-307-era assertions found.
+- Preserved the first landscape touch entering phone fullscreen and reaching
+  the host exactly once, the host remaining outside fullscreen, and portrait
+  leaving phone fullscreen. Screenshot order remains before-tap, after-tap,
+  portrait (CTRL-004). Requires exactly one Chromium phone; retains the
+  existing 5.5-second activation-expiry wait and scenario runtime.
+
+### Close-out and Requests
+
+No tools/uat files changed, so no targeted tools/uat unit tests apply.
+Checks ran one at a time with VITEST_MAX_WORKERS=2 and
+PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false: pnpm exec tsc -b passed;
+ESLint on K-12-fullscreen.mjs passed; design lint passed (734 files).
+No git, DOM/browser tests or pnpm uat run; no new UAT evidence claimed.
+Integrator: rerun K-12 with --phones 1 --phone-browser chromium on the
+assigned ports 6850/6851/6852 and inspect all three stills. Runtime behaviour
+remains for browser verification; no app workaround was introduced.
