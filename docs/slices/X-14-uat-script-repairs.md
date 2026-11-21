@@ -933,3 +933,47 @@ No git, app edits, dependencies, DOM/browser tests or UAT execution.
 Integrator: rerun R-06 with its manifest flags and inspect the existing TV
 stills/strips. Runtime confirmation is outstanding. Report any duplicate
 question ID as an RZ-015 app fault; do not bypass the strict assertion.
+
+## Round 20 — R-07 phone prerequisite, keyboard pause coverage
+
+- **R-07-pause-levels (RZ-033, D-168, D-230/D-282):** rerun 4 timed
+  out waiting for `.rz-question` after keyboard-only Start. Inspected
+  `X-14/uat/evidence/R-07-pause-levels/rerun4-1122/01-host-failure.png`:
+  the TV correctly shows “Waiting for a phone”, Player 1 “Watching”, and
+  Rabakz's needs-a-phone refusal. This is a stale pre-D-230 script, not an
+  established app fault.
+- The script still starts without a phone and presses Enter on Start. It
+  now asserts the exact heading and refusal message, the retained picker,
+  no question screen, and the keyboard seat's Watching status, then saves
+  `keyboard-only-start-refused`. It joins Fern in the existing setup and
+  waits for the phone-leader heading and controller. The phone confirms
+  Start only. The TV is brought forward and its keyboard opens pause,
+  navigates Effects/Music, changes their levels and resumes at both
+  1920 × 1080 and 1280 × 720. Existing four pause screenshot names and
+  level assertions remain intact; no answers or other phone input added.
+- **Manifest (NFR-TEST):** R-07 now requires `--phones 1`, with the existing
+  default allowances of 20 minutes and 32 MB; the script asserts that count.
+  Added it to the single-phone dry-run regression cases in `rerun.test.ts`.
+- **Other-slice audit:** grepped `uat/slices/` case-insensitively for
+  keyboard-only / keyboard only / no phones / phones needed. R-07 was the
+  only matching header; no other Rabakz or Ali Bomb slices required this
+  repair. C-27 already explicitly checks Ali Bomb's keyboard-only refusal,
+  joins one phone and starts via that phone; it needs no change.
+
+### Validation
+
+Checks ran one at a time with `VITEST_MAX_WORKERS=2` and
+`PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false`: `tools/uat/rerun.test.ts` —
+18 passed; `pnpm exec tsc -b` — passed; ESLint on changed MJS/TS files
+with `--max-warnings 0` — passed; design lint — passed, 738 files scanned.
+
+### Close-out and Requests
+
+No git, app changes, dependencies, DOM/browser tests or UAT execution.
+Integrator: rerun R-07 using its one-phone manifest entry and inspect the
+refusal still followed by `pause-1080-before`, `pause-1080-after`,
+`pause-720-before`, `pause-720-after` (RZ-033/D-168). Expected runtime is
+under two minutes, within the 20-minute runner allowance. Runtime and
+visual confirmation of the repaired flow remain pending. If the seated
+phone cannot start or the watching TV keyboard cannot operate pause,
+report an app fault rather than bypassing the assertions.

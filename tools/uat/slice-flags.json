@@ -421,5 +421,16 @@
       "32"
     ],
     "reason": "Single-phone slice design"
+  },
+  "R-07-pause-levels": {
+    "flags": [
+      "--phones",
+      "1",
+      "--timeout-min",
+      "20",
+      "--max-mb",
+      "32"
+    ],
+    "reason": "D-282 Rabakz requires one phone; TV keyboard drives RZ-033 pause levels"
   }
 }
