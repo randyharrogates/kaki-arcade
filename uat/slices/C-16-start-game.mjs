@@ -300,7 +300,9 @@ export default async function startGame(h) {
           for (const name of names) await h.host.locator('.pp-players').getByText(name, { exact: true }).waitFor();
         } else {
           await chooseLevel(h,leader);
-          await h.host.getByRole('heading', { name: 'Pick your cook on your phone', exact: true }).waitFor();
+          // TR-064 / D-355: every phone takes and readies a cook on the TV.
+          await readyPhones(phones, h.host);
+          await enterLevelPlay(phones, h.host);
         }
         for (const [index, phone] of phones.entries()) {
           const shell = phone.getByRole('main', { name: 'Controller', exact: true });
@@ -320,7 +322,7 @@ export default async function startGame(h) {
             await play.locator('[data-part="circle"] button').waitFor();
             await play.locator('[data-part="cross"] button').waitFor();
             assert.equal(await play.locator('[data-part="cooks"]').count(), 0);
-            await shell.locator('.ka-controller-heading').getByText(/^You are on .* · Circle to take$/).waitFor();
+            // D-355: the phone has play controls, with no cook list; TV picks are complete.
           }
         }
       })()]);
@@ -334,11 +336,6 @@ export default async function startGame(h) {
       }
       for (const [index, phone] of phones.entries()) await h.shot(`${game}-controller-${String(index + 1)}`, phone);
       await h.shot(`${game}-running`);
-      // Keep the picker layout/status assertions and stills above; share round readiness.
-      if (game === 'tabao-rush') {
-        await readyPhones(phones,h.host);
-        await enterLevelPlay(phones,h.host);
-      }
       // The cook picker has portraits and seat badges, not the retired placeholder's name list.
       // Each player's name is still checked in their controller shell above.
       if (game === 'rabakz') {
