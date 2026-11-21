@@ -206,7 +206,7 @@ it('PLAT-006 gives the lobby leader an invitation and watchers waiting copy', ()
   expect(phoneView('lobby', { leader: false }).detail).toBe('Waiting for the leader to pick a game.');
 });
 
-it('C-16 layout mounts the controller decision and session end restores picker (PLAT-031)', () => {
+it.each([true, false])('PLAT-031 / D-210 results retain own Place and Score beside the menu (leader=%s)', leader => {
   const f = fixture(); f.phone.join(CODE, 'Fern'); f.dial.onState('control-open'); f.seat();
   expect(phoneController(f.view)).toBeNull();
   f.dial.onControl({ v: 1, t: 'layout', rev: 0, layout: { revision: 0, controls: [] } });
@@ -215,8 +215,12 @@ it('C-16 layout mounts the controller decision and session end restores picker (
   expect(phoneController(f.view)).toEqual({ seat: 3, name: 'Fern', theme: 'console', link: 'connected' });
   f.dial.onState('closed'); expect(phoneController(f.view)?.link).toBe('reconnecting');
   f.clock.advance(1000); f.dial.onState('control-open'); f.seat();
-  f.dial.onControl({ v: 1, t: 'room', phase: 'results', players: 1, leader: true, team: null });
-  expect(phoneController(f.view)).toBeNull(); f.phone.stop();
+  f.dial.onControl({ v: 1, t: 'view', rev: 1, view: { revision: 1, blocks: [{ kind: 'stat', label: 'Place', value: '=2' }, { kind: 'stat', label: 'Score', value: 42 }] } });
+  f.dial.onControl({ v: 1, t: 'room', phase: 'results', players: 1, leader, team: null });
+  // Results use a menu controller, but retain this phone's private result summary.
+  expect(phoneController(f.view)).not.toBeNull();
+  expect(f.view.resultStats).toEqual([{ label: 'Place', value: '=2' }, { label: 'Score', value: 42 }]);
+  expect(f.view.gamePrivateView).toBeNull(); f.phone.stop();
 });
 
 it('C-16 a late start failure clears a previously delivered controller layout', () => {
@@ -435,7 +439,7 @@ it('DATA-002 / PERF-002 projects confirmed TV settings and guards each remote co
   expect(f.view.settings).toMatchObject({ selected: 1, music: 60 });
   send({ ...confirmed, selected: 9 }); expect(f.view.settings?.selected).toBe(1);
   send({ ...confirmed, screen: 'lobby' }); expect(f.view.settings).toBeNull();
-  send(confirmed); room(false); expect(f.view.settings).toBeNull();
+  send(confirmed); room(false); expect(f.view.settings).toEqual(confirmed);
   f.sent.length = 0; f.phone.consoleSettings('raise'); expect(f.sent).toEqual([]);
   f.phone.stop();
 });
@@ -474,5 +478,62 @@ it('CTRL-003 CTRL-007 routes tilt and shake to sampled wire state and clears rem
   f.phone.controllerInput({ control:'lean',revision:1,phase:'change',value:{ x:1,y:1 } });
   f.dial.onControl({ v:1,t:'layout',rev:2,layout:{ revision:2,controls:[] } });
   expect(f.sampled).toHaveBeenLastCalledWith(0,{ stickX:0,stickY:0,tilt:null });
+  f.phone.stop();
+});
+
+
+it('PLAT-023 / CTRL-001 sends menu presses from any paused phone without sending game inputs', () => {
+  const f = fixture(); f.phone.join(CODE, 'Fern'); f.dial.onState('control-open'); f.seat();
+  f.dial.onControl({ v: 1, t: 'room', phase: 'paused', players: 2, leader: false, team: null });
+  f.sent.length = 0; f.sampled.mockClear();
+  f.phone.controllerInput({ control: 'console-menu-pad', revision: 0, phase: 'press', value: 'down' });
+  f.phone.controllerInput({ control: 'console-menu-choose', revision: 0, phase: 'press', value: true });
+  f.phone.controllerInput({ control: 'console-menu-choose', revision: 0, phase: 'release', value: false });
+  expect(f.sent).toEqual(['ArrowDown', 'Enter'].map(key => ({ v: 1, t: 'action', rev: 0, viewRev: null, data: { control: 'console-menu', key } })));
+  expect(f.sampled).not.toHaveBeenCalled(); f.phone.stop();
+});
+
+it('CTRL-001 menu stick enters a direction once until neutral, like a D-pad press', () => {
+  const f = fixture(); f.phone.join(CODE, 'Fern'); f.dial.onState('control-open'); f.seat();
+  f.dial.onControl({ v: 1, t: 'room', phase: 'paused', players: 1, leader: false, team: null });
+  const move = (x: number, y: number) => { f.phone.controllerInput({ control: 'console-menu-stick', revision: 0, phase: 'change', value: { x, y } }); };
+  const before = f.sent.length;
+  move(1, 0); move(0.49, 0); move(0.36, 0); move(0.7, 0.68); move(0.68, 0.7); move(0.9, 0.1); expect(f.sent).toHaveLength(before + 1);
+  move(0, 0); move(1, 0); expect(f.sent).toHaveLength(before + 2);
+  expect(f.sent.at(-1)).toMatchObject({ data: { control: 'console-menu', key: 'ArrowRight' } });
+  f.phone.stop();
+});
+
+ it('PLAT-020 leader sends real menu traffic on picker, start and Settings', () => {
+  const f = fixture(); f.phone.join(CODE, 'Fern'); f.dial.onState('control-open'); f.seat();
+  f.dial.onControl({ v: 1, t: 'room', phase: 'lobby', players: 1, leader: true, team: null });
+  for (const screen of ['picker', 'start', 'lobby'] as const) {
+    f.dial.onControl({ v: 1, t: 'picker-state', revision: 1, screen, game: null, reason: null, leaderName: null, failed: false });
+    if (screen === 'lobby') f.dial.onControl({ v: 1, t: 'view', rev: 0, view: { kind: 'console-settings', screen: 'settings', selected: 0, detail: 'Auto', music: 50, effects: 50 } });
+    const before = f.sent.length;
+    f.phone.controllerInput({ control: 'console-menu-pad', revision: 0, phase: 'press', value: 'down' });
+    expect(f.sent).toHaveLength(before + 1);
+    expect(f.sent.at(-1)).toMatchObject({ data: { control: 'console-menu', key: 'ArrowDown' } });
+  }
+  f.phone.stop();
+});
+
+it('CTRL-001 menu stick clears its latch on a sub-threshold axis crossing', () => {
+  const f = fixture(); f.phone.join(CODE, 'Fern'); f.dial.onState('control-open'); f.seat();
+  f.dial.onControl({ v: 1, t: 'room', phase: 'paused', players: 1, leader: false, team: null });
+  const move = (x: number, y: number) => { f.phone.controllerInput({ control: 'console-menu-stick', revision: 0, phase: 'change', value: { x, y } }); };
+  f.sampled.mockClear();
+  const before = f.sent.length;
+  move(1, 0);
+  expect(f.sent).toHaveLength(before + 1);
+  expect(f.sent.at(-1)).toMatchObject({ data: { control: 'console-menu', key: 'ArrowRight' } });
+  move(0.05, 0.42);
+  expect(f.sent).toHaveLength(before + 1);
+  move(0.42, 0);
+  expect(f.sent).toHaveLength(before + 1);
+  move(0.6, 0);
+  expect(f.sent).toHaveLength(before + 2);
+  expect(f.sent.at(-1)).toMatchObject({ data: { control: 'console-menu', key: 'ArrowRight' } });
+  expect(f.sampled).not.toHaveBeenCalled();
   f.phone.stop();
 });

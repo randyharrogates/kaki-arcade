@@ -1,0 +1,2 @@
+apps/web/src/four-teams.test.ts(66,54): error TS2540: Cannot assign to 'team' because it is a read-only property.
+apps/web/src/session-links.test.ts(142,21): error TS2554: Expected 3 arguments, but got 2.

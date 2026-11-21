@@ -77,7 +77,7 @@ export function hostKeyboard(input: {
         if (localSeat && ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'KeyW', 'KeyA', 'KeyS', 'KeyD', 'Space', 'Enter', 'KeyE', 'KeyQ', 'KeyR', 'KeyZ', 'KeyX', 'KeyK', ...(selection ? ['Escape'] : [])].includes(event.code)) { held.add(code); if (code !== event.code) aliases.set(event.code, code); if (!event.repeat) latched.add(code); event.preventDefault(); }
         return;
       }
-      if (phase === 'results' && (event.key === 'Escape' || event.key === 'Enter')) return;
+      if (phase === 'results' && event.key === 'Escape') return;
       if (event.key === 'Escape') {
         if (event.repeat) return;
         event.preventDefault();
@@ -92,6 +92,7 @@ export function hostKeyboard(input: {
         if (!event.repeat) (active as HTMLElement).click();
         return;
       }
+      if (phase === 'results' && event.key === 'Enter') return;
       if (phase === 'lobby' && !teams && picker !== undefined) {
         const action = picker === 'lobby' ? event.key === 'Enter' ? 'open' : null
           : event.key === 'ArrowLeft' ? 'previous' : event.key === 'ArrowRight' ? 'next'

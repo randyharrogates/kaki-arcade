@@ -28,7 +28,7 @@ export function teamAwards(state: State): [number, number] {
     if (winner.info.team === undefined) continue;
     const gained = (worth(state) + (winner.streak >= 2 ? 50 : 0)) *
       (finalRound(state) ? 2 : 1);
-    teamGains[winner.info.team] = Math.max(teamGains[winner.info.team], gained);
+    teamGains[winner.info.team as 0 | 1] = Math.max(teamGains[winner.info.team as 0 | 1], gained);
   }
   return teamGains;
 }

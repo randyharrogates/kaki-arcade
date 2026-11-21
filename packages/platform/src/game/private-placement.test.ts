@@ -225,3 +225,12 @@ it.each([[390,844],[844,390],[844,369],[750,369],[667,354]])('CTRL-002 two faces
     expect(placeController(layout,null,{width:250,height:200},true,{}, {width:250,height:268}).fits).toBe(false);
   }
 });
+
+it.each([[390,776,241,750],[375,599,247,573]])('CTRL-002 keeps the compact two-face stick at %i × %i', (width,height,stickWidth,stickHeight) => {
+  const layout:Layout = { revision:1,controls:[{ id:'stick',kind:'stick' },
+    { id:'choose',kind:'button',button:'face-right',label:'Choose' },
+    { id:'back',kind:'button',button:'face-bottom',label:'Back' }] };
+  const placed = placeController(layout,null,{width,height},false,{}, {width,height:height+68});
+  expect(placed.fits).toBe(true);
+  expect(placed.parts.find(p => p.control.kind === 'stick')).toMatchObject({left:13,top:13,width:stickWidth,height:stickHeight});
+});
