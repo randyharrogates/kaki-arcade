@@ -51,10 +51,13 @@ export default async function finalHint(h) {
       await tvAction(h, leader, 'Start');
       // RZ-004 / D-349: eight-player Rabakz requires four teams even for
       // the nominal FFA variant. Confirm the actual TV phase, not the match name.
+      let teamCount = 0;
       if (teams || game === 'rabakz' && count > 4) {
         await h.host.getByRole('main', { name: 'Team setup', exact: true }).waitFor();
         // D-355: team choices are on the TV.
         await h.host.locator('.team-screen').waitFor();
+        teamCount = await h.host.locator('.team-screen .team-quadrant:not([data-empty="true"]), .team-screen .team-label').count();
+        assert.ok(teamCount >= 2, 'TV shows the teams used for this match');
         await tvAction(h, leader, 'Start');
       }
       await h.until(() => h.host.locator(game === 'peek-poker' ? '.pp-table' : '.rz-question').isVisible(), { label: `${match}: first game phase`, timeoutMs: 15000 });
@@ -66,7 +69,7 @@ export default async function finalHint(h) {
             const id = await currentQuestionId(h.host);
             const right = answers[id];
             if (right && !answered.has(id)) {
-              // Give three different phones a win; seats 1 and 3 share a team.
+              // Give three different phones a win; team membership comes from TV setup.
               const phone = phones[answered.size]; assert.ok(phone);
               const button = phone.getByRole('button', { name: right, exact: true });
               if (await button.isVisible() && await button.isEnabled()) {
@@ -101,18 +104,24 @@ export default async function finalHint(h) {
       if (scoring) {
         assert.equal(answered.size, 3, 'Three phones answered correctly');
         const totals = await h.host.locator('[data-final-team-total]').allTextContents();
-        assert.equal(totals.length, 2);
-        assert.notEqual(totals[0], totals[1], 'Team final scores differ');
-        const leader = h.host.locator('.rz-step').filter({ has: h.host.locator('.rz-step-place', { hasText: /^1$/ }) });
-        assert.equal(await leader.locator('[data-final-team-title]').innerText(), 'Red team');
+        assert.equal(totals.length, teamCount);
+        assert.ok(new Set(totals).size > 1, 'Team final scores differ');
+        const leader = h.host.locator('.rz-step').filter({ has: h.host.locator('.rz-step-place', { hasText: /^=?1$/ }) });
+        const winningTotals = (await leader.locator('[data-final-team-total]').allTextContents()).map(text => Number.parseInt(text, 10));
+        assert.ok(winningTotals.every(score => score === Math.max(...totals.map(text => Number.parseInt(text, 10)))), 'First-place teams have the highest total');
       }
       if (game === 'rabakz' && count > 1) {
-        assert.equal(await h.host.locator('.rz-step').count(), scoring ? 2 : 1);
-        assert.deepEqual(await h.host.locator('.rz-step-place').allTextContents(), scoring ? ['2', '1'] : ['Tied for first']);
+        const scores = teamCount > 0
+          ? (await h.host.locator('[data-final-team-total]').allTextContents()).map(text => Number.parseInt(text.replace(/[^0-9-]/g, ''), 10))
+          : Array.from({ length: count }, () => 0);
+        const distinct = [...new Set(scores)].sort((a, b) => teamCount > 2 ? b - a : a - b);
+        assert.equal(await h.host.locator('.rz-step').count(), distinct.length);
+        const places = distinct.map(score => distinct.length === 1 && teamCount <= 2 ? 'Tied for first' : `${scores.filter(value => value === score).length > 1 ? '=' : ''}${String(1 + scores.filter(value => value > score).length)}`);
+        assert.deepEqual(await h.host.locator('.rz-step-place').allTextContents(), places);
       }
-      if (teams) {
-        assert.equal(await h.host.locator('[data-final-team-title]').count(), 2);
-        assert.equal(await h.host.locator('[data-final-team-total]').count(), 2);
+      if (teamCount > 0) {
+        assert.equal(await h.host.locator('[data-final-team-title]').count(), teamCount);
+        assert.equal(await h.host.locator('[data-final-team-total]').count(), teamCount);
         assert.equal(await h.host.locator('[data-final-team] [data-player]').count(), count);
       }
       for (const keyboard of [false, true]) {

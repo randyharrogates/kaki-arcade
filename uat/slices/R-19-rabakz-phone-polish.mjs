@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 /** @param {import('../../tools/uat/harness.ts').Harness} h */
 export default async function phonePolish(h) {
   assert.equal(h.maxPhones,3,'Use --phones 3');
-  // D-355: public Continue belongs to the TV; the phone only drives its focus.
+  // D-400: one action needs a TV hint; Circle advances by phase identity in tvAction.
   async function continueChoice() {
     const leader = phones[0]; assert.ok(leader);
     await leader.locator('[data-part="console-menu-pad"]').waitFor();
@@ -15,10 +15,8 @@ export default async function phonePolish(h) {
     await leader.getByText('Watch the TV',{exact:false}).waitFor();
     assert.equal(await leader.getByRole('button',{name:'Continue',exact:true}).count(),0);
     assert.equal(await leader.locator('.ka-layout-engine:not(.ka-layout-ghost) button').count(),6,'Only D-pad, Choose and Back on the phone');
-    const choice = h.host.getByRole('button',{name:'Continue',exact:true});
-    await choice.waitFor();
-    assert.equal(await choice.getAttribute('data-focused'),'true','TV Continue must be focused');
-    return choice;
+    const hint = h.host.getByText('○ Leader continues', { exact: false });
+    await h.until(() => hint.isVisible(), { label: 'TV leader continues hint', timeoutMs: 10000 });
   }
   // R-08's read-only public-view seam. Inputs always travel from the phones.
   await h.host.route('**/src/session-adapter.ts',async route => {
@@ -139,11 +137,10 @@ export default async function phonePolish(h) {
         await h.until(async () => (await view()).phase !== 'reveal', { label: 'after reveal', timeoutMs: 10000 });
         if (round === 5) {
           assert.equal((await view()).phase,'scoreboard');
-          const next = await continueChoice();
-          assert.equal(await next.locator('svg').count(),0);
+          await continueChoice();
           await h.settleAnimations(leader);
           await h.shot(`${mode}-continue`,leader);
-          await h.shot(`${mode}-continue-tv`);
+          await h.shot(`${mode}-continue-hint-tv`);
           const totals = await view();
           for (const [i,phone] of phones.entries()) {
             const player = totals.players[i]; assert.ok(player);
@@ -160,8 +157,8 @@ export default async function phonePolish(h) {
       });
       await h.until(async () => (await view()).phase === 'over', { label: 'results', timeoutMs: 10000 });
       // The final standings show each phone's place; the leader's Continue then ends the match (as in R-06).
-      const finalContinue = await continueChoice();
-      await h.until(async () => await finalContinue.isVisible(), { label: 'final Continue', timeoutMs: 10000 });
+      await continueChoice();
+      await h.shot(`${mode}-final-continue-hint-tv`);
       const totals = await view();
       if (teams) assert.equal(totals.teamScores[0],totals.teamScores[1],'Final teams tie for =1st');
       await tvAction(h,leader,'Continue');

@@ -1439,3 +1439,60 @@ effects 100 at both TV sizes). Failure evidence should additionally include
 host-tab2, the direct TV. C-24 uses zero phones; runtime not measured here.
 No new browser evidence or runtime pass claimed. Review X-13's app mismatch
 before attempting its versus setup again.
+
+## Round 29 — C-29 accessibility, C-18 team counts, R-19 D-400
+
+Requirements: PLAT-007/034/035, PLAT-022/024, PP-032, RZ-016/031/032.
+
+- C-29-rejoin-seat rerun 5: read `/tmp/claude-502-rerun5-logs/C-29-rejoin-seat.log`
+  and visually inspected `X-14/uat/evidence/C-29-rejoin-seat/rerun5-1122/04-phone1-failure.png`.
+  **App fault (accessibility):** `apps/web/src/phone-route.tsx:219` renders the
+  open Players panel's visible waiting title as `<p role="status">`, not a heading.
+  `phone-menu-panel.tsx:38` renders the header status as a span. The actual h1
+  at `phone-route.tsx:226` belongs to the waiting veil, which is not rendered for
+  `consoleMenu` (line 225). This is zero matching headings, not two matches or
+  a different accessible name. The open panel is not inert (`inert={!open}` at
+  `phone-menu-panel.tsx:30`); PhonePlayers only hides its list during removal
+  confirmation. The title acts as the panel heading but lacks heading semantics.
+  Kept the C-29 heading assertion; no selector workaround.
+- **App fault (overlap/live controls):** the supplied still shows the panel
+  obscuring part of Circle. Controls are not inert while waiting:
+  `phone-route.tsx:187` sets `blocked = !view.connected`; line 214 applies inert
+  only for disconnection/picture loading and still sends outputs while connected.
+  Thus the visible remote controls remain live under the panel, even while the
+  simulation is paused. This source finding does not claim that gameplay steps
+  during pause. No app edits made.
+- C-18-final-hint: read active team headings from the TV team screen before
+  Start; verify final titles/totals and membership against that count, including
+  mandatory teams in nominal eight-player FFA. Derive podium groups, competition
+  ranks, tie labels and ordering from displayed team scores. Remove the assumed
+  Red winner / seats 1 and 3 pairing; assert top-ranked totals are maximal.
+  Existing final-screen stills and phone counts (8 required, 1/4/8 variants) stay.
+- R-19-rabakz-phone-polish: D-400 (read from main's DECISIONS.md) replaces TV
+  Continue button/focus/svg assertions with the visible `○ Leader continues`
+  hint. Keep one scoreboard TV hint still (`*-continue-hint-tv`), add final hint
+  still; the leader Circle uses tvAction's existing continueState phase-identity
+  acknowledgement. No extra TV button still. Three phones required. Searched
+  all slices: no other TV Continue-button/focus assertion remains; R-02's
+  isolated phone fixture assertion is not a TV control assertion.
+- **App fault / D-400 mismatch:** this worktree's
+  `games/rabakz/host/Results.tsx:78` renders the hint only when `!end`;
+  the final podium header at line 131 has an empty span. Final GameFinalHint
+  copy is `The leader chooses with their phone`, not `○ Leader continues`.
+  R-19 now requires the D-400 hint on finals and will stop there until the app
+  renders it. No script workaround or app edit.
+
+### Validation
+
+Sequential checks with VITEST_MAX_WORKERS=2 and
+PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false: `pnpm exec tsc -b`, ESLint on both
+changed slice scripts, and design lint passed (738 files). No tools/uat files
+changed, so no corresponding unit tests required. No git, DOM/browser tests,
+`pnpm uat` or new runtime evidence. Runtime not measured here.
+
+### Close-out and Requests
+
+Integrator: fix C-29 waiting-title heading semantics and the live Circle/panel
+occlusion; rerun C-29 after the app fix. Bring the Rabakz final hint into line
+with D-400 before rerunning R-19. Rerun C-18 to inspect existing final stills
+at the actual TV team count. Runtime passes remain unclaimed.
