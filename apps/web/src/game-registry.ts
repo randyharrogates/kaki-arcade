@@ -8,6 +8,7 @@ import { meta as tabaoRush } from '../../../games/tabao-rush/src/meta';
 import { meta as peekPoker } from '../../../games/peek-poker/src/meta';
 // Metadata has no package subpath yet; retain the existing metadata-only picker import.
 import { meta as rabakz } from '../../../games/rabakz/src/meta';
+import { RABAKZ_CONTINUE } from './menu-continue';
 import type { HostScreen, LoadedGame } from './session-adapter';
 export const consoleE2eEnabled = import.meta.env.DEV && typeof location !== 'undefined' && new URLSearchParams(location.search).get('fixture') === 'console-e2e';
 export const gameMetas: readonly GameMeta[] = consoleE2eEnabled ? [{ id: 'console-e2e', name: 'Console test', blurb: 'Development console integration fixture.', players: { min: 1, max: 8 }, teams: 'none' as const, coop: true, solo: true, localSeat: 'play' as const, midGameJoin: false }] : [tabaoRush, peekPoker, rabakz];
@@ -92,7 +93,7 @@ export const sessionRegistrations: Record<string, SessionRegistration> = {
     viewKey: async () => (await import('../../../games/peek-poker/host')).publicViewKey,
   },
   rabakz: {
-    menuContinue: 'continue',
+    menuContinue: RABAKZ_CONTINUE,
     record: async () => {
       const { RECORD_VERSION, savedView, validRecord, emptyRecord } = await import('@kaki/game-rabakz');
       return { version: RECORD_VERSION, validate: (value: unknown): value is JsonValue => validRecord(value), empty: () => emptyRecord() as unknown as JsonValue,

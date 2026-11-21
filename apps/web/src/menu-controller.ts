@@ -1,4 +1,4 @@
-import { sessionRegistrations } from './game-registry';
+import { MENU_CONTINUE } from './menu-continue';
 import { fieldSummary } from './game-setup';
 import { TEAM_LABELS } from '@kaki/platform';
 import type { LayoutOutput } from '@kaki/controller-kit';
@@ -13,7 +13,7 @@ export const menuLayout: Layout = { revision: 0, controls: [
 ] };
 /** RZ-032 / D-355: use the registered game action, retaining gameplay pause. */
 export function scoreboardRemote(view: PhoneView): boolean {
-  const control = sessionRegistrations[view.picker?.game?.id ?? '']?.menuContinue;
+  const control = MENU_CONTINUE[view.picker?.game?.id ?? ''];
   return view.phase === 'playing' && !!control && !!view.gameLayout?.controls.some(c => c.id === control);
 }
 export function menuScreen(view: PhoneView): boolean {
