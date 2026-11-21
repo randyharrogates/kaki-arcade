@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import { tvType } from '../../../packages/ui/src/type';
-import { fittedText, versusCardLayout, versusCardTitle, goldDishTitle, versusSteps, nameText, processing, rejectionText } from './text';
+import { cardStepIcon, fittedText, versusCardTitle, versusIconRow, VERSUS_CARD_HEIGHT, VERSUS_URGENCY_Y,  nameText, processing, rejectionText } from './text';
 it('wraps names at 34 and never paints a word beyond its region (TR-001, TR-030)',()=>{
   const drawn:{value:string;font:string}[]=[];
   const stub={font:'',measureText(value:string){return {width:value.length*17};},fillText(value:string){drawn.push({value,font:stub.font});}};
@@ -88,7 +88,7 @@ it('uses bold chip text and falls back for narrow versus card titles (TR-052, TR
 it('draws every versus dish title in the existing two-line title band (TR-058)',()=>{
   for(const recipe of RECIPE_LABELS.values()){
     const drawn:{value:string;width:number;y:number;size:number}[]=[];
-    const stub={font:'',measureText(value:string){return {width:value.length*parseFloat(stub.font)*0.6};},fillText(value:string,_x:number,y:number){drawn.push({value,width:stub.measureText(value).width,y,size:parseFloat(stub.font)});}};
+    const stub={font:'',measureText(value:string){return {width:value.length*parseFloat(stub.font)*0.6};},fillText(value:string,_x:number,y:number,maxWidth=Infinity){drawn.push({value,width:Math.min(stub.measureText(value).width,maxWidth),y,size:parseFloat(stub.font)});}};
     versusCardTitle(stub as unknown as CanvasRenderingContext2D,recipe.name);
     expect(drawn.map(line=>line.value).join(' '),recipe.name).toBe(recipe.name);
     expect(drawn.length).toBeLessThanOrEqual(2);
@@ -105,74 +105,81 @@ import { glyphWidths } from './text-widths.fixture';
 function measuredWidth(value:string,size:string){
   return Array.from(value).reduce((sum,c)=>{const width=glyphWidths[size]?.[c];if(width===undefined)throw new Error(`Unmapped glyph ${c} at ${size}px`);return sum+width;},0);
 }
-it('rejects unmeasured glyphs in the arena width fixture (TR-058)',()=>{
-  expect(()=>measuredCard('Rojak · special','Chop')).toThrow('Unmapped glyph');
+it.each(['Chicken rice','Char kway teow','Kaya toast set'])('fits %s at the largest fitting token above versus icons (TR-001)',name=>{
+  const drawn:{value:string;y:number;width:number}[]=[];
+  const stub={font:'',measureText(value:string){return {width:measuredWidth(value,String(parseFloat(stub.font))),actualBoundingBoxDescent:8};},fillText(value:string,_x:number,y:number,maxWidth=Infinity){drawn.push({value,y,width:Math.min(stub.measureText(value).width,maxWidth)});}};
+  const layout=versusCardTitle(stub as unknown as CanvasRenderingContext2D,name);
+  expect(drawn.map(line=>line.value).join(' ')).toBe(name);
+  expect(drawn.every(line=>line.width<=128)).toBe(true);
+  expect(layout.size).toBe(tvType.label);
+  expect(layout.titleBottom).toBeGreaterThanOrEqual(Math.max(...drawn.map(line=>line.y+8)));
+  const row=versusIconRow(4);
+  expect(VERSUS_CARD_HEIGHT).toBe(144);
+  expect(row.size).toBeGreaterThanOrEqual(17);
+  expect(layout.titleBottom+5+row.size).toBeLessThanOrEqual(VERSUS_URGENCY_Y-5);
+  const icons=Array.from({length:4},(_,i)=>({x:row.x+i*(row.size+row.gap),y:layout.titleBottom+5}));
+  expect(new Set(icons.map(icon=>icon.y)).size).toBe(1);
+  for(const icon of icons)expect(icon.x+row.size).toBeLessThanOrEqual(144-8);
+  expect(VERSUS_URGENCY_Y+34+5/2).toBeLessThan(VERSUS_CARD_HEIGHT-21);
 });
-it('fits all gold dishes and versus steps with measured glyph widths (TR-058)',()=>{
-  for(const recipe of RECIPE_LABELS.values())for(const [draw,value,width] of [[goldDishTitle,recipe.name,218],[versusSteps,recipe.steps,89]] as const){
-    const lines:string[]=[];
-    const stub={font:'',measureText(value:string){const size=/([0-9]+)px/.exec(stub.font)?.[1] ?? '34';return {width:measuredWidth(value,size)};},fillText(value:string){expect(stub.measureText(value).width).toBeLessThanOrEqual(width);lines.push(value);}};
-    const ctx=stub as unknown as CanvasRenderingContext2D;
-    if(draw===versusSteps)versusSteps(ctx,value,versusCardLayout(ctx,'Toast',value));else goldDishTitle(ctx,value);
-    expect(lines.join(' ')).toBe(value);
+
+it('keeps the body title token when one line and the icon row fit (TR-001)',()=>{
+  const {ctx}=canvasText();expect(versusCardTitle(ctx,'Tea').size).toBe(tvType.body);
+});
+
+// Widths deliberately exceed the device-font fixture: fallback must not depend
+// on a particular machine's installed display face.
+it.each([1920,1280])('squeezes every wide dish at the label floor on a %i TV stage (TR-001, TR-058)',stageWidth=>{
+  const scale=stageWidth/1920,contentWidth=128;
+  for(const recipe of [...RECIPE_LABELS.values(),{name:'Unbreakablylongdishname'}]){
+    const drawn:{value:string;width:number;y:number;size:number;maxWidth:number|undefined}[]=[];
+    const stub={font:'',measureText(value:string){return {width:value.length*parseFloat(stub.font),actualBoundingBoxDescent:13};},fillText(value:string,_x:number,y:number,maxWidth?:number){drawn.push({value,width:Math.min(stub.measureText(value).width,maxWidth??Infinity),y,size:parseFloat(stub.font),maxWidth});}};
+    const layout=versusCardTitle(stub as unknown as CanvasRenderingContext2D,recipe.name);
+    expect(drawn.map(line=>line.value).join(' ')).toBe(recipe.name);
+    expect(drawn.length).toBeLessThanOrEqual(2);
+    for(const line of drawn){
+      expect(line.size).toBeGreaterThanOrEqual(tvType.label);
+      expect(line.width*scale).toBeLessThanOrEqual(contentWidth*scale);
+    }
+    expect(layout.titleBottom+5+versusIconRow(4).size).toBeLessThanOrEqual(VERSUS_URGENCY_Y-5);
+    if(recipe.name==='Char kway teow')expect(drawn).toEqual([expect.objectContaining({size:21,maxWidth:contentWidth})]);
   }
 });
 
-it('wraps Chicken rice at body size before shrinking (TR-058)',()=>{
-  const drawn:{value:string;font:string}[]=[];
-  const stub={font:'',measureText(value:string){const size=/([0-9]+)px/.exec(stub.font)?.[1] ?? '34';return {width:measuredWidth(value,size)};},fillText(value:string){drawn.push({value,font:stub.font});}};
-  versusCardTitle(stub as unknown as CanvasRenderingContext2D,'Chicken rice');
-  expect(drawn.map(d=>d.value)).toEqual(['Chicken','rice']);
-  expect(drawn.every(d=>d.font.startsWith('34px'))).toBe(true);
+
+it.each([2,3,4])('D-386 centres %i full-detail icons in the measured title band (TR-058)',count=>{
+  for(const name of ['Tea','Chicken rice','Char kway teow','Kaya toast set']){
+    const stub={font:'',measureText(value:string){return {width:measuredWidth(value,String(parseFloat(stub.font))),actualBoundingBoxDescent:8};},fillText(){/* Measure title layout only. */}};
+    const title=versusCardTitle(stub as unknown as CanvasRenderingContext2D,name,count);
+    const row=versusIconRow(count,title.titleBottom);
+    expect(VERSUS_CARD_HEIGHT).toBe(144);
+    expect(row.size).toBe(count===4?28:34);
+    expect(row.gap).toBe(count===4?5:13);
+    expect(row.size/34).toBeLessThanOrEqual(1);
+    expect(row.x).toBeGreaterThanOrEqual(8);
+    expect(row.x+count*row.size+(count-1)*row.gap).toBeLessThanOrEqual(144-8);
+    const top=title.titleBottom+5,bottom=VERSUS_URGENCY_Y-5;
+    expect(row.y).toBeGreaterThanOrEqual(top);
+    expect(row.y+row.size).toBeLessThanOrEqual(bottom);
+    expect(Math.abs((row.y-top)-(bottom-row.y-row.size))).toBeLessThanOrEqual(1);
+    const icons=Array.from({length:count},(_,i)=>({id:cardStepIcon(['step-chop',...Array<string>(count-2).fill('step-cook'),'step-plate'],i),x:row.x+i*(row.size+row.gap),y:row.y}));
+    expect(new Set(icons.map(icon=>icon.y)).size).toBe(1);
+    expect(icons.at(-1)?.id).toBe('step-plate');
+  }
 });
 
-import { ARENAS } from '../src/levels/arenas';
-/** Review-3 measured advances; ink envelopes include the round-6 Grill ascent
- * (15.29 px). Descenders use a conservative 5 px at 21 / 8 px at 34. */
-function measuredCard(name:string,steps:string){
-  const drawn:{value:string;y:number;size:number;top:number;bottom:number;width:number}[]=[];
-  const stub={font:'',measureText(value:string){
-    const size=parseFloat(stub.font);
-    return {width:measuredWidth(value,String(size)),actualBoundingBoxAscent:size===21?15.29:25,
-      actualBoundingBoxDescent:/[gjpqy]/.test(value)?(size===21?5:8):0.51};
-  },fillText(value:string,_x:number,y:number){const m=stub.measureText(value);drawn.push({value,y,size:parseFloat(stub.font),top:y-m.actualBoundingBoxAscent,bottom:y+m.actualBoundingBoxDescent,width:m.width});}};
-  const ctx=stub as unknown as CanvasRenderingContext2D;
-  const layout=versusCardTitle(ctx,name,steps),titles=drawn.splice(0);
-  versusSteps(ctx,steps,layout);
-  return {layout,titles,steps:drawn};
-}
-it('measures every recipe and identifies the unsupported Kaya card (TR-052, TR-058)',()=>{
-  const unsupported:string[]=[];
-  for(const [id,recipe] of RECIPE_LABELS){
-    const card=measuredCard(recipe.name,recipe.steps);
-    expect(card.titles.map(l=>l.value).join(' ')).toBe(recipe.name);
-    if(!card.layout.fits)unsupported.push(id);
-    else {
-      expect(card.steps.map(l=>l.value).join(' ')).toBe(recipe.steps);
-      expect(card.steps.length).toBeLessThanOrEqual(card.layout.size===21&&card.titles.length===1?3:2);
-      for(const line of card.steps){expect(line.width).toBeLessThanOrEqual(89);expect(line.top).toBeGreaterThanOrEqual(Math.max(...card.titles.map(l=>l.bottom))+5);expect(line.bottom).toBeLessThanOrEqual(118);}
+it.each([1,2,3,4])('places %i icons on whole pixels (TR-001, TR-058)',count=>{
+  for(const titleBottom of [0,21,29,34,42,29.5]){
+    const row=versusIconRow(count,titleBottom);
+    for(let i=0;i<count;i++){
+      expect(Number.isInteger(row.x+i*(row.size+row.gap))).toBe(true);
+      expect(Number.isInteger(row.y)).toBe(true);
     }
   }
-  expect(unsupported).toEqual(['kaya-toast']);
-  const kaya=RECIPE_LABELS.get('kaya-toast');if(!kaya)throw new Error('Missing Kaya recipe');
-  const {layout}=measuredCard(kaya.name,kaya.steps);
-  expect(layout.titleLines).toHaveLength(2);expect(layout.stepLines).toHaveLength(2);
-  expect(layout.stepBottom).toBeLessThanOrEqual(118);
-  expect(measuredWidth(kaya.name,'21')).toBe(129.78125);
 });
-it('requires every arena allowed dish to clear title and patience by 5 px (TR-052, TR-058)',()=>{
-  const allowed=new Set(ARENAS.flatMap(arena=>arena.allowedDishes));
-  expect(allowed.size).toBeGreaterThan(0);
-  for(const id of allowed){
-    const recipe=RECIPE_LABELS.get(id);expect(recipe,id).toBeDefined();if(!recipe)continue;
-    const {layout,titles,steps}=measuredCard(recipe.name,recipe.steps);
-    expect(layout.fits,id).toBe(true);
-    expect(steps.length).toBeLessThanOrEqual(layout.size===21&&titles.length===1?3:2);
-    const bottom=Math.max(...titles.map(l=>l.bottom));
-    for(const line of steps){expect(line.width).toBeLessThanOrEqual(89);expect(line.top).toBeGreaterThanOrEqual(bottom+5);expect(line.bottom).toBeLessThanOrEqual(118);}
-  }
-});
-it('permits three steps only below a single label-size title (TR-058)',()=>{
-  const {layout}=measuredCard('Toast','Grill Spread Drinks');
-  expect(layout.fits).toBe(true);expect(layout.size).toBe(21);expect(layout.titleLines).toHaveLength(1);expect(layout.stepLines).toHaveLength(3);
+it('clamps oversized runtime rows and keeps the container last (TR-001, TR-058)',()=>{
+  expect(versusIconRow(6,29)).toEqual(versusIconRow(4,29));
+  const icons=['step-chop','step-boil','step-fry','step-spread','step-toast','step-plate'];
+  expect(Array.from({length:4},(_,i)=>cardStepIcon(icons,i))).toEqual([...icons.slice(0,3),'step-plate']);
+  expect(cardStepIcon(icons,4)).toBeUndefined();
 });

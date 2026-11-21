@@ -1,0 +1,777 @@
+{
+  "slice": "T-07-tv-renderer",
+  "status": "completed-awaiting-visual-review",
+  "engines": {
+    "host": {
+      "engine": "chromium",
+      "version": "156.0.8078.4"
+    },
+    "phone": {
+      "engine": "chromium (legacy iPhone emulation)",
+      "version": "156.0.8078.4"
+    }
+  },
+  "coverage": "North-facing north-counter stills and approach strip: the held item is hidden behind the body by design (depth −0.1). At the north counter a held item shows only when the cook faces s, se or sw; otherwise it is behind the body by design. South/east/west stills at y=1.2 cover this ordering. The disc lower edge is at worst feet −90.5, hands −31.4 (e/w) and −18.5 (s): at least 59 px clearance. Seat-5 recolours seat 1, so its disc reads 1. Lossless edge/cap checks: north-seat-1-1280-lossless.png and north-seat-5-1280-lossless.png. Visual acceptance is pending. Seat 1 measured PNG edge/cap contrast: 3.584:1. Seat 5 measured PNG edge/cap contrast: 3.297:1.",
+  "command": "node tools/uat/run.mjs -- T-07-tv-renderer --phones 8 --timeout-min 20 --max-mb 48 --out t21-r9",
+  "commit": "4a570b29b6effc747223b26f47f66c840069a14b",
+  "viewports": [
+    "1920×1080",
+    "1280×720",
+    "1080×1080"
+  ],
+  "steps": [
+    {
+      "name": "1 cooks at 1920",
+      "ms": 2420.877375,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "1 cooks at 1280",
+      "ms": 1595.1244159999997,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "8 cooks at 1920",
+      "ms": 1648.6317499999996,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "8 cooks at 1280",
+      "ms": 1597.6938750000008,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "HUD drawn width and Rack column",
+      "ms": 2139.537166,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Burning station label",
+      "ms": 382.56083299999955,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Reduced-motion burning smoke",
+      "ms": 428.4606669999994,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Mid-clip actions at their stations",
+      "ms": 4674.778708000002,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Normal entrance at pinned render times",
+      "ms": 2168.875583000001,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Normal serve at pinned render times",
+      "ms": 2540.7761250000003,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Normal done at pinned render times",
+      "ms": 2315.2760420000013,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Normal exit at pinned render times",
+      "ms": 1948.4908749999995,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Reduced entrance at pinned render times",
+      "ms": 1987.3028750000012,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Reduced serve at pinned render times",
+      "ms": 2413.8770410000034,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Reduced done at pinned render times",
+      "ms": 2392.713915999997,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Reduced exit at pinned render times",
+      "ms": 1921.335500000001,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Throw landing and cook walk",
+      "ms": 6657.568541000001,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "North counter holding an item at y 1.2",
+      "ms": 5307.825916999995,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "North held item depth ordering south, east and west",
+      "ms": 2854.8068330000024,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Lossless 1280 marker edge contrast against seat 1 and seat 5 caps",
+      "ms": 3443.8071249999994,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Registry to production MountedScreen readiness without a phone",
+      "ms": 1674.5012089999946,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Versus card titles and step glyphs at both TV sizes",
+      "ms": 2418.270457999999,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Letterbox portrait window",
+      "ms": 827.5900839999958,
+      "status": "completed",
+      "notes": {}
+    }
+  ],
+  "joins": [],
+  "errors": [],
+  "shotStates": [
+    {
+      "file": "01-host-1-cooks-1920-showcase.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "02-host-1-cooks-1280-showcase.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "03-host-8-cooks-1920-showcase.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "04-host-8-cooks-1280-showcase.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "05-host-hud-score-width.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "06-host-rack-column.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "07-host-burning-label.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "08-host-reduced-burning-smoke.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "09-host-action-idle.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "10-host-action-walk.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "11-host-action-carry-walk.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "12-host-action-chop.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "13-host-action-stir.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "14-host-action-wash.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "15-host-action-serve.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "16-host-action-throw.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "17-host-action-extinguish.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "18-host-action-rejection.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "19-host-entrance-frame01.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "20-host-entrance-frame02.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "21-host-entrance-frame03.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "22-host-entrance-frame04.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "23-host-entrance-frame05.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "25-host-serve-frame01.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "26-host-serve-frame02.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "27-host-serve-frame03.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "28-host-serve-frame04.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "29-host-serve-frame05.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "30-host-serve-frame06.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "32-host-done-frame01.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "33-host-done-frame02.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "34-host-done-frame03.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "35-host-done-frame04.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "36-host-done-frame05.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "38-host-exit-frame01.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "39-host-exit-frame02.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "40-host-exit-frame03.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "41-host-exit-frame04.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "42-host-exit-frame05.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "44-host-reduced-entrance-frame01.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "45-host-reduced-entrance-frame02.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "46-host-reduced-entrance-frame03.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "47-host-reduced-entrance-frame04.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "48-host-reduced-entrance-frame05.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "50-host-reduced-serve-frame01.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "51-host-reduced-serve-frame02.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "52-host-reduced-serve-frame03.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "53-host-reduced-serve-frame04.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "54-host-reduced-serve-frame05.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "55-host-reduced-serve-frame06.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "57-host-reduced-done-frame01.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "58-host-reduced-done-frame02.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "59-host-reduced-done-frame03.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "60-host-reduced-done-frame04.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "61-host-reduced-done-frame05.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "63-host-reduced-exit-frame01.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "64-host-reduced-exit-frame02.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "65-host-reduced-exit-frame03.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "66-host-reduced-exit-frame04.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "67-host-reduced-exit-frame05.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "69-host-throw-frame01.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "70-host-throw-frame02.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "71-host-throw-frame03.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "72-host-throw-frame04.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "73-host-throw-frame05.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "74-host-throw-frame06.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "75-host-throw-frame07.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "76-host-throw-frame08.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "78-host-walk-frame01.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "79-host-walk-frame02.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "80-host-walk-frame03.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "81-host-walk-frame04.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "82-host-walk-frame05.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "83-host-walk-frame06.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "84-host-walk-frame07.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "85-host-walk-frame08.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "87-host-north-held-1920.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "88-host-north-held-1280.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "89-host-north-approach-2-to-1-2-frame01.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "90-host-north-approach-2-to-1-2-frame02.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "91-host-north-approach-2-to-1-2-frame03.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "92-host-north-approach-2-to-1-2-frame04.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "93-host-north-approach-2-to-1-2-frame05.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "94-host-north-approach-2-to-1-2-frame06.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "95-host-north-approach-2-to-1-2-frame07.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "96-host-north-approach-2-to-1-2-frame08.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "97-host-north-approach-2-to-1-2-frame09.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "99-host-north-held-east-1920.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "100-host-north-held-east-1280.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "101-host-north-held-west-1920.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "102-host-north-held-west-1280.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "103-host-north-held-south-1920.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "104-host-north-held-south-1280.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "105-host-versus-cards-1920.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "106-host-versus-cards-1280.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "107-host-letterboxed.jpg",
+      "unsettled": false
+    }
+  ],
+  "roomFailures": [],
+  "screenshots": [
+    "01-host-1-cooks-1920-showcase.jpg",
+    "02-host-1-cooks-1280-showcase.jpg",
+    "03-host-8-cooks-1920-showcase.jpg",
+    "04-host-8-cooks-1280-showcase.jpg",
+    "05-host-hud-score-width.jpg",
+    "06-host-rack-column.jpg",
+    "07-host-burning-label.jpg",
+    "08-host-reduced-burning-smoke.jpg",
+    "09-host-action-idle.jpg",
+    "10-host-action-walk.jpg",
+    "11-host-action-carry-walk.jpg",
+    "12-host-action-chop.jpg",
+    "13-host-action-stir.jpg",
+    "14-host-action-wash.jpg",
+    "15-host-action-serve.jpg",
+    "16-host-action-throw.jpg",
+    "17-host-action-extinguish.jpg",
+    "18-host-action-rejection.jpg",
+    "24-strip-entrance.jpg",
+    "31-strip-serve.jpg",
+    "37-strip-done.jpg",
+    "43-strip-exit.jpg",
+    "49-strip-reduced-entrance.jpg",
+    "56-strip-reduced-serve.jpg",
+    "62-strip-reduced-done.jpg",
+    "68-strip-reduced-exit.jpg",
+    "77-strip-throw.jpg",
+    "86-strip-walk.jpg",
+    "87-host-north-held-1920.jpg",
+    "88-host-north-held-1280.jpg",
+    "98-strip-north-approach-2-to-1-2.jpg",
+    "99-host-north-held-east-1920.jpg",
+    "100-host-north-held-east-1280.jpg",
+    "101-host-north-held-west-1920.jpg",
+    "102-host-north-held-west-1280.jpg",
+    "103-host-north-held-south-1920.jpg",
+    "104-host-north-held-south-1280.jpg",
+    "105-host-versus-cards-1920.jpg",
+    "106-host-versus-cards-1280.jpg",
+    "107-host-letterboxed.jpg"
+  ],
+  "files": [
+    {
+      "file": ".uat-run",
+      "bytes": 37
+    },
+    {
+      "file": "01-host-1-cooks-1920-showcase.jpg",
+      "bytes": 360650
+    },
+    {
+      "file": "02-host-1-cooks-1280-showcase.jpg",
+      "bytes": 190021
+    },
+    {
+      "file": "03-host-8-cooks-1920-showcase.jpg",
+      "bytes": 373441
+    },
+    {
+      "file": "04-host-8-cooks-1280-showcase.jpg",
+      "bytes": 199219
+    },
+    {
+      "file": "05-host-hud-score-width.jpg",
+      "bytes": 27197
+    },
+    {
+      "file": "06-host-rack-column.jpg",
+      "bytes": 27358
+    },
+    {
+      "file": "07-host-burning-label.jpg",
+      "bytes": 372989
+    },
+    {
+      "file": "08-host-reduced-burning-smoke.jpg",
+      "bytes": 372989
+    },
+    {
+      "file": "09-host-action-idle.jpg",
+      "bytes": 370720
+    },
+    {
+      "file": "10-host-action-walk.jpg",
+      "bytes": 370558
+    },
+    {
+      "file": "100-host-north-held-east-1280.jpg",
+      "bytes": 198149
+    },
+    {
+      "file": "101-host-north-held-west-1920.jpg",
+      "bytes": 370754
+    },
+    {
+      "file": "102-host-north-held-west-1280.jpg",
+      "bytes": 198069
+    },
+    {
+      "file": "103-host-north-held-south-1920.jpg",
+      "bytes": 371197
+    },
+    {
+      "file": "104-host-north-held-south-1280.jpg",
+      "bytes": 198218
+    },
+    {
+      "file": "105-host-versus-cards-1920.jpg",
+      "bytes": 355842
+    },
+    {
+      "file": "106-host-versus-cards-1280.jpg",
+      "bytes": 191763
+    },
+    {
+      "file": "107-host-letterboxed.jpg",
+      "bytes": 168214
+    },
+    {
+      "file": "11-host-action-carry-walk.jpg",
+      "bytes": 371537
+    },
+    {
+      "file": "12-host-action-chop.jpg",
+      "bytes": 371165
+    },
+    {
+      "file": "13-host-action-stir.jpg",
+      "bytes": 371719
+    },
+    {
+      "file": "14-host-action-wash.jpg",
+      "bytes": 371785
+    },
+    {
+      "file": "15-host-action-serve.jpg",
+      "bytes": 373801
+    },
+    {
+      "file": "16-host-action-throw.jpg",
+      "bytes": 371348
+    },
+    {
+      "file": "17-host-action-extinguish.jpg",
+      "bytes": 371993
+    },
+    {
+      "file": "18-host-action-rejection.jpg",
+      "bytes": 374614
+    },
+    {
+      "file": "24-strip-entrance.jpg",
+      "bytes": 1814226
+    },
+    {
+      "file": "31-strip-serve.jpg",
+      "bytes": 2257486
+    },
+    {
+      "file": "37-strip-done.jpg",
+      "bytes": 1863125
+    },
+    {
+      "file": "43-strip-exit.jpg",
+      "bytes": 1833410
+    },
+    {
+      "file": "49-strip-reduced-entrance.jpg",
+      "bytes": 1864662
+    },
+    {
+      "file": "56-strip-reduced-serve.jpg",
+      "bytes": 2256642
+    },
+    {
+      "file": "62-strip-reduced-done.jpg",
+      "bytes": 1863278
+    },
+    {
+      "file": "68-strip-reduced-exit.jpg",
+      "bytes": 1824906
+    },
+    {
+      "file": "77-strip-throw.jpg",
+      "bytes": 2989106
+    },
+    {
+      "file": "86-strip-walk.jpg",
+      "bytes": 2986085
+    },
+    {
+      "file": "87-host-north-held-1920.jpg",
+      "bytes": 370877
+    },
+    {
+      "file": "88-host-north-held-1280.jpg",
+      "bytes": 197897
+    },
+    {
+      "file": "98-strip-north-approach-2-to-1-2.jpg",
+      "bytes": 3359515
+    },
+    {
+      "file": "99-host-north-held-east-1920.jpg",
+      "bytes": 370774
+    },
+    {
+      "file": "REPORT.md",
+      "bytes": 5653
+    },
+    {
+      "file": "north-seat-1-1280-lossless.png",
+      "bytes": 672134
+    },
+    {
+      "file": "north-seat-5-1280-lossless.png",
+      "bytes": 672164
+    },
+    {
+      "file": "run.json",
+      "bytes": 17835
+    }
+  ],
+  "totalBytes": 34915122,
+  "maxBytes": 50331648
+}

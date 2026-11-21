@@ -43,8 +43,8 @@ it('uses packed cue/progress centres and the 192 px fallback geometry (TR-030)',
   const packed=cueLayout({root:[94,126],cue:[100,26],progress:[98,60]},120);
   expect(packed.plaque.x-fallback.plaque.x).toBe(6);expect(packed.plaque.y-fallback.plaque.y).toBe(4);
   expect(packed.bar.x-fallback.bar.x).toBe(4);expect(packed.bar.y-fallback.bar.y).toBe(4);
-  for(const type of ['serving','dish-rack','return-counter','ingredient-crate','bin'])expect(hasCue(type,0)).toBe(false);
-  expect(hasCue('ingredient-crate',1)).toBe(false);
+  for(const type of ['serving','dish-rack','return-counter','ingredient-crate'])expect(hasCue(type,0)).toBe(false);
+  expect(hasCue('ingredient-crate',1)).toBe(false);expect(hasCue('bin',0)).toBe(true);
   for(const type of ['chop','sink','plating'])expect(hasCue(type,0)).toBe(true);
 });
 it('snapshots five distinct shape command streams, without drawing text (TR-031)',()=>{
@@ -201,6 +201,39 @@ it('TR-053 keeps eight crowded bot pills clear of each other and maximum-pulse c
       expect(box.width).toBe(108);expect(box.height).toBe(42);
       for(const other of boxes)expect(intersects(box,other)).toBe(false);
       boxes.push(box);
+    }
+  }
+});
+
+import { stationCuePosition } from './station-cue';
+it.each([[3,0],[3,5],[0,2],[8,2]])('TR-030 cue at column %i row %i belongs to its row and clears its label', (column,row)=>{
+  const geometry=cueLayout(),origin={x:0,y:0},world=cueLayout();
+  const x=projectX(column,9),y=projectY(row,6);
+  stationCuePosition(origin,geometry,column,row,9,6,x,y);
+  placeCue(world,geometry,origin.x,origin.y,{x:0,y:0,width:1920,height:1080});
+  const centre=world.plaque.y+world.plaque.height/2;
+  if(row>0&&row<5){expect(centre).toBeCloseTo(y+TILE*DEPTH/2);}
+  else {expect(origin).toEqual({x,y});expect(world.bar.y+world.bar.height).toBeLessThan(y);}
+  const label={x,y:y+68,width:TILE,height:34};
+  expect(intersects(world.plaque,label)).toBe(false);expect(intersects(world.bar,label)).toBe(false);
+  expect(world.plaque.x+world.plaque.width/2).toBeCloseTo(x+TILE/2+(row>0&&row<5?(column===0?TILE:column===8?-TILE:0):0));
+});
+
+it('TR-061 keeps a cook beside a top-row station clear of its plaque and bar at maximum pulse',()=>{
+  const geometry=cueLayout(),origin={x:0,y:0},world=cueLayout();
+  const column=5,columns=9,rows=6,x=projectX(column,columns),y=projectY(0,rows);
+  stationCuePosition(origin,geometry,column,0,columns,rows,x,y);
+  placeCue(world,geometry,origin.x,origin.y,{x:5,y:5,width:1910,height:1070});
+  const band=markerBand([{tile:column,type:'chop',worldCue:world}],columns);
+  const cx=world.bar.x+world.bar.width/2,cy=(world.plaque.y+world.bar.y+world.bar.height)/2;
+  // Sweep the adjacent floor tile, including its nearest legal collision boundary.
+  for(let step=120;step<=180;step++){
+    const feet=projectY(step/100,rows),mx=projectX(column+0.5,columns);
+    const my=markerPosition(feet-116.5,band);
+    const badge={x:mx-MARKER_OUTER_RADIUS,y:my-MARKER_OUTER_RADIUS,width:2*MARKER_OUTER_RADIUS,height:2*MARKER_OUTER_RADIUS};
+    for(const scale of [1,PULSE_SCALE])for(const box of [world.plaque,world.bar]){
+      const pulsed={x:cx+(box.x-cx)*scale,y:cy+(box.y-cy)*scale,width:box.width*scale,height:box.height*scale};
+      expect(intersects(badge,pulsed)).toBe(false);
     }
   }
 });
