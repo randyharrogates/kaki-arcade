@@ -244,7 +244,7 @@ export function createHost(deps: HostDependencies, changed: (input: Omit<LobbyIn
     if (!actor) return;
     if (data.control === 'console-menu') {
       const phase = roomAdapter.room.phase;
-      if (phase === 'playing' && actor.seat === roomAdapter.room.leader && data.key === 'Enter') {
+      if (phase === 'playing' && actor.seat === roomAdapter.room.leader && data.key === 'Enter' && typeof message.viewRev === 'number') {
         const control = sessionRegistrations[picker.focus]?.menuContinue;
         if (control) deps.session?.control?.(id, { ...message, data: { control, value: 'next' } });
         return;

@@ -330,7 +330,7 @@ export function createPhone(deps: PhoneDependencies, codeQuery: string | null, c
       sendHeld();
     },
     consoleSettings(action: 'open' | 'close' | 'next' | 'previous' | 'raise' | 'lower'): void {
-      if (view.connected && view.leader && view.picker?.screen === 'lobby' && (action === 'open' ? !view.settings : view.settings?.screen === 'settings')) peer?.sendPhone({ v: 1, t: 'action', rev: 0, viewRev: 0, data: { control: `console-settings-${action}` } });
+      if (view.connected && view.leader && view.picker?.screen === 'lobby' && (action === 'open' ? !view.settings : view.settings?.screen === 'settings')) peer?.sendPhone({ v: 1, t: 'action', rev: 0, viewRev: null, data: { control: `console-settings-${action}` } });
     },
     teamInput(control: string, value?: string): void {
       if (view.connected && view.teamSetup) peer?.sendPhone({ v: 1, t: 'action', rev: 0, viewRev: view.teamSetup.revision, data: { control, ...(value === undefined ? {} : { value }) } });
