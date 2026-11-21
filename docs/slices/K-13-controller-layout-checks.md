@@ -1,6 +1,6 @@
-# K-13 — controller layout checks, rounds 1–2
+# K-13 — controller layout checks, rounds 1–4
 
-Requirements: CTRL-001, CTRL-002, CTRL-003, CTRL-005.
+Requirements: CTRL-001, CTRL-002, CTRL-003, CTRL-005, CTRL-007.
 
 ## Findings and changes
 
@@ -10,7 +10,7 @@ Requirements: CTRL-001, CTRL-002, CTRL-003, CTRL-005.
 
 **Verdict: deliberate.** DESIGN §4 chooses a floating stick that appears where the thumb lands; D-116 requires the active base to be clamped inside its area. The idle decoration has no touch anchor and is transparent, not an off-screen active control.
 
-**Change:** the shell script explicitly asserts `data-held=false` and base opacity zero, then excludes only that idle base and its descendants from viewport geometry. All other shell descendants retain the viewport check. The DOM-free unit test pins the initial −39 px box and the idle/held CSS states; existing stick routing tests cover the active clamp.
+**Change:** the shell script explicitly asserts `data-held=false` and base opacity zero, then excludes only that idle base and its descendants from viewport geometry. All other shell descendants retain the viewport check. The DOM-free unit test pins the idle/held CSS states; existing stick routing tests cover the active clamp.
 
 ### K-03 — Triangle crosses the safe margin
 
@@ -30,7 +30,7 @@ Requirements: CTRL-001, CTRL-002, CTRL-003, CTRL-005.
 
 ### K-05 — largest fitting private label
 
-**Cause:** `3d770ead` introduced the fixed note ceiling under **D-175**. `b485254e` added the titled-panel hierarchy and title-size cap associated with R-02 / **D-203**. The first fixture is the text-only panel at 667 × 375: its allocation steps are **34 / 21 / 13**. The script tried a higher geometrically fitting step without considering the permitted tone ladder. These ceilings precede R-22. `f0184011` and `9feb8c63` adjust compact strip title padding and landscape option floors, not these ceilings.
+**Cause:** `3d770ead` introduced the fixed note ceiling under **D-175**. `b485254e` added the titled-panel hierarchy and title-size cap associated with R-02 / **D-203 / D-383**. The first fixture is the text-only panel at 667 × 375: its allocation steps are **34 / 21 / 13**. The script tried a higher geometrically fitting step without considering the permitted tone ladder. These ceilings precede R-22. `f0184011` and `9feb8c63` adjust compact strip title padding and landscape option floors, not these ceilings.
 
 **Verdict: deliberate.** D-175 explicitly fixes private notes at 13 px on a 21 px line. D-203 retains the titled-panel type cap; D-132's fitting rule applies within the permitted ladder. No kit typography change remains.
 
@@ -96,3 +96,23 @@ Requirements: CTRL-002, CTRL-003, CTRL-007 (motion permission presentation).
 Ran the required checks one at a time with `PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false` and `VITEST_MAX_WORKERS=2`: build typecheck, ESLint on changed TypeScript/UAT scripts, controller-kit non-DOM tests (**17 files, 189 tests**), and design lint all passed. Logs: `uat/evidence/K-13-controller-layout-checks/r3-{typecheck,eslint,vitest,design}.log`.
 
 Implementation and browser-free validation complete. No browser or git command was run; no commit, dependency, lockfile or shared tracker change. Integrator: rerun K-04 and K-05 at web 5480 / signal 5481 / UAT 5482 and inspect the prompt styling and private-strip evidence. Browser acceptance remains pending.
+
+## Round 4 — review corrections
+
+Requirements: CTRL-001, CTRL-002, CTRL-003, CTRL-005, CTRL-007.
+
+**Renderer regression (CTRL-002, D-328):** the required canvas overflowed the area while scaling around the area's centre, leaving the right edge clipped. `layoutFit` now computes a uniform scale and horizontal/vertical centring offsets; the renderer uses top-left origin and translates in area coordinates. Pure geometry tests check every placed part of `every` at 667 × 375, 844 × 390, 932 × 430 and the requested portrait orientations (with the shell's 68 px deduction). K-04 checks every rendered target against the play box with 1 px tolerance before its early return. Its ring preference now comes directly from `buttonSizes(viewport)` rather than measured faces.
+
+**Prompt evidence (CTRL-007):** K-04 schedules `every-667-motion-prompt.jpg` before clicking “Not now”. No screenshot was captured in this browser-free round; the integrator must run and inspect it.
+
+**K-05 evidence and geometry (CTRL-003):** retain every fixture at the smallest viewport, but only layout-sensitive cases at larger sizes; animation strips use four frames rather than eight. All assertions still run at every size. The harness retains its default 12 MiB cap (D-290(5)); no cap override or JPEG-quality change. Exact strip separation is 13 px for normal margins and 5 px for compact candidates (D-203 / D-370), with horizontal bounds checked for every part and horizontal separation retained for parts beside the panel. **D-383** explicitly records the titled-body 21 → 13 ladder capped by the shared title, implemented since `b485254e`; the script cites it.
+
+**Unit pins:** remove the literal idle-box arithmetic, export/use the sizing code's face span, pin exact `controlSizes` objects and text-panel heights, and copy only the necessary fixtures into the kit test folder. Kit tests no longer import the app's fixtures. The optional K-01 idle anchoring change was skipped.
+
+### Round 4 validation, Close-out and Requests
+
+Targeted geometry tests: 18 passed. Renderer tests: 40 passed. `pnpm exec tsc -b`: passed. Checks used `VITEST_MAX_WORKERS=2` and `PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false`, one at a time. No DOM tests, layout-fixtures tests, browser, UAT or git command was run. ESLint and design-lint results are recorded below.
+
+Integrator: run K-04 and K-05 on ports 5480/5481/5482 with the default evidence cap, inspect the motion prompt and scaled `every` pictures, and confirm the new K-05 evidence folder stays within 12 MiB. These browser outcomes remain unverified here. No shared trackers, contracts, dependencies or lockfile changed.
+
+Round 4 final checks: ESLint passed on all changed TypeScript and UAT scripts (`--max-warnings 0`), after correcting the dynamic-import unknown type; design lint passed (730 files). Applying the new still-selection rules to the previous K-05 JPEGs retains 38 images totalling 6,214,106 bytes, conservatively including all old animation frames. This is below 12 MiB; the next actual run remains subject to the unchanged harness cap.

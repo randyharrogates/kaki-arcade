@@ -1,9 +1,10 @@
 import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
-import { controlSizes } from './button-sizing';
+import { layoutFit } from './layout-fit';
+import { controlSizes, faceSpan } from './button-sizing';
 import { placeController } from './private-panel';
-import { layoutFixtures } from '../../../apps/web/src/layout-fixtures';
-import { privateFixtures } from '../../../apps/web/src/private-fixtures';
+import { layoutFixtures } from './test-fixtures/layout-fixtures';
+import { privateFixtures } from './test-fixtures/private-fixtures';
 
 // The 47 px header and approximately 21 px wake row leave the K-01/03/04/05
 // 667 × 375 fixture its documented 307 px play area (D-132).
@@ -11,16 +12,12 @@ it('CTRL-001 CTRL-005 K-01 idle floating decoration is transparent before its fi
   const css = readFileSync(new URL('./stick.css', import.meta.url), 'utf8');
   expect(css).toMatch(/\.ka-stick-base \{[^}]*opacity: 0/);
   expect(css).toContain(".ka-stick[data-held='true'] .ka-stick-base { opacity: 1");
-  // Unanchored 110 px base, translated -50% at the 13 px area inset.
-  // Its box crosses the viewport even though DESIGN §4 says it appears on touch.
-  expect(13 + 3 - 110 / 2).toBe(-39);
 });
 
 it.each([[667,375,307],[844,390,322],[932,430,362]])('CTRL-001 CTRL-005 K-03 faces retain a 13 px safe margin at %s × %s', (width,height,playHeight) => {
   const size = controlSizes({ width,height }, { width,height:playHeight });
-  // Original K-03 formula at its 110 px floor put Triangle above the safe margin.
-  if (width === 667) expect(playHeight-13-(110+2*((110+5)/Math.SQRT2+13))).toBeLessThan(13);
-  const span = size.face + 2*(size.face+13)/Math.SQRT2;
+  expect(size).toEqual(width === 667 ? { face:89,inPlayWidth:89,inPlayHeight:68,minimum:55 } : width === 844 ? { face:110,inPlayWidth:89,inPlayHeight:68,minimum:55 } : { face:120,inPlayWidth:97,inPlayHeight:74,minimum:60 });
+  const span = faceSpan(size.face);
   expect(playHeight-13-span).toBeGreaterThanOrEqual(13);
   expect(size.face).toBeGreaterThanOrEqual(width < 844 ? 89 : 110);
   // Adjacent circles have exactly the token gap, rather than 5 + 13√2.
@@ -67,14 +64,22 @@ it('CTRL-003 K-05 reproduces the text panel boxes independently of browser font 
   expect(placed.metrics?.steps).toEqual([34,21,13]);
   // D-203 retains the titled-panel cap; D-175 fixes notes at 13. The UAT
   // assertion must measure the largest fitting step within those permitted ladders.
-  expect(placed.metrics?.heights).toHaveLength(3);
+  expect(placed.metrics?.heights).toEqual([106.66666666666666,79.66666666666666,68.66666666666666]);
 });
 
-it.each([[667,375,307],[844,390,322],[932,430,362]])('CTRL-002 every keeps placement floors and explicitly fails fit at %s × %s', (width,height,playHeight) => {
+it.each([[667,375,307],[844,390,322],[932,430,362],[375,667,599],[390,844,776],[430,932,864]])('CTRL-002 every keeps placement floors and explicitly fails fit at %s × %s', (width,height,playHeight) => {
   const layout = layoutFixtures.every;
   if (!layout) throw new Error('Missing every fixture');
   const placed = placeController(layout,null,{width,height:playHeight},false,{}, {width,height},21);
   expect(placed.fits).toBe(false);
+  const area = { width,height:playHeight };
+  const fit = layoutFit(area,placed.required);
+  for (const part of placed.parts) {
+    expect(fit.left+part.left*fit.scale).toBeGreaterThanOrEqual(-0.01);
+    expect(fit.top+part.top*fit.scale).toBeGreaterThanOrEqual(-0.01);
+    expect(fit.left+(part.left+part.width)*fit.scale).toBeLessThanOrEqual(area.width+0.01);
+    expect(fit.top+(part.top+part.height)*fit.scale).toBeLessThanOrEqual(area.height+0.01);
+  }
   const stick = placed.parts.find(p => p.control.kind === 'stick');
   expect(stick?.width).toBeGreaterThanOrEqual(178);
   expect(stick?.height).toBeGreaterThanOrEqual(178);
@@ -87,5 +92,5 @@ it.each([[667,375,307],[667,443,375],[844,390,322],[932,430,362]])('CTRL-003 D-2
   expect(placed.fits).toBe(true);
   if (!placed.panel) throw new Error('Missing private strip');
   expect(placed.parts.map(p => p.control.id)).toEqual(['answers']);
-  for (const part of placed.parts) expect(part.top-placed.panel.top-placed.panel.height).toBeGreaterThanOrEqual(5);
+  for (const part of placed.parts) expect(part.top-placed.panel.top-placed.panel.height).toBeCloseTo(placed.margin === 13 ? 13 : 5);
 });

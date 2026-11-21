@@ -1,0 +1,613 @@
+{
+  "slice": "K-01-controller-shell",
+  "status": "completed-awaiting-visual-review",
+  "engines": {
+    "host": {
+      "engine": "chromium",
+      "version": "156.0.8078.4"
+    },
+    "phone": {
+      "engine": "chromium (legacy iPhone emulation)",
+      "version": "156.0.8078.4"
+    }
+  },
+  "command": "node tools/uat/run.mjs -- K-01-controller-shell --phones 1 --out k13-r1",
+  "commit": "3b677ad094c6ed589995b382db7da0a9d2d3992e",
+  "viewports": [
+    "844×390",
+    "667×375",
+    "568×320",
+    "390×844",
+    "320×568"
+  ],
+  "steps": [
+    {
+      "name": "844x390-seat1-connected",
+      "ms": 1176.8293749999993,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "844x390-seat1-reconnecting",
+      "ms": 243.92649999999958,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "844x390-seat1-lost",
+      "ms": 227.53129200000058,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "844x390-seat8-connected",
+      "ms": 244.39108399999986,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "844x390-seat8-reconnecting",
+      "ms": 207.00145900000007,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "844x390-seat8-lost",
+      "ms": 198.04050000000007,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "667x375-seat1-connected",
+      "ms": 200.67383299999983,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "667x375-seat1-reconnecting",
+      "ms": 182.70424999999977,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "667x375-seat1-lost",
+      "ms": 198.20449999999983,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "667x375-seat8-connected",
+      "ms": 184.2560420000009,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "667x375-seat8-reconnecting",
+      "ms": 184.9255839999987,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "667x375-seat8-lost",
+      "ms": 202.92954099999952,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "568x320-seat1-connected",
+      "ms": 194.61133300000074,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "568x320-seat1-reconnecting",
+      "ms": 193.3741659999996,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "568x320-seat1-lost",
+      "ms": 207.90420799999993,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "568x320-seat8-connected",
+      "ms": 180.17479099999946,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "568x320-seat8-reconnecting",
+      "ms": 208.7295410000006,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "568x320-seat8-lost",
+      "ms": 175.74249999999847,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "390x844-seat1-connected",
+      "ms": 556.8863340000007,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "390x844-seat1-reconnecting",
+      "ms": 570.7438750000001,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "390x844-seat1-lost",
+      "ms": 609.3708330000009,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "390x844-seat8-connected",
+      "ms": 608.2154589999991,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "390x844-seat8-reconnecting",
+      "ms": 590.5267499999991,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "390x844-seat8-lost",
+      "ms": 582.1372089999986,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "320x568-seat1-connected",
+      "ms": 566.7440839999999,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "320x568-seat1-reconnecting",
+      "ms": 563.9860829999998,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "320x568-seat1-lost",
+      "ms": 559.4259579999998,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "320x568-seat8-connected",
+      "ms": 541.7925830000004,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "320x568-seat8-reconnecting",
+      "ms": 563.0999579999989,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "320x568-seat8-lost",
+      "ms": 564.8986249999998,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Overlap detector rejects deliberately restored overflowing layout",
+      "ms": 562.4473750000034,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Real wake helper resolves, hides/releases, and re-requests on return",
+      "ms": 564.6604160000024,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Mounted page lock and unmount cleanup",
+      "ms": 111.8896249999998,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Link crossfade and portrait turn frame strips",
+      "ms": 5357.1241249999985,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Reduced motion retains live link state and final portrait turn",
+      "ms": 178.17762500000026,
+      "status": "completed",
+      "notes": {}
+    }
+  ],
+  "joins": [],
+  "errors": [],
+  "shotStates": [
+    {
+      "file": "01-phone1-844x390-seat1-connected.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "02-phone1-844x390-seat1-reconnecting.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "03-phone1-844x390-seat1-lost.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "04-phone1-844x390-seat8-connected.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "05-phone1-844x390-seat8-reconnecting.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "06-phone1-844x390-seat8-lost.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "07-phone1-667x375-seat1-connected.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "08-phone1-667x375-seat1-reconnecting.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "09-phone1-667x375-seat1-lost.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "10-phone1-667x375-seat8-connected.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "11-phone1-667x375-seat8-reconnecting.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "12-phone1-667x375-seat8-lost.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "13-phone1-568x320-seat1-connected.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "14-phone1-568x320-seat1-reconnecting.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "15-phone1-568x320-seat1-lost.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "16-phone1-568x320-seat8-connected.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "17-phone1-568x320-seat8-reconnecting.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "18-phone1-568x320-seat8-lost.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "19-phone1-390x844-seat1-connected.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "20-phone1-390x844-seat1-reconnecting.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "21-phone1-390x844-seat1-lost.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "22-phone1-390x844-seat8-connected.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "23-phone1-390x844-seat8-reconnecting.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "24-phone1-390x844-seat8-lost.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "25-phone1-320x568-seat1-connected.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "26-phone1-320x568-seat1-reconnecting.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "27-phone1-320x568-seat1-lost.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "28-phone1-320x568-seat8-connected.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "29-phone1-320x568-seat8-reconnecting.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "30-phone1-320x568-seat8-lost.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "31-phone1-long-name-clipped.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "32-phone1-wake-reacquired.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "33-phone1-link-crossfade-frame01.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "34-phone1-link-crossfade-frame02.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "35-phone1-link-crossfade-frame03.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "36-phone1-link-crossfade-frame04.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "37-phone1-link-crossfade-frame05.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "38-phone1-link-crossfade-frame06.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "40-phone1-portrait-turn-frame01.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "41-phone1-portrait-turn-frame02.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "42-phone1-portrait-turn-frame03.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "43-phone1-portrait-turn-frame04.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "44-phone1-portrait-turn-frame05.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "45-phone1-portrait-turn-frame06.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "47-phone1-portrait-reduced-held.jpg",
+      "unsettled": false
+    }
+  ],
+  "roomFailures": [],
+  "screenshots": [
+    "01-phone1-844x390-seat1-connected.jpg",
+    "02-phone1-844x390-seat1-reconnecting.jpg",
+    "03-phone1-844x390-seat1-lost.jpg",
+    "04-phone1-844x390-seat8-connected.jpg",
+    "05-phone1-844x390-seat8-reconnecting.jpg",
+    "06-phone1-844x390-seat8-lost.jpg",
+    "07-phone1-667x375-seat1-connected.jpg",
+    "08-phone1-667x375-seat1-reconnecting.jpg",
+    "09-phone1-667x375-seat1-lost.jpg",
+    "10-phone1-667x375-seat8-connected.jpg",
+    "11-phone1-667x375-seat8-reconnecting.jpg",
+    "12-phone1-667x375-seat8-lost.jpg",
+    "13-phone1-568x320-seat1-connected.jpg",
+    "14-phone1-568x320-seat1-reconnecting.jpg",
+    "15-phone1-568x320-seat1-lost.jpg",
+    "16-phone1-568x320-seat8-connected.jpg",
+    "17-phone1-568x320-seat8-reconnecting.jpg",
+    "18-phone1-568x320-seat8-lost.jpg",
+    "19-phone1-390x844-seat1-connected.jpg",
+    "20-phone1-390x844-seat1-reconnecting.jpg",
+    "21-phone1-390x844-seat1-lost.jpg",
+    "22-phone1-390x844-seat8-connected.jpg",
+    "23-phone1-390x844-seat8-reconnecting.jpg",
+    "24-phone1-390x844-seat8-lost.jpg",
+    "25-phone1-320x568-seat1-connected.jpg",
+    "26-phone1-320x568-seat1-reconnecting.jpg",
+    "27-phone1-320x568-seat1-lost.jpg",
+    "28-phone1-320x568-seat8-connected.jpg",
+    "29-phone1-320x568-seat8-reconnecting.jpg",
+    "30-phone1-320x568-seat8-lost.jpg",
+    "31-phone1-long-name-clipped.jpg",
+    "32-phone1-wake-reacquired.jpg",
+    "39-strip-link-crossfade.jpg",
+    "46-strip-portrait-turn.jpg",
+    "47-phone1-portrait-reduced-held.jpg"
+  ],
+  "files": [
+    {
+      "file": ".uat-run",
+      "bytes": 37
+    },
+    {
+      "file": "01-phone1-844x390-seat1-connected.jpg",
+      "bytes": 115357
+    },
+    {
+      "file": "02-phone1-844x390-seat1-reconnecting.jpg",
+      "bytes": 116716
+    },
+    {
+      "file": "03-phone1-844x390-seat1-lost.jpg",
+      "bytes": 112991
+    },
+    {
+      "file": "04-phone1-844x390-seat8-connected.jpg",
+      "bytes": 115771
+    },
+    {
+      "file": "05-phone1-844x390-seat8-reconnecting.jpg",
+      "bytes": 117034
+    },
+    {
+      "file": "06-phone1-844x390-seat8-lost.jpg",
+      "bytes": 113336
+    },
+    {
+      "file": "07-phone1-667x375-seat1-connected.jpg",
+      "bytes": 95403
+    },
+    {
+      "file": "08-phone1-667x375-seat1-reconnecting.jpg",
+      "bytes": 96567
+    },
+    {
+      "file": "09-phone1-667x375-seat1-lost.jpg",
+      "bytes": 92917
+    },
+    {
+      "file": "10-phone1-667x375-seat8-connected.jpg",
+      "bytes": 95706
+    },
+    {
+      "file": "11-phone1-667x375-seat8-reconnecting.jpg",
+      "bytes": 96908
+    },
+    {
+      "file": "12-phone1-667x375-seat8-lost.jpg",
+      "bytes": 93189
+    },
+    {
+      "file": "13-phone1-568x320-seat1-connected.jpg",
+      "bytes": 81056
+    },
+    {
+      "file": "14-phone1-568x320-seat1-reconnecting.jpg",
+      "bytes": 82014
+    },
+    {
+      "file": "15-phone1-568x320-seat1-lost.jpg",
+      "bytes": 78365
+    },
+    {
+      "file": "16-phone1-568x320-seat8-connected.jpg",
+      "bytes": 81391
+    },
+    {
+      "file": "17-phone1-568x320-seat8-reconnecting.jpg",
+      "bytes": 82387
+    },
+    {
+      "file": "18-phone1-568x320-seat8-lost.jpg",
+      "bytes": 78790
+    },
+    {
+      "file": "19-phone1-390x844-seat1-connected.jpg",
+      "bytes": 98579
+    },
+    {
+      "file": "20-phone1-390x844-seat1-reconnecting.jpg",
+      "bytes": 99790
+    },
+    {
+      "file": "21-phone1-390x844-seat1-lost.jpg",
+      "bytes": 95838
+    },
+    {
+      "file": "22-phone1-390x844-seat8-connected.jpg",
+      "bytes": 98895
+    },
+    {
+      "file": "23-phone1-390x844-seat8-reconnecting.jpg",
+      "bytes": 100237
+    },
+    {
+      "file": "24-phone1-390x844-seat8-lost.jpg",
+      "bytes": 96179
+    },
+    {
+      "file": "25-phone1-320x568-seat1-connected.jpg",
+      "bytes": 69757
+    },
+    {
+      "file": "26-phone1-320x568-seat1-reconnecting.jpg",
+      "bytes": 70739
+    },
+    {
+      "file": "27-phone1-320x568-seat1-lost.jpg",
+      "bytes": 67135
+    },
+    {
+      "file": "28-phone1-320x568-seat8-connected.jpg",
+      "bytes": 70090
+    },
+    {
+      "file": "29-phone1-320x568-seat8-reconnecting.jpg",
+      "bytes": 71078
+    },
+    {
+      "file": "30-phone1-320x568-seat8-lost.jpg",
+      "bytes": 67478
+    },
+    {
+      "file": "31-phone1-long-name-clipped.jpg",
+      "bytes": 66645
+    },
+    {
+      "file": "32-phone1-wake-reacquired.jpg",
+      "bytes": 60238
+    },
+    {
+      "file": "39-strip-link-crossfade.jpg",
+      "bytes": 435395
+    },
+    {
+      "file": "46-strip-portrait-turn.jpg",
+      "bytes": 390050
+    },
+    {
+      "file": "47-phone1-portrait-reduced-held.jpg",
+      "bytes": 61220
+    },
+    {
+      "file": "REPORT.md",
+      "bytes": 5687
+    },
+    {
+      "file": "run.json",
+      "bytes": 14392
+    }
+  ],
+  "totalBytes": 3785357,
+  "maxBytes": 12582912
+}

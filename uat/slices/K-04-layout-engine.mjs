@@ -20,7 +20,10 @@ export default async function layoutEngine(h) {
       await open(name);
       // K-06 hides controls during permission: measure them only after declining.
       const decline = page.getByRole('button', { name:'Not now',exact:true });
-      if (await decline.isVisible()) await decline.click();
+      if (await decline.isVisible()) {
+        if (name === 'every' && width === 667) await h.shot('every-667-motion-prompt',page);
+        await decline.click();
+      }
       const geometry = await page.locator('.ka-layout-engine').evaluate(engine => {
         const play = engine.closest('.ka-controller-play');
         if (!play) throw new Error('Missing play area');
@@ -54,7 +57,9 @@ export default async function layoutEngine(h) {
       // 'every' is a stress fixture that lists every kind at once; no phone can hold it at the floors,
       // so placement reports false while D-328/D-329 scales its preserved floors.
       const fits = await page.locator('.ka-layout-engine').getAttribute('data-fits');
-      if (name === 'every') { assert.equal(fits,'false','every: reported as not fitting'); await h.shot(`every-${String(width)}`,page); return; }
+      if (name === 'every') {
+        for (const target of geometry.targets) assert.ok(target.left >= -1 && target.top >= -1 && target.right <= geometry.width+1 && target.bottom <= geometry.height+1,`every: ${target.id} inside play box`);
+        assert.equal(fits,'false','every: reported as not fitting'); await h.shot(`every-${String(width)}`,page); return; }
       const diamond = ['stick-faces','shoulders','disabled-faces'].includes(name);
       const cannotFit = diamond && geometry.height < faceFloor*(1+2*95/110)+16;
       if (cannotFit) { assert.equal(fits,'false','square diamond retains its floor on an insufficient canvas'); await h.shot(`${name}-${String(width)}`,page); return; }
@@ -70,7 +75,12 @@ export default async function layoutEngine(h) {
       const ringSpan = (size, ringGap) => size + 2*(size+ringGap)/Math.SQRT2;
       const ringMargin = [13,8,5].find(m => Math.ceil(ringSpan(ringFloor,13)) <= Math.floor(Math.min(geometry.height-2*m,geometry.width-3*m-ringFloor))) ?? 5;
       const ringAvailable = Math.floor(Math.min(geometry.height-2*ringMargin,geometry.width-3*ringMargin-ringFloor));
-      const ringPreferred = Math.max(ringFloor,...geometry.targets.filter(t => t.face).map(t => t.width));
+      const ringPreferred = await page.evaluate(async ({ width,height,path }) => {
+        /** @type {unknown} */
+        const loaded = await import(path);
+        const kit = /** @type {{buttonSizes:(viewport:{width:number;height:number}) => {face:number}}} */ (loaded);
+        return kit.buttonSizes({ width,height }).face;
+      },{ width,height,path:`/@fs${join(process.cwd(),'packages/ui/src/buttons.ts')}` });
       const ringGap = [34,21,13].find(g => ringSpan(ringPreferred,g) <= ringAvailable) ?? 13;
       const expectedMargin = ring ? ringMargin : (diamond && geometry.height < faceFloor*(1+2*95/110)+26) || (['picker','peek-pick'].includes(name) && geometry.height < 322) ? 8 : 13;
       const expectedGap = ring ? ringGap : ['picker','peek-pick'].includes(name) && geometry.height < 312 ? 5 : expectedMargin;
