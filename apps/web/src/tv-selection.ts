@@ -24,6 +24,17 @@ export function markerFocusDestination(players: readonly { id: string; seat: num
   return focused;
 }
 export interface SettingsFocus { row: number; option: number | null }
+/** PLAT-020/025: preserve the item when rows change; removed items fall back to Teams or Start. */
+export function reconcileSettingsFocus(focus: SettingsFocus, before: readonly FieldView[], beforeTeams: boolean,
+  after: readonly FieldView[], afterTeams: boolean): SettingsFocus {
+  const rows = (fields: readonly FieldView[], teams: boolean) => [
+    ...fields.map(field => `field:${field.id}`), ...(teams ? ['teams'] : []), 'start', 'back',
+  ];
+  const previous = rows(before, beforeTeams), next = rows(after, afterTeams);
+  if (previous.length === next.length && previous.every((id, index) => id === next[index])) return focus;
+  const row = next.indexOf(previous[focus.row] ?? '');
+  return { row: row < 0 ? after.length : row, option: null };
+}
 /** PLAT-020: reading-order focus; multi choices stay inside their row. */
 export function settingsKey(focus: SettingsFocus, fields: readonly FieldView[], teams: boolean, key: string): {
   focus: SettingsFocus; change?: { id: string; value: unknown }; action?: 'start' | 'back' | 'teams-toggle';

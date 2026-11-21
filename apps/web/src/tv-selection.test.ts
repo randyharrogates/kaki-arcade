@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { markerDestination, markerFocusDestination, settingsKey } from './tv-selection';
+import { markerDestination, markerFocusDestination, reconcileSettingsFocus, settingsKey } from './tv-selection';
 import type { FieldView } from './game-setup';
 const fields: FieldView[] = [
   { id: 'time', label: 'Time per question', help: null, kind: 'choice', options: [15, 20, 30].map(value => ({ value, label: `${String(value)} s`, chosen: value === 20, reason: null })) },
@@ -42,4 +42,12 @@ it('PLAT-025 D-pad follows columns and rows and reaches Start below the last row
   expect(markerFocusDestination(players, 'b', 'ArrowDown')).toBe('d');
   expect(markerFocusDestination(players, 'd', 'ArrowLeft')).toBe('c');
   expect(markerFocusDestination(players, 'c', 'ArrowDown')).toBeNull();
+});
+
+it('PLAT-020/025 reconciles reordered and removed fields and Teams rows, closing options', () => {
+  expect(reconcileSettingsFocus({row:1,option:1}, fields, true, [...fields].reverse(), true)).toEqual({row:0,option:null});
+  expect(reconcileSettingsFocus({row:1,option:1}, fields, true, [], true)).toEqual({row:0,option:null});
+  expect(reconcileSettingsFocus({row:2,option:null}, fields, true, fields, false)).toEqual({row:2,option:null});
+  expect(reconcileSettingsFocus({row:3,option:null}, fields, true, fields, false)).toEqual({row:2,option:null});
+  expect(reconcileSettingsFocus({row:1,option:1}, fields, true, fields, true)).toEqual({row:1,option:1});
 });

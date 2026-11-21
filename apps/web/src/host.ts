@@ -1,4 +1,4 @@
-import { markerDestination, markerFocusDestination, settingsKey } from './tv-selection';
+import { markerDestination, markerFocusDestination, reconcileSettingsFocus, settingsKey } from './tv-selection';
 import type { AppSessionEvent } from './session-adapter';
 import { rotateMusic } from '@kaki/platform';
 import type { PhoneSettings } from './phone-settings';
@@ -83,12 +83,15 @@ export function createHost(deps: HostDependencies, changed: (input: Omit<LobbyIn
   let leaderTeamsChoice = false;
   function updateSettingsView(): void {
     if (!teamSetup) return;
+    const previous = teamSetup;
     const setup = preparedSetups.get(picker.focus);
     const game = gameMetas.find(g => g.id === picker.focus);
     const forced = !!game && teamsRequired(roomAdapter ? playingRoom(roomAdapter.room).players.length : 0, game);
     teamSetup = { ...teamSetup, teamsOffered: game?.teams === 'optional', teamsLocked: forced, enabled: forced || leaderTeamsChoice || game?.teams === 'required',
       teamsReason: forced ? `Teams are on for ${String(game.teamsFromPlayers)} or more players` : (roomAdapter ? playingRoom(roomAdapter.room).players.length : 0) < 2 ? 'Teams need 2 players' : null,
       settings: setupLoading ? { loading: true, problem: null, fields: [] } : setupProblem ? { loading: false, problem: setupProblem, fields: [] } : setup?.schema.fields.length ? settingsView(setup.schema, chosenSettings.get(picker.focus) ?? {}) : null };
+    if (previous.focus) teamSetup = { ...teamSetup, focus: reconcileSettingsFocus(previous.focus,
+      previous.settings?.fields ?? [], previous.teamsOffered, teamSetup.settings?.fields ?? [], teamSetup.teamsOffered) };
   }
   function openSetup(enabled = gameMetas.find(g => g.id === picker.focus)?.teams === 'required', rebuild = true): void {
     leaderTeamsChoice = enabled;
@@ -97,7 +100,7 @@ export function createHost(deps: HostDependencies, changed: (input: Omit<LobbyIn
     deps.clock.cancel(refusalTimer);
     const gameId = picker.focus;
     const offered = gameMetas.find(g => g.id === gameId)?.teams === 'optional';
-    teamSetup = { ...(teamSetup?.screen === 'choice' && teamSetup.focus ? { focus: teamSetup.focus, direct: Boolean(teamSetup.direct) } : { focus: { row: 0, option: null } }), kind: 'team-setup', revision: ++teamRevision, screen: 'choice', enabled, teamsOffered: offered, teamsReason: null, settings: null, players: [], error: null };
+    teamSetup = { ...(teamSetup?.screen === 'choice' && teamSetup.focus ? { focus: { ...teamSetup.focus, option: null }, direct: Boolean(teamSetup.direct) } : { focus: { row: 0, option: null } }), kind: 'team-setup', revision: ++teamRevision, screen: 'choice', enabled, teamsOffered: teamSetup?.teamsOffered ?? offered, teamsReason: null, settings: teamSetup?.settings ?? null, players: [], error: null };
     const generation = ++setupGeneration;
     const cached = preparedSetups.get(gameId);
     setupLoading = deps.session?.setup !== undefined && (rebuild || cached?.context.teams !== enabled); setupProblem = null;

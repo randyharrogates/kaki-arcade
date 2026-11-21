@@ -268,6 +268,7 @@ it('CTRL-002 existing game layout families retain fit at both phone sizes', asyn
 it('PLAT-020 D-359 TV settings refuse non-leaders and invalid Start, retaining multi focus', async () => {
   const f = await hostFixture(); await f.finish();
   const key = (key: string, who = 'one') => f.cb?.control(who, { v: 1, t: 'action', rev: 0, viewRev: f.host.teamSetup?.revision, data: { control: 'console-menu', key } });
+  fields.forEach(() => key('ArrowUp'));
   expect(f.host.teamSetup?.focus).toEqual({ row: 0, option: null });
   const revision = f.host.teamSetup?.revision;
   key('ArrowDown', 'two'); key('ArrowRight', 'two'); key('Enter', 'two');
@@ -282,4 +283,34 @@ it('PLAT-020 D-359 TV settings refuse non-leaders and invalid Start, retaining m
   for (let i = 0; i < 3; i++) key('ArrowDown');
   key('Enter'); expect(f.session.start).not.toHaveBeenCalled();
   f.clock.advance(150); key('Escape'); expect(f.host.picker.screen).toBe('picker'); f.host.stop();
+});
+
+it.each(['start', 'back'] as const)('PLAT-020/025/006 keeps %s focused when four settings finish loading', async action => {
+  const f = await hostFixture(2);
+  const key = (key: string) => f.cb?.control('one', { v: 1, t: 'action', rev: 0, viewRev: f.host.teamSetup?.revision, data: { control: 'console-menu', key } });
+  key('ArrowDown');
+  if (action === 'back') key('ArrowDown');
+  expect(f.host.teamSetup?.focus).toEqual({row: action === 'start' ? 1 : 2, option:null});
+  if (action === 'start') {
+    key('Enter');
+    expect(f.session.start).not.toHaveBeenCalled();
+    expect(f.host.picker.screen).toBe('start');
+  }
+  await f.finish();
+  expect(f.host.teamSetup?.focus).toEqual({row: fields.length + (action === 'start' ? 1 : 2), option:null});
+  f.clock.advance(150); key('Enter');
+  if (action === 'start') expect(f.session.start).toHaveBeenCalledTimes(1);
+  else { expect(f.host.picker.screen).toBe('picker'); expect(f.session.start).not.toHaveBeenCalled(); }
+  f.host.stop();
+});
+it('PLAT-020/025 safely leaves an open field when a later Teams revision replaces the schema', async () => {
+  const f = await hostFixture(2); await f.finish();
+  const key = (key: string) => f.cb?.control('one', {v:1,t:'action',rev:0,viewRev:f.host.teamSetup?.revision,data:{control:'console-menu',key}});
+  for (let i = 0; i < 3; i++) key('ArrowUp');
+  key('Enter'); expect(f.host.teamSetup?.focus).toEqual({row:1,option:0});
+  f.host.teamInput('one','teams-toggle');
+  expect(f.host.teamSetup?.focus).toEqual({row:0,option:null});
+  await f.finish({fields: [fields[2]]} as SettingsSchema<object>);
+  expect(f.host.teamSetup?.focus).toEqual({row:1,option:null});
+  f.host.stop();
 });
