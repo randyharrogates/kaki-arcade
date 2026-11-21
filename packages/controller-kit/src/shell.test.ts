@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { describe, it, expect, vi } from 'vitest';
 import type { VNode } from 'preact';
 import { ControllerShell } from './shell';
@@ -132,4 +133,17 @@ it('TR-064 TR-061 CTRL-008 portrait access requires an explicit selection remote
   expect(gameplay.props).toHaveProperty('data-selection-remote', undefined);
   const remote = ControllerShell({ seat: 1, name: 'Cook', heading: 'Circle to take', link: 'connected', selectionRemote: true });
   expect(remote.props).toHaveProperty('data-selection-remote', 'true');
+});
+
+it('PLAT-023 selection heading layout rules cannot affect menu or gameplay headings', () => {
+  const css = readFileSync(new URL('./shell.css', import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+  const rules = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter(rule => rule[1]?.includes('.ka-controller-heading'));
+  expect(rules).toHaveLength(3);
+  for (const rule of rules) {
+    for (const selector of (rule[1] ?? '').trim().split(',')) {
+      expect(selector.trim()).toMatch(/^\.ka-controller-shell\[data-selection-remote='true'\] /);
+    }
+  }
+  expect(rules.map(rule => rule[2]).join(' ')).toContain('display:contents');
+  expect(rules.map(rule => rule[2]).join(' ')).toContain('grid-row:2');
 });

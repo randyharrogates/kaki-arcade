@@ -1,3 +1,4 @@
+import { contentSelectors } from '../../../games/tabao-rush/host/content-bounds';
 import { expect, it } from 'vitest';
 import { chromium } from 'playwright';
 import { build } from 'vite';
@@ -12,7 +13,7 @@ it('PLAT-034 provider equals the legacy selector measurement at both TV sizes an
   const browser = await chromium.launch({ headless: true });
   try {
     const page = await browser.newPage();
-    await page.setContent('<div class="mount"><div class="tr-tutorial"><div class="tr-tutorial-rail">Rail</div><div class="tr-tutorial-ring">Ring</div></div><div class="tr-cook-picker"><h1>Choose</h1><div class="tr-cook-card">Cook</div></div><div hidden><div class="tr-cook-card">Hidden</div></div></div><div class="tr-cook-picker"><h1>Outside root</h1><div class="tr-cook-card">Outside cook</div></div>');
+    await page.setContent('<div class="mount"><div class="tr-tutorial"><div class="tr-tutorial-rail">Rail</div><div class="tr-tutorial-ring">Ring</div></div><div class="tr-cook-picker"><header><h1>Choose</h1><span class="tr-cook-hint">Controls</span></header><div class="tr-cook-card">Cook</div><div class="tr-cook-rail">Seats</div><div class="tr-cook-team">Team size</div></div><div hidden><div class="tr-cook-card">Hidden</div></div></div><div class="tr-cook-picker"><h1>Outside root</h1><div class="tr-cook-card">Outside cook</div></div>');
     await page.addScriptTag({ content: chunk.code });
     for (const [width, height] of [[1920, 1080], [1280, 720], [1600, 1200]] as const) {
       await page.setViewportSize({ width, height });
@@ -34,7 +35,7 @@ it('PLAT-034 provider equals the legacy selector measurement at both TV sizes an
           const old = root.querySelector('.tr-cook-picker:not([hidden])') ? legacy : [...legacy, ...raster];
           const wok = Reflect.get(api, 'wokContentBounds') as (root: ParentNode, width: number, height: number, readRaster: () => { x: number; y: number; width: number; height: number }[]) => unknown;
           return { legacy: old, provider: wok(root, innerWidth, innerHeight, () => raster) };
-        }, { selectors: '.tr-tutorial:not([hidden]) .tr-tutorial-rail, .tr-tutorial:not([hidden]) .tr-tutorial-ring, .tr-cook-picker:not([hidden]) h1, .tr-cook-picker:not([hidden]) .tr-cook-card', hidden, tutorialHidden });
+        }, { selectors: contentSelectors, hidden, tutorialHidden });
         expect(measured.provider).toEqual(measured.legacy);
       }
     }

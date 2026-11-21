@@ -56,6 +56,12 @@ it('TR-064 TR-061 D-355 option A fits TV safe margins with eight cursors, rail a
           const b=node.getBoundingClientRect(),scale=innerWidth/1920;
           return b.left>=55*scale-0.01 && b.top>=55*scale-0.01 && b.right<=innerWidth-55*scale+0.01 && b.bottom<=innerHeight-55*scale+0.01;
         }))).toBe(true);
+        // PLAT-034 full room-code footprint must stay clear of every visible picker part.
+        expect(await page.locator('.tr-cook-picker header, .tr-cook-card, .tr-cook-rail, .tr-cook-team').evaluateAll(nodes=>nodes.every(node=>{
+          const b=node.getBoundingClientRect(),s=innerWidth/1920;
+          const chip={left:1399*s,right:1865*s,top:55*s,bottom:199*s};
+          return b.right<=chip.left || b.left>=chip.right || b.bottom<=chip.top || b.top>=chip.bottom;
+        }))).toBe(true);
         expect(await page.getByText('Randy · Cap · ✓ Ready',{exact:true}).count()).toBe(1);
         expect(await page.getByText('Player 4 · choosing',{exact:true}).count()).toBe(1);
         expect(await page.locator('.tr-cook-team').textContent()).toBe('Leader: ↓ for Team size · 8 cooks');
@@ -63,7 +69,7 @@ it('TR-064 TR-061 D-355 option A fits TV safe margins with eight cursors, rail a
         expect(await page.locator('.tr-cook-owner:not([hidden])').count()).toBe(3);
         expect(await page.locator('.tr-cook-art').evaluateAll(nodes=>nodes.every(node=>{
           const card=node.parentElement;
-          return card !== null && node.getBoundingClientRect().height >= (innerWidth === 1920 ? 241 : 163);
+          return card !== null && node.getBoundingClientRect().height >= (innerWidth === 1920 ? 233 : 155);
         }))).toBe(true);
         for (const count of [1,4,8]) {
           await page.evaluate(count=>{ (Reflect.get(window,'renderTV') as (count:number)=>void)(count); },count);
@@ -78,12 +84,12 @@ it('TR-064 TR-061 D-355 option A fits TV safe margins with eight cursors, rail a
           const portrait = await page.locator('.tr-cook-art').first().boundingBox();
           const card = await page.locator('.tr-cook-card').first().boundingBox();
           if (!portrait || !card) throw Error('Missing portrait or card box');
-          expect(portrait.height).toBeGreaterThanOrEqual(width === 1920 ? 241 : 163);
+          expect(portrait.height).toBeGreaterThanOrEqual(width === 1920 ? 233 : 155);
           expect(Math.max(...boxes.map(box=>box.y)) - Math.min(...boxes.map(box=>box.y))).toBeLessThanOrEqual(0.1);
           for (const [i,a] of boxes.entries()) {
-            expect(Math.abs((a.w) - (34 * width / 1920))).toBeLessThanOrEqual(0.1);
+            expect(a.w).toBeCloseTo(34 * width / 1920, 1);
             const previous = boxes[i-1];
-            if (previous) expect(Math.abs((a.x - (previous.x + previous.w)) - (13 * width / 1920))).toBeLessThanOrEqual(0.1);
+            if (previous) expect(a.x - (previous.x + previous.w)).toBeCloseTo(13 * width / 1920, 1);
             expect(a.x+a.w<=portrait.x || portrait.x+portrait.width<=a.x || a.y+a.h<=portrait.y || portrait.y+portrait.height<=a.y).toBe(true);
             expect(a.x-a.outline>=card.x && a.y-a.outline>=card.y && a.x+a.w+a.outline<=card.x+card.width && a.y+a.h+a.outline<=card.y+card.height).toBe(true);
             for (const b of boxes.slice(i+1)) expect(a.x+a.w<=b.x || b.x+b.w<=a.x || a.y+a.h<=b.y || b.y+b.h<=a.y).toBe(true);

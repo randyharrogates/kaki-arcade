@@ -277,3 +277,27 @@ Integrator: run the rewritten startup DOM test and picker DOM assertions in batc
 inspect chip placement/compact fallback at 1920 and 1280, portrait size and header name.
 Complete the outstanding screenshot/performance evidence from review 2 S-f. Visual and
 performance acceptance remain pending.
+
+## Round 6 — review 3 fixes
+
+TR-064, TR-061, PLAT-034, PLAT-023; D-355. Corrected the bounds DOM fixture and
+scoped all three heading layout rules to selection remotes, with a CSS-reading unit
+regression. Moved the hint below the title on the left and reserved a 144 px top row
+for the full room-code chip. Grid gaps/padding return portrait space; cursor transforms
+match the new gap. Bounds measure title/hint independently. Added full non-fallback
+corner tests at both TV sizes; updated unrun DOM geometry assertions to 233/155 px
+portrait floors and full-chip clearance. Restored 0.05 px badge width/gap tolerance.
+readyPhones now waits for the selection remote's Circle before its acknowledgement loop.
+
+### Close-out
+
+All 42 targeted non-DOM tests pass after correcting comment handling in the new CSS
+scope test. Typecheck, changed-file ESLint and design lint pass. Logs and details:
+`uat/evidence/C-37a-cook-picker/round-6/REPORT.md`. No DOM/browser tests, git commands
+or commits were run. No rendered evidence or visual acceptance is claimed.
+
+### Requests
+
+Integrator: run the two changed DOM files and production chip screenshots at 1920/1280;
+inspect portrait floors, full-chip data-fit, margins and cursor clearance. Complete the
+outstanding review screenshot/performance evidence during batch UAT.

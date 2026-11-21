@@ -79,7 +79,7 @@ export function createCookPicker(root: HTMLElement, portraits: ReadonlyMap<strin
           if (other && !other.bot && !other.spectating && (otherPick?.cursor ?? otherPick?.head) === focus) stack++;
         }
         // One row of eight badges occupies the reserved band below the name, above the portrait.
-        const transform = `translate(calc(${String(focus%4)} * (100% + var(--ka-space-21)) / 4), calc(${String(Math.floor(focus/4))} * (100% + var(--ka-space-21)) / 2))`;
+        const transform = `translate(calc(${String(focus%4)} * (100% + var(--ka-space-8)) / 4), calc(${String(Math.floor(focus/4))} * (100% + var(--ka-space-8)) / 2))`;
         assign(cursor.layer.dataset, 'held', String(pick?.held === true));
         assign(cursor.layer, 'hidden', !!player.bot || player.spectating || focus === 8);
         assign(cursor.layer.style, 'transform', transform);
