@@ -2331,3 +2331,29 @@ triggers delivery. This corrects the earlier incomplete architecture paste block
 **D-389 · 2026-11-22 · Claude, integrator, from the X-08 soak** (PLAT-025, D-349; OQ-072).
 - **Ali Bomb stays free-for-all at every player count until its team rules exist.** PLAT-025 names Ali Bomb as a two-team game, but `docs/games/peek-poker.md` defines no team play, and only Randy changes that file (CLAUDE.md rule 1). Building team scoring without rules would invent game design. Ali Bomb therefore keeps `teams: 'none'`; the X-08 soak and the UAT scripts follow the app (no team screen for Ali Bomb); Rabakz keeps D-349's teams at 5–8; Wok Kaki keeps its versus split. Raised as OQ-072.
 - Options: (a) free-for-all until rules exist (chosen); (b) invent team scoring (outside the rules file Randy owns); (c) block v1 on the answer (stops work the rest of the release does not need).
+
+**D-390 · 2026-11-22 · Claude, integrator, from the X-08 soak** (PERF-030, NFR-REL; D-385, D-388).
+- **PERF-030 memory growth compares the host heap at matching points, after every game has loaded once.** The 15-minute all-games run (cycle3-1122) took its baseline after Wok Kaki, before Rabakz had ever loaded. The heap stayed at 22.6–23.9 MB through Ali Bomb, then rose to 34.4 MB when Rabakz started and stayed there. That 55.8 % rise is the third game's working set, not growth over time. From now on, the warm-up is one complete cycle of every installed game. The baseline is the host heap after a forced GC at the game picker once that cycle ends. The end value is the same reading at the picker after the last completed cycle. Growth is end ÷ baseline − 1, and the 10 % threshold is unchanged. The 30 s samples remain for the gap rule and the report.
+- Options: (a) cycle warm-up and picker-to-picker comparison (chosen: it compares like with like and keeps the threshold); (b) first sample to last sample (counts loading a different game as a leak); (c) per-game baselines (more complex; a leak that spans games could hide between baselines).
+
+**D-391 · 2026-11-22 · Claude, integrator, under D-345** (TR-001, TR-003, TR-041; builds T-23) — **What a Wok Kaki order card shows: one picture per part of the dish, as it goes on the plate (option E).** Randy asked whether the step icons make a dish plain. They did not: chicken rice showed rice pot · chop · chop · plate and never said chicken or cucumber, and recipes with more than three steps merged repeats (rojak's three chops became one icon). Board: https://claude.ai/artifact/X5ioWNJUtKB4imsjXdGwfy (rebuild `python3 tools/boards/board_order_cards.py` in the T-23 worktree). Every option is drawn from the real items and step-icon atlases.
+- **Chosen: E, result icons in one row** on today's 178 × 144 co-op and 144 × 144 versus cards. Each card shows the dish's parts in their finished state from the items atlas (`portion-<ingredient>-<state>`), with no merging, then rojak's mix step, then the container if the row still fits. The rows:
+  - chicken rice: rice · chicken · cucumber · plate;
+  - rojak: pineapple · turnip · cucumber · mix (the plate is dropped because the row is full);
+  - satay: satay · cucumber · plate;
+  - kaya toast set: bread with kaya · drink · plate;
+  - laksa: broth · noodles · bowl;
+  - char kway teow: kway teow · plate;
+  - kopi / teh: the cup.
+- Icons are 34 px (D-386 floor), or 28 px on four-icon versus cards (D-387 gaps). The HUD band and kitchen view are unchanged: 47 px co-op and 42 px versus clearance, as today.
+- Cost: no new art. At most 32 uncached icon draws per frame at eight orders, or one cached blit per card. Half-detail hosts must also load the full-detail items page (+236,252 bytes, PERF-023). The process now shows in the state of each part (chopped, grilled, cooked), which TR-003's station order still drives; the game doc's §4 already names the parts ("chop chicken → chop cucumber").
+- Options not taken:
+  - A, today's process icons, does not say what to bring.
+  - B, the same pictures on a 233 px card, covers the kitchen's bottom edge and crates.
+  - C, ingredient → station lines, needs 377 px cards.
+  - D, a golden 233 × 144 card, wraps the co-op row and covers 157 px of kitchen.
+- Randy may overrule.
+
+**D-392 · 2026-11-22 · Claude, integrator, under D-345** (NFR-REL, PLAT-008; C-49; found by the X-08 soak) — A phone tap made against an older layout or view revision is kept when the same control is still in the phone's current layout with the same tappable meaning (`tapSignature`: ids, option and card labels, grid cells) and is enabled now; it is delivered against the current revision. Otherwise it is dropped as superseded and counted for diagnostics only. The game still rechecks every tap against its current state and the real leader (`drive.ts`), so an answer after a question closes is still refused. The host bridge keeps one previous layout per phone, the session the last four. Why: the soak lost two valid Rabakz answers because the host sent an unrelated layout update within 2 ms of the press. Options considered: keep exact-revision matching and make the harness forgive it (rejected: hides a real lost press); accept any stale tap (rejected: a late tap could mean something else).
+
+**D-393 · 2026-11-22 · Claude, integrator, under D-345** (PLAT-022, PLAT-024, D-352; C-50; found by C-18 rerun 4) — The TV's final-results and results hints follow whoever drives the TV now: keyboard copy when the keyboard leads, or after a real (trusted, non-repeat) key press on the TV; phone copy after any seated phone's press and at the start of each final screen. Synthetic key events (the phone remote's navigation) do not count. Why: the old flag turned on for good at the first keydown, including the remote's synthetic ones, so phone-led rooms saw "Enter: Continue". Options considered: keyboard copy only when the keyboard leads (rejected: an operator at the TV keyboard can always continue, and C-18 checks the switch).

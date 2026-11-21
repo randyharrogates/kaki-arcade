@@ -341,3 +341,17 @@ it('PLAT-034 name claim preserves non-zero score, eligibility and private state 
   expect(s.session.state?.data).toEqual({ eligible: true, hand: ['private-card'] });
   expect(calls).toEqual([]);
 });
+
+it.each(['unchanged', 'disabled', 'absent', 'descriptor'] as const)('C-49 game revision mapping: %s (NFR-REL, PLAT-030)', change => {
+  const game = { ...fixture, controllerLayout: (state: FixtureState): ControllerLayout => ({ revision: state.actions.length,
+    controls: state.actions.length && change === 'absent' ? [] : [{ kind: 'options', id: 'answer', options: ['0', '1', '2', '3'].map(id => ({ id,
+      label: state.actions.length && change === 'descriptor' ? `New ${id}` : `Answer ${id}`,
+      ...(state.actions.length && (id !== '3' || change === 'disabled') ? { state: 'disabled' as const } : {}),
+    })) }] }) };
+  const s = setup(2, game);
+  s.transport.tap('c1', 'answer', 0, '0'); s.frame();
+  s.transport.tap('c2', 'answer', 0, '3'); s.frame();
+  expect(s.session.state?.actions).toEqual(change === 'unchanged' ? ['seat-1:answer:0', 'seat-2:answer:3'] : ['seat-1:answer:0']);
+  expect(s.session.tapDrops.superseded).toBe(change === 'unchanged' ? 0 : 1);
+  if (change === 'unchanged') expect(s.log[1]?.actions[0]?.revision).toBe(1);
+});
