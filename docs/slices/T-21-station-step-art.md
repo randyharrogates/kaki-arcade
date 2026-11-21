@@ -162,3 +162,30 @@ Evidence: uat/evidence/T-21-station-step-art/round-4-checks.md.
 
 Requests: integrator run the new T-07 shots and inspect the taller versus cards at both sizes,
 side cue ownership/labels, and reduced smoke before closure. Re-shoot review images 03/07.
+
+## Round 5 — restore north/south cue anchors
+
+Requirements: TR-030, TR-031, TR-061.
+
+Corrected stationCuePosition so only left/right edge stations on interior rows move their
+plaques onto the adjacent floor column's own row. Top/bottom stations now pass their
+unmodified station origin to placeCue, restoring the round-3 authored cue/progress anchors
+above the station. The round-4 shared vertical centring incorrectly lowered those cues
+into the north cook's cap and badge area.
+
+Four-edge helper tests now explicitly require north/south origins to remain unchanged and
+both bars to end above the station; west/east plaques remain centred in their own rows.
+All four retain label clearance and column alignment assertions. Added a TR-061 regression
+sweeping a cook along the adjacent north floor tile, including its nearest legal boundary,
+and checking the full seat badge against both plaque and bar at rest and maximum pulse.
+Inspected draw order: cues remain at zIndex 20000, while seat badges remain at
+30000 + projected cook y; no layer change is needed or made. No browser-script edits.
+
+Close-out: checks ran one at a time with VITEST_MAX_WORKERS=2 and
+PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false. station-cue.test.ts passed (14 tests);
+pnpm exec tsc -b passed; ESLint on station-cue.ts and station-cue.test.ts passed;
+design lint passed (729 files). No git, DOM/browser tests or pnpm uat ran.
+Evidence: uat/evidence/T-21-station-step-art/round-5-checks.md.
+
+Requests: integrator rerun T-07 and inspect north cook 1's red cap/badge and all four cue
+edges, including the restored south position. Visual confirmation remains outstanding.
