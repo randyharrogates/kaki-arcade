@@ -224,3 +224,5 @@ that cannot reach the host directly. The fourth review's open items, to brief on
 | C-57 | The session sends the rejoin-wait view to every phone on every room update, even with nothing waiting (X-14 r30, P-07: 16 null views in round 1) | PLAT-008, PLAT-034 | — | — | merged, UAT pending (P-07) |
 | C-58 | Selection remote overflows 667 × 375: controls area scrolls 42 px, Up key cut, Leave hangs over Circle (R-04 rerun 5) | CTRL-001, CTRL-002 | — | — | merged, UAT pending (R-04) |
 | C-59 | Rabakz 4-team footer row runs under the TV room-code panel (R-15 rerun 5, 77-host-failure.png) | PLAT-034, RZ-012 | — | — | in progress |
+| C-60 | A tap is lost when its layout revision was pruned although only cosmetic resends happened (c10-round3 Q4 failing since C-49) | PLAT-030, CTRL-001 | — | — | in progress |
+| C-61 | Motion status says "Use the Shake button" though the fallback is a face button (T-08 rerun 5) | CTRL-007, TR-020 | — | — | in progress |
