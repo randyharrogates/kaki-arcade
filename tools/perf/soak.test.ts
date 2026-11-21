@@ -49,6 +49,12 @@ describe('PERF-030 stuck inputs and NFR-REL convergence', () => {
   it('never passes incomplete coverage or a dry run', () => {
     for (const patch of [{ elapsedMs: 60000 }, { phones: 4 }, { completedGames: ['tabao-rush'] }, { inputs: [] }, { views: [] }, { heap: [{ elapsedMs: 0, bytes: 100 }, { elapsedMs: 1800000, bytes: 100 }] }]) expect(assessSoak({ ...complete(), ...patch }).status).toBe('insufficient samples');
   });
+  it('reports short pre-warm-up runs and missing samples as insufficient', () => {
+    for (const heap of [[], [{ elapsedMs: 0, bytes: 100 }], [{ elapsedMs: 0, bytes: 100 }, { elapsedMs: 1000, bytes: 200 }]]) {
+      expect(assessSoak({ ...complete(), elapsedMs: 1000, warmupComplete: false, heap }).status).toBe('insufficient samples');
+    }
+    expect(assessSoak({ ...complete(), heap: [{ elapsedMs: 0, bytes: NaN }, { elapsedMs: 1000, bytes: 100 }] }).status).toBe('fail');
+  });
   it('preserves real failures during a short dry run', () => {
     expect(assessSoak({ ...complete(), elapsedMs: 1000, crashes: ['phone 8 pageerror'] }).status).toBe('fail');
   });

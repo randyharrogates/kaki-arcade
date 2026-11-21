@@ -38,6 +38,7 @@ export function desynchronised(sample: ViewObservation): boolean {
 
 export interface SoakResult {
   elapsedMs: number;
+  warmupComplete?: boolean;
   phones: number;
   completedGames: string[];
   heap: HeapSample[];
@@ -51,8 +52,8 @@ export function assessSoak(result: SoakResult): Assessment {
   const growth = memoryGrowth(result.heap);
   const failures: string[] = [];
   if (result.crashes.length) failures.push(`${String(result.crashes.length)} crash/error/disconnect events`);
-  if (growth === null) failures.push('missing or invalid heap series');
-  else if (growth >= 0.1) failures.push(`heap growth ${String(growth * 100)}% is not under 10%`);
+  if (growth === null && result.heap.length >= 2) failures.push('invalid heap series');
+  else if (growth !== null && result.warmupComplete !== false && growth >= 0.1) failures.push(`heap growth ${String(growth * 100)}% is not under 10%`);
   if (result.inputs.some(samples => samples.some(s => stuckInput(s)))) failures.push('unacknowledged/late input or uncleared release');
   if (result.views.some(samples => samples.some(desynchronised))) failures.push('phone view failed to converge within 1 second');
   if (failures.length) return { id: 'PERF-030', status: 'fail', reason: failures.join('; ') };
@@ -60,10 +61,10 @@ export function assessSoak(result: SoakResult): Assessment {
     result.inputs.every(samples => samples.length > 0) && result.views.every(samples => samples.length > 0) &&
     ['tabao-rush', 'peek-poker', 'rabakz'].every(game => result.completedGames.includes(game));
   const cadence = result.heap.every((sample, i) => i === 0 || sample.elapsedMs - (result.heap[i - 1]?.elapsedMs ?? 0) <= 61000);
-  if (!valid(result.elapsedMs) || result.elapsedMs < 1800000 || !coverage || !cadence || (result.heap[0]?.elapsedMs ?? Infinity) !== 0 || (result.heap.at(-1)?.elapsedMs ?? 0) < result.elapsedMs) {
+  if (growth === null || result.warmupComplete === false || !valid(result.elapsedMs) || result.elapsedMs < 1800000 || !coverage || !cadence || result.heap[0]?.elapsedMs !== 0 || (result.heap.at(-1)?.elapsedMs ?? 0) < result.elapsedMs) {
     return { id: 'PERF-030', status: 'insufficient samples', reason: 'Requires 30 measured minutes after warm-up, all three complete games, eight observed phones and heap samples every 60 seconds' };
   }
-  return { id: 'PERF-030', status: 'pass', reason: `No crash; heap growth ${String((growth ?? 0) * 100)}% <10%; every observed press/release acknowledged within 50 ms; all eight phone views converged within 1 second` };
+  return { id: 'PERF-030', status: 'pass', reason: `No crash; heap growth ${String(growth * 100)}% <10%; every observed press/release acknowledged within 50 ms; all eight phone views converged within 1 second` };
 }
 
 /** Harness-injected browser state, never imported by the application. */

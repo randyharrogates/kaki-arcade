@@ -1,5 +1,6 @@
-import { chooseLevel, readyPhones } from '../slices/T-17-one-level.mjs';
+import { chooseLevel } from '../slices/T-17-one-level.mjs';
 /** @typedef {import('playwright').Page} Page */
+/** @typedef {{game:string,elapsedMs:number,main:string|null,phase:string|null,cookPickerHidden:boolean|null}} HostChange */
 /** @typedef {import('../../tools/perf/soak.ts').SoakBrowserState} State */
 /** @type {import('../../tools/perf/browser.ts').Scenario} */
 const scenario = {
@@ -11,8 +12,28 @@ const scenario = {
   async run(h, capture) {
     const minutes = Number(process.env.KAKI_SOAK_MIN ?? 30);
     if (!Number.isFinite(minutes) || minutes <= 0 || capture.build !== 'development' || h.maxPhones !== 8) throw Error('X-08 requires development, eight phones and positive KAKI_SOAK_MIN');
-    const result = { elapsedMs: 0, phones: 8, completedGames: /** @type {string[]} */ ([]), heap: /** @type {import('../../tools/perf/soak.ts').HeapSample[]} */ ([]), crashes: /** @type {string[]} */ ([]), inputs: Array.from({ length: 8 }, () => /** @type {import('../../tools/perf/soak.ts').InputObservation[]} */ ([])), views: Array.from({ length: 8 }, () => /** @type {import('../../tools/perf/soak.ts').ViewObservation[]} */ ([])) };
+    const result = { elapsedMs: 0, warmupComplete: false, phones: 8, completedGames: /** @type {string[]} */ ([]), heap: /** @type {import('../../tools/perf/soak.ts').HeapSample[]} */ ([]), crashes: /** @type {string[]} */ ([]), inputs: Array.from({ length: 8 }, () => /** @type {import('../../tools/perf/soak.ts').InputObservation[]} */ ([])), views: Array.from({ length: 8 }, () => /** @type {import('../../tools/perf/soak.ts').ViewObservation[]} */ ([])) };
     capture.soak = result;
+    let step = 'initialise';
+    const started = performance.now();
+    const origin = performance.timeOrigin + started;
+    /** @type {{elapsedMs:number,step:string,phoneIndex:number|null,control:string}[]} */
+    const pressLog = [];
+    /** @type {HostChange[]} */
+    const timeline = [];
+    Object.assign(result, { timeline, pressLog });
+    /** @param {string} key */
+    async function keyPress(key) {
+      pressLog.push({ elapsedMs: performance.now() - started, step, phoneIndex: null, control: key });
+      await h.host.keyboard.press(key);
+    }
+    async function readTimeline() {
+      const entries = await h.host.evaluate(() => {
+        /** @type {unknown} */ const stored = Reflect.get(window, '__soakHostTimeline');
+        return (/** @type {HostChange[]|undefined} */ (stored))?.splice(0);
+      });
+      if (Array.isArray(entries)) timeline.push(...entries);
+    }
     let seed = 808;
     const random = () => { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed / 4294967296; };
     let watching = true;
@@ -27,7 +48,17 @@ const scenario = {
     h.browser.on('disconnected', disconnected);
     for (let i = 0; i < 8; i++) {
       const { page } = await h.joinPhone(`Soak ${String(i + 1)}`); watch(page, `phone ${String(i + 1)}`);
+      await page.exposeFunction('__soakPress', (/** @type {string} */ control) => {
+        pressLog.push({ elapsedMs: performance.now() - started, step, phoneIndex: i + 1, control });
+      });
       await page.evaluate(() => {
+        for (const type of ['pointerdown', 'pointerup', 'pointercancel']) document.addEventListener(type, event => {
+          const target = event.target instanceof Element ? event.target : null;
+          const control = target?.closest('[data-part]')?.getAttribute('data-part') ?? target?.closest('button')?.textContent ?? 'pointer';
+          /** @type {unknown} */ const binding = Reflect.get(window, '__soakPress');
+          const report = /** @type {(control:string) => Promise<void>} */ (binding);
+          void report(`${type}: ${control}`);
+        }, { capture: true });
         Reflect.set(window, '__soakTimes', { down: null, up: null });
         for (const type of ['pointerdown', 'pointerup', 'pointercancel']) document.addEventListener(type, () => {
           const times = window.__soakTimes;
@@ -90,35 +121,112 @@ const scenario = {
       const metrics = await cdp.send('Performance.getMetrics');
       const bytes = metrics.metrics.find(m => m.name === 'JSHeapUsedSize')?.value;
       if (!bytes) throw Error('Missing Chromium JS heap metric');
-      result.heap.push({ elapsedMs: began ? performance.now() - began : 0, bytes });
+      result.heap.push({ elapsedMs: performance.now() - (began || started), bytes });
       nextHeap = performance.now() + 55000;
     }
-    /** @param {string} label */
-    async function activate(label) {
-      await h.host.getByRole('button', { name: label, exact: true }).filter({ visible: true }).waitFor();
-      for (let i = 0; i < 60; i++) {
-        if (await h.host.evaluate(label => document.activeElement?.textContent.trim() === label, label)) { await h.host.keyboard.press('Enter'); await h.host.waitForTimeout(300); return; }
-        await h.host.keyboard.press('ArrowRight');
+    async function startSetup() {
+      await h.until(async () => !(await h.host.locator('.setup-mirror-problem').allTextContents()).some(text => text.includes('Loading settings…')), { label: 'settings loaded', timeoutMs: 30000 });
+      const row = h.host.locator('.game-tile[data-expanded="true"] .setup-mirror-row[data-focused="true"]');
+      for (let i = 0; i < 12 && await row.count() && await row.locator('dt').innerText() !== '○ Start'; i++) {
+        const before = await row.locator('dt').innerText();
+        await keyPress('ArrowDown');
+        await h.until(async () => await row.locator('dt').innerText() !== before, { label: 'focus Start row', timeoutMs: 2000 });
       }
-      throw Error(`Keyboard cannot reach ${label}`);
+      if (await row.count() && await row.locator('dt').innerText() !== '○ Start') throw Error('Cannot focus Start row');
+      // Games with no setup rows start directly with Enter.
+      await keyPress('Enter');
     }
     /** @param {string} game */
     async function start(game) {
+      await readTimeline();
+      await h.host.evaluate(({ game, origin }) => {
+        /** @type {unknown} */ const previousStop = Reflect.get(window, '__soakHostStop');
+        (/** @type {(() => void)|undefined} */ (previousStop))?.();
+        Reflect.set(window, '__soakHostTimeline', []);
+        let last = '', frame = 0;
+        const sample = () => {
+          const root = document.querySelector('[data-tr-texture-bytes]');
+          /** @type {unknown} */ const snapshot = Reflect.get(root ?? {}, '__trView');
+          const view = /** @type {{phase?:string}|undefined} */ (snapshot);
+          const picker = document.querySelector('.tr-cook-picker');
+          const state = { main: document.querySelector('main')?.getAttribute('aria-label') ?? null, phase: view?.phase ?? null, cookPickerHidden: picker ? picker.hasAttribute('hidden') : null };
+          const signature = JSON.stringify(state);
+          if (signature !== last) {
+            /** @type {unknown} */ const stored = Reflect.get(window, '__soakHostTimeline');
+            const changes = /** @type {HostChange[]} */ (stored);
+            changes.push({ game, elapsedMs: performance.timeOrigin + performance.now() - origin, ...state });
+            last = signature;
+          }
+        };
+        const tick = () => { sample(); frame = requestAnimationFrame(tick); };
+        const observer = new MutationObserver(sample);
+        observer.observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ['aria-label', 'hidden'] });
+        Reflect.set(window, '__soakHostStop', () => { observer.disconnect(); cancelAnimationFrame(frame); });
+        tick();
+      }, { game, origin });
+      step = `${game}: picker`;
       for (const phone of h.phones) await phone.evaluate(() => { window.__soakHistory.splice(0); });
-      if (await h.host.getByRole('main', { name: 'Host lobby', exact: true }).count()) await h.host.keyboard.press('Enter');
+      if (await h.host.getByRole('main', { name: 'Host lobby', exact: true }).count()) await keyPress('Enter');
       await h.host.getByRole('main', { name: 'Game picker', exact: true }).waitFor();
-      for (let i = 0; i < 4 && !await h.host.locator(`[data-game="${game}"][data-focused="true"]`).count(); i++) { await h.host.keyboard.press('ArrowRight'); await h.host.waitForTimeout(250); }
-      await h.host.locator(`[data-game="${game}"][data-focused="true"]`).waitFor();
-      await h.host.keyboard.press('Enter');
-      await h.host.getByRole('button', { name: 'Start', exact: true }).filter({ visible: true }).waitFor();
-      await h.host.keyboard.press('Enter');
-      await h.host.locator('.team-screen, .tr-level-select, [data-tr-texture-bytes], .pp-table, .rz-question').filter({ visible: true }).first().waitFor({ timeout: 60000 });
-      if (await h.host.getByRole('main', { name: 'Team setup', exact: true }).count()) await activate('Start');
-      if (game === 'tabao-rush') {
-        const leader = h.phones[0]; if (!leader) throw Error('Missing leader');
-        await chooseLevel(h, leader, 0); await readyPhones(h.phones);
-        await leader.getByRole('button', { name: 'Skip tutorial', exact: true }).click();
+      for (let i = 0; i < 4 && !await h.host.locator(`[data-game="${game}"][data-focused="true"]`).count(); i++) {
+        await keyPress('ArrowRight');
       }
+      await h.host.locator(`[data-game="${game}"][data-focused="true"]`).waitFor();
+      await keyPress('Enter');
+      await h.host.locator('.game-tile[data-expanded="true"]').waitFor();
+      step = `${game}: setup Start`;
+      await startSetup();
+      if (game !== 'tabao-rush') {
+        step = `${game}: team setup`;
+        await h.host.locator('.team-screen').waitFor();
+        const footer = h.host.locator('.team-screen footer button[data-focused="true"]');
+        for (let i = 0; i < 12 && !await footer.count(); i++) {
+          const before = await h.host.locator('.team-player[data-focused="true"]').getAttribute('data-seat');
+          await keyPress('ArrowDown');
+          await h.until(async () => await footer.count() === 1 || await h.host.locator('.team-player[data-focused="true"]').getAttribute('data-seat') !== before, { label: 'focus team Start', timeoutMs: 2000 });
+        }
+        await footer.waitFor();
+        await keyPress('Enter');
+      } else {
+        const leader = h.phones[0]; if (!leader) throw Error('Missing leader');
+        step = `${game}: level or cook picker`;
+        await h.host.locator('.tr-level-select:not([hidden]), .tr-cook-picker:not([hidden])').first().waitFor({ timeout: 60000 });
+        if (await h.host.locator('.tr-level-select:not([hidden])').isVisible()) await chooseLevel(h, leader, 0);
+        step = `${game}: cook confirmations`;
+        await h.host.locator('[data-tr-texture-bytes] .tr-cook-picker:not([hidden])').waitFor();
+        for (const [i, phone] of h.phones.entries()) {
+          step = `${game}: cook confirmations phone ${String(i + 1)}`;
+          const circle = phone.locator('[data-selection-remote="true"] .ka-layout-engine:not(.ka-layout-ghost) [data-part="circle"] button');
+          await circle.waitFor({ timeout: 30000 });
+          const acknowledged = () => phone.evaluate(() => document.querySelector('.ka-controller-heading')?.textContent === 'Ready · Cross to release' || !document.querySelector('[data-selection-remote="true"] [data-part="circle"] button'));
+          for (let attempt = 0; attempt < 5 && !await acknowledged(); attempt++) {
+            // Never send Circle to the game-picker remote after a host transition.
+            await h.host.locator('.tr-cook-picker:not([hidden]) .tr-cook-person:not([hidden])')
+              .filter({ has: h.host.getByLabel(`Seat ${String(i + 1)}`, { exact: true }) }).waitFor({ timeout: 30000 });
+            await circle.click();
+            await phone.waitForFunction(() => document.querySelector('.ka-controller-heading')?.textContent === 'Ready · Cross to release' || !document.querySelector('[data-selection-remote="true"] [data-part="circle"] button'), undefined, { timeout: 2000 }).catch(() => undefined);
+          }
+          if (!await acknowledged()) throw Error(`Phone ${String(i + 1)} Circle did not ready the seat or leave selection remote`);
+        }
+        await h.host.locator('.tr-cook-picker[hidden]').waitFor({ state: 'attached' });
+        step = `${game}: tutorial or play`;
+        await h.until(async () => await h.host.evaluate(() => {
+          /** @type {unknown} */
+          const snapshot = Reflect.get(document.querySelector('[data-tr-texture-bytes]') ?? {}, '__trView');
+          const view = /** @type {{phase?:string}|undefined} */ (snapshot);
+          return view?.phase === 'tutorial' || view?.phase === 'play';
+        }), { label: step, timeoutMs: 30000 });
+        if (await h.host.locator('.tr-tutorial:not([hidden])').isVisible()) await leader.getByRole('button', { name: 'Skip tutorial', exact: true }).click();
+      }
+      step = `${game}: ready for play`;
+      if (game === 'tabao-rush') await h.host.waitForFunction(() => {
+        const root = document.querySelector('[data-tr-texture-bytes]');
+        /** @type {unknown} */
+        const snapshot = Reflect.get(root ?? {}, '__trView');
+        const view = /** @type {{phase?:string}|undefined} */ (snapshot);
+        return root?.querySelector('canvas') && view?.phase === 'play';
+      });
+      else await h.host.locator(game === 'peek-poker' ? '.pp-table' : '.rz-question').waitFor({ timeout: 60000 });
     }
     /** @param {Page} phone @param {number} i */
     async function input(phone, i) {
@@ -172,38 +280,54 @@ const scenario = {
     }
 
     try {
+      await heap();
       let gameIndex = 0, warmed = false, nextViews = 0;
+      result.warmupComplete = false;
+      const expired = () => minutes < 30 ? performance.now() - started >= minutes * 60000 : !!began && performance.now() - began >= minutes * 60000;
       const games = ['tabao-rush', 'peek-poker', 'rabakz'];
-      while (!began || performance.now() - began < minutes * 60000) {
+      while (!expired()) {
         const game = games[gameIndex++ % games.length];
         if (!game) throw Error('Missing game');
         await start(game);
+        step = `${game}: gameplay`;
         const gameStart = performance.now(), counts = result.inputs.map(samples => samples.length);
         let completed = false;
         while (performance.now() - gameStart < 900000) {
           completed = await h.host.evaluate(game => window.__soak.completed.includes(game), game);
-          if (completed || (began && performance.now() - began >= minutes * 60000)) break;
+          if (completed || expired()) break;
           for (const [i, phone] of h.phones.entries()) await input(phone, i);
-          if (began && performance.now() >= nextHeap) await heap();
+          if (performance.now() >= nextHeap) await heap();
           if (began && performance.now() >= nextViews && !await h.host.evaluate(() => window.__soak.completed.length > 0)) { await views(); nextViews = performance.now() + 10000; }
           await h.host.waitForTimeout(100);
         }
-        if (!completed && (!began || performance.now() - began < minutes * 60000)) throw Error(`Game ${game} did not complete in 15 minutes`);
+        if (!completed && !expired()) throw Error(`Game ${game} did not complete in 15 minutes`);
         if (completed && result.inputs.some((samples, i) => samples.length === counts[i])) throw Error(`Game ${game} completed without inputs from every phone`);
         if (completed && warmed) result.completedGames.push(game);
         if (completed && !warmed) {
           warmed = true; result.inputs.forEach(samples => samples.splice(0));
-          await heap(); began = performance.now();
+          began = performance.now(); result.heap.splice(0);
+          await heap(); const baseline = result.heap[0]; if (baseline) baseline.elapsedMs = 0; result.warmupComplete = true;
         }
-        if (began && performance.now() - began >= minutes * 60000) break;
-        if (!await h.host.getByRole('main', { name: 'Results', exact: true }).isVisible()) await h.host.keyboard.press('Enter');
+        if (expired()) break;
+        step = `${game}: results`;
+        if (!await h.host.getByRole('main', { name: 'Results', exact: true }).isVisible()) await keyPress('Enter');
         await h.host.getByRole('main', { name: 'Results', exact: true }).waitFor();
-        await h.host.keyboard.press('Escape');
+        await keyPress('Escape');
         await h.host.getByRole('main', { name: 'Game picker', exact: true }).waitFor();
         await h.host.evaluate(() => { window.__soak.completed = []; });
       }
-    } catch (error) { result.crashes.push(`Scenario failed: ${error instanceof Error ? error.message : String(error)}`); }
+    } catch (error) {
+      await readTimeline().catch(() => undefined);
+      result.crashes.push(`Scenario failed at ${step}: ${error instanceof Error ? error.message : String(error)}; timeline=${JSON.stringify(timeline)}; pressLog=${JSON.stringify(pressLog)}`);
+      await h.shot('soak-failed-host', h.host, undefined, false).catch(() => undefined);
+      for (const [i, phone] of h.phones.entries()) await h.shot(`soak-failed-phone-${String(i + 1)}`, phone, undefined, false).catch(() => undefined);
+    }
     finally {
+      await readTimeline().catch(() => undefined);
+      await h.host.evaluate(() => {
+        /** @type {unknown} */ const stop = Reflect.get(window, '__soakHostStop');
+        (/** @type {(() => void)|undefined} */ (stop))?.();
+      }).catch(() => undefined);
       if (await h.host.evaluate(() => window.__soak.disconnected)) result.crashes.push('Phone transport disconnected');
       result.elapsedMs = began ? performance.now() - began : 0;
       await heap();

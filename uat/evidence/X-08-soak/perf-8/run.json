@@ -13,7 +13,7 @@
     }
   },
   "command": "node --expose-gc tools/perf/run.mjs X-08-soak --phones 8 --headless",
-  "commit": "70847c3d39587b1b83d56a46fb26797a2b4b1d9e",
+  "commit": "d5e08ac7d358e07e86801e4d039438a79f78bb75",
   "viewports": [
     "1920×1080",
     "844×390"
@@ -21,55 +21,55 @@
   "steps": [
     {
       "name": "Create room through host page",
-      "ms": 1352.683583,
+      "ms": 1362.669458,
       "status": "completed",
       "notes": {}
     },
     {
       "name": "Join Soak 1",
-      "ms": 258.82379199999923,
+      "ms": 246.31787499999973,
       "status": "completed",
       "notes": {}
     },
     {
       "name": "Join Soak 2",
-      "ms": 222.09104099999968,
+      "ms": 239.30520799999977,
       "status": "completed",
       "notes": {}
     },
     {
       "name": "Join Soak 3",
-      "ms": 240.36041600000044,
+      "ms": 257.174,
       "status": "completed",
       "notes": {}
     },
     {
       "name": "Join Soak 4",
-      "ms": 221.78904199999943,
+      "ms": 243.45537500000046,
       "status": "completed",
       "notes": {}
     },
     {
       "name": "Join Soak 5",
-      "ms": 220.8017920000002,
+      "ms": 242.46762500000023,
       "status": "completed",
       "notes": {}
     },
     {
       "name": "Join Soak 6",
-      "ms": 238.02820799999972,
+      "ms": 221.08079199999975,
       "status": "completed",
       "notes": {}
     },
     {
       "name": "Join Soak 7",
-      "ms": 223.77549999999974,
+      "ms": 239.07995800000026,
       "status": "completed",
       "notes": {}
     },
     {
       "name": "Join Soak 8",
-      "ms": 240.1710839999996,
+      "ms": 219.44041599999946,
       "status": "completed",
       "notes": {}
     }
@@ -77,52 +77,97 @@
   "joins": [
     {
       "name": "Soak 1",
-      "ms": 115.36133299999983
+      "ms": 115.57387500000004
     },
     {
       "name": "Soak 2",
-      "ms": 105.69850000000042
+      "ms": 121.69750000000022
     },
     {
       "name": "Soak 3",
-      "ms": 117.99112500000047
+      "ms": 119.96791600000051
     },
     {
       "name": "Soak 4",
-      "ms": 107.39308400000118
+      "ms": 118.75329200000033
     },
     {
       "name": "Soak 5",
-      "ms": 105.48354199999994
+      "ms": 120.85333300000002
     },
     {
       "name": "Soak 6",
-      "ms": 118.03600000000006
+      "ms": 105.52099999999973
     },
     {
       "name": "Soak 7",
-      "ms": 108.75529199999983
+      "ms": 121.66829099999995
     },
     {
       "name": "Soak 8",
-      "ms": 115.62504199999967
+      "ms": 104.41949999999997
     }
   ],
   "errors": [],
   "shotStates": [
     {
-      "file": "01-host-soak-host.jpg",
+      "file": "01-host-soak-failed-host.jpg",
       "unsettled": false
     },
     {
-      "file": "02-phone1-soak-phone.jpg",
+      "file": "02-phone1-soak-failed-phone-1.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "03-phone2-soak-failed-phone-2.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "04-phone3-soak-failed-phone-3.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "05-phone4-soak-failed-phone-4.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "06-phone5-soak-failed-phone-5.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "07-phone6-soak-failed-phone-6.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "08-phone7-soak-failed-phone-7.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "09-phone8-soak-failed-phone-8.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "10-host-soak-host.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "11-phone1-soak-phone.jpg",
       "unsettled": false
     }
   ],
   "roomFailures": [],
   "screenshots": [
-    "01-host-soak-host.jpg",
-    "02-phone1-soak-phone.jpg"
+    "01-host-soak-failed-host.jpg",
+    "02-phone1-soak-failed-phone-1.jpg",
+    "03-phone2-soak-failed-phone-2.jpg",
+    "04-phone3-soak-failed-phone-3.jpg",
+    "05-phone4-soak-failed-phone-4.jpg",
+    "06-phone5-soak-failed-phone-5.jpg",
+    "07-phone6-soak-failed-phone-6.jpg",
+    "08-phone7-soak-failed-phone-7.jpg",
+    "09-phone8-soak-failed-phone-8.jpg",
+    "10-host-soak-host.jpg",
+    "11-phone1-soak-phone.jpg"
   ],
   "files": [
     {
@@ -130,30 +175,66 @@
       "bytes": 37
     },
     {
-      "file": "01-host-soak-host.jpg",
-      "bytes": 216392
+      "file": "01-host-soak-failed-host.jpg",
+      "bytes": 246481
     },
     {
-      "file": "02-phone1-soak-phone.jpg",
-      "bytes": 133388
+      "file": "02-phone1-soak-failed-phone-1.jpg",
+      "bytes": 152048
+    },
+    {
+      "file": "03-phone2-soak-failed-phone-2.jpg",
+      "bytes": 87717
+    },
+    {
+      "file": "04-phone3-soak-failed-phone-3.jpg",
+      "bytes": 87790
+    },
+    {
+      "file": "05-phone4-soak-failed-phone-4.jpg",
+      "bytes": 87169
+    },
+    {
+      "file": "06-phone5-soak-failed-phone-5.jpg",
+      "bytes": 87377
+    },
+    {
+      "file": "07-phone6-soak-failed-phone-6.jpg",
+      "bytes": 87872
+    },
+    {
+      "file": "08-phone7-soak-failed-phone-7.jpg",
+      "bytes": 87221
+    },
+    {
+      "file": "09-phone8-soak-failed-phone-8.jpg",
+      "bytes": 87556
+    },
+    {
+      "file": "10-host-soak-host.jpg",
+      "bytes": 246481
+    },
+    {
+      "file": "11-phone1-soak-phone.jpg",
+      "bytes": 152048
     },
     {
       "file": "PERF.md",
-      "bytes": 2552
+      "bytes": 2522
     },
     {
       "file": "REPORT.md",
-      "bytes": 1466
+      "bytes": 2176
     },
     {
       "file": "perf.json",
-      "bytes": 37457
+      "bytes": 96874
     },
     {
       "file": "run.json",
-      "bytes": 3576
+      "bytes": 5490
     }
   ],
-  "totalBytes": 394868,
+  "totalBytes": 1516859,
   "maxBytes": 12582912
 }
