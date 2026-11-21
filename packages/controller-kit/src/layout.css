@@ -150,3 +150,8 @@
 [data-kind='swipe'] > [data-held='true'], .ka-layout-note[data-held] { outline:var(--ka-space-5) solid var(--ka-accent); }
 [data-kind='swipe'] > [data-held='true'] { transform:scale(var(--ka-press-scale)); }
 .ka-motion-status { position:absolute; top:0; left:var(--layout-margin); right:var(--layout-margin); height:var(--ka-space-21); min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+
+.ka-timer { display: flex; align-items: center; gap: var(--ka-space-8); height: 100%; font-size: var(--ka-phone-type-13); color: var(--ka-secondary); }
+.ka-timer-track { flex: 1; height: var(--ka-space-5); background: var(--ka-chip); }
+.ka-timer-fill { height: 100%; background: var(--ka-accent); transform-origin: left; }
+.ka-timer span { min-width: var(--ka-space-13); }

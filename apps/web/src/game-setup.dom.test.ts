@@ -83,11 +83,20 @@ it('PLAT-006/025 fits generic setup and grouped panels on phones and mirrors TV 
       const r = button.getBoundingClientRect(); const style = getComputedStyle(button);
       return r.width >= 55 && r.height >= 55 && r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight && parseFloat(style.fontSize) >= 21 && button.scrollWidth <= button.clientWidth + 1 && button.scrollHeight <= button.clientHeight + 1;
     }));
+    // R-22 round 2b: four rows, Teams and footer retain 55px targets in both orientations.
+    for (const [width, height] of [[844,390],[390,844]] as const) {
+      await page.setViewportSize({width,height});
+      await setFixture(2);
+      expect(await page.locator('.setup-field-row').count()).toBe(4);
+      await expect.poll(fits).toBe(true);
+      expect(await page.locator('.setup-teams-row').isVisible()).toBe(true);
+      expect(await page.getByRole('button',{name:'Start',exact:true}).isVisible()).toBe(true);
+    }
     for (const width of [667, 844]) {
       await page.setViewportSize({ width, height: width === 667 ? 375 : 390 });
       for (const index of [2, 1, -1]) {
         await setFixture(index); await expect.poll(fits).toBe(true);
-        if (index === 2) expect(await page.locator('.setup-field-row').count()).toBe(3);
+        if (index === 2) expect(await page.locator('.setup-field-row').count()).toBe(4);
         if (index === 1) {
           expect(await page.locator('[data-field="difficulty"]').innerText()).toContain('Difficulty');
           expect(await page.getByRole('button', { name: 'Rising', exact: true }).getAttribute('aria-pressed')).toBe('true');

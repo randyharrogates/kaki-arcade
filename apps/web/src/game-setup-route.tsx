@@ -18,7 +18,7 @@ export function GameSetup({ setup, leader, leaderName, change, toggle, start, ba
   const active = fields.find(f => f.id === expanded);
   const problem = setup.settings?.problem;
   const choose = (field: FieldView, value: unknown) => { change(field.id, value); };
-  return <section class="phone-game-setup" data-expanded={Boolean(active)} aria-label="Game settings">
+  return <section class="phone-game-setup" data-expanded={Boolean(active)} data-four-rows={fields.length === 4 || undefined} aria-label="Game settings">
     {setup.settings?.loading && <p role="status">Loading settings…</p>}
     {fields.map(field => <div class="setup-field" data-field={field.id} key={field.id} data-expanded={field.id === expanded}>
       {field.kind === 'multi' && field.id === expanded ? <>

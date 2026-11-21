@@ -116,3 +116,28 @@ it.each([[844,322],[390,776]])('CTRL-003 CTRL-007 tilt geometry at %i × %i', (w
   expect(placed.fits).toBe(true);
   expect(placed.parts).toHaveLength(5);
 });
+
+it('CTRL-002 read-only clock reserves a thin full-width row above controls and private content', () => {
+  for (const [width,height] of [[844,390],[390,844]] as const) {
+    const layout:Layout = {revision:1,controls:[{kind:'timer',id:'clock',totalMs:20000,remainingMs:5000},
+      {kind:'options',id:'answers',options:['One','Two','Three','Four'].map((label,i) => ({id:String(i),label}))}]};
+    const placed = placeController(layout,{revision:1,blocks:[{kind:'text',tone:'note',text:'Score 0'}]}, {width,height:height-68},false,{}, {width,height});
+    expect(placed.fits).toBe(true);
+    const clock = placed.parts.find(p => p.control.kind === 'timer');
+    expect(clock?.width).toBe(width-2*placed.margin);
+    expect(clock?.height).toBe(21);
+    for (const part of placed.parts.filter(p => p !== clock)) expect(part.top).toBeGreaterThanOrEqual((clock?.top ?? 0)+21);
+  }
+});
+
+it('CTRL-002 narrow tall phones retain readable long options in full-width rows', async () => {
+  const { optionColumns } = await import('./private-placement');
+  const options = ['Another long reply with forty characters','These words fill the last lengthy option','A lovely hot bowl of noodles with prawns','The top place to meet friends for dinner'].map((label,i) => ({id:String(i),label,face:'face-bottom' as const}));
+  const layout:Layout = {revision:1,controls:[{kind:'timer',id:'clock',totalMs:20000,remainingMs:5000},{kind:'options',id:'answers',options},{kind:'options',id:'action',options:[{id:'skip',label:'Skip'}]}]};
+  const placed = placeController(layout,{revision:1,blocks:[{kind:'text',text:'Score 0',tone:'note'}]}, {width:390,height:776},true,{}, {width:390,height:844});
+  expect(placed.fits).toBe(true);
+  const answers = placed.parts.find(p => p.control.id === 'answers');
+  if (!answers) throw new Error('Missing answers');
+  expect(optionColumns(options,answers.width,answers.height,placed.gap)).toBe(1);
+  expect((answers.height-3*placed.gap)/4).toBeGreaterThanOrEqual(68);
+});

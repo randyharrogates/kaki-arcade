@@ -19,6 +19,7 @@ export interface Question {
 }
 export interface Settings {
   readonly length: 10 | 30 | 50;
+  readonly timePerQuestion?: 15 | 20 | 30;
   readonly categories?: readonly string[];
   readonly difficulty: 'easy' | 'mixed' | 'hard';
 }
@@ -59,6 +60,7 @@ export interface State {
   readonly players: readonly Seat[];
   readonly teams: boolean;
   readonly teamScores: readonly [number, number];
+  readonly teamChanges?: readonly [number, number];
   readonly round: number;
   readonly phase: 'question' | 'final' | 'reveal' | 'scoreboard' | 'over';
   readonly tick: number;
@@ -71,7 +73,7 @@ export interface State {
 export const QUESTION_DATA = 'selected-questions.json';
 export const CATEGORY_DATA = 'categories.json';
 export const DEFAULT_SETTINGS: Settings = {
-  length: 10, categories: [], difficulty: 'mixed',
+  length: 10, timePerQuestion: 20, categories: [], difficulty: 'mixed',
 };
 export function seat(info: PlayerInfo, joinedMidGame = false, incarnation = 0): Seat {
   return { info, incarnation, score: 0, streak: 0, gained: 0, pick: null, answers: [], skipped: false, privateRevision: 0,

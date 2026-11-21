@@ -560,3 +560,21 @@ it.each([[844,301,1],[874,290,0.98657],[844,322,1]])('CTRL-007 CTRL-002 D-341 re
   expect(Math.abs(scale-expectedScale)).toBeLessThan(0.001);
   if (expectedScale === 1) expect(scale).toBe(1);
 });
+
+it('CTRL-002 timer is a full-width read-only part with no tap meaning', async () => {
+  const { layoutTapSignature } = await import('./layout-types');
+  const clock:Layout = {revision:1,controls:[{kind:'timer',id:'clock',totalMs:20000,remainingMs:5000}]};
+  expect(layoutTapSignature(clock)).toBe(layoutTapSignature({revision:1,controls:[]}));
+  const tree = children(engine(clock));
+  const part = tree.find(n => (n.props as Record<string,unknown>)['data-part'] === 'clock');
+  expect(part).toBeDefined();
+  if (!part) throw new Error('Missing timer part');
+  const timerPart = children(part)[0];
+  if (!timerPart) throw new Error('Missing timer content');
+  const content = invoke(timerPart);
+  expect((content.props as Record<string,unknown>)['data-kind']).toBe('timer');
+  const timerChild = children(content)[0];
+  if (!timerChild) throw new Error('Missing timer');
+  const timer = invoke(timerChild);
+  expect((timer.props as Record<string,unknown>).role).toBe('timer');
+});

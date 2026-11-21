@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { layoutFor } from '@kaki/platform/layout';
-import { placeController, textHeight, optionLabelStep } from '@kaki/platform/private-placement';
+import { placeController, textHeight, optionLabelStep, optionColumns } from '@kaki/platform/private-placement';
 import { twin } from '../../../../packages/platform/src/session/testing.fixture';
 import { QUESTION_DATA, questionData, rabakz } from '../index';
 import type { Question, State } from '../index';
@@ -19,7 +19,7 @@ describe.each([1, 2, 8])('RZ-003 / RZ-005 phones, %i players', count => {
   it('shows shapes and option text, own lock-out, waiting, reveal and leader-only skip', () => {
     const t = twin({ ...options, players: count });
     const state = t.match.state, id = t.players[0]?.id ?? '';
-    const answer = controllerLayout(state, id).controls[0];
+    const answer = controllerLayout(state, id).controls.find(c => c.id === 'answer');
     expect(answer?.kind).toBe('options');
     if (answer?.kind !== 'options') throw new Error('Missing answers');
     expect(answer.options.map(o => o.face)).toEqual(['face-bottom', 'face-right', 'face-left', 'face-top']);
@@ -31,7 +31,7 @@ describe.each([1, 2, 8])('RZ-003 / RZ-005 phones, %i players', count => {
     expect(JSON.stringify(privateView(locked, id))).toContain('Locked out');
     expect(JSON.stringify(privateView(locked, id))).toContain('Wait until everyone');
     expect(JSON.stringify(privateView(locked, id))).not.toContain('Watch the TV for the reveal');
-    const otherPhone = controllerLayout({ ...state, wrong: [wrong] }, id).controls[0];
+    const otherPhone = controllerLayout({ ...state, wrong: [wrong] }, id).controls.find(c => c.id === 'answer');
     expect(otherPhone?.kind === 'options' && otherPhone.options[wrong]?.state).toBe('disabled');
     expect(JSON.stringify(controllerLayout(locked, id))).toContain('disabled');
     expect(controllerLayout(own(locked, null), id)).toEqual(controllerLayout(state, id));
@@ -42,9 +42,9 @@ describe.each([1, 2, 8])('RZ-003 / RZ-005 phones, %i players', count => {
       expect(view).not.toBeNull();
       if (phase === 'reveal') {
         expect(JSON.stringify(view)).toContain('Right');
-        expect(JSON.stringify(view)).toContain('Points gained');
+        expect(JSON.stringify(view)).toContain('Points');
         expect(view?.blocks[0]).toMatchObject({text:'Right',tone:'title'});
-        expect(view?.blocks[1]).toMatchObject({label:'Points gained'});
+        expect(view?.blocks[1]).toMatchObject({label:'Points'});
         expect(view?.blocks[2]?.kind === 'text' && view.blocks[2].text).toContain('Streak');
         expect(view?.blocks[3]?.kind === 'text' && view.blocks[3].text).toContain('Score');
       }
@@ -63,23 +63,23 @@ describe.each([1, 2, 8])('RZ-003 / RZ-005 phones, %i players', count => {
       expect(privateView(changed, id)).toEqual(privateView(original, id));
     }
   });
-  it('sends one layout per phone on stable answering, locked, unlocked and reveal phases', () => {
+  it('resynchronises clock snapshots while private content and tap revisions remain stable', () => {
     const t = twin({ ...options, players: count });
     const settle = () => { for (let i = 0; i < 30; i++) t.step(); };
     settle();
-    expect(t.transport.sent.filter(s => s.type === 'layout')).toHaveLength(count);
+    expect(t.transport.sent.filter(s => s.type === 'layout')).toHaveLength(31 * count);
     const before = t.transport.sent.filter(s => s.type === 'layout').length;
     settle();
-    expect(t.transport.sent.filter(s => s.type === 'layout')).toHaveLength(before);
+    expect(t.transport.sent.filter(s => s.type === 'layout')).toHaveLength(before + 30 * count);
     const right = t.match.state.questions[0]?.correct ?? 0;
     t.tap(t.players[0]?.id ?? '', 'answer', String((right + 1) % 4)); t.step();
     const locked = t.transport.sent.filter(s => s.type === 'layout').length;
     if (count > 1) {
-      settle(); expect(t.transport.sent.filter(s => s.type === 'layout')).toHaveLength(locked);
+      settle(); expect(t.transport.sent.filter(s => s.type === 'layout')).toHaveLength(locked + 30 * count);
       for (const p of t.players.slice(1)) t.tap(p.id, 'answer', String((right + 2) % 4));
       t.step(); settle();
       const unlocked = t.transport.sent.filter(s => s.type === 'layout').length;
-      settle(); expect(t.transport.sent.filter(s => s.type === 'layout')).toHaveLength(unlocked);
+      settle(); expect(t.transport.sent.filter(s => s.type === 'layout')).toHaveLength(unlocked + 30 * count);
       t.tap(t.players[0]?.id ?? '', 'answer', String(right)); t.step();
     }
     settle();
@@ -97,7 +97,7 @@ const longOptions = [
   'A lovely hot bowl of noodles with prawns',
   'The top place to meet friends for dinner',
 ];
-for (const [width, height] of [[667,375], [844,390]] as const) for (const leader of [true,false]) {
+for (const [width, height] of [[667,375], [844,390], [390,844]] as const) for (const leader of [true,false]) {
   it(`RZ-003 four 40-character options fit real ${String(width)} ${leader ? 'leader' : 'guest'} placement`, () => {
     const t = twin({ ...options, players: 2 });
     const state = { ...t.match.state, questions: t.match.state.questions.map(q => ({ ...q, options: longOptions })) };
@@ -108,8 +108,11 @@ for (const [width, height] of [[667,375], [844,390]] as const) for (const leader
     expect(placed.fits).toBe(true);
     const answer = placed.parts.find(p => p.control.id === 'answer');
     if (!answer) throw new Error('Missing answer placement');
-    const box = {width:(answer.width-placed.gap)/2,height:(answer.height-placed.gap)/2};
-    expect(optionLabelStep('Short',box.width,box.height,true)).toBe(34);
+    const answerOptions = answer.control.kind === 'options' ? answer.control.options : [];
+    const columns = optionColumns(answerOptions,answer.width,answer.height,placed.gap);
+    const rows = Math.ceil(answerOptions.length / columns);
+    const box = {width:(answer.width-(columns-1)*placed.gap)/columns,height:(answer.height-(rows-1)*placed.gap)/rows};
+    expect(optionLabelStep('Short',box.width,box.height,true)).toBeGreaterThanOrEqual(21);
     for (const label of longOptions) {
       expect(label.length).toBeGreaterThanOrEqual(38);
       expect(label.length).toBeLessThanOrEqual(40);
@@ -118,8 +121,8 @@ for (const [width, height] of [[667,375], [844,390]] as const) for (const leader
     }
     expect(placed.parts.some(p => p.control.id === 'skip')).toBe(leader);
     const skip = placed.parts.find(p => p.control.id === 'skip');
-    if (skip) {
-      expect(skip.left-answer.left-answer.width).toBeGreaterThanOrEqual(34);
+    if (skip && width > height) {
+      expect(skip.left-answer.left-answer.width).toBeGreaterThanOrEqual(13);
       expect(skip.left+skip.width).toBe(width-placed.margin);
       expect(skip.width).toBeGreaterThanOrEqual(89);
       expect(skip.height).toBeGreaterThanOrEqual(68);
@@ -148,7 +151,7 @@ it('RZ-005 skipped reveal has no invented pick; scoreboard and end show shared p
 it('RZ-005 status remains at least as large as every secondary line at both phone sizes', () => {
   const t = twin({ ...options, players: 2 });
   const state = t.match.state, id = t.players[0]?.id ?? '';
-  for (const [width,height] of [[667,375],[844,390]] as const) {
+  for (const [width,height] of [[667,375],[844,390],[390,844]] as const) {
     for (const phase of ['question','reveal'] as const) {
       const current = {...own(state,state.questions[0]?.correct ?? 0),phase};
       const placed = placeController(controllerLayout(current,id),privateView(current,id),
@@ -172,7 +175,7 @@ it('RZ-005 keeps long-option locked statuses in a fitting private strip', () => 
     lastOption,
   ] })) };
   const id = t.players[0]?.id ?? '';
-  for (const [width,height] of [[667,375],[844,390],[932,430]] as const) {
+  for (const [width,height] of [[667,375],[844,390],[390,844],[932,430]] as const) {
     const correct = state.questions[0]?.correct ?? 0;
     for (const [phase,pick,label] of [
       ['question',correct,'Locked in'], ['question',(correct+1)%4,'Locked out'],
@@ -188,7 +191,7 @@ it('RZ-005 keeps long-option locked statuses in a fitting private strip', () => 
       if (width === 667 && phase === 'question') expect(placed.metrics?.widths).toHaveLength(3);
       if (placed.metrics?.widths) {
         expect(placed.panel.height).toBe(55);
-        expect(placed.metrics.widths.reduce((sum,w) => sum+w,0)+2*placed.gap).toBeCloseTo(width-26);
+        expect(placed.metrics.widths.reduce((sum,w) => sum+w,0)+2*placed.gap).toBeCloseTo(width-2*placed.margin);
         expect(placed.metrics.heights).toEqual([55,55,55]);
         expect(placed.metrics.steps[0]).toBeGreaterThanOrEqual(21);
       }
@@ -206,7 +209,7 @@ it('RZ-003 keeps the four short names at 34 in the shipped 844 guest cells', () 
   const answer = placed.parts.find(p => p.control.id === 'answer');
   if (!answer) throw new Error('Missing answers');
   expect(placed.fits).toBe(true);
-  expect(answer).toMatchObject({ left:13,top:81,width:813,height:228 });
+  expect(answer).toMatchObject({ left:13,top:107,width:813,height:202 });
   expect(placed.gap).toBe(8);
   expect(names.map(label => optionLabelStep(label,(answer.width-placed.gap)/2,(answer.height-placed.gap)/2,true))).toEqual([34,34,34,34]);
 });
@@ -223,7 +226,7 @@ describe('RZ-005 / RZ-007 reveal answer status', () => {
     for (let i = 0; i < 240; i++) t.step();
     expect(t.match.state.phase).toBe('question');
     expect(t.match.state.players[0]?.skipped).toBe(false);
-    for (let i = 0; i < 1800; i++) t.step();
+    for (let i = 0; i < 1200; i++) t.step();
     expect(t.match.state.phase).toBe('reveal');
     expect(title(t.match.state, id)).toMatchObject({ text: 'No answer', tone: 'title' });
     expect(t.match.state.players[0]?.gained).toBe(0);

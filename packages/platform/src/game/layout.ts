@@ -148,7 +148,15 @@ export interface TextControl extends ControlBase {
   readonly text: string;
   readonly tone?: 'title' | 'body' | 'note';
 }
+/** Read-only clock. Each layout update resynchronises remainingMs. The kit runs locally
+ * between updates, linearly; reduced motion steps each second. Never an input target. */
+export interface TimerControl extends ControlBase {
+  readonly kind: 'timer';
+  readonly totalMs: number;
+  readonly remainingMs: number;
+}
 export type LayoutControl =
+  | TimerControl
   | StickControl
   | DpadControl
   | ButtonControl
@@ -306,6 +314,7 @@ const CONTROL_KEYS: Record<LayoutControl['kind'], readonly string[]> = {
   grid: ['rows', 'cols', 'cells'],
   cards: ['cards', 'tappable'],
   text: ['text', 'tone'],
+  timer: ['totalMs', 'remainingMs'],
 };
 const BLOCK_KEYS: Record<PanelBlock['kind'], readonly string[]> = {
   text: ['text', 'tone'],
@@ -459,6 +468,9 @@ function checkControl(problems: Problems, where: string, control: Loose): void {
   problems.flag(`${where} highlighted`, control.highlighted);
   problems.oneOf(`${where} audience`, control.audience, AUDIENCES, false);
   switch (kind) {
+    case 'timer':
+      if (!isWhole(control.totalMs, 1) || !isWhole(control.remainingMs, 0) || control.remainingMs > control.totalMs) problems.add(where, 'timer requires whole milliseconds within totalMs');
+      break;
     case 'stick':
     case 'dpad':
     case 'tilt':
@@ -777,6 +789,7 @@ export function footprintOf(part: LayoutControl | PanelBlock): {
   width: number;
   height: number;
 } {
+  if (part.kind === 'timer') return { width: PHONE.infoColumn, height: PHONE.line.note };
   if (part.kind === 'grid')
     return gridBox(
       'grid',
@@ -900,6 +913,9 @@ export function packPhone(layout: ControllerLayout, view: PrivateView | null): P
       }
       case 'cards':
         addCards(`cards "${control.id}"`, control.cards, control.tappable === true);
+        break;
+      case 'timer':
+        panel.push(() => ({ what: 'timer', width: PHONE.infoColumn, height: PHONE.line.note }));
         break;
       case 'text':
         addWords(control.text, control.tone ?? 'body');
@@ -1122,6 +1138,7 @@ export function rejectAction(
     case 'button':
     case 'shake':
     case 'tilt':
+    case 'timer':
     case 'text':
       return `"${control.id}" is a ${control.kind}; it is not tapped`;
   }
@@ -1171,6 +1188,7 @@ export function tapSignature(layout: ControllerLayout): string {
       case 'button':
       case 'shake':
       case 'tilt':
+      case 'timer':
       case 'text':
         break;
     }

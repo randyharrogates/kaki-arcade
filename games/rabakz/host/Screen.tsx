@@ -1,3 +1,4 @@
+import { signedPoints } from '../src/rules/signed';
 import type { ContentBoundsProps } from '@kaki/platform';
 import { measureContentBounds } from './content-bounds';
 import type { Sound } from '@kaki/platform';
@@ -7,7 +8,7 @@ import { createContext } from 'preact';
 import type { ComponentChildren } from 'preact';
 import { crossfade, motionGeometry, countUpAt, countUpDuration, GHOST_OPACITY, STAGGER_MS, duration, exitDuration, easing, reducedMotion, SEAT_NUMERAL, SHAPE_STROKE, space } from '@kaki/ui';
 import type { Motion } from '@kaki/ui';
-import { TEAM_OUTCOME, teamStatusWidth, finalCardModel, createFitCache, cssLength, screenModel, screenScale, viewportStyle, fallbackMeasure as fallback } from './view-model';
+import { SCREEN, TEAM_OUTCOME, teamStatusWidth, finalCardModel, createFitCache, cssLength, screenModel, screenScale, viewportStyle, fallbackMeasure as fallback } from './view-model';
 import type { MeasureText, RabakzPublicView, ScreenModel } from './view-model';
 import './screen.css';
 import { TeamChip, teamIdentity } from './TeamChip';
@@ -85,7 +86,9 @@ function QuestionBlock({ model, reduced, slow }: { model: ScreenModel; reduced: 
   const contents = (m: ScreenModel, quiet: boolean) => <>
     <MovingBox className="rz-question" box={{ ...m.fit.boxes.prompt, x: m.fit.boxes.prompt.x - space[5], width: m.fit.boxes.prompt.width + 2 * space[5] }} reduced={quiet} slow={slow}>
       <h1 style={inlineStyle({ fontSize: m.fit.fontSize, height: m.fit.promptHeight, '--rz-prompt-headroom': m.fit.promptHeadroom, '--rz-prompt-descenders': m.fit.promptDescenders })}><Copy identity={m.prompt} reduced={quiet} slow={slow}><span style={inlineStyle({ fontSize: m.fit.fontSize })}>{m.prompt}</span></Copy></h1>
+
     </MovingBox>
+    <MovingBox className="rz-clock" box={m.fit.boxes.timer} reduced={quiet} slow={slow}>{!m.reveal && <div class="rz-timer" role="timer" aria-label="Time remaining"><div class="rz-timer-track"><div style={inlineStyle({ transform: `scaleX(${String((quiet ? Math.ceil(m.remainingSteps / 60) * 60 : m.remainingSteps) / m.totalSteps)})` })} /></div><span>{m.remainingSteps <= 300 ? Math.ceil(m.remainingSteps / 60) : ''}</span></div>}</MovingBox>
     <MovingBox className="rz-media" box={m.fit.boxes.media} reduced={quiet} slow={slow} visible={m.picture}>{m.photo && <><img src={m.photo.file} alt={m.photo.alt} /><div class="rz-photo-credit-row" aria-hidden={!m.photo.credit || undefined}>{m.photo.credit && <div class="rz-photo-credit" data-reduced={quiet || undefined} style={inlineStyle({ '--rz-credit-duration': `${String(duration.fast * slow)}ms` })}>{m.photo.credit} · {m.photo.licence}</div>}</div></>}</MovingBox>
     <OptionGrid model={m} reduced={quiet} slow={slow} />
   </>;
@@ -97,8 +100,8 @@ function QuestionBlock({ model, reduced, slow }: { model: ScreenModel; reduced: 
 
 function OptionGrid({ model, reduced, slow }: { model: ScreenModel; reduced: boolean; slow: number }) {
   const bounds = model.fit.boxes.options;
-  const width = (bounds.width - space[21]) / 2;
-  return <>{model.options.map(option => <MovingBox key={option.index} className="rz-card-box" box={{ x: bounds.x + (option.index % 2) * (width + space[21]), y: bounds.y + Math.floor(option.index / 2) * (model.fit.optionHeight + space[21]), width, height: model.fit.optionHeight }} reduced={reduced} slow={slow} style={inlineStyle({ '--rz-marks-height': cssLength(model.fit.marksHeight) })}>
+  const width = (bounds.width - SCREEN.gap) / 2;
+  return <>{model.options.map(option => <MovingBox key={option.index} className="rz-card-box" box={{ x: bounds.x + (option.index % 2) * (width + SCREEN.gap), y: bounds.y + Math.floor(option.index / 2) * (model.fit.optionHeight + SCREEN.gap), width, height: model.fit.optionHeight }} reduced={reduced} slow={slow} style={inlineStyle({ '--rz-marks-height': cssLength(model.fit.marksHeight) })}>
     <Option questionId={model.questionId} identity={model.identity} option={option} reveal={model.reveal} reduced={reduced} slow={slow} />
   </MovingBox>)}</>;
 }
@@ -215,7 +218,7 @@ export function QuestionFrame({ model, reduced = reducedMotion(), slow = 1, froz
   const seats = <footer style={inlineStyle({ '--rz-outcome-height': cssLength(TEAM_OUTCOME.height), '--rz-outcome-line': String(TEAM_OUTCOME.lineHeight) })} class="rz-footer" data-teams={model.teams.length > 0 || undefined} data-team-reveal={model.teams.length > 0 && model.reveal || undefined}>
       {(!model.teams.length || model.reveal) && <div class="rz-outcome"><Copy identity={model.reveal ? model.identity : 'Players'} reduced={reduced} slow={slow}>{model.reveal ? model.teams.length ? <span class="rz-team-outcome">{model.outcomeTeams.map(team => <TeamChip key={team} team={team} />)}<span>{model.outcome}</span></span> : model.outcome : model.teams.length ? 'Answered' : 'Players'}</Copy></div>}
       {model.teams.length ? <div class="rz-answered-teams" style={inlineStyle({ gridTemplateColumns: model.teamFooter.halves.map(h => `minmax(0, ${String(h.width)}fr)`).join(' ') })}>{model.teams.map(team => <section class="rz-answered-team" key={team.id} data-columns={model.teamFooter.halves[team.id]?.columns} aria-label={team.id === 0 ? 'Red team' : 'Blue team'}>
-        <header><TeamChip team={team.id} /><strong>{model.reveal ? <Score index={team.id} from={(team.total ?? 0) - team.gained} to={team.total ?? 0} reduced={reduced} slow={slow} frozenAt={frozenAt} /> : team.total}</strong></header>
+        <header><TeamChip team={team.id} /><strong>{model.reveal ? <Score index={team.id} from={(team.total ?? 0) - team.gained} to={team.total ?? 0} reduced={reduced} slow={slow} frozenAt={frozenAt} /> : team.total}</strong>{model.reveal && team.gained !== 0 && <span>{signedPoints(team.gained)}</span>}</header>
         <div class="rz-team-members">{Array.from({ length: 8 }, (_, seat) => model.players.find(p => p.team === team.id && p.seat === seat + 1)).map((player, index) => <SeatSlot key={index} player={player} identity={model.identity} team reduced={reduced} slow={slow}>{p => <div class="rz-team-player"><span class="rz-team-bar" aria-hidden="true" style={inlineStyle({ background: teamIdentity(team.id).colour })} />
           <span class="rz-seat-number" style={inlineStyle({ background: p.colour, color: SEAT_NUMERAL })}>{p.seat}</span>
           <span class="rz-team-player-name">{p.name}</span>
@@ -231,7 +234,7 @@ export function QuestionFrame({ model, reduced = reducedMotion(), slow = 1, froz
     </footer>;
   const moving = { reduced, slow };
   return <section class="rz-frame" data-fit={model.fit.fits ? 'fits' : 'failed'} data-theme="rabakz" data-reveal={model.reveal || undefined} data-picture={model.picture || undefined}>
-    <header class="rz-header"><span><Copy identity={model.heading} reduced={reduced} slow={slow}>{model.heading}</Copy></span><span class="rz-header-detail"><Copy identity={String(model.worth)} reduced={reduced} slow={slow}>Worth {model.worth}</Copy>{model.doublePoints && <span class="rz-double-chip">Double points</span>}<Copy identity={model.category} reduced={reduced} slow={slow}>{model.category}</Copy>{model.soloBest !== undefined && <span class="rz-play-best"> · Best {model.soloBest}</span>}</span></header>
+    <header class="rz-header"><span><Copy identity={model.heading} reduced={reduced} slow={slow}>{model.heading}</Copy></span><span class="rz-header-detail" style={inlineStyle({ fontSize: model.header.fontSize })}><span class="rz-worth-chip"><Copy identity={String(model.worth)} reduced={reduced} slow={slow}>Worth {model.worth}</Copy></span>{model.doublePoints && <span class="rz-double-chip">Double points</span>}<Copy identity={model.category} reduced={reduced} slow={slow}>{model.category}</Copy>{model.soloBest !== undefined && <span class="rz-play-best"> · Best {model.soloBest}</span>}</span></header>
     <QuestionBlock model={model} reduced={reduced} slow={slow} />
     <MovingBox className="rz-player-strip" box={model.fit.boxes.awards} {...moving}>{seats}</MovingBox>
   </section>;

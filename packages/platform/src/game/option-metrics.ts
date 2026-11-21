@@ -29,3 +29,11 @@ export function optionLabelStep(label:string,width:number,height:number,face = f
   }
   return null;
 }
+
+/** Preserve two columns where labels fit; narrow tall phones can use full-width rows. */
+export function optionColumns(options: readonly { readonly label: string; readonly face?: unknown }[], width: number, height: number, gap: number): number {
+  const columns = Math.min(2, options.length);
+  const rows = Math.ceil(options.length / Math.max(1,columns));
+  if (columns < 2 || options.every(o => optionLabelStep(o.label,(width-gap)/2,(height-(rows-1)*gap)/rows,Boolean(o.face)) !== null)) return columns;
+  return options.every(o => optionLabelStep(o.label,width,(height-(options.length-1)*gap)/options.length,Boolean(o.face)) !== null) ? 1 : columns;
+}

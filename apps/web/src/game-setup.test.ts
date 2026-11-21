@@ -251,3 +251,22 @@ it('PP-033 leader difficulty choice round-trips through setup to the session', a
     expect(f.session.start).toHaveBeenCalledWith('peek-poker', expect.anything(), { rounds: 5, difficulty: 'steady' }, expect.anything());
   } finally { f.host.stop(); }
 });
+
+it('PLAT-006 four settings plus Teams and footer fit both phones with 55px targets', async () => {
+  const { setupFit } = await import('./game-setup');
+  for (const [width, height] of [[844,390],[390,844]]) {
+    expect(setupFit(width ?? 0,height ?? 0)).toMatchObject({ fits:true,target:55 });
+  }
+});
+
+it('CTRL-002 existing game layout families retain fit at both phone sizes', async () => {
+  const { layoutFixtures } = await import('./layout-fixtures');
+  const { placeController } = await import('@kaki/platform/private-placement');
+  for (const [width,height] of [[390,844],[844,390]] as const) {
+    for (const id of ['stick-faces','options','watch','peek-pick']) {
+      const layout = layoutFixtures[id];
+      if (!layout) throw new Error('Missing existing layout');
+      expect(placeController(layout,null,{width,height:height-68},false,{}, {width,height}).fits,`${id} at ${String(width)}`).toBe(id !== 'peek-pick' || width > height);
+    }
+  }
+});

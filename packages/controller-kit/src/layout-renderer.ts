@@ -3,7 +3,7 @@ import { createElement as h } from 'preact';
 import type { ComponentChildren } from 'preact';
 import { useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { SHAPE_BUTTONS, SHAPE_STROKE, colourTokenVar, crossfade, press, pressScale, cardTurn, reducedMotion } from '@kaki/ui';
-import { PRIVATE_TEXT_STEPS, PRIVATE_STAT_STEPS, motionStatusHeight } from '@kaki/platform/private-placement';
+import { PRIVATE_TEXT_STEPS, PRIVATE_STAT_STEPS, motionStatusHeight, optionColumns } from '@kaki/platform/private-placement';
 import { PHONE } from '@kaki/platform/layout';
 import type { Size } from '@kaki/ui';
 import { MotionParts, SwipePart } from './motion-parts';
@@ -97,8 +97,8 @@ function Part({ control: c, layout, output, width, height, gap, readOnly = false
   const measurement = labelMeasurementSignature(c,width,height,gap,readOnly);
   useLayoutEffect(() => {
     if (!group.current || readOnly || (c.kind !== 'options' && c.kind !== 'grid')) return;
-    const columns = c.kind === 'grid' ? c.cols : Math.min(2,c.options.length);
-    const rows = c.kind === 'grid' ? c.rows : Math.ceil(c.options.length/2);
+    const columns = c.kind === 'grid' ? c.cols : optionColumns(c.options,width,height,gap);
+    const rows = c.kind === 'grid' ? c.rows : Math.ceil(c.options.length/Math.max(1,optionColumns(c.options,width,height,gap)));
     return observeLabelGroup(group.current,labelCellBox(c.kind,width,height,columns,rows,gap));
   }, [measurement]);
   const send = (phase: LayoutOutput['phase'], value: LayoutValue) => { output(layoutOutput(layout,c.id,phase,value)); };
@@ -106,6 +106,7 @@ function Part({ control: c, layout, output, width, height, gap, readOnly = false
   const gesture = useRef<typeof send | null>(null);
   const directions = useRef(new Map<string,typeof send>());
   let content: ComponentChildren = null;
+  if (c.kind === 'timer') content = h(TimerBar, { totalMs: c.totalMs, remainingMs: c.remainingMs });
   if (c.kind === 'stick') content = h(Stick, { onChange: vector => {
     gesture.current ??= latest.current;
     gesture.current('change',vector);
@@ -117,13 +118,13 @@ function Part({ control: c, layout, output, width, height, gap, readOnly = false
   if (c.kind === 'options' || c.kind === 'grid' || c.kind === 'cards') {
     const items = c.kind === 'options' ? c.options : c.kind === 'grid' ? c.cells : c.cards;
     const selectionFade = (c.kind === 'grid' && items.some(cell => cell.image !== undefined)) || (c.kind === 'options' && items.length === 1);
-    content = h('div', { ref:group, class:`ka-layout-items ka-layout-${c.kind}`, 'data-single-option': c.kind === 'options' && items.length === 1 ? 'true' : undefined, style: { gridTemplateColumns: c.kind === 'cards' ? `repeat(${String(items.length)}, 1fr)` : `repeat(${String(c.kind === 'grid' ? c.cols : Math.min(2,items.length))}, 1fr)` } }, ...items.map((item,index) => {
+    content = h('div', { ref:group, class:`ka-layout-items ka-layout-${c.kind}`, 'data-single-option': c.kind === 'options' && items.length === 1 ? 'true' : undefined, style: { gridTemplateColumns: c.kind === 'cards' ? `repeat(${String(items.length)}, 1fr)` : `repeat(${String(c.kind === 'grid' ? c.cols : optionColumns(c.options,width,height,gap))}, 1fr)` } }, ...items.map((item,index) => {
       const label = item.faceDown ? c.kind === 'grid' ? `Card ${String(index+1)}` : 'Hidden card' : item.label ?? '';
       const mark = ({ spade:'♠',heart:'♥',club:'♣',diamond:'♦' } as Record<string,string>)[item.mark ?? ''] ?? item.mark;
       const content = item.image ? h(Picture, { url: images?.[item.image], mask: images?.[`${item.image}-mask`], ...(item.colour ? { colour: item.colour } : {}), label }) : c.kind === 'cards' && !item.faceDown ? h('span',{ class:'ka-layout-card-face' },h('span',null,item.label),h('span',null,mark)) : item.faceDown ? null : label;
       if ((c.kind === 'cards' && !c.tappable) || (c.kind === 'grid' && readOnly)) return h('div', { key:item.id ?? index, class:'ka-layout-card', 'data-state':item.state, 'data-focus':String(item.focus === true), style:item.colour && !item.faceDown ? { background:colourTokenVar(item.colour) } : undefined, 'aria-label':label, ...(item.faceDown ? { role:'img', class:'ka-layout-card ka-layout-card-back' } : {}) },c.kind === 'grid' ? h('span',{ class:'ka-private-grid-label' },content) : content);
-      const columns = c.kind === 'grid' ? c.cols : c.kind === 'options' ? Math.min(2,items.length) : items.length;
-      const rows = c.kind === 'grid' ? c.rows : c.kind === 'options' ? Math.ceil(items.length/2) : 1;
+      const columns = c.kind === 'grid' ? c.cols : c.kind === 'options' ? optionColumns(c.options,width,height,gap) : items.length;
+      const rows = c.kind === 'grid' ? c.rows : c.kind === 'options' ? Math.ceil(items.length/Math.max(1,optionColumns(c.options,width,height,gap))) : 1;
       return h(Target, { ...(c.kind === 'options' || c.kind === 'grid' ? { box:labelCellBox(c.kind,width,height,columns,rows,gap) } : {}), selectionFade, key:item.id ?? index, id:`${c.id}:${item.id ?? String(index)}`, label:label || `Cell ${String(index+1)}`, content, item, value:c.kind === 'grid' ? index : item.id ?? '', output:send, ...(item.face ? { face:item.face } : {}) });
     }));
   }
@@ -439,4 +440,39 @@ export function LayoutEngine(props: LayoutEngineProps) {
   }, [transition]);
   useLayoutEffect(() => () => { layoutFade.current?.(); privateFades.current.forEach(finish => { finish(); }); root.current?.parentElement?.querySelectorAll('.ka-layout-ghost, .ka-private-ghost').forEach(el => { el.remove(); }); }, []);
   return h('div', { ref:root, class:'ka-layout-engine', 'data-picture-grid': String(props.layout.controls.some(c => c.kind === 'grid' && c.cells.some(cell => cell.image))), 'data-fits':String(placement.fits && panelFits), 'data-margin':String(placement.margin), 'data-gap':String(placement.gap), style:{ width:`${String(props.area.width)}px`,height:`${String(props.area.height)}px`, ...(fitScale < 1 ? { transform:`scale(${String(fitScale)})`, transformOrigin:'top center' } : {}), '--layout-margin':`var(--ka-space-${String(placement.margin)})`, '--layout-gap':`var(--ka-space-${String(placement.gap)})`, '--layout-grid-gap':`var(--ka-space-${String(placement.gap === 5 ? 5 : 8)})` }, 'data-revision':props.layout.revision }, h('div', { class:'ka-layout-surface', 'aria-hidden':'true' }), statusHeight > 0 && h(MotionParts, { statusBox:placement.status ?? undefined, layout:props.layout, leader:props.isLeader ?? false, output:props.onOutput, onReady:() => { const first = root.current?.querySelector<HTMLElement>('.ka-layout-part :is(button:not(:disabled), [tabindex], .ka-stick, [data-kind=swipe] > div)'); if (first) { if (!first.matches('button, [tabindex]')) first.tabIndex = -1; first.focus(); } } }), placement.panel && metrics && placement.fits && h('section',{ class:'ka-private-panel','aria-label':'Private display',style:{ flexDirection:metrics.widths ? 'row' : 'column',left:`${String(placement.panel.left)}px`,top:`${String(placement.panel.top)}px`,width:`${String(placement.panel.width)}px`,height:`${String(placement.panel.height)}px` } },...privateBlocks(props.privateView,props.isLeader ?? false).map((block,index) => h('div',{ key:index,class:'ka-private-block',style:{ ...(metrics.widths ? { width:`${String(metrics.widths[index] ?? 0)}px` } : {}),height:`${String(metrics.heights[index] ?? 0)}px`,...(block.kind === 'grid' ? { width:`${String(((metrics.heights[index] ?? 0)-(block.rows-1)*(placement.gap === 5 ? 5 : 8))/block.rows*block.cols+(block.cols-1)*(placement.gap === 5 ? 5 : 8))}px`,alignSelf:'center' } : {}),...(block.kind === 'cards' ? { width:`${String(block.cards.length*(metrics.heights[index] ?? 0)*PHONE.card.width/PHONE.card.height+Math.max(0,block.cards.length-1)*placement.gap)}px`,alignSelf:'center' } : {}), '--private-card-type':`var(--ka-phone-type-${(metrics.heights[index] ?? 0) < PHONE.card.height ? '21' : '34'})`, '--private-stat-value':`var(--ka-phone-type-${String(metrics.steps[index] ?? 21)})`  } },h(PrivateBlock,{ block,layout:props.layout,gap:placement.gap,images:props.images })))), ...placement.parts.map(p => h('div', { key:`${p.control.id}:${p.control.kind}${p.control.kind === 'button' ? p.control.button : ''}`, 'data-part':p.control.id, 'data-highlighted':String(p.control.highlighted === true), class:'ka-layout-part', style:{ left:`${String(p.left)}px`,top:`${String(p.top)}px`,width:`${String(p.width)}px`,height:`${String(p.height)}px`, '--control-size':`${String((p.width-2*placement.gap)/3)}px`, '--control-height':`${String((p.height-2*placement.gap)/3)}px` } },h(Part,{ control:p.control,layout:props.layout,output:props.onOutput,width:p.width,height:p.height,gap:placement.gap,images:props.images }))));
+}
+
+/** Synchronise snapshots without restarting an already aligned linear animation. */
+function TimerBar({ totalMs, remainingMs }: { totalMs: number; remainingMs: number }) {
+  const bar = useRef<HTMLDivElement>(null);
+  const clock = useRef({ end: 0, total: 0, reduced: false, animation: undefined as Animation | undefined });
+  const [left, setLeft] = useState(remainingMs);
+  useLayoutEffect(() => {
+    const end = performance.now() + remainingMs;
+    const reduced = reducedMotion();
+    const previous = clock.current;
+    const reset = Math.abs(previous.end - end) > 100 || previous.total !== totalMs || previous.reduced !== reduced;
+    if (reset) {
+      previous.animation?.cancel();
+      previous.animation = undefined;
+      if (!reduced) previous.animation = bar.current?.animate([
+        { transform: `scaleX(${String(remainingMs / totalMs)})` }, { transform: 'scaleX(0)' },
+      ], { duration: remainingMs, easing: 'linear', fill: 'forwards' });
+    }
+    previous.end = end; previous.total = totalMs; previous.reduced = reduced;
+    if (reduced && bar.current) bar.current.style.transform = `scaleX(${String(Math.ceil(remainingMs / 1000) * 1000 / totalMs)})`;
+    setLeft(remainingMs);
+  }, [totalMs, remainingMs]);
+  useLayoutEffect(() => {
+    const update = () => {
+      const value = Math.max(0, clock.current.end - performance.now());
+      setLeft(value);
+      if (clock.current.reduced && bar.current) bar.current.style.transform = `scaleX(${String(Math.ceil(value / 1000) * 1000 / clock.current.total)})`;
+    };
+    const interval = setInterval(update, 1000);
+    return () => { clearInterval(interval); clock.current.animation?.cancel(); };
+  }, []);
+  return h('div', { class: 'ka-timer', role: 'timer', 'aria-label': 'Time remaining' },
+    h('div', { class: 'ka-timer-track' }, h('div', { ref: bar, class: 'ka-timer-fill' })),
+    h('span', null, left <= 5000 ? String(Math.ceil(left / 1000)) : ''));
 }

@@ -35,6 +35,16 @@ function optionLabelsFit(placement:Placement):boolean {
   });
 }
 export function packLayout(layout: Layout, area: Size, leader: boolean, optionWidths: Readonly<Record<string, number>>, margin: 13 | 8, gap: 13 | 8 | 5 = space[13], viewport: Size = area, contentWidths:Readonly<Record<string,number>> = {}): Placement {
+  const timers = visibleParts(layout, leader).filter(c => c.kind === 'timer');
+  if (timers.length) {
+    const reserve = timers.length * (PHONE.line.note + gap);
+    const body = packLayout({ ...layout, controls: layout.controls.filter(c => c.kind !== 'timer') },
+      { ...area, height: area.height - reserve }, leader, optionWidths, margin, gap, viewport, contentWidths);
+    return { ...body, parts: [...timers.map((control, index) => ({ control, left: margin,
+      top: margin + index * (PHONE.line.note + gap), width: area.width - 2 * margin, height: PHONE.line.note })),
+      ...body.parts.map(part => ({ ...part, top: part.top + reserve }))],
+      required: { ...body.required, height: body.required.height + reserve }, fits: body.fits };
+  }
   const gridGap = gap === space[5] ? gap : space[8];
   const controls = visibleParts(layout, leader).filter(c => !(c.id === 'header-heading' && c.kind === 'text' || c.id === 'header-action' && c.kind === 'options' && c.options.length === 1));
   const parts: PlacedPart[] = [];

@@ -54,7 +54,7 @@ it('RZ-032 D-114 only leaders have panels, including every tied leader; zero has
   }
   const zero = rowTree(100, 0, 1).find(n => n.props.class === 'rz-delta');
   expect(zero?.props['data-chip']).toBeUndefined();
-  expect(zero?.props.children).toEqual(['+', 0]);
+  expect(zero?.props.children).toBe('0');
 });
 it('RZ-032 D-114 name/score columns share the golden split and headings align with totals', () => {
   const view = rabakz.publicView(scenario('scoreboard', 8));
@@ -383,5 +383,19 @@ it('RZ-032 every results header reserves display-font scroll clearance, not only
     const header = tree.find(n => n.props.class === 'rz-header');
     expect(header?.type).toBe('header');
     expect(nodes(header?.props.children)[0]?.type).toBe('h1');
+  }
+});
+
+it('RZ-007 negative five-question player and team deltas use a true minus', () => {
+  const state = scenario('scoreboard-teams', 4);
+  const view = rabakz.publicView(state);
+  const negative = { ...view, players: view.players.map(p => ({ ...p, score:50,previousScore:150 })), teamScores:[50,50],previousTeamScores:[150,150] };
+  const board = scoreboardModel(negative);
+  const tree = nodes(ResultsFrame({ view:negative,board,reduced:true,slow:1 }));
+  const teamDeltas = tree.filter(n => n.props.class === 'rz-delta');
+  expect(teamDeltas.map(n => n.props.children)).toEqual(['−100','−100']);
+  for (const player of board.players) {
+    const row = nodes(PlayerRow({ player,index:0,box:rowPosition(0,false),reduced:true,slow:1 }));
+    expect(row.find(n => n.props.class === 'rz-delta')?.props.children).toBe('−100');
   }
 });

@@ -54,3 +54,9 @@ it('same game object skips traversal, but an audience change still refreshes del
   expect(reads).toBeGreaterThan(initialReads);
   expect(transport.sent).toHaveLength(8);
 });
+
+it('a timer that only counts down is the same layout; a different length is not', () => {
+  const at = (remainingMs: number, totalMs = 20_000): ControllerLayout => ({ revision: 1, controls: [{ kind: 'timer', id: 't', totalMs, remainingMs }] });
+  expect(sameLayout(at(20_000), at(12_345))).toBe(true);
+  expect(sameLayout(at(20_000), at(15_000, 15_000))).toBe(false);
+});

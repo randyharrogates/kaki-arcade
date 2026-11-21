@@ -21,7 +21,7 @@ describe('R-03 public screen model', () => {
     expect(m.heading).toBe(name.startsWith('reveal-teams') ? 'Question 10 of 10' : (name === 'next-question' || name === 'perf-next-question') ? 'Question 2 of 10' : 'Question 1 of 10');
     expect(m.options.map(o => o.shape)).toEqual(['cross', 'circle', 'square', 'triangle']);
     expect(m.options).toHaveLength(4);
-    expect(JSON.stringify(m)).not.toMatch(/timer|countdown|time left|progress|elapsed|fastest|seconds/iu);
+    expect(JSON.stringify(m)).not.toMatch(/firstCorrect|firstWorth|elapsed|fastest/iu);
     expect(m.players).toHaveLength(name === 'one-player' ? 1 : ['departed-winner', 'departed-during-reveal'].includes(name) ? 7 : 8);
     expect(m.fit.fits).toBe(true);
   });
@@ -92,11 +92,11 @@ describe('R-03 public screen model', () => {
       }
     }
   });
-  it('RZ-003 has no runtime rules-state dependency, HTML sink or time-pressure element', () => {
+  it('RZ-003 has no runtime rules-state dependency or HTML sink', () => {
     const component = readFileSync('games/rabakz/host/Screen.tsx', 'utf8');
     const vm = readFileSync('games/rabakz/host/view-model.ts', 'utf8');
     expect(vm).toContain("import type { publicView }");
-    expect(component).not.toMatch(/from ['"].*rules|innerHTML|dangerouslySetInnerHTML|<progress|<time\b|countdown|timer/iu);
+    expect(component).not.toMatch(/from ['"].*rules\/(?!signed)|innerHTML|dangerouslySetInnerHTML/iu);
     expect(vm).not.toMatch(/\bState\b|\.questions\b|\.elapsed\b|\.tick\b|\.firstCorrect\b/u);
     expect(component).toContain('clipPath'); expect(component).toContain('GHOST_OPACITY');
   });
@@ -280,7 +280,7 @@ it('RZ-030 picture maximum copy, eight wide names and three winners fit beside m
       expect((box.y + box.height) * scale).toBeLessThanOrEqual(height - 55 * scale);
     }
     for (const option of fit.options) {
-      expect(option.lines.length * option.size * 1.3 + 55 + 5 + 16).toBeLessThanOrEqual(fit.optionHeight);
+      expect(option.lines.length * option.size * 1.3 + 55 + 5 + 2 * SCREEN.padding).toBeLessThanOrEqual(fit.optionHeight);
     }
     expect(fit.boxes.options.y + fit.boxes.options.height).toBeLessThan(fit.boxes.awards.y);
   }
@@ -318,8 +318,8 @@ it('RZ-005 every public field and visible seat field hides a correct answer unti
   for (let seat = 0; seat < 8; seat++) {
     const state = scenario('open');
     const after = rabakz.publicView(advance(state, [answer(state, seat, state.questions[0]?.correct ?? 0)]));
-    expect(after).toEqual(before);
-    expect(screenModel(after)).toEqual(screenModel(before));
+    expect(after).toEqual({ ...before, remainingSteps: before.remainingSteps - 1 });
+    expect(screenModel(after)).toEqual(screenModel({ ...before, remainingSteps: before.remainingSteps - 1 }));
   }
   expect(screenModel(before)?.teams).toEqual([]); // The split Answered row is team-only (D-216).
 });
@@ -746,9 +746,9 @@ it('RZ-005 RZ-012 team public fields and screen hide each correct press until re
   const before = rabakz.publicView(state);
   for (let seat = 0; seat < 8; seat++) {
     const after = rabakz.publicView(advance(state, [answer(state, seat, state.questions[0]?.correct ?? 0)]));
-    expect(after).toEqual(before);
+    expect(after).toEqual({ ...before, remainingSteps: before.remainingSteps - 1 });
     expect(after.teamAwards ?? [0, 0]).toEqual([0, 0]);
-    expect(screenModel(after)).toEqual(screenModel(before));
+    expect(screenModel(after)).toEqual(screenModel({ ...before, remainingSteps: before.remainingSteps - 1 }));
   }
 });
 
@@ -757,5 +757,21 @@ it('RZ-007 carries worth and signed losses to the TV reveal model', () => {
   const display = screenModel({ ...view, worth: 30,
     players: view.players.map((p, index) => index === 0 ? { ...p, gained: -50 } : p) });
   expect(display?.worth).toBe(30);
-  expect(display?.players[0]?.wonLabel).toBe('-50');
+  expect(display?.players[0]?.wonLabel).toBe('−50');
+});
+
+it('RZ-007 metadata fits with Worth, final double and best at 1280 and 1920', async () => {
+  const { headerFit } = await import('./view-model');
+  for (const width of [1280,1920]) {
+    const fit = headerFit('Question 50 of 50', 'Games, comics and anime', true, 99999);
+    expect(fit.fits).toBe(true);
+    expect(fit.width * width / 1920).toBeLessThanOrEqual(fit.available * width / 1920);
+  }
+});
+
+it('RZ-006 Red reveal header counts from the total before its net −50 change', () => {
+  const view = rabakz.publicView(scenario('reveal-teams'));
+  const display = screenModel({...view,teamScores:[50,100],teamChanges:[-50,0]});
+  expect(display?.teams[0]).toMatchObject({total:50,gained:-50});
+  expect((display?.teams[0]?.total ?? 0)-(display?.teams[0]?.gained ?? 0)).toBe(100);
 });

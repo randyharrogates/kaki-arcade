@@ -29,6 +29,8 @@ export const rabakz: GameModule<State, Settings, ReturnType<typeof publicView>> 
         options: ([10, 30, 50] as const).map((value) => ({ value, label: String(value) })) },
       ...(values.length >= 2 ? [{ kind: 'multi' as const, id: 'categories' as const, label: 'Categories', default: [],
         noneLabel: 'Mixed', options: values }] : []),
+      { kind: 'choice', id: 'timePerQuestion', label: 'Time per question', default: 20,
+        options: ([15, 20, 30] as const).map(value => ({ value, label: `${String(value)} s` })) },
       { kind: 'choice', id: 'difficulty', label: 'Difficulty', default: 'mixed', help: 'Easy suits children',
         options: (['easy', 'mixed', 'hard'] as const).map((value) => ({ value, label: value.slice(0, 1).toUpperCase() + value.slice(1) })) },
     ], check: settings => setupProblem(table, settings) };
