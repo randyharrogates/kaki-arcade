@@ -2,6 +2,9 @@
 
 Newest first. One entry per closed slice, naming the requirement IDs.
 
+## 2026-11-21 — K-06b merged (D-341, D-344)
+- CTRL-007, CTRL-002: the motion status row never pushes a control below its floor; on a sideways iPhone the face buttons stay 110 px (the row sits over the stick column), and on the shortest Safari screen they scale exactly as without motion. Conformance places motion layouts with the same function as the phone.
+
 ## 2026-11-21 — T-11 and A-06b merged (D-318, D-342)
 - TR-050, TR-040, TR-010: Wok Kaki has eight co-op levels across the kopitiam, hawker centre, pasar malam and zi char venues, each with its own layout and twist (lunch rush, pass counters, a moving trolley that reverses when blocked); dishes arrive gradually and fires start from level 5.
 - TR-009: a throw hops over the trolley in two legs.
