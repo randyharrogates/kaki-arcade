@@ -1280,3 +1280,42 @@ pass or new evidence claimed. Integrator: rerun C-12 with 2 phones, inspect
 pause/quit and later stills; confirm Effects retains its initial value after
 traversal. Existing shot names/order remain. Runtime/visual confirmation is
 pending; no app fault established by the supplied log.
+
+## Round 26 — C-16 TV cook readiness (PLAT-022, PLAT-023, TR-064)
+
+- C-16-start-game: rerun 5 times out on the retired phone-choice heading
+  after chooseLevel. Read the supplied log and inspected
+  X-14/uat/evidence/C-16-start-game/rerun5-1122/121-host-failure.png:
+  the TV shows the current cook picker and its stick/Circle/Cross hint;
+  seat 1 is ready and seat 2 is choosing. This is a script fault.
+- Immediately after chooseLevel, call the existing tools/uat/cook-picker.ts
+  readyPhones for every phone, then enterLevelPlay to skip any first-run
+  tutorial through the leader's real input. Removed the obsolete heading
+  wait and the later duplicate readiness calls. Removed the picker-only
+  phone status wait, which could also reject a seat already ready. Retained
+  each controller's seat/name/connection, Circle/Cross and absent cook-list
+  assertions. Existing controller and running shot names/order remain;
+  Wok Kaki running stills now follow readiness and entry into level play.
+- Sweep of every uat/slices file and tools/uat for the three requested terms,
+  plus cook/phone/button variants: only C-16 required correction. T-08,
+  T-09, T-10, T-17, A-12 and C-29d already use readyPhones. T-09's phone
+  strings describe remote status, not phone choices. X-11 deliberately tests
+  TV picks, release and readiness with host acknowledgement; X-13 likewise
+  readies TV picks with acknowledged Circle inputs. C-24 checks the TV picker
+  closes. The shared helper reads TV readiness; its tests explicitly cover
+  stale phone status. slice-flags.json's T-09 entry is a slice identifier.
+  No remaining old heading or phone cook-list interaction found.
+
+### Validation
+
+Checks ran one at a time with VITEST_MAX_WORKERS=2 and
+PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false: cook-picker.test.ts passed (7
+non-DOM tests; helper unchanged), pnpm exec tsc -b passed, ESLint on the
+changed C-16 script passed, design lint passed (738 files).
+
+### Close-out and Requests
+
+No git, browser/DOM tests, pnpm uat, dependencies or app changes. No new app
+fault identified or runtime pass claimed. Integrator: rerun C-16 with at
+least two phones and inspect the existing start strips, controller stills
+and running stills after the TV cook choice completes.
