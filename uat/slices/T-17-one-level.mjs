@@ -167,7 +167,8 @@ export default async function oneLevel(h) {
     await h.frameStrip('dish-served',h.host,{frames:8,everyMs:89,checkFrame:async i=>{if(i===1)await cross(h,phone);}});
     assert.ok(((await view(h.host)).kitchens[0]?.score ?? 0)>=100);await still(h,'served',solo);
   },180000);
-  await h.step('Solo results',async()=>{await finish(h);await phone.getByRole('button',{name:'Play again',exact:true}).waitFor();await still(h,'solo-results',solo);},240000);
+  await h.step('Solo results',async()=>{await finish(h);await h.host.getByText('Play again',{exact:true}).waitFor(); // D-355: the choice is on the TV; the phone is the remote
+    assert.equal(await phone.getByRole('button',{name:'Play again',exact:true}).count(),0,'No Play again button on the phone (D-355)');await still(h,'solo-results',solo);},240000);
   await h.step('New room: three cooks, fourth phone joins mid-round, eight phones connected',async()=>{
     const oldCode=h.code;
     await h.host.goto(h.origin);await h.host.evaluate(()=>{sessionStorage.clear();});await h.createRoom();
