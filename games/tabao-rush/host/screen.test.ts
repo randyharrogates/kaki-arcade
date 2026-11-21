@@ -453,7 +453,7 @@ it('keeps the packed done plaque pulse on the art container and drops it under r
   const view=tabaoRush.publicView(state) as View;
   const frame={rect:[0,0,44,44],trim:[0,0],sourceSize:[44,44],anchor:[0,0],anchors:{},metadata:{stateLayers:{empty:[],working:[],done:['station-cue-done']}}} satisfies Packed['frame'];
   const packed={texture:new Texture(),frame};
-  const assets={frames:new Map([['station-chop',packed],['station-cue-done',packed]]),animations:new Map(),divisor:1} as Assets;
+  const assets:Assets={frames:new Map([['station-chop',packed],['station-cue-done',packed]]),animations:new Map(),divisor:1,portraits:new Map(),destroy(){}};
   const panels=createPanels(new Container(),assets,view.stations.length);
   const transition=(status:string)=>({...view,stations:view.stations.map(s=>s.type==='chop'?{...s,status}:s)}) as View;
   panels.update(transition('working'),false);panels.update(transition('done'),false);
