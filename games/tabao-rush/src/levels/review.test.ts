@@ -33,7 +33,7 @@ it('TR-050 catalogue ids ignore case and ordinals are unique', () => {
   expect(validateCatalogue([F, { ...X, ordinal: F.ordinal, firesEnabled: false }]).join()).toContain('ordinals must be unique');
   expect(validateCatalogue(LEVELS)).toEqual([]);
 });
-it('TR-050 D-093 seeds use default stars, venues and no unimplemented twists', () => {
+it('TR-005 TR-050 D-093 seeds use authored star bases, venues and implemented twists', () => {
   for (const level of LEVELS) {
     expect(level.soloThresholds).toEqual([200, 400, 600]);
     expect(level.twists[0]?.kind).toBe(level.ordinal <= 2 ? 'lunch-rush' : level.ordinal % 2 ? 'pass-counter' : 'moving-trolley');

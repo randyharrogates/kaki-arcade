@@ -9,6 +9,11 @@ import { moveCooks } from './movement';
 import { COOK_RADIUS, DASH_DISTANCE, SOFT_SEPARATION, WALK_SPEED, items } from './state';
 import type { Cook, Facing, Station, TabaoState } from './state';
 
+// TR-052: four versus bots can staff two recipes with two workers each.
+const VERSUS_PARALLEL_CREW = 4;
+// D-366: allow one three-second chop cycle before shelving secondary food.
+const COUNTER_HANDOFF_WAIT = 3 * STEPS_PER_SECOND;
+
 interface BotTransport { readonly item: number; readonly kind: string; readonly station: Station['type']; readonly launch?: number; readonly facing?: Facing; readonly rest?: number }
 export interface BotPlan {
   readonly ready?: { readonly item: number; readonly at: number } | undefined;
@@ -45,7 +50,9 @@ function kitchenSide(s: TabaoState, kitchen: string | undefined, tile: number): 
 const inKitchen = (s: TabaoState, c: Cook, tile: number) => !s.versus || kitchenSide(s, c.kitchen, tile);
 const ownTile = (s: TabaoState, c: Cook) => Math.floor(c.y) * s.level.width + Math.floor(c.x);
 function neighbours(s: TabaoState, tile: number): number[] {
-  return [-s.level.width, 1, s.level.width, -1].map(d => tile + d).filter(t =>
+  // TR-052: mirror automated kitchens; mixed crews retain the established human-approach order.
+  const horizontal = s.versus && tile % s.level.width > Math.floor(s.level.width / 2) && !s.players.some(p => p.team === 1 && !p.bot && !p.spectating) ? -1 : 1;
+  return [-s.level.width, horizontal, s.level.width, -horizontal].map(d => tile + d).filter(t =>
     Math.abs(t % s.level.width - tile % s.level.width) + Math.abs(Math.floor(t / s.level.width) - Math.floor(tile / s.level.width)) === 1 && s.level.tiles[t]?.kind === 'floor');
 }
 function trolleyPath(s: TabaoState): readonly number[] {
@@ -166,8 +173,13 @@ function assignment(s: TabaoState, c: Cook, slot: number, available: ReadonlySet
   const lone = s.cooks.filter(other => other.kitchen === c.kitchen && s.players.some(p => p.id === other.id && p.bot)).length === 1;
   const toast = lone ? counters.find(t => s.botJobs?.[t.tile]?.dish === 'kaya-toast') : undefined;
   const breadReady = toast?.content?.contents?.some(f => f.ingredient === 'bread' && f.processes?.includes('spread'));
-  const auxiliary = toast && breadReady && !toast.content?.cup ? counters.find(t => s.botJobs?.[t.tile]?.auxiliary) : undefined;
-  const station = auxiliary ?? toast ?? counters[slot % Math.max(1,counters.length)];
+  const crew = s.cooks.filter(other => other.kitchen === c.kitchen && s.players.some(p => p.id === other.id && p.bot));
+  // TR-005/TR-006: a two-worker toast crew must staff its cup workspace.
+  // Both workers choosing slot zero leaves cooked drinks in both hands and
+  // nobody free to fetch the cup. The primary worker finishes the bread.
+  const duoToast = !s.versus && crew.length === 2 ? counters.find(t => s.botJobs?.[t.tile]?.dish === 'kaya-toast') : undefined;
+  const auxiliary = (toast && breadReady && !toast.content?.cup || duoToast && crew[1]?.id === c.id) ? counters.find(t => s.botJobs?.[t.tile]?.auxiliary) : undefined;
+  const station = auxiliary ?? toast ?? duoToast ?? counters[slot % Math.max(1,counters.length)];
   const primary = station && s.botJobs?.[station.tile];
   const orders = s.kitchens?.find(k=>k.id===(c.kitchen ?? 'coop'))?.orders ?? [];
   const candidates = counters.length===1 && slot>0 && s.level.allowedDishes?.length!==1
@@ -253,7 +265,13 @@ function task(s: TabaoState, c: Cook, reserved: Set<number>, orderIndex: number,
       });
       if(destination) return result(destination);
       const needed=!!recipe?.ingredients.some(p=>matches(p.ingredient,held.ingredient)) || Object.values(s.botJobs ?? {}).some(j=>RECIPES.find(r=>r.id===j.dish)?.ingredients.some(p=>matches(p.ingredient,held.ingredient)));
-      if(!needed) {
+      // TR-053 / D-366: a prepared secondary dish must not occupy a worker
+      // while the single counter finishes committed food for another recipe.
+      // Unattended rice can continue while the freed carrier helps with chopping;
+      // attended wok/grill recipes retain their workers and existing staging.
+      const primary = RECIPES.find(r => r.id === s.botJobs?.[assigned?.tile ?? -1]?.dish);
+      const waitingForCounter = !s.versus && job.preparing && primary?.ingredients.some(p => p.steps.includes('rice')) && s.tick - (s.botPlans?.[c.id]?.ready?.at ?? s.tick) >= COUNTER_HANDOFF_WAIT && kitchenStations.every(t => t.type !== 'plating' || !!t.content?.contents?.length);
+      if(!needed || waitingForCounter) {
         const shelf=s.level.tiles.findIndex((tile,at)=>tile.kind==='counter' && !s.inventory.counters[at] && !s.inventory.reserved[at] && !reserved.has(at) && humanAccess(s,c.kitchen,at));
         if(shelf>=0) return {tile:shelf};
       }
@@ -311,7 +329,7 @@ function task(s: TabaoState, c: Cook, reserved: Set<number>, orderIndex: number,
     ? s.cooks.some(other => other.id === (i.place.kind === 'held' ? i.place.cook : '') && other.kitchen === c.kitchen && s.players.some(p => p.id === other.id && p.bot))
     : i.place.kind === 'flight' ? s.players.some(p=>p.bot && p.id===(i.place.kind==='flight' ? i.place.thrower : '')) : i.place.kind === 'counter' && kitchenStations.some(t => t.tile === (i.place.kind === 'counter' ? i.place.tile : -1)));
   const bots=s.cooks.filter(other=>other.kitchen===c.kitchen && s.players.some(p=>p.id===other.id && p.bot)).length;
-  const demand=available.size===1 ? Math.max(1,Math.min(pending.filter(o=>o.dish===recipe.id).length,Math.max(1,Math.min(2,Math.floor(bots/3))))) : 1;
+  const demand=available.size===1 ? Math.max(1,Math.min(pending.filter(o=>o.dish===recipe.id).length,Math.max(1,Math.min(2,s.versus && bots >= VERSUS_PARALLEL_CREW ? 2 : Math.floor(bots/3))))) : 1;
   const loose = items(s).find(i => !containerOf(i) && i.kind !== 'burnt' && recipe.ingredients.some(p => matches(p.ingredient,i.ingredient) && all.flatMap(food).filter(f=>f.kind!=='burnt' && matches(p.ingredient,f.ingredient)).length<demand) &&
     (i.place.kind === 'floor' || (i.place.kind === 'counter' && s.level.tiles[i.place.tile]?.kind === 'counter')) &&
     inKitchen(s,c,i.place.tile) && !reserved.has(i.place.tile) && (i.place.kind === 'floor' ? [i.place.tile] : neighbours(s, i.place.tile)).some(tile => tile === ownTile(s,c) || path(s,c,tile,new Set()).length > 0));
@@ -320,11 +338,12 @@ function task(s: TabaoState, c: Cook, reserved: Set<number>, orderIndex: number,
   const supplied=all.flatMap(i=>i.place.kind==='held' && 'dish' in checkRecipe(i) && !(toast && containerOf(i)==='cup') ? [] : food(i));
   const count=(p: typeof recipe.ingredients[number])=>supplied.filter(f=>f.kind!=='burnt' && matches(p.ingredient,f.ingredient)).length;
   const ingredient = [...recipe.ingredients].sort((a,b) => count(a)-count(b)).find(p => {
-    // The lone toast cook must finish/turn/spread its bread before holding a
-    // drink. Its auxiliary cup job then prepares the drink with a free workspace.
-    if (recipe.id === 'kaya-toast' && p.ingredient === 'drink' && !s.cooks.some(other => other.id !== c.id && other.kitchen === c.kitchen && s.players.some(player => player.id === other.id && player.bot))) return false;
+    // The primary toast worker finishes the bread. A lone worker switches
+    // to its cup job afterwards; a two-worker crew staffs that job separately.
+    if (recipe.id === 'kaya-toast' && p.ingredient === 'drink' && (!s.versus && bots === 2 || !s.cooks.some(other => other.id !== c.id && other.kitchen === c.kitchen && s.players.some(player => player.id === other.id && player.bot)))) return false;
     const tile = (p.ingredient === 'drink' ? s.botCrates?.kopi ?? s.botCrates?.teh : s.botCrates?.[p.ingredient]);
-    const needed = Math.max(demand,Object.values(s.botJobs ?? {}).filter(j => RECIPES.find(r=>r.id===j.dish)?.ingredients.some(part=>part.ingredient===p.ingredient)).length);
+    const ingredientJobs = Object.values(s.botJobs ?? {}).filter(j => RECIPES.find(r=>r.id===j.dish)?.ingredients.some(part=>part.ingredient===p.ingredient));
+    const needed = Math.max(demand, !s.versus && bots === 2 ? new Set(ingredientJobs.map(j => j.order)).size : ingredientJobs.length);
     // Broth in flight or still cooking is supply, but cannot accept noodles.
     // It may already have been moved into the bowl by another cook.
     const potReady = p.ingredient !== 'noodles' || kitchenStations.some(t =>
@@ -381,6 +400,11 @@ function kitchenBotInputs(state: TabaoState, inputs: StepInputs): { state: Tabao
     const toastOwner=Object.entries(state.botJobs ?? {}).find(([tile,j])=>!j.auxiliary && j.dish==='kaya-toast' && (!!state.stations?.[Number(tile)]?.content || j.portion===undefined))?.[0];
     const readyHeld = state.cooks.filter(c => state.players.find(p=>p.id===c.id)?.bot).flatMap(c => { const held = state.inventory.held[c.id]; const checked = held && checkRecipe(held); return checked && 'dish' in checked ? [checked.dish] : []; });
     for (const station of Object.values(state.stations ?? {}).filter(t => t.type === 'plating')) {
+      // TR-005/TR-006: two workers staff one primary recipe. Unstaffed
+      // counter jobs inflate ingredient demand and can fill both hands while
+      // an attended station waits. Toast's auxiliary cup is assigned below.
+      const workers = state.cooks.filter(c => c.kitchen === (station.kitchen ?? 'coop') && state.players.some(p => p.id === c.id && p.bot)).length;
+      if (!state.versus && workers === 2 && Object.keys(jobs).some(tile => state.stations?.[Number(tile)]?.kitchen === station.kitchen)) continue;
       const pending = state.kitchens?.find(k => k.id === (station.kitchen ?? 'coop'))?.orders ?? [];
       const available = pending.filter((o,index) => {
         const r = RECIPES.find(r => r.id === o.dish);
@@ -456,7 +480,7 @@ function kitchenBotInputs(state: TabaoState, inputs: StepInputs): { state: Tabao
     const count = state.kitchens?.find(k => k.id === (c.kitchen ?? 'coop'))?.orders.length ?? 0;
     // Three bots can staff both recipes; leaving the second slot unstaffed
     // strands urgent orders on multi-dish levels.
-    const active = Math.min(count,Math.max(1,Math.min(2,(state.level.allowedDishes?.length !== 1 && crew.length >= 3 ? 2 : Math.floor(crew.length/3)))));
+    const active = Math.min(count,Math.max(1,Math.min(2,(state.level.allowedDishes?.length !== 1 && crew.length >= 3 || state.versus && crew.length >= VERSUS_PARALLEL_CREW ? 2 : Math.floor(crew.length/3)))));
     const slot = crew.findIndex(other => other.id === c.id) % Math.max(1,active);
     return [c.id,task(state,c,new Set(),slot,availableRecipes)] as const;
   }));
@@ -470,7 +494,7 @@ function kitchenBotInputs(state: TabaoState, inputs: StepInputs): { state: Tabao
     // Two dishes can be in preparation together; each order has its own recipe owner.
     const crew = state.cooks.filter(c => c.kitchen === cook.kitchen && state.players.find(p => p.id === c.id)?.bot);
     const orders = state.kitchens?.find(k => k.id === (cook.kitchen ?? 'coop'))?.orders ?? [];
-    const active = Math.min(orders.length, Math.max(1, Math.min(2, (state.level.allowedDishes?.length !== 1 && crew.length >= 3 ? 2 : Math.floor(crew.length / 3)))));
+    const active = Math.min(orders.length, Math.max(1, Math.min(2, (state.level.allowedDishes?.length !== 1 && crew.length >= 3 || state.versus && crew.length >= VERSUS_PARALLEL_CREW ? 2 : Math.floor(crew.length / 3)))));
     const index = crew.findIndex(c => c.id === cook.id);
     const orderIndex = index % Math.max(1, active);
     const workingCook = crew[0];

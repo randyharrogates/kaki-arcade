@@ -1,0 +1,67 @@
+
+ RUN  v4.1.12 /Users/randy/projects/personal/web-apps/kaki-arcade-wt/T-16
+
+T-06 validator 200x200 / 400 stations: 0.013ms
+T-06 validator valid x100: 71.181ms
+T-06 map kopitiam-first-shift
+XCCCKKRK=LX
+...........
+.12345678..
+...........
+...........
+XVTSB####=X
+T-06 map kopitiam-coffee-break
+XCCCCKK=KRDLVTX
+=12345678.....=
+=..==.........=
+=..==.........=
+=.............=
+XSB###========X
+T-06 map hawker-wok-line
+XCCXXKK=KRWDSXX
+=12CC345678..CX
+=......====..=X
+=.=.=.=.....=XX
+=...........=XX
+XLBVT###====XXX
+T-06 map hawker-satay-supper
+XXXKKKR=WGXDSBX
+XX=1234567=8..#
+X=...==.=.....#
+X=......=..==.=
+X=............=
+XXLCXXCCCCCVT#X
+T-06 map pasar-laksa-lane
+XCCXCK=E=KKRWGX
+#12C345678....=
+#....C....CCC.=
+=......==.=...=
+=...=.......==X
+XPDLXSBLVT##XXX
+T-06 map pasar-rojak-night
+XKKKRWXE=GPDSBX
+C12345T678....C
+C.......#.....C
+X##...#==.....C
+XXX==.....==..V
+XXXXXLLCCCXXCCX
+T-06 map zi-char-toast-shift
+XCCCCC=E=CCCCCX
+C12345678.....#
+T.=====..=..=.#
+#.=...==.=.==.=
+#.............=
+XKKKRWGPDLSBLVX
+T-06 map zi-char-full-house
+XKKKRXXE=WGPDXX
+C1234..5678..VX
+C..T......##..C
+C.....#...#=..C
+X===....=.....C
+XXXXLSBLXCCCCCX
+
+ Test Files  1 passed (1)
+      Tests  29 passed (29)
+   Start at  18:59:53
+   Duration  416ms (transform 171ms, setup 0ms, import 213ms, tests 137ms, environment 0ms)
+
