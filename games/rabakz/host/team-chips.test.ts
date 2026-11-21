@@ -49,7 +49,7 @@ it('RZ-012 awards a tied team once and retains a departed winner’s team award'
   const winner = view.winners[0];
   if (!winner) throw new Error('Missing winner');
   const departed = { ...view, players: view.players.filter(p => p.id !== winner.id) };
-  expect(revealOutcome(departed, 1810)).toContain(`+${String(view.teamAwards?.[winner.team ?? 0])} to ${winner.team === 0 ? 'Red team' : 'Blue team'}`);
+  expect(revealOutcome(departed, 1810)).toContain(`+${String(view.teamAwards?.[(winner.team ?? 0) as 0 | 1])} to ${winner.team === 0 ? 'Red team' : 'Blue team'}`);
   const tied: RabakzPublicView = { ...view, teamAwards: [150, 0], winners: view.players.filter(p => p.team === 0).slice(0, 2), players: view.players.map(p => ({ ...p, gained: p.team === 0 ? 150 : 0 })) };
   expect(revealOutcome(tied, 1810)).toContain('+150 to Red team');
   expect(revealOutcome(tied, 1810)).not.toContain('+300');

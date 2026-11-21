@@ -1,3 +1,5 @@
+import { TEAM_KEYS, TEAM_LABELS } from '@kaki/platform';
+import { TEAM_THEMES } from '@kaki/ui';
 import { REFUSAL_HOLD_MS } from './team-setup';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { arc, duration, easing, reducedMotion, space } from '@kaki/ui';
@@ -50,11 +52,11 @@ export function TeamSetup({ setup, room, game, start, move }: { setup: TeamSetup
         const changedTeam = previousTeams.current.get(id) !== setup.players.find(p => p.id === id)?.team;
         const motion = arc({ x: dx, y: dy }, { x: 0, y: 0 }, { height: space[34] });
         const frames = changedTeam
-          ? motion.keyframes.map(frame => ({ ...frame, transform: `translate(${String(dx)}px, ${String(dy)}px) ${String(frame.transform)}` }))
+          ? motion.keyframes.map(frame => count > 2 ? frame : ({ ...frame, transform: `translate(${String(dx)}px, ${String(dy)}px) ${String(frame.transform)}` }))
           : [{ transform: `translate(${String(dx)}px, ${String(dy)}px)` }, { transform: 'translate(0px, 0px)' }];
         if (!reducedMotion()) {
           el.style.zIndex = changedTeam ? '3' : '2';
-          const animation = el.animate(frames, { duration: changedTeam ? motion.options.duration : duration.base, easing: easing.inOut, fill: 'none' });
+          const animation = el.animate(frames, { duration: count > 2 ? duration.base : changedTeam ? motion.options.duration : duration.base, easing: easing.inOut, fill: 'none' });
           animations.current.set(id, animation);
           animation.onfinish = animation.oncancel = () => {
             if (animations.current.get(id) === animation) { el.style.zIndex = ''; animations.current.delete(id); }
@@ -65,20 +67,23 @@ export function TeamSetup({ setup, room, game, start, move }: { setup: TeamSetup
     previousTeams.current = new Map(setup.players.map(p => [p.id, p.team]));
   }, [setup]);
   useLayoutEffect(() => () => { for (const a of animations.current.values()) a.cancel(); }, []);
+  const count = setup.teamCount ?? 2;
   const leader = room.players.find(p => p.seat === room.leader)?.name ?? 'The leader';
   return <main class="screen team-screen" aria-label="Team setup">
     <header><h1>Pick a side</h1><p>{game} · team mode</p></header>
-    <section class="team-field" aria-label="Teams">
+    <section class={`team-field ${count > 2 ? "team-quadrants" : ""}`} aria-label="Teams">
+      {count > 2 && <>{TEAM_KEYS.map((key, team) => <section class="ka-panel team-quadrant" style={{ gridColumn: team % 2 + 1, gridRow: team < 2 ? "1 / 8" : "9 / 16" }}><h2><span style={{ color: `var(--ka-${TEAM_THEMES[key].token})` }}>●</span> {team < count ? `${TEAM_LABELS[team] ?? "Team"} · ${String(setup.players.filter(p => p.team === team).length)}` : "No team"}</h2></section>)}<p class="team-unassigned">Unassigned · 0</p></>}
+      {count === 2 && <>
       <div class="team-half team-red"/><div class="team-half team-blue"/>
       <h2 class="team-label team-red-label">Red · {setup.players.filter(p => p.team === 0).length}</h2>
       <h2 class="team-label team-blue-label">Blue · {setup.players.filter(p => p.team === 1).length}</h2>
-      <div class="team-line"/>
+      <div class="team-line"/></>}
       {setup.players.map(p => <div key={p.id} ref={el => { if (el) nodes.current.set(p.id, el); else nodes.current.delete(p.id); }} class="team-player ka-panel" role="button" tabIndex={0} onClick={() => { move?.(p.id); }} onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); move?.(p.id); } }} data-team={p.team} data-seat={p.seat}
-        style={{ gridColumn: p.team === 0 ? 1 : 2, gridRow: setup.players.filter(other => other.team === p.team && other.seat <= p.seat).length + 1 }}>
+        style={{ gridColumn: (p.team ?? 0) % 2 + 1, gridRow: setup.players.filter(other => other.team === p.team && other.seat <= p.seat).length + (count > 2 && (p.team ?? 0) > 1 ? 9 : 1) }}>
         <span class="seat-number" style={{ backgroundColor: `var(--ka-seat-${String(p.seat)})` }}>{p.seat}</span><TeamName name={p.name}/>{p.seat === room.leader && <span class="team-leader"><Icon kind="leader"/> Leader</span>}
       </div>)}
     </section>
-    <footer><p role="status">{setup.error ?? `Tap your side on your phone. ${leader} starts.`}</p><p class="team-keyboard-hints"><span>Arrows and Enter: choose</span><span>Esc: back</span></p><button class="ka-panel ka-pressable picker-primary" onClick={start} disabled={setup.players.length < 2}>Start</button></footer>
+    <footer>{(setup.maxTeams ?? 2) > 2 && <div class="team-count-controls"><button class="ka-panel" disabled={count <= 2} onClick={() => move?.("teams-remove")}>− Team</button><button class="ka-panel" disabled={count >= (setup.maxTeams ?? 2) || count >= setup.players.length} onClick={() => move?.("teams-add")}>+ Team</button></div>}<p role="status">{setup.error ?? `Tap your side on your phone. ${leader} starts.`}</p><p class="team-keyboard-hints"><span>Arrows and Enter: choose</span><span>Esc: back</span></p><button class="ka-panel ka-pressable picker-primary" onClick={start} disabled={setup.players.length < 2}>Start</button></footer>
   </main>;
 }
 export function PhoneTeams({ setup, seat, leader, send }: { setup: TeamSetupView; seat: number | null; leader: boolean; send: (control: string, value?: string) => void }) {
@@ -136,16 +141,16 @@ export function PhoneTeams({ setup, seat, leader, send }: { setup: TeamSetupView
     void document.fonts.ready.then(fit);
     return () => { active = false; observer.disconnect(); };
   }, [moving, setup.players]);
-  return <section class="phone-teams" data-moving={moving} data-refused={Boolean(setup.notice && setup.refused)} aria-label="Pick a side">
-    {!moving && <div class="phone-team-buttons">{(['Red', 'Blue'] as const).map((name, team) => <button class={`ka-pressable phone-team-${name.toLowerCase()}`} aria-pressed={own?.team === team} onClick={() => { send(own?.team === team ? 'teams-dismiss' : 'teams-switch'); }}>{name}{own?.team === team ? ' ✓' : ''}</button>)}</div>}
+  return <section class="phone-teams" data-count={setup.teamCount ?? 2} data-moving={moving} data-refused={Boolean(setup.notice && setup.refused)} aria-label="Pick a side">
+    {!moving && <div class="phone-team-buttons">{TEAM_LABELS.slice(0, setup.teamCount ?? 2).map((name, team) => <button class={`ka-pressable phone-team-${name.toLowerCase()}`} style={{ "--team-colour": `var(--ka-${TEAM_THEMES[TEAM_KEYS[team] ?? "red"].token})` }} aria-pressed={own?.team === team} onClick={() => { send(own?.team === team ? 'teams-dismiss' : 'teams-switch', String(team)); }}>{name}{(setup.teamCount ?? 2) > 2 ? <small>{own?.team === team ? '✓ Your team' : 'Join team'} · {setup.players.filter(p => p.team === team).length} players</small> : own?.team === team ? ' ✓' : ''}</button>)}</div>}
     <p role="status" class={moving ? 'phone-live' : undefined}>{setup.notice ? <strong class={setup.refused ? 'phone-picker-reason' : undefined}>{setup.refused && <Icon kind="weak"/>}{setup.notice}</strong> : (leader ? moving ? '' : 'Choose your side or move players.' : 'The leader starts when everyone is ready.')}</p>
-    {leader && <>{moving ? <div class="phone-team-moves" data-heading-refused={Boolean(headingRefusal)} ref={grid} aria-label="Move players" style={{ gridTemplateColumns: `repeat(${String([0, 1].reduce((sum, team) => sum + Math.max(1, Math.ceil(setup.players.filter(p => p.team === team).length / 3)), 0))}, minmax(0, 1fr))` }}>{(['Red', 'Blue'] as const).map((teamName, team) => <section class="phone-team-half" aria-label={teamName} key={teamName} style={{ '--team-columns': Math.max(1, Math.ceil(setup.players.filter(p => p.team === team).length / 3)), gridColumn: `span ${String(Math.max(1, Math.ceil(setup.players.filter(p => p.team === team).length / 3)))}` }}><h2>{teamName}</h2><div class="phone-team-roster">{setup.players.filter(p => p.team === team).map(p => <button class="ka-panel ka-pressable" key={p.id} aria-label={`Seat ${String(p.seat)}, ${p.name}, ${teamName} team. Move to ${team === 0 ? 'Blue' : 'Red'}.`} onClick={() => { window.clearTimeout(refusalTimer.current); setHeadingRefusal(null); pendingMoveRevision.current = setup.revision; send('teams-move', p.id); }}><span class="phone-team-mark" aria-hidden="true" style={{ backgroundColor: `var(--ka-team-${team === 0 ? 'red' : 'blue'})` }}>{p.seat}</span><span class="team-player-name" title={p.name}>{p.name}</span></button>)}</div></section>)}<div class="phone-team-heading-refusal phone-picker-reason" aria-hidden="true"><Icon kind="weak"/>{headingRefusal ?? lastRefusal.current}</div></div> : null}<div class="phone-team-actions">{!moving && <button class="ka-panel ka-pressable" onClick={() => { setMoving(true); send('teams-dismiss'); }}>Move players</button>}{moving && <button class="ka-panel ka-pressable" onClick={() => { setMoving(false); send('teams-dismiss'); }}>Done</button>}<button class="ka-panel ka-pressable" onClick={() => { send('teams-back'); }}>Back to game picker</button><button class="ka-panel ka-pressable picker-primary" disabled={setup.players.length < 2} onClick={() => { send('teams-start'); }}>Start</button></div></>}
+    {leader && <>{moving ? <div class="phone-team-moves" data-heading-refused={Boolean(headingRefusal)} ref={grid} aria-label="Move players" style={{ gridTemplateColumns: `repeat(${String(Array.from({ length: setup.teamCount ?? 2 }, (_, team) => team).reduce((sum, team) => sum + Math.max(1, Math.ceil(setup.players.filter(p => p.team === team).length / 3)), 0))}, minmax(0, 1fr))` }}>{TEAM_LABELS.slice(0, setup.teamCount ?? 2).map((teamName, team) => <section class="phone-team-half" aria-label={teamName} key={teamName} style={{ '--team-columns': Math.max(1, Math.ceil(setup.players.filter(p => p.team === team).length / 3)), gridColumn: `span ${String(Math.max(1, Math.ceil(setup.players.filter(p => p.team === team).length / 3)))}` }}><h2>{teamName}</h2><div class="phone-team-roster">{setup.players.filter(p => p.team === team).map(p => <button class="ka-panel ka-pressable" key={p.id} aria-label={`Seat ${String(p.seat)}, ${p.name}, ${teamName} team. Move to ${TEAM_LABELS[(team + 1) % (setup.teamCount ?? 2)] ?? "Red"}.`} onClick={() => { window.clearTimeout(refusalTimer.current); setHeadingRefusal(null); pendingMoveRevision.current = setup.revision; send('teams-move', p.id); }}><span class="phone-team-mark" aria-hidden="true" style={{ backgroundColor: `var(--ka-${TEAM_THEMES[TEAM_KEYS[team] ?? 'red'].token})` }}>{p.seat}</span><span class="team-player-name" title={p.name}>{p.name}</span></button>)}</div></section>)}<div class="phone-team-heading-refusal phone-picker-reason" aria-hidden="true"><Icon kind="weak"/>{headingRefusal ?? lastRefusal.current}</div></div> : null}<div class="phone-team-actions">{!moving && (setup.maxTeams ?? 2) > 2 && <><button class="ka-panel" disabled={(setup.teamCount ?? 2) <= 2} onClick={() => { send("teams-remove"); }}>− Team</button><button class="ka-panel" disabled={(setup.teamCount ?? 2) >= (setup.maxTeams ?? 2) || (setup.teamCount ?? 2) >= setup.players.length} onClick={() => { send("teams-add"); }}>+ Team</button></>}{!moving && <button class="ka-panel ka-pressable" onClick={() => { setMoving(true); send('teams-dismiss'); }}>Move players</button>}{moving && <button class="ka-panel ka-pressable" onClick={() => { setMoving(false); send('teams-dismiss'); }}>Done</button>}<button class="ka-panel ka-pressable" onClick={() => { send('teams-back'); }}>Back to game picker</button><button class="ka-panel ka-pressable picker-primary" disabled={setup.players.length < 2} onClick={() => { send('teams-start'); }}>Start</button></div></>}
   </section>;
 }
 
 /** Text and the stronger border share the same motion timing. */
-export function TeamsToggle({ enabled, toggle }: { enabled: boolean; toggle: () => void }) {
-  return <button class="ka-panel ka-pressable phone-teams-choice" aria-label="Teams" aria-pressed={enabled} onClick={toggle}>
+export function TeamsToggle({ enabled, toggle, locked = false }: { enabled: boolean; toggle: () => void; locked?: boolean }) {
+  return <button class="ka-panel ka-pressable phone-teams-choice" aria-label="Teams" disabled={locked} aria-pressed={enabled} onClick={toggle}>
     <span class="phone-teams-state" data-visible={!enabled} aria-hidden="true">Teams off</span>
     <span class="phone-teams-state" data-visible={enabled} aria-hidden="true">Teams on ✓</span>
   </button>;

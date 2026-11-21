@@ -201,7 +201,7 @@ it('PLAT-025 session adapter forwards the team request and joins from the assign
   const { fixture: game } = await import('../../../packages/platform/src/session/session.fixture');
   const { makeRoom, joinRoom } = await import('../../../packages/platform/src/session/testing.fixture');
   const { applyHostEvent } = await import('@kaki/platform');
-  const join = vi.fn((...args: Parameters<typeof game.join>) => game.join(...args)), assignTeam = vi.fn((seat: number, team: 0 | 1) => {
+  const join = vi.fn((...args: Parameters<typeof game.join>) => game.join(...args)), assignTeam = vi.fn((seat: number, team: 0 | 1 | 2 | 3) => {
     room = applyHostEvent(room, { type: 'team', seat, team: team === 0 ? 'red' : 'blue' }, room.clock).state;
     adapter.updateRoom(room);
   });

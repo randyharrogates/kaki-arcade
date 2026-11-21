@@ -1,5 +1,5 @@
 import { conformanceTimeout } from './kit';
-import { nullPrivateDots, redealDots } from '../test-fixtures/dots.fixture';
+import { rank, nullPrivateDots, redealDots } from '../test-fixtures/dots.fixture';
 import { describe, expect, it } from 'vitest';
 import {
   keep,
@@ -238,4 +238,20 @@ it('CTRL-009 requires an explicit localSeat declaration', () => {
   const report = runConformance(invalid, [], { sources: DOTS_SOURCES });
   expect(report.ok).toBe(false);
   expect(formatReport(report)).toContain('localSeat must be play or watch');
+});
+
+it('PLAT-025 results must include all four teams exactly once', () => {
+  const players = makePlayers(8, true).map((p, i) => ({ ...p, team: (i % 4) as 0 | 1 | 2 | 3 }));
+  const result = { mode: 'teams' as const, players: players.map(p => ({ id: p.id, score: 10, place: 1, joinedMidGame: false })), teams: [0, 1, 2, 3].map(team => ({ team: team as 0 | 1 | 2 | 3, place: 1, score: 20 })) };
+  expect(checkResults(result, players)).toEqual([]);
+  expect(checkResults({ ...result, teams: result.teams.slice(0, 3) }, players)).not.toEqual([]);
+  expect(checkResults({ ...result, teams: result.teams.map(() => (result.teams[0] ?? { team: 0 as const, place: 1, score: 20 })) }, players)).not.toEqual([]);
+});
+it('PLAT-025 plays a complete four-team game through conformance', { timeout: conformanceTimeout(2680) }, () => {
+  const game: typeof dots = { ...dots, meta: { ...dots.meta, players: { min: 7, max: 8 }, solo: false, teams: 'required', maxTeams: 4 },
+    results(state) {
+      return { ...dots.results(state), teams: rank(([0, 1, 2, 3] as const).map(team => ({ team, score: state.dots.filter(dot => dot.team === team).reduce((sum, dot) => sum + dot.score, 0) }))) };
+    } };
+  const report = runConformance(game, [{ name: 'four teams with seven', players: 7, teams: true, settings: { seconds: 20 } }, { name: 'four pairs', players: 8, teams: true, settings: { seconds: 20 } }], { sources: DOTS_SOURCES });
+  expect(report.ok, formatReport(report)).toBe(true);
 });

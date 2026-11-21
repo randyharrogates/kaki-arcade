@@ -1,0 +1,61 @@
+
+ RUN  v4.1.12 /Users/randy/projects/personal/web-apps/kaki-arcade-wt/C-35
+
+ ❯ packages/platform/src/game/conformance.test.ts (16 tests | 1 failed) 8643ms
+   × PLAT-025 plays a complete four-team game through conformance 976ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  packages/platform/src/game/conformance.test.ts > PLAT-025 plays a complete four-team game through conformance
+AssertionError: Conformance kit: fixture-dots (returns-new) FAILS
+    step ms: mean 0.0012, p95 0.0022, worst 0.0041; allocation counts unavailable (report only)
+  scenario "four pairs": 8 players in teams, 2000 steps, over at step 1200, final hash 5c11e38c2e2e1137
+  membership replay "four pairs": 2000 steps, over at step 1200
+  pass  meta            Picker details are complete and consistent (applied 1 times)
+  pass  settings        The settings schema is sound and its defaults validate (applied 1 times)
+  pass  purity          The source has no clock, timer or unseeded randomness (applied 1 times)
+  pass  init            A match starts for every player count, with and without teams (applied 1 times)
+  pass  runs            init, step, hooks and views never throw (applied 158771 times)
+  pass  determinism     The same seed, players, settings and inputs give the same state at every step (applied 2 times)
+  pass  seed            A different seed gives a different run (applied 1 times)
+  pass  replay          A saved recording replays to the same hashes (sim-core recorder) (applied 2 times)
+  pass  reload          State survives encodeState and decodeState mid-run and the run goes on identically (applied 4 times)
+  pass  clone           step(cloneState(s)) equals step(s) (applied 4000 times)
+  pass  previous-state  A finished step is not changed by the next one (real, reused input buffer) (applied 8000 times)
+  pass  sharing         Non-trivial returns-new steps share objects with their input (applied 3183 times)
+  pass  private-revision Private view revisions change whenever their content changes (applied 31984 times)
+  pass  state-contract  step treats its state and inputs as its stepMode promises (applied 4000 times)
+  pass  views-json      Views are plain JSON within the byte caps (applied 71111 times)
+  pass  views-pure      Views are pure: equal when called twice, and the state is untouched (applied 75294 times)
+  pass  layout          Layouts fit a phone at the decided sizes; a revision changes exactly when the taps on offer do (applied 33464 times)
+   N/A  repeat-taps     A tap the next layout would refuse does nothing if it arrives in the same step (not applicable: nothing to examine)
+  pass  late-taps       A tap that arrives one step late is not dropped while the taps on offer are unchanged (applied 10012 times)
+  pass  secrets         No secret reaches the TV or another phone, plainly or in disguise (applied 4184 times)
+   --   join-leave      Joining, dropping and leaving mid-match never throws and never changes a score (not run: nothing got far enough to apply it)
+  pass  min-players     A whole match is played at the fewest and the most players; leaving never throws, even to nobody (applied 52 times)
+  pass  pause           A pause changes nothing (applied 6 times)
+  pass  results         Results and saved data are complete and well ordered (applied 4184 times)
+  pass  assets          Nothing loads during play (applied 139 times): expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ packages/platform/src/game/conformance.test.ts:256:43
+    254|     } };
+    255|   const report = runConformance(game, [{ name: 'four pairs', players: …
+    256|   expect(report.ok, formatReport(report)).toBe(true);
+       |                                           ^
+    257| });
+    258|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 4 passed (5)
+      Tests  1 failed | 65 passed (66)
+   Start at  13:17:29
+   Duration  8.90s (transform 379ms, setup 0ms, import 574ms, tests 8.90s, environment 0ms)
+
