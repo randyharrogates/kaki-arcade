@@ -223,6 +223,7 @@ that cannot reach the host directly. The fourth review's open items, to brief on
 | C-56 | Rejoin-wait panel title is not a heading and covers live controls; final hint says "The leader chooses with their phone" instead of D-400's "○ Leader continues" (X-14 r29: C-29, R-19) | CTRL-001, PLAT-034, PLAT-008 | — | — | merged, UAT pending (C-29, R-19) |
 | C-57 | The session sends the rejoin-wait view to every phone on every room update, even with nothing waiting (X-14 r30, P-07: 16 null views in round 1) | PLAT-008, PLAT-034 | — | — | merged, UAT pending (P-07) |
 | C-58 | Selection remote overflows 667 × 375: controls area scrolls 42 px, Up key cut, Leave hangs over Circle (R-04 rerun 5) | CTRL-001, CTRL-002 | — | — | merged, UAT pending (R-04) |
-| C-59 | Rabakz 4-team footer row runs under the TV room-code panel (R-15 rerun 5, 77-host-failure.png) | PLAT-034, RZ-012 | — | — | in progress |
-| C-60 | A tap is lost when its layout revision was pruned although only cosmetic resends happened (c10-round3 Q4 failing since C-49) | PLAT-030, CTRL-001 | — | — | in progress |
+| C-59 | Rabakz 4-team footer row runs under the TV room-code panel (R-15 rerun 5, 77-host-failure.png) | PLAT-034, RZ-012 | — | — | merged, UAT pending (R-15 rerun 6) |
+| C-60 | A tap is lost when its layout revision was pruned although only cosmetic resends happened (c10-round3 Q4 failing since C-49) | PLAT-030, CTRL-001 | — | — | merged (c10 session tests pass) |
 | C-61 | Motion status says "Use the Shake button" though the fallback is a face button (T-08 rerun 5) | CTRL-007, TR-020 | — | — | merged, UAT pending (T-08) |
+| C-62 | Wok Kaki cook-picker phone status cut by the C-53 header ellipsis (cook-picker.dom.test.ts l.114 on main) | CTRL-001, TR-061, TR-064 | C-53 | — | in progress |
