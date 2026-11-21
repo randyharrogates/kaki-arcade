@@ -1,3 +1,4 @@
+import { advanceVersus, versusResults } from './versus';
 import { advanceTrolley, initialTrolley, trolleyCollision } from './trolley';
 import { botInputs } from './bots';
 import { TUTORIAL_STEPS, tutorialStep } from './tutorial';
@@ -42,7 +43,7 @@ const WATCH_LAYOUT: ControllerLayout = {
 };
 
 function spawn(state: TabaoState, player: PlayerInfo): Cook {
-  const at = state.level.spawns.find((point) => state.cooks.every((cook) =>
+  const at = state.level.spawns.find((point) => (!state.versus || point.kitchen === state.level.kitchenIds?.[player.team ?? 0]) && state.cooks.every((cook) =>
     Math.hypot(cook.x - point.x, cook.y - point.y) >= SOFT_SEPARATION));
   if (at === undefined) throw new Error('Movement fixture needs a free spawn');
   return {
@@ -58,10 +59,13 @@ function spawn(state: TabaoState, player: PlayerInfo): Cook {
 }
 
 function initialiseRound(seed: number, players: readonly PlayerInfo[], options: RoundOptions, context: SetupContext): TabaoState {
-  const rng = createRng(seed), level = roundLevel(options);
+  const versus = context.teams;
+  if (versus && (players.some(p => p.team === undefined) || !players.some(p => p.team === 0) || !players.some(p => p.team === 1) || [0, 1].some(team => players.filter(p => p.team === team).length > 4))) throw new Error('Versus needs one to four people on each team');
+  const rng = createRng(seed), level = roundLevel({ ...options, versus });
   let state: TabaoState = {
     phase: 'pick', pickRevision: 0,
-    ...(context.firstInRoom ? { tutorial: { step: 0, done: [] } } : {}),
+    ...(versus ? { versus: true } : {}),
+    ...(!versus && context.firstInRoom ? { tutorial: { step: 0, done: [] } } : {}),
     inventory: inventory(),
     nextItemId: 0,
     rng, level, ...initialTrolley(level, rng),
@@ -89,7 +93,7 @@ export const tabaoRush: GameModule<TabaoState> = {
     if (state.tick >= end) return state.orderEvents?.length || state.serviceEvents?.length
       ? { ...state, orderEvents: [], serviceEvents: [] } : state;
     if (end !== state.endTick) state = { ...state, endTick: end };
-    state = advanceTrolley(state);
+    state = advanceVersus(prepareStations(ensureOrders(advanceTrolley(state))));
     const driven = botInputs(prepareStations(ensureOrders(state)), inputs);
     state = driven.state; inputs = driven.inputs;
     const ready = ensureOrders({ ...state, serviceEvents: [], orderEvents: [] });
@@ -102,6 +106,7 @@ export const tabaoRush: GameModule<TabaoState> = {
     return next.tick < next.endTick ? arriveOrders(next) : next;
   },
   join(state, player) {
+    if (state.versus && (player.team === undefined || state.players.filter(p => p.team === player.team).length >= 4)) return state;
     const hadBots = state.players.some(p => p.bot);
     // Free a simulation seat in every phase before admitting a phone.
     if (!state.players.some(p => p.id === player.id)) {
@@ -137,6 +142,7 @@ export const tabaoRush: GameModule<TabaoState> = {
     const inTransit = new Set(prepared.returns?.map((r) => r.item.id));
     return {
       phase: state.phase ?? 'play',
+      ...(state.versus ? { versus: true, pantry: state.pantry ?? null, gold: state.gold ?? null, sabo: state.sabo ?? [], standings: versusResults(prepared).teams } : {}),
       ...(state.roundLevelId === undefined ? {} : { roundLevelId: state.roundLevelId }),
       ...(state.phase === 'tutorial' ? { tutorial: state.tutorial } : {}),
       picks: state.picks ?? [],
@@ -182,6 +188,7 @@ export const tabaoRush: GameModule<TabaoState> = {
   isOver: (state) => state.phase !== 'tutorial' && state.tick >= endTick(state),
   results: (state) => {
     const kitchens = state.phase === 'tutorial' ? [] : ensureOrders(state).kitchens ?? [];
+    if (state.versus) return versusResults({ ...state, kitchens });
     const score = kitchens.reduce((sum, k) => sum + k.score, 0);
     return {
       mode: 'coop', score,

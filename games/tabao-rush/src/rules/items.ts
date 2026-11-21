@@ -1,3 +1,4 @@
+import { versusCross } from './versus';
 import { wasPressed } from '@kaki/sim-core';
 import { BUTTON, secondsToSteps } from '@kaki/platform';
 import type { StepInputs } from '@kaki/platform';
@@ -229,6 +230,8 @@ export function itemPress(state: TabaoState, id: string, control: string): Tabao
   const cook = state.cooks.find((entry) => entry.id === id);
   if (!cook) return state;
   if (control === 'cross') {
+    const versus = versusCross(state, cook);
+    if (versus !== undefined) return versus;
     if (cook.targetTile !== null && (state.stations?.[cook.targetTile] || state.level.extinguisherTile === cook.targetTile)) return stationCross(state, cook);
     return pickPut(state, cook);
   }

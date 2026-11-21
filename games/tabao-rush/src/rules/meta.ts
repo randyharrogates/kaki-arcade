@@ -7,7 +7,7 @@ export const meta: GameMeta = {
     name: 'Wok Kaki',
     blurb: 'Move together around a Singapore hawker stall.',
     players: { min: 1, max: 8 },
-    teams: 'none',
+    teams: 'optional',
     coop: true,
     solo: true, localSeat: 'play', midGameJoin: true,
   };
