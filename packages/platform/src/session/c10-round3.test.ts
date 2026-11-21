@@ -116,3 +116,34 @@ it('PLAT-011 removing a running player invokes the existing game leave path once
   expect(left).toEqual(['seat-3']);
   expect(s.session.state?.players.map(p => p.id)).not.toContain('seat-3');
 });
+
+it.each(['disabled', 'removed', 'kind', 'audience', 'changed-back'] as const)('C-60 pruned session revision refuses %s (PLAT-030, CTRL-001)', change => {
+  let changed = false;
+  let restored = false;
+  const game = { ...fixture, controllerLayout: (st: FixtureState): ControllerLayout => ({ revision: 0,
+    controls: changed && change === 'removed' ? [] : changed && change === 'kind' ? [{ kind: 'swipe', id: 'pick' }] : [{
+      kind: 'options', id: 'pick', ...(changed && change === 'audience' ? { audience: 'not-leader' as const } : {}),
+      options: [{ id: changed && !restored && change === 'changed-back' ? 'other' : 'yes', label: `Yes ${String(st.step)}`,
+        ...(changed && change === 'disabled' ? { state: 'disabled' as const } : {}) }],
+    }],
+  }) };
+  const s = setup(1, game); s.run(3);
+  const revision = s.wire.last.get('c1') ?? 0;
+  changed = true; s.run(1); restored = true; s.run(6);
+  s.wire.tap('c1', 'pick', 'yes', revision); s.run(1);
+  expect(s.session.state?.actions).toEqual([]);
+  expect(s.session.tapDrops.superseded).toBe(1);
+});
+
+it('C-60 next question with reused option ids rejects a pruned tap (PLAT-030, CTRL-001)', () => {
+  let question = 0;
+  const game = { ...fixture, controllerLayout: (st: FixtureState): ControllerLayout => ({ revision: question,
+    controls: [{ kind: 'options', id: 'answer', options: [{ id: 'answer:0', label: `Question ${String(question)} ${String(st.step)}` }] }],
+  }) };
+  const s = setup(1, game); s.run(3);
+  const revision = s.wire.last.get('c1') ?? 0;
+  question = 1; s.run(6);
+  s.wire.tap('c1', 'answer', 'answer:0', revision); s.run(1);
+  expect(s.session.state?.actions).toEqual([]);
+  expect(s.session.tapDrops.superseded).toBe(1);
+});

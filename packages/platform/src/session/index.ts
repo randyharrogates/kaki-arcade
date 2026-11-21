@@ -15,14 +15,30 @@ import type { MatchEvent } from '../harness/match';
 import type { RoomPlayer, RoomState } from '../room/room';
 
 /** Conservative stale-tap check shared by the wire bridge and game revision mapping. */
-export function unchangedTap(old: ControllerLayout | undefined, current: ControllerLayout, action: Omit<PlayerAction, 'player'>): boolean {
+export function unchangedTap(old: ControllerLayout | undefined, current: ControllerLayout, action: Omit<PlayerAction, 'player'>, ignoreLabels = false): boolean {
   const before = old?.controls.find(c => c.id === action.control);
   const after = current.controls.find(c => c.id === action.control);
   if (!before || !after) return false;
   if (before.kind !== after.kind) return false;
-  if (before.kind === 'swipe' && after.kind === 'swipe' && before.label !== after.label) return false;
-  return tapSignature({ revision: 0, controls: [before] }) === tapSignature({ revision: 0, controls: [after] }) &&
+  return tapSignature({ revision: 0, controls: [before] }, ignoreLabels) === tapSignature({ revision: 0, controls: [after] }, ignoreLabels) &&
     rejectAction(current, { ...action, revision: current.revision, player: '' }, after.audience !== 'not-leader') === null;
+}
+
+/** Bounded by current controls: last label-sensitive change and same-view cosmetic boundary. */
+export interface TapContinuity { wire: number; view: number | null; cosmeticSince: number; cosmeticView: number | null }
+export function tapContinuity(previous: ControllerLayout | undefined, current: ControllerLayout, since: ReadonlyMap<string, TapContinuity>, revision: number, view: number | null = current.revision): Map<string, TapContinuity> {
+  return new Map(current.controls.map(control => {
+    const before = previous?.controls.find(c => c.id === control.id);
+    const prior = since.get(control.id);
+    const same = (ignoreLabels: boolean): boolean => before?.kind === control.kind &&
+      tapSignature({ revision: 0, controls: [before] }, ignoreLabels) === tapSignature({ revision: 0, controls: [control] }, ignoreLabels);
+    return [control.id, {
+      wire: same(false) ? prior?.wire ?? revision : revision,
+      view: same(false) ? prior?.view ?? view : view,
+      cosmeticView: view,
+      cosmeticSince: prior && previous?.revision === current.revision && same(true) ? prior.cosmeticSince : revision,
+    }];
+  }));
 }
 
 /** Bound to an authenticated connection by the shell; never trust a seat inside phone JSON. */
@@ -84,6 +100,7 @@ interface Seat {
   viewLeader?: boolean;
   wire: number;
   revisions: Map<number, ControllerLayout>;
+  tapSince: Map<string, TapContinuity>;
   buttons: number;
   axes: number;
   transportConnected: boolean | undefined;
@@ -169,6 +186,7 @@ export function createSession<State, Settings extends object, View>(o: SessionOp
         if (!sameLayout(s.layout, layout)) {
           const revision = s.wire + 1;
           if (o.transport.sendLayout(s.room.connectionId, { ...layout, revision })) {
+            s.tapSince = tapContinuity(s.layout, layout, s.tapSince, revision);
             s.wire = revision;
             s.revisions.set(revision, cloneState(layout));
             for (const wire of s.revisions.keys()) if (wire < revision - 3) s.revisions.delete(wire);
@@ -240,7 +258,7 @@ export function createSession<State, Settings extends object, View>(o: SessionOp
       if (!s) {
         const player = playerInfo(p);
         s = { room: p, player, frame: createInputFrame(o.buffer.axisCount), connected: p.disconnectedAt === null,
-          blocked: false, generation: 0, layout: undefined, view: undefined, wire: -1, revisions: new Map(), buttons: 0, axes: 0, transportConnected: undefined,
+          blocked: false, generation: 0, layout: undefined, view: undefined, wire: -1, revisions: new Map(), tapSince: new Map(), buttons: 0, axes: 0, transportConnected: undefined,
           fenceRemaining: 0, joinedMidGame: (loop?.tick ?? 0) > 0 };
         o.buffer.add(player.id); o.buffer.reset(player.id);
         if (loop) { operation = 'join'; loop.state = o.game.join(loop.state, player); o.recordInput?.({ kind: 'join', player }, loop.tick); }
@@ -431,8 +449,13 @@ export function createSession<State, Settings extends object, View>(o: SessionOp
           o.transport.fence(e.connectionId, e.nextSequence); o.buffer.discardEdges(s.player.id); s.blocked = false;
         }
       } else if (!paused && s.connected && !s.blocked && s.layout) {
+        const boundary = s.tapSince.get(e.action.control);
+        const continuous = boundary && e.action.revision <= s.wire &&
+          (e.action.revision >= boundary.wire || boundary.view === s.layout.revision) &&
+          e.action.revision >= boundary.cosmeticSince;
         const old = s.revisions.get(e.action.revision);
-        if (e.action.revision === s.wire || unchangedTap(old, s.layout, e.action)) {
+        const cosmetic = !old && continuous && unchangedTap(s.layout, s.layout, e.action, true);
+        if (e.action.revision === s.wire || unchangedTap(old, s.layout, e.action) || cosmetic) {
           taps.push({ ...e.action, revision: s.layout.revision, player: s.player.id });
         } else tapDrops.superseded++;
       }

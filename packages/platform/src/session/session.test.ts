@@ -93,7 +93,7 @@ describe('authoritative session', () => {
     s.transport.tap('c2', 'pick', 0, 'no'); s.session.updateRoom(s.room); s.frame();
     expect(s.session.state?.actions).toEqual(['seat-2:pick:yes', 'seat-1:move:left']);
     run(s, 9); s.transport.tap('c1', 'pick', 0); s.frame();
-    expect(s.session.state?.actions).toHaveLength(2);
+    expect(s.session.state?.actions).toEqual(['seat-2:pick:yes', 'seat-1:move:left']);
   });
   it('PLAT-023 any player pauses; only leader resumes or confirms quit; START never reaches rules', () => {
     const s = setup(2);
@@ -352,8 +352,8 @@ it.each(['unchanged', 'disabled', 'absent', 'descriptor'] as const)('C-49 game r
   const s = setup(2, game);
   s.transport.tap('c1', 'answer', 0, '0'); s.frame();
   s.transport.tap('c2', 'answer', 0, '3'); s.frame();
-  expect(s.session.state?.actions).toEqual(change === 'unchanged' ? ['seat-1:answer:0', 'seat-2:answer:3'] : ['seat-1:answer:0']);
-  expect(s.session.tapDrops.superseded).toBe(change === 'unchanged' ? 0 : 1);
+  expect(s.session.state?.actions).toEqual((change === 'unchanged') ? ['seat-1:answer:0', 'seat-2:answer:3'] : ['seat-1:answer:0']);
+  expect(s.session.tapDrops.superseded).toBe((change === 'unchanged') ? 0 : 1);
   if (change === 'unchanged') expect(s.log[1]?.actions[0]?.revision).toBe(1);
 });
 

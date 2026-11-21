@@ -167,3 +167,24 @@ it.each(['unchanged', 'disabled', 'absent', 'label', 'value', 'kind'] as const)(
   }
   links.stop();
 });
+
+it.each(['cosmetic', 'next-question', 'disabled', 'removed', 'kind', 'audience', 'changed-back'] as const)('C-60 pruned wire revision: %s (PLAT-030, CTRL-001)', change => {
+  const links = sessionLinks();
+  const room = applyPhoneEvent(createRoom(), { deviceId: 'd', connectionId: 'a' }, { type: 'join', name: 'Fern', seatToken: '1'.repeat(32) }, 0).state;
+  links.peer('a', { sendHost: () => true, bindInput() { /* No binary input. */ } });
+  links.setup(room, createInputBuffer<string>({ seqModulus: 65536, staleAfterSteps: 15, axisCount: 4 }));
+  const receive = vi.fn(); links.transport.subscribe(receive);
+  links.transport.sendPrivateView('a', { revision: 0, blocks: [] });
+  for (let revision = 0; revision < 10; revision++) {
+    links.transport.sendLayout('a', { revision, controls: revision > 0 && change === 'removed' ? [] : revision > 0 && change === 'kind' ? [{ kind: 'swipe', id: 'answer' }] : [{
+      kind: 'options', id: 'answer', ...(revision > 0 && change === 'audience' ? { audience: 'leader' as const } : {}),
+      options: [{ id: change === 'changed-back' && revision === 1 ? 'other' : 'yes', label: `Yes ${String(revision)}`,
+        ...(revision > 0 && change === 'disabled' ? { state: 'disabled' as const } : {}) }],
+    }] });
+    if (change === 'next-question') links.transport.sendPrivateView('a', { revision, blocks: [] });
+  }
+  links.control('a', { v: 1, t: 'action', rev: 0, viewRev: 0, data: { control: 'answer', value: 'yes' } });
+  expect(receive).toHaveBeenCalledTimes(change === 'cosmetic' ? 1 : 0);
+  expect(links.tapDrops.superseded).toBe(change === 'cosmetic' ? 0 : 1);
+  links.stop();
+});
