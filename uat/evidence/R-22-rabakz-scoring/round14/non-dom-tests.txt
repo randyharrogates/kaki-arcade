@@ -1,0 +1,333 @@
+
+ RUN  v4.1.12 /Users/randy/projects/personal/web-apps/kaki-arcade-wt/R-22
+
+transforming...
+✓ 68 modules transformed.
+rendering chunks...
+stdout | apps/web/src/team-polish.test.ts > PLAT-025 renders headed halves, refits names and exposes pressed Teams state
+vite v8.3.8 building client environment for production...
+
+stdout | apps/web/src/team-polish.test.ts > PLAT-025 renders headed halves, refits names and exposes pressed Teams state
+✓ built in 37ms
+
+ ❯ apps/web/src/team-polish.test.ts (2 tests | 1 failed) 211ms
+   × PLAT-025 renders headed halves, refits names and exposes pressed Teams state 201ms
+ ❯ apps/web/src/phone-integration.test.ts (3 tests | 3 failed) 318ms
+   × PLAT-002/003/004/007/009/010: live signalling room-not-found, rename and unattended resume (probes A/B) 148ms
+   × PLAT-002/003/004/007/009/010: live signalling room-expired, rename and unattended resume (probes A/B) 85ms
+   × PLAT-002/003/004/007/009/010: live signalling not-allowed, rename and unattended resume (probes A/B) 84ms
+ ❯ apps/web/src/local-player.test.ts (11 tests | 1 failed) 290ms
+   × TR-054 local leader arrows, Enter and Esc drive the selector face controls 258ms
+ ❯ apps/web/src/host-settings.test.ts (5 tests | 1 failed) 35ms
+   × PLAT-006/DATA-002 accepts only the connected current leader, with no settings in outbound messages 29ms
+ ❯ apps/web/src/layout-fixtures.test.ts (3 tests | 2 failed) 221ms
+   × PP-005 CTRL-003 computes the same selected card-back inset inside and outside a private panel 157ms
+   × PP-005 D-218 centres anonymous selection ticks without changing card geometry 60ms
+ ❯ apps/web/src/picker-host.test.ts (13 tests | 1 failed) 75ms
+   × PLAT-020 validates stored selections against installed module schemas 36ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 9 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  apps/web/src/host-settings.test.ts > PLAT-006/DATA-002 accepts only the connected current leader, with no settings in outbound messages
+AssertionError: expected [ …(2) ] to deeply equal [ { v: 1, t: 'view', rev: +0, …(1) } ]
+
+- Expected
++ Received
+
+@@ -10,6 +10,19 @@
+        "music": 55,
+        "screen": "settings",
+        "selected": 2,
+      },
+    },
++   {
++     "rev": 0,
++     "t": "view",
++     "v": 1,
++     "view": {
++       "detail": "Lower",
++       "effects": 70,
++       "kind": "console-settings",
++       "music": 55,
++       "screen": "settings",
++       "selected": 2,
++     },
++   },
+  ]
+
+ ❯ apps/web/src/host-settings.test.ts:45:16
+     43|   sent.length = 0;
+     44|   host.settingsView({ kind: 'console-settings', screen: 'settings', se…
+     45|   expect(sent).toEqual([{ v: 1, t: 'view', rev: 0, view: { kind: 'cons…
+       |                ^
+     46|   sent.length = 0;
+     47|   send('leader', 'unrecognised'); expect(command).toHaveBeenCalledTime…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/9]⎯
+
+ FAIL  apps/web/src/layout-fixtures.test.ts > PP-005 CTRL-003 computes the same selected card-back inset inside and outside a private panel
+Error: browserType.launch: Target page, context or browser has been closed
+Browser logs:
+
+<launching> /Users/randy/Library/Caches/ms-playwright/chromium_headless_shell-1248/chrome-headless-shell-mac-arm64/chrome-headless-shell --disable-field-trial-config --disable-background-networking --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-back-forward-cache --disable-breakpad --disable-client-side-phishing-detection --disable-component-extensions-with-background-pages --disable-component-update --no-default-browser-check --disable-default-apps --disable-dev-shm-usage --disable-edgeupdater --disable-extensions --disable-features=AvoidUnnecessaryBeforeUnloadCheckSync,DestroyProfileOnBrowserClose,DialMediaRouteProvider,GlobalMediaControls,HttpsUpgrades,LensOverlay,MediaRouter,PaintHolding,ThirdPartyStoragePartitioning,BlockOriginHeaderModificationOnRedirect,Translate,AutoDeElevate,OptimizationHints,NetworkTimeServiceQuerying,AimEnabled,msForceBrowserSignIn,msEdgeUpdateLaunchServicesPreferredVersion --enable-features=CDPScreenshotNewSurface --allow-pre-commit-input --disable-hang-monitor --disable-ipc-flooding-protection --disable-popup-blocking --disable-prompt-on-repost --disable-renderer-backgrounding --disable-updater-scheduler --force-color-profile=srgb --metrics-recording-only --no-first-run --password-store=basic --use-mock-keychain --no-service-autorun --export-tagged-pdf --disable-search-engine-choice-screen --unsafely-disable-devtools-self-xss-warnings --edge-skip-compat-layer-relaunch --disable-infobars --disable-search-engine-choice-screen --disable-sync --enable-unsafe-swiftshader --headless --hide-scrollbars --mute-audio --blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4 --no-sandbox --user-data-dir=/var/folders/s8/3bp_3qqd6zl1x5v3d1g8nzgr0000gp/T/playwright_chromiumdev_profile-VSTzka --remote-debugging-pipe --no-startup-window
+<launched> pid=49674
+[pid=49674][err] [1121/160341.181087:ERROR:base/power_monitor/thermal_state_observer_mac.mm:122] ThermalStateObserverMac unable to register to power notifications. Result: 9
+[pid=49674][err] [1121/160341.198401:ERROR:net/dns/dns_config_service_posix.cc:139] DNS config watch failed to start.
+[pid=49674][err] [1121/160341.200687:WARNING:net/dns/dns_config_service_posix.cc:198] Failed to read DnsConfig.
+[pid=49674][err] [1121/160341.204752:FATAL:base/apple/mach_port_rendezvous_mac.cc:159] Check failed: kr == KERN_SUCCESS. bootstrap_check_in org.chromium.Chromium.MachPortRendezvousServer.49674: Permission denied (1100)
+[pid=49674] <process did exit: exitCode=null, signal=SIGTRAP>
+[pid=49674] starting temporary directories cleanup
+Call log:
+[2m  - <launching> /Users/randy/Library/Caches/ms-playwright/chromium_headless_shell-1248/chrome-headless-shell-mac-arm64/chrome-headless-shell --disable-field-trial-config --disable-background-networking --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-back-forward-cache --disable-breakpad --disable-client-side-phishing-detection --disable-component-extensions-with-background-pages --disable-component-update --no-default-browser-check --disable-default-apps --disable-dev-shm-usage --disable-edgeupdater --disable-extensions --disable-features=AvoidUnnecessaryBeforeUnloadCheckSync,DestroyProfileOnBrowserClose,DialMediaRouteProvider,GlobalMediaControls,HttpsUpgrades,LensOverlay,MediaRouter,PaintHolding,ThirdPartyStoragePartitioning,BlockOriginHeaderModificationOnRedirect,Translate,AutoDeElevate,OptimizationHints,NetworkTimeServiceQuerying,AimEnabled,msForceBrowserSignIn,msEdgeUpdateLaunchServicesPreferredVersion --enable-features=CDPScreenshotNewSurface --allow-pre-commit-input --disable-hang-monitor --disable-ipc-flooding-protection --disable-popup-blocking --disable-prompt-on-repost --disable-renderer-backgrounding --disable-updater-scheduler --force-color-profile=srgb --metrics-recording-only --no-first-run --password-store=basic --use-mock-keychain --no-service-autorun --export-tagged-pdf --disable-search-engine-choice-screen --unsafely-disable-devtools-self-xss-warnings --edge-skip-compat-layer-relaunch --disable-infobars --disable-search-engine-choice-screen --disable-sync --enable-unsafe-swiftshader --headless --hide-scrollbars --mute-audio --blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4 --no-sandbox --user-data-dir=/var/folders/s8/3bp_3qqd6zl1x5v3d1g8nzgr0000gp/T/playwright_chromiumdev_profile-VSTzka --remote-debugging-pipe --no-startup-window[22m
+[2m  - <launched> pid=49674[22m
+[2m  - [pid=49674][err] [1121/160341.181087:ERROR:base/power_monitor/thermal_state_observer_mac.mm:122] ThermalStateObserverMac unable to register to power notifications. Result: 9[22m
+[2m  - [pid=49674][err] [1121/160341.198401:ERROR:net/dns/dns_config_service_posix.cc:139] DNS config watch failed to start.[22m
+[2m  - [pid=49674][err] [1121/160341.200687:WARNING:net/dns/dns_config_service_posix.cc:198] Failed to read DnsConfig.[22m
+[2m  - [pid=49674][err] [1121/160341.204752:FATAL:base/apple/mach_port_rendezvous_mac.cc:159] Check failed: kr == KERN_SUCCESS. bootstrap_check_in org.chromium.Chromium.MachPortRendezvousServer.49674: Permission denied (1100)[22m
+[2m  - [pid=49674] <process did exit: exitCode=null, signal=SIGTRAP>[22m
+[2m  - [pid=49674] starting temporary directories cleanup[22m
+[2m  - [pid=49674] <gracefully close start>[22m
+[2m  - [pid=49674] <kill>[22m
+[2m  - [pid=49674] <skipped force kill spawnedProcess.killed=false processClosed=true>[22m
+[2m  - [pid=49674] finished temporary directories cleanup[22m
+[2m  - [pid=49674] <gracefully close end>[22m
+
+ ❯ apps/web/src/layout-fixtures.test.ts:19:34
+     17|
+     18| it('PP-005 CTRL-003 computes the same selected card-back inset inside …
+     19|   const browser = await chromium.launch({ headless:true });
+       |                                  ^
+     20|   try {
+     21|     const page = await browser.newPage();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/9]⎯
+
+ FAIL  apps/web/src/layout-fixtures.test.ts > PP-005 D-218 centres anonymous selection ticks without changing card geometry
+Error: browserType.launch: Target page, context or browser has been closed
+Browser logs:
+
+<launching> /Users/randy/Library/Caches/ms-playwright/chromium_headless_shell-1248/chrome-headless-shell-mac-arm64/chrome-headless-shell --disable-field-trial-config --disable-background-networking --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-back-forward-cache --disable-breakpad --disable-client-side-phishing-detection --disable-component-extensions-with-background-pages --disable-component-update --no-default-browser-check --disable-default-apps --disable-dev-shm-usage --disable-edgeupdater --disable-extensions --disable-features=AvoidUnnecessaryBeforeUnloadCheckSync,DestroyProfileOnBrowserClose,DialMediaRouteProvider,GlobalMediaControls,HttpsUpgrades,LensOverlay,MediaRouter,PaintHolding,ThirdPartyStoragePartitioning,BlockOriginHeaderModificationOnRedirect,Translate,AutoDeElevate,OptimizationHints,NetworkTimeServiceQuerying,AimEnabled,msForceBrowserSignIn,msEdgeUpdateLaunchServicesPreferredVersion --enable-features=CDPScreenshotNewSurface --allow-pre-commit-input --disable-hang-monitor --disable-ipc-flooding-protection --disable-popup-blocking --disable-prompt-on-repost --disable-renderer-backgrounding --disable-updater-scheduler --force-color-profile=srgb --metrics-recording-only --no-first-run --password-store=basic --use-mock-keychain --no-service-autorun --export-tagged-pdf --disable-search-engine-choice-screen --unsafely-disable-devtools-self-xss-warnings --edge-skip-compat-layer-relaunch --disable-infobars --disable-search-engine-choice-screen --disable-sync --enable-unsafe-swiftshader --headless --hide-scrollbars --mute-audio --blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4 --no-sandbox --user-data-dir=/var/folders/s8/3bp_3qqd6zl1x5v3d1g8nzgr0000gp/T/playwright_chromiumdev_profile-c5hxox --remote-debugging-pipe --no-startup-window
+<launched> pid=49676
+[pid=49676][err] [1121/160341.263511:ERROR:base/power_monitor/thermal_state_observer_mac.mm:122] ThermalStateObserverMac unable to register to power notifications. Result: 9
+[pid=49676][err] [1121/160341.265448:ERROR:net/dns/dns_config_service_posix.cc:139] DNS config watch failed to start.
+[pid=49676][err] [1121/160341.266647:FATAL:base/apple/mach_port_rendezvous_mac.cc:159] Check failed: kr == KERN_SUCCESS. bootstrap_check_in org.chromium.Chromium.MachPortRendezvousServer.49676: Permission denied (1100)
+Call log:
+[2m  - <launching> /Users/randy/Library/Caches/ms-playwright/chromium_headless_shell-1248/chrome-headless-shell-mac-arm64/chrome-headless-shell --disable-field-trial-config --disable-background-networking --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-back-forward-cache --disable-breakpad --disable-client-side-phishing-detection --disable-component-extensions-with-background-pages --disable-component-update --no-default-browser-check --disable-default-apps --disable-dev-shm-usage --disable-edgeupdater --disable-extensions --disable-features=AvoidUnnecessaryBeforeUnloadCheckSync,DestroyProfileOnBrowserClose,DialMediaRouteProvider,GlobalMediaControls,HttpsUpgrades,LensOverlay,MediaRouter,PaintHolding,ThirdPartyStoragePartitioning,BlockOriginHeaderModificationOnRedirect,Translate,AutoDeElevate,OptimizationHints,NetworkTimeServiceQuerying,AimEnabled,msForceBrowserSignIn,msEdgeUpdateLaunchServicesPreferredVersion --enable-features=CDPScreenshotNewSurface --allow-pre-commit-input --disable-hang-monitor --disable-ipc-flooding-protection --disable-popup-blocking --disable-prompt-on-repost --disable-renderer-backgrounding --disable-updater-scheduler --force-color-profile=srgb --metrics-recording-only --no-first-run --password-store=basic --use-mock-keychain --no-service-autorun --export-tagged-pdf --disable-search-engine-choice-screen --unsafely-disable-devtools-self-xss-warnings --edge-skip-compat-layer-relaunch --disable-infobars --disable-search-engine-choice-screen --disable-sync --enable-unsafe-swiftshader --headless --hide-scrollbars --mute-audio --blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4 --no-sandbox --user-data-dir=/var/folders/s8/3bp_3qqd6zl1x5v3d1g8nzgr0000gp/T/playwright_chromiumdev_profile-c5hxox --remote-debugging-pipe --no-startup-window[22m
+[2m  - <launched> pid=49676[22m
+[2m  - [pid=49676][err] [1121/160341.263511:ERROR:base/power_monitor/thermal_state_observer_mac.mm:122] ThermalStateObserverMac unable to register to power notifications. Result: 9[22m
+[2m  - [pid=49676][err] [1121/160341.265448:ERROR:net/dns/dns_config_service_posix.cc:139] DNS config watch failed to start.[22m
+[2m  - [pid=49676][err] [1121/160341.266647:FATAL:base/apple/mach_port_rendezvous_mac.cc:159] Check failed: kr == KERN_SUCCESS. bootstrap_check_in org.chromium.Chromium.MachPortRendezvousServer.49676: Permission denied (1100)[22m
+[2m  - [pid=49676] <gracefully close start>[22m
+[2m  - [pid=49676] <kill>[22m
+[2m  - [pid=49676] <will force kill>[22m
+[2m  - [pid=49676] exception while trying to kill process: Error: kill EPERM[22m
+[2m  - [pid=49676] <process did exit: exitCode=null, signal=SIGTRAP>[22m
+[2m  - [pid=49676] starting temporary directories cleanup[22m
+[2m  - [pid=49676] finished temporary directories cleanup[22m
+[2m  - [pid=49676] <gracefully close end>[22m
+
+ ❯ apps/web/src/layout-fixtures.test.ts:33:34
+     31|
+     32| it('PP-005 D-218 centres anonymous selection ticks without changing ca…
+     33|   const browser = await chromium.launch({ headless:true });
+       |                                  ^
+     34|   try {
+     35|     const page = await browser.newPage();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/9]⎯
+
+ FAIL  apps/web/src/local-player.test.ts > TR-054 local leader arrows, Enter and Esc drive the selector face controls
+AssertionError: expected { buttons: 16, stickX: 127, …(2) } to match object { stickX: 127, buttons: 32 }
+(2 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "buttons": 32,
++   "buttons": 16,
+    "stickX": 127,
+  }
+
+ ❯ apps/web/src/local-player.test.ts:161:66
+    159|   const key = (code: string, type = 'keydown') => { keyboard.key({ typ…
+    160|   key('ArrowRight'); key('Enter');
+    161|   expect(localMapping(selection, keyboard.sample(), null, true)).toMat…
+       |                                                                  ^
+    162|   key('ArrowRight', 'keyup'); key('Enter', 'keyup'); key('Escape');
+    163|   expect(localMapping(selection, keyboard.sample(), null, true).button…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/9]⎯
+
+ FAIL  apps/web/src/phone-integration.test.ts > PLAT-002/003/004/007/009/010: live signalling room-not-found, rename and unattended resume (probes A/B)
+ FAIL  apps/web/src/phone-integration.test.ts > PLAT-002/003/004/007/009/010: live signalling room-expired, rename and unattended resume (probes A/B)
+ FAIL  apps/web/src/phone-integration.test.ts > PLAT-002/003/004/007/009/010: live signalling not-allowed, rename and unattended resume (probes A/B)
+AssertionError: expected [ …(7) ] to deeply equal [ …(7) ]
+
+- Expected
++ Received
+
+@@ -25,11 +25,11 @@
+      },
+      "players": undefined,
+      "rejoinSeats": undefined,
+      "renaming": false,
+      "resultStats": [],
+-     "roomLeaderName": "Player 1",
++     "roomLeaderName": "Player 1 2",
+      "seat": 2,
+      "settings": null,
+      "state": "name-taken",
+      "teamSetup": null,
+      "theme": "console",
+@@ -61,11 +61,11 @@
+      },
+      "players": undefined,
+      "rejoinSeats": undefined,
+      "renaming": false,
+      "resultStats": [],
+-     "roomLeaderName": "Player 1",
++     "roomLeaderName": "Player 1 2",
+      "seat": 3,
+      "settings": null,
+      "state": "name-replaced",
+      "teamSetup": null,
+      "theme": "console",
+@@ -97,11 +97,11 @@
+      },
+      "players": undefined,
+      "rejoinSeats": undefined,
+      "renaming": false,
+      "resultStats": [],
+-     "roomLeaderName": "Player 1",
++     "roomLeaderName": "Player 1 2",
+      "seat": 4,
+      "settings": null,
+      "state": "lobby",
+      "teamSetup": null,
+      "theme": "console",
+@@ -133,11 +133,11 @@
+      },
+      "players": undefined,
+      "rejoinSeats": undefined,
+      "renaming": false,
+      "resultStats": [],
+-     "roomLeaderName": "Player 1",
++     "roomLeaderName": "Player 1 2",
+      "seat": 5,
+      "settings": null,
+      "state": "lobby",
+      "teamSetup": null,
+      "theme": "console",
+@@ -169,11 +169,11 @@
+      },
+      "players": undefined,
+      "rejoinSeats": undefined,
+      "renaming": false,
+      "resultStats": [],
+-     "roomLeaderName": "Player 1",
++     "roomLeaderName": "Player 1 2",
+      "seat": 6,
+      "settings": null,
+      "state": "lobby",
+      "teamSetup": null,
+      "theme": "console",
+@@ -205,11 +205,11 @@
+      },
+      "players": undefined,
+      "rejoinSeats": undefined,
+      "renaming": false,
+      "resultStats": [],
+-     "roomLeaderName": "Player 1",
++     "roomLeaderName": "Player 1 2",
+      "seat": 7,
+      "settings": null,
+      "state": "lobby",
+      "teamSetup": null,
+      "theme": "console",
+@@ -241,11 +241,11 @@
+      },
+      "players": undefined,
+      "rejoinSeats": undefined,
+      "renaming": false,
+      "resultStats": [],
+-     "roomLeaderName": "Player 1",
++     "roomLeaderName": "Player 1 2",
+      "seat": 8,
+      "settings": null,
+      "state": "lobby",
+      "teamSetup": null,
+      "theme": "console",
+
+ ❯ apps/web/src/phone-integration.test.ts:113:91
+    111|   expect(dialTimes[0]?.filter(time => time > droppedAt).map(time => ti…
+    112|   expect(hostView?.seats.filter(seat => seat.held).map(seat => seat.nu…
+    113|   expect(views.slice(1, 8).map(view => ({ ...view, leader: false, play…
+       |                                                                                           ^
+    114|   for (const view of views.slice(1, 8)) {
+    115|     expect(view.players).toHaveLength(8);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/9]⎯
+
+ FAIL  apps/web/src/picker-host.test.ts > PLAT-020 validates stored selections against installed module schemas
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ apps/web/src/picker-host.test.ts:34:64
+     32|   await loadGame('tabao-rush');
+     33|   const { tabaoRush: game } = await import('../../../games/tabao-rush/…
+     34|   expect(validGameSelection(game.meta.id, { unknown: 'bad' })).toBe(fa…
+       |                                                                ^
+     35|   const schema = settingsSchema(game, { firstInRoom: false, data: {}, …
+     36|   const settings = mergeSettings(schema, {});
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/9]⎯
+
+ FAIL  apps/web/src/team-polish.test.ts > PLAT-025 renders headed halves, refits names and exposes pressed Teams state
+Error: browserType.launch: Target page, context or browser has been closed
+Browser logs:
+
+<launching> /Users/randy/Library/Caches/ms-playwright/chromium_headless_shell-1248/chrome-headless-shell-mac-arm64/chrome-headless-shell --disable-field-trial-config --disable-background-networking --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-back-forward-cache --disable-breakpad --disable-client-side-phishing-detection --disable-component-extensions-with-background-pages --disable-component-update --no-default-browser-check --disable-default-apps --disable-dev-shm-usage --disable-edgeupdater --disable-extensions --disable-features=AvoidUnnecessaryBeforeUnloadCheckSync,DestroyProfileOnBrowserClose,DialMediaRouteProvider,GlobalMediaControls,HttpsUpgrades,LensOverlay,MediaRouter,PaintHolding,ThirdPartyStoragePartitioning,BlockOriginHeaderModificationOnRedirect,Translate,AutoDeElevate,OptimizationHints,NetworkTimeServiceQuerying,AimEnabled,msForceBrowserSignIn,msEdgeUpdateLaunchServicesPreferredVersion --enable-features=CDPScreenshotNewSurface --allow-pre-commit-input --disable-hang-monitor --disable-ipc-flooding-protection --disable-popup-blocking --disable-prompt-on-repost --disable-renderer-backgrounding --disable-updater-scheduler --force-color-profile=srgb --metrics-recording-only --no-first-run --password-store=basic --use-mock-keychain --no-service-autorun --export-tagged-pdf --disable-search-engine-choice-screen --unsafely-disable-devtools-self-xss-warnings --edge-skip-compat-layer-relaunch --disable-infobars --disable-search-engine-choice-screen --disable-sync --enable-unsafe-swiftshader --headless --hide-scrollbars --mute-audio --blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4 --no-sandbox --user-data-dir=/var/folders/s8/3bp_3qqd6zl1x5v3d1g8nzgr0000gp/T/playwright_chromiumdev_profile-eBHfSG --remote-debugging-pipe --no-startup-window
+<launched> pid=47328
+[pid=47328][err] [1121/160237.534865:ERROR:base/power_monitor/thermal_state_observer_mac.mm:122] ThermalStateObserverMac unable to register to power notifications. Result: 9
+[pid=47328][err] [1121/160237.553340:ERROR:net/dns/dns_config_service_posix.cc:139] DNS config watch failed to start.
+[pid=47328][err] [1121/160237.555539:WARNING:net/dns/dns_config_service_posix.cc:198] Failed to read DnsConfig.
+[pid=47328][err] [1121/160237.564024:FATAL:base/apple/mach_port_rendezvous_mac.cc:159] Check failed: kr == KERN_SUCCESS. bootstrap_check_in org.chromium.Chromium.MachPortRendezvousServer.47328: Permission denied (1100)
+[pid=47328] <process did exit: exitCode=null, signal=SIGTRAP>
+[pid=47328] starting temporary directories cleanup
+Call log:
+[2m  - <launching> /Users/randy/Library/Caches/ms-playwright/chromium_headless_shell-1248/chrome-headless-shell-mac-arm64/chrome-headless-shell --disable-field-trial-config --disable-background-networking --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-back-forward-cache --disable-breakpad --disable-client-side-phishing-detection --disable-component-extensions-with-background-pages --disable-component-update --no-default-browser-check --disable-default-apps --disable-dev-shm-usage --disable-edgeupdater --disable-extensions --disable-features=AvoidUnnecessaryBeforeUnloadCheckSync,DestroyProfileOnBrowserClose,DialMediaRouteProvider,GlobalMediaControls,HttpsUpgrades,LensOverlay,MediaRouter,PaintHolding,ThirdPartyStoragePartitioning,BlockOriginHeaderModificationOnRedirect,Translate,AutoDeElevate,OptimizationHints,NetworkTimeServiceQuerying,AimEnabled,msForceBrowserSignIn,msEdgeUpdateLaunchServicesPreferredVersion --enable-features=CDPScreenshotNewSurface --allow-pre-commit-input --disable-hang-monitor --disable-ipc-flooding-protection --disable-popup-blocking --disable-prompt-on-repost --disable-renderer-backgrounding --disable-updater-scheduler --force-color-profile=srgb --metrics-recording-only --no-first-run --password-store=basic --use-mock-keychain --no-service-autorun --export-tagged-pdf --disable-search-engine-choice-screen --unsafely-disable-devtools-self-xss-warnings --edge-skip-compat-layer-relaunch --disable-infobars --disable-search-engine-choice-screen --disable-sync --enable-unsafe-swiftshader --headless --hide-scrollbars --mute-audio --blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4 --no-sandbox --user-data-dir=/var/folders/s8/3bp_3qqd6zl1x5v3d1g8nzgr0000gp/T/playwright_chromiumdev_profile-eBHfSG --remote-debugging-pipe --no-startup-window[22m
+[2m  - <launched> pid=47328[22m
+[2m  - [pid=47328][err] [1121/160237.534865:ERROR:base/power_monitor/thermal_state_observer_mac.mm:122] ThermalStateObserverMac unable to register to power notifications. Result: 9[22m
+[2m  - [pid=47328][err] [1121/160237.553340:ERROR:net/dns/dns_config_service_posix.cc:139] DNS config watch failed to start.[22m
+[2m  - [pid=47328][err] [1121/160237.555539:WARNING:net/dns/dns_config_service_posix.cc:198] Failed to read DnsConfig.[22m
+[2m  - [pid=47328][err] [1121/160237.564024:FATAL:base/apple/mach_port_rendezvous_mac.cc:159] Check failed: kr == KERN_SUCCESS. bootstrap_check_in org.chromium.Chromium.MachPortRendezvousServer.47328: Permission denied (1100)[22m
+[2m  - [pid=47328] <process did exit: exitCode=null, signal=SIGTRAP>[22m
+[2m  - [pid=47328] starting temporary directories cleanup[22m
+[2m  - [pid=47328] <gracefully close start>[22m
+[2m  - [pid=47328] <kill>[22m
+[2m  - [pid=47328] <skipped force kill spawnedProcess.killed=false processClosed=true>[22m
+[2m  - [pid=47328] finished temporary directories cleanup[22m
+[2m  - [pid=47328] <gracefully close end>[22m
+
+ ❯ apps/web/src/team-polish.test.ts:35:34
+     33|     },
+     34|   }] });
+     35|   const browser = await chromium.launch({ headless: true });
+       |                                  ^
+     36|   try {
+     37|     const page = await browser.newPage();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/9]⎯
+
+
+ Test Files  6 failed | 156 passed (162)
+      Tests  9 failed | 2395 passed | 1 skipped (2405)
+   Start at  16:02:36
+   Duration  80.64s (transform 2.94s, setup 0ms, import 13.41s, tests 130.06s, environment 11ms)
+

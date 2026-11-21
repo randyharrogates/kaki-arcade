@@ -10,7 +10,7 @@ SOURCE = Path(__file__).resolve().parents[2]/'assets/src/tabao-rush/levels'
 
 class LevelTests(unittest.TestCase):
     def test_exports_match_design_projection(self):
-        self.assertEqual(len(list(SOURCE.glob('*.json'))), 9)
+        self.assertEqual(len(list(SOURCE.glob('*.json'))), 12)
         for path in SOURCE.glob('*.json'):
             level = json.loads(path.read_text())
             # Exercise every source before rendering; freshness is checked separately.
@@ -80,3 +80,4 @@ class LevelTests(unittest.TestCase):
         self.assertEqual(len(set(L.VENUE_FLOORS.values())), 4)
         self.assertEqual(L.VENUE_FLOORS['hawker centre'], '#E2E6DF')
         self.assertEqual(L.VENUE_FLOORS['pasar malam'], '#E9DFD5')
+

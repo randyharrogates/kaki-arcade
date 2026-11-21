@@ -29,6 +29,8 @@ export const rabakz: GameModule<State, Settings, ReturnType<typeof publicView>> 
         options: ([10, 30, 50] as const).map((value) => ({ value, label: String(value) })) },
       ...(values.length >= 2 ? [{ kind: 'multi' as const, id: 'categories' as const, label: 'Categories', default: [],
         noneLabel: 'Mixed', options: values }] : []),
+      { kind: 'choice', id: 'timePerQuestion', label: 'Time per question', default: 20,
+        options: ([15, 20, 30] as const).map(value => ({ value, label: `${String(value)} s` })) },
       { kind: 'choice', id: 'difficulty', label: 'Difficulty', default: 'mixed', help: 'Easy suits children',
         options: (['easy', 'mixed', 'hard'] as const).map((value) => ({ value, label: value.slice(0, 1).toUpperCase() + value.slice(1) })) },
     ], check: settings => setupProblem(table, settings) };
@@ -83,6 +85,8 @@ export const rabakz: GameModule<State, Settings, ReturnType<typeof publicView>> 
       players: state.players.filter((player) => player.info.id !== id) };
   },
   publicView, privateView, controllerLayout, results, secrets, scrambleSecrets,
+  pause: state => ({ ...state, timerSync: { round: state.round, elapsed: state.elapsed, paused: true } }),
+  resume: state => { const { timerSync, ...resumed } = state; return timerSync ? resumed : state; },
   pauseOnDisconnect: (state) => state.phase !== 'scoreboard' && state.phase !== 'final' && state.phase !== 'over',
   isOver: (state) => state.phase === 'over',
   assets: (state) => state.questions.flatMap((q) => q.picture ?

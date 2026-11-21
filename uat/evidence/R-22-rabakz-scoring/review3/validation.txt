@@ -1,0 +1,12 @@
+All final commands exited 0 with PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false; Vitest used VITEST_MAX_WORKERS=2.
+Initial tests.txt: 262 passed, 2 failed; failures corrected in tests-final.txt.
+tests-final.txt: timer, views and renderer, 76 passed.
+tests-placement-final.txt: final placement/title-padding change, views, private-placement and renderer, 107 passed.
+tests-fit-final.txt: layout and game-setup after final panel measurement change, 44 passed.
+Initial tests.txt also records passes for compare, host screen and session adapter; those implementations were unchanged thereafter.
+Distinct targeted test files: 9. Distinct tests: 304 (264 in initial eight-file batch plus 40 renderer tests).
+tsc -b tsconfig.build.json: passed (typecheck.txt is empty).
+ESLint on every changed TypeScript file with --max-warnings 0: passed (eslint.txt is empty).
+Design lint: passed, 688 files.
+Whitespace: check-whitespace.py scans all edited source/test files, slice note, and reported review2/review3 text logs; passed without git.
+No DOM/browser test, whole suite, commit or git command was run. Visual and performance validation remain pending with the integrator.

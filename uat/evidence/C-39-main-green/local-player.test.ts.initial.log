@@ -1,0 +1,37 @@
+
+ RUN  v4.1.12 /Users/randy/projects/personal/web-apps/kaki-arcade-wt/C-39
+
+ ❯ apps/web/src/local-player.test.ts (11 tests | 1 failed) 322ms
+   × TR-054 local leader arrows, Enter and Esc drive the selector face controls 281ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  apps/web/src/local-player.test.ts > TR-054 local leader arrows, Enter and Esc drive the selector face controls
+AssertionError: expected { buttons: 16, stickX: 127, …(2) } to match object { stickX: 127, buttons: 32 }
+(2 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "buttons": 32,
++   "buttons": 16,
+    "stickX": 127,
+  }
+
+ ❯ apps/web/src/local-player.test.ts:161:66
+    159|   const key = (code: string, type = 'keydown') => { keyboard.key({ typ…
+    160|   key('ArrowRight'); key('Enter');
+    161|   expect(localMapping(selection, keyboard.sample(), null, true)).toMat…
+       |                                                                  ^
+    162|   key('ArrowRight', 'keyup'); key('Enter', 'keyup'); key('Escape');
+    163|   expect(localMapping(selection, keyboard.sample(), null, true).button…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 10 passed (11)
+   Start at  15:46:12
+   Duration  958ms (transform 625ms, setup 0ms, import 502ms, tests 322ms, environment 0ms)
+

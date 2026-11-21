@@ -36,6 +36,7 @@ export type SessionEvent =
   | { type: 'error'; seed: number; step: number; operation: string }
   | { type: 'picker' }
   | { type: 'paused'; paused: boolean }
+  | { type: 'clock-resync'; droppedMs: number; sequence: number }
   | { type: 'waiting'; message: string | null; countdown: number | null };
 /** Host-only lifecycle log supplements sampled ticks for replay across room and pause changes. */
 export type SessionInput = MatchEvent;
@@ -83,6 +84,12 @@ function playerInfo(p: RoomPlayer): PlayerInfo {
     colour: `seat-${String(p.seat)}` as PlayerInfo['colour'],
     ...(p.team === null ? {} : { team: (['red', 'blue', 'gold', 'green'] as const).indexOf(p.team) as TeamId }) };
 }
+/** Preserve the source object when omitted paused already means false. */
+export function timerPauseLayout(layout: ControllerLayout, paused: boolean): ControllerLayout {
+  return layout.controls.some(c => c.kind === 'timer' && (c.paused ?? false) !== paused)
+    ? { ...layout, controls: layout.controls.map(c => c.kind === 'timer' && (c.paused ?? false) !== paused ? { ...c, paused } : c) }
+    : layout;
+}
 const INTERRUPTED = new Error('Session interrupted');
 
 /** One match. Room snapshots must come from the authoritative room reducer. */
@@ -102,6 +109,10 @@ export function createSession<State, Settings extends object, View>(o: SessionOp
   let operation = 'init';
   let generation = 0;
   let elapsed = o.room.clock;
+  let pendingDroppedMs = 0;
+  let pendingPhoneResync = false;
+  let resyncSequence = 0;
+  let lastResyncAt = -Infinity;
   let shortSince: number | null = null;
   let pickerSent = false;
   let loop: SimLoop<State> | undefined;
@@ -139,7 +150,8 @@ export function createSession<State, Settings extends object, View>(o: SessionOp
       const isLeader = s.player.id === leader;
       const sourceLayout = o.game.controllerLayout(loop.state, s.player.id);
       if (inPlace || sourceLayout !== s.sourceLayout || s.audienceLeader !== isLeader || !s.layout) {
-        const layout = layoutFor(sourceLayout, isLeader);
+        const visible = layoutFor(sourceLayout, isLeader);
+        const layout = timerPauseLayout(visible, paused);
         if (!sameLayout(s.layout, layout)) {
           const revision = s.wire + 1;
           if (o.transport.sendLayout(s.room.connectionId, { ...layout, revision })) {
@@ -182,11 +194,13 @@ export function createSession<State, Settings extends object, View>(o: SessionOp
     operation = value ? 'pause' : 'resume';
     if (value && o.game.pause) loop.state = o.game.pause(loop.state);
     if (!value && o.game.resume) loop.state = o.game.resume(loop.state);
+    if (!value) { pendingDroppedMs = 0; pendingPhoneResync = false; }
     paused = value; taps.length = 0;
     o.recordInput?.({ kind: value ? 'pause' : 'resume' }, loop.tick);
     resetClock(loop.clock);
     o.buffer.discardEdges();
     for (const s of seats) if (s.connected) {
+      s.layout = undefined; delete s.sourceLayout;
       s.generation = ++generation;
       if (!value && Number.isSafeInteger(o.resumeFenceSteps) && (o.resumeFenceSteps ?? 0) > 0) {
         s.blocked = true; s.fenceRemaining = (o.resumeFenceSteps ?? 0);
@@ -354,7 +368,21 @@ export function createSession<State, Settings extends object, View>(o: SessionOp
     if (isEnded()) return;
     if (shortSince !== null && elapsed - shortSince >= RECONNECT_WINDOW_MS) { guard(finish); return; }
     if (paused || wasPaused) { guard(output); return; }
-    try { loop.advance(elapsedMs); } catch (error) { if (error !== INTERRUPTED) fail(); }
+    try {
+      loop.advance(elapsedMs);
+      pendingDroppedMs += loop.clock.droppedMs;
+      if (!isEnded() && !isPaused() && pendingDroppedMs >= 100) {
+        // TV corrections are immediate; a reveal must receive them before a new question mounts.
+        o.event({ type: 'clock-resync', droppedMs: pendingDroppedMs, sequence: ++resyncSequence });
+        pendingDroppedMs = 0;
+        pendingPhoneResync = true;
+      }
+      if (!isEnded() && !isPaused() && pendingPhoneResync && elapsed - lastResyncAt >= 1000) {
+        for (const s of seats) if (s.connected && s.layout?.controls.some(c => c.kind === 'timer')) { s.layout = undefined; delete s.sourceLayout; }
+        output();
+        pendingPhoneResync = false; lastResyncAt = elapsed;
+      }
+    } catch (error) { if (error !== INTERRUPTED) fail(); }
   }
   function receive(e: SessionTransportEvent): void {
     if (ended) return;
@@ -380,6 +408,7 @@ export function createSession<State, Settings extends object, View>(o: SessionOp
       }
     });
   }
+  function isPaused(): boolean { return paused; }
   function isEnded(): boolean { return ended; }
   if (!isEnded()) {
     stopTransport = o.transport.subscribe(receive);

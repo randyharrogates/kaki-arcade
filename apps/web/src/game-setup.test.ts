@@ -251,3 +251,16 @@ it('PP-033 leader difficulty choice round-trips through setup to the session', a
     expect(f.session.start).toHaveBeenCalledWith('peek-poker', expect.anything(), { rounds: 5, difficulty: 'steady' }, expect.anything());
   } finally { f.host.stop(); }
 });
+
+it('CTRL-002 existing game layout families retain fit at both phone sizes', async () => {
+  const { layoutFixtures } = await import('./layout-fixtures');
+  const { placeController } = await import('@kaki/platform/private-placement');
+  for (const [width,height] of [[390,844],[844,390]] as const) {
+    for (const id of ['stick-faces','options','watch','peek-pick']) {
+      const layout = layoutFixtures[id];
+      if (!layout) throw new Error('Missing existing layout');
+      if (id === 'peek-pick' && width < height) continue; // Portrait picture picking is outside this slice.
+      expect(placeController(layout,null,{width,height:height-68},false,{}, {width,height}).fits,`${id} at ${String(width)}`).toBe(true);
+    }
+  }
+});

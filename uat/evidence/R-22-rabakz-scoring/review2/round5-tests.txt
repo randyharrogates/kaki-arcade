@@ -1,0 +1,33 @@
+
+ RUN  v4.1.12 /Users/randy/projects/personal/web-apps/kaki-arcade-wt/R-22
+
+ ❯ games/rabakz/src/rules/views.test.ts (34 tests | 1 failed) 630ms
+   × RZ-005 keeps long-option locked statuses in a fitting private strip 11ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  games/rabakz/src/rules/views.test.ts > RZ-005 keeps long-option locked statuses in a fitting private strip
+AssertionError: expected 34 to be 55 // Object.is equality
+
+- Expected
++ Received
+
+- 55
++ 34
+
+ ❯ games/rabakz/src/rules/views.test.ts:211:37
+    209|       if (width === 667 && phase === 'question') expect(placed.metrics…
+    210|       if (placed.metrics?.widths) {
+    211|         expect(placed.panel.height).toBe(55);
+       |                                     ^
+    212|         expect(placed.metrics.widths.reduce((sum,w) => sum+w,0)+2*plac…
+    213|         expect(placed.metrics.heights).toEqual([55,55,55]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 3 passed (4)
+      Tests  1 failed | 206 passed (207)
+   Start at  14:03:05
+   Duration  1.99s (transform 1.33s, setup 0ms, import 1.93s, tests 1.58s, environment 0ms)
+

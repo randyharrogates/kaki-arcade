@@ -1,4 +1,4 @@
-import { textWidth,optionLabelStep,SINGLE_OPTION_INSET } from './option-metrics';
+import { textWidth,optionLabelStep,optionColumns,SINGLE_OPTION_INSET } from './option-metrics';
 import { PHONE } from './layout';
 import { visibleParts } from './phone-placement-types';
 import type { Layout,LayoutPart,Rect,Size } from './phone-placement-types';
@@ -20,22 +20,35 @@ export function placeLayout(layout: Layout, area: Size, leader: boolean, optionW
     // Content pressure reduces gaps without changing the chosen margins.
     let result = preferred;
     for (const gap of [8,5] as const) {
-      if (optionLabelsFit(result)) break;
+      if (optionLabelsFit(result,viewport)) break;
       result = packLayout(layout,area,leader,optionWidths,result.margin,gap,viewport);
     }
     return result;
   }
   const compact = packLayout(layout, area, leader, optionWidths, space[8], space[8], viewport);
-  return compact.fits && optionLabelsFit(compact) ? compact : packLayout(layout, area, leader, optionWidths, space[8], space[5], viewport);
+  return compact.fits && optionLabelsFit(compact,viewport) ? compact : packLayout(layout, area, leader, optionWidths, space[8], space[5], viewport);
 }
-function optionLabelsFit(placement:Placement):boolean {
+function optionLabelsFit(placement:Placement,viewport:Size):boolean {
   return placement.parts.every(({ control:c,width,height }) => {
     if (c.kind !== 'options') return true;
-    const columns = Math.min(2,c.options.length), rows = Math.ceil(c.options.length/2);
+    // Landscape grids exhaust the gap ladder before the renderer adapts columns.
+    // Portrait phones retain full-width rows for narrow answer labels.
+    const columns = viewport.width > viewport.height ? Math.min(2,c.options.length) : optionColumns(c.options,width,height,placement.gap);
+    const rows = Math.ceil(c.options.length/Math.max(1,columns));
     return c.options.every(o => optionLabelStep(o.label,(width-(columns-1)*placement.gap)/columns,(height-(rows-1)*placement.gap)/rows,Boolean(o.face),c.options.length === 1) !== null);
   });
 }
 export function packLayout(layout: Layout, area: Size, leader: boolean, optionWidths: Readonly<Record<string, number>>, margin: 13 | 8, gap: 13 | 8 | 5 = space[13], viewport: Size = area, contentWidths:Readonly<Record<string,number>> = {}): Placement {
+  const timers = visibleParts(layout, leader).filter(c => c.kind === 'timer');
+  if (timers.length) {
+    const reserve = timers.length * (PHONE.line.note + space[5]);
+    const body = packLayout({ ...layout, controls: layout.controls.filter(c => c.kind !== 'timer') },
+      { ...area, height: area.height - reserve }, leader, optionWidths, margin, gap, viewport, contentWidths);
+    return { ...body, parts: [...timers.map((control, index) => ({ control, left: body.margin,
+      top: body.margin + index * (PHONE.line.note + space[5]), width: area.width - 2 * body.margin, height: PHONE.line.note })),
+      ...body.parts.map(part => ({ ...part, top: part.top + reserve }))],
+      required: { ...body.required, height: body.required.height + reserve }, fits: body.fits };
+  }
   const gridGap = gap === space[5] ? gap : space[8];
   const controls = visibleParts(layout, leader).filter(c => !isHeaderControl(c));
   const parts: PlacedPart[] = [];
@@ -80,7 +93,7 @@ export function packLayout(layout: Layout, area: Size, leader: boolean, optionWi
       : Math.max(0,measured-SINGLE_OPTION_INSET-(option?.face ? 68 : 0))*step/34;
     return Math.max(c.size === 'large' ? space[144] : floor.inPlayWidth,Math.ceil(label+SINGLE_OPTION_INSET+(option?.face ? step === 34 ? 68 : 34 : 0)));
   };
-  const panelMin = panels.map(c => c.kind === 'grid' ? c.cols * floor.inPlayWidth + (c.cols - 1) * gridGap : fixedOption(c) ? loneWidth(c) : c.kind === 'options' ? Math.min(2, c.options.length) * (contentWidths[c.id] ?? PHONE.optionWidth) + (c.options.length > 1 ? gap : 0) : c.kind === 'cards' ? c.cards.length * floor.inPlayWidth + Math.max(0, c.cards.length - 1) * gap : (contentWidths[c.id] ?? space[144]));
+  const panelMin = panels.map(c => c.kind === 'grid' ? c.cols * floor.inPlayWidth + (c.cols - 1) * gridGap : fixedOption(c) ? loneWidth(c) : c.kind === 'options' ? optionColumns(c.options,w,h,gap) * (contentWidths[c.id] ?? PHONE.optionWidth) + Math.max(0,optionColumns(c.options,w,h,gap)-1)*gap : c.kind === 'cards' ? c.cards.length * floor.inPlayWidth + Math.max(0, c.cards.length - 1) * gap : (contentWidths[c.id] ?? space[144]));
   const columnCount = moving.length + panels.length + (faces.length ? 1 : 0);
   const availableFaceWidth = w - shoulderWidth - movingMin.reduce((a,b) => a+b,0) - panelMin.reduce((a,b) => a+b,0) - Math.max(0,columnCount-1)*gap;
   // With two faces beside movement controls, omit empty diamond rows/columns while

@@ -6,7 +6,7 @@ import { TeamChip, teamIdentity } from './TeamChip';
 import { SCREEN } from './view-model';
 import { SCENARIOS, scenario } from './scenarios';
 import { scoreboardModel } from './standings';
-import { ResultsFrame, PlayerRow, rowPosition, RESULTS_HEIGHT, RESULTS_HEADER_GAP, TITLE_DESCENDER_RATIO } from './Results';
+import { ResultsFrame, PlayerRow, rowPosition, RESULTS_HEIGHT, RESULTS_HEADER_HEIGHT, RESULTS_HEADER_GAP, TITLE_DESCENDER_RATIO } from './Results';
 import { FINAL_HINT_BAND, COLOUR_TOKENS, duration, STAGGER_MS, easing, PHI, space, tvType, lineHeight, enter, pulse } from '@kaki/ui';
 
 
@@ -54,7 +54,7 @@ it('RZ-032 D-114 only leaders have panels, including every tied leader; zero has
   }
   const zero = rowTree(100, 0, 1).find(n => n.props.class === 'rz-delta');
   expect(zero?.props['data-chip']).toBeUndefined();
-  expect(zero?.props.children).toEqual(['+', 0]);
+  expect(zero?.props.children).toBe('0');
 });
 it('RZ-032 D-114 name/score columns share the golden split and headings align with totals', () => {
   const view = rabakz.publicView(scenario('scoreboard', 8));
@@ -203,15 +203,15 @@ it('RZ-032 round 17 header gap clears measured title descenders at every target 
   const css = readFileSync('games/rabakz/host/screen.css', 'utf8');
   expect(css).toContain('.rz-results .rz-header { align-items: baseline; margin-bottom: var(--ka-space-21); }');
   expect(RESULTS_HEADER_GAP).toBe(space[21]);
-  expect(RESULTS_HEIGHT).toBe(SCREEN.innerHeight - SCREEN.header - RESULTS_HEADER_GAP);
+  expect(RESULTS_HEIGHT).toBe(SCREEN.innerHeight - RESULTS_HEADER_HEIGHT - RESULTS_HEADER_GAP);
   for (const scale of [2 / 3, 1, 2]) {
     const overhang = tvType.title * lineHeight.display * TITLE_DESCENDER_RATIO * scale;
     expect(RESULTS_HEADER_GAP * scale).toBeGreaterThanOrEqual(overhang);
-    for (const state of ['scoreboard', 'scoreboard-teams', 'podium', 'podium-solo'] as const) {
+    for (const state of ['scoreboard', 'scoreboard-teams', 'podium', 'podium-solo', 'podium-teams'] as const) {
       const view = rabakz.publicView(scenario(state, 8));
       const tree = nodes(ResultsFrame({ view, board: scoreboardModel(view), reduced: true, slow: 1 }));
       const body = tree.find(n => n.props.class === 'rz-results-body')?.props.style as Record<string, string>;
-      if (view.phase === 'over') expect(Number.parseFloat(body.top ?? '0') * scale).toBeGreaterThanOrEqual((SCREEN.safe + SCREEN.header + RESULTS_HEADER_GAP) * scale);
+      if (view.phase === 'over') expect(Number.parseFloat(body.top ?? '0') * scale).toBeGreaterThanOrEqual((SCREEN.safe + tvType.title * lineHeight.display + space[13]) * scale);
       else {
         const teamHeight = state === 'scoreboard-teams' ? tvType.title * lineHeight.body + space[5] : 0;
         expect(Number.parseFloat(body.height ?? '0')).toBeCloseTo(RESULTS_HEIGHT - teamHeight - tvType.body * lineHeight.body - space[5]);
@@ -302,7 +302,7 @@ it('RZ-012 RZ-016 RZ-032 final places contain all members once, without individu
     const body = tree.find(n => n.props.class === 'rz-results-body')?.props.style as Record<string, string>;
     expect(Number.parseFloat(body.height ?? '0')).toBeLessThanOrEqual(847);
     expect(tree[0]?.props['data-fit']).toBe('fits');
-    const start = SCREEN.safe + SCREEN.header + RESULTS_HEADER_GAP;
+    const start = SCREEN.safe + RESULTS_HEADER_HEIGHT + RESULTS_HEADER_GAP;
     expect(Number.parseFloat(body.top ?? '0') - start).toBeCloseTo(847 - Number.parseFloat(body.height ?? '0') - (Number.parseFloat(body.top ?? '0') - start));
   }
 });
@@ -375,7 +375,7 @@ it('RZ-032 every results header reserves display-font scroll clearance, not only
   expect(css).toContain('.rz-results .rz-header > :first-child { padding-bottom: var(--ka-space-13); }');
   expect(css).not.toContain('.rz-results[data-final] .rz-header > :first-child');
   // Round-3 Chromium: 65px scroll content in the unpadded 55px line.
-  expect(SCREEN.header + space[13]).toBeGreaterThanOrEqual(65);
+  expect(RESULTS_HEADER_HEIGHT + space[13]).toBeGreaterThanOrEqual(65);
   for (const state of ['scoreboard', 'scoreboard-teams', 'scoreboard-ties', 'podium', 'podium-teams', 'podium-solo'] as const) {
     const view = rabakz.publicView(scenario(state, 8));
     const tree = nodes(ResultsFrame({ view, board: scoreboardModel(view), reduced: true, slow: 1 }));
@@ -383,5 +383,19 @@ it('RZ-032 every results header reserves display-font scroll clearance, not only
     const header = tree.find(n => n.props.class === 'rz-header');
     expect(header?.type).toBe('header');
     expect(nodes(header?.props.children)[0]?.type).toBe('h1');
+  }
+});
+
+it('RZ-007 negative five-question player and team deltas use a true minus', () => {
+  const state = scenario('scoreboard-teams', 4);
+  const view = rabakz.publicView(state);
+  const negative = { ...view, players: view.players.map(p => ({ ...p, score:50,previousScore:150 })), teamScores:[50,50],previousTeamScores:[150,150] };
+  const board = scoreboardModel(negative);
+  const tree = nodes(ResultsFrame({ view:negative,board,reduced:true,slow:1 }));
+  const teamDeltas = tree.filter(n => n.props.class === 'rz-delta');
+  expect(teamDeltas.map(n => n.props.children)).toEqual(['−100','−100']);
+  for (const player of board.players) {
+    const row = nodes(PlayerRow({ player,index:0,box:rowPosition(0,false),reduced:true,slow:1 }));
+    expect(row.find(n => n.props.class === 'rz-delta')?.props.children).toBe('−100');
   }
 });

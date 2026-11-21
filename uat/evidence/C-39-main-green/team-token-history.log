@@ -1,0 +1,28 @@
+commit c80ec07ac81a1c433d75ee3d81d6a83b6133d352
+Author: Randy <randyharrogates@gmail.com>
+Date:   Sat Nov 21 13:21:58 2026 +0800
+
+    feat(platform): two to four teams, quadrant team setup, team results details (PLAT-025; D-349, D-350)
+
+diff --git a/packages/ui/src/colour.ts b/packages/ui/src/colour.ts
+index 404c0b46..b36ac7cc 100644
+--- a/packages/ui/src/colour.ts
++++ b/packages/ui/src/colour.ts
+@@ -38,7 +38,7 @@ export const PLAYER_COLOURS = [
+   { seat: 8, token: 'seat-8', colour: '#D95C9A' },
+ ] as const satisfies readonly PlayerColour[];
+ 
+-export const TEAM_NAMES = ['red', 'blue'] as const;
++export const TEAM_NAMES = ['red', 'blue', 'gold', 'green'] as const;
+ export type TeamName = (typeof TEAM_NAMES)[number];
+ 
+ export interface TeamTheme {
+@@ -53,6 +53,8 @@ export interface TeamTheme {
+ export const TEAM_THEMES = {
+   red: { team: 'red', token: 'team-red', label: 'Red team', colour: '#D9483B' },
+   blue: { team: 'blue', token: 'team-blue', label: 'Blue team', colour: '#2F7FD6' },
++  gold: { team: 'gold', token: 'seat-3', label: 'Gold team', colour: PLAYER_COLOURS[2].colour },
++  green: { team: 'green', token: 'seat-4', label: 'Green team', colour: PLAYER_COLOURS[3].colour },
+ } as const satisfies Record<TeamName, TeamTheme>;
+ 
+ export const SHAPE_NAMES = ['cross', 'circle', 'square', 'triangle'] as const;

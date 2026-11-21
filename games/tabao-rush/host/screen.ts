@@ -49,6 +49,13 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
   const selectedLevel = selectedId ? roundLevel({ levelId: selectedId, versus: !!(initial.view as View).versus }) : (initial.view as View).phase === 'tutorial' ? roundLevel() : (initial.view as View).level;
   const assets = await preload(initial.detail ?? 'full', selectedLevel.id);
   if (cancelled()) { assets.destroy(); return undefined; }
+  if ((initial.view as View).versus) {
+    const baked = matchingBake(selectedLevel, assets.levelBackgrounds, assets.stationAnchors);
+    if (!baked || !assets.frames.has(baked.set)) {
+      assets.destroy();
+      throw new Error('Arena bake unavailable before ready');
+    }
+  }
   const app = new Application();
   await app.init({ width: 1920, height: 1080, preference: 'webgl', autoStart: false, antialias: false });
   app.stop();

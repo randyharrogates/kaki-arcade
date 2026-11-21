@@ -1,5 +1,5 @@
 import { matchingBake, type StationAnchors } from './bake';
-import { FULL_KITCHEN, LEVELS } from '../src/levels/catalogue';
+import { ARENAS, FULL_KITCHEN, LEVELS } from '../src/levels/catalogue';
 import { compileLevel } from '../src/levels/loader';
 import type { AssetManifest } from '../../../tools/assets/manifest';
 import { ROUND_LEVEL } from '../src/levels/round';
@@ -24,9 +24,10 @@ export async function preload(detail: 'full' | 'half', levelId = ROUND_LEVEL.id)
   const manifest = await response.json() as AssetManifest;
   const frames = new Map<string, Packed>(), animations = new Map<string, Animation>(), pages: Texture[] = [];
   const divisor = detail === 'half' ? 2 : 1;
-  const chosen = [ROUND_LEVEL, TUTORIAL_LEVEL, ...[...LEVELS, FULL_KITCHEN].map(compileLevel)].find(level => level.id === levelId);
+  const chosen = [ROUND_LEVEL, TUTORIAL_LEVEL, ...[...LEVELS, FULL_KITCHEN, ...ARENAS].map(compileLevel)].find(level => level.id === levelId);
+  const reachableLevels = ARENAS.some(arena => arena.id === levelId) ? [chosen] : [chosen, TUTORIAL_LEVEL];
   const stationAnchors: StationAnchors = {};
-  for (const level of [chosen, TUTORIAL_LEVEL]) {
+  for (const level of reachableLevels) {
     const record = level && manifest.levelBackgrounds?.[level.id];
     if (!level || !record) continue;
     try {
@@ -34,7 +35,7 @@ export async function preload(detail: 'full' | 'half', levelId = ROUND_LEVEL.id)
       if (response.ok) stationAnchors[level.id] = await response.json() as StationAnchors[string];
     } catch { /* Missing sidecars fall back to generated kitchens. */ }
   }
-  const reachableRecords = [chosen, TUTORIAL_LEVEL].flatMap(level => {
+  const reachableRecords = reachableLevels.flatMap(level => {
     if (!level) return [];
     const record = matchingBake(level, manifest.levelBackgrounds, stationAnchors);
     return record && manifest.atlases.some(atlas => atlas.set === record.set && atlas.frames[record.set]) ? [[level.id, record] as const] : [];

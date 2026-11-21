@@ -2,7 +2,8 @@ import type { ControllerLayout, FaceButton, PrivateView, Results } from '@kaki/p
 import { hashState } from '@kaki/sim-core';
 import { finalRound, question } from './model';
 import type { State } from './model';
-import { teamAwards } from './flow';
+import { teamAwards, worth, questionSteps, remainingSteps } from './flow';
+import { signedPoints } from './signed';
 
 const FACES: readonly FaceButton[] = ['face-bottom', 'face-right', 'face-left', 'face-top'];
 export function controllerLayout(state: State, id: string): ControllerLayout {
@@ -15,7 +16,7 @@ export function controllerLayout(state: State, id: string): ControllerLayout {
     options: [{ id: 'next', label: 'Continue' }],
   }] };
   if (state.phase !== 'question') return { revision, controls: [] };
-  return { revision, controls: [...(player.eligible ? [{
+  return { revision, controls: [{ kind: 'timer', id: 'question-time', totalMs: Math.round(questionSteps(state) * 1000 / 60), remainingMs: Math.round(remainingSteps(state) * 1000 / 60) }, ...(player.eligible ? [{
     kind: 'options' as const, id: 'answer',
     options: question(state).options.map((label, index) => ({
       id: String(index), label, face: FACES[index] ?? 'face-bottom',
@@ -61,7 +62,7 @@ function playerView(state: State, id: string): PrivateView | null {
   }
   if (revealed) return { ...header, revision, blocks: [
     text(lastPick === undefined ? (player.skipped ? 'Skipped' : 'No answer') : lastPick === question(state).correct ? 'Right' : 'Wrong', 'title'),
-    { kind: 'stat', label: 'Points gained', value: `+${String(player.gained)}` },
+    { kind: 'stat', label: 'Points', value: signedPoints(player.gained) },
     text(`Streak ${String(player.streak)}`, 'body'),
     text(`Score ${String(player.score)}`, 'body'),
     ...(lastPick === undefined ? [] : [text(question(state).options[lastPick] ?? '')]),
@@ -88,7 +89,7 @@ export function publicView(state: State) {
   const baseline = state.phase === 'scoreboard' ? state.scoreboardTotals?.previous : state.scoreboardTotals?.current;
   // Winner snapshots survive a departure and retain the pre-award streak.
   // Publish only the once-per-team award after the reveal, never before it.
-  return { ...(state.teams && state.phase === 'reveal' ? { teamAwards: teamAwards(state) } : {}), ...(state.soloBest !== undefined ? { soloBest: state.soloBest } : {}), newBest: false, wrongPresses: state.wrongPresses, phase: state.phase, round: state.round + 1, length: state.settings.length,
+  return { ...(state.teams && state.phase === 'reveal' ? { teamAwards: teamAwards(state) } : {}), ...(state.soloBest !== undefined ? { soloBest: state.soloBest } : {}), newBest: false, worth: worth(state, state.phase === 'question'), timerOffsetSteps: state.timerSync?.round === state.round ? state.timerSync.elapsed : 0, timerPaused: state.timerSync?.round === state.round && state.timerSync.paused, totalSteps: questionSteps(state), teamChanges: state.teamChanges ?? [0, 0], wrongPresses: state.wrongPresses, phase: state.phase, round: state.round + 1, length: state.settings.length,
     winners: state.phase === 'reveal' ? state.winners.map((winner) => ({ ...winner.info })) : [],
     finalRound: finalRound(state), question: state.phase === 'final' ? null : {
       id: q.id, prompt: q.prompt, options: [...q.options], category: q.category,

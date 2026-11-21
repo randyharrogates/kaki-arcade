@@ -1,0 +1,33 @@
+R-22 review 4 validation (RZ-004, RZ-031, CTRL-002; D-351, D-203)
+
+Final results: 9 targeted test files, 294 tests passed.
+- timer-final.txt: 3
+- packages__platform__src__session__compare.test.ts.txt: 3
+- adapter-final.txt: 25
+- games__rabakz__src__rules__views.test.ts.txt: 34
+- screen-final.txt: 125
+- results-final.txt: 28
+- packages__platform__src__game__private-placement.test.ts.txt: 33
+- placement-snapshots-update.txt: 3 (two answer-layout snapshots updated)
+- packages__controller-kit__src__layout-renderer.test.ts.txt: 40
+
+Tests used VITEST_MAX_WORKERS=2 and PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false.
+TypeScript: pnpm exec tsc -b tsconfig.build.json, exit 0; real output tsc.txt (empty).
+ESLint: pnpm exec eslint --max-warnings 0 on all changed TypeScript/TSX files,
+exit 0; real output eslint.txt (empty). Exact command and exit status in
+eslint-command.txt. CSS, Markdown and Vitest snapshot data are not ESLint inputs.
+Design lint: exit 0; real output design-lint.txt.
+Whitespace: whitespace.txt records the changed-file script check.
+
+Initial failures remain in their original logs. eslint-initial.txt contains the
+initial lint errors from matcher typing; eslint-initial-command.txt identifies
+that failed command. Final logs above supersede earlier attempts. The review-3
+validation claim that ESLint passed was incorrect and is withdrawn; its non-empty
+ESLint log showed three errors. Those source errors are fixed in this round.
+
+Placement snapshot differences were confined to the two answer-layout entries at
+390 x 844 and 844 x 369: portrait stacking and compact landscape strip geometry
+from the prior authorised rounds. Other controller entries remain unchanged.
+
+No git commands, DOM/browser tests, commits, or workspace-wide verify run.
+Integrator visual UAT and performance checks remain outstanding as requested.

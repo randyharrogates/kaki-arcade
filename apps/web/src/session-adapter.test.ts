@@ -332,3 +332,41 @@ it('TR-054 Play again restarts the real cached registration with the played leve
     expect(LEVELS[index]?.id).toBe(level);
   } finally { adapter.stop(); }
 });
+
+it('RZ-004 delivers a clock correction even when the display key is stable', async () => {
+  const f = fixture();
+  f.game.isOver = () => false;
+  let key = 'question-5';
+  f.load.mockResolvedValue({ game: f.game, viewKey: () => key } as Awaited<ReturnType<typeof f.load>>);
+  await f.adapter.start('test', f.room);
+  f.frame(8000);
+  expect(f.display?.clockResync?.droppedMs).toBeCloseTo(7900);
+  expect(f.display?.clockResync?.sequence).toBe(1);
+  const correction = f.events.at(-1);
+  if (correction?.type !== 'clock-resync') throw new Error('Missing TV correction');
+  expect(f.display?.clockResync).toEqual({ droppedMs: correction.droppedMs, sequence: correction.sequence });
+  expect(f.events.at(-1)).toEqual({ type: 'clock-resync', ...f.display?.clockResync });
+  key = 'scoreboard'; f.frame(17);
+  expect(f.display?.clockResync).toBeUndefined();
+  key = 'question-6'; f.frame(17);
+  expect(f.display?.clockResync).toBeUndefined();
+  f.adapter.stop();
+});
+
+it('RZ-004 same-frame view clear then correction set retains the new correction immutably', async () => {
+  const f = fixture();
+  f.game.isOver = () => false;
+  let key = 'scoreboard';
+  f.load.mockResolvedValue({ game: f.game, viewKey: () => key } as Awaited<ReturnType<typeof f.load>>);
+  try {
+    await f.adapter.start('test', f.room);
+    f.frame(8000);
+    const published = f.display;
+    key = 'question-6';
+    f.frame(8000);
+    expect(published?.clockResync).toMatchObject({ sequence: 1 });
+    expect(f.display?.clockResync).toMatchObject({ sequence: 2 });
+    expect(f.display?.clockResync?.droppedMs).toBeCloseTo(7900);
+    // The mounted leaf records sequence 2 without applying it (question-timer.dom.test.ts).
+  } finally { f.adapter.stop(); }
+});
