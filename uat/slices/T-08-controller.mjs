@@ -1,3 +1,4 @@
+import { chooseLevel } from './T-17-one-level.mjs';
 import assert from 'node:assert/strict';
 /** @typedef {{cooks: readonly import('../../games/tabao-rush/src/index.ts').Cook[], items: readonly import('../../games/tabao-rush/src/index.ts').Item[], actSeen?: boolean, tick: number}} View */
 /** @param {import('playwright').Page} page */
@@ -49,6 +50,7 @@ export default async function controller(h) {
   await h.host.locator('[data-game="tabao-rush"][data-focused="true"]').waitFor();
   await phone.getByRole('button',{name:'Select',exact:true}).click();
   await phone.getByRole('button',{name:'Start',exact:true}).click();
+  await chooseLevel(h,phone);
   // A tap that lands before the picker's view settles is dropped; press until the phone shows Ready selected.
   for(const p of phones) {
     const ready=p.getByRole('button',{name:'Ready',exact:true}),playing=p.locator('[data-target="cross"]');

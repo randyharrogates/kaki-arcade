@@ -1,3 +1,4 @@
+import type { AppSessionEvent } from './session-adapter';
 import { rotateMusic } from '@kaki/platform';
 import type { PhoneSettings } from './phone-settings';
 import type { SettingsAction } from './host-settings';
@@ -17,7 +18,7 @@ import type { TeamSetupView } from './team-setup';
 import { duration } from '@kaki/ui';
 import { validatePhoneMessage } from '@kaki/protocol';
 import type { PhoneMessage, PickerInput } from '@kaki/protocol';
-import type { HostEvent, RoomState, SessionEvent, TeamId } from '@kaki/platform';
+import type { HostEvent, RoomState, TeamId } from '@kaki/platform';
 import { gameMetas, validGameSelection, sessionRegistrations } from './game-registry';
 import { initialPicker, pickerInput, pickerRoom, pickerView, pickerFailed } from '@kaki/platform';
 import { createHostCheckpoints, createHostSnapshotStore, createReconnectRoom, createRoom, restoreHost } from '@kaki/platform';
@@ -329,9 +330,11 @@ export function createHost(deps: HostDependencies, changed: (input: Omit<LobbyIn
         if (!stopped && loading === loadAttempt && picker.screen === 'starting' && roomAdapter?.room.phase === 'lobby') {
           const allowRunningJoin = deps.session?.allowsRunningJoin?.(teamsInUse) ?? ((gameMetas.find(meta => meta.id === gameId)?.midGameJoin ?? false) && !teamsInUse);
           runningAllowsJoin = allowRunningJoin;
+          if (!sessionRegistrations[gameId]?.roundAfterSelection) {
           const rotated = rotateMusic(snapshot?.musicRotation ?? {}, gameMetas.find(meta => meta.id === gameId) ?? { id: gameId });
           if (snapshot) snapshot.musicRotation = rotated.indices;
           selectMusic(rotated.track ?? '');
+          }
           roomAdapter.host({ type: 'phase', phase: 'playing', allowRunningJoin });
         }
       }).catch(() => {
@@ -540,7 +543,12 @@ export function createHost(deps: HostDependencies, changed: (input: Omit<LobbyIn
     removePlayer(seat: number): void { roomAdapter?.host({ type: 'remove', seat }); },
     leaderInput(connection: string, action: PickerInput, revision = picker.revision): void { input(connection, { v: 1, t: 'picker-input', input: action, revision }); },
     roomInput(event: HostEvent): void { roomAdapter?.host(event); },
-    sessionEvent(event: SessionEvent): void {
+    sessionEvent(event: AppSessionEvent): void {
+      if (event.roundStarted && pairing !== 'closed-room') {
+        const rotated = rotateMusic(snapshot?.musicRotation ?? {}, gameMetas.find(meta => meta.id === picker.focus) ?? { id: picker.focus });
+        if (snapshot) snapshot.musicRotation = rotated.indices;
+        selectMusic(rotated.track ?? '');
+      }
       if (event.type === 'waiting') return; // Presentation/status only; not a match lifecycle transition.
       if (event.type === 'paused') roomAdapter?.host({ type: 'phase', phase: event.paused ? 'paused' : 'playing', allowRunningJoin: runningAllowsJoin });
       else if (event.type === 'results') {
@@ -558,7 +566,8 @@ export function createHost(deps: HostDependencies, changed: (input: Omit<LobbyIn
       else {
         deps.session?.stop?.(); discardTeams();
         roomAdapter?.host({ type: 'phase', phase: 'lobby', allowRunningJoin: false });
-        picker = pairing === 'closed-room' ? { ...picker, screen: 'lobby', revision: picker.revision + 1 } : event.type === 'error' ? pickerFailed(picker, gameMetas) : { ...picker, screen: 'picker', revision: picker.revision + 1 };
+        picker = pairing === 'closed-room' ? { ...picker, screen: 'lobby', revision: picker.revision + 1 } : event.type === 'error' ? pickerFailed(picker, gameMetas) : { ...picker, screen: event.returnToSetup ? 'start' : 'picker', revision: picker.revision + 1 };
+        if (event.returnToSetup && picker.screen === 'start') openSetup(gameMetas.find(game => game.id === picker.focus)?.teams === 'required');
         sendPicker(); publish();
       }
     },

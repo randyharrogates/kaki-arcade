@@ -42,7 +42,7 @@ export async function preload(detail: 'full' | 'half', levelId = ROUND_LEVEL.id)
   const reachableSets = new Set(reachableRecords.map(([, record]) => record.set));
   const backgroundSets = new Set(Object.values(manifest.levelBackgrounds ?? {}).map(record=>record.set));
   for (const atlas of manifest.atlases) {
-    if (!atlas.set.startsWith('tabao-rush-')) continue;
+    if (atlas.set === 'tabao-rush-level-previews' || !atlas.set.startsWith('tabao-rush-')) continue;
     if (backgroundSets.has(atlas.set) && !reachableSets.has(atlas.set)) continue;
     const image = new Image(); image.src = new URL(atlas[detail].file, url).href; await image.decode();
     const page = Texture.from(image); pages.push(page);

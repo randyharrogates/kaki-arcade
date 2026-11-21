@@ -1,3 +1,4 @@
+import { chooseLevel } from './T-17-one-level.mjs';
 // PLAT-034, PLAT-035; D-315. Production pixels through real paired inputs only.
 import assert from 'node:assert/strict';
 import { registerHooks } from 'node:module';
@@ -63,6 +64,7 @@ export default async function productionChip(h) {
       await leader.getByRole('button', { name: 'Select', exact: true }).click();
       await leader.getByRole('button', { name: 'Start', exact: true }).click();
       if (game === 'tabao-rush') {
+        await chooseLevel(h,leader);
         const tutorial = h.host.locator('.tr-tutorial:not([hidden])');
         for (const phone of phones) {
           const ready = phone.getByRole('button', { name: 'Ready', exact: true });
