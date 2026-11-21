@@ -1,3 +1,4 @@
+import { resizeViewport } from '../../tools/uat/viewport.js';
 import assert from 'node:assert/strict';
 import { chooseLevel, stick, view as cookView } from './T-17-one-level.mjs';
 
@@ -77,16 +78,19 @@ export default async function tvSelection(h) {
   /** @param {Page} page @param {string} state @param {readonly {width:number,height:number}[]} matrix */
   async function matrix(page, state, matrix) {
     for (const size of matrix) {
-      await page.setViewportSize(size);
+      await resizeViewport(page, size);
       await until(async () => await page.evaluate(height => Math.abs((document.querySelector('.phone-game-page, .phone-page')?.getBoundingClientRect().height ?? 0) - height) < 2, size.height), `${state}: rotation layout`);
       await shotPhone(page, `${state}-${String(size.width)}x${String(size.height)}`);
     }
-    await page.setViewportSize(landscape);
+    await resizeViewport(page, landscape);
   }
   /** Fresh room, clearing reconnect storage on every reused phone. @param {number} count */
   async function room(count) {
-    if (installed) await h.host.clock.resume();
-    await h.host.setViewportSize(tv);
+    if (!installed) { await h.host.clock.install(); installed = true; }
+    // Room navigation and UI waits use a running clock; only phase traversal pauses it.
+    await h.host.clock.resume();
+    for (const phone of phones) await phone.clock.resume();
+    await resizeViewport(h.host, tv);
     await h.newRoom();
     // Same narrow seed override as R-06/R-13; transport's larger entropy buffers stay real.
     await h.host.evaluate(() => {
@@ -101,7 +105,7 @@ export default async function tvSelection(h) {
       if (!phones[i]) phones.push(phone);
       await h.resetPhone(phone);
       if (i >= count) continue;
-      await phone.setViewportSize(landscape);
+      await resizeViewport(phone, landscape);
       const name = i === 0 ? 'WWWWWWWWWWWW' : `Player ${String(i + 1)}`;
       await h.openJoin(phone, name);
       await phone.getByRole('button', { name: 'Join', exact: true }).click();
@@ -129,7 +133,9 @@ export default async function tvSelection(h) {
   }
   /** @param {string} label */
   async function focusRow(label) {
-    await until(async () => await row().count() === 1, 'settings rows loaded');
+    await until(async () => !await h.host.getByText('Loading settings…', { exact: true }).count() &&
+      await row().count() === 1 && await h.host.locator('.game-tile[data-expanded="true"] .setup-mirror-row dt').filter({ hasText: label }).count() === 1, `settings row ${label} loaded`);
+    await h.settleAnimations();
     for (let i = 0; i < 12; i++) {
       const text = await row().locator('dt').innerText();
       if (text === label) return;
@@ -154,6 +160,19 @@ export default async function tvSelection(h) {
     assert.ok(count > 1, `Seat ${String(seat)} needs another player on its team`);
     return { team, x: team % 2 === 0 ? 1 : -1, y: 0 };
   }
+  /** Keep simultaneous inputs held until the authoritative host applies both.
+   * @param {{phone: Page, x: number, y: number}[]} moves @param {() => Promise<boolean>} done */
+  async function simultaneousMoves(moves, done) {
+    try {
+      for (const { phone, x, y } of moves) {
+        const box = await phone.locator('.ka-stick').boundingBox(); assert.ok(box);
+        await phone.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+        await phone.mouse.down();
+        await phone.mouse.move(box.x + box.width / 2 + x * 89, box.y + box.height / 2 + y * 89);
+      }
+      await until(done, 'both simultaneous own-marker inputs land');
+    } finally { await Promise.all(moves.map(({ phone }) => phone.mouse.up())); }
+  }
   /** @param {Page} phone @param {number} seat */
   async function ownMove(phone, seat) {
     const { team, x, y } = await moveDirection(seat);
@@ -174,7 +193,7 @@ export default async function tvSelection(h) {
     matchReady = true;
   }
   async function ensureMatch() {
-    if (matchReady && await visible(h.host.locator('.rz-question'))) return;
+    if (matchReady && await visible(h.host.locator('.rz-question')) && !await visible(h.host.locator('.host-pause:not([inert])'))) return;
     await room(8); await openGame('rabakz'); await startTeams(); await startMatch();
   }
 
@@ -236,8 +255,8 @@ export default async function tvSelection(h) {
     // Every phone moves its own marker out and back; no team becomes empty.
     for (let i = 0; i < 8; i++) { const phone = phones[i]; assert.ok(phone); await ownMove(phone, i + 1); await ownMove(phone, i + 1); }
     const a = await moveDirection(1), b = await moveDirection(2);
-    await Promise.all([stick(leader(), a.x, a.y, 100), stick(follower(), b.x, b.y, 100)]);
-    await until(async () => Number(await marker(1).getAttribute('data-team')) !== a.team && Number(await marker(2).getAttribute('data-team')) !== b.team, 'both simultaneous own-marker inputs land');
+    await simultaneousMoves([{ phone: leader(), ...a }, { phone: follower(), ...b }], async () =>
+      Number(await marker(1).getAttribute('data-team')) !== a.team && Number(await marker(2).getAttribute('data-team')) !== b.team);
     await ownMove(leader(), 1); await ownMove(follower(), 2);
     await press(leader(), 'Up', async () => await h.host.locator('.team-player[data-focused="true"]').count() === 1, 'D-pad focuses player');
     const focused = h.host.locator('.team-player[data-focused="true"]');
@@ -313,20 +332,17 @@ export default async function tvSelection(h) {
       colour: `seat-${node.getAttribute('data-seat') ?? ''}`, team: Number(node.getAttribute('data-team')),
     })));
     assert.equal(players.length, 8);
-    const module = `/@fs${new URL('../../apps/web/src/team-setup-route.tsx', import.meta.url).pathname}`;
+    const module = `/@fs${new URL('../../tools/uat/presentation/team.tsx', import.meta.url).pathname}`;
     await h.host.goto(h.origin);
     await h.host.evaluate(async ({ module, players }) => {
-      const preact = '/node_modules/.vite/deps/preact.js';
-      const loadedPreact = /** @type {unknown} */ (await import(/* @vite-ignore */ preact));
-      const preactModule = /** @type {{ h: (component: unknown, props: unknown) => unknown; render: (node: unknown, root: Element) => void }} */ (loadedPreact);
-      const loadedTeam = /** @type {unknown} */ (await import(/* @vite-ignore */ module));
-      const teamModule = /** @type {{ TeamSetup: unknown }} */ (loadedTeam);
+      const loaded = /** @type {unknown} */ (await import(/* @vite-ignore */ module));
+      const fixture = /** @type {{ renderKeyboardTeams: (props: unknown) => void }} */ (loaded);
       document.body.replaceChildren();
-      preactModule.render(preactModule.h(teamModule.TeamSetup, {
+      fixture.renderKeyboardTeams({
         setup: { kind: 'team-setup', screen: 'teams', revision: 1, enabled: true, players, error: null, teamCount: 4 },
         room: { leader: 1, players: [{ seat: 1, name: 'Player 1', connectionId: 'host-local-player' }] },
         game: 'Rabakz', localDevice: 'keyboard', start: () => undefined,
-      }), document.body);
+      });
     }, { module, players });
     assert.match(await h.host.locator('.team-keyboard-hints').innerText(), /Arrows: select.*Enter: pick.*Esc: drop/s);
     await h.shot('04b-keyboard-leader-team-hints-presentation-fixture-tv-1920');
@@ -371,7 +387,7 @@ export default async function tvSelection(h) {
   const scoreboard = () => h.host.locator('.rz-block:not([inert]) .rz-results:not([data-final="true"])');
   await step('06 RZ-032 scoreboard leader Choose=Continue; follower Watch the TV/Menu chip', async () => {
     await ensureMatch(); await pauseClock();
-    await until(() => visible(scoreboard()), 'first five-question scoreboard', 180000);
+    await until(() => visible(scoreboard()), 'first five-question scoreboard', 240000);
     await until(() => visible(control(leader(), 'Circle')), 'scoreboard leader remote');
     assert.equal(await follower().locator('[data-part="console-menu-choose"]').count(), 0);
     assert.match(await follower().locator('.ka-controller-heading').innerText(), /Watch the TV/);
@@ -387,13 +403,13 @@ export default async function tvSelection(h) {
     // If step 06 failed before starting a match, establish an independent one.
     if (!matchReady) { await ensureMatch(); await pauseClock(); }
     for (let n = 0; n < 4 && !await visible(h.host.locator('.game-final-hint')); n++) {
-      await until(async () => await visible(scoreboard()) || await visible(h.host.locator('.game-final-hint')), 'scoreboard or final standings', 180000);
+      await until(async () => await visible(scoreboard()) || await visible(h.host.locator('.game-final-hint')), 'scoreboard or final standings', 240000);
       if (await visible(scoreboard())) await press(leader(), 'Circle', async () => !await visible(scoreboard()), 'continue intermediate scoreboard');
     }
     await press(leader(), 'Circle', () => visible(h.host.getByRole('main', { name: 'Results', exact: true })), 'Circle continues final standings to Results');
     for (const [index, phone] of [leader(), follower()].entries()) {
       for (const size of sizes) {
-        await phone.setViewportSize(size);
+        await resizeViewport(phone, size);
         if (size.width < size.height) {
           await until(() => visible(phone.locator('.ka-controller-portrait')), 'portrait Results rotation prompt');
           assert.equal(await phone.locator('.phone-game-controls button').count(), 0, 'portrait Results has no remote');
@@ -414,7 +430,7 @@ export default async function tvSelection(h) {
         }
         await shotPhone(phone, `07-results-${index === 0 ? 'leader' : 'non-leader'}-${String(size.width)}x${String(size.height)}-${size.width < size.height ? 'rotate-only' : 'two-row-header'}`);
       }
-      await phone.setViewportSize(landscape);
+      await resizeViewport(phone, landscape);
     }
     await h.host.clock.resume();
   }, 360000);
@@ -424,18 +440,19 @@ export default async function tvSelection(h) {
     await press(leader(), 'Circle', () => visible(h.host.locator('.tr-level-select:not([hidden])')), 'Circle starts Wok Kaki level picker');
     await chooseLevel(h, leader());
     for (const size of [tv, { width: 1280, height: 720 }]) {
-      await h.host.setViewportSize(size);
+      await resizeViewport(h.host, size);
       const chip = h.host.locator('.room-code-chip[data-fit="fits"][data-corner="top-right"]');
       await until(() => visible(chip), 'cook picker room chip fits top-right');
       await h.shot(`08-cook-picker-${String(count)}-phones-room-code-top-right-fits-tv-${String(size.width)}`);
     }
-    await h.host.setViewportSize(tv);
+    await resizeViewport(h.host, tv);
     for (const size of [{ width: 667, height: 375 }, landscape, portrait]) {
-      await leader().setViewportSize(size);
-      await until(async () => (await leader().locator('.ka-controller-heading').innerText()).includes('Circle to take'), 'cook status line');
+      await resizeViewport(leader(), size);
+      if (size.width < size.height) await until(() => visible(leader().locator('.ka-controller-portrait')), 'cook portrait rotation prompt');
+      else await until(async () => (await leader().locator('.ka-controller-heading').innerText()).includes('Circle to take'), 'cook status line');
       await shotPhone(leader(), `08-cook-picker-${String(count)}-phones-status-remote-${String(size.width)}x${String(size.height)}`);
     }
-    await leader().setViewportSize(landscape);
+    await resizeViewport(leader(), landscape);
     // Move each cursor away and back while unready; prove each phone's stick via public picks.
     for (let i = 0; i < count; i++) {
       const phone = phones[i]; assert.ok(phone);
@@ -463,7 +480,16 @@ export default async function tvSelection(h) {
       await h.shot(`08-cook-picker-${String(count)}-phones-cross-released-tv-1920`);
     }
     if (count === 8) {
-      watcherSnapshot = await cookView(h.host);
+      const captured = await h.host.evaluate(() => {
+        for (const root of document.querySelectorAll('[data-tr-texture-bytes]')) {
+          /** @type {unknown} */
+          const raw = Reflect.get(root, '__trView');
+          const current = /** @type {{players?: unknown} | undefined} */ (raw);
+          if (current?.players) return /** @type {unknown} */ (JSON.parse(JSON.stringify(current)));
+        }
+        throw new Error('Missing current cook-picker public view');
+      });
+      watcherSnapshot = /** @type {import('../../games/tabao-rush/host/model.ts').View} */ (captured);
       watcherPortraits = await h.host.locator('.tr-cook-card img').evaluateAll(nodes => nodes.map(node => node.getAttribute('src') ?? ''));
     }
     for (let i = 0; i < count; i++) {
@@ -479,7 +505,7 @@ export default async function tvSelection(h) {
     // the shipped renderer with a labelled snapshot, as R-20 does for podium extremes.
     const snapshot = watcherSnapshot; assert.ok(snapshot, 'Eight-player pick snapshot captured before round transition');
     const portraits = watcherPortraits; assert.ok(portraits.length > 0, 'Cook portraits captured before unmount');
-    await h.host.setViewportSize(tv);
+    await resizeViewport(h.host, tv);
     await h.host.goto(h.origin);
     const renderer = `/@fs${new URL('../../games/tabao-rush/host/cook-picker.ts', import.meta.url).pathname}`;
     await h.host.evaluate(async ({ renderer, snapshot, portraits }) => {
@@ -504,10 +530,10 @@ export default async function tvSelection(h) {
   await step('10 C-13b DATA-002/PLAT-006 TV Settings remote portrait-landscape-portrait', async () => {
     await room(1);
     await leader().getByRole('button', { name: 'Settings', exact: true }).click();
-    const remote = leader().getByRole('region', { name: 'TV Settings', exact: true });
+    const remote = leader().locator('section.phone-settings[aria-label="TV Settings"]');
     await until(() => visible(remote), 'TV Settings remote');
     for (const [rotation, size] of [portrait, landscape, portrait].entries()) {
-      await leader().setViewportSize(size);
+      await resizeViewport(leader(), size);
       const before = await remote.locator('strong').innerText();
       await remote.getByRole('button', { name: '↓ Next', exact: true }).click();
       await until(async () => await remote.locator('strong').innerText() !== before, 'remote selects next TV setting after rotation');

@@ -1,4 +1,4 @@
-# X-14 — UAT script repairs, rounds 1–4
+# X-14 — UAT script repairs, rounds 1–5
 
 Requirements: PLAT-001, PLAT-020/022/023/024/025, CTRL-009, RZ-012/032,
 TR-040/041/064 and the existing assertions in each repaired slice.
@@ -63,6 +63,36 @@ not rerun wholesale in round 4.
   checks admission waits/logging and the complete refusal → blank page → wait
   → host retry flow with event-emitter doubles, without a DOM or browser.
 
+## Round 5
+
+- R-15 (PLAT-025/RZ-012) now runs splits 3:1, 2:2 with long duplicate
+  names, and eight-player four pairs sequentially in one `--phones 8` run.
+  Each split gets a fresh room; phone contexts are reset and reused, and every
+  screenshot is prefixed with its split. `R15_SPLIT` is removed.
+- X-11 (PLAT-020/025, CTRL-004/009): phone fullscreen is requested by
+  `installPhoneFullscreen` on a trusted landscape control gesture, not by the
+  harness's context creation. The shared resize helper awaits fullscreen exit
+  before changing the viewport. Its non-DOM test checks ordering and failure
+  propagation. All X-11 rotations use it, including reused phones and the TV.
+- Settings-row navigation now waits for the requested row, no loading message,
+  and settled animations. This extends the round-4 keyboard-only wait to step 02
+  and every remote settings selection.
+- Fresh rooms explicitly install/resume the host clock and resume reused phone
+  clocks; scoreboard traversal pauses the host and uses the existing advancing
+  `h.until`. Recovery rebuilds a match when a failed earlier pause step leaves
+  the question underneath a pause panel. Scoreboard phase budgets allow 240
+  simulated seconds. Simulated 0 ms in the supplied log also occurs on ordinary
+  running-clock predicate timeouts: it alone does not establish a paused clock.
+  Simultaneous sticks now remain held until both host markers acknowledge them.
+- The local keyboard Teams fixture renders through a Vite-served helper using
+  the application's Preact instance, avoiding the unversioned dependency URL's
+  second hook dispatcher. The watcher snapshot searches the renderer roots for
+  the current public view with players and captures plain data before unmount.
+  Portrait cook shots wait for the rotation prompt; TV Settings selects its
+  actual section. Step 09 retains the existing per-step error isolation, while
+  previous errors remain in the aggregate evidence and final failure.
+- C-42 remote behaviour is untouched. No app/game code or dependency changed.
+
 ## Close-out
 
 Round 4 validation, serially with `VITEST_MAX_WORKERS=2` and
@@ -71,10 +101,15 @@ changed code files, design lint, and the two changed/new non-DOM unit test files
 (`harness.test.ts`, `room-retry.test.ts`: 29 tests) passed. No git, DOM/browser
 tests or `pnpm uat` ran. No new screenshot evidence was generated or claimed.
 
+Round 5 validation, serially with the same environment: `pnpm exec tsc -b`,
+ESLint on the changed scripts/helpers/fixture, design lint and the new non-DOM
+`tools/uat/viewport.test.ts` (1 test) passed. No git, browser/DOM tests or UAT
+ran; runtime and visual acceptance remain with the integrator.
+
 ## Requests
 
-Integrator: run and inspect T-18, X-11 and all three R-15 variants above on ports
-6840–6842; retain the R-15 `--phones 8` flag. Confirm the south-facing plate's
-contents are visible and shot 29 contains settled settings. Exercise enough
-room creations to see the pacing log and recovery. Visual acceptance and the
-prior X-11 remote-acknowledgement discrepancy remain for integration review.
+Integrator: merge C-42/main before running X-11; this worktree still lacks its
+remote fix. Run and inspect X-11 and one `pnpm uat -- R-15-team-chips --phones 8`
+invocation on ports 6840–6842. All three R-15 splits are now in that invocation.
+Review every still/strip, including portrait prompts and both explicit
+presentation fixtures. Prior T-18 and room-admission visual requests remain.

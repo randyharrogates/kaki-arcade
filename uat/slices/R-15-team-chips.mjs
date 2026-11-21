@@ -1,15 +1,18 @@
 import { tvAction, moveMarker } from '../../tools/uat/tv-select.js';
 // D-355: public selections use the leader phone remote on the TV.
 // PLAT-025, RZ-012; D-216, D-349/D-353. Run --phones 8.
-// R15_SPLIT=3 (3:1), 2 (2:2, long names), 4 (eight players, four pairs).
+// One invocation covers 3:1, 2:2 (long names), then four pairs in fresh rooms.
 import assert from 'node:assert/strict';
 import { access } from 'node:fs/promises';
 
 /** @param {import('../../tools/uat/harness.ts').Harness} h */
 export default async function teamChips(h) {
   assert.equal(h.maxPhones, 8, 'Use --phones 8');
-  const split = Number(process.env.R15_SPLIT ?? 3);
-  assert.ok([2, 3, 4].includes(split), 'R15_SPLIT must be 2, 3 or 4');
+  for (const split of [3, 2, 4]) await runSplit(h, split);
+}
+
+/** @param {import('../../tools/uat/harness.ts').Harness} h @param {number} split */
+async function runSplit(h, split) {
   // D-349/D-353: four is the largest player count offering two teams.
   const playerCount = split === 4 ? 8 : 4;
   const teamCount = playerCount === 8 ? 4 : 2;
@@ -17,6 +20,7 @@ export default async function teamChips(h) {
   try { await access(new URL('../../content/rabakz/generated/', import.meta.url)); }
   catch { throw new Error('Missing content/rabakz/generated/. Before starting dev, run pnpm --filter @kaki/content-rabakz build; R-15 does not build content.'); }
   // Reuse C-17's read-only public-view observation seam. Never inspect simulation secrets.
+  await h.host.unroute('**/src/session-adapter.ts');
   await h.host.route('**/src/session-adapter.ts', async route => {
     const response = await route.fetch(), source = await response.text();
     assert.ok(source.includes('runner = next;'), 'C-17 observation seam changed');
@@ -33,9 +37,10 @@ export default async function teamChips(h) {
   /** @type {import('playwright').Page[]} */
   const phones = [];
   const names = Array.from({ length: playerCount }, (_, i) => split === 2 ? i === 0 ? 'W'.repeat(12) : 'W'.repeat(10) + ` ${String(i + 1)}` : `R15Guest${String(i + 1)}`);
-  await h.createRoom();
+  await h.newRoom();
+  for (const phone of h.phones) await h.resetPhone(phone);
   for (const name of names) {
-    const phone = await h.newPhone(); phones.push(phone);
+    const phone = h.phones[phones.length] ?? await h.newPhone(); phones.push(phone);
     await h.openJoin(phone, split === 2 ? 'W'.repeat(12) : name); await phone.getByRole('button', { name: 'Join', exact: true }).click();
     try {
       // A duplicate name is numbered by the room, and the phone says "Name taken" in place of "You're in".
@@ -82,7 +87,7 @@ export default async function teamChips(h) {
         }, 3000);
       })]);
     } finally { clearTimeout(timer); }
-    await h.shot(name, page, undefined, false);
+    await h.shot(`split${String(split)}-${name}`, page, undefined, false);
   }
   /** @param {string} label */
   async function shots(label) {
@@ -90,7 +95,7 @@ export default async function teamChips(h) {
     const viewport = h.host.viewportSize(); assert.ok(viewport);
     for (const { width, height } of [{ width: 1920, height: 1080 }, { width: 1280, height: 720 }]) {
       await h.host.setViewportSize({ width, height });
-      await shot(`split${String(split)}-${label}-${String(width)}-tv`, h.host);
+      await shot(`${label}-${String(width)}-tv`, h.host);
     }
     await h.host.setViewportSize(viewport);
     for (const [i, phone] of phones.entries()) await shot(`${label}-phone${String(i + 1)}`, phone);
