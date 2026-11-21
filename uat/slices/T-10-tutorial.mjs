@@ -1,3 +1,4 @@
+import { chooseLevel } from './T-17-one-level.mjs';
 import assert from 'node:assert/strict';
 import { walkPoints } from '../../tools/uat/walk.js';
 /** @typedef {import('playwright').Page} Page */
@@ -81,6 +82,7 @@ export default async function tutorial(h) {
     await h.host.locator('[data-game="tabao-rush"][data-focused="true"]').waitFor();
     await leader.getByRole('button', { name: 'Select', exact: true }).click();
     await leader.getByRole('button', { name: 'Start', exact: true }).click();
+    await chooseLevel(h,leader);
     const tutorialUp = h.host.locator('.tr-tutorial[data-step="1"]:not([hidden])');
     await h.readyAll(phones, 'Ready', { pressedLabel: /^Ready(\s*✓)?$/, orWhen: () => tutorialUp.isVisible() });
     await tutorialUp.waitFor();
@@ -189,6 +191,7 @@ export default async function tutorial(h) {
         { label: 'Completed real round offers Play again', stepMs: 5000, timeoutMs: 230000 });
     } finally { await h.host.clock.resume(); }
     await leader.getByRole('button', { name: 'Play again', exact: true }).click();
+    await chooseLevel(h,leader);
     const pickerGone = h.host.locator('.tr-cook-picker[hidden]');
     await h.host.locator('.tr-cook-picker:not([hidden])').waitFor();
     // The last Ready starts the round at once, so the picker hiding also counts as acknowledged.

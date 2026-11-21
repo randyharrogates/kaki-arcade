@@ -31,6 +31,7 @@ it.each(['full','half'] as const)('TR-051 PERF-024 only decodes reachable level 
   const unused=manifest.atlases.find(a=>a.set==='tabao-rush-level-zi-char-test-kitchen');
   expect(decoded.some(url=>url.endsWith(round?.[detail].file ?? 'missing'))).toBe(true);
   expect(decoded.some(url=>url.endsWith(unused?.[detail].file ?? 'missing'))).toBe(false);
+  for (const preview of manifest.atlases.filter(atlas => atlas.set === 'tabao-rush-level-previews')) expect(decoded.some(url => url.endsWith(preview[detail].file))).toBe(false);
   expect(assets.frames.has('tabao-rush-level-kopitiam-first-shift')).toBe(true);
   expect(assets.frames.has('tabao-rush-level-zi-char-test-kitchen')).toBe(false);
   // A level whose background was not decoded has no baked record, so the screen draws its generated kitchen.

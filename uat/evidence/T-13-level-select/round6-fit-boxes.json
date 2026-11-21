@@ -1,0 +1,1562 @@
+[
+  {
+    "area": {
+      "width": 390,
+      "height": 776
+    },
+    "level": "kopitiam-first-shift",
+    "fits": true,
+    "margin": 13,
+    "boxes": [
+      {
+        "id": "choose-title",
+        "left": 13,
+        "top": 13,
+        "width": 364,
+        "height": 89
+      },
+      {
+        "id": "move-level",
+        "left": 13,
+        "top": 115,
+        "width": 241,
+        "height": 648
+      },
+      {
+        "id": "choose-level",
+        "left": 267,
+        "top": 322.5,
+        "width": 110,
+        "height": 110
+      },
+      {
+        "id": "back-level",
+        "left": 267,
+        "top": 445.5,
+        "width": 110,
+        "height": 110
+      }
+    ]
+  },
+  {
+    "area": {
+      "width": 390,
+      "height": 776
+    },
+    "level": "kopitiam-coffee-break",
+    "fits": true,
+    "margin": 13,
+    "boxes": [
+      {
+        "id": "choose-title",
+        "left": 13,
+        "top": 13,
+        "width": 364,
+        "height": 133
+      },
+      {
+        "id": "move-level",
+        "left": 13,
+        "top": 159,
+        "width": 241,
+        "height": 604
+      },
+      {
+        "id": "choose-level",
+        "left": 267,
+        "top": 344.5,
+        "width": 110,
+        "height": 110
+      },
+      {
+        "id": "back-level",
+        "left": 267,
+        "top": 467.5,
+        "width": 110,
+        "height": 110
+      }
+    ]
+  },
+  {
+    "area": {
+      "width": 390,
+      "height": 776
+    },
+    "level": "hawker-wok-line",
+    "fits": true,
+    "margin": 13,
+    "boxes": [
+      {
+        "id": "choose-title",
+        "left": 13,
+        "top": 13,
+        "width": 364,
+        "height": 89
+      },
+      {
+        "id": "move-level",
+        "left": 13,
+        "top": 115,
+        "width": 241,
+        "height": 648
+      },
+      {
+        "id": "choose-level",
+        "left": 267,
+        "top": 322.5,
+        "width": 110,
+        "height": 110
+      },
+      {
+        "id": "back-level",
+        "left": 267,
+        "top": 445.5,
+        "width": 110,
+        "height": 110
+      }
+    ]
+  },
+  {
+    "area": {
+      "width": 390,
+      "height": 776
+    },
+    "level": "hawker-satay-supper",
+    "fits": true,
+    "margin": 13,
+    "boxes": [
+      {
+        "id": "choose-title",
+        "left": 13,
+        "top": 13,
+        "width": 364,
+        "height": 133
+      },
+      {
+        "id": "move-level",
+        "left": 13,
+        "top": 159,
+        "width": 241,
+        "height": 604
+      },
+      {
+        "id": "choose-level",
+        "left": 267,
+        "top": 344.5,
+        "width": 110,
+        "height": 110
+      },
+      {
+        "id": "back-level",
+        "left": 267,
+        "top": 467.5,
+        "width": 110,
+        "height": 110
+      }
+    ]
+  },
+  {
+    "area": {
+      "width": 390,
+      "height": 776
+    },
+    "level": "pasar-laksa-lane",
+    "fits": true,
+    "margin": 13,
+    "boxes": [
+      {
+        "id": "choose-title",
+        "left": 13,
+        "top": 13,
+        "width": 364,
+        "height": 89
+      },
+      {
+        "id": "move-level",
+        "left": 13,
+        "top": 115,
+        "width": 241,
+        "height": 648
+      },
+      {
+        "id": "choose-level",
+        "left": 267,
+        "top": 322.5,
+        "width": 110,
+        "height": 110
+      },
+      {
+        "id": "back-level",
+        "left": 267,
+        "top": 445.5,
+        "width": 110,
+        "height": 110
+      }
+    ]
+  },
+  {
+    "area": {
+      "width": 390,
+      "height": 776
+    },
+    "level": "pasar-rojak-night",
+    "fits": true,
+    "margin": 13,
+    "boxes": [
+      {
+        "id": "choose-title",
+        "left": 13,
+        "top": 13,
+        "width": 364,
+        "height": 89
+      },
+      {
+        "id": "move-level",
+        "left": 13,
+        "top": 115,
+        "width": 241,
+        "height": 648
+      },
+      {
+        "id": "choose-level",
+        "left": 267,
+        "top": 322.5,
+        "width": 110,
+        "height": 110
+      },
+      {
+        "id": "back-level",
+        "left": 267,
+        "top": 445.5,
+        "width": 110,
+        "height": 110
+      }
+    ]
+  },
+  {
+    "area": {
+      "width": 390,
+      "height": 776
+    },
+    "level": "zi-char-toast-shift",
+    "fits": true,
+    "margin": 13,
+    "boxes": [
+      {
+        "id": "choose-title",
+        "left": 13,
+        "top": 13,
+        "width": 364,
+        "height": 89
+      },
+      {
+        "id": "move-level",
+        "left": 13,
+        "top": 115,
+        "width": 241,
+        "height": 648
+      },
+      {
+        "id": "choose-level",
+        "left": 267,
+        "top": 322.5,
+        "width": 110,
+        "height": 110
+      },
+      {
+        "id": "back-level",
+        "left": 267,
+        "top": 445.5,
+        "width": 110,
+        "height": 110
+      }
+    ]
+  },
+  {
+    "area": {
+      "width": 390,
+      "height": 776
+    },
+    "level": "zi-char-full-house",
+    "fits": true,
+    "margin": 13,
+    "boxes": [
+      {
+        "id": "choose-title",
+        "left": 13,
+        "top": 13,
+        "width": 364,
+        "height": 89
+      },
+      {
+        "id": "move-level",
+        "left": 13,
+        "top": 115,
+        "width": 241,
+        "height": 648
+      },
+      {
+        "id": "choose-level",
+        "left": 267,
+        "top": 322.5,
+        "width": 110,
+        "height": 110
+      },
+      {
+        "id": "back-level",
+        "left": 267,
+        "top": 445.5,
+        "width": 110,
+        "height": 110
+      }
+    ]
+  },
+  {
+    "area": {
+      "width": 844,
+      "height": 322
+    },
+    "level": "kopitiam-first-shift",
+    "fits": true,
+    "margin": 13,
+    "boxes": [
+      {
+        "id": "choose-title",
+        "left": 13,
+        "top": 13,
+        "width": 818,
+        "height": 89
+      },
+      {
+        "id": "move-level",
+        "left": 13,
+        "top": 115,
+        "width": 572,
+        "height": 194
+      },
+      {
+        "id": "choose-level",
+        "left": 598,
+        "top": 157,
+        "width": 110,
+        "height": 110
+      },
+      {
+        "id": "back-level",
+        "left": 721,
+        "top": 157,
+        "width": 110,
+        "height": 110
+      }
+    ]
+  },
+  {
+    "area": {
+      "width": 844,
+      "height": 322
+    },
+    "level": "kopitiam-coffee-break",
+    "fits": true,
+    "margin": 13,
+    "boxes": [
+      {
+        "id": "choose-title",
+        "left": 13,
+        "top": 13,
+        "width": 818,
+        "height": 89
+      },
+      {
+        "id": "move-level",
+        "left": 13,
+        "top": 115,
+        "width": 572,
+        "height": 194
+      },
+      {
+        "id": "choose-level",
+        "left": 598,
+        "top": 157,
+        "width": 110,
+        "height": 110
+      },
+      {
+        "id": "back-level",
+        "left": 721,
+        "top": 157,
+        "width": 110,
+        "height": 110
+      }
+    ]
+  },
+  {
+    "area": {
+      "width": 844,
+      "height": 322
+    },
+    "level": "hawker-wok-line",
+    "fits": true,
+    "margin": 13,
+    "boxes": [
+      {
+        "id": "choose-title",
+        "left": 13,
+        "top": 13,
+        "width": 818,
+        "height": 89
+      },
+      {
+        "id": "move-level",
+        "left": 13,
+        "top": 115,
+        "width": 572,
+        "height": 194
+      },
+      {
+        "id": "choose-level",
+        "left": 598,
+        "top": 157,
+        "width": 110,
+        "height": 110
+      },
+      {
+        "id": "back-level",
+        "left": 721,
+        "top": 157,
+        "width": 110,
+        "height": 110
+      }
+    ]
+  },
+  {
+    "area": {
+      "width": 844,
+      "height": 322
+    },
+    "level": "hawker-satay-supper",
+    "fits": true,
+    "margin": 13,
+    "boxes": [
+      {
+        "id": "choose-title",
+        "left": 13,
+        "top": 13,
+        "width": 818,
+        "height": 89
+      },
+      {
+        "id": "move-level",
+        "left": 13,
+        "top": 115,
+        "width": 572,
+        "height": 194
+      },
+      {
+        "id": "choose-level",
+        "left": 598,
+        "top": 157,
+        "width": 110,
+        "height": 110
+      },
+      {
+        "id": "back-level",
+        "left": 721,
+        "top": 157,
+        "width": 110,
+        "height": 110
+      }
+    ]
+  },
+  {
+    "area": {
+      "width": 844,
+      "height": 322
+    },
+    "level": "pasar-laksa-lane",
+    "fits": true,
+    "margin": 13,
+    "boxes": [
+      {
+        "id": "choose-title",
+        "left": 13,
+        "top": 13,
+        "width": 818,
+        "height": 89
+      },
+      {
+        "id": "move-level",
+        "left": 13,
+        "top": 115,
+        "width": 572,
+        "height": 194
+      },
+      {
+        "id": "choose-level",
+        "left": 598,
+        "top": 157,
+        "width": 110,
+        "height": 110
+      },
+      {
+        "id": "back-level",
+        "left": 721,
+        "top": 157,
+        "width": 110,
+        "height": 110
+      }
+    ]
+  },
+  {
+    "area": {
+      "width": 844,
+      "height": 322
+    },
+    "level": "pasar-rojak-night",
+    "fits": true,
+    "margin": 13,
+    "boxes": [
+      {
+        "id": "choose-title",
+        "left": 13,
+        "top": 13,
+        "width": 818,
+        "height": 89
+      },
+      {
+        "id": "move-level",
+        "left": 13,
+        "top": 115,
+        "width": 572,
+        "height": 194
+      },
+      {
+        "id": "choose-level",
+        "left": 598,
+        "top": 157,
+        "width": 110,
+        "height": 110
+      },
+      {
+        "id": "back-level",
+        "left": 721,
+        "top": 157,
+        "width": 110,
+        "height": 110
+      }
+    ]
+  },
+  {
+    "area": {
+      "width": 844,
+      "height": 322
+    },
+    "level": "zi-char-toast-shift",
+    "fits": true,
+    "margin": 13,
+    "boxes": [
+      {
+        "id": "choose-title",
+        "left": 13,
+        "top": 13,
+        "width": 818,
+        "height": 89
+      },
+      {
+        "id": "move-level",
+        "left": 13,
+        "top": 115,
+        "width": 572,
+        "height": 194
+      },
+      {
+        "id": "choose-level",
+        "left": 598,
+        "top": 157,
+        "width": 110,
+        "height": 110
+      },
+      {
+        "id": "back-level",
+        "left": 721,
+        "top": 157,
+        "width": 110,
+        "height": 110
+      }
+    ]
+  },
+  {
+    "area": {
+      "width": 844,
+      "height": 322
+    },
+    "level": "zi-char-full-house",
+    "fits": true,
+    "margin": 13,
+    "boxes": [
+      {
+        "id": "choose-title",
+        "left": 13,
+        "top": 13,
+        "width": 818,
+        "height": 89
+      },
+      {
+        "id": "move-level",
+        "left": 13,
+        "top": 115,
+        "width": 572,
+        "height": 194
+      },
+      {
+        "id": "choose-level",
+        "left": 598,
+        "top": 157,
+        "width": 110,
+        "height": 110
+      },
+      {
+        "id": "back-level",
+        "left": 721,
+        "top": 157,
+        "width": 110,
+        "height": 110
+      }
+    ]
+  },
+  {
+    "area": {
+      "width": 844,
+      "height": 301
+    },
+    "level": "kopitiam-first-shift",
+    "fits": true,
+    "margin": 8,
+    "boxes": [
+      {
+        "id": "choose-title",
+        "left": 8,
+        "top": 8,
+        "width": 828,
+        "height": 89
+      },
+      {
+        "id": "move-level",
+        "left": 8,
+        "top": 105,
+        "width": 592,
+        "height": 188
+      },
+      {
+        "id": "choose-level",
+        "left": 608,
+        "top": 144,
+        "width": 110,
+        "height": 110
+      },
+      {
+        "id": "back-level",
+        "left": 726,
+        "top": 144,
+        "width": 110,
+        "height": 110
+      }
+    ]
+  },
+  {
+    "area": {
+      "width": 844,
+      "height": 301
+    },
+    "level": "kopitiam-coffee-break",
+    "fits": true,
+    "margin": 8,
+    "boxes": [
+      {
+        "id": "choose-title",
+        "left": 8,
+        "top": 8,
+        "width": 828,
+        "height": 89
+      },
+      {
+        "id": "move-level",
+        "left": 8,
+        "top": 105,
+        "width": 592,
+        "height": 188
+      },
+      {
+        "id": "choose-level",
+        "left": 608,
+        "top": 144,
+        "width": 110,
+        "height": 110
+      },
+      {
+        "id": "back-level",
+        "left": 726,
+        "top": 144,
+        "width": 110,
+        "height": 110
+      }
+    ]
+  },
+  {
+    "area": {
+      "width": 844,
+      "height": 301
+    },
+    "level": "hawker-wok-line",
+    "fits": true,
+    "margin": 8,
+    "boxes": [
+      {
+        "id": "choose-title",
+        "left": 8,
+        "top": 8,
+        "width": 828,
+        "height": 89
+      },
+      {
+        "id": "move-level",
+        "left": 8,
+        "top": 105,
+        "width": 592,
+        "height": 188
+      },
+      {
+        "id": "choose-level",
+        "left": 608,
+        "top": 144,
+        "width": 110,
+        "height": 110
+      },
+      {
+        "id": "back-level",
+        "left": 726,
+        "top": 144,
+        "width": 110,
+        "height": 110
+      }
+    ]
+  },
+  {
+    "area": {
+      "width": 844,
+      "height": 301
+    },
+    "level": "hawker-satay-supper",
+    "fits": true,
+    "margin": 8,
+    "boxes": [
+      {
+        "id": "choose-title",
+        "left": 8,
+        "top": 8,
+        "width": 828,
+        "height": 89
+      },
+      {
+        "id": "move-level",
+        "left": 8,
+        "top": 105,
+        "width": 592,
+        "height": 188
+      },
+      {
+        "id": "choose-level",
+        "left": 608,
+        "top": 144,
+        "width": 110,
+        "height": 110
+      },
+      {
+        "id": "back-level",
+        "left": 726,
+        "top": 144,
+        "width": 110,
+        "height": 110
+      }
+    ]
+  },
+  {
+    "area": {
+      "width": 844,
+      "height": 301
+    },
+    "level": "pasar-laksa-lane",
+    "fits": true,
+    "margin": 8,
+    "boxes": [
+      {
+        "id": "choose-title",
+        "left": 8,
+        "top": 8,
+        "width": 828,
+        "height": 89
+      },
+      {
+        "id": "move-level",
+        "left": 8,
+        "top": 105,
+        "width": 592,
+        "height": 188
+      },
+      {
+        "id": "choose-level",
+        "left": 608,
+        "top": 144,
+        "width": 110,
+        "height": 110
+      },
+      {
+        "id": "back-level",
+        "left": 726,
+        "top": 144,
+        "width": 110,
+        "height": 110
+      }
+    ]
+  },
+  {
+    "area": {
+      "width": 844,
+      "height": 301
+    },
+    "level": "pasar-rojak-night",
+    "fits": true,
+    "margin": 8,
+    "boxes": [
+      {
+        "id": "choose-title",
+        "left": 8,
+        "top": 8,
+        "width": 828,
+        "height": 89
+      },
+      {
+        "id": "move-level",
+        "left": 8,
+        "top": 105,
+        "width": 592,
+        "height": 188
+      },
+      {
+        "id": "choose-level",
+        "left": 608,
+        "top": 144,
+        "width": 110,
+        "height": 110
+      },
+      {
+        "id": "back-level",
+        "left": 726,
+        "top": 144,
+        "width": 110,
+        "height": 110
+      }
+    ]
+  },
+  {
+    "area": {
+      "width": 844,
+      "height": 301
+    },
+    "level": "zi-char-toast-shift",
+    "fits": true,
+    "margin": 8,
+    "boxes": [
+      {
+        "id": "choose-title",
+        "left": 8,
+        "top": 8,
+        "width": 828,
+        "height": 89
+      },
+      {
+        "id": "move-level",
+        "left": 8,
+        "top": 105,
+        "width": 592,
+        "height": 188
+      },
+      {
+        "id": "choose-level",
+        "left": 608,
+        "top": 144,
+        "width": 110,
+        "height": 110
+      },
+      {
+        "id": "back-level",
+        "left": 726,
+        "top": 144,
+        "width": 110,
+        "height": 110
+      }
+    ]
+  },
+  {
+    "area": {
+      "width": 844,
+      "height": 301
+    },
+    "level": "zi-char-full-house",
+    "fits": true,
+    "margin": 8,
+    "boxes": [
+      {
+        "id": "choose-title",
+        "left": 8,
+        "top": 8,
+        "width": 828,
+        "height": 89
+      },
+      {
+        "id": "move-level",
+        "left": 8,
+        "top": 105,
+        "width": 592,
+        "height": 188
+      },
+      {
+        "id": "choose-level",
+        "left": 608,
+        "top": 144,
+        "width": 110,
+        "height": 110
+      },
+      {
+        "id": "back-level",
+        "left": 726,
+        "top": 144,
+        "width": 110,
+        "height": 110
+      }
+    ]
+  },
+  {
+    "area": {
+      "width": 750,
+      "height": 301
+    },
+    "level": "kopitiam-first-shift",
+    "fits": true,
+    "margin": 8,
+    "boxes": [
+      {
+        "id": "choose-title",
+        "left": 8,
+        "top": 8,
+        "width": 734,
+        "height": 89
+      },
+      {
+        "id": "move-level",
+        "left": 8,
+        "top": 105,
+        "width": 498,
+        "height": 188
+      },
+      {
+        "id": "choose-level",
+        "left": 514,
+        "top": 144,
+        "width": 110,
+        "height": 110
+      },
+      {
+        "id": "back-level",
+        "left": 632,
+        "top": 144,
+        "width": 110,
+        "height": 110
+      }
+    ]
+  },
+  {
+    "area": {
+      "width": 750,
+      "height": 301
+    },
+    "level": "kopitiam-coffee-break",
+    "fits": true,
+    "margin": 8,
+    "boxes": [
+      {
+        "id": "choose-title",
+        "left": 8,
+        "top": 8,
+        "width": 734,
+        "height": 89
+      },
+      {
+        "id": "move-level",
+        "left": 8,
+        "top": 105,
+        "width": 498,
+        "height": 188
+      },
+      {
+        "id": "choose-level",
+        "left": 514,
+        "top": 144,
+        "width": 110,
+        "height": 110
+      },
+      {
+        "id": "back-level",
+        "left": 632,
+        "top": 144,
+        "width": 110,
+        "height": 110
+      }
+    ]
+  },
+  {
+    "area": {
+      "width": 750,
+      "height": 301
+    },
+    "level": "hawker-wok-line",
+    "fits": true,
+    "margin": 8,
+    "boxes": [
+      {
+        "id": "choose-title",
+        "left": 8,
+        "top": 8,
+        "width": 734,
+        "height": 89
+      },
+      {
+        "id": "move-level",
+        "left": 8,
+        "top": 105,
+        "width": 498,
+        "height": 188
+      },
+      {
+        "id": "choose-level",
+        "left": 514,
+        "top": 144,
+        "width": 110,
+        "height": 110
+      },
+      {
+        "id": "back-level",
+        "left": 632,
+        "top": 144,
+        "width": 110,
+        "height": 110
+      }
+    ]
+  },
+  {
+    "area": {
+      "width": 750,
+      "height": 301
+    },
+    "level": "hawker-satay-supper",
+    "fits": true,
+    "margin": 8,
+    "boxes": [
+      {
+        "id": "choose-title",
+        "left": 8,
+        "top": 8,
+        "width": 734,
+        "height": 89
+      },
+      {
+        "id": "move-level",
+        "left": 8,
+        "top": 105,
+        "width": 498,
+        "height": 188
+      },
+      {
+        "id": "choose-level",
+        "left": 514,
+        "top": 144,
+        "width": 110,
+        "height": 110
+      },
+      {
+        "id": "back-level",
+        "left": 632,
+        "top": 144,
+        "width": 110,
+        "height": 110
+      }
+    ]
+  },
+  {
+    "area": {
+      "width": 750,
+      "height": 301
+    },
+    "level": "pasar-laksa-lane",
+    "fits": true,
+    "margin": 8,
+    "boxes": [
+      {
+        "id": "choose-title",
+        "left": 8,
+        "top": 8,
+        "width": 734,
+        "height": 89
+      },
+      {
+        "id": "move-level",
+        "left": 8,
+        "top": 105,
+        "width": 498,
+        "height": 188
+      },
+      {
+        "id": "choose-level",
+        "left": 514,
+        "top": 144,
+        "width": 110,
+        "height": 110
+      },
+      {
+        "id": "back-level",
+        "left": 632,
+        "top": 144,
+        "width": 110,
+        "height": 110
+      }
+    ]
+  },
+  {
+    "area": {
+      "width": 750,
+      "height": 301
+    },
+    "level": "pasar-rojak-night",
+    "fits": true,
+    "margin": 8,
+    "boxes": [
+      {
+        "id": "choose-title",
+        "left": 8,
+        "top": 8,
+        "width": 734,
+        "height": 89
+      },
+      {
+        "id": "move-level",
+        "left": 8,
+        "top": 105,
+        "width": 498,
+        "height": 188
+      },
+      {
+        "id": "choose-level",
+        "left": 514,
+        "top": 144,
+        "width": 110,
+        "height": 110
+      },
+      {
+        "id": "back-level",
+        "left": 632,
+        "top": 144,
+        "width": 110,
+        "height": 110
+      }
+    ]
+  },
+  {
+    "area": {
+      "width": 750,
+      "height": 301
+    },
+    "level": "zi-char-toast-shift",
+    "fits": true,
+    "margin": 8,
+    "boxes": [
+      {
+        "id": "choose-title",
+        "left": 8,
+        "top": 8,
+        "width": 734,
+        "height": 89
+      },
+      {
+        "id": "move-level",
+        "left": 8,
+        "top": 105,
+        "width": 498,
+        "height": 188
+      },
+      {
+        "id": "choose-level",
+        "left": 514,
+        "top": 144,
+        "width": 110,
+        "height": 110
+      },
+      {
+        "id": "back-level",
+        "left": 632,
+        "top": 144,
+        "width": 110,
+        "height": 110
+      }
+    ]
+  },
+  {
+    "area": {
+      "width": 750,
+      "height": 301
+    },
+    "level": "zi-char-full-house",
+    "fits": true,
+    "margin": 8,
+    "boxes": [
+      {
+        "id": "choose-title",
+        "left": 8,
+        "top": 8,
+        "width": 734,
+        "height": 89
+      },
+      {
+        "id": "move-level",
+        "left": 8,
+        "top": 105,
+        "width": 498,
+        "height": 188
+      },
+      {
+        "id": "choose-level",
+        "left": 514,
+        "top": 144,
+        "width": 110,
+        "height": 110
+      },
+      {
+        "id": "back-level",
+        "left": 632,
+        "top": 144,
+        "width": 110,
+        "height": 110
+      }
+    ]
+  },
+  {
+    "area": {
+      "width": 667,
+      "height": 286
+    },
+    "level": "kopitiam-first-shift",
+    "fits": true,
+    "margin": 5,
+    "boxes": [
+      {
+        "id": "choose-title",
+        "left": 5,
+        "top": 5,
+        "width": 657,
+        "height": 89
+      },
+      {
+        "id": "move-level",
+        "left": 5,
+        "top": 99,
+        "width": 427,
+        "height": 182
+      },
+      {
+        "id": "choose-level",
+        "left": 437,
+        "top": 135,
+        "width": 110,
+        "height": 110
+      },
+      {
+        "id": "back-level",
+        "left": 552,
+        "top": 135,
+        "width": 110,
+        "height": 110
+      }
+    ]
+  },
+  {
+    "area": {
+      "width": 667,
+      "height": 286
+    },
+    "level": "kopitiam-coffee-break",
+    "fits": true,
+    "margin": 5,
+    "boxes": [
+      {
+        "id": "choose-title",
+        "left": 5,
+        "top": 5,
+        "width": 657,
+        "height": 89
+      },
+      {
+        "id": "move-level",
+        "left": 5,
+        "top": 99,
+        "width": 427,
+        "height": 182
+      },
+      {
+        "id": "choose-level",
+        "left": 437,
+        "top": 135,
+        "width": 110,
+        "height": 110
+      },
+      {
+        "id": "back-level",
+        "left": 552,
+        "top": 135,
+        "width": 110,
+        "height": 110
+      }
+    ]
+  },
+  {
+    "area": {
+      "width": 667,
+      "height": 286
+    },
+    "level": "hawker-wok-line",
+    "fits": true,
+    "margin": 5,
+    "boxes": [
+      {
+        "id": "choose-title",
+        "left": 5,
+        "top": 5,
+        "width": 657,
+        "height": 89
+      },
+      {
+        "id": "move-level",
+        "left": 5,
+        "top": 99,
+        "width": 427,
+        "height": 182
+      },
+      {
+        "id": "choose-level",
+        "left": 437,
+        "top": 135,
+        "width": 110,
+        "height": 110
+      },
+      {
+        "id": "back-level",
+        "left": 552,
+        "top": 135,
+        "width": 110,
+        "height": 110
+      }
+    ]
+  },
+  {
+    "area": {
+      "width": 667,
+      "height": 286
+    },
+    "level": "hawker-satay-supper",
+    "fits": true,
+    "margin": 5,
+    "boxes": [
+      {
+        "id": "choose-title",
+        "left": 5,
+        "top": 5,
+        "width": 657,
+        "height": 89
+      },
+      {
+        "id": "move-level",
+        "left": 5,
+        "top": 99,
+        "width": 427,
+        "height": 182
+      },
+      {
+        "id": "choose-level",
+        "left": 437,
+        "top": 135,
+        "width": 110,
+        "height": 110
+      },
+      {
+        "id": "back-level",
+        "left": 552,
+        "top": 135,
+        "width": 110,
+        "height": 110
+      }
+    ]
+  },
+  {
+    "area": {
+      "width": 667,
+      "height": 286
+    },
+    "level": "pasar-laksa-lane",
+    "fits": true,
+    "margin": 5,
+    "boxes": [
+      {
+        "id": "choose-title",
+        "left": 5,
+        "top": 5,
+        "width": 657,
+        "height": 89
+      },
+      {
+        "id": "move-level",
+        "left": 5,
+        "top": 99,
+        "width": 427,
+        "height": 182
+      },
+      {
+        "id": "choose-level",
+        "left": 437,
+        "top": 135,
+        "width": 110,
+        "height": 110
+      },
+      {
+        "id": "back-level",
+        "left": 552,
+        "top": 135,
+        "width": 110,
+        "height": 110
+      }
+    ]
+  },
+  {
+    "area": {
+      "width": 667,
+      "height": 286
+    },
+    "level": "pasar-rojak-night",
+    "fits": true,
+    "margin": 5,
+    "boxes": [
+      {
+        "id": "choose-title",
+        "left": 5,
+        "top": 5,
+        "width": 657,
+        "height": 89
+      },
+      {
+        "id": "move-level",
+        "left": 5,
+        "top": 99,
+        "width": 427,
+        "height": 182
+      },
+      {
+        "id": "choose-level",
+        "left": 437,
+        "top": 135,
+        "width": 110,
+        "height": 110
+      },
+      {
+        "id": "back-level",
+        "left": 552,
+        "top": 135,
+        "width": 110,
+        "height": 110
+      }
+    ]
+  },
+  {
+    "area": {
+      "width": 667,
+      "height": 286
+    },
+    "level": "zi-char-toast-shift",
+    "fits": true,
+    "margin": 5,
+    "boxes": [
+      {
+        "id": "choose-title",
+        "left": 5,
+        "top": 5,
+        "width": 657,
+        "height": 89
+      },
+      {
+        "id": "move-level",
+        "left": 5,
+        "top": 99,
+        "width": 427,
+        "height": 182
+      },
+      {
+        "id": "choose-level",
+        "left": 437,
+        "top": 135,
+        "width": 110,
+        "height": 110
+      },
+      {
+        "id": "back-level",
+        "left": 552,
+        "top": 135,
+        "width": 110,
+        "height": 110
+      }
+    ]
+  },
+  {
+    "area": {
+      "width": 667,
+      "height": 286
+    },
+    "level": "zi-char-full-house",
+    "fits": true,
+    "margin": 5,
+    "boxes": [
+      {
+        "id": "choose-title",
+        "left": 5,
+        "top": 5,
+        "width": 657,
+        "height": 89
+      },
+      {
+        "id": "move-level",
+        "left": 5,
+        "top": 99,
+        "width": 427,
+        "height": 182
+      },
+      {
+        "id": "choose-level",
+        "left": 437,
+        "top": 135,
+        "width": 110,
+        "height": 110
+      },
+      {
+        "id": "back-level",
+        "left": 552,
+        "top": 135,
+        "width": 110,
+        "height": 110
+      }
+    ]
+  }
+]

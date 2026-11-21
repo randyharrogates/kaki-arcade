@@ -230,7 +230,7 @@ export function classifiedBundleSizes(output, manifest) {
     for (const detail of Object.values(data.music?.['music-a-kopitiam'] ?? {})) menu.add(asset(detail.file));
     for (const [roundId, round] of Object.entries(data.rounds ?? {})) {
       // Level rounds are explicitly identified by levelBackgrounds; no filename inference.
-      const id = games[roundId] ? roundId : data.levelBackgrounds?.[roundId] ? 'tabao-rush' : undefined;
+      const id = Object.keys(games).find(game => roundId === game || roundId.startsWith(`${game}-`)) ?? (data.levelBackgrounds?.[roundId] ? 'tabao-rush' : undefined);
       if (roundId === 'empty') {
         for (const [field, value] of Object.entries(/** @type {Record<string, unknown>} */ (round))) {
           if (field === 'music' && Array.isArray(value) && value.every(track => track === 'music-a-kopitiam')) continue;

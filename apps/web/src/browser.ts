@@ -4,7 +4,7 @@ import { hostCounts } from './counts';
 import { viewChannel } from './view-channel';
 import { createSessionAdapter, animationFrames } from './session-adapter';
 import type { SessionDisplay } from './session-adapter';
-import type { SessionEvent } from '@kaki/platform';
+import type { AppSessionEvent } from './session-adapter';
 import { loadSessionGame, prepareSession, loadSessionAssets } from './session-loading';
 import { sessionLinks } from './session-links';
 import { loadGame, consoleE2eEnabled } from './game-registry';
@@ -46,7 +46,7 @@ export function retryAfterDelay(value: string | null, now: number, cap = Infinit
   const safe = Number.isFinite(delay) ? Math.max(1000, delay) : 60000;
   return Math.min(cap, safe);
 }
-export function browserDependencies(baseUrl: string, transportFactory: typeof createHostTransport = createHostTransport, loader: typeof loadGame = loadGame, present: (display: SessionDisplay | null) => void = () => undefined, event: (event: SessionEvent) => void = () => undefined): HostDependencies {
+export function browserDependencies(baseUrl: string, transportFactory: typeof createHostTransport = createHostTransport, loader: typeof loadGame = loadGame, present: (display: SessionDisplay | null) => void = () => undefined, event: (event: AppSessionEvent) => void = () => undefined): HostDependencies {
   const clock = {
     now: () => Date.now(),
     schedule: (callback: () => void, delay: number) => window.setTimeout(callback, delay),

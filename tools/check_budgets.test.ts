@@ -358,15 +358,16 @@ describe('D-338/339 deployed transfer classification (PERF-022/023)', () => {
       }
     });
   });
-  it.each(['tabao-rush', 'peek-poker', 'rabakz'])('charges both atlas resolutions and music encodings to %s', id => {
+  it.each(['tabao-rush', 'peek-poker', 'rabakz', 'tabao-rush-level-select'])('charges both atlas resolutions and music encodings to %s', id => {
     fixture((output, manifest) => {
       for (const file of ['full.webp', 'half.webp', 'round.webm', 'round.m4a']) writeFileSync(join(output, file), file);
       assetManifest(output, manifest, { atlases: [{ id: 'art', full: { file: 'full.webp' }, half: { file: 'half.webp' } }], music: { tune: { webm: { file: 'round.webm' }, m4a: { file: 'round.m4a' } } }, rounds: { [id]: { atlases: ['art'], music: ['tune'] } } });
       const size = classifiedBundleSizes(output, manifest);
+      const owner = id === 'tabao-rush-level-select' ? 'tabao-rush' : id;
       for (const file of ['full.webp', 'half.webp', 'round.webm', 'round.m4a']) {
-        expect(size.games[id]?.files).toContain(file);
+        expect(size.games[owner]?.files).toContain(file);
         expect(size.shell.files).not.toContain(file);
-        for (const other of ['tabao-rush', 'peek-poker', 'rabakz'].filter(game => game !== id)) expect(size.games[other]?.files).not.toContain(file);
+        for (const other of ['tabao-rush', 'peek-poker', 'rabakz'].filter(game => game !== owner)) expect(size.games[other]?.files).not.toContain(file);
       }
     });
   });

@@ -1,3 +1,4 @@
+import { phoneHeaderHeading } from './phone-heading';
 import '../../../packages/controller-kit/src/layout.css';
 import '../../../games/rabakz/controller.css';
 import '../../../packages/controller-kit/src/buttons.css';
@@ -175,7 +176,7 @@ export function GameController({ controller, view, send, sessionCommand, removeP
   const [header, setHeader] = useState<Element | null>(null);
   useEffect(() => { setHeader(document.querySelector('.ka-controller-header')); }, []);
   const needsPictures = view.gameLayout?.controls.some(c => c.kind === 'grid' && c.cells.some(cell => cell.image)) === true;
-  const headerHeading = view.gameLayout?.controls.find(c => c.id === 'header-heading' && c.kind === 'text');
+  const headerHeading = phoneHeaderHeading(view.gameLayout,view.leader);
   const headerAction = view.gameLayout?.controls.find(c => c.id === 'header-action' && c.kind === 'options' && c.options.length === 1 && (!c.audience || c.audience === 'everyone' || (c.audience === 'leader') === view.leader));
   const pictureHeading = headerHeading ?? (needsPictures ? view.gameLayout?.controls.find(c => c.kind === 'text' && c.tone === 'note') : undefined);
   const renderedLayout = pictureHeading && view.gameLayout ? { ...view.gameLayout, controls: view.gameLayout.controls.filter(c => c !== pictureHeading && c !== headerAction) } : view.gameLayout;

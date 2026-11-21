@@ -30,12 +30,45 @@ export async function readyPhones(phones) {
     assert.ok(await ready.count()===0||await ready.getAttribute('aria-pressed')==='true','Own Ready acknowledgement');
   }
 }
-/** @param {Harness} h @param {Page[]} phones */
-export async function start(h,phones) {
+/** Choose through real leader input, acknowledging each move and the kitchen mount.
+ * @param {Harness} h @param {Page} leader @param {number} index */
+export async function chooseLevel(h,leader,index=0) {
+  const cards=h.host.locator('.tr-level-select:not([hidden]) .tr-level-card');
+  await cards.first().waitFor();
+  for(let move=0;move<8;move++) {
+    const current=await cards.evaluateAll(nodes=>nodes.findIndex(node=>node.getAttribute('aria-current')==='true'));
+    if(current===index)break;
+    const direction=(index-current+8)%8>4?-1:1;
+    const next=(current+direction+8)%8;
+    const box=await leader.locator('[data-part="move-level"] .ka-stick').boundingBox();assert.ok(box);
+    for(let attempt=0;attempt<5;attempt++) {
+      await leader.mouse.move(box.x+box.width/2,box.y+box.height/2);await leader.mouse.down();
+      try {
+        await leader.mouse.move(box.x+box.width/2+direction*89,box.y+box.height/2);
+        await cards.nth(next).locator('xpath=self::*[@aria-current="true"]').waitFor({timeout:2000}).catch(()=>undefined);
+      } finally {await leader.mouse.up();}
+      if(await cards.nth(next).getAttribute('aria-current')==='true')break;
+    }
+    await leader.locator('[data-part="choose-title"]').filter({hasText:`${String(next+1)}.`}).waitFor();
+  }
+  assert.equal(await cards.nth(index).getAttribute('aria-current'),'true');
+  const kitchen=h.host.getByRole('region',{name:'Cook picker'});
+  for(let attempt=0;attempt<20&&!await kitchen.isVisible();attempt++) {
+    const choose=leader.getByRole('button',{name:'Choose',exact:true});
+    if(await choose.isVisible())await choose.click();
+    await kitchen.waitFor({timeout:2000}).catch(()=>undefined);
+  }
+  await kitchen.waitFor();
+  // Visible kitchen controls imply its assets and mount are ready, in production too.
+  await h.host.locator('[data-tr-texture-bytes]').filter({has:h.host.locator('.tr-cook-picker:not([hidden])')}).waitFor();
+}
+/** @param {Harness} h @param {Page[]} phones @param {number} index */
+export async function start(h,phones,index=0) {
   const leader=phones[0];assert.ok(leader);
   await leader.getByRole('button',{name:'Pick a game',exact:true}).click();
   await h.host.locator('[data-game="tabao-rush"][data-focused="true"]').waitFor();
   await leader.getByRole('button',{name:'Select',exact:true}).click();await leader.getByRole('button',{name:'Start',exact:true}).click();
+  await chooseLevel(h,leader,index);
   await readyPhones(phones);
   await leader.getByRole('button',{name:'Skip tutorial',exact:true}).click();
   await leader.getByRole('button',{name:'Skip tutorial',exact:true}).waitFor({state:'hidden'});
@@ -162,7 +195,7 @@ export default async function oneLevel(h) {
     await movingStrip(h,'cooks-moving',phones.slice(0,3));
     const threeAfter=(await view(h.host)).cooks;assert.ok(threeAfter.length>=3&&threeAfter.every(c=>{const old=threeBefore.find(b=>b.id===c.id);return old&&Math.hypot(c.x-old.x,c.y-old.y)>0.1;}),'a cook did not move in the three-cook strip');
     await still(h,'eight-phones-five-watching',phones);
-    await finish(h);const leader=phones[0];assert.ok(leader);await leader.getByRole('button',{name:'Play again',exact:true}).click();await readyPhones(phones);
+    await finish(h);const leader=phones[0];assert.ok(leader);await leader.getByRole('button',{name:'Play again',exact:true}).click();await chooseLevel(h,leader);await readyPhones(phones);
     await phones[3]?.locator('[data-part="cross"] button').waitFor();assert.equal((await view(h.host)).cooks.length,8);
     const before=(await view(h.host)).cooks;
     await movingStrip(h,'eight-cooks-moving',phones);
