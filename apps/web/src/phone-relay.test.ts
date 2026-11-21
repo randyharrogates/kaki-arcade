@@ -2,6 +2,7 @@ import { expect, it } from 'vitest';
 import { createPhoneTransport } from '@kaki/netcode';
 import type { Channel, Description, PeerConnection } from '@kaki/netcode';
 import { createPhone, phoneView } from './phone';
+import type { PhoneDependencies } from './phone';
 import { Clock, MemoryStorage, SimSocket, CODE, SECRET, settle } from './testing.fixture';
 
 class NeverConnectingPC implements PeerConnection {
@@ -129,4 +130,68 @@ it('NET-004 REL-006 plain advice survives a non-limited automatic retry and Try 
   expect(dials).toBe(beforeRetry + 1);
   expect(view.state).toBe('connecting');
   phone.stop();
+});
+
+function relayClearFixture() {
+  const clock = new Clock(); const storage = new MemoryStorage();
+  let dial!: Parameters<PhoneDependencies['dial']>[0];
+  let feedback!: Parameters<PhoneDependencies['dial']>[1];
+  let view = phoneView('entry'); const seen: string[] = [];
+  const phone = createPhone({ clock, storage, dial(options, nextFeedback) {
+    dial = options; feedback = nextFeedback;
+    options.onPeer({ sendPhone: () => true });
+    return { stop: () => undefined };
+  } }, null, next => { view = next; seen.push(next.state); });
+  return { clock, phone, seen, get view() { return view; },
+    get dial() { return dial; }, get feedback() { return feedback; },
+    clear() {
+      feedback.grant?.(false);
+      dial.onJoined({ v: 1, t: 'joined', peer: 'p', roomToken: SECRET,
+        hostPresent: true, ice: { servers: [], ttlS: 0, relay: 'available' } });
+    },
+  };
+}
+
+it('NET-004 REL-006 clearing seated relay advice keeps Host disconnected without Joining', () => {
+  const f = relayClearFixture();
+  f.phone.join(CODE, 'Fern');
+  f.dial.onState('control-open');
+  f.dial.onControl({ v: 1, t: 'seat', seat: 1, colour: 0, name: 'Fern', nameReplaced: false,
+    resumed: false, seatToken: SECRET });
+  expect(f.view.state).toBe('lobby');
+  f.dial.onState('closed'); f.clock.advance(1000);
+  f.feedback.unreachable('relay-limit-reached');
+  expect(f.view.state).toBe('could-not-connect');
+  f.clock.advance(17000);
+  const clearingAt = f.seen.length;
+  f.clear();
+  expect(f.view.state).toBe('host-disconnected');
+  f.clock.advance(15000);
+  expect(f.seen.slice(clearingAt)).not.toContain('connecting');
+  f.phone.stop();
+});
+
+it.each([5000, 16000])('NET-004 REL-006 relay clear at %i ms preserves the join deadline', clearedAt => {
+  const f = relayClearFixture();
+  f.phone.join(CODE, 'Fern');
+  f.clock.advance(2000);
+  f.feedback.grant?.(true);
+  f.dial.onState('closed');
+  expect(f.view.state).toBe('could-not-connect');
+  f.clock.advance(clearedAt - 2000);
+  const clearingAt = f.seen.length;
+  f.clear();
+  if (clearedAt < 15000) {
+    expect(f.view.state).toBe('connecting');
+    f.clock.advance(15000 - clearedAt - 1);
+    expect(f.view.state).toBe('connecting');
+    f.clock.advance(1);
+  } else {
+    expect(f.seen.slice(clearingAt)).not.toContain('connecting');
+  }
+  expect(f.view).toMatchObject({ state: 'could-not-connect', action: 'Try again' });
+  // A later limited grant cannot turn the plain deadline advice back into relay advice.
+  f.feedback.grant?.(true); f.clear();
+  expect(f.view.state).toBe('could-not-connect');
+  f.phone.stop();
 });

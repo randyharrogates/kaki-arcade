@@ -97,6 +97,7 @@ export function createPhone(deps: PhoneDependencies, codeQuery: string | null, c
   const store = createPhoneSeatStore(deps.storage);
   let view = phoneView('entry', { code: codeQuery ?? '' });
   let connectingTimer: unknown;
+  let joinStartedAt = deps.clock.now();
   function cancelConnecting(): void { deps.clock.cancel(connectingTimer); connectingTimer = undefined; }
   let driver: ReturnType<typeof createPhoneReconnect> | undefined;
   let stopped = false;
@@ -141,7 +142,7 @@ export function createPhone(deps: PhoneDependencies, codeQuery: string | null, c
     else if (connectingTimer === undefined) connectingTimer = deps.clock.schedule(() => {
       connectingTimer = undefined;
       if (view.state === 'connecting') publish('could-not-connect');
-    }, 15000);
+    }, Math.max(0, 15000 - (deps.clock.now() - joinStartedAt)));
     if (state === 'could-not-connect' && view.state !== state) relayAdviceShown = relayLimited;
     const next = phoneView(state, { ...view, ...input });
     if ((view.phase === 'playing' && next.phase !== 'playing') || !next.connected || next.teamSetup) neutral();
@@ -194,6 +195,7 @@ export function createPhone(deps: PhoneDependencies, codeQuery: string | null, c
     generation++; driver?.stop(); naming = false; neutral(); peer = undefined; const current = generation;
     requestedName = name ?? ''; unavailable = false; relayLimited = false; relayAdviceShown = false;
     // A deliberate retry starts a new 15-second window, unlike automatic retries.
+    joinStartedAt = deps.clock.now();
     view = { ...view, state: 'entry' };
     publish('connecting', { code, ...(restoring ? {} : { phase: 'lobby', name: name ?? '', seat: null, colour: '', leader: false, notice: '' }) });
     const created = createPhoneReconnect({ browserId: deps.browserId, store, clock: deps.clock, attemptDelayMs: () => allowedAt - deps.clock.now(), initial: { code, nickname: name },
@@ -216,10 +218,11 @@ export function createPhone(deps: PhoneDependencies, codeQuery: string | null, c
         function clearRelayAdvice(): void {
           if (!relayAdviceShown) return;
           relayAdviceShown = false;
-          // Release relay advice and publish the replacement immediately.
+          // After the join deadline, relay advice becomes sticky plain advice.
+          if (!everSeated && deps.clock.now() - joinStartedAt >= 15000) return;
           if (view.state === 'could-not-connect') {
             view = { ...view, state: 'connecting' };
-            publish('connecting');
+            publish(everSeated ? 'host-disconnected' : unavailable ? 'unreachable' : 'connecting');
           }
         }
         const start = (): void => {
