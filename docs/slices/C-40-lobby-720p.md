@@ -95,3 +95,83 @@ alignment and held-local countdown separation. The shots and geometry
 assertions are authored but unexecuted here, per the brief. The earlier
 round 3 evidence provenance remains as described in review 1; this round
 makes no claim that those captures identify this working tree.
+
+## Round 5 — integrator UAT follow-up (PLAT-004, PLAT-011)
+
+- Inspected round 4's `27-host-demo-720p-remove-keyboard-focus.jpg` and
+  `28-host-failure.png`: the former shows split Relayed and an outer ring;
+  the latter shows the header capture before the room/seats finished loading.
+- Status text no longer permits breaks inside words. The status grid column
+  reserves min-content first; Remove's column can shrink. Seats with Remove
+  use the 5 px inline inset, freeing 16 board px while retaining type-21,
+  the 8 px column gap and existing row/card geometry. Multiword labels may
+  wrap at spaces.
+- Strengthened the native inward focus rule. Inspection also found the
+  separate MenuFocus follower draws an outer ring and suppresses native
+  outline colour. For focused lobby Remove only, CSS hides that follower
+  and restores the native inset outline with higher specificity, without
+  `!important`.
+- Extended the unexecuted DOM test with per-word text-node Range line checks
+  covering Good, Weak, Relayed and Seat held. It mounts the real MenuFocus,
+  tabs through Remove buttons, verifies the inward visible native ring and
+  hidden follower, and measures its outer box at least 5 board px from ink.
+- Renamed the UAT step/shot to game pad hint. It waits for the room code,
+  eight rendered seat statuses/names and finished animations before measuring
+  at least 13 screen px between hints/count and an 89 board px header.
+  It no longer requires a two-line hint.
+
+### Close-out
+
+Sequential checks with `VITEST_MAX_WORKERS=2` and
+`PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false`: TypeScript build passed;
+`host-keyboard-layout.test.ts` passed (3 tests); ESLint on both changed test
+files and the UAT script passed; design lint passed (726 files). Design lint
+first flagged a literal transparent colour in the DOM assertion; replaced
+it with a format-based transparency check and reran ESLint/design lint.
+
+Evidence: `uat/evidence/C-40-lobby-720p/checks-round-5.txt`.
+No git, DOM/browser tests, UAT, installs, network or shared tracker changes.
+Rendered results of these changes remain unverified here.
+
+### Requests
+
+Integrator: run `host-kick-layout.dom.test.ts` and C-07 UAT, then inspect
+720p/1080p status word fitting, Remove text fitting and focus clearance,
+and the settled `demo-720p-game-pad-hint` shot.
+
+
+## Round 6 — shared focus follower and Remove width (PLAT-004, PLAT-011)
+
+- `remove-player.tsx` marks the lobby Remove trigger with `data-focus-inset`.
+  `menu-focus.tsx` carries attribute presence to the existing follower's
+  `data-inset` before its unchanged-geometry early return, clearing it for
+  other targets. Its existing movement animation remains intact.
+- `style.css` gives an opted-in follower the negative 5 px outline offset.
+  Removed the lobby native-outline override and follower-hiding rule from
+  `remove-player.css`; the TV keeps its shared focus ring.
+- The seat grid uses `minmax(0, 1fr) max-content`: Remove reserves its full
+  content width and the status track supplies the flexibility. Kept the 5 px
+  inset, word-boundary status wrapping and game pad hint shot from round 5.
+- Updated the CSS regression assertions. There are no testable pure parts in
+  `menu-focus.tsx`; no artificial helper was introduced for a unit test.
+  The existing DOM test checks the actual follower's inset attribute,
+  visibility, alignment with the button and outlined box clearance. Its
+  existing 3/8-player × 720p/1080p loop now explicitly checks every Remove
+  trigger's `scrollWidth <= clientWidth` as well.
+
+### Close-out
+
+Passed sequentially with `VITEST_MAX_WORKERS=2` and
+`PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false`: TypeScript build; targeted
+`host-keyboard-layout.test.ts` (3 tests); ESLint on all four changed
+TypeScript files; design lint (726 files).
+
+Evidence: `uat/evidence/C-40-lobby-720p/checks-round-6.txt`.
+No git commands, DOM/browser tests, UAT, installs, network or shared tracker
+edits. Rendered geometry and the new DOM assertions remain unverified here.
+
+### Requests
+
+Integrator: run `host-kick-layout.dom.test.ts` and C-07 UAT. Inspect 720p and
+1080p for intact status words, unclipped Remove labels, shared follower motion
+and inset clearance, and the retained settled game pad hint shot.

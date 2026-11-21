@@ -54,7 +54,10 @@ it('PLAT-004, PLAT-011 pins D-380 status tops and empty-seat space', () => {
   expect(rule('.lobby .seat-content:has(.remove-player) .connection')).toMatchObject({
     'min-height': 'var(--ka-space-55)', 'align-items': 'center', 'max-width': '100%', 'min-width': '0',
   });
-  expect(rule('.lobby .seat-content:has(.remove-player) .connection > span')).toMatchObject({ 'min-width': '0', 'overflow-wrap': 'anywhere' });
+  expect(rule('.lobby .seat-content')['grid-template-columns']).toBe('minmax(0, 1fr) max-content');
+  expect(rule('.lobby .seat-content:has(.remove-player) .connection > span')['overflow-wrap']).toBeUndefined();
+  expect(rule('.console-menu-focus[data-inset]')['outline-offset']).toBe('calc(-1 * var(--ka-space-5))');
+  expect(css).not.toContain('body:has(.lobby .remove-player > button:focus-visible)');
   expect(rule('.lobby .host-hints')).toMatchObject({ 'justify-content': 'flex-end', 'text-align': 'end' });
   expect(rule('.lobby-hints')['margin-left']).toBeUndefined();
   expect(rule('.lobby .seat-content[data-held="true"]:not(:has(.remove-player))')['padding-inline']).toBe('var(--ka-space-5)');

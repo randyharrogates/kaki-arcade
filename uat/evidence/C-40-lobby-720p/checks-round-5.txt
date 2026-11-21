@@ -1,0 +1,7 @@
+C-40 round 5 — PLAT-004, PLAT-011
+All commands sequential; VITEST_MAX_WORKERS=2 PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false.
+pnpm exec tsc -b tsconfig.build.json: PASS
+pnpm exec vitest run apps/web/src/host-keyboard-layout.test.ts: PASS (3 tests)
+pnpm exec eslint apps/web/src/host-keyboard-layout.test.ts apps/web/src/host-kick-layout.dom.test.ts uat/slices/C-07-host-lobby.mjs --max-warnings 0: PASS
+pnpm run lint:design: initial FAIL (transparent colour literal in DOM assertion); corrected assertion, ESLint rerun PASS, design lint rerun PASS (726 files).
+No git, DOM/browser tests or UAT run. Existing round 4 screenshots 27/28 inspected; no new rendered evidence.

@@ -17,6 +17,7 @@ export function MenuFocus() {
         previous = undefined;
         return;
       }
+      element.toggleAttribute('data-inset', target.hasAttribute('data-focus-inset'));
       let entering = followingEntrance;
       for (let node = target.parentElement; node; node = node.parentElement) entering ||= node.getAnimations().some(a => a.playState === 'running');
       const next = target.getBoundingClientRect();

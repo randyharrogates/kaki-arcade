@@ -46,7 +46,7 @@ export default async function lobby(h) {
     await h.shot('demo-720p-remove-keyboard-focus');
     await assertLayout(h);
   });
-  await h.step('Demo 720p header hint wrapped to two lines with game pad', async () => {
+  await h.step('Demo 720p game pad hint', async () => {
     await h.host.goto(`${h.origin}/host?demo=8`);
     await h.host.getByRole('list', { name: 'Player seats' }).waitFor();
     await h.host.keyboard.press('Shift');
@@ -55,9 +55,19 @@ export default async function lobby(h) {
       window.dispatchEvent(new Event('gamepadconnected'));
     });
     await h.host.getByText('Start on a game pad: join', { exact: true }).waitFor();
-    const lines = await h.host.locator('.lobby .host-hints').evaluate(el => el.getBoundingClientRect().height / (parseFloat(getComputedStyle(el).lineHeight) * innerWidth / 1920));
-    assert.ok(Math.abs(lines - 2) < 0.1, 'Header hints must occupy two lines');
-    await h.shot('demo-720p-header-hints-two-lines-pad');
+    await h.host.getByLabel(/^Room code /).waitFor();
+    await h.host.waitForFunction(() => document.querySelectorAll('.seat .incoming .connection').length === 8 &&
+      [...document.querySelectorAll('.seat .incoming .nickname')].every(el => el.textContent.trim() && !/^Seat \d+$/.test(el.textContent.trim())) &&
+      document.getAnimations().every(a => a.playState !== 'running' && !a.pending));
+    const header = await h.host.locator('.lobby header').evaluate(el => {
+      const hints = el.querySelector('.host-hints');
+      const count = el.querySelector('.player-count');
+      if (!hints || !count) throw new Error('Missing hints or count');
+      return { gap: count.getBoundingClientRect().left - hints.getBoundingClientRect().right, height: el.getBoundingClientRect().height / (innerWidth / 1920) };
+    });
+    assert.ok(header.gap >= 13, 'Header hints and count must have at least 13 screen px clearance');
+    assert.ok(Math.abs(header.height - 89) < 0.1, 'Header must stay 89 board px tall');
+    await h.shot('demo-720p-game-pad-hint');
     await assertLayout(h);
   });
   await h.step('Demo 720p held local seat above countdown', async () => {
