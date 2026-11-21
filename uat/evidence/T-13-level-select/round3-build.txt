@@ -1,0 +1,302 @@
+$ tsc -b tsconfig.build.json && node tools/check_budgets.mjs
+$ vite build
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - import "./atlas-assets" without a file extension (vite.config.ts:4:29). Add the file extension
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+vite v8.3.8 building client environment for production...
+transforming...
+✓ 993 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/assets/portrait-bun-mask.1078cd22a29aa68f.webp                              0.74 kB
+dist/assets/portrait-auntie-mask.8912a97c4ca75ba4.webp                           0.79 kB
+dist/assets/portrait-songkok-mask.fdeafce9b8dae933.webp                          0.82 kB
+dist/assets/portrait-makcik-mask.41e803fd661d08d4.webp                           0.83 kB
+dist/assets/portrait-specs-mask.1c8d0940d7b3caf1.webp                            0.83 kB
+dist/assets/portrait-turban-mask.41e803fd661d08d4.webp                           0.83 kB
+dist/assets/portrait-uncle-mask.3c6174dc171bd1de.webp                            0.84 kB
+dist/assets/tabao-rush-step-icons-0-half.cccf13daeb4a40d3.webp                   1.60 kB
+dist/assets/portrait-cap-mask.3f2688b9cd6918b4.webp                              1.74 kB
+dist/assets/level-preview-kopitiam-first-shift-half.8439538373545fc1.webp        2.22 kB
+dist/assets/level-preview-kopitiam-coffee-break-half.ea38872023c37cda.webp       2.24 kB
+dist/assets/tabao-rush-step-icons-0-full.7f7409211ea2e404.webp                   2.53 kB
+dist/assets/level-preview-pasar-rojak-night-half.4b9257aa4e7b27e8.webp           2.74 kB
+dist/assets/level-preview-hawker-wok-line-half.dc7d4cc681124270.webp             2.78 kB
+dist/assets/level-preview-zi-char-full-house-half.0b7387c0aed23ba4.webp          2.90 kB
+dist/assets/level-preview-hawker-satay-supper-half.8894035908b3554b.webp         3.04 kB
+dist/assets/level-preview-pasar-laksa-lane-half.021d8a64d74c0085.webp            3.14 kB
+dist/assets/level-preview-zi-char-toast-shift-half.38cd06c0c125f20e.webp         3.46 kB
+dist/index.html                                                                  4.80 kB │ gzip:   1.71 kB
+dist/assets/portrait-bun.79981774d82972a3.webp                                   4.98 kB
+dist/assets/rabakz-pictures.json                                                 5.07 kB │ gzip:   1.19 kB
+dist/assets/portrait-songkok.4bccf050383bfc5c.webp                               5.42 kB
+dist/assets/portrait-cap.6fad7a3f57d11845.webp                                   5.55 kB
+dist/assets/portrait-makcik.43c846f29b2a568c.webp                                5.62 kB
+dist/assets/portrait-specs.99593124a52c4497.webp                                 5.68 kB
+dist/assets/portrait-turban.be3bf04fe13fb6ff.webp                                5.81 kB
+dist/assets/tabao-rush-trolley-0-half.b1f2d67c5bc74d80.webp                      6.01 kB
+dist/assets/portrait-auntie.4368dc2f06ec4f65.webp                                6.23 kB
+dist/assets/portrait-uncle.789ebb0867f2a92f.webp                                 6.25 kB
+dist/assets/level-preview-kopitiam-first-shift-full.10fc9ad0fedfc074.webp        6.77 kB
+dist/assets/level-preview-kopitiam-coffee-break-full.6ee62cba5d64d07e.webp       6.81 kB
+dist/assets/level-preview-hawker-wok-line-full.9c463b5d0004c69f.webp             7.38 kB
+dist/assets/level-preview-pasar-rojak-night-full.a81ae04c916639f7.webp           7.49 kB
+dist/assets/level-preview-zi-char-full-house-full.15121ad1a1e8993c.webp          7.81 kB
+dist/assets/level-preview-hawker-satay-supper-full.8186706c86df4d3c.webp         8.13 kB
+dist/assets/level-preview-pasar-laksa-lane-full.17c89ca195011c5c.webp            8.23 kB
+dist/assets/level-preview-zi-char-toast-shift-full.4ab05c9247154630.webp         8.47 kB
+dist/assets/data-514b1e6af6c83b74.json                                          10.13 kB │ gzip:   0.98 kB
+dist/.vite/manifest.json                                                        11.58 kB │ gzip:   1.75 kB
+dist/assets/data-87f0e97e638a7a4a.json                                          12.39 kB │ gzip:   1.09 kB
+dist/assets/data-87a849fd951b039d.json                                          12.78 kB │ gzip:   1.14 kB
+dist/assets/data-207f8e45b31d10ac.json                                          13.17 kB │ gzip:   1.17 kB
+dist/assets/data-ad1ff2855d25e336.json                                          14.35 kB │ gzip:   1.30 kB
+dist/assets/tabao-rush-effects-0-half.37368b263de85eb6.webp                     14.66 kB
+dist/assets/data-9266ab95099274c8.json                                          14.77 kB │ gzip:   1.34 kB
+dist/assets/data-326d6acedb1546ea.json                                          14.98 kB │ gzip:   1.36 kB
+dist/assets/data-efccc998914e1e87.json                                          14.98 kB │ gzip:   1.35 kB
+dist/assets/data-19a5bc421e50e4d7.json                                          15.41 kB │ gzip:   1.39 kB
+dist/assets/tabao-rush-trolley-0-full.3e7f45f319dc70a0.webp                     18.56 kB
+dist/assets/rabakz-QzHUIlSB.webp                                                22.70 kB
+dist/assets/peek-poker-fDVViRbY.webp                                            26.24 kB
+dist/rabakz/pictures/46e335f62744/view-0065.jpg                                 31.68 kB
+dist/assets/tabao-rush-CrBPnt-C.webp                                            32.74 kB
+dist/assets/tabao-rush-level-kopitiam-first-shift-half.6774d719b5bc7688.webp    36.00 kB
+dist/assets/tabao-rush-effects-0-full.50ff295e51a855f0.webp                     39.09 kB
+dist/assets/tabao-rush-level-hawker-wok-line-half.8550fcd3607f0406.webp         39.19 kB
+dist/rabakz/pictures/bfe2d071e1a5/view-0069.jpg                                 39.53 kB
+dist/rabakz/pictures/683c3e522ece/view-0038.jpg                                 39.84 kB
+dist/assets/tabao-rush-level-hawker-satay-supper-half.2c7638737ec38f97.webp     41.63 kB
+dist/assets/tabao-rush-level-zi-char-full-house-half.e9144335d40016ff.webp      42.84 kB
+dist/assets/tabao-rush-level-kopitiam-coffee-break-half.745693e480f14e08.webp   43.46 kB
+dist/rabakz/pictures/b148a51498d9/view-0006.jpg                                 43.87 kB
+dist/assets/tabao-rush-level-pasar-rojak-night-half.84963eb971e51075.webp       44.11 kB
+dist/rabakz/pictures/ac0c46333f38/view-0076.jpg                                 44.22 kB
+dist/assets/tabao-rush-level-pasar-laksa-lane-half.843f6b678220fec1.webp        44.51 kB
+dist/assets/tabao-rush-cook-body-3-half.4efeb850bc2afd9d.webp                   45.52 kB
+dist/assets/tabao-rush-level-zi-char-toast-shift-half.677a616815cc2510.webp     45.84 kB
+dist/rabakz/pictures/6e64d21df06f/view-0021.jpg                                 46.31 kB
+dist/rabakz/pictures/b3accf0e4eab/view-0068.jpg                                 47.26 kB
+dist/rabakz/pictures/71436711e002/view-0011.jpg                                 48.40 kB
+dist/rabakz/pictures/bf3be5cc0f57/view-0032.jpg                                 50.51 kB
+dist/assets/tabao-rush-level-zi-char-test-kitchen-half.186f0089b618522e.webp    52.07 kB
+dist/rabakz/pictures/750bd2c126d3/view-0044.jpg                                 52.25 kB
+dist/rabakz/pictures/054ae83ae4ba/view-0030.jpg                                 53.05 kB
+dist/rabakz/pictures/31faa38b7d82/view-0002.jpg                                 53.87 kB
+dist/rabakz/pictures/287d248c9147/view-0040.jpg                                 54.16 kB
+dist/rabakz/pictures/7acbfff7a860/view-0056.jpg                                 55.69 kB
+dist/rabakz/pictures/96e9930ee92b/view-0049.jpg                                 56.03 kB
+dist/rabakz/pictures/73d23525589d/view-0041.jpg                                 56.21 kB
+dist/rabakz/pictures/75a219094f92/view-0009.jpg                                 56.24 kB
+dist/rabakz/pictures/75f6f05d31dd/view-0053.jpg                                 56.43 kB
+dist/assets/tabao-rush-stations-0-half.2063cd06e3f9102f.webp                    56.57 kB
+dist/rabakz/pictures/ce721ffe758d/view-0036.jpg                                 57.11 kB
+dist/rabakz/pictures/c6f5513d091f/view-0012.jpg                                 58.04 kB
+dist/rabakz/pictures/12803d7f884d/view-0022.jpg                                 59.35 kB
+dist/rabakz/pictures/c94ec78bd155/view-0026.jpg                                 59.67 kB
+dist/rabakz/pictures/137f766f8b09/view-0051.jpg                                 59.93 kB
+dist/rabakz/pictures/98894f6550f2/view-0016.jpg                                 60.60 kB
+dist/rabakz/pictures/3bb08cadbc12/view-0039.jpg                                 60.80 kB
+dist/rabakz/pictures/70eb9f8b30af/view-0063.jpg                                 62.25 kB
+dist/rabakz/pictures/2d3640e62360/view-0042.jpg                                 64.10 kB
+dist/rabakz/pictures/e0a301b34223/view-0055.jpg                                 64.56 kB
+dist/rabakz/pictures/ce1e3491b917/view-0060.jpg                                 66.15 kB
+dist/rabakz/pictures/668b3a11d73f/view-0070.jpg                                 66.50 kB
+dist/assets/landing-jfi6fAFq.webp                                               66.76 kB
+dist/rabakz/pictures/de8875010233/view-0075.jpg                                 68.55 kB
+dist/rabakz/pictures/d46b7f09863a/view-0033.jpg                                 71.17 kB
+dist/rabakz/pictures/be119ed61595/view-0013.jpg                                 71.65 kB
+dist/rabakz/pictures/ce1c76cb7996/view-0007.jpg                                 72.34 kB
+dist/rabakz/pictures/b55df437971c/view-0057.jpg                                 73.64 kB
+dist/rabakz/pictures/8d0ef6b164d1/view-0015.jpg                                 74.79 kB
+dist/rabakz/pictures/6d3941944ff3/view-0025.jpg                                 75.52 kB
+dist/rabakz/pictures/0f1fc2fc425a/view-0054.jpg                                 75.92 kB
+dist/rabakz/pictures/7182b7f06e68/view-0028.jpg                                 77.44 kB
+dist/rabakz/pictures/1e5ba59ac7e4/view-0066.jpg                                 83.39 kB
+dist/rabakz/pictures/f47dc4928c01/view-0046.jpg                                 84.04 kB
+dist/rabakz/pictures/e1064d4f0b69/view-0005.jpg                                 84.57 kB
+dist/rabakz/pictures/9137187695a0/view-0024.jpg                                 87.04 kB
+dist/assets/tabao-rush-items-0-half.ef32455657aa1406.webp                       91.03 kB
+dist/rabakz/pictures/caa5ea3c7081/view-0073.jpg                                 93.74 kB
+dist/assets/tabao-rush-cook-heads-0-half.bae9e0edd005a0c5.webp                  95.53 kB
+dist/rabakz/pictures/b4550859145f/view-0061.jpg                                 96.08 kB
+dist/rabakz/pictures/17635e742ada/view-0071.jpg                                 96.71 kB
+dist/rabakz/pictures/3720b16741f0/view-0058.jpg                                 98.66 kB
+dist/rabakz/pictures/5e91fa0b4d14/view-0014.jpg                                 99.26 kB
+dist/assets/tabao-rush-level-kopitiam-first-shift-full.03830f76a09126f0.webp   102.12 kB
+dist/rabakz/pictures/099269fc3e95/view-0048.jpg                                104.10 kB
+dist/rabakz/pictures/b10c6addf515/view-0064.jpg                                106.48 kB
+dist/assets/tabao-rush-level-hawker-wok-line-full.aef50e607bcd56ae.webp        109.25 kB
+dist/rabakz/pictures/91f67a85f62c/view-0017.jpg                                110.16 kB
+dist/rabakz/pictures/3c9bc541a6fb/view-0031.jpg                                110.90 kB
+dist/rabakz/pictures/95e403a63379/view-0018.jpg                                111.16 kB
+dist/rabakz/pictures/1527567d79fa/view-0074.jpg                                111.31 kB
+dist/rabakz/pictures/bf9f052f725c/view-0062.jpg                                113.29 kB
+dist/assets/tabao-rush-cook-body-3-full.e6d6d2235c8f2807.webp                  113.40 kB
+dist/rabakz/pictures/76173a02c0c0/view-0072.png                                113.91 kB
+dist/assets/tabao-rush-level-hawker-satay-supper-full.53bd3568318ae3fb.webp    116.27 kB
+dist/rabakz/pictures/028076fb8e4a/view-0001.jpg                                118.35 kB
+dist/assets/tabao-rush-level-kopitiam-coffee-break-full.51d2f9ce7b9daa12.webp  119.86 kB
+dist/rabakz/pictures/0639ec15e6ec/view-0037.jpg                                120.47 kB
+dist/assets/tabao-rush-level-pasar-rojak-night-full.b2ad81d76086b24b.webp      121.34 kB
+dist/rabakz/pictures/1fa73e5d60e7/view-0023.jpg                                121.74 kB
+dist/assets/tabao-rush-level-zi-char-full-house-full.c618846fed49a26a.webp     123.24 kB
+dist/assets/tabao-rush-level-pasar-laksa-lane-full.18a80c54d49638b2.webp       124.54 kB
+dist/rabakz/pictures/83b64dad894f/view-0059.jpg                                125.82 kB
+dist/assets/tabao-rush-level-zi-char-toast-shift-full.39f832b77d28f901.webp    126.37 kB
+dist/rabakz/pictures/a5fa23d11cc6/view-0050.jpg                                128.33 kB
+dist/rabakz/pictures/4de74ce5399f/view-0035.jpg                                128.90 kB
+dist/rabakz/pictures/2d167c4c68df/view-0008.jpg                                133.67 kB
+dist/rabakz/pictures/d9f4749dc16e/view-0034.jpg                                135.07 kB
+dist/rabakz/pictures/2aece75a54d9/view-0052.jpg                                137.19 kB
+dist/rabakz/pictures/cd4ed7c5a00b/view-0019.jpg                                138.79 kB
+dist/rabakz/pictures/29e1a0117e18/view-0043.jpg                                142.91 kB
+dist/rabakz/pictures/ed7922115927/view-0045.jpg                                143.76 kB
+dist/rabakz/pictures/6a500fe4a3b0/view-0047.jpg                                145.08 kB
+dist/assets/tabao-rush-level-zi-char-test-kitchen-full.6aa0a59fec675698.webp   145.96 kB
+dist/rabakz/pictures/3c49000a7fe5/view-0003.jpg                                146.55 kB
+dist/rabakz/pictures/d23b65e50c23/view-0027.jpg                                147.22 kB
+dist/rabakz/pictures/9b4276162b72/view-0010.jpg                                147.68 kB
+dist/rabakz/pictures/78b4a2c78308/view-0020.jpg                                148.28 kB
+dist/rabakz/pictures/48d5346d0a3a/view-0004.jpg                                149.70 kB
+dist/assets/tabao-rush-cook-heads-0-full.f1220a391603577f.webp                 202.58 kB
+dist/assets/tabao-rush-cook-body-2-half.52dec58f8f80fe83.webp                  202.61 kB
+dist/assets/tabao-rush-stations-0-full.4a48d3b761acf3fc.webp                   206.30 kB
+dist/assets/peek-poker-cards-0-half.568e63bf3d418ca3.webp                      235.74 kB
+dist/assets/tabao-rush-items-0-full.cffbec67986b8263.webp                      236.25 kB
+dist/assets/tabao-rush-cook-body-0-half.f447ead1a96d1290.webp                  275.59 kB
+dist/assets/tabao-rush-cook-body-1-half.f0b98e5a43bda80c.webp                  292.84 kB
+dist/assets/music-b-arcade.058a8c94f91efe4b.m4a                                427.95 kB
+dist/assets/music-a-kopitiam.161ddb797653ddcd.m4a                              433.45 kB
+dist/assets/tabao-rush-cook-body-2-full.7b3622dcf35fe4cb.webp                  480.31 kB
+dist/assets/music-a-kopitiam.e43af76eea9ce2f9.webm                             486.67 kB
+dist/assets/music-b-arcade.4c17833475f5a218.webm                               488.51 kB
+dist/assets/music-c-gamelan.e424de2c4165ff96.m4a                               494.80 kB
+dist/assets/manifest-BHCh21e8.json                                             510.57 kB │ gzip:  66.09 kB
+dist/assets/tabao-rush-cook-body-0-full.f435872b714dd807.webp                  591.40 kB
+dist/assets/tabao-rush-cook-body-1-full.dbee8043250af9eb.webp                  620.03 kB
+dist/assets/music-c-gamelan.c70ff4d856feeafd.webm                              629.72 kB
+dist/rabakz/questions.json                                                     657.84 kB │ gzip: 155.22 kB
+dist/assets/peek-poker-cards-0-full.0c83ba8a1ee7ff66.webp                      915.46 kB
+dist/assets/tv-help-route-CWLEcVxQ.css                                           1.21 kB │ gzip:   0.45 kB
+dist/assets/legal-route-BICtzWWw.css                                             1.62 kB │ gzip:   0.56 kB
+dist/assets/host-route-VTFgjkls.css                                              3.21 kB │ gzip:   0.88 kB
+dist/assets/host-BhxT2Das.css                                                    3.61 kB │ gzip:   0.97 kB
+dist/assets/host-BpQ0nnTr.css                                                    5.27 kB │ gzip:   1.33 kB
+dist/assets/host-B-qDGY_c.css                                                   15.92 kB │ gzip:   3.02 kB
+dist/assets/index-CR4VUzWm.css                                                  75.64 kB │ gzip:  12.86 kB
+dist/assets/WebGLRenderer-D92HRtwt.js                                            0.05 kB │ gzip:   0.07 kB
+dist/assets/CanvasRenderer-B_v8SPCi.js                                           0.05 kB │ gzip:   0.07 kB
+dist/assets/WebGPURenderer-BZRbMFOW.js                                           0.05 kB │ gzip:   0.07 kB
+dist/assets/webworkerAll-BctSL34s.js                                             0.05 kB │ gzip:   0.06 kB
+dist/assets/board-BzCyT1K9.js                                                    0.20 kB │ gzip:   0.16 kB
+dist/assets/controller-images-DzEaqi7X.js                                        0.32 kB │ gzip:   0.24 kB
+dist/assets/getTextureBatchBindGroup-DyN79aOR.js                                 0.34 kB │ gzip:   0.27 kB
+dist/assets/rolldown-runtime-XKyaHtl9.js                                         0.72 kB │ gzip:   0.42 kB
+dist/assets/preload-helper-7y9sWmk5.js                                           1.61 kB │ gzip:   0.82 kB
+dist/assets/tv-help-route-PRjScJei.js                                            1.80 kB │ gzip:   0.94 kB
+dist/assets/landing-route-C70LDE1Q.js                                            1.94 kB │ gzip:   1.03 kB
+dist/assets/themes-DQ3_Drz4.js                                                   2.46 kB │ gzip:   0.94 kB
+dist/assets/round-BL35Oovk.js                                                    3.54 kB │ gzip:   1.69 kB
+dist/assets/flow-Co_U6yAa.js                                                     3.69 kB │ gzip:   1.46 kB
+dist/assets/legal-route-B9ch3jvQ.js                                              4.54 kB │ gzip:   2.17 kB
+dist/assets/canvasUtils-C6on4wd3.js                                              6.01 kB │ gzip:   2.05 kB
+dist/assets/session-DPMpyzs3.js                                                  6.16 kB │ gzip:   2.55 kB
+dist/assets/motion-CVv19e8v.js                                                   8.01 kB │ gzip:   3.26 kB
+dist/assets/src-XRw9T8hx.js                                                      8.05 kB │ gzip:   2.98 kB
+dist/assets/getTexelRangeRects-BnQmGgMv.js                                      11.31 kB │ gzip:   2.98 kB
+dist/assets/src-H2vsnFQu.js                                                     11.34 kB │ gzip:   4.29 kB
+dist/assets/hooks-DGG74tKS.js                                                   14.57 kB │ gzip:   6.03 kB
+dist/assets/init-CmjZyFEY.js                                                    14.81 kB │ gzip:   4.62 kB
+dist/assets/host-D-YQ8wsg.js                                                    17.69 kB │ gzip:   6.81 kB
+dist/assets/src-DvzlZACD.js                                                     17.77 kB │ gzip:   6.60 kB
+dist/assets/host-DvaQrTdV.js                                                    35.69 kB │ gzip:  11.96 kB
+dist/assets/_virtual_rabakz-bank-index-gAOKOAK_.js                              38.80 kB │ gzip:   7.26 kB
+dist/assets/browserAll-DLfI-o5w.js                                              43.47 kB │ gzip:  11.28 kB
+dist/assets/cook-picker-sqs2f-3l.js                                             61.32 kB │ gzip:  19.66 kB
+dist/assets/RenderTargetSystem-mLOuA2Gx.js                                      78.09 kB │ gzip:  22.08 kB
+dist/assets/src-DyhyDy-s.js                                                     82.26 kB │ gzip:  28.43 kB
+dist/assets/host-route-B1GhJL7Q.js                                              90.13 kB │ gzip:  30.83 kB
+dist/assets/CanvasPool-BUzgqGVy.js                                             112.32 kB │ gzip:  34.19 kB
+dist/assets/index-5O3vTkXE.js                                                  176.27 kB │ gzip:  58.12 kB
+dist/assets/host-DMKdjQNM.js                                                   397.88 kB │ gzip: 119.81 kB
+dist/assets/_virtual_rabakz-bank-uJ7CKJf4.js                                   841.37 kB │ gzip: 195.78 kB
+
+[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+[33m[INEFFECTIVE_DYNAMIC_IMPORT] [0msrc/controller-image-declarations.ts is dynamically imported by src/controller-images.ts but also statically imported by src/game-registry.ts, dynamic import will not move module into another chunk.
+
+✓ built in 796ms
+PERF-020 controller (shared entry): 876954 bytes raw, 177543 bytes gzip / 300000
+Previous deploy shell method: 1530000 bytes gzip
+PERF-022 shell (landing to lobby, one menu encoding): 841937 bytes gzip / 1500000
+PERF-022 shell without music: 358779 bytes gzip
+PERF-022 /privacy: 738658 bytes gzip / 1500000
+PERF-022 /credits: 738658 bytes gzip / 1500000
+PERF-022 /tv-help: 730083 bytes gzip / 1500000
+PERF-023 tabao-rush: 6939496 bytes gzip / 8000000 (largest round: zi-char-test-kitchen)
+PERF-023 peek-poker: 4046691 bytes gzip / 8000000
+PERF-023 rabakz: 7541510 bytes gzip / 8000000
+PERF-023 round tabao-rush/hawker-satay-supper: 6899228 bytes gzip / 8000000
+PERF-023 round tabao-rush/hawker-wok-line: 6889738 bytes gzip / 8000000
+PERF-023 round tabao-rush/kopitiam-coffee-break: 6904572 bytes gzip / 8000000
+PERF-023 round tabao-rush/kopitiam-first-shift: 6879282 bytes gzip / 8000000
+PERF-023 round tabao-rush/level-select: 3190639 bytes gzip / 8000000
+PERF-023 round tabao-rush/pasar-laksa-lane: 6910451 bytes gzip / 8000000
+PERF-023 round tabao-rush/pasar-rojak-night: 6906935 bytes gzip / 8000000
+PERF-023 round tabao-rush/tabao-rush: 6740124 bytes gzip / 8000000
+PERF-023 round tabao-rush/zi-char-full-house: 6907622 bytes gzip / 8000000
+PERF-023 round tabao-rush/zi-char-test-kitchen: 6939496 bytes gzip / 8000000
+PERF-023 round tabao-rush/zi-char-toast-shift: 6913683 bytes gzip / 8000000
+PERF-023 round peek-poker/peek-poker: 4046691 bytes gzip / 8000000
+PERF-023 round rabakz/rabakz: 7541510 bytes gzip / 8000000
+On-demand downloads: rabakz/questions.json
+Lazy import _controller-images-DzEaqi7X.js: tabao-rush
+Lazy import ../../games/tabao-rush/src/index.ts: tabao-rush
+Lazy import ../../games/peek-poker/src/index.ts: peek-poker
+Lazy import ../../games/rabakz/src/index.ts: rabakz
+Lazy import ../../games/tabao-rush/host/index.ts: tabao-rush
+Lazy import ../../games/peek-poker/host/index.ts: peek-poker
+Lazy import ../../games/rabakz/host/index.ts: rabakz
+Lazy import ../../content/rabakz/src/session.ts: rabakz
+Lazy import index.html: shell
+Lazy import src/host-route.tsx: shell
+Lazy import src/landing-route.tsx: shell
+Lazy import src/pages/legal-route.tsx: /privacy,/credits
+Lazy import src/pages/tv-help-route.tsx: /tv-help
+Lazy import virtual:rabakz-bank: rabakz
+Lazy import ../../node_modules/.pnpm/pixi.js@8.22.0/node_modules/pixi.js/lib/environment-browser/browserAll.mjs: tabao-rush
+Lazy import ../../node_modules/.pnpm/pixi.js@8.22.0/node_modules/pixi.js/lib/environment-webworker/webworkerAll.mjs: tabao-rush
+Lazy import ../../node_modules/.pnpm/pixi.js@8.22.0/node_modules/pixi.js/lib/rendering/renderers/gpu/WebGPURenderer.mjs: tabao-rush
+Lazy import ../../node_modules/.pnpm/pixi.js@8.22.0/node_modules/pixi.js/lib/rendering/renderers/gl/WebGLRenderer.mjs: tabao-rush
+Lazy import ../../node_modules/.pnpm/pixi.js@8.22.0/node_modules/pixi.js/lib/rendering/renderers/canvas/CanvasRenderer.mjs: tabao-rush
+peek-poker-cards-0: 1926×1100, waste 7.8%, 915460 bytes, 8474400 decoded
+tabao-rush-cook-body-0: 2012×2012, waste 20.3%, 591406 bytes, 16192576 decoded
+tabao-rush-cook-body-1: 1976×1938, waste 13.9%, 620036 bytes, 15317952 decoded
+tabao-rush-cook-body-2: 2046×1954, waste 25.6%, 480318 bytes, 15991536 decoded
+tabao-rush-cook-body-3: 632×1312, waste 17.6%, 113404 bytes, 3316736 decoded
+tabao-rush-cook-heads-0: 796×1296, waste 16.7%, 202586 bytes, 4126464 decoded
+tabao-rush-effects-0: 152×298, waste 30.4%, 39096 bytes, 181184 decoded
+tabao-rush-items-0: 254×938, waste 19.1%, 236252 bytes, 953008 decoded
+tabao-rush-level-hawker-satay-supper: 116278/8000000 bytes; 5490560/256000000 decoded
+tabao-rush-level-hawker-wok-line: 109252/8000000 bytes; 5490560/256000000 decoded
+tabao-rush-level-kopitiam-coffee-break: 119868/8000000 bytes; 5490560/256000000 decoded
+tabao-rush-level-kopitiam-first-shift: 102120/8000000 bytes; 4058240/256000000 decoded
+tabao-rush-level-pasar-laksa-lane: 124548/8000000 bytes; 5490560/256000000 decoded
+tabao-rush-level-pasar-rojak-night: 121346/8000000 bytes; 5490560/256000000 decoded
+tabao-rush-level-zi-char-full-house: 123242/8000000 bytes; 5490560/256000000 decoded
+tabao-rush-level-zi-char-test-kitchen: 145968/8000000 bytes; 5490560/256000000 decoded
+tabao-rush-level-zi-char-toast-shift: 126376/8000000 bytes; 5490560/256000000 decoded
+tabao-rush-stations-0: 374×780, waste 21.1%, 206300 bytes, 1166880 decoded
+tabao-rush-step-icons-0: 34×318, waste 30.2%, 2538 bytes, 43248 decoded
+tabao-rush-trolley-0: 114×156, waste 6.0%, 18566 bytes, 71136 decoded
+/Users/randy/projects/personal/web-apps/kaki-arcade-wt/T-13/assets/dist/.verify-cvvv8n/music/music-a-kopitiam.webm: 486679 bytes; 34.285708 s
+/Users/randy/projects/personal/web-apps/kaki-arcade-wt/T-13/assets/dist/.verify-cvvv8n/music/music-a-kopitiam.m4a: 433458 bytes; 34.285708 s
+/Users/randy/projects/personal/web-apps/kaki-arcade-wt/T-13/assets/dist/.verify-cvvv8n/music/music-b-arcade.webm: 488510 bytes; 32.000000 s
+/Users/randy/projects/personal/web-apps/kaki-arcade-wt/T-13/assets/dist/.verify-cvvv8n/music/music-b-arcade.m4a: 427955 bytes; 32.000000 s
+/Users/randy/projects/personal/web-apps/kaki-arcade-wt/T-13/assets/dist/.verify-cvvv8n/music/music-c-gamelan.webm: 629723 bytes; 38.400000 s
+/Users/randy/projects/personal/web-apps/kaki-arcade-wt/T-13/assets/dist/.verify-cvvv8n/music/music-c-gamelan.m4a: 494803 bytes; 38.400000 s
+PERF-023/024 passed: 28 atlases; manifest 510570 bytes

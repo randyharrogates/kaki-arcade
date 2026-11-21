@@ -20,6 +20,7 @@ export function moveHighlight(index: number, x: number, y: number): number {
 function selectionStep(state: TabaoState, inputs: StepInputs): TabaoState {
   const selection = state.selection;
   if (!selection || state.phase !== 'level-select') return state;
+  state = { ...state, pickSteps: (state.pickSteps ?? 0) + 1 };
   const leader = inputs.leader;
   const frame = leader && !inputs.disconnected.includes(leader) && state.players.some(p => p.id === leader) ? inputs.frames.get(leader) : undefined;
   const x = frame?.axes[0] ?? 0, y = frame?.axes[1] ?? 0;
@@ -34,7 +35,7 @@ function selectionStep(state: TabaoState, inputs: StepInputs): TabaoState {
     const round = createRound({ levelId: level.id }).init(selection.seed, state.players.filter(p => !p.bot), {}, {
       firstInRoom: selection.firstInRoom, teams: false, data: {}, saved: state.progress ?? null,
     });
-    return { ...round, selection: next, pickRevision: (state.pickRevision ?? 0) + 1 };
+    return { ...round, selection: next, pickSteps: state.pickSteps ?? 1, pickRevision: (state.pickRevision ?? 0) + 1 };
   }
   return selection.index === index && selection.direction === direction && selection.leader === leader ? state : { ...state, selection: next };
 }
@@ -44,18 +45,16 @@ export function selectionLayout(state: TabaoState): ControllerLayout {
     { kind: 'stick', id: 'move-level', audience: 'leader' },
     { kind: 'button', id: 'choose-level', button: 'face-right', label: 'Choose', audience: 'leader' },
     { kind: 'button', id: 'back-level', button: 'face-bottom', label: 'Back', audience: 'leader' },
-    { kind: 'text', id: 'choose-title', text: 'You choose the level', tone: 'title', audience: 'leader' },
-    { kind: 'text', id: 'choose-note', text: 'Watch the TV.', tone: 'note', audience: 'leader' },
-    { kind: 'text', id: 'choose-current', text: `${String((state.selection?.index ?? 0) + 1)}. ${LEVELS[state.selection?.index ?? 0]?.name ?? ''}`, audience: 'leader' },
+    { kind: 'text', id: 'choose-title', text: `You choose the level\nWatch the TV.\n${String((state.selection?.index ?? 0) + 1)}. ${LEVELS[state.selection?.index ?? 0]?.name ?? ''}`, audience: 'leader' },
     { kind: 'text', id: 'choose-wait', text: `${leader?.name ?? 'The leader'} is choosing the level`, audience: 'not-leader' },
   ] };
 }
 /** Host registry opts in; explicit dev rounds keep their existing initialisation. */
-export function createLevelSelect(): GameModule<TabaoState> {
+export function createLevelSelect(highlightedLevel?: string): GameModule<TabaoState> {
   return { ...tabaoRush,
     init(seed, players, settings, context) {
       const state = tabaoRush.init(seed, players, settings, context);
-      return { ...state, phase: 'level-select', selection: { index: 0, direction: 0, leader: players[0]?.id ?? null, seed, firstInRoom: context.firstInRoom ?? false } };
+      return { ...state, phase: 'level-select', selection: { index: Math.max(0, LEVELS.findIndex(level => level.id === highlightedLevel)), direction: 0, leader: players[0]?.id ?? null, seed, firstInRoom: context.firstInRoom ?? false } };
     },
     step(state, inputs, dt) { return state.phase === 'level-select' || state.phase === 'level-back' ? selectionStep(state, inputs) : tabaoRush.step(state, inputs, dt); },
     controllerLayout(state, id) { return state.phase === 'level-select' || state.phase === 'level-back' ? selectionLayout(state) : tabaoRush.controllerLayout(state, id); },

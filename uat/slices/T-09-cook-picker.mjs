@@ -1,3 +1,4 @@
+import { chooseLevel } from './T-17-one-level.mjs';
 import assert from 'node:assert/strict';
 /** @param {import('../../tools/uat/harness.ts').Harness} h */
 export default async function cookPicker(h) {
@@ -18,6 +19,7 @@ export default async function cookPicker(h) {
   await h.host.locator('[data-game="tabao-rush"][data-focused="true"]').waitFor();
   await leader.getByRole('button',{name:'Select',exact:true}).click();
   await leader.getByRole('button',{name:'Start',exact:true}).click();
+    await chooseLevel(h,leader);
   await h.host.getByRole('region',{name:'Cook picker'}).waitFor();
   await leader.locator('.ka-controller-shell[data-theme="tabao-rush"]').waitFor();
   for(const size of [{width:844,height:390},{width:667,height:375},{width:932,height:430}]) {
@@ -128,6 +130,7 @@ export default async function cookPicker(h) {
   await h.host.locator('[data-game="tabao-rush"][data-focused="true"]').waitFor();
   await phone.getByRole('button',{name:'Select',exact:true}).click();
   await phone.getByRole('button',{name:'Start',exact:true}).click();
+    await chooseLevel(h,phone);
   await h.host.getByRole('region',{name:'Cook picker'}).waitFor();
   // The picker is drawn behind Starting while the round prepares; keys count once play has begun.
   await h.host.locator('.mounted-game-preparation').waitFor({ state: 'detached' });

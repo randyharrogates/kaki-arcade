@@ -1,3 +1,4 @@
+import { chooseLevel } from './T-17-one-level.mjs';
 // PLAT-022, PLAT-023, PLAT-030, PLAT-031, PLAT-033, NN-1, NN-2.
 import assert from 'node:assert/strict';
 /** @param {import('../../tools/uat/harness.ts').Harness} h */
@@ -294,6 +295,7 @@ export default async function startGame(h) {
           await h.host.locator('.pp-table[data-phase="memorise"]').waitFor();
           for (const name of names) await h.host.locator('.pp-players').getByText(name, { exact: true }).waitFor();
         } else {
+          await chooseLevel(h,leader);
           await h.host.getByRole('heading', { name: 'Pick your cook on your phone', exact: true }).waitFor();
         }
         for (const [index, phone] of phones.entries()) {

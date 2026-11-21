@@ -4,7 +4,7 @@ import { makePlayers } from '@kaki/platform/kit';
 import { deepFreeze } from '@kaki/sim-core';
 import { createLevelSelect, levelBackRequested, moveHighlight } from './level-select';
 import { LEVELS } from './levels/catalogue';
-import { emptyProgress, saveProgress } from './level-progress';
+import { emptyProgress, readProgress, saveProgress } from './level-progress';
 import { startRound } from './rules/tutorial';
 import type { TabaoState } from './rules/state';
 import { readFileSync, existsSync } from 'node:fs';
@@ -71,6 +71,15 @@ it('TR-054 thumbnails are packed in the manifest for all eight levels at both de
     expect(preview?.full).toMatchObject({ width: 416, height: 234, gpuBytes: 416*234*4 });
     expect(preview?.half).toMatchObject({ width: 208, height: 117 });
     for (const detail of ['full','half'] as const) expect(existsSync(new URL(`../../../assets/dist/${preview?.[detail].file ?? ''}`, import.meta.url))).toBe(true);
-    expect(manifest.rounds['tabao-rush']?.atlases).toContain(preview?.id);
+    expect(manifest.rounds['level-select']?.atlases).toContain(preview?.id);
   }
+});
+
+it('DATA-002 catalogue changes preserve known stars and initialise new levels', () => {
+  const id = LEVELS[0]?.id ?? '';
+  const progress = readProgress({ [id]: 3, removed: 99 });
+  expect(progress[id]).toBe(3);
+  expect(progress.removed).toBeUndefined();
+  expect(Object.keys(progress)).toHaveLength(LEVELS.length);
+  expect(progress[LEVELS[1]?.id ?? '']).toBe(0);
 });

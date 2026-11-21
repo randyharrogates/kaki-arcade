@@ -10,7 +10,7 @@ import { INPUT_STALE_STEPS, SEQ_MODULO } from '@kaki/protocol';
 import type { ComponentType } from 'preact';
 
 // The registry erases the individual module's state/settings types at this boundary only.
-export type AppSessionEvent = SessionEvent & { returnToSetup?: boolean };
+export type AppSessionEvent = SessionEvent & { returnToSetup?: boolean; roundStarted?: boolean };
 export type LoadedGame = GameModule<unknown, object>;
 export interface ScreenProps extends ContentBoundsProps { localLeader?: boolean; view: never; width: number; height: number; detail?: 'full' | 'half'; sound?: Sound | undefined; soundHistory?: { previous: unknown } | undefined }
 export interface MountedHostScreen extends GamePresentation<HTMLElement, unknown> {
@@ -54,12 +54,12 @@ export function createSessionAdapter(o: AdapterOptions) {
     if (!loaded) { loaded = o.load(id).catch((error: unknown) => { pending.delete(id); throw error; }); pending.set(id, loaded); }
     return loaded;
   }
-  function stop(): void {
+  function stop(preserveDisplay = false): void {
     detailAbort?.abort(); detailAbort = undefined;
     cancelReady?.(); cancelReady = undefined;
     o.counts?.stop();
     revealResults = undefined; generation++; stopFrames?.(); stopFrames = undefined; stopTransport?.(); stopTransport = undefined;
-    activeGame = undefined; runner = undefined; for (let seat = 1; seat <= 8; seat++) buffer.remove(`seat-${String(seat)}`); o.display(null);
+    activeGame = undefined; runner = undefined; for (let seat = 1; seat <= 8; seat++) buffer.remove(`seat-${String(seat)}`); if (!preserveDisplay) o.display(null);
   }
   const adapter = {
     buffer, prefetch,
@@ -80,7 +80,7 @@ export function createSessionAdapter(o: AdapterOptions) {
     },
     allowsRunningJoin(teams: boolean): boolean { return !!activeGame?.meta.midGameJoin && (!teams || !!activeGame.joinTeam); },
     async start(gameId: string, room: RoomState, settings?: object, { firstInRoom = false, assignTeam, round }: SessionStartOptions = {}): Promise<void> {
-      stop(); resultsEnded = false; latestRoom = room; const current = generation;
+      stop(Boolean(round)); resultsEnded = false; latestRoom = room; const current = generation;
       const controller = new AbortController(); detailAbort = controller;
       const base = await prefetch(gameId);
       const loaded = round ? { ...base, game: round, ...(base.Screen && 'mount' in base.Screen ? { Screen: { ...base.Screen } } : {}) } : base;
@@ -147,7 +147,7 @@ export function createSessionAdapter(o: AdapterOptions) {
         publicView(view) {
           const selected = sessionRegistrations[gameId]?.roundAfterSelection?.(view);
           if (selected) queueMicrotask(() => {
-            if (current === generation && latestRoom) void adapter.start(gameId, latestRoom, prepared.settings, { firstInRoom, ...(assignTeam ? { assignTeam } : {}), round: selected }).catch((error: unknown) => { if (error instanceof Error && error.message === 'Cancelled') return; if (generation <= current + 2) o.event({ type: 'error', seed, step: 0, operation: 'prepare-selected-round' }); });
+            if (current === generation && latestRoom) { pending.delete(gameId); void adapter.start(gameId, latestRoom, prepared.settings, { firstInRoom, ...(assignTeam ? { assignTeam } : {}), round: selected }).catch((error: unknown) => { if (error instanceof Error && error.message === 'Cancelled') return; if (generation <= current + 2) o.event({ type: 'error', seed, step: 0, operation: 'prepare-selected-round' }); }); }
           });
           const back = sessionRegistrations[gameId]?.backToSetup;
           if (back?.(view)) queueMicrotask(() => {
@@ -203,6 +203,8 @@ export function createSessionAdapter(o: AdapterOptions) {
         delete display.ready;
       }
       activeGame = loaded.game; runner = next; o.display(display);
+      const registration = sessionRegistrations[gameId];
+      if (registration?.roundAfterSelection && !registration.selecting?.(display.view)) o.event({ type: 'waiting', message: null, countdown: null, roundStarted: true });
       if (!next.ended) {
         o.counts?.begin();
         try { stopFrames = o.frames.subscribe(ms => { if (current === generation) { o.counts?.frame(ms); next.advance(ms); } }); }

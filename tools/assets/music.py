@@ -92,11 +92,11 @@ def attach_music(manifest, music):
         manifest['rounds']['rabakz'] = dict(sets=[], atlases=[], files=[], music=[TRACKS[0]],
             totals={d: dict(bytes=amount, gpuBytes=0) for d in ('full', 'half')})
 
-    # TR-054: this existing post-pack stage has the complete level manifest.
-    # Keep pipeline.py byte-identical: it is a declared level-render input.
+    # Compatibility bridge: pipeline.py is a fingerprinted render input. Keep
+    # orchestration in the named post-pack stage until render jobs are migrated.
     if isinstance(music, PackedMusic):
-        from level_select import attach_level_select
-        attach_level_select(manifest, music.output)
+        from post_pack import run_post_pack
+        run_post_pack(manifest, music.output)
 
 
 def check_music(manifest, output):

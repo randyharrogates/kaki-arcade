@@ -1,19 +1,24 @@
 """TR-054: option A thumbnails, derived only from already packed level bakes."""
 import copy
+import json
+import subprocess
+from pathlib import Path
 from PIL import Image, ImageOps
 
 
 def attach_level_select(manifest, output):
     # Imported lazily to keep the pipeline's pack/check helpers authoritative.
     from pipeline import emit, total, file_gpu_bytes, music_bytes
-    if not manifest.get('levelBackgrounds') or 'kopitiam-first-shift' not in manifest['levelBackgrounds']:
-        return  # Small synthetic pipeline fixtures have no co-op catalogue.
-    # The manifest already identifies every packed authored co-op kitchen.
-    # The full test kitchen is deliberately not part of the selectable catalogue.
-    levels = [dict(id=ident) for ident in manifest['levelBackgrounds']
-              if ident != 'zi-char-test-kitchen']
-    if len(levels) != 8:
-        return  # Partial pack fixtures do not contain the complete selectable set.
+    if not manifest.get('levelBackgrounds'):
+        return  # Synthetic pack fixtures do not contain authored kitchens.
+    catalogue = json.loads(subprocess.check_output(
+        ['node', str(Path(__file__).with_name('catalogue_ids.mjs'))], text=True))
+    if not set(catalogue['authored']).intersection(manifest['levelBackgrounds']):
+        return  # Synthetic backgrounds are not the authored catalogue.
+    missing = set(catalogue['selectable']) - manifest['levelBackgrounds'].keys()
+    if missing:
+        raise ValueError(f'Incomplete level catalogue: {sorted(missing)}')
+    levels = [dict(id=ident) for ident in catalogue['selectable']]
     preview_set = 'tabao-rush-level-previews'
     manifest['atlases'] = [a for a in manifest['atlases'] if a['set'] != preview_set]
     previews = []
@@ -32,14 +37,8 @@ def attach_level_select(manifest, output):
     manifest['atlases'].extend(previews)
     manifest['sets'][preview_set] = dict(anchors=[], layers=['default'], metadata=[], encoding='lossy', quality=80,
         atlases=[a['id'] for a in previews], animations=[], totals={d: total(previews, d) for d in ('full', 'half')})
-    # Only previews are resident for selection. Each co-op round accounts for
-    # those previews plus its own kitchen; the app prepares that round before play.
-    for level in levels:
-        group = manifest['rounds'][level['id']]
-        if preview_set not in group['sets']:
-            group['sets'].append(preview_set)
-    manifest['rounds'].pop('level-select', None)
-    manifest['rounds']['tabao-rush'] = dict(sets=[preview_set], files=[],
+    # A selector is a separate resident round; gameplay never owns preview textures.
+    manifest['rounds']['level-select'] = dict(sets=[preview_set], files=[],
         music=copy.deepcopy(manifest['rounds'][levels[0]['id']].get('music', [])))
     for group in manifest['rounds'].values():
         group['atlases'] = [a for member in group['sets'] for a in manifest['sets'][member]['atlases']]

@@ -43,14 +43,19 @@ class LevelSelectTests(unittest.TestCase):
                     with Image.open(output / entry['file']) as image:
                         self.assertEqual(image.size, size)
                     self.assertEqual(entry['gpuBytes'], size[0] * size[1] * 4)
-                self.assertIn(atlas['id'], manifest['rounds']['tabao-rush']['atlases'])
+                self.assertIn(atlas['id'], manifest['rounds']['level-select']['atlases'])
             for ident in manifest['levelBackgrounds']:
-                self.assertIn('tabao-rush-level-previews', manifest['rounds'][ident]['sets'])
-            self.assertEqual(manifest['rounds']['tabao-rush']['totals']['full']['gpuBytes'], 8*416*234*4)
+                self.assertNotIn('tabao-rush-level-previews', manifest['rounds'][ident]['sets'])
+            self.assertEqual(manifest['rounds']['level-select']['totals']['full']['gpuBytes'], 8*416*234*4)
             before = copy.deepcopy(manifest)
             from level_select import attach_level_select
             attach_level_select(manifest, output)
             self.assertEqual(manifest, before)
+
+    def test_incomplete_catalogue_fails(self):
+        from level_select import attach_level_select
+        with self.assertRaisesRegex(ValueError, 'Incomplete level catalogue'):
+            attach_level_select(dict(levelBackgrounds={'kopitiam-first-shift': {}}), Path('/tmp'))
 
 
 if __name__ == '__main__':

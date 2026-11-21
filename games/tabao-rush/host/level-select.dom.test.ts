@@ -1,22 +1,24 @@
 // Batch UAT only: deliberately not run in the T-13 Codex round (D-344 brief).
 import { createRequire } from 'node:module';
 import { readFile } from 'node:fs/promises';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { chromium } from 'playwright';
-import { build } from 'vite';
 import { expect, it } from 'vitest';
 
 it('TR-054 option A keeps eight cards inside 1920 × 1080 and removes focus motion when reduced', async () => {
+  const requireWeb = createRequire(new URL('../../../apps/web/package.json', import.meta.url));
+  interface BuildOutput { output: { type: string; code: string }[] }
+  const { build } = await import(pathToFileURL(requireWeb.resolve('vite')).href) as { build: (config: unknown) => Promise<BuildOutput | BuildOutput[] | { close: () => void }> };
   const path = (value: string) => fileURLToPath(new URL(value, import.meta.url));
   const entry = path('./level-select.fixture.ts');
   const bundle = await build({ configFile: false,
     resolve: { alias: [{ find: /^preact$/, replacement: createRequire(import.meta.url).resolve('preact') }] },
     build: { write: false, target: 'esnext', lib: { entry, formats: ['es'] } },
-    plugins: [{ name: 'level-select-test', resolveId: id => id === entry ? id : undefined, load: id => id === entry ? `
+    plugins: [{ name: 'level-select-test', resolveId: (id: string) => id === entry ? id : undefined, load: (id: string) => id === entry ? `
       import {h,render} from 'preact';
       import {LayoutEngine} from '${path('../../../packages/controller-kit/src/layout-renderer.ts')}';
-      import {createLevelSelectScreen} from '${path('../../../games/tabao-rush/host/level-select.ts')}';
-      import {createLevelSelect} from '${path('../../../games/tabao-rush/src/level-select.ts')}';
+      import {createLevelSelectScreen} from '${path('./level-select.ts')}';
+      import {createLevelSelect} from '${path('../src/level-select.ts')}';
       const game=createLevelSelect();
       const state=game.init(808,[{id:'p1',seat:1,name:'Mei',colour:'seat-1'}],{}, {data:{},saved:null,teams:false});
       const screen=createLevelSelectScreen(document.body,new Map());
@@ -53,7 +55,7 @@ it('TR-054 option A keeps eight cards inside 1920 × 1080 and removes focus moti
       await page.waitForFunction(() => Reflect.has(window, 'renderPhone'));
       await page.evaluate(isLeader => { (Reflect.get(window, 'renderPhone') as (value: boolean) => void)(isLeader); }, leader);
       expect(await page.locator('.ka-layout-engine').getAttribute('data-fits')).toBe('true');
-      expect(await page.getByText(leader ? 'You choose the level' : 'Mei is choosing the level', { exact: true }).count()).toBe(1);
+      expect(await page.getByText(leader ? /You choose the level/ : 'Mei is choosing the level', { exact: true }).count()).toBe(1);
       expect(await page.getByRole('button', { name: 'Choose', exact: true }).count()).toBe(leader ? 1 : 0);
       await page.close();
     }
