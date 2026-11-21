@@ -61,6 +61,7 @@ export function createPeer(options: PeerOptions) {
   let lastRtt: number | null = null;
   let linkTimer: unknown;
   let scheduled = false;
+  let disconnectTimer: unknown;
   let layoutRev: number | null = null;
   let viewRev: number | null = null;
 
@@ -172,6 +173,7 @@ export function createPeer(options: PeerOptions) {
     for (const timer of timers) options.clock.cancel(timer); timers.clear();
     sender?.stop();
     pendingPings.clear(); candidates.length = 0;
+    options.clock.cancel(disconnectTimer);
     pc.onicecandidate = null; pc.onconnectionstatechange = null; pc.ondatachannel = null;
     for (const channel of [input, control]) if (channel) {
       channel.onerror = null; channel.onopen = null; channel.onclose = null; channel.onmessage = null; channel.close();
@@ -186,6 +188,11 @@ export function createPeer(options: PeerOptions) {
   pc.onconnectionstatechange = () => {
     if (closed) return;
     void meter.inspect(pc);
+    options.clock.cancel(disconnectTimer);
+    if (pc.connectionState === 'disconnected') {
+      disconnectTimer = options.clock.schedule(() => { if (!closed && pc.connectionState === 'disconnected') close(); }, 3000);
+      return;
+    }
     if (pc.connectionState === 'failed' && options.role === 'phone' && !controlOpened) options.onError(connectionError('negotiation-failed', options.ice));
     options.onState(pc.connectionState, options.connectionId);
     if (pc.connectionState === 'failed') close();
@@ -244,15 +251,16 @@ export function createPeer(options: PeerOptions) {
         else throw new Error('Too many pending candidates');
       });
     },
-    sendHost(message: HostMessage): boolean {
+    /** Adapters may send views outside the private-view revision space without advancing its fence. */
+    sendHost(message: HostMessage, revisioned = true): boolean {
       if (options.role !== 'host' || closed || control?.readyState !== 'open' || control.bufferedAmount > 16384) return false;
       const checked = validateHostMessage(message);
       if (!checked.ok) return false;
       if (message.t === 'layout' && message.rev === layoutRev) return false;
-      if (message.t === 'view' && message.rev === viewRev) return false;
+      if (message.t === 'view' && revisioned && message.rev === viewRev) return false;
       control.send(encodeHostMessage(checked.value));
       if (message.t === 'layout') layoutRev = message.rev;
-      if (message.t === 'view') viewRev = message.rev;
+      if (message.t === 'view' && revisioned) viewRev = message.rev;
       return true;
     },
     sendPhone(message: PhoneMessage): boolean {

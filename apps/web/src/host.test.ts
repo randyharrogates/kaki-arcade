@@ -1,11 +1,13 @@
+import { CLOSED_ROOM_REASON } from './team-setup';
 import { describe, expect, it, vi } from 'vitest';
 import { HOST_STORAGE_KEY } from '@kaki/platform';
+import type { HostMessage } from '@kaki/protocol';
 import type { HostCredentials } from '@kaki/platform';
 import { PROTOCOL_VERSION as v } from '@kaki/protocol';
 import { createHost } from './host';
 import type { DialCallbacks, HostDependencies } from './host';
 import { lobbyView } from './view-model';
-import type { LobbyView } from './view-model';
+import type { LobbyView, LobbyInput } from './view-model';
 
 function fixture() {
   let now = 100;
@@ -41,6 +43,23 @@ function fixture() {
   };
 }
 describe('host wiring (PLAT-001, PLAT-004, PLAT-009, PLAT-010)', () => {
+  it('PLAT-009 flushes on disposal and never rewrites a subsequently cleared record', async () => {
+    const f = fixture(); const host = f.make(); await host.start();
+    f.callbacks.peer('a', f.peer()); f.callbacks.control('a', { v, t: 'hello', name: 'Mei Ling' });
+    // Clearing before passive route cleanup races its intentional final flush.
+    f.values.delete(HOST_STORAGE_KEY);
+    host.stop();
+    expect(f.values.get(HOST_STORAGE_KEY)).toContain('Mei Ling');
+    expect(f.stop).toHaveBeenCalled();
+    f.values.delete(HOST_STORAGE_KEY);
+    f.lifecycle('pagehide'); f.lifecycle('hidden'); f.lifecycle('pageshow');
+    f.advance(120001);
+    await host.start();
+    expect(f.values.has(HOST_STORAGE_KEY)).toBe(false);
+    const next = f.make(); await next.start();
+    expect(f.dial.mock.calls.at(-1)?.[0]).toBeUndefined();
+    next.stop();
+  });
   it('creates a room, authenticates joins, measures quality and expires held seats', async () => {
     const f = fixture(); const host = f.make(); await host.start();
     expect(f.views.at(-1)?.codeGroups).toEqual(['H7KQ', '9MXR']);
@@ -227,4 +246,340 @@ it('does not publish quality for an unseated or held connection', async () => {
   expect(f.views.at(-1)?.seats[0]?.connection).toBe('Good');
   f.callbacks.dropped('a'); count = f.views.length;
   f.callbacks.quality('a', report); expect(f.views).toHaveLength(count); host.stop();
+});
+
+it('C-16 start rejection uses picker failure, results and picker retain the room players (PLAT-022)', async () => {
+  const f = fixture(); f.deps.session = { start: vi.fn().mockRejectedValue(new Error('offline')), stop: vi.fn() };
+  const host = f.make(); await host.start(); f.callbacks.peer('a', f.peer()); f.callbacks.control('a', { v: 1, t: 'hello', name: 'Fern' });
+  for (const input of ['open', 'select', 'start'] as const) { f.advance(200); host.leaderInput('a', input); }
+  await Promise.resolve(); await Promise.resolve();
+  expect(host.picker.screen).toBe('start'); expect(host.picker.error).toContain('Could not load');
+  const players = host.room.players;
+  host.sessionEvent({ type: 'results', results: { mode: 'players', players: [] } }); expect(host.room.phase).toBe('results');
+  host.sessionEvent({ type: 'picker' }); expect(host.picker.screen).toBe('picker'); expect(host.room.players).toEqual(players); expect(host.room.phase).toBe('lobby'); host.stop();
+});
+
+it('PLAT-022 only a current seated leader can return from results at the current picker revision', async () => {
+  const f = fixture(); const stop = vi.fn(); f.deps.session = { start: vi.fn().mockResolvedValue(undefined), stop };
+  const host = f.make(); await host.start();
+  for (const id of ['a', 'b']) { f.callbacks.peer(id, f.peer()); f.callbacks.control(id, { v, t: 'hello', name: id }); }
+  for (const input of ['open', 'select', 'start'] as const) { f.advance(200); host.leaderInput('a', input); }
+  await Promise.resolve(); const players = host.room.players;
+  host.sessionEvent({ type: 'results', results: { mode: 'players', players: [] } });
+  host.leaderInput('b', 'open'); host.leaderInput('stranger', 'open'); host.leaderInput('a', 'open', host.picker.revision - 1);
+  expect(host.room.phase).toBe('results');
+  host.leaderInput('a', 'open'); expect(host.room.phase).toBe('lobby'); expect(host.picker.screen).toBe('picker');
+  expect(host.room.players).toEqual(players); expect(stop).toHaveBeenCalled(); host.stop();
+});
+it('retiring a pending start clears starting and ignores its late completion', async () => {
+  const f = fixture(); let finish: () => void = () => undefined;
+  f.deps.session = { start: () => new Promise<void>(resolve => { finish = resolve; }), stop: vi.fn() };
+  const host = f.make(); await host.start(); f.callbacks.peer('a', f.peer()); f.callbacks.control('a', { v, t: 'hello', name: 'Fern' });
+  for (const input of ['open', 'select', 'start'] as const) { f.advance(200); host.leaderInput('a', input); }
+  expect(host.picker.screen).toBe('starting'); f.callbacks.state('expired');
+  expect(host.picker.screen).toBe('start'); finish(); await Promise.resolve(); expect(host.room.phase).toBe('lobby'); host.stop();
+});
+
+it.each(['previous', 'next', 'select', 'back'] as const)('PLAT-022 results input %s cannot return to picker', async input => {
+  const f = fixture(); f.deps.session = { start: vi.fn().mockResolvedValue(undefined), stop: vi.fn() };
+  const host = f.make(); await host.start(); f.callbacks.peer('a', f.peer()); f.callbacks.control('a', { v, t: 'hello', name: 'Fern' });
+  for (const action of ['open', 'select', 'start'] as const) { f.advance(200); host.leaderInput('a', action); }
+  await Promise.resolve(); host.sessionEvent({ type: 'results', results: { mode: 'players', players: [] } });
+  host.leaderInput('a', input); expect(host.room.phase).toBe('results'); expect(host.picker.screen).not.toBe('picker'); host.stop();
+});
+it('PLAT-022 play again starts the same game with the same room players', async () => {
+  const f = fixture(); const start = vi.fn().mockResolvedValue(undefined); f.deps.session = { start, stop: vi.fn() };
+  const host = f.make(); await host.start(); f.callbacks.peer('a', f.peer()); f.callbacks.control('a', { v, t: 'hello', name: 'Fern' });
+  for (const action of ['open', 'select', 'start'] as const) { f.advance(200); host.leaderInput('a', action); }
+  await Promise.resolve(); const players = host.room.players;
+  host.sessionEvent({ type: 'results', results: { mode: 'players', players: [] } }); host.leaderInput('a', 'start');
+  await Promise.resolve(); expect(start).toHaveBeenCalledTimes(2);
+  expect(start.mock.calls[1]?.[0]).toBe(start.mock.calls[0]?.[0]); expect(host.room.players).toEqual(players); expect(host.room.phase).toBe('playing'); host.stop();
+});
+it('PLAT-022 leaving starting when the last seat leaves cancels the pending session', async () => {
+  const f = fixture(); let finish: () => void = () => undefined; const stop = vi.fn();
+  f.deps.session = { start: () => new Promise<void>(resolve => { finish = resolve; }), stop };
+  const host = f.make(); await host.start(); f.callbacks.peer('a', f.peer()); f.callbacks.control('a', { v, t: 'hello', name: 'Fern' });
+  for (const action of ['open', 'select', 'start'] as const) { f.advance(200); host.leaderInput('a', action); }
+  stop.mockClear(); f.callbacks.dropped('a'); f.advance(120001); expect(host.picker.screen).toBe('lobby'); expect(stop).toHaveBeenCalled();
+  finish(); await Promise.resolve(); expect(host.room.phase).toBe('lobby'); host.stop();
+});
+
+it('PLAT-024 stale results back action cannot interrupt a new start', async () => {
+  const f = fixture(); const stop = vi.fn();
+  f.deps.session = { start: () => new Promise(() => undefined), stop };
+  const host = f.make(); await host.start(); f.callbacks.peer('a', f.peer()); f.callbacks.control('a', { v, t: 'hello', name: 'Fern' });
+  for (const action of ['open', 'select', 'start'] as const) { f.advance(200); host.leaderInput('a', action); }
+  stop.mockClear(); host.returnToPicker(); expect(stop).not.toHaveBeenCalled(); expect(host.picker.screen).toBe('starting'); host.stop();
+});
+
+it('D-099 preserves linked players and session, refuses new peers and offers a new room after quit', async () => {
+  const f = fixture(); const stop = vi.fn(); const command = vi.fn();
+  f.deps.session = { start: vi.fn().mockResolvedValue(undefined), stop, command };
+  const host = f.make(); await host.start(); const peer = f.peer();
+  f.callbacks.peer('a', peer); f.callbacks.control('a', { v, t: 'hello', name: 'Fern' });
+  host.roomInput({ type: 'phase', phase: 'playing', allowRunningJoin: false });
+  stop.mockClear(); f.callbacks.state('expired');
+  expect(stop).not.toHaveBeenCalled(); expect(peer.close).not.toHaveBeenCalled();
+  expect(host.room.phase).toBe('playing'); expect(host.room.players).toHaveLength(1);
+  expect(f.views.at(-1)?.codeGroups).toEqual([]); expect(f.views.at(-1)?.newRoom).toBe(false);
+  const stranger = f.peer(); f.callbacks.peer('new', stranger); expect(stranger.close).toHaveBeenCalledOnce();
+  f.callbacks.state('ready'); expect(f.views.at(-1)?.pairing).toBe('closed-room');
+  host.keyboard('pause'); expect(command).toHaveBeenCalledWith('pause', 'seat-1');
+  host.sessionEvent({ type: 'picker', returnToSetup: true });
+  expect(host.picker.screen).toBe('lobby'); expect(f.views.at(-1)?.newRoom).toBe(true);
+  expect(peer.sendHost).toHaveBeenCalledWith(expect.objectContaining({ t: 'picker-state', screen: 'lobby', reason: CLOSED_ROOM_REASON }));
+  f.callbacks.control('new', { v, t: 'hello', name: 'Stranger' }); expect(host.room.players).toHaveLength(1);
+  host.stop();
+});
+it('PLAT-023 phone pause is authenticated, and only the connected leader resumes', async () => {
+  const f = fixture(); const command = vi.fn(); const control = vi.fn(); f.deps.session = { start: vi.fn().mockResolvedValue(undefined), command, control };
+  const host = f.make(); await host.start();
+  for (const id of ['a', 'b']) { f.callbacks.peer(id, f.peer()); f.callbacks.control(id, { v, t: 'hello', name: id }); }
+  control.mockClear();
+  const action = (id: string, control: string) => { f.callbacks.control(id, { v, t: 'action', rev: 0, viewRev: 0, data: { control } }); };
+  host.roomInput({ type: 'phase', phase: 'playing', allowRunningJoin: false });
+  action('stranger', 'console-pause'); expect(command).not.toHaveBeenCalled();
+  action('b', 'console-pause'); expect(command).toHaveBeenLastCalledWith('pause', 'seat-2');
+  host.sessionEvent({ type: 'paused', paused: true }); command.mockClear();
+  action('b', 'console-resume'); expect(command).not.toHaveBeenCalled();
+  action('a', 'console-resume'); expect(command).toHaveBeenCalledWith('resume', 'seat-1');
+  command.mockClear(); action('b', 'console-quit'); expect(command).not.toHaveBeenCalled();
+  action('a', 'console-quit'); expect(command).toHaveBeenCalledWith('quit', 'seat-1');
+  expect(control).not.toHaveBeenCalled(); host.stop();
+});
+it('PLAT-009 checkpoints completed scores once and restores them after an interrupted round', async () => {
+  const f = fixture(); const host = f.make(); await host.start();
+  f.callbacks.peer('a', f.peer()); f.callbacks.control('a', { v, t: 'hello', name: 'Fern' });
+  host.roomInput({ type: 'phase', phase: 'playing', allowRunningJoin: false });
+  const results = { mode: 'coop' as const, score: 16, players: [{ id: 'seat-1', score: 16, place: 1, joinedMidGame: false }] };
+  host.sessionEvent({ type: 'results', results }); host.sessionEvent({ type: 'results', results });
+  const firstGame = host.picker.focus;
+  host.returnToPicker(); f.advance(1000); host.leaderInput('a', 'next');
+  const secondGame = host.picker.focus;
+  expect(secondGame).not.toBe(firstGame);
+  host.roomInput({ type: 'phase', phase: 'playing', allowRunningJoin: false });
+  host.sessionEvent({ type: 'results', results: { ...results, players: [{ id: 'seat-1', score: 7, place: 1, joinedMidGame: false }] } });
+  host.returnToPicker();
+  // Another completed round of the second game accumulates only there.
+  host.roomInput({ type: 'phase', phase: 'playing', allowRunningJoin: false });
+  host.sessionEvent({ type: 'results', results });
+  host.returnToPicker(); host.roomInput({ type: 'phase', phase: 'playing', allowRunningJoin: false });
+  f.lifecycle('pagehide');
+  const beforeReload = JSON.parse(f.values.get(HOST_STORAGE_KEY) ?? '{}') as { scores: unknown };
+  expect(beforeReload.scores).toEqual({ 'seat-1': { [firstGame]: 16, [secondGame]: 23 } });
+  host.stop();
+  const restored = f.make(); await restored.start(); f.lifecycle('hidden');
+  const saved = JSON.parse(f.values.get(HOST_STORAGE_KEY) ?? '{}') as { scores: unknown; results: unknown };
+  expect(saved.scores).toEqual(beforeReload.scores); expect(saved.results).toEqual([results]);
+  expect(restored.room.phase).toBe('lobby'); restored.stop();
+});
+
+it.each(['left', 'expired'])('PLAT-009 clears completed scores when a seat is %s', async reason => {
+  const f = fixture(); const host = f.make(); await host.start();
+  f.callbacks.peer('a', f.peer()); f.callbacks.control('a', { v, t: 'hello', name: 'Fern' });
+  host.roomInput({ type: 'phase', phase: 'playing', allowRunningJoin: false });
+  host.sessionEvent({ type: 'results', results: { mode: 'coop', score: 16, players: [{ id: 'seat-1', score: 16, place: 1, joinedMidGame: false }] } });
+  host.returnToPicker(); f.advance(1000); host.leaderInput('a', 'next');
+  host.roomInput({ type: 'phase', phase: 'playing', allowRunningJoin: false });
+  host.sessionEvent({ type: 'results', results: { mode: 'players', players: [{ id: 'seat-1', score: 7, place: 1, joinedMidGame: false }] } });
+  f.lifecycle('pagehide');
+  expect(Object.keys((JSON.parse(f.values.get(HOST_STORAGE_KEY) ?? '{}') as { scores: Record<string, object> }).scores['seat-1'] ?? {})).toHaveLength(2);
+  host.returnToPicker();
+  if (reason === 'left') f.callbacks.control('a', { v, t: 'leave' });
+  else { f.callbacks.dropped('a'); f.advance(120001); }
+  f.callbacks.peer('new', f.peer()); f.callbacks.control('new', { v, t: 'hello', name: 'New player' });
+  f.lifecycle('pagehide');
+  expect(JSON.parse(f.values.get(HOST_STORAGE_KEY) ?? '{}')).toMatchObject({ scores: {} });
+  host.stop();
+});
+
+it('PLAT-011 unauthorised removal bypasses session and team input', async () => {
+  const f = fixture(); const control = vi.fn();
+  f.deps.session = { start: vi.fn().mockResolvedValue(undefined), control };
+  const host = f.make(); await host.start();
+  for (const id of ['a', 'b']) { f.callbacks.peer(id, f.peer()); f.callbacks.control(id, { v, t: 'hello', name: id }); }
+  for (const action of ['open', 'next', 'next', 'select'] as const) { f.advance(200); host.leaderInput('a', action); }
+  host.teamInput('a', 'teams-toggle');
+  f.advance(200); host.leaderInput('a', 'start');
+  const setup = host.teamSetup;
+  expect(setup).not.toBeNull();
+  if (!setup) throw new Error('Missing team setup');
+  expect(setup).toMatchObject({ screen: 'teams', enabled: true, players: [{ seat: 1, team: 0 }, { seat: 2, team: 1 }] });
+  control.mockClear();
+  f.callbacks.control('b', { v, t: 'action', rev: 0, viewRev: setup.revision, data: { control: 'remove-player', seat: 1 } });
+  expect(control).not.toHaveBeenCalled();
+  expect(host.teamSetup).toMatchObject({ screen: setup.screen, enabled: setup.enabled, players: setup.players });
+  expect(host.room.players).toHaveLength(2); host.stop();
+});
+
+it('PLAT-011 room-players and every shell outbound message keep all three phones’ identities private', async () => {
+  const f = fixture(); const host = f.make(); await host.start();
+  const phones = [f.peer(), f.peer(), f.peer()];
+  const ids = ['a', 'b', 'c']; const browsers = ids.map(id => `browser-private-${id}-123456789`);
+  for (let i = 0; i < 3; i++) {
+    const id = ids[i], peer = phones[i]; if (!id || !peer) throw new Error('Missing phone');
+    f.callbacks.peer(id, peer); f.callbacks.control(id, { v, t: 'hello', name: `Phone ${String(i + 1)}`, browserId: browsers[i] });
+  }
+  const tokens = phones.map(peer => (peer.sendHost.mock.calls as unknown as [HostMessage][]).find(([m]) => m.t === 'seat')?.[0]).map(m => m?.t === 'seat' ? m.seatToken : '');
+  for (const [index, peer] of phones.entries()) for (const [message] of peer.sendHost.mock.calls as unknown as [HostMessage][]) {
+    const wire = JSON.stringify(message); expect(wire).not.toContain('browserId');
+    for (const browser of browsers) expect(wire).not.toContain(browser);
+    for (const [owner, token] of tokens.entries()) if (owner !== index || message.t !== 'seat') expect(wire).not.toContain(token);
+  }
+  expect(JSON.stringify(phones[0]?.sendHost.mock.calls)).toContain('room-players'); host.stop();
+});
+it('PLAT-035 waiting status never ends the match or returns the room to the lobby', async () => {
+  const f = fixture(); const stopSession = vi.fn(); const updateRoom = vi.fn(); f.deps.session = { start: () => Promise.resolve(undefined), stop: stopSession, updateRoom };
+  const host = f.make(); await host.start();
+  f.callbacks.peer('a', f.peer()); f.callbacks.control('a', { v, t: 'hello', name: 'Mei' });
+  host.sessionEvent({ type: 'paused', paused: true }); stopSession.mockClear();
+  host.sessionEvent({ type: 'waiting', message: 'Waiting for Randy to rejoin', countdown: 3 });
+  expect(stopSession).not.toHaveBeenCalled(); expect(updateRoom).toHaveBeenLastCalledWith(expect.objectContaining({ phase: 'paused' })); host.stop();
+});
+
+it('PLAT-034 publishes the exact claim notice for five seconds and never for same-browser return', async () => {
+  const f = fixture(); const inputs: Omit<LobbyInput, 'origin'>[] = [];
+  const host = createHost(f.deps, input => inputs.push(input)); await host.start();
+  f.callbacks.peer('original', f.peer());
+  f.callbacks.control('original', { v, t: 'hello', name: 'Mei', browserId: 'original-browser-123456' });
+  f.callbacks.dropped('original'); f.callbacks.peer('fresh', f.peer());
+  f.callbacks.control('fresh', { v, t: 'hello', name: 'New', browserId: 'fresh-browser-123456' });
+  f.callbacks.control('fresh', { v, t: 'action', rev: 0, viewRev: null, data: { control: 'rejoin-seat', seat: 1 } });
+  expect(inputs.at(-1)?.rejoinNotice).toEqual({ id: 1, text: 'Mei is back on a new phone' });
+  f.advance(4999); expect(inputs.at(-1)?.rejoinNotice?.id).toBe(1);
+  f.advance(1); expect(inputs.at(-1)?.rejoinNotice).toBeNull();
+  f.callbacks.peer('return', f.peer());
+  f.callbacks.control('return', { v, t: 'hello', name: 'Mei', browserId: 'original-browser-123456' });
+  expect(inputs.at(-1)?.rejoinNotice).toBeNull(); host.stop();
+});
+
+it('PLAT-036 / PP-034 rotates only completed starts, menu results and Play again use the real host hand-off', async () => {
+  const f = fixture(); const music = vi.fn(); f.deps.music = music;
+  let finish = () => { /* Replaced by session start. */ };
+  f.deps.session = { start: () => new Promise<void>(resolve => { finish = resolve; }), stop: vi.fn() };
+  const host = f.make(); await host.start();
+  f.callbacks.peer('a', f.peer()); f.callbacks.control('a', { v, t: 'hello', name: 'Fern' });
+  for (const action of ['open', 'next', 'select', 'start'] as const) { f.advance(200); host.leaderInput('a', action); }
+  expect(host.picker.focus).toBe('peek-poker');
+  expect(music).not.toHaveBeenCalledWith('music-b-arcade');
+  finish(); await Promise.resolve();
+  expect(music).toHaveBeenLastCalledWith('music-b-arcade');
+  host.sessionEvent({ type: 'paused', paused: true });
+  host.sessionEvent({ type: 'paused', paused: false });
+  expect(music).toHaveBeenLastCalledWith('music-b-arcade');
+  host.sessionEvent({ type: 'results', results: { mode: 'players', players: [] } });
+  expect(music).toHaveBeenLastCalledWith('music-a-kopitiam');
+  host.playAgain(); finish(); await Promise.resolve();
+  expect(music).toHaveBeenLastCalledWith('music-c-gamelan');
+  host.sessionEvent({ type: 'results', results: { mode: 'players', players: [] } });
+  host.returnToPicker(); expect(music).toHaveBeenLastCalledWith('music-a-kopitiam');
+  host.stop();
+  const saved = JSON.parse(f.values.get(HOST_STORAGE_KEY) ?? '{}') as { musicRotation?: Record<string, number> };
+  expect(saved.musicRotation?.['peek-poker']).toBe(0);
+});
+
+it('PLAT-036 a throwing music player cannot fail Start', async () => {
+  const f = fixture(); const warning = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+  f.deps.music = () => { throw new Error('music scheduling'); };
+  f.deps.session = { start: () => Promise.resolve(), stop: vi.fn() };
+  const host = f.make(); await host.start();
+  f.callbacks.peer('a', f.peer()); f.callbacks.control('a', { v, t: 'hello', name: 'Fern' });
+  for (const action of ['open', 'next', 'select', 'start'] as const) { f.advance(200); host.leaderInput('a', action); }
+  await Promise.resolve(); await Promise.resolve();
+  expect(host.room.phase).toBe('playing');
+  expect(warning).toHaveBeenCalledTimes(1);
+  host.stop(); warning.mockRestore();
+});
+
+it('PLAT-030 authenticates menu keys, forwards actor authority and rejects gameplay/stale menu presses', async () => {
+  const f = fixture(); const menu = vi.fn(); f.deps.menuInput = menu;
+  const host = f.make(); await host.start();
+  for (const id of ['a', 'b']) { f.callbacks.peer(id, f.peer()); f.callbacks.control(id, { v, t: 'hello', name: id }); }
+  const press = (id: string, key = 'Enter') => { f.callbacks.control(id, { v, t: 'action', rev: 0, viewRev: null, data: { control: 'console-menu', key } }); };
+  press('b'); expect(menu).not.toHaveBeenCalled();
+  host.roomInput({ type: 'phase', phase: 'paused', allowRunningJoin: false });
+  press('stranger'); press('b', 'KeyJ'); expect(menu).not.toHaveBeenCalled();
+  press('b', 'ArrowDown'); expect(menu).toHaveBeenLastCalledWith('ArrowDown', false);
+  press('a'); expect(menu).toHaveBeenLastCalledWith('Enter', true);
+  menu.mockClear(); host.roomInput({ type: 'phase', phase: 'playing', allowRunningJoin: false });
+  press('b'); expect(menu).not.toHaveBeenCalled(); host.stop();
+});
+
+it('PLAT-006 / PLAT-020 real phone dispatch preserves leader authority on picker, start, settings and results', async () => {
+  const f = fixture(); const menu = vi.fn(); f.deps.menuInput = menu;
+  const host = f.make(); await host.start();
+  for (const id of ['a', 'b']) { f.callbacks.peer(id, f.peer()); f.callbacks.control(id, { v, t: 'hello', name: id }); }
+  const check = () => {
+    for (const key of ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Enter', 'Escape']) {
+      menu.mockClear();
+      f.callbacks.control('b', { v, t: 'action', rev: 0, viewRev: null, data: { control: 'console-menu', key } });
+      expect(menu).not.toHaveBeenCalled();
+      f.callbacks.control('a', { v, t: 'action', rev: 0, viewRev: null, data: { control: 'console-menu', key } });
+      expect(menu).toHaveBeenCalledExactlyOnceWith(key, true);
+    }
+  };
+  host.settingsView({ kind: 'console-settings', screen: 'settings', selected: 0, detail: 'Auto', music: 50, effects: 50 });
+  check();
+  f.advance(200); host.leaderInput('a', 'open'); expect(host.picker.screen).toBe('picker'); check();
+  f.advance(200); host.leaderInput('a', 'select'); expect(host.picker.screen).toBe('start'); check();
+  host.roomInput({ type: 'phase', phase: 'results', allowRunningJoin: false }); check();
+  host.stop();
+});
+
+it('PLAT-025 stale settings cannot admit console-menu keys during team assignment', async () => {
+  const f = fixture(); const menu = vi.fn(); f.deps.menuInput = menu;
+  f.deps.session = { start: vi.fn().mockResolvedValue(undefined), control: vi.fn() };
+  const host = f.make(); await host.start();
+  for (const id of ['a', 'b']) { f.callbacks.peer(id, f.peer()); f.callbacks.control(id, { v, t: 'hello', name: id }); }
+  host.settingsView({ kind: 'console-settings', screen: 'settings', selected: 0, detail: 'Auto', music: 50, effects: 50 });
+  for (const action of ['open', 'next', 'next', 'select'] as const) { f.advance(200); host.leaderInput('a', action); }
+  host.teamInput('a', 'teams-toggle'); f.advance(200); host.leaderInput('a', 'start');
+  expect(host.teamSetup?.screen).toBe('teams');
+  host.settingsView({ kind: 'console-settings', screen: 'lobby', selected: 0, detail: 'Auto', music: 50, effects: 50 });
+  for (const key of ['Enter', 'Escape', 'ArrowLeft']) f.callbacks.control('a', { v, t: 'action', rev: 0, viewRev: null, data: { control: 'console-menu', key } });
+  expect(menu).not.toHaveBeenCalled(); host.stop();
+});
+
+it('PLAT-020 clears stale Settings before returning on a starting screen', async () => {
+  const f = fixture(); const menu = vi.fn(); f.deps.menuInput = menu;
+  f.deps.session = { start: () => new Promise<void>(() => undefined), stop: vi.fn() };
+  const host = f.make(); await host.start();
+  f.callbacks.peer('a', f.peer()); f.callbacks.control('a', { v, t: 'hello', name: 'Fern' });
+  host.settingsView({ kind: 'console-settings', screen: 'settings', selected: 0, detail: 'Auto', music: 50, effects: 50 });
+  for (const action of ['open', 'select', 'start'] as const) { f.advance(200); host.leaderInput('a', action); }
+  expect(host.picker.screen).toBe('starting');
+  expect(host.room.phase).toBe('lobby');
+  host.settingsView({ kind: 'console-settings', screen: 'lobby', selected: 0, detail: 'Auto', music: 50, effects: 50 });
+  f.callbacks.control('a', { v, t: 'action', rev: 0, viewRev: null, data: { control: 'console-menu', key: 'Enter' } });
+  expect(menu).not.toHaveBeenCalled(); host.stop();
+});
+
+it('TR-054 a pre-round back request returns to the existing setup with the same seats', async () => {
+  const f = fixture(); f.deps.session = { start: vi.fn().mockResolvedValue(undefined), stop: vi.fn() };
+  const host = f.make(); await host.start();
+  f.callbacks.peer('a', f.peer()); f.callbacks.control('a', { v, t: 'hello', name: 'Mei' });
+  for (const input of ['open', 'select', 'start'] as const) { f.advance(200); host.leaderInput('a', input); }
+  await Promise.resolve(); await Promise.resolve();
+  const players = host.room.players;
+  host.sessionEvent({ type: 'picker', returnToSetup: true });
+  expect(host.picker.screen).toBe('start'); expect(host.room.phase).toBe('lobby'); expect(host.room.players).toEqual(players);
+  host.stop();
+});
+
+it('TR-063 selector Start and Back do not rotate; a prepared selected round rotates once', async () => {
+  const f = fixture(), music = vi.fn(); f.deps.music = music;
+  f.deps.session = { start: vi.fn().mockResolvedValue(undefined), stop: vi.fn() };
+  const host = f.make(); await host.start();
+  f.callbacks.peer('a', f.peer()); f.callbacks.control('a', { v, t: 'hello', name: 'Mei' });
+  for (const input of ['open', 'select', 'start'] as const) { f.advance(200); host.leaderInput('a', input); }
+  await Promise.resolve(); await Promise.resolve();
+  expect(music).not.toHaveBeenCalledWith('music-b-arcade');
+  host.sessionEvent({ type: 'picker', returnToSetup: true });
+  f.advance(200); host.leaderInput('a', 'start');
+  await Promise.resolve(); await Promise.resolve();
+  expect(music).not.toHaveBeenCalledWith('music-c-gamelan');
+  host.sessionEvent({ type: 'waiting', message: null, countdown: null, roundStarted: true });
+  expect(music).toHaveBeenLastCalledWith('music-b-arcade');
+  host.stop();
 });

@@ -1,0 +1,30 @@
+
+ RUN  v4.1.12 /Users/randy/projects/personal/web-apps/kaki-arcade-wt/K-06b
+
+ ❯ packages/platform/src/game/conformance-private.test.ts (18 tests | 1 failed) 2091ms
+   × CTRL-007 CTRL-002 D-341 rejects a layout only when its motion status row is added 323ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  packages/platform/src/game/conformance-private.test.ts > CTRL-007 CTRL-002 D-341 rejects a layout only when its motion status row is added
+AssertionError: expected 'init with 1 player, p1: layout: tilt …' to contain 'D-341: layout plus the 21 px motion s…'
+
+Expected: "D-341: layout plus the 21 px motion status row cannot fit"
+Received: "init with 1 player, p1: layout: tilt needs stick/pad/button (CTRL-007)"
+
+ ❯ packages/platform/src/game/conformance-private.test.ts:208:38
+    206|   const result = check(true);
+    207|   expect(result?.status).toBe('fail');
+    208|   expect(result?.failures.join(' ')).toContain('D-341: layout plus the…
+       |                                      ^
+    209|   expect(result?.failures.join(' ')).not.toContain('layout plus privat…
+    210| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 3 passed (4)
+      Tests  1 failed | 84 passed (85)
+   Start at  11:57:43
+   Duration  2.38s (transform 348ms, setup 0ms, import 477ms, tests 2.13s, environment 0ms)
+

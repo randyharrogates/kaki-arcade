@@ -1,0 +1,21 @@
+
+/Users/randy/projects/personal/web-apps/kaki-arcade-wt/A-12/apps/web/src/host-music.test.ts
+  107:22   error  Unexpected empty arrow function                                                                                     @typescript-eslint/no-empty-function
+  110:18   error  `import()` type annotations are forbidden                                                                           @typescript-eslint/consistent-type-imports
+  112:109  error  Returning a void expression from an arrow function shorthand is forbidden. Please add braces to the arrow function  @typescript-eslint/no-confusing-void-expression
+  113:52   error  Unexpected empty method 'setItem'                                                                                   @typescript-eslint/no-empty-function
+  113:74   error  Unexpected empty method 'removeItem'                                                                                @typescript-eslint/no-empty-function
+  114:74   error  Unexpected empty arrow function                                                                                     @typescript-eslint/no-empty-function
+  115:161  error  Unexpected empty method 'stop'                                                                                      @typescript-eslint/no-empty-function
+  116:70   error  Unexpected empty method 'stop'                                                                                      @typescript-eslint/no-empty-function
+  117:12   error  Unexpected empty arrow function                                                                                     @typescript-eslint/no-empty-function
+  120:70   error  Unexpected empty method 'bindIdentity'                                                                              @typescript-eslint/no-empty-function
+  120:87   error  Unexpected empty method 'close'                                                                                     @typescript-eslint/no-empty-function
+
+/Users/randy/projects/personal/web-apps/kaki-arcade-wt/A-12/apps/web/src/host-sound.ts
+  111:36  error  Unnecessary conditional, value is always truthy     @typescript-eslint/no-unnecessary-condition
+  125:68  error  Invalid type "5000" of template literal expression  @typescript-eslint/restrict-template-expressions
+
+✖ 13 problems (13 errors, 0 warnings)
+  1 error and 0 warnings potentially fixable with the `--fix` option.
+

@@ -1,4 +1,13 @@
-import { loadGame } from './game-registry';
+import { sharedHostSound } from './host-sound';
+import { prepareDetail } from './detail-preparation';
+import { hostCounts } from './counts';
+import { viewChannel } from './view-channel';
+import { createSessionAdapter, animationFrames } from './session-adapter';
+import type { SessionDisplay } from './session-adapter';
+import type { AppSessionEvent } from './session-adapter';
+import { loadSessionGame, prepareSession, loadSessionAssets } from './session-loading';
+import { sessionLinks } from './session-links';
+import { loadGame, consoleE2eEnabled } from './game-registry';
 import { createHostTransport } from '@kaki/netcode';
 import type { Channel, PeerConnection, Socket, Stat } from '@kaki/netcode';
 import { HOST_REOPEN_TIMEOUT_MS } from '@kaki/platform';
@@ -37,24 +46,62 @@ export function retryAfterDelay(value: string | null, now: number, cap = Infinit
   const safe = Number.isFinite(delay) ? Math.max(1000, delay) : 60000;
   return Math.min(cap, safe);
 }
-export function browserDependencies(baseUrl: string, transportFactory: typeof createHostTransport = createHostTransport, loader: typeof loadGame = loadGame): HostDependencies {
+export function browserDependencies(baseUrl: string, transportFactory: typeof createHostTransport = createHostTransport, loader: typeof loadGame = loadGame, present: (display: SessionDisplay | null) => void = () => undefined, event: (event: AppSessionEvent) => void = () => undefined): HostDependencies {
   const clock = {
     now: () => Date.now(),
     schedule: (callback: () => void, delay: number) => window.setTimeout(callback, delay),
     cancel: (handle: unknown) => { if (typeof handle === 'number') window.clearTimeout(handle); },
   };
-  const pending = new Map<string, ReturnType<typeof loadGame>>();
-  const preload = (id: string): ReturnType<typeof loadGame> => {
-    let promise = pending.get(id);
-    if (!promise) {
-      promise = loader(id).catch((error: unknown) => { pending.delete(id); throw error; });
-      pending.set(id, promise);
-    }
-    return promise;
-  };
+  let countRequest: AbortController | undefined;
+  // DATA-003 (D-180): one reconnect:signal per signalling outage (connected → reconnecting), not per retry notification.
+  let signalConnected = false;
+  const countsUrl = (): string => `${(baseUrl || window.location.origin).replace(/\/$/, '')}/counts`;
+  const counts = hostCounts({
+    async send(body) {
+      const controller = new AbortController(); countRequest = controller;
+      try {
+        const response = await fetch(countsUrl(), { method: 'POST', body, credentials: 'omit', referrerPolicy: 'no-referrer',
+          signal: AbortSignal.any([controller.signal, AbortSignal.timeout(2000)]) });
+        return response.ok;
+      } catch { return controller.signal.aborted; }
+      finally { if (countRequest === controller) countRequest = undefined; }
+    },
+    beacon: body => fetch(countsUrl(), { method: 'POST', body, keepalive: true, credentials: 'omit', referrerPolicy: 'no-referrer' }).then(response => response.ok),
+    cancel() { countRequest?.abort(); countRequest = undefined; },
+  });
+  const links = sessionLinks();
+  const session = createSessionAdapter({
+    counts,
+    async detail(id, screen, signal) {
+      const start = performance.now();
+      const detail = await prepareDetail(id, screen, undefined, signal);
+      if (import.meta.env.DEV) {
+        document.documentElement.dataset.detailPreparationMs = String(performance.now() - start);
+        document.documentElement.dataset.chosenDetail = detail;
+      }
+      return detail;
+    },
+    load: id => loadSessionGame(id, loader), prepare: prepareSession, assets: loadSessionAssets,
+    transport: links.transport,
+    frames: animationFrames(callback => requestAnimationFrame(callback), handle => { cancelAnimationFrame(handle); }),
+    seed: () => consoleE2eEnabled ? 15 : crypto.getRandomValues(new Uint32Array(1))[0] ?? 0,
+    display: present, event,
+  });
   return {
     clock,
-    session: { prefetch: preload, start: preload },
+    music: track => { sharedHostSound().selectMusic(track); },
+    session: {
+      localPeer: (id, peer) => { links.peer(id, peer); },
+      command: (action, id) => { session.command(action, id); },
+      continueResults: () => { session.continueResults(); },
+      prefetch: session.prefetch,
+      setup: (id, teams, firstInRoom) => session.setup(id, teams, firstInRoom),
+      allowsRunningJoin: teams => session.allowsRunningJoin(teams),
+      async start(id, room, settings, options) { links.setup(room, session.buffer); try { await session.start(id, room, settings, options); } catch (error) { if (!(error instanceof Error && error.message === 'Cancelled')) counts.add('error:host:load'); throw error; } },
+      updateRoom(room) { links.updateRoom(room); session.updateRoom(room); },
+      control: (id, message) => { links.control(id, message); }, dropped: id => { links.dropped(id); },
+      stop() { session.stop(); },
+    },
     online: { subscribe(callback) { window.addEventListener('online', callback); return () => { window.removeEventListener('online', callback); }; } },
     storage: {
       getItem: key => window.sessionStorage.getItem(key),
@@ -63,9 +110,9 @@ export function browserDependencies(baseUrl: string, transportFactory: typeof cr
     },
     mintToken: () => Array.from(crypto.getRandomValues(new Uint8Array(32)), byte => byte.toString(16).padStart(2, '0')).join(''),
     lifecycle: { subscribe(callback) {
-      const hide = (): void => { callback('pagehide'); };
+      const hide = (): void => { counts.hide(); callback('pagehide'); };
       const show = (): void => { callback('pageshow'); };
-      const hidden = (): void => { if (document.visibilityState === 'hidden') callback('hidden'); };
+      const hidden = (): void => { if (document.visibilityState === 'hidden') { counts.hide(); callback('hidden'); } };
       window.addEventListener('pagehide', hide); window.addEventListener('pageshow', show);
       document.addEventListener('visibilitychange', hidden);
       return () => {
@@ -74,12 +121,13 @@ export function browserDependencies(baseUrl: string, transportFactory: typeof cr
       };
     } },
     dial: (credentials: HostCredentials | undefined, callbacks: DialCallbacks, registerStop) => new Promise((resolve, reject) => {
+      const channels = new Map<string, ReturnType<typeof viewChannel>>();
       let transport: Awaited<ReturnType<typeof createHostTransport>> | undefined;
       let acknowledgement: { code: string; hostToken: string; reopened: boolean } | undefined;
       let cancelled = false;
       let renewal: unknown;
       const renew = (): void => { if (cancelled) return; transport?.refreshIceIfExpired(); renewal = clock.schedule(renew, 15000); };
-      const stop = (): void => { cancelled = true; clock.cancel(renewal); transport?.stop(); reject(new Error('cancelled')); };
+      const stop = (): void => { cancelled = true; clock.cancel(renewal); transport?.stop(); links.stop(); reject(new Error('cancelled')); };
       registerStop(stop);
       const finish = (): void => {
         if (!transport || !acknowledgement || cancelled) return;
@@ -115,22 +163,25 @@ export function browserDependencies(baseUrl: string, transportFactory: typeof cr
             ...(response.status === 429 ? { retryAfterMs: retryAfterDelay(response.headers.get('Retry-After'), Date.now()) } : {}) };
         },
         onRoom: message => { acknowledgement = { code: message.code, hostToken: message.hostToken, reopened: message.reopened }; finish(); },
-        onPeer: (id, peer) => { callbacks.peer(id, peer); },
-        onControl: (message, _identity, id) => { callbacks.control(id, message); },
+        onPeer: (id, peer) => {
+          const channel = viewChannel(); channels.set(id, channel);
+          const wrapped = { ...peer, sendHost: (message: Parameters<typeof peer.sendHost>[0]) => channel.send(message, (m, revisioned) => peer.sendHost(m, revisioned)) };
+          links.peer(id, wrapped); callbacks.peer(id, wrapped);
+        },
+        onControl: (message, _identity, id) => { callbacks.control(id, channels.get(id)?.receive(message) ?? null); },
         onState: (state, id) => {
-          // A disconnected peer must re-authenticate on a new connection before using its held seat.
-          if (state === 'disconnected') transport?.peers.get(id)?.close();
-          if (state === 'closed') callbacks.dropped(id);
+          if (state === 'closed') { channels.delete(id); callbacks.dropped(id); }
         },
         onLink: (quality, id) => { callbacks.quality(id, quality); },
         onPairingState: state => {
-          if (state === 'reconnecting') callbacks.state('reconnecting');
+          if (state === 'reconnecting') { if (signalConnected) counts.add('reconnect:signal'); callbacks.state('reconnecting'); }
+          signalConnected = state === 'connected';
           if (state === 'connected' && acknowledgement) callbacks.state('ready');
         },
         onError: reason => {
           if (reason === 'not-allowed') callbacks.state('replaced');
           else if (reason === 'room-not-found' || reason === 'room-expired') callbacks.state('expired');
-          else if (reason === 'socket-unavailable') callbacks.state('unreachable');
+          else if (reason === 'socket-unavailable') { counts.add('error:signal:unavailable'); callbacks.state('unreachable'); }
           // Peer negotiation errors belong to that seat, not the whole lobby.
           if (['not-allowed', 'room-not-found', 'room-expired', 'bad-token', 'socket-unavailable'].includes(reason)) reject(new Error(reason));
         },

@@ -9,3 +9,4 @@ export * from './buttons';
 export * from './motion-tokens';
 export * from './motion';
 export * from './contrast';
+export * from './board';

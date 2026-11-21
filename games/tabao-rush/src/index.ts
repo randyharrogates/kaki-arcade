@@ -1,4 +1,4 @@
-export { tabaoRush, ROUND_STEPS } from './rules/game';
+export { tabaoRush, createRound, ROUND_STEPS } from './rules/game';
 export type { Container, Cook, Facing, Food, Item, ItemLocation, Level, Participant, Point, Process, Station, StationType, TabaoState, Tile } from './rules/state';
 export { CAPACITY, checkRecipe, RECIPES, REJECTION_STEPS } from './rules/recipes';
 export type { Recipe, RecipeCheck, Rejection, ServiceEvent } from './rules/recipes';
@@ -9,3 +9,7 @@ export { validateLevel, validateLevels, validateCatalogue, SCREEN_FIT, MAX_EXTIN
 export { FIRST_KITCHEN, FULL_KITCHEN, LEVELS } from './levels/catalogue';
 
 export { meta } from './meta';
+export type { RoundOptions } from './levels/round';
+
+export { createLevelSelect, levelBackRequested, roundAfterSelection } from './level-select';
+export { emptyProgress, validProgress } from './level-progress';

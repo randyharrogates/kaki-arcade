@@ -4,28 +4,47 @@ import { finalRound, question } from './model';
 import type { State } from './model';
 
 export const TIE_STEPS = secondsToSteps(0.25);
+export const FINAL_STEPS = secondsToSteps(4);
 export const REVEAL_STEPS = secondsToSteps(4);
 export const SCOREBOARD_STEPS = secondsToSteps(20);
-export const IDLE_STEPS = secondsToSteps(30);
+export function questionSteps(state: State): number {
+  return secondsToSteps(state.settings.timePerQuestion ?? 20);
+}
+export function remainingSteps(state: State): number {
+  return Math.max(0, questionSteps(state) - state.elapsed);
+}
 
-function reveal(state: State): State {
-  const won = state.winners.length > 0;
+/** RZ-007: first drop at 5 seconds; only simulation steps contribute. */
+export function worth(state: State, live = false): number {
+  if (!live && state.firstWorth !== undefined && state.firstWorth !== null) return state.firstWorth;
+  const base = [100, 60, 30, 10][state.wrong.length] ?? 10;
+  return Math.max(base / 2, base - 10 * Math.floor(state.elapsed / secondsToSteps(5)));
+}
+
+/** RZ-012: one award per team, using winner snapshots even after departure. */
+export function teamAwards(state: State): [number, number] {
   const teamGains: [number, number] = [0, 0];
   for (const winner of state.winners) {
     if (winner.info.team === undefined) continue;
-    const gained = (100 + (winner.streak >= 2 ? 50 : 0)) *
+    const gained = (worth(state) + (winner.streak >= 2 ? 50 : 0)) *
       (finalRound(state) ? 2 : 1);
-    teamGains[winner.info.team] = Math.max(teamGains[winner.info.team], gained);
+    teamGains[winner.info.team as 0 | 1] = Math.max(teamGains[winner.info.team as 0 | 1], gained);
   }
+  return teamGains;
+}
+
+function reveal(state: State): State {
+  const won = state.winners.length > 0;
+  const teamGains = teamAwards(state);
   const players = state.players.map((player) => {
     const winner = state.winners.some((item) => item.incarnation === player.incarnation);
     const streak = winner ? player.streak + 1 : won ? 0 : player.streak;
-    const gained = winner ? (100 + (streak >= 3 ? 50 : 0)) *
+    const gained = winner ? (worth(state) + (streak >= 3 ? 50 : 0)) *
       (finalRound(state) ? 2 : 1) : 0;
-    return { ...player, streak, gained, score: player.score + gained,
+    return { ...player, streak, gained: player.gained + gained, score: player.score + gained,
       privateRevision: player.privateRevision + 1 };
   });
-  return { ...state, phase: 'reveal', elapsed: 0, players,
+  return { ...state, teamChanges: [ (state.teamChanges?.[0] ?? 0) + teamGains[0], (state.teamChanges?.[1] ?? 0) + teamGains[1] ], phase: 'reveal', firstWorth: worth(state), elapsed: 0, players,
     teamScores: [state.teamScores[0] + teamGains[0],
       state.teamScores[1] + teamGains[1]] };
 }
@@ -33,21 +52,30 @@ function advance(state: State): State {
   if (state.round + 1 === state.settings.length) return { ...state, phase: 'over' };
   const round = state.round + 1;
   return { ...state, round,
-    phase: round === state.settings.length * 0.9 ? 'final' : 'question', elapsed: 0,
-    firstCorrect: null, wrong: [], winners: [], players: state.players.map((player) => ({
-      ...player, eligible: true, pick: null, gained: 0, answers: [],
+    phase: finalRound({ ...state, round }) && !finalRound(state) ? 'final' : 'question', elapsed: 0,
+    teamChanges: [0, 0], firstWorth: null, firstCorrect: null, wrong: [], wrongPresses: {}, winners: [], players: state.players.map((player) => ({
+      ...player, eligible: true, pick: null, gained: 0, answers: [], skipped: false,
       privateRevision: player.privateRevision + 1,
     })) };
 }
-function answer(state: State, id: string, pick: number, disabled: readonly number[]): State {
+function answer(state: State, id: string, pick: number, disabled: readonly number[], stepWorth: number): State {
   const index = state.players.findIndex((player) => player.info.id === id);
   const player = state.players[index];
   if (!player?.eligible || player.pick !== null || disabled.includes(pick)) return state;
   const correct = pick === question(state).correct;
   const players = state.players.slice();
-  players[index] = { ...player, pick, streak: correct ? player.streak : 0,
+  const cost = correct ? 0 : Math.min(50, player.score);
+  const teamScores: [number, number] = [...state.teamScores];
+  if (!correct && state.teams && player.info.team !== undefined) {
+    const team = player.info.team as 0 | 1; // R-23 widens Rabakz to four teams
+    teamScores[team] = Math.max(0, teamScores[team] - 50);
+  }
+  players[index] = { ...player, score: player.score - cost, gained: player.gained - cost, pick, streak: correct ? player.streak : 0,
     answers: [...player.answers, pick], privateRevision: player.privateRevision + 1 };
-  return { ...state, players,
+  return { ...state, players, teamScores,
+    teamChanges: [ (state.teamChanges?.[0] ?? 0) + teamScores[0] - state.teamScores[0], (state.teamChanges?.[1] ?? 0) + teamScores[1] - state.teamScores[1] ],
+    firstWorth: correct ? state.firstWorth ?? stepWorth : state.firstWorth ?? null,
+    wrongPresses: correct ? state.wrongPresses : { ...state.wrongPresses, [player.info.seat]: (state.wrongPresses[player.info.seat] ?? 0) + 1 },
     winners: correct ? [...state.winners, player] : state.winners,
     firstCorrect: correct ? state.firstCorrect ?? state.tick : state.firstCorrect,
     wrong: correct || state.wrong.includes(pick) ? state.wrong : [...state.wrong, pick] };
@@ -61,28 +89,46 @@ export function step(state: State, inputs: StepInputs): State {
         action.player === inputs.leader && action.control === 'continue');
       return continued || elapsed >= SCOREBOARD_STEPS ? advance(state) : { ...state, elapsed };
     }
-    if (elapsed < REVEAL_STEPS) return { ...state, elapsed };
+    if (elapsed < (state.phase === 'final' ? FINAL_STEPS : REVEAL_STEPS)) return { ...state, elapsed };
     if (state.phase === 'final') return { ...state, phase: 'question', elapsed: 0 };
     if (state.round + 1 === state.settings.length) return { ...state, phase: 'over', elapsed: 0 };
-    if ((state.round + 1) % 5 === 0) return { ...state, phase: 'scoreboard', elapsed: 0 };
+    if ((state.round + 1) % 5 === 0) return { ...state, phase: 'scoreboard', elapsed: 0,
+      scoreboardTotals: {
+        ...(state.scoreboardTotals ? { previous: state.scoreboardTotals.current } : {}),
+        current: { players: state.players.map(player => ({ incarnation: player.incarnation, score: player.score })),
+          teams: [...state.teamScores] },
+      } };
     return advance(state);
   }
   let current: State = { ...state, tick: state.tick + 1, elapsed: state.elapsed + 1 };
   // Close before handling skip: the winners of a completed window must survive it.
   if (current.firstCorrect !== null &&
       current.tick - current.firstCorrect > TIE_STEPS) return reveal(current);
+  // Deadline closes input, but an existing correct answer retains its full tie window.
+  if (state.elapsed >= questionSteps(state)) return current.firstCorrect === null ? reveal(current) : current;
+  const stepWorth = worth({ ...current, wrong: state.wrong }, true);
   for (const action of inputs.actions) {
     if (inputs.connected.get(action.player) === false) continue;
     // A skip has no effect once someone has answered correctly: the tie window runs out.
     if (action.control === 'skip' && action.player === inputs.leader) {
-      if (current.firstCorrect === null) return reveal(current);
+      if (current.firstCorrect === null) return reveal({ ...current,
+        players: current.players.map(player => player.info.id === action.player ?
+          { ...player, skipped: true } : player),
+      });
       continue;
     }
     if (action.control === 'answer') {
       const pick = typeof action.value === 'string' ? Number(action.value) : -1;
       if (Number.isInteger(pick) && pick >= 0 && pick < 4) {
         // All taps in this step saw the options enabled at its start.
-        current = answer(current, action.player, pick, state.wrong);
+        const before = current;
+        current = answer(current, action.player, pick, state.wrong, stepWorth);
+        // A solo wrong answer ends the question before any later tap can skip it.
+        if (current !== before && current.firstCorrect === null &&
+            current.players.filter(player => player.eligible).length === 1 &&
+            current.players.some(player => player.eligible && player.pick !== null &&
+              inputs.connected.get(player.info.id) !== false &&
+              !inputs.disconnected.includes(player.info.id))) return reveal(current);
       }
     }
   }
@@ -97,7 +143,7 @@ export function step(state: State, inputs: StepInputs): State {
     active += 1;
     if (player.pick !== null) answered += 1;
   }
-  if (current.elapsed >= IDLE_STEPS ||
+  if (current.elapsed >= questionSteps(current) ||
       (current.players.filter((player) => player.eligible).length === 1 && answered === 1)) return reveal(current);
   if (active > 0 && active === answered) {
     return { ...current, players: current.players.map((player) =>

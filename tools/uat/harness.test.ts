@@ -1,8 +1,11 @@
+import { stripTypeScriptTypes } from 'node:module';
+import { readdir } from 'node:fs/promises';
+import { devices } from 'playwright';
 import { EventEmitter } from 'node:events';
 import { mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { it, expect } from 'vitest';
+import { it, expect, vi } from 'vitest';
 import type { Browser, Page } from 'playwright';
 import { Harness } from './harness.js';
 
@@ -16,6 +19,17 @@ it('collects errors per page, scopes expectations, and persists failing steps wi
   try {
     const harness = new Harness(fakeBrowser, 'http://localhost', folder, 'F-07', 1, network);
     await harness.init(); await harness.newPhone();
+    const missing = 'Failed to load resource: the server responded with a status of 404 (Not Found)';
+    for (const [url, text, expected] of [
+      ['http://localhost/favicon.ico', missing, true],
+      ['http://localhost/asset.png', missing, false],
+      ['http://localhost:9001/favicon.ico', missing, false],
+      ['http://localhost/favicon.ico', 'Failed to load resource: net::ERR_CONNECTION_REFUSED', false],
+    ] as const) {
+      host.emit('console', { type: () => 'error', text: () => text, location: () => ({ url }) });
+      expect(harness.errors.at(-1)?.expected).toBe(expected);
+    }
+    harness.errors.splice(0);
     harness.maxBytes = 1; await expect(harness.assertSize()).rejects.toThrow('exceeds --max-mb');
     harness.maxBytes = 12 * 1024 * 1024;
     await harness.step('outage', async () => {
@@ -36,21 +50,28 @@ it('collects errors per page, scopes expectations, and persists failing steps wi
     expect(run.totalBytes).toBe(actual.reduce((a, b) => a + b, 0));
     expect(run.steps[1]).toMatchObject({ name: 'bad action', status: 'failed' });
     expect(run.steps[1]?.ms).toBeGreaterThanOrEqual(0);
-    expect(await readFile(join(folder, 'REPORT.md'), 'utf8')).toContain('Visual review and acceptance decisions are pending');
+    const report = await readFile(join(folder, 'REPORT.md'), 'utf8');
+    expect(report).toContain('Visual review and acceptance decisions are pending');
+    expect(report).not.toMatch(/\n{3}/);
+    expect(run).not.toHaveProperty('coverage');
   } finally { await rm(folder, { recursive: true, force: true }); }
 });
 
 it('uses separate browser contexts and landscape touch emulation for each phone (NFR-TEST)', async () => {
   const folder = await mkdtemp(join(tmpdir(), 'kaki-uat-context-'));
   const contexts: unknown[] = [];
-  const fakeBrowser = { newContext: (options: unknown) => { contexts.push(options); return Promise.resolve({ newPage: () => Promise.resolve({ evaluate: () => Promise.resolve(), setDefaultTimeout() { /* No browser in this test. */ }, setDefaultNavigationTimeout() { /* No browser in this test. */ }, on() { /* No browser events in this test. */ } } as unknown as Page) }); } } as unknown as Browser;
+  const fakeBrowser = { newContext: (options: unknown) => { contexts.push(options); return Promise.resolve({ newPage: () => Promise.resolve({ evaluate: () => Promise.resolve(), setDefaultTimeout() { /* No browser in this test. */ }, setDefaultNavigationTimeout() { /* No browser in this test. */ }, on() { /* No browser events in this test. */ }, emulateMedia: () => Promise.resolve(), isClosed: () => false } as unknown as Page) }); } } as unknown as Browser;
   const network = { stopSignal: () => Promise.resolve(), startSignal: () => Promise.resolve(), resetSignal: () => Promise.resolve() };
   try {
     const harness = new Harness(fakeBrowser, '', folder, 'F-07', 2, network); await harness.init();
     const first = await harness.newPhone(); const second = await harness.newPhone('portrait');
     expect(first).not.toBe(second); expect(contexts).toHaveLength(3);
-    expect(contexts[1]).toMatchObject({ viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true, deviceScaleFactor: 3 });
-    expect(contexts[2]).toMatchObject({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 3 });
+    const legacy = { hasTouch: true, isMobile: true, userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1', deviceScaleFactor: 3, reducedMotion: 'no-preference' };
+    expect(contexts[1]).toEqual({ viewport: { width: 844, height: 390 }, ...legacy });
+    expect(contexts[2]).toEqual({ viewport: { width: 390, height: 844 }, ...legacy });
+    await harness.reducedMotion(true);
+    await harness.newPhone();
+    expect(contexts[3]).toEqual({ viewport: { width: 844, height: 390 }, ...legacy, reducedMotion: 'reduce' });
   } finally { await rm(folder, { recursive: true, force: true }); }
 });
 
@@ -116,7 +137,7 @@ it('checks each capture against the cap and retains strip frames only on request
   const sources: string[] = [];
   const image = Buffer.from([255, 216, 255, 217]);
   const page = {
-    evaluate: (_action: unknown, data?: { sources: string[] }) => { if (!data) return Promise.resolve(undefined); sources.push(...data.sources); return Promise.resolve(image.toString('base64')); },
+    evaluate: (_action: unknown, data?: { sources: string[] }) => { if (!data || typeof data === 'string') return Promise.resolve(false); sources.push(...data.sources); return Promise.resolve(image.toString('base64')); },
     viewportSize: () => ({ width: 390, height: 844 }),
     screenshot: ({ path }: { path: string }) => writeFile(path, image),
     setDefaultTimeout() { /* Fake page. */ }, setDefaultNavigationTimeout() { /* Fake page. */ }, on() { /* Fake page. */ },
@@ -177,10 +198,196 @@ it('records unsettled shots, fails their step, and permits explicit opt-in (NFR-
   const network = { stopSignal: () => Promise.resolve(), startSignal: () => Promise.resolve(), resetSignal: () => Promise.resolve() };
   try {
     const h = new Harness(browser, '', folder, 'F-07', 1, network); await h.init();
+    vi.spyOn(h, 'settleAnimations').mockResolvedValue(true);
     await expect(h.step('unsettled still', async () => { await h.shot('moving'); })).rejects.toThrow('unsettled after 3000 ms');
     expect(await h.shot('allowed', h.host, undefined, true, true)).toMatchObject({ unsettled: true });
     const run = JSON.parse(await readFile(join(folder, 'run.json'), 'utf8')) as { shotStates: { unsettled: boolean }[] };
     expect(run.shotStates).toHaveLength(2); expect(run.shotStates.every(s => s.unsettled)).toBe(true);
     expect(await readFile(join(folder, 'REPORT.md'), 'utf8')).toContain('UNSETTLED');
   } finally { await rm(folder, { recursive: true, force: true }); }
+});
+
+it.each(['chromium', 'webkit'] as const)('uses explicit %s phone descriptors and records both versions (REL-004)', async engine => {
+  const folder = await mkdtemp(join(tmpdir(), 'uat-webkit-'));
+  const contexts: unknown[] = [];
+  const page = { evaluate: () => Promise.resolve(), setDefaultTimeout() { /* Fake page. */ }, setDefaultNavigationTimeout() { /* Fake page. */ }, on() { /* Fake page. */ } };
+  const host = { newContext: () => Promise.resolve({ newPage: () => Promise.resolve(page) }) } as unknown as Browser;
+  const phone = { newContext: (options: unknown) => { contexts.push(options); return Promise.resolve({ newPage: () => Promise.resolve(page) }); } } as unknown as Browser;
+  const network = { stopSignal: () => Promise.resolve(), startSignal: () => Promise.resolve(), resetSignal: () => Promise.resolve() };
+  try {
+    const h = new Harness(host, '', folder, 'X-05', 2, network, { browser: phone, engine });
+    h.engines = { host: { engine: 'chrome', version: '123' }, phone: { engine: 'webkit', version: '456' } };
+    h.coverage = 'REL-004 remains in progress.';
+    await h.init(); await h.newPhone(); await h.newPhone();
+    expect(contexts).toHaveLength(2);
+    expect(contexts[0]).toEqual({ ...devices[engine === 'webkit' ? 'iPhone 13' : 'Pixel 7'], viewport: { width: 844, height: 390 }, reducedMotion: 'no-preference' });
+    await h.save();
+    expect(JSON.parse(await readFile(join(folder, 'run.json'), 'utf8')) as unknown).toMatchObject({ engines: h.engines });
+    const report = await readFile(join(folder, 'REPORT.md'), 'utf8');
+    expect(report).toContain('Host browser: chrome 123');
+    expect(report).toContain('Phone browser: webkit 456');
+    expect(report).toContain(h.coverage);
+  } finally { await rm(folder, { recursive: true, force: true }); }
+});
+
+it('loads all UAT TypeScript sources with Node strip-only syntax (REL-004)', async () => {
+  const folder = join(process.cwd(), 'tools/uat');
+  for (const file of await readdir(folder)) {
+    if (!file.endsWith('.ts')) continue;
+    const source = await readFile(join(folder, file), 'utf8');
+    expect(() => stripTypeScriptTypes(source, { mode: 'strip', sourceUrl: file }), file).not.toThrow();
+  }
+});
+
+
+it.each([
+  // No engine cancellation is excused (X-05 review 2): the app aborts its own fetches on timeout, and a
+  // cancelled request is fixed at its cause in the slice.
+  'cancelled', 'net::ERR_ABORTED', 'NS_BINDING_ABORTED', 'net::ERR_CONNECTION_REFUSED',
+] as const)('a same-origin request failure %s stays unexpected and is kept in run.json (REL-004, REL-006)', async errorText => {
+  const folder = await mkdtemp(join(tmpdir(), 'uat-request-failure-'));
+  class FakePage extends EventEmitter {
+    evaluate() { return Promise.resolve(); }
+    setDefaultTimeout() { /* Fake page. */ }
+    setDefaultNavigationTimeout() { /* Fake page. */ }
+  }
+  const host = new FakePage();
+  const browser = { newContext: () => Promise.resolve({ newPage: () => Promise.resolve(host) }) } as unknown as Browser;
+  const network = { stopSignal: () => Promise.resolve(), startSignal: () => Promise.resolve(), resetSignal: () => Promise.resolve() };
+  try {
+    const h = new Harness(browser, 'http://localhost:8000', folder, 'X-05', 1, network);
+    await h.init();
+    const url = 'http://localhost:8000/src/local-player.ts';
+    host.emit('requestfailed', { url: () => url, failure: () => ({ errorText }) });
+    expect(() => { h.assertNoUnexpectedErrors(); }).toThrow('Unexpected browser errors');
+    await h.save();
+    const run = JSON.parse(await readFile(join(folder, 'run.json'), 'utf8')) as { errors: unknown[] };
+    expect(run.errors).toEqual([{
+      page: 'host', kind: 'requestfailed', text: errorText, url, expected: false,
+    }]);
+  } finally { await rm(folder, { recursive: true, force: true }); }
+});
+
+it('records host console and all pairing requests on room creation failure (NFR-TEST)', async () => {
+  const folder = await mkdtemp(join(tmpdir(), 'kaki-room-failure-'));
+  vi.useFakeTimers();
+  const waitFor = vi.fn(() => new Promise((_, reject) => { setTimeout(() => { reject(new Error('room code timeout')); }, 45000); }));
+  const socket = Object.assign(new EventEmitter(), { url: () => 'ws://localhost:4921/rooms/host' });
+  class Host extends EventEmitter {
+    evaluate() { return Promise.resolve(); }
+    setDefaultTimeout() { /* Fake page. */ }
+    setDefaultNavigationTimeout() { /* Fake page. */ }
+    getByLabel() { return { waitFor }; }
+    goto() {
+      this.emit('websocket', socket);
+      socket.emit('socketerror', 'socket frame failed'); socket.emit('close');
+      this.emit('console', { type: () => 'log', text: () => 'Creating your room', location: () => ({ url: 'http://localhost/host' }) });
+      for (const status of [201, null]) {
+        const request = { url: () => 'http://localhost:4921/rooms', timing: () => ({ startTime: 123, responseEnd: status ? 40 : -1 }), failure: () => status ? null : { errorText: 'connection reset' } };
+        this.emit('request', request);
+        if (status) this.emit('response', { request: () => request, status: () => status });
+      }
+      return new Promise<void>(resolve => { setTimeout(resolve, 29000); });
+    }
+  }
+  const host = new Host();
+  const browser = { newContext: () => Promise.resolve({ newPage: () => Promise.resolve(host) }) } as unknown as Browser;
+  const network = { stopSignal: () => Promise.resolve(), startSignal: () => Promise.resolve(), resetSignal: () => Promise.resolve() };
+  try {
+    const h = new Harness(browser, 'http://localhost', folder, 'F-11', 1, network);
+    h.signalOrigin = 'http://localhost:4921'; await h.init();
+    vi.spyOn(h, 'failureShots').mockResolvedValue();
+    const failed = expect(h.createRoom()).rejects.toThrow('room code timeout');
+    await vi.advanceTimersByTimeAsync(74000);
+    await failed;
+    expect(waitFor).toHaveBeenCalledWith({ timeout: 45000 });
+    const run = JSON.parse(await readFile(join(folder, 'run.json'), 'utf8')) as { roomFailures: unknown[] };
+    expect(run.roomFailures).toEqual([{ websockets: [
+      { url: socket.url(), event: 'open', ms: expect.any(Number) as unknown },
+      { url: socket.url(), event: 'frameerror', ms: expect.any(Number) as unknown, error: 'socket frame failed' },
+      { url: socket.url(), event: 'close', ms: expect.any(Number) as unknown },
+    ], console: [{ type: 'log', text: 'Creating your room', url: 'http://localhost/host' }], requests: [
+      { url: 'http://localhost:4921/rooms', status: 201, timing: { startTime: 123, responseEnd: 40 }, failure: null },
+      { url: 'http://localhost:4921/rooms', status: null, timing: { startTime: 123, responseEnd: -1 }, failure: 'connection reset' },
+    ] }]);
+    const report = await readFile(join(folder, 'REPORT.md'), 'utf8');
+    expect(report).toContain('Creating your room'); expect(report).toContain('connection reset'); expect(report).toContain('responseEnd');
+    expect(host.listenerCount('request')).toBe(0); expect(host.listenerCount('response')).toBe(0);
+    expect(host.listenerCount('websocket')).toBe(0); expect(socket.listenerCount('close')).toBe(0);
+    expect(report).toContain('socket frame failed');
+  } finally { vi.useRealTimers(); await rm(folder, { recursive: true, force: true }); }
+});
+
+async function nestedFixture() {
+  class Host extends EventEmitter {
+    evaluate() { return Promise.resolve(); } isClosed() { return true; } url() { return 'http://localhost/host'; }
+    setDefaultTimeout() { /* Fake page. */ } setDefaultNavigationTimeout() { /* Fake page. */ }
+  }
+  const host = new Host();
+  const browser = { newContext: () => Promise.resolve({ newPage: () => Promise.resolve(host) }) } as unknown as Browser;
+  const network = { stopSignal: () => Promise.resolve(), startSignal: () => Promise.resolve(), resetSignal: () => Promise.resolve() };
+  const h = new Harness(browser, 'http://localhost', tmpdir(), 'F-11', 1, network);
+  await h.init(); vi.spyOn(h, 'assertSize').mockResolvedValue();
+  return { h, host };
+}
+it('restores outer notes after nested steps (NFR-TEST)', async () => {
+  const { h } = await nestedFixture();
+  await h.step('outer', async () => {
+    h.note('before', 1);
+    await h.step('inner', () => { h.note('inner', 2); return Promise.resolve(); });
+    h.note('after', 3);
+    expect(h.activeStep).toBe('outer');
+  });
+  expect(h.steps.map(step => step.notes)).toEqual([{ inner: 2 }, { before: 1, after: 3 }]);
+});
+it('restores outer expectations and accepts expectError after nested steps (NFR-TEST)', async () => {
+  const { h, host } = await nestedFixture();
+  const emit = (text: string) => host.emit('console', { type: () => 'error', text: () => text, location: () => ({ url: '' }) });
+  await h.step('outer', async () => {
+    h.expectError('before', 'host');
+    await h.step('inner', () => Promise.resolve());
+    h.expectError('after', 'host'); emit('before'); emit('after');
+  });
+  expect(h.errors.map(error => error.expected)).toEqual([true, true]);
+});
+it('rejects the outer step immediately on a crash after a nested step (NFR-TEST)', async () => {
+  const { h, host } = await nestedFixture();
+  await expect(h.step('outer', async () => {
+    await h.step('inner', () => Promise.resolve());
+    host.emit('crash');
+    await new Promise(() => { /* Outer action hangs after crash. */ });
+  }, 100)).rejects.toThrow('host crashed');
+  expect(h.steps.at(-1)).toMatchObject({ name: 'outer', status: 'failed' });
+});
+
+it('inherits outer expected errors inside nested steps (NFR-TEST)', async () => {
+  const { h, host } = await nestedFixture();
+  await h.step('outer', async () => {
+    h.expectError('expected inside inner', 'host');
+    await expect(h.step('inner', () => {
+      host.emit('console', { type: () => 'error', text: () => 'expected inside inner', location: () => ({ url: '' }) });
+      return Promise.resolve();
+    })).resolves.toBeUndefined();
+  });
+  expect(h.errors.map(error => error.expected)).toEqual([true]);
+});
+it('keeps inner expected-error registrations inside the nested step (NFR-TEST)', async () => {
+  const { h, host } = await nestedFixture();
+  await expect(h.step('outer', async () => {
+    await h.step('inner', () => { h.expectError('inner only', 'host'); return Promise.resolve(); });
+    host.emit('console', { type: () => 'error', text: () => 'inner only', location: () => ({ url: '' }) });
+  })).rejects.toThrow();
+  expect(h.errors.map(error => error.expected)).toEqual([false]);
+});
+it('takes failure shots once in the outermost failing step (NFR-TEST)', async () => {
+  const { h } = await nestedFixture();
+  const shots = vi.spyOn(h, 'failureShots').mockImplementation(() => {
+    expect(h.activeStep).toBe('outer');
+    return Promise.resolve();
+  });
+  await expect(h.step('outer', () => h.step('middle', () => h.step('inner', () => {
+    throw new Error('nested failure');
+  })))).rejects.toThrow('nested failure');
+  expect(shots).toHaveBeenCalledTimes(1);
+  expect(h.steps.map(step => step.status)).toEqual(['failed', 'failed', 'failed']);
 });

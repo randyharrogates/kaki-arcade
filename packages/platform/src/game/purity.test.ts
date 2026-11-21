@@ -205,10 +205,16 @@ describe('readSources', () => {
     expect(files.map((file) => file.path)).toEqual([
       'conformance.ts',
       'drive.ts',
+      'fixtures/controller-layouts.fixture.ts',
       'index.ts',
       'json.ts',
       'kit.ts',
       'layout.ts',
+      'option-metrics.ts',
+      'phone-placement-types.ts',
+      'phone-placement.ts',
+      'presentation.ts',
+      'private-placement.ts',
       'purity.ts',
       'settings.ts',
       'types.ts',
@@ -216,9 +222,9 @@ describe('readSources', () => {
   });
 });
 describe('the game interface itself is pure', () => {
-  it('has no clock, timer or unseeded randomness, and imports only sim-core', () => {
+  it('has no clock, timer or unseeded randomness, and only placement imports UI tokens', () => {
     expect(
-      scanSources(readSources(fs, HERE).filter((file) => file.path !== 'conformance.ts')),
+      readSources(fs, HERE).filter(file => file.path !== 'conformance.ts').flatMap(file => scanSources([file],['private-placement.ts','option-metrics.ts'].includes(file.path) ? { allowImports:['@kaki/ui'] } : {})),
     ).toEqual([]);
   });
 });

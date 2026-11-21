@@ -6,6 +6,7 @@ import { createSession } from './index';
 import { fixture } from './session.fixture';
 import { FakeTransport, makeRoom } from './testing.fixture';
 import { tabaoRush } from '../../../../games/tabao-rush/src/index';
+import { takeCooks } from '../../../../games/tabao-rush/src/rules/picker.fixture';
 import { peekPoker } from '../../../../games/peek-poker/src/rules/game';
 import type { GameModule } from '../game/types';
 import { STEP_MS } from '../game/types';
@@ -23,7 +24,7 @@ it('eight-phone constant objects send only once and complete every step', () => 
     const transport = new FakeTransport();
     const session = createSession({ game: { ...fixture, stepMode: 'in-place', step: s => s,
       publicView: () => publicView, controllerLayout: () => layout, privateView: () => view, isOver: () => false },
-    settings: { steps: 100000 }, seed: 1, room: makeRoom(8), context: { data: {}, saved: null, teams: false }, buffer, transport,
+    settings: { steps: 100000 }, seed: 1, room: makeRoom(8), context: { firstInRoom: false, data: {}, saved: null, teams: false }, buffer, transport,
     publicView() { /* sink */ }, event() { /* sink */ }, ...(record ? { recordInput() { /* sink */ } } : {}) });
     const ids = Array.from({ length: 8 }, (_, i) => `seat-${String(i + 1)}`);
     const axes = [0.5, 0.5, 0, 0];
@@ -53,9 +54,22 @@ function measureGame<S, Settings extends object, V>(name: string, game: GameModu
     const buffer = createInputBuffer<string>({ axisCount: 4, seqModulus: 65536, staleAfterSteps: 15 });
     const transport = new FakeTransport();
     const events: unknown[] = [];
-    const session = createSession({ game, settings, seed: 1, room: makeRoom(8), context: { data: {}, saved: null, teams: false },
+    const session = createSession({ game, settings, seed: 1, room: makeRoom(8), context: { firstInRoom: false, data: {}, saved: null, teams: false },
       buffer, transport, publicView() { /* sink */ }, event(e) { events.push(e); },
       ...(record ? { recordInput() { /* sink */ } } : {}) });
+    const phaseLayouts = new Map<string, Set<string>>();
+    let phaseEpoch = 0, previousPhase: unknown;
+    transport.onSend = (connection, type) => {
+      if (type !== 'layout') return;
+      const phase = (session.state as { phase?: unknown }).phase;
+      if (phase !== previousPhase) { phaseEpoch++; previousPhase = phase; }
+      const key = String(phaseEpoch);
+      const phones = phaseLayouts.get(key) ?? new Set<string>();
+      expect(phones.has(connection)).toBe(false);
+      phones.add(connection); phaseLayouts.set(key, phones);
+    };
+    // createSession emits its initial layout before the observer is installed.
+    for (const message of transport.sent) transport.onSend(message.connection, message.type, message.value);
     const ids = Array.from({ length: 8 }, (_, i) => `seat-${String(i + 1)}`), axes = [0.5, 0.5, 0, 0];
     for (let i = 0; i < 500; i++) {
       for (const id of ids) buffer.receive(id, i, 0, axes);
@@ -72,11 +86,42 @@ function measureGame<S, Settings extends object, V>(name: string, game: GameModu
       `${name}, recordInput=${String(record)}: ${bytes.toFixed(2)} B/step net heap growth; ${us.toFixed(2)} us/step; layouts=${String(transport.sent.filter(m => m.type === 'layout').length)} views=${String(transport.sent.filter(m => m.type === 'view').length)}\n`);
     expect(session.step).toBe(6500);
     expect(events).toEqual([]);
-    expect(transport.sent.filter(m => m.type === 'layout')).toHaveLength(name === 'peek' ? 56 : 8);
+    // 108⅓ seconds: M/P/R/S in rounds 1 and 2, then round 3 M = 9 phases × 8 phones.
+    // The two S → M changes restore Watch the TV (16 sends missing before P-03 round 3).
+    expect(transport.sent.filter(m => m.type === 'layout')).toHaveLength(name === 'peek' ? 72 : 8);
+    expect(phaseLayouts.size).toBe(name === 'peek' ? 9 : 1);
+    expect([...phaseLayouts.values()].every(phones => phones.size === 8)).toBe(true);
   }
 }
 it('real-game diagnostic ports complete all steps with expected phase layout sends', () => {
   measureGame('tabao', { ...tabaoRush, isOver: () => false,
+    // TR-064, PERF-040: measure gameplay after all eight humans take cooks with Circle.
+    init: (...args) => {
+      const state = takeCooks(tabaoRush.init(...args));
+      expect(state.phase).toBe('play');
+      expect(state.picks).toHaveLength(8);
+      expect(state.picks?.every(pick => pick.ready)).toBe(true);
+      return state;
+    },
     step: (s, i, d) => tabaoRush.step(s.tick >= s.endTick - 1 ? { ...s, tick: 0 } : s, i, d) }, {});
   measureGame('peek', { ...peekPoker, isOver: () => false }, { rounds: 5 });
+});
+
+// TR-064: picker status changes may send layouts repeatedly within the pick phase.
+it('held sticks keep an eight-human cook-picker session advancing without errors', () => {
+  const buffer = createInputBuffer<string>({ axisCount: 4, seqModulus: 65536, staleAfterSteps: 15 });
+  const events: unknown[] = [];
+  const session = createSession({ game: tabaoRush, settings: {}, seed: 1, room: makeRoom(8),
+    context: { firstInRoom: false, data: {}, saved: null, teams: false }, buffer,
+    transport: new FakeTransport(), publicView() { /* sink */ }, event(e) { events.push(e); } });
+  for (let step = 0; step < 30; step++) {
+    for (let seat = 1; seat <= 8; seat++) buffer.receive(`seat-${String(seat)}`, step, 0, [0.5, 0.5, 0, 0]);
+    session.advance(STEP_MS);
+  }
+  expect(session.step).toBe(30);
+  expect(session.state?.phase).toBe('pick');
+  expect(session.state?.pickSteps).toBe(30);
+  expect(session.ended).toBe(false);
+  expect(session.paused).toBe(false);
+  expect(events).toEqual([]);
 });

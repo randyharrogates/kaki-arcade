@@ -1,0 +1,21 @@
+
+ RUN  v4.1.12 /Users/randy/projects/personal/web-apps/kaki-arcade-wt/C-37
+
+{"level":4,"seed":808,"served":0,"expired":18,"moves":69,"reversals":0,"longestStillTicks":301,"stillAt":301,"cookBlockTicks":4,"cookBlockedShare":0.031746031746031744,"onPathIdle":0,"longestPath":20,"maxStuck":60,"stuckBots":0,"causes":[]}
+{"level":4,"seed":809,"served":0,"expired":18,"moves":69,"reversals":0,"longestStillTicks":301,"stillAt":301,"cookBlockTicks":0,"cookBlockedShare":0,"onPathIdle":0,"longestPath":12,"maxStuck":90,"stuckBots":0,"causes":[]}
+{"level":4,"seed":810,"served":0,"expired":20,"moves":69,"reversals":0,"longestStillTicks":301,"stillAt":301,"cookBlockTicks":14,"cookBlockedShare":0.1111111111111111,"onPathIdle":0,"longestPath":0,"maxStuck":173,"stuckBots":0,"causes":[]}
+{"level":4,"seed":811,"served":0,"expired":18,"moves":69,"reversals":0,"longestStillTicks":301,"stillAt":301,"cookBlockTicks":14,"cookBlockedShare":0.1111111111111111,"onPathIdle":0,"longestPath":20,"maxStuck":157,"stuckBots":0,"causes":[]}
+{"level":6,"seed":808,"served":0,"expired":17,"moves":68,"reversals":0,"longestStillTicks":360,"stillAt":2641,"cookBlockTicks":160,"cookBlockedShare":1.2698412698412698,"onPathIdle":0,"longestPath":60,"maxStuck":101,"stuckBots":0,"causes":[]}
+{"level":6,"seed":809,"served":0,"expired":17,"moves":69,"reversals":0,"longestStillTicks":301,"stillAt":301,"cookBlockTicks":0,"cookBlockedShare":0,"onPathIdle":0,"longestPath":0,"maxStuck":56,"stuckBots":0,"causes":[]}
+{"level":6,"seed":810,"served":0,"expired":14,"moves":69,"reversals":0,"longestStillTicks":301,"stillAt":301,"cookBlockTicks":79,"cookBlockedShare":0.626984126984127,"onPathIdle":0,"longestPath":22,"maxStuck":3452,"stuckBots":1,"causes":["{\"cook\":\"wok-bot-2\",\"tick\":8625,\"tile\":66,\"next\":67,\"goal\":42,\"trolley\":56,\"viaTrolley\":false}"]}
+{"level":6,"seed":811,"served":0,"expired":17,"moves":69,"reversals":0,"longestStillTicks":301,"stillAt":301,"cookBlockTicks":4,"cookBlockedShare":0.031746031746031744,"onPathIdle":0,"longestPath":0,"maxStuck":98,"stuckBots":0,"causes":[]}
+{"level":8,"seed":808,"served":0,"expired":15,"moves":69,"reversals":0,"longestStillTicks":301,"stillAt":301,"cookBlockTicks":0,"cookBlockedShare":0,"onPathIdle":0,"longestPath":0,"maxStuck":35,"stuckBots":0,"causes":[]}
+{"level":8,"seed":809,"served":0,"expired":17,"moves":69,"reversals":0,"longestStillTicks":301,"stillAt":301,"cookBlockTicks":0,"cookBlockedShare":0,"onPathIdle":0,"longestPath":0,"maxStuck":45,"stuckBots":0,"causes":[]}
+{"level":8,"seed":810,"served":0,"expired":17,"moves":69,"reversals":0,"longestStillTicks":301,"stillAt":301,"cookBlockTicks":106,"cookBlockedShare":0.8412698412698413,"onPathIdle":0,"longestPath":23,"maxStuck":178,"stuckBots":0,"causes":[]}
+{"level":8,"seed":811,"served":0,"expired":13,"moves":69,"reversals":0,"longestStillTicks":301,"stillAt":301,"cookBlockTicks":4,"cookBlockedShare":0.031746031746031744,"onPathIdle":0,"longestPath":4,"maxStuck":97,"stuckBots":0,"causes":[]}
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  15:10:40
+   Duration  10.73s (transform 194ms, setup 0ms, import 244ms, tests 10.40s, environment 0ms)
+

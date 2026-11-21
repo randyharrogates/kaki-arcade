@@ -11,7 +11,7 @@ for (const [name, game, settings] of [['tabao', tabaoRush, {}], ['peek', peekPok
   let room = makeRoom(3);
   const buffer = createInputBuffer<string>({ axisCount: AXIS_COUNT, seqModulus: 65536, staleAfterSteps: 15 });
   const transport = new FakeTransport(); const events: unknown[] = []; let frame: (ms: number) => void = () => undefined;
-  const session = createSession({ game: game as never, settings, seed: 77, room, context: { data: {}, saved: null, teams: false }, buffer, transport,
+  const session = createSession({ game: game as never, settings, seed: 77, room, context: { firstInRoom: false, data: {}, saved: null, teams: false }, buffer, transport,
     frames: { subscribe(f) { frame = f; return () => undefined; } },
     publicView() { /**/ }, event() { /**/ }, recordInput(e) { events.push(encodeState(cloneState(e))); } });
   const players = cloneState((session.state as { players: (PlayerInfo | { info: PlayerInfo })[] }).players.map(p => 'info' in p ? p.info : p));
@@ -27,7 +27,7 @@ for (const [name, game, settings] of [['tabao', tabaoRush, {}], ['peek', peekPok
     if (i === 300) { session.pause('seat-3'); }
     if (i === 340) { session.resume('seat-1'); }
     if (i === 500) { room = applyPhoneEvent(room, { deviceId: 'd3', connectionId: 'c3', seat: 3 }, { type: 'leave' }, 0).state; session.updateRoom(room); }
-    if (i === 600) { room = applyHostEvent(room, { type: 'disconnect', seat: 1 }, 0).state; session.updateRoom(room); }
+    if (i === 600) { room = applyHostEvent(room, { type: 'disconnect', seat: 1 }, 600 * STEP_MS).state; session.updateRoom(room); }
     frame(STEP_MS);
   }
   const file = { format: 'kaki-match-3' as const, game: game.meta.id, options: { seed: 77, players, settings, teams: false, context: { data: {}, saved: null } },

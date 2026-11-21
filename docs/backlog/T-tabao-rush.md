@@ -18,11 +18,15 @@ Wave 1 issues are pure rules with unit tests; nothing is drawn.
 | T-04 | Recipes for the 7 dishes, plating, serving, rejection with a reason | TR-003, TR-004, TR-040 | T-02, T-03 | 1 | merged |
 | T-05 | Orders, patience, score and tips, stars, scaling by player count, round timer | TR-001, TR-004, TR-005, TR-006 | T-04 | 1 | merged |
 | T-06 | Level format and loader: collision map, station anchors, twists; a validator that every level fits the screen with no scrolling | TR-050, TR-057 | T-01 | 1 | merged |
-| T-07 | Big-screen renderer: baked background, sprites from atlases, body plus head, interpolation for everything not player-controlled, HUD and order cards | TR-001, TR-030, TR-031, TR-061, TR-062, PERF-001 | T-05, S-04, A-02, F-06 | 2 | todo |
-| T-08 | Controller layout: stick, A, B, X, Y, Start, optional shake for the wok | TR-020, CTRL-007 | T-01, K-06 | 2 | todo |
-| T-09 | Cook picker before a round: 8 characters, no two players the same | TR-064 | T-07, A-03 | 2 | todo |
-| T-10 | First-run tutorial, skippable | TR-055 | T-07 | 2 | todo |
-| T-17 | One level, one dish, 1 and 8 players, end to end in the real console, with a quiet-machine performance run | TR-051, TR-056, PERF-001, PERF-010, PERF-024 | T-07 to T-10, C-15 | 3 | todo |
+| T-07 | Big-screen renderer: baked background, sprites from atlases, body plus head, interpolation for everything not player-controlled, HUD and order cards | TR-001, TR-004, TR-030, TR-031, TR-061, TR-062, PERF-001 | T-05, S-04, A-02, F-06 | 2 | merged 2026-11-19, in progress (review 8 clean; closure blocked on a production PERF-001 run; step icons A-11, cue sprite A-05, heads beyond the cap and picker T-09; T-07b closed review 1 and the review-8 should-fixes) |
+| T-07b | T-07 follow-ups: south-facing held-item evidence at the north counter, seat markers drawn nearer-on-top with a 3 px ink edge and real-glyph centring, ≤ 9 px marker overlap at minimum separation accepted (D-291), reachable-function allocation and string scan, real-font recipe-step check | TR-001, TR-004, TR-030, TR-061, PERF-001 | T-07 | 2 | done (merged 2026-11-19; round15-uat, perf-merged; D-291) |
+| T-08 | Controller layout: stick, A, B, X, Y, Start; the optional wok shake follows as T-08b once K-06 lands (D-280) | TR-020 | T-01, K-04 | 2 | done (merged 2026-11-20; round6; D-306) |
+| T-08b | Optional shake for the wok on the Tabao Rush controller, with the button as the fallback | TR-020, CTRL-007 | T-08, K-06 | 3 | merged 2026-11-21 (UAT in the D-318 batch and K-07) |
+| T-09 | Cook picker before a round: 8 characters, no two players the same | TR-064 | T-07, A-03 | 2 | merged 2026-11-19, in progress (round11, review clean; closure waits on perf on the merged tree, a still that shows the badge fade and a real pad; D-287) |
+| T-10 | First-run tutorial, skippable | TR-055 | T-07 | 2 | done (merged 2026-11-20; round14; perf-tutorial; D-311) |
+| T-10b | Tutorial polish from the T-10 review: a ring that reads on counter tiles (light core, ink edge, contrast-tested) and one outline around the three chop boards; every step row aligned; the leader hint at 34 px; the Peek Poker card tokens in their own file so the cards job no longer depends on all of `themes.ts` (D-311). Also: T-10's UAT step "After a completed real round" plays the 3:30 round in real time (214.7 s of a 260 s limit; failed at 279 s under load in F-11 round 15); step the paused clock instead | TR-055 | T-10 | 3 | merged 2026-11-20, UAT pending (D-318) |
+| T-19 | The first Ready tap on the cook picker is dropped: in F-11's T-10 round 12, phone 1's first Ready press was ignored in 3 of 3 rooms while phones 2 and 3 registered first time. It is probably tapped while the picker is still entering. Find the cause; every press gives feedback within one frame and lands | CTRL-006, CTRL-005 | F-11 | 2 | merged 2026-11-20, UAT pending (D-318) |
+| T-17 | One level, one dish, 1 and 8 players, end to end in the real console, with a quiet-machine performance run | TR-051, TR-056, PERF-001, PERF-010, PERF-024 | T-07 to T-10, C-15 | 3 | merged, UAT pending (D-318) |
 
 ## Story T2 — There is a whole game of levels, and I can play it alone
 
@@ -30,10 +34,12 @@ Wave 1 issues are pure rules with unit tests; nothing is drawn.
 
 | ID | Issue | Requirements | Depends on | Wave | Status |
 |---|---|---|---|---|---|
-| T-11 | The 8 co-op levels across the four venues, dishes introduced gradually, fires from level 5 | TR-040, TR-050, TR-010 | T-17, A-06 | 3 | todo |
-| T-12 | Bots that do useful work, keep out of doorways and yield to people | TR-053 | T-17 | 3 | todo |
+| T-20 | Draw the baked level background on the TV: the round level's Blender background (manifest `levelBackgrounds`, its atlas frame) replaces T-07's generated placeholder kitchen; baked station bodies are not drawn again as sprites; cooks, items, cues and HUD stay aligned to the station anchors (OQ-057, D-323) | TR-051, PERF-024 | T-17, A-06 | 3 | merged 2026-11-20 (UAT in the D-318 batch; D-331, D-332) |
+| T-11 | The 8 co-op levels across the four venues, dishes introduced gradually, fires from level 5 | TR-040, TR-050, TR-010 | T-17, A-06 | 3 | merged 2026-11-21 (UAT in the D-318 batch) |
+| T-12 | Bots that do useful work, keep out of doorways and yield to people | TR-053 | T-17 | 3 | merged 2026-11-21 (UAT in the D-318 batch; D-333, OQ-062) |
+| T-12b | Bots cook every allowed dish on every co-op level: on levels 2–8 they serve 0–2 dishes a round against 12–14 on level 1 (T-11 review 7: plated dishes never served, drink orders pile up); a test that eight bots serve every dish on each level | TR-053, TR-006 | T-11 | 3 | todo |
 | T-13 | Level select with saved stars | TR-054 | T-11 | 3 | todo |
-| T-15 | Sound effects and a music loop per venue, with volume controls | TR-063 | T-17 | 3 | todo |
+| T-15 | Sound effects and a music loop per venue, with volume controls | TR-063 | T-17 | 3 | merged 2026-11-21 (listening UAT in the D-318 batch) |
 | T-16 | Tuning with playtests: thresholds, order rate, bot difficulty | TR-005, TR-006 | T-11, T-12 | 3 | todo |
 
 ## Story T3 — Two teams race in mirrored kitchens
@@ -43,6 +49,10 @@ Wave 1 issues are pure rules with unit tests; nothing is drawn.
 | ID | Issue | Requirements | Depends on | Wave | Status |
 |---|---|---|---|---|---|
 | T-14 | Versus: 3 arenas side by side on one screen, team colour themes, normalised scoring, the cross-kitchen interactions chosen on board 3 | TR-052, TR-058, PLAT-025 | T-17, C-11, G-03 | 3 | todo |
+| T-14a | Versus rules and the three arenas: mirrored kitchens, teams, shared pantry, trade across, gold order, sabo, normalised score (D-347) | TR-052, TR-058, TR-057, PLAT-025 | T-11 | 3 | todo |
+| T-14b | Versus TV screen (board 3 `vs`) with team colour themes | TR-052, TR-061, PLAT-025 | T-14a | 3 | todo |
+| T-14c | Bots in versus fill each team to the chosen size | TR-053, TR-052 | T-14a, T-12b | 3 | todo |
+| T-18 | The renderer draws served dishes from the composition fields (portion anchors, containment footprints, outline flags) in `assets/src/pipeline.json`; half-detail metadata anchors are not halved (ART-PIPELINE §10) | TR-041, TR-040 | T-07, A-10 | 3 | merged 2026-11-19, in progress (closure owes a legible held dish and the 3 m TV check; D-286) |
 
 ## Carried from reviews
 

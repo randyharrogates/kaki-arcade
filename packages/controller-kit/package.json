@@ -5,11 +5,13 @@
   "description": "Phone controller kit parts",
   "type": "module",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./shell.css": "./src/shell.css"
   },
   "dependencies": {
     "@kaki/protocol": "workspace:*",
     "@kaki/ui": "workspace:*",
-    "preact": "11.2.0"
+    "preact": "11.2.0",
+    "@kaki/platform": "workspace:*"
   }
 }

@@ -14,11 +14,12 @@ export const ROOM_MAX_AGE_MS = 43200000;
 export const HOST_SNAPSHOT_MAX_AGE_MS = ROOM_MAX_AGE_MS;
 export interface HostCredentials { code: string; hostToken: string }
 export interface HostSnapshotInput {
+  musicRotation?: Readonly<Record<string, number>>;
   credentials: HostCredentials;
   createdAt: number;
   room: RoomState;
-  /** Cumulative session scores, keyed by seat-N, independent of the interrupted round. */
-  scores: Readonly<Record<string, number>>;
+  /** Completed-round totals keyed by seat-N, then game module metadata id. */
+  scores: Readonly<Record<string, Readonly<Record<string, number>>>>;
   results: readonly Results[];
   selection: { id: string; settings: JsonValue; saved: JsonValue } | null;
 }
@@ -33,20 +34,25 @@ function credentials(value: unknown): value is HostCredentials {
 }
 function validRoom(value: unknown): value is RoomState {
   if (!object(value) || !keys(value,
-    ['players', 'leader', 'phase', 'allowRunningJoin', 'clock']) || !Array.isArray(value.players) ||
+    ('blocked' in value ? ['players', 'leader', 'phase', 'allowRunningJoin', 'clock', 'blocked'] : ['players', 'leader', 'phase', 'allowRunningJoin', 'clock'])) || !Array.isArray(value.players) ||
     value.players.length > 8 || typeof value.allowRunningJoin !== 'boolean' ||
     !natural(value.clock) || !ROOM_PHASES.some(p => p === value.phase)) return false;
+  if (value.blocked !== undefined && (!Array.isArray(value.blocked) || !value.blocked.every((p: unknown) => object(p) && keys(p, ['browserId', ...('claimedBy' in p ? ['claimedBy'] : []), ...('formerClaimers' in p ? ['formerClaimers'] : []), 'seatToken']) && (p.formerClaimers === undefined || Array.isArray(p.formerClaimers) && p.formerClaimers.every((id: unknown) => typeof id === 'string' && TOKEN_PATTERN.test(id))) && (p.claimedBy === undefined || typeof p.claimedBy === 'string' && TOKEN_PATTERN.test(p.claimedBy)) && typeof p.browserId === 'string' && (p.browserId === '' || TOKEN_PATTERN.test(p.browserId)) && typeof p.seatToken === 'string' && TOKEN_PATTERN.test(p.seatToken)))) return false;
   const seats = new Set<number>();
   const tokens = new Set<string>();
   const names = new Set<string>();
   for (const p of value.players as unknown[]) {
-    if (!object(p) || !keys(p, ['seat', 'colour', 'name', 'seatToken', 'deviceId',
+    if (!object(p) || !keys(p, [...('browserId' in p ? ['browserId'] : []), ...('claimedBy' in p ? ['claimedBy'] : []), ...('formerClaimers' in p ? ['formerClaimers'] : []), ...('seatKey' in p ? ['seatKey'] : []), ...('tokenRotated' in p ? ['tokenRotated'] : []), 'seat', 'colour', 'name', 'seatToken', 'deviceId',
       'connectionId', 'disconnectedAt', 'midGameJoin', 'team', 'quality']) ||
       !natural(p.seat) || p.seat < 1 || p.seat > 8 || p.colour !== p.seat - 1 ||
       typeof p.name !== 'string' || checkNickname(p.name) !== 'ok' || hasBlockedWord(p.name) ||
       typeof p.seatToken !== 'string' || !TOKEN_PATTERN.test(p.seatToken) ||
-      p.deviceId !== '' || p.connectionId !== '' || !(p.disconnectedAt === null || natural(p.disconnectedAt)) ||
-      typeof p.midGameJoin !== 'boolean' || !(p.team === null || p.team === 'red' || p.team === 'blue') ||
+      (p.formerClaimers !== undefined && (!Array.isArray(p.formerClaimers) || !p.formerClaimers.every((id: unknown) => typeof id === 'string' && TOKEN_PATTERN.test(id)))) ||
+      (p.seatKey !== undefined && (typeof p.seatKey !== 'string' || !TOKEN_PATTERN.test(p.seatKey))) ||
+      (p.tokenRotated !== undefined && typeof p.tokenRotated !== 'boolean') ||
+      (p.claimedBy !== undefined && (typeof p.claimedBy !== 'string' || !TOKEN_PATTERN.test(p.claimedBy))) ||
+      (p.browserId !== undefined && (typeof p.browserId !== 'string' || !TOKEN_PATTERN.test(p.browserId))) || p.deviceId !== '' || p.connectionId !== '' || !(p.disconnectedAt === null || natural(p.disconnectedAt)) ||
+      typeof p.midGameJoin !== 'boolean' || !(p.team === null || p.team === 'red' || p.team === 'blue' || p.team === 'gold' || p.team === 'green') ||
       p.quality !== null || seats.has(p.seat) || tokens.has(p.seatToken) || names.has(nameSkeleton(p.name)))
       return false;
     seats.add(p.seat); tokens.add(p.seatToken); names.add(nameSkeleton(p.name));
@@ -62,7 +68,7 @@ function resultEntry(value: unknown, team: boolean): boolean {
   const base = team ? ['team', 'place', 'score'] : ['id', 'place', 'score', 'joinedMidGame'];
   if (!keys(value, 'extras' in value ? [...base, 'extras'] : base) ||
     !natural(value.place) || value.place < 1 || !finite(value.score)) return false;
-  return team ? value.team === 0 || value.team === 1 :
+  return team ? value.team === 0 || value.team === 1 || value.team === 2 || value.team === 3 :
     typeof value.id === 'string' && /^seat-[1-8]$/.test(value.id) &&
     typeof value.joinedMidGame === 'boolean';
 }
@@ -75,10 +81,9 @@ function validResults(value: unknown): boolean {
   const fields = ['mode', 'players', ...('extras' in value ? ['extras'] : [])];
   if (value.mode === 'teams') {
     fields.push('teams');
-    if (!Array.isArray(value.teams) || value.teams.length !== 2 ||
+    if (!Array.isArray(value.teams) || value.teams.length < 2 || value.teams.length > 4 ||
       !value.teams.every((p: unknown) => resultEntry(p, true)) ||
-      (value.teams[0] as Record<string, unknown>).team ===
-        (value.teams[1] as Record<string, unknown>).team) return false;
+      new Set(value.teams.map((row: Record<string, unknown>) => row.team)).size !== value.teams.length) return false;
   }
   if (value.mode === 'coop') { fields.push('score'); if (!finite(value.score)) return false; }
   return keys(value, fields);
@@ -86,7 +91,8 @@ function validResults(value: unknown): boolean {
 export type ValidateSelection = (id: string, settings: JsonValue) => boolean;
 function valid(value: unknown, now: number, selection: ValidateSelection): value is HostSnapshot {
   if (!safeJson(value) || !object(value) || !keys(value, ['version', 'writtenAt', 'createdAt',
-    'credentials', 'room', 'scores', 'results', 'selection']) ||
+    'credentials', 'room', 'scores', 'results', 'selection', ...('musicRotation' in value ? ['musicRotation'] : [])]) ||
+    (value.musicRotation !== undefined && (!object(value.musicRotation) || Object.keys(value.musicRotation).length > 64 || !Object.entries(value.musicRotation).every(([id, n]) => /^[a-z0-9-]+$/.test(id) && natural(n)))) ||
     value.version !== HOST_SNAPSHOT_VERSION || !natural(value.writtenAt) ||
     !natural(value.createdAt) || value.createdAt > value.writtenAt || value.writtenAt > now + 5000 ||
     now - value.writtenAt >= HOST_SNAPSHOT_MAX_AGE_MS ||
@@ -95,7 +101,8 @@ function valid(value: unknown, now: number, selection: ValidateSelection): value
     value.room.players.some(p => p.disconnectedAt !== null && p.disconnectedAt > (value.writtenAt as number)) ||
     !object(value.scores) ||
     Object.keys(value.scores).length > 8 ||
-    !Object.entries(value.scores).every(([id, score]) => /^seat-[1-8]$/.test(id) && finite(score)) ||
+    !Object.entries(value.scores).every(([id, games]) => /^seat-[1-8]$/.test(id) && object(games) &&
+      Object.entries(games).every(([gameId, score]) => /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(gameId) && finite(score))) ||
     !Array.isArray(value.results) || value.results.length > 1 || !value.results.every((r: unknown) => validResults(r))) return false;
   const picked = value.selection;
   return picked === null || object(picked) && keys(picked, ['id', 'settings', 'saved']) &&
@@ -111,8 +118,9 @@ function persistable(input: HostSnapshotInput, now: number): HostSnapshot {
   return { version: HOST_SNAPSHOT_VERSION, writtenAt: now, createdAt: Math.floor(input.createdAt),
     credentials: { ...input.credentials }, room: { ...input.room,
       players: input.room.players.map(p => ({ seat: p.seat, colour: p.colour, name: p.name,
-        seatToken: p.seatToken, deviceId: '', connectionId: '', disconnectedAt: p.disconnectedAt,
+        ...(p.seatKey ? { seatKey: p.seatKey } : {}), ...(p.tokenRotated !== undefined ? { tokenRotated: p.tokenRotated } : {}), ...(p.formerClaimers ? { formerClaimers: p.formerClaimers } : {}), ...(p.browserId ? { browserId: p.browserId } : {}), ...(p.claimedBy ? { claimedBy: p.claimedBy } : {}), seatToken: p.seatToken, deviceId: '', connectionId: '', disconnectedAt: p.disconnectedAt,
         midGameJoin: p.midGameJoin, team: p.team, quality: null })) },
+    ...(input.musicRotation ? { musicRotation: input.musicRotation } : {}),
     scores: input.scores, results, selection };
 }
 export function createHostSnapshotStore(o: {
@@ -154,6 +162,10 @@ export function createHostSnapshotStore(o: {
         if (text.length > HOST_SNAPSHOT_BYTES || storageBytes(text) > HOST_SNAPSHOT_BYTES)
           throw new Error('Invalid host snapshot');
         const snapshot: unknown = JSON.parse(text);
+        // Legacy totals may span games: retain identity/results without guessing attribution.
+        if (object(snapshot) && object(snapshot.scores) && safeJson(snapshot) &&
+          Object.entries(snapshot.scores).every(([id, score]) => /^seat-[1-8]$/.test(id) && finite(score)) &&
+          Object.keys(snapshot.scores).length <= 8) snapshot.scores = {};
         if (!valid(snapshot, o.clock.now(), o.validateSelection) ||
           expectedCode !== undefined && snapshot.credentials.code !== expectedCode)
           throw new Error('Invalid host snapshot');

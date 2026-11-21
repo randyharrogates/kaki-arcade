@@ -37,7 +37,7 @@ export type JsonValue =
 /** A player's identity for the length of a room. Opaque to games. */
 export type PlayerId = string;
 /** The two teams (PLAT-025). The console gives each a name and a colour theme. */
-export type TeamId = 0 | 1;
+export type TeamId = 0 | 1 | 2 | 3;
 /**
  * The name of a design token in `packages/ui`, such as `seat-3` or `team-red`. Games name
  * colours; they never hold colour values. Only the decided seat, team and shape tokens.
@@ -63,6 +63,8 @@ export interface PlayerInfo {
   readonly team?: TeamId;
 }
 export interface GameMeta {
+  /** Original loop ids, rotated once per match by the room shell (D-314). */
+  readonly music?: readonly string[];
   /** Folder-style id, for example `peek-poker`. Lower-case letters, digits and hyphens. */
   readonly id: string;
   /** Shown in the picker (PLAT-020). */
@@ -76,14 +78,32 @@ export interface GameMeta {
   };
   /**
    * `none`: never in teams. `optional`: the leader may turn teams on in the lobby.
-   * `required`: always two teams. With teams on, each team has at least one player, so a team
+   * `required`: always teams. With teams on, each team has at least one player, so a team
    * match needs two players or more.
    */
   readonly teams: 'none' | 'optional' | 'required';
+  /** PLAT-025: maximum team count; omitted means two. */
+  readonly maxTeams?: 2 | 3 | 4;
+  /** Maximum players per team; omitted means unlimited. */
+  readonly maxTeamSize?: number;
+  /** Require teams at this player count and above; omitted means no threshold. */
+  readonly teamsFromPlayers?: number;
   /** Players work together for one shared score (in at least one way of playing). */
   readonly coop: boolean;
   /** Playable by one person alone. Must be true exactly when `players.min` is 1. */
   readonly solo: boolean;
+  /**
+   * PLAT-008: may a phone join while this game is running? `true`: the shell seats it at once and
+   * calls `join`; the game keeps the joiner out of play, with a safe waiting layout and private
+   * view, until its own next join point (for example the next question or round), then starts it
+   * with the game's starting score. `false`: the phone waits for the lobby and is let in when the
+   * TV returns to the picker, lobby or results. Each game spec says which (RZ-014, PP-013, TR-056).
+   * While a match uses teams the host holds a new phone even when this is `true`, and lets it in
+   * at the picker or results (D-202; which team a late joiner gets is OQ-048).
+   */
+  readonly midGameJoin: boolean;
+  /** CTRL-009: local TV seats play, or watch without game membership or private output. */
+  readonly localSeat: 'play' | 'watch';
 }
 /**
  * How `step`, `join`, `leave`, `pause` and `resume` treat the state they are given.
@@ -170,14 +190,22 @@ export type AssetManifest = readonly Asset[];
 /** What a game is given before a match exists: for its settings screen and for `init`. */
 export interface SetupContext {
   /**
+   * True until this room completes a round of this game; derived from room totals.
+   * Absent means false, so contexts built by tests and other games need not set it.
+   */
+  readonly firstInRoom?: boolean;
+  /**
    * The parsed contents of every `data` asset named so far, by key: those from
    * `preload(null)` when the settings are being drawn, and also those from
    * `preload(settings)` by the time `init` is called.
    */
   readonly data: Readonly<Record<string, JsonValue>>;
   /**
-   * What this game last asked the host device to keep (`save(state)`), or null. Personal
-   * bests, stars per level, recently seen questions (DATA-002).
+   * What this game last asked the host device to keep (`save(state)`): personal bests,
+   * stars per level and recently seen questions (DATA-002). Read on every Start;
+   * saved after results and on quit to the picker. For registered game records, null
+   * means unreadable (nothing is written that match); a missing record uses empty().
+   * One key per game: `kaki.host-device.game.<id>.progress-v1`.
    */
   readonly saved: JsonValue;
   /** Whether the lobby's teams switch is on for this match (PLAT-025). */
@@ -199,11 +227,17 @@ export interface PlayerResult {
   /** Anything else the results screen of this game shows for the player. */
   readonly extras?: JsonValue;
 }
+/** extras.detail is an optional game-supplied, plain-text results detail line (at most 89 characters). */
+export type TeamResultExtras = {
+  /** Plain text supplied by the game, for example "240 points · 2 stars". */
+  readonly detail?: string;
+} & Readonly<Record<string, JsonValue>>;
 export interface TeamResult {
   readonly team: TeamId;
   readonly place: number;
   readonly score: number;
-  readonly extras?: JsonValue;
+  /** Optional game-neutral detail plus any other game-supplied JSON fields. */
+  readonly extras?: TeamResultExtras;
 }
 /**
  * The standings. `results(state)` may be called at any step (a scoreboard between rounds) and
@@ -211,14 +245,14 @@ export interface TeamResult {
  */
 export interface Results {
   /**
-   * What is ranked. `players`: each player for themselves. `teams`: the two teams, with the
+   * What is ranked. `players`: each player for themselves. `teams`: every team in use, with the
    * players' own scores still listed. `coop`: nobody is ranked; every player has place 1 and
    * `score` is the shared score.
    */
   readonly mode: 'players' | 'teams' | 'coop';
   /** Every player now in the match, exactly once, best place first. */
   readonly players: readonly PlayerResult[];
-  /** Both teams, best place first. Present exactly when the match is played in teams. */
+  /** Every team in use, exactly once, best place first. Present exactly when the match is played in teams. */
   readonly teams?: readonly TeamResult[];
   /** The shared score. Present exactly when `mode` is `coop`. */
   readonly score?: number;
@@ -261,6 +295,8 @@ export interface GameModule<
   View = unknown,
 > {
   readonly meta: GameMeta;
+  /** Phone picture ids to packed source keys; the shell resolves hashed URLs after selection. */
+  readonly controllerImages?: Readonly<Record<string, string>>;
   /** Leave out for `returns-new`. */
   readonly stepMode?: StepMode;
   /** Opt out of the structural-sharing check only for genuinely tiny states. Explain why. */
@@ -307,6 +343,14 @@ export interface GameModule<
    */
   join(state: State, player: PlayerInfo): State;
   /**
+   * Optional. Only for a game that declares `midGameJoin` and uses teams: which team a
+   * newcomer joins in a running team match (C-21, D-285). Pure and deterministic from state.
+   * The session asks before `join`, the host records the team on the room seat, and `join`
+   * then receives `player.team` as usual. Without it, newcomers to a team match wait
+   * for the next lobby.
+   */
+  joinTeam?(state: State): TeamId;
+  /**
    * A player is gone for good (their two minutes to return ran out, or they quit). Must not
    * score: nobody's score changes. Must never throw, whoever leaves: the last player, or the
    * last of a team. An id that is not in the match is ignored.
@@ -322,6 +366,8 @@ export interface GameModule<
    * `pause` lets a game hide what must not be studied while paused (cards being memorised);
    * `resume` must undo it exactly: `resume(pause(state))` has the same hash as `state`.
    */
+  /** PLAT-035: false on inter-round scoreboards/final screens; pure absent-player pause eligibility. */
+  pauseOnDisconnect?(state: State): boolean;
   pause?(state: State): State;
   resume?(state: State): State;
   /** What the TV draws. Plain JSON. Pure: no change to the state, equal output for equal state. */
@@ -416,7 +462,7 @@ export const SEAT_COLOURS: readonly ColourToken[] = [
   'seat-7',
   'seat-8',
 ];
-export const TEAM_COLOURS: readonly [ColourToken, ColourToken] = ['team-red', 'team-blue'];
+export const TEAM_COLOURS: readonly ColourToken[] = ['team-red', 'team-blue', 'seat-3', 'seat-4'];
 export const SHAPE_COLOURS = {
   cross: 'shape-cross',
   circle: 'shape-circle',

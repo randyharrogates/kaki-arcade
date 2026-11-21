@@ -1,0 +1,572 @@
+{
+  "measurement": "whole GameModule.step in Node; seed 808 warm-up excluded",
+  "levels": [
+    {
+      "perf": true,
+      "level": 1,
+      "samples": 37800,
+      "p95": 0.39470799999980954,
+      "p99": 0.6469170000000304
+    },
+    {
+      "perf": true,
+      "level": 2,
+      "samples": 37800,
+      "p95": 0.30841700000019046,
+      "p99": 0.4772919999995793
+    },
+    {
+      "perf": true,
+      "level": 3,
+      "samples": 37800,
+      "p95": 0.2880409999997937,
+      "p99": 0.3953330000003916
+    },
+    {
+      "perf": true,
+      "level": 4,
+      "samples": 37800,
+      "p95": 0.2742080000025453,
+      "p99": 0.37462500000401633
+    },
+    {
+      "perf": true,
+      "level": 5,
+      "samples": 37800,
+      "p95": 0.4041250000009313,
+      "p99": 0.6490409999969415
+    },
+    {
+      "perf": true,
+      "level": 6,
+      "samples": 37800,
+      "p95": 0.3952080000017304,
+      "p99": 0.5505839999968885
+    },
+    {
+      "perf": true,
+      "level": 7,
+      "samples": 37800,
+      "p95": 0.34691700000257697,
+      "p99": 0.43270800000755116
+    },
+    {
+      "perf": true,
+      "level": 8,
+      "samples": 37800,
+      "p95": 0.39241699999547563,
+      "p99": 0.4870420000079321
+    }
+  ],
+  "rounds": [
+    {
+      "level": 1,
+      "seed": 808,
+      "dishes": 17,
+      "score": 1705,
+      "expired": 3,
+      "stars": 1,
+      "longest": 3.566666666666667,
+      "p95": 0.4366669999999431,
+      "served": [
+        "chicken-rice"
+      ]
+    },
+    {
+      "level": 1,
+      "seed": 809,
+      "dishes": 17,
+      "score": 1699,
+      "expired": 3,
+      "stars": 1,
+      "longest": 2.216666666666667,
+      "p95": 0.3756249999996726,
+      "served": [
+        "chicken-rice"
+      ]
+    },
+    {
+      "level": 1,
+      "seed": 810,
+      "dishes": 17,
+      "score": 1688,
+      "expired": 3,
+      "stars": 1,
+      "longest": 2.533333333333333,
+      "p95": 0.3773750000000291,
+      "served": [
+        "chicken-rice"
+      ]
+    },
+    {
+      "level": 1,
+      "seed": 811,
+      "dishes": 16,
+      "score": 1585,
+      "expired": 3,
+      "stars": 1,
+      "longest": 1.9833333333333334,
+      "p95": 0.42170900000019174,
+      "served": [
+        "chicken-rice"
+      ]
+    },
+    {
+      "level": 2,
+      "seed": 808,
+      "dishes": 18,
+      "score": 773,
+      "expired": 8,
+      "stars": 0,
+      "longest": 4.1,
+      "p95": 0.46229200000016135,
+      "served": [
+        "chicken-rice",
+        "kopi-teh"
+      ]
+    },
+    {
+      "level": 2,
+      "seed": 809,
+      "dishes": 16,
+      "score": 660,
+      "expired": 10,
+      "stars": 0,
+      "longest": 2.7333333333333334,
+      "p95": 0.4047499999978754,
+      "served": [
+        "chicken-rice",
+        "kopi-teh"
+      ]
+    },
+    {
+      "level": 2,
+      "seed": 810,
+      "dishes": 13,
+      "score": 526,
+      "expired": 11,
+      "stars": 0,
+      "longest": 4.3,
+      "p95": 0.24379200000112178,
+      "served": [
+        "chicken-rice",
+        "kopi-teh"
+      ]
+    },
+    {
+      "level": 2,
+      "seed": 811,
+      "dishes": 16,
+      "score": 781,
+      "expired": 8,
+      "stars": 0,
+      "longest": 3.05,
+      "p95": 0.24220799999966403,
+      "served": [
+        "chicken-rice",
+        "kopi-teh"
+      ]
+    },
+    {
+      "level": 3,
+      "seed": 808,
+      "dishes": 14,
+      "score": 883,
+      "expired": 7,
+      "stars": 0,
+      "longest": 1.9333333333333333,
+      "p95": 0.2172500000015134,
+      "served": [
+        "kopi-teh",
+        "char-kway-teow",
+        "chicken-rice"
+      ]
+    },
+    {
+      "level": 3,
+      "seed": 809,
+      "dishes": 16,
+      "score": 1054,
+      "expired": 8,
+      "stars": 0,
+      "longest": 3.066666666666667,
+      "p95": 0.23633399999744142,
+      "served": [
+        "chicken-rice",
+        "kopi-teh",
+        "char-kway-teow"
+      ]
+    },
+    {
+      "level": 3,
+      "seed": 810,
+      "dishes": 13,
+      "score": 862,
+      "expired": 8,
+      "stars": 0,
+      "longest": 4.083333333333333,
+      "p95": 0.3217919999988226,
+      "served": [
+        "char-kway-teow",
+        "chicken-rice",
+        "kopi-teh"
+      ]
+    },
+    {
+      "level": 3,
+      "seed": 811,
+      "dishes": 14,
+      "score": 784,
+      "expired": 9,
+      "stars": 0,
+      "longest": 2.716666666666667,
+      "p95": 0.2852080000011483,
+      "served": [
+        "kopi-teh",
+        "char-kway-teow",
+        "chicken-rice"
+      ]
+    },
+    {
+      "level": 4,
+      "seed": 808,
+      "dishes": 12,
+      "score": 613,
+      "expired": 11,
+      "stars": 0,
+      "longest": 2.8333333333333335,
+      "p95": 0.28454100000089966,
+      "served": [
+        "char-kway-teow",
+        "kopi-teh",
+        "satay"
+      ]
+    },
+    {
+      "level": 4,
+      "seed": 809,
+      "dishes": 12,
+      "score": 691,
+      "expired": 10,
+      "stars": 0,
+      "longest": 4.133333333333334,
+      "p95": 0.26600000000325963,
+      "served": [
+        "chicken-rice",
+        "char-kway-teow",
+        "satay",
+        "kopi-teh"
+      ]
+    },
+    {
+      "level": 4,
+      "seed": 810,
+      "dishes": 12,
+      "score": 524,
+      "expired": 10,
+      "stars": 0,
+      "longest": 4.1,
+      "p95": 0.29445799999666633,
+      "served": [
+        "kopi-teh",
+        "char-kway-teow"
+      ]
+    },
+    {
+      "level": 4,
+      "seed": 811,
+      "dishes": 11,
+      "score": 635,
+      "expired": 10,
+      "stars": 0,
+      "longest": 4.133333333333334,
+      "p95": 0.23900000000139698,
+      "served": [
+        "chicken-rice",
+        "kopi-teh",
+        "char-kway-teow",
+        "satay"
+      ]
+    },
+    {
+      "level": 5,
+      "seed": 808,
+      "dishes": 20,
+      "score": 1552,
+      "expired": 5,
+      "stars": 1,
+      "longest": 2.75,
+      "p95": 0.7801659999968251,
+      "served": [
+        "kopi-teh",
+        "satay",
+        "laksa",
+        "chicken-rice",
+        "char-kway-teow"
+      ]
+    },
+    {
+      "level": 5,
+      "seed": 809,
+      "dishes": 21,
+      "score": 1409,
+      "expired": 5,
+      "stars": 1,
+      "longest": 2.7333333333333334,
+      "p95": 0.5573750000039581,
+      "served": [
+        "char-kway-teow",
+        "laksa",
+        "kopi-teh",
+        "satay",
+        "chicken-rice"
+      ]
+    },
+    {
+      "level": 5,
+      "seed": 810,
+      "dishes": 17,
+      "score": 1380,
+      "expired": 6,
+      "stars": 1,
+      "longest": 4.416666666666667,
+      "p95": 0.3523750000022119,
+      "served": [
+        "chicken-rice",
+        "char-kway-teow",
+        "kopi-teh",
+        "satay",
+        "laksa"
+      ]
+    },
+    {
+      "level": 5,
+      "seed": 811,
+      "dishes": 17,
+      "score": 1337,
+      "expired": 7,
+      "stars": 1,
+      "longest": 3.35,
+      "p95": 0.32045800000196323,
+      "served": [
+        "char-kway-teow",
+        "laksa",
+        "kopi-teh",
+        "satay",
+        "chicken-rice"
+      ]
+    },
+    {
+      "level": 6,
+      "seed": 808,
+      "dishes": 13,
+      "score": 1085,
+      "expired": 8,
+      "stars": 1,
+      "longest": 3.2333333333333334,
+      "p95": 0.4882499999948777,
+      "served": [
+        "laksa",
+        "satay",
+        "char-kway-teow",
+        "chicken-rice",
+        "rojak",
+        "kopi-teh"
+      ]
+    },
+    {
+      "level": 6,
+      "seed": 809,
+      "dishes": 14,
+      "score": 1037,
+      "expired": 6,
+      "stars": 0,
+      "longest": 4.016666666666667,
+      "p95": 0.3730000000068685,
+      "served": [
+        "kopi-teh",
+        "chicken-rice",
+        "char-kway-teow",
+        "rojak",
+        "laksa",
+        "satay"
+      ]
+    },
+    {
+      "level": 6,
+      "seed": 810,
+      "dishes": 10,
+      "score": 834,
+      "expired": 9,
+      "stars": 0,
+      "longest": 4.1,
+      "p95": 0.31933399999979883,
+      "served": [
+        "char-kway-teow",
+        "rojak",
+        "laksa",
+        "satay",
+        "chicken-rice"
+      ]
+    },
+    {
+      "level": 6,
+      "seed": 811,
+      "dishes": 14,
+      "score": 1184,
+      "expired": 6,
+      "stars": 1,
+      "longest": 4.083333333333333,
+      "p95": 0.45241700000769924,
+      "served": [
+        "laksa",
+        "kopi-teh",
+        "char-kway-teow",
+        "chicken-rice",
+        "rojak",
+        "satay"
+      ]
+    },
+    {
+      "level": 7,
+      "seed": 808,
+      "dishes": 13,
+      "score": 1031,
+      "expired": 7,
+      "stars": 0,
+      "longest": 3.933333333333333,
+      "p95": 0.35300000000279397,
+      "served": [
+        "rojak",
+        "char-kway-teow",
+        "laksa",
+        "kopi-teh",
+        "satay",
+        "kaya-toast"
+      ]
+    },
+    {
+      "level": 7,
+      "seed": 809,
+      "dishes": 15,
+      "score": 1265,
+      "expired": 7,
+      "stars": 1,
+      "longest": 6.483333333333333,
+      "p95": 0.3250830000033602,
+      "served": [
+        "char-kway-teow",
+        "satay",
+        "laksa",
+        "rojak",
+        "chicken-rice"
+      ]
+    },
+    {
+      "level": 7,
+      "seed": 810,
+      "dishes": 15,
+      "score": 1086,
+      "expired": 7,
+      "stars": 1,
+      "longest": 4.1,
+      "p95": 0.28858300000138115,
+      "served": [
+        "char-kway-teow",
+        "laksa",
+        "rojak",
+        "chicken-rice",
+        "kopi-teh"
+      ]
+    },
+    {
+      "level": 7,
+      "seed": 811,
+      "dishes": 11,
+      "score": 984,
+      "expired": 8,
+      "stars": 0,
+      "longest": 6.466666666666667,
+      "p95": 0.3834999999962747,
+      "served": [
+        "kaya-toast",
+        "satay",
+        "rojak",
+        "chicken-rice",
+        "kopi-teh"
+      ]
+    },
+    {
+      "level": 8,
+      "seed": 808,
+      "dishes": 13,
+      "score": 1001,
+      "expired": 8,
+      "stars": 0,
+      "longest": 2.4833333333333334,
+      "p95": 0.33704099999158643,
+      "served": [
+        "rojak",
+        "char-kway-teow",
+        "kopi-teh",
+        "satay",
+        "kaya-toast",
+        "chicken-rice",
+        "laksa"
+      ]
+    },
+    {
+      "level": 8,
+      "seed": 809,
+      "dishes": 12,
+      "score": 960,
+      "expired": 7,
+      "stars": 0,
+      "longest": 2.5833333333333335,
+      "p95": 0.33000000000174623,
+      "served": [
+        "char-kway-teow",
+        "satay",
+        "laksa",
+        "kaya-toast",
+        "chicken-rice"
+      ]
+    },
+    {
+      "level": 8,
+      "seed": 810,
+      "dishes": 13,
+      "score": 917,
+      "expired": 7,
+      "stars": 0,
+      "longest": 4.233333333333333,
+      "p95": 0.30408299999544397,
+      "served": [
+        "char-kway-teow",
+        "laksa",
+        "kaya-toast",
+        "satay",
+        "kopi-teh",
+        "chicken-rice"
+      ]
+    },
+    {
+      "level": 8,
+      "seed": 811,
+      "dishes": 12,
+      "score": 1023,
+      "expired": 7,
+      "stars": 0,
+      "longest": 5.183333333333334,
+      "p95": 0.44891599999391474,
+      "served": [
+        "kaya-toast",
+        "satay",
+        "rojak",
+        "kopi-teh",
+        "char-kway-teow"
+      ]
+    }
+  ],
+  "maxStillSeconds": 6.483333333333333
+}

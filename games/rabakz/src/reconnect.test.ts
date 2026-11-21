@@ -15,8 +15,8 @@ const bank: Question[] = Array.from({ length: 10 }, (_, i) => ({
   correct: 0, category: 'General', difficulty: 'easy', type: 'multiple-choice', region: 'general',
 }));
 
-const settings = { length: 10, difficulty: 'mixed' } as const;
-const context = { data: { [QUESTION_DATA]: questionData(bank) }, saved: null, teams: false };
+const settings = { length: 10, timePerQuestion: 20, difficulty: 'mixed' } as const;
+const context = { data: { 'categories.json': { budgetBytes: 0, categories: [{ id: 'general', title: 'General', region: 'general', plain: { easy: 50, medium: 50, hard: 50 }, pictures: { easy: 0, medium: 0, hard: 0 }, bytes: 0, largestPicture: 0 }] }, [QUESTION_DATA]: questionData(bank) }, saved: null, teams: false };
 
 function setup(teams = false) {
   let now = 1000;
@@ -79,7 +79,7 @@ describe('PLAT-007 PLAT-009 rabakz reconnect', { timeout: 60_000 }, () => {
     const state = r.session.state;
     if (state === undefined) throw new Error('Missing state');
     const results = safeSessionResults(game, state, [game.results(state)]);
-    const scores = { 'seat-1': 83, 'seat-2': 42 };
+    const scores = { 'seat-1': { [game.meta.id]: 83 }, 'seat-2': { [game.meta.id]: 42 } };
     expect(r.store.write({ credentials: { code: 'BCDF2345', hostToken: 'a'.repeat(32) },
       createdAt: 1000, room: r.room, scores, results, selection: savedSelection(game, state, settings),
     })).toBe(true);

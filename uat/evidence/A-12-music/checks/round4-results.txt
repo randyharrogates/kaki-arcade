@@ -1,0 +1,37 @@
+A-12 round 4 — review 1 checks
+Requirements: PLAT-036, RZ-035, PP-034, TR-063 music, PERF-022/023; D-314.
+All checks ran sequentially, with VITEST_MAX_WORKERS=2 and 900-second outer limits.
+Completed broad Vitest commands excluded **/*.dom.test.ts, **/*browser*,
+**/layout-fixtures.test.ts and **/team-polish.test.ts. No browser acceptance claimed.
+
+1. Vitest packages/platform apps/web tools --maxWorkers=2:
+   Broad run: 140 files passed, 1 pipeline wrapper failed; 2089 tests passed,
+   1 failed, 1 skipped; duration 126.60 s (127.32 s wall).
+   After correcting synthetic art fixtures (including real subprocess scores),
+   pipeline wrapper rerun: 1 file / 7 tests passed, 72.33 s (73.50 s wall).
+   Combined requested coverage: 141 files, 2090 passed tests, 1 skipped.
+   Final focused regressions after type/lint fixture edits: 4 files / 51 tests
+   passed, 15.76 s (16.24 s wall). Composer wrapper: 15.574 s, below 60 s.
+   Earlier failures were synthetic fixtures missing newly required music scores
+   and a new Start test lacking a session stub; final relevant reruns passed.
+   Initial invocation stopped after discovering browser tests with non-DOM names;
+   completed invocations explicitly excluded them.
+2. Python music unittest suite: 3 tests passed, 11.711 s (11.77 s wall).
+3. pnpm exec tsc -b tsconfig.build.json: passed, 9.03 s wall.
+   Initial test-fixture inferred-type error corrected before successful rerun.
+4. ESLint all changed TS/TSX/MJS files plus tools/music/compose.test.ts:
+   passed, zero warnings, 4.64 s wall. Initial three lint errors corrected.
+git diff --check: passed.
+
+Measured rendered stereo PCM (len(pcm)/4 frames), rate 48000 Hz:
+A: 1645714 frames; loopEnd 34.285708333333 s; loopEnd * rate = 1645714.
+B: 1536000 frames; loopEnd 32.000000000000 s; loopEnd * rate = 1536000.
+C: 1843200 frames; loopEnd 38.400000000000 s; loopEnd * rate = 1843200.
+Writer uses the composer's same round(bars * 4 * (60 / tempo) * rate) formula.
+Player and adapter tests assert manifest timing; a 35 s decoded buffer loops
+at A's 1645714 / 48000 s instead of its padded duration.
+These are PCM measurements and fake-context scheduling assertions, not browser
+codec/listening measurements. Batch browser/audio UAT remains with the integrator.
+
+No commits, installs or network operations. No full pnpm verify or browser UAT.
+Existing untracked uat/evidence/A-12-music/round3/ left untouched.

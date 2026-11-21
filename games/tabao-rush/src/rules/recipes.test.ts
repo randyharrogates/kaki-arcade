@@ -1,3 +1,4 @@
+import { conformanceTimeout } from '@kaki/platform/kit';
 import { withOrder } from './orders.fixture';
 import * as fs from 'node:fs';
 import { performance } from 'node:perf_hooks';
@@ -5,7 +6,8 @@ import { describe, expect, it } from 'vitest';
 import { cloneState, decodeState, encodeState, hashState } from '@kaki/sim-core';
 import { BUTTON, createTick, EMPTY_SETUP, STEP_MS } from '@kaki/platform';
 import { formatReport, readSources, runConformance } from '@kaki/platform/kit';
-import { tabaoRush, ROUND_STEPS } from './game';
+import { ROUND_STEPS } from './game';
+import { tabaoRush } from './playing.fixture';
 import { CAPACITY, checkRecipe, containerOf, food, RECIPES, REJECTION_STEPS } from './recipes';
 import type { Recipe, Rejection } from './recipes';
 import { inventory, items } from './state';
@@ -299,8 +301,10 @@ function save(name: string, value: string) {
   if (process.env.T04_EVIDENCE === '1') fs.writeFileSync(new URL(name, evidence), value);
 }
 
-describe('TR-003 TR-004 TR-040 full recipe matches', { timeout: 120000 }, () => {
-  it('passes the unchanged conformance kit at 1 and 8 cooks with cooking and serving inputs', () => {
+// The conformance test carries its own measured limit (C-20, D-259, superseding D-146 for that test);
+// the describe's 240 s governs the other full-match tests here.
+describe('TR-003 TR-004 TR-040 full recipe matches', { timeout: 240000 }, () => {
+  it('passes the unchanged conformance kit at 1 and 8 cooks with cooking and serving inputs', { timeout: conformanceTimeout(137981) }, () => {
     const driver = new Journey(); driver.dish('chicken-rice'); driver.serve();
     // Keep the recorded cooking/service journey; omit unused mechanisms from this kit fixture.
     const active = new Set<StationType>(['chop', 'rice', 'plating', 'serving', 'dish-rack', 'return-counter']);
@@ -317,7 +321,7 @@ describe('TR-003 TR-004 TR-040 full recipe matches', { timeout: 120000 }, () => 
         if (!player) return {};
         return { pads: { [player.id]: driver.pads[context.step] ?? { stick: [0, 0], buttons: [] } } };
       },
-    })), { sources: readSources(fs, new URL('.', import.meta.url).pathname) });
+    })), { sources: readSources(fs, new URL('..', import.meta.url).pathname) });
     save('conformance.txt', formatReport(report)); save('conformance.json', JSON.stringify(report, null, 2));
     expect(report.ok, formatReport(report)).toBe(true);
   });

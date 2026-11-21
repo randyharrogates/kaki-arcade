@@ -1,0 +1,35 @@
+
+ RUN  v4.1.12 /Users/randy/projects/personal/web-apps/kaki-arcade-wt/T-12b
+
+{"level":4,"seed":808,"idleHuman":false,"served":11,"expired":12,"moves":68,"reversals":0,"longestStillTicks":360,"stillAt":1921,"cookBlockTicks":53,"cookBlockedShare":0.42063492063492064,"onPathIdle":0,"longestPath":39,"maxStuck":177,"stuckBots":0,"causes":[]}
+{"level":4,"seed":808,"idleHuman":true,"served":12,"expired":11,"moves":69,"reversals":0,"longestStillTicks":301,"stillAt":301,"cookBlockTicks":1,"cookBlockedShare":0.007936507936507936,"onPathIdle":0,"longestPath":39,"maxStuck":170,"stuckBots":0,"causes":[]}
+{"level":4,"seed":809,"idleHuman":false,"served":10,"expired":9,"moves":69,"reversals":0,"longestStillTicks":301,"stillAt":301,"cookBlockTicks":79,"cookBlockedShare":0.626984126984127,"onPathIdle":0,"longestPath":40,"maxStuck":197,"stuckBots":0,"causes":[]}
+{"level":4,"seed":809,"idleHuman":true,"served":12,"expired":10,"moves":69,"reversals":0,"longestStillTicks":301,"stillAt":301,"cookBlockTicks":23,"cookBlockedShare":0.18253968253968253,"onPathIdle":0,"longestPath":39,"maxStuck":248,"stuckBots":0,"causes":[]}
+{"level":4,"seed":810,"idleHuman":false,"served":13,"expired":11,"moves":67,"reversals":0,"longestStillTicks":540,"stillAt":5701,"cookBlockTicks":107,"cookBlockedShare":0.8492063492063492,"onPathIdle":0,"longestPath":39,"maxStuck":126,"stuckBots":0,"causes":[]}
+{"level":4,"seed":810,"idleHuman":true,"served":12,"expired":10,"moves":69,"reversals":0,"longestStillTicks":301,"stillAt":301,"cookBlockTicks":95,"cookBlockedShare":0.753968253968254,"onPathIdle":0,"longestPath":39,"maxStuck":246,"stuckBots":0,"causes":[]}
+{"level":4,"seed":811,"idleHuman":false,"served":10,"expired":11,"moves":69,"reversals":0,"longestStillTicks":301,"stillAt":301,"cookBlockTicks":49,"cookBlockedShare":0.3888888888888889,"onPathIdle":0,"longestPath":39,"maxStuck":167,"stuckBots":0,"causes":[]}
+{"level":4,"seed":811,"idleHuman":true,"served":11,"expired":10,"moves":69,"reversals":0,"longestStillTicks":301,"stillAt":301,"cookBlockTicks":107,"cookBlockedShare":0.8492063492063492,"onPathIdle":0,"longestPath":40,"maxStuck":250,"stuckBots":0,"causes":[]}
+{"level":6,"seed":808,"idleHuman":false,"served":13,"expired":10,"moves":69,"reversals":0,"longestStillTicks":301,"stillAt":301,"cookBlockTicks":1,"cookBlockedShare":0.007936507936507936,"onPathIdle":0,"longestPath":39,"maxStuck":170,"stuckBots":0,"causes":[]}
+{"level":6,"seed":808,"idleHuman":true,"served":13,"expired":8,"moves":69,"reversals":0,"longestStillTicks":301,"stillAt":301,"cookBlockTicks":17,"cookBlockedShare":0.1349206349206349,"onPathIdle":0,"longestPath":39,"maxStuck":194,"stuckBots":0,"causes":[]}
+{"level":6,"seed":809,"idleHuman":false,"served":14,"expired":5,"moves":69,"reversals":0,"longestStillTicks":301,"stillAt":301,"cookBlockTicks":8,"cookBlockedShare":0.06349206349206349,"onPathIdle":0,"longestPath":39,"maxStuck":183,"stuckBots":0,"causes":[]}
+{"level":6,"seed":809,"idleHuman":true,"served":14,"expired":6,"moves":69,"reversals":0,"longestStillTicks":301,"stillAt":301,"cookBlockTicks":9,"cookBlockedShare":0.07142857142857142,"onPathIdle":0,"longestPath":39,"maxStuck":241,"stuckBots":0,"causes":[]}
+{"level":6,"seed":810,"idleHuman":false,"served":10,"expired":8,"moves":69,"reversals":0,"longestStillTicks":301,"stillAt":301,"cookBlockTicks":1,"cookBlockedShare":0.007936507936507936,"onPathIdle":0,"longestPath":39,"maxStuck":181,"stuckBots":0,"causes":[]}
+{"level":6,"seed":810,"idleHuman":true,"served":10,"expired":9,"moves":69,"reversals":0,"longestStillTicks":301,"stillAt":301,"cookBlockTicks":0,"cookBlockedShare":0,"onPathIdle":0,"longestPath":39,"maxStuck":246,"stuckBots":0,"causes":[]}
+{"level":6,"seed":811,"idleHuman":false,"served":13,"expired":7,"moves":68,"reversals":0,"longestStillTicks":360,"stillAt":5341,"cookBlockTicks":31,"cookBlockedShare":0.24603174603174602,"onPathIdle":0,"longestPath":39,"maxStuck":191,"stuckBots":0,"causes":[]}
+{"level":6,"seed":811,"idleHuman":true,"served":14,"expired":6,"moves":69,"reversals":0,"longestStillTicks":301,"stillAt":301,"cookBlockTicks":0,"cookBlockedShare":0,"onPathIdle":0,"longestPath":39,"maxStuck":245,"stuckBots":0,"causes":[]}
+{"level":8,"seed":808,"idleHuman":false,"served":12,"expired":10,"moves":69,"reversals":0,"longestStillTicks":301,"stillAt":301,"cookBlockTicks":26,"cookBlockedShare":0.20634920634920634,"onPathIdle":0,"longestPath":39,"maxStuck":199,"stuckBots":0,"causes":[]}
+{"level":8,"seed":808,"idleHuman":true,"served":13,"expired":8,"moves":68,"reversals":0,"longestStillTicks":360,"stillAt":9661,"cookBlockTicks":9,"cookBlockedShare":0.07142857142857142,"onPathIdle":0,"longestPath":54,"maxStuck":153,"stuckBots":0,"causes":[]}
+{"level":8,"seed":809,"idleHuman":false,"served":12,"expired":8,"moves":69,"reversals":0,"longestStillTicks":301,"stillAt":301,"cookBlockTicks":51,"cookBlockedShare":0.40476190476190477,"onPathIdle":0,"longestPath":39,"maxStuck":193,"stuckBots":0,"causes":[]}
+{"level":8,"seed":809,"idleHuman":true,"served":12,"expired":7,"moves":67,"reversals":0,"longestStillTicks":360,"stillAt":3721,"cookBlockTicks":61,"cookBlockedShare":0.48412698412698413,"onPathIdle":0,"longestPath":39,"maxStuck":183,"stuckBots":0,"causes":[]}
+{"level":8,"seed":810,"idleHuman":false,"served":12,"expired":8,"moves":69,"reversals":0,"longestStillTicks":301,"stillAt":301,"cookBlockTicks":67,"cookBlockedShare":0.5317460317460317,"onPathIdle":0,"longestPath":42,"maxStuck":131,"stuckBots":0,"causes":[]}
+{"level":8,"seed":810,"idleHuman":true,"served":13,"expired":7,"moves":69,"reversals":0,"longestStillTicks":301,"stillAt":301,"cookBlockTicks":30,"cookBlockedShare":0.23809523809523808,"onPathIdle":0,"longestPath":39,"maxStuck":254,"stuckBots":0,"causes":[]}
+{"level":8,"seed":811,"idleHuman":false,"served":12,"expired":8,"moves":69,"reversals":0,"longestStillTicks":301,"stillAt":301,"cookBlockTicks":79,"cookBlockedShare":0.626984126984127,"onPathIdle":0,"longestPath":39,"maxStuck":159,"stuckBots":0,"causes":[]}
+{"level":8,"seed":811,"idleHuman":true,"served":12,"expired":7,"moves":67,"reversals":0,"longestStillTicks":360,"stillAt":11641,"cookBlockTicks":644,"cookBlockedShare":5.111111111111111,"onPathIdle":0,"longestPath":39,"maxStuck":311,"stuckBots":0,"causes":[]}
+
+ Test Files  1 passed (1)
+      Tests  24 passed (24)
+   Start at  14:51:44
+   Duration  89.52s (transform 211ms, setup 0ms, import 260ms, tests 89.18s, environment 0ms)
+
+
+CHECK_EXIT=0

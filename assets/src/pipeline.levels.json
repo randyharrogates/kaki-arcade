@@ -1,0 +1,618 @@
+{
+  "renders": [
+    {
+      "id": "level-kopitiam-first-shift-terrazzo",
+      "script": "levels.py",
+      "args": [
+        "--level",
+        "kopitiam-first-shift",
+        "--look",
+        "terrazzo"
+      ],
+      "inputs": [
+        "tabao-rush/levels/kopitiam-first-shift.json"
+      ],
+      "extraInputs": [
+        "tools/blender/kalib.py",
+        "tools/blender/station_geometry.py",
+        "tools/assets/pipeline.py"
+      ],
+      "outputs": [
+        "tabao-rush/levels/kopitiam-first-shift/terrazzo/background.png",
+        "tabao-rush/levels/kopitiam-first-shift/terrazzo/anchors.json",
+        "tabao-rush/levels/kopitiam-first-shift/terrazzo/collision.json"
+      ],
+      "timeoutSeconds": 600
+    },
+    {
+      "id": "level-kopitiam-first-shift-tile",
+      "script": "levels.py",
+      "args": [
+        "--level",
+        "kopitiam-first-shift",
+        "--look",
+        "tile"
+      ],
+      "inputs": [
+        "tabao-rush/levels/kopitiam-first-shift.json"
+      ],
+      "extraInputs": [
+        "tools/blender/kalib.py",
+        "tools/blender/station_geometry.py",
+        "tools/assets/pipeline.py"
+      ],
+      "outputs": [
+        "tabao-rush/levels/kopitiam-first-shift/tile/background.png",
+        "tabao-rush/levels/kopitiam-first-shift/tile/anchors.json",
+        "tabao-rush/levels/kopitiam-first-shift/tile/collision.json"
+      ],
+      "timeoutSeconds": 600
+    },
+    {
+      "id": "level-kopitiam-first-shift-golden",
+      "script": "levels.py",
+      "args": [
+        "--level",
+        "kopitiam-first-shift",
+        "--look",
+        "golden"
+      ],
+      "inputs": [
+        "tabao-rush/levels/kopitiam-first-shift.json"
+      ],
+      "extraInputs": [
+        "tools/blender/kalib.py",
+        "tools/blender/station_geometry.py",
+        "tools/assets/pipeline.py"
+      ],
+      "outputs": [
+        "tabao-rush/levels/kopitiam-first-shift/golden/background.png",
+        "tabao-rush/levels/kopitiam-first-shift/golden/anchors.json",
+        "tabao-rush/levels/kopitiam-first-shift/golden/collision.json"
+      ],
+      "timeoutSeconds": 600
+    },
+    {
+      "id": "level-zi-char-test-kitchen-terrazzo",
+      "script": "levels.py",
+      "args": [
+        "--level",
+        "zi-char-test-kitchen",
+        "--look",
+        "terrazzo"
+      ],
+      "inputs": [
+        "tabao-rush/levels/zi-char-test-kitchen.json"
+      ],
+      "extraInputs": [
+        "tools/blender/kalib.py",
+        "tools/blender/station_geometry.py",
+        "tools/assets/pipeline.py"
+      ],
+      "outputs": [
+        "tabao-rush/levels/zi-char-test-kitchen/terrazzo/background.png",
+        "tabao-rush/levels/zi-char-test-kitchen/terrazzo/anchors.json",
+        "tabao-rush/levels/zi-char-test-kitchen/terrazzo/collision.json"
+      ],
+      "timeoutSeconds": 600
+    },
+    {
+      "id": "level-zi-char-test-kitchen-tile",
+      "script": "levels.py",
+      "args": [
+        "--level",
+        "zi-char-test-kitchen",
+        "--look",
+        "tile"
+      ],
+      "inputs": [
+        "tabao-rush/levels/zi-char-test-kitchen.json"
+      ],
+      "extraInputs": [
+        "tools/blender/kalib.py",
+        "tools/blender/station_geometry.py",
+        "tools/assets/pipeline.py"
+      ],
+      "outputs": [
+        "tabao-rush/levels/zi-char-test-kitchen/tile/background.png",
+        "tabao-rush/levels/zi-char-test-kitchen/tile/anchors.json",
+        "tabao-rush/levels/zi-char-test-kitchen/tile/collision.json"
+      ],
+      "timeoutSeconds": 600
+    },
+    {
+      "id": "level-zi-char-test-kitchen-golden",
+      "script": "levels.py",
+      "args": [
+        "--level",
+        "zi-char-test-kitchen",
+        "--look",
+        "golden"
+      ],
+      "inputs": [
+        "tabao-rush/levels/zi-char-test-kitchen.json"
+      ],
+      "extraInputs": [
+        "tools/blender/kalib.py",
+        "tools/blender/station_geometry.py",
+        "tools/assets/pipeline.py"
+      ],
+      "outputs": [
+        "tabao-rush/levels/zi-char-test-kitchen/golden/background.png",
+        "tabao-rush/levels/zi-char-test-kitchen/golden/anchors.json",
+        "tabao-rush/levels/zi-char-test-kitchen/golden/collision.json"
+      ],
+      "timeoutSeconds": 600
+    },
+    {
+      "id": "level-kopitiam-coffee-break-terrazzo",
+      "script": "levels.py",
+      "args": [
+        "--level",
+        "kopitiam-coffee-break",
+        "--look",
+        "terrazzo"
+      ],
+      "inputs": [
+        "tabao-rush/levels/kopitiam-coffee-break.json"
+      ],
+      "extraInputs": [
+        "tools/blender/kalib.py",
+        "tools/blender/station_geometry.py",
+        "tools/assets/pipeline.py"
+      ],
+      "outputs": [
+        "tabao-rush/levels/kopitiam-coffee-break/terrazzo/background.png",
+        "tabao-rush/levels/kopitiam-coffee-break/terrazzo/anchors.json",
+        "tabao-rush/levels/kopitiam-coffee-break/terrazzo/collision.json"
+      ],
+      "timeoutSeconds": 600
+    },
+    {
+      "id": "level-hawker-wok-line-terrazzo",
+      "script": "levels.py",
+      "args": [
+        "--level",
+        "hawker-wok-line",
+        "--look",
+        "terrazzo"
+      ],
+      "inputs": [
+        "tabao-rush/levels/hawker-wok-line.json"
+      ],
+      "extraInputs": [
+        "tools/blender/kalib.py",
+        "tools/blender/station_geometry.py",
+        "tools/assets/pipeline.py"
+      ],
+      "outputs": [
+        "tabao-rush/levels/hawker-wok-line/terrazzo/background.png",
+        "tabao-rush/levels/hawker-wok-line/terrazzo/anchors.json",
+        "tabao-rush/levels/hawker-wok-line/terrazzo/collision.json"
+      ],
+      "timeoutSeconds": 600
+    },
+    {
+      "id": "level-hawker-satay-supper-terrazzo",
+      "script": "levels.py",
+      "args": [
+        "--level",
+        "hawker-satay-supper",
+        "--look",
+        "terrazzo"
+      ],
+      "inputs": [
+        "tabao-rush/levels/hawker-satay-supper.json"
+      ],
+      "extraInputs": [
+        "tools/blender/kalib.py",
+        "tools/blender/station_geometry.py",
+        "tools/assets/pipeline.py"
+      ],
+      "outputs": [
+        "tabao-rush/levels/hawker-satay-supper/terrazzo/background.png",
+        "tabao-rush/levels/hawker-satay-supper/terrazzo/anchors.json",
+        "tabao-rush/levels/hawker-satay-supper/terrazzo/collision.json"
+      ],
+      "timeoutSeconds": 600
+    },
+    {
+      "id": "level-pasar-laksa-lane-terrazzo",
+      "script": "levels.py",
+      "args": [
+        "--level",
+        "pasar-laksa-lane",
+        "--look",
+        "terrazzo"
+      ],
+      "inputs": [
+        "tabao-rush/levels/pasar-laksa-lane.json"
+      ],
+      "extraInputs": [
+        "tools/blender/kalib.py",
+        "tools/blender/station_geometry.py",
+        "tools/assets/pipeline.py"
+      ],
+      "outputs": [
+        "tabao-rush/levels/pasar-laksa-lane/terrazzo/background.png",
+        "tabao-rush/levels/pasar-laksa-lane/terrazzo/anchors.json",
+        "tabao-rush/levels/pasar-laksa-lane/terrazzo/collision.json"
+      ],
+      "timeoutSeconds": 600
+    },
+    {
+      "id": "level-pasar-rojak-night-terrazzo",
+      "script": "levels.py",
+      "args": [
+        "--level",
+        "pasar-rojak-night",
+        "--look",
+        "terrazzo"
+      ],
+      "inputs": [
+        "tabao-rush/levels/pasar-rojak-night.json"
+      ],
+      "extraInputs": [
+        "tools/blender/kalib.py",
+        "tools/blender/station_geometry.py",
+        "tools/assets/pipeline.py"
+      ],
+      "outputs": [
+        "tabao-rush/levels/pasar-rojak-night/terrazzo/background.png",
+        "tabao-rush/levels/pasar-rojak-night/terrazzo/anchors.json",
+        "tabao-rush/levels/pasar-rojak-night/terrazzo/collision.json"
+      ],
+      "timeoutSeconds": 600
+    },
+    {
+      "id": "level-zi-char-toast-shift-terrazzo",
+      "script": "levels.py",
+      "args": [
+        "--level",
+        "zi-char-toast-shift",
+        "--look",
+        "terrazzo"
+      ],
+      "inputs": [
+        "tabao-rush/levels/zi-char-toast-shift.json"
+      ],
+      "extraInputs": [
+        "tools/blender/kalib.py",
+        "tools/blender/station_geometry.py",
+        "tools/assets/pipeline.py"
+      ],
+      "outputs": [
+        "tabao-rush/levels/zi-char-toast-shift/terrazzo/background.png",
+        "tabao-rush/levels/zi-char-toast-shift/terrazzo/anchors.json",
+        "tabao-rush/levels/zi-char-toast-shift/terrazzo/collision.json"
+      ],
+      "timeoutSeconds": 600
+    },
+    {
+      "id": "level-zi-char-full-house-terrazzo",
+      "script": "levels.py",
+      "args": [
+        "--level",
+        "zi-char-full-house",
+        "--look",
+        "terrazzo"
+      ],
+      "inputs": [
+        "tabao-rush/levels/zi-char-full-house.json"
+      ],
+      "extraInputs": [
+        "tools/blender/kalib.py",
+        "tools/blender/station_geometry.py",
+        "tools/assets/pipeline.py"
+      ],
+      "outputs": [
+        "tabao-rush/levels/zi-char-full-house/terrazzo/background.png",
+        "tabao-rush/levels/zi-char-full-house/terrazzo/anchors.json",
+        "tabao-rush/levels/zi-char-full-house/terrazzo/collision.json"
+      ],
+      "timeoutSeconds": 600
+    },
+    {
+      "id": "level-arena-1-terrazzo",
+      "script": "arena_props.py",
+      "args": [
+        "--level",
+        "arena-1",
+        "--look",
+        "terrazzo"
+      ],
+      "inputs": [
+        "tabao-rush/levels/arena-1.json"
+      ],
+      "extraInputs": [
+        "tools/blender/levels.py",
+        "tools/blender/kalib.py",
+        "tools/blender/station_geometry.py",
+        "tools/assets/pipeline.py"
+      ],
+      "outputs": [
+        "tabao-rush/levels/arena-1/terrazzo/background.png",
+        "tabao-rush/levels/arena-1/terrazzo/anchors.json",
+        "tabao-rush/levels/arena-1/terrazzo/collision.json"
+      ],
+      "timeoutSeconds": 600
+    },
+    {
+      "id": "level-arena-2-terrazzo",
+      "script": "arena_props.py",
+      "args": [
+        "--level",
+        "arena-2",
+        "--look",
+        "terrazzo"
+      ],
+      "inputs": [
+        "tabao-rush/levels/arena-2.json"
+      ],
+      "extraInputs": [
+        "tools/blender/levels.py",
+        "tools/blender/kalib.py",
+        "tools/blender/station_geometry.py",
+        "tools/assets/pipeline.py"
+      ],
+      "outputs": [
+        "tabao-rush/levels/arena-2/terrazzo/background.png",
+        "tabao-rush/levels/arena-2/terrazzo/anchors.json",
+        "tabao-rush/levels/arena-2/terrazzo/collision.json"
+      ],
+      "timeoutSeconds": 600
+    },
+    {
+      "id": "level-arena-3-terrazzo",
+      "script": "arena_props.py",
+      "args": [
+        "--level",
+        "arena-3",
+        "--look",
+        "terrazzo"
+      ],
+      "inputs": [
+        "tabao-rush/levels/arena-3.json"
+      ],
+      "extraInputs": [
+        "tools/blender/levels.py",
+        "tools/blender/kalib.py",
+        "tools/blender/station_geometry.py",
+        "tools/assets/pipeline.py"
+      ],
+      "outputs": [
+        "tabao-rush/levels/arena-3/terrazzo/background.png",
+        "tabao-rush/levels/arena-3/terrazzo/anchors.json",
+        "tabao-rush/levels/arena-3/terrazzo/collision.json"
+      ],
+      "timeoutSeconds": 600
+    }
+  ],
+  "sets": [
+    {
+      "id": "tabao-rush-level-kopitiam-first-shift",
+      "type": "level-background",
+      "levelSource": "tabao-rush/levels/kopitiam-first-shift.json",
+      "folder": "tabao-rush/levels/kopitiam-first-shift/terrazzo",
+      "look": "terrazzo",
+      "encoding": "lossy",
+      "quality": 90
+    },
+    {
+      "id": "tabao-rush-level-zi-char-test-kitchen",
+      "type": "level-background",
+      "levelSource": "tabao-rush/levels/zi-char-test-kitchen.json",
+      "folder": "tabao-rush/levels/zi-char-test-kitchen/terrazzo",
+      "look": "terrazzo",
+      "encoding": "lossy",
+      "quality": 90
+    },
+    {
+      "id": "tabao-rush-level-kopitiam-coffee-break",
+      "type": "level-background",
+      "levelSource": "tabao-rush/levels/kopitiam-coffee-break.json",
+      "folder": "tabao-rush/levels/kopitiam-coffee-break/terrazzo",
+      "look": "terrazzo",
+      "encoding": "lossy",
+      "quality": 90
+    },
+    {
+      "id": "tabao-rush-level-hawker-wok-line",
+      "type": "level-background",
+      "levelSource": "tabao-rush/levels/hawker-wok-line.json",
+      "folder": "tabao-rush/levels/hawker-wok-line/terrazzo",
+      "look": "terrazzo",
+      "encoding": "lossy",
+      "quality": 90
+    },
+    {
+      "id": "tabao-rush-level-hawker-satay-supper",
+      "type": "level-background",
+      "levelSource": "tabao-rush/levels/hawker-satay-supper.json",
+      "folder": "tabao-rush/levels/hawker-satay-supper/terrazzo",
+      "look": "terrazzo",
+      "encoding": "lossy",
+      "quality": 90
+    },
+    {
+      "id": "tabao-rush-level-pasar-laksa-lane",
+      "type": "level-background",
+      "levelSource": "tabao-rush/levels/pasar-laksa-lane.json",
+      "folder": "tabao-rush/levels/pasar-laksa-lane/terrazzo",
+      "look": "terrazzo",
+      "encoding": "lossy",
+      "quality": 90
+    },
+    {
+      "id": "tabao-rush-level-pasar-rojak-night",
+      "type": "level-background",
+      "levelSource": "tabao-rush/levels/pasar-rojak-night.json",
+      "folder": "tabao-rush/levels/pasar-rojak-night/terrazzo",
+      "look": "terrazzo",
+      "encoding": "lossy",
+      "quality": 90
+    },
+    {
+      "id": "tabao-rush-level-zi-char-toast-shift",
+      "type": "level-background",
+      "levelSource": "tabao-rush/levels/zi-char-toast-shift.json",
+      "folder": "tabao-rush/levels/zi-char-toast-shift/terrazzo",
+      "look": "terrazzo",
+      "encoding": "lossy",
+      "quality": 90
+    },
+    {
+      "id": "tabao-rush-level-zi-char-full-house",
+      "type": "level-background",
+      "levelSource": "tabao-rush/levels/zi-char-full-house.json",
+      "folder": "tabao-rush/levels/zi-char-full-house/terrazzo",
+      "look": "terrazzo",
+      "encoding": "lossy",
+      "quality": 90
+    },
+    {
+      "id": "tabao-rush-level-arena-1",
+      "type": "level-background",
+      "levelSource": "tabao-rush/levels/arena-1.json",
+      "folder": "tabao-rush/levels/arena-1/terrazzo",
+      "look": "terrazzo",
+      "encoding": "lossy",
+      "quality": 90
+    },
+    {
+      "id": "tabao-rush-level-arena-2",
+      "type": "level-background",
+      "levelSource": "tabao-rush/levels/arena-2.json",
+      "folder": "tabao-rush/levels/arena-2/terrazzo",
+      "look": "terrazzo",
+      "encoding": "lossy",
+      "quality": 90
+    },
+    {
+      "id": "tabao-rush-level-arena-3",
+      "type": "level-background",
+      "levelSource": "tabao-rush/levels/arena-3.json",
+      "folder": "tabao-rush/levels/arena-3/terrazzo",
+      "look": "terrazzo",
+      "encoding": "lossy",
+      "quality": 90
+    }
+  ],
+  "rounds": {
+    "kopitiam-first-shift": {
+      "sets": [
+        "tabao-rush-level-kopitiam-first-shift"
+      ],
+      "stationAnchors": "tabao-rush/levels/kopitiam-first-shift/terrazzo/anchors.json",
+      "collisionMap": "tabao-rush/levels/kopitiam-first-shift/terrazzo/collision.json",
+      "extends": "tabao-rush"
+    },
+    "zi-char-test-kitchen": {
+      "sets": [
+        "tabao-rush-level-zi-char-test-kitchen"
+      ],
+      "stationAnchors": "tabao-rush/levels/zi-char-test-kitchen/terrazzo/anchors.json",
+      "collisionMap": "tabao-rush/levels/zi-char-test-kitchen/terrazzo/collision.json",
+      "extends": "tabao-rush"
+    },
+    "kopitiam-coffee-break": {
+      "sets": [
+        "tabao-rush-level-kopitiam-coffee-break"
+      ],
+      "stationAnchors": "tabao-rush/levels/kopitiam-coffee-break/terrazzo/anchors.json",
+      "collisionMap": "tabao-rush/levels/kopitiam-coffee-break/terrazzo/collision.json",
+      "extends": "tabao-rush"
+    },
+    "hawker-wok-line": {
+      "sets": [
+        "tabao-rush-level-hawker-wok-line"
+      ],
+      "stationAnchors": "tabao-rush/levels/hawker-wok-line/terrazzo/anchors.json",
+      "collisionMap": "tabao-rush/levels/hawker-wok-line/terrazzo/collision.json",
+      "extends": "tabao-rush"
+    },
+    "hawker-satay-supper": {
+      "sets": [
+        "tabao-rush-level-hawker-satay-supper"
+      ],
+      "stationAnchors": "tabao-rush/levels/hawker-satay-supper/terrazzo/anchors.json",
+      "collisionMap": "tabao-rush/levels/hawker-satay-supper/terrazzo/collision.json",
+      "extends": "tabao-rush"
+    },
+    "pasar-laksa-lane": {
+      "sets": [
+        "tabao-rush-level-pasar-laksa-lane"
+      ],
+      "stationAnchors": "tabao-rush/levels/pasar-laksa-lane/terrazzo/anchors.json",
+      "collisionMap": "tabao-rush/levels/pasar-laksa-lane/terrazzo/collision.json",
+      "extends": "tabao-rush"
+    },
+    "pasar-rojak-night": {
+      "sets": [
+        "tabao-rush-level-pasar-rojak-night"
+      ],
+      "stationAnchors": "tabao-rush/levels/pasar-rojak-night/terrazzo/anchors.json",
+      "collisionMap": "tabao-rush/levels/pasar-rojak-night/terrazzo/collision.json",
+      "extends": "tabao-rush"
+    },
+    "zi-char-toast-shift": {
+      "sets": [
+        "tabao-rush-level-zi-char-toast-shift"
+      ],
+      "stationAnchors": "tabao-rush/levels/zi-char-toast-shift/terrazzo/anchors.json",
+      "collisionMap": "tabao-rush/levels/zi-char-toast-shift/terrazzo/collision.json",
+      "extends": "tabao-rush"
+    },
+    "zi-char-full-house": {
+      "sets": [
+        "tabao-rush-level-zi-char-full-house"
+      ],
+      "stationAnchors": "tabao-rush/levels/zi-char-full-house/terrazzo/anchors.json",
+      "collisionMap": "tabao-rush/levels/zi-char-full-house/terrazzo/collision.json",
+      "extends": "tabao-rush"
+    },
+    "arena-1": {
+      "sets": [
+        "tabao-rush-level-arena-1"
+      ],
+      "stationAnchors": "tabao-rush/levels/arena-1/terrazzo/anchors.json",
+      "collisionMap": "tabao-rush/levels/arena-1/terrazzo/collision.json",
+      "extends": "tabao-rush"
+    },
+    "arena-2": {
+      "sets": [
+        "tabao-rush-level-arena-2"
+      ],
+      "stationAnchors": "tabao-rush/levels/arena-2/terrazzo/anchors.json",
+      "collisionMap": "tabao-rush/levels/arena-2/terrazzo/collision.json",
+      "extends": "tabao-rush"
+    },
+    "arena-3": {
+      "sets": [
+        "tabao-rush-level-arena-3"
+      ],
+      "stationAnchors": "tabao-rush/levels/arena-3/terrazzo/anchors.json",
+      "collisionMap": "tabao-rush/levels/arena-3/terrazzo/collision.json",
+      "extends": "tabao-rush"
+    }
+  },
+  "generatedSources": [
+    {
+      "script": "tools/assets/export_levels.mjs",
+      "outputs": [
+        "tabao-rush/levels/kopitiam-first-shift.json",
+        "tabao-rush/levels/kopitiam-coffee-break.json",
+        "tabao-rush/levels/hawker-wok-line.json",
+        "tabao-rush/levels/hawker-satay-supper.json",
+        "tabao-rush/levels/pasar-laksa-lane.json",
+        "tabao-rush/levels/pasar-rojak-night.json",
+        "tabao-rush/levels/zi-char-toast-shift.json",
+        "tabao-rush/levels/zi-char-full-house.json",
+        "tabao-rush/levels/zi-char-test-kitchen.json",
+        "tabao-rush/levels/arena-1.json",
+        "tabao-rush/levels/arena-2.json",
+        "tabao-rush/levels/arena-3.json"
+      ]
+    }
+  ]
+}

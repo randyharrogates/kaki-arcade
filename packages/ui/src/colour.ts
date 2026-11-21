@@ -2,8 +2,16 @@
 // (docs/DESIGN.md §4.2 and §4.4, D-047, D-048, D-050). This package is the only place a raw
 // colour may be written.
 
+/** Taken pictures retain their identity while their seat badges stay opaque. */
+export const TAKEN_OPACITY = 0.3;
+
 /** Seat numerals use dark ink on every player colour (D-056). */
-export const SEAT_NUMERAL = '#2B2118';
+const WARM_INK = '#2B2118';
+export const SEAT_NUMERAL = WARM_INK;
+
+/** PLAT-035: pause veil, using the shared warm palette ink. */
+export const PAUSE_SCRIM_COLOUR = WARM_INK;
+export const PAUSE_SCRIM_OPACITY = 0.3;
 
 /** Text and symbols drawn on a team, shape or chip colour. */
 export const ON_COLOUR = '#FFFFFF';
@@ -30,7 +38,7 @@ export const PLAYER_COLOURS = [
   { seat: 8, token: 'seat-8', colour: '#D95C9A' },
 ] as const satisfies readonly PlayerColour[];
 
-export const TEAM_NAMES = ['red', 'blue'] as const;
+export const TEAM_NAMES = ['red', 'blue', 'gold', 'green'] as const;
 export type TeamName = (typeof TEAM_NAMES)[number];
 
 export interface TeamTheme {
@@ -39,12 +47,15 @@ export interface TeamTheme {
   /** What players see written: the team is never told by colour alone. */
   readonly label: string;
   readonly colour: string;
+  readonly ink: string;
 }
 
-/** The two team themes. */
+/** Team themes; Gold and Green use dark marks on the existing seat fills. */
 export const TEAM_THEMES = {
-  red: { team: 'red', token: 'team-red', label: 'Red team', colour: '#D9483B' },
-  blue: { team: 'blue', token: 'team-blue', label: 'Blue team', colour: '#2F7FD6' },
+  red: { team: 'red', token: 'team-red', label: 'Red team', ink: ON_COLOUR, colour: '#D9483B' },
+  blue: { team: 'blue', token: 'team-blue', label: 'Blue team', ink: ON_COLOUR, colour: '#2F7FD6' },
+  gold: { team: 'gold', token: 'seat-3', label: 'Gold team', ink: SEAT_NUMERAL, colour: PLAYER_COLOURS[2].colour },
+  green: { team: 'green', token: 'seat-4', label: 'Green team', ink: SEAT_NUMERAL, colour: PLAYER_COLOURS[3].colour },
 } as const satisfies Record<TeamName, TeamTheme>;
 
 export const SHAPE_NAMES = ['cross', 'circle', 'square', 'triangle'] as const;
@@ -149,3 +160,7 @@ export function seatToken(seat: SeatNumber): ColourTokenName {
 export function playerColour(seat: SeatNumber): string {
   return COLOUR_TOKENS[seatToken(seat)];
 }
+
+/** D-125: opaque grey disabled controls with readable, reduced-contrast ink. */
+export const DISABLED_FILL = '#B8B8B8';
+export const DISABLED_INK = '#3F3F3F';

@@ -1,12 +1,15 @@
+import type { ScriptContext } from '@kaki/platform/kit';
+import { conformanceTimeout } from '@kaki/platform/kit';
 import * as fs from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { createRng, nextInt } from '@kaki/sim-core';
+import { createRng, nextInt, hashState } from '@kaki/sim-core';
 import { formatReport, fuzzScript, makePlayers, readSources, runConformance } from '@kaki/platform/kit';
 import { STEP_MS } from '@kaki/platform';
 import type { StepInputs } from '@kaki/platform';
 import { DEFAULT_SETTINGS, QUESTION_DATA, questionData, rabakz } from '../index';
 import type { Question, Settings, State } from '../index';
-import { IDLE_STEPS, TIE_STEPS } from './flow';
+import { FINAL_STEPS, questionSteps, TIE_STEPS, worth } from './flow';
+import { privateView } from './views';
 
 const bank = (length = 10): Question[] => Array.from({ length }, (_, index) => ({
   id: `q-${String(index)}`, prompt: `Question ${String(index)}`,
@@ -114,7 +117,7 @@ describe('Rabakz rules', () => {
   });
   it('RZ-006 skip and 30 seconds without a correct answer reveal without points', () => {
     expect(tick(init(), [], 'skip').phase).toBe('reveal');
-    const state = wait(init(), IDLE_STEPS);
+    const state = wait(init(), questionSteps(init()));
     expect(state.phase).toBe('reveal');
     expect(state.players.every((p) => p.score === 0)).toBe(true);
     expect(rabakz.publicView(state).correct).toBe(correct(state));
@@ -129,8 +132,8 @@ describe('Rabakz rules', () => {
     for (let i = 0; i < 3; i += 1) state = tick(win(state), [], 'continue');
     expect(state.players[0]?.score).toBe(350);
     expect(state.players[0]?.streak).toBe(3);
-    expect(rabakz.privateView(state, state.players[0]?.info.id ?? '')?.blocks[1])
-      .toMatchObject({ value: 3 });
+    expect(rabakz.privateView({ ...state, phase: 'reveal' }, state.players[0]?.info.id ?? '')?.blocks.find(block => block.kind === 'text' && block.text === 'Streak 3'))
+      .toMatchObject({ tone: 'body' });
     state = tick(win(state, [1]), [], 'continue');
     expect(state.players[0]?.streak).toBe(0);
     state = tick(state, [[1, (correct(state) + 1) % 4]]);
@@ -164,7 +167,7 @@ describe('Rabakz rules', () => {
     const team = state.players[0]?.info.team;
     const indices = state.players.flatMap((p, i) => p.info.team === team ? [i] : []);
     const won = win(state, indices);
-    expect(won.teamScores[team ?? 0]).toBe(100);
+    expect(won.teamScores[(team ?? 0) as 0 | 1]).toBe(100);
     expect(won.players.filter((p) => p.gained === 100)).toHaveLength(indices.length);
     let solo = init(1);
     solo = tick(solo, [[0, (correct(solo) + 1) % 4]]);
@@ -188,6 +191,7 @@ describe('Rabakz rules', () => {
     const newcomer = { id: 'new', seat: 3, name: 'New', colour: 'seat-3' as const };
     state = rabakz.join(state, newcomer);
     expect(state.players[2]).toMatchObject({ score: 0, eligible: false, joinedMidGame: true });
+    expect(rabakz.privateView(state, 'new')?.blocks).toContainEqual({ kind: 'text', text: 'You join at the next question', tone: 'title' });
     state = tick(state, [[2, correct(state)]]);
     expect(state.firstCorrect).toBeNull();
     state = tick(win(state), [], 'continue');
@@ -206,7 +210,7 @@ describe('Rabakz rules', () => {
     expect(state.teamScores).toBe(scores);
     state = wait(state, 16);
     expect(state.phase).toBe('reveal');
-    expect(state.teamScores[winner.info.team ?? 0]).toBe(100);
+    expect(state.teamScores[(winner.info.team ?? 0) as 0 | 1]).toBe(100);
   });
   it('RZ-006 disconnected opponents do not turn a multiplayer match into solo', () => {
     let state = init(3);
@@ -235,7 +239,10 @@ describe('Rabakz rules', () => {
     const layout = rabakz.controllerLayout(state, viewer);
     const view = rabakz.privateView(state, viewer);
     state = tick(state, [[0, correct(state)]]);
-    expect(rabakz.controllerLayout(state, viewer)).toEqual(layout);
+    const nextLayout = rabakz.controllerLayout(state, viewer);
+    expect(nextLayout.revision).toBe(layout.revision);
+    expect(nextLayout.controls.filter(c => c.kind !== 'timer')).toEqual(layout.controls.filter(c => c.kind !== 'timer'));
+    expect(nextLayout.controls.find(c => c.kind === 'timer')).toMatchObject({ remainingMs:19983 });
     expect(rabakz.privateView(state, viewer)).toEqual(view);
     expect(rabakz.publicView(state).correct).toBeNull();
     expect(rabakz.publicView(state).players.every((p) => p.pick === null)).toBe(true);
@@ -263,7 +270,7 @@ describe('Rabakz rules', () => {
     expect(rabakz.assets(state)).toContainEqual({
       key: 'photos/question.webp', kind: 'image',
     });
-    expect(rabakz.publicView(state).question?.picture).toEqual({ file: 'photos/question.webp', alt: 'A photo', credit: 'Photographer' });
+    expect(rabakz.publicView(state).question?.picture).toEqual({ file: 'photos/question.webp', alt: 'A photo' });
     for (const q of state.questions) expect(q.options[q.correct]).toMatch(/^Correct /);
   });
   it('RZ-004 RZ-007 RZ-012 seeded long random matches preserve invariants', () => {
@@ -317,22 +324,36 @@ describe('Rabakz rules', () => {
             const awards = [0, 0];
             for (const p of state.players) {
               const before = required(old.players.find((item) => item.incarnation === p.incarnation));
-              const expected = state.winners.some((w) => w.incarnation === p.incarnation) ? (100 + (before.streak >= 2 ? 50 : 0)) * multiplier : 0;
-              expect(p.score - before.score).toBe(expected);
-              expect(p.gained).toBe(expected);
+              const expected = state.winners.some((w) => w.incarnation === p.incarnation) ? (worth(state) + (before.streak >= 2 ? 50 : 0)) * multiplier : 0;
+              const presses = (state.wrongPresses[p.info.seat] ?? 0) - (old.wrongPresses[p.info.seat] ?? 0);
+              const loss = Math.min(before.score, presses * 50);
+              expect(p.score - before.score).toBe(expected - loss);
+              expect(p.gained).toBe(before.gained + expected - loss);
             }
             // Winner snapshots include departed players, whose teams still earn an award.
             for (const winner of state.winners) {
               if (winner.info.team !== undefined) awards[winner.info.team] = Math.max(
-                required(awards[winner.info.team]), (100 + (winner.streak >= 2 ? 50 : 0)) * multiplier);
+                required(awards[winner.info.team]), (worth(state) + (winner.streak >= 2 ? 50 : 0)) * multiplier);
+            }
+            for (const p of state.players) {
+              const presses = (state.wrongPresses[p.info.seat] ?? 0) - (old.wrongPresses[p.info.seat] ?? 0);
+              if (p.info.team !== undefined) teamTotals[p.info.team] = Math.max(0, required(teamTotals[p.info.team]) - presses * 50);
             }
             teamTotals[0] = required(teamTotals[0]) + required(awards[0]);
             teamTotals[1] = required(teamTotals[1]) + required(awards[1]);
           } else {
-            expect(state.players.map((p) => p.score)).toEqual(old.players.map((p) => p.score));
+            for (const [index, player] of state.players.entries()) {
+              const before = required(old.players[index]);
+              const cost = (state.wrongPresses[player.info.seat] ?? 0) - (old.wrongPresses[player.info.seat] ?? 0);
+              expect(player.score).toBe(Math.max(0, before.score - cost * 50));
+            }
+            for (const player of state.players) {
+              const presses = (state.wrongPresses[player.info.seat] ?? 0) - (old.wrongPresses[player.info.seat] ?? 0);
+              if (player.info.team !== undefined) teamTotals[player.info.team] = Math.max(0, required(teamTotals[player.info.team]) - presses * 50);
+            }
           }
           if (old.firstCorrect === null && state.firstCorrect === null && control !== 'skip') {
-            expect(state.phase === 'reveal').toBe(old.elapsed + 1 === 1800 ||
+            expect(state.phase === 'reveal').toBe(old.elapsed + 1 === questionSteps(old) ||
               (old.players.filter((p) => p.eligible).length === 1 && required(state.players[0]).pick !== null));
           }
         }
@@ -342,24 +363,314 @@ describe('Rabakz rules', () => {
       expect(rabakz.isOver(state)).toBe(true);
     }
   });
+  it.each([
+    { count: 3, scores: [0, 100], expected: 1 },
+    { count: 3, scores: [0, 100], expected: 0, reverse: true },
+    { count: 2, scores: [100, 0], expected: 1 },
+    { count: 2, scores: [0, 100], expected: 0 },
+    { count: 2, scores: [100, 100], expected: 0 },
+  ] as const)('RZ-014 D-234 deterministic placement %j', ({ count, scores, expected, ...options }) => {
+    const original = init(count, 10, true);
+    const state = { ...original, teamScores: scores, players: original.players.map(p =>
+      'reverse' in options ? { ...p, info: { ...p.info, team: p.info.team === 0 ? 1 as const : 0 as const } } : p) };
+    expect(rabakz.joinTeam?.(state)).toBe(expected);
+    expect(rabakz.joinTeam?.(state)).toBe(expected);
+  });
+  it.each([false, true])('RZ-014 team join during question, just before reveal %s', nearReveal => {
+    let state = tick(init(3, 10, true));
+    if (nearReveal) {
+      state = tick(state, [[0, correct(state)]]);
+      state = wait(state, TIE_STEPS - 1);
+    }
+    const team = rabakz.joinTeam?.(state);
+    if (team === undefined) throw new Error('Missing joinTeam');
+    const newcomer = { ...required(makePlayers(4, true)[3]), team };
+    state = rabakz.join(state, newcomer);
+    expect(state.players.at(-1)).toMatchObject({ score: 0, eligible: false, joinedMidGame: true, info: { team: 1 } });
+    expect(privateView(state, newcomer.id)?.headerBadge).toEqual({ text: 'Blue team', colour: 'team-blue' });
+    state = tick(state, [[3, correct(state)]]);
+    expect(state.players.at(-1)?.pick).toBeNull();
+    for (const phase of ['scoreboard', 'over'] as const) {
+      // The scoreboard and Results name the team on their own line, so the joiner note is not added.
+      expect(JSON.stringify(privateView({ ...state, phase }, newcomer.id))).not.toContain("You're on");
+    }
+    while (state.round === 0) state = tick(state);
+    expect(state.players.at(-1)).toMatchObject({ score: 0, eligible: true });
+    state = tick(state, [[3, correct(state)]]);
+    state = wait(state, TIE_STEPS + 1);
+    expect(state.players.at(-1)?.score).toBe(100);
+    expect(state.teamScores[1]).toBe(100);
+    expect(rabakz.results(state).players.find(p => p.id === newcomer.id)?.joinedMidGame).toBe(true);
+  });
+  it.each([0, 1] as const)('PLAT-025 RZ-014 late team %s uses only the header badge in every phase', team => {
+    const newcomer = { ...required(makePlayers(4, true)[3]), team };
+    const joined = rabakz.join(tick(init(3, 10, true)), newcomer);
+    expect(privateView(joined, newcomer.id)?.blocks).toContainEqual({
+      kind: 'text', tone: 'title', text: 'You join at the next question',
+    });
+    for (const phase of ['question', 'final', 'reveal', 'scoreboard', 'over'] as const) {
+      const view = required(privateView({ ...joined, phase }, newcomer.id));
+      expect(view.headerBadge).toEqual({
+        text: team === 0 ? 'Red team' : 'Blue team', colour: team === 0 ? 'team-red' : 'team-blue',
+      });
+      expect(JSON.stringify(view.blocks)).not.toContain("You're on");
+    }
+  });
   it('RZ-001 RZ-012 passes conformance at minimum and maximum in FFA and teams', () => {
     const data = { [QUESTION_DATA]: questionData(bank()),
-      'categories.json': [{ id: 'general', title: 'General' }, { id: 'singapore', title: 'Singapore' }] };
+      'categories.json': { budgetBytes: 100, categories: ['general', 'singapore'].map(id => ({ id, title: id, region: id, plain: { easy: 50, medium: 50, hard: 50 }, pictures: { easy: 0, medium: 0, hard: 0 }, bytes: 0, largestPicture: 0 })) } };
     const report = runConformance(rabakz, [
       { name: 'solo', players: 1 }, { name: 'eight', players: 8 },
       { name: 'two teams', players: 2, teams: true },
+      { name: 'team newcomer', players: 3, teams: true, script: (context: ScriptContext) => ({ ...fuzzScript()(context), join: context.step === 30 ? 1 : 0 }) },
       { name: 'eight teams', players: 8, teams: true },
     ].map((scenario) => ({ ...scenario, steps: 5000,
-      script: fuzzScript(),
+      script: scenario.script ?? fuzzScript(),
     })), { sources: readSources(fs, 'games/rabakz/src'), data });
     if (process.env.RABAKZ_EVIDENCE === '1') fs.writeFileSync('uat/evidence/R-01-rabakz-rules/conformance.txt', formatReport(report));
     if (process.env.RABAKZ_EVIDENCE === '1') fs.writeFileSync('uat/evidence/R-01-rabakz-rules/conformance.json',
       JSON.stringify(report, null, 2));
     expect(report.ok, formatReport(report)).toBe(true);
-  }, 120000);
+  }, conformanceTimeout(32618));
 });
 
 function required<T>(value: T | undefined | null): T {
   if (value === undefined || value === null) throw new Error("Missing expected value");
   return value;
 }
+
+it('RZ-032 snapshots every five questions, keeps two-board deltas and survives saved-state restoration', () => {
+  for (const teams of [false, true]) {
+    let state = init(4, 30, teams);
+    const firstTotals = new Map<string, number>();
+    let firstTeams: readonly number[] = [];
+    for (let round = 1; round <= 10; round++) {
+      state = wait(win(state, [round % 4]), 240);
+      expect(state.phase).toBe(round % 5 === 0 ? 'scoreboard' : 'question');
+      if (round === 5) {
+        const view = rabakz.publicView(state);
+        for (const p of view.players) {
+          expect(p.previousScore).toBe(0);
+          firstTotals.set(p.id, p.score);
+        }
+        expect(view.previousTeamScores).toEqual([0, 0]);
+        firstTeams = view.teamScores;
+        expect(state.scoreboardTotals?.current.teams).toEqual(state.teamScores);
+        expect(state.scoreboardTotals?.current.players.map(p => p.score)).toEqual(state.players.map(p => p.score));
+      }
+      if (round === 10) {
+        const view = rabakz.publicView(state);
+        for (const p of view.players) expect(p.previousScore).toBe(firstTotals.get(p.id));
+        expect(view.players.some(p => p.score > p.previousScore)).toBe(true);
+        expect(view.previousTeamScores).toEqual(firstTeams);
+        // Save and restore the simulation state, then continue the same match.
+        const restored = JSON.parse(JSON.stringify(state)) as State;
+        expect(rabakz.publicView(restored)).toEqual(view);
+        const continued = tick(restored, [], 'continue');
+        expect(rabakz.publicView(continued).players.map(p => p.previousScore)).toEqual(view.players.map(p => p.score));
+        expect(rabakz.publicView(continued).previousTeamScores).toEqual(view.teamScores);
+      }
+      if (state.phase === 'scoreboard') state = tick(state, [], 'continue');
+    }
+  }
+});
+
+it('RZ-014 joining preserves earned scores and team totals while awaiting the next question', () => {
+  const state = tick(win(init(2, 10, true)), [], 'continue');
+  const running = tick(state);
+  const third = makePlayers(3, true)[2];
+  if (!third) throw new Error('No third player');
+  const joined = rabakz.join(running, third);
+  expect(joined.players.slice(0, 2)).toEqual(running.players);
+  expect(joined.teamScores).toEqual(running.teamScores);
+  expect(joined.players[2]).toMatchObject({ score: 0, eligible: false });
+  expect(rabakz.controllerLayout(joined, third.id).controls.some(c => c.id === 'answer')).toBe(false);
+});
+
+
+describe('RZ-006 / RZ-007 same-step solo reveal', () => {
+  it('a wrong answer before leader Skip keeps Wrong and zero points', () => {
+    const initial = init(1);
+    const state = tick(initial, [[0, (correct(initial) + 1) % 4]], 'skip');
+    expect(state.phase).toBe('reveal');
+    expect(state.players[0]).toMatchObject({ skipped: false, gained: 0 });
+    expect(privateView(state, state.players[0]?.info.id ?? '')?.blocks[0])
+      .toMatchObject({ text: 'Wrong' });
+  });
+  it('leader Skip before an answer ignores the answer and keeps Skipped', () => {
+    const initial = init(1);
+    const id = initial.players[0]?.info.id ?? '';
+    const state = rabakz.step(initial, {
+      frames: new Map(), leader: id, connected: new Map([[id, true]]), disconnected: [],
+      actions: [
+        { player: id, control: 'skip', revision: 0 },
+        { player: id, control: 'answer', value: String(correct(initial)), revision: 0 },
+      ],
+    }, STEP_MS);
+    expect(state.phase).toBe('reveal');
+    expect(state.players[0]).toMatchObject({ pick: null, answers: [], skipped: true, gained: 0 });
+    expect(privateView(state, id)?.blocks[0]).toMatchObject({ text: 'Skipped' });
+  });
+  it('a rejected stale answer cannot reveal a disconnected solo wrong pick early', () => {
+    const initial = init(2);
+    const [solo, joiner] = initial.players;
+    if (!solo || !joiner) throw new Error('Missing players');
+    const wrong = (correct(initial) + 1) % 4;
+    const locked = { ...initial, players: [
+      { ...solo, pick: wrong, answers: [wrong] }, { ...joiner, eligible: false },
+    ] };
+    for (const player of [solo, joiner]) {
+      const state = rabakz.step(locked, {
+        frames: new Map(), leader: solo.info.id, connected: new Map(),
+        disconnected: [solo.info.id],
+        actions: [{ player: player.info.id, control: 'answer', value: String(wrong), revision: 0 }],
+      }, STEP_MS);
+      expect(state.phase).toBe('question');
+      expect(state.players).toEqual(locked.players);
+    }
+  });
+  it('an accepted answer listed as disconnected does not reveal early', () => {
+    const initial = init(1);
+    const id = initial.players[0]?.info.id ?? '';
+    const state = rabakz.step(initial, {
+      frames: new Map(), leader: id, connected: new Map(), disconnected: [id],
+      actions: [{ player: id, control: 'answer', value: String((correct(initial) + 1) % 4), revision: 0 }],
+    }, STEP_MS);
+    expect(state.players[0]?.pick).not.toBeNull();
+    expect(state.phase).toBe('question');
+  });
+});
+
+it('RZ-009 announces once for exactly four seconds before a fresh final question clock, including skips', () => {
+  for (const length of [10, 30, 50] as const) for (const [count, teams] of [[1, false], [8, false], [8, true]] as const) {
+    let state = init(count, length, teams);
+    let cards = 0;
+    while (state.phase !== 'over') {
+      if (state.phase === 'question') {
+        state = tick(state, [], 'skip');
+      } else if (state.phase === 'final') {
+        cards++;
+        expect(state.round).toBe(length * 0.9);
+        expect(state.elapsed).toBe(0);
+        const clock = state.tick;
+        expect(rabakz.publicView(state).question).toBeNull();
+        state = wait(state, FINAL_STEPS - 1);
+        expect(state.phase).toBe('final');
+        state = tick(state, [[0, correct(state)]], 'skip');
+        expect(state).toMatchObject({ phase: 'question', elapsed: 0, tick: clock, firstCorrect: null });
+        expect(state.players.every(p => p.pick === null)).toBe(true);
+        state = wait(state, questionSteps(init()) - 1);
+        expect(state.phase).toBe('question');
+        state = tick(state);
+        expect(state.phase).toBe('reveal');
+      } else if (state.phase === 'scoreboard') state = tick(state, [], 'continue');
+      else state = tick(state);
+    }
+    expect(cards).toBe(1);
+  }
+});
+
+describe('RZ-007 falling worth and costs (D-349)', () => {
+  it('each elimination step has independent time deductions and a half floor', () => {
+    for (const [wrong, base] of [[[], 100], [[1], 60], [[1, 2], 30], [[1, 2, 3], 10]] as const) {
+      for (const [elapsed, deduction] of [[0, 0], [299, 0], [300, 10], [599, 10], [600, 20], [1799, 50]] as const) {
+        expect(worth({ ...init(), wrong, elapsed })).toBe(Math.max(base / 2, base - deduction));
+      }
+    }
+  });
+  it('freezes worth across a time boundary and later elimination inside the tie window', () => {
+    let state = { ...init(4), elapsed: 298 };
+    state = tick(state, [[0, correct(state)]]);
+    state = tick(state, [[2, (correct(state) + 1) % 4], [1, correct(state)]]);
+    state = wait(state, TIE_STEPS);
+    expect(state.players.slice(0, 2).map(p => p.gained)).toEqual([100, 100]);
+  });
+  it('wrong costs 50 per accepted press, respects lock-out and reports actual floored loss', () => {
+    for (const score of [0, 20, 100]) {
+      let state = init(2);
+      state = { ...state, players: state.players.map(p => ({ ...p, score })) };
+      const wrong = (correct(state) + 1) % 4;
+      state = tick(state, [[0, wrong], [0, correct(state)]]);
+      expect(state.players[0]?.score).toBe(Math.max(0, score - 50));
+      state = tick(state, [], 'skip');
+      expect(state.players[0]?.gained).toBe(0 - Math.min(score, 50));
+      expect(privateView(state, state.players[0]?.info.id ?? '')?.blocks[1]).toMatchObject({
+        label: 'Points', value: score === 0 ? '0' : `−${String(Math.min(score, 50))}`,
+      });
+    }
+  });
+  it('combines eliminated worth, streak and final double as (worth + bonus) × 2', () => {
+    let state = init(3);
+    state = { ...state, round: 9, wrong: [(correct(state) + 1) % 4], players: state.players.map(p => ({ ...p, streak: 2 })) };
+    state = win(state);
+    expect(state.players[0]?.gained).toBe(220);
+  });
+  it('solo first wrong costs 50 and prevents a later correct answer scoring', () => {
+    let state = init(1);
+    state = { ...state, players: state.players.map(p => ({ ...p, score: 80 })) };
+    state = tick(state, [[0, (correct(state) + 1) % 4], [0, correct(state)]]);
+    expect(state.phase).toBe('reveal');
+    expect(state.players[0]).toMatchObject({ score: 30, gained: -50 });
+  });
+  it('fixed team floor, net Red cost and largest tied team-mate award once', () => {
+    let state = init(4, 10, true);
+    const red = state.players.findIndex(p => p.info.team === 0);
+    state = { ...state, teamScores: [20, 100], players: state.players.map(p => ({ ...p, score: 100 })) };
+    expect(tick(state, [[red, (correct(state) + 1) % 4]]).teamScores[0]).toBe(0);
+    state = { ...state, teamScores: [100, 100] };
+    const lost = tick(state, [[red, (correct(state) + 1) % 4]]);
+    const revealed = tick(lost, [], 'skip');
+    expect(rabakz.publicView(revealed).teamChanges[0]).toBe(-50);
+    let tied = init(4, 10, true);
+    const mates = tied.players.flatMap((p, i) => p.info.team === 0 ? [i] : []);
+    const a = mates[0] ?? 0, b = mates[1] ?? 1;
+    tied = { ...tied, players: tied.players.map((p, i) => ({ ...p, streak: i === b ? 2 : 0 })) };
+    tied = tick(tied, [[a, correct(tied)]]);
+    tied = wait(tick(tied, [[b, correct(tied)]]), TIE_STEPS + 1);
+    expect(tied.teamScores[0]).toBe(150);
+    expect(tied.players[a]?.gained).toBe(100);
+    expect(tied.players[b]?.gained).toBe(150);
+  });
+  it('seeded replay from init compares hashState every step across worth boundaries', () => {
+    const replay = () => {
+      let state = init(4, 10, true, 981);
+      const hashes = [hashState(state)];
+      for (let i = 0; i < 1250; i++) {
+        const picks: [number, number][] = i === 305 ? [[0, (correct(state) + 1) % 4]] : i === 610 ? [[1, correct(state)]] : [];
+        state = tick(state, picks);
+        hashes.push(hashState(state));
+      }
+      return hashes;
+    };
+    expect(replay()).toEqual(replay());
+  });
+  it('publishes live worth while scoring frozen worth and uses start-of-step wrong marks', () => {
+    let state = { ...init(4), elapsed: 298 };
+    state = tick(state, [[0, correct(state)]]);
+    state = tick(state, [[2, (correct(state) + 1) % 4]]);
+    expect(rabakz.publicView(state).worth).toBe(50);
+    expect(worth(state)).toBe(100);
+    let same = init(4);
+    same = tick(same, [[0, (correct(same) + 1) % 4], [1, correct(same)]]);
+    expect(same.firstWorth).toBe(100);
+  });
+  it.each([15, 20, 30] as const)('RZ-004 deadline %i seconds retains costs, streaks and late tie window', seconds => {
+    let state = init(3);
+    state = { ...state, settings: { ...state.settings, timePerQuestion: seconds }, players: state.players.map(p => ({ ...p, score: 100, streak: 2 })) };
+    state = tick(state, [[0, (correct(state) + 1) % 4]]);
+    state = wait(state, seconds * 60 - 2);
+    expect(rabakz.controllerLayout(state, state.players[0]?.info.id ?? '').controls.find(c => c.kind === 'timer')).toMatchObject({ remainingMs: 17 });
+    const timeout = tick(state);
+    expect(timeout.phase).toBe('reveal');
+    expect(timeout.players.map(p => p.score)).toEqual([50,100,100]);
+    expect(timeout.players[1]?.streak).toBe(2);
+    let last = tick(state, [[1, correct(state)]]);
+    expect(last.phase).toBe('question');
+    last = tick(last, [[2, correct(last)]]);
+    expect(last.winners).toHaveLength(1);
+    last = wait(last, TIE_STEPS + 1);
+    expect(last.phase).toBe('reveal');
+    expect(last.players[1]?.gained).toBeGreaterThan(0);
+    expect(last.players[2]?.gained).toBe(0);
+  });
+});

@@ -1,0 +1,26 @@
+peek-poker-cards-0: 1926×1100, waste 7.8%, 915460 bytes, 8474400 decoded
+tabao-rush-cook-body-0: 2012×2012, waste 20.3%, 591406 bytes, 16192576 decoded
+tabao-rush-cook-body-1: 1976×1938, waste 13.9%, 620036 bytes, 15317952 decoded
+tabao-rush-cook-body-2: 2046×1954, waste 25.6%, 480318 bytes, 15991536 decoded
+tabao-rush-cook-body-3: 632×1312, waste 17.6%, 113404 bytes, 3316736 decoded
+tabao-rush-cook-heads-0: 796×1296, waste 16.7%, 202586 bytes, 4126464 decoded
+tabao-rush-effects-0: 152×298, waste 30.4%, 39096 bytes, 181184 decoded
+tabao-rush-items-0: 254×938, waste 19.1%, 236252 bytes, 953008 decoded
+tabao-rush-level-hawker-satay-supper: 116278/8000000 bytes; 5490560/256000000 decoded
+tabao-rush-level-hawker-wok-line: 109252/8000000 bytes; 5490560/256000000 decoded
+tabao-rush-level-kopitiam-coffee-break: 119868/8000000 bytes; 5490560/256000000 decoded
+tabao-rush-level-kopitiam-first-shift: 102120/8000000 bytes; 4058240/256000000 decoded
+tabao-rush-level-pasar-laksa-lane: 124548/8000000 bytes; 5490560/256000000 decoded
+tabao-rush-level-pasar-rojak-night: 121346/8000000 bytes; 5490560/256000000 decoded
+tabao-rush-level-zi-char-full-house: 123242/8000000 bytes; 5490560/256000000 decoded
+tabao-rush-level-zi-char-test-kitchen: 145968/8000000 bytes; 5490560/256000000 decoded
+tabao-rush-level-zi-char-toast-shift: 126376/8000000 bytes; 5490560/256000000 decoded
+tabao-rush-stations-0: 374×780, waste 21.1%, 206300 bytes, 1166880 decoded
+tabao-rush-step-icons-0: 34×318, waste 30.2%, 2538 bytes, 43248 decoded
+/Users/randy/projects/personal/web-apps/kaki-arcade-wt/T-13/assets/dist/music/music-a-kopitiam.webm: 486679 bytes; 34.285708 s
+/Users/randy/projects/personal/web-apps/kaki-arcade-wt/T-13/assets/dist/music/music-a-kopitiam.m4a: 433458 bytes; 34.285708 s
+/Users/randy/projects/personal/web-apps/kaki-arcade-wt/T-13/assets/dist/music/music-b-arcade.webm: 488510 bytes; 32.000000 s
+/Users/randy/projects/personal/web-apps/kaki-arcade-wt/T-13/assets/dist/music/music-b-arcade.m4a: 427955 bytes; 32.000000 s
+/Users/randy/projects/personal/web-apps/kaki-arcade-wt/T-13/assets/dist/music/music-c-gamelan.webm: 629723 bytes; 38.400000 s
+/Users/randy/projects/personal/web-apps/kaki-arcade-wt/T-13/assets/dist/music/music-c-gamelan.m4a: 494803 bytes; 38.400000 s
+PERF-023/024 passed: 27 atlases; manifest 507935 bytes

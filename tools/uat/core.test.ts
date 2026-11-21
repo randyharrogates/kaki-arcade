@@ -7,7 +7,9 @@ import { ready, prepareEvidence, parseArgs, selectPorts, memoryGate, evidenceNam
 
 describe('F-07 harness primitives (NFR-TEST)', () => {
   it('parses pnpm separator, flags, environment and rejects unsafe input', () => {
-    expect(parseArgs(['--', 'C-07-host-lobby', '--phones', '2', '--keep'], { KAKI_UAT_HEADED: '1' })).toEqual({ slice: 'C-07-host-lobby', phones: 2, keep: true, headed: true, out: 'auto', maxMb: 12, timeoutMin: 10, frames: false });
+    expect(parseArgs(['--', 'C-07-host-lobby', '--phones', '2', '--keep'], { KAKI_UAT_HEADED: '1' })).toEqual({ slice: 'C-07-host-lobby', phones: 2, keep: true, headed: true, out: 'auto', maxMb: 12, timeoutMin: 10, frames: false, signalVars: [] });
+    expect(parseArgs(['C-07', '--signal-var', 'COUNTS_DEV_READ:true']).signalVars).toEqual(['COUNTS_DEV_READ:true']);
+    expect(() => parseArgs(['C-07', '--signal-var', 'bad'])).toThrow();
     expect(parseArgs(['C-07', '--timeout-min', '0.5']).timeoutMin).toBe(0.5);
     for (const value of ['0', '-1', 'NaN', 'Infinity']) expect(() => parseArgs(['C-07', '--timeout-min', value])).toThrow();
     expect(parseArgs(['C-07', '--headed'], {} ).headed).toBe(true);
@@ -98,4 +100,13 @@ it('readiness requires a live process and an expected response (NFR-TEST)', asyn
     expect(fetch).toHaveBeenCalledTimes(2); expect(checks).toBeGreaterThanOrEqual(4);
     await expect(ready('http://localhost', () => { throw new Error('Web exited'); }, new AbortController().signal)).rejects.toThrow('Web exited');
   } finally { vi.unstubAllGlobals(); }
+});
+
+it.each([1, 2])('reports attempt counts and flags %s click timeouts (NFR-TEST)', timeouts => {
+  const report = reportSkeleton('F-11', [], { command: '', commit: '', viewports: [], joins: [], errors: [], steps: [{ name: 'Ready', ms: 1, status: 'completed', notes: { 'phone1 Ready presses': 2, 'seat-1 cross presses': 1, 'phone1 Ready presses click timeouts': timeouts, 'seat-2 cross presses': 0 } }] });
+  expect(report).toContain('Attempt counts (above 1 are retries; flags also mark 0 presses and click timeouts):');
+  expect(report).toContain('phone1 Ready presses: 2 — retried');
+  expect(report).toContain('seat-1 cross presses: 1\n');
+  expect(report).toContain(`click timeouts: ${String(timeouts)} — click did not complete, retried`);
+  expect(report).toContain('seat-2 cross presses: 0 — no press needed, already in state');
 });

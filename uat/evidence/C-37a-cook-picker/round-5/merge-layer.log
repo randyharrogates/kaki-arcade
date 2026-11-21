@@ -1,0 +1,480 @@
+
+ RUN  v4.1.12 /Users/randy/projects/personal/web-apps/kaki-arcade-wt/C-37
+
+transforming...
+✓ 67 modules transformed.
+rendering chunks...
+stdout | apps/web/src/team-polish.test.ts > PLAT-025 renders headed halves, refits names and exposes pressed Teams state
+vite v8.3.8 building client environment for production...
+
+stdout | apps/web/src/team-polish.test.ts > PLAT-025 renders headed halves, refits names and exposes pressed Teams state
+✓ built in 134ms
+
+ ❯ apps/web/src/team-polish.test.ts (2 tests | 1 failed) 389ms
+   × PLAT-025 renders headed halves, refits names and exposes pressed Teams state 345ms
+ ❯ apps/web/src/local-player.test.ts (11 tests | 1 failed) 667ms
+   × TR-054 local leader arrows, Enter and Esc drive the selector face controls 616ms
+T05 timings {"warmupSteps":600,"steps":12000,"meanMs":0.02661506783336275,"worstMs":8.497292000000016}
+1 true {"c:plate:counter":99154,"c:plate:held":1646,"crate":61,"ev:rejected:nothing-to-serve":5,"ev:rejected:wrong-container":24,"maxFloor":26,"maxLive":49,"pv:bin":21,"pv:nothing":3821,"pv:pick":311,"pv:put":94,"pv:reject:":29,"pv:return":28,"pv:take":29,"pvc:chop":73,"pvc:drinks":21,"pvc:extinguish":693,"pvc:nothing":4362,"pvc:turn":6,"sink:bin":21,"sink:fire":2}
+1 false {"c:dish:counter":14978,"c:dish:held":2784,"c:plate:counter":80861,"c:plate:held":2177,"crate":72,"ev:rejected:missing-ingredient":23,"ev:rejected:not-ordered":2,"ev:rejected:nothing-to-serve":5,"ev:rejected:wrong-container":44,"maxFloor":28,"maxLive":48,"pv:add":11,"pv:bin":33,"pv:nothing":3393,"pv:pick":563,"pv:place":7,"pv:pour":5,"pv:put":171,"pv:reject:":74,"pv:return":47,"pv:take":52,"pvc:chop":111,"pvc:drinks":61,"pvc:nothing":4858,"pvc:turn":4,"sink:bin":34}
+2 true {"c:dish:counter":12247,"c:dish:held":401,"c:plate:counter":85413,"c:plate:held":2739,"crate":90,"ev:rejected:missing-ingredient":24,"ev:rejected:not-ordered":7,"ev:rejected:nothing-to-serve":6,"ev:rejected:wrong-container":62,"maxFloor":28,"maxLive":52,"pv:add":19,"pv:bin":41,"pv:nothing":3816,"pv:pick":565,"pv:place":1,"pv:put":164,"pv:reject:":80,"pv:return":37,"pv:take":39,"pvc:chop":105,"pvc:drinks":63,"pvc:nothing":5238,"pvc:turn":3,"sink:bin":53}
+2 false {"c:dish:counter":5004,"c:dish:held":2187,"c:plate:counter":90268,"c:plate:floor":14,"c:plate:held":3327,"crate":82,"ev:rejected:missing-ingredient":37,"ev:rejected:not-ordered":1,"ev:rejected:nothing-to-serve":7,"ev:rejected:wrong-container":45,"maxFloor":30,"maxLive":53,"pv:add":9,"pv:bin":32,"pv:nothing":3826,"pv:pick":544,"pv:place":3,"pv:pour":3,"pv:put":136,"pv:reject:":62,"pv:return":49,"pv:take":55,"pvc:chop":101,"pvc:drinks":81,"pvc:nothing":5307,"pvc:spread":2,"pvc:turn":4,"sink:bin":48}
+4 true {"c:dish:counter":14476,"c:dish:held":1774,"c:plate:counter":79158,"c:plate:floor":25,"c:plate:held":5367,"crate":136,"ev:rejected:missing-ingredient":54,"ev:rejected:not-ordered":10,"ev:rejected:nothing-to-serve":21,"ev:rejected:wrong-container":109,"maxFloor":32,"maxLive":62,"pv:add":13,"pv:bin":37,"pv:nothing":4477,"pv:pick":579,"pv:place":1,"pv:pour":3,"pv:put":177,"pv:reject:":92,"pv:return":45,"pv:take":41,"pvc:chop":120,"pvc:drinks":72,"pvc:nothing":6219,"pvc:spread":11,"pvc:turn":5,"sink:bin":99}
+4 false {"c:dish:counter":5260,"c:dish:held":421,"c:plate:counter":88913,"c:plate:held":6206,"crate":124,"ev:rejected:missing-ingredient":61,"ev:rejected:nothing-to-serve":21,"ev:rejected:wrong-container":77,"maxFloor":31,"maxLive":60,"pv:add":14,"pv:bin":32,"pv:nothing":4559,"pv:pick":571,"pv:pour":1,"pv:put":174,"pv:reject:":65,"pv:return":60,"pv:take":56,"pvc:chop":101,"pvc:drinks":84,"pvc:nothing":6179,"pvc:spread":11,"pvc:turn":5,"sink:bin":84}
+A1 orders created idle 12 serving 22 served score 2103
+B1 events [{"type":"refused","kitchen":"coop","cook":"p0","seat":1,"step":0,"counter":53,"dish":"chicken-rice","reason":{"code":"not-ordered"}},{"type":"served","kitchen":"coop","order":1,"dish":"satay","step":0,"cook":"p1","seat":2,"points":100,"tip":20,"delta":120}]
+D1 after serve on arrival boundary: orders [1,2] nextArrival 2880 tick 1440
+E1 {"type":"refused","kitchen":"coop","cook":"p0","seat":1,"step":0,"counter":53,"dish":null,"reason":{"code":"wrong-container"}} {"type":"refused","kitchen":"coop","cook":"p0","seat":1,"step":0,"counter":53,"dish":null,"reason":{"code":"missing-ingredient","ingredient":"cucumber"}} 1
+G1 1 {"served":19,"expired":0,"refused":96,"maxQ":1,"maxView":19270,"score":1864,"stale":0,"cooks":1,"thr":[200,400,600]}
+8 true {"c:dish:counter":12269,"c:dish:held":4192,"c:plate:counter":73266,"c:plate:held":11073,"crate":344,"ev:rejected:missing-ingredient":121,"ev:rejected:not-ordered":21,"ev:rejected:nothing-to-serve":37,"ev:rejected:wrong-container":334,"maxFloor":33,"maxLive":66,"pv:add":13,"pv:bin":45,"pv:nothing":4550,"pv:pick":528,"pv:place":5,"pv:pour":6,"pv:put":161,"pv:reject:":87,"pv:return":51,"pv:take":48,"pvc:chop":106,"pvc:drinks":76,"pvc:nothing":6547,"pvc:spread":4,"pvc:turn":5,"sink:bin":300}
+G1 2 {"served":7,"expired":2,"refused":80,"maxQ":2,"maxView":16343,"score":700,"stale":0,"cooks":1,"thr":[220,440,650]}
+G1 3 {"served":12,"expired":1,"refused":155,"maxQ":3,"maxView":16941,"score":1370,"stale":0,"cooks":1,"thr":[250,510,760]}
+8 false {"c:dish:counter":10054,"c:dish:held":2260,"c:plate:counter":76624,"c:plate:floor":38,"c:plate:held":11824,"crate":316,"ev:rejected:missing-ingredient":169,"ev:rejected:not-ordered":13,"ev:rejected:nothing-to-serve":35,"ev:rejected:wrong-container":288,"maxFloor":37,"maxLive":66,"pv:add":16,"pv:bin":42,"pv:nothing":4783,"pv:pick":518,"pv:place":2,"pv:pour":3,"pv:put":137,"pv:reject:":124,"pv:return":43,"pv:take":38,"pvc:chop":86,"pvc:drinks":55,"pvc:nothing":6349,"pvc:spread":3,"pvc:turn":2,"sink:bin":271}
+G1 4 {"served":2,"expired":6,"refused":70,"maxQ":4,"maxView":14799,"score":76,"stale":0,"cooks":1,"thr":[310,610,920]}
+1 true {"c:plate:counter":99154,"c:plate:held":1646,"crate":61,"ev:rejected:nothing-to-serve":5,"ev:rejected:wrong-container":24,"maxFloor":26,"maxLive":49,"pv:bin":21,"pv:nothing":3821,"pv:pick":311,"pv:put":94,"pv:reject:":29,"pv:return":28,"pv:take":29,"pvc:chop":73,"pvc:drinks":21,"pvc:extinguish":693,"pvc:nothing":4362,"pvc:turn":6,"sink:bin":21,"sink:fire":2}
+G1 5 {"served":10,"expired":2,"refused":169,"maxQ":5,"maxView":17064,"score":974,"stale":0,"cooks":1,"thr":[370,750,1120]}
+1 false {"c:dish:counter":9016,"c:dish:held":2719,"c:plate:counter":86253,"c:plate:held":2812,"crate":69,"ev:rejected:missing-ingredient":35,"ev:rejected:nothing-to-serve":14,"ev:rejected:wrong-container":38,"maxFloor":28,"maxLive":48,"pv:add":12,"pv:bin":33,"pv:nothing":3407,"pv:pick":526,"pv:place":4,"pv:pour":4,"pv:put":174,"pv:reject:":87,"pv:return":45,"pv:take":50,"pvc:chop":106,"pvc:drinks":64,"pvc:nothing":4884,"pvc:turn":5,"sink:bin":34}
+G1 6 {"served":8,"expired":5,"refused":112,"maxQ":6,"maxView":17293,"score":825,"stale":0,"cooks":1,"thr":[450,910,1360]}
+2 true {"c:dish:counter":8920,"c:dish:held":364,"c:plate:counter":88556,"c:plate:held":2960,"crate":87,"ev:rejected:missing-ingredient":31,"ev:rejected:nothing-to-serve":6,"ev:rejected:wrong-container":74,"maxFloor":30,"maxLive":51,"pv:add":13,"pv:bin":37,"pv:nothing":3879,"pv:pick":519,"pv:put":155,"pv:reject:":87,"pv:return":46,"pv:take":50,"pvc:chop":101,"pvc:drinks":58,"pvc:nothing":5171,"pvc:spread":3,"pvc:turn":2,"sink:bin":49}
+G1 7 {"served":9,"expired":8,"refused":123,"maxQ":6,"maxView":16493,"score":803,"stale":0,"cooks":1,"thr":[540,1090,1630]}
+2 false {"c:dish:counter":2416,"c:dish:held":178,"c:plate:counter":94788,"c:plate:held":3418,"crate":73,"ev:rejected:missing-ingredient":17,"ev:rejected:not-ordered":1,"ev:rejected:nothing-to-serve":8,"ev:rejected:wrong-container":43,"maxFloor":30,"maxLive":49,"pv:add":4,"pv:bin":25,"pv:nothing":3960,"pv:pick":533,"pv:put":152,"pv:reject:":42,"pv:return":49,"pv:take":57,"pvc:chop":111,"pvc:drinks":72,"pvc:nothing":5225,"pvc:spread":1,"pvc:turn":2,"sink:bin":38}
+G1 8 {"served":6,"expired":10,"refused":122,"maxQ":6,"maxView":16906,"score":450,"stale":0,"cooks":1,"thr":[650,1290,1940]}
+H1 orders created 18 expired 13
+I1 results end {"mode":"coop","score":120,"extras":{"stars":0},"players":[{"id":"p0","place":1,"score":120,"joinedMidGame":false}]} view orders 1 lingering events []
+J1 empty results {"mode":"coop","score":0,"players":[]}
+J2 thresholds after 7 leave [1060,2110,3170] stars 1 results {"stars":1}
+K1 [{"id":"blue","dish":"kaya-toast","cooks":3,"rng":{"a":393706149,"b":166977836,"c":3014791619,"d":14}},{"id":"red","dish":"chicken-rice","cooks":1,"rng":{"a":150560760,"b":148003555,"c":3355399269,"d":14}}]
+4 true {"c:dish:counter":5515,"c:dish:held":558,"c:plate:counter":89053,"c:plate:held":5674,"crate":117,"ev:rejected:missing-ingredient":49,"ev:rejected:nothing-to-serve":19,"ev:rejected:wrong-container":99,"maxFloor":31,"maxLive":55,"pv:add":14,"pv:bin":33,"pv:nothing":4535,"pv:pick":583,"pv:place":1,"pv:pour":1,"pv:put":177,"pv:reject:":62,"pv:return":43,"pv:take":57,"pvc:chop":117,"pvc:drinks":96,"pvc:nothing":6162,"pvc:spread":4,"pvc:turn":2,"sink:bin":80}
+L1 run 1 mean 0.0215 p95 0.0293 p99 0.0451 worst 0.877 over1ms 0
+4 false {"c:dish:counter":5787,"c:dish:held":849,"c:plate:counter":87668,"c:plate:held":6496,"crate":151,"ev:rejected:missing-ingredient":96,"ev:rejected:nothing-to-serve":24,"ev:rejected:wrong-container":134,"maxFloor":29,"maxLive":63,"pv:add":14,"pv:bin":49,"pv:nothing":4467,"pv:pick":616,"pv:place":1,"pv:pour":2,"pv:put":187,"pv:reject:":114,"pv:return":61,"pv:take":48,"pvc:chop":128,"pvc:drinks":95,"pvc:nothing":6103,"pvc:spread":1,"pvc:turn":2,"sink:bin":112}
+L1 run 2 mean 0.0227 p95 0.0314 p99 0.0540 worst 1.382 over1ms 1
+M1 view kitchen [{"id":"coop","orders":[],"score":120,"tips":20,"expired":0,"completed":1,"cooks":1,"maximum":2,"targetMaximum":2,"thresholds":[200,400,600],"stars":0}] {"remaining":12599,"total":12600} [{"type":"served","kitchen":"coop","order":1,"dish":"chicken-rice","step":0,"cook":"p0","seat":1,"points":100,"tip":20,"delta":120}]
+N1 order 0 expired during step index 3599 PATIENCE 3600 scaling1 {"interval":1440,"maximum":2,"thresholds":[200,400,600]}
+8 true {"c:dish:counter":7944,"c:dish:held":1766,"c:plate:counter":78392,"c:plate:held":12698,"crate":295,"ev:rejected:missing-ingredient":103,"ev:rejected:not-ordered":17,"ev:rejected:nothing-to-serve":46,"ev:rejected:wrong-container":301,"maxFloor":32,"maxLive":65,"pv:add":15,"pv:bin":39,"pv:nothing":4827,"pv:pick":450,"pv:place":1,"pv:pour":2,"pv:put":121,"pv:reject:":97,"pv:return":44,"pv:take":34,"pvc:chop":87,"pvc:drinks":70,"pvc:nothing":6462,"pvc:spread":1,"pvc:turn":3,"sink:bin":250}
+{"level":4,"seed":808,"served":0,"expired":18,"moves":69,"reversals":0,"longestStillTicks":301,"stillAt":301,"cookBlockTicks":4,"cookBlockedShare":0.031746031746031744,"onPathIdle":0,"longestPath":20,"maxStuck":60,"stuckBots":0,"causes":[]}
+{"level":4,"seed":809,"served":0,"expired":18,"moves":69,"reversals":0,"longestStillTicks":301,"stillAt":301,"cookBlockTicks":0,"cookBlockedShare":0,"onPathIdle":0,"longestPath":12,"maxStuck":90,"stuckBots":0,"causes":[]}
+{"level":4,"seed":810,"served":0,"expired":20,"moves":69,"reversals":0,"longestStillTicks":301,"stillAt":301,"cookBlockTicks":14,"cookBlockedShare":0.1111111111111111,"onPathIdle":0,"longestPath":0,"maxStuck":173,"stuckBots":0,"causes":[]}
+{"level":4,"seed":811,"served":0,"expired":18,"moves":69,"reversals":0,"longestStillTicks":301,"stillAt":301,"cookBlockTicks":14,"cookBlockedShare":0.1111111111111111,"onPathIdle":0,"longestPath":20,"maxStuck":157,"stuckBots":0,"causes":[]}
+8 false {"c:dish:counter":7673,"c:dish:held":1675,"c:plate:counter":79261,"c:plate:floor":3,"c:plate:held":12188,"crate":275,"ev:rejected:missing-ingredient":179,"ev:rejected:not-ordered":19,"ev:rejected:nothing-to-serve":38,"ev:rejected:wrong-container":268,"maxFloor":33,"maxLive":63,"pv:add":15,"pv:bin":39,"pv:nothing":4781,"pv:pick":491,"pv:place":1,"pv:pour":4,"pv:put":158,"pv:reject:":89,"pv:return":39,"pv:take":38,"pvc:chop":116,"pvc:drinks":79,"pvc:nothing":6351,"pvc:spread":6,"pvc:turn":6,"sink:bin":229}
+{"level":6,"seed":808,"served":0,"expired":17,"moves":68,"reversals":0,"longestStillTicks":360,"stillAt":2641,"cookBlockTicks":160,"cookBlockedShare":1.2698412698412698,"onPathIdle":0,"longestPath":60,"maxStuck":101,"stuckBots":0,"causes":[]}
+{"level":6,"seed":809,"served":0,"expired":17,"moves":69,"reversals":0,"longestStillTicks":301,"stillAt":301,"cookBlockTicks":0,"cookBlockedShare":0,"onPathIdle":0,"longestPath":0,"maxStuck":56,"stuckBots":0,"causes":[]}
+{"level":6,"seed":810,"served":0,"expired":14,"moves":69,"reversals":0,"longestStillTicks":301,"stillAt":301,"cookBlockTicks":79,"cookBlockedShare":0.626984126984127,"onPathIdle":0,"longestPath":22,"maxStuck":3452,"stuckBots":1,"causes":["{\"cook\":\"wok-bot-2\",\"tick\":8625,\"tile\":66,\"next\":67,\"goal\":42,\"trolley\":56,\"viaTrolley\":false}"]}
+{"level":6,"seed":811,"served":0,"expired":17,"moves":69,"reversals":0,"longestStillTicks":301,"stillAt":301,"cookBlockTicks":4,"cookBlockedShare":0.031746031746031744,"onPathIdle":0,"longestPath":0,"maxStuck":98,"stuckBots":0,"causes":[]}
+{"level":8,"seed":808,"served":0,"expired":15,"moves":69,"reversals":0,"longestStillTicks":301,"stillAt":301,"cookBlockTicks":0,"cookBlockedShare":0,"onPathIdle":0,"longestPath":0,"maxStuck":35,"stuckBots":0,"causes":[]}
+{"level":8,"seed":809,"served":0,"expired":17,"moves":69,"reversals":0,"longestStillTicks":301,"stillAt":301,"cookBlockTicks":0,"cookBlockedShare":0,"onPathIdle":0,"longestPath":0,"maxStuck":45,"stuckBots":0,"causes":[]}
+{"level":8,"seed":810,"served":0,"expired":17,"moves":69,"reversals":0,"longestStillTicks":301,"stillAt":301,"cookBlockTicks":106,"cookBlockedShare":0.8412698412698413,"onPathIdle":0,"longestPath":23,"maxStuck":178,"stuckBots":0,"causes":[]}
+{"level":8,"seed":811,"served":0,"expired":13,"moves":69,"reversals":0,"longestStillTicks":301,"stillAt":301,"cookBlockTicks":4,"cookBlockedShare":0.031746031746031744,"onPathIdle":0,"longestPath":4,"maxStuck":97,"stuckBots":0,"causes":[]}
+{"cadence":"authored","level":1,"seed":808,"size":4,"served":12,"score":1151,"expired":4}
+{"cadence":"authored","level":1,"seed":808,"size":8,"served":14,"score":1343,"expired":4}
+{"cadence":"authored","level":1,"seed":809,"size":4,"served":12,"score":1151,"expired":4}
+{"cadence":"authored","level":1,"seed":809,"size":8,"served":14,"score":1346,"expired":4}
+{"cadence":"main","level":1,"seed":808,"size":4,"served":12,"score":1152,"expired":4}
+{"cadence":"main","level":1,"seed":808,"size":8,"served":14,"score":1343,"expired":4}
+{"cadence":"main","level":1,"seed":809,"size":4,"served":12,"score":1151,"expired":4}
+{"cadence":"main","level":1,"seed":809,"size":8,"served":14,"score":1346,"expired":4}
+T-11 PERF-040 seed=807 completed=0 expired=16
+T-11 PERF-040 seed=808 completed=0 expired=15
+T-11 PERF-040 zi-char-full-house: samples=12600 p95=0.036500ms p99=0.064833ms contention=false
+[A] returns in transit=2 returned=68
+[A] steps delivering returns=68 mean=0.0288 p95=0.0418 worst=0.123 ms
+[A] steps>1ms=6 overlapping a GC=0 gcEvents=0
+[A] step mean=0.0297 p95=0.0423 p99=0.0975 worst=8.417 (all-worst 8.417@7597) over1ms=3 top=8.417@7597,3.747@510,3.497@0,1.906@9018,1.748@2299,1.249@67,0.981@8899,0.934@7118
+[A] view mean=0.0396 p95=0.0513 worst=2.777 bytes=30525 events=2
+[B] returns in transit=2 returned=68
+[B] steps delivering returns=68 mean=0.0253 p95=0.0362 worst=0.080 ms
+[B] steps>1ms=4 overlapping a GC=0 gcEvents=0
+[B] step mean=0.0250 p95=0.0340 p99=0.0699 worst=3.297 (all-worst 3.297@3310) over1ms=4 top=3.297@3310,1.571@1394,1.107@4453,1.080@6570,0.919@8709,0.753@100,0.685@1468,0.614@2238
+[B] view mean=0.0356 p95=0.0435 worst=3.906 bytes=30525 events=2
+[idle] mean=0.0083 p95=0.0094 worst=0.389
+ ❯ apps/web/src/layout-fixtures.test.ts (3 tests | 2 failed) 224ms
+   × PP-005 CTRL-003 computes the same selected card-back inset inside and outside a private panel 159ms
+   × PP-005 D-218 centres anonymous selection ticks without changing card geometry 62ms
+T-06 kopitiam-first-shift 1 cooks 3000 steps/reload: 31.0ms
+T-06 kopitiam-first-shift 8 cooks 3000 steps/reload: 58.2ms
+T-06 kopitiam-coffee-break 1 cooks 3000 steps/reload: 17.7ms
+T-06 kopitiam-coffee-break 8 cooks 3000 steps/reload: 47.8ms
+T-06 hawker-wok-line 1 cooks 3000 steps/reload: 16.4ms
+T-06 hawker-wok-line 8 cooks 3000 steps/reload: 48.0ms
+T-06 hawker-satay-supper 1 cooks 3000 steps/reload: 36.8ms
+T-06 hawker-satay-supper 8 cooks 3000 steps/reload: 55.1ms
+T-06 pasar-laksa-lane 1 cooks 3000 steps/reload: 26.3ms
+T-06 pasar-laksa-lane 8 cooks 3000 steps/reload: 58.1ms
+T-06 pasar-rojak-night 1 cooks 3000 steps/reload: 28.9ms
+T-06 pasar-rojak-night 8 cooks 3000 steps/reload: 57.8ms
+T-06 zi-char-toast-shift 1 cooks 3000 steps/reload: 39.9ms
+T-06 zi-char-toast-shift 8 cooks 3000 steps/reload: 50.5ms
+T-06 zi-char-full-house 1 cooks 3000 steps/reload: 27.7ms
+T-06 zi-char-full-house 8 cooks 3000 steps/reload: 53.9ms
+ ❯ apps/web/src/phone-integration.test.ts (3 tests | 3 failed) 360ms
+   × PLAT-002/003/004/007/009/010: live signalling room-not-found, rename and unattended resume (probes A/B) 157ms
+   × PLAT-002/003/004/007/009/010: live signalling room-expired, rename and unattended resume (probes A/B) 97ms
+   × PLAT-002/003/004/007/009/010: live signalling not-allowed, rename and unattended resume (probes A/B) 105ms
+T-06 validator 200x200 / 400 stations: 0.036ms
+T-06 validator valid x100: 168.638ms
+T-06 map kopitiam-first-shift
+XCCCKKRK=LX
+...........
+.12345678..
+...........
+...........
+XVTSB####=X
+T-06 map kopitiam-coffee-break
+XCCCCKK=KRDLVTX
+=12345678.....=
+=..==.........=
+=..==.........=
+=.............=
+XSB###========X
+T-06 map hawker-wok-line
+XCCXXKK=KRWDSXX
+=12CC345678..CX
+=......====..=X
+=.=.=.=.....=XX
+=...........=XX
+XLBVT###====XXX
+T-06 map hawker-satay-supper
+XXXKKKR=WGXDSBX
+XX=1234567=8..#
+X=...==.=.....#
+X=......=..==.=
+X=............=
+XXLCXXCCCCCVT#X
+T-06 map pasar-laksa-lane
+XCCXCK=E=KKRWGX
+#12C345678....=
+#....C....CCC.=
+=......==.=...=
+=...=.......==X
+XPDLXSBLVT##XXX
+T-06 map pasar-rojak-night
+XKKKRWXE=GPDSBX
+C12345T678....C
+C.......#.....C
+X##...#==.....C
+XXX==.....==..V
+XXXXXLLCCCXXCCX
+T-06 map zi-char-toast-shift
+XCCCCC=E=CCCCCX
+C12345678.....#
+T.=====..=..=.#
+#.=...==.=.==.=
+#.............=
+XKKKRWGPDLSBLVX
+T-06 map zi-char-full-house
+XKKKRXXE=WGPDXX
+C1234..5678..VX
+C..T......##..C
+C.....#...#=..C
+X===....=.....C
+XXXXLSBLXCCCCCX
+[A broth lifted before noodles] {"lifted":"laksa-broth","canReturnToPot":false,"preview":"pick up"}
+[A ruins] []
+[A preview mismatches] []
+[B after bin] {"kind":"plate"}
+[B plate rack preview] "return plate"
+[B cup rack preview] "nothing"
+[B after refill] {"contents":["bread","kopi"],"check":{"reason":{"code":"missing-ingredient","ingredient":"drink"}}}
+[B second cup] {"plateCup":502}
+[B empty-hand cross takes] {"held":502,"hasCup":false}
+[C toast only] {"reason":{"code":"missing-ingredient","ingredient":"drink"}}
+[C toast + loose kopi] {"reason":{"code":"missing-ingredient","ingredient":"drink"}}
+[C toast + empty cup] {"reason":{"code":"missing-ingredient","ingredient":"drink"}}
+[C unspread toast + cup] {"reason":{"code":"missing-step","ingredient":"bread","step":"spread"}}
+[C rojak unmixed] {"reason":{"code":"missing-step","ingredient":"rojak","step":"mix"}}
+[C raw rice in hand] {"reason":{"code":"wrong-container"}}
+[D] {"afterPickup":{"status":"empty","p":0,"t":0},"emptyPlate":{"status":"done","p":0,"t":0}}
+[D two cooks] 1
+[E events served] 8
+[E return counter] {"n":8,"kinds":["plate:dirty-plate","bowl:dirty-plate","cup:dirty-plate"],"inTransit":0,"containers":8}
+[E round over mid-transit] {"over":true,"inTransit":1,"viewItems":8}
+[F burnt laksa] {"kind":"burnt","contents":[{"id":92,"kind":"cooked","ingredient":"noodles","processes":["pot"]}]}
+[F binned] {"foods":0}
+[G] {"ok":{"dish":"char-kway-teow"},"notOrdered":{"reason":{"code":"not-ordered"}},"wrongButNotOrdered":{"reason":{"code":"missing-step","ingredient":"kway-teow","step":"wok"}}}
+ ❯ apps/web/src/host-settings.test.ts (5 tests | 1 failed) 35ms
+   × PLAT-006/DATA-002 accepts only the connected current leader, with no settings in outbound messages 29ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 8 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  apps/web/src/host-settings.test.ts > PLAT-006/DATA-002 accepts only the connected current leader, with no settings in outbound messages
+AssertionError: expected [ …(2) ] to deeply equal [ { v: 1, t: 'view', rev: +0, …(1) } ]
+
+- Expected
++ Received
+
+@@ -10,6 +10,19 @@
+        "music": 55,
+        "screen": "settings",
+        "selected": 2,
+      },
+    },
++   {
++     "rev": 0,
++     "t": "view",
++     "v": 1,
++     "view": {
++       "detail": "Lower",
++       "effects": 70,
++       "kind": "console-settings",
++       "music": 55,
++       "screen": "settings",
++       "selected": 2,
++     },
++   },
+  ]
+
+ ❯ apps/web/src/host-settings.test.ts:45:16
+     43|   sent.length = 0;
+     44|   host.settingsView({ kind: 'console-settings', screen: 'settings', se…
+     45|   expect(sent).toEqual([{ v: 1, t: 'view', rev: 0, view: { kind: 'cons…
+       |                ^
+     46|   sent.length = 0;
+     47|   send('leader', 'unrecognised'); expect(command).toHaveBeenCalledTime…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/8]⎯
+
+ FAIL  apps/web/src/layout-fixtures.test.ts > PP-005 CTRL-003 computes the same selected card-back inset inside and outside a private panel
+Error: browserType.launch: Target page, context or browser has been closed
+Browser logs:
+
+<launching> /Users/randy/Library/Caches/ms-playwright/chromium_headless_shell-1248/chrome-headless-shell-mac-arm64/chrome-headless-shell --disable-field-trial-config --disable-background-networking --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-back-forward-cache --disable-breakpad --disable-client-side-phishing-detection --disable-component-extensions-with-background-pages --disable-component-update --no-default-browser-check --disable-default-apps --disable-dev-shm-usage --disable-edgeupdater --disable-extensions --disable-features=AvoidUnnecessaryBeforeUnloadCheckSync,DestroyProfileOnBrowserClose,DialMediaRouteProvider,GlobalMediaControls,HttpsUpgrades,LensOverlay,MediaRouter,PaintHolding,ThirdPartyStoragePartitioning,BlockOriginHeaderModificationOnRedirect,Translate,AutoDeElevate,OptimizationHints,NetworkTimeServiceQuerying,AimEnabled,msForceBrowserSignIn,msEdgeUpdateLaunchServicesPreferredVersion --enable-features=CDPScreenshotNewSurface --allow-pre-commit-input --disable-hang-monitor --disable-ipc-flooding-protection --disable-popup-blocking --disable-prompt-on-repost --disable-renderer-backgrounding --disable-updater-scheduler --force-color-profile=srgb --metrics-recording-only --no-first-run --password-store=basic --use-mock-keychain --no-service-autorun --export-tagged-pdf --disable-search-engine-choice-screen --unsafely-disable-devtools-self-xss-warnings --edge-skip-compat-layer-relaunch --disable-infobars --disable-search-engine-choice-screen --disable-sync --enable-unsafe-swiftshader --headless --hide-scrollbars --mute-audio --blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4 --no-sandbox --user-data-dir=/var/folders/s8/3bp_3qqd6zl1x5v3d1g8nzgr0000gp/T/playwright_chromiumdev_profile-MqNwWp --remote-debugging-pipe --no-startup-window
+<launched> pid=24234
+[pid=24234][err] [1121/154759.319273:ERROR:base/power_monitor/thermal_state_observer_mac.mm:122] ThermalStateObserverMac unable to register to power notifications. Result: 9
+[pid=24234][err] [1121/154759.336580:ERROR:net/dns/dns_config_service_posix.cc:139] DNS config watch failed to start.
+[pid=24234][err] [1121/154759.339071:WARNING:net/dns/dns_config_service_posix.cc:198] Failed to read DnsConfig.
+[pid=24234][err] [1121/154759.343083:FATAL:base/apple/mach_port_rendezvous_mac.cc:159] Check failed: kr == KERN_SUCCESS. bootstrap_check_in org.chromium.Chromium.MachPortRendezvousServer.24234: Permission denied (1100)
+Call log:
+[2m  - <launching> /Users/randy/Library/Caches/ms-playwright/chromium_headless_shell-1248/chrome-headless-shell-mac-arm64/chrome-headless-shell --disable-field-trial-config --disable-background-networking --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-back-forward-cache --disable-breakpad --disable-client-side-phishing-detection --disable-component-extensions-with-background-pages --disable-component-update --no-default-browser-check --disable-default-apps --disable-dev-shm-usage --disable-edgeupdater --disable-extensions --disable-features=AvoidUnnecessaryBeforeUnloadCheckSync,DestroyProfileOnBrowserClose,DialMediaRouteProvider,GlobalMediaControls,HttpsUpgrades,LensOverlay,MediaRouter,PaintHolding,ThirdPartyStoragePartitioning,BlockOriginHeaderModificationOnRedirect,Translate,AutoDeElevate,OptimizationHints,NetworkTimeServiceQuerying,AimEnabled,msForceBrowserSignIn,msEdgeUpdateLaunchServicesPreferredVersion --enable-features=CDPScreenshotNewSurface --allow-pre-commit-input --disable-hang-monitor --disable-ipc-flooding-protection --disable-popup-blocking --disable-prompt-on-repost --disable-renderer-backgrounding --disable-updater-scheduler --force-color-profile=srgb --metrics-recording-only --no-first-run --password-store=basic --use-mock-keychain --no-service-autorun --export-tagged-pdf --disable-search-engine-choice-screen --unsafely-disable-devtools-self-xss-warnings --edge-skip-compat-layer-relaunch --disable-infobars --disable-search-engine-choice-screen --disable-sync --enable-unsafe-swiftshader --headless --hide-scrollbars --mute-audio --blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4 --no-sandbox --user-data-dir=/var/folders/s8/3bp_3qqd6zl1x5v3d1g8nzgr0000gp/T/playwright_chromiumdev_profile-MqNwWp --remote-debugging-pipe --no-startup-window[22m
+[2m  - <launched> pid=24234[22m
+[2m  - [pid=24234][err] [1121/154759.319273:ERROR:base/power_monitor/thermal_state_observer_mac.mm:122] ThermalStateObserverMac unable to register to power notifications. Result: 9[22m
+[2m  - [pid=24234][err] [1121/154759.336580:ERROR:net/dns/dns_config_service_posix.cc:139] DNS config watch failed to start.[22m
+[2m  - [pid=24234][err] [1121/154759.339071:WARNING:net/dns/dns_config_service_posix.cc:198] Failed to read DnsConfig.[22m
+[2m  - [pid=24234][err] [1121/154759.343083:FATAL:base/apple/mach_port_rendezvous_mac.cc:159] Check failed: kr == KERN_SUCCESS. bootstrap_check_in org.chromium.Chromium.MachPortRendezvousServer.24234: Permission denied (1100)[22m
+[2m  - [pid=24234] <gracefully close start>[22m
+[2m  - [pid=24234] <kill>[22m
+[2m  - [pid=24234] <will force kill>[22m
+[2m  - [pid=24234] exception while trying to kill process: Error: kill EPERM[22m
+[2m  - [pid=24234] <process did exit: exitCode=null, signal=SIGTRAP>[22m
+[2m  - [pid=24234] starting temporary directories cleanup[22m
+[2m  - [pid=24234] finished temporary directories cleanup[22m
+[2m  - [pid=24234] <gracefully close end>[22m
+
+ ❯ apps/web/src/layout-fixtures.test.ts:19:34
+     17|
+     18| it('PP-005 CTRL-003 computes the same selected card-back inset inside …
+     19|   const browser = await chromium.launch({ headless:true });
+       |                                  ^
+     20|   try {
+     21|     const page = await browser.newPage();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/8]⎯
+
+ FAIL  apps/web/src/layout-fixtures.test.ts > PP-005 D-218 centres anonymous selection ticks without changing card geometry
+Error: browserType.launch: Target page, context or browser has been closed
+Browser logs:
+
+<launching> /Users/randy/Library/Caches/ms-playwright/chromium_headless_shell-1248/chrome-headless-shell-mac-arm64/chrome-headless-shell --disable-field-trial-config --disable-background-networking --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-back-forward-cache --disable-breakpad --disable-client-side-phishing-detection --disable-component-extensions-with-background-pages --disable-component-update --no-default-browser-check --disable-default-apps --disable-dev-shm-usage --disable-edgeupdater --disable-extensions --disable-features=AvoidUnnecessaryBeforeUnloadCheckSync,DestroyProfileOnBrowserClose,DialMediaRouteProvider,GlobalMediaControls,HttpsUpgrades,LensOverlay,MediaRouter,PaintHolding,ThirdPartyStoragePartitioning,BlockOriginHeaderModificationOnRedirect,Translate,AutoDeElevate,OptimizationHints,NetworkTimeServiceQuerying,AimEnabled,msForceBrowserSignIn,msEdgeUpdateLaunchServicesPreferredVersion --enable-features=CDPScreenshotNewSurface --allow-pre-commit-input --disable-hang-monitor --disable-ipc-flooding-protection --disable-popup-blocking --disable-prompt-on-repost --disable-renderer-backgrounding --disable-updater-scheduler --force-color-profile=srgb --metrics-recording-only --no-first-run --password-store=basic --use-mock-keychain --no-service-autorun --export-tagged-pdf --disable-search-engine-choice-screen --unsafely-disable-devtools-self-xss-warnings --edge-skip-compat-layer-relaunch --disable-infobars --disable-search-engine-choice-screen --disable-sync --enable-unsafe-swiftshader --headless --hide-scrollbars --mute-audio --blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4 --no-sandbox --user-data-dir=/var/folders/s8/3bp_3qqd6zl1x5v3d1g8nzgr0000gp/T/playwright_chromiumdev_profile-mYX4Es --remote-debugging-pipe --no-startup-window
+<launched> pid=24236
+[pid=24236][err] [1121/154759.403465:ERROR:base/power_monitor/thermal_state_observer_mac.mm:122] ThermalStateObserverMac unable to register to power notifications. Result: 9
+[pid=24236][err] [1121/154759.405342:ERROR:net/dns/dns_config_service_posix.cc:139] DNS config watch failed to start.
+[pid=24236][err] [1121/154759.407218:FATAL:base/apple/mach_port_rendezvous_mac.cc:159] Check failed: kr == KERN_SUCCESS. bootstrap_check_in org.chromium.Chromium.MachPortRendezvousServer.24236: Permission denied (1100)
+Call log:
+[2m  - <launching> /Users/randy/Library/Caches/ms-playwright/chromium_headless_shell-1248/chrome-headless-shell-mac-arm64/chrome-headless-shell --disable-field-trial-config --disable-background-networking --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-back-forward-cache --disable-breakpad --disable-client-side-phishing-detection --disable-component-extensions-with-background-pages --disable-component-update --no-default-browser-check --disable-default-apps --disable-dev-shm-usage --disable-edgeupdater --disable-extensions --disable-features=AvoidUnnecessaryBeforeUnloadCheckSync,DestroyProfileOnBrowserClose,DialMediaRouteProvider,GlobalMediaControls,HttpsUpgrades,LensOverlay,MediaRouter,PaintHolding,ThirdPartyStoragePartitioning,BlockOriginHeaderModificationOnRedirect,Translate,AutoDeElevate,OptimizationHints,NetworkTimeServiceQuerying,AimEnabled,msForceBrowserSignIn,msEdgeUpdateLaunchServicesPreferredVersion --enable-features=CDPScreenshotNewSurface --allow-pre-commit-input --disable-hang-monitor --disable-ipc-flooding-protection --disable-popup-blocking --disable-prompt-on-repost --disable-renderer-backgrounding --disable-updater-scheduler --force-color-profile=srgb --metrics-recording-only --no-first-run --password-store=basic --use-mock-keychain --no-service-autorun --export-tagged-pdf --disable-search-engine-choice-screen --unsafely-disable-devtools-self-xss-warnings --edge-skip-compat-layer-relaunch --disable-infobars --disable-search-engine-choice-screen --disable-sync --enable-unsafe-swiftshader --headless --hide-scrollbars --mute-audio --blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4 --no-sandbox --user-data-dir=/var/folders/s8/3bp_3qqd6zl1x5v3d1g8nzgr0000gp/T/playwright_chromiumdev_profile-mYX4Es --remote-debugging-pipe --no-startup-window[22m
+[2m  - <launched> pid=24236[22m
+[2m  - [pid=24236][err] [1121/154759.403465:ERROR:base/power_monitor/thermal_state_observer_mac.mm:122] ThermalStateObserverMac unable to register to power notifications. Result: 9[22m
+[2m  - [pid=24236][err] [1121/154759.405342:ERROR:net/dns/dns_config_service_posix.cc:139] DNS config watch failed to start.[22m
+[2m  - [pid=24236][err] [1121/154759.407218:FATAL:base/apple/mach_port_rendezvous_mac.cc:159] Check failed: kr == KERN_SUCCESS. bootstrap_check_in org.chromium.Chromium.MachPortRendezvousServer.24236: Permission denied (1100)[22m
+[2m  - [pid=24236] <gracefully close start>[22m
+[2m  - [pid=24236] <kill>[22m
+[2m  - [pid=24236] <will force kill>[22m
+[2m  - [pid=24236] exception while trying to kill process: Error: kill EPERM[22m
+[2m  - [pid=24236] <process did exit: exitCode=null, signal=SIGTRAP>[22m
+[2m  - [pid=24236] starting temporary directories cleanup[22m
+[2m  - [pid=24236] finished temporary directories cleanup[22m
+[2m  - [pid=24236] <gracefully close end>[22m
+
+ ❯ apps/web/src/layout-fixtures.test.ts:33:34
+     31|
+     32| it('PP-005 D-218 centres anonymous selection ticks without changing ca…
+     33|   const browser = await chromium.launch({ headless:true });
+       |                                  ^
+     34|   try {
+     35|     const page = await browser.newPage();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/8]⎯
+
+ FAIL  apps/web/src/local-player.test.ts > TR-054 local leader arrows, Enter and Esc drive the selector face controls
+AssertionError: expected { buttons: 16, stickX: 127, …(2) } to match object { stickX: 127, buttons: 32 }
+(2 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "buttons": 32,
++   "buttons": 16,
+    "stickX": 127,
+  }
+
+ ❯ apps/web/src/local-player.test.ts:161:66
+    159|   const key = (code: string, type = 'keydown') => { keyboard.key({ typ…
+    160|   key('ArrowRight'); key('Enter');
+    161|   expect(localMapping(selection, keyboard.sample(), null, true)).toMat…
+       |                                                                  ^
+    162|   key('ArrowRight', 'keyup'); key('Enter', 'keyup'); key('Escape');
+    163|   expect(localMapping(selection, keyboard.sample(), null, true).button…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/8]⎯
+
+ FAIL  apps/web/src/phone-integration.test.ts > PLAT-002/003/004/007/009/010: live signalling room-not-found, rename and unattended resume (probes A/B)
+ FAIL  apps/web/src/phone-integration.test.ts > PLAT-002/003/004/007/009/010: live signalling room-expired, rename and unattended resume (probes A/B)
+ FAIL  apps/web/src/phone-integration.test.ts > PLAT-002/003/004/007/009/010: live signalling not-allowed, rename and unattended resume (probes A/B)
+AssertionError: expected [ …(7) ] to deeply equal [ …(7) ]
+
+- Expected
++ Received
+
+@@ -25,11 +25,11 @@
+      },
+      "players": undefined,
+      "rejoinSeats": undefined,
+      "renaming": false,
+      "resultStats": [],
+-     "roomLeaderName": "Player 1",
++     "roomLeaderName": "Player 1 2",
+      "seat": 2,
+      "settings": null,
+      "state": "name-taken",
+      "teamSetup": null,
+      "theme": "console",
+@@ -61,11 +61,11 @@
+      },
+      "players": undefined,
+      "rejoinSeats": undefined,
+      "renaming": false,
+      "resultStats": [],
+-     "roomLeaderName": "Player 1",
++     "roomLeaderName": "Player 1 2",
+      "seat": 3,
+      "settings": null,
+      "state": "name-replaced",
+      "teamSetup": null,
+      "theme": "console",
+@@ -97,11 +97,11 @@
+      },
+      "players": undefined,
+      "rejoinSeats": undefined,
+      "renaming": false,
+      "resultStats": [],
+-     "roomLeaderName": "Player 1",
++     "roomLeaderName": "Player 1 2",
+      "seat": 4,
+      "settings": null,
+      "state": "lobby",
+      "teamSetup": null,
+      "theme": "console",
+@@ -133,11 +133,11 @@
+      },
+      "players": undefined,
+      "rejoinSeats": undefined,
+      "renaming": false,
+      "resultStats": [],
+-     "roomLeaderName": "Player 1",
++     "roomLeaderName": "Player 1 2",
+      "seat": 5,
+      "settings": null,
+      "state": "lobby",
+      "teamSetup": null,
+      "theme": "console",
+@@ -169,11 +169,11 @@
+      },
+      "players": undefined,
+      "rejoinSeats": undefined,
+      "renaming": false,
+      "resultStats": [],
+-     "roomLeaderName": "Player 1",
++     "roomLeaderName": "Player 1 2",
+      "seat": 6,
+      "settings": null,
+      "state": "lobby",
+      "teamSetup": null,
+      "theme": "console",
+@@ -205,11 +205,11 @@
+      },
+      "players": undefined,
+      "rejoinSeats": undefined,
+      "renaming": false,
+      "resultStats": [],
+-     "roomLeaderName": "Player 1",
++     "roomLeaderName": "Player 1 2",
+      "seat": 7,
+      "settings": null,
+      "state": "lobby",
+      "teamSetup": null,
+      "theme": "console",
+@@ -241,11 +241,11 @@
+      },
+      "players": undefined,
+      "rejoinSeats": undefined,
+      "renaming": false,
+      "resultStats": [],
+-     "roomLeaderName": "Player 1",
++     "roomLeaderName": "Player 1 2",
+      "seat": 8,
+      "settings": null,
+      "state": "lobby",
+      "teamSetup": null,
+      "theme": "console",
+
+ ❯ apps/web/src/phone-integration.test.ts:113:91
+    111|   expect(dialTimes[0]?.filter(time => time > droppedAt).map(time => ti…
+    112|   expect(hostView?.seats.filter(seat => seat.held).map(seat => seat.nu…
+    113|   expect(views.slice(1, 8).map(view => ({ ...view, leader: false, play…
+       |                                                                                           ^
+    114|   for (const view of views.slice(1, 8)) {
+    115|     expect(view.players).toHaveLength(8);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/8]⎯
+
+ FAIL  apps/web/src/team-polish.test.ts > PLAT-025 renders headed halves, refits names and exposes pressed Teams state
+Error: browserType.launch: Target page, context or browser has been closed
+Browser logs:
+
+<launching> /Users/randy/Library/Caches/ms-playwright/chromium_headless_shell-1248/chrome-headless-shell-mac-arm64/chrome-headless-shell --disable-field-trial-config --disable-background-networking --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-back-forward-cache --disable-breakpad --disable-client-side-phishing-detection --disable-component-extensions-with-background-pages --disable-component-update --no-default-browser-check --disable-default-apps --disable-dev-shm-usage --disable-edgeupdater --disable-extensions --disable-features=AvoidUnnecessaryBeforeUnloadCheckSync,DestroyProfileOnBrowserClose,DialMediaRouteProvider,GlobalMediaControls,HttpsUpgrades,LensOverlay,MediaRouter,PaintHolding,ThirdPartyStoragePartitioning,BlockOriginHeaderModificationOnRedirect,Translate,AutoDeElevate,OptimizationHints,NetworkTimeServiceQuerying,AimEnabled,msForceBrowserSignIn,msEdgeUpdateLaunchServicesPreferredVersion --enable-features=CDPScreenshotNewSurface --allow-pre-commit-input --disable-hang-monitor --disable-ipc-flooding-protection --disable-popup-blocking --disable-prompt-on-repost --disable-renderer-backgrounding --disable-updater-scheduler --force-color-profile=srgb --metrics-recording-only --no-first-run --password-store=basic --use-mock-keychain --no-service-autorun --export-tagged-pdf --disable-search-engine-choice-screen --unsafely-disable-devtools-self-xss-warnings --edge-skip-compat-layer-relaunch --disable-infobars --disable-search-engine-choice-screen --disable-sync --enable-unsafe-swiftshader --headless --hide-scrollbars --mute-audio --blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4 --no-sandbox --user-data-dir=/var/folders/s8/3bp_3qqd6zl1x5v3d1g8nzgr0000gp/T/playwright_chromiumdev_profile-yO4gia --remote-debugging-pipe --no-startup-window
+<launched> pid=3279
+[pid=3279][err] [1121/153716.525442:ERROR:base/power_monitor/thermal_state_observer_mac.mm:122] ThermalStateObserverMac unable to register to power notifications. Result: 9
+[pid=3279][err] [1121/153716.542435:ERROR:net/dns/dns_config_service_posix.cc:139] DNS config watch failed to start.
+[pid=3279][err] [1121/153716.545491:WARNING:net/dns/dns_config_service_posix.cc:198] Failed to read DnsConfig.
+[pid=3279][err] [1121/153716.551545:FATAL:base/apple/mach_port_rendezvous_mac.cc:159] Check failed: kr == KERN_SUCCESS. bootstrap_check_in org.chromium.Chromium.MachPortRendezvousServer.3279: Permission denied (1100)
+[pid=3279] <process did exit: exitCode=null, signal=SIGTRAP>
+[pid=3279] starting temporary directories cleanup
+Call log:
+[2m  - <launching> /Users/randy/Library/Caches/ms-playwright/chromium_headless_shell-1248/chrome-headless-shell-mac-arm64/chrome-headless-shell --disable-field-trial-config --disable-background-networking --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-back-forward-cache --disable-breakpad --disable-client-side-phishing-detection --disable-component-extensions-with-background-pages --disable-component-update --no-default-browser-check --disable-default-apps --disable-dev-shm-usage --disable-edgeupdater --disable-extensions --disable-features=AvoidUnnecessaryBeforeUnloadCheckSync,DestroyProfileOnBrowserClose,DialMediaRouteProvider,GlobalMediaControls,HttpsUpgrades,LensOverlay,MediaRouter,PaintHolding,ThirdPartyStoragePartitioning,BlockOriginHeaderModificationOnRedirect,Translate,AutoDeElevate,OptimizationHints,NetworkTimeServiceQuerying,AimEnabled,msForceBrowserSignIn,msEdgeUpdateLaunchServicesPreferredVersion --enable-features=CDPScreenshotNewSurface --allow-pre-commit-input --disable-hang-monitor --disable-ipc-flooding-protection --disable-popup-blocking --disable-prompt-on-repost --disable-renderer-backgrounding --disable-updater-scheduler --force-color-profile=srgb --metrics-recording-only --no-first-run --password-store=basic --use-mock-keychain --no-service-autorun --export-tagged-pdf --disable-search-engine-choice-screen --unsafely-disable-devtools-self-xss-warnings --edge-skip-compat-layer-relaunch --disable-infobars --disable-search-engine-choice-screen --disable-sync --enable-unsafe-swiftshader --headless --hide-scrollbars --mute-audio --blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4 --no-sandbox --user-data-dir=/var/folders/s8/3bp_3qqd6zl1x5v3d1g8nzgr0000gp/T/playwright_chromiumdev_profile-yO4gia --remote-debugging-pipe --no-startup-window[22m
+[2m  - <launched> pid=3279[22m
+[2m  - [pid=3279][err] [1121/153716.525442:ERROR:base/power_monitor/thermal_state_observer_mac.mm:122] ThermalStateObserverMac unable to register to power notifications. Result: 9[22m
+[2m  - [pid=3279][err] [1121/153716.542435:ERROR:net/dns/dns_config_service_posix.cc:139] DNS config watch failed to start.[22m
+[2m  - [pid=3279][err] [1121/153716.545491:WARNING:net/dns/dns_config_service_posix.cc:198] Failed to read DnsConfig.[22m
+[2m  - [pid=3279][err] [1121/153716.551545:FATAL:base/apple/mach_port_rendezvous_mac.cc:159] Check failed: kr == KERN_SUCCESS. bootstrap_check_in org.chromium.Chromium.MachPortRendezvousServer.3279: Permission denied (1100)[22m
+[2m  - [pid=3279] <process did exit: exitCode=null, signal=SIGTRAP>[22m
+[2m  - [pid=3279] starting temporary directories cleanup[22m
+[2m  - [pid=3279] <gracefully close start>[22m
+[2m  - [pid=3279] <kill>[22m
+[2m  - [pid=3279] <skipped force kill spawnedProcess.killed=false processClosed=true>[22m
+[2m  - [pid=3279] finished temporary directories cleanup[22m
+[2m  - [pid=3279] <gracefully close end>[22m
+
+ ❯ apps/web/src/team-polish.test.ts:35:34
+     33|     },
+     34|   }] });
+     35|   const browser = await chromium.launch({ headless: true });
+       |                                  ^
+     36|   try {
+     37|     const page = await browser.newPage();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/8]⎯
+
+
+ Test Files  5 failed | 147 passed (152)
+      Tests  8 failed | 1767 passed (1775)
+   Start at  15:37:14
+   Duration  658.61s (transform 4.07s, setup 0ms, import 15.97s, tests 1284.18s, environment 10ms)
+

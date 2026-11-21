@@ -1,0 +1,15 @@
+apps/web/src/game-registry.ts(11,46): error TS2339: Property 'env' does not exist on type 'ImportMeta'.
+apps/web/src/game-registry.ts(18,78): error TS6142: Module './console-e2e.fixture' was resolved to '/Users/randy/projects/personal/web-apps/kaki-arcade-wt/A-12/apps/web/src/console-e2e.fixture.tsx', but '--jsx' is not set.
+apps/web/src/game-registry.ts(55,80): error TS6142: Module './console-e2e.fixture' was resolved to '/Users/randy/projects/personal/web-apps/kaki-arcade-wt/A-12/apps/web/src/console-e2e.fixture.tsx', but '--jsx' is not set.
+apps/web/src/host-sound.ts(82,19): error TS2339: Property 'env' does not exist on type 'ImportMeta'.
+apps/web/src/session-adapter.ts(98,34): error TS2339: Property 'env' does not exist on type 'ImportMeta'.
+content/rabakz/src/session.ts(3,19): error TS2307: Cannot find module 'virtual:rabakz-bank-index' or its corresponding type declarations.
+content/rabakz/src/session.ts(7,42): error TS2307: Cannot find module 'virtual:rabakz-bank' or its corresponding type declarations.
+content/rabakz/src/session.ts(9,34): error TS7006: Parameter 'f' implicitly has an 'any' type.
+games/peek-poker/host/console.ts(1,44): error TS6142: Module './Screen' was resolved to '/Users/randy/projects/personal/web-apps/kaki-arcade-wt/A-12/games/peek-poker/host/Screen.tsx', but '--jsx' is not set.
+games/peek-poker/host/console.ts(3,27): error TS6142: Module './Screen' was resolved to '/Users/randy/projects/personal/web-apps/kaki-arcade-wt/A-12/games/peek-poker/host/Screen.tsx', but '--jsx' is not set.
+games/peek-poker/host/index.ts(1,33): error TS6142: Module './Screen' was resolved to '/Users/randy/projects/personal/web-apps/kaki-arcade-wt/A-12/games/peek-poker/host/Screen.tsx', but '--jsx' is not set.
+games/rabakz/host/index.ts(3,45): error TS6142: Module './Screen' was resolved to '/Users/randy/projects/personal/web-apps/kaki-arcade-wt/A-12/games/rabakz/host/Screen.tsx', but '--jsx' is not set.
+games/rabakz/host/view-model.ts(2,30): error TS6142: Module './TeamChip' was resolved to '/Users/randy/projects/personal/web-apps/kaki-arcade-wt/A-12/games/rabakz/host/TeamChip.tsx', but '--jsx' is not set.
+games/tabao-rush/host/cook-picker.ts(4,8): error TS2882: Cannot find module or type declarations for side-effect import of './cook-picker.css'.
+games/tabao-rush/host/tutorial.ts(5,8): error TS2882: Cannot find module or type declarations for side-effect import of './tutorial.css'.

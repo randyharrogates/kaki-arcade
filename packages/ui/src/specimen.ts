@@ -261,7 +261,7 @@ h1, h2, h3, p { margin: 0; font-size: inherit; font-weight: var(--ka-weight-regu
 .chit { grid-area: 1 / 1; padding: var(--ka-space-13) var(--ka-space-21); text-align: center; font-weight: var(--ka-weight-bold); line-height: 1.1; }
 .ring { grid-area: 1 / 1; width: var(--ka-space-89); height: var(--ka-space-89); border-radius: 50%; border: 5px solid var(--ka-accent); opacity: 0; }
 .score { font-size: var(--ka-type-55); }
-.table { perspective: 610px; }
+.table { perspective: var(--ka-card-perspective); }
 .card { position: relative; width: var(--ka-space-89); height: var(--ka-space-144); }
 .card span { position: absolute; inset: 0; border-radius: var(--ka-radius-medium); display: grid; place-items: center; }
 .card .back { background-color: var(--ka-card-back); background-image: var(--ka-card-back-treatment); border: 5px solid var(--ka-card-back-border); }
@@ -298,7 +298,7 @@ function sheetType(): string {
     233: '<p class="mono t233">BCDF 2345</p>',
     144: '<p class="display t144">Kaki Arcade</p>',
     89: '<p class="mono t89">K7QP <span class="secondary">89</span></p>',
-    55: '<p class="display t55">Tabao Rush · Peek Poker · Rabakz</p>',
+    55: '<p class="display t55">Wok Kaki · Ali Bomb · Rabakz</p>',
     34: '<p class="t34">Anything players read in play is at least 34 px.</p>',
     21: '<p class="t21 secondary">Labels and captions are 21 px. This line is secondary text on the background.</p>',
   };
@@ -347,7 +347,7 @@ function sheetType(): string {
     <span class="ka-chip">ROOM K7QP</span>
     <div class="swatches">${swatches}</div>
     <p class="secondary">Headings DM Serif Display, text DM Sans, codes and numbers JetBrains Mono.</p>
-    <p class="t34">Peek Poker cards</p>
+    <p class="t34">Ali Bomb cards</p>
     <div class="cards"><div class="card"><span class="back"></span></div><div class="card"><span class="front display">7♥</span></div>${suits}</div>
   </div>
 </div></section>`;
@@ -385,7 +385,7 @@ function sheetColours(): string {
     (player) => `<span class="badge" style="background-color:var(--ka-${player.token})">${String(player.seat)}</span>`,
   ).join('');
   const teams = TEAM_NAMES.map(
-    (team) => `<div class="block" style="background-color:var(--ka-${TEAM_THEMES[team].token})">${TEAM_THEMES[team].label}</div>`,
+    (team) => `<div class="block" style="background-color:var(--ka-${TEAM_THEMES[team].token});color:${TEAM_THEMES[team].ink}">${TEAM_THEMES[team].label}</div>`,
   ).join('');
   const shapes = SHAPE_NAMES.map(
     (shape) =>
@@ -445,7 +445,7 @@ function sheetMotion(): string {
     demo(
       'expand',
       'Tile opens',
-      `<div class="stage tiles ka-surface"><div class="ka-panel tile">Tabao Rush</div><div class="ka-panel tile">Rabakz</div><div class="ka-panel tile" id="third-tile">Peek Poker</div><div class="layer ka-surface display" data-game-theme data-t="expand" style="clip-path:${String(closed)}"><span>Rabakz</span></div></div>`,
+      `<div class="stage tiles ka-surface"><div class="ka-panel tile">Wok Kaki</div><div class="ka-panel tile">Rabakz</div><div class="ka-panel tile" id="third-tile">Ali Bomb</div><div class="layer ka-surface display" data-game-theme data-t="expand" style="clip-path:${String(closed)}"><span>Rabakz</span></div></div>`,
     ),
     demo('arc', 'Throw on an arc', '<div class="stage ka-surface"><i class="thrown goal"></i><i class="thrown" data-t="arc"></i></div>'),
     demo(
@@ -507,9 +507,9 @@ const SPECIMEN_SCRIPT = `
     var game = name === 'rabakz' ? 'peek-poker' : 'rabakz';
     all('[data-game-theme]').forEach(function (el) {
       el.setAttribute('data-theme', game);
-      el.firstElementChild.textContent = game === 'rabakz' ? 'Rabakz' : 'Peek Poker';
+      el.firstElementChild.textContent = game === 'rabakz' ? 'Rabakz' : 'Ali Bomb';
     });
-    document.getElementById('third-tile').textContent = game === 'rabakz' ? 'Peek Poker' : 'Rabakz';
+    document.getElementById('third-tile').textContent = game === 'rabakz' ? 'Ali Bomb' : 'Rabakz';
     all('[data-other-theme]').forEach(function (el) {
       el.setAttribute('data-theme', other);
       el.firstElementChild.textContent = other === 'rabakz' ? 'Rabakz' : 'Lobby';

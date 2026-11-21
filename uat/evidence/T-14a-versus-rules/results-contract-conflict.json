@@ -1,0 +1,82 @@
+{
+  "superseded": "Historical round-2 conflict, resolved by round-3/4 close-outs in docs/slices/T-14a-versus-rules.md; current checks: checks-round4.md",
+  "results": {
+    "mode": "teams",
+    "teams": [
+      {
+        "team": 1,
+        "place": 1,
+        "score": 250,
+        "extras": {
+          "rawPoints": 1001,
+          "stars": 1,
+          "cooks": 4
+        }
+      },
+      {
+        "team": 0,
+        "place": 2,
+        "score": 250,
+        "extras": {
+          "rawPoints": 1000,
+          "stars": 1,
+          "cooks": 4
+        }
+      }
+    ],
+    "players": [
+      {
+        "id": "p2",
+        "place": 1,
+        "score": 250,
+        "joinedMidGame": false
+      },
+      {
+        "id": "p4",
+        "place": 1,
+        "score": 250,
+        "joinedMidGame": false
+      },
+      {
+        "id": "p6",
+        "place": 1,
+        "score": 250,
+        "joinedMidGame": false
+      },
+      {
+        "id": "p8",
+        "place": 1,
+        "score": 250,
+        "joinedMidGame": false
+      },
+      {
+        "id": "p1",
+        "place": 2,
+        "score": 250,
+        "joinedMidGame": false
+      },
+      {
+        "id": "p3",
+        "place": 2,
+        "score": 250,
+        "joinedMidGame": false
+      },
+      {
+        "id": "p5",
+        "place": 2,
+        "score": 250,
+        "joinedMidGame": false
+      },
+      {
+        "id": "p7",
+        "place": 2,
+        "score": 250,
+        "joinedMidGame": false
+      }
+    ]
+  },
+  "problems": [
+    "player p1 has the same score as the row above but place 2, not 1: equal scores share a place",
+    "team 0 has the same score as the row above but place 2, not 1: equal scores share a place"
+  ]
+}

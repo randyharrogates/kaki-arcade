@@ -8,10 +8,26 @@ import type { ComponentType } from 'preact';
 import { useLayoutEffect, useState } from 'preact/hooks';
 import { screenScale } from './viewport';
 import { PhonePage } from './phone-route';
-import { HostLobby } from './host-route';
-import { Landing } from './landing-route';
 import '@kaki/ui/tokens.css';
 import './style.css';
+function ShellRoute({ host }: { host: boolean }) {
+  const [route, setRoute] = useState<ComponentType | null>(null);
+  useLayoutEffect(() => {
+    let active = true;
+    const loading = host ? import('./host-route').then(module => module.HostLobby) : import('./landing-route').then(module => module.Landing);
+    void loading.then(component => { if (active) setRoute(() => component); });
+    return () => { active = false; };
+  }, [host]);
+  const Route = route;
+  return Route ? <Route/> : <main class="screen room-status" aria-busy="true">Loading…</main>;
+}
+function LegalRoute({ page }: { page: 'privacy' | 'credits' }) {
+  const [component, setComponent] = useState<ComponentType<{ page: 'privacy' | 'credits' }> | null>(null);
+  useLayoutEffect(() => { let active = true; void import('./pages/legal-route').then(module => { if (active) setComponent(() => module.LegalPage); }); return () => { active = false; }; }, []);
+  const Page = component;
+  document.title = `${page === 'privacy' ? 'Privacy' : 'Credits'} · Kaki Arcade`;
+  return Page ? <Page page={page}/> : <main class="screen ka-surface" data-theme="console"><div class="ka-panel"><h1>{page === 'privacy' ? 'Privacy' : 'Credits'}</h1></div></main>;
+}
 function ControllerDemoRoute() {
   const [demo, setDemo] = useState<ComponentType | null>(null);
   useLayoutEffect(() => {
@@ -21,6 +37,22 @@ function ControllerDemoRoute() {
   }, []);
   const Demo = demo;
   return Demo ? <Demo/> : null;
+}
+function SoundDemoRoute() {
+  const [demo, setDemo] = useState<ComponentType | null>(null);
+  useLayoutEffect(() => { if (import.meta.env.DEV) void import('./host-sound-demo').then(module => { setDemo(() => module.HostSoundDemo); }); }, []);
+  const Demo = demo;
+  return Demo ? <Demo/> : null;
+}
+function TvHelpRoute() {
+  const [help, setHelp] = useState<ComponentType | null>(null);
+  useLayoutEffect(() => {
+    let active = true;
+    void import('./pages/tv-help-route').then(module => { if (active) setHelp(() => module.TvHelp); });
+    return () => { active = false; };
+  }, []);
+  const Help = help;
+  return Help ? <Help/> : <main class="screen room-status" aria-busy="true">Loading…</main>;
 }
 function App() {
   useLayoutEffect(() => {
@@ -39,15 +71,25 @@ function App() {
     resize(); window.addEventListener('resize', resize);
     return () => { window.removeEventListener('resize', resize); };
   }, []);
-  const path = location.pathname.replace(/\/$/, '') || '/';
+  const [pathname, setPathname] = useState(location.pathname);
+  useLayoutEffect(() => {
+    const changed = () => { setPathname(location.pathname); };
+    window.addEventListener('popstate', changed);
+    return () => { window.removeEventListener('popstate', changed); };
+  }, []);
+  const path = pathname.replace(/\/$/, '') || '/';
   if (import.meta.env.DEV && path === '/play' && new URLSearchParams(location.search).get('demo') === 'controller') return <ControllerDemoRoute/>;
+  if (import.meta.env.DEV && path === '/host/sound') return <SoundDemoRoute/>;
+  if (path === '/privacy' || path === '/credits') return <LegalRoute page={path.slice(1) as 'privacy' | 'credits'}/>;
   if (path === '/play') return <PhonePage/>;
-  if (path === '/host') return <HostLobby/>;
-  if (path === '/') return <Landing/>;
+  if (path === '/host') return <ShellRoute host/>;
+  if (path === '/tv-help') return <TvHelpRoute/>;
+  if (path === '/') return <ShellRoute host={false}/>;
   return <main class="screen room-status"><h1>This page has not been built yet.</h1><a href="/">Back to Kaki Arcade</a></main>;
 }
 const root = document.getElementById('app');
 async function start(): Promise<void> {
+  if(import.meta.env.DEV && location.pathname==='/host/tabao-renderer'){const fixture=await import('./tabao-renderer.fixture');await fixture.start();return;}
   // Functions are bound to window when present, so nothing is copied off it unbound.
   const env: SupportEnvironment = { pathname: location.pathname,
     RTCPeerConnection: window.RTCPeerConnection, WebSocket: window.WebSocket, Element: window.Element,

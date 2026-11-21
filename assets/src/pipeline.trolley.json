@@ -1,0 +1,49 @@
+{
+  "sets": [
+    {
+      "id": "tabao-rush-trolley",
+      "encoding": "lossless",
+      "anchors": [
+        "root"
+      ],
+      "metadata": [
+        "stationKind",
+        "footprint",
+        "staticBody",
+        "supportedStates",
+        "layerOrder"
+      ],
+      "frameFiles": [
+        "tabao-rush/stations/trolley/frames.json"
+      ]
+    }
+  ],
+  "renders": [
+    {
+      "id": "trolley",
+      "script": "trolley.py",
+      "args": [],
+      "inputs": [],
+      "extraInputs": [
+        "tools/blender/station_geometry.py",
+        "tools/blender/kalib.py"
+      ],
+      "outputs": [
+        "tabao-rush/stations/trolley/trolley.png",
+        "tabao-rush/stations/trolley/frames.json"
+      ],
+      "timeoutSeconds": 120
+    }
+  ],
+  "rounds": {
+    "tabao-rush": [
+      "tabao-rush-items",
+      "tabao-rush-cook-body",
+      "tabao-rush-cook-heads",
+      "tabao-rush-effects",
+      "tabao-rush-stations",
+      "tabao-rush-step-icons",
+      "tabao-rush-trolley"
+    ]
+  }
+}

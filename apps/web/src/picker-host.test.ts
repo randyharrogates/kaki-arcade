@@ -32,7 +32,7 @@ it('PLAT-020 validates stored selections against installed module schemas', asyn
   await loadGame('tabao-rush');
   const { tabaoRush: game } = await import('../../../games/tabao-rush/src/index');
   expect(validGameSelection(game.meta.id, { unknown: 'bad' })).toBe(false);
-  const schema = settingsSchema(game, { data: {}, saved: null, teams: false });
+  const schema = settingsSchema(game, { firstInRoom: false, data: {}, saved: null, teams: false });
   const settings = mergeSettings(schema, {});
   expect(validGameSelection(game.meta.id, settings)).toBe(true);
   const clock = new Clock(); const storage = new MemoryStorage();
@@ -60,7 +60,7 @@ it('PLAT-020 coalesces flooded inputs without immediate publishing and recovers 
   cb?.control('two', { v: 1, t: 'hello', name: 'Leaf' });
   expect(host.room.players).toHaveLength(2);
   await Promise.resolve(); await Promise.resolve();
-  expect(host.picker.screen).toBe('start'); expect(host.picker.error).toBe('Could not load Peek Poker. Try again.');
+  expect(host.picker.screen).toBe('start'); expect(host.picker.error).toBe('Could not load Ali Bomb. Try again.');
   expect(messages.at(-1)).toMatchObject({ t: 'picker-state', failed: true, screen: 'start', reason: host.picker.error });
   host.stop();
 });

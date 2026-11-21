@@ -69,6 +69,23 @@ true-or-false questions, and `stats` prints both balances.
 
 `generated/` is git-ignored. `pnpm test` validates the bank on every `pnpm verify`.
 
+## Fetching picture candidates (R-13)
+
+Run `node --import ./content/rabakz/scripts/register.ts content/rabakz/scripts/fetch-pictures.ts
+--out /tmp/photo-review --candidates 3 --only pic-0002,pic-0076` from the repository root
+(on one line). Use a fresh staging folder. `--candidates N` accepts a positive integer and
+saves up to N distinct Commons files per spec, numbered `view-0002-1.jpg`, `-2.jpg`, etc.
+The default is one candidate with the unnumbered spec filename. Every saved candidate is
+listed separately in `fetch-report.json`; repeated results across searches are skipped.
+Technical acceptance checks format, licence and size; a person must still review identity,
+clarity, readable answer text and attribution. Searches are unverified suggestions.
+`--dry-run` prints searches without network access or writes.
+
+Every built picture adds its author (`dataset`), licence, Commons page (`url`) and filename
+(`notice`) to `generated/index.json` credits. ShareAlike pictures also carry a notice that
+the resized photograph is offered under the same licence. Original identification questions
+keep their original source notes; the photograph's licence applies to the photograph.
+
 ## Using the bank in a game
 
 ```ts

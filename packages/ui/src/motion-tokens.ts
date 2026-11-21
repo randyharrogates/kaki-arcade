@@ -123,3 +123,10 @@ export const motionGeometry = {
 
 /** Outgoing content during a mask wipe (D-092). */
 export const GHOST_OPACITY = 0.08;
+
+/** Raised cards retain a soft, deeper second shadow throughout their move. */
+// A-08: the atlas card turn’s 6 px face lift (motion geometry, not spacing), shared by grid and shared cards (D-309).
+export const cardLift = { turnY: 6, scale: 1.05, shadowAlpha: 0.12, shadowScale: 1.05, shadowY: 8 } as const;
+
+/** Inactive controls remain visible while another player owns the menu. */
+export const DIMMED_OPACITY = 0.38;

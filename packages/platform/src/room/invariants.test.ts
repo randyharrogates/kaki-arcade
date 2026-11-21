@@ -2,7 +2,9 @@ import { createHash } from 'node:crypto';
 import { expect, it } from 'vitest';
 import { createRoom, applyPhoneEvent } from './room';
 import { join, resume, host, identity, invariants } from './test-helpers';
-it('PLAT-003 deterministic builds and golden hash', () => {
+// A correctness check, not a speed budget: 5,000 CPU-bound steps that exceeded vitest's 5 s
+// default under a loaded full check (T-19 and R-21, 2026-11-20). PERFORMANCE.md budgets are unaffected.
+it('PLAT-003 deterministic builds and golden hash', { timeout: 30_000 }, () => {
   const run = () => {
     let s = createRoom();
     let rng = 42;
@@ -37,6 +39,7 @@ it('PLAT-003 deterministic builds and golden hash', () => {
   const a = run();
   expect(run()).toBe(a);
   expect(createHash('sha256').update(a).digest('hex')).toBe(
-    '9ed19a1b312bb103c36f4fb6b8dc88e2ee6a569d26784d57a5185af13a22ecaa',
+    // PLAT-034 admission keys and retained claim metadata are part of the deterministic host state.
+    '6d593dca258b3c7cf3860d9b36e97829962b4ef115e54ed2fb49702bd03fddb5',
   );
 });

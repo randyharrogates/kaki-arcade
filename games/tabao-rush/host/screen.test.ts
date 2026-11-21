@@ -1,0 +1,445 @@
+import { THEMES } from '../../../packages/ui/src/themes';
+import { glyphWidths } from './text-widths.fixture';
+import { RECIPE_LABELS } from './view-model';
+/* eslint-disable @typescript-eslint/no-empty-function, @typescript-eslint/require-await -- Minimal Pixi/DOM stubs count allocations without a browser. */
+/// <reference lib="dom" />
+import { required } from '../src/levels/journey.fixture';
+import { afterEach, expect, it, vi } from 'vitest';
+import ts from 'typescript';
+import type * as Pixi from 'pixi.js';
+import { fileURLToPath } from 'node:url';
+import { loadLevel } from '../src/levels/loader';
+import { FULL_KITCHEN } from '../src/levels/catalogue';
+import { tabaoRush } from '../src/rules/playing.fixture';
+import { projectX, projectY, TILE } from './model';
+import type { ContentBounds } from '../../../packages/platform/src/game/presentation';
+import type { AssetManifest } from '../../../tools/assets/manifest';
+import type { Assets, Packed } from './assets';
+import type { View } from './model';
+const assetConfig=vi.hoisted(()=>({override:undefined as Assets|undefined}));
+const preloadCalls=vi.hoisted(()=>vi.fn());
+const preparedTextures=vi.hoisted(()=>({values:[] as unknown[]}));
+const apps=vi.hoisted(()=>({stages:[] as {children:{position:{x:number};children:{zIndex:number;visible:boolean}[]}[]}[]}));
+const metrics=vi.hoisted(()=>({nodes:0,textures:0,rasters:0,writes:0,sorts:0,encodes:0,uploads:0}));
+vi.mock('./tutorial',()=>({TUTORIAL_OFFSET:367,createTutorial:()=>({update(){},destroy(){}})}));
+vi.mock('./cook-picker',()=>({createCookPicker:()=>({update(){},destroy(){}})}));
+vi.mock('pixi.js/prepare',()=>({}));
+vi.mock('pixi.js',()=>{
+  class Point{x=0;y=0;set(x:number,y=x){this.x=x;this.y=y;}}
+  class Container{
+    children:Container[]=[];parent:Container|undefined;position=new Point();scale=new Point();pivot=new Point();zIndex=0;visible=true;alpha=1;sortableChildren=false;
+    getBounds():{x:number;y:number;width:number;height:number}{
+      const boxes=this.children.filter(c=>c.visible&&c.alpha>0).map(c=>c.getBounds());
+      if(!boxes.length)return {x:this.x,y:this.y,width:0,height:0};
+      const x=Math.min(...boxes.map(b=>b.x)),y=Math.min(...boxes.map(b=>b.y));
+      return {x:x+this.x,y:y+this.y,width:Math.max(...boxes.map(b=>b.x+b.width))-x,height:Math.max(...boxes.map(b=>b.y+b.height))-y};
+    }
+    get x(){return this.position.x;}get y(){return this.position.y;}
+    constructor(){metrics.nodes++;this.children.sort=(...args:Parameters<Container[]['sort']>)=>{metrics.sorts++;return Array.prototype.sort.apply(this.children,args) as Container[];};}
+    removeChild(node:Container){this.children.splice(this.children.indexOf(node),1);node.parent=undefined;}
+    addChild(...nodes:Container[]){for(const node of nodes){this.children.push(node);node.parent=this;}}
+  }
+  class Texture{dynamic=false;frame={width:0,height:0};orig={width:0,height:0};source={pixelWidth:89,pixelHeight:89,update(){metrics.uploads++;},resize(){}};update(){}constructor(){metrics.textures++;}static from(canvas:{width:number;height:number}){const t=new Texture();t.source.pixelWidth=canvas.width;t.source.pixelHeight=Math.floor(canvas.height);return t;}destroy(){}}
+  class Sprite extends Container{override getBounds(){return {x:this.x,y:this.y,width:(this.texture?.source.pixelWidth ?? 0)*(this.scale.x||1),height:(this.texture?.source.pixelHeight ?? 0)*(this.scale.y||1)};}texture:Texture|undefined;tint=0;constructor(texture?:Texture){super();this.texture=texture;}}
+  class Application{stage=new Container();canvas={style:{},setAttribute(){}};renderer={prepare:{async upload(textures:unknown[]){preparedTextures.values=textures;}}};async init(){apps.stages.push(this.stage);}stop(){}render(){}destroy(){}}
+  return {Container,Texture,Sprite,Application};
+});
+vi.mock('./assets',async()=>{
+  const {Texture}=await import('pixi.js');
+  const packed={texture:new Texture(),frame:{rect:[0,0,89,89],trim:[0,0],sourceSize:[89,89],anchor:[0,0],anchors:{root:[0,0],hands:[0,-55],head:[0,-89]},metadata:{handsInFront:true}}};
+  return {preload:async(...args:unknown[])=>{preloadCalls(...args);return assetConfig.override ?? ({frames:new Map(['body','head-cap-e','head-cap-e-mask','item-chicken-raw','fire-0'].map(id=>[id,packed])),animations:new Map([['tabao-rush-effects:fire',{fps:1,frames:['fire-0']}],['tabao-rush-cook-body:idle',{action:'idle',fps:1,loop:true,directions:{e:['body']}}],['tabao-rush-cook-body:carry-walk',{action:'carry-walk',fps:1,loop:true,directions:{e:['body']}}]]),divisor:1,destroy(){}});}};
+});
+afterEach(()=>{vi.unstubAllGlobals();assetConfig.override=undefined;});
+it('drives the mounted update through changing cooks, items, station progress and panels without growing render storage (PERF-001)',async()=>{
+  const drawn:string[]=[];
+  const ctx=new Proxy({fillText:(value:string)=>{drawn.push(value);},measureText:(value:string)=>({width:value.length*8,actualBoundingBoxAscent:25,actualBoundingBoxDescent:0}),createLinearGradient:()=>({addColorStop(){}})}, {get(target,key){return key in target?target[key as keyof typeof target]:()=>{};}});
+  vi.stubGlobal('document',{fonts:{load:async()=>[],ready:Promise.resolve()},createElement(){metrics.rasters++;return {width:0,height:0,getContext:()=>ctx,toDataURL:()=>{metrics.encodes++;return ''}};}});
+  vi.stubGlobal('matchMedia',()=>({matches:false}));let render:FrameRequestCallback=()=>{};vi.stubGlobal('requestAnimationFrame',(callback:FrameRequestCallback)=>{render=callback;return 1;});vi.stubGlobal('cancelAnimationFrame',()=>{});
+  const dataset=new Proxy<Record<string,string>>({},{set(target,key,value:string){metrics.writes++;target[String(key)]=value;return true;}});
+  const root={append(){},dataset,style:{}} as unknown as HTMLElement;
+  const state=loadLevel(FULL_KITCHEN,707,[{id:'a',name:'A',seat:1,colour:'seat-1'}]).state;if(!state)throw new Error('Fixture');
+  const view=tabaoRush.publicView(state) as View;
+  // Prepare views outside the measured update path; no unchanged-view identity tautology.
+  const views=Array.from({length:32},(_,i)=>({...view,tick:120+i,cooks:view.cooks.map(c=>({...c,x:2+i/32,y:3,facing:0 as const})),items:[{id:1,kind:'raw' as const,ingredient:'chicken' as const,place:{kind:'held' as const,cook:'a'}}],kitchens:[{id:'coop',score:120,tips:20,stars:2,orders:Array.from({length:6},(_,n)=>({id:n,dish:'chicken-rice',remaining:2400-i*60,total:3600,warning:false,arrivalStep:0}))}],orderEvents:[{type:'served' as const,kitchen:'coop',order:i%6,dish:'chicken-rice',step:120+i,cook:'a',seat:1,points:100,tip:i%2?12:0,delta:100}],stations:view.stations.map(s=>({...s,progress:i+1,total:60}))}));
+  const {createScreen}=await import('./screen');const screen=await createScreen(root,{view:views[0],width:1920,height:1080},()=>false);expect(screen).toBeDefined();expect(Number(root.dataset.trTextureBytes)).toBeGreaterThan(0);
+  // TR-055: backdrop is a fixed sibling; tutorial exit only selects uploaded textures.
+  const { TUTORIAL_LEVEL } = await import('../src/rules/tutorial');
+  expect(() => screen?.update({view:{...view,level:structuredClone(view.level)},width:1920,height:1080})).not.toThrow();
+  expect(() => screen?.update({view:{...view,level:{...view.level,id:'unprepared'}},width:1920,height:1080})).toThrow('Kitchen was not prepared before ready');
+  const prepared = { ...metrics };
+  screen?.update({ view: { ...view, phase: 'tutorial', level: TUTORIAL_LEVEL, tutorial: { step: 0, done: [] } }, width: 1920, height: 1080 });
+  render(performance.now()+1000);
+  const scene = apps.stages[apps.stages.length-1];
+  expect(scene?.children[0]?.position.x).toBe(0);
+  expect(scene?.children[1]?.position.x).toBe(-367);
+  expect(scene?.children[1]?.children.length).toBeGreaterThan(0);
+  screen?.update({ view, width: 1920, height: 1080 });
+  expect(metrics.encodes).toBe(prepared.encodes);
+  expect(metrics.textures).toBe(prepared.textures);
+  for(const next of views)screen?.update({view:next,width:1920,height:1080});
+  const before={...metrics};
+  for(let i=0;i<3600;i++){screen?.update({view:views[i%32],width:1920,height:1080});render(performance.now()+16);}
+  expect(metrics.nodes).toBe(before.nodes);expect(metrics.textures).toBe(before.textures);expect(metrics.rasters).toBe(before.rasters);expect(metrics.writes).toBe(before.writes);expect(metrics.sorts).toBe(before.sorts);
+  expect(drawn).toContain('+100 · tip +12');expect(drawn).toContain('+100');expect(metrics.encodes).toBe(before.encodes);expect(drawn.some(value=>value.startsWith('Tips '))).toBe(false);
+  const {createPanels}=await import('./panels');const {Container}=await import('pixi.js');
+  const stage=new Container();const panels=createPanels(stage,{frames:new Map()} as Parameters<typeof createPanels>[1],view.stations.length);
+  const north=view.stations.find(s=>Math.floor(s.tile/view.level.width)===0);if(!north)throw new Error('North station');
+  panels.update({...view,cooks:view.cooks.map(c=>({...c,x:north.tile%view.level.width+0.5,y:1.5}))},false);
+  const seat=stage.children.find(s=>s.zIndex>=30000&&s.zIndex<40000);expect(seat).toBeDefined();
+  expect(stage.children.every(s=>s.zIndex<40000||s.zIndex===100000)).toBe(true);
+  expect(panels.stations[view.stations.indexOf(north)]?.sprite.zIndex).toBeLessThan(seat?.zIndex ?? 0);
+  expect(panels.stations.every(s=>s.cue.sprite.zIndex<(seat?.zIndex ?? 0)&&s.note.sprite.zIndex<(seat?.zIndex ?? 0))).toBe(true);
+  expect(seat?.position.x).toBe(projectX(north.tile%view.level.width+0.5,view.level.width)-27.5);
+  const firstCook=view.cooks[0];if(!firstCook)throw new Error('Cook');
+  for(const x of [1.2,1.5,2.2,view.level.width-1.2]){
+    panels.update({...view,cooks:[{...firstCook,x,y:1.5},{...firstCook,x:x+0.4,y:1.5,id:'b'}]},false);
+    const markers=stage.children.filter(s=>s.zIndex>=30000&&s.zIndex<40000&&s.visible);
+    expect(markers[0]?.position.x).toBe(projectX(x,view.level.width)-27.5);
+    expect((markers[1]?.position.x ?? 0)-(markers[0]?.position.x ?? 0)).toBeCloseTo(0.4*TILE);
+  }
+  panels.update({...view,cooks:[{...firstCook,x:2.5,y:1.56},{...firstCook,x:2.5,y:1.2,id:'b'}]},false);
+  const depthMarkers=stage.children.filter(s=>s.zIndex>=30000&&s.zIndex<40000&&s.visible);
+  expect(depthMarkers[0]?.zIndex).toBeGreaterThan(depthMarkers[1]?.zIndex ?? Infinity);
+  const cookDepth=projectY(1.5,view.level.height)*10;
+  expect(panels.stations[view.stations.indexOf(north)]?.sprite.zIndex).toBeLessThan(cookDepth);
+  expect(panels.stations.every(s=>s.cue.sprite.zIndex>cookDepth&&s.cue.sprite.zIndex<30000)).toBe(true);
+  expect(drawn.some(value=>['Empty','Work','Done','Fire','Burnt'].includes(value))).toBe(false);
+  panels.update({...view,players:view.players.map(p=>({...p,bot:true}))},false);
+  expect(drawn).toContain('Bot 1');
+  // A raw progress sweep publishes only the eight changes in visible cell count.
+  const working:View['stations'][number]={...north,status:'working',fire:false,total:800,progress:0};
+  const sweep={...view,orderEvents:[],stations:[working]};
+  const isolated=createPanels(new Container(),{frames:new Map()} as Parameters<typeof createPanels>[1],1);
+  isolated.update(sweep,false);const uploads=metrics.uploads;
+  for(let progress=1;progress<=800;progress++){working.progress=progress;isolated.update(sweep,false);}
+  expect(metrics.uploads-uploads).toBe(8);
+  working.status='done';isolated.update({...sweep,tick:900},false);
+  isolated.render(907,false);expect(isolated.stations[0]?.cue.sprite.scale.x).toBeGreaterThan(1);
+  isolated.render(914,false);expect(isolated.stations[0]?.cue.sprite.scale.x).toBe(1);
+  isolated.render(907,true);expect(isolated.stations[0]?.cue.sprite.scale.x).toBe(1);
+  const burning={...view,stations:view.stations.map(s=>({...s,fire:true})),cooks:view.cooks.map(c=>({...c,y:view.level.height-1.5}))};
+  screen?.update({view:burning,width:1920,height:1080});
+  const actual=apps.stages[0]?.children[1]?.children ?? [];
+  const fires=actual.filter(s=>s.visible&&s.zIndex===19999.5);
+  expect(fires.length).toBeGreaterThan(0);
+  const expectedCook=projectY(view.level.height-1.5,view.level.height)*10;
+  const cookSprites=actual.filter(s=>s.visible&&Math.abs(s.zIndex-expectedCook)<0.2);
+  expect(cookSprites.length).toBeGreaterThan(0);
+  const deepestCook=Math.max(...cookSprites.map(s=>s.zIndex));
+  for(const fire of fires){expect(fire.zIndex).toBeGreaterThan(deepestCook);expect(fire.zIndex).toBeLessThan(panels.stations[0]?.cue.sprite.zIndex ?? 0);}
+  const remount=createPanels(new Container(),{frames:new Map()} as Parameters<typeof createPanels>[1],1);
+  remount.update({...sweep,tick:900},false);remount.render(907,false);expect(remount.stations[0]?.cue.sprite.scale.x).toBe(1);remount.destroy();
+  working.rejection={code:'dirty'};isolated.update({...sweep,tick:915},false);
+  const note=isolated.stations[0]?.note.sprite,held=[note?.x,note?.y];
+  isolated.render(916,false);isolated.update({...sweep,tick:916,cooks:view.cooks.map(c=>({...c,x:7,y:4}))},false);
+  expect([note?.x,note?.y]).toEqual(held);
+  for(let i=0;i<isolated.hud.length;i++){
+    const panel=isolated.hud[i];expect(panel?.canvas.width).toBe(377);
+    expect(panel?.texture.dynamic).toBe(true);
+    expect(panel?.texture.frame.width).toBe(panel?.drawnWidth);
+    if(i>0){const previous=isolated.hud[i-1];expect((panel?.drawnBox.x ?? 0)-(previous?.drawnBox.x ?? 0)-(previous?.drawnBox.width ?? 0)).toBe(13);}
+  }
+  const beforeTypeChange=metrics.uploads;working.type=working.type==='sink'?'chop':'sink';isolated.update({...sweep,tick:917},false);expect(metrics.uploads-beforeTypeChange).toBe(2);
+  isolated.destroy();
+  panels.destroy();screen?.destroy();
+  const { ConsoleScreen } = await import('./index');
+  const mounted=ConsoleScreen.mount(root,{view,width:1920,height:1080});
+  mounted.update({view:{...view,level:{...view.level,id:'not-prepared'}},width:1920,height:1080});
+  await expect(mounted.ready).rejects.toThrow('Kitchen was not prepared before ready');
+  mounted.destroy();
+});
+function scanHotPath(planted?:string){
+  const forbidden:string[]=[];
+  const options={target:ts.ScriptTarget.Latest,module:ts.ModuleKind.ESNext,moduleResolution:ts.ModuleResolutionKind.Bundler,strict:true,skipLibCheck:true};
+  const host=ts.createCompilerHost(options),read=host.readFile.bind(host);
+  host.readFile=path=>{
+    const source=read(path);
+    return planted&&path.endsWith('/host/station-cue.ts')?source?.replace('return Math.min(normalY+54.5',planted+';return Math.min(normalY+54.5'):source;
+  };
+  const program=ts.createProgram(['screen.ts','panels.ts','view-model.ts','model.ts','text.ts','item-model.ts','station-cue.ts'].map(file=>fileURLToPath(new URL(file,import.meta.url))),options,host);
+  const checker=program.getTypeChecker();
+  // Follow local/imported calls with their publication context; arbitrary !== guards do not qualify.
+  const dirtyGuards=new Set([
+    'hudSeconds!==vm.seconds','hudScore!==vm.score','hudStars!==vm.stars',
+    // Versus rasters upload only when their displayed values change.
+    'versus.visible&&row.dirty','versus.visible&&i<versus.count&&piece.dirty','gold&&(goldDish!==dish||goldNextAt!==(view.gold?.nextAt ?? -1))',
+    'card.patience!==patience||card.urgency!==urgency',
+    'r.nameLevel!==view.level||r.nameTile!==station.tile||r.nameType!==station.type',
+    'r.rejection!==rejection','colour!==r.colour||seat!==r.seat||!!player?.bot!==r.bot',
+    // DOM picker work runs only before play or once at its exit.
+    "view.phase==='pick'||previous.phase==='pick'",
+    'level!==view.level','r.note.sprite.visible&&r.notePending',
+    "view.phase==='tutorial'||previous.phase==='tutorial'",
+    'cached.name!==name','!backgroundTexture || previous.level!==view.level',
+    'viewportWidth!==options.width||viewportHeight!==options.height',
+    '(import.meta as ImportMeta & {env:{DEV:boolean}}).env.DEV',
+  ]);
+  const seen=new Set<string>();
+  const walk=(node:ts.Node,dirty:boolean):void=>{
+    const source=node.getSourceFile();
+    if(ts.isThrowStatement(node))return; // Exceptional exits do not allocate during a successful tick.
+    if(ts.isBlock(node)){
+      let changed=dirty;
+      for(const statement of node.statements){
+        walk(statement,changed);
+        if(ts.isIfStatement(statement)&&statement.expression.getText(source)==='known'&&ts.isContinueStatement(statement.thenStatement))changed=true;
+        if(ts.isIfStatement(statement)&&statement.expression.getText(source)==='model.id===item.id&&model.kind===item.kind&&model.ingredient===item.ingredient&&model.container===item.container&&model.contents===item.contents&&model.cup===item.cup&&model.processes===item.processes'&&ts.isReturnStatement(statement.thenStatement))changed=true;
+      }
+      return;
+    }
+    if(ts.isConditionalExpression(node)&&node.condition.getText(source)==='station.rejection===r.rejectionRef'){
+      walk(node.condition,dirty);walk(node.whenTrue,dirty);walk(node.whenFalse,true);return;
+    }
+    if(ts.isIfStatement(node)){
+      walk(node.expression,dirty);walk(node.thenStatement,dirty||dirtyGuards.has(node.expression.getText(source)));if(node.elseStatement)walk(node.elseStatement,dirty);return;
+    }
+    if(!dirty&&(ts.isObjectLiteralExpression(node)||ts.isArrayLiteralExpression(node)||ts.isNewExpression(node)||ts.isArrowFunction(node)||ts.isFunctionExpression(node)||ts.isForOfStatement(node)))forbidden.push(`${source.fileName}:allocation:${String(source.getLineAndCharacterOfPosition(node.pos).line+1)}`);
+    const plus=ts.isBinaryExpression(node)&&[ts.SyntaxKind.PlusToken,ts.SyntaxKind.PlusEqualsToken].includes(node.operatorToken.kind)&&(checker.getTypeAtLocation(node).flags&ts.TypeFlags.StringLike)!==0;
+    const call=ts.isCallExpression(node);
+    const conversion=call&&(node.expression.getText(source)==='String'||ts.isPropertyAccessExpression(node.expression)&&['padStart','toFixed','join','toString','toLocaleString'].includes(node.expression.name.text));
+    if(!dirty&&(ts.isTemplateExpression(node)||ts.isNoSubstitutionTemplateLiteral(node)||plus||conversion))forbidden.push(`${source.fileName}:string:${String(source.getLineAndCharacterOfPosition(node.pos).line+1)}`);
+    if(call){
+      const declaration=checker.getResolvedSignature(node)?.declaration;
+      if(declaration&&'body' in declaration&&declaration.body&&!declaration.getSourceFile().isDeclarationFile&&!declaration.getSourceFile().fileName.includes('/node_modules/')){
+        const key=`${declaration.getSourceFile().fileName}:${String(declaration.pos)}:${String(dirty)}`;
+        if(!seen.has(key)){seen.add(key);walk(declaration.body,dirty);}
+      }
+    }
+    ts.forEachChild(node,child=>{walk(child,dirty);});
+  };
+  for(const path of program.getRootFileNames()){
+    const source=program.getSourceFile(path);if(!source)continue;
+    const roots=(node:ts.Node):void=>{if((ts.isFunctionDeclaration(node)||ts.isMethodDeclaration(node))&&node.name&&['update','render'].includes(node.name.getText(source))&&node.body)walk(node.body,false);else ts.forEachChild(node,roots);};roots(source);
+  }
+  return forbidden;
+}
+it('rejects reachable per-tick strings and allocations (PERF-001)',()=>{expect(scanHotPath()).toEqual([]);});
+it.each([
+  ['compound string addition','let tag="";tag+=normalY','string'],
+  ['toFixed','normalY.toFixed(2)','string'],
+  ['join','[normalY].join()','string'],
+  ['toString','normalY.toString()','string'],
+  ['toLocaleString','normalY.toLocaleString()','string'],
+  ['object literal','const allocation={normalY}','allocation'],
+])('rejects planted %s in reachable station-cue.ts (PERF-001)',(_name,planted,rule)=>{
+  expect(scanHotPath(planted).some(failure=>failure.includes(`station-cue.ts:${rule}:`))).toBe(true);
+});
+
+it('keeps real Pixi HUD drawn width equal to layout through score changes without resizing the source (TR-001)',async()=>{
+  const {Texture,TextureSource,Sprite}=await vi.importActual<typeof Pixi>('pixi.js');
+  const {setHudWidth}=await import('./panels');
+  const source=new TextureSource({width:377,height:102});const texture=new Texture({source,dynamic:true});const sprite=new Sprite(texture);
+  for(const width of [178,233,144,377,178]){sprite.didViewUpdate=false;setHudWidth(texture,width);expect(sprite.didViewUpdate).toBe(true);expect(sprite.width).toBe(width);expect(texture.frame.width).toBe(width);expect(source.width).toBe(377);}
+  sprite.destroy();texture.destroy(true);
+});
+
+it('fits a composed counter dish in full-resolution coordinates with half-detail textures (TR-040, TR-041)',async()=>{
+  const {Texture}=await import('pixi.js');
+  const baseTexture=new Texture(),layerTexture=new Texture();
+  const base:Packed={texture:baseTexture,frame:{rect:[0,0,100,80],trim:[10,20],sourceSize:[100,80],anchor:[50,40],anchors:{},metadata:{}}};
+  const layer:Packed={texture:layerTexture,frame:{rect:[0,0,40,20],trim:[0,0],sourceSize:[40,20],anchor:[20,10],anchors:{},metadata:{bakedOutline:true}}};
+  assetConfig.override={frames:new Map<string,Packed>([
+    ['container-plate-clean',base],['portion-rice-cooked',layer],
+    ['dish-chicken-rice-plated',{...base,frame:{...base.frame,metadata:{composition:[{frame:'portion-rice-cooked',anchor:[80,10],order:1}]}}}],
+  ]),animations:new Map(),portraits:new Map(),divisor:2,manifestDecodedBytes:0,destroy(){}};
+  const ctx=new Proxy({measureText:()=>({width:0}),createLinearGradient:()=>({addColorStop(){}})},{get:(target,key)=>key in target?target[key as keyof typeof target]:()=>{}});
+  vi.stubGlobal('document',{fonts:{load:async()=>[],ready:Promise.resolve()},createElement:()=>({getContext:()=>ctx,toDataURL:()=>''})});
+  vi.stubGlobal('matchMedia',()=>({matches:false}));vi.stubGlobal('requestAnimationFrame',()=>1);vi.stubGlobal('cancelAnimationFrame',()=>{});
+  const {servedDishes}=await import('../dev/served-dishes.fixture');
+  const state=loadLevel(FULL_KITCHEN,707,[{id:'a',name:'A',seat:1,colour:'seat-1'}]).state;if(!state)throw new Error('Fixture');
+  const item=servedDishes()[0];if(!item)throw new Error('Dish');
+  const view={...tabaoRush.publicView(state) as View,items:[{...item,place:{kind:'counter' as const,tile:0}}]};
+  const {createScreen}=await import('./screen');
+  const screen=await createScreen({append(){},dataset:{},style:{}} as unknown as HTMLElement,{view,width:1920,height:1080},()=>false);
+  const stage=apps.stages.at(-1)?.children[1] as unknown as {children:{texture:unknown;position:{x:number;y:number};scale:{x:number};zIndex:number}[]};
+  const plate=stage.children.find(n=>n.texture===baseTexture),food=stage.children.find(n=>n.texture===layerTexture);
+  expect(plate).toBeDefined();expect(food).toBeDefined();
+  expect(plate?.scale.x).toBeCloseTo(0.68);expect(food?.scale.x).toBeCloseTo(0.68);
+  expect(plate?.position.x).toBeCloseTo(projectX(0.5,view.level.width)+21-17);
+  expect(plate?.position.y).toBeCloseTo(projectY(0.5,view.level.height)-34-10.2);
+  expect((food?.zIndex ?? 0)-(plate?.zIndex ?? 0)).toBeCloseTo(0.0001);
+  screen?.destroy();
+});
+
+it('counts uploaded RGBA sources once across atlas frames (PERF-024)', async () => {
+  const { uploadedTextureBytes } = await import('./screen');
+  const source = { pixelWidth: 1920, pixelHeight: 1080 };
+  const other = { pixelWidth: 512, pixelHeight: 256 };
+  expect(uploadedTextureBytes([{source},{source},{source:other}] as TextureLike[] as unknown as Pixi.Texture[])).toBe((1920*1080+512*256)*4);
+});
+interface TextureLike { source: {pixelWidth:number;pixelHeight:number} }
+
+it.each([{divisor:1,stale:false},{divisor:2,stale:false},{divisor:1,stale:true}])('TR-051 validates baked bodies before drawing ($divisor, stale=$stale)', async ({divisor,stale}) => {
+  const {Texture}=await import('pixi.js');
+  const {ROUND_LEVEL}=await import('../src/levels/round');
+  const texture=new Texture();
+  const frame:Packed['frame']={rect:[0,0,1920,1080],trim:[13,21],sourceSize:[1920,1080],anchor:[0,0],anchors:{},metadata:{}};
+  const ids=ROUND_LEVEL.tiles.flatMap(t=>t.kind==='station'&&t.stationId?[t.stationId]:[]);
+  const assets:Assets={manifestDecodedBytes:0,frames:new Map([['baked',{texture,frame}]]),animations:new Map(),portraits:new Map(),divisor,stationAnchors:{[ROUND_LEVEL.id]:{stations:ROUND_LEVEL.tiles.flatMap((tile,i)=>tile.kind==='station'&&tile.stationId?[{id:tile.stationId,tile:i}]:[])}},levelBackgrounds:{[stale ? 'zi-char-test-kitchen' : ROUND_LEVEL.id]:{type:'level-background',set:'baked',look:'terrazzo',bakedBodies:ids,stationAnchors:'',collisionMap:''}},destroy(){}};
+  assetConfig.override=assets;
+  const canvases:{width:number;height:number;words:string[]}[]=[];
+  vi.stubGlobal('document',{fonts:{load:async()=>[],ready:Promise.resolve()},createElement:()=>{
+    const canvas={width:0,height:0,words:[] as string[],getContext:()=>ctx,toDataURL:()=>''};
+    const ctx=new Proxy({fillText:(word:string)=>canvas.words.push(word),measureText:()=>({width:0}),createLinearGradient:()=>({addColorStop(){}})},{get:(target,key)=>key in target?target[key as keyof typeof target]:()=>{}});
+    canvases.push(canvas);return canvas;
+  }});
+  vi.stubGlobal('innerWidth',1920);vi.stubGlobal('innerHeight',1080);
+  vi.stubGlobal('matchMedia',()=>({matches:false}));vi.stubGlobal('requestAnimationFrame',()=>1);vi.stubGlobal('cancelAnimationFrame',()=>{});
+  const {FIRST_KITCHEN}=await import('../src/levels/catalogue');
+  const state=loadLevel(stale ? FULL_KITCHEN : FIRST_KITCHEN,707,[{id:'a',name:'A',seat:1,colour:'seat-1'}]).state;if(!state)throw new Error('Fixture');
+  const view={...tabaoRush.publicView(state) as View,phase:'play' as const};
+  const {createScreen}=await import('./screen');
+  let provider:ContentBounds|null=null;
+  const root={append(){},dataset:{},style:{},querySelectorAll:()=>[],querySelector:()=>null} as unknown as HTMLElement;
+  const screen=await createScreen(root,{view,width:1920,height:1080,contentBounds:next=>{provider=next;}},()=>false);
+  const stage=apps.stages.at(-1)?.children[1] as unknown as {children:{texture?:Pixi.Texture;position:{x:number;y:number};visible:boolean;scale:{x:number};zIndex:number}[]};
+  const background=stage.children.find(n=>n.zIndex===-1);
+  if(stale){expect(view.roundLevelId).toBeUndefined();expect(view.level.id).toBe('zi-char-test-kitchen');expect(background?.texture).not.toBe(texture);expect(background?.scale.x).toBe(1);screen?.destroy();return;}
+  expect(background?.texture).toBe(texture);expect(background?.scale.x).toBe(divisor);
+  expect(background?.position).toMatchObject({x:13,y:21});
+  const labels=stage.children.filter(n=>n.zIndex===-0.5);
+  expect(labels).toHaveLength(3);
+  expect(labels.every(n=>n.visible&&n.texture?.source.pixelWidth===120&&n.texture.source.pixelHeight===34)).toBe(true);
+  for(const word of ['Chicken','Cucumber','Rice'])expect(canvases.filter(c=>c.height===34).some(c=>c.words.includes(word))).toBe(true);
+  const plaques=stage.children.filter(n=>n.texture?.source.pixelWidth===120&&n.texture.source.pixelHeight===103&&n.zIndex<20000);
+  for(const word of ['Chop','Plate'])expect(canvases.some(c=>c.height>34&&c.words.includes(word))).toBe(true);
+  expect(plaques.filter(n=>n.visible).length).toBeGreaterThanOrEqual(view.stations.length);
+  expect(stage.children.some(n=>n.zIndex===20000&&n.visible)).toBe(true);
+  // Only console backdrop and tutorial fallback allocate full-board canvases.
+  expect(canvases.filter(c=>c.width===1920&&c.height===1080)).toHaveLength(2);
+  const boxes=(provider as unknown as ContentBounds)();
+  expect(boxes.some(b=>b.width===1920&&b.height===1080)).toBe(false);
+  const {adaptiveCorner}=await import('../../../apps/web/src/room-code-layout');
+  // The kitchen box reaches the top of the baked walls, and the room chip never sits on the kitchen.
+  const kitchen=boxes.find(b=>b.width===view.level.width*120);expect(kitchen?.y).toBeLessThanOrEqual(134);
+  // Level 1 fills every corner (kitchen walls at the top, order card and HUD at the bottom): compact fallback, top right (D-332).
+  expect(adaptiveCorner(boxes)).toMatchObject({fallback:true,corner:'top-right',compact:true});
+  const {TUTORIAL_LEVEL}=await import('../src/rules/tutorial');
+  screen?.update({view:{...view,level:TUTORIAL_LEVEL,phase:'tutorial'},width:1920,height:1080});
+  expect(labels.every(n=>!n.visible)).toBe(true);
+  screen?.destroy();
+});
+it('TR-050 selected kitchen survives a tutorial mount; rush does not repeat on remount and trolley is announced', async () => {
+  const words: string[] = [];
+  const ctx = new Proxy({ fillText: (word: string) => words.push(word), measureText: () => ({width:0}), createLinearGradient: () => ({addColorStop(){}}) }, {get:(target,key)=>key in target?target[key as keyof typeof target]:()=>{}});
+  vi.stubGlobal('document', {fonts:{load:async()=>[],ready:Promise.resolve()},createElement:()=>({width:0,height:0,getContext:()=>ctx,toDataURL:()=>''})});
+  vi.stubGlobal('matchMedia',()=>({matches:false}));vi.stubGlobal('requestAnimationFrame',()=>1);vi.stubGlobal('cancelAnimationFrame',()=>{});
+  const { LEVELS, FIRST_KITCHEN } = await import('../src/levels/catalogue');
+  const { TUTORIAL_LEVEL } = await import('../src/rules/tutorial');
+  const { createScreen } = await import('./screen');
+  const { TROLLEY_WARNING } = await import('../src/rules/trolley');
+  const player = {id:'a',name:'A',seat:1,colour:'seat-1' as const};
+  const root = () => ({append(){},dataset:{},style:{}} as unknown as HTMLElement);
+  const selected = required(LEVELS[7]);
+  const state = required(loadLevel(selected,808,[player]).state);
+  const view = {...tabaoRush.publicView(state) as View,phase:'play' as const,roundLevelId:selected.id};
+  const screen = await createScreen(root(),{view:{...view,phase:'tutorial',level:TUTORIAL_LEVEL},width:1920,height:1080},()=>false);
+  expect(() => screen?.update({view,width:1920,height:1080})).not.toThrow();
+  screen?.update({view:{...view,tick:TROLLEY_WARNING},width:1920,height:1080});
+  expect(words).toContain('Trolley coming');
+  screen?.destroy();
+  const rushState = required(loadLevel(FIRST_KITCHEN,808,[player]).state);
+  const rush = {...tabaoRush.publicView(rushState) as View,phase:'play' as const,tick:8999};
+  const before = words.filter(w=>w==='Lunch rush!').length;
+  const first = await createScreen(root(),{view:rush,width:1920,height:1080},()=>false);
+  first?.update({view:{...rush,tick:9005},width:1920,height:1080});
+  expect(words.filter(w=>w==='Lunch rush!')).toHaveLength(before+1);
+  first?.destroy();
+  const remounted = await createScreen(root(),{view:{...rush,tick:9010},width:1920,height:1080},()=>false);
+  remounted?.update({view:{...rush,tick:9015},width:1920,height:1080});
+  expect(words.filter(w=>w==='Lunch rush!')).toHaveLength(before+1);
+  remounted?.destroy();
+  const defaultTutorial = await createScreen(root(),{view:{...rush,tick:0,phase:'tutorial',level:TUTORIAL_LEVEL},width:1920,height:1080},()=>false);
+  expect(() => defaultTutorial?.update({view:{...rush,tick:0},width:1920,height:1080})).not.toThrow();
+  defaultTutorial?.destroy();
+});
+
+it('gates versus rasters and renders gold exit, score pulse and clear pop slots (TR-052, TR-058)',async()=>{
+  const drawn:{value:string;x:number;textAlign:unknown;font:unknown;ink:unknown}[]=[];
+  const ctx=new Proxy({fillText:(value:string,x:number)=>drawn.push({value,x,textAlign:Reflect.get(ctx,'textAlign'),font:Reflect.get(ctx,'font'),ink:Reflect.get(ctx,'fillStyle')}),measureText:(value:string)=>({width:value.length*10}),createLinearGradient:()=>({addColorStop(){}})}, {get(target,key){return key in target?target[key as keyof typeof target]:()=>{};}});
+  vi.stubGlobal('document',{createElement:()=>({width:0,height:0,getContext:()=>ctx})});
+  const {createPanels}=await import('./panels'),{Container}=await import('pixi.js'),{createRound}=await import('../src/rules/game');
+  const game=createRound({versus:true,levelId:'arena-1'});
+  const v=game.publicView(game.init(808,[{id:'a',name:'A',seat:1,colour:'seat-1',team:0},{id:'b',name:'B',seat:2,colour:'seat-2',team:1}],{}, {data:{},saved:null,teams:true})) as View;
+  const assets={frames:new Map()} as Parameters<typeof createPanels>[1];
+  const coop=createPanels(new Container(),assets,0);expect(coop.gold).toBeUndefined();expect(coop.teamPanels).toHaveLength(0);
+  const panels=createPanels(new Container(),assets,v.stations.length,[],true);
+  const active={...v,tick:100,gold:{dish:'chicken-rice',nextAt:1000}} as View;
+  panels.update(active,false);panels.render(120,false);
+  expect(panels.gold?.sprite.y).toBe(55);expect(panels.gold?.canvas.height).toBe(89);
+  expect(drawn.map(d=>d.value)).toContain('Chicken');expect(drawn.map(d=>d.value)).toContain('200 points');
+  for(const value of ['Gold order','Chicken rice','200 points'])expect(drawn).toContainEqual(expect.objectContaining({value,ink:THEMES['peek-poker'].accent.ink}));
+  panels.update({...active,tick:121,gold:{dish:null,nextAt:1200},standings:[{team:0,place:1,score:200,extras:{rawPoints:200,stars:0,cooks:1}}]},false);
+  panels.render(125,false);expect(panels.teamPanels[0]?.sprite.scale.x).toBeGreaterThan(1);
+  expect(panels.goldExit?.sprite.visible).toBe(true);expect(panels.goldExit?.sprite.alpha).toBeLessThan(1);expect(panels.goldExit?.sprite.scale.x).toBeLessThan(1);
+  panels.render(125,true);expect(panels.goldExit?.sprite.visible).toBe(false);expect(panels.teamPanels[0]?.sprite.scale.x).toBe(1);
+  panels.update({...active,tick:130,orderEvents:[{type:'served',step:130,kitchen:v.kitchens[0]?.id ?? '',order:1,dish:'chicken-rice',cook:'a',seat:1,points:100,tip:0,delta:100}]},false);
+  const pop=panels.pops.find(p=>p.sprite.visible);expect(pop?.sprite.x).toBe(453);expect(pop?.sprite.y).toBe(76);
+  expect((pop?.sprite.y ?? 0)+55).toBeLessThan(157);
+  const served=(team:number,step:number)=>({type:'served' as const,step,kitchen:v.kitchens[team]?.id ?? '',order:step,dish:'chicken-rice',cook:team===0?'a':'b',seat:team+1,points:100,tip:20,delta:120});
+  panels.update({...active,tick:131,orderEvents:[served(0,130),served(0,131),served(1,131)]},true);
+  expect(panels.pops.filter(p=>p.sprite.visible&&p.kitchen===v.kitchens[0]?.id)).toHaveLength(1);
+  expect(panels.pops.find(p=>p.sprite.visible&&p.kitchen===v.kitchens[0]?.id)?.step).toBe(131);
+  const blue=panels.pops.find(p=>p.sprite.visible&&p.kitchen===v.kitchens[1]?.id);
+  expect(blue?.sprite.x).toBe(1090);
+  expect(drawn).toContainEqual(expect.objectContaining({value:'+100 · tip +20',x:0,textAlign:'left'}));
+  expect(drawn).toContainEqual(expect.objectContaining({value:'+100 · tip +20',x:377,textAlign:'right'}));
+  const sameStep={...active,tick:132,orderEvents:[{...served(0,132),order:20},{...served(0,132),order:21}]};
+  panels.update(sameStep,true);
+  const uploads=metrics.uploads,draws=drawn.length;
+  panels.update(sameStep,true);
+  expect(metrics.uploads).toBe(uploads);expect(drawn).toHaveLength(draws);
+  panels.render(1000,true);
+  panels.update(sameStep,true);
+  expect(metrics.uploads).toBe(uploads);expect(drawn).toHaveLength(draws);
+  // Exercise the production co-op order-card path, including its actual inset and line limit.
+  for(const [dish,recipe] of RECIPE_LABELS){
+    drawn.length=0;
+    Object.assign(ctx,{measureText:(value:string)=>({width:Array.from(value).reduce((sum,char)=>sum+(glyphWidths[/([0-9]+)px/.exec(String(Reflect.get(ctx,'font')))?.[1] ?? '34']?.[char] ?? 0),0)})});
+    coop.update({...v,versus:false,kitchens:[{id:'coop',score:0,expired:0,tips:0,completed:0,stars:0,orders:[{id:100,dish,remaining:100,total:100,arrivalStep:0,warning:false}]}]},true);
+    expect(drawn.filter(d=>String(d.font).startsWith('34px')).map(d=>d.value).join(' ')).toContain(recipe.name);
+  }
+  panels.destroy();coop.destroy();
+});
+
+
+it.each(['arena-1','arena-2','arena-3'].flatMap(arena=>[1,2].map(divisor=>({arena,divisor}))))('draws and uploads $arena bake at divisor $divisor before ready (TR-052, TR-057, TR-058)',async({arena,divisor})=>{
+  const {readFileSync}=await import('node:fs');
+  const manifest=JSON.parse(readFileSync(new URL('../../../assets/dist/manifest.json',import.meta.url),'utf8')) as AssetManifest;
+  const record=required(manifest.levelBackgrounds?.[arena]);
+  const atlas=required(manifest.atlases.find(a=>a.set===record.set));
+  const anchors=JSON.parse(readFileSync(new URL('../../../assets/dist/'+record.stationAnchors,import.meta.url),'utf8')) as {stations:{id:string;tile:number;screen:[number,number]}[]};
+  const {Texture}=await import('pixi.js');const texture=new Texture();
+  const frame=required<Packed['frame']>(atlas.frames[record.set]);
+  assetConfig.override={frames:new Map([[record.set,{texture,frame}]]),animations:new Map(),portraits:new Map(),divisor,levelBackgrounds:{[arena]:record},stationAnchors:{[arena]:anchors},destroy(){}};
+  const canvases:{width:number;height:number}[]=[];
+  const ctx=new Proxy({measureText:()=>({width:0}),createLinearGradient:()=>({addColorStop(){}})},{get:(target,key)=>key in target?target[key as keyof typeof target]:()=>{}});
+  vi.stubGlobal('document',{fonts:{load:async()=>[],ready:Promise.resolve()},createElement:()=>{const canvas={width:0,height:0,getContext:()=>ctx,toDataURL:()=>''};canvases.push(canvas);return canvas;}});
+  vi.stubGlobal('matchMedia',()=>({matches:false}));vi.stubGlobal('requestAnimationFrame',()=>1);vi.stubGlobal('cancelAnimationFrame',()=>{});
+  const {createRound}=await import('../src/rules/game');const game=createRound({versus:true,levelId:arena});
+  const view=game.publicView(game.init(808,[{id:'a',name:'A',seat:1,colour:'seat-1',team:0},{id:'b',name:'B',seat:2,colour:'seat-2',team:1}],{}, {data:{},saved:null,teams:true})) as View;
+  const {versusProjectY}=await import('./versus-model');
+  const offset=versusProjectY(0,view.level.height)-projectY(0,view.level.height);
+  const {createScreen}=await import('./screen');
+  const screen=await createScreen({append(){},dataset:{},style:{}} as unknown as HTMLElement,{view,detail:divisor===1?'full':'half',width:1920,height:1080},()=>false);
+  expect(preloadCalls).toHaveBeenLastCalledWith(divisor===1?'full':'half',arena);
+  const stage=apps.stages.at(-1)?.children[1] as unknown as {children:{texture:unknown;position:{x:number;y:number};scale:{x:number};zIndex:number}[]};
+  const background=stage.children.find(n=>n.zIndex===-1);
+  expect(background?.texture).toBe(texture);expect(background?.scale.x).toBe(divisor);
+  expect(background?.position).toMatchObject({x:frame.trim[0],y:frame.trim[1]+offset});
+  expect(preparedTextures.values).toContain(texture);
+  // Console backdrop and tutorial only: no generated arena floor.
+  expect(canvases.filter(c=>c.width===1920&&c.height===1080)).toHaveLength(2);
+  for(const anchor of anchors.stations){
+    const tile=view.level.tiles[anchor.tile];expect(tile?.kind==='station'&&tile.stationId).toBe(anchor.id);
+    expect(projectX(anchor.tile%view.level.width+0.5,view.level.width)).toBeCloseTo(anchor.screen[0],0);
+    expect(Math.abs(versusProjectY(Math.floor(anchor.tile/view.level.width)+0.5,view.level.height)-(anchor.screen[1]+offset))).toBeLessThanOrEqual(2);
+  }
+  const before=preloadCalls.mock.calls.length;screen?.update({view:{...view,tick:view.tick+1},width:1920,height:1080});
+  expect(preloadCalls.mock.calls).toHaveLength(before);screen?.destroy();
+  // An invalid arena cannot become ready with a placeholder floor.
+  const preparedApps=apps.stages.length;
+  assetConfig.override.stationAnchors={};
+  await expect(createScreen({append(){},dataset:{},style:{}} as unknown as HTMLElement,{view,width:1920,height:1080},()=>false)).rejects.toThrow('Arena bake unavailable before ready');
+  expect(apps.stages).toHaveLength(preparedApps);
+});

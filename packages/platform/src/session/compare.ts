@@ -33,7 +33,7 @@ function options(a: readonly OptionItem[], b: readonly OptionItem[]): boolean {
 }
 function control(a: LayoutControl, b: LayoutControl): boolean {
   if (a === b) return true;
-  if (a.id !== b.id || a.audience !== b.audience) return false;
+  if (a.id !== b.id || a.audience !== b.audience || a.highlighted !== b.highlighted) return false;
   switch (a.kind) {
     case 'stick': return b.kind === 'stick';
     case 'dpad': return b.kind === 'dpad';
@@ -45,6 +45,9 @@ function control(a: LayoutControl, b: LayoutControl): boolean {
     case 'grid': return b.kind === 'grid' && (a.rows === b.rows && a.cols === b.cols && cells(a.cells, b.cells));
     case 'cards': return b.kind === 'cards' && (a.tappable === b.tappable && cards(a.cards, b.cards));
     case 'text': return b.kind === 'text' && (a.text === b.text && a.tone === b.tone);
+    // The phone animates the bar locally from the remaining time it last received, so a timer that
+    // only counts down is the same layout: resending it every step would flood the phones.
+    case 'timer': return b.kind === 'timer' && a.totalMs === b.totalMs && b.remainingMs <= a.remainingMs && (a.paused ?? false) === (b.paused ?? false);
   }
 }
 function block(a: PanelBlock, b: PanelBlock): boolean {

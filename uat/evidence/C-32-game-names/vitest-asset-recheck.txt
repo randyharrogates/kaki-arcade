@@ -1,0 +1,12 @@
+Command: ['pnpm', 'exec', 'vitest', 'run', 'tools/assets/pipeline.test.ts']
+
+ RUN  v4.1.12 /Users/randy/projects/personal/web-apps/kaki-arcade-wt/C-32
+
+
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+   Start at  12:36:41
+   Duration  32.63s (transform 10ms, setup 0ms, import 15ms, tests 32.54s, environment 0ms)
+
+
+Exit: 0; elapsed: 32.9s

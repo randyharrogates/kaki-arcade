@@ -1,4 +1,6 @@
-# Tabao Rush — Game Spec
+# Wok Kaki — Game Spec
+
+> Formerly Tabao Rush; renamed by Randy, 2026-11-20 (D-316). Internal ids and folder names keep the old name.
 
 A real-time co-op cooking game set in a Singapore hawker centre. Players run stalls together:
 fetch ingredients, prepare, cook, plate and serve orders before they time out. "Tabao" is
@@ -82,7 +84,7 @@ plating counter · serving counter · sink and dish rack · bin.
 | TR-055 | MUST | A 60-second playable tutorial on first run teaches move, pick up, act and serve. Skippable. |
 | TR-056 | MUST | A player who joins mid-round enters at the next round, and spectates until then. |
 | TR-057 | MUST | Every level and arena fits the whole 16:9 screen at once. Nothing scrolls and the camera never moves. |
-| TR-058 | MUST | The two mirrored kitchens in a versus arena interact: every arena has at least one thing both teams can reach or contest. The four forms, chosen by Randy on board 3 (D-046): a **shared pantry** (a scarce ingredient and plates on the middle counter), **trade across** (each side holds an ingredient the other needs and must throw it over), a **gold order** (a shared hatch where the first team to serve scores double) and **sabo** (dirty plates thrown across land in the other team's sink). An arena uses one or two of them, never all four at once. |
+| TR-058 | MUST | The two mirrored kitchens in a versus arena interact: every arena has at least one thing both teams can reach or contest. The four forms, chosen by Randy on board 3 (D-046): a **shared pantry** (a scarce ingredient and plates on the middle counter), **trade across** (each side holds an ingredient the other needs and must throw it over), a **gold order** (a shared hatch where the first team to serve scores double) and **sabo** (a cook puts a dirty plate on a hatch on the centre line, which sends it on an arc into the other team's sink; players never throw plates, TR-009). An arena uses one or two of them, never all four at once. |
 
 ## 6. Feel and presentation
 
@@ -92,7 +94,7 @@ plating counter · serving counter · sink and dish rack · bin.
 | TR-061 | MUST | Every player is identifiable by their own character head, a colour **and** a seat number marker above their cook. In co-op the colour is the player's; in versus it is the team's. |
 | TR-062 | MUST | Game motion follows `../DESIGN.md` §3: no bounce or overshoot, ease-out entrances, a pulse to confirm a served order, nothing tweened while a player is controlling it. |
 | TR-064 | MUST | At least 8 different cook characters. Before a round each player picks one on their phone from those not yet taken, with a default by seat; no two players have the same character. |
-| TR-063 | SHOULD | Sound effects for every action and one music loop per setting, with separate volume controls on the big screen. |
+| TR-063 | SHOULD | Sound effects for every action, and original music: two loops, "Arcade bright" and "Gamelan pop", taking turns, one per round, with separate volume controls on the big screen (music changed from one loop per setting by Randy, 2026-11-20, D-314). |
 
 ## 7. Open design points
 

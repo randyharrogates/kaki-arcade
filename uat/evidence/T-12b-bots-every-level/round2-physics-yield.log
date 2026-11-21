@@ -1,0 +1,15 @@
+
+ RUN  v4.1.12 /Users/randy/projects/personal/web-apps/kaki-arcade-wt/T-12b
+
+{"level":6,"seed":809,"idleHuman":true,"served":11,"expired":10,"moves":69,"reversals":0,"longestStillTicks":301,"stillAt":301,"cookBlockTicks":3,"cookBlockedShare":0.023809523809523808,"onPathIdle":0,"longestPath":39,"maxStuck":244,"stuckBots":0,"causes":[]}
+{"level":8,"seed":809,"idleHuman":true,"served":14,"expired":7,"moves":69,"reversals":0,"longestStillTicks":301,"stillAt":301,"cookBlockTicks":76,"cookBlockedShare":0.6031746031746031,"onPathIdle":0,"longestPath":39,"maxStuck":161,"stuckBots":0,"causes":[]}
+{"level":8,"seed":810,"idleHuman":true,"served":9,"expired":12,"moves":69,"reversals":0,"longestStillTicks":301,"stillAt":301,"cookBlockTicks":27,"cookBlockedShare":0.21428571428571427,"onPathIdle":0,"longestPath":72,"maxStuck":254,"stuckBots":0,"causes":[]}
+{"level":8,"seed":811,"idleHuman":true,"served":9,"expired":8,"moves":66,"reversals":0,"longestStillTicks":360,"stillAt":10201,"cookBlockTicks":767,"cookBlockedShare":6.087301587301587,"onPathIdle":0,"longestPath":39,"maxStuck":251,"stuckBots":0,"causes":[]}
+
+ Test Files  1 passed (1)
+      Tests  4 passed | 20 skipped (24)
+   Start at  12:34:36
+   Duration  11.54s (transform 159ms, setup 0ms, import 200ms, tests 11.27s, environment 0ms)
+
+
+CHECK_EXIT=0

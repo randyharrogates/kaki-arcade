@@ -6,10 +6,12 @@ import { compareHands, evaluate, HAND_POINTS } from './evaluator';
 import type { State, Swap } from './state';
 
 export const MEMORISE_SECONDS = [20, 16, 12, 10, 8, 7, 6] as const;
-export const SWAP_STEPS = secondsToSteps(2);
+export const SWAP_SECONDS = 2;
+export const SWAP_STEPS = secondsToSteps(SWAP_SECONDS);
 export const REVEAL_STEPS = secondsToSteps(8);
 export const SCOREBOARD_STEPS = secondsToSteps(5);
-export function difficulty(round: number, rounds: number): number {
+export function difficulty(round: number, rounds: number, mode: State['settings']['difficulty'] = 'rising'): number {
+  if (mode === 'steady') return 0;
   return rounds === 3 ? (round - 1) * 2 : round - 1;
 }
 
@@ -18,7 +20,7 @@ export function deal(state: State): State {
   const cards = dealCards(rng);
   return {
     ...state, ...cards, rng, phase: 'memorise',
-    left: secondsToSteps(must(MEMORISE_SECONDS[difficulty(state.round, state.settings.rounds)])),
+    left: secondsToSteps(must(MEMORISE_SECONDS[difficulty(state.round, state.settings.rounds, state.settings.difficulty)])),
     lockCount: 0, swaps: [], swapIndex: 0,
     players: state.players.map((p) => ({
       ...p, picks: [], locked: false, lockOrder: null, waiting: false,
@@ -28,7 +30,7 @@ export function deal(state: State): State {
 }
 
 export function hide(state: State): State {
-  const row = difficulty(state.round, state.settings.rounds);
+  const row = difficulty(state.round, state.settings.rounds, state.settings.difficulty);
   if (row < 2) return startPicking(state);
   const rng = cloneRng(state.rng);
   const swaps: Swap[] = [];
@@ -96,5 +98,8 @@ export function reveal(state: State): State {
 
 export function rankedHands(state: State) {
   return state.players.filter((p) => p.hand !== null).sort((a, b) =>
-    compareHands(must(b.hand), must(a.hand)) || a.info.seat - b.info.seat);
+    compareHands(must(b.hand), must(a.hand)) || b.gained - a.gained ||
+    (a.lockOrder ?? Number.MAX_SAFE_INTEGER) - (b.lockOrder ?? Number.MAX_SAFE_INTEGER) ||
+    Number(a.filled) - Number(b.filled) ||
+    a.info.seat - b.info.seat);
 }

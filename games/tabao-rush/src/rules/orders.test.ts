@@ -1,10 +1,12 @@
+import { conformanceTimeout } from '@kaki/platform/kit';
 import * as fs from 'node:fs';
 import { performance } from 'node:perf_hooks';
 import { describe, expect, it } from 'vitest';
 import { cloneState, decodeState, encodeState, hashState } from '@kaki/sim-core';
 import { createTick, secondsToSteps, STEP_MS } from '@kaki/platform';
 import { formatReport, readSources, runConformance } from '@kaki/platform/kit';
-import { ROUND_STEPS, tabaoRush } from './game';
+import { ROUND_STEPS } from './game';
+import { tabaoRush } from './playing.fixture';
 import { arriveOrders, ageOrders, completeOrder, DISH_POINTS, ensureOrders, patience, scaling, stars } from './orders';
 import { withOrder } from './orders.fixture';
 import { RECIPES, CAPACITY, containerOf, food } from './recipes';
@@ -217,7 +219,7 @@ describe('TR-001 TR-004 TR-005 TR-006 complete rounds', { timeout: 120000 }, () 
     expect(kitchen(driver.state).expired).toBeGreaterThan(0);
     expect(tabaoRush.results(driver.state).players.every((p) => p.score === kitchen(driver.state).score)).toBe(true);
   });
-  it('conformance retains all scenarios: ordered service AND expiry at 1 and 8 cooks', () => {
+  it('conformance retains all scenarios: ordered service AND expiry at 1 and 8 cooks', { timeout: conformanceTimeout(64495) }, () => {
     const driver = new Journey(); driver.dish('chicken-rice'); driver.serve();
     const counts = new Map<number, { served: number; expired: number }>();
     const module: typeof tabaoRush = { ...tabaoRush, init(seed, seated) {
@@ -236,7 +238,7 @@ describe('TR-001 TR-004 TR-005 TR-006 complete rounds', { timeout: 120000 }, () 
         counts.set(count, seen);
         const player = context.players[0];
         return player ? { pads: { [player.id]: driver.pads[context.step] ?? { stick: [0, 0], buttons: [] } } } : {};
-      } })), { sources: readSources(fs, new URL('.', import.meta.url).pathname) });
+      } })), { sources: readSources(fs, new URL('..', import.meta.url).pathname) });
     save('conformance.txt', formatReport(report));
     expect(report.ok, formatReport(report)).toBe(true);
     for (const count of [1, 8]) { expect(counts.get(count)?.served).toBeGreaterThan(0); expect(counts.get(count)?.expired).toBeGreaterThan(0); }

@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest';
 import { BUTTON, createTick, EMPTY_SETUP, secondsToSteps, STEP_MS } from '@kaki/platform';
 import type { SampledInput } from '@kaki/sim-core';
-import { tabaoRush } from '../game';
+import { tabaoRush } from '../playing.fixture';
 import { FLOOR_LIMIT, heldItem, itemPress, THROW_STEPS } from '../items';
 import { inventory, items } from '../state';
 import type { Cook, Item, Level, TabaoState } from '../state';
@@ -68,7 +68,7 @@ it('TR-009 catches respect radius and full hands; crate pickup precedes catch re
   expect(items(state)).toHaveLength(2);
 });
 
-it('TR-009 occupied endpoints walk back along the path from either direction and publish the resting point', () => {
+it('TR-009 occupied endpoints rest back along the path with a walked-back endpoint', () => {
   const map = build('pass', ['###########', '#.........#', '#....c....#', '#.........#', '###########'], []);
   for (const [x, facing, expected] of [[1.5, 0, 26], [9.5, 4, 28]] as const) {
     let state = initial([cook('p1', x, 2.5, facing, map)],

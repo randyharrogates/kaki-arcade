@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { applyPhoneEvent, createRoom } from '@kaki/platform';
 import { PICKER_INPUTS } from '@kaki/protocol';
 import type { GameMeta } from './game';
-const gameMetas: GameMeta[] = ['one', 'two', 'three'].map(id => ({ id, name: id, blurb: 'A game.', players: { min: 1, max: 8 }, teams: 'none', coop: false, solo: true }));
+const gameMetas: GameMeta[] = ['one', 'two', 'three'].map(id => ({ id, name: id, blurb: 'A game.', players: { min: 1, max: 8 }, teams: 'none', coop: false, solo: true, localSeat: 'play', midGameJoin: true }));
 import { initialPicker, pickerInput, pickerRoom, pickerView, unavailable } from './picker';
 import type { PickerModel } from './picker';
 function roomWith(count: number) {
@@ -28,6 +28,7 @@ describe('PLAT-020/021 picker state machine', () => {
     input('select'); expect(state.screen).toBe('start'); inert(['open', 'next', 'previous', 'select']);
     input('back'); expect(state.screen).toBe('picker'); input('select'); input('start'); expect(state.screen).toBe('starting');
     inert(PICKER_INPUTS);
+    expect(pickerInput(state, { ...room, phase: 'playing' }, gameMetas, 'p0', 'back', state.revision)).toBe(state);
     expect(pickerInput(state, room, gameMetas, 'p0', 'back', state.revision - 1)).toBe(state);
   });
   it('keeps unavailable games focused, refuses selection and start, and updates the reason with seated count', () => {

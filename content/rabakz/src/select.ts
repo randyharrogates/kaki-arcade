@@ -203,16 +203,38 @@ export function poolSize(
   return plain + sure;
 }
 
+/** RZ-010/011: setup needs counts and byte bounds, never question texts. */
+export function setupTable(index: BankIndex) {
+  return {
+    budgetBytes: MATCH_TRANSFER_BUDGET_BYTES,
+    categories: index.categories.map(category => {
+      const pictures = { easy: 0, medium: 0, hard: 0 };
+      const plain = { easy: 0, medium: 0, hard: 0 };
+      for (const difficulty of DIFFICULTIES) {
+        for (const region of REGIONS) {
+          pictures[difficulty] += category.counts.picturesByDifficultyAndRegion[difficulty][region];
+          plain[difficulty] += category.counts.byDifficultyAndRegion[difficulty][region] -
+            category.counts.picturesByDifficultyAndRegion[difficulty][region];
+        }
+      }
+      return { id: category.id, title: category.title,
+        region: category.counts.byRegion.singapore === category.counts.total ? 'singapore' : 'general',
+        plain, pictures, bytes: category.bytes,
+        largestPicture: category.pictures.reduce((largest, picture) => Math.max(largest, picture.bytes), 0) };
+    }),
+  };
+}
+
 /**
  * The form of a question that may leave the host's simulation: everything but the answer, and
- * of a picture only its file, alt text and credit (a source address usually names the subject).
+ * of a picture only its file and alt text (attribution can name the subject).
  * Only this may be put in a public view or sent to a phone before the reveal.
  */
 export function toPublicQuestion(question: Question): PublicQuestion {
   const { id, type, category, difficulty, region, prompt, options, picture } = question;
   const shown = { id, type, category, difficulty, region, prompt, options: [...options] };
   if (picture === undefined) return shown;
-  return { ...shown, picture: { file: picture.file, alt: picture.alt, credit: picture.credit } };
+  return { ...shown, picture: { file: picture.file, alt: picture.alt } };
 }
 
 function parseQuestion(value: unknown, category: string): Question | null {
@@ -420,6 +442,7 @@ export function selectQuestions(input: SelectInput): Selection {
           continue;
         }
       }
+      if (question.picture && chosen.filter(q => q.picture).length >= Math.floor(count / 2)) continue;
       const picture = question.picture;
       if (picture !== undefined && !pictures.has(picture.file)) {
         if (transferBytes + picture.bytes > budget) continue;
@@ -433,15 +456,35 @@ export function selectQuestions(input: SelectInput): Selection {
       if (isRecent) reusedRecent += 1;
     }
   };
+  // D-320: only fresh pictures qualify; RZ-015 governs all recent fallback.
+  const quota = Math.min(2, fresh.filter(q => q.picture).length);
+  for (const keepMix of [true, false]) {
+    for (const q of fresh.filter(q => q.picture)) {
+      if (chosen.length >= quota) break;
+      take([q], keepMix, false);
+    }
+  }
   take(fresh, true, false);
   take(fresh, false, false);
-  take(recent, true, true);
   take(recent, false, true);
 
   if (chosen.length < count) {
     return { ok: false, reason: 'bank-too-small', wanted: count, available: chosen.length };
   }
   shuffle(chosen, random);
+  const photos = chosen.filter(q => q.picture);
+  const plain = chosen.filter(q => !q.picture);
+  // Seeded offsets within bands exclude question one and leave room for later photos.
+  let previousSlot = -1;
+  for (let i = 0; i < photos.length; i++) {
+    const photo = photos[i];
+    const low = Math.max(previousSlot + 2, Math.floor(i * (count - 1) / photos.length) + 1);
+    const high = Math.min(Math.floor((i + 1) * (count - 1) / photos.length), count - 1 - 2 * (photos.length - i - 1));
+    const slot = low + Math.floor(random() * (high - low + 1));
+    if (photo) plain.splice(slot, 0, photo);
+    previousSlot = slot;
+  }
+  chosen.splice(0, chosen.length, ...plain);
   return {
     ok: true,
     questions: chosen,

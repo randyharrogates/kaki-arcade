@@ -16,6 +16,8 @@ Rules for working an issue are in `../PLAN.md` §5 and §6. Status: `todo` · `d
 | F-09 | Agent tooling: an issue-builder agent definition, an `/issue` command, and a helper that creates the worktree and prints its ports | NN-8 | — | 0 | merged |
 | F-07 | UAT harness: Playwright host plus N phone contexts with real pairing, scripted thumbs, screenshot and frame-strip helpers, `pnpm uat` | NFR-TEST | F-01 | 1 | merged |
 | F-08 | Performance harness: scripted controllers at 1, 4 and 8 players, frame-time and input-delay percentiles, budget check, `pnpm perf` | NFR-PERF, PERF-001, PERF-010 | F-01, F-03 | 1 | done (harness; budgets assessed from T-07 on) |
+| F-10 | PERF-040 assessment in bare `pnpm perf` (blocking); a branded-Chrome channel option for assessed milestone PERF-001 runs; the 60 Hz guard: PERF-001 is assessed only when the system reports a 60 Hz display mode, recorded in `perf.json` (D-227, D-249) | PERF-040, PERF-001 | F-08 | 3 | done (merged 2026-11-19; D-277; PERF-040 quiet run owed) |
+| F-11 | Shared UAT helpers in `tools/uat` (`until` with the paused clock, press until pressed, Ready all, a genuinely new room, settle animations before stills, exactly one match), R-19 and T-10 scripts moved onto them, `UAT.md` helper list (D-313) | NFR-TEST | F-05 | 2 | merged 2026-11-20 |
 
 ## Story F2 — Tracks meet at contracts, not at each other's code
 
@@ -28,6 +30,7 @@ Rules for working an issue are in `../PLAN.md` §5 and §6. Status: `todo` · `d
 | F-04 | Game interface: `GameModule` types with settings schema, team support, controller layout schema and private view schema, plus the conformance kit every game must pass | PLAT-030, PLAT-031, PLAT-032, PLAT-025 | F-03 | 1 | merged |
 | F-05 | Game dev harness: run any `GameModule` headless or on a bare dev page with scripted or keyboard controllers, so games are built without the console | PLAT-030, NFR-TEST | F-04 | 1 | merged |
 | F-06 | Design tokens and motion helpers in `packages/ui`, taken from `DESIGN.md` §4 | NN-5, NFR-DES | G-06 | 2 | merged |
+| F-07 | The budget check measures PERF-022 as written (landing to lobby plus one menu-music encoding) and counts each game's code and data with its round under PERF-023 (D-338) | PERF-022, PERF-023 | — | 5 | merged 2026-11-21 |
 
 ## Carried from reviews
 

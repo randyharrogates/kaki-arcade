@@ -1,3 +1,7 @@
+import type { LevelSelection } from '../level-select';
+import type { BotPlan } from './bots';
+import type { Tutorial } from './tutorial';
+import type { CookPick } from './cook-picker';
 import type { Kitchen, OrderEvent } from './orders';
 import type { ColourToken, PlayerInfo } from '@kaki/platform';
 import type { Rejection, ServiceEvent } from './recipes';
@@ -5,6 +9,9 @@ import type { RngState } from '@kaki/sim-core';
 
 /** Tile units; positive y is down the screen. All tuning is provisional for T-01. */
 export const WALK_SPEED = 3;
+/** Provisional dash tuning: one tile, at most once per second. */
+export const DASH_DISTANCE = 1;
+export const DASH_COOLDOWN = 60;
 export const STICK_DEAD_ZONE = 0.12;
 export const COOK_RADIUS = 0.2;
 export const ALLOWED_OVERLAP = 0.04;
@@ -16,15 +23,17 @@ export const STATION_REACH = 0.85;
 export type Tile =
   | { readonly kind: 'floor' }
   | { readonly kind: 'wall' }
-  | { readonly kind: 'counter' }
+  | { readonly kind: 'counter'; readonly label?: string }
   | { readonly kind: 'station'; readonly stationId: string; readonly ingredient?: string; readonly kitchen?: string; readonly container?: Container; readonly stationType?: StationType; readonly stock?: number; readonly facing?: Facing };
 
 export interface Level {
+  /** Optional clearance beside neighbouring tutorial labels (TR-055). */
+  readonly labelInset?: number;
   readonly venue?: 'kopitiam' | 'hawker centre' | 'pasar malam' | 'zi char';
   readonly id: string;
   readonly name?: string;
-  /** Inert hooks retained for later level behaviours. */
-  readonly twists?: readonly { readonly kind: string }[];
+  /** Authored twists; the trolley path is shared by rules and rendering. */
+  readonly twists?: readonly { readonly kind: string; readonly ingredient?: string; readonly tiles?: readonly number[]; readonly path?: readonly number[] }[];
   readonly kitchenIds?: readonly string[];
   /** T-06 level hooks; omitted means first introduced dish and the default round. */
   readonly allowedDishes?: readonly string[];
@@ -44,6 +53,7 @@ export interface Level {
 export type Facing = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7;
 
 export interface Cook {
+  readonly dashReadyAt?: number;
   readonly kitchen?: string;
   readonly id: string;
   readonly x: number;
@@ -57,6 +67,8 @@ export interface Cook {
 }
 
 export interface Participant {
+  readonly bot?: boolean;
+  readonly team?: NonNullable<PlayerInfo['team']>;
   readonly id: string;
   readonly seat: number;
   readonly name: string;
@@ -73,6 +85,7 @@ export type ItemLocation =
   | { readonly kind: 'floor'; readonly tile: number }
   | { readonly kind: 'flight'; readonly start: Point; readonly end: Point;
       readonly rest: { readonly kind: 'counter' | 'floor'; readonly tile: number };
+      readonly hop?: { readonly start: Point; readonly end: Point; readonly duration: number };
       readonly startStep: number; readonly duration: number; readonly thrower: string };
 
 /** Processing replaces kind in place, preserving identity and ingredient; carrying relocates. */
@@ -98,6 +111,29 @@ export interface Item {
 }
 
 export interface TabaoState {
+  readonly versus?: boolean;
+  readonly pantry?: { readonly ingredient: number; readonly plates: number; readonly refillAt: number; readonly plateRefillAt: number };
+  readonly gold?: { readonly dish: string | null; readonly nextAt: number };
+  readonly saboEvents?: readonly { readonly step: number; readonly sink: number; readonly tile: number; readonly type: 'launched' | 'landed' }[];
+  readonly sabo?: readonly { readonly item: Item; readonly sink: number; readonly start: Point; readonly end: Point; readonly startStep: number; readonly due: number }[];
+  readonly trolley?: { readonly index: number; readonly tile: number; readonly direction?: 1 | -1; readonly blockedSince?: number };
+  readonly roundLevelId?: string | undefined;
+  readonly teamSize?: number;
+  readonly botCrates?: Readonly<Record<string, number>>;
+  readonly botBridge?: { readonly cook: string; readonly until: number; readonly entered?: boolean } | undefined;
+  readonly botBuilt?: readonly number[];
+  readonly botServed?: Readonly<Record<string, number>>;
+  readonly botJobs?: Readonly<Record<number, { readonly order: number; readonly dish: string; readonly portion?: number; readonly auxiliary?: boolean }>>;
+  readonly botParking?: readonly number[];
+  readonly botPlans?: Readonly<Record<string, BotPlan>>;
+  readonly phase?: 'pick' | 'tutorial' | 'play' | 'level-select' | 'level-back';
+  readonly selection?: LevelSelection;
+  readonly progress?: Readonly<Record<string, number>>;
+  readonly tutorial?: Tutorial;
+  readonly picks?: readonly CookPick[];
+  readonly pickRevision?: number;
+  readonly pickLeader?: string | null;
+  readonly pickSteps?: number;
   readonly kitchens?: readonly Kitchen[];
   readonly orderEvents?: readonly OrderEvent[];
   readonly returns?: readonly { readonly due: number; readonly tile: number; readonly item: Item }[];
@@ -118,6 +154,7 @@ export interface TabaoState {
 
 export function participant(player: PlayerInfo, tick: number): Participant {
   return {
+    ...(player.team === undefined ? {} : { team: player.team }),
     id: player.id,
     seat: player.seat,
     name: player.name,
@@ -143,6 +180,7 @@ export function items(state: TabaoState): readonly Item[] {
     ...Object.values(state.inventory.floor).flatMap((pile) => pile ?? []),
     ...state.inventory.flights,
     ...(state.returns ?? []).map((r) => r.item),
+    ...(state.sabo ?? []).map((f) => f.item),
     ...Object.values(state.stations ?? {}).flatMap((s) => [...(s.content ? [s.content] : []), ...(s.supply ?? [])])].sort((a, b) => a.id - b.id);
 }
 

@@ -1,3 +1,5 @@
+import { defaultTeamCount, teamsRequired } from '../teams';
+import { placeController, motionStatusHeight } from './private-placement';
 // The conformance kit (PLAT-030 to PLAT-033, PLAT-025): what every game must pass before it
 // is put in front of the console. A game's own test file calls it:
 //
@@ -63,6 +65,17 @@ import type {
   Secret,
   TeamId,
 } from './types';
+/** D-132: conformance and the phone engine call the same pure placement. */
+export function checkPrivatePhoneFit(layout: ControllerLayout, view: PrivateView | null, area = { width:667,height:307 }, viewport = { width:area.width,height:area.height+68 }): string[] {
+  for (const leader of [false,true]) {
+    const statusHeight = motionStatusHeight(layout,leader);
+    if (!placeController(layout,view,area,leader,{},viewport,statusHeight).fits) {
+      if (!view && statusHeight > 0) return [`D-341: layout plus the ${String(statusHeight)} px motion status row cannot fit a ${String(area.width)} × ${String(area.height)} play area with control floors (${leader ? 'leader' : 'non-leader'})`];
+      return [`D-132: layout plus private view cannot fit a ${String(area.width)} × ${String(area.height)} play area with control floors, 13 px wrapped text and 55 px private cards (${leader ? 'leader' : 'non-leader'})`];
+    }
+  }
+  return [];
+}
 export const CONFORMANCE_CHECKS = [
   ['meta', 'Picker details are complete and consistent'],
   ['settings', 'The settings schema is sound and its defaults validate'],
@@ -152,6 +165,7 @@ export interface ScriptContext {
 export type Script = (context: ScriptContext) => ScenarioTick | undefined;
 export interface Scenario<Settings extends object = Record<string, never>> {
   readonly name: string;
+  readonly firstInRoom?: boolean;
   /** Players at the start. The scenarios must include the game's fewest and its most. */
   readonly players: number;
   /** Play in teams. Default: only when the game requires teams. */
@@ -274,11 +288,11 @@ function makePlayer(seat: number, team: TeamId | undefined): PlayerInfo {
   };
   return Object.freeze(team === undefined ? base : { ...base, team });
 }
-/** `count` players in seats 1 upwards; with teams, odd seats in team 0 and even seats in team 1. */
-export function makePlayers(count: number, teams: boolean): PlayerInfo[] {
+/** `count` players in seats 1 upwards; with teams, seats cycle through the automatic team count. */
+export function makePlayers(count: number, teams: boolean, maxTeams: 2 | 3 | 4 = 2): PlayerInfo[] {
   const players: PlayerInfo[] = [];
   for (let seat = 1; seat <= count; seat += 1)
-    players.push(makePlayer(seat, teams ? (((seat - 1) % 2) as TeamId) : undefined));
+    players.push(makePlayer(seat, teams ? (((seat - 1) % defaultTeamCount(count, { maxTeams })) as TeamId) : undefined));
   return players;
 }
 function padMask(pad: PadState | undefined): number {
@@ -392,7 +406,7 @@ export function fuzzScript(options: FuzzOptions = {}): Script {
   };
 }
 /** What `results` must look like for these players. Returns problems, one line each. */
-export function checkResults(results: unknown, players: readonly PlayerInfo[]): string[] {
+export function checkResults(results: unknown, players: readonly PlayerInfo[], teamCount = Math.max(2, ...players.map(p => (p.team ?? 0) + 1))): string[] {
   const notJson = jsonProblem(results, 'results');
   if (notJson !== null) return [notJson];
   const problems: string[] = [];
@@ -506,14 +520,18 @@ export function checkResults(results: unknown, players: readonly PlayerInfo[]): 
   ranked('players', value.players, (index) => `player ${value.players[index]?.id ?? '?'}`);
   if (teams) {
     const rows = value.teams;
+    for (const row of rows ?? []) {
+      if (row.extras && typeof row.extras === 'object' && !Array.isArray(row.extras) && 'detail' in row.extras &&
+        (typeof row.extras.detail !== 'string' || charCount(row.extras.detail) > 89)) problems.push('team extras.detail must be a string of at most 89 characters');
+    }
     if (
-      rows?.length !== 2 ||
-      !rows.some((row) => row.team === 0) ||
-      !rows.some((row) => row.team === 1)
+      rows?.length !== teamCount ||
+      Array.from({ length: teamCount }, (_, team) => team).some(team => !rows.some(row => row.team === team)) ||
+      new Set(rows.map(row => row.team)).size !== rows.length
     ) {
       problems.push(
-        'the match is played in teams, so results.teams must list team 0 ' +
-          'and team 1, once each',
+        teamCount === 2 ? 'the match is played in teams, so results.teams must list team 0 and team 1, once each' :
+          `results.teams must list every team in use (${Array.from({ length: teamCount }, (_, team) => String(team)).join(', ')}), once each`,
       );
     } else ranked('teams', rows, (index) => `team ${String(rows[index]?.team)}`);
   } else if (value.teams !== undefined)
@@ -528,6 +546,7 @@ function scoresOf(results: Results): Map<PlayerId, number> {
   return new Map(results.players.map((row) => [row.id, row.score]));
 }
 /** The path at which `state` holds one of the host's borrowed objects, or null. */
+// Build diagnostic paths only on a hit; successful steps need no path strings or entry pairs.
 function findBorrowed(
   value: unknown,
   borrowed: ReadonlySet<object>,
@@ -540,28 +559,24 @@ function findBorrowed(
   seen.add(value);
   if (value instanceof Map) {
     for (const [key, entry] of value as Map<unknown, unknown>) {
-      const found =
-        findBorrowed(key, borrowed, `${path}<key>`, seen) ??
-        findBorrowed(entry, borrowed, `${path}<${String(key)}>`, seen);
-      if (found !== null) return found;
+      const inKey = findBorrowed(key, borrowed, '', seen);
+      if (inKey !== null) return `${path}<key>${inKey}`;
+      const inEntry = findBorrowed(entry, borrowed, '', seen);
+      if (inEntry !== null) return `${path}<${String(key)}>${inEntry}`;
     }
     return null;
   }
   if (value instanceof Set) {
     for (const entry of value as Set<unknown>) {
-      const found = findBorrowed(entry, borrowed, `${path}<entry>`, seen);
-      if (found !== null) return found;
+      const found = findBorrowed(entry, borrowed, '', seen);
+      if (found !== null) return `${path}<entry>${found}`;
     }
     return null;
   }
-  for (const [key, entry] of Object.entries(value)) {
-    const found = findBorrowed(
-      entry,
-      borrowed,
-      Array.isArray(value) ? `${path}[${key}]` : `${path}.${key}`,
-      seen,
-    );
-    if (found !== null) return found;
+  const entries = value as Record<string, unknown>;
+  for (const key of Object.keys(value)) {
+    const found = findBorrowed(entries[key], borrowed, '', seen);
+    if (found !== null) return Array.isArray(value) ? `${path}[${key}]${found}` : `${path}.${key}${found}`;
   }
   return null;
 }
@@ -592,11 +607,13 @@ interface RepeatTap<State> {
   readonly first: PlayerAction;
 }
 class Kit<State> {
+  private teamCount = 2;
   readonly ledger = new Ledger();
   private readonly frozen: boolean;
   /** True once any state of any scenario declared a secret. */
   private sawSecrets = false;
   private readonly layoutChecks = new Map<string, readonly string[]>();
+  private readonly phoneFitChecks = new Map<string, readonly string[]>();
   constructor(
     private readonly module: GameOf<State>,
     private readonly options: ConformanceOptions,
@@ -624,6 +641,10 @@ class Kit<State> {
       bad(`players ${String(min)} to ${String(max)} must lie within 1 to 8`);
     if (!['none', 'optional', 'required'].includes(meta.teams))
       bad(`teams is ${JSON.stringify(meta.teams)}; it must be none, optional or required`);
+    if (meta.maxTeams !== undefined && ![2, 3, 4].includes(meta.maxTeams)) bad('maxTeams must be 2, 3 or 4');
+    if (meta.teams === 'none' && ((meta.maxTeams ?? 2) > 2 || meta.teamsFromPlayers !== undefined)) bad('team limits require team play');
+    if (meta.maxTeamSize !== undefined && (!Number.isInteger(meta.maxTeamSize) || meta.maxTeamSize < 1)) bad('maxTeamSize must be a positive integer');
+    if (meta.teamsFromPlayers !== undefined && (!Number.isInteger(meta.teamsFromPlayers) || meta.teamsFromPlayers < 2 || meta.teamsFromPlayers > max)) bad('teamsFromPlayers must be a supported count of at least two');
     if (meta.teams !== 'none' && max < 2) bad('a game with teams needs room for two players');
     if (meta.solo !== (min === 1))
       bad(
@@ -633,6 +654,8 @@ class Kit<State> {
           String(min) +
           '; solo must be true exactly when one player can play',
       );
+    if (!['play', 'watch'].includes(meta.localSeat)) bad('localSeat must be play or watch');
+    if (typeof meta.midGameJoin !== 'boolean') bad('midGameJoin must be true or false');
     if (typeof meta.coop !== 'boolean') bad('coop must be true or false');
     if (this.module.tinyStateReason?.trim() === '') {
       bad('tinyStateReason must explain why the state is genuinely tiny');
@@ -643,6 +666,7 @@ class Kit<State> {
   }
   private teamVariants(): boolean[] {
     const teams = this.module.meta.teams;
+    if (teamsRequired(this.module.meta.players.min, this.module.meta)) return [true];
     return teams === 'none' ? [false] : teams === 'required' ? [true] : [false, true];
   }
   /** What a game knows before a match: the data `preload(null)` names, what was saved, teams. */
@@ -683,7 +707,7 @@ class Kit<State> {
       return null;
     }
     // Frozen, so a game that keeps what it was handed instead of copying it finds out at once.
-    return deepFreeze(cloneState({ data: given, saved: saved ?? null, teams }));
+    return deepFreeze(cloneState({ firstInRoom: false, data: given, saved: saved ?? null, teams }));
   }
   settings(): void {
     const { ledger, module } = this;
@@ -809,7 +833,18 @@ class Kit<State> {
       let problems = this.layoutChecks.get(key);
       if (problems === undefined) {
         const found = [...checkLayout(layout), ...checkPrivateView(view)];
-        if (found.length === 0) found.push(...checkPhoneFit(layout, view));
+        if (found.length === 0) {
+          // Revisions affect validation (including byte caps), but not phone placement.
+          // Cache only after full validation; still inspect fresh views on every step.
+          const fitKey = JSON.stringify([layout.controls, view?.blocks ?? null]);
+          let fit = this.phoneFitChecks.get(fitKey);
+          if (fit === undefined) {
+            fit = view?.blocks.length || layout.controls.some(c => c.kind === 'tilt' || c.kind === 'shake') ? checkPrivatePhoneFit(layout, view) : checkPhoneFit(layout, view);
+            if (this.phoneFitChecks.size >= 512) this.phoneFitChecks.clear();
+            this.phoneFitChecks.set(fitKey, fit);
+          }
+          found.push(...fit);
+        }
         if (this.layoutChecks.size >= 512) this.layoutChecks.clear();
         this.layoutChecks.set(key, found);
         problems = found;
@@ -818,7 +853,7 @@ class Kit<State> {
         const size = problem.includes('bytes; the most the protocol');
         ledger.fail(size ? 'views-json' : 'layout', `${where}, ${player.id}`, problem);
       }
-      if (problems.length > 0) {
+      if (problems.some(problem => !problem.startsWith('D-132:'))) {
         ok = false;
         continue;
       }
@@ -829,7 +864,7 @@ class Kit<State> {
     const over: unknown = guard('isOver', () => module.isOver(state));
     if (results !== undefined) {
       ledger.ran('results');
-      for (const problem of checkResults(results, players)) ledger.fail('results', where, problem);
+      for (const problem of checkResults(results, players, this.teamCount)) ledger.fail('results', where, problem);
     }
     if (typeof over !== 'boolean' && over !== undefined)
       ledger.fail('results', where, 'isOver must return true or false');
@@ -1041,13 +1076,16 @@ class Kit<State> {
     changes: object,
     data: Readonly<Record<string, JsonValue>> | undefined,
     saved: JsonValue | undefined,
+    firstInRoom = false,
   ): {
     state: State;
     settings: object;
     context: InitContext;
   } | null {
     const { ledger, module } = this;
-    const context = this.setupContext(where, data, saved, teamsInUse(players));
+    this.teamCount = Math.max(2, ...players.map(p => (p.team ?? 0) + 1));
+    const baseContext = this.setupContext(where, data, saved, teamsInUse(players));
+    const context = baseContext === null ? null : deepFreeze({ ...baseContext, firstInRoom });
     if (context === null) return null;
     try {
       const schema = settingsSchema(module, context);
@@ -1109,6 +1147,7 @@ class Kit<State> {
     const { min, max } = module.meta.players;
     for (const teams of this.teamVariants()) {
       for (let count = teams ? Math.max(min, 2) : min; count <= max; count += 1) {
+        if (!teams && teamsRequired(count, module.meta)) continue;
         const where =
           'init with ' +
           String(count) +
@@ -1116,7 +1155,7 @@ class Kit<State> {
           (count === 1 ? '' : 's') +
           (teams ? ' in teams' : '');
         ledger.ran('init');
-        const players = makePlayers(count, teams);
+        const players = makePlayers(count, teams, module.meta.maxTeams);
         const started = this.start(where, 7 + count, players, {}, this.options.data, undefined);
         if (started === null) {
           ledger.fail(
@@ -1223,7 +1262,7 @@ class Kit<State> {
             module.controllerLayout(branch, player.id);
             module.privateView(branch, player.id);
           }
-          for (const problem of checkResults(module.results(branch), left))
+          for (const problem of checkResults(module.results(branch), left, this.teamCount))
             ledger.fail('min-players', where, `${what}, ${problem}`);
         } catch (error) {
           ledger.fail(
@@ -1239,18 +1278,18 @@ class Kit<State> {
         }
       }
       // The console resumes only once the match has its fewest players again, one in each team.
-      const back = Math.max(module.meta.players.min, teams ? 2 : 1);
+      const back = Math.max(module.meta.players.min, teams ? this.teamCount : 1);
       const returned: PlayerInfo[] = [];
       for (let seat = 1; seat <= back; seat += 1) {
         const player = Object.freeze({
-          ...makePlayer(seat, teams ? (((seat - 1) % 2) as TeamId) : undefined),
+          ...makePlayer(seat, teams ? (((seat - 1) % this.teamCount) as TeamId) : undefined),
           id: roster.find((player) => player.seat === seat)?.id ?? `back${String(seat)}`,
         });
         returned.push(player);
         branch = this.freeze(module.join(branch, player));
       }
       branch = driveStep(module, branch, this.emptyTick(returned[0]?.id ?? null), STEP_MS);
-      for (const problem of checkResults(module.results(branch), returned))
+      for (const problem of checkResults(module.results(branch), returned, this.teamCount))
         ledger.fail(
           'min-players',
           where,
@@ -1273,7 +1312,7 @@ class Kit<State> {
   play(scenario: Scenario<object>, index: number, moving: boolean): Played | null {
     const { ledger, module, frozen } = this;
     const steps = Math.max(scenario.steps ?? MIN_STEPS, MIN_STEPS);
-    const teams = scenario.teams ?? module.meta.teams === 'required';
+    const teams = scenario.teams ?? (module.meta.teams === 'required' || teamsRequired(scenario.players, module.meta));
     const label = `scenario "${scenario.name}"${moving ? ' with players joining and leaving' : ''}`;
     const seed = scenario.seed ?? 1000 + index;
     const { min, max } = module.meta.players;
@@ -1298,7 +1337,7 @@ class Kit<State> {
       );
       return null;
     }
-    const firstPlayers = makePlayers(scenario.players, teams);
+    const firstPlayers = makePlayers(scenario.players, teams, module.meta.maxTeams);
     const started = this.start(
       label,
       seed,
@@ -1306,6 +1345,7 @@ class Kit<State> {
       scenario.settings ?? {},
       scenario.data,
       scenario.saved,
+      scenario.firstInRoom,
     );
     if (started === null) return null;
     let state = started.state;
@@ -1369,7 +1409,7 @@ class Kit<State> {
       }
     >();
     // Moving: the room fills and churns, then empties to the fewest players and plays on.
-    const floor = Math.max(min, teams ? 2 : 1);
+    const floor = Math.max(min, teams ? this.teamCount : 1);
     const churnAt = new Set<number>([1, steps - 3]);
     for (let part = 0; part < 20; part += 1) {
       churnAt.add(
@@ -1571,10 +1611,7 @@ class Kit<State> {
         if (t === 0) {
           // Reach the minimum before playing, so even a very short match exercises it.
           const keep = teams
-            ? [
-                ...roster.filter((p) => p.team === 0).slice(0, 1),
-                ...roster.filter((p) => p.team === 1).slice(0, 1),
-              ]
+            ? [...new Set(roster.map(p => p.team))].flatMap(team => roster.filter(p => p.team === team).slice(0, 1))
             : roster.slice(0, floor);
           for (const player of roster) {
             if (keep.length >= floor) break;
@@ -1617,7 +1654,7 @@ class Kit<State> {
         while (roster.some((player) => player.seat === seat)) seat += 1;
         const size = (team: TeamId): number =>
           roster.filter((player) => player.team === team).length;
-        const player = makePlayer(seat, teams ? (size(0) <= size(1) ? 0 : 1) : undefined);
+        const player = makePlayer(seat, teams ? (module.joinTeam?.(state) ?? (Array.from({ length: this.teamCount }, (_, team) => team as TeamId).sort((a, b) => size(a) - size(b))[0] ?? 0)) : undefined);
         // A returning seat number gets a fresh id, as a new phone would.
         const fresh = Object.freeze({ ...player, id: `${player.id}-s${String(t)}` });
         roster.push(fresh);
@@ -1631,7 +1668,7 @@ class Kit<State> {
         leader = roster[0]?.id ?? null;
       if (
         roster.length < floor ||
-        (teams && (!roster.some((p) => p.team === 0) || !roster.some((p) => p.team === 1)))
+        (teams && Array.from({ length: this.teamCount }, (_, team) => team).some(team => !roster.some(p => p.team === team)))
       ) {
         ledger.fail(
           'min-players',
@@ -1741,7 +1778,7 @@ class Kit<State> {
           ledger.ran('join-leave');
           const afterResults = module.results(current);
           const after = scoresOf(afterResults);
-          for (const problem of checkResults(afterResults, roster)) {
+          for (const problem of checkResults(afterResults, roster, this.teamCount)) {
             ledger.fail('join-leave', where, problem);
           }
           if (beforeResults.mode === 'coop' && beforeResults.score !== afterResults.score) {
@@ -1788,10 +1825,12 @@ class Kit<State> {
           repeat = { before: cloneState(current), inputs: cloneState(tick), first };
         }
         next = stepChecked(checkedModule, current, tick, STEP_MS);
-        if (frozen && module.tinyStateReason === undefined && through.length === 0 &&
-            tick.joined.length === 0 && tick.departed.length === 0 && objectsIn(current).size >= 8) {
+        // Reuse this step's graph walk for both the size and sharing checks.
+        const currentObjects = frozen && module.tinyStateReason === undefined && through.length === 0 &&
+          tick.joined.length === 0 && tick.departed.length === 0 ? objectsIn(current) : null;
+        if (currentObjects !== null && currentObjects.size >= 8) {
           ledger.ran('sharing');
-          unshared = sharesObject(next, objectsIn(current)) ? 0 : unshared + 1;
+          unshared = sharesObject(next, currentObjects) ? 0 : unshared + 1;
           if (unshared >= 30) ledger.fail('sharing', where,
             '30 consecutive non-trivial steps copied every object; share unchanged parts');
         } else {

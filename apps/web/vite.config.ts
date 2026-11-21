@@ -1,5 +1,7 @@
+import { rabakzBank } from '@kaki/content-rabakz/vite';
 import { defineConfig, loadEnv } from 'vite';
 import preact from '@preact/preset-vite';
+import { atlasAssets } from './atlas-assets';
 export default defineConfig(({ mode, command }) => {
   const env = loadEnv(mode, process.cwd(), 'KAKI_');
   const signalUrl = env.KAKI_SIGNAL_URL ?? process.env.KAKI_SIGNAL_URL ?? (command === 'serve' ? 'http://localhost:5151' : '');
@@ -10,7 +12,7 @@ export default defineConfig(({ mode, command }) => {
     } catch { throw new Error('KAKI_SIGNAL_URL must be an absolute HTTP(S) URL; omit it for same-origin production signalling.'); }
   }
   return {
-    plugins: [preact(), {
+    plugins: [preact(), rabakzBank(), atlasAssets(), {
       // REL-006: Vite hoists the entry into head. Load it only after the ES5 preflight.
       name: 'unsupported-entry-guard',
       transformIndexHtml: {
@@ -29,7 +31,7 @@ export default defineConfig(({ mode, command }) => {
         // Extend the existing budget scanner within C-09's app lane.
         for (const [file, output] of Object.entries(bundle)) {
           const source = output.type === 'chunk' ? output.code : String(output.source);
-          if (/["'`]demo["'`]|pickerDemo|pickerDemoChange|picker-demo-change|data-layout="[ac]"|data-art="placeholder"|repeating-linear-gradient\(135deg|picker-leader|picker-watcher|Cloud Noodle|Pebble Puff|demo-seat-|SignalRoom|PeerHub/.test(source)) this.error(`Demo fixture shipped: ${file}`);
+          if (/["'`]demo["'`]|pickerDemo|pickerDemoChange|picker-demo-change|data-art="placeholder"|repeating-linear-gradient\(135deg|picker-leader|picker-watcher|Cloud Noodle|Pebble Puff|demo-seat-|SignalRoom|PeerHub|Console test|ConsoleE2e|console-e2e.fixture/.test(source)) this.error(`Demo fixture shipped: ${file}`);
         }
       },
     }],

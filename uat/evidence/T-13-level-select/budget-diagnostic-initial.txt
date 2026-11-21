@@ -1,0 +1,22 @@
+DIAGNOSTIC ONLY: existing build JS plus corrected generated manifest; no second build.
+PERF-022 shell: 840889 bytes gzip / 1500000
+PERF-022 /privacy: 737894 bytes gzip / 1500000
+PERF-022 /credits: 737894 bytes gzip / 1500000
+PERF-022 /tv-help: 729319 bytes gzip / 1500000
+PERF-023 tabao-rush: 8087616 bytes gzip / 8000000 (largest round: tabao-rush)
+PERF-023 peek-poker: 4046685 bytes gzip / 8000000 (largest round: peek-poker)
+PERF-023 rabakz: 7541508 bytes gzip / 8000000 (largest round: rabakz)
+file:///Users/randy/projects/personal/web-apps/kaki-arcade-wt/T-13/tools/check_budgets.mjs:302
+    for (const [round, total] of Object.entries(size.rounds)) if (total.gzip > 8_000_000) throw new Error(`PERF-023 ${game} round ${round} transfer budget exceeded`);
+                                                                                                ^
+
+Error: PERF-023 tabao-rush round tabao-rush transfer budget exceeded
+    at enforceClassifiedBudgets (file:///Users/randy/projects/personal/web-apps/kaki-arcade-wt/T-13/tools/check_budgets.mjs:302:97)
+    at file:///Users/randy/projects/personal/web-apps/kaki-arcade-wt/T-13/[eval1]:16:3
+    at ModuleJob.run (node:internal/modules/esm/module_job:561:25)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async node:internal/modules/esm/loader:223:26
+    at async ModuleLoader.executeModuleJob (node:internal/modules/esm/loader:220:20)
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
+
+Node.js v24.21.0

@@ -13,6 +13,7 @@ import {
   parseChunk,
   picturesMissing,
   poolSize,
+  setupTable,
   selectQuestions,
   settingsFault,
   toPublicQuestion,
@@ -716,7 +717,7 @@ describe('toPublicQuestion', () => {
     }
   });
 
-  it('shows of a picture only its file, alt text and credit: the source address names the answer', () => {
+  it('shows only file and alt before reveal: attribution can name the answer', () => {
     const question: Question = {
       id: 'pic-0001',
       type: 'picture',
@@ -739,7 +740,6 @@ describe('toPublicQuestion', () => {
     expect(shown.picture).toEqual({
       file: 'statue-01.jpg',
       alt: 'A white statue spouting water beside a bay',
-      credit: 'Photo: A. Tan, Wikimedia Commons',
     });
     expect(JSON.stringify(shown.picture)).not.toMatch(/merlion/i);
     expect(JSON.stringify(shown)).not.toContain('sourceUrl');
@@ -815,4 +815,129 @@ describe('selectQuestions: fairness', () => {
     expect((drawn.small ?? 0) / total).toBeGreaterThan(0.08);
     expect((drawn.small ?? 0) / total).toBeLessThan(0.12);
   });
+});
+
+it('RZ-015 oldest recent beats Mixed difficulty quotas after fresh questions run out', () => {
+  const bank = makeBank({ categories: { food: { easy: 12, medium: 12, hard: 12 } } });
+  const all = bank.chunks.flatMap(chunk => chunk.questions);
+  const fresh = all.filter(q => q.difficulty === 'easy').slice(0, 9);
+  const oldest = all.find(q => q.difficulty === 'easy' && !fresh.includes(q));
+  if (!oldest) throw new Error('Missing oldest fixture');
+  const recent = [oldest, ...all.filter(q => q !== oldest && !fresh.includes(q))].map(q => q.id);
+  const selected = questionsOf(select(bank, { count: 10, difficulty: 'mixed' }, { recentlyUsed: recent }));
+  expect(ids(selected).sort()).toEqual([...fresh.map(q => q.id), oldest.id].sort());
+});
+
+it('RZ-010 setupTable aggregates regions and separates picture counts from plain counts', () => {
+  const bank = makeBank({ categories: { life: { easy: 8, medium: 4, hard: 2 } }, singaporeEvery: 2, pictureEvery: 2, pictureBytes: 123 });
+  const table = setupTable(bank.index);
+  const category = table.categories[0];
+  expect(category).toMatchObject({ id: 'life', title: 'life', region: 'general',
+    plain: { easy: 4, medium: 2, hard: 1 }, pictures: { easy: 4, medium: 2, hard: 1 }, largestPicture: 123 });
+  expect(category?.bytes).toBe(bank.index.categories[0]?.bytes);
+  expect(table.budgetBytes).toBeGreaterThan(0);
+  expect(setupTable(makeBank({ categories: { sg: { easy: 2 } }, singaporeEvery: 1 }).index).categories[0]?.region).toBe('singapore');
+});
+
+describe('RZ-002 picture quota', () => {
+  const bank = makeBank({ categories: { sights: { easy: 80, medium: 80, hard: 80 } }, pictureEvery: 8 });
+  for (const count of [10, 30, 50] as const) for (const difficulty of ['easy', 'mixed', 'hard'] as const) {
+    it(`${String(count)} ${difficulty} reserves and spreads pictures deterministically within budget`, () => {
+      const run = () => selectQuestions({ index: bank.index, chunks: bank.loaded, settings: settings({ count, difficulty }), random: seeded(42) });
+      const result = run();
+      expect(result).toEqual(run());
+      if (!result.ok) throw new Error(result.reason);
+      expect(result.questions.filter(q => q.picture).length).toBeGreaterThanOrEqual(2);
+      expect(result.questions[0]?.picture).toBeUndefined();
+      result.questions.forEach((q, i) => { if (q.picture) expect(result.questions[i - 1]?.picture).toBeUndefined(); });
+      expect(result.transferBytes).toBeLessThanOrEqual(2_000_000);
+    });
+  }
+});
+
+it('RZ-002 uses one available picture and permits a category or region with none', () => {
+  const one = makeBank({ categories: { sights: { easy: 12 } }, pictureEvery: 12, singaporeEvery: 12 });
+  const result = select(one, { difficulty: 'easy' });
+  if (!result.ok) throw new Error(result.reason);
+  expect(result.questions.filter(q => q.picture)).toHaveLength(1);
+  expect(result.questions[0]?.picture).toBeUndefined();
+  const plainRegion = select(one, { difficulty: 'easy', region: 'general' });
+  if (!plainRegion.ok) throw new Error(plainRegion.reason);
+  expect(plainRegion.pictures).toEqual([]);
+  const plainCategory = select(AMPLE, { categories: ['food'] });
+  if (!plainCategory.ok) throw new Error(plainCategory.reason);
+  expect(plainCategory.pictures).toEqual([]);
+});
+
+it('RZ-002 leaves a plain question between every picture even in a picture-heavy match', () => {
+  const bank = makeBank({ categories: { sights: { easy: 40 } }, pictureEvery: 2 });
+  const result = select(bank, { difficulty: 'easy' }, { recentlyUsed: bank.chunks.flatMap(c => c.questions).filter(q => !q.picture).map(q => q.id) });
+  if (!result.ok) throw new Error(result.reason);
+  expect(result.questions.filter(q => q.picture)).toHaveLength(5);
+  expect(result.questions[0]?.picture).toBeUndefined();
+  result.questions.forEach((q, i) => { if (q.picture) expect(result.questions[i - 1]?.picture).toBeUndefined(); });
+});
+
+it('RZ-015 reserves only the one fresh picture while fresh text remains', () => {
+  const bank = makeBank({ categories: { sights: { easy: 80 } }, pictureEvery: 8 });
+  const photos = bank.chunks.flatMap(c => c.questions).filter(q => q.picture);
+  const recentlyUsed = photos.slice(1).map(q => q.id);
+  const result = select(bank, { difficulty: 'easy' }, { recentlyUsed });
+  if (!result.ok) throw new Error(result.reason);
+  expect(result.questions.filter(q => q.picture).map(q => q.id)).toEqual([photos[0]?.id]);
+  expect(result.reusedRecent).toBe(0);
+});
+
+it('RZ-015 Hard + Music with one picture does not repeat it in the second match', () => {
+  const bank = makeBank({ categories: { music: { hard: 40 } }, pictureEvery: 40 });
+  const options = { difficulty: 'hard', categories: ['music'] } as const;
+  const first = select(bank, options);
+  if (!first.ok) throw new Error(first.reason);
+  expect(first.pictures).toHaveLength(1);
+  const second = select(bank, options, { seed: 2, recentlyUsed: first.questions.map(q => q.id) });
+  if (!second.ok) throw new Error(second.reason);
+  expect(second.pictures).toHaveLength(0);
+  expect(second.reusedRecent).toBe(0);
+});
+
+it('RZ-015 recent pictures remain available after the fresh pool runs out', () => {
+  const bank = makeBank({ categories: { music: { hard: 12 } }, pictureEvery: 12 });
+  const first = select(bank, { difficulty: 'hard' });
+  if (!first.ok) throw new Error(first.reason);
+  const second = select(bank, { difficulty: 'hard' }, { recentlyUsed: first.questions.map(q => q.id) });
+  if (!second.ok) throw new Error(second.reason);
+  expect(second.pictures).toHaveLength(1);
+  expect(second.reusedRecent).toBe(8);
+});
+
+it('RZ-002 seeded picture bands cover every allowed slot over 1,000 seeds', () => {
+  const bank = makeBank({ categories: { sights: { easy: 200 } }, pictureEvery: 100 });
+  for (const count of [10, 30, 50] as const) {
+    const slots = new Set<number>();
+    for (let seed = 0; seed < 1_000; seed++) {
+      const result = select(bank, { count, difficulty: 'easy' }, { seed });
+      if (!result.ok) throw new Error(result.reason);
+      expect(result).toEqual(select(bank, { count, difficulty: 'easy' }, { seed }));
+      expect(result.pictures).toHaveLength(2);
+      expect(result.questions[0]?.picture).toBeUndefined();
+      result.questions.forEach((q, i) => {
+        if (!q.picture) return;
+        slots.add(i);
+        expect(result.questions[i - 1]?.picture).toBeUndefined();
+      });
+    }
+    expect([...slots].sort((a, b) => a - b)).toEqual(Array.from({ length: count - 1 }, (_, i) => i + 1));
+  }
+});
+
+it('RZ-002 picture-heavy seeded bands always leave a text question between photos over 1,000 seeds', () => {
+  const bank = makeBank({ categories: { sights: { easy: 200 } }, pictureEvery: 2 });
+  for (let seed = 0; seed < 1_000; seed++) {
+    const result = select(bank, { difficulty: 'easy' }, { seed });
+    if (!result.ok) throw new Error(result.reason);
+    expect(result.questions[0]?.picture).toBeUndefined();
+    result.questions.forEach((q, i) => {
+      if (q.picture) expect(result.questions[i - 1]?.picture).toBeUndefined();
+    });
+  }
 });

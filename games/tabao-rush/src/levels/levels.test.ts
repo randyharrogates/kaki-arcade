@@ -8,7 +8,7 @@ import { readSources, scanSources } from '@kaki/platform/kit';
 import { LEVELS, FIRST_KITCHEN, FULL_KITCHEN } from './catalogue';
 import { validateLevel, validateLevels } from './validator';
 import { compileLevel, loadLevel } from './loader';
-import { tabaoRush } from '../rules/game';
+import { tabaoRush } from '../rules/playing.fixture';
 import { prepareStations } from '../rules/stations';
 import { items } from '../rules/state';
 import type { LevelDefinition } from './format';
@@ -102,7 +102,7 @@ it('TR-006 two kitchens assign cooks before order scaling', () => {
 it.each(LEVELS.flatMap(level => [1, 8].map(count => ({ level, count }))))('TR-050 TR-057 $level.id short round at $count cooks: serve, return, expiry and reload', ({ level, count }) => {
   const start = performance.now();
   const loaded = loadLevel(level, 9, players.slice(0, count)).state;
-  const recipe = RECIPES.find(r => r.id === 'kopi-teh');
+  const recipe = RECIPES.find(r => r.id === 'chicken-rice');
   if (!loaded || !recipe) throw new Error('Missing fixture');
   const serving = Object.values(loaded.stations ?? {}).find(s => s.type === 'serving');
   const returns = Object.values(loaded.stations ?? {}).find(s => s.type === 'return-counter');
@@ -114,8 +114,9 @@ it.each(LEVELS.flatMap(level => [1, 8].map(count => ({ level, count }))))('TR-05
   let next = tabaoRush.step(state, createTick({ frames: new Map([['p0', { held: mask, pressed: mask, released: 0, axes: [0, 0, 0, 0], age: 0, seq: 0 }]]) }), STEP_MS);
   expect(next.serviceEvents?.some(e => e.type === 'served')).toBe(true);
   expect(next.kitchens?.[0]?.score).toBeGreaterThan(0);
-  // Guarantee a 40-second order is open immediately after service.
+  // Give the open chicken-rice order 40 seconds remaining so it expires in this short round.
   next = withOrder(next, recipe.id);
+  next = { ...next, kitchens: (next.kitchens ?? []).map(k => ({ ...k, orders: k.orders.map(o => ({ ...o, remaining: 2400 })) })) };
   let replay = JSON.parse(JSON.stringify(next)) as typeof next;
   const tick = createTick();
   for (let i = 1; i < 3000; i++) {
@@ -139,8 +140,8 @@ it('TR-050 invalid legacy kitchen remains inspectable without returns', () => {
 });
 it('TR-050 validates all later twist reference shapes without implementing behaviour', () => {
   for (const twist of [
-    { kind: 'split-kitchen', kitchens: ['coop'] }, { kind: 'moving-trolley', path: [31, 32] },
-    ...['rain-slick', 'shared-pantry', 'trade-across', 'gold-order', 'sabo'].map(kind => ({ kind, tiles: [31, 32] })),
+    { kind: 'split-kitchen', kitchens: ['coop'] },
+    ...['rain-slick'].map(kind => ({ kind, tiles: [31, 32] })),
   ]) {
     expect(validateLevel({ ...FULL_KITCHEN, twists: [twist] }).join()).toContain('has no implemented behaviour');
     const invalid = { ...twist, kitchens: ['absent'], tiles: [-1], path: [-1] };
@@ -176,4 +177,8 @@ it('TR-051 loader refuses zero, too many or duplicate cooks', () => {
     expect(result.state).toBeUndefined();
     expect(result.problems.join()).toContain('1 to 8 cooks');
   }
+});
+
+it.each(['shared-pantry', 'trade-across', 'gold-order', 'sabo'])('TR-058 %s rejects invalid references', kind => {
+  expect(validateLevel({ ...FULL_KITCHEN, twists: [{ kind, ingredient: 'chicken', tiles: [-1] }] }).join()).toContain('needs valid station, kitchen or tile references');
 });

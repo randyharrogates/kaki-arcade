@@ -1,0 +1,26 @@
+
+ RUN  v4.1.12 /Users/randy/projects/personal/web-apps/kaki-arcade-wt/C-37
+
+ ❯ apps/web/src/phone-input.test.ts (7 tests | 1 failed) 76ms
+   × TR-020 real phone stick moves a cook after picker and remains held between changes 52ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  apps/web/src/phone-input.test.ts > TR-020 real phone stick moves a cook after picker and remains held between changes
+AssertionError: expected 1.5 to be greater than 1.5
+ ❯ apps/web/src/phone-input.test.ts:47:40
+     45|   phone.controllerInput({ revision: layout.revision, control: 'move', …
+     46|   t.session.advance(STEP_MS);
+     47|   expect(t.session.state?.cooks[0]?.x).toBeGreaterThan(before);
+       |                                        ^
+     48|   const first = t.session.state?.cooks[0]?.x ?? 0;
+     49|   // Stay clear of the second cook: collision separation can move an i…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 4 passed (5)
+      Tests  1 failed | 37 passed (38)
+   Start at  15:35:58
+   Duration  1.63s (transform 1.54s, setup 0ms, import 2.12s, tests 175ms, environment 0ms)
+

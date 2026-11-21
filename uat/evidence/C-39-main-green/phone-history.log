@@ -1,0 +1,19 @@
+commit 9c9036a0b2e05737e8ab62befccfda7daed25454
+Author: Randy <randyharrogates@gmail.com>
+Date:   Sat Nov 21 13:44:16 2026 +0800
+
+    fix(web): menu controller on every phone, dimmed token, review 2 fixes (PLAT-023, PLAT-020; D-348, D-352)
+
+diff --git a/apps/web/src/host.ts b/apps/web/src/host.ts
+index 8450023a..6bf105dc 100644
+--- a/apps/web/src/host.ts
++++ b/apps/web/src/host.ts
+@@ -236,7 +236,7 @@ export function createHost(deps: HostDependencies, changed: (input: Omit<LobbyIn
+     const base = pickerView(picker, roomAdapter.room, gameMetas);
+     const message = pairing === 'closed-room' && roomAdapter.room.phase === 'lobby' ? { ...base, reason: CLOSED_ROOM_REASON } : base;
+     for (const player of roomAdapter.room.players) if (player.disconnectedAt === null) {
+-      if (!isLocalSeat(player)) peers.get(player.connectionId)?.sendHost({ v: 1, t: 'view', rev: 0, view: { kind: 'room-players', players: roomAdapter.room.players.filter(p => !isLocalSeat(p)).map(p => ({ seat: p.seat, name: p.name, connected: p.disconnectedAt === null })) } });
++      if (!isLocalSeat(player)) peers.get(player.connectionId)?.sendHost({ v: 1, t: 'view', rev: 0, view: { kind: 'room-players', leaderName: roomAdapter.room.players.find(p => p.seat === roomAdapter?.room.leader)?.name ?? null, players: roomAdapter.room.players.filter(p => !isLocalSeat(p)).map(p => ({ seat: p.seat, name: p.name, connected: p.disconnectedAt === null })) } });
+       peers.get(player.connectionId)?.sendHost(message);
+       if (settingsOpen && latestSettings && roomAdapter.room.phase === 'lobby' && picker.screen === 'lobby') peers.get(player.connectionId)?.sendHost({ v: 1, t: 'view', rev: 0, view: { ...latestSettings } });
+     }

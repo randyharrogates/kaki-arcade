@@ -1,0 +1,2649 @@
+{
+  "ticks": 12600,
+  "waits": [
+    {
+      "start": 8863,
+      "cook": "wok-bot-5",
+      "item": 27,
+      "ingredient": "kopi",
+      "startJobs": {
+        "11": {
+          "order": 18,
+          "dish": "chicken-rice",
+          "portion": 7
+        }
+      },
+      "stations": [
+        {
+          "tile": 11,
+          "type": "plating",
+          "content": {
+            "id": 7,
+            "kind": "dish",
+            "container": "plate",
+            "contents": [
+              {
+                "id": 26,
+                "kind": "chopped",
+                "ingredient": "chicken",
+                "processes": [
+                  "chop"
+                ]
+              }
+            ],
+            "processes": [],
+            "place": {
+              "kind": "counter",
+              "tile": 11
+            }
+          },
+          "progress": 0,
+          "total": 0
+        }
+      ],
+      "end": 10913
+    },
+    {
+      "start": 6127,
+      "cook": "wok-bot-3",
+      "item": 21,
+      "ingredient": "kopi",
+      "startJobs": {
+        "11": {
+          "order": 10,
+          "dish": "chicken-rice",
+          "portion": 6
+        }
+      },
+      "stations": [
+        {
+          "tile": 5,
+          "type": "chop",
+          "content": {
+            "id": 22,
+            "kind": "raw",
+            "processes": [],
+            "ingredient": "cucumber",
+            "place": {
+              "kind": "counter",
+              "tile": 5
+            }
+          },
+          "progress": 6,
+          "total": 180
+        },
+        {
+          "tile": 11,
+          "type": "plating",
+          "content": {
+            "id": 6,
+            "kind": "dish",
+            "container": "plate",
+            "contents": [
+              {
+                "id": 20,
+                "kind": "chopped",
+                "ingredient": "chicken",
+                "processes": [
+                  "chop"
+                ]
+              },
+              {
+                "id": 19,
+                "kind": "cooked",
+                "ingredient": "rice",
+                "processes": [
+                  "rice"
+                ]
+              }
+            ],
+            "processes": [],
+            "place": {
+              "kind": "counter",
+              "tile": 11
+            }
+          },
+          "progress": 0,
+          "total": 0
+        }
+      ],
+      "end": 6856
+    },
+    {
+      "start": 610,
+      "cook": "wok-bot-5",
+      "item": 12,
+      "ingredient": "kopi",
+      "startJobs": {
+        "11": {
+          "order": 0,
+          "dish": "chicken-rice",
+          "portion": 4
+        }
+      },
+      "stations": [
+        {
+          "tile": 11,
+          "type": "plating",
+          "content": {
+            "id": 4,
+            "kind": "dish",
+            "container": "plate",
+            "contents": [
+              {
+                "id": 11,
+                "kind": "chopped",
+                "ingredient": "chicken",
+                "processes": [
+                  "chop"
+                ]
+              },
+              {
+                "id": 10,
+                "kind": "cooked",
+                "ingredient": "rice",
+                "processes": [
+                  "rice"
+                ]
+              }
+            ],
+            "processes": [],
+            "place": {
+              "kind": "counter",
+              "tile": 11
+            }
+          },
+          "progress": 0,
+          "total": 0
+        }
+      ],
+      "end": 1197
+    },
+    {
+      "start": 4341,
+      "cook": "wok-bot-5",
+      "item": 17,
+      "ingredient": "kopi",
+      "startJobs": {
+        "11": {
+          "order": 8,
+          "dish": "kopi-teh"
+        }
+      },
+      "stations": [],
+      "end": 4806
+    },
+    {
+      "start": 2549,
+      "cook": "wok-bot-2",
+      "item": 15,
+      "ingredient": "kopi",
+      "startJobs": {
+        "11": {
+          "order": 5,
+          "dish": "kopi-teh"
+        }
+      },
+      "stations": [],
+      "end": 2583
+    },
+    {
+      "start": 12258,
+      "cook": "wok-bot-7",
+      "item": 30,
+      "ingredient": "kopi",
+      "startJobs": {
+        "11": {
+          "order": 27,
+          "dish": "kopi-teh"
+        }
+      },
+      "stations": [],
+      "end": 12283
+    },
+    {
+      "start": 283,
+      "cook": "wok-bot-3",
+      "item": 11,
+      "ingredient": "chicken",
+      "startJobs": {
+        "11": {
+          "order": 0,
+          "dish": "chicken-rice"
+        }
+      },
+      "stations": [
+        {
+          "tile": 9,
+          "type": "rice",
+          "content": {
+            "id": 10,
+            "kind": "raw",
+            "processes": [],
+            "ingredient": "rice",
+            "place": {
+              "kind": "counter",
+              "tile": 9
+            }
+          },
+          "progress": 82,
+          "total": 300
+        }
+      ],
+      "end": 303
+    },
+    {
+      "start": 8736,
+      "cook": "wok-bot-8",
+      "item": 26,
+      "ingredient": "chicken",
+      "startJobs": {
+        "11": {
+          "order": 18,
+          "dish": "chicken-rice",
+          "portion": 7
+        }
+      },
+      "stations": [
+        {
+          "tile": 10,
+          "type": "drinks",
+          "content": {
+            "id": 27,
+            "kind": "raw",
+            "processes": [],
+            "ingredient": "kopi",
+            "place": {
+              "kind": "counter",
+              "tile": 10
+            }
+          },
+          "progress": 55,
+          "total": 180
+        },
+        {
+          "tile": 11,
+          "type": "plating",
+          "content": {
+            "id": 7,
+            "kind": "plate",
+            "container": "plate",
+            "contents": [],
+            "processes": [],
+            "place": {
+              "kind": "counter",
+              "tile": 11
+            }
+          },
+          "progress": 0,
+          "total": 0
+        }
+      ],
+      "end": 8747
+    },
+    {
+      "start": 912,
+      "cook": "wok-bot-3",
+      "item": 13,
+      "ingredient": "cucumber",
+      "startJobs": {
+        "11": {
+          "order": 0,
+          "dish": "chicken-rice",
+          "portion": 4
+        }
+      },
+      "stations": [
+        {
+          "tile": 11,
+          "type": "plating",
+          "content": {
+            "id": 4,
+            "kind": "dish",
+            "container": "plate",
+            "contents": [
+              {
+                "id": 11,
+                "kind": "chopped",
+                "ingredient": "chicken",
+                "processes": [
+                  "chop"
+                ]
+              },
+              {
+                "id": 10,
+                "kind": "cooked",
+                "ingredient": "rice",
+                "processes": [
+                  "rice"
+                ]
+              }
+            ],
+            "processes": [],
+            "place": {
+              "kind": "counter",
+              "tile": 11
+            }
+          },
+          "progress": 0,
+          "total": 0
+        }
+      ],
+      "end": 912
+    },
+    {
+      "start": 5468,
+      "cook": "wok-bot-4",
+      "item": 20,
+      "ingredient": "chicken",
+      "startJobs": {
+        "11": {
+          "order": 10,
+          "dish": "chicken-rice",
+          "portion": 6
+        }
+      },
+      "stations": [
+        {
+          "tile": 9,
+          "type": "rice",
+          "content": {
+            "id": 19,
+            "kind": "raw",
+            "processes": [],
+            "ingredient": "rice",
+            "place": {
+              "kind": "counter",
+              "tile": 9
+            }
+          },
+          "progress": 235,
+          "total": 300
+        },
+        {
+          "tile": 11,
+          "type": "plating",
+          "content": {
+            "id": 6,
+            "kind": "plate",
+            "container": "plate",
+            "contents": [],
+            "processes": [],
+            "place": {
+              "kind": "counter",
+              "tile": 11
+            }
+          },
+          "progress": 0,
+          "total": 0
+        }
+      ],
+      "end": 5468
+    },
+    {
+      "start": 6303,
+      "cook": "wok-bot-8",
+      "item": 22,
+      "ingredient": "cucumber",
+      "startJobs": {
+        "11": {
+          "order": 10,
+          "dish": "chicken-rice",
+          "portion": 6
+        }
+      },
+      "stations": [
+        {
+          "tile": 11,
+          "type": "plating",
+          "content": {
+            "id": 6,
+            "kind": "dish",
+            "container": "plate",
+            "contents": [
+              {
+                "id": 20,
+                "kind": "chopped",
+                "ingredient": "chicken",
+                "processes": [
+                  "chop"
+                ]
+              },
+              {
+                "id": 19,
+                "kind": "cooked",
+                "ingredient": "rice",
+                "processes": [
+                  "rice"
+                ]
+              }
+            ],
+            "processes": [],
+            "place": {
+              "kind": "counter",
+              "tile": 11
+            }
+          },
+          "progress": 0,
+          "total": 0
+        }
+      ],
+      "end": 6303
+    },
+    {
+      "start": 8702,
+      "cook": "wok-bot-4",
+      "item": 26,
+      "ingredient": "chicken",
+      "startJobs": {
+        "11": {
+          "order": 18,
+          "dish": "chicken-rice",
+          "portion": 7
+        }
+      },
+      "stations": [
+        {
+          "tile": 10,
+          "type": "drinks",
+          "content": {
+            "id": 27,
+            "kind": "raw",
+            "processes": [],
+            "ingredient": "kopi",
+            "place": {
+              "kind": "counter",
+              "tile": 10
+            }
+          },
+          "progress": 21,
+          "total": 180
+        },
+        {
+          "tile": 11,
+          "type": "plating",
+          "content": {
+            "id": 7,
+            "kind": "plate",
+            "container": "plate",
+            "contents": [],
+            "processes": [],
+            "place": {
+              "kind": "counter",
+              "tile": 11
+            }
+          },
+          "progress": 0,
+          "total": 0
+        }
+      ],
+      "end": 8702
+    },
+    {
+      "start": 10328,
+      "cook": "wok-bot-7",
+      "item": 29,
+      "ingredient": "cucumber",
+      "startJobs": {
+        "11": {
+          "order": 18,
+          "dish": "chicken-rice",
+          "portion": 7
+        }
+      },
+      "stations": [
+        {
+          "tile": 9,
+          "type": "rice",
+          "content": {
+            "id": 28,
+            "kind": "raw",
+            "processes": [],
+            "ingredient": "rice",
+            "place": {
+              "kind": "counter",
+              "tile": 9
+            }
+          },
+          "progress": 228,
+          "total": 300
+        },
+        {
+          "tile": 11,
+          "type": "plating",
+          "content": {
+            "id": 7,
+            "kind": "dish",
+            "container": "plate",
+            "contents": [
+              {
+                "id": 26,
+                "kind": "chopped",
+                "ingredient": "chicken",
+                "processes": [
+                  "chop"
+                ]
+              }
+            ],
+            "processes": [],
+            "place": {
+              "kind": "counter",
+              "tile": 11
+            }
+          },
+          "progress": 0,
+          "total": 0
+        }
+      ],
+      "end": 10328
+    }
+  ],
+  "services": [
+    {
+      "cook": "wok-bot-3",
+      "seat": 3,
+      "step": 1073,
+      "counter": 12,
+      "type": "served",
+      "dish": "chicken-rice"
+    },
+    {
+      "cook": "wok-bot-5",
+      "seat": 5,
+      "step": 1304,
+      "counter": 12,
+      "type": "served",
+      "dish": "kopi-teh",
+      "drink": "kopi"
+    },
+    {
+      "cook": "wok-bot-7",
+      "seat": 7,
+      "step": 1976,
+      "counter": 12,
+      "type": "served",
+      "dish": "kopi-teh",
+      "drink": "kopi"
+    },
+    {
+      "cook": "wok-bot-2",
+      "seat": 2,
+      "step": 2629,
+      "counter": 12,
+      "type": "served",
+      "dish": "kopi-teh",
+      "drink": "kopi"
+    },
+    {
+      "cook": "wok-bot-7",
+      "seat": 7,
+      "step": 3151,
+      "counter": 12,
+      "type": "served",
+      "dish": "kopi-teh",
+      "drink": "kopi"
+    },
+    {
+      "cook": "wok-bot-7",
+      "seat": 7,
+      "step": 3722,
+      "counter": 12,
+      "type": "served",
+      "dish": "kopi-teh",
+      "drink": "kopi"
+    },
+    {
+      "cook": "wok-bot-5",
+      "seat": 5,
+      "step": 4890,
+      "counter": 12,
+      "type": "served",
+      "dish": "kopi-teh",
+      "drink": "kopi"
+    },
+    {
+      "cook": "wok-bot-5",
+      "seat": 5,
+      "step": 6412,
+      "counter": 12,
+      "type": "served",
+      "dish": "chicken-rice"
+    },
+    {
+      "cook": "wok-bot-3",
+      "seat": 3,
+      "step": 6990,
+      "counter": 12,
+      "type": "served",
+      "dish": "kopi-teh",
+      "drink": "kopi"
+    },
+    {
+      "cook": "wok-bot-4",
+      "seat": 4,
+      "step": 7572,
+      "counter": 12,
+      "type": "served",
+      "dish": "kopi-teh",
+      "drink": "kopi"
+    },
+    {
+      "cook": "wok-bot-6",
+      "seat": 6,
+      "step": 8234,
+      "counter": 12,
+      "type": "served",
+      "dish": "kopi-teh",
+      "drink": "kopi"
+    },
+    {
+      "cook": "wok-bot-2",
+      "seat": 2,
+      "step": 10507,
+      "counter": 12,
+      "type": "served",
+      "dish": "chicken-rice"
+    },
+    {
+      "cook": "wok-bot-5",
+      "seat": 5,
+      "step": 11017,
+      "counter": 12,
+      "type": "served",
+      "dish": "kopi-teh",
+      "drink": "kopi"
+    },
+    {
+      "cook": "wok-bot-4",
+      "seat": 4,
+      "step": 11580,
+      "counter": 12,
+      "type": "served",
+      "dish": "kopi-teh",
+      "drink": "kopi"
+    },
+    {
+      "cook": "wok-bot-7",
+      "seat": 7,
+      "step": 12329,
+      "counter": 12,
+      "type": "served",
+      "dish": "kopi-teh",
+      "drink": "kopi"
+    }
+  ],
+  "counterChanges": [
+    {
+      "tick": 300,
+      "counter": {
+        "tile": 11,
+        "type": "plating",
+        "content": {
+          "id": 4,
+          "kind": "plate",
+          "container": "plate",
+          "contents": [],
+          "processes": [],
+          "place": {
+            "kind": "counter",
+            "tile": 11
+          }
+        },
+        "progress": 0,
+        "total": 0
+      },
+      "carriedContainers": []
+    },
+    {
+      "tick": 427,
+      "counter": {
+        "tile": 11,
+        "type": "plating",
+        "content": {
+          "id": 4,
+          "kind": "dish",
+          "container": "plate",
+          "contents": [
+            {
+              "id": 11,
+              "kind": "chopped",
+              "ingredient": "chicken",
+              "processes": [
+                "chop"
+              ]
+            }
+          ],
+          "processes": [],
+          "place": {
+            "kind": "counter",
+            "tile": 11
+          }
+        },
+        "progress": 0,
+        "total": 0
+      },
+      "carriedContainers": []
+    },
+    {
+      "tick": 591,
+      "counter": {
+        "tile": 11,
+        "type": "plating",
+        "content": {
+          "id": 4,
+          "kind": "dish",
+          "container": "plate",
+          "contents": [
+            {
+              "id": 11,
+              "kind": "chopped",
+              "ingredient": "chicken",
+              "processes": [
+                "chop"
+              ]
+            },
+            {
+              "id": 10,
+              "kind": "cooked",
+              "ingredient": "rice",
+              "processes": [
+                "rice"
+              ]
+            }
+          ],
+          "processes": [],
+          "place": {
+            "kind": "counter",
+            "tile": 11
+          }
+        },
+        "progress": 0,
+        "total": 0
+      },
+      "carriedContainers": []
+    },
+    {
+      "tick": 1050,
+      "counter": {
+        "tile": 11,
+        "type": "plating",
+        "content": {
+          "id": 4,
+          "kind": "dish",
+          "container": "plate",
+          "contents": [
+            {
+              "id": 11,
+              "kind": "chopped",
+              "ingredient": "chicken",
+              "processes": [
+                "chop"
+              ]
+            },
+            {
+              "id": 10,
+              "kind": "cooked",
+              "ingredient": "rice",
+              "processes": [
+                "rice"
+              ]
+            },
+            {
+              "id": 13,
+              "kind": "chopped",
+              "ingredient": "cucumber",
+              "processes": [
+                "chop"
+              ]
+            }
+          ],
+          "processes": [],
+          "place": {
+            "kind": "counter",
+            "tile": 11
+          }
+        },
+        "progress": 0,
+        "total": 0
+      },
+      "carriedContainers": [
+        {
+          "cook": "wok-bot-7",
+          "held": {
+            "id": 9,
+            "kind": "plate",
+            "container": "cup",
+            "contents": [],
+            "processes": [],
+            "place": {
+              "kind": "held",
+              "cook": "wok-bot-7"
+            }
+          },
+          "x": 5.499999996565702,
+          "y": 4.498811610005822
+        }
+      ]
+    },
+    {
+      "tick": 1052,
+      "counter": null,
+      "carriedContainers": [
+        {
+          "cook": "wok-bot-3",
+          "held": {
+            "id": 4,
+            "kind": "dish",
+            "container": "plate",
+            "contents": [
+              {
+                "id": 11,
+                "kind": "chopped",
+                "ingredient": "chicken",
+                "processes": [
+                  "chop"
+                ]
+              },
+              {
+                "id": 10,
+                "kind": "cooked",
+                "ingredient": "rice",
+                "processes": [
+                  "rice"
+                ]
+              },
+              {
+                "id": 13,
+                "kind": "chopped",
+                "ingredient": "cucumber",
+                "processes": [
+                  "chop"
+                ]
+              }
+            ],
+            "processes": [],
+            "place": {
+              "kind": "held",
+              "cook": "wok-bot-3"
+            }
+          },
+          "x": 11.5,
+          "y": 1.49
+        }
+      ]
+    },
+    {
+      "tick": 1197,
+      "counter": {
+        "tile": 11,
+        "type": "plating",
+        "content": {
+          "id": 8,
+          "kind": "plate",
+          "container": "cup",
+          "contents": [],
+          "processes": [],
+          "place": {
+            "kind": "counter",
+            "tile": 11
+          }
+        },
+        "progress": 0,
+        "total": 0
+      },
+      "carriedContainers": []
+    },
+    {
+      "tick": 1274,
+      "counter": {
+        "tile": 11,
+        "type": "plating",
+        "content": {
+          "id": 8,
+          "kind": "dish",
+          "container": "cup",
+          "contents": [
+            {
+              "id": 12,
+              "kind": "cooked",
+              "ingredient": "kopi",
+              "processes": [
+                "drinks"
+              ]
+            }
+          ],
+          "processes": [],
+          "place": {
+            "kind": "counter",
+            "tile": 11
+          }
+        },
+        "progress": 0,
+        "total": 0
+      },
+      "carriedContainers": []
+    },
+    {
+      "tick": 1276,
+      "counter": null,
+      "carriedContainers": [
+        {
+          "cook": "wok-bot-5",
+          "held": {
+            "id": 8,
+            "kind": "dish",
+            "container": "cup",
+            "contents": [
+              {
+                "id": 12,
+                "kind": "cooked",
+                "ingredient": "kopi",
+                "processes": [
+                  "drinks"
+                ]
+              }
+            ],
+            "processes": [],
+            "place": {
+              "kind": "held",
+              "cook": "wok-bot-5"
+            }
+          },
+          "x": 11.498764975631133,
+          "y": 1.4899998458886916
+        }
+      ]
+    },
+    {
+      "tick": 1645,
+      "counter": {
+        "tile": 11,
+        "type": "plating",
+        "content": {
+          "id": 9,
+          "kind": "plate",
+          "container": "cup",
+          "contents": [],
+          "processes": [],
+          "place": {
+            "kind": "counter",
+            "tile": 11
+          }
+        },
+        "progress": 0,
+        "total": 0
+      },
+      "carriedContainers": []
+    },
+    {
+      "tick": 1953,
+      "counter": {
+        "tile": 11,
+        "type": "plating",
+        "content": {
+          "id": 9,
+          "kind": "dish",
+          "container": "cup",
+          "contents": [
+            {
+              "id": 14,
+              "kind": "cooked",
+              "ingredient": "kopi",
+              "processes": [
+                "drinks"
+              ]
+            }
+          ],
+          "processes": [],
+          "place": {
+            "kind": "counter",
+            "tile": 11
+          }
+        },
+        "progress": 0,
+        "total": 0
+      },
+      "carriedContainers": [
+        {
+          "cook": "wok-bot-3",
+          "held": {
+            "id": 8,
+            "kind": "dirty-plate",
+            "container": "cup",
+            "contents": [],
+            "processes": [],
+            "place": {
+              "kind": "held",
+              "cook": "wok-bot-3"
+            }
+          },
+          "x": 13.5,
+          "y": 3.9399999999999937
+        }
+      ]
+    },
+    {
+      "tick": 1955,
+      "counter": null,
+      "carriedContainers": [
+        {
+          "cook": "wok-bot-3",
+          "held": {
+            "id": 8,
+            "kind": "dirty-plate",
+            "container": "cup",
+            "contents": [],
+            "processes": [],
+            "place": {
+              "kind": "held",
+              "cook": "wok-bot-3"
+            }
+          },
+          "x": 13.5,
+          "y": 4.039999999999994
+        },
+        {
+          "cook": "wok-bot-7",
+          "held": {
+            "id": 9,
+            "kind": "dish",
+            "container": "cup",
+            "contents": [
+              {
+                "id": 14,
+                "kind": "cooked",
+                "ingredient": "kopi",
+                "processes": [
+                  "drinks"
+                ]
+              }
+            ],
+            "processes": [],
+            "place": {
+              "kind": "held",
+              "cook": "wok-bot-7"
+            }
+          },
+          "x": 11.5,
+          "y": 1.49
+        }
+      ]
+    },
+    {
+      "tick": 2583,
+      "counter": {
+        "tile": 11,
+        "type": "plating",
+        "content": {
+          "id": 8,
+          "kind": "plate",
+          "container": "cup",
+          "contents": [],
+          "processes": [],
+          "place": {
+            "kind": "counter",
+            "tile": 11
+          }
+        },
+        "progress": 0,
+        "total": 0
+      },
+      "carriedContainers": []
+    },
+    {
+      "tick": 2606,
+      "counter": {
+        "tile": 11,
+        "type": "plating",
+        "content": {
+          "id": 8,
+          "kind": "dish",
+          "container": "cup",
+          "contents": [
+            {
+              "id": 15,
+              "kind": "cooked",
+              "ingredient": "kopi",
+              "processes": [
+                "drinks"
+              ]
+            }
+          ],
+          "processes": [],
+          "place": {
+            "kind": "counter",
+            "tile": 11
+          }
+        },
+        "progress": 0,
+        "total": 0
+      },
+      "carriedContainers": []
+    },
+    {
+      "tick": 2608,
+      "counter": null,
+      "carriedContainers": [
+        {
+          "cook": "wok-bot-2",
+          "held": {
+            "id": 8,
+            "kind": "dish",
+            "container": "cup",
+            "contents": [
+              {
+                "id": 15,
+                "kind": "cooked",
+                "ingredient": "kopi",
+                "processes": [
+                  "drinks"
+                ]
+              }
+            ],
+            "processes": [],
+            "place": {
+              "kind": "held",
+              "cook": "wok-bot-2"
+            }
+          },
+          "x": 11.5,
+          "y": 1.49
+        }
+      ]
+    },
+    {
+      "tick": 3012,
+      "counter": {
+        "tile": 11,
+        "type": "plating",
+        "content": {
+          "id": 9,
+          "kind": "plate",
+          "container": "cup",
+          "contents": [],
+          "processes": [],
+          "place": {
+            "kind": "counter",
+            "tile": 11
+          }
+        },
+        "progress": 0,
+        "total": 0
+      },
+      "carriedContainers": [
+        {
+          "cook": "wok-bot-4",
+          "held": {
+            "id": 8,
+            "kind": "dirty-plate",
+            "container": "cup",
+            "contents": [],
+            "processes": [],
+            "place": {
+              "kind": "held",
+              "cook": "wok-bot-4"
+            }
+          },
+          "x": 13.499997177552098,
+          "y": 3.48964646411466
+        }
+      ]
+    },
+    {
+      "tick": 3128,
+      "counter": {
+        "tile": 11,
+        "type": "plating",
+        "content": {
+          "id": 9,
+          "kind": "dish",
+          "container": "cup",
+          "contents": [
+            {
+              "id": 16,
+              "kind": "cooked",
+              "ingredient": "kopi",
+              "processes": [
+                "drinks"
+              ]
+            }
+          ],
+          "processes": [],
+          "place": {
+            "kind": "counter",
+            "tile": 11
+          }
+        },
+        "progress": 0,
+        "total": 0
+      },
+      "carriedContainers": [
+        {
+          "cook": "wok-bot-4",
+          "held": {
+            "id": 8,
+            "kind": "dirty-plate",
+            "container": "cup",
+            "contents": [],
+            "processes": [],
+            "place": {
+              "kind": "held",
+              "cook": "wok-bot-4"
+            }
+          },
+          "x": 6.700056377946135,
+          "y": 4.499999999970442
+        }
+      ]
+    },
+    {
+      "tick": 3130,
+      "counter": null,
+      "carriedContainers": [
+        {
+          "cook": "wok-bot-4",
+          "held": {
+            "id": 8,
+            "kind": "dirty-plate",
+            "container": "cup",
+            "contents": [],
+            "processes": [],
+            "place": {
+              "kind": "held",
+              "cook": "wok-bot-4"
+            }
+          },
+          "x": 6.600056377946135,
+          "y": 4.499999999985217
+        },
+        {
+          "cook": "wok-bot-7",
+          "held": {
+            "id": 9,
+            "kind": "dish",
+            "container": "cup",
+            "contents": [
+              {
+                "id": 16,
+                "kind": "cooked",
+                "ingredient": "kopi",
+                "processes": [
+                  "drinks"
+                ]
+              }
+            ],
+            "processes": [],
+            "place": {
+              "kind": "held",
+              "cook": "wok-bot-7"
+            }
+          },
+          "x": 11.499950503712178,
+          "y": 1.4899995050371218
+        }
+      ]
+    },
+    {
+      "tick": 3651,
+      "counter": {
+        "tile": 11,
+        "type": "plating",
+        "content": {
+          "id": 8,
+          "kind": "plate",
+          "container": "cup",
+          "contents": [],
+          "processes": [],
+          "place": {
+            "kind": "counter",
+            "tile": 11
+          }
+        },
+        "progress": 0,
+        "total": 0
+      },
+      "carriedContainers": [
+        {
+          "cook": "wok-bot-2",
+          "held": {
+            "id": 9,
+            "kind": "dirty-plate",
+            "container": "cup",
+            "contents": [],
+            "processes": [],
+            "place": {
+              "kind": "held",
+              "cook": "wok-bot-2"
+            }
+          },
+          "x": 11.999527921292419,
+          "y": 4.498643568569219
+        }
+      ]
+    },
+    {
+      "tick": 3699,
+      "counter": {
+        "tile": 11,
+        "type": "plating",
+        "content": {
+          "id": 8,
+          "kind": "dish",
+          "container": "cup",
+          "contents": [
+            {
+              "id": 18,
+              "kind": "cooked",
+              "ingredient": "kopi",
+              "processes": [
+                "drinks"
+              ]
+            }
+          ],
+          "processes": [],
+          "place": {
+            "kind": "counter",
+            "tile": 11
+          }
+        },
+        "progress": 0,
+        "total": 0
+      },
+      "carriedContainers": [
+        {
+          "cook": "wok-bot-2",
+          "held": {
+            "id": 9,
+            "kind": "dirty-plate",
+            "container": "cup",
+            "contents": [],
+            "processes": [],
+            "place": {
+              "kind": "held",
+              "cook": "wok-bot-2"
+            }
+          },
+          "x": 8.599529588583529,
+          "y": 4.500000904634088
+        }
+      ]
+    },
+    {
+      "tick": 3701,
+      "counter": null,
+      "carriedContainers": [
+        {
+          "cook": "wok-bot-2",
+          "held": {
+            "id": 9,
+            "kind": "dirty-plate",
+            "container": "cup",
+            "contents": [],
+            "processes": [],
+            "place": {
+              "kind": "held",
+              "cook": "wok-bot-2"
+            }
+          },
+          "x": 8.499529588585599,
+          "y": 4.5000004287325215
+        },
+        {
+          "cook": "wok-bot-7",
+          "held": {
+            "id": 8,
+            "kind": "dish",
+            "container": "cup",
+            "contents": [
+              {
+                "id": 18,
+                "kind": "cooked",
+                "ingredient": "kopi",
+                "processes": [
+                  "drinks"
+                ]
+              }
+            ],
+            "processes": [],
+            "place": {
+              "kind": "held",
+              "cook": "wok-bot-7"
+            }
+          },
+          "x": 11.5,
+          "y": 1.49
+        }
+      ]
+    },
+    {
+      "tick": 4047,
+      "counter": {
+        "tile": 11,
+        "type": "plating",
+        "content": {
+          "id": 5,
+          "kind": "plate",
+          "container": "plate",
+          "contents": [],
+          "processes": [],
+          "place": {
+            "kind": "counter",
+            "tile": 11
+          }
+        },
+        "progress": 0,
+        "total": 0
+      },
+      "carriedContainers": [
+        {
+          "cook": "wok-bot-2",
+          "held": {
+            "id": 9,
+            "kind": "plate",
+            "container": "cup",
+            "contents": [],
+            "processes": [],
+            "place": {
+              "kind": "held",
+              "cook": "wok-bot-2"
+            }
+          },
+          "x": 3.6499523899267032,
+          "y": 4.5000193103887245
+        }
+      ]
+    },
+    {
+      "tick": 4279,
+      "counter": null,
+      "carriedContainers": [
+        {
+          "cook": "wok-bot-3",
+          "held": {
+            "id": 5,
+            "kind": "plate",
+            "container": "plate",
+            "contents": [],
+            "processes": [],
+            "place": {
+              "kind": "held",
+              "cook": "wok-bot-3"
+            }
+          },
+          "x": 11.5,
+          "y": 1.49
+        }
+      ]
+    },
+    {
+      "tick": 4686,
+      "counter": {
+        "tile": 11,
+        "type": "plating",
+        "content": {
+          "id": 9,
+          "kind": "plate",
+          "container": "cup",
+          "contents": [],
+          "processes": [],
+          "place": {
+            "kind": "counter",
+            "tile": 11
+          }
+        },
+        "progress": 0,
+        "total": 0
+      },
+      "carriedContainers": []
+    },
+    {
+      "tick": 4867,
+      "counter": {
+        "tile": 11,
+        "type": "plating",
+        "content": {
+          "id": 9,
+          "kind": "dish",
+          "container": "cup",
+          "contents": [
+            {
+              "id": 17,
+              "kind": "cooked",
+              "ingredient": "kopi",
+              "processes": [
+                "drinks"
+              ]
+            }
+          ],
+          "processes": [],
+          "place": {
+            "kind": "counter",
+            "tile": 11
+          }
+        },
+        "progress": 0,
+        "total": 0
+      },
+      "carriedContainers": []
+    },
+    {
+      "tick": 4869,
+      "counter": null,
+      "carriedContainers": [
+        {
+          "cook": "wok-bot-5",
+          "held": {
+            "id": 9,
+            "kind": "dish",
+            "container": "cup",
+            "contents": [
+              {
+                "id": 17,
+                "kind": "cooked",
+                "ingredient": "kopi",
+                "processes": [
+                  "drinks"
+                ]
+              }
+            ],
+            "processes": [],
+            "place": {
+              "kind": "held",
+              "cook": "wok-bot-5"
+            }
+          },
+          "x": 11.498825730684544,
+          "y": 1.4900028587907308
+        }
+      ]
+    },
+    {
+      "tick": 5157,
+      "counter": {
+        "tile": 11,
+        "type": "plating",
+        "content": {
+          "id": 6,
+          "kind": "plate",
+          "container": "plate",
+          "contents": [],
+          "processes": [],
+          "place": {
+            "kind": "counter",
+            "tile": 11
+          }
+        },
+        "progress": 0,
+        "total": 0
+      },
+      "carriedContainers": []
+    },
+    {
+      "tick": 5557,
+      "counter": {
+        "tile": 11,
+        "type": "plating",
+        "content": {
+          "id": 6,
+          "kind": "dish",
+          "container": "plate",
+          "contents": [
+            {
+              "id": 20,
+              "kind": "chopped",
+              "ingredient": "chicken",
+              "processes": [
+                "chop"
+              ]
+            }
+          ],
+          "processes": [],
+          "place": {
+            "kind": "counter",
+            "tile": 11
+          }
+        },
+        "progress": 0,
+        "total": 0
+      },
+      "carriedContainers": []
+    },
+    {
+      "tick": 5710,
+      "counter": {
+        "tile": 11,
+        "type": "plating",
+        "content": {
+          "id": 6,
+          "kind": "dish",
+          "container": "plate",
+          "contents": [
+            {
+              "id": 20,
+              "kind": "chopped",
+              "ingredient": "chicken",
+              "processes": [
+                "chop"
+              ]
+            },
+            {
+              "id": 19,
+              "kind": "cooked",
+              "ingredient": "rice",
+              "processes": [
+                "rice"
+              ]
+            }
+          ],
+          "processes": [],
+          "place": {
+            "kind": "counter",
+            "tile": 11
+          }
+        },
+        "progress": 0,
+        "total": 0
+      },
+      "carriedContainers": [
+        {
+          "cook": "wok-bot-7",
+          "held": {
+            "id": 9,
+            "kind": "dirty-plate",
+            "container": "cup",
+            "contents": [],
+            "processes": [],
+            "place": {
+              "kind": "held",
+              "cook": "wok-bot-7"
+            }
+          },
+          "x": 6.809367967288217,
+          "y": 4.499998280063813
+        }
+      ]
+    },
+    {
+      "tick": 6389,
+      "counter": {
+        "tile": 11,
+        "type": "plating",
+        "content": {
+          "id": 6,
+          "kind": "dish",
+          "container": "plate",
+          "contents": [
+            {
+              "id": 20,
+              "kind": "chopped",
+              "ingredient": "chicken",
+              "processes": [
+                "chop"
+              ]
+            },
+            {
+              "id": 19,
+              "kind": "cooked",
+              "ingredient": "rice",
+              "processes": [
+                "rice"
+              ]
+            },
+            {
+              "id": 22,
+              "kind": "chopped",
+              "ingredient": "cucumber",
+              "processes": [
+                "chop"
+              ]
+            }
+          ],
+          "processes": [],
+          "place": {
+            "kind": "counter",
+            "tile": 11
+          }
+        },
+        "progress": 0,
+        "total": 0
+      },
+      "carriedContainers": []
+    },
+    {
+      "tick": 6391,
+      "counter": null,
+      "carriedContainers": [
+        {
+          "cook": "wok-bot-5",
+          "held": {
+            "id": 6,
+            "kind": "dish",
+            "container": "plate",
+            "contents": [
+              {
+                "id": 20,
+                "kind": "chopped",
+                "ingredient": "chicken",
+                "processes": [
+                  "chop"
+                ]
+              },
+              {
+                "id": 19,
+                "kind": "cooked",
+                "ingredient": "rice",
+                "processes": [
+                  "rice"
+                ]
+              },
+              {
+                "id": 22,
+                "kind": "chopped",
+                "ingredient": "cucumber",
+                "processes": [
+                  "chop"
+                ]
+              }
+            ],
+            "processes": [],
+            "place": {
+              "kind": "held",
+              "cook": "wok-bot-5"
+            }
+          },
+          "x": 11.5,
+          "y": 1.49
+        },
+        {
+          "cook": "wok-bot-7",
+          "held": {
+            "id": 8,
+            "kind": "plate",
+            "container": "cup",
+            "contents": [],
+            "processes": [],
+            "place": {
+              "kind": "held",
+              "cook": "wok-bot-7"
+            }
+          },
+          "x": 5.5,
+          "y": 4.51
+        }
+      ]
+    },
+    {
+      "tick": 6839,
+      "counter": {
+        "tile": 11,
+        "type": "plating",
+        "content": {
+          "id": 8,
+          "kind": "plate",
+          "container": "cup",
+          "contents": [],
+          "processes": [],
+          "place": {
+            "kind": "counter",
+            "tile": 11
+          }
+        },
+        "progress": 0,
+        "total": 0
+      },
+      "carriedContainers": []
+    },
+    {
+      "tick": 6967,
+      "counter": {
+        "tile": 11,
+        "type": "plating",
+        "content": {
+          "id": 8,
+          "kind": "dish",
+          "container": "cup",
+          "contents": [
+            {
+              "id": 21,
+              "kind": "cooked",
+              "ingredient": "kopi",
+              "processes": [
+                "drinks"
+              ]
+            }
+          ],
+          "processes": [],
+          "place": {
+            "kind": "counter",
+            "tile": 11
+          }
+        },
+        "progress": 0,
+        "total": 0
+      },
+      "carriedContainers": [
+        {
+          "cook": "wok-bot-2",
+          "held": {
+            "id": 6,
+            "kind": "dirty-plate",
+            "container": "plate",
+            "contents": [],
+            "processes": [],
+            "place": {
+              "kind": "held",
+              "cook": "wok-bot-2"
+            }
+          },
+          "x": 8.350053297284157,
+          "y": 4.49999999743876
+        }
+      ]
+    },
+    {
+      "tick": 6969,
+      "counter": null,
+      "carriedContainers": [
+        {
+          "cook": "wok-bot-2",
+          "held": {
+            "id": 6,
+            "kind": "dirty-plate",
+            "container": "plate",
+            "contents": [],
+            "processes": [],
+            "place": {
+              "kind": "held",
+              "cook": "wok-bot-2"
+            }
+          },
+          "x": 8.250053297284156,
+          "y": 4.499999997740064
+        },
+        {
+          "cook": "wok-bot-3",
+          "held": {
+            "id": 8,
+            "kind": "dish",
+            "container": "cup",
+            "contents": [
+              {
+                "id": 21,
+                "kind": "cooked",
+                "ingredient": "kopi",
+                "processes": [
+                  "drinks"
+                ]
+              }
+            ],
+            "processes": [],
+            "place": {
+              "kind": "held",
+              "cook": "wok-bot-3"
+            }
+          },
+          "x": 11.499195920354826,
+          "y": 1.4899999961745565
+        }
+      ]
+    },
+    {
+      "tick": 7212,
+      "counter": {
+        "tile": 11,
+        "type": "plating",
+        "content": {
+          "id": 9,
+          "kind": "plate",
+          "container": "cup",
+          "contents": [],
+          "processes": [],
+          "place": {
+            "kind": "counter",
+            "tile": 11
+          }
+        },
+        "progress": 0,
+        "total": 0
+      },
+      "carriedContainers": []
+    },
+    {
+      "tick": 7549,
+      "counter": {
+        "tile": 11,
+        "type": "plating",
+        "content": {
+          "id": 9,
+          "kind": "dish",
+          "container": "cup",
+          "contents": [
+            {
+              "id": 23,
+              "kind": "cooked",
+              "ingredient": "kopi",
+              "processes": [
+                "drinks"
+              ]
+            }
+          ],
+          "processes": [],
+          "place": {
+            "kind": "counter",
+            "tile": 11
+          }
+        },
+        "progress": 0,
+        "total": 0
+      },
+      "carriedContainers": [
+        {
+          "cook": "wok-bot-3",
+          "held": {
+            "id": 8,
+            "kind": "dirty-plate",
+            "container": "cup",
+            "contents": [],
+            "processes": [],
+            "place": {
+              "kind": "held",
+              "cook": "wok-bot-3"
+            }
+          },
+          "x": 13.499970745679828,
+          "y": 4.285326924227014
+        }
+      ]
+    },
+    {
+      "tick": 7551,
+      "counter": null,
+      "carriedContainers": [
+        {
+          "cook": "wok-bot-3",
+          "held": {
+            "id": 8,
+            "kind": "dirty-plate",
+            "container": "cup",
+            "contents": [],
+            "processes": [],
+            "place": {
+              "kind": "held",
+              "cook": "wok-bot-3"
+            }
+          },
+          "x": 13.499984373061741,
+          "y": 4.385326923298487
+        },
+        {
+          "cook": "wok-bot-4",
+          "held": {
+            "id": 9,
+            "kind": "dish",
+            "container": "cup",
+            "contents": [
+              {
+                "id": 23,
+                "kind": "cooked",
+                "ingredient": "kopi",
+                "processes": [
+                  "drinks"
+                ]
+              }
+            ],
+            "processes": [],
+            "place": {
+              "kind": "held",
+              "cook": "wok-bot-4"
+            }
+          },
+          "x": 11.474250623228606,
+          "y": 1.4897490217586515
+        }
+      ]
+    },
+    {
+      "tick": 8172,
+      "counter": {
+        "tile": 11,
+        "type": "plating",
+        "content": {
+          "id": 8,
+          "kind": "plate",
+          "container": "cup",
+          "contents": [],
+          "processes": [],
+          "place": {
+            "kind": "counter",
+            "tile": 11
+          }
+        },
+        "progress": 0,
+        "total": 0
+      },
+      "carriedContainers": [
+        {
+          "cook": "wok-bot-4",
+          "held": {
+            "id": 9,
+            "kind": "dirty-plate",
+            "container": "cup",
+            "contents": [],
+            "processes": [],
+            "place": {
+              "kind": "held",
+              "cook": "wok-bot-4"
+            }
+          },
+          "x": 6.150047621663391,
+          "y": 4.499999999995581
+        }
+      ]
+    },
+    {
+      "tick": 8211,
+      "counter": {
+        "tile": 11,
+        "type": "plating",
+        "content": {
+          "id": 8,
+          "kind": "dish",
+          "container": "cup",
+          "contents": [
+            {
+              "id": 25,
+              "kind": "cooked",
+              "ingredient": "kopi",
+              "processes": [
+                "drinks"
+              ]
+            }
+          ],
+          "processes": [],
+          "place": {
+            "kind": "counter",
+            "tile": 11
+          }
+        },
+        "progress": 0,
+        "total": 0
+      },
+      "carriedContainers": [
+        {
+          "cook": "wok-bot-4",
+          "held": {
+            "id": 9,
+            "kind": "dirty-plate",
+            "container": "cup",
+            "contents": [],
+            "processes": [],
+            "place": {
+              "kind": "held",
+              "cook": "wok-bot-4"
+            }
+          },
+          "x": 3.2000476216634013,
+          "y": 4.500000000000003
+        }
+      ]
+    },
+    {
+      "tick": 8213,
+      "counter": null,
+      "carriedContainers": [
+        {
+          "cook": "wok-bot-4",
+          "held": {
+            "id": 9,
+            "kind": "dirty-plate",
+            "container": "cup",
+            "contents": [],
+            "processes": [],
+            "place": {
+              "kind": "held",
+              "cook": "wok-bot-4"
+            }
+          },
+          "x": 3.1000476216634016,
+          "y": 4.500000000000003
+        },
+        {
+          "cook": "wok-bot-6",
+          "held": {
+            "id": 8,
+            "kind": "dish",
+            "container": "cup",
+            "contents": [
+              {
+                "id": 25,
+                "kind": "cooked",
+                "ingredient": "kopi",
+                "processes": [
+                  "drinks"
+                ]
+              }
+            ],
+            "processes": [],
+            "place": {
+              "kind": "held",
+              "cook": "wok-bot-6"
+            }
+          },
+          "x": 11.5,
+          "y": 1.49
+        }
+      ]
+    },
+    {
+      "tick": 8636,
+      "counter": {
+        "tile": 11,
+        "type": "plating",
+        "content": {
+          "id": 7,
+          "kind": "plate",
+          "container": "plate",
+          "contents": [],
+          "processes": [],
+          "place": {
+            "kind": "counter",
+            "tile": 11
+          }
+        },
+        "progress": 0,
+        "total": 0
+      },
+      "carriedContainers": []
+    },
+    {
+      "tick": 8792,
+      "counter": {
+        "tile": 11,
+        "type": "plating",
+        "content": {
+          "id": 7,
+          "kind": "dish",
+          "container": "plate",
+          "contents": [
+            {
+              "id": 26,
+              "kind": "chopped",
+              "ingredient": "chicken",
+              "processes": [
+                "chop"
+              ]
+            }
+          ],
+          "processes": [],
+          "place": {
+            "kind": "counter",
+            "tile": 11
+          }
+        },
+        "progress": 0,
+        "total": 0
+      },
+      "carriedContainers": []
+    },
+    {
+      "tick": 10392,
+      "counter": {
+        "tile": 11,
+        "type": "plating",
+        "content": {
+          "id": 7,
+          "kind": "dish",
+          "container": "plate",
+          "contents": [
+            {
+              "id": 26,
+              "kind": "chopped",
+              "ingredient": "chicken",
+              "processes": [
+                "chop"
+              ]
+            },
+            {
+              "id": 29,
+              "kind": "chopped",
+              "ingredient": "cucumber",
+              "processes": [
+                "chop"
+              ]
+            }
+          ],
+          "processes": [],
+          "place": {
+            "kind": "counter",
+            "tile": 11
+          }
+        },
+        "progress": 0,
+        "total": 0
+      },
+      "carriedContainers": []
+    },
+    {
+      "tick": 10484,
+      "counter": {
+        "tile": 11,
+        "type": "plating",
+        "content": {
+          "id": 7,
+          "kind": "dish",
+          "container": "plate",
+          "contents": [
+            {
+              "id": 26,
+              "kind": "chopped",
+              "ingredient": "chicken",
+              "processes": [
+                "chop"
+              ]
+            },
+            {
+              "id": 29,
+              "kind": "chopped",
+              "ingredient": "cucumber",
+              "processes": [
+                "chop"
+              ]
+            },
+            {
+              "id": 28,
+              "kind": "cooked",
+              "ingredient": "rice",
+              "processes": [
+                "rice"
+              ]
+            }
+          ],
+          "processes": [],
+          "place": {
+            "kind": "counter",
+            "tile": 11
+          }
+        },
+        "progress": 0,
+        "total": 0
+      },
+      "carriedContainers": []
+    },
+    {
+      "tick": 10486,
+      "counter": null,
+      "carriedContainers": [
+        {
+          "cook": "wok-bot-2",
+          "held": {
+            "id": 7,
+            "kind": "dish",
+            "container": "plate",
+            "contents": [
+              {
+                "id": 26,
+                "kind": "chopped",
+                "ingredient": "chicken",
+                "processes": [
+                  "chop"
+                ]
+              },
+              {
+                "id": 29,
+                "kind": "chopped",
+                "ingredient": "cucumber",
+                "processes": [
+                  "chop"
+                ]
+              },
+              {
+                "id": 28,
+                "kind": "cooked",
+                "ingredient": "rice",
+                "processes": [
+                  "rice"
+                ]
+              }
+            ],
+            "processes": [],
+            "place": {
+              "kind": "held",
+              "cook": "wok-bot-2"
+            }
+          },
+          "x": 11.499952860456103,
+          "y": 1.489999977532291
+        }
+      ]
+    },
+    {
+      "tick": 10793,
+      "counter": {
+        "tile": 11,
+        "type": "plating",
+        "content": {
+          "id": 9,
+          "kind": "plate",
+          "container": "cup",
+          "contents": [],
+          "processes": [],
+          "place": {
+            "kind": "counter",
+            "tile": 11
+          }
+        },
+        "progress": 0,
+        "total": 0
+      },
+      "carriedContainers": []
+    },
+    {
+      "tick": 10994,
+      "counter": {
+        "tile": 11,
+        "type": "plating",
+        "content": {
+          "id": 9,
+          "kind": "dish",
+          "container": "cup",
+          "contents": [
+            {
+              "id": 27,
+              "kind": "cooked",
+              "ingredient": "kopi",
+              "processes": [
+                "drinks"
+              ]
+            }
+          ],
+          "processes": [],
+          "place": {
+            "kind": "counter",
+            "tile": 11
+          }
+        },
+        "progress": 0,
+        "total": 0
+      },
+      "carriedContainers": [
+        {
+          "cook": "wok-bot-8",
+          "held": {
+            "id": 7,
+            "kind": "dirty-plate",
+            "container": "plate",
+            "contents": [],
+            "processes": [],
+            "place": {
+              "kind": "held",
+              "cook": "wok-bot-8"
+            }
+          },
+          "x": 9.101708457552057,
+          "y": 4.500000217585466
+        }
+      ]
+    },
+    {
+      "tick": 10996,
+      "counter": null,
+      "carriedContainers": [
+        {
+          "cook": "wok-bot-5",
+          "held": {
+            "id": 9,
+            "kind": "dish",
+            "container": "cup",
+            "contents": [
+              {
+                "id": 27,
+                "kind": "cooked",
+                "ingredient": "kopi",
+                "processes": [
+                  "drinks"
+                ]
+              }
+            ],
+            "processes": [],
+            "place": {
+              "kind": "held",
+              "cook": "wok-bot-5"
+            }
+          },
+          "x": 11.49882314518867,
+          "y": 1.4900028642341903
+        },
+        {
+          "cook": "wok-bot-8",
+          "held": {
+            "id": 7,
+            "kind": "dirty-plate",
+            "container": "plate",
+            "contents": [],
+            "processes": [],
+            "place": {
+              "kind": "held",
+              "cook": "wok-bot-8"
+            }
+          },
+          "x": 9.001708457552063,
+          "y": 4.500000181424188
+        }
+      ]
+    },
+    {
+      "tick": 11243,
+      "counter": {
+        "tile": 11,
+        "type": "plating",
+        "content": {
+          "id": 8,
+          "kind": "plate",
+          "container": "cup",
+          "contents": [],
+          "processes": [],
+          "place": {
+            "kind": "counter",
+            "tile": 11
+          }
+        },
+        "progress": 0,
+        "total": 0
+      },
+      "carriedContainers": []
+    },
+    {
+      "tick": 11557,
+      "counter": {
+        "tile": 11,
+        "type": "plating",
+        "content": {
+          "id": 8,
+          "kind": "dish",
+          "container": "cup",
+          "contents": [
+            {
+              "id": 24,
+              "kind": "cooked",
+              "ingredient": "kopi",
+              "processes": [
+                "drinks"
+              ]
+            }
+          ],
+          "processes": [],
+          "place": {
+            "kind": "counter",
+            "tile": 11
+          }
+        },
+        "progress": 0,
+        "total": 0
+      },
+      "carriedContainers": []
+    },
+    {
+      "tick": 11559,
+      "counter": null,
+      "carriedContainers": [
+        {
+          "cook": "wok-bot-4",
+          "held": {
+            "id": 8,
+            "kind": "dish",
+            "container": "cup",
+            "contents": [
+              {
+                "id": 24,
+                "kind": "cooked",
+                "ingredient": "kopi",
+                "processes": [
+                  "drinks"
+                ]
+              }
+            ],
+            "processes": [],
+            "place": {
+              "kind": "held",
+              "cook": "wok-bot-4"
+            }
+          },
+          "x": 11.4671645464771,
+          "y": 1.4896825473606805
+        }
+      ]
+    },
+    {
+      "tick": 12283,
+      "counter": {
+        "tile": 11,
+        "type": "plating",
+        "content": {
+          "id": 9,
+          "kind": "plate",
+          "container": "cup",
+          "contents": [],
+          "processes": [],
+          "place": {
+            "kind": "counter",
+            "tile": 11
+          }
+        },
+        "progress": 0,
+        "total": 0
+      },
+      "carriedContainers": [
+        {
+          "cook": "wok-bot-2",
+          "held": {
+            "id": 8,
+            "kind": "dirty-plate",
+            "container": "cup",
+            "contents": [],
+            "processes": [],
+            "place": {
+              "kind": "held",
+              "cook": "wok-bot-2"
+            }
+          },
+          "x": 7.269047124812838,
+          "y": 4.499998687962035
+        }
+      ]
+    },
+    {
+      "tick": 12306,
+      "counter": {
+        "tile": 11,
+        "type": "plating",
+        "content": {
+          "id": 9,
+          "kind": "dish",
+          "container": "cup",
+          "contents": [
+            {
+              "id": 30,
+              "kind": "cooked",
+              "ingredient": "kopi",
+              "processes": [
+                "drinks"
+              ]
+            }
+          ],
+          "processes": [],
+          "place": {
+            "kind": "counter",
+            "tile": 11
+          }
+        },
+        "progress": 0,
+        "total": 0
+      },
+      "carriedContainers": [
+        {
+          "cook": "wok-bot-2",
+          "held": {
+            "id": 8,
+            "kind": "dirty-plate",
+            "container": "cup",
+            "contents": [],
+            "processes": [],
+            "place": {
+              "kind": "held",
+              "cook": "wok-bot-2"
+            }
+          },
+          "x": 6.119047124813934,
+          "y": 4.499999980259763
+        }
+      ]
+    },
+    {
+      "tick": 12308,
+      "counter": null,
+      "carriedContainers": [
+        {
+          "cook": "wok-bot-2",
+          "held": {
+            "id": 8,
+            "kind": "dirty-plate",
+            "container": "cup",
+            "contents": [],
+            "processes": [],
+            "place": {
+              "kind": "held",
+              "cook": "wok-bot-2"
+            }
+          },
+          "x": 6.019047124813935,
+          "y": 4.499999983448573
+        },
+        {
+          "cook": "wok-bot-7",
+          "held": {
+            "id": 9,
+            "kind": "dish",
+            "container": "cup",
+            "contents": [
+              {
+                "id": 30,
+                "kind": "cooked",
+                "ingredient": "kopi",
+                "processes": [
+                  "drinks"
+                ]
+              }
+            ],
+            "processes": [],
+            "place": {
+              "kind": "held",
+              "cook": "wok-bot-7"
+            }
+          },
+          "x": 11.499950503712178,
+          "y": 1.4899995050371218
+        }
+      ]
+    }
+  ]
+}

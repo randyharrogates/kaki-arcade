@@ -27,6 +27,9 @@ differ.
 ## 0. Plan
 
 1. Pick the next requirement IDs from `TRACEABILITY.md`, following `ROADMAP.md` order.
+   **The critical path comes first** (D-313): the issues that unblock the most remaining work
+   (today Wok Kaki: T-17, then T-11 with A-06b, then T-12) take the first free Codex slot.
+   Polish and follow-ups fill only slots the critical path cannot use.
 2. Create `docs/slices/NNN-short-name.md` with:
    - **Goal** in one sentence.
    - **Requirement IDs** covered (and any only partly covered, saying which part).
@@ -65,7 +68,23 @@ Run `pnpm verify`. It must pass completely before UAT:
 A failing check is fixed, never skipped or loosened. Changing a threshold is a PRD-level
 decision for Randy.
 
+**Per-slice and full verify (D-313).** A slice branch runs every check above, but its unit
+tests only for the areas it touches since `main`: each changed game plus `apps/web`; a change
+under `packages/`, `apps/`, `tools/` or a root config runs the whole suite. The full
+`pnpm verify` runs on `main` after each batch of merges and before a milestone closes, and a
+failure there is fixed before the next batch merges. A full verify does not run beside more
+than one Codex round: their own test runs starve its slow tests into timeouts.
+
+**Merging in batches (D-313).** Open branches take `main` once per batch of merges (or when
+they need something that just landed), not after every single merge, and the batch is
+type-checked with `tsconfig.build.json` before any check is queued.
+
 ## 3. Test (UAT with screenshots)
+
+**Batched for the rest of v1 (D-318).** The issues still open are built, verified, reviewed and
+merged without their own UAT run. One batch of UATs and performance runs then covers them all on
+main, and Claude looks at every still. A failure goes back to step 1 as a fix issue. Until its
+UAT passes, a requirement is `merged, UAT pending`, never `done`.
 
 Follow `UAT.md`. In short:
 
@@ -98,26 +117,37 @@ until review is clean. If three rounds do not converge, stop and raise it with R
 
 Only when verify, UAT and review are all clean:
 
-1. `TRACEABILITY.md`: set status, fill code paths, test names and evidence links.
-2. `STATUS.md`: update what works, performance numbers and known gaps.
+1. `TRACEABILITY.md`: set status, fill code paths, test names and evidence links. Paths and
+   names only: no prose in the cells.
+2. `STATUS.md`: update what works, performance numbers and known gaps. One short bullet per
+   feature (at most three lines), kept to what a player can do today; the detail lives in the
+   slice note and the CHANGELOG.
 3. `CHANGELOG.md`: one entry.
-4. Commit with a Conventional Commits message that names the requirement IDs.
-5. If the slice completes a milestone, stop for Randy's demo before starting the next
+4. `DECISIONS.md`, when the slice decided something: what was decided and why, in at most
+   five lines; evidence and review detail stay in the slice note.
+5. Commit with a Conventional Commits message that names the requirement IDs.
+6. If the slice completes a milestone, stop for Randy's demo before starting the next
    milestone.
 
 ---
 
 ## Human gates
 
-Claude runs the loop on its own inside a milestone. It stops for Randy at:
+**Standing rules (Randy, 2026-11-21, D-344/D-345 — important; CLAUDE.md rules 10 and 11):**
+- **Decide by recommendation.** Every open choice (design, graphics, tuning, process, spike
+  outcomes, milestone go/no-go) is decided by the integrator's recommendation without waiting,
+  logged in `DECISIONS.md` with the options, the reason and any board link; Randy may overrule.
+  Design and graphics choices are still built as options and published as an artifact board.
+- **Test once per layer.** In step 1 Codex runs only the tests for the files it changes, `tsc -b`,
+  ESLint and the design lint; in step 4 the reviewer reads code and runs at most one targeted
+  test file; step 2's full check runs once per merge batch on `main`, not once per slice.
+
+Claude runs the loop on its own. It stops for Randy only at:
 
 | Gate | Why |
 |---|---|
-| The design gate (`DESIGN.md` §5) | Randy chooses from artifact boards before any UI or game code |
-| End of each milestone | Demo, and go or no-go for the next |
-| Any change to `PRD.md`, `DESIGN.md` §1 to §4 or a `PERFORMANCE.md` budget | Randy owns requirements |
-| Anything that costs money, publishes publicly, or touches DNS | Outward and hard to undo |
-| A spike result that contradicts the plan | The plan changes, so the owner decides |
+| Any change to `PRD.md`, `DESIGN.md` §1 to §4, a `PERFORMANCE.md` budget or `games/*.md` | Randy owns requirements |
+| Anything that costs money, publishes publicly, deploys or touches DNS; making the repo public or pushing `main` | Outward and hard to undo |
 
 ## Definition of done for a requirement
 

@@ -1,9 +1,31 @@
+import type { GameMeta } from '../game/index';
 import {
   canAskToJoin, checkNickname, MAX_PLAYERS, PROTOCOL_VERSION, ROOM_PHASES,
   TOKEN_PATTERN
 } from '@kaki/protocol';
 import type { Json, NameProblem, RefusalReason, RoomPhase, Seat } from '@kaki/protocol';
 import { hasBlockedWord, nameSkeleton, storedName } from './blocked-words';
+/** Reserved host transport identity; never supplied by a phone. */
+export const LOCAL_CONNECTION = 'host-local-player';
+export const isLocalSeat = (player: { connectionId: string }): boolean => player.connectionId === LOCAL_CONNECTION;
+export function gamePlayers(meta: GameMeta, room: RoomState) {
+  return room.players.filter(p => meta.localSeat === 'play' || !isLocalSeat(p));
+}
+/** The end of the watch-game refusal; the picker clears exactly this message on a room change. */
+export const NEEDS_PHONE = ' needs a phone. Go back and scan the code in the lobby to join.';
+export function startRefusal(meta: GameMeta, room: RoomState): string | null {
+  const players = gamePlayers(meta, room);
+  return meta.localSeat === 'watch' && players.length === 0 && room.players.some(isLocalSeat)
+    ? `${meta.name}${NEEDS_PHONE}` : playerCountRefusal(meta, players.length);
+}
+export function playerCountRefusal(meta: GameMeta, count: number): string | null {
+  return count < meta.players.min ? `Needs at least ${String(meta.players.min)} ${meta.players.min === 1 ? 'player' : 'players'}`
+    : count > meta.players.max ? `Takes at most ${String(meta.players.max)} ${meta.players.max === 1 ? 'player' : 'players'}` : null;
+}
+export function selectionRefusal(meta: GameMeta, room: RoomState): string | null {
+  return meta.localSeat === 'watch' && gamePlayers(meta, room).length === 0 && room.players.some(isLocalSeat)
+    ? null : playerCountRefusal(meta, gamePlayers(meta, room).length);
+}
 export const RECONNECT_WINDOW_MS = 120000;
 export const LEADER_GRACE_MS = 10000;
 export interface RoomPlayer {
@@ -11,16 +33,25 @@ export interface RoomPlayer {
   readonly colour: number;
   readonly name: string;
   readonly seatToken: string;
+  /** Admission identity; host-private and never rotated. */
+  readonly seatKey?: string;
+  readonly formerClaimers?: readonly string[];
+  readonly tokenRotated?: boolean;
+  readonly browserId?: string | undefined;
+  /** Host-private browser currently claiming another browser’s seat. */
+  readonly claimedBy?: string | undefined;
   readonly deviceId: string;
   readonly connectionId: string;
   readonly disconnectedAt: number | null;
   readonly midGameJoin: boolean;
   readonly awaitingRestore?: boolean;
   readonly restoreDeadline?: number | undefined;
-  readonly team: null | 'red' | 'blue';
+  readonly team: null | 'red' | 'blue' | 'gold' | 'green';
   readonly quality: Json;
 }
 export interface RoomState {
+  /** Host-private and durable across reloads; excluded from publicRoom. */
+  readonly blocked?: readonly { browserId: string; claimedBy?: string | undefined; formerClaimers?: readonly string[]; seatToken: string }[];
   readonly players: readonly RoomPlayer[];
   readonly leader: number | null;
   readonly phase: RoomPhase;
@@ -28,6 +59,9 @@ export interface RoomState {
   readonly clock: number;
 }
 export type HostEvent = {
+  readonly type: 'remove';
+  readonly seat: number;
+} | {
   readonly type: 'expire';
 } | {
   readonly type: 'restore';
@@ -41,7 +75,7 @@ export type HostEvent = {
 } | {
   readonly type: 'team';
   readonly seat: number;
-  readonly team: null | 'red' | 'blue';
+  readonly team: null | 'red' | 'blue' | 'gold' | 'green';
 } | {
   readonly type: 'quality';
   readonly seat: number;
@@ -52,16 +86,25 @@ export type PhoneEvent = {
   readonly name: string | null;
   readonly seatToken: string;
 } | {
+  readonly type: 'claim';
+  readonly seat: number;
+  readonly seatToken: string;
+} | {
   readonly type: 'resume';
   readonly seatToken: string;
+  readonly freshToken?: string;
 } | {
   readonly type: 'rename';
   readonly name: string;
+} | {
+  readonly type: 'remove';
+  readonly seat: number;
 } | {
   readonly type: 'leave';
 };
 /** Trusted transport binding, never taken from the phone message. Tokens are host-minted. */
 export interface PhoneIdentity {
+  readonly browserId?: string | undefined;
   readonly deviceId: string;
   readonly connectionId: string;
   readonly seat?: number;
@@ -72,7 +115,7 @@ export type RoomRefusal = RefusalReason | NameProblem
 export type RoomEffect = Seat | {
   readonly type: 'close';
   readonly connectionId: string;
-  readonly reason: 'replaced';
+  readonly reason: 'replaced' | 'removed';
 } | {
   readonly type: 'leader-changed';
   readonly leader: number | null;
@@ -107,7 +150,7 @@ export function createRoom(): RoomState {
 /** This is the only shareable room projection. Seat notices are private channel effects. */
 export function publicRoom(state: RoomState) {
   return {
-    ...state, players: state.players.map((p) => ({
+    leader: state.leader, phase: state.phase, allowRunningJoin: state.allowRunningJoin, clock: state.clock, players: state.players.map((p) => ({
       seat: p.seat, colour: p.colour,
       name: p.name, disconnectedAt: p.disconnectedAt, midGameJoin: p.midGameJoin, team: p.team,
       quality: p.quality
@@ -118,15 +161,18 @@ export function isRoomLeader(state: RoomState, seat: number): boolean {
   return state.leader === seat && state.players.some((p) => p.seat === seat &&
     p.disconnectedAt === null);
 }
-function elect(state: RoomState): RoomState {
-  const current = state.players.find((p) => p.seat === state.leader);
+export function elect(state: RoomState): RoomState {
+  const phones = state.players.filter(p => !isLocalSeat(p));
+  const connectedPhones = phones.filter(p => p.disconnectedAt === null);
+  const candidates = connectedPhones.length ? connectedPhones : state.players.filter(p => p.disconnectedAt === null);
+  const current = (phones.length ? phones : state.players).find((p) => p.seat === state.leader);
   if (current && ((current.awaitingRestore &&
     (current.restoreDeadline === undefined || state.clock < current.restoreDeadline)) ||
-    current.disconnectedAt === null ||
-    (!current.awaitingRestore && state.clock - current.disconnectedAt < LEADER_GRACE_MS)))
+    (current.disconnectedAt === null && candidates.some(p => p.seat === current.seat)) ||
+    (!current.awaitingRestore && current.disconnectedAt !== null && state.clock - current.disconnectedAt < LEADER_GRACE_MS)))
     return state;
-  const connected = state.players.filter((p) => p.disconnectedAt === null).map((p) => p.seat);
-  return { ...state, leader: connected.length ? Math.min(...connected) : null };
+  const connected = candidates.filter((p) => p.disconnectedAt === null).map((p) => p.seat);
+  return { ...state, leader: connected[0] ?? null };
 }
 function safeName(name: string): boolean {
   return checkNickname(name) === 'ok' &&
@@ -166,18 +212,21 @@ function validEvent(value: unknown, host: boolean): boolean {
     switch (value.type) {
       case 'expire':
       case 'restore': return true;
+      case 'remove':
       case 'disconnect': return seat;
       case 'phase': return ROOM_PHASES.some((p) => p === value.phase) &&
         typeof value.allowRunningJoin === 'boolean';
       case 'team': return seat && (value.team === null || value.team === 'red' ||
-        value.team === 'blue');
+        value.team === 'blue' || value.team === 'gold' || value.team === 'green');
       case 'quality': return seat && isJson(value.quality);
       default: return false;
     }
   switch (value.type) {
     case 'join': return token && (value.name === null || typeof value.name === 'string');
     case 'resume': return token;
+    case 'claim': return seat && token;
     case 'rename': return typeof value.name === 'string';
+    case 'remove': return seat;
     case 'leave': return true;
     default: return false;
   }
@@ -241,7 +290,7 @@ function apply(state: RoomState, input: unknown, time: number,
   }
   const now = Math.max(Math.floor(time), state.clock);
   const players = state.players.filter((p) => {
-    const expired = p.disconnectedAt !== null && now - p.disconnectedAt > RECONNECT_WINDOW_MS;
+    const expired = state.phase !== 'playing' && state.phase !== 'paused' && p.disconnectedAt !== null && now - p.disconnectedAt > RECONNECT_WINDOW_MS;
     if (expired)
       effects.push({ type: 'seat-expired', seat: p.seat });
     return !expired;
@@ -270,11 +319,16 @@ function apply(state: RoomState, input: unknown, time: number,
     next = { ...next, phase: event.phase, allowRunningJoin: event.allowRunningJoin };
     return finish();
   }
-  if (event.type === 'resume' || event.type === 'join') {
-    const existing = event.type === 'resume'
+  if (event.type === 'resume' || event.type === 'join' || event.type === 'claim') {
+    if (event.type === 'claim' && !identity?.browserId) return finish('seat-expired');
+    if (next.blocked?.some(p => ('seatToken' in event && p.seatToken === event.seatToken) || p.browserId !== '' && p.browserId === identity?.browserId || p.claimedBy !== undefined && p.claimedBy === identity?.browserId || p.formerClaimers?.some(id => id === identity?.browserId))) return finish('removed');
+    const own = identity?.browserId ? next.players.find(p => !isLocalSeat(p) && p.browserId === identity.browserId) : undefined;
+    const existing = own ?? (event.type === 'claim'
+      ? next.players.find(p => p.seat === event.seat && p.disconnectedAt !== null && !isLocalSeat(p))
+      : event.type === 'resume'
       ? next.players.find((p) => p.seatToken === event.seatToken)
       : next.players.find((p) => p.connectionId === identity?.connectionId
-        || p.deviceId === identity?.deviceId);
+        || p.deviceId === identity?.deviceId));
     if (existing) {
       if (event.type === 'join' && existing.connectionId === identity?.connectionId) {
         notice(existing, false, true);
@@ -291,8 +345,16 @@ function apply(state: RoomState, input: unknown, time: number,
               ? { ...p, restoreDeadline: now + 20000 } : p)
         };
       }
+      const retaking = Boolean(own && (existing.claimedBy !== undefined || existing.tokenRotated === true));
       const restored = {
         ...existing, disconnectedAt: null, awaitingRestore: false,
+        browserId: existing.browserId ?? identity?.browserId,
+        claimedBy: own ? undefined : event.type === 'claim' && existing.browserId
+          ? identity?.browserId : existing.claimedBy,
+        seatKey: existing.seatKey ?? existing.seatToken,
+        formerClaimers: [...new Set([...(existing.formerClaimers ?? []), ...(existing.claimedBy ? [existing.claimedBy] : [])])],
+        tokenRotated: (existing.tokenRotated ?? false) || event.type === 'claim' && !own,
+        seatToken: retaking ? (event.type === 'resume' ? event.freshToken ?? event.seatToken : event.seatToken) : event.type === 'claim' && !own ? event.seatToken : existing.seatToken,
         deviceId: identity?.deviceId ?? existing.deviceId,
         connectionId: identity?.connectionId ?? existing.connectionId
       };
@@ -300,13 +362,22 @@ function apply(state: RoomState, input: unknown, time: number,
       notice(restored, false, true);
       return finish();
     }
-    if (event.type === 'resume')
+    if (event.type === 'resume' || event.type === 'claim')
       return finish('seat-expired');
   }
   const seat = identity ? next.players.find((p) => p.seat === identity.seat &&
     p.connectionId === identity.connectionId
     && p.deviceId === identity.deviceId)?.seat
     : 'seat' in event ? event.seat : undefined;
+  if (event.type === 'remove') {
+    if (identity && (!isRoomLeader(next, seat ?? 0) || seat === event.seat)) return finish('bad-event');
+    const removed = next.players.find(p => p.seat === event.seat);
+    if (!removed) return finish('player-missing');
+    if (isLocalSeat(removed)) return finish('bad-event');
+    next = { ...next, players: next.players.filter(p => p !== removed), blocked: [...(next.blocked ?? []), { browserId: removed.browserId ?? '', ...(removed.claimedBy ? { claimedBy: removed.claimedBy } : {}), formerClaimers: removed.formerClaimers ?? [], seatToken: removed.seatToken }].slice(-64) };
+    effects.push({ type: 'player-left', seat: removed.seat }, { type: 'close', connectionId: removed.connectionId, reason: 'removed' });
+    return finish();
+  }
   const player = event.type === 'join' ? undefined
     : next.players.find((p) => p.seat === seat);
   if (event.type === 'join' || event.type === 'rename') {
@@ -335,7 +406,9 @@ function apply(state: RoomState, input: unknown, time: number,
       `Player ${String(number)}` : requested, next.players.filter((p) => p !== player), number);
     const updated: RoomPlayer = player ? { ...player, name } : {
       seat: number,
+      seatKey: event.type === 'join' ? event.seatToken : '',
       colour: number - 1, name,
+      browserId: identity?.browserId,
       seatToken: event.type === 'join' ? event.seatToken : '', deviceId: identity?.deviceId ?? '',
       connectionId: identity?.connectionId ?? '', disconnectedAt: null,
       midGameJoin: !canAskToJoin(next.phase), team: null, quality: null

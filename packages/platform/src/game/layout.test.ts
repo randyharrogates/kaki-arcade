@@ -90,7 +90,7 @@ const peekPokerHand: PrivateView = {
 };
 describe('the schema fits the three games', () => {
   it.each([
-    ['Tabao Rush', tabaoRush, null],
+    ['Wok Kaki', tabaoRush, null],
     ['Rabakz question', rabakzQuestion, null],
     [
       'Rabakz reveal',
@@ -100,8 +100,8 @@ describe('the schema fits the three games', () => {
       } satisfies ControllerLayout,
       rabakzReveal,
     ],
-    ['Peek Poker pick', peekPokerPick, null],
-    ['Peek Poker reveal', { revision: 8, controls: [] } satisfies ControllerLayout, peekPokerHand],
+    ['Ali Bomb pick', peekPokerPick, null],
+    ['Ali Bomb reveal', { revision: 8, controls: [] } satisfies ControllerLayout, peekPokerHand],
   ])('%s is sound, within the caps and fits a phone', (_name, layout, view) => {
     expect(checkLayout(layout)).toEqual([]);
     expect(checkPrivateView(view)).toEqual([]);
@@ -538,4 +538,27 @@ it('round 2 measures unbreakable words and the entire options block', async () =
     })),
   };
   expect(footprintOf(long).width).toBeGreaterThan(818);
+});
+
+it('CTRL-004 D-164 accepts face-down grid flags and rejects leaked faces', () => {
+  const layout = (cell:unknown) => ({ revision:1,controls:[{ kind:'grid',id:'g',rows:1,cols:1,cells:[cell] }] });
+  const cell:GridCell = { faceDown:true,state:'selected' };
+  expect(checkLayout(layout(cell))).toEqual([]);
+  expect(checkLayout(layout({ faceDown:false,label:'Ace' }))).toEqual([]);
+  for (const face of [{ label:'Ace' },{ label:'' },{ mark:'spade' }])
+    expect(checkLayout(layout({ faceDown:true,...face })).join('\n')).toContain('face-down cell must not carry a label or mark');
+  expect(checkLayout(layout({ faceDown:'yes' })).join('\n')).toMatch(/faceDown.*true or false/);
+});
+
+it('CTRL-002 timer schema accepts bounded milliseconds and refuses malformed clocks', () => {
+  expect(checkLayout({revision:0,controls:[{kind:'timer',id:'clock',totalMs:20000,remainingMs:5000}]})).toEqual([]);
+  for (const remainingMs of [-1,20001,1.5]) expect(checkLayout({revision:0,controls:[{kind:'timer',id:'clock',totalMs:20000,remainingMs}]}).length).toBeGreaterThan(0);
+});
+
+
+it('CTRL-002 timer footprint spans the play width and pause is a boolean', () => {
+  const timer = { kind: 'timer', id: 'clock', totalMs: 20000, remainingMs: 12345, paused: true } as const;
+  expect(footprintOf(timer)).toEqual({ width: PHONE.play.width, height: PHONE.line.note });
+  expect(checkLayout({ revision: 0, controls: [timer] })).toEqual([]);
+  expect(checkLayout({ revision: 0, controls: [{ ...timer, paused: 'yes' }] }).length).toBeGreaterThan(0);
 });

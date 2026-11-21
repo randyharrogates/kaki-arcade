@@ -1,6 +1,7 @@
-// C-10 review: Tabao Rush through createSession and the harness with identical inputs.
+// C-10 review: Wok Kaki through createSession and the harness with identical inputs.
 import { describe, expect, it } from 'vitest';
-import { ROUND_STEPS, tabaoRush } from './index';
+import { ROUND_STEPS } from './index';
+import { tabaoRush } from './rules/playing.fixture';
 import { twin } from '../../../packages/platform/src/session/testing.fixture';
 
 const CROSS = 1 << 4, TRIANGLE = 1 << 7, CIRCLE = 1 << 5, SHOULDER = 1 << 8;
@@ -18,7 +19,7 @@ function drive(t: ReturnType<typeof twin>, extra = 0): number {
   }
   return mismatches;
 }
-describe('C-10 review: Tabao Rush through the session runner', { timeout: 60_000 }, () => {
+describe('C-10 review: Wok Kaki through the session runner', { timeout: 60_000 }, () => {
   it.each([1, 8])('whole round at %i players: same hash as the harness every step', (n) => {
     const t = twin({ game: tabaoRush, seed: 42, players: n, settings: {} });
     const mismatches = drive(t);

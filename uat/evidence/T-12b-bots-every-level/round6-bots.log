@@ -1,0 +1,9 @@
+
+ RUN  v4.1.12 /Users/randy/projects/personal/web-apps/kaki-arcade-wt/T-12b
+
+
+ Test Files  1 passed (1)
+      Tests  61 passed | 1 expected fail (62)
+   Start at  15:48:19
+   Duration  175.29s (transform 197ms, setup 0ms, import 244ms, tests 174.96s, environment 0ms)
+

@@ -1,0 +1,16 @@
+games/tabao-rush/src/levels/catalogue.ts(30,5): error TS2322: Type '{ id: string; tile: number; facing: number; kitchen: string; kind: StationType | "extinguisher" | "crate"; ingredient?: string; container?: Container; stock?: number; }[]' is not assignable to type 'readonly Anchor[]'.
+  Type '{ id: string; tile: number; facing: number; kitchen: string; kind: StationType | "crate" | "extinguisher"; ingredient?: string; container?: Container; stock?: number; }' is not assignable to type 'Anchor' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+    Types of property 'facing' are incompatible.
+      Type 'number' is not assignable to type 'Facing'.
+games/tabao-rush/src/levels/catalogue.ts(30,5): error TS2322: Type '{ id: string; tile: number; facing: number; kitchen: string; ingredient?: string; kind: StationType | "crate" | "extinguisher"; container?: Container; stock?: number; }[]' is not assignable to type 'readonly Anchor[]'.
+  Type '{ id: string; tile: number; facing: number; kitchen: string; ingredient?: string; kind: StationType | "crate" | "extinguisher"; container?: Container; stock?: number; }' is not assignable to type 'Anchor' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+    Types of property 'facing' are incompatible.
+      Type 'number' is not assignable to type 'Facing'.
+games/tabao-rush/src/levels/catalogue.ts(30,5): error TS2322: Type '{ id: string; tile: number; facing: number; kitchen: string; kind: StationType | "extinguisher" | "crate"; ingredient?: string; container?: Container; stock?: number; }[]' is not assignable to type 'readonly Anchor[]'.
+  Type '{ id: string; tile: number; facing: number; kitchen: string; kind: StationType | "crate" | "extinguisher"; ingredient?: string; container?: Container; stock?: number; }' is not assignable to type 'Anchor' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+    Types of property 'facing' are incompatible.
+      Type 'number' is not assignable to type 'Facing'.
+games/tabao-rush/src/levels/levels.test.ts(119,3): error TS2375: Type '{ kitchens: { orders: { remaining: number; id: number; dish: string; arrivalStep: number; total: number; warning: boolean; }[]; id: string; cooks: number; cookSteps: number; elapsedSteps: number; ... 9 more ...; thresholds: readonly number[]; }[] | undefined; ... 17 more ...; endTick: number; }' is not assignable to type 'TabaoState' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+  Types of property 'kitchens' are incompatible.
+    Type '{ orders: { remaining: number; id: number; dish: string; arrivalStep: number; total: number; warning: boolean; }[]; id: string; cooks: number; cookSteps: number; elapsedSteps: number; maximum: number; ... 8 more ...; thresholds: readonly number[]; }[] | undefined' is not assignable to type 'readonly Kitchen[]'.
+      Type 'undefined' is not assignable to type 'readonly Kitchen[]'.

@@ -1,0 +1,1 @@
+PASS: 27 changed/reported files checked without git; no trailing whitespace, conflict markers or EOF blank lines.

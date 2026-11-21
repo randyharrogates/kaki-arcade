@@ -1,303 +1,190 @@
 # Kaki Arcade — Status
 
 What actually works today. Kept honest: if it has not been seen working in UAT, it is not
-listed as working. Updated in the same slice as any change (`WORKFLOW.md` step 5).
+listed as working. Updated in the same slice as any change (`WORKFLOW.md` step 5). One short
+bullet per feature; the detail is in `docs/slices/`, `CHANGELOG.md` and `DECISIONS.md`.
 
-**Last updated:** 2026-11-16 · **Milestone:** M0 complete. **Build started 2026-11-16 on Randy's go (D-043):** Wave 0 running. Design gate: boards 0, 0B, 1A, 2 and 2B done; 1, 3, 4 and 5 to come.
+**Last updated:** 2026-11-21 · **Milestone:** M0 complete; build started 2026-11-16 on Randy's go
+(D-043). Design gate closed 2026-11-16 (table below).
 
 ## Works
 
-- Repository, requirements, design rules, architecture, build loop and tracking docs.
-- `docs/HANDOFF.md`: full context from the planning conversation for the build session.
-- `python3 tools/trace_check.py`: 152 requirements tracked (PRD v1.1), check passes.
-- The build plan for concurrent agents (`PLAN.md`) and the backlog of 97 issues across 10
-  tracks (`backlog/`): written, **awaiting Randy's confirmation**.
-- Blender 5.2 LTS runs headlessly on the dev Mac; `tools/blender/sample_stall.py` renders the
-  sample stall scene in about ten seconds.
+### Platform and console
+- Landing: title, Host a game, the three games, a picture and links to Put this on your TV,
+  Privacy and Credits; one scrolling column with 55 px targets on phones; arrow keys, Enter and
+  Space work it from a TV keyboard or remote (A-09, X-01).
+- Put this on your TV help page (laptop over HDMI first, the TV browser as fallback, how phones
+  join), Privacy page in plain words, and Credits with a download of our adapted questions
+  (CC BY‑SA 4.0) (X-02, X-03, X-10; D-268).
+- Host lobby: room code, QR code, eight seats with colour, name, link quality, leader mark and a
+  held seat's countdown; screens for restoring, unreachable, expired and taken-over rooms (C-07;
+  D-088, D-090, D-092).
+- The whole TV works from the keyboard (arrows, Enter, Esc; P or Esc pauses); J seats a keyboard
+  player and a game pad one more (C-12; D-162, D-165).
+- The TV seat watches Ali Bomb and Rabakz ("Watching", no hand or scores) and plays Wok Kaki; a
+  connected phone always leads (C-27; D-230, D-231, D-282).
+- Players see the games as Wok Kaki and Ali Bomb everywhere (C-32; D-316).
+- Game picker: the leader picks on the phone; games that cannot be played say why; the tile grows
+  into a start screen with the game's picture, settings mirrored from the leader's phone and the
+  seats (C-09, A-09, R-04; D-174).
+- Team setup: Teams on, players tap Red or Blue, the leader can move anyone in a "Move players"
+  grid; teams carry over to Play again (C-11, C-11b; D-143, D-149, D-152, D-153).
+- Up to four teams (C-35, merged 2026-11-21, UAT pending): Red, Blue, Gold and Green. The count is
+  automatic (two teams for 2–4 players, then pairs: 5–6 → 3, 7–8 → 4, capped by the game's maximum;
+  Rabakz 4, Wok Kaki and Ali Bomb 2). The TV shows four quadrants and "n teams · m players", and
+  results fit with two-letter team marks (D-349, D-350, D-353, D-360). Choosing a side moves to the
+  TV in C-37b.
+- Start loads the chosen game behind "Starting…", runs it and sends each phone its controller;
+  nothing loads after Start; pause and quit go back to the picker with the same players (C-16, P-06).
+- Pause from the keyboard or any phone; the pause panel sets Effects and Music levels, saved on the
+  TV (C-15, R-07; D-168). Wherever the choice is on the TV (pause, game picker, settings, results)
+  every phone is a menu controller: D-pad or stick moves the TV's focus, Circle chooses, Cross goes
+  back; anyone drives the pause panel, Quit stays the leader's (C-34; D-348, D-352, D-355).
+- Sound: Host a game turns the TV's sound on; a TV opened directly says how to turn it on, and
+  the first click or key does (C-24; D-229, D-294).
+- Final screens show one hand-off line ("The leader continues on their phone" or "Enter:
+  Continue"), fading in with the screen; results name winners and ties (C-16, C-18, C-28; D-304).
+- Late join: a phone joining a running Rabakz or Ali Bomb match is seated with 0 and plays from
+  the next question or round; in Rabakz teams it joins the smaller team (C-17, C-21; D-234, D-285).
+- Rejoin: a phone gets its seat, name, score and private view back; another browser can claim a
+  disconnected seat; a player gone over 3 s pauses play until they return or the leader carries
+  on (C-05, C-29; D-298, D-301, D-310).
+- A host reload keeps the room, seats, teams, leader, last results and completed scores per game,
+  and returns to the lobby; the running match is lost (C-05, C-22; D-226, D-270, OQ-031).
+- Removing a player from the TV lobby or the leader's phone; the removed browser cannot rejoin;
+  leadership passes on as for a leave (C-23; D-247, D-302).
+- The TV keeps scores, bests and settings in a safe store; the detail benchmark picks Full or
+  Lower on the first Start of a game with a benchmark scene (C-13 part 1, C-25; D-111, D-113, D-289).
+- A browser that cannot run the game sees "This browser can't run Kaki Arcade" with what is
+  missing, also with old browsers and JavaScript off (C-14).
+- The TV sends anonymous daily counts after results or when hidden, never in play; phones send
+  nothing (X-04).
+- Underneath: pairing server with per-client limits, protocol, WebRTC netcode, room state,
+  session runner, reconnect and the game interface with its conformance kit (C-01, C-03, C-04,
+  C-06, C-10, F-02, F-02b, F-04; D-070, D-095).
 
-- **Workspace (F-01, merged 2026-11-16):** pnpm workspace with nine empty packages wired in
-  their dependency order; strict TypeScript; ESLint; a design lint for off-scale spacing and
-  raw colours; Vitest (135 tests, all on the two lint tools); `pnpm verify` passes from a clean
-  checkout and was shown to fail on a type error, a lint error, a design-lint finding, a failing
-  test, a trace failure and an unregistered package. No game or screen code yet.
+### Phone controller
+- Phone pages keep the screen's height after a rotation, a rejoin or a new page, and the leader's Results controls all fit in short landscape, 55 px or taller (C-30).
+- Join page: code typed, pasted or from the link, a name, then the lobby with seat, colour, leader
+  mark, Change name and Leave, and a screen for every failure; eight phones seat in under half a
+  second each (C-08; D-095).
+- A phone that never reaches the TV shows "This phone can't reach the big screen" after 15 s
+  with Wi-Fi advice and Try again (K-11; D-250, D-267).
+- Controller frame: header with seat, name and link state; no scroll, zoom or pull-to-refresh;
+  asks to stay awake; "Turn your phone sideways" in portrait (K-01).
+- Floating stick that tracks the thumb 1:1; shape, D-pad, L, R and Start buttons with a 0.97
+  press and a short vibration; several held at once (K-02, K-03; D-116).
+- Layout engine draws only what a game asks for and fills the play area; lone options take their
+  own width; face-down cards show the striped back (K-04, K-09; D-117, D-118, D-122, D-125, D-127,
+  D-160, D-164, D-166).
+- Private panel per phone (text, stats, cards, choices, grid) that crossfades and turns cards in
+  perspective; the phone takes each game's theme in play (K-05, C-16b; D-056, D-140).
+- On Android Chrome a landscape phone hides the browser bar after the first touch; a web app
+  manifest lets "Add to Home screen" open full screen, the only route on iPhone (K-12; D-297, D-307).
 
-- **Protocol (F-02, merged 2026-11-16):** `packages/protocol` defines every pairing, control and
-  input message with validators that never throw, role-split signalling decoders, nickname
-  rules (12 visible characters) and the input frame with 8 ticks of history. Tested end to end
-  against the real input buffer in review, not yet over a real network: no netcode uses it yet.
-- **Simulation core (F-03, merged 2026-11-16):** `packages/sim-core` has a seeded random number
-  generator, a fixed-timestep loop, the host's input buffer (loss, reordering and the 16-bit
-  wrap handled; `discardEdges` for resume, `reset` for a new connection), and snapshot, hash,
-  freeze, encode and record-and-replay helpers. 200 tests. No game uses it yet. Known gap: a tap
-  made in the last moments of a pause can still land as play restarts.
-- **Open Trivia import (R-11, merged 2026-11-16):** 2,342 questions in ten categories, credited
-  under CC BY-SA 4.0, screened for all ages by patterns and by three review rounds of reading
-  (last sampled fault rate 1.6%). The bank is 2,660 questions with the Singapore pack. Reproducible
-  offline from a committed cache. Built by a Claude agent, fixed by Codex.
-- **Singapore question pack (R-12, merged 2026-11-16):** 305 original four-option questions in
-  six categories, each with a source note. Written and reviewed from memory with no web access:
-  **no fact has been checked against a source**, and Randy's spot-check (R-14) is outstanding;
-  `uat/evidence/R-12-singapore-pack/questions.md` lists the 17 to check first.
-- **Rabakz question bank tooling (R-10, merged 2026-11-16):** `content/rabakz` holds the question
-  schema, a validating build that writes one chunk per category, a seeded question selector and
-  a stats report. The bank is filled by R-11 and R-12 above; the 60 picture questions (R-13)
-  do not exist yet. Nothing reads it yet.
-- **Network spike (S-01, in progress):** `spikes/s01-network/` connects up to 8 phones to a host
-  page over WebRTC and measures input delay. Run on one Mac with emulated phones only: 8 scripted
-  phones p95 27 ms, no loss, host at 60 fps. Not yet tried on real phones, over real Wi-Fi or
-  through a relay; one touch-driven emulated phone was over budget (OQ-028). Not reviewed.
+### Ali Bomb
+- Rules: deal, memorise, swaps, secret picks, lock in, random fill, hand evaluator, speed-bonus
+  scoring; ties ranked by round points, then lock-in order, then seat (P-01, P-02, P-11; D-223, D-261).
+- Full match in the console at 1, 3 and 8 phones: memorise, swaps on arcs, pick, reveal,
+  scoreboard every round and a podium; no pick reaches the TV or another phone early (P-04, P-07;
+  D-155, D-158, D-241).
+- Shared cards lie face down while memorising and turn up with the grid (P-12; D-296, D-309).
+- Phone: "Watch the TV" while memorising, a private face-down 4 × 4 grid to pick two (tick on a
+  chosen card), Lock in, then your five cards, hand name and points (P-03, K-10).
+- Scoreboard after each round and podium at the end; each phone shows its place and score; solo
+  bests ("Best N", "New best · N") kept on the TV (P-05, P-10).
+- Setup: Rounds 3/5/7 and Difficulty Rising or Steady (20 s every round, no twist); solo bests kept
+  per difficulty (R-04, P-13; D-299, D-308).
+- Production build ships every card atlas at both detail levels and starts Ali Bomb (P-08).
 
-- **Asset pipeline (A-01).** `pnpm assets` packs frames into atlases (2048 × 2048 at most, full
-  and half size, lossless sprites and lossy backgrounds), writes a manifest with anchors, layers
-  and per-round sizes, and fails when a round is over PERF-023 or PERF-024. Proven on synthetic
-  frames only: no real art exists yet. Two review rounds.
+### Rabakz
+- Question bank: 2,342 Open Trivia Database questions (CC BY-SA 4.0) and 305 original Singapore
+  questions, 2,660 in all, in a validating, seeded bank (R-10, R-11, R-12).
+- Rules: buzzer race with tie window, lock-out, leader skip, a timed question (20 s by default; 15, 20 or 30 s; R-22, D-351) with TV and phone clocks, a 50-point team cost for a wrong answer, streaks and a
+  doubled final round, teams, a scoreboard every five questions (R-01).
+- Full match in the console with 1 phone, 8 phones and 8 in teams; a reloaded phone keeps its seat
+  and score; no other nickname reaches a phone (R-08).
+- TV: question with four lettered, shaped options, who has answered, lock-outs and the reveal;
+  the reveal names a streak and its bonus (R-03, R-18).
+- A 4 s "Final round" card before the double-points block, a "Double points" chip on each final
+  question, and "Final round · Double points" on phones (R-16; D-217, D-290).
+- Phones: four shape buttons with the option text; reveal shows Right, Wrong, Skipped or No answer
+  with points, streak and total; only "Right" pulses; places labelled above Score, "=2nd" for ties,
+  team place in teams (R-02, R-17, R-19; D-221, D-222, D-235, D-312).
+- Scoreboard and final podium: one step per place, ties together, team columns with totals in
+  teams, "No team" for a teamless late player (R-05, R-20; D-221, D-233, D-295).
+- Picture questions: 74 credited photographs; at least two fresh pictures a match when the filters allow, never first; credits shown from the reveal (R-13; D-320). Merged, UAT pending (D-318).
+- Teams during play: a Red team or Blue team chip in every phone header; on the TV each team keeps its half of the footer (1.618 : 1 when unequal) with colour bars, the team total and each player's points; long names end in "…" (R-15; D-216, D-283). Merged, UAT pending (D-318).
+- Setup: Questions 10/30/50, Categories with Mixed, Difficulty, Teams; too few questions is
+  refused with the count and a fix (R-04; D-174).
+- Solo score attack against a best kept on the TV per length; recently seen questions avoided
+  until the pool runs out (R-06).
+- Sounds on the TV: answers open, buzz-in notes, right and wrong, through a limiter (R-07;
+  D-168, D-169).
 
-- **Design tokens and motion helpers (F-06).** `packages/ui` holds every decided colour, size,
-  spacing step, type size and motion value, the four themes, and helpers for press, enter and
-  exit, stagger, arcs, count-up, crossfade and card turn, with reduced-motion handling.
-  `tokens.css` and `specimen.html` are generated and checked for staleness. 5.8 KB compressed.
-  Real fonts are not bundled yet (F-06b). One review round plus fixes checked by the integrator.
+### Wok Kaki
+- Rules: movement, carrying and throwing, stations with burning and fire, seven recipes, orders,
+  patience, scoring and stars, and two test kitchens (kopitiam, zi char) (T-01–T-06; D-091, D-093).
+- TV renderer: kitchen, stations with shape cues and a count, cooks with seat markers, rejection
+  notes, a pulse on a finished station; served dishes built from their layers (T-07, T-07b,
+  T-18; D-271–D-276, D-286, D-291).
+- Phone: stick on the left, Pick up, Act, Dash and Throw on the right; the cook moves on the next
+  step with no smoothing; Dash one tile with a 1 s cooldown (T-08; D-280, D-306).
+- Cook picker on the TV before each round (C-37a, merged 2026-11-21, UAT pending; D-355, D-362): eight cook
+  cards with large portraits; each phone steers its numbered cursor with the stick, takes a cook with
+  Circle (taking readies it) and releases with Cross; the leader sets Team size from the rail; the
+  round starts when all are ready.
+- First-run tutorial in a practice kitchen (four lessons, each waits for every cook); only the
+  leader can skip; it does not return once a round has finished in the room (T-10; D-311).
 
-- **Room state (C-06).** A pure module in `packages/platform` for seats 1 to 8 and their
-  colours, nicknames (12 visible characters, unique, filtered), the leader and hand-over, the
-  two-minute seat hold, host reload, and joining by phase. No screen or network uses it yet.
-  Built by Codex; four review rounds, the last three on the nickname filter.
+### Art and assets
+- Asset pipeline: `pnpm assets` packs atlases at full and half size with a manifest and fails over
+  budget; render jobs re-render only when their stamp changes (A-01, A-01b, A-01d).
+- Cooks: one shared body doing nine actions in eight directions, eight distinct heads, colour on
+  cap and apron, a walk that rocks and bobs; WebP q90 sheets (S-02, A-02, A-02b, A-02d, A-03;
+  D-142, D-144, D-167, D-293).
+- Dishes and ingredients in every state, with order-card icons (A-04, A-10; D-173).
+- Station art for 12 kinds and a crate with state plaques (A-05; D-278, D-279); steam, sparks,
+  fire, spray and shadow effects readable on the light counter (A-07, A-07b).
+- Level backgrounds for the kopitiam and zi char kitchens in three looks, with collision maps and
+  anchors (A-06; D-281, D-292). Eleven recipe step icons (A-11; D-284).
+- Full Ali Bomb deck: 52 faces, back and flip frames (A-08; D-150). Shell pictures for the
+  landing and each game (A-09).
+- Blender 5.2 LTS runs headlessly on the dev Mac.
 
-- **Pairing server (C-01).** `apps/signal`: a Cloudflare Worker and one Durable Object per room.
-  Creates rooms with 8-character codes, authenticates the host at the socket upgrade, forwards
-  only signalling between a phone and its host, caps and times out silent sockets, throttles
-  floods, survives a restart with no ghost players, and expires idle rooms. Runs locally only
-  (`pnpm --filter @kaki/signal dev`); **not deployed**, no relay credentials (C-02) and no
-  cross-client rate limits were added by C-03 below. Built by Codex; two review rounds against a real local
-  server; smoke test of 12 steps run by the integrator.
-
-- **Game interface and conformance kit (F-04).** `packages/platform/src/game`: the `GameModule`
-  contract, layout and private-view schemas, phone size limits from the decided button floors,
-  the step driver, and a kit of 25 checks with 67 deliberately broken games it catches. Imported
-  by games from `@kaki/platform/kit`. An independent reviewer's skeletons of all three games
-  pass it. No real game exists yet. Started by a Claude builder, finished by Codex; four review
-  rounds.
-
-- **Input buffer follow-ups (F-03b, F-03c).** Two fast taps arriving together both count, a
-  delay spike cannot repeat a tap, and a stall never replays old taps late. Two review rounds
-  with 16 attack sequences.
-
-- **Peek Poker rules (P-01, P-02).** `games/peek-poker/src/rules`: deal, memorise, swaps,
-  secret picks, lock in, random fill, hand evaluator, scoring with the speed bonus, reveal and
-  scoreboard phases, solo, joins and leaves. Passes the conformance kit at 1, 4 and 8 players;
-  the evaluator agreed with an independent one on 60,000 hands. Rules only: no screen yet.
-  Built by Codex; two review rounds.
-
-- **Protocol clean-up (F-02b).** Face buttons are named by position everywhere (wire bits
-  unchanged, with a test tying the game-facing table to the protocol), the retired socket
-  `create` and `reopen` messages are gone, the host subprotocol helpers are strict, and a silent
-  socket gets `opening-timeout`. Protocol version stays 1 until the first deploy (D-070). One
-  review round; the pairing server's smoke test was rerun locally by the integrator.
-
-- **Tabao Rush movement (T-01).** `games/tabao-rush/src/rules`: level and cook state, movement
-  that follows the stick on the next step, eight-way facing with a steadying hold, wall
-  sliding, soft collisions and the station a cook would use. No deadlock in any reviewed case
-  (corridor, doorway, dead end, wall-lean, 210,000 random cook-steps). Rules only: how it feels
-  cannot be judged until there is a screen, and every constant is provisional. Built by Codex;
-  three review rounds.
-
-- **Rabakz rules (R-01).** `games/rabakz/src/rules`: the untimed buzzer race with its 15-step
-  tie window, lock-out, skip and idle reveal, scoring with streaks and the doubled final round,
-  teams, scoreboard every 5 questions, joins and leaves. Takes questions in the bank's shape
-  with picture credits. Passes the conformance kit in four scenarios with skips. Rules only: no
-  screen yet. Built by Codex; three review rounds, last fix by the integrator.
-
-- **Tabao Rush items (T-02).** Carrying one thing, endless crates with a floor cap, counters,
-  throwing on a 377 ms flight and catching, with the floor item a press would take shown in the
-  view. No item lost or duplicated in 586,000 reviewed cook-steps; step time stays flat through
-  a whole round of button-mashing. Rules only: no screen yet. Built by Codex; two review rounds.
-
-- **Netcode (C-04).** `packages/netcode`: pairing clients for host and phone, the two WebRTC
-  data channels, input sending and receiving into the real input buffer, the control channel,
-  link quality, and a connection lifecycle that survives host blips, early joiners and eight
-  phones at once. 107 tests, including 45 written by the reviewer against the pairing
-  server's real room logic. **Simulated connections only: it has never run in a browser.**
-  Built by Codex; three review rounds.
-
-- **Game dev harness (F-05).** `@kaki/platform/harness`: a headless match runner through the
-  same path the console will use, scripted controllers as plain data, seeded bots, record and
-  replay with checkpoints once a simulated second, text timelines and a command-line `play`
-  and `replay`. Each of the three games has a harness test playing whole matches. The bare dev
-  page with keyboard controls is F-05b. Built by Codex; two review rounds.
-
-- **Tabao Rush stations (T-03).** Chop, wok, pot, grill, rice, drinks, plating, sink and bin
-  as mechanisms; burning with a warning; fire on one kitchen clock with a single extinguisher;
-  items that record what was done to them. No item lost or duplicated in 1.17 million reviewed
-  cook-steps; a busy-kitchen step stays under a hundredth of a millisecond after warm-up.
-  Recipes, plates that hold several things and serving are T-04. Rules only: no screen yet.
-  Built by Codex; two review rounds.
-
-- **Session runner (C-10).** `packages/platform/src/session`: runs any game in the host loop,
-  routes inputs and taps, sends each phone its layout and private view only when the content
-  changes, pause and resume, reconnect, shortage of players, teams fixed for a match, results
-  and back to the picker, recordings the dev harness can replay. Whole matches of all three
-  games match the harness step for step; privacy holds through reconnects, leader changes and
-  mid-match joins. Simulated transport only: no screen and no real network yet. Built by Codex;
-  three review rounds, last fix by the integrator.
-
-- **Reconnect (C-05).** `packages/platform/src/reconnect`: a phone that sleeps, reloads or
-  drops returns to its seat within two minutes with the same colour, name, score and private
-  view; a reloaded host page brings back the room, players, leader, teams and last results and
-  returns to the lobby (the running match is lost, OQ-031). Saved data is bounded, validated
-  strictly and holds nothing secret. Fake storage and simulated connections only: not yet
-  proven on a real phone or browser. Built by Codex; two review rounds, last fix by the
-  integrator.
-
-- **Pairing server limits (C-03).** Limits per client and per network on room creation,
-  connection attempts, wrong or abandoned joins and silent sockets, with nothing about a client
-  written to storage. Honest traffic (eight phones on one address, a school, a long evening)
-  is never refused in tests. The 16-step smoke test passes on a real local server, where it
-  caught a fault four review rounds had missed. **Not deployed, and not proven on Cloudflare's
-  edge:** a staging probe is required first (D-089, OQ-030). Built by Codex; five review
-  rounds and three smoke rounds.
-
-- **Tabao Rush recipes (T-04).** The seven dishes as data; plates, bowls and cups that hold
-  food; racks, a return counter for dirty containers and washing; laksa, mixing and spreading;
-  a serving counter that accepts a correct dish and refuses a wrong one with a specific reason
-  without consuming it. Each dish is cooked and served from crates by walking and button
-  presses in a scripted test. No food or container lost or duplicated in the reviewed fuzz, no
-  soft lock found. Orders, patience and scoring are T-05. Rules only: no screen yet. Built by
-  Codex; three review rounds.
-- **Tabao Rush levels (T-06).** A level format (grid, spawns for eight cooks, stations with
-  facing, racks and their stock, dishes, round length, star base, venue), a validator that
-  returns plainly worded problems and never throws, and a loader that validates before it
-  builds the starting state. Two **test kitchens**, not final levels: a small kopitiam
-  (chicken rice and kopi) and a zi char kitchen with all seven dishes and fires. Rules are
-  D-093 and provisional. Twists are refused until they have behaviour, so no level declares
-  one. The game itself still starts on the old fixture kitchen; real levels, twists and
-  layouts fair at eight cooks are T-11. Nothing drawn. Built by Codex; two review rounds.
-- **Host lobby (C-07): the first screen.** `apps/web` (Vite and Preact, D-088) serves `/host`:
-  it creates a room on the pairing server and shows the room code, a QR code of the join
-  link, eight seats with name, seat colour, connection quality, leader mark and a held seat's
-  countdown, and a screen each for creating, restoring, unreachable, expired and taken over
-  by another tab. Seen by the integrator in desktop Chromium at 720p, 1080p and 4K against a
-  real local pairing server: a room is created, a reload reopens the same room, a room the
-  server no longer has shows "This room has expired", and stopping the server while a room is
-  open keeps the room on screen and retries at a paced rate. **Not yet seen:** a real TV,
-  Safari, Firefox (phones joining and an outage were seen later, in C-08). The readings of
-  the chosen board are D-090 and D-092. `/` is a placeholder link. **A fault shipped
-  in this slice and was missed by the integrator and the review:** a player who joined after a
-  seat's wipe had finished showed as "Seat N" with no name (the committed reduced-motion
-  screenshot shows it). The UAT harness exposed it; fixed in C-08. Built by Codex over five fix rounds; three review rounds; the
-  integrator's browser checks found two faults the reviews had not (tiny names, an expired
-  room looping) and one of the integrator's own evidence claims was wrong and is withdrawn in
-  the report.
-- **Saving on the TV, and the detail benchmark (C-13 part 1), code only.** A store for scores,
-  stars and settings on the TV's browser, safe against corrupt, foreign, oversized and newer
-  records, and a benchmark that judges dropped frames (D-111, D-113). Nothing visible yet: the
-  settings screen and running the benchmark on the lobby are part 2, and the benchmark has no
-  real workload until the game renderer exists (OQ-036), so "auto" means full detail today.
-  Tested by unit tests only. Two review rounds.
-- **Message for browsers that can't run it (C-14).** A browser missing something the game needs
-  sees "This browser can't run Kaki Arcade", the line for its device (computer, or the join
-  link on a phone) and what is missing in plain words, instead of a broken page. Browsers too
-  old to load the app at all (no modules, a failed early check, code they can't read) get a
-  plain version of the same message, and so does a browser with JavaScript off. Seen working
-  in Chromium on the development and production builds, at 320 to 1280 px wide; every normal
-  page still loads. Not proven: a real old Safari or Android, WebKit and Firefox engines (X-05).
-  Built by Codex over four fix rounds; two review rounds. The integrator's browser checks
-  found that the round-3 backstop showed the message in a working browser (fixed in round 4).
-- **Phone controller shell (K-01), development page only.** `/play?demo=controller` shows the
-  landscape controller frame: a one-line header with the seat number in its colour, the name
-  (cut with an ellipsis when long) and the link state as icon plus word, an empty play area,
-  and "Turn your phone sideways" in portrait. While shown, the page cannot scroll, zoom, select
-  text or pull to refresh, and it asks the phone to stay awake, saying "Keep your screen on"
-  only if refused. Tested in Chromium phone emulation from 320 to 844 px wide. Not proven: real
-  iPhone and Android (S-05); not yet the page a seated player sees (C-16); no stick or buttons
-  yet (K-02, K-03).
-- **Floating left stick (K-02), development page only.** `/play?demo=controller` shows a
-  dashed stick area; the base appears where the thumb lands (kept inside the area, D-116), the
-  knob tracks the thumb 1:1 and stretches with deflection, rubber-bands past the edge, and
-  eases back and fades on release. A second finger never steals it; hiding the page, losing
-  focus, resizing or a cancelled touch release it. Reduced motion drops the stretch and the
-  easing. Tested in Chromium phone emulation at 844 and 667 wide. Not proven: real phones
-  (K-07); phone frame timing (PERF-012, perf harness); stick and buttons together (K-04).
-- **Buttons (K-03), development page only.** `/play?demo=controller&controls=buttons` shows
-  L, Start and R along the top, a D-pad, and the shape diamond (cross, circle, square,
-  triangle in their fixed colours, white rims). Sizes follow the phone (110 px shape buttons
-  at 844 × 390, about 121 at 932 × 430; 89 × 68 for the rest) with at least 13 px between
-  controls. A press shows at 0.97 at once and vibrates briefly; the release eases. Several
-  buttons can be held at once, the D-pad slides between directions, and a cancelled touch,
-  a hidden page or losing focus releases everything. Tested in Chromium phone emulation at
-  667, 844 and 932 wide. Not proven: real phones and vibration on hardware (K-07); frame
-  timing (PERF-012); the per-game layouts (K-04).
-- **Rabakz TV screen (R-03), development page only.** The question, four options with letter
-  and shape, who has answered, lock-outs and wrong options marked without colour alone, and
-  the reveal, at reading size for 720p to 4K with eight players. A correct option pulses once
-  in its own colour; between questions with a different layout the block changes by one
-  mask; the winner's tick keeps its place after the name. Opened by the integrator in a
-  browser across rounds 7 to 9. Not in the console yet (C-10/C-15), not on a TV, no real
-  pictures or fonts. Performance run (`pnpm perf -- rabakz-screen`) is diagnostic only:
-  median 16.7 ms frames, one unexplained 217 ms frame in the first run that did not repeat.
-- **Game picker (C-09).** From the lobby the leader opens a picker on the TV listing all three
-  games with name, player range and blurb; games that cannot be played with the players in the
-  room say why. The leader's phone moves the focus (Previous, Next), selects, goes back and
-  starts; other phones show who is choosing. The chosen tile grows into its start screen with
-  the seats along the bottom. A failed game load shows a warning on TV and phone and Start can
-  be pressed again; an empty room returns the TV to the lobby with its join code; the leader
-  leaving hands the picker to the next leader. Tested with two real phone contexts in Chromium
-  (all checks pass) and opened by the integrator. **Not proven:** a TV, real phones, Safari;
-  frame time of the tile moves on the TV; a successful Start does nothing yet (C-10). The
-  start-screen layout awaits Randy's choice on the design board. Built by Codex over ten fix
-  rounds with four reviews; the integrator's browser runs found two one-line faults the unit
-  tests could not (the stage grid's columns grew while a tile resized; a mask was paused) and
-  one regression (the focus ring hidden at rest), all fixed.
-- **Performance harness (F-08).** `pnpm perf` runs every installed game at 1, 4 and 8 players
-  with seeded bots and reports step time, allocation and garbage-collection pauses;
-  `pnpm perf -- lobby-8 --phones 8` pairs eight real phone contexts in a visible browser and
-  records host frame times, long tasks, the display's refresh rate and whether each link is
-  direct. Both ran on the dev Mac (exit 0). **No performance budget has been assessed by it:**
-  the only screens are the lobby, the join page and the picker, so PERF-001, PERF-010,
-  PERF-012 and PERF-030 all read "not assessed". Built by Codex over two fix rounds with two
-  reviews; the browser layer failed on its first real start (an import hook rewrote paths
-  inside Playwright) and the integrator fixed it. **Not proven:** 1 and 4 phones, headless,
-  a production build, a quiet machine, anything on a TV or a real phone.
-- **UAT harness (F-07).** `pnpm uat -- <slice>` starts the web app and a local pairing server,
-  drives one host and up to eight phone browser contexts, takes settled screenshots and
-  transition strips, fails on unexpected browser errors, enforces step and run deadlines and a
-  size cap, stops everything it started, and writes a report that claims nothing was looked at.
-  Scripts exist for the host lobby (31 steps) and the join page (14 steps, eight phones, a
-  ninth refused, host reopen, a 25-second pairing outage) and both pass in Chromium. Its first
-  runs found a real lobby fault (a late joiner shown as "Seat N"). Built by Codex over four fix
-  rounds with two reviews; Codex cannot run a browser, so the integrator made eight small fixes
-  from real runs, and the last fix round was checked by running, not by a third review. The
-  integrator's claim that the first strips showed the seat wipe was wrong and is withdrawn in
-  the report; the final strips do show it. **Not proven:** headed mode, the thumb helper,
-  WebKit and Firefox.
-- **Phone join page (C-08).** `/play` on a phone: the room code typed, pasted, or carried by
-  the link; a name; then the lobby with the seat number, colour and name, a leader mark,
-  "Change name" on its own screen and "Leave". A screen each for a full room, a room not
-  found, a closed room, an unreachable room, the host disconnected, a seat taken over by
-  another tab, a hold that ended, an expired seat, a game in progress and an out-of-date
-  page. `pnpm dev` starts the web app and the local pairing server together. Seen by the
-  integrator in desktop Chromium against a real local pairing server with eight emulated
-  phones: all eight seated in under half a second each, a ninth told the room is full, a
-  duplicate name numbered, a phone reload returning to its seat, the host page closed and
-  reopened with all eight back, and the pairing server stopped for 22 seconds with every phone
-  still connected and a rename reaching the TV. The last fix round's flows were checked with
-  two phones, not eight. **Not seen:** a real phone or QR scan, Safari, Firefox, the on-screen
-  keyboard, a screen reader, a player joining mid-game (no game can start). Rulings in D-095.
-  Built by Codex over four fix rounds; three review rounds; the integrator's browser checks
-  found five faults the unit tests had not (names missing on the TV, an outage dropping every
-  phone, wrong lobby wording, a doubled notice, `localhost` refused by the dev pairing server).
-- **Tabao Rush orders and scoring (T-05).** A seeded order queue per kitchen with patience and
-  a last-quarter warning; serving only against an open order; points by dish, a speed tip and
-  a loss for an expired order; a 3 minute 30 second round that ends exactly on time; 0 to 3
-  stars; order rate, queue size and star thresholds scaled by crew size, with stars based on
-  the average crew over the round so leaving cannot earn them. A full round runs at 1, 2, 4
-  and 8 cooks in tests. **Every number is provisional** (D-091): worked out by arithmetic,
-  not by play (OQ-032). A cook leaving never removes an order card. Players who join
-  mid-round watch and share the score. Rules only: no screen yet. Built by Codex; two review
-  rounds, the last must-fix confirmed by the integrator against the reviewer's test.
+### Tooling and performance
+- Shared UAT helpers: paused-clock waits, press until pressed, Ready for every phone, true press counts with retries flagged in REPORT.md, room-creation diagnostics (F-11; D-313).
+- `pnpm verify` runs workspace, types, ESLint, design lint, unit tests, budgets and the trace
+  check, and fails on each (F-01); `trace_check.py` tracks 152 requirements (PRD v1.1).
+- Design tokens and motion helpers in `packages/ui` with reduced-motion handling (F-06).
+- Sim core (seeded RNG, fixed step, input buffer, replay) and a headless dev harness with bots
+  (F-03, F-03b, F-03c, F-05).
+- `pnpm uat` drives a TV and up to eight phones, with Chromium, Chrome or WebKit TVs and Chromium
+  or WebKit phones (F-07, X-05; D-212).
+- `pnpm perf`: game step at 1, 4 and 8 players (PERF-040 assessed from 10,000+ samples), browser
+  scenarios incl. a full scored Ali Bomb match, and `pnpm perf -- controller` (F-08, F-10,
+  P-09, K-08; D-148, D-277, D-305).
+- Each conformance test has its own time limit (4× its slowest run alone); no budget changed
+  (C-20; D-259).
+- Network spike: 8 emulated phones over WebRTC on one Mac, p95 27 ms, no loss; one touch-driven
+  phone was over budget (S-01, in progress; OQ-028).
+- Docs, `HANDOFF.md`, `PLAN.md` and the backlog of 97 issues across 10 tracks.
 
 ## Does not exist yet
 
-- No controller or game screen yet; the picker stops at "Starting…" until C-10 wires the session.
+- Music playback, styles chosen (A-12; D-314); tilt, shake and swipe
+  (rest of CTRL-003).
+- The wok shake (T-08b)
+  (ring contrast, step-row offset, larger leader hint).
+- Wok Kaki level select (T-13, merged 2026-11-21, batch UAT pending): after co-op is chosen the TV shows the eight levels as a 4 × 2 grid with thumbnails and each level's best stars saved on this TV; the leader picks on their phone with the stick, Circle and Cross, other phones say who is choosing; Play again highlights the level just played.
+- Wok Kaki: bots fill short-handed rooms to the leader's chosen team size (T-12) and cook useful dishes on all eight levels at teams of 2, 4 and 8 (T-12b, merged 2026-11-21, UAT pending; star thresholds for larger teams go to T-16). Level 1 is the real round (T-17, merged, UAT pending) and the TV draws its baked Blender background (T-20, merged 2026-11-20; the bake's flat margin and plated racks are re-baked in A-06b, D-331), with T-07's placeholder cues instead of the
+  A-05 sprite and step words instead of the A-11 icons; the eight co-op levels with twists, a moving trolley and fires from level 5 (T-11) and a
+  trimmed Blender bake for every level (A-06b) are merged, UAT pending (2026-11-21); level select (T-13)
+  and sound (T-15) are merged; the versus rules (T-14a) are merged (2026-11-21), the versus screen
+  (T-14b) is merged (2026-11-21); the arena bakes (A-15) are merged (2026-11-21), drawn in Blender with team trim and each arena's twist prop; bots in versus (T-14c) are not merged yet.
+- No real game has a benchmark scene, so Auto means Full (until T-17); no settings screen for Full
+  or Lower (C-13 part 2).
+- No save when the page closes mid-match (Rabakz solo, R-06); relay credentials (C-02).
 
 ## Design gate
 
@@ -315,14 +202,27 @@ listed as working. Updated in the same slice as any change (`WORKFLOW.md` step 5
 
 ## Performance numbers
 
-No budget has been assessed yet. Diagnostics from `pnpm perf` on the dev Mac (Apple M3,
-2026-11-17, other jobs running, so rough): simulation step at eight players, 95th percentile
-0.008 ms for Tabao Rush and under 0.001 ms for Peek Poker and Rabakz; game-only allocation
-per step at eight players about 27 KB (Tabao Rush), 10 KB (Peek Poker), 10 KB (Rabakz); lobby
-with eight phones on a 75 Hz display, frame time 95th percentile 14.1 ms, worst frame 120 ms.
+Latest figure per budget, on the dev Mac (Apple M3). Only PERF-020 has been assessed, in an
+emulated browser.
 
-| Date | Slice | Players | Frame p95 (laptop) | Frame p95 (TV) | Input p95 (direct) |
-|---|---|---|---|---|---|
+- **PERF-001 frame (16.7 ms p95):** Ali Bomb taken as passed by Randy (D-317); measured full match, 8 phones, production
+  Chrome: median 16.7, p95 18.3 (over budget), max 33.3 ms, no long tasks; macOS reported no
+  display rate (P-09).
+- Diagnostics, development build: Wok Kaki tutorial-to-round p95 18.0 ms, max 18.8
+  (T-10); Ali Bomb 8 phones p95 18.2 ms (P-12); Rabakz screen 8 phones, headless, p95 16.8 ms,
+  max 33.3 (R-20). Wok Kaki production frame time not yet measured.
+- **PERF-010 input (50 ms p95):** 32.2 ms at 8 phones, every press shown on the next frame
+  (P-13, development build, Chromium).
+- **PERF-020 controller start-up (2,000 ms):** 174.4 ms (R-19, production build, headless
+  Chromium slowed 4x). Controller page about 165 KB gzip of 300,000 B (165,356 B at T-19's check, 2026-11-20).
+  TV deploy shell (PERF-022) 1,494,443 B gzip of 1,500,000 with menu music and the Settings screen on main (2026-11-20); about 5.5 KB of headroom, so the next shell change must find bytes first.
+- **PERF-040 game step (3.34 ms):** not assessed, run under contention (load about 20 on 8 cores):
+  p99 Ali Bomb 0.0031, Rabakz 0.0048, Wok Kaki 0.0406 ms (F-10).
+- **Transfer and decoded size:** deploy shell 684,398 B gzip of 1,500,000 (X-10); Wok Kaki
+  kopitiam round 2,643,604 of 8,000,000 B sent and 68,600,688 of 256,000,000 B decoded; cook
+  portraits 53,018 of 60,000 B (T-09).
+- Allocation per step at eight players about 27 KB (Wok Kaki), 10 KB (Ali Bomb and Rabakz)
+  (2026-11-17, rough). Reconnect 151.8 ms, host recovery 2,181.6 ms, 8 phones (C-15).
 
 ## Real-device checks
 
@@ -330,7 +230,52 @@ None run yet (`UAT.md` §5).
 
 ## Known gaps and risks
 
-- Performance budgets are targets, not measurements, until M2.
-- Whether the TCL Q65's own browser can run the game is unknown (REL-005).
-- Names are not checked for trademarks (OQ-001).
-- Boards 1, 3, 4 and 5 still need Randy's choices; nothing visible is built before them.
+**Everywhere**
+- Real phones (Android and iPhone, incl. home-screen installs and vibration), a real TV and its
+  browser at 3 m, a real game pad and remote (OK key), real Wi-Fi and a relay: none tested
+  (K-07, S-05, S-03b, X-09).
+- PERF-001 never assessed: needs the lid closed and the display or TV at 60 Hz before a
+  milestone run (D-277). PERF-040 has not passed on a quiet machine. No Chrome launch run.
+- Pairing server and counts not deployed or proven on Cloudflare's edge; a staging probe comes
+  first (D-089, X-06, OQ-030).
+- Browsers: Playwright WebKit phones never seat locally (D-212); Edge, real Safari, Firefox, old
+  Android and TV browsers untested (OQ-051). TCL Q65's browser is unknown (REL-005).
+- Performance budgets are targets, not measurements, until M2. Names: X-07's web check flags Wok Kaki and
+  Ali Bomb (medium risk), register searches by hand still due; Randy decides (OQ-001). Rabakz phones' departures from board 4 still open for Randy (OQ-050).
+
+**Platform and console**
+- Sound: a real TV's autoplay block, sound after the TV sleeps and pad-only TVs (one click or key
+  needed) are unproven (C-24, X-09). Effects volume needs Randy's ear (D-168).
+- Rejoin: the room code stays on the TV during play as a corner chip, and the waiting panel shows the code large (C-29d, D-321); merged, UAT pending (D-318); no console perf run yet
+  (C-29). A private window or cleared data can rejoin after removal (accepted v1 limit, C-23).
+- Occupied TV lobby cards use 21 px text, waiting for Randy (OQ-054). A keyboard or pad leader
+  cannot change settings (OQ-042). Totals kept across reloads are shown on no screen (OQ-044).
+- Privacy limiter wording (OQ-030) and how the adapted bank is offered (OQ-045) are open; serving
+  the questions file on production hosting is unproven (X-06).
+- The Results Play again / Continue still carries a cross (OQ-056).
+- A tap made just before a pause ends can still land as play restarts (F-03).
+
+**Ali Bomb**
+- When five or more players pick one card, markers cover the lower half of its face (OQ-043).
+  Late join and an all-locked early end are not covered by UAT (P-07).
+
+**Rabakz**
+- Singapore pack facts unchecked against any source; Randy's spot-check is outstanding (R-12,
+  R-14). The reveal's chosen option is unlabelled on the phone (R-19).
+- Reduced motion, shared title size, the teamless player, 30- and 50-question cards, streak ties
+  and teams: unit or DOM tests only (R-16, R-18, R-19). Question-to-results crossfade cuts at about
+  400 ms (R-05).
+
+**Wok Kaki**
+- Every movement, dash and scoring number is provisional, set by arithmetic not play (D-091,
+  D-093, OQ-032). T-06 notes the game still starts on the old fixture kitchen.
+- A held dish reads poorly; no timed eight-cook tutorial; versus team colours in play and a still
+  of the badge fade missing (T-09, T-10, T-18). T-07 review 8's minor should-fixes not all closed.
+
+**Art**
+- No 3 m TV check of stations, effects, step icons, dishes (chicken look, cup contents) or the
+  level looks; Randy has not chosen the level look; Golden differs only by a counter band (A-06).
+- The knife hides behind the cap facing SE and the E-facing extinguisher is mostly hidden (A-02b);
+  two cook art points await Randy (D-167). Makcik's face and uncle's band keep cut edges (A-03).
+- Spray rotation and nozzle fit untested; some grain in steam and spray (A-07b). Step icons on
+  light cards only; spread is the weakest (A-11). Baked plates on racks (OQ-055).

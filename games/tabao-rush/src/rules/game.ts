@@ -1,10 +1,18 @@
+import { readProgress, saveProgress } from '../level-progress';
+import { advanceVersus, versusResults } from './versus';
+import { advanceTrolley, initialTrolley, trolleyCollision } from './trolley';
+import { botInputs } from './bots';
+import { TUTORIAL_STEPS, tutorialStep } from './tutorial';
+import { HEADS, pickLayout, pickStep } from './cook-picker';
+import { controllerImages } from './controller-images';
 import { meta } from './meta';
 import { ageOrders, arriveOrders, ensureOrders, resizeOrders, stars } from './orders';
 import { createRng } from '@kaki/sim-core';
 import { secondsToSteps } from '@kaki/platform';
-import type { ControllerLayout, GameModule, PlayerInfo } from '@kaki/platform';
+import type { ControllerLayout, GameModule, PlayerInfo, SetupContext } from '@kaki/platform';
 import { prepareStations, advanceStations, stationViews } from './stations';
-import { TEST_LEVEL } from './level';
+import { roundLevel } from '../levels/round';
+import type { RoundOptions } from '../levels/round';
 import { dropLeaving, floorPickup, interactItems, landItems, actionPreview } from './items';
 import { moveCooks } from './movement';
 import { inventory, items, participant, SOFT_SEPARATION } from './state';
@@ -12,9 +20,9 @@ import type { Cook, TabaoState } from './state';
 import { targetTile } from './target';
 
 export const ROUND_STEPS = secondsToSteps(210);
-/** Level data may override the default before the first step; the endpoint then stays fixed. */
+/** At tick zero, level duration replaces only the default endpoint; custom endTick wins. */
 function endTick(state: TabaoState): number {
-  if (state.tick !== 0 || state.level.roundSeconds === undefined) return state.endTick;
+  if (state.tick !== 0 || state.level.roundSeconds === undefined || state.endTick !== ROUND_STEPS) return state.endTick;
   const steps = secondsToSteps(state.level.roundSeconds);
   if (!Number.isSafeInteger(steps) || steps < 1) throw new Error('Round length must be positive');
   return steps;
@@ -23,16 +31,12 @@ const PLAY_LAYOUT: ControllerLayout = {
   revision: 0,
   controls: [
     { kind: 'stick', id: 'move' },
-    { kind: 'button', id: 'cross', button: 'face-bottom', label: 'Pick / place' },
-    { kind: 'button', id: 'circle', button: 'face-right', label: 'Act', disabled: true },
-    { kind: 'button', id: 'square', button: 'face-left', label: 'Dash', disabled: true },
+    { kind: 'shake', id: 'wok-toss', button: 'face-right' },
+    { kind: 'button', id: 'cross', button: 'face-bottom', label: 'Pick up' },
+    { kind: 'button', id: 'circle', button: 'face-right', label: 'Act' },
+    { kind: 'button', id: 'square', button: 'face-left', label: 'Dash' },
     { kind: 'button', id: 'triangle', button: 'face-top', label: 'Throw' },
   ],
-};
-const STATION_LAYOUT: ControllerLayout = {
-  revision: 1,
-  controls: PLAY_LAYOUT.controls.map((control) => control.id === 'circle'
-    ? { kind: 'button', id: 'circle', button: 'face-right', label: 'Act' } : control),
 };
 const WATCH_LAYOUT: ControllerLayout = {
   revision: 0,
@@ -40,7 +44,7 @@ const WATCH_LAYOUT: ControllerLayout = {
 };
 
 function spawn(state: TabaoState, player: PlayerInfo): Cook {
-  const at = state.level.spawns.find((point) => state.cooks.every((cook) =>
+  const at = state.level.spawns.find((point) => (!state.versus || point.kitchen === state.level.kitchenIds?.[player.team ?? 0]) && state.cooks.every((cook) =>
     Math.hypot(cook.x - point.x, cook.y - point.y) >= SOFT_SEPARATION));
   if (at === undefined) throw new Error('Movement fixture needs a free spawn');
   return {
@@ -55,59 +59,101 @@ function spawn(state: TabaoState, player: PlayerInfo): Cook {
   };
 }
 
+function initialiseRound(seed: number, players: readonly PlayerInfo[], options: RoundOptions, context: SetupContext): TabaoState {
+  const versus = context.teams;
+  if (versus && (players.some(p => p.team === undefined) || !players.some(p => p.team === 0) || !players.some(p => p.team === 1))) throw new Error('Versus needs at least one person on each team');
+  const rng = createRng(seed), level = roundLevel({ ...options, versus });
+  let state: TabaoState = {
+    phase: 'pick', pickRevision: 0, progress: readProgress(context.saved),
+    ...(versus ? { versus: true } : {}),
+    ...(!versus && context.firstInRoom ? { tutorial: { step: 0, done: [] } } : {}),
+    inventory: inventory(),
+    nextItemId: 0,
+    rng, level, ...initialTrolley(level, rng),
+    ...(options.levelId === undefined ? {} : { roundLevelId: options.levelId }),
+    players: [],
+    cooks: [],
+    tick: 0,
+    endTick: ROUND_STEPS,
+  };
+  for (const player of players) state = tabaoRush.join(state, player);
+  return { ...state, picks: state.players.filter(p => !p.spectating).map(p => ({ player: p.id, head: p.seat - 1, cursor: p.seat - 1, ready: false })) };
+}
+
 export const tabaoRush: GameModule<TabaoState> = {
   meta,
+  controllerImages,
   settings: { fields: [] },
-  init(seed, players) {
-    let state: TabaoState = {
-      inventory: inventory(),
-      nextItemId: 0,
-      rng: createRng(seed),
-      level: TEST_LEVEL,
-      players: [],
-      cooks: [],
-      tick: 0,
-      endTick: ROUND_STEPS,
-    };
-    for (const player of players) state = tabaoRush.join(state, player);
-    return state;
+  init(seed, players, _settings, context) {
+    return initialiseRound(seed, players, {}, context);
   },
   step(state, inputs) {
+    if (state.phase === 'pick') return pickStep(state, inputs);
+    if (state.phase === 'tutorial') return tutorialStep(state, inputs);
     const end = endTick(state);
-    if (state.tick >= end) return state.orderEvents?.length || state.serviceEvents?.length
-      ? { ...state, orderEvents: [], serviceEvents: [] } : state;
+    if (state.tick >= end) return state.orderEvents?.length || state.serviceEvents?.length || state.saboEvents?.length
+      ? { ...state, orderEvents: [], serviceEvents: [], ...(state.versus ? { saboEvents: [] } : {}) } : state;
     if (end !== state.endTick) state = { ...state, endTick: end };
+    state = advanceVersus(prepareStations(ensureOrders(advanceTrolley(state.saboEvents?.length ? { ...state, saboEvents: [] } : state))));
+    const driven = botInputs(prepareStations(ensureOrders(state)), inputs);
+    state = driven.state; inputs = driven.inputs;
     const ready = ensureOrders({ ...state, serviceEvents: [], orderEvents: [] });
     const interacted = ageOrders(advanceStations(interactItems(prepareStations(ready), inputs)));
     const next = landItems({
       ...interacted,
       tick: state.tick + 1,
-      cooks: moveCooks(state.level, state.cooks, inputs, state.tick),
+      cooks: moveCooks(trolleyCollision(state), state.cooks, inputs, state.tick),
     });
     return next.tick < next.endTick ? arriveOrders(next) : next;
   },
   join(state, player) {
-    if (state.players.some((entry) => entry.id === player.id) || state.players.length >= 8) {
+    if (state.versus && (player.team === undefined || state.cooks.filter(c => c.kitchen === state.level.kitchenIds?.[player.team ?? 0]).length >= 4)) {
+      if (state.players.some(p => p.id === player.id)) return state;
+      return { ...state, players: [...state.players, { ...participant(player, state.tick), spectating: true }].sort((a, b) => a.seat - b.seat) };
+    }
+    const hadBots = state.players.some(p => p.bot);
+    // Free a simulation seat in every phase before admitting a phone.
+    if (!state.players.some(p => p.id === player.id)) {
+      const replaced = state.players.find(p => p.bot && p.seat === player.seat) ?? (state.players.length >= (state.teamSize ?? 8) ? state.players.findLast(p => p.bot) : undefined);
+      if (replaced) state = tabaoRush.leave(state, replaced.id);
+    }
+    if (state.players.some((entry) => entry.id === player.id) || state.players.filter(p => !p.bot).length >= 8) {
       return state;
     }
-    const players = [...state.players, participant(player, state.tick)]
+    const joined = participant(player, state.tick);
+    const midGame = state.tick > 0 || (state.pickSteps ?? 0) > 0;
+    const players = [...state.players, { ...joined, joinedMidGame: midGame, spectating: state.phase === undefined ? joined.spectating : state.phase !== 'pick' && !(state.phase === 'tutorial' && !hadBots) }]
       .sort((a, b) => a.seat - b.seat);
-    const cooks = state.tick === 0 ? [...state.cooks, spawn(state, player)] : state.cooks;
-    return { ...state, players, cooks };
+    const cooks = (state.tick === 0 || (state.phase === 'tutorial' && !hadBots)) && (state.phase !== 'tutorial' || !hadBots) && !(state.phase === 'play' && (state.pickSteps ?? 0) > 0) ? [...state.cooks, spawn(state, player)] : state.cooks;
+    const taken = new Set(state.picks?.map(p => p.head));
+    const head = HEADS.findIndex((_, i) => !taken.has(i));
+    return { ...state, players, cooks, ...(state.picks ? { picks: [...state.picks, { player: player.id, head, cursor: head, ready: false }], pickRevision: (state.pickRevision ?? 0) + (state.phase === 'pick' ? 1 : 0) } : {}) };
   },
   leave(state, id) {
     if (!state.players.some((entry) => entry.id === id)) return state;
     const dropped = dropLeaving(state, id);
+    const botPlans = Object.fromEntries(Object.entries(state.botPlans ?? {}).filter(([player]) => player !== id));
     return resizeOrders({
       ...dropped,
+      ...(state.botPlans ? { botPlans } : {}),
+      ...(state.picks ? { picks: state.picks.filter(p => p.player !== id), pickRevision: (state.pickRevision ?? 0) + (state.phase === 'pick' ? 1 : 0) } : {}),
       players: state.players.filter((entry) => entry.id !== id),
       cooks: state.cooks.filter((cook) => cook.id !== id),
     });
   },
   publicView(state) {
-    const prepared = prepareStations(ensureOrders(state));
-    const inTransit = new Set(prepared.returns?.map((r) => r.item.id));
+    const prepared = prepareStations(state.phase === 'tutorial' ? state : ensureOrders(state));
+    // A sabo plate in flight is drawn on its arc (publicView.sabo), never still in the launcher's hands.
+    const inTransit = new Set([...(prepared.returns?.map((r) => r.item.id) ?? []), ...(prepared.sabo ?? []).map((f) => f.item.id)]);
     return {
+      phase: state.phase ?? 'play',
+      ...(state.versus ? { versus: true, pantry: state.pantry ?? null, gold: state.gold ?? null, sabo: state.sabo ?? [], saboEvents: state.saboEvents ?? [], standings: versusResults(prepared).teams } : {}),
+      ...(state.roundLevelId === undefined ? {} : { roundLevelId: state.roundLevelId }),
+      ...(state.phase === 'tutorial' ? { tutorial: state.tutorial } : {}),
+      picks: state.picks ?? [],
+      pickLeader: state.pickLeader ?? null,
+      heads: Object.fromEntries((state.picks ?? []).map(p => [p.player, HEADS[p.head] ?? 'cap'])),
+      ...(state.trolley ? { trolley: state.trolley } : {}),
       level: state.level,
       items: items(prepared).filter((item) => !inTransit.has(item.id)),
       stations: stationViews(prepared),
@@ -127,25 +173,46 @@ export const tabaoRush: GameModule<TabaoState> = {
       endTick: endTick(state),
     };
   },
-  privateView: () => null,
+  privateView() { return null; },
   controllerLayout(state, id) {
-    return state.players.some((player) => player.id === id && !player.spectating)
-      ? Object.values(state.stations ?? {}).some((s) => s.type !== 'return-counter' && s.type !== 'dish-rack' && s.type !== 'serving' && s.type !== 'bin')
-        ? STATION_LAYOUT : PLAY_LAYOUT
+    if (state.phase === 'pick' && state.players.some(p => p.id === id && !p.spectating)) return pickLayout(state, id);
+    if (state.phase === 'tutorial' && state.tutorial && state.cooks.some(c => c.id === id)) {
+      const step = state.tutorial.step;
+      return { revision: state.pickRevision ?? 0, controls: [
+        { kind: 'text', id: 'header-heading', text: `Step ${String(step + 1)} of 4`, tone: 'note' },
+        { kind: 'options', id: 'header-action', audience: 'leader', options: [{ id: 'skip-tutorial', label: 'Skip tutorial' }] },
+        ...PLAY_LAYOUT.controls.map(c => ({ ...c, ...(c.kind === 'button' ? { disabled: false } : {}), highlighted: c.id === TUTORIAL_STEPS[step]?.control })),
+      ] };
+    }
+    const layout = state.players.some((player) => player.id === id && !player.spectating)
+      ? PLAY_LAYOUT
       : WATCH_LAYOUT;
+    return state.picks && layout !== WATCH_LAYOUT ? { ...layout, revision: layout.revision + (state.pickRevision ?? 0) } : layout;
   },
-  isOver: (state) => state.tick >= endTick(state),
+  // The tutorial has no clock and treats a disconnected cook as done, so it never pauses for a missing player.
+  pauseOnDisconnect: (state) => state.phase !== 'tutorial' && state.tick < endTick(state),
+  isOver: (state) => state.phase !== 'tutorial' && state.tick >= endTick(state),
   results: (state) => {
-    const kitchens = ensureOrders(state).kitchens ?? [];
+    const kitchens = state.phase === 'tutorial' ? [] : ensureOrders(state).kitchens ?? [];
+    if (state.versus) return versusResults({ ...state, kitchens });
     const score = kitchens.reduce((sum, k) => sum + k.score, 0);
     return {
       mode: 'coop', score,
-      ...(state.players.length ? { extras: { stars: kitchens[0] ? stars(kitchens[0]) : 0 } } : {}),
-      players: state.players.map((player) => ({
+      ...(state.phase !== 'tutorial' && state.players.length ? { extras: { stars: kitchens[0] ? stars(kitchens[0]) : 0 } } : {}),
+      players: state.players.filter(p => !p.bot).map((player) => ({
         id: player.id, place: 1, score, joinedMidGame: player.joinedMidGame,
       })),
     };
   },
+  save: saveProgress,
   assets: () => [],
   secrets: () => [],
 };
+
+/** T-11: select a round programmatically without adding a lobby setting (T-13). */
+export function createRound(options: RoundOptions = {}): GameModule<TabaoState> {
+  roundLevel(options); // Refuse an unknown id before a session starts.
+  return { ...tabaoRush, init(seed, players, _settings, context) {
+    return initialiseRound(seed, players, options, context);
+  } };
+}

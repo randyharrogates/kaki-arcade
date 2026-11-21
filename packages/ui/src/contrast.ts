@@ -88,6 +88,7 @@ export function themeContrastPairs(theme: Theme): ContrastPair[] {
   add('ink', theme.panel.ink, 'panel', panel, 'body');
   add('secondary', theme.panel.secondary, 'panel', panel, 'body');
   add('accent text', theme.accent.ink, 'accent fill', [theme.accent.fill], 'body');
+  add('highlight', theme.highlight, 'background', background, 'large');
   add('stick outline', theme.stickOutline, 'background', background, 'large');
   add('chip text', theme.chip.ink, 'chip', [theme.chip.fill], 'body');
   return pairs;
@@ -127,8 +128,8 @@ export function fixedContrastPairs(): ContrastPair[] {
     ),
     ...TEAM_NAMES.map(
       (team): ContrastPair => ({
-        id: `white on ${TEAM_THEMES[team].token}`,
-        text: ON_COLOUR,
+        id: `${TEAM_THEMES[team].ink === ON_COLOUR ? 'white' : 'dark'} on ${TEAM_THEMES[team].token}`,
+        text: TEAM_THEMES[team].ink,
         background: TEAM_THEMES[team].colour,
         use: 'large',
       }),

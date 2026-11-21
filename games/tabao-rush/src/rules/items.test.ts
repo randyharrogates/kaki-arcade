@@ -4,8 +4,8 @@ import { cloneState, createRng, deepFreeze, hashState, nextInt } from '@kaki/sim
 import type { SampledInput } from '@kaki/sim-core';
 import { BUTTON, createTick, EMPTY_SETUP, STEP_MS } from '@kaki/platform';
 import type { StepInputs } from '@kaki/platform';
-import { tabaoRush } from './game';
-import { heldItem, itemPress, THROW_RANGE, THROW_STEPS } from './items';
+import { tabaoRush } from './playing.fixture';
+import { dropLeaving, floorTile, heldItem, itemPress, THROW_RANGE, THROW_STEPS } from './items';
 import { clearOfWalls } from './level';
 import { MIN_SEPARATION } from './state';
 import type { Cook, Item, Level, TabaoState } from './state';
@@ -162,11 +162,11 @@ it('TR-002 leaving drops held items; leaving throwers do not cancel flights; spe
   expect(itemPress(joined, 'p1', 'cross')).toBe(joined);
 });
 
-it('TR-002 TR-009 TR-023 layouts keep stable revisions, activate cross/triangle only and expose no secrets', () => {
+it('TR-002 TR-009 TR-023 layouts keep stable revisions, enable all four faces and expose no secrets', () => {
   const state = initial();
   const layout = tabaoRush.controllerLayout(state, 'p1');
   expect(layout.controls.filter((control) => control.kind === 'button' && !control.disabled)
-    .map((control) => control.id)).toEqual(['cross', 'triangle']);
+    .map((control) => control.id)).toEqual(['cross', 'circle', 'square', 'triangle']);
   expect(tabaoRush.controllerLayout(itemPress(state, 'p1', 'cross'), 'p1')).toBe(layout);
   expect(tabaoRush.privateView(state, 'p1')).toBeNull();
   expect(tabaoRush.secrets(state)).toEqual([]);
@@ -325,4 +325,15 @@ it('TR-002 TR-009 untouched item branches and payloads are shared across pure fr
   expect(thrown.inventory).not.toBe(state.inventory);
   expect(items(state)[0]?.place.kind).toBe('held');
   expect(step(thrown).inventory).toBe(thrown.inventory);
+});
+
+it('TR-050 thrown landings and leave drops avoid the trolley tile', () => {
+  const base = carrying(initial([cook('p1',1.5,3.5,0)]));
+  const state = {...base,trolley:{index:0,tile:35}};
+  const thrown = items(itemPress(state,'p1','triangle'))[0];
+  expect(thrown?.place.kind).toBe('flight');
+  if(thrown?.place.kind==='flight') expect(thrown.place.rest.tile).not.toBe(35);
+  const under = {...state,trolley:{index:0,tile:31}};
+  expect(floorTile(under,required(under.cooks[0]))).not.toBe(31);
+  expect(items(dropLeaving(under,'p1'))[0]?.place).not.toEqual({kind:'floor',tile:31});
 });

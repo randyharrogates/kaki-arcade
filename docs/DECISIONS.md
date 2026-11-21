@@ -1037,3 +1037,1207 @@ round 4 (credentials fetched only after validation, role and rate checks, at mos
 per socket; the first-reading wait once per room, kept across hibernation); if C-02's fourth
 review is not clean it is parked as a follow-up before release (M8), since the relay is only
 needed for phones that cannot connect directly.
+
+**D-129 · 2026-11-17 · Claude** (under D-057) — How PERF-020's start-up half is measured until a
+real phone is tested. "A mid-range phone on Wi-Fi" is Chromium with CPU throttling 4× (the
+common mid-tier mobile setting) and a network of 30 Mbit/s down, 15 Mbit/s up and 20 ms
+round-trip, loading the production build with an empty cache, at 844 × 390. "Interactive" is the
+first moment the controller's controls are drawn and a press on one is accepted (its handler
+fires). The check takes the median of 5 cold loads and fails above 2 s. Randy's real-phone test
+(K-07, X-09) remains the final word.
+
+**D-130 · 2026-11-17 · Claude** (under D-057, D-128) — On the console results screen, names in the
+ranking list stay on one line and end with an ellipsis when they do not fit; the two columns keep
+their 1 : 1.618 split whatever the names (`minmax(0, …)` tracks), so a wide 12-character name
+cannot squeeze the winner column. The winner column shows at most 4 player badges; with 5 or
+more tied it shows 3 badges and a "+N" badge. The keyboard hint reads "Enter: play again · Esc:
+game picker". Found by C-16's round 8 review with valid wide-script names (for example Tamil
+conjuncts) at the 12-character limit.
+
+**D-131 · 2026-11-17 · Claude** (under D-057, D-128) — Amends D-126. If the console results
+headline does not fit at 55 px with the names in it, it drops the names: a tie reads "N players
+share first" (team ties "Both teams share first" stays as is if it fits) and a single winner reads
+"Player N wins!" with their seat number, stepping 144 → 89 → 55 again for that text. The names
+are always in the ranking list beside it. This bounds the column for any valid name, whatever
+the script. The "+N" badge for 5 or more tied players uses the chip's brown surface, not the
+accent, so it never reads as a seat colour, and is announced as "N more players".
+
+**D-132 · 2026-11-17 · Claude** (under D-057) — Private panel space on the phone. Controls keep
+priority: the layout engine places the game's controls first (with D-118's margins and gaps), and
+the private panel takes the space left. In that space the panel grows its parts to fill it like
+the engine does (cards up to their natural size, text at 34 px); when space is short, panel text
+steps 34 → 21 → 13 px and wraps, and cards scale down to a 55 px-wide floor. A layout plus private
+view that still cannot fit at a 667 × 307 play area fails the game conformance check, so a game can
+never send it, and the engine never draws a clipped panel.
+
+**D-133 · 2026-11-17 · Claude** (under D-057, pending Randy) — Peek Poker card faces (A-08,
+PP-030, PP-031): **B "TV first"**: one large central rank over a large suit, small two-way
+corner indices, standard card proportions, on the K1 baize with the decided red back and the 3A
+flip (face changes edge-on). Chosen over A "Classic" (small pips and indices read poorly at 3 m)
+and C "Golden ratio" (the 1 : 1.618 card is narrower on the table, so its rank is smaller at the
+same table height: 127 vs 150 px wide at 1080p). Board: https://claude.ai/artifact/8TSLSGhH5LdE2EvdxfyjQy
+(Blender renders from tools/blender/board_cards.py in the A-08 branch). Cost: one 2048² atlas page,
+about 1.2 MB lossless WebP estimated, within budget. Randy may overrule; until then A-08 stage 2
+builds the 52 faces in style B.
+*Amended 2026-11-17:* the stage 2 court cards add a small original badge under the suit (Jack a
+pennant, Queen a crown, King a battlement), not shown on the options board. Final rendered deck,
+with a greyscale check, the back and the flip frames: https://claude.ai/artifact/NTj5G1mnDyevGiVNeF9RRX.
+Measured cost: one atlas 1926 × 1100, 958 KB; 8.5 MB decoded plus 2.1 MB half size.
+
+**D-134 · 2026-11-18 · Claude** (under D-057) — Tabao Rush order-card icons (A-04) use a 55°
+camera tilt instead of the decided 60° (D-044). They are HUD pictures on a white ticket, never
+beside kitchen sprites, and from 60° flat food (noodles, rice, cucumber) read as slivers at 55 px.
+Recorded as an exception in ART-PIPELINE §3.
+
+**D-135 · 2026-11-18 · Claude** (under D-128) — A-04 continues to a sixth Codex round past PLAN
+§5's three-round limit: every round has fixed real, measured problems and none has repeated. Two
+scope choices from the round-5 review: (1) the 12 ingredient-step icons are dropped; the decided
+order card 5A shows one 55 px dish icon with the steps as 21 px text, and step icons would need
+Randy's word; (2) partly built dishes are drawn by the renderer from container sprites plus
+smaller portion sprites placed on named slot anchors per container in the asset manifest, so
+every reachable partial plate can be shown (T-07 consumes them).
+
+**D-136 · 2026-11-18 · Claude** (Randy asked why the renderer could not be unblocked with his
+laptop) — S-03 is split. PERF-001 (MUST) is measured on the dev Mac in Chrome at 1080p; the TV's
+own browser is REL-005 (SHOULD), and a laptop on HDMI is its supported fallback (PRD REL-005). So
+the renderer decision (S-04) needs only the laptop numbers: S-03a builds the sprite stress page and
+runs it on the dev Mac now; S-03b runs the same page on the TCL Q65 when Randy is at the TV and
+decides only whether the TV can run the host without the laptop. Dependency for the spike:
+`pixi.js` 8.22.0 (exact, released 2026-10-01, more than two weeks old), a root dev dependency
+until S-04 decides where the renderer lives.
+
+**D-137 · 2026-11-18 · Claude** (S-04, from the S-03a numbers on the dev Mac, D-128) — Tabao Rush
+draws with **PixiJS 8** (WebGL), not Canvas 2D; Preact stays the shell. Stress scene: 8 cooks (body,
+tinted apron mask, head), 80 items, 10 stations with timer rings, 6 order cards, fire, 200
+particles, HUD digits; 1920 × 1080; headed Playwright Chromium; 60 s capture after 5 s warm-up.
+| Run | Frames over 16.7 ms p99 / max | Update + draw work median / p99 / max | Draw calls | Decoded textures |
+|---|---|---|---|---|
+| PixiJS full | 18.7 / 18.8 ms, 0 long tasks | 0.5 / 0.8 / 1.1 ms | 1 | 126 MB |
+| PixiJS lower | 18.7 / 18.8 ms, 0 long tasks | 0.5 / 0.7 / 1.1 ms | 1 | 38 MB |
+| Canvas full | 18.7 / 18.8 ms, 0 long tasks | 0.9 / 1.7 / 2.3 ms | 373 | 663 MB |
+| Canvas lower | 18.7 / 18.8 ms, 0 long tasks | 0.6 / 1.2 / 1.4 ms | 273 | 172 MB |
+Both keep every frame on the display's refresh (measured 59.9 Hz in the test browser although macOS
+reports 75 Hz), so frame intervals do not separate them. They are separated by memory: Canvas keeps
+a tinted copy of every cook sprite per player, 663 MB at full detail against the 256 MB of
+PERF-024, while PixiJS tints on the GPU (126 MB). PixiJS also does about half the main-thread work
+with one batched draw call. Cost: 168 KB gzip (657 KB raw) against Canvas's 1 KB, loaded only when
+Tabao Rush starts (lazy chunk, as the Rabakz bank), so the first page (PERF-022) is unchanged.
+Caveats: the work time is main-thread submission, not GPU completion; the frame intervals are the
+end-to-end check and show no frame over 18.8 ms. S-03b (the TV's own browser) still decides only
+TV against laptop on HDMI. `pixi.js` moves from a root dev dependency to a dependency of the Tabao
+Rush renderer package when T-07 builds it.
+
+**D-138 · 2026-11-18 · Claude** (D-057) — A-04 gets a seventh round. The round-6 re-review found
+three measurable defects: the rim ink is written as linear values into a display-space buffer, so
+every outline is (6, 4, 2) instead of #2B2118; the portion composition check passes with no portions
+at all (the container alone scores IoU 1.0) and composed partial dishes carry their own rims and a
+different layer order from the finished dish; and the slice note describes an earlier tree. These
+change what players see on every plate, so they are fixed before merge rather than deferred. Round 7
+also covers the loose drink that looks served, rojak sauce drawn before the mix, the kway teow
+pinwheel, the faint burnt-rice cue, per-container anchors and a guard that the item folder matches
+the manifest. Test-only rule duplication and the non-atomic publish are recorded as known limits.
+
+**D-139 · 2026-11-18 · Claude** (correcting D-137 after the S-03a review) — PixiJS 8 stays the Tabao
+Rush renderer, but D-137's main reason was wrong. The Canvas run's 663 MB came from the spike's
+tinting method (a full tinted copy of every mask page for all 8 seats), not from Canvas 2D:
+recolouring each cook's current frame into one small scratch canvas when it changes would cost
+about 0.66 MB and put Canvas near PixiJS's 126 MB. The decoded figures are estimates computed by the
+page, and PixiJS's real footprint is nearer twice 126 MB (source canvases plus GPU textures), which
+still fits PERF-024. The reasons that stand: about half the main-thread work (0.5 against 0.9 ms
+median, 0.8 against 1.7 ms p99), one batched draw against 373 per frame, and tinting on the GPU
+through the mask sprite with no per-cook canvases to manage. The cost is about 150 KB gzip (an
+app-mode build of the spike entry; the 168 KB in D-137 was a lib-mode upper bound), to be loaded
+as a lazy chunk when Tabao Rush starts; that chunk is a plan for T-07, not built yet. Also
+corrected: the frame columns in D-137 are animation-callback intervals, p95 was 18.6 to 18.7 ms in
+every run (OQ-038), and the lower-detail rows did not hold 30 fps (the cap rendered about 26 fps; to
+be fixed before S-03b).
+
+**D-140 · 2026-11-18 · Claude** (D-057) — K-05 gets a seventh round, past the three-round limit: the
+round-6 re-review found that a second private-view change during a crossfade leaves a stray copy of
+the dotted background on live blocks for good (236 of 624 live transitions), a visible defect on
+every phone. Two smaller choices decided by recommendation: (1) the labels in one private grid step
+down together, to the largest size that fits every label, so peers keep one size (today "Dumplings"
+drops to 13 px beside five labels at 34 px); option buttons keep stepping one by one, since each is
+its own control. (2) A card-perspective token of 610 px joins `@kaki/ui`, matching the approved
+specimen, and replaces the one-off value in the private panel.
+
+**D-141 · 2026-11-18 · Claude** (D-057) — A-04 gets an eighth round. The round-7 re-review confirmed
+the rim colour, layering, unique states and pruning, but found visible defects players would meet:
+the finished rojak reads as a grid of dark bars and hides the turnip; a served teh is drawn as kopi
+when the kopi-teh order completes; drinks placed on a plate become a puddle and plate-sized food
+overflows a cup; the completion check still passes a dish with one portion missing. Decided by
+recommendation: drinks on a plate use the side-cup slot (no liquid on a bare plate); food in a cup
+or bowl is drawn scaled to that container's opening; kopi-teh is drawn as the cup plus the served
+drink's portion, never from one fixed dish sprite. If round 8 is not clean on these, the remaining
+art polish moves to a follow-up issue and A-04 merges with the defects listed.
+
+**D-142 · 2026-11-18 · Randy** — "Please always go with ur recommendations." Claude now goes ahead
+with its own recommendation on design and graphics choices too, after building the options as an
+artifact (CLAUDE.md rule 5), instead of waiting; Randy may overrule after seeing it. Under this rule
+OQ-039 is decided as recommended: cook sprites are stored as lossy WebP at quality 90 with exact
+alpha (outlines, colour masks and head anchors unchanged), projected at about 2.0 MB for all cook
+animations against the 8 MB level budget (PERF-023); other sprites stay as ART-PIPELINE says.
+Comparison: https://claude.ai/artifact/8zURC9EUKPeTs6Ajaxz5t6.
+
+**D-143 · 2026-11-18 · Randy** — Team setup (PLAT-025, C-11) uses **option C, the centre line**: one
+field split down the middle by a line, red on the left and blue on the right, players standing on
+their side; the phone shows two big team buttons in equal halves, the current team ticked. Board:
+https://claude.ai/artifact/DdL2wQo2WGzNH6aFnfHCZw (Claude had recommended B; Randy chose C).
+
+**D-144 · 2026-11-18 · Claude** (correcting D-142's numbers after the S-02 re-review) — The cook
+storage comparison was first encoded with Pillow's default exact=False, which the pipeline never
+uses (`tools/assets/pipeline.py` emits WebP with exact=True so the edge padding under transparent
+pixels survives). With the pipeline's settings, all cook animations project to about 7.3 MB stored
+lossless as packed today (not 6.3 MB) and about 2.8 MB at lossy quality 90 (not 2.0 MB); quality 95
+is 3.4 MB and quality 85 is 2.5 MB. Option C, lossy quality 90 with exact colour and alpha quality
+100, still stands. "Outlines exact" was an overclaim: transparency, masks and anchors are exact, but
+opaque edge pixels may change by up to 44 levels. The comparison page now shows images made with
+the pipeline's settings: https://claude.ai/artifact/8zURC9EUKPeTs6Ajaxz5t6.
+
+**D-145 · 2026-11-18 · Claude** (under D-057 and D-141) — A-04's round-8 review was not clean.
+Two defects break decided behaviour or the art's own frame, so they are fixed before merge in a
+round 9: kaya toast served with teh was drawn with kopi, and the side cup and satay sticks crossed
+the plate rim with no check to catch it. The rest is polish and moves to a follow-up issue, A-10:
+rojak not yet a mixed heap; chopped turnip reading as white shards; chicken in chicken rice reading
+as pegs at 1×; broth on a bare plate drawn as a puddle; food in a cup barely legible at 0.36
+scale; the new manifest fields (servedComposition, contentCompositions, portionScales) to be
+documented in ART-PIPELINE.md and read by the game (track T); and a 1× evidence sheet.
+
+**D-146 · 2026-11-18 · Claude** (under D-057) — The Tabao Rush recipe conformance test
+(`games/tabao-rush/src/rules/recipes.test.ts`) runs the kit at 1 and 8 cooks in one run, which the
+kit requires (its min-players rule fails if the two counts are split), and takes about 90 s of
+work. At a 120 s test-runner timeout it failed under load (121.5 s), so its timeout is now 240 s.
+This is the test runner's limit, not a performance budget in PERFORMANCE.md; no budget changes.
+
+**D-147 · 2026-11-18 · Claude** (under D-142) — Peek Poker card ranks (A-08) are drawn in
+**JetBrains Mono Bold**, DESIGN §4.2's numbers face, instead of Blender's built-in font, which the
+A-08 review found was an unrecorded one-off. Source asset, not a code dependency:
+`assets/src/fonts/jetbrains-mono/JetBrainsMono-Bold.ttf` from the official JetBrains Mono v2.304
+release, with its `OFL.txt` (SIL Open Font License 1.1) beside it; the file is identical to the one
+installed on the build Mac. D-133 is settled under D-142 (no longer pending Randy). Randy may
+overrule after seeing the re-rendered deck.
+
+**D-148 · 2026-11-18 · Claude** (under D-142; amends D-129, keeps D-100) — PERF-020's start-up half
+(median of 5 throttled cold loads of the join page, K-08) runs as a **blocking `pnpm perf` check**
+(`pnpm perf -- controller`), not inside `pnpm verify`. Reasons from the K-08 review: verify must
+stay browser-free under D-100; Chromium cannot launch in the Codex sandbox, so a browser step in
+verify would fail every issue agent's verify; and a fixed port and the 3 GB browser memory gate
+would make verify fail for reasons unrelated to the budget. PERF-020's size half (transfer size of
+the phone closure, D-115) stays in verify. Like other browser budgets, the start-up check must
+pass before any slice that changes the phone's entry or controller closes; the budget itself is
+unchanged.
+
+**D-149 · 2026-11-18 · Claude** (under D-142; C-11 review) — Team setup (PLAT-025, D-143):
+(1) No team-size cap. The only rule is that each team keeps at least one player; teams may be
+uneven (TR-052). The cap of ceil(max / 2) came from Claude's C-11 brief, not from a requirement,
+and at 8 players it refused every switch and leader move. (2) Only a chip that changes team moves
+on an arc; chips that reflow within their side move straight with ease-in-out, so nothing passes
+its rest position. (3) The TV screen uses the TV type and spacing tokens at true size, not a one-off
+`zoom` scaling the 1440 board to 1920. (4) A refused switch is shown only on the phone that tapped,
+naming the team, with the picker's refusal style; the TV names who was refused. Showing team names
+and colours during play is for the games' own issues (Rabakz R-04/R-08, Tabao Rush versus), so
+PLAT-025 stays in progress after C-11.
+
+**D-150 · 2026-11-18 · Claude** (under D-142; replaces D-147's face) — Peek Poker card ranks are
+drawn in **DM Sans Bold** (DESIGN §4.2, "DM Sans for everything else"), not JetBrains Mono Bold.
+The re-review of the JetBrains render measured the cost: bold monospaced glyphs are width-limited,
+so central ranks fell from 49 to 40 px cap height (33–36 px for the 10s) and the 10's corner index
+fell to 8 px, unreadable; the dotted zero also read as a code font. DM Sans is narrower, is the face
+the phone already uses for card text, and has a plain zero. Source asset:
+`assets/src/fonts/dm-sans/DMSans-Bold.ttf` from the official googlefonts/dm-fonts repository with
+its `OFL.txt` (SIL Open Font License 1.1); the JetBrains files are removed from A-08. Indices are
+fitted to one shared cap height and central ranks to another, the 10 included.
+
+**D-151 · 2026-11-18 · Claude** (under D-142; C-11 round-4 review) — Team setup's Start button, on
+the TV and the phone, uses the console primary (kopi brown `--ka-chip`, as on "Ready to start?"),
+not team red: on the phone a red Start sits under the Red team button and reads as a team colour.
+Team colours are kept for teams only. Notices on the team phone (moved by the leader, refusals) use
+21 px. Follow-up C-11b (backlog): grid labels that wrap at 667 and 844, and a visible pressed style
+for the Teams on/off toggle.
+
+**D-150 correction · 2026-11-18 · Claude** — D-150's measurements came from a mismeasured review.
+Measured by ink runs at 1080p: round 2 (Blender's default font) central ranks 56 px, indices
+24–27 px (10: 21 px); JetBrains Mono central 56 px (the 10: 44 px), indices 15–19 px (the 10:
+7 px); DM Sans central 49 px and indices 19 px for every rank. The decision stands (one shared
+height, a readable 10 index, a plain zero, the phone's face); its cost is central ranks 56 → 49 px
+and indices 24–27 → 19 px, both above PP-030 and the 34 px rule.
+
+**D-133 cost note · 2026-11-18 · Claude** — D-133's "958 KB" was an earlier render. The merged deck
+(A-08, DM Sans, D-150): one atlas 1926 × 1100, 915,460 B full and 235,742 B half transferred;
+8,474,400 + 2,118,600 B decoded. PERF-023/024 pass.
+
+**D-152 · 2026-11-18 · Claude** (under D-142; C-11b review) — The leader's "Move players" grid on
+the phone is split into two labelled halves, Red and Blue, mirroring the TV's centre line (D-143),
+so a player's team reads without colour (DESIGN §6). Each grid button fits its own label, as D-140
+says for option buttons, and never goes below 21 px: a name that does not fit at 21 px is truncated
+with an ellipsis (the full name is in its accessible label and on the TV). The pressed Teams toggle
+does not use the console-primary fill (that reads as a second Start); it shows a tick with the
+panel's pressed style.
+
+**D-153 · 2026-11-18 · Claude** (under D-142; C-11b review) — A refusal in the leader's "Move
+players" grid takes the heading row. At 667 × 375 with 8 players in a 7-1 split the grid needs
+three rows, so a refusal line between the grid and the action row pushed Done, Back and Start past
+the phone's clipped edge (C-11b rounds 5 and 6). While a refusal shows it replaces the "Red" and
+"Blue" heading row at the same height, so the grid and the action row never move; the headings
+return 3 seconds later or at the next tap. Each button still names its team in its accessible
+label and carries the team colour on its seat disc. Crossfade with the motion tokens; reduced
+motion swaps instantly. Randy may overrule.
+
+**D-154 · 2026-11-18 · Claude** (under D-142; A-02 plan) — The cook body (A-02). (1) Walk cadence:
+stride 0.72 tiles per 8-frame cycle with 3 stance frames and one flight frame per step (option B of
+three: 0.48 / 0.72 / 0.96), so feet do not slide at the provisional 3 tiles/s (D-072) while the
+legs reach only slightly further than the S-02 spike's; walk frames advance by distance
+(`floor(distance × 8 / strideTiles) mod 8`), not by a fixed fps. The two numbers are constants in
+`tools/blender/cook_poses.py`; the integrator renders all three options side by side as an
+artifact after A-02's first renders, and Randy may overrule. (2) Cook sprites ship lossless for
+now: the packer refuses lossy pages with more than one frame (A-01b), which conflicts with D-142's
+lossy q90 for cook sprites. Estimated 6.0–7.0 MB of the 8 MB level budget at full size, so a
+storage decision (for example lossy pages with frames on a 32 px grid, or fewer frames) is needed
+before A-05 and A-06 add stations and backgrounds. (3) One render job per action plus one head
+job, each publishing only its own folder and writing its own `frames.json`; cook jobs no longer
+write `pipeline.json`. The S-02 spike set is retired (its evidence stays). A-02 publishes the cap
+head; A-03 adds the other seven. (4) A-02 may edit A-01's `tools/assets/pipeline.py`, its tests and
+`manifest.d.ts` for `frameFiles`, animation fields and `--no-pack`, and ART-PIPELINE §5 and a new §9.
+
+**D-155 · 2026-11-18 · Claude** (under D-142; P-04 review) — Peek Poker swaps. (1) A swap uses one
+ease only: the motion token's in-out curve over the rules' 2 seconds, with linear progress along the
+arc, so the movement is visible and slow across the whole swap (peak speed at most about 3 times the
+average). (2) In a row swap the two rows set off 20% of the swap apart, and the row moving up is
+drawn lifted: above the other, 5% larger, with a deeper baked-style shadow, so it reads as passing
+over the other row instead of a single band of overlapping cards; arcs stay within the grid and
+its 55 px gaps (P-04 round 3). (3) `perpendicularArcPoint` joins the shared motion helpers in
+`packages/ui` (any game may use it). Randy may overrule; the round-4 strip is put to him as an
+artifact.
+
+**D-156 · 2026-11-18 · Claude** (under D-142; C-12 review) — The host keyboard and gamepad add no
+persistent action bar to the TV. They move focus through the controls each screen already shows.
+One hint line in the D-130 style (34 px, bottom-left at the 55 px safe margin) appears on the
+lobby ("J: join from this keyboard · Arrows and Enter: choose"), picker and team setup, and
+results (the existing D-130 hints); nothing keyboard-related is drawn during play. Escape during
+play opens a centred "Paused" panel (K1 panel surface and edge, Resume and Quit to picker at the
+34 px type with targets of at least 89 px, focus on Resume; enters from 0.95 ease-out 200 ms,
+exits 160 ms; none under reduced motion). The TV's own results actions call the host directly, so
+results never need a connected leader. Reason: the review found the round-3 bar inside the safe
+margin, over seat cards, with 21 px text during play, and new UI without a choice. The rendered
+screens go to Randy as an artifact after the round; Randy may overrule.
+
+**D-157 · 2026-11-18 · Claude** (under D-142; R-04 plan) — Rabakz setup is chosen on the leader's
+phone and mirrored read-only on the TV's setup slot (one row per setting at 34 px); other phones
+read "<leader> is setting up". There is no setup phase or setup controller layout in the game: the
+console draws a generic settings form from `settingsSchema` before `init`, which also makes Peek
+Poker's Rounds (PP-001) reachable. Categories use layout B of board
+https://claude.ai/artifact/8ayoa7P7swXm9oJbWdqiuK (`tools/boards/board_r04_setup.html`): two tabs,
+"Around the world" (10, with Mixed) and "Singapore" (6, short names, an "All of Singapore" button
+that ticks or clears all six), 3 across at 667 × 375 and 4 across at 844 × 390, Done in the heading
+row (choices apply as tapped), every button at least 55 px with 21 px text, measured with nothing
+cut off. Layout A needs scrolling at 667; C bends RZ-010; the golden-ratio variant (choices to
+summary 1.618 : 1) loses two buttons at 667, so it is not used. A choice that would leave too few
+questions is refused with the reason in the heading row (D-153 pattern); a category change is always
+accepted, and Start is then disabled with the reason until the match can be filled. Settings are kept
+per game in host memory for the room's life, not in the host snapshot. Contract additions (by the
+integrator before Codex): `MultiField.noneLabel` and `ChoiceOption.group`. Randy may overrule.
+
+**D-158 · 2026-11-18 · Claude** (under D-155; P-04 review) — A row swap's peak speed may be up to
+3.5 times its average (card swaps stay at 3): each row moves over 0.8 of the swap with the 20%
+stagger, which measures 3.43 times. The lifted row's shadow uses the ink colour, not the panel
+edge.
+
+**D-159 · 2026-11-18 · Claude** (under D-142; amends D-156; C-12 review) — The host keyboard adds no
+buttons to the lobby or picker: the board-3 layouts (D-046) stay as decided. In the lobby, Enter
+opens the picker once a player is in (hint "Enter: pick a game · J: join from this keyboard", which
+becomes "L: leave" once the keyboard player has joined, and "Start on a game pad: join"). In the
+picker, Left and Right move between games, Enter selects and then starts, Escape goes back (hint
+"Left and Right: choose · Enter: select · Esc: back"). Team setup, results and the pause panel keep
+their focusable controls; there, Enter or Space runs the focused control, and a screen-wide Enter
+acts only when nothing is focused. Quit keeps the keyboard player's seat and leadership, as it does
+for phones. Reason: round 4 added a lobby button and a picker button row that no board covers.
+
+**D-160 · 2026-11-18 · Claude** (under D-142; R-02 plan) — On a phone, a one-option `options` part
+placed beside other parts (Rabakz's leader Skip, a lone Continue) takes only the width its label
+needs, at least 89 px, instead of an equal share of the spare width; the spare width goes to the
+other parts. When an option label would still not fit 3 lines at 21 px, the gap steps from 13 to
+8 and then 5 px. Reason: as an equal-share column, Skip shrank the leader's four Rabakz answers to
+190 px at 667 × 375, where 107 real bank options cannot fit; at its own width they are about
+276 px and none fails (R-02 planner's measurement with the kit's own placement, to be confirmed).
+
+**D-161 · 2026-11-18 · Claude** (under D-142; C-16b review) — While a game is playing or paused, a
+Tabao Rush phone uses the `tabao-rush` token block (console marble with red accents: red stick
+outline, chip and dashed edge), which is what DESIGN §4.2 describes, not the plain `console` block.
+Every controller-kit surface drawn on a panel (targets, kit buttons, cards, grid cells) uses
+`--ka-panel-ink`, so text stays dark on light in every game theme.
+
+**D-162 · 2026-11-18 · Claude** (under D-142; C-12 round 5 review) — Amends D-156/D-159 for hint
+placement. On the lobby and the picker the host's keyboard hint line sits in the header row,
+right-aligned before the player count (lobby) or under it (picker), not bottom-left: there the
+lobby hint sat about 8 px under the seat cards, and in the header it keeps at least 21 px from every
+other element (C-12 round 5 shots 02, 03, 11). Team setup keeps its phone sentence ("Tap your side on
+your phone. ⟨leader⟩ starts.") with the keyboard hints beside it; results keep D-156's place. A hint
+names only keys that act on that screen: no "Enter: pick a game" with no player seated; the start
+screen shows "Enter: start · Esc: back", with "T: teams" only when the game has teams (T is D-159's
+Teams key). The game-pad hint reads "Start on a game pad: join" (D-159 wording).
+
+**D-163 · 2026-11-18 · Claude** (under D-142; D-154(1) follow-through) — The cook walk stride
+comparison D-154 promised is published: https://claude.ai/artifact/644EAwnxQzuatXbfCNRh9S (three real
+renders at 0.48, 0.72 and 0.96 tiles, animated at 3 tiles/s with frames advanced by distance). 0.72
+stands: 0.48 turns frames over at 50 a second and judders on a 60 Hz TV; 0.96 reads as lunging for a
+short-legged cook; all three cost the same atlas and memory. Randy may overrule. A-02 evidence ships as
+JPG contact sheets at 1× (UAT.md), not full PNG strips, to limit repository growth while cook frames are
+lossless.
+
+**D-164 · 2026-11-18 · Claude** (under D-142; P-03 plan) — Peek Poker's phone (P-03). (1) Grid cells
+may be drawn face down: `GridCell.faceDown?: boolean` joins the layout contract and its checker; a
+face-down cell carries no label or mark, is named "Card N" (row by row, 1–16) for assistive tech, and
+its selected outline must reach 3 : 1 against both the card back and the felt at 667 × 375. (2) A large
+lone option (Lock in) keeps at least the 144 × 144 large-button size (DESIGN §4.4) under D-160's lone-
+option sizing. (3) There is no D-pad cursor on the pick grid (D-062(5)); the backlog wording "tap and
+D-pad" is corrected to "tap". (4) Seconds show on the phone only while memorising; a one-line note at
+the reveal says when picks were filled at random; locked, scoreboard and over states read "Locked in /
+Watch the TV for the reveal", "Scores on the TV" and "Match over", never "Your hand". (5) Whether Lock
+in carries the cross shape is put to Randy as an artifact at P-03's first render; until then, no shape.
+
+
+**D-165 · 2026-11-18 · Claude** (under D-142; C-12 round 8 review) — Amends D-156 and D-162 for the
+host keyboard. (1) The paused panel's entrance and exit use the motion tokens (entrance
+`duration.base`, exit by `EXIT_FACTOR`), not D-156's 200 ms and 160 ms: a Claude decision cannot set a
+one-off timing under DESIGN §4.5. (2) L (leave as the keyboard player) acts only in the lobby and on
+the picker and start screen, never during play, pause or results, so a stray press cannot drop a
+player from a running game. (3) The picker header is built as D-162 says: heading left with main's
+fitter (89 px, down to 55 px), player count right, the hint right-aligned directly under the count,
+the game stage where main has it. Round 8's extra row was the integrator's brief, not a decision, and
+is withdrawn. (4) The lobby header keeps one height: the game-pad and keyboard hints share one line,
+so seats never move when a pad connects. Randy may overrule.
+Addendum (C-12 round 10): the heading and its subtitle are 21 px apart, not 8, because the 89 px
+display face's descent otherwise reaches the subtitle line; the picker stage therefore starts 13 px
+lower than main's (≈ 243 px at 1080p, not 230).
+Addendum (C-12 round 11): the heading block's 21 px inset is real layout space inside both crossfade
+bands, not a visual offset, so the copy band is 175.2 px and the picker stage starts at ≈ 264 px at
+1080p, with the subtitle's drawn text at least 21 px above it. When a game pad is connected, phones
+are seated and there is no keyboard seat, the lobby's hints share one line and the "Kaki Arcade"
+title steps down to the 55 px display size so the header stays one line inside the safe margin.
+
+**D-166 · 2026-11-18 · Claude** (under D-142; K-09 round 3) — Completes D-164(1). The selected
+outline on a face-down card is drawn in the card back's own border colour (`--ka-card-back-border`,
+white, the same in every theme), inset 8–13 px so it lies only on the card back: 5.95 : 1 against
+the red back and 4.46 : 1 against its stripe. No single colour can clear 3 : 1 against both the felt
+and the marble backgrounds, and the inset outline never touches either, so only the card back
+counts. The rendered pick grid is shown with P-03's Lock in artifact (D-164(5)). Randy may overrule.
+
+**D-167 · 2026-11-18 · Claude** (under D-057 and D-142) — A-02 merges after its round-6 review
+was clean of blockers. Two visible art points are carried to Randy rather than fixed before merge,
+because neither breaks a requirement and the cook body unblocks the big-screen renderer (T-07):
+(1) in chop, the knife hand passes behind the torso for one frame (about 100 ms per loop) in most
+directions; (2) extinguish is a one-handed hold with the arm out to the side, not two-handed,
+because the fixed shoulders cannot keep a two-handed grip at a reach that shows from the north.
+Both go to Randy as an artifact with the current frames beside the alternatives, together with
+the cook-art storage choice (lossless now, 5.14 MB of 8 MB). Randy may overrule.
+
+**D-168 · 2026-11-18 · Claude** (under D-057 and D-050) — Rabakz sound effects (RZ-033, R-07):
+set **A, Mallet**, chosen from three playable sets (A Mallet, B Studio chime, C Golden ratio) in the
+artifact https://claude.ai/artifact/TfLhgkcpWUR6HUHTJuUQT5. Warm wooden notes with a 4 ms attack and
+short decay: answers open = two notes up; buzz in = one note, each seat on its own note of a major
+pentatonic scale (C5 D5 E5 G5 A5 C6 D6 E6) so eight seats never clash; right = four notes up 89 ms
+apart; wrong = two low notes down 144 ms apart, never a harsh buzzer. Synthesised in code (D-050),
+0 KB download, scheduling well under 1 ms. Volume controls: placement **1**, Effects and Music
+levels in the TV pause panel under Resume and Quit, shared by every game (TR-063 needs both), kept
+on the TV's own device. Randy may overrule.
+
+**D-169 · 2026-11-18 · Claude** (under D-057; R-07 review) — When Rabakz's sounds play (RZ-033,
+D-168): (1) a wrong answer plays that seat's buzz note, then "wrong" 233 ms later; (2) a skip, or a
+reveal with no winner after the time runs out, plays nothing, because it is not a wrong answer (as
+D-071 treats it); (3) a correct buzz is not heard when it is pressed: the winner's seat note plays
+at the reveal, then "right" 233 ms after the last seat note, because before the reveal the TV
+must not show or sound who was right; (4) seat notes that land together are staggered 30 ms apart,
+and the effects bus has a limiter created with the engine, so eight seats plus "right" never
+distort; (5) the last wrong press that unlocks everyone again is heard, so the public view carries
+the seats that pressed wrongly in that step (public anyway: the TV shows who has answered,
+RZ-005). Volume levels are read and saved from the TV's device before any sound has played.
+
+**D-170 · 2026-11-18 · Claude** (under D-057 and D-157; R-04 review) — Choices R-04 made that D-157's
+board does not cover: (1) the TV shows a settings refusal too (the board shows it only on the
+phone), on its own line under the summary with the value kept visible, because everyone at the TV
+needs to know why Start is blocked; (2) the leader's phone header is hidden while setting up, so the
+settings panel has the whole screen (D-157); watchers keep their header (round H); (3) no new line
+height: headings use the display line-height token, not 1.05; (4) the group chip ("All of …")
+shows its on state by fill and border only, with no tick, so it stays on one line; (5) the chosen
+value always shows a tick, never a cross, even when another setting has made it unavailable.
+Randy may overrule.
+
+**D-171 · 2026-11-18 · Claude** (under D-057; closes D-164(5)) — Peek Poker's Lock in carries **no
+shape**: a 144 × 144 option with only its words (option A of three real renders: A no shape, B the
+cross, C a golden-ratio 144 × 233, at 844 × 390 and 667 × 375, before and after two picks;
+https://claude.ai/artifact/J5bbQJhLzmMi7bJNLSvKxq). The phone is tap-only (D-062(5)); with the cross
+the enabled button fills with the cross's red, the same red as the card backs, and grows wider. The
+memorise phone reads "Watch the TV" with the seconds, as docs/games/peek-poker.md §2 says (P-03's
+brief wrongly asked for "Memorise the grid"). Randy may overrule.
+
+**D-172 · 2026-11-18 · Claude** (under D-057 and D-142; resolves D-167) — Cook art choices, from the
+artifact https://claude.ai/artifact/2PQqWkkwd2uykNRRaUBU8N (real renders, current beside alternative):
+(1) **chop: B, the side raise** (A-02b round 4): the knife hand is visible in all eight facings, the
+head stays still, hand travel 17–26 px; it replaces the current overhead chop. (2) **extinguisher: A,
+keep the current one-handed hold**: the two-handed alternative hides the canister from N, NE and NW,
+and reading who is fighting the fire matters more than the grip. (3) **cook sheets: B, lossy WebP at
+quality 90**: 4.90 MB → 1.40 MB for the cook sheets, level art about 1.6 of 8 MB, no visible change at
+3×; the pipeline gains a check that each lossy sheet stays within a set difference of its lossless
+source. A follow-up issue (A-02c) makes the side raise the default chop and switches cook storage.
+No golden-ratio variant applies (art and storage, not layout). Randy may overrule.
+
+**D-173 · 2026-11-18 · Claude** (under D-057 and D-142; for D-145) — Rojak's chopped turnip
+(TR-041, A-10): **B, cream**, from the artifact https://claude.ai/artifact/2R3vwa8mZnQyt4g3f9zkfE
+(three Blender renders on both counters: A tan, B cream, C cream with a faint purple edge). Cream
+top face with darker warm-beige sides and edge: it matches the raw turnip, and the darker edge
+keeps it visible on the white plate. Round 2's tan matched the peanuts and fried dough and read
+as croutons. All three cost the same (same pixels, same atlas size). No golden-ratio variant
+applies to a colour. Randy may overrule.
+
+**D-174 · 2026-11-18 · Claude** (under D-057 and D-142; amends D-157) — On the phone's start
+screen a refused choice (too few questions for that difficulty or length) shows its reason in the
+footer status line, at full text width, the same line that gives the start-blocked reason; not in
+the field's heading row as D-157 said. A heading row at 667 px has room for a few words only and
+cut the count and the fix in half; one status line also means one place to look. The TV mirror
+shows the refusal as D-170 records. Evidence: `uat/evidence/R-04-setup/roundL-p8/19-phone1-difficulty-refused-leader-667.jpg`.
+Randy may overrule.
+
+**D-175 · 2026-11-18 · Claude** (under D-057 and D-142; refines D-164(4) and D-056) — Notes in a
+phone's private panel stay at 13 px on a 21 px line (`packages/controller-kit/src/layout.css`,
+`packages/platform/src/game/private-placement.ts`). Board 4 drew notes at 15 px, but D-056 removed
+15 px type and private panels are narrow, so the note keeps the smallest step instead of growing
+with the panel. First used by Peek Poker's random-fill note (P-03). Randy may overrule.
+
+
+**D-176 · 2026-11-18 · Claude** (D-057, A-09; image generation logged as AGENTS.md requires) — Codex
+generated eight shell pictures in the A-09 worktree (prompts in `assets/src/images/shell/prompts.json`,
+all original, nothing copied from an existing game or brand). Chosen by recommendation: landing **B**
+(friends holding real phones as controllers; A's handheld consoles misstate how the product works and
+lean toward a console's look), Tabao Rush **B** (the whole kitchen from the game's own angle, cooks
+working together), Peek Poker **A** (the face-down 4 × 4 grid on felt, as played; no chips or money),
+Rabakz **B** (standing answer cards and a phone buzzer). They ship as compressed WebP at 1× (about
+0.3–0.5 MB for the four, inside PERF-022), never as the 2–3 MB source PNGs. The start-screen picture
+slot becomes 1.618 : 1 (about 656 × 405 at 1080p) and the start screen must still fit without
+scrolling. Board: https://claude.ai/artifact/Jc2My5M8t4J4XoikpY8mr2. Randy may overrule.
+
+**D-177 · 2026-11-18 · Claude** (A-02b; corrects D-172) — After round 6's attached shoulder, the
+side-raise chop's knife is hidden by the cap facing SE during the hold frames (0, 3, 4 and 5 of 6);
+it shows only in the raise. The cook sheets are 1.79 MB at full size (0.81 MB more at half size),
+not 1.40 MB; still well inside PERF-023's 8 MB per level, and about 49 MB decoded against
+PERF-024's 256 MB. The one-handed extinguisher is mostly hidden facing E. A-02c's scope (side raise
+as default chop, lossy cook storage) landed in A-02b, so A-02c is closed as absorbed. The walk meets
+TR-060 (feet do not slide: 0.0 px; each foot 19–22 px with a 9 px lift; each hand 10–12 px; the
+1.2 px "hands" figure is the midpoint of two arms swinging in opposite phase), but carry-walk reads
+weakly from N, NE and NW; A-02d adds gait sway and a walk gate, shown to Randy as rendered strips
+first. Randy may overrule after seeing the SE and E strips
+(`uat/evidence/A-02b-cook-alternatives/round7/chop-composed-light-1x.jpg`,
+`extinguish-composed-dark-1x.jpg`).
+
+**D-178 · 2026-11-18 · Claude** (D-057, X-03; DATA-004, RZ-021) — The Privacy and Credits pages
+split their sections into columns at 1.618 : 1 (option B), not two equal columns. On a 1080p TV
+the wider left column lets the longest section (anonymous counts) read in five lines instead of
+six, both columns end at a similar depth, and the page clears its bottom edge by 122 px (equal:
+78 px; 34 px needed); at 1280 × 720, 81 px (equal: 52 px). Phones keep one scrolling column either
+way. Static pages loaded only when opened, so neither option has a frame or transfer cost worth
+noting. Board with both options from the round-4 run:
+https://claude.ai/artifact/NHhKG9eiGbGD495MXQpuYT. The limiter wording stays open under OQ-030.
+Randy may overrule.
+
+**D-179 · 2026-11-18 · Claude** (X-02; REL-003) — The help page's phone advice says only "Phones need an internet connection. If a phone cannot join, connect it to the same Wi-Fi as the big screen and scan again.", which holds both with today's empty ICE-server list and after C-02's relay, and promises no NET-004 prompt. The TV-browser line shows `location.host` in the mono face after an "Address:" label in DM Sans; on a loopback host it says "the address in this laptop's address bar" in DM Sans (DESIGN §2: mono for codes and numbers only). The route uses the same useState + import() pattern as the other lazy routes, so preact/compat stays out of the shared entry.
+
+**D-180 · 2026-11-18 · Claude** (X-04; DATA-003, DATA-001) — Anonymous counts: (a) exactly eight kinds: `error:host:session`, `error:host:load`, `error:signal:unavailable`, `reconnect:signal` and `perf:host-frame-p95:{le17,le34,le50,gt50}`; controller start-up and touch latency are not counted, because phones send nothing. (b) `reconnect:signal` counts outages: one each time the TV's signalling goes from connected to reconnecting, not the retry notifications, which netcode sends twice per attempt and which would grow with outage length and backoff; a first connection that never succeeds is left to `error:signal:unavailable`. (c) Only the TV sends: once after results, and with one keepalive fetch when the page is hidden or left; every request omits credentials and referrer; nothing is sent during play, a batch is never retried, and the first failure switches collection off. (d) The pairing server keeps daily totals in reserved `ROOMS` objects named `counts:YYYY-MM-DD`, with a limit separate from the pairing budgets and keyed by rotating HMAC; no new binding or product. (e) Daily totals never expire: a few bytes a day, with no way to tell users apart; revisit at X-06. (f) Additive contract change to `packages/protocol` (`counts.ts`). (g) The UAT harness accepts `--signal-var` for local worker variables and treats only the web origin's `/favicon.ico` 404 as expected, rather than routing it, so the HTTP cache stays on. Randy may overrule.
+
+**D-181 · 2026-11-18 · Claude** (P-06; PLAT-033, PP-031; ARCHITECTURE §4) — Host screens may be mounted renderers ({ mount(root, props) → { ready, update, destroy } }) as well as Preact components. Start publishes the initial public view, waits on ready before subscribing simulation frames, rejects Start on failure and destroys the renderer on cancel. The preparation root stays paintable behind the opaque "Starting…" picker, not hidden, so the browser actually rasterises it. Why: Peek Poker's canvas table must fetch and decode its atlas, load fonts and warm its draws before the round, so nothing loads during play.
+
+**D-182 · 2026-11-18 · Claude** (P-06; PERF-001) — P-06 closes on a headed diagnostic run of one console round (no budget assessed), as P-04 did. The assessed full-match run, with a round of at least 180 s on a quiet machine and a production build, is P-09. Randy may overrule.
+
+**D-183 · 2026-11-18 · Claude** (C-15; PLAT-023) — The phone Paused veil says "Quit to picker", not board 4's "Quit to lobby": it matches PLAT-023's wording, the TV's Paused panel and where the quit lands. Chosen by recommendation; Randy may overrule.
+
+**D-184 · 2026-11-18 · Claude** (C-15; PLAT-023, D-051) — Phone Menu is an ink pill inside the 47 px ID bar over an unpainted 89 × 68 target that no game control intersects at the three phone sizes; it is disabled and covered while a veil shows. Opening a veil moves focus into it (Resume for the leader, the dialog otherwise, with no visible ring on the dialog); closing it returns focus to Menu. Board 4 draws no Menu control. Chosen by recommendation; Randy may overrule.
+
+**D-185 · 2026-11-18 · Claude** (C-15; PLAT-007, D-095 f) — An ICE "disconnected" state counts as link loss only after 3 s; failed, closed or data-channel close stay immediate. This rides out brief Wi-Fi blips without dropping a seat.
+
+**D-186 · 2026-11-18 · Claude** (C-15; PLAT-009) — The host snapshot keeps cumulative per-seat scores from completed rounds, counted once per results screen; an interrupted round adds nothing, and a freed or expired seat loses its score. Not yet split per game (OQ-044).
+
+**D-187 · 2026-11-18 · Claude** (X-03; DATA-004, DATA-003; follows D-180) — The privacy page's counts section names D-180's kinds in players' words: "matches stopped by an error", "games that fail to load", "times it cannot reach our server (under-counted, as counts go there too)", "lost connections (one per outage)" in place of the backlog's "signalling outages" (X-release.md), and "one of four smoothness bands: nearly every frame within 17, 34 or 50 milliseconds, or slower" in place of the p95 band notation. A 720-character cap per section replaces the three-sentences-per-section test; rendered fit in legal.dom stays the real guard. The OQ-030 limiter sentence is unchanged. Randy may overrule.
+
+**D-188 · 2026-11-18 · Claude** (X-03; DATA-004; corrects D-178's figures) — D-178's clearances (122 px at 1080p, 81 px at 720p) were measured on the round-4 copy; the round-6 copy measured 77.9 and 52.0 px. With today's copy, Privacy clears the panel bottom by 47.4 px at 1080p and 31.6 screen px at 720p against 34 and 22.7 needed (uat-r9/fit.txt). The 13.4 px margin is under one 44.19 px body line, so added Privacy text must remove as much, and fit is re-measured when fonts ship and on X-09's laptop. D-178's 1.618 : 1 columns stand.
+
+**D-189 · 2026-11-18 · Claude** (X-03; DATA-004, DESIGN §6) — Until A-09's landing merges, the placeholder landing has a phone flow: at ≤ 1000 px it drops the scaled TV board for an unscaled scrolling column (`.landing-page`), so the Privacy and Credits footer sits in normal flow below the content with 55 px targets, 34 px below the content. A portal was tried and rejected, because the transformed board painted over the footer and took its taps. A-09 must keep `<LegalFooter/>` and a phone flow that passes legal.dom's centre-point hit test. The legal pages focus their back link on mount only on the TV layout (≥ 1001 px).
+
+**D-190 · 2026-11-18 · Claude** (A-07; TR-010; ART-PIPELINE §3) — The effect fire is rendered
+unlit (an Emission shader) with the Standard view transform, an exception to "one light rig for
+every asset". Why: fire is a light source. Under the matte day rig the round-1 fire washed to
+peach and did not read as fire, while the unlit palette colours (#E0A63A, #F07C2A, #B5371F) read
+from 3 m and in greyscale. Steam, sparks, spray and shadow keep the shared rig for now. The same
+exception may extend to sparks in A-07b, since the rig dulls #F2B21B to about #CEA865. ART-PIPELINE
+§3 gains this exception under D-134. Cost: none against PERFORMANCE (the same pixels and atlas).
+Randy may overrule.
+
+**D-191 · 2026-11-18 · Claude** (A-07, A-05, T-07; TR-010) — A-07's `effect-fire` is the only
+animated fire. T-07 draws it at the station's effect point, A-05 drops its animated flame samples,
+and A-05 keeps its static on-fire cue and its burnt-food smoke. Why: two animated fires stacked
+on one station would double the draws and clash. Randy may overrule.
+
+**D-192 · 2026-11-18 · Claude** (A-07b; TR-010, DESIGN §6) — Sparks on the light counter are fixed
+in A-07b without a board: render sparks unlit like the fire (D-190), give each spark an edge-red
+#B5371F rim (4.97 : 1 on cream), and grow the dots to 6×8 px, at no atlas cost. Why: their best
+contrast on cream is about 1.9 : 1 and they nearly vanish at 3 m; no rule clause rests on sparks,
+so it is a readability fix within D-057. The rendered strips on both counters go in A-07b's
+evidence. Randy may overrule.
+
+**D-193 · 2026-11-18 · Claude** (P-08; PERF-022, PERF-023, PERF-024) — PERF-022 counts the host
+shell, not round atlases. PERF-022 is "Host shell (landing to lobby)"; the atlases a pipeline
+manifest (`manifest-*.json`) names are fetched only after Start, from a lazy host chunk. So
+`tools/check_budgets.mjs` excludes those `.webp` files from the 1.5 MB shell figure, still reports
+the whole deployment total, and fails on a missing, malformed, non-WebP or undeployed atlas. Round
+atlases stay bounded per round at pack time by `tools/assets/pipeline.py` (8 MB transfer, 256 MB
+decoded). The threshold is unchanged; only the measured scope now matches the requirement's
+wording. Randy may overrule (OQ-046).
+
+**D-194 · 2026-11-18 · Claude** (P-08; PP-005, PP-031) — The controller kit repaints its layout
+surface when the shell theme changes. `LayoutEngine` copies the shell paint onto an opaque
+surface; in production the layout arrived before the playing/theme update, leaving console paint
+under Peek Poker's cream text (prod-r2). A `MutationObserver` on the shell's `data-theme` in
+`packages/controller-kit/src/layout-renderer.ts` re-copies the paint in place. It is game-agnostic;
+held controls, revision history and crossfade ghosts survive, and the swap is a hard cut, like the
+shell's.
+
+**D-195 · 2026-11-18 · Claude** (R-06; RZ-013, DATA-002) — A game opts into host-device records
+through `SessionRegistration.record` (version, validate, empty, savedView). The shell keeps one key
+per game, `kaki.host-device.game.<id>.progress-v1`, and reads it into `context.saved` in
+`prepareMatch` on every Start, never from the cached setup. A missing or corrupt record arrives as
+`empty()`; an unreadable one arrives as `null`, and that match writes nothing. The shell writes
+`save(state)` once, after the results frame or on quit to the picker when results have not fired;
+the game's pure `savedView(view, state)` claims a best only after a successful write. Why: one key,
+a pure codec, and the store stays in the shell. P-05 reuses this, so its `empty()` must not be null.
+
+**D-196 · 2026-11-18 · Claude** (R-06; RZ-015) — Question history is capped at 200 unique ids of at
+most 64 characters, oldest first; an id seen again moves to the newest end. Once fresh questions
+run out, the oldest recent ones win over Mixed difficulty quotas. Questions shown up to a quit
+count; a final question that is still hidden does not.
+
+**D-197 · 2026-11-18 · Claude** (R-06; RZ-013) — "Best N" follows the category in the header's
+right-hand slot as "Category · Best N" at 34 px, same ink, a middle dot and an 8 px gap. The reveal
+reads "+N · N pts". The solo final shows "New best · N" or "Best N" at 34 px beneath the score. The
+success pulse waits for the results crossfade (`duration.slow`) so it plays on the settled screen.
+Chosen by recommendation; Randy may overrule with a rendered board.
+
+**D-198 · 2026-11-18 · Claude** (R-06; PERF-001) — R-06 closes on the diagnostic `rabakz-screen`
+run (perf-r5), as R-05 and P-06 did; the run now includes the solo header and the solo final with
+its pulse. Development build, headless, no budget assessed: max 33.4 ms, 0 frames over 50 ms, 0 long
+tasks. The assessed Rabakz run comes with the full-match performance issue. Randy may overrule.
+
+**D-201 · 2026-11-18 · Claude** (C-17; PLAT-008, ARCHITECTURE §3) — Mid-game joining is a per-game declaration, `GameMeta.midGameJoin: boolean`, required by the conformance kit. Each game owns its join point and keeps the joiner on a safe waiting layout and private view until then. Rabakz, Peek Poker and Tabao Rush declare true; the development console fixture declares false so the holding path stays testable. The reconnect host keeps a refused `hello` for each live connection and replays it through the same reducer when the room becomes eligible (lobby, results, or `allowRunningJoin`), so admission does not depend on the phone sending again; Leave, disconnect and stop cancel the request.
+
+**D-202 · 2026-11-18 · Claude** (C-17 review; PLAT-008, RZ-014, PLAT-025, D-079(f)) — Until Randy answers OQ-048, a running match that uses teams holds a new phone on "Waiting for the lobby", even when the game declares `midGameJoin`; the phone is let in when the TV returns to the picker or results. `teamsInUse` comes from the host's confirmed team setup, with no game ids, and RZ-014 stays in progress for team mode. The host captures the running game's admission (`midGameJoin && !teamsInUse`) when Start succeeds and reuses it for pause and resume, instead of rereading `picker.focus`. A held-hello replay re-checks, after every synchronous callback, that the request is still pending and the room still eligible, and skips connections already seated, so one held phone gets one new seat; a later duplicate hello from that phone gets only a `resumed` seat acknowledgement. Chosen by recommendation; Randy may overrule.
+
+**D-199 · 2026-11-18 · Claude** (A-09; REL-002, REL-003, DATA-004, PLAT-020, PERF-020/022; extends D-176 and D-189) — Shell pictures are WebP q82 at 1× (landing 678 × 419; tiles 656 × 405), 148,452 B in all, made by `tools/assets/shell_images.py` with the already-declared Pillow; no new dependency. At 1000 px wide or less the landing is an unscaled scrolling column with no picture, the legal footer in flow below the TV help link and every link at least 55 px; this replaces X-03's interim `.landing-page` flow (D-189). "Put this on your TV" is a secondary link below the games line; X-01 keeps arrow and remote reach. The picker mounts after all three pictures decode: they are preloaded with the lobby and kept for the session, a ready flag gives later mounts a ready first frame, and a failure offers Try again. The landing and host pages are lazy routes, as in D-179; a cold load shows "Loading…". "Loading settings…" is plain status text; problems and refusals keep the warning icon. The picker wipe has one frame at about 100 ms showing a sliver of the outgoing picture and possibly a cut-off word of the outgoing copy (uat-r16 strip 19); it is accepted as part of the tile-local mask, and the frozen columns stay clipped to their own boxes. Chosen by recommendation; Randy may overrule.
+
+**D-200 · 2026-11-18 · Claude** (A-09; PLAT-004, PLAT-006/025, PLAT-020; DESIGN §1, §3, §4.3; amends R-04 item 7 and refines D-170(1)) — The TV safe margin is 55 board px at every size. Every start card uses one grid: content-sized rows, 13 px top and bottom padding, 34 px sides, and "Who's in" 13 px below the taller of the picture and the visible copy. An empty feedback row takes no height (the three-line reserve made the Rabakz strip drop about 130 px on every entry). The TV's setup feedback is drawn in a band across the card's content width, 13 px above its bottom padding and outside the flow, so the strip never moves when a refusal or problem appears, changes or clears; it stays below the settings rows as D-170(1) requires. It fades in with ease-out over `duration.base` and out over `exitDuration('base')`; a change of text crossfades, the old text being a decorative `aria-hidden` copy anchored to the band's bottom so it fades where it stood; under reduced motion it changes instantly and the live region stays mounted. On the TV a player tile is at most two lines: the name on one line, cut short with an ellipsis (full name in `title`), and "Seat held" on its own second line in place of the " · Seat held" suffix, so the strip stays clear of the band for 8 players with 12-character names at 1080p and 720p. Chosen by recommendation; Randy may overrule (OQ-049).
+
+**D-208 · 2026-11-18 · Claude** (P-05; PP-012, DATA-002) — Peek Poker's solo best uses the shell's record store (D-195): version 1, record `{ best }` (non-negative safe integer), `empty()` = `{ best: 0 }`, schema in `games/peek-poker/src/records.ts`. The best is read once at match start into pure state (`bestAtStart`); `save(state)` improves it only for a completed match that was one player from start to finish, otherwise returns `bestAtStart`. An unreadable store sets `recordable: false`: no Best line, no New best, nothing written. `publicView.newBest` is always false; the pure `savedView` sets it only after a successful write, and the TV updates the best line in place without replaying the podium. Review 1's identity `savedView` was withdrawn because it claimed a best before the write. The New best pulse waits until the podium's row entrance has settled, as Rabakz does (D-197). Chosen by recommendation; Randy may overrule.
+
+**D-209 · 2026-11-18 · Claude** (P-05; PP-032) — Peek Poker draws its own final podium (`finalScreen: true`), as Rabakz does. On final screens only the shell's hint ("The leader continues on their phone") gives the hand-off; Peek Poker drops its own line (the scoreboard keeps "Next round in 5 seconds"). Because the shell hint is not scaled with the 1920 × 1080 board, the final board reserves 89 + 55 artboard px at its foot; scaling the hint is C-18.
+
+**D-210 · 2026-11-18 · Claude** (P-05; PP-032) — Phones keep their own Place and Score from the last private view on Results and clear them on the next match, the lobby or a disconnect. The shell selects them by the stat labels "Place" and "Score" (ARCHITECTURE §4) until the private-view contract gains a declared result-stat flag. Tied places travel as string values ("=2"), with no contract change.
+
+**D-211 · 2026-11-18 · Claude** (P-05; PERF-001) — P-05 closes on the diagnostic `peek-poker-console` run at 8 phones through five scoreboards and the podium (perf-r7), as D-198 did for R-06: development build, headless, load 3.1–6.2, median 16.7 ms, max 33.3 ms, 0 frames over 50 ms, 0 long tasks; the slow frames fall in Start preparation and round-1 memorise. Round 8 adds no per-frame work. The assessed full-match run is P-09's. Randy may overrule.
+
+**D-203 · 2026-11-18 · Claude** (R-02; RZ-003, CTRL-003) — When the visible controls are exactly one four-option grid plus at most one single option without a face glyph, and every private block is text, the text blocks go in a 55 px strip above the grid, with 13 px margins and separation and 8 px gaps; the strip reserves the action's width plus 34 px, or 5 px when there is no action. This layout is preferred over side-panel packing, not used as a fallback, and is accepted only if every box lies inside the area and overlaps no other box; other combinations keep side-panel packing. It replaces Rabakz's CSS overrides of placed boxes, so the type-step cap and the conformance check measure the box that ships. Chosen by recommendation; Randy may overrule (OQ-050).
+
+**D-204 · 2026-11-18 · Claude** (R-02; CTRL-003) — Option-label metrics break after ASCII and Unicode hyphens, figure, en and em dashes, slashes and zero-width spaces, and before an em dash; they do not break between a hyphen, dash or slash and a following digit ("Catch-22", "A350-1000", "3/4"), and non-breaking spaces and hyphens stay whole. This keeps the estimate at or below browser wrapping.
+
+**D-205 · 2026-11-18 · Claude, integrator** (R-02 rounds 17–20; CTRL-003; PERF-012; refines D-127) — All targets in one placed options group or interactive grid share one label step: the smallest any of them needs. Each label is measured at 34 px in a hidden probe sized from the placed cell box, with borders, padding, shape and the drawn gap removed (5 or 8 px for grids), at most three lines; the group applies 21 px if any label needs it. Separate controls such as Skip and Lock in are measured on their own. The group container owns the measurement: it measures once, synchronously before paint, when installed; the install is keyed on the group's labels, faces, colour, disabled state, grid size and placed box, so a selection-only update does not reinstall it; ResizeObserver's initial notification is ignored and an already-resolved `fonts.ready` adds no pass; later triggers (placement, font, viewport, group size, shell theme) are batched to at most one pass per frame, each writing all probes, then reading them all, then applying the step; targets with empty labels (face-down cards) are skipped. Measured at 4x CPU in Chromium: Peek Poker 4 × 4 grid 0 ms, Rabakz 1.4–2.1 ms per pass. Reason: a grid mixing 34 px regular and 21 px bold looks broken (R-02 round 16). Cost: one long answer shrinks its short neighbours.
+
+**D-206 · 2026-11-18 · Claude** (R-02; DESIGN §6, D-056) — The bold weight for 21 px option labels applies only to shape-coloured targets and targets with an explicit background colour, not to every 21 px target.
+
+**D-207 · 2026-11-18 · Claude** (A-07b; TR-009, TR-010, TR-062, ART-PIPELINE §3) — The thrown-item shadow is no longer rendered through Cycles. The effect script writes it as an analytic soft ellipse: 23 × 11.5 px radius, alpha .5·(1−r²)², which falls to zero with zero slope at the rim, in palette #2B2118 written as sRGB bytes. The PNG is exactly RGB (43, 33, 24) with peak alpha 127/255. That gives 3.00 : 1 on the light counter and 1.39 : 1 on dark (main: 4.67 and 1.38), with no grain or banding (largest alpha step between neighbouring pixels: 9 horizontally, 17 vertically). The A-07 metadata height rule (scale and opacity 1/(1+height)) is unchanged; at one tile the shadow measures 1.64 : 1 and 1.18 : 1.
+
+Sparks render unlit per D-192 but larger than D-192 said: a 7×9 px #B5371F ring around a 4×6 px #F2B21B core, peak alpha 1. Measured best contrast on cream is 4.4–4.8 : 1 per frame, with 20–38 px at 3 : 1 or more (main: 1.8–2.0 : 1 and none). On dark it is 4.2–4.6 : 1.
+
+Steam and spray gain a faint #2B2118 edge (+.5 px, 18% alpha) that greys the whole lobe slightly. Peak contrast on light rises from about 1.7 to about 2.2 : 1; on dark it falls from about 5.1 to about 4.4 : 1.
+
+Every PNG text chunk is stripped. A full re-render gave byte-identical fire, steam and spray.
+
+Cost: effects atlas +1,278 B transferred and +6,944 B decoded at full size (39,096 B and 181,184 B), and 14,666 B at half. The Tabao Rush round is 2.06 MB (PERF-023 limit 8 MB) and 51.0 MB decoded (PERF-024 limit 256 MB). Randy may overrule.
+
+**D-212 · 2026-11-18 · Claude, integrator** (X-05; REL-004, REL-006) — X-05 part 1 is the automated
+half of the browser matrix on this Mac: Playwright Chromium 156 and branded Chrome 157 (channel
+"chrome") on the TV, and Playwright Chromium (Pixel 7) or Playwright WebKit 27.2 (iPhone 13) on the
+phones. No package is added; the owner installed the WebKit binary. Playwright WebKit cannot stand
+in for Safari's networking here. With the local pairing grant (no ICE servers), a same-page loopback
+in WebKit gathers no ICE candidates and its data channel never opens, while Chromium opens at once
+with an mDNS host candidate (`uat/evidence/X-05-browser-matrix/webkit-rtc-diagnosis/`). In the
+matrix, no WebKit phone is ever seated, whether the TV is WebKit or Chrome. The cause inside the
+build is not established, and whether real Safari connects is unproven either way. The WebKit runs
+therefore show only that supported pages load without the unsupported message, and C-14 shows the
+message itself in WebKit. REL-004 and REL-006 stay in progress until Edge, real Safari, iPhone,
+Android and TV browsers (K-07, X-09) and Firefox (no runner option yet) are checked. The UAT harness
+excuses no request failure for being "cancelled" by an engine; a cancelled request is fixed at its
+cause in the slice (X-05 review 2: C-14 had waited for the route's loading placeholder).
+
+**D-213 · 2026-11-18 · Claude, integrator** (C-19; PERF-012, CTRL-003) — The label-cost test measures `measureLabelGroup` and the `observeLabelGroup` install once on each of 7 fresh mounts per game (new container and Preact tree each time; code and font caches are warm, because the renderer's own install pass has run first), and checks the median against the unchanged threshold: under 4 ms at 4x CPU, or 1 ms unthrottled. Every sample must also be at most 3× that (12 ms, inside PERF-012's one frame). The threshold and the throttling are unchanged; the estimator change means a single sample between 4 and 12 ms no longer fails on its own, which is intended: one interrupted sample failed 1 run in 3 at load 5, at a 0.1 ms timer resolution. Precedent: D-148 (median of 5 at 4x CPU). Load shifts the whole distribution (Rabakz median 1.5 ms at load 2, 3.4 ms at load 10), so this check is valid only on a quiet machine; it is a component check and not the 100-observation PERF-012 assessment. Verify evidence (D-213 note): on C-19 at 012ecc93 the full `pnpm verify` test stage ran 4,030 tests green; its one failure was `tools/assets/pipeline.test.ts` killed by its 60 s child-process limit at load 8 (status null; C-20 sizes those limits), which then passed alone (5 of 5), and the stages after the test stage (`pnpm run build` with transfer budgets, `pnpm run trace`) passed when run directly. Every verify stage has therefore passed on this commit, though not in one invocation.
+
+**D-214 · 2026-11-18 · Claude (delegated by Randy, 2026-11-18: "make the decisions for all outstanding questions")** (A-03; TR-061, TR-064) — Of the three committed head renders, round 6 ships for bun, turban and specs; rounds 4 and 5 fail the review gate on bun/specs (0.027–0.178 and 0.008–0.227 against 0.20). The options board (rounds 4, 5, 6 side by side, colour and greyscale, heads 198,428 B vs 202,586 B, round 5 marked failing) is published for the record. Randy may overrule.
+
+**D-215 · 2026-11-18 · Claude (delegated by Randy, 2026-11-18: "make the decisions for all outstanding questions")** (A-05; TR-030, TR-031, TR-010; replaces the "recorded only from Randy's answer" entry drafted in A-05 review 6) — Station cue board: bar A (under the cue) with gold cells on an ink track and the empty-cell outlines kept; the drawn 42 px square cue with a three-tongue flame for on fire; burnt-food smoke as one still frame that rises from the food to below the plaque (the four-frame loop only if the re-rendered still does not read as rising smoke). The 42 px plaque, 4 px border and 10.5 px cell pitch are accepted as sprite geometry at 120 px per tile, not interface spacing. Steam, sparks and smoke are not clipped; the painter order (body, food, fire, effect, progress, cue) draws them behind the bar and the plaque. All options cost within 1 KB of 2.26 of 8 MB and 52.1 of 256 MB. Board: `design-gate/A-05-station-cues/` (published for the record after the round-6 render). Randy may overrule.
+
+**D-216 · 2026-11-18 · Claude (delegated by Randy, 2026-11-18: "make the decisions for all outstanding questions")** (R-15; PLAT-025, RZ-012, DESIGN §6) — Teams during play are shown with one team chip: a full pill in the team colour with ink bold text "Red team" or "Blue team" (phone 21 px on 34 px, TV 34 px on 55 px). Phones carry it in the header beside the nickname on every play view. On the TV the "Answered" row splits at the centre line, red left and blue right as on team setup (D-143), each half led by its chip with the team total; the header is unchanged; reveal names carry their chip and the award reads "+100 to Red team"; scoreboard team panels use the same chip. The word is the non-colour cue, because team colours equal seat colours 1 and 2. Rendered for the record before R-15 merges. Randy may overrule.
+
+**D-217 · 2026-11-18 · Claude (delegated by Randy, 2026-11-18: "make the decisions for all outstanding questions")** (R-16; RZ-009, D-071) — The final round is announced for 4 s on a full TV card: "Final round" at 144 px, "The last question scores double" (or "The last 3 / 5 questions") at 55 px and a "×2" badge, on a 1.618 : 1 panel, crossfading in and out at `slow`. Each final question's header carries a "Double points" chip; phones show "Final round · Double points" during the card. Rendered for the record before R-16 merges. Randy may overrule.
+
+**D-218 · 2026-11-18 · Claude (delegated by Randy, 2026-11-18: "make the decisions for all outstanding questions")** (K-10; PP-005, D-164, D-166, DESIGN §6) — A selected face-down card on the phone keeps the white inset frame and adds a centred tick (34 px cream disc, 21 px ink tick, 5.1 : 1 on the red back), crossfading in from 0.95 over `fast`. A gold outline (2.75 : 1) and a lift (needs blur) were rejected. D-164(1)'s "no mark" means nothing that identifies the card. Randy may overrule.
+
+**D-219 · 2026-11-18 · Claude (delegated by Randy, 2026-11-18: "make the decisions for all outstanding questions")** (T-07; TR-001, TR-004, TR-005, DESIGN §4.3 5A) — The Tabao Rush HUD is board 5A as chosen: Time (m:ss), Score and Stars panels and no Tips line. The tip shows in a 34 px score pop rising from the served card ("+100 · tip +12") and as a line in the round results. Order cards carry no seconds; the patience bar is coloured by urgency and adds a warning triangle in its last quarter. Randy may overrule.
+
+**D-220 · 2026-11-18 · Claude (delegated by Randy, 2026-11-18: "make the decisions for all outstanding questions")** (A-11, T-07; TR-001; supersedes T-07 review's interim text-placeholder entry) — Recipe steps are icons as TR-001 says: each card shows its dish's processes in order, then the container, as 34 px one-colour glyphs (print red-brown #8E2A18) 13 px apart, at most four per card. Eleven glyphs (chop, wok, pot, grill, rice, drinks, mix, spread, plate, bowl, cup) are rendered by a Blender script in A-11 and packed with the round (about 51 KB decoded). T-07 shows a labelled text placeholder until then. Randy may overrule.
+
+**D-221 · 2026-11-18 · Claude (delegated by Randy, 2026-11-18: "make the decisions for all outstanding questions")** (R-19, R-20; RZ-012, RZ-016, RZ-032; supersedes R-08 review's OQ-0xx assumption) — In Rabakz team mode only teams are placed. The TV shows each team's place with its total; the podium has a step per team place (one shared "Tied for first" step when the teams tie), each listing its players by score with no place numbers, names at 34 px or more. The phone's Place reads "1st · Red team". In free-for-all, phones mark shared places with "=" as the TV does. RZ-016 is reworded. Randy may overrule.
+
+**D-222 · 2026-11-18 · Claude (delegated by Randy, 2026-11-18: "make the decisions for all outstanding questions")** (R-19; RZ-032, PLAT-022) — Rabakz's Continue carries no shape, only its words, like Peek Poker's Lock in (D-171); the red cross read as "close". `docs/games/rabakz.md` §3 is updated to match. Randy may overrule.
+
+**D-223 · 2026-11-18 · Claude (delegated by Randy, 2026-11-18: "make the decisions for all outstanding questions")** (P-11; PP-008, PP-009, D-069; closes OQ-052) — Equal hands at the reveal are ordered by this round's points, then by lock-in time (random fills last); seat order is used only between hands equal in all three. The speed winner therefore always sits above the players it beat. Randy may overrule.
+
+**D-224 · 2026-11-18 · Claude (delegated by Randy, 2026-11-18: "make the decisions for all outstanding questions")** (C-18; RZ-032, PP-032, DESIGN §6) — Final and results screens keep ranked names at 34 px or more at 1080p; no game may scale its results body below the type tokens. Space for the hand-off band is found within φ tokens. DESIGN §6's reading-distance line is clarified to say so. Randy may overrule.
+
+**D-225 · 2026-11-18 · Claude (delegated by Randy, 2026-11-18: "make the decisions for all outstanding questions")** (T-14; TR-009, TR-058; closes OQ-029) — Plates and dishes are never thrown. Versus sabo is a hatch on the centre line: a cook places a dirty plate on it and it travels on an arc into the other team's sink. TR-058's wording is changed to match. Randy may overrule.
+
+**D-226 · 2026-11-18 · Claude (delegated by Randy, 2026-11-18: "make the decisions for all outstanding questions")** (C-22; PLAT-009, D-086, D-186; closes OQ-031 and OQ-044) — A host reload loses the running match in every game and restores the room, seats, teams, leader and the last results. Scores carried across a reload are kept per game, not added across games, and no new screen draws them in v1. PLAT-009's wording is changed to match. Randy may overrule.
+
+**D-227 · 2026-11-18 · Claude (delegated by Randy, 2026-11-18: "make the decisions for all outstanding questions")** (F-10; PERF-001, PERF-010, PERF-012, new PERF-040; closes OQ-034; keeps D-100) — New budget PERF-040: a simulation step at 8 players takes at most 1.67 ms at the 95th percentile and 3.34 ms at the 99th (10% and 20% of a 60 Hz frame; measured about 0.005 ms), assessed by `pnpm perf` and blocking. No allocation budget; §2's Tabao Rush no-GC-pause rule stands as written. PERF-001 is assessed on production builds, input delay on development builds. The reference display rate is 60 Hz. Milestone PERF-001 runs use branded Chrome; slice gates may use Chromium. Randy may overrule.
+
+**D-228 · 2026-11-18 · Claude (delegated by Randy, 2026-11-18: "make the decisions for all outstanding questions")** (C-25; PERF-002, PERF-023, D-111, D-113, D-181; closes OQ-036) — The detail benchmark runs once per game per TV during Start preparation behind "Starting…": about a second of the game's busiest scene drawn off-screen, judged by D-111/D-113; "lower" loads half atlases before the round. Games declare an optional benchmark scene in the game contract (ARCHITECTURE §3 updated in the same slice). Randy may overrule.
+
+**D-229 · 2026-11-18 · Claude (delegated by Randy, 2026-11-18: "make the decisions for all outstanding questions")** (C-24; RZ-033, TR-063, D-168; closes OQ-040) — The TV unlocks audio on the landing's "Host a game" click, which becomes a same-document navigation. If audio is still blocked, the lobby header's hint row reads "Click or press a key on this screen to turn on sound" until it runs, and the pause panel's volume row says sound is off; nothing is drawn during play. Rendered for the record. Randy may overrule.
+
+**D-230 · 2026-11-18 · Claude (delegated by Randy, 2026-11-18: "make the decisions for all outstanding questions")** (C-27; CTRL-009, PLAT-021, PP-005, RZ-005; closes OQ-041) — The TV's keyboard or pad seat plays only games with no private phone view (Tabao Rush); in Peek Poker and Rabakz it watches, marked "Watching". If it is the only seat, those games refuse Start with "⟨game⟩ needs a phone. Scan the code to join." Games declare whether a local seat may play. Randy may overrule.
+
+**D-231 · 2026-11-18 · Claude (delegated by Randy, 2026-11-18: "make the decisions for all outstanding questions")** (C-27; CTRL-009, PLAT-006, PLAT-024, D-157; amends D-159; closes OQ-042) — When a phone is seated, the leader is always a phone player (the earliest seated); the TV's keyboard or pad seat leads only when no phone is in the room and then starts with defaults or kept values. The TV keys of D-159 keep working under a phone leader. PLAT-006 is reworded. Randy may overrule.
+
+**D-232 · 2026-11-18 · Claude (delegated by Randy, 2026-11-18: "make the decisions for all outstanding questions")** (X-10; RZ-021, DATA-004; closes OQ-045) — The adapted bank is offered by a "Download our questions (CC BY-SA 4.0)" link on Credits to the files the game already ships; no separate package. Randy may overrule.
+
+**D-233 · 2026-11-18 · Claude (delegated by Randy, 2026-11-18: "make the decisions for all outstanding questions")** (R-20; RZ-016, RZ-032; closes OQ-047) — On the Rabakz free-for-all podium every player tied for a place stands on that step at 34 px or more, the step sized to them within the safe area, and tied players are not repeated below. When everyone ties for first the single step is labelled "Tied for first". Built on C-18 round 4's layout. Rendered for the record. Randy may overrule.
+
+**D-234 · 2026-11-18 · Claude (delegated by Randy, 2026-11-18: "make the decisions for all outstanding questions")** (C-21; RZ-014, PLAT-025, PLAT-008; replaces D-202's hold; closes OQ-048) — A phone joining a running team match is put on the smaller team (equal: the team behind on points; still equal: Red) and plays from the next question with 0; its phone names its team. Randy may overrule.
+
+**D-235 · 2026-11-18 · Claude (delegated by Randy, 2026-11-18: "make the decisions for all outstanding questions")** (R-19; RZ-031, DESIGN §3, §4.4, D-203; closes OQ-050) — The Rabakz phone keeps its built departures from board 4 (Locked out pill and note, "Right" at 34 px, the "Connected" header with Menu, Skip in the play area). The kit pulses a status title only on success (Right, New best). Titles in one status strip share the smallest size any needs at that width. DESIGN §4.4 records the departures. Randy may overrule.
+
+**D-236 · 2026-11-18 · Claude (delegated by Randy, 2026-11-18: "make the decisions for all outstanding questions")** (T-15; TR-063, RZ-033, D-050; closes OQ-006) — Music is synthesised in code: one loop per Tabao Rush venue, 0 KB to download, default Music level 0.4 under Effects 0.8, chosen from a playable artifact by recommendation. Peek Poker and Rabakz have no music in v1, since no requirement asks for it. Randy may overrule, including by adding a music requirement for them.
+
+**D-237 · 2026-11-18 · Claude (delegated by Randy, 2026-11-18: "make the decisions for all outstanding questions")** (R-08; RZ-006) — Only the leader may skip a Rabakz question; in solo that is the player. The R-08 sighting of Skip on every phone did not reproduce. No change. Randy may overrule.
+
+**D-238 · 2026-11-18 · Claude (delegated by Randy, 2026-11-18: "make the decisions for all outstanding questions")** (RZ-005, RZ-006, D-101(d); closes OQ-035) — Before the reveal the TV marks only wrong answers ("Locked out"); a correct answerer reads "Thinking" until the reveal, which follows within 0.25 s. RZ-005 is reworded to say so. Randy may overrule.
+
+**D-239 · 2026-11-18 · Claude (delegated by Randy, 2026-11-18: "make the decisions for all outstanding questions")** (DESIGN §4.4, D-122; closes OQ-037) — DESIGN §4.4 now states D-122's floor for narrow phones. Randy may overrule.
+
+**D-240 · 2026-11-18 · Claude (delegated by Randy, 2026-11-18: "make the decisions for all outstanding questions")** (RZ-010, RZ-011, D-157; closes OQ-039) — `docs/games/rabakz.md` §3 now describes setup as built under D-157: the leader taps settings on the phone; watchers read "⟨leader⟩ is setting up"; teams are chosen in the lobby. Randy may overrule.
+
+**D-241 · 2026-11-18 · Claude (delegated by Randy, 2026-11-18: "make the decisions for all outstanding questions")** (P-06, P-07; PP-008; closes OQ-043) — The reveal keeps the two-row seat-marker block on a shared card; with up to eight markers the rank and corner suit stay readable (P-06 round5-p8/22; P-07 8-phone reveals). Randy may overrule.
+
+**D-242 · 2026-11-18 · Claude (delegated by Randy, 2026-11-18: "make the decisions for all outstanding questions")** (PERF-023, PERF-024, D-193; closes OQ-046) — PERF-023's 8 MB per round applies to one round of any game, with all its assets; RZ-020's 2 MB for a Rabakz match stays as well. No budget is loosened. Randy may overrule.
+
+**D-243 · 2026-11-18 · Claude (delegated by Randy, 2026-11-18: "make the decisions for all outstanding questions")** (A-09; PLAT-004, PLAT-006, PLAT-025; confirms D-200; closes OQ-049) — The setup feedback band and two-line player tiles stay as built. The comparison stills (reserve kept, reserve hidden, band) are rendered for the record. Randy may overrule.
+
+**D-244 · 2026-11-18 · Claude (delegated by Randy, 2026-11-18: "make the decisions for all outstanding questions")** — The five working assumptions in OPEN-QUESTIONS.md are confirmed as working rules; the real-device sign-off of input delay stays with Randy's UAT session (OQ-028). Randy may overrule.
+
+**D-245 · 2026-11-18 · Claude (delegated by Randy, 2026-11-18: "make the decisions for all outstanding questions")** (part of OQ-001) — The four names stay as working names through v1 and nothing is renamed pre-emptively; the trademark and existing-game check stays with Randy before public release (M8). Randy may overrule.
+
+**D-246 · 2026-11-18 · Claude (delegated by Randy, 2026-11-18: "make the decisions for all outstanding questions")** (PERF-010, PERF-011, NET-004, D-014, D-058; part of OQ-028) — PERF-010's clock and 50 ms figure are unchanged; if real phones exceed it, the host moves to a 120 Hz step with step-based rules re-expressed in time. Phones keep sending 60 ticks a second (D-058). D-014's relay estimate is corrected to the measured 22 MB an hour per phone; the 800 GB limit is unchanged. The real-phone run, the HTTPS tunnel and the relay run wait for Randy. Randy may overrule.
+
+**D-247 · 2026-11-18 · Claude (delegated by Randy, 2026-11-18: "make the decisions for all outstanding questions")** (PLAT-011 new, NET-002, DATA-004, D-081, D-089; part of OQ-030) — Recommended for the first deploy: Workers Paid with a US$10 billing alert, the ten-minute limiter hold, all logging off, and a staging probe first. The privacy sentence stays as shipped if the probe shows memory holds; otherwise it gains the stored-for-ten-minutes clause of D-089's fallback. A host kick that blocks rejoining is added as PLAT-011 and built in C-23, rendered for the record. Plan, spend, secrets, staging and public deploy and DNS wait for Randy. Randy may overrule.
+
+**D-248 · 2026-11-18 · Claude (delegated by Randy, 2026-11-18: "make the decisions for all outstanding questions")** (TR-005, TR-006, D-091; part of OQ-032) — D-091's tuning stays as the baseline, judged at T-16 against: 1 star for a first-time crew of 2 to 4 on level 1, 3 stars for clean play, the board not full for over 30 s at 8 cooks, plates a bottleneck only where a level intends it. Settled by playtest. Randy may overrule.
+
+**D-249 · 2026-11-18 · Claude (delegated by Randy, 2026-11-18: "make the decisions for all outstanding questions")** (PERF-001; part of OQ-038 and OQ-034(d)) — Assessed PERF-001 runs need the display in a 60 Hz mode as reported by the system, and the harness assesses PERF-001 only then; the budget and wording are unchanged. Counting work plus dropped refreshes was rejected as a loosening. If a 60 Hz run still fails with no dropped frames, it goes to Randy. Randy may overrule.
+
+**D-250 · 2026-11-18 · Claude (delegated by Randy, 2026-11-18: "make the decisions for all outstanding questions")** (REL-004, REL-006, D-179, D-212; part of OQ-051) — Firefox is checked by hand at X-09; no runner option. A phone whose link has not opened after 15 s says "This phone could not connect to the big screen. Connect it to the same Wi-Fi as the big screen and scan again." with Try again (K-11). Safari and iPhone remain unproven until Randy's real-device runs. Randy may overrule.
+
+**D-251 · 2026-11-18 · Claude (delegated by Randy, 2026-11-18: "make the decisions for all outstanding questions")** (C-15; PLAT-023, DESIGN §6) — The Paused veil tells the leader "Resume or quit to the picker." and others "Only the leader can quit."; disabled buttons are drawn at half opacity with a "Leader only" note. Rendered for the record. Randy may overrule.
+
+**D-252 · 2026-11-18 · Claude (delegated by Randy, 2026-11-18: "make the decisions for all outstanding questions")** (X-01; D-180(g)) — No favicon is added in v1, as no requirement covers it; the UAT harness keeps treating the web origin's `/favicon.ico` 404 as expected. Randy may overrule.
+
+**D-253 · 2026-11-18 · Claude (delegated by Randy, 2026-11-18: "make the decisions for all outstanding questions")** — Every open-question placeholder drafted in issue reviews up to 2026-11-18 is decided in D-219 to D-252; none is added to OPEN-QUESTIONS.md except OQ-052, opened and closed at once. Randy may overrule.
+
+**D-254 · 2026-11-18 · Claude, integrator** (R-08; RZ-001–RZ-016, RZ-032, PLAT-025, PLAT-033) — R-08 closes with two recorded known gaps: PLAT-025 (no team colour during play) and RZ-009 (no final-round announcement). They are named UAT steps that write JSON evidence instead of failing, so the rest of the match is still tested; every other assertion stays a hard failure. In teams, seven phones are seated so the late joiner has a free seat (D-202). The RZ-008 TV streak was found missing at review and moved to R-18. Team-mode placings are D-221. Randy may overrule.
+
+**D-255 · 2026-11-18 · Claude** (X-01; REL-002, follow-up from X-02 review) — The landing's four links (Host a game, Put this on your TV, Privacy, Credits) form one linear list in reading order on both axes: Down and Right go forward, Up and Left go back, and the ends stop without wrapping; there is no spatial (2-D) navigation. An arrow with no landing link and no editable field focused focuses Host a game; Space with the page body focused opens Host a game (as D-156). Enter is the browser's own; Space activates the focused link and ignores key repeat. Arrows and Space with Alt, Ctrl or Meta pass through to the browser. Host a game is focused on mount on the TV layout only (≥ 1001 px, preventScroll), as the legal pages do (D-189), so phones show no ring at load. The landing keeps the shared 5 px ink focus ring (style.css); DESIGN.md names no focus token. The ring crossing the footer pill's edge is left for X-09. Merged without a second verify after main moved on: main's commits since the branch's last merge of main touch no file the branch changes and nothing in apps/web, and the merge was conflict-free (verify passed on the branch at 7a95ec26). Chosen by recommendation; Randy may overrule.
+
+**D-256 · 2026-11-18 · Claude, integrator** (P-10; PP-032; refines D-209) — The Peek Poker scoreboard shown after the last round says "Final scores in 5 seconds"; earlier scoreboards keep "Next round in 5 seconds"; the podium shows neither, leaving the shell's hint as the only hand-off (D-209 otherwise stands). Five seconds matches the rule (scoreboard 5 s after every reveal, `SCOREBOARD_STEPS`). Phone copy stays "Scores on the TV". The hint is a fixed line and does not count down (P-05 behaviour, unchanged). Randy may overrule.
+
+**D-257 · 2026-11-19 · Claude, integrator** (T-07; TR-001, TR-030, DESIGN §6; exception to the 34 px in-play floor for station names only) — On the Tabao Rush TV, a station or crate name that will not fit its tile at 34 px is drawn at the largest TV type token that fits, never below `tvType.label` (21 px). It is never split, never overflows its tile and is never omitted; two-word names wrap first where the band has room (station bands have one line). Names are inset 5 px on each side facing another labelled tile. Dish names on cards, station state words, rejection notes and HUD text stay at 34 px. `tvType.label` is documented as for text nobody must read in play, so this is an explicit, temporary exception: single words such as "Extinguisher", "Cucumber" and "Pineapple" cannot fit a 120 px tile at 34 px without splitting or overflowing, and the A-05 station art and A-06 baked levels are what identify a tile in play. Revisit when A-05/A-06 land. Randy may overrule.
+
+**D-258 · 2026-11-19 · Claude, integrator** (C-18; PLAT-022, PLAT-024, PP-032, RZ-032; refines D-209) — Game-drawn final screens share one hand-off line from the shell, drawn on a 1920 × 1080 layer at the board's `--screen-scale` in an 89 artboard px band at the foot (55 px inset plus a 34 px line, `FINAL_HINT_BAND`). Games keep every final row above the band without scaling text below 34 px at 1080p; Rabakz drops its own "Leader can continue" on the final screen (the scoreboard keeps its automatic-continuation line) and, for an all-tied team final, sets the podium's member and player gaps and the group-label extra gap to 0 (allowed by DESIGN §1) to recover 46 px, keeping the body centred with 55 px margins. Peek Poker's 89 + 55 reserve is replaced by the band. Review 1's top-left body scale was rejected. Untied 8-player team lists sit at a 0 px row gap (legal; carried to OQ-047 polish). Randy may overrule.
+
+**D-259 · 2026-11-19 · Claude, integrator** (C-20; PLAT-030–033, PERF-023, PERF-024; supersedes D-146 for the recipe conformance test) — Conformance tests run whole simulated matches; their run time grows with machine load, and verify failed at load 7–12 when an attack test hit Vitest's default 5 s and the Python asset suite was killed at 60 s. Each conformance test now carries `conformanceTimeout(measuredMs)` from `@kaki/platform/kit`: max(15 s, ceil(4 × the slower of two single runs taken alone at load under 8) s), with the measurement written beside the test and the table in `docs/slices/C-20-conformance-timeouts.md`. The asset-pipeline child gets 156 s (4 × 39 s at load 10.9), its test 13 s more so a kill is reported as a kill, and every Python child in that file reports status, signal and timeout. These are test-runner wall-clock limits for correctness tests, not performance budgets; no PERFORMANCE.md threshold and no global Vitest timeout changed, and no conformance check or scenario was removed. The kit was made cheaper where that was safe (one graph walk per step for size and sharing; phone placement cached after full validation; borrowed-object paths built only on a hit), which roughly halves the fixture tests; the whole-match game tests were not measurably cheaper and rely on the larger limits. Vitest fails a synchronous test only after it returns, so these limits bound slow runs, not hangs. Randy may overrule.
+
+**D-260 · 2026-11-19 · Claude, integrator (delegated by Randy, 2026-11-18: "make the decisions for all outstanding questions")** (R-18; RZ-008, RZ-009, RZ-012, D-216) — The TV shows the streak in the reveal's full-width outcome line, not in seat tiles (a seat tile at 8 players has about 133 px and the name plus points already take 132.6 px). When exactly one player won and their streak is 2 or more, the line adds " · Streak N"; from 3 on it also adds " · +B bonus", where B is 50, or 100 in a final-round question (RZ-009). The text is measured with the line's own 34 px bold token; if it does not fit, the bonus goes first, then the streak; the winner's name is never shortened or squeezed. Several simultaneous winners (a tie, or team-mates together), nobody-won reveals and streak 1 show no streak on the TV; every player's streak stays on their phone. This meets RZ-008's "the big screen shows the streak" for a single winner by this decision rather than to the letter. In team matches a single winner's streak shows as in free-for-all, because streaks are individual (RZ-012); R-15's team chip and team award must keep this line and its measurement. Randy may overrule.
+
+**D-261 · 2026-11-19 · Claude, integrator** (P-11; PP-008, PP-009, PP-010; D-223) — In D-223's tied-hand order, "random fills last" puts a hand with any randomly filled pick after every hand its owner picked in full, including a full pick that was never locked in. Among unlocked hands with equal hand and points, full picks come before random fills, and seat decides only between hands equal in all of these. Randy may overrule.
+
+**D-262 · 2026-11-19 · Claude, integrator** (R-17; RZ-006, RZ-007) — On a Rabakz reveal, a phone with no pick this question reads "Skipped" only when that player's own accepted leader Skip ended the question; every other phone without a pick (idle players, guests when the leader skips, mid-game joiners) reads "No answer". A recorded pick still reads Right or Wrong and takes precedence. The flag is one private boolean per seat, reset each question, and never in `publicView`. Same-step rule: an accepted solo wrong answer from a connected player reveals inside the step's tap loop, so a later Skip in that step does nothing (rabakz.md rule notes: taps in the order received; conformance repeat-taps). Picks, points, streak and reveal timing are unchanged. Considered: "Skipped" for everyone on a skipped question (RZ-007's "a skipped question"); rejected because a guest's own outcome was no answer, and only the leader skipped. Randy may overrule.
+
+**D-263 · 2026-11-19 · Claude** (A-03; TR-061, TR-064) — Only the cap head carries the player or team tint. The board-1 bun's accent ribbon sits wholly inside its hair (kalib.py:208 against :206), so no facing shows it and the seven new heads' masks are empty; the apron carries the colour for every character (DESIGN §4.6). From behind no apron shows, so only the cap cook shows colour there; the seat marker (T-07) carries TR-061's colour clause. Heads are added as sibling `pipeline.*.json` extensions so the published body, cap and items stamps stay unchanged. The review gate also scores the cap tinted in each PLAYER_COLOURS entry (lowest 0.241, seat-3 yellow against specs s).
+
+**D-264 · 2026-11-19 · Claude** (under D-142; A-03; TR-061, DESIGN §6) — The bun is enlarged to radius 0.45hr at 1.35hr above the head centre (head-local in cook_heads.py; kalib.py unchanged), making the cook 1.86 tiles tall. Its knob breaks the outline from s, se and sw, slightly from e and w, and shows as a knob inside the dome from ne, n and nw. Review gate: every pair of heads at least 0.20 greyscale difference in every facing (lowest bun/songkok n 0.230; the 0.25 margin target is missed by that pair and auntie/bun sw 0.249). Board: https://claude.ai/artifact/UBC7KrsbjrgXn5uRMRH4ty (rounds 4, 5, 6). Randy may overrule.
+
+**D-265 · 2026-11-19 · Claude** (under D-142; A-03; TR-061) — The turban is kopi brown #6B4426 (the DESIGN §4.2 console token) instead of board 1's #2F5FA8, which was close to team blue #2F7FD6; it is outside PLAYER_COLOURS and reads brown beside orange, red and blue caps. Board: https://claude.ai/artifact/UBC7KrsbjrgXn5uRMRH4ty. Randy may overrule.
+
+**D-266 · 2026-11-19 · Claude** (under D-142; A-03; TR-061, DESIGN §6) — Specs hair is muted brown #997C63 (a new art colour, not a §4 token) instead of #1F1A17, because bun and specs read as one black dome from behind (round 5: 0.008–0.227). Authored luma 129.8/255 against bun 35.4, uncle 182.0 and turban 76.2; rendered bun/specs 0.927–0.984. The existing secondary #706151 was too close to the turban. Board: https://claude.ai/artifact/UBC7KrsbjrgXn5uRMRH4ty. Randy may overrule.
+
+**D-269 · 2026-11-19 · Claude** (K-10; PP-005, D-218, DESIGN §6) — D-218's 5.1 : 1 is measured against the card back's base colour (#B5371F); over the lighter stripes the disc measures about 4 : 1, above the 3 : 1 needed for non-text marks. K-10's own two-phone stills at 667 × 375 and 844 × 390 replace the planned P-07 re-shoot as the evidence for selected backs. Randy may overrule.
+
+**D-270 · 2026-11-19 · Claude** (C-22; PLAT-009, D-186, D-226) — The host snapshot stores `scores[seat-N][gameId]` under the unchanged key `kaki.host-reconnect.v1`. A results screen adds to the selected game's total once. On read, a snapshot whose scores are one number per seat (from before C-22) keeps its room, seats, leader and last results and has its scores emptied, because those totals may mix games and nothing says which game earned them. Any other score shape fails validation and the snapshot is discarded. ARCHITECTURE updated to match. Left for later (not a v1 risk, since only registered game ids are written): a cap on game ids per seat so the write fallback can never be blocked by scores, and a non-empty guard on the UAT's captured score string. Randy may overrule.
+
+**D-267 · 2026-11-19 · Claude, integrator** (K-11; REL-006, D-250) — The 15 s could-not-connect window is measured from the start of a join, and only for a phone that has never been seated in that page. A phone that was seated keeps Host disconnected and the hold-over states. For a never-seated phone, the driver's host-absent signal shows Joining the room…, not Host disconnected, since there is no seat to rejoin. Once shown, the advice stays through automatic retries and the reconnect hold window ending; it gives way only to a seat or a terminal state (room closed, room full, out of date, cannot connect, replaced). Can't reach the room (pairing server unreachable) keeps its own copy and does not start the window. A screen lock during connecting keeps the original deadline. Try again starts a new window. Randy may overrule.
+
+**D-268 · 2026-11-19 · Claude, integrator** (X-10; RZ-021, DATA-004; applies D-232) — The game ships its question bank only inside a hashed JS chunk, so the build also writes `/rabakz/questions.json`, which Credits offers as `kaki-arcade-rabakz-questions.json`. It is made from the same validated bank in the same build (no second build or validation, no separate package), a second copy in another format. It holds only the adapted Open Trivia Database (`otdb-`) questions, 2,342 today, and their CC BY-SA 4.0 notice (source, licence link, what was changed, same-licence offer), because CC BY-SA 4.0 covers only those (CREDITS.md). The Singapore pack and other Kaki Arcade-written questions are not in the file and are not offered under that licence unless Randy says so. The file is never preloaded. It counts against the PERF-022 deploy-shell figure (+151,868 B gzip, 684,398 of 1,500,000) and is not exempted. Serving the path on production hosting is checked when web hosting exists. Randy may overrule, including by licensing the Singapore pack too.
+
+**D-271 · 2026-11-19 · Claude, integrator** (T-07; TR-030, TR-031; closes D-215 on the TV) — Each station shows a 44/42/34 plaque with five glyphs (empty, working, done, fire, burnt) and an eight-cell bar, with no text or ring. Draw order: fire 19999.5, cue 20000, rejection note 20002, seat markers 30000. Randy may overrule.
+
+**D-272 · 2026-11-19 · Claude, integrator** (T-07; TR-030, TR-061; A-05 anchors) — Cue anchors are taken relative to the A-05 root [96,128] at tile/120 scale on the tile centre. North-wall cues sit above the counter in the screen margin, as in the A-05 art; their pulse box is clamped to the 5 px screen safe area, all other cues to the level box. The seat marker's x always equals its cook's x. Its y is min(normal + 54.5, max(normal, band + 26)), where the band is the lowest cell bottom over every north station that can show a cue; the cap keeps the disc's centre at feet −62 or higher, above every head socket, and the disc may then touch the bar's border. The fallback is used only by levels of 8 rows or more; no fixture level uses it, and a 7-row level would bring a north cue near the dev caption. The disc has a 2 px ink edge, at least 3 : 1 by token against caps and floor; it renders at about 2.9 : 1 at 1280 (JPEG), left open as a should-fix. Why: rounds 10 and 11 showed a per-cue push either jumps or covers the cook. Randy may overrule.
+
+**D-273 · 2026-11-19 · Claude, integrator** (T-07; TR-004) — The rejection note is sized to its text at 34 px and placed once when the rejection appears, inside the level, clear of cards, HUD, cooks, every visible cue at pulse size and every counter-item spot; then it holds. The text is the round-7 sentence for each code. Randy may overrule.
+
+**D-274 · 2026-11-19 · Claude, integrator** (T-07; TR-001; extends D-220) — Recipe steps use `tvType.label` (21 px), up to two lines, until A-11's step icons. Randy may overrule.
+
+**D-275 · 2026-11-19 · Claude, integrator** (T-07, A-05; TR-030) — The cue gold is #E0A63A, taken from `THEMES['peek-poker'].accent.fill`, equal to A-05's unlit cells (round 8), until A-05's packed cue sprite replaces the drawn placeholder. Risk: a change to Peek Poker's accent would recolour Tabao Rush cues until then. Randy may overrule.
+
+**D-276 · 2026-11-19 · Claude, integrator** (T-07; TR-001) — Placeholder steps are capitalised words separated by a single space; " · " needs three lines on a 123 px card by mock measure (not checked in the real font). Placeholder until A-11. Randy may overrule.
+
+**D-277 · 2026-11-19 · Claude, integrator** (F-10; PERF-040, PERF-001; keeps D-100, D-227, D-249) — **Sample minimum:** PERF-040 is judged per game on at least 10,000 eight-player step samples (about 100 in the top 1%), gathered after one warm-up match by repeating complete matches on successive seeds from 808. This is a validity minimum, not a budget. A module that cannot seat eight players fails. **Contention:** contention is read at the start and end of the run. If either is detected (one-minute load above the logical CPUs), a pass becomes "not assessed" and a fail stays a fail. Either way the run exits non-zero, as browser scenarios and the controller check do. "Unknown" contention does not block; a quiet machine remains the integrator's duty. **60 Hz guard:** a 60 Hz mode is a reported rate within 59.94–60.06 Hz inclusive. The guard passes only when every online display reports a rate, all report the same qualifying rate, and the rate is unchanged at round end. A display with no reported rate (the built-in panel) gives "not assessed". A Chromium pass is slice-gate evidence only. No budget changes. Randy may overrule.
+
+**D-278 · 2026-11-19 · Claude, integrator** (under D-142; A-05, A-07, T-07; TR-010, TR-030, TR-031; amends D-191) — Station art covers only the states the rules reach (wok, pot, grill, rice: all five; chop, drinks, sink, plating: empty, working, done, on fire; bin: empty, on fire; serving, dish rack, return counter: empty). Fire has its own anchor [96,120], so A-07's fire origin [48,77] lands low on the station and the flame clears the plaque by at least 4 px. D-191's 'effect point' now means this fire anchor. Steam and sparks start at the effect anchor [96,77] and are not clipped. The painter order (body, food, fire, effect, progress, cue) draws the bar and plaque over them, so working steam is mostly hidden (114 / 170 / 150 / 179 of 187 px visible on wok / pot / grill / rice). Closed vessels show no food. The bin has a light lip. All overlays share root [96,128]; named anchors are feature positions, not offsets; half detail halves every anchor and draws at 2×. The convention is in docs/ART-PIPELINE.md, Station frames. Randy may overrule.
+
+**D-279 · 2026-11-19 · Claude (delegated by Randy, 2026-11-18)** (A-05; TR-030, TR-031; closes D-215's open conditions) — Burnt-food smoke ships as the four-frame loop at 8 fps, because the still did not read as rising smoke; reduced motion shows smoke-2. The bar's cells, track and marks are rendered unlit, so the gold is #E0A63A, matching T-07's placeholder (D-275), and the ink is #2B2118. In greyscale, filled cells read about 171 and empty cells about 230 with an ink mark of about 37. The 42 px plaque, 4 px border and 10.5 px cell pitch are sprite geometry. The φ plaque is for the board only and is not packed. Accepted as-is from review 9: the plaque ring stays lit, a slight brown step from the unlit track; the crate's ink rails fade on a very dark floor (for the A-06 scene review); kalib's AgX look assignment still fails and is caught, guarded by test_committed_progress_palette. Randy may overrule.
+
+**D-280 · 2026-11-19 · Claude (delegated by Randy, 2026-11-18)** (T-08, T-08b, T-17; TR-020, CTRL-007) — The Tabao Rush controller (T-08) ships with the stick and the A, B, X, Y and Start buttons on K-04's parts, without waiting for tilt and shake (K-06), which needs Randy's real-phone capability check (S-05). The optional wok shake moves to a new issue, T-08b, after K-06; the button stays its fallback, so no rule changes. This unblocks the first end-to-end round (T-17) and everything after it. Randy may overrule.
+
+**D-281 · 2026-11-19 · Claude (delegated by Randy, 2026-11-18)** (A-06, A-06b; TR-050, TR-052, TR-057) — A-06 is split. Only two level layouts exist today (the kopitiam first shift and the zi char test kitchen in `games/tabao-rush/src/levels/catalogue.ts`); the other six co-op levels and the three arenas are designed in T-11 and T-14. A-06 now builds the background pipeline (bake from a level definition, export and check the collision map and anchors) and those two backgrounds, with the venue look put to Randy as a board, so the first end-to-end round (T-17) has real art. A-06b renders the rest through the same pipeline after T-11 and T-14. Randy may overrule.
+
+**D-282 · 2026-11-19 · Claude (integrator, C-27 review; delegated by Randy, 2026-11-18)** (C-27; CTRL-009, PLAT-006, PLAT-021, PLAT-024; amends D-230 and D-231) — (1) Copy: with only the TV seat, a watch game's start screen heading reads "Waiting for a phone", the hints drop "Enter: start", and the feedback band carries the one message "⟨game⟩ needs a phone. Go back and scan the code in the lobby to join." (replacing D-230's "Scan the code to join.", because no code shows on the start screen; Back goes start → picker → lobby, where the code is). The tile shows no minimum-player reason and is not aria-disabled; Select and the tile use the same participation count; "N of 8 players" still counts every room seat. (2) Leadership: after the leader grace (10 s) or restore wait, the leader is elected from connected phones in seating order; when no phone is connected, any connected seat, the TV seat included, leads, and a connected phone takes the lead back. For leadership, "seated" in D-231 and PLAT-006 means connected: a held (disconnected) phone neither leads nor blocks the TV seat from leading, so the host is never stuck (PLAT-024). Snapshot capture uses the same rule. (3) A held phone still counts as a game player for Start (held seats count as seated), so a TV seat beside a held phone may start a watch game; the refusal applies only when no phone seat exists. PLAT-006's wording ("leads only while no phone is seated") should read "while no phone is connected": logged in OPEN-QUESTIONS for Randy. Randy may overrule.
+
+**D-284 · 2026-11-19 · Claude, integrator (A-11 review; delegated by Randy, 2026-11-18)** (A-11; TR-001; extends D-220) — Step icons take only their coverage (alpha) from Blender; `ink_png` writes the RGB as exact #8E2A18, and the packer gives half detail exact ink and normalises each frame's alpha to a 255 core, with the ink read from the set's options rather than hard-coded. Glyphs sit inside a 2 px clear margin (1 px at half) and are centre-anchored at [17,17]. The distinctness gate requires at least 6% of the 34 × 34 box to differ between every pair, after aligning for shifts, at full detail and at half detail reconstructed to 34 px; it catches near-duplicates, it does not prove recognition. The glyphs are for light order cards only (1.87:1 on the dark ground), so T-07/T-18 never draw them on a dark ground. Spread is the weakest glyph and is the first to redraw if the 3 m check finds it unclear. D-283 is reserved for R-15. Randy may overrule.
+
+**D-286 · 2026-11-19 · Claude, integrator (T-18 review; delegated by Randy, 2026-11-18)** (T-18; TR-040, TR-041; reads ART-PIPELINE §10). (1) The TV renderer reads `composition`, `servedComposition`, `contentCompositions` and `portionScales`. `containmentFootprints` is validation data and is not read; `bakedOutline` means the picture already carries its ink, so no outline is added — the T-18 backlog row's "containment footprints, outline flags" therefore add no code. (2) The reader works only in full-resolution source coordinates (89 × 89 canvas, anchor [44.5, 44.5], manifest `rect` and `trim`); no anchor is halved, and half-detail textures draw at twice the sprite scale. (3) Item layers share one depth with a small per-layer offset; held items keep the cook's hands-in-front convention. (4) Each pooled item has a fixed number of draw records, derived from the largest reachable composition (9); layers past it are counted as overflow, not dropped silently. A held dish is mostly hidden by the cook's cap and hand at game size; that is carried to T-17 and the 3 m TV check, and any fix (larger or offset held items) goes to Randy as a board. Randy may overrule.
+
+**D-289 · 2026-11-19 · Claude, integrator (C-25 review; delegated by Randy, 2026-11-18)** (C-25; PERF-002, PERF-023; amends D-113's cache key; under D-228). The benchmark scene is an optional host-only `GamePresentation` (`benchmarkScene`, `loadBenchmarkAssets`), separate from the pure `GameModule`; each frame it forces its drawing work at viewport × devicePixelRatio. Start runs it after round assets and before the host screen mounts, through the platform's `runDetailBenchmark`: 1 s of rAF intervals after 5 warm-up frames, with a 1.4 s wall time-out. A visible run with fewer than two intervals counts as Lower with the Lower budget unmet, and is cached. A hidden page, an invalid sample, a cancel or any benchmark error falls back to Full, uncached; a failed half-atlas load still fails Start. The verdict is cached per game in the platform host store (`detail-benchmark-<id>-v2`), keyed by user-agent hash, screen width × height and devicePixelRatio. Unlike D-113 it does not run the idle-cadence probe or key on refresh rate, because the probe costs about 0.5 s on every Start; a TV that switches between 50 and 60 Hz keeps its verdict until the setting changes. On Lower, a real game's scene must release its full benchmark resources before Ready (owed by T-17). Randy may overrule.
+
+**D-290 · 2026-11-19 · Claude, integrator (R-16 review; delegated by Randy, 2026-11-18)** (R-16; RZ-009, RZ-030; settles D-217's open details; DESIGN §4 4A, §6) — The final round as merged. (1) The ×2 badge is plain text in the mono face at 144 px, with no chip or extra treatment, so the panel keeps one surface treatment. (2) The "Double points" chip (34 px, chip tokens) stays on each final question's header through its reveal, not only while the question is open, so the doubled award is explained when it lands. (3) Into and out of the card, the screen change is DESIGN 4A's paired crossfade at `slow`: the incoming screen fades 0 → 1 above the outgoing screen, which stays fully drawn and is removed when the fade ends; reduced motion has no fade. This departs from DESIGN §6's "exits about 20% shorter": a shorter fade-out of the outgoing screen would expose the plum ground mid-change and break §6's "no blank frame". Randy may ask for a timed exit instead. (4) Every Rabakz screen change isolates its screen layers (`.rz-block { isolation: isolate }`), so the incoming screen always draws above the outgoing one; before this the outgoing question's z-indexed option layer could draw over an incoming card or podium. Crossfade timing is unchanged. (5) Eight-phone R-08 full-match runs may use `--max-mb 18` instead of docs/UAT.md's default 12 MiB (the four 1920 × 1080 card and podium strips are about 1.8–1.9 MB each; the r16 runs used 16.8 and 15.9 MB); single-phone runs keep the default; superseded run folders are removed when their replacements are committed. The hand-off line drawing over the outgoing screen before the final-results crossfade belongs to C-28. The screen's outgoing exit animation is dead code (the outgoing layer is inert) and its unit test mocks `closest`; a follow-up removes it. Randy may overrule.
+
+**D-291 · 2026-11-19 · Claude, integrator (T-07b review; delegated by Randy, 2026-11-18)** (T-07b; TR-061, TR-001; amends D-271, D-272, D-276) — Seat markers draw at z 30000 plus the cook's screen y, so the nearer cook's marker is on top; everything else in D-271's draw order is unchanged. The disc has a 3 px console-ink edge at radius 19.5 (outer 21), replacing D-272's 2 px edge; on lossless 1280 captures the edge/cap contrast is 3.58:1 (seat 1) and 3.30:1 (seat 5). The numeral is centred on its measured canvas ascent and descent. At the rules' minimum cook separation (0.36 tile) two markers may overlap: a vertical pair at the north band sits 33.66 px apart, an 8.3 px overlap with both numerals clear; swept over every angle, the nearer disc's edge covers the far numeral's glyph box by at most 1.92 px. This is accepted because the numerals stay legible, and pushing markers apart would break "marker x equals cook x" (D-272). Recipe-step placeholders are now checked in the real browser font (`text.dom.test.ts`), closing D-276's "not checked in the real font". Randy may overrule.
+
+**D-292 · 2026-11-19 · Claude, integrator (A-06 review 3; delegated by Randy, 2026-11-18)** (A-06; TR-050, TR-057; extends D-281) — (1) Default look. The two level backgrounds ship the Terrazzo look until Randy chooses from the A-06 board (https://claude.ai/artifact/P83XXGhgt7WvVbrHAuzzYX). Tile and Golden stay rendered but are never preloaded. Choosing a look changes only the set's folder and look in assets/src/pipeline.levels.json; the render jobs stay. Golden differs from Terrazzo only in the counter-front band (cream : jade 1.618 : 1 against about 1.86 : 1, about 3 px on screen; 3,320 and 3,809 pixels differ by more than 12 levels). (2) Floor band. A Terrazzo or Golden render passes only if its empty floor at full resolution, measured by tools/assets/level_floor.py --crop 800 450 1100 550, has a greyscale standard deviation of 3–9 levels (0–255): visible depth, never louder than cooks and items. test_level_pipeline.py checks the committed renders. Measured: kopitiam 4.78, zi char 4.35. The band does not apply to Tile, whose treatment is its joints (2.36 and 1.51). A new venue picks a crop clear of fixtures and shadow. (3) Venue colours. Trim jade #5E9C84 (VENUE_JADE) and the zi char floor #E6DCC3 are defined in tools/blender/levels.py and kept out of station_geometry.PALETTE, so A-05's approved station renders and stamps do not change. They are art colours, not UI tokens (DESIGN §4.2). (4) Bodies. Only static fixture bodies are baked. Carried and consumable items (the extinguisher today) are never baked; their tile keeps a counter with an inset steel top inside the trim edge. Low bodies (the crate) have no counter surround. Plates inside A-05's static bodies are baked for now (OQ-055). (5) Frame. The floor top ends at y=826; the slab's front edge shows to about y=835, about 46 px above the HUD cards. Randy may overrule.
+
+**D-293 · 2026-11-19 · Claude, integrator (A-02d review; delegated by Randy, 2026-11-18)** (A-02d; TR-060; amends the A-02d backlog wording). The cook's walk and carry-walk take the proposed gait from the rendered current-against-proposed board (artifact 7rXBPszMUUozLTHPRgprtz; source docs/design-gate/A-02d-cook-gait/). As built in tools/blender/cook_gait.py: (1) the spine translates on a once-per-stride circuit of ±0.05 tiles sideways and ±0.05 tiles fore-and-aft and rotates ±0.04 rad in pitch and yaw (no roll); the backlog's "about ±0.10 rad" was not used, because the torso shift carries the sideways read and larger rotation broke the 6 px head-anchor limit. (2) Bob 0 to 0.03 tiles, once per stride (lowest frame 0, highest frame 4), so the two steps differ by about 3.6 px at 120 px per tile. (3) Walk arm swing falls from ±0.18 to ±0.06 rad, so the arms do not cancel torso travel in the east-facing projection; carry arms keep the fixed hold and ride the torso. (4) Keys smoothstepped with zero velocity at each key: no overshoot; head upright. Feet, stride, counts, fps and frame size unchanged. (5) The gait lives only in the walk jobs: cook_walk.py loads cook_poses.py into a private namespace; cook.py, cook_poses.py and the other cook jobs stay byte-identical, so none is restamped. (6) Walk gate (cook_strips.py --check-motion): each foot ≥ 15 px, each hand ≥ 8 px, head sideways ≥ 8 px, opposite-phase change ≥ 1.5 × idle, 8 facings, both walk actions; all pass (E/W head sideways 8.8 px). Cost: cook sheets +62,440 B transferred and +1,838,304 B decoded; Tabao Rush round 2,491,936 of 8,000,000 B and 57,289,584 of 256,000,000 B decoded. Cook-body page 2 grows from 1560 × 1954 to 2046 × 1954. The walk gate also holds each head-anchor step within 6 px (largest 5.56 px) and fails on a missing walk landmark. Randy may overrule; the board's alternative is main's current gait.
+
+**D-294 · 2026-11-19 · Claude, integrator (C-24 review; delegated by Randy, 2026-11-18)** (C-24; RZ-033, TR-063; settles D-229's open details; DESIGN §4.2, §6)
+
+The TV sound unlock as merged.
+1. Host a game stays an `<a href="/host">`. Only an unmodified primary click is intercepted: it starts the shared engine synchronously, then calls `pushState` and fires `popstate`. The engine is module-scoped and survives landing → host and Back. It is never closed by the lobby's unmount.
+2. One capture-phase callback on click and keydown is removed while the context runs. It is re-armed on any other state (suspended, or WebKit's interrupted). A game pad is not a gesture, so a pad-only TV stays blocked until a click or key.
+3. While blocked, each pause level row keeps its grid:
+   - the number column (`--ka-space-55` + `--ka-space-13`, enough for "100") is left empty;
+   - "Sound is off" (body font, `aria-valuetext`) takes the row's second line, which is `--ka-type-34` × `--ka-line-body` tall in both states;
+   - the bar is hidden.
+   So nothing moves on unlock. In return, the running row is about 37 px taller than R-07's, and the 1080p panel is about 740 px instead of 668 px. The bar sits centred in that line.
+4. The swap is a same-frame state change, with no new motion.
+5. Chromium 156 in UAT does not block a context created without a gesture. The block is shown by DOM and unit fakes, and by suspending the context programmatically. A real TV is checked on X-09.
+6. The UAT measures pause rects only after finite animations finish, because the popover's 0.95 entrance gave sub-pixel differences. The DOM test compares rects with no wait under reduced motion.
+
+Shown to Randy as a side-by-side board (https://claude.ai/artifact/6M8MpCePLFZ5yfXzCiSc31). Randy may ask for R-07's tighter running row or a placeholder in the empty column instead. Chosen by recommendation; Randy may overrule.
+
+**D-295 · 2026-11-19 · Claude, integrator (R-20 review; delegated by Randy, 2026-11-18)** (R-20; RZ-012, RZ-016, RZ-032; refines D-221 and D-233; supersedes D-258's zero-gap clause)
+
+The Rabakz final podium as merged:
+1. One step per place holds all its players in 55 px rows at 34 px with a 0 px row gap. This replaces D-258's tied-team zero member and player gaps and its untied 0 px list gap; steps keep 144, 89 and 55 px surfaces.
+2. In teams only teams are placed, by authoritative team totals. A total may be lower than the sum of its members, because a question scores once per team (RZ-012). The screen never adds up members.
+3. The team header stays C-18's 55 px colour mark plus the 34 px bold name, with the total in "pts" below. The full-width team-colour pill tried in round 1 was dropped rather than put to Randy. Whether the podium takes R-15's team chip is left to Randy as a rendered board.
+4. Podium individual scores drop the repeated "pts" (kept in the accessible label); team totals keep it.
+5. Team totals count up from the previous standings, like player scores.
+6. Every results title, scoreboard included, reserves 13 px below its 55 px line, because the display face's scroll box measured 65 px in Chromium.
+7. The final header is an `h1`, as on the other results screens (R-16).
+
+8. The 8-player free-for-all and late-joiner scoreboards are checked at 1920 and 1280 (round 5). Randy may overrule.
+
+**D-287 · 2026-11-19 · Claude, integrator (T-09 review; delegated by Randy, 2026-11-18)** (T-09; TR-064, TR-056, CTRL-003, CTRL-009, PLAT-008; reads D-231, D-282).
+1. **TV seat in pickers.** A keyboard or pad seat at the TV takes part in a phone picker through the generic local mapping.
+   - A press of Space, Enter or pad A taps the first single-option control whose audience includes the seat, if that control is not disabled.
+   - Each press counts once. Key auto-repeat is ignored. A key or button already held when the seat's input is bound is not counted until it is released. Presses count only once round preparation has finished.
+   - A fresh key press is kept until the next input sample, so a quick tap between two samples still counts once.
+   - The tap goes through the same authenticated, revision-checked action path as a phone.
+   - In the Tabao Rush cook picker the seat keeps its seat-order default and readies.
+   - No game-specific code goes into apps/web or the packages.
+2. **Picker joiners.** They play the whole first round but are marked joinedMidGame, because platform conformance treats any join after step zero as mid-game; results may flag them.
+3. **Kit selection crossfade.** It applies to every cell of a grid in which any cell declares a picture, and to single-option controls.
+   - Its outgoing snapshots are inert and aria-hidden and carry `ka-layout-ghost`.
+   - They lose `aria-pressed`, `data-state`, `data-target` and `data-control`.
+   - Other grids and option groups change state without a crossfade, as before.
+
+Randy may overrule.
+
+**D-285 · 2026-11-19 · Claude, integrator (C-21 review; delegated by Randy, 2026-11-18)** (C-21; RZ-014, PLAT-008, PLAT-025; implements D-234; replaces D-202's hold for games that name a team). (1) A game may implement optional, pure `joinTeam(state) → TeamId`; only a game that declares `midGameJoin` and implements it admits a phone to a running team match, and a team game without it keeps D-202's hold. No `GameMeta` field is added; the host reads admission from the loaded module when Start succeeds (`allowsRunningJoin`) and keeps it for pause and resume. (2) The session leaves an unassigned newcomer out of the game, asks `joinTeam` for one newcomer at a time after the normal joins and output, remembers the request by seat token until the room seat carries a team, and the host records it with the room's existing `team` event; `join` then runs with `player.team` set and is recorded with it, so replays stay deterministic. (3) Rabakz counts the players in its state (including any within their two-minute hold) for team size and uses `teamScores` for points; ties go to Red. (4) Until R-15's team chip lands, a late team joiner's private view ends with "You're on Red team" / "You're on Blue team" in every phase; R-15 removes this line when the chip appears. (5) The conformance kit places newcomers through `joinTeam` when a game has it, and a team request that has not landed by the next sync is asked again, so it cannot block later newcomers. (6) The C-21 UAT advances the paused TV clock to apply answers and settle the count-up before stills. Randy may overrule.
+
+**D-296 · 2026-11-20 · Randy (home test, 2026-11-20)** (P-12; PP-004) — Randy, after playing on the TV: "The common cards should be covered until the countdown finishes. Only when the grid cards are covered then the common cards are open." PP-004 now reads: the 3 shared cards are face down while the grid is shown, flip face up as the grid flips face down, and stay face up for the rest of the round. Built as P-12. (Integrator's note: Randy asked for this change in chat; this entry records his words.)
+
+**D-297 · 2026-11-20 · Randy and Claude, integrator** (K-12; CTRL-004) — Randy asked whether the browser's top bar can close by default when the phone turns sideways. Browsers allow a page to hide its bar only after a touch, so on Android Chrome the controller's first touch in landscape enters fullscreen with navigation UI hidden, and turning back to portrait leaves it. A web app manifest (`display: fullscreen`, landscape) makes "Add to Home screen" open with no bar. iPhone Safari offers no page fullscreen, so on iPhone only the home-screen route hides the bar. This falls within CTRL-004 ("fills the screen"); no PRD change. Randy may overrule.
+
+**D-298 · 2026-11-20 · Randy (home test)** (PLAT-034, PLAT-007) — Randy: "I couldn't find the qr anymore because the game was on going. But I entered the same code and my name became randy 2 instead of randy. We need it make it easier for players to reconnect." New PLAT-034: joining again never makes a new player. The same phone (device id from C-23) goes straight back to its seat; another browser can pick its name from the room's disconnected seats (only seats that are disconnected, so nobody can take a connected player's place). A disconnected seat is held until the running match ends, beyond PLAT-007's 2 minutes. The room code stays readable on the TV during play; its placement is a design choice put to Randy as an artifact. Built as C-29 after C-23 merges.
+
+**D-299 · 2026-11-20 · Randy** (PP-033, PP-011) — Randy: "we could have two modes, one where it gets more difficult each round (which is currently how it is) or one where the timing stays constant for each round." Asked what stays constant, Randy chose round 1 every round: Steady mode gives every round 20 s to memorise and no twist. Rising stays the default. A setup choice for the leader beside Rounds. Built as P-13.
+
+**D-300 · 2026-11-20 · Randy** (PP-034, RZ-035, TR-063) — Randy asked for background music in the games and chose original music for all three: one loop each for Peek Poker and Rabakz and one per Tabao Rush venue (TR-063), composed for Kaki Arcade by a script in the repo so every track is original and reproducible, played through the existing Effects and Music levels. Two or three style samples go to Randy as an artifact before the full set is made. Built as A-12 (composer and samples), then wired per game.
+
+**D-301 · 2026-11-20 · Randy, details by Claude, integrator** (PLAT-035; PLAT-023, PLAT-034) — Randy: "Maybe we should also pause the game if someone disconnects." Built with C-29. Details (Claude's recommendation, delegated 2026-11-18): the pause starts after 3 seconds without the phone, so a Wi-Fi blip does not stop play; the TV shows "Waiting for ⟨name⟩ to rejoin" with the room code in large type (this also gives PLAT-034's code during play); when every missing player is back the game resumes after a 3-2-1; the leader can choose "Carry on without them" (in Tabao Rush their cook stands still; in Peek Poker and Rabakz they are skipped as today); their seat stays held until the match ends. The lobby, scoreboards between rounds and the final screen do not pause; a drop there is shown only on the seat. The paused simulation does not step, so `step` stays pure. Randy may overrule.
+
+**D-302 · 2026-11-20 · Claude, integrator (C-23 review; delegated by Randy, 2026-11-18)** (C-23; PLAT-011, PLAT-024, CTRL-009; settles D-247's build details; DESIGN §4.3, §6; OQ-054)
+
+Removal as merged:
+
+1. **Who can remove.** The host can remove any phone player, including the leader. The connected leader can remove anyone but themselves. Each request is bound to the sender's connected seat and checked against current leadership; a request from anyone else is ignored and reaches neither the game nor team setup. Removal frees the seat through the ordinary leave path: the running game's leave hook, then leader election. The TV's own keyboard seat has no Remove.
+2. **Contract.** `hello` and `resume` carry an optional `browserId`: a random 32-byte hex id in localStorage `kaki.device`, with a per-tab id when storage is denied. `refused` gains `removed`. The leader receives a `room-players` view containing only seat numbers and names, never the TV's own seat. `room-players` is a reserved view kind and sits outside the private-view revision space: the view channel neither bumps nor stores its revision, and netcode's `sendHost(message, revisioned = false)` neither de-duplicates nor fences it. Removal is an `action` whose data is `control: 'remove-player'`. There is no new wire message and no pairing-server change.
+3. **Block list.** The host keeps removed browser ids and seat tokens in a private block list in the room snapshot, keeping the last 64. A match on either is refused on join and on resume. A connected removed phone is sent the refusal before its channel closes, and its phone stops retrying.
+4. **Accepted v1 limits.** A private window, cleared site data, or a modified client that omits `browserId` can join again. The block is per room. This meets PLAT-011 against ordinary rejoining only.
+5. **TV layout.** The confirmation opens inside the same seat card. The card rows, in board px:
+   - seat number 55;
+   - name, up to three 34 px body lines (135.34 available against 132.6 needed);
+   - status with Remove 55;
+   - Leader 44.2 (34 × 1.3);
+   - 5 px gaps and no block padding.
+
+   Card height (310.54) does not change and the card ends at 1025, inside the 55 px safe margin. Remove and the confirmation buttons are at least 55 px tall with 21 px type and an inset focus ring. Occupied-seat status text, Remove and the confirmation text are 21 px: below DESIGN §6's 34 px reading floor, which is written for play, results and final screens. This is legible on a large TV from 3 m but small, and goes to Randy with OQ-054. Empty seats and the TV seat keep 34 px text and icons.
+6. **Phone.** The phone list is a column of 55 px rows that scrolls natively (secondary column, 1.618 : 1 in landscape). The selected row expands into the column through a mask, starting at scale 0.95 with ease-out base timing; the exit is shorter; reduced motion has no animation. The leader's own row is listed but cannot be removed; whether it should look different waits on a copy decision.
+
+Randy may overrule.
+
+**D-303 · 2026-11-20 · Claude, integrator (A-12; delegated by Randy, 2026-11-18)** (A-12; PP-034, RZ-035, TR-063; D-300) — Tool dependency: the music composer (`tools/music/`) is pure Python 3 standard library and renders WAV itself; the system `ffmpeg` (Homebrew 8.x, libopus and AAC) encodes the loops to Opus in WebM and AAC in M4A at build time only, as Blender is used for art. Nothing ships ffmpeg and no npm or Python package is added. Each loop must stay well inside PERF-023 (≤ 8 MB a round, all assets). Randy may overrule.
+
+**D-304 · 2026-11-20 · Claude, integrator (C-28 review; delegated by Randy, 2026-11-18)** (C-28; PLAT-022; DESIGN §4 4A, §6; follows D-290)
+- The shell's final-screen hint enters with the game's final screen on DESIGN 4A's crossfade entrance: opacity 0 → 1 at `slow` with the in-out curve, started when the hint mounts. It is not a separate ease-out entrance.
+- On Rabakz the final screen is a 4A crossfade, so the hint and the podium fade together (strip 86 in `c28-ffa3`). On Peek Poker the final board redraws with ease-out row entrances. There the hint keeps the crossfade timing so it looks the same in both games. This departs from §6's "entrances ease out" for this one line.
+- The hint fades only once while the final screen is up. When the screen leaves, it stays at full strength with the outgoing screen, as in D-290 (3).
+- Reduced motion shows it at once. The finished entrance keeps `fill: both`, and the layer rests at opacity 1.
+- Randy may overrule.
+
+**D-305 · 2026-11-20 · Claude, integrator** (P-09; PERF-001, PERF-010, PERF-012; keeps D-100, D-227, D-249, D-277)
+- Peek Poker has no single round of three minutes: one round is about 45–60 s. For PERF-001 its marked window is the whole match, from the first memorise phase appearing on the TV until the final podium appears. This is a measurement window, not a rules or budget change. The 180 s and 600-frame minimums still apply.
+- The scenario holds each pick phase open for 15 s of its 20 s timer.
+- Two runs are needed: a production build in branded Chrome for frames only, which assesses PERF-001; and a development build for PERF-010 and PERF-012, using timing hooks that exist only when `import.meta.env.DEV` is set and the perf harness installs them.
+- Local browser contexts do not prove phone or Wi-Fi delay.
+- P-09 merges as in progress: the production p95 (18.3 ms) is over PERF-001's 16.7 ms on the built-in panel and cannot be assessed until a 60 Hz display run.
+- Randy may overrule.
+
+**D-306 · 2026-11-20 · Claude, integrator (T-08 review; delegated by Randy, 2026-11-18)** (T-08; TR-020, CTRL-004, CTRL-005; follows D-280)
+- A layout with a stick and exactly four face buttons and no private panel has its own placement in `@kaki/platform/private-placement`. The conformance kit and the phone use this one function, so they always agree on whether a layout fits. Other layouts keep the general packer.
+- The stick sits on the left and the four buttons form a diamond on the right. Every ring, and the stick, keeps 13 px from the header rule and the screen edges.
+- When the play area is too short, things give way in this order: first the gap between rings shrinks (34 → 21 → 13 px); then the buttons shrink from their preferred size down to the floor; then the edge space shrinks (13 → 8 → 5 px). The button floors never give way: 110 px at widths of 844 px or more, 89 px below (the in-play control floor). The stick must also be at least the button floor in width and height. Only when even 5 px of edge space with floor-size buttons cannot fit does the layout report that it does not fit.
+- At 844 px wide this means a play area of 310 px or more keeps 13 px of edge space. A real iPhone in landscape (about 301 px after its bottom inset) gets 8 px, and below about 290 px the layout does not fit.
+- The reported gap is the gap actually used between rings.
+- The phone takes its play-area size from its own controller's board. It reads the size live on mount, on ResizeObserver, on window resize and on visual-viewport resize, and an unchanged size causes no re-render. Nothing runs per frame.
+- T-08 merges with TR-020 in progress: it still needs real phones and T-08b (wok shake), which also traces to TR-020.
+- Randy may overrule.
+
+**D-309 · 2026-11-20 · Claude, integrator (P-12 review; delegated by Randy, 2026-11-18)** (P-12; PP-004, PP-020, PP-031, CTRL-003; follows D-296; keeps D-305)
+- **Public view in memorise.** Peek Poker's public view gives the shared cards as `shared: null` with `sharedCount` and `sharedFaceDown: true`. The faces are declared secrets and scrambled while hidden. From the first view after memorise they are public for the rest of the round.
+- **The TV turn.** The TV draws three backs, then turns them face up at the moment the grid hides, using the grid flip's atlas frames, `slow` duration, in-out curve and face mask through one shared helper. Reduced motion swaps to faces at once. Layout and the "Shared cards" label are unchanged; no new copy.
+- **The lift token.** The 6 px lift during a card turn comes from A-08's turn and is now the token `cardLift.turnY`. It is motion geometry, not spacing, so it sits outside the φ spacing scale.
+- **Phone exits.** A layout or private-panel exit is removed when its fade ends. If the animation timeline stops moving (a background browser window, seen in UAT), it is removed after the fade's duration and delay plus one frame; a late first frame only delays removal and never shortens a fade. A new screen replaces any running exit rather than stacking on it. When layout and private panel change together, only the layout keeps an outgoing copy. A private-view change alone never ends a running screen crossfade, so a layout exit and a private exit may briefly overlap.
+- **P-07's privacy check** allows the leader's `room-players` view (C-23, D-302) only to seat 1, and only as `{kind, players:[{seat, name}]}` with whole-number seats from 1 to 8 and string names, which the TV already shows.
+- **Perf at 8 phones** (development build, Chromium, slice gate only): frame p95 18.2 ms, max 33.4 ms, no long tasks; PERF-010 pass; PERF-012 160 of 160; unchanged from P-09's development run. PERF-001 stays not assessed, as in D-305.
+- Randy may overrule.
+
+
+**D-310 · 2026-11-20 · Claude, integrator (C-29 review)** (PLAT-034, PLAT-035, PLAT-007, PLAT-011, PLAT-023; D-298, D-301, D-302)
+- **Rejoining.** Joining again keys on the browser id first: the same browser always retakes its seat and closes any other connection.
+- **Name claims.**
+  - A claim is allowed only for disconnected seats and only from a phone that sends a browser id.
+  - It gives the seat a fresh token. The game player is kept through a private seat key that is set at admission and never rotated, so score, eligibility and private view survive.
+  - The claiming browser is recorded privately as `claimedBy`, and the TV shows "⟨name⟩ is back on a new phone" for 5 s.
+  - When the owner's browser retakes the seat, the token rotates again and the claimer moves onto a private former-claimers list.
+  - Removal blocks the owner, the claimer, every former claimer and the current token.
+  - Browser ids, tokens, seat keys and claimer records never reach a phone or the TV.
+- **Holds.** Running and paused matches hold disconnected seats until results.
+- **Pausing.**
+  - The session pauses after more than 3 s without a phone, when the game's new optional, pure `pauseOnDisconnect(state)` allows it. This keeps game phases out of the platform; all three games exclude scoreboards and final screens.
+  - The 3-2-1 button reads Resume.
+  - A chosen pause is never auto-resumed.
+- **Views.**
+  - The reserved view kinds `rejoin-seats` (seat, colour and name only) and `rejoin-waiting`, and the `rejoin-seat` action, sit outside the private-view revision space.
+  - `room-players` now goes to every phone, with only seat, name and a connected flag.
+  - ARCHITECTURE §3 and the networking section are updated.
+- **Accepted risk.** Anyone with the room code can take a disconnected seat, and with it its score and private view. Randy accepted this under D-298; the safeguards are the fresh token, owner win-back, removal of every browser involved, and the TV notice.
+- **Open.**
+  - PLAT-034 and PLAT-035 stay in progress until Randy chooses, from an artifact, the room code's placement during play and the waiting-panel layout.
+  - A console perf run is still to come.
+- **T-10's "phones follow the TV into a new room".** This is the PLAT-009 restore of the same room, because the step cleared localStorage while the host snapshot lives in sessionStorage. A phone joins only the code it holds (signal `core/room.ts:208`).
+- Evidence: round4 UAT ran before main's P-12 merge; after merging main, tsc and the overlapping unit and DOM tests passed (2029 and 4). Randy may overrule.
+
+**D-307 · 2026-11-20 · Claude, integrator (K-12 review; delegated by Randy, 2026-11-18)** (K-12; CTRL-004; D-297) — K-12 merged. The phone page asks for fullscreen (`navigationUI: 'hide'`) only on `/play`, while seated, in landscape, when the browser offers fullscreen and the page is not already fullscreen. A touch asks when the last finger lifts, not when it lands: browsers grant a touch its user gesture only on release, so a request on touch-down is refused on a real first touch (Playwright's own page scripts count as gestures and hid this in the first UAT). Waiting for the last finger also keeps the resize from cancelling a held stick. A mouse asks on press; a cancelled touch never asks. Turning to portrait leaves fullscreen. A refusal is ignored and the next touch tries again; after a player leaves fullscreen themselves in landscape, it is not asked for again until they turn to portrait and back. The manifest (`display: fullscreen`, landscape, start `/play`, scope `/`, colours `#EFEAE2` = `THEMES.console.background.colour`, tested) and the two home-screen meta tags are added only by the phone page, because the app shares one `index.html`. No icons: installs use the browser's generated icon (Chromium 156 reports no installability errors). A home-screen launch opens on code entry. Controller transfer 162,006 B gzip of 300,000; start-up 175.5 ms of 2,000 on the merged tree. Evidence is Chromium Android emulation only (`uat/evidence/K-12-fullscreen/round4/`). Still to check on real phones (S-05): Android hides the bar and keeps a held stick through the resize; Android and iPhone home-screen launches open with no bar, including iPhone reading tags added at runtime. CTRL-004 stays in progress. Randy may overrule.
+
+**D-308 · 2026-11-20 · Claude, integrator (P-13 review; delegated by Randy, 2026-11-18)** (PP-033, PP-011, PP-012; builds on D-299) — P-13 merged as built.
+1. **Setting.**
+   - Peek Poker's settings gain "Difficulty" beside "Rounds", with "Rising" (the default) and "Steady".
+   - It uses the generic setup controls: it shows on the leader's phone and as a mirror row on the TV setup card, with no layout or copy hint.
+   - The TV keyboard does not edit settings.
+   - Settings with no difficulty (older fixtures and states) count as Rising. The host snapshot store still checks saved selections strictly.
+2. **Rules.**
+   - Steady uses round 1's row of the difficulty table every round: 20 s to memorise, no twist, then pick.
+   - Rising is unchanged and is now pinned by literal expectations.
+   - The simulation stays pure and seeded.
+3. **Solo bests.**
+   - The host-device record keeps one best per difficulty, `{ bests: { rising, steady } }`. Round counts share a best within a difficulty, as before.
+   - Record version 1 accepts the old `{ best }` and the new shape. An old best counts as Rising, and Steady starts at 0.
+   - Saving keeps the other difficulty's best. An unreadable record still makes no best claim. The registry's empty record is the new shape.
+4. **Copy (integrator's choice, P-13 round 3).**
+   - In Steady the TV reads "Steady best N" and, after a successful save, "New steady best · N". Rising keeps "Best N" and "New best · N".
+   - The public view carries the match difficulty for this. The phone shows no best.
+5. **Merge.** The `Screen.tsx` conflict with P-12 kept both the shared-card face-down update and the difficulty-aware best label. The stills show both working.
+6. **UAT note.** Playwright's fake clock does not advance Web Animations. A still taken on a paused host clock must wait for `document.getAnimations()` to finish in real time. P-13's solo stills wait for animations to finish in real time (solo5).
+7. **Status.** PP-033 is done: the merged-tree perf runs pass as Chromium slice gates (8-phone `peek-poker-console`, development build: PERF-010 input p95 32.2 ms, PERF-012 160 of 160, frames p95 18.2 ms and max 33.3 ms, PERF-001 not assessed; `pnpm perf` PERF-040 Peek Poker p95 0.000208 ms). The scenario plays Rising, the heavier case. PP-011 stays in progress; PP-012 stays done.
+
+Randy may overrule.
+
+**D-311 · 2026-11-20 · Claude, integrator (T-10 review; delegated by Randy, 2026-11-18, D-057)** (TR-055; PLAT-030, PLAT-031, CTRL-005, CTRL-008, CTRL-009, TR-056) — (1) Layout: the first-run tutorial follows board B of docs/design-gate/T-10-tutorial.html (golden-ratio step rail, kitchen 1187 : rail 733), chosen by recommendation; Randy may overrule. (2) First run: "first run" is per room and game: true until the room's completed-round totals hold an entry for the game (zero counts), derived from the C-22 snapshot with no new storage; a TV reload before any completed round shows it again. (3) Cucumber: the practice ingredient is cucumber, not rice, because rice cooks in the rice cooker and cannot be chopped. (4) Serve: the last lesson places the chopped portion on a counter labelled Serve, because the real serving station accepts only a finished dish; serving a full dish is learnt in the first real round; Randy may overrule, for example with serving-station art and a tutorial-only rule. (5) Pace: each lesson waits for every connected cook (a disconnected cook counts as done); three chop boards keep eight cooks near the 60-second aim. (6) Skip: only the seated, connected leader may skip: Skip tutorial on the phone, or K or gamepad Back on the TV seat; Pick up (Space, Enter, pad A) never skips. Escape stays pause, and pad Back now leaves the TV seat only in the lobby, in every game. (7) Joiners: players who join during the tutorial play from the first real round. (8) Highlight token: a shared token, `Theme.highlight` / `--ka-highlight` (#805700 on light themes, #E0A63A on dark), contrast-tested at 3 : 1 or more against each theme's background, replaces any borrowed game accent. (9) Rail text: the rail's "Tutorial · about 60 seconds" stays at 21 px as a label; the leader hint is raised to 34 px in the T-10b follow-up, because a TV-seat leader must read it from 3 m. (10) Card stamp: the Peek Poker cards job lists `packages/ui/src/themes.ts` as an input, so the new highlight token made the cards stale; they were re-rendered with unchanged pixels (58 of 58 identical), and T-10b moves the card tokens into their own file. (11) Level textures: the screen falls back to the test level's texture for a level it did not pre-draw; T-17 makes that an error before ready. Evidence: uat/evidence/T-10-tutorial/round14/; perf uat/evidence/T-10-tutorial/perf-tutorial/ (development build, slice gate; p95 18.0 ms, max 18.8 ms); PERF-040 pass.
+
+**D-312 · 2026-11-20 · Claude, integrator (R-19 review; delegated by Randy, 2026-11-18)** (R-19; RZ-016, RZ-031, RZ-032, PLAT-022; refines D-221, D-235, D-210) — The controller kit no longer pulses a status title on every change; a game opts a title into the existing `pulse()` token with `--ka-status-pulse: success` in its own stylesheet (Rabakz: "Right" only, since its phone never shows "New best"), so the kit matches no text. Titles in one private status strip share their smallest fitting type step, measured on content, box and font changes, never per frame. D-221's "1st · Red team" exceeds the 13-character stat value, so the phone shows Place as a `Place` stat holding the team's place ("=1st" when level) with the team name on its own line; this keeps D-210's label-based Results selection working in both modes, and Results show the team's place beside the player's own score. A player without a team in a team match sees "No team" and no place, matching the TV's "No team" (R-20). The locked-out phone's bare option text is the player's own answer and is labelled "Your answer: …". A late team joiner's "You're on <team> team" note is left off the scoreboard and Results, which already name the team. The leader's clipped third Results button is C-30; the cross on the platform Results Play again is OQ-056. Evidence: uat/evidence/R-19-rabakz-phone-polish/round7/ and perf-controller/ (median 174.4 ms). Randy may overrule.
+
+**D-313 · 2026-11-20 · Randy (approved Claude's self-review, items 1–5)** (NFR-TEST; process) — (1) The critical path takes the first free Codex slot: T-17, then T-11 with A-06b, then T-12; polish fills spare slots only. (2) F-11 adds shared UAT helpers to `tools/uat` covering the known harness pitfalls, and new slice scripts use them. (3) Slices run a per-slice verify (every check, unit tests for the touched areas; shared packages run all); the full `pnpm verify` runs on `main` after each batch of merges and never beside more than one Codex round. (4) Open branches take `main` once per batch of merges. (5) Shorter trackers: paths only in TRACEABILITY cells, one short STATUS bullet per feature, decisions in at most five lines. Why: rework loops (T-10 took 14 UAT runs), hour-long fix cycles and growing tracker files were slowing v1 more than the code. Details in `WORKFLOW.md` §0, §2 and §5.
+
+**D-314 · 2026-11-20 · Randy** (PLAT-036, RZ-035, PP-034, TR-063; A-12; refines D-300) — Music styles from the A-12 samples board: style A, "Kopitiam lo-fi", for the menus and for Rabakz; styles B, "Arcade bright", and C, "Gamelan pop", on rotation for Peek Poker and Tabao Rush. Menu music is new (PLAT-036), and Tabao Rush's music changes from one loop per setting to the B and C rotation. Integrator's reading of "rotation", which Randy may overrule: the room alternates B and C, starting with B, at each new Peek Poker match and each new Tabao Rush round, kept per game in the room's snapshot.
+
+**D-315 · 2026-11-20 · Randy ("go with all your recommendations", on the decisions page)** (many) — Accepted every recommendation:
+- **OQ-055:** plate-free station bodies baked, plates drawn as sprites.
+- **C-29 follow-up:** room code in the first free corner during play (w); golden-ratio rejoin panel (c).
+- **R-15:** golden-ratio team footer (C).
+- **R-13:** download free-licence photos, Wikimedia Commons first, licence and credit per image; a Codex image only where none is found.
+- **Names (OQ-001):** rename Tabao Rush and Peek Poker, from shortlists Claude checks.
+- **Cloud pilot:** yes, issue branches only, no GitHub Actions.
+- **R-14:** a page of 30 sampled questions with sources.
+- **Hardware:** Randy sets the display to 60 Hz and runs the real-phone check this week.
+- **OQ-056:** keep the cross. **OQ-053:** PLAT-006 says "connected". **OQ-054:** accepted, comparison before close.
+- **At M8:** OQ-030 checklist. **At T-16:** tuning playtests (OQ-032). **At X-09:** browser checks (OQ-051).
+Randy also asked that the work outside Tabao Rush goes first.
+
+**D-316 · 2026-11-20 · Randy, in chat ("go with all ur recommendations except for peek poker (please just rename to Ali Bomb)"; "the singapore based are all correct"; "from now on please just go with ur recommendations")** (PLAT-001, RZ-021, RZ-023, DATA-002, PERF-002)
+- **Names:**
+  - Tabao Rush is now **Wok Kaki**, Claude's recommendation from the names page.
+  - Peek Poker is now **Ali Bomb**, Randy's own pick.
+  - Kaki Arcade and Rabakz are unchanged.
+  - Players see only the new names. Internal ids (`tabao-rush`, `peek-poker`), package and folder names, and historical records (slice notes, this log, the CHANGELOG history, design-gate boards, evidence) keep the old names, so history stays accurate and the code avoids churn.
+  - The living docs (PRD, game specs, CLAUDE.md, STATUS, DESIGN and the rest) now use the new names.
+  - **Clash check (X-07, for the two new names):** a web search found no game called "Wok Kaki" or "Ali Bomb". The nearest are Wok-King, a deck-builder, and "Ally Bomb", a redirect to a Yu-Gi-Oh card name. Neither is close.
+- **R-14:** Randy checked the Singapore pack's 30-question sample and found every one correct. For the rest of the bank, Claude recommends no separate spot-check: those questions are Open Trivia Database "verified" questions, screened at import (R-11).
+- **Settings screen (C-13b):** option C, Claude's recommendation: the golden-ratio 1.618 : 1 list beside a live preview.
+  - The bars must use design tokens, not the browser's default meter colour.
+  - On every option, the heading must not touch the subtitle.
+- **Standing rule:** Claude decides open choices by its own recommendation from now on, and records each one here. The hard gates still stop: money, publishing, DNS, deploys and pushing main.
+
+**D-317 · 2026-11-20 · Randy, in chat ("assume that ali bomb works on the performance check")** (PERF-001; P-09; refines D-305) — Ali Bomb's PERF-001 frame check is taken as passed on Randy's word, so P-09 is closed. The measured figure stays on record: p95 18.3 ms on the built-in panel, which reported no display rate. The 16.7 ms budget is unchanged. Wok Kaki and Rabakz still need their own PERF-001 runs, and the v1 milestone run (D-277) still applies.
+
+**D-318 · 2026-11-20 · Randy, in chat ("can we do the implementation for all these first then do a UAT at once instead of doing repeated UATs?")** (NFR-TEST; WORKFLOW §3) — For the rest of v1, open issues go through code, the fast checks, the full check and review, then merge without their own UAT. One batch of UATs and performance runs on main follows, and every still is looked at; failures go back as fix issues. Why: UAT runs one at a time and was the queue's bottleneck, and today's faults were caught by the fast checks. A requirement stays `merged, UAT pending` until the batch passes, so the definition of done is unchanged. The queued UATs for T-19, R-13 and C-29d were cancelled; T-19's run, already started, was left to finish.
+
+**D-319 · 2026-11-20 · Claude (D-316 standing rule)** (X-07 part 2) — "Kaki Arcade" and "Rabakz" are clear of clashes on a web search. No game, app or trivia product uses either name. The nearest are KiKi KaiKai, a 1986 Taito arcade shooter whose name is different in spelling and sound, and Rabbit Rabbit, a trivia card game. X-07 is closed. A web search is not a registered-trademark search; that, and any filing, is Randy's call before a public release.
+
+**D-320 · 2026-11-20 · Claude (D-316 standing rule)** (RZ-002, RZ-021, RZ-024, RZ-025; R-13 review 1) — Three rulings on Rabakz picture questions:
+- **Credits:** the photo credit shows on the TV only from the reveal on, and in full on /credits. Shown during the question, one credit gave its answer away ("Getfunky Paris" under the Eiffel Tower).
+- **At least two pictures per match:** a match includes at least two picture questions whenever its filters leave two in the bank, spread through the match and never first. The two come from pictures the room has not seen recently; RZ-015 wins. When fewer than two fresh pictures remain, the match has fewer. Without this, most 10-question matches drew none, so RZ-002's two mixed types was rarely met.
+- **Grades:** pictures are regraded honestly to medium and hard where they are specialised or easily confused. 73 of 74 were easy, so Hard matches had almost no pictures.
+
+**D-321 · 2026-11-20 · Claude (D-316 standing rule)** (PLAT-034, PLAT-035; C-29d) — The pause veil over a paused game is #2B2118 at 0.3, not board c's 0.92 as Randy chose it, so the paused game shows through. It gets its own scrim tokens in packages/ui. The room-code chip hides while the waiting panel shows the code large. If Randy prefers the darker veil, it is one token change.
+
+**D-283 · 2026-11-20 · Claude, integrator (R-15 merge; D-316 standing rule)** (PLAT-025, RZ-012, RZ-014, RZ-030, RZ-031; extends D-216, D-285) — How Rabakz shows teams during play:
+- **Header badge contract:** `PrivateView.headerBadge` is generic: short text and a team colour token, with no other keys, checked by the platform. The phone shell draws it beside the nickname and knows nothing of games or teams. Rabakz sends it in every team phase, including the first waiting view, lock-out, scoreboard and results; free-for-all omits it.
+- **RZ-014 correction:** the badge replaces C-21's interim "You're on Red team" line, so a late joiner reads their team from the same badge as everyone else (D-285 point 4).
+- **TV footer C (Randy's choice, D-315):** each team keeps its half of the footer, split 1.618 : 1 when the teams are unequal, larger team first, and evenly when equal. Each row has a colour bar, a 55 px seat disc, the name at 34 px, and a fixed status column with the mark, the award and the player's points.
+- **Question space:** round 7 let names wrap to two lines, which grew the footer to 534 px and cut the question area to 347 px at 1080. Round 8 went back to one 34 px line in 55 px rows, so the footer stays within its 377 px reserve and the question keeps 504 px, as in free-for-all. The worst reveal footer is 55 + 8 + 60 + 235 = 358 px.
+- **Counted points:** team totals and player points reuse the Score count-up, so points count up at the reveal as in free-for-all. Team totals start from the total minus the once-per-team award.
+- **Ellipsis trade-off:** long names end in "…" on the TV rather than wrapping or shrinking. The full name is on the player's own phone and in the accessible text. Name room never falls below six average characters plus "…"; a layout that cannot give that fails its fit check and needs review, it does not squeeze further. The status column width is fixed per question from "✓ +300" and the widest possible score, so the cut point never moves between question and reveal.
+- **Reveal outcome:** one line at body leading in a 55 px band. When the winners' names do not fit it reads "N got it".
+Randy may overrule, for example to wrap names and give up question space instead.
+
+**D-323 · 2026-11-20 · Claude, integrator (T-17 merge; D-316 standing rule)** (TR-040, TR-051, PERF-024; T-17) — Level 1 ("Kopitiam first shift") allows only chicken rice. Its unused drinks station and cup rack become plain counters, and its kopi crate becomes a third chop board so eight cooks have enough chopping; every other station and the walkable floor stay where they were. The baked level background is loaded before Ready and counted in PERF-024, but the TV still draws T-07's generated placeholder kitchen; drawing the baked background is a Wok Kaki issue still to do (OQ-057). The golden variant looks almost the same as terrazzo; noted for Randy.
+
+**D-324 · 2026-11-20 · Claude, integrator (D-318 batch; D-316 standing rule)** (NFR-TEST) — A branch whose full check passed and then took a conflict-free merge of main is re-checked with `tsc -b`, the unit tests of its own packages plus the apps/web non-DOM tests, and the build with its budgets, not a second full check. Every merge made each queued branch stale again, so serial full re-checks never caught up. A conflicted merge still gets the full check, and the full suite runs on main in the D-318 batch.
+
+**D-322 · 2026-11-20 · Claude, integrator (C-13b; D-316 standing rule)** (PLAT-006, CTRL-009) — The TV's Settings control is the "S: settings" hint in the lobby hint row, clickable but not in the Tab or arrow order (tabIndex -1); a button in the 55 px TV safe margin is not allowed. While the game-pad hint shows, "S: settings" is left out of the row so it stays on one line; the S key and the phone's Settings button still work. Closing Settings focuses the lobby board, never the hint, so Enter still picks a game.
+
+**D-325 · 2026-11-20 · Randy, in chat ("can you just merge everything then do one full check")** (D-318) — Amends D-318 and D-324: the remaining branches (R-21, C-33, C-31, A-12, C-13b) were merged into main without their own full checks, and one full check runs on main. Conflicts were resolved at merge: Rabakz view tests kept from both sides, Wok Kaki screen keeps T-17's strict kitchen lookup with C-33's content bounds, and the TV sound code keeps A-12's music player with C-13b's settings record saving the levels.
+
+
+**D-326 · 2026-11-20 · Randy, in chat (iPhone controller cut off in landscape Safari; "we need this fix fast", no tests)** (CTRL-002; D-051) — When the browser leaves less play height than the 110 px face-button diamond needs (landscape Safari with its tab bar), the four face buttons shrink to fit the height there is, never under the 55 px tap floor. Untested hot-fix; the batch UAT must cover a short landscape viewport (about 844 x 270) on Wok Kaki.
+
+**D-327 · 2026-11-20 · Randy, in chat ("can we remove the bar when in game?")** (CTRL-002, PLAT-002) — A page cannot hide iPhone Safari's bars, so the existing full-screen manifest (`display: fullscreen`, landscape, start at /play) is now linked from the page head with the iOS web-app tags. A phone that adds Kaki Arcade to its Home Screen opens the controller with no browser bars and joins by typing the room code. Untested on a real iPhone; check at X-09.
+
+**D-328 · 2026-11-20 · Randy, in chat (iPhone 16 Pro Safari: Wok Kaki buttons and the Ali Bomb card grid cut off)** (CTRL-002; D-051, D-326) — When a browser leaves less room than a layout's floors need, the controller renderer shrinks the whole layout evenly to fit (CSS scale on the layout engine, from the top centre), so no game's controls are cut off; face icons and labels scale with their button. Checked in Chromium at 874 x 290 and 874 x 402 (stick and faces, Ali Bomb pick grid); not yet on a real iPhone. The batch UAT must cover a short landscape phone for every game.
+
+**D-329 · 2026-11-20 · Claude, integrator (D-316 standing rule)** (CTRL-002; D-326, D-328) — D-326's per-button shrink is withdrawn: it broke three placement tests that hold D-051's floors. D-328's even scale of the whole controller alone handles a short landscape phone, so placement keeps its floors and reports what it needs, and the renderer scales that to the area. Checked in Chromium at 874 x 290 and 874 x 260 (stick and faces, Ali Bomb pick grid): everything on screen; the placement, controller and kit tests pass (333).
+
+**D-330 · 2026-11-20 · Claude, integrator (T-11; D-316 standing rule)** (TR-050, D-093) — Every co-op level needs a twist (TR-050), but level 1 had none (D-093) and its layout and baked art must not change (D-323, T-20). Level 1's twist is a lunch rush: the order rate doubles for the final 60 s, announced on the TV with the existing pop text. It changes no tile, station, spawn or anchor. Randy may prefer another twist for level 1 (OQ-059).
+
+**D-331 · 2026-11-20 · Claude, integrator (T-20 review; D-316 standing rule)** (TR-051, PERF-024; OQ-060, OQ-061) — The kitchen margin board (https://claude.ai/artifact/9u9W3MCx73Nhy7j6hGFsb3: as built, trim, wall tiles, golden rim) goes to Randy; until Randy picks, option B applies: level bakes are trimmed to the kitchen and its shadow with a transparent film, so the console dot backdrop frames the kitchen (one treatment per surface; about 3.8 MB less decoded texture per level). The same re-bake leaves plates off the dish racks and the Plate station (OQ-060). Both go into A-06b, which re-bakes level 1 with the new levels; T-20 merges with today's bake, as its code already follows `frame.trim`.
+
+**D-332 · 2026-11-20 · Claude, integrator (T-20 re-review; D-316 standing rule)** (PLAT-034, TR-051) — On Wok Kaki level 1 the baked walls fill the top corners and the order card and HUD fill the bottom ones, so during play the room chip takes its compact top-right fallback: the code stays readable and the join address shows in the lobby and picker, not in play. Kept rather than shrinking the kitchen; the chip sits on the bake's blank margin, touching the right wall block by about 8 px.
+
+**D-333 · 2026-11-20 · Claude, integrator (T-12 round 2; D-316 standing rule)** (CTRL-006, TR-053) — In the Wok Kaki cook picker a step stops processing taps once everyone is Ready: the round starts and the new layout offers no picker controls, so a later tap in the same step is refused, as the conformance kit's `repeat-taps` check requires. T-12 review item 3 (process every tap first) is withdrawn; conformance tests are never relaxed to fit a change.
+
+**D-334 · 2026-11-20 · Claude, integrator (T-11 review; D-316 standing rule)** (TR-050, TR-040, D-093, D-330; OQ-063) — The eight co-op levels get genuinely different floor plans (islands, pass counters with gaps, L-shapes, narrow aisles; one connected floor, D-093(f)) and three twist kinds, no venue pair sharing one: lunch rush on levels 1 and 2 (D-330), a pass-counter divider on levels 3, 5 and 7 (data only: a counter spine with one or two gaps, items handed across), and a moving trolley on levels 4, 6 and 8 (a seeded, pure path that blocks the tiles it occupies, announced before it moves; drawn with the existing counter body until A-06b or an art issue gives it its own sprite, put to Randy then). Levels with five or more dishes get a second plating counter (D-093(j)). Rain-slick floors are out (momentum breaks DESIGN §3). A-06b bakes the level JSONs only after T-11 merges.
+
+**D-335 · 2026-11-21 · Claude, integrator (K-06; D-316 standing rule)** (CTRL-003, CTRL-007) — A refused, unavailable or silent tilt part sends a neutral tilt and says tilt is off; the kit invents no directional buttons. Instead the platform's layout checks require a layout with tilt to also offer a stick, pad or buttons, as shake already requires its button alternative, so no game depends on motion alone. K-06 may change apps/web/src/phone.ts to route tilt and shake onto the wire.
+
+**D-336 · 2026-11-21 · Claude, integrator (T-11 review 3; D-316 standing rule)** (TR-050) — The Wok Kaki trolley waits for a cook until the cook moves, but an item or a reserved landing on its next tile makes it wait at most 2 s and then reverse along its path, so a dropped plate can never park it for good. Level validation checks chokepoints with the trolley at every position on its path.
+
+**D-337 · 2026-11-21 · Claude, integrator (T-11 review 4; D-316 standing rule)** (TR-050, TR-051, PERF-024) — Dropped and thrown items never come to rest on any tile of the trolley's path (they settle on the nearest free tile off it, as for the trolley's own tile), so loose items cannot pin the trolley between them; D-336's 2 s reverse stays as the guard for reserved landings. Every counter keeps at least one access tile off the trolley path. A level's baked background is matched to its stations by tile through the station-anchors data file, which the production build now publishes beside the atlases (it was missing, so production fell back to the generated kitchen).
+
+**D-338 · 2026-11-21 · Randy (asked by the integrator when K-06's check failed PERF-022)** (PERF-022, PERF-023) — PERF-022 is measured as written, "host shell (landing to lobby)": the files the TV loads from landing until the lobby shows, plus one menu-music encoding at the larger transfer. Code and data a game loads when its round is prepared (its lazy chunks, the Rabakz question bank) count with that game's round under PERF-023 (≤ 8 MB, loaded before the round, never during it), as round atlases, round music and Rabakz photographs already do. The credits page's questions download loads only when a player asks for it and counts toward neither. The thresholds are unchanged. The check must classify every lazy import as shell or as one named game, and fails on any it cannot classify, so nothing slips out of both budgets. Until F-07 merges, K-06 waits (its shell is 1,106 B over the old count).
+
+**D-339 · 2026-11-21 · Claude, integrator (F-07; D-316 standing rule, within D-338)** (PERF-022) — Pages reached by their own address and not on the way to the lobby (privacy, credits, TV help) are each measured as a landing of their own: that page's static closure plus its lazy route, plus anything the landing shell already loads, must fit PERF-022's 1.5 MB on its own. They are not added to the lobby shell, and no page goes unmeasured. The check classifies every lazy import as lobby shell, a named standalone page, a named game's round, or the credits download by exact path, and fails on anything else.
+
+**D-340 · 2026-11-21 · Claude, integrator (T-08b review; D-316 standing rule)** (CTRL-007, CTRL-002, TR-020) — A controller layout with a motion part keeps K-06's 21 px status row on every phone for the whole round, so the note ("Shake on." or "Shake off. Use the Circle button.") is always readable and nothing reflows when motion turns on or off mid-round. On Wok Kaki this moves the stick and face ring by about 10–21 px and lets the faces settle at their 110 px floor at 844×390; every control keeps its floor (D-306) and D-328's fit. The alternative, drawing the note over the controls, would cover a touch target.
+
+**D-341 · 2026-11-21 · Claude, integrator (T-08b review 2; D-316 standing rule, narrows D-340)** (CTRL-007, CTRL-002, TR-020) — Review 2 showed that on a real iPhone held sideways (about 301 px of play area, D-306), reserving the 21 px motion status row across the full width forces D-328's shrink, and the face buttons fall to about 105 px, below their 110 px floor. A short landscape phone is the very phone the motion parts are for, so the floor wins: the status row must never push a control below its floor. Where the controls fit with the full-width row, the row stays as D-340 says. Where they do not, the row takes its 21 px only from the stick's column (the stick shortens and keeps its own floor), and the faces keep the full height. Placement owns this: `placeController` takes the status row as an input, and the kit and the conformance fit checks call it the same way, so they agree again (D-306). Built as K-06b; T-08b merges after it with a test at the 301 px sideways area.
+
+**D-342 · 2026-11-21 · Randy (asked by the integrator when A-06b's check failed PERF-023)** (PERF-023, D-242, D-338) — PERF-023 is measured as written, "one round of any game … all assets": for Wok Kaki, the game's code and data closure, the round assets every level shares, and the largest single level's (or arena's) own files: its background bake atlases, station anchors and collision map. The other levels' own files are not added to that round. Both atlas resolutions and both music encodings are still retained (conservative), the 8 MB threshold is unchanged, every emitted file must still belong to a measured closure or round, and the check fails if any single round exceeds 8 MB. With all eight co-op levels baked the worst real round was about 6.88 MB where the all-levels count was 8.20 MB.
+
+**D-343 · 2026-11-21 · Randy ("go with your recommendation")** (TR-054, DATA-002; closes OQ-068) — The Wok Kaki level select is option A from the board (https://claude.ai/artifact/R7zBKY1ayKfzfgU6raSqjY): eight equal cards in a 4 × 2 grid on the TV, each with a thumbnail cropped from the level's bake, the level name, its venue and 0–3 saved stars; the leader's phone moves the highlight with the floating stick, Circle chooses, Cross goes back; every level is selectable (no locks). Thumbnails 416 × 234 full / 208 × 117 half (8 per detail; about 3.1 MB decoded full, 61 KB transferred), loaded with the game (PERF-023/024).
+
+**D-344 · 2026-11-21 · Claude, integrator (asked by Randy: "we are spending too much time and resources on tests")** (process; amends D-313, D-318, D-325 for the rest of v1) — Tests run once per layer instead of three times per issue. (1) Codex rounds run only the tests for the files they change (plus any test the brief names), `tsc -b` and ESLint on changed files, never the whole game or workspace suite. (2) Reviewers read the code and may run at most one targeted test file. (3) The full check (verify-gate plus slice-check) runs once per merge batch on main, not once per issue: issues whose reviews are clean are merged together, then one full check runs; a failure is fixed at merge (or bisected by issue if unclear) before the next batch. Merges stay local (D-033). No threshold or conformance check is loosened; the D-318 batch UAT/perf at the end is unchanged. Randy may overrule.
+
+**D-345 · 2026-11-21 · Randy ("Yes please apply it from now on … this is important rule")** (process; amends CLAUDE.md rules 5 and 9, D-316; makes D-344 binding) — Two standing rules for the rest of the project:
+1. **Decide by the integrator's recommendation.** Every open choice, including design and graphics choices, is decided by the integrator's recommendation without waiting for Randy, logged in DECISIONS with the options and the reason, and Randy may overrule later. Design and graphics choices are still built as real options side by side and published as an artifact board (with a golden-ratio variant and the cost of each against PERFORMANCE), and the board link goes in the decision, but work continues on the recommendation at once. Still hard stops: anything that costs money, publishes publicly, deploys or touches DNS; making the repo public or pushing main; and changes to `docs/PRD.md`, `docs/DESIGN.md` §1–4, a budget in `docs/PERFORMANCE.md` or `docs/games/*.md`, which stay Randy's.
+2. **Tests once per layer (D-344).** Codex runs only the tests for the files it changes plus `tsc -b`, ESLint and the design lint; reviewers read code and run at most one targeted test file; the full check runs once per merge batch on main. No threshold or conformance check is loosened.
+
+**D-346 · 2026-11-21 · Claude, integrator, under D-345** (closes OQ-061, OQ-062, OQ-063, OQ-065, OQ-066; TR-050, TR-051, TR-053, TR-063, TR-020) — Open questions decided by the integrator's recommendation:
+- **OQ-061 margin:** the bake is trimmed to the kitchen so the console backdrop frames it (D-331; A-06b's bakes are already trimmed). Board: https://claude.ai/artifact/9u9W3MCx73Nhy7j6hGFsb3
+- **OQ-062 team size:** the leader's header pill as built.
+- **OQ-063 twists and trolley:** the twists of D-334 stand; the trolley's own look is option C, the kopitiam drinks cart (compact steel frame, wood tray, empty cream cups, red-and-cream awning strip, visible wheels): it reads as moving and differs most from the plating counter. Board: https://claude.ai/artifact/WPwiMMRz (A-14 builds the sprite).
+- **OQ-065 sound set:** A, kitchen percussion (cues stay distinct when eight cooks are busy). Board: https://claude.ai/artifact/1Zf6twc3EArNaTAVSMNaCj (T-15 builds it).
+- **OQ-066 shake strength:** one shake stays equal to one Circle tap; T-16 may tune it with playtests.
+
+**D-347 · 2026-11-21 · Claude, integrator, under D-345** (TR-052, TR-058, TR-057, PLAT-025; plans T-14) — Wok Kaki versus is built in three parts: **T-14a** rules and the three arenas (two mirrored kitchens, teams from PLAT-025's team setup, cross-kitchen interactions, normalised score), **T-14b** the TV versus screen from board 3 (`vs`: team scores in the top corners, each team's orders under its kitchen, one clock in the middle, team colours on aprons, caps, kitchen trim and score), **A-15** the three arena bakes through the A-06 pipeline once T-14a's layouts exist. Bots in versus (TR-053) follow in **T-14c** after T-12b merges, filling each team to the leader's chosen team size; until then versus needs at least one person per team. Arenas and their interactions (TR-058: one or two forms each, all four used across the three): **Arena 1, Hawker face-off** (hawker centre): shared pantry and gold order. **Arena 2, Pasar trade** (pasar malam): trade across. **Arena 3, Zi char sabo** (zi char): sabo and shared pantry. Score is normalised per player: each team's points ÷ its number of cooks (people, and bots once T-14c lands), so uneven teams compete fairly; the screen shows the normalised score. Reason: one interaction per arena keeps the first arena readable, and pairing sabo with the pantry gives the last arena the most contact.
+
+**D-348 · 2026-11-21 · Randy, details by Claude, integrator** (PLAT-023, PLAT-030, CTRL-001; builds C-34) — Randy, from his own tests: "When pausing, I am unable to select the sound adjustments etc that is on screen because my phone doesn't have the controller icons on pause. This is also why I wanted the controller on phone all the time (except for gameplay which requires selection to be on controller and not on tv, e.g. the grid to select cards, and options to select for the trivia game)." Rule: on every screen where the choice is made on the TV (the pause panel with its volume controls, Resume and Quit; the game picker and start screen; settings; results, scoreboards and podiums with their buttons), every phone shows a menu controller: a D-pad (and the stick where the game's layout has one) to move the TV's focus, Circle to choose, Cross to go back. The phone keeps its own selection controls only where gameplay puts the choice on the phone (Ali Bomb's card grid, Rabakz's answer buttons, the cook picker, the level select's leader view). During pause any player may move the focus, change the volumes and resume; Quit to picker stays the leader's (PLAT-023). Focus moves follow DESIGN §3 (ease-in-out, 150–250 ms, reduced motion keeps the state change).
+
+**D-349 · 2026-11-21 · Randy, details by Claude, integrator** (RZ-007, RZ-012, PLAT-025; builds C-35, R-22, R-23) — Randy: "If there are more than 4 players, it should default to team mode. Meaning there can only be maximum 4 teams at all times. Also, for the point scoring system, there should be lesser points given for players who answers later as compared to the earlier. To disincentivize players waiting for elimination of answers. But there should also be a balance to disincentivize players from randomly choosing too." Claude's design, applied to RZ-007, RZ-012 and PLAT-025 at Randy's request:
+- **Teams:** 1–4 players free-for-all (teams optional, two); 5–8 players always teams, at most four, by default pairs (5–6 → 3 teams, 7–8 → 4 teams), auto-balanced and changeable. The platform's team support grows from two to up to four teams (contract `TeamId` widened; each game declares its maximum: Rabakz 4, Wok Kaki and Ali Bomb 2). The team setup screen for three and four teams goes to a board first (rule 5).
+- **Worth that falls with elimination:** 100 while all four options are open, 60 after one wrong option is marked, 30 after two, 10 after three. Waiting for others to knock out options is what Randy wants to discourage, so this is the main lever, and it is visible (the TV shows the current worth beside the question), so it is fair.
+- **Worth that falls with time:** −10 every 5 s after the first 5 s, never below half of the current step, so speed matters a little without a visible countdown (RZ-004 stays: no answer timer).
+- **Wrong answers cost 50** (totals never below 0), keeping the lock-out. A blind guess at the start is worth 0.25 × 100 − 0.75 × 50 = −12.5 on average, so random pressing loses points, while a player who has it down to two options gains (0.5 × 100 − 0.5 × 50 = +25) and is encouraged to answer early. Streaks (RZ-008) and the doubled final round (RZ-009) stay and multiply the worth.
+
+**D-350 · 2026-11-21 · Claude, integrator, under D-345** (PLAT-025, TR-061; builds C-35) — Team setup for three and four teams, board https://claude.ai/artifact/SUYcyeHq2qi33Pf8ehUfVy (rebuild `python3 tools/boards/board_team_setup.py` in the C-35 worktree). Options: A Columns (one column per team, unassigned strip below), **B Quadrants** (2 × 2 team panels, unassigned strip through the middle), C Rows (one seat row per team), D Golden ratio (main field 1.618 : 1, unequal panels). All four keep today's two-team screen (D-143) unchanged and cost nothing against PERF-022 beyond CSS (no images, fonts or animation loops). **Chosen: B**, the integrator's recommendation: every team keeps a fixed corner whatever the count (Red top left and Blue top right as now, Gold and Green below), each panel has room for four names, and three teams leave the fourth panel visibly empty instead of re-flowing. A narrows names at four teams; C moves the teams away from the centre-line look; D makes team size look unequal. Team colours: Red `--ka-team-red`, Blue `--ka-team-blue`, Gold `--ka-seat-3`, Green `--ka-seat-4` (existing tokens, no new colours). Phone: the 2 × 2 team choice buttons as shown in option B. Randy may overrule.
+
+**D-351 · 2026-11-21 · Randy, details by Claude, integrator** (RZ-004, RZ-006, RZ-031, DESIGN §4 Rabakz question; builds R-22 round 2) — Randy: "There should also be a time limit for each question so that players don't end up taking forever to choose. Also, please prioritize these changes first." Applied at Randy's request:
+- **Time limit 20 s per question by default; the leader may pick 15, 20 or 30 s** before the match. 20 s fits the falling worth of D-349 (at 20 s an untouched question is worth 70, so the limit ends the question well before the half floor) and is long enough for a picture question; 15 s suits quick groups, 30 s children (Easy).
+- **Shown as an emptying bar** on the TV (under the question) and on phones, with the seconds left for the last 5; it moves steadily (linear, as a clock) and never flashes or shakes. Reduced motion: the bar steps once per second instead of gliding.
+- **On time-out** the question closes and the answer is revealed; nobody scores; wrong-answer costs stand; a time-out does not end a streak (as a no-winner reveal today). The hidden 30 s auto-reveal is replaced. The leader's skip stays.
+- **Priority (Randy):** Randy's own change requests (C-34 pause controller, R-22 scoring and time limit, C-35 four teams, R-23 Rabakz teams) go ahead of other v1 work; Wok Kaki versus and tuning rounds wait for free slots.
+
+**D-352 · 2026-11-21 · Claude, integrator, under D-345** (PLAT-006, PLAT-011, PLAT-020, PLAT-023; refines D-348; builds C-34 round 2) — The C-34 review found that letting every phone drive the TV menus bypasses the leader's rights (picker, start, settings, results). Ruling: during **pause** any player drives the menu as D-348 says (Quit stays the leader's). On the **leader's screens** (game picker, start, settings, results, scoreboards and podiums) only the leader's phone drives the TV focus and choices; other phones still show the menu controller (D-348) but dimmed with "<leader> chooses", and their presses are refused on the host. Phones keep what they had beside the controller: each player's place and score and Leave on results (D-210), Leave elsewhere, and the leader's player list with Remove during pause (PLAT-011). TV glyphs follow the controller: Circle chooses, Cross goes back. Options considered: anyone moves focus but only the leader confirms (rejected: players fight over one shared highlight); hide the controller from non-leaders (rejected: D-348 asks for it on every phone).
+
+**D-353 · 2026-11-21 · Claude, integrator, under D-345** (PLAT-025, RZ-012; refines D-349/D-350; builds C-35 round 2) — The C-35 build added leader "+ Team / − Team" controls that no board showed (CLAUDE.md rule 5). Ruling: no team-count controls. The number of teams follows D-349 automatically: two teams for 2–4 players, then pairs (5–6 players → 3, 7–8 → 4), capped by the game's `maxTeams`; players still move between teams as before. This also keeps 2–4 players at two teams as RZ-012 says, with no extra game rule. Options considered: keep the controls and put them on a board (adds a choice nobody asked for and lets 3 players make 3 teams against RZ-012); a lobby setting for the team count (same problem). Randy may overrule.
+
+**D-354 · 2026-11-21 · Claude, integrator, under D-345** (TR-054, DATA-002, CTRL-002; T-13 merge) — The Wok Kaki level select runs as a pre-round selection module swapped in the app session (ARCHITECTURE §3, "Pre-round selection modules") rather than a change to the GameModule contract: the selector is an ordinary module whose public view names the chosen level, and the registry hooks hand over to the selected round without a blank frame. The leader's phone uses a new game-neutral compact placement for a stick plus two face buttons with a header heading (gaps give way 13 → 8 → 5 before the 110 px faces shrink, D-306 order), proven unchanged for every existing layout by a snapshot written against main. The phone shell now shows a `header-heading` only to its audience. Options considered: a GameModule `preRound` phase (contract change for one game); a separate app screen outside the session (loses the room's leader and input routing).
+
+**D-355 · 2026-11-21 · Randy** (PLAT-020, PLAT-023, CTRL-001; extends D-348) — Randy: "please also save the principle where as much as possible the mobile phone should be a controller and selection should only be done on screen (except for scenario where privacy is explicitly needed. like rabak answering of questions and the memory poker selection of card on grid." Rule (CLAUDE.md "Phone is a controller"): the phone moves a highlight on the TV and confirms with Circle / backs out with Cross; selections are made on the TV. Only choices that must stay private are made on the phone: Rabakz answers (RZ-005) and Ali Bomb's card grid. This narrows D-348's list of phone-side selections: the Wok Kaki cook picker, the level select's leader view and the phone team choice (C-35) are to be checked against it and moved to TV selection where they put a choice on the phone (audit issue C-37).
+
+**D-356 · 2026-11-21 · Claude, integrator, under D-345** (PLAT-020, PLAT-023, PLAT-025, TR-061; D-355; builds C-37) — Selection on the TV with the phone as a controller, board https://claude.ai/artifact/1nbBNYyWiyURA48nhF7uET (rebuild `python3 tools/boards/board_tv_selection.py` in the C-37 worktree). Three options per screen, all CSS/DOM only (nothing against PERF-022/024 beyond code; cursor moves on input only, no per-frame loop). **Chosen:** cook picker **A, grid + ready rail** (closest to today's eight-head grid; each player's numbered cursor moves over the 2 × 4 grid with the stick, Circle takes and readies, Cross releases; a ready rail lists every seat; the leader reaches Team size below the grid); team setup **B, outlined markers** on the D-350 quadrants (each player moves only their own outlined marker with stick/D-pad, Left/Right between columns, Up/Down between rows, no wrap; the leader starts with Circle); game settings **C, golden expanded tile** (settings : identity = φ : 1; the leader moves the focus ring over the rows with Up/Down, changes a value with Left/Right, Circle on Start confirms, Cross backs out; everyone sees the focus), built into the existing expanded game tile rather than a separate screen. Phones show only the controller with a one-line status. Options not taken: cook bench B and golden picker C (move the cooks away from today's grid), team names-in-quadrants A (markers less clear about who moves), settings A/B (less room for four rows plus the identity). Randy may overrule.
+
+**D-357 · 2026-11-21 · Randy; Claude, integrator** (PLAT-020, TR-061; withdraws D-356) — Randy: "Can you please recheck if your suggestions even make sense. Users should be able to see the avatar of the cook they are picking right?" He is right: the C-37 board drew the cooks as words instead of their rendered portraits, invented Wok Kaki settings ("Level / Team size / Mode") that do not exist, and left the game tile's picture empty, and D-356 chose from it without noticing. D-356 is withdrawn. The board is being rebuilt with the real portraits (and apron tint masks), the real game pictures and the real Rabakz and Ali Bomb settings, and the choice will be made again from it. Rule for every board from now on: it shows the real screen with real content (real art, real copy, real settings); any placeholder is named as such on the board and is a reason not to choose from it.
+
+**D-358 · 2026-11-21 · Claude, integrator** (TR-052, TR-056, TR-058; T-14a review 4) — Two rulings at the T-14a merge. (1) A sabo plate in flight is left out of `publicView.items` (it is drawn only from `publicView.sabo` on its arc), so the TV never shows it still in the launching cook's hands and the cook leaves the carry pose at launch; fixed at merge with a test. (2) In versus, anyone who watches — the extras when teams are uneven and mid-round joiners — scores 0 and is ranked by that score, as the platform contract requires for competitive games (`packages/platform/src/game/types.ts`, conformance). `docs/games/tabao-rush.md` says mid-round joiners "watch and share the team score"; that holds for co-op. The file is Randy's (rule 1), so the co-op qualifier is left for him (OQ-069). Options not taken: give watchers the team score in versus (fails conformance and lets a late joiner rank with a team they did not play for).
+
+
+**D-359 · 2026-11-21 · Claude, integrator** (PLAT-020, PLAT-023, PLAT-025, TR-053, TR-061; replaces D-356 after D-357) — Chosen again from the rebuilt C-37 board, version 2 at https://claude.ai/artifact/1nbBNYyWiyURA48nhF7uET. I checked it against D-357 before choosing: every cook card shows its real rendered portrait with its apron tint mask (assets/dist portraits), the game tiles use the real Rabakz and Ali Bomb pictures, and the settings rows are the real ones. Rabakz: Questions, Categories, Time per question 15 / 20 / 30 s (default 20, D-351, from R-22's schema), Difficulty, Teams. Ali Bomb: Rounds, Difficulty, Teams unavailable (its metadata declares no teams). Wok Kaki has no settings tile; its team size (TR-053) is the leader's row under the cook grid. Choices:
+- **Cook picker A, grid + ready rail.** 2 × 4 portrait cards, one numbered cursor per player moved by stick/D-pad, Circle takes and readies, Cross releases, and a rail lists every seat's status. Closest to today's eight-head grid, with the largest portraits (300 × 233 px on the TV).
+- **Team setup B, outlined markers** on the D-350 quadrants. Each phone moves only its own marker, and the leader starts with Circle.
+- **Game settings C, golden expanded tile.** Settings : identity = φ : 1 inside the existing expanded game tile. The leader moves the focus with Up/Down, changes a value with Left/Right, Circle on Start confirms, Cross backs out, and everyone sees the focus.
+
+Phones show only the controller and a one-line status (D-355). Not taken:
+- cook bench B: a 144 px silhouette at sofa distance;
+- golden picker C: moves the cooks away from today's grid;
+- team names-in-quadrants A: less clear about who moves;
+- settings A and B: less room for five rows beside the identity.
+
+Cost per the board: 0 B new portrait transfer on the TV, since the portraits already ship with Wok Kaki. Runtime budgets are measured at the batch UAT. Randy may overrule.
+
+**D-360 · 2026-11-21 · Claude, integrator** (PLAT-025, TR-052, TR-058, TR-061; C-35 review 3, T-14b review 3) — Three small design rulings, logged because no board shows them.
+1. **Team marks.** On results and team chips, two teams keep the one-letter marks R and B. Three or four teams use the two-letter marks Re, Bl, Go and Gr, so Gold and Green differ without colour. All marks are bold, at least 21 px, in the team's paired ink, and team rows keep the 55 px badge so two letters sit inside the circle (C-35 round 4).
+2. **The versus gold-order chip uses Ali Bomb's accent** (`THEMES['peek-poker'].accent.fill`, #E0A63A), with its paired `accent.ink` for text.
+   - It is the only gold named in DESIGN §4.2, and the Wok Kaki host already uses it for station cues (A-05).
+   - Seat gold (`--ka-seat-3`) is not used, because seat colours identify players (TR-061).
+   - A shared gold token in packages/ui is left for later; it changes nothing visible.
+3. **Versus kitchen top.** The 8 px gap from the kitchen trim to the order cards holds, and the gap above the kitchen, under the score chips, gives way from 21 px to 13 px. Both cannot hold on the 1080 px screen: they are 0.52 px short. Options not taken:
+   - a 13 px trim gap, which crowds the cards that players read;
+   - a smaller camera, which shrinks every cook.
+
+**D-361 · 2026-11-21 · Randy; split by Claude, integrator** (PLAT-020, PLAT-025, TR-053, TR-061; confirms D-359) — Randy: "Go as recommended for C37." The choices in D-359 are confirmed: cook picker A, team setup B and settings C. C-37 is built in two parts so it can start now:
+- **C-37a** is the Wok Kaki cook picker on the TV. It is game-only and is under way.
+- **C-37b** is team setup by controller, game settings on the TV (including Rabakz's "Time per question") and the Rabakz scoreboard Continue by Circle. It starts once C-34, C-35 and R-22 have merged, because it builds on their screens.
+
+**D-362 · 2026-11-21 · Claude, integrator** (TR-064, TR-061; D-355, D-359) — The C-37a review found that TR-064 still says the cook is picked "on their phone", while D-355 puts the choice on the TV. Options: (a) keep the phone grid for the cook pick as a D-355 exception; (b) build the TV picker and ask Randy to amend TR-064's wording; (c) leave the conflict unrecorded. Chosen (b): the cook pick is not private, so D-355 applies, and Randy already chose option A on the board (D-359, D-361). The picker tests are tagged TR-064 again, PLAT-020 is no longer cited for the cook picker (D-355 is), and OQ-070 asks Randy for the wording change.
+
+**D-363 · 2026-11-21 · Claude, integrator** (TR-053, TR-006; D-333, OQ-067) — T-12b's bot comparison matrix kept one cell below the round-1 − 1 floor after rounds 4 and 5: level 2, seed 809, team of 8 serves 16 dishes against round 1's 18. Round 4 recovered six of the seven short cells. Round 5 tried two policy changes for this one: having the cup fetched while the kopi waits for the counter, and parking the food. Both served 15 dishes, so they were reverted. The per-tick trace shows the counter contention is specific to this seed. The level-2 team-of-8 total across seeds rose from 56 to 63. Options: (a) more policy rounds; (b) pin this one cell at an exact floor of 16 so any further drop still fails, keeping round 1 − 1 for all other 65 cells; (c) compare level totals instead of cells. Chosen (b). (a) made things worse twice, and (c) would weaken every cell's check. The pin is in `bots-round2-matrix.test.ts` (`PINNED`), and T-16 tuning revisits it. Randy may overrule.
+
+**D-364 · 2026-11-21 · Claude, integrator** (DATA-002, RZ-015, PLAT-030; D-351) — R-22 adds Rabakz's "Time per question" setting. Settings saved before that change, such as a console's cached Rabakz settings, have no value for it, and the platform's `validateSettings` rejects them before any game code runs. Options: (a) add a per-game settings migration hook to the game contract; (b) fill missing fields from each schema field's own default wherever saved or cached settings are read back, then validate as before; (c) let a missing field fail and make players set it again. Chosen (b): it is game-neutral, needs no contract change, and works for any setting added later. Live leader input is still validated strictly, and an invalid saved value (e.g. 25 s) is still rejected, not clamped. ARCHITECTURE gains one sentence about it.
+
+**D-365 · 2026-11-21 · Claude, integrator** (TR-058, TR-009; D-225) — The A-15 review noted that arena 3's sabo hatches sit at columns 6 and 8, one on each side of the centre counter in column 7. TR-058 and D-225 describe "a hatch on the centre line". Options: (a) keep a hatch for each team against the centre line, as built in T-14a; (b) move a single hatch into column 7. Chosen (a). Column 7 is the shared counter strip, where no cook can stand, so a hatch inside it could not be reached. With a hatch on each side, each team reaches its own from its own kitchen, and the plate still arcs across the centre line into the other team's sink. This matches the wording's intent; no rule or layout changes. Randy may overrule.
+
+**D-366 · 2026-11-21 · Claude, integrator** (TR-006, TR-053; amends D-363, closes OQ-067) — The T-12b review found three tracking gaps.
+1. **OQ-067** was cited but never written. It is now logged and closed. Star thresholds scale too steeply for teams of 4 and 8. T-16 tunes the per-team-size star thresholds, using the level-1 bot table in OQ-067 as its baseline. Until then, the one stars assertion stays `it.fails`, and mean-dish growth stays strict. Options: (a) tune now inside T-12b, mixing bot work with scoring; (b) defer to T-16, which owns tuning. Chosen (b).
+2. **The bot comparison floor** ("every round-1 cell matched or bettered within 1 dish", i.e. round 1 − 1 per cell) was ruled in T-12b's round-3 brief. Briefs and commits wrongly cited D-333, which is about cook-picker taps. The floor itself is recorded here.
+3. **D-363 addendum.**
+   - Six cells stay below their round-3 counts: 2/810/8 (15 → 13), 3/809/4 (13 → 12), 5/808/4 (17 → 16), 5/809/4 (17 → 16), 6/808/4 (10 → 9) and 8/808/4 (7 → 6). All are still within round 1 − 1 and are carried to T-16.
+   - D-363's "specific to this seed" is softened. The trace shows the kopi waiting behind the single counter on 2/809/8 and does not prove the cause is unique to that seed. Round 5's attempt 2 moved 2/810/8 from 13 to 17, so T-16 should treat single-counter contention as a general cause.
+
+
+**D-367 · 2026-11-21 · Claude, integrator** (DATA-002; amends D-364) — The R-22 review found two places where D-364's wording does not match the code.
+- **Where the fill runs.** No production path reads saved settings back today: the host snapshot keeps no selection. The fill runs in `prepareMatch`, which every Start goes through. There it receives either live leader settings, already filled and checked, or settings from a restarted round, already checked. So it changes nothing for those and protects any future saved-settings reader.
+- **Unknown keys.** `withSettingDefaults` drops keys the schema does not know, so an obsolete saved key passes instead of failing.
+- **Options:**
+  - (a) keep the fill in the Start funnel and record both points;
+  - (b) remove the fill and fix only the test fixture.
+- **Chosen:** (a). A future saved reader gets the same tolerance, and dropping obsolete keys is the right behaviour for saved data. Live leader input is still checked strictly before it reaches Start.
+
+**D-368 · 2026-11-21 · Claude, integrator** (TR-053, TR-052, TR-058; T-14c) — TR-053 says bots fill a team "to a chosen team size". Versus has no Team size control (C-37a), and T-14a requires a human on each team. Options:
+- (a) Bots top up the smaller team to the size of the larger one, so 3 against 1 plays as 3 against 3 with two bots.
+- (b) Add a versus team-size control that fills both teams.
+- (c) No bots in versus.
+
+**Chosen: (a).** It makes every versus match fair with no extra choice on the TV. C-37b may add a size control later on top of it.
+
+**What versus bots do:**
+- work their own team's kitchen;
+- use the twist where cooking needs it: take from the shared pantry, throw trade ingredients across, serve the gold order;
+- never use the sabo hatch, so a human is never sabotaged by a machine.
+
+They count for their team's score like any cook. Randy may overrule.
+
+**D-367 note · 2026-11-21 · Claude, integrator** — The defaults fill applies only in `prepareMatch` (Start). The stored-selection check (`validGameSelection`, PLAT-020) stays strict and still rejects unknown keys, as its test requires.
+
+**D-369 · 2026-11-21 · Claude, integrator, from R-22** (RZ-004, RZ-007, RZ-031, PERF-001; D-351) — Choose local linear timer animations on TV and phones, with authoritative event snapshots and whole-second reduced-motion updates. Alternatives were per-step layout delivery and per-step TV public remaining counts; both cause avoidable network/render work at 60 Hz. Pause/resume must invalidate every connected phone’s cached layout so wall time during a pause cannot exhaust another phone’s bar. TV play text stays at 34 px: use a 34 px heading/clock row and elide category text rather than shrinking Worth. Keep the phone clock row at 21 px with 21 px digits at a one-em line height, preserving the required 34 px answer-label fit at 844 × 390. The integrator runs the Rabakz performance scenario and inspects batch UAT before closure.
+
+**D-370 · 2026-11-21 · Claude, integrator, from R-22** — Amends D-203 — four-option private strips and timer floors (RZ-004, RZ-005,
+RZ-031, CTRL-002; D-122, D-351). Apply the review-3 ruling: preserve the 55 px
+private strip and 34 px Locked in/Locked out title at 844 × 390 by trying a landscape-only 5 px
+outer margin. Keep the original 13 px-margin strip first, followed by the compact
+8 px-margin / 5 px-gap-and-separation / 13 px-action-gap strip, then the landscape-only 5 px-margin
+candidate. Landscape may fall back to a compact 34 px strip with 8 px margins, 5 px gaps and zero vertical title padding
+and at least 21 px title type; retain 21 px horizontal pill padding. Prefer this over
+13 px status titles, which would make the primary locked status the same size as notes.
+Portrait stacks panel, four answers and optional action at 13 px margins / 8 px gaps,
+with panel heights 55/89/144/233 px; it also works without timers. All games' option
+cells pass `controlContentFits`: 89 × 68 px minimum, plus the scaled face floor for
+face-bearing landscape options at every width, never in portrait. Reserve the timer's
+21 px row and 5 px separation before packing content. These choices preserve targets
+and readable status before spare padding. Normal frames add no render or network work; dropped-time corrections emit immediately when accumulated dropped time reaches ≥ 100 ms; only phone resends are throttled to once per second; batch visual UAT and performance evidence remain required before closure.
+
+Record alongside D-351: TV question/reveal headings use the original CSS rule at
+34 px, matching the 34 px timer row; category text elides before required play text
+shrinks. Local clocks resynchronise after dropped host simulation time and on pause
+or resume. Timer restarts change layout revision; increasing remaining time also
+triggers delivery. This corrects the earlier incomplete architecture paste blocks.
+
+**D-371 · 2026-11-21 · Claude, integrator, from R-23 review 1** — Rabakz with three or four teams (RZ-006, RZ-008, RZ-012, RZ-016, PLAT-025; under D-345).
+- **Running joins in free-for-all.** A match keeps the mode it started in. A free-for-all started with 1–4 players stays a free-for-all when players join mid-match, up to 8. RZ-012's "5 or more play in teams" is applied when the match starts.
+  - Options were: refuse a fifth running join, or allow it.
+  - Allowing it was chosen because refusing would lock friends out of a party game for a reason they cannot see.
+  - One eight-player free-for-all fixture stays in the tests.
+- **TV footer during a question.** Teams keep their own corner in team-id order (D-350) and never reorder mid-question.
+- **Scoreboard and podium.** These rank teams by place. With three or four teams, player rows show each player's overall place, ordered by score, beside the team colour bar.
+- **Reveal line.** At every team count the TV keeps the reveal line, including the streak ("Streak N · +50 bonus") and "Nobody got it right".
+- **Uneven splits.** Every legal split from 5 to 8 players must fit the footer at 1920 × 1080, for example 3-1-1, 3-2-1-1 and 5-1-1-1. This is a fit requirement, not a cap on team size.
+- **Full-tie wording.** "Tied for first" stays for two teams, where the sentence reads naturally. Three or four teams use "=1" places.

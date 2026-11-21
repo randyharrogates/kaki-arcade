@@ -1,3 +1,4 @@
+import * as countsModule from './counts';
 import { afterEach, expect, it, vi } from 'vitest';
 import { createPhoneSeatStore } from '@kaki/platform';
 import { phoneBrowserDependencies } from './phone-browser';
@@ -51,4 +52,40 @@ it('NET-004 browser forwards later grants so stale same-Wi-Fi advice clears', as
     { unreachable: () => undefined, retryAfter: () => undefined, grant });
   for (const relay of ['limit-reached', 'available', 'off'] as const) transport?.onSignal?.({ v: 1, t: 'ice', ice: { servers: [], ttlS: 60, relay } });
   expect(grant.mock.calls).toEqual([[true], [false], [false]]);
+});
+
+it('DATA-003 phones send no counts when hidden or shown', () => {
+  const hostCounts = vi.spyOn(countsModule, 'hostCounts');
+  const listeners = new Map<string, () => void>();
+  const fetch = vi.fn(); const beacon = vi.fn();
+  vi.stubGlobal('fetch', fetch); vi.stubGlobal('navigator', { sendBeacon: beacon });
+  vi.stubGlobal('window', { addEventListener: (name: string, fn: () => void) => listeners.set(name, fn), removeEventListener: vi.fn() });
+  vi.stubGlobal('document', { hidden: true, addEventListener: (name: string, fn: () => void) => listeners.set(name, fn), removeEventListener: vi.fn() });
+  const deps = phoneBrowserDependencies('http://signal');
+  const unsubscribe = deps.lifecycle?.subscribe(() => undefined);
+  listeners.get('visibilitychange')?.(); listeners.get('pagehide')?.(); listeners.get('pageshow')?.();
+  expect(hostCounts).not.toHaveBeenCalled(); expect(fetch).not.toHaveBeenCalled(); expect(beacon).not.toHaveBeenCalled(); unsubscribe?.();
+});
+
+it('PLAT-011 browser identity persists once in localStorage, with a stable per-tab fallback', () => {
+  const local = new MemoryStorage();
+  vi.stubGlobal('localStorage', local);
+  const first = phoneBrowserDependencies('').browserId;
+  expect(first).toMatch(/^[A-Za-z0-9_-]{16,128}$/);
+  expect(local.getItem('kaki.device')).toBe(first);
+  expect(phoneBrowserDependencies('').browserId).toBe(first);
+  const stored = 'other-browser-identity-123456';
+  local.setItem('kaki.device', stored);
+  expect(phoneBrowserDependencies('').browserId).toBe(stored);
+  vi.stubGlobal('localStorage', { getItem() { throw new Error('denied'); } });
+  const fallback = phoneBrowserDependencies('').browserId;
+  expect(phoneBrowserDependencies('').browserId).toBe(fallback);
+});
+
+it('PLAT-011 creates a LAN browser identity without randomUUID', async () => {
+  vi.resetModules();
+  vi.stubGlobal('crypto', { getRandomValues: (bytes: Uint8Array) => bytes.fill(17) });
+  vi.stubGlobal('localStorage', new MemoryStorage());
+  const { phoneBrowserDependencies: dependencies } = await import('./phone-browser');
+  expect(dependencies('').browserId).toBe('11'.repeat(32));
 });

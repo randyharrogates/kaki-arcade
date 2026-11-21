@@ -1,3 +1,19 @@
+import { menuScreen, menuKey } from './menu-controller';
+import { phoneSettings } from './phone-settings';
+import type { PhoneSettings } from './phone-settings';
+import { rejoinSeats, rejoinWaiting } from './rejoin';
+import type { RejoinSeat } from './rejoin';
+import { BUTTON, PAD_BUTTON_BIT } from '@kaki/platform';
+import type { AnalogInput } from '@kaki/protocol';
+import { CLOSED_ROOM_REASON } from './team-setup';
+import { checkLayout, checkPrivateView } from '@kaki/platform';
+import type { PrivateView } from '@kaki/platform';
+import { phoneThemes } from './phone-themes';
+import type { Layout, LayoutOutput } from '@kaki/controller-kit';
+import { teamSetupView } from './team-setup';
+import type { TeamSetupView } from './team-setup';
+import type { JsonValue } from '@kaki/platform';
+import type { ThemeName, SeatNumber } from '@kaki/ui';
 import { createPhoneReconnect, createPhoneSeatStore } from '@kaki/platform';
 import type { PhoneReconnectDial, PhoneReconnectOptions, PhoneReconnectState, ReconnectClock, ReconnectStorage } from '@kaki/platform';
 import { CODE_ALPHABET, CODE_LENGTH, checkNickname } from '@kaki/protocol';
@@ -12,7 +28,19 @@ export function normaliseJoinCode(code: string): string {
   return clean.length === CODE_LENGTH && Array.from(clean).every(char => CODE_ALPHABET.includes(char)) ? clean : '';
 }
 
+/** Host-private identities never enter the console's public player menu. */
+function roomPlayers(value: JsonValue): NonNullable<PhoneView['players']> | null {
+  if (!value || typeof value !== 'object' || Array.isArray(value) || value.kind !== 'room-players' || !Array.isArray(value.players)) return null;
+  const players: { seat: number; name: string; connected?: boolean }[] = [];
+  for (const player of value.players) {
+    if (!player || typeof player !== 'object' || Array.isArray(player) || typeof player.seat !== 'number' || typeof player.name !== 'string') return null;
+    players.push({ seat: player.seat, name: player.name, connected: player.connected !== false });
+  }
+  return players;
+}
+
 export const phoneCopy = {
+  removed: ['You were removed from this game', "You can’t rejoin this room."],
   rename: ['Change your name', ''],
   'name-not-sent': ['Your name could not be sent', 'Try again when connected.'],
   entry: ['Join the room on the TV', 'Enter the room code and your name.'],
@@ -21,12 +49,13 @@ export const phoneCopy = {
   'too-long': ['Your name is too long', 'Use 1 to 12 visible characters.'],
   'bad-characters': ['Check your name', 'Remove hidden characters or unsupported marks.'],
   connecting: ['Joining the room…', 'Connecting to the host.'],
+  'could-not-connect': ['This phone could not connect to the big screen.', 'Connect it to the same Wi-Fi as the big screen and scan again.'],
   lobby: ["You’re in.", 'Waiting for the leader to pick a game.'],
   'name-taken': ['Name taken', 'The room has added a number to your name.'],
   'name-replaced': ['Your name was changed', 'The room has given you a neutral name.'],
   'room-full': ['This room is full', 'All 8 seats are taken. Try another room.'],
   'room-not-found': ['Room not found', 'Check the code on the TV and try again.'],
-  'room-gone': ['This room has closed', 'Ask the host for a new room code.'],
+  'room-gone': ['This room has closed', 'Join the new room on the TV.'],
   'relay-limit-reached': ['Can’t connect to the big screen', 'Join the same Wi-Fi as the big screen.'],
   unreachable: ['Can’t reach the room', 'We’ll keep trying.'],
   'host-disconnected': ['Host disconnected', 'We’ll rejoin your seat when the host returns.'],
@@ -40,19 +69,26 @@ export const phoneCopy = {
 } as const;
 export type PhoneState = keyof typeof phoneCopy;
 export interface PhoneView {
-  picker: PickerState | null; phase: RoomPhase; state: PhoneState; title: string; detail: string; code: string; name: string;
+  settings?: PhoneSettings | null;
+  rejoinSeats?: RejoinSeat[] | undefined;
+  waiting?: { message: string | null; countdown: number | null } | undefined;
+  roomLeaderName?: string | undefined;
+  players?: readonly { seat: number; name: string; connected?: boolean }[] | undefined;
+  resultStats?: { label: string; value: string | number }[];
+  gamePrivateView: PrivateView | null; gameLayout?: Layout | undefined; gameViewRevision?: number | undefined; teamSetup: TeamSetupView | null; layout: boolean; theme: ThemeName; picker: PickerState | null; phase: RoomPhase; state: PhoneState; title: string; detail: string; code: string; name: string;
   seat: number | null; colour: string; leader: boolean; connected: boolean;
-  notice: string; renaming: boolean; action: 'Join' | 'Join another room' | 'Join again' | 'Reload' | null;
+  notice: string; renaming: boolean; action: 'Try again' | 'Join' | 'Join another room' | 'Join again' | 'Reload' | null;
 }
 export function phoneView(state: PhoneState, input: Partial<Pick<PhoneView, 'code' | 'name' | 'seat' | 'colour' | 'leader' | 'notice' | 'phase'>> = {}): PhoneView {
-  if (['seat-expired', 'room-gone', 'waiting-for-lobby', 'left'].includes(state)) input = { ...input, seat: null, colour: '', leader: false };
-  return { picker: null, phase: 'lobby', renaming: state === 'rename', code: '', name: '', seat: null, colour: '', leader: false, notice: '', ...input,
+  if (['removed', 'seat-expired', 'room-gone', 'waiting-for-lobby', 'left'].includes(state)) input = { ...input, seat: null, colour: '', leader: false };
+  return { gamePrivateView: null, teamSetup: null, layout: false, theme: 'console', picker: null, phase: 'lobby', renaming: state === 'rename', code: '', name: '', seat: null, colour: '', leader: false, notice: '', ...input,
     state, title: phoneCopy[state][0], detail: state === 'lobby' && (input.phase === 'playing' || input.phase === 'paused') ? 'Watch the TV.' : state === 'lobby' && input.leader ? "Pick a game when everyone’s in." : phoneCopy[state][1], connected: state === 'lobby' || state === 'name-taken' || state === 'name-replaced' || (input.seat !== null && input.seat !== undefined && ['entry', 'invalid-code', 'blank', 'too-long', 'bad-characters', 'rename', 'name-not-sent'].includes(state)),
     action: ['entry', 'invalid-code', 'blank', 'too-long', 'bad-characters', 'left'].includes(state) ? 'Join'
-      : ['room-full', 'room-not-found', 'room-gone', 'cannot-connect'].includes(state) ? 'Join another room'
-      : state === 'hold-over' || state === 'seat-expired' ? 'Join again' : state === 'out-of-date' ? 'Reload' : null };
+      : ['removed', 'room-full', 'room-not-found', 'room-gone', 'cannot-connect'].includes(state) ? 'Join another room'
+      : state === 'could-not-connect' ? 'Try again' : state === 'hold-over' || state === 'seat-expired' ? 'Join again' : state === 'out-of-date' ? 'Reload' : null };
 }
 export interface PhoneDependencies {
+  browserId?: string | undefined;
   clock: ReconnectClock; storage: ReconnectStorage;
   dial(options: PhoneReconnectDial, feedback: { unreachable(reason?: string): void; retryAfter(ms: number): void; grant?(limited: boolean): void }): { stop(): void };
   lifecycle?: PhoneReconnectOptions['lifecycle'];
@@ -61,6 +97,8 @@ export interface PhoneDependencies {
 export function createPhone(deps: PhoneDependencies, codeQuery: string | null, changed: (view: PhoneView) => void) {
   const store = createPhoneSeatStore(deps.storage);
   let view = phoneView('entry', { code: codeQuery ?? '' });
+  let connectingTimer: unknown;
+  function cancelConnecting(): void { deps.clock.cancel(connectingTimer); connectingTimer = undefined; }
   let driver: ReturnType<typeof createPhoneReconnect> | undefined;
   let stopped = false;
   let generation = 0;
@@ -71,42 +109,106 @@ export function createPhone(deps: PhoneDependencies, codeQuery: string | null, c
   let unavailable = false;
   let relayLimited = false;
   let naming = false;
-  let peer: { sendPhone(message: PhoneMessage): boolean } | undefined;
+  let peer: { sendPhone(message: PhoneMessage): boolean; inputSender?: { change(buttons: number, analog: AnalogInput): void } | null } | undefined;
+  const heldControls = new Map<string, number>();
+  let heldStick: string | undefined;
+  let heldTilt: string | undefined;
+  const tiltVector = { x:0, y:0 };
+  let tilt: { x:number; y:number } | null = null;
+  let heldButtons = 0;
+  let stick = { x: 0, y: 0 };
+  let menuStickKey: string | null = null;
+  const analog: { stickX:number; stickY:number; tilt: { x:number; y:number } | null } = { stickX:0, stickY:0, tilt:null };
+  const addHeldBit = (bit:number) => { heldButtons |= bit; };
+  function sendHeld(): void {
+    heldButtons = 0;
+    heldControls.forEach(addHeldBit);
+    analog.stickX = stick.x; analog.stickY = stick.y; analog.tilt = tilt;
+    peer?.inputSender?.change(heldButtons, analog);
+  }
+  function neutral(): void {
+    menuStickKey = null;
+    heldControls.clear(); heldTilt = undefined; tilt = null; heldStick = undefined; stick = { x: 0, y: 0 };
+    sendHeld();
+  }
   function publish(state: PhoneState, input: Partial<PhoneView> = {}): void {
     if (stopped) return;
+    // Signalling retries must not hide the advice; a host seat still proceeds normally.
+    if (state === 'connecting' && view.state === 'could-not-connect') state = 'could-not-connect';
+    if (state !== 'connecting') cancelConnecting();
+    else if (connectingTimer === undefined) connectingTimer = deps.clock.schedule(() => {
+      connectingTimer = undefined;
+      if (view.state === 'connecting') publish('could-not-connect');
+    }, 15000);
     const next = phoneView(state, { ...view, ...input });
+    if ((view.phase === 'playing' && next.phase !== 'playing') || !next.connected || next.teamSetup) neutral();
+    if (input.gameLayout && (heldStick !== undefined || heldTilt !== undefined || heldControls.size > 0)) {
+      const controls = input.gameLayout.controls;
+      if ((heldTilt !== undefined && !controls.some(c => c.id === heldTilt && c.kind === 'tilt')) || (heldStick !== undefined && !controls.some(c => c.id === heldStick && c.kind === 'stick')) ||
+        [...heldControls].some(([id, mask]) => !controls.some(c => c.id === id && ((c.kind === 'button' && (1 << PAD_BUTTON_BIT[c.button]) === mask) || (c.kind === 'shake' && mask === (1 << BUTTON.SHAKE)))))) neutral();
+    }
     if (!next.connected) naming = false;
-    view = { ...next, picker: next.connected ? (input.picker ?? view.picker) : null, renaming: naming }; changed(view);
+    view = { ...next, players: next.connected ? view.players : undefined, teamSetup: next.connected ? (input.teamSetup === undefined ? view.teamSetup : input.teamSetup) : null, layout: next.seat !== null && (input.layout ?? view.layout), picker: next.connected ? (input.picker ?? view.picker) : null, renaming: naming, gameLayout: input.gameLayout ?? view.gameLayout, gameViewRevision: input.gameViewRevision ?? view.gameViewRevision };
+    if (view.seat === null || !view.connected) { view.gamePrivateView = null; view.resultStats = []; }
+    if (!view.connected || view.phase !== 'lobby' || view.picker?.screen !== 'lobby') view.settings = null;
+    view.theme = view.connected && !view.teamSetup && (view.picker?.screen === 'starting' || view.phase === 'playing' || view.phase === 'paused') ? phoneThemes[view.picker?.game?.id ?? ''] ?? 'console' : 'console';
+    changed(view);
   }
   function message(message: HostMessage): void {
-    if (message.t === 'seat') {
+    if (message.t === 'view' && rejoinSeats(message.view)) { cancelConnecting(); view = { ...view, rejoinSeats: rejoinSeats(message.view) ?? [] }; changed(view); }
+    else if (message.t === 'view' && rejoinWaiting(message.view)) { view = { ...view, waiting: rejoinWaiting(message.view) ?? undefined }; changed(view); }
+    else if (message.t === 'view' && roomPlayers(message.view)) { view = { ...view, players: roomPlayers(message.view) ?? [], roomLeaderName: message.view && typeof message.view === 'object' && !Array.isArray(message.view) && typeof message.view.leaderName === 'string' ? message.view.leaderName : undefined }; changed(view); }
+    else if (message.t === 'seat') {
+      view = { ...view, rejoinSeats: undefined };
       naming = false; everSeated = true; failures = 0; allowedAt = 0; unavailable = false; relayLimited = false;
       const notice = message.nameReplaced ? 'Your name was changed by the room.' : !message.resumed && message.name !== requestedName ? 'Name taken. The room added a number to your name.' : '';
       publish(message.nameReplaced ? 'name-replaced' : notice ? 'name-taken' : 'lobby', { seat: message.seat, colour: `var(--ka-seat-${String(message.colour + 1)})`, name: message.name, notice });
-    } else if (message.t === 'picker-state') publish(view.state, { picker: message });
-    else if (message.t === 'room') publish(view.state, { leader: message.leader, phase: message.phase });
+    } else if (message.t === 'view') {
+      const settings = phoneSettings(message.view);
+      if (settings) {
+        // Preserve join notices; naming survives the remote so its draft can resume.
+        publish(settings.screen === 'settings' && naming ? 'lobby' : view.state, { settings: settings.screen === 'settings' ? settings : null });
+        return;
+      }
+      const setup = teamSetupView(message.view);
+      if (setup) publish(view.state, { gamePrivateView: null, gameViewRevision: message.rev, teamSetup: { ...setup, revision: message.rev } });
+      else if (message.view === null) publish(view.state, { gamePrivateView: null, gameViewRevision: message.rev, teamSetup: null });
+      else if (checkPrivateView(message.view).length === 0 && (!view.gamePrivateView || message.rev > view.gamePrivateView.revision)) {
+        publish(view.state, { gamePrivateView: { ...message.view as unknown as PrivateView, revision: message.rev }, gameViewRevision: message.rev, teamSetup: null });
+      }
+    }
+    else if (message.t === 'layout' && checkLayout(message.layout).length === 0) publish(view.state, { layout: true, gameLayout: message.layout as unknown as Layout });
+    else if (message.t === 'picker-state' && message.screen === 'lobby' && message.reason === CLOSED_ROOM_REASON) publish('room-gone', { layout: false, picker: null });
+    else if (message.t === 'picker-state') publish(view.state, { picker: message, ...(message.screen === 'picker' || message.screen === 'lobby' || message.screen === 'start' ? { layout: false, gamePrivateView: null } : {}) });
+    else if (message.t === 'room') publish(view.state, { resultStats: message.phase === 'results' ? view.gamePrivateView?.blocks.flatMap(block => block.kind === 'stat' && (block.label === 'Place' || block.label === 'Score') ? [{ label: block.label, value: block.value }] : []) ?? (view.phase === 'results' ? view.resultStats ?? [] : []) : [], leader: message.leader, phase: message.phase, ...(message.phase === 'lobby' || message.phase === 'results' ? { layout: false, gamePrivateView: null } : {}) });
     else if (message.t === 'name-refused') {
       if (view.seat === null) { generation++; driver?.stop(); } else naming = true;
       publish(message.reason);
     }
   }
   function begin(code: string, name: string | null, restoring: boolean): void {
-    generation++; driver?.stop(); naming = false; peer = undefined; const current = generation;
+    cancelConnecting();
+    generation++; driver?.stop(); naming = false; neutral(); peer = undefined; const current = generation;
     requestedName = name ?? ''; unavailable = false; relayLimited = false;
+    // A deliberate retry starts a new 15-second window, unlike automatic retries.
+    view = { ...view, state: 'entry' };
     publish('connecting', { code, ...(restoring ? {} : { phase: 'lobby', name: name ?? '', seat: null, colour: '', leader: false, notice: '' }) });
-    const created = createPhoneReconnect({ store, clock: deps.clock, attemptDelayMs: () => allowedAt - deps.clock.now(), initial: { code, nickname: name },
+    const created = createPhoneReconnect({ browserId: deps.browserId, store, clock: deps.clock, attemptDelayMs: () => allowedAt - deps.clock.now(), initial: { code, nickname: name },
       ...(deps.lifecycle ? { lifecycle: deps.lifecycle } : {}),
       state(state: PhoneReconnectState) {
         if (current !== generation) return;
+        if (state === 'replaced') { everSeated = false; publish('entry', { seat: null, colour: '', leader: false, notice: '', phase: 'lobby', rejoinSeats: undefined, waiting: undefined }); return; }
         if (state === 'back-in-seat') { if (view.seat !== null) publish('lobby'); return; } // Seat message supplies the public identity.
-        const mapped = state === 'connecting' && relayLimited ? 'relay-limit-reached' : state === 'connecting' && unavailable ? 'unreachable' : state === 'connecting' && everSeated ? 'host-disconnected' : state === 'room-gone' && !everSeated ? 'room-not-found' : state;
+        // No host has answered a fresh join yet: keep its connecting window running.
+        // A phone that never had a seat has no hold to end: keep (or show) the advice instead (D-267).
+        const mapped = state === 'hold-over' && !everSeated ? 'could-not-connect' : state === 'host-disconnected' && !everSeated ? 'connecting' : state === 'connecting' && relayLimited ? 'relay-limit-reached' : state === 'connecting' && unavailable ? 'unreachable' : state === 'connecting' && everSeated ? 'host-disconnected' : state === 'room-gone' && !everSeated ? 'room-not-found' : state;
         publish(mapped, state === 'left' ? { seat: null, colour: '', leader: false } : {});
       }, message: input => { if (current === generation) message(input); },
       dial(options) {
         let cancelled = false; let link: { stop(): void } | undefined; let timer: unknown;
         const start = (): void => {
           if (cancelled || current !== generation) return;
-          link = deps.dial({ ...options, onJoined(joined) { if (joined.ice.relay !== 'limit-reached') relayLimited = false; options.onJoined(joined); }, onError(reason) { if (reason !== 'relay-limit-reached') relayLimited = false; options.onError(reason); }, onPeer(next) { peer = next; options.onPeer(next); } }, {
+          link = deps.dial({ ...options, onJoined(joined) { if (joined.ice.relay !== 'limit-reached') relayLimited = false; options.onJoined(joined); }, onError(reason) { if (reason !== 'relay-limit-reached') relayLimited = false; options.onError(reason); }, onPeer(next) { peer = next; neutral(); options.onPeer(next); } }, {
             unreachable(reason) {
               if (cancelled || current !== generation) return;
               unavailable = true; relayLimited = reason === 'relay-limit-reached';
@@ -133,6 +235,68 @@ export function createPhone(deps: PhoneDependencies, codeQuery: string | null, c
     publish(codeQuery !== null && !query ? 'invalid-code' : 'entry', { code: query || (codeQuery ?? '') });
   }
   return {
+    claimSeat(seat: number | null): void {
+      peer?.sendPhone({ v: 1, t: 'action', rev: 0, viewRev: null, data: { control: 'rejoin-seat', seat } });
+      if (seat === null) { view = { ...view, rejoinSeats: undefined }; changed(view); }
+    },
+    removePlayer(seat: number): void {
+      if (view.connected && view.leader && seat !== view.seat) peer?.sendPhone({ v: 1, t: 'action', rev: 0, viewRev: null, data: { control: 'remove-player', seat } });
+    },
+    sessionCommand(action?: 'quit'): void {
+      if (!view.connected || !view.layout || (view.phase !== 'playing' && !(view.phase === 'paused' && view.leader))) return;
+      peer?.sendPhone({ v: 1, t: 'action', rev: view.gameLayout?.revision ?? 0, viewRev: view.gameViewRevision ?? 0, data: { control: action === 'quit' ? 'console-quit' : view.phase === 'paused' ? 'console-resume' : 'console-pause' } });
+    },
+    controllerInput(output: LayoutOutput): void {
+      if (menuScreen(view)) {
+        const key = menuKey(output, menuStickKey);
+        if (output.control === 'console-menu-stick') {
+          if (key === menuStickKey) return;
+          menuStickKey = key;
+        }
+        if (key) peer?.sendPhone({ v: 1, t: 'action', rev: 0, viewRev: null, data: { control: 'console-menu', key } });
+        return;
+      }
+      if (output.phase === 'release' || (output.phase === 'change' && typeof output.value === 'object' && output.value.x === 0 && output.value.y === 0 && heldStick === output.control)) {
+        const wasHeld = heldTilt === output.control || heldStick === output.control || heldControls.has(output.control);
+        if (heldTilt === output.control) { heldTilt = undefined; tilt = null; }
+        if (heldStick === output.control) { heldStick = undefined; stick = { x: 0, y: 0 }; }
+        heldControls.delete(output.control);
+        if (wasHeld) sendHeld();
+        return;
+      }
+      if (!view.connected || view.phase !== 'playing' || !view.layout || view.teamSetup || view.gameViewRevision === undefined) return;
+      let control: Layout['controls'][number] | undefined;
+      const controls = view.gameLayout?.controls;
+      for (let i = 0; controls && i < controls.length; i++) { if (controls[i]?.id === output.control) { control = controls[i]; break; } }
+      if (control?.kind === 'tilt' && output.phase === 'change' && typeof output.value === 'object') {
+        heldTilt = output.control; tilt = tiltVector; tilt.x = output.value.x; tilt.y = output.value.y;
+      } else if (control?.kind === 'shake' && output.phase === 'press') {
+        heldControls.set(output.control, 1 << BUTTON.SHAKE);
+      } else if (control?.kind === 'stick') {
+        if (output.phase === 'change' && typeof output.value === 'object') { heldStick = output.control; stick = output.value; }
+        else return;
+      } else if (control?.kind === 'button') {
+        const mask = 1 << PAD_BUTTON_BIT[control.button];
+        if (output.phase === 'press') heldControls.set(output.control, mask);
+        else return;
+      } else {
+        // Dpad is tap-only for now; a future game needing held directions must use the sampled path.
+        const value = output.value;
+        if (typeof value !== 'string' && typeof value !== 'number') return;
+        peer?.sendPhone({ v: 1, t: 'action', rev: output.revision, viewRev: view.gameViewRevision, data: { control: output.control, value } });
+        return;
+      }
+      sendHeld();
+    },
+    consoleSettings(action: 'open' | 'close' | 'next' | 'previous' | 'raise' | 'lower'): void {
+      if (view.connected && view.leader && view.picker?.screen === 'lobby' && (action === 'open' ? !view.settings : view.settings?.screen === 'settings')) peer?.sendPhone({ v: 1, t: 'action', rev: 0, viewRev: 0, data: { control: `console-settings-${action}` } });
+    },
+    teamInput(control: string, value?: string): void {
+      if (view.connected && view.teamSetup) peer?.sendPhone({ v: 1, t: 'action', rev: 0, viewRev: view.teamSetup.revision, data: { control, ...(value === undefined ? {} : { value }) } });
+    },
+    settingInput(id: string, value: unknown): void {
+      if (view.connected && view.leader && view.teamSetup) peer?.sendPhone({ v: 1, t: 'action', rev: 0, viewRev: view.teamSetup.revision, data: { control: 'setting', id, value: value as JsonValue } });
+    },
     pickerInput(input: PickerInput): void {
       if (view.connected && view.leader && view.picker && !naming) peer?.sendPhone({ v: 1, t: 'picker-input', revision: view.picker.revision, input });
     },
@@ -160,8 +324,20 @@ export function createPhone(deps: PhoneDependencies, codeQuery: string | null, c
     },
     cancelName(): void { if (naming) { naming = false; publish('lobby'); } },
     edit(): void { generation++; driver?.stop(); store.clear(); everSeated = false; publish('entry', { seat: null, colour: '', leader: false, notice: '' }); },
+    retry(): void { if (view.state === 'could-not-connect') { failures = 0; allowedAt = 0; begin(view.code, requestedName || null, false); } },
     rejoin(): void { driver?.rejoin(); },
     leave(): void { driver?.leave(); },
-    stop(): void { stopped = true; generation++; driver?.stop(); },
+    stop(): void { cancelConnecting(); stopped = true; generation++; driver?.stop(); },
   };
+}
+
+/** A disconnected held seat keeps its controller and shows reconnecting until the seat expires. */
+export function phoneController(view: PhoneView) {
+  // Layouts arrive during host preparation, before the sender accepts game input.
+  // Keep the starting screen until the authoritative room enters the session.
+  return ((view.phase === 'playing' || view.phase === 'paused') && !view.teamSetup && view.layout || menuScreen(view)) && view.seat !== null ? { seat: view.seat as SeatNumber, name: view.name, theme: view.theme, link: view.connected ? 'connected' as const : view.state === 'host-disconnected' || view.state === 'unreachable' ? 'reconnecting' as const : 'lost' as const } : null;
+}
+
+export function offersTeamChoice(view: PhoneView): boolean {
+  return view.leader && view.teamSetup?.screen === 'choice' && view.teamSetup.teamsOffered;
 }

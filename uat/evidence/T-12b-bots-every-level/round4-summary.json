@@ -1,0 +1,93 @@
+{
+  "requirements": [
+    "TR-053",
+    "TR-006"
+  ],
+  "checks": {
+    "bots": 0,
+    "every-level": 0,
+    "matrix": 1,
+    "trolley": 0,
+    "parity": 0,
+    "levels": 0,
+    "tsc": 0,
+    "eslint": 0
+  },
+  "matrix": {
+    "pass": 65,
+    "fail": 1,
+    "remaining": {
+      "level": 2,
+      "seed": 809,
+      "team": 8,
+      "round1": 18,
+      "round4": 16,
+      "levelTeamTotalRound1": 56,
+      "levelTeamTotalRound4": 63
+    }
+  },
+  "round3LowerCells": 6,
+  "team8Minimum": 10,
+  "everyLevelMaxStillSeconds": 6.483333333333333,
+  "trolleyMaxStillSeconds": 9,
+  "round1Expired": 476,
+  "round4Expired": 372,
+  "perf": [
+    {
+      "perf": true,
+      "level": 1,
+      "samples": 37800,
+      "p95": 0.39470799999980954,
+      "p99": 0.6469170000000304
+    },
+    {
+      "perf": true,
+      "level": 2,
+      "samples": 37800,
+      "p95": 0.30841700000019046,
+      "p99": 0.4772919999995793
+    },
+    {
+      "perf": true,
+      "level": 3,
+      "samples": 37800,
+      "p95": 0.2880409999997937,
+      "p99": 0.3953330000003916
+    },
+    {
+      "perf": true,
+      "level": 4,
+      "samples": 37800,
+      "p95": 0.2742080000025453,
+      "p99": 0.37462500000401633
+    },
+    {
+      "perf": true,
+      "level": 5,
+      "samples": 37800,
+      "p95": 0.4041250000009313,
+      "p99": 0.6490409999969415
+    },
+    {
+      "perf": true,
+      "level": 6,
+      "samples": 37800,
+      "p95": 0.3952080000017304,
+      "p99": 0.5505839999968885
+    },
+    {
+      "perf": true,
+      "level": 7,
+      "samples": 37800,
+      "p95": 0.34691700000257697,
+      "p99": 0.43270800000755116
+    },
+    {
+      "perf": true,
+      "level": 8,
+      "samples": 37800,
+      "p95": 0.39241699999547563,
+      "p99": 0.4870420000079321
+    }
+  ]
+}

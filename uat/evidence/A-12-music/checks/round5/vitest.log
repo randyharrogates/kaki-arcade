@@ -1,0 +1,56 @@
+
+ RUN  v4.1.12 /Users/randy/projects/personal/web-apps/kaki-arcade-wt/A-12
+
+ ❯ tools/assets/pipeline.test.ts (7 tests | 1 failed) 76509ms
+     × packs, reconstructs, downsamples, checks budgets and validates manifests 72435ms
+Memory gate: {"freePercent":60,"pressureLevel":1,"source":"test"}
+Memory gate: {"freePercent":60,"pressureLevel":1,"source":"test"}
+Memory gate: {}
+Memory gate: {}
+Memory gate: {}
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tools/assets/pipeline.test.ts > PERF-023/024 asset pipeline > packs, reconstructs, downsamples, checks budgets and validates manifests
+AssertionError: Python child exited: status=1, signal=null, timeout=156000 ms, error=undefined
+.........................................................................................................................E..
+======================================================================
+ERROR: test_packed_pixels_and_round_budgets (test_step_icons.StepIconTests.test_packed_pixels_and_round_budgets)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/randy/projects/personal/web-apps/kaki-arcade-wt/A-12/tools/assets/test_step_icons.py", line 153, in test_packed_pixels_and_round_budgets
+    P.check(dist/'manifest.json')
+  File "/Users/randy/projects/personal/web-apps/kaki-arcade-wt/A-12/tools/assets/pipeline.py", line 519, in check
+    check_music(manifest, Path(path).parent)
+  File "/Users/randy/projects/personal/web-apps/kaki-arcade-wt/A-12/tools/assets/music.py", line 95, in check_music
+    raise ValueError(f'{track}: {field} must be a positive integer')
+ValueError: music-a-kopitiam: frames must be a positive integer
+
+----------------------------------------------------------------------
+Ran 124 tests in 72.163s
+
+FAILED (errors=1)
+: expected 1 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ 1
+
+ ❯ tools/assets/pipeline.test.ts:16:68
+     14|   it('packs, reconstructs, downsamples, checks budgets and validates m…
+     15|     const result = spawnSync('python3', ['-m', 'unittest', 'discover',…
+     16|     expect(result.status, childFailure(result, pipelineTimeoutMs)).toB…
+       |                                                                    ^
+     17|     expect(result.stderr).toMatch(/Ran [1-9]\d* tests/);
+     18|     expect(result.stderr).toMatch(/\nOK\b/);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 137 passed (138)
+      Tests  1 failed | 2033 passed | 1 skipped (2035)
+   Start at  16:41:05
+   Duration  95.99s (transform 1.98s, setup 0ms, import 7.34s, tests 169.45s, environment 9ms)
+

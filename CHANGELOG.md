@@ -2,6 +2,834 @@
 
 Newest first. One entry per closed slice, naming the requirement IDs.
 
+## 2026-11-21 — C-37a merged (D-355, D-359, D-361, D-362)
+- TR-064, TR-061: Wok Kaki's cook picker is on the TV. Eight cook cards with sofa-size portraits; each phone steers its own numbered cursor with the stick, takes a cook with Circle and releases with Cross; a rail names who is ready; the leader sets Team size from the rail. The phone shows only a status line, the stick, Circle and Cross. OQ-070 asks Randy to reword TR-064's "on their phone".
+
+## 2026-11-21 — T-12b merged (D-363, D-366)
+- TR-053: bots cook useful dishes on all eight levels at teams of 2, 4 and 8. Every one of the 66 bot comparison cells stays within one dish of round 1; one cell is pinned at 16 (D-363). Bots count their own kitchen, ready for versus. TR-006 star thresholds for teams of 4 and 8 go to T-16 tuning (D-366).
+
+## 2026-11-21 — R-22 merged (D-351, D-364, D-367, D-369, D-370)
+- RZ-001, RZ-004, RZ-031: Rabakz questions last 20 s by default (the leader may pick 15, 20 or 30). A wrong answer costs a team 50 points. The TV and phone clocks animate locally and resynchronise when the host drops time, without re-rendering every frame.
+- RZ-003, RZ-005, CTRL-002: the phone's answer grid and status strip fit 844 × 390, 667 × 375 and 390 × 844 with readable titles. Scoreboard and final titles are 55 px.
+- DATA-002: settings missing a newer field start with its default (D-364, D-367).
+
+## 2026-11-21 — C-39 merged
+- Main's non-DOM suite is green again: eight tests left behind by C-34, C-35, T-13, T-14a and A-15 now describe the decided behaviour (D-352, D-354; table in docs/slices/C-39-main-green.md), and the design-token specimen is regenerated. No assertion removed; team-polish's browser checks moved to a DOM test.
+
+## 2026-11-21 — A-15 merged (D-292, D-331, D-360, D-365)
+- TR-052, TR-058: the three versus arenas are baked in Blender: mirrored kitchens with red and blue trim, a shared centre counter, and each arena's twist prop (pantry shelf, trade hatches, a flat gold-order plaque, steel sabo hatches either side of the centre). Arena rounds load only their own bake, at full or half detail. A failed arena bake can no longer be stamped as fresh.
+- Also merged: C-38, room team edits no longer pause a match that has already started (PLAT-025; D-082).
+
+## 2026-11-21 — C-34 merged (D-348, D-352, D-355)
+- PLAT-023, PLAT-030, CTRL-001: wherever the choice is on the TV (pause panel with its volumes, game picker and start, settings, results), every phone becomes a menu controller: D-pad (and stick in stick games) moves the TV's focus, Circle chooses, Cross goes back. During pause anyone can drive it; Quit stays the leader's. On the leader's screens other phones show a dimmed controller with "<leader> chooses".
+
+## 2026-11-21 — T-14b merged (D-347, D-360)
+- TR-052, TR-058, TR-061: the Wok Kaki versus screen: Red and Blue score chips in the top corners with the gold-order chip between them, each team's orders under its kitchen, plaques naming each arena's interaction, and score pops per team. The arena backgrounds (A-15) are still to come. Co-op order cards are unchanged.
+
+## 2026-11-21 — C-35 merged (D-349, D-350, D-353, D-360)
+- PLAT-025: Rabakz plays in up to four teams (Red, Blue, Gold, Green). The team count is automatic (two teams for 2–4 players, then pairs), the TV shows four quadrants and says how many teams and players, and results fit with two-letter team marks. Choosing a team still happens on phones until C-37b moves it to the TV.
+
+## 2026-11-21 — T-14a merged (D-347, D-358)
+- TR-052, TR-058: Wok Kaki versus rules: two teams in mirrored kitchens across three arenas, a shared pantry and gold, team scores and places, and dirty plates thrown on an arc into the other team's sink (never after the round's last second). The versus screen (T-14b) is still to come; co-op is unchanged.
+
+## 2026-11-21 — T-13 merged (D-343, D-354)
+- TR-054, DATA-002: Wok Kaki has a level select: eight cards with thumbnails and each level's best stars saved on the TV; the leader chooses on their phone (stick, Circle, Cross), which fits a sideways iPhone with 110 px buttons; other phones show who is choosing.
+
+## 2026-11-21 — A-14 merged (D-346)
+- TR-050, TR-051: the moving trolley on levels 4, 6 and 8 has its own Blender sprite, a kopitiam drinks cart with wheels and a red awning, in its own small atlas; level bakes are unchanged.
+
+## 2026-11-21 — T-15 merged (D-346, D-344)
+- TR-063: Wok Kaki plays kitchen-percussion sound for every action (pick up, chop on a beat, cook, burn, fire, serve, orders, trolley, rush, countdown, stars), never stacking when eight cooks are busy; music alternates Arcade bright and Gamelan pop per round; the existing music and effects volumes apply.
+
+## 2026-11-21 — T-08b merged (D-340, D-341, D-344)
+- TR-020, CTRL-007: on Wok Kaki, a phone shake at a cooking wok counts as one Circle tap (Circle always works instead); on iPhone the motion enable step and status row appear, and the face buttons keep their floor.
+
+## 2026-11-21 — K-06b merged (D-341, D-344)
+- CTRL-007, CTRL-002: the motion status row never pushes a control below its floor; on a sideways iPhone the face buttons stay 110 px (the row sits over the stick column), and on the shortest Safari screen they scale exactly as without motion. Conformance places motion layouts with the same function as the phone.
+
+## 2026-11-21 — T-11 and A-06b merged (D-318, D-342)
+- TR-050, TR-040, TR-010: Wok Kaki has eight co-op levels across the kopitiam, hawker centre, pasar malam and zi char venues, each with its own layout and twist (lunch rush, pass counters, a moving trolley that reverses when blocked); dishes arrive gradually and fires start from level 5.
+- TR-009: a throw hops over the trolley in two legs.
+- TR-051, TR-057, PERF-024: every level and the test kitchen has a trimmed Blender bake with empty dish racks; only the chosen level's bake is decoded.
+- PERF-023: the budget check measures one round at a time (D-342); the largest Wok Kaki round is 6.91 MB of 8 MB.
+
+## 2026-11-21 — K-06 merged (D-318 as amended)
+- CTRL-003, CTRL-007: the controller kit drives tilt, shake and swipe parts; on iPhone a full-area "Tap to enable motion" step (with Not now) covers the controls until motion is on or off, the choice is kept for the page per kind, and a refused, unavailable or silent sensor falls back to the part's buttons with a plain note (D-335).
+- CTRL-002: a grid badge may carry its own accessible label, so Wok Kaki's bot cells read "Bot 2".
+
+## 2026-11-21 — F-07 merged (D-338, D-339)
+- PERF-022, PERF-023: the budget check measures the TV shell as written (landing to lobby plus one menu-music encoding, 835 KB of 1.5 MB); privacy, credits and TV help each fit 1.5 MB as their own landing; each game's code and data count with its round under 8 MB; any deployed file or lazy import the check cannot place fails the build.
+
+## 2026-11-21 — U-01 merged (D-318 as amended)
+- TR-001 (UAT tooling): the Wok Kaki one-level UAT walks cooks with real held stick input along a floor route, waits on game state instead of fixed timings, seats mid-round joiners on the watch screen, and checks that cooks actually move; three consecutive runs passed (uat/evidence/T-17-one-level/u01-n).
+
+## 2026-11-21 — T-12 merged (D-318 as amended)
+- TR-053, TR-006, TR-056: Wok Kaki bots fill the team to the leader's chosen size, cook orders in parallel, pick up loose ingredients, never take food from a person, yield in doorways, and step aside for a phone that joins; they count as players for order rate and stars.
+- CTRL-006: the cook picker stops reading taps once everyone is Ready, as the conformance check requires (D-333).
+
+## 2026-11-20 — T-20 merged (D-318 as amended)
+- TR-051, PERF-024: the Wok Kaki TV draws level 1's baked Blender background under the cooks; station, crate and counter names sit on plaques over it; only reachable level backgrounds are decoded (89.1 MB full, 39.9 MB half on level 1).
+- PLAT-034: the kitchen's content box reaches the baked wall tops and keeps the first order-card slot clear, so the room code takes its compact top-right place during play (D-332).
+
+## 2026-11-20 — A-12, C-13b, C-31, C-33, R-21 merged together (D-318 as amended)
+- PLAT-036, RZ-035, PP-034, TR-063 (music): original music loops on the TV, preloaded before Start, silent rather than late if a track stalls.
+- DATA-002, PERF-002, PLAT-006, CTRL-009: the TV Settings screen (detail, music and effects), opened from the leader's phone, the S key or the "S: settings" hint (D-322).
+- PLAT-031, PLAT-033: each game screen reports where its content is, so the room code keeps clear of it (C-33).
+- PLAT-020, CTRL-002, CTRL-008: picker header spacing and the start-game UAT for all three games (C-31).
+- RZ-016, PLAT-022: the Rabakz team place screen shows the team score and the player's own points (R-21).
+- Randy asked to merge everything and run one full check on main.
+
+## 2026-11-20 — T-17: Wok Kaki level 1, end to end
+- TR-051, TR-056: catalogue level 1 is the real round for 1 to 8 cooks; mid-round joiners watch until the next round and Play again seats them.
+- TR-040 (part): level 1 introduces chicken rice only; its drinks station and cup rack are plain counters and a third chop board replaces the kopi crate (D-323).
+- PERF-001, PERF-010, PERF-024: an eight-phone console perf scenario and texture-memory report; runs are in the D-318 batch.
+- The TV still draws the placeholder kitchen rather than the baked background (D-323).
+
+## 2026-11-20 — R-13: Rabakz picture questions
+- RZ-002, RZ-024, RZ-025: 74 real, credited, freely licensed photographs (38 easy, 26 medium, 10 hard); the TV shows the picture beside the question and the credit only from the reveal on, in full on /credits (D-320).
+- RZ-015: a match includes at least two picture questions when two fresh ones remain, never question 1 and never side by side, at seeded slots; recently seen pictures are not forced back in (D-320).
+- Randy's Singapore spot-check (RZ-021) is still open.
+- Merged without its own UAT (D-318): `uat/slices/R-13-picture-questions.mjs` goes in the batch.
+
+## 2026-11-20 — T-19: first Ready on the cook picker
+- CTRL-006: the leader's first Ready tap was dropped because the phone showed game controls while the host was still preparing; controls now appear only once the room is playing, so every press lands first time. T-09's picture gate is kept.
+- Merged without its own UAT (D-318): the T-10 press counts in the batch must show every phone's first Ready landing.
+
+## 2026-11-20 — T-10b: Wok Kaki tutorial polish
+- TR-055: the target ring hugs its stations with the corner radius and an 8 px outset, reads on counter tiles (light core, ink edge), and pulses at most 4 px; one outline surrounds the three chop boards and clears their labels; tutorial labels sit 13 px in; every step row lines up; the leader hint is 34 px (D-311).
+- The card tokens have their own file, so the cards job no longer depends on all the themes.
+- T-10's UAT now runs the round on the paused clock (well under a minute instead of 3:30) and walks the cooks apart in the second room.
+- Merged without its own UAT (D-318): the T-10 script goes in the batch.
+
+## 2026-11-20 — R-15: teams during Rabakz play
+- PLAT-025: a game may give each phone a header badge (text and a colour token); the phone shell draws it beside the nickname without knowing the game. Rabakz shows "Red team" or "Blue team" in every team phase, and the late joiner's interim line is gone (RZ-014; D-283).
+- RZ-012: on the TV each team keeps its half of the footer, split 1.618 : 1 when the teams are unequal, led by its chip and total; rows carry a colour bar, the seat, the name, the status and the player's points. The award reads "+100 to Red team", +150 or +300 on a streak; scoreboard and podium team panels use the same chip.
+- RZ-030, RZ-031: names and totals at 34 px on one line; long names end in "…", never below six characters; the question keeps its free-for-all height; the reveal outcome is one line, or "N got it" when the names do not fit.
+- Merged without its own UAT (D-318): `uat/slices/R-15-team-chips.mjs`, R-08 teams and the Rabakz perf run go in the batch.
+
+## 2026-11-20 — C-29d: room code during play and the waiting panel
+- PLAT-034: the room code stays on the TV during play as a small chip in a corner the game's content leaves free. It moves with a crossfade, falls back to a compact chip top-right when no corner is free, and hides while the waiting panel shows the code large. It redraws only when the game or screen changes, not every frame.
+- PLAT-035: the waiting panel sits over a 0.3 scrim with its own tokens, so the paused game shows through (D-321); only the countdown numeral changes.
+- Merged without its own UAT (D-318): `uat/slices/C-29d-production-chip.mjs` and the console perf run go in the batch.
+
+## 2026-11-20 — C-30: phone Results fit and page height
+- PLAT-022, CTRL-005: the leader's Results shows Teams, Play again and Back to game picker in full at 667 × 375, 844 × 390 and 932 × 430, every target 55 px or more; tighter spacing applies to the leader only.
+- Every phone page measures its height again on rotation, rejoin and when a new page mounts, so it no longer stays at the old landscape height (seen in 2 of 6 rotations on main).
+- A regression test fails on the old code and passes on the fix (`uat/evidence/C-30-phone-results-fit/round6-proof/`); R-19 UAT `c30-round3` at 844 × 390.
+
+## 2026-11-20 — F-11: shared UAT helpers
+- NFR-TEST, D-313: `tools/uat` helpers for waiting with the paused clock, pressing until a control shows pressed, readying every phone, opening a genuinely new room, and settling animations; REPORT.md counts every press and flags retries, click timeouts and steps that needed no press; room creation keeps console, request and WebSocket diagnostics; nested steps keep the outer step's state and expected errors.
+- T-10, R-19 and K-10 use them. K-10 now leaves the phone's game fullscreen before resizing (fullscreen since K-12 broke it).
+- Evidence: T-10 f11-round16 (9/9), R-19 f11-round5 (21/21), K-10 f11-round3. The press counts show T-19 (phone 1's first Ready dropped).
+- Known limits are in the slice note.
+
+## 2026-11-20 — C-32: game display names
+- PLAT-001, D-316: players see Wok Kaki (was Tabao Rush) and Ali Bomb (was Peek Poker) on the picker, phones, start screens, results, landing, canvas labels, dev pages and the specimen. Ids, folders, package names, CSS prefixes, design-gate boards and historical records keep the old names.
+- Picker evidence: `uat/evidence/C-09-game-picker/c32-round2`. Not yet: start-screen, results and landing stills, which come with C-31's UAT runs; C-09's header alignment check fails on main and moves to C-31.
+
+## 2026-11-20 — R-19: Rabakz phone polish
+- RZ-031: the phone's status title pulses once only on success ("Right"); "Wrong", "Locked out" and neutral titles stay still; reduced motion drops the pulse and keeps the state (D-235). A game opts a title into the kit's pulse from its own stylesheet; the kit matches no text.
+- Titles in one status strip share the smallest size any of them needs at that width.
+- RZ-032: the leader's scoreboard Continue is words only, with no shape (D-222).
+- RZ-016, PLAT-022: Place is labelled above Score on the scoreboard and on Results. Free-for-all ties read "=2nd". In teams the place is the team's ("=1st" when level), with the team name on its own line; a player without a team sees "No team" (D-221, D-312).
+- The locked-out phone labels the chosen answer ("Your answer: 4").
+- Controller start-up 174.4 ms against 2,000.
+- A late joiner in teams sees their team named once on the scoreboard and Results.
+- Not yet: the reveal's answer label; the platform Results cross and clipped third button; real phones.
+
+## 2026-11-20 — T-10: Tabao Rush first-run tutorial
+- TR-055: the first Tabao Rush match in a room opens with a playable tutorial (move, pick up, chop, serve) in a practice kitchen with three chop boards and no orders, timer, score or burning; each lesson waits for every connected cook; only the leader can skip, from the phone or with K or pad Back on the TV seat; the real round then starts fresh, and players who joined during the tutorial play in it (D-311).
+- TV: board B step rail beside the kitchen (1187 : 733); the backdrop stays still while the kitchen slides; a ring moves to each target on an arc and pulses once; the current step is in dark ink with a highlight bar; reduced motion changes at once.
+- Phones: "Step n of 4" in the header, the button to use outlined, Skip tutorial for the leader.
+- Platform: games can be told it is the room's first match of that game (`firstInRoom`), outline any control (`highlighted`, shared highlight colour), and put a heading and a single action in the phone header. A pad's Back now leaves the TV seat only in the lobby.
+- Perf (development build, Chromium): through the tutorial-to-round hand-off, p95 18.0 ms, max 18.8 ms; PERF-040 passes.
+- Not yet: real phones and a real TV; a timed eight-cook tutorial.
+
+## 2026-11-20 — P-13: Steady difficulty in Peek Poker
+- PP-033: the leader chooses Difficulty, Rising (default) or Steady, beside Rounds on the phone; the TV setup card mirrors it (D-299, D-308).
+- PP-011: Steady gives every round 20 s to memorise and no twist; Rising is unchanged.
+- PP-012: solo bests are kept per difficulty (`{ bests: { rising, steady } }`); an existing `{ best }` counts as Rising; the TV reads "Steady best N" and "New steady best · N" in Steady.
+- Perf on the merged tree, 8 phones (Chromium, development build): PERF-010 input p95 32.2 ms, PERF-012 160 of 160; PERF-040 Peek Poker p95 0.000208 ms.
+- Not yet: real phones and a real TV.
+
+## 2026-11-20 — K-12: phone controller fills the screen
+- CTRL-004: on Android Chrome the first touch in landscape in a room enters fullscreen with the browser bar hidden, asked for when the last finger lifts (browsers only count a touch as a gesture on release, and this keeps a held stick); a player's own exit holds until they turn the phone; turning to portrait leaves fullscreen; refusals are ignored (D-297, D-307).
+- The phone page adds a web app manifest (full screen, landscape, starts at `/play`, colours from the console background token) and the `apple-mobile-web-app-capable` and `mobile-web-app-capable` tags; the TV and landing pages carry none.
+- Controller page transfer 162,006 bytes gzip against 300,000; start-up median 175.5 ms against 2,000 (merged tree).
+- Not yet: real Android phones and iPhones, and home-screen installs (S-05).
+
+## 2026-11-20 — C-29: rejoin your seat, and pause for a missing player
+- PLAT-034: joining again from the same browser returns to the same seat, name and score (stale tabs are closed). Another browser chooses from "Are you one of these players?" (disconnected seats only) or "I'm new"; a claim keeps the seat's score and private view, gets a fresh token, and the TV shows "⟨name⟩ is back on a new phone" for 5 s. The original browser can always take the seat back, which cancels the claimer's token.
+- PLAT-007: a running match holds a disconnected seat until results; the lobby keeps two minutes.
+- PLAT-035: more than 3 s after a phone drops in live play the game pauses; the TV shows "Waiting for ⟨name⟩ to rejoin" with the room code and join address; the leader carries on from the phone or TV keyboard; when everyone is back a 3-2-1 resumes (no animation under reduced motion); a new drop cancels it; a chosen pause is never resumed by it; lobby, scoreboards and final screens do not pause. Phones list Away and Here.
+- PLAT-011: removing a seat taken by name blocks the owner, the claimer and any earlier claimers; a name claim needs a browser id; phones cannot remove the TV seat.
+- Not yet: the room code during play and the panel layout (Randy's choice); a console perf run; real phones.
+
+## 2026-11-20 — P-12: shared cards covered while memorising
+- PP-004: the three shared cards are face down on the TV during memorise and turn face up as the grid turns face down, on the same flip frames, timing and mask; they stay up for the rest of the round; reduced motion shows them at once (D-296, D-309).
+- PP-020: during memorise the public view carries only their count and a face-down flag; their faces are declared secrets until the grid hides.
+- Phones: a private-view change no longer ends a running screen crossfade; an outgoing screen leaves when its fade ends, or after the fade time plus one frame if the fade stalls; one outgoing copy only.
+- Perf at 8 phones (development build): frame p95 18.2 ms, unchanged from P-09; PERF-010 pass; PERF-012 160 of 160.
+- Not yet: real phones and a real TV; PERF-001 on a 60 Hz display.
+
+## 2026-11-20 — T-08: Tabao Rush phone controller
+- TR-020: the play controller has a stick and four face buttons (Pick up, Act, Dash, Throw); movement responds on the next step with no smoothing, and the knob follows the thumb directly; Dash moves one tile with a one-second cooldown (provisional).
+- The face buttons and the stick stay 13 px inside the play area at every landscape size tested. On short play areas the gaps between buttons shrink first (34 → 21 → 13 px), then the edge space (13 → 8 → 5 px); buttons never go below 110 px from 844 px wide or 89 px below (D-306).
+- The phone measures its own play area on mount and after every resize or rotation, so it never sizes from an old measurement.
+- The conformance kit and the phone now use the same placement, so a layout passes conformance only where the phone can draw it.
+- Not yet: real phones; the wok shake (T-08b).
+
+## 2026-11-20 — P-09: Peek Poker match perf run
+- PERF-001: the console perf scenario plays a full five-round match at eight phones as the marked window (D-305); production Chrome 223 s, p95 18.3 ms, max 33.3 ms; not assessed (display rate unknown) and over budget at p95.
+- PERF-010: development-only receipt and apply hooks; 160 timed presses, p95 17.5 ms on direct local links.
+- PERF-012: trusted touch, pressed visual at the next frame for 160 of 160 presses.
+- PP-031: eight-player lock reset and stale-action rules test.
+- Not yet: PERF-001 on a 60 Hz display; real phones.
+
+## 2026-11-20 — C-28: final-screen hint fades in with the final screen
+- PLAT-022: the shell's hand-off line on Peek Poker and Rabakz final screens fades 0 → 1 once, on the screen crossfade's entrance (`slow`, 377 ms), instead of appearing at full strength over the outgoing screen; reduced motion shows it at once; copy changes do not restart it; it leaves with the outgoing screen as before (D-304).
+- Tests: the Peek Poker results check allows exactly that one entrance and still fails on any other animation.
+- Not yet: a real TV.
+
+## 2026-11-20 — C-23: removing a player from the lobby
+
+- PLAT-011: the TV lobby (pointer or keyboard) and the leader's phone remove a player after a confirmation in the same card or column; the host can remove the leader, and leadership passes on through the leave path; a running game's leave hook runs once.
+- The removed phone gets `refused: removed`, stops retrying and shows "You were removed from this game" with Join another room; its browser id (localStorage `kaki.device`, per-tab fallback) and seat token stay in the room's private block list (last 64), which survives a host reload. Neither ever reaches a public view or another phone.
+- Contract: `browserId` on hello and resume, `removed` as a refusal reason, a leader-only `room-players` view outside the private-view revision space, and the `remove-player` action (D-302).
+- PLAT-024: the TV keyboard reaches Remove and its confirmation.
+- TV seat cards fit a three-line nickname with the Leader mark; occupied-card status, Remove and confirmation text are 21 px (OQ-054, waiting for Randy); empty seats and the TV seat keep 34 px.
+- Not yet: real phones and a real TV; private-window rejoin stays possible (accepted).
+
+## 2026-11-19 — C-21: late joiner's team in Rabakz
+
+- RZ-014: a phone joining a running team match is seated on the smaller team (equal: the team behind on points; still equal: Red) and plays from the next question with 0; its points count for its team (D-234, D-285).
+- PLAT-008: a game may name a newcomer's team (optional `GameModule.joinTeam`); the session asks one newcomer at a time and retries a request that has not landed; the host records the team on the room seat and `join` follows with the team set. Admission is read from the loaded game after Start. Team games without it keep the "Waiting for the lobby" hold. The conformance kit places newcomers through `joinTeam` when a game has it.
+- PLAT-025: the late joiner's phone shows "You're on Red team" or "You're on Blue team" in play, reveal and results (in progress; R-15 shows teams during play for everyone).
+- R-08: the teams joiner is now admitted and asserted (named team, next-question entry, final-round card).
+- Not yet: team marks on the TV and other phones (R-15).
+
+## 2026-11-19 — T-09: Tabao Rush cook picker
+
+- TR-064: eight cooks; seat default; unique picks; Ready toggles until everyone connected is ready; disconnected players keep their pick and count as ready; joiners take the lowest free cook.
+- CTRL-003, PLAT-031: phone picture cells with apron mask tint, seat badges and ready ticks; selection crossfade only on picture grids and single options (D-287).
+- CTRL-009: the TV seat readies with Space, Enter or pad A, once per press; a button held when the seat is bound does not count; a quick key tap is kept until the next input sample. (The branch commits say TR-009 in error.)
+- Portraits 53,018 / 60,000 B; each Tabao Rush round grows by the portraits only (+53,018 B sent, +3,016,704 B decoded). Stale portrait files are now cleaned from the pack.
+- Not yet: versus colours in play, a still that shows the badge fade, perf on the merged tree.
+
+## 2026-11-19 — R-20: Rabakz team podium and tied places
+
+- RZ-012: the final podium places teams by their totals; each team column shows its mark, name and total above its players by score, with no individual places; late unteamed players are listed as "No team".
+- RZ-016: tied teams share one "Tied for first" step; tied free-for-all players share their step ("=1", "=2", "=3") and are not repeated below; "Tied for first" when everyone ties (D-221, D-233).
+- RZ-032: one step per place holding all its players in 55 px rows at 34 px; the body stays centred above the shared hand-off band; every results title, scoreboards included, reserves 13 px for the display face; the final header is an h1. C-18's and R-08's UAT follow the new podium (D-295).
+- Perf: rabakz-screen 8-phone diagnostic, 3,305 frames, median 16.7, p95 16.8, max 33.3 ms, none over 50 ms.
+- Not yet: phone placings (R-19); real TV and 3 m reading.
+
+## 2026-11-19 — C-24: sound on a TV nobody has touched
+- RZ-033, TR-063: the landing's Host a game is a real link that, on a plain primary click, starts the shared TV sound engine within the click and moves to the lobby in the same document; modified and middle clicks keep the browser's behaviour; Enter and Space as before (D-255). One click and key callback is removed while sound runs and re-armed if the context is suspended or interrupted.
+- While sound is blocked the lobby hint reads "Click or press a key on this screen to turn on sound" and the pause rows read "Sound is off" in the body font, with `aria-valuetext`; numbers stay mono. Rows keep one height and width across unlock, so nothing moves; the running panel is about 72 px taller than R-07's at 1080p (D-229, D-294).
+- PLAT-009: the host flushes its last checkpoint on disposal and never rewrites a record cleared after that.
+- Not yet: a real TV's autoplay policy, a remote's OK key and sleep and resume (X-09).
+
+## 2026-11-19 — A-02d: Tabao Rush cook walk gait
+- TR-060: walk and carry-walk re-rendered with a once-per-stride torso circuit ±0.05 tiles sideways and fore-and-aft, spine ±0.04 rad pitch and yaw, and 0.03-tile bob; walk arm swing ±0.06 rad; carried hands ride the torso; feet unchanged. Other cook jobs unchanged and not restamped.
+- Walk gate in cook_strips.py --check-motion: each foot ≥ 15 px, each hand ≥ 8 px, head sideways ≥ 8 px, opposite-phase change ≥ 1.5 × idle; all 16 facings pass.
+- Cook sheets 1,805,164 B (+62,440) and 50,818,800 B decoded (+1,838,304); Tabao Rush round 2,491,936 (packed on the merged tree) of 8,000,000 B and 57,289,584 of 256,000,000 B decoded.
+- Level rounds after this merge: 2,590,586 and 2,633,108 B of 8,000,000; 65,583,984 B of 256,000,000 decoded.
+
+## 2026-11-19 — A-06: Tabao Rush level backgrounds, first two venues (in progress)
+
+- TR-050: the level catalogue is exported to JSON and baked in Blender (floor, walls, counters, A-05 static station bodies) for the kopitiam first shift and the zi char test kitchen, in three looks: Terrazzo (jade trim #5E9C84), Tile (wood trim #C7A16A) and Golden (counter front cream : jade 1.618 : 1). Carried and consumable items are never baked; their counter has an inset steel top. Crates stand without a surround. The floor speckle is gated at 3–9 greyscale standard deviation, checked on the committed renders (D-292). Packed as exact-size q90 WebP in per-level rounds that carry every Tabao Rush set; levelBackgrounds[id].bakedBodies names the stations the host must not draw again.
+- TR-057: fixed 120 px/tile, 60° camera; the kitchen fits inside the 55 px margins and clear of the HUD; anchors and collision exported and checked against the loader.
+- Budgets: level rounds 2.53 / 2.57 MB of 8 MB, 63.7 MB of 256 MB decoded. Terrazzo ships until Randy chooses.
+- Commits 80993a7a (TR-001), e6799b68 and 2cd983f6 (TR-006) name the wrong requirement; all three are TR-050 work. 463a4836 names TR-052, which is A-06b.
+- Not yet: drawn on the TV (T-17); 3 m check; baked plates (OQ-055); the remaining levels and arenas (A-06b).
+
+## 2026-11-19 — T-07b: Tabao Rush TV renderer follow-ups (in progress)
+
+- TR-061: seat markers draw nearer-cook-on-top with a 3 px ink edge and the numeral centred on its measured glyph; at minimum cook separation discs overlap by at most 8.3 px, and a diagonal neighbour covers the far numeral by at most 1.92 px (D-291).
+- TR-001: placeholder recipe steps measured on a real canvas with the TV font (≤ 2 lines, ≤ 123 px).
+- PERF-001: the hot-path scan follows every function reachable from update/render and rejects per-tick allocations and string building; guarded redraws are listed. Diagnostic run: median 13.3 ms, max 14.4 ms.
+- Not yet: production PERF-001 run; TV check at 3 m.
+
+## 2026-11-19 — R-16: Rabakz final-round card
+
+- RZ-009: a 4 s "Final round" card on the TV before the double-points block (last 1 of 10, 3 of 30, 5 of 50), with "Final round" at 144 px, the count line at 55 px and a mono ×2 on a 1.618 : 1 panel; paired crossfade in and out at slow, none with reduced motion; the question clock starts after the card. A 34 px "Double points" chip on each final question, kept through its reveal. Phones show "Final round · Double points" during the card (D-217, D-290).
+- RZ-030: every Rabakz screen change isolates each screen layer, so the incoming screen always draws above the outgoing one; the results header is an h1 with unchanged type.
+- R-08's "KNOWN GAP RZ-009" step is now a hard assertion, with card, chip, phone and podium stills; podium stills wait for the count-up. The UAT runner resolves a missing extensionless workspace import to its .ts source.
+- Perf: rabakz-screen 8-phone diagnostic, median 16.7, p95 16.7, max 33.4 ms.
+- Not yet: 30- and 50-question cards on the console; real phones and TV; 3 m reading.
+
+## 2026-11-19 — C-25: detail benchmark in Start preparation
+
+- PERF-002: optional host benchmark scene in the game presentation contract (ARCHITECTURE §3); about 1 s off-screen behind "Starting…", judged by D-111/D-113, remembered per game on the TV by browser, screen size and pixel ratio (D-289); slow TVs that time out get Lower; invalid samples are never cached; games without a scene stay Full on Auto.
+- PERF-023: on Lower, half atlases are decoded before Ready.
+- Not yet: Tabao Rush's scene (T-17); TV run; detail setting UI (C-13 part 2).
+
+## 2026-11-19 — T-18: Tabao Rush served dishes on the TV (in progress)
+
+- TR-040, TR-041: completed dishes draw from their recipe container and `composition` layers; kaya toast and kopi/teh use `servedComposition` with the actual drink; partial and dirty containers draw only present contents with `contentCompositions` and `portionScales`; layers sort by `order`, explicit anchors win, all anchors full-resolution at both details (D-286).
+- Draw records are pooled with a cap derived from the manifest (9 per item; overflow counted); only live items update. Quiet 8-cook run: median 16.7 ms, max 17.7 ms.
+- Not yet: a legible held dish, the 3 m TV check.
+
+## 2026-11-19 — A-11: Tabao Rush recipe step icons (in progress)
+
+- TR-001: eleven one-colour 34 px step glyphs (chop, wok, pot, grill, rice, drinks, mix, spread, plate, bowl, cup) in print red-brown #8E2A18 from `tools/blender/step_icons.py`, packed full and half with the Tabao Rush round; pairwise silhouette gate at both details, aligned for shifted duplicates, and a colour gate on every inked pixel (D-220, D-284).
+- Icon page 2,538 B / 43,248 B decoded (half 1,608 B / 10,812 B); Tabao Rush round 2,429,492 of 8,000,000 B and 55,451,280 of 256,000,000 B decoded.
+- Not yet: icons drawn on the TV (T-07/T-18 replace the step words); TV check at 3 m.
+
+## 2026-11-19 — C-27: TV seat watches private games; a phone leads
+
+- CTRL-009, PLAT-021: games declare `localSeat` (Tabao Rush plays; Peek Poker and Rabakz watch). A watching TV seat is marked "Watching" and never enters the game, private views, scores or results. Alone, it sees "Waiting for a phone" and "⟨game⟩ needs a phone. Go back and scan the code in the lobby to join."; the tile and Select use the same participation count.
+- PLAT-006, PLAT-024: connected phones lead in seating order; the TV seat leads only while no phone is connected (after the leader grace), and TV keys work under a phone leader. Snapshots use the same rule. Load-failure messages survive room changes; Rabakz teams survive a failed load with the TV seat present (D-282).
+
+## 2026-11-19 — A-05: Tabao Rush station art (in progress)
+
+- TR-030, TR-031, TR-010: 12 station kinds and a crate scripted in Blender; state cues on ink-edged cream plaques (42 px at 120 px per tile); an eight-cell unlit gold bar on an ink track, empty cells marked in ink; a four-frame burnt-food smoke loop at 8 fps, reduced motion smoke-2; anchors and painter order (body, food, fire, effect, progress, cue) in the manifest; only the states the rules reach (D-278, D-279).
+- Station page 206,300 B / 1,166,880 B decoded (half 56,578 B); Tabao Rush round 2,426,954 of 8,000,000 B and 55,408,032 of 256,000,000 B decoded.
+- Not yet: the packed sprite drawn on the TV (replaces T-07's placeholder); TV check at 3 m.
+
+## 2026-11-19 — F-10: PERF-040 assessment and reference-browser options (in progress)
+
+- PERF-040: bare `pnpm perf` times each game's eight-player step over at least 10,000 samples on
+  successive seeds from 808 and blocks on a fail, too few samples, a module that cannot seat eight
+  or detected contention (D-277). The first runs here were under contention, so PERF-040 evidence
+  so far is not assessed; a quiet run is owed.
+- PERF-001: `--build production --host-browser chrome` runs branded Chrome; PERF-001 is assessed
+  only with every display reported at 59.94–60.06 Hz, unchanged at round end. A Chromium pass is
+  labelled slice-gate only.
+
+## 2026-11-19 — T-07: Tabao Rush TV renderer (in progress)
+
+- TR-001, TR-004, TR-030, TR-031, TR-061, TR-062, PERF-001: station cues (five shapes and eight
+  cells, no text; north cues above the counter in the screen margin), ink-edged seat markers
+  above their cooks, order cards and HUD, rejection notes and the done pulse (D-271 to D-276).
+  Twelve review rounds. Production performance still to be assessed.
+
+## 2026-11-19 — X-10: Credits question download
+
+- RZ-021, DATA-004: Credits offers "Download our questions (CC BY‑SA 4.0)", which saves
+  `kaki-arcade-rabakz-questions.json` from the same-origin `/rabakz/questions.json`. The build
+  writes it from the shipped bank: only the 2,342 adapted Open Trivia Database (`otdb-`)
+  questions and their CC BY-SA 4.0 notice. Kaki Arcade-written questions are not included
+  (D-232, D-268). It loads only on click; the game still reads its bank from the lazy chunk.
+- PERF-022: 632,913 B raw added to the deployment; the deploy-shell figure goes from
+  532,530 B to 684,398 B gzip of 1,500,000 (+151,868 B, not exempted).
+- UAT: Credits at 1920, 1280 and 390; the file downloaded by keyboard Enter at 1920 and by
+  tap at 390, 2,342 `otdb-` questions each.
+
+## 2026-11-19 — K-11: phone that can't reach the big screen
+
+- REL-006: after 15 s on "Connecting to the host…", a never-seated phone shows "This phone
+  can't reach the big screen" with Wi-Fi advice and Try again; a seated phone keeps Host
+  disconnected and its hold (D-250, D-267). Two-size Chromium UAT with the real server.
+
+## 2026-11-19 — C-22: scores per game across a TV reload
+
+- PLAT-009: the host snapshot keeps completed-round scores per game id; a host reload restores
+  room, seats, teams, leader and last results and drops the running match; older one-number
+  snapshots load with their scores dropped (D-226, D-270). Eight-phone C-15 run passed.
+
+## 2026-11-19 — K-10: selected face-down card
+
+- PP-005: a picked face-down card on the phone keeps its white inset frame and shows a centred
+  34 px cream disc with a 21 px ink tick (CSS mask, tokens only), fading in from 0.95 over
+  `fast` and out over `fast-exit`; no fade with reduced motion; card size unchanged (D-218, D-269).
+- DOM test for size, centring, contrast (at least 5.1 : 1 on the red), motion and reduced
+  motion; two-phone UAT stills at 667 × 375 and 844 × 390 replace P-07's selected still.
+
+## 2026-11-19 — A-03: cook heads
+
+- TR-064 (art), TR-061 (head): seven new heads beside the cap (uncle, auntie, makcik, bun,
+  specs, turban, songkok) in eight facings, each a sprite and a colour mask on the shared head
+  socket; every pair differs in greyscale in every facing (review gate, lowest 0.230; cap tinted
+  in each seat colour, lowest 0.241). Only the cap tints; the apron carries the player or team
+  colour for everyone (D-263).
+- Bun enlarged, turban kopi brown, specs hair muted brown so bun and specs can be told apart
+  (D-264–D-266; options board of rounds 4, 5 and 6).
+- Pipeline: head jobs live in `assets/src/pipeline.cook-heads.json`, so body, cap and items
+  stamps stay unchanged. The production pack runs in the review script and pipeline packing,
+  not the unit suite. Heads atlas 202,586 B (4.13 MB decoded); Tabao Rush round 2.22 MB of 8 MB.
+- Not yet: the character picker on the phone (TR-064) and heads in game (T-07).
+
+## 2026-11-19 — R-17: No answer on the phone reveal
+
+- RZ-006, RZ-007: a phone's reveal says "Skipped" only for the leader whose Skip ended the
+  question; anyone else without an answer sees "No answer". Right and Wrong are unchanged, and
+  so are scores.
+- RZ-006: a solo wrong answer ends the question inside the step, so a Skip later in the same
+  step does nothing (as the repeat-tap rule requires); what players see is unchanged.
+- UAT at 1 phone (`uat/evidence/R-17-no-answer/round1/`); guests on a leader skip and the idle
+  opponent are covered by unit tests only.
+
+## 2026-11-19 — P-11: tied hands at the reveal
+
+- PP-008, PP-009: equal hands at the reveal are ordered by this round's points, then lock-in time;
+  random fills come after every full pick, and seat is used only as the final tiebreak (D-223,
+  D-261). No new public field; lock order stays in host-private state.
+- Unit tests for the speed winner above a lower seat, +1 ties by lock order, random fill last and
+  the seat fallback; the P-07 UAT pin checks the full order against its own oracle.
+- UAT: P-07 at 3 and 8 phones (`uat/evidence/P-07-full-match/p11-p3/`, `p11-p8/`); R1 at 8 phones
+  shows a three-way straight tie in order.
+
+## 2026-11-19 — R-18: the TV shows the streak
+
+- RZ-008: the TV reveal's outcome line names a single winner's streak from 2 ("· Streak 2") and
+  the bonus from 3 ("· Streak 3 · +50 bonus", "+100 bonus" in the doubled final round); measured
+  fallback drops the bonus, then the streak, never the name (D-260). Evidence `uat/evidence/R-18-tv-streak/round1/`.
+- Not shown on the TV: streaks of several simultaneous winners, and on nobody-won reveals; phones
+  keep every player's streak.
+
+## 2026-11-19 — C-20: conformance and pipeline test limits
+
+- PLAT-030–033: the conformance kit walks each step's state once for its size and sharing checks,
+  caches phone placement after full validation, and builds borrowed-object paths only when one is
+  found; every check and scenario is kept. Fixture-game conformance tests run about twice as fast;
+  the attack test that hit the 5 s default now takes about 1.3–1.7 s.
+- Each of the 62 conformance tests carries its own limit: max(15 s, 4 × its slowest measured run
+  taken alone, load under 8). Whole-match game tests keep their run time; their limits are now
+  131–552 s (were 120–240 s). Not a performance budget; PERFORMANCE.md is unchanged (D-259).
+- PERF-023/024: the asset-pipeline Python suite gets 156 s (4 × 39 s at load 10.9), its test 13 s
+  more, and a killed child reports its status, signal and timeout instead of "expected null to be 0".
+
+## 2026-11-19 — C-18: final-screen hand-off band
+
+- PLAT-022, PLAT-024: the shell's final hint scales with the 1920 × 1080 board (same `--screen-scale`, centred layer) and sits in a shared 55 + 34 px band (`FINAL_HINT_BAND`, `--ka-final-hint-band`); phone and keyboard wording unchanged.
+- PP-032: Peek Poker's final ranking uses the shared band instead of its own 89 + 55 reserve (D-209, D-258).
+- RZ-032: Rabakz drops its duplicate "Leader can continue" on the final screen and fits podium and every row above the band at 34 px with no scaling; tied-team finals close the podium's member and player gaps to make room (R-08 carried bug).
+- UAT: 8 phones at 1280, 1920 and 3840 for Peek Poker, Rabakz free-for-all and tied teams; untied teams, solo and four players at 1920; both hint variants (`uat/evidence/C-18-final-hint/round4/`).
+
+## 2026-11-18 — P-10: final scores line
+
+- PP-032: the scoreboard after the last round says "Final scores in 5 seconds"; earlier ones
+  keep "Next round in 5 seconds". Phones still show "Scores on the TV" (D-256).
+- UAT at 1 phone, rounds 4 and 5 of 5 (`uat/evidence/P-10-final-scoreboard/round1-p1/`).
+
+## 2026-11-18 — X-01: landing keyboard and remote reach
+
+- REL-002: arrow keys and a TV remote reach all four landing links in reading order (Host a game,
+  Put this on your TV, Privacy, Credits); Up and Left go back; the ends stop; Enter and Space open
+  the focused link; with nothing focused an arrow returns to Host a game and Space opens it;
+  Alt, Ctrl and Cmd arrows go to the browser; holding Space does not repeat; Tab is unchanged; text
+  fields keep their keys (D-255).
+- Host a game is focused when the landing opens on the TV layout only; phones show no ring at load.
+  Host a game stays the single primary action and Put this on your TV a secondary link.
+- UAT at 1920, 1280 and 390 wide (`uat/evidence/X-01-landing/round2/`).
+- Not yet: a real TV remote and readability from 3 m (X-09).
+
+## 2026-11-18 — R-08: Rabakz full-match UAT
+
+- RZ-001–RZ-016, RZ-032, RZ-034, PLAT-033: solo, 8-phone free-for-all and 8-phone teams in the
+  real console, with a late joiner and a mid-question reload, against an independent score oracle.
+- Known gaps recorded as named UAT steps: PLAT-025 (teams not shown during play, R-15) and RZ-009
+  (no final-round announcement, R-16). Found: the TV does not show the streak (RZ-008, R-18). D-254.
+
+## 2026-11-18 — P-07: Peek Poker full-match UAT
+
+- PP-001–PP-011, PP-031, PLAT-033: full five-round console match at 3 and 8 phones, with an
+  independent scoring oracle and stills of every phase (`uat/evidence/P-07-full-match/round3-p3/`,
+  `round3-p8/`).
+- PP-020, PP-021: allow-list secrecy checks on every public view, every decoded phone message and
+  every pick-phase DOM frame; nothing leaked.
+- PP-008: seven and eight seat markers on one card stay readable (D-241).
+- Found: the final-round scoreboard says "Next round in 5 seconds" (PP-032, back to in progress
+  until P-10); tied-hand order decided as D-223 (P-11).
+
+## 2026-11-18 — Delegated decisions
+
+- D-214 to D-253, decided by Claude under Randy's delegation of 2026-11-18 ("make the decisions
+  for all outstanding questions"); Randy may overrule any of them. OQ-006, OQ-029, OQ-031,
+  OQ-034 to OQ-037, OQ-039 to OQ-050 and the new OQ-052 are closed; OQ-001, OQ-028, OQ-030,
+  OQ-032, OQ-038 and OQ-051 are decided up to their gated step; the five working assumptions
+  are confirmed (D-244).
+- PRD: PLAT-006 (a keyboard or pad seat leads only while no phone is seated, D-231), PLAT-009
+  (a host reload loses the running match; scores kept per game, D-226), new PLAT-011 (host kick
+  that blocks rejoining, D-247).
+- PERFORMANCE: PERF-023 covers one round of any game (D-242); new PERF-040 simulation step
+  budget, 1.67 ms p95 and 3.34 ms p99 at 8 players, blocking in `pnpm perf` (D-227); the detail
+  benchmark runs during Start preparation (D-228); assessed PERF-001 runs use branded Chrome,
+  a production build and a 60 Hz mode (D-227, D-249). No budget is loosened.
+- DESIGN: §4.3 Tabao Rush HUD (step icons, tip in a score pop; D-219, D-220); §4.4 Rabakz phone
+  departures (D-235) and D-122's narrow-phone floor (D-239); §6 34 px floor covers results and
+  final screens (D-224).
+- Game specs: Rabakz RZ-005 (D-238), RZ-016 (D-221), §3 setup (D-240) and Continue (D-222) rows;
+  Tabao Rush TR-058 sabo hatch (D-225). CLAUDE.md `pnpm perf` row (D-227); UAT.md TV check
+  (D-228).
+- Backlog: A-11, C-21 to C-25, C-27, F-10, K-10, K-11, P-11, R-15, R-16, R-18 (doing), R-19,
+  R-20, X-10. TRACEABILITY rows for PLAT-011 and PERF-040.
+
+## 2026-11-18 — C-19: label timing method
+
+- PERF-012, CTRL-003: the label-cost test takes the median of 7 fresh mounts per game against
+  the unchanged 4 ms at 4x CPU, and fails any sample over 12 ms; a single interrupted sample
+  no longer fails verify. Rabakz median 0.8–1.5 ms on a quiet machine.
+
+## 2026-11-18 — X-05: browser matrix, part 1
+
+- REL-004 (in progress): `pnpm uat -- <slice> --host-browser chromium|chrome|webkit --phone-browser
+  chromium|webkit`; one launch per engine, closed on success, failure and interruption; engines and
+  versions in run.json and REPORT. Phones keep their old emulation unless `--phone-browser` is given.
+- Two-phone matrix pass: Chromium 156 and Chrome 157 TVs with Pixel 7-emulated Chromium phones pass
+  (`uat/evidence/X-05-browser-matrix/r3-chromium-chromium/`, `r3-chrome-chromium/`). Playwright
+  WebKit 27.2 phones never seat (D-212).
+- REL-006 (in progress): the C-14 unsupported-browser slice passes under WebKit 27.2 as well as
+  Chromium (`uat/evidence/C-14-unsupported-browser/x05-webkit/`, `x05-chromium/`); C-14's `/` check
+  now waits for the landing page (A-09) and its `/host` check for the lobby, not the loading
+  placeholder. The harness excuses no cancelled request.
+- Open: OQ-051.
+
+## 2026-11-18 — A-07b: effect readability
+
+- TR-010, TR-062: sparks render unlit as a 7×9 px edge-red ring around a gold core (about
+  4.5 : 1 on cream, was 1.9), rising on an arc with transparent births and deaths; steam and
+  spray are edged so they show on the light counter.
+- TR-009: the thrown-item shadow is an analytic, grain-free ellipse in the palette brown at
+  peak alpha .5; the height rule is unchanged (D-207).
+- Every PNG text chunk is stripped, so re-renders are byte-identical; effect review sheets
+  gain half-detail (at play size) and greyscale columns, and the strip script keeps an
+  existing review.json.
+- Cost: effects atlas +1.3 KB transferred, +7 KB decoded.
+- Not yet: drawn in game (T-07); Cycles grain inside steam and spray lobes.
+
+## 2026-11-18 — R-02: Rabakz phone layouts
+
+- RZ-003, RZ-005: phone answer grid, private status strip and reveal views; leader Skip beside the
+  answers; phones disable only options the TV marks wrong.
+- CTRL-003: option and grid labels share one measured type step per group; one pass when a group is
+  installed and no re-measure when only selection changes; re-measure on font, size and theme
+  changes (D-205); text strip above a four-option grid (D-203); option text wraps after hyphens,
+  dashes and slashes, but not before a digit (D-204); bold only on coloured 21 px targets (D-206).
+- PERF-012/020: label pass 0–2.1 ms at 4x CPU; controller start-up 179 ms median against 2 s.
+- UAT at 2 phones, 667 and 844 wide, including the Paused veil (`uat/evidence/R-02-phone-layouts/uat-r21-p2/`).
+  Open: OQ-050.
+
+## 2026-11-18 — P-05: Peek Poker scores, podium and solo best
+
+- PP-032: a running scoreboard after every reveal and a final podium at match end, leader on the left and the ranked table on the right (1 : 1.618), shared places as "=N", rows entering 30 ms apart (none with reduced motion); fits 1920 × 1080 and 1280 × 720 with eight players beside the shell's final hint. Phones show their own place and score between rounds and on Results; the Results Teams toggle appears only when the game offers teams.
+- PP-012: one-player matches show "Best N" in play and on the scoreboard and, when beaten, "New best · N" with one pulse on the settled board once the save has succeeded (pure `savedView`, D-195); failed writes, ties, quits, joins and unreadable storage never claim a best.
+- DATA-002 (in progress): Peek Poker's best lives in the shell's host-device record store (`progress-v1`, version 1 `{ best }`).
+- UAT at 1 phone (`r9-p1`), 3 phones (`r8-p3`) and 8 phones (`r7-p8`), with row-entrance and pulse strips; diagnostic 8-phone perf through scoreboards and podium (`perf-r7/`).
+
+## 2026-11-18 — A-09: shell pictures
+
+- REL-002 (in progress): landing page with title, one line, one "Host a game" action, the three
+  games, a "Put this on your TV" link and a picture in the 1.618 : 1 side column; at 1000 px or
+  less one unscaled scrolling column with no picture, the Privacy and Credits footer in flow and
+  55 px targets.
+- PLAT-020: every game tile and start screen shows its own 1.618 : 1 picture; pictures decode during
+  the lobby and the picker waits for them; the landing and host pages load as their own chunks, so
+  phones never download the pictures.
+- PLAT-006/025: one start-screen layout for every game, "Who's in" 13 px below the picture at the
+  same height on all three; setup feedback sits in a band at the foot of the card, fades in and out
+  in place and crossfades when it changes, so the player strip no longer moves when Rabakz settings
+  load or a setting is refused; "Loading settings…" has no warning icon.
+- PLAT-004: on the TV a player tile shows the name on one line (cut short with "…") and
+  "Seat held" on its own line, so a tile is never more than two lines.
+- Four WebPs, 148,452 B (`tools/assets/shell_images.py`); host shell 526,005 B gzip of 1.5 MB (PERF-022);
+  controller 88,017 B gzip of 300 KB (PERF-020).
+- UAT: stills at 1920, 1280, 390 and 844×390, including the landscape footer and a held seat with a
+  12-character name, and eight frame strips including a refusal appearing and clearing
+  (`uat/evidence/A-09-shell-imagery/uat-r16/`, run with --max-mb 20). D-176, D-199, D-200.
+
+## 2026-11-18 — C-17: late join
+
+- PLAT-008, RZ-014, PP-013, TR-056: late join for games that allow it; held phones are let in when
+  the TV returns to the picker or results. `GameMeta.midGameJoin` (conformance-checked); the
+  reconnect host keeps a refused request and replays it once, at most one seat per phone (D-201);
+  the host keeps the running game's admission through pause and resume, and team matches hold new
+  phones (D-202; OQ-048); clearer waiting copy ("You join at the next question", "You join at the
+  next round"); Leave stays on screen in the held phone's action row.
+- UAT at 3 phones (`uat/evidence/C-17-late-join/r4-p3/`).
+
+## 2026-11-18 — R-06: Rabakz solo best and recently seen questions
+
+- RZ-013: solo score attack against a best kept on the TV per match length; "Category · Best N"
+  in the header during play at 34 px, "New best · N" only after a successful write, with one
+  pulse once the results screen has settled (none with reduced motion); ties, quits, joins and
+  unreadable records never claim a best.
+- RZ-015: the TV remembers up to 200 recently shown question ids and avoids them until the pool
+  runs out, then reuses the oldest first, ahead of difficulty quotas.
+- DATA-002 (in progress): game records are game-owned and pure (`save(state)`, `savedView`);
+  only the app shell opens the store, reading before every Start and writing outside the frame
+  callback, once per results screen or quit to the picker.
+- UAT: four seed-42 solo matches (first best, beaten, unbeaten, tied), a four-digit best, two
+  pulse strips and a multi-player match with no best (`uat/evidence/R-06-solo-best/round6/`);
+  diagnostic perf with the solo states (`perf-r5/`).
+- D-195, D-196, D-197, D-198; OQ-047.
+
+## 2026-11-18 — P-08: Peek Poker card atlas in the production build
+
+- PP-030, PP-031 (in progress), PERF-020, PERF-022: the production build publishes every atlas
+  the asset manifest names (both detail levels, Peek Poker and Tabao Rush) beside it, so Start
+  reaches memorise from a production build. A missing atlas fails the build and the budget check.
+- PERF-022 counts the shell only; round atlases (`.webp` files a pipeline manifest names), loaded
+  after Start, are reported and bounded per round by the asset pipeline (D-193). Shell 370 KB gzip
+  of 1.5 MB; controller 109 KB of 300 KB.
+- Fix (PP-005): the phone controller repaints its play surface when the room's theme changes, so
+  Peek Poker's felt replaces the console paint (production showed cream text on cream) (D-194).
+- Not yet: an assessed full-match performance run (P-09).
+
+## 2026-11-18 — A-07: station effects
+
+- TR-010 (art): fire as three pointed flame tongues in gold #E0A63A, orange #F07C2A and red #B5371F
+  with translucent edges, four frames at 8 fps, feet fixed, flicker on sine phases with no
+  overshoot; frame 0 shows all three tips. Rendered unlit so the light rig does not wash it out
+  (D-190). It is the only animated fire; A-05 keeps its static on-fire cue (D-191).
+  Extinguisher spray: one four-frame strip rotated at the nozzle for all eight directions.
+- TR-009 (art): one soft ground shadow for thrown ingredients, with a height scale and opacity
+  rule in its metadata.
+- TR-062 (art): steam, sparks, fire and spray loop with no seam and no bounce; frame 0 is the
+  reduced-motion still. The effect geometry tests now run in `pnpm verify`.
+- Pipeline: the items render stamp hashes only the items set and job, so new sets no longer make
+  it stale; effect renders use Cycles seed 0 and drop Blender's Date and RenderTime text.
+- One lossless effects atlas: 37.8 KB full, 13.8 KB half, 0.17 MB decoded; the Tabao Rush level
+  is 2.4 MB of 8 MB and 51 MB of 256 MB decoded.
+- Not yet: drawn in game (T-07); sparks on the light counter need more contrast (A-07b).
+
+## 2026-11-18 — X-03: Privacy and Credits pages
+
+- DATA-004, DATA-001, DATA-002, DATA-003, DATA-005: a Privacy page in plain words. Only the TV sends anonymous counts (four problems, server reach under-counted by design, one smoothness band per match), after results or when the page is hidden or closed, never in play; daily totals have no end date; room codes are hard to guess, limited and expire; no sign-up; saves stay on the TV; our server never sees nicknames.
+- RZ-021: a Credits page links the Open Trivia Database and CC BY‑SA 4.0 and offers our adapted questions under the same licence; it credits the Singapore pack, DM Sans and our own sound.
+- The landing page gains Privacy and Credits links: bottom-left on the TV, below the content as 55 px tap targets on phones. The pages load lazily, fit the 1920 × 1080 board in 1.618 : 1 columns (D-178) and scroll on phones. D-187, D-188, D-189.
+## 2026-11-18 — C-15: console end to end
+
+- feat(web): console end to end with a fixture game and eight phones: phone Menu and a shared Paused veil (Resume, Quit to picker, leader only) that moves focus in and back to Menu with no browser focus ring, Reconnecting veil with "Host disconnected", completed-round scores survive a host reload, a closed room keeps linked play and offers a new room, a 3 s ICE grace before a link counts as lost (PLAT-023, PLAT-009, PLAT-007, PLAT-030; D-183–D-186).
+## 2026-11-18 — P-06: Peek Poker table in the console
+
+- PP-030, PP-005 (big-screen clause), PP-031 and PLAT-033 (in progress): the console registers
+  Peek Poker's TV table and view key. Host screens may now be mounted renderers with a readiness
+  promise; Start waits on it before the first simulation frame, a failed preparation fails Start,
+  and leaving cancels it (ARCHITECTURE §4, D-181).
+- The card atlas and the four table fonts load, and the table warms up, behind "Starting…"; the
+  picker and table overlap in one crossfade, instant with reduced motion. Nothing is requested after
+  Start at 1, 2 and 8 phones; picks stay hidden on the TV until the reveal; the table fits 1280 × 720.
+- Headed one-round run at 8 phones: frame p95 17.4 ms, worst 17.7 ms during play (diagnostic, D-182).
+- Not yet: production atlas publishing (P-08), an assessed full-match performance run (P-09).
+
+## 2026-11-18 — X-04: anonymous error and performance counts
+
+- DATA-003: the TV counts session, load and signalling errors, signalling outages (one per drop,
+  not per retry) and a per-match frame-time p95 band (≤17, ≤34, ≤50, >50 ms; at least 600
+  frames). It sends once after results and once on hiding or leaving the page with a keepalive
+  fetch, never during play, with no cookies, referrer or identifiers. Phones send nothing.
+- The pairing server's POST /counts checks the origin, a 512-byte cap and the eight kinds, has
+  its own rotating-HMAC limit (8 at once, then one a minute, per IPv4, IPv6 /64 and /48), and
+  adds to one daily total per kind. Read-back works only locally.
+- DATA-001: still no personal data; addresses are hashed briefly for the limit and never stored.
+- UAT: a real ten-question Rabakz match is sent, a signalling outage is caused after results,
+  the TV page is left, and the worker's totals are read back (`uat/evidence/X-04-counts/round5`).
+  The harness gains `--signal-var NAME:value` and expects only the missing-favicon 404.
+- D-180.
+
+## 2026-11-18 — X-02: Put this on your TV
+
+- REL-003 done: a help page reached from the landing page. Laptop over HDMI is recommended (cable and input, Chrome,
+  Edge or Safari, full-screen keys, Game Mode, keep it plugged in and awake); the TV's own browser is a fallback that
+  may be slower or may not open the game; phones scan the QR code and, if one cannot join, use the same Wi-Fi as the
+  big screen and scan again.
+- Three columns at 1.618 : 1 : 1 with 34 px text on the TV board; no scroll at 1920 × 1080, 1280 × 720 or 960 × 540;
+  normal scrolling on phones. Only the host address is set in the mono face.
+- The page's code and styles load only when it opens; the shared first page grew by 257 B gzip; controller start-up
+  median 182 ms.
+- Not yet: a real TV browser (S-03b, X-09); the link's final place with X-01's landing page.
+
+## 2026-11-18 — A-02b: cook chop and storage
+
+- TR-060 (in progress): the side-raise chop is the cook's default; cook atlases are lossy WebP q90
+  with a per-atlas difference check; each rendered cook frame is checked to be one connected piece;
+  all cook jobs re-rendered and packed (D-172, D-177). The alternative cook jobs are retired.
+
+## 2026-11-18 — R-04: start-screen settings
+
+- Start-screen settings on the leader's phone with a TV mirror; Rabakz categories in two groups with
+  Mixed; length and difficulty refusals from the question pool; settings kept per game for the room.
+- RZ-001, RZ-010, RZ-011 done; PLAT-006 done (keyboard leader gap, OQ-042); PLAT-025, RZ-012, PP-001
+  in progress. D-157, D-170, D-174.
+- Teams can be turned off again after the player count drops; no "T: teams" hint when teams cannot be
+  on; clashing category labels are qualified by group; setting taps vibrate.
+
+## 2026-11-18 — R-07 part 2: Effects and Music levels in the TV pause panel
+
+- RZ-033 (in progress), D-168: the pause panel shows Effects and Music rows between Resume and
+  Quit to picker, each with a level, a bar and − and + buttons. Up/Down moves between rows;
+  Left/Right, or a game pad's d-pad, steps the focused level by 10 between 0 and 100; a held key
+  steps once. Levels are saved on the TV and apply at once.
+- Each Effects change plays one neutral C5 Mallet note from `packages/platform` (D-168 voice) at
+  the new level; reaching 0 is silent. Music changes and presses at either end play nothing.
+- Not yet: music playback, a listen on a real TV, OQ-040.
+
+## 2026-11-18 — P-03: Peek Poker phone pick
+
+- PP-005, PP-020 (in progress until seen on the TV): Watch the TV with seconds while memorising;
+  a private face-down 4 × 4 tap grid (no D-pad, D-062(5), D-164), two picks with deselect, and a
+  144 × 144 Lock in without a shape (D-171); Locked in, own hand with name and points at the
+  reveal, a 13 px note when picks were filled at random, Scores on the TV, Match over.
+- No pick reaches another phone or the public view before the reveal (tested at 1, 2 and 8 phones,
+  every host send and every received message).
+- Controller kit: the play-area felt copies the shell's whole painting box, so the felt is one
+  surface on every game's phone; private-panel notes stay at 13 px (D-175).
+- Controller cold start 168.7 ms median (budget 2,000).
+
+## 2026-11-18 — A-10: dish art polish
+
+- TR-041, TR-040 (in progress until seen on the TV): rojak is a mixed heap with dark sauce;
+  chopped turnip is cream with warm-beige sides (D-173); chicken is five flat fanned slices with
+  a skin band; laksa shows a broth rim; cups show their contents. Drop and shift checks keep
+  every portion visible in its composition (closest icon pair IoU 0.7457).
+- Pipeline: `--refresh-item-metadata` recomputes containment footprints and outline flags from
+  the pixels; the items stamp leaves out only those derived fields; `--migrate-items-stamp`
+  accepts a committed render without re-rendering when its inputs and outputs are unchanged;
+  render and stale checks refuse any turnip colour but cream.
+- Sheets (`tools/assets/item_sheet.py`): servings, loose items and icons on both counters at
+  1× and 4×, `uat/evidence/A-10-dish-polish/round5`. Items atlas 236,330 B; the level stays at
+  5.14 of 8 MB.
+
+## 2026-11-18 — R-07 part 1: Rabakz sounds on the TV
+
+- RZ-033 (in progress): the TV plays D-168's Mallet set: answers open, a buzz-in note per seat,
+  right and wrong, timed by D-169. Each wrong press is counted per player for the question, so
+  every buzz is heard once however many steps run between frames; two wrong presses in one step
+  play their seat notes 30 ms apart and one "wrong" after them.
+- A limiter on the Effects bus, with its make-up gain cancelled (×0.6745) so cues stay at the
+  D-168 level. Effects and Music levels are read and saved before the first gesture.
+- Not yet: the pause-panel level rows (part 2), a listen on a real TV, and OQ-040 (no sound until
+  the TV is touched; a game pad does not count).
+
+## 2026-11-18 — C-12: the TV works from a keyboard, plus a keyboard or pad player
+
+- `apps/web/src/host-keyboard.ts`, `host-route.tsx`, `picker-route.tsx`, `style.css`: arrow keys,
+  Enter and Esc drive the landing, lobby, picker, start screen, team setup, results and the pause
+  panel, with key hints on screen; the picker header follows D-162 with D-165's spacing.
+  `local-player.ts`, `gamepad-poll.ts`: J seats a keyboard player; a connected game pad seats one more
+  and is polled only while present. PLAT-024 (done), CTRL-009 (in progress) (D-162, D-165).
+
+## 2026-11-18 — A-02: the cook body, nine actions in eight directions
+
+- `tools/blender/cook.py`, `tools/blender/cook_poses.py`: one shared cook body, rigged and posed for
+  idle, walk, carry-walk, chop, stir, wash, serve, throw and extinguish in 8 directions, with a
+  separate cap head, colour masks and per-frame head and throwing-hand anchors. Render jobs split
+  to fit the 300 s render timeout. `tools/assets/pipeline.py`: repeated frames packed once;
+  `tools/assets/cook_strips.py`: sheets and a motion check on composited frames. TR-060, NN-4
+  (D-154, D-163, D-167).
+
+## 2026-11-18 — K-09: lone options, large Lock in, face-down grid cells
+
+- `packages/platform/src/game/{phone-placement.ts,private-placement.ts,option-metrics.ts}`: a lone
+  option (Rabakz's Skip) takes only its own width, at least 89 px, and the space goes to the other
+  parts (D-160, the stated exception to CTRL-002's "used parts grow"); a large lone option keeps its
+  144 × 144 size beside a grid (D-164). `packages/platform/src/game/layout.ts` and
+  `packages/controller-kit`: face-down grid cells named "Card N", with a selected outline in the card
+  back's border colour, inset so it clears 3 : 1 in every theme (D-164, D-166). CTRL-002, CTRL-005,
+  PP-005 (in progress). Controller start-up 171 ms of 2,000 ms.
+
+## 2026-11-18 — C-16b: phones show the game's private view and theme
+
+- `apps/web/src/phone.ts`, `phone-route.tsx`, `phone-themes.ts`: a phone keeps its own private view
+  (newer revisions only; dropped if it fails the check; cleared on lobby, picker, results, seat loss,
+  leave and disconnect) and draws it beside the controls; while a game is playing or paused the page
+  and controller take that game's phone theme (D-161: Tabao Rush uses its own token block), console
+  otherwise. `packages/controller-kit`: every surface drawn on a panel uses `--ka-panel-ink`, so text
+  stays readable in every game theme. CTRL-003, PLAT-031 (in progress). Controller page 94,055 B gzip
+  of 300,000 (PERF-020); cold start median 175 ms. Evidence `uat/evidence/C-16b-private-panel/round3/`.
+
+## 2026-11-18 — P-04: Peek Poker table on the TV
+
+- `games/peek-poker/host/`: canvas table with grid, shared cards, flips with masks, swaps on arcs
+  (rows staggered and lifted, D-155, D-158), lock-in markers, and the reveal with picks marked and
+  a ranked hands list; reduced motion keeps every state change. Everything is warmed before
+  ready (a 350 ms first-use frame removed). PP-003, PP-004, PP-008, PP-021, PP-031 (in progress:
+  console wiring is C-10/C-15). Evidence `uat/evidence/P-04-table/round5/`, `perf-8-r5/`.
+
+## 2026-11-18 — C-11b: team setup polish
+
+- The leader's "Move players" grid: Red and Blue halves with headings and a divider, columns by
+  side size, names on one line at 21 px or more, one action row, every target 55 px inside the
+  phone at 667 × 375 with 8 players (D-152). A refusal takes the heading row without moving
+  anything and shows again when repeated (D-153). The Teams toggle is one button with a pressed
+  state. Browser tests check targets against every clipping parent. PLAT-025 (in progress: teams
+  during play are the games' issues). Evidence `uat/evidence/C-11-team-setup/c11b-r8-phones8`.
+
+## 2026-11-18 — A-01b, A-01d: render jobs
+
+- `tools/assets/pipeline.py`: render jobs with ids, content stamps instead of file times,
+  `--only <id>`, `--check-stale` (non-zero when stale), per-job `timeoutSeconds`, Blender's process
+  group killed on timeout or interrupt; lossy encoding only for single-frame pages. Supports NN-4,
+  PERF-023, PERF-024. Evidence `uat/evidence/A-01b-render-jobs/`.
+
+## 2026-11-18 — A-04: dishes and ingredients
+
+- `tools/blender/items.py` renders ingredients, containers, the seven dishes in each state and
+  order-card icons, with served compositions, containment, visibility and outline-scale checks
+  (`bakedOutline`). TR-040; TR-041 in progress (in-game check with track T; polish A-10, D-145).
+  Evidence `uat/evidence/A-04-dishes/`.
+
+## 2026-11-18 — A-08: playing cards
+
+- `tools/blender/cards.py` renders 52 faces, the back and five flip frames as a declared render job
+  with token colours and pixel checks; ranks in DM Sans Bold with shared heights (D-147, D-150).
+  PP-030; PP-031 frames (runtime in P-04). Evidence `uat/evidence/A-08-cards/round4/`.
+
+## 2026-11-18 — C-11: team setup
+
+- `packages/platform/src/teams.ts` and the session guard: balanced split by seat, switches and leader
+  moves, each team keeps at least one player, no size cap (D-149). PLAT-025.
+- `apps/web/src/team-setup*`: the TV's two sides across a centre line (D-143), team chips on arcs,
+  private refusals with an attributed TV line, moved-player notices, Start in the console primary
+  (D-151); team mode survives Play again and Continue. Evidence `uat/evidence/C-11-team-setup/`.
+  PLAT-025 stays in progress until teams show during play.
+
+## 2026-11-18 — K-08: controller size and start-up check
+
+- `tools/check_budgets.mjs` checks the controller entry and everything it loads in `pnpm verify`
+  (73,837 B gzip of 300,000 B). PERF-020.
+- `pnpm perf -- controller`: production build on a free port, five headless Chromium loads at CPU
+  4x, fails when the median time to interactive passes 2,000 ms; median 252 ms on the dev Mac.
+  Runs outside verify (D-148). Evidence `uat/evidence/K-08-controller-budget/first-run/`.
+
+## 2026-11-18 — S-02: cook art spike
+
+- `tools/blender/cook.py`: toy cook rig at 1.5 tiles, idle and walk in 8 directions, body, cap
+  head and colour masks, contact shadow, anchors written back after publish; checks for height,
+  foot slide, anchor jump, foot lift, mask coverage and spill. Rendered set in
+  `assets/src/tabao-rush/cook-spike/`. NN-4, TR-060 (idle and walk).
+- Storage decision D-142 corrected by D-144; evidence `uat/evidence/S-02-cook-spike/round2/`.
+
+## 2026-11-18 — K-05: private panel on the phone
+
+- `packages/controller-kit/src/layout-renderer.ts`, `layout.css`: the private block (text, stats,
+  cards, choices, grid), fitted by `packages/platform/src/game/private-placement.ts`; crossfades
+  per block or across the whole panel, interrupted fades cleaned up; card turn with the new
+  card-perspective token in `@kaki/ui` (D-140). CTRL-003 (private panel part).
+- Tests: renderer DOM tests, placement tests, private-session delivery; UAT
+  `uat/slices/K-05-private-panel.mjs` at four phone sizes with three frame strips.
+
+## 2026-11-18 — C-16: start a game from the picker
+
+- `apps/web/src/`: Start loads the chosen game's module (`session-loading.ts`, before `init`; the
+  Rabakz bank in its own chunk), runs it in the session runner (`session-adapter.ts`), shows its TV
+  screen and sends phones their controller (`session-links.ts`); pause and quit return to the picker.
+- `results.tsx`: the results screen names the winners or the tie; the headline takes the largest
+  size whose rendered ink fits (measured from line boxes without changing the page) and falls back
+  to "Player N wins!" or "N players share first" only when no named size fits (D-131).
+- (PLAT-022, PLAT-023 in progress: real phones and the C-15 end-to-end run remain.)
+
+## 2026-11-17 — R-05: Rabakz scoreboard and podium
+
+- `games/rabakz/host/`: standings (scoreboard every 5 questions, final podium, team totals first
+  in team mode, ties and late joiners), `Results.tsx`, screen layout and copy masks with room for
+  ink (prompt descenders, header Q tail), and `overflow.ts`, a browser checker that compares
+  measured ink with each mask; `tools/perf/rabakz-screen` covers the eight screens.
+- (RZ-032 in progress: the screens run on the Rabakz dev page; the console wires them with R-02.)
+
+## 2026-11-17 — K-04: layout engine
+
+- `packages/controller-kit/src`: `layout-renderer.ts` (draws the declared parts, revision guard,
+  crossfade on a change of tap meaning, held and disabled feedback), `layout-placement.ts`
+  (packs and grows parts, D-117/D-118 spacing fallbacks, `fits` only when nothing overlaps),
+  `layout-label.ts` (natural-width measurement and the D-127 34 to 21 px step), `layout.css`
+  (D-125 disabled fill, card backs); `packages/ui` `faceFloor` (D-122) and disabled tokens;
+  demo fixtures behind `?demo=controller&layout=`.
+- (CTRL-002 in progress)
+
 ## 2026-11-17 — K-03: D-pad, shape buttons, L, R and Start
 
 - `packages/controller-kit/src`: `buttons.ts` (D-pad, shape diamond from the shared shape

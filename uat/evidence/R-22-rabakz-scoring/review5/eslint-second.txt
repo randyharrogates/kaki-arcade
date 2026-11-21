@@ -1,0 +1,7 @@
+
+/Users/randy/projects/personal/web-apps/kaki-arcade-wt/R-22/apps/web/src/session-adapter.ts
+  160:11  error  void operator is useless here; it should only discard a call's return value  @typescript-eslint/no-meaningless-void-operator
+
+✖ 1 problem (1 error, 0 warnings)
+  1 error and 0 warnings potentially fixable with the `--fix` option.
+

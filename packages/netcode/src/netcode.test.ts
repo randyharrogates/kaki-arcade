@@ -3,7 +3,7 @@ import { decodeHostSignal, decodeOpeningSignal, decodePhoneFrame, decodePhoneSig
   decodeToHostSignal, decodeToPhoneSignal, encodeInput, encodeSignal, parseHostSubprotocols,
   createInputSender, setButtons, nextInputSend,
   PROTOCOL_VERSION as v, RELEASED, SIGNAL_SUBPROTOCOL } from '@kaki/protocol';
-import type { AnySignal, HostSignal, PhoneSignal, OpeningSignal } from '@kaki/protocol';
+import type { HostMessage, AnySignal, HostSignal, PhoneSignal, OpeningSignal } from '@kaki/protocol';
 import { createInputBuffer } from '../../sim-core/src/input';
 import { createHostInput, createPhoneInput, createHostPairing, createPhonePairing,
   createHostTransport, createPhoneTransport, createPeer, LinkMeter } from './index';
@@ -477,6 +477,24 @@ describe('control and link checks', () => {
     ]);
     host.close(); phone.close(); expect(clock.tasks.size).toBe(0);
   });
+  it('PLAT-011 NET-001 views outside the revision space are delivered without changing ordinary deduplication', () => {
+    const clock = new Clock(); const hostPC = new FakePC(clock); const phonePC = new FakePC(clock);
+    const received: unknown[] = [];
+    const host = createPeer({ ...peerOptions(clock, hostPC), role: 'host' });
+    const phone = createPeer({ ...peerOptions(clock, phonePC), role: 'phone', onControl: m => received.push(m) });
+    joinChannels(hostPC, phonePC);
+    const ordinary: HostMessage = { v, t: 'view', rev: 0, view: null };
+    const roster: HostMessage = { v, t: 'view', rev: 0, view: { kind: 'room-players', players: [] } };
+    expect(host.sendHost(roster, false)).toBe(true);
+    expect(host.sendHost(roster, false)).toBe(true);
+    expect(host.sendHost(ordinary)).toBe(true);
+    expect(host.sendHost({ ...roster, rev: 9 }, false)).toBe(true);
+    expect(host.sendHost(ordinary)).toBe(false);
+    expect(host.sendHost({ ...ordinary, rev: 9 })).toBe(true);
+    clock.advance(0);
+    expect(received).toEqual([roster, roster, ordinary, { ...roster, rev: 9 }, { ...ordinary, rev: 9 }]);
+    host.close(); phone.close();
+  });
   it('NET-002 NET-005 12 binary pings on connect, one per second, pong RTT and no scheduled work after teardown', async () => {
     const clock = new Clock(); const hostPC = new FakePC(clock); const phonePC = new FakePC(clock);
     const reports: unknown[] = [];
@@ -500,7 +518,7 @@ describe('control and link checks', () => {
     pc.connectionState = 'connected'; pc.onconnectionstatechange?.();
     pc.connectionState = 'disconnected'; pc.onconnectionstatechange?.();
     pc.connectionState = 'failed'; pc.onconnectionstatechange?.();
-    expect(states).toEqual(['connected', 'disconnected', 'failed', 'closed'].map((state) => [state, 'peer1']));
+    expect(states).toEqual(['connected', 'failed', 'closed'].map((state) => [state, 'peer1']));
     expect(pc.onicecandidate).toBeNull(); peer.close(); expect(clock.tasks.size).toBe(0);
   });
 

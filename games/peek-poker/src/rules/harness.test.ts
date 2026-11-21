@@ -1,4 +1,4 @@
-// Peek Poker driven only through the dev harness (F-05 request 2; PP-001, PP-002, secrets).
+// Ali Bomb driven only through the dev harness (F-05 request 2; PP-001, PP-002, secrets).
 import { describe, expect, it } from 'vitest';
 import { createBots, createMatch, dumpView, replayMatch } from '@kaki/platform/harness';
 import type { MatchRecording, PlayerScript, ScriptCommand } from '@kaki/platform/harness';
@@ -21,15 +21,16 @@ function script(rounds: number, cells: readonly [number, number]): PlayerScript 
   return commands;
 }
 
-describe('Peek Poker through the harness', { timeout: 60_000 }, () => {  // Whole matches; slow under a loaded verify.
+describe('Ali Bomb through the harness', { timeout: 60_000 }, () => {  // Whole matches; slow under a loaded verify.
   it.each([1, 8])('PP-001 a scripted 3-round match at %i players: pick two, lock in, all reveal', (players) => {
     const match = createMatch(peekPoker, { seed: 42, players, settings: { rounds: 3 } });
     for (const p of match.players) match.script(p.id, script(3, [p.seat - 1, p.seat + 7]));
     match.until((m) => m.publicView().phase === 'pick', ROUND);
     expect(match.publicView().grid).toBeNull();
     match.step(3);
-    // Locked in: the phone shows the waiting text, and the hand is not on the TV yet.
-    expect(match.layoutFor('p1').controls.map((c) => c.id)).toEqual(['watch']);
+    // The final lock immediately reveals (PP-022); controls give way to the own hand.
+    expect(match.publicView().phase).toBe('reveal');
+    expect(match.layoutFor('p1').controls).toEqual([]);
     match.until((m) => m.publicView().phase === 'reveal', 5);
     const hands = match.publicView().hands;
     expect(hands).toHaveLength(players);

@@ -10,14 +10,14 @@ by the M2 spikes in `ROADMAP.md`; the reason for each choice is in `DECISIONS.md
           ▲   ◀──controller state──         │  runs the simulation
           │                                 │
           └────────── pairing only ─────────┘
-                 Cloudflare Worker + Durable Object (one per room)
+                 Cloudflare Worker + Durable Objects (one per room; one per day for anonymous counts)
                  Cloudflare TURN relay (only when a direct link fails)
 ```
 
 - **Host page** — authoritative. Runs the simulation and draws the game. (NET-001)
 - **Controller page** — draws the kit, sends inputs, shows private panels. Holds no game rules.
 - **Pairing server** — creates rooms, relays WebRTC handshakes, mints short-lived relay
-  credentials, enforces the relay limit and rate limits. Never carries gameplay. (NET-002, NET-004)
+  credentials, enforces the relay limit and rate limits, and accepts the host's anonymous daily counts (DATA-003). Never carries gameplay. (NET-002, NET-004)
 
 ## 2. Repository layout
 
@@ -54,6 +54,13 @@ uat/
 docs/
 ```
 
+- Controller placement dependency: controller-kit imports the pure `@kaki/platform/{layout,phone-placement,phone-placement-types,private-placement}` exports; conformance imports those same modules.
+- Motion status row (K-06b, D-341): a layout with a visible tilt or shake part reserves a 21 px status row, and `placeController` places it (it takes the row height as an input and returns the row's box with the part boxes). Where the controls fit with a full-width row it spans the area; otherwise it takes height only from the stick's column, so no control goes below its floor because of it. Conformance checks motion layouts without a private view with `checkPrivatePhoneFit` (the same `placeController` call the phone makes, D-306), not the board-4 packer, and names the motion row in its failure text. They depend on the phone contract and the pure UI line-height token, never the renderer or DOM.
+- **Timers and settings (R-22; RZ-004, D-351, D-364, D-367).** Every Start goes through `prepareMatch`, which fills missing fields from schema defaults and drops unknown keys by design (D-364 as amended by D-367, DATA-002). No production saved-settings reader exists today: live leader and restarted-round settings are already complete and checked. Present invalid values are rejected; live leader input remains strictly validated before Start.
+  **Read-only timer control (RZ-004, D-351).** A `timer` control has `id`, whole-number `totalMs > 0`, whole-number `remainingMs` in `[0, totalMs]`, and optional boolean `paused` (default false). It never emits input. The controller kit draws a local linear countdown from each received snapshot; while paused it freezes at that snapshot. Digits and reduced-motion bar steps update on whole remaining-second boundaries using timeouts re-phased on every snapshot. A full-width 21 px row with 5 px separation is reserved above controller/private content by placement and conformance packing; it is not an information column. Timer digits use the 21 px phone step with a one-em line height.
+  The runner sends again whenever that phone’s layout content differs, **except that a timer’s decreasing `remainingMs` alone does not trigger a send**. It compares timer identity, total duration and paused state. New question revisions, other control changes, reconnects, and pause/resume refresh the authoritative remaining time. Both layout caches are cleared for every connected seat on pause and resume; the wire revision advances for each resend.
+  Rabakz’s TV clock is a leaf with a local linear animation per question, resynchronised on pause/resume. Public question-clock fields contain total steps and a transient pause offset/flag rather than a changing per-step remaining count. Resume restores pure rule state; the leaf retains the last authoritative offset. Whole-second timeouts drive digits and reduced-motion steps. Its 34 px row is included in question fit, and the question frame renders only on display events.
+
 ## 3. The game interface (PLAT-030 to PLAT-033)
 
 Every game is a module exporting the interface below. The exact types are in
@@ -61,18 +68,21 @@ Every game is a module exporting the interface below. The exact types are in
 
 ```ts
 interface GameModule<State, Settings, View> {
-  meta: { id; name; blurb; players: { min; max }; teams: 'none' | 'optional' | 'required'; coop; solo };
+  meta: { id; name; blurb; players: { min; max }; teams: 'none' | 'optional' | 'required'; coop; solo; localSeat: 'play' | 'watch'; midGameJoin: boolean };
   stepMode?: 'returns-new' | 'in-place';          // default returns-new (D-048)
   settings: SettingsSchema<Settings> | ((context: SetupContext) => SettingsSchema<Settings>);
   preload?(settings: Settings | null): AssetManifest;
+  controllerImages?: Readonly<Record<string, string>>; // picture id → packed asset source key
   save?(state: State): JsonValue;                 // what the console may store at any time
   init(seed: number, players: PlayerInfo[], settings: Settings, context: InitContext): State;
   step(state: State, inputs: StepInputs, dtMs: number): State;   // pure, deterministic
   join(state: State, player: PlayerInfo): State;  // mid-match (PLAT-008)
+  joinTeam?(state: State): TeamId; // running team match (PLAT-008, D-285)
   leave(state: State, player: PlayerId): State;
+  pauseOnDisconnect?(state: State): boolean; // live phases eligible for automatic disconnect pause
   pause?(state: State): State;  resume?(state: State): State;
   publicView(state: State): View;                 // what the big screen draws from
-  privateView(state: State, player: PlayerId): PrivateView | null;       // carries a revision
+  privateView(state: State, player: PlayerId): PrivateView | null;       // carries a revision; may carry headerBadge {text ≤ 13, colour token}, shown beside the name in the phone header (D-283)
   controllerLayout(state: State, player: PlayerId): ControllerLayout;    // carries a revision
   isOver(state: State): boolean;
   results(state: State): Results;                 // callable at any step; marks joinedMidGame
@@ -81,6 +91,70 @@ interface GameModule<State, Settings, View> {
   scrambleSecrets?(state: State, viewer: PlayerId | null, salt: number): State;
 }
 ```
+
+`pauseOnDisconnect(state)` lets a game restrict automatic disconnect pauses to live
+play (for example, excluding scoreboards and final screens); omission defaults to true.
+Outside the lobby and results, a phone missing for more than 3000 ms pauses the session.
+The leader may carry on, or all missing players returning starts a 3-2-1 countdown.
+A pause players chose is never automatically resumed.
+
+The optional host presentation contract `GamePresentation<Target, Assets>` lives alongside
+these pure types in `packages/platform/src/game/presentation.ts`. A host screen may declare
+`benchmarkScene(target, { width, height, assets }) → { draw(timestamp), destroy() }` and
+`loadBenchmarkAssets(detail)`. The loader resolves already decoded round resources; the
+scene draws the busiest scene synchronously on each shell-owned frame, forcing drawing work
+with WebGL flush or a 1-pixel read. Width and height are TV viewport dimensions multiplied
+by devicePixelRatio, in backing pixels. It runs without fetching,
+scheduling frames or changing simulation. This host-only function is separate from the pure
+`GameModule`. No game-specific renderer lives in platform.
+
+During Start, after round assets and before Ready, Auto runs this scene on a detached
+TV-sized target for about one second, discarding five warm-up frames. A 1.4 s timeout bounds
+sampling when rAF stalls (a synchronous draw must itself be bounded). The existing cadence
+judge selects full when at most 5% of intervals exceed 1.5 times the median, the
+median is at most 20.5 ms, and no interval exceeds 50 ms. Otherwise it selects lower
+and checks the lower cadence against 33.3 ms and a 100 ms maximum; lower waits for half-atlas decoding before the host screen
+mounts. The TV stores the verdict per game at
+`kaki.host-device.platform.detail-benchmark-<id>-v2` using the validated host-store wrapper
+and size limit, keyed by UA hash, screen width × height and devicePixelRatio (no idle probe); changing or reselecting the detail setting
+through `setDetailSetting` clears these verdicts. A missing scene keeps Auto at full.
+Hidden pages and failed benchmarks stay full without caching; visible timeouts with too
+few valid intervals select lower. Cancellation never caches. Measurements retain whether
+the lower budget was met. Asset loading time is additional to the sampling window, as with normal Start preparation.
+
+Every host screen also receives `contentBounds(provider | null)` (`ContentBoundsProps`, C-33,
+PLAT-034). A screen registers a `ContentBounds` provider that returns its visible content as
+`ContentBox` rectangles in TV board coordinates (tv.width × tv.height, before the fit scale),
+leaving out hidden, inert and outgoing content itself. It registers again when its layout
+changes in a way the shell should re-measure, and passes null to withdraw. The shell places
+the room-code chip from these boxes, calling the provider at most once per settled screen or
+viewport change, never per frame. A screen without a provider gets the compact fallback chip.
+apps/web holds no game's selectors or events for this.
+
+Grid cells may declare `image` (an id in `controllerImages`, with a required accessible
+`label`) and `badge: { colour: ColourToken; text: string; label?: string; tick?: boolean }` (`text` at most two
+characters; the optional `label`, at most 34 characters, is used only as the badge's accessible
+name, replacing the default "Seat <text>", for example "Bot 2"). Pictures fill the cell with contain sizing and a 5 px inset; until decoded,
+the label remains visible. A declared companion picture named `<id>-mask` is an optional
+alpha mask for tinting with the cell's existing `colour`; the mask uses the same source
+box as the base image and multiplies only those pixels, retaining their shading. Badges are 34 px with a 3 px edge. Existing `disabled` cells
+refuse taps; picture contents fade to 0.3 while their badges remain legible. Selected picture cells use a 5 px accent outline
+with zero offset so the outline fits inside the grid gap. The phone preloads declared pictures on game selection,
+never at cold start; the build resolves asset references to hashed URLs. The app registry
+loads each game's data-only picture declaration (the same value referenced by the module),
+without importing host rules or private content onto a phone.
+
+`SetupContext.firstInRoom` is a read-only host fact: true when none of the room’s
+completed-round seat totals has an own entry for this game id (including a zero total).
+It adds no persistence. Restoring the existing room snapshot retains the fact. A tutorial
+completed before any real round is completed can therefore appear again after a TV reload.
+Fixtures default it to false; a first-run scenario opts in explicitly.
+
+Controls may declare `highlighted?: boolean`, a presentation-only gold outline that preserves
+held input and tap meaning. The generic phone header hook consumes a text control with id
+`header-heading` and a single-option control with id `header-action`; they retain the normal
+audience, revision and action validation. These controls occupy the header rather than the
+play-area packing. A header action uses the shell’s 55 px minimum target.
 
 Rules:
 
@@ -105,6 +179,23 @@ Rules:
   them in `secrets` and provides `scrambleSecrets`; nothing a player must not see appears in the
   public view, another phone, a layout or `results` before the rules reveal it (PP-020). A game
   stops declaring a secret once the screen gives it away.
+- `meta.localSeat: 'play' | 'watch'` declares whether the TV keyboard/pad seat plays (CTRL-009; D-230). A watching seat stays in the lobby, marked Watching, but never enters game membership, private output, scores or results. With only that seat, the start screen reads “Waiting for a phone” and Start refuses with “⟨game title⟩ needs a phone. Go back and scan the code in the lobby to join.” Connected phones lead in seating order; the local seat leads only while no phone is connected (after the leader grace or restore wait), and a connected phone takes the lead back (D-282) (D-231). TV setup keys still work through the current leader; local-only starts use defaults or kept settings.
+- `meta.midGameJoin` declares running admission (PLAT-008; D-201). The host applies the running
+  game’s declaration in both playing and paused phases. With it enabled, the room seats a
+  new phone immediately and the session calls `join` once for its new seat token; the game
+  sends only a safe waiting layout/private view until its next join point, then enables play
+  at its starting score (RZ-014 next question; PP-013 next round; TR-056 spectates until the
+  next round). The normal per-phone output comparison sends the changed controls at that point.
+  With it disabled, the reconnect host retains the refused request for that live connection
+  and retries admission when the room becomes eligible (including picker/lobby or results),
+  without requiring another phone send. Disconnect and explicit leave cancel that request.
+  While a match uses teams, a game that declares `midGameJoin` and implements `joinTeam(state)`
+  admits a new phone: the session asks `joinTeam` before `join`, the host records that team on
+  the room seat, and `join` follows with `player.team` set; the joiner plays from its next join
+  point with 0 (Rabakz: smaller team, then the team behind on points, then Red; D-234, D-285).
+  A team game without `joinTeam` keeps D-202's hold: the phone waits on “Waiting for the lobby”
+  and is let in at the picker or results.
+  A resumed seat token retains its existing membership and score without another `join`.
 - Mid-game joiners are marked `joinedMidGame`; in co-op they share the team score, in
   competitive play they start at 0 (D-062). Bots live inside a game's own state.
 - The platform owns: joining, seats, teams, pause, reconnect, leaving, the picker and results
@@ -124,14 +215,75 @@ Rules:
   revisions, taps, joins and leaves across a whole match, phone size limits, a source scan for
   impurity). The types are a contract: changed only by the integrator (`PLAN.md` §2).
 
+### Text strip with four-option controls (CTRL-002, CTRL-003; D-203 amended)
+
+When the visible controls consist solely of one four-option grid and optionally one
+single option without a face glyph, text-only private blocks prefer a horizontal
+55 px strip above the grid. The first candidate uses 13 px outer margins and strip
+separation, 8 px internal gaps, and the action's measured width plus 34 px beside
+the grid (5 px at the unused edge without an action). Compact candidates use 8 px
+outer margins, 5 px internal gaps and strip separation, and 13 px beside the action.
+A further landscape-only compact candidate uses 5 px outer margins, retaining the 55 px strip and
+34 px title at 844 × 390 with 110.5 px answer rows. Landscape can finally use a
+34 px compact strip with 8 px outer margins and 5 px gaps; its title has no vertical padding so it can retain the 21 px type step.
+Other title pills retain 5 px vertical and 21 px horizontal padding. Locked-status
+titles stay at least 21 px on the tested phones, with 34 px at the reference size.
+
+Portrait four-option placement stacks the private panel, answers and optional
+single action, using 13 px margins and 8 px gaps. It selects a panel height from
+55, 89, 144 and 233 px, preferring one that retains the 34 px title. This branch
+also applies without a timer. Other control combinations retain side-panel packing;
+the strip never relocates a subset of controls.
+
+Every candidate must fit its text, remain within the available area and keep all
+boxes disjoint. `controlContentFits` checks actual option-column geometry and label
+fit for every game: all option targets are at least 89 × 68 px; landscape options
+with face glyphs also meet `faceFloor(viewport)` in both dimensions at every width
+(scaled below 844 px, never below 89 px). The face floor is not applied in portrait.
+The renderer uses these same boxes to cap option type size. Option wrapping follows
+D-204; each options or interactive-grid group shares its smallest measured step
+(D-205), with one frame-deduplicated batched measurement pass per group on placement,
+font, viewport, group-size and shell-theme changes. Separate controls keep their own
+step; 21 px bold applies only to coloured targets (D-206).
+
+A visible read-only timer reserves a full-width 21 px row plus 5 px separation above
+the private/controller content. Phone timer digits use 21 px at a one-em line height.
+The kit animates locally from authoritative remaining milliseconds and freezes while
+paused. Decreasing remaining time alone does not resend a layout; increasing time,
+changed duration, pause state or revision does. A restarted timer changes the layout
+revision, and that revision is a timer-effect dependency even when its values match.
+Pause/resume invalidates both layout caches for every connected seat. Dropped time accumulates to 100 ms and immediately emits a TV-only, game-neutral clock-resync carrying dropped milliseconds and a sequence number, without an event throttle. Phone layout resends alone are throttled to once per second and target only seats whose sent layout contains a timer. The adapter delivers corrections independently of the public view key and clears them when that key changes; the TV leaf keeps question identity and subtracts dropped milliseconds from its local offset once per sequence, capped at wall time counted since the question's start or the last resume; a correction arriving with a question change or mount is recorded but not applied. Drops reaching the threshold during reveal are delivered before the next question mounts; sub-100 ms remainders are bounded by the counted-time cap. Resume discards pending dropped time and phone resends. Shown time is clamped to the question total. Local
+animations and whole-second digit/reduced-motion updates resume from the correction.
+
+### Pre-round selection modules (TR-054; D-354)
+
+The app registry may declare `roundAfterSelection(publicView)` and `backToSetup(publicView)`
+hooks for a game's pre-round selection module. The session adapter examines public views:
+a selected round schedules a generation-guarded module swap within the same app session,
+preparing the selected module's settings, saved context, assets and host renderer before
+accepting gameplay frames. The old selector stays visible until the replacement draws.
+The selector cache is refreshed for subsequent starts, including Play again. A back request
+stops the runner and emits `AppSessionEvent.returnToSetup` on the picker event; the host
+reopens the game's setup only while its picker is on `start`. The app-local `roundStarted`
+hint rotates music after the selected round is ready. These app extensions do not change
+the platform GameModule or wire contracts; only the registry knows the game-specific hooks.
+
 ## 4. Simulation and rendering
+
+Phone Results retains only private-view stats labelled **Place** and **Score**, clearing them
+on the next match, lobby or disconnect (P-05; D-210). These English labels are the shell convention until the private-view
+contract declares a result-stat flag; tied places use string values such as "=2".
 
 - **Fixed timestep** simulation at 60 Hz, decoupled from rendering. Rendering interpolates
   between the last two states for objects the player is **not** directly controlling; a
   controlled cook is drawn at its latest simulated position (design rule: no tween while held).
 - **Renderer (spike):** PixiJS (WebGL) for game scenes on the host. Sprites come from texture
   atlases; a level's static kitchen is one baked background image. Shell screens (landing,
-  lobby, picker, results) are DOM with CSS and the Web Animations API.
+  lobby, picker, results) are DOM with CSS and the Web Animations API. Ali Bomb's table
+  (P-04) draws its cards on one 2D canvas from the card atlas, with the seat list and hands
+  list in DOM beside it; everything it draws is decoded and warmed before the table reports
+  ready, so the first flip, swap or lock-in costs no frame (one 350 ms first-use frame was
+  measured and removed in P-04).
 - **Controller rendering:** DOM and Pointer Events, no canvas, so the controller page stays
   small and starts fast. Touch handling is `touch-action: none` with pointer capture.
 - **Shell framework (spike):** Preact, chosen for size on a slow TV. Shell motion uses the
@@ -145,9 +297,34 @@ Rules:
   as `"./host"`. A pure `view-model` turns the game's `publicView` (and nothing else) into
   what the `Screen` draws, so a secret cannot reach the TV by mistake. Text is fitted by
   measurement; layout changes between questions use one block mask (D-105, D-106).
+- **Mounted readiness (P-06):** host registrations may supply an imperative `mount`
+  renderer as well as a Preact component. The shell mounts it with the initial public
+  view while Start is pending, awaits its `ready` promise, and only then subscribes
+  simulation frames. Rejection fails Start; cancellation destroys the mounted renderer.
+  Ali Bomb uses this gate to fetch/decode the card atlas and await P-04's fonts,
+  sprite uploads and mounted phase warm-up. Updates after readiness only draw public
+  snapshots; no assets are loaded during play.
 - **Picker state:** `packages/platform/src/picker.ts` is the pure picker state machine (no
   game knowledge); `apps/web/src/game-registry.ts` is the only list of installed games. A
   game's index module is fetched when it is selected and loaded at Start.
+
+The TV sound service (R-07, RZ-033) lives in `packages/platform/src/sound.ts`:
+`apps/web/src/host-sound.ts` creates one context and its master, Effects and Music gain
+nodes on the first TV click, pointer press or key, resumes it on gestures, and passes a
+`Sound` API to the active game's host screen. Levels default to 70 and 55, persist in the
+TV's local storage with blocked-storage fallback, and expose `getLevel`/`setLevel` for the
+pause panel. Games provide scheduling functions to `sound.play`; Rabakz's Mallet synthesis
+and pure public-view transition selection live only in `games/rabakz/host/sound.ts`.
+D-169 adds a pre-created limiter on the Effects bus; cues may be scheduled while
+context resume is pending. Levels load/save before the first audio gesture.
+Rabakz's public view includes `wrongPresses: Record<number, number>` (RZ-005,
+RZ-033): running accepted wrong-press counts per seat for the current question,
+including the press that clears every pick and unlocks all players. Counts reset on
+the next question; the screen compares counts to retain presses across simulation steps. It exposes
+no correct press before reveal. Session-owned view history prevents replay across
+screen remounts and inactive layers; together-arriving seats sound 30 ms apart,
+with right or one wrong starting 233 ms after the final seat note (D-169).
+Only the cue's oscillators and envelope gains are created during playback; no files load.
 
 ## 5. Networking
 
@@ -213,6 +390,17 @@ Rules:
   and charges its owner. A full limiter evicts only clean entries; otherwise newcomers share
   overflow buckets with normal budgets. If the limiter fails, creation and joins answer 503
   and rooms keep working. Unproven on the real edge (D-089).
+- **Anonymous counts (`apps/signal`, X-04, DATA-003, D-180):** the host page alone keeps an
+  in-memory map of eight count kinds (three error kinds, signalling reconnects and one
+  per-match frame-time p95 band). It POSTs that map to `/counts` once after a match's
+  results, and uses fetch with keepalive when the page is hidden or left. It never sends
+  during play, and every request omits cookies and referrer. Phones send nothing.
+  The Worker checks the origin, reads at most 512 bytes and accepts only the eight kinds
+  as integers from 1 to 65,535. It charges a separate admission budget (8 at once, then
+  one a minute per IPv4, IPv6 /64 and /48, rotating HMAC, memory only). It then adds the
+  counts to a `ROOMS` object named `counts:<UTC day>`, which stores one `counts` map
+  and nothing else. `GET /counts` answers only on localhost with `COUNTS_DEV_READ=true`.
+  No address, header or URL is stored.
 - **Connection lifecycle (`packages/netcode`, C-04):** the host paces its own signalling
   below the pairing server's rate limit, offers and answers ahead of candidates and phones in
   rotation. A peer that has not connected within 15 seconds is abandoned; a phone's clock
@@ -241,11 +429,23 @@ Rules:
   seat. While the phone's data channel is open, in-band room-not-found, room-expired and
   not-allowed from the pairing server do not tear down the channel, clear the stored seat or
   change what the phone shows; only with no open data channel do they mean the room is gone or
-  the phone has been replaced (D-095 f). Known gap, carried to C-15: an ICE "disconnected"
-  state still counts as channel loss. Host handling of those reports while playing belongs to
-  C-10 and C-15. A newly
-  entered valid room code wins over a stored seat. The host keeps its credentials, the room
-  (seats, names, colours, teams, leader and each phone's original drop time), the last results
+  the phone has been replaced (D-095 f). An ICE 'disconnected' state counts as channel loss only if it lasts 3 seconds. On the host, a room reported gone while a game is running over open links enters a closed state: play continues, no new phone or local join is accepted, the code is hidden and nothing more is checkpointed; after the game the TV offers a new room (D-099). A newly
+  entered valid room code wins over a stored seat.
+  `hello` and `resume` carry the browser's private `browserId` (localStorage `kaki.device`,
+  per-tab fallback on storage denial). The host keeps removed browser ids and seat tokens
+  privately in its room snapshot, refusing either match with `refused: removed`, alongside
+  `room-full`, `seat-expired` and `game-running`. A connected removed phone receives the
+  same refusal before its channel closes. The existing `view` path carries a `room-players` console menu
+  containing only seat, name and connected to every connected phone; the leader requests removal through an `action` with `control: remove-player`
+  and a target `seat`. The host validates current leadership and rejects self-removal.
+  Reserved views `rejoin-seats` (disconnected players: seat, colour, name) and
+  `rejoin-waiting` (message and countdown) support seat recovery and disconnect pauses.
+  The `rejoin-seat` action supplies a seat number to claim, or null for ordinary admission;
+  claims require the hello's browserId. The host-private `claim` room event rotates the
+  token while preserving the admission seat key and game player. Owner retakes rotate
+  credentials again; former claimers remain privately recorded for removal blocking.
+  Browser ids, tokens, admission seat keys and the blocked set never enter public room views or another phone. The host keeps its credentials, the room
+  (seats, names, colours, teams, leader and each phone's original drop time), the last results, completed-round totals keyed by seat and then by game id (a results screen adds to the selected game's total once; an interrupted round adds nothing; a freed seat loses all its totals; a stored snapshot from before C-22 with one number per seat keeps its room and results and drops its scores, D-226, D-270)
   and the game selection with its `save()` output in `sessionStorage`
   (`kaki.host-reconnect.v1`, at most 64 KiB). It writes at most once a second plus at every
   page exit, never per step, and a good snapshot is never erased because a newer one could not
@@ -259,8 +459,11 @@ Rules:
   reopening a closed tab, not a new tab.
 - **Host-device storage** (DATA-002, C-13): scores, stars and settings live behind injected,
   versioned codecs in `packages/platform/src/storage`, in the TV browser's `localStorage`. Only
-  the host shell opens that store, at explicit between-round or idle-settings save points,
-  never through phone or server transports. A record newer than the running code is ignored
+  the host shell opens that store, at explicit save points (settings when idle; game records as
+  below), never through phone or server transports. Game records
+  use one key per game, `kaki.host-device.game.<id>.progress-v1`, read on every Start and
+  saved after results and on quit to the picker. An unreadable record arrives as `null`
+  (nothing is written that match); a missing record arrives as the game's `empty()`. A record newer than the running code is ignored
   on read and never overwritten. Each schema sets its own size cap (16 KiB by default). The
   lower-detail benchmark (`benchmark.ts`, D-111, D-113) judges dropped frames under an
   injected workload and keys its cached verdict on the user-agent hash, the screen and the

@@ -4,7 +4,7 @@ import { createBots, createMatch, replayMatch } from '@kaki/platform/harness';
 import type { MatchRecording, PlayerScript, ScriptCommand } from '@kaki/platform/harness';
 import { QUESTION_DATA, questionData, rabakz } from '../index';
 import type { Question } from '../index';
-import { IDLE_STEPS } from './flow';
+
 
 // Saved and loaded as a fixture file would be.
 const roundTrip = (file: MatchRecording): MatchRecording => JSON.parse(JSON.stringify(file)) as MatchRecording;
@@ -14,8 +14,8 @@ const bank = (n = 10): Question[] => Array.from({ length: n }, (_, i) => ({
   options: [`Right ${String(i)}`, `Wrong a ${String(i)}`, `Wrong b ${String(i)}`, `Wrong c ${String(i)}`],
   correct: 0, category: 'General', difficulty: 'easy', type: 'multiple-choice', region: 'general',
 }));
-const context = { data: { [QUESTION_DATA]: questionData(bank()) } };
-const LONG = IDLE_STEPS + 600;
+const context = { data: { 'categories.json': { budgetBytes: 0, categories: [{ id: 'general', title: 'General', region: 'general', plain: { easy: 50, medium: 50, hard: 50 }, pictures: { easy: 0, medium: 0, hard: 0 }, bytes: 0, largestPicture: 0 }] }, [QUESTION_DATA]: questionData(bank()) } };
+const LONG = 1200 + 600;
 
 /** Saved, plain-data script: tap option `pick` each round; the leader also continues at the scoreboard. */
 function script(pick: string, leader: boolean): PlayerScript {

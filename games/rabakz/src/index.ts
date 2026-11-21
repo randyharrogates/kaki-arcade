@@ -1,8 +1,10 @@
+import { appendRecent, emptyRecord, validRecord } from './records';
 import { meta } from './meta';
 import type { GameModule, JsonValue, SettingsSchema } from '@kaki/platform';
 import { teamsInUse } from '@kaki/platform';
 import { createRng, shuffled } from '@kaki/sim-core';
 import { step } from './rules/flow';
+import { readSetupTable, setupProblem } from './rules/setup';
 import { CATEGORY_DATA, QUESTION_DATA, seat } from './rules/model';
 import type { Question, Settings, State } from './rules/model';
 import { scrambleSecrets, secrets } from './rules/secrets';
@@ -14,19 +16,24 @@ export { CATEGORY_DATA, QUESTION_DATA, DEFAULT_SETTINGS } from './rules/model';
 export const rabakz: GameModule<State, Settings, ReturnType<typeof publicView>> = {
   meta,
   settings(context): SettingsSchema<Settings> {
-    const categories = context.data[CATEGORY_DATA];
-    const values = Array.isArray(categories) ? categories.flatMap((value) =>
-      value !== null && typeof value === 'object' && !Array.isArray(value) &&
-      typeof value.id === 'string' && typeof value.title === 'string' ?
-        [{ value: value.id, label: value.title }] : []) : [];
+    const table = readSetupTable(context.data[CATEGORY_DATA]);
+    const values = [...table.categories.filter(category => category.region !== 'singapore'),
+      ...table.categories.filter(category => category.region === 'singapore')].map(category => {
+      const short = category.region === 'singapore' ? category.title.replace(/^Singapore /, '') :
+        category.title.replace('Games, comics and anime', 'Games and anime').replace('Technology and vehicles', 'Tech and vehicles');
+      return { value: category.id, label: short.charAt(0).toUpperCase() + short.slice(1),
+        group: category.region === 'singapore' ? 'Singapore' : 'Around the world' };
+    });
     return { fields: [
       { kind: 'choice', id: 'length', label: 'Questions', default: 10,
         options: ([10, 30, 50] as const).map((value) => ({ value, label: String(value) })) },
       ...(values.length >= 2 ? [{ kind: 'multi' as const, id: 'categories' as const, label: 'Categories', default: [],
-        help: 'none chosen = Mixed', options: values }] : []),
-      { kind: 'choice', id: 'difficulty', label: 'Difficulty', default: 'mixed',
+        noneLabel: 'Mixed', options: values }] : []),
+      { kind: 'choice', id: 'timePerQuestion', label: 'Time per question', default: 20,
+        options: ([15, 20, 30] as const).map(value => ({ value, label: `${String(value)} s` })) },
+      { kind: 'choice', id: 'difficulty', label: 'Difficulty', default: 'mixed', help: 'Easy suits children',
         options: (['easy', 'mixed', 'hard'] as const).map((value) => ({ value, label: value.slice(0, 1).toUpperCase() + value.slice(1) })) },
-    ] };
+    ], check: settings => setupProblem(table, settings) };
   },
   preload: (settings) => [{ key: settings === null ? CATEGORY_DATA : QUESTION_DATA,
     kind: 'data' }],
@@ -44,16 +51,31 @@ export const rabakz: GameModule<State, Settings, ReturnType<typeof publicView>> 
       return { ...q, options: order.map((index) => q.options[index]) as
         [string, string, string, string], correct: order.indexOf(q.correct) };
     });
-    return { rng, questions, settings, nextSeat: players.length, retiredRevisions: {}, players: players.map((info, index) => seat(info, false, index)),
+    const record = validRecord(context.saved) ? context.saved : emptyRecord();
+    return { savedRecord: record, soloEligible: players.length === 1 && validRecord(context.saved),
+      ...(players.length === 1 && validRecord(context.saved) && (record.bests[String(settings.length)] ?? 0) > 0 ? { soloBest: record.bests[String(settings.length)] } : {}), rng, questions, settings, nextSeat: players.length, retiredRevisions: {}, players: players.map((info, index) => seat(info, false, index)),
       teams: teamsInUse(players), teamScores: [0, 0], round: 0, phase: 'question',
-      tick: 0, elapsed: 0, firstCorrect: null, wrong: [], winners: [] };
+      wrongPresses: {}, tick: 0, elapsed: 0, firstCorrect: null, wrong: [], winners: [] };
+  },
+  save(state) {
+    const bests = { ...state.savedRecord.bests };
+    const score = state.players[0]?.score ?? 0;
+    if (isNewBest(state)) bests[String(state.settings.length)] = score;
+    return { recent: appendRecent(state.savedRecord.recent, state.questions.slice(0, state.round + (state.phase === 'final' ? 0 : 1)).map(q => q.id)), bests };
   },
   step,
+  joinTeam(state) {
+    const red = state.players.filter(player => player.info.team === 0).length;
+    const blue = state.players.filter(player => player.info.team === 1).length;
+    if (red !== blue) return red < blue ? 0 : 1;
+    return state.teamScores[0] <= state.teamScores[1] ? 0 : 1;
+  },
   join(state, player) {
     if (state.players.some((item) => item.info.id === player.id)) return state;
     const added = { ...seat(player, state.tick !== 0, state.nextSeat),
       privateRevision: (state.retiredRevisions[player.id] ?? -1) + 1, eligible: state.tick === 0 || state.phase !== 'question' };
-    return { ...state, nextSeat: state.nextSeat + 1, players: [...state.players, added] };
+    const { soloBest: _best, ...multiplayer } = state;
+    return { ...(_best === undefined ? state : multiplayer), soloEligible: false, nextSeat: state.nextSeat + 1, players: [...state.players, added] };
   },
   leave(state, id) {
     const departing = state.players.find((player) => player.info.id === id);
@@ -63,6 +85,9 @@ export const rabakz: GameModule<State, Settings, ReturnType<typeof publicView>> 
       players: state.players.filter((player) => player.info.id !== id) };
   },
   publicView, privateView, controllerLayout, results, secrets, scrambleSecrets,
+  pause: state => ({ ...state, timerSync: { round: state.round, elapsed: state.elapsed, paused: true } }),
+  resume: state => { const { timerSync, ...resumed } = state; return timerSync ? resumed : state; },
+  pauseOnDisconnect: (state) => state.phase !== 'scoreboard' && state.phase !== 'final' && state.phase !== 'over',
   isOver: (state) => state.phase === 'over',
   assets: (state) => state.questions.flatMap((q) => q.picture ?
     [{ key: q.picture.file, kind: 'image' as const }] : []),
@@ -73,3 +98,13 @@ export function questionData(questions: readonly Question[]): JsonValue {
 }
 
 export { meta } from './meta';
+
+export function isNewBest(state: State): boolean {
+  return state.soloEligible && state.phase === 'over' && (state.players[0]?.score ?? 0) > (state.soloBest ?? 0);
+}
+export { RECORD_VERSION, emptyRecord, validRecord } from './records';
+
+/** RZ-013: claim a best in the TV view only after the shell confirms saving. */
+export function savedView(view: ReturnType<typeof publicView>, state: State): ReturnType<typeof publicView> {
+  return isNewBest(state) ? { ...view, soloBest: state.players[0]?.score ?? 0, newBest: true } : view;
+}

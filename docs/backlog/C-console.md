@@ -13,7 +13,7 @@ Rules for working an issue are in `../PLAN.md` §5 and §6. Status: `todo` · `d
 | ID | Issue | Requirements | Depends on | Wave | Status |
 |---|---|---|---|---|---|
 | C-01 | Pairing server: Worker and one Durable Object per room, unguessable codes, handshake forwarding, idle expiry, hibernation | PLAT-001, NET-002, DATA-005 | F-02 | 1 | merged |
-| C-02 | Relay: short-lived TURN credentials, monthly usage tracking, cut-off at the limit with the same-Wi-Fi message | NET-003, NET-004 | C-01 | 1 | todo |
+| C-02 | Relay: short-lived TURN credentials, monthly usage tracking, cut-off at the limit with the same-Wi-Fi message | NET-003, NET-004 | C-01 | 1 | parked (D-128): branch `issue/C-02` kept; resume before M8 |
 | C-03 | Rate limits on room creation and joins | DATA-005 | C-01 | 1 | merged |
 | C-04 | Netcode: WebRTC data channels, sequenced input state, repeated release, link-quality measurement | NET-001, NET-002, NET-005, PERF-010 | F-02 | 1 | merged |
 | C-06 | Room state (pure): seats, colours, nicknames with the blocked-words filter, leader and hand-over, capacity of 8, joining from the lobby | PLAT-003, PLAT-004, PLAT-005, PLAT-006, PLAT-008 | F-02 | 1 | merged |
@@ -28,8 +28,9 @@ Rules for working an issue are in `../PLAN.md` §5 and §6. Status: `todo` · `d
 |---|---|---|---|---|---|
 | C-09 | Game picker: every installed game with name, player range and blurb; unavailable games say why; the chosen tile expands into its start screen | PLAT-020, PLAT-021 | C-07 | 2 | merged |
 | C-10 | Session runner: runs a `GameModule` in the host loop, routes inputs, sends layouts and private views only when they change, pause and quit, results then back to the picker | PLAT-022, PLAT-023, PLAT-030, PLAT-031, PLAT-033, NET-001 | C-04, F-04 | 2 | merged |
-| C-11 | Team setup: balanced split, players switch on their phones, team colour themes | PLAT-025 | C-10 | 2 | todo |
-| C-13 | Settings and host-device storage for scores and stars; the detail-mode benchmark on the lobby | DATA-002, PERF-002 | C-07 | 2 | part 1 merged (store, settings, benchmark); part 2 (settings screen, lobby benchmark wiring) to do |
+| C-11 | Team setup: balanced split, players switch on their phones, team colour themes | PLAT-025 | C-10 | 2 | done |
+| C-11b | Team setup polish: grid labels on one line or with a team mark instead of "· Red" at 667 and 844; a visible pressed style for the Teams on/off toggle (D-151) | PLAT-025 | C-11 | 1 | done |
+| C-13 | Settings and host-device storage for scores and stars; the detail-mode benchmark on the lobby | DATA-002, PERF-002 | C-07 | 2 | merged, UAT pending (D-318) |
 
 ## Story C3 — Nobody gets stuck
 
@@ -38,12 +39,31 @@ Rules for working an issue are in `../PLAN.md` §5 and §6. Status: `todo` · `d
 | ID | Issue | Requirements | Depends on | Wave | Status |
 |---|---|---|---|---|---|
 | C-05 | Reconnect: a phone returns to its seat within 2 minutes; the host page reloads and the room, players and scores come back | PLAT-007, PLAT-009 | C-04, C-06 | 1 | merged |
-| C-12 | Keyboard on the host for setup, and a keyboard or gamepad as one extra player | PLAT-024, CTRL-009 | C-10 | 2 | todo |
+| C-12 | Keyboard on the host for setup, and a keyboard or gamepad as one extra player | PLAT-024, CTRL-009 | C-10 | 2 | merged (CTRL-009 open: real game pad, held keys with T-07) |
 | C-14 | Unsupported-browser message | REL-006 | C-07 | 2 | merged |
-| C-16 | Start a game from the picker: Start loads the chosen game's module, runs it in the session runner, shows its TV screen and sends phones their controller; quit and results return to the picker | PLAT-022, PLAT-023 | C-09, C-10, R-03, K-01 | 2 | todo |
-| C-15 | Console end to end with a test game: 8 emulated phones join, pick, play, pause, a phone reloads, the host reloads | PLAT-030, PLAT-033, NN-1, NN-2 | C-05 to C-14, C-16, K-08 | 3 | todo |
+| C-16 | Start a game from the picker: Start loads the chosen game's module, runs it in the session runner, shows its TV screen and sends phones their controller; quit and results return to the picker | PLAT-022, PLAT-023 | C-09, C-10, R-03, K-01 | 2 | merged |
+| C-16b | Phones draw the game's private view beside the controls and take the game's phone theme while a game is playing or paused (console otherwise); kit surfaces on panels use the panel ink | CTRL-003, PLAT-031 | C-16, K-05 | 2 | merged |
+| C-15 | Console end to end with a test game: 8 emulated phones join, pick, play, pause, a phone reloads, the host reloads | PLAT-030, PLAT-033, NN-1, NN-2 | C-05 to C-14, C-16, K-08 | 3 | done (merged 85e6bb48, 2026-11-18) |
+| C-17 | Late join for games that allow it: a game declares mid-match joining; a phone that joins during such a game is seated at the game's next join point with its starting score, instead of waiting for the lobby; other games keep the lobby wait; and a phone held on "Waiting for the lobby" is let in when the TV returns to the picker or lobby (today it never is, although its copy says "You can join when the current game ends"; found in R-06) | RZ-014, PP-013, TR-056, PLAT-008 | C-15, R-01 | 3 | done (merged 2026-11-18; D-201, D-202, OQ-048) |
+| C-18 | Scale the shell's final-screen hint (`apps/web/src/game-final-hint.tsx`, `style.css`) with the 1920 × 1080 board so at 1280 × 720 it is not drawn at 1080 size beside a scaled podium (Peek Poker, Rabakz); then drop Peek Poker's 89 + 55 bottom reserve (D-209); decide whether Rabakz's own "Leader can continue" goes too | PLAT-022, PLAT-024, PP-032, RZ-032 | — | 1 | done (merged 2026-11-19; C-18 round 4; D-258) |
+| C-19 | The label-cost test (`apps/web/src/kit-label-performance.dom.test.ts`) timed one pass and failed 1 in 3 verify runs at load 5 with 4.0 ms; it now takes the median of 7 fresh mounts per game against the unchanged 4 ms at 4x CPU, with every sample at most 3× the budget | PERF-012, CTRL-003 | R-02 | 3 | done (merged 2026-11-18; D-213) |
+| C-20 | Conformance and pipeline test limits: verify failed at load 7–12 when a conformance attack test (5.7–6.7 s) hit Vitest's default 5 s and the Python asset suite was killed at 60 s; the kit now reuses its per-step graph walk, caches phone placement after full validation and builds borrowed-object paths only on a hit (fixture tests about 2× faster, same checks and cases); each of the 62 conformance tests carries `conformanceTimeout(measured ms)` = max(15 s, 4 × slowest measurement taken alone, load under 8); the asset-pipeline child is limited to 156 s (4 × 39 s at load 10.9), its test 13 s longer, and a killed child reports status, signal and timeout | PLAT-030, PLAT-031, PLAT-032, PLAT-033, PERF-023, PERF-024 | F-04, C-19 | 2 | done (merged 2026-11-19; D-259) |
+| C-21 | Late joiner's team: a phone joining a running team match goes to the smaller team (equal: the team behind on points; still equal: Red) and plays from the next question with 0, its phone naming its team; conformance test; R-08's teams joiner assertion flipped (D-234) | RZ-014, PLAT-025, PLAT-008 | C-17, R-15 | 3 | done (merged 2026-11-19; round3, R-08 c21-teams8; D-285) |
+| C-22 | Split the host snapshot's carried scores by game id (D-186): a host reload loses the running match and restores the room, seats, teams, leader and last results; no new screen draws the scores in v1 (D-226) | PLAT-009 | C-15 | 3 | done (merged 2026-11-19; D-270) |
+| C-23 | Host kick with rejoin block: a seat-card action on the TV and on the leader's phone, with a confirm step, removes a player, and the removed phone cannot rejoin that room; built before any deploy (D-247) | PLAT-011 | C-15 | 3 | done (merged 2026-11-20; D-302) |
+| C-24 | Sound on a TV nobody has touched: the landing's "Host a game" becomes a same-document navigation whose click starts the shared sound engine; while sound is still blocked, the lobby hint row reads "Click or press a key on this screen to turn on sound" and the pause panel's volume row says sound is off; nothing drawn during play (D-229) | RZ-033, TR-063 | R-07, X-01 | 3 | done (merged 2026-11-19; C-24 round5; D-229, D-294) |
+| C-25 | Detail benchmark in Start preparation: an optional benchmark scene in the game contract (ARCHITECTURE §3 updated), about 1 s of the game's busiest scene drawn off-screen behind "Starting…" once per game per TV, judged by D-111/D-113, half atlases decoded before Ready on "lower"; the Tabao Rush scene is supplied by T-07/T-17 (D-228) | PERF-002, PERF-023 | C-13, C-16 | 3 | done (merged 2026-11-19; scene owed by T-17; D-289) |
+| C-27 | Local seat: watches games with private views (marked "Watching"; with only the TV seat the heading reads "Waiting for a phone" and Start is refused with "⟨game⟩ needs a phone. Go back and scan the code in the lobby to join."; declared per game in `GameMeta.localSeat`); a connected phone leads in seating order, and the TV seat leads only while no phone is connected (D-230, D-231, D-282) | CTRL-009, PLAT-006, PLAT-021, PLAT-024 | C-12 | 3 | done (merged 2026-11-19; D-282) |
+| C-28 | The shell's final-screen hint ("The leader continues on their phone", `apps/web/src/game-final-hint.tsx`) enters with the game's final screen: it fades in on the crossfade's entrance timing instead of appearing at full strength over the outgoing screen (R-16 review 3); reduced motion shows it at once | PLAT-022 | C-18 | 3 | done (merged 2026-11-20; c28-ffa3, c28-r5; D-304) |
+| C-29 | Rejoin your own seat: a phone joining again (code, QR or link) goes back to its seat with name, score and state; the same device automatically, another browser by choosing its name from the disconnected seats; a disconnected seat is held until the match ends; the room code stays readable on the TV during play (placement chosen by Randy from an artifact) (D-298); a disconnect pauses a running game with "Waiting for ⟨name⟩ to rejoin" and the code large, resumes after a 3-2-1 when everyone is back, or the leader carries on without them (D-301) | PLAT-034, PLAT-035, PLAT-007 | C-23 | 3 | merged, UAT pending (C-29 merged 2026-11-20, D-310; C-29d room code chip and waiting panel merged 2026-11-20, D-321; batch UAT and console perf run, D-318) |
+| C-30 | Phone Results for the leader: the third button ("Back to game picker") is cut off at the bottom at 844 × 390; all Results controls fit at every supported phone size, with a DOM test at 667, 844 and 932 wide (found in R-19 round7 15, 32; D-312) | PLAT-022, CTRL-005 | — | 3 | merged 2026-11-20 |
+| C-31 | The C-16 start-game UAT still expects placeholder game screens ("This game’s screen is not built yet") and an empty controller, so it fails now that Peek Poker has real controls (found by T-19's UAT, 2026-11-20). Update it to check each game's real first screen and controller, or retire the step. Also: C-09's picker UAT fails "Player count is not level with header first line" (C-32 rounds 1 and 2, 2026-11-20; picker header changed on main since C-09 last passed at 014a48b5); find whether the layout or the check is wrong and fix that one | PLAT-020, PLAT-031, PLAT-033, CTRL-002, CTRL-008 | — | 1 | merged, UAT pending (D-318) |
+| C-32 | Players see the new game names: Wok Kaki (was Tabao Rush) and Ali Bomb (was Peek Poker) in every UI string, title, results screen, dev page, specimen and test expectation; internal ids and folders unchanged | PLAT-001 | — | 1 | merged 2026-11-20 (start-screen and results stills via C-31) |
+| C-33 | A `contentBounds()` method on the game screen interface, so each game reports where its content is and apps/web stops measuring game-specific selectors for the room-code chip (`room-code-measure.ts`, the `kaki-measure-content` and `kaki-host-screen-ready` events; C-29d review S8) | PLAT-034 | C-29d | 4 | merged, UAT pending (D-318) |
 
 ## Carried from reviews
+
+- **From C-12 (2026-11-18):** a 12-letter name with no spaces ("WWWWWWWWWWWW") breaks mid-word over three lines in its lobby seat (main's `overflow-wrap: anywhere`); fit long names by size or ellipsis instead.
 
 - **C-06b nickname filter follow-ups (D-067):** known misses: `sh it`, `sh-it`, `dick`, `cb`
   with a surname, joins of two ordinary words, and unlisted words (spaz, tard, fag, sb, 屎,
@@ -122,7 +142,7 @@ Rules for working an issue are in `../PLAN.md` §5 and §6. Status: `todo` · `d
   `::after` box-shadow is drawn (round 8 passed with the ring missing); assert the interrupt
   step read some animations; `--picker-heading-size` is written but no longer read.
   **For the K track:** the leader's phone keeps four buttons (Previous, Next, Select, Back)
-  until the stick and Pick/Back exist (D-098). **For A-09:** picture slots are not 1.618 : 1
+  until the stick and Pick/Back exist (D-098). **For A-09:** (resolved by A-09, 2026-11-18) picture slots are not 1.618 : 1
   (the primary about 2.05 : 1, expanded about 2.36 : 1, side slots collapse when a reason
   shows); pictures must be preloaded. **For the F follow-up (packages/ui):** make
   `GOLDEN_COLUMNS` and `GOLDEN_COLUMNS_REVERSED` `minmax(0, …)` so `.picker-stage` can use the
@@ -159,3 +179,27 @@ Rules for working an issue are in `../PLAN.md` §5 and §6. Status: `todo` · `d
   mark. **For F-07:** a DOM render test for the phone route and the name component
   (`phone-message.test.ts` matches source text today). Not done anywhere: real phones, a QR
   scan, Safari, Firefox, the on-screen keyboard, a screen reader on the announcement region.
+### From C-15's reviews (2026-11-18)
+
+- **C-15a · Menu overlap against every game's layout (PLAT-023, D-051).** Check the 89 × 68 Menu target against Tabao Rush's diamond and stick, the Rabakz answer grid and the Peek Poker grid at 667 × 375, 844 × 390 and 932 × 430. Depends on T-*, R-*, P-*.
+- **C-15b · Non-leader Paused copy and state (PLAT-023).** A non-leader sees "Waiting for Phone 1 to resume" with no live-looking buttons, instead of disabled buttons at 0.92 opacity (C-15 round6-p8 stills 27, 29).
+- **C-15c · Reconnect backoff resets when the host returns (PLAT-009).** Phones mid-backoff (cap 30 s) retry promptly once the host is back.
+- **C-15d · Host restore first paint (PLAT-009, DESIGN §3 "never a blank frame on the TV").** Show "Restoring your room" and the held seats from the first frame; hide "J: join" and "Enter: pick a game" until pairing is ready; never show "8 of 8" over placeholder seats (strip 78).
+- **C-15e · Closed-room copy and seat badge (D-099).** Phones keep their seat badge; copy matches what the TV offers before and after "Create a new room" (still 91).
+- **C-15f · D-099 signal reset can surface as ERR_CONNECTION_RESET (UAT harness).** The C-15 slice expects REFUSED and ABORTED when the signal server goes away; round7-p8 saw a host `requestfailed net::ERR_CONNECTION_RESET` instead. Expect it, or find why the reset sometimes shows as RESET. Until then a full re-run can fail at the same point.
+- **C-15g · Raw z-index values in `apps/web/src/phone.css` (veil stack).** Move to tokens or DOM order.
+
+### C-02 parked (2026-11-17, D-128)
+Four review rounds did not converge, so C-02 is parked with its branch `issue/C-02` and worktree
+kept (round 4 is commit 9c6153a). Resume before release (M8); the relay only matters for phones
+that cannot reach the host directly. The fourth review's open items, to brief on resuming:
+- **M1:** the join's fallback grant (`room-object.ts:150`, STUN only, ttlS 60) is not refreshed
+  before the host's first offer (`netcode/src/transport.ts:131, :141` refresh only 30 s before
+  expiry), so a phone that needs TURN times out at 15 s and every redial falls back again while
+  the provider is slower than 500 ms. Use a fallback TTL of 30 s or less, or refresh on the first
+  offer when relay is off; add an end-to-end test that the peer is rebuilt with TURN servers.
+- **S1:** test 60 back-to-back relay messages all get `ice` (the `bucketReserved: false` mutant
+  survives). **S2:** test grants equal the messages the bucket allowed. **S3:** reuse one grant
+  per room for a short window (also closes the redial gap). **S4:** slice note is stale (round 4
+  commit exists; `*.log` evidence is git-ignored).
+- Still needs Randy's real Cloudflare check before NET-003 and NET-004 can be done.

@@ -1,0 +1,342 @@
+import { versusProjectY } from './versus-model';
+import type { Sound } from '@kaki/platform';
+import { createKitchenSound } from './sound';
+import type { SoundHistory } from './sound';
+import { trolleyFrame, trolleyX, trolleyY } from './trolley-sprite';
+import { matchingBake } from './bake';
+import { roundLevel } from '../src/levels/round';
+import type { ContentBoundsProps } from '../../../packages/platform/src/game/presentation';
+import { wokContentBounds, rasterContentBounds } from './content-bounds';
+import { TUTORIAL_LEVEL } from '../src/rules/tutorial';
+import { duration, bezierAt, bezier } from '../../../packages/ui/src/motion-tokens';
+import { createTutorial, TUTORIAL_OFFSET } from './tutorial';
+/* eslint-disable @typescript-eslint/prefer-for-of -- Indexed hot loops avoid iterator allocation. */
+import { nameText, displayName, labelOrigin } from './text';
+import { createItemModels, itemDrawCap } from './item-model';
+import { createCookPicker } from './cook-picker';
+import { ViewModel, colourFor, tintFor } from './view-model';
+import { CARD_LAYOUT, createPanels } from './panels';
+// Registers renderer.prepare (PixiJS 8 adds it only through this extension), used to upload every texture before play.
+import 'pixi.js/prepare';
+import { Application, Container, Sprite, Texture } from 'pixi.js';
+import { THEMES } from '../../../packages/ui/src/themes';
+import { ON_COLOUR } from '../../../packages/ui/src/colour';
+import { fontStack, tvType } from '../../../packages/ui/src/type';
+import type { Item } from '../src/rules/state';
+import { spriteCapacity, action, cookPosition, DIRECTIONS, FixedPool, flightPose, saboPose, transportTick, lerp, TILE, DEPTH, projectX, projectY as coopProjectY } from './model';
+import type { View } from './model';
+import { preload } from './assets';
+import type { Packed, Animation } from './assets';
+const depthOrder=(a:Container,b:Container)=>a.zIndex-b.zIndex;
+const kitchenMoveCurve = Array.from({ length: duration.slow + 1 }, (_, i) => bezierAt(bezier.inOut, i / duration.slow));
+const NEUTRAL_TINT=Number.parseInt(ON_COLOUR.slice(1),16);
+const theme = THEMES['tabao-rush'];
+/** PERF-024: atlas frame textures share one source; count its physical RGBA pixels once. */
+export function uploadedTextureBytes(textures: readonly Texture[]): number {
+  const sources = new Set(textures.map(texture => texture.source));
+  let bytes = 0;
+  for (const source of sources) bytes += source.pixelWidth * source.pixelHeight * 4;
+  return bytes;
+}
+export interface Options extends ContentBoundsProps { sound?: Sound | undefined; soundHistory?: SoundHistory | undefined; localLeader?: boolean; view: unknown; width: number; height: number; detail?: 'full' | 'half'; heads?: Readonly<Record<string,string>> }
+interface Node { depth:number; sprite: Sprite; x: number; y: number; oldX: number; oldY: number; controlled: boolean; baseScale:number }
+/** Wall height in world units, as baked by tools/blender/levels.py; walls rise above the floor box. */
+import { WALL_Z } from './versus-model';
+/** A single WebGL sprite scene. UI text is rasterised only at publication, never in RAF. */
+export async function createScreen(root: HTMLElement, initial: Options, cancelled: () => boolean) {
+  await Promise.all([document.fonts.load(`34px ${fontStack.body}`, 'Time Score Stars Tips 0123456789 ★☆'),document.fonts.load(`bold 34px ${fontStack.body}`),document.fonts.load(`55px ${fontStack.display}`, 'Time Score Stars Tips 0123456789 ★☆'),document.fonts.ready]);
+  const selectedId = (initial.view as View).roundLevelId;
+  const selectedLevel = selectedId ? roundLevel({ levelId: selectedId, versus: !!(initial.view as View).versus }) : (initial.view as View).phase === 'tutorial' ? roundLevel() : (initial.view as View).level;
+  const assets = await preload(initial.detail ?? 'full', selectedLevel.id);
+  if (cancelled()) { assets.destroy(); return undefined; }
+  if ((initial.view as View).versus) {
+    const baked = matchingBake(selectedLevel, assets.levelBackgrounds, assets.stationAnchors);
+    if (!baked || !assets.frames.has(baked.set)) {
+      assets.destroy();
+      throw new Error('Arena bake unavailable before ready');
+    }
+  }
+  const app = new Application();
+  await app.init({ width: 1920, height: 1080, preference: 'webgl', autoStart: false, antialias: false });
+  app.stop();
+  if (cancelled()) { app.destroy(true); assets.destroy(); return undefined; }
+  root.append(app.canvas); app.canvas.setAttribute('aria-label', 'Wok Kaki kitchen');
+  root.style.position = 'relative';
+  const picker = createCookPicker(root, assets.portraits);
+  const tutorial = createTutorial(root);
+  const backdrop = new Sprite(); app.stage.addChild(backdrop);
+  const stage = new Container(); stage.sortableChildren=false; app.stage.addChild(stage);
+  const background = new Sprite(); stage.addChild(background); background.zIndex=-1;
+  const ITEM_DRAW_CAP=itemDrawCap(assets);
+  // Reserve every practice board before readiness, even when mounting the picker.
+  const stationCapacity = Math.max((initial.view as View).stations.length, ...[TUTORIAL_LEVEL, selectedLevel].map(level => level.tiles.filter(tile => tile.kind === 'station' && tile.stationType && !tile.ingredient).length));
+  const pool = new FixedPool<Node>(spriteCapacity(ITEM_DRAW_CAP, stationCapacity), () => {
+    const sprite = new Sprite(); return { depth:0, sprite, x: 0, y: 0, oldX: 0, oldY: 0, controlled: false, baseScale:1 };
+  });
+  const panels=createPanels(stage,assets,Math.max(1,stationCapacity),[...new Map([TUTORIAL_LEVEL,selectedLevel,(initial.view as View).level].map(level=>[level.id,level])).values()],!!(initial.view as View).versus);
+  const itemModels=createItemModels(assets,ITEM_DRAW_CAP,pool);
+  const cookClips=new Map<string,Animation>(),maskNames=new Map<string,string>();
+  for(const [name,clip] of assets.animations)if(name.startsWith('tabao-rush-cook-body:')){cookClips.set(clip.action,clip);if(!clip.action.endsWith('-mask'))maskNames.set(clip.action,clip.action+'-mask');}
+  const headFrames=Array.from({length:8},()=>({name:'',frames:Array<Packed|undefined>(8),masks:Array<Packed|undefined>(8)}));
+  const fireAnimation=assets.animations.get('tabao-rush-effects:fire');
+  const fireFrames=fireAnimation?.frames?.map(id=>assets.frames.get(id)) ?? [];
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  let heads=initial.heads;
+  let view = initial.view as View, previous = view, publishedAt = performance.now(), frame = 0, destroyed = false;
+  let viewportWidth=-1,viewportHeight=-1;
+  let backgroundTexture: Texture | undefined;
+  const bakeCache = new Map<string, ReturnType<typeof matchingBake>>();
+  const bakeFor = (level: typeof selectedLevel) => {
+    if (!bakeCache.has(level.id)) bakeCache.set(level.id, matchingBake(level, assets.levelBackgrounds, assets.stationAnchors));
+    return bakeCache.get(level.id);
+  };
+  const kitchenTextures = new Map<string, Texture>();
+  const generatedKitchens = new Set<Texture>();
+  let stageFrom = 0, stageTo = 0, stageAt = 0;
+  const distances=new Float64Array(8),poseStart=new Float64Array(8),poseActions=Array<string>(8).fill('idle');
+  const vm=new ViewModel(pool.entries.length);
+  function setDepth(node:Node,depth:number){node.depth=depth;}
+  function worldX(x:number) { return projectX(x,view.level.width); }
+  function projectY(y:number,height:number,z=0){return view.versus?versusProjectY(y,height,z):coopProjectY(y,height,z);}
+  function worldY(y:number) { return projectY(y,view.level.height); }
+  function place(packed: Packed | undefined, x: number, y: number, anchor: string | undefined, scale = 1, tint?: number, controlled = false, identity=0) {
+    if (!packed) return;
+    const n = pool.take(); if(!n)return; const f = packed.frame, a = (anchor===undefined?undefined:f.anchors[anchor]) ?? f.anchor;
+    setDepth(n,y*10+pool.used/10000);if(!n.sprite.parent)stage.addChild(n.sprite); n.sprite.texture = packed.texture; n.sprite.visible = true; n.sprite.alpha=1;
+    // bakedOutline pixels already contain ink; item sprites receive no extra outline.
+    n.baseScale=scale*assets.divisor;n.sprite.pivot.set(0,0);n.sprite.scale.set(n.baseScale);n.sprite.tint=tint ?? NEUTRAL_TINT;
+    // ART-PIPELINE §10: full-resolution source anchors (including nested anchors) at both details; scale before translation.
+    n.x=x+(f.trim[0]-a[0])*scale;n.y=y+(f.trim[1]-a[1])*scale;
+    const index=pool.used-1,slot=index*2,same=vm.ids[index]===identity;vm.ids[index]=identity; const oldX=vm.positions[slot],oldY=vm.positions[slot+1];n.oldX=same&&oldX!==undefined&&Number.isFinite(oldX)?oldX:n.x;n.oldY=same&&oldY!==undefined&&Number.isFinite(oldY)?oldY:n.y;vm.positions[slot]=n.x;vm.positions[slot+1]=n.y;n.controlled=controlled;
+    n.sprite.position.set(n.x, n.y);
+    return n;
+  }
+  function drawBackground() {
+    const canvas = document.createElement('canvas'); canvas.width = 1920; canvas.height = 1080;
+    const ctx = canvas.getContext('2d'); if (!ctx) throw new Error('Canvas unavailable');
+    ctx.fillStyle = THEMES.console.background.colour; ctx.fillRect(0,0,1920,1080);
+    const paints=THEMES.console.background.treatment.paints;for(let y=0;y<1080;y+=89)for(let x=0;x<1920;x+=89){for(let i=0;i<paints.length;i++){ctx.fillStyle=paints[i] ?? THEMES.console.background.colour;ctx.beginPath();ctx.arc(x+89*(i+1)/(paints.length+1),y+89*(i%2?0.62:0.3),5,0,Math.PI*2);ctx.fill();}}
+    ctx.fillStyle = theme.panel.ink; ctx.font = `${String(tvType.label)}px ${fontStack.body}`;
+    if(!(initial.view as View).versus)ctx.fillText('A-11 step-icon placeholders',55,55);
+    root.style.backgroundImage=`url(${canvas.toDataURL()})`;
+    backgroundTexture = Texture.from(canvas); backdrop.texture = backgroundTexture;
+  }
+  function drawKitchen(level: View['level']) {
+    const canvas = document.createElement('canvas'); canvas.width = 1920; canvas.height = 1080;
+    const ctx = canvas.getContext('2d'); if (!ctx) throw new Error('Canvas unavailable');
+    ctx.strokeStyle = THEMES.console.panel.edge.colour;
+    for (let i=0;i<level.tiles.length;i++) {
+      const tile = level.tiles[i]; if (!tile) continue;
+      const x=projectX(i%level.width,level.width), y=projectY(Math.floor(i/level.width),level.height);
+      ctx.fillStyle = tile.kind === 'floor' ? THEMES.console.panel.to : THEMES.console.chip.fill;
+      ctx.fillRect(x,y,TILE,TILE*DEPTH); ctx.strokeRect(x,y,TILE,TILE*DEPTH);
+      const label=labelOrigin(level,i,tile.kind==='counter'?'counter':'ingredient');
+      if (tile.kind === 'counter' && tile.label) { ctx.fillStyle = ON_COLOUR; nameText(ctx,tile.label,x+label.x,y+label.y,label.width,label.maxLines); }
+      if (i===level.extinguisherTile) { const label=labelOrigin(level,i,'ingredient'); ctx.fillStyle=ON_COLOUR; nameText(ctx,'Extinguisher',x+label.x,y+label.y,label.width,label.maxLines); }
+      if (tile.kind === 'station' && tile.ingredient) { ctx.fillStyle = ON_COLOUR; nameText(ctx,tile.ingredient==='rice'?'Rice':displayName(tile.ingredient),x+label.x,y+label.y,label.width,label.maxLines); }
+    }
+    return Texture.from(canvas);
+  }
+  function animation(actionName:string,direction:string,index:number) {
+    const anim=cookClips.get(actionName), ids=anim?.directions?.[direction];
+    if (!ids?.length || !anim) return undefined;
+    const elapsed=Math.max(0,view.tick-(poseStart[index] ?? 0))/60;
+    const sample=anim.strideTiles ? (distances[index] ?? 0)/anim.strideTiles*ids.length : elapsed*anim.fps;
+    const slot=anim.loop ? Math.floor(sample)%ids.length : Math.min(ids.length-1,Math.floor(sample));
+    return assets.frames.get(ids[slot] ?? '');
+  }
+
+  function cookIndex(id:string){for(let i=0;i<view.cooks.length;i++)if(view.cooks[i]?.id===id)return i;return -1;}
+  const poseBuffer = { x: 0, y: 0, height: 0, release: 0 };
+  const flying = new FixedPool<{ item: Item | undefined; node: Node | undefined; x: number; y: number; handHeight: number; shadow: boolean }>(
+    pool.entries.length, () => ({ item: undefined, node: undefined, x: 0, y: 0, handHeight: 0, shadow: false }));
+  function trackFlight(item: Item, node: Node, x: number, y: number, handHeight: number, shadow: boolean) {
+    const entry=flying.take();if(!entry)return;
+    entry.item=item;entry.node=node;entry.x=x;entry.y=y;entry.handHeight=handHeight;entry.shadow=shadow;
+  }
+  const saboNodes=new FixedPool<{node:Node|undefined;flight:NonNullable<View['sabo']>[number]|undefined;x:number;y:number}>(2*ITEM_DRAW_CAP,()=>({node:undefined,flight:undefined,x:0,y:0}));
+  function isSabo(id:number){for(let i=0;i<(view.sabo?.length ?? 0);i++)if(view.sabo?.[i]?.item.id===id)return true;return false;}
+  function drawItems() {
+    flying.reset();saboNodes.reset();
+    for (let itemIndex=0;itemIndex<view.items.length;itemIndex++) {
+      const item=view.items[itemIndex];if(!item||isSabo(item.id))continue;
+      let x:number,y:number,controlled=false,releaseHeight=0;
+      if (item.place.kind==='held') {
+        const index=cookIndex(item.place.cook);
+        const cook=view.cooks[index]; if (!cook) continue;
+        const body=animation(poseActions[index] ?? 'idle',DIRECTIONS[cook.facing],index);
+        const hand=body?.frame.anchors.hands, rootAnchor=body?.frame.anchors.root;
+        x=worldX(cook.x)+(hand && rootAnchor ? hand[0]-rootAnchor[0] : 0); y=worldY(cook.y)+(hand && rootAnchor ? hand[1]-rootAnchor[1] : -55); controlled=true;
+      } else if (item.place.kind==='flight') {
+        const pose=flightPose(item,view.tick,poseBuffer);
+        const groundX=worldX(pose.x),groundY=worldY(pose.y);
+        let handHeight=0;
+        const thrower=cookIndex(item.place.thrower);
+        const cook=view.cooks[thrower];
+        const clip=assets.animations.get('tabao-rush-cook-body:throw');
+        const release=cook?assets.frames.get(clip?.directions?.[DIRECTIONS[cook.facing]]?.[clip.releaseFrame ?? 0] ?? ''):undefined;
+        const hand=release?.frame.anchors.throwHand,origin=release?.frame.anchors.root;
+        if(hand && origin)handHeight=origin[1]-hand[1];
+        releaseHeight=handHeight;
+        const height=pose.height+handHeight*pose.release;
+        const shadowFactor=1/(1+height/(TILE*0.5));
+        const shadow=place(assets.frames.get('shadow-0'),groundX,groundY,'origin',shadowFactor,undefined,true,item.id*(ITEM_DRAW_CAP+1)+ITEM_DRAW_CAP+1);
+        if(shadow){shadow.sprite.alpha=shadowFactor;setDepth(shadow,0);trackFlight(item,shadow,(shadow.x-groundX)/shadowFactor,(shadow.y-groundY)/shadowFactor,handHeight,true);}
+        x=groundX; y=groundY-height; controlled=true;
+      } else { x=worldX(item.place.tile%view.level.width+0.5); y=worldY(Math.floor(item.place.tile/view.level.width)+0.5);if(item.place.kind==='counter'){x+=21;y-=34;} }
+      const begin=pool.used;
+      drawItem(item,x,y,controlled,item.place.kind==='counter');
+      if(item.place.kind==='flight')for(let i=begin;i<pool.used;i++){const node=pool.entries[i];if(node)trackFlight(item,node,node.x-x,node.y-y,releaseHeight,false);}
+      if(item.place.kind==='held'){
+        const index=cookIndex(item.place.cook);
+        const cook=view.cooks[index];
+        for(let i=begin;i<pool.used;i++){const n=pool.entries[i];if(n && cook)setDepth(n,worldY(cook.y)*10+(animation(poseActions[index] ?? 'idle',DIRECTIONS[cook.facing],index)?.frame.metadata.handsInFront===false?-0.1:0.15)+(i-begin)/10000);}
+      }
+    }
+  }
+  function drawSabo(){
+    for(let i=0;i<(view.sabo?.length ?? 0);i++){
+      const flight=view.sabo?.[i];if(!flight)continue;
+      const pose=saboPose(flight,view.tick,poseBuffer);
+      const x=worldX(pose.x),y=worldY(pose.y)-pose.height,begin=pool.used;
+      drawItem(flight.item,x,y,true,false);
+      for(let j=begin;j<pool.used;j++){const node=pool.entries[j],entry=saboNodes.take();if(!node||!entry)continue;entry.node=node;entry.flight=flight;entry.x=node.x-x;entry.y=node.y-y;setDepth(node,19999);}
+    }
+  }
+  function drawItem(item:Item,x:number,y:number,controlled:boolean,counter:boolean){
+    const model=itemModels(item);let fit=1,minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity;
+    if(counter){for(let i=0;i<model.used;i++){const d=model.draws[i],f=d?.packed?.frame;if(!d||!f)continue;const left=d.x+(f.trim[0]-f.anchor[0])*d.scale,top=d.y+(f.trim[1]-f.anchor[1])*d.scale;minX=Math.min(minX,left);minY=Math.min(minY,top);maxX=Math.max(maxX,left+f.rect[2]*d.scale);maxY=Math.max(maxY,top+f.rect[3]*d.scale);}fit=Math.min(1,55/(maxX-minX),34/(maxY-minY));x-=(minX+maxX)*fit/2;y-=(minY+maxY)*fit/2;}
+    for(let i=0;i<model.used;i++){const draw=model.draws[i];if(draw){const node=place(draw.packed,x+draw.x*fit,y+draw.y*fit,undefined,draw.scale*fit,undefined,controlled,item.id*(ITEM_DRAW_CAP+1)+i+1);if(node)setDepth(node,y*10+i/10000);}}
+  }
+  let publishedCards=-1,publishedOverflow=-1;
+  let boundsReady = false;
+  let currentBounds = initial.contentBounds;
+  const playKitchen = createKitchenSound();
+  function update(options:Options) {
+    const next=options.view as View;
+    playKitchen(next, options.sound, options.soundHistory);
+    if(next.level!==view.level || next.tick<view.tick){poseActions.fill('idle');poseStart.fill(next.tick);distances.fill(0);vm.positions.fill(NaN);}
+    const previousUsed=pool.used;
+    heads=options.heads ?? next.heads; previous=view; view=next; publishedAt=performance.now(); pool.reset();
+    if(viewportWidth!==options.width||viewportHeight!==options.height){
+    viewportWidth=options.width;viewportHeight=options.height;
+    const fit=Math.min(options.width/1920,options.height/1080);
+    app.canvas.style.display="block";app.canvas.style.margin=`${String((options.height-1080*fit)/2)}px auto`;
+    app.canvas.style.width=`${String(1920*fit)}px`; app.canvas.style.height=`${String(1080*fit)}px`;
+    }
+    const destination = view.phase === 'tutorial' ? -TUTORIAL_OFFSET : 0;
+    if (destination !== stageTo) { stageFrom = stage.position.x; stageTo = destination; stageAt = performance.now(); }
+    if (motion.matches) stage.position.x = stageTo;
+    if(view.phase==='tutorial'||previous.phase==='tutorial')tutorial.update(view, options.width, options.height, options.localLeader);
+    if(view.phase==='pick'||previous.phase==='pick')picker.update(view,options.width,options.height);
+    if (boundsReady && (view.phase !== previous.phase || view.tutorial?.step !== previous.tutorial?.step || currentBounds !== options.contentBounds)) { currentBounds = options.contentBounds; currentBounds?.(measureContent); }
+    const kitchenTexture = kitchenTextures.get(view.level.id);
+    if (!kitchenTexture) throw new Error('Kitchen was not prepared before ready');
+    background.texture = kitchenTexture;
+    const candidate = bakeFor(view.level);
+    const baked = candidate && assets.frames.has(candidate.set) ? candidate : undefined;
+    background.scale.set(baked ? assets.divisor : 1);
+    const packed = baked ? assets.frames.get(baked.set) : undefined;
+    background.position.set(packed?.frame.trim[0] ?? 0, (packed?.frame.trim[1] ?? 0)+(baked&&view.versus?versusProjectY(0,view.level.height)-coopProjectY(0,view.level.height):0));
+    for(let i=0;i<view.cooks.length;i++) {
+      const cook=view.cooks[i]; if(!cook) continue;
+      const direction=DIRECTIONS[cook.facing];
+      const old=previous.cooks[i];
+      if(old && next.tick>previous.tick)distances[i]=(distances[i] ?? 0)+Math.hypot(cook.x-old.x,cook.y-old.y);
+      let act=action(view,i);
+      const last=poseActions[i] ?? 'idle';
+      if((last==='serve'||last==='throw') && view.tick-(poseStart[i] ?? 0)<30)act=last;
+      if(last!==act){poseActions[i]=act;poseStart[i]=view.tick;}
+      const body=animation(act,direction,i);
+      const colour=colourFor(view,i);
+      const tint=tintFor(colour), x=worldX(cook.x),y=worldY(cook.y);
+      const cookBegin=pool.used;
+      place(body,x,y,'root',1,undefined,true);
+      place(animation(maskNames.get(act) ?? '',direction,i),x,y,'root',1,tint,true);
+      const head=body?.frame.anchors.head, origin=body?.frame.anchors.root;
+      if(head && origin) {
+        const cached=headFrames[i],name=heads?.[cook.id] ?? 'cap';
+        if(cached){if(cached.name!==name){cached.name=name;for(let d=0;d<DIRECTIONS.length;d++){const id=`head-${name}-${DIRECTIONS[d] ?? 'e'}`;cached.frames[d]=assets.frames.get(id);cached.masks[d]=assets.frames.get(id+'-mask');}}
+          place(cached.frames[cook.facing],x+head[0]-origin[0],y+head[1]-origin[1],'head',1,undefined,true);
+          place(cached.masks[cook.facing],x+head[0]-origin[0],y+head[1]-origin[1],'head',1,tint,true);
+        }
+      }
+      for(let slot=cookBegin;slot<pool.used;slot++){const n=pool.entries[slot];if(n)setDepth(n,y*10+(slot-cookBegin)*0.1);}
+    }
+    if(view.trolley)place(trolleyFrame(assets),worldX(trolleyX(view.trolley.tile,view.level.width)),worldY(trolleyY(view.trolley.tile,view.level.width)),'root');
+    drawItems();drawSabo();
+    for(let stationIndex=0;stationIndex<view.stations.length;stationIndex++){const s=view.stations[stationIndex];if(s?.fire){const fire=place(fireFrames[motion.matches?0:Math.floor(view.tick/60*(fireAnimation?.fps ?? 0))%fireFrames.length],worldX(s.tile%view.level.width)+TILE-21,worldY(Math.floor(s.tile/view.level.width))+34,'origin',1,undefined,false,-10000-s.tile);if(fire)setDepth(fire,19999.5);}}
+    panels.update(view,motion.matches);
+    if((import.meta as ImportMeta & {env:{DEV:boolean}}).env.DEV){
+      if(publishedCards!==panels.vm.count){root.dataset.trCards=String(panels.vm.count);publishedCards=panels.vm.count;}
+      if(panels.vm.dirty){const hud=`[${String(panels.vm.seconds)},${String(panels.vm.score)},${String(panels.vm.tips)},${String(panels.vm.stars)}]`;if(root.dataset.trHud!==hud)root.dataset.trHud=hud;}
+      if(publishedOverflow!==pool.overflow){root.dataset.trPoolOverflow=String(pool.overflow);publishedOverflow=pool.overflow;}
+    }
+    for(let i=0;i<Math.max(previousUsed,pool.used);i++){const n=pool.entries[i];if(n){n.sprite.visible=i<pool.used;if(i<pool.used&&n.sprite.zIndex!==n.depth)n.sprite.zIndex=n.depth;if(i>=pool.used&&n.sprite.parent)stage.removeChild(n.sprite);}}
+    // Only active pool nodes remain attached; Pixi sorting stays disabled.
+    stage.sortableChildren=false;
+    // Sort only if their current order is no longer valid.
+    let ordered=true;for(let i=1;i<stage.children.length;i++){const a=stage.children[i-1],b=stage.children[i];if(a&&b&&a.zIndex>b.zIndex){ordered=false;break;}}
+    if(!ordered)stage.children.sort(depthOrder);
+
+  }
+  let pinned:number|undefined;
+  if((import.meta as ImportMeta & {env:{DEV:boolean}}).env.DEV)Object.defineProperty(root,'__trView',{ configurable:true,get:()=>view });
+  if((import.meta as ImportMeta & {env:{DEV:boolean}}).env.DEV)Object.assign(root,{__trClock(ms:number|undefined){pinned=ms;}});
+  function render(now:number) {
+    if(pinned!==undefined)now=publishedAt+pinned;
+    if(destroyed) return;
+    const alpha=motion.matches?1:Math.min(1,(now-publishedAt)/(1000/60));
+    for(let i=0;i<pool.used;i++) {
+      const n=pool.entries[i];if(!n)continue;
+      n.sprite.position.set(cookPosition(n.oldX,n.x,alpha,n.controlled),cookPosition(n.oldY,n.y,alpha,n.controlled));
+    }
+    for(let i=0;i<flying.used;i++){
+      const entry=flying.entries[i];if(!entry?.item || !entry.node)continue;
+      const pose=flightPose(entry.item,transportTick(view.tick,now-publishedAt,motion.matches),poseBuffer);
+      const height=pose.height+entry.handHeight*pose.release;
+      const factor=entry.shadow?1/(1+height/(TILE*0.5)):1;
+      entry.node.sprite.position.set(worldX(pose.x)+entry.x*factor,worldY(pose.y)+entry.y*factor-(entry.shadow?0:height));
+      if(entry.shadow){entry.node.sprite.alpha=factor;entry.node.sprite.scale.set(assets.divisor*factor);}
+    }
+    for(let i=0;i<saboNodes.used;i++){const entry=saboNodes.entries[i];if(!entry?.node||!entry.flight)continue;const tick=transportTick(view.tick,now-publishedAt,motion.matches);const pose=saboPose(entry.flight,tick,poseBuffer);entry.node.sprite.position.set(worldX(pose.x)+entry.x,worldY(pose.y)-pose.height+entry.y);}
+    panels.render(view.tick+(now-publishedAt)*60/1000,motion.matches);
+    const progress = motion.matches ? 1 : Math.min(1, (now-stageAt)/duration.slow);
+    stage.position.x = lerp(stageFrom,stageTo,kitchenMoveCurve[Math.max(0, Math.round(progress * duration.slow))] ?? 1);
+    app.render(); frame=requestAnimationFrame(render);
+  }
+  if((import.meta as ImportMeta & {env:{DEV:boolean}}).env.DEV)root.dataset.trPoolCapacity=String(pool.entries.length);
+  root.style.background=THEMES.console.background.colour;
+  root.style.height="100%";
+  drawBackground();
+  for (const level of [TUTORIAL_LEVEL, selectedLevel, view.level]) {
+    if (kitchenTextures.has(level.id)) continue;
+    const candidate = bakeFor(level);
+    const baked = candidate && assets.frames.has(candidate.set) ? candidate : undefined;
+    if (baked) {
+      const packed = assets.frames.get(baked.set);
+      if (!packed) throw new Error('Baked kitchen frame unavailable');
+      kitchenTextures.set(level.id, packed.texture);
+    } else {
+      const texture = drawKitchen(level);
+      kitchenTextures.set(level.id, texture); generatedKitchens.add(texture);
+    }
+  }
+  update(initial);
+  const uploaded = [...Array.from(assets.frames.values(), packed => packed.texture),...panels.textures,...kitchenTextures.values(),...(backgroundTexture ? [backgroundTexture] : [])];
+  const decodedBytes = uploadedTextureBytes(uploaded);
+  root.dataset.trTextureBytes = String(decodedBytes);
+  root.dataset.trManifestTextureBytes = String(assets.manifestDecodedBytes ?? 0);
+  await app.renderer.prepare.upload(uploaded);
+  app.render(); // upload and draw every active texture before readiness
+  frame=requestAnimationFrame(render);
+  // PLAT-034: read-only content bounds for the production room chip. No frame work. The kitchen box starts at
+  // the baked wall tops; on level 1 every corner is then taken and the chip uses its compact fallback (D-332).
+  const measureContent = () => wokContentBounds(root, innerWidth, innerHeight, () => rasterContentBounds(stage.children, background,
+    { x: worldX(0)+stage.position.x, y: projectY(0,view.level.height,WALL_Z), width: view.level.width*TILE, height: worldY(view.level.height)-projectY(0,view.level.height,WALL_Z) }, panels.labels.map(label=>label.sprite)).concat(
+    // The first order card arrives after the chip has placed itself; keep its slot clear during play.
+    view.phase === 'tutorial' ? [] : [{ x: CARD_LAYOUT.x, y: CARD_LAYOUT.y, width: CARD_LAYOUT.width, height: CARD_LAYOUT.height }]));
+  boundsReady = true;
+  currentBounds?.(measureContent);
+  return { update, destroy() { currentBounds?.(null); destroyed=true; cancelAnimationFrame(frame); app.destroy(true,{children:true}); panels.destroy(); picker.destroy(); tutorial.destroy(); generatedKitchens.forEach(texture => { texture.destroy(true); }); backgroundTexture?.destroy(true); assets.destroy(); }, capacity: pool.entries.length };
+}

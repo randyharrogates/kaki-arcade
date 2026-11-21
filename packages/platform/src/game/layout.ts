@@ -13,6 +13,7 @@
 // sideways at the sizes the owner chose on board 4 (docs/DESIGN.md section 4.4, D-047, D-051,
 // D-053). `PHONE` holds those sizes and `packPhone` lays a layout out in real rows and
 // columns: it passes only if every part can be placed at or above its floor.
+import { optionColumns } from './option-metrics';
 import { charCount, jsonProblem, jsonSize } from './json';
 import { BUTTON } from './types';
 import type { ColourToken, PlayerAction } from './types';
@@ -46,6 +47,8 @@ export const PAD_BUTTON_BIT: Readonly<Record<PadButton, number>> = {
  */
 export type Audience = 'everyone' | 'leader' | 'not-leader';
 interface ControlBase {
+  /** Gold emphasis; presentation only, never changes input or tap meaning. */
+  readonly highlighted?: boolean;
   /** Names the control in a `PlayerAction`. Unique within the layout. */
   readonly id: string;
   readonly audience?: Audience;
@@ -104,6 +107,10 @@ export interface OptionsControl extends ControlBase {
   readonly size?: 'large';
 }
 export interface GridCell {
+  /** Id in the module's controllerImages declaration. */
+  readonly image?: string;
+  readonly badge?: { readonly colour: ColourToken; readonly text: string; readonly label?: string; readonly tick?: boolean };
+  readonly faceDown?: boolean;
   readonly label?: string;
   readonly colour?: ColourToken;
   readonly state?: ItemState;
@@ -142,7 +149,16 @@ export interface TextControl extends ControlBase {
   readonly text: string;
   readonly tone?: 'title' | 'body' | 'note';
 }
+/** Read-only clock. Each layout update resynchronises remainingMs. The kit runs locally
+ * between updates, linearly; reduced motion steps each second. Never an input target. */
+export interface TimerControl extends ControlBase {
+  readonly kind: 'timer';
+  readonly totalMs: number;
+  readonly remainingMs: number;
+  readonly paused?: boolean;
+}
 export type LayoutControl =
+  | TimerControl
   | StickControl
   | DpadControl
   | ButtonControl
@@ -155,15 +171,10 @@ export type LayoutControl =
   | TextControl;
 export interface ControllerLayout {
   /**
-   * A whole number, PER PLAYER, that never goes down during a match. It goes UP when what
-   * this player can tap changes (a new question, a new phase, different options) and ONLY
-   * then: a tap made against an older revision is dropped, so a bump for any other reason
-   * (another player's answer, a countdown, an option greyed out) would throw away a press
-   * that was still good. The kit fails a revision that changes while `tapSignature` does not, unless
-   * the
-   * previous layout offered no tappable control (nothing could have been in flight).
-   * Text-only transitions may bump revision; once taps exist, keep it stable until their
-   * meaning changes. Disabled-state changes alone do not change a tap's meaning.
+   * A whole number per player that never decreases during a match. Advance it when tap
+   * meaning changes; presentation and disabled-state updates may also advance it.
+   * The kit accepts a revision bump with an unchanged tap signature. The session decides
+   * whether an output from an older revision is stale and should be dropped.
    */
   readonly revision: number;
   readonly controls: readonly LayoutControl[];
@@ -201,6 +212,14 @@ export interface PrivateView {
   /** Per-player content revision; must change when blocks change; needless bumps are allowed. Host compares revisions, never JSON. */
   readonly revision: number;
   readonly blocks: readonly PanelBlock[];
+  /** A short badge the phone header shows beside the player's name (Rabakz's team, for example).
+   * The shell draws it as ink on the given colour token; games decide what it says (R-15, D-283). */
+  readonly headerBadge?: HeaderBadge;
+}
+/** A phone-header badge: short text on a colour token. */
+export interface HeaderBadge {
+  readonly text: string;
+  readonly colour: ColourToken;
 }
 /**
  * The phone, in px at 844 by 390, as decided on board 4 (`tools/boards/board4_template.html`)
@@ -237,7 +256,7 @@ export const PHONE = {
   /** A cell of a grid that is only looked at. Derived: one 34 px line. */
   cellShown: 34,
   /**
-   * Text. Body is 21 px on a 34 px line, a title 34 px on 55, a note 15 px on 21 (board 4).
+   * Text. Body is 21 px on a 34 px line, a title 34 px on 55, a note 13 px on 21 (board 4's 15 px, set to 13 by D-056: no 15 px type; private panels keep notes at 13, D-175).
    * Derived: an average letter is 0.57 of the type size (12, 19 and 8 px), and an option's
    * text may wrap to three lines of 21 px inside its 68 px (R-10's limit for long options).
    */
@@ -259,6 +278,7 @@ export const PHONE_LIMITS = {
   privateViewBytes: 8192,
   controls: 13,
   blocks: 8,
+  headerBadge: 13,
   optionsPerControl: 8,
   cardsPerRow: 8,
   gridRows: Math.floor((PHONE.play.height + PHONE.gridGap) / (PHONE.inPlay.height + PHONE.gridGap)),
@@ -296,6 +316,7 @@ const CONTROL_KEYS: Record<LayoutControl['kind'], readonly string[]> = {
   grid: ['rows', 'cols', 'cells'],
   cards: ['cards', 'tappable'],
   text: ['text', 'tone'],
+  timer: ['totalMs', 'remainingMs', 'paused'],
 };
 const BLOCK_KEYS: Record<PanelBlock['kind'], readonly string[]> = {
   text: ['text', 'tone'],
@@ -390,9 +411,25 @@ function checkCells(problems: Problems, where: string, source: Loose): void {
       problems.add(at, 'must be an object');
       return;
     }
-    problems.keys(at, cell, ['label', 'colour', 'state', 'focus']);
+    problems.keys(at, cell, ['label', 'colour', 'state', 'focus', 'faceDown', 'image', 'badge']);
+    problems.flag(`${at} faceDown`, cell.faceDown);
+    if (cell.faceDown === true && (cell.label !== undefined || cell.mark !== undefined))
+      problems.add(at, 'face-down cell must not carry a label or mark');
     problems.flag(`${at} focus`, cell.focus);
-    problems.text(`${at} label`, cell.label, PHONE_LIMITS.cellLabel, false);
+    problems.text(`${at} label`, cell.label, cell.image === undefined ? PHONE_LIMITS.cellLabel : PHONE_LIMITS.optionLabel, cell.image !== undefined);
+    if (cell.image !== undefined) problems.id(`${at} image`, cell.image);
+    if (cell.faceDown === true && (cell.image !== undefined || cell.badge !== undefined)) problems.add(at, 'face-down cell must not carry a picture or badge');
+    if (cell.badge !== undefined) {
+      if (!isObject(cell.badge)) problems.add(at, 'badge must be an object');
+      else {
+        problems.keys(`${at} badge`, cell.badge, ['colour', 'text', 'tick', 'label']);
+        if (cell.badge.colour === undefined) problems.add(at, 'badge needs a colour');
+        problems.token(`${at} badge colour`, cell.badge.colour);
+        problems.text(`${at} badge text`, cell.badge.text, 2);
+        problems.flag(`${at} badge tick`, cell.badge.tick);
+        if (cell.badge.label !== undefined) problems.text(`${at} badge label`, cell.badge.label, 34);
+      }
+    }
     problems.token(`${at} colour`, cell.colour);
     problems.oneOf(`${at} state`, cell.state, ITEM_STATES, false);
   });
@@ -429,9 +466,14 @@ function checkCards(problems: Problems, where: string, cards: unknown): void {
 }
 function checkControl(problems: Problems, where: string, control: Loose): void {
   const kind = control.kind as LayoutControl['kind'];
-  problems.keys(where, control, ['kind', 'id', 'audience', ...CONTROL_KEYS[kind]]);
+  problems.keys(where, control, ['kind', 'id', 'audience', 'highlighted', ...CONTROL_KEYS[kind]]);
+  problems.flag(`${where} highlighted`, control.highlighted);
   problems.oneOf(`${where} audience`, control.audience, AUDIENCES, false);
   switch (kind) {
+    case 'timer':
+      if (control.paused !== undefined && typeof control.paused !== 'boolean') problems.add(where, 'timer paused must be boolean');
+      if (!isWhole(control.totalMs, 1) || !isWhole(control.remainingMs, 0) || control.remainingMs > control.totalMs) problems.add(where, 'timer requires whole milliseconds within totalMs');
+      break;
     case 'stick':
     case 'dpad':
     case 'tilt':
@@ -567,6 +609,14 @@ export function checkLayout(layout: unknown): string[] {
           ' in the layout too, for players who cannot shake (CTRL-007)',
       );
   }
+  // CTRL-007: each audience receiving tilt must also receive a non-motion control.
+  for (const leader of [false, true]) {
+    const visible = (controls as LayoutControl[]).filter(control => isObject(control) && inAudience(control, leader));
+    if (visible.some(control => control.kind === 'tilt') && !visible.some(control => ['stick', 'dpad', 'button'].includes(control.kind))) {
+      problems.add('layout', 'tilt needs stick/pad/button (CTRL-007)');
+      break;
+    }
+  }
   const bytes = jsonSize(layout);
   if (bytes > PHONE_LIMITS.layoutBytes)
     problems.add(
@@ -585,8 +635,16 @@ export function checkPrivateView(view: unknown): string[] {
   if (notJson !== null) return [notJson];
   if (!isObject(view)) return ['private view: must be an object or null'];
   const problems = new Problems();
-  problems.keys('private view', view, ['revision', 'blocks']);
+  problems.keys('private view', view, ['revision', 'blocks', 'headerBadge']);
   if (!isWhole(view.revision, 0)) problems.add('private view', 'revision must be a whole number');
+  if (view.headerBadge !== undefined) {
+    if (!isObject(view.headerBadge)) problems.add('private view', 'headerBadge must be an object');
+    else {
+      problems.keys('private view headerBadge', view.headerBadge, ['text', 'colour']);
+      problems.text('private view headerBadge text', view.headerBadge.text, PHONE_LIMITS.headerBadge);
+      problems.token('private view headerBadge colour', view.headerBadge.colour);
+    }
+  }
   const blocks = view.blocks;
   if (!Array.isArray(blocks)) {
     problems.add('private view', 'blocks must be a list');
@@ -734,6 +792,7 @@ export function footprintOf(part: LayoutControl | PanelBlock): {
   width: number;
   height: number;
 } {
+  if (part.kind === 'timer') return { width: PHONE.play.width, height: PHONE.line.note };
   if (part.kind === 'grid')
     return gridBox(
       'grid',
@@ -750,7 +809,7 @@ export function footprintOf(part: LayoutControl | PanelBlock): {
       ? { width: PHONE.face, height: PHONE.face }
       : PHONE.inPlay;
   if (part.kind === 'options') {
-    const columns = Math.min(2, part.options.length);
+    const columns = optionColumns(part.options, PHONE.play.width, PHONE.play.height, PHONE.rowGap);
     const rows = Math.ceil(part.options.length / Math.max(1, columns));
     const width = Math.max(0, ...part.options.map(optionWidth));
     const height = part.size === 'large' ? PHONE.optionWidth : PHONE.inPlay.height;
@@ -790,12 +849,19 @@ export interface Packing {
  *   tall and at least 144 px wide (wider for long text); a tappable grid with 89 by 68 px
  *   cells 8 px apart; cards 68 by 93 (89 by 122 if tappable); a read-only grid of 34 px cells.
  * - WORDS (text and figures): either on top of the panel, or in a column of their own at
- *   least 144 px wide beside it, whichever fits (board 4's Peek Poker picker does the latter).
+ *   least 144 px wide beside it, whichever fits (board 4's Ali Bomb picker does the latter).
  *
  * It fits if the columns' widths with their gaps are within 818 and every column's height is
  * within 314. Nothing is ever shrunk below a floor to make it fit.
  */
 export function packPhone(layout: ControllerLayout, view: PrivateView | null): Packing {
+  const timers = layout.controls.filter(c => c.kind === 'timer');
+  if (timers.length) {
+    const body = packPhone({ ...layout, controls: layout.controls.filter(c => c.kind !== 'timer') }, view);
+    const height = body.height + timers.length * (PHONE.line.note + 5);
+    return { ...body, width: Math.max(PHONE.play.width, body.width), height, fits: body.fits && height <= PHONE.play.height,
+      problems: [...body.problems, ...(height > PHONE.play.height ? ['timer row exceeds phone height'] : [])] };
+  }
   const moving: Box[] = [];
   const panel: ((width: number) => Box)[] = [];
   const words: ((width: number) => number)[] = [];
@@ -809,6 +875,7 @@ export function packPhone(layout: ControllerLayout, view: PrivateView | null): P
     panel.push(() => box);
   };
   for (const control of layout.controls) {
+    if (control.id === 'header-heading' && control.kind === 'text' || control.id === 'header-action' && control.kind === 'options' && control.options.length === 1) continue;
     switch (control.kind) {
       case 'stick':
       case 'swipe':
@@ -835,10 +902,7 @@ export function packPhone(layout: ControllerLayout, view: PrivateView | null): P
         );
         const count = control.options.length;
         panel.push((width) => {
-          const columns = Math.max(
-            1,
-            Math.min(2, count, Math.floor((width + PHONE.rowGap) / (widest + PHONE.rowGap))),
-          );
+          const columns = optionColumns(control.options, width, PHONE.play.height, PHONE.rowGap);
           const rows = Math.ceil(count / columns);
           const height = control.size === 'large' ? PHONE.optionWidth : PHONE.inPlay.height;
           return {
@@ -857,6 +921,8 @@ export function packPhone(layout: ControllerLayout, view: PrivateView | null): P
       case 'cards':
         addCards(`cards "${control.id}"`, control.cards, control.tappable === true);
         break;
+      case 'timer':
+        break; // Reserved as a full-width row before packing the body.
       case 'text':
         addWords(control.text, control.tone ?? 'body');
         break;
@@ -1078,6 +1144,7 @@ export function rejectAction(
     case 'button':
     case 'shake':
     case 'tilt':
+    case 'timer':
     case 'text':
       return `"${control.id}" is a ${control.kind}; it is not tapped`;
   }
@@ -1108,7 +1175,7 @@ export function tapSignature(layout: ControllerLayout): string {
           audience,
           control.rows,
           control.cols,
-          control.cells.map((cell) => cell.label ?? ''),
+          control.cells.map((cell) => cell.image ? [cell.label ?? '', cell.image, cell.badge?.colour ?? '', cell.badge?.text ?? '', cell.badge?.tick ?? false] : cell.label ?? ''),
         ]);
         break;
       case 'cards':
@@ -1127,6 +1194,7 @@ export function tapSignature(layout: ControllerLayout): string {
       case 'button':
       case 'shake':
       case 'tilt':
+      case 'timer':
       case 'text':
         break;
     }

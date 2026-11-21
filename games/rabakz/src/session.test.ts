@@ -10,7 +10,7 @@ const bank = (n = 10): Question[] => Array.from({ length: n }, (_, i) => ({
   options: [`Right ${String(i)}`, `Wrong a ${String(i)}`, `Wrong b ${String(i)}`, `Wrong c ${String(i)}`],
   correct: 0, category: 'General', difficulty: 'easy', type: 'multiple-choice', region: 'general',
 }));
-const context = { data: { [QUESTION_DATA]: questionData(bank()) } };
+const context = { data: { 'categories.json': { budgetBytes: 0, categories: [{ id: 'general', title: 'General', region: 'general', plain: { easy: 50, medium: 50, hard: 50 }, pictures: { easy: 0, medium: 0, hard: 0 }, bytes: 0, largestPicture: 0 }] }, [QUESTION_DATA]: questionData(bank()) } };
 const settings = { length: 10, difficulty: 'mixed' } as const;
 
 function playRound(t: ReturnType<typeof twin>, limit: number): number {
@@ -62,4 +62,57 @@ describe('C-10 review: Rabakz through the session runner', { timeout: 60_000 }, 
     expect(t.leaksFound).toEqual([]);
     expect(t.session.ended).toBe(false);
   });
+});
+
+it('PLAT-008 RZ-014 late seat waits safely, starts next question at zero and preserves existing scores', () => {
+  const t = twin({ game: rabakz, seed: 7, players: 2, settings, context });
+  t.step();
+  const before = t.session.state;
+  if (!before) throw new Error('No match');
+  const correct = before.questions[0]?.correct;
+  t.tap('seat-1', 'answer', String(correct)); t.step();
+  const room = joinRoom(t.room, 3); t.session.updateRoom(room);
+  expect(t.session.state?.players[2]).toMatchObject({ score: 0, eligible: false, joinedMidGame: true });
+  expect(t.transport.lastLayout.get('c3')?.controls.some(c => c.id === 'answer')).toBe(false);
+  const existing = t.session.state?.players.slice(0, 2).map(p => p.score);
+  expect(existing).toEqual(before.players.map(p => p.score));
+  for (let i = 0; i < 1000 && t.session.state?.round === 0; i++) t.step();
+  expect(t.session.state?.round).toBe(1);
+  expect(t.session.state?.players[2]).toMatchObject({ score: 0, eligible: true });
+  expect(t.session.state?.players[0]?.score).toBe(100);
+  expect(t.session.state?.players[1]?.score).toBe(0);
+  expect(t.transport.lastLayout.get('c3')?.controls.some(c => c.id === 'answer')).toBe(true);
+  expect(t.leaksFound).toEqual([]);
+  t.session.quit('seat-1', true);
+});
+
+
+it('RZ-004 emits drops held in reveal before the next real question starts', () => {
+  const t = twin({ game: rabakz, seed: 7, players: 2, settings, context });
+  t.session.advance(200); // starts the phone resend throttle
+  t.tap('seat-1', 'skip', 'skip');
+  t.session.advance(1000 / 60);
+  expect(t.session.state?.phase).toBe('reveal');
+  t.session.advance(1000 / 60 * 8); // hold a 33 ms remainder in reveal
+  expect(t.events.filter(e => e.type === 'clock-resync')).toHaveLength(1);
+  t.session.advance(200); // threshold crossed before the phone throttle expires
+  expect(t.session.state?.phase).toBe('reveal');
+  const corrections = t.events.filter(e => e.type === 'clock-resync');
+  expect(corrections).toHaveLength(2);
+  expect(corrections[1]?.droppedMs).toBeCloseTo(1000 / 60 * 8);
+  const deliveredInReveal = t.events.length;
+  for (let i = 0; i < 240 && t.session.state?.phase === 'reveal'; i++) t.session.advance(1000 / 60);
+  expect(t.session.state).toMatchObject({ phase: 'question', round: 1 });
+  expect(t.events).toHaveLength(deliveredInReveal);
+  // A sub-threshold reveal remainder cannot suppress a later in-question stall.
+  t.tap('seat-1', 'skip', 'skip');
+  t.session.advance(1000 / 60);
+  t.session.advance(1000 / 60 * 8);
+  expect(t.events.filter(e => e.type === 'clock-resync')).toHaveLength(2);
+  for (let i = 0; i < 240 && t.session.state?.phase === 'reveal'; i++) t.session.advance(1000 / 60);
+  expect(t.session.state).toMatchObject({ phase: 'question', round: 2 });
+  t.session.advance(8000);
+  const later = t.events.filter(e => e.type === 'clock-resync');
+  expect(later).toHaveLength(3);
+  expect(later[2]?.droppedMs).toBeCloseTo(7900 + 1000 / 60 * 2);
 });

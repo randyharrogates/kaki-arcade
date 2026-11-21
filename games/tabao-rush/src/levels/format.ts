@@ -12,11 +12,14 @@ export interface Anchor {
   readonly stock?: number;
 }
 export type Twist =
+  | { readonly kind: 'lunch-rush' }
+  | { readonly kind: 'pass-counter'; readonly tiles: readonly number[] }
   | { readonly kind: 'split-kitchen'; readonly kitchens: readonly string[] }
   | { readonly kind: 'moving-trolley'; readonly path: readonly number[] }
   | { readonly kind: 'rain-slick'; readonly tiles: readonly number[] }
   | { readonly kind: 'shared-wok'; readonly station: string }
-  | { readonly kind: 'shared-pantry' | 'trade-across' | 'gold-order' | 'sabo'; readonly tiles: readonly number[] };
+  | { readonly kind: 'shared-pantry'; readonly ingredient: string; readonly tiles: readonly number[] }
+  | { readonly kind: 'trade-across' | 'gold-order' | 'sabo'; readonly tiles: readonly number[] };
 export interface LevelDefinition {
   readonly id: string;
   readonly name: string;

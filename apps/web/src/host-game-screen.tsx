@@ -1,0 +1,50 @@
+import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
+import type { ComponentChildren } from 'preact';
+import { contentBoundsRegistration } from './room-code-measure';
+import { Overlap } from './Overlap';
+import type { HostScreen, MountedHostScreen, ScreenProps } from './session-adapter';
+
+/** Mount imperative renderers once; await their preparation before simulation. */
+export function HostGameScreen({ Screen, ready, starting, ...options }: ScreenProps & { Screen: HostScreen; ready?: ((error?: unknown) => void) | undefined; starting?: ComponentChildren }) {
+  const bounds = useMemo(() => contentBoundsRegistration(), [Screen]);
+  useLayoutEffect(() => { bounds.activate(); return () => { bounds.dispose(); }; }, [bounds]);
+  options.contentBounds = bounds.register;
+  if ('mount' in Screen) return <MountedScreen Screen={Screen} ready={ready} starting={starting} {...options}/>;
+  return <Screen {...options}/>;
+}
+function MountedScreen({ Screen, ready, starting, ...options }: ScreenProps & { Screen: MountedHostScreen; ready?: ((error?: unknown) => void) | undefined; starting?: ComponentChildren }) {
+  const [loading, setLoading] = useState(true);
+  const root = useMemo(() => { const element = document.createElement('div'); element.style.position = 'relative'; element.style.height = '100%'; return element; }, []);
+  interface Prepared { node: HTMLDivElement; screen: ReturnType<MountedHostScreen['mount']> }
+  const visible = useRef<Prepared | undefined>(undefined);
+  const mounted = useRef<Prepared | undefined>(undefined);
+  useLayoutEffect(() => {
+    let active = true;
+    const node = document.createElement('div');
+    node.style.position = 'absolute'; node.style.inset = '0'; node.style.height = '100%';
+    node.style.visibility = 'hidden'; root.append(node);
+    const prepared = { node, screen: Screen.mount(node, options) };
+    mounted.current = prepared;
+    setLoading(!visible.current);
+    void prepared.screen.ready.then(() => {
+      if (!active) return;
+      visible.current?.screen.destroy(); visible.current?.node.remove();
+      visible.current = prepared; node.style.visibility = '';
+      setLoading(false); ready?.();
+    }, (error: unknown) => { if (active) ready?.(error); });
+    return () => {
+      active = false;
+      if (visible.current !== prepared) { prepared.screen.destroy(); node.remove(); }
+      if (mounted.current === prepared) mounted.current = undefined;
+    };
+  }, [Screen, root]);
+  useLayoutEffect(() => () => { visible.current?.screen.destroy(); visible.current?.node.remove(); visible.current = undefined; }, []);
+  useLayoutEffect(() => { mounted.current?.screen.update(options); }, [options.clockResync, options.view, options.width, options.height, options.sound, options.soundHistory, options.detail, options.localLeader, options.contentBounds]);
+  const attach = useCallback((element: HTMLDivElement | null): void => {
+    if (element && root.parentNode !== element) element.appendChild(root);
+  }, [root]);
+  return <div class="mounted-game-screen">
+    {loading && <div class="mounted-game-preparation" ref={attach}/>}
+    <Overlap fade surface identity={loading ? 'starting' : 'ready'}>{loading ? starting : <div ref={attach}/>}</Overlap>
+  </div>;
+}

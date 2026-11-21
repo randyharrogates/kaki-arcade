@@ -1,0 +1,59 @@
+
+/Users/randy/projects/personal/web-apps/kaki-arcade-wt/T-13/apps/web/src/game-registry.test.ts
+  47:51  error  Forbidden non-null assertion  @typescript-eslint/no-non-null-assertion
+  51:20  error  Forbidden non-null assertion  @typescript-eslint/no-non-null-assertion
+  51:27  error  Forbidden non-null assertion  @typescript-eslint/no-non-null-assertion
+  53:17  error  Forbidden non-null assertion  @typescript-eslint/no-non-null-assertion
+  54:17  error  Forbidden non-null assertion  @typescript-eslint/no-non-null-assertion
+  58:10  error  Forbidden non-null assertion  @typescript-eslint/no-non-null-assertion
+  62:10  error  Forbidden non-null assertion  @typescript-eslint/no-non-null-assertion
+  63:10  error  Forbidden non-null assertion  @typescript-eslint/no-non-null-assertion
+
+/Users/randy/projects/personal/web-apps/kaki-arcade-wt/T-13/apps/web/src/game-registry.ts
+  14:25  error  `import()` type annotations are forbidden  @typescript-eslint/consistent-type-imports
+
+/Users/randy/projects/personal/web-apps/kaki-arcade-wt/T-13/apps/web/src/host-game-screen.test.ts
+   6:91  error  void is not valid as a constituent in a union type  @typescript-eslint/no-invalid-void-type
+  12:35  error  void is not valid as a constituent in a union type  @typescript-eslint/no-invalid-void-type
+  48:22  error  Unexpected empty arrow function                     @typescript-eslint/no-empty-function
+  55:12  error  Forbidden non-null assertion                        @typescript-eslint/no-non-null-assertion
+
+/Users/randy/projects/personal/web-apps/kaki-arcade-wt/T-13/apps/web/src/host-game-screen.tsx
+  18:8  error  Use an `interface` instead of a `type`  @typescript-eslint/consistent-type-definitions
+
+/Users/randy/projects/personal/web-apps/kaki-arcade-wt/T-13/apps/web/src/host-keyboard.test.ts
+  443:167  error  Unexpected empty method 'join'            @typescript-eslint/no-empty-function
+  443:179  error  Unexpected empty method 'leave'           @typescript-eslint/no-empty-function
+  444:83   error  Unexpected empty method 'preventDefault'  @typescript-eslint/no-empty-function
+
+/Users/randy/projects/personal/web-apps/kaki-arcade-wt/T-13/apps/web/src/local-player.test.ts
+  156:21   error  This assertion is unnecessary since it does not change the type of the expression                                   @typescript-eslint/no-unnecessary-type-assertion
+  156:50   error  Forbidden non-null assertion                                                                                        @typescript-eslint/no-non-null-assertion
+  158:167  error  Unexpected empty method 'join'                                                                                      @typescript-eslint/no-empty-function
+  158:179  error  Unexpected empty method 'leave'                                                                                     @typescript-eslint/no-empty-function
+  158:193  error  Unexpected empty method 'command'                                                                                   @typescript-eslint/no-empty-function
+  159:51   error  Returning a void expression from an arrow function shorthand is forbidden. Please add braces to the arrow function  @typescript-eslint/no-confusing-void-expression
+  159:106  error  Unexpected empty method 'preventDefault'                                                                            @typescript-eslint/no-empty-function
+
+/Users/randy/projects/personal/web-apps/kaki-arcade-wt/T-13/apps/web/src/session-adapter.test.ts
+  307:15   error  `import()` type annotations are forbidden                                          @typescript-eslint/consistent-type-imports
+  313:5    error  Async method 'prepare' has no 'await' expression                                   @typescript-eslint/require-await
+  314:25   error  Unexpected empty async method 'assets'                                             @typescript-eslint/no-empty-function
+  314:96   error  Unexpected empty method 'event'                                                    @typescript-eslint/no-empty-function
+  316:143  error  Unexpected empty arrow function                                                    @typescript-eslint/no-empty-function
+  318:23   error  This assertion is unnecessary since it does not change the type of the expression  @typescript-eslint/no-unnecessary-type-assertion
+  322:19   error  Forbidden non-null assertion                                                       @typescript-eslint/no-non-null-assertion
+
+/Users/randy/projects/personal/web-apps/kaki-arcade-wt/T-13/apps/web/src/session-adapter.ts
+  206:93  error  Unnecessary optional chain on a non-nullish value  @typescript-eslint/no-unnecessary-condition
+
+/Users/randy/projects/personal/web-apps/kaki-arcade-wt/T-13/games/tabao-rush/host/level-select.ts
+  38:7  error  Forbidden non-null assertion  @typescript-eslint/no-non-null-assertion
+
+/Users/randy/projects/personal/web-apps/kaki-arcade-wt/T-13/games/tabao-rush/src/level-select.test.ts
+  79:14  error  Forbidden non-null assertion  @typescript-eslint/no-non-null-assertion
+  84:19  error  Forbidden non-null assertion  @typescript-eslint/no-non-null-assertion
+
+✖ 35 problems (35 errors, 0 warnings)
+  4 errors and 0 warnings potentially fixable with the `--fix` option.
+

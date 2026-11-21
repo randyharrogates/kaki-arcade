@@ -57,6 +57,7 @@ export {
   mergeSettings,
   settingsSchema,
   validateSettings,
+  withSettingDefaults,
 } from './settings';
 export type {
   Audience,
@@ -77,6 +78,7 @@ export type {
   PadButton,
   PanelBlock,
   PrivateView,
+  HeaderBadge,
   ShakeControl,
   StickControl,
   SwipeControl,
@@ -110,3 +112,4 @@ export {
   jsonSize,
   utf8Length,
 } from './json';
+export type { BenchmarkScene, ContentBounds, ContentBoundsProps, ContentBox, GamePresentation } from './presentation';

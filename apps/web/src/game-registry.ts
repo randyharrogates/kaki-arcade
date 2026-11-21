@@ -1,17 +1,35 @@
+import type * as TabaoModule from '../../../games/tabao-rush/src/index';
+import { THEMES } from '@kaki/ui';
+import { createRng, nextFloat } from '@kaki/sim-core';
 import { settingsSchema, validateSettings } from '@kaki/platform';
-import type { GameModule, JsonValue } from '@kaki/platform';
+import type { GameModule, GameMeta, JsonValue, InitContext, SoundCue } from '@kaki/platform';
 // The registry is the sole app-level knowledge of installed modules (PLAT-020).
 import { meta as tabaoRush } from '../../../games/tabao-rush/src/meta';
 import { meta as peekPoker } from '../../../games/peek-poker/src/meta';
+// Metadata has no package subpath yet; retain the existing metadata-only picker import.
 import { meta as rabakz } from '../../../games/rabakz/src/meta';
-export const gameMetas = [tabaoRush, peekPoker, rabakz];
+import type { HostScreen, LoadedGame } from './session-adapter';
+export const consoleE2eEnabled = import.meta.env.DEV && typeof location !== 'undefined' && new URLSearchParams(location.search).get('fixture') === 'console-e2e';
+export const gameMetas: readonly GameMeta[] = consoleE2eEnabled ? [{ id: 'console-e2e', name: 'Console test', blurb: 'Development console integration fixture.', players: { min: 1, max: 8 }, teams: 'none' as const, coop: true, solo: true, localSeat: 'play' as const, midGameJoin: false }] : [tabaoRush, peekPoker, rabakz];
+export { loadControllerImages } from './controller-image-declarations';
+let tabaoModule: typeof TabaoModule | undefined;
+let lastTabaoLevel: string | undefined;
 const selectionChecks = new Map<string, (id: string, settings: JsonValue) => boolean>();
 /** Called only by the host start adapter; phones and the picker import metadata alone. */
 export async function loadGame(id: string) {
   switch (id) {
-    case 'tabao-rush': return register((await import('../../../games/tabao-rush/src/index')).tabaoRush);
+    case 'console-e2e': if (consoleE2eEnabled) return register((await import('./console-e2e.fixture')).consoleE2e); throw new Error('Fixture disabled');
+    case 'tabao-rush': {
+      const module = await import('../../../games/tabao-rush/src/index');
+      tabaoModule = module;
+      const levelId = import.meta.env.DEV && typeof location !== 'undefined' ? new URLSearchParams(location.search).get('level') : null;
+      return register(levelId ? module.createRound({ levelId }) : module.createLevelSelect(lastTabaoLevel));
+    }
     case 'peek-poker': return register((await import('../../../games/peek-poker/src/index')).peekPoker);
-    case 'rabakz': return register((await import('../../../games/rabakz/src/index')).rabakz);
+    case 'rabakz': {
+      const module = await import('@kaki/game-rabakz');
+      return register(module.rabakz);
+    }
     default: throw new Error('Unknown game');
   }
 }
@@ -23,7 +41,7 @@ function register<State, Settings extends object, View>(game: GameModule<State, 
 function selectionCheck<State, Settings extends object, View>(game: GameModule<State, Settings, View>) {
   return (id: string, settings: JsonValue): boolean => {
     if (id !== game.meta.id) return false;
-    try { return validateSettings(settingsSchema(game, { data: {}, saved: null, teams: false }), settings).ok; }
+    try { return validateSettings(settingsSchema(game, { firstInRoom: false, data: {}, saved: null, teams: false }), settings).ok; }
     catch { return false; }
   };
 }
@@ -31,3 +49,69 @@ function selectionCheck<State, Settings extends object, View>(game: GameModule<S
 export function validGameSelection(id: string, settings: JsonValue): boolean {
   return selectionChecks.get(id)?.(id, settings) ?? false;
 }
+
+interface SessionRegistration {
+  selecting?: (view: unknown) => boolean;
+  roundAfterSelection?: (view: unknown) => LoadedGame | null;
+  backToSetup?: (view: unknown) => boolean;
+  record?: () => Promise<{ version: number; validate(value: unknown): value is JsonValue; empty(): JsonValue; savedView(view: unknown, state: unknown): unknown }>;
+  finalHintTheme?: typeof THEMES.console;
+  finalScreen?: boolean;
+  screen?: () => Promise<HostScreen>;
+  viewKey?: () => Promise<(view: unknown) => unknown>;
+  data: Record<string, (context: InitContext, settings: object | null, seed: number) => Promise<JsonValue>>;
+}
+/** Only the registry knows each game's host renderer and declared preload resolvers. */
+export const sessionRegistrations: Record<string, SessionRegistration> = {
+  ...(consoleE2eEnabled ? { 'console-e2e': { screen: async () => (await import('./console-e2e.fixture')).ConsoleE2eScreen as HostScreen, data: {} } } : {}),
+  'tabao-rush': {
+    selecting: view => Boolean(view && typeof view === 'object' && 'levelSelect' in view),
+    backToSetup: view => tabaoModule?.levelBackRequested(view) ?? false,
+    roundAfterSelection: view => {
+      const round = tabaoModule?.roundAfterSelection(view);
+      if (round && view && typeof view === 'object' && 'roundLevelId' in view && typeof view.roundLevelId === 'string') lastTabaoLevel = view.roundLevelId;
+      return round as LoadedGame | null ?? null;
+    },
+    finalHintTheme: THEMES['tabao-rush'], data: {},
+    record: async () => {
+      const { validProgress, emptyProgress } = await import('../../../games/tabao-rush/src');
+      return { version: 1, validate: (value: unknown): value is JsonValue => validProgress(value), empty: emptyProgress, savedView: view => view };
+    },
+    screen: async () => (await import('../../../games/tabao-rush/host')).ConsoleScreen,
+    viewKey: async () => (await import('../../../games/tabao-rush/host')).createPublicViewKey(),
+  },
+  'peek-poker': {
+    record: async () => {
+      const { pokerRecordSchema, savedView } = await import('../../../games/peek-poker/src');
+      return { version: 1, validate: (value: unknown): value is JsonValue => pokerRecordSchema.validate(value),
+        empty: () => ({ bests: { rising: 0, steady: 0 } }), savedView: (view, state) => savedView(view as Parameters<typeof savedView>[0], state as Parameters<typeof savedView>[1]) };
+    },
+    finalHintTheme: THEMES['peek-poker'], finalScreen: true, data: {},
+    screen: async () => (await import('../../../games/peek-poker/host')).ConsoleScreen,
+    viewKey: async () => (await import('../../../games/peek-poker/host')).publicViewKey,
+  },
+  rabakz: {
+    record: async () => {
+      const { RECORD_VERSION, savedView, validRecord, emptyRecord } = await import('@kaki/game-rabakz');
+      return { version: RECORD_VERSION, validate: (value: unknown): value is JsonValue => validRecord(value), empty: () => emptyRecord() as unknown as JsonValue,
+        savedView: (view, state) => savedView(view as Parameters<typeof savedView>[0], state as Parameters<typeof savedView>[1]) };
+    },
+    finalHintTheme: THEMES.rabakz,
+    finalScreen: true,
+    viewKey: async () => { const { publicViewKey } = await import('@kaki/game-rabakz/host'); return view => publicViewKey(view as Parameters<typeof publicViewKey>[0]); },
+    screen: async () => (await import('@kaki/game-rabakz/host')).RabakzScreen,
+    data: {
+      'categories.json': async () => (await import('@kaki/content-rabakz/session')).categories(),
+      'selected-questions.json': async (context, settings, seed) => {
+        const { rabakz, questionData } = await import('@kaki/game-rabakz');
+        const checked = validateSettings(settingsSchema(rabakz, context), settings);
+        if (!checked.ok) throw new Error('Invalid Rabakz settings');
+        const { length, categories, difficulty } = checked.settings;
+        const rng = createRng(seed);
+        return questionData(await (await import('@kaki/content-rabakz/session')).questions({ count: length, categories: categories?.length ? categories : 'mixed', difficulty, region: 'mixed' }, () => nextFloat(rng), (await import('@kaki/game-rabakz')).validRecord(context.saved) ? (context.saved as unknown as { recent: string[] }).recent : []));
+      },
+    },
+  },
+};
+
+export async function loadSoundDemo(): Promise<(cue: { kind: 'unlock' | 'correct' | 'wrong' } | { kind: 'answer'; seat: number }) => SoundCue> { return (await import('@kaki/game-rabakz/host')).scheduleCue; }

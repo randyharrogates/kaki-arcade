@@ -1,0 +1,36 @@
+
+ RUN  v4.1.12 /Users/randy/projects/personal/web-apps/kaki-arcade-wt/R-22
+
+ ❯ apps/web/src/session-adapter.test.ts (26 tests | 1 failed) 782ms
+   × RZ-004 delivers a clock correction even when the display key is stable 5ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  apps/web/src/session-adapter.test.ts > RZ-004 delivers a clock correction even when the display key is stable
+AssertionError: expected { droppedMs: 7900.000000000001, …(1) } to deeply equal { droppedMs: 7900, sequence: 1 }
+
+- Expected
++ Received
+
+  {
+-   "droppedMs": 7900,
++   "droppedMs": 7900.000000000001,
+    "sequence": 1,
+  }
+
+ ❯ apps/web/src/session-adapter.test.ts:345:34
+    343|   expect(f.display?.clockResync?.droppedMs).toBeCloseTo(7900);
+    344|   expect(f.display?.clockResync?.sequence).toBe(1);
+    345|   expect(f.display?.clockResync).toEqual({ droppedMs: 7900, sequence: …
+       |                                  ^
+    346|   expect(f.events.at(-1)).toEqual({ type: 'clock-resync', ...f.display…
+    347|   key = 'scoreboard'; f.frame(17);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 25 passed (26)
+   Start at  15:21:56
+   Duration  1.33s (transform 533ms, setup 0ms, import 457ms, tests 782ms, environment 0ms)
+

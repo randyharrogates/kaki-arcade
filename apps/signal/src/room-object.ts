@@ -1,6 +1,7 @@
 import { createRelay, stunGrant, relayLog } from './core/relay';
 import type { IceGrant } from '@kaki/protocol';
 import type { RelayEnv, TurnProvider } from './core/relay';
+import { dailyCounts } from './counts';
 import { admission } from './admission-object';
 import type { AdmissionEnv, AdmissionTicket } from './admission-object';
 import { encodeSignal, parseHostSubprotocols, PROTOCOL_VERSION, SIGNAL_PING_TEXT, SIGNAL_PONG_TEXT, SIGNAL_SUBPROTOCOL, } from '@kaki/protocol';
@@ -53,6 +54,7 @@ export class RoomObject {
         return this.room;
     }
     async fetch(request: Request): Promise<Response> {
+        if (new URL(request.url).hostname === 'counts' && new URL(request.url).pathname === '/counts') return dailyCounts(request, this.ctx);
         // Authenticate before spending a credential request; revalidate inside the lock.
         const candidate = await this.load();
         const secret = parseHostSubprotocols((request.headers.get('Sec-WebSocket-Protocol') ?? '').split(',').map(value => value.trim()));

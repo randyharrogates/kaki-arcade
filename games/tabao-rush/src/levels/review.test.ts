@@ -8,11 +8,11 @@ const st = (level: LevelDefinition, f: (a: Anchor) => Anchor | null) => ({ ...le
 const attacks: readonly [string, unknown, string][] = [
   ['serving faces wall', st(F, a => a.kind === 'serving' ? { ...a, facing: ((a.facing + 4) % 8) as Anchor['facing'] } : a), 'facing'],
   ['zero cups kopi only', { ...st(F, a => a.container === 'cup' ? { ...a, stock: 0 } : a), allowedDishes: ['kopi-teh'] }, 'cup rack'],
-  ['zero cups both dishes', st(F, a => a.container === 'cup' ? { ...a, stock: 0 } : a), 'cup rack'],
+  ['zero cups both dishes', st(X, a => a.container === 'cup' ? { ...a, stock: 0 } : a), 'cup rack'],
   ['five plates', st(F, a => a.container === 'plate' ? { ...a, stock: a.id === F.stations.find(s => s.container === 'plate')?.id ? 2 : 1 } : a), '6 clean plates'],
   ['no bowls for laksa', st(X, a => a.container === 'bowl' ? null : a), 'bowl rack'],
   ['unused crate', { ...F, stations: [...F.stations, { id: 'pine', tile: 64, facing: 6, kitchen: 'coop', kind: 'crate', ingredient: 'pineapple' }] }, 'known ingredient'],
-  ['drink crate', st(F, a => a.ingredient === 'kopi' ? { ...a, ingredient: 'drink' } : a), 'known ingredient'],
+  ['drink crate', st(X, a => a.ingredient === 'kopi' ? { ...a, ingredient: 'drink' } : a), 'known ingredient'],
   ['ordinal billion', { ...F, ordinal: 1e9 }, 'ordinal'],
   ['ordinal fraction', { ...F, ordinal: 1.5 }, 'ordinal'],
   ['bad venue', { ...F, venue: 'restaurant' }, 'Venue'],
@@ -36,10 +36,10 @@ it('TR-050 catalogue ids ignore case and ordinals are unique', () => {
 it('TR-050 D-093 seeds use default stars, venues and no unimplemented twists', () => {
   for (const level of LEVELS) {
     expect(level.soloThresholds).toEqual([200, 400, 600]);
-    expect(level.twists).toEqual([]);
+    expect(level.twists[0]?.kind).toBe(level.ordinal <= 2 ? 'lunch-rush' : level.ordinal % 2 ? 'pass-counter' : 'moving-trolley');
     expect(validateLevel(level)).toEqual([]);
   }
-  expect(validateLevel(st(F, a => a.ingredient === 'kopi' ? { ...a, ingredient: 'teh' } : a))).toEqual([]);
+  expect(validateLevel(st(X, a => a.ingredient === 'kopi' ? { ...a, ingredient: 'teh' } : a))).toEqual([]);
 });
 it('TR-057 rejects 200x200 with 400 stations before traversal', () => {
   const data = { ...X, width: 200, height: 200, collision: Array.from({ length: 40000 }, () => 'floor'),
@@ -58,10 +58,20 @@ it.each(LEVELS)('TR-050 $id ASCII map matches its footprint and eight spawns', l
   const cells = level.collision.map((tile, i) => {
     const anchor = level.stations.find(a => a.tile === i);
     const spawn = level.spawns.findIndex(s => s.tile === i);
-    return anchor ? symbols[anchor.kind] ?? '?' : spawn >= 0 ? String(spawn + 1) : tile === 'wall' ? 'X' : '.';
+    return anchor ? symbols[anchor.kind] ?? '?' : spawn >= 0 ? String(spawn + 1) : tile === 'wall' ? 'X' : tile === 'counter' ? '=' : '.';
   });
   const rows = Array.from({ length: level.height }, (_, y) => cells.slice(y * level.width, (y + 1) * level.width).join(''));
   expect(rows.every(row => row.length === level.width)).toBe(true);
   expect(cells.filter(c => /^[1-8]$/.test(c))).toHaveLength(8);
   process.stdout.write(`T-06 map ${level.id}\n${rows.join('\n')}\n`);
+});
+
+it('TR-050 rejects the former level 4 link and level 6 station pocket', () => {
+  for(const [index,blocked] of [[3,[36,37,38,51,66]],[5,[32,33,34,47,62,52,53,54]]] as const){
+    const level=LEVELS[index];if(!level)throw new Error('Level');
+    // Isolate the topology rule from station identities and trolley checks.
+    const occupied=new Set(level.stations.map(a=>a.tile));
+    const collision=level.collision.map((kind,tile)=>tile>=16&&tile<=73&&tile%15>0&&tile%15<14&&!occupied.has(tile)?blocked.some(b=>b===tile)?'counter':'floor':kind);
+    expect(validateLevel({...level,collision}).join()).toContain('chokepoint');
+  }
 });

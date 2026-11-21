@@ -1,0 +1,33 @@
+{
+  "arena": "arena-1",
+  "steps": 12600,
+  "cooksPerTeam": 4,
+  "pantryTaken": [
+    27,
+    26
+  ],
+  "method": "Fixture-assisted preparation and travel; real step pantry, orders, service, expiry and stars",
+  "teams": [
+    {
+      "team": 0,
+      "place": 1,
+      "score": 794,
+      "extras": {
+        "rawPoints": 3174,
+        "stars": 3,
+        "cooks": 4
+      }
+    },
+    {
+      "team": 1,
+      "place": 2,
+      "score": 764,
+      "extras": {
+        "rawPoints": 3056,
+        "stars": 3,
+        "cooks": 4
+      }
+    }
+  ],
+  "classification": "Supply ceiling check only; fixture-assisted three-star scores do not establish end-to-end two-star play. T-14c bots / TV UAT remains open."
+}

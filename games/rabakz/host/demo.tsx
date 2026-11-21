@@ -1,22 +1,14 @@
+import { detectOverflow } from './overflow';
 import { render } from 'preact';
 import { countUpDuration, STAGGER_MS } from '@kaki/ui';
 import { RabakzScreen } from './Screen';
-import { rabakz } from '../src/index';
+import { rabakz, savedView } from '../src/index';
 import { advance, answer, scenario, SCENARIOS } from './scenarios';
 import '@kaki/ui/tokens.css';
 
 /** Imported only by dev/index.html; the production game entry has no import of this module. */
 if ((import.meta as ImportMeta & { readonly env: { readonly DEV: boolean } }).env.DEV) {
-  Object.assign(window, { __rzOverflow: () => [...document.querySelectorAll<HTMLElement>('.rz-option')].flatMap((card, index) => {
-    const bounds = card.getBoundingClientRect();
-    return [...card.querySelectorAll<HTMLElement>('*')].filter(child => {
-      const box = child.getBoundingClientRect();
-      return box.left < bounds.left - 1 || box.top < bounds.top - 1 || box.right > bounds.right + 1 || box.bottom > bounds.bottom + 1;
-    }).map(child => {
-      const box = child.getBoundingClientRect();
-      return { card: index, element: child.getAttribute('class'), box: { left: box.left, top: box.top, right: box.right, bottom: box.bottom } };
-    });
-  }) });
+  Object.assign(window, { __rzOverflow: detectOverflow });
   const query = new URLSearchParams(location.search);
   const stateName = SCENARIOS.find(s => s === query.get('state')) ?? 'open';
   const requestedCount = query.has('players') ? Number(query.get('players')) : NaN;
@@ -27,7 +19,8 @@ if ((import.meta as ImportMeta & { readonly env: { readonly DEV: boolean } }).en
   const to = SCENARIOS.find(s => s === query.get('to'));
   let state = scenario(from ?? stateName, count);
   let seeking = !from;
-  const draw = () => { render(<RabakzScreen view={rabakz.publicView(state)} width={innerWidth} height={innerHeight}
+  let saved = false;
+  const draw = () => { render(<RabakzScreen view={saved ? savedView(rabakz.publicView(state), state) : rabakz.publicView(state)} width={innerWidth} height={innerHeight}
     slow={slow} frozenAt={seeking ? at : undefined} {...(query.get('reduced') === '1' ? { reduced: true } : {})} />, document.body);
     if (seeking) requestAnimationFrame(() => { requestAnimationFrame(() => {
       // Effects and the browser font measurement have applied before seeking.
@@ -35,12 +28,24 @@ if ((import.meta as ImportMeta & { readonly env: { readonly DEV: boolean } }).en
         animation.pause();
         animation.currentTime = at;
       }
-      if (from && to) document.documentElement.dataset.rzReady = '1';
+      document.documentElement.dataset.rzReady = '1';
     }); });
   };
   // Perf-only fixture driver retains the mounted screen across real public snapshots.
   if (query.get('perf') === '1') Object.assign(window, {
     __rzPerfState(name: string) {
+      saved = name === 'perf-solo-final';
+      if (name === 'perf-solo-best' || saved) {
+        state = scenario('open', 1);
+        state = { ...state, soloEligible: true, soloBest: 1550,
+          ...(saved ? { phase: 'over' as const, players: state.players.map(p => ({ ...p, score: 1600 })) } : {}) };
+        draw(); return;
+      }
+      if (name === 'final') {
+        state = scenario('open', 8);
+        while (state.phase !== 'final') state = advance(state, state.phase === 'question' ? [{ player: state.players[0]?.info.id ?? '', control: 'skip', revision: 0 }] : []);
+        draw(); return;
+      }
       const next = SCENARIOS.find(value => value === name);
       if (!next) throw new Error('Unknown Rabakz fixture');
       state = scenario(next, 8); draw();

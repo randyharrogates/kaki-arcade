@@ -61,11 +61,11 @@ describe('attacks', () => {
     expect(back).toMatchObject({ eligible: false, joinedMidGame: true, gained: 0 });
     expect(back.score).toBe(0);
   });
-  it('A4 30 s runs from question start and wrong answers do not reset it', () => {
+  it('A4 default 20 s runs from question start and wrong answers do not reset it', () => {
     let s = init();
     s = wait(s, 1000);
     s = step(s, [ans(s, 0, W(s))]);
-    s = wait(s, 798);
+    s = wait(s, 198);
     expect(s.phase).toBe('question');
     s = step(s);
     expect(s.phase).toBe('reveal');
@@ -82,7 +82,7 @@ describe('attacks', () => {
   it('A6 everyone disconnected: idle still reveals, no unlock churn', () => {
     let s = init();
     const all = s.players.map((p) => p.info.id);
-    for (let i = 0; i < 1800; i++) s = step(s, [], all);
+    for (let i = 0; i < 1200; i++) s = step(s, [], all);
     expect(s.phase).toBe('reveal');
   });
   it('A7 player who answered wrong then disconnects does not block unlock', () => {
@@ -111,7 +111,7 @@ describe('attacks', () => {
     const mates = s.players.map((p, i) => [p, i] as const).filter(([p]) => p.info.team === t).map(([, i]) => i);
     s = step(s, mates.map((i) => ans(s, i, C(s))));
     s = wait(s, 16);
-    expect(s.teamScores[required(t)]).toBe(100);
+    expect(s.teamScores[required(t) as 0 | 1]).toBe(100);
     expect(s.teamScores[1 - required(t)]).toBe(0);
   });
   it('A10 cross-team tie scores both teams; results share team place', () => {
@@ -190,7 +190,7 @@ describe('attacks', () => {
   it('A19 private view leaks nothing about own correctness before reveal beyond spec', () => {
     let s = init(3);
     s = step(s, [ans(s, 0, C(s)), ans(s, 1, W(s))]);
-    expect(required(rabakz.privateView(s, id(s, 0))).blocks).toContainEqual({ kind: 'text', text: 'Locked in' });
+    expect(required(rabakz.privateView(s, id(s, 0))).blocks).toContainEqual({ kind: 'text', text: 'Locked in', tone: 'title' });
     expect(rabakz.publicView(s).players.map((p) => p.answered)).toEqual([false, true, false]);
     expect(rabakz.publicView(s).correct).toBeNull();
     expect(rabakz.publicView(s).wrong).toEqual([W(s)]);
@@ -226,7 +226,8 @@ describe('D-071 review fixes', () => {
     expect(s.phase).toBe('scoreboard');
     const controls = rabakz.controllerLayout(s, id(s, 0)).controls;
     expect(controls[0]).toMatchObject({ id: 'continue', audience: 'leader',
-      options: [{ face: 'face-bottom' }] });
+      options: [{ label: 'Continue' }] });
+    expect(controls[0]?.kind === 'options' && controls[0].options[0]).not.toHaveProperty('face');
     for (let i = 0; i < 1199; i++) s = step(s, [], [], null);
     expect(s.phase).toBe('scoreboard');
     s = step(s, [], [], null);
@@ -247,10 +248,10 @@ describe('D-071 review fixes', () => {
     s = step(s, [ans(s, 0, C(s))]);
     s = rabakz.join(rabakz.leave(s, info.id), info);
     s = wait(s, 16);
-    expect(s.teamScores[required(info.team)]).toBe(100);
+    expect(s.teamScores[required(info.team) as 0 | 1]).toBe(100);
     expect(s.players.find((p) => p.info.id === info.id)).toMatchObject({ score: 0, gained: 0 });
   });
-  it('RZ-006 wrong options stay disabled after unlock and cannot be picked again', () => {
+  it('RZ-006 wrong options stay disabled on phones after unlock; host refuses repeats', () => {
     let s = init(2);
     const wrong = W(s);
     s = step(s, [ans(s, 0, wrong), ans(s, 1, W(s, 2))]);
@@ -321,7 +322,7 @@ describe('D-071 review fixes', () => {
     expect(JSON.stringify(selected)).toBe(snapshot);
     expect(s.questions.every((q) => q.options[q.correct] === 'Third')).toBe(true);
     expect(rabakz.publicView(s).question?.picture).toEqual({ file: 'place.webp',
-      alt: 'A building', credit: 'Example photographer' });
+      alt: 'A building' });
     expect(rabakz.assets(s)).toContainEqual({ key: 'place.webp', kind: 'image' });
   });
 });
@@ -333,7 +334,7 @@ function required<T>(value: T | undefined | null): T {
 
 it('RZ-001 RZ-032 a whole match finishes automatically with a null leader', () => {
   let s = init();
-  for (let i = 0; i < 21839; i++) s = step(s, [], [], null);
+  for (let i = 0; i < 15839; i++) s = step(s, [], [], null);
   expect(rabakz.isOver(s)).toBe(false);
   s = step(s, [], [], null);
   expect(rabakz.isOver(s)).toBe(true);
@@ -389,11 +390,11 @@ describe('round 2', () => {
     const s = rabakz.join(init(2), { id: 'new', seat: 3, name: 'N', colour: 'seat-3' });
     expect(s.players[2]).toMatchObject({ joinedMidGame: false, eligible: true });
   });
-  it('B5 picture credit and alt public; assets use file', () => {
+  it('B5 only picture file and alt public before reveal; assets use file', () => {
     const b = bank(10).map((q) => ({ ...q, type: 'picture' as const, picture: { file: `p-${q.id}.webp`, alt: 'A thing', credit: 'Ann, CC BY 4.0', sourceUrl: 'https://x/merlion', licence: 'CC BY 4.0', bytes: 1 } }));
     const s = rabakz.init(1, makePlayers(2, false), DEFAULT_SETTINGS, { data: { [QUESTION_DATA]: questionData(b) }, saved: null, teams: false });
     const pv = rabakz.publicView(s);
-    expect(required(pv.question).picture).toEqual({ file: 'p-q-0.webp', alt: 'A thing', credit: 'Ann, CC BY 4.0' });
+    expect(required(pv.question).picture).toEqual({ file: 'p-q-0.webp', alt: 'A thing' });
     expect(JSON.stringify(pv).includes('merlion')).toBe(false);
     expect(rabakz.assets(s)).toHaveLength(10);
   });

@@ -1,0 +1,62 @@
+
+ RUN  v4.1.12 /Users/randy/projects/personal/web-apps/kaki-arcade-wt/T-12b
+
+{"level":2,"seed":808,"dishes":17,"score":822,"expired":8,"stars":0,"longest":2.8833333333333333,"p95":0.49995899999998983,"served":["kopi-teh","chicken-rice"]}
+{"level":2,"seed":809,"dishes":17,"score":1013,"expired":9,"stars":0,"longest":3,"p95":0.25658300000031886,"served":["kopi-teh","chicken-rice"]}
+{"level":2,"seed":810,"dishes":15,"score":712,"expired":8,"stars":0,"longest":3.033333333333333,"p95":0.23195900000064285,"served":["kopi-teh","chicken-rice"]}
+{"level":2,"seed":811,"dishes":16,"score":930,"expired":7,"stars":0,"longest":3.966666666666667,"p95":0.22266700000000128,"served":["chicken-rice","kopi-teh"]}
+{"perf":true,"level":2,"samples":37800,"p95":0.23720800000046438,"p99":0.44379099999969185}
+ ❯ games/tabao-rush/src/rules/bots-every-level.test.ts (22 tests | 4 failed | 16 skipped) 11266ms
+   × TR-053 preserves a human partial plate (seed 808) 181ms
+   × TR-053 preserves a human partial plate (seed 809) 192ms
+   × TR-053 preserves a human partial plate (seed 810) 218ms
+   × TR-053 routes beside an idle person at the chicken crate 394ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  games/tabao-rush/src/rules/bots-every-level.test.ts > TR-053 preserves a human partial plate (seed 808)
+ FAIL  games/tabao-rush/src/rules/bots-every-level.test.ts > TR-053 preserves a human partial plate (seed 809)
+ FAIL  games/tabao-rush/src/rules/bots-every-level.test.ts > TR-053 preserves a human partial plate (seed 810)
+AssertionError: expected 'held' not to be 'held' // Object.is equality
+ ❯ games/tabao-rush/src/rules/bots-every-level.test.ts:165:37
+    163|     s=game.step(s,createTick(),STEP_MS);
+    164|     const portion=items(s).find(i=>i.id===id);
+    165|     expect(portion?.place.kind).not.toBe('held');
+       |                                     ^
+    166|     if(portion) expect(portion.contents?.some(f=>f.id===id+1)).toBe(tr…
+    167|   }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  games/tabao-rush/src/rules/bots-every-level.test.ts > TR-053 routes beside an idle person at the chicken crate
+AssertionError: expected { id: 'human', …(7) } to match object { x: 2.5, y: 1.5 }
+(6 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "x": 2.5,
+-   "y": 1.5,
++   "x": 2.2273904597625993,
++   "y": 2.0229231453592806,
+  }
+
+ ❯ games/tabao-rush/src/rules/bots-every-level.test.ts:193:44
+    191|   }
+    192|   expect(fetched).toBe(true);
+    193|   expect(s.cooks.find(c=>c.id===human.id)).toMatchObject({x:humanCook.…
+       |                                            ^
+    194| },60000);
+    195|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  4 failed | 2 passed | 16 skipped (22)
+   Start at  12:02:02
+   Duration  11.79s (transform 351ms, setup 0ms, import 429ms, tests 11.27s, environment 0ms)
+
+
+CHECK_EXIT=1

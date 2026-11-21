@@ -1,11 +1,13 @@
-import { inlineStyle, revealTransition, animateBlockWipe, needsBlockWipe, blockMasks, layoutIdentity, successFrames, loadScreenFonts } from './Screen';
+import { isValidElement, toChildArray } from 'preact';
+import type { ComponentChildren } from 'preact';
+import { applyClockCorrection, QuestionFrame, inlineStyle, revealTransition, animateBlockWipe, needsBlockWipe, blockMasks, layoutIdentity, successFrames, loadScreenFonts } from './Screen';
 import * as ts from 'typescript';
 import { readFileSync } from 'node:fs';
-import { describe, expect, it } from 'vitest';
-import { motionGeometry, blend, GHOST_OPACITY, contrastRatio, COLOUR_TOKENS, PLAYER_COLOURS, SEAT_NUMERAL, THEMES, tvType } from '@kaki/ui';
+import { describe, expect, it, vi } from 'vitest';
+import { motionGeometry, blend, GHOST_OPACITY, contrastRatio, COLOUR_TOKENS, PLAYER_COLOURS, SEAT_NUMERAL, THEMES, tvType, space, lineHeight } from '@kaki/ui';
 import { rabakz } from '../src/index';
 import { advance, answer, LONG_OPTION, LONG_PROMPT, scenario, SCENARIOS } from './scenarios';
-import { questionFit, SCREEN, screenModel, screenScale, viewportStyle, textLines, fallbackMeasure, createFitCache } from './view-model';
+import { questionFit, SCREEN, revealOutcome, screenModel, screenScale, viewportStyle, textLines, fallbackMeasure, createFitCache } from './view-model';
 
 function model(name: typeof SCENARIOS[number]) {
   const result = screenModel(rabakz.publicView(scenario(name)));
@@ -14,12 +16,12 @@ function model(name: typeof SCENARIOS[number]) {
 }
 
 describe('R-03 public screen model', () => {
-  for (const name of SCENARIOS) it(`RZ-003 RZ-031 ${name} uses a stepped real rule state`, () => {
+  for (const name of SCENARIOS.filter(name => !name.startsWith('scoreboard') && !name.startsWith('podium'))) it(`RZ-003 RZ-031 ${name} uses a stepped real rule state`, () => {
     const m = model(name);
-    expect(m.heading).toBe((name === 'next-question' || name === 'perf-next-question') ? 'Question 2 of 10' : 'Question 1 of 10');
+    expect(m.heading).toBe(name.startsWith('reveal-teams') ? 'Question 10 of 10' : (name === 'next-question' || name === 'perf-next-question') ? 'Question 2 of 10' : 'Question 1 of 10');
     expect(m.options.map(o => o.shape)).toEqual(['cross', 'circle', 'square', 'triangle']);
     expect(m.options).toHaveLength(4);
-    expect(JSON.stringify(m)).not.toMatch(/timer|countdown|time left|progress|elapsed|fastest|seconds/iu);
+    expect(JSON.stringify(m)).not.toMatch(/firstCorrect|firstWorth|elapsed|fastest/iu);
     expect(m.players).toHaveLength(name === 'one-player' ? 1 : ['departed-winner', 'departed-during-reveal'].includes(name) ? 7 : 8);
     expect(m.fit.fits).toBe(true);
   });
@@ -55,16 +57,16 @@ describe('R-03 public screen model', () => {
     const schema = readFileSync('content/rabakz/src/schema.ts', 'utf8');
     expect(schema).toContain('prompt: 120'); expect(schema).toContain('option: 40');
     expect(LONG_PROMPT).toHaveLength(120); expect(LONG_OPTION).toHaveLength(40);
-    for (const picture of [false, true]) {
+    for (const teams of [false, true]) for (const picture of [false, true]) {
       for (const reveal of [false, true]) {
-        const fit = questionFit(LONG_PROMPT, Array.from({ length: 4 }, () => LONG_OPTION), picture, reveal);
+        const fit = questionFit(LONG_PROMPT, Array.from({ length: 4 }, () => LONG_OPTION), picture, reveal, fallbackMeasure, teams);
         expect(fit.fits).toBe(true);
         expect(fit.options.every(o => o.size === tvType.body)).toBe(true);
-        for (const [width, height] of [[1280, 720], [1920, 1080], [3840, 2160]]) {
-          const scale = screenScale(width ?? 0, height ?? 0);
+        for (const [width, height] of [[720, 405], [1280, 720], [1920, 1080], [3840, 2160]] as const) {
+          const scale = screenScale(width, height);
           expect(fit.needed * scale).toBeLessThanOrEqual(fit.available * scale);
-          expect(SCREEN.width * scale).toBeLessThanOrEqual(width ?? 0);
-          expect(SCREEN.height * scale).toBeLessThanOrEqual(height ?? 0);
+          expect(SCREEN.width * scale).toBeLessThanOrEqual(width);
+          expect(SCREEN.height * scale).toBeLessThanOrEqual(height);
         }
       }
     }
@@ -90,11 +92,11 @@ describe('R-03 public screen model', () => {
       }
     }
   });
-  it('RZ-003 has no runtime rules-state dependency, HTML sink or time-pressure element', () => {
+  it('RZ-003 has no runtime rules-state dependency or HTML sink', () => {
     const component = readFileSync('games/rabakz/host/Screen.tsx', 'utf8');
     const vm = readFileSync('games/rabakz/host/view-model.ts', 'utf8');
     expect(vm).toContain("import type { publicView }");
-    expect(component).not.toMatch(/from ['"].*rules|innerHTML|dangerouslySetInnerHTML|<progress|<time\b|countdown|timer/iu);
+    expect(component).not.toMatch(/from ['"].*rules\/(?!signed)|innerHTML|dangerouslySetInnerHTML/iu);
     expect(vm).not.toMatch(/\bState\b|\.questions\b|\.elapsed\b|\.tick\b|\.firstCorrect\b/u);
     expect(component).toContain('clipPath'); expect(component).toContain('GHOST_OPACITY');
   });
@@ -122,10 +124,10 @@ it('NFR-A11Y every text/shape/seat pair clears large-text and graphical contrast
 });
 
 it('RZ-030 CSS length boundary always supplies units to Preact', () => {
-  for (const [width, height] of [[1280, 720], [1920, 1080], [3840, 2160]] as const) {
+  for (const [width, height] of [[720, 405], [1280, 720], [1920, 1080], [3840, 2160]] as const) {
     for (const value of Object.values(viewportStyle(width, height))) expect(value).toMatch(/^\d+px$/u);
   }
-  for (const name of SCENARIOS) {
+  for (const name of SCENARIOS.filter(name => !name.startsWith('scoreboard') && !name.startsWith('podium'))) {
     const m = model(name);
     for (const value of [m.fit.fontSize, m.fit.promptHeight, ...m.options.map(o => o.fontSize)]) expect(value).toMatch(/^[\d.]+px$/u);
   }
@@ -154,17 +156,19 @@ it('RZ-030 measurements decide stepping; CSS receives unbroken text', () => {
 
 
 it('RZ-030 picture boxes retain a readable golden media panel at every output size', () => {
-  for (const name of ['picture', 'longest-text'] as const) {
-    const fit = model(name).fit;
+  for (const teams of [false, true]) for (const name of ['picture', 'longest-text'] as const) {
+    const view = rabakz.publicView(scenario(name));
+    if (!view.question) throw new Error('Missing question');
+    const fit = questionFit(view.question.prompt, view.question.options, true, false, fallbackMeasure, teams);
     const media = fit.boxes.media;
     expect(media.height).toBeGreaterThanOrEqual(name === 'picture' ? 377 : 144);
     expect(media.width / media.height).toBeCloseTo(1.618, 3);
 
-    for (const [width, height] of [[1280, 720], [1920, 1080], [3840, 2160]] as const) {
+    for (const [width, height] of [[720, 405], [1280, 720], [1920, 1080], [3840, 2160]] as const) {
       const scale = screenScale(width, height);
       expect(media.height * scale).toBeGreaterThanOrEqual((name === 'picture' ? 377 : 144) * scale);
       expect((media.x + media.width) * scale).toBeLessThan(width);
-      expect(fit.boxes.options.y + fit.boxes.options.height).toBeLessThanOrEqual(1080 - 55 - 377 - 13);
+      expect(fit.boxes.options.y + fit.boxes.options.height).toBeLessThanOrEqual(fit.boxes.awards.y - 13);
       expect(fit.fits).toBe(true);
     }
   }
@@ -265,18 +269,18 @@ it('RZ-030 picture maximum copy, eight wide names and three winners fit beside m
   const open = screenModel({ ...rabakz.publicView(scenario('longest-reveal')), phase: 'question' });
   expect(open?.fit.boxes).toEqual(fit.boxes);
   expect(open?.fit.options).toEqual(fit.options);
-  for (const [width, height] of [[1280, 720], [1920, 1080], [3840, 2160]] as const) {
+  for (const [width, height] of [[720, 405], [1280, 720], [1920, 1080], [3840, 2160]] as const) {
     const scale = screenScale(width, height);
     expect(fit.boxes.media.height * scale).toBe(144 * scale);
     expect(fit.boxes.media.x + fit.boxes.media.width).toBeLessThan(fit.boxes.prompt.x);
     expect(fit.boxes.options.x).toBe(SCREEN.safe);
-    expect(fit.boxes.prompt.y + fit.boxes.prompt.height).toBeLessThan(fit.boxes.options.y);
+    expect(fit.boxes.prompt.y + fit.boxes.prompt.height).toBeLessThanOrEqual(fit.boxes.options.y);
     for (const box of Object.values(fit.boxes)) {
       expect((box.x + box.width) * scale).toBeLessThanOrEqual(width);
       expect((box.y + box.height) * scale).toBeLessThanOrEqual(height - 55 * scale);
     }
     for (const option of fit.options) {
-      expect(option.lines.length * option.size * 1.3 + 55 + 5 + 16).toBeLessThanOrEqual(fit.optionHeight);
+      expect(option.lines.length * option.size * 1.3 + 55 + 5 + 2 * SCREEN.padding).toBeLessThanOrEqual(fit.optionHeight);
     }
     expect(fit.boxes.options.y + fit.boxes.options.height).toBeLessThan(fit.boxes.awards.y);
   }
@@ -303,6 +307,9 @@ it('RZ-005 locked-out copy has one visible and accessible status', () => {
   const source = readFileSync('games/rabakz/host/Screen.tsx', 'utf8');
   expect(source).not.toContain('Answered, locked out');
   expect(source).not.toContain("' ⊘ Locked out'");
+  const teamPath = source.slice(source.indexOf('class="rz-team-player-status"'), source.indexOf('</section>)}</div>'));
+  expect(teamPath).toContain('<Copy identity=');
+  expect(teamPath).toContain("p.status === 'Locked out' ? '⊘ ' : p.status === 'Thinking' ? '••• ' : '→ '");
   expect(source).toContain("p.status === 'Locked out' ? '⊘ '");
 });
 
@@ -314,7 +321,7 @@ it('RZ-005 every public field and visible seat field hides a correct answer unti
     expect(after).toEqual(before);
     expect(screenModel(after)).toEqual(screenModel(before));
   }
-  expect(readFileSync('games/rabakz/host/Screen.tsx', 'utf8')).not.toContain('Answered');
+  expect(screenModel(before)?.teams).toEqual([]); // The split Answered row is team-only (D-216).
 });
 it('RZ-030 fit cache measures once per question, measure and font epoch, independent of viewport', () => {
   const fit = createFitCache();
@@ -500,4 +507,337 @@ it('RZ-031 early reveal runs once after its question wipe, including consecutive
   expect(revealTransition(previous, 'new', true, true)).toBeNull();
   expect(revealTransition(previous, 'new', true, false)).toEqual({ was: false });
   expect(revealTransition(previous, 'new', true, false)).toBeNull();
+});
+
+it('RZ-032 fallback mono fitting waits for fonts.ready without a bundled font', async () => {
+  let ready!: () => void;
+  let refreshed = false;
+  const loaded: string[] = [];
+  const pending = loadScreenFonts({ ready: new Promise<void>(resolve => { ready = resolve; }),
+    load: name => { loaded.push(name); return Promise.resolve([]); } },
+  { display: 'serif', body: 'sans-serif', mono: 'monospace' }, () => { refreshed = true; });
+  expect(loaded).toEqual([]);
+  ready();
+  await pending;
+  expect(loaded).toContain('34px monospace');
+  expect(refreshed).toBe(true);
+  const css = readFileSync('games/rabakz/host/screen.css', 'utf8');
+  expect(css).not.toContain('@font-face');
+  expect(css).toContain('font-family: var(--ka-font-mono); font-variant-numeric: tabular-nums');
+
+});
+
+it('RZ-032 results boundary animations match the shared crossfade helper', async () => {
+  const { crossfade } = await import('@kaki/ui');
+  const { animateResultsCrossfade } = await import('./Screen');
+  const incoming = { closest: () => null, animate: vi.fn() };
+  const outgoing = { closest: () => null, animate: vi.fn() };
+  animateResultsCrossfade(incoming as unknown as HTMLElement, outgoing as unknown as HTMLElement, false, 2);
+  const shared = crossfade({ reduced: false });
+  expect(incoming.animate).toHaveBeenCalledWith(shared.incoming.keyframes, { ...shared.incoming.options, duration: shared.incoming.options.duration * 2 });
+  expect(outgoing.animate).toHaveBeenCalledWith(shared.outgoing.keyframes, { ...shared.outgoing.options, duration: shared.outgoing.options.duration * 2 });
+  incoming.animate.mockClear(); outgoing.animate.mockClear();
+  animateResultsCrossfade(incoming as unknown as HTMLElement, outgoing as unknown as HTMLElement, true, 1);
+  expect(incoming.animate).not.toHaveBeenCalled();
+  expect(outgoing.animate).not.toHaveBeenCalled();
+});
+
+
+it('RZ-030 RZ-031 question and reveal reserve header clearance and report failed copy honestly', () => {
+  for (const state of SCENARIOS.filter(name => !name.startsWith('scoreboard') && !name.startsWith('podium'))) {
+    const m = model(state);
+    for (const [width, height] of [[720, 405], [1280, 720], [1920, 1080], [3840, 2160]] as const) {
+      const scale = screenScale(width, height);
+      expect(Number.parseFloat(m.fit.promptHeadroom)).toBeGreaterThanOrEqual(m.fit.size * 10 / 55);
+      const descenders = Number.parseFloat(m.fit.promptDescenders);
+      expect(descenders).toBe(m.fit.size === tvType.display ? space[21] : m.fit.size === tvType.title ? space[13] : space[8]);
+      expect(m.fit.boxes.prompt.height).toBe(m.fit.lines.length * m.fit.size * lineHeight.display + Number.parseFloat(m.fit.promptHeadroom) + descenders);
+      expect(m.fit.boxes.prompt.y * scale).toBeCloseTo((SCREEN.safe + SCREEN.header + SCREEN.headerGap) * scale);
+      expect(m.fit.boxes.options.y + m.fit.boxes.options.height).toBeLessThanOrEqual(m.fit.boxes.awards.y - SCREEN.sectionGap + 0.001);
+      expect(m.fit.boxes.awards.y + m.fit.boxes.awards.height).toBe(SCREEN.height - SCREEN.safe);
+      expect(m.fit.fits).toBe(true);
+    }
+  }
+  expect(questionFit('Impossible prompt '.repeat(1000), ['Answer'], true).fits).toBe(false);
+  expect(readFileSync('games/rabakz/host/Screen.tsx', 'utf8')).toContain("data-fit={model.fit.fits ? 'fits' : 'failed'}");
+});
+
+it('RZ-030 round 22 prompt heights include both font edges', () => {
+  const heights = Object.fromEntries(['jack-u', 'non-picture-question', 'picture-question', 'picture', 'longest-text', 'longest-reveal'].map(name => {
+    const fit = model(name as typeof SCENARIOS[number]).fit;
+    return [name, { size: fit.size, lines: fit.lines.length, height: fit.boxes.prompt.height, descenders: Number.parseFloat(fit.promptDescenders), optionsBottom: fit.boxes.options.y + fit.boxes.options.height }];
+  }));
+  expect(heights).toMatchInlineSnapshot(`
+    {
+      "jack-u": {
+        "descenders": 13,
+        "height": 136,
+        "lines": 2,
+        "optionsBottom": 635,
+        "size": 55,
+      },
+      "longest-reveal": {
+        "descenders": 8,
+        "height": 152,
+        "lines": 4,
+        "optionsBottom": 635,
+        "size": 34,
+      },
+      "longest-text": {
+        "descenders": 8,
+        "height": 152,
+        "lines": 4,
+        "optionsBottom": 635,
+        "size": 34,
+      },
+      "non-picture-question": {
+        "descenders": 21,
+        "height": 131,
+        "lines": 1,
+        "optionsBottom": 635,
+        "size": 89,
+      },
+      "picture": {
+        "descenders": 13,
+        "height": 81,
+        "lines": 1,
+        "optionsBottom": 635,
+        "size": 55,
+      },
+      "picture-question": {
+        "descenders": 13,
+        "height": 81,
+        "lines": 1,
+        "optionsBottom": 635,
+        "size": 55,
+      },
+    }
+  `);
+  expect(readFileSync('games/rabakz/host/screen.css', 'utf8')).toContain('.rz-question h1 > .rz-copy > div { padding-top: var(--rz-prompt-headroom); padding-bottom: var(--rz-prompt-descenders); }');
+});
+
+
+it('RZ-030 RZ-032 round 26 pads header ink inside its layout and prompt ink inside its mask', () => {
+  const css = readFileSync('games/rabakz/host/screen.css', 'utf8');
+  expect(css).toContain('.rz-header > :first-child .rz-copy > div { padding-top: 0; padding-bottom: var(--ka-space-13); }');
+  expect(css).toContain('.rz-question h1 > .rz-copy > div { padding-inline: var(--ka-space-5); }');
+  // Incoming and .rz-old are both direct div children; their clearance matches.
+  expect(css).toContain('.rz-header > :last-child .rz-copy > div { padding-bottom: var(--ka-space-13); }');
+  expect(34 + 0 + 13 + 8).toBe(SCREEN.header + SCREEN.headerGap);
+  const source = readFileSync('games/rabakz/host/Screen.tsx', 'utf8');
+  expect(source).toContain('x: m.fit.boxes.prompt.x - space[5], width: m.fit.boxes.prompt.width + 2 * space[5]');
+});
+
+
+describe('R-18 RZ-008 outcome streak', () => {
+  for (const count of [1, 4, 8]) for (const teams of [false, true]) for (const streak of [0, 1, 2, 3, 4]) {
+    it(`shows one winner at ${String(streak)} with ${String(count)} players, teams ${String(teams)}`, () => {
+      const state = scenario('reveal-one-winner', count);
+      const view = rabakz.publicView({ ...state, teams, players: state.players.map(p => ({ ...p, streak })) });
+      expect(screenModel(view)?.outcome).toBe('Mei got it' + (streak < 2 ? '' : ` · Streak ${String(streak)}` + (streak >= 3 ? ' · +50 bonus' : '')));
+    });
+  }
+  for (const name of ['reveal-tie', 'reveal-teams', 'reveal-nobody'] as const) it(`omits streak for ${name}`, () => {
+    const state = scenario(name);
+    const view = rabakz.publicView({ ...state, players: state.players.map(p => ({ ...p, streak: 4 })) });
+    // Team/tie outcomes with several winners remain unchanged.
+    if (name === 'reveal-teams') view.winners = view.players.slice(0, 2);
+    expect(screenModel(view)?.outcome).not.toContain('Streak');
+  });
+  it('names the doubled bonus in a final-round question (RZ-009)', () => {
+    const state = scenario('reveal-one-winner');
+    const view = { ...rabakz.publicView({ ...state, players: state.players.map(p => ({ ...p, streak: 3 })) }), finalRound: true };
+    expect(screenModel(view)?.outcome).toBe('Mei got it · Streak 3 · +100 bonus');
+    view.winners = view.winners.map(p => ({ ...p, name: 'W'.repeat(12) }));
+    expect(screenModel(view)?.outcome).toBe(`${'W'.repeat(12)} got it · Streak 3 · +100 bonus`);
+  });
+  it('keeps twelve wide glyph names whole with the full suffix in the design-unit outcome line', () => {
+    for (const name of ['W'.repeat(12), '麗'.repeat(12), '😀'.repeat(12)]) {
+      const state = scenario('reveal-one-winner');
+      const view = rabakz.publicView({ ...state, players: state.players.map(p => ({ ...p, streak: 4 })) });
+      view.winners = view.winners.map(p => ({ ...p, name }));
+      const m = screenModel(view); expect(m).not.toBeNull();
+      for (const [w, h] of [[1920, 1080], [1280, 720]] as const) {
+        const scale = screenScale(w, h);
+        expect(m?.outcome).toBe(`${name} got it · Streak 4 · +50 bonus`);
+        expect(fallbackMeasure(m?.outcome ?? '', tvType.body, 'body') * scale).toBeLessThanOrEqual(SCREEN.innerWidth * scale);
+        expect(m?.fit.fits).toBe(true);
+      }
+    }
+  });
+  it('measures full copy then drops bonus, then streak, preserving the base even if it cannot fit', () => {
+    const state = scenario('reveal-one-winner');
+    const view = rabakz.publicView({ ...state, players: state.players.map(p => ({ ...p, streak: 4 })) });
+    const measure = vi.fn((text: string) => text.length);
+    const base = 'Mei got it', short = base + ' · Streak 4', full = short + ' · +50 bonus';
+    for (const [width, expected] of [[full.length, full], [short.length, short], [base.length, base], [0, base]] as const) {
+      expect(revealOutcome(view, width, measure)).toBe(expected);
+    }
+    expect(measure).toHaveBeenCalledWith(full, tvType.body, 'body');
+    expect(measure).toHaveBeenCalledWith(short, tvType.body, 'body');
+    expect(revealOutcome({ ...view, phase: 'question' }, 100, measure)).toBe('');
+  });
+  it('retains at least 4.5:1 contrast on the existing outcome surface', () => {
+    for (const paint of [THEMES.rabakz.background.colour, ...THEMES.rabakz.background.treatment.paints]) {
+      expect(contrastRatio(THEMES.rabakz.background.ink, paint)).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+});
+
+it('RZ-009 final card copy and golden panel fit both TV sizes', async () => {
+  const { finalCardModel } = await import('./view-model');
+  for (const [length, line] of [[10, 'The last question scores double'], [30, 'The last 3 questions score double'], [50, 'The last 5 questions score double']] as const) {
+    const card = finalCardModel({ ...rabakz.publicView(scenario('open')), length });
+    expect(card.title).toBe('Final round');
+    expect(card.line).toBe(line);
+    expect(card.badge).toBe('×2');
+    expect(card.width / card.height).toBeCloseTo(1.618, 3);
+    expect(fallbackMeasure(card.title, tvType.hero, 'display')).toBeLessThan(card.width - 2 * space[55]);
+    expect(fallbackMeasure(card.line, tvType.title, 'body')).toBeLessThan(card.width - 2 * space[55]);
+    for (const [width, height] of [[1920,1080],[1280,720]]) {
+      const scale = screenScale(width ?? 0, height ?? 0);
+      expect((card.width + 2 * SCREEN.safe) * scale).toBeLessThanOrEqual(width ?? 0);
+      expect((card.height + 2 * SCREEN.safe) * scale).toBeLessThanOrEqual(height ?? 0);
+    }
+  }
+});
+
+it('RZ-009 Double points chip stays on final questions and reveals', () => {
+  const view = rabakz.publicView(scenario('open'));
+  for (const finalRound of [false, true]) for (const phase of ['question', 'reveal'] as const) {
+    const model = screenModel({ ...view, phase, finalRound });
+    expect(model?.doublePoints).toBe(finalRound);
+    if (!model) throw new Error('Missing question model');
+    const chips: ComponentChildren[] = [];
+    const visit = (children: ComponentChildren): void => {
+      for (const child of toChildArray(children)) if (isValidElement(child)) {
+        if ('class' in child.props && child.props.class === 'rz-double-chip') chips.push(child.props.children);
+        visit(child.props.children);
+      }
+    };
+    visit(QuestionFrame({ model, reduced: true }));
+    expect(chips).toEqual(finalRound ? ['Double points'] : []);
+  }
+});
+
+it.each(['question → final', 'final → question'])('RZ-009 %s uses the paired slow crossfade', async () => {
+  const { animateResultsCrossfade } = await import('./Screen');
+  const { crossfade } = await import('@kaki/ui');
+  for (const reduced of [false, true]) {
+    const incoming = { closest: () => null, animate: vi.fn() };
+    const outgoing = { closest: () => null, animate: vi.fn() };
+    animateResultsCrossfade(incoming as unknown as HTMLElement, outgoing as unknown as HTMLElement, reduced, 1);
+    if (reduced) {
+      expect(incoming.animate).not.toHaveBeenCalled();
+      expect(outgoing.animate).not.toHaveBeenCalled();
+    } else {
+      expect(incoming.animate).toHaveBeenCalledTimes(1);
+      expect(outgoing.animate).toHaveBeenCalledTimes(1);
+      const paired = crossfade({ reduced });
+      expect(incoming.animate.mock.calls[0]).toEqual([paired.incoming.keyframes, { ...paired.incoming.options, delay: paired.incoming.options.delay }]);
+      expect(outgoing.animate.mock.calls[0]).toEqual([paired.outgoing.keyframes, { ...paired.outgoing.options, delay: paired.outgoing.options.delay }]);
+    }
+  }
+});
+
+it('RZ-005 RZ-012 team public fields and screen hide each correct press until reveal', () => {
+  const open = scenario('open');
+  const state = { ...open, teams: true, players: open.players.map((p, i) => ({ ...p, info: { ...p.info, team: (i % 2) as 0 | 1 } })) };
+  const before = rabakz.publicView(state);
+  for (let seat = 0; seat < 8; seat++) {
+    const after = rabakz.publicView(advance(state, [answer(state, seat, state.questions[0]?.correct ?? 0)]));
+    expect(after).toEqual(before);
+    expect(after.teamAwards ?? [0, 0]).toEqual([0, 0]);
+    expect(screenModel(after)).toEqual(screenModel(before));
+  }
+});
+
+it('RZ-007 carries worth and signed losses to the TV reveal model', () => {
+  const view = rabakz.publicView(scenario('reveal-tie'));
+  const display = screenModel({ ...view, worth: 30,
+    players: view.players.map((p, index) => index === 0 ? { ...p, gained: -50 } : p) });
+  expect(display?.worth).toBe(30);
+  expect(display?.players[0]?.wonLabel).toBe('−50');
+});
+
+it('RZ-007 metadata fits at the 34px floor with category elision', async () => {
+  const { headerFit } = await import('./view-model');
+  {
+    const fit = headerFit('Question 50 of 50', 'Games, comics and anime', true, 99999);
+    expect(fit.fits).toBe(true);
+    expect(fit.size).toBeGreaterThanOrEqual(34);
+    expect(fit.width).toBeLessThanOrEqual(fit.available);
+    const long = headerFit('Question 50 of 50', 'Category '.repeat(30), true, 99999);
+    expect(long.category).toContain('…');
+    expect(long.fits).toBe(true);
+  }
+});
+
+it('RZ-006 Red reveal header counts from the total before its net −50 change', () => {
+  const view = rabakz.publicView(scenario('reveal-teams'));
+  const display = screenModel({...view,teamScores:[50,100],teamChanges:[-50,0]});
+  expect(display?.teams[0]).toMatchObject({total:50,gained:-50});
+  expect((display?.teams[0]?.total ?? 0)-(display?.teams[0]?.gained ?? 0)).toBe(100);
+});
+
+
+it('PERF-001 display key is stable across question, reveal, scoreboard and final intro steps', async () => {
+  const { publicViewKey } = await import('./index');
+  let state = scenario('open');
+  const first = publicViewKey(rabakz.publicView(state));
+  for (let i = 0; i < 120; i++) {
+    state = advance(state, []);
+    expect(publicViewKey(rabakz.publicView(state))).toBe(first);
+  }
+  const scoreboard = scenario('scoreboard');
+  let final = scenario('open');
+  for (let i = 0; i < 20000 && final.phase !== 'final'; i++) {
+    final = advance(final, final.phase === 'question' ? [answer(final, 0, final.questions[final.round]?.correct ?? 0)] : []);
+  }
+  expect(final.phase).toBe('final');
+  for (const initial of [scenario('reveal-one-winner'), scoreboard, final]) {
+    let current = initial;
+    const key = publicViewKey(rabakz.publicView(current));
+    for (let i = 0; i < 120; i++) {
+      current = advance(current, []);
+      expect(current.phase).toBe(initial.phase);
+      expect(publicViewKey(rabakz.publicView(current))).toBe(key);
+    }
+  }
+  const paused = rabakz.pause?.(state) ?? state;
+  expect(publicViewKey(rabakz.publicView(paused))).not.toBe(first);
+  const resumed = rabakz.resume?.(paused) ?? paused;
+  expect(rabakz.publicView(resumed)).toEqual(rabakz.publicView(state));
+});
+
+it('RZ-007 header failure contributes to the TV fit result and clock reserves 34px', () => {
+  const display = screenModel(rabakz.publicView(scenario('open')), () => 10000);
+  expect(display?.header.size).toBeGreaterThanOrEqual(tvType.body);
+  expect(display?.header.fits).toBe(false);
+  expect(display?.fit.fits).toBe(false);
+  expect(display?.fit.boxes.timer.height).toBeGreaterThanOrEqual(tvType.body);
+});
+
+
+it('RZ-004 corrections cannot remove more wall time than a leaf counted', () => {
+  const clock = { offset: 0, sequence: 0 };
+  applyClockCorrection(clock, { droppedMs: 8000, sequence: 1 }, false, 200);
+  expect(clock).toEqual({ offset: -12, sequence: 1 });
+  applyClockCorrection(clock, { droppedMs: 8000, sequence: 1 }, false, 400);
+  expect(clock.offset).toBe(-12);
+});
+
+it('RZ-031 question and results header sizes retain their CSS scope', () => {
+  const css = readFileSync('games/rabakz/host/screen.css', 'utf8');
+  expect(css).toMatch(/\.rz-frame:not\(\.rz-results\) \.rz-header > :first-child\s*\{[^}]*font-size: var\(--ka-type-34\)/u);
+  expect(css).toMatch(/\.rz-results \.rz-header h1\s*\{[^}]*font-size: var\(--ka-type-55\)/u);
+});
+
+
+it('RZ-004 records paused corrections without applying them', () => {
+  const clock = { offset: 0, sequence: 0 };
+  applyClockCorrection(clock, { droppedMs: 700, sequence: 1 }, true, 800);
+  expect(clock).toEqual({ offset: 0, sequence: 1 });
+  applyClockCorrection(clock, { droppedMs: 700, sequence: 2 }, false, 800);
+  expect(clock).toEqual({ offset: -42, sequence: 2 });
 });

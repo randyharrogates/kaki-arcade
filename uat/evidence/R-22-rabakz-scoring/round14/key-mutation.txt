@@ -1,0 +1,35 @@
+
+ RUN  v4.1.12 /Users/randy/projects/personal/web-apps/kaki-arcade-wt/R-22
+
+ ❯ games/rabakz/host/screen.test.ts (126 tests | 1 failed | 125 skipped) 16ms
+   × PERF-001 display key is stable across question, reveal, scoreboard and final intro steps 16ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  games/rabakz/host/screen.test.ts > PERF-001 display key is stable across question, reveal, scoreboard and final intro steps
+AssertionError: expected 3 to be 2 // Object.is equality
+
+- Expected
++ Received
+
+- 2
++ 3
+
+ ❯ games/rabakz/host/screen.test.ts:804:57
+    802|       current = advance(current, []);
+    803|       expect(current.phase).toBe(initial.phase);
+    804|       expect(publicViewKey(rabakz.publicView(current))).toBe(key);
+       |                                                         ^
+    805|     }
+    806|   }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 125 skipped (126)
+   Start at  16:02:35
+   Duration  674ms (transform 358ms, setup 0ms, import 571ms, tests 16ms, environment 0ms)
+
+
+Mutation exit code: 1 (expected non-zero)

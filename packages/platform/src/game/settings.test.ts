@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { checkSettingsSchema, defaultSettings, mergeSettings, validateSettings } from './kit';
+import { checkSettingsSchema, defaultSettings, mergeSettings, validateSettings, withSettingDefaults } from './kit';
 import type { SettingsSchema, SetupContext } from './kit';
 interface Demo {
   length: 10 | 30 | 50;
@@ -203,6 +203,61 @@ describe('settings schema', () => {
       'settings field "more": the default needs at least 3 chosen',
     ]);
   });
+  it('accepts grouped options and a label for choosing none (D-157)', () => {
+    expect(
+      checkSettingsSchema({
+        fields: [
+          {
+            kind: 'multi',
+            id: 'topics',
+            label: 'Categories',
+            noneLabel: 'Mixed',
+            options: [
+              { value: 'art', label: 'Arts', group: 'Around the world' },
+              { value: 'sgFood', label: 'Food', group: 'Singapore' },
+            ],
+            default: [],
+          },
+        ],
+      }),
+    ).toEqual([]);
+  });
+  it('finds what is wrong with groups and the none label (D-157)', () => {
+    expect(
+      checkSettingsSchema({
+        fields: [
+          {
+            kind: 'multi',
+            id: 'half',
+            label: 'Half',
+            noneLabel: ' ',
+            options: [
+              { value: 'a', label: 'A', group: 'One' },
+              { value: 'b', label: 'B' },
+            ],
+            default: [],
+          },
+          {
+            kind: 'multi',
+            id: 'blank',
+            label: 'Blank',
+            noneLabel: 'Any',
+            min: 1,
+            options: [
+              { value: 'a', label: 'A', group: '' },
+              { value: 'b', label: 'B', group: 'Two' },
+            ],
+            default: ['a'],
+          },
+        ],
+      }),
+    ).toEqual([
+      'settings field "half": either every option names a group or none does',
+      'settings field "half": noneLabel must not be empty',
+      'settings field "blank": option "a" has an empty group',
+      'settings field "blank": noneLabel needs min 0, since choosing none must be allowed',
+    ]);
+  });
   it('ties each field to a key of the settings type', () => {
     const bad: SettingsSchema<Demo> = {
       fields: [
@@ -257,7 +312,7 @@ it('builds settings from loaded data, saved progress and the teams switch', asyn
       ],
     }),
   };
-  const context = {
+  const context = { firstInRoom: false,
     data: { categories: ['Food', 'Places'] },
     saved: { category: 'Places' },
     teams: false,
@@ -266,5 +321,27 @@ it('builds settings from loaded data, saved progress and the teams switch', asyn
   expect(defaultSettings(settingsSchema(dynamic, { ...context, teams: true }))).toEqual({
     category: 'Places',
     teamsOnly: true,
+  });
+});
+
+describe('DATA-002 saved settings defaults (D-364)', () => {
+  it('fills missing fields, preserves present values and ignores unknown saved keys', () => {
+    const saved = { length: 30, bots: false, categories: ['food'], obsolete: true };
+    const restored = withSettingDefaults(schema, saved);
+    expect(validateSettings(schema, restored)).toEqual({ ok: true, settings: {
+      length: 30, difficulty: 'mixed', categories: ['food'], bots: false, pickSeconds: 20,
+    } });
+    expect(saved).toEqual({ length: 30, bots: false, categories: ['food'], obsolete: true });
+  });
+  it('DATA-002 drops unknown keys by design (D-367)', () => {
+    const restored = withSettingDefaults(schema, { ...defaultSettings(schema), obsolete: true });
+    expect(restored).not.toHaveProperty('obsolete');
+    expect(restored).toEqual(defaultSettings(schema));
+  });
+  it('leaves invalid present values and malformed containers for validation to reject', () => {
+    for (const saved of [{ pickSeconds: 22 }, { bots: undefined }, { categories: null }, null, []]) {
+      expect(validateSettings(schema, withSettingDefaults(schema, saved)).ok).toBe(false);
+    }
+    expect(validateSettings(schema, { length: 30 }).ok).toBe(false);
   });
 });

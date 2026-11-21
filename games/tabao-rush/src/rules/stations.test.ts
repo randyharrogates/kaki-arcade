@@ -1,3 +1,4 @@
+import { conformanceTimeout } from '@kaki/platform/kit';
 import * as fs from 'node:fs';
 import { performance } from 'node:perf_hooks';
 import { expect, it } from 'vitest';
@@ -5,7 +6,8 @@ import { cloneState, decodeState, deepFreeze, encodeState, hashState } from '@ka
 import { BUTTON, createTick, EMPTY_SETUP, STEP_MS } from '@kaki/platform';
 import type { StepInputs } from '@kaki/platform';
 import { formatReport, readSources, runConformance } from '@kaki/platform/kit';
-import { tabaoRush, ROUND_STEPS } from './game';
+import { ROUND_STEPS } from './game';
+import { tabaoRush } from './playing.fixture';
 import { inventory, items } from './state';
 import type { Item, Level, StationType, TabaoState } from './state';
 import { containerOf } from './recipes';
@@ -332,7 +334,7 @@ for (let count = 1; count <= 8; count++) {
   }, 30000);
 }
 
-it('TR-007 TR-008 TR-010 TR-030 station work passes unmodified conformance kit at 1 and 8 players', { timeout: 120000 }, () => {
+it('TR-007 TR-008 TR-010 TR-030 station work passes unmodified conformance kit at 1 and 8 players', { timeout: conformanceTimeout(71544) }, () => {
   // Original scenarios remain unchanged in conformance.test.ts. These add station-specific matches.
   const module: typeof tabaoRush = { ...tabaoRush, init: (seed, seated) => {
     const base = tabaoRush.init(seed, seated, {}, EMPTY_SETUP);
@@ -378,7 +380,7 @@ it('TR-007 TR-008 TR-010 TR-030 station work passes unmodified conformance kit a
           ? [-1, 0] : context.players.length === 8 && p.seat === 7 && context.step === 201 ? [0, -1] : [0, 0],
       }])) };
     },
-  })), { sources: readSources(fs, new URL('.', import.meta.url).pathname) });
+  })), { sources: readSources(fs, new URL('..', import.meta.url).pathname) });
   if (process.env.T03_EVIDENCE === '1') {
     const root = new URL('../../../../uat/evidence/T-03-tabao-stations/', import.meta.url);
     fs.writeFileSync(new URL('conformance.txt', root), formatReport(report));
@@ -505,4 +507,30 @@ it('TR-010 TR-009 returning the extinguisher respects an in-flight counter reser
   state = run(state, 3);
   expect(items(state).map((i) => i.kind).sort()).toEqual(['extinguisher', 'raw']);
   expect(state.inventory.counters[26]?.kind).toBe('raw');
+});
+
+it('TR-020 CTRL-007 shake is one Circle toss at a cooking wok', () => {
+  const state = load('wok');
+  const shake = 1 << BUTTON.SHAKE;
+  const circleResult = step(state, input(circle, circle));
+  expect(circleResult.stations?.[16]?.progress).toBeGreaterThan(step(state).stations?.[16]?.progress ?? 0);
+  expect(step(state, input(shake, shake))).toEqual(circleResult);
+  expect(step(state, input(shake | circle, shake | circle))).toEqual(circleResult);
+  expect(step(state, input(shake, 0))).toEqual(step(state));
+});
+
+it('TR-020 CTRL-007 shake elsewhere or at an inactive wok changes nothing', () => {
+  const shake = 1 << BUTTON.SHAKE;
+  const loaded = itemPress(hand(initial(), 'raw'), 'p0', 'cross');
+  const wok = load('wok');
+  const station = wok.stations?.[16];
+  if (!station?.content) throw new Error('Missing cooking wok');
+  for (const state of [initial(), loaded, aim(initial(), 16),
+    { ...wok, stations: { ...wok.stations, 16: { ...station, fire: true } } },
+    hand({ ...wok, stations: { ...wok.stations, 16: { ...station, fire: true } } }, 'extinguisher'),
+    { ...wok, stations: { ...wok.stations, 16: { ...station, progress: station.total } } },
+    { ...wok, stations: { ...wok.stations, 16: { ...station, content: { ...station.content, kind: 'burnt' as const } } } },
+    hand(wok, 'raw'),
+    { ...initial(), cooks: initial().cooks.map(c => ({ ...c, targetTile: null })) },
+  ]) expect(step(state, input(shake, shake))).toEqual(step(state));
 });

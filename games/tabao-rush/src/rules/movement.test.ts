@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { cloneState, createRng, deepFreeze, hashState, nextFloatBetween, nextInt } from '@kaki/sim-core';
 import type { SampledInput } from '@kaki/sim-core';
-import { createTick, EMPTY_SETUP, STEP_MS, STEPS_PER_SECOND } from '@kaki/platform';
+import { BUTTON, createTick, EMPTY_SETUP, STEP_MS, STEPS_PER_SECOND } from '@kaki/platform';
 import type { StepInputs } from '@kaki/platform';
-import { ROUND_STEPS, tabaoRush } from './game';
+import { ROUND_STEPS } from './game';
+import { tabaoRush } from './playing.fixture';
 import { clearOfWalls, TEST_LEVEL } from './level';
 import { moveCooks } from './movement';
 import { COOK_RADIUS, MIN_SEPARATION, STICK_DEAD_ZONE, WALK_SPEED } from './state';
@@ -64,7 +65,7 @@ function invariants(level: Level, cooks: readonly Cook[]): void {
   }
 }
 
-describe('Tabao Rush pure movement', () => {
+describe('Wok Kaki pure movement', () => {
   it('TR-020 solo convex corners and random maps never steer beyond the stick displacement', () => {
     const rng = createRng(77);
     const levels = [map(['######', '#....#', '#.#..#', '#....#', '######'])];
@@ -424,10 +425,10 @@ describe('Tabao Rush pure movement', () => {
     }
   });
 
-  it('TR-020 is deterministic, immutable, shares branches and ignores disabled buttons', () => {
+  it('TR-020 is deterministic, immutable, shares branches and ignores unrelated buttons', () => {
     const state = deepFreeze(initial(8));
     const before = hashState(state);
-    const a = tabaoRush.step(state, input(1, 0, 0xffff), STEP_MS);
+    const a = tabaoRush.step(state, input(1, 0, 0xffff & ~(1 << BUTTON.FACE_LEFT)), STEP_MS);
     const b = tabaoRush.step(cloneState(state), input(1, 0), STEP_MS);
     expect(hashState(a)).toBe(hashState(b));
     expect(hashState(state)).toBe(before);
@@ -470,4 +471,17 @@ describe('Tabao Rush pure movement', () => {
     expect(tabaoRush.step(end, input(1, 0), STEP_MS)).toBe(end);
     expect(tabaoRush.results(end).score).toBe(0);
   });
+});
+
+it('TR-053/TR-020 lets ordinary movement escape rounded contact without moving into a cook', () => {
+  const level=map(['########','#......#','#......#','#......#','#......#','########']);
+  // Captured from level 7, seed 808: squared separation is 8e-17 below
+  // the sweep tolerance. Including t=0 in every sweep used to freeze both cooks.
+  const before=[cook(3.5569715681097827,3.4999999999914833),cook(3.1999999999036457,3.453402795231421,'p2')];
+  const away=moveCooks(level,before,input(1,0),0);
+  expect(required(away[0]).x).toBeGreaterThan(required(before[0]).x+0.049);
+  invariants(level,away);
+  const toward=moveCooks(level,before,input(-1,0),0);
+  expect(required(toward[0]).x).toBeGreaterThanOrEqual(required(before[0]).x-1e-8);
+  invariants(level,toward);
 });

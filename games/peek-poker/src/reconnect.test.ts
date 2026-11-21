@@ -8,7 +8,7 @@ import { cloneState, createInputBuffer, hashState } from '@kaki/sim-core';
 import { findSecret } from '../../../packages/platform/src/game/json';
 import { peekPoker as game } from './index';
 
-const settings = { rounds: 3 } as const;
+const settings = { rounds: 3, difficulty: 'rising' } as const;
 const context = { data: {}, saved: null, teams: false };
 
 function setup(teams = false) {
@@ -72,7 +72,7 @@ describe('PLAT-007 PLAT-009 peekPoker reconnect', { timeout: 60_000 }, () => {
     const state = r.session.state;
     if (state === undefined) throw new Error('Missing state');
     const results = safeSessionResults(game, state, [game.results(state)]);
-    const scores = { 'seat-1': 83, 'seat-2': 42 };
+    const scores = { 'seat-1': { [game.meta.id]: 83 }, 'seat-2': { [game.meta.id]: 42 } };
     expect(r.store.write({ credentials: { code: 'BCDF2345', hostToken: 'a'.repeat(32) },
       createdAt: 1000, room: r.room, scores, results, selection: savedSelection(game, state, settings),
     })).toBe(true);
@@ -94,7 +94,7 @@ describe('PLAT-007 PLAT-009 peekPoker reconnect', { timeout: 60_000 }, () => {
   });
 });
 
-describe('DATA-002 Peek Poker stored secrets', () => {
+describe('DATA-002 Ali Bomb stored secrets', () => {
   it('scans hidden faces and every private pick in a running round', () => {
     const r = setup();
     for (let i = 0; i < 5000 && r.session.state?.phase !== 'pick'; i++)

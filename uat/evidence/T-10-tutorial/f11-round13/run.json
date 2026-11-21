@@ -1,0 +1,366 @@
+{
+  "slice": "T-10-tutorial",
+  "status": "completed-awaiting-visual-review",
+  "engines": {
+    "host": {
+      "engine": "chromium",
+      "version": "156.0.8078.4"
+    },
+    "phone": {
+      "engine": "chromium (legacy iPhone emulation)",
+      "version": "156.0.8078.4"
+    }
+  },
+  "command": "node tools/uat/run.mjs -- T-10-tutorial --phones 3 --out f11-round13",
+  "commit": "a0f9f908b040f5006b0929a6e3fa3e2e77d54ec8",
+  "viewports": [
+    "1920×1080",
+    "844×390",
+    "1280×720"
+  ],
+  "steps": [
+    {
+      "name": "Create room through host page",
+      "ms": 1224.334292,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Start and capture the first lesson",
+      "ms": 7294.668790999999,
+      "status": "completed",
+      "notes": {
+        "phone1 Ready presses": 2,
+        "phone2 Ready presses": 1,
+        "phone3 Ready presses": 1
+      }
+    },
+    {
+      "name": "All three cooks move through real phone sticks",
+      "ms": 17414.206208,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "All three cooks pick up from the real crate",
+      "ms": 18043.122000000003,
+      "status": "completed",
+      "notes": {
+        "seat-1 counter square-up pushes": 1,
+        "seat-1 picks up a cucumber cross presses": 1,
+        "seat-2 counter square-up pushes": 1,
+        "seat-2 picks up a cucumber cross presses": 1,
+        "seat-3 counter square-up pushes": 1,
+        "seat-3 picks up a cucumber cross presses": 1
+      }
+    },
+    {
+      "name": "Every cook places and chops their ingredient with cross and held circle",
+      "ms": 24254.187667000006,
+      "status": "completed",
+      "notes": {
+        "seat-1 counter square-up pushes": 1,
+        "seat-1 puts the cucumber on the board cross presses": 1,
+        "seat-1 chop holds": 1,
+        "seat-1 picks up the chopped cucumber cross presses": 1,
+        "seat-2 counter square-up pushes": 1,
+        "seat-2 puts the cucumber on the board cross presses": 1,
+        "seat-2 chop holds": 1,
+        "seat-2 picks up the chopped cucumber cross presses": 1,
+        "seat-3 counter square-up pushes": 1,
+        "seat-3 puts the cucumber on the board cross presses": 1,
+        "seat-3 chop holds": 1,
+        "seat-3 picks up the chopped cucumber cross presses": 1
+      }
+    },
+    {
+      "name": "Every cook places on Serve and the first real round starts",
+      "ms": 13413.183749999997,
+      "status": "completed",
+      "notes": {
+        "seat-1 counter square-up pushes": 1,
+        "seat-1 places on Serve cross presses": 1,
+        "seat-2 counter square-up pushes": 1,
+        "seat-2 places on Serve cross presses": 1,
+        "seat-3 counter square-up pushes": 1,
+        "seat-3 places on Serve cross presses": 1
+      }
+    },
+    {
+      "name": "After a completed real round the same room has no tutorial",
+      "ms": 215197.753666,
+      "status": "completed",
+      "notes": {
+        "phone1 Ready presses": 2,
+        "phone2 Ready presses": 1,
+        "phone3 Ready presses": 1
+      }
+    },
+    {
+      "name": "Create room through host page",
+      "ms": 955.5428340000217,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "New room with reduced motion and leader skip at step two",
+      "ms": 25326.586458000005,
+      "status": "completed",
+      "notes": {
+        "phone1 Ready presses": 2,
+        "phone2 Ready presses": 1,
+        "phone3 Ready presses": 1
+      }
+    }
+  ],
+  "joins": [],
+  "errors": [],
+  "shotStates": [
+    {
+      "file": "01-host-tv-step-1.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "02-phone1-phone-leader-step-1.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "03-phone2-phone-cook-step-1.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "04-host-tv-step-1-1280.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "05-host-ring-move-frame01.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "06-host-ring-move-frame02.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "07-host-ring-move-frame03.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "08-host-ring-move-frame04.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "09-host-ring-move-frame05.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "10-host-ring-move-frame06.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "11-host-ring-move-frame07.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "12-host-ring-move-frame08.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "14-host-tv-step-2.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "15-phone1-phone-leader-step-2.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "16-phone2-phone-cook-step-2.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "17-host-tv-step-3.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "18-phone1-phone-leader-step-3.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "19-phone2-phone-cook-step-3.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "20-host-tv-step-4.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "21-phone1-phone-leader-step-4.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "22-phone2-phone-cook-step-4.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "23-host-tv-first-real-round.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "24-host-tv-second-round-no-tutorial.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "25-host-ring-move-reduced-frame01.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "26-host-ring-move-reduced-frame02.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "27-host-ring-move-reduced-frame03.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "28-host-ring-move-reduced-frame04.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "29-host-ring-move-reduced-frame05.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "30-host-ring-move-reduced-frame06.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "31-host-ring-move-reduced-frame07.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "32-host-ring-move-reduced-frame08.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "34-host-tv-skip-step-2.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "35-host-tv-skipped-real-round.jpg",
+      "unsettled": false
+    }
+  ],
+  "roomFailures": [],
+  "screenshots": [
+    "01-host-tv-step-1.jpg",
+    "02-phone1-phone-leader-step-1.jpg",
+    "03-phone2-phone-cook-step-1.jpg",
+    "04-host-tv-step-1-1280.jpg",
+    "13-strip-ring-move.jpg",
+    "14-host-tv-step-2.jpg",
+    "15-phone1-phone-leader-step-2.jpg",
+    "16-phone2-phone-cook-step-2.jpg",
+    "17-host-tv-step-3.jpg",
+    "18-phone1-phone-leader-step-3.jpg",
+    "19-phone2-phone-cook-step-3.jpg",
+    "20-host-tv-step-4.jpg",
+    "21-phone1-phone-leader-step-4.jpg",
+    "22-phone2-phone-cook-step-4.jpg",
+    "23-host-tv-first-real-round.jpg",
+    "24-host-tv-second-round-no-tutorial.jpg",
+    "33-strip-ring-move-reduced.jpg",
+    "34-host-tv-skip-step-2.jpg",
+    "35-host-tv-skipped-real-round.jpg"
+  ],
+  "files": [
+    {
+      "file": ".uat-run",
+      "bytes": 37
+    },
+    {
+      "file": "01-host-tv-step-1.jpg",
+      "bytes": 148709
+    },
+    {
+      "file": "02-phone1-phone-leader-step-1.jpg",
+      "bytes": 206552
+    },
+    {
+      "file": "03-phone2-phone-cook-step-1.jpg",
+      "bytes": 198492
+    },
+    {
+      "file": "04-host-tv-step-1-1280.jpg",
+      "bytes": 87416
+    },
+    {
+      "file": "13-strip-ring-move.jpg",
+      "bytes": 1251455
+    },
+    {
+      "file": "14-host-tv-step-2.jpg",
+      "bytes": 151175
+    },
+    {
+      "file": "15-phone1-phone-leader-step-2.jpg",
+      "bytes": 201168
+    },
+    {
+      "file": "16-phone2-phone-cook-step-2.jpg",
+      "bytes": 193117
+    },
+    {
+      "file": "17-host-tv-step-3.jpg",
+      "bytes": 157682
+    },
+    {
+      "file": "18-phone1-phone-leader-step-3.jpg",
+      "bytes": 201595
+    },
+    {
+      "file": "19-phone2-phone-cook-step-3.jpg",
+      "bytes": 193423
+    },
+    {
+      "file": "20-host-tv-step-4.jpg",
+      "bytes": 151044
+    },
+    {
+      "file": "21-phone1-phone-leader-step-4.jpg",
+      "bytes": 200771
+    },
+    {
+      "file": "22-phone2-phone-cook-step-4.jpg",
+      "bytes": 192595
+    },
+    {
+      "file": "23-host-tv-first-real-round.jpg",
+      "bytes": 155785
+    },
+    {
+      "file": "24-host-tv-second-round-no-tutorial.jpg",
+      "bytes": 155732
+    },
+    {
+      "file": "33-strip-ring-move-reduced.jpg",
+      "bytes": 1248509
+    },
+    {
+      "file": "34-host-tv-skip-step-2.jpg",
+      "bytes": 150928
+    },
+    {
+      "file": "35-host-tv-skipped-real-round.jpg",
+      "bytes": 155733
+    },
+    {
+      "file": "REPORT.md",
+      "bytes": 6073
+    },
+    {
+      "file": "run.json",
+      "bytes": 8948
+    }
+  ],
+  "totalBytes": 5416939,
+  "maxBytes": 12582912
+}

@@ -1,4 +1,4 @@
-# F-08 performance harness (NFR-PERF, PERF-001, PERF-010, PERF-012)
+# Performance harness (NFR-PERF, PERF-001, PERF-010, PERF-012)
 
 After the integrator adds the requested root script:
 
@@ -21,7 +21,7 @@ Vitest discovers `tools/perf/*.test.ts`, including a 12-step fixture smoke.
 Simulation runs use the module's fixed-timestep harness until `isOver`, rather than a
 hard-coded game length. Unsupported player counts are reported, never substituted.
 The 216000-step safety cap is an operational deadline, not a performance threshold;
-a match reaching it fails the command. A full unmeasured warm-up precedes each timing run; further V8 compilation may still affect maxima. Tabao Rush round length is conformance scaffolding until T-05. Default module settings are measured, not a
+a match reaching it fails the command. A full unmeasured warm-up precedes each timing run; further V8 compilation may still affect maxima. Wok Kaki round length is conformance scaffolding until T-05. Default module settings are measured, not a
 claim to the heaviest rendered level. Rabakz gets a synthetic bank matching its
 module-declared default length. Bots are repeatable, not optimal play or a worst-case
 workload. The allocation run must reach the same final state hash as the timing run.
@@ -34,7 +34,7 @@ sampled allocations to source files, crediting URL-less V8 built-ins to their ne
 bytes and not native memory. Approximate 95% relative error is 1.96/sqrt(sample count),
 with unknown systematic error; this is not a rigorous confidence interval. Node GC
 entries include harness overhead and exclude forced GC before the measured pass.
-No Node time/allocation/GC budgets have been approved. Node GC is not browser GC.
+PERF-040 assesses eight-player step timing; allocation and GC remain diagnostic. Node GC is not browser GC.
 
 ## Adding a browser scenario
 
@@ -140,3 +140,100 @@ logical CPU count is flagged; otherwise it says unknown. A quiet-machine integra
 repeat is required. Mac memory checks retain the 4 GiB perf gate; under denied sysctl,
 Node total RAM plus memory_pressure retain the same memory threshold and disclose the
 shell helper's existing level-1 pressure fallback. Other systems use Node free RAM.
+
+## Controller cold start (PERF-020, D-129)
+
+`pnpm run build && pnpm perf -- controller` checks the production `/play` entry in
+headless Chromium. Under D-148 this is a blocking perf scenario outside verify;
+verify retains the transfer-size check. It starts and stops its own Vite preview
+on an ephemeral port with `--strictPort`. No signal server or UAT listener is needed
+for the initial join controls. The single-page run retains the UAT 3 GiB memory
+gate; refusal is a memory refusal, not a measured budget failure.
+
+Each of five runs uses a fresh mobile context at 844 × 390, scale 3, blocked service
+workers, disabled/cleared cache, CDP CPU rate 4, and CDP network conditions of
+30 Mbit/s down, 15 Mbit/s up and 20 ms latency. A pre-navigation probe waits for fonts,
+a visible, hittable room-code control and a presentation frame, then dispatches a
+synthetic pointerdown. Its observational page handler marks
+`kaki-controller-interactive` without changing form state or performing a join.
+The mark's startTime is relative to navigation start; browser automation round trips
+are outside the measured interval. The median of five must be ≤ 2000 ms.
+
+This measures the production join controller entry, not the development-only kit demo
+or QR-to-seated latency. The existing round/frame harness is deliberately not used:
+it opens a host and creates a room before capture, whereas this check measures cold
+navigation. Shared UAT process, readiness, port, memory and evidence helpers are reused.
+`uat/evidence/controller/perf-1/startup.json` records conditions, browser
+version, raw samples, median, threshold and pass/fail. The gitignored, marked `perf-1` folder is
+replaced on repeat runs; copy reviewed evidence to an unmarked folder to retain it.
+Missing controls/marks or browser/server errors fail the command. No timing result is
+claimed until the integrator runs Chromium on a quiet machine.
+
+The transfer-size half follows main's D-115 phone-closure measurement: HTML, the
+entry's recursive static import closure (JS, CSS and assets), phone-route chunks and
+CSS-referenced public files, counted once. Host-only dynamic imports are excluded;
+the whole deployment remains measured against PERF-022. Verify keeps the unchanged
+300,000-byte gzip controller threshold. The start-up half runs separately through
+`pnpm perf -- controller`; over-budget medians, incomplete samples and browser/server
+errors fail, and “not assessed” never passes. Optional `--slice` selects the evidence
+parent and `--out perf-controller<name>` selects another gitignored marked run folder. It always
+runs one headless production page; `--headed`, `--headless`, `--phones` and `--build` are refused.
+To keep a reviewed report, copy `startup.json` into an unmarked folder such as `first-run`.
+
+
+## PERF-040 and reference-browser assessment (F-10; D-227, D-249)
+
+Bare `pnpm perf` assesses each installed game's eight-player step p95 ≤ 1.67 ms
+and p99 ≤ 3.34 ms. Any failure exits non-zero. One and four players remain diagnostic.
+After one complete unmeasured warm-up, repeat complete default matches on successive deterministic seeds from 808 (808, 809, …) until
+at least 10,000 step samples are collected (about 100 observations in the upper 1%
+for p99; this improves tail stability but is not a statistical confidence guarantee).
+`assessmentSeeds` records the seed list in perf.json and PERF.md. `assessmentStepMs` records these combined samples separately from the first match's
+`stepMs`, driver and allocation measurements. Only `GameModule.step` is timed;
+bot input generation, reporting and allocation profiling are outside those samples.
+The root `assessments` array includes one PERF-040 entry with `game` per installed game.
+Contention detected at either endpoint downgrades only passes to “not assessed”; failures remain failures. Detected contention exits non-zero; unknown contention does not block.
+
+For milestone PERF-001 use:
+
+```
+pnpm perf -- <scenario> --build production --host-browser chrome
+```
+
+`--host-browser chromium` is the default for slice gates. The shared UAT runner launches
+branded Chrome using Playwright `channel: 'chrome'`; phones retain their existing default.
+The controller cold-start command refuses this option because it has a fixed Chromium setup.
+Browser measurements record `browser`, `browserChannel` and `browserVersion`.
+PERF-001 requires a production build and an OS-reported display mode within 59.94–60.06 Hz inclusive,
+as well as the existing headed, busiest-round, eight-player and sample requirements.
+On macOS `system_profiler SPDisplaysDataType` supplies the current-mode refresh rate;
+`refresh.osRefreshHz`, `refresh.guardPassed` and `refresh.guardReason` record the check.
+Every online display must report the same qualifying rate at the start and round end. Unknown rates, unsupported OSes and conflicting rates across displays cannot qualify. The rate is read again at round end; a change gives “not assessed”. A Chromium pass says “slice gate only; milestone needs --host-browser chrome”.
+The rAF refresh estimate remains diagnostic and cannot satisfy this guard. No budget
+changes or dropped-refresh corrections are applied; other modes are “not assessed”.
+
+### Serial action timing (P-09; PERF-010, PERF-012)
+
+`actionTiming(h, capture, phones)` in `action-timing.ts` connects the existing capture
+observer/correlation layer for console action controls. It returns undefined in
+production. In development it calibrates each context and installs an out-of-band
+host callback. The shell's development-only test hooks observe authenticated tap
+receipt and actions passed into the actual game step; no gameplay message changes.
+
+For each measured press, the helper arms one player/control/value with a capture-local
+sequence on the host and phone before issuing a trusted CDP touch. Only that matching
+action emits receipt/application. It waits for application before permitting the next
+press, so dropped actions time out instead of shifting later correlations. This API
+is serial and intended for discrete controls; do not run its presses concurrently.
+A document capture listener timestamps the trusted pointerdown before the control
+handler. The next phone presentation frame checks the actual button's held attribute
+and computed transform before recording feedback. Missing visuals remain missing
+feedback; the existing correlation rules prevent a pass. The touch remains held for
+two presentation callbacks before cleanup. Lock controls in Ali Bomb are exercised
+separately; its 160 measured grid presses alone exceed both 100-observation minima.
+
+`capture.build` exposes the selected build to scenarios. Production reports explicitly
+mark PERF-010/012 not assessed because hooks are development-only, and do not require
+feedback assessment for a frames-only command to complete. Development retains the
+existing timing minima, coverage checks and direct-path verification. These local
+browser contexts still do not measure physical phones or real Wi-Fi.

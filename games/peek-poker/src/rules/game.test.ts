@@ -10,7 +10,7 @@ import { peekPoker as game } from './game';
 import type { Settings, State } from './state';
 import { cardCode } from './cards';
 import { evaluate, HAND_POINTS } from './evaluator';
-import { difficulty, MEMORISE_SECONDS, reveal, SWAP_STEPS } from './round';
+import { difficulty, MEMORISE_SECONDS, rankedHands, reveal, SWAP_STEPS } from './round';
 
 function init(count = 2, rounds: 3 | 5 | 7 = 3): State {
   return game.init(42, makePlayers(count, false), { rounds }, EMPTY_SETUP);
@@ -35,11 +35,11 @@ function choose(state: State, id: string): State {
   return tap(tap(state, id, 'grid', 0), id, 'grid', 1);
 }
 
-describe('Peek Poker pure rules', () => {
+describe('Ali Bomb pure rules', () => {
   it('PP-001 leader settings offer only 3, 5, 7 rounds and default to 5', () => {
     expect(typeof game.settings).toBe('object');
     expect(defaultSettings(game.settings as Parameters<typeof defaultSettings<Settings>>[0]))
-      .toEqual({ rounds: 5 });
+      .toEqual({ rounds: 5, difficulty: 'rising' });
   });
   it.each([3, 5, 7] as const)('PP-001 %i rounds sum scores and rank ties equally', (rounds) => {
     let state = init(2, rounds);
@@ -69,16 +69,21 @@ describe('Peek Poker pure rules', () => {
     expect(later.round).toBe(2);
     expect(later.grid).not.toEqual(state.grid);
   });
-  it('PP-003 PP-004 exact 20-second memorise window and shared faces throughout', () => {
+  it('PP-003 PP-004 exact 20-second memorise window and shared faces only after memorise', () => {
     const state = init();
     const almost = advance(state, secondsToSteps(20) - 1);
     expect(game.publicView(almost).grid).not.toBeNull();
     const hidden = tick(almost);
     expect(hidden.phase).toBe('pick');
     expect(game.publicView(hidden).grid).toBeNull();
-    expect(game.publicView(hidden).shared).toEqual(game.publicView(state).shared);
+    expect(game.publicView(state).shared).toBeNull();
+    expect(game.publicView(almost).shared).toBeNull();
+    expect(game.publicView(state).sharedCount).toBe(3);
+    expect(game.publicView(state).sharedFaceDown).toBe(true);
+    expect(game.publicView(hidden).shared).toHaveLength(3);
+    expect(game.publicView(hidden).sharedFaceDown).toBe(false);
     expect(game.publicView(advance(hidden, secondsToSteps(20))).shared)
-      .toEqual(game.publicView(state).shared);
+      .toEqual(game.publicView(hidden).shared);
   });
   it('PP-005 PP-006 tap selects/deselects, limits to two; players may share both cards', () => {
     let state = pickPhase();
@@ -187,6 +192,53 @@ describe('Peek Poker pure rules', () => {
     state = tap(state, 'p1', 'lock', 'go');
     expect(must(state.players[1]).gained - must(state.players[0]).gained).toBe(2);
   });
+  it('PP-008 PP-009 equal hands put the higher-seat speed winner first', () => {
+    let state = choose(choose(pickPhase(), 'p1'), 'p2');
+    state = tap(state, 'p2', 'lock', 'go');
+    state = tap(state, 'p1', 'lock', 'go');
+    expect(must(state.players[1]).gained - must(state.players[0]).gained).toBe(2);
+    expect(game.publicView(state).hands.map(p => p.id)).toEqual(['p2', 'p1']);
+  });
+  it('PP-008 PP-009 equal +1 hands follow lock order before seat order', () => {
+    let state = pickPhase(init(3));
+    for (const id of ['p1', 'p2', 'p3']) state = choose(state, id);
+    for (const id of ['p1', 'p3', 'p2']) state = tap(state, id, 'lock', 'go');
+    expect(must(state.players[1]).gained).toBe(must(state.players[2]).gained);
+    expect(game.publicView(state).hands.map(p => p.id)).toEqual(['p1', 'p3', 'p2']);
+  });
+  it('PP-008 PP-010 random-filled equal hands follow locked hands with equal points', () => {
+    let state = pickPhase(init(3));
+    // Preview only the random player's fill, then let both locked players pick that hand.
+    const picks = must(reveal({ ...state, players: [must(state.players[0])] }).players[0]).picks;
+    state = { ...state, players: state.players.map((p, i) => i === 0 ? p : {
+      ...p, picks: [...picks], locked: true, lockOrder: i - 1,
+    }) };
+    state = reveal(state);
+    expect(must(state.players[0]).filled).toBe(true);
+    expect(must(state.players[0]).hand).toEqual(must(state.players[2]).hand);
+    expect(must(state.players[0]).gained).toBe(must(state.players[2]).gained);
+    expect(game.publicView(state).hands.map(p => p.id)).toEqual(['p2', 'p3', 'p1']);
+  });
+  it('PP-008 PP-010 a random fill follows an unlocked full pick with an equal hand (D-261)', () => {
+    let state = pickPhase(init(2));
+    const picks = must(reveal({ ...state, players: [must(state.players[0])] }).players[0]).picks;
+    // p2 picked the same two cards in full but never locked; p1 is filled at random.
+    state = { ...state, players: state.players.map((p, i) => i === 0 ? p : { ...p, picks: [...picks] }) };
+    state = reveal(state);
+    expect(must(state.players[0]).filled).toBe(true);
+    expect(must(state.players[1]).filled).toBe(false);
+    expect(state.players.every(p => p.lockOrder === null)).toBe(true);
+    expect(must(state.players[0]).hand).toEqual(must(state.players[1]).hand);
+    expect(must(state.players[0]).gained).toBe(must(state.players[1]).gained);
+    expect(game.publicView(state).hands.map(p => p.id)).toEqual(['p2', 'p1']);
+  });
+  it('PP-008 equal hands, points and lock order fall back to seat order', () => {
+    let state = reveal(choose(choose(pickPhase(), 'p1'), 'p2'));
+    state = { ...state, players: [...state.players].reverse() };
+    expect(state.players.every(p => p.lockOrder === null)).toBe(true);
+    expect(state.players[0]?.gained).toBe(state.players[1]?.gained);
+    expect(rankedHands(state).map(p => p.info.id)).toEqual(['p1', 'p2']);
+  });
   it('PP-009 bonus compares kickers, not only hand category; random fills are slowest', () => {
     let state = pickPhase();
     state = { ...state, grid: [12, 11, 10, 9, ...state.grid.slice(4)], shared: [0, 16, 33] };
@@ -235,15 +287,19 @@ describe('Peek Poker pure rules', () => {
     }
   });
   it.each([3, 5, 7] as const)('PP-011 exact ramp and sequential twists in %i rounds', (rounds) => {
+    const seconds = { 3: [20, 12, 8], 5: [20, 16, 12, 10, 8], 7: [20, 16, 12, 10, 8, 7, 6] }[rounds];
+    const swaps = { 3: [0, 1, 2], 5: [0, 0, 1, 1, 2], 7: [0, 0, 1, 1, 2, 3, 3] }[rounds];
     let state = init(1, rounds);
     for (let round = 1; round <= rounds; round += 1) {
       expect(state.phase).toBe('memorise');
       const row = difficulty(round, rounds);
+      expect(state.left).toBe(secondsToSteps(must(seconds[round - 1])));
       expect(state.left).toBe(secondsToSteps(must(MEMORISE_SECONDS[row])));
       const shared = state.shared;
       const grid = state.grid;
       state = advance(state, state.left);
       const count = row < 2 ? 0 : row < 4 ? 1 : row === 4 ? 2 : 3;
+      expect(state.swaps).toHaveLength(must(swaps[round - 1]));
       expect(state.swaps).toHaveLength(count);
       for (let i = 0; i < count; i += 1) {
         expect(state.phase).toBe('swap');
@@ -270,11 +326,11 @@ describe('Peek Poker pure rules', () => {
   it('PP-012 solo persists a completed personal best and never overwrites it early', () => {
     let state = game.init(4, makePlayers(1, false), { rounds: 3 },
       { ...EMPTY_SETUP, saved: { best: 1 } });
-    expect(game.save?.(state)).toEqual({ best: 1 });
+    expect(game.save?.(state)).toEqual({ bests: { rising: 1, steady: 0 } });
     while (!game.isOver(state)) state = tick(state);
-    expect(game.save?.(state)).toEqual({ best: must(state.players[0]).score });
+    expect(game.save?.(state)).toEqual({ bests: { rising: must(state.players[0]).score, steady: 0 } });
     expect(tick(state)).toBe(state);
-    expect(game.save?.(game.leave(state, 'p1'))).toEqual({ best: must(state.players[0]).score });
+    expect(game.save?.(game.leave(state, 'p1'))).toEqual({ bests: { rising: 1, steady: 0 } });
   });
   it('PP-013 waiting newcomer starts at zero and first plays next round', () => {
     let state = tick(init(1));
@@ -330,7 +386,8 @@ describe('Peek Poker pure rules', () => {
   });
   it('PP-003 PP-005 hidden faces and picks are declared only while withheld', () => {
     const memorise = init();
-    expect(game.secrets(memorise)).toEqual([]);
+    expect(game.secrets(memorise)).toHaveLength(3);
+    expect(game.secrets(memorise).map(s => s.value)).toEqual(memorise.shared.map(cardCode));
     const state = choose(pickPhase(memorise), 'p1');
     expect(game.secrets(state).filter((secret) => secret.owner === null)).toHaveLength(16);
     expect(game.secrets(state).filter((secret) => secret.owner === 'p1')).toHaveLength(1);
@@ -395,4 +452,75 @@ describe('Peek Poker pure rules', () => {
       expect(game.isOver(state)).toBe(true);
     }
   });
+});
+
+it('PP-012 save preserves the starting record on quit, ties, lower scores and multiplayer', () => {
+  let state = game.init(42, makePlayers(1, false), { rounds: 3 }, { data: {}, saved: { best: 10 }, teams: false });
+  must(state.players[0]).score = 30;
+  state.best = 99; // Derived display state must never become the persistence baseline.
+  expect(game.save?.(state)).toEqual({ bests: { rising: 10, steady: 0 } });
+  state.phase = 'over';
+  for (const score of [9, 10, 11]) {
+    must(state.players[0]).score = score;
+    expect(game.save?.(state)).toEqual({ bests: { rising: Math.max(10, score), steady: 0 } });
+  }
+  state = game.join(state, must(makePlayers(2, false)[1]));
+  expect(game.save?.(state)).toEqual({ bests: { rising: 10, steady: 0 } });
+  state = game.leave(state, 'p2');
+  expect(game.save?.(state)).toEqual({ bests: { rising: 10, steady: 0 } });
+});
+it('PP-012 unreadable storage suppresses best claims throughout the match', () => {
+  const state = game.init(42, makePlayers(1, false), { rounds: 3 }, { data: {}, saved: null, teams: false });
+  expect(state.recordable).toBe(false);
+  expect(game.publicView(state)).toMatchObject({ soloBest: null, newBest: false });
+  state.phase = 'over';
+  must(state.players[0]).score = 30;
+  expect(game.publicView(state)).toMatchObject({ soloBest: null, newBest: false });
+});
+it('PP-013 joining preserves earned scores and never deals a waiting player into this round', () => {
+  let state = tick(init());
+  state = { ...state, players: state.players.map((p, i) => ({ ...p, score: i ? 20 : 40 })) };
+  const joined = game.join(state, must(makePlayers(3, false)[2]));
+  expect(game.results(joined).players.filter(p => p.id !== 'p3')).toEqual(game.results(state).players);
+  expect(joined.players[2]).toMatchObject({ score: 0, waiting: true, picks: [] });
+  expect(game.privateView(joined, 'p3')).toBeNull();
+  expect(game.controllerLayout(joined, 'p3').controls).toEqual([{ kind: 'text', id: 'wait', text: 'You join at the next round' }]);
+});
+
+it.each([3, 5, 7] as const)('PP-033 Steady uses round one throughout %i rounds', rounds => {
+  let state = game.init(42, makePlayers(1, false), { rounds, difficulty: 'steady' }, EMPTY_SETUP);
+  for (let round = 1; round <= rounds; round++) {
+    expect(state.round).toBe(round);
+    expect(state.phase).toBe('memorise');
+    expect(state.left).toBe(secondsToSteps(20));
+    const grid = state.grid;
+    const before = hashState(state);
+    expect(tick(state)).toEqual(tick(state));
+    expect(hashState(state)).toBe(before);
+    state = advance(state, state.left);
+    expect(state.phase).toBe('pick');
+    expect(state.swaps).toEqual([]);
+    expect(state.grid).toEqual(grid);
+    state = advance(state, state.left);
+    state = advance(state, state.left);
+    state = advance(state, state.left);
+  }
+  expect(game.isOver(state)).toBe(true);
+});
+
+it('PP-005 PP-022 next deal clears every lock and rejects round-one actions in round two', () => {
+  let state = pickPhase(init(8, 5));
+  for (let seat = 1; seat <= 8; seat++) state = choose(state, `p${String(seat)}`);
+  const staleRevision = game.controllerLayout(state, 'p8').revision;
+  for (let seat = 1; seat <= 8; seat++) state = tap(state, `p${String(seat)}`, 'lock', 'go');
+  expect(state.phase).toBe('reveal');
+  while (state.round === 1) state = tick(state);
+  expect(state.players.every(p => !p.locked && p.picks.length === 0)).toBe(true);
+  state = pickPhase(state);
+  state = choose(state, 'p8');
+  state = tick(state, [{ player: 'p8', control: 'lock', value: 'go', revision: staleRevision }]);
+  expect(state.players[7]?.locked).toBe(false);
+  expect(state.players[7]?.picks).toEqual([0, 1]);
+  state = tap(state, 'p8', 'lock', 'go');
+  expect(state.players[7]?.locked).toBe(true);
 });

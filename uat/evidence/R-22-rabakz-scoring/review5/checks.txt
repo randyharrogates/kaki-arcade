@@ -1,0 +1,9 @@
+All commands used PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false VITEST_MAX_WORKERS=2 and ran sequentially.
+pnpm exec vitest run packages/platform/src/session/timer.test.ts — exit 0 (4 tests); initial failed test expectation retained in timer-initial.txt.
+pnpm exec vitest run apps/web/src/session-adapter.test.ts — exit 0.
+pnpm exec vitest run games/rabakz/host/screen.test.ts — exit 0.
+pnpm exec vitest run games/rabakz/host/results.test.ts — exit 0.
+pnpm exec tsc -b tsconfig.build.json — exit 0.
+pnpm exec eslint --max-warnings 0 games/rabakz/host/Screen.tsx packages/platform/src/session/index.ts apps/web/src/session-adapter.ts games/rabakz/host/question-timer.dom.test.ts games/rabakz/host/screen.test.ts games/rabakz/host/results.test.ts packages/platform/src/session/timer.test.ts apps/web/src/session-adapter.test.ts — exit 0; actual stdout/stderr in eslint.txt (empty). Initial unused-binding failure retained in eslint-initial.txt; resolved with a line-specific unused-binding suppression for the intentionally omitted field; intermediate void-operator diagnostic retained in eslint-second.txt.
+pnpm run lint:design — exit 0.
+question-timer.dom.test.ts written, not run. No DOM/browser tests, git commands or commits.
