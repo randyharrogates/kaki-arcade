@@ -751,3 +751,11 @@ it('RZ-005 RZ-012 team public fields and screen hide each correct press until re
     expect(screenModel(after)).toEqual(screenModel(before));
   }
 });
+
+it('RZ-007 carries worth and signed losses to the TV reveal model', () => {
+  const view = rabakz.publicView(scenario('reveal-tie'));
+  const display = screenModel({ ...view, worth: 30,
+    players: view.players.map((p, index) => index === 0 ? { ...p, gained: -50 } : p) });
+  expect(display?.worth).toBe(30);
+  expect(display?.players[0]?.wonLabel).toBe('-50');
+});

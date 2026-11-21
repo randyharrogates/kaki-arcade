@@ -231,7 +231,7 @@ export function QuestionFrame({ model, reduced = reducedMotion(), slow = 1, froz
     </footer>;
   const moving = { reduced, slow };
   return <section class="rz-frame" data-fit={model.fit.fits ? 'fits' : 'failed'} data-theme="rabakz" data-reveal={model.reveal || undefined} data-picture={model.picture || undefined}>
-    <header class="rz-header"><span><Copy identity={model.heading} reduced={reduced} slow={slow}>{model.heading}</Copy></span><span class="rz-header-detail">{model.doublePoints && <span class="rz-double-chip">Double points</span>}<Copy identity={model.category} reduced={reduced} slow={slow}>{model.category}</Copy>{model.soloBest !== undefined && <span class="rz-play-best"> · Best {model.soloBest}</span>}</span></header>
+    <header class="rz-header"><span><Copy identity={model.heading} reduced={reduced} slow={slow}>{model.heading}</Copy></span><span class="rz-header-detail"><Copy identity={String(model.worth)} reduced={reduced} slow={slow}>Worth {model.worth}</Copy>{model.doublePoints && <span class="rz-double-chip">Double points</span>}<Copy identity={model.category} reduced={reduced} slow={slow}>{model.category}</Copy>{model.soloBest !== undefined && <span class="rz-play-best"> · Best {model.soloBest}</span>}</span></header>
     <QuestionBlock model={model} reduced={reduced} slow={slow} />
     <MovingBox className="rz-player-strip" box={model.fit.boxes.awards} {...moving}>{seats}</MovingBox>
   </section>;

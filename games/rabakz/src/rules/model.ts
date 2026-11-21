@@ -63,6 +63,7 @@ export interface State {
   readonly phase: 'question' | 'final' | 'reveal' | 'scoreboard' | 'over';
   readonly tick: number;
   readonly elapsed: number;
+  readonly firstWorth?: number | null;
   readonly firstCorrect: number | null;
   readonly wrong: readonly number[];
   readonly winners: readonly Seat[];

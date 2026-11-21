@@ -185,14 +185,14 @@ export function screenModel(view: RabakzPublicView, measure: MeasureText = fallb
     id: p.id, seat: p.seat, name: p.name, team: p.team, colour: COLOUR_TOKENS[p.colour],
     status: p.waiting ? 'Next question' : p.lockedOut ? 'Locked out' : 'Thinking',
     lockedOut: p.lockedOut,
-    score: p.score, gained: p.gained, wonLabel: p.gained > 0 ? `+${String(p.gained)}` : null, streak: p.streak,
+    score: p.score, gained: p.gained, wonLabel: p.gained !== 0 ? `${p.gained > 0 ? '+' : ''}${String(p.gained)}` : null, streak: p.streak,
     picks: reveal ? p.answers ?? [] : [],
   }));
   return {
     teamFooter,
     teams: hasTeams ? ([0, 1] as const).map(id => ({ id, total: view.teamScores[id], gained: reveal ? view.teamAwards?.[id] ?? 0 : 0 })) : [],
     outcomeTeams: reveal ? outcomeTeams(view) : [],
-    doublePoints: view.finalRound, soloBest: view.soloBest, questionId: q.id, identity: `${q.id}:${view.phase}:${view.wrong.join(',')}`, reveal, category: categoryTitle(q.category), heading: `Question ${String(view.round)} of ${String(view.length)}`,
+    worth: view.worth, doublePoints: view.finalRound, soloBest: view.soloBest, questionId: q.id, identity: `${q.id}:${view.phase}:${view.wrong.join(',')}`, reveal, category: categoryTitle(q.category), heading: `Question ${String(view.round)} of ${String(view.length)}`,
     prompt: q.prompt, fit, picture,
     photo: q.picture,
     outcome: revealOutcome(view, fit.boxes.awards.width, measure),

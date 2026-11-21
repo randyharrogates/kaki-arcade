@@ -8,7 +8,7 @@ import { STEP_MS } from '@kaki/platform';
 import type { StepInputs } from '@kaki/platform';
 import { DEFAULT_SETTINGS, QUESTION_DATA, questionData, rabakz } from '../index';
 import type { Question, Settings, State } from '../index';
-import { FINAL_STEPS, IDLE_STEPS, TIE_STEPS } from './flow';
+import { FINAL_STEPS, IDLE_STEPS, TIE_STEPS, worth } from './flow';
 import { privateView } from './views';
 
 const bank = (length = 10): Question[] => Array.from({ length }, (_, index) => ({
@@ -275,7 +275,7 @@ describe('Rabakz rules', () => {
       const rng = createRng(seed);
       let state = init(8, 50, seed % 2 === 0, seed);
       const seen = new Set<string>();
-      const teamTotals = [0, 0];
+      let teamTotals = [0, 0];
       let observedRound = -1;
       for (let step = 0; step < 40000 && !rabakz.isOver(state); step += 1) {
         if (state.phase !== 'question') {
@@ -321,19 +321,30 @@ describe('Rabakz rules', () => {
             const awards = [0, 0];
             for (const p of state.players) {
               const before = required(old.players.find((item) => item.incarnation === p.incarnation));
-              const expected = state.winners.some((w) => w.incarnation === p.incarnation) ? (100 + (before.streak >= 2 ? 50 : 0)) * multiplier : 0;
-              expect(p.score - before.score).toBe(expected);
-              expect(p.gained).toBe(expected);
+              const expected = state.winners.some((w) => w.incarnation === p.incarnation) ? (worth(state) + (before.streak >= 2 ? 50 : 0)) * multiplier : 0;
+              const presses = (state.wrongPresses[p.info.seat] ?? 0) - (old.wrongPresses[p.info.seat] ?? 0);
+              const loss = Math.min(before.score, presses * 50);
+              expect(p.score - before.score).toBe(expected - loss);
+              expect(p.gained).toBe(before.gained + expected - loss);
             }
             // Winner snapshots include departed players, whose teams still earn an award.
             for (const winner of state.winners) {
               if (winner.info.team !== undefined) awards[winner.info.team] = Math.max(
-                required(awards[winner.info.team]), (100 + (winner.streak >= 2 ? 50 : 0)) * multiplier);
+                required(awards[winner.info.team]), (worth(state) + (winner.streak >= 2 ? 50 : 0)) * multiplier);
+            }
+            for (const p of state.players) {
+              const presses = (state.wrongPresses[p.info.seat] ?? 0) - (old.wrongPresses[p.info.seat] ?? 0);
+              if (p.info.team !== undefined) teamTotals[p.info.team] = Math.max(0, required(teamTotals[p.info.team]) - presses * 50);
             }
             teamTotals[0] = required(teamTotals[0]) + required(awards[0]);
             teamTotals[1] = required(teamTotals[1]) + required(awards[1]);
           } else {
-            expect(state.players.map((p) => p.score)).toEqual(old.players.map((p) => p.score));
+            for (const [index, player] of state.players.entries()) {
+              const before = required(old.players[index]);
+              const cost = (state.wrongPresses[player.info.seat] ?? 0) - (old.wrongPresses[player.info.seat] ?? 0);
+              expect(player.score).toBe(Math.max(0, before.score - cost * 50));
+            }
+            teamTotals = [...state.teamScores];
           }
           if (old.firstCorrect === null && state.firstCorrect === null && control !== 'skip') {
             expect(state.phase === 'reveal').toBe(old.elapsed + 1 === 1800 ||
@@ -551,4 +562,61 @@ it('RZ-009 announces once for exactly four seconds before a fresh final question
     }
     expect(cards).toBe(1);
   }
+});
+
+describe('RZ-007 falling worth and costs (D-349)', () => {
+  it('each elimination step has independent time deductions and a half floor', () => {
+    for (const [wrong, base] of [[[], 100], [[1], 60], [[1, 2], 30], [[1, 2, 3], 10]] as const) {
+      for (const [elapsed, deduction] of [[0, 0], [299, 0], [300, 10], [599, 10], [600, 20], [1799, 50]] as const) {
+        expect(worth({ ...init(), wrong, elapsed })).toBe(Math.max(base / 2, base - deduction));
+      }
+    }
+  });
+  it('freezes worth across a time boundary and later elimination inside the tie window', () => {
+    let state = { ...init(4), elapsed: 298 };
+    state = tick(state, [[0, correct(state)]]);
+    state = tick(state, [[2, (correct(state) + 1) % 4], [1, correct(state)]]);
+    state = wait(state, TIE_STEPS);
+    expect(state.players.slice(0, 2).map(p => p.gained)).toEqual([100, 100]);
+  });
+  it('wrong costs 50 per accepted press, respects lock-out and reports actual floored loss', () => {
+    for (const score of [0, 20, 100]) {
+      let state = init(2);
+      state = { ...state, players: state.players.map(p => ({ ...p, score })) };
+      const wrong = (correct(state) + 1) % 4;
+      state = tick(state, [[0, wrong], [0, correct(state)]]);
+      expect(state.players[0]?.score).toBe(Math.max(0, score - 50));
+      state = tick(state, [], 'skip');
+      expect(state.players[0]?.gained).toBe(0 - Math.min(score, 50));
+      expect(privateView(state, state.players[0]?.info.id ?? '')?.blocks[1]).toMatchObject({
+        value: score === 0 ? '+0' : String(-Math.min(score, 50)),
+      });
+    }
+  });
+  it('combines eliminated worth, streak and final double as (worth + bonus) × 2', () => {
+    let state = init(3);
+    state = { ...state, round: 9, wrong: [(correct(state) + 1) % 4], players: state.players.map(p => ({ ...p, streak: 2 })) };
+    state = win(state);
+    expect(state.players[0]?.gained).toBe(220);
+  });
+  it('solo first wrong costs 50 and prevents a later correct answer scoring', () => {
+    let state = init(1);
+    state = { ...state, players: state.players.map(p => ({ ...p, score: 80 })) };
+    state = tick(state, [[0, (correct(state) + 1) % 4], [0, correct(state)]]);
+    expect(state.phase).toBe('reveal');
+    expect(state.players[0]).toMatchObject({ score: 30, gained: -50 });
+  });
+  it('teams pay the same cost and receive the largest tied award once; replay is deterministic', () => {
+    let state = init(4, 10, true);
+    state = { ...state, teamScores: [20, 100], players: state.players.map(p => ({ ...p, score: 100 })) };
+    const team = state.players[0]?.info.team ?? 0;
+    const next = tick(state, [[0, (correct(state) + 1) % 4]]);
+    expect(tick(state, [[0, (correct(state) + 1) % 4]])).toEqual(next);
+    expect(next.teamScores[team]).toBe(Math.max(0, state.teamScores[team] - 50));
+    const mate = next.players.findIndex((p, i) => i !== 0 && p.info.team === team);
+    const revealed = win(next, [mate]);
+    expect(revealed.teamScores[team]).toBe(next.teamScores[team] + 60);
+    expect(revealed.players[mate]?.gained).toBe(60);
+    expect(JSON.parse(JSON.stringify(revealed))).toEqual(revealed);
+  });
 });
