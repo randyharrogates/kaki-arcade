@@ -45,7 +45,8 @@ export function selectionLayout(state: TabaoState): ControllerLayout {
     { kind: 'stick', id: 'move-level', audience: 'leader' },
     { kind: 'button', id: 'choose-level', button: 'face-right', label: 'Choose', audience: 'leader' },
     { kind: 'button', id: 'back-level', button: 'face-bottom', label: 'Back', audience: 'leader' },
-    { kind: 'text', id: 'choose-title', text: `You choose the level\nWatch the TV.\n${String((state.selection?.index ?? 0) + 1)}. ${LEVELS[state.selection?.index ?? 0]?.name ?? ''}`, audience: 'leader' },
+    { kind: 'text', id: 'header-heading', text: 'You choose the level', audience: 'leader' },
+    { kind: 'text', id: 'choose-title', tone: 'title', text: `Watch the TV.\n${String((state.selection?.index ?? 0) + 1)}. ${LEVELS[state.selection?.index ?? 0]?.name ?? ''}`, audience: 'leader' },
     { kind: 'text', id: 'choose-wait', text: `${leader?.name ?? 'The leader'} is choosing the level`, audience: 'not-leader' },
   ] };
 }

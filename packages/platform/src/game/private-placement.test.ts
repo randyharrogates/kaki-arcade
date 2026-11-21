@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import { checkPrivatePhoneFit } from './conformance';
-import { motionStatusHeight, placeController } from './private-placement';
+import { motionStatusHeight, placeController, controlContentFits } from './private-placement';
 import type { Layout, Rect } from './phone-placement-types';
 const plain:Layout = { revision:1,controls:[{ id:'stick',kind:'stick' },
   ...(['face-top','face-left','face-right','face-bottom'] as const).map(button => ({ id:button,kind:'button' as const,button,label:button }))] };
@@ -115,4 +115,35 @@ it.each([[844,322],[390,776]])('CTRL-003 CTRL-007 tilt geometry at %i × %i', (w
   expect(placed).toEqual(shake);
   expect(placed.fits).toBe(true);
   expect(placed.parts).toHaveLength(5);
+});
+
+it.each([[390,844],[844,390]])('CTRL-002 two faces reserve words above control floors at %i × %i', (width,height) => {
+  for (const buttons of [['face-right','face-bottom'],['face-left','face-top']] as const) {
+    const layout:Layout = {revision:1,controls:[
+      {id:'header-heading',kind:'text',text:'Choose an item'},
+      {id:'title',kind:'text',tone:'title',text:'8. A long current item name'},
+      {id:'stick',kind:'stick'},
+      ...buttons.map(button => ({id:button,kind:'button' as const,button,label:'Select'})),
+    ]};
+    const area = {width,height:height-68};
+    const placed = placeController(layout,null,area,true,{}, {width,height});
+    expect(placed.fits).toBe(true);
+    expect(placed.parts.map(p => p.control.id)).not.toContain('header-heading');
+    expect(controlContentFits(placed.parts,placed.gap)).toBe(true);
+    const stick = placed.parts.find(p => p.control.kind === 'stick');
+    expect(stick?.width).toBeGreaterThanOrEqual(178);
+    expect(stick?.height).toBeGreaterThanOrEqual(178);
+    for (const part of placed.parts) {
+      if (part.control.kind === 'button') {
+        expect(part.width).toBeGreaterThanOrEqual(width >= 844 ? 110 : 89);
+        expect(part.height).toBe(part.width);
+      }
+      expect(part.left+part.width).toBeLessThanOrEqual(area.width);
+      expect(part.top+part.height).toBeLessThanOrEqual(area.height);
+      for (const other of placed.parts) if (other !== part) expect(overlap(part,other)).toBe(false);
+    }
+    // The route removes header controls before passing the layout to the kit.
+    expect(placeController({...layout,controls:layout.controls.filter(c => c.id !== 'header-heading')},null,area,true,{}, {width,height})).toEqual(placed);
+    expect(placeController(layout,null,{width:250,height:200},true,{}, {width:250,height:268}).fits).toBe(false);
+  }
 });

@@ -1,4 +1,57 @@
-# T-13 — Wok Kaki level select, round 3
+# T-13 — Wok Kaki level select, round 5
+
+## Round 5 — TR-054; D-343 / D-344
+
+This section supersedes the earlier phone placement and round 3 validation below.
+The integrator widened this round's lane to the two platform placement modules and tests.
+
+The platform recognises a stick plus exactly two face buttons, optionally accompanied by
+text controls, without game ids. `header-heading` and `header-action` use the same exclusion
+predicate as ordinary packing. Body text reserves full-width rows above the controls.
+Two faces stack in portrait and sit beside one another in landscape; the stick stays at
+least 178 × 178, faces at least 89 px in portrait and 110 px at 844 px wide. Impossible
+areas report their required canvas and `fits:false`, without compressing those floors.
+The four-face branch and every other packing path are unchanged.
+
+The kit accepts one header string: `selectionLayout` uses “You choose the level” there.
+“Watch the TV.” and “<n>. <level name>” form a separate title control below the header,
+above the controls. The current level is a status title, not a second shell heading.
+
+The non-DOM probe reserves 68 px for the shell header. Every catalogue level passes at
+390 × 844 and 844 × 390 with measured title content and no scale. Exact play-area boxes
+are in `uat/evidence/T-13-level-select/round5-fit-probe.txt`. Portrait title height is 89 px,
+or 133 px for Coffee Break / Satay Supper; all landscape titles are 89 px.
+
+Regression snapshots were generated before implementation. They freeze every existing
+layout fixture (including the four-face cook, Ali Bomb picker/cards and Rabakz answers),
+with every private-view fixture plus null, for both audiences at both sizes. The final
+placement matches those boxes, required canvases and fit outcomes exactly; intentionally
+impossible fixture combinations retain their previous failures. This is pure placement
+evidence, not rendered visual sign-off.
+
+Checks: changed placement tests (22), box regressions (2), level-select (15), platform
+conformance/private/broken/attacks/support suites, game conformance (2), and host screen
+(15) pass. The final selector arrangement also passes its targeted conformance rerun.
+TypeScript build-mode checking, changed-file ESLint and design lint pass. Logs use the
+`round5-` prefix under the slice evidence directory. Tests ran one at a time with
+`VITEST_MAX_WORKERS=2` and `PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false`.
+No DOM/browser tests, production build, full verify or commits were run.
+
+### Close-out
+
+Round 5 implementation and targeted verification are ready for integrator review.
+Shared trackers, protected docs, dependencies and lockfile remain untouched.
+
+### Requests
+
+Integrator: run the authorised DOM/UAT review, including real shell heading sizing,
+leadership changes and both orientations. The phone route currently selects
+`header-heading` without filtering its audience; confirm the leader-only instruction
+is appropriate on followers, or fix that route-owned behaviour in integration.
+The portrait shell still displays its existing rotate-phone view; this round verifies
+packing capacity without changing that shell policy.
+
+## Historical round 3 record
 
 ## Goal and requirements
 
