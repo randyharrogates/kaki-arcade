@@ -486,3 +486,95 @@ left unchanged; no browser acceptance claimed.
 Requests: rerun the 15-minute all-games diagnostic, inspect null input samples
 versus inputsSkippedAtPhaseEnd, Ali Bomb's direct memorise entry, Rabakz team
 setup and both games' Results-to-picker transitions; then run the full soak.
+
+## Round 13 — complete-cycle heap boundaries and send/receipt identity (PERF-030, NFR-REL)
+
+D-390 (integrator decision on main, supplied in the round-13 brief) supersedes the
+old first-game warm-up. Warm-up completes Wok Kaki, Ali Bomb and Rabakz and returns
+to the picker. Forced-GC host heap there is the baseline. Growth uses only that
+baseline and the last completed measured cycle's forced-GC picker heap. Timer
+samples still run every 30 seconds and retain the existing maximum-gap check;
+they never choose growth endpoints. Ending waits for the current complete cycle
+and picker rather than cutting off mid-game. `KAKI_SOAK_GAMES=all` requires TWO
+complete cycles (warm-up and measured) to pass, including in a short run. A short
+run whose limit expires during warm-up has insufficient samples. Normal runs
+still require 30 measured minutes. The threshold remains strictly below 10%.
+The report states this selection policy and JSON marks `baseline` / `cycle-end`.
+
+Cycle-3 input audit (phone indices zero based; timeline times approximate):
+
+| Phone | Seconds after first measured press | Timeline seconds | Control | Finding |
+|---|---|---|---|---|
+| 0 | 243.137 | 481.918 | console-menu-pad | Platform remote, no game-step acknowledgement |
+| 0 | 245.159 | 483.941 | console-menu-pad | Same |
+| 0 | 247.198 | 485.979 | console-menu-pad | Same |
+| 0 | 249.232 | 488.012 | console-menu-pad | Same |
+| 0 | 252.248 | 491.028 | console-menu-choose | Platform remote, no game-step acknowledgement |
+| 4 | 234.391 | 473.174 | answer | Unresolved |
+| 7 | 238.878 | 477.660 | answer | Unresolved; target gone at pointerup |
+| 7 | 258.173 | 496.953 | answer | Unresolved; target gone at pointerup |
+| 7 | 268.594 | 507.375 | answer | Unresolved |
+
+All nine are Rabakz, during the broad host `playing` phase. The old timeline does
+not record Rabakz question/reveal/scoreboard subphases. `apps/web/src/phone.ts`
+rewrites console remote output to `console-menu` actions handled by the platform;
+the game-step observer cannot acknowledge their original controls. They are
+harness false positives, not evidence of stuck game inputs. Remotes still drive
+menus, but are excluded from game input observations with an explicit
+`inputsRejectedByRule` reason. Game targets now retain an element handle rather
+than re-resolving a filtered nth locator after calibration. Enabled/active state
+is checked immediately before pressing and captured again at pointerdown.
+Disabled/inactive attempts are recorded with their reason. Handles are disposed.
+Missing acknowledgements on enabled game targets remain failing samples; a
+partially observed apply or release is preserved rather than replaced with null.
+
+The four answer attempts CANNOT honestly be attributed to a specific drop path
+from this evidence. It omits chosen answer values, source/wire revisions,
+press-time disabled/eligible state and transport receipts. A changing filtered
+nth locator can select a different option between description and press; Rabakz
+also disables wrong options and answered seats. Both are possible here, not
+proven explanations. The next run records target identity and press-time state.
+These four remain unresolved potential product faults for the integrator, never
+silently reclassified as rule rejections. No product fault is confirmed by this
+round's evidence, and no runtime fix of those four is claimed.
+
+View audit: 340 null samples collapse to 170 distinct (phone, sentMs) pairs.
+152 null samples are stale pre-reset Wok sends. The two near-identical host
+send epochs were repeatedly sampled, instead of recording sends. The old JSON
+has no send kind/revision or phone receipt history, so the remaining nulls cannot
+be individually distinguished as phase replacement, supersession or failed
+latest delivery. See `uat/evidence/X-08-soak/round-13/audit.json`.
+
+Host observation now queues every actual game send once per recipient; null
+private views are excluded. Warm-up clears both inputs and views plus pending
+sends. Phone DEV observation records each accepted source receipt before render,
+so multiple views between animation frames and a view replaced by Results are
+retained. Settings/team/roster messages outside the game source space do not enter
+this receipt hook. Private source revisions include content hashes and are NOT
+monotonic: pairing now uses exact revision identity, not numeric >=. A missing
+send is marked superseded only when a later send of the same kind to the same
+phone in the same game actually converges within its own one-second budget.
+Latest missing/late sends continue to fail. JSON retains superseded null entries
+with their explicit flag; they are not timing inversions or delivery failures.
+Receipt history is bounded and reset per game.
+
+Close-out: implementation ready for independent review; runtime acceptance and
+individual disposition of four answer presses / remaining old view nulls require
+integrator evidence. Existing runtime evidence is unchanged. No git, browser/DOM
+tests, perf/UAT, network, installations or dependencies used; no shared trackers,
+protected documents, contracts or thresholds changed.
+
+Requests: integrator run two full all-games cycles and inspect picker boundary
+heaps, rejected-control reasons, target/press-time state, exact send/receipt pairs
+and latest unsuperseded failures. Escalate any enabled answer with no host apply
+as a product fault; the old evidence alone cannot locate its drop path.
+
+Validation: 59 non-DOM unit tests passed across soak.test.ts, browser.test.ts and
+phone-private.test.ts. Then `pnpm exec tsc -b`, ESLint on all six changed code/test
+files and design lint (734 files) passed, one check at a time, with
+`VITEST_MAX_WORKERS=2 PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false`. The added receipt
+test initially omitted the protocol's required layout envelope `rev`; correcting
+the fixture resolved it. Typecheck identified the tools compilation's separate
+Window declaration; this now includes the DEV receipt hook. ESLint's redundant
+completion conditions were removed and warm-up state assignment moved outside
+the awaited heap callback. No full verify suite was run under the supplied rules.

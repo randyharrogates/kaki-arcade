@@ -107,3 +107,16 @@ it('PLAT-035 waiting messages and countdown never replace a game’s private-vie
   expect(f.view.waiting?.countdown).toBe(3); expect(f.view.gameViewRevision).toBe(4);
   f.phone.stop();
 });
+
+it('PERF-030 records accepted source receipts before rendering, excluding settings and stale views', () => {
+  const receipts: [string, number][] = [];
+  globalThis.__kakiSoakReceipt = (kind, revision) => { receipts.push([kind, revision]); };
+  const f = fixture();
+  try {
+    f.send({ v: 1, t: 'view', rev: 1, view: { revision: 900, blocks: [] } });
+    f.send({ v: 1, t: 'view', rev: 2, view: { revision: 10, blocks: [] } });
+    f.send({ v: 1, t: 'view', rev: 1, view: { revision: 999, blocks: [] } });
+    f.send({ v: 1, t: 'layout', rev: 5, layout: { revision: 5, controls: [] } });
+    expect(receipts).toEqual([['view', 900], ['view', 10], ['layout', 5]]);
+  } finally { f.phone.stop(); globalThis.__kakiSoakReceipt = undefined; }
+});

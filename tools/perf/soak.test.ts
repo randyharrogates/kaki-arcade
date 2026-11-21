@@ -161,14 +161,14 @@ it('NFR-REL pairs source revisions only with receipts after the calibrated send 
     { layout: '4', view: '9', phase: 'playing', at: 812264.3 },
     { layout: '5', view: '10', phase: 'playing', at: 813200 },
   ];
-  expect(pairViewReceipt(history, 'view', 8, 813191.6, 10, 2)).toBe(813210);
-  expect(pairViewReceipt(history.slice(0, 1), 'view', 8, 813191.6, 10, 2)).toBeNull();
+  expect(pairViewReceipt(history, 'view', 10, 813191.6, 10, 2)).toBe(813210);
+  expect(pairViewReceipt(history.slice(0, 1), 'view', 10, 813191.6, 10, 2)).toBeNull();
   expect(pairViewReceipt(history, 'view', 11, 810731.2, 10, 2)).toBeNull();
-  expect(pairViewReceipt(history, 'view', 8, 810731.2, 10, 2)).toBe(812274.3);
-  expect(pairViewReceipt([{ layout: '4', view: '9', phase: 'playing', at: 813300, privateAt: 812264.3 }], 'view', 8, 813191.6, 10, 2)).toBeNull();
+  expect(pairViewReceipt(history, 'view', 9, 810731.2, 10, 2)).toBe(812274.3);
+  expect(pairViewReceipt([{ layout: '4', view: '9', phase: 'playing', at: 813300, privateAt: 812264.3 }], 'view', 10, 813191.6, 10, 2)).toBeNull();
   expect(pairViewReceipt([], 'view', 0, 813191.6, 10, 2)).toBeNull();
   expect(pairViewReceipt([{ layout: '4', view: '9', phase: 'playing', at: 99 }], 'layout', 4, 100, 0, 2)).toBe(99);
-  expect(pairViewReceipt([{ layout: '4', view: '9', phase: 'results', at: 812264.3 }], 'view', 8, 810731.2, 10, 2)).toBeNull();
+  expect(pairViewReceipt([{ layout: '4', view: '9', phase: 'results', at: 812264.3 }], 'view', 9, 810731.2, 10, 2)).toBeNull();
 });
 
 describe('soak phase and team routing (D-388, D-389)', () => {
@@ -190,4 +190,33 @@ describe('soak phase and team routing (D-388, D-389)', () => {
       expect(needsTeamSetup(rabakzMeta, players)).toBe(players >= 5);
     }
   });
+});
+
+it('D-390 selects only all-games picker boundaries and requires a measured cycle', async () => {
+  const { cycleMemoryGrowth } = await import('./soak.js');
+  const heap = [
+    { elapsedMs: 0, bytes: 100, boundary: 'baseline' as const },
+    { elapsedMs: 30000, bytes: 300 },
+    { elapsedMs: 60000, bytes: 105, boundary: 'cycle-end' as const },
+    { elapsedMs: 90000, bytes: 900 },
+  ];
+  expect(cycleMemoryGrowth(heap)).toBeCloseTo(0.05);
+  expect(cycleMemoryGrowth(heap.slice(0, 2))).toBeNull();
+  expect(cycleMemoryGrowth(heap.slice(1))).toBeNull();
+  const r = { ...complete(), cycleBoundaries: true, allGames: true, elapsedMs: 90000, heap };
+  expect(assessSoak(r).status).toBe('pass');
+  expect(assessSoak({ ...r, heap: heap.filter(s => s.boundary !== 'cycle-end') }).status).toBe('insufficient samples');
+});
+
+it('pairs content fingerprints exactly and exempts only a successfully superseded send of the same kind', async () => {
+  const { settleViewSends } = await import('./soak.js');
+  expect(pairViewReceipt([{ layout: '5', view: '900', phase: 'playing', at: 101 }], 'view', 10, 100, 0, 2)).toBeNull();
+  const samples = settleViewSends([
+    { kind: 'view', sentMs: 100, convergedMs: null },
+    { kind: 'layout', sentMs: 110, convergedMs: null },
+    { kind: 'view', sentMs: 200, convergedMs: 250 },
+    { kind: 'view', sentMs: 300, convergedMs: null },
+  ]);
+  expect(samples.map(desynchronised)).toEqual([false, true, false, true]);
+  expect(pairViewReceipt([{ layout: '5', view: '9', phase: 'playing', at: 200, layoutAt: 99 }], 'layout', 5, 150, 0, 2)).toBeNull();
 });

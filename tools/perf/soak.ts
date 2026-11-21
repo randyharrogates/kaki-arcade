@@ -1,7 +1,7 @@
 import { summary, type Assessment } from './metrics.js';
 
 /** PERF-030, NFR-REL: observation times use one calibrated monotonic clock. */
-export interface HeapSample { elapsedMs: number; bytes: number }
+export interface HeapSample { elapsedMs: number; bytes: number; boundary?: 'baseline' | 'cycle-end' }
 export interface InputObservation {
   uncertaintyMs?: number;
   hostPressedMs?: number | null;
@@ -14,6 +14,10 @@ export interface InputObservation {
 export interface ViewObservation {
   sentMs: number;
   convergedMs: number | null;
+  game?: string;
+  kind?: 'layout' | 'view';
+  revision?: number;
+  superseded?: boolean;
 }
 const valid = (value: number) => Number.isFinite(value) && value >= 0;
 
@@ -22,6 +26,22 @@ export function memoryGrowth(series: readonly HeapSample[]): number | null {
   if (series.length < 2 || series.some((s, i) => !valid(s.elapsedMs) || !Number.isFinite(s.bytes) || s.bytes <= 0 || (i > 0 && s.elapsedMs <= (series[i - 1]?.elapsedMs ?? Infinity)))) return null;
   const start = series[0], end = series.at(-1);
   return start && end ? end.bytes / start.bytes - 1 : null;
+}
+
+/** D-390: timer samples measure gaps, only complete-cycle picker boundaries measure growth. */
+export function cycleMemoryGrowth(series: readonly HeapSample[]): number | null {
+  const baseline = series.find(s => s.boundary === 'baseline');
+  const end = series.findLast(s => s.boundary === 'cycle-end');
+  return baseline && end ? memoryGrowth([baseline, end]) : null;
+}
+
+/** Source revisions may be content hashes, so ordering is defined by sends, never magnitude. */
+export function settleViewSends(sends: readonly ViewObservation[]): ViewObservation[] {
+  return sends.map((send, i) => {
+    if (send.convergedMs !== null) return send;
+    const later = sends.slice(i + 1).find(s => s.kind === send.kind && s.game === send.game && s.convergedMs !== null && !desynchronised(s));
+    return later ? { ...send, superseded: true } : send;
+  });
 }
 
 // D-388: PERF-030 detects stuck controls after 250 ms; PERF-010 has a separate budget.
@@ -58,8 +78,8 @@ export function revisionReached(actual: string | null, expected: number | null |
 /** Pair only receipts in this game's source revision space and send-time window. */
 export function pairViewReceipt(history: readonly SoakPhoneRevision[], kind: 'layout' | 'view', expected: number | null | undefined, sentMs: number, offsetMs: number, uncertaintyMs: number): number | null {
   if (!valid(sentMs) || !Number.isFinite(offsetMs) || !valid(uncertaintyMs)) return null;
-  const received = (s: SoakPhoneRevision) => (kind === 'view' ? s.privateAt ?? s.at : s.at) + offsetMs;
-  const entry = history.find(s => s.phase === 'playing' && revisionReached(s[kind], expected) &&
+  const received = (s: SoakPhoneRevision) => (kind === 'view' ? s.privateAt ?? s.at : s.layoutAt ?? s.at) + offsetMs;
+  const entry = history.find(s => s.phase === 'playing' && s[kind] !== null && Number(s[kind]) === expected &&
     valid(received(s)) && received(s) >= sentMs - uncertaintyMs);
   return entry ? received(entry) : null;
 }
@@ -71,13 +91,15 @@ export function viewTimingDiagnostics(views: readonly (readonly ViewObservation[
 
 /** Raw inversions are counted separately, with the D-388 50 ms cap. */
 export function desynchronised(sample: ViewObservation): boolean {
-  return !valid(sample.sentMs) || sample.convergedMs === null || !valid(sample.convergedMs) ||
-    sample.convergedMs - sample.sentMs > 1000;
+  return !sample.superseded && (!valid(sample.sentMs) || sample.convergedMs === null || !valid(sample.convergedMs) ||
+    sample.convergedMs - sample.sentMs > 1000);
 }
 
 export interface SoakResult {
   elapsedMs: number;
   warmupComplete?: boolean;
+  cycleBoundaries?: boolean;
+  allGames?: boolean;
   phones: number;
   completedGames: string[];
   heap: HeapSample[];
@@ -119,14 +141,14 @@ export function inputLatencyMarkdown(diagnostics: ReturnType<typeof inputLatency
 
 /** A shortened dry run is diagnostic and cannot satisfy the 30-minute requirement. */
 export function assessSoak(result: SoakResult): Assessment {
-  const growth = memoryGrowth(result.heap);
+  const growth = result.cycleBoundaries ? cycleMemoryGrowth(result.heap) : memoryGrowth(result.heap);
   const failures: string[] = [];
   const { maxInversionMs } = inputLatencyDiagnostics(result.inputs);
   if (maxInversionMs > MAX_INPUT_INVERSION_MS) failures.push(`input timing measurement unreliable: inversion ${String(maxInversionMs)} ms > ${String(MAX_INPUT_INVERSION_MS)} ms`);
   const viewTiming = viewTimingDiagnostics(result.views);
   if (viewTiming.maxInversionMs > 50) failures.push(`view timing measurement unreliable: inversion ${String(viewTiming.maxInversionMs)} ms > 50 ms`);
   if (result.crashes.length) failures.push(`${String(result.crashes.length)} crash/error/disconnect events`);
-  if (growth === null && result.heap.length >= 2) failures.push('invalid heap series');
+  if (growth === null && result.heap.length >= 2 && !result.cycleBoundaries) failures.push('invalid heap series');
   else if (growth !== null && result.warmupComplete !== false && growth >= 0.1) failures.push(`heap growth ${String(growth * 100)}% is not under 10%`);
   if (!result.inputs.some(samples => samples.length > 0)) failures.push('no gameplay inputs recorded');
   if (result.inputs.some(samples => samples.some(s => stuckInput(s)))) failures.push('unacknowledged/late input or uncleared release');
@@ -136,8 +158,8 @@ export function assessSoak(result: SoakResult): Assessment {
     result.inputs.every(samples => samples.length > 0) && result.views.every(samples => samples.length > 0) &&
     ['tabao-rush', 'peek-poker', 'rabakz'].every(game => result.completedGames.includes(game));
   const cadence = result.heap.every((sample, i) => i === 0 || sample.elapsedMs - (result.heap[i - 1]?.elapsedMs ?? 0) <= 61000);
-  if (growth === null || result.warmupComplete === false || !valid(result.elapsedMs) || result.elapsedMs < 1800000 || !coverage || !cadence || result.heap[0]?.elapsedMs !== 0 || (result.heap.at(-1)?.elapsedMs ?? 0) < result.elapsedMs) {
-    return { id: 'PERF-030', status: 'insufficient samples', reason: 'Requires 30 measured minutes after warm-up, all three complete games, eight observed phones and heap samples every 60 seconds' };
+  if (growth === null || result.warmupComplete === false || !valid(result.elapsedMs) || (!result.allGames && result.elapsedMs < 1800000) || !coverage || !cadence || result.heap[0]?.elapsedMs !== 0 || (result.heap.at(-1)?.elapsedMs ?? 0) < result.elapsedMs) {
+    return { id: 'PERF-030', status: 'insufficient samples', reason: 'Requires a complete all-games warm-up cycle plus one measured complete cycle at the picker (D-390); normal runs require 30 measured minutes; eight observed phones and timer heap samples with no gap over 61 seconds' };
   }
   return { id: 'PERF-030', status: 'pass', reason: `No crash; heap growth ${String(growth * 100)}% <10%; every observed press/release acknowledged within ${String(STUCK_INPUT_MS)} ms; all eight phone views converged within 1 second` };
 }
@@ -151,13 +173,16 @@ export interface SoakBrowserState {
   arm: SoakArm | null;
   layouts: Record<string, number | null>; views: Record<string, number | null>;
   layoutTimes: Record<string, number>; viewTimes: Record<string, number>;
+  sends: { kind: 'layout' | 'view'; seat: number; revision: number; sentMs: number }[];
   completed: string[]; disconnected: boolean; offsetMs: number;
 }
-export interface SoakPhoneRevision { layout: string | null; view: string | null; phase: string | null; at: number; privateAt?: number }
+export interface SoakPhoneRevision { layout: string | null; view: string | null; phase: string | null; at: number; privateAt?: number; layoutAt?: number }
 declare global {
   interface Window {
+    __kakiSoakReceipt: ((kind: 'layout' | 'view', revision: number, at: number) => void) | undefined;
     __kakiPerfPeers: RTCPeerConnection[];
     __soak: SoakBrowserState;
+    __soakPressState: { control: string; id: string; reason: string | null } | null;
     __soakTimes: { down: number | null; up: number | null };
     __soakHistory: SoakPhoneRevision[];
   }

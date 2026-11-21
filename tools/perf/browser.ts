@@ -148,7 +148,7 @@ export async function browserScenario(h: Harness, scenario: Scenario, headed: bo
   let soakViewTimingNote: string | undefined;
   if (capture.soak) {
     const timing = viewTimingDiagnostics(capture.soak.views);
-    soakViewTimingNote = `View timing inversions: ${String(timing.inversions)}; max inversion: ${String(timing.maxInversionMs)} ms (invalid above 50 ms).`;
+    soakViewTimingNote = `D-390: heap growth uses forced-GC picker boundaries after the complete all-games warm-up and last complete measured cycle; 30-second timer samples only assess gaps. All-games short runs require two complete cycles before passing. View timing inversions: ${String(timing.inversions)}; max inversion: ${String(timing.maxInversionMs)} ms (invalid above 50 ms).`;
     h.coverage = [h.coverage, soakViewTimingNote].filter(Boolean).join('\n\n');
     Object.assign(capture.soak, { viewTiming: timing });
   }

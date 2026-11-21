@@ -1,3 +1,7 @@
+/** PERF-030 / NFR-REL: optional DEV receipt observer, before rendering can replace a view. */
+declare global {
+  var __kakiSoakReceipt: ((kind: 'layout' | 'view', revision: number, at: number) => void) | undefined;
+}
 import { menuScreen, menuKey } from './menu-controller';
 import { phoneSettings } from './phone-settings';
 import type { PhoneSettings } from './phone-settings';
@@ -178,10 +182,14 @@ export function createPhone(deps: PhoneDependencies, codeQuery: string | null, c
       if (setup) publish(view.state, { gamePrivateView: null, gameViewRevision: message.rev, teamSetup: { ...setup, revision: message.rev } });
       else if (message.view === null) publish(view.state, { gamePrivateView: null, gameViewRevision: message.rev, teamSetup: null });
       else if (checkPrivateView(message.view).length === 0 && (!view.gamePrivateView || message.rev > view.gamePrivateView.revision)) {
+        if (import.meta.env.DEV) globalThis.__kakiSoakReceipt?.('view', (message.view as unknown as PrivateView).revision, performance.timeOrigin + performance.now());
         publish(view.state, { gameSourceReceivedMs: performance.timeOrigin + performance.now(), gameSourceRevision: (message.view as unknown as PrivateView).revision, gamePrivateView: { ...message.view as unknown as PrivateView, revision: message.rev }, gameViewRevision: message.rev, teamSetup: null });
       }
     }
-    else if (message.t === 'layout' && checkLayout(message.layout).length === 0) publish(view.state, { layout: true, gameLayout: message.layout as unknown as Layout });
+    else if (message.t === 'layout' && checkLayout(message.layout).length === 0) {
+      if (import.meta.env.DEV) globalThis.__kakiSoakReceipt?.('layout', (message.layout as unknown as Layout).revision, performance.timeOrigin + performance.now());
+      publish(view.state, { layout: true, gameLayout: message.layout as unknown as Layout });
+    }
     else if (message.t === 'picker-state' && message.screen === 'lobby' && message.reason === CLOSED_ROOM_REASON) publish('room-gone', { layout: false, picker: null });
     else if (message.t === 'picker-state') publish(view.state, { picker: message, ...(message.screen === 'picker' || message.screen === 'lobby' || message.screen === 'start' ? { layout: false, gamePrivateView: null } : {}) });
     else if (message.t === 'room') publish(view.state, { resultStats: message.phase === 'results' ? view.gamePrivateView?.blocks.flatMap(block => block.kind === 'stat' && (block.label === 'Place' || block.label === 'Score') ? [{ label: block.label, value: block.value }] : []) ?? (view.phase === 'results' ? view.resultStats ?? [] : []) : [], leader: message.leader, phase: message.phase, ...(message.phase === 'lobby' || message.phase === 'results' ? { layout: false, gamePrivateView: null } : {}) });
