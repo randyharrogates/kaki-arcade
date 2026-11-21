@@ -101,7 +101,9 @@ export function createHost(deps: HostDependencies, changed: (input: Omit<LobbyIn
     deps.clock.cancel(refusalTimer);
     const gameId = picker.focus;
     const offered = gameMetas.find(g => g.id === gameId)?.teams === 'optional';
-    teamSetup = { ...(teamSetup?.screen === 'choice' && teamSetup.focus ? { focus: { ...teamSetup.focus, option: null }, direct: Boolean(teamSetup.direct) } : { focus: { row: 0, option: null } }), kind: 'team-setup', revision: ++teamRevision, screen: 'choice', enabled, teamsOffered: teamSetup?.teamsOffered ?? offered, teamsReason: null, settings: teamSetup?.settings ?? null, players: [], error: null };
+    const previousChoice = teamSetup?.screen === 'choice' ? teamSetup : null;
+    if (!previousChoice) settingsFocusMoved = false;
+    teamSetup = { ...(previousChoice?.focus ? { focus: { ...previousChoice.focus, option: null }, direct: Boolean(previousChoice.direct) } : { focus: { row: 0, option: null } }), kind: 'team-setup', revision: ++teamRevision, screen: 'choice', enabled, teamsOffered: previousChoice?.teamsOffered ?? offered, teamsReason: null, settings: previousChoice?.settings ?? null, players: [], error: null };
     const generation = ++setupGeneration;
     const cached = preparedSetups.get(gameId);
     setupLoading = deps.session?.setup !== undefined && (rebuild || cached?.context.teams !== enabled); setupProblem = null;
@@ -305,7 +307,7 @@ export function createHost(deps: HostDependencies, changed: (input: Omit<LobbyIn
         if (message.viewRev !== teamSetup.revision) return;
         const previousFocus = teamSetup.focus ?? { row: 0, option: null };
         const result = settingsKey(previousFocus, teamSetup.settings?.fields ?? [], teamSetup.teamsOffered, data.key);
-        if (result.focus.row !== previousFocus.row || result.focus.option !== previousFocus.option) settingsFocusMoved = true;
+        if (result.action || result.change || result.focus.row !== previousFocus.row || result.focus.option !== previousFocus.option) settingsFocusMoved = true;
         teamSetup = { ...teamSetup, focus: result.focus, direct: data.direct === true };
         if (result.change) teamInput(id, { ...message, viewRev: teamSetup.revision, data: wireJson({ control: 'setting', ...result.change }) });
         else if (result.action === 'teams-toggle') teamInput(id, { ...message, viewRev: teamSetup.revision, data: { control: 'teams-toggle' } });

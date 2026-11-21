@@ -49,3 +49,24 @@ Round-2 implementation and authorised checks complete. The DOM test was neither 
 ### Requests
 
 Integrator to rerun the existing DOM test as written, including the Rabakz Down/Enter assertion. Browser/DOM validation remains with the integrator.
+
+## Round 3 — Fresh setup entries and accepted actions
+
+`openSetup` now resets the interaction flag and starts without prior settings/Teams row descriptions whenever the incoming view is not a choice screen. Rebuilding an existing choice screen still retains its row descriptions for identity reconciliation. Accepted settings actions or changes also mark interaction, even when focus does not move: Teams toggles and a disabled Start attempt retain their item through loading. Removed the redundant ArrowUp test loop and extra CSS blank line.
+
+Host regression tests in game-setup.test.ts cover moving to Start and re-entering through results/continueResults, Play again, returnToSetup and a rejected start for all three game entries. Each asserts first-field focus `{ row: 0, option: null }` with fields present. Additional tests cover Circle/Left/Right on loading Teams and Circle on Ali Bomb's loading Start without a preceding move.
+
+Checks ran sequentially with VITEST_MAX_WORKERS=2 and PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false:
+
+- Targeted Vitest: game-setup.test.ts and host.test.ts — 2 files, 85 tests passed.
+- pnpm exec tsc -b — passed.
+- ESLint: host.ts and game-setup.test.ts, --max-warnings 0 — passed.
+- pnpm run lint:design — passed, 727 files scanned.
+
+### Close-out
+
+PLAT-020, PLAT-025, PLAT-006: implementation in apps/web/src/host.ts and apps/web/src/game-setup.css; regression coverage in apps/web/src/game-setup.test.ts. Evidence: uat/evidence/C-44-settings-focus-load/round-3-checks.txt. No git commands, browser/DOM tests, UAT, installs, network or full verify run. Review remains with the integrator.
+
+### Requests
+
+Integrator to review and perform browser/DOM validation. The round-2 evidence and stray A-12 folder were left for the integrator as instructed.
