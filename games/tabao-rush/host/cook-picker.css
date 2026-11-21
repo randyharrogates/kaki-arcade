@@ -1,8 +1,9 @@
-.tr-cook-picker { position:absolute; top:0; left:50%; transform-origin:top center; width:1920px; height:1080px; box-sizing:border-box; padding:var(--ka-space-55); background:var(--ka-panel-treatment); color:var(--ka-panel-ink); display:grid; grid-template-columns:minmax(0,1fr) auto; grid-template-rows:auto minmax(0,1fr) auto; gap:var(--ka-space-21); }
+.tr-cook-picker { position:absolute; top:0; left:50%; transform-origin:top center; width:1920px; height:1080px; box-sizing:border-box; padding:var(--ka-space-55); background:var(--ka-panel-treatment); color:var(--ka-panel-ink); display:grid; grid-template-columns:minmax(0,1fr) auto; grid-template-rows:auto minmax(0,1fr) auto; gap:var(--ka-space-8); }
 .tr-cook-picker[hidden], .tr-cook-picker [hidden] { display:none; }
-.tr-cook-picker h1 { grid-column:1 / -1; display:flex; align-items:center; justify-content:space-between; gap:var(--ka-space-21); margin:0; font:var(--ka-type-55) var(--ka-font-display); }
+.tr-cook-picker header { grid-column:1 / -1; display:flex; align-items:center; justify-content:space-between; gap:var(--ka-space-21); margin:0; }
+.tr-cook-picker h1 { margin:0; font:var(--ka-type-55) var(--ka-font-display); }
 .tr-cook-hint { margin:0; font:var(--ka-type-21) var(--ka-font-body); }
-.tr-cook-grid { grid-column:1 / -1; position:relative; overflow:hidden; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); grid-template-rows:repeat(2,minmax(0,1fr)); gap:var(--ka-space-21); flex:1; min-height:0; }
+.tr-cook-grid { grid-column:1 / -1; position:relative; overflow:hidden; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); grid-template-rows:repeat(2,minmax(0,1fr)); gap:var(--ka-space-21); min-height:0; }
 .tr-cook-card { position:relative; border:var(--ka-panel-edge); border-radius:var(--ka-radius-corner); background:var(--ka-panel-treatment); padding:var(--ka-space-8); display:flex; flex-direction:column; align-items:center; min-height:0; }
 .tr-cook-card strong { font:var(--ka-type-34) var(--ka-font-display); line-height:var(--ka-space-34); }
 .tr-cook-art { position:relative; width:100%; flex:1; min-height:0; margin-top:var(--ka-space-55); }

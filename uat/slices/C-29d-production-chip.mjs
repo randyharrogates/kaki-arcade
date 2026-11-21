@@ -1,4 +1,4 @@
-import { chooseLevel } from './T-17-one-level.mjs';
+import { chooseLevel, readyPhones } from './T-17-one-level.mjs';
 // PLAT-034, PLAT-035; D-315. Production pixels through real paired inputs only.
 import assert from 'node:assert/strict';
 import { registerHooks } from 'node:module';
@@ -66,11 +66,7 @@ export default async function productionChip(h) {
       if (game === 'tabao-rush') {
         await chooseLevel(h,leader);
         const tutorial = h.host.locator('.tr-tutorial:not([hidden])');
-        for (const phone of phones) {
-          const ready = phone.getByRole('button', { name: 'Ready', exact: true });
-          await ready.waitFor();
-          await press(ready, async () => await tutorial.isVisible() || await ready.getAttribute('aria-pressed').catch(() => null) === 'true');
-        }
+        await readyPhones(phones);
         await tutorial.waitFor(); await h.host.clock.pauseAt(await h.host.evaluate(() => Date.now()) + 50);
         await capture('wok-kaki-tutorial');
         await h.host.setViewportSize({ width: 1920, height: 1080 }); await h.host.clock.runFor(600); await h.host.waitForTimeout(600);

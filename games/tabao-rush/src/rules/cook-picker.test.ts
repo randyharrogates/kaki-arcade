@@ -138,3 +138,13 @@ it('TR-064 TR-061 cursor and hold changes keep the phone revision when its statu
   expect(neutral.picks).not.toBe(moved.picks);
   expect(neutral.pickRevision).toBe(moved.pickRevision);
 });
+
+it('TR-064 TR-061 disconnect starts the tutorial with a new tappable-layout revision', () => {
+  let state = tabaoRush.init(42, players(2), {}, {...EMPTY_SETUP, firstInRoom:true});
+  state = drive(state,'p1',0,0,circle);
+  const revision = pickLayout(state,'p1').revision;
+  state = pickStep(state,createTick({leader:'p1',disconnected:['p2']}));
+  expect(state.phase).toBe('tutorial');
+  expect(tabaoRush.controllerLayout(state,'p1').revision).toBeGreaterThan(revision);
+  expect(tabaoRush.controllerLayout(state,'p1').controls.some(c=>c.id==='header-action')).toBe(true);
+});

@@ -10,8 +10,9 @@ function label(target: HTMLElement, value: string) {
 }
 export function createCookPicker(root: HTMLElement, portraits: ReadonlyMap<string,string>) {
   const screen = document.createElement('section'); screen.className = 'tr-cook-picker'; screen.setAttribute('aria-label', 'Cook picker');
-  const heading = document.createElement('h1'); heading.textContent = 'Pick your cook'; screen.append(heading);
-  const hint = document.createElement('span'); hint.className = 'tr-cook-hint'; hint.textContent = 'Stick moves · Circle takes + readies · Cross releases'; heading.append(hint);
+  const header = document.createElement('header'); screen.append(header);
+  const heading = document.createElement('h1'); heading.textContent = 'Pick your cook'; header.append(heading);
+  const hint = document.createElement('span'); hint.className = 'tr-cook-hint'; hint.textContent = 'Stick moves · Circle takes + readies · Cross releases'; header.append(hint);
   const grid = document.createElement('div'); grid.className = 'tr-cook-grid'; screen.append(grid);
   const cells = HEADS.map((head,index) => {
     const cell = document.createElement('div'); cell.className = 'tr-cook-card';

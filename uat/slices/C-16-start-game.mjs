@@ -313,9 +313,10 @@ export default async function startGame(h) {
             // D-164(4): Seconds distinguishes memorise from the swap-phase watch text.
             await play.locator('.ka-private-panel').getByText('Seconds', { exact: true }).waitFor();
           } else {
-            await play.locator('[data-part="cooks"] button').nth(7).waitFor();
-            assert.equal(await play.locator('[data-part="cooks"] button').count(), 8);
-            await play.getByRole('button', { name: 'Cap', exact: true }).waitFor();
+            await play.locator('[data-part="circle"] button').waitFor();
+            await play.locator('[data-part="cross"] button').waitFor();
+            assert.equal(await play.locator('[data-part="cooks"]').count(), 0);
+            await shell.locator('.ka-controller-heading').getByText(/^You are on .* · Circle to take$/).waitFor();
           }
         }
       })()]);

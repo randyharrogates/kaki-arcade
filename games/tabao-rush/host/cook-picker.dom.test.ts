@@ -63,7 +63,7 @@ it('TR-064 TR-061 D-355 option A fits TV safe margins with eight cursors, rail a
         expect(await page.locator('.tr-cook-owner:not([hidden])').count()).toBe(3);
         expect(await page.locator('.tr-cook-art').evaluateAll(nodes=>nodes.every(node=>{
           const card=node.parentElement;
-          return card !== null && node.getBoundingClientRect().height >= (innerWidth === 1920 ? 233 : 155);
+          return card !== null && node.getBoundingClientRect().height >= (innerWidth === 1920 ? 241 : 163);
         }))).toBe(true);
         for (const count of [1,4,8]) {
           await page.evaluate(count=>{ (Reflect.get(window,'renderTV') as (count:number)=>void)(count); },count);
@@ -76,7 +76,7 @@ it('TR-064 TR-061 D-355 option A fits TV safe margins with eight cursors, rail a
           const portrait = await page.locator('.tr-cook-art').first().boundingBox();
           const card = await page.locator('.tr-cook-card').first().boundingBox();
           if (!portrait || !card) throw Error('Missing portrait or card box');
-          expect(portrait.height).toBeGreaterThanOrEqual(width === 1920 ? 233 : 155);
+          expect(portrait.height).toBeGreaterThanOrEqual(width === 1920 ? 241 : 163);
           expect(new Set(boxes.map(box=>Math.round(box.y*10))).size).toBe(1);
           for (const [i,a] of boxes.entries()) {
             expect(a.w).toBeCloseTo(34 * width / 1920, 1);

@@ -90,7 +90,7 @@ export function pickStep(state: TabaoState, inputs: StepInputs): TabaoState {
   }
   const next: TabaoState = { ...state, picks, pickLeader: inputs.leader, pickSteps: (state.pickSteps ?? 0) + 1, pickRevision: state.pickRevision ?? 0, phase: allReady ? 'play' : 'pick' };
   const statusChanged = before.players.some(p => pickStatus(before, p.id) !== pickStatus(next, p.id));
-  const published = statusChanged ? { ...next, pickRevision: (state.pickRevision ?? 0) + 1 } : next;
+  const published = statusChanged || allReady ? { ...next, pickRevision: (state.pickRevision ?? 0) + 1 } : next;
   return allReady && state.tutorial ? tutorialKitchen(published) : published;
 }
 /** Cardinal snapping on a 2 × 4 grid; only the co-op leader can reach row 8. */

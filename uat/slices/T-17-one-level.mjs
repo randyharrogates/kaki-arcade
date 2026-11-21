@@ -21,8 +21,12 @@ export async function readyPhones(phones) {
   for(const phone of phones) {
     const circle=phone.locator('.ka-layout-engine:not(.ka-layout-ghost) [data-part="circle"] button');
     await circle.waitFor({timeout:30000});
-    await circle.click();
-    await phone.waitForFunction(()=>document.querySelector('.ka-controller-heading')?.textContent==='Ready · Cross to release' || !document.querySelector('[data-selection-remote="true"] [data-part="circle"] button'));
+    const acknowledged = () => phone.evaluate(() => document.querySelector('.ka-controller-heading')?.textContent === 'Ready · Cross to release' || !document.querySelector('[data-selection-remote="true"] [data-part="circle"] button'));
+    for (let attempt=0; attempt<5 && !await acknowledged(); attempt++) {
+      await circle.click();
+      await phone.waitForFunction(()=>document.querySelector('.ka-controller-heading')?.textContent==='Ready · Cross to release' || !document.querySelector('[data-selection-remote="true"] [data-part="circle"] button'), undefined, {timeout:2000}).catch(()=>undefined);
+    }
+    assert.ok(await acknowledged(), 'Circle must ready the seat or leave the selection remote');
   }
 }
 /** Choose through real leader input, acknowledging each move and the kitchen mount.

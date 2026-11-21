@@ -238,3 +238,42 @@ commits, dependency changes or shared-tracker edits are authorised or performed 
 Integrator: run the three rewritten/updated picker DOM files and T-09/T-17 during batch
 UAT, inspect the rendered portrait sizes and all eight cursor outlines, and complete the
 D-362/TR-064 wording and tracker updates. Visual and performance acceptance remain pending.
+
+## Round 5 — review 2 (TR-064, TR-061; D-355, D-362)
+
+- Ported phone-input and the ready-start pair to Circle input. Startup exercises the real
+  binary sender/receiver; phone-input injects shared `pickFrames` through the input buffer,
+  using sequence 65535 so the real sender's initial sequence 0 follows it correctly.
+- T-08, T-10, A-12 and C-29d use T-17's readyPhones, which retries up to five times while
+  the remote remains unready, then asserts acknowledgement. The repo audit also ported
+  C-16's obsolete eight-cook phone-grid assertions. Generic mock-game Ready controls remain.
+- Revision now rises on status change or all-ready, including the disconnect-triggered
+  tutorial start. A unit test checks that transition and the new header action.
+- Content bounds include the header wrapper, rail and Team size pill. The wrapper contains
+  sibling h1/hint nodes, leaving the h1's accessible name as “Pick your cook”. Removed
+  the grid's unused flex declaration.
+- Selection-remote shape is inferred from controls, pending an explicit contract flag.
+  Picker and level-select layouts qualify; tutorial gameplay does not. C-34's menuScreen
+  guard already excludes menu screens in the route; menuLayoutFor adds a D-pad and is
+  not caught by isSelectionRemote, even when it also includes a stick (unit tested).
+- Changed the outer grid gap from the 21 px token to 8 px. Two gaps return 26 px to the
+  grid, giving each portrait row 13 px more at 1920, approximately 8.67 px at 1280.
+  Unrun DOM assertions now require 241/163 px, eight above the former 233/155 floors.
+  This is calculated headroom; no rendered measurement is claimed.
+
+### Close-out
+
+Targeted checks and merge-layer results are recorded under
+`uat/evidence/C-37a-cook-picker/round-5/`. Typecheck and changed-file ESLint pass.
+No *.dom.test.ts files, git commands or commits were run. The requested merge command
+also discovered browser tests in layout-fixtures.test.ts; their Chromium launches were
+denied by the sandbox. No shared trackers changed.
+Merge layer: 147/152 files and 1767/1775 tests pass; six failures belong to the four
+explicitly excluded main files, and two are the untouched layout-fixtures browser launches.
+
+### Requests
+
+Integrator: run the rewritten startup DOM test and picker DOM assertions in batch UAT;
+inspect chip placement/compact fallback at 1920 and 1280, portrait size and header name.
+Complete the outstanding screenshot/performance evidence from review 2 S-f. Visual and
+performance acceptance remain pending.
