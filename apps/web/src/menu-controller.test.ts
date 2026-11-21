@@ -148,3 +148,12 @@ it('PLAT-025 D-359 team remotes fit both phone orientations, including leader ma
     expect(placeController(layout, null, {width,height:height-89}, leader, {}, {width,height}).fits).toBe(true);
   }
 });
+
+it('RZ-032 D-355 only the registered scoreboard leader receives a menu remote; other players keep game controls', () => {
+  const gameLayout = { revision: 7, controls: [{kind:'options' as const,id:'continue',audience:'leader' as const,options:[{id:'next',label:'Continue'}]}] };
+  const base = {...phoneView('lobby'),connected:true,seat:1,phase:'playing' as const,gameLayout,picker:{v:1,t:'picker-state',revision:1,screen:'starting',game:{id:'rabakz',name:'Rabakz',blurb:'Trivia',min:2,max:8},leaderName:'Leader',reason:null,failed:false}} as Parameters<typeof controllerLayout>[0];
+  expect(menuScreen({...base,leader:true})).toBe(true);
+  expect(menuScreen({...base,leader:false})).toBe(false);
+  expect(controllerLayout({...base,leader:false})).toBe(gameLayout);
+  expect(menuScreen({...base,leader:true,picker:{v:1,t:'picker-state',revision:1,screen:'starting',game:{id:'peek-poker',name:'Ali Bomb',blurb:'Cards',min:2,max:8},leaderName:'Leader',reason:null,failed:false}})).toBe(false);
+});

@@ -312,7 +312,8 @@ it('PLAT-006/025 fits generic setup and grouped panels on phones and mirrors TV 
     await page.evaluate(() => { (Reflect.get(window, 'focusTV') as (row:number,option:number|null)=>void)(1,0); });
     await expect.poll(() => page.locator('.tv-setting-choices').count()).toBe(1);
     expect(await page.locator('.tv-setting-choices [data-focused="true"]').count()).toBe(1);
-    expect(await page.locator('.tv-setting-choices').textContent()).toContain('← → toggle · × back');
+    expect(await page.locator('.tv-setting-choices').textContent()).toContain('↑ ↓ move · ○ toggle · × back');
+    expect(await page.locator('.tv-setting-choices > div').evaluateAll(nodes => nodes.every((node, i) => { const previous = nodes[i - 1]; return !previous || node.getBoundingClientRect().top >= previous.getBoundingClientRect().bottom; }))).toBe(true);
     await page.emulateMedia({reducedMotion:'reduce'});
     await page.evaluate(() => { (Reflect.get(window, 'focusTV') as (row:number,option:number|null)=>void)(1,1); });
     expect(await page.locator('.tv-selection-focus').evaluate(el=>el.getAnimations().length)).toBe(0);

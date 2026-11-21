@@ -137,7 +137,7 @@ it('PLAT-006/025 contains setup in the real host route and scaled TV stage', asy
         };
         await key('ArrowDown'); await key('Enter');
         await expect.poll(() => page.locator('.tv-setting-choices').count()).toBe(1);
-        await key('ArrowRight'); await key('ArrowRight'); await key('Escape');
+        await key('Enter'); await key('ArrowDown'); await key('Enter'); await key('Escape');
         expect(await page.locator('.tv-setting-choices').count()).toBe(0);
         await key('ArrowDown'); await key('ArrowRight');
         expect(await card.locator('[data-field="timePerQuestion"] dd').textContent()).toContain('30 s');

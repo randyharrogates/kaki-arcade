@@ -1,3 +1,4 @@
+import { sessionRegistrations } from './game-registry';
 import { fieldSummary } from './game-setup';
 import { TEAM_LABELS } from '@kaki/platform';
 import type { LayoutOutput } from '@kaki/controller-kit';
@@ -10,12 +11,17 @@ export const menuLayout: Layout = { revision: 0, controls: [
   { kind: 'button', id: 'console-menu-choose', button: 'face-right', label: 'Choose' },
   { kind: 'button', id: 'console-menu-back', button: 'face-bottom', label: 'Back' },
 ] };
+/** RZ-032 / D-355: use the registered game action, retaining gameplay pause. */
+export function scoreboardRemote(view: PhoneView): boolean {
+  const control = sessionRegistrations[view.picker?.game?.id ?? '']?.menuContinue;
+  return view.phase === 'playing' && !!control && !!view.gameLayout?.controls.some(c => c.id === control);
+}
 export function menuScreen(view: PhoneView): boolean {
   if (!view.connected || view.seat === null) return false;
   if (view.phase === 'paused' || view.phase === 'results') return true;
   if (view.renaming) return false;
   if (view.teamSetup?.screen === 'teams') return true;
-  if (view.phase === 'playing' && view.gameLayout?.controls.some(c => c.id === 'continue')) return true;
+  if (view.phase === 'playing' && view.leader && scoreboardRemote(view)) return true;
   if (view.settings) return true;
   return view.phase === 'lobby' && (view.picker?.screen === 'picker' || view.picker?.screen === 'start');
 }
@@ -61,7 +67,7 @@ export function controllerLayout(view: PhoneView): Layout | null | undefined {
 /** D-355: a single status accompanies the controller, never a phone picker. */
 export function selectionStatus(view: PhoneView): string | null {
   const setup = view.teamSetup;
-  if (setup?.screen === 'teams') return `You are on ${TEAM_LABELS[setup.players.find(p => p.seat === view.seat)?.team ?? 0]} · Stick to move${view.leader ? '' : ` · ${view.picker?.leaderName ?? view.roomLeaderName ?? 'The leader'} starts`}`;
+  if (setup?.screen === 'teams') return `${setup.notice ? `${setup.notice} · ` : ''}You are on ${TEAM_LABELS[setup.players.find(p => p.seat === view.seat)?.team ?? 0]} · Stick to move${view.leader ? '' : ` · ${view.picker?.leaderName ?? view.roomLeaderName ?? 'The leader'} starts`}`;
   if (setup?.screen !== 'choice') return null;
   if (!view.leader) return `${view.picker?.leaderName ?? view.roomLeaderName ?? 'The leader'} chooses`;
   const fields = setup.settings?.fields ?? [];

@@ -538,9 +538,10 @@ it('CTRL-001 menu stick clears its latch on a sub-threshold axis crossing', () =
   f.phone.stop();
 });
 
-it('PLAT-023 D-355 scoreboard Circle preserves current action revisions without phone options', () => {
+it('RZ-032 D-355 scoreboard Circle preserves current action revisions without phone options', () => {
   const f = fixture(); f.phone.join(CODE, 'Leader'); f.seat();
   f.dial.onControl({v:1,t:'room',phase:'playing',players:2,leader:true,team:null});
+  f.dial.onControl({v:1,t:'picker-state',screen:'starting',revision:1,game:{id:'rabakz',name:'Rabakz',blurb:'Trivia',min:2,max:8},leaderName:'Leader',reason:null,failed:false});
   f.dial.onControl({v:1,t:'layout',rev:7,layout:{revision:7,controls:[{kind:'options',id:'continue',audience:'leader',options:[{id:'next',label:'Continue'}]}]}});
   f.dial.onControl({v:1,t:'view',rev:9,view:{revision:9,blocks:[]}});
   f.phone.controllerInput({revision:0,control:'console-menu-choose',phase:'press',value:true});
@@ -556,4 +557,14 @@ it('PLAT-025 keeps the stick latch across authoritative marker updates', () => {
   f.sent.length=0; move(); expect(f.sent).toHaveLength(1);
   f.dial.onControl({v:1,t:'view',rev:2,view:{...setup,revision:2}});
   move(); expect(f.sent).toHaveLength(1); f.phone.stop();
+});
+
+it.each([true, false])('PLAT-023 scoreboard lets leader=%s pause with the current revisions', leader => {
+  const f = fixture(); f.phone.join(CODE, 'Player'); f.seat();
+  f.dial.onControl({v:1,t:'room',phase:'playing',players:2,leader,team:null});
+  f.dial.onControl({v:1,t:'layout',rev:7,layout:{revision:7,controls:[{kind:'options',id:'continue',audience:'leader',options:[{id:'next',label:'Continue'}]}]}});
+  f.dial.onControl({v:1,t:'view',rev:9,view:{revision:9,blocks:[]}});
+  f.phone.sessionCommand();
+  expect(f.sent.at(-1)).toMatchObject({t:'action',rev:7,viewRev:9,data:{control:'console-pause'}});
+  f.phone.stop();
 });

@@ -25,13 +25,15 @@ export function TVSelectionFocus({ revision, direct = false }: { revision: numbe
     if (!node || !parent || !target) { if (node) node.hidden = true; return; }
     let animation: Animation | undefined;
     const move = () => {
-      animation?.cancel();
       const tile = parent.closest('.game-tile');
       if (tile && (tile.getAttribute('data-expanded') !== 'true' || !tile.contains(target))) {
         node.hidden = true; previous.current = null; return;
       }
       const next = focusPosition(target.getBoundingClientRect(), parent.getBoundingClientRect(), parent.offsetWidth, parent.offsetHeight, parent);
       if (!next) { node.hidden = true; previous.current = null; return; }
+      const before = previous.current;
+      if (before && Object.keys(next).every(key => next[key as keyof FocusPosition] === before[key as keyof FocusPosition])) return;
+      animation?.cancel();
       node.hidden = false;
       Object.assign(node.style, { left: `${String(next.left)}px`, top: `${String(next.top)}px`, width: `${String(next.width)}px`, height: `${String(next.height)}px` });
       const delta = focusMove(previous.current, next); previous.current = next;

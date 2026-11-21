@@ -1,6 +1,6 @@
 # C-37b — TV selection, round 1
 
-Requirements: PLAT-020, PLAT-023, PLAT-025, TR-061. Decisions: D-355, D-359, D-352, D-350, D-360. C-37a's cook picker remains unchanged.
+Requirements: PLAT-020, PLAT-023, PLAT-025, RZ-032. Decisions: D-355, D-359, D-352, D-350, D-360. C-37a's cook picker remains unchanged.
 
 ## Built
 
@@ -138,3 +138,31 @@ Checks ran serially with `VITEST_MAX_WORKERS=2` and `PNPM_CONFIG_VERIFY_DEPS_BEF
 ### Round 6 Requests
 
 Integrator: run `game-setup-host.dom.test.ts` (now eight-player Rabakz) and `game-setup.dom.test.ts`; inspect all three TV sizes. The dimensions above are static projections, not browser verification.
+
+
+## Round 7 — review 1 corrections
+
+- Personal marker inputs carry the opening team-screen epoch; view revisions remain strict for leader focus, held-marker moves, Start and Back. Concurrent personal inputs no longer invalidate one another; old-screen inputs are refused after reopening.
+- Reconciliation resets focus/hold to Start on leadership changes or focused-player removal. Cross drops first. D-pad focus follows team columns and seat rows, with Down from the last row reaching Start.
+- Refused marker moves name the player in private phone status and TV feedback; leader moves notify the moved player. The TV Teams row displays the refusal reason.
+- Scoreboard remotes use the registered Continue action for the leader only. Every phone retains the header Menu and pause action. Continue tests claim RZ-032 and D-355; this slice makes no cook seat-identity requirement claim.
+- Initial ResizeObserver deliveries leave an unchanged focus box's animation running. Non-stick team changes use arcs; stick changes remain immediate. Keyboard leaders see Arrows, Enter and Esc hints.
+- Multi-select is one column: Up/Down moves, Circle toggles. Settings retain one border treatment plus the focus ring. Picture width uses spacing-token arithmetic; proportions and radii use the UI tokens. Duplicate marker declarations are consolidated.
+- Removed unused settingInput and phone team roster/button CSS, dead phone menuOptions/teamChoice plumbing and the fallback Previous/Next/Select/Start/Back controls.
+
+### Retained compatibility code (review should-fix 9)
+
+`GameSetup`, `TeamsToggle` and their phone CSS remain solely for the existing historical grouped-settings/refusal DOM fixture in `game-setup.dom.test.ts`. Removing that fixture's older coverage would exceed a review correction; none is mounted by PhonePage. `offersTeamChoice` remains the metadata predicate exercised by `phone-private.test.ts`. The `teams-switch`/`teams-move` adapter paths remain for the existing four-team and refusal fixtures (`four-teams.test.ts`, `team-setup.test.ts` and legacy DOM fixtures). Live remotes use console-menu and teams-focus. These retained seams do not add phone choice UI; the integrator can remove the historical fixture/API coverage together in a follow-up.
+
+### Round 7 Close-out and Requests
+
+Implementation is ready for targeted checks below. DOM/browser tests are updated only and require the integrator's run and visual review. No git, network, installs, trackers, shared contracts or package edits are authorised for this round. The integrator owns the shared decision entry and classification of `layout-fixtures.test.ts` as browser coverage.
+
+
+Round 7 checks (serial; `VITEST_MAX_WORKERS=2`, `PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false`):
+
+- Six targeted non-DOM files pass, 197 tests total: `team-setup.test.ts`, `menu-controller.test.ts`, `tv-selection-focus.test.ts`, `tv-selection.test.ts`, `phone.test.ts`, `host.test.ts`. Initial fixture failures were corrected; only affected files were rerun.
+- `pnpm exec tsc -b tsconfig.build.json`: pass. Initial optional-index/fixture typing errors were corrected.
+- ESLint on all 19 changed TS/TSX files, including authored DOM tests: pass. Initial lint findings were corrected and those files rerun.
+- Design lint: pass, 714 files scanned.
+- DOM files updated but not run: `game-setup.dom.test.ts`, `game-setup-host.dom.test.ts`, `phone-setup.dom.test.ts`. They cover the one-column Circle overlay and scoreboard Menu availability. Browser/visual evidence remains for the integrator; no DOM/browser test or `layout-fixtures.test.ts` was run.

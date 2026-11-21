@@ -1,3 +1,4 @@
+import { LOCAL_CONNECTION } from './local-player';
 import { TVSelectionFocus } from './TVSelectionFocus';
 import { TEAM_KEYS, TEAM_LABELS } from '@kaki/platform';
 import { TEAM_THEMES } from '@kaki/ui';
@@ -42,7 +43,7 @@ function TeamName({ name }: { name: string }) {
 /** PLAT-025 / D-353: the TV names the automatic team count and the player count. */
 export const teamHeader = (game: string, teams: number, players: number): string => `${game} · ${String(teams)} teams · ${String(players)} ${players === 1 ? 'player' : 'players'}`;
 
-export function TeamSetup({ setup, room, game, start, move }: { setup: TeamSetupView; room: RoomState; game: string; start: () => void; move?: (id: string) => void }) {
+export function TeamSetup({ setup, room, game, start, move, localDevice = 'keyboard' }: { localDevice?: 'keyboard' | 'controller'; setup: TeamSetupView; room: RoomState; game: string; start: () => void; move?: (id: string) => void }) {
   const nodes = useRef(new Map<string, HTMLElement>());
   const before = useRef(new Map<string, DOMRect>());
   const previousTeams = useRef(new Map<string, number | undefined>());
@@ -59,7 +60,7 @@ export function TeamSetup({ setup, room, game, start, move }: { setup: TeamSetup
         const width = el.offsetWidth;
         const dx = (from.left - to.left) * width / scale, dy = (from.top - to.top) * width / scale;
         const changedTeam = previousTeams.current.get(id) !== setup.players.find(p => p.id === id)?.team;
-        const frames = teamMoveFrames(dx, dy, false);
+        const frames = teamMoveFrames(dx, dy, changedTeam);
         if (!setup.direct && !reducedMotion()) {
           el.style.zIndex = changedTeam ? '3' : '2';
           const animation = el.animate(frames, { duration: duration.base, easing: easing.inOut, fill: 'none' });
@@ -78,6 +79,7 @@ export function TeamSetup({ setup, room, game, start, move }: { setup: TeamSetup
   const upperRows = rows([0, 1]), lowerRows = rows([2, 3]);
   const lowerHeader = upperRows + 3;
 
+  const keyboard = localDevice === 'keyboard' && room.players.some(p => p.seat === room.leader && p.connectionId === LOCAL_CONNECTION);
   const leader = room.players.find(p => p.seat === room.leader)?.name ?? 'The leader';
   return <main class="screen team-screen" aria-label="Team setup">
     <TVSelectionFocus revision={setup.revision} direct={setup.direct}/>
@@ -94,7 +96,7 @@ export function TeamSetup({ setup, room, game, start, move }: { setup: TeamSetup
         <span class="seat-number" style={{ backgroundColor: `var(--ka-seat-${String(p.seat)})` }}>{p.seat}</span><TeamName name={p.name}/>{p.seat === room.leader && <span class="team-leader"><Icon kind="leader"/> Leader</span>}
       </div>)}
     </section>
-    <footer><p role="status">{setup.error ?? `Stick: move · ${leader}: D-pad selects player · ○ pick / drop / Start · × back`}</p><button data-focused={!setup.markerFocus} class="ka-panel ka-pressable picker-primary" onClick={start} disabled={setup.players.length < 2}>Start</button></footer>
+    <footer><p role="status">{setup.error ?? (keyboard ? 'Arrows: select / move · Enter: pick / drop / Start · Esc: drop / back' : `Stick: move · ${leader}: D-pad selects player · ○ pick / drop / Start · × back`)}</p><button data-focused={!setup.markerFocus} class="ka-panel ka-pressable picker-primary" onClick={start} disabled={setup.players.length < 2}>Start</button></footer>
   </main>;
 }
 /** Text and the stronger border share the same motion timing. */

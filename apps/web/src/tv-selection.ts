@@ -7,6 +7,22 @@ export function markerDestination(team: number, count: number, key: string): num
     : key === 'ArrowDown' && team < 2 ? team + 2 : team;
   return next < count ? next : team;
 }
+/** PLAT-025 / D-359: columns follow team parity; rows follow seat order in each quadrant. */
+export function markerFocusDestination(players: readonly { id: string; seat: number; team?: number }[], focused: string | null, key: string): string | null {
+  const upperRows = Math.max(1, ...[0, 1].map(team => players.filter(p => p.team === team).length));
+  const positions = players.map(player => ({ ...player, column: (player.team ?? 0) % 2,
+    row: players.filter(p => p.team === player.team && p.seat <= player.seat).length + ((player.team ?? 0) > 1 ? upperRows + 2 : 0) }));
+  const current = positions.find(p => p.id === focused);
+  if (!current) return key === 'ArrowUp' ? [...positions].sort((a, b) => b.row - a.row || a.column - b.column)[0]?.id ?? null : null;
+  if (key === 'ArrowLeft' || key === 'ArrowRight') {
+    const column = key === 'ArrowLeft' ? 0 : 1;
+    if (column === current.column) return focused;
+    return positions.filter(p => p.column === column).sort((a, b) => Math.abs(a.row - current.row) - Math.abs(b.row - current.row) || a.row - b.row)[0]?.id ?? focused;
+  }
+  if (key === 'ArrowDown') return positions.filter(p => p.column === current.column && p.row > current.row).sort((a, b) => a.row - b.row)[0]?.id ?? null;
+  if (key === 'ArrowUp') return positions.filter(p => p.column === current.column && p.row < current.row).sort((a, b) => b.row - a.row)[0]?.id ?? focused;
+  return focused;
+}
 export interface SettingsFocus { row: number; option: number | null }
 /** PLAT-020: reading-order focus; multi choices stay inside their row. */
 export function settingsKey(focus: SettingsFocus, fields: readonly FieldView[], teams: boolean, key: string): {
@@ -28,7 +44,7 @@ export function settingsKey(focus: SettingsFocus, fields: readonly FieldView[], 
   if (!field) return { focus };
   if (field.kind === 'multi') {
     if (focus.option === null && ['Enter', 'ArrowLeft', 'ArrowRight'].includes(key)) return { focus: { ...focus, option: 0 } };
-    if (focus.option !== null && ['ArrowLeft', 'ArrowRight', 'Enter'].includes(key)) return { focus, change: { id: field.id, value: field.options.filter((o, i) => i === focus.option ? !o.chosen : o.chosen).map(o => o.value) } };
+    if (focus.option !== null && key === 'Enter') return { focus, change: { id: field.id, value: field.options.filter((o, i) => i === focus.option ? !o.chosen : o.chosen).map(o => o.value) } };
   }
   if (key !== 'ArrowLeft' && key !== 'ArrowRight') return { focus };
   const delta = key === 'ArrowLeft' ? -1 : 1;

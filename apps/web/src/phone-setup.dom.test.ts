@@ -3,12 +3,13 @@ import { expect, it } from 'vitest';
 import { chromium } from 'playwright';
 import { build } from 'vite';
 import preact from '@preact/preset-vite';
+import { rabakzBank } from '@kaki/content-rabakz/vite';
 
 it('PLAT-006/025 shows setup controllers and leader status without phone choices at both orientations', async () => {
   const route = fileURLToPath(new URL('./phone-route.tsx', import.meta.url));
   const fixture = fileURLToPath(new URL('./phone-setup-dom-fixture.tsx', import.meta.url));
   const phone = fileURLToPath(new URL('./phone.ts', import.meta.url));
-  const bundle = await build({ configFile: false, define: { 'import.meta.env.DEV': 'false' }, plugins: [preact(), {
+  const bundle = await build({ configFile: false, define: { 'import.meta.env.DEV': 'false' }, plugins: [preact(), rabakzBank(), {
     name: 'watcher-phone-state',
     resolveId: id => id === fixture ? id : undefined,
     load(id) {
@@ -21,11 +22,12 @@ it('PLAT-006/025 shows setup controllers and leader status without phone choices
         teamSetup:{screen:'choice',players:[],settings:{fields:[]}}};
         let presentView;
         window.leaderSetup = () => { Object.assign(view,{seat:1,leader:true,teamSetup:{screen:'choice',enabled:false,teamsOffered:true,teamsReason:null,players:[],settings:{fields:[{kind:'choice',id:'length',label:'Questions',help:null,options:[{value:10,label:'10',chosen:true,reason:null},{value:30,label:'30',chosen:false,reason:null}]}]}}}); presentView({...view}); };
+        window.scoreboard = leader => { Object.assign(view,{leader,phase:'playing',teamSetup:null,layout:true,picker:{screen:'starting',game:{id:'rabakz'}},gameLayout:{revision:7,controls:[{kind:'options',id:'continue',audience:'leader',options:[{id:'next',label:'Continue'}]}]}}); presentView({...view}); };
         const input = () => { document.body.dataset.inputs = String(Number(document.body.dataset.inputs || 0) + 1); };
         export const phoneView = () => view;
         export const phoneController = () => ({seat:view.seat,name:view.name,theme:'console',link:'connected'});
         export const offersTeamChoice = v => v.leader && v.teamSetup?.screen === 'choice' && v.teamSetup.teamsOffered;
-        export const createPhone = (_deps, _code, present) => { presentView = present; present(view); return {settingInput:input,pickerInput:input,teamInput:input,stop(){},leave(){document.body.dataset.left='true';}}; };`;
+        export const createPhone = (_deps, _code, present) => { presentView = present; present(view); return {sessionCommand:()=>{document.body.dataset.paused=String(Number(document.body.dataset.paused||0)+1);},settingInput:input,pickerInput:input,teamInput:input,stop(){},leave(){document.body.dataset.left='true';}}; };`;
     },
   }], build: { write: false, minify: false, lib: { entry: fixture, formats: ['es'] }, rolldownOptions: { output: { codeSplitting: false } } } });
   const output = Array.isArray(bundle) ? bundle[0] : bundle;
@@ -57,5 +59,14 @@ it('PLAT-006/025 shows setup controllers and leader status without phone choices
     expect(await page.locator('.phone-game-setup, .phone-team-buttons').count()).toBe(0);
     expect(await page.locator('.phone-menu-status').textContent()).toContain('Questions: 10');
     expect(await page.getByRole('button', {name:'Start',exact:true}).count()).toBe(0);
+    for (const leader of [true, false]) {
+      await page.evaluate(leader => { (Reflect.get(window,'scoreboard') as (leader:boolean)=>void)(leader); }, leader);
+      await expect.poll(() => page.locator('.phone-game-controls').getAttribute('data-dimmed')).toBe('false');
+      expect((await page.locator('.phone-menu-status').allTextContents()).join(' ')).not.toContain('Alexandertan chooses');
+      const menu = page.getByRole('button',{name:'Menu',exact:true});
+      await expect.poll(() => menu.count()).toBe(1); await menu.click();
+    }
+    expect(await page.locator('body').getAttribute('data-paused')).toBe('2');
+
   } finally { await browser.close(); }
 }, 120000);

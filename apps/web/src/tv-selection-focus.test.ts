@@ -11,11 +11,12 @@ vi.mock('@kaki/ui',async importOriginal=>({...await importOriginal<typeof UI>(),
 afterEach(()=>{vi.unstubAllGlobals();hooks.refs=[];hooks.reduced=false;});
 it('PLAT-020 focus follows scaled TV coordinates, eases taps and tracks held input immediately',()=>{
   let left=100;
-  const animate=vi.fn(()=>({cancel:vi.fn()}));
+  const cancel=vi.fn();
+  const animate=vi.fn(()=>({cancel}));
   const target={getBoundingClientRect:()=>({left,top:100,width:150,height:40})};
   const parent={offsetWidth:1000,offsetHeight:600,closest:()=>null,getBoundingClientRect:()=>({left:50,top:50,width:500,height:300}),querySelector:()=>target};
   const ring={parentElement:parent,style:{},hidden:true,animate};
-  vi.stubGlobal('ResizeObserver',class {observe(){/* Input-driven observation only. */} disconnect(){/* Cleanup. */}});
+  vi.stubGlobal('ResizeObserver',class {constructor(private callback: () => void) {} observe(){this.callback();} disconnect(){/* Cleanup. */}});
   vi.stubGlobal('window',{addEventListener:vi.fn(),removeEventListener:vi.fn()});
   let cleanup:(()=>void)|undefined;
   const draw=(revision:number,direct=false)=>{
@@ -29,6 +30,7 @@ it('PLAT-020 focus follows scaled TV coordinates, eases taps and tracks held inp
   expect(animate).not.toHaveBeenCalled();
   left=150;draw(2);
   expect(animate).toHaveBeenCalledWith(expect.any(Array),expect.objectContaining({duration:duration.base}));
+  expect(duration.base).toBeGreaterThan(0); expect(cancel).not.toHaveBeenCalled();
   animate.mockClear();left=200;draw(3,true);expect(animate).not.toHaveBeenCalled();
   hooks.reduced=true;left=250;draw(4);expect(animate).not.toHaveBeenCalled();
   expect(ring.style).toMatchObject({left:px(400)});cleanup?.();

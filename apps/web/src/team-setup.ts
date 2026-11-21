@@ -6,6 +6,7 @@ import { validSettingsView } from './game-setup';
 import type { SettingsView } from './game-setup';
 import type { PlayerInfo, RoomState } from '@kaki/platform';
 interface TeamSetupBase {
+  epoch?: number;
   focus?: { row: number; option: number | null };
   direct?: boolean;
   markerFocus?: string | null; markerHeld?: boolean;
@@ -30,6 +31,7 @@ export function teamSetupView(value: unknown): TeamSetupView | null {
     !('players' in value) || !Array.isArray(value.players) ||
     ('notice' in value && value.notice !== null && typeof value.notice !== 'string') ||
     ('refused' in value && typeof value.refused !== 'boolean') ||
+    ('epoch' in value && (typeof value.epoch !== 'number' || !Number.isSafeInteger(value.epoch) || value.epoch < 0)) ||
     ('direct' in value && typeof value.direct !== 'boolean') ||
     ('markerHeld' in value && typeof value.markerHeld !== 'boolean') ||
     ('markerFocus' in value && value.markerFocus !== null && typeof value.markerFocus !== 'string') ||

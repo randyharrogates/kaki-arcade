@@ -250,7 +250,7 @@ export function createPhone(deps: PhoneDependencies, codeQuery: string | null, c
           if (key === menuStickKey) return;
           menuStickKey = key;
         }
-        if (key) peer?.sendPhone({ v: 1, t: 'action', rev: view.gameLayout?.revision ?? 0, viewRev: view.teamSetup?.revision ?? view.gameViewRevision ?? null, data: { control: 'console-menu', key, ...(view.teamSetup ? { navigation: output.control === 'console-menu-pad', direct: output.control === 'console-menu-stick' } : {}) } });
+        if (key) peer?.sendPhone({ v: 1, t: 'action', rev: view.gameLayout?.revision ?? 0, viewRev: view.teamSetup?.revision ?? view.gameViewRevision ?? null, data: { control: 'console-menu', key, ...(view.teamSetup ? { epoch: view.teamSetup.epoch ?? null, navigation: output.control === 'console-menu-pad', direct: output.control === 'console-menu-stick' } : {}) } });
         return;
       }
       if (output.phase === 'release' || (output.phase === 'change' && typeof output.value === 'object' && output.value.x === 0 && output.value.y === 0 && heldStick === output.control)) {
@@ -290,9 +290,6 @@ export function createPhone(deps: PhoneDependencies, codeQuery: string | null, c
     },
     teamInput(control: string, value?: string): void {
       if (view.connected && view.teamSetup) peer?.sendPhone({ v: 1, t: 'action', rev: 0, viewRev: view.teamSetup.revision, data: { control, ...(value === undefined ? {} : { value }) } });
-    },
-    settingInput(id: string, value: unknown): void {
-      if (view.connected && view.leader && view.teamSetup) peer?.sendPhone({ v: 1, t: 'action', rev: 0, viewRev: view.teamSetup.revision, data: { control: 'setting', id, value: value as JsonValue } });
     },
     pickerInput(input: PickerInput): void {
       if (view.connected && view.leader && view.picker && !naming) peer?.sendPhone({ v: 1, t: 'picker-input', revision: view.picker.revision, input });

@@ -130,19 +130,58 @@ it('PLAT-025 the TV header counts teams and players in plain English', async () 
 
 it('PLAT-025 D-359 authenticates personal marker movement and leader pickup, drop and start', async () => {
   const f = await fixture(4); f.host.teamInput('p1', 'teams-toggle'); f.input('start');
-  const key = (who: string, key: string, navigation = false, player = 'seat-1') => f.callbacks?.control(who, { v: 1, t: 'action', rev: 0, viewRev: f.host.teamSetup?.revision, data: { control: 'console-menu', key, navigation, player } });
+  const key = (who: string, key: string, navigation = false, player = 'seat-1') => f.callbacks?.control(who, { v: 1, t: 'action', rev: 0, viewRev: f.host.teamSetup?.revision, data: { control: 'console-menu', key, navigation, player, epoch: f.host.teamSetup?.epoch } });
   const before = f.host.teamSetup?.players.find(p => p.seat === 1)?.team;
   key('p2', 'ArrowLeft');
   expect(f.host.teamSetup?.players.find(p => p.seat === 1)?.team).toBe(before);
   expect(f.host.teamSetup?.players.find(p => p.seat === 2)?.team).toBe(0);
   key('p2', 'Enter'); key('p2', 'Escape'); expect(f.session.start).not.toHaveBeenCalled();
   // Leader's D-pad focuses a marker; Circle picks up, stick moves, Circle drops.
-  key('p1', 'ArrowDown', true); key('p1', 'ArrowDown', true);
+  key('p1', 'ArrowUp', true); key('p1', 'ArrowUp', true);
   expect(f.host.teamSetup?.markerFocus).toBe('seat-2');
   key('p1', 'Enter'); expect(f.host.teamSetup?.markerHeld).toBe(true);
   key('p1', 'ArrowRight'); expect(f.host.teamSetup?.players.find(p => p.seat === 2)?.team).toBe(1);
   key('p1', 'Enter'); expect(f.host.teamSetup?.markerHeld).toBe(false);
-  key('p1', 'ArrowUp', true); key('p1', 'ArrowUp', true);
+  key('p1', 'ArrowDown', true); key('p1', 'ArrowDown', true);
   expect(f.host.teamSetup?.markerFocus).toBeNull();
   key('p1', 'Enter'); expect(f.session.start).toHaveBeenCalledOnce(); f.host.stop();
+});
+
+function menuPress(f: Awaited<ReturnType<typeof fixture>>, who: string, key: string, navigation = false, revision = f.host.teamSetup?.revision, epoch = f.host.teamSetup?.epoch) {
+  f.callbacks?.control(who, { v: 1, t: 'action', rev: 0, viewRev: revision, data: { control: 'console-menu', key, navigation, epoch } });
+}
+it('PLAT-025 accepts two personal moves from the same stale view within a team-screen epoch', async () => {
+  const f = await fixture(8); f.host.teamInput('p1', 'teams-toggle'); f.input('start');
+  const revision = f.host.teamSetup?.revision, epoch = f.host.teamSetup?.epoch;
+  menuPress(f, 'p2', 'ArrowLeft', false, revision, epoch);
+  menuPress(f, 'p4', 'ArrowLeft', false, revision, epoch);
+  expect(f.host.teamSetup?.players.filter(p => p.seat === 2 || p.seat === 4).map(p => p.team)).toEqual([0, 0]);
+  menuPress(f, 'p1', 'Enter', false, revision, epoch);
+  expect(f.session.start).not.toHaveBeenCalled();
+  f.host.teamInput('p1', 'teams-back'); f.input('select'); f.host.teamInput('p1', 'teams-toggle'); f.input('start');
+  expect(f.host.teamSetup?.epoch).not.toBe(epoch);
+  menuPress(f, 'p2', 'ArrowLeft', false, revision, epoch);
+  expect(f.host.teamSetup?.players.find(p => p.seat === 2)?.team).toBe(1);
+  f.host.stop();
+});
+it.each(['focused player', 'leader'])('PLAT-006 PLAT-025 clears held focus when the %s leaves', async departing => {
+  const f = await fixture(); f.host.teamInput('p1', 'teams-toggle'); f.input('start');
+  f.host.teamInput('p1', 'teams-focus', 'seat-2');
+  expect(f.host.teamSetup?.markerHeld).toBe(true);
+  f.callbacks?.control(departing === 'leader' ? 'p1' : 'p2', { v: 1, t: 'leave' });
+  expect(f.host.teamSetup).toMatchObject({ markerFocus: null, markerHeld: false });
+  f.host.stop();
+});
+it('PLAT-025 Cross drops before backing out; personal refusals and forced moves reach phone notices', async () => {
+  const f = await fixture(); f.host.teamInput('p1', 'teams-toggle'); f.input('start');
+  f.host.teamInput('p1', 'teams-focus', 'seat-2');
+  menuPress(f, 'p1', 'Escape');
+  expect(f.host.teamSetup).toMatchObject({ screen: 'teams', markerHeld: false });
+  f.host.teamInput('p1', 'teams-focus', 'seat-2'); menuPress(f, 'p1', 'ArrowLeft');
+  const own = (id: string) => f.privateMessages.get(id)?.filter(m => m.t === 'view').at(-1);
+  expect(own('p2')).toMatchObject({ view: { notice: 'p1 moved you to Red.', refused: false } });
+  menuPress(f, 'p4', 'ArrowLeft');
+  expect(own('p4')).toMatchObject({ view: { notice: "p4 can't leave Blue: it needs at least one player.", refused: true } });
+  menuPress(f, 'p1', 'Escape'); menuPress(f, 'p1', 'Escape'); expect(f.host.teamSetup).toBeNull();
+  f.host.stop();
 });
