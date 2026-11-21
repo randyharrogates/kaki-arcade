@@ -2191,3 +2191,17 @@ Cost per the board: 0 B new portrait transfer on the TV, since the portraits alr
   - (a) keep the fill in the Start funnel and record both points;
   - (b) remove the fill and fix only the test fixture.
 - **Chosen:** (a). A future saved reader gets the same tolerance, and dropping obsolete keys is the right behaviour for saved data. Live leader input is still checked strictly before it reaches Start.
+
+**D-368 · 2026-11-21 · Claude, integrator** (TR-053, TR-052, TR-058; T-14c) — TR-053 says bots fill a team "to a chosen team size". Versus has no Team size control (C-37a), and T-14a requires a human on each team. Options:
+- (a) Bots top up the smaller team to the size of the larger one, so 3 against 1 plays as 3 against 3 with two bots.
+- (b) Add a versus team-size control that fills both teams.
+- (c) No bots in versus.
+
+**Chosen: (a).** It makes every versus match fair with no extra choice on the TV. C-37b may add a size control later on top of it.
+
+**What versus bots do:**
+- work their own team's kitchen;
+- use the twist where cooking needs it: take from the shared pantry, throw trade ingredients across, serve the gold order;
+- never use the sabo hatch, so a human is never sabotaged by a machine.
+
+They count for their team's score like any cook. Randy may overrule.
