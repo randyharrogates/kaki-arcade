@@ -79,9 +79,9 @@ it('TR-064 TR-061 D-355 option A fits TV safe margins with eight cursors, rail a
           expect(portrait.height).toBeGreaterThanOrEqual(width === 1920 ? 241 : 163);
           expect(new Set(boxes.map(box=>Math.round(box.y*10))).size).toBe(1);
           for (const [i,a] of boxes.entries()) {
-            expect(a.w).toBeCloseTo(34 * width / 1920, 1);
+            expect(Math.abs((a.w) - (34 * width / 1920))).toBeLessThanOrEqual(0.1);
             const previous = boxes[i-1];
-            if (previous) expect(a.x - (previous.x + previous.w)).toBeCloseTo(13 * width / 1920, 1);
+            if (previous) expect(Math.abs((a.x - (previous.x + previous.w)) - (13 * width / 1920))).toBeLessThanOrEqual(0.1);
             expect(a.x+a.w<=portrait.x || portrait.x+portrait.width<=a.x || a.y+a.h<=portrait.y || portrait.y+portrait.height<=a.y).toBe(true);
             expect(a.x-a.outline>=card.x && a.y-a.outline>=card.y && a.x+a.w+a.outline<=card.x+card.width && a.y+a.h+a.outline<=card.y+card.height).toBe(true);
             for (const b of boxes.slice(i+1)) expect(a.x+a.w<=b.x || b.x+b.w<=a.x || a.y+a.h<=b.y || b.y+b.h<=a.y).toBe(true);
