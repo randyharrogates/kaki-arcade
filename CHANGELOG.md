@@ -2,6 +2,9 @@
 
 Newest first. One entry per closed slice, naming the requirement IDs.
 
+## 2026-11-21 — C-37a merged (D-355, D-359, D-361, D-362)
+- TR-064, TR-061: Wok Kaki's cook picker is on the TV. Eight cook cards with sofa-size portraits; each phone steers its own numbered cursor with the stick, takes a cook with Circle and releases with Cross; a rail names who is ready; the leader sets Team size from the rail. The phone shows only a status line, the stick, Circle and Cross. OQ-070 asks Randy to reword TR-064's "on their phone".
+
 ## 2026-11-21 — T-12b merged (D-363, D-366)
 - TR-053: bots cook useful dishes on all eight levels at teams of 2, 4 and 8. Every one of the 66 bot comparison cells stays within one dish of round 1; one cell is pinned at 16 (D-363). Bots count their own kitchen, ready for versus. TR-006 star thresholds for teams of 4 and 8 go to T-16 tuning (D-366).
 
