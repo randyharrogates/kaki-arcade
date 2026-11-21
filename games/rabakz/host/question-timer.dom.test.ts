@@ -29,18 +29,25 @@ it('RZ-004 rendered question clock ignores pre-mount drops and corrects only cou
         window.clockCase = (name) => {
           if (name === 'board') { state = scenario('scoreboard'); correction = undefined; draw(); }
           if (name === 'final') { state = {...scenario('next-question'), phase: 'final'}; correction = undefined; draw(); }
-          if (name === 'next') { state = scenario('next-question'); correction = {sequence: 1, droppedMs: 7900}; draw(); }
+          if (name === 'next') { state = scenario('next-question'); correction = {sequence: 1, droppedMs: 7900, fromStep: rabakz.publicView(state).questionStartedStep}; draw(); }
           if (name === 'after-board') {
             state = scenario('scoreboard');
             while (state.phase !== 'question') state = advance(state);
-            correction = {sequence: 2, droppedMs: 7900}; draw();
+            correction = {sequence: 2, droppedMs: 7900, fromStep: rabakz.publicView(state).questionStartedStep}; draw();
           }
           if (name === 'drop') {
             while (state.elapsed < 960) state = advance(state);
-            now += 16200; correction = {sequence: 3, droppedMs: 200}; draw();
+            now += 2000; correction = {sequence: 3, droppedMs: 1500, fromStep: rabakz.publicView(state).questionStartedStep}; draw();
           }
+          if (name === 'elapsed-repeat') { now += 15500; correction = {...correction}; draw(); }
           if (name === 'repeat') { correction = {...correction}; draw(); }
-          if (name === 'change') { state = scenario('next-question'); now += 8000; correction = {sequence: 4, droppedMs: 7900}; draw(); }
+          if (name === 'change') { state = scenario('next-question'); now += 8000; correction = {sequence: 4, droppedMs: 7900, fromStep: rabakz.publicView(state).questionStartedStep}; draw(); }
+          if (name === 'change-two') {
+            state = scenario('scoreboard');
+            while (state.phase !== 'question') state = advance(state);
+            now += 8000; correction = undefined; draw();
+          }
+          if (name === 'second-draw') { correction = {sequence: 5, droppedMs: 7900, fromStep: rabakz.publicView(state).questionStartedStep}; draw(); }
           const view = rabakz.publicView(state);
           return { remaining: view.question ? (view.totalSteps - state.elapsed) * 1000 / 60 : 0,
             round: state.round };
@@ -63,8 +70,10 @@ it('RZ-004 rendered question clock ignores pre-mount drops and corrects only cou
       await run(boundary);
       await run('after-board');
       expect(await read()).toEqual({ digit: '', fraction: 1 });
+      await run('elapsed-repeat');
+      expect(await read()).toEqual({ digit: '5', fraction: 0.25 });
       await run('repeat');
-      expect(await read()).toEqual({ digit: '', fraction: 1 });
+      expect(await read()).toEqual({ digit: '5', fraction: 0.25 });
     }
     const host = await run('drop');
     expect(host.round).toBeGreaterThanOrEqual(2);
@@ -74,5 +83,12 @@ it('RZ-004 rendered question clock ignores pre-mount drops and corrects only cou
     expect(await read()).toEqual({ digit: '4', fraction: 0.2 });
     await run('change');
     expect(await read()).toEqual({ digit: '', fraction: 1 });
+    await run('elapsed-repeat');
+    expect(await read()).toEqual({ digit: '5', fraction: 0.25 });
+    await run('change-two');
+    await run('second-draw');
+    expect(await read()).toEqual({ digit: '', fraction: 1 });
+    await run('elapsed-repeat');
+    expect(await read()).toEqual({ digit: '5', fraction: 0.25 });
   } finally { await browser.close(); }
 }, 60_000);

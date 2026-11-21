@@ -210,7 +210,7 @@ The kit animates locally from authoritative remaining milliseconds and freezes w
 paused. Decreasing remaining time alone does not resend a layout; increasing time,
 changed duration, pause state or revision does. A restarted timer changes the layout
 revision, and that revision is a timer-effect dependency even when its values match.
-Pause/resume invalidates both layout caches for every connected seat. Dropped time accumulates to 100 ms and triggers correction at most once per second, resending only seats whose sent layout contains a timer. The game-neutral clock-resync carries dropped milliseconds and a sequence number. The adapter delivers it independently of the public view key and clears it when that key changes; the TV leaf keeps question identity and subtracts dropped milliseconds from its local offset once per sequence, capped at wall time counted since its start; a correction arriving with a question change or mount is recorded but not applied. Local
+Pause/resume invalidates both layout caches for every connected seat. Dropped time accumulates to 100 ms and triggers correction at most once per second, resending only seats whose sent layout contains a timer. The game-neutral clock-resync carries dropped milliseconds, a sequence number and the loop tick where the held drop began (`fromStep`). The adapter delivers it independently of the public view key and clears it when that key changes; the TV leaf keeps question identity and subtracts dropped milliseconds from its local offset once per sequence, capped at wall time counted since the question's start or the last resume; a correction arriving with a question change or mount is recorded but not applied. Resume discards pending dropped time. Shown time is clamped to the question total. Corrections raised before the question started are ignored by their `fromStep`. Local
 animations and whole-second digit/reduced-motion updates resume from the correction.
 ```
 
@@ -271,10 +271,56 @@ snapshot entries remain unchanged. No git commands or commits were made.
 
 ### Round 9 Close-out — review 5 (RZ-004, RZ-031; D-351)
 
-The question timer records corrections on mount/question change without applying them, caps later corrections at counted wall time and clamps remaining time to the question total. Resume clears pending dropped time, including a held drop from an advance containing a resume. Display-key changes omit corrections by copying the published display. Non-DOM coverage pins resume state, throttle reset, same-frame adapter ordering, CSS title scoping and independent final-title clearance including team podiums. Replaced the two misleading helper-only timing cases with bounded-correction coverage and added rendered leaf coverage in `question-timer.dom.test.ts` for integrator execution.
+The question timer records corrections on mount/question change without applying them, caps later corrections at counted wall time and clamps remaining time to the question total. Resume clears pending dropped time, including drops held by the resync throttle before resume. Display-key changes omit corrections by copying the published display. Non-DOM coverage pins resume state, throttle reset, same-frame adapter ordering, CSS title scoping and independent final-title clearance including team podiums. Replaced the two misleading helper-only timing cases with bounded-correction coverage and added rendered leaf coverage in `question-timer.dom.test.ts` for integrator execution.
 
 Validation: targeted timer, adapter, screen and results tests, build typecheck, changed-file ESLint and design lint. Logs are in `uat/evidence/R-22-rabakz-scoring/review5/`; initial timer and ESLint failures are preserved alongside corrected runs.
 
 ### Round 9 Requests
 
 Integrator to run the new DOM test and inspect the results screenshots at batch UAT. No DOM/browser tests, git commands or commits were run in this round.
+
+
+### Round 10 Close-out — review 6 (RZ-004; D-351)
+
+Kept the production mount/change sequence guard, counted-time cap and total clamp.
+Added game-neutral `fromStep` to resync events and adapter delivery; the timer records
+but ignores corrections originating before its question start. Removed the unreachable
+resume epoch while retaining the pending-drop reset. Adapter view changes now delete
+corrections from a fresh typed copy without an ESLint suppression.
+
+DOM coverage is written for integrator execution only:
+
+- Mid-question: 17500 ms counted (15500 plus 2000), then 1500 ms corrected:
+  corrected reads `4` / 0.2, uncorrected `3` / 0.15, double-applied blank / 0.3.
+- Scoreboard and final-intro remounts, and the same-update question change: record
+  the 7900 ms sequence on mount/change, then move `now` by 15500 ms and redeliver
+  a copy. Expect `5` / 0.25. These exercise record-on-mount/change (formerly Screen.tsx:118), but cannot
+  prove that assignment independently: removing it still calls
+  `applyClockCorrection` with zero counted time, which applies zero and records
+  the sequence unconditionally. The later copy is therefore ignored either way.
+  Removing both protections would produce blank / 0.65. Repeats after remount
+  read after time has moved. The requested independent mutation failure for the
+  mount assignment is not achievable through these readings while keeping the
+  production implementation unchanged.
+- Two-draw question change: draw without a correction, then deliver it at the same
+  `now`, then advance 15500 ms and redeliver. This proves the counted-time cap
+  (formerly Screen.tsx:105): removing only the cap applies 7900 ms on the second
+  draw, producing blank / 0.65 later. The mount guard cannot help because the
+  correction arrives after the question change. All boundary corrections use the
+  current question's `fromStep`, so the new origin filter cannot mask the cap mutation.
+- Same-sequence repeats after the mid-question drop must remain `4` / 0.2;
+  reapplication instead reads blank / 0.3.
+
+Requests: integrator to execute the DOM coverage and remove each guard independently
+for mutation checks, then perform deferred batch visual UAT/performance. No DOM or
+browser tests, git commands or commits are authorised in this round.
+
+
+Round-10 validation: 5 timer, 26 adapter and 126 screen tests passed (157 total),
+one file at a time with `VITEST_MAX_WORKERS=2` and
+`PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false`. Build TypeScript, changed-source ESLint
+with `--max-warnings 0` (excluding DOM test files), and design lint passed.
+Actual output and command/exit records are under
+`uat/evidence/R-22-rabakz-scoring/review6/`. The DOM test and mutation runs remain
+unexecuted as directed; the independent mount-assignment mutation limitation above
+remains for integrator review.

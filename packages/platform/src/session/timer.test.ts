@@ -44,6 +44,7 @@ it('RZ-004 dropped eight-second frame resends authoritative time to every connec
   expect(correction?.type).toBe('clock-resync');
   if (correction?.type !== 'clock-resync') throw new Error('Missing correction');
   expect(correction.sequence).toBe(1);
+  expect(correction.fromStep).toBe(before);
   expect(correction.droppedMs).toBeCloseTo(7900);
   t.session.advance(1000 / 60);
   expect(t.transport.sent.filter(s => s.type === 'layout')).toHaveLength(6);
@@ -76,4 +77,16 @@ it('RZ-004 resume discards drops held by the resync throttle', () => {
   const corrections = t.events.filter(e => e.type === 'clock-resync');
   expect(corrections).toHaveLength(2);
   expect(corrections[1]).toMatchObject({ droppedMs: 700 });
+});
+
+
+it('RZ-004 throttled corrections retain the tick where the held drop began', () => {
+  const t = twin({ game: fixture, seed: 1, players: 3, settings: { steps: 10000 } });
+  t.session.advance(200);
+  const heldFrom = t.session.step;
+  t.session.advance(200);
+  t.session.advance(800);
+  const corrections = t.events.filter(e => e.type === 'clock-resync');
+  expect(corrections).toHaveLength(2);
+  expect(corrections[1]).toMatchObject({ fromStep: heldFrom, droppedMs: 800 });
 });

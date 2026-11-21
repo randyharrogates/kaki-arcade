@@ -806,9 +806,9 @@ it('RZ-007 header failure contributes to the TV fit result and clock reserves 34
 
 it('RZ-004 corrections cannot remove more wall time than a leaf counted', () => {
   const clock = { offset: 0, sequence: 0 };
-  applyClockCorrection(clock, { droppedMs: 8000, sequence: 1 }, false, 200);
+  applyClockCorrection(clock, { droppedMs: 8000, sequence: 1, fromStep: 0 }, false, 200);
   expect(clock).toEqual({ offset: -12, sequence: 1 });
-  applyClockCorrection(clock, { droppedMs: 8000, sequence: 1 }, false, 400);
+  applyClockCorrection(clock, { droppedMs: 8000, sequence: 1, fromStep: 0 }, false, 400);
   expect(clock.offset).toBe(-12);
 });
 
@@ -816,4 +816,13 @@ it('RZ-031 question and results header sizes retain their CSS scope', () => {
   const css = readFileSync('games/rabakz/host/screen.css', 'utf8');
   expect(css).toMatch(/\.rz-frame:not\(\.rz-results\) \.rz-header > :first-child\s*\{[^}]*font-size: var\(--ka-type-34\)/u);
   expect(css).toMatch(/\.rz-results \.rz-header h1\s*\{[^}]*font-size: var\(--ka-type-55\)/u);
+});
+
+
+it('RZ-004 ignores a drop held from reveal until after the next question starts', () => {
+  const clock = { offset: 0, sequence: 0 };
+  applyClockCorrection(clock, { droppedMs: 700, sequence: 1, fromStep: 99 }, false, 800, 100);
+  expect(clock).toEqual({ offset: 0, sequence: 1 });
+  applyClockCorrection(clock, { droppedMs: 700, sequence: 2, fromStep: 100 }, false, 800, 100);
+  expect(clock).toEqual({ offset: -42, sequence: 2 });
 });
