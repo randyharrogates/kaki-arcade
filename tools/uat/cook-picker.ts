@@ -54,3 +54,16 @@ export async function enterLevelPlay(phones: readonly Page[], host: Page): Promi
     await phone.locator('.ka-layout-engine:not(.ka-layout-ghost) [data-part="cross"] button').waitFor();
   }
 }
+
+/** TR-055/064, CTRL-009: local leader uses Enter for Circle and K for Skip tutorial.
+ * Observe the TV's incoming phase before Escape can mean pause rather than Cross. */
+export async function readyKeyboardCook(host: Page): Promise<void> {
+  await host.locator('.tr-cook-picker:not([hidden])').waitFor();
+  await host.keyboard.press('Enter');
+  await host.locator('.tr-cook-picker[hidden]').waitFor({ state: 'attached' });
+  const tutorial = host.locator('.tr-tutorial');
+  if (await tutorial.isVisible()) {
+    await host.keyboard.press('KeyK');
+  }
+  await host.locator('.tr-tutorial[hidden]').waitFor({ state: 'attached' });
+}

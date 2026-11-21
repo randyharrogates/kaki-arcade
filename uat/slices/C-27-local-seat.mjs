@@ -1,3 +1,4 @@
+import { joinKeyboard, focusKeyboardStart } from '../../tools/uat/keyboard.js';
 import { resizeViewport } from '../../tools/uat/viewport.js';
 import { tvAction } from '../../tools/uat/tv-select.js';
 import assert from 'node:assert/strict';
@@ -15,17 +16,16 @@ export default async function localSeat(h) {
   await h.createRoom();
   await resizeViewport(h.host, { width: 1920, height: 1080 });
   await h.host.getByRole('main', { name: 'Host lobby' }).waitFor();
-  await h.host.keyboard.press('KeyJ');
-  await h.host.getByText('L: leave', { exact: true }).waitFor();
-  /** @param {string} key */
-  async function press(key) { await h.host.keyboard.press(key); await h.host.waitForTimeout(600); }
-  // D-355: select Ali Bomb, then focus Start below its settings before confirming.
-  await press('Enter'); await press('ArrowRight'); await press('Enter');
-  const start = h.host.locator('.setup-mirror-row').filter({ has: h.host.getByText('○ Start', { exact: true }) });
-  await start.waitFor();
-  for (let move = 0; move < 8 && await start.getAttribute('data-focused') !== 'true'; move++) await press('ArrowDown');
-  assert.equal(await start.getAttribute('data-focused'), 'true');
-  await press('Enter');
+  await joinKeyboard(h.host);
+  await h.host.keyboard.press('Enter');
+  await h.host.locator('.game-tile[data-focused="true"]').waitFor();
+  await h.settleAnimations();
+  await h.host.keyboard.press('ArrowRight');
+  await h.host.locator('[data-game="peek-poker"][data-focused="true"]').waitFor();
+  await h.settleAnimations();
+  await h.host.keyboard.press('Enter');
+  await focusKeyboardStart(h.host);
+  await h.host.keyboard.press('Enter');
   const refusal = 'Ali Bomb needs a phone. Go back and scan the code in the lobby to join.';
   await h.host.locator('.setup-mirror-problem [role="status"]').filter({ hasText: refusal }).waitFor();
   assert.equal(await h.host.getByRole('main', { name: 'Game picker' }).count(), 1);

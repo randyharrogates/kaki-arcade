@@ -1,3 +1,4 @@
+import { focusKeyboardStart } from '../../tools/uat/keyboard.js';
 import { focusByKeyboard } from '../../tools/uat/keyboard-focus.js';
 import { phonePickerHintCopy } from '../../tools/uat/picker-copy.js';
 import { resizeViewport } from '../../tools/uat/viewport.js';
@@ -57,15 +58,7 @@ export default async function hostKeyboard(h) {
     /** @type {Record<string, string>} */
     const keys = { 'Pick a game': 'Enter', Next: 'ArrowRight', Previous: 'ArrowLeft', Select: 'Enter', Start: 'Enter', Back: 'Escape', 'Teams off': 'KeyT' };
     if (name === 'Start' && await h.host.locator('.game-tile[data-expanded="true"]').count()) await waitSettingsSettled(h);
-    if (name === 'Start' && await h.host.locator('.game-tile[data-expanded="true"] .setup-mirror-row[data-focused="true"]').count()) {
-      for (let i = 0; i < 12; i++) {
-        const row = h.host.locator('.game-tile[data-expanded="true"] .setup-mirror-row[data-focused="true"]');
-        if (await row.locator('dt').innerText() === '○ Start') break;
-        const before = await row.locator('dt').innerText();
-        await h.host.keyboard.press('ArrowDown');
-        await h.until(async () => await row.locator('dt').innerText() !== before, { label: 'Keyboard focuses TV Start', timeoutMs: 1800 });
-      }
-    }
+    if (name === 'Start' && await h.host.locator('.game-tile[data-expanded="true"]').count()) await focusKeyboardStart(h.host);
     if (name === 'Start' && await h.host.locator('.team-screen').count()) {
       for (let i = 0; i < 12 && !await h.host.locator('.team-screen footer button[data-focused="true"]').count(); i++) {
         const before = await h.host.locator('.team-player[data-focused="true"]').getAttribute('data-seat');

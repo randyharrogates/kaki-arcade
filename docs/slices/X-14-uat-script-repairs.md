@@ -1370,3 +1370,129 @@ inspect the existing stills; confirm the required four-team Start proceeds to
 questions. The later explicit-team variants still contain two-team final
 expectations; those are retained and require review against current four-team
 rules if reached by this rerun.
+
+## Round 28 — C-24 rerun 5 (2026-11-22)
+
+Requirements: RZ-033 / TR-063 sound unlock, CTRL-009 local input,
+PLAT-006/024 keyboard leadership/setup, TR-055/064 tutorial/cook selection,
+NFR-TEST failure evidence. No git commands or app changes.
+
+C-24 cause: the current Start copy remains `○ Start` in `.setup-mirror-row`
+(`game-setup-route.tsx`, styled in `game-setup.css`). However,
+`picker-route.tsx` renders the mirror only for nonempty/loading/problem settings.
+Wok Kaki declares `teams: 'none'` in `games/tabao-rush/src/rules/meta.ts`
+and empty settings in `rules/game.ts`. `host.ts:openSetup` clears that empty
+setup; `host-keyboard.ts` then accepts Enter directly on the expanded tile.
+There is no keyboard-only start app fault in this path (PLAT-006/024,
+CTRL-009). Do not navigate nonexistent settings rows.
+
+Fix: shared `focusKeyboardStart` waits for expanded/settings-loaded state,
+focuses a visible Start row if present, otherwise permits direct Enter. It
+reports an app fault if the TV advertises team choices but renders no rows;
+it never navigates hidden rows. C-24 replaces both 600 ms sleeps with picker,
+focus and settings state waits. It selects the level on TV with Enter (D-355),
+then uses `cook-picker.ts:readyKeyboardCook` for Enter/Circle readiness and the
+local leader's K / Skip tutorial action on a first run (TR-055/064). It waits
+for the cook and tutorial layers to become hidden before Escape pauses play.
+
+Failure evidence cause: `direct` was created via context.newPage(), whereas
+only h.host and explicitly joined phones were labelled. Also C-24 closed
+`direct` in finally before the runner catch took its screenshots. Harness
+host-context page events now observe extra tabs once; failure capture also
+enumerates pages in every context in both harness browsers, skips closed pages,
+and retains the existing one-capture guard. C-24 wraps its direct-page work in
+a harness step, so capture happens before its existing finally closes the tab.
+No slice-specific page registration or capture implementation was added.
+The supplied 06-host-failure.png was inspected: it is the unrelated lobby,
+0 of 8 players. No direct-page runtime state can be inferred from that image.
+
+Sweep: C-27-local-seat and R-07-pause-levels now share optional-row keyboard
+Start navigation; C-27 also uses joinKeyboard and acknowledges each picker
+transition rather than its 600 ms press helper. C-12-host-keyboard shares the
+same Start navigation. Its unrelated screenshot/pause sleeps are outside this
+migration. Remaining row users: C-21-late-joiner-team, A-09-shell-imagery,
+R-04-setup, R-15-team-chips and X-12-rabakz-teams inspect actual Rabakz/Ali
+Bomb settings; their row selectors still match current markup. X-11's
+startTeams targets Rabakz, so its row wait remains appropriate.
+
+App fault / separate blocked slice: X-13-wok-kaki-versus setup expects a Teams
+row and a focused Start row for Wok Kaki, but current
+`games/tabao-rush/src/rules/meta.ts` says `teams: 'none'` and `rules/game.ts`
+has empty settings. `apps/web/src/picker-route.tsx:hasSettings` therefore
+suppresses that mirror. Its versus setup cannot be repaired by changing a
+selector or navigating invisible rows; no workaround added. Integrator should
+reconcile this with X-13's TR-052/053/056/058 versus brief.
+
+### Validation
+
+Sequential, VITEST_MAX_WORKERS=2 and
+PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false: changed tools/uat unit files passed
+(37 tests across harness, keyboard and cook-picker; keyboard/harness rerun only
+after subsequent changes); `pnpm exec tsc -b` passed; changed-file ESLint passed.
+Design lint passed (738 files). No DOM/browser tests or pnpm uat.
+
+### Close-out and Requests
+
+Integrator: rerun C-24 under the same sound-policy conditions and inspect the
+original still sequence (lobby blocked/unlocked, paused sound off, click unlock,
+effects 100 at both TV sizes). Failure evidence should additionally include
+host-tab2, the direct TV. C-24 uses zero phones; runtime not measured here.
+No new browser evidence or runtime pass claimed. Review X-13's app mismatch
+before attempting its versus setup again.
+
+## Round 29 — C-29 accessibility, C-18 team counts, R-19 D-400
+
+Requirements: PLAT-007/034/035, PLAT-022/024, PP-032, RZ-016/031/032.
+
+- C-29-rejoin-seat rerun 5: read `/tmp/claude-502-rerun5-logs/C-29-rejoin-seat.log`
+  and visually inspected `X-14/uat/evidence/C-29-rejoin-seat/rerun5-1122/04-phone1-failure.png`.
+  **App fault (accessibility):** `apps/web/src/phone-route.tsx:219` renders the
+  open Players panel's visible waiting title as `<p role="status">`, not a heading.
+  `phone-menu-panel.tsx:38` renders the header status as a span. The actual h1
+  at `phone-route.tsx:226` belongs to the waiting veil, which is not rendered for
+  `consoleMenu` (line 225). This is zero matching headings, not two matches or
+  a different accessible name. The open panel is not inert (`inert={!open}` at
+  `phone-menu-panel.tsx:30`); PhonePlayers only hides its list during removal
+  confirmation. The title acts as the panel heading but lacks heading semantics.
+  Kept the C-29 heading assertion; no selector workaround.
+- **App fault (overlap/live controls):** the supplied still shows the panel
+  obscuring part of Circle. Controls are not inert while waiting:
+  `phone-route.tsx:187` sets `blocked = !view.connected`; line 214 applies inert
+  only for disconnection/picture loading and still sends outputs while connected.
+  Thus the visible remote controls remain live under the panel, even while the
+  simulation is paused. This source finding does not claim that gameplay steps
+  during pause. No app edits made.
+- C-18-final-hint: read active team headings from the TV team screen before
+  Start; verify final titles/totals and membership against that count, including
+  mandatory teams in nominal eight-player FFA. Derive podium groups, competition
+  ranks, tie labels and ordering from displayed team scores. Remove the assumed
+  Red winner / seats 1 and 3 pairing; assert top-ranked totals are maximal.
+  Existing final-screen stills and phone counts (8 required, 1/4/8 variants) stay.
+- R-19-rabakz-phone-polish: D-400 (read from main's DECISIONS.md) replaces TV
+  Continue button/focus/svg assertions with the visible `○ Leader continues`
+  hint. Keep one scoreboard TV hint still (`*-continue-hint-tv`), add final hint
+  still; the leader Circle uses tvAction's existing continueState phase-identity
+  acknowledgement. No extra TV button still. Three phones required. Searched
+  all slices: no other TV Continue-button/focus assertion remains; R-02's
+  isolated phone fixture assertion is not a TV control assertion.
+- **App fault / D-400 mismatch:** this worktree's
+  `games/rabakz/host/Results.tsx:78` renders the hint only when `!end`;
+  the final podium header at line 131 has an empty span. Final GameFinalHint
+  copy is `The leader chooses with their phone`, not `○ Leader continues`.
+  R-19 now requires the D-400 hint on finals and will stop there until the app
+  renders it. No script workaround or app edit.
+
+### Validation
+
+Sequential checks with VITEST_MAX_WORKERS=2 and
+PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false: `pnpm exec tsc -b`, ESLint on both
+changed slice scripts, and design lint passed (738 files). No tools/uat files
+changed, so no corresponding unit tests required. No git, DOM/browser tests,
+`pnpm uat` or new runtime evidence. Runtime not measured here.
+
+### Close-out and Requests
+
+Integrator: fix C-29 waiting-title heading semantics and the live Circle/panel
+occlusion; rerun C-29 after the app fix. Bring the Rabakz final hint into line
+with D-400 before rerunning R-19. Rerun C-18 to inspect existing final stills
+at the actual TV team count. Runtime passes remain unclaimed.
