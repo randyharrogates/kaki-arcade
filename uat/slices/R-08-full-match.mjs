@@ -1,4 +1,4 @@
-import { teamIdentity } from '../../games/rabakz/src/teams.js';
+import { teamIdentity } from '../../games/rabakz/src/teams';
 import { loadAnswerMap } from '../../tools/uat/rabakz-oracle.js';
 import { resizeViewport } from '../../tools/uat/viewport.js';
 import { tvAction } from '../../tools/uat/tv-select.js';
