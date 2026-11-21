@@ -281,3 +281,22 @@
   .phone-game-page .phone-menu-stats::before { content: ' · '; }
   .phone-game-page .ka-controller-badge { flex-shrink: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 }
+
+/* C-56 / CTRL-001, PLAT-034: the rejoin veil owns the viewport, not a
+   popover over live controls. Rows scroll within their own bounded column. */
+.phone-game-page[data-waiting="true"] .phone-game-controls { visibility: hidden; pointer-events: none; }
+.phone-game-veils .phone-waiting-veil { display: grid; grid-template-columns: var(--ka-golden-columns); grid-template-rows: minmax(0, 1fr); gap: var(--ka-space-13); padding: var(--ka-space-13); padding-top: calc(var(--ka-space-13) + env(safe-area-inset-top)); padding-bottom: calc(var(--ka-space-13) + env(safe-area-inset-bottom)); text-align: left; }
+.phone-waiting-actions { display: flex; flex-wrap: wrap; align-content: center; gap: var(--ka-space-8); min-width: 0; min-height: 0; max-height: 100%; overflow-y: auto; }
+.phone-waiting-actions h2 { flex-basis: 100%; margin: 0; font: var(--ka-phone-type-34)/var(--ka-line-display) var(--ka-font-display); overflow-wrap: anywhere; }
+.phone-waiting-actions p:empty { display: none; }
+.phone-waiting-actions p { flex-basis: 100%; }
+.phone-waiting-actions button { min-height: var(--ka-space-55); min-width: 0; padding: var(--ka-space-8) var(--ka-space-13); font: inherit; overflow-wrap: anywhere; }
+.phone-waiting-actions button:first-of-type { flex-basis: 100%; }
+.phone-waiting-veil > .phone-player-column { min-width: 0; min-height: 0; height: 100%; }
+@media (orientation: portrait) {
+  .phone-game-veils .phone-waiting-veil { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+}
+
+.phone-game-page[data-waiting="true"] > .ka-controller-shell { visibility: hidden; }
+.phone-waiting-veil { color: var(--ka-panel-ink); }
+.phone-waiting-veil::before { background-color: var(--ka-panel-to); background-image: var(--ka-panel-treatment); opacity: 1; }

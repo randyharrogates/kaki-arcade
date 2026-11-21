@@ -25,7 +25,7 @@ it('PLAT-022/024 console results contain rankings and phone hints, with keyboard
   // The actual TV hints use the same Circle/Enter and Cross/Escape mapping as phones.
   const glyphs = nodes(tree).filter(node => node.type === ChoiceShape);
   expect(glyphs.map(node => (node.props as { circle?: boolean }).circle ?? false)).toEqual([true, false]);
-  expect(nodes(tree).filter(node => node.type === 'p').map(node => node.props.children)).toContain('The leader chooses with their phone');
+  expect(nodes(tree).filter(node => node.type === 'p').map(node => node.props.children)).toContain('The leader chooses');
   expect(nodes(tree).find(node => node.type === 'h1')?.props.children).toBe('Fern wins!');
   expect(nodes(tree).filter(node => node.type === 'li')).toHaveLength(1);
   expect(nodes(tree).filter(node => node.type === 'p').map(node => node.props.children)).not.toContain('Enter: play again · Esc: game picker');
