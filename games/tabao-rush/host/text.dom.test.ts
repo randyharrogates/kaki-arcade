@@ -41,3 +41,21 @@ it('fits placeholder recipe steps with the renderer TV font on a real canvas (TR
     }
   }finally{await browser.close();}
 },30000);
+
+it('draws complete versus centre labels and every 144 px card title on a real canvas (TR-058)',async()=>{
+  const source=readFileSync(new URL('./text.ts',import.meta.url),'utf8').replace(/^import .*;$/gm,'');
+  const production=ts.transpileModule(source,{compilerOptions:{target:ts.ScriptTarget.ESNext,module:ts.ModuleKind.ESNext}}).outputText;
+  const browser=await chromium.launch({headless:true});
+  try{
+    const page=await browser.newPage();
+    await page.addScriptTag({type:'module',content:`const fontStack=${JSON.stringify(fontStack)},tvType=${JSON.stringify(tvType)};${production}
+      window.checkVersus=()=>{
+        const ctx=document.createElement('canvas').getContext('2d'),results=[];
+        const cases=[...['Throw across','Sabo hatch','Gold order','Chicken','Plates'].map(value=>({value,width:110,size:21,lines:2})),...${JSON.stringify([...RECIPE_LABELS.values()].map(r=>r.name))}.map(value=>({value,width:128,size:34,lines:1}))];
+        for(const c of cases){const words=[];ctx.fillText=value=>words.push(value);fittedText(ctx,c.value,0,c.size,c.size,c.width,c.size===34,21,c.lines);results.push({expected:c.value,actual:words.join(' ')});}return results;
+      };`});
+    await page.waitForFunction(()=>Reflect.has(window,'checkVersus'));
+    const results=await page.evaluate(()=>(Reflect.get(window,'checkVersus') as ()=>{expected:string;actual:string}[])());
+    for(const result of results)expect(result.actual).toBe(result.expected);
+  }finally{await browser.close();}
+},30000);

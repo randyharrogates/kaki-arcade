@@ -94,3 +94,45 @@ requested screen.test.ts uses its existing mocked scene/canvas harness.
 Integrator: visual batch UAT and quiet-machine performance measurement remain.
 C-35 owns the actual app results surface, including team raw points and stars;
 there is no unused host results helper or app change in this issue.
+
+## Round 3 close-out (TR-052, TR-058, TR-061)
+
+Review-2 fixes: score pops now occupy the chip line, x 453–830 / 1090–1467,
+with their whole moving band above the kitchen. The gold order is a 233 × 89
+chip at (843,55), retaining hatch entrance/exit, a fading 0.95-scale exit and
+reduced-motion snapping. Team chips use bold white name/score on one line,
+mirrored on the right, an inset stroke, and no raw-points line (C-35 owns it).
+Score rises drive pulses, including gold serves. Centre labels wrap; pantry
+identity comes from the authored ingredient and stock stays 34 px. Card titles
+can fall back to 21 px. The camera places trim at y 860–873 with an 8 px card
+gap. Pre-Ready labels use the versus projection; baked backgrounds receive its
+offset. Hidden HUD panels no longer obstruct rejection notes.
+
+The gold deliberately retains `THEMES['peek-poker'].accent.fill`, as ruled.
+Integrator request: record that borrowed accent and consider a shared gold token
+in the owning package; no token or DECISIONS edit is made in this lane.
+
+Added mocked-panel checks for raster gating, gold exit, score-rise pulse and pop
+placement. Geometry uses the authored ingredient-crate root anchor and imported
+WALL_Z, alongside the real model boxes. Real-canvas check for the integrator:
+`text.dom.test.ts` → “draws complete versus centre labels and every 144 px card
+title on a real canvas (TR-058)”. It has not been run. Visual batch UAT and
+quiet-machine performance acceptance remain with the integrator. No view fields
+were added.
+
+Round-3 checks (sequential, VITEST_MAX_WORKERS=2 and
+PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false):
+
+- `versus-model.test.ts` + `text.test.ts`: 23 passed.
+- `screen.test.ts`: 16 passed, including PERF-001 and the new panel harness;
+  repeated after the final gold surface/card fallback edits: 16 passed.
+- `levels.test.ts` + `rules/versus.test.ts`: 102 passed in 311.73 seconds,
+  including all three arena conformance cases.
+- `tsc -b tsconfig.build.json`: passed, including after the final panel edits.
+- ESLint on all eight changed TypeScript files: passed; final panel/model recheck
+  passed. Design lint: passed, 678 files.
+- The initial combined targeted test process was interrupted after a quiet period
+  without a final result. Separate runs above completed; the rules suite's long
+  conformance cases account for its quiet periods. No test failures were reported.
+
+No git commands, commits, network, servers, DOM tests or browser tests were run.

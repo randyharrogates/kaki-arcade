@@ -1,5 +1,5 @@
 import { DISH_POINTS } from '../src/rules/orders';
-import { VersusModel, orderX, teamTheme, versusProjectY, hudPlacement, hatchPosition, VERSUS_CARD_WIDTH, VERSUS_CLOCK_WIDTH } from './versus-model';
+import { GOLD_BOX, POP_BOXES, VersusModel, orderX, teamTheme, versusProjectY, hudPlacement, hatchPosition, VERSUS_CARD_WIDTH, VERSUS_CLOCK_WIDTH } from './versus-model';
 import { TROLLEY_CADENCE, TROLLEY_WARNING } from '../src/rules/trolley';
 /* eslint-disable @typescript-eslint/prefer-for-of -- Indexed hot loops avoid iterator allocation. */
 import { fittedText, nameText, displayName, rejectionText, labelOrigin } from './text';
@@ -55,15 +55,15 @@ export function drawPlaque(ctx:CanvasRenderingContext2D,level:View['level'],tile
 export function createPanels(stage:Container,assets:Assets,stationCount:number,levels:readonly View['level'][]=[],versusPrepared=false){
   const layer=new Container();stage.addChild(layer);layer.zIndex=100000;
   let currentView:View|undefined;
-  function projectY(y:number,height:number,z=0){return currentView?.versus?versusProjectY(y,height,z):coopProjectY(y,height,z);}
+  function projectY(y:number,height:number,z=0){return (currentView?.versus ?? versusPrepared)?versusProjectY(y,height,z):coopProjectY(y,height,z);}
   const cardWidth=versusPrepared?VERSUS_CARD_WIDTH:CARD;
   const vm=new ViewModel();
   const versus=new VersusModel();
   const teamPanels=Array.from({length:versusPrepared?2:0},()=>{const r=raster(377,89);layer.addChild(r.sprite);return r;});
   const trim=Array.from({length:versusPrepared?2:0},(_,i)=>{const r=raster(7*TILE,13);r.ctx.fillStyle=teamTheme(i).colour;r.ctx.fillRect(0,0,7*TILE,13);r.texture.source.update();stage.addChild(r.sprite);r.sprite.zIndex=30001;return r;});
-  const pieces=Array.from({length:versusPrepared?8:0},()=>{const r=raster(TILE,34);stage.addChild(r.sprite);r.sprite.zIndex=-0.5;return r;});
-  const gold=versusPrepared?raster(CARD,HEIGHT):undefined;if(gold){layer.addChild(gold.sprite);gold.sprite.visible=false;}
-  const goldExit=versusPrepared?raster(CARD,HEIGHT):undefined;if(goldExit){layer.addChild(goldExit.sprite);goldExit.sprite.visible=false;}
+  const pieces=Array.from({length:versusPrepared?8:0},()=>{const r=raster(TILE,55);stage.addChild(r.sprite);r.sprite.zIndex=-0.5;return r;});
+  const gold=versusPrepared?raster(GOLD_BOX.width,GOLD_BOX.height):undefined;if(gold){layer.addChild(gold.sprite);gold.sprite.visible=false;}
+  const goldExit=versusPrepared?raster(GOLD_BOX.width,GOLD_BOX.height):undefined;if(goldExit){layer.addChild(goldExit.sprite);goldExit.sprite.visible=false;}
   let goldExitAt=-1000,goldExitX=0,goldExitY=0;
   let goldNextAt=-1;
   let goldDish:string|null=null,goldAt=-1000,goldX=0,goldY=0;
@@ -76,27 +76,28 @@ export function createPanels(stage:Container,assets:Assets,stationCount:number,l
       const placement=versus.trims[i];if(placement){edge.sprite.position.set(placement.x,placement.y);edge.sprite.zIndex=placement.depth;}
       if(versus.visible&&row.dirty){
         r.ctx.clearRect(0,0,377,89);r.ctx.fillStyle=row.colour;r.ctx.beginPath();r.ctx.roundRect(0,0,377,89,13);r.ctx.fill();
-        r.ctx.strokeStyle=ON_COLOUR;r.ctx.lineWidth=5;r.ctx.stroke();
-        r.ctx.fillStyle=ON_COLOUR;fittedText(r.ctx,row.name,21,55,21,144);
-        fittedText(r.ctx,String(row.score),178,55,55,178,true);
-        fittedText(r.ctx,`${String(row.raw)} raw points`,21,89-8,21,377-42);r.texture.source.update();
+        r.ctx.strokeStyle=ON_COLOUR;r.ctx.lineWidth=5;r.ctx.beginPath();r.ctx.roundRect(2.5,2.5,372,84,13);r.ctx.stroke();
+        r.ctx.fillStyle=ON_COLOUR;
+        fittedText(r.ctx,row.name,i===0?21:212,55,21,144,false,21,1,'bold');
+        fittedText(r.ctx,String(row.score),i===0?178:21,55,55,178,true,34,1,'bold');r.texture.source.update();
       }
     }
     for(let i=0;i<pieces.length;i++){
       const r=pieces[i],piece=versus.pieces[i];if(!r||!piece)continue;
       r.sprite.visible=versus.visible&&i<versus.count;r.sprite.position.set(piece.x,piece.y+PLAQUE_Y);r.sprite.zIndex=piece.depth;
       if(versus.visible&&i<versus.count&&piece.dirty){
-        r.ctx.clearRect(0,0,TILE,34);
-        const label=piece.kind==='shared-pantry'?`${piece.index===0?'Chicken':'Plates'} ${String(piece.stock)}`:piece.kind==='gold-order'?'Gold hatch':piece.kind==='trade-across'?'Throw across':'Sabo hatch';
-        drawPlaque(r.ctx,view.level,piece.tile,label,0);
+        r.ctx.clearRect(0,0,TILE,55);r.ctx.fillStyle=THEMES.console.chip.fill;r.ctx.fillRect(0,0,TILE,55);r.ctx.fillStyle=ON_COLOUR;
+        const label=piece.kind==='shared-pantry'?displayName(piece.label):piece.kind==='gold-order'?'Gold order':piece.kind==='trade-across'?'Throw across':'Sabo hatch';
+        fittedText(r.ctx,label,5,21,21,TILE-10,false,21,2);
+        if(piece.kind==='shared-pantry')fittedText(r.ctx,String(piece.stock),5,55,34,TILE-10,false,34,1,'bold');
         r.texture.source.update();
       }
     }
     const dish=view.gold?.dish ?? null;
     if(gold&&(goldDish!==dish||goldNextAt!==(view.gold?.nextAt ?? -1))){
-      if(goldExit&&gold.sprite.visible){goldExit.ctx.clearRect(0,0,CARD,HEIGHT);goldExit.ctx.drawImage(gold.canvas,0,0);goldExit.texture.source.update();goldExit.sprite.visible=true;goldExitAt=view.tick;goldExitX=gold.sprite.x;goldExitY=gold.sprite.y;}
+      if(goldExit&&gold.sprite.visible){goldExit.ctx.clearRect(0,0,GOLD_BOX.width,GOLD_BOX.height);goldExit.ctx.drawImage(gold.canvas,0,0);goldExit.texture.source.update();goldExit.sprite.visible=true;goldExitAt=view.tick;goldExitX=gold.sprite.x;goldExitY=gold.sprite.y;}
       goldDish=dish;goldNextAt=view.gold?.nextAt ?? -1;goldAt=view.tick;
-      if(dish){paper(gold.ctx,CARD,HEIGHT);gold.ctx.save();gold.ctx.beginPath();gold.ctx.roundRect(0,0,CARD,HEIGHT,13);gold.ctx.clip();gold.ctx.fillStyle=THEMES['peek-poker'].accent.fill;gold.ctx.fillRect(0,0,CARD,8);gold.ctx.restore();text(gold.ctx,'Gold order',8,34,34,CARD-16,true);text(gold.ctx,RECIPE_LABELS.get(dish)?.name ?? dish,8,89,21,CARD-16);text(gold.ctx,`${String(2*(DISH_POINTS[dish] ?? 0))} points`,8,HEIGHT-13,21,CARD-16);gold.texture.source.update();}
+      if(dish){paper(gold.ctx,GOLD_BOX.width,GOLD_BOX.height);gold.ctx.fillStyle=THEMES['peek-poker'].accent.fill;gold.ctx.beginPath();gold.ctx.roundRect(0,0,GOLD_BOX.width,GOLD_BOX.height,13);gold.ctx.fill();gold.ctx.save();gold.ctx.clip();gold.ctx.globalAlpha=0.08;gold.ctx.fillStyle=theme.panel.ink;for(let y=13;y<GOLD_BOX.height;y+=21)for(let x=13;x<GOLD_BOX.width;x+=21){gold.ctx.beginPath();gold.ctx.arc(x,y,1,0,Math.PI*2);gold.ctx.fill();}gold.ctx.restore();text(gold.ctx,'Gold order',8,21,21,GOLD_BOX.width-16);text(gold.ctx,RECIPE_LABELS.get(dish)?.name ?? dish,8,55,34,GOLD_BOX.width-16,true);text(gold.ctx,`${String(2*(DISH_POINTS[dish] ?? 0))} points`,8,81,21,GOLD_BOX.width-16);gold.texture.source.update();}
       for(let i=0;i<versus.count;i++){const piece=versus.pieces[i];if(piece?.kind==='gold-order'){goldX=piece.x;goldY=piece.y;}}
     }
     if(gold)gold.sprite.visible=versus.visible&&!!dish;
@@ -170,7 +171,7 @@ export function createPanels(stage:Container,assets:Assets,stationCount:number,l
       const patience=Math.ceil(order.remaining/order.total*89),urgency=orderUrgency(order.remaining,order.total);
       if(card.patience!==patience||card.urgency!==urgency){
         paper(card.ctx,cardWidth,HEIGHT);const recipe=RECIPE_LABELS.get(order.dish);
-        text(card.ctx,recipe?.name ?? order.dish,8,34,34,cardWidth-16,true);
+        card.ctx.fillStyle=theme.panel.ink;fittedText(card.ctx,recipe?.name ?? order.dish,8,34,34,cardWidth-16,true,view.versus?21:34,1);
         card.ctx.fillStyle=theme.panel.ink;fittedText(card.ctx,recipe?.steps ?? '',8,89,21,cardWidth-55,false,tvType.label);
         if(urgency===2){const c=card.ctx,x=cardWidth-34-8,y=HEIGHT-55;c.strokeStyle=theme.panel.ink;c.lineWidth=5;c.beginPath();c.moveTo(x+17,y);c.lineTo(x+34,y+34);c.lineTo(x,y+34);c.closePath();c.stroke();c.beginPath();c.moveTo(x+17,y+8);c.lineTo(x+17,y+21);c.stroke();c.fillStyle=theme.panel.ink;c.fillRect(x+15,y+26,5,5);}
         card.ctx.fillStyle=THEMES.console.panel.edge.colour;card.ctx.fillRect(8,HEIGHT-21,cardWidth-16,13);
@@ -282,7 +283,7 @@ export function createPanels(stage:Container,assets:Assets,stationCount:number,l
     for(let i=0;i<stations.length;i++){const r=stations[i];if(!r)continue;
       if(r.note.sprite.visible&&r.notePending){
         for(let oi=0;oi<obstacles.length;oi++){const box=obstacles[oi];if(!box)continue;
-          const card=oi<hudOffset?cards[oi]:undefined,h=oi>=hudOffset&&oi<cookOffset?hud[oi-hudOffset]:undefined,cook=oi>=cookOffset&&oi<cueOffset?view.cooks[oi-cookOffset]:undefined;
+          const card=oi<hudOffset?cards[oi]:undefined,h=oi>=hudOffset&&oi<cookOffset&&hud[oi-hudOffset]?.sprite.visible?hud[oi-hudOffset]:undefined,cook=oi>=cookOffset&&oi<cueOffset?view.cooks[oi-cookOffset]:undefined;
           const cue=oi>=cueOffset&&oi<cueOffset+stations.length?stations[oi-cueOffset]:undefined;
           const counter=oi>=cueOffset+stations.length?view.stations[oi-cueOffset-stations.length]:undefined;
           if(counter){box.x=projectX(counter.tile%view.level.width+0.5,view.level.width)+21-34;box.y=projectY(Math.floor(counter.tile/view.level.width)+0.5,view.level.height)-34-34;box.width=68;box.height=68;continue;}
@@ -301,12 +302,13 @@ export function createPanels(stage:Container,assets:Assets,stationCount:number,l
     if(gold){
       const progress=reduced?1:Math.max(0,Math.min(1,(nowTick-goldAt)*1000/60/duration.base));
       const ease=entranceCurve[Math.round(progress*duration.base)] ?? 1;
-      gold.sprite.position.set(goldX+(960-CARD/2-goldX)*ease,goldY+(55-goldY)*ease);
+      gold.sprite.position.set(goldX+(GOLD_BOX.x-goldX)*ease,goldY+(GOLD_BOX.y-goldY)*ease);
     }
     if(goldExit?.sprite.visible){
       const progress=reduced?1:Math.max(0,Math.min(1,(nowTick-goldExitAt)*1000/60/exitDuration('base')));
       const ease=exitCurve[Math.round(progress*duration.base)] ?? 1;
       goldExit.sprite.position.set(goldExitX+(goldX-goldExitX)*ease,goldExitY+(goldY-goldExitY)*ease);
+      goldExit.sprite.alpha=1-ease;goldExit.sprite.scale.set(1-(1-POPOVER_START_SCALE)*ease);
       if(progress===1)goldExit.sprite.visible=false;
     }
 
@@ -325,7 +327,7 @@ export function createPanels(stage:Container,assets:Assets,stationCount:number,l
     for(let pi=0;pi<pops.length;pi++){const pop=pops[pi];if(!pop?.sprite.visible)continue;
       const elapsed=(nowTick-pop.step)*1000/60,progress=Math.max(0,Math.min(1,elapsed/duration.slow));
       const ease=entranceCurve[Math.round(progress*duration.base)] ?? 1;
-      pop.sprite.position.set(pop.x,1080-55-HEIGHT-55+(reduced?0:21*(1-ease)));pop.sprite.alpha=reduced?1:Math.max(0,1-(elapsed-duration.slow-1000)/exitDuration('base'));
+      pop.sprite.position.set(currentView?.versus?POP_BOXES[pop.kitchen===versus.teams[1]?.kitchen?1:0].x:pop.x,(currentView?.versus?55:1080-55-HEIGHT-55)+(reduced?0:21*(1-ease)));pop.sprite.alpha=reduced?1:Math.max(0,1-(elapsed-duration.slow-1000)/exitDuration('base'));
       if(elapsed>=(reduced?1000:duration.slow+1000+exitDuration('base')))pop.sprite.visible=false;
     }
     const age=(nowTick-servedAt)*1000/60/duration.base;
@@ -335,5 +337,5 @@ export function createPanels(stage:Container,assets:Assets,stationCount:number,l
     }
     positionNotes();
   }
-  return {update,render,vm,versus,hud,stations,labels,layoutWidths,textures:[...(gold?[gold.texture]:[]),...(goldExit?[goldExit.texture]:[]),...teamPanels.map(r=>r.texture),...trim.map(r=>r.texture),...pieces.map(r=>r.texture),...Array.from(trolleyPlaques.values(),p=>p.texture),trolleyPlaque.texture,...labels.map(r=>r.texture),...pops.map(r=>r.texture),...hud.map(r=>r.texture),...cards.map(r=>r.texture),...stations.flatMap(r=>[r.texture,r.cue.texture,r.note.texture]),...seats.map(r=>r.texture)],destroy(){gold?.texture.destroy(true);goldExit?.texture.destroy(true);for(const r of teamPanels)r.texture.destroy(true);for(const r of trim)r.texture.destroy(true);for(const r of pieces)r.texture.destroy(true);for(const plaque of trolleyPlaques.values())plaque.texture.destroy(true);trolleyPlaque.texture.destroy(true);for(const r of labels)r.texture.destroy(true);for(const r of pops)r.texture.destroy(true);for(const r of hud)r.texture.destroy(true);for(const r of cards)r.texture.destroy(true);for(const r of stations){r.texture.destroy(true);r.cue.texture.destroy(true);r.note.texture.destroy(true);}for(const r of seats)r.texture.destroy(true);}};
+  return {update,render,vm,versus,teamPanels,gold,goldExit,pops,pieces,hud,stations,labels,layoutWidths,textures:[...(gold?[gold.texture]:[]),...(goldExit?[goldExit.texture]:[]),...teamPanels.map(r=>r.texture),...trim.map(r=>r.texture),...pieces.map(r=>r.texture),...Array.from(trolleyPlaques.values(),p=>p.texture),trolleyPlaque.texture,...labels.map(r=>r.texture),...pops.map(r=>r.texture),...hud.map(r=>r.texture),...cards.map(r=>r.texture),...stations.flatMap(r=>[r.texture,r.cue.texture,r.note.texture]),...seats.map(r=>r.texture)],destroy(){gold?.texture.destroy(true);goldExit?.texture.destroy(true);for(const r of teamPanels)r.texture.destroy(true);for(const r of trim)r.texture.destroy(true);for(const r of pieces)r.texture.destroy(true);for(const plaque of trolleyPlaques.values())plaque.texture.destroy(true);trolleyPlaque.texture.destroy(true);for(const r of labels)r.texture.destroy(true);for(const r of pops)r.texture.destroy(true);for(const r of hud)r.texture.destroy(true);for(const r of cards)r.texture.destroy(true);for(const r of stations){r.texture.destroy(true);r.cue.texture.destroy(true);r.note.texture.destroy(true);}for(const r of seats)r.texture.destroy(true);}};
 }

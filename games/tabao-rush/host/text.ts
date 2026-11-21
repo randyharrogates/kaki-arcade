@@ -15,10 +15,10 @@ export function nameText(ctx:CanvasRenderingContext2D,value:string,x:number,y:nu
 }
 /** Whole-word wrapping; only names and recipe placeholders may shrink to the TV label floor.
  * An impossible word is omitted rather than painted beyond the region. */
-export function fittedText(ctx:CanvasRenderingContext2D,value:string,x:number,y:number,size:number,width:number,display=false,minimum=size,maxLines=2){
+export function fittedText(ctx:CanvasRenderingContext2D,value:string,x:number,y:number,size:number,width:number,display=false,minimum=size,maxLines=2,weight='normal'){
   let candidate=size;
   while(candidate>=minimum){
-    ctx.font=`${String(candidate)}px ${display?fontStack.display:fontStack.body}`;
+    ctx.font=`${weight==='normal'?'':weight+' '}${String(candidate)}px ${display?fontStack.display:fontStack.body}`;
     let start=0,lines=1,valid=true;
     while(start<value.length){let end=value.indexOf(' ',start);if(end<0)end=value.length;let best=start;
       while(end<=value.length&&ctx.measureText(value.slice(start,end)).width<=width){best=end;if(end===value.length)break;end=value.indexOf(' ',end+1);if(end<0)end=value.length;}
@@ -26,7 +26,7 @@ export function fittedText(ctx:CanvasRenderingContext2D,value:string,x:number,y:
     }
     if(valid&&lines<=maxLines)break;
     if(candidate===minimum)return;
-    candidate=Math.max(minimum,tvType.label);
+    candidate=candidate>tvType.label?Math.max(minimum,tvType.label):minimum;
   }
   let start=0,line=0;
   while(start<value.length&&line<maxLines){let end=value.indexOf(' ',start);if(end<0)end=value.length;let best=start;

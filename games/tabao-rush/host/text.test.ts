@@ -72,3 +72,14 @@ it('fits every recipe name, step and rejection without omission (TR-001, TR-004)
  }
  expect(processing.has('serving')).toBe(false);
 });
+
+it('uses bold chip text and falls back for narrow versus card titles (TR-052, TR-058)',()=>{
+  const drawn:{value:string;font:string;width:number}[]=[];
+  const stub={font:'',measureText(value:string){return {width:value.length*Number(/(\d+)px/.exec(stub.font)?.[1])*0.6};},fillText(value:string){drawn.push({value,font:stub.font,width:stub.measureText(value).width});}};
+  const ctx=stub as unknown as CanvasRenderingContext2D;
+  fittedText(ctx,'Red team',0,55,21,144,false,21,1,'bold');expect(drawn[0]?.font).toMatch(/^bold 21px/);
+  drawn.length=0;fittedText(ctx,'Chicken',0,34,34,128,true,21,1);expect(drawn[0]).toMatchObject({value:'Chicken'});expect(drawn[0]?.width).toBeLessThanOrEqual(128);
+  for(const label of ['Throw across','Sabo hatch','Gold order','Chicken','Plates']){
+    drawn.length=0;fittedText(ctx,label,5,21,21,110,false,21,2);expect(drawn.map(d=>d.value).join(' ')).toBe(label);expect(drawn.every(d=>d.width<=110)).toBe(true);
+  }
+});

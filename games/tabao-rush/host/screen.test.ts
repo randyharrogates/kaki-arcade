@@ -347,3 +347,27 @@ it('TR-050 selected kitchen survives a tutorial mount; rush does not repeat on r
   expect(() => defaultTutorial?.update({view:{...rush,tick:0},width:1920,height:1080})).not.toThrow();
   defaultTutorial?.destroy();
 });
+
+it('gates versus rasters and renders gold exit, score pulse and clear pop slots (TR-052, TR-058)',async()=>{
+  const drawn:string[]=[];
+  const ctx=new Proxy({fillText:(value:string)=>drawn.push(value),measureText:(value:string)=>({width:value.length*10}),createLinearGradient:()=>({addColorStop(){}})}, {get(target,key){return key in target?target[key as keyof typeof target]:()=>{};}});
+  vi.stubGlobal('document',{createElement:()=>({width:0,height:0,getContext:()=>ctx})});
+  const {createPanels}=await import('./panels'),{Container}=await import('pixi.js'),{createRound}=await import('../src/rules/game');
+  const game=createRound({versus:true,levelId:'arena-1'});
+  const v=game.publicView(game.init(808,[{id:'a',name:'A',seat:1,colour:'seat-1',team:0},{id:'b',name:'B',seat:2,colour:'seat-2',team:1}],{}, {data:{},saved:null,teams:true})) as View;
+  const assets={frames:new Map()} as Parameters<typeof createPanels>[1];
+  const coop=createPanels(new Container(),assets,0);expect(coop.gold).toBeUndefined();expect(coop.teamPanels).toHaveLength(0);
+  const panels=createPanels(new Container(),assets,v.stations.length,[],true);
+  const active={...v,tick:100,gold:{dish:'chicken-rice',nextAt:1000}} as View;
+  panels.update(active,false);panels.render(120,false);
+  expect(panels.gold?.sprite.y).toBe(55);expect(panels.gold?.canvas.height).toBe(89);
+  expect(drawn).toContain('Chicken');expect(drawn).toContain('200 points');
+  panels.update({...active,tick:121,gold:{dish:null,nextAt:1200},standings:[{team:0,place:1,score:200,extras:{rawPoints:200,stars:0,cooks:1}}]},false);
+  panels.render(125,false);expect(panels.teamPanels[0]?.sprite.scale.x).toBeGreaterThan(1);
+  expect(panels.goldExit?.sprite.visible).toBe(true);expect(panels.goldExit?.sprite.alpha).toBeLessThan(1);expect(panels.goldExit?.sprite.scale.x).toBeLessThan(1);
+  panels.render(125,true);expect(panels.goldExit?.sprite.visible).toBe(false);expect(panels.teamPanels[0]?.sprite.scale.x).toBe(1);
+  panels.update({...active,tick:130,orderEvents:[{type:'served',step:130,kitchen:v.kitchens[0]?.id ?? '',order:1,dish:'chicken-rice',cook:'a',seat:1,points:100,tip:0,delta:100}]},false);
+  const pop=panels.pops.find(p=>p.sprite.visible);expect(pop?.sprite.x).toBe(453);expect(pop?.sprite.y).toBe(76);
+  expect((pop?.sprite.y ?? 0)+55).toBeLessThan(157);
+  panels.destroy();coop.destroy();
+});

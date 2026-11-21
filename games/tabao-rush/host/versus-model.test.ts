@@ -1,7 +1,8 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { tabaoRush, createRound } from '../src/rules/game';
 import { TEAM_THEMES } from '../../../packages/ui/src/colour';
-import { VersusModel, orderX, hudPlacement, hatchPosition, kitchenTop, versusProjectY, VERSUS_CLOCK_WIDTH } from './versus-model';
+import { WALL_Z, GOLD_BOX, POP_BOXES, VersusModel, orderX, hudPlacement, hatchPosition, kitchenTop, versusProjectY, VERSUS_CLOCK_WIDTH } from './versus-model';
 import { colourFor, tintFor, ViewModel } from './view-model';
 import { sameDrawing } from './view-key';
 import { saboPose, transportTick, type View } from './model';
@@ -61,17 +62,22 @@ describe('versus TV (TR-052, TR-061, PLAT-025)',()=>{
 
 it.each(['arena-1','arena-2','arena-3'])('clears score chips and maps visible outer trim for %s',arena=>{
   const v=view(arena),height=v.level.height,model=new VersusModel();model.update(v);
-  expect(kitchenTop(height)).toBeGreaterThanOrEqual(55+89+21);
+  const frames=JSON.parse(readFileSync(new URL('../../../assets/src/tabao-rush/stations/ingredient-crate/frames.json',import.meta.url),'utf8')) as {anchor:[number,number]}[];
+  expect(versusProjectY(0.5,height)-(frames[0]?.anchor[1] ?? Infinity)).toBeGreaterThan(144);
+  expect(versusProjectY(0,height,WALL_Z)).toBeGreaterThan(144);
+  expect(kitchenTop(height)).toBeGreaterThanOrEqual(144+13);
+  expect(GOLD_BOX.y+GOLD_BOX.height).toBeLessThan(kitchenTop(height));
+  for(const box of POP_BOXES){expect(box.y+box.height).toBeLessThan(kitchenTop(height));expect(box.x).toBeGreaterThanOrEqual(453);expect(box.x+box.width).toBeLessThanOrEqual(1467);}
   for(const row of model.teams){
     expect(row.height).toBe(89);
     const out=model.trims[row.team];if(!out)throw new Error('Missing kitchen trim');
     expect(out).toEqual({x:row.team===0?60:1020,y:versusProjectY(height,height),width:840,height:13,colour:row.colour,depth:30001});
-    expect(out.y+13).toBeLessThanOrEqual(881);
+    expect(out.y+13).toBe(873);expect(881-out.y-out.height).toBe(8);expect(Number.isInteger(out.y)).toBe(true);
     expect(row.colour).toBe(TEAM_THEMES[row.team===0?'red':'blue'].colour);
   }
   for(const piece of model.pieces.slice(0,model.count)){
     expect(piece.depth).toBe(-0.5);
-    expect(piece.depth).toBeLessThan(19999);
+
   }
 });
 it('places the actual HUD boxes with 21 px clock gaps, hides co-op parts, preserves co-op layout and separates queue hatches',()=>{
