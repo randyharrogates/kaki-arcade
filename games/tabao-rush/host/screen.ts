@@ -106,7 +106,7 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
     const n = pool.take(); if(!n)return; const f = packed.frame, a = (anchor===undefined?undefined:f.anchors[anchor]) ?? f.anchor;
     setDepth(n,y*10+pool.used/10000);if(!n.sprite.parent)stage.addChild(n.sprite); n.sprite.texture = packed.texture; n.sprite.visible = true; n.sprite.alpha=1;
     // bakedOutline pixels already contain ink; item sprites receive no extra outline.
-    n.baseScale=scale*assets.divisor;n.sprite.pivot.set(0,0);n.sprite.scale.set(n.baseScale);n.sprite.tint=tint ?? NEUTRAL_TINT;
+    n.baseScale=scale*(packed.divisor??assets.divisor);n.sprite.pivot.set(0,0);n.sprite.scale.set(n.baseScale);n.sprite.tint=tint ?? NEUTRAL_TINT;
     // ART-PIPELINE §10: full-resolution source anchors (including nested anchors) at both details; scale before translation.
     n.x=x+(f.trim[0]-a[0])*scale;n.y=y+(f.trim[1]-a[1])*scale;
     const index=pool.used-1,slot=index*2,same=vm.ids[index]===identity;vm.ids[index]=identity; const oldX=vm.positions[slot],oldY=vm.positions[slot+1];n.oldX=same&&oldX!==undefined&&Number.isFinite(oldX)?oldX:n.x;n.oldY=same&&oldY!==undefined&&Number.isFinite(oldY)?oldY:n.y;vm.positions[slot]=n.x;vm.positions[slot+1]=n.y;n.controlled=controlled;
@@ -236,8 +236,8 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
     background.texture = kitchenTexture;
     const candidate = bakeFor(view.level);
     const baked = candidate && assets.frames.has(candidate.set) ? candidate : undefined;
-    background.scale.set(baked ? assets.divisor : 1);
     const packed = baked ? assets.frames.get(baked.set) : undefined;
+    background.scale.set(packed ? (packed.divisor??assets.divisor) : 1);
     background.position.set(packed?.frame.trim[0] ?? 0, (packed?.frame.trim[1] ?? 0)+(baked&&view.versus?versusProjectY(0,view.level.height)-coopProjectY(0,view.level.height):0));
     for(let i=0;i<view.cooks.length;i++) {
       const cook=view.cooks[i]; if(!cook) continue;
@@ -268,7 +268,7 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
     for(let i=0;i<stationBodies.length;i++){
       const sprite=stationBodies[i],station=view.stations[i];if(!sprite)continue;
       const packed=station?stationFrames.get(station.type):undefined;sprite.visible=!!packed&&!baked;
-      if(packed&&station){const f=packed.frame;sprite.texture=packed.texture;sprite.scale.set(assets.divisor);sprite.position.set(worldX(station.tile%view.level.width+0.5)+f.trim[0]-f.anchor[0],worldY(Math.floor(station.tile/view.level.width)+0.5)+f.trim[1]-f.anchor[1]);sprite.zIndex=worldY(Math.floor(station.tile/view.level.width)+0.5)*10-0.5;}
+      if(packed&&station){const f=packed.frame;sprite.texture=packed.texture;sprite.scale.set(packed.divisor??assets.divisor);sprite.position.set(worldX(station.tile%view.level.width+0.5)+f.trim[0]-f.anchor[0],worldY(Math.floor(station.tile/view.level.width)+0.5)+f.trim[1]-f.anchor[1]);sprite.zIndex=worldY(Math.floor(station.tile/view.level.width)+0.5)*10-0.5;}
     }
     drawItems();drawSabo();
     for(let stationIndex=0;stationIndex<view.stations.length;stationIndex++){
@@ -315,7 +315,7 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
       const height=pose.height+entry.handHeight*pose.release;
       const factor=entry.shadow?1/(1+height/(TILE*0.5)):1;
       entry.node.sprite.position.set(worldX(pose.x)+entry.x*factor,worldY(pose.y)+entry.y*factor-(entry.shadow?0:height));
-      if(entry.shadow){entry.node.sprite.alpha=factor;entry.node.sprite.scale.set(assets.divisor*factor);}
+      if(entry.shadow){entry.node.sprite.alpha=factor;entry.node.sprite.scale.set((assets.frames.get('shadow-0')?.divisor??assets.divisor)*factor);}
     }
     for(let i=0;i<saboNodes.used;i++){const entry=saboNodes.entries[i];if(!entry?.node||!entry.flight)continue;const tick=transportTick(view.tick,now-publishedAt,motion.matches);const pose=saboPose(entry.flight,tick,poseBuffer);entry.node.sprite.position.set(worldX(pose.x)+entry.x,worldY(pose.y)-pose.height+entry.y);}
     panels.render(view.tick+(now-publishedAt)*60/1000,motion.matches);

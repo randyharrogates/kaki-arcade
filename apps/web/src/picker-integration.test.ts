@@ -4,19 +4,31 @@ import { Clock, MemoryStorage, CODE, SECRET, SignalRoom, PeerHub, settle } from 
 import { createHost } from './host';
 import { createPhone } from './phone';
 import type { PhoneView } from './phone';
+import { viewChannel } from './view-channel';
+import type { HostMessage } from '@kaki/protocol';
 import type { PickerInput } from '@kaki/protocol';
 
 it('PLAT-020/021/006/009 real host and two phones pick, watch, back, start, hand over, leave and reload', async () => {
   const clock = new Clock(); const signal = new SignalRoom(clock); const hub = new PeerHub(clock);
   const storage = new MemoryStorage(); let serial = 0;
+  const remoteMenu = vi.fn((key: string, leader: boolean) => {
+    if (leader && key === 'Enter') host.leaderInput(host.room.players.find(player => player.seat === host.room.leader)?.connectionId ?? '', 'select');
+  });
   const session = { start: vi.fn(() => Promise.resolve()), updateRoom: vi.fn(), stop: vi.fn() };
+  const channels = new Map<string, ReturnType<typeof viewChannel>>();
+  const sendViews = new Map<string, (message: HostMessage) => boolean>();
   function makeHost() {
-    return createHost({ clock, storage, session, mintToken: () => `seat-${String(++serial).padStart(27, '0')}`,
+    channels.clear(); sendViews.clear();
+    return createHost({ clock, storage, session, menuInput: remoteMenu, mintToken: () => `seat-${String(++serial).padStart(27, '0')}`,
       async dial(credentials, callbacks, register) {
         const transport = await createHostTransport({ baseUrl: 'https://signal', clock, socket: signal.socket, factory: hub.factory,
           ...(credentials ? { credentials } : {}), fetch: () => Promise.resolve({ ok: true, json: () => Promise.resolve({ code: CODE, hostToken: SECRET }) }),
-          onRoom: () => undefined, onPeer: (id, peer) => { callbacks.peer(id, peer); },
-          onControl: (message, _identity, id) => { callbacks.control(id, message); },
+          onRoom: () => undefined, onPeer: (id, peer) => {
+            const channel = viewChannel(); channels.set(id, channel);
+            const sendHost = (message: HostMessage) => channel.send(message, (next, revisioned) => peer.sendHost(next, revisioned));
+            sendViews.set(id, sendHost); callbacks.peer(id, { ...peer, sendHost });
+          },
+          onControl: (message, _identity, id) => { callbacks.control(id, channels.get(id)?.receive(message) ?? null); },
           onPairingState: () => undefined,
           onState: (state, id) => { if (state === 'closed') callbacks.dropped(id); }, onLink: () => undefined, onError: () => undefined,
         });
@@ -78,10 +90,23 @@ it('PLAT-020/021/006/009 real host and two phones pick, watch, back, start, hand
   phones[1]?.leave(); await settle(clock);
   expect(views[0]?.leader).toBe(true); expect(views[0]?.picker?.leaderName).toBe('Player 1');
   await act('select'); expect(host.picker.screen).toBe('start');
+  // The phone has seen several game/setup views and survives the host reload.
+  for (const send of sendViews.values()) for (let rev = 0; rev < 5; rev++) send({ v: 1, t: 'view', rev, view: null });
+  await settle(clock);
+  expect(views[0]?.gameViewRevision).toBeGreaterThan(0);
   host.stop(); await settle(clock); host = makeHost(); await host.start(); await settle(clock);
   expect(host.picker.screen).toBe('lobby'); expect(host.room.players).toHaveLength(1);
   for (let second = 0; second < 3; second++) { clock.advance(1000); await settle(clock); }
   expect(views[0]?.picker?.screen).toBe('lobby');
+  await act('open'); expect(host.picker.screen).toBe('picker');
+  expect(views[0]?.gameViewRevision).toBeGreaterThan(0);
+  // Exercise the production Circle path, rather than picker-input (which bypasses viewChannel).
+  // The menu callback represents the TV keyboard's activation of the highlighted tile.
+  clock.advance(150);
+  phones[0]?.controllerInput({ revision: 0, control: 'console-menu-choose', phase: 'press', value: true });
+  await settle(clock);
+  expect(remoteMenu).toHaveBeenCalledWith('Enter', true);
+  expect(host.picker.screen).toBe('start');
   expect(JSON.stringify(views)).not.toContain('seatToken');
   for (const phone of phones) phone.stop(); host.stop();
 });

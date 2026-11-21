@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { expect, it, vi } from 'vitest';
 import type { VNode } from 'preact';
 import { GameController } from './phone-route';
@@ -29,4 +30,20 @@ it('PLAT-006 / D-210 renders a one-line status and personal Place and Score sepa
 it('PLAT-023 an unavailable menu panel draws nothing on its first frame, even with a wait message', () => {
   expect(PhoneMenuPanel({ label: 'Players', available: false, initialOpen: true, children: 'x' })).toBeNull();
   expect(PhoneMenuPanel({ label: 'Players', available: true, initialOpen: true, children: 'x' })).not.toBeNull();
+});
+
+it('CTRL-001 CTRL-002 keeps the landscape status in the Board 4 bar with its full accessible name', () => {
+  const status = 'Questions: 10 · ← → change';
+  const heading = nodes(PhoneMenuHeading({ status, stats: [] })).find(node => node.props.class === 'phone-menu-status');
+  expect(heading?.props).toMatchObject({ 'aria-label': status, children: status });
+  const css = readFileSync(new URL('./phone.css', import.meta.url), 'utf8');
+  const landscape = css.slice(css.indexOf('/* C-51 / Board 4:'));
+  expect(landscape).toContain('@media (orientation: landscape)');
+  expect(landscape).toContain('height: calc(var(--ka-space-34) + var(--ka-space-8) + var(--ka-space-8))');
+  expect(landscape).toContain('grid-column: 2; grid-row: 1; min-width: 0;');
+  expect(landscape).toContain('overflow: hidden; text-overflow: ellipsis; white-space: nowrap;');
+  expect(landscape).toContain('.phone-menu-actions { grid-column: 4; grid-row: 1; height: var(--ka-space-34); align-items: start; top: calc(-1 * var(--ka-space-5)); }');
+  expect(css).toContain('min-height: var(--ka-space-55);');
+  const layoutCSS = readFileSync(new URL('../../../packages/controller-kit/src/layout.css', import.meta.url), 'utf8');
+  expect(layoutCSS).not.toMatch(/transition: (?:left|top|width|height)/);
 });

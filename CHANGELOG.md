@@ -2,6 +2,33 @@
 
 Newest first. One entry per closed slice, naming the requirement IDs.
 
+## 2026-11-22 — C-51 controller fits
+- C-51: on a sideways phone the top bar stays one line, so the controls no longer get cut off when the bar shows a setting or "Paused" (CTRL-001, CTRL-002; D-394).
+
+## 2026-11-22 — C-50 final hint
+- C-50: the TV's end-of-game hint now names the phone or the keyboard by whoever is driving the TV, instead of switching to keyboard copy for good (PLAT-022, PLAT-024; D-393).
+
+## 2026-11-22 — C-49 late taps kept
+- C-49: a phone press is no longer lost when the TV updates the phone's controls at the same moment, as long as the pressed button still means the same and is enabled (NFR-REL; D-392).
+
+## 2026-11-22 — C-48 picker rapid moves
+- C-48: moving the picker highlight twice quickly no longer makes the game tiles jump; a new move starts from where each tile is drawn (PLAT-020; DESIGN motion).
+
+## 2026-11-22 — F-12 build type-check
+- F-12: main passes `pnpm typecheck` (the stricter build config) again. Recent merges had been checked only with the root config. The fixes are types only, with no behaviour change and no loosened config.
+
+## 2026-11-22 — T-24 tutorial kitchen art
+- T-24: the Wok Kaki tutorial kitchen is now baked through the Blender pipeline in level 1's kopitiam look (48 KB), instead of placeholder brown tiles with word labels. It serves at a real serving station drawn as art (TR-055, TR-041).
+
+## 2026-11-22 — T-23 order cards name what to build
+- T-23: Wok Kaki order cards now show one picture per part of the dish, as it goes on the plate, in one row: chicken rice is rice · chicken · cucumber · plate, rojak is pineapple · turnip · cucumber · mix. Repeated steps no longer merge, and card size and the kitchen view are unchanged (TR-001, TR-003, TR-041; D-391, board https://claude.ai/artifact/X5ioWNJUtKB4imsjXdGwfy).
+
+## 2026-11-22 — C-47 picker presses after a TV reload
+- C-47: after the TV page reloads, or a phone reconnects at results, the leader's Circle reaches the picker again; the phone no longer tags lobby and results presses with the finished game's view number, which the fresh TV dropped (PLAT-020, PLAT-023, NFR-REL).
+
+## 2026-11-22 — P-14 Ali Bomb TV join chip clear of the heading
+- P-14: Ali Bomb's right column now starts below the TV join chip, so the chip no longer covers "Round 1 of 5"; the faded second chip was a crossfade frame from the corner move, which no longer happens (PP-005, PLAT-002).
+
 ## 2026-11-21 — T-21 Wok Kaki TV station and step-icon art
 - The Wok Kaki TV now draws the finished station states (empty, working, done, burning, on fire) and the step icons on the order cards. On versus cards the dish name is 21 px and the steps sit in one row: 34 px icons for up to three steps, 28 px for four, container last (D-383, D-386, D-387). (TR-001, TR-030, TR-031, TR-010, TR-061, TR-058)
 

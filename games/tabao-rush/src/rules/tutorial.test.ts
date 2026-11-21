@@ -24,6 +24,7 @@ function press(state: TabaoState, id: string, bit: number, held = true) {
 it.each([1, 4, 8])('TR-055 %i cooks complete four real lessons then start a clean round', count => {
   let state = begin(count);
   expect(state.phase).toBe('tutorial'); expect(state.level).toBe(TUTORIAL_LEVEL);
+  expect(state.level.tiles[14]).toEqual({ kind: 'station', stationId: 'tutorial-serving', stationType: 'serving' });
   const ids = state.cooks.map(c => c.id);
   for (const id of ids) {
     state = { ...state, cooks: state.cooks.map(c => c.id === id ? { ...c, x: 6.5, y: 3.5, targetTile: null } : c) };
@@ -40,7 +41,11 @@ it.each([1, 4, 8])('TR-055 %i cooks complete four real lessons then start a clea
     state = press(state, id, BUTTON.FACE_BOTTOM, false);
   }
   expect(state.tutorial?.step).toBe(3);
-  for (const id of ids) state = press(aim(state, id, TUTORIAL_TARGETS[3]), id, BUTTON.FACE_BOTTOM, false);
+  for (const [index, id] of ids.entries()) {
+    state = press(aim(state, id, TUTORIAL_TARGETS[3]), id, BUTTON.FACE_BOTTOM, false);
+    expect(state.inventory.held[id]).toBeUndefined();
+    if (index < ids.length - 1) expect(state.tutorial?.done).toContain(id);
+  }
   expect(state.phase).toBe('play'); expect(state.tick).toBe(0); expect(state.tutorial).toBeUndefined();
   expect(state.inventory.held).toEqual({}); expect(state.cooks).toHaveLength(count);
   expect(tabaoRush.isOver(state)).toBe(false);

@@ -633,3 +633,18 @@ it('PLAT-025 closing Teams before a refusal expires sends no timer view', async 
   expect(peer.sendHost).not.toHaveBeenCalledWith(expect.objectContaining({ t: 'view' }));
   host.stop();
 });
+
+it('PLAT-024 reports seated phone presses before menu routing, including non-leaders', async () => {
+  const f = fixture();
+  const phonePress = vi.fn();
+  f.deps.phonePress = phonePress;
+  const host = f.make(); await host.start();
+  for (const id of ['a', 'b']) { f.callbacks.peer(id, f.peer()); f.callbacks.control(id, { v, t: 'hello', name: id }); }
+  expect(phonePress).not.toHaveBeenCalled();
+  const press = (id: string) => { f.callbacks.control(id, { v, t: 'action', rev: 0, viewRev: null, data: { control: 'console-menu', key: 'ArrowDown' } }); };
+  press('unknown'); expect(phonePress).not.toHaveBeenCalled();
+  press('a'); press('b'); expect(phonePress).toHaveBeenCalledTimes(2);
+  f.callbacks.control('a', { v, t: 'picker-input', revision: host.picker.revision, input: 'open' });
+  expect(phonePress).toHaveBeenCalledTimes(3);
+  host.stop();
+});

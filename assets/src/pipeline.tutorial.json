@@ -1,0 +1,49 @@
+{
+  "renders": [
+    {
+      "id": "level-tutorial-terrazzo",
+      "script": "levels.py",
+      "args": [
+        "--level",
+        "tutorial",
+        "--look",
+        "terrazzo"
+      ],
+      "inputs": [
+        "tabao-rush/levels/tutorial.json"
+      ],
+      "extraInputs": [
+        "tools/blender/kalib.py",
+        "tools/blender/station_geometry.py",
+        "tools/assets/pipeline.py"
+      ],
+      "outputs": [
+        "tabao-rush/levels/tutorial/terrazzo/background.png",
+        "tabao-rush/levels/tutorial/terrazzo/anchors.json",
+        "tabao-rush/levels/tutorial/terrazzo/collision.json"
+      ],
+      "timeoutSeconds": 600
+    }
+  ],
+  "sets": [
+    {
+      "id": "tabao-rush-level-tutorial",
+      "type": "level-background",
+      "levelSource": "tabao-rush/levels/tutorial.json",
+      "folder": "tabao-rush/levels/tutorial/terrazzo",
+      "look": "terrazzo",
+      "encoding": "lossy",
+      "quality": 90
+    }
+  ],
+  "rounds": {
+    "tutorial": {
+      "sets": [
+        "tabao-rush-level-tutorial"
+      ],
+      "extends": "tabao-rush",
+      "stationAnchors": "tabao-rush/levels/tutorial/terrazzo/anchors.json",
+      "collisionMap": "tabao-rush/levels/tutorial/terrazzo/collision.json"
+    }
+  }
+}

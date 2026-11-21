@@ -184,3 +184,37 @@ it('PLAT-020 uses the real 1080p single-move rectangles without tile-derived sca
   pickerFocusAnimation(tile, content, side, primary, { duration: 377 });
   expect(content.style).toMatchObject({ width: '1098px', height: '795px' });
 });
+
+it('PLAT-020 retargets at 60 ms from animated geometry even after the grid base moves', async () => {
+  const { expand, bezier, bezierAt } = await import('@kaki/ui');
+  const start = { left: 55, top: 230, width: 1098, height: 795 };
+  const destination = { left: 1187, top: 645, width: 678, height: 380 };
+  const motion = expand(start, destination, { reduced: false });
+  const interpolate = (from: typeof start, to: typeof start, time: number) => {
+    const progress = bezierAt(bezier.inOut, Math.min(1, time / motion.options.duration));
+    return Object.fromEntries(Object.keys(from).map(key => {
+      const k = key as keyof typeof start;
+      return [k, from[k] + (to[k] - from[k]) * progress];
+    })) as typeof start;
+  };
+  const drawn = interpolate(start, destination, 60);
+  const animate = vi.fn(() => ({ playState: 'running', cancel: vi.fn(), onfinish: null, oncancel: null }));
+  const tile = { animate, getBoundingClientRect: () => start } as unknown as HTMLElement;
+  pickerFocusAnimation(tile, null, start, destination, motion.options);
+  const captured = pickerRects(new Map([['tile', tile]]), 1, () => ({
+    transform: `matrix(1, 0, 0, 1, ${String(drawn.left - destination.left)}, ${String(drawn.top - destination.top)})`,
+    width: String(drawn.width), height: String(drawn.height),
+  } as CSSStyleDeclaration)).get('tile');
+  for (const key of ['left', 'top', 'width', 'height'] as const) expect(captured?.[key]).toBeCloseTo(drawn[key], 10);
+  if (!captured) throw new Error('Missing drawn box');
+  const frames = pickerFocusKeyframes(captured, start);
+  expect(frames?.[0]).toMatchObject({ width: `${String(drawn.width)}px`, height: `${String(drawn.height)}px`,
+    transform: `translate(${String(captured.left - start.left)}px, ${String(captured.top - start.top)}px)` });
+  let previous = interpolate(start, destination, 60);
+  for (let time = 0; time <= motion.options.duration; time += 1000 / 60) {
+    const next = interpolate(captured, start, time);
+    for (const key of ['left', 'top', 'width', 'height'] as const)
+      expect(Math.abs(next[key] - previous[key])).toBeLessThanOrEqual(105);
+    previous = next;
+  }
+});

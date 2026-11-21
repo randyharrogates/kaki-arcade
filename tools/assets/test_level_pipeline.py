@@ -21,7 +21,7 @@ class LevelPipelineTests(unittest.TestCase):
         source = P.ROOT/'assets/src'
         config = P.load_config(source/'pipeline.json')
         jobs = [j for j in config['renders'] if j['script'] in ('levels.py', 'arena_props.py')]
-        self.assertEqual(len(jobs), 16)
+        self.assertEqual(len(jobs), 17)
         for job in jobs:
             self.assertEqual(len(job['inputs']), 1)
             before = P.render_job(job, source)[3]

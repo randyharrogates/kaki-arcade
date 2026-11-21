@@ -4,11 +4,18 @@ import { PLAYER_COLOURS, ON_COLOUR } from '../../../packages/ui/src/colour';
 import { teamTheme } from './versus-model';
 import { RECIPES } from '../src/rules/recipes';
 import type { View } from './model';
-function recipeIcons(recipe:typeof RECIPES[number]):string[]{
-  const processes=[...recipe.ingredients.flatMap(part=>part.steps),...recipe.assembly];
-  const steps=processes.length>3?[...new Set(processes)]:processes;
-  if(steps.length+1>4)throw new Error(`Too many recipe icons: ${recipe.id}`);
-  return [...steps,recipe.container].map(step=>`step-${step}`);
+/** D-391: finished parts, then assembly, then the container while space remains. */
+export function recipeIcons(recipe:typeof RECIPES[number]):string[]{
+  const icons=recipe.ingredients.map(part=>{
+    const last=part.steps.at(-1);
+    const state=last==='spread'?'spread':last==='chop'?'chopped':last?'cooked':'raw';
+    return `portion-${part.ingredient==='drink'?'kopi':part.ingredient}-${state}`;
+  });
+  icons.push(...recipe.assembly.map(step=>`step-${step}`));
+  // A drink portion already depicts its cup.
+  if(recipe.container!=='cup'&&icons.length<4)icons.push(`step-${recipe.container}`);
+  if(icons.length>4)throw new Error(`Too many recipe icons: ${recipe.id}`);
+  return icons;
 }
 export const RECIPE_LABELS = new Map(RECIPES.map(recipe => [recipe.id, {
   name: recipe.name,
