@@ -84,3 +84,17 @@ No git, commits, installs, network, DOM or browser tests were run. Implementatio
 ### Round 3 Requests
 
 Integrator: run `game-setup-host.dom.test.ts` and `game-setup.dom.test.ts`, then inspect Ali Bomb and Rabakz at 1920 × 1080, 1280 × 720 and 3840 × 2160, plus Wok Kaki’s original expanded layout. Confirm first-row focus for all viewers and navigate through Start and Back. Retain the round 2 phone controller checks at 390 × 844 and 844 × 390.
+
+## Round 4 — expanded tile containment (PLAT-006, PLAT-025; D-355, D-359)
+
+- Restored the full-width eight-seat roster beneath both columns. The identity picture uses the remaining first-row height with its 1.618 aspect and identity-width bound; metadata occupies the second row. Settings retain the 1 : 1.618 width split and span those two identity rows. The refusal region now flows directly below Back inside the settings column. Existing name titles and two-line seat labels remain.
+- Restored the no-settings picture track to 656 stage pixels with a 21 px gap before copy, removing the unused width between picture and copy.
+- Focus coordinates are stored in parent-relative stage units. Moves skip animation after a parent size/container change, and rings in collapsed game tiles are hidden. Parent resize observation recalculates coordinates, and tile content uses overflow clipping to keep animated rings out of its scroll area. Added pure coordinate/transition coverage across viewport scales, resized parents and different containers.
+
+### Round 4 checks and Close-out
+
+Targeted tests: game-setup 17, tv-selection 4, tv-selection-focus 2, host 46 (69 passed). TypeScript build, changed-file ESLint and design lint (714 files) passed. The single requested web run passed: **77 files, 770 tests** with DOM and layout-fixtures excluded. Evidence: `uat/evidence/C-37-tv-selection/round-4/checks.txt`. No git, commits, installs, network, DOM or browser tests were run.
+
+### Round 4 Requests
+
+Integrator: run and inspect the deferred game-setup and game-setup-host DOM cases, including viewport resize and Wok Kaki. Existing assertions need reconciliation with the requested structure: game-setup.dom.test.ts requires tiles above the notice, but a roster below both columns is below the notice flowing under Back. game-setup-host.dom.test.ts still requires roster containment in the identity column and a picture minimum width of 656, contrary to the full-width roster and remaining-height picture requested for round 4. These assertions were left unchanged for integrator review; rendered geometry is unverified here. Keep the phone controller, Rounds outline, Start/Back and “starts with ○” checks from earlier rounds.

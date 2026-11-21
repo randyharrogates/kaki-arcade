@@ -74,7 +74,7 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible, .pause-lev
 .picker-stage { position: relative; display: grid; grid-template-columns: minmax(0, 1.618fr) minmax(0, 1fr); grid-template-rows: repeat(2, minmax(0, 1fr)); gap: var(--ka-space-34); min-height: 0; }
 .game-tile { min-width: 0; min-height: 0; position: relative; transform-origin: 0 0; overflow: hidden; border-radius: var(--ka-radius-corner); }
 .game-surface { position: absolute; inset: 0; transform-origin: 0 0; }
-.game-tile-content { position: relative; height: 100%; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
+.game-tile-content { position: relative; height: 100%; min-height: 0; display: flex; flex-direction: column; overflow: clip; }
 .game-tile[data-focused="true"] { z-index: 1; }
 .game-tile[data-focused="true"] { box-shadow: 0 var(--ka-space-8) 0 var(--ka-panel-secondary); }
 /* The focus ring is a layer above the tile's positioned content, inside the tile, so a
@@ -88,7 +88,7 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible, .pause-lev
 .game-unavailable { color: var(--ka-panel-secondary); display: flex; align-items: center; gap: var(--ka-space-8); }
 .game-tile[data-hidden="true"] { visibility: hidden; }
 .game-tile[data-expanded="true"] { position: absolute; inset: 0; z-index: 2; }
-.game-tile[data-expanded="true"] > .game-tile-content:not([data-snapshot]), .game-tile-content[data-snapshot="true"] { display: grid; grid-template-columns: var(--ka-golden-columns); grid-template-rows: minmax(0, 1fr) auto; gap: var(--ka-space-21); padding: var(--ka-space-34); }
+.game-tile[data-expanded="true"] > .game-tile-content:not([data-snapshot]), .game-tile-content[data-snapshot="true"] { display: grid; grid-template-columns: minmax(0, 656px) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; gap: var(--ka-space-21); padding: var(--ka-space-34); }
 .game-tile[data-expanded="true"] > .game-tile-content:not([data-snapshot]) .game-picture-slot, .game-tile-content[data-snapshot="true"] .game-picture-slot { margin: 0; min-height: 0; }
 .game-tile[data-expanded="true"] > .game-tile-content:not([data-snapshot]) .game-copy, .game-tile-content[data-snapshot="true"] .game-copy { align-self: stretch; display: grid; align-content: start; padding: 0; }
 .game-metadata { min-width: 0; display: grid; gap: var(--ka-space-8); }
@@ -214,21 +214,21 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible, .pause-lev
    Explicit placement also applies to frozen expansion snapshots. */
 :is(.game-tile[data-expanded="true"] > .game-tile-content:not([data-snapshot]):has(.game-copy > .game-setup-slot), .game-tile-content[data-snapshot="true"]:has(.game-copy > .game-setup-slot)) {
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.618fr);
-  grid-template-rows: max-content max-content max-content;
+  grid-template-rows: minmax(0, 1fr) max-content max-content;
   align-content: start;
   padding-block: var(--ka-space-13);
   gap: var(--ka-space-13);
 }
 :is(.game-tile[data-expanded="true"] > .game-tile-content:not([data-snapshot]):has(.game-copy > .game-setup-slot), .game-tile-content[data-snapshot="true"]:has(.game-copy > .game-setup-slot)) .game-copy { display: contents; }
 :is(.game-tile[data-expanded="true"] > .game-tile-content:not([data-snapshot]):has(.game-copy > .game-setup-slot), .game-tile-content[data-snapshot="true"]:has(.game-copy > .game-setup-slot)) .game-picture-slot {
-  grid-column: 1; grid-row: 1; width: 100%; max-width: 100%; align-self: start; justify-self: start;
+  grid-column: 1; grid-row: 1; width: auto; height: 100%; max-width: 100%; max-height: 100%; aspect-ratio: 1.618 / 1; align-self: start; justify-self: start;
 }
 :is(.game-tile[data-expanded="true"] > .game-tile-content:not([data-snapshot]):has(.game-copy > .game-setup-slot), .game-tile-content[data-snapshot="true"]:has(.game-copy > .game-setup-slot)) .game-metadata { grid-column: 1; grid-row: 2; gap: var(--ka-space-5); }
 :is(.game-tile[data-expanded="true"] > .game-tile-content:not([data-snapshot]):has(.game-copy > .game-setup-slot), .game-tile-content[data-snapshot="true"]:has(.game-copy > .game-setup-slot)) .game-metadata h2 { font-size: var(--ka-type-55); }
 :is(.game-tile[data-expanded="true"] > .game-tile-content:not([data-snapshot]):has(.game-copy > .game-setup-slot), .game-tile-content[data-snapshot="true"]:has(.game-copy > .game-setup-slot)) .game-metadata p { font-size: var(--ka-type-21); }
-:is(.game-tile[data-expanded="true"] > .game-tile-content:not([data-snapshot]):has(.game-copy > .game-setup-slot), .game-tile-content[data-snapshot="true"]:has(.game-copy > .game-setup-slot)) .game-copy > .game-setup-slot { grid-column: 2; grid-row: 1 / span 3; min-width: 0; }
-:is(.game-tile[data-expanded="true"] > .game-tile-content:not([data-snapshot]):has(.game-copy > .game-setup-slot), .game-tile-content[data-snapshot="true"]:has(.game-copy > .game-setup-slot)) .game-detail { grid-column: 1; grid-row: 3; min-width: 0; }
-.game-tile[data-expanded="true"]:has(.game-copy > .game-setup-slot) .picker-players, .game-tile-content[data-snapshot="true"]:has(.game-copy > .game-setup-slot) .picker-players { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--ka-space-8); }
+:is(.game-tile[data-expanded="true"] > .game-tile-content:not([data-snapshot]):has(.game-copy > .game-setup-slot), .game-tile-content[data-snapshot="true"]:has(.game-copy > .game-setup-slot)) .game-copy > .game-setup-slot { grid-column: 2; grid-row: 1 / span 2; min-width: 0; }
+:is(.game-tile[data-expanded="true"] > .game-tile-content:not([data-snapshot]):has(.game-copy > .game-setup-slot), .game-tile-content[data-snapshot="true"]:has(.game-copy > .game-setup-slot)) .game-detail { grid-column: 1 / -1; grid-row: 3; min-width: 0; }
+.game-tile[data-expanded="true"]:has(.game-copy > .game-setup-slot) .picker-players, .game-tile-content[data-snapshot="true"]:has(.game-copy > .game-setup-slot) .picker-players { grid-template-columns: repeat(8, minmax(0, 1fr)); gap: var(--ka-space-8); }
 .game-tile[data-expanded="true"]:has(.game-copy > .game-setup-slot) .picker-players li, .game-tile-content[data-snapshot="true"]:has(.game-copy > .game-setup-slot) .picker-players li { font-size: var(--ka-type-21); padding: var(--ka-space-8); gap: var(--ka-space-5); }
 .game-tile[data-expanded="true"]:has(.game-copy > .game-setup-slot) .picker-players .seat-number, .game-tile-content[data-snapshot="true"]:has(.game-copy > .game-setup-slot) .picker-players .seat-number { width: var(--ka-space-34); height: var(--ka-space-34); font-size: var(--ka-type-21); }
 .game-tile-content .game-start-content { gap: var(--ka-space-8); }

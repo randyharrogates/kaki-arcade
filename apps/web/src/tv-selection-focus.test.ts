@@ -1,7 +1,7 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import { duration } from '@kaki/ui';
 import type * as UI from '@kaki/ui';
-import { TVSelectionFocus } from './TVSelectionFocus';
+import { focusMove, focusPosition, TVSelectionFocus } from './TVSelectionFocus';
 const hooks = vi.hoisted(() => ({ index:0, refs:[] as {current:unknown}[], effect:undefined as undefined | (()=>(()=>void)|undefined), reduced:false }));
 vi.mock('preact/hooks',()=>({
   useRef:(initial:unknown)=>{const index=hooks.index++; return hooks.refs[index] ??= {current:initial};},
@@ -13,7 +13,7 @@ it('PLAT-020 focus follows scaled TV coordinates, eases taps and tracks held inp
   let left=100;
   const animate=vi.fn(()=>({cancel:vi.fn()}));
   const target={getBoundingClientRect:()=>({left,top:100,width:150,height:40})};
-  const parent={offsetWidth:1000,getBoundingClientRect:()=>({left:50,top:50,width:500}),querySelector:()=>target};
+  const parent={offsetWidth:1000,offsetHeight:600,closest:()=>null,getBoundingClientRect:()=>({left:50,top:50,width:500,height:300}),querySelector:()=>target};
   const ring={parentElement:parent,style:{},hidden:true,animate};
   vi.stubGlobal('ResizeObserver',class {observe(){/* Input-driven observation only. */} disconnect(){/* Cleanup. */}});
   vi.stubGlobal('window',{addEventListener:vi.fn(),removeEventListener:vi.fn()});
@@ -32,4 +32,20 @@ it('PLAT-020 focus follows scaled TV coordinates, eases taps and tracks held inp
   animate.mockClear();left=200;draw(3,true);expect(animate).not.toHaveBeenCalled();
   hooks.reduced=true;left=250;draw(4);expect(animate).not.toHaveBeenCalled();
   expect(ring.style).toMatchObject({left:px(400)});cleanup?.();
+});
+
+it('PLAT-025 stores stage coordinates across viewport scales and skips resized or different containers', () => {
+  const container = {} as Element;
+  const target = {left:150,top:100,width:100,height:40};
+  const box = {left:50,top:50,width:500,height:300};
+  const first = focusPosition(target, box, 1000, 600, container);
+  expect(first).toMatchObject({left:200,top:100,width:200,height:80});
+  const scaled = focusPosition({left:300,top:200,width:200,height:80}, {left:100,top:100,width:1000,height:600}, 1000, 600, container);
+  if (!scaled) throw new Error('Missing position');
+  expect(focusMove(first, scaled)).toEqual({x:0,y:0});
+  expect(focusMove(first, {...scaled,left:250})).toEqual({x:-50,y:0});
+  expect(focusMove(first, {...scaled,parentWidth:900})).toBeNull();
+  expect(focusMove(first, {...scaled,parentHeight:500})).toBeNull();
+  expect(focusMove(first, {...scaled,container:{} as Element})).toBeNull();
+  expect(focusPosition(target, {...box,width:0}, 1000, 600, container)).toBeNull();
 });
