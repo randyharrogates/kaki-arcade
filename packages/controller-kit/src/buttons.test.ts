@@ -103,3 +103,36 @@ describe('Controls event binding (CTRL-005, CTRL-006)', () => {
     expect(1 >= box.left && 1 < box.left + box.width).toBe(true);
   });
 });
+
+describe('C-54 pointerdown recovery (CTRL-001, CTRL-002)', () => {
+  function setup() {
+    const node = new Target(), events: string[] = [];
+    const dispose = bindControlEvents(node, new Target(), new Target(), {
+      hit: event => event.clientX === 0 ? 'answer:2' : 'answer:3',
+      onPress: id => events.push(`+${id}`), onRelease: id => events.push(`-${id}`),
+    });
+    const send = (type: string, id: number, x = 0, pointerType = 'touch', isPrimary = true) => {
+      const event = new Event(type, { cancelable: true });
+      Object.assign(event, { button: 0, buttons: type === 'pointerup' ? 0 : 1, pointerId: id, clientX: x, pointerType, isPrimary });
+      node.dispatchEvent(event);
+    };
+    return { events, send, dispose };
+  }
+  it.each([0, 1])('restarts a pointer whose release was lost, next control %s', x => {
+    const { events, send, dispose } = setup();
+    send('pointerdown', 1); send('pointerdown', 1, x);
+    expect(events).toEqual(['+answer:2', '-answer:2', x === 0 ? '+answer:2' : '+answer:3']);
+    dispose();
+  });
+  it('preserves two real fingers until the last lifts', () => {
+    const { events, send, dispose } = setup();
+    send('pointerdown', 1); send('pointerdown', 2, 0, 'touch', false);
+    send('pointerup', 1); expect(events).toEqual(['+answer:2']);
+    send('pointerup', 2); expect(events).toEqual(['+answer:2', '-answer:2']); dispose();
+  });
+  it.each(['touch', 'mouse', 'pen'])('drops stale other ownership for a fresh primary %s pointer', pointerType => {
+    const { events, send, dispose } = setup();
+    send('pointerdown', 1, 0, pointerType); send('pointerdown', 2, 0, pointerType);
+    expect(events).toEqual(['+answer:2', '-answer:2', '+answer:2']); dispose();
+  });
+});
