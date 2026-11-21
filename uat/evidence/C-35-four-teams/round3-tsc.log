@@ -1,0 +1,7 @@
+packages/platform/src/teams.test.ts(85,31): error TS2345: Argument of type '{ team: 0 | 1 | 2 | 3 | undefined; id: string; seat: number; name: string; colour: ColourToken; }[]' is not assignable to parameter of type 'readonly PlayerInfo[]'.
+  Type '{ team: 0 | 1 | 2 | 3 | undefined; id: PlayerId; seat: number; name: string; colour: ColourToken; }' is not assignable to type 'PlayerInfo' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+    Types of property 'team' are incompatible.
+      Type '0 | 1 | 2 | 3 | undefined' is not assignable to type 'TeamId'.
+        Type 'undefined' is not assignable to type 'TeamId'.
+
+Exit status: 2

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { allContrastPairs, blend, CONTRAST_MINIMUM, contrastRatio, luminance, measure } from './contrast';
-import { PLAYER_COLOURS, SEAT_NUMERAL } from './colour';
+import { PLAYER_COLOURS, SEAT_NUMERAL, TEAM_NAMES, TEAM_THEMES } from './colour';
 import { TARGET_RING, PEEK_POKER_CARDS, THEMES } from './themes';
 
 /**
@@ -92,4 +92,13 @@ it('keeps the tutorial ring visible on counters and floor (TR-055)', () => {
   expect(contrastRatio(TARGET_RING.core, THEMES.console.chip.fill)).toBeGreaterThanOrEqual(3);
   expect(contrastRatio(TARGET_RING.edge, THEMES.console.panel.to)).toBeGreaterThanOrEqual(3);
   expect(contrastRatio(TARGET_RING.core, TARGET_RING.edge)).toBeGreaterThanOrEqual(3);
+});
+
+it('PLAT-025 phone multi-team marks use each theme ink on its exact fill', () => {
+  for (const team of TEAM_NAMES) {
+    const theme = TEAM_THEMES[team];
+    const pair = allContrastPairs().find(p => p.text === theme.ink && p.background === theme.colour);
+    expect(pair).toMatchObject({text: theme.ink, background: theme.colour, use: 'large'});
+    expect(contrastRatio(theme.ink, theme.colour)).toBeGreaterThanOrEqual(3);
+  }
 });

@@ -186,7 +186,7 @@ it.each([3, 4] as const)('PLAT-025 lists %i named teams, details and arbitrary s
   const tree = Results(props);
   expect(nodes(tree).filter(node => node.type === 'li')).toHaveLength(count);
   const headline = nodes(tree).find(node => node.type === 'h1')?.props.children;
-  expect(headline).toBe(`${['Green team', 'Gold team', 'Blue team', 'Red team'].slice(4 - count).join(' and ')} share first`);
+  expect(headline).toBe(`${String(count)} teams share first`);
   expect(nodes(tree).filter(node => node.type === 'small').map(node => node.props.children)).toEqual(Array.from({ length: count }, () => '240 points · 2 stars'));
   const winner = Results({ ...props, session: { ...props.session, results: { ...props.session.results, teams: teams.map((team, i) => ({ ...team, score: 240 - i, place: i + 1 })) } } });
   expect(nodes(winner).find(node => node.type === 'h1')?.props.children).toBe(`${count === 4 ? 'Green' : 'Gold'} team wins!`);
@@ -199,6 +199,21 @@ it.each([3, 4])('PLAT-025 sorts %i teams by place with a partial tie for first',
     ...(count === 4 ? [{ team: 3 as const, place: 4, score: 0 }] : []),
   ];
   const tree = Results({ room: createRoom(), keyboard: false, back: vi.fn(), again: vi.fn(), session: { gameId: 'fixture', view: null, results: { mode: 'teams', teams, players: [] } } });
-  expect(nodes(tree).find(node => node.type === 'h1')?.props.children).toBe('Gold team and Blue team share first');
-  expect(nodes(tree).filter(node => node.props.class === 'ranking-name').map(node => node.props.children)).toEqual(['Gold team', 'Blue team', 'Red team', ...(count === 4 ? ['Green team'] : [])]);
+  expect(nodes(tree).find(node => node.type === 'h1')?.props.children).toBe('Blue team and Gold team share first');
+  expect(nodes(tree).filter(node => node.props.class === 'ranking-name').map(node => node.props.children)).toEqual(['Blue team', 'Gold team', 'Red team', ...(count === 4 ? ['Green team'] : [])]);
+});
+
+it.each([2, 3, 4])('PLAT-025 result badges retain the ruled marks and ink for %i teams', count => {
+  const teams = Array.from({length: count}, (_,team) => ({team: team as 0 | 1 | 2 | 3, score: 1, place: 1}));
+  const tree = Results({room: createRoom(), keyboard: false, back: vi.fn(), again: vi.fn(), session: {gameId: 'fixture', view: null, results: {mode: 'teams', teams, players: []}}});
+  const badges = nodes(tree).filter(node => node.props.class === 'seat-number');
+  expect(badges.map(node => node.props.children)).toEqual([0,1].flatMap(() => count === 2 ? ['R','B'] : ['Re','Bl','Go','Gr'].slice(0,count)));
+  if (count === 2) for (const node of badges) expect((node.props as {style?: {color: string}}).style?.color).toBe('var(--ka-seat-numeral)');
+});
+
+it.each([2, 3, 4])('PLAT-025 marks the ranking compact when any of %i teams has a detail', count => {
+  const teams = Array.from({ length: count }, (_, team) => ({ team: team as 0 | 1 | 2 | 3, score: 1, place: team + 1, ...(team === 1 ? { extras: { detail: 'x'.repeat(89) } } : {}) }));
+  const props = { room: createRoom(), keyboard: false, back: vi.fn(), again: vi.fn(), session: { gameId: 'fixture', view: null, results: { mode: 'teams' as const, teams, players: [] } } };
+  expect(nodes(Results(props)).find(node => node.type === 'ol')?.props).toMatchObject({ 'data-detail': true });
+  expect(nodes(Results({ ...props, session: { ...props.session, results: { ...props.session.results, teams: teams.map(({ team, score, place }) => ({ team, score, place })) } } })).find(node => node.type === 'ol')?.props).toMatchObject({ 'data-detail': false });
 });

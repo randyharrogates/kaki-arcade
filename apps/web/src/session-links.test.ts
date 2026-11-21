@@ -132,3 +132,15 @@ it('CTRL-009 local controls use the phone layout, view and scalar validation', (
   ]);
   links.stop(); send?.(action); expect(receive).toHaveBeenCalledTimes(2);
 });
+it.each(['gold', 'green'] as const)('PLAT-025 pause and resume preserve %s identity', team => {
+  const links = sessionLinks();
+  const room = applyPhoneEvent(createRoom(), { deviceId: 'd', connectionId: 'a' }, { type: 'join', name: 'Fern', seatToken: '1'.repeat(32) }, 0).state;
+  const sendHost = vi.fn<SessionPeer['sendHost']>(() => true);
+  links.peer('a', { sendHost, bindInput() { /* no gameplay input needed */ } });
+  links.setup({ ...room, players: room.players.map(p => ({ ...p, team })) }, createInputBuffer<string>({ seqModulus: 65536, staleAfterSteps: 15, axisCount: 4 }));
+  for (const paused of [true, false]) {
+    links.transport.status('a', paused, 0);
+    expect(sendHost).toHaveBeenLastCalledWith(expect.objectContaining({ phase: paused ? 'paused' : 'playing', team: { id: team === 'gold' ? 2 : 3, name: team === 'gold' ? 'Gold' : 'Green' } }));
+  }
+  links.stop();
+});

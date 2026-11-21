@@ -227,7 +227,7 @@ export interface PlayerResult {
   /** Anything else the results screen of this game shows for the player. */
   readonly extras?: JsonValue;
 }
-/** extras.detail is an optional game-supplied, plain-text results detail line. */
+/** extras.detail is an optional game-supplied, plain-text results detail line (at most 89 characters). */
 export type TeamResultExtras = {
   /** Plain text supplied by the game, for example "240 points · 2 stars". */
   readonly detail?: string;

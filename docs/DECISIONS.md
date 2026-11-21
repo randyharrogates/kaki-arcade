@@ -2163,3 +2163,7 @@ Cost per the board: 0 B new portrait transfer on the TV, since the portraits alr
 3. **Versus kitchen top.** The 8 px gap from the kitchen trim to the order cards holds, and the gap above the kitchen, under the score chips, gives way from 21 px to 13 px. Both cannot hold on the 1080 px screen: they are 0.52 px short. Options not taken:
    - a 13 px trim gap, which crowds the cards that players read;
    - a smaller camera, which shrinks every cook.
+
+**D-361 · 2026-11-21 · Randy; split by Claude, integrator** (PLAT-020, PLAT-025, TR-053, TR-061; confirms D-359) — Randy: "Go as recommended for C37." The choices in D-359 are confirmed: cook picker A, team setup B and settings C. C-37 is built in two parts so it can start now:
+- **C-37a** is the Wok Kaki cook picker on the TV. It is game-only and is under way.
+- **C-37b** is team setup by controller, game settings on the TV (including Rabakz's "Time per question") and the Rabakz scoreboard Continue by Circle. It starts once C-34, C-35 and R-22 have merged, because it builds on their screens.

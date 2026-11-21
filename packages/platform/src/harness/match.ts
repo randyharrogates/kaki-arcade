@@ -91,9 +91,9 @@ export function createMatch<State, Settings extends object, View>(game: GameModu
     if (new Set(roster.map((p) => p.id)).size !== roster.length || new Set(roster.map((p) => p.seat)).size !== roster.length) throw new Error('duplicate player id or seat');
     for (const p of roster) {
       if (!Number.isInteger(p.seat) || p.seat < 1 || p.seat > 8) throw new Error('seat must be from 1 to 8');
-      if (teams ? p.team === undefined || p.team < 0 || p.team >= (game.meta.maxTeams ?? 2) : p.team !== undefined) throw new Error('player teams do not fit context');
+      if (teams ? p.team === undefined || !Number.isInteger(p.team) || p.team < 0 || p.team >= (game.meta.maxTeams ?? 2) : p.team !== undefined) throw new Error('player teams do not fit context');
     }
-    if (initial && teams && !validTeams(roster, Math.max(2, ...roster.map(p => (p.team ?? 0) + 1)), game.meta)) throw new Error('both teams need a player');
+    if (initial && teams && !validTeams(roster, Math.max(2, ...roster.map(p => (p.team ?? 0) + 1)), game.meta)) throw new Error('every team needs a player and must fit its capacity');
   }
   validateRoster(players, true);
   const teamIds = [...new Set(players.map(p => p.team))];
