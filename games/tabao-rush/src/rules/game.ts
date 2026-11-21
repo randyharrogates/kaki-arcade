@@ -60,7 +60,7 @@ function spawn(state: TabaoState, player: PlayerInfo): Cook {
 
 function initialiseRound(seed: number, players: readonly PlayerInfo[], options: RoundOptions, context: SetupContext): TabaoState {
   const versus = context.teams;
-  if (versus && (players.some(p => p.team === undefined) || !players.some(p => p.team === 0) || !players.some(p => p.team === 1) || [0, 1].some(team => players.filter(p => p.team === team).length > 4))) throw new Error('Versus needs one to four people on each team');
+  if (versus && (players.some(p => p.team === undefined) || !players.some(p => p.team === 0) || !players.some(p => p.team === 1))) throw new Error('Versus needs at least one person on each team');
   const rng = createRng(seed), level = roundLevel({ ...options, versus });
   let state: TabaoState = {
     phase: 'pick', pickRevision: 0,
@@ -76,7 +76,7 @@ function initialiseRound(seed: number, players: readonly PlayerInfo[], options: 
     endTick: ROUND_STEPS,
   };
   for (const player of players) state = tabaoRush.join(state, player);
-  return { ...state, picks: state.players.map(p => ({ player: p.id, head: p.seat - 1, ready: false })) };
+  return { ...state, picks: state.players.filter(p => !p.spectating).map(p => ({ player: p.id, head: p.seat - 1, ready: false })) };
 }
 
 export const tabaoRush: GameModule<TabaoState> = {
@@ -93,7 +93,7 @@ export const tabaoRush: GameModule<TabaoState> = {
     if (state.tick >= end) return state.orderEvents?.length || state.serviceEvents?.length
       ? { ...state, orderEvents: [], serviceEvents: [] } : state;
     if (end !== state.endTick) state = { ...state, endTick: end };
-    state = advanceVersus(prepareStations(ensureOrders(advanceTrolley(state))));
+    state = advanceVersus(prepareStations(ensureOrders(advanceTrolley(state.saboEvents?.length ? { ...state, saboEvents: [] } : state))));
     const driven = botInputs(prepareStations(ensureOrders(state)), inputs);
     state = driven.state; inputs = driven.inputs;
     const ready = ensureOrders({ ...state, serviceEvents: [], orderEvents: [] });
@@ -106,7 +106,10 @@ export const tabaoRush: GameModule<TabaoState> = {
     return next.tick < next.endTick ? arriveOrders(next) : next;
   },
   join(state, player) {
-    if (state.versus && (player.team === undefined || state.players.filter(p => p.team === player.team).length >= 4)) return state;
+    if (state.versus && (player.team === undefined || state.cooks.filter(c => c.kitchen === state.level.kitchenIds?.[player.team ?? 0]).length >= 4)) {
+      if (state.players.some(p => p.id === player.id)) return state;
+      return { ...state, players: [...state.players, { ...participant(player, state.tick), spectating: true }].sort((a, b) => a.seat - b.seat) };
+    }
     const hadBots = state.players.some(p => p.bot);
     // Free a simulation seat in every phase before admitting a phone.
     if (!state.players.some(p => p.id === player.id)) {
@@ -142,7 +145,7 @@ export const tabaoRush: GameModule<TabaoState> = {
     const inTransit = new Set(prepared.returns?.map((r) => r.item.id));
     return {
       phase: state.phase ?? 'play',
-      ...(state.versus ? { versus: true, pantry: state.pantry ?? null, gold: state.gold ?? null, sabo: state.sabo ?? [], standings: versusResults(prepared).teams } : {}),
+      ...(state.versus ? { versus: true, pantry: state.pantry ?? null, gold: state.gold ?? null, sabo: state.sabo ?? [], saboEvents: state.saboEvents ?? [], standings: versusResults(prepared).teams } : {}),
       ...(state.roundLevelId === undefined ? {} : { roundLevelId: state.roundLevelId }),
       ...(state.phase === 'tutorial' ? { tutorial: state.tutorial } : {}),
       picks: state.picks ?? [],
@@ -169,7 +172,7 @@ export const tabaoRush: GameModule<TabaoState> = {
   },
   privateView() { return null; },
   controllerLayout(state, id) {
-    if (state.phase === 'pick' && state.players.some(p => p.id === id)) return pickLayout(state, id);
+    if (state.phase === 'pick' && state.players.some(p => p.id === id && !p.spectating)) return pickLayout(state, id);
     if (state.phase === 'tutorial' && state.tutorial && state.cooks.some(c => c.id === id)) {
       const step = state.tutorial.step;
       return { revision: state.pickRevision ?? 0, controls: [

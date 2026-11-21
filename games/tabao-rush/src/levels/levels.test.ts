@@ -178,3 +178,7 @@ it('TR-051 loader refuses zero, too many or duplicate cooks', () => {
     expect(result.problems.join()).toContain('1 to 8 cooks');
   }
 });
+
+it.each(['shared-pantry', 'trade-across', 'gold-order', 'sabo'])('TR-058 %s rejects invalid references', kind => {
+  expect(validateLevel({ ...FULL_KITCHEN, twists: [{ kind, ingredient: 'chicken', tiles: [-1] }] }).join()).toContain('needs valid station, kitchen or tile references');
+});

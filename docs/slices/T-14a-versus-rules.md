@@ -21,14 +21,14 @@ Arena 1 Hawker face-off       Arena 2 Pasar trade          Arena 3 Zi char sabo
 #c#cCCC#CCCc#c#               #cccCCC#CCCccc#               #c#cCCC#CCCc#c#
 P......I......P               P......T......P               P......I......P
 P......Q......P               P......T......P               P......Q......P
-#......G......#               #......T......#               b......:......b
-#......:......#               #......T......#               #.....S#S.....#
+#......G......#               #......T......#               b......#......b
+#......#......#               #......T......#               #.....S#S.....#
 #Kphrsb#bsrhpK#               #Kphrsb#bsrhpK#               #Kphrs###srhpK#
 ```
 
 Key: `#` wall, `.` floor, `c` ingredient crate, `C` chopping board, `K` rice cooker,
 `p` plating counter, `h` ordinary serving hatch, `r` return counter, `s` sink,
-`b` bin, `P` plate rack, `:` ordinary centre counter, `I` scarce chicken pantry,
+`b` bin, `P` plate rack, `I` scarce chicken pantry,
 `Q` shared plates, `G` gold hatch, `T` throw-only counter, `S` sabo hatch.
 Spawns: team 0 tiles 32, 33, 47, 48; team 1 tiles 42, 41, 57, 56.
 All arenas use chicken rice, already on their venue's co-op menu. Per kitchen:
@@ -38,7 +38,7 @@ counter, sink, bin and two racks (eight clean plates). No arena fires or trolley
 ## Interaction rules and numbers
 
 - Shared pantry (arenas 1 and 3): tile 22 supplies raw chicken, tile 37 clean plates.
-  Each starts with two; every 720 steps / 12 seconds adds one of each, capped at two.
+  Each starts with four (cap four). Chicken adds one every 240 steps / 4 seconds; plates add one every 360 steps / 6 seconds.
   Cross takes one into an empty hand. Sequential seat-order input resolution settles
   simultaneous requests. There is no chicken crate in either kitchen. Both centre
   pieces have adjacent reachable floor on both sides. Pantry plates supplement the
@@ -57,21 +57,24 @@ counter, sink, bin and two racks (eight clean plates). No arena fires or trolley
   returns to the winner's return counter after the normal five seconds.
 - Sabo (arena 3): team 0 hatch tile 66, team 1 hatch tile 68, reflected on either
   side of the centre line. Cross with a dirty plate sends it to the other sink on
-  a 23-step / 377 ms arc. Clean plates and ingredients do nothing. One flight per
-  destination; a busy sink refuses launch. If the sink becomes occupied in flight,
-  arrival waits without replacing its contents. No launch that cannot land before
+  a 23-step / 377 ms arc. Clean plates and ingredients do nothing. The sink
+  destination is preferred. A busy sink sends the arc to the nearest free adjacent
+  counter, else adjacent floor, inside that kitchen. Launch and landing events include
+  the destination tile; a sink filled during flight also falls back beside it. No launch that cannot land before
   the round ends. The receiving cook washes the plate normally. The item remains
   in the published sabo list and the complete item inventory throughout its trip.
 
-Scores are raw kitchen points divided by its current number of seated cooks (minimum
-one for a departed team's finite result). Both team rows always appear, sorted by
+Scores are raw kitchen points divided by time-averaged cooks (`cookSteps / elapsedSteps`),
+with current count used before the first step and a minimum divisor of one. Places use
+exact values; published scores round half up to whole points. Both team rows always appear, sorted by
 place; equal normalised scores share first place. Each team has extras `rawPoints`,
 `stars` and `cooks`. Player rows carry their team's normalised score and place.
 Existing per-kitchen star calculation is unchanged.
 
 ## Integration anchors and follow-ups
 
-T-14b: `meta.teams` is optional. `context.teams` selects versus; existing platform
+T-14b: `meta.teams` is `none` until the integrator enables versus alongside T-14b,
+A-15 and the platform per-team maximum. `context.teams` selects versus; existing platform
 team handoff supplies `PlayerInfo.team` 0 or 1. Default versus arena is `arena-1`;
 `createRound({ versus: true, levelId: 'arena-2' })` (or arena-3) selects another when
 initialised with teams enabled. Co-op uses the existing catalogue/default. Public
@@ -80,13 +83,15 @@ view adds `versus`, `pantry`, `gold`, `sabo`, `standings`; missing pantry/gold i
 shape. Read `standings[].score` for normalised scores, and `players[].team` for team
 apron/cap colour alongside the existing head and seat marker. Gold service uses
 order event id -1 and its shared hatch tile, with normal service sound events.
-Draw sabo arcs from `start` to `end` over `startStep`..`due`; if blocked at arrival,
-the plate stays at the endpoint until the sink clears. No new TV screen is provided.
+Draw sabo arcs from `start` to `end` over `startStep`..`due`; consume `saboEvents`
+for launch and landing, including fallback tile. No new TV screen is provided.
 
 T-14c: versus deliberately offers no bot team-size control and ignores its actions.
 Keep team IDs and kitchen spawn ownership when adding bots. Normalisation already
 counts simulation cooks. Team joins during play keep the existing spectator policy;
-no `joinTeam` hook is offered yet. Empty/oversized initial teams fail locally.
+no `joinTeam` hook is offered yet. Empty initial teams fail locally (the platform already prevents them). Oversized
+teams seat the first four in input seat order as cooks and retain extras as watchers
+until next round (TR-056), with no picker or Ready requirement for watchers.
 
 A-15: `ARENAS` is exported by catalogue.ts, source definitions in levels/arenas.ts.
 Bake the definitions' station IDs/tiles/facings, floor/wall map and four spawns per
@@ -145,5 +150,66 @@ Implementation complete for integrator review; TV/art UAT remains with later sli
 
 ## Requests
 
-No platform or contract change requested. T-14b, T-14c and A-15 consume the anchors
-and public data described above. No installs, commits, network or shared tracker edits.
+C-35 platform request (TR-052 / PLAT-025): add a per-team maximum to game `meta`
+(Wok Kaki: 4). Enforce it in `switchTeam`, the teams-start check and
+`reconcileTeams`, including restoring/reconciling an 8-seat room. Refuse an overfull
+team with lobby reason **"Teams hold up to 4"**. There is no normal cannot-start
+return path in `GameModule.init`; this slice uses watchers as the interim fallback.
+Keep Wok Kaki `meta.teams: 'none'` until this, T-14b and A-15 merge together.
+
+TR-055 platform request: `SetupContext.firstInRoom` currently counts all rounds of
+a game, so the rules cannot distinguish a prior versus round from a prior co-op
+round. Wok Kaki also has no registered saved record (`apps/web/src/game-registry.ts`),
+so adding a rules-only `save` does not persist a tutorial flag. Supply a room-scoped
+first-co-op-round flag (or track co-op completion separately when computing
+`firstInRoom`) and pass it to Wok Kaki. A first versus match must leave it true; the
+first subsequent co-op must receive the tutorial; later co-op must not. This requires
+platform/app changes outside the issue lane and remains outstanding.
+
+Ruling 4 / results-contract conflict: `PlayerResult` and `checkResults` require
+equal published `score` values to share a place. Exact ranking followed by integer
+rounding can publish 250 / place 1 and 250 / place 2 (1001/4 vs 1000/4). The rules
+follow the explicit round-2 ruling and the regression covers this case, but that
+case fails the existing platform result validator. Integrator must reconcile the
+contract (for example separate ranking value from display score) before enabling
+versus. No contract or kit change made in this lane. Fuzz conformance results alone
+do not cover this scored edge case.
+
+No installs, commits, network or shared tracker edits.
+
+## Round 2 review response
+
+TR-009/058: all versus centre pieces reject resting throws; non-trade throws land
+on their origin side. Plain spare centre counters are walls (arena 1 tile 67,
+arena 3 tile 52). Arena 2 column-three throw/retrieval is covered through step.
+TR-052/056: oversized team members remain represented as watchers; no init failure
+for 5–3 splits. Normalisation uses accumulated cook time and publishes integers.
+TR-058: independent pantry clocks provide up to 56 chicken / 38 plates across the
+210-second round if drained promptly (last playable step 12599). Balanced allocation
+provides 28 chicken per kitchen against roughly 27 order arrivals per four cooks.
+The throughput probe fixture-assists preparation/travel, but consumes the pantry
+and runs real arrivals, expiry, serving and stars through step; it is a supply
+capacity check, not movement/bot UAT. No scoring constants or thresholds changed.
+PERF-040 moved out of unit discovery into `games/tabao-rush/perf/versus.ts`; run
+`T14A_EVIDENCE=1 node --import ./tools/perf/hooks.mjs games/tabao-rush/perf/versus.ts`.
+The integrator can wire this into `pnpm perf` outside this lane.
+
+Round 2 checks and any remaining limitations are recorded in the evidence folder.
+The earlier close-out numbers above describe round 1, not round 2.
+
+### Round 2 close-out
+
+Targeted checks: 30 versus cases passed across focused runs (27 rule cases and
+conformance on all three arenas), levels 72, host screen 15, original co-op
+conformance 1. Build typecheck, standalone perf typecheck, changed-file ESLint,
+design lint and diff whitespace check passed. See
+`uat/evidence/T-14a-versus-rules/checks-round2.md`.
+
+The four-cook supply probes on arenas 1 and 3 each reached three stars per team
+(3174 / 3056 raw points; 27 / 26 chicken consumed), with preparation/travel
+fixture-assisted. PERF-040 p95 ms: arena 1 0.009542, arena 2 0.009167, arena 3
+0.009625; p99 ms 0.013834 / 0.012000 / 0.012333. Full data in perf.json.
+
+TR-009/052/056/057/058 game-side changes are ready for review. TR-055 and the
+rounded-score/placement platform contract remain outstanding as described in
+Requests; this is not an integration-clean close-out. No commits made.
