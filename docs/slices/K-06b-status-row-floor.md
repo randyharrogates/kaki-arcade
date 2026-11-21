@@ -56,7 +56,7 @@ All checks ran one at a time with a 900-second limit, `VITEST_MAX_WORKERS=2` and
 The first full run found two incorrect hand-calculated baseline expectations; corrected
 against the reported boxes and verified by the clean final full run. TypeScript's panel/metrics
 relationship and test-only lint errors were also corrected before the final checks.
-Logs: `/private/tmp/k06b-{tests,tsc,eslint,design}.log`.
+Logs: [round 1 tests](../../uat/evidence/K-06b-status-row-floor/k06b-tests.log), [typecheck](../../uat/evidence/K-06b-status-row-floor/k06b-tsc.log), [ESLint](../../uat/evidence/K-06b-status-row-floor/k06b-eslint.log), [design lint](../../uat/evidence/K-06b-status-row-floor/k06b-design.log).
 
 ## Close-out and Requests
 
@@ -85,6 +85,42 @@ New regressions cover matching the no-motion kit scale to 0.001 at both 874×290
 844×290, unchanged required size and face boxes, the shortened stick above its floor,
 and a row confined to the stick column without overlap. A separate test preserves the
 full-row fallback when the stick cannot spare the row height.
-Logs: `/private/tmp/k06b-r1b-{tests,tsc,eslint,design}.log`.
+Logs: [round 1b tests](../../uat/evidence/K-06b-status-row-floor/k06b-r1b-tests.log), [typecheck](../../uat/evidence/K-06b-status-row-floor/k06b-r1b-tsc.log), [ESLint](../../uat/evidence/K-06b-status-row-floor/k06b-r1b-eslint.log), [design lint](../../uat/evidence/K-06b-status-row-floor/k06b-r1b-design.log).
 No commits, installs, network, DOM or browser tests. Visual acceptance remains with the
 integrator through batch UAT; no additional requests.
+
+
+## Round 2 — review 1
+
+Conformance keeps the D-306 `placeController` route for motion layouts without a private
+view, per the integrator ruling; the integrator records that route in ARCHITECTURE at merge.
+The failure now names the 21 px motion status row (D-341), while private-view layouts keep
+the existing D-132 wording. Tests drive `runConformance` for the passing stick/four-face/shake
+layout and a grid/button layout that passes without shake and fails only with its row.
+Mocked-hooks kit tests assert status and every part box directly, with scales 1, 0.98657
+(±0.001), and 1 at 844×301, 874×290, and 844×322. Placement tests assert full status boxes,
+the shortened stick, and D-340 required canvas and fit results.
+
+Batch UAT request: in the stick-column case the row touches the stick with no gap
+(at 844×301 the row ends at y=29 and the stick starts at y=29). Inspect that edge visually.
+
+Known limit from review: the general packer with stick + options + tilt near 560×194–198
+still shrinks options below their floor through D-328's full-width-row fallback when the
+stick cannot spare the row height. No shipped game uses this layout. This round records
+the limit without changing the fallback.
+
+T-08b rebase request: its tests must pass `statusHeight` to placement instead of subtracting
+21 from the area and shifting every part down. Reconcile the shared motion-control filter.
+
+Checks ran one at a time, each with a 600-second timeout, `VITEST_MAX_WORKERS=2` and
+`PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false` (Vitest also used `--maxWorkers=2`):
+
+- [Targeted Vitest](../../uat/evidence/K-06b-status-row-floor/round2-tests.log): 4 files, 85 tests passed.
+- [Build typecheck](../../uat/evidence/K-06b-status-row-floor/round2-tsc.log): passed.
+- [ESLint on changed TypeScript](../../uat/evidence/K-06b-status-row-floor/round2-eslint.log): passed, zero warnings.
+
+Initial failed check logs are retained alongside the final logs: corrected a duplicate test
+import, supplied a valid physical shake alternative in the overflow fixture, and corrected
+two test-only VNode casts. Historical check logs were copied from temporary storage into
+the evidence directory. No DOM or browser tests, installs, network or commits. Visual
+acceptance remains with the integrator; Close-out and Requests above still apply.

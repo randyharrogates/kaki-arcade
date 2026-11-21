@@ -67,7 +67,11 @@ import type {
 /** D-132: conformance and the phone engine call the same pure placement. */
 export function checkPrivatePhoneFit(layout: ControllerLayout, view: PrivateView | null, area = { width:667,height:307 }, viewport = { width:area.width,height:area.height+68 }): string[] {
   for (const leader of [false,true]) {
-    if (!placeController(layout,view,area,leader,{},viewport,motionStatusHeight(layout,leader)).fits) return [`D-132: layout plus private view cannot fit a ${String(area.width)} × ${String(area.height)} play area with control floors, 13 px wrapped text and 55 px private cards (${leader ? 'leader' : 'non-leader'})`];
+    const statusHeight = motionStatusHeight(layout,leader);
+    if (!placeController(layout,view,area,leader,{},viewport,statusHeight).fits) {
+      if (!view && statusHeight > 0) return [`D-341: layout plus the ${String(statusHeight)} px motion status row cannot fit a ${String(area.width)} × ${String(area.height)} play area with control floors (${leader ? 'leader' : 'non-leader'})`];
+      return [`D-132: layout plus private view cannot fit a ${String(area.width)} × ${String(area.height)} play area with control floors, 13 px wrapped text and 55 px private cards (${leader ? 'leader' : 'non-leader'})`];
+    }
   }
   return [];
 }

@@ -35,13 +35,21 @@ it.each(areas)('CTRL-007 CTRL-002 motion floors and conformance at %i × %i', (w
   }
   if (!placed.status) throw Error('Missing status row');
   for (const p of placed.parts) expect(overlap(p,placed.status)).toBe(false);
-  if (height === 301) expect(placed.status.width).toBe(placed.parts[0]?.width);
+  if (height === 301) {
+    expect(placed.status).toEqual({ left:8,top:8,width:width-308,height:21 });
+    expect(placed.parts[0]).toMatchObject({ left:8,top:29,width:width-308,height:264 });
+    expect(placed.status.top+placed.status.height).toBe(placed.parts[0]?.top);
+  }
 });
 it.each([[844,322],[390,776],[844,390],[390,844]])('CTRL-007 preserves D-340 boxes at %i × %i', (width,height) => {
   const area = { width,height }, viewport = { width,height:height+68 };
   const before = placeController(plain,null,{ width,height:height-21 },false,{},viewport);
   const after = placeController(motion,null,area,false,{},viewport,21);
   expect(after.parts).toEqual(before.parts.map(p => ({ ...p,top:p.top+21 })));
+  expect(after.status).toEqual({ left:before.margin,top:0,width:width-2*before.margin,height:21 });
+  expect(after.required).toEqual({ ...before.required,height:before.required.height+21 });
+  expect(after.fits).toBe(before.fits);
+  expect(after.fits).toBe(true);
 });
 it.each(areas)('CTRL-002 no motion preserves placement at %i × %i', (width,height) => {
   const area = { width,height }, viewport = { width,height:height+68 };
