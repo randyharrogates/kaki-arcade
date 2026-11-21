@@ -331,9 +331,9 @@ function task(s: TabaoState, c: Cook, reserved: Set<number>, orderIndex: number,
   if (!recipe || !plate && !job.preparing) return undefined;
   // Only bot-held food and usable stations are committed supply. Loose food is
   // recovered below; a human can hold a portion indefinitely without blocking work.
-  const all = items(s).filter(i => i.place.kind === 'held'
+  const all = items(s).filter(i => !(s.botPlans?.[c.id]?.serialWork && i.place.kind === 'counter' && s.stations?.[i.place.tile]?.type === 'plating' && !s.botJobs?.[i.place.tile]) && (i.place.kind === 'held'
     ? s.cooks.some(other => other.id === (i.place.kind === 'held' ? i.place.cook : '') && other.kitchen === c.kitchen && s.players.some(p => p.id === other.id && p.bot))
-    : i.place.kind === 'flight' ? s.players.some(p=>p.bot && p.id===(i.place.kind==='flight' ? i.place.thrower : '')) : i.place.kind === 'counter' && kitchenStations.some(t => t.tile === (i.place.kind === 'counter' ? i.place.tile : -1)));
+    : i.place.kind === 'flight' ? s.players.some(p=>p.bot && p.id===(i.place.kind==='flight' ? i.place.thrower : '')) : i.place.kind === 'counter' && kitchenStations.some(t => t.tile === (i.place.kind === 'counter' ? i.place.tile : -1))));
   const bots=s.cooks.filter(other=>other.kitchen===c.kitchen && s.players.some(p=>p.id===other.id && p.bot)).length;
   const demand=available.size===1 ? Math.max(1,Math.min(pending.filter(o=>o.dish===recipe.id).length,Math.max(1,Math.min(2,s.versus && bots >= VERSUS_PARALLEL_CREW ? 2 : Math.floor(bots/3))))) : 1;
   const loose = items(s).find(i => !containerOf(i) && i.kind !== 'burnt' && recipe.ingredients.some(p => matches(p.ingredient,i.ingredient) && all.flatMap(food).filter(f=>f.kind!=='burnt' && matches(p.ingredient,f.ingredient)).length<demand) &&
@@ -375,6 +375,34 @@ function support(s: TabaoState, c: Cook, reserved: Set<number>): BotTask | undef
     : held?.contents?.length ? undefined : held ? stations.find(t => t.type === 'dish-rack' && t.container === containerOf(held))
     : stations.find(t => t.type === 'sink' && t.content) ?? stations.find(t => t.content?.kind === 'burnt') ?? stations.find(t => t.type === 'return-counter' && t.supply?.length);
   return target ? { tile: target.tile, act: target.type === 'sink' && Boolean(target.content) && target.progress < target.total } : undefined;
+}
+/** TR-006/TR-053: observable supply deadlock, rather than ordinary order waiting. */
+export function serialWorkStall(s: TabaoState, c: Cook): boolean {
+  const plan = s.botPlans?.[c.id];
+  if (!plan || !plan.serialWork && (plan.work !== undefined || plan.path.length || s.tick - (plan.stillAt ?? s.tick) < COUNTER_HANDOFF_WAIT)) return false;
+  if (s.versus || !s.players.some(p => p.id === c.id && p.bot) ||
+    s.cooks.filter(other => other.kitchen === c.kitchen && s.players.some(p => p.id === other.id && p.bot)).length !== 1 ||
+    !s.cooks.some(other => other.kitchen === c.kitchen && s.players.some(p => p.id === other.id && !p.bot))) return false;
+  const stations = Object.values(s.stations ?? {}).filter(t => !t.kitchen || t.kitchen === c.kitchen);
+  const plates = stations.filter(t => t.type === 'plating');
+  const primary = plates.filter(t => s.botJobs?.[t.tile] && !s.botJobs[t.tile]?.auxiliary);
+  // Entry needs two open primary jobs and a bot that cannot find work or a
+  // route for three seconds. During recovery the removed job stays removed
+  // while its conflicting supply remains; movement is expected at that point.
+  if (!plan.serialWork && primary.length < 2) return false;
+  const held = s.inventory.held[c.id];
+  const blocked = (item: NonNullable<typeof held>) => !containerOf(item) &&
+    !stations.some(t => !t.fire && !t.content && accepts(t.type, item) && !['bin', 'serving', 'plating'].includes(t.type)) &&
+    stations.some(t => t.content && !['plating', 'dish-rack', 'return-counter', 'sink'].includes(t.type) && accepts(t.type, item));
+  if (held && blocked(held)) return true;
+  if (plan.serialWork && items(s).some(i => i.place.kind === 'counter' && s.level.tiles[i.place.tile]?.kind === 'counter' && inKitchen(s, c, i.place.tile) && blocked(i))) return true;
+  if (held && !plan.serialWork) return false;
+  // Food committed to one plate counts as supply for another job, but cannot
+  // be extracted from that plate by ordinary controls.
+  return plates.some(source => source.content && food(source.content).some(portion =>
+    primary.some(target => target !== source && RECIPES.find(r => r.id === s.botJobs?.[target.tile]?.dish)?.ingredients.some(part =>
+      part.ingredient === portion.ingredient || part.ingredient === 'drink' && (portion.ingredient === 'kopi' || portion.ingredient === 'teh')))));
+
 }
 /** Bots issue ordinary sampled controls; all food and scoring transitions remain shared. */
 function kitchenBotInputs(state: TabaoState, inputs: StepInputs): { state: TabaoState; inputs: StepInputs } {
@@ -420,13 +448,13 @@ function kitchenBotInputs(state: TabaoState, inputs: StepInputs): { state: Tabao
     }
     for (const c of state.cooks) {
       const plan = state.botPlans?.[c.id];
-      // TR-006: recover an unstaffed multi-counter deadlock in a mixed crew.
-      // Keep the helper serial afterwards so the abandoned job cannot reclaim
-      // its ingredients on the following tick. Autonomous crews retain policy.
-      if (!state.versus && workers.get(c.kitchen ?? '') === 1 && state.cooks.some(h => h.kitchen === c.kitchen && !state.players.some(p => p.id === h.id && p.bot)) &&
-        plan && (plan.serialWork || plan.work === undefined && !plan.path.length && state.tick - (plan.stillAt ?? state.tick) >= COUNTER_HANDOFF_WAIT)) {
-        serialHelpers.add(c.kitchen);
-        if (!plan.serialWork) state = { ...state, botPlans: { ...state.botPlans, [c.id]: { ...plan, serialWork: true } } };
+      const stalled = !state.versus && workers.get(c.kitchen ?? '') === 1 && serialWorkStall(state, c);
+      if (stalled) serialHelpers.add(c.kitchen);
+      if (plan && !!plan.serialWork !== stalled) {
+        const updated = { ...plan };
+        if (stalled) updated.serialWork = true;
+        else delete updated.serialWork;
+        state = { ...state, botPlans: { ...state.botPlans, [c.id]: updated } };
       }
     }
     for (const station of Object.values(state.stations ?? {}).filter(t => t.type === 'plating')) {
@@ -728,7 +756,8 @@ function kitchenBotInputs(state: TabaoState, inputs: StepInputs): { state: Tabao
     const delivery = state.inventory.held[cook.id];
     const delivered = delivery && checkRecipe(delivery);
     const delivering = mask === 1 << BUTTON.FACE_BOTTOM && state.stations?.[target]?.type === 'serving' && delivered && 'dish' in delivered ? delivered.dish : undefined;
-    if (plans[cook.id]) plans[cook.id] = { ...plans[cook.id], ...(previous?.serialWork ? { serialWork: true } : {}), ready:state.botPlans?.[cook.id]?.ready, trolleyAt:state.trolley?.tile, transport:pass, blockedFor, delivering, carrying, pressed: mask, recipeOwner: index < active, conflictAt, congested, yieldUntil, ...(yieldGoal === undefined ? {} : { yieldGoal }), order: choice?.order ?? assignment(state,cook,orderIndex,availableRecipes).order } as BotPlan;
+    if (plans[cook.id]) plans[cook.id] = { ...plans[cook.id], ready:state.botPlans?.[cook.id]?.ready, trolleyAt:state.trolley?.tile, transport:pass, blockedFor, delivering, carrying, pressed: mask, recipeOwner: index < active, conflictAt, congested, yieldUntil, ...(yieldGoal === undefined ? {} : { yieldGoal }), order: choice?.order ?? assignment(state,cook,orderIndex,availableRecipes).order } as BotPlan;
+    if (plans[cook.id] && previous?.serialWork) (plans[cook.id] as { serialWork?: boolean }).serialWork = true;
     // Yield before soft contact; the fine approach supplies the clear side.
     const safe=(axisX:number,axisY:number)=>{
       const dx=axisX*WALK_SPEED/STEPS_PER_SECOND,dy=axisY*WALK_SPEED/STEPS_PER_SECOND,length=dx*dx+dy*dy;

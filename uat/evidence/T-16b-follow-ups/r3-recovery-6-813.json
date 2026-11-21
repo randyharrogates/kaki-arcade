@@ -1,0 +1,17 @@
+{
+  "level": 6,
+  "seed": 813,
+  "entryTicks": [
+    {
+      "tick": 4391,
+      "valid": true
+    }
+  ],
+  "sampledRecoveryIntervals": [
+    {
+      "firstActiveSample": 4440,
+      "firstClearedSample": 4980
+    }
+  ],
+  "noSerialWorkBefore": 4440
+}

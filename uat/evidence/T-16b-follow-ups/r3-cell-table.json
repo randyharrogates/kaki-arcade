@@ -1,0 +1,506 @@
+[
+  {
+    "level": 5,
+    "seed": 808,
+    "size": 3,
+    "dishes": 12,
+    "score": 961,
+    "stars": 2,
+    "transitions": [],
+    "floor": 7,
+    "unseen": false
+  },
+  {
+    "level": 5,
+    "seed": 809,
+    "size": 3,
+    "dishes": 12,
+    "score": 789,
+    "stars": 1,
+    "transitions": [],
+    "floor": 7,
+    "unseen": false
+  },
+  {
+    "level": 5,
+    "seed": 810,
+    "size": 3,
+    "dishes": 10,
+    "score": 863,
+    "stars": 1,
+    "transitions": [],
+    "floor": 7,
+    "unseen": false
+  },
+  {
+    "level": 5,
+    "seed": 812,
+    "size": 2,
+    "dishes": 5,
+    "score": 441,
+    "stars": 1,
+    "transitions": [],
+    "floor": 3,
+    "unseen": true
+  },
+  {
+    "level": 5,
+    "seed": 812,
+    "size": 3,
+    "dishes": 11,
+    "score": 867,
+    "stars": 1,
+    "transitions": [],
+    "floor": 7,
+    "unseen": true
+  },
+  {
+    "level": 5,
+    "seed": 813,
+    "size": 2,
+    "dishes": 5,
+    "score": 288,
+    "stars": 0,
+    "transitions": [
+      {
+        "tick": 7217,
+        "valid": true
+      }
+    ],
+    "floor": 3,
+    "unseen": true
+  },
+  {
+    "level": 5,
+    "seed": 813,
+    "size": 3,
+    "dishes": 12,
+    "score": 888,
+    "stars": 1,
+    "transitions": [],
+    "floor": 7,
+    "unseen": true
+  },
+  {
+    "level": 5,
+    "seed": 814,
+    "size": 2,
+    "dishes": 4,
+    "score": 264,
+    "stars": 0,
+    "transitions": [],
+    "floor": 3,
+    "unseen": true
+  },
+  {
+    "level": 5,
+    "seed": 814,
+    "size": 3,
+    "dishes": 12,
+    "score": 936,
+    "stars": 1,
+    "transitions": [],
+    "floor": 7,
+    "unseen": true
+  },
+  {
+    "level": 5,
+    "seed": 815,
+    "size": 2,
+    "dishes": 3,
+    "score": 172,
+    "stars": 0,
+    "transitions": [],
+    "floor": 3,
+    "unseen": true
+  },
+  {
+    "level": 5,
+    "seed": 815,
+    "size": 3,
+    "dishes": 8,
+    "score": 612,
+    "stars": 1,
+    "transitions": [],
+    "floor": 7,
+    "unseen": true
+  },
+  {
+    "level": 6,
+    "seed": 808,
+    "size": 3,
+    "dishes": 9,
+    "score": 760,
+    "stars": 1,
+    "transitions": [],
+    "floor": 6,
+    "unseen": false
+  },
+  {
+    "level": 6,
+    "seed": 809,
+    "size": 3,
+    "dishes": 10,
+    "score": 744,
+    "stars": 1,
+    "transitions": [],
+    "floor": 6,
+    "unseen": false
+  },
+  {
+    "level": 6,
+    "seed": 810,
+    "size": 3,
+    "dishes": 9,
+    "score": 768,
+    "stars": 1,
+    "transitions": [],
+    "floor": 6,
+    "unseen": false
+  },
+  {
+    "level": 6,
+    "seed": 812,
+    "size": 2,
+    "dishes": 5,
+    "score": 393,
+    "stars": 1,
+    "transitions": [],
+    "floor": 3,
+    "unseen": true
+  },
+  {
+    "level": 6,
+    "seed": 812,
+    "size": 3,
+    "dishes": 8,
+    "score": 566,
+    "stars": 1,
+    "transitions": [],
+    "floor": 6,
+    "unseen": true
+  },
+  {
+    "level": 6,
+    "seed": 813,
+    "size": 2,
+    "dishes": 3,
+    "score": 118,
+    "stars": 0,
+    "transitions": [
+      {
+        "tick": 4391,
+        "valid": true
+      }
+    ],
+    "floor": 3,
+    "unseen": true
+  },
+  {
+    "level": 6,
+    "seed": 813,
+    "size": 3,
+    "dishes": 9,
+    "score": 696,
+    "stars": 1,
+    "transitions": [],
+    "floor": 6,
+    "unseen": true
+  },
+  {
+    "level": 6,
+    "seed": 814,
+    "size": 2,
+    "dishes": 4,
+    "score": 227,
+    "stars": 0,
+    "transitions": [
+      {
+        "tick": 7983,
+        "valid": true
+      }
+    ],
+    "floor": 3,
+    "unseen": true
+  },
+  {
+    "level": 6,
+    "seed": 814,
+    "size": 3,
+    "dishes": 7,
+    "score": 413,
+    "stars": 0,
+    "transitions": [],
+    "floor": 6,
+    "unseen": true
+  },
+  {
+    "level": 6,
+    "seed": 815,
+    "size": 2,
+    "dishes": 3,
+    "score": 246,
+    "stars": 0,
+    "transitions": [],
+    "floor": 3,
+    "unseen": true
+  },
+  {
+    "level": 6,
+    "seed": 815,
+    "size": 3,
+    "dishes": 7,
+    "score": 527,
+    "stars": 1,
+    "transitions": [],
+    "floor": 6,
+    "unseen": true
+  },
+  {
+    "level": 7,
+    "seed": 808,
+    "size": 3,
+    "dishes": 8,
+    "score": 668,
+    "stars": 1,
+    "transitions": [],
+    "floor": 5,
+    "unseen": false
+  },
+  {
+    "level": 7,
+    "seed": 809,
+    "size": 3,
+    "dishes": 8,
+    "score": 628,
+    "stars": 1,
+    "transitions": [],
+    "floor": 5,
+    "unseen": false
+  },
+  {
+    "level": 7,
+    "seed": 810,
+    "size": 3,
+    "dishes": 8,
+    "score": 613,
+    "stars": 1,
+    "transitions": [],
+    "floor": 5,
+    "unseen": false
+  },
+  {
+    "level": 7,
+    "seed": 812,
+    "size": 2,
+    "dishes": 4,
+    "score": 322,
+    "stars": 0,
+    "transitions": [],
+    "floor": 3,
+    "unseen": true
+  },
+  {
+    "level": 7,
+    "seed": 812,
+    "size": 3,
+    "dishes": 10,
+    "score": 886,
+    "stars": 1,
+    "transitions": [],
+    "floor": 5,
+    "unseen": true
+  },
+  {
+    "level": 7,
+    "seed": 813,
+    "size": 2,
+    "dishes": 5,
+    "score": 429,
+    "stars": 1,
+    "transitions": [],
+    "floor": 3,
+    "unseen": true
+  },
+  {
+    "level": 7,
+    "seed": 813,
+    "size": 3,
+    "dishes": 6,
+    "score": 538,
+    "stars": 1,
+    "transitions": [],
+    "floor": 5,
+    "unseen": true
+  },
+  {
+    "level": 7,
+    "seed": 814,
+    "size": 2,
+    "dishes": 3,
+    "score": 197,
+    "stars": 0,
+    "transitions": [],
+    "floor": 3,
+    "unseen": true
+  },
+  {
+    "level": 7,
+    "seed": 814,
+    "size": 3,
+    "dishes": 9,
+    "score": 766,
+    "stars": 1,
+    "transitions": [],
+    "floor": 5,
+    "unseen": true
+  },
+  {
+    "level": 7,
+    "seed": 815,
+    "size": 2,
+    "dishes": 6,
+    "score": 458,
+    "stars": 1,
+    "transitions": [
+      {
+        "tick": 3736,
+        "valid": true
+      }
+    ],
+    "floor": 3,
+    "unseen": true
+  },
+  {
+    "level": 7,
+    "seed": 815,
+    "size": 3,
+    "dishes": 9,
+    "score": 718,
+    "stars": 1,
+    "transitions": [],
+    "floor": 5,
+    "unseen": true
+  },
+  {
+    "level": 8,
+    "seed": 808,
+    "size": 3,
+    "dishes": 8,
+    "score": 671,
+    "stars": 1,
+    "transitions": [],
+    "floor": 4,
+    "unseen": false
+  },
+  {
+    "level": 8,
+    "seed": 809,
+    "size": 3,
+    "dishes": 9,
+    "score": 747,
+    "stars": 1,
+    "transitions": [],
+    "floor": 4,
+    "unseen": false
+  },
+  {
+    "level": 8,
+    "seed": 810,
+    "size": 3,
+    "dishes": 7,
+    "score": 574,
+    "stars": 1,
+    "transitions": [],
+    "floor": 4,
+    "unseen": false
+  },
+  {
+    "level": 8,
+    "seed": 812,
+    "size": 2,
+    "dishes": 4,
+    "score": 412,
+    "stars": 1,
+    "transitions": [],
+    "floor": 3,
+    "unseen": true
+  },
+  {
+    "level": 8,
+    "seed": 812,
+    "size": 3,
+    "dishes": 9,
+    "score": 693,
+    "stars": 1,
+    "transitions": [],
+    "floor": 4,
+    "unseen": true
+  },
+  {
+    "level": 8,
+    "seed": 813,
+    "size": 2,
+    "dishes": 4,
+    "score": 292,
+    "stars": 0,
+    "transitions": [],
+    "floor": 3,
+    "unseen": true
+  },
+  {
+    "level": 8,
+    "seed": 813,
+    "size": 3,
+    "dishes": 7,
+    "score": 650,
+    "stars": 1,
+    "transitions": [],
+    "floor": 4,
+    "unseen": true
+  },
+  {
+    "level": 8,
+    "seed": 814,
+    "size": 2,
+    "dishes": 4,
+    "score": 345,
+    "stars": 0,
+    "transitions": [],
+    "floor": 3,
+    "unseen": true
+  },
+  {
+    "level": 8,
+    "seed": 814,
+    "size": 3,
+    "dishes": 8,
+    "score": 587,
+    "stars": 1,
+    "transitions": [],
+    "floor": 4,
+    "unseen": true
+  },
+  {
+    "level": 8,
+    "seed": 815,
+    "size": 2,
+    "dishes": 4,
+    "score": 195,
+    "stars": 0,
+    "transitions": [],
+    "floor": 3,
+    "unseen": true
+  },
+  {
+    "level": 8,
+    "seed": 815,
+    "size": 3,
+    "dishes": 7,
+    "score": 616,
+    "stars": 1,
+    "transitions": [],
+    "floor": 4,
+    "unseen": true
+  }
+]

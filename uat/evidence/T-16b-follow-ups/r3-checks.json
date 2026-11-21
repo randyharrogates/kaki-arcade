@@ -1,0 +1,23 @@
+{
+  "bots": 0,
+  "bots-round2-matrix": 0,
+  "bots-every-level": 0,
+  "versus-bots": 0,
+  "tuning": 0,
+  "tsc": 0,
+  "eslint": 0,
+  "design": 0,
+  "bots-team3": 0,
+  "invocations": {
+    "bots-team3": 4,
+    "bots": 1,
+    "bots-round2-matrix": 1,
+    "bots-every-level": 1,
+    "versus-bots": 1,
+    "tuning": 1,
+    "tsc": 2,
+    "eslint": 1,
+    "design": 1,
+    "historical-reconstruction": 1
+  }
+}

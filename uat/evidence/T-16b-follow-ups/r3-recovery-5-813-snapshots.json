@@ -1,0 +1,4105 @@
+{
+  "level": 5,
+  "seed": 813,
+  "snapshots": [
+    {
+      "tick": 1440,
+      "completed": 1,
+      "cooks": [
+        {
+          "id": "human",
+          "x": 7.5,
+          "y": 1.5,
+          "vx": 0,
+          "vy": 0,
+          "kitchen": "coop",
+          "facing": 6,
+          "targetTile": 7
+        },
+        {
+          "id": "wok-bot-2",
+          "x": 8.496042255412101,
+          "y": 4.510009755921785,
+          "kitchen": "coop",
+          "facing": 2,
+          "vx": 0,
+          "vy": 0,
+          "targetTile": 83,
+          "dashReadyAt": 1313
+        }
+      ],
+      "held": {},
+      "stations": {
+        "5": {
+          "tile": 5,
+          "id": "chop-8",
+          "type": "chop",
+          "kitchen": "coop",
+          "neighbours": [],
+          "content": null,
+          "progress": 0,
+          "total": 180,
+          "doneAge": 0,
+          "burntAge": 0,
+          "warning": false,
+          "fire": false,
+          "fireAge": 0,
+          "extinguish": 0,
+          "workedAt": -1,
+          "turned": false
+        },
+        "9": {
+          "tile": 9,
+          "id": "chop-9",
+          "type": "chop",
+          "kitchen": "coop",
+          "neighbours": [
+            10
+          ],
+          "content": null,
+          "progress": 0,
+          "total": 180,
+          "doneAge": 0,
+          "burntAge": 0,
+          "warning": false,
+          "fire": false,
+          "fireAge": 0,
+          "extinguish": 0,
+          "workedAt": -1,
+          "turned": false
+        },
+        "10": {
+          "tile": 10,
+          "id": "chop-10",
+          "type": "chop",
+          "kitchen": "coop",
+          "neighbours": [
+            9,
+            11
+          ],
+          "content": null,
+          "progress": 0,
+          "total": 180,
+          "doneAge": 0,
+          "burntAge": 0,
+          "warning": false,
+          "fire": false,
+          "fireAge": 0,
+          "extinguish": 0,
+          "workedAt": 762,
+          "turned": false,
+          "worker": 2
+        },
+        "11": {
+          "tile": 11,
+          "id": "rice-11",
+          "type": "rice",
+          "kitchen": "coop",
+          "neighbours": [
+            10,
+            12
+          ],
+          "content": null,
+          "progress": 0,
+          "total": 300,
+          "doneAge": 0,
+          "burntAge": 0,
+          "warning": false,
+          "fire": false,
+          "fireAge": 0,
+          "extinguish": 0,
+          "workedAt": -1,
+          "turned": false
+        },
+        "12": {
+          "tile": 12,
+          "id": "wok-12",
+          "type": "wok",
+          "kitchen": "coop",
+          "neighbours": [
+            11,
+            13
+          ],
+          "content": null,
+          "progress": 0,
+          "total": 300,
+          "doneAge": 0,
+          "burntAge": 0,
+          "warning": false,
+          "fire": false,
+          "fireAge": 0,
+          "extinguish": 0,
+          "workedAt": 935,
+          "turned": false,
+          "worker": 2
+        },
+        "13": {
+          "tile": 13,
+          "id": "grill-13",
+          "type": "grill",
+          "kitchen": "coop",
+          "neighbours": [
+            12
+          ],
+          "content": null,
+          "progress": 0,
+          "total": 300,
+          "doneAge": 0,
+          "burntAge": 0,
+          "warning": false,
+          "fire": false,
+          "fireAge": 0,
+          "extinguish": 0,
+          "workedAt": -1,
+          "turned": false
+        },
+        "15": {
+          "tile": 15,
+          "id": "dish-rack-24",
+          "type": "dish-rack",
+          "container": "bowl",
+          "kitchen": "coop",
+          "neighbours": [],
+          "content": null,
+          "progress": 0,
+          "total": 0,
+          "doneAge": 0,
+          "burntAge": 0,
+          "warning": false,
+          "fire": false,
+          "fireAge": 0,
+          "extinguish": 0,
+          "workedAt": -1,
+          "turned": false,
+          "supply": [
+            {
+              "id": 0,
+              "kind": "plate",
+              "container": "bowl",
+              "contents": [],
+              "processes": [],
+              "place": {
+                "kind": "counter",
+                "tile": 15
+              }
+            },
+            {
+              "id": 1,
+              "kind": "plate",
+              "container": "bowl",
+              "contents": [],
+              "processes": [],
+              "place": {
+                "kind": "counter",
+                "tile": 15
+              }
+            }
+          ]
+        },
+        "30": {
+          "tile": 30,
+          "id": "dish-rack-25",
+          "type": "dish-rack",
+          "container": "cup",
+          "kitchen": "coop",
+          "neighbours": [],
+          "content": null,
+          "progress": 0,
+          "total": 0,
+          "doneAge": 0,
+          "burntAge": 0,
+          "warning": false,
+          "fire": false,
+          "fireAge": 0,
+          "extinguish": 0,
+          "workedAt": -1,
+          "turned": false,
+          "supply": [
+            {
+              "id": 2,
+              "kind": "plate",
+              "container": "cup",
+              "contents": [],
+              "processes": [],
+              "place": {
+                "kind": "counter",
+                "tile": 30
+              }
+            },
+            {
+              "id": 3,
+              "kind": "plate",
+              "container": "cup",
+              "contents": [],
+              "processes": [],
+              "place": {
+                "kind": "counter",
+                "tile": 30
+              }
+            }
+          ]
+        },
+        "76": {
+          "tile": 76,
+          "id": "pot-14",
+          "type": "pot",
+          "kitchen": "coop",
+          "neighbours": [
+            77
+          ],
+          "content": null,
+          "progress": 0,
+          "total": 300,
+          "doneAge": 0,
+          "burntAge": 0,
+          "warning": false,
+          "fire": false,
+          "fireAge": 0,
+          "extinguish": 0,
+          "workedAt": -1,
+          "turned": false
+        },
+        "77": {
+          "tile": 77,
+          "id": "drinks-15",
+          "type": "drinks",
+          "kitchen": "coop",
+          "neighbours": [
+            76,
+            78
+          ],
+          "content": null,
+          "progress": 0,
+          "total": 180,
+          "doneAge": 0,
+          "burntAge": 0,
+          "warning": false,
+          "fire": false,
+          "fireAge": 0,
+          "extinguish": 0,
+          "workedAt": -1,
+          "turned": false
+        },
+        "78": {
+          "tile": 78,
+          "id": "plating-16",
+          "type": "plating",
+          "kitchen": "coop",
+          "neighbours": [
+            77
+          ],
+          "content": null,
+          "progress": 0,
+          "total": 0,
+          "doneAge": 0,
+          "burntAge": 0,
+          "warning": false,
+          "fire": false,
+          "fireAge": 0,
+          "extinguish": 0,
+          "workedAt": -1,
+          "turned": false
+        },
+        "80": {
+          "tile": 80,
+          "id": "sink-19",
+          "type": "sink",
+          "kitchen": "coop",
+          "neighbours": [
+            81
+          ],
+          "content": null,
+          "progress": 0,
+          "total": 180,
+          "doneAge": 0,
+          "burntAge": 0,
+          "warning": false,
+          "fire": false,
+          "fireAge": 0,
+          "extinguish": 0,
+          "workedAt": -1,
+          "turned": false
+        },
+        "81": {
+          "tile": 81,
+          "id": "bin-20",
+          "type": "bin",
+          "kitchen": "coop",
+          "neighbours": [
+            80,
+            82
+          ],
+          "content": null,
+          "progress": 0,
+          "total": 0,
+          "doneAge": 0,
+          "burntAge": 0,
+          "warning": false,
+          "fire": false,
+          "fireAge": 0,
+          "extinguish": 0,
+          "workedAt": -1,
+          "turned": false
+        },
+        "82": {
+          "tile": 82,
+          "id": "plating-21",
+          "type": "plating",
+          "kitchen": "coop",
+          "neighbours": [
+            81
+          ],
+          "content": null,
+          "progress": 0,
+          "total": 0,
+          "doneAge": 0,
+          "burntAge": 0,
+          "warning": false,
+          "fire": false,
+          "fireAge": 0,
+          "extinguish": 0,
+          "workedAt": -1,
+          "turned": false
+        },
+        "83": {
+          "tile": 83,
+          "id": "serving-17",
+          "type": "serving",
+          "kitchen": "coop",
+          "neighbours": [],
+          "content": null,
+          "progress": 0,
+          "total": 0,
+          "doneAge": 0,
+          "burntAge": 0,
+          "warning": false,
+          "fire": false,
+          "fireAge": 0,
+          "extinguish": 0,
+          "workedAt": -1,
+          "turned": false
+        },
+        "84": {
+          "tile": 84,
+          "id": "return-counter-18",
+          "type": "return-counter",
+          "kitchen": "coop",
+          "neighbours": [],
+          "content": null,
+          "progress": 0,
+          "total": 0,
+          "doneAge": 0,
+          "burntAge": 0,
+          "warning": false,
+          "fire": false,
+          "fireAge": 0,
+          "extinguish": 0,
+          "workedAt": -1,
+          "turned": false
+        },
+        "85": {
+          "tile": 85,
+          "id": "dish-rack-22",
+          "type": "dish-rack",
+          "container": "plate",
+          "kitchen": "coop",
+          "neighbours": [],
+          "content": null,
+          "progress": 0,
+          "total": 0,
+          "doneAge": 0,
+          "burntAge": 0,
+          "warning": false,
+          "fire": false,
+          "fireAge": 0,
+          "extinguish": 0,
+          "workedAt": -1,
+          "turned": false,
+          "supply": [
+            {
+              "id": 5,
+              "kind": "plate",
+              "container": "plate",
+              "contents": [],
+              "processes": [],
+              "place": {
+                "kind": "counter",
+                "tile": 85
+              }
+            },
+            {
+              "id": 6,
+              "kind": "plate",
+              "container": "plate",
+              "contents": [],
+              "processes": [],
+              "place": {
+                "kind": "counter",
+                "tile": 85
+              }
+            },
+            {
+              "id": 7,
+              "kind": "plate",
+              "container": "plate",
+              "contents": [],
+              "processes": [],
+              "place": {
+                "kind": "counter",
+                "tile": 85
+              }
+            }
+          ]
+        },
+        "86": {
+          "tile": 86,
+          "id": "dish-rack-23",
+          "type": "dish-rack",
+          "container": "plate",
+          "kitchen": "coop",
+          "neighbours": [],
+          "content": null,
+          "progress": 0,
+          "total": 0,
+          "doneAge": 0,
+          "burntAge": 0,
+          "warning": false,
+          "fire": false,
+          "fireAge": 0,
+          "extinguish": 0,
+          "workedAt": -1,
+          "turned": false,
+          "supply": [
+            {
+              "id": 8,
+              "kind": "plate",
+              "container": "plate",
+              "contents": [],
+              "processes": [],
+              "place": {
+                "kind": "counter",
+                "tile": 86
+              }
+            },
+            {
+              "id": 9,
+              "kind": "plate",
+              "container": "plate",
+              "contents": [],
+              "processes": [],
+              "place": {
+                "kind": "counter",
+                "tile": 86
+              }
+            },
+            {
+              "id": 10,
+              "kind": "plate",
+              "container": "plate",
+              "contents": [],
+              "processes": [],
+              "place": {
+                "kind": "counter",
+                "tile": 86
+              }
+            },
+            {
+              "id": 11,
+              "kind": "plate",
+              "container": "plate",
+              "contents": [],
+              "processes": [],
+              "place": {
+                "kind": "counter",
+                "tile": 86
+              }
+            }
+          ]
+        }
+      },
+      "jobs": {
+        "82": {
+          "order": 1,
+          "dish": "satay"
+        }
+      },
+      "plans": {
+        "wok-bot-2": {
+          "target": 68,
+          "path": [],
+          "stillAt": 1284,
+          "stillX": 8.496042255412101,
+          "stillY": 4.510009755921785,
+          "stillHeld": -1,
+          "x": 8.496042255412101,
+          "y": 4.510009755921785,
+          "stalled": 0,
+          "blockedFor": 0,
+          "carrying": -1,
+          "pressed": 0,
+          "recipeOwner": true,
+          "conflictAt": 0,
+          "congested": 0,
+          "yieldUntil": 0
+        }
+      }
+    },
+    {
+      "tick": 1500,
+      "completed": 1,
+      "cooks": [
+        {
+          "id": "human",
+          "x": 7.5,
+          "y": 1.5,
+          "vx": 0,
+          "vy": 0,
+          "kitchen": "coop",
+          "facing": 6,
+          "targetTile": 7
+        },
+        {
+          "id": "wok-bot-2",
+          "x": 8.496042255412101,
+          "y": 4.510009755921785,
+          "kitchen": "coop",
+          "facing": 2,
+          "vx": 0,
+          "vy": 0,
+          "targetTile": 83,
+          "dashReadyAt": 1313
+        }
+      ],
+      "held": {},
+      "stations": {
+        "5": {
+          "tile": 5,
+          "id": "chop-8",
+          "type": "chop",
+          "kitchen": "coop",
+          "neighbours": [],
+          "content": null,
+          "progress": 0,
+          "total": 180,
+          "doneAge": 0,
+          "burntAge": 0,
+          "warning": false,
+          "fire": false,
+          "fireAge": 0,
+          "extinguish": 0,
+          "workedAt": -1,
+          "turned": false
+        },
+        "9": {
+          "tile": 9,
+          "id": "chop-9",
+          "type": "chop",
+          "kitchen": "coop",
+          "neighbours": [
+            10
+          ],
+          "content": null,
+          "progress": 0,
+          "total": 180,
+          "doneAge": 0,
+          "burntAge": 0,
+          "warning": false,
+          "fire": false,
+          "fireAge": 0,
+          "extinguish": 0,
+          "workedAt": -1,
+          "turned": false
+        },
+        "10": {
+          "tile": 10,
+          "id": "chop-10",
+          "type": "chop",
+          "kitchen": "coop",
+          "neighbours": [
+            9,
+            11
+          ],
+          "content": null,
+          "progress": 0,
+          "total": 180,
+          "doneAge": 0,
+          "burntAge": 0,
+          "warning": false,
+          "fire": false,
+          "fireAge": 0,
+          "extinguish": 0,
+          "workedAt": 762,
+          "turned": false,
+          "worker": 2
+        },
+        "11": {
+          "tile": 11,
+          "id": "rice-11",
+          "type": "rice",
+          "kitchen": "coop",
+          "neighbours": [
+            10,
+            12
+          ],
+          "content": null,
+          "progress": 0,
+          "total": 300,
+          "doneAge": 0,
+          "burntAge": 0,
+          "warning": false,
+          "fire": false,
+          "fireAge": 0,
+          "extinguish": 0,
+          "workedAt": -1,
+          "turned": false
+        },
+        "12": {
+          "tile": 12,
+          "id": "wok-12",
+          "type": "wok",
+          "kitchen": "coop",
+          "neighbours": [
+            11,
+            13
+          ],
+          "content": null,
+          "progress": 0,
+          "total": 300,
+          "doneAge": 0,
+          "burntAge": 0,
+          "warning": false,
+          "fire": false,
+          "fireAge": 0,
+          "extinguish": 0,
+          "workedAt": 935,
+          "turned": false,
+          "worker": 2
+        },
+        "13": {
+          "tile": 13,
+          "id": "grill-13",
+          "type": "grill",
+          "kitchen": "coop",
+          "neighbours": [
+            12
+          ],
+          "content": null,
+          "progress": 0,
+          "total": 300,
+          "doneAge": 0,
+          "burntAge": 0,
+          "warning": false,
+          "fire": false,
+          "fireAge": 0,
+          "extinguish": 0,
+          "workedAt": -1,
+          "turned": false
+        },
+        "15": {
+          "tile": 15,
+          "id": "dish-rack-24",
+          "type": "dish-rack",
+          "container": "bowl",
+          "kitchen": "coop",
+          "neighbours": [],
+          "content": null,
+          "progress": 0,
+          "total": 0,
+          "doneAge": 0,
+          "burntAge": 0,
+          "warning": false,
+          "fire": false,
+          "fireAge": 0,
+          "extinguish": 0,
+          "workedAt": -1,
+          "turned": false,
+          "supply": [
+            {
+              "id": 0,
+              "kind": "plate",
+              "container": "bowl",
+              "contents": [],
+              "processes": [],
+              "place": {
+                "kind": "counter",
+                "tile": 15
+              }
+            },
+            {
+              "id": 1,
+              "kind": "plate",
+              "container": "bowl",
+              "contents": [],
+              "processes": [],
+              "place": {
+                "kind": "counter",
+                "tile": 15
+              }
+            }
+          ]
+        },
+        "30": {
+          "tile": 30,
+          "id": "dish-rack-25",
+          "type": "dish-rack",
+          "container": "cup",
+          "kitchen": "coop",
+          "neighbours": [],
+          "content": null,
+          "progress": 0,
+          "total": 0,
+          "doneAge": 0,
+          "burntAge": 0,
+          "warning": false,
+          "fire": false,
+          "fireAge": 0,
+          "extinguish": 0,
+          "workedAt": -1,
+          "turned": false,
+          "supply": [
+            {
+              "id": 2,
+              "kind": "plate",
+              "container": "cup",
+              "contents": [],
+              "processes": [],
+              "place": {
+                "kind": "counter",
+                "tile": 30
+              }
+            },
+            {
+              "id": 3,
+              "kind": "plate",
+              "container": "cup",
+              "contents": [],
+              "processes": [],
+              "place": {
+                "kind": "counter",
+                "tile": 30
+              }
+            }
+          ]
+        },
+        "76": {
+          "tile": 76,
+          "id": "pot-14",
+          "type": "pot",
+          "kitchen": "coop",
+          "neighbours": [
+            77
+          ],
+          "content": null,
+          "progress": 0,
+          "total": 300,
+          "doneAge": 0,
+          "burntAge": 0,
+          "warning": false,
+          "fire": false,
+          "fireAge": 0,
+          "extinguish": 0,
+          "workedAt": -1,
+          "turned": false
+        },
+        "77": {
+          "tile": 77,
+          "id": "drinks-15",
+          "type": "drinks",
+          "kitchen": "coop",
+          "neighbours": [
+            76,
+            78
+          ],
+          "content": null,
+          "progress": 0,
+          "total": 180,
+          "doneAge": 0,
+          "burntAge": 0,
+          "warning": false,
+          "fire": false,
+          "fireAge": 0,
+          "extinguish": 0,
+          "workedAt": -1,
+          "turned": false
+        },
+        "78": {
+          "tile": 78,
+          "id": "plating-16",
+          "type": "plating",
+          "kitchen": "coop",
+          "neighbours": [
+            77
+          ],
+          "content": null,
+          "progress": 0,
+          "total": 0,
+          "doneAge": 0,
+          "burntAge": 0,
+          "warning": false,
+          "fire": false,
+          "fireAge": 0,
+          "extinguish": 0,
+          "workedAt": -1,
+          "turned": false
+        },
+        "80": {
+          "tile": 80,
+          "id": "sink-19",
+          "type": "sink",
+          "kitchen": "coop",
+          "neighbours": [
+            81
+          ],
+          "content": null,
+          "progress": 0,
+          "total": 180,
+          "doneAge": 0,
+          "burntAge": 0,
+          "warning": false,
+          "fire": false,
+          "fireAge": 0,
+          "extinguish": 0,
+          "workedAt": -1,
+          "turned": false
+        },
+        "81": {
+          "tile": 81,
+          "id": "bin-20",
+          "type": "bin",
+          "kitchen": "coop",
+          "neighbours": [
+            80,
+            82
+          ],
+          "content": null,
+          "progress": 0,
+          "total": 0,
+          "doneAge": 0,
+          "burntAge": 0,
+          "warning": false,
+          "fire": false,
+          "fireAge": 0,
+          "extinguish": 0,
+          "workedAt": -1,
+          "turned": false
+        },
+        "82": {
+          "tile": 82,
+          "id": "plating-21",
+          "type": "plating",
+          "kitchen": "coop",
+          "neighbours": [
+            81
+          ],
+          "content": null,
+          "progress": 0,
+          "total": 0,
+          "doneAge": 0,
+          "burntAge": 0,
+          "warning": false,
+          "fire": false,
+          "fireAge": 0,
+          "extinguish": 0,
+          "workedAt": -1,
+          "turned": false
+        },
+        "83": {
+          "tile": 83,
+          "id": "serving-17",
+          "type": "serving",
+          "kitchen": "coop",
+          "neighbours": [],
+          "content": null,
+          "progress": 0,
+          "total": 0,
+          "doneAge": 0,
+          "burntAge": 0,
+          "warning": false,
+          "fire": false,
+          "fireAge": 0,
+          "extinguish": 0,
+          "workedAt": -1,
+          "turned": false
+        },
+        "84": {
+          "tile": 84,
+          "id": "return-counter-18",
+          "type": "return-counter",
+          "kitchen": "coop",
+          "neighbours": [],
+          "content": null,
+          "progress": 0,
+          "total": 0,
+          "doneAge": 0,
+          "burntAge": 0,
+          "warning": false,
+          "fire": false,
+          "fireAge": 0,
+          "extinguish": 0,
+          "workedAt": -1,
+          "turned": false
+        },
+        "85": {
+          "tile": 85,
+          "id": "dish-rack-22",
+          "type": "dish-rack",
+          "container": "plate",
+          "kitchen": "coop",
+          "neighbours": [],
+          "content": null,
+          "progress": 0,
+          "total": 0,
+          "doneAge": 0,
+          "burntAge": 0,
+          "warning": false,
+          "fire": false,
+          "fireAge": 0,
+          "extinguish": 0,
+          "workedAt": -1,
+          "turned": false,
+          "supply": [
+            {
+              "id": 5,
+              "kind": "plate",
+              "container": "plate",
+              "contents": [],
+              "processes": [],
+              "place": {
+                "kind": "counter",
+                "tile": 85
+              }
+            },
+            {
+              "id": 6,
+              "kind": "plate",
+              "container": "plate",
+              "contents": [],
+              "processes": [],
+              "place": {
+                "kind": "counter",
+                "tile": 85
+              }
+            },
+            {
+              "id": 7,
+              "kind": "plate",
+              "container": "plate",
+              "contents": [],
+              "processes": [],
+              "place": {
+                "kind": "counter",
+                "tile": 85
+              }
+            }
+          ]
+        },
+        "86": {
+          "tile": 86,
+          "id": "dish-rack-23",
+          "type": "dish-rack",
+          "container": "plate",
+          "kitchen": "coop",
+          "neighbours": [],
+          "content": null,
+          "progress": 0,
+          "total": 0,
+          "doneAge": 0,
+          "burntAge": 0,
+          "warning": false,
+          "fire": false,
+          "fireAge": 0,
+          "extinguish": 0,
+          "workedAt": -1,
+          "turned": false,
+          "supply": [
+            {
+              "id": 8,
+              "kind": "plate",
+              "container": "plate",
+              "contents": [],
+              "processes": [],
+              "place": {
+                "kind": "counter",
+                "tile": 86
+              }
+            },
+            {
+              "id": 9,
+              "kind": "plate",
+              "container": "plate",
+              "contents": [],
+              "processes": [],
+              "place": {
+                "kind": "counter",
+                "tile": 86
+              }
+            },
+            {
+              "id": 10,
+              "kind": "plate",
+              "container": "plate",
+              "contents": [],
+              "processes": [],
+              "place": {
+                "kind": "counter",
+                "tile": 86
+              }
+            },
+            {
+              "id": 11,
+              "kind": "plate",
+              "container": "plate",
+              "contents": [],
+              "processes": [],
+              "place": {
+                "kind": "counter",
+                "tile": 86
+              }
+            }
+          ]
+        }
+      },
+      "jobs": {
+        "82": {
+          "order": 1,
+          "dish": "satay"
+        }
+      },
+      "plans": {
+        "wok-bot-2": {
+          "target": 68,
+          "path": [],
+          "stillAt": 1284,
+          "stillX": 8.496042255412101,
+          "stillY": 4.510009755921785,
+          "stillHeld": -1,
+          "x": 8.496042255412101,
+          "y": 4.510009755921785,
+          "stalled": 0,
+          "blockedFor": 0,
+          "carrying": -1,
+          "pressed": 0,
+          "recipeOwner": true,
+          "conflictAt": 0,
+          "congested": 0,
+          "yieldUntil": 0
+        }
+      }
+    },
+    {
+      "tick": 7080,
+      "completed": 1,
+      "cooks": [
+        {
+          "id": "human",
+          "x": 7.5,
+          "y": 1.5,
+          "vx": 0,
+          "vy": 0,
+          "kitchen": "coop",
+          "facing": 6,
+          "targetTile": 7
+        },
+        {
+          "id": "wok-bot-2",
+          "x": 3.5000578811201364,
+          "y": 4.498811274462227,
+          "kitchen": "coop",
+          "facing": 2,
+          "vx": 0,
+          "vy": 0,
+          "targetTile": 78,
+          "dashReadyAt": 6992
+        }
+      ],
+      "held": {},
+      "stations": {
+        "5": {
+          "tile": 5,
+          "id": "chop-8",
+          "type": "chop",
+          "kitchen": "coop",
+          "neighbours": [],
+          "content": null,
+          "progress": 0,
+          "total": 180,
+          "doneAge": 0,
+          "burntAge": 0,
+          "warning": false,
+          "fire": false,
+          "fireAge": 0,
+          "extinguish": 0,
+          "workedAt": 6540,
+          "turned": false,
+          "worker": 2
+        },
+        "9": {
+          "tile": 9,
+          "id": "chop-9",
+          "type": "chop",
+          "kitchen": "coop",
+          "neighbours": [
+            10
+          ],
+          "content": null,
+          "progress": 0,
+          "total": 180,
+          "doneAge": 0,
+          "burntAge": 0,
+          "warning": false,
+          "fire": false,
+          "fireAge": 0,
+          "extinguish": 0,
+          "workedAt": 4299,
+          "turned": false,
+          "worker": 2
+        },
+        "10": {
+          "tile": 10,
+          "id": "chop-10",
+          "type": "chop",
+          "kitchen": "coop",
+          "neighbours": [
+            9,
+            11
+          ],
+          "content": null,
+          "progress": 0,
+          "total": 180,
+          "doneAge": 0,
+          "burntAge": 0,
+          "warning": false,
+          "fire": false,
+          "fireAge": 0,
+          "extinguish": 0,
+          "workedAt": 4042,
+          "turned": false,
+          "worker": 2
+        },
+        "11": {
+          "tile": 11,
+          "id": "rice-11",
+          "type": "rice",
+          "kitchen": "coop",
+          "neighbours": [
+            10,
+            12
+          ],
+          "content": null,
+          "progress": 0,
+          "total": 300,
+          "doneAge": 0,
+          "burntAge": 0,
+          "warning": false,
+          "fire": false,
+          "fireAge": 0,
+          "extinguish": 0,
+          "workedAt": 5907,
+          "turned": false,
+          "worker": 2
+        },
+        "12": {
+          "tile": 12,
+          "id": "wok-12",
+          "type": "wok",
+          "kitchen": "coop",
+          "neighbours": [
+            11,
+            13
+          ],
+          "content": null,
+          "progress": 0,
+          "total": 300,
+          "doneAge": 0,
+          "burntAge": 0,
+          "warning": false,
+          "fire": false,
+          "fireAge": 0,
+          "extinguish": 0,
+          "workedAt": 935,
+          "turned": false,
+          "worker": 2
+        },
+        "13": {
+          "tile": 13,
+          "id": "grill-13",
+          "type": "grill",
+          "kitchen": "coop",
+          "neighbours": [
+            12
+          ],
+          "content": null,
+          "progress": 0,
+          "total": 300,
+          "doneAge": 0,
+          "burntAge": 0,
+          "warning": false,
+          "fire": false,
+          "fireAge": 0,
+          "extinguish": 0,
+          "workedAt": -1,
+          "turned": false
+        },
+        "15": {
+          "tile": 15,
+          "id": "dish-rack-24",
+          "type": "dish-rack",
+          "container": "bowl",
+          "kitchen": "coop",
+          "neighbours": [],
+          "content": null,
+          "progress": 0,
+          "total": 0,
+          "doneAge": 0,
+          "burntAge": 0,
+          "warning": false,
+          "fire": false,
+          "fireAge": 0,
+          "extinguish": 0,
+          "workedAt": -1,
+          "turned": false,
+          "supply": [
+            {
+              "id": 0,
+              "kind": "plate",
+              "container": "bowl",
+              "contents": [],
+              "processes": [],
+              "place": {
+                "kind": "counter",
+                "tile": 15
+              }
+            },
+            {
+              "id": 1,
+              "kind": "plate",
+              "container": "bowl",
+              "contents": [],
+              "processes": [],
+              "place": {
+                "kind": "counter",
+                "tile": 15
+              }
+            }
+          ]
+        },
+        "30": {
+          "tile": 30,
+          "id": "dish-rack-25",
+          "type": "dish-rack",
+          "container": "cup",
+          "kitchen": "coop",
+          "neighbours": [],
+          "content": null,
+          "progress": 0,
+          "total": 0,
+          "doneAge": 0,
+          "burntAge": 0,
+          "warning": false,
+          "fire": false,
+          "fireAge": 0,
+          "extinguish": 0,
+          "workedAt": -1,
+          "turned": false,
+          "supply": [
+            {
+              "id": 2,
+              "kind": "plate",
+              "container": "cup",
+              "contents": [],
+              "processes": [],
+              "place": {
+                "kind": "counter",
+                "tile": 30
+              }
+            },
+            {
+              "id": 3,
+              "kind": "plate",
+              "container": "cup",
+              "contents": [],
+              "processes": [],
+              "place": {
+                "kind": "counter",
+                "tile": 30
+              }
+            }
+          ]
+        },
+        "76": {
+          "tile": 76,
+          "id": "pot-14",
+          "type": "pot",
+          "kitchen": "coop",
+          "neighbours": [
+            77
+          ],
+          "content": null,
+          "progress": 0,
+          "total": 300,
+          "doneAge": 0,
+          "burntAge": 0,
+          "warning": false,
+          "fire": false,
+          "fireAge": 0,
+          "extinguish": 0,
+          "workedAt": -1,
+          "turned": false
+        },
+        "77": {
+          "tile": 77,
+          "id": "drinks-15",
+          "type": "drinks",
+          "kitchen": "coop",
+          "neighbours": [
+            76,
+            78
+          ],
+          "content": null,
+          "progress": 0,
+          "total": 180,
+          "doneAge": 0,
+          "burntAge": 0,
+          "warning": false,
+          "fire": false,
+          "fireAge": 0,
+          "extinguish": 0,
+          "workedAt": -1,
+          "turned": false
+        },
+        "78": {
+          "tile": 78,
+          "id": "plating-16",
+          "type": "plating",
+          "kitchen": "coop",
+          "neighbours": [
+            77
+          ],
+          "content": {
+            "id": 6,
+            "kind": "dish",
+            "container": "plate",
+            "contents": [
+              {
+                "id": 23,
+                "kind": "chopped",
+                "ingredient": "chicken",
+                "processes": [
+                  "chop"
+                ]
+              },
+              {
+                "id": 22,
+                "kind": "cooked",
+                "ingredient": "rice",
+                "processes": [
+                  "rice"
+                ]
+              }
+            ],
+            "processes": [],
+            "place": {
+              "kind": "counter",
+              "tile": 78
+            }
+          },
+          "progress": 0,
+          "total": 0,
+          "doneAge": 0,
+          "burntAge": 0,
+          "warning": false,
+          "fire": false,
+          "fireAge": 0,
+          "extinguish": 0,
+          "workedAt": -1,
+          "turned": false
+        },
+        "80": {
+          "tile": 80,
+          "id": "sink-19",
+          "type": "sink",
+          "kitchen": "coop",
+          "neighbours": [
+            81
+          ],
+          "content": null,
+          "progress": 0,
+          "total": 180,
+          "doneAge": 0,
+          "burntAge": 0,
+          "warning": false,
+          "fire": false,
+          "fireAge": 0,
+          "extinguish": 0,
+          "workedAt": 5208,
+          "turned": false,
+          "worker": 2
+        },
+        "81": {
+          "tile": 81,
+          "id": "bin-20",
+          "type": "bin",
+          "kitchen": "coop",
+          "neighbours": [
+            80,
+            82
+          ],
+          "content": null,
+          "progress": 0,
+          "total": 0,
+          "doneAge": 0,
+          "burntAge": 0,
+          "warning": false,
+          "fire": false,
+          "fireAge": 0,
+          "extinguish": 0,
+          "workedAt": -1,
+          "turned": false
+        },
+        "82": {
+          "tile": 82,
+          "id": "plating-21",
+          "type": "plating",
+          "kitchen": "coop",
+          "neighbours": [
+            81
+          ],
+          "content": {
+            "id": 5,
+            "kind": "dish",
+            "container": "plate",
+            "contents": [
+              {
+                "id": 20,
+                "kind": "chopped",
+                "ingredient": "cucumber",
+                "processes": [
+                  "chop"
+                ]
+              }
+            ],
+            "processes": [],
+            "place": {
+              "kind": "counter",
+              "tile": 82
+            }
+          },
+          "progress": 0,
+          "total": 0,
+          "doneAge": 0,
+          "burntAge": 0,
+          "warning": false,
+          "fire": false,
+          "fireAge": 0,
+          "extinguish": 0,
+          "workedAt": -1,
+          "turned": false
+        },
+        "83": {
+          "tile": 83,
+          "id": "serving-17",
+          "type": "serving",
+          "kitchen": "coop",
+          "neighbours": [],
+          "content": null,
+          "progress": 0,
+          "total": 0,
+          "doneAge": 0,
+          "burntAge": 0,
+          "warning": false,
+          "fire": false,
+          "fireAge": 0,
+          "extinguish": 0,
+          "workedAt": -1,
+          "turned": false
+        },
+        "84": {
+          "tile": 84,
+          "id": "return-counter-18",
+          "type": "return-counter",
+          "kitchen": "coop",
+          "neighbours": [],
+          "content": null,
+          "progress": 0,
+          "total": 0,
+          "doneAge": 0,
+          "burntAge": 0,
+          "warning": false,
+          "fire": false,
+          "fireAge": 0,
+          "extinguish": 0,
+          "workedAt": -1,
+          "turned": false,
+          "supply": []
+        },
+        "85": {
+          "tile": 85,
+          "id": "dish-rack-22",
+          "type": "dish-rack",
+          "container": "plate",
+          "kitchen": "coop",
+          "neighbours": [],
+          "content": null,
+          "progress": 0,
+          "total": 0,
+          "doneAge": 0,
+          "burntAge": 0,
+          "warning": false,
+          "fire": false,
+          "fireAge": 0,
+          "extinguish": 0,
+          "workedAt": -1,
+          "turned": false,
+          "supply": [
+            {
+              "id": 7,
+              "kind": "plate",
+              "container": "plate",
+              "contents": [],
+              "processes": [],
+              "place": {
+                "kind": "counter",
+                "tile": 85
+              }
+            },
+            {
+              "id": 4,
+              "kind": "plate",
+              "container": "plate",
+              "contents": [],
+              "processes": [],
+              "place": {
+                "kind": "counter",
+                "tile": 85
+              }
+            }
+          ]
+        },
+        "86": {
+          "tile": 86,
+          "id": "dish-rack-23",
+          "type": "dish-rack",
+          "container": "plate",
+          "kitchen": "coop",
+          "neighbours": [],
+          "content": null,
+          "progress": 0,
+          "total": 0,
+          "doneAge": 0,
+          "burntAge": 0,
+          "warning": false,
+          "fire": false,
+          "fireAge": 0,
+          "extinguish": 0,
+          "workedAt": -1,
+          "turned": false,
+          "supply": [
+            {
+              "id": 8,
+              "kind": "plate",
+              "container": "plate",
+              "contents": [],
+              "processes": [],
+              "place": {
+                "kind": "counter",
+                "tile": 86
+              }
+            },
+            {
+              "id": 9,
+              "kind": "plate",
+              "container": "plate",
+              "contents": [],
+              "processes": [],
+              "place": {
+                "kind": "counter",
+                "tile": 86
+              }
+            },
+            {
+              "id": 10,
+              "kind": "plate",
+              "container": "plate",
+              "contents": [],
+              "processes": [],
+              "place": {
+                "kind": "counter",
+                "tile": 86
+              }
+            },
+            {
+              "id": 11,
+              "kind": "plate",
+              "container": "plate",
+              "contents": [],
+              "processes": [],
+              "place": {
+                "kind": "counter",
+                "tile": 86
+              }
+            }
+          ]
+        }
+      },
+      "jobs": {
+        "78": {
+          "order": 5,
+          "dish": "chicken-rice",
+          "portion": 6
+        },
+        "82": {
+          "order": 4,
+          "dish": "char-kway-teow",
+          "portion": 5
+        }
+      },
+      "plans": {
+        "wok-bot-2": {
+          "target": 63,
+          "path": [],
+          "stillAt": 7037,
+          "stillX": 3.5000578811201364,
+          "stillY": 4.498811274462227,
+          "stillHeld": -1,
+          "x": 3.5000578811201364,
+          "y": 4.498811274462227,
+          "stalled": 0,
+          "approach": {
+            "tile": 7,
+            "humans": "human:7.5:1.5",
+            "points": []
+          },
+          "blockedFor": 0,
+          "carrying": -1,
+          "pressed": 0,
+          "recipeOwner": true,
+          "conflictAt": 0,
+          "congested": 0,
+          "yieldUntil": 1704,
+          "yieldGoal": 54,
+          "order": 5
+        }
+      }
+    },
+    {
+      "tick": 7200,
+      "completed": 1,
+      "cooks": [
+        {
+          "id": "human",
+          "x": 7.5,
+          "y": 1.5,
+          "vx": 0,
+          "vy": 0,
+          "kitchen": "coop",
+          "facing": 6,
+          "targetTile": 7
+        },
+        {
+          "id": "wok-bot-2",
+          "x": 3.5000578811201364,
+          "y": 4.498811274462227,
+          "kitchen": "coop",
+          "facing": 2,
+          "vx": 0,
+          "vy": 0,
+          "targetTile": 78,
+          "dashReadyAt": 6992
+        }
+      ],
+      "held": {},
+      "stations": {
+        "5": {
+          "tile": 5,
+          "id": "chop-8",
+          "type": "chop",
+          "kitchen": "coop",
+          "neighbours": [],
+          "content": null,
+          "progress": 0,
+          "total": 180,
+          "doneAge": 0,
+          "burntAge": 0,
+          "warning": false,
+          "fire": false,
+          "fireAge": 0,
+          "extinguish": 0,
+          "workedAt": 6540,
+          "turned": false,
+          "worker": 2
+        },
+        "9": {
+          "tile": 9,
+          "id": "chop-9",
+          "type": "chop",
+          "kitchen": "coop",
+          "neighbours": [
+            10
+          ],
+          "content": null,
+          "progress": 0,
+          "total": 180,
+          "doneAge": 0,
+          "burntAge": 0,
+          "warning": false,
+          "fire": false,
+          "fireAge": 0,
+          "extinguish": 0,
+          "workedAt": 4299,
+          "turned": false,
+          "worker": 2
+        },
+        "10": {
+          "tile": 10,
+          "id": "chop-10",
+          "type": "chop",
+          "kitchen": "coop",
+          "neighbours": [
+            9,
+            11
+          ],
+          "content": null,
+          "progress": 0,
+          "total": 180,
+          "doneAge": 0,
+          "burntAge": 0,
+          "warning": false,
+          "fire": false,
+          "fireAge": 0,
+          "extinguish": 0,
+          "workedAt": 4042,
+          "turned": false,
+          "worker": 2
+        },
+        "11": {
+          "tile": 11,
+          "id": "rice-11",
+          "type": "rice",
+          "kitchen": "coop",
+          "neighbours": [
+            10,
+            12
+          ],
+          "content": null,
+          "progress": 0,
+          "total": 300,
+          "doneAge": 0,
+          "burntAge": 0,
+          "warning": false,
+          "fire": false,
+          "fireAge": 0,
+          "extinguish": 0,
+          "workedAt": 5907,
+          "turned": false,
+          "worker": 2
+        },
+        "12": {
+          "tile": 12,
+          "id": "wok-12",
+          "type": "wok",
+          "kitchen": "coop",
+          "neighbours": [
+            11,
+            13
+          ],
+          "content": null,
+          "progress": 0,
+          "total": 300,
+          "doneAge": 0,
+          "burntAge": 0,
+          "warning": false,
+          "fire": false,
+          "fireAge": 0,
+          "extinguish": 0,
+          "workedAt": 935,
+          "turned": false,
+          "worker": 2
+        },
+        "13": {
+          "tile": 13,
+          "id": "grill-13",
+          "type": "grill",
+          "kitchen": "coop",
+          "neighbours": [
+            12
+          ],
+          "content": null,
+          "progress": 0,
+          "total": 300,
+          "doneAge": 0,
+          "burntAge": 0,
+          "warning": false,
+          "fire": false,
+          "fireAge": 0,
+          "extinguish": 0,
+          "workedAt": -1,
+          "turned": false
+        },
+        "15": {
+          "tile": 15,
+          "id": "dish-rack-24",
+          "type": "dish-rack",
+          "container": "bowl",
+          "kitchen": "coop",
+          "neighbours": [],
+          "content": null,
+          "progress": 0,
+          "total": 0,
+          "doneAge": 0,
+          "burntAge": 0,
+          "warning": false,
+          "fire": false,
+          "fireAge": 0,
+          "extinguish": 0,
+          "workedAt": -1,
+          "turned": false,
+          "supply": [
+            {
+              "id": 0,
+              "kind": "plate",
+              "container": "bowl",
+              "contents": [],
+              "processes": [],
+              "place": {
+                "kind": "counter",
+                "tile": 15
+              }
+            },
+            {
+              "id": 1,
+              "kind": "plate",
+              "container": "bowl",
+              "contents": [],
+              "processes": [],
+              "place": {
+                "kind": "counter",
+                "tile": 15
+              }
+            }
+          ]
+        },
+        "30": {
+          "tile": 30,
+          "id": "dish-rack-25",
+          "type": "dish-rack",
+          "container": "cup",
+          "kitchen": "coop",
+          "neighbours": [],
+          "content": null,
+          "progress": 0,
+          "total": 0,
+          "doneAge": 0,
+          "burntAge": 0,
+          "warning": false,
+          "fire": false,
+          "fireAge": 0,
+          "extinguish": 0,
+          "workedAt": -1,
+          "turned": false,
+          "supply": [
+            {
+              "id": 2,
+              "kind": "plate",
+              "container": "cup",
+              "contents": [],
+              "processes": [],
+              "place": {
+                "kind": "counter",
+                "tile": 30
+              }
+            },
+            {
+              "id": 3,
+              "kind": "plate",
+              "container": "cup",
+              "contents": [],
+              "processes": [],
+              "place": {
+                "kind": "counter",
+                "tile": 30
+              }
+            }
+          ]
+        },
+        "76": {
+          "tile": 76,
+          "id": "pot-14",
+          "type": "pot",
+          "kitchen": "coop",
+          "neighbours": [
+            77
+          ],
+          "content": null,
+          "progress": 0,
+          "total": 300,
+          "doneAge": 0,
+          "burntAge": 0,
+          "warning": false,
+          "fire": false,
+          "fireAge": 0,
+          "extinguish": 0,
+          "workedAt": -1,
+          "turned": false
+        },
+        "77": {
+          "tile": 77,
+          "id": "drinks-15",
+          "type": "drinks",
+          "kitchen": "coop",
+          "neighbours": [
+            76,
+            78
+          ],
+          "content": null,
+          "progress": 0,
+          "total": 180,
+          "doneAge": 0,
+          "burntAge": 0,
+          "warning": false,
+          "fire": false,
+          "fireAge": 0,
+          "extinguish": 0,
+          "workedAt": -1,
+          "turned": false
+        },
+        "78": {
+          "tile": 78,
+          "id": "plating-16",
+          "type": "plating",
+          "kitchen": "coop",
+          "neighbours": [
+            77
+          ],
+          "content": {
+            "id": 6,
+            "kind": "dish",
+            "container": "plate",
+            "contents": [
+              {
+                "id": 23,
+                "kind": "chopped",
+                "ingredient": "chicken",
+                "processes": [
+                  "chop"
+                ]
+              },
+              {
+                "id": 22,
+                "kind": "cooked",
+                "ingredient": "rice",
+                "processes": [
+                  "rice"
+                ]
+              }
+            ],
+            "processes": [],
+            "place": {
+              "kind": "counter",
+              "tile": 78
+            }
+          },
+          "progress": 0,
+          "total": 0,
+          "doneAge": 0,
+          "burntAge": 0,
+          "warning": false,
+          "fire": false,
+          "fireAge": 0,
+          "extinguish": 0,
+          "workedAt": -1,
+          "turned": false
+        },
+        "80": {
+          "tile": 80,
+          "id": "sink-19",
+          "type": "sink",
+          "kitchen": "coop",
+          "neighbours": [
+            81
+          ],
+          "content": null,
+          "progress": 0,
+          "total": 180,
+          "doneAge": 0,
+          "burntAge": 0,
+          "warning": false,
+          "fire": false,
+          "fireAge": 0,
+          "extinguish": 0,
+          "workedAt": 5208,
+          "turned": false,
+          "worker": 2
+        },
+        "81": {
+          "tile": 81,
+          "id": "bin-20",
+          "type": "bin",
+          "kitchen": "coop",
+          "neighbours": [
+            80,
+            82
+          ],
+          "content": null,
+          "progress": 0,
+          "total": 0,
+          "doneAge": 0,
+          "burntAge": 0,
+          "warning": false,
+          "fire": false,
+          "fireAge": 0,
+          "extinguish": 0,
+          "workedAt": -1,
+          "turned": false
+        },
+        "82": {
+          "tile": 82,
+          "id": "plating-21",
+          "type": "plating",
+          "kitchen": "coop",
+          "neighbours": [
+            81
+          ],
+          "content": {
+            "id": 5,
+            "kind": "dish",
+            "container": "plate",
+            "contents": [
+              {
+                "id": 20,
+                "kind": "chopped",
+                "ingredient": "cucumber",
+                "processes": [
+                  "chop"
+                ]
+              }
+            ],
+            "processes": [],
+            "place": {
+              "kind": "counter",
+              "tile": 82
+            }
+          },
+          "progress": 0,
+          "total": 0,
+          "doneAge": 0,
+          "burntAge": 0,
+          "warning": false,
+          "fire": false,
+          "fireAge": 0,
+          "extinguish": 0,
+          "workedAt": -1,
+          "turned": false
+        },
+        "83": {
+          "tile": 83,
+          "id": "serving-17",
+          "type": "serving",
+          "kitchen": "coop",
+          "neighbours": [],
+          "content": null,
+          "progress": 0,
+          "total": 0,
+          "doneAge": 0,
+          "burntAge": 0,
+          "warning": false,
+          "fire": false,
+          "fireAge": 0,
+          "extinguish": 0,
+          "workedAt": -1,
+          "turned": false
+        },
+        "84": {
+          "tile": 84,
+          "id": "return-counter-18",
+          "type": "return-counter",
+          "kitchen": "coop",
+          "neighbours": [],
+          "content": null,
+          "progress": 0,
+          "total": 0,
+          "doneAge": 0,
+          "burntAge": 0,
+          "warning": false,
+          "fire": false,
+          "fireAge": 0,
+          "extinguish": 0,
+          "workedAt": -1,
+          "turned": false,
+          "supply": []
+        },
+        "85": {
+          "tile": 85,
+          "id": "dish-rack-22",
+          "type": "dish-rack",
+          "container": "plate",
+          "kitchen": "coop",
+          "neighbours": [],
+          "content": null,
+          "progress": 0,
+          "total": 0,
+          "doneAge": 0,
+          "burntAge": 0,
+          "warning": false,
+          "fire": false,
+          "fireAge": 0,
+          "extinguish": 0,
+          "workedAt": -1,
+          "turned": false,
+          "supply": [
+            {
+              "id": 7,
+              "kind": "plate",
+              "container": "plate",
+              "contents": [],
+              "processes": [],
+              "place": {
+                "kind": "counter",
+                "tile": 85
+              }
+            },
+            {
+              "id": 4,
+              "kind": "plate",
+              "container": "plate",
+              "contents": [],
+              "processes": [],
+              "place": {
+                "kind": "counter",
+                "tile": 85
+              }
+            }
+          ]
+        },
+        "86": {
+          "tile": 86,
+          "id": "dish-rack-23",
+          "type": "dish-rack",
+          "container": "plate",
+          "kitchen": "coop",
+          "neighbours": [],
+          "content": null,
+          "progress": 0,
+          "total": 0,
+          "doneAge": 0,
+          "burntAge": 0,
+          "warning": false,
+          "fire": false,
+          "fireAge": 0,
+          "extinguish": 0,
+          "workedAt": -1,
+          "turned": false,
+          "supply": [
+            {
+              "id": 8,
+              "kind": "plate",
+              "container": "plate",
+              "contents": [],
+              "processes": [],
+              "place": {
+                "kind": "counter",
+                "tile": 86
+              }
+            },
+            {
+              "id": 9,
+              "kind": "plate",
+              "container": "plate",
+              "contents": [],
+              "processes": [],
+              "place": {
+                "kind": "counter",
+                "tile": 86
+              }
+            },
+            {
+              "id": 10,
+              "kind": "plate",
+              "container": "plate",
+              "contents": [],
+              "processes": [],
+              "place": {
+                "kind": "counter",
+                "tile": 86
+              }
+            },
+            {
+              "id": 11,
+              "kind": "plate",
+              "container": "plate",
+              "contents": [],
+              "processes": [],
+              "place": {
+                "kind": "counter",
+                "tile": 86
+              }
+            }
+          ]
+        }
+      },
+      "jobs": {
+        "78": {
+          "order": 5,
+          "dish": "chicken-rice",
+          "portion": 6
+        },
+        "82": {
+          "order": 4,
+          "dish": "char-kway-teow",
+          "portion": 5
+        }
+      },
+      "plans": {
+        "wok-bot-2": {
+          "target": 63,
+          "path": [],
+          "stillAt": 7037,
+          "stillX": 3.5000578811201364,
+          "stillY": 4.498811274462227,
+          "stillHeld": -1,
+          "x": 3.5000578811201364,
+          "y": 4.498811274462227,
+          "stalled": 0,
+          "approach": {
+            "tile": 7,
+            "humans": "human:7.5:1.5",
+            "points": []
+          },
+          "blockedFor": 0,
+          "carrying": -1,
+          "pressed": 0,
+          "recipeOwner": true,
+          "conflictAt": 0,
+          "congested": 0,
+          "yieldUntil": 1704,
+          "yieldGoal": 54,
+          "order": 5
+        }
+      }
+    },
+    {
+      "tick": 7260,
+      "completed": 1,
+      "cooks": [
+        {
+          "id": "human",
+          "x": 7.5,
+          "y": 1.5,
+          "vx": 0,
+          "vy": 0,
+          "kitchen": "coop",
+          "facing": 6,
+          "targetTile": 7
+        },
+        {
+          "id": "wok-bot-2",
+          "x": 4.898753123142994,
+          "y": 3.498495841237642,
+          "kitchen": "coop",
+          "facing": 0,
+          "vx": 2.999990612046938,
+          "vy": 0.007505173564793793,
+          "targetTile": null,
+          "dashReadyAt": 7304
+        }
+      ],
+      "held": {},
+      "stations": {
+        "5": {
+          "tile": 5,
+          "id": "chop-8",
+          "type": "chop",
+          "kitchen": "coop",
+          "neighbours": [],
+          "content": null,
+          "progress": 0,
+          "total": 180,
+          "doneAge": 0,
+          "burntAge": 0,
+          "warning": false,
+          "fire": false,
+          "fireAge": 0,
+          "extinguish": 0,
+          "workedAt": 6540,
+          "turned": false,
+          "worker": 2
+        },
+        "9": {
+          "tile": 9,
+          "id": "chop-9",
+          "type": "chop",
+          "kitchen": "coop",
+          "neighbours": [
+            10
+          ],
+          "content": null,
+          "progress": 0,
+          "total": 180,
+          "doneAge": 0,
+          "burntAge": 0,
+          "warning": false,
+          "fire": false,
+          "fireAge": 0,
+          "extinguish": 0,
+          "workedAt": 4299,
+          "turned": false,
+          "worker": 2
+        },
+        "10": {
+          "tile": 10,
+          "id": "chop-10",
+          "type": "chop",
+          "kitchen": "coop",
+          "neighbours": [
+            9,
+            11
+          ],
+          "content": null,
+          "progress": 0,
+          "total": 180,
+          "doneAge": 0,
+          "burntAge": 0,
+          "warning": false,
+          "fire": false,
+          "fireAge": 0,
+          "extinguish": 0,
+          "workedAt": 4042,
+          "turned": false,
+          "worker": 2
+        },
+        "11": {
+          "tile": 11,
+          "id": "rice-11",
+          "type": "rice",
+          "kitchen": "coop",
+          "neighbours": [
+            10,
+            12
+          ],
+          "content": null,
+          "progress": 0,
+          "total": 300,
+          "doneAge": 0,
+          "burntAge": 0,
+          "warning": false,
+          "fire": false,
+          "fireAge": 0,
+          "extinguish": 0,
+          "workedAt": 5907,
+          "turned": false,
+          "worker": 2
+        },
+        "12": {
+          "tile": 12,
+          "id": "wok-12",
+          "type": "wok",
+          "kitchen": "coop",
+          "neighbours": [
+            11,
+            13
+          ],
+          "content": null,
+          "progress": 0,
+          "total": 300,
+          "doneAge": 0,
+          "burntAge": 0,
+          "warning": false,
+          "fire": false,
+          "fireAge": 0,
+          "extinguish": 0,
+          "workedAt": 935,
+          "turned": false,
+          "worker": 2
+        },
+        "13": {
+          "tile": 13,
+          "id": "grill-13",
+          "type": "grill",
+          "kitchen": "coop",
+          "neighbours": [
+            12
+          ],
+          "content": null,
+          "progress": 0,
+          "total": 300,
+          "doneAge": 0,
+          "burntAge": 0,
+          "warning": false,
+          "fire": false,
+          "fireAge": 0,
+          "extinguish": 0,
+          "workedAt": -1,
+          "turned": false
+        },
+        "15": {
+          "tile": 15,
+          "id": "dish-rack-24",
+          "type": "dish-rack",
+          "container": "bowl",
+          "kitchen": "coop",
+          "neighbours": [],
+          "content": null,
+          "progress": 0,
+          "total": 0,
+          "doneAge": 0,
+          "burntAge": 0,
+          "warning": false,
+          "fire": false,
+          "fireAge": 0,
+          "extinguish": 0,
+          "workedAt": -1,
+          "turned": false,
+          "supply": [
+            {
+              "id": 0,
+              "kind": "plate",
+              "container": "bowl",
+              "contents": [],
+              "processes": [],
+              "place": {
+                "kind": "counter",
+                "tile": 15
+              }
+            },
+            {
+              "id": 1,
+              "kind": "plate",
+              "container": "bowl",
+              "contents": [],
+              "processes": [],
+              "place": {
+                "kind": "counter",
+                "tile": 15
+              }
+            }
+          ]
+        },
+        "30": {
+          "tile": 30,
+          "id": "dish-rack-25",
+          "type": "dish-rack",
+          "container": "cup",
+          "kitchen": "coop",
+          "neighbours": [],
+          "content": null,
+          "progress": 0,
+          "total": 0,
+          "doneAge": 0,
+          "burntAge": 0,
+          "warning": false,
+          "fire": false,
+          "fireAge": 0,
+          "extinguish": 0,
+          "workedAt": -1,
+          "turned": false,
+          "supply": [
+            {
+              "id": 2,
+              "kind": "plate",
+              "container": "cup",
+              "contents": [],
+              "processes": [],
+              "place": {
+                "kind": "counter",
+                "tile": 30
+              }
+            },
+            {
+              "id": 3,
+              "kind": "plate",
+              "container": "cup",
+              "contents": [],
+              "processes": [],
+              "place": {
+                "kind": "counter",
+                "tile": 30
+              }
+            }
+          ]
+        },
+        "76": {
+          "tile": 76,
+          "id": "pot-14",
+          "type": "pot",
+          "kitchen": "coop",
+          "neighbours": [
+            77
+          ],
+          "content": null,
+          "progress": 0,
+          "total": 300,
+          "doneAge": 0,
+          "burntAge": 0,
+          "warning": false,
+          "fire": false,
+          "fireAge": 0,
+          "extinguish": 0,
+          "workedAt": -1,
+          "turned": false
+        },
+        "77": {
+          "tile": 77,
+          "id": "drinks-15",
+          "type": "drinks",
+          "kitchen": "coop",
+          "neighbours": [
+            76,
+            78
+          ],
+          "content": null,
+          "progress": 0,
+          "total": 180,
+          "doneAge": 0,
+          "burntAge": 0,
+          "warning": false,
+          "fire": false,
+          "fireAge": 0,
+          "extinguish": 0,
+          "workedAt": -1,
+          "turned": false
+        },
+        "78": {
+          "tile": 78,
+          "id": "plating-16",
+          "type": "plating",
+          "kitchen": "coop",
+          "neighbours": [
+            77
+          ],
+          "content": {
+            "id": 6,
+            "kind": "dish",
+            "container": "plate",
+            "contents": [
+              {
+                "id": 23,
+                "kind": "chopped",
+                "ingredient": "chicken",
+                "processes": [
+                  "chop"
+                ]
+              },
+              {
+                "id": 22,
+                "kind": "cooked",
+                "ingredient": "rice",
+                "processes": [
+                  "rice"
+                ]
+              }
+            ],
+            "processes": [],
+            "place": {
+              "kind": "counter",
+              "tile": 78
+            }
+          },
+          "progress": 0,
+          "total": 0,
+          "doneAge": 0,
+          "burntAge": 0,
+          "warning": false,
+          "fire": false,
+          "fireAge": 0,
+          "extinguish": 0,
+          "workedAt": -1,
+          "turned": false
+        },
+        "80": {
+          "tile": 80,
+          "id": "sink-19",
+          "type": "sink",
+          "kitchen": "coop",
+          "neighbours": [
+            81
+          ],
+          "content": null,
+          "progress": 0,
+          "total": 180,
+          "doneAge": 0,
+          "burntAge": 0,
+          "warning": false,
+          "fire": false,
+          "fireAge": 0,
+          "extinguish": 0,
+          "workedAt": 5208,
+          "turned": false,
+          "worker": 2
+        },
+        "81": {
+          "tile": 81,
+          "id": "bin-20",
+          "type": "bin",
+          "kitchen": "coop",
+          "neighbours": [
+            80,
+            82
+          ],
+          "content": null,
+          "progress": 0,
+          "total": 0,
+          "doneAge": 0,
+          "burntAge": 0,
+          "warning": false,
+          "fire": false,
+          "fireAge": 0,
+          "extinguish": 0,
+          "workedAt": -1,
+          "turned": false
+        },
+        "82": {
+          "tile": 82,
+          "id": "plating-21",
+          "type": "plating",
+          "kitchen": "coop",
+          "neighbours": [
+            81
+          ],
+          "content": {
+            "id": 5,
+            "kind": "dish",
+            "container": "plate",
+            "contents": [
+              {
+                "id": 20,
+                "kind": "chopped",
+                "ingredient": "cucumber",
+                "processes": [
+                  "chop"
+                ]
+              }
+            ],
+            "processes": [],
+            "place": {
+              "kind": "counter",
+              "tile": 82
+            }
+          },
+          "progress": 0,
+          "total": 0,
+          "doneAge": 0,
+          "burntAge": 0,
+          "warning": false,
+          "fire": false,
+          "fireAge": 0,
+          "extinguish": 0,
+          "workedAt": -1,
+          "turned": false
+        },
+        "83": {
+          "tile": 83,
+          "id": "serving-17",
+          "type": "serving",
+          "kitchen": "coop",
+          "neighbours": [],
+          "content": null,
+          "progress": 0,
+          "total": 0,
+          "doneAge": 0,
+          "burntAge": 0,
+          "warning": false,
+          "fire": false,
+          "fireAge": 0,
+          "extinguish": 0,
+          "workedAt": -1,
+          "turned": false
+        },
+        "84": {
+          "tile": 84,
+          "id": "return-counter-18",
+          "type": "return-counter",
+          "kitchen": "coop",
+          "neighbours": [],
+          "content": null,
+          "progress": 0,
+          "total": 0,
+          "doneAge": 0,
+          "burntAge": 0,
+          "warning": false,
+          "fire": false,
+          "fireAge": 0,
+          "extinguish": 0,
+          "workedAt": -1,
+          "turned": false,
+          "supply": []
+        },
+        "85": {
+          "tile": 85,
+          "id": "dish-rack-22",
+          "type": "dish-rack",
+          "container": "plate",
+          "kitchen": "coop",
+          "neighbours": [],
+          "content": null,
+          "progress": 0,
+          "total": 0,
+          "doneAge": 0,
+          "burntAge": 0,
+          "warning": false,
+          "fire": false,
+          "fireAge": 0,
+          "extinguish": 0,
+          "workedAt": -1,
+          "turned": false,
+          "supply": [
+            {
+              "id": 7,
+              "kind": "plate",
+              "container": "plate",
+              "contents": [],
+              "processes": [],
+              "place": {
+                "kind": "counter",
+                "tile": 85
+              }
+            },
+            {
+              "id": 4,
+              "kind": "plate",
+              "container": "plate",
+              "contents": [],
+              "processes": [],
+              "place": {
+                "kind": "counter",
+                "tile": 85
+              }
+            }
+          ]
+        },
+        "86": {
+          "tile": 86,
+          "id": "dish-rack-23",
+          "type": "dish-rack",
+          "container": "plate",
+          "kitchen": "coop",
+          "neighbours": [],
+          "content": null,
+          "progress": 0,
+          "total": 0,
+          "doneAge": 0,
+          "burntAge": 0,
+          "warning": false,
+          "fire": false,
+          "fireAge": 0,
+          "extinguish": 0,
+          "workedAt": -1,
+          "turned": false,
+          "supply": [
+            {
+              "id": 8,
+              "kind": "plate",
+              "container": "plate",
+              "contents": [],
+              "processes": [],
+              "place": {
+                "kind": "counter",
+                "tile": 86
+              }
+            },
+            {
+              "id": 9,
+              "kind": "plate",
+              "container": "plate",
+              "contents": [],
+              "processes": [],
+              "place": {
+                "kind": "counter",
+                "tile": 86
+              }
+            },
+            {
+              "id": 10,
+              "kind": "plate",
+              "container": "plate",
+              "contents": [],
+              "processes": [],
+              "place": {
+                "kind": "counter",
+                "tile": 86
+              }
+            },
+            {
+              "id": 11,
+              "kind": "plate",
+              "container": "plate",
+              "contents": [],
+              "processes": [],
+              "place": {
+                "kind": "counter",
+                "tile": 86
+              }
+            }
+          ]
+        }
+      },
+      "jobs": {
+        "78": {
+          "order": 5,
+          "dish": "chicken-rice",
+          "portion": 6
+        }
+      },
+      "plans": {
+        "wok-bot-2": {
+          "target": 66,
+          "path": [
+            50,
+            51,
+            66
+          ],
+          "work": 66,
+          "stillAt": 7251,
+          "stillX": 4.648635303146125,
+          "stillY": 3.49274490066439,
+          "stillHeld": -1,
+          "x": 4.648635303146125,
+          "y": 3.49274490066439,
+          "stalled": 8,
+          "approach": {
+            "tile": 7,
+            "humans": "human:7.5:1.5",
+            "points": []
+          },
+          "blockedFor": 0,
+          "carrying": -1,
+          "pressed": 0,
+          "recipeOwner": true,
+          "conflictAt": 0,
+          "congested": 0,
+          "yieldUntil": 1704,
+          "yieldGoal": 54,
+          "order": 5,
+          "serialWork": true
+        }
+      }
+    },
+    {
+      "tick": 7380,
+      "completed": 1,
+      "cooks": [
+        {
+          "id": "human",
+          "x": 7.5,
+          "y": 1.5,
+          "vx": 0,
+          "vy": 0,
+          "kitchen": "coop",
+          "facing": 6,
+          "targetTile": 7
+        },
+        {
+          "id": "wok-bot-2",
+          "x": 3.6007844547037378,
+          "y": 3.499990242953699,
+          "kitchen": "coop",
+          "facing": 4,
+          "vx": -2.999999985941438,
+          "vy": 0.00029043307176378674,
+          "targetTile": null,
+          "dashReadyAt": 7397
+        }
+      ],
+      "held": {
+        "wok-bot-2": {
+          "id": 16,
+          "kind": "chopped",
+          "processes": [
+            "chop"
+          ],
+          "ingredient": "cucumber",
+          "place": {
+            "kind": "held",
+            "cook": "wok-bot-2"
+          }
+        }
+      },
+      "stations": {
+        "5": {
+          "tile": 5,
+          "id": "chop-8",
+          "type": "chop",
+          "kitchen": "coop",
+          "neighbours": [],
+          "content": null,
+          "progress": 0,
+          "total": 180,
+          "doneAge": 0,
+          "burntAge": 0,
+          "warning": false,
+          "fire": false,
+          "fireAge": 0,
+          "extinguish": 0,
+          "workedAt": 6540,
+          "turned": false,
+          "worker": 2
+        },
+        "9": {
+          "tile": 9,
+          "id": "chop-9",
+          "type": "chop",
+          "kitchen": "coop",
+          "neighbours": [
+            10
+          ],
+          "content": null,
+          "progress": 0,
+          "total": 180,
+          "doneAge": 0,
+          "burntAge": 0,
+          "warning": false,
+          "fire": false,
+          "fireAge": 0,
+          "extinguish": 0,
+          "workedAt": 4299,
+          "turned": false,
+          "worker": 2
+        },
+        "10": {
+          "tile": 10,
+          "id": "chop-10",
+          "type": "chop",
+          "kitchen": "coop",
+          "neighbours": [
+            9,
+            11
+          ],
+          "content": null,
+          "progress": 0,
+          "total": 180,
+          "doneAge": 0,
+          "burntAge": 0,
+          "warning": false,
+          "fire": false,
+          "fireAge": 0,
+          "extinguish": 0,
+          "workedAt": 4042,
+          "turned": false,
+          "worker": 2
+        },
+        "11": {
+          "tile": 11,
+          "id": "rice-11",
+          "type": "rice",
+          "kitchen": "coop",
+          "neighbours": [
+            10,
+            12
+          ],
+          "content": null,
+          "progress": 0,
+          "total": 300,
+          "doneAge": 0,
+          "burntAge": 0,
+          "warning": false,
+          "fire": false,
+          "fireAge": 0,
+          "extinguish": 0,
+          "workedAt": 5907,
+          "turned": false,
+          "worker": 2
+        },
+        "12": {
+          "tile": 12,
+          "id": "wok-12",
+          "type": "wok",
+          "kitchen": "coop",
+          "neighbours": [
+            11,
+            13
+          ],
+          "content": null,
+          "progress": 0,
+          "total": 300,
+          "doneAge": 0,
+          "burntAge": 0,
+          "warning": false,
+          "fire": false,
+          "fireAge": 0,
+          "extinguish": 0,
+          "workedAt": 935,
+          "turned": false,
+          "worker": 2
+        },
+        "13": {
+          "tile": 13,
+          "id": "grill-13",
+          "type": "grill",
+          "kitchen": "coop",
+          "neighbours": [
+            12
+          ],
+          "content": null,
+          "progress": 0,
+          "total": 300,
+          "doneAge": 0,
+          "burntAge": 0,
+          "warning": false,
+          "fire": false,
+          "fireAge": 0,
+          "extinguish": 0,
+          "workedAt": -1,
+          "turned": false
+        },
+        "15": {
+          "tile": 15,
+          "id": "dish-rack-24",
+          "type": "dish-rack",
+          "container": "bowl",
+          "kitchen": "coop",
+          "neighbours": [],
+          "content": null,
+          "progress": 0,
+          "total": 0,
+          "doneAge": 0,
+          "burntAge": 0,
+          "warning": false,
+          "fire": false,
+          "fireAge": 0,
+          "extinguish": 0,
+          "workedAt": -1,
+          "turned": false,
+          "supply": [
+            {
+              "id": 0,
+              "kind": "plate",
+              "container": "bowl",
+              "contents": [],
+              "processes": [],
+              "place": {
+                "kind": "counter",
+                "tile": 15
+              }
+            },
+            {
+              "id": 1,
+              "kind": "plate",
+              "container": "bowl",
+              "contents": [],
+              "processes": [],
+              "place": {
+                "kind": "counter",
+                "tile": 15
+              }
+            }
+          ]
+        },
+        "30": {
+          "tile": 30,
+          "id": "dish-rack-25",
+          "type": "dish-rack",
+          "container": "cup",
+          "kitchen": "coop",
+          "neighbours": [],
+          "content": null,
+          "progress": 0,
+          "total": 0,
+          "doneAge": 0,
+          "burntAge": 0,
+          "warning": false,
+          "fire": false,
+          "fireAge": 0,
+          "extinguish": 0,
+          "workedAt": -1,
+          "turned": false,
+          "supply": [
+            {
+              "id": 2,
+              "kind": "plate",
+              "container": "cup",
+              "contents": [],
+              "processes": [],
+              "place": {
+                "kind": "counter",
+                "tile": 30
+              }
+            },
+            {
+              "id": 3,
+              "kind": "plate",
+              "container": "cup",
+              "contents": [],
+              "processes": [],
+              "place": {
+                "kind": "counter",
+                "tile": 30
+              }
+            }
+          ]
+        },
+        "76": {
+          "tile": 76,
+          "id": "pot-14",
+          "type": "pot",
+          "kitchen": "coop",
+          "neighbours": [
+            77
+          ],
+          "content": null,
+          "progress": 0,
+          "total": 300,
+          "doneAge": 0,
+          "burntAge": 0,
+          "warning": false,
+          "fire": false,
+          "fireAge": 0,
+          "extinguish": 0,
+          "workedAt": -1,
+          "turned": false
+        },
+        "77": {
+          "tile": 77,
+          "id": "drinks-15",
+          "type": "drinks",
+          "kitchen": "coop",
+          "neighbours": [
+            76,
+            78
+          ],
+          "content": null,
+          "progress": 0,
+          "total": 180,
+          "doneAge": 0,
+          "burntAge": 0,
+          "warning": false,
+          "fire": false,
+          "fireAge": 0,
+          "extinguish": 0,
+          "workedAt": -1,
+          "turned": false
+        },
+        "78": {
+          "tile": 78,
+          "id": "plating-16",
+          "type": "plating",
+          "kitchen": "coop",
+          "neighbours": [
+            77
+          ],
+          "content": {
+            "id": 6,
+            "kind": "dish",
+            "container": "plate",
+            "contents": [
+              {
+                "id": 23,
+                "kind": "chopped",
+                "ingredient": "chicken",
+                "processes": [
+                  "chop"
+                ]
+              },
+              {
+                "id": 22,
+                "kind": "cooked",
+                "ingredient": "rice",
+                "processes": [
+                  "rice"
+                ]
+              }
+            ],
+            "processes": [],
+            "place": {
+              "kind": "counter",
+              "tile": 78
+            }
+          },
+          "progress": 0,
+          "total": 0,
+          "doneAge": 0,
+          "burntAge": 0,
+          "warning": false,
+          "fire": false,
+          "fireAge": 0,
+          "extinguish": 0,
+          "workedAt": -1,
+          "turned": false
+        },
+        "80": {
+          "tile": 80,
+          "id": "sink-19",
+          "type": "sink",
+          "kitchen": "coop",
+          "neighbours": [
+            81
+          ],
+          "content": null,
+          "progress": 0,
+          "total": 180,
+          "doneAge": 0,
+          "burntAge": 0,
+          "warning": false,
+          "fire": false,
+          "fireAge": 0,
+          "extinguish": 0,
+          "workedAt": 5208,
+          "turned": false,
+          "worker": 2
+        },
+        "81": {
+          "tile": 81,
+          "id": "bin-20",
+          "type": "bin",
+          "kitchen": "coop",
+          "neighbours": [
+            80,
+            82
+          ],
+          "content": null,
+          "progress": 0,
+          "total": 0,
+          "doneAge": 0,
+          "burntAge": 0,
+          "warning": false,
+          "fire": false,
+          "fireAge": 0,
+          "extinguish": 0,
+          "workedAt": -1,
+          "turned": false
+        },
+        "82": {
+          "tile": 82,
+          "id": "plating-21",
+          "type": "plating",
+          "kitchen": "coop",
+          "neighbours": [
+            81
+          ],
+          "content": {
+            "id": 5,
+            "kind": "dish",
+            "container": "plate",
+            "contents": [
+              {
+                "id": 20,
+                "kind": "chopped",
+                "ingredient": "cucumber",
+                "processes": [
+                  "chop"
+                ]
+              }
+            ],
+            "processes": [],
+            "place": {
+              "kind": "counter",
+              "tile": 82
+            }
+          },
+          "progress": 0,
+          "total": 0,
+          "doneAge": 0,
+          "burntAge": 0,
+          "warning": false,
+          "fire": false,
+          "fireAge": 0,
+          "extinguish": 0,
+          "workedAt": -1,
+          "turned": false
+        },
+        "83": {
+          "tile": 83,
+          "id": "serving-17",
+          "type": "serving",
+          "kitchen": "coop",
+          "neighbours": [],
+          "content": null,
+          "progress": 0,
+          "total": 0,
+          "doneAge": 0,
+          "burntAge": 0,
+          "warning": false,
+          "fire": false,
+          "fireAge": 0,
+          "extinguish": 0,
+          "workedAt": -1,
+          "turned": false
+        },
+        "84": {
+          "tile": 84,
+          "id": "return-counter-18",
+          "type": "return-counter",
+          "kitchen": "coop",
+          "neighbours": [],
+          "content": null,
+          "progress": 0,
+          "total": 0,
+          "doneAge": 0,
+          "burntAge": 0,
+          "warning": false,
+          "fire": false,
+          "fireAge": 0,
+          "extinguish": 0,
+          "workedAt": -1,
+          "turned": false,
+          "supply": []
+        },
+        "85": {
+          "tile": 85,
+          "id": "dish-rack-22",
+          "type": "dish-rack",
+          "container": "plate",
+          "kitchen": "coop",
+          "neighbours": [],
+          "content": null,
+          "progress": 0,
+          "total": 0,
+          "doneAge": 0,
+          "burntAge": 0,
+          "warning": false,
+          "fire": false,
+          "fireAge": 0,
+          "extinguish": 0,
+          "workedAt": -1,
+          "turned": false,
+          "supply": [
+            {
+              "id": 7,
+              "kind": "plate",
+              "container": "plate",
+              "contents": [],
+              "processes": [],
+              "place": {
+                "kind": "counter",
+                "tile": 85
+              }
+            },
+            {
+              "id": 4,
+              "kind": "plate",
+              "container": "plate",
+              "contents": [],
+              "processes": [],
+              "place": {
+                "kind": "counter",
+                "tile": 85
+              }
+            }
+          ]
+        },
+        "86": {
+          "tile": 86,
+          "id": "dish-rack-23",
+          "type": "dish-rack",
+          "container": "plate",
+          "kitchen": "coop",
+          "neighbours": [],
+          "content": null,
+          "progress": 0,
+          "total": 0,
+          "doneAge": 0,
+          "burntAge": 0,
+          "warning": false,
+          "fire": false,
+          "fireAge": 0,
+          "extinguish": 0,
+          "workedAt": -1,
+          "turned": false,
+          "supply": [
+            {
+              "id": 8,
+              "kind": "plate",
+              "container": "plate",
+              "contents": [],
+              "processes": [],
+              "place": {
+                "kind": "counter",
+                "tile": 86
+              }
+            },
+            {
+              "id": 9,
+              "kind": "plate",
+              "container": "plate",
+              "contents": [],
+              "processes": [],
+              "place": {
+                "kind": "counter",
+                "tile": 86
+              }
+            },
+            {
+              "id": 10,
+              "kind": "plate",
+              "container": "plate",
+              "contents": [],
+              "processes": [],
+              "place": {
+                "kind": "counter",
+                "tile": 86
+              }
+            },
+            {
+              "id": 11,
+              "kind": "plate",
+              "container": "plate",
+              "contents": [],
+              "processes": [],
+              "place": {
+                "kind": "counter",
+                "tile": 86
+              }
+            }
+          ]
+        }
+      },
+      "jobs": {
+        "78": {
+          "order": 5,
+          "dish": "chicken-rice",
+          "portion": 6
+        }
+      },
+      "plans": {
+        "wok-bot-2": {
+          "target": 63,
+          "path": [
+            63
+          ],
+          "centering": 48,
+          "work": 78,
+          "stillAt": 7374,
+          "stillX": 3.9007844532978826,
+          "stillY": 3.4999611996465223,
+          "stillHeld": 16,
+          "x": 3.9007844532978826,
+          "y": 3.4999611996465223,
+          "stalled": 5,
+          "approach": {
+            "tile": 7,
+            "humans": "human:7.5:1.5",
+            "points": []
+          },
+          "ready": {
+            "item": 16,
+            "at": 7313
+          },
+          "transport": {
+            "item": 16,
+            "kind": "chopped",
+            "station": "plating"
+          },
+          "blockedFor": 0,
+          "carrying": 16,
+          "pressed": 0,
+          "recipeOwner": true,
+          "conflictAt": 0,
+          "congested": 0,
+          "yieldUntil": 1704,
+          "yieldGoal": 54,
+          "order": 5,
+          "serialWork": true
+        }
+      }
+    },
+    {
+      "tick": 7440,
+      "completed": 1,
+      "cooks": [
+        {
+          "id": "human",
+          "x": 7.5,
+          "y": 1.5,
+          "vx": 0,
+          "vy": 0,
+          "kitchen": "coop",
+          "facing": 6,
+          "targetTile": 7
+        },
+        {
+          "id": "wok-bot-2",
+          "x": 4.548759854584584,
+          "y": 3.4976249946365767,
+          "kitchen": "coop",
+          "facing": 4,
+          "vx": -2.996447584841826,
+          "vy": 0.14595160600551635,
+          "targetTile": null,
+          "dashReadyAt": 7491
+        }
+      ],
+      "held": {
+        "wok-bot-2": {
+          "id": 6,
+          "kind": "dish",
+          "container": "plate",
+          "contents": [
+            {
+              "id": 23,
+              "kind": "chopped",
+              "ingredient": "chicken",
+              "processes": [
+                "chop"
+              ]
+            },
+            {
+              "id": 22,
+              "kind": "cooked",
+              "ingredient": "rice",
+              "processes": [
+                "rice"
+              ]
+            },
+            {
+              "id": 16,
+              "kind": "chopped",
+              "ingredient": "cucumber",
+              "processes": [
+                "chop"
+              ]
+            }
+          ],
+          "processes": [],
+          "place": {
+            "kind": "held",
+            "cook": "wok-bot-2"
+          }
+        }
+      },
+      "stations": {
+        "5": {
+          "tile": 5,
+          "id": "chop-8",
+          "type": "chop",
+          "kitchen": "coop",
+          "neighbours": [],
+          "content": null,
+          "progress": 0,
+          "total": 180,
+          "doneAge": 0,
+          "burntAge": 0,
+          "warning": false,
+          "fire": false,
+          "fireAge": 0,
+          "extinguish": 0,
+          "workedAt": 6540,
+          "turned": false,
+          "worker": 2
+        },
+        "9": {
+          "tile": 9,
+          "id": "chop-9",
+          "type": "chop",
+          "kitchen": "coop",
+          "neighbours": [
+            10
+          ],
+          "content": null,
+          "progress": 0,
+          "total": 180,
+          "doneAge": 0,
+          "burntAge": 0,
+          "warning": false,
+          "fire": false,
+          "fireAge": 0,
+          "extinguish": 0,
+          "workedAt": 4299,
+          "turned": false,
+          "worker": 2
+        },
+        "10": {
+          "tile": 10,
+          "id": "chop-10",
+          "type": "chop",
+          "kitchen": "coop",
+          "neighbours": [
+            9,
+            11
+          ],
+          "content": null,
+          "progress": 0,
+          "total": 180,
+          "doneAge": 0,
+          "burntAge": 0,
+          "warning": false,
+          "fire": false,
+          "fireAge": 0,
+          "extinguish": 0,
+          "workedAt": 4042,
+          "turned": false,
+          "worker": 2
+        },
+        "11": {
+          "tile": 11,
+          "id": "rice-11",
+          "type": "rice",
+          "kitchen": "coop",
+          "neighbours": [
+            10,
+            12
+          ],
+          "content": null,
+          "progress": 0,
+          "total": 300,
+          "doneAge": 0,
+          "burntAge": 0,
+          "warning": false,
+          "fire": false,
+          "fireAge": 0,
+          "extinguish": 0,
+          "workedAt": 5907,
+          "turned": false,
+          "worker": 2
+        },
+        "12": {
+          "tile": 12,
+          "id": "wok-12",
+          "type": "wok",
+          "kitchen": "coop",
+          "neighbours": [
+            11,
+            13
+          ],
+          "content": null,
+          "progress": 0,
+          "total": 300,
+          "doneAge": 0,
+          "burntAge": 0,
+          "warning": false,
+          "fire": false,
+          "fireAge": 0,
+          "extinguish": 0,
+          "workedAt": 935,
+          "turned": false,
+          "worker": 2
+        },
+        "13": {
+          "tile": 13,
+          "id": "grill-13",
+          "type": "grill",
+          "kitchen": "coop",
+          "neighbours": [
+            12
+          ],
+          "content": null,
+          "progress": 0,
+          "total": 300,
+          "doneAge": 0,
+          "burntAge": 0,
+          "warning": false,
+          "fire": false,
+          "fireAge": 0,
+          "extinguish": 0,
+          "workedAt": -1,
+          "turned": false
+        },
+        "15": {
+          "tile": 15,
+          "id": "dish-rack-24",
+          "type": "dish-rack",
+          "container": "bowl",
+          "kitchen": "coop",
+          "neighbours": [],
+          "content": null,
+          "progress": 0,
+          "total": 0,
+          "doneAge": 0,
+          "burntAge": 0,
+          "warning": false,
+          "fire": false,
+          "fireAge": 0,
+          "extinguish": 0,
+          "workedAt": -1,
+          "turned": false,
+          "supply": [
+            {
+              "id": 0,
+              "kind": "plate",
+              "container": "bowl",
+              "contents": [],
+              "processes": [],
+              "place": {
+                "kind": "counter",
+                "tile": 15
+              }
+            },
+            {
+              "id": 1,
+              "kind": "plate",
+              "container": "bowl",
+              "contents": [],
+              "processes": [],
+              "place": {
+                "kind": "counter",
+                "tile": 15
+              }
+            }
+          ]
+        },
+        "30": {
+          "tile": 30,
+          "id": "dish-rack-25",
+          "type": "dish-rack",
+          "container": "cup",
+          "kitchen": "coop",
+          "neighbours": [],
+          "content": null,
+          "progress": 0,
+          "total": 0,
+          "doneAge": 0,
+          "burntAge": 0,
+          "warning": false,
+          "fire": false,
+          "fireAge": 0,
+          "extinguish": 0,
+          "workedAt": -1,
+          "turned": false,
+          "supply": [
+            {
+              "id": 2,
+              "kind": "plate",
+              "container": "cup",
+              "contents": [],
+              "processes": [],
+              "place": {
+                "kind": "counter",
+                "tile": 30
+              }
+            },
+            {
+              "id": 3,
+              "kind": "plate",
+              "container": "cup",
+              "contents": [],
+              "processes": [],
+              "place": {
+                "kind": "counter",
+                "tile": 30
+              }
+            }
+          ]
+        },
+        "76": {
+          "tile": 76,
+          "id": "pot-14",
+          "type": "pot",
+          "kitchen": "coop",
+          "neighbours": [
+            77
+          ],
+          "content": null,
+          "progress": 0,
+          "total": 300,
+          "doneAge": 0,
+          "burntAge": 0,
+          "warning": false,
+          "fire": false,
+          "fireAge": 0,
+          "extinguish": 0,
+          "workedAt": -1,
+          "turned": false
+        },
+        "77": {
+          "tile": 77,
+          "id": "drinks-15",
+          "type": "drinks",
+          "kitchen": "coop",
+          "neighbours": [
+            76,
+            78
+          ],
+          "content": null,
+          "progress": 0,
+          "total": 180,
+          "doneAge": 0,
+          "burntAge": 0,
+          "warning": false,
+          "fire": false,
+          "fireAge": 0,
+          "extinguish": 0,
+          "workedAt": -1,
+          "turned": false
+        },
+        "78": {
+          "tile": 78,
+          "id": "plating-16",
+          "type": "plating",
+          "kitchen": "coop",
+          "neighbours": [
+            77
+          ],
+          "content": null,
+          "progress": 0,
+          "total": 0,
+          "doneAge": 0,
+          "burntAge": 0,
+          "warning": false,
+          "fire": false,
+          "fireAge": 0,
+          "extinguish": 0,
+          "workedAt": -1,
+          "turned": false
+        },
+        "80": {
+          "tile": 80,
+          "id": "sink-19",
+          "type": "sink",
+          "kitchen": "coop",
+          "neighbours": [
+            81
+          ],
+          "content": null,
+          "progress": 0,
+          "total": 180,
+          "doneAge": 0,
+          "burntAge": 0,
+          "warning": false,
+          "fire": false,
+          "fireAge": 0,
+          "extinguish": 0,
+          "workedAt": 5208,
+          "turned": false,
+          "worker": 2
+        },
+        "81": {
+          "tile": 81,
+          "id": "bin-20",
+          "type": "bin",
+          "kitchen": "coop",
+          "neighbours": [
+            80,
+            82
+          ],
+          "content": null,
+          "progress": 0,
+          "total": 0,
+          "doneAge": 0,
+          "burntAge": 0,
+          "warning": false,
+          "fire": false,
+          "fireAge": 0,
+          "extinguish": 0,
+          "workedAt": -1,
+          "turned": false
+        },
+        "82": {
+          "tile": 82,
+          "id": "plating-21",
+          "type": "plating",
+          "kitchen": "coop",
+          "neighbours": [
+            81
+          ],
+          "content": {
+            "id": 5,
+            "kind": "dish",
+            "container": "plate",
+            "contents": [
+              {
+                "id": 20,
+                "kind": "chopped",
+                "ingredient": "cucumber",
+                "processes": [
+                  "chop"
+                ]
+              }
+            ],
+            "processes": [],
+            "place": {
+              "kind": "counter",
+              "tile": 82
+            }
+          },
+          "progress": 0,
+          "total": 0,
+          "doneAge": 0,
+          "burntAge": 0,
+          "warning": false,
+          "fire": false,
+          "fireAge": 0,
+          "extinguish": 0,
+          "workedAt": -1,
+          "turned": false
+        },
+        "83": {
+          "tile": 83,
+          "id": "serving-17",
+          "type": "serving",
+          "kitchen": "coop",
+          "neighbours": [],
+          "content": null,
+          "progress": 0,
+          "total": 0,
+          "doneAge": 0,
+          "burntAge": 0,
+          "warning": false,
+          "fire": false,
+          "fireAge": 0,
+          "extinguish": 0,
+          "workedAt": -1,
+          "turned": false
+        },
+        "84": {
+          "tile": 84,
+          "id": "return-counter-18",
+          "type": "return-counter",
+          "kitchen": "coop",
+          "neighbours": [],
+          "content": null,
+          "progress": 0,
+          "total": 0,
+          "doneAge": 0,
+          "burntAge": 0,
+          "warning": false,
+          "fire": false,
+          "fireAge": 0,
+          "extinguish": 0,
+          "workedAt": -1,
+          "turned": false,
+          "supply": []
+        },
+        "85": {
+          "tile": 85,
+          "id": "dish-rack-22",
+          "type": "dish-rack",
+          "container": "plate",
+          "kitchen": "coop",
+          "neighbours": [],
+          "content": null,
+          "progress": 0,
+          "total": 0,
+          "doneAge": 0,
+          "burntAge": 0,
+          "warning": false,
+          "fire": false,
+          "fireAge": 0,
+          "extinguish": 0,
+          "workedAt": -1,
+          "turned": false,
+          "supply": [
+            {
+              "id": 7,
+              "kind": "plate",
+              "container": "plate",
+              "contents": [],
+              "processes": [],
+              "place": {
+                "kind": "counter",
+                "tile": 85
+              }
+            },
+            {
+              "id": 4,
+              "kind": "plate",
+              "container": "plate",
+              "contents": [],
+              "processes": [],
+              "place": {
+                "kind": "counter",
+                "tile": 85
+              }
+            }
+          ]
+        },
+        "86": {
+          "tile": 86,
+          "id": "dish-rack-23",
+          "type": "dish-rack",
+          "container": "plate",
+          "kitchen": "coop",
+          "neighbours": [],
+          "content": null,
+          "progress": 0,
+          "total": 0,
+          "doneAge": 0,
+          "burntAge": 0,
+          "warning": false,
+          "fire": false,
+          "fireAge": 0,
+          "extinguish": 0,
+          "workedAt": -1,
+          "turned": false,
+          "supply": [
+            {
+              "id": 8,
+              "kind": "plate",
+              "container": "plate",
+              "contents": [],
+              "processes": [],
+              "place": {
+                "kind": "counter",
+                "tile": 86
+              }
+            },
+            {
+              "id": 9,
+              "kind": "plate",
+              "container": "plate",
+              "contents": [],
+              "processes": [],
+              "place": {
+                "kind": "counter",
+                "tile": 86
+              }
+            },
+            {
+              "id": 10,
+              "kind": "plate",
+              "container": "plate",
+              "contents": [],
+              "processes": [],
+              "place": {
+                "kind": "counter",
+                "tile": 86
+              }
+            },
+            {
+              "id": 11,
+              "kind": "plate",
+              "container": "plate",
+              "contents": [],
+              "processes": [],
+              "place": {
+                "kind": "counter",
+                "tile": 86
+              }
+            }
+          ]
+        }
+      },
+      "jobs": {
+        "78": {
+          "order": 6,
+          "dish": "laksa"
+        },
+        "82": {
+          "order": 4,
+          "dish": "char-kway-teow",
+          "portion": 5
+        }
+      },
+      "plans": {
+        "wok-bot-2": {
+          "target": 68,
+          "path": [
+            50,
+            51,
+            66,
+            67,
+            68
+          ],
+          "centering": 49,
+          "work": 83,
+          "stillAt": 7438,
+          "stillX": 4.648641440745979,
+          "stillY": 3.4927599411030594,
+          "stillHeld": 6,
+          "x": 4.648641440745979,
+          "y": 3.4927599411030594,
+          "stalled": 1,
+          "approach": {
+            "tile": 7,
+            "humans": "human:7.5:1.5",
+            "points": []
+          },
+          "blockedFor": 0,
+          "carrying": 6,
+          "pressed": 0,
+          "recipeOwner": true,
+          "conflictAt": 0,
+          "congested": 0,
+          "yieldUntil": 1704,
+          "yieldGoal": 54,
+          "order": 6
+        }
+      }
+    }
+  ]
+}

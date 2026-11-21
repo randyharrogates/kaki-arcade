@@ -1,46 +1,82 @@
-# T-16b — T-16 review follow-ups
+# T-16b — T-16 review follow-ups, round 3
 
-Requirement: TR-006, with TR-005/TR-053 regression coverage. Round 2 follows the D-379 ruling supplied in the brief. No git commands, installs, network, protected-document edits, catalogue changes, threshold changes or crew-factor changes.
+Requirements: TR-006, with TR-005/TR-053 regression coverage. This round addresses review 1's should-fix items 1, 2, 4, 5, 6 and 7. No git commands, installs, network, browsers, protected-document edits, catalogue changes, threshold changes or crew-factor changes.
 
-## Round 1 retained work
+## Retained work and floors
 
-Hoist the automated-right routing flag, reuse assignment crew, count distinct ingredient-job orders without allocating inside the ingredient predicate, and hoist kitchen worker/job counting out of the plating loop. The 96 tuning cells run in `beforeAll`, so comparison tests no longer depend on earlier test bodies. Production team-three coverage uses the same picker and spawn rotation as the round-two matrix.
+Round 1 hoisted the automated-right routing flag, reused the assignment crew, counted distinct ingredient-job orders without allocating inside the ingredient predicate, and hoisted kitchen worker/job counting out of the plating loop. The 96 tuning cells run in `beforeAll`, so comparison tests can run alone.
 
-## Corrected floors
+D-379 supplies the production mixed-crew floors: **one bot: 3 dishes on every level**; one idle human plus two bots: **7 / 6 / 5 / 4** on levels **5 / 6 / 7 / 8**. The 44 original team-three/unseen fixtures retain their picker, spawn rotation and seeds: levels 5–8, team 3 on 808–810, and teams 2/3 on unseen seeds 812–815. The five new fixtures apply the one-bot floor of 3.
 
-The original brief incorrectly applied active-crew floors to idle-human fixtures. D-379 replaces those floors: team 2 (one idle human, one bot) requires **3** dishes on each of levels 5–8; team 3 (one idle human, two bots) requires **7 / 6 / 5 / 4** on levels 5 / 6 / 7 / 8. Seeds remain 808–810 for team 3 and unseen seeds 812–815 for both teams. No catalogue, tuning or existing replay expectation was edited.
+## Recovery rule as implemented
 
-## Cause and fix
+Ordinary waiting no longer starts `serialWork`. Entry requires co-op, exactly one bot with at least one human in its kitchen, two non-auxiliary primary plating jobs, no planned work, an empty route and at least three seconds without cook-caused progress. It also requires physical supply conflict: either empty hands and food trapped in one plating container that another primary recipe counts as supply, or held food with no free accepting processor while an accepting processor is occupied. There are no level or seed checks.
 
-The lone helper can claim two plating jobs even though it can only staff one. The unstaffed job inflates ingredient demand and captures supply needed by the primary job. Two workers already had a single-primary-job guard, but the one-bot mixed crew did not recover from this state.
+While recovering, the helper assigns one primary job, preserving toast's auxiliary cup handling. Food in a plating container whose job was abandoned is excluded from usable supply, because ordinary controls cannot extract it. Without that exclusion, removing the second job still leaves the bot waiting forever for cucumber already inside the abandoned plate. A helper holding food with no free processor can stage it on an accessible empty counter, free its hands and work the occupied processor.
 
-Before the fix, level 5 / seed 813 stops at (3.500058, 4.498811), empty-handed, with plan target 63, empty path and no work. The primary chicken-rice plate at tile 78 contains chicken and rice; cucumber is counted as supply on the other plate at tile 82, whose stale job says char-kway-teow. The longest identical sampled position/held spell is ticks **7080–9360** (38 seconds between samples).
+The flag lasts only while the physical supply conflict remains: cross-plate supply, a held duplicate blocked by an occupied processor, or that duplicate staged on a plain counter during recovery. The three-second/no-route/two-job checks govern entry; movement and removal of the second job are expected during recovery. Once the supply conflict disappears the flag is deleted. This avoids both permanent serial policy and an alternating on/off flag that restores the abandoned job every other tick. Autonomous tuning crews, versus and kitchens with multiple bots cannot enter. The per-cook conditional spread was replaced by a conditional assignment; ordinary non-recovery steps return before constructing the detailed supply checks.
 
-Level 6 / seed 813 stops at (3.501372, 1.489996), holding chopped satay item 20, plan target 18, empty path and no work. Satay item 15 is already on grill tile 9 at progress 150/300, unturned. The helper cannot put its duplicate into the occupied grill or turn the existing portion with full hands. The longest identical sampled position/held spell is ticks **4260–12600** (139 seconds between samples, through round end).
+## Seed-813 trace evidence
 
-`r2-before-trace-{5,6}-813-2.json` contains one-second snapshots for both complete rounds. `r2-longest-stalls.json` extracts the preceding snapshot and the start, middle and end of each longest sampled stall, including cooks, held items, stations, jobs and plans. These intervals are sampled stillness bounds, not claimed exact tick-level onset times.
+Round-2 before traces establish the original stalls. On level 5, chicken rice at tile 78 has chicken and rice, while cucumber is trapped in the other plate at tile 82 with a stale char-kway-teow job. Sampled stillness starts near tick 7080. Level 6 has duplicate satay in hand while grill tile 9 contains another satay portion that needs turning.
 
-The fix records `serialWork` on a lone helper's private plan after it has no work or route for the existing `COUNTER_HANDOFF_WAIT` (three seconds). In a mixed co-op crew this limits subsequent assignments to one primary counter, retaining toast's auxiliary cup handling. The flag persists across route rebuilds so the abandoned job cannot immediately return. If the recovered helper holds food with no available processor, it shelves that food on an accessible empty counter; with hands free it can finish the occupied processor before recovering the staged food. Fully automated tuning crews and versus crews never enter this recovery mode.
+| Cell | Round-2 first flag sample | Round-3 exact entry | Round-3 first flag sample | First cleared sample | Round-3 dishes |
+|---|---:|---:|---:|---:|---:|
+| 5/813/2 | 1500 (ordinary hatch wait, trigger about 1464) | **7217** | 7260 | **7440** | **5** |
+| 6/813/2 | 4440 | **4391** | 4440 | **4980** | **3** |
 
-Always assigning one job from round start regressed two other unseen cells, so that candidate was discarded. A pantry-obstruction hypothesis also failed and was discarded. The final recovery policy depends on crew, plan progress and station availability; it has no level or seed checks. The first after-fix snapshots showing serial recovery are ticks 1500 (level 5) and 4440 (level 6). Seed 813 now serves **6** dishes on level 5 and **3** on level 6, up from 1 each.
+The level-5 stillness anchor is tick 7037; entry is 7037 + 180, near the actual stall, with no flag during the early hatch wait. Entry ticks come from per-step transition capture; sample bounds are at one-second intervals and are not exact clear times. See `r3-recovery-{5,6}-813.json`, the selected `r3-recovery-*-snapshots.json`, and complete `r3-trace-{5,6}-813-2.json`. Historical `r2-before-trace-*` and `r2-after-trace-*` are retained under their round labels.
 
-## Full cell table
+## Active and larger human crews
 
-Every value below is written synchronously by the test to its own `r2-cell-<level>-<seed>-<team>.json`, never to stdout. `r2-cell-table.json` consolidates those 44 files. A dash means the cell is outside the requested matrix.
+The existing deterministic cooking-script approach generates ordinary sampled controls for the human, with a separate private plan. Its shadow planner treats that seat as the sole automated worker; the real participant remains human throughout the authoritative round. Movement, Pick-up and manual-work counts establish that these humans actively move and cook. Every transition into `serialWork` is checked against the pre-step stall predicate, including the original idle-human fixtures.
 
-| Level | Seed | Team 2 dishes (floor 3) | Team 3 dishes (level floor) |
-|---|---|---|---|
+| Human fixture | Dishes (floor 3) | Moving frames | Pick-up edges | Manual-work frames | Invalid entries |
+|---|---:|---:|---:|---:|---:|
+| Active, level 5 / 808 | 7 | 9063 | 89 | 2418 | 0 |
+| Active, level 5 / 813 | 4 | 9433 | 66 | 1679 | 0 |
+| Active, level 6 / 808 | 5 | 9172 | 101 | 2552 | 0 |
+| Active, level 6 / 813 | 5 | 9175 | 88 | 2444 | 0 |
+| Seven idle humans + one bot, level 8 / 808 | 3 | — | — | — | 0 |
+
+The eight-seat fixture retains the seeded eight-spawn layout and has seven human participants and the seat-2 bot. One active-human entry occurs on 5/813 at tick 12114 and satisfies the stall evidence; the other new fixtures have no entries. Evidence: `r3-active-*.json`, `r3-seven-humans.json`.
+
+## Round-1 versus round-3 one-bot comparison
+
+All 17 one-bot matrix records are identical to round 1, including dishes, score and stars. The table lists every changed one-bot cell across that matrix and all 16 unseen one-bot cells, plus the four cells explicitly requested in review. In particular, the round-2 losses at 5/809/2, 6/808/2, 6/812/2 and 7/813/2 are reversed. “Unchanged” means unchanged against round 1.
+
+| Level/seed/team | Dishes, r1 → r3 | Score, r1 → r3 | Stars, r1 → r3 | Result |
+|---|---:|---:|---:|---|
+| 5/809/2 | 7 → 7 | 506 → 506 | 1 → 1 | Unchanged; round-2 loss reversed |
+| 5/813/2 | 1 → 5 | 0 → 288 | 0 → 0 | Changed |
+| 6/808/2 | 5 → 5 | 406 → 406 | 1 → 1 | Unchanged; round-2 loss reversed |
+| 6/812/2 | 5 → 5 | 393 → 393 | 1 → 1 | Unchanged; round-2 loss reversed |
+| 6/813/2 | 1 → 3 | 0 → 118 | 0 → 0 | Changed |
+| 6/814/2 | 3 → 4 | 130 → 227 | 0 → 0 | Changed |
+| 7/813/2 | 5 → 5 | 429 → 429 | 1 → 1 | Unchanged; round-2 loss reversed |
+| 7/815/2 | 4 → 6 | 235 → 458 | 0 → 1 | Changed |
+
+Across the 24 one-bot cells on levels 5–8, dishes total **95 → 104**, and the minimum rises **1 → 3**. There are no dish or star regressions. Complete records, including unchanged cells and score-only changes, are in `r3-one-bot-comparison.json`.
+
+Matrix baselines come directly from round 1's `check-bots-round2-matrix.txt`. The original unseen-cell evidence omitted scores/stars and its diagnostic traces were truncated; these fields were reconstructed by disabling the recovery trigger in the otherwise equivalent current planner and rerunning the original 16 unseen fixtures. All 16 reconstructed dish counts match `r1-team3-results.json` exactly. Those baseline scores/stars are reconstructed measurements, not values present in the original logs. See `r1-reconstruction-method.json`, `r1-reconstruction-validation.json`, `r1-reconstruction-check.txt` and `r1-reconstructed-cell-*.json`.
+
+## Current full cell table
+
+Every current cell includes dishes, score, stars, floor and exact recovery-entry ticks in `r3-cell-*.json`; `r3-cell-table.json` consolidates all 44. All 32 unseen-seed cells pass. A dash denotes a cell outside the original requested matrix.
+
+| Level | Seed | One bot (floor 3) | Two bots (level floor) |
+|---|---|---:|---:|
 | 5 | 808 | — | 12 |
 | 5 | 809 | — | 12 |
 | 5 | 810 | — | 10 |
 | 5 | 812 | 5 | 11 |
-| 5 | 813 | 6 | 12 |
-| 5 | 814 | 5 | 12 |
+| 5 | 813 | 5 | 12 |
+| 5 | 814 | 4 | 12 |
 | 5 | 815 | 3 | 8 |
 | 6 | 808 | — | 9 |
 | 6 | 809 | — | 10 |
 | 6 | 810 | — | 9 |
-| 6 | 812 | 3 | 8 |
+| 6 | 812 | 5 | 8 |
 | 6 | 813 | 3 | 9 |
 | 6 | 814 | 4 | 7 |
 | 6 | 815 | 3 | 7 |
@@ -48,9 +84,9 @@ Every value below is written synchronously by the test to its own `r2-cell-<leve
 | 7 | 809 | — | 8 |
 | 7 | 810 | — | 8 |
 | 7 | 812 | 4 | 10 |
-| 7 | 813 | 4 | 6 |
-| 7 | 814 | 4 | 9 |
-| 7 | 815 | 5 | 9 |
+| 7 | 813 | 5 | 6 |
+| 7 | 814 | 3 | 9 |
+| 7 | 815 | 6 | 9 |
 | 8 | 808 | — | 8 |
 | 8 | 809 | — | 9 |
 | 8 | 810 | — | 7 |
@@ -59,29 +95,38 @@ Every value below is written synchronously by the test to its own `r2-cell-<leve
 | 8 | 814 | 4 | 8 |
 | 8 | 815 | 4 | 7 |
 
-All 44 cells pass, including all 32 unseen-seed cells. After traces are captured, the final before/after seed-813 traces remain available as separate files.
+## Evidence hygiene
 
-## Checks
+`bots-team3.test.ts` builds traces only for the two requested seed-813 cells, and only when `TABAO_TRACE_LABEL` is set. Both trace and cell writes require that flag; there is no default label or unconditional directory creation. Paths resolve from `import.meta.url`, independent of the working directory. This run explicitly used `TABAO_TRACE_LABEL=r3`. Ordinary merge-batch runs write no files from this test.
 
-Checks run sequentially with `VITEST_MAX_WORKERS=2` and `PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false`. Only `bots-team3.test.ts` was repeated during tracing, as authorised. No DOM/browser tests, UAT, perf or workspace verify.
+The obsolete round-1 `floor-source.json`, `check-bots-team3.txt`, `team3-results.json` and `checks.json` now have an **`r1-` prefix**. They predate D-379; their withdrawn floors and failing counts are historical, not current results. Round-2 files likewise retain their `r2-` names.
+
+## Checks and fixed-evidence comparisons
+
+Final checks ran sequentially with `VITEST_MAX_WORKERS=2` and `PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false`.
 
 | Check | Result | Evidence |
 |---|---|---|
-| `bots-team3.test.ts` | 44 passed | `r2-check-team3.txt` |
-| `tuning.test.ts` (once) | 125 passed; all 96 records exactly identical to round 1 | `r2-check-tuning.txt`, `r2-tuning-comparison.json` |
-| `versus-bots.test.ts` (once) | 33 passed, unchanged replay checkpoint assertions; 18 balance records identical to round 1 | `r2-check-versus-bots.txt`, `r2-versus-comparison.json` |
-| `bots.test.ts` (once) | 61 passed, 1 unchanged expected failure | `r2-check-bots.txt` |
-| `bots-round2-matrix.test.ts` (once) | 66 passed | `r2-check-bots-round2-matrix.txt` |
-| `tsc -b tsconfig.build.json` | Pass | `r2-check-tsc.txt` |
-| ESLint on bots, team-three test and retained tuning change | Pass, zero warnings | `r2-check-eslint.txt` |
-| Design lint | Pass | `r2-check-design.txt` |
+| `bots-team3.test.ts` | 49 passed (49) | `r3-check-team3.txt` |
+| `bots.test.ts` | 61 passed; 1 existing expected failure (62) | `r3-check-bots.txt` |
+| `bots-round2-matrix.test.ts` | 66 passed (66) | `r3-check-bots-round2-matrix.txt` |
+| `bots-every-level.test.ts` | 32 passed (32) | `r3-check-bots-every-level.txt` |
+| `versus-bots.test.ts` | 33 passed (33) | `r3-check-versus-bots.txt` |
+| `tuning.test.ts` | 125 passed (125) | `r3-check-tuning.txt` |
+| tsc | Pass | `r3-check-tsc.txt` |
+| eslint | Pass | `r3-check-eslint.txt` |
+| design | Pass | `r3-check-design.txt` |
 
-`r2-checks.json` records the exit codes of the final sequential check batch. The tuning comparison checks complete JSON records, including dishes, scores, production/proposed stars and full-board seconds. No replay checkpoint or existing expected value was changed.
+**All 96 tuning records and all 18 versus balance records are identical to main’s fixed T-16 round-3 evidence (zero differences).** See `r3-tuning-comparison.json`, `r3-versus-comparison.json` and exit codes in `r3-checks.json`.
+
+The same-process replay checks establish determinism only. Behaviour preservation is evidenced by complete, keyed record comparisons against **main's** `uat/evidence/T-16-tuning/r3-final-active-crews.json` and `r3-check-versus-bots.txt` balance output. The comparison evidence records the absolute baseline paths, SHA-256 hashes, record counts and field-level differences. No replay checkpoint or expected game value was edited.
+
+Run-count exception: contrary to the requested once-only schedule, the changed team-three file needed **four runs**: an initial matcher/fixture failure, an alternating recovery-flag failure, a trapped-supply failure, then the final 49-pass run. Those three failed logs are explicitly named `r3-check-team3-*-failed.txt`. TypeScript also ran once during implementation before the final check batch. The other five named test files ran once each. A separate 16-cell historical reconstruction supplies missing round-1 scores/stars; it does not replace a current floor assertion. No browser/DOM check, UAT, perf or workspace verify ran.
 
 ## Close-out
 
-Implementation, exact cell capture and all requested checks complete. Integrator review remains required. The batch still owns PERF-040 and full-round GC assessment from review item 1.
+Implementation and all final requested checks pass. All original 44 cells and all five new human-crew cells meet their unchanged D-379 floors. The narrowed rule restores the earlier unrelated one-bot losses, improves the worst cells and clears after supply recovery. Integrator review remains required; batch performance/GC and UAT remain outstanding.
 
 ## Requests
 
-Integrator: review the recovery policy and evidence; handle original review items 3–5 separately.
+Integrator: review this implementation and the complete before/after records, record acceptance under rule 10 as appropriate, and own the merge-batch UAT, PERF-040 and full-round GC assessment. No merge, push or commit was attempted, as instructed.

@@ -1,0 +1,26 @@
+
+ RUN  v4.1.12 /Users/randy/projects/personal/web-apps/kaki-arcade-wt/T-16b
+
+ ❯ games/tabao-rush/src/rules/bots-team3.test.ts (49 tests | 1 failed) 37202ms
+   × TR-006 TR-053 idle human level 5 seed 813 team 2 544ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  games/tabao-rush/src/rules/bots-team3.test.ts > TR-006 TR-053 idle human level 5 seed 813 team 2
+AssertionError: level 5, seed 813, team 2: expected 1 to be greater than or equal to 3
+ ❯ games/tabao-rush/src/rules/bots-team3.test.ts:62:99
+     60|         stations: s.stations, jobs: s.botJobs, plans: s.botPlans, orde…
+     61|   expect(violations).toBe(0);
+     62|   expect(kitchen.completed, `level ${String(level)}, seed ${String(see…
+       |                                                                                                   ^
+     63| }, 60000);
+     64|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 48 passed (49)
+   Start at  20:40:56
+   Duration  37.52s (transform 188ms, setup 0ms, import 235ms, tests 37.20s, environment 0ms)
+
