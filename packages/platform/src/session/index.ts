@@ -15,14 +15,30 @@ import type { MatchEvent } from '../harness/match';
 import type { RoomPlayer, RoomState } from '../room/room';
 
 /** Conservative stale-tap check shared by the wire bridge and game revision mapping. */
-export function unchangedTap(old: ControllerLayout | undefined, current: ControllerLayout, action: Omit<PlayerAction, 'player'>): boolean {
+export function unchangedTap(old: ControllerLayout | undefined, current: ControllerLayout, action: Omit<PlayerAction, 'player'>, ignoreLabels = false): boolean {
   const before = old?.controls.find(c => c.id === action.control);
   const after = current.controls.find(c => c.id === action.control);
   if (!before || !after) return false;
   if (before.kind !== after.kind) return false;
-  if (before.kind === 'swipe' && after.kind === 'swipe' && before.label !== after.label) return false;
-  return tapSignature({ revision: 0, controls: [before] }) === tapSignature({ revision: 0, controls: [after] }) &&
+  return tapSignature({ revision: 0, controls: [before] }, ignoreLabels) === tapSignature({ revision: 0, controls: [after] }, ignoreLabels) &&
     rejectAction(current, { ...action, revision: current.revision, player: '' }, after.audience !== 'not-leader') === null;
+}
+
+/** Bounded by current controls: last label-sensitive change and same-view cosmetic boundary. */
+export interface TapContinuity { wire: number; view: number | null; cosmeticSince: number; cosmeticView: number | null }
+export function tapContinuity(previous: ControllerLayout | undefined, current: ControllerLayout, since: ReadonlyMap<string, TapContinuity>, revision: number, view: number | null = current.revision): Map<string, TapContinuity> {
+  return new Map(current.controls.map(control => {
+    const before = previous?.controls.find(c => c.id === control.id);
+    const prior = since.get(control.id);
+    const same = (ignoreLabels: boolean): boolean => before?.kind === control.kind &&
+      tapSignature({ revision: 0, controls: [before] }, ignoreLabels) === tapSignature({ revision: 0, controls: [control] }, ignoreLabels);
+    return [control.id, {
+      wire: same(false) ? prior?.wire ?? revision : revision,
+      view: same(false) ? prior?.view ?? view : view,
+      cosmeticView: view,
+      cosmeticSince: prior && previous?.revision === current.revision && same(true) ? prior.cosmeticSince : revision,
+    }];
+  }));
 }
 
 /** Bound to an authenticated connection by the shell; never trust a seat inside phone JSON. */
@@ -84,6 +100,7 @@ interface Seat {
   viewLeader?: boolean;
   wire: number;
   revisions: Map<number, ControllerLayout>;
+  tapSince: Map<string, TapContinuity>;
   buttons: number;
   axes: number;
   transportConnected: boolean | undefined;
@@ -113,6 +130,8 @@ export function createSession<State, Settings extends object, View>(o: SessionOp
   let countdownAt: number | null = null;
   let waitingMessage: string | null = null;
   let waitingCount: number | null = null;
+  const sentWaiting = new Map<string, { message: string | null; countdown: number | null }>();
+  const resyncWaiting = new Set<string>();
   let missingMask = 0;
   const drops = new Map<string, number>();
   const ignoredDrops = new Map<string, number>();
@@ -167,6 +186,7 @@ export function createSession<State, Settings extends object, View>(o: SessionOp
         if (!sameLayout(s.layout, layout)) {
           const revision = s.wire + 1;
           if (o.transport.sendLayout(s.room.connectionId, { ...layout, revision })) {
+            s.tapSince = tapContinuity(s.layout, layout, s.tapSince, revision);
             s.wire = revision;
             s.revisions.set(revision, cloneState(layout));
             for (const wire of s.revisions.keys()) if (wire < revision - 3) s.revisions.delete(wire);
@@ -238,7 +258,7 @@ export function createSession<State, Settings extends object, View>(o: SessionOp
       if (!s) {
         const player = playerInfo(p);
         s = { room: p, player, frame: createInputFrame(o.buffer.axisCount), connected: p.disconnectedAt === null,
-          blocked: false, generation: 0, layout: undefined, view: undefined, wire: -1, revisions: new Map(), buttons: 0, axes: 0, transportConnected: undefined,
+          blocked: false, generation: 0, layout: undefined, view: undefined, wire: -1, revisions: new Map(), tapSince: new Map(), buttons: 0, axes: 0, transportConnected: undefined,
           fenceRemaining: 0, joinedMidGame: (loop?.tick ?? 0) > 0 };
         o.buffer.add(player.id); o.buffer.reset(player.id);
         if (loop) { operation = 'join'; loop.state = o.game.join(loop.state, player); o.recordInput?.({ kind: 'join', player }, loop.tick); }
@@ -251,11 +271,14 @@ export function createSession<State, Settings extends object, View>(o: SessionOp
         if (changedConnection) s.transportConnected = undefined;
         s.connected = s.transportConnected ?? p.disconnectedAt === null;
         if (reconnect) {
+          resyncWaiting.add(p.connectionId);
           s.blocked = false; o.buffer.reset(s.player.id); s.layout = undefined; s.view = undefined;
         }
       }
       updated.push(s);
     }
+    for (const id of sentWaiting.keys()) if (!updated.some(s => s.room.connectionId === id)) sentWaiting.delete(id);
+    for (const id of resyncWaiting) if (!updated.some(s => s.room.connectionId === id)) resyncWaiting.delete(id);
     seats = updated; room = next; elapsed = Math.max(elapsed, room.clock);
     leader = seats.find(s => s.player.seat === room.leader)?.player.id ?? null;
     frames.clear(); connected.clear();
@@ -326,10 +349,21 @@ export function createSession<State, Settings extends object, View>(o: SessionOp
     output(); operation = 'isOver'; if (o.game.isOver(loop.state)) finish();
     if (!enough()) { shortSince = elapsed; setPaused(true); }
   });
+  function sendWaiting(): void {
+    for (const s of seats) if (s.connected) {
+      const id = s.room.connectionId;
+      const previous = sentWaiting.get(id);
+      // New phones start clear; reconnects may still display a wait they missed clearing.
+      const force = resyncWaiting.delete(id);
+      if (!force && (previous?.message ?? null) === waitingMessage && (previous?.countdown ?? null) === waitingCount) continue;
+      o.transport.waiting?.(id, waitingMessage, waitingCount);
+      sentWaiting.set(id, { message: waitingMessage, countdown: waitingCount });
+    }
+  }
   function publishWaiting(message: string | null, countdown: number | null): void {
     if (waitingMessage === message && waitingCount === countdown) return;
     waitingMessage = message; waitingCount = countdown;
-    for (const s of seats) if (s.connected) o.transport.waiting?.(s.room.connectionId, message, countdown);
+    sendWaiting();
     o.event({ type: 'waiting', message, countdown });
   }
   function checkDisconnects(): void {
@@ -409,14 +443,19 @@ export function createSession<State, Settings extends object, View>(o: SessionOp
         o.buffer.reset(s.player.id);
         for (let i = taps.length - 1; i >= 0; i--) if (taps[i]?.player === s.player.id) taps.splice(i, 1);
         s.layout = undefined; s.view = undefined;
-        if (e.connected) output();
+        if (e.connected) { resyncWaiting.add(e.connectionId); output(); sendWaiting(); }
       } else if (e.type === 'acknowledge-resume') {
         if (s.blocked && !paused && e.generation === s.generation && Number.isInteger(e.nextSequence) && e.nextSequence >= 0 && e.nextSequence < 65536) {
           o.transport.fence(e.connectionId, e.nextSequence); o.buffer.discardEdges(s.player.id); s.blocked = false;
         }
       } else if (!paused && s.connected && !s.blocked && s.layout) {
+        const boundary = s.tapSince.get(e.action.control);
+        const continuous = boundary && e.action.revision <= s.wire &&
+          (e.action.revision >= boundary.wire || boundary.view === s.layout.revision) &&
+          e.action.revision >= boundary.cosmeticSince;
         const old = s.revisions.get(e.action.revision);
-        if (e.action.revision === s.wire || unchangedTap(old, s.layout, e.action)) {
+        const cosmetic = !old && continuous && unchangedTap(s.layout, s.layout, e.action, true);
+        if (e.action.revision === s.wire || unchangedTap(old, s.layout, e.action) || cosmetic) {
           taps.push({ ...e.action, revision: s.layout.revision, player: s.player.id });
         } else tapDrops.superseded++;
       }
@@ -432,7 +471,7 @@ export function createSession<State, Settings extends object, View>(o: SessionOp
     advance,
     /** Host diagnostics only; drops remain silent to the game. */
     tapDrops,
-    updateRoom(next: RoomState): void { guard(() => { sync(next); checkDisconnects(); for (const s of seats) if (s.connected) o.transport.waiting?.(s.room.connectionId, waitingMessage, waitingCount); }); },
+    updateRoom(next: RoomState): void { guard(() => { sync(next); checkDisconnects(); sendWaiting(); }); },
     pause(id: string): void { if (seats.some(s => s.player.id === id && s.connected)) guard(() => { userPaused = true; countdownAt = null; setPaused(true); }); },
     resume(id: string): void { if (id === leader && enough() && seats.some(s => s.player.id === id && s.connected)) guard(() => { userPaused = false; disconnectPaused = false; countdownAt = null; for (const [key, value] of drops) ignoredDrops.set(key, value); publishWaiting(null, null); setPaused(false); }); },
     /** First request prompts the shell; confirmation is an explicit second UI action. */

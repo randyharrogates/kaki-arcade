@@ -2,7 +2,7 @@
 .rz-artboard { position: absolute; left: 50%; top: 50%; width: var(--ka-tv-width); height: var(--ka-tv-height); transform-origin: center; }
 .rz-frame { box-sizing: border-box; width: 100%; height: 100%; padding: var(--ka-tv-safe-margin); position: relative; font-family: var(--ka-font-body); font-size: var(--ka-type-34); line-height: var(--ka-line-body); color: var(--ka-ink); background-color: var(--ka-bg); background-image: var(--ka-bg-treatment); background-size: var(--ka-bg-treatment-size); background-position: var(--ka-bg-treatment-position); }
 .rz-frame * { box-sizing: border-box; min-width: 0; }
-.rz-header { margin-bottom: var(--ka-space-8); display: flex; align-items: center; justify-content: space-between; gap: var(--ka-space-21); }
+.rz-header { margin-bottom: var(--ka-space-8); display: flex; align-items: center; justify-content: space-between; gap: var(--ka-space-21); margin-right: calc(var(--ka-space-377) + var(--ka-space-89) + var(--ka-space-21)); }
 .rz-question h1 { margin: 0; font-family: var(--ka-font-display); font-weight: var(--ka-weight-regular); line-height: var(--ka-line-display); text-wrap: balance; overflow-wrap: anywhere; }
 .rz-option { position: relative; overflow: hidden; padding: var(--ka-space-5); display: grid; grid-template-columns: var(--ka-space-55) 1fr; gap: var(--ka-space-13); align-items: center; border-radius: var(--ka-radius-corner); color: var(--ka-panel-ink); background: var(--ka-panel-treatment); row-gap: var(--ka-space-5); grid-template-rows: 1fr var(--rz-marks-height); }
 .rz-shape { width: var(--ka-space-55); height: var(--ka-space-55); }
@@ -208,3 +208,11 @@
 .rz-answered-teams[data-multi] .rz-answered-team > header,
 .rz-answered-teams[data-multi] .rz-team-chip { line-height: var(--ka-space-34); }
 .rz-answered-teams[data-multi] .rz-team-player { height: var(--ka-space-55); }
+
+/* PLAT-034 RZ-032: keep all header copy left of the full room-code footprint.
+   The TV artboard scales uniformly, including this reserve and the two copy rows. */
+.rz-results:not([data-final]) .rz-header { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--ka-space-8); }
+.rz-results:not([data-final]) .rz-header > :last-child { white-space: normal; overflow-wrap: anywhere; }
+
+/* PLAT-034, RZ-012: only obstructed team blocks narrow; grid corners stay fixed. */
+.rz-answered-team { width: var(--rz-team-width); }

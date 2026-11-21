@@ -12,3 +12,7 @@
 .tr-level-focus { position:absolute; top:0; left:0; box-sizing:border-box; width:calc((100% - 3 * var(--ka-space-21)) / 4); height:calc((100% - var(--ka-space-21)) / 2); border:var(--ka-space-8) solid var(--ka-accent); border-radius:var(--ka-radius-corner); pointer-events:none; transition:transform var(--ka-duration-base) var(--ka-ease-in-out); }
 .tr-level-select footer { display:flex; justify-content:space-between; gap:var(--ka-space-21); font:var(--ka-type-34)/1.3 var(--ka-font-body); }
 @media (prefers-reduced-motion:reduce) { .tr-level-focus { transition:none; } }
+
+/* PLAT-034: header copy stays left of the full room-code panel. */
+.tr-level-select header { margin-right:calc(var(--ka-space-377) + var(--ka-space-89) + var(--ka-space-21)); min-width:0; }
+.tr-level-select header > * { min-width:0; overflow-wrap:anywhere; }

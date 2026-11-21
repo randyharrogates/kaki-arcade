@@ -18,7 +18,7 @@ html.ka-controller-locked, .ka-controller-locked body { overflow: hidden; oversc
 .ka-controller-board { position: relative; min-height: 0; display: grid; grid-template-rows: minmax(0, 1fr) auto; }
 .ka-controller-play { position: relative; isolation: isolate; height: 100%; min-height: 0; grid-row: 1; overflow: hidden; }
 .ka-controller-portrait { display: none; }
-.ka-controller-wake { grid-row: 2; margin: 0; padding-bottom: var(--ka-space-5); text-align: center; font-size: var(--ka-phone-type-13); color: var(--ka-ink); }
+.ka-controller-wake { height: var(--remote-wake-height); line-height: var(--ka-line-body); grid-row: 2; margin: 0; padding-bottom: var(--ka-space-5); text-align: center; font-size: var(--ka-phone-type-13); color: var(--ka-ink); }
 @media (orientation: portrait) {
   .ka-controller-play { display: none; }
   .ka-controller-portrait { grid-row: 1; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--ka-space-21); padding: var(--ka-space-21); text-align: center; }
@@ -34,10 +34,11 @@ html.ka-controller-locked, .ka-controller-locked body { overflow: hidden; oversc
 .ka-controller-connection { display:flex; justify-self:end; align-items:center; gap:var(--ka-space-5); }
 
 /* Only explicit selection remotes keep controls available in portrait. */
+@media (orientation:portrait) {
 .ka-controller-shell[data-selection-remote='true'] .ka-controller-header:has(.ka-controller-heading) .ka-controller-connection { display:contents; }
 .ka-controller-shell[data-selection-remote='true'] .ka-controller-header:has(.ka-controller-heading) .ka-controller-link { grid-column:2; grid-row:1; }
 .ka-controller-shell[data-selection-remote='true'] .ka-controller-heading { grid-column:1 / -1; grid-row:2; font:var(--ka-phone-type-13)/var(--ka-space-21) var(--ka-font-body); white-space:nowrap; }
-@media (orientation:portrait) {
+
   .ka-controller-shell[data-selection-remote='true'] .ka-controller-play { display:block; }
   .ka-controller-shell[data-selection-remote='true'] .ka-controller-portrait { display:none; }
 }

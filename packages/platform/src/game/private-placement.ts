@@ -164,7 +164,7 @@ function placeControls(layout:Layout,view:PrivateView | null | undefined,area:Si
     // This depends only on control kinds, not console or game control IDs.
     const movement = body.filter(c => c.kind === 'stick' || c.kind === 'dpad');
     if (!result.fits && faces.length === 2 && body.length === movement.length+faces.length && movement.length) {
-      const margin = space[13], gap = space[13], face = faceFloor(viewport);
+      const margin = space[13], gap = space[13], face = Math.max(PHONE.face,faceFloor(viewport));
       const width = area.width-2*margin;
       let top:number = margin;
       const parts:PlacedPart[] = movement.map(control => {
