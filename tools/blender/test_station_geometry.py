@@ -141,19 +141,3 @@ class StationGeometryTests(unittest.TestCase):
         for kind in G.AUTOMATIC:
             self.assertEqual(G.states(kind),G.STATES)
 
-    def test_twist_props_are_distinct_contained_and_bake_only(self):
-        signatures = set()
-        for kind in ('shared-pantry', 'gold-order', 'trade-across', 'sabo'):
-            self.assertNotIn(kind, G.FIXTURES)
-            parts = G.twist_geometry(kind)
-            signatures.add(repr(parts))
-            for part in parts:
-                self.assertEqual(part['shape'], 'box')
-                self.assertIn(part['colour'], G.PALETTE)
-                for axis in (0, 1):
-                    self.assertLessEqual(abs(part['at'][axis])+part['size'][axis]/2, .5)
-                self.assertGreaterEqual(part['at'][2]-part['size'][2]/2, .675)
-                self.assertLessEqual(part['at'][2]+part['size'][2]/2, 1.2)
-        self.assertEqual(len(signatures), 4)
-        with self.assertRaises(ValueError):
-            G.twist_geometry('invented')

@@ -20,7 +20,7 @@ class LevelPipelineTests(unittest.TestCase):
     def test_jobs_hash_only_render_inputs(self):
         source = P.ROOT/'assets/src'
         config = P.load_config(source/'pipeline.json')
-        jobs = [j for j in config['renders'] if j['script']=='levels.py']
+        jobs = [j for j in config['renders'] if j['script'] in ('levels.py', 'arena_props.py')]
         self.assertEqual(len(jobs), 16)
         for job in jobs:
             self.assertEqual(len(job['inputs']), 1)

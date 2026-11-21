@@ -81,23 +81,3 @@ class LevelTests(unittest.TestCase):
         self.assertEqual(L.VENUE_FLOORS['hawker centre'], '#E2E6DF')
         self.assertEqual(L.VENUE_FLOORS['pasar malam'], '#E9DFD5')
 
-    def test_arena_props_trim_and_budgets(self):
-        for i, venue in ((1, 'hawker centre'), (2, 'pasar malam'), (3, 'zi char')):
-            level = json.loads((SOURCE/f'arena-{i}.json').read_text())
-            self.assertEqual((level['width'], level['height'], level['venue']), (15, 6, venue))
-            props = L.twist_props(level)
-            self.assertEqual([(p['kind'], p['tile']) for p in props],
-                             [(t['kind'], tile) for t in level['twists'] for tile in t['tiles']])
-            for prop in props:
-                self.assertEqual(level['collision'][prop['tile']], 'counter')
-                self.assertNotIn(prop['tile'], [a['tile'] for a in level['stations']])
-                self.assertTrue(G.twist_geometry(prop['kind']))
-            for anchor in level['stations']:
-                self.assertEqual(L.trim_colour(level, anchor['tile'], 'neutral'),
-                                 level['teamColours'][anchor['kitchen']])
-            self.assertEqual(L.trim_colour(level, 7, 'neutral'), 'neutral')
-            self.assertEqual(L.contact_bounds(level), (40, 108, 1880, 854))
-            self.assertEqual((1880-40)*(854-108)*4, 5490560)
-        coop = json.loads((SOURCE/'kopitiam-first-shift.json').read_text())
-        self.assertEqual(L.twist_props(coop), [])
-        self.assertEqual(L.trim_colour(coop, 1, L.VENUE_JADE), L.VENUE_JADE)

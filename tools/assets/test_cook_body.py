@@ -146,6 +146,10 @@ class CookDecisionJobTests(unittest.TestCase):
             self.assertNotEqual(changed_digest, digest)
             self.assertEqual(p.stale_reason(outputs, stamp, changed_digest), 'content stamp differs')
         for job in config['renders']:
+            # Only these three new A-15 bakes await integrator rendering.
+            if job['id'] in {f'level-arena-{i}-terrazzo' for i in (1, 2, 3)}:
+                self.assertEqual(job['script'], 'arena_props.py')
+                continue
             # Existing level and station jobs must stay fresh. The new trolley
             # awaits integrator rendering, like the cook sources above.
             if job['script'] not in ('cook.py', 'cook_walk.py', 'trolley.py'):

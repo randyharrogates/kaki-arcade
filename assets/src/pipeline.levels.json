@@ -314,7 +314,7 @@
     },
     {
       "id": "level-arena-1-terrazzo",
-      "script": "levels.py",
+      "script": "arena_props.py",
       "args": [
         "--level",
         "arena-1",
@@ -325,6 +325,7 @@
         "tabao-rush/levels/arena-1.json"
       ],
       "extraInputs": [
+        "tools/blender/levels.py",
         "tools/blender/kalib.py",
         "tools/blender/station_geometry.py",
         "tools/assets/pipeline.py",
@@ -339,7 +340,7 @@
     },
     {
       "id": "level-arena-2-terrazzo",
-      "script": "levels.py",
+      "script": "arena_props.py",
       "args": [
         "--level",
         "arena-2",
@@ -350,6 +351,7 @@
         "tabao-rush/levels/arena-2.json"
       ],
       "extraInputs": [
+        "tools/blender/levels.py",
         "tools/blender/kalib.py",
         "tools/blender/station_geometry.py",
         "tools/assets/pipeline.py",
@@ -364,7 +366,7 @@
     },
     {
       "id": "level-arena-3-terrazzo",
-      "script": "levels.py",
+      "script": "arena_props.py",
       "args": [
         "--level",
         "arena-3",
@@ -375,6 +377,7 @@
         "tabao-rush/levels/arena-3.json"
       ],
       "extraInputs": [
+        "tools/blender/levels.py",
         "tools/blender/kalib.py",
         "tools/blender/station_geometry.py",
         "tools/assets/pipeline.py",
