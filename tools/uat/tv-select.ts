@@ -69,12 +69,12 @@ export const settingRow = (h: Harness, label: string): Locator => rows(h).filter
 export async function changeSetting(h: Harness, phone: Page, label: string, target: string | number, choices?: readonly string[]): Promise<void> {
   await focusSetting(h, phone, label);
   for (let i = 0; i < 60; i++) {
-    const before = (await settingRow(h, label).locator('.setup-mirror-value > strong').first().innerText()).trim();
+    const before = (await settingRow(h, label).locator('.setup-mirror-value > strong:not(.setup-value-outgoing)').first().innerText()).trim();
     if (before === String(target)) return;
     const direction = choices ? rowDirection(choices, before, String(target)) === 'Up' ? 'Left' : 'Right'
       : valueDirection(Number.parseFloat(before), Number(target));
     assert.ok(direction);
-    await remotePress(h, phone, direction, async () => (await settingRow(h, label).locator('.setup-mirror-value > strong').innerText()).trim() !== before, `Change ${label} to ${String(target)}`);
+    await remotePress(h, phone, direction, async () => (await settingRow(h, label).locator('.setup-mirror-value > strong:not(.setup-value-outgoing)').innerText()).trim() !== before, `Change ${label} to ${String(target)}`);
   }
   assert.fail(`Could not set ${label} to ${String(target)}`);
 }
