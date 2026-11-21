@@ -1,0 +1,7 @@
+{
+  "records": 18,
+  "identical": true,
+  "baseline": "check-versus-bots.txt",
+  "current": "r2-check-versus-bots.txt",
+  "replayCheckpointAssertions": "unchanged; all passed"
+}

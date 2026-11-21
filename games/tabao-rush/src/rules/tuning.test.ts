@@ -1,4 +1,4 @@
-import { expect, it } from 'vitest';
+import { beforeAll, expect, it } from 'vitest';
 import { createTick, EMPTY_SETUP, STEP_MS, STEPS_PER_SECOND } from '@kaki/platform';
 import { LEVELS } from '../levels/catalogue';
 import { choppingOrderFloor } from '../levels/validator';
@@ -20,29 +20,35 @@ it.each([1, 8])('TR-050 chopping floor uses documented scaling at %i cooks', coo
   expect(orders).toBe(cooks === 1 ? 9 : 47);
 });
 
-const measured: { level: number; seed: number; size: number; production: number; stars: number; score: number }[] = [];
+const measured: { level: number; seed: number; size: number; production: number; stars: number; score: number; elapsedSteps: number; longest: number }[] = [];
 const cases = LEVELS.flatMap(level => [808, 809, 810].flatMap(seed => [1, 2, 4, 8].map(size => ({ level, seed, size }))));
-it.each(cases)('TR-005 TR-006 D-248 measured level $level.ordinal seed $seed cooks $size', ({ level, seed, size }) => {
-  const human = { id: 'human', name: 'H', seat: 1, colour: 'seat-1' as const };
-  const game = createRound({ levelId: level.id });
-  let s = takeCooks(chooseSize(game.init(seed, [human], {}, EMPTY_SETUP), size, human.id, game), [human.id], game);
-  s = { ...s, phase: 'play', players: s.players.map(p => ({ ...p, bot: true })), cooks: s.cooks.map((c, i) => ({ ...c, ...s.level.spawns[(i + seed) % 8], targetTile: null })) };
-  let full = 0, longest = 0;
-  for (let tick = 0; tick < s.endTick; tick++) {
-    s = game.step(s, createTick(), STEP_MS);
-    if (process.env.TABAO_BOT_TRACE === `${String(level.ordinal)}/${String(seed)}/${String(size)}` && tick % 60 === 0) process.stdout.write(JSON.stringify({tick, cooks:s.cooks, held:s.inventory.held, stations:s.stations, jobs:s.botJobs, plans:s.botPlans}) + "\n");
+beforeAll(() => {
+  for (const { level, seed, size } of cases) {
+    const human = { id: 'human', name: 'H', seat: 1, colour: 'seat-1' as const };
+    const game = createRound({ levelId: level.id });
+    let s = takeCooks(chooseSize(game.init(seed, [human], {}, EMPTY_SETUP), size, human.id, game), [human.id], game);
+    s = { ...s, phase: 'play', players: s.players.map(p => ({ ...p, bot: true })), cooks: s.cooks.map((c, i) => ({ ...c, ...s.level.spawns[(i + seed) % 8], targetTile: null })) };
+    let full = 0, longest = 0;
+    for (let tick = 0; tick < s.endTick; tick++) {
+      s = game.step(s, createTick(), STEP_MS);
+      if (process.env.TABAO_BOT_TRACE === `${String(level.ordinal)}/${String(seed)}/${String(size)}` && tick % 60 === 0) process.stdout.write(JSON.stringify({tick, cooks:s.cooks, held:s.inventory.held, stations:s.stations, jobs:s.botJobs, plans:s.botPlans}) + "\n");
+      const k = s.kitchens?.[0];
+      full = k && k.orders.length >= k.targetMaximum ? full + 1 : 0;
+      longest = Math.max(longest, full);
+    }
     const k = s.kitchens?.[0];
-    full = k && k.orders.length >= k.targetMaximum ? full + 1 : 0;
-    longest = Math.max(longest, full);
+    if (!k) throw new Error('Missing kitchen');
+    measured.push({ elapsedSteps: k.elapsedSteps, longest, level: level.ordinal, seed, size, score: k.score, production: stars(k), stars: proposedStars(k.score, size, level.soloThresholds, PROPOSED_STAR_FACTORS) });
+    process.stdout.write(JSON.stringify({ tuning: true, level: level.ordinal, seed, size, score: k.score, stars: stars(k), proposed: proposedStars(k.score, size, level.soloThresholds, PROPOSED_STAR_FACTORS), dishes: k.completed, fullSeconds: longest / STEPS_PER_SECOND }) + '\n');
   }
-  const k = s.kitchens?.[0];
-  if (!k) throw new Error('Missing kitchen');
-  measured.push({ level: level.ordinal, seed, size, score: k.score, production: stars(k), stars: proposedStars(k.score, size, level.soloThresholds, PROPOSED_STAR_FACTORS) });
-  if (level.ordinal === 1) expect(proposedStars(k.score, size, level.soloThresholds, PROPOSED_STAR_FACTORS)).toBe(2);
-  expect(k.elapsedSteps).toBeGreaterThan(0);
-  expect(longest).toBeLessThanOrEqual(k.elapsedSteps);
-  process.stdout.write(JSON.stringify({ tuning: true, level: level.ordinal, seed, size, score: k.score, stars: stars(k), proposed: proposedStars(k.score, size, level.soloThresholds, PROPOSED_STAR_FACTORS), dishes: k.completed, fullSeconds: longest / STEPS_PER_SECOND }) + '\n');
-}, 60000);
+}, 600000);
+it.each(cases)('TR-005 TR-006 D-248 measured level $level.ordinal seed $seed cooks $size', ({ level, seed, size }) => {
+  const cell = measured.find(c => c.level === level.ordinal && c.seed === seed && c.size === size);
+  if (!cell) throw new Error('Incomplete matrix');
+  if (level.ordinal === 1) expect(cell.stars).toBe(2);
+  expect(cell.elapsedSteps).toBeGreaterThan(0);
+  expect(cell.longest).toBeLessThanOrEqual(cell.elapsedSteps);
+});
 
 it('TR-006 OQ-071 proposed stars differ by at most one across every measured crew and seed', () => {
   for (const level of LEVELS) {

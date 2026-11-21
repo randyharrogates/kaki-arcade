@@ -1,0 +1,22 @@
+[
+  {
+    "check": "bots",
+    "exitCode": 0
+  },
+  {
+    "check": "bots-round2-matrix",
+    "exitCode": 0
+  },
+  {
+    "check": "tsc",
+    "exitCode": 0
+  },
+  {
+    "check": "eslint",
+    "exitCode": 0
+  },
+  {
+    "check": "design",
+    "exitCode": 0
+  }
+]

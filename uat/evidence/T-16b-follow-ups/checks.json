@@ -1,0 +1,26 @@
+{
+  "tsc": 0,
+  "eslint": 0,
+  "design": 0,
+  "bots": {
+    "passed": 61,
+    "expectedFailure": 1
+  },
+  "round2": {
+    "passed": 66
+  },
+  "team3": {
+    "passed": 23,
+    "failed": 21,
+    "completeTraces": false,
+    "captureFixRetested": false
+  },
+  "tuning": {
+    "passed": 125,
+    "identicalToT16": true
+  },
+  "versus": {
+    "passed": 33
+  },
+  "vitestRunsPerFile": 1
+}
