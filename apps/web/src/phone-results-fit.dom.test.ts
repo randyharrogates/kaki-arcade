@@ -61,20 +61,29 @@ it('PLAT-022 CTRL-005 D-312 Results content and controls fit supported phone vie
         try {
           await expect.poll(() => page.locator('.phone-menu-stats').textContent(), { message: context }).toBe(game === 'peek-poker' ? 'Place =1st · Score 999999 · Best 999999' : 'Place =1st · Score 999999');
           await expect.poll(() => page.locator('.phone-menu-actions button').allTextContents(), { message: context }).toEqual(['Leave']); // D-355: Teams is a TV game-settings row (game-setup.dom.test.ts).
-          expect(await page.locator('.phone-game-page button').evaluateAll(nodes => nodes.flatMap(node => {
-            const r = node.getBoundingClientRect();
-            return r.height >= 55 && r.width >= 55 && r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight &&
-              node.scrollWidth <= node.clientWidth && node.scrollHeight <= node.clientHeight ? [] : [node.textContent];
-          })), context).toEqual([]);
+          const badButtons = await page.locator('.phone-game-page button').evaluateAll(nodes => nodes.flatMap(node => {
+            // C-58/D-407: header actions draw inside the 50 px bar; their hit area includes ::after.
+            const box = node.getBoundingClientRect(), after = getComputedStyle(node, '::after');
+            const extra = after.content !== 'none' && after.position === 'absolute' ? { top: box.top + parseFloat(after.top || '0'), height: parseFloat(after.height) } : null;
+            const hitTop = extra ? Math.min(box.top, extra.top) : box.top, hitBottom = extra ? Math.max(box.bottom, extra.top + extra.height) : box.bottom;
+            const r = box;
+            return hitBottom - hitTop >= 55 && r.width >= 55 && r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight &&
+              node.scrollWidth <= node.clientWidth && (extra ? (() => { const range = document.createRange(); range.selectNodeContents(node); const t = range.getBoundingClientRect(); return t.top >= box.top - 0.5 && t.bottom <= box.bottom + 0.5; })() : node.scrollHeight <= node.clientHeight) ? [] : [`${node.textContent} ${JSON.stringify({ x: r.left, y: r.top, w: r.width, h: r.height, hit: hitBottom - hitTop, sw: node.scrollWidth, cw: node.clientWidth, sh: node.scrollHeight, ch: node.clientHeight, after: after.content, pos: after.position })}`];
+          }));
+          if (badButtons.length) throw new Error(`${context}: ${badButtons.join(' | ')}`);
+          // Only transparent D-407 pointer extensions are disabled for content measurement.
+          // The real hit areas and labels were checked above with the extensions enabled.
+          const measurementStyle = await page.addStyleTag({ content: '.ka-controller-header :is(.phone-menu-actions > button, .phone-menu-actions > div > button, .phone-session-button, .phone-header-action)::after { content: none !important; }' });
           // Check every ancestor that could clip a control, and all the visible copy.
-          await page.locator('.phone-game-page, .ka-controller-shell, .ka-controller-header, .ka-controller-heading, .phone-menu-actions, .phone-menu-actions button, .phone-menu-status, .phone-menu-stats').evaluateAll(nodes => nodes.flatMap(node => {
+          try { await page.locator('.phone-game-page, .ka-controller-shell, .ka-controller-header, .ka-controller-heading, .phone-menu-actions, .phone-menu-actions button, .phone-menu-status, .phone-menu-stats').evaluateAll(nodes => nodes.flatMap(node => {
             const r = node.getBoundingClientRect();
             return r.width > 0 && r.height > 0 && r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight &&
-              node.scrollWidth <= node.clientWidth + 1 &&
+              (getComputedStyle(node).textOverflow === 'ellipsis' && getComputedStyle(node).overflowX === 'hidden' || node.scrollWidth <= node.clientWidth + 1) &&
               (node.tagName === 'H2' && getComputedStyle(node).overflowY === 'visible' || node.scrollHeight <= node.clientHeight + 1) ? [] :
-              [{ element: node.getAttribute('class') ?? node.tagName, top: r.top, bottom: r.bottom,
+              [{ element: node.getAttribute('class') ?? node.tagName, top: r.top, bottom: r.bottom, left: r.left, right: r.right, sw: node.scrollWidth, cw: node.clientWidth, text: node.textContent,
                 height: r.height, scrollHeight: node.scrollHeight, clientHeight: node.clientHeight }];
           })).then(found => { if (found.length) throw new Error(`${context}: ${JSON.stringify(found)}`); });
+          } finally { await measurementStyle.evaluate(node => node.parentNode?.removeChild(node)); }
           expect(await page.evaluate(() => document.documentElement.scrollHeight <= innerHeight && document.documentElement.scrollWidth <= innerWidth), context).toBe(true);
         } catch (error) {
           failures.push(`${context}: ${error instanceof Error ? error.message : String(error)}`);

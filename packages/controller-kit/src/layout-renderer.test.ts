@@ -365,7 +365,7 @@ it('PP-020 D-175 private notes stay at 13 while Points fits at 89', () => {
   expect(hooks.updates.at(-1)).toBe(true);
 });
 
-it('PP-005 confines the shell felt to the engine box and retains its opaque paint during layout crossfade', () => {
+it('PP-005 CTRL-001 clips a shell-sized felt painter and retains its opaque paint during layout crossfade', () => {
   const surface = new PrivateNode(), root = new PrivateNode(), shell = new PrivateNode(), parent = new PrivateNode();
   const rect = { left:0,top:0,width:667,height:375 };
   shell.getBoundingClientRect = () => rect;
@@ -384,10 +384,16 @@ it('PP-005 confines the shell felt to the engine box and retains its opaque pain
   });
   const paint = { backgroundColor:'var(--ka-bg)',backgroundImage:'var(--ka-bg-treatment)',backgroundSize:'auto',backgroundPosition:'0px 0px' };
   vi.stubGlobal('getComputedStyle',() => paint);
-  engine({ revision:1,controls:[] });
+  const tree = engine({ revision:1,controls:[] });
+  const clip = children(tree)[0];
+  if (!clip) throw Error('Missing decorative clip');
+  expect(clip.props).toMatchObject({ class:'ka-layout-surface-clip','aria-hidden':'true' });
+  expect(children(clip)[0]?.props).toMatchObject({ class:'ka-layout-surface' });
+  const css = readFileSync(new URL('./layout.css',import.meta.url),'utf8');
+  expect(css).toMatch(/\.ka-layout-surface-clip\s*\{[^}]*position: absolute;[^}]*inset: 0;[^}]*overflow: clip;/);
   const ref = hooks.refs[0]; if (!ref) throw Error('Missing root'); ref.current = root;
   const dispose = hooks.effects[4]?.(); hooks.effects[5]?.();
-  expect(surface.style).toMatchObject({ ...paint,backgroundSize:'667px 375px',backgroundPosition:'calc(0px + 0px) calc(0px + -50px)',left:'0px',top:'0px',width:'667px',height:'304px' });
+  expect(surface.style).toMatchObject({ ...paint,backgroundSize:'667px 375px',backgroundPosition:'0px 0px',left:'0px',top:`${String(rect.top-root.getBoundingClientRect().top)}px`,width:'667px',height:'375px' });
   engine({ revision:2,controls:[{ kind:'text',id:'watch',text:'Watch the TV' }] });
   hooks.effects[5]?.();
   expect(surface.animations).toHaveLength(1);

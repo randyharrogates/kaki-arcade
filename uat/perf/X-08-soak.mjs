@@ -311,13 +311,13 @@ const scenario = {
           step = `${game}: cook confirmations phone ${String(i + 1)}`;
           const circle = phone.locator('[data-selection-remote="true"] .ka-layout-engine:not(.ka-layout-ghost) [data-part="circle"] button');
           await circle.waitFor({ timeout: 30000 });
-          const acknowledged = () => bounded('cook acknowledgement', () => phone.evaluate(() => document.querySelector('.ka-controller-heading')?.textContent === 'Ready · Cross to release' || !document.querySelector('[data-selection-remote="true"] [data-part="circle"] button')));
+          const acknowledged = () => bounded('cook acknowledgement', () => phone.evaluate(() => document.querySelector('.ka-controller-heading')?.textContent === 'Ready · × to release' || !document.querySelector('[data-selection-remote="true"] [data-part="circle"] button')));
           for (let attempt = 0; attempt < 5 && !await acknowledged(); attempt++) {
             // Never send Circle to the game-picker remote after a host transition.
             await h.host.locator('.tr-cook-picker:not([hidden]) .tr-cook-person:not([hidden])')
               .filter({ has: h.host.getByLabel(`Seat ${String(i + 1)}`, { exact: true }) }).waitFor({ timeout: 30000 });
             await circle.click();
-            await phone.waitForFunction(() => document.querySelector('.ka-controller-heading')?.textContent === 'Ready · Cross to release' || !document.querySelector('[data-selection-remote="true"] [data-part="circle"] button'), undefined, { timeout: 2000 }).catch(() => undefined);
+            await phone.waitForFunction(() => document.querySelector('.ka-controller-heading')?.textContent === 'Ready · × to release' || !document.querySelector('[data-selection-remote="true"] [data-part="circle"] button'), undefined, { timeout: 2000 }).catch(() => undefined);
           }
           if (!await acknowledged()) throw Error(`Phone ${String(i + 1)} Circle did not ready the seat or leave selection remote`);
         }

@@ -315,8 +315,10 @@ it('RZ-012 phone-route forwards the private header badge to ControllerShell', as
         const connection=header.querySelector('.ka-controller-connection');
         const menu=header.querySelector('.phone-session-button');
         if (!badge || !connection || !menu) return false;
-        const b=badge.getBoundingClientRect(), c=connection.getBoundingClientRect(), m=menu.getBoundingClientRect();
-        return b.right <= c.left && b.right <= m.left && header.scrollWidth <= header.clientWidth;
+        const b=badge.getBoundingClientRect(), m=menu.getBoundingClientRect();
+        const visible = [...connection.children].map(child => child.getBoundingClientRect()).filter(box => box.width > 0 && box.height > 0);
+        const connectionLeft = Math.min(...visible.map(box => box.left));
+        return visible.length > 0 && b.right <= connectionLeft && b.right <= m.left && header.scrollWidth <= header.clientWidth;
       })).toBe(true);
     }
   } finally { await browser.close(); }

@@ -220,7 +220,10 @@ export const tabaoRush: GameModule<TabaoState> = {
 
 /** T-11: select a round programmatically without adding a lobby setting (T-13). */
 export function createRound(options: RoundOptions = {}): GameModule<TabaoState> {
-  roundLevel(options); // Refuse an unknown id before a session starts.
+  // Refuse an unknown id before a session starts. Without an explicit mode the id may name a
+  // kitchen or an arena: Teams chosen on the TV decides which one init compiles (C-70).
+  if (options.versus !== undefined || options.levelId === undefined) roundLevel(options);
+  else try { roundLevel({ ...options, versus: false }); } catch { roundLevel({ ...options, versus: true }); }
   return { ...tabaoRush, init(seed, players, _settings, context) {
     return initialiseRound(seed, players, options, context);
   } };
