@@ -498,8 +498,22 @@ it('CTRL-001 menu stick enters a direction once until neutral, like a D-pad pres
   f.dial.onControl({ v: 1, t: 'room', phase: 'paused', players: 1, leader: false, team: null });
   const move = (x: number, y: number) => { f.phone.controllerInput({ control: 'console-menu-stick', revision: 0, phase: 'change', value: { x, y } }); };
   const before = f.sent.length;
-  move(1, 0); move(0.9, 0.1); expect(f.sent).toHaveLength(before + 1);
+  move(1, 0); move(0.49, 0); move(0.36, 0); move(0.7, 0.68); move(0.68, 0.7); move(0.9, 0.1); expect(f.sent).toHaveLength(before + 1);
   move(0, 0); move(1, 0); expect(f.sent).toHaveLength(before + 2);
   expect(f.sent.at(-1)).toMatchObject({ data: { control: 'console-menu', key: 'ArrowRight' } });
+  f.phone.stop();
+});
+
+ it('PLAT-020 leader sends real menu traffic on picker, start and Settings', () => {
+  const f = fixture(); f.phone.join(CODE, 'Fern'); f.dial.onState('control-open'); f.seat();
+  f.dial.onControl({ v: 1, t: 'room', phase: 'lobby', players: 1, leader: true, team: null });
+  for (const screen of ['picker', 'start', 'lobby'] as const) {
+    f.dial.onControl({ v: 1, t: 'picker-state', revision: 1, screen, game: null, reason: null, leaderName: null, failed: false });
+    if (screen === 'lobby') f.dial.onControl({ v: 1, t: 'view', rev: 0, view: { kind: 'console-settings', screen: 'settings', selected: 0, detail: 'Auto', music: 50, effects: 50 } });
+    const before = f.sent.length;
+    f.phone.controllerInput({ control: 'console-menu-pad', revision: 0, phase: 'press', value: 'down' });
+    expect(f.sent).toHaveLength(before + 1);
+    expect(f.sent.at(-1)).toMatchObject({ data: { control: 'console-menu', key: 'ArrowDown' } });
+  }
   f.phone.stop();
 });

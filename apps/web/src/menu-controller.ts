@@ -12,17 +12,21 @@ export function menuScreen(view: PhoneView): boolean {
   if (!view.connected || view.seat === null) return false;
   if (view.phase === 'paused' || view.phase === 'results') return true;
   if (view.renaming || view.teamSetup?.screen === 'teams') return false;
-  if (view.settings) return !view.leader;
-  return !view.leader && view.phase === 'lobby' && (view.picker?.screen === 'picker' || view.picker?.screen === 'start');
+  if (view.settings) return true;
+  return view.phase === 'lobby' && (view.picker?.screen === 'picker' || view.picker?.screen === 'start');
 }
 export function menuLayoutFor(layout: Layout | null | undefined): Layout {
   return layout?.controls.some(c => c.kind === 'stick') ? { ...menuLayout, controls: [{ kind: 'stick', id: 'console-menu-stick' }, ...menuLayout.controls] } : menuLayout;
 }
-export function menuKey(output: LayoutOutput): string | null {
+export function menuKey(output: LayoutOutput, previous: string | null = null): string | null {
   if (output.control === 'console-menu-stick' && output.phase === 'change' && typeof output.value === 'object') {
     const { x, y } = output.value;
-    if (Math.max(Math.abs(x), Math.abs(y)) < 0.5) return null;
-    return Math.abs(x) > Math.abs(y) ? x > 0 ? 'ArrowRight' : 'ArrowLeft' : y > 0 ? 'ArrowDown' : 'ArrowUp';
+    const magnitude = Math.hypot(x, y);
+    if (magnitude < (previous ? 0.35 : 0.5)) return null;
+    // Keep the latched axis within ten degrees either side of a diagonal.
+    const angle = Math.atan2(Math.abs(y), Math.abs(x)) * 180 / Math.PI;
+    if (angle >= 35 && angle <= 55) return previous;
+    return angle < 35 ? x > 0 ? 'ArrowRight' : 'ArrowLeft' : y > 0 ? 'ArrowDown' : 'ArrowUp';
   }
   if (output.phase !== 'press') return null;
   if (output.control === 'console-menu-choose') return 'Enter';

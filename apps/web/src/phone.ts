@@ -71,6 +71,7 @@ export interface PhoneView {
   settings?: PhoneSettings | null;
   rejoinSeats?: RejoinSeat[] | undefined;
   waiting?: { message: string | null; countdown: number | null } | undefined;
+  roomLeaderName?: string | undefined;
   players?: readonly { seat: number; name: string; connected?: boolean }[] | undefined;
   resultStats?: { label: string; value: string | number }[];
   gamePrivateView: PrivateView | null; gameLayout?: Layout | undefined; gameViewRevision?: number | undefined; teamSetup: TeamSetupView | null; layout: boolean; theme: ThemeName; picker: PickerState | null; phase: RoomPhase; state: PhoneState; title: string; detail: string; code: string; name: string;
@@ -154,7 +155,7 @@ export function createPhone(deps: PhoneDependencies, codeQuery: string | null, c
   function message(message: HostMessage): void {
     if (message.t === 'view' && rejoinSeats(message.view)) { cancelConnecting(); view = { ...view, rejoinSeats: rejoinSeats(message.view) ?? [] }; changed(view); }
     else if (message.t === 'view' && rejoinWaiting(message.view)) { view = { ...view, waiting: rejoinWaiting(message.view) ?? undefined }; changed(view); }
-    else if (message.t === 'view' && roomPlayers(message.view)) { view = { ...view, players: roomPlayers(message.view) ?? [] }; changed(view); }
+    else if (message.t === 'view' && roomPlayers(message.view)) { view = { ...view, players: roomPlayers(message.view) ?? [], roomLeaderName: message.view && typeof message.view === 'object' && !Array.isArray(message.view) && typeof message.view.leaderName === 'string' ? message.view.leaderName : undefined }; changed(view); }
     else if (message.t === 'seat') {
       view = { ...view, rejoinSeats: undefined };
       naming = false; everSeated = true; failures = 0; allowedAt = 0; unavailable = false;
@@ -244,11 +245,11 @@ export function createPhone(deps: PhoneDependencies, codeQuery: string | null, c
     },
     controllerInput(output: LayoutOutput): void {
       if (menuScreen(view)) {
-        const key = menuKey(output);
+        const key = menuKey(output, menuStickKey);
         if (output.control === 'console-menu-stick') {
           if (key === menuStickKey) return;
           menuStickKey = key;
-        } else menuStickKey = null;
+        }
         if (key) peer?.sendPhone({ v: 1, t: 'action', rev: 0, viewRev: null, data: { control: 'console-menu', key } });
         return;
       }

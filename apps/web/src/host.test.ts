@@ -540,3 +540,17 @@ it('PLAT-025 stale settings cannot admit console-menu keys during team assignmen
   for (const key of ['Enter', 'Escape', 'ArrowLeft']) f.callbacks.control('a', { v, t: 'action', rev: 0, viewRev: null, data: { control: 'console-menu', key } });
   expect(menu).not.toHaveBeenCalled(); host.stop();
 });
+
+it('PLAT-020 clears stale Settings before returning on a starting screen', async () => {
+  const f = fixture(); const menu = vi.fn(); f.deps.menuInput = menu;
+  f.deps.session = { start: () => new Promise<void>(() => undefined), stop: vi.fn() };
+  const host = f.make(); await host.start();
+  f.callbacks.peer('a', f.peer()); f.callbacks.control('a', { v, t: 'hello', name: 'Fern' });
+  host.settingsView({ kind: 'console-settings', screen: 'settings', selected: 0, detail: 'Auto', music: 50, effects: 50 });
+  for (const action of ['open', 'select', 'start'] as const) { f.advance(200); host.leaderInput('a', action); }
+  expect(host.picker.screen).toBe('starting');
+  expect(host.room.phase).toBe('lobby');
+  host.settingsView({ kind: 'console-settings', screen: 'lobby', selected: 0, detail: 'Auto', music: 50, effects: 50 });
+  f.callbacks.control('a', { v, t: 'action', rev: 0, viewRev: null, data: { control: 'console-menu', key: 'Enter' } });
+  expect(menu).not.toHaveBeenCalled(); host.stop();
+});

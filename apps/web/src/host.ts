@@ -236,7 +236,7 @@ export function createHost(deps: HostDependencies, changed: (input: Omit<LobbyIn
     const base = pickerView(picker, roomAdapter.room, gameMetas);
     const message = pairing === 'closed-room' && roomAdapter.room.phase === 'lobby' ? { ...base, reason: CLOSED_ROOM_REASON } : base;
     for (const player of roomAdapter.room.players) if (player.disconnectedAt === null) {
-      if (!isLocalSeat(player)) peers.get(player.connectionId)?.sendHost({ v: 1, t: 'view', rev: 0, view: { kind: 'room-players', players: roomAdapter.room.players.filter(p => !isLocalSeat(p)).map(p => ({ seat: p.seat, name: p.name, connected: p.disconnectedAt === null })) } });
+      if (!isLocalSeat(player)) peers.get(player.connectionId)?.sendHost({ v: 1, t: 'view', rev: 0, view: { kind: 'room-players', leaderName: roomAdapter.room.players.find(p => p.seat === roomAdapter?.room.leader)?.name ?? null, players: roomAdapter.room.players.filter(p => !isLocalSeat(p)).map(p => ({ seat: p.seat, name: p.name, connected: p.disconnectedAt === null })) } });
       peers.get(player.connectionId)?.sendHost(message);
       if (settingsOpen && latestSettings && roomAdapter.room.phase === 'lobby' && picker.screen === 'lobby') peers.get(player.connectionId)?.sendHost({ v: 1, t: 'view', rev: 0, view: { ...latestSettings } });
     }

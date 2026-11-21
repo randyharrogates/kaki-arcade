@@ -56,7 +56,7 @@ it('PLAT-030 console menus replace gameplay controls only where the TV owns the 
   for (const screen of ['picker', 'start'] as const) {
     const view = { ...base, phase: 'lobby' as const, picker: { v: 1 as const, t: 'picker-state' as const, screen, revision: 0, game: null, leaderName: 'Leader', reason: null, failed: false } };
     expect(menuScreen(view)).toBe(true);
-    expect(menuScreen({ ...view, leader: true })).toBe(false);
+    expect(menuScreen({ ...view, leader: true })).toBe(true);
   }
   // Card grids, answer options, cook selection and level selection stay game-owned.
   for (const controls of [[{ kind: 'grid', id: 'cards', rows: 1, cols: 1, cells: [{ label: 'Card' }] }], [{ kind: 'options', id: 'answers', options: [{ id: 'a', label: 'Answer' }] }], [{ kind: 'grid', id: 'cooks', rows: 1, cols: 1, cells: [{ label: 'Cook' }] }], [{ kind: 'options', id: 'levels', options: [{ id: 'one', label: 'Level 1' }] }]]) {

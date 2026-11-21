@@ -15,9 +15,9 @@ The focus follower includes role=button, animates left/top/width/height without 
 Screen coverage:
 
 - Pause and results/final podiums in the results phase: every connected seated phone has the menu; during pause everyone can operate the permitted actions.
-- Picker/start and Settings: non-leaders see the dimmed menu; the leader retains the existing phone picker/setup/settings choices.
+- Picker/start and Settings: every phone shows the menu controller. Non-leaders see it dimmed; the leader drives TV focus and retains picker/setup choices under Options where the TV cannot edit game settings.
 - Intermediate scoreboards without TV actions and gameplay selection screens retain their game layouts, including grids, answers, cook choice and leader level selection. The route's shared controllerLayout function is tested to return those actual layouts rather than a menu.
-- Leave remains in ordinary phone pages, console-menu headers and the reconnect veil.
+- Leave remains in ordinary phone pages, console-menu headers and the reconnect veil outside playing.
 
 ### Stick and D-pad floors
 
@@ -56,3 +56,28 @@ Round 2 implementation is ready for independent review and batch UAT. No commit,
 ## Requests
 
 Integrator: run and inspect the batch UAT (especially compact headers, Players/Options panels and focus motion), save visual evidence, and update shared trackers at integration. No contract change requested.
+
+## Round 3 — review 2 (PLAT-020, PLAT-023; D-348, D-352)
+
+- Every seated connected phone now shows the menu controller on picker, start and Settings, as well as pause and results. Only the leader drives the TV outside pause. Real leader-phone D-pad traffic is covered in phone.test.ts alongside authenticated host dispatch coverage.
+- Non-leader controls use the named UI disabled-control token `--ka-opacity-dimmed` (0.38), replacing mask-wipe ghost opacity. Existing UI contrast checks do not composite this opacity. Light marble and dark felt composited measurements, including surface treatment colours, are in `uat/evidence/C-34-menu-controller/round3/opacity-contrast.txt`. These disabled controls fall below active-control contrast thresholds; visual legibility remains a batch-UAT acceptance item.
+- Settings falls back to the authoritative room view's leader name, including a local TV leader. The host sends the name without exposing connection identifiers.
+- The status stays on one line; Place and Score render in their own compact element. The header reserves the spacing-scale 233 px for its actions. The non-DOM phone-menu.test.ts follows GameController's actual ControllerShell heading prop and renders its heading and stats components.
+- Leader Leave and header actions remain. Options retains Previous/Next/Select on picker and Start/Back on start, plus the game's own settings and team toggle. The TV game-settings mirror is read-only, so the requirement to reach every action through TV focus is not met; those phone controls are deliberately kept beside the controller in Options.
+- Players/Options enters from the measured centre of its trigger's bottom edge at scale 0.95 over 233 ms, exits over 186 ms, and changes immediately under reduced motion. The disconnect-wait Players panel still opens automatically.
+- The focus follower scopes role buttons to `.host-shell`, places directly while ancestor animation runs, tracks each entrance frame and places the final rect before resuming normal focus motion.
+- Menu sticks enter at magnitude 0.5, release below 0.35 and retain their latched direction within ±10° of diagonals. The jitter test includes diagonal and magnitude jitter. Other controller presses no longer reset the stick latch.
+- The stale-Settings test uses the starting screen while the room is still in lobby, isolating clearing before the early return from the team-screen guard.
+- Reconnect-veil Leave is limited to phases outside playing.
+
+### Round 3 batch UAT additions
+
+1. Capture non-leader dimmed D-pad, stick and Circle/Cross in light marble and dark felt, including treatment colours; inspect clear visibility and named leader copy on Settings.
+2. Capture the leader driving picker TV focus with the D-pad, selecting with Circle and backing with Cross; repeat start and Settings rows. Confirm Leave and Options remain reachable and the game's own settings and Start/Back still work.
+3. At 667 × 375, inspect stick + D-pad + Circle/Cross on results with a long leader name, tied Place and a long Score; status must stay on one line and compact stats must remain visible without reducing the tested controller fit.
+4. Capture Players/Options entrance and exit frame strips and the pause panel's focus ring throughout its entrance; repeat with reduced motion.
+5. Reconnect during play: no Leave on veil; reconnect outside play: Leave remains available.
+
+### Round 3 close-out and requests
+
+No commits, merges, DOM tests or browser tests. No DOM test was written. Targeted automated results are recorded in `uat/evidence/C-34-menu-controller/round3/checks.md`. Integrator: independently review and run/inspect the batch UAT above before visual acceptance; update shared trackers at integration. No contract changes requested.

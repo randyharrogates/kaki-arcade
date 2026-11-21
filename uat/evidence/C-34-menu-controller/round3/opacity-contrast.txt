@@ -1,0 +1,31 @@
+Disabled menu controls, opacity 0.38. Ratios are diagnostic; inactive controls do not use the active-control minimum. Visual UAT pending.
+console background #EFEAE2
+D-pad ink / panel 2.37
+Stick outline / background 1.85
+circle glyph / fill 1.67 fill / background 1.55
+cross glyph / fill 1.74 fill / background 1.62
+console background #D6CBBB
+D-pad ink / panel 2.56
+Stick outline / background 1.73
+circle glyph / fill 1.73 fill / background 1.43
+cross glyph / fill 1.80 fill / background 1.49
+console background #C7B6A2
+D-pad ink / panel 2.67
+Stick outline / background 1.63
+circle glyph / fill 1.78 fill / background 1.35
+cross glyph / fill 1.84 fill / background 1.39
+console background #B9C6B6
+D-pad ink / panel 2.62
+Stick outline / background 1.69
+circle glyph / fill 1.74 fill / background 1.37
+cross glyph / fill 1.85 fill / background 1.46
+peek-poker background #1D5741
+D-pad ink / panel 3.13
+Stick outline / background 2.19
+circle glyph / fill 2.00 fill / background 1.31
+cross glyph / fill 2.34 fill / background 1.12
+peek-poker background #265E49
+D-pad ink / panel 3.10
+Stick outline / background 2.10
+circle glyph / fill 1.96 fill / background 1.26
+cross glyph / fill 2.27 fill / background 1.09
