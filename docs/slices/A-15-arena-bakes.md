@@ -1,4 +1,6 @@
-# A-15 — versus arena bakes, round 3
+# A-15 — versus arena bakes
+
+> **Current state:** see "Integrator close-out (HEAD)" at the end. Earlier sections are kept as history; where they disagree with that close-out (gold board, UI-token hashing, tutorial preload in versus, pending renders and screenshots, missing renders README), the close-out supersedes them.
 
 TR-052, TR-057, TR-051, TR-058, PERF-023, PERF-024; D-347, D-281,
 D-331, D-358. Prepare the three catalogue arenas for integrator rendering.
@@ -236,7 +238,7 @@ design lint passed: 694 file(s) scanned
 ```
 
 
-## Round-4 Close-out (TR-052, TR-058; D-292, D-360)
+## Round-4 Close-out (TR-052, TR-058; D-292, D-360) — superseded by the integrator close-out below
 
 Review-1 fixes replace the standing gold board with a flat gold counter plaque,
 move pantry shelves towards the counter front to clear the plaque above, use a
@@ -259,7 +261,7 @@ Debt: arena_props.build copies material treatments and counter-surround code fro
 levels.build. Share a helper when the co-op bakes are next deliberately refreshed;
 a co-op visual change currently does not automatically reach arena geometry.
 
-## Requests
+## Requests (round 4; all done — see the integrator close-out)
 
 Integrator: render the three changed arena jobs, pack, run the updated DOM test
 into `uat/evidence/A-15-arena-bakes/play/`, inspect all six captures and write its
@@ -272,3 +274,22 @@ design lint passed. Cook-body has eight passes and one expected failure:
 `test_retired_jobs_and_stamp_changes` finds arena 1's content stamp differs.
 A read-only check confirms all three arena jobs await re-rendering. Logs and
 exact commands are in `uat/evidence/A-15-arena-bakes/round-4/README.md`.
+
+
+## Integrator close-out (HEAD) — TR-052, TR-058; D-292, D-331, D-360, D-365
+
+- **Renders:** the integrator re-rendered all three arenas at f29c461a. `python3 tools/assets/pipeline.py --check-stale` reports every job fresh, and the pack passes PERF-023/024. A Python error under `blender -P` exits 0, which once let a failed bake be stamped. `arena_props.py` now exits non-zero on any error, and runs the D-331 cleaning through `KAKI_PIPELINE_PYTHON` or `python3` on PATH, which must be the pipeline's pinned Pillow interpreter (22b24bb9; see ART-PIPELINE). Alpha outside the contact bounds is 0 in all three bakes.
+- **Arena twist props:** the arena-1 gold-order prop is a flat gold plaque on the counter top, visible between the "Plates" and "Gold order" labels. The sabo hatches have a steel and ink accent. `tools/assets/test_arena_plaques.py` asserts that the union of all plaques covers at most half of each twist prop's projected box (renamed from `test_arena_props.py`, so it no longer shadows `tools/blender/test_arena_props.py`).
+- **Hash inputs:** `packages/ui/src/colour.ts` is no longer an arena hash input. `teamColours` lives in the arena JSON.
+- **Preload:** versus rounds do not fetch or decode the tutorial bake. Each arena round loads only its own bake.
+- **Packed budgets at HEAD** (from `assets/dist/manifest.json`, all within PERF-023/024):
+  - arena 1: 4,320,048 B full, 2,801,698 B half;
+  - arena 2: 4,323,493 B full;
+  - arena 3: 4,313,629 B full.
+- **Checks:**
+  - `cd tools/assets && python3 -m unittest test_arena_plaques test_cook_body test_level_pipeline` → OK, with freshness now covering the arenas and the D-292 floor band covering the arenas with crop 400 400 700 500;
+  - `tools/blender/test_arena_props.py` → OK;
+  - `games/tabao-rush/host/arena-bakes.dom.test.ts` passes, run by the integrator.
+- **Evidence:** `uat/evidence/A-15-arena-bakes/play/`. These are six play-phase screenshots at full and half detail, and the integrator looked at each one (REPORT.md). `renders/` holds the round-1 bare renders and is superseded.
+- **Hatch columns:** arena 3's hatches sit against the centre counter, one on each side, and are accepted as built (D-365).
+- **Debt:** `arena_props.build` copies about 90 lines of `levels.build`. Every Blender script still catches `BaseException`. Other Blender scripts still exit 0 on a Python error; the pipeline-wide `--python-exit-code 1` fix waits for the next co-op re-render, because `pipeline.py` is a hash input of every level job.

@@ -1,5 +1,6 @@
 """TR-058: twist bake screen boxes retain visibility beneath versus plaques."""
 import itertools
+import math
 import json
 from pathlib import Path
 import re
@@ -45,8 +46,11 @@ class ArenaPlaqueTests(unittest.TestCase):
                         points.append(project(prop['tile'] % w+.5+x, prop['tile']//w+.5-y, z))
                 left, right = min(p[0] for p in points), max(p[0] for p in points)
                 top, bottom = min(p[1] for p in points), max(p[1] for p in points)
-                area = (right-left)*(bottom-top)
-                for plaque in plaques:
-                    overlap = max(0, min(right, plaque[2])-max(left, plaque[0]))*max(0, min(bottom, plaque[3])-max(top, plaque[1]))
-                    with self.subTest(arena=arena, prop=prop, plaque=plaque):
-                        self.assertLessEqual(overlap, area/2)
+                # Union of every plaque over the prop's box, swept per whole pixel (review 2).
+                covered = total = 0
+                for py in range(math.floor(top), math.ceil(bottom)):
+                    for px in range(math.floor(left), math.ceil(right)):
+                        total += 1
+                        covered += any(p[0] <= px+.5 < p[2] and p[1] <= py+.5 < p[3] for p in plaques)
+                with self.subTest(arena=arena, prop=prop):
+                    self.assertLessEqual(covered, total/2)

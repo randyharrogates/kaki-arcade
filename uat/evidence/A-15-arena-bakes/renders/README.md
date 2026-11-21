@@ -1,3 +1,5 @@
+> **Superseded** by the round-4 bakes (f29c461a): the gold-order board is now a flat plaque and the backgrounds are cleaned. Current evidence: `../play/` (REPORT.md).
+
 # A-15 renders (integrator, 2026-11-21)
 
 Rendered with `python3 tools/assets/pipeline.py --render --only level-arena-N-terrazzo --no-pack` (about 30 s each), then packed (`python3 tools/assets/pipeline.py`, 3 min); `--check-stale` shows all 57 jobs fresh.
