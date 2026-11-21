@@ -231,3 +231,37 @@ Shared trackers and decisions remain integrator-owned.
   `pnpm exec vitest run games/rabakz --exclude '**/*.dom.test.ts'`:
   **24 files passed; 422 tests passed; no failures** (51.47 s). This includes
   the final four-team cost/award regression and the corrected targeted files.
+
+## Round 4 — footer DOM regressions (RZ-008, RZ-012; D-371)
+
+- Restored the two-team footer's original fixed four-track member grid: the
+  explicit two-column override and membership-sized rows apply only to three
+  and four teams. Two-team names retain their full text without title attributes.
+- Multi-team sections take their own height directly from `teamFooterFit.needed`
+  via `--rz-team-height`. Header line boxes are bounded to 34 px; member rows
+  are 55 px, with 5 px gaps. The visible status wrapper is block-level so its
+  nested copy block cannot create an extra inline baseline/descender line box.
+  The fit calculation retains the 13 px team-row gap and, on reveal, the 55 px
+  outcome plus 8 px gap. A budget one pixel below the sum reports failure.
+- Added unit coverage for the CSS constraints and block/footer sums for
+  5-1-1-1, 4-4, 3-3-2 and 3-2-1-1 in both question and reveal.
+
+Checks ran serially with `VITEST_MAX_WORKERS=2` and
+`PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false`:
+
+- Footer and team-chip tests: 2 files / 23 tests passed.
+- Four-team rules: 1 file / 7 tests passed.
+- Host screen: 1 file / 126 tests passed.
+- TypeScript build: passed after correcting the new fixture's TeamId type.
+- ESLint on the three changed TypeScript files: passed.
+- Design lint: passed, 711 files scanned.
+
+Close-out: implementation and permitted static/unit checks completed. Requests:
+integrator to rerun both reported DOM failures, including the reveal outcome
+budget at 1080p and 720p, and inspect the resulting renders. No git, commits,
+installs, network, DOM or browser tests were run. Changes are confined to
+`games/rabakz` and this slice note; visual acceptance remains with the integrator.
+
+Requested final non-DOM Rabakz run, executed once:
+`pnpm exec vitest run games/rabakz --exclude '**/*.dom.test.ts'` —
+**24 files passed; 427 tests passed; zero failures** (40.65 s).

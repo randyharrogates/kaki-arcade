@@ -202,3 +202,10 @@
 .rz-answered-teams[data-multi] .rz-team-chip { height: var(--ka-space-34); }
 .rz-answered-teams[data-multi] .rz-team-members { grid-auto-rows: var(--ka-space-55); }
 .rz-answered-teams[data-multi] [data-columns="2"] .rz-team-status-mark { display: none; }
+
+/* RZ-012: block and inline line boxes must obey the fit model's token budget. */
+.rz-answered-teams[data-multi] .rz-answered-team { height: var(--rz-team-height); }
+.rz-answered-teams[data-multi] .rz-answered-team > header,
+.rz-answered-teams[data-multi] .rz-team-chip { line-height: var(--ka-space-34); }
+.rz-answered-teams[data-multi] .rz-team-player { height: var(--ka-space-55); }
+.rz-answered-teams[data-multi] .rz-team-player-status > [aria-hidden] { display: block; }

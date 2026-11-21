@@ -171,18 +171,18 @@ export function teamFooterFit(view: RabakzPublicView, width: number, height: num
   const widths = multi ? ids.map(() => (width - space[21]) / 2) : teamFooterWidths(ids.map(id => view.players.filter(p => p.team === id).length), width);
   const halves = ids.map(id => {
     const members = view.players.filter(p => p.team === id);
-    const columns = multi || members.length > 4 ? 2 : 1;
+    const columns = multi ? 2 : 1;
     const memberStatusWidth = multi && columns === 2 ? space[144] : statusWidth;
     const columnWidth = ((widths[id] ?? 0) - (columns - 1) * space[13]) / columns;
     // Keep six average Latin characters plus an ellipsis; never accept only “…”.
     const minimumNameWidth = measure('abcdefghijklmnopqrstuvwxyz', tvType.body, 'body') / 26 * 6 + measure('…', tvType.body, 'body');
     const nameWidth = columnWidth - space[55] - space[5] - memberStatusWidth - 3 * space[8];
-    const rows = Math.ceil(members.length / columns);
+    const rows = multi ? Math.ceil(members.length / columns) : 4;
     const rowHeight = space[55];
     const needed = (multi ? space[34] : space[55] + space[5]) + rows * rowHeight + Math.max(0, rows - 1) * space[5];
     return { id, width: widths[id], columns, rows, rowHeight, statusWidth: memberStatusWidth, nameWidth, minimumNameWidth, needed,
       names: members.map(p => ({ id: p.id, fontSize: cssLength(tvType.body) })),
-      fits: members.length <= 4 * columns && nameWidth >= minimumNameWidth && needed <= height - (reveal ? TEAM_OUTCOME.height + space[8] : 0) };
+      fits: members.length <= 8 && nameWidth >= minimumNameWidth && needed <= height - (reveal ? TEAM_OUTCOME.height + space[8] : 0) };
   });
   const rowHeights = multi ? [0, 2].map(start => Math.max(0, ...halves.slice(start, start + 2).map(h => h.needed))) : [];
   const needed = (reveal ? TEAM_OUTCOME.height + space[8] : 0) + (multi ? rowHeights.reduce((sum, row) => sum + row, space[13]) : Math.max(0, ...halves.map(h => h.needed)));

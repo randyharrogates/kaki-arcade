@@ -1,4 +1,6 @@
+import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
+import type { TeamId } from '@kaki/platform';
 import { PHI, space } from '@kaki/ui';
 import { teamFooterFit, teamFooterWidths } from './view-model';
 import { scenario } from './scenarios';
@@ -26,3 +28,38 @@ it('RZ-012 rejects a footer with less than six average characters and ellipsis',
   const view = rabakz.publicView(scenario('reveal-teams'));
   expect(teamFooterFit(view, 800, space[377]).fits).toBe(false);
 });
+
+it('RZ-012 CSS consumes the model block height and bounds its content', () => {
+  const css = readFileSync(new URL('./screen.css', import.meta.url), 'utf8');
+  expect(css).toContain('.rz-answered-teams[data-multi] .rz-answered-team { height: var(--rz-team-height); }');
+  expect(css).toContain('grid-auto-rows: var(--ka-space-55)');
+  expect(css).toContain('gap: var(--ka-space-5)');
+  expect(css).toContain('line-height: var(--ka-space-34)');
+  expect(css).toContain('.rz-answered-teams[data-multi] .rz-team-player { height: var(--ka-space-55); }');
+  expect(css).toContain('.rz-answered-teams[data-multi] .rz-team-player-status > [aria-hidden] { display: block; }');
+});
+
+for (const counts of [[5, 1, 1, 1], [4, 4], [3, 3, 2], [3, 2, 1, 1]]) {
+  it(`RZ-012 CSS block budget matches ${counts.join('–')} in question and reveal`, () => {
+    const raw = rabakz.publicView(scenario('reveal-teams'));
+    const players = raw.players.map((p, i) => ({ ...p,
+      team: counts.findIndex((_, id) => i < counts.slice(0, id + 1).reduce((a, b) => a + b, 0)) as TeamId }));
+    for (const phase of ['question', 'reveal'] as const) {
+      const view = { ...raw, phase, players, teamScores: counts.map(() => 0), teamAwards: counts.map(() => 0) };
+      const fit = teamFooterFit(view, 1810, space[377]);
+      const blocks = counts.map(count => {
+        const rows = counts.length > 2 ? Math.ceil(count / 2) : 4;
+        // CSS: heading + fixed 55px tracks + 5px row gaps (two-team header margin).
+        return (counts.length > 2 ? space[34] : space[55] + space[5]) + rows * space[55] + (rows - 1) * space[5];
+      });
+      expect(fit.halves.map(h => h.needed)).toEqual(blocks);
+      const gridHeight = counts.length > 2
+        ? Math.max(...blocks.slice(0, 2)) + space[13] + Math.max(...blocks.slice(2))
+        : Math.max(...blocks);
+      const needed = gridHeight + (phase === 'reveal' ? space[55] + space[8] : 0);
+      expect(fit.needed).toBe(needed);
+      expect(teamFooterFit(view, 1810, needed).fits).toBe(true);
+      expect(teamFooterFit(view, 1810, needed - 1).fits).toBe(false);
+    }
+  });
+}
