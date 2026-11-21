@@ -67,6 +67,8 @@ it('TR-064 TR-061 D-355 option A fits TV safe margins with eight cursors, rail a
         }))).toBe(true);
         for (const count of [1,4,8]) {
           await page.evaluate(count=>{ (Reflect.get(window,'renderTV') as (count:number)=>void)(count); },count);
+          // Measure settled positions: cursor moves tween for 233 ms without reduced motion.
+          await page.evaluate(()=>Promise.all(document.getAnimations().map(a=>a.finished.catch(()=>undefined))));
           const badges = page.locator('.tr-cook-cursor:not([hidden]) .tr-cook-seat');
           expect(await badges.count()).toBe(count);
           const boxes = await badges.evaluateAll(nodes=>nodes.map(node=>{
@@ -77,7 +79,7 @@ it('TR-064 TR-061 D-355 option A fits TV safe margins with eight cursors, rail a
           const card = await page.locator('.tr-cook-card').first().boundingBox();
           if (!portrait || !card) throw Error('Missing portrait or card box');
           expect(portrait.height).toBeGreaterThanOrEqual(width === 1920 ? 241 : 163);
-          expect(new Set(boxes.map(box=>Math.round(box.y*10))).size).toBe(1);
+          expect(Math.max(...boxes.map(box=>box.y)) - Math.min(...boxes.map(box=>box.y))).toBeLessThanOrEqual(0.1);
           for (const [i,a] of boxes.entries()) {
             expect(Math.abs((a.w) - (34 * width / 1920))).toBeLessThanOrEqual(0.1);
             const previous = boxes[i-1];
