@@ -26,6 +26,14 @@ export function placeCue(out:CueLayout,geometry:CueLayout,x:number,y:number,boun
   out.plaque.x=centerX+p.x-cx;out.plaque.y=centerY+p.y-cy;out.plaque.width=p.width;out.plaque.height=p.height;
   out.bar.x=centerX+b.x-cx;out.bar.y=centerY+b.y-cy;out.bar.width=b.width;out.bar.height=b.height;
 }
+/** Keep the plaque centred in its own projected row, clear of the label strip.
+ * Side stations use the adjacent floor column; top/bottom retain authored anchors. */
+export function stationCuePosition(out:{x:number;y:number},geometry:CueLayout,column:number,row:number,columns:number,rows:number,x:number,y:number){
+  const side=row>0&&row<rows-1&&(column===0||column===columns-1);
+  out.x=x+(side?(column===0?TILE:column===columns-1?-TILE:0):0);
+  out.y=side?y+TILE*DEPTH/2-geometry.plaque.y-geometry.plaque.height/2:y;
+  return out;
+}
 /** Shared north-wall band: lowest bar-cell bottom. */
 export function markerBand(stations:readonly {tile:number;worldCue:CueLayout;type:string}[],columns:number):number {
   let bottom=-Infinity;
@@ -41,7 +49,7 @@ export function markerBand(stations:readonly {tile:number;worldCue:CueLayout;typ
 export function markerPosition(normalY:number,band:number):number{return Math.min(normalY+54.5,Math.max(normalY,band+5+21));}
 export function filledCells(status:string,progress:number):number{return status==='empty'||status==='burnt'?0:status==='done'?8:Math.floor(Math.max(0,Math.min(1,progress))*8);}
 export function hasCue(type:string,total:number):boolean {
-  return type!=='serving'&&type!=='dish-rack'&&type!=='return-counter'&&type!=='ingredient-crate'&&(processing.has(type)||total>0);
+  return type!=='serving'&&type!=='dish-rack'&&type!=='return-counter'&&type!=='ingredient-crate'&&(type==='bin'||processing.has(type)||total>0);
 }
 /** D-215 / TR-031: no text or ring. Paths distinguish completed, fire and burnt. */
 export function drawCue(ctx:CanvasRenderingContext2D,layout:CueLayout,status:string,fire:boolean,progress:number){

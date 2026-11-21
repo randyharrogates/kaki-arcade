@@ -1,0 +1,239 @@
+{
+  "slice": "T-07-tv-renderer",
+  "status": "failed",
+  "error": "page.evaluate: Error: Unsupported station state: serving / working\n    at stationLayers (http://127.0.0.1:6370/@fs/Users/randy/projects/personal/web-apps/kaki-arcade-wt/T-21/games/tabao-rush/host/station-art.ts:5:21)\n    at Object.update (http://127.0.0.1:6370/@fs/Users/randy/projects/personal/web-apps/kaki-arcade-wt/T-21/games/tabao-rush/host/panels.ts:736:53)\n    at Object.update (http://127.0.0.1:6370/@fs/Users/randy/projects/personal/web-apps/kaki-arcade-wt/T-21/games/tabao-rush/host/screen.ts:502:10)\n    at Object.update (http://127.0.0.1:6370/@fs/Users/randy/projects/personal/web-apps/kaki-arcade-wt/T-21/games/tabao-rush/host/index.ts:16:12)\n    at publish (http://127.0.0.1:6370/@fs/Users/randy/projects/personal/web-apps/kaki-arcade-wt/T-21/games/tabao-rush/dev/renderer.fixture.ts:34:10)\n    at fixture (http://127.0.0.1:6370/@fs/Users/randy/projects/personal/web-apps/kaki-arcade-wt/T-21/games/tabao-rush/dev/renderer.fixture.ts:355:3)\n    at eval (eval at evaluate (:370:30), <anonymous>:1:105)\n    at UtilityScript.evaluate (<anonymous>:372:16)\n    at UtilityScript.<anonymous> (<anonymous>:1:44)\n    at _Page.evaluate (/Users/randy/projects/personal/web-apps/kaki-arcade-wt/T-21/tools/uat/harness.ts:107:16)\n    at fixture (/Users/randy/projects/personal/web-apps/kaki-arcade-wt/T-21/uat/slices/T-07-tv-renderer.mjs:8:14)\n    at /Users/randy/projects/personal/web-apps/kaki-arcade-wt/T-21/uat/slices/T-07-tv-renderer.mjs:50:13\n    at async deadline (/Users/randy/projects/personal/web-apps/kaki-arcade-wt/T-21/tools/uat/core.ts:193:16)\n    at async Harness.step (/Users/randy/projects/personal/web-apps/kaki-arcade-wt/T-21/tools/uat/harness.ts:122:26)\n    at async tabaoScreen (/Users/randy/projects/personal/web-apps/kaki-arcade-wt/T-21/uat/slices/T-07-tv-renderer.mjs:47:3)\n    at async work (/Users/randy/projects/personal/web-apps/kaki-arcade-wt/T-21/tools/uat/runner.ts:118:7)\n    at async Module.run (/Users/randy/projects/personal/web-apps/kaki-arcade-wt/T-21/tools/uat/runner.ts:126:5)\n    at async file:///Users/randy/projects/personal/web-apps/kaki-arcade-wt/T-21/tools/uat/run.mjs:20:1",
+  "engines": {
+    "host": {
+      "engine": "chromium",
+      "version": "156.0.8078.4"
+    },
+    "phone": {
+      "engine": "chromium (legacy iPhone emulation)",
+      "version": "156.0.8078.4"
+    }
+  },
+  "coverage": "North-facing north-counter stills and approach strip: the held item is hidden behind the body by design (depth −0.1). At the north counter a held item shows only when the cook faces s, se or sw; otherwise it is behind the body by design. South/east/west stills at y=1.2 cover this ordering. The disc lower edge is at worst feet −90.5, hands −31.4 (e/w) and −18.5 (s): at least 59 px clearance. Seat-5 recolours seat 1, so its disc reads 1. Lossless edge/cap checks: north-seat-1-1280-lossless.png and north-seat-5-1280-lossless.png. Visual acceptance is pending.",
+  "command": "node tools/uat/run.mjs -- T-07-tv-renderer --phones 8 --timeout-min 20 --max-mb 48 --out t21-r1",
+  "commit": "3935db19aa976341b4fd2b6a41a4c6867fec9429",
+  "viewports": [
+    "1920×1080",
+    "1280×720"
+  ],
+  "steps": [
+    {
+      "name": "1 cooks at 1920",
+      "ms": 2386.121959,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "1 cooks at 1280",
+      "ms": 1552.0114999999996,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "8 cooks at 1920",
+      "ms": 1567.5350420000004,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "8 cooks at 1280",
+      "ms": 1587.5222910000011,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "HUD drawn width and Rack column",
+      "ms": 2149.295417000001,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Burning station label",
+      "ms": 394.34308299999975,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Mid-clip actions at their stations",
+      "ms": 3739.6358330000003,
+      "status": "failed",
+      "error": "page.evaluate: Error: Unsupported station state: serving / working\n    at stationLayers (http://127.0.0.1:6370/@fs/Users/randy/projects/personal/web-apps/kaki-arcade-wt/T-21/games/tabao-rush/host/station-art.ts:5:21)\n    at Object.update (http://127.0.0.1:6370/@fs/Users/randy/projects/personal/web-apps/kaki-arcade-wt/T-21/games/tabao-rush/host/panels.ts:736:53)\n    at Object.update (http://127.0.0.1:6370/@fs/Users/randy/projects/personal/web-apps/kaki-arcade-wt/T-21/games/tabao-rush/host/screen.ts:502:10)\n    at Object.update (http://127.0.0.1:6370/@fs/Users/randy/projects/personal/web-apps/kaki-arcade-wt/T-21/games/tabao-rush/host/index.ts:16:12)\n    at publish (http://127.0.0.1:6370/@fs/Users/randy/projects/personal/web-apps/kaki-arcade-wt/T-21/games/tabao-rush/dev/renderer.fixture.ts:34:10)\n    at fixture (http://127.0.0.1:6370/@fs/Users/randy/projects/personal/web-apps/kaki-arcade-wt/T-21/games/tabao-rush/dev/renderer.fixture.ts:355:3)\n    at eval (eval at evaluate (:370:30), <anonymous>:1:105)\n    at UtilityScript.evaluate (<anonymous>:372:16)\n    at UtilityScript.<anonymous> (<anonymous>:1:44)\n    at _Page.evaluate (/Users/randy/projects/personal/web-apps/kaki-arcade-wt/T-21/tools/uat/harness.ts:107:16)\n    at fixture (/Users/randy/projects/personal/web-apps/kaki-arcade-wt/T-21/uat/slices/T-07-tv-renderer.mjs:8:14)\n    at /Users/randy/projects/personal/web-apps/kaki-arcade-wt/T-21/uat/slices/T-07-tv-renderer.mjs:50:13\n    at async deadline (/Users/randy/projects/personal/web-apps/kaki-arcade-wt/T-21/tools/uat/core.ts:193:16)\n    at async Harness.step (/Users/randy/projects/personal/web-apps/kaki-arcade-wt/T-21/tools/uat/harness.ts:122:26)\n    at async tabaoScreen (/Users/randy/projects/personal/web-apps/kaki-arcade-wt/T-21/uat/slices/T-07-tv-renderer.mjs:47:3)\n    at async work (/Users/randy/projects/personal/web-apps/kaki-arcade-wt/T-21/tools/uat/runner.ts:118:7)\n    at async Module.run (/Users/randy/projects/personal/web-apps/kaki-arcade-wt/T-21/tools/uat/runner.ts:126:5)\n    at async file:///Users/randy/projects/personal/web-apps/kaki-arcade-wt/T-21/tools/uat/run.mjs:20:1",
+      "notes": {}
+    }
+  ],
+  "joins": [],
+  "errors": [],
+  "shotStates": [
+    {
+      "file": "01-host-1-cooks-1920-showcase.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "02-host-1-cooks-1280-showcase.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "03-host-8-cooks-1920-showcase.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "04-host-8-cooks-1280-showcase.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "05-host-hud-score-width.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "06-host-rack-column.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "07-host-burning-label.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "08-host-action-idle.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "09-host-action-walk.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "10-host-action-carry-walk.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "11-host-action-chop.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "12-host-action-stir.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "13-host-action-wash.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "14-host-action-serve.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "15-host-action-throw.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "16-host-action-extinguish.jpg",
+      "unsettled": false
+    }
+  ],
+  "roomFailures": [],
+  "screenshots": [
+    "01-host-1-cooks-1920-showcase.jpg",
+    "02-host-1-cooks-1280-showcase.jpg",
+    "03-host-8-cooks-1920-showcase.jpg",
+    "04-host-8-cooks-1280-showcase.jpg",
+    "05-host-hud-score-width.jpg",
+    "06-host-rack-column.jpg",
+    "07-host-burning-label.jpg",
+    "08-host-action-idle.jpg",
+    "09-host-action-walk.jpg",
+    "10-host-action-carry-walk.jpg",
+    "11-host-action-chop.jpg",
+    "12-host-action-stir.jpg",
+    "13-host-action-wash.jpg",
+    "14-host-action-serve.jpg",
+    "15-host-action-throw.jpg",
+    "16-host-action-extinguish.jpg",
+    "17-host-failure.png"
+  ],
+  "files": [
+    {
+      "file": ".uat-run",
+      "bytes": 37
+    },
+    {
+      "file": "01-host-1-cooks-1920-showcase.jpg",
+      "bytes": 360492
+    },
+    {
+      "file": "02-host-1-cooks-1280-showcase.jpg",
+      "bytes": 189947
+    },
+    {
+      "file": "03-host-8-cooks-1920-showcase.jpg",
+      "bytes": 373332
+    },
+    {
+      "file": "04-host-8-cooks-1280-showcase.jpg",
+      "bytes": 199237
+    },
+    {
+      "file": "05-host-hud-score-width.jpg",
+      "bytes": 27197
+    },
+    {
+      "file": "06-host-rack-column.jpg",
+      "bytes": 27341
+    },
+    {
+      "file": "07-host-burning-label.jpg",
+      "bytes": 372801
+    },
+    {
+      "file": "08-host-action-idle.jpg",
+      "bytes": 370551
+    },
+    {
+      "file": "09-host-action-walk.jpg",
+      "bytes": 370580
+    },
+    {
+      "file": "10-host-action-carry-walk.jpg",
+      "bytes": 371523
+    },
+    {
+      "file": "11-host-action-chop.jpg",
+      "bytes": 371148
+    },
+    {
+      "file": "12-host-action-stir.jpg",
+      "bytes": 371655
+    },
+    {
+      "file": "13-host-action-wash.jpg",
+      "bytes": 371741
+    },
+    {
+      "file": "14-host-action-serve.jpg",
+      "bytes": 373758
+    },
+    {
+      "file": "15-host-action-throw.jpg",
+      "bytes": 371246
+    },
+    {
+      "file": "16-host-action-extinguish.jpg",
+      "bytes": 371992
+    },
+    {
+      "file": "17-host-failure.png",
+      "bytes": 1177354
+    },
+    {
+      "file": "REPORT.md",
+      "bytes": 2845
+    },
+    {
+      "file": "run.json",
+      "bytes": 9896
+    }
+  ],
+  "totalBytes": 6084673,
+  "maxBytes": 50331648
+}

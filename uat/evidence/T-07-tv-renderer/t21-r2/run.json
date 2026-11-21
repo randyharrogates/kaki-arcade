@@ -1,0 +1,345 @@
+{
+  "slice": "T-07-tv-renderer",
+  "status": "failed",
+  "error": "AssertionError [ERR_ASSERTION]: rest gold span 0\n    at file:///Users/randy/projects/personal/web-apps/kaki-arcade-wt/T-21/uat/slices/T-07-tv-renderer.mjs:77:14\n    at async deadline (file:///Users/randy/projects/personal/web-apps/kaki-arcade-wt/T-21/tools/uat/core.ts:193:16)\n    at async Harness.step (file:///Users/randy/projects/personal/web-apps/kaki-arcade-wt/T-21/tools/uat/harness.ts:122:26)\n    at async tabaoScreen (file:///Users/randy/projects/personal/web-apps/kaki-arcade-wt/T-21/uat/slices/T-07-tv-renderer.mjs:53:90)\n    at async work (file:///Users/randy/projects/personal/web-apps/kaki-arcade-wt/T-21/tools/uat/runner.ts:118:7)\n    at async Module.run (file:///Users/randy/projects/personal/web-apps/kaki-arcade-wt/T-21/tools/uat/runner.ts:126:5)\n    at async file:///Users/randy/projects/personal/web-apps/kaki-arcade-wt/T-21/tools/uat/run.mjs:20:1",
+  "engines": {
+    "host": {
+      "engine": "chromium",
+      "version": "156.0.8078.4"
+    },
+    "phone": {
+      "engine": "chromium (legacy iPhone emulation)",
+      "version": "156.0.8078.4"
+    }
+  },
+  "coverage": "North-facing north-counter stills and approach strip: the held item is hidden behind the body by design (depth −0.1). At the north counter a held item shows only when the cook faces s, se or sw; otherwise it is behind the body by design. South/east/west stills at y=1.2 cover this ordering. The disc lower edge is at worst feet −90.5, hands −31.4 (e/w) and −18.5 (s): at least 59 px clearance. Seat-5 recolours seat 1, so its disc reads 1. Lossless edge/cap checks: north-seat-1-1280-lossless.png and north-seat-5-1280-lossless.png. Visual acceptance is pending.",
+  "command": "node tools/uat/run.mjs -- T-07-tv-renderer --phones 8 --timeout-min 20 --max-mb 48 --out t21-r2",
+  "commit": "80b93857735d5a1a7a2e9291c5cae194425e6708",
+  "viewports": [
+    "1920×1080",
+    "1280×720"
+  ],
+  "steps": [
+    {
+      "name": "1 cooks at 1920",
+      "ms": 2467.5267080000003,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "1 cooks at 1280",
+      "ms": 1668.8149999999996,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "8 cooks at 1920",
+      "ms": 1687.6886669999994,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "8 cooks at 1280",
+      "ms": 1634.688583,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "HUD drawn width and Rack column",
+      "ms": 2274.735208,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Burning station label",
+      "ms": 435.01274999999987,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Mid-clip actions at their stations",
+      "ms": 4182.364207999999,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Normal entrance at pinned render times",
+      "ms": 2058.4786250000016,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Normal serve at pinned render times",
+      "ms": 2414.236708999997,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Normal done at pinned render times",
+      "ms": 12006.501916999998,
+      "status": "failed",
+      "error": "AssertionError [ERR_ASSERTION]: rest gold span 0\n    at file:///Users/randy/projects/personal/web-apps/kaki-arcade-wt/T-21/uat/slices/T-07-tv-renderer.mjs:77:14\n    at async deadline (file:///Users/randy/projects/personal/web-apps/kaki-arcade-wt/T-21/tools/uat/core.ts:193:16)\n    at async Harness.step (file:///Users/randy/projects/personal/web-apps/kaki-arcade-wt/T-21/tools/uat/harness.ts:122:26)\n    at async tabaoScreen (file:///Users/randy/projects/personal/web-apps/kaki-arcade-wt/T-21/uat/slices/T-07-tv-renderer.mjs:53:90)\n    at async work (file:///Users/randy/projects/personal/web-apps/kaki-arcade-wt/T-21/tools/uat/runner.ts:118:7)\n    at async Module.run (file:///Users/randy/projects/personal/web-apps/kaki-arcade-wt/T-21/tools/uat/runner.ts:126:5)\n    at async file:///Users/randy/projects/personal/web-apps/kaki-arcade-wt/T-21/tools/uat/run.mjs:20:1",
+      "notes": {}
+    }
+  ],
+  "joins": [],
+  "errors": [],
+  "shotStates": [
+    {
+      "file": "01-host-1-cooks-1920-showcase.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "02-host-1-cooks-1280-showcase.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "03-host-8-cooks-1920-showcase.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "04-host-8-cooks-1280-showcase.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "05-host-hud-score-width.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "06-host-rack-column.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "07-host-burning-label.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "08-host-action-idle.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "09-host-action-walk.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "10-host-action-carry-walk.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "11-host-action-chop.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "12-host-action-stir.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "13-host-action-wash.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "14-host-action-serve.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "15-host-action-throw.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "16-host-action-extinguish.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "17-host-action-rejection.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "18-host-entrance-frame01.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "19-host-entrance-frame02.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "20-host-entrance-frame03.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "21-host-entrance-frame04.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "22-host-entrance-frame05.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "24-host-serve-frame01.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "25-host-serve-frame02.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "26-host-serve-frame03.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "27-host-serve-frame04.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "28-host-serve-frame05.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "29-host-serve-frame06.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "31-host-done-frame01.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "32-host-done-frame02.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "33-host-done-frame03.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "34-host-done-frame04.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "35-host-done-frame05.jpg",
+      "unsettled": false
+    }
+  ],
+  "roomFailures": [],
+  "screenshots": [
+    "01-host-1-cooks-1920-showcase.jpg",
+    "02-host-1-cooks-1280-showcase.jpg",
+    "03-host-8-cooks-1920-showcase.jpg",
+    "04-host-8-cooks-1280-showcase.jpg",
+    "05-host-hud-score-width.jpg",
+    "06-host-rack-column.jpg",
+    "07-host-burning-label.jpg",
+    "08-host-action-idle.jpg",
+    "09-host-action-walk.jpg",
+    "10-host-action-carry-walk.jpg",
+    "11-host-action-chop.jpg",
+    "12-host-action-stir.jpg",
+    "13-host-action-wash.jpg",
+    "14-host-action-serve.jpg",
+    "15-host-action-throw.jpg",
+    "16-host-action-extinguish.jpg",
+    "17-host-action-rejection.jpg",
+    "23-strip-entrance.jpg",
+    "30-strip-serve.jpg",
+    "36-strip-done.jpg",
+    "37-host-failure.png"
+  ],
+  "files": [
+    {
+      "file": ".uat-run",
+      "bytes": 37
+    },
+    {
+      "file": "01-host-1-cooks-1920-showcase.jpg",
+      "bytes": 360492
+    },
+    {
+      "file": "02-host-1-cooks-1280-showcase.jpg",
+      "bytes": 189947
+    },
+    {
+      "file": "03-host-8-cooks-1920-showcase.jpg",
+      "bytes": 373332
+    },
+    {
+      "file": "04-host-8-cooks-1280-showcase.jpg",
+      "bytes": 199237
+    },
+    {
+      "file": "05-host-hud-score-width.jpg",
+      "bytes": 27197
+    },
+    {
+      "file": "06-host-rack-column.jpg",
+      "bytes": 27341
+    },
+    {
+      "file": "07-host-burning-label.jpg",
+      "bytes": 372801
+    },
+    {
+      "file": "08-host-action-idle.jpg",
+      "bytes": 370551
+    },
+    {
+      "file": "09-host-action-walk.jpg",
+      "bytes": 370580
+    },
+    {
+      "file": "10-host-action-carry-walk.jpg",
+      "bytes": 371523
+    },
+    {
+      "file": "11-host-action-chop.jpg",
+      "bytes": 371148
+    },
+    {
+      "file": "12-host-action-stir.jpg",
+      "bytes": 371655
+    },
+    {
+      "file": "13-host-action-wash.jpg",
+      "bytes": 371741
+    },
+    {
+      "file": "14-host-action-serve.jpg",
+      "bytes": 373758
+    },
+    {
+      "file": "15-host-action-throw.jpg",
+      "bytes": 371246
+    },
+    {
+      "file": "16-host-action-extinguish.jpg",
+      "bytes": 371992
+    },
+    {
+      "file": "17-host-action-rejection.jpg",
+      "bytes": 374621
+    },
+    {
+      "file": "23-strip-entrance.jpg",
+      "bytes": 1813284
+    },
+    {
+      "file": "30-strip-serve.jpg",
+      "bytes": 2257302
+    },
+    {
+      "file": "36-strip-done.jpg",
+      "bytes": 1863941
+    },
+    {
+      "file": "37-host-failure.png",
+      "bytes": 1182586
+    },
+    {
+      "file": "REPORT.md",
+      "bytes": 3327
+    },
+    {
+      "file": "run.json",
+      "bytes": 9607
+    }
+  ],
+  "totalBytes": 12399246,
+  "maxBytes": 50331648
+}

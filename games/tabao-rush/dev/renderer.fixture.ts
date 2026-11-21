@@ -1,8 +1,10 @@
 import { tutorialFixture, tutorialFixtureTick } from './tutorial.fixture';
+import { RECIPE_LABELS } from '../host/view-model';
+import { fontStack, tvType } from '../../../packages/ui/src/type';
 import { servedDishes } from './served-dishes.fixture';
 import { ConsoleScreen } from '../host';
 import { tabaoRush } from '../src/rules/game';
-import { FULL_KITCHEN } from '../src/levels/catalogue';
+import { ARENAS, FULL_KITCHEN } from '../src/levels/catalogue';
 import { loadLevel } from '../src/levels/loader';
 import { inventory } from '../src/rules/state';
 import type { Item, TabaoState } from '../src/rules/state';
@@ -14,14 +16,26 @@ type Mounted=ReturnType<typeof ConsoleScreen.mount>;
 export async function startRenderer(mount:(root:HTMLElement,options:Options)=>Mounted|Promise<Mounted>=(root,options)=>ConsoleScreen.mount(root,options)){
 const params=new URLSearchParams(location.search);
 const tutorial=params.get('tutorial')==='1';
+const versus=params.get('versus')==='1';
+const fixtureLevel=versus?ARENAS[0] ?? FULL_KITCHEN:FULL_KITCHEN;
 const detail=params.get('detail')==='half'?'half' as const:'full' as const;
 const count=Math.max(1,Math.min(8,Number(params.get('players') ?? 8)));
-const players=Array.from({length:count},(_,i)=>({id:`cook-${String(i)}`,seat:i+1,name:`Cook ${String(i+1)}`,colour:PLAYER_COLOURS[i]?.token ?? 'seat-1' as const}));
-const loaded=loadLevel(FULL_KITCHEN,707,players);if(!loaded.state)throw new Error(loaded.problems.join('\n'));
+const players=Array.from({length:count},(_,i)=>({id:`cook-${String(i)}`,seat:i+1,name:`Cook ${String(i+1)}`,...(versus?{team:i%2}:{}),colour:PLAYER_COLOURS[i]?.token ?? 'seat-1' as const}));
+const loaded=loadLevel(fixtureLevel,707,players);if(!loaded.state)throw new Error(loaded.problems.join('\n'));
 let state:TabaoState=tutorial?tutorialFixture(players):loaded.state, running=false;
 const root=document.createElement('main');document.body.append(root);
 const options=()=>({view:tabaoRush.publicView(state),width:innerWidth,height:innerHeight,detail});
 const screen=await mount(root,options());
+// Measure the loaded display face, rather than ranking titles by character count.
+await document.fonts.ready;
+const titleMeasure=document.createElement('canvas').getContext('2d');
+if(!titleMeasure)throw new Error('Title measurement canvas unavailable');
+titleMeasure.font=`${String(tvType.label)}px ${fontStack.display}`;
+const rankedRecipes=[...RECIPE_LABELS].sort((a,b)=>titleMeasure.measureText(b[1].name).width-titleMeasure.measureText(a[1].name).width);
+const longestDish=rankedRecipes[0]?.[0] ?? 'char-kway-teow';
+const twoIconDish=rankedRecipes.find(([,recipe])=>recipe.icons.length===2)?.[0];
+const versusDishes=[twoIconDish ?? 'chicken-rice',longestDish,'kaya-toast'];
+if(versus)document.documentElement.dataset.trVersusDishes=JSON.stringify(versusDishes);
 function publish(){screen.update(options());if(tutorial)document.documentElement.dataset.trPhase=state.phase;}
 function advance(){
   const frames=new Map<string,SampledInput>(players.map((p,i)=>[p.id,{held:0,pressed:0,released:0,age:0,seq:state.tick,axes:[Math.sin(state.tick/120+i),Math.cos(state.tick/120+i),0,0]}]));
@@ -38,7 +52,7 @@ function fixture(name:string,at=0){
   if(name==='north-east'||name==='north-west'||name==='north-south')name='north';
   const previousLevel=state.level, same=fixtureName===name||name==='exit'||name==='done';fixtureName=name;
   running=false;
-  const base=loadLevel(FULL_KITCHEN,707,players).state;if(!base)throw new Error('Invalid fixture');state=same?{...base,level:previousLevel}:base;
+  const base=loadLevel(fixtureLevel,707,players).state;if(!base)throw new Error('Invalid fixture');state=same?{...base,level:previousLevel}:base;
   const items:Item[]=[];
   state={...state,tick:120+at,cooks:state.cooks.map((c,i)=>({...c,x:2+i*1.3+((name==='walk'||name==='carry-walk')?at/60*3:0),y:name==='showcase'&&i===1?2:3,facing:((name==='walk'||name==='carry-walk')?0:i%8) as 0|1|2|3|4|5|6|7,vx:name==='walk'?3:0,vy:0}))};
   if(name==='carry-walk'||name==='showcase')for(const c of state.cooks)items.push({id:items.length+100,kind:'raw',ingredient:'chicken',place:{kind:'held',cook:c.id}});
@@ -73,6 +87,7 @@ function fixture(name:string,at=0){
     }
     state={...state,stations:varied};
   }
+  if(versus)state={...state,kitchens:state.kitchens?.map(k=>({...k,orders:k.orders.slice(0,3).map((order,i)=>({...order,dish:versusDishes[i] ?? 'chicken-rice'}))})) ?? []};
   if(name==='exit')state={...state,kitchens:state.kitchens?.map(k=>({...k,orders:k.orders.slice(1)})) ?? []};
   if(name==='serve')state={...state,orderEvents:[{type:'served',kitchen:'coop',order:0,dish:'chicken-rice',step:120,cook:players[0]?.id ?? '',seat:1,points:100,tip:12,delta:112}]};
   publish();

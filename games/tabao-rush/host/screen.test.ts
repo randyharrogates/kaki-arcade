@@ -82,7 +82,7 @@ it('drives the mounted update through changing cooks, items, station progress an
   expect(metrics.nodes).toBe(before.nodes);expect(metrics.textures).toBe(before.textures);expect(metrics.rasters).toBe(before.rasters);expect(metrics.writes).toBe(before.writes);expect(metrics.sorts).toBe(before.sorts);
   expect(drawn).toContain('+100 · tip +12');expect(drawn).toContain('+100');expect(metrics.encodes).toBe(before.encodes);expect(drawn.some(value=>value.startsWith('Tips '))).toBe(false);
   const {createPanels}=await import('./panels');const {Container}=await import('pixi.js');
-  const stage=new Container();const panels=createPanels(stage,{frames:new Map()} as Parameters<typeof createPanels>[1],view.stations.length);
+  const stage=new Container();const panels=createPanels(stage,{frames:new Map(),animations:new Map()} as Parameters<typeof createPanels>[1],view.stations.length);
   const north=view.stations.find(s=>Math.floor(s.tile/view.level.width)===0);if(!north)throw new Error('North station');
   panels.update({...view,cooks:view.cooks.map(c=>({...c,x:north.tile%view.level.width+0.5,y:1.5}))},false);
   const seat=stage.children.find(s=>s.zIndex>=30000&&s.zIndex<40000);expect(seat).toBeDefined();
@@ -109,10 +109,10 @@ it('drives the mounted update through changing cooks, items, station progress an
   // A raw progress sweep publishes only the eight changes in visible cell count.
   const working:View['stations'][number]={...north,status:'working',fire:false,total:800,progress:0};
   const sweep={...view,orderEvents:[],stations:[working]};
-  const isolated=createPanels(new Container(),{frames:new Map()} as Parameters<typeof createPanels>[1],1);
+  const isolated=createPanels(new Container(),{frames:new Map(),animations:new Map()} as Parameters<typeof createPanels>[1],1);
   isolated.update(sweep,false);const uploads=metrics.uploads;
   for(let progress=1;progress<=800;progress++){working.progress=progress;isolated.update(sweep,false);}
-  expect(metrics.uploads-uploads).toBe(8);
+  expect(metrics.uploads-uploads).toBe(0); // Packed cells switch textures without raster uploads.
   working.status='done';isolated.update({...sweep,tick:900},false);
   isolated.render(907,false);expect(isolated.stations[0]?.cue.sprite.scale.x).toBeGreaterThan(1);
   isolated.render(914,false);expect(isolated.stations[0]?.cue.sprite.scale.x).toBe(1);
@@ -127,7 +127,7 @@ it('drives the mounted update through changing cooks, items, station progress an
   expect(cookSprites.length).toBeGreaterThan(0);
   const deepestCook=Math.max(...cookSprites.map(s=>s.zIndex));
   for(const fire of fires){expect(fire.zIndex).toBeGreaterThan(deepestCook);expect(fire.zIndex).toBeLessThan(panels.stations[0]?.cue.sprite.zIndex ?? 0);}
-  const remount=createPanels(new Container(),{frames:new Map()} as Parameters<typeof createPanels>[1],1);
+  const remount=createPanels(new Container(),{frames:new Map(),animations:new Map()} as Parameters<typeof createPanels>[1],1);
   remount.update({...sweep,tick:900},false);remount.render(907,false);expect(remount.stations[0]?.cue.sprite.scale.x).toBe(1);remount.destroy();
   working.rejection={code:'dirty'};isolated.update({...sweep,tick:915},false);
   const note=isolated.stations[0]?.note.sprite,held=[note?.x,note?.y];
@@ -139,7 +139,7 @@ it('drives the mounted update through changing cooks, items, station progress an
     expect(panel?.texture.frame.width).toBe(panel?.drawnWidth);
     if(i>0){const previous=isolated.hud[i-1];expect((panel?.drawnBox.x ?? 0)-(previous?.drawnBox.x ?? 0)-(previous?.drawnBox.width ?? 0)).toBe(13);}
   }
-  const beforeTypeChange=metrics.uploads;working.type=working.type==='sink'?'chop':'sink';isolated.update({...sweep,tick:917},false);expect(metrics.uploads-beforeTypeChange).toBe(2);
+  const beforeTypeChange=metrics.uploads;working.type=working.type==='sink'?'chop':'sink';isolated.update({...sweep,tick:917},false);expect(metrics.uploads-beforeTypeChange).toBe(1);
   isolated.destroy();
   panels.destroy();screen?.destroy();
   const { ConsoleScreen } = await import('./index');
@@ -361,7 +361,7 @@ it('gates versus rasters and renders gold exit, score pulse and clear pop slots 
   const {createPanels}=await import('./panels'),{Container}=await import('pixi.js'),{createRound}=await import('../src/rules/game');
   const game=createRound({versus:true,levelId:'arena-1'});
   const v=game.publicView(game.init(808,[{id:'a',name:'A',seat:1,colour:'seat-1',team:0},{id:'b',name:'B',seat:2,colour:'seat-2',team:1}],{}, {data:{},saved:null,teams:true})) as View;
-  const assets={frames:new Map()} as Parameters<typeof createPanels>[1];
+  const assets={frames:new Map(),animations:new Map()} as Parameters<typeof createPanels>[1];
   const coop=createPanels(new Container(),assets,0);expect(coop.gold).toBeUndefined();expect(coop.teamPanels).toHaveLength(0);
   const panels=createPanels(new Container(),assets,v.stations.length,[],true);
   const active={...v,tick:100,gold:{dish:'chicken-rice',nextAt:1000}} as View;
@@ -442,4 +442,26 @@ it.each(['arena-1','arena-2','arena-3'].flatMap(arena=>[1,2].map(divisor=>({aren
   assetConfig.override.stationAnchors={};
   await expect(createScreen({append(){},dataset:{},style:{}} as unknown as HTMLElement,{view,width:1920,height:1080},()=>false)).rejects.toThrow('Arena bake unavailable before ready');
   expect(apps.stages).toHaveLength(preparedApps);
+});
+
+it('keeps the packed done plaque pulse on the art container and drops it under reduced motion (TR-030)',async()=>{
+  const ctx=new Proxy({measureText:()=>({width:34}),createLinearGradient:()=>({addColorStop(){}})}, {get(target,key){return key in target?target[key as keyof typeof target]:()=>{};}});
+  vi.stubGlobal('document',{createElement:()=>({width:0,height:0,getContext:()=>ctx})});
+  const {createPanels}=await import('./panels'),{Container,Texture}=await import('pixi.js');
+  const {duration,PULSE_SCALE}=await import('../../../packages/ui/src/motion-tokens');
+  const state=loadLevel(FULL_KITCHEN,707,[{id:'a',name:'A',seat:1,colour:'seat-1'}]).state;if(!state)throw new Error('Fixture');
+  const view=tabaoRush.publicView(state) as View;
+  const frame={rect:[0,0,44,44],trim:[0,0],sourceSize:[44,44],anchor:[0,0],anchors:{},metadata:{stateLayers:{empty:[],working:[],done:['station-cue-done']}}} satisfies Packed['frame'];
+  const packed={texture:new Texture(),frame};
+  const assets={frames:new Map([['station-chop',packed],['station-cue-done',packed]]),animations:new Map(),divisor:1} as Assets;
+  const panels=createPanels(new Container(),assets,view.stations.length);
+  const transition=(status:string)=>({...view,stations:view.stations.map(s=>s.type==='chop'?{...s,status}:s)}) as View;
+  panels.update(transition('working'),false);panels.update(transition('done'),false);
+  const station=panels.stations.find(s=>s.type==='chop');expect(station).toBeDefined();
+  for(const [ms,scale] of [[0,1],[duration.base/2,PULSE_SCALE],[duration.base,1]]){
+    panels.render(view.tick+(ms ?? 0)*60/1000,false);
+    expect(station?.art[0]?.visible).toBe(true);expect(station?.art[0]?.texture).toBe(packed.texture);
+    expect(station?.cue.sprite.scale.x).toBeCloseTo(scale ?? 0);
+    panels.render(view.tick+(ms ?? 0)*60/1000,true);expect(station?.cue.sprite.scale.x).toBe(1);
+  }
 });

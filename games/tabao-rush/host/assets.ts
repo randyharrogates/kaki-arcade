@@ -1,3 +1,4 @@
+import { validateStationArt } from './station-art';
 import { matchingBake, type StationAnchors } from './bake';
 import { ARENAS, FULL_KITCHEN, LEVELS } from '../src/levels/catalogue';
 import { compileLevel } from '../src/levels/loader';
@@ -8,10 +9,10 @@ import { Rectangle, Texture } from 'pixi.js';
 export interface Layer {frame:string;slot?:string;anchor?:[number,number];scale?:number;order:number}
 export interface Frame {
   rect: [number, number, number, number]; trim: [number, number]; sourceSize: [number, number]; anchor: [number, number];
-  anchors: Record<string, [number, number]>; metadata: { composition?: Layer[]; bakedOutline?: boolean; handsInFront?: boolean; reducedMotionFrame?: string; portionScales?: Record<string, number>; contentCompositions?: Record<string,Layer[]>; servedComposition?: {container:string;variants:Record<string,Layer[]>} };
+  anchors: Record<string, [number, number]>; metadata: { stateLayers?: Record<string,string[]>; stationKind?: string; supportedStates?: string[]; composition?: Layer[]; bakedOutline?: boolean; handsInFront?: boolean; reducedMotionFrame?: string; portionScales?: Record<string, number>; contentCompositions?: Record<string,Layer[]>; servedComposition?: {container:string;variants:Record<string,Layer[]>} };
 }
 export interface Animation { action: string; releaseFrame?:number; fps: number; loop: boolean; strideTiles?: number; directions?: Record<string, string[]>; frames?: string[] }
-export interface Packed { frame: Frame; texture: Texture }
+export interface Packed { frame: Frame; texture: Texture; divisor?: number }
 export interface Assets {
   frames: Map<string,Packed>; animations: Map<string,Animation>; divisor: number; portraits: Map<string,string>;
   stationAnchors?: StationAnchors;
@@ -45,11 +46,14 @@ export async function preload(detail: 'full' | 'half', levelId = ROUND_LEVEL.id)
   for (const atlas of manifest.atlases) {
     if (atlas.set === 'tabao-rush-level-previews' || !atlas.set.startsWith('tabao-rush-')) continue;
     if (backgroundSets.has(atlas.set) && !reachableSets.has(atlas.set)) continue;
-    const image = new Image(); image.src = new URL(atlas[detail].file, url).href; await image.decode();
+    // D-386: step glyphs use the 34 px frames even on half-detail displays.
+    const atlasDetail=atlas.set==='tabao-rush-step-icons'?'full':detail;
+    const frameDivisor=atlasDetail==='half'?2:1;
+    const image = new Image(); image.src = new URL(atlas[atlasDetail].file, url).href; await image.decode();
     const page = Texture.from(image); pages.push(page);
     for (const [id, frame] of Object.entries(atlas.frames)) {
       const [x,y,w,h] = frame.rect;
-      frames.set(id, { frame, texture: new Texture({ source: page.source, frame: new Rectangle(x/divisor,y/divisor,w/divisor,h/divisor) }) });
+      frames.set(id, { frame, divisor:frameDivisor, texture: new Texture({ source: page.source, frame: new Rectangle(x/frameDivisor,y/frameDivisor,w/frameDivisor,h/frameDivisor) }) });
     }
   }
   for (const [set, data] of Object.entries(manifest.sets)) if (set.startsWith('tabao-rush-')) for (const animation of data.animations) animations.set(`${set}:${animation.action}`, animation as Animation);
@@ -61,5 +65,6 @@ export async function preload(detail: 'full' | 'half', levelId = ROUND_LEVEL.id)
   }
   if (portraits.size !== 16) throw new Error('Incomplete cook portraits');
   if (!frames.has('head-cap-e') || !frames.has('idle-e-0') || !frames.has('fire-0') || !frames.has('station-trolley')) throw new Error('Incomplete Wok Kaki atlas');
+  validateStationArt({frames,animations,divisor,portraits,destroy(){/* Validation owns no textures. */}});
   return { frames, animations, divisor, portraits, stationAnchors, levelBackgrounds: Object.fromEntries(reachableRecords), manifestDecodedBytes: manifest.rounds[levelId]?.totals[detail].gpuBytes, destroy() { for (const f of frames.values()) f.texture.destroy(); for (const p of pages) p.destroy(true); } };
 }
