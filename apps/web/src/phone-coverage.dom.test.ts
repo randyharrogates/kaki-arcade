@@ -164,8 +164,15 @@ it('PP-005 phone game surface covers the viewport and K-09 targets fit all three
       expect(geometry.cells.every(c => c.w >= 89 && c.h >= 68 && c.inside)).toBe(true);
       expect(geometry.lock?.every(v => v >= 144)).toBe(true);
       const menu = page.getByRole('button', { name: 'Menu', exact: true });
-      const menuBox = await menu.boundingBox();
-      expect(menuBox && menuBox.width >= 89 && menuBox.height >= 68).toBe(true);
+      // C-58/D-394: header actions keep a 50 px bar; their tap target is the button plus its ::after box.
+      const menuBox = await menu.evaluate(n => {
+        const r = n.getBoundingClientRect(), after = getComputedStyle(n, '::after');
+        const top = after.content === 'none' ? r.top : r.top + parseFloat(after.top || '0');
+        const height = after.content === 'none' ? r.height : parseFloat(after.height);
+        const y = Math.min(r.top, top), bottom = Math.max(r.bottom, top + height);
+        return { x: r.left, y, width: r.width, height: bottom - y };
+      });
+      expect(menuBox.width >= 89 && menuBox.height >= 68, `${String(width)} × ${String(height)}: Menu target ${JSON.stringify(menuBox)}`).toBe(true);
       const gameBoxes = await page.locator('.ka-layout-engine:not(.ka-layout-ghost) [data-control]').evaluateAll(nodes => nodes.map(n => {
         const r = n.getBoundingClientRect();
         return { id: n.getAttribute('data-control'), x: r.x, y: r.y, width: r.width, height: r.height };
@@ -190,7 +197,7 @@ it('PP-005 phone game surface covers the viewport and K-09 targets fit all three
         expect(await page.locator('.phone-players button').count()).toBe(leader ? 2 : 0);
       }
       await page.evaluate(() => { (window as unknown as { consoleState(phase: string, leader: boolean, connected: boolean): void }).consoleState('playing', false, false); });
-      const consolePaint = await page.locator('.ka-layout-engine:not(.ka-layout-ghost) > .ka-layout-surface').evaluate((el, expected) => {
+      const consolePaint = await page.locator('.ka-layout-engine:not(.ka-layout-ghost) > .ka-layout-surface-clip > .ka-layout-surface').evaluate((el, expected) => {
         const probe = document.createElement('div');
         probe.style.backgroundColor = expected.colour; probe.style.backgroundImage = expected.treatment.image;
         document.body.append(probe);

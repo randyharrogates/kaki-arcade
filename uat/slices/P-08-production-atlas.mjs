@@ -38,7 +38,7 @@ export default async function productionAtlas(h) {
   const settled = page => page.waitForFunction(() => document.getAnimations().every(a => a.playState !== 'running' || a.effect?.getTiming().iterations === Infinity));
   await settled(h.host); await settled(phone);
   await phone.getByText('Watch the TV', { exact: true }).waitFor();
-  const paint = await phone.locator('.ka-layout-engine:not(.ka-layout-ghost) > .ka-layout-surface').evaluate((surface, expected) => {
+  const paint = await phone.locator('.ka-layout-engine:not(.ka-layout-ghost) > .ka-layout-surface-clip > .ka-layout-surface').evaluate((surface, expected) => {
     const probe = document.createElement('div');
     probe.style.backgroundColor = expected.colour; probe.style.backgroundImage = expected.treatment.image;
     document.body.append(probe);
