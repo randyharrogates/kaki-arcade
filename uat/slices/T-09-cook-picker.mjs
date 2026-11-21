@@ -34,8 +34,19 @@ export default async function cookPicker(h) {
   // Seat 2 starts on Uncle. Move left to Cap, taken by Seat 1, to inspect refusal.
   await leader.locator('[data-part="circle"] button').click();
   await stick(second,-1,0,55);
-  await second.getByText('Taken by Seat 1',{exact:true}).waitFor();
+  // D-355: taken ownership is shown on the TV tile, readiness in its seat footer.
+  const cap = h.host.locator('.tr-cook-card').filter({has: h.host.getByText('Cap',{exact:true})});
+  await cap.getByText('✓ Taken · Seat 1',{exact:true}).waitFor();
+  await h.until(async () => {
+    const badge = await h.host.locator('.tr-cook-cursor').getByLabel('Seat 2',{exact:true}).boundingBox();
+    const tile = await cap.boundingBox();
+    return !!badge && !!tile && badge.x >= tile.x && badge.x + badge.width <= tile.x + tile.width
+      && badge.y >= tile.y && badge.y + badge.height <= tile.y + tile.height;
+  },{label:'Seat 2 TV cursor reaches the taken Cap tile',timeoutMs:5000});
+  await h.host.locator('.tr-cook-person').filter({has: h.host.getByLabel('Seat 1',{exact:true})}).getByText('Cook 1 · Cap · ✓ Ready',{exact:true}).waitFor();
   await second.locator('[data-part="circle"] button').click();
+  await cap.getByText('✓ Taken · Seat 1',{exact:true}).waitFor();
+  await h.host.getByText('Cook 2 · choosing',{exact:true}).waitFor();
   await h.shot('phone-taken',second);
   await stick(second,1,0,55);
   await second.getByText('You are on Uncle · Circle to take',{exact:true}).waitFor();
