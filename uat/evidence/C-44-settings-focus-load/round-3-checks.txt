@@ -1,0 +1,9 @@
+C-44 round 3
+Environment: VITEST_MAX_WORKERS=2 PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false
+Checks run one at a time:
+PASS pnpm exec vitest run apps/web/src/game-setup.test.ts apps/web/src/host.test.ts
+     2 files, 85 tests passed (final run after expanding re-entry coverage).
+PASS pnpm exec tsc -b
+PASS pnpm exec eslint apps/web/src/host.ts apps/web/src/game-setup.test.ts --max-warnings 0
+PASS pnpm run lint:design (727 files scanned)
+No git, DOM/browser tests, pnpm uat, installs, network or full verify.

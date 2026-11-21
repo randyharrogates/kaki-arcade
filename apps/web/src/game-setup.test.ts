@@ -283,3 +283,98 @@ it('PLAT-020 D-359 TV settings refuse non-leaders and invalid Start, retaining m
   key('Enter'); expect(f.session.start).not.toHaveBeenCalled();
   f.clock.advance(150); key('Escape'); expect(f.host.picker.screen).toBe('picker'); f.host.stop();
 });
+
+it('PLAT-020/025/006 focuses the first loaded field until the leader moves, resetting on expansion', async () => {
+  const f = await hostFixture(2);
+  const key = (key: string) => f.cb?.control('one', { v: 1, t: 'action', rev: 0, viewRev: f.host.teamSetup?.revision, data: { control: 'console-menu', key } });
+  expect(f.host.teamSetup?.focus).toEqual({ row: 0, option: null });
+  await f.finish();
+  expect(f.host.teamSetup?.focus).toEqual({ row: 0, option: null });
+  key('ArrowDown'); key('Enter');
+  expect(f.host.teamSetup?.focus).toEqual({ row: 1, option: 0 });
+  key('Escape');
+  f.input('back'); f.input('select');
+  await f.finish();
+  expect(f.host.teamSetup?.focus).toEqual({ row: 0, option: null });
+  f.host.stop();
+});
+
+it.each(['start', 'back'] as const)('PLAT-020/025/006 keeps %s focused when four settings finish loading', async action => {
+  const f = await hostFixture(2);
+  const key = (key: string) => f.cb?.control('one', { v: 1, t: 'action', rev: 0, viewRev: f.host.teamSetup?.revision, data: { control: 'console-menu', key } });
+  key('ArrowDown');
+  if (action === 'back') key('ArrowDown');
+  expect(f.host.teamSetup?.focus).toEqual({row: action === 'start' ? 1 : 2, option:null});
+  if (action === 'start') {
+    key('Enter');
+    expect(f.session.start).not.toHaveBeenCalled();
+    expect(f.host.picker.screen).toBe('start');
+  }
+  await f.finish();
+  expect(f.host.teamSetup?.focus).toEqual({row: fields.length + (action === 'start' ? 1 : 2), option:null});
+  f.clock.advance(150); key('Enter');
+  if (action === 'start') expect(f.session.start).toHaveBeenCalledTimes(1);
+  else { expect(f.host.picker.screen).toBe('picker'); expect(f.session.start).not.toHaveBeenCalled(); }
+  f.host.stop();
+});
+it('PLAT-020/025 safely leaves an open field when a later Teams revision replaces the schema', async () => {
+  const f = await hostFixture(2); await f.finish();
+  const key = (key: string) => f.cb?.control('one', {v:1,t:'action',rev:0,viewRev:f.host.teamSetup?.revision,data:{control:'console-menu',key}});
+  key('ArrowDown');
+  key('Enter'); expect(f.host.teamSetup?.focus).toEqual({row:1,option:0});
+  f.host.teamInput('one','teams-toggle');
+  expect(f.host.teamSetup?.focus).toEqual({row:0,option:null});
+  await f.finish({fields: [fields[2]]} as SettingsSchema<object>);
+  expect(f.host.teamSetup?.focus).toEqual({row:1,option:null});
+  f.host.stop();
+});
+
+
+it.each([0, 1, 2].flatMap(index => (['continue-results', 'play-again', 'return-to-setup', 'failed-start'] as const).map(route => ({ index, route }))))('PLAT-020/025 resets moved focus on $route setup re-entry for game $index', async ({ index, route }) => {
+  const f = await hostFixture(index);
+  const startRow = fields.length + Number(index === 2);
+  const key = (key: string) => f.cb?.control('one', { v: 1, t: 'action', rev: 0, viewRev: f.host.teamSetup?.revision, data: { control: 'console-menu', key } });
+  try {
+    await f.finish();
+    for (let row = 0; row < startRow; row++) key('ArrowDown');
+    expect(f.host.teamSetup?.focus).toEqual({ row: startRow, option: null });
+    if (route === 'failed-start') f.session.start.mockRejectedValueOnce(new Error('Failed start'));
+    f.clock.advance(150); key('Enter');
+    expect(f.session.start).toHaveBeenCalledTimes(1);
+    await Promise.resolve(); await Promise.resolve();
+    if (route === 'return-to-setup') f.host.sessionEvent({ type: 'picker', returnToSetup: true });
+    else if (route !== 'failed-start') {
+      f.host.sessionEvent({ type: 'results', results: { mode: 'players', players: [] } });
+      expect(f.host.teamSetup?.focus).toEqual({ row: 0, option: null });
+      if (route === 'continue-results') f.host.continueResults();
+      else {
+        f.host.playAgain();
+        await Promise.resolve();
+        f.host.sessionEvent({ type: 'results', results: { mode: 'players', players: [] } });
+      }
+    }
+    await f.finish();
+    expect(f.host.teamSetup?.settings?.fields).toHaveLength(fields.length);
+    expect(f.host.teamSetup?.focus).toEqual({ row: 0, option: null });
+  } finally { f.host.stop(); }
+});
+
+it.each(['Enter', 'ArrowLeft', 'ArrowRight'])('PLAT-020/025 retains Teams after a loading %s toggle without movement', async action => {
+  const f = await hostFixture(2);
+  try {
+    f.cb?.control('one', { v: 1, t: 'action', rev: 0, viewRev: f.host.teamSetup?.revision, data: { control: 'console-menu', key: action } });
+    expect(f.host.teamSetup?.enabled).toBe(true);
+    await f.finish();
+    expect(f.host.teamSetup?.focus).toEqual({ row: fields.length, option: null });
+  } finally { f.host.stop(); }
+});
+
+it('PLAT-020/006 retains Ali Bomb Start after a disabled loading attempt without movement', async () => {
+  const f = await hostFixture(1);
+  try {
+    f.cb?.control('one', { v: 1, t: 'action', rev: 0, viewRev: f.host.teamSetup?.revision, data: { control: 'console-menu', key: 'Enter' } });
+    expect(f.session.start).not.toHaveBeenCalled();
+    await f.finish();
+    expect(f.host.teamSetup?.focus).toEqual({ row: fields.length, option: null });
+  } finally { f.host.stop(); }
+});

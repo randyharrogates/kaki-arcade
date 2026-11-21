@@ -65,6 +65,7 @@ Rules for working an issue are in `../PLAN.md` §5 and §6. Status: `todo` · `d
 | C-41 | Credits page scrolls at 1280 px and wider (batch UAT X-10): fit every credit, including the R-13 photo credits, on one screen at 1280 × 720 and 1920 × 1080 without scrolling, as X-10 and legal.dom measure (D-232) | RZ-021, DATA-004 | X-10 | 2 | closed unmerged (D-381: R-13 scrolls Credits on purpose) |
 | C-42 | Phone remote presses dropped in a fresh room (batch UAT X-11, debug 2026-11-21): the phone sends console-menu (and console-settings-*) actions with `viewRev: null`/`0`; `view-channel.ts` passes a null revision only for remove-player and rejoin-seat, so the leader cannot move the TV picker until a game view has been sent. Let room/shell console controls through the view channel; test the real browser.ts path | PLAT-020, PLAT-025, PLAT-006 | C-37b | 1 | merged b361eeeb |
 | C-43 | C-07's seat-reveal check read the nested Remove control's `.incoming` layer (unmasked) instead of the seat's own; the mask was never removed (D-090(e), D-092(e)). Script now reads `:scope > .overlap` layers; keyframe regression test added. Batch UAT triage. | PLAT-004 | C-07 | — | merged |
+| C-44 | TV settings focus jumps when settings finish loading: the focus is a row index, so a Down to ○ Start during "Loading settings…" lands on Categories once four fields load, and Circle opens Categories (debug run 2026-11-21; batch rerun A-12, C-16b, C-17). Keep focus on the same item across the load. | PLAT-020, PLAT-025, PLAT-006 | C-42 | — | merged ded1b1b3 |
 
 ## Carried from reviews
 
