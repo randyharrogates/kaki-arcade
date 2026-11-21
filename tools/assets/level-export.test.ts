@@ -34,7 +34,8 @@ it('registers exactly one shipped Terrazzo set and round for all nine co-op leve
     const set = sets[0];
     if (!set) throw new Error(`Missing background set for ${level.id}`);
     expect(set.look).toBe('terrazzo');
-    expect(config.rounds[level.id]).toEqual({ sets: [set.id], extends: 'tabao-rush',
+    expect(config.rounds[level.id]).toEqual({ sets: ARENAS.includes(level) ? [set.id] : [set.id, 'tabao-rush-level-tutorial'],
+      ...(!ARENAS.includes(level) ? { files: ['tabao-rush/levels/tutorial/terrazzo/anchors.json'] } : {}), extends: 'tabao-rush',
       stationAnchors: `${set.folder}/anchors.json`, collisionMap: `${set.folder}/collision.json` });
     const jobs = config.renders.filter(j => j.args[1] === level.id);
     expect(jobs.filter(j => j.args[3] === 'terrazzo')).toHaveLength(1);
@@ -85,7 +86,8 @@ it('TR-055 TR-041 exports the actual tutorial tiles and registers its kopitiam b
     rounds: Record<string, { sets: string[]; files?: string[] }>;
   };
   expect(config.sets[0]).toMatchObject({ id: 'tabao-rush-level-tutorial', look: 'terrazzo', levelSource: 'tabao-rush/levels/tutorial.json' });
-  expect(config.renders[0]).toMatchObject({ timeoutSeconds: 300, args: ['--level', 'tutorial', '--look', 'terrazzo'] });
-  for (const level of [...LEVELS, FULL_KITCHEN]) expect(config.rounds[level.id]?.sets).toContain('tabao-rush-level-tutorial');
+  expect(config.renders[0]).toMatchObject({ timeoutSeconds: 600, args: ['--level', 'tutorial', '--look', 'terrazzo'] });
+  expect(Object.keys(config.rounds)).toEqual(['tutorial']);
+  expect(source.stations).toContainEqual({ id: 'tutorial-serving', tile: 14, kind: 'serving', facing: 2 });
   for (const arena of ARENAS) expect(config.rounds[arena.id]).toBeUndefined();
 });

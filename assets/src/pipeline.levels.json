@@ -501,75 +501,111 @@
   "rounds": {
     "kopitiam-first-shift": {
       "sets": [
-        "tabao-rush-level-kopitiam-first-shift"
+        "tabao-rush-level-kopitiam-first-shift",
+        "tabao-rush-level-tutorial"
       ],
       "stationAnchors": "tabao-rush/levels/kopitiam-first-shift/terrazzo/anchors.json",
       "collisionMap": "tabao-rush/levels/kopitiam-first-shift/terrazzo/collision.json",
-      "extends": "tabao-rush"
+      "extends": "tabao-rush",
+      "files": [
+        "tabao-rush/levels/tutorial/terrazzo/anchors.json"
+      ]
     },
     "zi-char-test-kitchen": {
       "sets": [
-        "tabao-rush-level-zi-char-test-kitchen"
+        "tabao-rush-level-zi-char-test-kitchen",
+        "tabao-rush-level-tutorial"
       ],
       "stationAnchors": "tabao-rush/levels/zi-char-test-kitchen/terrazzo/anchors.json",
       "collisionMap": "tabao-rush/levels/zi-char-test-kitchen/terrazzo/collision.json",
-      "extends": "tabao-rush"
+      "extends": "tabao-rush",
+      "files": [
+        "tabao-rush/levels/tutorial/terrazzo/anchors.json"
+      ]
     },
     "kopitiam-coffee-break": {
       "sets": [
-        "tabao-rush-level-kopitiam-coffee-break"
+        "tabao-rush-level-kopitiam-coffee-break",
+        "tabao-rush-level-tutorial"
       ],
       "stationAnchors": "tabao-rush/levels/kopitiam-coffee-break/terrazzo/anchors.json",
       "collisionMap": "tabao-rush/levels/kopitiam-coffee-break/terrazzo/collision.json",
-      "extends": "tabao-rush"
+      "extends": "tabao-rush",
+      "files": [
+        "tabao-rush/levels/tutorial/terrazzo/anchors.json"
+      ]
     },
     "hawker-wok-line": {
       "sets": [
-        "tabao-rush-level-hawker-wok-line"
+        "tabao-rush-level-hawker-wok-line",
+        "tabao-rush-level-tutorial"
       ],
       "stationAnchors": "tabao-rush/levels/hawker-wok-line/terrazzo/anchors.json",
       "collisionMap": "tabao-rush/levels/hawker-wok-line/terrazzo/collision.json",
-      "extends": "tabao-rush"
+      "extends": "tabao-rush",
+      "files": [
+        "tabao-rush/levels/tutorial/terrazzo/anchors.json"
+      ]
     },
     "hawker-satay-supper": {
       "sets": [
-        "tabao-rush-level-hawker-satay-supper"
+        "tabao-rush-level-hawker-satay-supper",
+        "tabao-rush-level-tutorial"
       ],
       "stationAnchors": "tabao-rush/levels/hawker-satay-supper/terrazzo/anchors.json",
       "collisionMap": "tabao-rush/levels/hawker-satay-supper/terrazzo/collision.json",
-      "extends": "tabao-rush"
+      "extends": "tabao-rush",
+      "files": [
+        "tabao-rush/levels/tutorial/terrazzo/anchors.json"
+      ]
     },
     "pasar-laksa-lane": {
       "sets": [
-        "tabao-rush-level-pasar-laksa-lane"
+        "tabao-rush-level-pasar-laksa-lane",
+        "tabao-rush-level-tutorial"
       ],
       "stationAnchors": "tabao-rush/levels/pasar-laksa-lane/terrazzo/anchors.json",
       "collisionMap": "tabao-rush/levels/pasar-laksa-lane/terrazzo/collision.json",
-      "extends": "tabao-rush"
+      "extends": "tabao-rush",
+      "files": [
+        "tabao-rush/levels/tutorial/terrazzo/anchors.json"
+      ]
     },
     "pasar-rojak-night": {
       "sets": [
-        "tabao-rush-level-pasar-rojak-night"
+        "tabao-rush-level-pasar-rojak-night",
+        "tabao-rush-level-tutorial"
       ],
       "stationAnchors": "tabao-rush/levels/pasar-rojak-night/terrazzo/anchors.json",
       "collisionMap": "tabao-rush/levels/pasar-rojak-night/terrazzo/collision.json",
-      "extends": "tabao-rush"
+      "extends": "tabao-rush",
+      "files": [
+        "tabao-rush/levels/tutorial/terrazzo/anchors.json"
+      ]
     },
     "zi-char-toast-shift": {
       "sets": [
-        "tabao-rush-level-zi-char-toast-shift"
+        "tabao-rush-level-zi-char-toast-shift",
+        "tabao-rush-level-tutorial"
       ],
       "stationAnchors": "tabao-rush/levels/zi-char-toast-shift/terrazzo/anchors.json",
       "collisionMap": "tabao-rush/levels/zi-char-toast-shift/terrazzo/collision.json",
-      "extends": "tabao-rush"
+      "extends": "tabao-rush",
+      "files": [
+        "tabao-rush/levels/tutorial/terrazzo/anchors.json"
+      ]
     },
     "zi-char-full-house": {
       "sets": [
-        "tabao-rush-level-zi-char-full-house"
+        "tabao-rush-level-zi-char-full-house",
+        "tabao-rush-level-tutorial"
       ],
       "stationAnchors": "tabao-rush/levels/zi-char-full-house/terrazzo/anchors.json",
       "collisionMap": "tabao-rush/levels/zi-char-full-house/terrazzo/collision.json",
-      "extends": "tabao-rush"
+      "extends": "tabao-rush",
+      "files": [
+        "tabao-rush/levels/tutorial/terrazzo/anchors.json"
+      ]
     },
     "arena-1": {
       "sets": [

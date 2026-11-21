@@ -117,6 +117,9 @@ export function stationCross(state: TabaoState, cook: Cook): TabaoState {
   const station = state.stations?.[tile];
   if (!station || station.fire) return state;
   if (station.type === 'serving' && held) {
+    // TR-055: practice portions need no recipe or order; accept them at the real serving station.
+    if (state.phase === 'tutorial') return state.tutorial?.step === 3 && held.kind === 'chopped' && held.ingredient === 'cucumber'
+      ? { ...state, inventory: { ...state.inventory, held: { ...state.inventory.held, [cook.id]: undefined } } } : state;
     state = state.kitchens ? state : arriveOrders(state);
     const kitchen = kitchenId(station.kitchen);
     const result = checkRecipe(held, state.kitchens?.find((k) => k.id === kitchen)?.orders.map((o) => o.dish) ?? []);

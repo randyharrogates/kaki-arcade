@@ -10,6 +10,7 @@ it.each(['full', 'half'] as const)('TR-055 TR-041 tutorial resolves to a packed 
   expect(record, 'Render and pack level-tutorial-terrazzo before closing T-24').toBeDefined();
   if (!record) throw new Error('Tutorial bake missing');
   const anchors = JSON.parse(readFileSync(new URL(`../../../assets/dist/${record.stationAnchors}`, import.meta.url), 'utf8')) as StationAnchors[string];
+  expect(record.bakedBodies).toContain('tutorial-serving');
   expect(matchingBake(TUTORIAL_LEVEL, manifest.levelBackgrounds, { [TUTORIAL_LEVEL.id]: anchors })).toEqual(record);
   const atlas = manifest.atlases.find(atlas => atlas.set === record.set);
   expect(atlas?.frames[record.set]).toBeDefined();

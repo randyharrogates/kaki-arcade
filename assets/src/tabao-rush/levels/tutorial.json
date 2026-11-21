@@ -78,6 +78,12 @@
       "tile": 13,
       "kind": "chop",
       "facing": 2
+    },
+    {
+      "id": "tutorial-serving",
+      "tile": 14,
+      "kind": "serving",
+      "facing": 2
     }
   ],
   "spawns": [

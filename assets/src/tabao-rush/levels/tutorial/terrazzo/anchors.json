@@ -49,6 +49,16 @@
         1140.0,
         358.36
       ]
+    },
+    {
+      "id": "tutorial-serving",
+      "tile": 14,
+      "kind": "serving",
+      "facing": 2,
+      "screen": [
+        1260.0,
+        358.36
+      ]
     }
   ],
   "spawns": [
