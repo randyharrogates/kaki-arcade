@@ -1,3 +1,4 @@
+import type { HeapSample } from './soak.js';
 import { describe, expect, it } from 'vitest';
 import { correlatePress, inputOutcomes, assessSoak, desynchronised, memoryGrowth, stuckInput, inputLatencyDiagnostics, inputLatencyMarkdown, phoneInputTimes, revisionReached, pairViewReceipt, viewTimingDiagnostics } from './soak.js';
 import { needsTeamSetup, inputObservationTimeout } from './soak.js';
@@ -192,20 +193,34 @@ describe('soak phase and team routing (D-388, D-389)', () => {
   });
 });
 
-it('D-390 selects only all-games picker boundaries and requires a measured cycle', async () => {
-  const { cycleMemoryGrowth } = await import('./soak.js');
-  const heap = [
-    { elapsedMs: 0, bytes: 100, boundary: 'baseline' as const },
-    { elapsedMs: 30000, bytes: 300 },
-    { elapsedMs: 60000, bytes: 105, boundary: 'cycle-end' as const },
+it('D-390 excludes warm-up samples, then compares matching post-warm-up picker boundaries', async () => {
+  const { cycleMemoryGrowth, cycleHeapBoundary } = await import('./soak.js');
+  expect(cycleHeapBoundary(0)).toBeUndefined();
+  expect(cycleHeapBoundary(1)).toBe('baseline');
+  expect(cycleHeapBoundary(2)).toBe('cycle-end');
+  const warmup = [{ elapsedMs: 0, bytes: 10 }, { elapsedMs: 30000, bytes: 90 }];
+  expect(cycleMemoryGrowth(warmup)).toBeNull();
+  const heap: HeapSample[] = [
+    ...warmup,
+    { elapsedMs: 60000, bytes: 100, boundary: 'baseline' as const },
     { elapsedMs: 90000, bytes: 900 },
+    { elapsedMs: 120000, bytes: 103, boundary: 'cycle-end' as const },
+    { elapsedMs: 180000, bytes: 105, boundary: 'cycle-end' as const },
+    { elapsedMs: 210000, bytes: 900 },
   ];
   expect(cycleMemoryGrowth(heap)).toBeCloseTo(0.05);
-  expect(cycleMemoryGrowth(heap.slice(0, 2))).toBeNull();
-  expect(cycleMemoryGrowth(heap.slice(1))).toBeNull();
-  const r = { ...complete(), cycleBoundaries: true, allGames: true, elapsedMs: 90000, heap };
+  expect(cycleMemoryGrowth(heap.slice(0, 4))).toBeNull();
+  expect(cycleMemoryGrowth(heap.filter(s => s.boundary !== 'baseline'))).toBeNull();
+  // Measured clock resets only AFTER the warm-up, at its picker boundary.
+  const measured: HeapSample[] = Array.from({ length: 61 }, (_, i) => ({ elapsedMs: i * 30000, bytes: 900,
+    ...(i === 0 ? { bytes: 100, boundary: 'baseline' as const } :
+      i === 30 ? { bytes: 103, boundary: 'cycle-end' as const } :
+        i === 60 ? { bytes: 105, boundary: 'cycle-end' as const } : {}) }));
+  const r = { ...complete(), cycleBoundaries: true, allGames: true, heap: measured };
   expect(assessSoak(r).status).toBe('pass');
-  expect(assessSoak({ ...r, heap: heap.filter(s => s.boundary !== 'cycle-end') }).status).toBe('insufficient samples');
+  expect(assessSoak({ ...r, heap: measured.map(s => s.elapsedMs === 900000 ? { elapsedMs: s.elapsedMs, bytes: s.bytes } : s) }).status).toBe('insufficient samples');
+  expect(assessSoak({ ...r, elapsedMs: 90000 }).status).toBe('insufficient samples');
+  expect(assessSoak({ ...r, heap: measured.filter(s => s.boundary !== 'cycle-end') }).status).toBe('insufficient samples');
 });
 
 it('pairs content fingerprints exactly and exempts only a successfully superseded send of the same kind', async () => {
@@ -234,12 +249,13 @@ it('NFR-REL classifies wire sends without excusing an overdue latest view', asyn
   expect(settleViewSends([{ ...send, superseded: true }])[0]?.superseded).toBe(false);
 });
 
-it('D-390 all-games mode ends after warm-up and one measured cycle even when time expires early', async () => {
+it('D-390 all-games mode ends after warm-up and two measured cycles even when time expires early', async () => {
   const { continueSoak } = await import('./soak.js');
   expect(continueSoak(true, 0, true, 0)).toBe(true);
   expect(continueSoak(true, 0, true, 3)).toBe(true);
   expect(continueSoak(true, 1, false, 6)).toBe(true);
-  expect(continueSoak(true, 1, true, 6)).toBe(false);
+  expect(continueSoak(true, 1, true, 6)).toBe(true);
+  expect(continueSoak(true, 2, true, 9)).toBe(false);
   expect(continueSoak(true, 2, true, 7)).toBe(true);
   expect(continueSoak(false, 0, true, 3)).toBe(false);
   expect(continueSoak(false, 0, true, 2)).toBe(true);

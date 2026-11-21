@@ -1,7 +1,9 @@
+import { openSync, writeSync, closeSync } from 'node:fs';
+import { join } from 'node:path';
 import { meta as wokMeta } from '../../games/tabao-rush/src/rules/meta.js';
 import { meta as aliMeta } from '../../games/peek-poker/src/rules/meta.js';
 import { meta as rabakzMeta } from '../../games/rabakz/src/meta.js';
-import { correlatePress, gameplayTargetRejection, phoneInputTimes, pairViewReceipt, needsTeamSetup, settleViewSends, continueSoak, parseHeapSnapshotSummary, constructorGrowth, retryGameplayChoice } from '../../tools/perf/soak.js';
+import { correlatePress, gameplayTargetRejection, phoneInputTimes, pairViewReceipt, needsTeamSetup, settleViewSends, continueSoak, cycleHeapBoundary, retryGameplayChoice } from '../../tools/perf/soak.js';
 import { chooseLevel } from '../slices/T-17-one-level.mjs';
 /** @typedef {import('playwright').Page} Page */
 /** @typedef {{game:string,elapsedMs:number,main:string|null,phase:string|null,cookPickerHidden:boolean|null}} HostChange */
@@ -126,7 +128,7 @@ const scenario = {
         phaseObserver.observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-soak-phase'] });
       }));
     }
-    await h.host.exposeFunction('__soakSessionError', (/** @type {string} */ message) => { result.crashes.push(`host session error: ${message}`); });
+    await h.host.exposeFunction('__soakSessionError', (/** @type {string} */ message) => { if (watching) result.crashes.push(`host session error: ${message}`); });
     await bounded('install host DEV observer', () => h.host.evaluate(() => {
       const state = /** @type {State} */ ({ arm: null, sends: [], layouts: {}, views: {}, layoutTimes: {}, viewTimes: {}, completed: [], disconnected: false, offsetMs: 0 });
       Reflect.set(window, '__soak', state);
@@ -183,23 +185,38 @@ const scenario = {
     let heapPending = Promise.resolve();
     const phoneHeaps = Array.from({ length: 8 }, () => /** @type {{elapsedMs:number,bytes:number}[]} */ ([]));
     Object.assign(result, { phoneHeaps });
-    const heapConstructors = /** @type {{boundary:string,elapsedMs:number,constructors:import('../../tools/perf/soak.ts').ConstructorHeap[]}[]} */ ([]);
-    Object.assign(result, { heapConstructors });
-    async function snapshotSummary() {
-      const chunks = /** @type {string[]} */ ([]);
+    const diagnosticNotes = /** @type {string[]} */ ([]);
+    Object.assign(result, { diagnosticNotes });
+    // Diagnostic only: stream directly to disk; never retain a V8 snapshot in Node's heap.
+    async function snapshotDiagnostic() {
+      const file = join(h.evidence, 'host-final.heapsnapshot');
+      const cap = 256 * 1024 * 1024;
       let size = 0;
+      /** @type {number|undefined} */ let fd;
+      /** @type {unknown} */ let writeError;
       /** @param {{chunk:string}} event */
       const receive = event => {
-        size += event.chunk.length;
-        if (size > 64 * 1024 * 1024) chunks.splice(0);
-        else chunks.push(event.chunk);
+        size += Buffer.byteLength(event.chunk);
+        if (size > cap || writeError || fd === undefined) return;
+        try {
+          const chunk = Buffer.from(event.chunk);
+          let offset = 0;
+          while (offset < chunk.length) offset += writeSync(fd, chunk, offset);
+        } catch (error) { writeError = error; }
       };
-      cdp.on('HeapProfiler.addHeapSnapshotChunk', receive);
       try {
-        await bounded('snapshot host constructors (64 MiB cap)', () => cdp.send('HeapProfiler.takeHeapSnapshot', { reportProgress: false, captureNumericValue: false }), 20000);
-        if (size > 64 * 1024 * 1024) throw Error('Host heap snapshot exceeded 64 MiB cap');
-        return await bounded('aggregate host snapshot constructors', () => Promise.resolve(parseHeapSnapshotSummary(chunks.join(''))));
-      } finally { cdp.off('HeapProfiler.addHeapSnapshotChunk', receive); chunks.splice(0); }
+        fd = openSync(file, 'w');
+        cdp.on('HeapProfiler.addHeapSnapshotChunk', receive);
+        await bounded('stream final host snapshot', () => cdp.send('HeapProfiler.takeHeapSnapshot', { reportProgress: false, captureNumericValue: false }), 60000);
+        diagnosticNotes.push(size > cap ? `Host snapshot exceeded ${String(cap)} byte diagnostic cap; ${file} is incomplete (${String(size)} bytes emitted)` : writeError ? `Host snapshot write failed: ${writeError instanceof Error ? writeError.message : 'unknown write error'}; ${file} is incomplete` : `Host snapshot: ${file} (${String(size)} bytes); constructor analysis is offline`);
+      } catch (error) {
+        diagnosticNotes.push(`Host snapshot unavailable/incomplete: ${String(error)}`);
+      } finally {
+        cdp.off('HeapProfiler.addHeapSnapshotChunk', receive);
+        if (fd !== undefined) {
+          try { closeSync(fd); } catch (error) { diagnosticNotes.push(`Host snapshot close: ${String(error)}`); }
+        }
+      }
     }
     /** @param {'baseline'|'cycle-end'|undefined} [boundary] */
     async function heap(boundary) {
@@ -209,10 +226,6 @@ const scenario = {
       const bytes = metrics.metrics.find(m => m.name === 'JSHeapUsedSize')?.value;
       if (!bytes) throw Error('Missing Chromium JS heap metric');
       result.heap.push({ elapsedMs: performance.now() - (began || started), bytes, ...(boundary ? { boundary } : {}) });
-      if (boundary) {
-        heapConstructors.push({ boundary, elapsedMs: result.heap.at(-1)?.elapsedMs ?? 0, constructors: await snapshotSummary() });
-        Object.assign(result, { constructorGrowth: constructorGrowth(heapConstructors[0]?.constructors ?? [], heapConstructors.at(-1)?.constructors ?? []) });
-      }
       await Promise.all(h.phones.map(async (phone, i) => {
         const bytes = await bounded('read phone heap', () => phone.evaluate(() => /** @type {{memory?:{usedJSHeapSize:number}}} */ (performance).memory?.usedJSHeapSize ?? null));
         if (bytes !== null) phoneHeaps[i]?.push({ elapsedMs: performance.now() - (began || started), bytes });
@@ -584,11 +597,12 @@ const scenario = {
           heapPending = heapPending.then(async () => {
             if (!warmed) {
               began = performance.now(); result.heap.splice(0);
+              phoneHeaps.forEach(samples => samples.splice(0));
               result.inputs.forEach(samples => samples.splice(0)); result.views.forEach(samples => samples.splice(0));
               await bounded('clear warm-up sends', () => h.host.evaluate(() => { window.__soak.sends.splice(0); }));
-              await heap('baseline'); if (result.heap[0]) result.heap[0].elapsedMs = 0;
+              await heap(cycleHeapBoundary(gameIndex / games.length)); if (result.heap[0]) result.heap[0].elapsedMs = 0;
               result.warmupComplete = true;
-            } else { measuredCycles++; await heap('cycle-end'); }
+            } else { measuredCycles++; await heap(cycleHeapBoundary(gameIndex / games.length)); }
           });
           await heapPending;
           warmed = true;
@@ -614,7 +628,9 @@ const scenario = {
       result.elapsedMs = performance.now() - (began || started);
       await views().catch((/** @type {unknown} */ error) => { result.crashes.push(`Final views: ${String(error)}`); });
       await heap().catch((/** @type {unknown} */ error) => { result.crashes.push(`Final heap: ${String(error)}`); });
-      watching = false; h.browser.off('disconnected', disconnected); await bounded('detach heap session', () => cdp.detach()).catch((/** @type {unknown} */ error) => { result.crashes.push(`CDP detach: ${String(error)}`); });
+      watching = false;
+      await snapshotDiagnostic();
+      h.browser.off('disconnected', disconnected); await bounded('detach heap session', () => cdp.detach()).catch((/** @type {unknown} */ error) => { diagnosticNotes.push(`CDP detach: ${String(error)}`); });
     }
   },
 };

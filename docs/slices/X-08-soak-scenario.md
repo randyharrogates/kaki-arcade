@@ -913,3 +913,45 @@ unapplied sample's pressPath; retain interruptedPressReceipts on scenario errors
 Use the exact drop reason when present; otherwise investigate the bounded gap
 reported by stoppedAt. Runtime evidence is required to assign the historical
 fault to a particular stage or confirm a new run passes.
+
+## Round 10 request — soak30d-1122 harness repairs (2026-11-22)
+
+PERF-030, NFR-REL; supersedes the snapshot/cycle-count behaviour described in
+round 16. The first complete installed-games cycle is warm-up only. Its gameplay
+samples are cleared before the forced-GC picker reading that starts measured
+time. The pure `cycleHeapBoundary` helper labels only the picker after completed
+warm-up as baseline, and later complete-cycle pickers as cycle-end. The harness
+passes the actual completed-cycle count, clears warm-up phone-heap samples too,
+and compares the baseline with the last later cycle-end, ignoring timer samples
+for growth. Warm-up gameplay never supplies a baseline reading.
+
+All-games continuation now requires two measured complete cycles plus duration
+expiry, stopping at the picker. Short runs remain diagnostic: assessment also
+requires 30 measured minutes, eight phones, complete game coverage, the existing
+sample-gap rule, no crash/error/disconnect and no stuck input. Heap growth must
+still be strictly below 10%; no performance threshold was loosened.
+
+Host snapshots no longer run at baseline or cycle boundaries. At finalisation,
+after the last measurement and transport/input checks, one raw V8 snapshot is
+streamed directly to `host-final.heapsnapshot` in the run evidence folder. Chunks
+are never accumulated in memory. The 256 MiB disk-output cap is diagnostic only:
+exceeding it leaves an explicitly incomplete file and a note. Snapshot timeout,
+file errors and diagnostic CDP detach errors likewise add notes, not crashes.
+Measurement observers stop before the diagnostic so snapshot-induced events do
+not become PERF-030 failures. Constructor analysis is offline; the harness no
+longer produces constructor-growth comparisons from per-boundary snapshots.
+
+Validation: the two targeted non-DOM files passed (54 tests); the soak test passed
+again after fixture corrections (36 tests). Changed-file ESLint and design lint
+passed, as did `pnpm exec tsc -b` and `pnpm exec tsc -b tsconfig.build.json`.
+Verification details are retained in
+`uat/evidence/X-08-soak/round10-repairs/CHECKS.md`. No git writes, DOM tests, perf/UAT runs, installs,
+network access, dependency changes or edits to historical run evidence.
+
+Close-out: harness repairs ready for independent review after local checks;
+PERF-030 runtime acceptance remains pending. The original soak30d failure is not
+reassessed or rewritten.
+
+Requests: integrator rerun the 30-minute eight-phone all-games soak on a quiet
+machine; inspect the post-warm-up picker series and final snapshot notes. Analyse
+the raw snapshot offline if heap growth still fails.

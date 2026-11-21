@@ -32,10 +32,15 @@ export function memoryGrowth(series: readonly HeapSample[]): number | null {
   return start && end ? end.bytes / start.bytes - 1 : null;
 }
 
+/** Only the picker AFTER a completed warm-up cycle may initialise the baseline. */
+export function cycleHeapBoundary(completedCycles: number): HeapSample['boundary'] {
+  return completedCycles === 1 ? 'baseline' : completedCycles > 1 ? 'cycle-end' : undefined;
+}
+
 /** D-390: timer samples measure gaps, only complete-cycle picker boundaries measure growth. */
 export function cycleMemoryGrowth(series: readonly HeapSample[]): number | null {
   const baseline = series.find(s => s.boundary === 'baseline');
-  const end = series.findLast(s => s.boundary === 'cycle-end');
+  const end = series.findLast(s => s.boundary === 'cycle-end' && s.elapsedMs > (baseline?.elapsedMs ?? Infinity));
   return baseline && end ? memoryGrowth([baseline, end]) : null;
 }
 
@@ -167,8 +172,8 @@ export function assessSoak(result: SoakResult): Assessment {
     result.inputs.every(samples => samples.length > 0) && result.views.every(samples => samples.length > 0) &&
     ['tabao-rush', 'peek-poker', 'rabakz'].every(game => result.completedGames.includes(game));
   const cadence = result.heap.every((sample, i) => i === 0 || sample.elapsedMs - (result.heap[i - 1]?.elapsedMs ?? 0) <= 61000);
-  if (growth === null || result.warmupComplete === false || !valid(result.elapsedMs) || (!result.allGames && result.elapsedMs < 1800000) || !coverage || !cadence || result.heap[0]?.elapsedMs !== 0 || (result.heap.at(-1)?.elapsedMs ?? 0) < result.elapsedMs) {
-    return { id: 'PERF-030', status: 'insufficient samples', reason: 'Requires a complete all-games warm-up cycle plus one measured complete cycle at the picker (D-390); normal runs require 30 measured minutes; eight observed phones and timer heap samples with no gap over 61 seconds' };
+  if (growth === null || result.warmupComplete === false || !valid(result.elapsedMs) || result.elapsedMs < 1800000 || (result.cycleBoundaries && result.heap.filter(s => s.boundary === 'cycle-end').length < 2) || !coverage || !cadence || result.heap[0]?.elapsedMs !== 0 || (result.heap.at(-1)?.elapsedMs ?? 0) < result.elapsedMs) {
+    return { id: 'PERF-030', status: 'insufficient samples', reason: 'Requires a complete all-games warm-up cycle plus two measured complete cycles at the picker (D-390); PERF-030 requires 30 measured minutes; eight observed phones and timer heap samples with no gap over 61 seconds' };
   }
   return { id: 'PERF-030', status: 'pass', reason: `No crash; heap growth ${String(growth * 100)}% <10%; every observed press/release acknowledged within ${String(STUCK_INPUT_MS)} ms; all eight phone views converged within 1 second` };
 }
@@ -210,7 +215,7 @@ export function inputObservationTimeout(playing: boolean): 'sample' | 'skip' {
 
 /** D-390: all-games mode ignores the duration until its measured cycle ends. */
 export function continueSoak(allGames: boolean, measuredCycles: number, expired: boolean, gameIndex: number): boolean {
-  return allGames ? measuredCycles < 1 || !expired || gameIndex % 3 !== 0 : !(expired && gameIndex % 3 === 0);
+  return allGames ? measuredCycles < 2 || !expired || gameIndex % 3 !== 0 : !(expired && gameIndex % 3 === 0);
 }
 
 /** PERF-030: self-contained so the identical predicate can guard trusted pointerdown. */
