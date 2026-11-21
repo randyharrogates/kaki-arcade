@@ -3,7 +3,7 @@ import { DISH_POINTS } from '../src/rules/orders';
 import { GOLD_BOX, POP_BOXES, VersusModel, orderX, teamTheme, versusProjectY, hudPlacement, hatchPosition, VERSUS_CARD_WIDTH, VERSUS_CLOCK_WIDTH } from './versus-model';
 import { TROLLEY_CADENCE, TROLLEY_WARNING } from '../src/rules/trolley';
 /* eslint-disable @typescript-eslint/prefer-for-of -- Indexed hot loops avoid iterator allocation. */
-import { fittedText, goldDishTitle, versusCardTitle, nameText, displayName, rejectionText, labelOrigin } from './text';
+import { fittedText, goldDishTitle, versusCardTitle, versusIconRow, VERSUS_URGENCY_Y, nameText, displayName, rejectionText, labelOrigin } from './text';
 import { botMarkerBox, cueLayout, stationCuePosition, hasCue, levelBox, rejectionBox, markerPosition, markerBand, filledCells, placeCue, cuePulse } from './station-cue';
 import { Container, Sprite, Texture } from 'pixi.js';
 import { THEMES } from '../../../packages/ui/src/themes';
@@ -59,7 +59,7 @@ export function createPanels(stage:Container,assets:Assets,stationCount:number,l
   let currentView:View|undefined;
   function projectY(y:number,height:number,z=0){return (currentView?.versus ?? versusPrepared)?versusProjectY(y,height,z):coopProjectY(y,height,z);}
   const cardWidth=versusPrepared?VERSUS_CARD_WIDTH:CARD;
-  const cardHeight=versusPrepared?HEIGHT+space[89]:HEIGHT;
+  const cardHeight=HEIGHT;
   const cueOrigin={x:0,y:0};
   const vm=new ViewModel();
   const versus=new VersusModel();
@@ -178,10 +178,11 @@ export function createPanels(stage:Container,assets:Assets,stationCount:number,l
       if(card.patience!==patience||card.urgency!==urgency){
         paper(card.ctx,cardWidth,cardHeight);const recipe=RECIPE_LABELS.get(order.dish);
         let iconY=81;
-        if(view.versus){card.ctx.fillStyle=theme.panel.ink;iconY=versusCardTitle(card.ctx,recipe?.name ?? order.dish).titleBottom+space[5];}else text(card.ctx,recipe?.name ?? order.dish,8,34,34,cardWidth-16,true);
+        const iconCount=recipe?.icons.length ?? 0,row=versusIconRow(iconCount),iconScale=view.versus?row.size/34:1;
+        if(view.versus){card.ctx.fillStyle=theme.panel.ink;iconY=versusCardTitle(card.ctx,recipe?.name ?? order.dish,iconCount).titleBottom+space[5];}else text(card.ctx,recipe?.name ?? order.dish,8,34,34,cardWidth-16,true);
 
-        for(let si=0;si<card.steps.length;si++){const sprite=card.steps[si],id=recipe?.icons[si],packed=id?assets.frames.get(id):undefined;if(!sprite)continue;sprite.visible=!!packed;if(packed){sprite.texture=packed.texture;sprite.scale.set(assets.divisor);sprite.position.set((view.versus?8+si%3*47:(cardWidth-((recipe?.icons.length ?? 0)*34+((recipe?.icons.length ?? 1)-1)*13))/2+si*47)+packed.frame.trim[0],(view.versus?iconY+Math.floor(si/3)*47:81)+packed.frame.trim[1]);}}
-        if(urgency===2){const c=card.ctx,x=cardWidth-34-8,y=view.versus?cardHeight-55:34;c.strokeStyle=theme.panel.ink;c.lineWidth=5;c.beginPath();c.moveTo(x+17,y);c.lineTo(x+34,y+34);c.lineTo(x,y+34);c.closePath();c.stroke();c.beginPath();c.moveTo(x+17,y+8);c.lineTo(x+17,y+21);c.stroke();c.fillStyle=theme.panel.ink;c.fillRect(x+15,y+26,5,5);}
+        for(let si=0;si<card.steps.length;si++){const sprite=card.steps[si],id=recipe?.icons[si],packed=id?assets.frames.get(id):undefined;if(!sprite)continue;sprite.visible=!!packed;if(packed){sprite.texture=packed.texture;sprite.scale.set(assets.divisor*iconScale);sprite.position.set((view.versus?row.x+si*(row.size+row.gap):(cardWidth-((recipe?.icons.length ?? 0)*34+((recipe?.icons.length ?? 1)-1)*13))/2+si*47)+packed.frame.trim[0]*iconScale,(view.versus?iconY:81)+packed.frame.trim[1]*iconScale);}}
+        if(urgency===2){const c=card.ctx,x=cardWidth-34-8,y=view.versus?VERSUS_URGENCY_Y:34;c.strokeStyle=theme.panel.ink;c.lineWidth=5;c.beginPath();c.moveTo(x+17,y);c.lineTo(x+34,y+34);c.lineTo(x,y+34);c.closePath();c.stroke();c.beginPath();c.moveTo(x+17,y+8);c.lineTo(x+17,y+21);c.stroke();c.fillStyle=theme.panel.ink;c.fillRect(x+15,y+26,5,5);}
         card.ctx.fillStyle=THEMES.console.panel.edge.colour;card.ctx.fillRect(8,cardHeight-21,cardWidth-16,13);
         card.ctx.fillStyle=urgency===2?SHAPE_BUTTONS.cross.colour:urgency===1?SHAPE_BUTTONS.square.colour:SHAPE_BUTTONS.triangle.colour;
         card.ctx.fillRect(8,cardHeight-21,(cardWidth-16)*patience/89,13);

@@ -61,16 +61,30 @@ function cardLines(ctx:CanvasRenderingContext2D,value:string,width:number):strin
   }
   if(line)lines.push(line);return lines;
 }
-/** Try body size on one line, then two, before the label-size fallback. */
-export function versusCardTitle(ctx:CanvasRenderingContext2D,value:string){
+export const VERSUS_CARD_HEIGHT=144;
+export const VERSUS_URGENCY_Y=VERSUS_CARD_HEIGHT-space[21]-space[5]-space[34];
+/** A-11 supplies 34 px glyphs and 17 px half-detail glyphs. D-220 keeps one row. */
+export function versusIconRow(count:number){
+  const width=VERSUS_CARD_WIDTH-2*CARD_INSET;
+  const size=Math.min(space[34],(width-Math.max(0,count-1)*space[13])/Math.max(1,count));
+  if(count>4||size<space[34]/2)throw new Error('Versus step row exceeds atlas size floor');
+  return {size,gap:space[13],x:(VERSUS_CARD_WIDTH-count*size-Math.max(0,count-1)*space[13])/2};
+}
+/** Fit title ink and one icon row above the separate urgency and patience bands. */
+export function versusCardTitle(ctx:CanvasRenderingContext2D,value:string,iconCount=4){
   const width=VERSUS_CARD_WIDTH-2*CARD_INSET;
   for(const [size,maxLines] of [[tvType.body,1],[tvType.body,2],[tvType.label,2]] as const){
     ctx.font=`${String(size)}px ${fontStack.display}`;
     const titleLines=cardLines(ctx,value,width);
     if(titleLines.length>maxLines||titleLines.some(line=>ctx.measureText(line).width>width))continue;
-    let titleBottom=tvType.body;
+    let titleBottom=size;
     titleLines.forEach((line,i)=>{
-      const baseline=tvType.body+i*size,descent=ctx.measureText(line).actualBoundingBoxDescent;
+      const descent=ctx.measureText(line).actualBoundingBoxDescent;
+      titleBottom=Math.max(titleBottom,size+i*size+(Number.isFinite(descent)?descent:space[8]));
+    });
+    if(Math.ceil(titleBottom)+space[5]+versusIconRow(iconCount).size>VERSUS_URGENCY_Y-space[5])continue;
+    titleLines.forEach((line,i)=>{
+      const baseline=size+i*size,descent=ctx.measureText(line).actualBoundingBoxDescent;
       titleBottom=Math.max(titleBottom,baseline+(Number.isFinite(descent)?descent:space[8]));
       ctx.fillText(line,CARD_INSET,baseline);
     });

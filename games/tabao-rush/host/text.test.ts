@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import { tvType } from '../../../packages/ui/src/type';
-import { fittedText, versusCardTitle,  nameText, processing, rejectionText } from './text';
+import { fittedText, versusCardTitle, versusIconRow, VERSUS_CARD_HEIGHT, VERSUS_URGENCY_Y,  nameText, processing, rejectionText } from './text';
 it('wraps names at 34 and never paints a word beyond its region (TR-001, TR-030)',()=>{
   const drawn:{value:string;font:string}[]=[];
   const stub={font:'',measureText(value:string){return {width:value.length*17};},fillText(value:string){drawn.push({value,font:stub.font});}};
@@ -111,8 +111,18 @@ it.each(['Chicken rice','Char kway teow','Kaya toast set'])('fits %s at the larg
   const layout=versusCardTitle(stub as unknown as CanvasRenderingContext2D,name);
   expect(drawn.map(line=>line.value).join(' ')).toBe(name);
   expect(drawn.every(line=>line.width<=128)).toBe(true);
-  expect(layout.size).toBe(name==='Char kway teow'?tvType.label:tvType.body);
+  expect(layout.size).toBe(tvType.label);
   expect(layout.titleBottom).toBeGreaterThanOrEqual(Math.max(...drawn.map(line=>line.y+8)));
-  // Four 34 px icons in two rows, with 13 px gutters, clear the patience band.
-  expect(layout.titleBottom+5+34*2+13).toBeLessThanOrEqual(233-21-5);
+  const row=versusIconRow(4);
+  expect(VERSUS_CARD_HEIGHT).toBe(144);
+  expect(row.size).toBeGreaterThanOrEqual(17);
+  expect(layout.titleBottom+5+row.size).toBeLessThanOrEqual(VERSUS_URGENCY_Y-5);
+  const icons=Array.from({length:4},(_,i)=>({x:row.x+i*(row.size+row.gap),y:layout.titleBottom+5}));
+  expect(new Set(icons.map(icon=>icon.y)).size).toBe(1);
+  for(const icon of icons)expect(icon.x+row.size).toBeLessThanOrEqual(144-8);
+  expect(VERSUS_URGENCY_Y+34+5/2).toBeLessThan(VERSUS_CARD_HEIGHT-21);
+});
+
+it('keeps the body title token when one line and the icon row fit (TR-001)',()=>{
+  const {ctx}=canvasText();expect(versusCardTitle(ctx,'Tea').size).toBe(tvType.body);
 });

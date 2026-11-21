@@ -192,3 +192,36 @@ edges, including the restored south position. Visual confirmation remains outsta
 
 ## Integrator note (round 5 merge prep)
 No level has a cue-bearing station in the right column (versus arenas put only dish racks there; co-op puts racks and the extinguisher, none with a cue), so the right-column cue shot and its `right-cue` fixture state were removed; the mirrored placement rule stays covered by station-cue.test.ts.
+
+## Round 6 — restore the versus card band
+
+Requirements: TR-001, TR-030, TR-058; D-220.
+
+Restored versus order cards to main's 144 px height, with their top at y=881 and
+bottom at y=1025. This supersedes round 4's 233 px card decision. Kitchen geometry
+and co-op cue placement are unchanged.
+
+Titles try 34 px on one line, then two, then 21 px on up to two lines, accepting
+only layouts whose measured ink plus the icon row fits above the urgency band.
+The first baseline follows the selected font size. Chicken rice, Char kway teow
+and Kaya toast set use 21 px with the measured font fixture. Short titles keep 34 px.
+D-220 icons retain recipe order/container last and occupy exactly one centred row:
+34 px where space permits, scaling to 22.25 px for four icons with 13 px gaps.
+This stays above A-11's smallest supplied glyph size (17 px half detail). Trim offsets
+and full/half sprite scales follow the same scale factor. The urgency triangle has
+its own band at y=84, with its 5 px stroke clear of icons and the patience bar at y=123.
+
+Updated text.test.ts for the three named titles, card height, one-row icon positions,
+atlas size floor and urgency/patience clearance; retained all-recipe title checks.
+Updated the existing DOM test's inline scale tokens and clearance expectation with
+balanced function/loop braces; it was not run.
+
+Close-out: targeted text unit tests passed (15 tests); pnpm exec tsc -b passed;
+changed-file ESLint passed after replacing a forbidden non-null assertion; design
+lint passed (729 files). Checks ran one at a time using VITEST_MAX_WORKERS=2 and
+PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false. No git, DOM/browser tests or pnpm uat ran.
+Evidence: uat/evidence/T-21-station-step-art/round-6-checks.md.
+
+Requests: integrator rerun and visually inspect the versus cards at 1920 and 1280,
+including urgent orders, all four icons, bottom station labels and kitchen clearance.
+Visual confirmation remains pending; no new screenshots were produced in this round.
