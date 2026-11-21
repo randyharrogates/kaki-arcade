@@ -58,3 +58,4 @@ Rules for working an issue are in `../PLAN.md` §5 and §6. Status: `todo` · `d
 - T-07: advance walk frames by distance travelled over `strideTiles`, not at a fixed frame rate,
   because stick deflection scales speed (`movement.ts:97`); draw the carried item at the `hands` anchor.
 - SE chop hold: a pose tweak only if Randy rejects it after seeing the strip (D-177).
+| A-15 | Bakes for the three versus arenas through the A-06 pipeline (D-347) | TR-052, TR-057, TR-051 | T-14a | 3 | todo |
