@@ -39,7 +39,7 @@ Wave 1 issues are pure rules with unit tests; nothing is drawn.
 | T-12 | Bots that do useful work, keep out of doorways and yield to people | TR-053 | T-17 | 3 | merged 2026-11-21 (UAT in the D-318 batch; D-333, OQ-062) |
 | T-12b | Bots cook every allowed dish on every co-op level: on levels 2–8 they serve 0–2 dishes a round against 12–14 on level 1 (T-11 review 7: plated dishes never served, drink orders pile up); a test that eight bots serve every dish on each level | TR-053, TR-006 | T-11 | 3 | todo |
 | T-13 | Level select with saved stars | TR-054 | T-11 | 3 | todo |
-| T-15 | Sound effects and a music loop per venue, with volume controls | TR-063 | T-17 | 3 | todo |
+| T-15 | Sound effects and a music loop per venue, with volume controls | TR-063 | T-17 | 3 | merged 2026-11-21 (listening UAT in the D-318 batch) |
 | T-16 | Tuning with playtests: thresholds, order rate, bot difficulty | TR-005, TR-006 | T-11, T-12 | 3 | todo |
 
 ## Story T3 — Two teams race in mirrored kitchens

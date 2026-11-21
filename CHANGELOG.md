@@ -2,6 +2,9 @@
 
 Newest first. One entry per closed slice, naming the requirement IDs.
 
+## 2026-11-21 — T-15 merged (D-346, D-344)
+- TR-063: Wok Kaki plays kitchen-percussion sound for every action (pick up, chop on a beat, cook, burn, fire, serve, orders, trolley, rush, countdown, stars), never stacking when eight cooks are busy; music alternates Arcade bright and Gamelan pop per round; the existing music and effects volumes apply.
+
 ## 2026-11-21 — T-08b merged (D-340, D-341, D-344)
 - TR-020, CTRL-007: on Wok Kaki, a phone shake at a cooking wok counts as one Circle tap (Circle always works instead); on iPhone the motion enable step and status row appear, and the face buttons keep their floor.
 
