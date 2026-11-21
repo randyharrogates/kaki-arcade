@@ -23,7 +23,7 @@ it('DATA-002 migrates detail-only v1, tolerates blocked storage and protects fut
   expect(blocked.read().detailMode).toBe('auto');
   expect(blocked.save(blocked.read()).saved).toBe(false);
 });
-it('PLAT-006/DATA-002 accepts only the connected current leader, with no settings in outbound messages', async () => {
+it('PLAT-006/DATA-002 accepts only the connected current leader, with only display settings in outbound messages', async () => {
   const clock = new Clock(); let callbacks: DialCallbacks | undefined;
   let serial = 0;
   const command = vi.fn(); const sent: unknown[] = [];
@@ -42,7 +42,7 @@ it('PLAT-006/DATA-002 accepts only the connected current leader, with no setting
   send('leader'); expect(command).toHaveBeenLastCalledWith('open');
   sent.length = 0;
   host.settingsView({ kind: 'console-settings', screen: 'settings', selected: 2, detail: 'Lower', music: 55, effects: 70 });
-  expect(sent).toEqual([{ v: 1, t: 'view', rev: 0, view: { kind: 'console-settings', screen: 'settings', selected: 2, detail: 'Lower', music: 55, effects: 70 } }]);
+  expect(sent).toEqual(['leader', 'other'].map(() => ({ v: 1, t: 'view', rev: 0, view: { kind: 'console-settings', screen: 'settings', selected: 2, detail: 'Lower', music: 55, effects: 70 } })));
   sent.length = 0;
   send('leader', 'unrecognised'); expect(command).toHaveBeenCalledTimes(1);
   callbacks?.control('leader', { v: 1, t: 'leave' });
@@ -50,7 +50,14 @@ it('PLAT-006/DATA-002 accepts only the connected current leader, with no setting
   send('other', 'raise'); expect(command).toHaveBeenLastCalledWith('raise');
   host.leaderInput('other', 'open');
   send('other'); expect(command).toHaveBeenCalledTimes(2);
-  for (const message of sent) expect(JSON.stringify(message)).not.toMatch(/detailMode|measurement|userAgentHash|refreshRate|"music"|"effects"/);
+  for (const message of sent) {
+    if ((message as { view?: { kind?: string } }).view?.kind === 'console-settings') {
+      expect(message).toEqual({ v: 1, t: 'view', rev: 0, view: { kind: 'console-settings', screen: 'settings', selected: 2, detail: 'Lower', music: 55, effects: 70 } });
+      expect(JSON.stringify(message)).not.toMatch(/detailMode|measurement|userAgentHash|refreshRate/);
+      continue;
+    }
+    expect(JSON.stringify(message)).not.toMatch(/detailMode|measurement|userAgentHash|refreshRate|"music"|"effects"/);
+  }
   host.roomInput({ type: 'phase', phase: 'playing', allowRunningJoin: false });
   callbacks?.state('expired');
   host.sessionEvent({ type: 'results', results: { mode: 'players', players: [] } });

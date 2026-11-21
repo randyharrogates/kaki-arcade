@@ -1,0 +1,95 @@
+commit b5a63aef419c263a53b7f4fab2daecbc5d6cd74c
+Author: Randy <randyharrogates@gmail.com>
+Date:   Sat Nov 21 12:42:04 2026 +0800
+
+    feat(tabao-rush): versus rules with three mirrored arenas, shared pantry, trade across, gold order, sabo and normalised team score (TR-052, TR-058, TR-057, PLAT-025; D-347)
+
+diff --git a/games/tabao-rush/src/rules/cook-picker.ts b/games/tabao-rush/src/rules/cook-picker.ts
+index 59c91730..55f992ab 100644
+--- a/games/tabao-rush/src/rules/cook-picker.ts
++++ b/games/tabao-rush/src/rules/cook-picker.ts
+@@ -36,7 +36,7 @@ export function pickStep(state: TabaoState, inputs: StepInputs): TabaoState {
+     seen.add(key);
+     const current = picks.find(p => p.player === action.player);
+     if (!current || inputs.disconnected.includes(current.player)) continue;
+-    if (action.control === 'header-action' && action.player === inputs.leader && typeof action.value === 'string') {
++    if (!state.versus && action.control === 'header-action' && action.player === inputs.leader && typeof action.value === 'string') {
+       const size = Number(action.value), count = state.players.filter(p => !p.bot).length;
+       if (Number.isInteger(size) && size >= count && size <= 8 && size !== state.players.length) {
+         state = fillTeam({ ...state, picks }, size); picks = state.picks ?? [];
+@@ -69,7 +69,7 @@ export function pickLayout(state: TabaoState, id: string): ControllerLayout {
+     }) },
+     { kind: 'text', id: 'pick-prompt', text: 'Tap a cook', tone: 'title' },
+     { kind: 'text', id: 'pick-note', text: `Faded ones are taken. Your apron stays your ${state.players.some(p => p.team !== undefined) ? 'team' : 'seat'} colour.`, tone: 'note' },
+-    { kind: 'options', id: 'header-action', audience: 'leader', options: [{ id: String(state.players.length < 8 ? state.players.length + 1 : state.players.filter(p => !p.bot).length), label: `Team: ${String(state.players.length)} → ${String(state.players.length < 8 ? state.players.length + 1 : state.players.filter(p => !p.bot).length)}` }] },
++    ...(!state.versus ? [{ kind: 'options' as const, id: 'header-action', audience: 'leader' as const, options: [{ id: String(state.players.length < 8 ? state.players.length + 1 : state.players.filter(p => !p.bot).length), label: `Team: ${String(state.players.length)} → ${String(state.players.length < 8 ? state.players.length + 1 : state.players.filter(p => !p.bot).length)}` }] }] : []),
+     { kind: 'options', id: 'ready', options: [{ id: 'ready', label: own?.ready ? 'Ready ✓' : 'Ready', state: own?.ready ? 'selected' : 'plain' }] },
+   ] };
+ }
+diff --git a/games/tabao-rush/src/rules/game.ts b/games/tabao-rush/src/rules/game.ts
+index 5b099b41..18ba546a 100644
+--- a/games/tabao-rush/src/rules/game.ts
++++ b/games/tabao-rush/src/rules/game.ts
+@@ -1,3 +1,4 @@
++import { advanceVersus, versusResults } from './versus';
+ import { advanceTrolley, initialTrolley, trolleyCollision } from './trolley';
+ import { botInputs } from './bots';
+ import { TUTORIAL_STEPS, tutorialStep } from './tutorial';
+@@ -42,7 +43,7 @@ const WATCH_LAYOUT: ControllerLayout = {
+ };
+ 
+ function spawn(state: TabaoState, player: PlayerInfo): Cook {
+-  const at = state.level.spawns.find((point) => state.cooks.every((cook) =>
++  const at = state.level.spawns.find((point) => (!state.versus || point.kitchen === state.level.kitchenIds?.[player.team ?? 0]) && state.cooks.every((cook) =>
+     Math.hypot(cook.x - point.x, cook.y - point.y) >= SOFT_SEPARATION));
+   if (at === undefined) throw new Error('Movement fixture needs a free spawn');
+   return {
+@@ -58,10 +59,13 @@ function spawn(state: TabaoState, player: PlayerInfo): Cook {
+ }
+ 
+ function initialiseRound(seed: number, players: readonly PlayerInfo[], options: RoundOptions, context: SetupContext): TabaoState {
+-  const rng = createRng(seed), level = roundLevel(options);
++  const versus = context.teams;
++  if (versus && (players.some(p => p.team === undefined) || !players.some(p => p.team === 0) || !players.some(p => p.team === 1) || [0, 1].some(team => players.filter(p => p.team === team).length > 4))) throw new Error('Versus needs one to four people on each team');
++  const rng = createRng(seed), level = roundLevel({ ...options, versus });
+   let state: TabaoState = {
+     phase: 'pick', pickRevision: 0,
+-    ...(context.firstInRoom ? { tutorial: { step: 0, done: [] } } : {}),
++    ...(versus ? { versus: true } : {}),
++    ...(!versus && context.firstInRoom ? { tutorial: { step: 0, done: [] } } : {}),
+     inventory: inventory(),
+     nextItemId: 0,
+     rng, level, ...initialTrolley(level, rng),
+@@ -89,7 +93,7 @@ export const tabaoRush: GameModule<TabaoState> = {
+     if (state.tick >= end) return state.orderEvents?.length || state.serviceEvents?.length
+       ? { ...state, orderEvents: [], serviceEvents: [] } : state;
+     if (end !== state.endTick) state = { ...state, endTick: end };
+-    state = advanceTrolley(state);
++    state = advanceVersus(prepareStations(ensureOrders(advanceTrolley(state))));
+     const driven = botInputs(prepareStations(ensureOrders(state)), inputs);
+     state = driven.state; inputs = driven.inputs;
+     const ready = ensureOrders({ ...state, serviceEvents: [], orderEvents: [] });
+@@ -102,6 +106,7 @@ export const tabaoRush: GameModule<TabaoState> = {
+     return next.tick < next.endTick ? arriveOrders(next) : next;
+   },
+   join(state, player) {
++    if (state.versus && (player.team === undefined || state.players.filter(p => p.team === player.team).length >= 4)) return state;
+     const hadBots = state.players.some(p => p.bot);
+     // Free a simulation seat in every phase before admitting a phone.
+     if (!state.players.some(p => p.id === player.id)) {
+@@ -137,6 +142,7 @@ export const tabaoRush: GameModule<TabaoState> = {
+     const inTransit = new Set(prepared.returns?.map((r) => r.item.id));
+     return {
+       phase: state.phase ?? 'play',
++      ...(state.versus ? { versus: true, pantry: state.pantry ?? null, gold: state.gold ?? null, sabo: state.sabo ?? [], standings: versusResults(prepared).teams } : {}),
+       ...(state.roundLevelId === undefined ? {} : { roundLevelId: state.roundLevelId }),
+       ...(state.phase === 'tutorial' ? { tutorial: state.tutorial } : {}),
+       picks: state.picks ?? [],
+@@ -182,6 +188,7 @@ export const tabaoRush: GameModule<TabaoState> = {
+   isOver: (state) => state.phase !== 'tutorial' && state.tick >= endTick(state),
+   results: (state) => {
+     const kitchens = state.phase === 'tutorial' ? [] : ensureOrders(state).kitchens ?? [];
++    if (state.versus) return versusResults({ ...state, kitchens });
+     const score = kitchens.reduce((sum, k) => sum + k.score, 0);
+     return {
+       mode: 'coop', score,

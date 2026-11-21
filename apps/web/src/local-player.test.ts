@@ -155,7 +155,7 @@ it('TR-054 local leader arrows, Enter and Esc drive the selector face controls',
   const state = game.init(54, players, {}, { data: {}, saved: null, teams: false });
   const selection = game.controllerLayout(state, players[0]?.id ?? '');
   const { hostKeyboard } = await import('./host-keyboard');
-  const keyboard = hostKeyboard({ state: () => ({ phase: 'playing', teams: false, localSeat: true, selection: true }), controls: () => [], active: () => null, join() { /* Fixture. */ }, leave() { /* Fixture. */ }, command() { /* Fixture. */ } });
+  const keyboard = hostKeyboard({ state: () => ({ phase: 'playing', teams: false, localSeat: true, localLeader: true, selection: true }), controls: () => [], active: () => null, join() { /* Fixture. */ }, leave() { /* Fixture. */ }, command() { /* Fixture. */ } });
   const key = (code: string, type = 'keydown') => { keyboard.key({ type, code, key: code, preventDefault() { /* Fixture. */ } } as KeyboardEvent); };
   key('ArrowRight'); key('Enter');
   expect(localMapping(selection, keyboard.sample(), null, true)).toMatchObject({ stickX: 127, buttons: BUTTON.faceRight });

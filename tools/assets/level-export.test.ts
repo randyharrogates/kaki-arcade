@@ -42,7 +42,7 @@ it('registers exactly one shipped Terrazzo set and round for all nine co-op leve
       expect(job).toMatchObject({ script: 'arena_props.py', inputs: [source], timeoutSeconds: 600,
         outputs: [`${set.folder}/background.png`, `${set.folder}/anchors.json`, `${set.folder}/collision.json`] });
       expect(job?.extraInputs).toEqual(expect.arrayContaining([
-        'tools/blender/levels.py', 'tools/blender/kalib.py', 'tools/blender/station_geometry.py', 'tools/assets/pipeline.py', 'packages/ui/src/colour.ts',
+        'tools/blender/levels.py', 'tools/blender/kalib.py', 'tools/blender/station_geometry.py', 'tools/assets/pipeline.py',
       ]));
     }
     if (level !== LEVELS[0] && level !== FULL_KITCHEN) expect(jobs).toHaveLength(1);

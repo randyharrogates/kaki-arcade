@@ -1,0 +1,99 @@
+
+ RUN  v4.1.12 /Users/randy/projects/personal/web-apps/kaki-arcade-wt/C-39
+
+ ❯ apps/web/src/layout-fixtures.test.ts (3 tests | 2 failed) 109ms
+   × PP-005 CTRL-003 computes the same selected card-back inset inside and outside a private panel 60ms
+   × PP-005 D-218 centres anonymous selection ticks without changing card geometry 46ms
+ ❯ apps/web/atlas-assets.test.ts (5 tests | 1 failed) 13ms
+   × TR-051/PERF-024 publishes every real manifest station anchor beside the atlases 5ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  apps/web/atlas-assets.test.ts > TR-051/PERF-024 publishes every real manifest station anchor beside the atlases
+Error: ENOENT: no such file or directory, open '/Users/randy/projects/personal/web-apps/kaki-arcade-wt/C-39/assets/dist/manifest.json'
+ ❯ apps/web/atlas-assets.test.ts:36:18
+     34|   const { readFileSync } = await import('node:fs');
+     35|   const root = new URL('../../assets/dist/', import.meta.url);
+     36|   const source = readFileSync(new URL('manifest.json', root), 'utf8');
+       |                  ^
+     37|   const manifest = JSON.parse(source) as { levelBackgrounds: Record<st…
+     38|   const emitted = new Map<string, Uint8Array>();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  apps/web/src/layout-fixtures.test.ts > PP-005 CTRL-003 computes the same selected card-back inset inside and outside a private panel
+Error: browserType.launch: Target page, context or browser has been closed
+Browser logs:
+
+<launching> /Users/randy/Library/Caches/ms-playwright/chromium_headless_shell-1248/chrome-headless-shell-mac-arm64/chrome-headless-shell --disable-field-trial-config --disable-background-networking --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-back-forward-cache --disable-breakpad --disable-client-side-phishing-detection --disable-component-extensions-with-background-pages --disable-component-update --no-default-browser-check --disable-default-apps --disable-dev-shm-usage --disable-edgeupdater --disable-extensions --disable-features=AvoidUnnecessaryBeforeUnloadCheckSync,DestroyProfileOnBrowserClose,DialMediaRouteProvider,GlobalMediaControls,HttpsUpgrades,LensOverlay,MediaRouter,PaintHolding,ThirdPartyStoragePartitioning,BlockOriginHeaderModificationOnRedirect,Translate,AutoDeElevate,OptimizationHints,NetworkTimeServiceQuerying,AimEnabled,msForceBrowserSignIn,msEdgeUpdateLaunchServicesPreferredVersion --enable-features=CDPScreenshotNewSurface --allow-pre-commit-input --disable-hang-monitor --disable-ipc-flooding-protection --disable-popup-blocking --disable-prompt-on-repost --disable-renderer-backgrounding --disable-updater-scheduler --force-color-profile=srgb --metrics-recording-only --no-first-run --password-store=basic --use-mock-keychain --no-service-autorun --export-tagged-pdf --disable-search-engine-choice-screen --unsafely-disable-devtools-self-xss-warnings --edge-skip-compat-layer-relaunch --disable-infobars --disable-search-engine-choice-screen --disable-sync --enable-unsafe-swiftshader --headless --hide-scrollbars --mute-audio --blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4 --no-sandbox --user-data-dir=/var/folders/s8/3bp_3qqd6zl1x5v3d1g8nzgr0000gp/T/playwright_chromiumdev_profile-XXOm66 --remote-debugging-pipe --no-startup-window
+<launched> pid=27776
+[pid=27776][err] [1121/154942.587002:ERROR:base/power_monitor/thermal_state_observer_mac.mm:122] ThermalStateObserverMac unable to register to power notifications. Result: 9
+[pid=27776][err] [1121/154942.588349:ERROR:net/dns/dns_config_service_posix.cc:139] DNS config watch failed to start.
+[pid=27776][err] [1121/154942.588912:FATAL:base/apple/mach_port_rendezvous_mac.cc:159] Check failed: kr == KERN_SUCCESS. bootstrap_check_in org.chromium.Chromium.MachPortRendezvousServer.27776: Permission denied (1100)
+Call log:
+[2m  - <launching> /Users/randy/Library/Caches/ms-playwright/chromium_headless_shell-1248/chrome-headless-shell-mac-arm64/chrome-headless-shell --disable-field-trial-config --disable-background-networking --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-back-forward-cache --disable-breakpad --disable-client-side-phishing-detection --disable-component-extensions-with-background-pages --disable-component-update --no-default-browser-check --disable-default-apps --disable-dev-shm-usage --disable-edgeupdater --disable-extensions --disable-features=AvoidUnnecessaryBeforeUnloadCheckSync,DestroyProfileOnBrowserClose,DialMediaRouteProvider,GlobalMediaControls,HttpsUpgrades,LensOverlay,MediaRouter,PaintHolding,ThirdPartyStoragePartitioning,BlockOriginHeaderModificationOnRedirect,Translate,AutoDeElevate,OptimizationHints,NetworkTimeServiceQuerying,AimEnabled,msForceBrowserSignIn,msEdgeUpdateLaunchServicesPreferredVersion --enable-features=CDPScreenshotNewSurface --allow-pre-commit-input --disable-hang-monitor --disable-ipc-flooding-protection --disable-popup-blocking --disable-prompt-on-repost --disable-renderer-backgrounding --disable-updater-scheduler --force-color-profile=srgb --metrics-recording-only --no-first-run --password-store=basic --use-mock-keychain --no-service-autorun --export-tagged-pdf --disable-search-engine-choice-screen --unsafely-disable-devtools-self-xss-warnings --edge-skip-compat-layer-relaunch --disable-infobars --disable-search-engine-choice-screen --disable-sync --enable-unsafe-swiftshader --headless --hide-scrollbars --mute-audio --blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4 --no-sandbox --user-data-dir=/var/folders/s8/3bp_3qqd6zl1x5v3d1g8nzgr0000gp/T/playwright_chromiumdev_profile-XXOm66 --remote-debugging-pipe --no-startup-window[22m
+[2m  - <launched> pid=27776[22m
+[2m  - [pid=27776][err] [1121/154942.587002:ERROR:base/power_monitor/thermal_state_observer_mac.mm:122] ThermalStateObserverMac unable to register to power notifications. Result: 9[22m
+[2m  - [pid=27776][err] [1121/154942.588349:ERROR:net/dns/dns_config_service_posix.cc:139] DNS config watch failed to start.[22m
+[2m  - [pid=27776][err] [1121/154942.588912:FATAL:base/apple/mach_port_rendezvous_mac.cc:159] Check failed: kr == KERN_SUCCESS. bootstrap_check_in org.chromium.Chromium.MachPortRendezvousServer.27776: Permission denied (1100)[22m
+[2m  - [pid=27776] <gracefully close start>[22m
+[2m  - [pid=27776] <kill>[22m
+[2m  - [pid=27776] <will force kill>[22m
+[2m  - [pid=27776] exception while trying to kill process: Error: kill EPERM[22m
+[2m  - [pid=27776] <process did exit: exitCode=null, signal=SIGTRAP>[22m
+[2m  - [pid=27776] starting temporary directories cleanup[22m
+[2m  - [pid=27776] finished temporary directories cleanup[22m
+[2m  - [pid=27776] <gracefully close end>[22m
+
+ ❯ apps/web/src/layout-fixtures.test.ts:19:34
+     17|
+     18| it('PP-005 CTRL-003 computes the same selected card-back inset inside …
+     19|   const browser = await chromium.launch({ headless:true });
+       |                                  ^
+     20|   try {
+     21|     const page = await browser.newPage();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  apps/web/src/layout-fixtures.test.ts > PP-005 D-218 centres anonymous selection ticks without changing card geometry
+Error: browserType.launch: Target page, context or browser has been closed
+Browser logs:
+
+<launching> /Users/randy/Library/Caches/ms-playwright/chromium_headless_shell-1248/chrome-headless-shell-mac-arm64/chrome-headless-shell --disable-field-trial-config --disable-background-networking --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-back-forward-cache --disable-breakpad --disable-client-side-phishing-detection --disable-component-extensions-with-background-pages --disable-component-update --no-default-browser-check --disable-default-apps --disable-dev-shm-usage --disable-edgeupdater --disable-extensions --disable-features=AvoidUnnecessaryBeforeUnloadCheckSync,DestroyProfileOnBrowserClose,DialMediaRouteProvider,GlobalMediaControls,HttpsUpgrades,LensOverlay,MediaRouter,PaintHolding,ThirdPartyStoragePartitioning,BlockOriginHeaderModificationOnRedirect,Translate,AutoDeElevate,OptimizationHints,NetworkTimeServiceQuerying,AimEnabled,msForceBrowserSignIn,msEdgeUpdateLaunchServicesPreferredVersion --enable-features=CDPScreenshotNewSurface --allow-pre-commit-input --disable-hang-monitor --disable-ipc-flooding-protection --disable-popup-blocking --disable-prompt-on-repost --disable-renderer-backgrounding --disable-updater-scheduler --force-color-profile=srgb --metrics-recording-only --no-first-run --password-store=basic --use-mock-keychain --no-service-autorun --export-tagged-pdf --disable-search-engine-choice-screen --unsafely-disable-devtools-self-xss-warnings --edge-skip-compat-layer-relaunch --disable-infobars --disable-search-engine-choice-screen --disable-sync --enable-unsafe-swiftshader --headless --hide-scrollbars --mute-audio --blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4 --no-sandbox --user-data-dir=/var/folders/s8/3bp_3qqd6zl1x5v3d1g8nzgr0000gp/T/playwright_chromiumdev_profile-vJZ4Dc --remote-debugging-pipe --no-startup-window
+<launched> pid=27778
+[pid=27778][err] [1121/154942.635198:ERROR:base/power_monitor/thermal_state_observer_mac.mm:122] ThermalStateObserverMac unable to register to power notifications. Result: 9
+[pid=27778][err] [1121/154942.636551:ERROR:net/dns/dns_config_service_posix.cc:139] DNS config watch failed to start.
+[pid=27778][err] [1121/154942.637042:WARNING:net/dns/dns_config_service_posix.cc:198] Failed to read DnsConfig.
+[pid=27778][err] [1121/154942.637225:FATAL:base/apple/mach_port_rendezvous_mac.cc:159] Check failed: kr == KERN_SUCCESS. bootstrap_check_in org.chromium.Chromium.MachPortRendezvousServer.27778: Permission denied (1100)
+Call log:
+[2m  - <launching> /Users/randy/Library/Caches/ms-playwright/chromium_headless_shell-1248/chrome-headless-shell-mac-arm64/chrome-headless-shell --disable-field-trial-config --disable-background-networking --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-back-forward-cache --disable-breakpad --disable-client-side-phishing-detection --disable-component-extensions-with-background-pages --disable-component-update --no-default-browser-check --disable-default-apps --disable-dev-shm-usage --disable-edgeupdater --disable-extensions --disable-features=AvoidUnnecessaryBeforeUnloadCheckSync,DestroyProfileOnBrowserClose,DialMediaRouteProvider,GlobalMediaControls,HttpsUpgrades,LensOverlay,MediaRouter,PaintHolding,ThirdPartyStoragePartitioning,BlockOriginHeaderModificationOnRedirect,Translate,AutoDeElevate,OptimizationHints,NetworkTimeServiceQuerying,AimEnabled,msForceBrowserSignIn,msEdgeUpdateLaunchServicesPreferredVersion --enable-features=CDPScreenshotNewSurface --allow-pre-commit-input --disable-hang-monitor --disable-ipc-flooding-protection --disable-popup-blocking --disable-prompt-on-repost --disable-renderer-backgrounding --disable-updater-scheduler --force-color-profile=srgb --metrics-recording-only --no-first-run --password-store=basic --use-mock-keychain --no-service-autorun --export-tagged-pdf --disable-search-engine-choice-screen --unsafely-disable-devtools-self-xss-warnings --edge-skip-compat-layer-relaunch --disable-infobars --disable-search-engine-choice-screen --disable-sync --enable-unsafe-swiftshader --headless --hide-scrollbars --mute-audio --blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4 --no-sandbox --user-data-dir=/var/folders/s8/3bp_3qqd6zl1x5v3d1g8nzgr0000gp/T/playwright_chromiumdev_profile-vJZ4Dc --remote-debugging-pipe --no-startup-window[22m
+[2m  - <launched> pid=27778[22m
+[2m  - [pid=27778][err] [1121/154942.635198:ERROR:base/power_monitor/thermal_state_observer_mac.mm:122] ThermalStateObserverMac unable to register to power notifications. Result: 9[22m
+[2m  - [pid=27778][err] [1121/154942.636551:ERROR:net/dns/dns_config_service_posix.cc:139] DNS config watch failed to start.[22m
+[2m  - [pid=27778][err] [1121/154942.637042:WARNING:net/dns/dns_config_service_posix.cc:198] Failed to read DnsConfig.[22m
+[2m  - [pid=27778][err] [1121/154942.637225:FATAL:base/apple/mach_port_rendezvous_mac.cc:159] Check failed: kr == KERN_SUCCESS. bootstrap_check_in org.chromium.Chromium.MachPortRendezvousServer.27778: Permission denied (1100)[22m
+[2m  - [pid=27778] <gracefully close start>[22m
+[2m  - [pid=27778] <kill>[22m
+[2m  - [pid=27778] <will force kill>[22m
+[2m  - [pid=27778] exception while trying to kill process: Error: kill EPERM[22m
+[2m  - [pid=27778] <process did exit: exitCode=null, signal=SIGTRAP>[22m
+[2m  - [pid=27778] starting temporary directories cleanup[22m
+[2m  - [pid=27778] finished temporary directories cleanup[22m
+[2m  - [pid=27778] <gracefully close end>[22m
+
+ ❯ apps/web/src/layout-fixtures.test.ts:33:34
+     31|
+     32| it('PP-005 D-218 centres anonymous selection ticks without changing ca…
+     33|   const browser = await chromium.launch({ headless:true });
+       |                                  ^
+     34|   try {
+     35|     const page = await browser.newPage();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  2 failed | 142 passed (144)
+      Tests  3 failed | 2096 passed | 1 skipped (2100)
+   Start at  15:48:55
+   Duration  81.42s (transform 2.56s, setup 0ms, import 10.11s, tests 129.85s, environment 10ms)
+
