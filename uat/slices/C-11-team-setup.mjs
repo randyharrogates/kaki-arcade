@@ -1,6 +1,6 @@
 import { resizeViewport } from '../../tools/uat/viewport.js';
 import { stick } from './T-17-one-level.mjs';
-import { tvAction, pickGame, settingRow, moveMarker } from '../../tools/uat/tv-select.js';
+import { tvAction, pickGame, settingRow, moveMarker, teamMatchStarted } from '../../tools/uat/tv-select.js';
 // PLAT-025, D-143, D-349. Run with --phones 4: optional Teams needs at most four players.
 import assert from 'node:assert/strict';
 /** @param {import('../../tools/uat/harness.ts').Harness} h */
@@ -151,7 +151,7 @@ export default async function teamSetup(h) {
     await h.shot('join-during-setup');
   });
   await h.step('Start Rabakz with teams', async () => {
-    await click('Start'); await h.host.locator('.team-screen').waitFor({ state: 'detached' });
+    await click('Start'); await h.until(() => teamMatchStarted(h), { label: 'Team match started', timeoutMs: 15000 });
     await h.host.locator('[data-theme="rabakz"]').first().waitFor();
     for (const phone of phones) {
       for (let index = 0; index < 4; index++) await phone.locator('[data-part="answer"] .ka-layout-target').nth(index).waitFor();

@@ -49,13 +49,15 @@ export default async function finalHint(h) {
       // Install the fake clock before Start, so the game's timers are created on it.
       if (!installed) { await h.host.clock.install(); installed = true; }
       await tvAction(h, leader, 'Start');
-      if (teams) {
+      // RZ-004 / D-349: eight-player Rabakz requires four teams even for
+      // the nominal FFA variant. Confirm the actual TV phase, not the match name.
+      if (teams || game === 'rabakz' && count > 4) {
         await h.host.getByRole('main', { name: 'Team setup', exact: true }).waitFor();
         // D-355: team choices are on the TV.
-    await h.host.locator('.team-screen').waitFor();
+        await h.host.locator('.team-screen').waitFor();
         await tvAction(h, leader, 'Start');
       }
-      await h.host.locator(game === 'peek-poker' ? '.pp-table' : '.rz-question').waitFor();
+      await h.until(() => h.host.locator(game === 'peek-poker' ? '.pp-table' : '.rz-question').isVisible(), { label: `${match}: first game phase`, timeoutMs: 15000 });
       // Unanswered rounds use the games' normal timeout and automatic scoreboard continuation.
       await h.step(`${match}: run ${scoring ? 'scored' : 'unanswered'} rounds to the final screen`, async () => {
         // 100 ms steps, as P-07: one-second jumps left the round-1 reveal stuck at "1".
