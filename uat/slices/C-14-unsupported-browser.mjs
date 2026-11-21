@@ -79,7 +79,7 @@ export default async function unsupported(h) {
 }
 /** Production-only checks: node uat/slices/C-14-unsupported-browser.mjs --production */
 /** @param {import('../../tools/uat/harness.ts').Harness} h */
-async function productionChecks(h) {
+export async function productionChecks(h) {
   for (const failure of ['classic', 'failed-preflight', 'parse']) {
     const context = await h.browser.newContext({ viewport: { width: 390, height: 844 } });
     try {
@@ -134,17 +134,4 @@ async function productionChecks(h) {
     assert.equal(await h.host.locator('#app').isVisible(), true);
     await h.shot(`production-working-${path === '/' ? 'landing' : path.slice(1)}`);
   });
-}
-// Use the existing runner's production extension without changing the harness.
-if (process.argv.includes('--production')) {
-  const { registerHooks } = await import('node:module');
-  const library = new URL('../../tools/uat/', import.meta.url).href;
-  registerHooks({ resolve(specifier, context, nextResolve) {
-    const url = new URL(specifier, context.parentURL ?? import.meta.url);
-    return nextResolve(url.href.startsWith(library) && url.pathname.endsWith('.js') ? url.href.replace(/\.js$/, '.ts') : specifier, context);
-  } });
-  const loaded = /** @type {unknown} */ (await import(new URL('../../tools/uat/runner.ts', import.meta.url).href));
-  const { run } = /** @type {typeof import('../../tools/uat/runner.js')} */ (loaded);
-  await run(['C-14-unsupported-browser'], { production: true, script: new URL(import.meta.url).pathname,
-    command: 'node uat/slices/C-14-unsupported-browser.mjs --production', execute: productionChecks });
 }

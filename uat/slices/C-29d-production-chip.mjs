@@ -1,13 +1,10 @@
-import { readyPhones } from '../../tools/uat/cook-picker.js';
 import '../../tools/uat/register.mjs';
+const { readyPhones } = await import('../../tools/uat/cook-picker.js');
 const { resizeViewport } = await import('../../tools/uat/viewport.js');
 const { tvAction, canContinue } = await import('../../tools/uat/tv-select.js');
 const { chooseLevel } = await import('./T-17-one-level.mjs');
 // PLAT-034, PLAT-035; D-315. Production pixels through real paired inputs only.
 import assert from 'node:assert/strict';
-import { registerHooks } from 'node:module';
-import { resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
 /** @param {import('../../tools/uat/harness.ts').Harness} h */
 export default async function productionChip(h) {
   assert.equal(h.maxPhones, 3, 'Use --phones 3');
@@ -109,16 +106,4 @@ export default async function productionChip(h) {
       }
     }
   } finally { await h.host.clock.resume(); }
-}
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const library = new URL('../../tools/uat/', import.meta.url).href;
-  registerHooks({ resolve(specifier, context, nextResolve) {
-    const url = new URL(specifier, context.parentURL ?? import.meta.url);
-    return nextResolve(url.href.startsWith(library) && url.pathname.endsWith('.js') ? url.href.replace(/\.js$/, '.ts') : specifier, context);
-  } });
-  const loaded = /** @type {unknown} */ (await import(new URL('../../tools/uat/runner.ts', import.meta.url).href));
-  const { run } = /** @type {typeof import('../../tools/uat/runner.js')} */ (loaded);
-  await run(['C-29d-production-chip', '--phones', '3', ...process.argv.slice(2)], {
-    production: true, command: ['node uat/slices/C-29d-production-chip.mjs', ...process.argv.slice(2)].join(' '), script: fileURLToPath(import.meta.url), execute: productionChip,
-  });
 }

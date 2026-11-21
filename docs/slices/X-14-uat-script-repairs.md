@@ -771,3 +771,66 @@ DOM/browser tests or pnpm uat run. The integrator should rerun P-03 with 1, 2 an
 checks. If the controller still fails, inspect controller-wire.json.gz against
 the phone.ts room/layout gate and report the app fault rather than broadening
 the wait or bypassing start.
+
+## Round 17 — public roster and evidence completion (2026-11-22)
+
+Requirements: PP-020/021, PLAT-033, NFR-TEST; existing production assertions
+in C-14 (REL-006), C-29d (PLAT-034/035) and P-08 (PP-030/031, PERF-020).
+
+- **P-07-full-match → obsolete public roster contract →** the exact envelope
+  now allows only `kind`, `leaderName`, `players`. `leaderName` must be a string
+  equal to seat 1's name in the observed TV game public view. D-355/D-375 send
+  this public roster to every phone, so the leader-only recipient assertion is
+  removed. Each player object still has an exact key check, updated to the
+  current public `connected`, `name`, `seat` contract, with a boolean connection
+  check. Private layouts, game views, hands, picks, answers and deny patterns
+  retain their checks. The rerun-4 log confirms the envelope failure.
+- **Cross-slice audit →** searched all `uat/slices` for `room-players`,
+  `Object.keys` and `leaderName`. P-07 is the only exact envelope check needing
+  this update. R-08-full-match is the only other `room-players` privacy branch;
+  it already allows public roster envelopes and strictly checks player keys
+  `connected`, `name`, `seat`. No other exact phone-view key check was found
+  needing a D-352/D-355/D-375 key addition. Only P-07's privacy check changed.
+- **Direct production invocations → shared launcher →** every manifest direct
+  entry was migrated: **C-14-unsupported-browser, C-29d-production-chip,
+  P-08-production-atlas**. Their commands now use
+  `node tools/uat/run.mjs <slice> --production`, retaining manifest phone,
+  frame, time and size flags. The launcher registers source resolution before
+  importing scenarios and calls the runner's existing production build/preview
+  extension. C-14 exports its production checks; distributed slice bootstraps
+  were removed. C-14 previously discarded forwarded limits. C-29d also had a
+  static `cook-picker.js` import before hook registration, exposed by the
+  import-only unit test and corrected to a dynamic import after registration.
+  Historical empty-exit/hang behaviour was not reproduced with browsers.
+- **False completion → shared evidence guard →** after saving the completion
+  report, the runner requires a non-empty REPORT.md, at least one recorded step,
+  and at least one non-empty PNG screenshot named by run.json. Rerun independently
+  applies the same check after a zero-exit child and requires report/screenshot
+  timestamps from the current invocation, rejecting stale evidence. Failure
+  exits non-zero and prints `no evidence captured`. Failure captures cannot
+  turn that rejected run into a pass.
+- **Unit coverage →** missing report, zero steps, zero screenshots, missing
+  image, stale report, valid evidence, runner rejection and a zero-exit rerun
+  child with no evidence. Dry runs confirm all three production invocations use
+  the shared launcher. Import-only checks launch no runner/browser.
+
+### Validation
+
+Checks ran individually with `VITEST_MAX_WORKERS=2` and
+`PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false`:
+
+- Targeted unit tests: evidence.test.ts, runner.test.ts, rerun.test.ts — 27 passed.
+- `pnpm exec tsc -b` — passed (including fixes to the spawn test's type).
+- ESLint on all changed JS/TS files, `--max-warnings 0` — passed after adding
+  explicit unknown boundaries to dynamic imports and parsed JSON.
+- `pnpm run lint:design` — passed, 734 files scanned.
+
+### Close-out and Requests
+
+No git commands, DOM/browser tests or UAT runs were executed; no runtime evidence
+is claimed. No app fault was established by this scripts-only investigation.
+Integrator: rerun P-07 and all three production slices using the manifest commands;
+inspect REPORT.md and screenshots. P-08 uses one phone, C-29d three with frames,
+C-14 the manifest/default eight; production limits remain 20 minutes / 32 MB.
+P-07 remains eight phones / 20 minutes / 24 MB. Visual review and runtime
+confirmation remain with the integrator.

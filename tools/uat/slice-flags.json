@@ -1,6 +1,5 @@
 {
   "C-14-unsupported-browser": {
-    "entry": "uat/slices/C-14-unsupported-browser.mjs",
     "flags": [
       "--production",
       "--timeout-min",
@@ -8,11 +7,11 @@
       "--max-mb",
       "32"
     ],
-    "reason": "Optional production-only checks (direct entry builds/previews production)"
+    "reason": "Production build and preview through the shared runner"
   },
   "C-29d-production-chip": {
-    "entry": "uat/slices/C-29d-production-chip.mjs",
     "flags": [
+      "--production",
       "--phones",
       "3",
       "--frames",
@@ -21,11 +20,11 @@
       "--max-mb",
       "32"
     ],
-    "reason": "Production build required; direct entry builds/previews production; batch-uat-notes frames"
+    "reason": "Production build and preview through the shared runner"
   },
   "P-08-production-atlas": {
-    "entry": "uat/slices/P-08-production-atlas.mjs",
     "flags": [
+      "--production",
       "--phones",
       "1",
       "--timeout-min",
@@ -33,7 +32,7 @@
       "--max-mb",
       "32"
     ],
-    "reason": "Production HTML required; direct entry builds/previews production"
+    "reason": "Production build and preview through the shared runner"
   },
   "K-12-fullscreen": {
     "flags": [

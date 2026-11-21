@@ -1,10 +1,11 @@
 import { execFileSync } from 'node:child_process';
-import { expect, it } from 'vitest';
+import { rerun } from './rerun.mjs';
+import { expect, it, vi } from 'vitest';
 
 it('NFR-TEST plans production entry points and explicit Chromium phones without launching UAT', () => {
   const lines = execFileSync(process.execPath, ['tools/uat/rerun.mjs', '--dry-run', 'C-29d-production-chip', 'P-08-production-atlas', 'K-12-fullscreen'], { encoding: 'utf8' }).trim().split('\n').map(line => JSON.parse(line) as string[]);
-  expect(lines[0]?.slice(1)).toEqual(['uat/slices/C-29d-production-chip.mjs', '--phones', '3', '--frames', '--timeout-min', '20', '--max-mb', '32']);
-  expect(lines[1]?.slice(1)).toEqual(['uat/slices/P-08-production-atlas.mjs', '--phones', '1', '--timeout-min', '20', '--max-mb', '32']);
+  expect(lines[0]?.slice(1)).toEqual(['tools/uat/run.mjs', 'C-29d-production-chip', '--production', '--phones', '3', '--frames', '--timeout-min', '20', '--max-mb', '32']);
+  expect(lines[1]?.slice(1)).toEqual(['tools/uat/run.mjs', 'P-08-production-atlas', '--production', '--phones', '1', '--timeout-min', '20', '--max-mb', '32']);
   expect(lines[2]).toContain('--phone-browser'); expect(lines[2]).toContain('chromium');
 });
 
@@ -26,4 +27,15 @@ it('NFR-TEST restores evidence and time allowances, including generic slices', (
     expect(args[args.indexOf('--timeout-min')+1]).toBe(minutes);
     if (slice?.startsWith('X-13')) expect(args).toContain('--frames');
   }
+});
+
+it('NFR-TEST refuses a zero-exit child that captures no evidence', async () => {
+  const stdout = vi.spyOn(process.stdout, 'write').mockImplementation(() => true);
+  const stderr = vi.spyOn(process.stderr, 'write').mockImplementation(() => true);
+  const spawn = vi.fn<NonNullable<Parameters<typeof rerun>[1]>>().mockReturnValue({ status: 0 });
+  try {
+    expect(await rerun(['Z-99-no-evidence'], spawn)).toBe(1);
+    expect(spawn).toHaveBeenCalledOnce();
+    expect(stderr.mock.calls.flat().join('')).toContain('no evidence captured');
+  } finally { stdout.mockRestore(); stderr.mockRestore(); }
 });

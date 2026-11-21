@@ -296,14 +296,17 @@ export default async function fullMatch(h) {
             assert.deepEqual(Object.keys(m).sort(),['v','t','rev','view'].sort());
             // A cleared private view (view: null) carries nothing and is allowed.
             if(m.view===null) continue;
-            // The leader's remove-a-player list (C-23) carries only public seat numbers and names.
-            const shell=/** @type {{kind?: unknown, players?: Record<string, unknown>[]}} */ (/** @type {unknown} */ (m.view));
+            // D-355/D-375: the shell roster carries public leader/name/seat/connection data.
+            const shell=/** @type {{kind?: unknown, leaderName?: unknown, players?: Record<string, unknown>[]}} */ (/** @type {unknown} */ (m.view));
             if(shell.kind==='room-players') {
-              assert.deepEqual(Object.keys(shell).sort(),['kind','players']);
-              assert.equal(row.seat,1,'Only the leader receives room-players');
+              assert.deepEqual(Object.keys(shell).sort(),['kind','leaderName','players']);
+              // D-355/D-375: public leader identity and roster go to every phone.
+              assert.equal(typeof shell.leaderName,'string');
+              assert.equal(shell.leaderName,required(current, 'TV public view').players.find(p=>p.seat===1)?.name);
               assert.ok(Array.isArray(shell.players));
               for(const p of shell.players) {
-                assert.deepEqual(Object.keys(p).sort(),['name','seat']);
+                assert.deepEqual(Object.keys(p).sort(),['connected','name','seat']);
+                assert.equal(typeof p.connected,'boolean');
                 assert.ok(typeof p.seat==='number' && Number.isInteger(p.seat) && p.seat>=1 && p.seat<=8);
                 assert.equal(typeof p.name,'string');
               }
