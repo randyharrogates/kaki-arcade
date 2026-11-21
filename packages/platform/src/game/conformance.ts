@@ -1,3 +1,4 @@
+import { defaultTeamCount, teamsRequired } from '../teams';
 import { placeController, motionStatusHeight } from './private-placement';
 // The conformance kit (PLAT-030 to PLAT-033, PLAT-025): what every game must pass before it
 // is put in front of the console. A game's own test file calls it:
@@ -287,11 +288,11 @@ function makePlayer(seat: number, team: TeamId | undefined): PlayerInfo {
   };
   return Object.freeze(team === undefined ? base : { ...base, team });
 }
-/** `count` players in seats 1 upwards; with teams, odd seats in team 0 and even seats in team 1. */
-export function makePlayers(count: number, teams: boolean): PlayerInfo[] {
+/** `count` players in seats 1 upwards; with teams, seats cycle through the automatic team count. */
+export function makePlayers(count: number, teams: boolean, maxTeams: 2 | 3 | 4 = 2): PlayerInfo[] {
   const players: PlayerInfo[] = [];
   for (let seat = 1; seat <= count; seat += 1)
-    players.push(makePlayer(seat, teams ? (((seat - 1) % 2) as TeamId) : undefined));
+    players.push(makePlayer(seat, teams ? (((seat - 1) % defaultTeamCount(count, { maxTeams })) as TeamId) : undefined));
   return players;
 }
 function padMask(pad: PadState | undefined): number {
@@ -405,7 +406,7 @@ export function fuzzScript(options: FuzzOptions = {}): Script {
   };
 }
 /** What `results` must look like for these players. Returns problems, one line each. */
-export function checkResults(results: unknown, players: readonly PlayerInfo[]): string[] {
+export function checkResults(results: unknown, players: readonly PlayerInfo[], teamCount = Math.max(2, ...players.map(p => (p.team ?? 0) + 1))): string[] {
   const notJson = jsonProblem(results, 'results');
   if (notJson !== null) return [notJson];
   const problems: string[] = [];
@@ -519,14 +520,18 @@ export function checkResults(results: unknown, players: readonly PlayerInfo[]): 
   ranked('players', value.players, (index) => `player ${value.players[index]?.id ?? '?'}`);
   if (teams) {
     const rows = value.teams;
+    for (const row of rows ?? []) {
+      if (row.extras && typeof row.extras === 'object' && !Array.isArray(row.extras) && 'detail' in row.extras &&
+        (typeof row.extras.detail !== 'string' || charCount(row.extras.detail) > 89)) problems.push('team extras.detail must be a string of at most 89 characters');
+    }
     if (
-      rows?.length !== 2 ||
-      !rows.some((row) => row.team === 0) ||
-      !rows.some((row) => row.team === 1)
+      rows?.length !== teamCount ||
+      Array.from({ length: teamCount }, (_, team) => team).some(team => !rows.some(row => row.team === team)) ||
+      new Set(rows.map(row => row.team)).size !== rows.length
     ) {
       problems.push(
-        'the match is played in teams, so results.teams must list team 0 ' +
-          'and team 1, once each',
+        teamCount === 2 ? 'the match is played in teams, so results.teams must list team 0 and team 1, once each' :
+          `results.teams must list every team in use (${Array.from({ length: teamCount }, (_, team) => String(team)).join(', ')}), once each`,
       );
     } else ranked('teams', rows, (index) => `team ${String(rows[index]?.team)}`);
   } else if (value.teams !== undefined)
@@ -602,6 +607,7 @@ interface RepeatTap<State> {
   readonly first: PlayerAction;
 }
 class Kit<State> {
+  private teamCount = 2;
   readonly ledger = new Ledger();
   private readonly frozen: boolean;
   /** True once any state of any scenario declared a secret. */
@@ -635,6 +641,10 @@ class Kit<State> {
       bad(`players ${String(min)} to ${String(max)} must lie within 1 to 8`);
     if (!['none', 'optional', 'required'].includes(meta.teams))
       bad(`teams is ${JSON.stringify(meta.teams)}; it must be none, optional or required`);
+    if (meta.maxTeams !== undefined && ![2, 3, 4].includes(meta.maxTeams)) bad('maxTeams must be 2, 3 or 4');
+    if (meta.teams === 'none' && ((meta.maxTeams ?? 2) > 2 || meta.teamsFromPlayers !== undefined)) bad('team limits require team play');
+    if (meta.maxTeamSize !== undefined && (!Number.isInteger(meta.maxTeamSize) || meta.maxTeamSize < 1)) bad('maxTeamSize must be a positive integer');
+    if (meta.teamsFromPlayers !== undefined && (!Number.isInteger(meta.teamsFromPlayers) || meta.teamsFromPlayers < 2 || meta.teamsFromPlayers > max)) bad('teamsFromPlayers must be a supported count of at least two');
     if (meta.teams !== 'none' && max < 2) bad('a game with teams needs room for two players');
     if (meta.solo !== (min === 1))
       bad(
@@ -656,6 +666,7 @@ class Kit<State> {
   }
   private teamVariants(): boolean[] {
     const teams = this.module.meta.teams;
+    if (teamsRequired(this.module.meta.players.min, this.module.meta)) return [true];
     return teams === 'none' ? [false] : teams === 'required' ? [true] : [false, true];
   }
   /** What a game knows before a match: the data `preload(null)` names, what was saved, teams. */
@@ -853,7 +864,7 @@ class Kit<State> {
     const over: unknown = guard('isOver', () => module.isOver(state));
     if (results !== undefined) {
       ledger.ran('results');
-      for (const problem of checkResults(results, players)) ledger.fail('results', where, problem);
+      for (const problem of checkResults(results, players, this.teamCount)) ledger.fail('results', where, problem);
     }
     if (typeof over !== 'boolean' && over !== undefined)
       ledger.fail('results', where, 'isOver must return true or false');
@@ -1072,6 +1083,7 @@ class Kit<State> {
     context: InitContext;
   } | null {
     const { ledger, module } = this;
+    this.teamCount = Math.max(2, ...players.map(p => (p.team ?? 0) + 1));
     const baseContext = this.setupContext(where, data, saved, teamsInUse(players));
     const context = baseContext === null ? null : deepFreeze({ ...baseContext, firstInRoom });
     if (context === null) return null;
@@ -1135,6 +1147,7 @@ class Kit<State> {
     const { min, max } = module.meta.players;
     for (const teams of this.teamVariants()) {
       for (let count = teams ? Math.max(min, 2) : min; count <= max; count += 1) {
+        if (!teams && teamsRequired(count, module.meta)) continue;
         const where =
           'init with ' +
           String(count) +
@@ -1142,7 +1155,7 @@ class Kit<State> {
           (count === 1 ? '' : 's') +
           (teams ? ' in teams' : '');
         ledger.ran('init');
-        const players = makePlayers(count, teams);
+        const players = makePlayers(count, teams, module.meta.maxTeams);
         const started = this.start(where, 7 + count, players, {}, this.options.data, undefined);
         if (started === null) {
           ledger.fail(
@@ -1249,7 +1262,7 @@ class Kit<State> {
             module.controllerLayout(branch, player.id);
             module.privateView(branch, player.id);
           }
-          for (const problem of checkResults(module.results(branch), left))
+          for (const problem of checkResults(module.results(branch), left, this.teamCount))
             ledger.fail('min-players', where, `${what}, ${problem}`);
         } catch (error) {
           ledger.fail(
@@ -1265,18 +1278,18 @@ class Kit<State> {
         }
       }
       // The console resumes only once the match has its fewest players again, one in each team.
-      const back = Math.max(module.meta.players.min, teams ? 2 : 1);
+      const back = Math.max(module.meta.players.min, teams ? this.teamCount : 1);
       const returned: PlayerInfo[] = [];
       for (let seat = 1; seat <= back; seat += 1) {
         const player = Object.freeze({
-          ...makePlayer(seat, teams ? (((seat - 1) % 2) as TeamId) : undefined),
+          ...makePlayer(seat, teams ? (((seat - 1) % this.teamCount) as TeamId) : undefined),
           id: roster.find((player) => player.seat === seat)?.id ?? `back${String(seat)}`,
         });
         returned.push(player);
         branch = this.freeze(module.join(branch, player));
       }
       branch = driveStep(module, branch, this.emptyTick(returned[0]?.id ?? null), STEP_MS);
-      for (const problem of checkResults(module.results(branch), returned))
+      for (const problem of checkResults(module.results(branch), returned, this.teamCount))
         ledger.fail(
           'min-players',
           where,
@@ -1299,7 +1312,7 @@ class Kit<State> {
   play(scenario: Scenario<object>, index: number, moving: boolean): Played | null {
     const { ledger, module, frozen } = this;
     const steps = Math.max(scenario.steps ?? MIN_STEPS, MIN_STEPS);
-    const teams = scenario.teams ?? module.meta.teams === 'required';
+    const teams = scenario.teams ?? (module.meta.teams === 'required' || teamsRequired(scenario.players, module.meta));
     const label = `scenario "${scenario.name}"${moving ? ' with players joining and leaving' : ''}`;
     const seed = scenario.seed ?? 1000 + index;
     const { min, max } = module.meta.players;
@@ -1324,7 +1337,7 @@ class Kit<State> {
       );
       return null;
     }
-    const firstPlayers = makePlayers(scenario.players, teams);
+    const firstPlayers = makePlayers(scenario.players, teams, module.meta.maxTeams);
     const started = this.start(
       label,
       seed,
@@ -1396,7 +1409,7 @@ class Kit<State> {
       }
     >();
     // Moving: the room fills and churns, then empties to the fewest players and plays on.
-    const floor = Math.max(min, teams ? 2 : 1);
+    const floor = Math.max(min, teams ? this.teamCount : 1);
     const churnAt = new Set<number>([1, steps - 3]);
     for (let part = 0; part < 20; part += 1) {
       churnAt.add(
@@ -1598,10 +1611,7 @@ class Kit<State> {
         if (t === 0) {
           // Reach the minimum before playing, so even a very short match exercises it.
           const keep = teams
-            ? [
-                ...roster.filter((p) => p.team === 0).slice(0, 1),
-                ...roster.filter((p) => p.team === 1).slice(0, 1),
-              ]
+            ? [...new Set(roster.map(p => p.team))].flatMap(team => roster.filter(p => p.team === team).slice(0, 1))
             : roster.slice(0, floor);
           for (const player of roster) {
             if (keep.length >= floor) break;
@@ -1644,7 +1654,7 @@ class Kit<State> {
         while (roster.some((player) => player.seat === seat)) seat += 1;
         const size = (team: TeamId): number =>
           roster.filter((player) => player.team === team).length;
-        const player = makePlayer(seat, teams ? (module.joinTeam?.(state) ?? (size(0) <= size(1) ? 0 : 1)) : undefined);
+        const player = makePlayer(seat, teams ? (module.joinTeam?.(state) ?? (Array.from({ length: this.teamCount }, (_, team) => team as TeamId).sort((a, b) => size(a) - size(b))[0] ?? 0)) : undefined);
         // A returning seat number gets a fresh id, as a new phone would.
         const fresh = Object.freeze({ ...player, id: `${player.id}-s${String(t)}` });
         roster.push(fresh);
@@ -1658,7 +1668,7 @@ class Kit<State> {
         leader = roster[0]?.id ?? null;
       if (
         roster.length < floor ||
-        (teams && (!roster.some((p) => p.team === 0) || !roster.some((p) => p.team === 1)))
+        (teams && Array.from({ length: this.teamCount }, (_, team) => team).some(team => !roster.some(p => p.team === team)))
       ) {
         ledger.fail(
           'min-players',
@@ -1768,7 +1778,7 @@ class Kit<State> {
           ledger.ran('join-leave');
           const afterResults = module.results(current);
           const after = scoresOf(afterResults);
-          for (const problem of checkResults(afterResults, roster)) {
+          for (const problem of checkResults(afterResults, roster, this.teamCount)) {
             ledger.fail('join-leave', where, problem);
           }
           if (beforeResults.mode === 'coop' && beforeResults.score !== afterResults.score) {

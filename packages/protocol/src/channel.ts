@@ -182,7 +182,7 @@ export function canAskToJoin(phase: RoomPhase): boolean {
 
 /** This phone's team in a team game (PLAT-025). */
 export interface TeamInfo {
-  /** 0 or 1. The team's colour theme is looked up from this in `packages/ui`. */
+  /** 0 to 3 (PLAT-025, D-349). The team's colour theme is looked up from this in `packages/ui`. */
   readonly id: number;
   readonly name: string;
 }
@@ -329,7 +329,7 @@ const HOST_SHAPES: MessageShapes<HostMessage> = {
     phase: oneOf(ROOM_PHASES),
     players: int(0, MAX_PLAYERS),
     leader: bool,
-    team: nullable(record<TeamInfo>({ id: int(0, 1), name: acceptedName })),
+    team: nullable(record<TeamInfo>({ id: int(0, 3), name: acceptedName })),
   },
   layout: { rev: counter, layout: json(MAX_LAYOUT_BYTES) },
   view: { rev: counter, view: json(MAX_VIEW_BYTES) },

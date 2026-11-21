@@ -72,7 +72,7 @@ it('TR-054 thumbnails are packed in the manifest for all eight levels at both de
     expect(preview?.full).toMatchObject({ width: 416, height: 234, gpuBytes: 416*234*4 });
     expect(preview?.half).toMatchObject({ width: 208, height: 117 });
     for (const detail of ['full','half'] as const) expect(existsSync(new URL(`../../../assets/dist/${preview?.[detail].file ?? ''}`, import.meta.url))).toBe(true);
-    expect(manifest.rounds['level-select']?.atlases).toContain(preview?.id);
+    expect(manifest.rounds['tabao-rush-level-select']?.atlases).toContain(preview?.id);
   }
 });
 

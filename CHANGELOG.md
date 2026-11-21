@@ -2,6 +2,12 @@
 
 Newest first. One entry per closed slice, naming the requirement IDs.
 
+## 2026-11-21 — C-35 merged (D-349, D-350, D-353, D-360)
+- PLAT-025: Rabakz plays in up to four teams (Red, Blue, Gold, Green). The team count is automatic (two teams for 2–4 players, then pairs), the TV shows four quadrants and says how many teams and players, and results fit with two-letter team marks. Choosing a team still happens on phones until C-37b moves it to the TV.
+
+## 2026-11-21 — T-14a merged (D-347, D-358)
+- TR-052, TR-058: Wok Kaki versus rules: two teams in mirrored kitchens across three arenas, a shared pantry and gold, team scores and places, and dirty plates thrown on an arc into the other team's sink (never after the round's last second). The versus screen (T-14b) is still to come; co-op is unchanged.
+
 ## 2026-11-21 — T-13 merged (D-343, D-354)
 - TR-054, DATA-002: Wok Kaki has a level select: eight cards with thumbnails and each level's best stars saved on the TV; the leader chooses on their phone (stick, Circle, Cross), which fits a sideways iPhone with 110 px buttons; other phones show who is choosing.
 

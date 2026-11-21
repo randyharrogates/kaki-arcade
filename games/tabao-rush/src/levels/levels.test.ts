@@ -141,7 +141,7 @@ it('TR-050 invalid legacy kitchen remains inspectable without returns', () => {
 it('TR-050 validates all later twist reference shapes without implementing behaviour', () => {
   for (const twist of [
     { kind: 'split-kitchen', kitchens: ['coop'] },
-    ...['rain-slick', 'shared-pantry', 'trade-across', 'gold-order', 'sabo'].map(kind => ({ kind, tiles: [31, 32] })),
+    ...['rain-slick'].map(kind => ({ kind, tiles: [31, 32] })),
   ]) {
     expect(validateLevel({ ...FULL_KITCHEN, twists: [twist] }).join()).toContain('has no implemented behaviour');
     const invalid = { ...twist, kitchens: ['absent'], tiles: [-1], path: [-1] };
@@ -177,4 +177,8 @@ it('TR-051 loader refuses zero, too many or duplicate cooks', () => {
     expect(result.state).toBeUndefined();
     expect(result.problems.join()).toContain('1 to 8 cooks');
   }
+});
+
+it.each(['shared-pantry', 'trade-across', 'gold-order', 'sabo'])('TR-058 %s rejects invalid references', kind => {
+  expect(validateLevel({ ...FULL_KITCHEN, twists: [{ kind, ingredient: 'chicken', tiles: [-1] }] }).join()).toContain('needs valid station, kitchen or tile references');
 });

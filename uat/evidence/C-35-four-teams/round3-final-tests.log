@@ -1,0 +1,60 @@
+
+ RUN  v4.1.12 /Users/randy/projects/personal/web-apps/kaki-arcade-wt/C-35
+
+ ❯ packages/platform/src/game/conformance.test.ts (24 tests | 1 failed) 10910ms
+   × PLAT-025 no-team init is skipped at the forced threshold and automatic counts cover two to four 1056ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  packages/platform/src/game/conformance.test.ts > PLAT-025 no-team init is skipped at the forced threshold and automatic counts cover two to four
+AssertionError: Conformance kit: fixture-dots (returns-new) FAILS
+    step ms: mean 0.0004, p95 0.0008, worst 0.0077; allocation counts unavailable (report only)
+  scenario "solo": 1 player, 2000 steps, over at step 1200, final hash 3b3031d94dd7eccc
+    step ms: mean 0.0014, p95 0.0026, worst 0.0489; allocation counts unavailable (report only)
+  scenario "threshold teams": 8 players in teams, 2000 steps, over at step 1200, final hash 523182be01d297ad
+  membership replay "solo": 2000 steps, over at step 1200
+  membership replay "threshold teams": 2000 steps, over at step 1200
+  pass  meta            Picker details are complete and consistent (applied 1 times)
+  pass  settings        The settings schema is sound and its defaults validate (applied 2 times)
+  pass  purity          The source has no clock, timer or unseeded randomness (applied 1 times)
+  pass  init            A match starts for every player count, with and without teams (applied 11 times)
+  pass  runs            init, step, hooks and views never throw (applied 167343 times)
+  pass  determinism     The same seed, players, settings and inputs give the same state at every step (applied 4 times)
+  pass  seed            A different seed gives a different run (applied 2 times)
+  pass  replay          A saved recording replays to the same hashes (sim-core recorder) (applied 4 times)
+  pass  reload          State survives encodeState and decodeState mid-run and the run goes on identically (applied 8 times)
+  pass  clone           step(cloneState(s)) equals step(s) (applied 8000 times)
+  pass  previous-state  A finished step is not changed by the next one (real, reused input buffer) (applied 16000 times)
+  pass  sharing         Non-trivial returns-new steps share objects with their input (applied 3341 times)
+  pass  private-revision Private view revisions change whenever their content changes (applied 27986 times)
+  pass  state-contract  step treats its state and inputs as its stepMode promises (applied 8000 times)
+  pass  views-json      Views are plain JSON within the byte caps (applied 67109 times)
+  pass  views-pure      Views are pure: equal when called twice, and the state is untouched (applied 75484 times)
+  pass  layout          Layouts fit a phone at the decided sizes; a revision changes exactly when the taps on offer do (applied 29367 times)
+   N/A  repeat-taps     A tap the next layout would refuse does nothing if it arrives in the same step (not applicable: nothing to examine)
+  pass  late-taps       A tap that arrives one step late is not dropped while the taps on offer are unchanged (applied 11281 times)
+  pass  secrets         No secret reaches the TV or another phone, plainly or in disguise (applied 8376 times)
+  pass  join-leave      Joining, dropping and leaving mid-match never throws and never changes a score (applied 89 times)
+  FAIL  min-players     A whole match is played at the fewest and the most players; leaving never throws, even to nobody (applied 104 times)
+        - scenario "threshold teams" with players joining and leaving: the kit could not bring the match down to 2 players; 4 were left
+  pass  pause           A pause changes nothing (applied 12 times)
+  pass  results         Results and saved data are complete and well ordered (applied 8376 times)
+  pass  assets          Nothing loads during play (applied 287 times): expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ packages/platform/src/game/conformance.test.ts:279:43
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 56 passed (57)
+   Start at  14:07:18
+   Duration  11.26s (transform 470ms, setup 0ms, import 603ms, tests 10.97s, environment 0ms)
+

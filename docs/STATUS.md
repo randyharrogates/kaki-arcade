@@ -29,6 +29,11 @@ bullet per feature; the detail is in `docs/slices/`, `CHANGELOG.md` and `DECISIO
   seats (C-09, A-09, R-04; D-174).
 - Team setup: Teams on, players tap Red or Blue, the leader can move anyone in a "Move players"
   grid; teams carry over to Play again (C-11, C-11b; D-143, D-149, D-152, D-153).
+- Up to four teams (C-35, merged 2026-11-21, UAT pending): Red, Blue, Gold and Green. The count is
+  automatic (two teams for 2–4 players, then pairs: 5–6 → 3, 7–8 → 4, capped by the game's maximum;
+  Rabakz 4, Wok Kaki and Ali Bomb 2). The TV shows four quadrants and "n teams · m players", and
+  results fit with two-letter team marks (D-349, D-350, D-353, D-360). Choosing a side moves to the
+  TV in C-37b.
 - Start loads the chosen game behind "Starting…", runs it and sends each phone its controller;
   nothing loads after Start; pause and quit go back to the picker with the same players (C-16, P-06).
 - Pause from the keyboard or any phone; the leader resumes or quits from the phone; the pause panel
@@ -170,8 +175,9 @@ bullet per feature; the detail is in `docs/slices/`, `CHANGELOG.md` and `DECISIO
 - Wok Kaki level select (T-13, merged 2026-11-21, batch UAT pending): after co-op is chosen the TV shows the eight levels as a 4 × 2 grid with thumbnails and each level's best stars saved on this TV; the leader picks on their phone with the stick, Circle and Cross, other phones say who is choosing; Play again highlights the level just played.
 - Wok Kaki: bots fill short-handed rooms to the leader's chosen team size (T-12, merged 2026-11-21, UAT pending). Level 1 is the real round (T-17, merged, UAT pending) and the TV draws its baked Blender background (T-20, merged 2026-11-20; the bake's flat margin and plated racks are re-baked in A-06b, D-331), with T-07's placeholder cues instead of the
   A-05 sprite and step words instead of the A-11 icons; the eight co-op levels with twists, a moving trolley and fires from level 5 (T-11) and a
-  trimmed Blender bake for every level (A-06b) are merged, UAT pending (2026-11-21); the versus
-  arenas (T-14), level select (T-13) and sound (T-15) are not built yet.
+  trimmed Blender bake for every level (A-06b) are merged, UAT pending (2026-11-21); level select (T-13)
+  and sound (T-15) are merged; the versus rules (T-14a) are merged (2026-11-21), the versus screen
+  (T-14b), bots in versus (T-14c) and the arena bakes (A-15) are not merged yet.
 - No real game has a benchmark scene, so Auto means Full (until T-17); no settings screen for Full
   or Lower (C-13 part 2).
 - No save when the page closes mid-match (Rabakz solo, R-06); relay credentials (C-02).
