@@ -328,8 +328,7 @@
         "tools/blender/levels.py",
         "tools/blender/kalib.py",
         "tools/blender/station_geometry.py",
-        "tools/assets/pipeline.py",
-        "packages/ui/src/colour.ts"
+        "tools/assets/pipeline.py"
       ],
       "outputs": [
         "tabao-rush/levels/arena-1/terrazzo/background.png",
@@ -354,8 +353,7 @@
         "tools/blender/levels.py",
         "tools/blender/kalib.py",
         "tools/blender/station_geometry.py",
-        "tools/assets/pipeline.py",
-        "packages/ui/src/colour.ts"
+        "tools/assets/pipeline.py"
       ],
       "outputs": [
         "tabao-rush/levels/arena-2/terrazzo/background.png",
@@ -380,8 +378,7 @@
         "tools/blender/levels.py",
         "tools/blender/kalib.py",
         "tools/blender/station_geometry.py",
-        "tools/assets/pipeline.py",
-        "packages/ui/src/colour.ts"
+        "tools/assets/pipeline.py"
       ],
       "outputs": [
         "tabao-rush/levels/arena-3/terrazzo/background.png",

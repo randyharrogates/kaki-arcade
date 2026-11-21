@@ -170,3 +170,19 @@ for (const arena of ARENAS) it.each(['full', 'half'] as const)(`TR-052 preloads 
   expect(assets.frames.has(original.set)).toBe(false);
   assets.destroy();
 });
+
+for (const arena of ARENAS) it.each(['full', 'half'] as const)(`PERF-023 PERF-024 ${arena.id} excludes tutorial requests and decoding at %s detail`, async detail => {
+  stubFetch(() => Promise.resolve({ ok: true, json: () => Promise.resolve(manifest) }));
+  const fetchAsset = globalThis.fetch;
+  const fetched: string[] = [], decoded: string[] = [];
+  vi.stubGlobal('fetch', (url: URL) => { fetched.push(url.pathname); return fetchAsset(url); });
+  vi.stubGlobal('Image', class { src=''; decode(){ decoded.push(this.src); return Promise.resolve(); } });
+  const assets = await preload(detail, arena.id);
+  const tutorial = manifest.levelBackgrounds?.['zi-char-test-kitchen'];
+  const atlas = manifest.atlases.find(atlas => atlas.set === tutorial?.set);
+  if (!tutorial || !atlas) throw new Error('Missing tutorial bake fixture');
+  expect(fetched.some(url => url.endsWith(tutorial.stationAnchors))).toBe(false);
+  expect(decoded.some(url => url.endsWith(atlas[detail].file))).toBe(false);
+  expect(assets.frames.has(tutorial.set)).toBe(false);
+  assets.destroy();
+});

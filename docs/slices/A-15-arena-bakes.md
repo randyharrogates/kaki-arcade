@@ -145,20 +145,6 @@ A synthetic arena-module mutation changed only the three arena job hashes
 and only the three new arena jobs stale (expected exit 1 for absent outputs). Typecheck, changed-file ESLint, design lint and source
 export check passed. No browser/DOM tests or full workspace suite ran.
 
-## Close-out
-
-Render-free implementation prepared within the authorised lane. No git command,
-Blender, render, pnpm assets, production pack, dependency install or network call.
-No assets/dist or shared tracker edits. End-to-end TV acceptance remains blocked
-pending T-14b wiring and integrator rendering/review.
-
-## Requests
-
-Integrator: merge T-14b first and apply the TV handoff above, then render only the
-three new arena jobs, pack and inspect the outputs before acceptance. Existing
-jobs are fresh and need no refresh. Record actual transfer/decoded totals.
-
-
 ## Round-3 TV integration (TR-052, TR-057, TR-058; D-347)
 
 T-14b is present. Its screen already resolves roundLevel with versus=true,
@@ -179,13 +165,14 @@ and projected anchors (within 2 px), no subsequent preload on update, and reject
 before renderer allocation for invalid anchors. Existing assets tests retain all
 six arena preload cases. The PERF-001 reachable hot-path scanner passes.
 
-New, deliberately **unrun** DOM test:
+DOM test authored in round 3 and subsequently run by the integrator:
 `games/tabao-rush/host/arena-bakes.dom.test.ts`,
 “TR-052/TR-057/TR-058 shows each packed arena beneath the versus HUD at both details”.
 It serves production modules with Vite, mounts real Pixi and packed assets, checks
 the selected bake request and readiness, and saves six 1920×1080 review screenshots
-to `/tmp/A-15-arena-{1,2,3}-{full,half}.png`. It is a visual review aid, not a claim
-of browser acceptance or pixel comparison. No browser or DOM test was run.
+only when `KAKI_EVIDENCE_DIR` names a folder. Round 4 loads the UI tokens and
+sets the round to play before creating the screen. Assertions remain active without
+captures. Codex has not run the DOM test; the integrator ran the earlier fixture.
 
 ### Packed per-round budgets
 
@@ -201,8 +188,9 @@ are measured separately by screen.ts's deduplicated uploadedTextureBytes.
 | arena-3 | 4,314,063 | 2,800,009 | 65,867,984 | 18,729,524 |
 
 Every packed round passes PERF-023 (≤8,000,000) and PERF-024 (≤256,000,000).
-The referenced `uat/evidence/A-15-arena-bakes/renders/README.md` and its directory
-are absent in this checkout; no rendered PNG visual review is claimed here.
+The integrator confirms that the renders README exists and was looked at during
+review 1. It is not present in this worktree; Codex claims no independent visual
+review. Earlier pick-phase captures do not establish play-phase acceptance.
 
 ### Round-3 checks
 
@@ -233,17 +221,6 @@ assertions, only the affected screen suite was rerun:
 Initial checks caught an unavailable root Vite type import, an inline HTML
 spacing-lint false positive, and test typing/lint issues; corrected locally.
 
-## Round-3 Close-out
-
-TV integration and non-browser coverage complete in the host lane. Assets and
-co-op drawing remain unchanged. No git command or commit was made, as requested.
-
-## Round-3 Requests
-
-Integrator: run the named DOM test in the batch UAT layer, inspect its six images
-for arena/HUD alignment and clearance, and supply or locate the missing rendered
-review evidence before visual acceptance. Update shared trackers after review.
-
 Final `pnpm exec tsc -b tsconfig.build.json`: exit 0, stdout/stderr empty.
 Final changed-file ESLint command (real result: exit 0, stdout/stderr empty):
 
@@ -257,3 +234,41 @@ Design lint real output (exit 0):
 $ node tools/lint_design.mjs
 design lint passed: 694 file(s) scanned
 ```
+
+
+## Round-4 Close-out (TR-052, TR-058; D-292, D-360)
+
+Review-1 fixes replace the standing gold board with a flat gold counter plaque,
+move pantry shelves towards the counter front to clear the plaque above, use a
+steel sabo accent, and clean arena backgrounds through the existing pipeline
+function after rendering. A Blender-free screen-box test projects all twist
+props with the bake camera plus the versus camera offset and checks no plaque
+covers more than half a prop. All three arenas enter the D-292 floor-band check
+at crop (400, 400, 700, 500). Arena freshness has no exemption and arena jobs no
+longer hash colour.ts. Versus preloading excludes the tutorial bake and anchors.
+
+The integrator ran the prior DOM fixture and reviewed the renders README. Updated
+play screenshots remain pending the integrator's run with
+`KAKI_EVIDENCE_DIR=uat/evidence/A-15-arena-bakes/play/`; the integrator will inspect
+them and write `play/REPORT.md`. Visual acceptance remains pending the new renders
+and that play evidence. Codex ran no git, Blender, render, production packing or
+DOM test and made no commit. Targeted check logs are in `round-4/` under the
+slice evidence folder.
+
+Debt: arena_props.build copies material treatments and counter-surround code from
+levels.build. Share a helper when the co-op bakes are next deliberately refreshed;
+a co-op visual change currently does not automatically reach arena geometry.
+
+## Requests
+
+Integrator: render the three changed arena jobs, pack, run the updated DOM test
+into `uat/evidence/A-15-arena-bakes/play/`, inspect all six captures and write its
+REPORT.md. Recheck freshness after rendering. Arena-3 hatch columns remain T-14a
+rules work; no level JSON was changed. Shared trackers remain integrator-owned.
+
+Round-4 checks: 42 host tests, the screen-box test, three existing arena geometry
+tests and five level-pipeline tests passed. Typecheck, changed-file ESLint and
+design lint passed. Cook-body has eight passes and one expected failure:
+`test_retired_jobs_and_stamp_changes` finds arena 1's content stamp differs.
+A read-only check confirms all three arena jobs await re-rendering. Logs and
+exact commands are in `uat/evidence/A-15-arena-bakes/round-4/README.md`.

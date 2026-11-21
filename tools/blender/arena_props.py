@@ -41,18 +41,16 @@ def twist_geometry(kind):
     Shelves and hatches are empty: runtime ingredients/plates remain dynamic.
     """
     if kind == 'shared-pantry':
-        return ([box((x, .30, .90), (.07, .07, .42), 'wood') for x in (-.38, .38)] +
-                [box((0, .10, z), (.84, .58, .06), 'wood') for z in (.72, 1.06)])
+        return ([box((x, 0, .90), (.07, .07, .42), 'wood') for x in (-.38, .38)] +
+                [box((0, -.20, z), (.84, .58, .06), 'wood') for z in (.72, 1.06)])
     if kind == 'gold-order':
-        return [box((0, .28, .91), (.86, .12, .46), 'wood'),
-                box((0, .20, .91), (.72, .05, .34), 'gold')] + [
-                    box((0, .16, z), (.46, .03, .035), 'ink') for z in (.84, .97)]
+        return [box((0, -.10, .70), (.80, .40, .04), 'gold')]
     if kind in ('trade-across', 'sabo'):
         # Open horizontal hatch: two rails and end bars leave the centre clear.
         colour = 'steel' if kind == 'trade-across' else 'ink'
         return ([box((x, 0, .76), (.08, .82, .16), colour) for x in (-.38, .38)] +
                 [box((0, y, .72), (.84, .08, .08), colour) for y in (-.37, .37)] +
-                ([box((0, .27, .86), (.28, .12, .12), 'red')] if kind == 'sabo' else []))
+                ([box((0, .27, .86), (.28, .12, .12), 'steel')] if kind == 'sabo' else []))
     raise ValueError(kind)
 
 
@@ -170,6 +168,14 @@ def build(level, look, out):
     K.lights()
     # Blender orthographic scale is frame WIDTH in landscape, hence 1920/120.
     K.render('background', 1920, 1080, (0, camera(level)['Y0'], 0), 60, 16, transparent=True)
+    # Reuse the level pipeline's contact-only receiver cleaning (D-331).
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]/'assets'))
+    from PIL import Image
+    from pipeline import clean_background
+    path = out/'background.png'
+    with Image.open(path) as image:
+        cleaned = clean_background(image, level)
+    cleaned.save(path)
     write_exports(level, out)
 
 

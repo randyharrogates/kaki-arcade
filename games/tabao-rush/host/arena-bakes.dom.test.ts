@@ -1,4 +1,6 @@
 // Integrator UAT: authored in A-15 round 3; deliberately not run by Codex.
+import { mkdir, readFile } from 'node:fs/promises';
+import { join } from 'node:path';
 import { createRequire } from 'node:module';
 import { pathToFileURL, fileURLToPath } from 'node:url';
 import type { IncomingMessage, ServerResponse, Server } from 'node:http';
@@ -26,7 +28,7 @@ it('TR-052/TR-057/TR-058 shows each packed arena beneath the versus HUD at both 
           const params=new URLSearchParams(location.search),arena=params.get('arena'),detail=params.get('detail');
           const game=createRound({versus:true,levelId:arena});
           const state=game.init(808,[{id:'a',name:'A',seat:1,colour:'seat-1',team:0},{id:'b',name:'B',seat:2,colour:'seat-2',team:1}],{}, {data:{},saved:null,teams:true});
-          const view=game.publicView(state);
+          const view=game.publicView({...state,phase:'play'});
           const screen=await createScreen(document.querySelector('main'),{view,width:1920,height:1080,detail},()=>false);
           window.advanceArena=()=>screen.update({view:{...view,tick:view.tick+1},width:1920,height:1080});
           document.documentElement.dataset.ready='1';
@@ -44,11 +46,16 @@ it('TR-052/TR-057/TR-058 shows each packed arena beneath the versus HUD at both 
       const bakes: string[] = [];
       page.on('request', request => { if (/tabao-rush-level-arena-.*\.webp/.test(request.url())) bakes.push(request.url()); });
       await page.goto(`http://127.0.0.1:${String(address.port)}/arena-bake-review?arena=${arena}&detail=${detail}`);
+      await page.addStyleTag({ content: await readFile(new URL('../../../packages/ui/tokens.css', import.meta.url), 'utf8') });
       await page.waitForSelector('html[data-ready="1"]');
       expect(bakes).toHaveLength(1); expect(bakes[0]).toContain(`tabao-rush-level-${arena}-${detail}.`);
       expect(await page.locator('canvas[aria-label="Wok Kaki kitchen"]').count()).toBe(1);
       // Produces a real 1920 × 1080 review image with the bake and production HUD.
-      await page.screenshot({ path: `/tmp/A-15-${arena}-${detail}.png` });
+      const evidenceDir = process.env.KAKI_EVIDENCE_DIR;
+      if (evidenceDir) {
+        await mkdir(evidenceDir, { recursive: true });
+        await page.screenshot({ path: join(evidenceDir, `A-15-${arena}-${detail}.png`) });
+      }
       await page.evaluate(() => { (Reflect.get(window, 'advanceArena') as () => void)(); });
       expect(bakes).toHaveLength(1);
       await page.close();
