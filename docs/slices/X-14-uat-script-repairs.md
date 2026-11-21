@@ -595,3 +595,64 @@ phone Results stills (PLAT-022/RZ-032). Runtime allowance remains the
 existing 240-second Rabakz step limit; no new runtime or visual pass is
 claimed. No git, browser/DOM tests, pnpm uat or app/game edits were made.
 Ports remain 6850/6851/6852.
+
+## Round 13 — late team joins, final hints and local HTTP EINVAL
+
+- C-17 (RZ-014, PLAT-008, PLAT-025): replaced the obsolete D-202 team
+  hold step with D-234/D-285. Compute the expected team from the TV public
+  view before joining: smaller roster, then lower teamScores, then Red.
+  Assert Cloud's team, zero score and waiting state in that view, the phone's
+  exact team badge and next-question copy; advance the normal host clock and
+  assert the next question, eligible controls, same team and score zero.
+  Renamed still groups to `13-team-assigned-waiting` and
+  `14-team-next-question-zero` (TV and all three phones). These follow the
+  existing team-setup still and replace the held/admitted stills. Inspected
+  rerun4's 45-phone3-failure.png: Red team and the next-question message are
+  plainly visible. No new UAT evidence is claimed. Needs at least 3 phones;
+  adds at most 60 seconds of simulated game time, within the existing limit.
+- C-18 (PLAT-022, PLAT-024, PP-032, RZ-032): **app fault**, assertion left
+  intact. `apps/web/src/host-route.tsx:244–251` initialises a separate
+  SessionSurface keyboard flag to false, sets it true on *any* window
+  keydown, and never resets it for phone input or checks the room leader.
+  GameFinalHint (`game-final-hint.tsx:15`) renders solely from that flag.
+  Picker/team hints instead use `keyboardLeader(room, localDevice)` from
+  selection-hints.ts, which requires a local leader. This is not a
+  last-input-device mode: a phone press cannot restore the final phone hint.
+  The script seats only phones and starts through the leader's phone; its
+  only explicit key is Shift after the phone assertion. The inspected
+  rerun4 01-host-failure.png is the first Ali Bomb match, so an earlier match's
+  Shift cannot explain this particular failure. Neither the log nor image
+  identifies the originating keydown; no keyboard seat is joined by this
+  script. Report this inconsistent app path rather than switch expectations
+  or insert a phone press that cannot reset the flag. Integrator should
+  establish the source of that first keydown when fixing the app. Existing
+  eight-phone count, screenshots, runtime and failing assertion retained.
+- C-21 / tools/uat (NFR-TEST): the only Node fetch in tools/uat is core.ts's
+  ready() probe, called in runner.ts first for the local signal root and
+  then the local web root. The supplied log has only the undici stack and
+  no URL, so it cannot distinguish those two requests. No project code sets
+  DSCP/type-of-service. Inspected the installed Node v24.21.0 bundled
+  `internal/deps/undici/undici`: writeH1 calls
+  `socket.setTypeOfService(request.typeOfService)` whenever the method exists.
+  Added localFetch at the readiness call: HTTP loopback only, direct or
+  Error.cause EINVAL only, one immediate retry and one short URL log;
+  same signal/options, no retry for remote URLs, HTTPS or other errors.
+  Targeted unit coverage verifies success, exhausted retry and exclusions.
+  Limitation: rerun4's bare `Error: Error: setTypeOfService EINVAL` may be an
+  uncaught socket callback throw (runner fatal handler wraps stacks), rather
+  than a rejected fetch. A fetch-level catch cannot recover that variant;
+  no process-wide exception suppression or dependency patch was added.
+  Integrator must report/recheck this runtime fault if it recurs; the
+  supplied log does not prove the rejection form is the one encountered.
+
+### Close-out and Requests
+
+Checks run sequentially with VITEST_MAX_WORKERS=2 and
+PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false: core.test.ts passed (12 tests);
+pnpm exec tsc -b passed after correcting strict indexed access in the new
+team calculation; ESLint on core.ts, core.test.ts and C-17-late-join.mjs
+passed. Design lint result recorded below. No git, browser/DOM tests,
+pnpm uat, dependencies or app code changes. Ports remain 6850/6851/6852.
+Integrator: rerun C-17 and C-21, inspect the renamed team stills; fix/report
+C-18's app hint flag before accepting its phone-mode assertion.
+Design lint passed (734 files scanned).

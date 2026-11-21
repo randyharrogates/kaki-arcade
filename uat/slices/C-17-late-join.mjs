@@ -2,7 +2,7 @@ import { tvAction } from '../../tools/uat/tv-select.js';
 // PLAT-008, RZ-014, PP-013. Integrator runs with --phones 3 (web 5250, signal 5251, UAT 5252).
 import assert from 'node:assert/strict';
 import { readdir, readFile } from 'node:fs/promises';
-/** @typedef {{round: number; phase: string; question: {id: string}; players: {id: string; team: number | null; score: number; waiting: boolean}[]}} JoinView */
+/** @typedef {{round: number; phase: string; teamScores: number[]; question: {id: string}; players: {id: string; team: number | null; score: number; waiting: boolean}[]}} JoinView */
 /** @param {import('../../tools/uat/harness.ts').Harness} h */
 export default async function lateJoin(h) {
   assert.ok(h.maxPhones >= 3, 'C-17 needs --phones 3');
@@ -164,20 +164,45 @@ export default async function lateJoin(h) {
     await late.getByText('You join at the next round', { exact: true }).waitFor({ state: 'hidden' });
     await shots('08-poker-entered'); await quit(); await shots('09-poker-picker');
   });
-  await h.step('Rabakz teams hold Cloud until the picker', async () => {
+  await h.step('Rabakz teams assign Cloud by D-234 and admit at the next question with zero', async () => {
     await late.getByRole('button', { name: 'Leave', exact: true }).click();
     await start('rabakz', true);
-    assert.equal((await view()).players.length, 2);
-    assert.ok((await view()).players.every(p => p.team === 0 || p.team === 1), 'TV public view has every player assigned to a team');
+    const before = await view();
+    assert.equal(before.players.length, 2);
+    assert.ok(before.players.every(p => p.team === 0 || p.team === 1), 'TV public view has every player assigned to a team');
+    // D-234 / D-285: smaller team, then fewer team points, then Red.
+    const redSize = before.players.filter(p => p.team === 0).length;
+    const blueSize = before.players.filter(p => p.team === 1).length;
+    const [redPoints, bluePoints] = before.teamScores;
+    assert.ok(redPoints !== undefined && bluePoints !== undefined);
+    const expected = redSize !== blueSize ? (redSize < blueSize ? 0 : 1)
+      : redPoints <= bluePoints ? 0 : 1;
     await join(2);
-    await late.getByRole('heading', { name: 'Waiting for the lobby', exact: true }).waitFor();
-    assert.equal(await late.locator('.ka-controller-shell').count(), 0);
-    await shots('13-team-held');
+    await late.getByText('You join at the next question', { exact: true }).waitFor();
+    assert.equal(await late.locator('.ka-controller-badge').innerText(), expected === 0 ? 'Red team' : 'Blue team');
+    const joined = await view();
+    const newcomer = joined.players.find(p => p.id === 'seat-3');
+    assert.ok(newcomer);
+    assert.equal(newcomer.team, expected);
+    assert.equal(newcomer.waiting, true);
+    assert.equal(newcomer.score, 0);
+    await shots('13-team-assigned-waiting');
+    await h.host.clock.install();
+    try {
+      for (let i = 0; i < 60 && (await view()).round === joined.round; i++) await h.host.clock.runFor(1000);
+    } finally { await h.host.clock.resume(); }
+    await connected();
+    await late.locator('.ka-layout-options').first().waitFor();
+    const entered = await view();
+    assert.equal(entered.round, joined.round + 1);
+    assert.equal(entered.phase, 'question');
+    const playing = entered.players.find(p => p.id === 'seat-3');
+    assert.ok(playing);
+    assert.equal(playing.team, expected);
+    assert.equal(playing.waiting, false);
+    assert.equal(playing.score, 0);
+    await shots('14-team-next-question-zero');
     await quit();
-    await late.locator('.phone-badge').waitFor();
-    assert.equal(await late.locator('.phone-badge').innerText(), '3');
-    await h.host.getByText('3 of 8 players', { exact: true }).waitFor();
-    await shots('14-team-admitted');
   });
   // All v1 games allow joining. Use the existing explicitly enabled development fixture
   // for the denied path, in a fresh room, reusing the same three isolated phone contexts.
