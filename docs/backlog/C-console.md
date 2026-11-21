@@ -237,3 +237,4 @@ that cannot reach the host directly. The fourth review's open items, to brief on
 | C-69 | DEV-only passive team-Start receipt so R-08 observes team Start without patching source (X-14 r42) | PLAT-025, PLAT-006 | — | — | merged (R-08 to use it in the next script round) |
 | C-70 | Wok Kaki with Teams On: TV "Settings could not be loaded", Start disabled; versus cannot start (X-13 rerun 7) | PLAT-025, TR-052, TR-058 | T-25 | — | merged (D-409); X-13 UAT pending after X-14 scripts |
 | C-71 | Wok Kaki versus TV header: the room code box covers the Blue team score chip label (X-13 c70-fix still 03) | TR-058, PLAT-002 | T-25 | — | in progress |
+| C-72 | DOM regressions found by the main sweep: Rabakz header fit (from C-55), team rows (from C-59), tutorial Skip test (stale after C-66) | RZ-009, RZ-012, PLAT-034, TR-055 | — | — | in progress |
