@@ -2,6 +2,11 @@
 
 Newest first. One entry per closed slice, naming the requirement IDs.
 
+## 2026-11-21 — R-22 merged (D-351, D-364, D-367, D-369, D-370)
+- RZ-001, RZ-004, RZ-031: Rabakz questions last 20 s by default (the leader may pick 15, 20 or 30). A wrong answer costs a team 50 points. The TV and phone clocks animate locally and resynchronise when the host drops time, without re-rendering every frame.
+- RZ-003, RZ-005, CTRL-002: the phone's answer grid and status strip fit 844 × 390, 667 × 375 and 390 × 844 with readable titles. Scoreboard and final titles are 55 px.
+- DATA-002: settings missing a newer field start with its default (D-364, D-367).
+
 ## 2026-11-21 — C-39 merged
 - Main's non-DOM suite is green again: eight tests left behind by C-34, C-35, T-13, T-14a and A-15 now describe the decided behaviour (D-352, D-354; table in docs/slices/C-39-main-green.md), and the design-token specimen is regenerated. No assertion removed; team-polish's browser checks moved to a DOM test.
 

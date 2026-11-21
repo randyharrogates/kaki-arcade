@@ -100,7 +100,7 @@ bullet per feature; the detail is in `docs/slices/`, `CHANGELOG.md` and `DECISIO
 ### Rabakz
 - Question bank: 2,342 Open Trivia Database questions (CC BY-SA 4.0) and 305 original Singapore
   questions, 2,660 in all, in a validating, seeded bank (R-10, R-11, R-12).
-- Rules: buzzer race with tie window, lock-out, leader skip, 30 s idle reveal, streaks and a
+- Rules: buzzer race with tie window, lock-out, leader skip, a timed question (20 s by default; 15, 20 or 30 s; R-22, D-351) with TV and phone clocks, a 50-point team cost for a wrong answer, streaks and a
   doubled final round, teams, a scoreboard every five questions (R-01).
 - Full match in the console with 1 phone, 8 phones and 8 in teams; a reloaded phone keeps its seat
   and score; no other nickname reaches a phone (R-08).
