@@ -297,7 +297,17 @@ export default async function fullMatch(h) {
             // A cleared private view (view: null) carries nothing and is allowed.
             if(m.view===null) continue;
             // D-355/D-375: the shell roster carries public leader/name/seat/connection data.
-            const shell=/** @type {{kind?: unknown, leaderName?: unknown, players?: Record<string, unknown>[]}} */ (/** @type {unknown} */ (m.view));
+            const shell=/** @type {{kind?: unknown, leaderName?: unknown, players?: Record<string, unknown>[], message?: unknown, countdown?: unknown}} */ (/** @type {unknown} */ (m.view));
+            // PLAT-008/034: exact shell rejoin payload, with public names only.
+            if(shell.kind==='rejoin-waiting') {
+              assert.deepEqual(Object.keys(shell).sort(),['countdown','kind','message']);
+              assert.ok(shell.countdown===null || (typeof shell.countdown==='number' && Number.isInteger(shell.countdown) && shell.countdown>=1 && shell.countdown<=3));
+              const names=required(current, 'TV public view').players.map(p=>p.name);
+              const messages=names.flatMap(a=>[`Waiting for ${a} to rejoin`,...names.filter(b=>b!==a).map(b=>`Waiting for ${a} and ${b} to rejoin`)]);
+              for(let count=3;count<=names.length;count++) messages.push(`Waiting for ${String(count)} players to rejoin`);
+              assert.ok(shell.message===null || (typeof shell.message==='string' && messages.includes(shell.message)), 'Waiting message contains only public player names or a public player count');
+              continue;
+            }
             if(shell.kind==='room-players') {
               assert.deepEqual(Object.keys(shell).sort(),['kind','leaderName','players']);
               // D-355/D-375: public leader identity and roster go to every phone.

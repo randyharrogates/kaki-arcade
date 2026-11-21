@@ -2,8 +2,14 @@ import { describe, it, expect, vi } from 'vitest';
 import { mkdtemp, mkdir, writeFile, readFile, rm, symlink } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import * as net from 'node:net';
+import * as childProcess from 'node:child_process';
+import { EventEmitter } from 'node:events';
 import { once } from 'node:events';
-import { localFetch, ready, prepareEvidence, parseArgs, selectPorts, memoryGate, evidenceName, reportSkeleton, thumbPath, matchesError, startGroup, stopGroup } from './core.js';
+import { assertPortFree, localFetch, ready, prepareEvidence, parseArgs, selectPorts, memoryGate, evidenceName, reportSkeleton, thumbPath, matchesError, startGroup, stopGroup } from './core.js';
+
+vi.mock('node:net', { spy: true });
+vi.mock('node:child_process', { spy: true });
 
 describe('F-07 harness primitives (NFR-TEST)', () => {
   it('parses pnpm separator, flags, environment and rejects unsafe input', () => {
@@ -133,4 +139,17 @@ it('NFR-TEST retries local HTTP EINVAL once, preserving options and exposing the
       expect(fetch).toHaveBeenCalledTimes(1);
     }
   } finally { vi.unstubAllGlobals(); log.mockRestore(); }
+});
+
+// NFR-TEST: refusal identifies the occupied port and listener before startup.
+it('fails pre-flight with the listener process on a busy port', async () => {
+  const server = new EventEmitter();
+  const listen = vi.fn(() => { queueMicrotask(() => server.emit('error', Object.assign(new Error('busy'), { code: 'EADDRINUSE' }))); });
+  const socket = vi.mocked(net.createServer).mockReturnValue(Object.assign(server, { listen }) as unknown as net.Server);
+  const owner = vi.mocked(childProcess.spawnSync).mockReturnValue({ stdout: 'COMMAND PID USER\nnode 123 randy', status: 0 } as childProcess.SpawnSyncReturns<string>);
+  try {
+    await expect(assertPortFree(6841)).rejects.toThrow('UAT pre-flight: port 6841 is busy on 127.0.0.1. Stop its listener before rerunning.\nCOMMAND PID USER\nnode 123 randy');
+    expect(owner).toHaveBeenCalledWith('lsof', ['-nP', '-iTCP:6841', '-sTCP:LISTEN'], { encoding: 'utf8', timeout: 2000 });
+    expect(listen).toHaveBeenCalledTimes(1);
+  } finally { socket.mockRestore(); owner.mockRestore(); }
 });
