@@ -432,5 +432,112 @@
       "32"
     ],
     "reason": "D-282 Rabakz requires one phone; TV keyboard drives RZ-033 pause levels"
+  },
+  "X-03-privacy-credits": {
+    "flags": [
+      "--max-mb",
+      "32"
+    ],
+    "reason": "DATA-001..005 distinct legal page sections and viewports require the full still set"
+  },
+  "X-04-counts": {
+    "flags": [
+      "--phones",
+      "1",
+      "--signal-var",
+      "COUNTS_DEV_READ:true"
+    ],
+    "reason": "Slice invocation contract; multi-count slices use their multiplayer variant"
+  },
+  "A-09-shell-imagery": {
+    "flags": [
+      "--phones",
+      "1"
+    ],
+    "reason": "Slice invocation contract; multi-count slices use their multiplayer variant"
+  },
+  "R-02-phone-layouts": {
+    "flags": [
+      "--phones",
+      "2"
+    ],
+    "reason": "Slice invocation contract; multi-count slices use their multiplayer variant"
+  },
+  "P-06-table-in-console": {
+    "flags": [
+      "--phones",
+      "8"
+    ],
+    "reason": "Slice invocation contract; multi-count slices use their multiplayer variant"
+  },
+  "C-09-game-picker": {
+    "flags": [
+      "--phones",
+      "2"
+    ],
+    "reason": "Slice invocation contract; multi-count slices use their multiplayer variant"
+  },
+  "C-16b-private-panel": {
+    "flags": [
+      "--phones",
+      "2"
+    ],
+    "reason": "Slice invocation contract; multi-count slices use their multiplayer variant"
+  },
+  "P-03-phone-pick": {
+    "flags": [
+      "--phones",
+      "8"
+    ],
+    "reason": "Slice invocation contract; multi-count slices use their multiplayer variant"
+  },
+  "C-23-host-kick": {
+    "flags": [
+      "--phones",
+      "3"
+    ],
+    "reason": "Slice invocation contract; multi-count slices use their multiplayer variant"
+  },
+  "P-05-scores-podium": {
+    "flags": [
+      "--phones",
+      "8"
+    ],
+    "reason": "Slice invocation contract; multi-count slices use their multiplayer variant"
+  },
+  "C-17-late-join": {
+    "flags": [
+      "--phones",
+      "3"
+    ],
+    "reason": "Slice invocation contract; multi-count slices use their multiplayer variant"
+  },
+  "R-08-full-match": {
+    "flags": [
+      "--phones",
+      "8"
+    ],
+    "reason": "Slice invocation contract; multi-count slices use their multiplayer variant"
+  },
+  "C-29-rejoin-seat": {
+    "flags": [
+      "--phones",
+      "3"
+    ],
+    "reason": "Slice invocation contract; multi-count slices use their multiplayer variant"
+  },
+  "C-08-join-page": {
+    "flags": [
+      "--phones",
+      "8"
+    ],
+    "reason": "Slice invocation contract; multi-count slices use their multiplayer variant"
+  },
+  "C-16-start-game": {
+    "flags": [
+      "--phones",
+      "2"
+    ],
+    "reason": "Slice invocation contract; multi-count slices use their multiplayer variant"
   }
 }

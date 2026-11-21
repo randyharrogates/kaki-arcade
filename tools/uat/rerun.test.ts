@@ -1,3 +1,4 @@
+import { readFileSync, readdirSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { rerun } from './rerun.mjs';
 import { expect, it, vi } from 'vitest';
@@ -49,4 +50,15 @@ it('PP-033 plans Steady mode with three phones rather than the generic eight', (
 it.each(['R-07-pause-levels', 'R-06-solo-best', 'R-17-no-answer', 'C-27-local-seat', 'K-01-controller-shell', 'K-02-left-stick', 'K-03-buttons', 'K-04-layout-engine', 'K-05-private-panel', 'K-11-could-not-connect'])('NFR-TEST plans %s with its single-phone design', slice => {
   const args = JSON.parse(execFileSync(process.execPath, ['tools/uat/rerun.mjs', '--dry-run', slice], { encoding: 'utf8' })) as string[];
   expect(args.slice(1)).toEqual(['tools/uat/run.mjs', slice, '--phones', '1', '--timeout-min', '20', '--max-mb', '32']);
+});
+
+it('NFR-TEST manifests cover flags named by slice invocation contracts', () => {
+  const manifest = JSON.parse(readFileSync('tools/uat/slice-flags.json', 'utf8')) as Record<string, { flags: string[] }>;
+  for (const file of readdirSync('uat/slices').filter(file => file.endsWith('.mjs'))) {
+    const source = readFileSync(`uat/slices/${file}`, 'utf8');
+    const required = [...source.matchAll(/--(?:signal-var|production|max-mb|timeout-min|phones|host-browser|phone-browser)\b/g)].map(match => match[0]);
+    const flags = manifest[file.slice(0, -4)]?.flags ?? [];
+    for (const flag of required) expect(flags, `${file} requires ${flag}`).toContain(flag);
+    for (const match of source.matchAll(/--signal-var\s+([A-Z_]+:[a-z]+)/g)) expect(flags, file).toContain(match[1]);
+  }
 });
