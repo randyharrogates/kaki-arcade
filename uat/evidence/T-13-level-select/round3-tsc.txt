@@ -1,0 +1,4 @@
+games/tabao-rush/host/level-select.dom.test.ts(6,23): error TS2307: Cannot find module 'vite' or its corresponding type declarations.
+games/tabao-rush/host/level-select.dom.test.ts(15,55): error TS7006: Parameter 'id' implicitly has an 'any' type.
+games/tabao-rush/host/level-select.dom.test.ts(15,98): error TS7006: Parameter 'id' implicitly has an 'any' type.
+games/tabao-rush/host/level-select.dom.test.ts(29,36): error TS7006: Parameter 'item' implicitly has an 'any' type.

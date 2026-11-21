@@ -1,3 +1,4 @@
+import { chooseLevel } from './T-17-one-level.mjs';
 import assert from 'node:assert/strict';
 import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -96,6 +97,7 @@ export default async function music(h) {
   await h.step('Play again rotates Ali Bomb to C', () => record('05-peek-poker-again-C', 'music-c-gamelan'));
   await quit();
   await start('tabao-rush');
+  await chooseLevel(h,phone);
   await h.host.locator('.tr-cook-picker:not([hidden])').waitFor();
   const tutorialUp = h.host.locator('.tr-tutorial[data-step="1"]:not([hidden])');
   await h.readyAll([phone], 'Ready', { pressedLabel: /^Ready(\s*✓)?$/, orWhen: () => tutorialUp.isVisible() });

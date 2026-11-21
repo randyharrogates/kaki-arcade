@@ -36,7 +36,7 @@ export function pickStep(state: TabaoState, inputs: StepInputs): TabaoState {
     seen.add(key);
     const current = picks.find(p => p.player === action.player);
     if (!current || inputs.disconnected.includes(current.player)) continue;
-    if (action.control === 'header-action' && action.player === inputs.leader && typeof action.value === 'string') {
+    if (!state.versus && action.control === 'header-action' && action.player === inputs.leader && typeof action.value === 'string') {
       const size = Number(action.value), count = state.players.filter(p => !p.bot).length;
       if (Number.isInteger(size) && size >= count && size <= 8 && size !== state.players.length) {
         state = fillTeam({ ...state, picks }, size); picks = state.picks ?? [];
@@ -69,7 +69,7 @@ export function pickLayout(state: TabaoState, id: string): ControllerLayout {
     }) },
     { kind: 'text', id: 'pick-prompt', text: 'Tap a cook', tone: 'title' },
     { kind: 'text', id: 'pick-note', text: `Faded ones are taken. Your apron stays your ${state.players.some(p => p.team !== undefined) ? 'team' : 'seat'} colour.`, tone: 'note' },
-    { kind: 'options', id: 'header-action', audience: 'leader', options: [{ id: String(state.players.length < 8 ? state.players.length + 1 : state.players.filter(p => !p.bot).length), label: `Team: ${String(state.players.length)} → ${String(state.players.length < 8 ? state.players.length + 1 : state.players.filter(p => !p.bot).length)}` }] },
+    ...(!state.versus ? [{ kind: 'options' as const, id: 'header-action', audience: 'leader' as const, options: [{ id: String(state.players.length < 8 ? state.players.length + 1 : state.players.filter(p => !p.bot).length), label: `Team: ${String(state.players.length)} → ${String(state.players.length < 8 ? state.players.length + 1 : state.players.filter(p => !p.bot).length)}` }] }] : []),
     { kind: 'options', id: 'ready', options: [{ id: 'ready', label: own?.ready ? 'Ready ✓' : 'Ready', state: own?.ready ? 'selected' : 'plain' }] },
   ] };
 }

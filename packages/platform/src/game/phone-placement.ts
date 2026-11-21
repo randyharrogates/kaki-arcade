@@ -6,6 +6,7 @@ import type { Layout,LayoutPart,Rect,Size } from './phone-placement-types';
 const floor = { inPlayWidth:PHONE.inPlay.width,inPlayHeight:PHONE.inPlay.height };
 const space = { 5:5,8:8,13:13,144:PHONE.optionWidth } as const;
 export const faceFloor = (viewport:Size) => Math.max(PHONE.inPlay.width,PHONE.face*Math.min(1,Math.max(viewport.width,viewport.height)/PHONE.width));
+export const isHeaderControl = (c:LayoutPart):boolean => c.id === 'header-heading' && c.kind === 'text' || c.id === 'header-action' && c.kind === 'options' && c.options.length === 1;
 export interface PlacedPart extends Rect { readonly control: LayoutPart }
 export interface Placement { readonly parts: readonly PlacedPart[]; readonly fits: boolean; readonly margin: 13 | 8; readonly gap: 13 | 8 | 5; readonly required: Size }
 
@@ -46,7 +47,7 @@ export function packLayout(layout: Layout, area: Size, leader: boolean, optionWi
       required: { ...body.required, height: body.required.height + reserve }, fits: body.fits };
   }
   const gridGap = gap === space[5] ? gap : space[8];
-  const controls = visibleParts(layout, leader).filter(c => !(c.id === 'header-heading' && c.kind === 'text' || c.id === 'header-action' && c.kind === 'options' && c.options.length === 1));
+  const controls = visibleParts(layout, leader).filter(c => !isHeaderControl(c));
   const parts: PlacedPart[] = [];
   const put = (control: LayoutPart, left: number, top: number, width: number, height: number) => { parts.push({ control, left, top, width, height }); };
   const w = Math.max(0, area.width - 2 * margin), h = Math.max(0, area.height - 2 * margin);

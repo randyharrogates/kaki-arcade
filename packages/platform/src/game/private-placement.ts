@@ -1,6 +1,7 @@
 import { lineHeight, space, EDGE_WIDTH } from '@kaki/ui';
 import { PHONE } from './layout';
-import { placeLayout, packLayout, faceFloor } from './phone-placement';
+import { placeLayout, packLayout, isHeaderControl, faceFloor } from './phone-placement';
+import type { PlacedPart } from './phone-placement';
 import { visibleParts } from './phone-placement-types';
 import type { Rect,Size,Layout,PanelBlock,PrivateView } from './phone-placement-types';
 export const PRIVATE_TEXT_STEPS = [34,21,13] as const;
@@ -126,6 +127,39 @@ function placeControls(layout:Layout,view:PrivateView | null | undefined,area:Si
     const controls = visibleParts(layout,leader).filter(c => c.kind !== 'tilt' && c.kind !== 'shake');
     const stick = controls.find(c => c.kind === 'stick');
     const faces = controls.filter(c => c.kind === 'button' && c.button.startsWith('face'));
+    // Header words live in the shell; optional body text gets its own full-width row.
+    // Two faces use a vertical column so the stick retains its 178 px floor in portrait.
+    const body = controls.filter(c => !isHeaderControl(c));
+    const words = body.filter(c => c.kind === 'text');
+    if (stick && faces.length === 2 && body.length === 3+words.length) {
+      const compact = (margin:13|8|5) => {
+        const gap = margin;
+        const face = faceFloor(viewport);
+        const width = area.width-2*margin;
+        const heights = words.map(c => textHeight(c.text,{ title:34,body:21,note:13 }[c.tone ?? 'body'],width,true,1));
+        let top:number = margin;
+        const parts:PlacedPart[] = words.map((control,i) => {
+          const height = heights[i] ?? 0;
+          const part = {control,left:margin,top,width,height};
+          top += height+gap;
+          return part;
+        });
+        const horizontal = area.width >= area.height;
+        const faceWidth = horizontal ? 2*face+gap : face;
+        const faceHeight = horizontal ? face : 2*face+gap;
+        const height = Math.max(2*PHONE.inPlay.width,faceHeight,area.height-margin-top);
+        const stickWidth = Math.max(2*PHONE.inPlay.width,width-faceWidth-gap);
+        parts.push({control:stick,left:margin,top,width:stickWidth,height});
+        faces.forEach((control,i) => parts.push({control,left:margin+stickWidth+gap+(horizontal ? i*(face+gap) : 0),top:top+(height-faceHeight)/2+(horizontal ? 0 : i*(face+gap)),width:face,height:face}));
+        const required = {width:2*margin+stickWidth+gap+faceWidth,height:top+height+margin};
+        return {...result,parts,margin,gap,required,fits:required.width <= area.width && required.height <= area.height};
+      };
+      const candidates = [13,8,5] as const;
+      for (const margin of candidates) {
+        const placed = compact(margin);
+        if (placed.fits || margin === 5) return placed;
+      }
+    }
     if (!stick || faces.length !== 4 || controls.length !== 5) return result;
     // Face floor: 110 px from 844 px wide; below that it reuses the 89 px in-play control floor (D-306).
     const minimum = viewport.width >= PHONE.width ? PHONE.face : PHONE.inPlay.width;

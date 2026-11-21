@@ -1,0 +1,126 @@
+
+ RUN  v4.1.12 /Users/randy/projects/personal/web-apps/kaki-arcade-wt/T-13
+
+
+ Test Files  1 passed (1)
+      Tests  25 passed (25)
+   Start at  13:24:10
+   Duration  404ms (transform 204ms, setup 0ms, import 252ms, tests 31ms, environment 0ms)
+
+
+ RUN  v4.1.12 /Users/randy/projects/personal/web-apps/kaki-arcade-wt/T-13
+
+No test files found, exiting with code 1
+
+filter: packages/platform/src/game/phone-placement.test.ts
+include: {apps,packages,games,content,tools}/**/*.test.{ts,tsx}
+exclude:  **/node_modules/**, **/dist/**
+
+
+ RUN  v4.1.12 /Users/randy/projects/personal/web-apps/kaki-arcade-wt/T-13
+
+
+ Test Files  1 passed (1)
+      Tests  17 passed (17)
+   Start at  13:24:20
+   Duration  15.80s (transform 237ms, setup 0ms, import 305ms, tests 15.36s, environment 0ms)
+
+
+ RUN  v4.1.12 /Users/randy/projects/personal/web-apps/kaki-arcade-wt/T-13
+
+
+ Test Files  1 passed (1)
+      Tests  30 passed (30)
+   Start at  13:24:36
+   Duration  15.20s (transform 364ms, setup 0ms, import 464ms, tests 14.59s, environment 0ms)
+
+
+ RUN  v4.1.12 /Users/randy/projects/personal/web-apps/kaki-arcade-wt/T-13
+
+
+ Test Files  1 passed (1)
+      Tests  18 passed (18)
+   Start at  13:24:52
+   Duration  3.45s (transform 204ms, setup 0ms, import 249ms, tests 3.08s, environment 0ms)
+
+
+ RUN  v4.1.12 /Users/randy/projects/personal/web-apps/kaki-arcade-wt/T-13
+
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  13:24:56
+   Duration  385ms (transform 218ms, setup 0ms, import 273ms, tests 2ms, environment 0ms)
+
+
+ RUN  v4.1.12 /Users/randy/projects/personal/web-apps/kaki-arcade-wt/T-13
+
+
+ Test Files  1 passed (1)
+      Tests  14 passed (14)
+   Start at  13:24:57
+   Duration  10.95s (transform 207ms, setup 0ms, import 261ms, tests 10.59s, environment 0ms)
+
+
+ RUN  v4.1.12 /Users/randy/projects/personal/web-apps/kaki-arcade-wt/T-13
+
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  13:25:08
+   Duration  150ms (transform 19ms, setup 0ms, import 29ms, tests 3ms, environment 0ms)
+
+
+ RUN  v4.1.12 /Users/randy/projects/personal/web-apps/kaki-arcade-wt/T-13
+
+
+ Test Files  1 passed (1)
+      Tests  36 passed (36)
+   Start at  13:25:08
+   Duration  715ms (transform 418ms, setup 0ms, import 513ms, tests 67ms, environment 0ms)
+
+
+ RUN  v4.1.12 /Users/randy/projects/personal/web-apps/kaki-arcade-wt/T-13
+
+
+ Test Files  1 passed (1)
+      Tests  88 passed (88)
+   Start at  13:25:09
+   Duration  8.25s (transform 83ms, setup 0ms, import 113ms, tests 8.03s, environment 0ms)
+
+
+ RUN  v4.1.12 /Users/randy/projects/personal/web-apps/kaki-arcade-wt/T-13
+
+
+ Test Files  1 passed (1)
+      Tests  15 passed (15)
+   Start at  13:25:18
+   Duration  515ms (transform 312ms, setup 0ms, import 388ms, tests 32ms, environment 0ms)
+
+
+ RUN  v4.1.12 /Users/randy/projects/personal/web-apps/kaki-arcade-wt/T-13
+
+
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  13:25:19
+   Duration  113.90s (transform 317ms, setup 0ms, import 396ms, tests 113.40s, environment 0ms)
+
+
+ RUN  v4.1.12 /Users/randy/projects/personal/web-apps/kaki-arcade-wt/T-13
+
+
+ Test Files  1 passed (1)
+      Tests  15 passed (15)
+   Start at  13:27:13
+   Duration  5.33s (transform 347ms, setup 0ms, import 456ms, tests 4.79s, environment 0ms)
+
+
+ RUN  v4.1.12 /Users/randy/projects/personal/web-apps/kaki-arcade-wt/T-13
+
+
+ Test Files  1 passed (1)
+      Tests  8 passed (8)
+   Start at  13:27:19
+   Duration  640ms (transform 207ms, setup 0ms, import 265ms, tests 280ms, environment 0ms)
+
