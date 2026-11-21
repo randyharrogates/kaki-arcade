@@ -77,7 +77,7 @@ export default async function teamsAndClocks(h) {
     await h.resetPhone(phone);
     // D-355: landscape exposes the menu remote; portrait shows the rotation prompt.
     await resizeViewport(phone, { width: 844, height: 390 });
-    await phone.clock.install();
+    if (!existing) await phone.clock.install();
     await phone.emulateMedia({ reducedMotion: 'reduce' });
     await h.openJoin(phone, `X12Guest${String(index + 1)}`);
     await phone.getByRole('button', { name: 'Join', exact: true }).click();
@@ -90,11 +90,17 @@ export default async function teamsAndClocks(h) {
   async function setup(count, seconds) {
     // Disconnected old phones must not reconnect into the next room.
     if (phones.length) await h.host.clock.resume();
-    for (const phone of phones) await phone.goto('about:blank');
-    if (phones.length) await h.newRoom(); else await h.createRoom();
-    await h.host.clock.install();
-    await h.host.clock.pauseAt(await h.host.evaluate(() => Date.now()) + 50);
+    for (const phone of phones) {
+      // Clock state survives navigation: resume before unloading a seated phone.
+      await phone.clock.resume();
+      if (await phone.evaluate(() => !!document.fullscreenElement)) await phone.evaluate(() => document.exitFullscreen());
+      await phone.goto('about:blank');
+    }
+    if (phones.length) await h.newRoom();
+    else { await h.createRoom(); await h.host.clock.install(); }
+    // Pairing needs live timers on both ends; freeze the TV only after seating.
     for (let i = 0; i < count; i++) await join(i);
+    await h.host.clock.pauseAt(await h.host.evaluate(() => Date.now()) + 50);
     const leader = need(phones[0]);
     await leader.getByRole('button', { name: 'Pick a game', exact: true }).click();
     await until(() => h.host.locator('[data-game="tabao-rush"][data-focused="true"]').isVisible(), 'picker');

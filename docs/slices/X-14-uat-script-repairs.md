@@ -2331,3 +2331,53 @@ PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false: hit-box.test.ts **2 passed**
 ESLint on X-11 **passed**; design lint **passed** (745 files). ESLint's
 variable Vite import warning was resolved with the same explicit typed-import
 annotation/suppression already used in the script; no behavioural change.
+
+## Round 45 — R-08 passive receipts and X-12 reused-phone clocks
+
+Scope: PLAT-025/033 (R-08), RZ-004/005/007/012/016/031/032 and
+PLAT-022/025 (X-12). Changed only the two named UAT slices and this note.
+
+R-08 now installs `__kakiTeamStartReceipt` with addInitScript before room
+creation, recording the exact C-69 receipt shape on window: at, seq,
+actorSeat, leaderSeat, accepted, reason, teamCount and players. No host.ts
+route patch or source-match counter remains; the C-17 publicView seam stays.
+The negative attempt sends a teams-start action on seat 2's actual open
+kaki-control channel, using the same JSON protocol as sendPhone. This is
+explicit negative protocol evidence: follower Circle normally moves its own
+marker and cannot request Start. Require one not-leader/accepted:false receipt,
+leaderSeat 1, identical TV team-screen markup and no question. Then the real
+leader remote starts play; require exactly one accepted receipt, reason started,
+actorSeat equal to leaderSeat 1, increasing sequence, and no extra acceptance
+after another 500 ms. Exactly two total receipts are required.
+
+X-12 source diagnosis: setup navigated seated phones to about:blank while
+their installed clocks were paused. It subsequently resumed them only inside
+join, reinstalled those clocks, and paused the host before any joins. The
+installed Playwright clock implementation (coreBundle.js) persists clock
+operations as context init scripts, including pauseAt, install and resume;
+navigation does not discard the clock state. A second install is not a missing
+clock fix: install calls _installIfNeeded and adds another install operation.
+Repair the lifecycle: resume every used phone before the about:blank navigation,
+exit fullscreen before reuse (as X-13 does), retain resetPhone to clear both
+stores, install each phone and host clock only once, and keep the host running
+through all lobby joins. Phones still pause only after waitSeated; the host
+pauses after all initial seats are acknowledged. Thus screenshot/gameplay
+clock control stays in place. docs/UAT.md documents resetPhone clearing both
+stores and that h.until advances paused host time; waitSeated itself uses
+locator waits, so pausing the host during that join path supplies no advancement.
+No tools/uat/README exists in this checkout.
+
+### Close-out and Requests
+
+No app code changed or app change required by this repair. The source establishes
+the clock lifecycle faults; distinguishing their individual runtime contributions
+and confirming second-room seating requires the integrator's browser rerun.
+No new UAT screenshots or runtime pass is claimed. Rerun R-08 teams with eight
+phones and X-12 through its second room and later FFA reuse; inspect all stills.
+No git commands, installs/network, DOM tests, pnpm uat/perf or full suite ran.
+
+Validation with VITEST_MAX_WORKERS=2 and
+PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false: both requested TypeScript build
+checks passed; ESLint on both changed slices passed; design lint passed
+(746 files). The requested /tmp/claude-502-loadcheck.mjs loaded **2/2 slice
+modules**. Initial type/lint errors in receipt annotations were corrected.

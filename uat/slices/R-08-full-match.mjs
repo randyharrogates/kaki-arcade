@@ -13,13 +13,16 @@ export default async function fullMatch(h) {
   assert.ok([1, 8].includes(h.maxPhones), 'Use --phones 1 or --phones 8');
   const teams = process.env.R08_TEAMS === '1';
   assert.ok(!teams || h.maxPhones === 8, 'R08_TEAMS=1 requires --phones 8');
-  // PLAT-025/033: visible transitions cannot prove exactly one authenticated
-  // acceptance or a refused follower command. Stop until a passive DEV receipt
-  // is exposed by the app; never rewrite served application modules.
-  function requireTeamReceipt() {
-    throw new Error('R-08 blocked: needs a passive DEV team-start receipt (actor, leader, accepted/refused, sequence) to prove exactly one leader Start and non-leader refusal');
-  }
-  if (teams) requireTeamReceipt();
+  /** @typedef {{at: number, seq: number, actorSeat: number, leaderSeat: number | null, accepted: boolean, reason: 'started' | 'not-leader' | 'too-few-players' | 'settings-blocked' | 'player-count' | 'invalid-teams', teamCount: number, players: import('../../apps/web/src/team-setup').TeamSetupView['players']}} TeamReceipt */
+  if (teams) await h.host.addInitScript(() => {
+    /** @type {TeamReceipt[]} */ const receipts = [];
+    Reflect.set(window, 'r08TeamReceipts', receipts);
+    Reflect.set(globalThis, '__kakiTeamStartReceipt', (/** @type {TeamReceipt} */ receipt) => { receipts.push(receipt); });
+  });
+  const receipts = () => h.host.evaluate(() => {
+    /** @type {unknown} */ const captured = Reflect.get(window, 'r08TeamReceipts');
+    return /** @type {TeamReceipt[]} */ (captured);
+  });
   try { await access(new URL('../../content/rabakz/generated/', import.meta.url)); }
   catch { throw new Error('Missing content/rabakz/generated/. Before starting dev, run pnpm --filter @kaki/content-rabakz build; R-08 does not build content.'); }
   // Reuse C-17's read-only public-view observation seam. Never inspect simulation secrets.
@@ -51,6 +54,7 @@ export default async function fullMatch(h) {
         constructor(configuration) {
           super(configuration);
           this.addEventListener('datachannel', event => {
+            if (event.channel.label === 'kaki-control') Reflect.set(window, 'r08Control', event.channel);
             event.channel.addEventListener('message', message => {
               if (typeof message.data !== 'string') return;
               try {
@@ -200,9 +204,41 @@ export default async function fullMatch(h) {
   if (teams) {
     await h.until(async () => await h.host.locator('.team-screen').isVisible(), { label: 'R-08 team setup mounted', timeoutMs: 15000 });
     await shot('team-setup-tv'); await shot('team-setup-phone', leader);
+    const follower = required(phones[1], 'follower phone');
+    const before = await h.host.locator('.team-screen').evaluate(el => el.outerHTML);
+    // Negative protocol attempt on the follower's real authenticated connection.
+    // Circle is a marker action for followers, so it cannot exercise teams-start.
+    await follower.evaluate(() => {
+      /** @type {unknown} */ const captured = Reflect.get(window, 'r08Control');
+      const channel = /** @type {RTCDataChannel | undefined} */ (captured);
+      if (channel?.readyState !== 'open') throw new Error('Missing authenticated follower control channel');
+      channel.send(JSON.stringify({ v: 1, t: 'action', rev: 0, viewRev: null, data: { control: 'teams-start' } }));
+    });
+    await h.until(async () => (await receipts()).some(r => r.reason === 'not-leader'), { label: 'Follower Start refused', timeoutMs: 15000 });
+    const refused = await receipts();
+    assert.equal(refused.length, 1);
+    const refusal = required(refused[0], 'refused Start');
+    assert.equal(refusal.accepted, false);
+    assert.equal(refusal.reason, 'not-leader');
+    assert.equal(refusal.actorSeat, 2);
+    assert.equal(refusal.leaderSeat, 1);
+    assert.equal(await h.host.locator('.team-screen').evaluate(el => el.outerHTML), before, 'Follower Start changes nothing on TV');
+    assert.equal(await h.host.locator('.rz-question').count(), 0);
     await click('Start');
   }
   await h.until(async () => await h.host.locator('.rz-question').isVisible(), { label: 'R-08 first question after acknowledged Start', timeoutMs: 15000 });
+  if (teams) {
+    const all = await receipts(), accepted = all.filter(r => r.accepted);
+    assert.equal(accepted.length, 1, 'Exactly one accepted team Start');
+    const started = required(accepted[0], 'accepted Start');
+    assert.equal(started.reason, 'started');
+    assert.equal(started.actorSeat, 1);
+    assert.equal(started.actorSeat, started.leaderSeat);
+    assert.equal(all.length, 2, 'One refused and one accepted Start');
+    assert.ok(started.seq > required(all[0], 'refused Start').seq);
+    await h.host.clock.runFor(500);
+    assert.equal((await receipts()).filter(r => r.accepted).length, 1);
+  }
   /** @type {string[]} */
   const questionIds = [];
   const expected = new Map(names.map(name => [name, 0]));
