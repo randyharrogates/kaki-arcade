@@ -464,3 +464,60 @@ PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false:
 Integrator: rerun C-11 with --phones 4 and X-11 with eight phones, inspecting
 marker navigation and team Start. No browser/DOM tests, pnpm uat, git,
 commits or new visual-pass claims were made. Ports remain 6850/6851/6852.
+
+## Round 11 — C-12 leader-specific picker hints (PLAT-024, CTRL-009)
+
+### Cause and fix
+
+Read rerun 4's C-12 log and inspected
+X-14/uat/evidence/C-12-host-keyboard/rerun4-1122/09-host-failure.png.
+The assertion at line 105 was stale: it expected `Esc: back` despite the
+phone leader. Round 7 seats WWWWWWWWWWWW and Phone Two before the first
+keyboard Start. D-231/D-282 and PLAT-006 give the first connected phone
+leadership even though Player 1 joined first. PLAT-024 preserves TV setup
+control under that phone leader; it does not require local leadership.
+
+Code paths: apps/web/src/host.ts keyboard() resolves the connected leader
+and dispatches setup/pause/quit commands using that leader's identity.
+selection-hints.ts keyboardLeader() selects keyboard copy only for a local
+leader using the keyboard. picker-route.tsx uses that decision for both
+the heading and hint groups. Ali Bomb declares a watching local seat;
+picker-route.tsx renders `Watching` for a local seat when localSeat is
+`watch` (D-230). D-287 maps local input into eligible game picker controls;
+it neither grants leadership over connected phones nor permits a local
+seat to play a private-phone game. No PLAT-024 app fault found here.
+
+The failing assertion precedes the first Start and Quit. Quit later calls
+the session command through the leader; host.ts sessionEvent('picker')
+stops the session and changes the room phase to lobby without removing
+seats. Therefore the same first phone should still lead after Quit.
+The script's existing post-Quit seat identity and first-phone Leader
+assertions remain in place.
+
+Changed C-12 to assert the first phone's leader heading, then compare the
+hint spans separately against GamePicker's own phone-branch copy. Added
+tools/uat/picker-copy.ts to read that copy from the TSX syntax tree without
+mounting a component. It fails explicitly if the source structure changes.
+The expected text is not copied into the UAT script or derived from the
+rendered hint being checked; unit tests cover both picker states, source
+copy changes and missing/unrecognised source structure.
+
+The apparent missing separator is not a copy fault. style.css
+`.host-hints span + span::before` draws `·` with a token margin, while the
+flex container supplies the inter-group gap. The inspected screenshot
+visibly shows that separator between `change` and `○ Start`.
+textContent excludes CSS-generated content, producing `change○ Start`.
+
+### Close-out and Requests
+
+Checks ran sequentially with VITEST_MAX_WORKERS=2 and
+PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false: picker-copy.test.ts passed
+(2 non-DOM tests); pnpm exec tsc -b passed; ESLint on picker-copy.ts,
+picker-copy.test.ts and C-12-host-keyboard.mjs passed; design lint passed
+(734 files scanned).
+
+Integrator: rerun C-12 with --phones 2 and inspect its existing evidence,
+particularly 10-host-picker-heading, 05-host-keyboard-start and
+12-host-quit-keeps-seat (PLAT-024/CTRL-009). Screenshot names and the step
+order are unchanged. No new runtime measurement or UAT pass is claimed.
+No git, browser/DOM tests or pnpm uat were run. Ports remain 6850/6851/6852.
