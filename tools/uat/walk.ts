@@ -60,8 +60,10 @@ export async function walkPoints(phone: Page, readCook: () => Promise<Point>, po
         const offset = walkDeflection(position, goal, box);
         await phone.mouse.move(anchor.x + offset.x, anchor.y + offset.y);
         await phone.waitForTimeout(68);
-        // Stop while reading the host so evaluation latency cannot extend a movement pulse.
-        await phone.mouse.move(anchor.x, anchor.y);
+        // Keep the analogue input held across host reads. A centre event can replace
+        // this direction before a delayed host consumes it; repeated short pulses
+        // then make no progress even on open floor. The next snapshot steers it,
+        // and finally releases the pointer on success or failure.
         position = await readCook();
       }
       assert.ok(walkArrived(position, goal, final, finalTolerance),
