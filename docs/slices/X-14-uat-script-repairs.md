@@ -2441,3 +2441,49 @@ Integrator: rerun C-09/C-17/C-18 and inspect the motion evidence, both live Menu
 stills per quit, and any C-18 failure capture. No runtime pass or new screenshot
 evidence is claimed here. If the outline persists beyond the transition, route
 it as an app fault; app repairs are outside this round's authorised paths.
+
+## Round 47 — C-29d deterministic results and R-04 button diagnostics
+
+Requirements: PLAT-034/035 (C-29d); RZ-001/010/011/012,
+PLAT-006/025 (R-04). Read rerun8-notes.md and the current scripts;
+opened C-29d rerun8-1122/25-host-failure.png (Question 5 of 10) and
+R-04 rerun8-1122/02-phone1-failure.png (remote visibly fits).
+
+C-29d now presses the leader's real Skip button during questions, including
+the initial question before the reveal capture, and uses the existing TV
+Continue action at scoreboards. No injected game state or app change.
+After the reveal capture it reads Question N of M from the TV and gives
+results (M − N + 1) × 45 seconds of wall time, including the current reveal.
+The per-question allowance covers input, reveal, Continue and final transition;
+the Rabakz parent reserves 120 seconds for setup/captures plus 10 × 45 seconds,
+instead of cutting off the child at 240 seconds. The other two game budgets
+remain 240 seconds each (1,050 seconds total game-flow ceilings, leaving
+150 seconds within --timeout-min 20 for outer work). Paused simulation still
+advances in bounded 100 ms steps; stuck inputs/clocks still fail named waits.
+
+R-04 replaces the bare every-button assertion with a failures array containing
+button text, hitBox, visible rectangle, font size and failed predicate names.
+On failure it saves <capture-name>-button-failures before asserting deepEqual
+against [], with the full diagnostics in the assertion message. The 55×55
+hitBox floor, actual label clipping and hitBox-bottom viewport checks stand.
+The stale blanket 21 px font predicate now permits the explicit 13 px font
+only for the header action selectors styled in phone.css under D-407's
+34 px visual / 89×68 transparent-target geometry. Other buttons retain the
+21 px font rule. No size floor was loosened. Remaining failures require
+inspection of the new measurements; no app fault is inferred from the still.
+
+### Close-out and Requests
+
+Both pnpm exec tsc -b and pnpm exec tsc -b tsconfig.build.json passed.
+Changed-file ESLint passed with zero warnings after replacing DOMRect.toJSON's
+untyped return with explicit numeric rectangle fields. Design lint passed
+(746 files); node /tmp/claude-502-loadcheck.mjs with both changed slices loaded
+2/2 modules. Checks used VITEST_MAX_WORKERS=2 and
+PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false.
+
+Only the two requested scripts and this note were edited. No git, app edits,
+installs/network, DOM tests, pnpm uat/perf or full suite. Current R-02 integrator
+wake-hint overlap changes were left alone. No new runtime evidence or UAT pass
+is claimed. Integrator: rerun C-29d with --timeout-min 20 and R-04, inspect the
+results captures and any button-failures still/diagnostics; route genuine app
+failures separately rather than lowering control size floors.
