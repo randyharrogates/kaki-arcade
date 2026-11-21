@@ -148,7 +148,7 @@ export function GameController({ controller, view, send, sessionCommand, removeP
   const gameId = view.picker?.game?.id ?? '';
   useEffect(() => { let active = true; if (gameId) void preloadControllerImages(gameId).then(urls => { if (active) setPictures({ id: gameId, urls }); }, () => { if (active) setPictures({ id: gameId, urls: {} }); /* Failed pictures retain their accessible text fallback. */ }); return () => { active = false; }; }, [gameId]);
   useLayoutEffect(() => {
-    const board = controls.current;
+    const board = controls.current?.closest('.ka-controller-play');
     if (!board) return;
     // Read the live box: observer entries can precede the shell's final grid layout.
     const measure = () => {
