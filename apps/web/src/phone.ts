@@ -160,7 +160,12 @@ export function createPhone(deps: PhoneDependencies, codeQuery: string | null, c
   }
   function message(message: HostMessage): void {
     if (message.t === 'view' && rejoinSeats(message.view)) { cancelConnecting(); view = { ...view, rejoinSeats: rejoinSeats(message.view) ?? [] }; changed(view); }
-    else if (message.t === 'view' && rejoinWaiting(message.view)) { view = { ...view, waiting: rejoinWaiting(message.view) ?? undefined }; changed(view); }
+    else if (message.t === 'view' && rejoinWaiting(message.view)) {
+      const waiting = rejoinWaiting(message.view);
+      // The host ends a rejoin with an explicit null/null snapshot, not an absent view.
+      view = { ...view, waiting: waiting && (waiting.message !== null || waiting.countdown !== null) ? waiting : undefined };
+      changed(view);
+    }
     else if (message.t === 'view' && roomPlayers(message.view)) { view = { ...view, players: roomPlayers(message.view) ?? [], roomLeaderName: message.view && typeof message.view === 'object' && !Array.isArray(message.view) && typeof message.view.leaderName === 'string' ? message.view.leaderName : undefined }; changed(view); }
     else if (message.t === 'seat') {
       view = { ...view, rejoinSeats: undefined };
