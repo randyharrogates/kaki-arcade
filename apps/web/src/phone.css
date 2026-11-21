@@ -319,8 +319,10 @@
 .phone-game-page .ka-controller-shell .ka-controller-header .ka-controller-player { grid-column: 1; grid-row: 1; overflow: hidden; }
 .phone-game-page .ka-controller-shell .phone-menu-actions { grid-column: 4; grid-row: 1; height: var(--ka-space-34); top: 0; align-items: center; }
 .phone-game-page .ka-controller-shell .ka-controller-header :is(.phone-menu-actions > button, .phone-menu-actions > div > button, .phone-session-button, .phone-header-action) {
-  position: relative; top: auto; min-width: var(--ka-button-in-play-width-floor); min-height: var(--remote-action-height); height: var(--remote-action-height); padding-block: 0; font-size: var(--ka-phone-type-13);
+  min-width: var(--ka-button-in-play-width-floor); min-height: var(--remote-action-height); height: var(--remote-action-height); padding-block: 0; font-size: var(--ka-phone-type-13);
 }
+/* Nested menu actions stay in flow; direct gameplay actions anchor to the bar. */
+.phone-game-page .ka-controller-shell .ka-controller-header :is(.phone-menu-actions > button, .phone-menu-actions > div > button) { position: relative; top: auto; }
 .phone-game-page .ka-controller-shell .ka-controller-header > :is(.phone-session-button, .phone-header-action) { position: absolute; top: var(--remote-action-top); }
 .phone-game-page .ka-controller-shell .ka-controller-header :is(.phone-menu-actions > button, .phone-menu-actions > div > button, .phone-session-button, .phone-header-action)::after {
   content: ''; position: absolute; inset: calc(-1 * var(--ka-space-8)) 0 auto; height: var(--remote-action-target);

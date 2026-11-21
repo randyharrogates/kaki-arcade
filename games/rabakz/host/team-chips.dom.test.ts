@@ -76,7 +76,9 @@ it('PLAT-025 RZ-012 renders team chips, ordered halves, awards and generic phone
             }, { count, split, name, phase });
             const result = await page.locator('.rz-footer').evaluate(footer => {
               const box = footer.getBoundingClientRect();
-              const scale = box.width / 1810;
+              const frame = footer.closest('.rz-frame');
+              if (!frame) throw new Error('Missing frame');
+              const scale = frame.getBoundingClientRect().width / 1920;
               return {
                 fit: document.querySelector('.rz-frame')?.getAttribute('data-fit'),
                 readable: Array.from(footer.querySelectorAll('header .rz-team-chip, header strong, .rz-outcome'), el => getComputedStyle(el).fontSize === '34px').every(Boolean),
@@ -96,6 +98,21 @@ it('PLAT-025 RZ-012 renders team chips, ordered halves, awards and generic phone
             expect(result.readable).toBe(true);
             expect(result.rows).toHaveLength(count);
             if (phase === 'lock-out') expect(await page.locator('.rz-team-status-accessible').filter({ hasText: /^Locked out / }).count()).toBe(2);
+            if (phase === 'lock-out') {
+              const locked = page.locator('.rz-footer .rz-team-player')
+                .filter({ has: page.locator('.rz-team-status-accessible', { hasText: /^Locked out / }) });
+              expect(await locked.count()).toBe(2);
+              expect(await locked.evaluateAll(rows => rows.every(row => {
+                const mark = row.querySelector('.rz-team-status-mark');
+                if (!mark?.textContent.trim()) return false;
+                const box = mark.getBoundingClientRect();
+                const bounds = row.getBoundingClientRect();
+                const style = getComputedStyle(mark);
+                return style.display !== 'none' && style.visibility === 'visible' && box.width > 0 && box.height > 0 &&
+                  box.left >= bounds.left - 1 && box.right <= bounds.right + 1 &&
+                  box.top >= bounds.top - 1 && box.bottom <= bounds.bottom + 1;
+              }))).toBe(true);
+            }
             expect(result.rows.every(r => r.inside && r.disc && r.twoLines && r.full && r.score)).toBe(true);
           }
         }
@@ -133,7 +150,9 @@ it('PLAT-025 RZ-012 renders team chips, ordered halves, awards and generic phone
               if (!context) throw new Error('Missing canvas');
               context.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
               const metrics = context.measureText(text.textContent);
-              const scale = band.width / 1810;
+              const frame = node.closest('.rz-frame');
+              if (!frame) throw new Error('Missing frame');
+              const scale = frame.getBoundingClientRect().width / 1920;
               const baseline = glyph.top + metrics.fontBoundingBoxAscent * scale;
               return { inkInside: baseline - metrics.actualBoundingBoxAscent * scale >= band.top - 1 && baseline + metrics.actualBoundingBoxDescent * scale <= band.bottom + 1, text: text.textContent, lines: range.getClientRects().length,
                 unclipped: node.scrollHeight <= node.clientHeight + 1,

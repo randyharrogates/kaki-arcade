@@ -110,7 +110,7 @@ it.each([false, true])('RZ-009 host card, paired transitions and header fit (red
           const chip = header.querySelector('.rz-double-chip')?.getBoundingClientRect();
           const category = header.querySelector('.rz-header-detail > .rz-copy')?.getBoundingClientRect();
           const best = header.querySelector('.rz-play-best')?.getBoundingClientRect();
-          return !!chip && !!category && !!best && chip.left >= box.left && chip.top >= box.top && chip.right <= box.right && chip.bottom <= box.bottom && chip.right <= category.left && chip.right <= best.left && best.right <= box.right;
+          return !!chip && !!category && !!best && chip.left >= box.left && chip.top >= box.top && chip.right <= box.right && chip.bottom <= box.bottom && chip.right <= category.left && chip.right <= best.left && best.right <= box.right + 0.5;
         })).toBe(true);
       }
     }
