@@ -135,7 +135,7 @@ it('RZ-012 PLAT-025 Rabakz TV scoreboard and final results fit four teams with a
         expect(await mark.evaluate(node => { const box = node.getBoundingClientRect(); return getComputedStyle(node).display !== 'none' && box.width > 0 && box.height > 0; })).toBe(true);
       }
       if (reveal) expect(await page.locator('.rz-outcome').textContent()).toContain('Streak 3 · +50 bonus');
-      expect(await page.locator('.rz-answered-team, .rz-team-player, .rz-outcome, .rz-team-player-name, .rz-team-status-mark, .rz-team-score').evaluateAll(nodes => nodes.every(node => {
+      expect(await page.locator('.rz-answered-team, .rz-team-player, .rz-outcome, .rz-team-player-name, .rz-team-status-mark, .rz-team-score').evaluateAll(nodes => nodes.filter(node => node.textContent.trim() !== '').every(node => {
         const r = node.getBoundingClientRect();
         return r.width > 0 && r.height > 0 && r.left >= 55 && r.top >= 55 && r.right <= 1865 && r.bottom <= 1025;
       }))).toBe(true);

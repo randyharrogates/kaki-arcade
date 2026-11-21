@@ -35,7 +35,8 @@ it('RZ-012 CSS consumes the model block height and bounds its content', () => {
   expect(css).toContain('.rz-answered-teams[data-multi] .rz-team-members { grid-auto-rows: var(--ka-space-55); row-gap: var(--ka-space-5); }');
   expect(css).toContain('.rz-answered-teams[data-multi] .rz-team-chip { line-height: var(--ka-space-34); }');
   expect(css).toContain('.rz-answered-teams[data-multi] .rz-team-player { height: var(--ka-space-55); }');
-  expect(css).toContain('.rz-answered-teams[data-multi] .rz-team-player-status > [aria-hidden] { display: block; }');
+  // At 3–4 teams the glyph and score share one 34 px line ("⊘ 1500"), never a stacked 21 px glyph.
+  expect(css).not.toMatch(/\[data-multi\][^{]*\.rz-team-status-mark \{[^}]*display: block/);
 });
 
 for (const counts of [[5, 1, 1, 1], [4, 4], [3, 2], [3, 3], [3, 3, 2], [3, 2, 1, 1]]) {
