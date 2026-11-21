@@ -78,4 +78,4 @@ assert phone A's private text is in A's DOM and absent from B's DOM and the host
 4. Re-shoot one Rabakz and one Tabao Rush phone still after the kit's felt wrapper change (no change
    expected; none taken since).
 5. Add a reduced-motion pick → locked capture to the next Peek Poker phone run.
-
+| K-14 | Scaled controller layouts painted a second, smaller dot texture over the play area (D-384 follow-up): the scaled surface copied the shell's treatment. Paint it once, on the unscaled shell. | CTRL-002 | K-13 | — | merged 74cb462e |

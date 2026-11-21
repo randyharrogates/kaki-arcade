@@ -2,6 +2,9 @@
 
 Newest first. One entry per closed slice, naming the requirement IDs.
 
+## 2026-11-21 — K-14 one texture on scaled controllers
+- Phone controllers whose layout is scaled to fit no longer show a second, smaller dot pattern over the controls; the play area keeps its one texture (DESIGN: one treatment per surface). (CTRL-002)
+
 ## 2026-11-21 — C-45 second game after results
 - After a finished game, the leader's phone presses on the TV picker are no longer dropped: the lobby settings view no longer moves the phone-action revision (found by the batch rerun of C-15). (PLAT-011, CTRL-001)
 
