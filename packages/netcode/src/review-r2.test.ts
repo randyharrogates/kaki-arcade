@@ -440,7 +440,7 @@ describe('round 2: new code under new faults', () => {
     expect(server.log.filter((m) => m.t === 'ice').length - before).toBe(ttlS ? 1 : 0);
     expect(host.iceExpiresAt).toBe(Infinity); host.stop();
   });
-  it.each([0, 1])('V12 phone refreshes expired ICE before accepting its first offer, ttl %i', async (ttlS) => {
+  it.each([0, 1, 40])('V12 phone refreshes ICE before expiry when accepting its first offer, ttl %i', async (ttlS) => {
     const clock = new Clock(); const server = new RealServer(clock); const configs: IceConfigurationLike[] = [];
     const phone = createPhoneTransport({ ...base(clock), code: CODE,
       socket: (url, protocols) => {
@@ -627,4 +627,114 @@ it('PLAT-009 in-place retries honour Retry-After across online events', async ()
   await settle(clock, 59999); expect(attempts).toBe(0);
   await settle(clock, 1); expect(attempts).toBe(1);
   host.stop();
+});
+it('NET-004 maps actual phone deadline and never blames relay after control opened', async () => {
+  for (const opened of [false, true]) {
+    const clock = new Clock(); const pc = new FakePC(clock); const errors: string[] = [];
+    const peer = createPeer({ ...base(clock), role: 'phone', connectionId: 'p', ice: { ...grant(), relay: 'limit-reached' }, factory: () => pc, signal: noop, onError: error => { errors.push(error); } });
+    peer.signal({ kind: 'offer', sdp: 'offer' }); await flush();
+    if (opened) { const control = new FakeChannel('kaki-control', clock); pc.channels.push(control); pc.ondatachannel?.({ channel: control }); control.open(); }
+    if (opened) { pc.connectionState = 'failed'; pc.onconnectionstatechange?.(); }
+    else clock.advance(15001);
+    expect(errors).toEqual(opened ? [] : ['relay-limit-reached']); peer.close();
+  }
+});
+it('NET-003 host refresh starts thirty seconds before expiry, including a legacy withheld ttl zero', async () => {
+  for (const ttlS of [60, 0]) {
+    const clock = new Clock(); const server = new RealServer(clock);
+    const host = await createHostTransport({ ...base(clock), socket: server.socket, credentials: { code: CODE, hostToken: SECRET }, fetch: () => { throw new Error('unused'); }, factory: () => new FakePC(clock), onRoom: noop, onPeer: noop, onError: noop });
+    await settle(clock, 100);
+    const socket = [...server.live.values()][0];
+    socket?.receive(JSON.stringify({ v, t: 'ice', ice: { ...grant(), ttlS, relay: 'limit-reached' } }));
+    const now = clock.now(); expect(host.iceExpiresAt).toBe(now + 60000);
+    clock.advance(29999); expect(host.refreshIceIfExpired()).toBe(false);
+    clock.advance(1); expect(host.refreshIceIfExpired()).toBe(true); host.stop();
+  }
+});
+
+it.each(['phone', 'host'] as const)('NET-004 %s control-open suppresses fail and deadline errors even with input closed', async role => {
+  for (const failure of ['deadline', 'failed']) {
+    const clock = new Clock(); const pc = new FakePC(clock); const errors: string[] = [];
+    const peer = createPeer({ ...base(clock), role, connectionId: 'p', ice: { ...grant(), relay: 'limit-reached' }, factory: () => pc, signal: noop, onError: error => { errors.push(error); } });
+    if (role === 'phone') { peer.signal({ kind: 'offer', sdp: 'offer' }); await flush(); }
+    const control = role === 'host' ? pc.channels.find(c => c.label === 'kaki-control') : new FakeChannel('kaki-control', clock);
+    if (!control) throw new Error('Missing control');
+    if (role === 'phone') pc.ondatachannel?.({ channel: control });
+    control.open();
+    if (failure === 'deadline') clock.advance(15001);
+    else { pc.connectionState = 'failed'; pc.onconnectionstatechange?.(); }
+    expect(peer.closed).toBe(true); expect(errors).toEqual([]);
+  }
+});
+it('NET-003 messagePeer refreshes in the early window, before expiry', async () => {
+  const clock = new Clock(); const server = new RealServer(clock);
+  const host = await createHostTransport({ ...base(clock), socket: server.socket, credentials: { code: CODE, hostToken: SECRET }, fetch: () => { throw new Error('unused'); }, factory: () => new FakePC(clock), onRoom: noop, onPeer: noop, onError: noop });
+  await settle(clock, 100);
+  [...server.live.values()][0]?.receive(JSON.stringify({ v, t: 'ice', ice: { ...grant(), ttlS: 60 } }));
+  await settle(clock, 31000);
+  const before = server.log.filter(m => m.t === 'ice').length;
+  createPhonePairing({ ...base(clock), socket: server.socket, code: CODE, onMessage: noop, onError: noop });
+  await settle(clock, 100);
+  expect(server.log.filter(m => m.t === 'ice').length).toBe(before + 1); host.stop();
+});
+it('NET-003 legacy created and joined withheld ttl zero expires', async () => {
+  const clock = new Clock(); const server = new RealServer(clock);
+  const wrap: typeof server.socket = (url, protocols) => {
+    const s = server.socket(url, protocols); const receive = s.receive.bind(s);
+    s.receive = data => { const m = JSON.parse(data as string) as { t: string; ice?: IceGrant };
+      if (m.t === 'created' || m.t === 'joined') m.ice = { ...grant(), ttlS: 0, relay: 'limit-reached' };
+      receive(JSON.stringify(m)); }; return s;
+  };
+  const host = await createHostTransport({ ...base(clock), socket: wrap, credentials: { code: CODE, hostToken: SECRET }, fetch: () => { throw new Error('unused'); }, factory: () => new FakePC(clock), onRoom: noop, onPeer: noop, onError: noop });
+  await settle(clock, 100); expect(host.iceExpiresAt).toBe(60000);
+  const phone = createPhoneTransport({ ...base(clock), socket: wrap, code: CODE, factory: () => new FakePC(clock), onJoined: noop, onPeer: noop, onError: noop });
+  await settle(clock, 100);
+  await settle(clock, 31000);
+  const phoneSocket = [...server.live.values()][1];
+  phoneSocket?.receive(JSON.stringify({ v, t: 'from-host', step: { kind: 'offer', sdp: 'offer' } }));
+  await settle(clock, 100); expect(server.log.filter(m => m.t === 'ice')).toHaveLength(1);
+  phone.stop(); host.stop();
+});
+it.each(['phone', 'host'] as const)('NET-004 %s queued SDP failure after control-open closes silently', async role => {
+  const clock = new Clock(); const pc = new FakePC(clock); const errors: string[] = [];
+  const peer = createPeer({ ...base(clock), role, connectionId: 'p', ice: { ...grant(), relay: 'limit-reached' }, factory: () => pc, signal: noop, onError: error => { errors.push(error); } });
+  await flush();
+  const control = role === 'host' ? pc.channels.find(c => c.label === 'kaki-control') : new FakeChannel('kaki-control', clock);
+  if (!control) throw new Error('Missing control');
+  if (role === 'phone') pc.ondatachannel?.({ channel: control });
+  control.open();
+  pc.setRemoteDescription = () => Promise.reject(new Error('SDP rejected'));
+  peer.signal({ kind: role === 'host' ? 'answer' : 'offer', sdp: 'rejected' });
+  await flush(); expect(peer.closed).toBe(true); expect(errors).toEqual([]);
+});
+
+it('NET-003 degraded join refreshes on the first offer and builds the next peer with TURN', async () => {
+  const clock = new Clock(); const server = new RealServer(clock); const configs: IceConfigurationLike[] = [];
+  const turn: IceGrant = { servers: [{ urls: ['turn:relay.example:3478'], username: 'u', credential: 'c' }], ttlS: 3600, relay: 'available' };
+  const phone = createPhoneTransport({ ...base(clock), code: CODE,
+    socket: (url, protocols) => {
+      const socket = server.socket(url, protocols); const receive = socket.receive.bind(socket);
+      socket.receive = data => {
+        const message = JSON.parse(data as string) as { t: string; ice?: IceGrant };
+        if (message.t === 'joined') message.ice = { servers: [{ urls: ['stun:degraded.example'], username: null, credential: null }], ttlS: 30, relay: 'off' };
+        if (message.t === 'ice') message.ice = turn;
+        receive(JSON.stringify(message));
+      }; return socket;
+    }, factory: config => { configs.push(config); return new FakePC(clock); }, onJoined: noop, onPeer: noop, onError: noop });
+  await settle(clock, 100);
+  expect(configs).toHaveLength(1);
+  const host = await createHostTransport({ ...base(clock), socket: server.socket, credentials: { code: CODE, hostToken: SECRET }, fetch: () => { throw new Error('unused'); }, factory: () => new FakePC(clock), onRoom: noop, onPeer: noop, onError: noop });
+  await settle(clock, 100);
+  expect(server.log.filter(message => message.t === 'ice')).toHaveLength(1);
+  expect(configs).toHaveLength(2);
+  expect(configs.at(-1)?.iceServers).toEqual([{ urls: ['turn:relay.example:3478'], username: 'u', credential: 'c' }]);
+  expect(phone.peer?.hasRemoteDescription).toBe(true); phone.stop(); host.stop();
+});
+it('NET-003 host cannot queue renewal before its first created grant', async () => {
+  const clock = new Clock(); const socket = new FakeSocket();
+  const host = await createHostTransport({ ...base(clock), socket: () => socket, credentials: { code: CODE, hostToken: SECRET }, fetch: () => { throw new Error('unused'); }, factory: () => new FakePC(clock), onRoom: noop, onPeer: noop, onError: noop });
+  expect(host.refreshIceIfExpired()).toBe(false);
+  socket.open(); expect(socket.sent.some(message => (JSON.parse(message) as { t: string }).t === 'relay')).toBe(false);
+  socket.receive(JSON.stringify({ v, t: 'created', code: CODE, hostToken: SECRET, reopened: false, ice: { ...grant(), ttlS: 30 } }));
+  expect(host.refreshIceIfExpired()).toBe(true); host.stop();
 });

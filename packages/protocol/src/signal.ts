@@ -115,7 +115,9 @@ export interface IceServer {
  * - `limit-reached`  the monthly relay limit has been passed, so they are not (NET-004). If
  *                    no direct link forms, the phone tells its player to join the same Wi-Fi
  *                    as the big screen.
- * - `off`            this pairing server has no relay (local development)
+ * - `off`            no TURN servers: an unconfigured pairing server (local development; empty
+ *                    list), or a short-lived STUN-only fallback while the configured provider
+ *                    is slow or failing (D-372)
  */
 export const RELAY_STATES = ['available', 'limit-reached', 'off'] as const;
 export type RelayState = (typeof RELAY_STATES)[number];
@@ -123,7 +125,10 @@ export type RelayState = (typeof RELAY_STATES)[number];
 /** The ICE servers to use for a handshake. */
 export interface IceGrant {
   readonly servers: IceServer[];
-  /** Seconds until relay credentials in `servers` stop working. 0 when there are none. */
+  /** Grant lifetime in seconds; clients refresh 30 s before expiry. TURN grants default to
+   * 3600 s, STUN-only fallbacks use 30 s and withheld grants (`limit-reached`) 60 s. Zero means
+   * no expiry: unconfigured local mode or the empty POST /rooms creation reply (ignored by
+   * pairing clients); credentials are issued on the authenticated host WebSocket upgrade. */
   readonly ttlS: number;
   readonly relay: RelayState;
 }
