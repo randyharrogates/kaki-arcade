@@ -47,7 +47,7 @@ it('PLAT-006 validates all four kinds, refuses cross-field changes and permits m
 async function hostFixture(index = 0) {
   const clock = new Clock(); const storage = new MemoryStorage(); let cb: DialCallbacks | undefined; let serial = 0;
   let resolve: ((value: PreparedSetup) => void) | undefined;
-  const session = { setup: vi.fn<(id: string, teams: boolean) => Promise<PreparedSetup>>(() => new Promise<PreparedSetup>(done => { resolve = done; })), start: vi.fn(() => Promise.resolve()) };
+  const session = { setup: vi.fn<(id: string, teams: boolean) => Promise<PreparedSetup>>(() => new Promise<PreparedSetup>(done => { resolve = done; })), start: vi.fn(() => Promise.resolve()), stop: vi.fn() };
   const host = createHost({ clock, storage, session, mintToken: () => String(++serial).padStart(32, '0'), dial: (_c, callbacks) => { cb = callbacks; return Promise.resolve({ credentials: { code: CODE, hostToken: SECRET }, reopened: false, stop() { /* Fixture. */ } }); } }, () => undefined);
   await host.start();
   const messages: HostMessage[] = [];
@@ -282,4 +282,141 @@ it('PLAT-020 D-359 TV settings refuse non-leaders and invalid Start, retaining m
   for (let i = 0; i < 3; i++) key('ArrowDown');
   key('Enter'); expect(f.session.start).not.toHaveBeenCalled();
   f.clock.advance(150); key('Escape'); expect(f.host.picker.screen).toBe('picker'); f.host.stop();
+});
+
+it('PLAT-020/025/006 focuses the first loaded field until the leader moves, resetting on expansion', async () => {
+  const f = await hostFixture(2);
+  const key = (key: string) => f.cb?.control('one', { v: 1, t: 'action', rev: 0, viewRev: f.host.teamSetup?.revision, data: { control: 'console-menu', key } });
+  expect(f.host.teamSetup?.focus).toEqual({ row: 0, option: null });
+  await f.finish();
+  expect(f.host.teamSetup?.focus).toEqual({ row: 0, option: null });
+  key('ArrowDown'); key('Enter');
+  expect(f.host.teamSetup?.focus).toEqual({ row: 1, option: 0 });
+  key('Escape');
+  f.input('back'); f.input('select');
+  await f.finish();
+  expect(f.host.teamSetup?.focus).toEqual({ row: 0, option: null });
+  f.host.stop();
+});
+
+it.each(['start', 'back'] as const)('PLAT-020/025/006 keeps %s focused when four settings finish loading', async action => {
+  const f = await hostFixture(2);
+  const key = (key: string) => f.cb?.control('one', { v: 1, t: 'action', rev: 0, viewRev: f.host.teamSetup?.revision, data: { control: 'console-menu', key } });
+  key('ArrowDown');
+  if (action === 'back') key('ArrowDown');
+  expect(f.host.teamSetup?.focus).toEqual({row: action === 'start' ? 1 : 2, option:null});
+  if (action === 'start') {
+    key('Enter');
+    expect(f.session.start).not.toHaveBeenCalled();
+    expect(f.host.picker.screen).toBe('start');
+  }
+  await f.finish();
+  expect(f.host.teamSetup?.focus).toEqual({row: fields.length + (action === 'start' ? 1 : 2), option:null});
+  f.clock.advance(150); key('Enter');
+  if (action === 'start') expect(f.session.start).toHaveBeenCalledTimes(1);
+  else { expect(f.host.picker.screen).toBe('picker'); expect(f.session.start).not.toHaveBeenCalled(); }
+  f.host.stop();
+});
+it('PLAT-020/025 safely leaves an open field when a later Teams revision replaces the schema', async () => {
+  const f = await hostFixture(2); await f.finish();
+  const key = (key: string) => f.cb?.control('one', {v:1,t:'action',rev:0,viewRev:f.host.teamSetup?.revision,data:{control:'console-menu',key}});
+  key('ArrowDown');
+  key('Enter'); expect(f.host.teamSetup?.focus).toEqual({row:1,option:0});
+  f.host.teamInput('one','teams-toggle');
+  expect(f.host.teamSetup?.focus).toEqual({row:0,option:null});
+  await f.finish({fields: [fields[2]]} as SettingsSchema<object>);
+  expect(f.host.teamSetup?.focus).toEqual({row:1,option:null});
+  f.host.stop();
+});
+
+
+it.each([0, 1, 2].flatMap(index => (['continue-results', 'play-again', 'return-to-setup', 'failed-start'] as const).map(route => ({ index, route }))))('PLAT-020/025 resets moved focus on $route setup re-entry for game $index', async ({ index, route }) => {
+  const f = await hostFixture(index);
+  const startRow = fields.length + Number(index === 2);
+  const key = (key: string) => f.cb?.control('one', { v: 1, t: 'action', rev: 0, viewRev: f.host.teamSetup?.revision, data: { control: 'console-menu', key } });
+  try {
+    await f.finish();
+    for (let row = 0; row < startRow; row++) key('ArrowDown');
+    expect(f.host.teamSetup?.focus).toEqual({ row: startRow, option: null });
+    if (route === 'failed-start') f.session.start.mockRejectedValueOnce(new Error('Failed start'));
+    f.clock.advance(150); key('Enter');
+    expect(f.session.start).toHaveBeenCalledTimes(1);
+    await Promise.resolve(); await Promise.resolve();
+    if (route === 'return-to-setup') f.host.sessionEvent({ type: 'picker', returnToSetup: true });
+    else if (route !== 'failed-start') {
+      f.host.sessionEvent({ type: 'results', results: { mode: 'players', players: [] } });
+      expect(f.host.teamSetup?.focus).toEqual({ row: 0, option: null });
+      if (route === 'continue-results') f.host.continueResults();
+      else {
+        f.host.playAgain();
+        await Promise.resolve();
+        f.host.sessionEvent({ type: 'results', results: { mode: 'players', players: [] } });
+      }
+    }
+    await f.finish();
+    expect(f.host.teamSetup?.settings?.fields).toHaveLength(fields.length);
+    expect(f.host.teamSetup?.focus).toEqual({ row: 0, option: null });
+  } finally { f.host.stop(); }
+});
+
+it.each(['Enter', 'ArrowLeft', 'ArrowRight'])('PLAT-020/025 retains Teams after a loading %s toggle without movement', async action => {
+  const f = await hostFixture(2);
+  try {
+    f.cb?.control('one', { v: 1, t: 'action', rev: 0, viewRev: f.host.teamSetup?.revision, data: { control: 'console-menu', key: action } });
+    expect(f.host.teamSetup?.enabled).toBe(true);
+    await f.finish();
+    expect(f.host.teamSetup?.focus).toEqual({ row: fields.length, option: null });
+  } finally { f.host.stop(); }
+});
+
+it('PLAT-020/006 retains Ali Bomb Start after a disabled loading attempt without movement', async () => {
+  const f = await hostFixture(1);
+  try {
+    f.cb?.control('one', { v: 1, t: 'action', rev: 0, viewRev: f.host.teamSetup?.revision, data: { control: 'console-menu', key: 'Enter' } });
+    expect(f.session.start).not.toHaveBeenCalled();
+    await f.finish();
+    expect(f.host.teamSetup?.focus).toEqual({ row: fields.length, option: null });
+  } finally { f.host.stop(); }
+});
+
+
+it('NFR-REL PERF-030 C-46 keeps a running match through clock resync and waiting', async () => {
+  const f = await hostFixture();
+  try {
+    await f.finish(); f.input('start'); await Promise.resolve();
+    f.session.stop.mockClear();
+    expect(f.host.room.phase).toBe('playing');
+    const picker = f.host.picker;
+    const room = f.host.room;
+    const messages = f.messages.length;
+    f.host.sessionEvent({ type: 'clock-resync', droppedMs: 150, sequence: 1 });
+    f.host.sessionEvent({ type: 'waiting', message: null, countdown: null });
+    expect(f.host.room).toBe(room);
+    expect(f.host.picker).toBe(picker);
+    expect(f.messages).toHaveLength(messages);
+    expect(f.session.stop).not.toHaveBeenCalled();
+    f.host.sessionEvent({ type: 'paused', paused: true });
+    expect(f.host.room.phase).toBe('paused');
+    f.host.sessionEvent({ type: 'clock-resync', droppedMs: 150, sequence: 2 });
+    expect(f.host.room.phase).toBe('paused');
+    expect(f.session.stop).not.toHaveBeenCalled();
+    f.host.sessionEvent({ type: 'paused', paused: false });
+    expect(f.host.room.phase).toBe('playing');
+    f.host.sessionEvent({ type: 'results', results: { mode: 'players', players: [] } });
+    expect(f.host.room.phase).toBe('results');
+    expect(f.session.stop).not.toHaveBeenCalled();
+  } finally { f.host.stop(); }
+});
+
+it.each(['picker', 'error'] as const)('NFR-REL C-46 stops the session for %s', async type => {
+  const f = await hostFixture();
+  try {
+    await f.finish(); f.input('start'); await Promise.resolve();
+    f.session.stop.mockClear();
+    f.host.sessionEvent(type === 'picker' ? { type } : { type, seed: 1, step: 0, operation: 'step' });
+    expect(f.session.stop).toHaveBeenCalledTimes(1);
+    expect(f.host.room.phase).toBe('lobby');
+    expect(f.host.picker.screen).toBe(type === 'error' ? 'start' : 'picker');
+    if (type === 'error') expect(f.host.picker.error).toBeTruthy();
+  } finally { f.host.stop(); }
 });

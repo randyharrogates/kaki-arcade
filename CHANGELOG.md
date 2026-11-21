@@ -2,6 +2,24 @@
 
 Newest first. One entry per closed slice, naming the requirement IDs.
 
+## 2026-11-21 — C-46 a slow frame no longer ends the match
+- One long frame on the TV (about 200 ms, e.g. a garbage-collection pause) used to end the running game and return to the game picker with no message. The host now handles every session event by name; a clock resync only corrects the display. Found by the X-08 soak. (NFR-REL, PLAT-020, PERF-030)
+
+## 2026-11-21 — K-14 one texture on scaled controllers
+- Phone controllers whose layout is scaled to fit no longer show a second, smaller dot pattern over the controls; the play area keeps its one texture (DESIGN: one treatment per surface). (CTRL-002)
+
+## 2026-11-21 — C-45 second game after results
+- After a finished game, the leader's phone presses on the TV picker are no longer dropped: the lobby settings view no longer moves the phone-action revision (found by the batch rerun of C-15). (PLAT-011, CTRL-001)
+
+## 2026-11-21 — T-22 phone/rules boundary merged
+- Phones no longer load anything from Wok Kaki's rules folder: the phone picture declarations moved to a data-only module, and a test walks the phone-side import graph (found by the batch rerun of C-09). (TR-064, PLAT-020)
+
+## 2026-11-21 — K-13 controller layout checks merged
+- The stick and four-button ring now shrinks its gap before its buttons (D-306): Wok Kaki's phone buttons are 108/110/121 px with 13/21/21 px gaps at 667/844/932 wide. Layouts too big for the phone are scaled and centred so nothing is cut off (D-384). "Not now" on the motion prompt is styled like its sibling. Controller UAT scripts follow the current decisions. (CTRL-002, CTRL-007)
+
+## 2026-11-21 — C-44 TV settings focus merged
+- A press on the TV settings card during "Loading settings…" no longer lands on a different row once the settings arrive: the focus keeps its item if the leader moved, starts on the first setting otherwise, and resets when the card reopens after a round or a failed start. (PLAT-006, PLAT-020, PLAT-025)
+
 ## 2026-11-21 — C-43 lobby reveal check merged
 - C-07's seat-reveal check now reads the seat's own overlap layers; the masked reveal was always there. C-07 passes. (PLAT-004)
 

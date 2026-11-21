@@ -33,10 +33,11 @@ describe('TR-020 phone controls', () => {
       for (const [width,height] of [[844,390],[667,375],[932,430]] as const) {
         const placed = placeController(layout,view,{width,height:height-68},true,{}, {width,height});
         expect(placed.fits, `${String(width)} ${String(state.phase)}`).toBe(true);
+        if (state.phase === 'play') expect(placed.gap).toBe(({ 667: 13, 844: 21, 932: 21 })[width]); // D-306 / D-384.
         const buttons = placed.parts.filter(p => p.control.kind === 'button');
         expect(buttons).toHaveLength(state.phase === 'play' ? 4 : 2);
         for (const part of buttons) {
-          if (state.phase === 'play') expect(part.width).toBeCloseTo(({ 667: 103.033333, 844: 112.2, 932: 123.2 })[width]);
+          if (state.phase === 'play') expect(part.width).toBeCloseTo(({ 667: 108, 844: 110, 932: 121 })[width]);
           expect(part.width).toBeGreaterThanOrEqual((width >= 844 ? 110 : 89)-0.01);
           expect(part.height).toBe(part.width);
         }
@@ -83,7 +84,7 @@ describe('TR-020 phone controls', () => {
         left: margin, top: margin + 21, width: stickWidth, height: height - 2 * margin - 21,
       });
       const size = height === 776 ? 100 : 110;
-      const step = (size + 13) / Math.SQRT2;
+      const step = Math.ceil((size + 13) / Math.SQRT2 * 64) / 64;
       const left = height === 776 ? 117 : width - (height === 290 ? 289 : 292);
       const top = height === 776 ? 268 : height === 322 ? 29 : margin;
       const offsets = { 'face-top': [step, 0], 'face-left': [0, step],

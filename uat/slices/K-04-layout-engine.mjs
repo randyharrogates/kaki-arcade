@@ -18,6 +18,13 @@ export default async function layoutEngine(h) {
     await page.setViewportSize({ width,height });
     for (const name of names) await h.step(`${name}-${String(width)}x${String(height)}`,async () => {
       await open(name);
+      // K-06 hides controls during permission: measure them only after declining.
+      const decline = page.getByRole('button', { name:'Not now',exact:true });
+      if (await decline.isVisible()) {
+        if (name === 'stick-faces' && width === 844) await h.shot('stick-faces-844-motion-prompt',page);
+        if (name === 'every' && width === 667) await h.shot('every-667-motion-prompt',page);
+        await decline.click();
+      }
       const geometry = await page.locator('.ka-layout-engine').evaluate(engine => {
         const play = engine.closest('.ka-controller-play');
         if (!play) throw new Error('Missing play area');
@@ -38,26 +45,46 @@ export default async function layoutEngine(h) {
             labelFits:node.scrollWidth <= node.clientWidth && node.scrollHeight <= node.clientHeight,
             label:(() => { const r = node.querySelector('span')?.getBoundingClientRect(); return r ? { left:r.left-box.left,right:r.right-box.left,height:r.height } : null; })() };
         });
-        return { width:box.width,height:box.height,targets,
+        const scale = engine.getBoundingClientRect().width / engine.clientWidth;
+        return { width:box.width,height:box.height,targets,scale,
           note:note ? { left:note.left-box.left,top:note.top-box.top,right:note.right-box.left,bottom:note.bottom-box.top } : null };
       });
       for (const target of geometry.targets) {
-        assert.ok(target.width >= (target.face ? faceFloor : 89)-0.01 && target.height >= (target.face ? faceFloor : 68)-0.01,`${name}: ${target.id} retains its floor even on an insufficient canvas`);
+        assert.ok(target.width/geometry.scale >= (target.face ? faceFloor : 89)-0.01 && target.height/geometry.scale >= (target.face ? faceFloor : 68)-0.01,`${name}: ${target.id} retains its floor even on an insufficient canvas`);
       }
+      // D-328/D-329 deliberately scale an insufficient canvas uniformly;
+      // floors above are checked before that explicit scale, never silently waived.
+      assert.ok(geometry.scale > 0 && geometry.scale <= 1);
       // 'every' is a stress fixture that lists every kind at once; no phone can hold it at the floors,
-      // so the engine must say so rather than shrink anything below them.
+      // so placement reports false while D-328/D-329 scales its preserved floors.
       const fits = await page.locator('.ka-layout-engine').getAttribute('data-fits');
-      if (name === 'every') { assert.equal(fits,'false','every: reported as not fitting'); await h.shot(`every-${String(width)}`,page); return; }
+      if (name === 'every') {
+        for (const target of geometry.targets) assert.ok(target.left >= -0.5 && target.top >= -0.5 && target.right <= geometry.width+0.5 && target.bottom <= geometry.height+0.5,`every: ${target.id} inside play box`);
+        assert.equal(fits,'false','every: reported as not fitting'); await h.shot(`every-${String(width)}`,page); return; }
       const diamond = ['stick-faces','shoulders','disabled-faces'].includes(name);
       const cannotFit = diamond && geometry.height < faceFloor*(1+2*95/110)+16;
       if (cannotFit) { assert.equal(fits,'false','square diamond retains its floor on an insufficient canvas'); await h.shot(`${name}-${String(width)}`,page); return; }
       const margin = Number(await page.locator('.ka-layout-engine').getAttribute('data-margin'));
       const gap = Number(await page.locator('.ka-layout-engine').getAttribute('data-gap'));
-      assert.ok(gap === 13 || gap === 8 || gap === 5, `${name}: valid gap`);
+      assert.ok((name === 'stick-faces' ? [34,21,13] : [13,8,5]).includes(gap), `${name}: valid gap`);
       if (gap === 5) assert.equal(margin,8,`${name}: compact gaps follow compact margin`);
       // Independent floor sums: D-122 scaled diamond, 296 px grid, and edge margins.
-      const expectedMargin = (diamond && geometry.height < faceFloor*(1+2*95/110)+26) || (['picker','peek-pick'].includes(name) && geometry.height < 322) ? 8 : 13;
-      const expectedGap = ['picker','peek-pick'].includes(name) && geometry.height < 312 ? 5 : expectedMargin;
+      // D-306 gives the stick + four faces its own ring-gap and edge ladder.
+      const ring = name === 'stick-faces';
+      const ringFloor = width >= 844 ? 110 : 89;
+      /** @param {number} size @param {number} ringGap */
+      const ringSpan = (size, ringGap) => size + 2*(size+ringGap)/Math.SQRT2;
+      const ringMargin = [13,8,5].find(m => Math.ceil(ringSpan(ringFloor,13)) <= Math.floor(Math.min(geometry.height-2*m,geometry.width-3*m-ringFloor))) ?? 5;
+      const ringAvailable = Math.floor(Math.min(geometry.height-2*ringMargin,geometry.width-3*ringMargin-ringFloor));
+      const ringPreferred = await page.evaluate(async ({ width,height,path }) => {
+        /** @type {unknown} */
+        const loaded = await import(path);
+        const kit = /** @type {{buttonSizes:(viewport:{width:number;height:number}) => {face:number}}} */ (loaded);
+        return kit.buttonSizes({ width,height }).face;
+      },{ width,height,path:`/@fs${join(process.cwd(),'packages/ui/src/buttons.ts')}` });
+      const ringGap = [34,21,13].find(g => ringSpan(ringPreferred,g) <= ringAvailable) ?? 13;
+      const expectedMargin = ring ? ringMargin : (diamond && geometry.height < faceFloor*(1+2*95/110)+26) || (['picker','peek-pick'].includes(name) && geometry.height < 322) ? 8 : 13;
+      const expectedGap = ring ? ringGap : ['picker','peek-pick'].includes(name) && geometry.height < 312 ? 5 : expectedMargin;
       assert.equal(margin,expectedMargin,`${name}: D-117 margin from floor sums`);
       assert.equal(gap,expectedGap,`${name}: D-118 spacing from floor sums`);
       if (diamond) {
@@ -93,7 +120,10 @@ export default async function layoutEngine(h) {
         assert.ok(a.width >= (a.face ? faceFloor : 89)-0.01 && a.height >= (a.face ? faceFloor : 68)-0.01,`${name}: ${a.id} target floor`);
         if (a.face) assert.ok(a.width >= faceFloor-0.01 && a.height >= faceFloor-0.01,`${name}: ${a.id} D-122 face floor at ${String(width)}`);
         for (const b of geometry.targets.slice(index+1)) {
-          const minimumGap = a.grid && b.grid && gap === 13 ? 8 : gap;
+          // D-306 reports face-ring spacing only. The stick column keeps
+          // the edge step (13 → 8 → 5); other fixtures retain D-117/118.
+          const pairGap = ring && !(a.face && b.face) ? margin : gap;
+          const minimumGap = a.grid && b.grid && pairGap === 13 ? 8 : pairGap;
           const distance = a.face && b.face ? Math.hypot((a.left+a.right-b.left-b.right)/2,(a.top+a.bottom-b.top-b.bottom)/2)-(a.width+b.width)/2 : Math.hypot(Math.max(a.left-b.right,b.left-a.right,0),Math.max(a.top-b.bottom,b.top-a.bottom,0));
           assert.ok(distance >= minimumGap-0.01,`${name}: ${a.id} gap to ${b.id} at least ${String(minimumGap)}`);
           assert.ok((a.face && b.face) || a.right <= b.left+0.01 || b.right <= a.left+0.01 || a.bottom <= b.top+0.01 || b.bottom <= a.top+0.01,`${name}: ${a.id} overlaps ${b.id}`);
