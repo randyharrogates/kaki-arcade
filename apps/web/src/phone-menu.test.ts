@@ -72,3 +72,39 @@ it('CTRL-001 PLAT-034 PLAT-008 rejoin wait blocks the controller and leaves labe
   expect(panel.find(node => node.props.waiting === true)?.props.remove).toBe(remove);
   expect(send).not.toHaveBeenCalled();
 });
+
+it.each([true, false])('PLAT-035 PLAT-023 PLAT-008 CTRL-001 rejoin wait → countdown → playing (leader=%s)', leader => {
+  const resume = vi.fn();
+  const base = { ...phoneView('lobby', { seat: 1, phase: 'paused' }), connected: true, leader };
+  const render = (waiting: typeof base.waiting, phase: typeof base.phase = 'paused') => nodes(GameController({
+    view: { ...base, phase, waiting }, controller: { seat: 1, name: 'Mei', link: 'connected', theme: 'console' },
+    send: vi.fn(), sessionCommand: resume,
+  }));
+  const button = (tree: ReturnType<typeof nodes>, label: string) => tree.filter(node => node.type === 'button' && node.props.children === label);
+  const away = render({ message: 'Waiting for Randy to rejoin', countdown: null });
+  expect(away.find(node => node.type === 'h2')?.props.children).toBe('Waiting for Randy to rejoin');
+  expect(button(away, 'Carry on without them')).toHaveLength(1);
+  expect(button(away, 'Carry on without them')[0]?.props.disabled).toBe(!leader);
+  expect(button(away, 'Resume')).toHaveLength(0);
+  expect(button(away, 'Players')).toHaveLength(1);
+  expect(button(away, 'Leave')).toHaveLength(1);
+  expect(away.find(node => node.props.identity === 'waiting')?.props).toMatchObject({ fade: true, tempo: 'base' });
+  for (const countdown of [3, 2, 1]) {
+    const tree = render({ message: 'Waiting for Randy to rejoin', countdown });
+    expect(tree.find(node => node.type === 'h2')?.props.children).toBe(`Back in ${String(countdown)}`);
+    expect(button(tree, 'Carry on without them')).toHaveLength(0);
+    expect(button(tree, 'Resume')).toHaveLength(leader ? 1 : 0);
+    expect(button(tree, 'Quit to picker')).toHaveLength(0);
+    expect(tree.some(node => node.props.children === 'Only the leader can quit.')).toBe(false);
+    expect(tree.find(node => node.props.class === 'phone-game-controls')?.props.inert).toBe(true);
+    expect(tree.find(node => node.props.identity === 'countdown')?.props).toMatchObject({ fade: true, tempo: 'base' });
+    if (leader) (button(tree, 'Resume')[0]?.props.onClick as () => void)();
+  }
+  expect(resume).toHaveBeenCalledTimes(leader ? 3 : 0);
+  if (leader) expect(resume).toHaveBeenLastCalledWith();
+  const playing = render(undefined, 'playing');
+  expect(playing.some(node => node.props.class === 'phone-game-veil phone-waiting-veil')).toBe(false);
+  expect(button(playing, 'Resume')).toHaveLength(0);
+  expect(button(playing, 'Carry on without them')).toHaveLength(0);
+  expect(playing.find(node => node.props.class === 'phone-game-controls')?.props.inert).toBe(false);
+});
