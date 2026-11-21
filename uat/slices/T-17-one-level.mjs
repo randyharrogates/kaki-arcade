@@ -1,3 +1,5 @@
+import { tvAction } from '../../tools/uat/tv-select.js';
+// D-355: public selections use the leader phone remote on the TV.
 import assert from 'node:assert/strict';
 import { floorRoute, stationWorkDone, walkPoints } from '../../tools/uat/walk.js';
 /** @typedef {import('playwright').Page} Page */
@@ -66,7 +68,7 @@ export async function start(h,phones,index=0) {
   const leader=phones[0];assert.ok(leader);
   await leader.getByRole('button',{name:'Pick a game',exact:true}).click();
   await h.host.locator('[data-game="tabao-rush"][data-focused="true"]').waitFor();
-  await leader.getByRole('button',{name:'Select',exact:true}).click();await leader.getByRole('button',{name:'Start',exact:true}).click();
+  await tvAction(h, leader, 'Select');await tvAction(h, leader, 'Start');
   await chooseLevel(h,leader,index);
   await readyPhones(phones);
   await leader.getByRole('button',{name:'Skip tutorial',exact:true}).click();
@@ -194,7 +196,7 @@ export default async function oneLevel(h) {
     await movingStrip(h,'cooks-moving',phones.slice(0,3));
     const threeAfter=(await view(h.host)).cooks;assert.ok(threeAfter.length>=3&&threeAfter.every(c=>{const old=threeBefore.find(b=>b.id===c.id);return old&&Math.hypot(c.x-old.x,c.y-old.y)>0.1;}),'a cook did not move in the three-cook strip');
     await still(h,'eight-phones-five-watching',phones);
-    await finish(h);const leader=phones[0];assert.ok(leader);await leader.getByRole('button',{name:'Play again',exact:true}).click();await chooseLevel(h,leader);await readyPhones(phones);
+    await finish(h);const leader=phones[0];assert.ok(leader);await tvAction(h, leader, 'Play again');await chooseLevel(h,leader);await readyPhones(phones);
     await phones[3]?.locator('[data-part="cross"] button').waitFor();assert.equal((await view(h.host)).cooks.length,8);
     const before=(await view(h.host)).cooks;
     await movingStrip(h,'eight-cooks-moving',phones);

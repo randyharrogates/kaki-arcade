@@ -72,11 +72,21 @@ export default async function soundUnlock(h) {
     await direct.getByRole('main', { name: 'Game picker' }).waitFor();
     await direct.waitForTimeout(600);
     await direct.keyboard.press('Enter'); await direct.waitForTimeout(600);
+    const start = direct.locator('.setup-mirror-row').filter({ has: direct.getByText('○ Start', { exact: true }) });
+    await start.waitFor();
+    for (let move = 0; move < 8 && await start.getAttribute('data-focused') !== 'true'; move++) {
+      const before = await direct.locator('.setup-mirror-row[data-focused="true"]').textContent();
+      await direct.keyboard.press('ArrowDown');
+      await direct.waitForFunction(before => document.querySelector('.setup-mirror-row[data-focused="true"]')?.textContent !== before, before);
+    }
+    assert.equal(await start.getAttribute('data-focused'), 'true');
     await direct.keyboard.press('Enter');
-    // Wait for the game to be running (not a fixed delay), then pause.
-    await direct.getByRole('main', { name: 'Game picker' }).waitFor({ state: 'detached' });
-    await direct.waitForFunction(() => !document.body.innerText.includes('Starting…'));
-    await direct.waitForTimeout(600);
+    // D-355 / C-37a: Escape is Cross in selection; take a cook first.
+    await direct.locator('.tr-level-select:not([hidden])').waitFor();
+    await direct.keyboard.press('Enter');
+    await direct.getByRole('region', { name: 'Cook picker' }).waitFor();
+    await direct.keyboard.press('Enter');
+    await direct.locator('.tr-cook-picker:not([hidden])').waitFor({ state: 'hidden' });
     await direct.keyboard.press('Escape');
     await direct.getByRole('dialog', { name: 'Paused' }).waitFor();
     // Suspend the real context to inspect the blocked row without another TV gesture.

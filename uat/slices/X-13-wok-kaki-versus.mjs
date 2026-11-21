@@ -24,7 +24,10 @@ const held=(v,seat)=>v.items.find(i=>i.place.kind==='held'&&i.place.cook===cook(
  * @param {Harness} h @param {Page} p @param {string} part @param {()=>Promise<boolean>} done */
 async function press(h,p,part,done) {
   for(let n=1;n<=5;n++) {
+    await h.until(() => button(p,part).isVisible(), {label:`${part} mounted`,timeoutMs:15000});
     await button(p,part).click();
+    // X-uat-common pitfall 1: apply the press before inspecting its acknowledgement.
+    await h.host.clock.runFor(100);
     try {await h.until(done,{label:`${part} acknowledged`,timeoutMs:1800});h.note(`${part} presses`,n);return;}
     catch(error) {if(n===5)throw error;}
   }
@@ -57,7 +60,7 @@ async function setup(h,phones,versus,uneven=false) {
   await teams.waitFor();
   if(versus) {
     // Wok Kaki has no settings fields: Teams is row zero.
-    await press(h,leader,'console-menu-choose',async()=>await teams.locator('dd').textContent()==='On');
+    await press(h,leader,'console-menu-choose',async()=>await teams.locator('dd').evaluateAll(nodes=>nodes.some(node=>node.textContent==='On')));
   }
   await pad(leader,'Down');
   await h.until(()=>h.host.locator('.setup-mirror-row[data-focused="true"]').filter({hasText:'○ Start'}).isVisible(),{label:'TV Start row',timeoutMs:3000});

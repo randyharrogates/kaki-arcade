@@ -20,10 +20,11 @@ export default async function phonePick(h) {
     const response = await route.fetch(); const source = await response.text();
     const publicRe = /publicView\(view\)\s*\{/;
     const resultsRe = /if\s*\(event\.type\s*===\s*["']results["']\)\s*\{/;
-    const transportRe = /transport:\s*\{\s*\.\.\.o\.transport,\s*subscribe\(receive\)/;
+    const transportRe = /transport:\s*\{\s*\.\.\.o\.transport,\s*sendLayout\(connection,\s*layout\)\s*\{/;
     assert.ok(publicRe.test(source), 'session-adapter hook not found: publicView');
     assert.ok(resultsRe.test(source), 'session-adapter hook not found: results');
-    assert.ok(transportRe.test(source), 'session-adapter hook not found: transport');
+    // The DEV timing observer measures actions, not private/layout payloads; retain a guarded wire seam.
+    assert.equal([...source.matchAll(new RegExp(transportRe.source, 'g'))].length, 1, 'Exactly one transport payload seam');
     await route.fulfill({ response, body: source
       .replace(publicRe, `publicView(view) {
         window.__p03Phase = view.phase;
@@ -32,14 +33,12 @@ export default async function phonePick(h) {
       // Rules still finish normally and send the real over view.
       .replace(resultsRe, "if (event.type === 'results') { window.__p03Finished = true; return; } if (event.type === 'results') {")
       .replace(transportRe, `transport: { ...o.transport,
-        sendLayout(connection, layout) {
-          (window.__p03Sends ??= []).push({phase:window.__p03Phase,seat:latestRoom.players.find(p=>p.connectionId===connection)?.seat,kind:'layout',payload:structuredClone(layout)});
-          return o.transport.sendLayout(connection,layout);
-        },
         sendPrivateView(connection, view) {
           (window.__p03Sends ??= []).push({phase:window.__p03Phase,seat:latestRoom.players.find(p=>p.connectionId===connection)?.seat,kind:'view',payload:structuredClone(view)});
           return o.transport.sendPrivateView(connection,view);
-        }, subscribe(receive)`)
+        }, sendLayout(connection, layout) {
+          (window.__p03Sends ??= []).push({phase:window.__p03Phase,seat:latestRoom.players.find(p=>p.connectionId===connection)?.seat,kind:'layout',payload:structuredClone(layout)});`)
+
     });
   });
   await h.host.addInitScript(() => {

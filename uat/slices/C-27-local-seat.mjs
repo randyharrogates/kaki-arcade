@@ -1,3 +1,4 @@
+import { tvAction } from '../../tools/uat/tv-select.js';
 import assert from 'node:assert/strict';
 /** @typedef {{players: {id: string}[]}} Public */
 /** CTRL-009, PLAT-006, PLAT-021, PLAT-024. Integrator: --phones 1. */
@@ -17,7 +18,13 @@ export default async function localSeat(h) {
   await h.host.getByText('L: leave', { exact: true }).waitFor();
   /** @param {string} key */
   async function press(key) { await h.host.keyboard.press(key); await h.host.waitForTimeout(600); }
-  await press('Enter'); await press('ArrowRight'); await press('Enter'); await press('Enter');
+  // D-355: select Ali Bomb, then focus Start below its settings before confirming.
+  await press('Enter'); await press('ArrowRight'); await press('Enter');
+  const start = h.host.locator('.setup-mirror-row').filter({ has: h.host.getByText('○ Start', { exact: true }) });
+  await start.waitFor();
+  for (let move = 0; move < 8 && await start.getAttribute('data-focused') !== 'true'; move++) await press('ArrowDown');
+  assert.equal(await start.getAttribute('data-focused'), 'true');
+  await press('Enter');
   const refusal = 'Ali Bomb needs a phone. Go back and scan the code in the lobby to join.';
   await h.host.locator('.setup-mirror-problem [role="status"]').filter({ hasText: refusal }).waitFor();
   assert.equal(await h.host.getByRole('main', { name: 'Game picker' }).count(), 1);
@@ -29,11 +36,11 @@ export default async function localSeat(h) {
   const phone = await h.newPhone(); await h.openJoin(phone, 'Fern');
   await phone.getByRole('button', { name: 'Join', exact: true }).click();
   // Joining mid-setup goes straight to the setup controls, not the lobby's "You're in"; the TV heading names the seated phone.
-  await h.host.getByRole('heading', { name: 'Fern starts on their phone', exact: true }).waitFor();
-  await phone.getByRole('button', { name: 'Start', exact: true }).waitFor();
+  await h.host.getByRole('heading', { name: 'Fern starts with ○', exact: true }).waitFor();
+  await phone.locator('[data-part="console-menu-choose"] button').waitFor();
   await h.host.locator('.picker-player-text').filter({ hasText: 'Player 1' }).getByText('Watching', { exact: true }).waitFor();
   await h.shot('02-phone-leads-tv-watching');
-  await press('Enter');
+  await tvAction(h, phone, 'Start');
   await h.host.locator('.pp-table[data-phase="pick"]').waitFor({ timeout: 60000 });
   const grid = phone.locator('.ka-layout-engine:not(.ka-layout-ghost) [data-part="grid"] button');
   // The phone shows "Watch the TV" while the cards are memorised; its grid appears when picking opens.

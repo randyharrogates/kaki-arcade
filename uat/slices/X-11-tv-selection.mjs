@@ -22,10 +22,16 @@ export default async function tvSelection(h) {
   /** @type {string[]} */ const failures = [];
   let installed = false;
   let matchReady = false;
+  /** @type {import('../../games/tabao-rush/host/model.ts').View | undefined} */
+  let watcherSnapshot;
+  /** @type {string[]} */ let watcherPortraits = [];
   /** @param {string} label @param {() => Promise<void>} action @param {number} [timeout] */
   async function step(label, action, timeout = 120000) {
+    // Keep earlier failures in the final evidence, but only assess this step's errors here.
+    const previousErrors = h.errors.splice(0);
     try { await h.step(label, action, timeout); }
     catch (error) { failures.push(`${label}: ${error instanceof Error ? error.message : String(error)}`); }
+    finally { h.errors.unshift(...previousErrors); }
   }
   /** @param {() => Promise<boolean>} predicate @param {string} label @param {number} [timeoutMs] */
   const until = (predicate, label, timeoutMs = 15000) => h.until(predicate, { label, timeoutMs });
@@ -454,6 +460,10 @@ export default async function tvSelection(h) {
       await cookPress(leader(), 'cross', async () => (await cookView(h.host)).picks?.[0]?.ready === false, 'Cross releases cook');
       await h.shot(`08-cook-picker-${String(count)}-phones-cross-released-tv-1920`);
     }
+    if (count === 8) {
+      watcherSnapshot = await cookView(h.host);
+      watcherPortraits = await h.host.locator('.tr-cook-card img').evaluateAll(nodes => nodes.map(node => node.getAttribute('src') ?? ''));
+    }
     for (let i = 0; i < count; i++) {
       const phone = phones[i]; assert.ok(phone);
       await cookPress(phone, 'circle', async () => (await cookView(h.host)).phase !== 'pick' || (await cookView(h.host)).picks?.[i]?.ready === true, `seat ${String(i + 1)} Circle takes and readies`);
@@ -465,8 +475,8 @@ export default async function tvSelection(h) {
   await step('08b TR-064 watcher rail display (real renderer, explicit presentation fixture)', async () => {
     // A watcher cannot be created in the co-op pick phase by the browser UI. Exercise
     // the shipped renderer with a labelled snapshot, as R-20 does for podium extremes.
-    const snapshot = await cookView(h.host);
-    const portraits = await h.host.locator('.tr-cook-card img').evaluateAll(nodes => nodes.map(node => node.getAttribute('src') ?? ''));
+    const snapshot = watcherSnapshot; assert.ok(snapshot, 'Eight-player pick snapshot captured before round transition');
+    const portraits = watcherPortraits; assert.ok(portraits.length > 0, 'Cook portraits captured before unmount');
     await h.host.setViewportSize(tv);
     await h.host.goto(h.origin);
     const renderer = `/@fs${new URL('../../games/tabao-rush/host/cook-picker.ts', import.meta.url).pathname}`;

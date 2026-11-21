@@ -25,8 +25,12 @@ export default async function creditsDownload(h) {
     const screenScale = await h.host.locator('.legal-page').evaluate(el => el.getBoundingClientRect().width / el.clientWidth);
     measurements.push({ viewport, fit, reading, screenScale });
     assert.ok(fit.scrollWidth <= fit.width);
-    if (viewport.width >= 1280) assert.ok(fit.scrollHeight <= fit.height);
-    else assert.ok(await link.evaluate(el => el.getBoundingClientRect().height >= 55));
+    // D-381: Credits intentionally scrolls; every photograph credit must be reachable.
+    assert.ok(await h.host.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    const lastCredit = h.host.getByRole('link', { name: 'Source photograph', exact: true }).last();
+    await lastCredit.scrollIntoViewIfNeeded();
+    assert.ok(await lastCredit.evaluate(el => { const r = el.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; }));
+    if (viewport.width < 1280) assert.ok(await link.evaluate(el => el.getBoundingClientRect().height >= 55));
     await link.scrollIntoViewIfNeeded();
     await h.shot(`credits-download-${String(viewport.width)}`);
     if (viewport.width === 1920 || viewport.width === 390) {

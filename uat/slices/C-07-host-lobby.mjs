@@ -67,12 +67,22 @@ export default async function lobby(h) {
       await h.host.waitForFunction(index => document.querySelector('[aria-label="Player seats"]')?.children[index]?.querySelector('.outgoing[aria-hidden="true"]'), Number(index), { polling: 'raf' });
       const duration = await h.host.evaluate(index => {
         const seat = document.querySelector('[aria-label="Player seats"]')?.children[index];
-        return Math.max(...document.getAnimations().filter(a => seat?.contains(a.effect instanceof KeyframeEffect ? a.effect.target : null)).map(a => Number(a.effect?.getComputedTiming().endTime)));
+        const animations = document.getAnimations().filter(a => seat?.contains(a.effect instanceof KeyframeEffect ? a.effect.target : null));
+        // DESIGN §3: sample the real reveal at time zero, before screenshot IPC can advance it.
+        for (const animation of animations) { animation.pause(); animation.currentTime = 0; }
+        return Math.max(...animations.map(a => Number(a.effect?.getComputedTiming().endTime)));
       }, Number(index));
       assert.ok(duration > 0 && Number.isFinite(duration));
       await h.frameStrip('demo-' + change + '-slow10', h.host, {
         frames: 9, everyMs: (duration + 100) / 8, clip,
         checkFrame: async frame => {
+          if (frame === 1) await h.host.evaluate(index => {
+            const seat = document.querySelector('[aria-label="Player seats"]')?.children[index];
+            for (const animation of document.getAnimations().filter(a => seat?.contains(a.effect instanceof KeyframeEffect ? a.effect.target : null))) {
+              animation.currentTime = Number(animation.effect?.getComputedTiming().endTime) / 8;
+              animation.play();
+            }
+          }, Number(index));
           if (frame !== 0 && frame !== 8) return;
           const state = await h.host.evaluate(index => {
             const seat = document.querySelector('[aria-label="Player seats"]')?.children[index];

@@ -9,8 +9,21 @@ export default async function pauseLevels(h) {
   await h.host.waitForTimeout(600);
   await h.host.keyboard.press('Enter');
   await h.host.waitForTimeout(600);
+  const start = h.host.locator('.setup-mirror-row').filter({ has: h.host.getByText('○ Start', { exact: true }) });
+  await start.waitFor();
+  for (let move = 0; move < 8 && await start.getAttribute('data-focused') !== 'true'; move++) {
+    const before = await h.host.locator('.setup-mirror-row[data-focused="true"]').textContent();
+    await h.host.keyboard.press('ArrowDown');
+    await h.host.waitForFunction(before => document.querySelector('.setup-mirror-row[data-focused="true"]')?.textContent !== before, before);
+  }
+  assert.equal(await start.getAttribute('data-focused'), 'true');
   await h.host.keyboard.press('Enter');
-  await h.host.locator('.session-placeholder').waitFor();
+  // D-355 / C-37a: the production Wok Kaki screen replaces the old placeholder.
+  await h.host.locator('.tr-level-select:not([hidden])').waitFor();
+  await h.host.keyboard.press('Enter');
+  await h.host.getByRole('region', { name: 'Cook picker' }).waitFor();
+  await h.host.keyboard.press('Enter');
+  await h.host.locator('.tr-cook-picker:not([hidden])').waitFor({ state: 'hidden' });
   for (const { width, height } of [{ width: 1920, height: 1080 }, { width: 1280, height: 720 }]) {
     await h.host.setViewportSize({ width, height });
     await h.host.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));

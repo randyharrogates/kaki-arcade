@@ -1,3 +1,4 @@
+import { remotePress } from '../../tools/uat/tv-select.js';
 // RZ-004/005/007/012/016/031/032, PLAT-022/025; D-349/350/353/360/371/373/378.
 // Integrator: --phones 8 --timeout-min 20 --max-mb 32. No browser execution in the issue lane.
 import assert from 'node:assert/strict';
@@ -40,12 +41,8 @@ export default async function teamsAndClocks(h) {
   /** Acknowledge a discrete selection before retrying; never repeat an unobserved toggle.
    * @param {Page} phone @param {string} control @param {() => Promise<boolean>} done */
   async function choose(phone, control, done) {
-    for (let attempt = 0; attempt < 5; attempt++) {
-      if (await done()) return;
-      await press(phone, control);
-      try { await until(done, `${control} acknowledged`, 1000); return; } catch { /* bounded retry */ }
-    }
-    assert.ok(await done(), `${control} did not reach its TV target`);
+    // D-355: wait for the console menu remote while advancing both paused clocks.
+    await remotePress(h, phone, /** @type {import('../../tools/uat/tv-select.ts').RemoteKey} */ (control), done, `${control} acknowledged`);
   }
   /** @param {string} label @param {Page} [page] */
   async function shot(label, page = h.host) {
@@ -73,6 +70,8 @@ export default async function teamsAndClocks(h) {
     const phone = existing ?? await h.newPhone(); phones[index] = phone;
     if (existing) await phone.clock.resume();
     await h.resetPhone(phone);
+    // D-355: landscape exposes the menu remote; portrait shows the rotation prompt.
+    await phone.setViewportSize({ width: 844, height: 390 });
     await phone.clock.install();
     await phone.clock.pauseAt(await phone.evaluate(() => Date.now()) + 50);
     await phone.emulateMedia({ reducedMotion: 'reduce' });

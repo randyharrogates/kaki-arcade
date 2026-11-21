@@ -1,3 +1,5 @@
+import { tvAction } from '../../tools/uat/tv-select.js';
+// D-355: public selections use the leader phone remote on the TV.
 // PLAT-025, RZ-012; D-216. Eight-phone team identity and streak awards.
 import assert from 'node:assert/strict';
 import { access } from 'node:fs/promises';
@@ -41,7 +43,7 @@ export default async function teamChips(h) {
   const required = (value, what) => { if (value === undefined) throw new Error(`Missing ${what}`); return value; };
   const leader = required(phones[0], 'leader phone');
   /** @param {string} name */
-  const click = async name => leader.getByRole('button', { name, exact: true }).click();
+  const click = async name => tvAction(h, leader, name);
   /** @param {() => Promise<boolean>} ready @param {string} label */
   async function until(ready, label) {
     for (let i = 0; i < 90; i++) {
@@ -93,8 +95,9 @@ export default async function teamChips(h) {
   for (const id of ['peek-poker', 'rabakz']) {
     await click('Next'); await h.host.locator(`[data-game="${id}"][data-focused="true"]`).waitFor();
   }
-  await click('Select'); await leader.getByRole('region', { name: 'Game settings' }).waitFor();
-  await click('Teams');
+  await click('Select'); await h.host.locator('.game-setup-mirror').waitFor();
+  // D-349: eight players now require teams, so do not toggle an already enabled row.
+  if (!(await h.host.locator('.setup-mirror-row').filter({ hasText: 'Teams' }).innerText()).includes('On')) await click('Teams');
   // Independent oracle from shipped content, on the host only (R-06 pattern).
   const answers = await h.host.evaluate(async () => {
     const path = '/@id/__x00__virtual:rabakz-bank';
@@ -111,7 +114,9 @@ export default async function teamChips(h) {
   assert.ok(Object.keys(answers).length >= 10, 'Built bank supplies default match');
   await h.host.clock.install();
   await click('Start');
-  await leader.getByRole('region', { name: 'Pick a side' }).waitFor();
+  await h.until(() => h.host.locator('.team-screen').isVisible(), { label: 'TV team setup', timeoutMs: 15000 });
+  // Preserve the original two-team checks: D-349 currently blocks this eight-player scenario.
+  assert.match(await h.host.locator('.team-screen header p').innerText(), /2 teams/, 'R-15 requires two-team 5:3, 7:1 and 4:4 coverage; D-349 now forces four teams at eight players');
   // Assign through the TV team setup, never through simulation state.
   for (let i = 0; i < phones.length; i++) {
     const card = h.host.locator(`.team-player[data-seat="${String(i + 1)}"]`);
