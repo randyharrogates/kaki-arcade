@@ -109,6 +109,7 @@ export function createSession<State, Settings extends object, View>(o: SessionOp
   let generation = 0;
   let elapsed = o.room.clock;
   let pendingDroppedMs = 0;
+  let resumeEpoch = 0;
   let resyncSequence = 0;
   let lastResyncAt = -Infinity;
   let shortSince: number | null = null;
@@ -190,6 +191,7 @@ export function createSession<State, Settings extends object, View>(o: SessionOp
     operation = value ? 'pause' : 'resume';
     if (value && o.game.pause) loop.state = o.game.pause(loop.state);
     if (!value && o.game.resume) loop.state = o.game.resume(loop.state);
+    if (!value) { pendingDroppedMs = 0; resumeEpoch++; }
     paused = value; taps.length = 0;
     o.recordInput?.({ kind: value ? 'pause' : 'resume' }, loop.tick);
     resetClock(loop.clock);
@@ -360,8 +362,11 @@ export function createSession<State, Settings extends object, View>(o: SessionOp
     if (shortSince !== null && elapsed - shortSince >= RECONNECT_WINDOW_MS) { guard(finish); return; }
     if (paused || wasPaused) { guard(output); return; }
     try {
+      const frameResumeEpoch = resumeEpoch;
       loop.advance(elapsedMs);
-      pendingDroppedMs += loop.clock.droppedMs;
+      // A resume re-phases local clocks; this frame’s held drop predates it.
+      if (frameResumeEpoch === resumeEpoch) pendingDroppedMs += loop.clock.droppedMs;
+      else pendingDroppedMs = 0;
       if (!isEnded() && !isPaused() && pendingDroppedMs >= 100 && elapsed - lastResyncAt >= 1000) {
         for (const s of seats) if (s.connected && s.layout?.controls.some(c => c.kind === 'timer')) { s.layout = undefined; delete s.sourceLayout; }
         output();

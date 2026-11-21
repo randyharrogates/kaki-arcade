@@ -163,7 +163,7 @@ Integrator: re-run the Rabakz phone DOM test and inspect 844 × 390 / 932 × 430
 
 RZ-004, RZ-005, RZ-031, CTRL-002; D-351, D-203, D-122.
 
-- After dropped time accumulates to 100 ms, at most once per second the session invalidates both layout caches only for connected seats whose sent layout contains a timer, publishes authoritative remaining time and emits a game-neutral `clock-resync` with dropped milliseconds and a sequence number. The app adapter forwards that correction separately from the display key; the TV leaf adjusts its local offset once per sequence. The adapter clears corrections on public display changes so scoreboard/final-intro remounts cannot reuse old corrections. Normal steps retain local timer animation and stable display keys.
+- After dropped time accumulates to 100 ms, at most once per second the session invalidates both layout caches only for connected seats whose sent layout contains a timer, publishes authoritative remaining time and emits a game-neutral `clock-resync` with dropped milliseconds and a sequence number. The app adapter forwards that correction separately from the display key; the TV leaf adjusts its local offset once per sequence. The adapter clears corrections on public display changes. On mount or question change the leaf records any concurrent correction sequence without applying it, so scoreboard/final-intro remounts cannot reuse old corrections. Normal steps retain local timer animation and stable display keys.
 - Layout pause decoration copies only when a timer's `paused` differs. Timer comparison detects increasing remaining time; the phone timer effect also depends on the wire revision. Tests cover an eight-second dropped frame for all seats, adapter delivery with a stable display key, timer restarts and revision-dependent effect inputs without DOM rendering.
 - Landscape answer options use the scaled face floor at every width, with no face floor in portrait. Added 812 × 375 and 740 × 360; existing two-face stick/button placement passes. The landscape-only compact 55 px strip tries a 5 px outer margin before the short strip. At 844 × 390 this preserves 110.5 px answer rows and a 34 px locked-status title. The 34 px strip removes vertical title padding to retain at least 21 px titles on the smaller tested phones; horizontal pill padding stays 21 px. Title assertions cover all six phone sizes and long labels.
 - The TV heading's original CSS rule now carries the 34 px size; the later override is removed. Normalised the reported setup-file and review2-log EOF whitespace. No git commands or commits.
@@ -210,7 +210,7 @@ The kit animates locally from authoritative remaining milliseconds and freezes w
 paused. Decreasing remaining time alone does not resend a layout; increasing time,
 changed duration, pause state or revision does. A restarted timer changes the layout
 revision, and that revision is a timer-effect dependency even when its values match.
-Pause/resume invalidates both layout caches for every connected seat. Dropped time accumulates to 100 ms and triggers correction at most once per second, resending only seats whose sent layout contains a timer. The game-neutral clock-resync carries dropped milliseconds and a sequence number. The adapter delivers it independently of the public view key and clears it when that key changes; the TV leaf keeps question identity and adds dropped milliseconds to its local elapsed-time offset once per sequence (subtracting them from elapsed time). Local
+Pause/resume invalidates both layout caches for every connected seat. Dropped time accumulates to 100 ms and triggers correction at most once per second, resending only seats whose sent layout contains a timer. The game-neutral clock-resync carries dropped milliseconds and a sequence number. The adapter delivers it independently of the public view key and clears it when that key changes; the TV leaf keeps question identity and subtracts dropped milliseconds from its local offset once per sequence, capped at wall time counted since its start; a correction arriving with a question change or mount is recorded but not applied. Local
 animations and whole-second digit/reduced-motion updates resume from the correction.
 ```
 
@@ -267,3 +267,14 @@ commands, initial failures and the final result map are under
 `uat/evidence/R-22-rabakz-scoring/review4/validation.txt`. Updated two stale placement
 snapshots only for the previously authorised four-answer geometry; other controller
 snapshot entries remain unchanged. No git commands or commits were made.
+
+
+### Round 9 Close-out — review 5 (RZ-004, RZ-031; D-351)
+
+The question timer records corrections on mount/question change without applying them, caps later corrections at counted wall time and clamps remaining time to the question total. Resume clears pending dropped time, including a held drop from an advance containing a resume. Display-key changes omit corrections by copying the published display. Non-DOM coverage pins resume state, throttle reset, same-frame adapter ordering, CSS title scoping and independent final-title clearance including team podiums. Replaced the two misleading helper-only timing cases with bounded-correction coverage and added rendered leaf coverage in `question-timer.dom.test.ts` for integrator execution.
+
+Validation: targeted timer, adapter, screen and results tests, build typecheck, changed-file ESLint and design lint. Logs are in `uat/evidence/R-22-rabakz-scoring/review5/`; initial timer and ESLint failures are preserved alongside corrected runs.
+
+### Round 9 Requests
+
+Integrator to run the new DOM test and inspect the results screenshots at batch UAT. No DOM/browser tests, git commands or commits were run in this round.

@@ -207,11 +207,11 @@ it('RZ-032 round 17 header gap clears measured title descenders at every target 
   for (const scale of [2 / 3, 1, 2]) {
     const overhang = tvType.title * lineHeight.display * TITLE_DESCENDER_RATIO * scale;
     expect(RESULTS_HEADER_GAP * scale).toBeGreaterThanOrEqual(overhang);
-    for (const state of ['scoreboard', 'scoreboard-teams', 'podium', 'podium-solo'] as const) {
+    for (const state of ['scoreboard', 'scoreboard-teams', 'podium', 'podium-solo', 'podium-teams'] as const) {
       const view = rabakz.publicView(scenario(state, 8));
       const tree = nodes(ResultsFrame({ view, board: scoreboardModel(view), reduced: true, slow: 1 }));
       const body = tree.find(n => n.props.class === 'rz-results-body')?.props.style as Record<string, string>;
-      if (view.phase === 'over') expect(Number.parseFloat(body.top ?? '0') * scale).toBeGreaterThanOrEqual((SCREEN.safe + RESULTS_HEADER_HEIGHT + RESULTS_HEADER_GAP) * scale);
+      if (view.phase === 'over') expect(Number.parseFloat(body.top ?? '0') * scale).toBeGreaterThanOrEqual((SCREEN.safe + tvType.title * lineHeight.display + space[13]) * scale);
       else {
         const teamHeight = state === 'scoreboard-teams' ? tvType.title * lineHeight.body + space[5] : 0;
         expect(Number.parseFloat(body.height ?? '0')).toBeCloseTo(RESULTS_HEIGHT - teamHeight - tvType.body * lineHeight.body - space[5]);

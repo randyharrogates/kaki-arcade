@@ -155,7 +155,10 @@ export function createSessionAdapter(o: AdapterOptions) {
           });
           const key = loaded.viewKey ? loaded.viewKey(view) : view;
           if (sameView(key, previousView)) return;
-          previousView = key; delete display.clockResync; display = { ...display, view }; if (runner) o.display(display);
+          previousView = key;
+          // eslint-disable-next-line @typescript-eslint/no-unused-vars -- Omit the correction without mutating the published display.
+          const { clockResync: _omit, ...rest } = display;
+          display = { ...rest, view }; if (runner) o.display(display);
         },
         event(event) {
           if (event.type === 'clock-resync') { display = { ...display, clockResync: { droppedMs: event.droppedMs, sequence: event.sequence } }; if (runner) o.display(display); }

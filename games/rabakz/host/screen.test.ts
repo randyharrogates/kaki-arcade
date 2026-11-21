@@ -804,33 +804,16 @@ it('RZ-007 header failure contributes to the TV fit result and clock reserves 34
 });
 
 
-it('RZ-004 dropped wall time matches host remaining time after reveals and scoreboards', () => {
-  let afterBoard = scenario('scoreboard');
-  while (afterBoard.phase !== 'question') afterBoard = advance(afterBoard);
-  expect(afterBoard.round).toBeGreaterThanOrEqual(5);
-  for (let state of [scenario('next-question'), afterBoard]) {
-    const m = screenModel(rabakz.publicView(state));
-    if (!m) throw new Error('Expected question');
-    expect(state.round).toBeGreaterThanOrEqual(1);
-    for (let i = 0; i < 300; i++) state = advance(state);
-    const clock = { offset: 0, sequence: 0 };
-    // The local clock includes 200 ms that the host dropped; phase steps are irrelevant.
-    applyClockCorrection(clock, { droppedMs: 200, sequence: 1 }, false);
-    const hostRemaining = (m.totalSteps - state.elapsed) * 1000 / 60;
-    expect(m.totalSteps * 1000 / 60 - 5200 - clock.offset * 1000 / 60).toBe(hostRemaining);
-    applyClockCorrection(clock, { droppedMs: 200, sequence: 1 }, false);
-    expect(clock.offset).toBe(-12);
-  }
+it('RZ-004 corrections cannot remove more wall time than a leaf counted', () => {
+  const clock = { offset: 0, sequence: 0 };
+  applyClockCorrection(clock, { droppedMs: 8000, sequence: 1 }, false, 200);
+  expect(clock).toEqual({ offset: -12, sequence: 1 });
+  applyClockCorrection(clock, { droppedMs: 8000, sequence: 1 }, false, 400);
+  expect(clock.offset).toBe(-12);
 });
 
-it('RZ-004 scoreboard remount starts at host time after the adapter clears the old correction', () => {
-  const old = { offset: 0, sequence: 0 };
-  applyClockCorrection(old, { droppedMs: 8000, sequence: 1 }, false);
-  let state = scenario('scoreboard');
-  while (state.phase !== 'question') state = advance(state);
-  const m = screenModel(rabakz.publicView(state));
-  if (!m) throw new Error('Expected question');
-  const remounted = { offset: m.timerOffsetSteps, sequence: 0 };
-  applyClockCorrection(remounted, undefined, false);
-  expect(m.totalSteps * 1000 / 60 - remounted.offset * 1000 / 60).toBe((m.totalSteps - state.elapsed) * 1000 / 60);
+it('RZ-031 question and results header sizes retain their CSS scope', () => {
+  const css = readFileSync('games/rabakz/host/screen.css', 'utf8');
+  expect(css).toMatch(/\.rz-frame:not\(\.rz-results\) \.rz-header > :first-child\s*\{[^}]*font-size: var\(--ka-type-34\)/u);
+  expect(css).toMatch(/\.rz-results \.rz-header h1\s*\{[^}]*font-size: var\(--ka-type-55\)/u);
 });

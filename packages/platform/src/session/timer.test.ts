@@ -21,7 +21,12 @@ it('RZ-004 pause and resume resend every connected phone with host time after wa
   expect(t.session.step).toBe(step);
   t.session.resume('seat-1');
   expect(sends()).toBe(9);
-  for (const p of t.players) expect(t.transport.lastLayout.get(`c${String(p.seat)}`)?.controls[0]).toMatchObject({ remainingMs });
+  for (const p of t.players) {
+    const control = t.transport.lastLayout.get(`c${String(p.seat)}`)?.controls[0];
+    expect(control).toMatchObject({ remainingMs });
+    if (control?.kind !== 'timer') throw new Error('Missing timer');
+    expect(control.paused ?? false).toBe(false);
+  }
 });
 
 it('RZ-004 dropped eight-second frame resends authoritative time to every connected seat and corrects the TV', () => {
@@ -58,4 +63,17 @@ it('RZ-004 retains unpaused timer controls and limits resends to timer seats onc
   t.session.advance(200);
   expect(t.events.filter(e => e.type === 'clock-resync')).toHaveLength(2);
   expect(t.transport.sent.filter(s => s.type === 'layout')).toHaveLength(initial + 2);
+});
+
+it('RZ-004 resume discards drops held by the resync throttle', () => {
+  const t = twin({ game: fixture, seed: 1, players: 3, settings: { steps: 10000 } });
+  t.session.advance(200);
+  t.session.advance(200);
+  expect(t.events.filter(e => e.type === 'clock-resync')).toHaveLength(1);
+  t.session.pause('seat-1');
+  t.session.resume('seat-1');
+  t.session.advance(800);
+  const corrections = t.events.filter(e => e.type === 'clock-resync');
+  expect(corrections).toHaveLength(2);
+  expect(corrections[1]).toMatchObject({ droppedMs: 700 });
 });

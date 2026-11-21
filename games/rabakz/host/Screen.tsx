@@ -100,9 +100,9 @@ function QuestionBlock({ model, reduced, slow }: { model: ScreenModel; reduced: 
 }
 
 /** Offset is in game steps; dropped wall milliseconds restore time lost by the local clock. */
-export function applyClockCorrection(clock: { offset: number; sequence: number }, correction: { droppedMs: number; sequence: number } | undefined, paused: boolean) {
+export function applyClockCorrection(clock: { offset: number; sequence: number }, correction: { droppedMs: number; sequence: number } | undefined, paused: boolean, countedMs = Infinity) {
   if (!correction || correction.sequence <= clock.sequence) return;
-  if (!paused) clock.offset -= correction.droppedMs * 60 / 1000;
+  if (!paused) clock.offset -= Math.min(correction.droppedMs, Math.max(0, countedMs)) * 60 / 1000;
   clock.sequence = correction.sequence;
 }
 
@@ -115,14 +115,16 @@ function QuestionTimer({ model, reduced }: { model: ScreenModel; reduced: boolea
   useLayoutEffect(() => {
     const now = performance.now();
     const c = clock.current;
-    if (c.question !== model.questionId || (model.timerPaused && c.offset !== model.timerOffsetSteps) || c.paused !== model.timerPaused) {
+    const newQuestion = c.question !== model.questionId;
+    if (newQuestion) c.sequence = correction?.sequence ?? c.sequence;
+    if (newQuestion || (model.timerPaused && c.offset !== model.timerOffsetSteps) || c.paused !== model.timerPaused) {
       c.start = now;
       if (c.question !== model.questionId || model.timerPaused) c.offset = model.timerOffsetSteps;
       c.paused = model.timerPaused; c.question = model.questionId;
     }
-    applyClockCorrection(c, correction, model.timerPaused);
+    applyClockCorrection(c, correction, model.timerPaused, now - c.start);
     const total = model.totalSteps * 1000 / 60;
-    const left = () => Math.max(0, total - c.offset * 1000 / 60 - (c.paused ? 0 : performance.now() - c.start));
+    const left = () => Math.min(total, Math.max(0, total - c.offset * 1000 / 60 - (c.paused ? 0 : performance.now() - c.start)));
     const remaining = left();
     const animation = !reduced && !c.paused ? bar.current?.animate([
       { transform: `scaleX(${String(remaining / total)})` }, { transform: 'scaleX(0)' },
