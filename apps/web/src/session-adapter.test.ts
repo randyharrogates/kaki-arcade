@@ -267,3 +267,35 @@ it('PERF-010 dev trace maps accepted wire revisions to game revisions and exclud
     expect(hook.mock.calls.filter(call => call[0] === 'applied')).toHaveLength(2);
   } finally { f.adapter.stop(); globalThis.__kakiActionTiming = undefined; }
 });
+
+it('TR-054 registry pre-round back navigation stops the session before reopening setup', async () => {
+  const { sessionRegistrations } = await import('./game-registry');
+  sessionRegistrations.test = { data: {}, backToSetup: view => view === 1 };
+  try {
+    const f = fixture(); await f.adapter.start('test', f.room);
+    f.frame(17); await Promise.resolve();
+    expect(f.events.at(-1)).toEqual({ type: 'picker', returnToSetup: true });
+    expect(f.display).toBeNull(); expect(f.endFrames).toHaveBeenCalledOnce();
+    f.frame(17); expect(f.calls.filter(c => c === 'step')).toHaveLength(1);
+  } finally { delete sessionRegistrations.test; }
+});
+
+it('TR-054 selected-round hand-off waits for the chosen assets before accepting play input', async () => {
+  const { sessionRegistrations } = await import('./game-registry');
+  const f = fixture();
+  const round = { ...f.game, init: () => 20, isOver: (state: number) => state >= 30 };
+  sessionRegistrations.test = { data: {}, roundAfterSelection: view => view === 1 ? round : null };
+  let resolveAssets = () => { /* Replaced below. */ };
+  f.assets.mockImplementationOnce(() => Promise.resolve()).mockImplementationOnce(() => new Promise<void>(resolve => { resolveAssets = resolve; }));
+  try {
+    await f.adapter.start('test', f.room);
+    f.frame(17);
+    await vi.waitFor(() => { expect(f.assets).toHaveBeenCalledTimes(2); });
+    expect(f.calls.filter(call => call === 'step')).toHaveLength(1);
+    f.frame(17); expect(f.calls.filter(call => call === 'step')).toHaveLength(1);
+    resolveAssets();
+    await vi.waitFor(() => { expect(f.display?.view).toBe(20); });
+    f.frame(17); expect(f.display?.view).toBe(21);
+    expect(f.load).toHaveBeenCalledOnce();
+  } finally { f.adapter.stop(); delete sessionRegistrations.test; }
+});

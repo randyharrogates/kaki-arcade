@@ -1,0 +1,41 @@
+{
+  "requirements": [
+    "TR-054",
+    "DATA-002"
+  ],
+  "vitest": {
+    "status": "passed",
+    "distinctTests": 82,
+    "files": [
+      "games/tabao-rush/src/level-select.test.ts",
+      "apps/web/src/game-registry.test.ts",
+      "apps/web/src/session-storage.test.ts",
+      "apps/web/src/host.test.ts",
+      "apps/web/src/session-adapter.test.ts"
+    ],
+    "lastRun": {
+      "files": 2,
+      "tests": 36,
+      "status": "passed"
+    }
+  },
+  "typecheck": "passed",
+  "eslint": "passed on all changed scripts after corrections",
+  "designLint": "passed",
+  "build": {
+    "attempts": 1,
+    "status": "failed",
+    "reason": "Unclassified round: level-select",
+    "correctedAfterAttempt": true,
+    "rebuilt": false
+  },
+  "diagnosticBudgets": {
+    "status": "passed using original build JS and corrected generated manifest in temporary copy",
+    "shellGzip": 840744,
+    "wokKakiGzip": 6970656
+  },
+  "domTests": "written, typechecked, not run",
+  "browserUat": "not run",
+  "commits": 0,
+  "networkUsed": false
+}

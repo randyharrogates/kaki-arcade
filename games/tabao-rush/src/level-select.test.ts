@@ -1,0 +1,76 @@
+import { expect, it } from 'vitest';
+import { BUTTON, checkPhoneFit, createTick, EMPTY_SETUP, STEP_MS } from '@kaki/platform';
+import { makePlayers } from '@kaki/platform/kit';
+import { deepFreeze } from '@kaki/sim-core';
+import { createLevelSelect, levelBackRequested, moveHighlight } from './level-select';
+import { LEVELS } from './levels/catalogue';
+import { emptyProgress, saveProgress } from './level-progress';
+import { startRound } from './rules/tutorial';
+import type { TabaoState } from './rules/state';
+import { readFileSync, existsSync } from 'node:fs';
+import type { AssetManifest } from '../../../tools/assets/manifest';
+
+const game = createLevelSelect(), players = makePlayers(2, false);
+const leader = players[0]?.id ?? '', other = players[1]?.id ?? '';
+function init() { return game.init(808, players, {}, EMPTY_SETUP); }
+function step(state: TabaoState, x = 0, y = 0, button?: number, actor = leader, currentLeader = leader) {
+  return game.step(deepFreeze(state), createTick({ leader: currentLeader, frames: new Map([[actor, {
+    axes: [x, y, 0, 0], held: button === undefined ? 0 : 1 << button, pressed: button === undefined ? 0 : 1 << button, released: 0, seq: 0, age: 0,
+  }]]) }), STEP_MS);
+}
+it('TR-054 option A wraps exactly as the 4 × 2 board, with dominant axes and a dead zone', () => {
+  expect(moveHighlight(0, -1, 0)).toBe(7); expect(moveHighlight(7, 1, 0)).toBe(0);
+  expect(moveHighlight(3, 1, 0)).toBe(4); expect(moveHighlight(0, 0, -1)).toBe(4);
+  expect(moveHighlight(6, 0, 1)).toBe(2); expect(moveHighlight(3, .3, -.4)).toBe(3);
+  expect(moveHighlight(0, .9, .6)).toBe(1); expect(moveHighlight(0, .6, -.9)).toBe(4);
+});
+it('TR-054 moves once per stick deflection; holding does not race across cards', () => {
+  let state = step(init(), 1); expect(state.selection?.index).toBe(1);
+  for (let tick = 0; tick < 120; tick++) state = step(state, 1);
+  expect(state.selection?.index).toBe(1);
+  state = step(step(state), 1); expect(state.selection?.index).toBe(2);
+  state = step(state, 0, 1); expect(state.selection?.index).toBe(6);
+});
+it.each(LEVELS)('TR-054 Circle starts $id using the selected level; Cross requests setup', level => {
+  const state = init();
+  if (!state.selection) throw new Error('Missing selection');
+  const selected = { ...state, selection: { ...state.selection, index: LEVELS.indexOf(level) } };
+  const chosen = step(selected, 0, 0, BUTTON.FACE_RIGHT);
+  expect(chosen.phase).toBe('pick'); expect(chosen.roundLevelId).toBe(level.id); expect(chosen.level.id).toBe(level.id);
+  expect(startRound(chosen).level.id).toBe(level.id);
+  const back = step(selected, 0, 0, BUTTON.FACE_BOTTOM);
+  expect(levelBackRequested(game.publicView(back))).toBe(true); expect(game.isOver(back)).toBe(false);
+});
+it('TR-054 only the current leader controls selection, including a leadership change', () => {
+  expect(step(init(), 1, 0, BUTTON.FACE_RIGHT, other).phase).toBe('level-select');
+  expect(step(init(), 1, 0, BUTTON.FACE_BOTTOM, other).phase).toBe('level-select');
+  expect(step(init(), 1, 0, undefined, other).selection?.index).toBe(0);
+  const changed = step(init(), 0, 0, undefined, other, other);
+  expect(step(changed, 0, 0, BUTTON.FACE_RIGHT, leader, other).phase).toBe('level-select');
+  expect(step(changed, 0, 0, BUTTON.FACE_RIGHT, other, other).phase).toBe('pick');
+  const layout = game.controllerLayout(changed, leader);
+  expect(layout.controls.filter(c => c.kind === 'button' || c.kind === 'stick').every(c => c.audience === 'leader')).toBe(true);
+  expect(layout.controls.find(c => c.id === 'choose-wait')).toMatchObject({ audience: 'not-leader', text: `${players[1]?.name ?? ''} is choosing the level` });
+  expect(game.privateView(changed, other)).toBeNull();
+  expect(checkPhoneFit(layout, null)).toEqual([]);
+});
+it('TR-054 DATA-002 saves completed best stars, never lowers them, and retains progress across tutorial reset', () => {
+  const id = LEVELS[0]?.id ?? '';
+  const best = { ...emptyProgress(), [id]: 3 };
+  const state = { ...startRound(init()), progress: best };
+  expect(saveProgress(state)).toEqual(best);
+  const completed = { ...state, tick: state.endTick, kitchens: [{ id: 'coop', score: 400, thresholds: [200,400,600] }] } as unknown as TabaoState;
+  expect(saveProgress(completed)).toEqual(best);
+  expect(saveProgress({ ...completed, progress: emptyProgress() })).toMatchObject({ [id]: 2 });
+  expect(startRound({ ...state, phase: 'tutorial', tutorial: { step: 3, done: [] } }).progress).toEqual(best);
+});
+it('TR-054 thumbnails are packed in the manifest for all eight levels at both details', () => {
+  const manifest = JSON.parse(readFileSync(new URL('../../../assets/dist/manifest.json', import.meta.url), 'utf8')) as AssetManifest;
+  for (const level of LEVELS) {
+    const preview = manifest.atlases.find(a => a.id === `level-preview-${level.id}`);
+    expect(preview?.full).toMatchObject({ width: 416, height: 234, gpuBytes: 416*234*4 });
+    expect(preview?.half).toMatchObject({ width: 208, height: 117 });
+    for (const detail of ['full','half'] as const) expect(existsSync(new URL(`../../../assets/dist/${preview?.[detail].file ?? ''}`, import.meta.url))).toBe(true);
+    expect(manifest.rounds['tabao-rush']?.atlases).toContain(preview?.id);
+  }
+});

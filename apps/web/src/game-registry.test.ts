@@ -1,3 +1,4 @@
+import type { tabaoRush } from '../../../games/tabao-rush/src';
 import { makePlayers } from '@kaki/platform/kit';
 import { peekPoker } from '../../../games/peek-poker/src';
 import { afterEach, expect, it, vi } from 'vitest';
@@ -29,11 +30,10 @@ it.each([true,false])('TR-051 level query selects a round only in DEV=%s', async
   vi.stubEnv('DEV',dev);
   vi.stubGlobal('location',{search:'?level=zi-char-full-house'});
   const {loadGame} = await import('./game-registry');
-  const {tabaoRush}=await import('../../../games/tabao-rush/src');
   const game = await loadGame('tabao-rush') as typeof tabaoRush;
   const state = game.init(808,makePlayers(1,false),{}, {firstInRoom:false,data:{},saved:null,teams:false});
   const view = game.publicView(state) as {roundLevelId?:string;level:{id:string}};
   expect(view.level.id).toBe(dev ? 'zi-char-full-house' : 'kopitiam-first-shift');
   expect(view.roundLevelId).toBe(dev ? 'zi-char-full-house' : undefined);
-  if(!dev)expect(game).toBe(tabaoRush);
+  expect(state.phase).toBe(dev ? 'pick' : 'level-select');
 });

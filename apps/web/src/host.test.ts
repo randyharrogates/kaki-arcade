@@ -491,3 +491,15 @@ it('PLAT-036 a throwing music player cannot fail Start', async () => {
   expect(warning).toHaveBeenCalledTimes(1);
   host.stop(); warning.mockRestore();
 });
+
+it('TR-054 a pre-round back request returns to the existing setup with the same seats', async () => {
+  const f = fixture(); f.deps.session = { start: vi.fn().mockResolvedValue(undefined), stop: vi.fn() };
+  const host = f.make(); await host.start();
+  f.callbacks.peer('a', f.peer()); f.callbacks.control('a', { v, t: 'hello', name: 'Mei' });
+  for (const input of ['open', 'select', 'start'] as const) { f.advance(200); host.leaderInput('a', input); }
+  await Promise.resolve(); await Promise.resolve();
+  const players = host.room.players;
+  host.sessionEvent({ type: 'picker', returnToSetup: true });
+  expect(host.picker.screen).toBe('start'); expect(host.room.phase).toBe('lobby'); expect(host.room.players).toEqual(players);
+  host.stop();
+});

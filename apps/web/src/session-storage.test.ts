@@ -18,3 +18,24 @@ it('PP-012 DATA-002 a readable store with a failed write never claims New best',
     expect(setItem).toHaveBeenCalled();
   } finally { vi.unstubAllGlobals(); }
 });
+
+it('TR-054 DATA-002 Wok Kaki uses host-only records, defaults to zero and survives unavailable storage', async () => {
+  const { createLevelSelect, emptyProgress } = await import('../../../games/tabao-rush/src');
+  const values = new Map<string,string>();
+  vi.stubGlobal('localStorage', { getItem: (key: string) => values.get(key) ?? null, setItem: (key: string, value: string) => { values.set(key, value); }, removeItem: (key: string) => { values.delete(key); } });
+  try {
+    expect(await readSaved('tabao-rush')).toEqual(emptyProgress());
+    const game = createLevelSelect();
+    const best = { ...emptyProgress(), 'hawker-wok-line': 3 };
+    const state = game.init(808, makePlayers(1, false), {}, { data: {}, teams: false, saved: best });
+    await saveSession(game as LoadedGame, state, game.publicView(state));
+    expect([...values.keys()]).toEqual(['kaki.host-device.game.tabao-rush.progress-v1']);
+    expect(await readSaved('tabao-rush')).toEqual(best);
+    values.clear(); expect(await readSaved('tabao-rush')).toEqual(emptyProgress());
+    vi.stubGlobal('localStorage', { getItem: () => { throw new Error('disabled'); }, setItem: () => { throw new Error('disabled'); } });
+    const saved = await readSaved('tabao-rush'); expect(saved).toBeNull();
+    const fallback = game.init(808, makePlayers(1, false), {}, { data: {}, teams: false, saved });
+    expect(fallback.progress).toEqual(emptyProgress()); expect(fallback.phase).toBe('level-select');
+    await expect(saveSession(game as LoadedGame, fallback, game.publicView(fallback), false)).resolves.toBeDefined();
+  } finally { vi.unstubAllGlobals(); }
+});

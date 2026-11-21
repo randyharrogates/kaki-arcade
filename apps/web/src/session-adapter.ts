@@ -1,3 +1,4 @@
+import { sessionRegistrations } from './game-registry';
 import { saveSession } from './session-storage';
 import type { hostCounts } from './counts';
 import { prepareSetup, prepareMatch } from './session-loading';
@@ -9,6 +10,7 @@ import { INPUT_STALE_STEPS, SEQ_MODULO } from '@kaki/protocol';
 import type { ComponentType } from 'preact';
 
 // The registry erases the individual module's state/settings types at this boundary only.
+export type AppSessionEvent = SessionEvent & { returnToSetup?: boolean };
 export type LoadedGame = GameModule<unknown, object>;
 export interface ScreenProps extends ContentBoundsProps { localLeader?: boolean; view: never; width: number; height: number; detail?: 'full' | 'half'; sound?: Sound | undefined; soundHistory?: { previous: unknown } | undefined }
 export interface MountedHostScreen extends GamePresentation<HTMLElement, unknown> {
@@ -17,7 +19,7 @@ export interface MountedHostScreen extends GamePresentation<HTMLElement, unknown
 export type HostScreen = (ComponentType<ScreenProps> & GamePresentation<HTMLElement, unknown>) | MountedHostScreen;
 export interface SessionDisplay { detail?: 'full' | 'half'; gameId: string; view: unknown; Screen?: HostScreen; ready?: (error?: unknown) => void; soundHistory?: { previous: unknown }; paused?: boolean; waiting?: { message: string | null; countdown: number | null }; finalScreen?: boolean; results?: Extract<SessionEvent, { type: 'results' }>['results'] }
 export function hostScreen(display: SessionDisplay | null, lobby: boolean): string { return display ? display.results ? display.finalScreen ? 'game' : 'results' : 'game' : lobby ? 'lobby' : 'picker'; }
-export interface SessionStartOptions { firstInRoom?: boolean; assignTeam?: (seat: number, team: TeamId) => void }
+export interface SessionStartOptions { round?: LoadedGame; firstInRoom?: boolean; assignTeam?: (seat: number, team: TeamId) => void }
 export interface AdapterOptions {
   counts?: Pick<ReturnType<typeof hostCounts>, 'begin' | 'frame' | 'end' | 'stop' | 'add'>;
   load(id: string): Promise<{ game: LoadedGame; Screen?: HostScreen; viewKey?: (view: unknown) => unknown; finalScreen?: boolean }>;
@@ -28,7 +30,7 @@ export interface AdapterOptions {
   frames: SessionFrames;
   seed(): number;
   display(value: SessionDisplay | null): void;
-  event(event: SessionEvent): void;
+  event(event: AppSessionEvent): void;
 }
 /** Frames are gated until init, every asset and the host view have finished loading. */
 export function createSessionAdapter(o: AdapterOptions) {
@@ -59,7 +61,7 @@ export function createSessionAdapter(o: AdapterOptions) {
     revealResults = undefined; generation++; stopFrames?.(); stopFrames = undefined; stopTransport?.(); stopTransport = undefined;
     activeGame = undefined; runner = undefined; for (let seat = 1; seat <= 8; seat++) buffer.remove(`seat-${String(seat)}`); o.display(null);
   }
-  return {
+  const adapter = {
     buffer, prefetch,
     command(action: 'pause' | 'resume' | 'quit', id: string): void {
       if (action === 'quit') {
@@ -77,10 +79,11 @@ export function createSessionAdapter(o: AdapterOptions) {
       return setup;
     },
     allowsRunningJoin(teams: boolean): boolean { return !!activeGame?.meta.midGameJoin && (!teams || !!activeGame.joinTeam); },
-    async start(gameId: string, room: RoomState, settings?: object, { firstInRoom = false, assignTeam }: SessionStartOptions = {}): Promise<void> {
+    async start(gameId: string, room: RoomState, settings?: object, { firstInRoom = false, assignTeam, round }: SessionStartOptions = {}): Promise<void> {
       stop(); resultsEnded = false; latestRoom = room; const current = generation;
       const controller = new AbortController(); detailAbort = controller;
-      const loaded = await prefetch(gameId);
+      const base = await prefetch(gameId);
+      const loaded = round ? { ...base, game: round, ...(base.Screen && 'mount' in base.Screen ? { Screen: { ...base.Screen } } : {}) } : base;
       const seed = o.seed();
       const prepared = settings ? await prepareMatch(loaded.game, seed, setups.get(gameId) ?? await prepareSetup(loaded.game), settings) : await o.prepare(loaded.game, seed, loaded.game.meta.teams === 'required' || (loaded.game.meta.teams === 'optional' && gamePlayers(loaded.game.meta, room).length > 1 && gamePlayers(loaded.game.meta, room).every(p => p.team !== null)));
       if (current !== generation) throw new Error('Cancelled');
@@ -142,6 +145,14 @@ export function createSessionAdapter(o: AdapterOptions) {
           receive(event);
         }); return () => { stopTransport?.(); stopTransport = undefined; }; } },
         publicView(view) {
+          const selected = sessionRegistrations[gameId]?.roundAfterSelection?.(view);
+          if (selected) queueMicrotask(() => {
+            if (current === generation && latestRoom) void adapter.start(gameId, latestRoom, prepared.settings, { firstInRoom, ...(assignTeam ? { assignTeam } : {}), round: selected }).catch((error: unknown) => { if (error instanceof Error && error.message === 'Cancelled') return; if (generation <= current + 2) o.event({ type: 'error', seed, step: 0, operation: 'prepare-selected-round' }); });
+          });
+          const back = sessionRegistrations[gameId]?.backToSetup;
+          if (back?.(view)) queueMicrotask(() => {
+            if (current === generation) { stop(); o.event({ type: 'picker', returnToSetup: true }); }
+          });
           const key = loaded.viewKey ? loaded.viewKey(view) : view;
           if (sameView(key, previousView)) return;
           previousView = key; display = { ...display, view }; if (runner) o.display(display);
@@ -203,6 +214,7 @@ export function createSessionAdapter(o: AdapterOptions) {
     backToPicker(): void { runner?.backToPicker(); },
     stop,
   };
+  return adapter;
 }
 /** Compare view structure without allocating a serialised copy on every simulation step. */
 function sameView(a: unknown, b: unknown): boolean {

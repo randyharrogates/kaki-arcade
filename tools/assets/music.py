@@ -31,6 +31,14 @@ def game_music():
 
 TRACKS = tuple(dict.fromkeys([MENU, *(track for tracks in game_music().values() for track in tracks)]))
 
+class PackedMusic(dict):
+    """Packed tracks carrying the output directory for post-pack attachments."""
+
+    def __init__(self, output):
+        super().__init__()
+        self.output = output
+
+
 def pack_music(source, output, render=True):
     scores = source / 'music'
     for track in TRACKS:
@@ -42,7 +50,7 @@ def pack_music(source, output, render=True):
     if render:
         for track in TRACKS:
             composer.compose(scores / (track + '.json'), output / 'music')
-    music = {}
+    music = PackedMusic(output)
     for track in TRACKS:
         score = json.loads((scores / (track + '.json')).read_text())
         rate = composer.RATE
@@ -83,6 +91,12 @@ def attach_music(manifest, music):
         amount = max(entry['bytes'] for entry in music[TRACKS[0]].values())
         manifest['rounds']['rabakz'] = dict(sets=[], atlases=[], files=[], music=[TRACKS[0]],
             totals={d: dict(bytes=amount, gpuBytes=0) for d in ('full', 'half')})
+
+    # TR-054: this existing post-pack stage has the complete level manifest.
+    # Keep pipeline.py byte-identical: it is a declared level-render input.
+    if isinstance(music, PackedMusic):
+        from level_select import attach_level_select
+        attach_level_select(manifest, music.output)
 
 
 def check_music(manifest, output):

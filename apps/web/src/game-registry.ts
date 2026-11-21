@@ -7,7 +7,7 @@ import { meta as tabaoRush } from '../../../games/tabao-rush/src/meta';
 import { meta as peekPoker } from '../../../games/peek-poker/src/meta';
 // Metadata has no package subpath yet; retain the existing metadata-only picker import.
 import { meta as rabakz } from '../../../games/rabakz/src/meta';
-import type { HostScreen } from './session-adapter';
+import type { HostScreen, LoadedGame } from './session-adapter';
 export const consoleE2eEnabled = import.meta.env.DEV && typeof location !== 'undefined' && new URLSearchParams(location.search).get('fixture') === 'console-e2e';
 export const gameMetas: readonly GameMeta[] = consoleE2eEnabled ? [{ id: 'console-e2e', name: 'Console test', blurb: 'Development console integration fixture.', players: { min: 1, max: 8 }, teams: 'none' as const, coop: true, solo: true, localSeat: 'play' as const, midGameJoin: false }] : [tabaoRush, peekPoker, rabakz];
 export { loadControllerImages } from './controller-image-declarations';
@@ -18,8 +18,13 @@ export async function loadGame(id: string) {
     case 'console-e2e': if (consoleE2eEnabled) return register((await import('./console-e2e.fixture')).consoleE2e); throw new Error('Fixture disabled');
     case 'tabao-rush': {
       const module = await import('../../../games/tabao-rush/src/index');
+      const registration = sessionRegistrations['tabao-rush'];
+      if (registration) {
+        registration.backToSetup = module.levelBackRequested;
+        registration.roundAfterSelection = view => module.roundAfterSelection(view) as LoadedGame | null;
+      }
       const levelId = import.meta.env.DEV && typeof location !== 'undefined' ? new URLSearchParams(location.search).get('level') : null;
-      return register(levelId ? module.createRound({ levelId }) : module.tabaoRush);
+      return register(levelId ? module.createRound({ levelId }) : module.createLevelSelect());
     }
     case 'peek-poker': return register((await import('../../../games/peek-poker/src/index')).peekPoker);
     case 'rabakz': {
@@ -47,6 +52,8 @@ export function validGameSelection(id: string, settings: JsonValue): boolean {
 }
 
 interface SessionRegistration {
+  roundAfterSelection?: (view: unknown) => LoadedGame | null;
+  backToSetup?: (view: unknown) => boolean;
   record?: () => Promise<{ version: number; validate(value: unknown): value is JsonValue; empty(): JsonValue; savedView(view: unknown, state: unknown): unknown }>;
   finalHintTheme?: typeof THEMES.console;
   finalScreen?: boolean;
@@ -58,6 +65,10 @@ interface SessionRegistration {
 export const sessionRegistrations: Record<string, SessionRegistration> = {
   ...(consoleE2eEnabled ? { 'console-e2e': { screen: async () => (await import('./console-e2e.fixture')).ConsoleE2eScreen as HostScreen, data: {} } } : {}),
   'tabao-rush': { finalHintTheme: THEMES['tabao-rush'], data: {},
+    record: async () => {
+      const { validProgress, emptyProgress } = await import('../../../games/tabao-rush/src');
+      return { version: 1, validate: (value: unknown): value is JsonValue => validProgress(value), empty: emptyProgress, savedView: view => view };
+    },
     screen: async () => (await import('../../../games/tabao-rush/host')).ConsoleScreen,
     viewKey: async () => (await import('../../../games/tabao-rush/host')).createPublicViewKey(),
   },

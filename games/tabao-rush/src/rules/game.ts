@@ -1,3 +1,4 @@
+import { readProgress, saveProgress } from '../level-progress';
 import { advanceTrolley, initialTrolley, trolleyCollision } from './trolley';
 import { botInputs } from './bots';
 import { TUTORIAL_STEPS, tutorialStep } from './tutorial';
@@ -59,7 +60,7 @@ function spawn(state: TabaoState, player: PlayerInfo): Cook {
 function initialiseRound(seed: number, players: readonly PlayerInfo[], options: RoundOptions, context: SetupContext): TabaoState {
   const rng = createRng(seed), level = roundLevel(options);
   let state: TabaoState = {
-    phase: 'pick', pickRevision: 0,
+    phase: 'pick', pickRevision: 0, progress: readProgress(context.saved),
     ...(context.firstInRoom ? { tutorial: { step: 0, done: [] } } : {}),
     inventory: inventory(),
     nextItemId: 0,
@@ -190,6 +191,7 @@ export const tabaoRush: GameModule<TabaoState> = {
       })),
     };
   },
+  save: saveProgress,
   assets: () => [],
   secrets: () => [],
 };
