@@ -1551,3 +1551,40 @@ claiming normal-match rejoin behaviour passes; the expanded privacy allow-list
 does not resolve that app fault. Stop the stale listener before rerunning K-12.
 Rerun P-07 (3 or 8 phones, cap 24 MiB) and K-12 with the existing evidence steps;
 runtime and visual acceptance remain unclaimed.
+
+
+## Round 31 — P-13 TV settings (2026-11-22)
+
+- P-13-steady-mode (PP-033, PP-011): rerun5 stalled on the obsolete
+  phone Rising button. Read the supplied log and inspected both host and
+  phone1 failure stills under ../X-14/uat/evidence/P-13-steady-mode/rerun5-1122/.
+  The TV shows Difficulty: Rising and Rounds: 5; the phone shows the remote.
+  This is a script migration fault under D-355, with no app fault identified
+  by this evidence.
+- Replaced the phone setting selectors with changeSetting, which focuses the
+  TV row and sends acknowledged Left/Right remote input. Assert the TV
+  Difficulty value equals Steady. Solo also sets and asserts Rounds: 7 via
+  the same helper, using only the single leader phone. Kept all subsequent
+  gameplay, timing, no-swap and best-score checks and screenshot names.
+- Sweep: searched all uat/slices for phone button selectors and semantic
+  clicks containing Rising, Steady, Easy, Mixed, 15 s, 20 s, 30 s, On and Off,
+  including multiline getByRole calls and data-field selectors. Only P-13
+  retained obsolete setting calls (Rising wait, Steady click and phone
+  difficulty assertion, plus solo's numeric 7 click). No other slices needed
+  changes; R-04 numeric calls already delegate to TV changeSetting and
+  C-11/X-12 already inspect TV rows.
+
+### Validation
+
+Sequential, with VITEST_MAX_WORKERS=2 and
+PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false: tsc -b passed; existing non-DOM
+TV helper unit tests passed (11/11); ESLint on P-13 passed; design lint passed
+(738 files). No tools/uat files changed. No git, browser/DOM tests or pnpm uat
+ran, and no new runtime evidence was produced.
+
+### Close-out and Requests
+
+Integrator: rerun P-13 with three phones (rerun5-1122) and one phone
+(rerun5-solo-1122), then inspect the unchanged setup stills, multiplayer
+round-three memorise/pick stills (PP-033/PP-011), and solo play/final best
+stills (PP-033). Runtime and visual acceptance remain unclaimed.
