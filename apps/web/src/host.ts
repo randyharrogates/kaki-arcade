@@ -124,8 +124,11 @@ export function createHost(deps: HostDependencies, changed: (input: Omit<LobbyIn
       setupLoading = false; updateSettingsView();
       if (!offered && !setup.schema.fields.length) { teamSetup = null; teamRevision++; sendTeams(); publish(); }
       else reviseTeams();
-    }).catch(() => {
+    }, (error: unknown) => {
       if (stopped || generation !== setupGeneration || picker.focus !== gameId || picker.screen !== 'start') return;
+      // Report the loader failure; host follow-up exceptions reject separately and surface.
+      // eslint-disable-next-line no-console
+      console.error('Game settings setup failed', error);
       setupLoading = false; setupProblem = 'Settings could not be loaded. Go back and try again.'; updateSettingsView(); reviseTeams();
     });
   }
