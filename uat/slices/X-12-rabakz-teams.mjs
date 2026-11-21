@@ -1,0 +1,431 @@
+// RZ-004/005/007/012/016/031/032, PLAT-022/025; D-349/350/353/360/371/373/378.
+// Integrator: --phones 8 --timeout-min 20 --max-mb 32. No browser execution in the issue lane.
+import assert from 'node:assert/strict';
+import { setTimeout as delay } from 'node:timers/promises';
+
+/** @typedef {import('playwright').Page} Page */
+/** @typedef {ReturnType<typeof import('../../games/rabakz/src/rules/views').publicView>} Public */
+/** @param {import('../../tools/uat/harness.ts').Harness} h */
+export default async function teamsAndClocks(h) {
+  assert.equal(h.maxPhones, 8, 'X-12 requires --phones 8');
+  await h.host.emulateMedia({ reducedMotion: 'reduce' });
+  await h.host.setViewportSize({ width: 1920, height: 1080 });
+  // Fixed seed and read-only public observation, as in R-08. Never expose bank/state to phones.
+  await h.host.route('**/src/session-adapter.ts', async route => {
+    const response = await route.fetch(), source = await response.text();
+    assert.ok(source.includes('const seed = o.seed();') && source.includes('runner = next;'));
+    await route.fulfill({ response, body: source.replace('const seed = o.seed();', 'const seed = 1212;').replace('runner = next;', `runner = next;
+      Reflect.set(window, 'x12Public', () => runner === next && next.state ? loaded.game.publicView(next.state) : null);`) });
+  });
+  const view = () => h.host.evaluate(() => (/** @type {{ x12Public(): Public }} */ (/** @type {unknown} */ (window))).x12Public());
+  /** @type {Page[]} */ const phones = [];
+  // Advance installed phone clocks with the TV, so accelerated waits exercise both local timers.
+  const runHost = h.host.clock.runFor.bind(h.host.clock);
+  h.host.clock.runFor = async ms => {
+    await runHost(ms);
+    await Promise.all(phones.filter(p => !p.isClosed() && p.url() !== 'about:blank').map(p => p.clock.runFor(ms)));
+    await delay(30);
+  };
+  /** @template T @param {T | undefined} value @returns {T} */
+  const need = value => { assert.ok(value !== undefined); return value; };
+  /** @param {() => Promise<boolean>} predicate @param {string} label @param {number} [timeoutMs] */
+  const until = (predicate, label, timeoutMs = 15000) => h.until(predicate, { label, timeoutMs, stepMs: 100 });
+  /** @param {Page} phone @param {string} control */
+  async function press(phone, control) {
+    const engine = phone.locator('.ka-layout-engine:not(.ka-layout-ghost)');
+    const button = control === 'Circle' ? engine.locator('[data-part="console-menu-choose"] button') : engine.getByRole('button', { name: control, exact: true });
+    await button.click();
+    await h.host.clock.runFor(100); await delay(50);
+  }
+  /** Acknowledge a discrete selection before retrying; never repeat an unobserved toggle.
+   * @param {Page} phone @param {string} control @param {() => Promise<boolean>} done */
+  async function choose(phone, control, done) {
+    for (let attempt = 0; attempt < 5; attempt++) {
+      if (await done()) return;
+      await press(phone, control);
+      try { await until(done, `${control} acknowledged`, 1000); return; } catch { /* bounded retry */ }
+    }
+    assert.ok(await done(), `${control} did not reach its TV target`);
+  }
+  /** @param {string} label @param {Page} [page] */
+  async function shot(label, page = h.host) {
+    // Timer animations intentionally last a whole question. Freeze only those for the still,
+    // preserving all transition/score animation checks in h.shot.
+    await page.evaluate(() => {
+      const timers = document.getAnimations().filter(a => a.effect instanceof KeyframeEffect && a.effect.target instanceof Element && a.effect.target.matches('[data-question-timer-bar], .ka-timer-fill') && a.playState === 'running');
+      timers.forEach(a => { a.pause(); }); Reflect.set(window, 'x12StillTimers', timers);
+    });
+    try { await h.shot(label, page); }
+    finally { await page.evaluate(() => { for (const a of /** @type {Animation[]} */ (Reflect.get(window, 'x12StillTimers'))) a.play(); }); }
+  }
+  /** @param {Page} page @param {string} selector */
+  async function fits(page, selector) {
+    assert.deepEqual(await page.locator(selector).evaluateAll(nodes => nodes.flatMap(node => {
+      const r = node.getBoundingClientRect(), style = getComputedStyle(node);
+      if (style.display === 'none' || style.visibility === 'hidden' || !r.width || !r.height) return [];
+      return r.left < -1 || r.top < -1 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1 || node.scrollHeight > node.clientHeight + 2 || node.scrollWidth > node.clientWidth + 2 ? [node.getAttribute('class') ?? node.tagName] : [];
+    })), [], `Visible ${selector} fits ${JSON.stringify(page.viewportSize())}`);
+    assert.equal(await page.locator('[data-fit="failed"], .ka-layout-engine:not(.ka-layout-ghost)[data-fits="false"]').count(), 0);
+  }
+  /** @param {number} index */
+  async function join(index) {
+    const existing = phones[index];
+    const phone = existing ?? await h.newPhone(); phones[index] = phone;
+    if (existing) await phone.clock.resume();
+    await h.resetPhone(phone);
+    await phone.clock.install();
+    await phone.clock.pauseAt(await phone.evaluate(() => Date.now()) + 50);
+    await phone.emulateMedia({ reducedMotion: 'reduce' });
+    await h.openJoin(phone, `X12Guest${String(index + 1)}`);
+    await phone.getByRole('button', { name: 'Join', exact: true }).click();
+    await h.waitSeated(phone, `X12Guest${String(index + 1)}`);
+    return phone;
+  }
+  /** @param {number} count @param {number} seconds */
+  async function setup(count, seconds) {
+    // Disconnected old phones must not reconnect into the next room.
+    if (phones.length) await h.host.clock.resume();
+    for (const phone of phones) await phone.goto('about:blank');
+    if (phones.length) await h.newRoom(); else await h.createRoom();
+    await h.host.clock.install();
+    await h.host.clock.pauseAt(await h.host.evaluate(() => Date.now()) + 50);
+    for (let i = 0; i < count; i++) await join(i);
+    const leader = need(phones[0]);
+    await leader.getByRole('button', { name: 'Pick a game', exact: true }).click();
+    await until(() => h.host.locator('[data-game="tabao-rush"][data-focused="true"]').isVisible(), 'picker');
+    for (const game of ['peek-poker', 'rabakz']) await choose(leader, 'Right', () => h.host.locator(`[data-game="${game}"][data-focused="true"]`).isVisible());
+    await choose(leader, 'Circle', () => h.host.locator('.setup-mirror-row[data-field="timePerQuestion"]').isVisible());
+    await focusRow('[data-field="timePerQuestion"]');
+    const time = h.host.locator('.setup-mirror-row[data-field="timePerQuestion"] dd');
+    assert.match(await time.innerText(), /20 s/, 'Default clock is 20 s');
+    if (seconds !== 20) await choose(leader, seconds === 15 ? 'Left' : 'Right', async () => (await time.innerText()).includes(`${String(seconds)} s`));
+    await shot(`${String(count)}-players-settings-${String(seconds)}s-tv`);
+    await focusRow(':has(dt:text-is("○ Start"))');
+    await choose(leader, 'Circle', () => count > 4 ? h.host.locator('.team-quadrants').isVisible() : h.host.locator('.rz-question').isVisible());
+    return leader;
+  }
+  /** @param {string} suffix */
+  async function focusRow(suffix) {
+    const target = h.host.locator(`.setup-mirror-row${suffix}`);
+    for (let i = 0; i < 10 && await target.getAttribute('data-focused') !== 'true'; i++) {
+      const before = await h.host.locator('.setup-mirror-row[data-focused="true"]').innerText();
+      await press(need(phones[0]), 'Down');
+      await until(async () => await target.getAttribute('data-focused') === 'true' || await h.host.locator('.setup-mirror-row[data-focused="true"]').innerText() !== before, 'settings focus');
+    }
+    assert.equal(await target.getAttribute('data-focused'), 'true');
+  }
+  /** @param {number} count @param {number[]} split */
+  async function assign(count, split) {
+    assert.equal(split.reduce((a, b) => a + b, 0), count);
+    // Move each player's own marker with the real phone stick. Defer the last member
+    // of a team until an incoming member arrives, preserving nonempty teams throughout.
+    const targets = split.flatMap((size, team) => Array.from({ length: size }, () => team));
+    for (let pass = 0; pass < count * 3; pass++) {
+      const cards = h.host.locator('.team-player');
+      const current = (await cards.evaluateAll(nodes => nodes.map(n => Number(n.getAttribute('data-team')))));
+      if (current.every((team, i) => team === targets[i])) break;
+      let moved = false;
+      for (let i = 0; i < count; i++) {
+        const from = need(current[i]), target = need(targets[i]);
+        if (from === target || current.filter(t => t === from).length === 1) continue;
+        // Fixed quadrants; go vertically first except the missing lower-right corner.
+        const intermediate = from === 1 && target === 2 ? 0 : from === 2 && target === 1 ? 0 : target;
+        const x = from % 2 === intermediate % 2 ? 0 : intermediate % 2 ? 1 : -1;
+        const y = x ? 0 : intermediate >= 2 ? 1 : -1;
+        const phone = need(phones[i]), box = await phone.locator('[data-part="console-menu-stick"] .ka-stick').boundingBox(); assert.ok(box);
+        await phone.mouse.move(box.x + box.width / 2, box.y + box.height / 2); await phone.mouse.down();
+        try {
+          await phone.mouse.move(box.x + box.width / 2 + x * 89, box.y + box.height / 2 + y * 89);
+          await until(async () => await h.host.locator(`.team-player[data-seat="${String(i + 1)}"]`).getAttribute('data-team') !== String(from), 'phone stick moved TV marker');
+        } finally { await phone.mouse.up(); }
+        moved = true; break;
+      }
+      assert.ok(moved, 'Legal nonempty split has a movable marker');
+    }
+    assert.deepEqual(await h.host.locator('.team-player').evaluateAll(nodes => nodes.map(n => Number(n.getAttribute('data-team')))), targets);
+    await shot(`${split.join('-')}-moved-tv-team-quadrants`);
+  }
+  const teamNames = ['Red team', 'Blue team', 'Gold team', 'Green team'];
+  const tokens = ['team-red', 'team-blue', 'seat-3', 'seat-4'];
+  /** @param {number} count @param {number} teams @param {string} label */
+  async function identities(count, teams, label) {
+    const current = await view();
+    assert.equal(current.teamScores.length, teams);
+    assert.deepEqual(await h.host.locator('.rz-answered-team > header .rz-team-chip').allTextContents(), teamNames.slice(0, teams));
+    for (let i = 0; i < count; i++) {
+      const phone = need(phones[i]), player = current.players.find(p => p.seat === i + 1); assert.ok(player);
+      const team = need(player.team), badge = phone.locator('.ka-controller-header .ka-controller-badge');
+      await until(async () => await badge.innerText() === teamNames[team], 'phone identity');
+      assert.ok(await badge.evaluate((el, token) => {
+        const probe = document.createElement('span'); probe.style.backgroundColor = `var(--ka-${token})`; el.append(probe);
+        const correct = getComputedStyle(el).backgroundColor === getComputedStyle(probe).backgroundColor; probe.remove(); return correct;
+      }, need(tokens[team])));
+      await shot(`${label}-phone-${String(i + 1)}-${need(teamNames[team]).replaceAll(' ', '-')}`, phone);
+    }
+    await shot(`${label}-tv-header-team-chips`);
+  }
+  const answers = async () => h.host.evaluate(async () => {
+    const path = '/@id/__x00__virtual:rabakz-bank';
+    /** @type {unknown} */ const rawBank = await import(path);
+    const bank = /** @type {{default:{files:{text:string}[]}}} */ (rawBank);
+    return Object.fromEntries(bank.default.files.flatMap(file => {
+      /** @type {unknown} */ const rawData = JSON.parse(file.text);
+      const data = /** @type {{questions?:{prompt:string;options:string[];correct:number}[]}} */ (rawData);
+      return (data.questions ?? []).map(q => [q.prompt, q.options[q.correct]]);
+    }));
+  });
+  /** @param {Page} leader */
+  async function continuePhase(leader) {
+    const before = await view();
+    if (before.phase === 'reveal') {
+      await until(async () => { const v = await view(); return v.phase !== before.phase || v.round !== before.round; }, 'reveal finishes', 15000);
+    } else await choose(leader, 'Circle', async () => { const v = await view(); return v.phase !== before.phase || v.round !== before.round; });
+  }
+  /** Read actual rendered bars and digits on BOTH devices, never infer phone time from host state. */
+  async function clocks(label = 'clock') {
+    /** @param {Page} page @param {string} selector */
+    const read = (page, selector) => page.locator(selector).evaluate(el => {
+      const fill = el.querySelector('[data-question-timer-bar], .ka-timer-fill');
+      const track = fill?.parentElement;
+      return { fraction: fill && track ? fill.getBoundingClientRect().width / track.getBoundingClientRect().width : -1, digits: el.querySelector('span')?.textContent.trim() ?? '' };
+    });
+    const tv = await read(h.host, '.rz-timer'), phone = await read(need(phones[0]), '.ka-layout-engine:not(.ka-layout-ghost) .ka-timer');
+    assert.ok(tv.fraction >= 0 && phone.fraction >= 0);
+    assert.ok(Math.abs(tv.fraction - phone.fraction) < 0.06, `${label}: TV ${JSON.stringify(tv)}, phone ${JSON.stringify(phone)}`);
+    if (tv.digits && phone.digits) assert.ok(Math.abs(Number(tv.digits) - Number(phone.digits)) <= 1);
+    h.note(`${label}-tv-percent`, Math.round(tv.fraction * 100)); h.note(`${label}-phone-percent`, Math.round(phone.fraction * 100));
+    return tv.fraction;
+  }
+  /** @param {Page} phone @param {string} label */
+  async function sizes(phone, label) {
+    for (const [width, height] of [[844, 390], [667, 375], [390, 844]]) {
+      await phone.evaluate(async () => { if (document.fullscreenElement) await document.exitFullscreen(); });
+      await phone.setViewportSize({ width: need(width), height: need(height) }); await delay(150);
+      assert.equal(await phone.locator('.ka-layout-engine:not(.ka-layout-ghost) [data-part="answer"] button').count(), 4);
+      await fits(phone, '.ka-controller-header, .ka-private-panel:not(.ka-private-ghost), .ka-layout-engine:not(.ka-layout-ghost) [data-part]');
+      await shot(`${label}-${String(width)}x${String(height)}-phone`, phone);
+    }
+    await phone.setViewportSize({ width: 844, height: 390 });
+  }
+  /** D-378: scoreboard audiences differ; final results use the shell (PLAT-022/C-37c).
+   * @param {string} label @param {boolean} final */
+  async function resultPhones(label, final) {
+    for (const [index, role] of [[0, 'leader'], [1, 'non-leader']]) {
+      const phone = need(phones[Number(index)]);
+      for (const [width, height] of [[844, 390], [390, 844]]) {
+        await phone.evaluate(async () => { if (document.fullscreenElement) await document.exitFullscreen(); });
+        await phone.setViewportSize({ width: need(width), height: need(height) });
+        await until(() => phone.locator(final ? '.phone-game-page[data-results="true"]' : '.ka-controller-shell').isVisible(), `${label} ${String(role)} ready`);
+        const header = phone.locator('.ka-controller-header');
+        if (final && width === 390) {
+          assert.ok(await phone.getByText('Turn your phone sideways', { exact: true }).isVisible());
+          for (const selector of ['.ka-controller-play', '.phone-game-controls']) assert.ok(!await phone.locator(selector).isVisible(), `${selector} hidden in portrait results`);
+          await fits(phone, '.ka-controller-portrait');
+        } else if (final) {
+          const stats = header.locator('.phone-menu-stats');
+          await until(() => stats.isVisible(), 'compact final stats');
+          assert.match(await stats.innerText(), /Place/);
+          assert.match(await stats.innerText(), /Score/);
+          await fits(phone, '.ka-controller-header, .ka-controller-heading, .phone-menu-stats');
+        } else if (index === 0) {
+          assert.ok(await phone.locator('[data-part="console-menu-choose"] button').isVisible(), 'Circle remote');
+          const menu = phone.getByRole('button', { name: 'Menu', exact: true });
+          const leave = phone.getByRole('button', { name: 'Leave', exact: true });
+          assert.ok(await menu.isVisible() && await leave.isVisible());
+          const m = await menu.boundingBox(), l = await leave.boundingBox(); assert.ok(m && l);
+          assert.ok(Math.abs(m.y - l.y) < 2 && (m.x + m.width <= l.x || l.x + l.width <= m.x), 'Menu beside Leave without overlap');
+          assert.ok(await header.evaluate(el => {
+            const row = ['.ka-controller-player', '.ka-controller-link', '.phone-menu-actions'].map(selector => el.querySelector(selector)?.getBoundingClientRect());
+            const heading = el.querySelector('.ka-controller-heading')?.getBoundingClientRect();
+            return !!heading && row.every(box => !!box && box.bottom <= heading.top + 1) && row.every((box, i) => row.slice(i + 1).every(other => !!box && !!other && (box.right <= other.left + 1 || other.right <= box.left + 1)));
+          }), 'Two header rows, with identity, connection and actions clear of one another');
+          assert.doesNotMatch(await phone.locator('.ka-controller-shell').innerText(), /Place|Team score|Your points/);
+          assert.match(await h.host.locator('body').innerText(), /continue/i);
+          await fits(phone, '.ka-controller-header, .ka-controller-header > *, .phone-game-controls, .ka-layout-engine:not(.ka-layout-ghost) [data-part]');
+        } else {
+          const panel = phone.locator('.ka-private-panel:not(.ka-private-ghost)');
+          await until(async () => (await panel.innerText()).includes('Team score'), 'non-leader team stats');
+          for (const text of ['Place', 'Red team', 'Team score', 'Your points']) assert.ok((await panel.innerText()).includes(text));
+          assert.equal(await header.locator('.ka-controller-badge').innerText(), 'Red team');
+          assert.equal(await header.locator('.ka-controller-heading').innerText(), 'Watch the TV');
+          await fits(phone, '.ka-controller-header, .ka-private-panel:not(.ka-private-ghost), .ka-private-panel:not(.ka-private-ghost) > *');
+        }
+        await shot(`${label}-${String(role)}-${String(width)}x${String(height)}-${final && width === 390 ? 'rotate-only' : final ? 'compact-heading' : index === 0 ? 'remote-menu-leave' : 'team-stats-watch-tv'}-phone`, phone);
+      }
+      await phone.setViewportSize({ width: 844, height: 390 });
+    }
+  }
+  /** Real Chromium foreground change, with real elapsed time and no spoofed visibility API.
+   * @param {string} label */
+  async function hideTv(label) {
+    await Promise.all(phones.filter(p => p.url() !== 'about:blank').map(p => p.clock.resume()));
+    await h.host.clock.resume();
+    const cover = await h.host.context().newPage();
+    try {
+      await cover.goto('about:blank'); await cover.bringToFront();
+      await h.host.waitForFunction(() => document.visibilityState === 'hidden', undefined, { timeout: 3000 });
+      await delay(8000);
+      await h.host.bringToFront();
+      await h.host.waitForFunction(() => document.visibilityState === 'visible');
+      await delay(300);
+    } finally { await cover.close(); }
+    await h.host.clock.pauseAt(await h.host.evaluate(() => Date.now()) + 50);
+    await Promise.all(phones.filter(p => p.url() !== 'about:blank').map(async p => p.clock.pauseAt(await p.evaluate(() => Date.now()) + 50)));
+    await clocks(label);
+    await shot(`${label}-resynchronised-tv`); await shot(`${label}-resynchronised-phone`, need(phones[0]));
+  }
+
+  await h.step('6 players default to three fixed quadrants and phone identities (D-349/350/353)', async () => {
+    const leader = await setup(6, 15);
+    assert.equal(await h.host.locator('.team-quadrant:not([data-empty="true"])').count(), 3);
+    assert.equal(await h.host.locator('.team-quadrant[data-empty="true"]').count(), 1);
+    await shot('6-players-3-teams-default-quadrants-tv');
+    await choose(leader, 'Circle', () => h.host.locator('.rz-question').isVisible());
+    await identities(6, 3, '6-players-default-3-teams');
+    assert.equal((await view()).totalSteps, 15 * 60);
+    await clocks('15s-question');
+    await h.host.clock.runFor(11000); await delay(100); await clocks('15s-last-five');
+    await shot('15s-last-five-tv'); await shot('15s-last-five-phone', leader);
+  }, 180000);
+
+  for (const config of [{ count: 5, split: [3, 1, 1], seconds: 20 }, { count: 8, split: [5, 1, 1, 1], seconds: 30 }]) await h.step(`${config.split.join('-')} full match: clocks, costs, scoreboard and podium`, async () => {
+    const { count, split, seconds } = config, leader = await setup(count, seconds), label = split.join('-');
+    assert.equal(await h.host.locator('.team-quadrant:not([data-empty="true"])').count(), split.length);
+    await shot(`${String(count)}-players-${String(split.length)}-teams-default-quadrants-tv`);
+    await assign(count, split);
+    const oracle = await answers(); assert.ok(Object.keys(oracle).length >= 10);
+    await choose(leader, 'Circle', () => h.host.locator('.rz-question').isVisible());
+    for (let round = 1; round <= 10; round++) {
+      await until(async () => { const v = await view(); return v.round === round && v.phase === 'question'; }, `question ${String(round)}`, 30000);
+      const current = await view(), q = current.question; assert.ok(q);
+      assert.equal(current.totalSteps, seconds * 60);
+      const right = oracle[q.prompt], wrong = q.options.find(o => o !== right); assert.ok(right && wrong);
+      if (round === 1) {
+        await identities(count, split.length, label);
+        await fits(h.host, '.rz-footer, .rz-team-player, .rz-outcome');
+        await clocks(`${String(seconds)}s-full`);
+        await sizes(leader, `${label}-answer-grid`);
+        if (seconds === 30) await hideTv('hidden-8s-mid-question-30s');
+      }
+      // Three leader wins establish a streak. Fourth question pays a real cost; fifth times out.
+      if (round === 4 || round === 5) {
+        const team = need(current.players[0]?.team), before = need(current.teamScores[team]);
+        await leader.getByRole('button', { name: wrong, exact: true }).click();
+        await until(async () => (await view()).players[0]?.lockedOut === true, 'wrong lockout');
+        const after = await view(); assert.equal(after.teamScores[team], Math.max(0, before - 50));
+        assert.equal(after.players[0]?.score, Math.max(0, need(current.players[0]).score - 50));
+        await shot(`${label}-q${String(round)}-wrong-cost-tv`); await shot(`${label}-q${String(round)}-locked-out-phone`, leader);
+      }
+      if (round === 1) {
+        // A separate team at zero pays zero, independently of the winner's later award.
+        const index = split[0], phone = need(phones[need(index)]), team = need(current.players[need(index)]?.team);
+        await phone.getByRole('button', { name: wrong, exact: true }).click();
+        await until(async () => (await view()).players[need(index)]?.lockedOut === true, 'zero-floor wrong');
+        assert.equal((await view()).teamScores[team], 0); assert.equal((await view()).players[need(index)]?.score, 0);
+        await shot(`${label}-zero-floor-tv`); await shot(`${label}-zero-floor-phone`, phone);
+      }
+      if (round !== 5) {
+        const winner = round === 4 ? need(phones[1]) : leader;
+        await winner.getByRole('button', { name: right, exact: true }).click();
+      }
+      await until(async () => (await view()).phase === 'reveal', 'reveal / timeout', (seconds + 3) * 1000);
+      if (round <= 5) {
+        if (round === 3) assert.match(await h.host.locator('.rz-outcome').innerText(), /Streak/);
+        if (round === 5) assert.match(await h.host.locator('.rz-outcome').innerText(), /Nobody got it right/);
+        await fits(h.host, '.rz-footer, .rz-team-player, .rz-outcome');
+        await shot(`${label}-q${String(round)}-${round === 3 ? 'streak' : round === 5 ? 'timeout-nobody-right' : 'reveal'}-tv`);
+      }
+      if (round === 2 && seconds === 30) {
+        // Hide during the reveal; inspect the returned phase and the next question's clocks.
+        await Promise.all(phones.slice(0, count).map(p => p.clock.resume()));
+        await h.host.clock.resume();
+        const cover = await h.host.context().newPage();
+        try { await cover.goto('about:blank'); await cover.bringToFront(); await h.host.waitForFunction(() => document.hidden); await delay(8000); await h.host.bringToFront(); await delay(300); }
+        finally { await cover.close(); }
+        await h.host.clock.pauseAt(await h.host.evaluate(() => Date.now()) + 50);
+        await Promise.all(phones.slice(0, count).map(async p => p.clock.pauseAt(await p.evaluate(() => Date.now()) + 50)));
+        const returned = await view();
+        assert.ok(returned.phase === 'reveal' && returned.round === 2 || returned.phase === 'question' && returned.round === 3, 'Reveal hide returns to same reveal or its next question');
+        await shot(`hidden-8s-during-reveal-returned-${returned.phase}-tv`);
+        await shot(`hidden-8s-during-reveal-returned-${returned.phase}-phone`, leader);
+      }
+      if ((await view()).phase === 'reveal') await continuePhase(leader);
+      if (round === 2 && seconds === 30) { await until(async () => (await view()).phase === 'question', 'post-reveal question'); await clocks('reveal-hide-next-question'); await shot('reveal-hide-next-question-tv'); await shot('reveal-hide-next-question-phone', leader); }
+      if (round === 5) {
+        await until(async () => (await view()).phase === 'scoreboard', 'five-question scoreboard');
+        await h.host.clock.runFor(1000);
+        assert.equal(await h.host.locator('.rz-team-panel').count(), split.length);
+        assert.equal(await h.host.locator('.rz-rank .rz-place').count(), count);
+        assert.ok((await h.host.locator('.rz-place').allTextContents()).some(t => t.startsWith('=')), 'Tied player places');
+        const panels = await h.host.locator('.rz-team-panel').evaluateAll(nodes => nodes.map(n => { const r = n.getBoundingClientRect(); return { x: r.x, bottom: r.bottom }; }));
+        assert.equal(new Set(panels.map(p => Math.round(p.x))).size, 2, 'Team totals use two columns');
+        const rows = await h.host.locator('.rz-rank').evaluateAll(nodes => nodes.map(n => n.getBoundingClientRect().top));
+        assert.ok(Math.max(...panels.map(p => p.bottom)) <= Math.min(...rows), 'Teams appear before player rows');
+        assert.equal(await h.host.locator('.rz-results h1').evaluate(el => parseFloat(getComputedStyle(el).fontSize)), 55);
+        await shot(`${label}-scoreboard-team-totals-first-tied-player-places-tv`);
+        await resultPhones(`${label}-scoreboard`, false);
+        await continuePhase(leader);
+      }
+    }
+    await until(async () => (await view()).phase === 'over', 'final podium', 30000);
+    assert.equal(await h.host.locator('.rz-results h1').evaluate(el => parseFloat(getComputedStyle(el).fontSize)), 55);
+    await shot(`${label}-final-podium-tv`); await resultPhones(`${label}-final-results`, true);
+  }, 420000);
+
+  await h.step('Labelled R-20-style render fixtures: exact 1500 rows and shared first place', async () => {
+    // These are rendering fixtures, not live scoring evidence. Live costs/totals are checked above.
+    // Transform only the existing dev demo, never the production session or game rules.
+    await h.host.clock.resume();
+    await h.host.route('**/host/demo.tsx', async route => {
+      const response = await route.fetch(), source = await response.text();
+      const seam = 'let state = scenario(from ?? stateName, count);';
+      assert.ok(source.includes(seam), 'R-20 demo fixture seam changed');
+      await route.fulfill({ response, body: source.replace(seam, `${seam}
+        const fixtureTeams = Number(query.get('x12Teams'));
+        if (fixtureTeams === 3 || fixtureTeams === 4) {
+          const fixtureSplit = fixtureTeams === 3 ? [3, 1, 1] : [5, 1, 1, 1];
+          const fixtureIds = fixtureSplit.flatMap((size, team) => Array.from({ length: size }, () => team));
+          const members = state.players.map((p, i) => ({ ...p, score: 1500, gained: i === 0 ? 150 : 0,
+            info: { ...p.info, team: fixtureIds[i] as 0 | 1 | 2 | 3 } }));
+          state = { ...state, teams: true, players: members,
+            teamScores: Array.from({ length: fixtureTeams }, () => 1500),
+            teamChanges: Array.from({ length: fixtureTeams }, (_, i) => i === 0 ? 150 : 0),
+            winners: state.winners.map(w => ({ ...w, info: members.find(p => p.info.id === w.info.id)?.info ?? w.info })) };
+        }`) });
+    });
+    const demo = `/@fs${new URL('../../games/rabakz/dev/index.html', import.meta.url).pathname}`;
+    for (const teams of [3, 4]) for (const phase of ['reveal-one-winner', 'scoreboard', 'podium']) {
+      await h.host.goto(`${h.origin}${demo}?state=${phase}&players=${teams === 3 ? '5' : '8'}&at=2500&reduced=1&x12Teams=${String(teams)}`);
+      await h.host.waitForFunction(() => document.documentElement.dataset.rzReady === '1');
+      await h.host.evaluate(() => document.fonts.ready);
+      await fits(h.host, '.rz-frame, .rz-team-player, .rz-team-panel, .rz-rank, [data-final-member]');
+      if (phase === 'reveal-one-winner') {
+        const row = h.host.locator('.rz-team-player').first();
+        assert.equal(await row.locator('.rz-team-status-mark').innerText(), '✓');
+        assert.equal(await row.locator('.rz-team-score').innerText(), '1500');
+        assert.ok(!await row.locator('[aria-hidden="true"]').last().innerText().then(text => text.includes('+150')));
+      } else if (phase === 'scoreboard') {
+        assert.equal(await h.host.locator('.rz-team-panel').count(), teams);
+        assert.ok((await h.host.locator('.rz-place').allTextContents()).every(t => t.startsWith('=1')));
+      } else assert.match(await h.host.locator('.rz-step-place').innerText(), /=1/);
+      await shot(`fixture-${String(teams)}-teams-${phase}-1500-tied-first-tv`);
+    }
+    await h.host.unroute('**/host/demo.tsx');
+  }, 120000);
+
+  await h.step('D-371: four-player FFA remains FFA after four real running joins', async () => {
+    const leader = await setup(4, 20);
+    for (let i = 4; i < 8; i++) await join(i);
+    await until(async () => (await view()).players.length === 8, 'eight admitted');
+    assert.deepEqual((await view()).teamScores, []);
+    assert.ok((await view()).players.every(p => p.team === undefined));
+    assert.equal(await h.host.locator('.rz-team-chip').count(), 0);
+    await shot('ffa-started-with-4-now-8-tv'); await shot('ffa-eighth-joiner-waiting-phone', need(phones[7]));
+    await leader.getByRole('button', { name: 'Skip', exact: true }).click();
+    await until(async () => (await view()).phase === 'reveal', 'FFA reveal'); await continuePhase(leader);
+    await until(async () => (await view()).phase === 'question' && (await view()).round === 2, 'FFA newcomers eligible');
+    assert.ok((await view()).players.every(p => !p.waiting && p.team === undefined));
+    assert.equal(await need(phones[7]).locator('[data-part="answer"] button').count(), 4);
+    await shot('ffa-8-next-question-tv'); await shot('ffa-eighth-joiner-answering-phone', need(phones[7]));
+  }, 180000);
+}
