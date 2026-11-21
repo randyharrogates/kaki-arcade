@@ -1,0 +1,139 @@
+import { expect, it, vi } from 'vitest';
+import { createSoundEngine, soundLevels } from '@kaki/platform';
+import type { SoundContext } from '@kaki/platform';
+import { faceFloor } from '@kaki/platform/phone-placement';
+import { placeController } from '@kaki/platform/private-placement';
+import { MemoryStorage } from './testing.fixture';
+import type { LayoutOutput } from '@kaki/controller-kit';
+import { controllerLayout, dispatchMenuKey, menuAllowed, menuKey, menuLayout, menuLayoutFor, menuScreen } from './menu-controller';
+import { phoneController, phoneView } from './phone';
+import { hostKeyboard } from './host-keyboard';
+import { pauseLevelKey, stepLevel } from './pause-level';
+
+const output = (control: string, value: LayoutOutput['value'] = true): LayoutOutput => ({ control, value, phase: 'press', revision: 0 });
+it('PLAT-023 / CTRL-001 phone moves use the TV focus and slider path, save levels and resume', () => {
+  let active: HTMLElement | null = null;
+  const storage = new MemoryStorage();
+  const param = () => ({ value: 0, setValueAtTime: vi.fn(), exponentialRampToValueAtTime: vi.fn(), setTargetAtTime: vi.fn() });
+  const node = () => ({ connect: vi.fn(), disconnect: vi.fn() });
+  const context = { currentTime: 0, state: 'running', destination: node(), createGain: () => ({ ...node(), gain: param() }), createDynamicsCompressor: () => ({ ...node(), threshold: param(), knee: param(), ratio: param(), attack: param(), release: param() }) } as unknown as SoundContext;
+  const sound = createSoundEngine(context, storage);
+  const resume = vi.fn();
+  const nodes = ['Resume', 'Effects', 'Music', 'Quit'].map(textContent => {
+    const node = { textContent, focus: () => { active = node as unknown as HTMLElement; }, click: textContent === 'Resume' ? resume : vi.fn() };
+    return node as unknown as HTMLElement;
+  });
+  const keyboard = hostKeyboard({ state: () => ({ phase: 'paused', teams: false }), controls: () => nodes, active: () => active, join() { /* No join during pause. */ }, leave() { /* No leave during pause. */ }, command: resume });
+  const press = (control: string, value: LayoutOutput['value'] = true) => {
+    const key = menuKey(output(control, value));
+    let defaultPrevented = false;
+    const event = { key, code: key, type: 'keydown', repeat: false, get defaultPrevented() { return defaultPrevented; }, preventDefault() { defaultPrevented = true; }, stopPropagation() { /* The slider consumes horizontal keys. */ } } as KeyboardEvent;
+    const channel = active?.textContent === 'Effects' ? 'effects' : active?.textContent === 'Music' ? 'music' : null;
+    if (channel) pauseLevelKey(event, direction => { sound.setLevel(channel, stepLevel(sound.getLevel(channel), direction)); });
+    keyboard.key(event);
+  };
+  nodes[0]?.focus();
+  press('console-menu-pad', 'down'); expect(active).toBe(nodes[1]);
+  press('console-menu-pad', 'right'); expect(sound.getLevel('effects')).toBe(80); expect(active).toBe(nodes[1]);
+  press('console-menu-pad', 'down'); press('console-menu-pad', 'left'); expect(sound.getLevel('music')).toBe(45);
+  press('console-menu-pad', 'up'); press('console-menu-pad', 'up'); press('console-menu-choose'); expect(resume).toHaveBeenCalledOnce();
+  press('console-menu-back'); expect(resume).toHaveBeenCalledWith('resume');
+  expect(soundLevels(storage)).toEqual({ effects: 80, music: 45 });
+  expect(menuKey({ ...output('console-menu-choose'), phase: 'release' })).toBeNull();
+});
+it('PLAT-023 / PLAT-035 only the leader can Quit or carry on after a disconnect', () => {
+  expect(menuAllowed('Enter', false, false, true, false)).toBe(false);
+  expect(menuAllowed('Enter', true, false, true, false)).toBe(true);
+  expect(menuAllowed('Escape', false, false, false, false)).toBe(true);
+  expect(menuAllowed('Escape', false, true, false, false)).toBe(false);
+  expect(menuAllowed('Enter', false, true, false, true)).toBe(false);
+  expect(menuAllowed('ArrowRight', false, true, false, true)).toBe(true);
+});
+it('PLAT-030 console menus replace gameplay controls only where the TV owns the choice', () => {
+  const base = { ...phoneView('lobby'), connected: true, seat: 2, leader: false };
+  expect(menuScreen({ ...base, phase: 'paused' })).toBe(true);
+  expect(menuScreen({ ...base, phase: 'paused', renaming: true })).toBe(true);
+  expect(menuScreen({ ...base, phase: 'results' })).toBe(true);
+  for (const screen of ['picker', 'start'] as const) {
+    const view = { ...base, phase: 'lobby' as const, picker: { v: 1 as const, t: 'picker-state' as const, screen, revision: 0, game: null, leaderName: 'Leader', reason: null, failed: false } };
+    expect(menuScreen(view)).toBe(true);
+    expect(menuScreen({ ...view, leader: true })).toBe(true);
+  }
+  // Card grids, answer options, cook selection and level selection stay game-owned.
+  for (const controls of [[{ kind: 'grid', id: 'cards', rows: 1, cols: 1, cells: [{ label: 'Card' }] }], [{ kind: 'options', id: 'answers', options: [{ id: 'a', label: 'Answer' }] }], [{ kind: 'grid', id: 'cooks', rows: 1, cols: 1, cells: [{ label: 'Cook' }] }], [{ kind: 'options', id: 'levels', options: [{ id: 'one', label: 'Level 1' }] }]]) {
+    const view = { ...base, phase: 'playing', layout: true, gameLayout: { revision: 0, controls } } as never;
+    expect(menuScreen(view)).toBe(false);
+    expect(phoneController(view)).not.toBeNull();
+    expect(controllerLayout(view)?.controls).toBe(controls);
+
+  }
+  expect(menuScreen({ ...base, connected: false, phase: 'paused' })).toBe(false);
+  expect(menuScreen({ ...base, settings: { kind: 'console-settings', screen: 'settings', selected: 0, detail: 'Auto', music: 50, effects: 50 }, teamSetup: { screen: 'teams' } } as never)).toBe(false);
+  expect(menuLayout.controls.map(c => c.kind)).toEqual(['dpad', 'button', 'button']);
+});
+
+it('PP-005 / K-09 / PLAT-023 / CTRL-002 menu variants fit without scale-down at phone sizes', () => {
+  const stickLayout = menuLayoutFor({ revision: 1, controls: [{ kind: 'stick', id: 'move' }] });
+  for (const [width, height] of [[390, 844], [667, 375], [844, 390], [932, 430]] as const) {
+    // Reserve a conservative 89 px for the menu heading, results stats and
+    // wake status, including the 286 px small-phone area used by the route tests.
+    const area = { width, height: height-89 }, viewport = { width, height };
+    for (const layout of [menuLayout, stickLayout]) {
+      const placed = placeController(layout, null, area, false, {}, viewport);
+      expect(placed.fits, `${String(width)} × ${String(height)}, ${String(layout.controls.length)} controls`).toBe(true);
+      expect(Math.min(1, area.width/placed.required.width, area.height/placed.required.height)).toBe(1);
+      if (layout === menuLayout && height > width) {
+        // The stacked plain menu is centred: equal space above the first part and below the last.
+        const top = Math.min(...placed.parts.map(p => p.top)), bottom = Math.max(...placed.parts.map(p => p.top+p.height));
+        expect(Math.abs(top-(area.height-bottom))).toBeLessThanOrEqual(1);
+      }
+      for (const p of placed.parts) {
+        expect(p.left).toBeGreaterThanOrEqual(0);
+        expect(p.top).toBeGreaterThanOrEqual(0);
+        expect(p.left+p.width).toBeLessThanOrEqual(area.width);
+        expect(p.top+p.height).toBeLessThanOrEqual(area.height);
+        if (p.control.kind === 'button') {
+          expect(p.width).toBeGreaterThanOrEqual(faceFloor(viewport));
+          expect(p.height).toBeGreaterThanOrEqual(faceFloor(viewport));
+        }
+        if (p.control.kind === 'dpad') {
+          expect((p.width-2*placed.gap)/3).toBeGreaterThanOrEqual(89);
+          expect((p.height-2*placed.gap)/3).toBeGreaterThanOrEqual(68);
+        }
+      }
+      for (const [i, a] of placed.parts.entries()) for (const b of placed.parts.slice(i+1)) {
+        if (a.control.kind === 'button' && b.control.kind === 'button') {
+          expect(Math.hypot(a.left-b.left, a.top-b.top)).toBeGreaterThanOrEqual((a.width+b.width)/2);
+        } else expect(a.left < b.left+b.width && b.left < a.left+a.width && a.top < b.top+b.height && b.top < a.top+a.height).toBe(false);
+      }
+    }
+  }
+});
+
+it('PLAT-006 / PLAT-020 leader screens refuse every non-leader key before dispatch', () => {
+  for (const key of ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Enter', 'Escape']) {
+    const dispatch = vi.fn();
+    expect(dispatchMenuKey(key, false, false, false, null, dispatch)).toBe(false);
+    expect(dispatch).not.toHaveBeenCalled();
+    expect(dispatchMenuKey(key, true, false, false, null, dispatch)).toBe(true);
+    expect(dispatch).toHaveBeenCalledOnce();
+  }
+});
+it('CTRL-001 the menu includes the game stick and maps its moves like the D-pad', () => {
+  const layout = menuLayoutFor({ revision: 1, controls: [{ kind: 'stick', id: 'move' }] });
+  expect(placeController(layout, null, { width: 667, height: 286 }, false, {}, { width: 667, height: 375 }).fits).toBe(true);
+  expect(layout.controls[0]).toEqual({ kind: 'stick', id: 'console-menu-stick' });
+  for (const [direction, x, y] of [['up', 0, -1], ['down', 0, 1], ['left', -1, 0], ['right', 1, 0]] as const) {
+    expect(menuKey({ ...output('console-menu-stick', { x, y }), phase: 'change' })).toBe(menuKey(output('console-menu-pad', direction)));
+  }
+});
+
+it('CTRL-001 fresh stick directions require entry strength across axes and after release', () => {
+  const move = (x: number, y: number, previous: string | null) => menuKey({ control: 'console-menu-stick', revision: 0, phase: 'change', value: { x, y } }, previous);
+  expect(move(0.05, 0.42, 'ArrowRight')).toBeNull();
+  expect(move(0.05, 0.51, 'ArrowRight')).toBe('ArrowDown');
+  expect(move(0, 0.34, 'ArrowDown')).toBeNull();
+  expect(move(0, 0.42, null)).toBeNull();
+  expect(move(0, 0.5, null)).toBe('ArrowDown');
+  expect(move(0.42, 0, 'ArrowRight')).toBe('ArrowRight');
+});

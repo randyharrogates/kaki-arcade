@@ -36,8 +36,10 @@ bullet per feature; the detail is in `docs/slices/`, `CHANGELOG.md` and `DECISIO
   TV in C-37b.
 - Start loads the chosen game behind "Starting…", runs it and sends each phone its controller;
   nothing loads after Start; pause and quit go back to the picker with the same players (C-16, P-06).
-- Pause from the keyboard or any phone; the leader resumes or quits from the phone; the pause panel
-  sets Effects and Music levels, saved on the TV (C-15, R-07; D-168).
+- Pause from the keyboard or any phone; the pause panel sets Effects and Music levels, saved on the
+  TV (C-15, R-07; D-168). Wherever the choice is on the TV (pause, game picker, settings, results)
+  every phone is a menu controller: D-pad or stick moves the TV's focus, Circle chooses, Cross goes
+  back; anyone drives the pause panel, Quit stays the leader's (C-34; D-348, D-352, D-355).
 - Sound: Host a game turns the TV's sound on; a TV opened directly says how to turn it on, and
   the first click or key does (C-24; D-229, D-294).
 - Final screens show one hand-off line ("The leader continues on their phone" or "Enter:

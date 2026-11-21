@@ -2,6 +2,9 @@
 
 Newest first. One entry per closed slice, naming the requirement IDs.
 
+## 2026-11-21 — C-34 merged (D-348, D-352, D-355)
+- PLAT-023, PLAT-030, CTRL-001: wherever the choice is on the TV (pause panel with its volumes, game picker and start, settings, results), every phone becomes a menu controller: D-pad (and stick in stick games) moves the TV's focus, Circle chooses, Cross goes back. During pause anyone can drive it; Quit stays the leader's. On the leader's screens other phones show a dimmed controller with "<leader> chooses".
+
 ## 2026-11-21 — T-14b merged (D-347, D-360)
 - TR-052, TR-058, TR-061: the Wok Kaki versus screen: Red and Blue score chips in the top corners with the gold-order chip between them, each team's orders under its kitchen, plaques naming each arena's interaction, and score pops per team. The arena backgrounds (A-15) are still to come. Co-op order cards are unchanged.
 

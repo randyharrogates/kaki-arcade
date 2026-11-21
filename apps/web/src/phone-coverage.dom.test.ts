@@ -4,7 +4,7 @@ import { chromium } from 'playwright';
 import { build } from 'vite';
 import { rabakzBank } from '@kaki/content-rabakz/vite';
 import { expect, it } from 'vitest';
-import { THEMES } from '@kaki/ui';
+import { faceFloor, THEMES } from '@kaki/ui';
 
 it('PP-005 phone game surface covers the viewport and K-09 targets fit all three sizes', async () => {
   const path = (name: string) => fileURLToPath(new URL(name, import.meta.url));
@@ -15,7 +15,7 @@ it('PP-005 phone game surface covers the viewport and K-09 targets fit all three
       load(id) { if (id !== entry) return; return `
         import {h,render} from 'preact';
         import {GameController} from '${path('./phone-route.tsx')}';
-        import {phoneView} from '${path('./phone.ts')}';
+        import {createPhone,phoneView} from '${path('./phone.ts')}';
         import {peekPoker} from '${path('../../../games/peek-poker/src/rules/game.ts')}';
         import {deal,startPicking} from '${path('../../../games/peek-poker/src/rules/round.ts')}';
         import {makePlayers} from '@kaki/platform/kit';
@@ -23,12 +23,24 @@ it('PP-005 phone game surface covers the viewport and K-09 targets fit all three
         let state=deal(peekPoker.init(42,makePlayers(2,false),{rounds:3},EMPTY_SETUP));
         let theme='console';
         let view={...phoneView('lobby',{seat:1,leader:true,phase:'playing'}),gameLayout:peekPoker.controllerLayout(state,'p1'),gamePrivateView:peekPoker.privateView(state,'p1')};
+        import {Clock,MemoryStorage,CODE,SECRET} from '${path('./testing.fixture.ts')}';
+        let dial;
+        const hostMessages=[];
+        window.hostMessages=hostMessages;
+        const phone=createPhone({clock:new Clock(),storage:new MemoryStorage(),dial(options){
+          dial=options;
+          options.onPeer({inputSender:{change(){}},sendPhone(message){hostMessages.push(message);return true;}});
+          return {stop(){}};
+        }},null,()=>{});
+        phone.join(CODE,'Fern');
+        dial.onState('control-open');
+        dial.onControl({v:1,t:'seat',seat:1,colour:0,name:'Fern',nameReplaced:false,resumed:false,seatToken:SECRET});
         const app=document.createElement('div');app.id='app';document.body.append(app);
-        const draw=()=>render(h(GameController,{controller:{seat:1,name:'Fern',theme:view.connected?theme:'console',link:view.connected?'connected':'reconnecting'},view,send(){},removePlayer(){},sessionCommand(action){document.body.dataset.command=action??'menu';}}),app);
+        const draw=()=>render(h(GameController,{controller:{seat:1,name:'Fern',theme:view.connected?theme:'console',link:view.connected?'connected':'reconnecting'},view,send(output){phone.controllerInput(output);},removePlayer(){},sessionCommand(action){document.body.dataset.command=action??'menu';}}),app);
         window.showPoker=()=>{theme='peek-poker';draw();};
         window.showPicking=()=>{state=startPicking(state);view={...view,gameLayout:peekPoker.controllerLayout(state,'p1'),gamePrivateView:null};draw();};
         window.waitingState=leader=>{view={...view,phase:'paused',connected:true,leader,waiting:{message:'Waiting for Randy to rejoin',countdown:null},players:[{seat:1,name:'Mei',connected:true},{seat:2,name:'Randy',connected:false},{seat:3,name:'Cloud',connected:true}]};draw();};
-        window.consoleState=(phase,leader,connected)=>{view={...view,phase,leader,connected,waiting:null};draw();};draw();
+        window.consoleState=(phase,leader,connected)=>{dial.onControl({v:1,t:'room',phase,players:2,leader,team:null});view={...view,phase,leader,connected,waiting:null};draw();};draw();
       `; },
     }] });
   const output = Array.isArray(bundle) ? bundle[0] : bundle;
@@ -193,50 +205,45 @@ it('PP-005 phone game surface covers the viewport and K-09 targets fit all three
       await menu.click(); expect(await page.locator('body').getAttribute('data-command')).toBe('menu');
       for (const leader of [true, false]) {
         await page.evaluate(leader => { (window as unknown as { consoleState(phase: string, leader: boolean, connected: boolean): void }).consoleState('paused', leader, true); }, leader);
-        const dialog = page.getByRole('dialog', { name: 'Paused', exact: true }); await dialog.waitFor();
-        // Measure the settled veil, not its entrance (it scales in from 0.95).
-        await dialog.evaluate(n => Promise.all(n.getAnimations({ subtree: true }).map(a => a.finished)));
-        expect(await menu.isDisabled()).toBe(true);
-        expect(await menu.locator('.phone-session-pill').evaluate(pill => {
-          const r = pill.getBoundingClientRect();
-          return Boolean(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)?.closest('.phone-game-veil'));
-        })).toBe(true);
-        expect(await dialog.evaluate(n => n.contains(document.activeElement))).toBe(true);
-        expect(await dialog.evaluate((n, leader) => document.activeElement === (leader ? n.querySelector('button') : n), leader)).toBe(true);
-        expect(await page.locator('.phone-game-controls').evaluate(n => n.hasAttribute('inert'))).toBe(true);
-        expect(await dialog.getByText('Only the leader can quit.', { exact: true }).count()).toBe(leader ? 0 : 1);
-        for (const name of ['Resume', 'Quit to picker']) {
-          const button = dialog.getByRole('button', { name, exact: true });
-          expect(await button.isDisabled()).toBe(!leader);
-          const paint = await button.evaluate(n => {
-            const css = getComputedStyle(n);
-            const reference = document.createElement('span');
-            reference.style.backgroundColor = 'var(--ka-accent)';
-            reference.style.color = 'var(--ka-on-colour)';
-            n.append(reference);
-            const accent = getComputedStyle(reference).backgroundColor;
-            const white = getComputedStyle(reference).color;
-            reference.style.backgroundColor = 'transparent';
-            const transparent = getComputedStyle(reference).backgroundColor;
-            reference.remove();
-            return { transparent, background: css.backgroundColor, image: css.backgroundImage,
-              border: css.borderTopColor, borderWidth: css.borderTopWidth, borderStyle: css.borderTopStyle,
-              colour: css.color, accent, white, opacity: css.opacity,
-              disabledOpacity: String(1 - Number(css.getPropertyValue('--ka-opacity-ghost'))) };
-          });
-          expect(paint.background).toBe(name === 'Resume' ? paint.accent : paint.transparent);
-          expect(paint.image).toBe('none');
-          expect(paint.borderStyle).toBe('solid');
-          expect(paint.borderWidth).toBe('3px');
-          expect(paint.border).toBe(name === 'Resume' ? paint.accent : paint.white);
-          if (name === 'Quit to picker') expect(paint.colour).toBe(paint.white);
-          expect(paint.opacity).toBe(leader ? '1' : paint.disabledOpacity);
+        // D-348 / D-352: every seated player drives the TV pause menu.
+        const activeMenu = page.locator('.ka-layout-engine:not(.ka-layout-ghost)');
+        await activeMenu.getByRole('button', { name: 'Choose', exact: true }).waitFor();
+        await page.waitForFunction(() => document.querySelector('.ka-layout-engine:not(.ka-layout-ghost)')?.getAttribute('data-fits') === 'true');
+        // Measure the settled controller, not its entrance (it overlaps the old state and scales in).
+        await page.evaluate(() => Promise.all(document.getAnimations().filter(a => a.effect?.getComputedTiming().iterations !== Infinity).map(a => a.finished.catch(() => undefined))));
+        expect(await page.getByRole('dialog', { name: 'Paused', exact: true }).count()).toBe(0);
+        expect(await page.locator('.phone-menu-status').innerText()).toBe('Paused');
+        // The header Menu action is replaced by the controller, not disabled under a veil.
+        expect(await menu.count()).toBe(0);
+        expect(await page.locator('.phone-game-controls').evaluate(n => ({
+          inert: n.hasAttribute('inert'), dimmed: n.getAttribute('data-dimmed'), opacity: getComputedStyle(n).opacity,
+        }))).toEqual({ inert: false, dimmed: 'false', opacity: '1' });
+        const targets = activeMenu.getByRole('button');
+        expect(await targets.count()).toBe(6);
+        for (const name of ['Up', 'Down', 'Left', 'Right', 'Choose', 'Back']) {
+          const button = activeMenu.getByRole('button', { name, exact: true });
+          expect(await button.isVisible()).toBe(true);
+          expect(await button.isEnabled()).toBe(true);
+          expect(await button.getAttribute('aria-disabled')).not.toBe('true');
           const r = await button.boundingBox();
-          expect(r && r.width >= 89 && r.height >= 68 && r.x >= 0 && r.y >= 0 && r.x + r.width <= (width ?? 667) && r.y + r.height <= (height ?? 375)).toBe(true);
-          if (leader) { await button.click(); expect(await page.locator('body').getAttribute('data-command')).toBe(name === 'Resume' ? 'menu' : 'quit'); }
+          const face = name === 'Choose' || name === 'Back';
+          const floor = faceFloor({ width: width ?? 667, height: height ?? 375 });
+          expect(r && r.width >= (face ? floor : 89) && r.height >= (face ? floor : 68) &&
+            r.x >= 0 && r.y >= 0 && r.x + r.width <= (width ?? 667) && r.y + r.height <= (height ?? 375)).toBe(true);
+        }
+        if (!leader) {
+          await page.evaluate(() => { (Reflect.get(window, 'hostMessages') as unknown[]).length = 0; });
+          await activeMenu.getByRole('button', { name: 'Right', exact: true }).click();
+          await activeMenu.getByRole('button', { name: 'Choose', exact: true }).click();
+          expect(await page.evaluate(() => Reflect.get(window, 'hostMessages') as unknown[])).toEqual([
+            { v: 1, t: 'action', rev: 0, viewRev: null, data: { control: 'console-menu', key: 'ArrowRight' } },
+            { v: 1, t: 'action', rev: 0, viewRev: null, data: { control: 'console-menu', key: 'Enter' } },
+          ]);
         }
         await page.evaluate(leader => { (window as unknown as { consoleState(phase: string, leader: boolean, connected: boolean): void }).consoleState('playing', leader, true); }, leader);
-        expect(await menu.evaluate(n => document.activeElement === n)).toBe(true);
+        // Pause now uses a TV-driven controller, so there is no focused Paused
+        // dialog to return from. Reconnect-dialog focus return is still checked below.
+        expect(await menu.isEnabled()).toBe(true);
       }
       await page.evaluate(() => { (window as unknown as { consoleState(phase: string, leader: boolean, connected: boolean): void }).consoleState('playing', false, false); });
       const lost = page.getByRole('dialog', { name: 'Connection lost', exact: true }); await lost.waitFor();
