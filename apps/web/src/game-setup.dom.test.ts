@@ -256,7 +256,7 @@ it('PLAT-006/025 fits generic setup and grouped panels on phones and mirrors TV 
       expect(await header.evaluate(el => el.getBoundingClientRect().height / (innerWidth / 1920))).toBeCloseTo(175.2, 1);
       expect(await page.locator('.picker-stage').evaluate(el => el.getBoundingClientRect().top / (innerWidth / 1920))).toBeCloseTo(264.2, 1);
       expect(await header.locator('.incoming').evaluate(el => getComputedStyle(el).paddingTop)).toBe('21px');
-      expect(await header.locator('.host-hints').innerText()).toContain('Enter: start');
+      expect(await header.locator('.host-hints').innerText()).toContain('○ Start · × Back');
       const geometry = () => card.locator('.game-picture-slot, .game-metadata').evaluateAll(nodes => nodes.map(el => {
         const r = el.getBoundingClientRect(); return { x: r.x, y: r.y, width: r.width, height: r.height };
       }));

@@ -22,7 +22,7 @@ it('PLAT-025 fixed quadrants and phone controllers fit with reduced motion', asy
     if (!output || !('output' in output)) throw new Error('Missing output');
     const chunk = output.output.find(item => item.type === 'chunk');
     if (!chunk) throw new Error('Missing code');
-    for (const path of ['../../../packages/ui/tokens.css', './style.css', './tv-selection.css', './phone.css', './team-setup.css']) await page.addStyleTag({ content: await readFile(fileURLToPath(new URL(path, import.meta.url)), 'utf8') });
+    for (const path of ['../../../packages/ui/tokens.css', './style.css', './tv-selection.css', './phone.css', './team-setup.css', '../../../packages/controller-kit/src/layout.css', '../../../games/rabakz/controller.css', '../../../packages/controller-kit/src/buttons.css', '../../../packages/controller-kit/src/stick.css', '../../../packages/controller-kit/src/shell.css']) await page.addStyleTag({ content: await readFile(fileURLToPath(new URL(path, import.meta.url)), 'utf8') });
     await page.addScriptTag({ type: 'module', content: chunk.code });
     for (const count of [3, 4]) {
       await page.setViewportSize({ width: 1920, height: 1080 });

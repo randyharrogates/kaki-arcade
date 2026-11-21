@@ -50,3 +50,20 @@ Implementation, targeted verification and static checks are complete. The merge-
 - Integrator: repair the board generator's obsolete R-22 sibling path when convenient, then rebuild the board.
 - Integrator: classify `apps/web/src/layout-fixtures.test.ts` as browser coverage so the non-DOM merge command can exclude it correctly.
 - Run the deferred DOM/manual batch checks, inspect evidence and reconcile this slice with R-23 before marking requirements complete.
+
+## Round 2 — integrator DOM findings
+
+Requirements: PLAT-006, PLAT-020, PLAT-023, PLAT-025; D-355, D-359. No git, commits, installs, network or browser/DOM tests were run.
+
+1. The four-teams phone fixture now loads the real controller route’s layout, Rabakz controller, buttons, stick and shell styles. Its existing minimum-target/viewport assertions still cover 390 × 844 and 844 × 390, including the status header.
+2. Removed the row-count-dependent mirror columns and conflicting expanded-tile overrides. Explicit grid placement keeps picture, metadata and Who’s in in the smaller identity column, and settings in the φ-width column. The identity uses a bounded golden-aspect picture and four-by-two compact roster, also for Wok Kaki without settings. Start/Back remains one row. Real-route DOM assertions now check one-column settings, title below picture, roster within identity and the actual settings/identity column ratio at all three TV sizes.
+3. Player text is a block with an explicit token line-height; names retain their existing `title={player.name}` and single-line ellipsis. Refusal feedback is a sibling of the mirror, anchored to the tile content below the roster, so its appearance cannot move the player cards. The original two-line/name-title/feedback-clearance assertion remains intact.
+4. TV heading and hints name Circle/Cross for phone and gamepad leaders. A local keyboard leader retains Enter/Esc hints. Setup-flow runtime strings were searched for phone-choice instructions; the obsolete start-on-phone copy was in the picker heading. Updated the generic setup and picker-header DOM copy expectations.
+
+### Round 2 validation and Close-out
+
+Targeted non-DOM tests passed serially: game-setup 17, team-setup 21, host 46, phone 108 (192 total). TypeScript build, ESLint on all six changed TypeScript/TSX files, and design lint (714 files) passed. The single requested merge-layer run passed: 179 files, 2,588 tests passed and 1 skipped (2,589 total), with both DOM tests and `layout-fixtures.test.ts` excluded. Logs are under `uat/evidence/C-37-tv-selection/round-2/`.
+
+### Round 2 Requests
+
+Integrator: rerun `four-teams.dom.test.ts`, `game-setup-host.dom.test.ts`, `game-setup.dom.test.ts` and `picker-header.dom.test.ts`; inspect both phone orientations and all three TV sizes, including Ali Bomb and Wok Kaki. Geometry is corrected by code inspection; browser validation remains pending in this sandbox.

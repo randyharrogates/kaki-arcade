@@ -71,20 +71,26 @@ it('PLAT-006/025 contains setup in the real host route and scaled TV stage', asy
           const box = (node: Element) => { const r = node.getBoundingClientRect(); return { left: r.left, top: r.top, right: r.right, bottom: r.bottom, width: r.width }; };
           const mirror = el.querySelector('.game-setup-mirror');
           const title = el.querySelector('.game-metadata h2');
-          const slot = el.querySelector('.game-setup-mirror') ?? el.querySelector('.game-copy');
+          const slot = el.querySelector('.game-setup-mirror') ?? el.querySelector('.game-metadata');
           const players = el.querySelector('.game-detail');
           const picture = el.querySelector('.game-picture-slot');
           const playerHeading = el.querySelector('.game-start-content h3');
           const content = el.querySelector('.game-tile-content:not([data-snapshot])');
-          if (!title || !slot || !players || !picture || !playerHeading || !content) throw new Error('Missing setup geometry');
+          const identity = el.querySelector('.game-metadata');
+          if (!identity || !title || !slot || !players || !picture || !playerHeading || !content) throw new Error('Missing setup geometry');
+          const rows = Array.from(el.querySelectorAll('.setup-mirror-row')).map(box);
+          const oneColumn = rows.every((row, index) => Math.abs(row.left - (rows[0]?.left ?? row.left)) <= 0.5 && (index === 0 || row.top >= (rows[index - 1]?.bottom ?? 0)));
+          const identityBox = box(identity);
           const outer = box(el); const summary = box(mirror ?? slot); const column = box(slot); const heading = box(title);
           const media = picture.getBoundingClientRect();
           // Exclude empty feedback reserves and the stretched grid column itself:
           // otherwise an invisible row could justify its own extra height.
-          const copyContentBottom = Math.max(...Array.from(slot.querySelectorAll('.game-metadata, .setup-mirror-row, .setup-mirror-problem p')).filter(node => node.textContent.trim()).map(node => box(node).bottom));
+          const copyContentBottom = Math.max(...Array.from(slot.querySelectorAll('.game-metadata, .setup-mirror-row')).filter(node => node.textContent.trim()).map(node => box(node).bottom));
           const inside = (r: typeof outer, b: typeof outer) => r.left >= b.left - 0.5 && r.top >= b.top - 0.5 && r.right <= b.right + 0.5 && r.bottom <= b.bottom + 0.5;
-          return { outer, summary, column, heading, cardFits: inside(outer, { left: 0, top: 0, right: innerWidth, bottom: innerHeight, width: innerWidth }), titleFits: inside(heading, outer), mirrorFits: inside(summary, outer), columnFits: inside(summary, column), widthFits: summary.width <= column.width + 0.5,
-            playersFit: inside(box(players), outer), playersClear: box(players).top >= Math.max(column.bottom, media.bottom),
+          return { outer, summary, column, heading, oneColumn,
+            identityFits: heading.top >= box(picture).bottom && box(players).left >= identityBox.left - 0.5 && box(players).right <= identityBox.right + 0.5,
+            cardFits: inside(outer, { left: 0, top: 0, right: innerWidth, bottom: innerHeight, width: innerWidth }), titleFits: inside(heading, outer), mirrorFits: inside(summary, outer), columnFits: inside(summary, column), widthFits: summary.width <= column.width + 0.5,
+            playersFit: inside(box(players), outer), playersClear: box(players).top >= Math.max(box(identity).bottom, media.bottom),
             headingPictureGap: (box(playerHeading).top - media.bottom) / (innerWidth / 1920),
             copyExcess: Math.max(0, copyContentBottom - media.bottom) / (innerWidth / 1920),
             pictureRowGap: (box(players).top - Math.max(column.bottom, media.bottom)) / (innerWidth / 1920),
@@ -92,14 +98,14 @@ it('PLAT-006/025 contains setup in the real host route and scaled TV stage', asy
             pictureRatio: media.width / media.height, pictureWidth: media.width / (innerWidth / 1920),
             contentFits: content.scrollHeight <= content.clientHeight + 1 && content.scrollWidth <= content.clientWidth + 1 };
         });
-        expect(geometry, `${String(width)} × ${String(height)}: ${JSON.stringify(geometry)}`).toMatchObject({ cardFits: true, titleFits: true, mirrorFits: true, columnFits: true, widthFits: true, playersFit: true, playersClear: true, contentFits: true });
+        expect(geometry, `${String(width)} × ${String(height)}: ${JSON.stringify(geometry)}`).toMatchObject({ oneColumn: true, identityFits: true, cardFits: true, titleFits: true, mirrorFits: true, columnFits: true, widthFits: true, playersFit: true, playersClear: true, contentFits: true });
         // D-359 gives the settings the golden larger column; identity stays to its left.
         expect(geometry.pictureRatio).toBeCloseTo(1.618, 2);
         expect(geometry.pictureWidth).toBeGreaterThan(0);
         if (game !== 'tabao-rush') {
           const ratio = await card.evaluate(el => {
             const settings = el.querySelector('.game-setup-mirror')?.getBoundingClientRect();
-            const identity = el.querySelector('.game-picture-slot')?.getBoundingClientRect();
+            const identity = el.querySelector('.game-metadata')?.getBoundingClientRect();
             return settings && identity ? settings.width / identity.width : 0;
           });
           expect(ratio).toBeCloseTo(1.618, 1);

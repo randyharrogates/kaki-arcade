@@ -60,7 +60,7 @@ export function GameSetupMirror({ setup, startProblem }: { setup: TeamSetupView 
   const focus = setup?.focus ?? { row: 0, option: null };
   const fields = setup?.settings?.fields ?? [];
   const active = fields[focus.row];
-  return <dl class="game-setup-mirror" data-selecting="true">
+  return <><dl class="game-setup-mirror" data-selecting="true">
     <TVSelectionFocus revision={setup?.revision ?? 0} direct={setup?.direct}/>
     {fields.map((field, index) => <div class="setup-mirror-row" data-focused={focus.row === index} data-refused={refusal?.field === field.id} data-field={field.id} key={field.id}>
       <dt>{field.label}</dt><dd><MirrorValue value={fieldSummary(field)} direct={setup?.direct}/></dd>
@@ -72,8 +72,7 @@ export function GameSetupMirror({ setup, startProblem }: { setup: TeamSetupView 
       <strong>{active.label} · ← → toggle · × back</strong>
       {active.options.map((option, index) => <div data-focused={focus.option === index} key={String(option.value)}>{option.chosen ? '✓' : '□'} {option.group && `${option.group} · `}{option.label}</div>)}
     </div>}
-    <MirrorProblem text={problem ?? (setup?.settings?.loading ? 'Loading settings…' : '')} warning={Boolean(problem)}/>
-  </dl>;
+  </dl><MirrorProblem text={problem ?? (setup?.settings?.loading ? 'Loading settings…' : '')} warning={Boolean(problem)}/></>;
 }
 
 function MirrorValue({ value, direct = false }: { value: string; direct?: boolean | undefined }) {
