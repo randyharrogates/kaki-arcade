@@ -89,13 +89,6 @@
 .phone-game-page { position: fixed; inset: 0; overflow: hidden; }
 .phone-game-page > .ka-controller-shell { position: absolute; height: 100%; }
 
-/* Board 4 Menu chip: compact ink in the existing ID row. The larger hit area
-   stays out of flow, preserving the game canvas and the existing target contract. */
-.phone-game-page .phone-session-button { position: absolute; top: 0; right: var(--ka-space-13); z-index: 2; width: var(--ka-button-in-play-width-floor); min-height: var(--ka-button-in-play-height-floor); border: 0; padding: 0; box-shadow: none; background: transparent; color: var(--ka-chip-ink); font: var(--ka-weight-bold) var(--ka-phone-type-13)/var(--ka-line-body) var(--ka-font-mono); touch-action: manipulation; }
-.phone-game-page .phone-session-button:not(:focus-visible) { outline: none; }
-.phone-session-pill { position: absolute; top: calc(var(--ka-space-5) + var(--ka-space-34) / 2); left: 50%; transform: translate(-50%, -50%); padding: var(--ka-space-5) var(--ka-space-13); border-radius: var(--ka-radius-pill); background: var(--ka-chip); white-space: nowrap; }
-.phone-game-page[data-console-controls="true"] .ka-controller-header { position: relative; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: var(--ka-space-34); padding-right: calc(var(--ka-button-in-play-width-floor) + var(--ka-space-21)); }
-
 .phone-game-controls { position: absolute; inset: 0; }
 .phone-game-page[data-blocked="true"] .phone-game-controls { opacity: var(--ka-opacity-ghost); pointer-events: none; }
 .phone-game-veils { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
@@ -126,11 +119,6 @@
 
 /* Leave inside the action row: the row's gap spaces it, so the header margin must not push it past the edge (C-17). */
 .phone-page .phone-actions button.phone-leave { margin-left: 0; }
-
-/* Header actions share Menu's compact pill, with an out-of-flow touch target.
-   Reserving horizontal room must never change the controller's 34 px row. */
-.phone-game-page .ka-controller-header:has(.phone-header-action) { padding-right: calc(var(--ka-button-in-play-width-floor) + var(--ka-space-21) + var(--ka-space-144) + var(--ka-space-13)); }
-.phone-game-page .phone-header-action { position: absolute; top: 0; right: calc(var(--ka-button-in-play-width-floor) + var(--ka-space-21)); z-index: 2; width: var(--ka-space-144); min-height: var(--ka-space-55); border: 0; padding: 0; box-shadow: none; background: transparent; color: var(--ka-chip-ink); font: var(--ka-weight-bold) var(--ka-phone-type-13)/var(--ka-line-body) var(--ka-font-mono); touch-action: manipulation; }
 
 /* PLAT-011: keep the lobby primary and the room-seat actions secondary. */
 .phone-lobby[data-seated="true"][data-players="true"] { height: 100%; min-height: 0; grid-template-rows: minmax(0, 1fr) auto; }
@@ -216,18 +204,23 @@
 
 .phone-game-controls[data-dimmed="true"] { opacity: var(--ka-opacity-dimmed); pointer-events: none; }
 
-.phone-game-page[data-menu="true"] .ka-controller-header { padding-right: var(--ka-space-233); }
-.phone-menu-actions { position: absolute; z-index: 3; top: 0; right: var(--ka-space-13); display: flex; gap: var(--ka-space-8); align-items: center; }
+.phone-menu-actions { position: relative; grid-column: 3; grid-row: 1; z-index: 3; display: flex; gap: var(--ka-space-8); align-items: center; }
 .phone-menu-actions > button, .phone-menu-actions > div > button { min-height: var(--ka-space-55); padding: var(--ka-space-8) var(--ka-space-13); cursor: pointer; }
 .phone-menu-details { position: absolute; z-index: 3; top: var(--ka-space-55); right: 0; width: var(--ka-space-233); max-height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - var(--ka-space-55) - var(--ka-space-13) - var(--ka-space-13)); overflow: auto; padding: var(--ka-space-8); display: flex; flex-direction: column; gap: var(--ka-space-8); white-space: normal; }
 .phone-menu-details p { margin: 0; }
 
-.phone-game-page[data-menu="true"] .ka-controller-header { grid-template-columns: minmax(0, 1fr) minmax(0, 1.618fr); grid-template-rows: auto; min-height: var(--ka-space-55); }
-.phone-game-page[data-menu="true"] .ka-controller-connection { min-width: 0; }
-.phone-game-page[data-menu="true"] .ka-controller-heading { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* Intrinsic rows keep identity, status and results clear of the action targets. */
+.phone-game-page .ka-controller-header { position: relative; grid-template-columns: minmax(0, 1fr) auto auto; grid-template-rows: auto; gap: var(--ka-space-5) var(--ka-space-8); }
+.phone-game-page .ka-controller-player { grid-column: 1; grid-row: 1; }
+.phone-game-page .ka-controller-header .ka-controller-connection { display: contents; }
+.phone-game-page .ka-controller-header .ka-controller-link { grid-column: 2; grid-row: 1; }
+.phone-game-page .ka-controller-header .ka-controller-heading { grid-column: 1 / -1; grid-row: 2; min-width: 0; white-space: normal; font: var(--ka-phone-type-21)/var(--ka-line-body) var(--ka-font-body); }
+@media (orientation: portrait) {
+  .phone-game-page .ka-controller-word { display: none; }
+}
 .phone-menu-details, .phone-menu-details * { touch-action: pan-y; }
 
-.phone-menu-stats { display: block; white-space: nowrap; font-size: var(--ka-phone-type-13); }
+.phone-menu-stats { display: block; white-space: normal; font-size: var(--ka-phone-type-13); }
 
 .phone-menu-status { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 

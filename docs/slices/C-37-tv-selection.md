@@ -258,3 +258,58 @@ DOM/browser tests are authored only; rendered fit and visibility remain unverifi
 ### Round 10 Requests — batch UAT
 
 Integrator: run the updated host-keyboard and phone-results-fit DOM suites. Inspect focused and held team markers for visible seat-colour/dashed borders, plus the Results controller at all four fixture viewports. Capture and inspect a frame strip of a held D-pad marker move interrupted by another phone, confirming the ring settles around the marker. Retain the leader scoreboard phone checks at 667 × 375 and 390 × 844. Track the existing static phone registry import in a later issue.
+
+## Round 11 — phone header and audience visibility (PLAT-006/020/022, CTRL-005, RZ-032)
+
+1. The apps/web phone CSS now owns an intrinsic header grid: identity, connection and actions
+   share the first row; status and personal stats occupy a separate full-width row. Stats can
+   wrap at portrait widths. The status retains its full title. Spacing and type use UI tokens.
+   Console remotes (including Results) stay available in portrait rather than displaying the
+   rotation prompt. No controller-kit edit was required; phone-results-fit is unchanged.
+2. Menu and game header actions now live in the same bordered action row as Leave, with the
+   existing 55 px touch-height floor. The out-of-flow Menu button and pill styles are removed.
+   The previous non-DOM test requiring the overlapping fixed-height header is replaced with
+   the shared action-row regression.
+3. Audience filtering happens before gameplay placement. Non-leaders receive an empty Results
+   remote, retaining status and personal stats without dimmed controls. Both scoreboard seats
+   use the console presentation: only the leader gets navigation controls. The regression calls
+   the actual Rabakz rules controller-layout function, which sends a leader-audience Continue
+   option to both players; it checks both leader and non-leader presentation. Other gameplay
+   audience filtering and leader/non-leader Results are covered separately.
+4. UAT below covers the revised header, both scoreboard phones and both Results phones.
+
+### Round 11 Close-out
+
+Opened and inspected the five supplied failing screenshots: Ali Bomb 667 × 375 leader,
+Rabakz 390 × 844 leader, both scoreboard phones, and Rabakz 844 × 390 non-leader.
+They establish the reported failures, not the revised layout's visual outcome.
+
+Checks ran without overlap using VITEST_MAX_WORKERS=2 and
+PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false:
+
+- menu-controller.test.ts, phone.test.ts, phone-menu.test.ts and phone-message.test.ts:
+  126 tests passed. After correcting the new fixture's type annotations and removing a
+  forbidden non-null assertion, menu-controller.test.ts passed again (10 tests).
+- Typecheck: passed after correcting the new fixture types.
+- ESLint on all five changed TS/TSX files: passed after removing the assertion.
+- Design lint: passed, 717 files scanned.
+
+Only apps/web and this slice note were edited. No git, network, installs, commits,
+DOM/browser tests or layout-fixtures runs. No new visual evidence is claimed.
+
+### Round 11 Requests — integrator UAT
+
+- Run unchanged phone-results-fit.dom.test.ts. Inspect the phone header at 390 × 844,
+  667 × 375, 844 × 390 and 932 × 430 for both games, both leader states and the existing
+  Teams/starting combinations. Confirm seat/name, status, stats and actions never overlap;
+  header scrollHeight must not exceed clientHeight. Check full status via its title.
+- At all four sizes, inspect the production Rabakz scoreboard leader and non-leader phones.
+  Both Menu controls must match Leave's bordered action-row treatment and retain touch size.
+  Leader navigation must continue the game; non-leaders must see status without D-pad or
+  Choose/Back. Check gameplay Menu uses the same treatment.
+- At all four sizes, inspect leader and non-leader Results: visible personal stats and status;
+  non-leaders see the leader-chooses copy without dimmed controls. Leader navigation must
+  remain usable, including in portrait.
+- Rerun affected phone coverage/setup DOM checks and review their old pill/compact-header
+  expectations against this round's explicit replacement treatment. Do not relax geometry,
+  touch-size, overlap or Results-fit assertions.

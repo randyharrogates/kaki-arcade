@@ -21,7 +21,7 @@ export function menuScreen(view: PhoneView): boolean {
   if (view.phase === 'paused' || view.phase === 'results') return true;
   if (view.renaming) return false;
   if (view.teamSetup?.screen === 'teams') return true;
-  if (view.phase === 'playing' && view.leader && scoreboardRemote(view)) return true;
+  if (view.phase === 'playing' && scoreboardRemote(view)) return true;
   if (view.settings) return true;
   return view.phase === 'lobby' && (view.picker?.screen === 'picker' || view.picker?.screen === 'start');
 }
@@ -61,7 +61,9 @@ export function dispatchMenuKey(key: string, leader: boolean, paused: boolean, w
 
 /** Shared by the route and non-DOM gameplay-layout checks. */
 export function controllerLayout(view: PhoneView): Layout | null | undefined {
-  return menuScreen(view) ? view.teamSetup?.screen === 'teams' ? { ...menuLayout, controls: [{ kind: 'stick', id: 'console-menu-stick' }, ...menuLayout.controls.filter(c => view.leader || c.kind !== 'dpad')] } : menuLayoutFor(view.gameLayout) : view.gameLayout;
+  if (!menuScreen(view)) return view.gameLayout ? { ...view.gameLayout, controls: view.gameLayout.controls.filter(c => !c.audience || c.audience === 'everyone' || (c.audience === 'leader') === view.leader) } : view.gameLayout;
+  if (!view.leader && view.phase !== 'paused' && view.teamSetup?.screen !== 'teams') return { revision: 0, controls: [] };
+  return view.teamSetup?.screen === 'teams' ? { ...menuLayout, controls: [{ kind: 'stick', id: 'console-menu-stick' }, ...menuLayout.controls.filter(c => view.leader || c.kind !== 'dpad')] } : menuLayoutFor(view.gameLayout);
 }
 
 /** D-355: a single status accompanies the controller, never a phone picker. */
