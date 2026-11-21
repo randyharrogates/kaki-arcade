@@ -220,3 +220,4 @@ that cannot reach the host directly. The fourth review's open items, to brief on
 | C-53 | After C-51, long phone status text overprints "Connected" at 667 × 375 (C-11 rerun 5: team refusal and "Stick to move") | CTRL-001, PLAT-025 | — | — | merged, UAT pending (C-11) |
 | C-54 | A new pointerdown on the same option is swallowed when an earlier release was missed (X-08 r19 audit of the soak's lost Rabakz answer) | CTRL-001, CTRL-002 | — | — | merged, soak pending (X-08 soak30c) |
 | C-55 | Rabakz scoreboard hint "automatic after N s" runs under the TV room-code panel (C-21 rerun 5) | PLAT-034 | — | — | merged, UAT pending (C-21, R-08) |
+| C-56 | Rejoin-wait panel title is not a heading and covers live controls; final hint says "The leader chooses with their phone" instead of D-400's "○ Leader continues" (X-14 r29: C-29, R-19) | CTRL-001, PLAT-034, PLAT-008 | — | — | in progress |
