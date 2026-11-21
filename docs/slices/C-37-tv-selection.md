@@ -352,3 +352,45 @@ Integrator: rerun the five reported DOM files and unchanged phone-results-fit. I
 single-row gameplay header height, status elision/title, badge/Menu clearance, surface
 paint and control clearance; retain round 11's Results visual checks. Confirm non-leader
 settings has no controls and both Teams remotes retain each player's marker controls.
+
+## Round 13 — restore Board 4 gameplay header (TR-020, PP-005, K-09, TR-055, RZ-012, RZ-032, PLAT-022, CTRL-005)
+
+- Ruling 1 / D-377: restored both deleted gameplay CSS blocks and both header portals
+  byte for byte from the integrator's saved f0e9ab67 files. Removed round 12's
+  `data-menu="false"` header overrides. Gameplay selection-remote classification and
+  picture-heading markup return to round 10; audience filtering and the empty-layout
+  “Watch the TV” heading remain. Portrait connection-word suppression is menu-only.
+- Ruling 2: menu screens retain the intrinsic identity/action row and status/stats row.
+  Menu-only CSS overrides the restored chip rule to retain the bordered button beside
+  Leave. A scoreboard is a menu screen only for its leader; non-leaders retain the
+  gameplay chip and an empty audience-filtered layout.
+- Ruling 3: Results no longer opts into portrait selection-remote presentation. The
+  standard rotation prompt appears, and LayoutEngine is not mounted for portrait Results,
+  so hidden remote buttons cannot overflow or remain in the button geometry scan.
+  Landscape remotes remain mounted. No DOM test or threshold changed.
+- Ruling 4: both gameplay and menu Menu buttons retain `phone-session-button`.
+
+### Round 13 Close-out
+
+Checks ran one at a time with `VITEST_MAX_WORKERS=2` and
+`PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false`:
+
+- menu-controller.test.ts: 10 passed; phone-message.test.ts: 5 passed;
+  phone.test.ts: 110 passed (125 total).
+- `pnpm exec tsc -b tsconfig.build.json`: passed.
+- ESLint on the four changed TS/TSX files: passed, zero warnings.
+- Design lint: passed, 717 files scanned.
+- Direct file comparison against the saved round 10 files confirms both gameplay CSS
+  blocks and both portal lines are byte-for-byte equal. The remaining phone.css diff
+  concerns menu presentation only; gameplay header CSS has no diff.
+
+Only apps/web and this slice note were edited. No git, network, installs, commits,
+DOM/browser tests or layout-fixtures runs. No rendered pass or new visual evidence claimed.
+
+### Round 13 Requests
+
+Integrator: rerun unchanged phone-coverage.dom.test.ts, tabao-tutorial.dom.test.ts and
+phone-results-fit.dom.test.ts, including 390 × 844 Results. Inspect restored gameplay
+paint/header geometry, the tutorial action pill, leader scoreboard Menu beside Leave,
+non-leader scoreboard Menu chip, and the portrait Results rotation prompt. Confirm
+portrait Results has no remote buttons and landscape Results remotes remain usable.

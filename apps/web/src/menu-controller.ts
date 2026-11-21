@@ -21,7 +21,7 @@ export function menuScreen(view: PhoneView): boolean {
   if (view.phase === 'paused' || view.phase === 'results') return true;
   if (view.renaming) return false;
   if (view.teamSetup?.screen === 'teams') return true;
-  if (view.phase === 'playing' && scoreboardRemote(view)) return true;
+  if (view.phase === 'playing' && view.leader && scoreboardRemote(view)) return true;
   if (view.settings) return true;
   return view.phase === 'lobby' && (view.picker?.screen === 'picker' || view.picker?.screen === 'start');
 }

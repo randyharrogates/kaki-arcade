@@ -156,7 +156,7 @@ it('RZ-032 D-355 scoreboard leader receives a remote and other players receive n
   expect(gameLayout.controls).toEqual([{kind:'options',id:'continue',audience:'leader',options:[{id:'next',label:'Continue'}]}]);
   const base = {...phoneView('lobby'),connected:true,seat:1,phase:'playing' as const,gameLayout,picker:{v:1,t:'picker-state',revision:1,screen:'starting',game:{id:'rabakz',name:'Rabakz',blurb:'Trivia',min:2,max:8},leaderName:'Leader',reason:null,failed:false}} as Parameters<typeof controllerLayout>[0];
   expect(menuScreen({...base,leader:true})).toBe(true);
-  expect(menuScreen({...base,leader:false})).toBe(true);
+  expect(menuScreen({...base,leader:false})).toBe(false);
   expect(controllerLayout({...base,leader:false})?.controls).toEqual([]);
   expect(controllerLayout({...base,leader:true})?.controls).toEqual(menuLayout.controls);
   expect(menuScreen({...base,leader:true,picker:{v:1,t:'picker-state',revision:1,screen:'starting',game:{id:'peek-poker',name:'Ali Bomb',blurb:'Cards',min:2,max:8},leaderName:'Leader',reason:null,failed:false}})).toBe(false);

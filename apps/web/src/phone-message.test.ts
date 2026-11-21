@@ -42,22 +42,20 @@ it('NFR-DES seated layouts reserve intrinsic header space and never truncate ide
   expect(route).toContain('role="img" aria-label={view.connected');
 });
 
-it('TR-055 header actions use the shared bordered action row', () => {
+it('TR-055 RZ-012 gameplay retains Board 4 pills; menu actions retain bordered buttons', () => {
   const route = readFileSync(new URL('./phone-route.tsx', import.meta.url), 'utf8');
   const css = readFileSync(new URL('./phone.css', import.meta.url), 'utf8');
-  expect(route).not.toContain('phone-session-pill');
+  expect(route).toContain('header && !consoleMenu && headerAction');
+  expect(route).toContain('class="phone-header-action ka-panel ka-pressable"');
+  expect(route).toContain('<span class="phone-session-pill">Menu</span>');
   expect(route).toContain('ref={menu} class="phone-session-button ka-panel ka-pressable"');
-  expect(route).toContain('class="ka-panel ka-pressable" disabled={blocked}');
-  expect(css).toContain('grid-template-columns: minmax(0, 1fr) auto auto');
-  expect(css).toContain('min-height: var(--ka-space-55)');
+  expect(route).toContain('header && consoleMenu && createPortal(<aside');
+  expect(css).toContain('grid-template-rows: var(--ka-space-34)');
+  expect(css).not.toContain('[data-menu="false"]');
 });
 
-it('TR-020 PP-005 TR-055 gameplay reserves one 55 px header row; menus retain their status row', () => {
-  const css = readFileSync(new URL('./phone.css', import.meta.url), 'utf8');
-  const compact = /\.phone-game-page\[data-menu="false"\] \.ka-controller-header\s*\{([^}]+)\}/.exec(css)?.[1] ?? '';
-  expect(compact).toContain('height: var(--ka-space-55)');
-  expect(compact).toContain('padding-block: 0');
-  expect(compact).toContain('grid-template-rows: minmax(0, 1fr)');
-  const headingRules = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter(match => match[1]?.includes('.ka-controller-heading'));
-  expect(headingRules.filter(match => match[2]?.includes('grid-row: 2')).every(match => match[1]?.includes('[data-menu="true"]'))).toBe(true);
+it('PLAT-022 CTRL-005 portrait Results show the rotation prompt without remote targets', () => {
+  const route = readFileSync(new URL('./phone-route.tsx', import.meta.url), 'utf8');
+  expect(route).toContain("selectionRemote={consoleMenu ? view.phase !== 'results' : isSelectionRemote(view.gameLayout)}");
+  expect(route).toContain("area && (view.phase !== 'results' || area.viewport.width > area.viewport.height) && renderedLayout && <LayoutEngine");
 });
