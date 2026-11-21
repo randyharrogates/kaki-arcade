@@ -1,0 +1,513 @@
+import assert from 'node:assert/strict';
+import { chooseLevel, stick, view as cookView } from './T-17-one-level.mjs';
+
+/** @typedef {import('playwright').Page} Page */
+/** @typedef {import('playwright').Locator} Locator */
+/** @typedef {'Up'|'Down'|'Left'|'Right'|'Circle'|'Cross'} Key */
+const landscape = { width: 844, height: 390 };
+const portrait = { width: 390, height: 844 };
+const tv = { width: 1920, height: 1080 };
+const sizes = [{ width: 667, height: 375 }, landscape, { width: 932, height: 430 }, portrait];
+
+/** Batch D-355/359/362/375/376/377. Eight reusable phone contexts, seeded real rooms.
+ * Integrator: KAKI_PORT_WEB=6810 KAKI_PORT_SIGNAL=6811 KAKI_PORT_UAT=6812
+ * pnpm uat -- X-11-tv-selection --out round-1 --timeout-min 25 --max-mb 64
+ * Every failed independent step is retained; the aggregate fails after the last step.
+ * Keyboard Teams and watcher rail are labelled production-renderer presentation fixtures.
+ * C-38 is explicitly blocked: no browser control changes room assignments during play.
+ * @param {import('../../tools/uat/harness.ts').Harness} h */
+export default async function tvSelection(h) {
+  assert.equal(h.maxPhones, 8, 'X-11 requires the default eight phones');
+  /** @type {Page[]} */ const phones = [];
+  /** @type {string[]} */ const failures = [];
+  let installed = false;
+  let matchReady = false;
+  /** @param {string} label @param {() => Promise<void>} action @param {number} [timeout] */
+  async function step(label, action, timeout = 120000) {
+    try { await h.step(label, action, timeout); }
+    catch (error) { failures.push(`${label}: ${error instanceof Error ? error.message : String(error)}`); }
+  }
+  /** @param {() => Promise<boolean>} predicate @param {string} label @param {number} [timeoutMs] */
+  const until = (predicate, label, timeoutMs = 15000) => h.until(predicate, { label, timeoutMs });
+  /** @param {Locator} locator */
+  const visible = async locator => await locator.count() === 1 && await locator.isVisible();
+  /** @param {Page} page @param {Key} key */
+  function control(page, key) {
+    const engine = page.locator('.ka-layout-engine:not(.ka-layout-ghost)');
+    return key === 'Circle' || key === 'Cross'
+      ? engine.locator(`[data-part="console-menu-${key === 'Circle' ? 'choose' : 'back'}"] button`)
+      : engine.locator('[data-part="console-menu-pad"]').getByRole('button', { name: key, exact: true });
+  }
+  /** Retry only after waiting for an authoritative effect. No retries for negative checks.
+   * @param {Page} page @param {Key} key @param {() => Promise<boolean>} done @param {string} label */
+  async function press(page, key, done, label) {
+    for (let attempt = 0; attempt < 5; attempt++) {
+      if (await done()) return;
+      await until(() => visible(control(page, key)), `${label}: remote mounted`);
+      await control(page, key).click();
+      try { await until(done, label, 1800); return; }
+      catch (error) { if (!(error instanceof Error) || !error.message.includes('phase wait timed out')) throw error; }
+    }
+    assert.ok(await done(), `${label}: no acknowledgement after five presses`);
+  }
+  /** Game picker presses also acknowledge the host before retrying.
+   * @param {Page} page @param {'circle'|'cross'} face @param {() => Promise<boolean>} done @param {string} label */
+  async function cookPress(page, face, done, label) {
+    for (let attempt = 0; attempt < 5; attempt++) {
+      if (await done()) return;
+      const button = page.locator(`.ka-layout-engine:not(.ka-layout-ghost) [data-part="${face}"] button`);
+      await until(() => visible(button), `${label}: remote mounted`);
+      await button.click();
+      try { await until(done, label, 1800); return; }
+      catch (error) { if (!(error instanceof Error) || !error.message.includes('phase wait timed out')) throw error; }
+    }
+    assert.ok(await done(), label);
+  }
+  /** @param {Page} page @param {string} name */
+  async function shotPhone(page, name) {
+    await until(async () => await page.locator('.ka-layout-engine[data-fits="false"]').count() === 0, `${name}: controller fit`);
+    await h.shot(name, page);
+  }
+  /** @param {Page} page @param {string} state @param {readonly {width:number,height:number}[]} matrix */
+  async function matrix(page, state, matrix) {
+    for (const size of matrix) {
+      await page.setViewportSize(size);
+      await until(async () => await page.evaluate(height => Math.abs((document.querySelector('.phone-game-page, .phone-page')?.getBoundingClientRect().height ?? 0) - height) < 2, size.height), `${state}: rotation layout`);
+      await shotPhone(page, `${state}-${String(size.width)}x${String(size.height)}`);
+    }
+    await page.setViewportSize(landscape);
+  }
+  /** Fresh room, clearing reconnect storage on every reused phone. @param {number} count */
+  async function room(count) {
+    if (installed) await h.host.clock.resume();
+    await h.host.setViewportSize(tv);
+    await h.newRoom();
+    // Same narrow seed override as R-06/R-13; transport's larger entropy buffers stay real.
+    await h.host.evaluate(() => {
+      const random = crypto.getRandomValues.bind(crypto);
+      crypto.getRandomValues = array => {
+        if (array instanceof Uint32Array && array.length === 1) { array[0] = 808; return array; }
+        return random(array);
+      };
+    });
+    for (let i = 0; i < Math.max(count, phones.length); i++) {
+      const phone = phones[i] ?? await h.newPhone();
+      if (!phones[i]) phones.push(phone);
+      await h.resetPhone(phone);
+      if (i >= count) continue;
+      await phone.setViewportSize(landscape);
+      const name = i === 0 ? 'WWWWWWWWWWWW' : `Player ${String(i + 1)}`;
+      await h.openJoin(phone, name);
+      await phone.getByRole('button', { name: 'Join', exact: true }).click();
+      await h.waitSeated(phone, name);
+    }
+    matchReady = false;
+  }
+  /** @returns {Page} */
+  function leader() { const p = phones[0]; assert.ok(p); return p; }
+  /** @returns {Page} */
+  function follower() { const p = phones[1]; assert.ok(p); return p; }
+  const picker = () => h.host.getByRole('main', { name: 'Game picker', exact: true });
+  const teamScreen = () => h.host.getByRole('main', { name: 'Team setup', exact: true });
+  const row = () => h.host.locator('.game-tile[data-expanded="true"] .setup-mirror-row[data-focused="true"]');
+  /** @param {string} game */
+  async function openGame(game) {
+    await leader().getByRole('button', { name: 'Pick a game', exact: true }).click();
+    await until(() => visible(picker()), 'TV picker');
+    for (let i = 0; i < 3 && !await visible(h.host.locator(`[data-game="${game}"][data-focused="true"]`)); i++) {
+      const before = await h.host.locator('.game-tile[data-focused="true"]').getAttribute('data-game');
+      await press(leader(), 'Right', async () => await h.host.locator('.game-tile[data-focused="true"]').getAttribute('data-game') !== before, 'picker highlight moves');
+    }
+    assert.ok(await visible(h.host.locator(`[data-game="${game}"][data-focused="true"]`)));
+    await press(leader(), 'Circle', async () => await h.host.locator('.game-tile[data-expanded="true"]').count() === 1, 'Circle selects game');
+  }
+  /** @param {string} label */
+  async function focusRow(label) {
+    await until(async () => await row().count() === 1, 'settings rows loaded');
+    for (let i = 0; i < 12; i++) {
+      const text = await row().locator('dt').innerText();
+      if (text === label) return;
+      const rows = await h.host.locator('.game-tile[data-expanded="true"] .setup-mirror-row').locator('dt').allTextContents();
+      const direction = rows.indexOf(label) > rows.indexOf(text) ? 'Down' : 'Up';
+      assert.ok(rows.includes(label), `Missing settings row ${label}`);
+      await press(leader(), direction, async () => await row().locator('dt').innerText() !== text, `focus ${label}`);
+    }
+    assert.fail(`Could not focus ${label}`);
+  }
+  async function startTeams() {
+    await focusRow('○ Start');
+    await press(leader(), 'Circle', () => visible(teamScreen()), 'Circle starts team setup');
+  }
+  /** @param {number} seat */
+  const marker = seat => h.host.locator(`.team-player[data-seat="${String(seat)}"]`);
+  /** Own/held marker moves: choose a legal adjacent team containing another player.
+   * @param {number} seat */
+  async function moveDirection(seat) {
+    const team = Number(await marker(seat).getAttribute('data-team'));
+    const count = await h.host.locator(`.team-player[data-team="${String(team)}"]`).count();
+    assert.ok(count > 1, `Seat ${String(seat)} needs another player on its team`);
+    return { team, x: team % 2 === 0 ? 1 : -1, y: 0 };
+  }
+  /** @param {Page} phone @param {number} seat */
+  async function ownMove(phone, seat) {
+    const { team, x, y } = await moveDirection(seat);
+    for (let attempt = 0; attempt < 5 && Number(await marker(seat).getAttribute('data-team')) === team; attempt++) {
+      await stick(phone, x, y, 80);
+      await until(async () => Number(await marker(seat).getAttribute('data-team')) !== team, `seat ${String(seat)} own marker moves`, 1800).catch(/** @param {unknown} error */ error => {
+        if (!(error instanceof Error) || !error.message.includes('phase wait timed out')) throw error;
+      });
+    }
+    assert.notEqual(Number(await marker(seat).getAttribute('data-team')), team);
+  }
+  async function startMatch() {
+    for (let i = 0; i < 10 && !await visible(h.host.locator('.team-screen footer button[data-focused="true"]')); i++) {
+      const before = await h.host.locator('.team-player[data-focused="true"]').getAttribute('data-seat').catch(() => null);
+      await press(leader(), 'Down', async () => await visible(h.host.locator('.team-screen footer button[data-focused="true"]')) || await h.host.locator('.team-player[data-focused="true"]').getAttribute('data-seat').catch(() => null) !== before, 'focus team Start');
+    }
+    await press(leader(), 'Circle', () => visible(h.host.locator('.rz-question')), 'start Rabakz question');
+    matchReady = true;
+  }
+  async function ensureMatch() {
+    if (matchReady && await visible(h.host.locator('.rz-question'))) return;
+    await room(8); await openGame('rabakz'); await startTeams(); await startMatch();
+  }
+
+  await step('01 PLAT-020 picker: leader D-pad/Circle; follower cannot change it', async () => {
+    await room(8);
+    await leader().getByRole('button', { name: 'Pick a game', exact: true }).click();
+    await until(() => visible(picker()), 'picker mounted');
+    const before = await h.host.locator('.game-tile[data-focused="true"]').getAttribute('data-game');
+    // A follower has no remote at all. A real press on the same screen position must be inert.
+    assert.equal(await follower().locator('[data-part="console-menu-pad"], [data-part="console-menu-choose"]').count(), 0);
+    const box = await control(leader(), 'Right').boundingBox(); assert.ok(box);
+    await follower().mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+    await h.until(() => false, { label: 'negative observation window', timeoutMs: 500 }).catch(/** @param {unknown} error */ error => {
+      if (!(error instanceof Error) || !error.message.includes('phase wait timed out')) throw error;
+    });
+    assert.equal(await h.host.locator('.game-tile[data-focused="true"]').getAttribute('data-game'), before);
+    await press(leader(), 'Right', async () => await h.host.locator('.game-tile[data-focused="true"]').getAttribute('data-game') !== before, 'leader moves highlight');
+    await h.shot('01-picker-leader-moved-highlight-tv-1920');
+    await matrix(leader(), '01-picker-leader', [landscape, portrait]);
+    await matrix(follower(), '01-picker-non-leader-inert', [landscape]);
+    await press(leader(), 'Circle', async () => await h.host.locator('.game-tile[data-expanded="true"]').count() === 1, 'Circle selects highlighted game');
+    await h.shot('01-picker-circle-selected-tv-1920');
+  }, 180000);
+
+  await step('02 PLAT-020/025 Rabakz settings rows, one-column multi overlay, refusal and Circle Start', async () => {
+    await room(8); await openGame('rabakz');
+    await focusRow('Time per question');
+    const before = await row().locator('dd').innerText();
+    await press(leader(), 'Right', async () => await row().locator('dd').innerText() !== before, 'Right changes question time');
+    await press(leader(), 'Left', async () => await row().locator('dd').innerText() === before, 'Left restores question time');
+    await h.shot('02-settings-time-row-focus-ring-tv-1920');
+    await matrix(leader(), '02-start-leader-remote', [portrait]);
+    await focusRow('Categories');
+    const overlay = h.host.locator('.game-tile[data-expanded="true"] .tv-setting-choices');
+    await press(leader(), 'Circle', () => visible(overlay), 'open categories overlay');
+    const option = () => overlay.locator('[data-focused="true"]');
+    const initial = await option().innerText();
+    await press(leader(), 'Circle', async () => await option().innerText() !== initial, 'Circle toggles category');
+    const boxes = await overlay.locator('div').evaluateAll(nodes => nodes.map(n => { const r = n.getBoundingClientRect(); return { x: r.x, y: r.y }; }));
+    assert.ok(boxes.length > 1 && boxes.every(b => Math.abs(b.x - (boxes[0]?.x ?? 0)) < 1), 'multi options form one column');
+    await h.shot('02-settings-categories-one-column-circle-toggle-tv-1920');
+    await press(leader(), 'Down', async () => (await option().innerText()).replace(/^[✓□]/, '') !== initial.replace(/^[✓□]/, ''), 'Down moves overlay focus');
+    await press(leader(), 'Up', async () => (await option().innerText()).replace(/^[✓□]/, '') === initial.replace(/^[✓□]/, ''), 'Up restores overlay focus');
+    await press(leader(), 'Circle', async () => await option().innerText() === initial, 'restore Mixed categories');
+    await press(leader(), 'Cross', async () => !await overlay.count(), 'Cross closes overlay');
+    // Eight players force teams; trying to switch them off is refused with visible copy.
+    await focusRow('Teams');
+    await control(leader(), 'Left').click();
+    await until(async () => (await row().innerText()).includes('Required'), 'required teams refuses Off with reason');
+    assert.match(await row().locator('dd').innerText(), /On.*Required/);
+    await h.shot('02-settings-refused-teams-off-required-reason-tv-1920');
+    await startTeams();
+    await h.shot('02-circle-start-opens-four-team-setup-tv-1920');
+  }, 180000);
+
+  await step('03 PLAT-025 own marker, simultaneous moves, leader focus/pick/move/drop/Cross', async () => {
+    await room(8); await openGame('rabakz'); await startTeams();
+    assert.match(await teamScreen().locator('header p').innerText(), /4 teams · 8 players/);
+    // Every phone moves its own marker out and back; no team becomes empty.
+    for (let i = 0; i < 8; i++) { const phone = phones[i]; assert.ok(phone); await ownMove(phone, i + 1); await ownMove(phone, i + 1); }
+    const a = await moveDirection(1), b = await moveDirection(2);
+    await Promise.all([stick(leader(), a.x, a.y, 100), stick(follower(), b.x, b.y, 100)]);
+    await until(async () => Number(await marker(1).getAttribute('data-team')) !== a.team && Number(await marker(2).getAttribute('data-team')) !== b.team, 'both simultaneous own-marker inputs land');
+    await ownMove(leader(), 1); await ownMove(follower(), 2);
+    await press(leader(), 'Up', async () => await h.host.locator('.team-player[data-focused="true"]').count() === 1, 'D-pad focuses player');
+    const focused = h.host.locator('.team-player[data-focused="true"]');
+    const seat = Number(await focused.getAttribute('data-seat'));
+    await h.shot('03-team-focused-marker-ring-outside-seat-border-tv-1920');
+    await press(leader(), 'Circle', async () => await focused.getAttribute('data-held') === 'true', 'Circle picks up marker');
+    assert.equal(await focused.evaluate(el => getComputedStyle(el).borderStyle), 'dashed');
+    await h.shot('03-team-held-dashed-border-inside-ring-tv-1920');
+    await h.host.emulateMedia({ reducedMotion: 'reduce' });
+    await h.shot('03-team-held-reduced-motion-tv-1920');
+    await h.host.emulateMedia({ reducedMotion: 'no-preference' });
+    const held = await moveDirection(seat);
+    // Pick a different phone whose source has two members, so both actions are legal.
+    const otherSeat = seat === 2 ? 3 : 2, other = phones[otherSeat - 1]; assert.ok(other);
+    const otherMove = await moveDirection(otherSeat);
+    /** @type {Promise<void[]> | undefined} */ let moving;
+    try {
+      await h.frameStrip('03-held-marker-stick-move-interrupted-by-other-phone-tv-1920', h.host, {
+        frames: 8, everyMs: 80, checkFrame: index => {
+          if (index === 1) moving = Promise.all([stick(leader(), held.x, held.y, 100), stick(other, otherMove.x, otherMove.y, 100)]);
+          return Promise.resolve();
+        },
+      });
+    } finally { await moving; }
+    await until(async () => Number(await marker(seat).getAttribute('data-team')) !== held.team && Number(await marker(otherSeat).getAttribute('data-team')) !== otherMove.team, 'held and concurrent own move both land');
+    await h.settleAnimations();
+    const encloses = await h.host.evaluate(() => {
+      const marker = document.querySelector('.team-player[data-focused="true"]')?.getBoundingClientRect();
+      const ring = document.querySelector('.team-screen .tv-selection-focus')?.getBoundingClientRect();
+      return !!marker && !!ring && ring.left < marker.left && ring.top < marker.top && ring.right > marker.right && ring.bottom > marker.bottom;
+    });
+    assert.ok(encloses, 'focus ring ends outside the moved marker');
+    await press(leader(), 'Circle', async () => await marker(seat).getAttribute('data-held') === 'false', 'Circle drops marker');
+    await press(leader(), 'Circle', async () => await marker(seat).getAttribute('data-held') === 'true', 'pick up for Cross test');
+    await press(leader(), 'Cross', async () => await marker(seat).getAttribute('data-held') === 'false', 'Cross drops before backing out');
+    assert.ok(await visible(teamScreen()), 'first Cross stays on Teams');
+    await matrix(leader(), '03-team-leader', [landscape, portrait]);
+    await matrix(follower(), '03-team-non-leader', [landscape, portrait]);
+    await press(leader(), 'Cross', () => visible(picker()), 'second Cross returns to picker');
+  }, 240000);
+
+  await step('04 PLAT-024/CTRL-009 keyboard leader hints; phone hints and elided heading', async () => {
+    await room(0);
+    await h.host.keyboard.press('KeyJ');
+    await until(async () => (await h.hostText()).includes('Player 1'), 'keyboard seat joined');
+    await h.host.keyboard.press('Enter'); await until(() => visible(picker()), 'keyboard picker');
+    assert.match(await h.host.locator('.picker-screen .host-hints').innerText(), /Enter/);
+    await h.shot('04-keyboard-leader-picker-enter-esc-hints-tv-1920');
+    assert.ok(await visible(h.host.locator('[data-game="tabao-rush"][data-focused="true"]')), 'keyboard starts on Wok Kaki');
+    await h.host.keyboard.press('Enter');
+    await until(async () => await h.host.locator('.game-tile[data-expanded="true"]').count() === 1, 'keyboard start screen');
+    assert.match(await h.host.locator('.picker-screen .host-hints').innerText(), /Enter.*Esc/s);
+    await h.shot('04-keyboard-leader-start-enter-hints-tv-1920');
+    await room(8); await openGame('rabakz');
+    assert.match(await h.host.locator('.picker-screen .host-hints').innerText(), /○.*×/s);
+    const heading = await h.one(h.host.locator('.picker-screen header h1'), { label: 'start heading' });
+    await until(async () => /….*starts with ○$/.test(await heading.innerText()), 'long leader name elides preserving Circle suffix');
+    await h.shot('04-phone-leader-long-name-elided-starts-with-circle-tv-1920');
+    await startTeams();
+    assert.match(await teamScreen().locator('footer').innerText(), /○.*×/s);
+    await h.shot('04-phone-only-teams-circle-cross-hints-tv-1920');
+  }, 180000);
+
+  await step('04b PLAT-024/025 keyboard Teams hints (explicit local-leader presentation fixture)', async () => {
+    // As in host-keyboard.dom.test.ts: phones take leadership in live multi-player
+    // rooms. The production TeamSetup renderer receives an explicit local leader.
+    if (!await visible(teamScreen())) { await room(8); await openGame('rabakz'); await startTeams(); }
+    const players = await h.host.locator('.team-player').evaluateAll(nodes => nodes.map(node => ({
+      id: `seat-${node.getAttribute('data-seat') ?? ''}`, seat: Number(node.getAttribute('data-seat')),
+      name: node.querySelector('.team-player-name')?.getAttribute('title') ?? '',
+      colour: `seat-${node.getAttribute('data-seat') ?? ''}`, team: Number(node.getAttribute('data-team')),
+    })));
+    assert.equal(players.length, 8);
+    const module = `/@fs${new URL('../../apps/web/src/team-setup-route.tsx', import.meta.url).pathname}`;
+    await h.host.goto(h.origin);
+    await h.host.evaluate(async ({ module, players }) => {
+      const preact = '/node_modules/.vite/deps/preact.js';
+      const loadedPreact = /** @type {unknown} */ (await import(/* @vite-ignore */ preact));
+      const preactModule = /** @type {{ h: (component: unknown, props: unknown) => unknown; render: (node: unknown, root: Element) => void }} */ (loadedPreact);
+      const loadedTeam = /** @type {unknown} */ (await import(/* @vite-ignore */ module));
+      const teamModule = /** @type {{ TeamSetup: unknown }} */ (loadedTeam);
+      document.body.replaceChildren();
+      preactModule.render(preactModule.h(teamModule.TeamSetup, {
+        setup: { kind: 'team-setup', screen: 'teams', revision: 1, enabled: true, players, error: null, teamCount: 4 },
+        room: { leader: 1, players: [{ seat: 1, name: 'Player 1', connectionId: 'host-local-player' }] },
+        game: 'Rabakz', localDevice: 'keyboard', start: () => undefined,
+      }), document.body);
+    }, { module, players });
+    assert.match(await h.host.locator('.team-keyboard-hints').innerText(), /Arrows: select.*Enter: pick.*Esc: drop/s);
+    await h.shot('04b-keyboard-leader-team-hints-presentation-fixture-tv-1920');
+  });
+
+  await step('05 PLAT-023 non-leader pauses question; all eight remotes drive TV; leader-only Quit', async () => {
+    await ensureMatch();
+    await follower().getByRole('button', { name: 'Menu', exact: true }).click();
+    const panel = h.host.locator('.host-pause:not([inert])');
+    await until(() => visible(panel), 'non-leader pauses Rabakz question');
+    for (const phone of phones) {
+      // Return to Resume, then prove each phone advances focus to Effects.
+      for (let i = 0; i < 6 && await h.host.evaluate(() => document.activeElement?.textContent.trim()) !== 'Resume'; i++) {
+        const before = await h.host.evaluate(() => document.activeElement?.outerHTML);
+        await press(phone, 'Up', async () => await h.host.evaluate(() => document.activeElement?.outerHTML) !== before, 'pause focus moves up');
+      }
+      await press(phone, 'Down', async () => await h.host.evaluate(() => document.activeElement?.getAttribute('aria-label')) === 'Effects', 'every phone drives pause focus');
+    }
+    await h.shot('05-paused-question-all-phones-drive-tv-1920');
+    for (const [index, phone] of [leader(), follower()].entries()) await matrix(phone, `05-paused-${index === 0 ? 'leader' : 'non-leader'}`, [landscape, { width: 667, height: 375 }, portrait]);
+    for (let i = 0; i < 6 && await h.host.evaluate(() => document.activeElement?.textContent.trim()) !== 'Quit to picker'; i++) {
+      const before = await h.host.evaluate(() => document.activeElement?.outerHTML);
+      await press(follower(), 'Down', async () => await h.host.evaluate(() => document.activeElement?.outerHTML) !== before, 'focus Quit on TV');
+    }
+    assert.equal(await h.host.evaluate(() => document.activeElement?.textContent.trim()), 'Quit to picker');
+    await control(follower(), 'Circle').click();
+    await h.until(() => false, { label: 'Quit refusal observation', timeoutMs: 500 }).catch(/** @param {unknown} error */ error => {
+      if (!(error instanceof Error) || !error.message.includes('phase wait timed out')) throw error;
+    });
+    assert.ok(await visible(panel), 'non-leader cannot Quit');
+    await h.shot('05-non-leader-circle-cannot-quit-tv-1920');
+    await press(leader(), 'Circle', () => visible(picker()), 'leader Circle quits to picker');
+    matchReady = false;
+  }, 240000);
+
+  // One seeded match supplies two independently reported checks. Recover with a fresh match
+  // if the preceding pause scenario failed; advance the clock in small network-yielding steps.
+  async function pauseClock() {
+    if (!installed) { await h.host.clock.install(); installed = true; }
+    await h.host.clock.pauseAt(await h.host.evaluate(() => Date.now() + 100));
+  }
+  const scoreboard = () => h.host.locator('.rz-block:not([inert]) .rz-results:not([data-final="true"])');
+  await step('06 RZ-032 scoreboard leader Choose=Continue; follower Watch the TV/Menu chip', async () => {
+    await ensureMatch(); await pauseClock();
+    await until(() => visible(scoreboard()), 'first five-question scoreboard', 180000);
+    await until(() => visible(control(leader(), 'Circle')), 'scoreboard leader remote');
+    assert.equal(await follower().locator('[data-part="console-menu-choose"]').count(), 0);
+    assert.match(await follower().locator('.ka-controller-heading').innerText(), /Watch the TV/);
+    assert.ok(await visible(leader().locator('.phone-menu-actions .phone-session-button')));
+    assert.ok(await visible(follower().locator('.ka-controller-header > .phone-session-button')));
+    await h.shot('06-rabakz-scoreboard-tv-1920');
+    for (const [index, phone] of [leader(), follower()].entries()) await matrix(phone, `06-scoreboard-${index === 0 ? 'leader-choose-continues-menu-beside-leave' : 'non-leader-watch-tv-menu-chip'}`, [landscape, portrait]);
+    await press(leader(), 'Circle', () => visible(h.host.locator('.rz-question')), 'leader Circle continues scoreboard');
+    await h.shot('06-circle-continued-next-question-tv-1920');
+  }, 300000);
+
+  await step('07 PLAT-022 Results phones: landscape two-row header and portrait rotation prompt', async () => {
+    // If step 06 failed before starting a match, establish an independent one.
+    if (!matchReady) { await ensureMatch(); await pauseClock(); }
+    for (let n = 0; n < 4 && !await visible(h.host.locator('.game-final-hint')); n++) {
+      await until(async () => await visible(scoreboard()) || await visible(h.host.locator('.game-final-hint')), 'scoreboard or final standings', 180000);
+      if (await visible(scoreboard())) await press(leader(), 'Circle', async () => !await visible(scoreboard()), 'continue intermediate scoreboard');
+    }
+    await press(leader(), 'Circle', () => visible(h.host.getByRole('main', { name: 'Results', exact: true })), 'Circle continues final standings to Results');
+    for (const [index, phone] of [leader(), follower()].entries()) {
+      for (const size of sizes) {
+        await phone.setViewportSize(size);
+        if (size.width < size.height) {
+          await until(() => visible(phone.locator('.ka-controller-portrait')), 'portrait Results rotation prompt');
+          assert.equal(await phone.locator('.phone-game-controls button').count(), 0, 'portrait Results has no remote');
+        } else {
+          await until(() => visible(phone.locator('.phone-menu-stats')), 'Results personal stats');
+          assert.deepEqual(await phone.locator('.ka-controller-header, .phone-menu-actions, .phone-menu-status, .phone-menu-stats').evaluateAll(nodes => nodes.flatMap(node => {
+            const r = node.getBoundingClientRect();
+            return r.width && (r.left < 0 || r.top < 0 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1 || node.scrollHeight > node.clientHeight + 1) ? [node.getAttribute('class') ?? node.tagName] : [];
+          })), [], 'Results header and stats fit');
+          const overlaps = await phone.locator('.ka-controller-player, .ka-controller-link, .phone-menu-actions, .phone-menu-status, .phone-menu-stats').evaluateAll(nodes => {
+            const boxes = nodes.map(node => ({ name: node.getAttribute('class'), rect: node.getBoundingClientRect() })).filter(b => b.rect.width && b.rect.height);
+            return boxes.flatMap((a, i) => boxes.slice(i + 1).flatMap(b =>
+              a.rect.left < b.rect.right - 1 && a.rect.right > b.rect.left + 1 && a.rect.top < b.rect.bottom - 1 && a.rect.bottom > b.rect.top + 1 ? [`${a.name ?? ''} overlaps ${b.name ?? ''}`] : []));
+          });
+          assert.deepEqual(overlaps, [], 'Results identity, actions, status and stats do not overlap');
+          const header = await phone.locator('.ka-controller-header').evaluate(node => getComputedStyle(node).gridTemplateRows.split(' ').length);
+          assert.equal(header, 2, 'menu header has two rows');
+        }
+        await shotPhone(phone, `07-results-${index === 0 ? 'leader' : 'non-leader'}-${String(size.width)}x${String(size.height)}-${size.width < size.height ? 'rotate-only' : 'two-row-header'}`);
+      }
+      await phone.setViewportSize(landscape);
+    }
+    await h.host.clock.resume();
+  }, 360000);
+
+  for (const count of [1, 4, 8]) await step(`08 TR-064/061/053 PLAT-034 Wok Kaki cook picker with ${String(count)} phones`, async () => {
+    await room(count); await openGame('tabao-rush');
+    await press(leader(), 'Circle', () => visible(h.host.locator('.tr-level-select:not([hidden])')), 'Circle starts Wok Kaki level picker');
+    await chooseLevel(h, leader());
+    for (const size of [tv, { width: 1280, height: 720 }]) {
+      await h.host.setViewportSize(size);
+      const chip = h.host.locator('.room-code-chip[data-fit="fits"][data-corner="top-right"]');
+      await until(() => visible(chip), 'cook picker room chip fits top-right');
+      await h.shot(`08-cook-picker-${String(count)}-phones-room-code-top-right-fits-tv-${String(size.width)}`);
+    }
+    await h.host.setViewportSize(tv);
+    for (const size of [{ width: 667, height: 375 }, landscape, portrait]) {
+      await leader().setViewportSize(size);
+      await until(async () => (await leader().locator('.ka-controller-heading').innerText()).includes('Circle to take'), 'cook status line');
+      await shotPhone(leader(), `08-cook-picker-${String(count)}-phones-status-remote-${String(size.width)}x${String(size.height)}`);
+    }
+    await leader().setViewportSize(landscape);
+    // Move each cursor away and back while unready; prove each phone's stick via public picks.
+    for (let i = 0; i < count; i++) {
+      const phone = phones[i]; assert.ok(phone);
+      const before = (await cookView(h.host)).picks?.[i]?.cursor; assert.ok(before !== undefined);
+      const dx = before % 4 === 3 ? -1 : 1;
+      await stick(phone, dx, 0, 80);
+      await until(async () => (await cookView(h.host)).picks?.[i]?.cursor !== before, 'cook cursor moves with stick');
+      await stick(phone, -dx, 0, 80);
+      await until(async () => (await cookView(h.host)).picks?.[i]?.cursor === before, 'restore cook cursor');
+    }
+    await stick(leader(), 0, 1, 80);
+    await until(async () => (await cookView(h.host)).picks?.[0]?.cursor === 4, 'leader reaches lower cook row');
+    await stick(leader(), 0, 1, 80);
+    await until(async () => await h.host.locator('.tr-cook-team').getAttribute('data-focus') === 'true', 'Team size rail focused');
+    await h.shot(`08-cook-picker-${String(count)}-phones-team-size-rail-focus-tv-1920`);
+    await cookPress(leader(), 'cross', async () => await h.host.locator('.tr-cook-team').getAttribute('data-focus') === 'false', 'Cross leaves team rail');
+    await stick(leader(), 0, -1, 80);
+    await until(async () => (await cookView(h.host)).picks?.[0]?.cursor === 0, 'restore leader Cap cursor');
+    // Taking the last cook auto-starts. Release the first before readying everybody.
+    // Solo Circle immediately exits the picker; there is no solo Ready state to release.
+    if (count === 1) h.note('Solo Cross release unavailable: Circle immediately starts', 1);
+    if (count > 1) {
+      await cookPress(leader(), 'circle', async () => (await cookView(h.host)).picks?.[0]?.ready === true, 'Circle takes cook');
+      await cookPress(leader(), 'cross', async () => (await cookView(h.host)).picks?.[0]?.ready === false, 'Cross releases cook');
+      await h.shot(`08-cook-picker-${String(count)}-phones-cross-released-tv-1920`);
+    }
+    for (let i = 0; i < count; i++) {
+      const phone = phones[i]; assert.ok(phone);
+      await cookPress(phone, 'circle', async () => (await cookView(h.host)).phase !== 'pick' || (await cookView(h.host)).picks?.[i]?.ready === true, `seat ${String(i + 1)} Circle takes and readies`);
+    }
+    await until(async () => (await cookView(h.host)).phase !== 'pick', 'all cooks ready starts round');
+    await h.shot(`08-cook-picker-${String(count)}-phones-circle-all-ready-started-tv-1920`);
+  }, 240000);
+
+  await step('08b TR-064 watcher rail display (real renderer, explicit presentation fixture)', async () => {
+    // A watcher cannot be created in the co-op pick phase by the browser UI. Exercise
+    // the shipped renderer with a labelled snapshot, as R-20 does for podium extremes.
+    const snapshot = await cookView(h.host);
+    const portraits = await h.host.locator('.tr-cook-card img').evaluateAll(nodes => nodes.map(node => node.getAttribute('src') ?? ''));
+    await h.host.setViewportSize(tv);
+    await h.host.goto(h.origin);
+    const renderer = `/@fs${new URL('../../games/tabao-rush/host/cook-picker.ts', import.meta.url).pathname}`;
+    await h.host.evaluate(async ({ renderer, snapshot, portraits }) => {
+      const loadedRenderer = /** @type {unknown} */ (await import(/* @vite-ignore */ renderer));
+      const cookModule = /** @type {{ createCookPicker: (root: HTMLElement, portraits: Map<string,string>) => { update(view: import('../../games/tabao-rush/host/model.ts').View, width:number, height:number):void } }} */ (loadedRenderer);
+      document.body.replaceChildren();
+      const root = document.createElement('div'); document.body.append(root);
+      const heads = ['cap', 'uncle', 'auntie', 'makcik', 'bun', 'specs', 'turban', 'songkok'];
+      const images = new Map(heads.map((head, index) => [head, portraits[index] ?? '']));
+      cookModule.createCookPicker(root, images).update({ ...snapshot, phase: 'pick', players: snapshot.players.map((p, index) => index === 7 ? { ...p, name: 'Watcher', spectating: true } : p) }, 1920, 1080);
+    }, { renderer, snapshot, portraits });
+    assert.ok(await visible(h.host.getByText('Watcher · watching', { exact: true })));
+    await h.shot('08b-cook-picker-watcher-watching-rail-presentation-fixture-tv-1920');
+  });
+
+  await step('09 PLAT-025 C-38 room team mutation mid-match — covered by unit tests, not a browser step', async () => {
+    await Promise.resolve();
+    // eslint-disable-next-line no-console -- recorded in the run log for the integrator
+    console.log('C-38 cannot be driven by this browser UAT: room team assignment is only exposed during team setup. Integrator must run packages/platform/src/session/c10-review.test.ts, c10-round2.test.ts and c10-round3.test.ts (change → null → reassign; continued simulation, no pause). No app mutation or fabricated browser pass.');
+  });
+
+  await step('10 C-13b DATA-002/PLAT-006 TV Settings remote portrait-landscape-portrait', async () => {
+    await room(1);
+    await leader().getByRole('button', { name: 'Settings', exact: true }).click();
+    const remote = leader().getByRole('region', { name: 'TV Settings', exact: true });
+    await until(() => visible(remote), 'TV Settings remote');
+    for (const [rotation, size] of [portrait, landscape, portrait].entries()) {
+      await leader().setViewportSize(size);
+      const before = await remote.locator('strong').innerText();
+      await remote.getByRole('button', { name: '↓ Next', exact: true }).click();
+      await until(async () => await remote.locator('strong').innerText() !== before, 'remote selects next TV setting after rotation');
+      const value = await remote.locator('output').innerText();
+      await remote.getByRole('button', { name: 'Decrease', exact: true }).click();
+      await until(async () => await remote.locator('output').innerText() !== value, 'phone changes TV setting');
+      await h.shot(`10-settings-tv-after-rotation-${String(rotation + 1)}-${String(size.width)}x${String(size.height)}`);
+      await h.shot(`10-settings-phone-rotation-${String(rotation + 1)}-${String(size.width)}x${String(size.height)}`, leader());
+    }
+    await remote.getByRole('button', { name: 'Back', exact: true }).click();
+    await until(() => visible(leader().getByRole('button', { name: 'Pick a game', exact: true })), 'Settings Back returns to lobby');
+  }, 180000);
+
+  assert.deepEqual(failures, [], `X-11 incomplete steps:\n${failures.join('\n')}`);
+}
