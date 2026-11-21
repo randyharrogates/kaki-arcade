@@ -316,13 +316,13 @@ it('PLAT-023 paused controls cannot send game inputs and only the leader can res
 });
 describe('REL-006 connecting timeout', () => {
   it('keeps connecting at 14.9 s, offers retry at 15 s and closes the old attempt', () => {
-    const f = fixture(); f.phone.join(CODE, 'Fern');
+    const f = fixture(); f.phone.join(CODE, 'Fern'); f.dial.onHost(false);
     f.clock.advance(14900); expect(f.view.state).toBe('connecting');
     f.clock.advance(100); expect(f.view.state).toBe('could-not-connect');
     expect(`${f.view.title} ${f.view.detail}`).toBe('This phone could not connect to the big screen. Connect it to the same Wi-Fi as the big screen and scan again.');
     expect(f.view.action).toBe('Try again');
     const old = f.dial; const closes = f.closes;
-    f.phone.retry(); expect(f.closes).toBe(closes);
+    f.phone.retry(); expect(f.closes).toBe(closes + 1);
     expect(f.closes).toBeGreaterThan(0); expect(f.times).toHaveLength(2);
     expect(f.dial).not.toBe(old); expect(f.dial.code).toBe(CODE);
     expect(f.view.state).toBe('connecting');
@@ -348,7 +348,7 @@ describe('REL-006 connecting timeout', () => {
     expect(f.view.state).toBe('lobby'); f.clock.advance(20000); expect(f.view.action).toBe(null); f.phone.stop();
   });
   it('keeps the timeout visible across signalling presence changes until seated', () => {
-    const f = fixture(); f.phone.join(CODE, 'Fern');
+    const f = fixture(); f.phone.join(CODE, 'Fern'); f.dial.onHost(false);
     f.clock.advance(15000); f.clock.advance(1000);
     f.dial.onHost(true); expect(f.view.state).toBe('could-not-connect');
     f.dial.onHost(false); expect(f.view.state).toBe('could-not-connect');

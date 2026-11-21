@@ -293,3 +293,48 @@ No combined suite, git, commit, install, network, DOM/browser test, tracker, con
 ARCHITECTURE or lockfile edit. No UAT evidence was produced. Requests: integrator applies
 these two exact doc replacements, reviews the changes and handles real-service checks 1–7
 and advice screenshots. NET-003/NET-004 remain in progress pending integration/UAT.
+
+## Round 7 — NET-003, NET-004 (D-250, D-267, D-372)
+
+- Must-fix 1: removed both host-absence `cancelConnecting()` calls in
+  `apps/web/src/phone.ts:228`. The original join's 15 s window keeps running regardless
+  of host presence; `relayAttemptEnded` still gates the early relay-specific flip.
+  Restored `onHost(false)` in both REL-006 timeout tests (`phone.test.ts:318`, `:350`)
+  and the retry assertion that the active old dial closes. The integrated host-absence
+  cases (`phone-relay.test.ts:61`) now check no early advice after the drop, connecting
+  at 14.999 s and plain advice at 15 s from the join for never-seated phones. Seated
+  phones retain Host disconnected until the host returns and the limited attempt ends.
+- Must-fix 2: `clearRelayAdvice` (`phone.ts:216`) returns unless relay advice was shown,
+  and publishes its replacement immediately. Non-limited grants leave plain D-267 advice
+  intact. The new real-driver regression (`phone-relay.test.ts:106`) reuses review 7's
+  Clock/MemoryStorage and scheduled non-limited joined setup with the host present:
+  advice remains through automatic retries to 32 s and Try again starts a new dial.
+- This section supersedes round 6's host-absence timer cancellation and its claim that
+  non-limited grants clear all advice. D-267 is unchanged.
+
+### ARCHITECTURE replacement for the integrator
+
+Replace the Relay **Phones** bullet with:
+
+> - **Phones.** When an attempt ends with a limited grant, the host was present and control never opened, the phone shows D-250's same-Wi-Fi advice with Try again, whether or not it was seated before. Host absence keeps Host disconnected for a seated phone and prevents early relay advice; host return re-arms from the attempt's last grant. For a never-seated phone, D-267's 15 s window runs from the start of a join regardless of host presence. Once shown, advice stays through automatic retries and non-relay errors; a non-limited grant clears relay advice; plain D-267 advice stays. A seat, begin (Try again or a new join), or a terminal state clears advice (D-267).
+
+### Checks, Close-out and Requests
+
+Checks used `VITEST_MAX_WORKERS=2`, `PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false` and
+ports 5100/5101/5102. Final results:
+
+- `phone.test.ts`: 115 passed. The first run exposed the active-dial close assertion;
+  corrected and rerun successfully.
+- `phone-relay.test.ts`: 7 passed. The first run's extra close-count assertion assumed
+  an active attempt at 32 s; removed it because the driver is between attempts then.
+  The required new-dial and advice assertions pass.
+- `phone-browser.test.ts`: 10 passed (unit tests, no browser launched).
+- `phone-integration.test.ts`: 3 passed.
+- `tsc -b tsconfig.build.json`: passed.
+- ESLint on the three changed TypeScript files with zero warnings: passed.
+
+Close-out: both review-7 must-fixes implemented within the allowed lane. No git, install,
+network, DOM or browser run; no ARCHITECTURE, decision, tracker or contract edits, and no
+UAT evidence produced. Requests: integrator applies the replacement bullet, independently
+reviews and handles the outstanding real-service/UAT checks. NET-003/NET-004 remain in
+progress pending integration/UAT.

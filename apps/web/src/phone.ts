@@ -214,9 +214,13 @@ export function createPhone(deps: PhoneDependencies, codeQuery: string | null, c
         let lastGrantLimited = false;
         let cancelled = false; let link: { stop(): void } | undefined; let timer: unknown;
         function clearRelayAdvice(): void {
-          relayLimited = false; relayAdviceShown = false;
-          // Release the sticky view so the next driver transition can publish normally.
-          if (view.state === 'could-not-connect') view = { ...view, state: 'connecting' };
+          if (!relayAdviceShown) return;
+          relayAdviceShown = false;
+          // Release relay advice and publish the replacement immediately.
+          if (view.state === 'could-not-connect') {
+            view = { ...view, state: 'connecting' };
+            publish('connecting');
+          }
         }
         const start = (): void => {
           if (cancelled || current !== generation) return;
@@ -226,13 +230,11 @@ export function createPhone(deps: PhoneDependencies, codeQuery: string | null, c
               relayLimited = lastGrantLimited && hostPresent && !controlOpened;
               if (joined.ice.relay !== 'limit-reached') clearRelayAdvice();
               options.onJoined(joined);
-              if (!hostPresent) cancelConnecting();
             },
             onHost(present) {
               hostPresent = present;
               relayLimited = lastGrantLimited && present && !controlOpened;
               options.onHost(present);
-              if (!present) cancelConnecting();
             },
             onState(state) {
               if (state === 'control-open') { controlOpened = true; relayLimited = false; }

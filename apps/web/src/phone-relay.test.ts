@@ -90,12 +90,43 @@ it.each([[false, false], [true, false], [false, true], [true, true]])('NET-004 h
   clock.advance(1500); await settle(clock);
   if (presenceEvent) latestSocket?.onmessage?.({ data: JSON.stringify({ v: 1, t: 'host', present: false }) });
   expect(view.state).toBe(seated ? 'host-disconnected' : 'connecting');
-  clock.advance(16000); await settle(clock);
-  expect(view.state).toBe(seated ? 'host-disconnected' : 'connecting');
   expect(seen).not.toContain('could-not-connect');
+  clock.advance(13299); await settle(clock);
+  expect(view.state).toBe(seated ? 'host-disconnected' : 'connecting');
+  clock.advance(1); await settle(clock);
+  expect(view.state).toBe(seated ? 'host-disconnected' : 'could-not-connect');
   latestSocket?.onmessage?.({ data: JSON.stringify({ v: 1, t: 'host', present: true }) });
-  expect(view.state).not.toBe('could-not-connect');
+  expect(view.state).toBe(seated ? 'host-disconnected' : 'could-not-connect');
   clock.advance(15000); await settle(clock);
   expect(view.state).toBe('could-not-connect');
+  phone.stop();
+});
+
+
+it('NET-004 REL-006 plain advice survives a non-limited automatic retry and Try again dials', () => {
+  const clock = new Clock(); const storage = new MemoryStorage();
+  let view = phoneView('entry'); let dials = 0;
+  const seen: string[] = [];
+  const phone = createPhone({ clock, storage, dial(options, feedback) {
+    dials++;
+    const timer = clock.schedule(() => {
+      feedback.grant?.(false);
+      options.onJoined({ v: 1, t: 'joined', peer: 'p', roomToken: SECRET,
+        hostPresent: true, ice: { servers: [], ttlS: 0, relay: 'available' } });
+    }, 0);
+    return { stop() { clock.cancel(timer); } };
+  } }, null, next => { view = next; seen.push(next.state); });
+  phone.join(CODE, 'Fern');
+  clock.advance(15000);
+  expect(view).toMatchObject({ state: 'could-not-connect', action: 'Try again' });
+  const adviceAt = seen.length; const firstDials = dials;
+  clock.advance(17000);
+  expect(dials).toBeGreaterThan(firstDials);
+  expect(seen.slice(adviceAt)).not.toContain('connecting');
+  expect(view).toMatchObject({ state: 'could-not-connect', action: 'Try again' });
+  const beforeRetry = dials;
+  phone.retry();
+  expect(dials).toBe(beforeRetry + 1);
+  expect(view.state).toBe('connecting');
   phone.stop();
 });
