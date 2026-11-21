@@ -142,7 +142,8 @@ export const tabaoRush: GameModule<TabaoState> = {
   },
   publicView(state) {
     const prepared = prepareStations(state.phase === 'tutorial' ? state : ensureOrders(state));
-    const inTransit = new Set(prepared.returns?.map((r) => r.item.id));
+    // A sabo plate in flight is drawn on its arc (publicView.sabo), never still in the launcher's hands.
+    const inTransit = new Set([...(prepared.returns?.map((r) => r.item.id) ?? []), ...(prepared.sabo ?? []).map((f) => f.item.id)]);
     return {
       phase: state.phase ?? 'play',
       ...(state.versus ? { versus: true, pantry: state.pantry ?? null, gold: state.gold ?? null, sabo: state.sabo ?? [], saboEvents: state.saboEvents ?? [], standings: versusResults(prepared).teams } : {}),

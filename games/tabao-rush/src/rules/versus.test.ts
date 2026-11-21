@@ -183,6 +183,8 @@ it.each([0, 1])('TR-058 busy sink team %i still receives sabo on an arc beside i
   s = pressStep(s, cookId(s, team));
   const flight = s.sabo?.[0]; expect(flight).toBeDefined();
   expect(s.saboEvents?.at(-1)?.type).toBe('launched');
+  const shown = (tabaoRush.publicView(s) as { items: readonly Item[] }).items;
+  expect(shown.some(i => i.id === flight?.item.id)).toBe(false);
   s = advanceVersus({ ...s, tick: s.tick + SABO_FLIGHT });
   expect(s.sabo).toEqual([]); expect(s.stations?.[sink.tile]?.content).toEqual(occupied);
   expect(s.saboEvents?.at(-1)).toMatchObject({ type: 'landed', sink: sink.tile });
