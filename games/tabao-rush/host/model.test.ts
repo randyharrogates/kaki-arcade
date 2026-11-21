@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { action, arcHeight, cookPosition, FixedPool, flightPose, flightProgress, ITEM_CAP, lerp } from './model';
+import { action, arcHeight, cookPosition, FixedPool, flightPose, flightProgress, saboPose, transportTick, ITEM_CAP, lerp } from './model';
 import type { View } from './model';
 import type { Item } from '../src/rules/state';
 describe('T-07 motion and fixed pools (TR-062, PERF-001)',()=>{
@@ -84,4 +84,18 @@ it('TR-009/TR-050 evaluates both arcs continuously at their shared endpoint', ()
   if (item.place.kind !== 'flight' || !item.place.hop) throw new Error('Missing hop fixture');
   const shortHop: Item = { ...item, place: { ...item.place, hop: { ...item.place.hop, end: { x: 6, y: 1 } } } };
   expect(flightPose(shortHop, 27.5, pose).height).toBe(30);
+});
+
+it('TR-009/TR-058 shares published throw motion and RAF sampling for ordinary and sabo transport',()=>{
+  const start={x:6,y:4},end={x:10,y:5};
+  const item:Item={id:999,kind:'raw',place:{kind:'flight',start,end,startStep:100,duration:23,thrower:'a',rest:{kind:'floor',tile:80}}};
+  const sabo={item,sink:80,start,end,startStep:100,due:123};
+  for(const reduced of [false,true]){
+    const tick=transportTick(111,8,reduced);
+    expect(tick).toBe(reduced?111:111.48);
+    const ordinary=flightPose(item,tick,{x:0,y:0,height:0,release:0});
+    const plate=saboPose(sabo,tick,{x:0,y:0,height:0,release:0});
+    expect(plate.x).toBe(ordinary.x);expect(plate.y).toBe(ordinary.y);expect(plate.height).toBe(ordinary.height);
+    expect(plate.x).toBeLessThan(end.x);expect(plate.height).toBeGreaterThan(0);
+  }
 });
