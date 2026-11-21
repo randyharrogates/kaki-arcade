@@ -82,6 +82,11 @@ it('PP-005 / K-09 / PLAT-023 / CTRL-002 menu variants fit without scale-down at 
       const placed = placeController(layout, null, area, false, {}, viewport);
       expect(placed.fits, `${String(width)} × ${String(height)}, ${String(layout.controls.length)} controls`).toBe(true);
       expect(Math.min(1, area.width/placed.required.width, area.height/placed.required.height)).toBe(1);
+      if (layout === menuLayout && height > width) {
+        // The stacked plain menu is centred: equal space above the first part and below the last.
+        const top = Math.min(...placed.parts.map(p => p.top)), bottom = Math.max(...placed.parts.map(p => p.top+p.height));
+        expect(Math.abs(top-(area.height-bottom))).toBeLessThanOrEqual(1);
+      }
       for (const p of placed.parts) {
         expect(p.left).toBeGreaterThanOrEqual(0);
         expect(p.top).toBeGreaterThanOrEqual(0);

@@ -158,3 +158,8 @@ Both PhoneMenuPanel state initialisers now require available && initialOpen, pre
 ### Round 8 close-out and requests
 
 Targeted checks and their real output are in uat/evidence/C-34-menu-controller/round8/. No git commands, commits, DOM or browser tests. Integrator: run phone-coverage.dom.test.ts and the phone-menu lifecycle/first-frame checks, then inspect batch UAT including the dimmed stick zone’s two edges; if cluttered, recolour the dashed border with the ink token instead. No snapshot, contracts, dependencies or shared trackers changed.
+
+
+## Integrator at merge (2026-11-21)
+
+Review 6 clean. Added the two tests it asked for: `phone-menu.test.ts` checks the panel first frame through the existing hook mock (an unavailable panel with `initialOpen` draws nothing), so the Round 8 line that there is no non-DOM harness is superseded; `menu-controller.test.ts` checks the stacked plain menu is centred in portrait. DOM tests passed on 4120f0c8 (phone-coverage, level-select, pause-panel, phone-results-fit, game-setup, game-setup-host, phone-controller-resize, rabakz-phone, host-peek-poker, four-teams). Visual items stay in the batch UAT.

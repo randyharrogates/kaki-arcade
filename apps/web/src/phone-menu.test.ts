@@ -1,7 +1,7 @@
 import { expect, it, vi } from 'vitest';
 import type { VNode } from 'preact';
 import { GameController } from './phone-route';
-import { PhoneMenuHeading, PhoneMenuStats } from './phone-menu-panel';
+import { PhoneMenuHeading, PhoneMenuPanel, PhoneMenuStats } from './phone-menu-panel';
 import { phoneView } from './phone';
 import { ControllerShell } from '@kaki/controller-kit';
 vi.mock('preact/hooks', () => ({
@@ -24,4 +24,9 @@ it('PLAT-006 / D-210 renders a one-line status and personal Place and Score sepa
   expect(rendered.find(node => node.props.class === 'phone-menu-status')?.props.children).toBe('Randy chooses');
   const stats = rendered.find(node => (node.type as unknown) === PhoneMenuStats) as VNode<Parameters<typeof PhoneMenuStats>[0]>;
   expect((PhoneMenuStats(stats.props).props as { children: unknown }).children).toBe('Place =2 · Score 1,234');
+});
+
+it('PLAT-023 an unavailable menu panel draws nothing on its first frame, even with a wait message', () => {
+  expect(PhoneMenuPanel({ label: 'Players', available: false, initialOpen: true, children: 'x' })).toBeNull();
+  expect(PhoneMenuPanel({ label: 'Players', available: true, initialOpen: true, children: 'x' })).not.toBeNull();
 });
