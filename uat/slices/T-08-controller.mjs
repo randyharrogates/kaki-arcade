@@ -1,9 +1,10 @@
+import { measureHitBox } from '../../tools/uat/hit-box';
 import { placeController, motionStatusHeight } from '../../packages/platform/src/game/private-placement';
 import { EMPTY_SETUP } from '../../packages/platform/src/index';
 import { tabaoRush } from '../../games/tabao-rush/src/rules/game';
-import { enterLevelPlay, readyPhones } from '../../tools/uat/cook-picker.js';
-import { resizeViewport } from '../../tools/uat/viewport.js';
-import { tvAction } from '../../tools/uat/tv-select.js';
+import { enterLevelPlay, readyPhones } from '../../tools/uat/cook-picker';
+import { resizeViewport } from '../../tools/uat/viewport';
+import { tvAction } from '../../tools/uat/tv-select';
 import { chooseLevel } from './T-17-one-level.mjs';
 import assert from 'node:assert/strict';
 /** @typedef {{cooks: readonly import('../../games/tabao-rush/src/index.ts').Cook[], items: readonly import('../../games/tabao-rush/src/index.ts').Item[], actSeen?: boolean, tick: number}} View */
@@ -80,7 +81,7 @@ export default async function controller(h) {
       &&stickBox.y+stickBox.height<=play.y+play.height-inset,
       `Stick violates D-306/D-341 ${String(inset)} px inset at ${String(size.width)}`);
     for(const id of ['cross','circle','square','triangle']) {
-      const box=await phone.locator(`[data-target="${id}"]`).boundingBox();assert.ok(box);
+      const box=await measureHitBox(phone.locator(`[data-target="${id}"]`));assert.ok(box);
       assert.ok(box.x>=play.x+inset&&box.y>=play.y+inset
         &&box.x+box.width<=play.x+play.width-inset&&box.y+box.height<=play.y+play.height-inset,
         `${id} ring overflows play area at ${String(size.width)}`);

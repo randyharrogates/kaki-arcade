@@ -2069,3 +2069,82 @@ Checks, one at a time with the requested environment: phase-budget.test.ts **4 p
 ### Close-out and Requests
 
 Instrumentation and permitted checks complete. Exact historical runtime cause remains unresolved because there is no post-Resume evidence. Integrator: run C-29d with production build and three phones on 6850/6851/6852; inspect Resume acknowledgement versus reveal failure, the last predicate and host/phone stills. Report an app fault if the new evidence establishes one; do not bypass the failed interaction. No new browser evidence or runtime pass is claimed.
+
+## Round 41 — D-407 phone targets and public score expectations
+
+Requirements: CTRL-001, CTRL-005, PLAT-006, PLAT-025, RZ-003, RZ-005;
+D-407 and D-349. Scripts/tools only; no app changes.
+
+Cause: rerun7 R-04-setup.log fails its line-36 painted-button size assertion.
+D-407 intentionally draws header actions at 34 px within one 50 px bar and
+extends their targets with an absolute transparent ::after. A DOM border box
+therefore undercounts the target. Pseudo-elements can also inflate scrollHeight
+without clipping the label. Added tools/uat/hit-box.ts: hitBox unions the button
+and pointer-active absolute ::after in viewport coordinates (including borders,
+padding and scale); unsupported transformed/positioned pseudo geometry fails
+explicitly. labelClipped measures text-node Ranges, excluding pseudo-elements.
+measureHitBox loads the same source helper in an inspected page. Pure arithmetic
+tests cover the 34-to-68 px extension, containment, protruding edges and fractions.
+
+Size/phone clipping sweep and changes:
+
+- R-04-setup: all visible phone button targets use hitBox and Range label checks;
+  preserves the 55 × 55 floor, viewport bottom and 21 px font floor.
+- R-02-phone-layouts: in-play targets use hitBox; retains 89 × 68, wake-band and
+  viewport checks, plus all existing label font/line checks.
+- C-09-game-picker: Leave target and clearance from other controls use hitBox;
+  preserves 55 × 55, 21 px font and 21 px separation.
+- C-11-team-setup: replacement phone remote target sizes/containment use hitBox;
+  TV roster checks stay as before.
+- C-15-console-e2e: Menu uses its full target at 89 × 68; paused remote targets
+  use hitBox at the existing 55 × 55 floor. TV pause checks stay as before.
+- C-17-late-join: held phone Leave's right-edge clipping check uses its full target.
+- K-03-buttons: exact control dimensions and play-area clearance use hitBox.
+- K-04-layout-engine: target geometry uses hitBox and labelFits uses text Ranges.
+- K-05-private-panel: button geometry uses hitBox, control peer text uses Ranges;
+  retains 89 × 68, font, arrangement and private-panel checks.
+- K-11-could-not-connect: Try again target uses hitBox at its existing 55 px floor.
+- P-03-phone-pick: grid and Lock in target geometry use hitBox; retains 89 × 68
+  grid and 144 × 144 lock floors and viewport checks.
+- T-08-controller: face target size and play-area clearance use hitBox; retains
+  the 89/110 px floors and all existing label checks.
+- X-11-tv-selection: header/action label clipping uses Ranges instead of
+  pseudo-inflated scrollHeight; viewport/overlap assertions remain.
+- X-12-rabakz-teams: phone button/header/action text clipping uses Ranges with
+  the original tolerance; other container scroll and viewport checks remain.
+
+The sweep included getBoundingClientRect, boundingBox, offset dimensions and
+scrollHeight. Stick tracking geometry, TV geometry, container scroll assertions
+and labels on separate spans without pseudo-targets retain their existing checks.
+All source imports in changed slice scripts omit `.js`. No threshold was lowered.
+
+Score sweep: rerun7 R-02-phone-layouts.log times out on `2nd · 700`. That check
+belongs to the deterministic shipped-view fixture, whose current private panel
+renders separate Place and Score fields. The script observes rabakz.publicView(state)
+through a read-only fixture-source route, derives place (including ties) and score,
+and checks both labelled values. It does not change the fixture or calculate awards.
+The paired gameplay path continues to use the existing public-view observer.
+
+The broader numeric/score/pts sweep also found X-12-rabakz-teams' labelled
+1500-point render fixture: its reveal-row score and hidden-gain assertions now
+read the fixture's public score/gained values through the same read-only seam.
+The deliberately authored 1500/150 fixture inputs and screenshot names remain.
+No other fixed Rabakz award expectations were found. Remaining 700 matches are
+R-02/P-06 font weights and T-08's stick-hold duration; Wok Kaki's 100/200-point
+serving assertions and sound-level 100 are unrelated.
+
+Checks: hit-box.test.ts **2 passed**; `pnpm exec tsc -b` **passed**;
+`pnpm exec tsc -b tsconfig.build.json` **passed**; ESLint on all changed code
+**passed**; design lint **passed** (745 files). Commands used
+VITEST_MAX_WORKERS=2 and PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false.
+
+### Close-out and Requests
+
+Implementation and permitted checks complete. No git, DOM/browser tests or
+pnpm uat ran; no new screenshots or runtime pass is claimed. No app fault is
+established by this source/log repair; app behaviour and remaining assertions
+must still pass without workarounds. Integrator: rerun the listed slices on
+6850/6851/6852 and review evidence under
+`/Users/randy/projects/personal/web-apps/kaki-arcade-wt/X-14/uat/evidence/<slice>/rerun7-1122/`,
+with logs at `/tmp/claude-502-rerun7-logs/<slice>.log`. Existing screenshots,
+phone-count requirements and evidence budgets remain unchanged.

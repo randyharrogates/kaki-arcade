@@ -1,5 +1,6 @@
-import { resizeViewport } from '../../tools/uat/viewport.js';
-import { tvAction, changeSetting, focusSetting, settingRow, setCategories, remotePress, visible, canContinue } from '../../tools/uat/tv-select.js';
+const geometryModule = `/@fs${new URL('../../tools/uat/hit-box', import.meta.url).pathname}`;
+import { resizeViewport } from '../../tools/uat/viewport';
+import { tvAction, changeSetting, focusSetting, settingRow, setCategories, remotePress, visible, canContinue } from '../../tools/uat/tv-select';
 // RZ-001, RZ-010, RZ-011, RZ-012, PLAT-006, PLAT-025.
 import assert from 'node:assert/strict';
 /** @param {import('../../tools/uat/harness.ts').Harness} h */
@@ -33,7 +34,9 @@ export default async function setup(h) {
     assert.deepEqual(overflow, [], `${name}: setup must fit its screen`);
     if (tv) assert.ok(await page.locator('.setup-mirror-row dt, .setup-mirror-value > strong:not(.setup-value-outgoing)').evaluateAll(nodes => nodes.every(el => parseFloat(getComputedStyle(el).fontSize) >= 34)));
     else {
-      assert.ok(await page.locator('button:visible').evaluateAll(nodes => nodes.every(el => { const r = el.getBoundingClientRect(); return r.width >= 55 && r.height >= 55 && r.bottom <= innerHeight && parseFloat(getComputedStyle(el).fontSize) >= 21; })));
+      assert.ok(await page.locator('button:visible').evaluateAll(async (nodes, geometryPath) => {
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment -- Vite variable source URL; the imported module contract is checked below.
+    const geometryHelpers = /** @type {typeof import('../../tools/uat/hit-box')} */ (await import(geometryPath)); return nodes.every(el => { const r = geometryHelpers.hitBox(el); return r.width >= 55 && r.height >= 55 && !geometryHelpers.labelClipped(el) && r.bottom <= innerHeight && parseFloat(getComputedStyle(el).fontSize) >= 21; }); }, geometryModule));
       assert.ok(await page.locator('[aria-pressed]:visible, [aria-disabled]:visible').evaluateAll(nodes => nodes.every(el => ['true', 'false'].includes(el.getAttribute('aria-pressed') ?? el.getAttribute('aria-disabled') ?? ''))));
     }
     await h.shot(name, page);

@@ -1,11 +1,12 @@
-import { settleAnimations, withClockRunning } from '../../tools/uat/helpers.js';
-import { resizeViewport } from '../../tools/uat/viewport.js';
-import { tvAction, remoteControl } from '../../tools/uat/tv-select.js';
+const geometryModule = `/@fs${new URL('../../tools/uat/hit-box', import.meta.url).pathname}`;
+import { settleAnimations, withClockRunning } from '../../tools/uat/helpers';
+import { resizeViewport } from '../../tools/uat/viewport';
+import { tvAction, remoteControl } from '../../tools/uat/tv-select';
 // PLAT-006, PLAT-009, PLAT-020, PLAT-021; NFR-A11Y, NFR-DES, NFR-TEST.
 import assert from 'node:assert/strict';
 import { readFile, writeFile } from 'node:fs/promises';
 import { join as pathJoin } from 'node:path';
-import { hostPresets } from '../../tools/uat/core.js';
+import { hostPresets } from '../../tools/uat/core';
 const phoneMatrix = Object.fromEntries(/** @type {[number, number][]} */ ([
   [320, 568], [360, 667], [390, 844], [430, 932],
   [568, 320], [667, 375], [844, 390], [932, 430],
@@ -334,15 +335,18 @@ async function noScroll(page) {
 async function leaveGeometry(page) {
   assert.equal(await page.locator('.phone-id strong, .ka-controller-player strong').evaluate(name => name.scrollWidth <= name.clientWidth && name.scrollHeight <= name.clientHeight && getComputedStyle(name).textOverflow !== 'ellipsis'), true, 'Full nickname fits without clipping');
   const leave = page.getByRole('button', { name: 'Leave', exact: true });
-  assert.equal(await leave.evaluate(button => {
-    const box = button.getBoundingClientRect();
+  assert.equal(await leave.evaluate(async (button, geometryPath) => {
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment -- Vite variable source URL; the imported module contract is checked below.
+    const geometryHelpers = /** @type {typeof import('../../tools/uat/hit-box')} */ (await import(geometryPath));
+
+    const box = geometryHelpers.hitBox(button);
     return box.width >= 55 && box.height >= 55 && getComputedStyle(button).fontSize === '21px' && button.classList.contains('ka-pressable') &&
       [...document.querySelectorAll('button, input')].filter(other => other !== button).every(other => {
-        const b = other.getBoundingClientRect();
+        const b = geometryHelpers.hitBox(other);
         if (!b.width || !b.height) return true;
         return Math.max(b.left - box.right, box.left - b.right, b.top - box.bottom, box.top - b.bottom) >= 21;
       });
-  }), true, 'Leave is 55×55, 21px text, pressable and clear of controls');
+  }, geometryModule), true, 'Leave is 55×55, 21px text, pressable and clear of controls');
 }
 
 /** Watch without delaying the real Select, Back, Select sequence.

@@ -1,8 +1,9 @@
-import { tvAction } from '../../tools/uat/tv-select.js';
-import { waitSettingsSettled, remotePress, focusedMarkerSeat } from '../../tools/uat/tv-select.js';
+const geometryModule = `/@fs${new URL('../../tools/uat/hit-box', import.meta.url).pathname}`;
+import { tvAction } from '../../tools/uat/tv-select';
+import { waitSettingsSettled, remotePress, focusedMarkerSeat } from '../../tools/uat/tv-select';
 import { keyboardTeamsBundle } from '../../tools/uat/presentation.mjs';
-import { joinKeyboard } from '../../tools/uat/keyboard.js';
-import { resizeViewport } from '../../tools/uat/viewport.js';
+import { joinKeyboard } from '../../tools/uat/keyboard';
+import { resizeViewport } from '../../tools/uat/viewport';
 import assert from 'node:assert/strict';
 import { chooseLevel, stick, view as cookView } from './T-17-one-level.mjs';
 
@@ -413,10 +414,12 @@ export default async function tvSelection(h) {
           assert.equal(await phone.locator('.phone-game-controls button').count(), 0, 'portrait Results has no remote');
         } else {
           await until(() => visible(phone.locator('.phone-menu-stats')), 'Results personal stats');
-          assert.deepEqual(await phone.locator('.ka-controller-header, .phone-menu-actions, .phone-menu-status, .phone-menu-stats').evaluateAll(nodes => nodes.flatMap(node => {
+          assert.deepEqual(await phone.locator('.ka-controller-header, .phone-menu-actions, .phone-menu-status, .phone-menu-stats').evaluateAll(async (nodes, geometryPath) => {
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment -- Vite variable source URL; the imported module contract is checked below.
+    const geometryHelpers = /** @type {typeof import('../../tools/uat/hit-box')} */ (await import(geometryPath)); return nodes.flatMap(node => {
             const r = node.getBoundingClientRect();
-            return r.width && (r.left < 0 || r.top < 0 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1 || node.scrollHeight > node.clientHeight + 1) ? [node.getAttribute('class') ?? node.tagName] : [];
-          })), [], 'Results header and stats fit');
+            return r.width && (r.left < 0 || r.top < 0 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1 || (node.matches('button, .ka-controller-header, .phone-menu-actions') ? geometryHelpers.labelClipped(node, 1) : node.scrollHeight > node.clientHeight + 1)) ? [node.getAttribute('class') ?? node.tagName] : [];
+          }); }, geometryModule), [], 'Results header and stats fit');
           const overlaps = await phone.locator('.ka-controller-player, .ka-controller-link, .phone-menu-actions, .phone-menu-status, .phone-menu-stats').evaluateAll(nodes => {
             const boxes = nodes.map(node => ({ name: node.getAttribute('class'), rect: node.getBoundingClientRect() })).filter(b => b.rect.width && b.rect.height);
             return boxes.flatMap((a, i) => boxes.slice(i + 1).flatMap(b =>

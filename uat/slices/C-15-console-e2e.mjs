@@ -1,4 +1,5 @@
-import { tvAction, focusPauseControl, remoteControl } from '../../tools/uat/tv-select.js';
+const geometryModule = `/@fs${new URL('../../tools/uat/hit-box', import.meta.url).pathname}`;
+import { tvAction, focusPauseControl, remoteControl } from '../../tools/uat/tv-select';
 // PLAT-030, PLAT-033 (console seam only), NN-1, NN-2; PLAT-007/009/023, CTRL-003.
 import assert from 'node:assert/strict';
 import { writeFile } from 'node:fs/promises';
@@ -66,8 +67,10 @@ export default async function consoleE2e(h) {
   await h.step('Leader picks and starts the module', async () => { await start(); await privacy(); await shots('02-started');
     for (const { width, height } of [{ width: 667, height: 375 }, { width: 844, height: 390 }, { width: 932, height: 430 }]) {
       await leader.setViewportSize({ width, height });
-      const menu = await leader.getByRole('button', { name: 'Menu', exact: true }).boundingBox();
-      assert.ok(menu && menu.width >= 89 && menu.height >= 68 && menu.x >= 0 && menu.y >= 0 && menu.x + menu.width <= width && menu.y + menu.height <= height);
+      const menu = await leader.getByRole('button', { name: 'Menu', exact: true }).evaluate(async (button, geometryPath) => {
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment -- Vite variable source URL; the imported module contract is checked below.
+    const geometryHelpers = /** @type {typeof import('../../tools/uat/hit-box')} */ (await import(geometryPath)); return geometryHelpers.hitBox(button); }, geometryModule);
+      assert.ok(menu.width >= 89 && menu.height >= 68 && menu.x >= 0 && menu.y >= 0 && menu.x + menu.width <= width && menu.y + menu.height <= height);
       await h.shot(`menu-${String(width)}-${String(height)}`, leader);
     }
     await leader.setViewportSize({ width: 844, height: 390 }); });
@@ -87,10 +90,12 @@ export default async function consoleE2e(h) {
         // D-355: phones drive the TV pause menu; game controls are replaced, not veiled.
         await phone.locator('.phone-game-page[data-paused="true"][data-menu="true"]').waitFor();
         assert.equal(await phone.getByRole('button', { name: 'Advance', exact: true }).count(), 0);
-        const targets = await phone.locator('.ka-layout-engine:not(.ka-layout-ghost) button').evaluateAll(nodes => nodes.map(node => {
-          const r = node.getBoundingClientRect(); const el = /** @type {HTMLElement} */ (node);
-          return { width: el.offsetWidth, height: el.offsetHeight, inside: r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight };
-        }));
+        const targets = await phone.locator('.ka-layout-engine:not(.ka-layout-ghost) button').evaluateAll(async (nodes, geometryPath) => {
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment -- Vite variable source URL; the imported module contract is checked below.
+    const geometryHelpers = /** @type {typeof import('../../tools/uat/hit-box')} */ (await import(geometryPath)); return nodes.map(node => {
+          const r = geometryHelpers.hitBox(node);
+          return { width: r.width, height: r.height, inside: r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight };
+        }); }, geometryModule);
         assert.ok(targets.length >= 2);
         assert.ok(targets.every(r => r.width >= 55 && r.height >= 55 && r.inside), 'D-355 remote targets retain the 55px touch floor and viewport clearance');
         for (const name of ['Resume', 'Quit to picker']) {

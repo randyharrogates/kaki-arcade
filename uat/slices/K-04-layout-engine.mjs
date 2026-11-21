@@ -1,4 +1,5 @@
-import { resizeViewport } from '../../tools/uat/viewport.js';
+const geometryModule = `/@fs${new URL('../../tools/uat/hit-box', import.meta.url).pathname}`;
+import { resizeViewport } from '../../tools/uat/viewport';
 // CTRL-002. Run by the integrator; this script alone does not constitute visual acceptance.
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
@@ -26,13 +27,16 @@ export default async function layoutEngine(h) {
         if (name === 'every' && width === 667) await h.shot('every-667-motion-prompt',page);
         await decline.click();
       }
-      const geometry = await page.locator('.ka-layout-engine').evaluate(engine => {
+      const geometry = await page.locator('.ka-layout-engine').evaluate(async (engine, geometryPath) => {
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment -- Vite variable source URL; the imported module contract is checked below.
+    const geometryHelpers = /** @type {typeof import('../../tools/uat/hit-box')} */ (await import(geometryPath));
+
         const play = engine.closest('.ka-controller-play');
         if (!play) throw new Error('Missing play area');
         const box = play.getBoundingClientRect();
         const note = play.parentElement?.querySelector('.ka-controller-wake')?.getBoundingClientRect();
         const targets = [...engine.querySelectorAll('button, .ka-stick')].map(node => {
-          const rect = node.getBoundingClientRect();
+          const rect = geometryHelpers.hitBox(node);
           return { id:node.getAttribute('data-control') ?? 'stick',
             face:node.classList.contains('ka-layout-face'),
             shape:['triangle','circle','cross','square'].find(shape => node.classList.contains(`ka-kit-${shape}`)),
@@ -43,13 +47,13 @@ export default async function layoutEngine(h) {
             labelFontSize:parseFloat(getComputedStyle(node).fontSize),
             labelLineHeight:parseFloat(getComputedStyle(node.querySelector('span') ?? node).lineHeight),
             labelSingleLine:[...node.querySelectorAll('span')].every(span => { const r = document.createRange(); r.selectNodeContents(span); return new Set([...r.getClientRects()].filter(x => x.width > 0).map(x => Math.round(x.top))).size <= 1; }),
-            labelFits:node.scrollWidth <= node.clientWidth && node.scrollHeight <= node.clientHeight,
+            labelFits:!geometryHelpers.labelClipped(node, 0),
             label:(() => { const r = node.querySelector('span')?.getBoundingClientRect(); return r ? { left:r.left-box.left,right:r.right-box.left,height:r.height } : null; })() };
         });
         const scale = engine.getBoundingClientRect().width / engine.clientWidth;
         return { width:box.width,height:box.height,targets,scale,
           note:note ? { left:note.left-box.left,top:note.top-box.top,right:note.right-box.left,bottom:note.bottom-box.top } : null };
-      });
+      }, geometryModule);
       for (const target of geometry.targets) {
         assert.ok(target.width/geometry.scale >= (target.face ? faceFloor : 89)-0.01 && target.height/geometry.scale >= (target.face ? faceFloor : 68)-0.01,`${name}: ${target.id} retains its floor even on an insufficient canvas`);
       }

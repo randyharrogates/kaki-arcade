@@ -1,7 +1,8 @@
-import { pressOnce } from '../../tools/uat/press-once.js';
-import { loadAnswerMap, observeRabakz, readRabakz } from '../../tools/uat/rabakz-oracle.js';
-import { resizeViewport } from '../../tools/uat/viewport.js';
-import { tvAction, canContinue } from '../../tools/uat/tv-select.js';
+const geometryModule = `/@fs${new URL('../../tools/uat/hit-box', import.meta.url).pathname}`;
+import { pressOnce } from '../../tools/uat/press-once';
+import { loadAnswerMap, observeRabakz, readRabakz } from '../../tools/uat/rabakz-oracle';
+import { resizeViewport } from '../../tools/uat/viewport';
+import { tvAction, canContinue } from '../../tools/uat/tv-select';
 // RZ-003, RZ-005: real console, two paired phones, no injected game state.
 import assert from 'node:assert/strict';
 /** @param {HTMLElement[]} labels @returns {string[]} */
@@ -42,11 +43,13 @@ export default async function phoneLayouts(h) {
         await resizeViewport(phone, { width, height });
         await phone.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
         assert.equal(await h.settleAnimations(phone), false, 'Phone layout transition must settle before measuring');
-        const failures = await phone.locator('.ka-layout-engine:not(.ka-layout-ghost) button').evaluateAll(buttons => buttons.flatMap(button => {
-          const b = button.getBoundingClientRect();
+        const failures = await phone.locator('.ka-layout-engine:not(.ka-layout-ghost) button').evaluateAll(async (buttons, geometryPath) => {
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment -- Vite variable source URL; the imported module contract is checked below.
+    const geometryHelpers = /** @type {typeof import('../../tools/uat/hit-box')} */ (await import(geometryPath)); return buttons.flatMap(button => {
+          const b = geometryHelpers.hitBox(button);
           const wakeTop = document.querySelector('.ka-controller-wake')?.getBoundingClientRect().top ?? innerHeight;
           return b.bottom > wakeTop + 1 || b.width < 89 || b.height < 68 || b.left < 0 || b.top < 0 || b.right > innerWidth + 1 || b.bottom > innerHeight + 1 ? [button.textContent] : [];
-        }));
+        }); }, geometryModule);
         if (failures.length) await h.shot(`${name}-layout-fault-${String(width)}-phone${String(i + 1)}`, phone);
         assert.deepEqual(failures, [], `Settled in-play targets fit above the wake band and meet 89 × 68 floors (${name}, ${String(width)})`);
         const labelFaults = await phone.locator('.ka-layout-options button').evaluateAll(buttons => buttons.map(button => {
@@ -135,6 +138,12 @@ export default async function phoneLayouts(h) {
   await h.host.clock.resume();
   // Separate deterministic presentation case: four 40-character labels, same game
   // views, shell and placement as the paired flow; no live match state is changed.
+  for (const phone of phones) await phone.route('**/phone-long-options.ts', async route => {
+    const response = await route.fetch(); const source = await response.text();
+    const marker = "document.documentElement.dataset.rzReady = '1';";
+    assert.equal(source.split(marker).length, 2, 'Fixture public-view observation seam');
+    await route.fulfill({ response, body: source.replace(marker, "Reflect.set(window, 'uatRabakzPublic', () => rabakz.publicView(state));\n" + marker) });
+  });
   const fixture = `/@fs${new URL('../../games/rabakz/dev/phone-long-options.html', import.meta.url).pathname}`;
   for (const [i, phone] of phones.entries()) {
     await phone.goto(`${h.origin}${fixture}?leader=${i === 0 ? '1' : '0'}`);
@@ -153,7 +162,20 @@ export default async function phoneLayouts(h) {
       await resizeViewport(phone, {width,height});
       await phone.goto(`${h.origin}${fixture}?leader=${i === 0 ? '1' : '0'}&state=${state}`);
       await phone.waitForFunction(() => document.documentElement.dataset.rzReady === '1');
-      await phone.getByText(state === 'waiting' ? 'You join at the next question' : '2nd · 700',{exact:true}).waitFor();
+      // D-349: derive both place and score from the fixture's public view.
+      const view = await readRabakz(phone);
+      const player = view.players.find(p => p.id === 'one'); assert.ok(player);
+      const rank = 1 + view.players.filter(p => p.score > player.score).length;
+      const tied = view.players.filter(p => p.score === player.score).length > 1;
+      const place = `${tied ? '=' : ''}${String(rank)}${rank === 1 ? 'st' : rank === 2 ? 'nd' : rank === 3 ? 'rd' : 'th'}`;
+      if (state === 'waiting') await phone.getByText('You join at the next question', { exact: true }).waitFor();
+      else {
+        const panel = phone.locator('.ka-private-panel:not(.ka-private-ghost)');
+        await panel.getByText('Place', { exact: true }).waitFor();
+        await panel.getByText(place, { exact: true }).waitFor();
+        await panel.getByText('Score', { exact: true }).waitFor();
+        await panel.getByText(String(player.score), { exact: true }).waitFor();
+      }
       // This isolated game-layout fixture bypasses the console menu adapter deliberately.
       // Keep its game-level Continue assertion; the paired path above uses D-355 Circle.
       assert.equal(await phone.getByRole('button',{name:'Continue',exact:true}).count(),state === 'scoreboard' && i === 0 ? 1 : 0);

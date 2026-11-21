@@ -1,7 +1,8 @@
+const geometryModule = `/@fs${new URL('../../tools/uat/hit-box', import.meta.url).pathname}`;
 import { phoneTeamNotice } from '../../apps/web/src/menu-controller';
-import { resizeViewport } from '../../tools/uat/viewport.js';
+import { resizeViewport } from '../../tools/uat/viewport';
 import { stick } from './T-17-one-level.mjs';
-import { tvAction, pickGame, settingRow, moveMarker, teamMatchStarted } from '../../tools/uat/tv-select.js';
+import { tvAction, pickGame, settingRow, moveMarker, teamMatchStarted } from '../../tools/uat/tv-select';
 // PLAT-025, D-143, D-349. Run with --phones 4: optional Teams needs at most four players.
 import assert from 'node:assert/strict';
 /** @param {import('../../tools/uat/harness.ts').Harness} h */
@@ -91,10 +92,12 @@ export default async function teamSetup(h) {
       await h.shot(`teams-${String(size.width)}-${page === leader ? 'leader' : 'player'}`, page);
       // D-355 replaces the two 144px phone team choices with stick/face controls.
       // Preserve touch floors and clipping checks for every replacement target.
-      const targets = await page.locator('.ka-layout-engine:not(.ka-layout-ghost) button').evaluateAll(buttons => buttons.map(b => {
-        const r = b.getBoundingClientRect(); const el = /** @type {HTMLElement} */ (b);
-        return { width: el.offsetWidth, height: el.offsetHeight, inside: r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight };
-      }));
+      const targets = await page.locator('.ka-layout-engine:not(.ka-layout-ghost) button').evaluateAll(async (buttons, geometryPath) => {
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment -- Vite variable source URL; the imported module contract is checked below.
+    const geometryHelpers = /** @type {typeof import('../../tools/uat/hit-box')} */ (await import(geometryPath)); return buttons.map(b => {
+        const r = geometryHelpers.hitBox(b);
+        return { width: r.width, height: r.height, inside: r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight };
+      }); }, geometryModule);
       assert.ok(targets.length >= 2);
       assert.ok(targets.every(r => r.width >= 55 && r.height >= 55 && r.inside));
       if (page === leader) {
