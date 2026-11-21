@@ -1,3 +1,4 @@
+import type { TeamId } from '@kaki/platform';
 // Dev/test fixtures: every state is made by init and actual rule steps.
 import { STEP_MS } from '@kaki/platform';
 import type { PlayerInfo, PlayerAction } from '@kaki/platform';
@@ -24,7 +25,7 @@ export function scenario(name: Scenario, count = name === 'one-player' ? 1 : 8):
   if (name === 'podium-solo') count = 1;
   const names = ['Mei', 'Ravi', 'Aisyah', 'Daniel', 'Siti', 'Kai', 'Jia Wen', 'Amir'];
   const players: PlayerInfo[] = Array.from({ length: count }, (_, i) => ({
-    id: `seat-${String(i + 1)}`, seat: i + 1, name: ['question-teams-wide', 'wide-names', 'longest-reveal', 'three-winners'].includes(name) ? (name === 'question-teams-wide' ? 'W'.repeat(12) : i % 2 ? '😀'.repeat(12) : '麗'.repeat(12)) : names[i] ?? 'Player', colour: COLOUR_TOKEN_NAMES[i] ?? 'seat-1', ...(name.includes('teams') ? { team: (['podium-teams-split', 'reveal-teams-split'].includes(name) ? i < count - 1 ? 0 : 1 : name === 'question-teams-5-3' ? i < 5 ? 0 : 1 : name === 'question-teams-7-1' ? i < 7 ? 0 : 1 : i % 2) as 0 | 1 } : {}),
+    id: `seat-${String(i + 1)}`, seat: i + 1, name: ['question-teams-wide', 'wide-names', 'longest-reveal', 'three-winners'].includes(name) ? (name === 'question-teams-wide' ? 'W'.repeat(12) : i % 2 ? '😀'.repeat(12) : '麗'.repeat(12)) : names[i] ?? 'Player', colour: COLOUR_TOKEN_NAMES[i] ?? 'seat-1', ...(name.includes('teams') ? { team: (['podium-teams-split', 'reveal-teams-split'].includes(name) ? i < count - 1 ? 0 : 1 : name === 'question-teams-5-3' ? i < 5 ? 0 : 1 : name === 'question-teams-7-1' ? i < 7 ? 0 : 1 : i % 2) as TeamId } : {}),
   }));
   const questions: Question[] = Array.from({ length: name.startsWith('scoreboard') ? 30 : 10 }, (_, i) => ({
     id: `${name.startsWith('picture') ? 'picture' : name.startsWith('longest') ? 'longest' : 'screen'}-${String(i)}`, prompt: name === 'jack-u' ? "Which singer was featured in Jack Ü (Skrillex & Diplo)'s 2015 song 'Where Are Ü Now'?" : ['longest-text', 'longest-reveal'].includes(name) ? LONG_PROMPT : (i === 0 || name === 'perf-next-question') ? 'What is the capital of Japan?' : `Which fruit grows in a bunch? Question ${String(i + 1)}`,
@@ -51,8 +52,8 @@ export function scenario(name: Scenario, count = name === 'one-player' ? 1 : 8):
     if (name.endsWith('late')) {
       const late = state.players.at(-1);
       if (late?.info.team !== undefined) {
-        const teamScores: [number, number] = [...state.teamScores];
-        teamScores[late.info.team as 0 | 1] -= late.score;
+        const teamScores: number[] = [...state.teamScores];
+        teamScores[late.info.team] = (teamScores[late.info.team] ?? 0) - late.score;
         // Historical scoreboard baselines describe the earlier membership.
         state = { ...state, teamScores };
       }

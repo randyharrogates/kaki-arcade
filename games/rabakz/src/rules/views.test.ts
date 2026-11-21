@@ -17,7 +17,7 @@ function own(state: State, pick: number | null): State {
 }
 describe.each([1, 2, 8])('RZ-003 / RZ-005 phones, %i players', count => {
   it('shows shapes and option text, own lock-out, waiting, reveal and leader-only skip', () => {
-    const t = twin({ ...options, players: count });
+    const t = twin({ ...options, players: count, teams: false });
     const state = t.match.state, id = t.players[0]?.id ?? '';
     const answer = controllerLayout(state, id).controls.find(c => c.id === 'answer');
     expect(answer?.kind).toBe('options');
@@ -54,7 +54,7 @@ describe.each([1, 2, 8])('RZ-003 / RZ-005 phones, %i players', count => {
     expect(JSON.stringify(privateView({ ...state, players: state.players.map(p => ({ ...p, eligible: false })) }, id))).toContain('You join at the next question');
   });
   it('does not disclose other players’ choices in any phase', () => {
-    const t = twin({ ...options, players: count });
+    const t = twin({ ...options, players: count, teams: count >= 5 });
     const state = t.match.state, id = t.players[0]?.id ?? '';
     for (const phase of ['question', 'final', 'reveal', 'scoreboard', 'over'] as const) {
       const original = { ...state, phase };
@@ -64,7 +64,7 @@ describe.each([1, 2, 8])('RZ-003 / RZ-005 phones, %i players', count => {
     }
   });
   it('sends one layout per phone while stable and resynchronises on control events', () => {
-    const t = twin({ ...options, players: count });
+    const t = twin({ ...options, players: count, teams: count >= 5 });
     const settle = () => { for (let i = 0; i < 30; i++) t.step(); };
     settle();
     expect(t.transport.sent.filter(s => s.type === 'layout')).toHaveLength(count);

@@ -111,7 +111,7 @@ describe('attacks', () => {
     const mates = s.players.map((p, i) => [p, i] as const).filter(([p]) => p.info.team === t).map(([, i]) => i);
     s = step(s, mates.map((i) => ans(s, i, C(s))));
     s = wait(s, 16);
-    expect(s.teamScores[required(t) as 0 | 1]).toBe(100);
+    expect(s.teamScores[required(t)]).toBe(100);
     expect(s.teamScores[1 - required(t)]).toBe(0);
   });
   it('A10 cross-team tie scores both teams; results share team place', () => {
@@ -248,7 +248,7 @@ describe('D-071 review fixes', () => {
     s = step(s, [ans(s, 0, C(s))]);
     s = rabakz.join(rabakz.leave(s, info.id), info);
     s = wait(s, 16);
-    expect(s.teamScores[required(info.team) as 0 | 1]).toBe(100);
+    expect(s.teamScores[required(info.team)]).toBe(100);
     expect(s.players.find((p) => p.info.id === info.id)).toMatchObject({ score: 0, gained: 0 });
   });
   it('RZ-006 wrong options stay disabled on phones after unlock; host refuses repeats', () => {
@@ -342,7 +342,7 @@ it('RZ-001 RZ-032 a whole match finishes automatically with a null leader', () =
 
 it('RZ-012 RZ-016 team results rank totals and assign places', () => {
   const s = { ...init(4, 10, true), teamScores: [100, 200] as const };
-  expect(rabakz.results(s).teams).toEqual([
+  expect(rabakz.results(s).teams?.map(({ team, score, place }) => ({ team, score, place }))).toEqual([
     { team: 1, score: 200, place: 1 }, { team: 0, score: 100, place: 2 },
   ]);
 });

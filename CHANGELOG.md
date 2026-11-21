@@ -2,6 +2,28 @@
 
 Newest first. One entry per closed slice, naming the requirement IDs.
 
+## 2026-11-21 — T-14c versus bots merged (D-368, D-374, D-375)
+
+- **Wok Kaki versus (TR-052, TR-053, TR-058):** when teams are uneven, bots fill the smaller team at Ready and leave when the round ends. A phone joining mid-round watches and never takes a bot's place.
+- **Tests:** the bot matrix, every-level and versus tests now take cooks on the TV picker, so main's bot tests pass again; every floor is unchanged.
+
+## 2026-11-21 — C-02 relay merged (D-119, D-121, D-250, D-267, D-372)
+
+- **Relay (NET-003, NET-004):** the pairing server mints short-lived Cloudflare TURN credentials, meters monthly relay use and stops issuing them at the limit.
+  - A phone that cannot connect shows the same-Wi-Fi advice with Try again; a seated phone keeps Host disconnected.
+  - Real Cloudflare checks wait for Randy's account.
+
+## 2026-11-21 — R-23 Rabakz teams up to four
+
+- **Rabakz plays with two to four teams** (RZ-012, RZ-016, PLAT-025; D-349, D-371, D-373).
+  - With 5 to 8 players the game is always in teams, Red, Blue, Gold and Green.
+  - Scoring works for every team count: awards once per team, wrong-answer costs, the zero floor, ties.
+- **TV footer:** each team keeps its own corner, and every split of 5 to 8 players fits.
+  - The reveal line keeps the streak.
+  - With three or four teams, each player row reads "⊘ 1500", "••• 1500" or "✓ 1500".
+- **Scoreboard and podium:** show "=N" places and overall player places.
+- **Mid-match joins:** a free-for-all match stays one when players join mid-match.
+
 ## 2026-11-21 — C-37a merged (D-355, D-359, D-361, D-362)
 - TR-064, TR-061: Wok Kaki's cook picker is on the TV. Eight cook cards with sofa-size portraits; each phone steers its own numbered cursor with the stick, takes a cook with Circle and releases with Cross; a rail names who is ready; the leader sets Team size from the rail. The phone shows only a status line, the stick, Circle and Cross. OQ-070 asks Randy to reword TR-064's "on their phone".
 

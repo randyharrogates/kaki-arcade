@@ -1,6 +1,6 @@
 import { decodeOpeningSignal, decodeHostSignal, decodePhoneSignal, MAX_PLAYERS, MAX_SIGNAL_BYTES,
   PROTOCOL_VERSION as v } from '@kaki/protocol';
-import type { AnySignal, IceGrant, SignalErrorCode } from '@kaki/protocol';
+import type { AnySignal, SignalErrorCode } from '@kaki/protocol';
 import { normalizeCode } from './codes';
 import { BURST, consume } from './bucket';
 import type { Bucket } from './bucket';
@@ -8,10 +8,7 @@ export const IDLE_MS = 10 * 60 * 1000;
 export const OPENING_MS = 3000;
 export const MAX_UNIDENTIFIED = 16;
 export const ABSOLUTE_MS = 12 * 60 * 60 * 1000;
-// C-02 replaces this grant provider; no credentials or usage accounting here.
-export function iceGrant(): IceGrant {
-    return { servers: [], ttlS: 0, relay: 'off' };
-}
+import { emptyGrant } from './relay';
 export interface SocketState {
     id: string;
     role: 'opening' | 'host' | 'phone';
@@ -39,6 +36,7 @@ export type Event = {
     t: 'message';
     id: string;
     data: unknown;
+    bucketReserved?: boolean;
 } | {
     t: 'disconnect';
     id: string;
@@ -178,7 +176,7 @@ function handleConnect(context: Transition, event: Extract<Event, { t: 'connect'
     });
     if (event.authenticatedHost) {
         send(event.id, { v, t: 'created', code: state.code, hostToken: state.hostToken,
-            reopened: state.hostOpened, ice: iceGrant() });
+            reopened: state.hostOpened, ice: emptyGrant() });
         state.hostOpened = true;
         for (const p of phones()) {
             send(p.id, { v, t: 'host', present: true });
@@ -226,7 +224,7 @@ function handleOpening(
             }
             s.role = 'phone';
             send(s.id, { v, t: 'joined', peer: s.id, roomToken: s.roomToken, hostPresent:
-              !!host(), ice: iceGrant() });
+              !!host(), ice: emptyGrant() });
             const h = host();
             if (h)
                 send(h.id, { v, t: 'peer-joined', peer: s.id });
@@ -249,7 +247,7 @@ function handleEstablished(
                 send(s.id, { v, t: 'pong' });
                 break;
             case 'relay':
-                send(s.id, { v, t: 'ice', ice: iceGrant() });
+                send(s.id, { v, t: 'ice', ice: emptyGrant() });
                 break;
             case 'to-host': {
                 const h = host();
@@ -297,7 +295,7 @@ function handleMessage(context: Transition, event: Extract<Event, { t: 'message'
     if (!s)
         out.closes.push(event.id);
     if (s) {
-        const used = consume(s.bucket, now);
+        const used = event.bucketReserved ? { bucket: s.bucket, allowed: true } : consume(s.bucket, now);
         s.bucket = used.bucket;
         if (!used.allowed) {
             error(s.id, 'rate-limited');

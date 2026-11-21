@@ -24,6 +24,24 @@ function fillTeam(state: TabaoState, size: number): TabaoState {
   const base = { ...state }; delete base.teamSize;
   return { ...base, ...(size === humans.length ? {} : { teamSize: size }), players: players.sort((a,b) => a.seat-b.seat), cooks, picks };
 }
+/** D-368: balance once when the round starts, using spare seats and heads. */
+export function balanceVersus(state: TabaoState): TabaoState {
+  const size = Math.max(...[0, 1].map(team => state.players.filter(p => !p.bot && !p.spectating && p.team === team).length));
+  let next = state;
+  for (const team of [0, 1] as const) {
+    const kitchen = state.level.kitchenIds?.[team];
+    while (next.players.filter(p => !p.spectating && p.team === team).length < size) {
+      const seat = Array.from({ length: 8 }, (_, i) => i + 1).find(n => !next.players.some(p => p.seat === n));
+      const at = next.level.spawns.find(p => p.kitchen === kitchen && next.cooks.every(c => Math.hypot(c.x-p.x,c.y-p.y) >= SOFT_SEPARATION));
+      if (seat === undefined || !at) break;
+      const id = `wok-bot-${String(seat)}`;
+      next = { ...next, players: [...next.players, { id, seat, name: 'Bot', colour: `seat-${String(seat)}` as typeof next.players[number]['colour'], team, bot: true, joinedMidGame: false, spectating: false }].sort((a,b) => a.seat-b.seat),
+        cooks: [...next.cooks, { id, ...at, vx: 0, vy: 0, facing: at.facing ?? 2, targetTile: targetTile(next.level, at.x, at.y, at.facing ?? 2) }],
+        picks: [...(next.picks ?? []), { player: id, head: HEADS.findIndex((_, i) => !next.picks?.some(p => p.head === i)), ready: true }] };
+    }
+  }
+  return next;
+}
 /** A connected human is present and every connected cook is Ready (bots are always Ready). */
 function everyoneReady(state: TabaoState, picks: readonly NonNullable<TabaoState['picks']>[number][], inputs: StepInputs): boolean {
   return picks.some(p => !state.players.find(h => h.id === p.player)?.bot && !inputs.disconnected.includes(p.player)) && picks.every(p => p.ready || inputs.disconnected.includes(p.player));
@@ -91,7 +109,7 @@ export function pickStep(state: TabaoState, inputs: StepInputs): TabaoState {
   const next: TabaoState = { ...state, picks, pickLeader: inputs.leader, pickSteps: (state.pickSteps ?? 0) + 1, pickRevision: state.pickRevision ?? 0, phase: allReady ? 'play' : 'pick' };
   const statusChanged = before.players.some(p => pickStatus(before, p.id) !== pickStatus(next, p.id));
   const published = statusChanged || allReady ? { ...next, pickRevision: (state.pickRevision ?? 0) + 1 } : next;
-  return allReady && state.tutorial ? tutorialKitchen(published) : published;
+  return allReady && state.tutorial ? tutorialKitchen(published) : allReady && state.versus ? balanceVersus(published) : published;
 }
 /** Cardinal snapping on a 2 × 4 grid; only the co-op leader can reach row 8. */
 export function moveCursor(cursor: number, direction: number, leader = false): number {

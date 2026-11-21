@@ -1,0 +1,57 @@
+games/tabao-rush/src/rules/bots.ts(217,70): error TS2532: Object is possibly 'undefined'.
+games/tabao-rush/src/rules/bots.ts(729,31): error TS18048: 'pantry.tiles' is possibly 'undefined'.
+games/tabao-rush/src/rules/bots.ts(729,90): error TS18048: 'pantry.tiles' is possibly 'undefined'.
+games/tabao-rush/src/rules/bots.ts(733,37): error TS2379: Argument of type '{ players: { bot: boolean | undefined; team?: NonNullable<PlayerInfo["team"]>; id: string; seat: number; name: string; colour: ColourToken; joinedMidGame: boolean; spectating: boolean; }[]; ... 34 more ...; endTick: number; }' is not assignable to parameter of type 'TabaoState' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+  Types of property 'players' are incompatible.
+    Type '{ bot: boolean | undefined; team?: NonNullable<TeamId | undefined>; id: string; seat: number; name: string; colour: ColourToken; joinedMidGame: boolean; spectating: boolean; }[]' is not assignable to type 'readonly Participant[]'.
+      Type '{ bot: boolean | undefined; team?: NonNullable<PlayerInfo["team"]>; id: string; seat: number; name: string; colour: ColourToken; joinedMidGame: boolean; spectating: boolean; }' is not assignable to type 'Participant' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+        Types of property 'bot' are incompatible.
+          Type 'boolean | undefined' is not assignable to type 'boolean'.
+            Type 'undefined' is not assignable to type 'boolean'.
+games/tabao-rush/src/rules/bots.ts(734,5): error TS2375: Type '{ botPlans: Readonly<Record<string, BotPlan>> | undefined; botParking: readonly number[] | undefined; botBuilt: readonly number[] | undefined; botJobs: { [x: number]: { readonly order: number; readonly dish: string; readonly portion?: number; readonly auxiliary?: boolean; }; }; ... 31 more ...; endTick: number; }' is not assignable to type 'TabaoState' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+  Types of property 'botBuilt' are incompatible.
+    Type 'readonly number[] | undefined' is not assignable to type 'readonly number[]'.
+      Type 'undefined' is not assignable to type 'readonly number[]'.
+games/tabao-rush/src/rules/cook-picker.ts(36,25): error TS2322: Type '(Participant | { id: string; seat: number; name: string; colour: ColourToken; team: number; bot: boolean; joinedMidGame: boolean; spectating: boolean; })[]' is not assignable to type 'readonly Participant[]'.
+  Type 'Participant | { id: string; seat: number; name: string; colour: ColourToken; team: number; bot: boolean; joinedMidGame: boolean; spectating: boolean; }' is not assignable to type 'Participant' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+    Type '{ id: string; seat: number; name: string; colour: ColourToken; team: number; bot: boolean; joinedMidGame: boolean; spectating: boolean; }' is not assignable to type 'Participant'.
+      Types of property 'team' are incompatible.
+        Type 'number' is not assignable to type 'NonNullable<TeamId | undefined>'.
+games/tabao-rush/src/rules/bots.ts(217,70): error TS2532: Object is possibly 'undefined'.
+games/tabao-rush/src/rules/bots.ts(729,31): error TS18048: 'pantry.tiles' is possibly 'undefined'.
+games/tabao-rush/src/rules/bots.ts(729,90): error TS18048: 'pantry.tiles' is possibly 'undefined'.
+games/tabao-rush/src/rules/bots.ts(733,37): error TS2379: Argument of type '{ players: { bot: boolean | undefined; team?: NonNullable<PlayerInfo["team"]>; id: string; seat: number; name: string; colour: ColourToken; joinedMidGame: boolean; spectating: boolean; }[]; ... 34 more ...; endTick: number; }' is not assignable to parameter of type 'TabaoState' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+  Types of property 'players' are incompatible.
+    Type '{ bot: boolean | undefined; team?: NonNullable<TeamId | undefined>; id: string; seat: number; name: string; colour: ColourToken; joinedMidGame: boolean; spectating: boolean; }[]' is not assignable to type 'readonly Participant[]'.
+      Type '{ bot: boolean | undefined; team?: NonNullable<PlayerInfo["team"]>; id: string; seat: number; name: string; colour: ColourToken; joinedMidGame: boolean; spectating: boolean; }' is not assignable to type 'Participant' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+        Types of property 'bot' are incompatible.
+          Type 'boolean | undefined' is not assignable to type 'boolean'.
+            Type 'undefined' is not assignable to type 'boolean'.
+games/tabao-rush/src/rules/bots.ts(734,5): error TS2375: Type '{ botPlans: Readonly<Record<string, BotPlan>> | undefined; botParking: readonly number[] | undefined; botBuilt: readonly number[] | undefined; botJobs: { [x: number]: { readonly order: number; readonly dish: string; readonly portion?: number; readonly auxiliary?: boolean; }; }; ... 31 more ...; endTick: number; }' is not assignable to type 'TabaoState' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+  Types of property 'botBuilt' are incompatible.
+    Type 'readonly number[] | undefined' is not assignable to type 'readonly number[]'.
+      Type 'undefined' is not assignable to type 'readonly number[]'.
+games/tabao-rush/src/rules/cook-picker.ts(36,25): error TS2322: Type '(Participant | { id: string; seat: number; name: string; colour: ColourToken; team: number; bot: boolean; joinedMidGame: boolean; spectating: boolean; })[]' is not assignable to type 'readonly Participant[]'.
+  Type 'Participant | { id: string; seat: number; name: string; colour: ColourToken; team: number; bot: boolean; joinedMidGame: boolean; spectating: boolean; }' is not assignable to type 'Participant' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+    Type '{ id: string; seat: number; name: string; colour: ColourToken; team: number; bot: boolean; joinedMidGame: boolean; spectating: boolean; }' is not assignable to type 'Participant'.
+      Types of property 'team' are incompatible.
+        Type 'number' is not assignable to type 'NonNullable<TeamId | undefined>'.
+games/tabao-rush/src/rules/bots.ts(217,70): error TS2532: Object is possibly 'undefined'.
+games/tabao-rush/src/rules/bots.ts(729,31): error TS18048: 'pantry.tiles' is possibly 'undefined'.
+games/tabao-rush/src/rules/bots.ts(729,90): error TS18048: 'pantry.tiles' is possibly 'undefined'.
+games/tabao-rush/src/rules/bots.ts(733,37): error TS2379: Argument of type '{ players: { bot: boolean | undefined; team?: NonNullable<PlayerInfo["team"]>; id: string; seat: number; name: string; colour: ColourToken; joinedMidGame: boolean; spectating: boolean; }[]; ... 34 more ...; endTick: number; }' is not assignable to parameter of type 'TabaoState' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+  Types of property 'players' are incompatible.
+    Type '{ bot: boolean | undefined; team?: NonNullable<TeamId | undefined>; id: string; seat: number; name: string; colour: ColourToken; joinedMidGame: boolean; spectating: boolean; }[]' is not assignable to type 'readonly Participant[]'.
+      Type '{ bot: boolean | undefined; team?: NonNullable<PlayerInfo["team"]>; id: string; seat: number; name: string; colour: ColourToken; joinedMidGame: boolean; spectating: boolean; }' is not assignable to type 'Participant' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+        Types of property 'bot' are incompatible.
+          Type 'boolean | undefined' is not assignable to type 'boolean'.
+            Type 'undefined' is not assignable to type 'boolean'.
+games/tabao-rush/src/rules/bots.ts(734,5): error TS2375: Type '{ botPlans: Readonly<Record<string, BotPlan>> | undefined; botParking: readonly number[] | undefined; botBuilt: readonly number[] | undefined; botJobs: { [x: number]: { readonly order: number; readonly dish: string; readonly portion?: number; readonly auxiliary?: boolean; }; }; ... 31 more ...; endTick: number; }' is not assignable to type 'TabaoState' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+  Types of property 'botBuilt' are incompatible.
+    Type 'readonly number[] | undefined' is not assignable to type 'readonly number[]'.
+      Type 'undefined' is not assignable to type 'readonly number[]'.
+games/tabao-rush/src/rules/cook-picker.ts(36,25): error TS2322: Type '(Participant | { id: string; seat: number; name: string; colour: ColourToken; team: number; bot: boolean; joinedMidGame: boolean; spectating: boolean; })[]' is not assignable to type 'readonly Participant[]'.
+  Type 'Participant | { id: string; seat: number; name: string; colour: ColourToken; team: number; bot: boolean; joinedMidGame: boolean; spectating: boolean; }' is not assignable to type 'Participant' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+    Type '{ id: string; seat: number; name: string; colour: ColourToken; team: number; bot: boolean; joinedMidGame: boolean; spectating: boolean; }' is not assignable to type 'Participant'.
+      Types of property 'team' are incompatible.
+        Type 'number' is not assignable to type 'NonNullable<TeamId | undefined>'.

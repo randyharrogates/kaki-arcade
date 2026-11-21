@@ -38,6 +38,11 @@ export interface BotPlan {
   readonly y?: number;
   readonly stalled?: number;
 }
+function kitchenSide(s: TabaoState, kitchen: string | undefined, tile: number): boolean {
+  const x = tile % s.level.width, middle = Math.floor(s.level.width / 2);
+  return x !== middle && (x < middle) === (kitchen === s.level.kitchenIds?.[0]);
+}
+const inKitchen = (s: TabaoState, c: Cook, tile: number) => !s.versus || kitchenSide(s, c.kitchen, tile);
 const ownTile = (s: TabaoState, c: Cook) => Math.floor(c.y) * s.level.width + Math.floor(c.x);
 function neighbours(s: TabaoState, tile: number): number[] {
   return [-s.level.width, 1, s.level.width, -1].map(d => tile + d).filter(t =>
@@ -63,7 +68,7 @@ function parking(
   s: TabaoState, c: Cook, workingCook: Cook | undefined, tile: number,
   blocked: Set<number>, claimed: Set<number>, plans: Readonly<Record<string, BotPlan>>,
 ): boolean {
-  return !!s.botParking?.includes(tile) &&
+  return inKitchen(s,c,tile) && !!s.botParking?.includes(tile) &&
     !trolleyPath(s).some(t => Math.abs(t % s.level.width - tile % s.level.width) <= 1 && Math.abs(Math.floor(t / s.level.width) - Math.floor(tile / s.level.width)) <= 1) && !blocked.has(tile) && !claimed.has(tile) &&
     (!workingCook || workingCook.id === c.id || distance(s, workingCook, tile) > 1.5) &&
     !Object.entries(plans).some(([id, plan]) => id !== c.id && (plan.path.includes(tile) || plan.waitingFor === tile));
@@ -140,7 +145,11 @@ function transport(s: TabaoState, c: Cook, station: Station, goal: number, block
   }
   return result;
 }
-function humanAccess(s: TabaoState, tile: number): boolean {
+function humanAccess(s: TabaoState, kitchen: string | undefined, tile: number): boolean {
+  if (s.versus) {
+    if (s.level.twists?.some(t => t.tiles?.includes(tile))) return false;
+    if (!kitchenSide(s, kitchen, tile)) return false;
+  }
   return neighbours(s,tile).some(at => !s.cooks.some(h => !s.players.find(p => p.id === h.id)?.bot && ownTile(s,h) === at));
 }
 function recipeAvailable(s: TabaoState, recipe: typeof RECIPES[number]): boolean {
@@ -148,7 +157,7 @@ function recipeAvailable(s: TabaoState, recipe: typeof RECIPES[number]): boolean
   if (!containers.every(container=>Object.values(s.stations ?? {}).some(t=>t.type==='dish-rack' && t.container===container))) return false;
   return recipe.ingredients.every(p => {
     const crate = (p.ingredient === 'drink' ? s.botCrates?.kopi ?? s.botCrates?.teh : s.botCrates?.[p.ingredient]);
-    return crate !== undefined && p.steps.every(step => step === 'mix' || step === 'spread' || Object.values(s.stations ?? {}).some(t => t.type === step && !t.fire));
+    return (crate !== undefined || !!s.versus && !!s.level.twists?.some(t => t.kind === 'trade-across')) && p.steps.every(step => step === 'mix' || step === 'spread' || Object.values(s.stations ?? {}).some(t => t.type === step && !t.fire));
   });
 }
 function assignment(s: TabaoState, c: Cook, slot: number, available: ReadonlySet<string>) {
@@ -173,7 +182,7 @@ function fits(item: NonNullable<Station['content']>, dish: string): boolean {
   const recipe=RECIPES.find(r=>r.id===dish);
   return !!recipe && containerOf(item)===recipe.container && food(item).every(f=>recipe.ingredients.some(p=>p.ingredient===f.ingredient || p.ingredient==='drink' && (f.ingredient==='kopi' || f.ingredient==='teh')));
 }
-interface BotTask { tile: number; act?: boolean; floor?: boolean; queue?: boolean; order?: number }
+interface BotTask { throw?: boolean; tile: number; act?: boolean; floor?: boolean; queue?: boolean; order?: number }
 function task(s: TabaoState, c: Cook, reserved: Set<number>, orderIndex: number, available: ReadonlySet<string>): BotTask | undefined {
   const kitchenStations = Object.values(s.stations ?? {}).filter(t => (!t.kitchen || t.kitchen === c.kitchen));
   const stations = kitchenStations.filter(t => !reserved.has(t.tile));
@@ -182,6 +191,23 @@ function task(s: TabaoState, c: Cook, reserved: Set<number>, orderIndex: number,
   const held = s.inventory.held[c.id];
   const matches = (expected: string, actual: string | undefined) => expected === actual || expected === 'drink' && (actual === 'kopi' || actual === 'teh');
     const pending = s.kitchens?.find(k => k.id === (c.kitchen ?? 'coop'))?.orders ?? [];
+  if (s.versus && s.level.twists?.some(t => t.kind === 'trade-across')) {
+    const supply = s.botTrade?.[c.kitchen ?? ''];
+    const surplus = supply?.ingredient;
+    const opposite = (tile: number) => !kitchenSide(s,c.kitchen,tile) && tile % s.level.width !== Math.floor(s.level.width / 2);
+    const delivered = items(s).flatMap(i => {
+      const there = i.place.kind === 'floor' || i.place.kind === 'counter' ? opposite(i.place.tile)
+        : i.place.kind === 'held' ? s.cooks.some(other => other.id === (i.place.kind === 'held' ? i.place.cook : '') && other.kitchen !== c.kitchen)
+        : opposite(i.place.rest.tile);
+      return there ? food(i) : [];
+    }).filter(i => i.ingredient === surplus).length;
+    const sending = s.cooks.some(other => other.id !== c.id && other.kitchen === c.kitchen && s.inventory.held[other.id]?.ingredient === surplus && s.inventory.held[other.id]?.kind === 'raw');
+    if (surplus && held?.kind === 'raw' && held.ingredient === surplus && delivered < 2) return { tile: supply.tile, throw: true };
+    if (!held && surplus && delivered < 2 && !sending) {
+      const tile = s.botCrates?.[surplus];
+      if (tile !== undefined && !reserved.has(tile)) return { tile };
+    }
+  }
   const job = assignment(s,c,orderIndex,available);
   const assigned = job.station;
   const recipe = RECIPES.find(r=>r.id===job.dish);
@@ -197,8 +223,9 @@ function task(s: TabaoState, c: Cook, reserved: Set<number>, orderIndex: number,
     if (containerOf(held) === 'cup' && held.contents?.length && Object.values(s.botJobs ?? {}).some(j => j.dish === 'kaya-toast')) return result(toast);
     const completed=checkRecipe(held);
     if ('dish' in completed) {
+      if(s.versus && s.gold?.dish === completed.dish) return { tile: s.level.twists?.find(t => t.kind === 'gold-order')?.tiles?.[0] ?? -1 };
       if(pending.some(o=>o.dish===completed.dish)) return result(kitchenStations.find(t=>t.type==='serving'));
-      const shelf=s.level.tiles.flatMap((tile,at)=>tile.kind==='counter' && !s.inventory.counters[at] && !s.inventory.reserved[at] && !reserved.has(at) && humanAccess(s,at) ? [at] : []).sort((a,b)=>distance(s,c,a)-distance(s,c,b))[0];
+      const shelf=s.level.tiles.flatMap((tile,at)=>tile.kind==='counter' && !s.inventory.counters[at] && !s.inventory.reserved[at] && !reserved.has(at) && humanAccess(s,c.kitchen,at) ? [at] : []).sort((a,b)=>distance(s,c,a)-distance(s,c,b))[0];
       return shelf===undefined ? undefined : {tile:shelf};
     }
     if (containerOf(held)) {
@@ -209,7 +236,7 @@ function task(s: TabaoState, c: Cook, reserved: Set<number>, orderIndex: number,
         const counter=compatible ? find('plating',t=>!t.content) : undefined;
         if(counter) return result(counter);
         if(s.botBuilt?.includes(held.id) && !compatible) return result(find('bin'));
-        const shelf=s.level.tiles.findIndex((tile,at)=>tile.kind==='counter' && !s.inventory.counters[at] && !s.inventory.reserved[at] && humanAccess(s,at));
+        const shelf=s.level.tiles.findIndex((tile,at)=>tile.kind==='counter' && !s.inventory.counters[at] && !s.inventory.reserved[at] && humanAccess(s,c.kitchen,at));
         return shelf<0 ? undefined : {tile:shelf};
       }
       const empty = stations.find(t=>t.type==='plating' && !t.content && (s.level.allowedDishes?.length===1 ? recipe?.container : RECIPES.find(r=>r.id===s.botJobs?.[t.tile]?.dish)?.container)===containerOf(held));
@@ -227,7 +254,7 @@ function task(s: TabaoState, c: Cook, reserved: Set<number>, orderIndex: number,
       if(destination) return result(destination);
       const needed=!!recipe?.ingredients.some(p=>matches(p.ingredient,held.ingredient)) || Object.values(s.botJobs ?? {}).some(j=>RECIPES.find(r=>r.id===j.dish)?.ingredients.some(p=>matches(p.ingredient,held.ingredient)));
       if(!needed) {
-        const shelf=s.level.tiles.findIndex((tile,at)=>tile.kind==='counter' && !s.inventory.counters[at] && !s.inventory.reserved[at] && !reserved.has(at) && humanAccess(s,at));
+        const shelf=s.level.tiles.findIndex((tile,at)=>tile.kind==='counter' && !s.inventory.counters[at] && !s.inventory.reserved[at] && !reserved.has(at) && humanAccess(s,c.kitchen,at));
         if(shelf>=0) return {tile:shelf};
       }
       return undefined;
@@ -238,7 +265,7 @@ function task(s: TabaoState, c: Cook, reserved: Set<number>, orderIndex: number,
   if (stations.some(t => t.fire) && s.level.extinguisherTile !== undefined && s.inventory.counters[s.level.extinguisherTile]?.kind === 'extinguisher' && !reserved.has(s.level.extinguisherTile)) return { tile: s.level.extinguisherTile };
   const cupNeeded=kitchenStations.some(t=>t.type==='plating' && s.botJobs?.[t.tile]?.dish==='kaya-toast' && t.content && !t.content.cup);
   const stored=items(s).find(i=>!reserved.has(i.place.kind==='counter' || i.place.kind==='floor' ? i.place.tile : -1) &&
-    (i.place.kind==='floor' || i.place.kind==='counter' && s.level.tiles[i.place.tile]?.kind==='counter') &&
+    (i.place.kind==='floor' || i.place.kind==='counter' && s.level.tiles[i.place.tile]?.kind==='counter') && inKitchen(s,c,i.place.tile) &&
     ('dish' in checkRecipe(i,pending.map(o=>o.dish)) || !plate?.content && !!recipe && !!s.botBuilt?.includes(i.id) && !!containerOf(i) && fits(i,recipe.id) || cupNeeded && containerOf(i)==='cup' && !!i.contents?.length && 'dish' in checkRecipe(i)));
   if(stored && (stored.place.kind==='floor' || stored.place.kind==='counter')) return {tile:stored.place.tile,floor:stored.place.kind==='floor'};
   const obsolete = !job.preparing && plate?.content && s.botBuilt?.includes(plate.content.id) && (!recipe || containerOf(plate.content) !== recipe.container || !food(plate.content).every(f => recipe.ingredients.some(p => matches(p.ingredient,f.ingredient)))) ? plate : undefined;
@@ -258,7 +285,7 @@ function task(s: TabaoState, c: Cook, reserved: Set<number>, orderIndex: number,
   // A sole worker uses existing stock and finishes its plate before washing.
   const sharedWorkspaces=kitchenStations.filter(t => t.type === 'plating').length > 1;
   const replenish=parallelCrew || sharedWorkspaces ? cleanStock <= 1 && (!plate?.content || cleaner) : cleanStock === 0 && !plate?.content;
-  if (s.level.allowedDishes?.length !== 1 && cleaning && (replenish || stations.some(t=>t.type==='sink' && t.content))) return cleaning;
+  if ((s.versus || s.level.allowedDishes?.length !== 1) && cleaning && (replenish || stations.some(t=>t.type==='sink' && t.content))) return cleaning;
   if (!job.preparing && recipe && plate) {
     if (plate.content) {
       if ('dish' in checkRecipe(plate.content)) return result(plate);
@@ -287,7 +314,7 @@ function task(s: TabaoState, c: Cook, reserved: Set<number>, orderIndex: number,
   const demand=available.size===1 ? Math.max(1,Math.min(pending.filter(o=>o.dish===recipe.id).length,Math.max(1,Math.min(2,Math.floor(bots/3))))) : 1;
   const loose = items(s).find(i => !containerOf(i) && i.kind !== 'burnt' && recipe.ingredients.some(p => matches(p.ingredient,i.ingredient) && all.flatMap(food).filter(f=>f.kind!=='burnt' && matches(p.ingredient,f.ingredient)).length<demand) &&
     (i.place.kind === 'floor' || (i.place.kind === 'counter' && s.level.tiles[i.place.tile]?.kind === 'counter')) &&
-    !reserved.has(i.place.tile) && (i.place.kind === 'floor' ? [i.place.tile] : neighbours(s, i.place.tile)).some(tile => tile === ownTile(s,c) || path(s,c,tile,new Set()).length > 0));
+    inKitchen(s,c,i.place.tile) && !reserved.has(i.place.tile) && (i.place.kind === 'floor' ? [i.place.tile] : neighbours(s, i.place.tile)).some(tile => tile === ownTile(s,c) || path(s,c,tile,new Set()).length > 0));
   if (loose && (loose.place.kind === 'floor' || loose.place.kind === 'counter')) return { tile: loose.place.tile, floor: loose.place.kind === 'floor' };
   const toast=Object.values(s.botJobs ?? {}).some(j=>j.dish==='kaya-toast');
   const supplied=all.flatMap(i=>i.place.kind==='held' && 'dish' in checkRecipe(i) && !(toast && containerOf(i)==='cup') ? [] : food(i));
@@ -319,7 +346,7 @@ function support(s: TabaoState, c: Cook, reserved: Set<number>): BotTask | undef
   return target ? { tile: target.tile, act: target.type === 'sink' && Boolean(target.content) && target.progress < target.total } : undefined;
 }
 /** Bots issue ordinary sampled controls; all food and scoring transitions remain shared. */
-export function botInputs(state: TabaoState, inputs: StepInputs): { state: TabaoState; inputs: StepInputs } {
+function kitchenBotInputs(state: TabaoState, inputs: StepInputs): { state: TabaoState; inputs: StepInputs } {
   if (!state.players.some(p => p.bot)) return { state, inputs };
   const built = new Set(state.botBuilt ?? []);
   for (const c of state.cooks) if (state.players.some(p=>p.id===c.id && p.bot)) {
@@ -467,7 +494,7 @@ export function botInputs(state: TabaoState, inputs: StepInputs): { state: Tabao
     for (const other of state.cooks) if (other.id !== cook.id && state.players.find(p=>p.id===other.id)?.bot && !plans[other.id]?.path.length && plans[other.id]?.work !== undefined) blocked.add(ownTile(state,other));
     // Reserve work positions, and park idle cooks in open floor rather than passages.
     if (blocked.has(ownTile(state, cook))) target = -1;
-    const approaches = target < 0 ? [] : (choice?.floor ? [target] : neighbours(state, target)).filter(t => !trolleyPath(state).includes(t) && !humanBlocked.has(t) && (!!choice?.queue || !claimed.has(t)));
+    const approaches = target < 0 ? [] : (choice?.floor ? [target] : neighbours(state, target)).filter(t => inKitchen(state,cook,t) && !trolleyPath(state).includes(t) && !humanBlocked.has(t) && (!!choice?.queue || !claimed.has(t)));
     // Walk to a normal neighbouring tile before the fine station approach.
     // This keeps its cached search local instead of searching from across the map.
     if(!approaches.length && choice && !choice.floor && neighbours(state,choice.tile).every(t=>humanBlocked.has(t))) {
@@ -611,7 +638,7 @@ export function botInputs(state: TabaoState, inputs: StepInputs): { state: Tabao
           const face = neighbours(state,target)[0];
           if (face !== undefined) { x = (face % state.level.width + 0.5 - cook.x)*0.2; y = (Math.floor(face/state.level.width)+0.5-cook.y)*0.2; }
         }
-        else if (cook.targetTile === target) mask = 1 << (choice?.act ? BUTTON.FACE_RIGHT : BUTTON.FACE_BOTTOM);
+        else if (cook.targetTile === target) mask = 1 << (choice?.throw ? BUTTON.FACE_TOP : choice?.act ? BUTTON.FACE_RIGHT : BUTTON.FACE_BOTTOM);
         else { x = (target % state.level.width + 0.5 - cook.x) * 0.2; y = (Math.floor(target / state.level.width) + 0.5 - cook.y) * 0.2; }
       }
     } else if (state.trolley) {
@@ -698,4 +725,39 @@ export function botInputs(state: TabaoState, inputs: StepInputs): { state: Tabao
   }
   const sharedPlans=state.botPlans && Object.keys(plans).length === Object.keys(state.botPlans).length && Object.entries(plans).every(([id,plan])=>plan===state.botPlans?.[id]) ? state.botPlans : plans;
   return { state: { ...state, botPlans: sharedPlans, botBridge:bridge, botParking: parkingTiles }, inputs: { ...inputs, frames } };
+}
+
+/** Keep crate lookup, committed supply and recipe ownership inside each kitchen. */
+export function botInputs(state: TabaoState, inputs: StepInputs): { state: TabaoState; inputs: StepInputs } {
+  if (!state.players.some(p => p.bot)) return { state, inputs };
+  if (!state.versus) return kitchenBotInputs(state, inputs);
+  let next = state, driven = inputs;
+  for (const kitchen of state.level.kitchenIds ?? []) {
+    if (!state.cooks.some(c => c.kitchen === kitchen && state.players.some(p => p.id === c.id && p.bot))) continue;
+    const local = (tile: number) => kitchenSide(state,kitchen,tile);
+    let crates = next.botKitchenCrates?.[kitchen];
+    if (!crates) {
+      const pantry = state.level.twists?.find(t => t.kind === 'shared-pantry');
+      const lookup: Record<string,number> = Object.fromEntries(state.level.tiles.flatMap((tile, index) => local(index) && tile.kind === 'station' && tile.ingredient ? [[tile.ingredient, index]] : []));
+      if (pantry?.ingredient && pantry.tiles?.[0] !== undefined) lookup[pantry.ingredient] = pantry.tiles[0];
+      crates = lookup;
+      const trade = state.level.twists?.find(t => t.kind === 'trade-across');
+      const ingredient = trade && Object.keys(lookup).find(ingredient =>
+        state.level.tiles.some((tile, at) => tile.kind === 'station' && tile.ingredient === ingredient && local(at)) &&
+        !state.level.tiles.some((tile, at) => tile.kind === 'station' && tile.ingredient === ingredient && !local(at)));
+      const tile = trade?.tiles?.filter(tile => neighbours(state,tile).some(local)).sort((a,b) =>
+        Math.abs(Math.floor(a/state.level.width)+0.5-state.level.height/2)-Math.abs(Math.floor(b/state.level.width)+0.5-state.level.height/2))[0];
+      next = { ...next, botKitchenCrates: { ...next.botKitchenCrates, [kitchen]: crates },
+        ...(ingredient && tile !== undefined ? { botTrade: { ...next.botTrade, [kitchen]: { ingredient, tile } } } : {}) };
+    }
+    const otherBots = next.cooks.some(c => c.kitchen !== kitchen && next.players.some(p => p.id === c.id && p.bot));
+    const scoped = { ...next, players: otherBots ? next.players.map(p => ({ ...p, bot: !!p.bot && next.cooks.some(c => c.id === p.id && c.kitchen === kitchen) })) : next.players,
+      stations: Object.fromEntries(Object.entries(next.stations ?? {}).filter(([,t]) => t.kitchen === kitchen)), botCrates: crates,
+      botJobs: Object.fromEntries(Object.entries(next.botJobs ?? {}).filter(([tile]) => local(Number(tile)))) };
+    const result = kitchenBotInputs(scoped, driven);
+    next = { ...next, botPlans: result.state.botPlans ?? {}, botParking: result.state.botParking ?? [], botBuilt: result.state.botBuilt ?? [], botServed: result.state.botServed ?? {}, botBridge: result.state.botBridge,
+      botJobs: { ...Object.fromEntries(Object.entries(next.botJobs ?? {}).filter(([tile]) => !local(Number(tile)))), ...result.state.botJobs } };
+    driven = result.inputs;
+  }
+  return { state: next, inputs: driven };
 }

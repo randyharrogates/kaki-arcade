@@ -102,6 +102,7 @@ bullet per feature; the detail is in `docs/slices/`, `CHANGELOG.md` and `DECISIO
   questions, 2,660 in all, in a validating, seeded bank (R-10, R-11, R-12).
 - Rules: buzzer race with tie window, lock-out, leader skip, a timed question (20 s by default; 15, 20 or 30 s; R-22, D-351) with TV and phone clocks, a 50-point team cost for a wrong answer, streaks and a
   doubled final round, teams, a scoreboard every five questions (R-01).
+- Teams from two to four (R-23, D-371, D-373). With 5 to 8 players the game is always in teams. The TV footer keeps each team in its own corner. With three or four teams, each row reads "⊘ 1500" / "✓ 1500". The scoreboard and podium show "=N" places. Batch UAT is pending.
 - Full match in the console with 1 phone, 8 phones and 8 in teams; a reloaded phone keeps its seat
   and score; no other nickname reaches a phone (R-08).
 - TV: question with four lettered, shaped options, who has answered, lock-outs and the reveal;
@@ -181,10 +182,10 @@ bullet per feature; the detail is in `docs/slices/`, `CHANGELOG.md` and `DECISIO
   A-05 sprite and step words instead of the A-11 icons; the eight co-op levels with twists, a moving trolley and fires from level 5 (T-11) and a
   trimmed Blender bake for every level (A-06b) are merged, UAT pending (2026-11-21); level select (T-13)
   and sound (T-15) are merged; the versus rules (T-14a) are merged (2026-11-21), the versus screen
-  (T-14b) is merged (2026-11-21); the arena bakes (A-15) are merged (2026-11-21), drawn in Blender with team trim and each arena's twist prop; bots in versus (T-14c) are not merged yet.
+  (T-14b) is merged (2026-11-21); the arena bakes (A-15) are merged (2026-11-21), drawn in Blender with team trim and each arena's twist prop; bots in versus (T-14c) are merged (2026-11-21), so every versus slice is in; it waits for the batch UAT.
 - No real game has a benchmark scene, so Auto means Full (until T-17); no settings screen for Full
   or Lower (C-13 part 2).
-- No save when the page closes mid-match (Rabakz solo, R-06); relay credentials (C-02).
+- No save when the page closes mid-match (Rabakz solo, R-06). Relay credentials (C-02) are merged; they are not yet tried against a real Cloudflare TURN account.
 
 ## Design gate
 

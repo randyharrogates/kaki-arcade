@@ -29,7 +29,7 @@ Rules for working an issue are in `../PLAN.md` §5 and §6. Status: `todo` · `d
   locked landing board has one action), rename the action "Host a game" (REL-002), and let arrow keys
   and a TV remote reach both links (today any arrow returns focus to the host link); test the Space and
   arrow handling there — done (X-01, D-255).
-- When C-02 (relay) resumes, re-check the help page's phone Wi-Fi line against the NET-004 message.
+- When C-02 (relay) resumes, re-check the help page's phone Wi-Fi line against the NET-004 message — done 2026-11-21: both say "connect it to the same Wi-Fi as the big screen and scan again" (C-02 merge).
 - X-09 on the TCL Q65: the help page's viewport, readability from 3 m and the TV-browser advice; the landing focus ring crosses the Privacy/Credits footer pill's edge (X-01 review, deferred).
 
 ### X-04 review follow-ups (2026-11-18)

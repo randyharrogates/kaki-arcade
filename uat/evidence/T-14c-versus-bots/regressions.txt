@@ -1,0 +1,177 @@
+
+ RUN  v4.1.12 /Users/randy/projects/personal/web-apps/kaki-arcade-wt/T-14c
+
+{"level":1,"seed":808,"dishes":17,"score":1705,"expired":3,"stars":1,"longest":3.566666666666667,"p95":0.2157500000000141,"served":["chicken-rice"]}
+{"level":1,"seed":809,"dishes":17,"score":1699,"expired":3,"stars":1,"longest":2.216666666666667,"p95":0.17179200000009587,"served":["chicken-rice"]}
+{"level":1,"seed":810,"dishes":17,"score":1688,"expired":3,"stars":1,"longest":2.533333333333333,"p95":0.1669170000000122,"served":["chicken-rice"]}
+{"level":1,"seed":811,"dishes":16,"score":1585,"expired":3,"stars":1,"longest":1.9833333333333334,"p95":0.15174999999999272,"served":["chicken-rice"]}
+{"perf":true,"level":1,"samples":37800,"p95":0.16458300000022064,"p99":0.20545899999979156}
+{"level":2,"seed":808,"dishes":18,"score":773,"expired":8,"stars":0,"longest":4.1,"p95":0.46066700000119454,"served":["chicken-rice","kopi-teh"]}
+{"level":2,"seed":809,"dishes":16,"score":660,"expired":10,"stars":0,"longest":2.7333333333333334,"p95":0.3993750000008731,"served":["chicken-rice","kopi-teh"]}
+{"level":2,"seed":810,"dishes":13,"score":526,"expired":11,"stars":0,"longest":4.3,"p95":0.2866250000006403,"served":["chicken-rice","kopi-teh"]}
+{"level":2,"seed":811,"dishes":16,"score":781,"expired":8,"stars":0,"longest":3.05,"p95":0.26858400000128313,"served":["chicken-rice","kopi-teh"]}
+{"perf":true,"level":2,"samples":37800,"p95":0.3309579999986454,"p99":0.4699170000003505}
+{"level":3,"seed":808,"dishes":14,"score":883,"expired":7,"stars":0,"longest":1.9333333333333333,"p95":0.29883300000074087,"served":["kopi-teh","char-kway-teow","chicken-rice"]}
+{"level":3,"seed":809,"dishes":16,"score":1054,"expired":8,"stars":0,"longest":3.066666666666667,"p95":0.3770410000033735,"served":["chicken-rice","kopi-teh","char-kway-teow"]}
+{"level":3,"seed":810,"dishes":13,"score":862,"expired":8,"stars":0,"longest":4.083333333333333,"p95":0.5087500000008731,"served":["char-kway-teow","chicken-rice","kopi-teh"]}
+{"level":3,"seed":811,"dishes":14,"score":784,"expired":9,"stars":0,"longest":2.716666666666667,"p95":0.4344999999993888,"served":["kopi-teh","char-kway-teow","chicken-rice"]}
+{"perf":true,"level":3,"samples":37800,"p95":0.4451249999983702,"p99":0.640665999999328}
+{"level":4,"seed":808,"dishes":12,"score":613,"expired":11,"stars":0,"longest":2.8333333333333335,"p95":0.4434170000022277,"served":["char-kway-teow","kopi-teh","satay"]}
+{"level":4,"seed":809,"dishes":12,"score":691,"expired":10,"stars":0,"longest":4.133333333333334,"p95":0.6306250000052387,"served":["chicken-rice","char-kway-teow","satay","kopi-teh"]}
+{"level":4,"seed":810,"dishes":12,"score":524,"expired":10,"stars":0,"longest":4.1,"p95":0.39183300000149757,"served":["kopi-teh","char-kway-teow"]}
+{"level":4,"seed":811,"dishes":11,"score":635,"expired":10,"stars":0,"longest":4.133333333333334,"p95":0.48262500000419095,"served":["chicken-rice","kopi-teh","char-kway-teow","satay"]}
+{"perf":true,"level":4,"samples":37800,"p95":0.5172499999971478,"p99":0.7428329999966081}
+{"level":5,"seed":808,"dishes":20,"score":1552,"expired":5,"stars":1,"longest":2.75,"p95":0.5981249999967986,"served":["kopi-teh","satay","laksa","chicken-rice","char-kway-teow"]}
+{"level":5,"seed":809,"dishes":21,"score":1409,"expired":5,"stars":1,"longest":2.7333333333333334,"p95":0.3826249999983702,"served":["char-kway-teow","laksa","kopi-teh","satay","chicken-rice"]}
+{"level":5,"seed":810,"dishes":17,"score":1380,"expired":6,"stars":1,"longest":4.416666666666667,"p95":0.4982079999972484,"served":["chicken-rice","char-kway-teow","kopi-teh","satay","laksa"]}
+{"level":5,"seed":811,"dishes":17,"score":1337,"expired":7,"stars":1,"longest":3.35,"p95":0.4256249999962165,"served":["char-kway-teow","laksa","kopi-teh","satay","chicken-rice"]}
+{"perf":true,"level":5,"samples":37800,"p95":0.4570419999945443,"p99":0.6160830000007991}
+{"level":6,"seed":808,"dishes":13,"score":1085,"expired":8,"stars":1,"longest":3.2333333333333334,"p95":0.9671249999955762,"served":["laksa","satay","char-kway-teow","chicken-rice","rojak","kopi-teh"]}
+{"level":6,"seed":809,"dishes":14,"score":1037,"expired":6,"stars":0,"longest":4.016666666666667,"p95":0.5706249999930151,"served":["kopi-teh","chicken-rice","char-kway-teow","rojak","laksa","satay"]}
+{"level":6,"seed":810,"dishes":10,"score":834,"expired":9,"stars":0,"longest":4.1,"p95":0.6124589999963064,"served":["char-kway-teow","rojak","laksa","satay","chicken-rice"]}
+{"level":6,"seed":811,"dishes":14,"score":1184,"expired":6,"stars":1,"longest":4.083333333333333,"p95":0.42158399999607354,"served":["laksa","kopi-teh","char-kway-teow","chicken-rice","rojak","satay"]}
+{"perf":true,"level":6,"samples":37800,"p95":0.5539999999891734,"p99":0.7568750000064028}
+{"level":7,"seed":808,"dishes":13,"score":1031,"expired":7,"stars":0,"longest":3.933333333333333,"p95":0.530166000011377,"served":["rojak","char-kway-teow","laksa","kopi-teh","satay","kaya-toast"]}
+{"level":7,"seed":809,"dishes":15,"score":1265,"expired":7,"stars":1,"longest":6.483333333333333,"p95":0.8717920000053709,"served":["char-kway-teow","satay","laksa","rojak","chicken-rice"]}
+{"level":7,"seed":810,"dishes":15,"score":1086,"expired":7,"stars":1,"longest":4.1,"p95":0.6082920000044396,"served":["char-kway-teow","laksa","rojak","chicken-rice","kopi-teh"]}
+{"level":7,"seed":811,"dishes":11,"score":984,"expired":8,"stars":0,"longest":6.466666666666667,"p95":0.6754169999912847,"served":["kaya-toast","satay","rojak","chicken-rice","kopi-teh"]}
+{"perf":true,"level":7,"samples":37800,"p95":0.7243330000055721,"p99":1.0510419999918668}
+{"level":8,"seed":808,"dishes":13,"score":1001,"expired":8,"stars":0,"longest":2.4833333333333334,"p95":0.4091670000052545,"served":["rojak","char-kway-teow","kopi-teh","satay","kaya-toast","chicken-rice","laksa"]}
+{"level":8,"seed":809,"dishes":12,"score":960,"expired":7,"stars":0,"longest":2.5833333333333335,"p95":0.5142500000074506,"served":["char-kway-teow","satay","laksa","kaya-toast","chicken-rice"]}
+{"level":8,"seed":810,"dishes":13,"score":917,"expired":7,"stars":0,"longest":4.233333333333333,"p95":0.39412500000617,"served":["char-kway-teow","laksa","kaya-toast","satay","kopi-teh","chicken-rice"]}
+{"level":8,"seed":811,"dishes":12,"score":1023,"expired":7,"stars":0,"longest":5.183333333333334,"p95":0.4451249999983702,"served":["kaya-toast","satay","rojak","kopi-teh","char-kway-teow"]}
+{"perf":true,"level":8,"samples":37800,"p95":0.47762499999953434,"p99":0.6675839999952586}
+{"scaling":true,"level":1,"seed":808,"size":2,"dishes":8}
+{"scaling":true,"level":1,"seed":808,"size":4,"dishes":15}
+{"scaling":true,"level":1,"seed":808,"size":8,"dishes":17}
+{"scaling":true,"level":1,"seed":809,"size":2,"dishes":8}
+{"scaling":true,"level":1,"seed":809,"size":4,"dishes":15}
+{"scaling":true,"level":1,"seed":809,"size":8,"dishes":17}
+{"scaling":true,"level":4,"seed":808,"size":2,"dishes":6}
+{"scaling":true,"level":4,"seed":808,"size":4,"dishes":12}
+{"scaling":true,"level":4,"seed":808,"size":8,"dishes":12}
+{"scaling":true,"level":4,"seed":809,"size":2,"dishes":5}
+{"scaling":true,"level":4,"seed":809,"size":4,"dishes":10}
+{"scaling":true,"level":4,"seed":809,"size":8,"dishes":12}
+{"scaling":true,"level":8,"seed":808,"size":2,"dishes":3}
+{"scaling":true,"level":8,"seed":808,"size":4,"dishes":6}
+{"scaling":true,"level":8,"seed":808,"size":8,"dishes":13}
+{"scaling":true,"level":8,"seed":809,"size":2,"dishes":4}
+{"scaling":true,"level":8,"seed":809,"size":4,"dishes":10}
+{"scaling":true,"level":8,"seed":809,"size":8,"dishes":12}
+{"humanPlate":true,"seed":808,"firstLift":527,"wrongJob":false,"binned":false,"delivered":true,"served":3}
+{"humanPlate":true,"seed":809,"firstLift":501,"wrongJob":false,"binned":false,"delivered":true,"served":3}
+{"humanPlate":true,"seed":810,"firstLift":821,"wrongJob":false,"binned":false,"delivered":true,"served":2}
+{"toastCompletion":true,"served":true,"tick":2244}
+T-06 kopitiam-first-shift 1 cooks 3000 steps/reload: 25.0ms
+T-06 kopitiam-first-shift 8 cooks 3000 steps/reload: 45.9ms
+T-06 kopitiam-coffee-break 1 cooks 3000 steps/reload: 17.6ms
+T-06 kopitiam-coffee-break 8 cooks 3000 steps/reload: 45.6ms
+T-06 hawker-wok-line 1 cooks 3000 steps/reload: 15.0ms
+T-06 hawker-wok-line 8 cooks 3000 steps/reload: 39.3ms
+T-06 hawker-satay-supper 1 cooks 3000 steps/reload: 27.4ms
+T-06 hawker-satay-supper 8 cooks 3000 steps/reload: 49.0ms
+T-06 pasar-laksa-lane 1 cooks 3000 steps/reload: 20.9ms
+T-06 pasar-laksa-lane 8 cooks 3000 steps/reload: 44.1ms
+T-06 pasar-rojak-night 1 cooks 3000 steps/reload: 24.3ms
+T-06 pasar-rojak-night 8 cooks 3000 steps/reload: 48.3ms
+T-06 zi-char-toast-shift 1 cooks 3000 steps/reload: 18.6ms
+T-06 zi-char-toast-shift 8 cooks 3000 steps/reload: 43.0ms
+T-06 zi-char-full-house 1 cooks 3000 steps/reload: 21.6ms
+T-06 zi-char-full-house 8 cooks 3000 steps/reload: 47.1ms
+{"level":4,"seed":808,"idleHuman":false,"served":11,"expired":12,"moves":68,"reversals":0,"longestStillTicks":360,"stillAt":1921,"cookBlockTicks":53,"cookBlockedShare":0.42063492063492064,"onPathIdle":0,"longestPath":39,"maxStuck":177,"stuckBots":0,"causes":[]}
+{"level":4,"seed":808,"idleHuman":true,"served":12,"expired":11,"moves":69,"reversals":0,"longestStillTicks":301,"stillAt":301,"cookBlockTicks":1,"cookBlockedShare":0.007936507936507936,"onPathIdle":0,"longestPath":39,"maxStuck":170,"stuckBots":0,"causes":[]}
+{"level":4,"seed":809,"idleHuman":false,"served":10,"expired":9,"moves":69,"reversals":0,"longestStillTicks":301,"stillAt":301,"cookBlockTicks":79,"cookBlockedShare":0.626984126984127,"onPathIdle":0,"longestPath":40,"maxStuck":197,"stuckBots":0,"causes":[]}
+{"level":4,"seed":809,"idleHuman":true,"served":12,"expired":10,"moves":69,"reversals":0,"longestStillTicks":301,"stillAt":301,"cookBlockTicks":23,"cookBlockedShare":0.18253968253968253,"onPathIdle":0,"longestPath":39,"maxStuck":248,"stuckBots":0,"causes":[]}
+{"level":4,"seed":810,"idleHuman":false,"served":13,"expired":11,"moves":67,"reversals":0,"longestStillTicks":540,"stillAt":5701,"cookBlockTicks":107,"cookBlockedShare":0.8492063492063492,"onPathIdle":0,"longestPath":39,"maxStuck":126,"stuckBots":0,"causes":[]}
+{"level":4,"seed":810,"idleHuman":true,"served":12,"expired":10,"moves":69,"reversals":0,"longestStillTicks":301,"stillAt":301,"cookBlockTicks":95,"cookBlockedShare":0.753968253968254,"onPathIdle":0,"longestPath":39,"maxStuck":246,"stuckBots":0,"causes":[]}
+{"level":4,"seed":811,"idleHuman":false,"served":10,"expired":11,"moves":69,"reversals":0,"longestStillTicks":301,"stillAt":301,"cookBlockTicks":49,"cookBlockedShare":0.3888888888888889,"onPathIdle":0,"longestPath":39,"maxStuck":167,"stuckBots":0,"causes":[]}
+{"level":4,"seed":811,"idleHuman":true,"served":11,"expired":10,"moves":69,"reversals":0,"longestStillTicks":301,"stillAt":301,"cookBlockTicks":107,"cookBlockedShare":0.8492063492063492,"onPathIdle":0,"longestPath":40,"maxStuck":250,"stuckBots":0,"causes":[]}
+{"level":6,"seed":808,"idleHuman":false,"served":13,"expired":10,"moves":69,"reversals":0,"longestStillTicks":301,"stillAt":301,"cookBlockTicks":1,"cookBlockedShare":0.007936507936507936,"onPathIdle":0,"longestPath":39,"maxStuck":170,"stuckBots":0,"causes":[]}
+{"level":6,"seed":808,"idleHuman":true,"served":13,"expired":8,"moves":69,"reversals":0,"longestStillTicks":301,"stillAt":301,"cookBlockTicks":17,"cookBlockedShare":0.1349206349206349,"onPathIdle":0,"longestPath":39,"maxStuck":194,"stuckBots":0,"causes":[]}
+{"level":6,"seed":809,"idleHuman":false,"served":14,"expired":5,"moves":69,"reversals":0,"longestStillTicks":301,"stillAt":301,"cookBlockTicks":8,"cookBlockedShare":0.06349206349206349,"onPathIdle":0,"longestPath":39,"maxStuck":183,"stuckBots":0,"causes":[]}
+{"level":6,"seed":809,"idleHuman":true,"served":14,"expired":6,"moves":69,"reversals":0,"longestStillTicks":301,"stillAt":301,"cookBlockTicks":9,"cookBlockedShare":0.07142857142857142,"onPathIdle":0,"longestPath":39,"maxStuck":241,"stuckBots":0,"causes":[]}
+{"level":6,"seed":810,"idleHuman":false,"served":10,"expired":8,"moves":69,"reversals":0,"longestStillTicks":301,"stillAt":301,"cookBlockTicks":1,"cookBlockedShare":0.007936507936507936,"onPathIdle":0,"longestPath":39,"maxStuck":181,"stuckBots":0,"causes":[]}
+{"level":6,"seed":810,"idleHuman":true,"served":10,"expired":9,"moves":69,"reversals":0,"longestStillTicks":301,"stillAt":301,"cookBlockTicks":0,"cookBlockedShare":0,"onPathIdle":0,"longestPath":39,"maxStuck":246,"stuckBots":0,"causes":[]}
+{"level":6,"seed":811,"idleHuman":false,"served":13,"expired":7,"moves":68,"reversals":0,"longestStillTicks":360,"stillAt":5341,"cookBlockTicks":31,"cookBlockedShare":0.24603174603174602,"onPathIdle":0,"longestPath":39,"maxStuck":191,"stuckBots":0,"causes":[]}
+{"level":6,"seed":811,"idleHuman":true,"served":14,"expired":6,"moves":69,"reversals":0,"longestStillTicks":301,"stillAt":301,"cookBlockTicks":0,"cookBlockedShare":0,"onPathIdle":0,"longestPath":39,"maxStuck":245,"stuckBots":0,"causes":[]}
+{"level":8,"seed":808,"idleHuman":false,"served":12,"expired":10,"moves":69,"reversals":0,"longestStillTicks":301,"stillAt":301,"cookBlockTicks":26,"cookBlockedShare":0.20634920634920634,"onPathIdle":0,"longestPath":39,"maxStuck":199,"stuckBots":0,"causes":[]}
+{"level":8,"seed":808,"idleHuman":true,"served":13,"expired":8,"moves":68,"reversals":0,"longestStillTicks":360,"stillAt":9661,"cookBlockTicks":9,"cookBlockedShare":0.07142857142857142,"onPathIdle":0,"longestPath":54,"maxStuck":153,"stuckBots":0,"causes":[]}
+{"level":8,"seed":809,"idleHuman":false,"served":12,"expired":8,"moves":69,"reversals":0,"longestStillTicks":301,"stillAt":301,"cookBlockTicks":51,"cookBlockedShare":0.40476190476190477,"onPathIdle":0,"longestPath":39,"maxStuck":193,"stuckBots":0,"causes":[]}
+{"level":8,"seed":809,"idleHuman":true,"served":12,"expired":7,"moves":67,"reversals":0,"longestStillTicks":360,"stillAt":3721,"cookBlockTicks":61,"cookBlockedShare":0.48412698412698413,"onPathIdle":0,"longestPath":39,"maxStuck":183,"stuckBots":0,"causes":[]}
+{"level":8,"seed":810,"idleHuman":false,"served":12,"expired":8,"moves":69,"reversals":0,"longestStillTicks":301,"stillAt":301,"cookBlockTicks":67,"cookBlockedShare":0.5317460317460317,"onPathIdle":0,"longestPath":42,"maxStuck":131,"stuckBots":0,"causes":[]}
+{"level":8,"seed":810,"idleHuman":true,"served":13,"expired":7,"moves":69,"reversals":0,"longestStillTicks":301,"stillAt":301,"cookBlockTicks":30,"cookBlockedShare":0.23809523809523808,"onPathIdle":0,"longestPath":39,"maxStuck":254,"stuckBots":0,"causes":[]}
+{"level":8,"seed":811,"idleHuman":false,"served":12,"expired":8,"moves":69,"reversals":0,"longestStillTicks":301,"stillAt":301,"cookBlockTicks":79,"cookBlockedShare":0.626984126984127,"onPathIdle":0,"longestPath":39,"maxStuck":159,"stuckBots":0,"causes":[]}
+{"level":8,"seed":811,"idleHuman":true,"served":12,"expired":7,"moves":67,"reversals":0,"longestStillTicks":360,"stillAt":11641,"cookBlockTicks":644,"cookBlockedShare":5.111111111111111,"onPathIdle":0,"longestPath":39,"maxStuck":311,"stuckBots":0,"causes":[]}
+{"matrix":true,"level":1,"seed":808,"size":2,"dishes":8,"score":819,"stars":2,"expired":1,"served":{"chicken-rice":8}}
+{"matrix":true,"level":1,"seed":808,"size":4,"dishes":15,"score":1558,"stars":2,"expired":1,"served":{"chicken-rice":15}}
+{"matrix":true,"level":1,"seed":808,"size":8,"dishes":17,"score":1705,"stars":1,"expired":3,"served":{"chicken-rice":17}}
+{"matrix":true,"level":1,"seed":809,"size":2,"dishes":8,"score":793,"stars":2,"expired":2,"served":{"chicken-rice":8}}
+{"matrix":true,"level":1,"seed":809,"size":4,"dishes":15,"score":1536,"stars":2,"expired":2,"served":{"chicken-rice":15}}
+{"matrix":true,"level":1,"seed":809,"size":8,"dishes":17,"score":1699,"stars":1,"expired":3,"served":{"chicken-rice":17}}
+{"matrix":true,"level":1,"seed":810,"size":2,"dishes":8,"score":788,"stars":2,"expired":2,"served":{"chicken-rice":8}}
+{"matrix":true,"level":1,"seed":810,"size":4,"dishes":14,"score":1421,"stars":2,"expired":2,"served":{"chicken-rice":14}}
+{"matrix":true,"level":1,"seed":810,"size":8,"dishes":17,"score":1688,"stars":1,"expired":3,"served":{"chicken-rice":17}}
+{"matrix":true,"level":1,"seed":811,"size":8,"dishes":16,"score":1585,"stars":1,"expired":3,"served":{"chicken-rice":16}}
+{"matrix":true,"level":2,"seed":808,"size":2,"dishes":10,"score":584,"stars":1,"expired":3,"served":{"chicken-rice":3,"kopi-teh":7}}
+{"matrix":true,"level":2,"seed":808,"size":4,"dishes":19,"score":945,"stars":1,"expired":3,"served":{"chicken-rice":3,"kopi-teh":16}}
+{"matrix":true,"level":2,"seed":808,"size":8,"dishes":18,"score":773,"stars":0,"expired":8,"served":{"chicken-rice":3,"kopi-teh":15}}
+{"matrix":true,"level":2,"seed":809,"size":2,"dishes":8,"score":488,"stars":1,"expired":2,"served":{"chicken-rice":3,"kopi-teh":5}}
+{"matrix":true,"level":2,"seed":809,"size":4,"dishes":16,"score":832,"stars":1,"expired":4,"served":{"kopi-teh":12,"chicken-rice":4}}
+{"matrix":true,"level":2,"seed":809,"size":8,"dishes":16,"score":660,"stars":0,"expired":10,"served":{"chicken-rice":3,"kopi-teh":13}}
+{"matrix":true,"level":2,"seed":810,"size":8,"dishes":13,"score":526,"stars":0,"expired":11,"served":{"chicken-rice":3,"kopi-teh":10}}
+{"matrix":true,"level":2,"seed":811,"size":8,"dishes":16,"score":781,"stars":0,"expired":8,"served":{"chicken-rice":4,"kopi-teh":12}}
+{"matrix":true,"level":3,"seed":808,"size":2,"dishes":9,"score":758,"stars":2,"expired":1,"served":{"kopi-teh":2,"chicken-rice":5,"char-kway-teow":2}}
+{"matrix":true,"level":3,"seed":808,"size":4,"dishes":12,"score":815,"stars":1,"expired":6,"served":{"kopi-teh":4,"chicken-rice":5,"char-kway-teow":3}}
+{"matrix":true,"level":3,"seed":808,"size":8,"dishes":14,"score":883,"stars":0,"expired":7,"served":{"kopi-teh":5,"char-kway-teow":5,"chicken-rice":4}}
+{"matrix":true,"level":3,"seed":809,"size":2,"dishes":9,"score":624,"stars":1,"expired":2,"served":{"chicken-rice":1,"kopi-teh":3,"char-kway-teow":5}}
+{"matrix":true,"level":3,"seed":809,"size":4,"dishes":12,"score":776,"stars":1,"expired":6,"served":{"chicken-rice":2,"kopi-teh":4,"char-kway-teow":6}}
+{"matrix":true,"level":3,"seed":809,"size":8,"dishes":16,"score":1054,"stars":0,"expired":8,"served":{"chicken-rice":3,"kopi-teh":5,"char-kway-teow":8}}
+{"matrix":true,"level":3,"seed":810,"size":8,"dishes":13,"score":862,"stars":0,"expired":8,"served":{"char-kway-teow":7,"chicken-rice":3,"kopi-teh":3}}
+{"matrix":true,"level":3,"seed":811,"size":8,"dishes":14,"score":784,"stars":0,"expired":9,"served":{"kopi-teh":6,"char-kway-teow":7,"chicken-rice":1}}
+{"matrix":true,"level":4,"seed":808,"size":2,"dishes":6,"score":402,"stars":1,"expired":4,"served":{"char-kway-teow":1,"satay":2,"kopi-teh":2,"chicken-rice":1}}
+{"matrix":true,"level":4,"seed":808,"size":4,"dishes":12,"score":658,"stars":1,"expired":6,"served":{"char-kway-teow":4,"satay":2,"kopi-teh":6}}
+{"matrix":true,"level":4,"seed":808,"size":8,"dishes":12,"score":613,"stars":0,"expired":11,"served":{"char-kway-teow":5,"kopi-teh":5,"satay":2}}
+{"matrix":true,"level":4,"seed":809,"size":2,"dishes":5,"score":403,"stars":1,"expired":5,"served":{"chicken-rice":2,"char-kway-teow":1,"satay":2}}
+{"matrix":true,"level":4,"seed":809,"size":4,"dishes":10,"score":681,"stars":1,"expired":7,"served":{"chicken-rice":1,"char-kway-teow":4,"satay":3,"kopi-teh":2}}
+{"matrix":true,"level":4,"seed":809,"size":8,"dishes":12,"score":691,"stars":0,"expired":10,"served":{"chicken-rice":1,"char-kway-teow":4,"satay":3,"kopi-teh":4}}
+{"matrix":true,"level":4,"seed":810,"size":8,"dishes":12,"score":524,"stars":0,"expired":10,"served":{"kopi-teh":7,"char-kway-teow":5}}
+{"matrix":true,"level":4,"seed":811,"size":8,"dishes":11,"score":635,"stars":0,"expired":10,"served":{"chicken-rice":1,"kopi-teh":3,"char-kway-teow":5,"satay":2}}
+{"matrix":true,"level":5,"seed":808,"size":2,"dishes":6,"score":419,"stars":1,"expired":4,"served":{"kopi-teh":1,"satay":1,"laksa":1,"chicken-rice":1,"char-kway-teow":2}}
+{"matrix":true,"level":5,"seed":808,"size":4,"dishes":16,"score":1331,"stars":2,"expired":2,"served":{"kopi-teh":2,"satay":3,"laksa":6,"chicken-rice":2,"char-kway-teow":3}}
+{"matrix":true,"level":5,"seed":808,"size":8,"dishes":20,"score":1552,"stars":1,"expired":5,"served":{"kopi-teh":4,"satay":2,"laksa":6,"chicken-rice":4,"char-kway-teow":4}}
+{"matrix":true,"level":5,"seed":809,"size":2,"dishes":7,"score":506,"stars":1,"expired":5,"served":{"char-kway-teow":1,"satay":2,"kopi-teh":2,"chicken-rice":1,"laksa":1}}
+{"matrix":true,"level":5,"seed":809,"size":4,"dishes":16,"score":1196,"stars":1,"expired":2,"served":{"char-kway-teow":4,"laksa":3,"kopi-teh":5,"satay":3,"chicken-rice":1}}
+{"matrix":true,"level":5,"seed":809,"size":8,"dishes":21,"score":1409,"stars":1,"expired":5,"served":{"char-kway-teow":5,"laksa":5,"kopi-teh":8,"satay":2,"chicken-rice":1}}
+{"matrix":true,"level":5,"seed":810,"size":8,"dishes":17,"score":1380,"stars":1,"expired":6,"served":{"chicken-rice":6,"char-kway-teow":3,"kopi-teh":3,"satay":3,"laksa":2}}
+{"matrix":true,"level":5,"seed":811,"size":8,"dishes":17,"score":1337,"stars":1,"expired":7,"served":{"char-kway-teow":5,"laksa":1,"kopi-teh":3,"satay":5,"chicken-rice":3}}
+{"matrix":true,"level":6,"seed":808,"size":2,"dishes":5,"score":406,"stars":1,"expired":5,"served":{"laksa":1,"char-kway-teow":1,"satay":2,"rojak":1}}
+{"matrix":true,"level":6,"seed":808,"size":4,"dishes":9,"score":700,"stars":1,"expired":7,"served":{"laksa":1,"char-kway-teow":1,"satay":4,"rojak":1,"chicken-rice":1,"kopi-teh":1}}
+{"matrix":true,"level":6,"seed":808,"size":8,"dishes":13,"score":1085,"stars":1,"expired":8,"served":{"laksa":2,"satay":4,"char-kway-teow":2,"chicken-rice":2,"rojak":2,"kopi-teh":1}}
+{"matrix":true,"level":6,"seed":809,"size":2,"dishes":5,"score":392,"stars":1,"expired":5,"served":{"chicken-rice":1,"char-kway-teow":1,"kopi-teh":1,"rojak":2}}
+{"matrix":true,"level":6,"seed":809,"size":4,"dishes":11,"score":897,"stars":1,"expired":4,"served":{"chicken-rice":2,"kopi-teh":2,"char-kway-teow":4,"rojak":2,"satay":1}}
+{"matrix":true,"level":6,"seed":809,"size":8,"dishes":14,"score":1037,"stars":0,"expired":6,"served":{"kopi-teh":4,"chicken-rice":2,"char-kway-teow":2,"rojak":3,"laksa":2,"satay":1}}
+{"matrix":true,"level":6,"seed":810,"size":8,"dishes":10,"score":834,"stars":0,"expired":9,"served":{"char-kway-teow":3,"rojak":3,"laksa":1,"satay":2,"chicken-rice":1}}
+{"matrix":true,"level":6,"seed":811,"size":8,"dishes":14,"score":1184,"stars":1,"expired":6,"served":{"laksa":3,"kopi-teh":2,"char-kway-teow":2,"chicken-rice":2,"rojak":4,"satay":1}}
+{"matrix":true,"level":7,"seed":808,"size":2,"dishes":4,"score":251,"stars":0,"expired":5,"served":{"rojak":1,"char-kway-teow":1,"kopi-teh":1,"satay":1}}
+{"matrix":true,"level":7,"seed":808,"size":4,"dishes":10,"score":875,"stars":1,"expired":6,"served":{"rojak":1,"char-kway-teow":1,"kaya-toast":1,"laksa":1,"satay":4,"chicken-rice":1,"kopi-teh":1}}
+{"matrix":true,"level":7,"seed":808,"size":8,"dishes":13,"score":1031,"stars":0,"expired":7,"served":{"rojak":2,"char-kway-teow":2,"laksa":3,"kopi-teh":2,"satay":3,"kaya-toast":1}}
+{"matrix":true,"level":7,"seed":809,"size":2,"dishes":4,"score":335,"stars":0,"expired":5,"served":{"satay":2,"kaya-toast":1,"char-kway-teow":1}}
+{"matrix":true,"level":7,"seed":809,"size":4,"dishes":9,"score":754,"stars":1,"expired":6,"served":{"satay":4,"kaya-toast":1,"char-kway-teow":3,"laksa":1}}
+{"matrix":true,"level":7,"seed":809,"size":8,"dishes":15,"score":1265,"stars":1,"expired":7,"served":{"char-kway-teow":6,"satay":4,"laksa":3,"rojak":1,"chicken-rice":1}}
+{"matrix":true,"level":7,"seed":810,"size":8,"dishes":15,"score":1086,"stars":1,"expired":7,"served":{"char-kway-teow":7,"laksa":4,"rojak":1,"chicken-rice":1,"kopi-teh":2}}
+{"matrix":true,"level":7,"seed":811,"size":8,"dishes":11,"score":984,"stars":0,"expired":8,"served":{"kaya-toast":2,"satay":4,"rojak":2,"chicken-rice":2,"kopi-teh":1}}
+{"matrix":true,"level":8,"seed":808,"size":2,"dishes":3,"score":197,"stars":0,"expired":6,"served":{"rojak":1,"char-kway-teow":1,"satay":1}}
+{"matrix":true,"level":8,"seed":808,"size":4,"dishes":6,"score":433,"stars":0,"expired":10,"served":{"rojak":2,"char-kway-teow":1,"laksa":1,"satay":2}}
+{"matrix":true,"level":8,"seed":808,"size":8,"dishes":13,"score":1001,"stars":0,"expired":8,"served":{"rojak":2,"char-kway-teow":2,"kopi-teh":3,"satay":2,"kaya-toast":1,"chicken-rice":1,"laksa":2}}
+{"matrix":true,"level":8,"seed":809,"size":2,"dishes":4,"score":312,"stars":0,"expired":4,"served":{"satay":1,"kaya-toast":1,"char-kway-teow":2}}
+{"matrix":true,"level":8,"seed":809,"size":4,"dishes":10,"score":776,"stars":1,"expired":5,"served":{"char-kway-teow":5,"satay":3,"laksa":2}}
+{"matrix":true,"level":8,"seed":809,"size":8,"dishes":12,"score":960,"stars":0,"expired":7,"served":{"char-kway-teow":5,"satay":3,"laksa":2,"kaya-toast":1,"chicken-rice":1}}
+{"matrix":true,"level":8,"seed":810,"size":8,"dishes":13,"score":917,"stars":0,"expired":7,"served":{"char-kway-teow":3,"laksa":5,"kaya-toast":1,"satay":1,"kopi-teh":2,"chicken-rice":1}}
+{"matrix":true,"level":8,"seed":811,"size":8,"dishes":12,"score":1023,"stars":0,"expired":7,"served":{"kaya-toast":1,"satay":5,"rojak":3,"kopi-teh":2,"char-kway-teow":1}}
+
+ Test Files  5 passed (5)
+      Tests  234 passed (234)
+   Start at  16:22:08
+   Duration  440.67s (transform 484ms, setup 0ms, import 870ms, tests 763.09s, environment 0ms)
+

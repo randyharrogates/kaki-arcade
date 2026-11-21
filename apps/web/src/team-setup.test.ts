@@ -1,11 +1,24 @@
 import { teamSetupView } from './team-setup';
+import type * as GameRegistry from './game-registry';
 import type { RoomState } from '@kaki/platform';
 import { expect, it, vi } from 'vitest';
 import type { HostMessage } from '@kaki/protocol';
 import { createHost } from './host';
 import type { DialCallbacks } from './host';
 import { Clock, MemoryStorage, CODE, SECRET } from './testing.fixture';
-async function fixture(count = 4) {
+// Platform regressions use a fixed contract, independently of Rabakz's rules.
+const selection = vi.hoisted(() => ({ realRabakz: false }));
+vi.mock('./game-registry', async original => {
+  const actual = await original<typeof GameRegistry>();
+  const twoTeamMeta = { id: 'rabakz', name: 'Two-team fixture', blurb: 'Platform test',
+    players: { min: 1, max: 8 }, teams: 'optional' as const, maxTeams: 2 as const,
+    coop: false, solo: true, localSeat: 'watch' as const, midGameJoin: true };
+  return { ...actual, get gameMetas() {
+    return actual.gameMetas.map(meta => meta.id === 'rabakz' && !selection.realRabakz ? twoTeamMeta : meta);
+  } };
+});
+async function fixture(count = 4, realRabakz = false) {
+  selection.realRabakz = realRabakz;
   const clock = new Clock(); let callbacks: DialCallbacks | undefined; let serial = 0;
   const messages: HostMessage[] = [];
   const privateMessages = new Map<string, HostMessage[]>();
@@ -222,4 +235,28 @@ it('PLAT-025 leader focus uses the epoch; strict refusals expire and no-op arrow
   menuPress(f, 'p1', 'ArrowDown', true, revision, (epoch ?? 0) - 1);
   expect(f.host.teamSetup?.markerFocus).toBe(focus);
   f.host.stop();
+});
+
+it.each([5, 6, 7, 8])('RZ-012 PLAT-025 Rabakz forces pairs for %i players and retains forced teams on return', async count => {
+  const f = await fixture(count, true);
+  expect(f.host.teamSetup).toMatchObject({ enabled: true, teamsLocked: true });
+  f.host.teamInput('p1', 'teams-toggle'); expect(f.host.teamSetup?.enabled).toBe(true);
+  f.input('start');
+  expect(f.host.teamSetup?.teamCount).toBe(Math.ceil(count / 2));
+  expect(f.host.teamSetup?.players.map(p => p.team)).toEqual(Array.from({ length: count }, (_, i) => i % Math.ceil(count / 2)));
+  f.host.teamInput('p1', 'teams-back'); expect(f.host.teamSetup).toBeNull();
+  f.input('select'); expect(f.host.teamSetup).toMatchObject({ enabled: true, teamsLocked: true });
+  f.host.stop();
+});
+it('RZ-012 Rabakz fifth player joins team 2 and eight-player switches cycle through four teams', async () => {
+  const f = await fixture(4, true);
+  expect(f.host.teamSetup?.enabled).toBe(false);
+  f.host.teamInput('p1', 'teams-toggle'); f.input('start');
+  f.join('p5'); expect(f.host.teamSetup?.players[4]?.team).toBe(2);
+  expect(f.host.teamSetup).toMatchObject({ enabled: true, teamCount: 3 });
+  f.host.stop();
+  const eight = await fixture(8, true); eight.input('start');
+  eight.host.teamInput('p2', 'teams-switch'); expect(eight.host.teamSetup?.players[1]?.team).toBe(2);
+  eight.host.teamInput('p1', 'teams-move', 'seat-4'); expect(eight.host.teamSetup?.players[3]?.team).toBe(0);
+  expect(eight.host.teamSetup?.error).toBeNull(); eight.host.stop();
 });

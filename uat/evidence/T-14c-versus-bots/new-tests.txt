@@ -1,0 +1,250 @@
+
+ RUN  v4.1.12 /Users/randy/projects/personal/web-apps/kaki-arcade-wt/T-14c
+
+stdout | games/tabao-rush/src/rules/versus-bots.test.ts > TR-052 TR-053 TR-058 arena 1 1v1 seed 808
+{
+  arena: 1,
+  humans: 1,
+  seed: 808,
+  served: [ 9, 9 ],
+  longest: 0,
+  pantry: true,
+  trade: false,
+  gold: true
+}
+
+ ✓ games/tabao-rush/src/rules/versus-bots.test.ts > TR-052 TR-053 TR-058 arena 1 1v1 seed 808 1026ms
+stdout | games/tabao-rush/src/rules/versus-bots.test.ts > TR-052 TR-053 TR-058 arena 1 1v1 seed 809
+{
+  arena: 1,
+  humans: 1,
+  seed: 809,
+  served: [ 9, 9 ],
+  longest: 0,
+  pantry: true,
+  trade: false,
+  gold: true
+}
+
+ ✓ games/tabao-rush/src/rules/versus-bots.test.ts > TR-052 TR-053 TR-058 arena 1 1v1 seed 809 1141ms
+stdout | games/tabao-rush/src/rules/versus-bots.test.ts > TR-052 TR-053 TR-058 arena 1 2v1 seed 808
+{
+  arena: 1,
+  humans: 2,
+  seed: 808,
+  served: [ 10, 9 ],
+  longest: 485,
+  pantry: true,
+  trade: false,
+  gold: true
+}
+
+ ✓ games/tabao-rush/src/rules/versus-bots.test.ts > TR-052 TR-053 TR-058 arena 1 2v1 seed 808 1967ms
+stdout | games/tabao-rush/src/rules/versus-bots.test.ts > TR-052 TR-053 TR-058 arena 1 2v1 seed 809
+{
+  arena: 1,
+  humans: 2,
+  seed: 809,
+  served: [ 10, 9 ],
+  longest: 485,
+  pantry: true,
+  trade: false,
+  gold: true
+}
+
+ ✓ games/tabao-rush/src/rules/versus-bots.test.ts > TR-052 TR-053 TR-058 arena 1 2v1 seed 809 1482ms
+stdout | games/tabao-rush/src/rules/versus-bots.test.ts > TR-052 TR-053 TR-058 arena 1 3v1 seed 808
+{
+  arena: 1,
+  humans: 3,
+  seed: 808,
+  served: [ 17, 13 ],
+  longest: 488,
+  pantry: true,
+  trade: false,
+  gold: true
+}
+
+ ✓ games/tabao-rush/src/rules/versus-bots.test.ts > TR-052 TR-053 TR-058 arena 1 3v1 seed 808 2590ms
+stdout | games/tabao-rush/src/rules/versus-bots.test.ts > TR-052 TR-053 TR-058 arena 1 3v1 seed 809
+{
+  arena: 1,
+  humans: 3,
+  seed: 809,
+  served: [ 17, 13 ],
+  longest: 488,
+  pantry: true,
+  trade: false,
+  gold: true
+}
+
+ ✓ games/tabao-rush/src/rules/versus-bots.test.ts > TR-052 TR-053 TR-058 arena 1 3v1 seed 809 2145ms
+stdout | games/tabao-rush/src/rules/versus-bots.test.ts > TR-052 TR-053 TR-058 arena 2 1v1 seed 808
+{
+  arena: 2,
+  humans: 1,
+  seed: 808,
+  served: [ 9, 5 ],
+  longest: 0,
+  pantry: false,
+  trade: true,
+  gold: false
+}
+
+ ✓ games/tabao-rush/src/rules/versus-bots.test.ts > TR-052 TR-053 TR-058 arena 2 1v1 seed 808 1403ms
+stdout | games/tabao-rush/src/rules/versus-bots.test.ts > TR-052 TR-053 TR-058 arena 2 1v1 seed 809
+{
+  arena: 2,
+  humans: 1,
+  seed: 809,
+  served: [ 9, 5 ],
+  longest: 0,
+  pantry: false,
+  trade: true,
+  gold: false
+}
+
+ ✓ games/tabao-rush/src/rules/versus-bots.test.ts > TR-052 TR-053 TR-058 arena 2 1v1 seed 809 1192ms
+stdout | games/tabao-rush/src/rules/versus-bots.test.ts > TR-052 TR-053 TR-058 arena 2 2v1 seed 808
+{
+  arena: 2,
+  humans: 2,
+  seed: 808,
+  served: [ 9, 13 ],
+  longest: 485,
+  pantry: false,
+  trade: true,
+  gold: false
+}
+
+ ✓ games/tabao-rush/src/rules/versus-bots.test.ts > TR-052 TR-053 TR-058 arena 2 2v1 seed 808 2028ms
+stdout | games/tabao-rush/src/rules/versus-bots.test.ts > TR-052 TR-053 TR-058 arena 2 2v1 seed 809
+{
+  arena: 2,
+  humans: 2,
+  seed: 809,
+  served: [ 9, 13 ],
+  longest: 485,
+  pantry: false,
+  trade: true,
+  gold: false
+}
+
+ ✓ games/tabao-rush/src/rules/versus-bots.test.ts > TR-052 TR-053 TR-058 arena 2 2v1 seed 809 1934ms
+stdout | games/tabao-rush/src/rules/versus-bots.test.ts > TR-052 TR-053 TR-058 arena 2 3v1 seed 808
+{
+  arena: 2,
+  humans: 3,
+  seed: 808,
+  served: [ 15, 14 ],
+  longest: 468,
+  pantry: false,
+  trade: true,
+  gold: false
+}
+
+ ✓ games/tabao-rush/src/rules/versus-bots.test.ts > TR-052 TR-053 TR-058 arena 2 3v1 seed 808 3038ms
+stdout | games/tabao-rush/src/rules/versus-bots.test.ts > TR-052 TR-053 TR-058 arena 2 3v1 seed 809
+{
+  arena: 2,
+  humans: 3,
+  seed: 809,
+  served: [ 15, 14 ],
+  longest: 468,
+  pantry: false,
+  trade: true,
+  gold: false
+}
+
+ ✓ games/tabao-rush/src/rules/versus-bots.test.ts > TR-052 TR-053 TR-058 arena 2 3v1 seed 809 2874ms
+stdout | games/tabao-rush/src/rules/versus-bots.test.ts > TR-052 TR-053 TR-058 arena 3 1v1 seed 808
+{
+  arena: 3,
+  humans: 1,
+  seed: 808,
+  served: [ 9, 9 ],
+  longest: 0,
+  pantry: true,
+  trade: false,
+  gold: false
+}
+
+ ✓ games/tabao-rush/src/rules/versus-bots.test.ts > TR-052 TR-053 TR-058 arena 3 1v1 seed 808 1161ms
+stdout | games/tabao-rush/src/rules/versus-bots.test.ts > TR-052 TR-053 TR-058 arena 3 1v1 seed 809
+{
+  arena: 3,
+  humans: 1,
+  seed: 809,
+  served: [ 9, 9 ],
+  longest: 0,
+  pantry: true,
+  trade: false,
+  gold: false
+}
+
+ ✓ games/tabao-rush/src/rules/versus-bots.test.ts > TR-052 TR-053 TR-058 arena 3 1v1 seed 809 834ms
+stdout | games/tabao-rush/src/rules/versus-bots.test.ts > TR-052 TR-053 TR-058 arena 3 2v1 seed 808
+{
+  arena: 3,
+  humans: 2,
+  seed: 808,
+  served: [ 9, 9 ],
+  longest: 488,
+  pantry: true,
+  trade: false,
+  gold: false
+}
+
+ ✓ games/tabao-rush/src/rules/versus-bots.test.ts > TR-052 TR-053 TR-058 arena 3 2v1 seed 808 1283ms
+stdout | games/tabao-rush/src/rules/versus-bots.test.ts > TR-052 TR-053 TR-058 arena 3 2v1 seed 809
+{
+  arena: 3,
+  humans: 2,
+  seed: 809,
+  served: [ 9, 9 ],
+  longest: 488,
+  pantry: true,
+  trade: false,
+  gold: false
+}
+
+ ✓ games/tabao-rush/src/rules/versus-bots.test.ts > TR-052 TR-053 TR-058 arena 3 2v1 seed 809 1338ms
+stdout | games/tabao-rush/src/rules/versus-bots.test.ts > TR-052 TR-053 TR-058 arena 3 3v1 seed 808
+{
+  arena: 3,
+  humans: 3,
+  seed: 808,
+  served: [ 12, 11 ],
+  longest: 488,
+  pantry: true,
+  trade: false,
+  gold: false
+}
+
+ ✓ games/tabao-rush/src/rules/versus-bots.test.ts > TR-052 TR-053 TR-058 arena 3 3v1 seed 808 1831ms
+stdout | games/tabao-rush/src/rules/versus-bots.test.ts > TR-052 TR-053 TR-058 arena 3 3v1 seed 809
+{
+  arena: 3,
+  humans: 3,
+  seed: 809,
+  served: [ 12, 11 ],
+  longest: 488,
+  pantry: true,
+  trade: false,
+  gold: false
+}
+
+ ✓ games/tabao-rush/src/rules/versus-bots.test.ts > TR-052 TR-053 TR-058 arena 3 3v1 seed 809 2041ms
+stdout | games/tabao-rush/src/rules/versus-bots.test.ts > PERF-040 diagnostic eight-cook versus round
+PERF-040 versus eight cooks { samples: 12600, p95: 0.4332910000011907 }
+
+ ✓ games/tabao-rush/src/rules/versus-bots.test.ts > TR-053 planner source is pure 0ms
+ ✓ games/tabao-rush/src/rules/versus-bots.test.ts > TR-052 TR-053 late joins replace only their own team bot and leaves stay local 1ms
+ ✓ games/tabao-rush/src/rules/versus-bots.test.ts > PERF-040 diagnostic eight-cook versus round 3510ms
+ ✓ games/tabao-rush/src/rules/versus-bots.test.ts > TR-053 production smaller-team bots work with stationary humans 688ms
+
+ Test Files  1 passed (1)
+      Tests  22 passed (22)
+   Start at  16:21:27
+   Duration  35.87s (transform 235ms, setup 0ms, import 289ms, tests 35.51s, environment 0ms)
+

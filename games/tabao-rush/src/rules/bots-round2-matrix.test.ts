@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest';
 import { createTick, STEP_MS, EMPTY_SETUP } from '@kaki/platform';
 import { createRound } from './game';
-import { pickStep } from './cook-picker';
+import { chooseSize, takeCooks } from './picker.fixture';
 import { LEVELS } from '../levels/catalogue';
 import type { TabaoState } from './state';
 
@@ -11,9 +11,8 @@ function initial(ordinal: number, size: number, seed: number) {
   if (!level) throw new Error('Missing level');
   const game = createRound({ levelId: level.id });
   let state = game.init(seed, [human], {}, EMPTY_SETUP);
-  state = pickStep(state, createTick({ leader: human.id, actions: [
-    { player: human.id, control: 'header-action', value: String(size), revision: 0 },
-  ] }));
+  state = chooseSize(state, size, human.id, game);
+  state = takeCooks(state, [human.id], game);
   state = { ...state, phase: 'play', cooks: state.cooks.map((c, i) => ({
     ...c, ...state.level.spawns[(i + seed) % 8], targetTile: null,
   })) };
