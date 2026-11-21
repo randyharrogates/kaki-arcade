@@ -27,7 +27,7 @@ class TrolleyTests(unittest.TestCase):
                  for job in config['renders']}
         self.assertEqual(set(added) - set(original), {'trolley'})
         levels = [job for job in baseline['renders'] if job['script'] == 'levels.py']
-        self.assertEqual(len(levels), 13)
+        self.assertEqual(len(levels), 16)
         for ident, digest in original.items():
             self.assertEqual(added[ident], digest, ident)
 

@@ -30,6 +30,25 @@ COUNTER_TOP = .675
 COUNTER_HEIGHT = .60
 
 
+def twist_props(level):
+    """Only declared versus twist tiles acquire props; co-op is unchanged."""
+    kinds = ('shared-pantry', 'gold-order', 'trade-across', 'sabo')
+    return [dict(kind=twist['kind'], tile=tile)
+            for twist in level.get('twists', []) if twist['kind'] in kinds
+            for tile in twist['tiles']]
+
+
+def trim_colour(level, tile, default):
+    colours = level.get('teamColours', {})
+    if not colours:
+        return default
+    # Mirrored arenas reserve the middle column for shared interactions.
+    column = tile % level['width']
+    middle = level['width']//2
+    kitchen = 'team-0' if column < middle else 'team-1' if column > middle else None
+    return colours.get(kitchen, default)
+
+
 def body_kind(kind):
     return 'ingredient-crate' if kind == 'crate' else kind
 
@@ -192,7 +211,9 @@ def build(level, look, out):
         return m
 
     cream = material('#F4F1E8')
-    trim = material(G.PALETTE['wood'] if look == 'tile' else VENUE_JADE)
+    default_trim = G.PALETTE['wood'] if look == 'tile' else VENUE_JADE
+    trims = {colour: material(colour) for colour in
+             {default_trim, *level.get('teamColours', {}).values()}}
     floor = material(VENUE_FLOORS[level['venue']],
                      'tile' if look == 'tile' else 'terrazzo')
     w, h = level['width'], level['height']
@@ -205,8 +226,11 @@ def build(level, look, out):
     occupied = {a['tile']: a for a in level['stations']}
     for tile, kind in enumerate(level['collision']):
         x, y = tile % w+.5-w/2, h/2-(tile//w+.5)
+        trim = trims[trim_colour(level, tile, default_trim)]
         if kind == 'wall':
             K.rbox(None, (x, y, .6), (.98, .98, 1.2), cream, bevel=.04)
+            if level.get('teamColours'):
+                K.rbox(None, (x, y, band/2), (1, 1, band), trim, bevel=.015)
         anchor = occupied.get(tile)
         surround = anchor is None or not baked_body(anchor['kind']) or surround_top(anchor['kind']) is not None
         if (anchor is not None or kind == 'counter') and surround:
@@ -232,6 +256,12 @@ def build(level, look, out):
         # A-05's front is -Y (south), facing 2; grid facing increments clockwise.
         root.rotation_euler.z = math.radians((2-anchor['facing'])*45)
         root.location = (anchor['tile'] % w+.5-w/2, h/2-(anchor['tile']//w+.5), 0)
+    for prop in twist_props(level):
+        root = K.new_root(f"{prop['kind']}-{prop['tile']}")
+        for part in G.twist_geometry(prop['kind']):
+            K.rbox(root, part['at'], part['size'], K.mat(G.PALETTE[part['colour']]), bevel=.04)
+        tile = prop['tile']
+        root.location = (tile % w+.5-w/2, h/2-(tile//w+.5), 0)
     K.lights()
     # Blender orthographic scale is frame WIDTH in landscape, hence 1920/120.
     K.render('background', 1920, 1080, (0, camera(level)['Y0'], 0), 60, 16, transparent=True)

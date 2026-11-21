@@ -311,6 +311,81 @@
         "tabao-rush/levels/zi-char-full-house/terrazzo/collision.json"
       ],
       "timeoutSeconds": 600
+    },
+    {
+      "id": "level-arena-1-terrazzo",
+      "script": "levels.py",
+      "args": [
+        "--level",
+        "arena-1",
+        "--look",
+        "terrazzo"
+      ],
+      "inputs": [
+        "tabao-rush/levels/arena-1.json"
+      ],
+      "extraInputs": [
+        "tools/blender/kalib.py",
+        "tools/blender/station_geometry.py",
+        "tools/assets/pipeline.py",
+        "packages/ui/src/colour.ts"
+      ],
+      "outputs": [
+        "tabao-rush/levels/arena-1/terrazzo/background.png",
+        "tabao-rush/levels/arena-1/terrazzo/anchors.json",
+        "tabao-rush/levels/arena-1/terrazzo/collision.json"
+      ],
+      "timeoutSeconds": 600
+    },
+    {
+      "id": "level-arena-2-terrazzo",
+      "script": "levels.py",
+      "args": [
+        "--level",
+        "arena-2",
+        "--look",
+        "terrazzo"
+      ],
+      "inputs": [
+        "tabao-rush/levels/arena-2.json"
+      ],
+      "extraInputs": [
+        "tools/blender/kalib.py",
+        "tools/blender/station_geometry.py",
+        "tools/assets/pipeline.py",
+        "packages/ui/src/colour.ts"
+      ],
+      "outputs": [
+        "tabao-rush/levels/arena-2/terrazzo/background.png",
+        "tabao-rush/levels/arena-2/terrazzo/anchors.json",
+        "tabao-rush/levels/arena-2/terrazzo/collision.json"
+      ],
+      "timeoutSeconds": 600
+    },
+    {
+      "id": "level-arena-3-terrazzo",
+      "script": "levels.py",
+      "args": [
+        "--level",
+        "arena-3",
+        "--look",
+        "terrazzo"
+      ],
+      "inputs": [
+        "tabao-rush/levels/arena-3.json"
+      ],
+      "extraInputs": [
+        "tools/blender/kalib.py",
+        "tools/blender/station_geometry.py",
+        "tools/assets/pipeline.py",
+        "packages/ui/src/colour.ts"
+      ],
+      "outputs": [
+        "tabao-rush/levels/arena-3/terrazzo/background.png",
+        "tabao-rush/levels/arena-3/terrazzo/anchors.json",
+        "tabao-rush/levels/arena-3/terrazzo/collision.json"
+      ],
+      "timeoutSeconds": 600
     }
   ],
   "sets": [
@@ -394,6 +469,33 @@
       "look": "terrazzo",
       "encoding": "lossy",
       "quality": 90
+    },
+    {
+      "id": "tabao-rush-level-arena-1",
+      "type": "level-background",
+      "levelSource": "tabao-rush/levels/arena-1.json",
+      "folder": "tabao-rush/levels/arena-1/terrazzo",
+      "look": "terrazzo",
+      "encoding": "lossy",
+      "quality": 90
+    },
+    {
+      "id": "tabao-rush-level-arena-2",
+      "type": "level-background",
+      "levelSource": "tabao-rush/levels/arena-2.json",
+      "folder": "tabao-rush/levels/arena-2/terrazzo",
+      "look": "terrazzo",
+      "encoding": "lossy",
+      "quality": 90
+    },
+    {
+      "id": "tabao-rush-level-arena-3",
+      "type": "level-background",
+      "levelSource": "tabao-rush/levels/arena-3.json",
+      "folder": "tabao-rush/levels/arena-3/terrazzo",
+      "look": "terrazzo",
+      "encoding": "lossy",
+      "quality": 90
     }
   ],
   "rounds": {
@@ -468,6 +570,30 @@
       "stationAnchors": "tabao-rush/levels/zi-char-full-house/terrazzo/anchors.json",
       "collisionMap": "tabao-rush/levels/zi-char-full-house/terrazzo/collision.json",
       "extends": "tabao-rush"
+    },
+    "arena-1": {
+      "sets": [
+        "tabao-rush-level-arena-1"
+      ],
+      "stationAnchors": "tabao-rush/levels/arena-1/terrazzo/anchors.json",
+      "collisionMap": "tabao-rush/levels/arena-1/terrazzo/collision.json",
+      "extends": "tabao-rush"
+    },
+    "arena-2": {
+      "sets": [
+        "tabao-rush-level-arena-2"
+      ],
+      "stationAnchors": "tabao-rush/levels/arena-2/terrazzo/anchors.json",
+      "collisionMap": "tabao-rush/levels/arena-2/terrazzo/collision.json",
+      "extends": "tabao-rush"
+    },
+    "arena-3": {
+      "sets": [
+        "tabao-rush-level-arena-3"
+      ],
+      "stationAnchors": "tabao-rush/levels/arena-3/terrazzo/anchors.json",
+      "collisionMap": "tabao-rush/levels/arena-3/terrazzo/collision.json",
+      "extends": "tabao-rush"
     }
   },
   "generatedSources": [
@@ -482,7 +608,10 @@
         "tabao-rush/levels/pasar-rojak-night.json",
         "tabao-rush/levels/zi-char-toast-shift.json",
         "tabao-rush/levels/zi-char-full-house.json",
-        "tabao-rush/levels/zi-char-test-kitchen.json"
+        "tabao-rush/levels/zi-char-test-kitchen.json",
+        "tabao-rush/levels/arena-1.json",
+        "tabao-rush/levels/arena-2.json",
+        "tabao-rush/levels/arena-3.json"
       ]
     }
   ]

@@ -1,5 +1,5 @@
 import { matchingBake, type StationAnchors } from './bake';
-import { FULL_KITCHEN, LEVELS } from '../src/levels/catalogue';
+import { ARENAS, FULL_KITCHEN, LEVELS } from '../src/levels/catalogue';
 import { compileLevel } from '../src/levels/loader';
 import type { AssetManifest } from '../../../tools/assets/manifest';
 import { ROUND_LEVEL } from '../src/levels/round';
@@ -24,7 +24,7 @@ export async function preload(detail: 'full' | 'half', levelId = ROUND_LEVEL.id)
   const manifest = await response.json() as AssetManifest;
   const frames = new Map<string, Packed>(), animations = new Map<string, Animation>(), pages: Texture[] = [];
   const divisor = detail === 'half' ? 2 : 1;
-  const chosen = [ROUND_LEVEL, TUTORIAL_LEVEL, ...[...LEVELS, FULL_KITCHEN].map(compileLevel)].find(level => level.id === levelId);
+  const chosen = [ROUND_LEVEL, TUTORIAL_LEVEL, ...[...LEVELS, FULL_KITCHEN, ...ARENAS].map(compileLevel)].find(level => level.id === levelId);
   const stationAnchors: StationAnchors = {};
   for (const level of [chosen, TUTORIAL_LEVEL]) {
     const record = level && manifest.levelBackgrounds?.[level.id];
