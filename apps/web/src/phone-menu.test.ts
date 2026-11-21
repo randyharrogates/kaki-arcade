@@ -7,7 +7,7 @@ import { ControllerShell } from '@kaki/controller-kit';
 vi.mock('preact/hooks', () => ({
   useRef: () => ({ current: null }),
   useState: (initial: unknown) => [typeof initial === 'function' ? (initial as () => unknown)() : initial, vi.fn()],
-  useEffect: vi.fn(), useLayoutEffect: vi.fn(),
+  useEffect: vi.fn(), useLayoutEffect: vi.fn(), useMemo: (factory: () => unknown) => factory(),
 }));
 function nodes(value: unknown): VNode<Record<string, unknown>>[] {
   if (Array.isArray(value)) return value.flatMap(nodes);
