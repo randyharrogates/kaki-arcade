@@ -1,4 +1,5 @@
 import { hostResultsKey } from './host-keyboard';
+import { TEAM_KEYS } from '@kaki/platform';
 import { TEAM_THEMES } from '@kaki/ui';
 import { gameMetas } from './game-registry';
 import { ChoiceShape } from './choice-shape';
@@ -82,10 +83,10 @@ export function Results({ session, room, back, again, keyboard, active = true }:
     : winners.length === 2 ? `${winners.map(player => name(player.id)).join(' and ')} share first`
     : winners.length > 2 ? `${String(winners.length)} players share first` : 'Match complete';
   const teams = session.results?.mode === 'teams' ? [...(session.results.teams ?? [])].sort((a, b) => a.place - b.place) : [];
-  const teamTheme = (team: number) => TEAM_THEMES[team === 0 ? 'red' : 'blue'];
+  const teamTheme = (team: number) => TEAM_THEMES[TEAM_KEYS[team] ?? 'red'];
   const teamName = (team: number) => teamTheme(team).label;
   const winningTeams = teams.filter(team => team.place === teams[0]?.place);
-  const headline = teams.length ? winningTeams.length === 1 ? `${teamName(winningTeams[0]?.team ?? 0)} wins!` : `${TEAM_THEMES.red.label} and ${TEAM_THEMES.blue.label} share first` : playerHeadline;
+  const headline = teams.length ? winningTeams.length === 1 ? `${teamName(winningTeams[0]?.team ?? 0)} wins!` : `${winningTeams.map(team => teamName(team.team)).join(' and ')} share first` : playerHeadline;
   const fallbackHeadline = teams.length ? headline : winners.length === 1 && winner
     ? `Player ${String(seat(winner.id)?.seat ?? winner.id.replace('seat-', ''))} wins!`
     : winners.length > 1 ? `${String(winners.length)} players share first` : headline;
@@ -130,10 +131,10 @@ export function Results({ session, room, back, again, keyboard, active = true }:
   return <main class="screen console-results" aria-label="Results">
     <span id="results-headline-description" aria-hidden="true" class="announcements">{headline}</span>
     <section class="results-winner"><span class="ka-chip">{gameMetas.find(game => game.id === session.gameId)?.name ?? 'Game'} · final scores</span><h1 ref={heading} style={{ fontSize: 'var(--ka-type-144)' }}>{headline}</h1>
-      {summary && <div class="winner-score"><div class="winner-badges" role="group" aria-label={teams.length ? 'First-place teams' : 'First-place players'}>{teams.length ? winningTeams.map(team => <span class="seat-number" key={team.team} style={{ backgroundColor: `var(--ka-${teamTheme(team.team).token})` }}>{team.team === 0 ? 'R' : 'B'}</span>) : winners.slice(0, winners.length > 4 ? 3 : 4).map(player => badge(player.id))}{!teams.length && winners.length > 4 && <span class="seat-number" style={{ backgroundColor: 'var(--ka-chip)', color: 'var(--ka-chip-ink)' }}><span aria-hidden="true">+{winners.length - 3}</span><span class="announcements">{`${String(winners.length - 3)} more players`}</span></span>}</div><strong>{`${summary.score.toLocaleString('en-GB')} ${summary.score === 1 ? 'point' : 'points'}`}</strong></div>}
+      {summary && <div class="winner-score"><div class="winner-badges" role="group" aria-label={teams.length ? 'First-place teams' : 'First-place players'}>{teams.length ? winningTeams.map(team => <span class="seat-number" key={team.team} style={{ backgroundColor: `var(--ka-${teamTheme(team.team).token})` }}>{teamName(team.team).slice(0, 1)}</span>) : winners.slice(0, winners.length > 4 ? 3 : 4).map(player => badge(player.id))}{!teams.length && winners.length > 4 && <span class="seat-number" style={{ backgroundColor: 'var(--ka-chip)', color: 'var(--ka-chip-ink)' }}><span aria-hidden="true">+{winners.length - 3}</span><span class="announcements">{`${String(winners.length - 3)} more players`}</span></span>}</div><strong>{`${summary.score.toLocaleString('en-GB')} ${summary.score === 1 ? 'point' : 'points'}`}</strong></div>}
       <p>The leader chooses on their phone</p><div class="results-hints"><span role="button" tabIndex={0} onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); if (!event.repeat) again(); } }} onClick={again}><ChoiceShape/>Play again</span><span role="button" tabIndex={0} onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); if (!event.repeat) back(); } }} onClick={back}><ChoiceShape circle/>Back to game picker</span></div>
       {keyboard && <p class="results-keyboard">Enter: play again · Esc: game picker</p>}
     </section>
-    <ol id="results-ranking" class="results-ranking" aria-label="Final rankings">{teams.map(team => <li class="ka-panel" key={`team-${String(team.team)}`}><span>{team.place}</span><span class="seat-number" style={{ backgroundColor: `var(--ka-${teamTheme(team.team).token})` }}>{team.team === 0 ? 'R' : 'B'}</span><span class="ranking-name" title={teamName(team.team)}>{teamName(team.team)}</span><strong>{team.score.toLocaleString('en-GB')}</strong></li>)}{players.map(player => <li class="ka-panel" key={player.id}><span>{player.place}</span>{badge(player.id)}<span class="ranking-name" title={name(player.id)}>{name(player.id)}</span><strong>{player.score.toLocaleString('en-GB')}</strong></li>)}</ol>
+    <ol id="results-ranking" class="results-ranking" data-team-count={teams.length} aria-label="Final rankings">{teams.map(team => <li class="ka-panel" key={`team-${String(team.team)}`}><span>{team.place}</span><span class="seat-number" style={{ backgroundColor: `var(--ka-${teamTheme(team.team).token})` }}>{teamName(team.team).slice(0, 1)}</span><span class="ranking-name" title={teamName(team.team)}>{team.extras && typeof team.extras === "object" && !Array.isArray(team.extras) && typeof team.extras.detail === "string" ? <>{teamName(team.team)}<small>{team.extras.detail}</small></> : teamName(team.team)}</span><strong>{team.score.toLocaleString('en-GB')}</strong></li>)}{players.map(player => <li class="ka-panel" key={player.id}><span>{player.place}</span>{badge(player.id)}<span class="ranking-name" title={name(player.id)}>{name(player.id)}</span><strong>{player.score.toLocaleString('en-GB')}</strong></li>)}</ol>
   </main>;
 }

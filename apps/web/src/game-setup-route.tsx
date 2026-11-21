@@ -39,7 +39,7 @@ export function GameSetup({ setup, leader, leaderName, change, toggle, start, ba
           : <button class="ka-panel ka-pressable" onClick={() => { setExpanded(field.id); setGroup(field.options[0]?.group ?? ''); }}>{fieldSummary(field)}</button>}
       </div>}{field.help && <p class="setup-help">{field.help}</p>}
     </div>)}
-    {!active && setup.teamsOffered && <fieldset class="setup-teams-row" disabled={Boolean(setup.teamsReason) && !setup.enabled} aria-disabled={Boolean(setup.teamsReason) && !setup.enabled}><TeamsToggle enabled={setup.enabled} toggle={toggle}/>{setup.teamsReason && <span>{setup.teamsReason}</span>}</fieldset>}
+    {!active && setup.teamsOffered && <fieldset class="setup-teams-row" disabled={Boolean(setup.teamsLocked) || Boolean(setup.teamsReason) && !setup.enabled} aria-disabled={Boolean(setup.teamsLocked) || Boolean(setup.teamsReason) && !setup.enabled}><TeamsToggle enabled={setup.enabled} toggle={toggle}/>{setup.teamsReason && <span>{setup.teamsReason}</span>}</fieldset>}
     {(!active || refusal) && <footer><p role="status">{(refusal?.sentence ?? problem) && <><Icon kind="weak"/>{refusal?.sentence ?? problem}</>}</p>{!active && <><button class="ka-panel ka-pressable picker-primary" disabled={setup.settings?.loading === true || Boolean(problem) || setup.enabled && Boolean(setup.teamsReason)} onClick={start}>Start</button><button class="ka-panel ka-pressable" onClick={back}>Back</button></>}</footer>}
   </section>;
 }

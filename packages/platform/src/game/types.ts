@@ -37,7 +37,7 @@ export type JsonValue =
 /** A player's identity for the length of a room. Opaque to games. */
 export type PlayerId = string;
 /** The two teams (PLAT-025). The console gives each a name and a colour theme. */
-export type TeamId = 0 | 1;
+export type TeamId = 0 | 1 | 2 | 3;
 /**
  * The name of a design token in `packages/ui`, such as `seat-3` or `team-red`. Games name
  * colours; they never hold colour values. Only the decided seat, team and shape tokens.
@@ -78,10 +78,16 @@ export interface GameMeta {
   };
   /**
    * `none`: never in teams. `optional`: the leader may turn teams on in the lobby.
-   * `required`: always two teams. With teams on, each team has at least one player, so a team
+   * `required`: always teams. With teams on, each team has at least one player, so a team
    * match needs two players or more.
    */
   readonly teams: 'none' | 'optional' | 'required';
+  /** PLAT-025: maximum team count; omitted means two. */
+  readonly maxTeams?: 2 | 3 | 4;
+  /** Maximum players per team; omitted means unlimited. */
+  readonly maxTeamSize?: number;
+  /** Require teams at this player count and above; omitted means no threshold. */
+  readonly teamsFromPlayers?: number;
   /** Players work together for one shared score (in at least one way of playing). */
   readonly coop: boolean;
   /** Playable by one person alone. Must be true exactly when `players.min` is 1. */
@@ -221,11 +227,17 @@ export interface PlayerResult {
   /** Anything else the results screen of this game shows for the player. */
   readonly extras?: JsonValue;
 }
+/** extras.detail is an optional game-supplied, plain-text results detail line. */
+export type TeamResultExtras = {
+  /** Plain text supplied by the game, for example "240 points · 2 stars". */
+  readonly detail?: string;
+} & Readonly<Record<string, JsonValue>>;
 export interface TeamResult {
   readonly team: TeamId;
   readonly place: number;
   readonly score: number;
-  readonly extras?: JsonValue;
+  /** Optional game-neutral detail plus any other game-supplied JSON fields. */
+  readonly extras?: TeamResultExtras;
 }
 /**
  * The standings. `results(state)` may be called at any step (a scoreboard between rounds) and
@@ -233,14 +245,14 @@ export interface TeamResult {
  */
 export interface Results {
   /**
-   * What is ranked. `players`: each player for themselves. `teams`: the two teams, with the
+   * What is ranked. `players`: each player for themselves. `teams`: every team in use, with the
    * players' own scores still listed. `coop`: nobody is ranked; every player has place 1 and
    * `score` is the shared score.
    */
   readonly mode: 'players' | 'teams' | 'coop';
   /** Every player now in the match, exactly once, best place first. */
   readonly players: readonly PlayerResult[];
-  /** Both teams, best place first. Present exactly when the match is played in teams. */
+  /** Every team in use, exactly once, best place first. Present exactly when the match is played in teams. */
   readonly teams?: readonly TeamResult[];
   /** The shared score. Present exactly when `mode` is `coop`. */
   readonly score?: number;
@@ -450,7 +462,7 @@ export const SEAT_COLOURS: readonly ColourToken[] = [
   'seat-7',
   'seat-8',
 ];
-export const TEAM_COLOURS: readonly [ColourToken, ColourToken] = ['team-red', 'team-blue'];
+export const TEAM_COLOURS: readonly ColourToken[] = ['team-red', 'team-blue', 'seat-3', 'seat-4'];
 export const SHAPE_COLOURS = {
   cross: 'shape-cross',
   circle: 'shape-circle',
