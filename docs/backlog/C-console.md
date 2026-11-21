@@ -228,5 +228,5 @@ that cannot reach the host directly. The fourth review's open items, to brief on
 | C-61 | Motion status says "Use the Shake button" though the fallback is a face button (T-08 rerun 5) | CTRL-007, TR-020 | — | — | merged, UAT pending (T-08) |
 | C-62 | Wok Kaki cook-picker phone status cut by the C-53 header ellipsis (cook-picker.dom.test.ts l.114 on main) | CTRL-001, TR-061, TR-064 | C-53 | — | merged, UAT pending (T-09 rerun 7) |
 | C-63 | Wok Kaki setup on the TV draws no Teams or Start row after T-25 (no settings fields hid the slot); a solo leader presses Circle on an invisible Teams row (A-12 rerun 6) | PLAT-020, PLAT-025, TR-052 | T-25 | — | merged; UAT seen (C-16 rerun 7 still 110: Teams Off, ○ Start, × Back; A-12 rerun 7 starts Wok Kaki) |
-| C-64 | Game picker tiles still jump on two quick Next presses after C-48 and C-52 (C-09 rerun 6); real-browser diagnosis first | PLAT-020 | C-52 | — | in progress (diagnosis) |
+| C-64 | Game picker tiles still jump on two quick Next presses after C-48 and C-52 (C-09 rerun 6); real-browser diagnosis first | PLAT-020 | C-52 | — | merged (no product fault; C-09 check fix in X-14 r39) |
 | C-65 | Rejoin 3-2-1: phone keeps "Waiting for … to rejoin" and "Carry on without them"; Resume gone (C-29 rerun 7; regression from C-56) | PLAT-035, PLAT-023, CTRL-001 | C-56 | — | in progress |
