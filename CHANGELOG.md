@@ -2,6 +2,11 @@
 
 Newest first. One entry per closed slice, naming the requirement IDs.
 
+## 2026-11-22 — C-52 picker retarget, C-53 phone header status
+
+- The game picker's moves start from the tiles as drawn, so two quick moves no longer jump (PLAT-020, C-52).
+- Landscape phone status text has its own clipped column and short team refusals, so it no longer runs under "Connected" (CTRL-001, PLAT-025, C-53).
+
 ## 2026-11-22 — C-51 controller fits
 - C-51: on a sideways phone the top bar stays one line, so the controls no longer get cut off when the bar shows a setting or "Paused" (CTRL-001, CTRL-002; D-394).
 

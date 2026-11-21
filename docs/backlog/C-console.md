@@ -216,5 +216,5 @@ that cannot reach the host directly. The fourth review's open items, to brief on
 | C-49 | A phone tap is silently dropped when the host advanced its layout or view revision while the tap was in flight (X-08 soak: Rabakz answer:3, twice) | NFR-REL, PLAT-008 | — | — | merged 7968ef6a (D-392; recheck in the X-08 soak) |
 | C-50 | The final-results hint stays on keyboard copy after any key press, even while a phone leads (C-18 rerun 4) | PLAT-022, PLAT-024, D-352 | — | — | merged 4140376e (D-393; UAT C-18 in the batch) |
 | C-51 | At 667 × 375 the phone controller overflows its play area when the header shows a second line (R-04: remote content 288 px in a 254 px box, Up and Choose cut; R-02: answer row clipped) | CTRL-001, CTRL-002, PLAT-006 | — | — | merged f177fa54 (D-394; UAT R-04, R-02 in the batch) |
-| C-52 | Picker tiles still jump on two quick moves after C-48 (C-09 rerun 5: same 175 ms jump, size and position; new jumps at 427 ms) | PLAT-020 | — | — | in progress |
-| C-53 | After C-51, long phone status text overprints "Connected" at 667 × 375 (C-11 rerun 5: team refusal and "Stick to move") | CTRL-001, PLAT-025 | — | — | in progress |
+| C-52 | Picker tiles still jump on two quick moves after C-48 (C-09 rerun 5: same 175 ms jump, size and position; new jumps at 427 ms) | PLAT-020 | — | — | merged, UAT pending (C-09) |
+| C-53 | After C-51, long phone status text overprints "Connected" at 667 × 375 (C-11 rerun 5: team refusal and "Stick to move") | CTRL-001, PLAT-025 | — | — | merged, UAT pending (C-11) |
