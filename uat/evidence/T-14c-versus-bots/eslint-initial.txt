@@ -1,0 +1,14 @@
+
+/Users/randy/projects/personal/web-apps/kaki-arcade-wt/T-14c/games/tabao-rush/src/rules/bots.ts
+  198:11   error  Unnecessary conditional, comparison is always true, since `"flight" === "flight"` is true  @typescript-eslint/no-unnecessary-condition
+  738:104  error  Unnecessary optional chain on a non-nullish value                                          @typescript-eslint/no-unnecessary-condition
+
+/Users/randy/projects/personal/web-apps/kaki-arcade-wt/T-14c/games/tabao-rush/src/rules/versus-bots.test.ts
+  74:20  error  Forbidden non-null assertion            @typescript-eslint/no-non-null-assertion
+  75:52  error  Forbidden non-null assertion            @typescript-eslint/no-non-null-assertion
+  78:25  error  Forbidden non-null assertion            @typescript-eslint/no-non-null-assertion
+  83:98  error  Unsafe return of a value of type `any`  @typescript-eslint/no-unsafe-return
+  84:21  error  Forbidden non-null assertion            @typescript-eslint/no-non-null-assertion
+
+✖ 7 problems (7 errors, 0 warnings)
+

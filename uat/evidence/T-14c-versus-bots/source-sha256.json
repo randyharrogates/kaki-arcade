@@ -1,0 +1,6 @@
+{
+  "games/tabao-rush/src/rules/bots.ts": "2d59f7d26ab2321171c89678afb8dea88a3451f77b830d98897ab59f8c14f00f",
+  "games/tabao-rush/src/rules/cook-picker.ts": "b7bade036b9e16ffc4e77165b1f1b324bee6daf789f833027167aa6db37f5e08",
+  "games/tabao-rush/src/rules/game.ts": "9be6e5d32eec1f8e22b5b8eb06752ba26f910d92a755890f57aec75bebb7702f",
+  "games/tabao-rush/src/rules/versus-bots.test.ts": "85a528699138d89aab5bb9fe82eacab97a8f4be597ad43192461d17b6feaf686"
+}

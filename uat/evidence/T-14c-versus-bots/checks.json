@@ -1,0 +1,68 @@
+{
+  "requirements": [
+    "TR-053",
+    "TR-052",
+    "TR-058"
+  ],
+  "environment": {
+    "VITEST_MAX_WORKERS": "2",
+    "PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN": "false",
+    "ports": [
+      6300,
+      6301,
+      6302
+    ]
+  },
+  "checks": [
+    {
+      "command": "pnpm exec vitest run games/tabao-rush/src/rules/versus-bots.test.ts --silent=false --reporter=verbose",
+      "exit": 0,
+      "passed": 22,
+      "log": "new-tests.txt"
+    },
+    {
+      "command": "pnpm exec vitest run games/tabao-rush/src/rules/bots-round2-matrix.test.ts games/tabao-rush/src/rules/bots-every-level.test.ts games/tabao-rush/src/rules/trolley-bots.test.ts games/tabao-rush/src/rules/versus.test.ts games/tabao-rush/src/levels/levels.test.ts",
+      "exit": 0,
+      "files": 5,
+      "passed": 234,
+      "log": "regressions.txt"
+    },
+    {
+      "command": "pnpm exec vitest run games/tabao-rush --exclude '**/*.dom.test.ts'",
+      "exit": 0,
+      "files": 63,
+      "passed": 1001,
+      "expectedFail": 1,
+      "total": 1002,
+      "log": "game-non-dom.txt"
+    },
+    {
+      "command": "pnpm exec tsc -b tsconfig.build.json",
+      "exit": 0,
+      "log": "typecheck.txt"
+    },
+    {
+      "command": "pnpm exec eslint games/tabao-rush/src/rules/bots.ts games/tabao-rush/src/rules/cook-picker.ts games/tabao-rush/src/rules/game.ts games/tabao-rush/src/rules/versus-bots.test.ts --max-warnings 0",
+      "exit": 0,
+      "log": "eslint.txt"
+    },
+    {
+      "command": "pnpm run lint:design",
+      "exit": 0,
+      "scannedFiles": 708,
+      "log": "design-lint.txt"
+    },
+    {
+      "command": "pnpm exec vitest run games/tabao-rush/src/rules/versus-bots.test.ts -t 'late joins|planner source|arena 2 2v1 seed 808|production smaller'",
+      "exit": 0,
+      "passed": 4,
+      "unselected": 18,
+      "log": "post-lint-focused.txt"
+    }
+  ],
+  "validationBoundary": "Full non-DOM run once, before behaviour-preserving ESLint cleanups. Final TypeScript, ESLint, design lint and four focused cases passed after those cleanups. See slice note.",
+  "gitCommands": false,
+  "commits": false,
+  "browserTests": false,
+  "domTests": false
+}

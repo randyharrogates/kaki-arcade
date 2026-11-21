@@ -22,6 +22,24 @@ function fillTeam(state: TabaoState, size: number): TabaoState {
   const base = { ...state }; delete base.teamSize;
   return { ...base, ...(size === humans.length ? {} : { teamSize: size }), players: players.sort((a,b) => a.seat-b.seat), cooks, picks, pickRevision: (state.pickRevision ?? 0) + 1 };
 }
+/** D-368: balance once when the round starts, using spare seats and heads. */
+export function balanceVersus(state: TabaoState): TabaoState {
+  const size = Math.max(...[0, 1].map(team => state.players.filter(p => !p.bot && !p.spectating && p.team === team).length));
+  let next = state;
+  for (const team of [0, 1] as const) {
+    const kitchen = state.level.kitchenIds?.[team];
+    while (next.players.filter(p => !p.spectating && p.team === team).length < size) {
+      const seat = Array.from({ length: 8 }, (_, i) => i + 1).find(n => !next.players.some(p => p.seat === n));
+      const at = next.level.spawns.find(p => p.kitchen === kitchen && next.cooks.every(c => Math.hypot(c.x-p.x,c.y-p.y) >= SOFT_SEPARATION));
+      if (seat === undefined || !at) break;
+      const id = `wok-bot-${String(seat)}`;
+      next = { ...next, players: [...next.players, { id, seat, name: 'Bot', colour: `seat-${String(seat)}` as typeof next.players[number]['colour'], team, bot: true, joinedMidGame: false, spectating: false }].sort((a,b) => a.seat-b.seat),
+        cooks: [...next.cooks, { id, ...at, vx: 0, vy: 0, facing: at.facing ?? 2, targetTile: targetTile(next.level, at.x, at.y, at.facing ?? 2) }],
+        picks: [...(next.picks ?? []), { player: id, head: HEADS.findIndex((_, i) => !next.picks?.some(p => p.head === i)), ready: true }] };
+    }
+  }
+  return next;
+}
 /** A connected human is present and every connected cook is Ready (bots are always Ready). */
 function everyoneReady(state: TabaoState, picks: readonly NonNullable<TabaoState['picks']>[number][], inputs: StepInputs): boolean {
   return picks.some(p => !state.players.find(h => h.id === p.player)?.bot && !inputs.disconnected.includes(p.player)) && picks.every(p => p.ready || inputs.disconnected.includes(p.player));
@@ -52,7 +70,7 @@ export function pickStep(state: TabaoState, inputs: StepInputs): TabaoState {
   }
   const allReady = everyoneReady(state, picks, inputs);
   const next: TabaoState = { ...state, picks, pickSteps: (state.pickSteps ?? 0) + 1, pickRevision: (state.pickRevision ?? 0) + (picks === state.picks && !allReady ? 0 : 1), phase: allReady ? 'play' : 'pick' };
-  return allReady && state.tutorial ? tutorialKitchen(next) : next;
+  return allReady && state.tutorial ? tutorialKitchen(next) : allReady && state.versus ? balanceVersus(next) : next;
 }
 export function pickLayout(state: TabaoState, id: string): ControllerLayout {
   const own = state.picks?.find(p => p.player === id);
