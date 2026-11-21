@@ -1,6 +1,6 @@
 import { setImmediate } from 'node:timers/promises';
-import { selectQuestions } from '../../content/rabakz/src/select.js';
-import { createRng, nextFloat } from '../../packages/sim-core/src/rng.js';
+import { selectQuestions } from '../../content/rabakz/src/select';
+import { createRng, nextFloat } from '../../packages/sim-core/src/rng';
 import type { BankIndex } from '../../content/rabakz/src/schema';
 
 /** RZ-002/024: search shipped content with production selection, outside the TV event loop. */
