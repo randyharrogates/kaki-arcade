@@ -1,3 +1,4 @@
+import { PULSE_SCALE } from '../../../packages/ui/src/motion-tokens';
 import { TILE, DEPTH } from './model';
 import { VERSUS_PLAQUE_Y } from './panels';
 import { readFileSync } from 'node:fs';
@@ -67,7 +68,7 @@ it.each(['arena-1','arena-2','arena-3'])('clears score chips and maps visible ou
   const frames=JSON.parse(readFileSync(new URL('../../../assets/src/tabao-rush/stations/ingredient-crate/frames.json',import.meta.url),'utf8')) as {anchor:[number,number]}[];
   expect(versusProjectY(0.5,height)-(frames[0]?.anchor[1] ?? Infinity)).toBeGreaterThan(144);
   expect(versusProjectY(0,height,WALL_Z)).toBeGreaterThan(144);
-  expect(kitchenTop(height)).toBeGreaterThanOrEqual(55+89+(89*0.05/2)+13);
+  expect(kitchenTop(height)).toBeGreaterThanOrEqual(55+89+(89*(PULSE_SCALE-1)/2)+13);
   expect(GOLD_BOX.x+GOLD_BOX.width/2).toBe(960);
   expect(POP_BOXES[0].x+POP_BOXES[1].x+POP_BOXES[0].width).toBe(1920);
   expect(VERSUS_PLAQUE_Y+55).toBeLessThanOrEqual(TILE*DEPTH);
@@ -83,7 +84,8 @@ it.each(['arena-1','arena-2','arena-3'])('clears score chips and maps visible ou
   for(const piece of model.pieces.slice(0,model.count)){
     expect(piece.depth).toBe(-0.5);
     const plaque={x:piece.x,y:piece.y+VERSUS_PLAQUE_Y,width:TILE,height:55};
-    expect(plaque.y).toBeGreaterThanOrEqual(piece.y+35);
+    const contentsBottom=piece.y+35,contentsGap=13;
+    expect(plaque.y-contentsBottom).toBeGreaterThanOrEqual(contentsGap);
     expect(plaque.y+plaque.height).toBeLessThanOrEqual(piece.y+TILE*DEPTH);
 
   }

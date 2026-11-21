@@ -1,3 +1,4 @@
+import { THEMES } from '../../../packages/ui/src/themes';
 import { glyphWidths } from './text-widths.fixture';
 import { RECIPE_LABELS } from './view-model';
 /* eslint-disable @typescript-eslint/no-empty-function, @typescript-eslint/require-await -- Minimal Pixi/DOM stubs count allocations without a browser. */
@@ -351,8 +352,8 @@ it('TR-050 selected kitchen survives a tutorial mount; rush does not repeat on r
 });
 
 it('gates versus rasters and renders gold exit, score pulse and clear pop slots (TR-052, TR-058)',async()=>{
-  const drawn:string[]=[];
-  const ctx=new Proxy({fillText:(value:string)=>drawn.push(value),measureText:(value:string)=>({width:value.length*10}),createLinearGradient:()=>({addColorStop(){}})}, {get(target,key){return key in target?target[key as keyof typeof target]:()=>{};}});
+  const drawn:{value:string;x:number;textAlign:unknown;font:unknown;ink:unknown}[]=[];
+  const ctx=new Proxy({fillText:(value:string,x:number)=>drawn.push({value,x,textAlign:Reflect.get(ctx,'textAlign'),font:Reflect.get(ctx,'font'),ink:Reflect.get(ctx,'fillStyle')}),measureText:(value:string)=>({width:value.length*10}),createLinearGradient:()=>({addColorStop(){}})}, {get(target,key){return key in target?target[key as keyof typeof target]:()=>{};}});
   vi.stubGlobal('document',{createElement:()=>({width:0,height:0,getContext:()=>ctx})});
   const {createPanels}=await import('./panels'),{Container}=await import('pixi.js'),{createRound}=await import('../src/rules/game');
   const game=createRound({versus:true,levelId:'arena-1'});
@@ -363,7 +364,8 @@ it('gates versus rasters and renders gold exit, score pulse and clear pop slots 
   const active={...v,tick:100,gold:{dish:'chicken-rice',nextAt:1000}} as View;
   panels.update(active,false);panels.render(120,false);
   expect(panels.gold?.sprite.y).toBe(55);expect(panels.gold?.canvas.height).toBe(89);
-  expect(drawn).toContain('Chicken');expect(drawn).toContain('200 points');
+  expect(drawn.map(d=>d.value)).toContain('Chicken');expect(drawn.map(d=>d.value)).toContain('200 points');
+  for(const value of ['Gold order','Chicken rice','200 points'])expect(drawn).toContainEqual(expect.objectContaining({value,ink:THEMES['peek-poker'].accent.ink}));
   panels.update({...active,tick:121,gold:{dish:null,nextAt:1200},standings:[{team:0,place:1,score:200,extras:{rawPoints:200,stars:0,cooks:1}}]},false);
   panels.render(125,false);expect(panels.teamPanels[0]?.sprite.scale.x).toBeGreaterThan(1);
   expect(panels.goldExit?.sprite.visible).toBe(true);expect(panels.goldExit?.sprite.alpha).toBeLessThan(1);expect(panels.goldExit?.sprite.scale.x).toBeLessThan(1);
@@ -376,13 +378,23 @@ it('gates versus rasters and renders gold exit, score pulse and clear pop slots 
   expect(panels.pops.filter(p=>p.sprite.visible&&p.kitchen===v.kitchens[0]?.id)).toHaveLength(1);
   expect(panels.pops.find(p=>p.sprite.visible&&p.kitchen===v.kitchens[0]?.id)?.step).toBe(131);
   const blue=panels.pops.find(p=>p.sprite.visible&&p.kitchen===v.kitchens[1]?.id);
-  expect(blue?.sprite.x).toBe(1090);expect(blue?.ctx.textAlign).toBe('right');
+  expect(blue?.sprite.x).toBe(1090);
+  expect(drawn).toContainEqual(expect.objectContaining({value:'+100 · tip +20',x:0,textAlign:'left'}));
+  expect(drawn).toContainEqual(expect.objectContaining({value:'+100 · tip +20',x:377,textAlign:'right'}));
+  const sameStep={...active,tick:132,orderEvents:[{...served(0,132),order:20},{...served(0,132),order:21}]};
+  panels.update(sameStep,true);
+  const uploads=metrics.uploads,draws=drawn.length;
+  panels.update(sameStep,true);
+  expect(metrics.uploads).toBe(uploads);expect(drawn).toHaveLength(draws);
+  panels.render(1000,true);
+  panels.update(sameStep,true);
+  expect(metrics.uploads).toBe(uploads);expect(drawn).toHaveLength(draws);
   // Exercise the production co-op order-card path, including its actual inset and line limit.
   for(const [dish,recipe] of RECIPE_LABELS){
     drawn.length=0;
     Object.assign(ctx,{measureText:(value:string)=>({width:Array.from(value).reduce((sum,char)=>sum+(glyphWidths[/([0-9]+)px/.exec(String(Reflect.get(ctx,'font')))?.[1] ?? '34']?.[char] ?? 0),0)})});
     coop.update({...v,versus:false,kitchens:[{id:'coop',score:0,expired:0,tips:0,completed:0,stars:0,orders:[{id:100,dish,remaining:100,total:100,arrivalStep:0,warning:false}]}]},true);
-    expect(drawn.join(' ')).toContain(recipe.name);
+    expect(drawn.filter(d=>String(d.font).startsWith('34px')).map(d=>d.value).join(' ')).toContain(recipe.name);
   }
   panels.destroy();coop.destroy();
 });

@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import { tvType } from '../../../packages/ui/src/type';
-import { fittedText, versusCardTitle, goldDishTitle, versusSteps, nameText, processing, rejectionText } from './text';
+import { fittedText, versusCardLayout, versusCardTitle, goldDishTitle, versusSteps, nameText, processing, rejectionText } from './text';
 it('wraps names at 34 and never paints a word beyond its region (TR-001, TR-030)',()=>{
   const drawn:{value:string;font:string}[]=[];
   const stub={font:'',measureText(value:string){return {width:value.length*17};},fillText(value:string){drawn.push({value,font:stub.font});}};
@@ -95,24 +95,32 @@ it('draws every versus dish title in the existing two-line title band (TR-058)',
     for(const line of drawn){
       expect(line.width).toBeLessThanOrEqual(128);
       expect([21,34]).toContain(line.size);
-      // Second body baseline is 68; steps begin at baseline 89.
+      // Second body baseline is 68; steps follow the measured title ink.
       expect(line.y).toBeLessThanOrEqual(68);
     }
   }
 });
 
 import { glyphWidths } from './text-widths.fixture';
+function measuredWidth(value:string,size:string){
+  return Array.from(value).reduce((sum,c)=>{const width=glyphWidths[size]?.[c];if(width===undefined)throw new Error(`Unmapped glyph ${c} at ${size}px`);return sum+width;},0);
+}
+it('rejects unmeasured glyphs in the arena width fixture (TR-058)',()=>{
+  expect(()=>measuredCard('Rojak · special','Chop')).toThrow('Unmapped glyph');
+});
 it('fits all gold dishes and versus steps with measured glyph widths (TR-058)',()=>{
   for(const recipe of RECIPE_LABELS.values())for(const [draw,value,width] of [[goldDishTitle,recipe.name,218],[versusSteps,recipe.steps,89]] as const){
     const lines:string[]=[];
-    const stub={font:'',measureText(value:string){const size=/([0-9]+)px/.exec(stub.font)?.[1] ?? '34';return {width:Array.from(value).reduce((sum,c)=>sum+(glyphWidths[size]?.[c] ?? 0),0)};},fillText(value:string){expect(stub.measureText(value).width).toBeLessThanOrEqual(width);lines.push(value);}};
-    draw(stub as unknown as CanvasRenderingContext2D,value);expect(lines.join(' ')).toBe(value);
+    const stub={font:'',measureText(value:string){const size=/([0-9]+)px/.exec(stub.font)?.[1] ?? '34';return {width:measuredWidth(value,size)};},fillText(value:string){expect(stub.measureText(value).width).toBeLessThanOrEqual(width);lines.push(value);}};
+    const ctx=stub as unknown as CanvasRenderingContext2D;
+    if(draw===versusSteps)versusSteps(ctx,value,versusCardLayout(ctx,'Toast',value));else goldDishTitle(ctx,value);
+    expect(lines.join(' ')).toBe(value);
   }
 });
 
 it('wraps Chicken rice at body size before shrinking (TR-058)',()=>{
   const drawn:{value:string;font:string}[]=[];
-  const stub={font:'',measureText(value:string){const size=/([0-9]+)px/.exec(stub.font)?.[1] ?? '34';return {width:Array.from(value).reduce((sum,c)=>sum+(glyphWidths[size]?.[c] ?? 0),0)};},fillText(value:string){drawn.push({value,font:stub.font});}};
+  const stub={font:'',measureText(value:string){const size=/([0-9]+)px/.exec(stub.font)?.[1] ?? '34';return {width:measuredWidth(value,size)};},fillText(value:string){drawn.push({value,font:stub.font});}};
   versusCardTitle(stub as unknown as CanvasRenderingContext2D,'Chicken rice');
   expect(drawn.map(d=>d.value)).toEqual(['Chicken','rice']);
   expect(drawn.every(d=>d.font.startsWith('34px'))).toBe(true);
@@ -125,7 +133,7 @@ function measuredCard(name:string,steps:string){
   const drawn:{value:string;y:number;size:number;top:number;bottom:number;width:number}[]=[];
   const stub={font:'',measureText(value:string){
     const size=parseFloat(stub.font);
-    return {width:Array.from(value).reduce((sum,c)=>sum+(glyphWidths[String(size)]?.[c] ?? 0),0),actualBoundingBoxAscent:size===21?15.29:25,
+    return {width:measuredWidth(value,String(size)),actualBoundingBoxAscent:size===21?15.29:25,
       actualBoundingBoxDescent:/[gjpqy]/.test(value)?(size===21?5:8):0.51};
   },fillText(value:string,_x:number,y:number){const m=stub.measureText(value);drawn.push({value,y,size:parseFloat(stub.font),top:y-m.actualBoundingBoxAscent,bottom:y+m.actualBoundingBoxDescent,width:m.width});}};
   const ctx=stub as unknown as CanvasRenderingContext2D;
@@ -138,9 +146,9 @@ it('measures every recipe and identifies the unsupported Kaya card (TR-052, TR-0
   for(const [id,recipe] of RECIPE_LABELS){
     const card=measuredCard(recipe.name,recipe.steps);
     expect(card.titles.map(l=>l.value).join(' ')).toBe(recipe.name);
-    expect(card.steps.map(l=>l.value).join(' ')).toBe(recipe.steps);
     if(!card.layout.fits)unsupported.push(id);
     else {
+      expect(card.steps.map(l=>l.value).join(' ')).toBe(recipe.steps);
       expect(card.steps.length).toBeLessThanOrEqual(card.layout.size===21&&card.titles.length===1?3:2);
       for(const line of card.steps){expect(line.width).toBeLessThanOrEqual(89);expect(line.top).toBeGreaterThanOrEqual(Math.max(...card.titles.map(l=>l.bottom))+5);expect(line.bottom).toBeLessThanOrEqual(118);}
     }
@@ -148,8 +156,9 @@ it('measures every recipe and identifies the unsupported Kaya card (TR-052, TR-0
   expect(unsupported).toEqual(['kaya-toast']);
   const kaya=RECIPE_LABELS.get('kaya-toast');if(!kaya)throw new Error('Missing Kaya recipe');
   const {layout}=measuredCard(kaya.name,kaya.steps);
-  expect(layout.titleLines).toHaveLength(2);expect(layout.stepLines).toHaveLength(3);
-  expect(Array.from(kaya.name).reduce((sum,c)=>sum+(glyphWidths['21']?.[c] ?? 0),0)).toBe(129.78125);
+  expect(layout.titleLines).toHaveLength(2);expect(layout.stepLines).toHaveLength(2);
+  expect(layout.stepBottom).toBeLessThanOrEqual(118);
+  expect(measuredWidth(kaya.name,'21')).toBe(129.78125);
 });
 it('requires every arena allowed dish to clear title and patience by 5 px (TR-052, TR-058)',()=>{
   const allowed=new Set(ARENAS.flatMap(arena=>arena.allowedDishes));

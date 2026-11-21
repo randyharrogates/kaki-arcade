@@ -24,10 +24,11 @@ already merged. No rule, asset, dependency, contract or public-view changes.
   at 34 px, falling back to 21 px so it cannot enter the points band. Gold keeps
   its stipple, hatch entrance, fading/scaling exit and reduced-motion snapping.
 - Versus steps keep their 89 px region beside the existing warning triangle.
-  They use two lines at 21 px, or three lines at 21 px at baselines 76/97/118
-  when needed (Kaya toast set). This retains every step word and stays above the
-  patience bar at y123. All seven dishes have measured-width unit coverage and
-  expanded real-canvas coverage for the integrator.
+  Steps are placed from the title's measured ink, rounded up to whole-pixel
+  baselines, with at least 5 px clearance. Up to three 21 px step lines are
+  allowed only under a one-line 21 px title. Kaya toast set is unsupported in
+  versus, enforced by the arena guard. Unsupported fallbacks drop excess step
+  lines rather than overlap; real-canvas step coverage follows arena dishes.
 - The camera remains anchored to whole-pixel trim y860–873 and the exact 8 px
   gap to cards at y881. As ruled, the top clearance is at least 13 px measured
   below the 89 px chip including its centred 1.05 pulse (bottom y146.225).
@@ -55,8 +56,9 @@ At 1920 × 1080 with the 55 px safe margin:
   remain separate, with Blue right-aligned against its chip.
 - [ ] Gold first offer, refresh, serve and replacement: paired ink is readable,
   all dish names fit between label and points, exit fades/scales and score pulses.
-- [ ] All seven dishes: complete titles, gold dish line and step words; Kaya's
-  third step line clears the patience bar and the warning triangle remains clear.
+- [ ] Every arena dish (today Chicken rice): complete title, gold dish line and
+  steps; title, steps and patience bar are at least 5 px apart, and the warning
+  triangle remains clear.
 - [ ] Separate hatch arrivals/exits, sabo and ordinary throw arcs, and reduced
   motion preserve existing behaviour. Results raw points/stars belong to C-35.
 - [ ] Co-op all seven order titles, especially Chicken rice, Char kway teow and
@@ -67,17 +69,16 @@ At 1920 × 1080 with the 55 px safe margin:
 Targeted checks use `VITEST_MAX_WORKERS=2` and
 `PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false` under D-344. Final results:
 
-- `text.test.ts`, `screen.test.ts`, `versus-model.test.ts`: 41 tests passed;
-  the final additional measured Chicken/rice title case passed in the affected
-  text-only rerun (13 text cases, 42 total targeted cases).
+- `text.test.ts`, `screen.test.ts`, `versus-model.test.ts`: 46 tests passed.
 - `tsc -b tsconfig.build.json`: passed after correcting the co-op test fixture.
-- ESLint on all eight changed TypeScript files: passed with zero warnings.
+- ESLint on all six round-7 changed TypeScript files: passed with zero warnings.
 - Design lint: passed, 689 files scanned.
 
 Initial runs caught stale title assertions, missing geometry imports and fixture
 shape/lint errors; these were corrected without reducing a production constraint. No git commands, commits, DOM/browser tests, servers
 or network operations were run. Visual UAT and measured performance are pending;
-unit checks do not establish visual acceptance. No evidence folder is claimed.
+unit checks do not establish visual acceptance. Geometry evidence: `uat/evidence/T-14b-versus-screen/round6-geometry.md`;
+this is unit geometry, not screenshot evidence.
 
 ## Requests
 
@@ -98,9 +99,10 @@ must be at least 5 px, including the patience boundary at y123.
 Used ruling **(b)**: Kaya's 21 px title measures 129.78125 px against 128 px,
 so (a) cannot cover every recipe. Its three steps also cannot fit two lines
 (Grill Spread = 111.546875 px against 89 px). The unit envelope puts its
-fallback step bottom at 122.80, leaving only 0.20 px to patience. Chicken rice
-retains two 34 px title lines; measured-fixture step baselines 88.80/109.80
-leave 5 px below the title and 8.20 px above patience. Unit ink bounds are
+untrimmed fallback step bottom at 123, leaving no gap to patience. The
+round-7 fallback drops the third step line. Chicken rice
+retains two 34 px title lines; measured-fixture step baselines 89/110
+leave 5.20 px below the title and 8 px above patience. Unit ink bounds are
 conservative approximations; production uses real per-line canvas bounds.
 
 `text.test.ts` checks all seven recipes with measured advances, explicitly
@@ -117,3 +119,31 @@ No git, commits, DOM/browser tests or servers were run.
 
 Integrator: run the amended real-canvas check and inspect visual UAT. Kaya
 remains unavailable in versus; allowing it in an arena now fails the unit guard.
+
+## Round 7 close-out — TR-052, TR-058; D-360
+
+Corrected the implementation/UAT summary and evidence reference. Fixture widths
+now throw on unmapped glyphs; the amended DOM arena branch requires `fits` and
+checks every title line against the derived inset width (edited, not run).
+Unsupported fallback layouts retain `fits=false` and omit excess step lines.
+Step baselines round up to whole pixels. The kitchen geometry test uses
+`PULSE_SCALE` and explicitly names its 13 px contents gap.
+
+Panel regression coverage records each draw's text, x, alignment, font and ink:
+Red uses x0/left, Blue x377/right, co-op titles remain complete at 34 px, and
+all three gold text bands use the borrowed accent ink. Older same-step events
+skip a higher-order pop of their kitchen, including expired invisible pops;
+repeated updates are checked for unchanged uploads and draw counts.
+
+Final targeted results: 17 text + 16 screen + 13 versus-model = 46 passed.
+TypeScript build passed. ESLint on the six changed TypeScript files exited 0
+with no stdout/stderr and zero warnings. Design lint output:
+
+```text
+$ node tools/lint_design.mjs
+design lint passed: 689 file(s) scanned
+```
+
+Initial checks caught test import/expectation mistakes; corrected before the
+affected checks passed. No git, commits, DOM/browser tests or visual UAT run.
+Requests remain the integrator's real-canvas and visual acceptance checks above.

@@ -72,7 +72,7 @@ export function versusCardLayout(ctx:CanvasRenderingContext2D,value:string,steps
     ctx.font=`${String(size)}px ${fontStack.display}`;
     const titleLines=cardLines(ctx,value,VERSUS_CARD_WIDTH-2*CARD_INSET);
     const titleBottom=Math.max(34,...titleLines.map((line,i)=>34+i*size+(Number.isFinite(ctx.measureText(line).actualBoundingBoxDescent)?ctx.measureText(line).actualBoundingBoxDescent:0)));
-    const stepY=titleBottom+space[5]+ascent;
+    const stepY=Math.ceil(titleBottom+space[5]+ascent);
     const stepBottom=stepY+Math.max(0,stepLines.length-1)*21+descent;
     const fits=titleLines.length<=maxLines&&titleLines.every(line=>ctx.measureText(line).width<=VERSUS_CARD_WIDTH-2*CARD_INSET)
       &&stepMetrics.every(m=>m.width<=VERSUS_CARD_WIDTH-space[55])
@@ -81,7 +81,9 @@ export function versusCardLayout(ctx:CanvasRenderingContext2D,value:string,steps
   }
   for(const [size,lines] of [[34,1],[34,2],[21,2]] as const){const layout=candidate(size,lines);if(layout.fits)return layout;}
   // Unsupported recipes remain measurable; arena coverage must reject them before use.
-  return candidate(21,2);
+  const fallback=candidate(21,2);
+  const safeLines=fallback.stepLines.slice(0,Math.max(0,Math.min(fallback.titleLines.length===1?3:2,Math.floor((123-space[5]-fallback.stepY-descent)/21)+1)));
+  return {...fallback,stepLines:safeLines,stepBottom:fallback.stepY+Math.max(0,safeLines.length-1)*21+descent};
 }
 export function versusCardTitle(ctx:CanvasRenderingContext2D,value:string,steps=''){
   const layout=versusCardLayout(ctx,value,steps);
