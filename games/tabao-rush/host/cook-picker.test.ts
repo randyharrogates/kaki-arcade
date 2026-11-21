@@ -100,3 +100,27 @@ it.each([false, true])('TR-064 first play view leaves the picker hidden (reduced
   expect(root.children[0]?.hidden).toBe(true);
   expect(root.children[0]?.animate).not.toHaveBeenCalled();
 });
+
+it('TR-061 TR-053 taken portraits retain tint and owner badge, rail names cooks and team row names leader', () => {
+  vi.stubGlobal('document', { createElement: () => new ElementStub() });
+  vi.stubGlobal('matchMedia', () => ({ matches: true }));
+  const root = new ElementStub();
+  const picker = createCookPicker(root as unknown as HTMLElement, new Map([['cap-mask', 'mask.webp']]));
+  const state = tabaoRush.init(42, [
+    { id: 'p1', seat: 1, name: 'Randy', colour: 'seat-1' },
+    { id: 'p4', seat: 4, name: 'Player 4', colour: 'seat-4' },
+  ], {}, EMPTY_SETUP);
+  const base = tabaoRush.publicView(state) as View;
+  picker.update({ ...base, pickLeader: 'p1', picks: (base.picks ?? []).map(p => ({ ...p, ready: p.player === 'p1' })) }, 1920, 1080);
+  const screen = root.children[0], card = screen?.children[2]?.children[0];
+  expect(card?.dataset).toHaveProperty('taken', 'true');
+  expect(card?.children[1]?.children[1]?.hidden).toBe(false);
+  expect(card?.children[1]?.children[1]?.style).toHaveProperty('backgroundColor', 'var(--ka-seat-1)');
+  expect(card?.children[3]?.hidden).toBe(false);
+  expect(card?.children[3]).toHaveProperty('textContent', '1');
+  expect(screen?.children[3]?.children[0]?.children[1]).toHaveProperty('textContent', 'Randy · Cap · ✓ Ready');
+  expect(screen?.children[3]?.children[1]?.children[1]).toHaveProperty('textContent', 'Player 4 · choosing');
+  expect(screen?.children[4]).toHaveProperty('textContent', 'Randy: Team size ‹ 2 cooks › · ↓ to change · Circle confirms · Cross returns');
+  const css = readFileSync(new URL('./cook-picker.css', import.meta.url), 'utf8');
+  expect(css).not.toContain('--ka-opacity-taken');
+});

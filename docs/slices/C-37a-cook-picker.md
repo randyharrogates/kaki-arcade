@@ -98,3 +98,48 @@ Team setup, game settings and Rabakz are outside this round. No dependencies wer
 Integrator: resolve the untouched `games/tabao-rush/src/level-select.ts:35` optional-team
 hand-off error before the batch typecheck. Run the named DOM test and batch UAT matrix;
 review the shared heading/portrait shell adjustment with the level selector too.
+
+## Round 2 — taken visibility and cursor clearance
+
+TR-061, TR-053; D-357, D-359. Requested by Randy through the integrator at
+943b880f. Opened and inspected the integrator's real TV fixture screenshot:
+`/Users/randy/projects/personal/web-apps/kaki-arcade/.playwright-mcp/c37a/tv-1920-light-no-preference.png`.
+It shows faded taken cooks and cursors covering Cap's name and portrait.
+
+### Changes
+
+- Removed taken-image/mask opacity. Taken cards retain the real portrait and existing
+  apron tint, explicit tick/taken/seat copy, and now a separate seat-coloured owner badge.
+- Reserved a two-row band below each cook name, above the portrait box. Cursor badges
+  use 34 px tokens and 13 px gaps, keeping their 5 px outlines clear of each other.
+  The band reserves room even when empty, so portraits do not move as cursors arrive.
+  Available portraits retain their art and colour; portrait space is reduced for the band.
+- Ready rail includes the cook name (`Randy · Cap · ✓ Ready`); unready players show
+  `Player 4 · choosing`. The team-size row already used the authoritative leader name;
+  added regression coverage with Randy as leader and retained the requested short copy.
+- Extended the existing DOM fixture with a named leader and 1/4/8 cursor cases at both
+  TV sizes, in the existing theme/motion matrix. Assertions cover non-intersection with
+  the portrait box, card containment and mutual clearance including badge outlines,
+  full taken-image/mask opacity, owner badges, rail copy and leader copy.
+
+### Checks
+
+- Stub-only `host/cook-picker.test.ts`: pass, 8 tests, including owner/tint, ready cook
+  names and named leader copy. No DOM/browser environment.
+- `tsc -b tsconfig.build.json`: pass (the round 1 unrelated blocker is resolved upstream).
+- ESLint on the three changed TypeScript files: pass, zero warnings.
+- Design lint: pass, 691 files scanned.
+- DOM/browser tests, full verification, git and commits: not run, as requested.
+
+### Close-out
+
+Implementation is ready for the integrator's DOM run and screenshot inspection.
+Changes are limited to the picker TS/CSS, its stub and DOM test files, this note and
+`uat/evidence/C-37a-cook-picker/round-2.md`. No dependencies or shared trackers changed.
+No new rendered evidence was produced; visual acceptance remains pending.
+
+### Requests
+
+Integrator: re-run `games/tabao-rush/host/cook-picker.dom.test.ts` and inspect the TV
+at 1920 × 1080 and 1280 × 720, especially portrait readability with the reserved band,
+full-strength taken portraits, owner badges, cursor outline clearance and ready cook names.

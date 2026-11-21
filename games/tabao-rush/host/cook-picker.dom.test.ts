@@ -21,11 +21,12 @@ it('TR-061 PLAT-020 option A fits TV safe margins with eight cursors, rail and r
       import {LayoutEngine} from '${path('../../../packages/controller-kit/src/layout-renderer.ts')}';
       import {createCookPicker} from '${path('./cook-picker.ts')}';
       import {tabaoRush} from '${path('../src/rules/game.ts')}';
-      const players=Array.from({length:8},(_,i)=>({id:'p'+i,seat:i+1,name:'Player '+(i+1),colour:'seat-'+(i+1)}));
+      const players=Array.from({length:8},(_,i)=>({id:'p'+i,seat:i+1,name:i===0?'Randy':'Player '+(i+1),colour:'seat-'+(i+1)}));
       const state=tabaoRush.init(808,players,{}, {data:{},saved:null,teams:false});
       const view={...tabaoRush.publicView(state),pickLeader:'p0',picks:state.picks.map((p,i)=>({...p,cursor:0,ready:i<3}))};
       const screen=createCookPicker(document.body,new Map(${JSON.stringify(portraits)}));
-      screen.update(view,innerWidth,innerHeight);
+      window.renderTV=(count)=>screen.update({...view,players:view.players.slice(0,count),picks:view.picks.slice(0,count)},innerWidth,innerHeight);
+      window.renderTV(8);
       window.renderPhone=()=>{
         screen.destroy();
         const layout=tabaoRush.controllerLayout(state,'p7');
@@ -55,8 +56,28 @@ it('TR-061 PLAT-020 option A fits TV safe margins with eight cursors, rail and r
           const b=node.getBoundingClientRect(),scale=innerWidth/1920;
           return b.left>=55*scale-0.01 && b.top>=55*scale-0.01 && b.right<=innerWidth-55*scale+0.01 && b.bottom<=innerHeight-55*scale+0.01;
         }))).toBe(true);
-        const boxes = await page.locator('.tr-cook-cursor .tr-cook-seat').evaluateAll(nodes=>nodes.map(node=>{const r=node.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height};}));
-        for (const [i,a] of boxes.entries()) for (const b of boxes.slice(i+1)) expect(a.x+a.w<=b.x || b.x+b.w<=a.x || a.y+a.h<=b.y || b.y+b.h<=a.y).toBe(true);
+        expect(await page.getByText('Randy · Cap · ✓ Ready',{exact:true}).count()).toBe(1);
+        expect(await page.getByText('Player 4 · choosing',{exact:true}).count()).toBe(1);
+        expect(await page.locator('.tr-cook-team').textContent()).toBe('Randy: Team size ‹ 8 cooks › · ↓ to change · Circle confirms · Cross returns');
+        expect(await page.locator('.tr-cook-card[data-taken="true"] img, .tr-cook-card[data-taken="true"] .tr-cook-apron').evaluateAll(nodes=>nodes.every(node=>getComputedStyle(node).opacity==='1'))).toBe(true);
+        expect(await page.locator('.tr-cook-owner:not([hidden])').count()).toBe(3);
+        for (const count of [1,4,8]) {
+          await page.evaluate(count=>{ (Reflect.get(window,'renderTV') as (count:number)=>void)(count); },count);
+          const badges = page.locator('.tr-cook-cursor:not([hidden]) .tr-cook-seat');
+          expect(await badges.count()).toBe(count);
+          const boxes = await badges.evaluateAll(nodes=>nodes.map(node=>{
+            const r=node.getBoundingClientRect(),outline=parseFloat(getComputedStyle(node).outlineWidth)*innerWidth/1920;
+            return {x:r.x-outline,y:r.y-outline,w:r.width+2*outline,h:r.height+2*outline};
+          }));
+          const portrait = await page.locator('.tr-cook-art').first().boundingBox();
+          const card = await page.locator('.tr-cook-card').first().boundingBox();
+          if (!portrait || !card) throw Error('Missing portrait or card box');
+          for (const [i,a] of boxes.entries()) {
+            expect(a.x+a.w<=portrait.x || portrait.x+portrait.width<=a.x || a.y+a.h<=portrait.y || portrait.y+portrait.height<=a.y).toBe(true);
+            expect(a.x>=card.x && a.y>=card.y && a.x+a.w<=card.x+card.width && a.y+a.h<=card.y+card.height).toBe(true);
+            for (const b of boxes.slice(i+1)) expect(a.x+a.w<=b.x || b.x+b.w<=a.x || a.y+a.h<=b.y || b.y+b.h<=a.y).toBe(true);
+          }
+        }
         expect(await page.locator('.tr-cook-cursor').first().evaluate(node=>getComputedStyle(node).transitionDuration)).toBe(reducedMotion==='reduce'?'0s':'0.233s');
         expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth && document.documentElement.scrollHeight<=innerHeight)).toBe(true);
         await page.close();

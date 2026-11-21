@@ -15,7 +15,8 @@ export function createCookPicker(root: HTMLElement, portraits: ReadonlyMap<strin
     const tint = document.createElement('span'); tint.className = 'tr-cook-apron';
     const mask = portraits.get(`${head}-mask`); if (mask) tint.style.maskImage = `url("${mask}")`; else tint.hidden = true;
     const taken = document.createElement('span'); taken.className = 'tr-cook-taken';
-    art.append(image,tint); cell.append(name,art,taken); grid.append(cell); return { cell,tint,taken,mask };
+    const owner = document.createElement('span'); owner.className = 'tr-cook-seat tr-cook-owner'; owner.hidden = true;
+    art.append(image,tint); cell.append(name,art,taken,owner); grid.append(cell); return { cell,tint,taken,mask,owner };
   });
   // Allocate all seat nodes at mount. Publication only changes text/styles, never a draw loop.
   const cursors = Array.from({length:8}, () => {
@@ -44,11 +45,16 @@ export function createCookPicker(root: HTMLElement, portraits: ReadonlyMap<strin
       visible = picking;
       if (previous && previous.picks === view.picks && previous.players === view.players && previous.pickLeader === view.pickLeader) return;
       previous = view;
-      cells.forEach(({cell,tint,taken,mask},index) => {
+      cells.forEach(({cell,tint,taken,mask,owner},index) => {
         const pick = view.picks?.find(p => p.head === index && p.ready);
         const player = view.players.find(p => p.id === pick?.player);
         cell.dataset.taken = String(Boolean(player));
         tint.hidden = !player || !mask;
+        owner.hidden = !player;
+        if (player) {
+          owner.textContent = String(player.seat); owner.style.backgroundColor = colourTokenVar(player.colour);
+          owner.setAttribute('aria-label', `Taken by Seat ${String(player.seat)}`);
+        }
         if (player) tint.style.backgroundColor = colourTokenVar(player.team === undefined ? player.colour : player.team === 0 ? 'team-red' : 'team-blue');
         taken.textContent = player ? `✓ Taken · Seat ${String(player.seat)}` : 'Available';
       });
@@ -65,18 +71,18 @@ export function createCookPicker(root: HTMLElement, portraits: ReadonlyMap<strin
           const other = view.players[i], otherPick = view.picks?.find(p => p.player === other?.id);
           if (other && !other.bot && !other.spectating && (otherPick?.cursor ?? otherPick?.head) === focus) stack++;
         }
-        // Two rows of four badges fit even when all eight cursors share one portrait.
+        // Two rows of four badges occupy the reserved band below the name, above the portrait.
         const transform = `translate(calc(${String(focus%4)} * (100% + var(--ka-space-21)) / 4), calc(${String(Math.floor(focus/4))} * (100% + var(--ka-space-21)) / 2))`;
         cursor.layer.dataset.held = String(pick?.held === true);
         cursor.layer.hidden = cursor.layer.hidden || focus === 8;
         cursor.layer.style.transform = transform;
-        cursor.badge.style.left = `calc(var(--ka-space-13) + ${String(stack%4)} * (var(--ka-space-55) + var(--ka-space-8)))`;
-        cursor.badge.style.top = `calc(var(--ka-space-13) + ${String(Math.floor(stack/4))} * (var(--ka-space-55) + var(--ka-space-8)))`;
+        cursor.badge.style.left = `calc(var(--ka-space-13) + ${String(stack%4)} * (var(--ka-space-34) + var(--ka-space-13)))`;
+        cursor.badge.style.top = `calc(var(--ka-space-55) + ${String(Math.floor(stack/4))} * (var(--ka-space-34) + var(--ka-space-13)))`;
         for (const badge of [cursor.badge,row.badge]) {
           badge.style.backgroundColor = colourTokenVar(player.colour); badge.textContent = String(player.seat);
           badge.setAttribute('aria-label',`Seat ${String(player.seat)}`);
         }
-        row.text.textContent = `${player.bot ? `Bot ${String(player.seat)}` : player.name} · ${pick?.ready ? '✓ Ready' : 'Not ready'}`;
+        row.text.textContent = `${player.bot ? `Bot ${String(player.seat)}` : player.name} · ${pick?.ready ? `${cookName(pick.head)} · ✓ Ready` : 'choosing'}`;
         if (pick?.ready && !cursor.ready && !reducedMotion()) {
           const motion = pulse(); cursor.badge.animate(motion.keyframes,motion.options);
         }
