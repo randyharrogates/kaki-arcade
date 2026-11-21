@@ -3,6 +3,7 @@ import type { View } from './model';
  * other drawn field; controller-only action previews do not force a redraw. */
 export function sameDrawing(a:View|undefined,b:View):boolean {
   if(!a)return false;
+  if(a.trolley?.tile!==b.trolley?.tile)return false;
   if(a.tutorial?.step!==b.tutorial?.step)return false;
   if(a.phase!==b.phase||a.picks!==b.picks)return false;
   if(a.tick!==b.tick||a.level!==b.level||a.timer.remaining!==b.timer.remaining||a.cooks.length!==b.cooks.length||a.items.length!==b.items.length||a.players.length!==b.players.length||a.stations.length!==b.stations.length||a.kitchens.length!==b.kitchens.length||a.orderEvents!==b.orderEvents)return false;

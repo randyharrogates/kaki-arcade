@@ -4,7 +4,7 @@ What actually works today. Kept honest: if it has not been seen working in UAT, 
 listed as working. Updated in the same slice as any change (`WORKFLOW.md` step 5). One short
 bullet per feature; the detail is in `docs/slices/`, `CHANGELOG.md` and `DECISIONS.md`.
 
-**Last updated:** 2026-11-20 · **Milestone:** M0 complete; build started 2026-11-16 on Randy's go
+**Last updated:** 2026-11-21 · **Milestone:** M0 complete; build started 2026-11-16 on Randy's go
 (D-043). Design gate closed 2026-11-16 (table below).
 
 ## Works
@@ -168,8 +168,9 @@ bullet per feature; the detail is in `docs/slices/`, `CHANGELOG.md` and `DECISIO
 - The wok shake (T-08b)
   (ring contrast, step-row offset, larger leader hint).
 - Wok Kaki: bots fill short-handed rooms to the leader's chosen team size (T-12, merged 2026-11-21, UAT pending). Level 1 is the real round (T-17, merged, UAT pending) and the TV draws its baked Blender background (T-20, merged 2026-11-20; the bake's flat margin and plated racks are re-baked in A-06b, D-331), with T-07's placeholder cues instead of the
-  A-05 sprite and step words instead of the A-11 icons; real levels, twists and layouts fair at
-  eight cooks (T-11); the other six levels and the arenas (A-06b).
+  A-05 sprite and step words instead of the A-11 icons; the eight co-op levels with twists, a moving trolley and fires from level 5 (T-11) and a
+  trimmed Blender bake for every level (A-06b) are merged, UAT pending (2026-11-21); the versus
+  arenas (T-14), level select (T-13) and sound (T-15) are not built yet.
 - No real game has a benchmark scene, so Auto means Full (until T-17); no settings screen for Full
   or Lower (C-13 part 2).
 - No save when the page closes mid-match (Rabakz solo, R-06); relay credentials (C-02).

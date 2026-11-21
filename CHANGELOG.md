@@ -2,6 +2,15 @@
 
 Newest first. One entry per closed slice, naming the requirement IDs.
 
+## 2026-11-21 — K-06b merged (D-341, D-344)
+- CTRL-007, CTRL-002: the motion status row never pushes a control below its floor; on a sideways iPhone the face buttons stay 110 px (the row sits over the stick column), and on the shortest Safari screen they scale exactly as without motion. Conformance places motion layouts with the same function as the phone.
+
+## 2026-11-21 — T-11 and A-06b merged (D-318, D-342)
+- TR-050, TR-040, TR-010: Wok Kaki has eight co-op levels across the kopitiam, hawker centre, pasar malam and zi char venues, each with its own layout and twist (lunch rush, pass counters, a moving trolley that reverses when blocked); dishes arrive gradually and fires start from level 5.
+- TR-009: a throw hops over the trolley in two legs.
+- TR-051, TR-057, PERF-024: every level and the test kitchen has a trimmed Blender bake with empty dish racks; only the chosen level's bake is decoded.
+- PERF-023: the budget check measures one round at a time (D-342); the largest Wok Kaki round is 6.91 MB of 8 MB.
+
 ## 2026-11-21 — K-06 merged (D-318 as amended)
 - CTRL-003, CTRL-007: the controller kit drives tilt, shake and swipe parts; on iPhone a full-area "Tap to enable motion" step (with Not now) covers the controls until motion is on or off, the choice is kept for the page per kind, and a refused, unavailable or silent sensor falls back to the part's buttons with a plain note (D-335).
 - CTRL-002: a grid badge may carry its own accessible label, so Wok Kaki's bot cells read "Bot 2".

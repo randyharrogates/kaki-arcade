@@ -54,7 +54,8 @@ uat/
 docs/
 ```
 
-- Controller placement dependency: controller-kit imports the pure `@kaki/platform/{layout,phone-placement,phone-placement-types,private-placement}` exports; conformance imports those same modules. They depend on the phone contract and the pure UI line-height token, never the renderer or DOM.
+- Controller placement dependency: controller-kit imports the pure `@kaki/platform/{layout,phone-placement,phone-placement-types,private-placement}` exports; conformance imports those same modules.
+- Motion status row (K-06b, D-341): a layout with a visible tilt or shake part reserves a 21 px status row, and `placeController` places it (it takes the row height as an input and returns the row's box with the part boxes). Where the controls fit with a full-width row it spans the area; otherwise it takes height only from the stick's column, so no control goes below its floor because of it. Conformance checks motion layouts without a private view with `checkPrivatePhoneFit` (the same `placeController` call the phone makes, D-306), not the board-4 packer, and names the motion row in its failure text. They depend on the phone contract and the pure UI line-height token, never the renderer or DOM.
 
 ## 3. The game interface (PLAT-030 to PLAT-033)
 

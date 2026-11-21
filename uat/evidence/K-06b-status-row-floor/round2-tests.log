@@ -1,0 +1,9 @@
+
+ RUN  v4.1.12 /Users/randy/projects/personal/web-apps/kaki-arcade-wt/K-06b
+
+
+ Test Files  4 passed (4)
+      Tests  85 passed (85)
+   Start at  11:58:07
+   Duration  3.51s (transform 853ms, setup 0ms, import 1.11s, tests 2.94s, environment 0ms)
+

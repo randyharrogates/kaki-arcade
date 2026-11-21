@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { action, arcHeight, cookPosition, FixedPool, flightProgress, ITEM_CAP, lerp } from './model';
+import { action, arcHeight, cookPosition, FixedPool, flightPose, flightProgress, ITEM_CAP, lerp } from './model';
 import type { View } from './model';
 import type { Item } from '../src/rules/state';
 describe('T-07 motion and fixed pools (TR-062, PERF-001)',()=>{
@@ -57,4 +57,31 @@ it('reserves the HUD gap for the full review kitchen and uses exact urgency boun
   expect(projectX(0,15)).toBeGreaterThanOrEqual(55);expect(projectX(15,15)).toBeLessThanOrEqual(1920-55);
   expect(projectY(0,6)).toBeGreaterThanOrEqual(55);expect(projectY(6,6)).toBeLessThanOrEqual(HUD_TOP-55);
   expect(orderUrgency(100,100)).toBe(0);expect(orderUrgency(51,100)).toBe(0);expect(orderUrgency(50,100)).toBe(1);expect(orderUrgency(26,100)).toBe(1);expect(orderUrgency(25,100)).toBe(2);
+});
+
+it('TR-051 reserves a trolley slot when cook, item, shadow and fire slots are at the cap', async () => {
+  const {FixedPool,spriteCapacity}=await import('./model');
+  const draws=5,stations=34;
+  const pool=new FixedPool(spriteCapacity(draws,stations),()=>({visible:false}));
+  for(let i=0;i<3146;i++) expect(pool.take()).toBeDefined();
+  expect(pool.take()).toBeDefined(); // trolley
+  expect(pool.used).toBe(3147);
+  expect(pool.entries).toHaveLength(3147);
+  expect(pool.overflow).toBe(0);
+  expect(pool.take()).toBeUndefined();
+  expect(pool.overflow).toBe(1);
+});
+
+it('TR-009/TR-050 evaluates both arcs continuously at their shared endpoint', () => {
+  const item: Item = { id: 1, kind: 'raw', place: { kind: 'flight', start: { x: 1, y: 1 },
+    end: { x: 5, y: 1 }, hop: { start: { x: 5, y: 1 }, end: { x: 5.5, y: 2.5 }, duration: 9 },
+    rest: { kind: 'floor', tile: 25 }, startStep: 0, duration: 23, thrower: 'a' } };
+  const pose = { x: 0, y: 0, height: 0, release: 0 };
+  expect(flightPose(item, 23, pose)).toEqual({ x: 5, y: 1, height: 0, release: 0 });
+  expect(flightPose(item, 22.999, pose).x).toBeCloseTo(5, 3);
+  expect(flightPose(item, 27.5, pose)).toEqual({ x: 5.25, y: 1.75, height: 30 * Math.hypot(0.5, 1.5), release: 0 });
+  expect(flightPose(item, 32, pose)).toEqual({ x: 5.5, y: 2.5, height: 0, release: 0 });
+  if (item.place.kind !== 'flight' || !item.place.hop) throw new Error('Missing hop fixture');
+  const shortHop: Item = { ...item, place: { ...item.place, hop: { ...item.place.hop, end: { x: 6, y: 1 } } } };
+  expect(flightPose(shortHop, 27.5, pose).height).toBe(30);
 });

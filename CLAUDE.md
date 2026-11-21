@@ -26,10 +26,11 @@ or art work: `docs/DESIGN.md`. This file is the short binding version; the docs 
    final art) until Randy has chosen from every board in `docs/DESIGN.md` §5; code that draws
    nothing may proceed (PRD NN-6 as amended). Boards are published as artifacts with options, including a
    golden-ratio variant.
-   **Every design or graphics choice is put to Randy as an artifact**, at the gate and at any
+   **Every design or graphics choice is published as an artifact board**, at the gate and at any
    time after it: real rendered or built options side by side, never a description alone. Each
    option states its cost against `docs/PERFORMANCE.md` (no lag is allowed), and an option that
-   cannot meet a budget is marked as such. Record the choice in `docs/DECISIONS.md`.
+   cannot meet a budget is marked as such. Under rule 10 the integrator's recommendation is then
+   taken without waiting; record the choice, the options and the board link in `docs/DECISIONS.md`.
 6. **No lag.** The budgets in `docs/PERFORMANCE.md` are requirements. `pnpm verify` fails when
    one is exceeded. Fix the cause; never loosen a threshold.
 7. **Originality.** Wok Kaki is an original game. Do not copy the name, characters, art,
@@ -41,8 +42,20 @@ or art work: `docs/DESIGN.md`. This file is the short binding version; the docs 
    a small fix directly at merge. Codex also does image generation (`AGENTS.md`). If you are an
    issue agent: stay inside the paths your issue owns, never edit the shared trackers, the PRD,
    the contracts or the lockfile, and never merge (`docs/PLAN.md` §5).
-9. **Stop at human gates.** The design gate, the end of each milestone, anything that costs
-   money, publishes publicly or touches DNS, and any spike result that contradicts the plan.
+9. **Stop at human gates.** Anything that costs money, publishes publicly, deploys or touches
+   DNS; making the repo public or pushing main; and changes to the files only Randy changes
+   (rule 1). Everything else is decided under rule 10.
+10. **Decide by recommendation (Randy, 2026-11-21, D-345 — important).** Every open choice,
+   including design, graphics, tuning and process choices, is decided by the integrator's own
+   recommendation without waiting for Randy. Log it in `docs/DECISIONS.md` with the options and
+   the reason (and the board link for a design choice), close the open question, and carry on.
+   Randy may overrule later. Only the rule 9 gates still stop.
+11. **Test once per layer (Randy, 2026-11-21, D-344/D-345 — important).** Do not run the same
+   suite three times per issue. Codex runs only the tests for the files it changes (plus any the
+   brief names), `tsc -b`, ESLint on changed files and the design lint — never the whole game or
+   workspace suite. Reviewers read the code and run at most one targeted test file. The full
+   check runs once per merge batch on main after clean reviews, not once per issue. Never
+   loosen a threshold or conformance check to save time.
 
 ## Design rules (Randy's standing rules — binding for interface and gameplay)
 
