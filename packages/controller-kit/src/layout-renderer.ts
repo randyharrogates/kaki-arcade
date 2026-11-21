@@ -8,6 +8,7 @@ import { PHONE } from '@kaki/platform/layout';
 import type { Size } from '@kaki/ui';
 import { MotionParts, SwipePart } from './motion-parts';
 import { layoutFit, layoutPartStyle } from './layout-fit';
+import { surfaceBox } from './remote-geometry';
 import { Stick } from './stick';
 import { pulseStatusTitle } from './status-title';
 import { DPad } from './buttons';
@@ -386,13 +387,11 @@ export function LayoutEngine(props: LayoutEngineProps) {
           backgroundColor: css.backgroundColor, backgroundImage: css.backgroundImage,
           // Gradients with auto size use their painting box. Copy that box too,
           // rather than resizing the felt to the shorter play area.
-          left: `${String(origin.left-box.left)}px`, top: `${String(origin.top-box.top)}px`,
-          width: `${String(origin.width)}px`, height: `${String(origin.height)}px`,
+          ...surfaceBox(origin, box, css.backgroundPosition),
           right: 'auto', bottom: 'auto',
           // Resolve auto gradients so private crossfade covers can reuse the
           // same image size even when their own boxes are smaller.
           backgroundSize: css.backgroundSize.split(',').map(size => size.trim() === 'auto' || size.trim() === 'auto auto' ? `${String(origin.width)}px ${String(origin.height)}px` : size.trim()).join(', '),
-          backgroundPosition: css.backgroundPosition,
         });
       }
     };
