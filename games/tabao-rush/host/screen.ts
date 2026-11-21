@@ -1,3 +1,4 @@
+import { space } from '../../../packages/ui/src/scale';
 import { versusProjectY } from './versus-model';
 import type { Sound } from '@kaki/platform';
 import { createKitchenSound } from './sound';
@@ -6,7 +7,7 @@ import { trolleyFrame, trolleyX, trolleyY } from './trolley-sprite';
 import { matchingBake } from './bake';
 import { roundLevel } from '../src/levels/round';
 import type { ContentBoundsProps } from '../../../packages/platform/src/game/presentation';
-import { wokContentBounds, rasterContentBounds } from './content-bounds';
+import { wokContentBounds, rasterContentBounds, hudContentBounds } from './content-bounds';
 import { TUTORIAL_LEVEL } from '../src/rules/tutorial';
 import { duration, bezierAt, bezier } from '../../../packages/ui/src/motion-tokens';
 import { createTutorial, TUTORIAL_OFFSET } from './tutorial';
@@ -351,9 +352,9 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
   // PLAT-034: read-only content bounds for the production room chip. No frame work. The kitchen box starts at
   // the baked wall tops; on level 1 every corner is then taken and the chip uses its compact fallback (D-332).
   const measureContent = () => wokContentBounds(root, innerWidth, innerHeight, () => rasterContentBounds(stage.children, background,
-    { x: worldX(0)+stage.position.x, y: projectY(0,view.level.height,WALL_Z), width: view.level.width*TILE, height: worldY(view.level.height)-projectY(0,view.level.height,WALL_Z) }, panels.labels.map(label=>label.sprite)).concat(
-    // The first order card arrives after the chip has placed itself; keep its slot clear during play.
-    view.phase === 'tutorial' ? [] : [{ x: CARD_LAYOUT.x, y: CARD_LAYOUT.y, width: CARD_LAYOUT.width, height: CARD_LAYOUT.height }]));
+    { x: worldX(0)+stage.position.x, y: projectY(0,view.level.height,WALL_Z), width: view.level.width*TILE, height: worldY(view.level.height)-projectY(0,view.level.height,WALL_Z) }, [...panels.labels.map(label=>label.sprite), ...panels.reservedSprites]).concat(
+    // Fixed reservations include every order that can arrive during the round.
+    view.phase === 'tutorial' ? [] : hudContentBounds(!!view.versus, CARD_LAYOUT, panels.layoutWidths.map(width=>Math.max(space[377],width)))));
   boundsReady = true;
   currentBounds?.(measureContent);
   return { update, destroy() { currentBounds?.(null); destroyed=true; cancelAnimationFrame(frame); app.destroy(true,{children:true}); panels.destroy(); picker.destroy(); tutorial.destroy(); generatedKitchens.forEach(texture => { texture.destroy(true); }); backgroundTexture?.destroy(true); assets.destroy(); }, capacity: pool.entries.length };
