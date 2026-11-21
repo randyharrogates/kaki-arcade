@@ -2487,3 +2487,55 @@ wake-hint overlap changes were left alone. No new runtime evidence or UAT pass
 is claimed. Integrator: rerun C-29d with --timeout-min 20 and R-04, inspect the
 results captures and any button-failures still/diagnostics; route genuine app
 failures separately rather than lowering control size floors.
+
+## Round 48 — R-06 fit measurements and R-08 Start diagnostics
+
+Requirements: RZ-013/015, DATA-002 (R-06); RZ-014, PLAT-025/033
+(R-08). Read rerun8-notes.md and both logs; opened R-06's
+36-host-failure.png and R-08's 01-host-failure.png under rerun8-1122.
+
+R-06 now reports scrollWidth/clientWidth/scrollHeight/clientHeight, explicit
+element and parent rectangles, and computed overflow/text-overflow alongside
+line/font measurements. Overflow fails above 1 px, allowing integer CSSOM
+rounding of fractional text metrics. The still shows the whole Best 1550;
+Screen.tsx renders a plain nowrap span with no hidden overflow or ellipsis
+on that span or its header-detail parent. This supports rounding rather than
+text clipping; the rerun must supply the actual numbers. Larger overflow still
+fails as an app fault with all measurements. Node UAT imports now omit .js.
+Discrepancy: this worktree's screen.css does not contain the brief's C-72
+`.rz-frame:not(.rz-results) .rz-header > * { flex: none }` rule. No app repair
+was attempted; integrator should reconcile that source version before judging
+new evidence. No numeric overflow values are claimed from the old still.
+
+R-08 intentionally opens seven initial phones, not eight: Guest8 is never
+opened, seated or watching. At question two a new eighth phone opens as
+R08Newcomer, testing next-question admission (RZ-014, D-234). Retained this
+purpose and added an explicit seven-marker assertion at team setup. Starting
+with eight would remove the seat needed by that test.
+
+Both the leader tvAction Start and the subsequent first-question wait are now
+inside an error wrapper. Failure includes every team-Start receipt verbatim
+(accepted, reason, actorSeat, leaderSeat, teamCount, players, time and sequence),
+plus each phone's sent actions and received private views in seat order.
+The passive send wrapper forwards all payloads unchanged. This exposes the
+leader Circle's viewRev/epoch and the delivered team revisions even if strict
+revision rejection occurs before a Start receipt is emitted. No raw leader
+Start bypass or revision rewrite was added.
+
+Code inspection: host.ts teamInput requires current viewRev; the observed
+follower not-leader branch emits its receipt and returns without reviseTeams.
+Its raw rev:0 is not consulted there and cannot itself stale the leader.
+Leader console-menu Enter separately requires current viewRev before invoking
+teams-start. The old log has no receipt or sent-message data, so it cannot
+establish a refused valid leader Start. Integrator: rerun, inspect all receipts
+and wire revisions; a valid leader refusal requires app repair outside this
+round. Stop there rather than masking it in the script.
+
+### Close-out and Requests
+
+Both TypeScript checks, changed-file ESLint with zero warnings, design lint
+(746 files), and loadcheck (2/2 slice modules) passed using
+VITEST_MAX_WORKERS=2 and PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false.
+Only R-06, R-08 and this note were edited. No git, app changes, installs,
+network, DOM tests, pnpm uat/perf or full suite. No new runtime evidence or
+UAT pass is claimed; rerun evidence remains the integrator's next step.
