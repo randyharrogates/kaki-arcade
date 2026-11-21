@@ -172,8 +172,8 @@ export function createPanels(stage:Container,assets:Assets,stationCount:number,l
       const patience=Math.ceil(order.remaining/order.total*89),urgency=orderUrgency(order.remaining,order.total);
       if(card.patience!==patience||card.urgency!==urgency){
         paper(card.ctx,cardWidth,HEIGHT);const recipe=RECIPE_LABELS.get(order.dish);
-        card.ctx.fillStyle=theme.panel.ink;if(view.versus)versusCardTitle(card.ctx,recipe?.name ?? order.dish);else text(card.ctx,recipe?.name ?? order.dish,8,34,34,cardWidth-16,true);
-        card.ctx.fillStyle=theme.panel.ink;if(view.versus)versusSteps(card.ctx,recipe?.steps ?? '');else fittedText(card.ctx,recipe?.steps ?? '',8,89,21,cardWidth-55,false,tvType.label);
+        card.ctx.fillStyle=theme.panel.ink;const cardText=view.versus?versusCardTitle(card.ctx,recipe?.name ?? order.dish,recipe?.steps ?? ''):undefined;if(!view.versus)text(card.ctx,recipe?.name ?? order.dish,8,34,34,cardWidth-16,true);
+        card.ctx.fillStyle=theme.panel.ink;if(view.versus)versusSteps(card.ctx,recipe?.steps ?? '',cardText);else fittedText(card.ctx,recipe?.steps ?? '',8,89,21,cardWidth-55,false,tvType.label);
         if(urgency===2){const c=card.ctx,x=cardWidth-34-8,y=HEIGHT-55;c.strokeStyle=theme.panel.ink;c.lineWidth=5;c.beginPath();c.moveTo(x+17,y);c.lineTo(x+34,y+34);c.lineTo(x,y+34);c.closePath();c.stroke();c.beginPath();c.moveTo(x+17,y+8);c.lineTo(x+17,y+21);c.stroke();c.fillStyle=theme.panel.ink;c.fillRect(x+15,y+26,5,5);}
         card.ctx.fillStyle=THEMES.console.panel.edge.colour;card.ctx.fillRect(8,HEIGHT-21,cardWidth-16,13);
         card.ctx.fillStyle=urgency===2?SHAPE_BUTTONS.cross.colour:urgency===1?SHAPE_BUTTONS.square.colour:SHAPE_BUTTONS.triangle.colour;

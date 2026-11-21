@@ -117,3 +117,53 @@ it('wraps Chicken rice at body size before shrinking (TR-058)',()=>{
   expect(drawn.map(d=>d.value)).toEqual(['Chicken','rice']);
   expect(drawn.every(d=>d.font.startsWith('34px'))).toBe(true);
 });
+
+import { ARENAS } from '../src/levels/arenas';
+/** Review-3 measured advances; ink envelopes include the round-6 Grill ascent
+ * (15.29 px). Descenders use a conservative 5 px at 21 / 8 px at 34. */
+function measuredCard(name:string,steps:string){
+  const drawn:{value:string;y:number;size:number;top:number;bottom:number;width:number}[]=[];
+  const stub={font:'',measureText(value:string){
+    const size=parseFloat(stub.font);
+    return {width:Array.from(value).reduce((sum,c)=>sum+(glyphWidths[String(size)]?.[c] ?? 0),0),actualBoundingBoxAscent:size===21?15.29:25,
+      actualBoundingBoxDescent:/[gjpqy]/.test(value)?(size===21?5:8):0.51};
+  },fillText(value:string,_x:number,y:number){const m=stub.measureText(value);drawn.push({value,y,size:parseFloat(stub.font),top:y-m.actualBoundingBoxAscent,bottom:y+m.actualBoundingBoxDescent,width:m.width});}};
+  const ctx=stub as unknown as CanvasRenderingContext2D;
+  const layout=versusCardTitle(ctx,name,steps),titles=drawn.splice(0);
+  versusSteps(ctx,steps,layout);
+  return {layout,titles,steps:drawn};
+}
+it('measures every recipe and identifies the unsupported Kaya card (TR-052, TR-058)',()=>{
+  const unsupported:string[]=[];
+  for(const [id,recipe] of RECIPE_LABELS){
+    const card=measuredCard(recipe.name,recipe.steps);
+    expect(card.titles.map(l=>l.value).join(' ')).toBe(recipe.name);
+    expect(card.steps.map(l=>l.value).join(' ')).toBe(recipe.steps);
+    if(!card.layout.fits)unsupported.push(id);
+    else {
+      expect(card.steps.length).toBeLessThanOrEqual(card.layout.size===21&&card.titles.length===1?3:2);
+      for(const line of card.steps){expect(line.width).toBeLessThanOrEqual(89);expect(line.top).toBeGreaterThanOrEqual(Math.max(...card.titles.map(l=>l.bottom))+5);expect(line.bottom).toBeLessThanOrEqual(118);}
+    }
+  }
+  expect(unsupported).toEqual(['kaya-toast']);
+  const kaya=RECIPE_LABELS.get('kaya-toast');if(!kaya)throw new Error('Missing Kaya recipe');
+  const {layout}=measuredCard(kaya.name,kaya.steps);
+  expect(layout.titleLines).toHaveLength(2);expect(layout.stepLines).toHaveLength(3);
+  expect(Array.from(kaya.name).reduce((sum,c)=>sum+(glyphWidths['21']?.[c] ?? 0),0)).toBe(129.78125);
+});
+it('requires every arena allowed dish to clear title and patience by 5 px (TR-052, TR-058)',()=>{
+  const allowed=new Set(ARENAS.flatMap(arena=>arena.allowedDishes));
+  expect(allowed.size).toBeGreaterThan(0);
+  for(const id of allowed){
+    const recipe=RECIPE_LABELS.get(id);expect(recipe,id).toBeDefined();if(!recipe)continue;
+    const {layout,titles,steps}=measuredCard(recipe.name,recipe.steps);
+    expect(layout.fits,id).toBe(true);
+    expect(steps.length).toBeLessThanOrEqual(layout.size===21&&titles.length===1?3:2);
+    const bottom=Math.max(...titles.map(l=>l.bottom));
+    for(const line of steps){expect(line.width).toBeLessThanOrEqual(89);expect(line.top).toBeGreaterThanOrEqual(bottom+5);expect(line.bottom).toBeLessThanOrEqual(118);}
+  }
+});
+it('permits three steps only below a single label-size title (TR-058)',()=>{
+  const {layout}=measuredCard('Toast','Grill Spread Drinks');
+  expect(layout.fits).toBe(true);expect(layout.size).toBe(21);expect(layout.titleLines).toHaveLength(1);expect(layout.stepLines).toHaveLength(3);
+});

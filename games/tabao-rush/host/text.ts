@@ -52,19 +52,50 @@ export function labelOrigin(level:Level,tile:number,kind:'counter'|'ingredient'|
 }
 
 export const CARD_INSET=space[8];
-/** Prefer two body-size lines before falling back to the label token. */
-export function versusCardTitle(ctx:CanvasRenderingContext2D,value:string){
-  fittedText(ctx,value,CARD_INSET,34,34,VERSUS_CARD_WIDTH-2*CARD_INSET,true,21,2);
+/** Whole-word lines measured in the active canvas font. */
+function cardLines(ctx:CanvasRenderingContext2D,value:string,width:number):string[]{
+  const lines:string[]=[];let line='';
+  for(const word of value.split(' ').filter(Boolean)){
+    const next=line?line+' '+word:word;
+    if(line&&ctx.measureText(next).width>width){lines.push(line);line=word;}else line=next;
+  }
+  if(line)lines.push(line);return lines;
+}
+/** TR-058: select title and steps together, including real glyph ink bounds. */
+export function versusCardLayout(ctx:CanvasRenderingContext2D,value:string,steps:string){
+  ctx.font=`21px ${fontStack.body}`;
+  const stepLines=cardLines(ctx,steps,VERSUS_CARD_WIDTH-space[55]);
+  const stepMetrics=stepLines.map(line=>ctx.measureText(line));
+  const ascent=Math.max(0,...stepMetrics.map(m=>Number.isFinite(m.actualBoundingBoxAscent)?m.actualBoundingBoxAscent:21));
+  const descent=Math.max(0,...stepMetrics.map(m=>Number.isFinite(m.actualBoundingBoxDescent)?m.actualBoundingBoxDescent:0));
+  function candidate(size:number,maxLines:number){
+    ctx.font=`${String(size)}px ${fontStack.display}`;
+    const titleLines=cardLines(ctx,value,VERSUS_CARD_WIDTH-2*CARD_INSET);
+    const titleBottom=Math.max(34,...titleLines.map((line,i)=>34+i*size+(Number.isFinite(ctx.measureText(line).actualBoundingBoxDescent)?ctx.measureText(line).actualBoundingBoxDescent:0)));
+    const stepY=titleBottom+space[5]+ascent;
+    const stepBottom=stepY+Math.max(0,stepLines.length-1)*21+descent;
+    const fits=titleLines.length<=maxLines&&titleLines.every(line=>ctx.measureText(line).width<=VERSUS_CARD_WIDTH-2*CARD_INSET)
+      &&stepMetrics.every(m=>m.width<=VERSUS_CARD_WIDTH-space[55])
+      &&stepLines.length<=(size===21&&titleLines.length===1?3:2)&&stepBottom<=123-space[5];
+    return {size,titleLines,titleBottom,stepLines,stepY,stepBottom,fits};
+  }
+  for(const [size,lines] of [[34,1],[34,2],[21,2]] as const){const layout=candidate(size,lines);if(layout.fits)return layout;}
+  // Unsupported recipes remain measurable; arena coverage must reject them before use.
+  return candidate(21,2);
+}
+export function versusCardTitle(ctx:CanvasRenderingContext2D,value:string,steps=''){
+  const layout=versusCardLayout(ctx,value,steps);
+  ctx.font=`${String(layout.size)}px ${fontStack.display}`;
+  layout.titleLines.forEach((line,i)=>{ctx.fillText(line,CARD_INSET,34+i*layout.size);});
+  return layout;
 }
 /** One line leaves both the label and points bands clear. */
 export function goldDishTitle(ctx:CanvasRenderingContext2D,value:string){
   fittedText(ctx,value,CARD_INSET,55,34,GOLD_BOX.width-2*CARD_INSET,true,21,1);
 }
-/** Three short step lines use the spare space below the 21 px long-title fallback. */
-export function versusSteps(ctx:CanvasRenderingContext2D,value:string){
-  const width=VERSUS_CARD_WIDTH-space[55];
+/** Step baselines follow the measured title ink, with a 5 px clear gap. */
+export function versusSteps(ctx:CanvasRenderingContext2D,value:string,layout?:ReturnType<typeof versusCardLayout>){
+  const placement=layout ?? versusCardLayout(ctx,'',value);
   ctx.font=`21px ${fontStack.body}`;
-  const words=value.split(' ');let lines=1,line='';
-  for(const word of words){const next=line?line+' '+word:word;if(ctx.measureText(next).width>width){lines++;line=word;}else line=next;}
-  fittedText(ctx,value,CARD_INSET,lines>2?76:89,21,width,false,21,3);
+  placement.stepLines.forEach((line,i)=>{ctx.fillText(line,CARD_INSET,placement.stepY+i*21);});
 }

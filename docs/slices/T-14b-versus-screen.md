@@ -86,3 +86,34 @@ titles/steps and gold dishes across all recipes), inspect batch visual UAT and
 run quiet-machine performance checks. Record the ruled top-gap tradeoff and gold
 accent borrowing in DECISIONS; token ownership stays with packages/ui. No shared
 tracker or decision log is edited in this lane.
+
+## Round 6b close-out — TR-052, TR-058
+
+Supersedes round 5's fixed step baselines. `text.ts` selects the title jointly
+with steps using actual canvas ink bounds; `panels.ts` passes that layout to the
+step painter. Preference is one 34 px line, two 34 px lines, then up to two
+21 px lines; three step lines require one 21 px title line. Both vertical gaps
+must be at least 5 px, including the patience boundary at y123.
+
+Used ruling **(b)**: Kaya's 21 px title measures 129.78125 px against 128 px,
+so (a) cannot cover every recipe. Its three steps also cannot fit two lines
+(Grill Spread = 111.546875 px against 89 px). The unit envelope puts its
+fallback step bottom at 122.80, leaving only 0.20 px to patience. Chicken rice
+retains two 34 px title lines; measured-fixture step baselines 88.80/109.80
+leave 5 px below the title and 8.20 px above patience. Unit ink bounds are
+conservative approximations; production uses real per-line canvas bounds.
+
+`text.test.ts` checks all seven recipes with measured advances, explicitly
+identifies Kaya as unsupported, exercises the allowed three-step fallback,
+and rejects any `ARENAS.allowedDishes` entry whose card cannot fit.
+`text.dom.test.ts` derives that union for versus step geometry; all-recipe
+complete titles, co-op and gold checks remain, with no weakened overlap limit.
+
+Validation: 45 targeted tests passed; TypeScript build, changed-file ESLint and
+design lint passed. Evidence: `uat/evidence/T-14b-versus-screen/round6-geometry.md`.
+No git, commits, DOM/browser tests or servers were run.
+
+### Round 6b requests
+
+Integrator: run the amended real-canvas check and inspect visual UAT. Kaya
+remains unavailable in versus; allowing it in an arena now fails the unit guard.
