@@ -40,9 +40,9 @@ export default async function steadyMode(h) {
     await changeSetting(h, leader, 'Difficulty', 'Steady', ['Rising', 'Steady']);
     if (solo) {
       await changeSetting(h, leader, 'Rounds', '7', ['3', '5', '7']);
-      assert.equal(await settingRow(h, 'Rounds').locator('.setup-mirror-value > strong').innerText(), '7');
+      assert.equal(await settingRow(h, 'Rounds').locator('.setup-mirror-value > strong:not(.setup-value-outgoing)').innerText(), '7');
     }
-    assert.equal(await settingRow(h, 'Difficulty').locator('.setup-mirror-value > strong').innerText(), 'Steady');
+    assert.equal(await settingRow(h, 'Difficulty').locator('.setup-mirror-value > strong:not(.setup-value-outgoing)').innerText(), 'Steady');
     await h.shot('setup-steady-phone', leader); await h.shot('setup-steady-tv', h.host);
     await click('Start');
     await h.host.locator('.pp-table[data-phase="memorise"]').waitFor();

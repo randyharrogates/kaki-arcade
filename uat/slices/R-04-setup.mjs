@@ -31,7 +31,7 @@ export default async function setup(h) {
       return ok ? [] : [`${el.getAttribute("class") ?? el.tagName} box ${String(Math.round(r.left))},${String(Math.round(r.top))}–${String(Math.round(r.right))},${String(Math.round(r.bottom))} in ${String(innerWidth)}×${String(innerHeight)}, scroll ${String(el.scrollWidth)}×${String(el.scrollHeight)} vs ${String(el.clientWidth)}×${String(el.clientHeight)}`];
     }));
     assert.deepEqual(overflow, [], `${name}: setup must fit its screen`);
-    if (tv) assert.ok(await page.locator('.setup-mirror-row dt, .setup-mirror-value > strong').evaluateAll(nodes => nodes.every(el => parseFloat(getComputedStyle(el).fontSize) >= 34)));
+    if (tv) assert.ok(await page.locator('.setup-mirror-row dt, .setup-mirror-value > strong:not(.setup-value-outgoing)').evaluateAll(nodes => nodes.every(el => parseFloat(getComputedStyle(el).fontSize) >= 34)));
     else {
       assert.ok(await page.locator('button:visible').evaluateAll(nodes => nodes.every(el => { const r = el.getBoundingClientRect(); return r.width >= 55 && r.height >= 55 && r.bottom <= innerHeight && parseFloat(getComputedStyle(el).fontSize) >= 21; })));
       assert.ok(await page.locator('[aria-pressed]:visible, [aria-disabled]:visible').evaluateAll(nodes => nodes.every(el => ['true', 'false'].includes(el.getAttribute('aria-pressed') ?? el.getAttribute('aria-disabled') ?? ''))));
@@ -68,9 +68,9 @@ export default async function setup(h) {
   /** @param {string} label @param {'Left'|'Right'} direction */
   async function refuse(label, direction) {
     await focusSetting(h, leader, label);
-    const before = await settingRow(h, label).locator('.setup-mirror-value > strong').innerText();
+    const before = await settingRow(h, label).locator('.setup-mirror-value > strong:not(.setup-value-outgoing)').innerText();
     await remotePress(h, leader, direction, async () => await settingRow(h, label).getAttribute('data-refused') === 'true' && /Only \d+.*questions/.test(await refusal().innerText()), `Refuse ${label}`);
-    assert.equal(await settingRow(h, label).locator('.setup-mirror-value > strong').innerText(), before, 'Refusal preserves chosen value');
+    assert.equal(await settingRow(h, label).locator('.setup-mirror-value > strong:not(.setup-value-outgoing)').innerText(), before, 'Refusal preserves chosen value');
   }
   await h.step('Expand categories in the same row with D-157 groups', async () => {
     await focusSetting(h, leader, 'Categories');
@@ -99,7 +99,7 @@ export default async function setup(h) {
     await size(leader, 667);
     await setCategories(h, leader, ['Singapore · Life']);
     await refuse('Difficulty', 'Right');
-    assert.match(await settingRow(h, 'Difficulty').locator('.setup-mirror-value > strong').innerText(), /Mixed/);
+    assert.match(await settingRow(h, 'Difficulty').locator('.setup-mirror-value > strong:not(.setup-value-outgoing)').innerText(), /Mixed/);
     // D-355: refusal and preserved choice are read on TV, not in a deleted phone footer.
     assert.match(await refusal().innerText(), /Only \d+.*questions\./);
     assert.doesNotMatch((await h.host.locator('footer').allTextContents()).join(' '), /Only \d+.*questions\./);
@@ -118,7 +118,7 @@ export default async function setup(h) {
     // D-355 removes unavailable phone option buttons (cross-out/strike-through).
     // Prove the same behaviour by trying to advance from 30 to the unavailable 50 on TV.
     await click('30'); await refuse('Questions', 'Right');
-    assert.equal(await settingRow(h, 'Questions').locator('.setup-mirror-value > strong').innerText(), '30');
+    assert.equal(await settingRow(h, 'Questions').locator('.setup-mirror-value > strong:not(.setup-value-outgoing)').innerText(), '30');
     await shot('length-50-unavailable-844', leader);
     await click('10'); await setCategories(h, leader, singapore);
   });
@@ -147,7 +147,7 @@ export default async function setup(h) {
       }
     } finally { await h.host.clock.resume(); }
     await click('Continue'); await click('Back to game picker'); await click('Select');
-    await settingRow(h, 'Questions').locator('.setup-mirror-value > strong').filter({ hasText: /^30$/ }).waitFor();
+    await settingRow(h, 'Questions').locator('.setup-mirror-value > strong:not(.setup-value-outgoing)').filter({ hasText: /^30$/ }).waitFor();
     await size(leader, 844); await shot('settings-kept-leader-844', leader);
     await click('10');
     await size(leader, 667); await leader.reload(); await settingRow(h, 'Questions').locator('dd').filter({ hasText: /^10$/ }).waitFor();
