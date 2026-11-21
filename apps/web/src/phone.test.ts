@@ -629,7 +629,22 @@ it('PLAT-011 CTRL-001 D-355 Circle reaches the picker after results and the lobb
   f.phone.controllerInput({ revision: 0, control: 'console-menu-choose', phase: 'press', value: true });
   expect(f.view.gameViewRevision).toBe(1);
   const action = f.sent.at(-1);
-  expect(action).toMatchObject({ t: 'action', viewRev: 1, data: { control: 'console-menu', key: 'Enter' } });
-  expect(channel.receive(action)).toMatchObject({ viewRev: 9, data: { control: 'console-menu', key: 'Enter' } });
+  expect(action).toMatchObject({ t: 'action', viewRev: null, data: { control: 'console-menu', key: 'Enter' } });
+  expect(channel.receive(action)).toMatchObject({ viewRev: null, data: { control: 'console-menu', key: 'Enter' } });
+  f.phone.stop();
+});
+
+it('PLAT-011 NFR-REL C-47 results menu presses after a phone reconnect carry no stale game revision', () => {
+  const f = fixture(); const channel = viewChannel();
+  f.phone.join(CODE, 'Fern'); f.seat();
+  const send: Parameters<ReturnType<typeof viewChannel>['send']>[1] = message => { f.dial.onControl(message); return true; };
+  f.dial.onControl({ v: 1, t: 'room', phase: 'playing', players: 2, leader: true, team: null });
+  channel.send({ v: 1, t: 'view', rev: 8, view: { revision: 8, blocks: [] } }, send);
+  f.dial.onControl({ v: 1, t: 'room', phase: 'results', players: 2, leader: true, team: null });
+  const fresh = viewChannel();
+  f.phone.controllerInput({ revision: 0, control: 'console-menu-choose', phase: 'press', value: true });
+  const action = f.sent.at(-1);
+  expect(action).toMatchObject({ t: 'action', viewRev: null, data: { control: 'console-menu', key: 'Enter' } });
+  expect(fresh.receive(action)).toMatchObject({ viewRev: null, data: { control: 'console-menu', key: 'Enter' } });
   f.phone.stop();
 });
