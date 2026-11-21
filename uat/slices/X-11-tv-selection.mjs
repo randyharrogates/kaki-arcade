@@ -1,7 +1,9 @@
-import { waitSettingsSettled, remotePress, focusedMarkerSeat } from '../../tools/uat/tv-select.js';
+const geometryModule = `/@fs${new URL('../../tools/uat/hit-box', import.meta.url).pathname}`;
+import { tvAction } from '../../tools/uat/tv-select';
+import { waitSettingsSettled, remotePress, focusedMarkerSeat } from '../../tools/uat/tv-select';
 import { keyboardTeamsBundle } from '../../tools/uat/presentation.mjs';
-import { joinKeyboard } from '../../tools/uat/keyboard.js';
-import { resizeViewport } from '../../tools/uat/viewport.js';
+import { joinKeyboard } from '../../tools/uat/keyboard';
+import { resizeViewport } from '../../tools/uat/viewport';
 import assert from 'node:assert/strict';
 import { chooseLevel, stick, view as cookView } from './T-17-one-level.mjs';
 
@@ -79,6 +81,22 @@ export default async function tvSelection(h) {
       await shotPhone(page, `${state}-${String(size.width)}x${String(size.height)}`);
     }
     await resizeViewport(page, landscape);
+  }
+  /** D-407: include transparent ::after targets; measure labels separately.
+   * @param {Page} phone */
+  async function targetsFit(phone) {
+    const bad = await phone.locator('.phone-game-page button').evaluateAll(async (nodes, path) => {
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment -- Vite source import; helper contract is type-checked.
+      const helpers = /** @type {typeof import('../../tools/uat/hit-box')} */ (/** @type {unknown} */ (await import(path)));
+      return nodes.flatMap(node => {
+        if (!node.getBoundingClientRect().width) return [];
+        const box = helpers.hitBox(node), header = !!node.closest('.ka-controller-header');
+        return box.width >= (header ? 89 : 55) - 1 && box.height >= (header ? 68 : 55) - 1 &&
+          box.left >= -1 && box.top >= -1 && box.right <= innerWidth + 1 && box.bottom <= innerHeight + 1 && !helpers.labelClipped(node)
+          ? [] : [{ label: node.textContent, box }];
+      });
+    }, geometryModule);
+    assert.deepEqual(bad, [], 'remote targets and labels fit after rotation');
   }
   /** Fresh room, clearing reconnect storage on every reused phone. @param {number} count */
   async function room(count) {
@@ -305,13 +323,19 @@ export default async function tvSelection(h) {
     await h.host.keyboard.press('Enter');
     await until(async () => await h.host.locator('.game-tile[data-expanded="true"]').count() === 1, 'keyboard start screen');
     assert.match(await h.host.locator('.picker-screen .host-hints').innerText(), /Enter.*Esc/s);
-    // D-355: Wok Kaki can have no public setup rows; acknowledge its final expanded state.
+    // D-404: Wok Kaki now exposes Teams, Start and Back; await the settled rows.
     await waitSettingsSettled(h);
     await h.shot('04-keyboard-leader-start-enter-hints-tv-1920');
     await room(8); await openGame('rabakz');
     assert.match(await h.host.locator('.picker-screen .host-hints').innerText(), /○.*×/s);
     const heading = await h.one(h.host.locator('.picker-screen header h1'), { label: 'start heading' });
-    await until(async () => /….*starts with ○$/.test(await heading.innerText()), 'long leader name elides preserving Circle suffix');
+    // The TV fitter shrinks first, then elides only if necessary (D-397).
+    await until(async () => /^(WWWWWWWWWWWW|W*…) starts with ○$/.test(await heading.innerText()), 'leader heading preserves Circle suffix');
+    assert.equal(await heading.evaluate(async (node, path) => {
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment -- Vite source import; helper contract is type-checked.
+      const helpers = /** @type {typeof import('../../tools/uat/hit-box')} */ (/** @type {unknown} */ (await import(path)));
+      return getComputedStyle(node).whiteSpace === 'nowrap' && !helpers.labelClipped(node);
+    }, geometryModule), true, 'fitted heading and meaning-carrying suffix stay visible');
     await h.shot('04-phone-leader-long-name-elided-starts-with-circle-tv-1920');
     await startTeams();
     assert.match(await teamScreen().locator('footer').innerText(), /○.*×/s);
@@ -347,7 +371,7 @@ export default async function tvSelection(h) {
 
   await step('05 PLAT-023 non-leader pauses question; all eight remotes drive TV; leader-only Quit', async () => {
     await ensureMatch();
-    await follower().getByRole('button', { name: 'Menu', exact: true }).click();
+    await tvAction(h, follower(), 'Menu');
     const panel = h.host.locator('.host-pause:not([inert])');
     await until(() => visible(panel), 'non-leader pauses Rabakz question');
     for (const phone of phones) {
@@ -387,7 +411,9 @@ export default async function tvSelection(h) {
     await until(() => visible(scoreboard()), 'first five-question scoreboard', 240000);
     await until(() => visible(control(leader(), 'Circle')), 'scoreboard leader remote');
     assert.equal(await follower().locator('[data-part="console-menu-choose"]').count(), 0);
-    assert.match(await follower().locator('.ka-controller-heading').innerText(), /Watch the TV/);
+    // D-377: follower remains in the gameplay layout, not the leader's menu shell.
+    await until(() => visible(follower().getByText('Watch the TV', { exact: true })), 'scoreboard follower Watch the TV');
+    assert.match(await scoreboard().innerText(), /○ Leader continues/);
     assert.ok(await visible(leader().locator('.phone-menu-actions .phone-session-button')));
     assert.ok(await visible(follower().locator('.ka-controller-header > .phone-session-button')));
     await h.shot('06-rabakz-scoreboard-tv-1920');
@@ -396,7 +422,7 @@ export default async function tvSelection(h) {
     await h.shot('06-circle-continued-next-question-tv-1920');
   }, 300000);
 
-  await step('07 PLAT-022 Results phones: landscape two-row header and portrait rotation prompt', async () => {
+  await step('07 PLAT-022 Results phones: single-bar header, separate stats and portrait rotation prompt', async () => {
     // If step 06 failed before starting a match, establish an independent one.
     if (!matchReady) { await ensureMatch(); await pauseClock(); }
     for (let n = 0; n < 4 && !await visible(h.host.locator('.game-final-hint')); n++) {
@@ -407,15 +433,18 @@ export default async function tvSelection(h) {
     for (const [index, phone] of [leader(), follower()].entries()) {
       for (const size of sizes) {
         await resizeViewport(phone, size);
+        await until(() => visible(phone.locator('.phone-menu-stats')), 'Results stats after rotation');
         if (size.width < size.height) {
           await until(() => visible(phone.locator('.ka-controller-portrait')), 'portrait Results rotation prompt');
           assert.equal(await phone.locator('.phone-game-controls button').count(), 0, 'portrait Results has no remote');
-        } else {
-          await until(() => visible(phone.locator('.phone-menu-stats')), 'Results personal stats');
-          assert.deepEqual(await phone.locator('.ka-controller-header, .phone-menu-actions, .phone-menu-status, .phone-menu-stats').evaluateAll(nodes => nodes.flatMap(node => {
+        }
+        { // C-68: stats fit below the single bar in both orientations.
+          assert.deepEqual(await phone.locator('.ka-controller-header, .phone-menu-actions, .phone-menu-status, .phone-menu-stats').evaluateAll(async (nodes, geometryPath) => {
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment -- Vite variable source URL; the imported module contract is checked below.
+    const geometryHelpers = /** @type {typeof import('../../tools/uat/hit-box')} */ (await import(geometryPath)); return nodes.flatMap(node => {
             const r = node.getBoundingClientRect();
-            return r.width && (r.left < 0 || r.top < 0 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1 || node.scrollHeight > node.clientHeight + 1) ? [node.getAttribute('class') ?? node.tagName] : [];
-          })), [], 'Results header and stats fit');
+            return r.width && (r.left < 0 || r.top < 0 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1 || (node.matches('.phone-menu-status, .phone-menu-stats') && geometryHelpers.labelClipped(node, 1))) ? [node.getAttribute('class') ?? node.tagName] : [];
+          }); }, geometryModule), [], 'Results header and stats fit');
           const overlaps = await phone.locator('.ka-controller-player, .ka-controller-link, .phone-menu-actions, .phone-menu-status, .phone-menu-stats').evaluateAll(nodes => {
             const boxes = nodes.map(node => ({ name: node.getAttribute('class'), rect: node.getBoundingClientRect() })).filter(b => b.rect.width && b.rect.height);
             return boxes.flatMap((a, i) => boxes.slice(i + 1).flatMap(b =>
@@ -423,9 +452,11 @@ export default async function tvSelection(h) {
           });
           assert.deepEqual(overlaps, [], 'Results identity, actions, status and stats do not overlap');
           const header = await phone.locator('.ka-controller-header').evaluate(node => getComputedStyle(node).gridTemplateRows.split(' ').length);
-          assert.equal(header, 2, 'menu header has two rows');
+          assert.equal(header, 1, 'D-394/C-68 header has one row');
+          assert.ok(await phone.locator('.ka-controller-header').evaluate(node => Math.abs(node.getBoundingClientRect().height - 50) <= 1), 'single 50 px bar');
+          await targetsFit(phone);
         }
-        await shotPhone(phone, `07-results-${index === 0 ? 'leader' : 'non-leader'}-${String(size.width)}x${String(size.height)}-${size.width < size.height ? 'rotate-only' : 'two-row-header'}`);
+        await shotPhone(phone, `07-results-${index === 0 ? 'leader' : 'non-leader'}-${String(size.width)}x${String(size.height)}-${size.width < size.height ? 'rotate-only' : 'single-bar-and-stats'}`);
       }
       await resizeViewport(phone, landscape);
     }
@@ -434,7 +465,8 @@ export default async function tvSelection(h) {
 
   for (const count of [1, 4, 8]) await step(`08 TR-064/061/053 PLAT-034 Wok Kaki cook picker with ${String(count)} phones`, async () => {
     await room(count); await openGame('tabao-rush');
-    await press(leader(), 'Circle', () => visible(h.host.locator('.tr-level-select:not([hidden])')), 'Circle starts Wok Kaki level picker');
+    await tvAction(h, leader(), 'Start');
+    await until(() => visible(h.host.locator('.tr-level-select:not([hidden])')), 'Start opens Wok Kaki level picker');
     await chooseLevel(h, leader());
     for (const size of [tv, { width: 1280, height: 720 }]) {
       await resizeViewport(h.host, size);
@@ -473,6 +505,7 @@ export default async function tvSelection(h) {
     if (count === 1) h.note('Solo Cross release unavailable: Circle immediately starts', 1);
     if (count > 1) {
       await cookPress(leader(), 'circle', async () => (await cookView(h.host)).picks?.[0]?.ready === true, 'Circle takes cook');
+      await until(async () => await leader().locator('.ka-controller-heading').innerText() === 'Ready · × to release', 'D-403 ready status');
       await cookPress(leader(), 'cross', async () => (await cookView(h.host)).picks?.[0]?.ready === false, 'Cross releases cook');
       await h.shot(`08-cook-picker-${String(count)}-phones-cross-released-tv-1920`);
     }
@@ -527,21 +560,26 @@ export default async function tvSelection(h) {
   await step('10 C-13b DATA-002/PLAT-006 TV Settings remote portrait-landscape-portrait', async () => {
     await room(1);
     await leader().getByRole('button', { name: 'Settings', exact: true }).click();
-    const remote = leader().locator('section.phone-settings[aria-label="TV Settings"]');
-    await until(() => visible(remote), 'TV Settings remote');
+    // menuScreen(view.settings) renders the console controller, not phone-settings.
+    const settings = h.host.locator('.settings-screen:not([inert])');
+    await until(() => visible(settings), 'TV Settings open');
+    await until(() => visible(control(leader(), 'Down')), 'TV Settings console remote');
+    const selected = () => settings.locator('.settings-row[data-selected="true"]');
     for (const [rotation, size] of [portrait, landscape, portrait].entries()) {
       await resizeViewport(leader(), size);
-      const before = await remote.locator('strong').innerText();
-      await remote.getByRole('button', { name: '↓ Next', exact: true }).click();
-      await until(async () => await remote.locator('strong').innerText() !== before, 'remote selects next TV setting after rotation');
-      const value = await remote.locator('output').innerText();
-      await remote.getByRole('button', { name: 'Decrease', exact: true }).click();
-      await until(async () => await remote.locator('output').innerText() !== value, 'phone changes TV setting');
+      await until(() => visible(control(leader(), 'Down')), 'settings remote after rotation');
+      const before = await selected().locator('label').innerText();
+      await press(leader(), 'Down', async () => await selected().locator('label').innerText() !== before, 'remote selects next TV setting after rotation');
+      const value = () => selected().evaluate(node => node.querySelector('select')?.value ?? node.querySelector('output')?.textContent);
+      const previous = await value();
+      // Raise at zero, otherwise lower: assert the authoritative TV value changes.
+      const direction = previous === '0%' ? 'Right' : 'Left';
+      await press(leader(), direction, async () => await value() !== previous, 'phone changes TV setting');
+      await targetsFit(leader());
       await h.shot(`10-settings-tv-after-rotation-${String(rotation + 1)}-${String(size.width)}x${String(size.height)}`);
-      await h.shot(`10-settings-phone-rotation-${String(rotation + 1)}-${String(size.width)}x${String(size.height)}`, leader());
+      await shotPhone(leader(), `10-settings-phone-rotation-${String(rotation + 1)}-${String(size.width)}x${String(size.height)}`);
     }
-    await remote.getByRole('button', { name: 'Back', exact: true }).click();
-    await until(() => visible(leader().getByRole('button', { name: 'Pick a game', exact: true })), 'Settings Back returns to lobby');
+    await press(leader(), 'Cross', () => visible(leader().getByRole('button', { name: 'Pick a game', exact: true })), 'Settings Cross returns to lobby');
   }, 180000);
 
   assert.deepEqual(failures, [], `X-11 incomplete steps:\n${failures.join('\n')}`);

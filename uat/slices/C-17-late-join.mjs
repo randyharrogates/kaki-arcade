@@ -1,4 +1,5 @@
-import { tvAction } from '../../tools/uat/tv-select.js';
+import { measureHitBox } from '../../tools/uat/hit-box';
+import { tvAction } from '../../tools/uat/tv-select';
 // PLAT-008, RZ-014, PP-013. Integrator runs with --phones 3 (web 5250, signal 5251, UAT 5252).
 import assert from 'node:assert/strict';
 import { readdir, readFile } from 'node:fs/promises';
@@ -221,7 +222,8 @@ export default async function lateJoin(h) {
     await h.openJoin(late, 'Cloud'); await start('console-e2e'); await shots('10-denied-two');
     await join(2); await late.getByRole('heading', { name: 'Waiting for the lobby', exact: true }).waitFor();
     assert.ok((await h.phoneText(late)).includes('You can join when the current game ends.'));
-    const leave = await late.getByRole('button', { name: 'Leave', exact: true }).last().evaluate(button => { const box = button.getBoundingClientRect(); return { right: box.right, width: innerWidth }; });
+    const leaveBox = await measureHitBox(late.getByRole('button', { name: 'Leave', exact: true }).last());
+    const leave = { right: leaveBox.right, width: await late.evaluate(() => innerWidth) };
     assert.ok(leave.right <= leave.width, `Leave stays on screen (${String(leave.right)} of ${String(leave.width)} px)`);
     await shots('11-held');
   });

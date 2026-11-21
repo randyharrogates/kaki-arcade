@@ -1,4 +1,5 @@
-import { resizeViewport } from '../../tools/uat/viewport.js';
+import { measureHitBox } from '../../tools/uat/hit-box';
+import { resizeViewport } from '../../tools/uat/viewport';
 // REL-006, D-250. The room remains on the signalling server after the host closes.
 import assert from 'node:assert/strict';
 /** @param {import('../../tools/uat/harness.ts').Harness} h */
@@ -17,8 +18,8 @@ export default async function couldNotConnect(h) {
       await resizeViewport(phone, viewport);
       await phone.getByText('Connect it to the same Wi-Fi as the big screen and scan again.', { exact: true }).waitFor();
       const retry = phone.getByRole('button', { name: 'Try again', exact: true });
-      const box = await retry.boundingBox();
-      assert.ok(box && box.height >= 55 && box.y >= 0 && box.y + box.height <= viewport.height);
+      const box = await measureHitBox(retry);
+      assert.ok(box.height >= 55 && box.y >= 0 && box.y + box.height <= viewport.height);
       assert.equal(await phone.locator('.phone-page').evaluate(el => el.scrollHeight <= el.clientHeight && el.scrollWidth <= el.clientWidth), true);
       await h.shot(`could-not-connect-${String(viewport.width)}`, phone);
     });

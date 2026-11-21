@@ -1,11 +1,12 @@
-import { resizeViewport } from '../../tools/uat/viewport.js';
-import { tvAction } from '../../tools/uat/tv-select.js';
+import { phaseWait } from '../../tools/uat/phase-budget';
+import { resizeViewport } from '../../tools/uat/viewport';
+import { tvAction } from '../../tools/uat/tv-select';
 // RZ-002, RZ-021, RZ-024: real two-phone picture questions, preload and attribution.
 import assert from 'node:assert/strict';
 import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { performance } from 'node:perf_hooks';
-import { findPictureSeed } from '../../tools/uat/picture-seed.js';
+import { findPictureSeed } from '../../tools/uat/picture-seed';
 
 /** @param {string} file */
 const picturePath = file => `/${file.replace(/^\/+/, '')}`;
@@ -60,12 +61,7 @@ export default async function pictureQuestions(h) {
   });
   /** @param {() => Promise<boolean>} predicate @param {string} label */
   async function until(predicate, label) {
-    for (let i = 0; i < 400; i++) {
-      if (await predicate()) return;
-      await h.host.clock.runFor(100);
-      await h.host.waitForTimeout(25); // Let real WebRTC deliver while TV time is paused.
-    }
-    assert.fail(`Timed out: ${label}`);
+    await phaseWait(h, predicate, label, 100);
   }
   // Explicitly exceed 80 s for any outer step containing createRoom.
   await h.step('R-13 real room and two fresh phone seats', async () => {

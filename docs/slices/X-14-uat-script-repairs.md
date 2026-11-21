@@ -1914,3 +1914,470 @@ requires its deliberately tied fourth match; if differing live awards make
 that scenario untied, report the actual public totals rather than relaxing
 its tie assertion or changing game state. No app code or shared trackers
 were changed.
+
+## Round 38 — C-11 refusal copy / C-12 keyboard focus (PLAT-025, PLAT-024, CTRL-009)
+
+### Cause and changes
+
+- C-11-team-setup: rerun6 timed out expecting the TV's long refusal on the
+  phone. Inspected rerun6-1122/18-phone2-failure.png: Player 2 shows
+  “Red needs a player”. D-397 intentionally abbreviates phone notices.
+  Import phoneTeamNotice directly from apps/web/src/menu-controller without
+  a .js extension; assert its exact result on the phone while retaining the
+  full “Player 2 can't leave Red: it needs at least one player.” on the TV.
+- Sweep of all uat/slices and tools/uat for long empty-team and
+  “Teams hold up to” refusals found only C-11's phone assertion. Other
+  matches: C-11's TV refusal/clear checks and tools/uat/tv-select.ts's TV
+  footer acknowledgement. These correctly retain the full TV copy.
+- C-12-host-keyboard: the supplied stack identifies activate('Quit to
+  picker') in the TV pause panel. Its target belongs to .pause-controls;
+  the helper scopes hints to the Paused dialog, which contains no
+  .host-hints. Therefore it cannot read navigation hints elsewhere on the
+  screen. Current source gives .pause-controls grid-row (vertical), so the
+  precise historical horizontal layout/hint cannot be recovered from the
+  stack alone. No browser was run to invent a runtime observation.
+  Each navigation now logs container, screen, hint, orientation, layout,
+  slider presence/focus, indices, selected axis and key for the next rerun.
+- keyboard-focus: explicit ↑ ↓ focus continues to outrank orientation and
+  layout; slider-containing containers use vertical navigation before any
+  horizontal/layout fallback. focusKey independently prevents horizontal
+  navigation while a slider is focused. Picker tile rows remain horizontal.
+  Wait one rendered frame after navigation before checking values; if an
+  unexpected change occurs, each restoration press waits for aria-valuenow
+  to change before reading again. Restoration still reports an app fault
+  rather than silently continuing. Added pure pause-hint, picker-row and
+  slider-focused regression cases (no DOM).
+
+### Validation
+
+Sequential checks with VITEST_MAX_WORKERS=2 and
+PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false: keyboard-focus.test.ts passed
+(4 tests); pnpm exec tsc -b passed; pnpm exec tsc -b tsconfig.build.json
+passed; ESLint on the three changed code/test files passed (fixed a
+void-arrow style error); design lint passed (744 files). No git,
+DOM/browser tests, pnpm uat, dependencies or app changes.
+
+### Close-out and Requests
+
+Integrator: rerun C-11 with four phones and C-12 with two phones using the
+existing ports/flags. Screenshot names and scenario coverage are unchanged.
+Review the refusal TV/phone captures and pause navigation. The next C-12
+log now records the actual state used for axis selection; the supplied
+rerun6 log did not. Runtime acceptance remains pending; no app fault is
+established by these logs. No script workaround for an app fault added.
+
+## Round 39 — rerun7 sampler, Menu acknowledgement and cook keyboard mapping
+
+Requirements: PLAT-020/021/023/025, CTRL-009, PP-020, NFR-TEST; D-405.
+Lane: UAT scripts and tools/uat only. No git, browser/DOM tests or pnpm uat.
+
+### Changes and diagnosis
+
+- **C-09-game-picker:** D-405 continuity sampling now reads all tile and stage
+  rectangles synchronously inside each rAF callback. Both frame timestamps come
+  from `document.timeline.currentTime`. The original travel × 2.86 / duration ×
+  dt + 2 bound, stage tolerance and 1000 ms window remain unchanged. Wait for the
+  sampler's first callback before clicking the real phone Right control twice,
+  with a real Node timer of 60 ms between clicks. No tvAction/remotePress enters
+  that sample window. Record `Largest timeline sample gap (ms)`; any gap above
+  1.5 × 16.7 ms fails first as `inconclusive: sampler missed frames`, before
+  judging displacement. `withClockRunning` resumes an installed clock and
+  restores its preceding paused/running state in finally, including failures;
+  it never installs a clock on an untouched page.
+- **rAF sweep:** searched every requestAnimationFrame in uat/slices and tools/uat.
+  C-09 is the only affected rectangle continuity sampler overlapping the
+  selection helpers. Its midMove waiter and watchTileSettles observer also run
+  alongside selection, but do not compute inter-frame displacement: the former
+  pauses animations, and the latter already inspects geometry inside its rAF /
+  animation-finish callback. C-09's isolated demo interruption checks use no
+  tvAction/remotePress/withClockPaused. P-03/P-07 sample pick-phase text inside
+  callbacks and deliberately advance simulation clocks; K-02/K-03 sample phone
+  controls directly, without selection helpers; X-05's rAF loop waits for a
+  token duration after selection finishes. Remaining rAF occurrences are
+  one/two-frame settlement waits or reduced-motion checks, not overlapping
+  per-frame box samplers. No additional affected sampler needed changing.
+- **C-17-late-join / shared Menu:** phone.ts `sessionCommand` sends console-pause
+  during play; phone-route mounts the paused console remote. tvAction now
+  acknowledges Menu against the TV Paused dialog or the phone's explicitly
+  paused console menu, with at most five presses. Run the acknowledgement with
+  the host clock running and restore its prior state afterwards. Each failed
+  acknowledgement records `dropped press: Menu (attempt n, phase, ms since last
+  layout)` in a dedicated harness step, so callers between outer steps also
+  retain the report notes. The phone init observer timestamps rendered layout
+  mutations before presses; unavailable timestamps are explicitly -1.
+  Migrated all direct Menu clicks: **R-02-phone-layouts, T-08-controller,
+  X-05-browser-matrix, X-11-tv-selection, C-15-console-e2e,
+  C-25-detail-benchmark**. **A-12-music and C-17-late-join** already call tvAction
+  through their semantic wrappers and inherit the fix. Other Menu references
+  only measure the button or assert presentation.
+- **C-18-final-hint:** inspected rerun7 `01-host-failure.png`; the hint occupies
+  the left identity column and does not overlap the right ranking. Both initial
+  and resize-poll geometry checks now require no positive rectangle intersection
+  with any ranking row / Rabakz podium and require all hint edges within the
+  scaled 55 px safe margin. The 34 px scaled-height check is unchanged.
+- **C-24-sound-unlock:** inspected its log and both failure images. The failure
+  is inside readyKeyboardCook, after successful keyboard join, TV Start and level
+  selection, waiting for `.tr-cook-picker[hidden]`. `07-host-tab2-failure.png`
+  shows the active second tab at Pick your cook with seat 1 unready. The empty
+  lobby in `06-host-failure.png` is the original tab, whose lifecycle loop
+  explicitly pressed L before opening the fresh tab; it does not establish room
+  loss. `game-registry.ts` enables Enter→E only for a `levelSelect` view;
+  `host-keyboard.ts` otherwise retains Enter; `local-player.ts` maps Enter to
+  Cross and E to Circle. Thus the helper's Enter released rather than readied
+  the cook. Changed readyKeyboardCook to the real E control (all callers inherit
+  it), updated its non-DOM test and documented the distinction in C-24. The
+  existing focusKeyboardStart already navigates past the optional Teams row.
+  No room-loss app fault is established by this evidence; no app code changed.
+
+### Checks
+
+Run one at a time with VITEST_MAX_WORKERS=2 and
+PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false:
+
+- `pnpm exec vitest run tools/uat/helpers.test.ts tools/uat/tv-select.test.ts tools/uat/cook-picker.test.ts tools/uat/harness.test.ts`: **71 passed**.
+- `pnpm exec tsc -b`: **passed**.
+- `pnpm exec tsc -b tsconfig.build.json`: **passed**.
+- ESLint on all changed tools/uat and slice files, `--max-warnings 0`: **passed**.
+- `pnpm run lint:design`: **passed**, 745 files scanned.
+
+Initial checks caught missing init-script methods in harness test doubles,
+wrapped-clock spy expectations, duplicate imports and a Promise result typing
+issue. Corrected these and reran the affected checks to the passing results above.
+No thresholds were relaxed, dependencies added, or game/content/package source
+imports given `.js` extensions.
+
+### Close-out and Requests
+
+Implementation and permitted checks complete. Integrator: rerun C-09 (two
+phones), C-17 (at least three phones), C-18 (existing fixture matrix) and C-24 (keyboard)
+using the round-8 ports 6850/6851/6852 and existing evidence flags. Review the
+largest-gap note before accepting C-09, every dropped Menu note, C-18 safe-margin
+stills and C-24's successful cook readiness / sound pause captures. Screenshot
+names and scenario order are retained; no new browser evidence was produced in
+this round. Runtime acceptance remains pending. No git was run or commit made.
+
+## Round 40 — C-29d bounded waits (PLAT-034, PLAT-035)
+
+Cause: C-29d's 2400-iteration phase loop had no total real-time bound and no named step; the clock promise itself had no timeout. The rerun7 log only records interruption. Its last still shows the chosen pause with Resume focused. Ali Bomb pick had already been captured. The evidence does **not** establish whether Resume, clock advancement or Rabakz progression stalled. Reading the Resume path found no focus check or production-only branch; a paused clock alone does not explain it because runFor explicitly advances timers. No app fault established and no app workaround applied.
+
+Fix: added tools/uat/phase-budget.ts with 60-second Node Date.now phase budgets, bounded predicates and clock promises, last-predicate diagnostics and named h.step wrappers. C-29d bounds captures, clicks, individual runFor calls (15 seconds), setup/game flows and successful cleanup. It explicitly checks Resume acknowledgement before reveal and preserves the original failure by skipping cleanup after failure. The harness supplies host/phone failure stills on a best-effort basis if a renderer is blocked. Screenshot names, phone count and game order are unchanged. Slice source imports omit `.js`.
+
+Sweep: C-21-late-joiner-team, R-08-full-match, R-13-picture-questions and R-15-team-chips now share that budget. R-08's two unbounded final/question while loops are bounded too. X-11/X-12 already use h.until. Detailed source trace, Playwright behaviour and evidence limitations: [round40 investigation](../../uat/evidence/X-14-uat-script-repairs/round40/investigation.md).
+
+Checks, one at a time with the requested environment: phase-budget.test.ts **4 passed**; `pnpm exec tsc -b` **passed**; `pnpm exec tsc -b tsconfig.build.json` **passed**; changed-file ESLint **passed**; design lint **passed** (745 files). No git, browser/DOM tests or pnpm uat.
+
+### Close-out and Requests
+
+Instrumentation and permitted checks complete. Exact historical runtime cause remains unresolved because there is no post-Resume evidence. Integrator: run C-29d with production build and three phones on 6850/6851/6852; inspect Resume acknowledgement versus reveal failure, the last predicate and host/phone stills. Report an app fault if the new evidence establishes one; do not bypass the failed interaction. No new browser evidence or runtime pass is claimed.
+
+## Round 41 — D-407 phone targets and public score expectations
+
+Requirements: CTRL-001, CTRL-005, PLAT-006, PLAT-025, RZ-003, RZ-005;
+D-407 and D-349. Scripts/tools only; no app changes.
+
+Cause: rerun7 R-04-setup.log fails its line-36 painted-button size assertion.
+D-407 intentionally draws header actions at 34 px within one 50 px bar and
+extends their targets with an absolute transparent ::after. A DOM border box
+therefore undercounts the target. Pseudo-elements can also inflate scrollHeight
+without clipping the label. Added tools/uat/hit-box.ts: hitBox unions the button
+and pointer-active absolute ::after in viewport coordinates (including borders,
+padding and scale); unsupported transformed/positioned pseudo geometry fails
+explicitly. labelClipped measures text-node Ranges, excluding pseudo-elements.
+measureHitBox loads the same source helper in an inspected page. Pure arithmetic
+tests cover the 34-to-68 px extension, containment, protruding edges and fractions.
+
+Size/phone clipping sweep and changes:
+
+- R-04-setup: all visible phone button targets use hitBox and Range label checks;
+  preserves the 55 × 55 floor, viewport bottom and 21 px font floor.
+- R-02-phone-layouts: in-play targets use hitBox; retains 89 × 68, wake-band and
+  viewport checks, plus all existing label font/line checks.
+- C-09-game-picker: Leave target and clearance from other controls use hitBox;
+  preserves 55 × 55, 21 px font and 21 px separation.
+- C-11-team-setup: replacement phone remote target sizes/containment use hitBox;
+  TV roster checks stay as before.
+- C-15-console-e2e: Menu uses its full target at 89 × 68; paused remote targets
+  use hitBox at the existing 55 × 55 floor. TV pause checks stay as before.
+- C-17-late-join: held phone Leave's right-edge clipping check uses its full target.
+- K-03-buttons: exact control dimensions and play-area clearance use hitBox.
+- K-04-layout-engine: target geometry uses hitBox and labelFits uses text Ranges.
+- K-05-private-panel: button geometry uses hitBox, control peer text uses Ranges;
+  retains 89 × 68, font, arrangement and private-panel checks.
+- K-11-could-not-connect: Try again target uses hitBox at its existing 55 px floor.
+- P-03-phone-pick: grid and Lock in target geometry use hitBox; retains 89 × 68
+  grid and 144 × 144 lock floors and viewport checks.
+- T-08-controller: face target size and play-area clearance use hitBox; retains
+  the 89/110 px floors and all existing label checks.
+- X-11-tv-selection: header/action label clipping uses Ranges instead of
+  pseudo-inflated scrollHeight; viewport/overlap assertions remain.
+- X-12-rabakz-teams: phone button/header/action text clipping uses Ranges with
+  the original tolerance; other container scroll and viewport checks remain.
+
+The sweep included getBoundingClientRect, boundingBox, offset dimensions and
+scrollHeight. Stick tracking geometry, TV geometry, container scroll assertions
+and labels on separate spans without pseudo-targets retain their existing checks.
+All source imports in changed slice scripts omit `.js`. No threshold was lowered.
+
+Score sweep: rerun7 R-02-phone-layouts.log times out on `2nd · 700`. That check
+belongs to the deterministic shipped-view fixture, whose current private panel
+renders separate Place and Score fields. The script observes rabakz.publicView(state)
+through a read-only fixture-source route, derives place (including ties) and score,
+and checks both labelled values. It does not change the fixture or calculate awards.
+The paired gameplay path continues to use the existing public-view observer.
+
+The broader numeric/score/pts sweep also found X-12-rabakz-teams' labelled
+1500-point render fixture: its reveal-row score and hidden-gain assertions now
+read the fixture's public score/gained values through the same read-only seam.
+The deliberately authored 1500/150 fixture inputs and screenshot names remain.
+No other fixed Rabakz award expectations were found. Remaining 700 matches are
+R-02/P-06 font weights and T-08's stick-hold duration; Wok Kaki's 100/200-point
+serving assertions and sound-level 100 are unrelated.
+
+Checks: hit-box.test.ts **2 passed**; `pnpm exec tsc -b` **passed**;
+`pnpm exec tsc -b tsconfig.build.json` **passed**; ESLint on all changed code
+**passed**; design lint **passed** (745 files). Commands used
+VITEST_MAX_WORKERS=2 and PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false.
+
+### Close-out and Requests
+
+Implementation and permitted checks complete. No git, DOM/browser tests or
+pnpm uat ran; no new screenshots or runtime pass is claimed. No app fault is
+established by this source/log repair; app behaviour and remaining assertions
+must still pass without workarounds. Integrator: rerun the listed slices on
+6850/6851/6852 and review evidence under
+`/Users/randy/projects/personal/web-apps/kaki-arcade-wt/X-14/uat/evidence/<slice>/rerun7-1122/`,
+with logs at `/tmp/claude-502-rerun7-logs/<slice>.log`. Existing screenshots,
+phone-count requirements and evidence budgets remain unchanged.
+
+## Round 42 — R-06 settling, R-08 source seams, R-13 picture placement
+
+Scope: RZ-002/024/032, PLAT-025/033. No git or browser execution.
+
+- R-06: Best text can appear during the setup/question crossfade. Wait for the
+  question, assert `settleAnimations` succeeds, wait for `.outgoing` removal and
+  assert settling again before measuring. One-line, no-overflow and type-floor
+  assertions remain unchanged.
+- R-08: removed the literal host.ts branch rewrite. Teams mode now stops before
+  installing any route and reports the missing hook. A TV question transition
+  proves a start occurred, but cannot prove exactly one authenticated acceptance
+  or refusal of a non-leader command. Existing `__kakiActionTiming` observes game
+  session taps, not the host team menu's authentication decision. Required app
+  hook: passive DEV team-start receipts with sequence, actor/seat, leader seat,
+  accepted/refused and resulting room phase/session identifier. This is an
+  observability blocker, not an established gameplay fault. Do not close R-08.
+- R-13: compared the production selector, host registry and model defaults with
+  the primary checkout at `/Users/randy/projects/personal/web-apps/kaki-arcade`;
+  all three files are byte-identical. The helper already uses selectQuestions,
+  createRng(seed) → nextFloat, 10 questions, mixed categories/difficulty/region,
+  and empty recent history (the script clears the record). It now derives the
+  settings from DEFAULT_SETTINGS and reports bank picture-question count and
+  the placement constraint on failure. Game init only shuffles answer options;
+  it preserves deck order. Shipped source bank: **2,734 questions, 74 pictures**.
+  Production caps pictures at floor(count/2), excludes question one, and enforces
+  slot >= previousSlot + 2. Earliest three picture positions are 2, 4, 6: at most
+  **two** in the first five, for every seed, independently of the 100,000-search
+  limit. Requirement remains unchanged; app selection / checklist conflict
+  needs integrator resolution. No substitute data or relaxed assertion.
+
+### Source rewrite sweep — reported blockers
+
+Searched every file under uat/slices and tools/uat for route handlers and their
+replacement bodies. Remaining literal session-adapter.ts rewrites:
+C-16b-private-panel (session commands/private view), C-17-late-join,
+C-21-late-joiner-team (also internal newcomer pick), C-27-local-seat,
+P-05-scores-podium (seed), P-06-table-in-console (start boundary),
+R-06-solo-best, R-08-full-match (FFA public view), R-13-picture-questions
+(asset-ready boundary and public view), R-15-team-chips,
+R-19-rabakz-phone-polish, X-12-rabakz-teams (seed and public view), and
+`tools/uat/rabakz-oracle.ts` (shared observer).
+
+Also found equivalent regex source rewrites in P-03-phone-pick (public/results,
+layout transport and decoded phone payloads), P-07-full-match (public view and
+phone payloads), P-12-shared-cards and P-13-steady-mode (public view).
+These remain reported, not repaired by another source patch: they need passive
+DEV public-view/results, layout/private-message and asset-ready observations;
+C-16b needs supported pause/resume controls and C-21 needs a supported private
+pick receipt. Seed rewrites in P-05/X-12 can use the existing crypto seed override
+in a subsequent repair, but their dependent observations still need hooks.
+No exact **/src/ route rewrites were found elsewhere under tools/uat.
+The R-08 host.ts rewrite is removed. Existing source rewrites are not endorsed
+as observation-only replacements and these slices cannot be declared repaired.
+
+### Close-out and Requests
+
+Integrator must supply the passive observations above and resolve the
+three-pictures-in-five conflict before these blocked checks can pass. R-06 is
+ready for runtime review. No new evidence or runtime pass is claimed; retain
+ports 6850/6851/6852, rerun7-1122 evidence and rerun7 log destinations from the
+brief. No app/game files, trackers or dependencies changed.
+
+Round 42 validation (one check at a time, requested environment):
+`tools/uat/picture-seed.test.ts` **2 passed**; both `pnpm exec tsc -b`
+and `pnpm exec tsc -b tsconfig.build.json` **passed**; ESLint on the four
+changed code files **passed**; design lint **passed** (745 files).
+Initial ESLint failures from the explicit stop's control-flow narrowing and an
+unused import were corrected; final checks above cover the final code.
+No git, DOM/browser tests, pnpm uat or full workspace suite ran.
+
+## Round 43 — Results expectations, held facing, honest tutorial budget
+
+Scope: RZ-016/031/032, PLAT-022, TR-001, TR-064, CTRL-001/005,
+NFR-TEST. Scripts and tools/uat only; no git or app source patches.
+
+- R-19-rabakz-phone-polish: inspected rerun7 `17-phone1-failure.png`:
+  leader has D-pad, Choose, Back, Leave and Questions/Place/Score, without
+  Watch the TV. The shared continuation assertion now distinguishes Results
+  from the scoreboard (D-377). Results checks the remote, Leave and stats;
+  scoreboard retains Watch the TV and the TV leader-continues hint. Followers
+  retain Watch the TV checks on scoreboard and final Results. Final personal
+  Place/Score checks and existing screenshots remain. C-68 moves stats below
+  the bar, so assertions use the stats element, without requiring its old
+  header position. Existing session-adapter source-rewrite observation remains
+  the round-42 blocker; this repair does not establish a runtime pass.
+- T-08-controller / T-17-one-level: replaced their short station-facing pulses
+  with shared `faceStation` in tools/uat/walk.ts. The stick stays held while
+  `until` reads the authoritative cook, advances a paused host clock in 50 ms
+  chunks and yields real time for WebRTC. Release occurs after targetTile
+  matches, or in finally on failure. No alternate station, teleports or app
+  changes. Failure stops with `app fault` and cook tile, position, facing,
+  targetTile, station tile/coordinates and held direction from the snapshot.
+  Non-browser unit coverage models delayed host consumption and a blocked
+  station, checks input stays held across reads and releases in both cases.
+- T-10-tutorial: inspected rerun7 `24-host-failure.png` (3:17 remaining).
+  Chose the explicitly permitted honest real-budget increase: observed
+  55 real seconds / 13 game seconds projects about 15 real minutes for the
+  210-second round. The inner full-round wait allows 18 minutes and the whole
+  step 20 minutes, preserving every simulation frame, 5-second fake-clock
+  chunks and the helper's real network yields. The rerun manifest now allows
+  30 minutes for T-10, including tutorial setup and replay/skip checks; larger
+  chunks alone cannot remove the cost of executing every simulation frame.
+  Actual runtime must be measured by the integrator; this is a budget, not a
+  claimed speed-up. No source patch was added.
+- Updated source imports in touched scripts to omit `.js` as requested.
+
+### Close-out and Requests
+
+Retain ports 6850/6851/6852, logs `/tmp/claude-502-rerun7-logs/<slice>.log`
+and evidence in the X-14 worktree's `uat/evidence/<slice>/rerun7-1122/`.
+No browsers, DOM tests, pnpm uat, git or full workspace suite ran, and no new
+runtime evidence is claimed. Integrator should rerun these slices and inspect
+all existing stills/strips. If held facing fails, report the helper's complete
+snapshot diagnostic as an app fault; do not add further nudges or fallbacks.
+
+Round 43 validation, one check at a time with the requested environment:
+walk.test.ts **8 passed**, rerun.test.ts **19 passed**; both `pnpm exec tsc -b`
+and `pnpm exec tsc -b tsconfig.build.json` **passed**; ESLint on all six
+changed code files **passed**; design lint **passed** (745 files).
+The initial new test double omitted bounding-box x/y; corrected before the
+passing unit run. ESLint does not configure JSON files: including the manifest
+produced an ignored-file warning, so final ESLint covers code files; rerun tests
+parse and validate the manifest. Final review kept Questions status separate
+from `.phone-menu-stats`, which contains Place/Score.
+
+## Round 44 — X-11 rerun 7 brought up to C-68
+
+Scope: PLAT-020/022/023/024/025/034, CTRL-001/005/009, RZ-032,
+TR-053/061/064, DATA-002/PLAT-006. Changed only X-11's script and this note.
+Read rerun7 log and current source against D-397/403/404/406/407 (also
+D-377/394/400); inspected rerun7 `29-host-failure.png`. The full twelve-W
+leader name fits beside `starts with ○`: requiring a literal ellipsis was
+stale, not evidence of a paused-clock fault.
+
+- 04: await either the full name or its fitted ellipsis, always retaining
+  ` starts with ○`; require nowrap and unclipped text using labelClipped.
+  Corrected the obsolete comment about Wok Kaki having no setup rows.
+- 06: wait for the follower's actual Watch the TV gameplay text instead of
+  assuming a menu heading element. Keep absent Choose and Menu-chip checks;
+  also assert the scoreboard's `○ Leader continues` hint (D-400).
+- 07: replace the two-row expectation with one 50 px bar (D-394/C-68).
+  Check stats in portrait as well as landscape, retain rotation-only controls
+  and identity/status/stats overlap checks. Check content bounds and actual
+  status/stats text with labelClipped, without counting pseudo-targets as text
+  overflow. Use hitBox for every visible button, including 89 × 68 header
+  targets (D-407), viewport bounds and unclipped labels. Screenshots now say
+  single-bar-and-stats rather than two-row-header.
+- 08: tvAction Start focuses the TV's ○ Start row before confirming; Circle
+  on initially focused Teams is no longer treated as Start (D-404/T-25).
+  Preserve 1/4/8 cook movement/readiness checks and watcher snapshot. The
+  current `○ to take` wait remains; add exact `Ready · × to release` check
+  before releasing (D-403).
+- 10: menuScreen(settings) routes the phone through ControllerShell, so the
+  old section.phone-settings predicate could never succeed. Wait for the
+  live TV Settings main and phone D-pad, move with Down, change with Left
+  (Right at zero), and acknowledge the selected TV row/value. Cover all three
+  rotations with D-407 hit-area/label checks; Cross returns to lobby.
+- 03 confirmed: production team marker still exposes data-seat/team/focused/
+  held; own-stick and leader pick/move/drop/Cross checks remain applicable.
+- 05 confirmed: pause still exposes Resume, Effects, Music and leader-only
+  Quit to picker; dispatchMenuKey enforces the leader restriction. Retained.
+- 09 confirmed: no browser route mutates room teams mid-match. Retained the
+  explicit unit-test-only coverage notice; no fabricated browser pass.
+- D-406 removes duplicate manifest installation; none of these steps depends
+  on the installer or changes manifest expectations.
+
+### Close-out and Requests
+
+No app fault established from the source/log/image review; no workaround for
+an app fault added. Integrator must run X-11 with eight phones and inspect all
+stills/strips, including portrait stats/gutters and rotated Settings targets.
+Keep ports 6850/6851/6852, 25-minute budget, 64 MB evidence limit and rerun7
+log/evidence destinations from the brief. Runtime remains unmeasured here.
+No git, browser/DOM tests, pnpm uat, dependencies or app edits.
+
+Validation one check at a time, with VITEST_MAX_WORKERS=2 and
+PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false: hit-box.test.ts **2 passed**
+(existing helper consumed, no tools/uat implementation changed); both
+`pnpm exec tsc -b` and `pnpm exec tsc -b tsconfig.build.json` **passed**;
+ESLint on X-11 **passed**; design lint **passed** (745 files). ESLint's
+variable Vite import warning was resolved with the same explicit typed-import
+annotation/suppression already used in the script; no behavioural change.
+
+## Round 45 — R-08 passive receipts and X-12 reused-phone clocks
+
+Scope: PLAT-025/033 (R-08), RZ-004/005/007/012/016/031/032 and
+PLAT-022/025 (X-12). Changed only the two named UAT slices and this note.
+
+R-08 now installs `__kakiTeamStartReceipt` with addInitScript before room
+creation, recording the exact C-69 receipt shape on window: at, seq,
+actorSeat, leaderSeat, accepted, reason, teamCount and players. No host.ts
+route patch or source-match counter remains; the C-17 publicView seam stays.
+The negative attempt sends a teams-start action on seat 2's actual open
+kaki-control channel, using the same JSON protocol as sendPhone. This is
+explicit negative protocol evidence: follower Circle normally moves its own
+marker and cannot request Start. Require one not-leader/accepted:false receipt,
+leaderSeat 1, identical TV team-screen markup and no question. Then the real
+leader remote starts play; require exactly one accepted receipt, reason started,
+actorSeat equal to leaderSeat 1, increasing sequence, and no extra acceptance
+after another 500 ms. Exactly two total receipts are required.
+
+X-12 source diagnosis: setup navigated seated phones to about:blank while
+their installed clocks were paused. It subsequently resumed them only inside
+join, reinstalled those clocks, and paused the host before any joins. The
+installed Playwright clock implementation (coreBundle.js) persists clock
+operations as context init scripts, including pauseAt, install and resume;
+navigation does not discard the clock state. A second install is not a missing
+clock fix: install calls _installIfNeeded and adds another install operation.
+Repair the lifecycle: resume every used phone before the about:blank navigation,
+exit fullscreen before reuse (as X-13 does), retain resetPhone to clear both
+stores, install each phone and host clock only once, and keep the host running
+through all lobby joins. Phones still pause only after waitSeated; the host
+pauses after all initial seats are acknowledged. Thus screenshot/gameplay
+clock control stays in place. docs/UAT.md documents resetPhone clearing both
+stores and that h.until advances paused host time; waitSeated itself uses
+locator waits, so pausing the host during that join path supplies no advancement.
+No tools/uat/README exists in this checkout.
+
+### Close-out and Requests
+
+No app code changed or app change required by this repair. The source establishes
+the clock lifecycle faults; distinguishing their individual runtime contributions
+and confirming second-room seating requires the integrator's browser rerun.
+No new UAT screenshots or runtime pass is claimed. Rerun R-08 teams with eight
+phones and X-12 through its second room and later FFA reuse; inspect all stills.
+No git commands, installs/network, DOM tests, pnpm uat/perf or full suite ran.
+
+Validation with VITEST_MAX_WORKERS=2 and
+PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false: both requested TypeScript build
+checks passed; ESLint on both changed slices passed; design lint passed
+(746 files). The requested /tmp/claude-502-loadcheck.mjs loaded **2/2 slice
+modules**. Initial type/lint errors in receipt annotations were corrected.

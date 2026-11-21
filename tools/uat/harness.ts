@@ -259,6 +259,15 @@ export class Harness {
       }),
       viewport: phonePresets[preset], reducedMotion: this.motion ? 'reduce' : 'no-preference',
     });
+    // PLAT-023: timestamp controller layout commits before any Menu press can be dropped.
+    await context.addInitScript(() => {
+      new MutationObserver(records => {
+        if (records.some(record => record.target instanceof Element &&
+          (record.target.closest('.ka-layout-engine') !== null || [...record.addedNodes].some(node => node instanceof Element && (node.matches('.ka-layout-engine') || node.querySelector('.ka-layout-engine')))))) {
+          Reflect.set(window, '__uatLastLayoutAt', performance.now());
+        }
+      }).observe(document, { childList: true, subtree: true });
+    });
     const page = await context.newPage(); this.phones.push(page); this.observe(page, `phone${String(this.phones.length)}`); return page;
   }
   async joinPhone(name: string) {

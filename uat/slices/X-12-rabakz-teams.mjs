@@ -1,6 +1,7 @@
-import { loadAnswerMap } from '../../tools/uat/rabakz-oracle.js';
-import { resizeViewport } from '../../tools/uat/viewport.js';
-import { remotePress } from '../../tools/uat/tv-select.js';
+const geometryModule = `/@fs${new URL('../../tools/uat/hit-box', import.meta.url).pathname}`;
+import { loadAnswerMap, readRabakz } from '../../tools/uat/rabakz-oracle';
+import { resizeViewport } from '../../tools/uat/viewport';
+import { remotePress } from '../../tools/uat/tv-select';
 // RZ-004/005/007/012/016/031/032, PLAT-022/025; D-349/350/353/360/371/373/378.
 // Integrator: --phones 8 --timeout-min 20 --max-mb 32. No browser execution in the issue lane.
 import assert from 'node:assert/strict';
@@ -59,11 +60,13 @@ export default async function teamsAndClocks(h) {
   }
   /** @param {Page} page @param {string} selector */
   async function fits(page, selector) {
-    assert.deepEqual(await page.locator(selector).evaluateAll(nodes => nodes.flatMap(node => {
+    assert.deepEqual(await page.locator(selector).evaluateAll(async (nodes, geometryPath) => {
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment -- Vite variable source URL; the imported module contract is checked below.
+    const geometryHelpers = /** @type {typeof import('../../tools/uat/hit-box')} */ (await import(geometryPath)); return nodes.flatMap(node => {
       const r = node.getBoundingClientRect(), style = getComputedStyle(node);
       if (style.display === 'none' || style.visibility === 'hidden' || !r.width || !r.height) return [];
-      return r.left < -1 || r.top < -1 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1 || node.scrollHeight > node.clientHeight + 2 || node.scrollWidth > node.clientWidth + 2 ? [node.getAttribute('class') ?? node.tagName] : [];
-    })), [], `Visible ${selector} fits ${JSON.stringify(page.viewportSize())}`);
+      return r.left < -1 || r.top < -1 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1 || (node.matches('button, .ka-controller-header, .phone-menu-actions') ? geometryHelpers.labelClipped(node, 2) : node.scrollHeight > node.clientHeight + 2) || node.scrollWidth > node.clientWidth + 2 ? [node.getAttribute('class') ?? node.tagName] : [];
+    }); }, geometryModule), [], `Visible ${selector} fits ${JSON.stringify(page.viewportSize())}`);
     assert.equal(await page.locator('[data-fit="failed"], .ka-layout-engine:not(.ka-layout-ghost)[data-fits="false"]').count(), 0);
   }
   /** @param {number} index */
@@ -74,7 +77,7 @@ export default async function teamsAndClocks(h) {
     await h.resetPhone(phone);
     // D-355: landscape exposes the menu remote; portrait shows the rotation prompt.
     await resizeViewport(phone, { width: 844, height: 390 });
-    await phone.clock.install();
+    if (!existing) await phone.clock.install();
     await phone.emulateMedia({ reducedMotion: 'reduce' });
     await h.openJoin(phone, `X12Guest${String(index + 1)}`);
     await phone.getByRole('button', { name: 'Join', exact: true }).click();
@@ -87,11 +90,17 @@ export default async function teamsAndClocks(h) {
   async function setup(count, seconds) {
     // Disconnected old phones must not reconnect into the next room.
     if (phones.length) await h.host.clock.resume();
-    for (const phone of phones) await phone.goto('about:blank');
-    if (phones.length) await h.newRoom(); else await h.createRoom();
-    await h.host.clock.install();
-    await h.host.clock.pauseAt(await h.host.evaluate(() => Date.now()) + 50);
+    for (const phone of phones) {
+      // Clock state survives navigation: resume before unloading a seated phone.
+      await phone.clock.resume();
+      if (await phone.evaluate(() => !!document.fullscreenElement)) await phone.evaluate(() => document.exitFullscreen());
+      await phone.goto('about:blank');
+    }
+    if (phones.length) await h.newRoom();
+    else { await h.createRoom(); await h.host.clock.install(); }
+    // Pairing needs live timers on both ends; freeze the TV only after seating.
     for (let i = 0; i < count; i++) await join(i);
+    await h.host.clock.pauseAt(await h.host.evaluate(() => Date.now()) + 50);
     const leader = need(phones[0]);
     await leader.getByRole('button', { name: 'Pick a game', exact: true }).click();
     await until(() => h.host.locator('[data-game="tabao-rush"][data-focused="true"]').isVisible(), 'picker');
@@ -384,7 +393,8 @@ export default async function teamsAndClocks(h) {
             teamScores: Array.from({ length: fixtureTeams }, () => 1500),
             teamChanges: Array.from({ length: fixtureTeams }, (_, i) => i === 0 ? 150 : 0),
             winners: state.winners.map(w => ({ ...w, info: members.find(p => p.info.id === w.info.id)?.info ?? w.info })) };
-        }`) });
+        }
+        Reflect.set(window, 'uatRabakzPublic', () => rabakz.publicView(state));`) });
     });
     const demo = `/@fs${new URL('../../games/rabakz/dev/index.html', import.meta.url).pathname}`;
     for (const teams of [3, 4]) for (const phase of ['reveal-one-winner', 'scoreboard', 'podium']) {
@@ -395,8 +405,9 @@ export default async function teamsAndClocks(h) {
       if (phase === 'reveal-one-winner') {
         const row = h.host.locator('.rz-team-player').first();
         assert.equal(await row.locator('.rz-team-status-mark').innerText(), '✓');
-        assert.equal(await row.locator('.rz-team-score').innerText(), '1500');
-        assert.ok(!await row.locator('[aria-hidden="true"]').last().innerText().then(text => text.includes('+150')));
+        const player = (await readRabakz(h.host)).players[0]; assert.ok(player);
+        assert.equal(await row.locator('.rz-team-score').innerText(), String(player.score));
+        assert.ok(!await row.locator('[aria-hidden="true"]').last().innerText().then(text => text.includes(`+${String(player.gained)}`)));
       } else if (phase === 'scoreboard') {
         assert.equal(await h.host.locator('.rz-team-panel').count(), teams);
         assert.ok((await h.host.locator('.rz-place').allTextContents()).every(t => t.startsWith('=1')));

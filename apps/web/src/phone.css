@@ -302,9 +302,10 @@
 .phone-waiting-veil::before { background-color: var(--ka-panel-to); background-image: var(--ka-panel-treatment); opacity: 1; }
 
 /* C-58 / D-394: the same bar and action geometry on every remote. The
-   transparent 55 px target ends 5 px into the minimum 8 px play margin. */
+   transparent 68 px target extends into the reserved 21 px play inset. */
 .phone-game-page .ka-controller-shell .ka-controller-header {
   height: var(--remote-header-height);
+  z-index: 2;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto auto;
   grid-template-rows: var(--ka-space-34);
   padding-block: var(--remote-action-top);
@@ -318,10 +319,33 @@
 .phone-game-page .ka-controller-shell .ka-controller-header .ka-controller-player { grid-column: 1; grid-row: 1; overflow: hidden; }
 .phone-game-page .ka-controller-shell .phone-menu-actions { grid-column: 4; grid-row: 1; height: var(--ka-space-34); top: 0; align-items: center; }
 .phone-game-page .ka-controller-shell .ka-controller-header :is(.phone-menu-actions > button, .phone-menu-actions > div > button, .phone-session-button, .phone-header-action) {
-  position: relative; top: auto; min-height: var(--remote-action-height); height: var(--remote-action-height); padding-block: 0; font-size: var(--ka-phone-type-13);
+  position: relative; top: auto; min-width: var(--ka-button-in-play-width-floor); min-height: var(--remote-action-height); height: var(--remote-action-height); padding-block: 0; font-size: var(--ka-phone-type-13);
 }
 .phone-game-page .ka-controller-shell .ka-controller-header > :is(.phone-session-button, .phone-header-action) { position: absolute; top: var(--remote-action-top); }
 .phone-game-page .ka-controller-shell .ka-controller-header :is(.phone-menu-actions > button, .phone-menu-actions > div > button, .phone-session-button, .phone-header-action)::after {
   content: ''; position: absolute; inset: calc(-1 * var(--ka-space-8)) 0 auto; height: var(--remote-action-target);
 }
 .phone-game-page .phone-session-pill { top: 50%; min-height: var(--ka-space-34); display: flex; align-items: center; }
+
+.phone-game-page .ka-controller-board { margin-top: var(--remote-play-inset); }
+/* A visible wake note occupies the same reserved space above play. */
+.phone-game-page .ka-controller-board:has(.ka-controller-wake) { margin-top: 0; grid-template-rows: auto minmax(0, 1fr); }
+.phone-game-page .ka-controller-board:has(.ka-controller-wake) .ka-controller-wake { grid-row: 1; }
+.phone-game-page .ka-controller-board:has(.ka-controller-wake) :is(.ka-controller-play, .ka-controller-portrait) { grid-row: 2; }
+
+/* C-68 / D-312: personal results own a line in play, outside the status column.
+   The measured controls box starts below it, including after rotation. */
+.phone-results-summary { position: absolute; top: 0; left: 0; right: 0; height: var(--ka-space-21); text-align: center; }
+.phone-game-page .phone-results-summary .phone-menu-stats { display: block; white-space: nowrap; font: var(--ka-phone-type-13)/var(--ka-space-21) var(--ka-font-body); }
+.phone-game-page .phone-results-summary .phone-menu-stats::before { content: none; }
+.phone-game-page[data-results="true"] .phone-game-controls { top: var(--ka-space-21); height: calc(100% - var(--ka-space-21)); }
+/* C-66 uses this bar in portrait too: status must never become a block row. */
+.phone-game-page .ka-controller-heading .phone-menu-status { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (orientation: portrait) {
+  /* Share one full-width column: auto-placement would split stats and rotate
+     into separate implicit columns. Keep the normal phone side gutters. */
+  .phone-game-page[data-results="true"] .ka-controller-board { grid-template-columns: minmax(0, 1fr); }
+  .phone-game-page[data-results="true"] :is(.ka-controller-play, .ka-controller-portrait) { grid-column: 1; min-width: 0; }
+  .phone-game-page[data-results="true"] .ka-controller-play { display: block; }
+  .phone-game-page[data-results="true"] .phone-results-summary { left: var(--ka-space-13); right: var(--ka-space-13); }
+}

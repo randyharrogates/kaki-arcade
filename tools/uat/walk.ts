@@ -1,4 +1,5 @@
-import { prepareController } from './controller.js';
+import { prepareController } from './controller';
+import { until } from './helpers';
 import assert from 'node:assert/strict';
 import type { Page } from 'playwright';
 import { DEAD_ZONE, stickRadius } from '../../packages/controller-kit/src/stick-model';
@@ -79,4 +80,29 @@ export function stationWorkDone(station: {
 } | undefined, itemId: number, output: string): boolean {
   return station?.status === 'done' && station.total > 0 && station.progress === station.total
     && station.contents?.id === itemId && station.contents.kind === output;
+}
+
+/** TR-001: hold a station-facing direction until the authoritative host consumes it. */
+export async function faceStation(host: Page, phone: Page,
+  readCook: () => Promise<Point & { readonly facing: number; readonly targetTile: number | null }>,
+  level: Level, target: number, direction: Point, timeoutMs = 10000): Promise<void> {
+  await prepareController(phone);
+  assert.ok(level.tiles[target] && direction.x * direction.x + direction.y * direction.y > 0);
+  const box = await phone.locator('.ka-stick').boundingBox(); assert.ok(box);
+  const anchor = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+  let cook = await readCook();
+  if (cook.targetTile === target) return;
+  await phone.mouse.move(anchor.x, anchor.y); await phone.mouse.down();
+  try {
+    const offset = walkDeflection({ x: 0, y: 0 }, direction, box);
+    await phone.mouse.move(anchor.x + offset.x, anchor.y + offset.y);
+    // until advances a paused TV clock and yields real time for WebRTC. Never
+    // centre/release between snapshots: that can overwrite the pending direction.
+    await until(host, async () => {
+      cook = await readCook();
+      return cook.targetTile === target;
+    }, { label: `Face station tile ${String(target)}`, stepMs: 50, timeoutMs });
+  } catch (error) {
+    throw new Error(`app fault: held direction did not target station; cook tile ${String(Math.floor(cook.y) * level.width + Math.floor(cook.x))}, position (${String(cook.x)}, ${String(cook.y)}), facing ${String(cook.facing)}, targetTile ${String(cook.targetTile)}, station tile ${String(target)} (${String(target % level.width)}, ${String(Math.floor(target / level.width))}), direction (${String(direction.x)}, ${String(direction.y)})`, { cause: error });
+  } finally { await phone.mouse.up(); }
 }

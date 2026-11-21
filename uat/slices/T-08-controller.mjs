@@ -1,9 +1,13 @@
+import { faceStation } from '../../tools/uat/walk';
+import { FIRST_KITCHEN } from '../../games/tabao-rush/src/levels/catalogue';
+import { compileLevel } from '../../games/tabao-rush/src/levels/loader';
+import { measureHitBox } from '../../tools/uat/hit-box';
 import { placeController, motionStatusHeight } from '../../packages/platform/src/game/private-placement';
 import { EMPTY_SETUP } from '../../packages/platform/src/index';
 import { tabaoRush } from '../../games/tabao-rush/src/rules/game';
-import { enterLevelPlay, readyPhones } from '../../tools/uat/cook-picker.js';
-import { resizeViewport } from '../../tools/uat/viewport.js';
-import { tvAction } from '../../tools/uat/tv-select.js';
+import { enterLevelPlay, readyPhones } from '../../tools/uat/cook-picker';
+import { resizeViewport } from '../../tools/uat/viewport';
+import { tvAction } from '../../tools/uat/tv-select';
 import { chooseLevel } from './T-17-one-level.mjs';
 import assert from 'node:assert/strict';
 /** @typedef {{cooks: readonly import('../../games/tabao-rush/src/index.ts').Cook[], items: readonly import('../../games/tabao-rush/src/index.ts').Item[], actSeen?: boolean, tick: number}} View */
@@ -80,7 +84,7 @@ export default async function controller(h) {
       &&stickBox.y+stickBox.height<=play.y+play.height-inset,
       `Stick violates D-306/D-341 ${String(inset)} px inset at ${String(size.width)}`);
     for(const id of ['cross','circle','square','triangle']) {
-      const box=await phone.locator(`[data-target="${id}"]`).boundingBox();assert.ok(box);
+      const box=await measureHitBox(phone.locator(`[data-target="${id}"]`));assert.ok(box);
       assert.ok(box.x>=play.x+inset&&box.y>=play.y+inset
         &&box.x+box.width<=play.x+play.width-inset&&box.y+box.height<=play.y+play.height-inset,
         `${id} ring overflows play area at ${String(size.width)}`);
@@ -119,12 +123,8 @@ export default async function controller(h) {
     if(Math.abs(dx)<0.06)break;
     await stick(phone,Math.sign(dx),0,Math.min(200,Math.abs(dx)/3*1000));
   }
-  for(let attempt=0;attempt<10;attempt++) {
-    const cook=(await view(h.host)).cooks[0];assert.ok(cook);
-    if(cook.targetTile===13)break;
-    await stick(phone,0,-1,55);
-  }
-  assert.equal((await view(h.host)).cooks[0]?.targetTile,13);
+  await faceStation(h.host,phone,async()=>{const current=(await view(h.host)).cooks[0];assert.ok(current);return current;},
+    compileLevel(FIRST_KITCHEN),13,{x:0,y:-1});
   await phone.getByRole('button',{name:'Pick up',exact:true}).click();
   await h.host.waitForFunction(()=>/** @type {{__trControllerView:View}} */ (/** @type {unknown} */ (window)).__trControllerView.items.some(i=>i.place.kind==='held'&&i.place.cook==='seat-1'));
   await stick(phone,0,1,89);
@@ -173,7 +173,7 @@ export default async function controller(h) {
     await h.shot('phone-act',phone);
   } finally {await phone.mouse.up();}
   // Start is blocked by the kit schema; exercise the existing shell pause route.
-  await phone.getByRole('button',{name:'Menu',exact:true}).click();
+  await tvAction(h, phone, 'Menu');
   await phone.getByRole('button',{name:'Resume',exact:true}).waitFor();
   await h.shot('phone-paused',phone);
 }

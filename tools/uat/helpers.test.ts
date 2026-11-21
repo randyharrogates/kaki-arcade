@@ -198,3 +198,22 @@ it('holds a phase read/press pair and restores only clocks it paused (RZ-032)', 
   await expect(withClockPaused(page, async () => { throw new Error('input failed'); })).rejects.toThrow('input failed');
   expect(resumed).toHaveBeenCalledTimes(1);
 });
+
+it.each([false, true])('D-405 restores the previous clock state after a real-time sample (paused=%s)', async paused => {
+  const { withClockRunning } = await import('./helpers');
+  const { page, clock } = fixture();
+  await page.clock.install();
+  if (paused) await page.clock.pauseAt(0);
+  const pause = vi.spyOn(clock, 'pauseAt'), resume = vi.spyOn(clock, 'resume');
+  await expect(withClockRunning(page, () => Promise.reject(new Error('sample failed')))).rejects.toThrow('sample failed');
+  expect(resume).toHaveBeenCalledTimes(1);
+  expect(pause).toHaveBeenCalledTimes(paused ? 1 : 0);
+});
+it('D-405 does not install a fake clock to sample a fresh page', async () => {
+  const { withClockRunning } = await import('./helpers');
+  const { page, clock } = fixture();
+  const install = vi.spyOn(clock, 'install'), resume = vi.spyOn(clock, 'resume');
+  await withClockRunning(page, () => Promise.resolve());
+  expect(install).not.toHaveBeenCalled();
+  expect(resume).not.toHaveBeenCalled();
+});

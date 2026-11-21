@@ -1,10 +1,11 @@
+import { phaseWait } from '../../tools/uat/phase-budget';
 import { teamIdentity } from '../../games/rabakz/src/teams';
-import { loadAnswerMap } from '../../tools/uat/rabakz-oracle.js';
-import { resizeViewport } from '../../tools/uat/viewport.js';
-import { tvAction } from '../../tools/uat/tv-select.js';
+import { loadAnswerMap } from '../../tools/uat/rabakz-oracle';
+import { resizeViewport } from '../../tools/uat/viewport';
+import { tvAction } from '../../tools/uat/tv-select';
 // RZ-001–016, RZ-020, RZ-026, RZ-030–034, PLAT-025/033.
 import assert from 'node:assert/strict';
-import { access, writeFile } from 'node:fs/promises';
+import { access } from 'node:fs/promises';
 import { countUpDuration, STAGGER_MS } from '../../packages/ui/src/index';
 
 /** @param {import('../../tools/uat/harness.ts').Harness} h */
@@ -12,6 +13,16 @@ export default async function fullMatch(h) {
   assert.ok([1, 8].includes(h.maxPhones), 'Use --phones 1 or --phones 8');
   const teams = process.env.R08_TEAMS === '1';
   assert.ok(!teams || h.maxPhones === 8, 'R08_TEAMS=1 requires --phones 8');
+  /** @typedef {{at: number, seq: number, actorSeat: number, leaderSeat: number | null, accepted: boolean, reason: 'started' | 'not-leader' | 'too-few-players' | 'settings-blocked' | 'player-count' | 'invalid-teams', teamCount: number, players: import('../../apps/web/src/team-setup').TeamSetupView['players']}} TeamReceipt */
+  if (teams) await h.host.addInitScript(() => {
+    /** @type {TeamReceipt[]} */ const receipts = [];
+    Reflect.set(window, 'r08TeamReceipts', receipts);
+    Reflect.set(globalThis, '__kakiTeamStartReceipt', (/** @type {TeamReceipt} */ receipt) => { receipts.push(receipt); });
+  });
+  const receipts = () => h.host.evaluate(() => {
+    /** @type {unknown} */ const captured = Reflect.get(window, 'r08TeamReceipts');
+    return /** @type {TeamReceipt[]} */ (captured);
+  });
   try { await access(new URL('../../content/rabakz/generated/', import.meta.url)); }
   catch { throw new Error('Missing content/rabakz/generated/. Before starting dev, run pnpm --filter @kaki/content-rabakz build; R-08 does not build content.'); }
   // Reuse C-17's read-only public-view observation seam. Never inspect simulation secrets.
@@ -20,15 +31,6 @@ export default async function fullMatch(h) {
     assert.ok(source.includes('runner = next;'), 'C-17 observation seam changed');
     await route.fulfill({ response, body: source.replace('runner = next;', `runner = next;
       Reflect.set(window, 'r08Public', () => runner === next && next.state ? loaded.game.publicView(next.state) : null);`) });
-  });
-  // Read-only receipt at the TV's authenticated team-start branch. Do not
-  // replace the phone press or alter the team validation / session start path.
-  await h.host.route('**/src/host.ts', async route => {
-    const response = await route.fetch(), source = await response.text();
-    const seam = "} else if (data.control === 'teams-start' && leader && teamSetup.players.length >= 2) {";
-    assert.equal(source.split(seam).length, 2, 'Exactly one authenticated team Start seam');
-    await route.fulfill({ response, body: source.replace(seam, `${seam}
-      Reflect.set(window, 'r08TeamStartReceived', true);`) });
   });
   /** @typedef {ReturnType<typeof import('../../games/rabakz/src/rules/views').publicView>} Public */
   const view = () => h.host.evaluate(() => {
@@ -52,6 +54,7 @@ export default async function fullMatch(h) {
         constructor(configuration) {
           super(configuration);
           this.addEventListener('datachannel', event => {
+            if (event.channel.label === 'kaki-control') Reflect.set(window, 'r08Control', event.channel);
             event.channel.addEventListener('message', message => {
               if (typeof message.data !== 'string') return;
               try {
@@ -85,11 +88,7 @@ export default async function fullMatch(h) {
   const click = async name => tvAction(h, leader, name);
   /** @param {() => Promise<boolean>} ready @param {string} label */
   async function until(ready, label) {
-    for (let i = 0; i < 90; i++) {
-      if (await ready()) return;
-      await h.host.clock.runFor(500); await leader.waitForTimeout(30);
-    }
-    assert.fail(`Timed out: ${label}`);
+    await phaseWait(h, ready, label, 500);
   }
   /** @param {string} name @param {import('playwright').Page} [page] */
   async function shot(name, page = h.host) {
@@ -205,16 +204,41 @@ export default async function fullMatch(h) {
   if (teams) {
     await h.until(async () => await h.host.locator('.team-screen').isVisible(), { label: 'R-08 team setup mounted', timeoutMs: 15000 });
     await shot('team-setup-tv'); await shot('team-setup-phone', leader);
-    try { await click('Start'); }
-    finally {
-      const received = await h.host.evaluate(() => Reflect.get(window, 'r08TeamStartReceived') === true);
-      const status = await h.host.locator('.team-screen footer [role="status"]').allTextContents();
-      h.note('R-08 authenticated TV team Start received', Number(received));
-      await writeFile(`${h.evidence}/team-start.json`, JSON.stringify({ received, status }, null, 2) + '\n');
-      assert.ok(received, 'Leader Start reached the authenticated TV team-start branch');
-    }
+    const follower = required(phones[1], 'follower phone');
+    const before = await h.host.locator('.team-screen').evaluate(el => el.outerHTML);
+    // Negative protocol attempt on the follower's real authenticated connection.
+    // Circle is a marker action for followers, so it cannot exercise teams-start.
+    await follower.evaluate(() => {
+      /** @type {unknown} */ const captured = Reflect.get(window, 'r08Control');
+      const channel = /** @type {RTCDataChannel | undefined} */ (captured);
+      if (channel?.readyState !== 'open') throw new Error('Missing authenticated follower control channel');
+      channel.send(JSON.stringify({ v: 1, t: 'action', rev: 0, viewRev: null, data: { control: 'teams-start' } }));
+    });
+    await h.until(async () => (await receipts()).some(r => r.reason === 'not-leader'), { label: 'Follower Start refused', timeoutMs: 15000 });
+    const refused = await receipts();
+    assert.equal(refused.length, 1);
+    const refusal = required(refused[0], 'refused Start');
+    assert.equal(refusal.accepted, false);
+    assert.equal(refusal.reason, 'not-leader');
+    assert.equal(refusal.actorSeat, 2);
+    assert.equal(refusal.leaderSeat, 1);
+    assert.equal(await h.host.locator('.team-screen').evaluate(el => el.outerHTML), before, 'Follower Start changes nothing on TV');
+    assert.equal(await h.host.locator('.rz-question').count(), 0);
+    await click('Start');
   }
   await h.until(async () => await h.host.locator('.rz-question').isVisible(), { label: 'R-08 first question after acknowledged Start', timeoutMs: 15000 });
+  if (teams) {
+    const all = await receipts(), accepted = all.filter(r => r.accepted);
+    assert.equal(accepted.length, 1, 'Exactly one accepted team Start');
+    const started = required(accepted[0], 'accepted Start');
+    assert.equal(started.reason, 'started');
+    assert.equal(started.actorSeat, 1);
+    assert.equal(started.actorSeat, started.leaderSeat);
+    assert.equal(all.length, 2, 'One refused and one accepted Start');
+    assert.ok(started.seq > required(all[0], 'refused Start').seq);
+    await h.host.clock.runFor(500);
+    assert.equal((await receipts()).filter(r => r.accepted).length, 1);
+  }
   /** @type {string[]} */
   const questionIds = [];
   const expected = new Map(names.map(name => [name, 0]));
@@ -324,7 +348,7 @@ export default async function fullMatch(h) {
     }
     if (round === 9) {
       // Approach the boundary in one simulation step so entrance frames are retained.
-      while ((await view()).phase !== 'final') await h.host.clock.runFor(16);
+      await phaseWait(h, async () => (await view()).phase === 'final', 'final round appears', 16);
       await h.step('RZ-009 final-round card and double-points header', async () => {
         const card = h.host.locator('.rz-final-panel');
         await card.waitFor();
@@ -372,7 +396,7 @@ export default async function fullMatch(h) {
           await shot('final-round-card-1440-letterbox-tv');
           await shots('final-round-double-points', false);
           await resizeViewport(h.host, { width: 1920, height: 1080 });
-          while ((await view()).phase !== 'question') await h.host.clock.runFor(16);
+          await phaseWait(h, async () => (await view()).phase === 'question', 'next question appears', 16);
           await freezeBoundary();
           await cardStrip('final-round-card-out');
           for (const phone of phones) assert.equal(await phone.getByText('Final round · Double points', { exact: true }).count(), 0);

@@ -81,6 +81,8 @@ export default async function soundUnlock(h) {
       // D-355 / C-37a: Escape is Cross in selection; take a cook first.
       await direct.locator('.tr-level-select:not([hidden])').waitFor();
       await direct.keyboard.press('Enter');
+      // Rerun7 tab2 reached cook selection: Enter is Cross here, E takes/readies.
+      // The original tab's empty lobby is expected after its explicit L, not a lost room.
       await readyKeyboardCook(direct);
       await direct.keyboard.press('Escape');
       await direct.getByRole('dialog', { name: 'Paused' }).waitFor();

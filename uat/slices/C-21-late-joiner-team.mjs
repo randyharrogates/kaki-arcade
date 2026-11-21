@@ -1,7 +1,8 @@
-import { loadAnswerMap } from '../../tools/uat/rabakz-oracle.js';
+import { phaseWait } from '../../tools/uat/phase-budget';
+import { loadAnswerMap } from '../../tools/uat/rabakz-oracle';
 // RZ-014, PLAT-008, PLAT-025: D-234 team assignment and next-question participation.
 import assert from 'node:assert/strict';
-import { tvAction, pickGame } from '../../tools/uat/tv-select.js';
+import { tvAction, pickGame } from '../../tools/uat/tv-select';
 
 /** @param {import('../../tools/uat/harness.ts').Harness} h */
 export default async function lateTeam(h) {
@@ -42,11 +43,7 @@ export default async function lateTeam(h) {
   await h.host.clock.pauseAt(await h.host.evaluate(() => Date.now()) + 50);
   /** @param {() => Promise<boolean>} ready */
   async function until(ready) {
-    for (let i = 0; i < 90; i++) {
-      if (await ready()) return;
-      await h.host.clock.runFor(100); await leader.waitForTimeout(30);
-    }
-    assert.fail('Timed out waiting for Rabakz');
+    await phaseWait(h, ready, 'Rabakz phase', 100);
   }
   /** @param {string} name @param {import('playwright').Page} [page] */
   async function shot(name, page = h.host) {

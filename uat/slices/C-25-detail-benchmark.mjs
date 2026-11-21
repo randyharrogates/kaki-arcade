@@ -57,7 +57,7 @@ export default async function detailBenchmark(h) {
     // Sampling and cost recording are finished before changing the viewport.
     await h.host.setViewportSize({ width: 1280, height: 720 });
     await h.shot(`${scenario}-ready-1280`);
-    await phone.getByRole('button', { name: 'Menu', exact: true }).click();
+    await tvAction(h, phone, 'Menu');
     await tvAction(h, phone, 'Quit to picker');
     await h.host.keyboard.press('Escape');
   }

@@ -134,14 +134,22 @@ export default async function finalHint(h) {
             await h.host.evaluate(async () => { await document.fonts.ready; await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))); });
             const geometry = await h.host.locator('.game-final-hint').evaluate((hint, rows) => {
               const box = hint.getBoundingClientRect();
-              return { height: box.height, clear: [...document.querySelectorAll(rows)].every(n => n.getBoundingClientRect().bottom <= box.top + 0.5) };
+              const margin = 55 * innerWidth / 1920;
+              return { height: box.height, clear: box.left >= margin - 0.5 && box.top >= margin - 0.5 && box.right <= innerWidth - margin + 0.5 && box.bottom <= innerHeight - margin + 0.5 && [...document.querySelectorAll(rows)].every(n => {
+                const row = n.getBoundingClientRect();
+                return row.right <= box.left || row.left >= box.right || row.bottom <= box.top || row.top >= box.bottom;
+              }) };
             }, game === 'rabakz' ? `${rows},.rz-podium` : rows);
             // The board scale settles after the resize; poll for up to 1 s before judging.
             for (let tries = 0; tries < 20 && Math.abs(geometry.height - 34 * width / 1920) >= 0.5; tries++) {
               await h.host.waitForTimeout(50);
               Object.assign(geometry, await h.host.locator('.game-final-hint').evaluate((hint, rows) => {
                 const box = hint.getBoundingClientRect();
-                return { height: box.height, clear: [...document.querySelectorAll(rows)].every(n => n.getBoundingClientRect().bottom <= box.top + 0.5) };
+                const margin = 55 * innerWidth / 1920;
+              return { height: box.height, clear: box.left >= margin - 0.5 && box.top >= margin - 0.5 && box.right <= innerWidth - margin + 0.5 && box.bottom <= innerHeight - margin + 0.5 && [...document.querySelectorAll(rows)].every(n => {
+                const row = n.getBoundingClientRect();
+                return row.right <= box.left || row.left >= box.right || row.bottom <= box.top || row.top >= box.bottom;
+              }) };
               }, game === 'rabakz' ? `${rows},.rz-podium` : rows));
             }
             assert.ok(Math.abs(geometry.height - 34 * width / 1920) < 0.5, `Hint follows board scale at ${String(width)} (${keyboard ? 'keyboard' : 'phone'}): ${String(geometry.height)} px, expected ${String(34 * width / 1920)}`);

@@ -90,7 +90,7 @@ export default async function browserMatrix(h) {
     await shots('peek-scoreboard');
   });
   await h.step('Menu pauses and Resume returns to play', async () => {
-    await first.getByRole('button', { name: 'Menu', exact: true }).click();
+    await tvAction(h, first, 'Menu');
     // D-355: the TV owns Paused, phones provide the remote.
     await h.host.getByRole('dialog', { name: 'Paused', exact: true }).waitFor();
     for (const page of h.phones) await page.locator('.phone-game-page[data-paused="true"]').waitFor();
@@ -101,7 +101,7 @@ export default async function browserMatrix(h) {
     await shots('resumed');
   });
   await h.step('Quit to picker', async () => {
-    await first.getByRole('button', { name: 'Menu', exact: true }).click();
+    await tvAction(h, first, 'Menu');
     await tvAction(h, first, 'Quit to picker');
     await h.host.getByRole('main', { name: 'Game picker', exact: true }).waitFor();
     await shots('quit-picker');

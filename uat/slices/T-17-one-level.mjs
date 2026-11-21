@@ -1,8 +1,8 @@
-import { enterLevelPlay, readyPhones } from '../../tools/uat/cook-picker.js';
-import { tvAction } from '../../tools/uat/tv-select.js';
+import { enterLevelPlay, readyPhones } from '../../tools/uat/cook-picker';
+import { tvAction } from '../../tools/uat/tv-select';
 // D-355: public selections use the leader phone remote on the TV.
 import assert from 'node:assert/strict';
-import { floorRoute, stationWorkDone, walkPoints } from '../../tools/uat/walk.js';
+import { faceStation, floorRoute, stationWorkDone, walkPoints } from '../../tools/uat/walk';
 /** @typedef {import('playwright').Page} Page */
 /** @typedef {import('../../tools/uat/harness.ts').Harness} Harness */
 /** @param {Page} host */
@@ -124,11 +124,8 @@ async function walk(h,phone,tile) {
   const route=floorRoute(level,cook,goal);
   await walkPoints(phone,async()=>{const current=(await view(h.host)).cooks[0];assert.ok(current);return current;},
     route.map(at=>({x:at%w+0.5,y:Math.floor(at/w)+0.5})));
-  for(let attempt=0;attempt<30;attempt++){
-    if((await view(h.host)).cooks[0]?.targetTile===tile)return;
-    await stick(phone,-vx*0.2,-vy*0.2,21);
-  }
-  assert.equal((await view(h.host)).cooks[0]?.targetTile,tile,`Failed to face target tile ${String(tile)} after 30 short nudges`);
+  await faceStation(h.host,phone,async()=>{const current=(await view(h.host)).cooks[0];assert.ok(current);return current;},
+    level,tile,{x:-vx,y:-vy});
 }
 /** @param {Harness} h @param {string} name @param {Page[]} phones */
 async function still(h,name,phones) {

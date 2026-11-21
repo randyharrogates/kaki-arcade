@@ -119,3 +119,23 @@ it('requires an incoming game node to acknowledge team Start (PLAT-022, PLAT-025
   layers = [true, false];
   expect(await teamMatchStarted(h)).toBe(true);
 });
+
+it.each([2, 6])('PLAT-023 reports every dropped Menu press and bounds retries (ack on %s)', async ackOn => {
+  let presses = 0;
+  const notes: string[] = [];
+  const ack = { count: async () => 1, isVisible: async () => presses >= ackOn };
+  const phone = {
+    evaluate: async () => ({ phase: 'playing', age: 123 }),
+    locator: (selector: string) => selector.includes('phone-game-page') ? ack : { count: async () => 0 },
+    getByRole: () => ({ click: async () => { presses++; } }),
+  } as unknown as Page;
+  const host = { ...clockHost(), getByRole: () => ack } as unknown as Page;
+  const h = { host, step: (_label: string, action: () => Promise<void>) => action(), note: (key: string) => { notes.push(key); }, until: async (done: () => Promise<boolean>) => {
+    if (!await done()) throw new Error('phase wait timed out');
+  } } as unknown as Harness;
+  const action = tvAction(h, phone, 'Menu');
+  if (ackOn <= 5) await action; else await expect(action).rejects.toThrow('five presses');
+  expect(presses).toBe(Math.min(ackOn, 5));
+  expect(notes).toEqual(Array.from({ length: Math.min(ackOn - 1, 5) }, (_, index) =>
+    `dropped press: Menu (attempt ${String(index + 1)}, playing, 123 ms since last layout)`));
+});

@@ -1,4 +1,5 @@
-import { resizeViewport } from '../../tools/uat/viewport.js';
+const geometryModule = `/@fs${new URL('../../tools/uat/hit-box', import.meta.url).pathname}`;
+import { resizeViewport } from '../../tools/uat/viewport';
 // CTRL-001, CTRL-005, CTRL-006, PERF-012. Integrator runs and reviews evidence.
 import assert from 'node:assert/strict';
 /** @type {unknown} */
@@ -17,9 +18,11 @@ export default async function buttons(h) {
       /** @type {unknown} */
       const rawSizes = JSON.parse(await page.locator('.ka-buttons-demo').getAttribute('data-sizes') ?? '{}');
       const expected = /** @type {{ face: number; inPlayWidth: number; inPlayHeight: number }} */ (rawSizes);
-      const boxes = await page.locator('[data-control]').evaluateAll(nodes => nodes.map(node => {
-        const r = node.getBoundingClientRect(); return { tapHighlight: getComputedStyle(node).getPropertyValue('-webkit-tap-highlight-color'), id: node.getAttribute('data-control'), x: r.x, y: r.y, width: r.width, height: r.height };
-      }));
+      const boxes = await page.locator('[data-control]').evaluateAll(async (nodes, path) => {
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment -- Vite variable source URL; the imported module contract is checked below.
+    const geometryHelpers = /** @type {typeof import('../../tools/uat/hit-box')} */ (await import(path)); return nodes.map(node => {
+        const r = geometryHelpers.hitBox(node); return { tapHighlight: getComputedStyle(node).getPropertyValue('-webkit-tap-highlight-color'), id: node.getAttribute('data-control'), x: r.x, y: r.y, width: r.width, height: r.height };
+      }); }, geometryModule);
       assert.equal(boxes.length, 11);
       const isFace = (/** @type {typeof boxes[number]} */ box) => ['Cross', 'Circle', 'Square', 'Triangle'].includes(box.id ?? '');
       for (const box of boxes) {

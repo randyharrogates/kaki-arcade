@@ -12,11 +12,12 @@ it('RZ-024 searches past repeated photos and returns production selection unchan
   const selected = questions(['a', 'b', 'c']);
   mock.mockReturnValueOnce({ ok: true, questions: selected, pictures: [], reusedRecent: 0, transferBytes: 0 });
   expect(await findPictureSeed(bank, 2)).toEqual({ seed: 2, questions: selected, bankPictureCount: 3 });
+  expect(mock.mock.lastCall?.[0].settings).toEqual({ count: 10, categories: 'mixed', difficulty: 'mixed', region: 'mixed' });
   expect(mock.mock.lastCall?.[0].chunks).toEqual([{ category: 'food', hash: 'hash', data: { questions: [] } }]);
 });
 it('RZ-024 bounds the search and reports missing chunks and production refusal', async () => {
   vi.mocked(selectQuestions).mockReturnValue({ ok: true, questions: questions(['a']), pictures: [], reusedRecent: 0, transferBytes: 0 });
-  await expect(findPictureSeed(bank, 26)).rejects.toThrow('searched 26');
+  await expect(findPictureSeed(bank, 26)).rejects.toThrow('bank picture questions: 0. Production excludes question one and spaces picture slots at least two apart: at most two pictures in the first five.');
   await expect(findPictureSeed({ ...bank, files: [] })).rejects.toThrow('Missing built chunk');
   vi.mocked(selectQuestions).mockReturnValue({ ok: false, reason: 'bad-settings', message: 'bad' });
   await expect(findPictureSeed(bank)).rejects.toThrow('Selection failed: bad-settings');

@@ -189,6 +189,10 @@ export default async function soloBest(h) {
     await h.host.locator('.game-tile[data-expanded="true"] .game-setup-mirror').waitFor();
   await tvAction(h, phone, 'Start');
   await h.host.getByText('Best 1550', { exact: false }).first().waitFor();
+  await h.until(async () => await h.host.locator('.rz-question').isVisible(), { label: 'R-06 question mounted before best measurement', timeoutMs: 15000 });
+  assert.equal(await h.settleAnimations(), false, 'Question entrance animations settled');
+  await h.until(async () => await h.host.locator('.outgoing').count() === 0, { label: 'R-06 outgoing screen removed', timeoutMs: 5000 });
+  assert.equal(await h.settleAnimations(), false, 'Host remains settled after outgoing removal');
   const fit = await h.host.locator('.rz-play-best').first().evaluate(element => {
     // Count lines by height: inline icons (the thinking dots) sit at a different top on the same line.
     const style = getComputedStyle(element);

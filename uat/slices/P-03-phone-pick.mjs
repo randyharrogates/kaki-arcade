@@ -1,5 +1,7 @@
-import { resizeViewport } from '../../tools/uat/viewport.js';
-import { tvAction } from '../../tools/uat/tv-select.js';
+import { measureHitBox } from '../../tools/uat/hit-box';
+const geometryModule = `/@fs${new URL('../../tools/uat/hit-box', import.meta.url).pathname}`;
+import { resizeViewport } from '../../tools/uat/viewport';
+import { tvAction } from '../../tools/uat/tv-select';
 // PP-005, PP-020. Integrator: run separately with --phones 1, 2 and 8.
 import assert from 'node:assert/strict';
 import { writeFile } from 'node:fs/promises';
@@ -143,14 +145,16 @@ export default async function phonePick(h) {
             targets.every(node => { const r = node.getBoundingClientRect(); return r.left >= 0 && r.top >= 0 && r.right <= width && r.bottom <= height; });
         }, size);
         /** @type {{width:number,height:number,inside:boolean}[]} */
-        const geometry = await leader.locator('.ka-layout-grid .ka-layout-target').evaluateAll(nodes => nodes.map(node => {
-          const r = node.getBoundingClientRect(); return { width: r.width, height: r.height,
+        const geometry = await leader.locator('.ka-layout-grid .ka-layout-target').evaluateAll(async (nodes, geometryPath) => {
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment -- Vite variable source URL; the imported module contract is checked below.
+    const geometryHelpers = /** @type {typeof import('../../tools/uat/hit-box')} */ (await import(geometryPath)); return nodes.map(node => {
+          const r = geometryHelpers.hitBox(node); return { width: r.width, height: r.height,
             inside: r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight };
-        }));
+        }); }, geometryModule);
         assert.equal(geometry.length, 16);
         assert.ok(geometry.every(r => r.width >= 89 && r.height >= 68 && r.inside));
-        const lock = await leader.getByRole('button', { name: 'Lock in', exact: true }).boundingBox();
-        assert.ok(lock && lock.width >= 144 && lock.height >= 144 && lock.x >= 0 && lock.y >= 0 && lock.x + lock.width <= width && lock.y + lock.height <= height);
+        const lock = await measureHitBox(leader.getByRole('button', { name: 'Lock in', exact: true }));
+        assert.ok(lock.width >= 144 && lock.height >= 144 && lock.x >= 0 && lock.y >= 0 && lock.x + lock.width <= width && lock.y + lock.height <= height);
         assert.equal(await leader.locator('.ka-layout-engine:not(.ka-layout-ghost)').getAttribute('data-fits'), 'true');
         const cover = await leader.locator('.phone-game-page').boundingBox();
         assert.deepEqual(cover, { x: 0, y: 0, width, height });

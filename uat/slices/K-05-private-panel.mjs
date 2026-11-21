@@ -1,4 +1,5 @@
-import { resizeViewport } from '../../tools/uat/viewport.js';
+const geometryModule = `/@fs${new URL('../../tools/uat/hit-box', import.meta.url).pathname}`;
+import { resizeViewport } from '../../tools/uat/viewport';
 // CTRL-003. Integrator runs this on web 5400 / signal 5401 / UAT 5402.
 import assert from 'node:assert/strict';
 /** @param {import('../../tools/uat/harness.ts').Harness} h */
@@ -32,9 +33,12 @@ export default async function privatePanel(h) {
       }
       await phone.locator('.ka-layout-engine:not(.ka-layout-ghost)').waitFor();
       await phone.evaluate(async () => { await document.fonts.ready; });
-      const geometry = await phone.locator('.ka-layout-engine:not(.ka-layout-ghost)').evaluate(engine => {
+      const geometry = await phone.locator('.ka-layout-engine:not(.ka-layout-ghost)').evaluate(async (engine, geometryPath) => {
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment -- Vite variable source URL; the imported module contract is checked below.
+    const geometryHelpers = /** @type {typeof import('../../tools/uat/hit-box')} */ (await import(geometryPath));
+
         /** @param {Element} n */
-        const rect = n => { const r = n.getBoundingClientRect(); return { left:r.left,top:r.top,right:r.right,bottom:r.bottom,width:r.width,height:r.height }; };
+        const rect = n => { const r = n.matches('button') ? geometryHelpers.hitBox(n) : n.getBoundingClientRect(); return { left:r.left,top:r.top,right:r.right,bottom:r.bottom,width:r.width,height:r.height }; };
         const panel = engine.querySelector('.ka-private-panel');
         const labels = [...engine.querySelectorAll('.ka-private-panel:not(.ka-private-ghost) .ka-layout-text, .ka-private-panel:not(.ka-private-ghost) .ka-private-stat-value, .ka-private-panel:not(.ka-private-ghost) .ka-private-grid-label')].map(element => {
           assertElement(element);
@@ -57,7 +61,7 @@ export default async function privatePanel(h) {
             // D-132: title padding belongs to the fitting box, too.
             nextFits = peers.every(peer => {
               const span = peer.querySelector('span');
-              return peer.scrollWidth <= peer.clientWidth && peer.scrollHeight <= peer.clientHeight &&
+              return !geometryHelpers.labelClipped(peer, 0) &&
                 (!peer.classList.contains('ka-layout-title') || !span || span.scrollWidth <= span.clientWidth && span.scrollHeight <= span.clientHeight && span.offsetWidth <= peer.clientWidth && span.offsetHeight <= peer.clientHeight);
             });
             peers.forEach((peer,index) => { if (peer instanceof HTMLElement) peer.style.fontSize = originals[index] ?? ''; });
@@ -80,7 +84,7 @@ export default async function privatePanel(h) {
           return [...range.getClientRects()].every(r => r.left >= box.left-1 && r.right <= box.right+1 && r.top >= box.top && r.bottom <= box.bottom);
         });
         return { margin:Number(engine.getAttribute('data-margin')),box:rect(engine),statLines,controlText,fits:engine.getAttribute('data-fits'),panel:panel ? rect(panel) : null,parts:[...engine.querySelectorAll(':scope > [data-part]')].map(rect),targets:[...engine.querySelectorAll('button')].map(rect),text:[...engine.querySelectorAll('.ka-private-panel .ka-layout-text')].map(n => ({ fits:n.scrollWidth <= n.clientWidth && n.scrollHeight <= n.clientHeight })),labels,privateButtons:panel?.querySelectorAll('button').length ?? 0 };
-      });
+      }, geometryModule);
       for (const lines of geometry.statLines) assert.equal(lines,1,'stat figure occupies exactly one line');
       for (const fits of geometry.controlText) assert.ok(fits,'control text range stays inside its button or part');
       assert.equal(geometry.privateButtons,0);
