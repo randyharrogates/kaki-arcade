@@ -105,3 +105,14 @@ it('CTRL-007 retains full-row fallback when the stick cannot spare the row heigh
   expect(after.parts).toEqual(before.parts.map(p => ({ ...p,top:p.top+21 })));
   expect(after.required.height).toBe(before.required.height+21);
 });
+
+// Unique old T-08b case: tilt uses the same physical-control diamond as shake.
+it.each([[844,322],[390,776]])('CTRL-003 CTRL-007 tilt geometry at %i × %i', (width,height) => {
+  const tilt:Layout = { ...plain,controls:[...plain.controls,{ id:'tilt',kind:'tilt' }] };
+  const area = { width,height }, viewport = { width,height:height+68 };
+  const placed = placeController(tilt,null,area,true,{},viewport,motionStatusHeight(tilt,true));
+  const shake = placeController(motion,null,area,true,{},viewport,motionStatusHeight(motion,true));
+  expect(placed).toEqual(shake);
+  expect(placed.fits).toBe(true);
+  expect(placed.parts).toHaveLength(5);
+});

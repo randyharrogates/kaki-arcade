@@ -242,7 +242,10 @@ export function interactItems(state: TabaoState, inputs: StepInputs): TabaoState
     const frame = inputs.frames.get(player.id);
     if (!frame) continue;
     if (wasPressed(frame, BUTTON.FACE_BOTTOM)) next = itemPress(next, player.id, 'cross');
-    if (isHeld(frame, BUTTON.FACE_RIGHT) || wasPressed(frame, BUTTON.FACE_RIGHT)) next = stationAction(next, player.id);
+    const cook = next.cooks.find(c => c.id === player.id);
+    const station = cook && cook.targetTile !== null ? next.stations?.[cook.targetTile] : undefined;
+    const toss = wasPressed(frame, BUTTON.SHAKE) && station?.type === 'wok' && !station.fire;
+    if (isHeld(frame, BUTTON.FACE_RIGHT) || wasPressed(frame, BUTTON.FACE_RIGHT) || toss) next = stationAction(next, player.id);
     if (wasPressed(frame, BUTTON.FACE_TOP)) next = itemPress(next, player.id, 'triangle');
   }
   return next;

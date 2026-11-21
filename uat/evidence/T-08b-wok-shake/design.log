@@ -1,0 +1,8 @@
+Command: pnpm lint:design
+Timeout: 900 seconds
+VITEST_MAX_WORKERS=2 PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false
+
+$ node tools/lint_design.mjs
+design lint passed: 658 file(s) scanned
+
+Exit: 0; elapsed: 0.3s

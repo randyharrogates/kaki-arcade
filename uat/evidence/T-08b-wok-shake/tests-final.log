@@ -1,0 +1,15 @@
+Command: pnpm exec vitest run games/tabao-rush/src/rules/stations.test.ts games/tabao-rush/src/controller.test.ts games/tabao-rush/src/harness.test.ts packages/platform/src/game/private-placement.test.ts --no-file-parallelism --exclude **/*.dom.test.ts --exclude **/browser/**
+Timeout: 900 seconds
+VITEST_MAX_WORKERS=2 PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false
+
+
+ RUN  v4.1.12 /Users/randy/projects/personal/web-apps/kaki-arcade-wt/T-08b
+
+
+ Test Files  4 passed (4)
+      Tests  36 passed (36)
+   Start at  04:29:37
+   Duration  46.85s (transform 347ms, setup 0ms, import 510ms, tests 48.74s, environment 0ms)
+
+
+Exit: 0; elapsed: 47.1s

@@ -1,0 +1,6 @@
+Command: pnpm exec eslint games/tabao-rush/src/controller.test.ts games/tabao-rush/src/harness.test.ts games/tabao-rush/src/rules/game.ts games/tabao-rush/src/rules/items.ts games/tabao-rush/src/rules/stations.test.ts packages/platform/src/game/private-placement.ts packages/platform/src/game/private-placement.test.ts --max-warnings 0
+Timeout: 900 seconds
+VITEST_MAX_WORKERS=2 PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false
+
+
+Exit: 0; elapsed: 2.1s

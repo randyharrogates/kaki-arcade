@@ -1,0 +1,6 @@
+Command: pnpm exec tsc -b tsconfig.build.json
+Timeout: 900 seconds
+VITEST_MAX_WORKERS=2 PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false
+
+
+Exit: 0; elapsed: 6.3s
