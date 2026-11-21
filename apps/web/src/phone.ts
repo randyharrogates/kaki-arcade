@@ -294,7 +294,9 @@ export function createPhone(deps: PhoneDependencies, codeQuery: string | null, c
           if (key === menuStickKey) return;
           menuStickKey = key;
         }
-        if (key) peer?.sendPhone({ v: 1, t: 'action', rev: view.gameLayout?.revision ?? 0, viewRev: view.teamSetup?.revision ?? view.gameViewRevision ?? null, data: { control: 'console-menu', key, ...(view.teamSetup ? { epoch: view.teamSetup.epoch ?? null, navigation: output.control === 'console-menu-pad', direct: output.control === 'console-menu-stick' } : {}) } });
+        // Lobby shell menus belong to the current room, not the previous game's view channel.
+        const viewRev = view.teamSetup?.revision ?? (view.phase === 'lobby' ? null : view.gameViewRevision ?? null);
+        if (key) peer?.sendPhone({ v: 1, t: 'action', rev: view.gameLayout?.revision ?? 0, viewRev, data: { control: 'console-menu', key, ...(view.teamSetup ? { epoch: view.teamSetup.epoch ?? null, navigation: output.control === 'console-menu-pad', direct: output.control === 'console-menu-stick' } : {}) } });
         return;
       }
       if (output.phase === 'release' || (output.phase === 'change' && typeof output.value === 'object' && output.value.x === 0 && output.value.y === 0 && heldStick === output.control)) {

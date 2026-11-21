@@ -629,7 +629,7 @@ it('PLAT-011 CTRL-001 D-355 Circle reaches the picker after results and the lobb
   f.phone.controllerInput({ revision: 0, control: 'console-menu-choose', phase: 'press', value: true });
   expect(f.view.gameViewRevision).toBe(1);
   const action = f.sent.at(-1);
-  expect(action).toMatchObject({ t: 'action', viewRev: 1, data: { control: 'console-menu', key: 'Enter' } });
-  expect(channel.receive(action)).toMatchObject({ viewRev: 9, data: { control: 'console-menu', key: 'Enter' } });
+  expect(action).toMatchObject({ t: 'action', viewRev: null, data: { control: 'console-menu', key: 'Enter' } });
+  expect(channel.receive(action)).toMatchObject({ viewRev: null, data: { control: 'console-menu', key: 'Enter' } });
   f.phone.stop();
 });
