@@ -47,3 +47,28 @@ it('CTRL-001 CTRL-002 keeps the landscape status in the Board 4 bar with its ful
   const layoutCSS = readFileSync(new URL('../../../packages/controller-kit/src/layout.css', import.meta.url), 'utf8');
   expect(layoutCSS).not.toMatch(/transition: (?:left|top|width|height)/);
 });
+
+it('CTRL-001 PLAT-034 PLAT-008 rejoin wait blocks the controller and leaves labelled waiting actions live', () => {
+  const send = vi.fn();
+  const resume = vi.fn();
+  const leave = vi.fn();
+  const remove = vi.fn();
+  const view = { ...phoneView('lobby', { seat: 1, phase: 'paused' }), connected: true, leader: true,
+    waiting: { message: 'Waiting for Randy to rejoin', countdown: null } };
+  const tree = nodes(GameController({ view, controller: { seat: 1, name: 'Mei', link: 'connected', theme: 'console' }, send, sessionCommand: resume, leave, removePlayer: remove }));
+  const controls = tree.find(node => node.props.class === 'phone-game-controls');
+  expect(controls?.props).toMatchObject({ inert: true, 'aria-hidden': true });
+  const panel = tree;
+  expect(panel.find(node => node.props.role === 'region')?.props).toMatchObject({ 'aria-labelledby': 'phone-waiting-heading' });
+  expect(panel.find(node => node.type === 'h2')?.props).toMatchObject({ id: 'phone-waiting-heading', children: 'Waiting for Randy to rejoin' });
+  const carry = panel.find(node => node.type === 'button' && node.props.children === 'Carry on without them');
+  expect(carry?.props.disabled).toBe(false);
+  (carry?.props.onClick as () => void)();
+  expect(resume).toHaveBeenCalledOnce();
+  const leaveButton = panel.find(node => node.type === 'button' && node.props.children === 'Leave');
+  (leaveButton?.props.onClick as () => void)();
+  expect(leave).toHaveBeenCalledOnce();
+  expect(panel.find(node => node.type === 'button' && node.props.children === 'Players')?.props.inert).toBeUndefined();
+  expect(panel.find(node => node.props.waiting === true)?.props.remove).toBe(remove);
+  expect(send).not.toHaveBeenCalled();
+});
