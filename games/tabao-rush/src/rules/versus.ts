@@ -108,9 +108,9 @@ export function versusResults(state: TabaoState) {
     const k = state.kitchens?.find(k => k.id === state.level.kitchenIds?.[team]);
     const count = state.cooks.filter(c => c.kitchen === k?.id).length;
     const average = k && k.elapsedSteps > 0 ? k.cookSteps / k.elapsedSteps : count;
-    return { team, place: 1, exact: (k?.score ?? 0) / Math.max(1, average), score: Math.floor((k?.score ?? 0) / Math.max(1, average) + 0.5), extras: { rawPoints: k?.score ?? 0, stars: k ? stars(k) : 0, cooks: count } };
+    return { team, place: 1, score: Math.floor((k?.score ?? 0) / Math.max(1, average) + 0.5), extras: { rawPoints: k?.score ?? 0, stars: k ? stars(k) : 0, cooks: count } };
   });
-  for (const row of teams) row.place = teams.some(other => other.exact > row.exact) ? 2 : 1;
+  for (const row of teams) row.place = teams.some(other => other.score > row.score) ? 2 : 1;
   teams.sort((a, b) => a.place - b.place || a.team - b.team);
   return { mode: 'teams' as const, teams: teams.map(row => ({ team: row.team, place: row.place, score: row.score, extras: row.extras })), players: state.players.filter(p => !p.bot).map(p => {
     const team = teams.find(t => t.team === p.team);

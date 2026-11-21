@@ -65,9 +65,9 @@ counter, sink, bin and two racks (eight clean plates). No arena fires or trolley
   in the published sabo list and the complete item inventory throughout its trip.
 
 Scores are raw kitchen points divided by time-averaged cooks (`cookSteps / elapsedSteps`),
-with current count used before the first step and a minimum divisor of one. Places use
-exact values; published scores round half up to whole points. Both team rows always appear, sorted by
-place; equal normalised scores share first place. Each team has extras `rawPoints`,
+with current count used before the first step and a minimum divisor of one. Published
+scores round half up to whole points; places use those published scores. Both team
+rows always appear, sorted by place; equal published normalised scores share first place and draw. Each team has extras `rawPoints`,
 `stars` and `cooks`. Player rows carry their team's normalised score and place.
 Existing per-kitchen star calculation is unchanged.
 
@@ -166,14 +166,12 @@ first-co-op-round flag (or track co-op completion separately when computing
 first subsequent co-op must receive the tutorial; later co-op must not. This requires
 platform/app changes outside the issue lane and remains outstanding.
 
-Ruling 4 / results-contract conflict: `PlayerResult` and `checkResults` require
-equal published `score` values to share a place. Exact ranking followed by integer
-rounding can publish 250 / place 1 and 250 / place 2 (1001/4 vs 1000/4). The rules
-follow the explicit round-2 ruling and the regression covers this case, but that
-case fails the existing platform result validator. Integrator must reconcile the
-contract (for example separate ranking value from display score) before enabling
-versus. No contract or kit change made in this lane. Fuzz conformance results alone
-do not cover this scored edge case.
+Ruling 4 / results-contract conflict resolved in round 3 (TR-052; D-347): the
+integrator replaces the round-2 ruling. Places use the published whole-number
+normalised score (round half up); equal published scores share first place and
+draw. Both 1001/4 versus 1000/4 and the reversed team order publish 250 / place 1
+for both teams, consistent with the platform result validator. No contract or kit
+change is required in this lane.
 
 No installs, commits, network or shared tracker edits.
 
@@ -210,6 +208,18 @@ The four-cook supply probes on arenas 1 and 3 each reached three stars per team
 fixture-assisted. PERF-040 p95 ms: arena 1 0.009542, arena 2 0.009167, arena 3
 0.009625; p99 ms 0.013834 / 0.012000 / 0.012333. Full data in perf.json.
 
-TR-009/052/056/057/058 game-side changes are ready for review. TR-055 and the
-rounded-score/placement platform contract remain outstanding as described in
-Requests; this is not an integration-clean close-out. No commits made.
+TR-009/052/056/057/058 game-side changes are ready for review. TR-055 remains
+outstanding as described in Requests. The round-2 rounded-score/placement conflict
+is resolved by the round-3 ruling below. No commits made.
+
+### Round 3 close-out
+
+TR-052 places now use the published whole-number normalised score (round half
+up). Equal published scores draw, including 1001/4 versus 1000/4 in either team
+order. The TR-055 tutorial platform request above remains unchanged.
+
+Targeted checks passed with `VITEST_MAX_WORKERS=2` and
+`PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false`: versus, co-op conformance and levels
+(3 files, 103 tests); `tsc -b tsconfig.build.json`; ESLint on both changed
+TypeScript files. Diff whitespace check passed. No commits made; no DOM or browser
+tests run.

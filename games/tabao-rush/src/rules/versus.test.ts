@@ -138,12 +138,12 @@ it('TR-052 TR-056 oversized team keeps excess players watching', () => {
   expect(tabaoRush.controllerLayout(s, watcher.id).controls).toEqual([{ kind: 'text', id: 'watch', text: 'Watch until the next round' }]);
   expect(s.picks).toHaveLength(7);
 });
-it('TR-052 late leave uses time averaged cooks; exact values rank before half-up display', () => {
+it('TR-052 late leave uses time averaged cooks; equal half-up scores draw', () => {
   let s = setup();
   s = { ...s, tick: 12599, kitchens: required(s.kitchens).map((k, i) => ({ ...k, score: i ? 1000 : 1001, cookSteps: 50396, elapsedSteps: 12599 })) };
   s = tabaoRush.leave(s, cookId(s, 0));
   const result = versusResults(tabaoRush.step(s, createTick(), STEP_MS));
-  expect(result.teams.map(t => [t.team, t.place, t.score])).toEqual([[0, 1, 250], [1, 2, 250]]);
+  expect(result.teams.map(t => [t.team, t.place, t.score])).toEqual([[0, 1, 250], [1, 1, 250]]);
 });
 it('TR-009 arena 2 column-three throw lands on accessible floor and is retrieved', () => {
   let s = hold(setup(1), 0, { ingredient: 'rice' });
@@ -234,8 +234,8 @@ it('TR-058 pantry clocks refill independently to cap four', () => {
   expect(advanceVersus({ ...s, tick: 360 }).pantry).toMatchObject({ ingredient: 1, plates: 1 });
   expect(advanceVersus({ ...s, tick: 2400 }).pantry).toMatchObject({ ingredient: 4, plates: 4 });
 });
-it('TR-052 team 1 sorts first when its exact score wins despite equal rounded scores', () => {
+it('TR-052 equal published scores draw when team 1 has more raw points', () => {
   const s = setup();
   const result = versusResults({ ...s, kitchens: required(s.kitchens).map((k, i) => ({ ...k, score: 1000 + i, cookSteps: 4, elapsedSteps: 1 })) });
-  expect(result.teams.map(t => [t.team, t.place, t.score])).toEqual([[1, 1, 250], [0, 2, 250]]);
+  expect(result.teams.map(t => [t.team, t.place, t.score])).toEqual([[0, 1, 250], [1, 1, 250]]);
 });
