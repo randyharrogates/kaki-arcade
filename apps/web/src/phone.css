@@ -62,7 +62,7 @@
 .phone-page[data-seated="true"] > .overlap { flex: 1; min-height: 0; }
 .phone-page[data-seated="true"] > .overlap > :is(.incoming, .outgoing):has(> .phone-lobby[data-players="true"]) { height: 100%; min-height: 0; }
 .phone-id { display: grid; grid-template-columns: var(--ka-space-55) minmax(0, 1fr) auto; gap: var(--ka-space-8) var(--ka-space-13); flex: none; }
-.phone-id strong { grid-column: 2 / -1; overflow: visible; text-overflow: clip; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.phone-id strong { grid-column: 2 / -1; overflow: visible; text-overflow: clip; white-space: normal; overflow-wrap: anywhere; }
 .phone-connection { grid-column: 1 / 3; grid-row: 2; justify-self: end; margin-left: 0; }
 .phone-page button.phone-leave { grid-column: 3; grid-row: 2; margin-left: var(--ka-space-8); }
 /* Identity is already in the shared header; lobby copy and actions share the space below. */
