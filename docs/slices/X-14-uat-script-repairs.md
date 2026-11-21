@@ -2273,3 +2273,61 @@ passing unit run. ESLint does not configure JSON files: including the manifest
 produced an ignored-file warning, so final ESLint covers code files; rerun tests
 parse and validate the manifest. Final review kept Questions status separate
 from `.phone-menu-stats`, which contains Place/Score.
+
+## Round 44 — X-11 rerun 7 brought up to C-68
+
+Scope: PLAT-020/022/023/024/025/034, CTRL-001/005/009, RZ-032,
+TR-053/061/064, DATA-002/PLAT-006. Changed only X-11's script and this note.
+Read rerun7 log and current source against D-397/403/404/406/407 (also
+D-377/394/400); inspected rerun7 `29-host-failure.png`. The full twelve-W
+leader name fits beside `starts with ○`: requiring a literal ellipsis was
+stale, not evidence of a paused-clock fault.
+
+- 04: await either the full name or its fitted ellipsis, always retaining
+  ` starts with ○`; require nowrap and unclipped text using labelClipped.
+  Corrected the obsolete comment about Wok Kaki having no setup rows.
+- 06: wait for the follower's actual Watch the TV gameplay text instead of
+  assuming a menu heading element. Keep absent Choose and Menu-chip checks;
+  also assert the scoreboard's `○ Leader continues` hint (D-400).
+- 07: replace the two-row expectation with one 50 px bar (D-394/C-68).
+  Check stats in portrait as well as landscape, retain rotation-only controls
+  and identity/status/stats overlap checks. Check content bounds and actual
+  status/stats text with labelClipped, without counting pseudo-targets as text
+  overflow. Use hitBox for every visible button, including 89 × 68 header
+  targets (D-407), viewport bounds and unclipped labels. Screenshots now say
+  single-bar-and-stats rather than two-row-header.
+- 08: tvAction Start focuses the TV's ○ Start row before confirming; Circle
+  on initially focused Teams is no longer treated as Start (D-404/T-25).
+  Preserve 1/4/8 cook movement/readiness checks and watcher snapshot. The
+  current `○ to take` wait remains; add exact `Ready · × to release` check
+  before releasing (D-403).
+- 10: menuScreen(settings) routes the phone through ControllerShell, so the
+  old section.phone-settings predicate could never succeed. Wait for the
+  live TV Settings main and phone D-pad, move with Down, change with Left
+  (Right at zero), and acknowledge the selected TV row/value. Cover all three
+  rotations with D-407 hit-area/label checks; Cross returns to lobby.
+- 03 confirmed: production team marker still exposes data-seat/team/focused/
+  held; own-stick and leader pick/move/drop/Cross checks remain applicable.
+- 05 confirmed: pause still exposes Resume, Effects, Music and leader-only
+  Quit to picker; dispatchMenuKey enforces the leader restriction. Retained.
+- 09 confirmed: no browser route mutates room teams mid-match. Retained the
+  explicit unit-test-only coverage notice; no fabricated browser pass.
+- D-406 removes duplicate manifest installation; none of these steps depends
+  on the installer or changes manifest expectations.
+
+### Close-out and Requests
+
+No app fault established from the source/log/image review; no workaround for
+an app fault added. Integrator must run X-11 with eight phones and inspect all
+stills/strips, including portrait stats/gutters and rotated Settings targets.
+Keep ports 6850/6851/6852, 25-minute budget, 64 MB evidence limit and rerun7
+log/evidence destinations from the brief. Runtime remains unmeasured here.
+No git, browser/DOM tests, pnpm uat, dependencies or app edits.
+
+Validation one check at a time, with VITEST_MAX_WORKERS=2 and
+PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false: hit-box.test.ts **2 passed**
+(existing helper consumed, no tools/uat implementation changed); both
+`pnpm exec tsc -b` and `pnpm exec tsc -b tsconfig.build.json` **passed**;
+ESLint on X-11 **passed**; design lint **passed** (745 files). ESLint's
+variable Vite import warning was resolved with the same explicit typed-import
+annotation/suppression already used in the script; no behavioural change.
