@@ -2,6 +2,9 @@
 
 Newest first. One entry per closed slice, naming the requirement IDs.
 
+## 2026-11-21 — C-44 TV settings focus merged
+- A press on the TV settings card during "Loading settings…" no longer lands on a different row once the settings arrive: the focus keeps its item if the leader moved, starts on the first setting otherwise, and resets when the card reopens after a round or a failed start. (PLAT-006, PLAT-020, PLAT-025)
+
 ## 2026-11-21 — C-43 lobby reveal check merged
 - C-07's seat-reveal check now reads the seat's own overlap layers; the masked reveal was always there. C-07 passes. (PLAT-004)
 
