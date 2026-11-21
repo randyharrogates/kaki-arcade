@@ -2148,3 +2148,73 @@ must still pass without workarounds. Integrator: rerun the listed slices on
 `/Users/randy/projects/personal/web-apps/kaki-arcade-wt/X-14/uat/evidence/<slice>/rerun7-1122/`,
 with logs at `/tmp/claude-502-rerun7-logs/<slice>.log`. Existing screenshots,
 phone-count requirements and evidence budgets remain unchanged.
+
+## Round 42 — R-06 settling, R-08 source seams, R-13 picture placement
+
+Scope: RZ-002/024/032, PLAT-025/033. No git or browser execution.
+
+- R-06: Best text can appear during the setup/question crossfade. Wait for the
+  question, assert `settleAnimations` succeeds, wait for `.outgoing` removal and
+  assert settling again before measuring. One-line, no-overflow and type-floor
+  assertions remain unchanged.
+- R-08: removed the literal host.ts branch rewrite. Teams mode now stops before
+  installing any route and reports the missing hook. A TV question transition
+  proves a start occurred, but cannot prove exactly one authenticated acceptance
+  or refusal of a non-leader command. Existing `__kakiActionTiming` observes game
+  session taps, not the host team menu's authentication decision. Required app
+  hook: passive DEV team-start receipts with sequence, actor/seat, leader seat,
+  accepted/refused and resulting room phase/session identifier. This is an
+  observability blocker, not an established gameplay fault. Do not close R-08.
+- R-13: compared the production selector, host registry and model defaults with
+  the primary checkout at `/Users/randy/projects/personal/web-apps/kaki-arcade`;
+  all three files are byte-identical. The helper already uses selectQuestions,
+  createRng(seed) → nextFloat, 10 questions, mixed categories/difficulty/region,
+  and empty recent history (the script clears the record). It now derives the
+  settings from DEFAULT_SETTINGS and reports bank picture-question count and
+  the placement constraint on failure. Game init only shuffles answer options;
+  it preserves deck order. Shipped source bank: **2,734 questions, 74 pictures**.
+  Production caps pictures at floor(count/2), excludes question one, and enforces
+  slot >= previousSlot + 2. Earliest three picture positions are 2, 4, 6: at most
+  **two** in the first five, for every seed, independently of the 100,000-search
+  limit. Requirement remains unchanged; app selection / checklist conflict
+  needs integrator resolution. No substitute data or relaxed assertion.
+
+### Source rewrite sweep — reported blockers
+
+Searched every file under uat/slices and tools/uat for route handlers and their
+replacement bodies. Remaining literal session-adapter.ts rewrites:
+C-16b-private-panel (session commands/private view), C-17-late-join,
+C-21-late-joiner-team (also internal newcomer pick), C-27-local-seat,
+P-05-scores-podium (seed), P-06-table-in-console (start boundary),
+R-06-solo-best, R-08-full-match (FFA public view), R-13-picture-questions
+(asset-ready boundary and public view), R-15-team-chips,
+R-19-rabakz-phone-polish, X-12-rabakz-teams (seed and public view), and
+`tools/uat/rabakz-oracle.ts` (shared observer).
+
+Also found equivalent regex source rewrites in P-03-phone-pick (public/results,
+layout transport and decoded phone payloads), P-07-full-match (public view and
+phone payloads), P-12-shared-cards and P-13-steady-mode (public view).
+These remain reported, not repaired by another source patch: they need passive
+DEV public-view/results, layout/private-message and asset-ready observations;
+C-16b needs supported pause/resume controls and C-21 needs a supported private
+pick receipt. Seed rewrites in P-05/X-12 can use the existing crypto seed override
+in a subsequent repair, but their dependent observations still need hooks.
+No exact **/src/ route rewrites were found elsewhere under tools/uat.
+The R-08 host.ts rewrite is removed. Existing source rewrites are not endorsed
+as observation-only replacements and these slices cannot be declared repaired.
+
+### Close-out and Requests
+
+Integrator must supply the passive observations above and resolve the
+three-pictures-in-five conflict before these blocked checks can pass. R-06 is
+ready for runtime review. No new evidence or runtime pass is claimed; retain
+ports 6850/6851/6852, rerun7-1122 evidence and rerun7 log destinations from the
+brief. No app/game files, trackers or dependencies changed.
+
+Round 42 validation (one check at a time, requested environment):
+`tools/uat/picture-seed.test.ts` **2 passed**; both `pnpm exec tsc -b`
+and `pnpm exec tsc -b tsconfig.build.json` **passed**; ESLint on the four
+changed code files **passed**; design lint **passed** (745 files).
+Initial ESLint failures from the explicit stop's control-flow narrowing and an
+unused import were corrected; final checks above cover the final code.
+No git, DOM/browser tests, pnpm uat or full workspace suite ran.

@@ -5,7 +5,7 @@ import { resizeViewport } from '../../tools/uat/viewport';
 import { tvAction } from '../../tools/uat/tv-select';
 // RZ-001–016, RZ-020, RZ-026, RZ-030–034, PLAT-025/033.
 import assert from 'node:assert/strict';
-import { access, writeFile } from 'node:fs/promises';
+import { access } from 'node:fs/promises';
 import { countUpDuration, STAGGER_MS } from '../../packages/ui/src/index';
 
 /** @param {import('../../tools/uat/harness.ts').Harness} h */
@@ -13,6 +13,13 @@ export default async function fullMatch(h) {
   assert.ok([1, 8].includes(h.maxPhones), 'Use --phones 1 or --phones 8');
   const teams = process.env.R08_TEAMS === '1';
   assert.ok(!teams || h.maxPhones === 8, 'R08_TEAMS=1 requires --phones 8');
+  // PLAT-025/033: visible transitions cannot prove exactly one authenticated
+  // acceptance or a refused follower command. Stop until a passive DEV receipt
+  // is exposed by the app; never rewrite served application modules.
+  function requireTeamReceipt() {
+    throw new Error('R-08 blocked: needs a passive DEV team-start receipt (actor, leader, accepted/refused, sequence) to prove exactly one leader Start and non-leader refusal');
+  }
+  if (teams) requireTeamReceipt();
   try { await access(new URL('../../content/rabakz/generated/', import.meta.url)); }
   catch { throw new Error('Missing content/rabakz/generated/. Before starting dev, run pnpm --filter @kaki/content-rabakz build; R-08 does not build content.'); }
   // Reuse C-17's read-only public-view observation seam. Never inspect simulation secrets.
@@ -21,15 +28,6 @@ export default async function fullMatch(h) {
     assert.ok(source.includes('runner = next;'), 'C-17 observation seam changed');
     await route.fulfill({ response, body: source.replace('runner = next;', `runner = next;
       Reflect.set(window, 'r08Public', () => runner === next && next.state ? loaded.game.publicView(next.state) : null);`) });
-  });
-  // Read-only receipt at the TV's authenticated team-start branch. Do not
-  // replace the phone press or alter the team validation / session start path.
-  await h.host.route('**/src/host.ts', async route => {
-    const response = await route.fetch(), source = await response.text();
-    const seam = "} else if (data.control === 'teams-start' && leader && teamSetup.players.length >= 2) {";
-    assert.equal(source.split(seam).length, 2, 'Exactly one authenticated team Start seam');
-    await route.fulfill({ response, body: source.replace(seam, `${seam}
-      Reflect.set(window, 'r08TeamStartReceived', true);`) });
   });
   /** @typedef {ReturnType<typeof import('../../games/rabakz/src/rules/views').publicView>} Public */
   const view = () => h.host.evaluate(() => {
@@ -202,14 +200,7 @@ export default async function fullMatch(h) {
   if (teams) {
     await h.until(async () => await h.host.locator('.team-screen').isVisible(), { label: 'R-08 team setup mounted', timeoutMs: 15000 });
     await shot('team-setup-tv'); await shot('team-setup-phone', leader);
-    try { await click('Start'); }
-    finally {
-      const received = await h.host.evaluate(() => Reflect.get(window, 'r08TeamStartReceived') === true);
-      const status = await h.host.locator('.team-screen footer [role="status"]').allTextContents();
-      h.note('R-08 authenticated TV team Start received', Number(received));
-      await writeFile(`${h.evidence}/team-start.json`, JSON.stringify({ received, status }, null, 2) + '\n');
-      assert.ok(received, 'Leader Start reached the authenticated TV team-start branch');
-    }
+    await click('Start');
   }
   await h.until(async () => await h.host.locator('.rz-question').isVisible(), { label: 'R-08 first question after acknowledged Start', timeoutMs: 15000 });
   /** @type {string[]} */
