@@ -1,8 +1,11 @@
-import type { Assessment } from './metrics.js';
+import { summary, type Assessment } from './metrics.js';
 
 /** PERF-030, NFR-REL: observation times use one calibrated monotonic clock. */
 export interface HeapSample { elapsedMs: number; bytes: number }
 export interface InputObservation {
+  uncertaintyMs?: number;
+  hostPressedMs?: number | null;
+  hostReleasedMs?: number | null;
   pressedMs: number;
   appliedMs: number | null;
   releasedMs: number;
@@ -21,13 +24,30 @@ export function memoryGrowth(series: readonly HeapSample[]): number | null {
   return start && end ? end.bytes / start.bytes - 1 : null;
 }
 
+// D-388: PERF-030 detects stuck controls after 250 ms; PERF-010 has a separate budget.
+const STUCK_INPUT_MS = 250;
+// D-388 addendum: larger clock inversions invalidate the timing measurement.
+const MAX_INPUT_INVERSION_MS = 50;
+
+/** Copy trusted phone event epochs into the calibrated shared epoch. */
+export function phoneInputTimes(times: { down: number | null; up: number | null }, offsetMs: number) {
+  return { pressedMs: times.down === null ? NaN : times.down + offsetMs,
+    releasedMs: times.up === null ? NaN : times.up + offsetMs };
+}
+
+function inputLatency(start: number, end: number | null, uncertaintyMs = 2): number | null {
+  if (!valid(start) || end === null || !valid(end) || !valid(uncertaintyMs)) return null;
+  const delta = end - start;
+  return Math.max(0, delta);
+}
+
 /** Every press and release requires an authoritative host observation. */
-export function stuckInput(sample: InputObservation, budgetMs = 50): boolean {
+export function stuckInput(sample: InputObservation, budgetMs = STUCK_INPUT_MS): boolean {
   const { pressedMs, appliedMs, releasedMs, clearedMs } = sample;
   return !valid(budgetMs) || !valid(pressedMs) || !valid(releasedMs) || releasedMs < pressedMs ||
     appliedMs === null || clearedMs === null || !valid(appliedMs) || !valid(clearedMs) ||
-    appliedMs < pressedMs || appliedMs - pressedMs > budgetMs ||
-    clearedMs < releasedMs || clearedMs - releasedMs > budgetMs;
+    inputLatency(pressedMs, appliedMs, sample.uncertaintyMs) === null || appliedMs - pressedMs > budgetMs ||
+    inputLatency(releasedMs, clearedMs, sample.uncertaintyMs) === null || clearedMs - releasedMs > budgetMs;
 }
 
 /** Match the exact per-phone revision/phase sent by the host, not another phone. */
@@ -47,13 +67,47 @@ export interface SoakResult {
   views: ViewObservation[][];
 }
 
+export function inputLatencyDiagnostics(inputs: readonly (readonly InputObservation[])[]) {
+  const samples = inputs.flat();
+  const latency = (start: number, end: number | null, uncertaintyMs?: number) => {
+    const value = inputLatency(start, end, uncertaintyMs);
+    return value === null ? [] : [value];
+  };
+  const clamped = (s: InputObservation, start: number, end: number | null) =>
+    end !== null && end < start && start - end <= Math.max(2, s.uncertaintyMs ?? 2) && inputLatency(start, end, s.uncertaintyMs) === 0;
+  const inversions = samples.flatMap(s => [[s.pressedMs, s.appliedMs], [s.releasedMs, s.clearedMs]].flatMap(([start, end]) =>
+    start !== undefined && start !== null && valid(start) && end !== undefined && end !== null && valid(end) && end < start ? [start - end] : []));
+  const stats = (values: number[]) => {
+    const { count, median, p95, max } = summary(values);
+    return { count, median, p95, max };
+  };
+  return {
+    inversions: inversions.length,
+    maxInversionMs: inversions.reduce((max, ms) => Math.max(max, ms), 0),
+    label: 'diagnostic; PERF-010 is assessed on production builds (D-249, D-385)',
+    clampedSamples: samples.filter(s => clamped(s, s.pressedMs, s.appliedMs) || clamped(s, s.releasedMs, s.clearedMs)).length,
+    applyMs: stats(samples.flatMap(s => latency(s.pressedMs, s.appliedMs, s.uncertaintyMs))),
+    clearMs: stats(samples.flatMap(s => latency(s.releasedMs, s.clearedMs, s.uncertaintyMs))),
+  };
+}
+
+export function inputLatencyMarkdown(diagnostics: ReturnType<typeof inputLatencyDiagnostics>): string {
+  return `Input latency in milliseconds (${diagnostics.label}):\n\n| Observation | Count | Median | p95 | Max |\n|---|---:|---:|---:|---:|\n${(['applyMs', 'clearMs'] as const).map(key => {
+    const s = diagnostics[key];
+    return `| ${key} | ${String(s.count)} | ${String(s.median ?? 'unknown')} | ${String(s.p95 ?? 'unknown')} | ${String(s.max ?? 'unknown')} |`;
+  }).join('\n')}\n\nClamped input samples: ${String(diagnostics.clampedSamples)} (ordering inversions within calibrated uncertainty, minimum 2 ms). Inversions: ${String(diagnostics.inversions)}; max inversion: ${String(diagnostics.maxInversionMs)} ms (D-388).`;
+}
+
 /** A shortened dry run is diagnostic and cannot satisfy the 30-minute requirement. */
 export function assessSoak(result: SoakResult): Assessment {
   const growth = memoryGrowth(result.heap);
   const failures: string[] = [];
+  const { maxInversionMs } = inputLatencyDiagnostics(result.inputs);
+  if (maxInversionMs > MAX_INPUT_INVERSION_MS) failures.push(`input timing measurement unreliable: inversion ${String(maxInversionMs)} ms > ${String(MAX_INPUT_INVERSION_MS)} ms`);
   if (result.crashes.length) failures.push(`${String(result.crashes.length)} crash/error/disconnect events`);
   if (growth === null && result.heap.length >= 2) failures.push('invalid heap series');
   else if (growth !== null && result.warmupComplete !== false && growth >= 0.1) failures.push(`heap growth ${String(growth * 100)}% is not under 10%`);
+  if (!result.inputs.some(samples => samples.length > 0)) failures.push('no gameplay inputs recorded');
   if (result.inputs.some(samples => samples.some(s => stuckInput(s)))) failures.push('unacknowledged/late input or uncleared release');
   if (result.views.some(samples => samples.some(desynchronised))) failures.push('phone view failed to converge within 1 second');
   if (failures.length) return { id: 'PERF-030', status: 'fail', reason: failures.join('; ') };
@@ -64,7 +118,7 @@ export function assessSoak(result: SoakResult): Assessment {
   if (growth === null || result.warmupComplete === false || !valid(result.elapsedMs) || result.elapsedMs < 1800000 || !coverage || !cadence || result.heap[0]?.elapsedMs !== 0 || (result.heap.at(-1)?.elapsedMs ?? 0) < result.elapsedMs) {
     return { id: 'PERF-030', status: 'insufficient samples', reason: 'Requires 30 measured minutes after warm-up, all three complete games, eight observed phones and heap samples every 60 seconds' };
   }
-  return { id: 'PERF-030', status: 'pass', reason: `No crash; heap growth ${String(growth * 100)}% <10%; every observed press/release acknowledged within 50 ms; all eight phone views converged within 1 second` };
+  return { id: 'PERF-030', status: 'pass', reason: `No crash; heap growth ${String(growth * 100)}% <10%; every observed press/release acknowledged within ${String(STUCK_INPUT_MS)} ms; all eight phone views converged within 1 second` };
 }
 
 /** Harness-injected browser state, never imported by the application. */

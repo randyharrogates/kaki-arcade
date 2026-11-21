@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { assessSoak, desynchronised, memoryGrowth, stuckInput } from './soak.js';
+import { assessSoak, desynchronised, memoryGrowth, stuckInput, inputLatencyDiagnostics, inputLatencyMarkdown, phoneInputTimes } from './soak.js';
 import type { SoakResult } from './soak.js';
 
 function complete(): SoakResult {
@@ -35,7 +35,9 @@ describe('PERF-030 stuck inputs and NFR-REL convergence', () => {
     const s = complete().inputs[0]?.[0];
     if (!s) throw Error('fixture');
     expect(stuckInput(s)).toBe(false);
-    for (const patch of [{ appliedMs: null }, { clearedMs: null }, { appliedMs: 51 }, { clearedMs: 151 }, { appliedMs: -1 }, { clearedMs: NaN }, { releasedMs: -1 }]) expect(stuckInput({ ...s, ...patch })).toBe(true);
+    expect(stuckInput({ ...s, appliedMs: 68, clearedMs: 176 })).toBe(false);
+    expect(stuckInput({ ...s, appliedMs: 250, clearedMs: 350 })).toBe(false);
+    for (const patch of [{ appliedMs: null }, { clearedMs: null }, { appliedMs: 251 }, { clearedMs: 351 }, { appliedMs: -1 }, { clearedMs: NaN }, { releasedMs: -1 }]) expect(stuckInput({ ...s, ...patch })).toBe(true);
   });
   it('includes one second, rejects missing and backwards convergence', () => {
     expect(desynchronised({ sentMs: 100, convergedMs: 1100 })).toBe(false);
@@ -47,7 +49,12 @@ describe('PERF-030 stuck inputs and NFR-REL convergence', () => {
     expect(assessSoak(r).status).toBe('fail');
   });
   it('never passes incomplete coverage or a dry run', () => {
-    for (const patch of [{ elapsedMs: 60000 }, { phones: 4 }, { completedGames: ['tabao-rush'] }, { inputs: [] }, { views: [] }, { heap: [{ elapsedMs: 0, bytes: 100 }, { elapsedMs: 1800000, bytes: 100 }] }]) expect(assessSoak({ ...complete(), ...patch }).status).toBe('insufficient samples');
+    for (const patch of [{ elapsedMs: 60000 }, { phones: 4 }, { completedGames: ['tabao-rush'] }, { views: [] }, { heap: [{ elapsedMs: 0, bytes: 100 }, { elapsedMs: 1800000, bytes: 100 }] }]) expect(assessSoak({ ...complete(), ...patch }).status).toBe('insufficient samples');
+  });
+  it('fails zero gameplay inputs even during a short diagnostic', () => {
+    for (const inputs of [[], Array.from({ length: 8 }, () => [])]) {
+      expect(assessSoak({ ...complete(), elapsedMs: 120000, warmupComplete: false, inputs })).toMatchObject({ status: 'fail', reason: 'no gameplay inputs recorded' });
+    }
   });
   it('reports short pre-warm-up runs and missing samples as insufficient', () => {
     for (const heap of [[], [{ elapsedMs: 0, bytes: 100 }], [{ elapsedMs: 0, bytes: 100 }, { elapsedMs: 1000, bytes: 200 }]]) {
@@ -58,4 +65,58 @@ describe('PERF-030 stuck inputs and NFR-REL convergence', () => {
   it('preserves real failures during a short dry run', () => {
     expect(assessSoak({ ...complete(), elapsedMs: 1000, crashes: ['phone 8 pageerror'] }).status).toBe('fail');
   });
+});
+
+it('summarises apply and clear latency independently as diagnostics (D-388)', () => {
+  const inputs = [[68, 22, 251].map((ms, i) => ({ pressedMs: 10, appliedMs: ms + 10, releasedMs: 100, clearedMs: 100 + (i + 1) * 20 })),
+    [{ pressedMs: 0, appliedMs: null, releasedMs: 100, clearedMs: null },
+      { pressedMs: 10, appliedMs: 7, releasedMs: 100, clearedMs: NaN }]];
+  const diagnostics = inputLatencyDiagnostics(inputs);
+  expect(diagnostics).toEqual({
+    label: 'diagnostic; PERF-010 is assessed on production builds (D-249, D-385)',
+    clampedSamples: 0,
+    inversions: 1,
+    maxInversionMs: 3,
+    applyMs: { count: 4, median: 22, p95: 251, max: 251 },
+    clearMs: { count: 3, median: 40, p95: 60, max: 60 },
+  });
+  expect(inputLatencyMarkdown(diagnostics)).toContain('| applyMs | 4 | 22 | 251 | 251 |');
+  expect(inputLatencyMarkdown(diagnostics)).toContain(diagnostics.label);
+  expect(inputLatencyDiagnostics([]).applyMs).toEqual({ count: 0, median: null, p95: null, max: null });
+});
+
+it('uses calibrated phone timestamps and counts observed inversions independently of calibrated uncertainty', () => {
+  expect(phoneInputTimes({ down: 100, up: 200 }, 50)).toEqual({ pressedMs: 150, releasedMs: 250 });
+  expect(Number.isNaN(phoneInputTimes({ down: null, up: null }, 50).pressedMs)).toBe(true);
+  const sample = { pressedMs: 100, appliedMs: 99.2, releasedMs: 200, clearedMs: 199.2, uncertaintyMs: 2 };
+  expect(stuckInput(sample)).toBe(false);
+  expect(stuckInput({ ...sample, appliedMs: 87.1 })).toBe(false);
+  expect(stuckInput({ ...sample, clearedMs: 187.1 })).toBe(false);
+  expect(stuckInput({ ...sample, appliedMs: 97, uncertaintyMs: 3 })).toBe(false);
+  expect(stuckInput({ ...sample, uncertaintyMs: NaN })).toBe(true);
+  const diagnostics = inputLatencyDiagnostics([[sample, { ...sample, appliedMs: 88, clearedMs: 188 }]]);
+  expect(diagnostics.clampedSamples).toBe(1);
+  expect(diagnostics.applyMs).toEqual({ count: 2, median: 0, p95: 0, max: 0 });
+  expect(inputLatencyMarkdown(diagnostics)).toContain('Clamped input samples: 1');
+});
+
+
+it('fails unreliable timing above 50 ms anywhere, independently of stuck inputs (D-388)', () => {
+  for (const endpoint of ['appliedMs', 'clearedMs'] as const) {
+    const r = complete();
+    const sample = { pressedMs: 100, appliedMs: 100, releasedMs: 200, clearedMs: 200 };
+    r.inputs[7]?.push({ ...sample, [endpoint]: endpoint === 'appliedMs' ? 49 : 149 });
+    expect(stuckInput(r.inputs[7]?.at(-1) ?? sample)).toBe(false);
+    expect(assessSoak(r)).toMatchObject({ status: 'fail', reason: 'input timing measurement unreliable: inversion 51 ms > 50 ms' });
+    r.inputs[7] = [{ ...sample, [endpoint]: endpoint === 'appliedMs' ? 50 : 150 }];
+    expect(assessSoak(r).status).toBe('pass');
+  }
+  const sample = { pressedMs: 100, appliedMs: 87.1, releasedMs: 200, clearedMs: 187.1 };
+  expect(stuckInput(sample)).toBe(false);
+  const diagnostics = inputLatencyDiagnostics([[sample]]);
+  expect(diagnostics.inversions).toBe(2);
+  expect(diagnostics.maxInversionMs).toBeCloseTo(12.9);
+  expect(diagnostics.applyMs.max).toBe(0);
+  expect(inputLatencyMarkdown(diagnostics)).toContain('Inversions: 2; max inversion:');
+  expect(stuckInput({ ...sample, releasedMs: 99 })).toBe(true);
 });

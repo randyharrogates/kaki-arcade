@@ -53,13 +53,14 @@ completes, heap growth is diagnostic only. After warm-up, host heap is sampled a
 55 seconds (headroom for the required 60-second cadence) and at the end. Assessment
 requires end/start − 1 strictly below 10%. Any page error, renderer crash, page or
 browser closure, or observed WebRTC/session disconnect fails. Every scripted gameplay
-press must reach the actual game step within 50 ms; after trusted pointer release,
+press must reach the actual game step within 250 ms (D-388); after trusted pointer release,
 a subsequent authoritative step must show no held buttons or non-zero axes within
-50 ms. Missing observations fail. Layout and private-view revisions are sampled
+250 ms. Missing observations fail. Layout and private-view revisions are sampled
 about every ten seconds, compared with that seat's bounded rendered history and
 playing phase; convergence must be within one second of the authoritative send.
 Clocks use the lowest of five Node/browser round trips, refreshed for phone probes
-and host heap samples. Offsets and half-round-trip uncertainty remain diagnostic;
+and host heap samples. Offsets align the observations; per-input half-round-trip uncertainty (minimum 2 ms)
+bounds tolerated apply/clear ordering inversions;
 this local run does not establish real phone hardware or Wi-Fi performance.
 
 `tools/perf/browser.ts` uses `assessSoak` only for `X-08-soak`, retains its observations
@@ -154,3 +155,183 @@ claimed. Requests: rerun the two-minute diagnostic and inspect the failing phone
 host timeline and press log alongside the host shot. App-fault diagnosis remains
 separate; this change does not attempt to repair or bypass the observed return
 to the picker.
+
+## Round 5 — bounded gameplay start and input evidence (PERF-030, NFR-REL)
+
+The Wok Kaki readiness wait now uses the same `__trView.phase === 'play'`
+condition as the host timeline sampler, with an explicit ten-second timeout.
+It no longer adds a descendant-canvas requirement. Source inspection shows
+`createScreen` appends the kitchen canvas to its supplied root, while both the
+level selector and kitchen publish texture-byte markers; canvas presence is not
+needed to establish the renderer's authoritative play phase. Host and phone
+locator/action waits now have explicit page defaults (ten seconds; navigation
+thirty seconds), retaining longer bounded waits where setup already requests them.
+Start-flow timeouts reach the existing named-step crash handler.
+
+Confirmed by source inspection that the active Wok Kaki layout has `move` as a
+stick and `cross`, `circle`, `square`, `triangle` as buttons; the current live-layout
+selectors match these controls. The DEV session adapter captures the installed
+`__kakiSoak` callback at game creation and invokes it synchronously on every actual
+game step. The scenario installs that callback before starting a game, and its
+step callback consumes `window.__soak.arm`; no app hook changes are needed.
+
+Every attempted gameplay press is now persisted before the trusted touch, with
+null host observations until observed, and adds an explicit gameplay press-log
+entry. After release the scenario waits at most one second for apply and clear
+observations. Missing observations remain in `inputs` as stuck/unapplied samples
+and also record a crash with the gameplay step and phone number. This observation
+window does not relax the fifty-millisecond assessment budget. Completed probes
+clear the arm before the next phone. Missing target bounds raise a named gameplay
+failure rather than silently returning.
+
+A 250 ms progress timer updates `elapsedMs`, including pre-warm-up gameplay;
+finalisation also retains elapsed time when warm-up never completes. The host
+phase sampler reports entry to Wok Kaki play to arm a ten-second no-input guard,
+including while `start()` is still returning. Other games arm it at their bounded
+play readiness point. If no input attempt is recorded in that window, a crash
+entry says `no gameplay inputs` with the game's gameplay step. View probes now
+also run during warm-up, so a short diagnostic can collect revision evidence.
+The assessment fails zero recorded inputs with `no gameplay inputs recorded`,
+even for a short pre-warm-up diagnostic; it cannot mask this scenario fault as
+insufficient samples.
+
+Round 5 checks passed, one check at a time: all 10 non-DOM tests in
+`tools/perf/soak.test.ts`; `pnpm exec tsc -b`; ESLint on the three changed code
+files; design lint (734 files). Used `VITEST_MAX_WORKERS=2` and
+`PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false`. No git, DOM/browser tests, perf/UAT,
+network, installs, dependency or protected/shared document changes.
+
+Close-out: implementation ready for integrator review; browser acceptance remains
+pending. The referenced `dry-1121/perf.json` is not present in this checkout, so
+its contents and screenshot were not independently reviewed here.
+Requests: rerun the two-minute diagnostic and inspect the gameplay press log,
+per-phone input/view observations, elapsed progress and named crash entries; then
+run the full soak once the diagnostic reliably sends inputs from all eight phones.
+
+## Round 6 — decline motion prompts before gameplay (PERF-030, NFR-REL)
+
+Every phone input probe now checks for a visible `.ka-motion-parts` “Not now”
+button, including after a new game or controller remount, and clicks it before
+selecting gameplay controls. The dismissal adds an explicit `pressLog` entry with
+step `<game>: motion prompt phone N` and control `Not now`; observed pointer events
+also use that step. It neither arms the host input observer nor adds an input
+observation, so it cannot satisfy the ten-second no-gameplay-input guard.
+
+The probe polls for a visible live-layout stick or enabled `[data-part] button`
+with a five-second deadline, checking for a renewed prompt on each poll. If no
+controller appears, the existing crash handler records
+`no controller after motion prompt phone N`. Prompt clicks use the remaining
+bounded wait. The ten-second guard is unchanged.
+
+Round 6 checks: all 10 non-DOM `tools/perf/soak.test.ts` tests passed;
+`pnpm exec tsc -b`, ESLint on `uat/perf/X-08-soak.mjs`, and design lint
+(734 files scanned) passed. Checks ran
+sequentially with `VITEST_MAX_WORKERS=2` and
+`PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false`. No git, DOM/browser tests, perf/UAT,
+network, installs, dependency or protected/shared document changes.
+
+Close-out: ready for integrator review; browser acceptance remains pending.
+Requests: rerun the diagnostic and confirm motion-prompt entries precede gameplay
+entries and per-phone input observations; inspect any named missing-controller
+failure, then run the full soak once the diagnostic reaches all eight phones.
+
+
+## Round 7 — stuck-input bound and latency diagnostics (PERF-030, D-388)
+
+D-388 defines a stuck input as missing application or clearance, or application /
+clearance more than 250 ms after press / release. `stuckInput` now defaults to the
+named 250 ms bound and preserves all existing validity checks. Exactly 250 ms is
+accepted; 251 ms fails. The PERF-030 pass reason states the same bound.
+
+`perf.json` now includes `measurements[].soakInputLatency`: independent `applyMs`
+and `clearMs` summaries with count, median, p95 and maximum in milliseconds.
+`PERF.md` and the harness-generated `REPORT.md` include both summary rows, labelled
+“diagnostic; PERF-010 is assessed on production builds (D-249, D-385)”. These
+statistics do not add an assessment or change pass/fail. Missing, nonfinite or
+backwards endpoint pairs are excluded from the corresponding diagnostic count;
+they still fail the existing stuck-input validity checks. Empty summaries have
+zero count and null statistics (shown as unknown in Markdown).
+
+Checks, run one at a time: 29 non-DOM unit tests passed across
+`tools/perf/soak.test.ts` and `tools/perf/browser.test.ts`; `pnpm exec tsc -b`
+and ESLint on the three changed code files passed. Design lint passed (734 files).
+The unit cases cover 68 ms application, the inclusive 250 ms boundary, 251 ms
+application / clearance, null observations, independent diagnostic distributions
+and empty diagnostics.
+
+Close-out: implementation ready for independent review and integrator browser
+execution. The integrator's reported round 6 dry run reached two minutes of Wok
+Kaki gameplay with all 272 inputs applied and cleared; this round did not rerun
+or modify that evidence. Full PERF-030 / NFR-REL acceptance remains pending the
+integrator's complete soak and evidence review. No git commands, DOM/browser
+tests, perf/UAT runs, installs or network used.
+
+Requests: integrator rerun the two-minute diagnostic to confirm the reports, then
+run and review the full soak. No additional dependency or shared-tracker changes.
+
+
+## Round 8 — calibrated input ordering (PERF-030, NFR-REL, D-388)
+
+Press/release endpoints use the phone's captured `__soakTimes.down/up` plus its
+per-probe calibration offset. The conversion is shared with the unit test.
+Each input retains the old host arm marks as `hostPressedMs` / `hostReleasedMs`
+and snapshots `uncertaintyMs` from that probe's calibration (minimum 2 ms), so
+later recalibration cannot change its assessment. Missing phone endpoints remain
+invalid rather than falling back to driver timing.
+
+Apply/clear inversions within that uncertainty clamp to zero for assessment and
+latency diagnostics. Larger inversions remain invalid and stuck. Absolute invalid
+or missing timestamps, release-before-press, and the inclusive 250 ms bound retain
+their checks. Generated `PERF.md` and `REPORT.md` include “Clamped input samples”,
+counting each input once if either endpoint pair was clamped; `perf.json` stores
+that count in `soakInputLatency.clampedSamples`. Existing dry-run evidence was
+left unchanged; the next integrator run will produce the measured clamp count.
+
+Checks passed sequentially with the requested environment: 30 non-DOM tests in
+`tools/perf/soak.test.ts` and `tools/perf/browser.test.ts`; `pnpm exec tsc -b`;
+ESLint on the three changed code files; design lint (734 files). Typecheck first
+caught the helper import's `.ts` extension; changing it to the harness's `.js`
+resolution convention resolved it. Unit cases cover offset conversion, missing
+phone marks, −0.8 ms clamping at 2 ms uncertainty, −12 ms rejection for both
+application and clearance, measured uncertainty above 2 ms, invalid uncertainty,
+zero-valued diagnostic latency and the report's distinct sample count.
+
+Close-out: measurement change ready for independent review. No git commands,
+DOM/browser tests, perf/UAT runs, installs or network used. Full acceptance remains
+pending integrator evidence. No budget, app protocol or shared tracker changes.
+Requests: rerun the diagnostic and inspect trusted endpoints, host diagnostics,
+per-input uncertainty and clamp count, then run the full soak when healthy.
+
+## Round 9 — observed inversions and timing reliability (PERF-030, D-388 addendum)
+
+An observed apply or clear with a negative calibrated delta now contributes zero
+latency and does not count as stuck. The existing validity checks remain: missing
+or invalid endpoints, release before press on the phone clock, or a positive delta
+above STUCK_INPUT_MS (250 ms) still fail. Invalid uncertainty remains invalid.
+
+Diagnostics now retain `inversions` (the number of negative apply/clear endpoint
+pairs across every phone and sample) and `maxInversionMs` (zero when absent).
+`clampedSamples` retains its round 8 meaning: inputs with at least one inversion
+within calibrated uncertainty, minimum 2 ms. The shared Markdown renderer used by
+PERF.md and REPORT.md reports all three values beside the latency table.
+The named MAX_INPUT_INVERSION_MS constant cites the D-388 addendum: a maximum
+above 50 ms fails PERF-030 with `input timing measurement unreliable: inversion
+N ms > 50 ms`, independently of stuck-input assessment. Exactly 50 ms is accepted.
+The browser report's clock explanation now states this policy.
+
+Checks passed one at a time with VITEST_MAX_WORKERS=2 and
+PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false: 31 non-DOM tests across soak.test.ts
+and browser.test.ts; pnpm exec tsc -b; ESLint on soak.ts, soak.test.ts and
+browser.ts; design lint (734 files). The first test run caught an incorrect test
+expectation for the existing lower-rank median convention; the expectation was
+corrected and both targeted files passed. Cases include −12.9 ms observation,
+−51 ms application or clearance on the last phone, the inclusive 50 ms boundary,
+null and 251 ms stuck inputs, release-before-press and report diagnostics.
+
+Close-out: ready for independent review and integrator execution. Existing dry-run
+evidence was left unchanged. No git commands, DOM/browser tests, perf/UAT runs,
+installs or network used. Full PERF-030 acceptance remains pending the integrator's
+complete soak and evidence review.
+
+Requests: rerun the diagnostic to inspect inversion count and maximum in perf.json,
+PERF.md and REPORT.md, then run the full soak when timing remains reliable.
