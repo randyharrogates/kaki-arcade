@@ -35,7 +35,10 @@ export default async function lateJoin(h) {
     for (const [i, page] of phones.entries()) await h.shot(`${label}-phone${String(i + 1)}`, page);
   }
   /** @param {string} name */
-  const click = async name => { await tvAction(h, leader, name); };
+  const click = async name => {
+    if (name === 'Menu') expectHostClockReconnect();
+    await tvAction(h, leader, name);
+  };
   /** @param {string} id */
   async function start(id, teams = false) {
     if (await leader.getByRole('button', { name: 'Pick a game', exact: true }).count()) await click('Pick a game');
@@ -55,7 +58,12 @@ export default async function lateJoin(h) {
     await leader.locator('.ka-controller-shell').waitFor();
   }
   async function quit() {
-    await click('Menu'); await click('Quit to picker');
+    await click('Menu');
+    // Preserve the live entrance: shot's default settling would hide a transient outline.
+    await h.shot('menu-open-live-1', h.host, undefined, false);
+    await h.host.waitForTimeout(100);
+    await h.shot('menu-open-live-2', h.host, undefined, false);
+    await click('Quit to picker');
     await h.host.getByRole('main', { name: 'Game picker', exact: true }).waitFor();
   }
   const view = () => h.host.evaluate(() => {
@@ -66,6 +74,10 @@ export default async function lateJoin(h) {
   });
   // Scope clock artefacts to this signal origin and only the host room endpoint.
   const signalHostUrl = new RegExp('^' + h.signalOrigin.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/^http/, '(?:https?|wss?)') + '/rooms/[A-Z0-9]{8}/host$');
+  function expectHostClockReconnect() {
+    h.expectError(/^Failed to load resource: the server responded with a status of 426 \(Upgrade Required\)$/, 'host', signalHostUrl);
+    h.expectError(/^net::ERR_ABORTED$/, 'host', signalHostUrl);
+  }
   // Phone data channels survive a dead host signalling socket, so this proves the session, not signalling;
   // signalling recovery is proven by Cloud's fresh join after both winds (the team step).
   async function connected() {
@@ -106,8 +118,7 @@ export default async function lateJoin(h) {
   await h.step('Rabakz next question enables third phone at zero', async () => {
     // Winding the page clock ahead of the signal server can trip the host socket's keepalive in fake time;
     // the host then reconnects, and its upgrade-status probe (browser.ts upgradeStatus) is a plain GET that gets 426.
-    h.expectError(/^Failed to load resource: the server responded with a status of 426 \(Upgrade Required\)$/, 'host', signalHostUrl);
-    h.expectError(/^net::ERR_ABORTED$/, 'host', signalHostUrl);
+    expectHostClockReconnect();
     await h.host.clock.install();
     try {
       const joinedAt = (await view()).round;
@@ -145,8 +156,7 @@ export default async function lateJoin(h) {
     // Advance browser time through the normal simulation, without changing its state.
     // Winding the page clock ahead of the signal server can trip the host socket's keepalive in fake time;
     // the host then reconnects, and its upgrade-status probe (browser.ts upgradeStatus) is a plain GET that gets 426.
-    h.expectError(/^Failed to load resource: the server responded with a status of 426 \(Upgrade Required\)$/, 'host', signalHostUrl);
-    h.expectError(/^net::ERR_ABORTED$/, 'host', signalHostUrl);
+    expectHostClockReconnect();
     await h.host.clock.install();
     try {
       let capturedScores = false;
@@ -194,6 +204,7 @@ export default async function lateJoin(h) {
     assert.equal(newcomer.waiting, true);
     assert.equal(newcomer.score, 0);
     await shots('13-team-assigned-waiting');
+    expectHostClockReconnect();
     await h.host.clock.install();
     try {
       for (let i = 0; i < 60 && (await view()).round === joined.round; i++) await h.host.clock.runFor(1000);

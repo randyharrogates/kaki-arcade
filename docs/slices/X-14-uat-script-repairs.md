@@ -2381,3 +2381,63 @@ PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false: both requested TypeScript build
 checks passed; ESLint on both changed slices passed; design lint passed
 (746 files). The requested /tmp/claude-502-loadcheck.mjs loaded **2/2 slice
 modules**. Initial type/lint errors in receipt annotations were corrected.
+
+## Round 46 — rerun 8 picker sampling, Menu reconnects and failure capture
+
+Requirements: PLAT-020/023, PLAT-008, PP-013, RZ-014, PLAT-022/024,
+PP-032, RZ-032, NFR-DES and NFR-TEST (existing slice checks).
+
+Read rerun8-notes.md, the C-09 log/manifest, and integrator commit records
+c45eed1d, 2a87f684 and 88f4761f directly from local objects without git.
+Preserved their browser hit-box `.ts`, pinned-slider and required-Teams fixes.
+C-18's Node helper imports now omit `.js`, as required by this round.
+
+C-09's recorded largest document-timeline gap was **33.334 ms**, exceeding the
+old 25.05 ms cutoff. That cutoff assumed uninterrupted 60 Hz sampling; the
+log does not identify load versus background/occlusion as the scheduling cause.
+The sampler now accepts gaps and assesses the frames actually observed using
+its existing elapsed-time-scaled, per-animation travel/duration speed bound
+(including interrupted moves), unchanged 2 px tolerance and stage containment.
+It requires at least six samples while outgoing tile snapshots are present,
+so a run that sees only settled endpoints remains inconclusive. Largest gap
+and motion-sample count are recorded. This remains a real check of rendered
+geometry during two actual phone Next presses 60 ms apart; it does not claim
+coverage of unseen frames or certify display cadence. The existing same-node
+motion strips and other motion assertions remain in place.
+
+C-17 centralises the two exact known host errors (426 Upgrade Required and
+net::ERR_ABORTED), still restricted to the signal origin's host room URL.
+Registers them before every explicit host-clock wind, including the teams
+admission, and before Menu's nested acknowledgement step, which also uses the
+host clock. Nested steps inherit the calling step's expectations; unrelated
+steps, phone errors and other URLs remain unexpected. Every quit now saves
+menu-open-live-1 and menu-open-live-2 TV stills without animation settling,
+with a 100 ms wait between captures, before choosing Quit to picker.
+
+Opened rerun 8 C-17 stills 46-host-14-team-next-question-zero-tv.jpg and
+50-host-failure.png. The latter has the reported empty dark rectangle over
+Samurai/Tornados; the former has none. These alone cannot establish that it is
+a menu mid-transition. **Possible app fault: stray empty outlined box during
+Menu opening**, pending review of the new live captures. No app change or
+workaround was made. Capture spacing includes screenshot/IO overhead, rather
+than promising exactly 100 ms between painted frames.
+
+C-18 catches failures before its phone-closing finally and calls the public,
+idempotent h.failureShots(), then rethrows. Failures already captured by an
+h.step do not produce duplicates; setup and post-round failures now preserve
+connected phone/seat state before cleanup too.
+
+### Close-out and Requests
+
+Both requested TypeScript checks (`pnpm exec tsc -b` and
+`pnpm exec tsc -b tsconfig.build.json`) passed. ESLint on the three changed
+slice scripts passed with zero warnings; design lint passed (746 files).
+`node /tmp/claude-502-loadcheck.mjs` with those scripts loaded **3/3 modules**.
+Checks used VITEST_MAX_WORKERS=2 and PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false.
+Only the three named UAT scripts and this note were edited. No app code,
+git commands, installs/network, DOM tests, pnpm uat/perf or full suite ran.
+
+Integrator: rerun C-09/C-17/C-18 and inspect the motion evidence, both live Menu
+stills per quit, and any C-18 failure capture. No runtime pass or new screenshot
+evidence is claimed here. If the outline persists beyond the transition, route
+it as an app fault; app repairs are outside this round's authorised paths.
