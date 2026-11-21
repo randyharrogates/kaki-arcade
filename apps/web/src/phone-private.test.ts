@@ -107,3 +107,13 @@ it('PLAT-035 waiting messages and countdown never replace a game’s private-vie
   expect(f.view.waiting?.countdown).toBe(3); expect(f.view.gameViewRevision).toBe(4);
   f.phone.stop();
 });
+
+it('PLAT-008 PLAT-034 a reconnect clear removes an old wait without changing private revisions', () => {
+  const f = fixture(); f.room('paused'); f.privateView(4);
+  f.send({ v: 1, t: 'view', rev: 0, view: { kind: 'rejoin-waiting', message: 'Waiting for Randy to rejoin', countdown: 2 } });
+  f.disconnect(); f.reconnect();
+  f.send({ v: 1, t: 'view', rev: 0, view: { kind: 'rejoin-waiting', message: null, countdown: null } });
+  expect(f.view.waiting).toEqual({ message: null, countdown: null });
+  expect(f.view.gameViewRevision).toBe(4);
+  f.phone.stop();
+});

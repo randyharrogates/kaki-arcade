@@ -127,8 +127,8 @@ function pickStatus(state: TabaoState, id: string): string {
   const cursor = own?.cursor ?? own?.head ?? 0;
   const taker = state.picks?.find(p => p.ready && p.head === cursor && p.player !== id);
   const seat = state.players.find(p => p.id === taker?.player)?.seat;
-  return cursor === 8 ? `Team size ‹ ${String(Math.max(state.players.filter(p => !p.bot).length, own?.teamChoice ?? state.players.length))} cooks › · Circle confirms`
-    : own?.ready ? 'Ready · Cross to release' : taker ? `Taken by Seat ${String(seat)}` : `You are on ${cookName(cursor)} · Circle to take`;
+  return cursor === 8 ? `Team: ${String(Math.max(state.players.filter(p => !p.bot).length, own?.teamChoice ?? state.players.length))} · ○ to confirm`
+    : own?.ready ? 'Ready · × to release' : taker ? `Taken by Seat ${String(seat)}` : `${cookName(cursor)} · ○ to take`;
 }
 export function pickLayout(state: TabaoState, id: string): ControllerLayout {
   const status = pickStatus(state, id);

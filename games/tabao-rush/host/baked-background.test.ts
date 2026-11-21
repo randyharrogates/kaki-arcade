@@ -21,5 +21,6 @@ it('TR-051 projects every level-one station within 2 px of its baked anchor at 1
     expect(Math.abs(projectX(station.tile % ROUND_LEVEL.width + 0.5, ROUND_LEVEL.width) - (anchor?.screen[0] ?? Infinity))).toBeLessThanOrEqual(2);
     expect(Math.abs(projectY(Math.floor(station.tile / ROUND_LEVEL.width) + 0.5, ROUND_LEVEL.height) - (anchor?.screen[1] ?? Infinity))).toBeLessThanOrEqual(2);
   }
-  expect(manifest.levelBackgrounds?.[TUTORIAL_LEVEL.id]).toBeUndefined();
+  // TR-055: the tutorial kitchen is baked as its own level background (28003164).
+  expect(manifest.levelBackgrounds?.[TUTORIAL_LEVEL.id]?.set).toBe('tabao-rush-level-tutorial');
 });

@@ -2,6 +2,40 @@
 
 Newest first. One entry per closed slice, naming the requirement IDs.
 
+## 2026-11-22 — T-25, C-59, C-60 versus, footer and taps
+
+- Wok Kaki can be played as two teams; the level select then shows the versus arenas (TR-052, TR-058, TR-061, PLAT-025; T-25).
+- Rabakz's team footer makes room for the room code on the TV (PLAT-034, RZ-012; C-59).
+- A phone tap counts only for the question it was made on (PLAT-030, CTRL-001; C-60).
+- The Wok Kaki cook picker's phone line fits on small phones: "Songkok · ○ to take" (CTRL-001, TR-061; C-62).
+
+## 2026-11-22 — C-61 shake hint
+
+- With shake off, the phone names the real button to use, e.g. "Use the ○ Act button" (CTRL-007, C-61).
+
+## 2026-11-22 — C-56, C-57, C-58 phone waiting and remote fit
+
+- While waiting for a player to rejoin, the phone shows one clear panel and its game controls cannot be pressed (C-56).
+- The TV's final hint reads "○ Leader continues" (C-56).
+- Phones are no longer sent empty waiting messages on every room change (C-57).
+- The phone remote fits a 667 × 375 phone with its buttons inside the header bar (C-58).
+
+## 2026-11-22 — C-55 TV headers
+
+- Game TV headers keep clear of the room code; the Rabakz scoreboard's automatic-continue hint is readable again (PLAT-034, C-55).
+
+## 2026-11-22 — C-54 phone presses
+
+- A new tap on a phone button always counts, even if the previous release was never delivered (CTRL-001, CTRL-002, C-54).
+
+## 2026-11-22 — C-52 picker retarget, C-53 phone header status
+
+- The game picker's moves start from the tiles as drawn, so two quick moves no longer jump (PLAT-020, C-52).
+- Landscape phone status text has its own clipped column and short team refusals, so it no longer runs under "Connected" (CTRL-001, PLAT-025, C-53).
+
+## 2026-11-22 — C-51 controller fits
+- C-51: on a sideways phone the top bar stays one line, so the controls no longer get cut off when the bar shows a setting or "Paused" (CTRL-001, CTRL-002; D-394).
+
 ## 2026-11-22 — C-50 final hint
 - C-50: the TV's end-of-game hint now names the phone or the keyboard by whoever is driving the TV, instead of switching to keyboard copy for good (PLAT-022, PLAT-024; D-393).
 

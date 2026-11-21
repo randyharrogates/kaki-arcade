@@ -1151,13 +1151,12 @@ export function rejectAction(
 }
 /**
  * What the tappable parts of a layout offer, as text. A player's `revision` must change
- * exactly when this does: if it changes and the revision does not, a late tap could mean
- * something else; if the revision changes and this does not, a good tap is thrown away.
+ * when this does: labels can identify a new question even when target IDs are reused.
  * Left out on purpose: which items are selected, disabled or under the cursor (a tap on a
  * disabled item is dropped anyway, and a buzzer race must not lose a press because another
- * option was greyed), and everything about held controls and text.
+ * option was greyed), text, tone, and everything about held controls.
  */
-export function tapSignature(layout: ControllerLayout): string {
+export function tapSignature(layout: ControllerLayout, ignoreLabels = false): string {
   const parts: unknown[] = [];
   for (const control of layout.controls) {
     const audience = control.audience ?? 'everyone';
@@ -1166,7 +1165,7 @@ export function tapSignature(layout: ControllerLayout): string {
         parts.push([
           control.id,
           audience,
-          control.options.map((option) => [option.id, option.label]),
+          control.options.map((option) => [option.id, ignoreLabels ? null : option.label]),
         ]);
         break;
       case 'grid':
@@ -1175,7 +1174,7 @@ export function tapSignature(layout: ControllerLayout): string {
           audience,
           control.rows,
           control.cols,
-          control.cells.map((cell) => cell.image ? [cell.label ?? '', cell.image, cell.badge?.colour ?? '', cell.badge?.text ?? '', cell.badge?.tick ?? false] : cell.label ?? ''),
+          control.cells.map((cell) => [ignoreLabels ? null : cell.label, cell.image ?? '', cell.faceDown === true]),
         ]);
         break;
       case 'cards':
@@ -1183,11 +1182,11 @@ export function tapSignature(layout: ControllerLayout): string {
           parts.push([
             control.id,
             audience,
-            control.cards.map((card) => [card.id, card.label, card.faceDown === true]),
+            control.cards.map((card) => [card.id, ignoreLabels ? null : card.label, card.faceDown === true]),
           ]);
         break;
       case 'swipe':
-        parts.push([control.id, audience]);
+        parts.push([control.id, audience, ignoreLabels ? null : control.label]);
         break;
       case 'stick':
       case 'dpad':

@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
 import type { TeamId } from '@kaki/platform';
-import { PHI, space, tvType } from '@kaki/ui';
+import { PHI, space, tvType, tv } from '@kaki/ui';
 import { screenModel, teamFooterFit, teamFooterWidths, teamStatusWidth, fallbackMeasure } from './view-model';
 import { scenario } from './scenarios';
 import { rabakz } from '../src';
@@ -85,4 +85,62 @@ it('RZ-012 multi-team status reserves exactly marks plus gap plus reachable digi
   const two = { ...view, teamScores: [0, 0] };
   const twoMarks = Math.max(...['✓ +300', '••• ', '⊘ ', '→ '].map(text => fallbackMeasure(text, tvType.body, 'body')));
   expect(teamStatusWidth(two)).toBe(twoMarks + space[8] + Math.max(space[144], fallbackMeasure('1650 pts', tvType.body, 'body')));
+});
+
+// PLAT-034: use the full bottom-right footprint, even if the shell can choose another corner.
+function legalSplits(total: number, teams: number): number[][] {
+  if (teams === 1) return [[total]];
+  return Array.from({ length: total - teams + 1 }, (_, i) => i + 1)
+    .flatMap(first => legalSplits(total - first, teams - 1).map(rest => [first, ...rest]));
+}
+const splits = [[], ...[2, 3, 4].flatMap(teams =>
+  Array.from({ length: 9 - teams }, (_, i) => i + teams).flatMap(total => legalSplits(total, teams)))];
+for (const counts of splits) {
+  it(`PLAT-034 RZ-012 footer clears room code ${counts.join('-') || 'FFA'}`, () => {
+    const raw = rabakz.publicView(scenario('reveal-teams'));
+    for (const phase of ['question', 'reveal'] as const) for (const score of [0, 1500, 15000]) {
+      const view = { ...raw, phase, teamScores: counts.map(() => score), teamAwards: counts.map(() => 300), teamChanges: counts.map(() => 300),
+        players: raw.players.slice(0, counts.length ? counts.reduce((a, b) => a + b, 0) : 4).map((p, i) => {
+          const player = { ...p, score };
+          delete player.team;
+          return { ...player, ...(counts.length ? { team: counts.findIndex((_, id) => i < counts.slice(0, id + 1).reduce((a, b) => a + b, 0)) as TeamId } : {}) };
+        }) };
+      const model = screenModel(view);
+      if (!model) throw new Error('Missing model');
+      for (const width of [1920, 1280]) {
+        const scale = width / tv.width;
+        const panel = { x: (tv.width - tv.safeMargin - space[377] - space[89]) * scale,
+          y: (tv.height - tv.safeMargin - space[144]) * scale, width: (space[377] + space[89]) * scale, height: space[144] * scale };
+        const box = model.fit.boxes.awards;
+        // Free-for-all reserves the full strip; team rows may reflow beside the panel.
+        if (!counts.length) expect(box.x * scale + box.width * scale).toBeLessThan(panel.x);
+        for (const row of model.teamFooter.rows) {
+          const actual = { x: (box.x + row.x) * scale, y: (box.y + row.y) * scale,
+            width: row.width * scale, height: row.height * scale };
+          expect(actual.x < panel.x + panel.width && actual.x + actual.width > panel.x &&
+            actual.y < panel.y + panel.height && actual.y + actual.height > panel.y).toBe(false);
+          expect(row.x + row.width).toBeLessThanOrEqual(box.width);
+          expect(row.y + row.height).toBeLessThanOrEqual(box.height);
+        }
+        expect(model.fit.fits).toBe(true);
+      }
+    }
+  });
+}
+
+it('PLAT-034 reproduces the original 2-2-2-2 seat-8 intersection', () => {
+  const raw = rabakz.publicView(scenario('reveal-teams'));
+  const view = { ...raw, teamScores: [0, 0, 0, 0], teamAwards: [0, 0, 30, 0],
+    players: raw.players.map((p, i) => ({ ...p, team: i % 4 as TeamId })) };
+  const model = screenModel(view);
+  if (!model) throw new Error('Missing model');
+  const legacy = teamFooterFit(view, tv.width - 2 * tv.safeMargin, space[377]);
+  const row = legacy.rows.find(r => r.id === raw.players[7]?.id);
+  if (!row) throw new Error('Missing seat 8');
+  expect(model.fit.boxes.awards.y + row.y).toBe(847);
+  expect(model.fit.boxes.awards.y + row.y + row.height).toBe(902);
+  const panelTop = tv.height - tv.safeMargin - space[144];
+  expect(panelTop).toBe(881);
+  expect(row.x + row.width + tv.safeMargin).toBeGreaterThan(tv.width - tv.safeMargin - space[377] - space[89]);
+  expect(model.fit.boxes.awards.y + row.y + row.height).toBeGreaterThan(panelTop);
 });

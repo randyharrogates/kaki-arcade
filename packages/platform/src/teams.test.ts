@@ -86,3 +86,11 @@ it('PLAT-025 a 3-2-2-1 leave moves only one retained player', () => {
   expect(next.filter((p, i) => p.team !== remaining[i]?.team)).toHaveLength(1);
   expect([0,1,2,3].map(team => next.filter(p => p.team === team).length)).toEqual([2,2,2,1]);
 });
+
+it('PLAT-025 two-team games permit 3 v 1 and refuse a fifth cook', () => {
+  const rules = { maxTeams: 2 as const, maxTeamSize: 4 };
+  const four = splitTeams(players(4), 1, rules);
+  expect(switchTeam(four, 'p1', 1, rules).players.filter(p => p.team === 1)).toHaveLength(3);
+  const eight = splitTeams(players(8), 1, rules);
+  expect(switchTeam(eight, 'p1', 1, rules).reason).toBe('Teams hold up to 4.');
+});

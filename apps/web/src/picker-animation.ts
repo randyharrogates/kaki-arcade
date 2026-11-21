@@ -53,23 +53,11 @@ export function pickerAnimation(tile: HTMLElement, content: HTMLElement, readCli
 }
 
 /** Read all moving tiles as one batch before cancelling any animation or changing layout. */
-export function pickerRects(tiles: ReadonlyMap<string, HTMLElement>, scale = 1,
-  readStyle = (tile: HTMLElement) => getComputedStyle(tile)): Map<string, DOMRect> {
-  return new Map([...tiles].map(([id, tile]) => {
-    const owner = focusOwners.get(tile);
-    if (!owner || !['running', 'pending'].includes(owner.animation.playState)) return [id, tile.getBoundingClientRect()];
-    // The DOM may already have the next state's layout. The animated translation
-    // still belongs to the previous destination, not that newly laid-out cell.
-    const css = readStyle(tile);
-    const matrix = /^matrix\(([^)]+)\)/.exec(css.transform)?.[1]?.split(',').map(Number);
-    const left = owner.to.left + (matrix?.[4] ?? 0);
-    const top = owner.to.top + (matrix?.[5] ?? 0);
-    return [id, { left: left * scale, top: top * scale,
-      width: parseFloat(css.width) * scale, height: parseFloat(css.height) * scale } as DOMRect];
-  }));
+export function pickerRects(tiles: ReadonlyMap<string, HTMLElement>): Map<string, DOMRect> {
+  return new Map([...tiles].map(([id, tile]) => [id, tile.getBoundingClientRect()]));
 }
 
-const focusOwners = new WeakMap<HTMLElement, { animation: Animation; to: Box }>();
+const focusOwners = new WeakMap<HTMLElement, Animation>();
 
 /** CSS-pixel keyframes, anchored to the destination cell's top-left corner. */
 export function pickerFocusKeyframes(from: Box, to: Box): Keyframe[] | undefined {
@@ -88,9 +76,9 @@ export function pickerFocusAnimation(tile: HTMLElement, content: HTMLElement | n
   if (content) Object.assign(content.style, { position: 'absolute', left: '0', bottom: '0', top: 'auto',
     width: `${String(to.width)}px`, height: `${String(to.height)}px` });
   const animation = tile.animate(keyframes, options);
-  focusOwners.set(tile, { animation, to: { ...to } });
+  focusOwners.set(tile, animation);
   const clear = () => {
-    if (focusOwners.get(tile)?.animation === animation) {
+    if (focusOwners.get(tile) === animation) {
       focusOwners.delete(tile); content?.removeAttribute('style');
     }
   };

@@ -12,5 +12,5 @@ export function GameFinalHint({ theme = THEMES.console, keyboard }: { theme?: ty
     const animation = layer.current.animate(motion.keyframes, motion.options);
     return () => { animation.cancel(); };
   }, []);
-  return <div ref={layer} class="game-final-layer"><p class="game-final-hint" style={{ color: theme.background.secondary, fontSize: 'var(--ka-type-34)' }}>{keyboard ? 'Enter: Continue' : 'The leader chooses with their phone'}</p></div>;
+  return <div ref={layer} class="game-final-layer"><p class="game-final-hint" style={{ color: theme.background.secondary, fontSize: 'var(--ka-type-34)' }}>{keyboard ? 'Enter: Continue' : '○ Leader continues'}</p></div>;
 }

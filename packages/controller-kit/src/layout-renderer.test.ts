@@ -365,11 +365,11 @@ it('PP-020 D-175 private notes stay at 13 while Points fits at 89', () => {
   expect(hooks.updates.at(-1)).toBe(true);
 });
 
-it('PP-005 copies the full shell felt box and retains its opaque paint during layout crossfade', () => {
+it('PP-005 confines the shell felt to the engine box and retains its opaque paint during layout crossfade', () => {
   const surface = new PrivateNode(), root = new PrivateNode(), shell = new PrivateNode(), parent = new PrivateNode();
-  const rect = { left:0,top:0,width:844,height:390 };
+  const rect = { left:0,top:0,width:667,height:375 };
   shell.getBoundingClientRect = () => rect;
-  root.getBoundingClientRect = () => ({ ...rect,top:55,height:322 });
+  root.getBoundingClientRect = () => ({ ...rect,top:50,height:304 });
   Object.assign(root,{ closest:() => shell,parentElement:parent });
   root.querySelector = () => surface;
   const old = new PrivateNode();
@@ -387,7 +387,7 @@ it('PP-005 copies the full shell felt box and retains its opaque paint during la
   engine({ revision:1,controls:[] });
   const ref = hooks.refs[0]; if (!ref) throw Error('Missing root'); ref.current = root;
   const dispose = hooks.effects[4]?.(); hooks.effects[5]?.();
-  expect(surface.style).toMatchObject({ ...paint,backgroundSize:'844px 390px',left:'0px',top:'-55px',width:'844px',height:'390px' });
+  expect(surface.style).toMatchObject({ ...paint,backgroundSize:'667px 375px',backgroundPosition:'calc(0px + 0px) calc(0px + -50px)',left:'0px',top:'0px',width:'667px',height:'304px' });
   engine({ revision:2,controls:[{ kind:'text',id:'watch',text:'Watch the TV' }] });
   hooks.effects[5]?.();
   expect(surface.animations).toHaveLength(1);

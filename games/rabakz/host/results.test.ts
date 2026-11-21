@@ -6,7 +6,7 @@ import { TeamChip, teamIdentity } from './TeamChip';
 import { SCREEN } from './view-model';
 import { SCENARIOS, scenario } from './scenarios';
 import { scoreboardModel } from './standings';
-import { ResultsFrame, PlayerRow, rowPosition, RESULTS_HEIGHT, RESULTS_HEADER_HEIGHT, RESULTS_HEADER_GAP, TITLE_DESCENDER_RATIO } from './Results';
+import { ResultsFrame, PlayerRow, rowPosition, RESULTS_HEIGHT, RESULTS_HINT_HEIGHT, RESULTS_HEADER_HEIGHT, RESULTS_HEADER_GAP, TITLE_DESCENDER_RATIO } from './Results';
 import { FINAL_HINT_BAND, COLOUR_TOKENS, duration, STAGGER_MS, easing, PHI, space, tvType, lineHeight, enter, pulse } from '@kaki/ui';
 
 
@@ -214,7 +214,7 @@ it('RZ-032 round 17 header gap clears measured title descenders at every target 
       if (view.phase === 'over') expect(Number.parseFloat(body.top ?? '0') * scale).toBeGreaterThanOrEqual((SCREEN.safe + tvType.title * lineHeight.display + space[13]) * scale);
       else {
         const teamHeight = state === 'scoreboard-teams' ? tvType.title * lineHeight.body + space[5] : 0;
-        expect(Number.parseFloat(body.height ?? '0')).toBeCloseTo(RESULTS_HEIGHT - teamHeight - tvType.body * lineHeight.body - space[5]);
+        expect(Number.parseFloat(body.height ?? '0')).toBeCloseTo(RESULTS_HEIGHT - RESULTS_HINT_HEIGHT - teamHeight - tvType.body * lineHeight.body - space[5]);
       }
     }
   }

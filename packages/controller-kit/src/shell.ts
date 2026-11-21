@@ -9,6 +9,7 @@ import { headerModel, indicators } from './model';
 import type { LinkState } from './model';
 import { installPageLock } from './lock';
 import { keepScreenAwake } from './wake';
+import { remoteFrameStyle } from './remote-geometry';
 import type { WakeState } from './wake';
 export interface ControllerShellProps {
   seat: SeatNumber;
@@ -29,7 +30,7 @@ export function ControllerShell(props: ControllerShellProps) {
     return () => { unlock(); stopWake(); };
   }, []);
   const model = headerModel(props.seat, props.name, props.link);
-  return h('main', { class: 'ka-controller-shell', 'data-theme': props.theme ?? 'console', 'data-selection-remote': props.selectionRemote === true ? 'true' : undefined, 'aria-label': 'Controller' },
+  return h('main', { class: 'ka-controller-shell', style: remoteFrameStyle(), 'data-theme': props.theme ?? 'console', 'data-selection-remote': props.selectionRemote === true ? 'true' : undefined, 'aria-label': 'Controller' },
     h('header', { class: 'ka-controller-header' },
       h('div', { class: 'ka-controller-player' },
         h('span', { class: 'ka-controller-seat', style: { backgroundColor: model.colour } }, model.seat),

@@ -45,7 +45,7 @@ export function screenScale(width: number, height: number): number {
 /** RZ-007: header detail shares the fit model on the fixed TV artboard. */
 export function headerFit(heading: string, category: string, double: boolean, best: number | undefined, measure: MeasureText = fallbackMeasure) {
   const size = tvType.body;
-  const available = SCREEN.innerWidth - measure(heading, tvType.body, 'display') - space[21];
+  const available = SCREEN.innerWidth - (space[377] + space[89] + space[21]) - measure(heading, tvType.body, 'display') - space[21];
   const widthAt = (label: string) => ['Worth 100', ...(double ? ['Double points'] : []), ...(label ? [label] : []), ...(best === undefined ? [] : [` · Best ${String(best)}`])].reduce((sum, text) => sum + measure(text, size, 'body') + space[8], space[8] + (double ? 2 * space[13] : 0));
   let label = category;
   while (label && widthAt(label) > available) {
@@ -121,9 +121,9 @@ const teamOutcomeFits = (text: string, width: number, measure: MeasureText) =>
   tvType.body * TEAM_OUTCOME.lineHeight <= TEAM_OUTCOME.height;
 
 /** Reserve the maximum question award before reveal; both halves share this width. */
-export function teamStatusWidth(view: RabakzPublicView, measure: MeasureText = fallbackMeasure) {
-  const multi = view.teamScores.length > 2;
-  const mark = Math.max(...(multi ? ['✓', '•••', '⊘', '→'] : ['✓ +300', '••• ', '⊘ ', '→ '])
+export function teamStatusWidth(view: RabakzPublicView, measure: MeasureText = fallbackMeasure, compact = false) {
+  const multi = compact || view.teamScores.length > 2;
+  const mark = Math.max(...(multi ? ['✓', compact ? '…' : '•••', '⊘', '→'] : ['✓ +300', '••• ', '⊘ ', '→ '])
     .map(text => measure(text, tvType.body, 'body')));
   const score = Math.max(multi ? 0 : space[144], ...view.players.map(p =>
     measure(`${String(p.score - (view.phase === 'reveal' ? p.gained : 0) + 300)}${multi ? '' : ' pts'}`, tvType.body, 'body')));
@@ -166,29 +166,45 @@ export function teamFooterWidths(counts: readonly number[], width: number) {
 }
 
 /** RZ-012: mirror the footer's fixed rows and measured inline budgets. */
-export function teamFooterFit(view: RabakzPublicView, width: number, height: number, measure: MeasureText = fallbackMeasure, statusWidth = teamStatusWidth(view, measure)) {
+export function teamFooterFit(view: RabakzPublicView, width: number, height: number, measure: MeasureText = fallbackMeasure, statusWidth = teamStatusWidth(view, measure), compact = false, narrowTeams: readonly number[] = []) {
   const reveal = view.phase === 'reveal';
   const ids = view.teamScores.map((_, id) => id);
   const multi = ids.length > 2;
-  const widths = multi ? ids.map(() => (width - space[21]) / 2) : teamFooterWidths(ids.map(id => view.players.filter(p => p.team === id).length), width);
+  const counts = ids.map(id => view.players.filter(p => p.team === id).length);
+  const columnWidths = multi ? [(width - space[21]) / 2, (width - space[21]) / 2] : teamFooterWidths(counts, width);
+  const widths = ids.map(id => (columnWidths[id % 2] ?? 0) - (narrowTeams.includes(id) ? space[377] + space[89] + space[21] : 0));
   const halves = ids.map(id => {
     const members = view.players.filter(p => p.team === id);
-    const columns = multi || members.length > 4 ? 2 : 1;
+    const columns = narrowTeams.includes(id) ? 1 : multi || members.length > 4 ? 2 : 1;
     const memberStatusWidth = statusWidth;
     const columnWidth = ((widths[id] ?? 0) - (columns - 1) * space[13]) / columns;
-    // Keep six average Latin characters plus an ellipsis; never accept only “…”.
-    const minimumNameWidth = measure('abcdefghijklmnopqrstuvwxyz', tvType.body, 'body') / 26 * 6 + measure('…', tvType.body, 'body');
+    // Preserve a readable name prefix at the unchanged TV type size.
+    // The room-code reserve uses three characters; the unconstrained footer uses six.
+    const minimumNameWidth = measure('abcdefghijklmnopqrstuvwxyz', tvType.body, 'body') / 26 * (compact ? 3 : 6) + measure('…', tvType.body, 'body');
     const nameWidth = columnWidth - space[55] - space[5] - memberStatusWidth - 3 * space[8];
+    const headerWidth = measure(teamIdentity(id).name, tvType.body, 'body') + 2 * space[13]
+      + space[13] + measure(String(view.teamScores[id] ?? 0), tvType.body, 'body')
+      + (reveal && (view.teamChanges[id] ?? 0) !== 0 ? space[13] + measure(signedPoints(view.teamChanges[id] ?? 0), tvType.body, 'body') : 0);
     const rows = multi ? Math.ceil(members.length / columns) : 4;
     const rowHeight = space[55];
     const needed = (multi ? space[34] : space[55] + space[5]) + rows * rowHeight + Math.max(0, rows - 1) * space[5];
     return { id, width: widths[id], columns, rows, rowHeight, statusWidth: memberStatusWidth, nameWidth, minimumNameWidth, needed,
       names: members.map(p => ({ id: p.id, fontSize: cssLength(tvType.body) })),
-      fits: members.length <= (multi ? 8 : 4 * columns) && nameWidth >= minimumNameWidth && needed <= height - (reveal ? TEAM_OUTCOME.height + space[8] : 0) };
+      fits: members.length <= (multi ? 8 : 4 * columns) && nameWidth >= minimumNameWidth && (!narrowTeams.includes(id) || headerWidth <= (widths[id] ?? 0)) && needed <= height - (reveal ? TEAM_OUTCOME.height + space[8] : 0) };
   });
   const rowHeights = multi ? [0, 2].map(start => Math.max(0, ...halves.slice(start, start + 2).map(h => h.needed))) : [];
   const needed = (reveal ? TEAM_OUTCOME.height + space[8] : 0) + (multi ? rowHeights.reduce((sum, row) => sum + row, space[13]) : Math.max(0, ...halves.map(h => h.needed)));
-  return { halves, rowHeights, needed, fits: needed <= height && halves.every(h => h.fits) && (!reveal || view.teamAwards !== undefined) };
+  const rows = halves.flatMap(half => view.players.filter(p => p.team === half.id).map((player, index) => {
+    const column = multi ? index % half.columns : Math.floor(index / half.rows);
+    const row = multi ? Math.floor(index / half.columns) : index % half.rows;
+    const columnWidth = ((half.width ?? 0) - (half.columns - 1) * space[13]) / half.columns;
+    return { id: player.id,
+      x: (half.id % 2 ? columnWidths[0] + space[21] : 0) + column * (columnWidth + space[13]),
+      y: (reveal ? TEAM_OUTCOME.height + space[8] : 0) + (multi && half.id >= 2 ? (rowHeights[0] ?? 0) + space[13] : 0)
+        + (multi ? space[34] : space[55] + space[5]) + row * (space[55] + space[5]),
+      width: columnWidth, height: space[55] };
+  }));
+  return { halves, columnWidths, rows, rowHeights, needed, fits: needed <= height && halves.every(h => h.fits) && (!reveal || view.teamAwards !== undefined) };
 }
 
 export function screenModel(view: RabakzPublicView, measure: MeasureText = fallbackMeasure, cachedFit?: ReturnType<typeof questionFit>, statusWidth?: number) {
@@ -199,8 +215,24 @@ export function screenModel(view: RabakzPublicView, measure: MeasureText = fallb
   // Persistent option indices and player IDs are the render keys in both phases.
   const picture = q.type === 'picture';
   const hasTeams = view.players.some(p => p.team !== undefined);
-  const question = cachedFit ?? questionFit(q.prompt, q.options, picture, false, measure, hasTeams);
-  const teamFooter = teamFooterFit(view, question.boxes.awards.width, question.boxes.awards.height, measure, statusWidth);
+  const base = cachedFit ?? questionFit(q.prompt, q.options, picture, false, measure, hasTeams);
+  // Prefer reflowing only the right-hand teams whose reveal rows touch the panel.
+  // Reserve reveal geometry during the question too, so answered state changes do not reflow.
+  const panelTop = SCREEN.height - SCREEN.safe - space[144];
+  const full = teamFooterFit({ ...view, phase: 'reveal' }, base.boxes.awards.width, base.boxes.awards.height, measure, statusWidth);
+  const narrowTeams = full.rows.filter(row => row.x + row.width > SCREEN.innerWidth - space[377] - space[89] &&
+    base.boxes.awards.y + row.y + row.height > panelTop)
+    .flatMap(row => view.players.find(p => p.id === row.id)?.team ?? []).filter((id, index, ids) => ids.indexOf(id) === index);
+  const localReveal = teamFooterFit({ ...view, phase: 'reveal', teamAwards: view.teamAwards ?? view.teamScores.map(() => 0) },
+    base.boxes.awards.width, base.boxes.awards.height, measure, statusWidth, false, narrowTeams);
+  // Dense splits that cannot reflow vertically use a stable full-height reserve.
+  const compactFooter = !hasTeams || !localReveal.fits;
+  const question = compactFooter ? { ...base, boxes: { ...base.boxes, awards: { ...base.boxes.awards,
+    width: Math.min(base.boxes.awards.width, SCREEN.innerWidth - space[377] - space[89] - space[21]) } } } : base;
+  const compactStatusWidth = teamStatusWidth(view, measure, true);
+  const teamFooter = teamFooterFit(view, question.boxes.awards.width, question.boxes.awards.height, measure,
+    compactFooter ? Math.min(statusWidth ?? compactStatusWidth, compactStatusWidth) : statusWidth,
+    compactFooter, compactFooter ? [] : narrowTeams);
   const hintClear = !reveal || question.boxes.awards.y + teamFooter.needed - (view.teamScores.length > 2 ? space[34] : space[55] + space[5]) <= SCREEN.height - FINAL_HINT_BAND;
   const header = headerFit(`Question ${String(view.round)} of ${String(view.length)}`, categoryTitle(q.category), view.finalRound, view.soloBest, measure);
   const fit = { ...question, fits: header.fits && question.fits && (!hasTeams || teamFooter.fits && hintClear) };
@@ -218,6 +250,7 @@ export function screenModel(view: RabakzPublicView, measure: MeasureText = fallb
   return {
     header,
     teamFooter,
+    compactFooter,
     teams: hasTeams ? view.teamScores.map((_, id) => ({ id, total: view.teamScores[id], gained: reveal ? (view.teamChanges[id] ?? 0) : 0 })) : [],
     outcomeTeams: reveal ? outcomeTeams(view) : [],
     timerOffsetSteps: view.timerOffsetSteps, timerPaused: view.timerPaused, totalSteps: view.totalSteps, worth: view.worth, doublePoints: view.finalRound, soloBest: view.soloBest, questionId: q.id, identity: `${q.id}:${view.phase}:${view.wrong.join(',')}`, reveal, category: header.category, heading: `Question ${String(view.round)} of ${String(view.length)}`,
