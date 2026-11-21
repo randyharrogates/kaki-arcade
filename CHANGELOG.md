@@ -2,6 +2,12 @@
 
 Newest first. One entry per closed slice, naming the requirement IDs.
 
+## 2026-11-21 — C-02 relay merged (D-119, D-121, D-250, D-267, D-372)
+
+- **Relay (NET-003, NET-004):** the pairing server mints short-lived Cloudflare TURN credentials, meters monthly relay use and stops issuing them at the limit.
+  - A phone that cannot connect shows the same-Wi-Fi advice with Try again; a seated phone keeps Host disconnected.
+  - Real Cloudflare checks wait for Randy's account.
+
 ## 2026-11-21 — R-23 Rabakz teams up to four
 
 - **Rabakz plays with two to four teams** (RZ-012, RZ-016, PLAT-025; D-349, D-371, D-373).
