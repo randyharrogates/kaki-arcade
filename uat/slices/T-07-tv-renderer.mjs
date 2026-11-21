@@ -44,6 +44,10 @@ export default async function tabaoScreen(h){
     await h.shot('rack-column',h.host,{x:0,y:200,width:233,height:650});
   });
   await h.step('Burning station label' ,async()=>{await fixture(h.host,'burning');await h.shot('burning-label');});
+  await h.step('Reduced-motion burning smoke',async()=>{
+    await h.host.emulateMedia({reducedMotion:'reduce'});await fixture(h.host,'burning');await h.shot('reduced-burning-smoke');
+    await h.host.emulateMedia({reducedMotion:'no-preference'});
+  });
   await h.step('Mid-clip actions at their stations',async()=>{
     await h.host.setViewportSize({width:1920,height:1080});
     for(const name of ['idle','walk','carry-walk','chop','stir','wash','serve','throw','extinguish','rejection']){
@@ -138,6 +142,14 @@ export default async function tabaoScreen(h){
     assert.equal(await h.host.locator('canvas').count(),1);
     assert.equal(await h.host.locator('[data-tr-cards]').getAttribute('data-tr-cards'),'6');
     assert.equal(await h.host.locator('[data-tr-pool-overflow]').getAttribute('data-tr-pool-overflow'),'0');
+  });
+  await h.step('Versus card titles and step glyphs at both TV sizes',async()=>{
+    await h.host.goto(`${h.origin}${demo}?players=8&versus=1`);
+    await h.host.waitForFunction(()=>document.documentElement.dataset.trReady==='1');
+    for(const [width,height] of /** @type {const} */ ([[1920,1080],[1280,720]])){
+      await h.host.setViewportSize({width,height});await fixture(h.host,'showcase');await h.shot(`versus-cards-${String(width)}`);
+    }
+    await h.host.setViewportSize({width:1920,height:1080});await fixture(h.host,'right-cue');await h.shot('right-column-cue');
   });
   await h.step('Letterbox portrait window',async()=>{
     await h.host.setViewportSize({width:1080,height:1080});
