@@ -8,7 +8,7 @@ import { controllerImages } from '../controller-images';
 import { meta } from './meta';
 import { ageOrders, arriveOrders, ensureOrders, resizeOrders, stars } from './orders';
 import { createRng } from '@kaki/sim-core';
-import { secondsToSteps } from '@kaki/platform';
+import { secondsToSteps, teamsInUse } from '@kaki/platform';
 import type { ControllerLayout, GameModule, PlayerInfo, SetupContext } from '@kaki/platform';
 import { prepareStations, advanceStations, stationViews } from './stations';
 import { roundLevel } from '../levels/round';
@@ -202,6 +202,11 @@ export const tabaoRush: GameModule<TabaoState> = {
     const score = kitchens.reduce((sum, k) => sum + k.score, 0);
     return {
       mode: 'coop', score,
+      // A shared kitchen can retain team assignments through setup/round fixtures.
+      // Both sides share the co-op score rather than competing for kitchen points.
+      ...(teamsInUse(state.players) ? {
+        teams: ([0, 1] as const).map(team => ({ team, place: 1, score })),
+      } : {}),
       ...(state.phase !== 'tutorial' && state.players.length ? { extras: { stars: kitchens[0] ? stars(kitchens[0]) : 0 } } : {}),
       players: state.players.filter(p => !p.bot).map((player) => ({
         id: player.id, place: 1, score, joinedMidGame: player.joinedMidGame,

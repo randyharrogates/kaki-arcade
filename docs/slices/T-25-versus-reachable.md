@@ -34,3 +34,15 @@ Implementation and permitted checks complete; ready for Claude review and batch 
 ## Requests
 
 Integrator: review the existing completed-versus/firstInRoom policy above and decide whether a separate follow-up should preserve the tutorial for the first co-op round. Run batch UAT/performance and record shared trackers after review. No missing arena art to request.
+
+## Round 2 — team-results conformance (TR-052, PLAT-025)
+
+The narrowed orders conformance test at seed 73 reproduced the failure. Its report identifies `init with 2 players in teams`: “the match is played in teams, so results.teams must list team 0 and team 1, once each” (seven failures across team initialisations). These suites initialise a shared co-op kitchen while retaining the kit's player team assignments. The co-op result branch omitted team rows; the failure was not versus normalisation or player ordering.
+
+The co-op result branch now uses the platform's teamsInUse predicate and includes both teams, tied at place 1 with the shared co-op score, whenever the roster is fully assigned to teams. Player scores and mode remain co-op. Ordinary unassigned co-op and empty rosters omit team rows. Versus results, optional-team metadata, arena selection and round-1 behaviour are unchanged. A focused non-DOM regression covers two/eight assigned players, non-zero shared scores, picker results, an empty end roster and unassigned tutorial results. The conformance kit and thresholds are unchanged; no debug instrumentation was retained.
+
+### Round-2 verification and close-out
+
+Passed sequentially: full orders (38), recipes (29), stations (22), new results (3), and all four round-1 test files (43): 135 tests across eight files. Both TypeScript configurations, ESLint on round-1 files plus game/results, and design lint (742 files) pass. The build type-check initially caught an optional kitchens property in the new test fixture; corrected it, then reran the new tests and both type-checks successfully. Evidence is appended to `uat/evidence/T-25-versus-reachable/checks.txt`.
+
+Round-2 implementation and permitted checks are complete; ready for Claude review. No git commands or commit, DOM/browser tests, UAT/perf, network, installs or full verify were run. Requests remain the integrator review and batch visual/performance checks already recorded above; no new product-policy decision is needed for this fix.
