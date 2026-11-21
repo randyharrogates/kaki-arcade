@@ -1788,3 +1788,68 @@ screenshot names remain unchanged; added cursor acknowledgement has a
 five-second bound and panel checks add no deliberate delay. Runtime and
 visual acceptance remain pending. Report any selected-margin/floor failure,
 refused-pick ownership change or tutorial progression fault as an app fault.
+
+
+## Round 36 — T-17-one-level walking (2026-11-22)
+
+TR-001, TR-051: inspected rerun5 log at
+`/tmp/claude-502-rerun5-logs/T-17-one-level.log` and both supplied
+`../X-14/uat/evidence/T-17-one-level/rerun5-1122/03-host-failure.png`
+and `04-phone1-failure.png`. The reported position is
+(6.810770392143863, 4.4715866040765615), about **0.690 tile** from
+(7.5, 4.5), rather than 0.2 tile from that centre.
+
+Collision finding: (a) is ruled out by the shipped code and data. Runtime
+`rules/movement.ts` calls `clearOfWalls` in `rules/level.ts` with the
+compiled level (and trolley overlay, absent in this first kitchen).
+`COOK_RADIUS = 0.2`, in tile units; each tile spans one unit. At the goal
+the footprint is x=7.3–7.7, y=4.3–4.7, wholly inside floor tile 51
+(column 7, row 4). At the failure position the footprint also stays within
+floor row 4. The nearest bottom body is `dish-rack-15` at tile 62
+(column 7, row 5); its blocking tile starts at y=5, allowing cook centres
+up to y=4.8. It cannot block eastward travel here. There is no blocking
+body on tile 51.
+
+T-20 (D-323) baked-body metadata is presentation data, not an additional
+runtime polygon collider: manifest levelBackgrounds.kopitiam-first-shift
+lists the Rack bodies and points to `data-15b1d487f1d1551f.json` as its
+collisionMap. That map likewise marks tile 51 and all of row 4 as floor;
+its counter row is row 5. No interaction-reach exception or alternate
+waypoint is needed. A new tools/uat unit test checks the manifest-linked
+map and compiled goal, then drives the actual moveCooks implementation
+from the exact failure coordinates using the driver deflection, real
+stick model and quantised wire axes: it reaches the unchanged tolerance.
+
+Driver finding/fix (b): walkPoints issued a direction for 68 ms and then
+sent neutral *before* reading each host snapshot. The input sender
+(`packages/netcode/src/input-sender.ts`) carries latest analogue values;
+it does not queue an analogue movement duration. Neutral can therefore
+replace the direction before delayed host consumption. Keep the real
+pointer direction held through snapshot reads and adjust it from the
+next observed cook position, releasing in finally. A browser-free fake
+Page regression models host consumption during the snapshot round trip;
+it converges with held input and still throws/releases when blocked.
+The regression exposes a cancellation window; the rerun log does not
+record wire timing, so its exact scheduling cannot be proven offline.
+No dead-zone change: requested magnitude at this position is 1, far above
+the game's 0.12 threshold. T-17 runs on real time here and never pauses
+the clock. Keep all route points, intermediate/final arrival tolerances,
+160-attempt bounds, station facing and cooking assertions unchanged.
+No teleportation, state writes, app edits or app-fault workaround.
+
+### Validation
+
+Checks ran sequentially with VITEST_MAX_WORKERS=2 and
+PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false. tools/uat/walk.test.ts passed
+(7 tests); pnpm exec tsc -b passed; ESLint on both changed helper files
+passed; design lint passed (738 files). No DOM/browser tests, pnpm uat,
+full verify or git commands ran.
+
+### Close-out and Requests
+
+Integrator: rerun T-17 with eight phones and inspect the existing captures.
+The script step order, screenshot names, cooking/serving requirements and
+round waits are unchanged. Runtime acceptance remains pending. If held
+input still stalls on open floor, capture host input axes and cook state
+before changing the route or tolerance; report an app input/movement fault
+if valid sustained axes fail to move the solo cook there.
