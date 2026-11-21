@@ -11,11 +11,19 @@ export const menuLayout: Layout = { revision: 0, controls: [
 export function menuScreen(view: PhoneView): boolean {
   if (!view.connected || view.seat === null) return false;
   if (view.phase === 'paused' || view.phase === 'results') return true;
-  if (view.renaming) return false;
+  if (view.renaming || view.teamSetup?.screen === 'teams') return false;
   if (view.settings) return !view.leader;
-  return !view.leader && view.phase === 'lobby' && (view.picker?.screen === 'picker' || view.picker?.screen === 'start') && view.teamSetup?.screen !== 'teams';
+  return !view.leader && view.phase === 'lobby' && (view.picker?.screen === 'picker' || view.picker?.screen === 'start');
+}
+export function menuLayoutFor(layout: Layout | null | undefined): Layout {
+  return layout?.controls.some(c => c.kind === 'stick') ? { ...menuLayout, controls: [{ kind: 'stick', id: 'console-menu-stick' }, ...menuLayout.controls] } : menuLayout;
 }
 export function menuKey(output: LayoutOutput): string | null {
+  if (output.control === 'console-menu-stick' && output.phase === 'change' && typeof output.value === 'object') {
+    const { x, y } = output.value;
+    if (Math.max(Math.abs(x), Math.abs(y)) < 0.5) return null;
+    return Math.abs(x) > Math.abs(y) ? x > 0 ? 'ArrowRight' : 'ArrowLeft' : y > 0 ? 'ArrowDown' : 'ArrowUp';
+  }
   if (output.phase !== 'press') return null;
   if (output.control === 'console-menu-choose') return 'Enter';
   if (output.control === 'console-menu-back') return 'Escape';
@@ -26,4 +34,17 @@ export function menuKey(output: LayoutOutput): string | null {
 /** PLAT-023 / PLAT-035: identity stays attached through DOM activation. */
 export function menuAllowed(key: string, leader: boolean, waiting: boolean, leaderOnly: boolean, resume: boolean): boolean {
   return leader || !(key === 'Enter' && leaderOnly || waiting && (key === 'Escape' || key === 'Enter' && resume));
+}
+
+/** The route's real dispatch seam: authorise before any focused handler sees a key. */
+export function dispatchMenuKey(key: string, leader: boolean, paused: boolean, waiting: boolean,
+  active: { getAttribute(name: string): string | null } | null, dispatch: () => void): boolean {
+  if (!paused && !leader || !menuAllowed(key, leader, waiting, active?.getAttribute('data-leader-only') === 'true', active?.getAttribute('data-resume') === 'true')) return false;
+  dispatch();
+  return true;
+}
+
+/** Shared by the route and non-DOM gameplay-layout checks. */
+export function controllerLayout(view: PhoneView): Layout | null | undefined {
+  return menuScreen(view) ? menuLayoutFor(view.gameLayout) : view.gameLayout;
 }

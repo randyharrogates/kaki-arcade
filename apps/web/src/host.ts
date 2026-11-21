@@ -216,7 +216,8 @@ export function createHost(deps: HostDependencies, changed: (input: Omit<LobbyIn
     if (!actor) return;
     if (data.control === 'console-menu') {
       const phase = roomAdapter.room.phase;
-      if ((phase === 'paused' || phase === 'results' || phase === 'lobby' && teamSetup?.screen !== 'teams' && (picker.screen === 'picker' || picker.screen === 'start') || phase === 'lobby' && settingsOpen) && typeof data.key === 'string' && ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Enter', 'Escape'].includes(data.key)) deps.menuInput?.(data.key, actor.seat === roomAdapter.room.leader);
+      if (phase !== 'paused' && actor.seat !== roomAdapter.room.leader) return;
+      if ((phase === 'paused' || phase === 'results' || phase === 'lobby' && teamSetup?.screen !== 'teams' && (picker.screen === 'picker' || picker.screen === 'start') || phase === 'lobby' && teamSetup?.screen !== 'teams' && settingsOpen) && typeof data.key === 'string' && ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Enter', 'Escape'].includes(data.key)) deps.menuInput?.(data.key, actor.seat === roomAdapter.room.leader);
       return;
     }
     if (typeof data.control === 'string' && data.control.startsWith('console-settings-')) {
@@ -489,6 +490,8 @@ export function createHost(deps: HostDependencies, changed: (input: Omit<LobbyIn
   return {
     start, playAgain, continueResults,
     settingsView(value: PhoneSettings): void {
+      settingsOpen = false;
+      latestSettings = undefined;
       if (roomAdapter?.room.phase !== 'lobby' || picker.screen !== 'lobby') return;
       settingsOpen = value.screen === 'settings';
       latestSettings = value;

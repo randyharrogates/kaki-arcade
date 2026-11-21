@@ -1,5 +1,5 @@
 import { MenuFocus } from './menu-focus';
-import { menuAllowed } from './menu-controller';
+import { dispatchMenuKey } from './menu-controller';
 import type { PhoneSettings } from './phone-settings';
 import { settingsRemote } from './host-settings';
 import { SettingsScreen } from './settings-screen';
@@ -144,8 +144,9 @@ export function HostLobby() {
       const dependencies = browserDependencies(String(import.meta.env.KAKI_SIGNAL_URL), undefined, undefined, value => { if (alive) displays.publish(value); }, event => { host.current?.sessionEvent(event); });
       dependencies.menuInput = (key, leader) => {
         const active = document.activeElement;
-        if (!menuAllowed(key, leader, Boolean(displays.get()?.waiting?.message), active?.getAttribute('data-leader-only') === 'true', active?.getAttribute('data-resume') === 'true')) return;
-        (active ?? window).dispatchEvent(new KeyboardEvent('keydown', { key, code: key, bubbles: true, cancelable: true }));
+        dispatchMenuKey(key, leader, host.current?.room.phase === 'paused', Boolean(displays.get()?.waiting?.message), active, () => {
+          (active ?? window).dispatchEvent(new KeyboardEvent('keydown', { key, code: key, bubbles: true, cancelable: true }));
+        });
       };
       dependencies.consoleSettings = action => { remote.command(action); };
       const controller = createHost(dependencies, input => { present({ ...input, origin: location.origin }); });

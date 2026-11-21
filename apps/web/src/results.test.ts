@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import type { VNode } from 'preact';
 import { afterEach, expect, it, vi } from 'vitest';
 import { applyPhoneEvent, createRoom } from '@kaki/platform';
+import { ChoiceShape } from './choice-shape';
 import { Results, headlineInkFits } from './results';
 const effects = vi.hoisted(() => [] as (() => void)[]);
 const dependencies = vi.hoisted(() => [] as unknown[][]);
@@ -21,6 +22,10 @@ it('PLAT-022/024 console results contain rankings and phone hints, with keyboard
   const props = { room, back, again, session: { gameId: 'test', view: null, results: { mode: 'players' as const, players: [{ id: 'seat-1', score: 10, place: 1, joinedMidGame: false }] } } };
   const tree = Results({ ...props, keyboard: false });
   expect(nodes(tree).some(node => node.type === 'button')).toBe(false);
+  // The actual TV hints use the same Circle/Enter and Cross/Escape mapping as phones.
+  const glyphs = nodes(tree).filter(node => node.type === ChoiceShape);
+  expect(glyphs.map(node => (node.props as { circle?: boolean }).circle ?? false)).toEqual([true, false]);
+  expect(nodes(tree).filter(node => node.type === 'p').map(node => node.props.children)).toContain('The leader chooses with their phone');
   expect(nodes(tree).find(node => node.type === 'h1')?.props.children).toBe('Fern wins!');
   expect(nodes(tree).filter(node => node.type === 'li')).toHaveLength(1);
   expect(nodes(tree).filter(node => node.type === 'p').map(node => node.props.children)).not.toContain('Enter: play again · Esc: game picker');

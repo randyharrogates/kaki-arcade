@@ -114,6 +114,7 @@ export function createPhone(deps: PhoneDependencies, codeQuery: string | null, c
   let tilt: { x:number; y:number } | null = null;
   let heldButtons = 0;
   let stick = { x: 0, y: 0 };
+  let menuStickKey: string | null = null;
   const analog: { stickX:number; stickY:number; tilt: { x:number; y:number } | null } = { stickX:0, stickY:0, tilt:null };
   const addHeldBit = (bit:number) => { heldButtons |= bit; };
   function sendHeld(): void {
@@ -123,6 +124,7 @@ export function createPhone(deps: PhoneDependencies, codeQuery: string | null, c
     peer?.inputSender?.change(heldButtons, analog);
   }
   function neutral(): void {
+    menuStickKey = null;
     heldControls.clear(); heldTilt = undefined; tilt = null; heldStick = undefined; stick = { x: 0, y: 0 };
     sendHeld();
   }
@@ -243,6 +245,10 @@ export function createPhone(deps: PhoneDependencies, codeQuery: string | null, c
     controllerInput(output: LayoutOutput): void {
       if (menuScreen(view)) {
         const key = menuKey(output);
+        if (output.control === 'console-menu-stick') {
+          if (key === menuStickKey) return;
+          menuStickKey = key;
+        } else menuStickKey = null;
         if (key) peer?.sendPhone({ v: 1, t: 'action', rev: 0, viewRev: null, data: { control: 'console-menu', key } });
         return;
       }

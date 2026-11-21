@@ -206,7 +206,7 @@ it('PLAT-006 gives the lobby leader an invitation and watchers waiting copy', ()
   expect(phoneView('lobby', { leader: false }).detail).toBe('Waiting for the leader to pick a game.');
 });
 
-it('C-16 layout mounts the controller decision and session end restores picker (PLAT-031)', () => {
+it.each([true, false])('PLAT-031 / D-210 results retain own Place and Score beside the menu (leader=%s)', leader => {
   const f = fixture(); f.phone.join(CODE, 'Fern'); f.dial.onState('control-open'); f.seat();
   expect(phoneController(f.view)).toBeNull();
   f.dial.onControl({ v: 1, t: 'layout', rev: 0, layout: { revision: 0, controls: [] } });
@@ -215,8 +215,12 @@ it('C-16 layout mounts the controller decision and session end restores picker (
   expect(phoneController(f.view)).toEqual({ seat: 3, name: 'Fern', theme: 'console', link: 'connected' });
   f.dial.onState('closed'); expect(phoneController(f.view)?.link).toBe('reconnecting');
   f.clock.advance(1000); f.dial.onState('control-open'); f.seat();
-  f.dial.onControl({ v: 1, t: 'room', phase: 'results', players: 1, leader: true, team: null });
-  expect(phoneController(f.view)).not.toBeNull(); f.phone.stop();
+  f.dial.onControl({ v: 1, t: 'view', rev: 1, view: { revision: 1, blocks: [{ kind: 'stat', label: 'Place', value: '=2' }, { kind: 'stat', label: 'Score', value: 42 }] } });
+  f.dial.onControl({ v: 1, t: 'room', phase: 'results', players: 1, leader, team: null });
+  // Results use a menu controller, but retain this phone's private result summary.
+  expect(phoneController(f.view)).not.toBeNull();
+  expect(f.view.resultStats).toEqual([{ label: 'Place', value: '=2' }, { label: 'Score', value: 42 }]);
+  expect(f.view.gamePrivateView).toBeNull(); f.phone.stop();
 });
 
 it('C-16 a late start failure clears a previously delivered controller layout', () => {
@@ -487,4 +491,15 @@ it('PLAT-023 / CTRL-001 sends menu presses from any paused phone without sending
   f.phone.controllerInput({ control: 'console-menu-choose', revision: 0, phase: 'release', value: false });
   expect(f.sent).toEqual(['ArrowDown', 'Enter'].map(key => ({ v: 1, t: 'action', rev: 0, viewRev: null, data: { control: 'console-menu', key } })));
   expect(f.sampled).not.toHaveBeenCalled(); f.phone.stop();
+});
+
+it('CTRL-001 menu stick enters a direction once until neutral, like a D-pad press', () => {
+  const f = fixture(); f.phone.join(CODE, 'Fern'); f.dial.onState('control-open'); f.seat();
+  f.dial.onControl({ v: 1, t: 'room', phase: 'paused', players: 1, leader: false, team: null });
+  const move = (x: number, y: number) => { f.phone.controllerInput({ control: 'console-menu-stick', revision: 0, phase: 'change', value: { x, y } }); };
+  const before = f.sent.length;
+  move(1, 0); move(0.9, 0.1); expect(f.sent).toHaveLength(before + 1);
+  move(0, 0); move(1, 0); expect(f.sent).toHaveLength(before + 2);
+  expect(f.sent.at(-1)).toMatchObject({ data: { control: 'console-menu', key: 'ArrowRight' } });
+  f.phone.stop();
 });

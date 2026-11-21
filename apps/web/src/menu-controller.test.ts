@@ -4,8 +4,8 @@ import type { SoundContext } from '@kaki/platform';
 import { placeController } from '@kaki/platform/private-placement';
 import { MemoryStorage } from './testing.fixture';
 import type { LayoutOutput } from '@kaki/controller-kit';
-import { menuAllowed, menuKey, menuLayout, menuScreen } from './menu-controller';
-import { phoneView } from './phone';
+import { controllerLayout, dispatchMenuKey, menuAllowed, menuKey, menuLayout, menuLayoutFor, menuScreen } from './menu-controller';
+import { phoneController, phoneView } from './phone';
 import { hostKeyboard } from './host-keyboard';
 import { pauseLevelKey, stepLevel } from './pause-level';
 
@@ -59,15 +59,38 @@ it('PLAT-030 console menus replace gameplay controls only where the TV owns the 
     expect(menuScreen({ ...view, leader: true })).toBe(false);
   }
   // Card grids, answer options, cook selection and level selection stay game-owned.
-  for (const controls of [[{ kind: 'grid', id: 'cards' }], [{ kind: 'options', id: 'answers' }], [{ kind: 'grid', id: 'cooks' }], [{ kind: 'options', id: 'levels' }]]) {
-    expect(menuScreen({ ...base, phase: 'playing', gameLayout: { revision: 0, controls } } as never)).toBe(false);
+  for (const controls of [[{ kind: 'grid', id: 'cards', rows: 1, cols: 1, cells: [{ label: 'Card' }] }], [{ kind: 'options', id: 'answers', options: [{ id: 'a', label: 'Answer' }] }], [{ kind: 'grid', id: 'cooks', rows: 1, cols: 1, cells: [{ label: 'Cook' }] }], [{ kind: 'options', id: 'levels', options: [{ id: 'one', label: 'Level 1' }] }]]) {
+    const view = { ...base, phase: 'playing', layout: true, gameLayout: { revision: 0, controls } } as never;
+    expect(menuScreen(view)).toBe(false);
+    expect(phoneController(view)).not.toBeNull();
+    expect(controllerLayout(view)?.controls).toBe(controls);
+
   }
   expect(menuScreen({ ...base, connected: false, phase: 'paused' })).toBe(false);
+  expect(menuScreen({ ...base, settings: { kind: 'console-settings', screen: 'settings', selected: 0, detail: 'Auto', music: 50, effects: 50 }, teamSetup: { screen: 'teams' } } as never)).toBe(false);
   expect(menuLayout.controls.map(c => c.kind)).toEqual(['dpad', 'button', 'button']);
 });
 
 it('CTRL-001 menu layout fits small and large phone play areas without compressing floors', () => {
   for (const [width, height, playHeight] of [[667, 375, 286], [844, 390, 322]] as const) {
     expect(placeController(menuLayout, null, { width: width, height: playHeight }, false, {}, { width: width, height: height }).fits, `${String(width)} × ${String(playHeight)}`).toBe(true);
+  }
+});
+
+it('PLAT-006 / PLAT-020 leader screens refuse every non-leader key before dispatch', () => {
+  for (const key of ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Enter', 'Escape']) {
+    const dispatch = vi.fn();
+    expect(dispatchMenuKey(key, false, false, false, null, dispatch)).toBe(false);
+    expect(dispatch).not.toHaveBeenCalled();
+    expect(dispatchMenuKey(key, true, false, false, null, dispatch)).toBe(true);
+    expect(dispatch).toHaveBeenCalledOnce();
+  }
+});
+it('CTRL-001 the menu includes the game stick and maps its moves like the D-pad', () => {
+  const layout = menuLayoutFor({ revision: 1, controls: [{ kind: 'stick', id: 'move' }] });
+  expect(placeController(layout, null, { width: 667, height: 286 }, false, {}, { width: 667, height: 375 }).fits).toBe(true);
+  expect(layout.controls[0]).toEqual({ kind: 'stick', id: 'console-menu-stick' });
+  for (const [direction, x, y] of [['up', 0, -1], ['down', 0, 1], ['left', -1, 0], ['right', 1, 0]] as const) {
+    expect(menuKey({ ...output('console-menu-stick', { x, y }), phase: 'change' })).toBe(menuKey(output('console-menu-pad', direction)));
   }
 });

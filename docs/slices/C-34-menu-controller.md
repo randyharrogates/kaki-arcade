@@ -1,49 +1,58 @@
-# C-34 — Console menu controller (round 1)
+# C-34 — Console menu controller (round 2)
 
-Requirements: PLAT-023, PLAT-030, CTRL-001; D-348. Disconnect behaviour retains PLAT-035 / D-301 and D-321.
+Requirements: PLAT-006, PLAT-011, PLAT-020, PLAT-023, PLAT-030, CTRL-001; D-348 and D-352. Disconnect behaviour retains PLAT-035 / D-301 and D-321; phone results retain D-209 / D-210.
 
 ## Built
 
-A game-neutral kit layout supplies a D-pad, Circle (Choose) and Cross (Back). Phone presses use a separate authenticated console action, never the game's input stream. The host forwards accepted keys to the focused TV element as bubbling keyboard events, using the existing keyboard handlers and DOM focus. The sender's leader status remains attached until activation: non-leaders cannot choose Quit, or carry on/back out of a disconnect wait. Any connected player can navigate, adjust either volume and resume an ordinary pause.
+Authenticated console-menu actions stay outside the game's input stream. The host rejects all non-leader keys before forwarding on leader-owned screens. The route uses the extracted dispatchMenuKey function to check authority and the focused element's real data-leader-only/data-resume attributes before dispatching a bubbling keyboard event. During ordinary pause any seated player can move focus, change both volumes and resume; only the leader can Quit. During disconnect wait only the leader can carry on/resume. Team assignment refuses console-menu keys, even after Settings was open; settingsOpen and latestSettings clear before settingsView's early return.
 
-The pause sliders consume Left/Right before focus navigation and retain the existing sound service and persistence. The TV waiting panel, room code and countdown remain in place. The phone menu has a light pause scrim below its controls; connection loss still blocks input. The kit retains its own press feedback and target floors. A visual follower of DOM focus moves with duration.base (233 ms), easing.inOut; reduced motion places it immediately. It does not own focus or selection.
+Phone menu controls are dimmed and inert outside pause for non-leaders, with “<leader> chooses”. The controller header keeps the seat/name and Leave. Results put each phone's own Place and Score in the heading, with the existing team toggle reachable under Options. Leader result choices use the menu controller. During pause, the header's Players action opens the player list with the leader's Remove buttons. During disconnect wait that list opens automatically, and the countdown remains in the heading. Connection loss retains the blocking reconnect veil and offers Leave.
+
+Circle chooses and Cross goes back. The actual TV Results hints now use those shapes, and both Results and GameFinalHint say “The leader chooses with their phone”. results.tsx changes are limited to these glyphs and copy, leaving C-35's team work alone. Settings restores “Leader controls”.
+
+The focus follower includes role=button, animates left/top/width/height without scaling the outline, observes size changes, and measures again when the focused element's ancestor entrance animations finish. Reduced motion keeps the immediate state change.
 
 Screen coverage:
 
-- Pause: every connected seated phone, including phones with a pending rename draft.
-- Console results and final podiums in the results phase: every connected seated phone.
-- Picker and start: non-leaders receive the menu; the leader retains the existing phone picker/setup controls. Team assignment keeps its phone choices.
-- Settings: the leader retains the existing phone settings controls; other phones receive the menu. Settings projections also reach newly joined phones while open. Menu arrows and TV arrows share the Settings handler and focus the existing row controls.
-- Playing: the console menu is absent. Card grids, answer options, cook selection and leader level selection keep their game layouts. Current intermediate scoreboards have no TV buttons; their phone-owned continuation controls remain as supplied by the game.
+- Pause and results/final podiums in the results phase: every connected seated phone has the menu; during pause everyone can operate the permitted actions.
+- Picker/start and Settings: non-leaders see the dimmed menu; the leader retains the existing phone picker/setup/settings choices.
+- Intermediate scoreboards without TV actions and gameplay selection screens retain their game layouts, including grids, answers, cook choice and leader level selection. The route's shared controllerLayout function is tested to return those actual layouts rather than a menu.
+- Leave remains in ordinary phone pages, console-menu headers and the reconnect veil.
 
-No game contract, game module, architecture document, tracker or dependency changed.
+### Stick and D-pad floors
+
+Where the game's layout contains a stick, the menu includes both stick and D-pad beside Circle/Cross. Both map to the same arrows; a held stick direction sends once until neutral or a direction change, matching D-pad presses.
+
+The game-neutral packer omits unused face-diamond rows/columns when more than one movement control is present. Relative face-button centres, dimensions and target floors remain unchanged; the partial diamond simply uses its occupied bounds. Both 667 × 286 and 844 × 301 play areas pass with both movement controls. Standard single-movement layouts keep their existing packing.
 
 ## Checks
 
-Run sequentially with VITEST_MAX_WORKERS=2 and PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false. Every command completed in seconds, below the 15-minute ceiling.
+Checks ran sequentially with PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false; Vitest also used VITEST_MAX_WORKERS=2. Every command completed below the 15-minute ceiling.
 
-- Targeted Vitest: all eight files pass (241 tests across their latest runs): menu-controller.test.ts, phone.test.ts, host-keyboard.test.ts, host.test.ts, pause-level.test.ts, settings-screen.test.ts, controller-kit/layout-renderer.test.ts, platform/game/conformance-private.test.ts. Initial obsolete phone expectations were updated for the newly required results controller and non-leader settings projection; subsequent focused runs pass.
+- Targeted Vitest passes: menu-controller.test.ts, pause-menu-dispatch.test.ts, phone.test.ts, host.test.ts, pause-level.test.ts, settings-screen.test.ts, game-final-hint.test.ts, results.test.ts, controller-kit/layout-renderer.test.ts and platform/game/conformance-private.test.ts, platform/game/phone-placement.test.ts, platform/game/private-placement.test.ts and platform/game/layout.test.ts.
+- The new non-DOM PausePanel test reads its rendered VNode attributes and invokes its actual volume handlers through the route dispatch guard and hostKeyboard. Host tests send authenticated phone actions for leader and non-leader on Settings, picker, start and the results phase (shared by results/scoreboards/podiums/finals), plus stale-settings team assignment. Phone tests retain personal Place/Score for both leader and non-leader results and check stick direction latching. Results tests inspect the actual hint shape props.
 - tsc -b tsconfig.build.json: pass.
 - ESLint on changed TypeScript/TSX files: pass.
 - Design lint: pass.
 
-No DOM/browser tests, installs, network operations or commits were performed. Visual UAT is pending the integrator's batch.
+Initial fixture/check errors were corrected before the passing targeted reruns. No DOM/browser tests, installs, network operations or commits were performed. Visual UAT is pending the integrator's batch. Command evidence: uat/evidence/C-34-menu-controller/round2/checks.md.
 
 ## Batch UAT
 
-1. With a leader and non-leader phone, pause from a phone. On each phone use the D-pad to focus Effects and Music, adjust both with Left/Right, choose Resume with Circle, then pause again and resume with Cross. Reload the TV and confirm both saved levels. Check the phone's light veil and kit press scale.
-2. Focus Quit from a non-leader phone and press Circle: remain paused. Choose it from the leader: return to picker.
-3. Drop a player long enough for the disconnect pause. Confirm the TV waiting panel, large room code and countdown remain; a non-leader cannot carry on, and the leader can use the menu to carry on without the missing player.
-4. From a non-leader phone navigate the picker, select a game and use the start screen. Confirm the leader's existing phone choices remain usable, including setup and teams. Open Settings from the leader, adjust rows from the non-leader menu, and join another phone while Settings is open.
-5. At results and final podiums, use a non-leader phone to move focus, continue, play again and return to picker as available. Confirm intermediate phone-owned choices remain intact.
-6. Check gameplay card grids, answer options, cook picker and the level select leader view: their controls remain and no console menu appears.
-7. Repeat pause, picker and results with reduced motion enabled. Focus changes immediately; presses and state changes remain. Check TV keyboard arrows, Enter, Esc, Tab and Settings alongside phone input.
-8. Check the smallest supported landscape phone and a larger phone; rotate to portrait and back. Controls retain kit floors and the existing rotate prompt.
+1. Pause using a non-leader phone. Move focus, change Effects and Music, choose Resume with Circle, pause again and resume with Cross. Confirm persistence after TV reload. Non-leader Quit must fail; leader Quit must work.
+2. While paused, open Players on the leader phone and Remove a player. Check that the player list scrolls on the smallest landscape phone and controls remain reachable.
+3. Disconnect a player. Confirm the missing-player list opens on phones, the countdown updates, and the TV waiting screen/code remains. A non-leader cannot carry on or resume the wait; the leader can.
+4. On picker, start and Settings, press every non-leader direction/Circle/Cross: TV focus, selection, values and screen must not change. Check dimmed controller and “<leader> chooses”, seat/name and Leave. Confirm leader choices work and “Leader controls” appears in Settings.
+5. Check results on both leader and non-leader phones: each retains its own Place/Score and Leave, the leader can reach the team toggle in Options, and the leader uses Circle/Cross to choose. Non-leader input must leave TV focus and choices untouched.
+6. On TV Results check Circle = Play again, Cross = Back to game picker. Check final-screen copy says “The leader chooses with their phone”; leader Circle continues and non-leader input does nothing.
+7. With a stick game, pause and use both stick and D-pad; verify equivalent moves and no repeat from small stick jitter in one direction. Check both phone sizes and portrait rotation.
+8. Observe the TV ring after pause's entrance, on focus changes, after resize and on Results role=button hints. It must follow the element without a scaled outline. Repeat with reduced motion and check TV keyboard arrows, Enter, Escape and Tab.
+9. Check card grids, answer options, cook picker, leader level selection and automatic intermediate scoreboards retain their game layouts. Enter team assignment after Settings was open and confirm console-menu inputs do nothing.
 
 ## Close-out
 
-Implementation ready for independent review and batch UAT. No commit, per this round's brief. Automated checks do not claim visual acceptance.
+Round 2 implementation is ready for independent review and batch UAT. No commit, per the brief. Automated checks do not claim visual acceptance.
 
 ## Requests
 
-Integrator: run and inspect the batch-UAT list, record evidence and update shared trackers at integration. No contract change requested.
+Integrator: run and inspect the batch UAT (especially compact headers, Players/Options panels and focus motion), save visual evidence, and update shared trackers at integration. No contract change requested.
