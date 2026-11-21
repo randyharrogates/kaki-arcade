@@ -235,4 +235,5 @@ that cannot reach the host directly. The fourth review's open items, to brief on
 | C-67 | Phones link the web-app manifest twice: index.html (D-327) and the older runtime installer in phone-route (K-12 rerun 7) | CTRL-002, CTRL-004 | — | — | merged by the integrator, UAT pending (K-12 rerun 8) |
 | C-68 | Results phone heading runs above the screen in some states; two phone DOM tests measure pre-C-58 geometry (phone-results-fit, rabakz-phone badge) | PLAT-022, CTRL-001, CTRL-005, RZ-012 | C-66 | — | merged (phone-results-fit, rabakz-phone, phone-coverage DOM pass), UAT pending (results stills rerun 8) |
 | C-69 | DEV-only passive team-Start receipt so R-08 observes team Start without patching source (X-14 r42) | PLAT-025, PLAT-006 | — | — | merged (R-08 to use it in the next script round) |
-| C-70 | Wok Kaki with Teams On: TV "Settings could not be loaded", Start disabled; versus cannot start (X-13 rerun 7) | PLAT-025, TR-052, TR-058 | T-25 | — | in progress |
+| C-70 | Wok Kaki with Teams On: TV "Settings could not be loaded", Start disabled; versus cannot start (X-13 rerun 7) | PLAT-025, TR-052, TR-058 | T-25 | — | merged (D-409); X-13 UAT pending after X-14 scripts |
+| C-71 | Wok Kaki versus TV header: the room code box covers the Blue team score chip label (X-13 c70-fix still 03) | TR-058, PLAT-002 | T-25 | — | in progress |
