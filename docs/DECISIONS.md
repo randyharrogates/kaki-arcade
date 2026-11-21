@@ -2258,3 +2258,12 @@ triggers delivery. This corrects the earlier incomplete architecture paste block
   - (c) the single line above.
 - **Chosen:** (c), so every name keeps at least six characters and an ellipsis.
 - Two teams are unchanged.
+
+**D-374 · 2026-11-21 · Claude, integrator, from T-14c review 2** (TR-053, TR-056, TR-061; D-368) — Wok Kaki versus bots.
+- **Bot seats.** Bots added to top up a versus team exist only during play: they are added at Ready and removed when the round ends.
+- **Late joins.** When a phone joins mid-round, it watches and never takes a bot's place. The next round's Ready rebalances the teams.
+- **Seat 9 and above.** If every seat is full, a bot moves to seat 9 or above and keeps its old colour token. During play the TV marks versus cooks by team colour, so nothing visible shows. A bot can never reach a pick screen. Options were a team-neutral token, or this note. This note was chosen, because nothing visible changes.
+- **Carried to T-16.** The review's test findings move to T-16, which works in the same bot code:
+  - N1: a same-seed replay and a `publicView` key check for versus.
+  - N2: served floors per configuration, and failing a holding bot that the recovery rescues.
+  - N4: arena-derived goals in the scripted human.
