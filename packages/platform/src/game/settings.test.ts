@@ -333,6 +333,11 @@ describe('DATA-002 saved settings defaults (D-364)', () => {
     } });
     expect(saved).toEqual({ length: 30, bots: false, categories: ['food'], obsolete: true });
   });
+  it('DATA-002 drops unknown keys by design (D-367)', () => {
+    const restored = withSettingDefaults(schema, { ...defaultSettings(schema), obsolete: true });
+    expect(restored).not.toHaveProperty('obsolete');
+    expect(restored).toEqual(defaultSettings(schema));
+  });
   it('leaves invalid present values and malformed containers for validation to reject', () => {
     for (const saved of [{ pickSeconds: 22 }, { bots: undefined }, { categories: null }, null, []]) {
       expect(validateSettings(schema, withSettingDefaults(schema, saved)).ok).toBe(false);

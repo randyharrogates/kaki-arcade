@@ -209,7 +209,7 @@ export function screenModel(view: RabakzPublicView, measure: MeasureText = fallb
     teamFooter,
     teams: hasTeams ? ([0, 1] as const).map(id => ({ id, total: view.teamScores[id], gained: reveal ? view.teamChanges[id] : 0 })) : [],
     outcomeTeams: reveal ? outcomeTeams(view) : [],
-    questionStartedStep: view.questionStartedStep, timerOffsetSteps: view.timerOffsetSteps, timerPaused: view.timerPaused, totalSteps: view.totalSteps, worth: view.worth, doublePoints: view.finalRound, soloBest: view.soloBest, questionId: q.id, identity: `${q.id}:${view.phase}:${view.wrong.join(',')}`, reveal, category: header.category, heading: `Question ${String(view.round)} of ${String(view.length)}`,
+    timerOffsetSteps: view.timerOffsetSteps, timerPaused: view.timerPaused, totalSteps: view.totalSteps, worth: view.worth, doublePoints: view.finalRound, soloBest: view.soloBest, questionId: q.id, identity: `${q.id}:${view.phase}:${view.wrong.join(',')}`, reveal, category: header.category, heading: `Question ${String(view.round)} of ${String(view.length)}`,
     prompt: q.prompt, fit, picture,
     photo: q.picture,
     outcome: revealOutcome(view, fit.boxes.awards.width, measure),

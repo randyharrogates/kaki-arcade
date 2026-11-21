@@ -90,21 +90,21 @@ Integrator: run and inspect batch UAT items 1–14, including the 1280 header an
 RZ-004, RZ-007, RZ-031 and PERF-001:
 - Pause and resume invalidate both layout caches for every connected seat. The runner sends a fresh authoritative remaining time with a game-neutral `paused` flag; the kit freezes its bar and digit while paused. Reconnect already invalidates the returning seat’s layout.
 - Stable countdowns send one layout per phone. Tests cover stable delivery, lock/unlock, pause/resume and a new question. Event-driven layout sends also carry current remaining milliseconds.
-- TV public clock fields are constant during uninterrupted question steps: total steps and question start step. A transient pause snapshot carries the paused elapsed-step offset; resume removes it, restoring the exact rule state required by conformance. The timer leaf retains that offset on resume. The question frame renders on display events, not clock steps; one linear animation drives the bar, with no per-frame render or allocation. Reduced motion and digits use re-phased whole-second timeouts.
+- TV public clock fields are constant during uninterrupted question steps: total steps. A transient pause snapshot carries the paused elapsed-step offset; resume removes it, restoring the exact rule state required by conformance. The timer leaf retains that offset on resume. The question frame renders on display events, not clock steps; one linear animation drives the bar, with no per-frame render or allocation. Reduced motion and digits use re-phased whole-second timeouts.
 - TV heading, metadata and seconds use 34 px. The heading’s reserved height is 34 px, freeing enough room for the 34 px clock row while preserving maximum question/reveal fit. Category text elides when necessary; Worth, Double points and Best remain. Header failure contributes to `fit.fits` / `data-fit`.
 - Deleted the unused `setupFit` helper and arithmetic-only test. The existing-family test asserts required phone sizes without requiring portrait Peek Pick to fail.
-- Timer packing reserves a full-width 21 px row plus 5 px separation in both phone packers and the footprint model. Option label checks use the renderer’s shared column chooser; minimum footprint widths remain enforced. The portrait four-option path intentionally remains available without a timer (corrected above).
+- Timer packing reserves a full-width 21 px row plus 5 px separation in both phone packers and the footprint model. The landscape gap check assumes two columns, as main does; portrait label checks use adaptive columns. Minimum footprint widths remain enforced. The portrait four-option path intentionally remains available without a timer (corrected above).
 - Phone seconds use 21 px with a one-em line height inside the existing 21 px row. This preserves the shipped 844 × 390 answer cells and required 34 px short-name fit; visual readability remains in UAT item 12.
 
 ### Ready to paste into ARCHITECTURE (near the D-341 motion-status note)
 
-> Saved or cached game settings fill missing fields from each schema field’s own default before validation (D-364, DATA-002); present invalid values are rejected and live leader input remains strictly validated.
+> Every Start goes through `prepareMatch`, which fills missing fields from schema defaults and drops unknown keys by design (D-364 as amended by D-367, DATA-002). No production saved-settings reader exists today: live leader and restarted-round settings are already complete and checked. Present invalid values are rejected; live leader input remains strictly validated before Start.
 
 > **Read-only timer control (RZ-004, D-351).** A `timer` control has `id`, whole-number `totalMs > 0`, whole-number `remainingMs` in `[0, totalMs]`, and optional boolean `paused` (default false). It never emits input. The controller kit draws a local linear countdown from each received snapshot; while paused it freezes at that snapshot. Digits and reduced-motion bar steps update on whole remaining-second boundaries using timeouts re-phased on every snapshot. A full-width 21 px row with 5 px separation is reserved above controller/private content by placement and conformance packing; it is not an information column. Timer digits use the 21 px phone step with a one-em line height.
 >
 > The runner sends again whenever that phone’s layout content differs, **except that a timer’s decreasing `remainingMs` alone does not trigger a send**. It compares timer identity, total duration and paused state. New question revisions, other control changes, reconnects, and pause/resume refresh the authoritative remaining time. Both layout caches are cleared for every connected seat on pause and resume; the wire revision advances for each resend.
 >
-> Rabakz’s TV clock is a leaf with a local linear animation per question, resynchronised on pause/resume. Public question-clock fields contain total steps, the question start step and a transient pause offset/flag rather than a changing per-step remaining count. Resume restores pure rule state; the leaf retains the last authoritative offset. Whole-second timeouts drive digits and reduced-motion steps. Its 34 px row is included in question fit, and the question frame renders only on display events.
+> Rabakz’s TV clock is a leaf with a local linear animation per question, resynchronised on pause/resume. Public question-clock fields contain total steps and a transient pause offset/flag rather than a changing per-step remaining count. Resume restores pure rule state; the leaf retains the last authoritative offset. Whole-second timeouts drive digits and reduced-motion steps. Its 34 px row is included in question fit, and the question frame renders only on display events.
 
 ### Ready to paste into DECISIONS (D-351 rationale / integrator assigns entry)
 
@@ -232,7 +232,7 @@ with panel heights 55/89/144/233 px; it also works without timers. All games' op
 cells pass `controlContentFits`: 89 × 68 px minimum, plus the scaled face floor for
 face-bearing landscape options at every width, never in portrait. Reserve the timer's
 21 px row and 5 px separation before packing content. These choices preserve targets
-and readable status before spare padding. Normal frames add no render or network work; dropped-time corrections are accumulated to 100 ms and emitted at most once per second; batch visual UAT and performance evidence remain required before closure.
+and readable status before spare padding. Normal frames add no render or network work; dropped-time corrections emit immediately when accumulated dropped time reaches ≥ 100 ms; only phone resends are throttled to once per second; batch visual UAT and performance evidence remain required before closure.
 
 Record alongside D-351: TV question/reveal headings use the original CSS rule at
 34 px, matching the 34 px timer row; category text elides before required play text
@@ -373,9 +373,9 @@ claiming the shared suite clean. Full output, main comparison and command detail
 
 ### Close-out
 
-Added the game-neutral `withSettingDefaults` helper and exported it through the platform game entry. Cached console/saved options in `prepareMatch` and restored room selection validation fill missing schema fields before validation. Present invalid values remain invalid: saved Rabakz `timePerQuestion: 25` is rejected, while pre-D-351 options load with 20. Unknown saved keys are omitted by the helper; `validateSettings` itself continues to reject unknown keys and missing live input. Live leader changes remain strictly validated. Recent progress stores IDs rather than settings; replay does not revalidate persisted settings. Reader audit: `uat/evidence/R-22-rabakz-scoring/round12/settings-reader-audit.md`.
+Added the game-neutral `withSettingDefaults` helper and exported it through the platform game entry. `prepareMatch` is the Start funnel: it receives already-filled and checked live leader settings or already-checked restarted-round settings. No production saved-settings reader exists today because host snapshots keep no selection (D-367). The fill remains there to protect future readers; the registry selection validator also uses it. Present invalid values remain invalid: saved Rabakz `timePerQuestion: 25` is rejected, while pre-D-351 options load with 20. Unknown saved keys are omitted by the helper; `validateSettings` itself continues to reject unknown keys and missing live input. Live leader changes remain strictly validated. Recent progress stores IDs rather than settings; replay does not revalidate persisted settings. Reader audit: `uat/evidence/R-22-rabakz-scoring/round12/settings-reader-audit.md`.
 
-Updated the C-16 defaults expectation and asserted the 20-second default at init in the real cached-console RZ-015 path. Added helper coverage for missing fields, retained values, unknown keys and invalid containers/values, plus saved Rabakz invalid-timer coverage. Added the D-364 sentence to the ARCHITECTURE paste block above.
+Updated the C-16 defaults expectation and asserted the 20-second default at init in the RZ-015 path through the adapter module cache (the partial options are a test fixture, not a saved record). Added helper coverage for missing fields, retained values, unknown keys and invalid containers/values, plus saved Rabakz invalid-timer coverage. Added the D-364 sentence to the ARCHITECTURE paste block above.
 
 Validation (D-344; `VITEST_MAX_WORKERS=2`, `PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false`): targeted tests pass (2 files, 21 tests); the requested broader run was executed once (87 files pass, 1 fails; 1678 tests pass, 1 fails, 1 skipped). The failure is untouched `packages/platform/src/game/lone-option.test.ts:61`, CTRL-002 gap expectation: expected 8, received 13. TypeScript build, ESLint on all six changed TypeScript files, and design lint pass. Logs are under `uat/evidence/R-22-rabakz-scoring/round12/`. No DOM/browser tests, git commands or commits were run.
 
@@ -411,3 +411,16 @@ commits were run.
 
 Integrator: review the focused landscape overflow check. Deferred visual UAT and
 performance remain with the integrator; no snapshot update is required.
+
+
+## Round 14 — review 8 corrections (RZ-004, PERF-001, DATA-002; D-367)
+
+### Close-out
+
+Removed the unused question-origin field from the public view and screen model. The PERF-001 key test now checks 120 consecutive question, reveal, scoreboard and final-intro steps; temporarily restoring the field fails the regression. Added an explicit test that `withSettingDefaults` drops unknown keys. Kept the fill in `prepareMatch` per D-367 and corrected the reader audit and architecture paste block: Start receives already-checked settings, no production saved-settings reader exists today, and unknown keys are dropped by design. Corrected the two-column landscape gap wording and immediate ≥ 100 ms TV correction wording (only phone resends are throttled).
+
+Targeted tests: 3 files / 173 tests passed. TypeScript build, changed-file ESLint and design lint passed. The requested broad run ran once: 156 files passed / 6 failed; 2395 tests passed / 9 failed / 1 skipped (2405 total). Full commands, mutation proof and failure details: `uat/evidence/R-22-rabakz-scoring/round14/summary.md`.
+
+### Requests
+
+Integrator: reconcile the six failing web files recorded in round14 evidence. Three failed tests attempted Chromium because the requested broad selector includes browser-backed ordinary `.test.ts` files; sandbox launch failed. The remaining failures include a picker-host unknown-key expectation that disagrees with D-367. No separate DOM/browser command, git command or commit was run. Visual UAT and performance assessment remain deferred as before.

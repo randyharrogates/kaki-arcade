@@ -781,13 +781,28 @@ it('RZ-006 Red reveal header counts from the total before its net −50 change',
 });
 
 
-it('PERF-001 question display key is stable between events, including clock steps', async () => {
+it('PERF-001 display key is stable across question, reveal, scoreboard and final intro steps', async () => {
   const { publicViewKey } = await import('./index');
   let state = scenario('open');
   const first = publicViewKey(rabakz.publicView(state));
   for (let i = 0; i < 120; i++) {
     state = advance(state, []);
     expect(publicViewKey(rabakz.publicView(state))).toBe(first);
+  }
+  const scoreboard = scenario('scoreboard');
+  let final = scenario('open');
+  for (let i = 0; i < 20000 && final.phase !== 'final'; i++) {
+    final = advance(final, final.phase === 'question' ? [answer(final, 0, final.questions[final.round]?.correct ?? 0)] : []);
+  }
+  expect(final.phase).toBe('final');
+  for (const initial of [scenario('reveal-one-winner'), scoreboard, final]) {
+    let current = initial;
+    const key = publicViewKey(rabakz.publicView(current));
+    for (let i = 0; i < 120; i++) {
+      current = advance(current, []);
+      expect(current.phase).toBe(initial.phase);
+      expect(publicViewKey(rabakz.publicView(current))).toBe(key);
+    }
   }
   const paused = rabakz.pause?.(state) ?? state;
   expect(publicViewKey(rabakz.publicView(paused))).not.toBe(first);
