@@ -67,8 +67,9 @@ it('PLAT-006/025 contains setup in the real host route and scaled TV stage', asy
       await input('select');
       const card = page.locator('.game-tile[data-expanded="true"]');
       await expect.poll(() => card.locator('.picker-players li').count()).toBe(game === 'rabakz' ? 8 : 1);
-      if (game !== 'tabao-rush') await expect.poll(() => card.locator('.setup-mirror-row').count()).toBe(game === 'rabakz' ? 7 : 5);
-      await expect.poll(() => card.locator('.setup-mirror-problem [role="status"]').allTextContents()).toEqual(game === 'tabao-rush' ? [] : ['']);
+      // T-25/C-63: Wok Kaki has no settings but offers Teams, so its TV shows Teams, Start and Back.
+      await expect.poll(() => card.locator('.setup-mirror-row').count()).toBe(game === 'rabakz' ? 7 : game === 'tabao-rush' ? 3 : 5);
+      await expect.poll(() => card.locator('.setup-mirror-problem [role="status"]').allTextContents()).toEqual(['']);
       // Wait for the real picker expansion and host surface crossfade to finish.
       await expect.poll(() => page.evaluate(() => document.getAnimations().filter(a => a.playState === 'running').length)).toBe(0);
       // UAT opens setup at 1080p, then resizes the mounted host for its 720p still.
@@ -112,8 +113,8 @@ it('PLAT-006/025 contains setup in the real host route and scaled TV stage', asy
         // D-359 gives the settings the golden larger column; identity stays to its left.
         expect(geometry.pictureRatio).toBeCloseTo(1.618, 2);
         expect(geometry.pictureWidth).toBeGreaterThanOrEqual(656);
-        if (game === 'tabao-rush') expect(geometry.copyPictureGap).toBeCloseTo(21, 1);
-        if (game !== 'tabao-rush') {
+        // T-25/C-63: every game now shows the settings mirror, Wok Kaki with Teams, Start and Back only.
+        {
           expect(await card.locator('.setup-mirror-row[data-focused="true"]').evaluate(row => {
             const style = getComputedStyle(row);
             const label = row.querySelector('dt');

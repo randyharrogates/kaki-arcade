@@ -35,7 +35,7 @@ it('TR-064 TR-061 D-355 phone status, stick, Circle/Cross and TV cursors',async(
       await page.evaluate(phone=>{(Reflect.get(window,phone?'phone':'tv') as ()=>void)();},width<1000);
       if(width<1000) {
         expect(await page.locator('.ka-layout-engine').getAttribute('data-fits')).toBe('true');
-        expect(await page.locator('.ka-controller-heading').textContent()).toBe('You are on Cap · Circle to take');
+        expect(await page.locator('.ka-controller-heading').textContent()).toBe('Cap · ○ to take');
         expect(await page.locator('.ka-stick').count()).toBe(1);
         expect(await page.locator('.ka-layout-engine button').count()).toBe(2);
         expect(await page.locator('[data-part="circle"] button').count()).toBe(1);
@@ -43,7 +43,7 @@ it('TR-064 TR-061 D-355 phone status, stick, Circle/Cross and TV cursors',async(
         expect(await page.locator('.ka-controller-play').isVisible()).toBe(true);
         expect(await page.locator('.ka-controller-portrait').isVisible()).toBe(false);
         await page.evaluate(()=>{(Reflect.get(window,'take') as ()=>void)();});
-        expect(await page.locator('.ka-controller-heading').textContent()).toBe('Ready · Cross to release');
+        expect(await page.locator('.ka-controller-heading').textContent()).toBe('Ready · × to release');
 
       } else {
         expect(await page.locator('.tr-cook-card').count()).toBe(8);

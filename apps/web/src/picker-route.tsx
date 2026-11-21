@@ -120,7 +120,7 @@ function ReadyGamePicker({ state, room, setup = null, localDevice = 'keyboard' }
         const picture = shellPictures[game.id];
         const focused = game.id === state.focus;
         const detail = focused && expanded;
-        const hasSettings = detail && Boolean(setup?.settings && (setup.settings.fields.length || setup.settings.loading || setup.settings.problem));
+        const hasSettings = detail && Boolean(setup?.teamsOffered === true || setup?.settings && (setup.settings.fields.length || setup.settings.loading || setup.settings.problem));
         const watchingAlone = game.localSeat === 'watch' && gamePlayers(game, room).length === 0 && room.players.some(isLocalSeat);
         const reason = selectionRefusal(game, room);
         return <div key={game.id} ref={node => { if (node) tiles.current.set(game.id, node); else tiles.current.delete(game.id); }}

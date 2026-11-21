@@ -52,10 +52,10 @@ it('CTRL-005 CTRL-006 leader startup selection remote accepts exactly one Circle
     expect(await page.locator('[data-part="circle"] button').count()).toBe(0);
     await page.evaluate(async () => { await (Reflect.get(window, 'finish') as () => Promise<void>)(); });
     const heading = page.locator('.ka-controller-heading');
-    await expect.poll(() => heading.textContent()).toBe('You are on Cap · Circle to take');
+    await expect.poll(() => heading.textContent()).toBe('Cap · ○ to take');
     await page.waitForSelector('.phone-game-controls[aria-busy="false"]:not([inert])');
     await page.locator('.ka-layout-engine:not(.ka-layout-ghost) [data-part="circle"] button').click();
-    await expect.poll(() => heading.textContent()).toBe('Ready · Cross to release');
+    await expect.poll(() => heading.textContent()).toBe('Ready · × to release');
     expect(await page.evaluate(() => (Reflect.get(window, 'counts') as () => {accepted:number})().accepted)).toBe(1);
   } finally { await browser.close(); }
 }, 60000);
