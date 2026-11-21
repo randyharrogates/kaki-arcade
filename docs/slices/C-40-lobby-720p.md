@@ -175,3 +175,33 @@ edits. Rendered geometry and the new DOM assertions remain unverified here.
 Integrator: run `host-kick-layout.dom.test.ts` and C-07 UAT. Inspect 720p and
 1080p for intact status words, unclipped Remove labels, shared follower motion
 and inset clearance, and the retained settled game pad hint shot.
+
+## Round 7 — deterministic focus and supported demo coverage (PLAT-004, PLAT-011)
+
+- The DOM test presses Tab once to establish keyboard modality, then focuses
+  each Remove directly with `remove.focus()`. It retains every focus-visible,
+  follower and clearance assertion without assuming a fixed Tab count.
+- The keyboard-focused Remove UAT step uses the same modality/focus approach.
+- Read `apps/web/src/demo.ts` and the host route's demo handling: supported
+  options cover count, long names, pairing state and timed changes, but none
+  marks a held player local. Removed the held-local UAT shot and its served
+  module source rewriting. Held-local coverage remains in the DOM fixture
+  only, including no Remove, one status line and countdown clearance. This
+  supersedes round 4's held-local shot request.
+
+### Close-out
+
+Passed sequentially with `VITEST_MAX_WORKERS=2` and
+`PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false`: TypeScript build, ESLint on the
+two changed test/UAT files, and design lint (726 files).
+
+Evidence: `uat/evidence/C-40-lobby-720p/checks-round-7.txt`.
+No git, DOM/browser tests, UAT, installs, network or shared tracker edits.
+No rendered results were produced or verified in this round.
+
+### Requests
+
+Integrator: rerun `host-kick-layout.dom.test.ts` and C-07 UAT. Confirm every
+Remove passes the retained keyboard focus/follower checks at 3/8 players
+and 720p/1080p; inspect the retained keyboard-focus and game pad hint shots.
+Held-local countdown clearance is covered by the DOM test only.

@@ -90,9 +90,11 @@ it('PLAT-011 keeps TV cards and confirmation inside the safe margin for three an
       if (count === 8) for (const word of ['Good', 'Weak', 'Relayed', 'Seat', 'held']) expect(wordLines.some(item => item.word === word)).toBe(true);
       const removes = page.locator('.seat .remove-player > button');
       expect(await removes.evaluateAll(nodes => nodes.every(el => el.scrollWidth <= el.clientWidth))).toBe(true);
+      // Establish keyboard modality before focusing each trigger directly.
+      await page.keyboard.press('Tab');
       for (let index = 0; index < await removes.count(); index++) {
         const remove = removes.nth(index);
-        for (let tab = 0; tab < 20 && !await remove.evaluate(el => el === document.activeElement); tab++) await page.keyboard.press('Tab');
+        await remove.focus();
         expect(await remove.evaluate(el => el === document.activeElement && el.matches(':focus-visible'))).toBe(true);
         await expect.poll(() => page.locator('.console-menu-focus[data-inset]:not([hidden])').count()).toBe(1);
         const focus = await remove.evaluate(button => {

@@ -1,0 +1,6 @@
+Round 7 — sequential checks; VITEST_MAX_WORKERS=2 PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false
+pnpm exec tsc -b tsconfig.build.json — exit 0 (no output)
+pnpm exec eslint apps/web/src/host-kick-layout.dom.test.ts uat/slices/C-07-host-lobby.mjs --max-warnings 0 — exit 0 (no output)
+pnpm run lint:design — exit 0
+$ node tools/lint_design.mjs
+design lint passed: 726 file(s) scanned

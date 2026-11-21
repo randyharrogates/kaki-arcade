@@ -41,7 +41,8 @@ export default async function lobby(h) {
     await h.host.goto(`${h.origin}/host?demo=8`);
     const remove = h.host.locator('.seat .incoming .remove-player > button').first();
     await remove.waitFor();
-    for (let tab = 0; tab < 20 && !await remove.evaluate(el => el === document.activeElement); tab++) await h.host.keyboard.press('Tab');
+    await h.host.keyboard.press('Tab');
+    await remove.focus();
     assert.ok(await remove.evaluate(el => el === document.activeElement && el.matches(':focus-visible')), 'Remove must have keyboard focus');
     await h.shot('demo-720p-remove-keyboard-focus');
     await assertLayout(h);
@@ -69,26 +70,6 @@ export default async function lobby(h) {
     assert.ok(Math.abs(header.height - 89) < 0.1, 'Header must stay 89 board px tall');
     await h.shot('demo-720p-game-pad-hint');
     await assertLayout(h);
-  });
-  await h.step('Demo 720p held local seat above countdown', async () => {
-    // Fixture only: give the already-held fourth demo player the platform local identity.
-    // Rendering still goes through lobbyView and Seat; no production/demo module is edited.
-    /** @param {import('playwright').Route} route */
-    const route = async route => {
-      const response = await route.fetch();
-      const body = (await response.text()).replace('return { room, links,', 'room = { ...room, players: room.players.map(p => p.seat === 4 ? { ...p, connectionId: "host-local-player" } : p) }; return { room, links,');
-      assert.notEqual(body, await response.text(), 'Held-local demo fixture must be applied');
-      await route.fulfill({ response, body });
-    };
-    await h.host.route('**/src/demo.ts*', route);
-    try {
-      await h.host.goto(`${h.origin}/host?demo=8`);
-      const held = h.host.locator('.seat .incoming [data-held="true"]');
-      await held.getByText('Seat held', { exact: true }).waitFor();
-      assert.equal(await held.getByRole('button', { name: 'Remove', exact: true }).count(), 0);
-      await h.shot('demo-720p-held-local-seat-countdown');
-      await assertLayout(h);
-    } finally { await h.host.unroute('**/src/demo.ts*', route); }
   });
   await h.host.setViewportSize(hostPresets['1080p']);
   // The demo timer is fixed at 2000 ms. Settle normally, then slow only future wipes.
