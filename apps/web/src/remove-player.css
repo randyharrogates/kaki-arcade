@@ -21,13 +21,14 @@
   min-height: 0;
   display: grid;
   grid-template-columns: minmax(0, 1fr) max-content;
+  column-gap: var(--ka-space-8);
   grid-template-rows: var(--ka-space-55) minmax(0, 1fr) var(--ka-space-55) calc(var(--ka-type-34) * var(--ka-line-body));
   align-items: center;
   justify-items: center;
 }
 .lobby .seat-number { grid-area: 1 / 1 / 2 / -1; }
 .lobby .nickname { grid-area: 2 / 1 / 3 / -1; height: auto; line-height: var(--ka-line-body); max-height: calc(var(--ka-type-34) * var(--ka-line-body) * 3); }
-.lobby .seat-content .connection { grid-area: 3 / 1; height: auto; min-height: 0; margin: 0; gap: var(--ka-space-5); }
+.lobby .seat-content .connection { grid-area: 3 / 1; height: auto; min-height: 0; margin: 0; gap: var(--ka-space-5); align-self: start; }
 .lobby .seat-content:has(.remove-player) .connection { font-size: var(--ka-type-21); }
 .lobby .seat-content:has(.remove-player) .connection .icon { width: var(--ka-type-21); height: var(--ka-type-21); }
 /* Keep 34 px body glyphs inside their body-height row, including font descent. */
@@ -54,3 +55,7 @@
 .lobby .seat-content:not(:has(.remove-player)) .connection { grid-column: 1 / -1; }
 
 .lobby .remove-player button:focus-visible { outline-offset: calc(-1 * var(--ka-space-5)); }
+
+/* D-380: the two-line empty status uses the blank leader track without resizing cards. */
+.lobby .seat-content[data-empty="true"] .connection { grid-row: 3 / 5; }
+.lobby .seat-content[data-empty="true"] .leader { display: none; }

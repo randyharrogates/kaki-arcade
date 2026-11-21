@@ -161,7 +161,8 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible, .pause-lev
 
 /* Hints participate in header layout so counts reserve their actual width. */
 .lobby header { height: var(--ka-space-89); flex-wrap: nowrap; gap: var(--ka-space-21); }
-.lobby-hints { margin-left: auto; white-space: nowrap; }
+.lobby-hints { margin-left: auto; min-width: 0; flex: 1; }
+.lobby .host-hints { flex-wrap: wrap; }
 .lobby .host-hints, .picker-screen .host-hints { position: static; line-height: var(--ka-line-body); }
 .host-pad-hint { font-size: var(--ka-type-34); line-height: var(--ka-line-body); }
 .lobby header .player-count { margin-left: 0; flex: none; }

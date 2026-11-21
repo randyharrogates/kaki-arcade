@@ -31,3 +31,18 @@ it('PLAT-024 keeps the main copy band and heading beside the count and hints', (
   const band = token('--ka-type-89') * token('--ka-line-display') + token('--ka-type-34') * token('--ka-line-body') + token('--ka-space-21') * 2;
   expect(55 + band + token('--ka-space-34')).toBeCloseTo(264.2, 1);
 });
+
+it('PLAT-004 reserves at least 13 screen pixels between lobby hints and the count', () => {
+  expect(rule('.lobby header').height).toBe('var(--ka-space-89)');
+  expect(rule('.lobby header')['min-height']).toBeUndefined();
+  expect(2 * token('--ka-type-34') * token('--ka-line-body')).toBeLessThanOrEqual(token('--ka-space-89'));
+  expect(rule('.lobby-hints')).toMatchObject({ 'min-width': '0', flex: '1' });
+  expect(rule('.lobby .host-hints')['flex-wrap']).toBe('wrap');
+  expect(rule('.lobby header .player-count').flex).toBe('none');
+  const gapToken = /^var\((--ka-space-\d+)\)$/.exec(rule('.lobby header').gap ?? '')?.[1];
+  expect(gapToken).toBeDefined();
+  for (const [width, height] of [[1280, 720], [1920, 1080]]) {
+    const scale = Math.min((width ?? 0) / token('--ka-tv-width'), (height ?? 0) / token('--ka-tv-height'));
+    expect(token(gapToken ?? '') * scale).toBeGreaterThanOrEqual(13);
+  }
+});
