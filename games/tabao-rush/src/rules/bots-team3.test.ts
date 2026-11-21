@@ -36,6 +36,7 @@ it.each(cases)('TR-006 TR-053 idle human level $level seed $seed team $size', ({
   // Save one-second snapshots for the two seed-813 regression cells.
   const trace: unknown[] = [];
   const transitions: unknown[] = [];
+  const entries: number[] = [], exits: number[] = [];
   let violations = 0;
   for (let tick = 0; tick < s.endTick; tick++) {
     const before = prepareStations(ensureOrders(s));
@@ -44,7 +45,9 @@ it.each(cases)('TR-006 TR-053 idle human level $level seed $seed team $size', ({
       const valid = serialWorkStall(before, c);
       if (!valid) violations++;
       transitions.push({ tick: before.tick, valid });
+      entries.push(before.tick);
     }
+    for (const c of s.cooks) if (!s.botPlans?.[c.id]?.serialWork && before.botPlans?.[c.id]?.serialWork) exits.push(before.tick);
     if (label && seed === 813 && size === 2 && (level === 5 || level === 6) && s.tick % 60 === 0) trace.push({ tick: s.tick, completed: s.kitchens?.[0]?.completed,
       cooks: s.cooks, held: s.inventory.held, stations: s.stations, jobs: s.botJobs, plans: s.botPlans });
   }
@@ -59,6 +62,19 @@ it.each(cases)('TR-006 TR-053 idle human level $level seed $seed team $size', ({
       JSON.stringify({ level, seed, size, trace, final: { cooks: s.cooks, inventory: s.inventory,
         stations: s.stations, jobs: s.botJobs, plans: s.botPlans, orders: kitchen.orders } }) + '\n');
   expect(violations).toBe(0);
+  // Independent of serialWorkStall (T-16b review 2): the seed-813 stalls start late in the round,
+  // not during the early wait at the hatch, and each recovery ends.
+  if (seed === 813 && size === 2 && level === 5) {
+    expect(entries).toHaveLength(1);
+    expect(entries[0]).toBeGreaterThan(7000);
+    expect(exits.some(t => t > (entries[0] ?? 0) && t < 7500)).toBe(true);
+  }
+  if (seed === 813 && size === 2 && level === 6) {
+    expect(entries).toHaveLength(1);
+    expect(entries[0]).toBeGreaterThan(4300);
+    expect(entries[0]).toBeLessThan(4500);
+    expect(exits.some(t => t > (entries[0] ?? 0) && t < 5000)).toBe(true);
+  }
   expect(kitchen.completed, `level ${String(level)}, seed ${String(seed)}, team ${String(size)}`).toBeGreaterThanOrEqual(floor);
 }, 60000);
 
