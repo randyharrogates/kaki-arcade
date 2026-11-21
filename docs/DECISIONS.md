@@ -2140,3 +2140,16 @@ Randy may overrule, for example to wrap names and give up question space instead
 
 **D-358 · 2026-11-21 · Claude, integrator** (TR-052, TR-056, TR-058; T-14a review 4) — Two rulings at the T-14a merge. (1) A sabo plate in flight is left out of `publicView.items` (it is drawn only from `publicView.sabo` on its arc), so the TV never shows it still in the launching cook's hands and the cook leaves the carry pose at launch; fixed at merge with a test. (2) In versus, anyone who watches — the extras when teams are uneven and mid-round joiners — scores 0 and is ranked by that score, as the platform contract requires for competitive games (`packages/platform/src/game/types.ts`, conformance). `docs/games/tabao-rush.md` says mid-round joiners "watch and share the team score"; that holds for co-op. The file is Randy's (rule 1), so the co-op qualifier is left for him (OQ-069). Options not taken: give watchers the team score in versus (fails conformance and lets a late joiner rank with a team they did not play for).
 
+
+**D-359 · 2026-11-21 · Claude, integrator** (PLAT-020, PLAT-023, PLAT-025, TR-053, TR-061; replaces D-356 after D-357) — Chosen again from the rebuilt C-37 board, version 2 at https://claude.ai/artifact/1nbBNYyWiyURA48nhF7uET. I checked it against D-357 before choosing: every cook card shows its real rendered portrait with its apron tint mask (assets/dist portraits), the game tiles use the real Rabakz and Ali Bomb pictures, and the settings rows are the real ones. Rabakz: Questions, Categories, Time per question 15 / 20 / 30 s (default 20, D-351, from R-22's schema), Difficulty, Teams. Ali Bomb: Rounds, Difficulty, Teams unavailable (its metadata declares no teams). Wok Kaki has no settings tile; its team size (TR-053) is the leader's row under the cook grid. Choices:
+- **Cook picker A, grid + ready rail.** 2 × 4 portrait cards, one numbered cursor per player moved by stick/D-pad, Circle takes and readies, Cross releases, and a rail lists every seat's status. Closest to today's eight-head grid, with the largest portraits (300 × 233 px on the TV).
+- **Team setup B, outlined markers** on the D-350 quadrants. Each phone moves only its own marker, and the leader starts with Circle.
+- **Game settings C, golden expanded tile.** Settings : identity = φ : 1 inside the existing expanded game tile. The leader moves the focus with Up/Down, changes a value with Left/Right, Circle on Start confirms, Cross backs out, and everyone sees the focus.
+
+Phones show only the controller and a one-line status (D-355). Not taken:
+- cook bench B: a 144 px silhouette at sofa distance;
+- golden picker C: moves the cooks away from today's grid;
+- team names-in-quadrants A: less clear about who moves;
+- settings A and B: less room for five rows beside the identity.
+
+Cost per the board: 0 B new portrait transfer on the TV, since the portraits already ship with Wok Kaki. Runtime budgets are measured at the batch UAT. Randy may overrule.
