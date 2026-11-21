@@ -313,7 +313,7 @@ export function LayoutEngine(props: LayoutEngineProps) {
     if (captured.reveal && !arrangementChanged) return;
     const fade = (outgoing:HTMLElement,incoming:HTMLElement,container:HTMLElement) => {
       outgoing.classList.add('ka-private-ghost'); outgoing.inert = true; outgoing.setAttribute('aria-hidden','true');
-      const surface = root.current?.querySelector<HTMLElement>('.ka-layout-surface');
+      const surface = fitScale < 1 ? null : root.current?.querySelector<HTMLElement>('.ka-layout-surface');
       const original = { position:incoming.style.position,zIndex:incoming.style.zIndex,backgroundColor:incoming.style.backgroundColor,backgroundImage:incoming.style.backgroundImage,backgroundSize:incoming.style.backgroundSize,backgroundPosition:incoming.style.backgroundPosition };
       if (surface) {
         const css = getComputedStyle(surface), origin = surface.getBoundingClientRect(), box = incoming.getBoundingClientRect();
@@ -355,7 +355,7 @@ export function LayoutEngine(props: LayoutEngineProps) {
       Object.assign(outgoing.style,{ position:'absolute',left:`${String(incoming.offsetLeft)}px`,top:`${String(incoming.offsetTop)}px`,width:`${String(incoming.offsetWidth)}px`,height:`${String(incoming.offsetHeight)}px` });
       fade(outgoing,incoming,panel);
     });
-  }, [privateTransition]);
+  }, [privateTransition,fitScale]);
   const transition = useMemo(() => layoutTapSignature(props.layout) + props.layout.controls.map(c => `${c.id}:${c.kind}:${c.audience ?? 'everyone'}:${c.kind === 'button' ? c.button : ''}`).join('|'), [props.layout]);
   // Capture the outgoing DOM only when its tap meaning changes, before reconciliation.
   const capturedTransition = useRef(transition);
@@ -375,7 +375,11 @@ export function LayoutEngine(props: LayoutEngineProps) {
     const refreshSurface = () => {
       const surface = node.querySelector<HTMLElement>('.ka-layout-surface');
       const shell = node.closest('.ka-controller-shell') ?? node.parentElement;
-      if (surface && shell) {
+      if (surface && fitScale < 1) {
+        // The unscaled shell owns the play-area treatment. A copied image here
+        // would shrink its pitch and paint a second band over that surface.
+        surface.removeAttribute('style');
+      } else if (surface && shell) {
         const css = getComputedStyle(shell);
         const origin = shell.getBoundingClientRect(), box = node.getBoundingClientRect();
         Object.assign(surface.style, {
@@ -403,7 +407,7 @@ export function LayoutEngine(props: LayoutEngineProps) {
     }
     window.addEventListener('resize',refreshSurface);
     return () => { observer.disconnect(); themeObserver.disconnect(); window.removeEventListener('resize',refreshSurface); };
-  }, []);
+  }, [fitScale]);
   useLayoutEffect(() => {
     const node = root.current;
     if (!node) return;
