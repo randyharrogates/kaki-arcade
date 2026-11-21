@@ -137,6 +137,11 @@ it('TR-052 TR-056 oversized team keeps excess players watching', () => {
   expect(s.players.find(p => p.id === watcher.id)?.spectating).toBe(true);
   expect(tabaoRush.controllerLayout(s, watcher.id).controls).toEqual([{ kind: 'text', id: 'watch', text: 'Watch until the next round' }]);
   expect(s.picks).toHaveLength(7);
+  const playing = tabaoRush.step({ ...s, phase: 'play' }, createTick(), STEP_MS);
+  const result = versusResults({ ...playing, kitchens: required(playing.kitchens).map((k, i) => ({ ...k, score: i ? 300 : 800 })) });
+  expect(checkResults(result, players)).toEqual([]);
+  expect(result.players.find(p => p.id === watcher.id)).toMatchObject({ score: 0, place: 8 });
+  expect(result.players.filter(p => p.score === 100).map(p => p.place)).toEqual([5, 5, 5]);
 });
 it('TR-052 late leave uses time averaged cooks; equal half-up scores draw', () => {
   let s = setup();
@@ -275,4 +280,52 @@ it.each([0, 1])('TR-058 sink filled mid-flight gives team %i plate a short hop',
   expect(s.stations?.[sink.tile]?.content).toEqual(occupied);
   expect(s.inventory.floor[tile]?.[0]?.id).toBe(flight.item.id);
   expect(s.saboEvents).toEqual([{ type: 'landed', step: hop.due, sink: sink.tile, tile }]);
+});
+
+it('TR-058 refuses late sabo launches and lands a late fallback without a hop', () => {
+  let s = face(hold(setup(2), 0, { kind: 'dirty-plate', container: 'plate' }), 0, 66);
+  const late = { ...s, tick: s.endTick - SABO_FLIGHT - 9 };
+  expect(itemPress(late, cookId(late, 0), 'cross')).toBe(late);
+  s = pressStep(s, cookId(s, 0));
+  const flight = required(s.sabo?.[0]), sink = required(s.stations?.[flight.sink]);
+  // Shorten the fixture round after launch to exercise the defensive landing guard.
+  s = { ...s, tick: flight.due, endTick: flight.due + 9,
+    stations: { ...s.stations, [sink.tile]: { ...sink, content: { id: 2000, kind: 'dirty-plate', place: { kind: 'counter', tile: sink.tile } } } } };
+  s = tabaoRush.step(s, createTick(), STEP_MS);
+  expect(s.sabo).toEqual([]);
+  expect(s.saboEvents?.[0]).toMatchObject({ type: 'landed', step: flight.due });
+  expect(s.inventory.floorCount).toBe(1);
+  while (s.tick < s.endTick) s = tabaoRush.step(s, createTick(), STEP_MS);
+  expect(s.sabo).toEqual([]);
+});
+it('TR-058 occupied planned adjacent counter re-hops through step', () => {
+  let s = face(hold(setup(2), 0, { kind: 'dirty-plate', container: 'plate' }), 0, 66);
+  const sink = required(Object.values(required(s.stations)).find(st => st.type === 'sink' && st.kitchen === 'team-1'));
+  const adjacent = sink.tile - s.level.width;
+  // Fixture adds a free adjacent counter and fallback floor for counter-first selection.
+  s = { ...s, level: { ...s.level, tiles: s.level.tiles.map((tile, i) => i === adjacent ? { kind: 'counter' as const } : i === sink.tile - 1 ? { kind: 'floor' as const } : tile) },
+    stations: { ...s.stations, [sink.tile]: { ...sink, content: { id: 2000, kind: 'dirty-plate', place: { kind: 'counter', tile: sink.tile } } } } };
+  s = pressStep(s, cookId(s, 0));
+  const flight = required(s.sabo?.[0]);
+  expect(flight.end).toEqual({ x: adjacent % s.level.width + 0.5, y: Math.floor(adjacent / s.level.width) + 0.5 });
+  const occupied: Item = { id: 2001, kind: 'plate', place: { kind: 'counter', tile: adjacent } };
+  s = { ...s, inventory: { ...s.inventory, counters: { ...s.inventory.counters, [adjacent]: occupied } } };
+  while (s.tick <= flight.due) s = tabaoRush.step(s, createTick(), STEP_MS);
+  const hop = required(s.sabo?.[0]);
+  expect(hop.start).toEqual(flight.end);
+  expect(hop.end).not.toEqual(flight.end);
+  expect(hop.due - hop.startStep).toBe(9);
+  expect(s.saboEvents).toEqual([]);
+  while (s.tick <= hop.due) s = tabaoRush.step(s, createTick(), STEP_MS);
+  expect(s.sabo).toEqual([]);
+  expect(s.inventory.counters[adjacent]).toEqual(occupied);
+  const tile = Math.floor(hop.end.y) * s.level.width + Math.floor(hop.end.x);
+  expect(s.inventory.floor[tile]?.[0]?.id).toBe(flight.item.id);
+  expect(s.saboEvents).toEqual([{ type: 'landed', step: hop.due, sink: sink.tile, tile }]);
+});
+it('TR-058 co-op round-end event clearing keeps saboEvents absent', () => {
+  const s = tabaoRush.init(1, makePlayers(1, false), {}, { ...context, teams: false });
+  const ended = tabaoRush.step({ ...s, phase: 'play', tick: s.endTick, serviceEvents: [{ type: 'served', dish: 'chicken-rice', cook: cookId(s, 0), seat: 1, step: s.endTick - 1, counter: 0 }] }, createTick(), STEP_MS);
+  expect(ended).not.toHaveProperty('saboEvents');
+  expect(ended.serviceEvents).toEqual([]);
 });

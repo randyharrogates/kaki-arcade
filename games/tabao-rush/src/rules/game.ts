@@ -91,7 +91,7 @@ export const tabaoRush: GameModule<TabaoState> = {
     if (state.phase === 'tutorial') return tutorialStep(state, inputs);
     const end = endTick(state);
     if (state.tick >= end) return state.orderEvents?.length || state.serviceEvents?.length || state.saboEvents?.length
-      ? { ...state, orderEvents: [], serviceEvents: [], saboEvents: [] } : state;
+      ? { ...state, orderEvents: [], serviceEvents: [], ...(state.versus ? { saboEvents: [] } : {}) } : state;
     if (end !== state.endTick) state = { ...state, endTick: end };
     state = advanceVersus(prepareStations(ensureOrders(advanceTrolley(state.saboEvents?.length ? { ...state, saboEvents: [] } : state))));
     const driven = botInputs(prepareStations(ensureOrders(state)), inputs);

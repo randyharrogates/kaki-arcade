@@ -188,25 +188,26 @@ provides 28 chicken per kitchen against roughly 27 order arrivals per four cooks
 The throughput probe fixture-assists preparation/travel, but consumes the pantry
 and runs real arrivals, expiry, serving and stars through step; it is a supply
 ceiling check, not movement/bot UAT. No scoring constants or thresholds changed.
-PERF-040 moved out of unit discovery into `games/tabao-rush/perf/versus.ts`; run
-`T14A_EVIDENCE=1 node --import ./tools/perf/hooks.mjs games/tabao-rush/perf/versus.ts`.
+PERF-040 moved out of unit discovery into `games/tabao-rush/perf/versus.ts`;
+use the single command in the round-4 close-out below.
 The integrator can wire this into `pnpm perf` outside this lane.
 
 Round 2 checks and any remaining limitations are recorded in the evidence folder.
 The earlier close-out numbers above describe round 1, not round 2.
 
-### Round 2 close-out
+### Round 2 close-out (historical; superseded by rounds 3–5)
 
 Targeted checks: 30 versus cases passed across focused runs (27 rule cases and
 conformance on all three arenas), levels 72, host screen 15, original co-op
 conformance 1. Build typecheck, standalone perf typecheck, changed-file ESLint,
 design lint and diff whitespace check passed. See
-`uat/evidence/T-14a-versus-rules/checks-round2.md`.
+`uat/evidence/T-14a-versus-rules/checks-round4.md` for the subsequent validation.
 
 The four-cook supply ceiling probes on arenas 1 and 3 each report fixture-assisted three-star scores
 (3174 / 3056 raw points; 27 / 26 chicken consumed), with preparation/travel
 fixture-assisted. PERF-040 p95 ms: arena 1 0.009542, arena 2 0.009167, arena 3
-0.009625; p99 ms 0.013834 / 0.012000 / 0.012333. Full data in perf.json.
+0.009625; p99 ms 0.013834 / 0.012000 / 0.012333. These historical
+measurements are superseded by the round-5 perf.json refresh.
 
 TR-009/052/056/057/058 game-side changes are ready for review. TR-055 remains
 outstanding as described in Requests. The round-2 rounded-score/placement conflict
@@ -252,4 +253,34 @@ Round-4 validation passed: four targeted files / 125 tests (347.39 seconds),
 build typecheck including PERF-040, changed-file ESLint, design lint and diff
 whitespace check. The documented standalone PERF command passed with 12,600
 samples per arena; p95 ms 0.017792 / 0.016709 / 0.020083 and p99 ms
-0.032791 / 0.027167 / 0.035708. This command check retains the older perf.json.
+0.032791 / 0.027167 / 0.035708. That round-4 command check retained the older perf.json; round 5 refreshes it.
+
+### Round 5 close-out (TR-052, TR-058)
+
+Sabo launch reserves flight plus the 9-step hop. If a fallback is re-chosen
+with fewer than or exactly 9 steps left, it lands directly instead of scheduling
+a hop beyond the round. Regression coverage includes late launch refusal,
+a late filled sink, and a planned adjacent counter occupied mid-flight; the
+counter case runs through tabaoRush.step. Co-op end-of-round clearing does
+not introduce saboEvents.
+
+Watchers retain required player-result rows with their own zero score and
+competition-ranked place. The platform checkResults contract requires every
+match player in results, so omitting watchers is not valid. Watchers receive
+no team result credit; team rows are unchanged. The 5–3 case checks both the
+watcher's place and the losing cooks' places against checkResults.
+
+The round-4 PERF command above is the sole check command; add
+T14A_EVIDENCE=1 only when intentionally refreshing perf.json. Round 5 refreshes
+that evidence after the guard change. See checks-round4.md for historical
+validation and checks-round5.md for this change.
+
+Requests: the round-4 integrator PERF dispatch request and the end-to-end
+two-star T-14c / TV UAT limitation remain open. No commits, git commands,
+DOM or browser tests.
+
+Round-5 validation: all 113 requested tests passed across the initial run
+and a focused rerun correcting two new fixture errors (111 initially passed;
+5 selected cases passed on rerun). Final build typecheck, changed-file ESLint
+and design lint passed. Refreshed PERF-040 p95 ms: 0.024833 / 0.017042 /
+0.018542; p99 ms: 0.051708 / 0.026291 / 0.026625, 12,600 samples per arena.
