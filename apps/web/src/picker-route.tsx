@@ -53,8 +53,10 @@ function ReadyGamePicker({ state, room, setup = null, localDevice = 'keyboard' }
     return () => { window.removeEventListener('resize', measure); };
   }, []);
   useLayoutEffect(() => {
-    // Capture every painted rectangle before cancellation, including focus translations.
-    const visible = pickerRects(tiles.current);
+    const screen = tiles.current.values().next().value?.closest<HTMLElement>('.screen');
+    const scale = screen ? screen.getBoundingClientRect().width / screen.offsetWidth : 1;
+    // Read in-flight geometry against its saved destination before cancellation.
+    const visible = pickerRects(tiles.current, scale);
     for (const [id, clip] of clips.current) { const box = clip.interrupt(); if (box) visible.set(id, box as DOMRect); }
     for (const animation of animations.current) animation.cancel();
     animations.current = [];
@@ -66,8 +68,6 @@ function ReadyGamePicker({ state, room, setup = null, localDevice = 'keyboard' }
     const changingSize = wasExpanded !== expanded;
     setCovered(!changingSize && expanded);
     const slow = import.meta.env.DEV ? Math.max(1, Number(new URLSearchParams(location.search).get('slow')) || 1) : 1;
-    const screen = tiles.current.values().next().value?.closest<HTMLElement>('.screen');
-    const scale = screen ? screen.getBoundingClientRect().width / screen.offsetWidth : 1;
     const rect = (r: Pick<DOMRect, 'left' | 'top' | 'width' | 'height'>) => ({ left: r.left / scale, top: r.top / scale, width: r.width / scale, height: r.height / scale });
     const targets = pickerLayout(tiles.current, state.focus, expanded);
     for (const [id, tile] of tiles.current) {
