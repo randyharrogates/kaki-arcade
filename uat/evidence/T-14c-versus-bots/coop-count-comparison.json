@@ -1,6 +1,6 @@
 {
-  "baseline": "T-12b round5-matrix-final.json and round6-trolley.log; snapshots retained alongside this file",
-  "baselineSha256": "ec4b42e9c1b54f970466ab383d6836c0ab1f52b92b939a7887338ef81f820e64",
+  "round": 2,
+  "baseline": "retained T-12b matrix/trolley snapshots; every-level snapshot from round 1 regression log",
   "namedRegressions": {
     "matrix": {
       "cases": 66,
@@ -28,5 +28,11 @@
       "cases": 24,
       "changes": []
     }
-  }
+  },
+  "pin": {
+    "case": "2/809/8",
+    "floor": 16,
+    "actual": 16
+  },
+  "round1Minus1Floor": "unchanged; matrix assertions passed"
 }

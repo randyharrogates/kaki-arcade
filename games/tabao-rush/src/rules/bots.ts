@@ -38,7 +38,11 @@ export interface BotPlan {
   readonly y?: number;
   readonly stalled?: number;
 }
-const inKitchen = (s: TabaoState, c: Cook, tile: number) => !s.versus || (tile % s.level.width < Math.floor(s.level.width / 2)) === (c.kitchen === s.level.kitchenIds?.[0]) && tile % s.level.width !== Math.floor(s.level.width / 2);
+function kitchenSide(s: TabaoState, kitchen: string | undefined, tile: number): boolean {
+  const x = tile % s.level.width, middle = Math.floor(s.level.width / 2);
+  return x !== middle && (x < middle) === (kitchen === s.level.kitchenIds?.[0]);
+}
+const inKitchen = (s: TabaoState, c: Cook, tile: number) => !s.versus || kitchenSide(s, c.kitchen, tile);
 const ownTile = (s: TabaoState, c: Cook) => Math.floor(c.y) * s.level.width + Math.floor(c.x);
 function neighbours(s: TabaoState, tile: number): number[] {
   return [-s.level.width, 1, s.level.width, -1].map(d => tile + d).filter(t =>
@@ -141,11 +145,10 @@ function transport(s: TabaoState, c: Cook, station: Station, goal: number, block
   }
   return result;
 }
-function humanAccess(s: TabaoState, tile: number): boolean {
+function humanAccess(s: TabaoState, kitchen: string | undefined, tile: number): boolean {
   if (s.versus) {
     if (s.level.twists?.some(t => t.tiles?.includes(tile))) return false;
-    const kitchen = Object.values(s.stations ?? {})[0]?.kitchen;
-    if (kitchen && (tile % s.level.width < s.level.width / 2) !== (kitchen === s.level.kitchenIds?.[0])) return false;
+    if (!kitchenSide(s, kitchen, tile)) return false;
   }
   return neighbours(s,tile).some(at => !s.cooks.some(h => !s.players.find(p => p.id === h.id)?.bot && ownTile(s,h) === at));
 }
@@ -189,18 +192,18 @@ function task(s: TabaoState, c: Cook, reserved: Set<number>, orderIndex: number,
   const matches = (expected: string, actual: string | undefined) => expected === actual || expected === 'drink' && (actual === 'kopi' || actual === 'teh');
     const pending = s.kitchens?.find(k => k.id === (c.kitchen ?? 'coop'))?.orders ?? [];
   if (s.versus && s.level.twists?.some(t => t.kind === 'trade-across')) {
-    const left = c.kitchen === s.level.kitchenIds?.[0];
-    const surplus = left ? 'cucumber' : 'chicken';
-    const opposite = (tile: number) => left ? tile % s.level.width > 7 : tile % s.level.width < 7;
+    const supply = s.botTrade?.[c.kitchen ?? ''];
+    const surplus = supply?.ingredient;
+    const opposite = (tile: number) => !kitchenSide(s,c.kitchen,tile) && tile % s.level.width !== Math.floor(s.level.width / 2);
     const delivered = items(s).flatMap(i => {
       const there = i.place.kind === 'floor' || i.place.kind === 'counter' ? opposite(i.place.tile)
         : i.place.kind === 'held' ? s.cooks.some(other => other.id === (i.place.kind === 'held' ? i.place.cook : '') && other.kitchen !== c.kitchen)
-        : true;
+        : opposite(i.place.rest.tile);
       return there ? food(i) : [];
     }).filter(i => i.ingredient === surplus).length;
     const sending = s.cooks.some(other => other.id !== c.id && other.kitchen === c.kitchen && s.inventory.held[other.id]?.ingredient === surplus && s.inventory.held[other.id]?.kind === 'raw');
-    if (held?.kind === 'raw' && held.ingredient === surplus && delivered < 2) return { tile: 37, throw: true };
-    if (!held && delivered < 2 && !sending) {
+    if (surplus && held?.kind === 'raw' && held.ingredient === surplus && delivered < 2) return { tile: supply.tile, throw: true };
+    if (!held && surplus && delivered < 2 && !sending) {
       const tile = s.botCrates?.[surplus];
       if (tile !== undefined && !reserved.has(tile)) return { tile };
     }
@@ -222,7 +225,7 @@ function task(s: TabaoState, c: Cook, reserved: Set<number>, orderIndex: number,
     if ('dish' in completed) {
       if(s.versus && s.gold?.dish === completed.dish) return { tile: s.level.twists?.find(t => t.kind === 'gold-order')?.tiles?.[0] ?? -1 };
       if(pending.some(o=>o.dish===completed.dish)) return result(kitchenStations.find(t=>t.type==='serving'));
-      const shelf=s.level.tiles.flatMap((tile,at)=>tile.kind==='counter' && !s.inventory.counters[at] && !s.inventory.reserved[at] && !reserved.has(at) && humanAccess(s,at) ? [at] : []).sort((a,b)=>distance(s,c,a)-distance(s,c,b))[0];
+      const shelf=s.level.tiles.flatMap((tile,at)=>tile.kind==='counter' && !s.inventory.counters[at] && !s.inventory.reserved[at] && !reserved.has(at) && humanAccess(s,c.kitchen,at) ? [at] : []).sort((a,b)=>distance(s,c,a)-distance(s,c,b))[0];
       return shelf===undefined ? undefined : {tile:shelf};
     }
     if (containerOf(held)) {
@@ -233,7 +236,7 @@ function task(s: TabaoState, c: Cook, reserved: Set<number>, orderIndex: number,
         const counter=compatible ? find('plating',t=>!t.content) : undefined;
         if(counter) return result(counter);
         if(s.botBuilt?.includes(held.id) && !compatible) return result(find('bin'));
-        const shelf=s.level.tiles.findIndex((tile,at)=>tile.kind==='counter' && !s.inventory.counters[at] && !s.inventory.reserved[at] && humanAccess(s,at));
+        const shelf=s.level.tiles.findIndex((tile,at)=>tile.kind==='counter' && !s.inventory.counters[at] && !s.inventory.reserved[at] && humanAccess(s,c.kitchen,at));
         return shelf<0 ? undefined : {tile:shelf};
       }
       const empty = stations.find(t=>t.type==='plating' && !t.content && (s.level.allowedDishes?.length===1 ? recipe?.container : RECIPES.find(r=>r.id===s.botJobs?.[t.tile]?.dish)?.container)===containerOf(held));
@@ -251,7 +254,7 @@ function task(s: TabaoState, c: Cook, reserved: Set<number>, orderIndex: number,
       if(destination) return result(destination);
       const needed=!!recipe?.ingredients.some(p=>matches(p.ingredient,held.ingredient)) || Object.values(s.botJobs ?? {}).some(j=>RECIPES.find(r=>r.id===j.dish)?.ingredients.some(p=>matches(p.ingredient,held.ingredient)));
       if(!needed) {
-        const shelf=s.level.tiles.findIndex((tile,at)=>tile.kind==='counter' && !s.inventory.counters[at] && !s.inventory.reserved[at] && !reserved.has(at) && humanAccess(s,at));
+        const shelf=s.level.tiles.findIndex((tile,at)=>tile.kind==='counter' && !s.inventory.counters[at] && !s.inventory.reserved[at] && !reserved.has(at) && humanAccess(s,c.kitchen,at));
         if(shelf>=0) return {tile:shelf};
       }
       return undefined;
@@ -282,7 +285,7 @@ function task(s: TabaoState, c: Cook, reserved: Set<number>, orderIndex: number,
   // A sole worker uses existing stock and finishes its plate before washing.
   const sharedWorkspaces=kitchenStations.filter(t => t.type === 'plating').length > 1;
   const replenish=parallelCrew || sharedWorkspaces ? cleanStock <= 1 && (!plate?.content || cleaner) : cleanStock === 0 && !plate?.content;
-  if (s.level.allowedDishes?.length !== 1 && cleaning && (replenish || stations.some(t=>t.type==='sink' && t.content))) return cleaning;
+  if ((s.versus || s.level.allowedDishes?.length !== 1) && cleaning && (replenish || stations.some(t=>t.type==='sink' && t.content))) return cleaning;
   if (!job.preparing && recipe && plate) {
     if (plate.content) {
       if ('dish' in checkRecipe(plate.content)) return result(plate);
@@ -526,7 +529,7 @@ function kitchenBotInputs(state: TabaoState, inputs: StepInputs): { state: Tabao
     const blockedFor = Object.entries(plans).some(([id,p])=>id!==cook.id && p.waitingFor===ownTile(state,cook)) ? (previous?.blockedFor ?? 0)+1 : 0;
     const conflictAt = conflict ? state.tick : previous?.conflictAt ?? 0;
     let congested = conflict ? (previous?.congested ?? 0)+1 : state.tick-conflictAt > 60 ? 0 : previous?.congested ?? 0;
-    if ((state.versus && state.tick-stillAt >= 480 || blockedFor >= 240 || conflict && congested >= 120 || state.tick-stillAt >= 240 && (choice || ownTile(state,cook) !== previous?.target || !parkingTiles.includes(ownTile(state,cook)) || Object.values(plans).some(p=>p.waitingFor===ownTile(state,cook)))) && yieldUntil <= state.tick) {
+    if ((blockedFor >= 240 || conflict && congested >= 120 || state.tick-stillAt >= 240 && (choice || ownTile(state,cook) !== previous?.target || !parkingTiles.includes(ownTile(state,cook)) || Object.values(plans).some(p=>p.waitingFor===ownTile(state,cook)))) && yieldUntil <= state.tick) {
       congested = 0;
       const obstruction = conflict ?? state.cooks.find(other => other.id !== cook.id && Math.hypot(other.x-cook.x,other.y-cook.y)<0.9);
       const start = ownTile(state,cook);
@@ -729,19 +732,31 @@ export function botInputs(state: TabaoState, inputs: StepInputs): { state: Tabao
   if (!state.players.some(p => p.bot)) return { state, inputs };
   if (!state.versus) return kitchenBotInputs(state, inputs);
   let next = state, driven = inputs;
-  const present = new Set(items(state).map(i => i.id));
   for (const kitchen of state.level.kitchenIds ?? []) {
     if (!state.cooks.some(c => c.kitchen === kitchen && state.players.some(p => p.id === c.id && p.bot))) continue;
-    const local = (tile: number) => kitchen === state.level.kitchenIds?.[0] ? tile % state.level.width < state.level.width / 2 : tile % state.level.width > state.level.width / 2;
-    const pantry = state.level.twists?.find(t => t.kind === 'shared-pantry');
-    const crates = Object.fromEntries(state.level.tiles.flatMap((tile, index) => local(index) && tile.kind === 'station' && tile.ingredient ? [[tile.ingredient, index]] : []));
-    if (pantry?.ingredient && pantry.tiles?.[0] !== undefined) crates[pantry.ingredient] = pantry.tiles[0];
-    const scoped = { ...next, players: next.players.map(p => ({ ...p, bot: !!p.bot && next.cooks.some(c => c.id === p.id && c.kitchen === kitchen) })),
+    const local = (tile: number) => kitchenSide(state,kitchen,tile);
+    let crates = next.botKitchenCrates?.[kitchen];
+    if (!crates) {
+      const pantry = state.level.twists?.find(t => t.kind === 'shared-pantry');
+      const lookup: Record<string,number> = Object.fromEntries(state.level.tiles.flatMap((tile, index) => local(index) && tile.kind === 'station' && tile.ingredient ? [[tile.ingredient, index]] : []));
+      if (pantry?.ingredient && pantry.tiles?.[0] !== undefined) lookup[pantry.ingredient] = pantry.tiles[0];
+      crates = lookup;
+      const trade = state.level.twists?.find(t => t.kind === 'trade-across');
+      const ingredient = trade && Object.keys(lookup).find(ingredient =>
+        state.level.tiles.some((tile, at) => tile.kind === 'station' && tile.ingredient === ingredient && local(at)) &&
+        !state.level.tiles.some((tile, at) => tile.kind === 'station' && tile.ingredient === ingredient && !local(at)));
+      const tile = trade?.tiles?.filter(tile => neighbours(state,tile).some(local)).sort((a,b) =>
+        Math.abs(Math.floor(a/state.level.width)+0.5-state.level.height/2)-Math.abs(Math.floor(b/state.level.width)+0.5-state.level.height/2))[0];
+      next = { ...next, botKitchenCrates: { ...next.botKitchenCrates, [kitchen]: crates },
+        ...(ingredient && tile !== undefined ? { botTrade: { ...next.botTrade, [kitchen]: { ingredient, tile } } } : {}) };
+    }
+    const otherBots = next.cooks.some(c => c.kitchen !== kitchen && next.players.some(p => p.id === c.id && p.bot));
+    const scoped = { ...next, players: otherBots ? next.players.map(p => ({ ...p, bot: !!p.bot && next.cooks.some(c => c.id === p.id && c.kitchen === kitchen) })) : next.players,
       stations: Object.fromEntries(Object.entries(next.stations ?? {}).filter(([,t]) => t.kitchen === kitchen)), botCrates: crates,
       botJobs: Object.fromEntries(Object.entries(next.botJobs ?? {}).filter(([tile]) => local(Number(tile)))) };
     const result = kitchenBotInputs(scoped, driven);
-    next = { ...next, botPlans: result.state.botPlans ?? {}, botParking: result.state.botParking ?? [], botBuilt: [...new Set([...(next.botBuilt ?? []), ...(result.state.botBuilt ?? [])])].filter(id => present.has(id)),
-      botJobs: { ...next.botJobs, ...result.state.botJobs } };
+    next = { ...next, botPlans: result.state.botPlans ?? {}, botParking: result.state.botParking ?? [], botBuilt: result.state.botBuilt ?? [], botServed: result.state.botServed ?? {}, botBridge: result.state.botBridge,
+      botJobs: { ...Object.fromEntries(Object.entries(next.botJobs ?? {}).filter(([tile]) => !local(Number(tile)))), ...result.state.botJobs } };
     driven = result.inputs;
   }
   return { state: next, inputs: driven };

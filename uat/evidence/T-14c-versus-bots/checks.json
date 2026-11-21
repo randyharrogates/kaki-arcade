@@ -1,8 +1,11 @@
 {
+  "round": 2,
   "requirements": [
-    "TR-053",
     "TR-052",
-    "TR-058"
+    "TR-053",
+    "TR-056",
+    "TR-058",
+    "TR-061"
   ],
   "environment": {
     "VITEST_MAX_WORKERS": "2",
@@ -15,54 +18,100 @@
   },
   "checks": [
     {
-      "command": "pnpm exec vitest run games/tabao-rush/src/rules/versus-bots.test.ts --silent=false --reporter=verbose",
-      "exit": 0,
-      "passed": 22,
-      "log": "new-tests.txt"
+      "check": "versus",
+      "log": "round2-versus.txt",
+      "summary": [
+        "Test Files  1 passed (1)",
+        "Tests  15 passed (15)",
+        "Duration  8.97s (transform 211ms, setup 0ms, import 260ms, tests 8.64s, environment 0ms)"
+      ],
+      "exit": 0
     },
     {
-      "command": "pnpm exec vitest run games/tabao-rush/src/rules/bots-round2-matrix.test.ts games/tabao-rush/src/rules/bots-every-level.test.ts games/tabao-rush/src/rules/trolley-bots.test.ts games/tabao-rush/src/rules/versus.test.ts games/tabao-rush/src/levels/levels.test.ts",
-      "exit": 0,
-      "files": 5,
-      "passed": 234,
-      "log": "regressions.txt"
+      "check": "bots",
+      "log": "round2-bots.txt",
+      "summary": [
+        "Test Files  1 passed (1)",
+        "Tests  61 passed | 1 expected fail (62)",
+        "Duration  141.74s (transform 185ms, setup 0ms, import 231ms, tests 141.44s, environment 0ms)"
+      ],
+      "exit": 0
     },
     {
-      "command": "pnpm exec vitest run games/tabao-rush --exclude '**/*.dom.test.ts'",
-      "exit": 0,
-      "files": 63,
-      "passed": 1001,
-      "expectedFail": 1,
-      "total": 1002,
-      "log": "game-non-dom.txt"
+      "check": "matrix",
+      "log": "round2-matrix.txt",
+      "summary": [
+        "Test Files  1 passed (1)",
+        "Tests  66 passed (66)",
+        "Duration  102.61s (transform 189ms, setup 0ms, import 234ms, tests 102.30s, environment 0ms)"
+      ],
+      "exit": 0
     },
     {
-      "command": "pnpm exec tsc -b tsconfig.build.json",
-      "exit": 0,
-      "log": "typecheck.txt"
+      "check": "every-level",
+      "log": "round2-every-level.txt",
+      "summary": [
+        "Test Files  1 passed (1)",
+        "Tests  32 passed (32)",
+        "Duration  121.21s (transform 184ms, setup 0ms, import 228ms, tests 120.91s, environment 0ms)"
+      ],
+      "exit": 0
     },
     {
-      "command": "pnpm exec eslint games/tabao-rush/src/rules/bots.ts games/tabao-rush/src/rules/cook-picker.ts games/tabao-rush/src/rules/game.ts games/tabao-rush/src/rules/versus-bots.test.ts --max-warnings 0",
-      "exit": 0,
-      "log": "eslint.txt"
+      "check": "trolley",
+      "log": "round2-trolley.txt",
+      "summary": [
+        "Test Files  1 passed (1)",
+        "Tests  24 passed (24)",
+        "Duration  81.15s (transform 241ms, setup 0ms, import 298ms, tests 80.76s, environment 0ms)"
+      ],
+      "exit": 0
     },
     {
-      "command": "pnpm run lint:design",
-      "exit": 0,
-      "scannedFiles": 708,
-      "log": "design-lint.txt"
+      "check": "versus-regression",
+      "log": "round2-versus-regression.txt",
+      "summary": [
+        "Test Files  1 passed (1)",
+        "Tests  40 passed (40)",
+        "Duration  218.16s (transform 244ms, setup 0ms, import 301ms, tests 217.78s, environment 0ms)"
+      ],
+      "exit": 0
     },
     {
-      "command": "pnpm exec vitest run games/tabao-rush/src/rules/versus-bots.test.ts -t 'late joins|planner source|arena 2 2v1 seed 808|production smaller'",
-      "exit": 0,
-      "passed": 4,
-      "unselected": 18,
-      "log": "post-lint-focused.txt"
+      "check": "typecheck",
+      "log": "round2-typecheck.txt",
+      "summary": [],
+      "exit": 0
+    },
+    {
+      "check": "eslint",
+      "log": "round2-eslint.txt",
+      "summary": [],
+      "exit": 0
+    },
+    {
+      "check": "design-lint",
+      "log": "round2-design-lint.txt",
+      "summary": [],
+      "exit": 0
+    },
+    {
+      "check": "game-non-dom",
+      "log": "round2-game-non-dom.txt",
+      "summary": [
+        "Test Files  63 passed (63)",
+        "Tests  994 passed | 1 expected fail (995)",
+        "Duration  775.56s (transform 1.06s, setup 0ms, import 4.97s, tests 1541.00s, environment 3ms)"
+      ],
+      "exit": 0
     }
   ],
-  "validationBoundary": "Full non-DOM run once, before behaviour-preserving ESLint cleanups. Final TypeScript, ESLint, design lint and four focused cases passed after those cleanups. See slice note.",
+  "fullNonDomRuns": 1,
+  "validationBoundary": "Full run once on final production code; afterwards only test assertions were tightened to require surplus chicken and route Ready through game.step. All 15 final tests, TypeScript, ESLint and design lint passed afterwards; all nine production case results match the full run.",
   "gitCommands": false,
   "commits": false,
+  "network": false,
+  "installs": false,
   "browserTests": false,
   "domTests": false
 }

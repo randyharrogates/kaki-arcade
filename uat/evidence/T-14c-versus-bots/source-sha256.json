@@ -1,6 +1,7 @@
 {
-  "games/tabao-rush/src/rules/bots.ts": "2d59f7d26ab2321171c89678afb8dea88a3451f77b830d98897ab59f8c14f00f",
+  "games/tabao-rush/src/rules/bots.ts": "31b7316b0f9dd06082d4b74e5acdc1da39bf9471caac0289f3972dd13a245be7",
   "games/tabao-rush/src/rules/cook-picker.ts": "b7bade036b9e16ffc4e77165b1f1b324bee6daf789f833027167aa6db37f5e08",
-  "games/tabao-rush/src/rules/game.ts": "9be6e5d32eec1f8e22b5b8eb06752ba26f910d92a755890f57aec75bebb7702f",
-  "games/tabao-rush/src/rules/versus-bots.test.ts": "85a528699138d89aab5bb9fe82eacab97a8f4be597ad43192461d17b6feaf686"
+  "games/tabao-rush/src/rules/game.ts": "2928fe0b739aa133a7d415781c5f89163ef0a1c22e2b94b6f17862744dac916c",
+  "games/tabao-rush/src/rules/state.ts": "da845a0624fffaef1f9c006cee6f76a9247d6fd1e9c386933583cda202915296",
+  "games/tabao-rush/src/rules/versus-bots.test.ts": "7b36d0c69c4bd8b25e939005c55d55bdeea34bf3c4329ac1e9ba4cfce7b8660a"
 }

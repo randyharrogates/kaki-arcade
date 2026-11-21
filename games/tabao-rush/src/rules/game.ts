@@ -107,19 +107,19 @@ export const tabaoRush: GameModule<TabaoState> = {
     return next.tick < next.endTick ? arriveOrders(next) : next;
   },
   join(state, player) {
-    if (state.versus && (player.team === undefined || state.cooks.filter(c => c.kitchen === state.level.kitchenIds?.[player.team ?? 0] && !state.players.some(p => p.id === c.id && p.bot)).length >= 4)) {
-      if (state.players.some(p => p.id === player.id)) return state;
-      return { ...state, players: [...state.players, { ...participant(player, state.tick), spectating: true }].sort((a, b) => a.seat - b.seat) };
-    }
     const hadBots = state.players.some(p => p.bot);
     // Free a simulation seat in every phase before admitting a phone.
     if (!state.players.some(p => p.id === player.id)) {
-      const replaced = state.versus ? state.players.find(p => p.bot && p.team === player.team && p.seat === player.seat) ?? state.players.find(p => p.bot && p.team === player.team) : state.players.find(p => p.bot && p.seat === player.seat) ?? (state.players.length >= (state.teamSize ?? 8) ? state.players.findLast(p => p.bot) : undefined);
+      const replaced = state.versus ? undefined : state.players.find(p => p.bot && p.seat === player.seat) ?? (state.players.length >= (state.teamSize ?? 8) ? state.players.findLast(p => p.bot) : undefined);
       if (replaced) state = tabaoRush.leave(state, replaced.id);
       if (state.versus && state.players.some(p => p.bot && p.seat === player.seat)) {
-        const spare = Array.from({ length: 8 }, (_, i) => i + 1).find(seat => seat !== player.seat && !state.players.some(p => p.seat === seat));
-        if (spare !== undefined) state = { ...state, players: state.players.map(p => p.bot && p.seat === player.seat ? { ...p, seat: spare, colour: `seat-${String(spare)}` as typeof p.colour } : p) };
+        const spare = Array.from({ length: state.players.length + 1 }, (_, i) => i + 1).find(seat => seat !== player.seat && !state.players.some(p => p.seat === seat));
+        if (spare !== undefined) state = { ...state, players: state.players.map(p => p.bot && p.seat === player.seat ? { ...p, seat: spare, colour: spare <= 8 ? `seat-${String(spare)}` as typeof p.colour : p.colour } : p) };
       }
+    }
+    if (state.versus && (player.team === undefined || state.cooks.filter(c => c.kitchen === state.level.kitchenIds?.[player.team ?? 0] && !state.players.some(p => p.id === c.id && p.bot)).length >= 4)) {
+      if (state.players.some(p => p.id === player.id)) return state;
+      return { ...state, players: [...state.players, { ...participant(player, state.tick), spectating: true }].sort((a, b) => a.seat - b.seat) };
     }
     if (state.players.some((entry) => entry.id === player.id) || state.players.filter(p => !p.bot).length >= 8) {
       return state;
