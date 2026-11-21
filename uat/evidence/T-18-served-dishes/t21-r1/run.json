@@ -1,0 +1,54 @@
+{
+  "slice": "T-18-served-dishes",
+  "status": "failed",
+  "error": "page.evaluate: Error: Unsupported station state: serving / done\n    at stationLayers (http://127.0.0.1:6370/@fs/Users/randy/projects/personal/web-apps/kaki-arcade-wt/T-21/games/tabao-rush/host/station-art.ts:5:21)\n    at Object.update (http://127.0.0.1:6370/@fs/Users/randy/projects/personal/web-apps/kaki-arcade-wt/T-21/games/tabao-rush/host/panels.ts:736:53)\n    at Object.update (http://127.0.0.1:6370/@fs/Users/randy/projects/personal/web-apps/kaki-arcade-wt/T-21/games/tabao-rush/host/screen.ts:502:10)\n    at Object.update (http://127.0.0.1:6370/@fs/Users/randy/projects/personal/web-apps/kaki-arcade-wt/T-21/games/tabao-rush/host/index.ts:16:12)\n    at publish (http://127.0.0.1:6370/@fs/Users/randy/projects/personal/web-apps/kaki-arcade-wt/T-21/games/tabao-rush/dev/renderer.fixture.ts:34:10)\n    at fixture (http://127.0.0.1:6370/@fs/Users/randy/projects/personal/web-apps/kaki-arcade-wt/T-21/games/tabao-rush/dev/renderer.fixture.ts:355:3)\n    at eval (eval at evaluate (:370:30), <anonymous>:1:87)\n    at UtilityScript.evaluate (<anonymous>:372:16)\n    at UtilityScript.<anonymous> (<anonymous>:1:44)\n    at _Page.evaluate (/Users/randy/projects/personal/web-apps/kaki-arcade-wt/T-21/tools/uat/harness.ts:107:16)\n    at /Users/randy/projects/personal/web-apps/kaki-arcade-wt/T-21/uat/slices/T-18-served-dishes.mjs:9:18\n    at async deadline (/Users/randy/projects/personal/web-apps/kaki-arcade-wt/T-21/tools/uat/core.ts:193:16)\n    at async Harness.step (/Users/randy/projects/personal/web-apps/kaki-arcade-wt/T-21/tools/uat/harness.ts:122:26)\n    at async servedDishes (/Users/randy/projects/personal/web-apps/kaki-arcade-wt/T-21/uat/slices/T-18-served-dishes.mjs:5:149)\n    at async work (/Users/randy/projects/personal/web-apps/kaki-arcade-wt/T-21/tools/uat/runner.ts:118:7)\n    at async Module.run (/Users/randy/projects/personal/web-apps/kaki-arcade-wt/T-21/tools/uat/runner.ts:126:5)\n    at async file:///Users/randy/projects/personal/web-apps/kaki-arcade-wt/T-21/tools/uat/run.mjs:20:1",
+  "engines": {
+    "host": {
+      "engine": "chromium",
+      "version": "156.0.8078.4"
+    },
+    "phone": {
+      "engine": "chromium (legacy iPhone emulation)",
+      "version": "156.0.8078.4"
+    }
+  },
+  "command": "node tools/uat/run.mjs -- T-18-served-dishes --phones 8 --timeout-min 20 --max-mb 32 --out t21-r1",
+  "commit": "3935db19aa976341b4fd2b6a41a4c6867fec9429",
+  "viewports": [],
+  "steps": [
+    {
+      "name": "full kopi servings at 1920",
+      "ms": 2171.711792,
+      "status": "failed",
+      "error": "page.evaluate: Error: Unsupported station state: serving / done\n    at stationLayers (http://127.0.0.1:6370/@fs/Users/randy/projects/personal/web-apps/kaki-arcade-wt/T-21/games/tabao-rush/host/station-art.ts:5:21)\n    at Object.update (http://127.0.0.1:6370/@fs/Users/randy/projects/personal/web-apps/kaki-arcade-wt/T-21/games/tabao-rush/host/panels.ts:736:53)\n    at Object.update (http://127.0.0.1:6370/@fs/Users/randy/projects/personal/web-apps/kaki-arcade-wt/T-21/games/tabao-rush/host/screen.ts:502:10)\n    at Object.update (http://127.0.0.1:6370/@fs/Users/randy/projects/personal/web-apps/kaki-arcade-wt/T-21/games/tabao-rush/host/index.ts:16:12)\n    at publish (http://127.0.0.1:6370/@fs/Users/randy/projects/personal/web-apps/kaki-arcade-wt/T-21/games/tabao-rush/dev/renderer.fixture.ts:34:10)\n    at fixture (http://127.0.0.1:6370/@fs/Users/randy/projects/personal/web-apps/kaki-arcade-wt/T-21/games/tabao-rush/dev/renderer.fixture.ts:355:3)\n    at eval (eval at evaluate (:370:30), <anonymous>:1:87)\n    at UtilityScript.evaluate (<anonymous>:372:16)\n    at UtilityScript.<anonymous> (<anonymous>:1:44)\n    at _Page.evaluate (/Users/randy/projects/personal/web-apps/kaki-arcade-wt/T-21/tools/uat/harness.ts:107:16)\n    at /Users/randy/projects/personal/web-apps/kaki-arcade-wt/T-21/uat/slices/T-18-served-dishes.mjs:9:18\n    at async deadline (/Users/randy/projects/personal/web-apps/kaki-arcade-wt/T-21/tools/uat/core.ts:193:16)\n    at async Harness.step (/Users/randy/projects/personal/web-apps/kaki-arcade-wt/T-21/tools/uat/harness.ts:122:26)\n    at async servedDishes (/Users/randy/projects/personal/web-apps/kaki-arcade-wt/T-21/uat/slices/T-18-served-dishes.mjs:5:149)\n    at async work (/Users/randy/projects/personal/web-apps/kaki-arcade-wt/T-21/tools/uat/runner.ts:118:7)\n    at async Module.run (/Users/randy/projects/personal/web-apps/kaki-arcade-wt/T-21/tools/uat/runner.ts:126:5)\n    at async file:///Users/randy/projects/personal/web-apps/kaki-arcade-wt/T-21/tools/uat/run.mjs:20:1",
+      "notes": {}
+    }
+  ],
+  "joins": [],
+  "errors": [],
+  "shotStates": [],
+  "roomFailures": [],
+  "screenshots": [
+    "01-host-failure.png"
+  ],
+  "files": [
+    {
+      "file": ".uat-run",
+      "bytes": 37
+    },
+    {
+      "file": "01-host-failure.png",
+      "bytes": 1175085
+    },
+    {
+      "file": "REPORT.md",
+      "bytes": 901
+    },
+    {
+      "file": "run.json",
+      "bytes": 5111
+    }
+  ],
+  "totalBytes": 1181134,
+  "maxBytes": 33554432
+}

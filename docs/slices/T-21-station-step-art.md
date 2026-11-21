@@ -266,3 +266,71 @@ Requests: integrator rerun the updated DOM test and T-07 versus showcase at 1920
 and 1280, inspecting Char kway teow, full titles and all icons. If the UAT environment
 injects a display webfont outside this checkout, provide that loader/asset so the DOM
 test can reproduce it; the test currently mirrors the checked-in host loader.
+
+## Round 9 — D-386 versus icon size and centring
+
+Requirements: TR-001, TR-058; D-220, D-386 (main docs/DECISIONS.md).
+
+Implemented round 8 with D-386's decided sizes: 34 px for up to three icons,
+28 px for four, a 5 px token gap, one horizontally centred row inside the existing
+144 px card. Recipe order and container-last mapping are unchanged. The row is
+vertically centred between the title's measured bottom + 5 px and the urgency
+mark's top − 5 px, reserving that band even when the mark is hidden. The patience
+bar remains below the urgency band. Larger rows can select the existing complete,
+width-constrained 21 px title fallback.
+
+A-11 packs 34 px full-detail and 17 px half-detail frames. Step-icon atlases now
+always preload full detail, including on half-detail displays; their per-frame
+texture divisor is 1, while other half-detail art keeps divisor 2. Thus versus
+icons use scale 1 or 28/34, never enlarged 17 px frames. The shared co-op drawing
+also uses these full-detail step textures at its existing 34 px size. No assets
+are fetched during play and pooled sprites are retained.
+
+Unit coverage checks 2, 3 and 4 icons against measured titles, exact sizes,
+horizontal bounds, vertical clearance and equal free space above/below the row.
+Loader coverage checks full step frames on both display detail settings. Existing
+title stubs now honour canvas fillText's maxWidth when the larger icons cause
+long names to select the existing fallback.
+
+Close-out: all checks passed, one at a time: text.test.ts and assets.test.ts
+(40 tests), pnpm exec tsc -b, ESLint on the five changed TypeScript files, and
+design lint (729 files). Both requested environment settings were applied.
+No git, DOM/browser tests, pnpm uat, installs or network commands ran.
+Evidence: uat/evidence/T-21-station-step-art/round-9-checks.md.
+
+Requests: integrator visually inspect versus cards at 1920 and 1280 with 2, 3 and
+4 icons, including urgent orders and long titles, and confirm sofa readability.
+No new screenshots or visual pass are claimed.
+
+## Round 10 — D-220 gaps, runtime clamp and showcase coverage
+
+Requirements: TR-001, TR-058; D-220, D-386, D-387.
+
+Two and three versus icons now use 34 px glyphs with the 13 px gap; four
+use 28 px glyphs with the 5 px gap. Row origins round to whole pixels.
+Oversized runtime rows clamp to four without throwing: the shared card painter
+selects the first three process icons and the final container. Load-time recipe
+validation remains fail-closed. The versus title size ladder is unchanged.
+
+Text unit coverage pins sizes, gaps, card bounds, a single row and container-last
+selection for 2–4 icons, integer placement for 1–4, and overflow clamping.
+
+The renderer fixture now ranks all RECIPE_LABELS titles by canvas-measured width
+at 21 px in the loaded display font. Both kitchens show the two-icon Kopi / teh,
+the widest title, and Kaya toast set. The stored glyph measurements identify
+Char kway teow as widest (150.765625 px; Kaya toast set is 129.78125 px).
+T-07 versus shots 105/106 (1920/1280) remain in place, with the two-icon recipe
+asserted and the runtime selected dish IDs recorded in coverage. No shots removed.
+
+Close-out: checks ran individually with VITEST_MAX_WORKERS=2 and
+PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false. text.test.ts passed (25 tests),
+screen.test.ts passed (23 tests), pnpm exec tsc -b passed, ESLint on all five
+changed code files passed, and design lint passed (729 files). ESLint initially
+rejected JSON.parse's unsafe assignment in the UAT metadata check; the final
+check reads the string attribute directly. No git, DOM/browser tests, pnpm uat,
+installs or network commands ran. Evidence:
+uat/evidence/T-21-station-step-art/round-10-checks.md.
+
+Requests: integrator run and visually inspect the retained T-07 versus shots
+105/106 at 1920 and 1280, checking the two-icon row, widest title, container-last
+order and sofa readability. Screenshots and visual acceptance remain pending.

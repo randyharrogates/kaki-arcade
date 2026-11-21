@@ -63,12 +63,17 @@ function cardLines(ctx:CanvasRenderingContext2D,value:string,width:number):strin
 }
 export const VERSUS_CARD_HEIGHT=144;
 export const VERSUS_URGENCY_Y=VERSUS_CARD_HEIGHT-space[21]-space[5]-space[34];
-/** A-11 supplies 34 px glyphs and 17 px half-detail glyphs. D-220 keeps one row. */
-export function versusIconRow(count:number){
-  const width=VERSUS_CARD_WIDTH-2*CARD_INSET;
-  const size=Math.min(space[34],(width-Math.max(0,count-1)*space[13])/Math.max(1,count));
-  if(count>4||size<space[34]/2)throw new Error('Versus step row exceeds atlas size floor');
-  return {size,gap:space[13],x:(VERSUS_CARD_WIDTH-count*size-Math.max(0,count-1)*space[13])/2};
+/** D-386: 34 px for up to three icons, 28 px for four, from A-11's
+ * 34 px frames (the packed 17 px half frames must never be enlarged). */
+export function versusIconRow(count:number,titleBottom=0){
+  count=Math.min(count,4);
+  const size=count===4?28:space[34],gap=count===4?space[5]:space[13];
+  const top=titleBottom+space[5],bottom=VERSUS_URGENCY_Y-space[5];
+  return {size,gap,x:Math.round((VERSUS_CARD_WIDTH-count*size-Math.max(0,count-1)*gap)/2),y:Math.round(top+(bottom-top-size)/2)};
+}
+/** Preserve the final container when malformed runtime data exceeds the row. */
+export function cardStepIcon(icons:readonly string[],index:number){
+  return index<3?icons[index]:index===3?icons[Math.max(3,icons.length-1)]:undefined;
 }
 /** Fit title ink and one icon row above the separate urgency and patience bands. */
 export function versusCardTitle(ctx:CanvasRenderingContext2D,value:string,iconCount=4){

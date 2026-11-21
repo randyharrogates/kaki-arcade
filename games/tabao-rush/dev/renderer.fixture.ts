@@ -1,4 +1,6 @@
 import { tutorialFixture, tutorialFixtureTick } from './tutorial.fixture';
+import { RECIPE_LABELS } from '../host/view-model';
+import { fontStack, tvType } from '../../../packages/ui/src/type';
 import { servedDishes } from './served-dishes.fixture';
 import { ConsoleScreen } from '../host';
 import { tabaoRush } from '../src/rules/game';
@@ -24,6 +26,16 @@ let state:TabaoState=tutorial?tutorialFixture(players):loaded.state, running=fal
 const root=document.createElement('main');document.body.append(root);
 const options=()=>({view:tabaoRush.publicView(state),width:innerWidth,height:innerHeight,detail});
 const screen=await mount(root,options());
+// Measure the loaded display face, rather than ranking titles by character count.
+await document.fonts.ready;
+const titleMeasure=document.createElement('canvas').getContext('2d');
+if(!titleMeasure)throw new Error('Title measurement canvas unavailable');
+titleMeasure.font=`${String(tvType.label)}px ${fontStack.display}`;
+const rankedRecipes=[...RECIPE_LABELS].sort((a,b)=>titleMeasure.measureText(b[1].name).width-titleMeasure.measureText(a[1].name).width);
+const longestDish=rankedRecipes[0]?.[0] ?? 'char-kway-teow';
+const twoIconDish=rankedRecipes.find(([,recipe])=>recipe.icons.length===2)?.[0];
+const versusDishes=[twoIconDish ?? 'chicken-rice',longestDish,'kaya-toast'];
+if(versus)document.documentElement.dataset.trVersusDishes=JSON.stringify(versusDishes);
 function publish(){screen.update(options());if(tutorial)document.documentElement.dataset.trPhase=state.phase;}
 function advance(){
   const frames=new Map<string,SampledInput>(players.map((p,i)=>[p.id,{held:0,pressed:0,released:0,age:0,seq:state.tick,axes:[Math.sin(state.tick/120+i),Math.cos(state.tick/120+i),0,0]}]));
@@ -75,7 +87,7 @@ function fixture(name:string,at=0){
     }
     state={...state,stations:varied};
   }
-  if(versus)state={...state,kitchens:state.kitchens?.map(k=>({...k,orders:k.orders.slice(0,3).map((order,i)=>({...order,dish:['chicken-rice','char-kway-teow','kaya-toast'][i] ?? 'chicken-rice'}))})) ?? []};
+  if(versus)state={...state,kitchens:state.kitchens?.map(k=>({...k,orders:k.orders.slice(0,3).map((order,i)=>({...order,dish:versusDishes[i] ?? 'chicken-rice'}))})) ?? []};
   if(name==='exit')state={...state,kitchens:state.kitchens?.map(k=>({...k,orders:k.orders.slice(1)})) ?? []};
   if(name==='serve')state={...state,orderEvents:[{type:'served',kitchen:'coop',order:0,dish:'chicken-rice',step:120,cook:players[0]?.id ?? '',seat:1,points:100,tip:12,delta:112}]};
   publish();

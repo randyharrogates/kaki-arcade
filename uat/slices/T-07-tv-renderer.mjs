@@ -146,6 +146,9 @@ export default async function tabaoScreen(h){
   await h.step('Versus card titles and step glyphs at both TV sizes',async()=>{
     await h.host.goto(`${h.origin}${demo}?players=8&versus=1`);
     await h.host.waitForFunction(()=>document.documentElement.dataset.trReady==='1');
+    const dishes=await h.host.locator('html').getAttribute('data-tr-versus-dishes');
+    assert.ok(dishes?.includes('"kopi-teh"'),'two-icon drinks/cup dish is visible');
+    h.coverage+=` Versus shots include Kopi / teh, the widest title measured at 21 px, and Kaya toast set: ${String(dishes)}.`;
     for(const [width,height] of /** @type {const} */ ([[1920,1080],[1280,720]])){
       await h.host.setViewportSize({width,height});await fixture(h.host,'showcase');await h.shot(`versus-cards-${String(width)}`);
     }
