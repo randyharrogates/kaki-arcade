@@ -7,8 +7,8 @@ export function viewChannel() {
   return {
     send(message: HostMessage, send: (message: HostMessage, revisioned?: boolean) => boolean): boolean {
       if (message.t !== 'view') return send(message);
-      // room-players is a reserved view kind.
-      if (message.view && typeof message.view === 'object' && !Array.isArray(message.view) && typeof message.view.kind === 'string' && ['room-players', 'rejoin-seats', 'rejoin-waiting'].includes(message.view.kind)) return send(message, false);
+      // Shell projections do not replace the phone’s current game/setup action revision.
+      if (message.view && typeof message.view === 'object' && !Array.isArray(message.view) && typeof message.view.kind === 'string' && ['room-players', 'rejoin-seats', 'rejoin-waiting', 'console-settings'].includes(message.view.kind)) return send(message, false);
       const wire = revision + 1;
       if (!send({ ...message, rev: wire })) return false;
       revision = wire; latest = { wire, source: message.rev }; return true;

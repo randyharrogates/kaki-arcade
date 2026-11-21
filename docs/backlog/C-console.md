@@ -209,3 +209,5 @@ that cannot reach the host directly. The fourth review's open items, to brief on
   per room for a short window (also closes the redial gap). **S4:** slice note is stale (round 4
   commit exists; `*.log` evidence is git-ignored).
 - Still needs Randy's real Cloudflare check before NET-003 and NET-004 can be done.
+| C-45 | After a finished game the leader's phone cannot open another game on the TV: the lobby settings view moved the phone-action revision fence and the phone never records that revision, so every picker press was dropped (batch rerun C-15; diagnosed 2026-11-21). Send `console-settings` outside the game revision space. | PLAT-011, CTRL-001 | C-44 | — | merged c5182b5c |
+| C-46 | A clock resync (≥ 100 ms of dropped frames, one ~200 ms frame) fell into host.sessionEvent's catch-all and ended the running match, returning the TV to the picker with no message (X-08 soak dry run: Wok Kaki at 8 phones bounced three times). Handle every session event explicitly; resync and waiting are presentation only. | NFR-REL, PLAT-020, PERF-030 | C-45 | — | merged 63cf9d52 |

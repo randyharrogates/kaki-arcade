@@ -1,5 +1,6 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import type { VNode } from 'preact';
+import { readFileSync } from 'node:fs';
 import { motionStatusHeight } from '@kaki/platform/private-placement';
 import { LayoutEngine } from './layout-renderer';
 import type { Layout, LayoutOutput } from './layout-types';
@@ -346,7 +347,7 @@ it('PP-005 D-164 names face-down grid targets by row-major index and preserves s
   });
 });
 
-it('PP-020 private notes stay at 13 while Points fits at 89', () => {
+it('PP-020 D-175 private notes stay at 13 while Points fits at 89', () => {
   const note = new PrivateNode(), stat = new PrivateNode(), panel = new PrivateNode(), root = new PrivateNode();
   note.classes.add('ka-layout-note');
   panel.querySelectorAll = selector => selector === '.ka-layout-text' ? [note] : selector === '.ka-private-stat-value' ? [stat] : [];
@@ -583,4 +584,47 @@ it('CTRL-002 timer is a full-width read-only part with no tap meaning', async ()
   invoke({ ...timerChild, props: { ...timerChild.props, revision:2 } } as VNode<Record<string,unknown>>);
   expect(hooks.deps.at(-1)).toEqual([20000,5000,false,2]);
   expect((timer.props as Record<string,unknown>).role).toBe('timer');
+});
+
+
+it('CTRL-002 K-14 scaled every layout clears copied texture and restores it only at full scale', () => {
+  const surface = { style:{} as Record<string,string>, removeAttribute:vi.fn((name:string) => {
+    if (name === 'style') surface.style = {};
+  }) };
+  const shell = { getBoundingClientRect:() => ({ left:0,top:0,width:667,height:375 }) };
+  const root = { cloneNode:() => null, querySelector:() => surface, closest:() => shell,
+    getBoundingClientRect:() => ({ left:0,top:55 }), parentElement:shell };
+  vi.stubGlobal('window',new EventTarget());
+  vi.stubGlobal('ResizeObserver',class { observe() { /* manual */ } disconnect() { /* manual */ } });
+  vi.stubGlobal('MutationObserver',class { observe() { /* manual */ } disconnect() { /* manual */ } });
+  const paint = { backgroundColor:'var(--ka-bg)',backgroundImage:'var(--ka-bg-treatment)',backgroundSize:'8px 8px',backgroundPosition:'0px 0px' };
+  const computed = vi.fn(() => paint);
+  vi.stubGlobal('getComputedStyle',computed);
+  const every = layoutFixtures.every;
+  if (!every) throw Error('Missing every fixture');
+  const render = (scaled:boolean) => {
+    hooks.index = 0; hooks.effects = [];
+    const tree = LayoutEngine({ layout:scaled ? every : { revision:1,controls:[] },
+      area:{ width:667,height:307 },viewport:{ width:667,height:375 },onOutput:vi.fn() });
+    const ref = hooks.refs[0]; if (!ref) throw Error('Missing root'); ref.current = root;
+    const dispose = hooks.effects[4]?.();
+    if (typeof dispose === 'function') dispose();
+    return (tree.props as { style:Record<string,string> }).style;
+  };
+  render(false);
+  expect(surface.style.backgroundImage).toBe(paint.backgroundImage);
+  computed.mockClear();
+  const style = render(true);
+  expect(style.transform).toMatch(/translate\(.+\) scale\(0\./);
+  expect(style.transformOrigin).toBe('top left');
+  expect(surface.removeAttribute).toHaveBeenCalledWith('style');
+  expect(surface.style).toEqual({});
+  expect(computed).not.toHaveBeenCalled();
+  render(false);
+  expect(surface.style.backgroundImage).toBe(paint.backgroundImage);
+  const css = readFileSync(new URL('./shell.css',import.meta.url),'utf8');
+  expect(css).toMatch(/\.ka-controller-shell\s*\{[^}]*background-image: var\(--ka-bg-treatment\);[^}]*background-size: var\(--ka-bg-treatment-size\)/);
+  const layoutCss = readFileSync(new URL('./layout.css',import.meta.url),'utf8');
+  expect(layoutCss).toMatch(/\.ka-layout-surface\s*\{[^}]+\}/);
+  expect(layoutCss.match(/\.ka-layout-(?:engine|surface)\s*\{[^}]*\}/g)?.join('')).not.toMatch(/background/);
 });

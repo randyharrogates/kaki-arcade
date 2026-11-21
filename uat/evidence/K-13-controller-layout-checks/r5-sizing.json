@@ -1,0 +1,35 @@
+[
+  {
+    "viewport": {
+      "width": 667,
+      "height": 375
+    },
+    "preferred": 110,
+    "packedFace": 103.03333333333332,
+    "available": 281,
+    "gap": 21,
+    "face": 103.03333333333332
+  },
+  {
+    "viewport": {
+      "width": 844,
+      "height": 390
+    },
+    "preferred": 110,
+    "packedFace": 112.19999999999999,
+    "available": 296,
+    "gap": 13,
+    "face": 112.19999999999999
+  },
+  {
+    "viewport": {
+      "width": 932,
+      "height": 430
+    },
+    "preferred": 121,
+    "packedFace": 123.19999999999999,
+    "available": 336,
+    "gap": 21,
+    "face": 123.19999999999999
+  }
+]

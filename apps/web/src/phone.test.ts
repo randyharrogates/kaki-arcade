@@ -7,6 +7,7 @@ import type { PhoneReconnectDial } from '@kaki/platform';
 import { createPhone, phoneCopy, phoneView, phoneController } from './phone';
 import type { PhoneDependencies, PhoneState, PhoneView } from './phone';
 import { normaliseJoinCode } from './phone';
+import { viewChannel } from './view-channel';
 import { phoneDemo } from './phone-demo';
 import { Clock, MemoryStorage, CODE, SECRET } from './testing.fixture';
 function fixture(saved = false) {
@@ -609,4 +610,26 @@ it.each(['socket-closed', 'negotiation-failed'])('NET-004 advice stays through a
   f.dial.onError(reason); f.clock.advance(1000);
   f.feedback.unreachable(reason); f.dial.onState('closed'); f.clock.advance(2000);
   expect(f.view.state).toBe('could-not-connect'); f.phone.stop();
+});
+
+
+it('PLAT-011 CTRL-001 D-355 Circle reaches the picker after results and the lobby settings projection', () => {
+  const f = fixture(); const channel = viewChannel();
+  f.phone.join(CODE, 'Fern'); f.seat();
+  const send: Parameters<ReturnType<typeof viewChannel>['send']>[1] = message => { f.dial.onControl(message); return true; };
+  f.dial.onControl({ v: 1, t: 'room', phase: 'playing', players: 2, leader: true, team: null });
+  channel.send({ v: 1, t: 'view', rev: 8, view: { revision: 8, blocks: [] } }, send);
+  channel.send({ v: 1, t: 'view', rev: 9, view: { revision: 9, blocks: [] } }, send);
+  f.dial.onControl({ v: 1, t: 'room', phase: 'results', players: 2, leader: true, team: null });
+  f.dial.onControl({ v: 1, t: 'room', phase: 'lobby', players: 2, leader: true, team: null });
+  const picker = { v: 1 as const, t: 'picker-state' as const, screen: 'lobby' as const, revision: 1, game: null, leaderName: 'Fern', reason: null, failed: false };
+  f.dial.onControl(picker);
+  channel.send({ v: 1, t: 'view', rev: 0, view: { kind: 'console-settings', screen: 'lobby', selected: 0, detail: 'Auto', music: 55, effects: 70 } }, send);
+  f.dial.onControl({ ...picker, screen: 'picker', revision: 2 });
+  f.phone.controllerInput({ revision: 0, control: 'console-menu-choose', phase: 'press', value: true });
+  expect(f.view.gameViewRevision).toBe(1);
+  const action = f.sent.at(-1);
+  expect(action).toMatchObject({ t: 'action', viewRev: 1, data: { control: 'console-menu', key: 'Enter' } });
+  expect(channel.receive(action)).toMatchObject({ viewRev: 9, data: { control: 'console-menu', key: 'Enter' } });
+  f.phone.stop();
 });

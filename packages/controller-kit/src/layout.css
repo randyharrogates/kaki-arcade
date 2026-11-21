@@ -145,7 +145,7 @@
 .ka-layout-face > span { font-size: min(var(--ka-phone-type-13), 13cqmin); line-height: 1; }
 
 .ka-motion-parts { position:absolute; inset:0; z-index:2; align-content:center; gap:var(--ka-space-13); }
-.ka-motion-parts button { height:var(--ka-button-in-play-height-floor); width:auto; }
+.ka-motion-parts button { height:var(--ka-button-in-play-height-floor); min-width:var(--ka-button-in-play-width-floor); width:auto; }
 .ka-layout-engine:has(.ka-motion-parts) > :is(.ka-layout-part, .ka-private-panel) { display:none; }
 [data-kind='swipe'] > [data-held='true'], .ka-layout-note[data-held] { outline:var(--ka-space-5) solid var(--ka-accent); }
 [data-kind='swipe'] > [data-held='true'] { transform:scale(var(--ka-press-scale)); }

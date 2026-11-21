@@ -47,7 +47,7 @@ lock on iPhone Safari and pull-to-refresh on Android Chrome.
 | K-10 | Selected face-down card: controller-kit `layout.css` selected state for `.ka-layout-card-back` keeps the white inset frame and adds a centred tick (34 px cream disc, 21 px ink tick), crossfading in from 0.95 over `fast`; DOM contrast test; P-07 phone stills re-shot at 667 and 844 (D-218) | PP-005 | K-09, P-07 | 3 | done (merged 2026-11-19; D-269; K-10's own stills at 667 × 375 and 844 × 390 replace the P-07 re-shoot) |
 | K-11 | Could not connect: after 15 s on "Connecting to the host…" the phone shows "This phone could not connect to the big screen. Connect it to the same Wi-Fi as the big screen and scan again." with a Try again button of at least 55 px (D-250) | REL-006 | C-08 | 3 | done (merged 2026-11-19; D-267) |
 | K-12 | Controller fills the screen with no browser bar: on Android Chrome the first touch in landscape enters fullscreen (navigation UI hidden) and turning back to portrait leaves it; a web app manifest with `display: fullscreen` and landscape orientation so "Add to Home screen" opens bar-free on Android and standalone on iPhone (D-297) | CTRL-004 | K-01 | 3 | merged (2026-11-20, D-307; CTRL-004 stays in progress for real phones, S-05) |
-| K-13 | Controller layout checks failing in the batch UAT: K-01 stick base and knob outside the viewport, K-03 Triangle play-area margin, K-04 "stick-faces: valid gap" (gap not 13/8/5), K-05 private label not on the largest fitting step; find whether each is a kit regression (fix with a unit test) or a deliberate change since 2026-11-18 (update the script, cite the decision) | CTRL-001, CTRL-002, CTRL-003, CTRL-005 | K-12 | 3 | in progress |
+| K-13 | Controller layout checks failing in the batch UAT: K-01 stick base and knob outside the viewport, K-03 Triangle play-area margin, K-04 "stick-faces: valid gap" (gap not 13/8/5), K-05 private label not on the largest fitting step; find whether each is a kit regression (fix with a unit test) or a deliberate change since 2026-11-18 (update the script, cite the decision) | CTRL-001, CTRL-002, CTRL-003, CTRL-005 | K-12 | 3 | merged f9c8bded |
 
 ### K-05 follow-up for C-15 (from the K-05 review, 2026-11-17)
 
@@ -78,4 +78,4 @@ assert phone A's private text is in A's DOM and absent from B's DOM and the host
 4. Re-shoot one Rabakz and one Tabao Rush phone still after the kit's felt wrapper change (no change
    expected; none taken since).
 5. Add a reduced-motion pick → locked capture to the next Peek Poker phone run.
-
+| K-14 | Scaled controller layouts painted a second, smaller dot texture over the play area (D-384 follow-up): the scaled surface copied the shell's treatment. Paint it once, on the unscaled shell. | CTRL-002 | K-13 | — | merged 74cb462e |
