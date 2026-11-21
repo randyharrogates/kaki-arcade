@@ -285,6 +285,21 @@ it('PLAT-020 D-359 TV settings refuse non-leaders and invalid Start, retaining m
   f.clock.advance(150); key('Escape'); expect(f.host.picker.screen).toBe('picker'); f.host.stop();
 });
 
+it('PLAT-020/025/006 focuses the first loaded field until the leader moves, resetting on expansion', async () => {
+  const f = await hostFixture(2);
+  const key = (key: string) => f.cb?.control('one', { v: 1, t: 'action', rev: 0, viewRev: f.host.teamSetup?.revision, data: { control: 'console-menu', key } });
+  expect(f.host.teamSetup?.focus).toEqual({ row: 0, option: null });
+  await f.finish();
+  expect(f.host.teamSetup?.focus).toEqual({ row: 0, option: null });
+  key('ArrowDown'); key('Enter');
+  expect(f.host.teamSetup?.focus).toEqual({ row: 1, option: 0 });
+  key('Escape');
+  f.input('back'); f.input('select');
+  await f.finish();
+  expect(f.host.teamSetup?.focus).toEqual({ row: 0, option: null });
+  f.host.stop();
+});
+
 it.each(['start', 'back'] as const)('PLAT-020/025/006 keeps %s focused when four settings finish loading', async action => {
   const f = await hostFixture(2);
   const key = (key: string) => f.cb?.control('one', { v: 1, t: 'action', rev: 0, viewRev: f.host.teamSetup?.revision, data: { control: 'console-menu', key } });
@@ -306,7 +321,7 @@ it.each(['start', 'back'] as const)('PLAT-020/025/006 keeps %s focused when four
 it('PLAT-020/025 safely leaves an open field when a later Teams revision replaces the schema', async () => {
   const f = await hostFixture(2); await f.finish();
   const key = (key: string) => f.cb?.control('one', {v:1,t:'action',rev:0,viewRev:f.host.teamSetup?.revision,data:{control:'console-menu',key}});
-  for (let i = 0; i < 3; i++) key('ArrowUp');
+  key('ArrowDown');
   key('Enter'); expect(f.host.teamSetup?.focus).toEqual({row:1,option:0});
   f.host.teamInput('one','teams-toggle');
   expect(f.host.teamSetup?.focus).toEqual({row:0,option:null});

@@ -75,6 +75,7 @@ export function createHost(deps: HostDependencies, changed: (input: Omit<LobbyIn
   const preparedSetups = new Map<string, PreparedSetup>();
   let setupGeneration = 0;
   let setupLoading = false;
+  let settingsFocusMoved = false;
   let setupProblem: string | null = null;
   function playingRoom(room: RoomState): RoomState {
     const game = gameMetas.find(g => g.id === picker.focus);
@@ -90,8 +91,8 @@ export function createHost(deps: HostDependencies, changed: (input: Omit<LobbyIn
     teamSetup = { ...teamSetup, teamsOffered: game?.teams === 'optional', teamsLocked: forced, enabled: forced || leaderTeamsChoice || game?.teams === 'required',
       teamsReason: forced ? `Teams are on for ${String(game.teamsFromPlayers)} or more players` : (roomAdapter ? playingRoom(roomAdapter.room).players.length : 0) < 2 ? 'Teams need 2 players' : null,
       settings: setupLoading ? { loading: true, problem: null, fields: [] } : setupProblem ? { loading: false, problem: setupProblem, fields: [] } : setup?.schema.fields.length ? settingsView(setup.schema, chosenSettings.get(picker.focus) ?? {}) : null };
-    if (previous.focus) teamSetup = { ...teamSetup, focus: reconcileSettingsFocus(previous.focus,
-      previous.settings?.fields ?? [], previous.teamsOffered, teamSetup.settings?.fields ?? [], teamSetup.teamsOffered) };
+    if (previous.focus) teamSetup = { ...teamSetup, focus: settingsFocusMoved ? reconcileSettingsFocus(previous.focus,
+      previous.settings?.fields ?? [], previous.teamsOffered, teamSetup.settings?.fields ?? [], teamSetup.teamsOffered) : { row: 0, option: null } };
   }
   function openSetup(enabled = gameMetas.find(g => g.id === picker.focus)?.teams === 'required', rebuild = true): void {
     leaderTeamsChoice = enabled;
@@ -302,7 +303,9 @@ export function createHost(deps: HostDependencies, changed: (input: Omit<LobbyIn
       if (phase !== 'paused' && actor.seat !== roomAdapter.room.leader) return;
       if (phase === 'lobby' && picker.screen === 'start' && teamSetup?.screen === 'choice' && typeof data.key === 'string') {
         if (message.viewRev !== teamSetup.revision) return;
-        const result = settingsKey(teamSetup.focus ?? { row: 0, option: null }, teamSetup.settings?.fields ?? [], teamSetup.teamsOffered, data.key);
+        const previousFocus = teamSetup.focus ?? { row: 0, option: null };
+        const result = settingsKey(previousFocus, teamSetup.settings?.fields ?? [], teamSetup.teamsOffered, data.key);
+        if (result.focus.row !== previousFocus.row || result.focus.option !== previousFocus.option) settingsFocusMoved = true;
         teamSetup = { ...teamSetup, focus: result.focus, direct: data.direct === true };
         if (result.change) teamInput(id, { ...message, viewRev: teamSetup.revision, data: wireJson({ control: 'setting', ...result.change }) });
         else if (result.action === 'teams-toggle') teamInput(id, { ...message, viewRev: teamSetup.revision, data: { control: 'teams-toggle' } });
@@ -393,6 +396,7 @@ export function createHost(deps: HostDependencies, changed: (input: Omit<LobbyIn
     if (picker.screen === 'picker') savedTeams = null;
     if (before.screen === 'starting' && picker.screen !== 'starting') { loadAttempt++; deps.session?.stop?.(); }
     if (picker.screen === 'start' && before.screen === 'picker') {
+      settingsFocusMoved = false;
       savedTeams = null; teamNotices.clear(); openSetup();
     } else if (teamSetup && picker.screen !== 'start') { setupGeneration++; teamNotices.clear(); teamSetup = null; teamRevision++; sendTeams(); }
     // Draining queued presses must not start another throttle window.
