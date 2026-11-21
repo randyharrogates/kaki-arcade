@@ -50,18 +50,20 @@ it('PLAT-006/025 shows setup controllers and leader status without phone choices
     for (const [width, height] of [[390, 844], [844, 390]] as const) {
       await page.setViewportSize({ width, height });
       await expect.poll(() => page.locator('.ka-layout-engine').count()).toBe(1);
-      expect(await page.locator('.phone-game-controls').getAttribute('data-dimmed')).toBe('true');
+      // D-355 / round 11: this is leader-only settings, not the player's Teams remote.
+      expect(await page.locator('.ka-layout-engine [data-control]').count()).toBe(0);
+      expect(await page.locator('.phone-game-controls').getAttribute('data-dimmed')).toBeNull();
       expect(await page.locator('.phone-menu-status').textContent()).toContain('Alexandertan chooses');
       expect(await page.locator('.phone-game-setup, .phone-team-buttons').count()).toBe(0);
     }
     await page.evaluate(() => { (Reflect.get(window, 'leaderSetup') as () => void)(); });
-    await expect.poll(() => page.locator('.phone-game-controls').getAttribute('data-dimmed')).toBe('false');
+    await expect.poll(() => page.locator('.phone-game-controls').getAttribute('data-dimmed')).toBeNull();
     expect(await page.locator('.phone-game-setup, .phone-team-buttons').count()).toBe(0);
     expect(await page.locator('.phone-menu-status').textContent()).toContain('Questions: 10');
     expect(await page.getByRole('button', {name:'Start',exact:true}).count()).toBe(0);
     for (const leader of [true, false]) {
       await page.evaluate(leader => { (Reflect.get(window,'scoreboard') as (leader:boolean)=>void)(leader); }, leader);
-      await expect.poll(() => page.locator('.phone-game-controls').getAttribute('data-dimmed')).toBe('false');
+      await expect.poll(() => page.locator('.phone-game-controls').getAttribute('data-dimmed')).toBeNull();
       expect((await page.locator('.phone-menu-status').allTextContents()).join(' ')).not.toContain('Alexandertan chooses');
       const menu = page.getByRole('button',{name:'Menu',exact:true});
       await expect.poll(() => menu.count()).toBe(1); await menu.click();

@@ -46,8 +46,18 @@ it('TR-055 header actions use the shared bordered action row', () => {
   const route = readFileSync(new URL('./phone-route.tsx', import.meta.url), 'utf8');
   const css = readFileSync(new URL('./phone.css', import.meta.url), 'utf8');
   expect(route).not.toContain('phone-session-pill');
-  expect(route).not.toContain('phone-session-button');
+  expect(route).toContain('ref={menu} class="phone-session-button ka-panel ka-pressable"');
   expect(route).toContain('class="ka-panel ka-pressable" disabled={blocked}');
   expect(css).toContain('grid-template-columns: minmax(0, 1fr) auto auto');
   expect(css).toContain('min-height: var(--ka-space-55)');
+});
+
+it('TR-020 PP-005 TR-055 gameplay reserves one 55 px header row; menus retain their status row', () => {
+  const css = readFileSync(new URL('./phone.css', import.meta.url), 'utf8');
+  const compact = /\.phone-game-page\[data-menu="false"\] \.ka-controller-header\s*\{([^}]+)\}/.exec(css)?.[1] ?? '';
+  expect(compact).toContain('height: var(--ka-space-55)');
+  expect(compact).toContain('padding-block: 0');
+  expect(compact).toContain('grid-template-rows: minmax(0, 1fr)');
+  const headingRules = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter(match => match[1]?.includes('.ka-controller-heading'));
+  expect(headingRules.filter(match => match[2]?.includes('grid-row: 2')).every(match => match[1]?.includes('[data-menu="true"]'))).toBe(true);
 });

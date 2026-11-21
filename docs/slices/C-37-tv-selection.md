@@ -313,3 +313,42 @@ DOM/browser tests or layout-fixtures runs. No new visual evidence is claimed.
 - Rerun affected phone coverage/setup DOM checks and review their old pill/compact-header
   expectations against this round's explicit replacement treatment. Do not relax geometry,
   touch-size, overlap or Results-fit assertions.
+
+## Round 12 — restore gameplay header geometry (TR-020, PP-005, K-09, TR-055, RZ-012, PLAT-006/025)
+
+- Failures 1–3: round 11 applied the full-width second heading row to every game page.
+  Scope that intrinsic grid to console menu screens (`data-menu="true"`), where game
+  controls are replaced by menu remotes. Gameplay uses a single 55 px row with identity,
+  an elided status beside the link, and actions. Game status retains its full title.
+  Results, lobby, Teams and waiting retain the menu presentation. No placement or surface
+  thresholds changed; phone-controller-resize, phone-coverage and tabao-tutorial DOM tests
+  are unchanged.
+- Failure 4: restore `phone-session-button` on Menu while retaining the bordered action
+  treatment. The non-DOM header regression now requires that compatibility class.
+- Failure 5: the initial phone-setup fixture is a non-leader at `teamSetup.screen='choice'`
+  (leader-only game settings), not `screen='teams'`. Round 11 deliberately supplies an
+  empty layout here. Update its old dimming assertion to expect no control targets and no
+  dimming attribute; remove subsequent stale `data-dimmed='false'` expectations too.
+  Teams code is unchanged: every player retains their stick and face buttons, with the
+  leader additionally receiving a D-pad, covered by the existing menu-controller test.
+
+### Round 12 Close-out
+
+Checks ran one at a time with `VITEST_MAX_WORKERS=2` and
+`PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false`:
+
+- `phone-message.test.ts`, `menu-controller.test.ts`, `phone.test.ts`: 3 files, 125 tests passed.
+- `pnpm exec tsc -b tsconfig.build.json`: passed.
+- ESLint on changed TS/TSX files (`phone-route.tsx`, `phone-message.test.ts`,
+  `phone-setup.dom.test.ts`): passed, zero warnings.
+- Design lint: passed, 717 files scanned.
+
+Only apps/web and this slice note were edited. No git, network, installs, commits,
+DOM/browser tests or layout-fixtures runs. No rendered pass or new visual evidence claimed.
+
+### Round 12 Requests
+
+Integrator: rerun the five reported DOM files and unchanged phone-results-fit. Inspect
+single-row gameplay header height, status elision/title, badge/Menu clearance, surface
+paint and control clearance; retain round 11's Results visual checks. Confirm non-leader
+settings has no controls and both Teams remotes retain each player's marker controls.
