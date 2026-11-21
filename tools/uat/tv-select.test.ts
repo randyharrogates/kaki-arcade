@@ -105,3 +105,17 @@ it('advances a paused TV while marker focus and the remote are absent (PLAT-025)
   expect(steps).toBe(1);
   expect(await focusedMarkerSeat(h)).toBe('2');
 });
+
+// Non-DOM double checks the serialised phase predicate against outgoing layers.
+it('requires an incoming game node to acknowledge team Start (PLAT-022, PLAT-025)', async () => {
+  const { teamMatchStarted } = await import('./tv-select');
+  let layers: boolean[] = [];
+  const host = { locator: () => ({ evaluateAll: async (predicate: (nodes: unknown[]) => boolean) =>
+    predicate(layers.map(outgoing => ({ closest: () => outgoing ? {} : null }))) }) };
+  const h = { host } as unknown as Harness;
+  expect(await teamMatchStarted(h)).toBe(false);
+  layers = [true];
+  expect(await teamMatchStarted(h)).toBe(false);
+  layers = [true, false];
+  expect(await teamMatchStarted(h)).toBe(true);
+});

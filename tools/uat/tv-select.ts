@@ -120,7 +120,7 @@ export async function tvAction(h: Harness, phone: Page, action: string): Promise
         const before = await focusedMarkerSeat(h);
         await remotePress(h, phone, 'Down', async () => await visible(host.locator('.team-screen footer button[data-focused="true"]')) || await focusedMarkerSeat(h) !== before, 'Focus TV team Start');
       }
-      await remotePress(h, phone, 'Circle', async () => !await visible(host.locator('.team-screen')), 'Start team match'); return;
+      await remotePress(h, phone, 'Circle', () => teamMatchStarted(h), 'Start team match'); return;
     }
     await waitSettingsSettled(h);
     if (await rows(h).count() > 0) await focusSetting(h, phone, '○ Start');
@@ -158,6 +158,14 @@ export async function focusPauseControl(h: Harness, phone: Page, action: string)
     await remotePress(h, phone, 'Down', async () => await focused() !== before, `Focus TV ${action}`);
   }
   assert.equal(await focused(), action);
+}
+
+/** PLAT-022/025: only an incoming game phase acknowledges team Start.
+ * until advances a paused fake clock; an absent/hidden outgoing team layer proves nothing.
+ */
+export async function teamMatchStarted(h: Harness): Promise<boolean> {
+  return h.host.locator('.rz-question, .pp-table, [role="region"][aria-label="Cook picker"]')
+    .evaluateAll(nodes => nodes.some(node => !node.closest('.outgoing, .rz-results-outgoing')));
 }
 
 /** Read phase identity only: countdowns, scores and animation styles cannot acknowledge a press. */

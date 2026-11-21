@@ -1319,3 +1319,54 @@ No git, browser/DOM tests, pnpm uat, dependencies or app changes. No new app
 fault identified or runtime pass claimed. Integrator: rerun C-16 with at
 least two phones and inspect the existing start strips, controller stills
 and running stills after the TV cook choice completes.
+
+## Round 27 — C-18 required teams and Start acknowledgement (PLAT-022, PLAT-025, RZ-004)
+
+- Read rerun5 C-18-final-hint.log and inspected 07-host-failure.png: eight
+  assigned players, four teams, Start focused, no question. Failure occurs on
+  rabakz-ffa, immediately after the six Peek Poker stills, before the explicitly
+  named team matches. C-18 only sent the second Start when the match name began
+  rabakz-teams. games/rabakz/src/meta.ts requires teams from five players;
+  apps/web/src/host.ts input opens team setup for this rule and returns without
+  starting a session. The first Start correctly opened setup; no second Circle
+  was sent. This is (a), a script control-flow/acknowledgement fault, rather than
+  evidence of (b) rollback or (c) lost Circle. The weak hidden-team predicate is
+  independently unsafe but was not reached for this failing FFA match.
+- C-18 now confirms team setup for all Rabakz variants over four players as
+  well as explicit team variants. Preserves match names, shot names and layout
+  assertions. Its first-game wait uses h.until so a paused clock can advance.
+- tools/uat/tv-select.ts team Start now requires an actual incoming Rabakz
+  question, Ali Bomb table or Wok Kaki cook picker. Excludes .outgoing and
+  .rz-results-outgoing layers; absence/invisibility of setup cannot acknowledge
+  Circle. Added non-DOM predicate regression coverage for absent, outgoing-only
+  and incoming game nodes.
+- Clock audit: C-18 installs once before Start, not uninstall/reinstall.
+  helpers.ts trackClock tracks that installation; remotePress/withClockPaused
+  pauses the read/press pair and h.until calls clock.runFor while paused, then
+  restores the prior running state. TeamSetup has no timer gating Start.
+  The host's teams-start validation clears setup and invokes input with
+  confirmingTeams=true; session rejection goes through pickerFailed/openSetup,
+  but this log contains no evidence that branch ran. No clock workaround or
+  app fault established; existing runFor advancement completes the Start wait.
+- Sweep: shared team Start fix applies to C-11, C-16b, C-17, C-18, C-21,
+  R-04, R-08, R-15 and R-19 (all use tvAction). C-11 also replaced its local
+  detached-team wait with the real phase predicate. C-12's independent keyboard
+  team Start now waits on the same predicate after Enter. X-11 already waits
+  for a Rabakz question; X-13 already waits for the cook picker; X-12 already waits
+  for a Rabakz question after its team confirmation. No other team-screen disappearance acknowledgement found.
+
+### Validation
+
+Sequential checks with VITEST_MAX_WORKERS=2 and
+PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false: tv-select.test.ts passed (11
+non-DOM tests); pnpm exec tsc -b passed; changed-file ESLint passed;
+design lint passed (738 files).
+
+### Close-out and Requests
+
+No git, app changes, dependencies, DOM/browser tests or pnpm uat. No runtime
+pass or new evidence claimed. Integrator: rerun C-18 with eight phones and
+inspect the existing stills; confirm the required four-team Start proceeds to
+questions. The later explicit-team variants still contain two-team final
+expectations; those are retained and require review against current four-team
+rules if reached by this rerun.

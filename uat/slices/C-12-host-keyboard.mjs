@@ -1,7 +1,7 @@
 import { focusByKeyboard } from '../../tools/uat/keyboard-focus.js';
 import { phonePickerHintCopy } from '../../tools/uat/picker-copy.js';
 import { resizeViewport } from '../../tools/uat/viewport.js';
-import { waitSettingsSettled } from '../../tools/uat/tv-select.js';
+import { waitSettingsSettled, teamMatchStarted } from '../../tools/uat/tv-select.js';
 import assert from 'node:assert/strict';
 import { readFile, rename } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -72,7 +72,8 @@ export default async function hostKeyboard(h) {
         await h.host.keyboard.press('ArrowDown');
         await h.until(async () => await h.host.locator('.team-screen footer button[data-focused="true"]').count() === 1 || await h.host.locator('.team-player[data-focused="true"]').getAttribute('data-seat') !== before, { label: 'Keyboard focuses team Start', timeoutMs: 1800 });
       }
-      await h.host.keyboard.press('Enter'); return;
+      await h.host.keyboard.press('Enter');
+      await h.until(() => teamMatchStarted(h), { label: 'Keyboard starts team match', timeoutMs: 15000 }); return;
     }
     const key = keys[name];
     if (key && !(name === 'Start' && await h.host.getByRole('main', { name: 'Team setup' }).count())) {
