@@ -189,7 +189,7 @@ review these fixes and run/open the batch UAT evidence before closure.
   and ad1d400a. The integrator fixed the DOM fixture build with `rabakzBank()`
   and `codeSplitting: false`; four-teams, game-setup, phone-results-fit,
   team-chips and rabakz-podium DOM tests passed on ad1d400a (integrator report).
-- D-355 team setup moves to the TV in C-37 under D-359, option B outlined
+- D-355 team setup moves to the TV in C-37b (D-361) under D-359, option B outlined
   markers: phone Join team/Your team buttons, the leader's Move players roster
   and the TV footer “Tap your side on your phone” are all in that scope.
   Those controls and footer are unchanged here; round-3 phone label/pressed
@@ -215,3 +215,12 @@ review these fixes and run/open the batch UAT evidence before closure.
 - Checks used VITEST_MAX_WORKERS=2 and PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false.
   No DOM/browser execution, git commands, commits or shared tracker edits.
   Visual fit remains unverified pending integrator batch UAT.
+
+
+## Integrator at merge (2026-11-21)
+
+- Review 4 clean. The round-4 DOM fit loop (2, 3 and 4 teams, including 2 teams × 4 players with an 89-character detail) passed on 48fb92a3 with four-teams, game-setup, phone-results-fit, team-chips and rabakz-podium.
+- Implements D-360 item 1 (two-letter marks for 3–4 teams, 55 px badges).
+- The TV header says "1 player" in the singular (`teamHeader`, tested in team-setup.test.ts).
+- Round-4 tsc and ESLint logs are empty files: they show a zero exit, not output.
+- Batch UAT: crop the 1280 × 720 results on a name with g/y/p to check that compact rows (line-height 1) do not clip descenders; if they do, keep line-height 1 on team names only.

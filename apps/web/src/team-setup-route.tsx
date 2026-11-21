@@ -39,6 +39,9 @@ function TeamName({ name }: { name: string }) {
   }, [name]);
   return <span class="team-player-name" ref={ref} title={name} aria-label={name}>{name}</span>;
 }
+/** PLAT-025 / D-353: the TV names the automatic team count and the player count. */
+export const teamHeader = (game: string, teams: number, players: number): string => `${game} · ${String(teams)} teams · ${String(players)} ${players === 1 ? 'player' : 'players'}`;
+
 export function TeamSetup({ setup, room, game, start, move }: { setup: TeamSetupView; room: RoomState; game: string; start: () => void; move?: (id: string) => void }) {
   const nodes = useRef(new Map<string, HTMLElement>());
   const before = useRef(new Map<string, DOMRect>());
@@ -78,7 +81,7 @@ export function TeamSetup({ setup, room, game, start, move }: { setup: TeamSetup
 
   const leader = room.players.find(p => p.seat === room.leader)?.name ?? 'The leader';
   return <main class="screen team-screen" aria-label="Team setup">
-    <header><h1>Pick a side</h1><p>{game} · {count} teams · {setup.players.length} players</p></header>
+    <header><h1>Pick a side</h1><p>{teamHeader(game, count, setup.players.length)}</p></header>
     <section class={`team-field ${count > 2 ? "team-quadrants" : ""}`} aria-label="Teams" style={count > 2 ? { gridTemplateRows: `var(--ka-space-89) repeat(${String(upperRows)}, minmax(var(--ka-space-55), 1fr)) var(--ka-space-89) var(--ka-space-89) repeat(${String(lowerRows)}, minmax(var(--ka-space-55), 1fr))`, '--team-row-gap': `var(--ka-space-${upperRows + lowerRows > 6 ? '5' : '13'})` } : undefined}>
       {count > 2 && <>{TEAM_KEYS.map((key, team) => <section key={key} class="ka-panel team-quadrant" data-empty={team >= count} style={{ "--team-colour": team < count ? `var(--ka-${TEAM_THEMES[key].token})` : "transparent", gridColumn: team % 2 + 1, gridRow: team < 2 ? `1 / ${String(upperRows + 2)}` : `${String(lowerHeader)} / ${String(lowerHeader + lowerRows + 1)}` }}><h2>{team < count ? <><span class="team-swatch"/> {TEAM_LABELS[team]} · {setup.players.filter(p => p.team === team).length}</> : "No fourth team · 3 teams"}</h2></section>)}<div class="ka-panel team-unassigned" style={{ gridRow: upperRows + 2 }}>Unassigned · {setup.players.filter(p => p.team === undefined).length}<span>Everyone has a team</span></div></>}
       {count === 2 && <>

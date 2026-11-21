@@ -121,3 +121,9 @@ it.each([{teamCount: 5}, {teamCount: 1}, {teamCount: 2.5}, {maxTeams: 5}, {maxTe
 it('PLAT-025 phone accepts Green in four teams', () => {
   expect(teamSetupView({ kind: 'team-setup', revision: 1, screen: 'teams', enabled: true, players: [{ team: 3 }], teamCount: 4, maxTeams: 4, error: null })).not.toBeNull();
 });
+
+it('PLAT-025 the TV header counts teams and players in plain English', async () => {
+  const { teamHeader } = await import('./team-setup-route');
+  expect(teamHeader('Rabakz', 4, 8)).toBe('Rabakz · 4 teams · 8 players');
+  expect(teamHeader('Rabakz', 2, 1)).toBe('Rabakz · 2 teams · 1 player');
+});

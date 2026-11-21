@@ -198,5 +198,12 @@
       "VITEST_MAX_WORKERS": "2",
       "PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN": "false"
     }
+  },
+  "integratorMerge": {
+    "domTests": "passed on 48fb92a3: four-teams (2/3/4 teams incl. 2-team detail), game-setup, phone-results-fit, team-chips, rabakz-podium",
+    "decisions": [
+      "D-360",
+      "D-361"
+    ]
   }
 }
