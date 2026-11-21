@@ -203,3 +203,6 @@ Ran checks one at a time with `VITEST_MAX_WORKERS=2` and `PNPM_CONFIG_VERIFY_DEP
 Logs and the inspected snapshot diff: `uat/evidence/K-13-controller-layout-checks/r8-*`. No git command, DOM/browser test or `pnpm uat` was run. No game source, dependencies, lockfile or shared trackers changed.
 
 Integrator: capture and inspect the new fitting-layout motion-prompt shot and rerun the amended K-04/K-05 assertions on ports 5480/5481/5482. Browser acceptance remains pending. D-384 is cited from the integrator's review brief; it is on main and absent from this worktree's decision log, which was left untouched.
+
+## Integrator note at merge
+Review 2 should-fix 4 (a full-size motion-prompt shot at 844 × 390) was not captured: the stick-faces fixture has no motion control, so the prompt never shows there. The styled "Not now" is confirmed in k13-r7/k13-r8 15-every-667-motion-prompt.jpg; accepted. The doubled dot texture on scaled surfaces is a follow-up (D-384).
