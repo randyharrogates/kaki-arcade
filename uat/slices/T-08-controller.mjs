@@ -1,3 +1,6 @@
+import { placeController, motionStatusHeight } from '../../packages/platform/src/game/private-placement.js';
+import { EMPTY_SETUP } from '../../packages/platform/src/index.js';
+import { tabaoRush } from '../../games/tabao-rush/src/rules/game.js';
 import { enterLevelPlay, readyPhones } from '../../tools/uat/cook-picker.js';
 import { resizeViewport } from '../../tools/uat/viewport.js';
 import { tvAction } from '../../tools/uat/tv-select.js';
@@ -63,12 +66,23 @@ export default async function controller(h) {
     await phone.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>{resolve(null);}))));
     const play=await phone.locator('.ka-controller-play').boundingBox();assert.ok(play);
     const stickBox=await phone.locator('.ka-stick').boundingBox();assert.ok(stickBox);
-    assert.ok(stickBox.y>=play.y+13&&stickBox.x>=play.x+13
-      &&stickBox.y+stickBox.height<=play.y+play.height-13);
+    // D-306's edge ladder is 13 → 8 → 5, not an unconditional 13 px.
+    // D-341 reserves motion status in the stick column if a full row cannot fit.
+    // Query the shipped pure placement with the actual play area, keeping its floors.
+    const player = {id:'seat-1',seat:1,name:'Cook 1',colour:/** @type {const} */ ('seat-1')};
+    const state = {...tabaoRush.init(42,[player],{},EMPTY_SETUP),phase:/** @type {const} */ ('play')};
+    const layout = tabaoRush.controllerLayout(state,player.id);
+    const placed = placeController(layout,tabaoRush.privateView(state,player.id),play,true,{},size,motionStatusHeight(layout,true));
+    assert.ok(placed.fits,'Shipped Wok Kaki placement must fit without scaling below its floors');
+    const inset = placed.margin;
+    h.note(`Controller edge inset at ${String(size.width)}`,inset);
+    assert.ok(stickBox.y>=play.y+inset&&stickBox.x>=play.x+inset
+      &&stickBox.y+stickBox.height<=play.y+play.height-inset,
+      `Stick violates D-306/D-341 ${String(inset)} px inset at ${String(size.width)}`);
     for(const id of ['cross','circle','square','triangle']) {
       const box=await phone.locator(`[data-target="${id}"]`).boundingBox();assert.ok(box);
-      assert.ok(box.x>=play.x+13&&box.y>=play.y+13
-        &&box.x+box.width<=play.x+play.width-13&&box.y+box.height<=play.y+play.height-13,
+      assert.ok(box.x>=play.x+inset&&box.y>=play.y+inset
+        &&box.x+box.width<=play.x+play.width-inset&&box.y+box.height<=play.y+play.height-inset,
         `${id} ring overflows play area at ${String(size.width)}`);
       const minimum=size.width>=844?110:89;
       assert.ok(box.width>=minimum&&box.height>=minimum);

@@ -1723,3 +1723,68 @@ and three final phone results (RZ-016/RZ-031/RZ-032/PLAT-022). Existing
 10-question matches and phone count remain unchanged; added count-up
 sampling is bounded to three seconds of host time per mode. Runtime and
 visual acceptance await the rerun; no new runtime evidence was produced.
+
+## Round 35 — Wok Kaki cook picker, tutorial and controller inset (2026-11-22)
+
+- T-09-cook-picker (TR-064, TR-061; D-355): rerun5 stops at the
+  stale phone text waiter for Taken by Seat 1. Read the shipped TV labels
+  in games/tabao-rush/host/cook-picker.ts and inspected C-16-start-game's
+  rerun5-1122/121-host-failure.png. Check Cap's TV tile for
+  `✓ Taken · Seat 1` and Seat 1's footer for `Cook 1 · Cap · ✓ Ready`.
+  Before attempting the refused pick, wait until Seat 2's TV cursor badge
+  is inside Cap's tile; after Circle, require Cap still belongs to Seat 1
+  and Seat 2 still says choosing. Existing shared readyPhones and
+  enterLevelPlay helpers finish readiness and tutorial skip. Retain the
+  join-lowest-free, release and ready flow, four phones, viewport captures
+  and screenshot names.
+- T-10-tutorial (TR-055): rerun5's caption pixel probe returns Infinity.
+  Inspected rerun5-1122/02-host-failure.png: the shipped baked kitchen is
+  on the left, with the tutorial panel on the right. Replace the obsolete
+  caption/backdrop pixel probes with DOM assertions for the tutorial
+  heading/count, each step's title and instruction (read against
+  host/tutorial.ts and src/rules/tutorial.ts), leader skip hint, four rows,
+  exactly one current row, and the current/completed/upcoming markers.
+  Require a visible, nontransparent stroked target ring with positive
+  dimensions inside the kitchen to the left of the panel. Keep all real
+  three-cook move/pick/chop/serve progression, first/second-round behaviour,
+  reduced-motion/skip coverage and existing captures. These DOM checks are
+  script changes for the integrator's UAT; no DOM tests were executed here.
+- T-08-controller (TR-020, CTRL-002, CTRL-004, CTRL-005): read rerun5's
+  inset failure and inspected rerun5-1122/02-phone1-failure.png at 844×390.
+  The shipped placement does not promise an unconditional 13 px inset:
+  phone-placement.ts tries 13 then 8 px for general layouts;
+  private-placement.ts owns the Wok Kaki stick/four-face layout and follows
+  D-306's 13 → 8 → 5 px edge ladder after ring gaps/button diameter slack
+  give way. D-306 explicitly documents 8 px on a roughly 301 px landscape
+  play area. D-328 permits overall fitting scale, and D-341 first reserves
+  the motion row full-width, then only in the stick column to preserve
+  floors. No D-394 entry or C-58 slice note is present in this tree; no
+  universal 8 px rule was assumed. Compute the expected margin using the
+  shipped pure placeController, the game's actual play layout, measured
+  play area, viewport and motionStatusHeight. Assert that placement fits,
+  retain stick/ring containment against that margin, record the margin in
+  UAT notes, and retain all 110/89 px button-floor and label checks. A
+  rendered violation of the selected margin or floor still fails and must
+  be treated as an app fault; no app code changed.
+
+### Validation
+
+Checks ran sequentially with VITEST_MAX_WORKERS=2 and
+PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false. No tools/uat files changed, so
+there are no applicable changed-helper unit tests. pnpm exec tsc -b passed;
+ESLint on the three changed slice scripts passed; design lint passed
+(738 files). No git, DOM/browser tests, pnpm uat or full verify ran.
+Read all three rerun5 logs under /tmp/claude-502-rerun5-logs/; inspected the
+three supplied failure images under ../X-14/uat/evidence/. No new runtime
+evidence was produced and no new app fault is confirmed by these static
+checks.
+
+### Close-out and Requests
+
+Integrator: rerun T-09 with four phones, T-10 with three and T-08 with two;
+inspect their existing captures, including all four tutorial steps and
+three controller viewport sizes. Match length, step progression and
+screenshot names remain unchanged; added cursor acknowledgement has a
+five-second bound and panel checks add no deliberate delay. Runtime and
+visual acceptance remain pending. Report any selected-margin/floor failure,
+refused-pick ownership change or tutorial progression fault as an app fault.

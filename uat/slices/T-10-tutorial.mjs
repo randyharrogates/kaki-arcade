@@ -94,24 +94,35 @@ export default async function tutorial(h) {
   async function stills(step) {
     await h.host.locator(`.tr-tutorial[data-step="${String(step)}"]:not([hidden])`).waitFor();
     await resizeViewport(h.host, { width: 1920, height: 1080 }); await h.shot(`tv-step-${String(step)}`);
-    // Decode the actual composite screenshot, including the Pixi canvas.
-    const png = await h.host.screenshot();
-    const pixels = await h.host.evaluate(async source => {
-      const image = new Image(); image.src = source; await image.decode();
-      const canvas = document.createElement('canvas'); canvas.width = image.width; canvas.height = image.height;
-      const ctx = canvas.getContext('2d'); if (!ctx) throw new Error('Pixel context'); ctx.drawImage(image, 0, 0);
-      const dpr = window.devicePixelRatio;
-      const sample = (/** @type {number} */ x, /** @type {number} */ y) => Array.from(ctx.getImageData(Math.round(x*dpr), Math.round(y*dpr), 1, 1).data).slice(0, 3);
-      // Sample above and below the rail throughout the formerly black column.
-      const edge = [1560, 1700, 1850, 1910].flatMap(x => [13, 1067].map(y => sample(x,y)));
-      const ink = [];
-      for (let x=45;x<90;x++) for(let y=20;y<56;y++) {
-        const rgb=sample(x,y); if (rgb.every(c=>c<160)) { ink.push(x); break; }
-      }
-      return { edge, captionStart: Math.min(...ink) };
-    }, `data:image/png;base64,${png.toString('base64')}`);
-    assert.ok(pixels.edge.every(rgb => rgb.some(c => c > 30)), 'Tutorial backdrop covers x >= 1560');
-    assert.ok(pixels.captionStart >= 53 && pixels.captionStart <= 60, `Caption begins near x=55: ${String(pixels.captionStart)}`);
+    // TR-055: the shipped tutorial has a right-hand DOM panel and a kitchen target.
+    const lessons = [
+      { title: 'Move', instruction: 'Walk to the glowing ring' },
+      { title: 'Pick up', instruction: 'Press cross at the cucumber crate' },
+      { title: 'Act', instruction: 'Put it down with cross. Hold circle until it’s done, then pick it up with cross.' },
+      { title: 'Serve', instruction: 'Pick it up. Press cross at the serving counter' },
+    ];
+    const lesson = lessons[step - 1]; assert.ok(lesson);
+    const panel = h.host.locator('.tr-tutorial-rail');
+    await panel.getByText('Tutorial · about 60 seconds',{exact:true}).waitFor();
+    await panel.getByRole('heading',{name:lesson.title,exact:true}).waitFor();
+    await panel.getByText(lesson.instruction,{exact:true}).waitFor();
+    await panel.getByText('Leader: Skip on your phone',{exact:true}).waitFor();
+    const rows = panel.locator('.tr-tutorial-steps li');
+    assert.equal(await rows.count(),4);
+    assert.equal(await panel.locator('li[data-state="current"]').count(),1);
+    for (let i=0;i<4;i++) {
+      assert.equal(await rows.nth(i).getAttribute('data-state'),i < step-1 ? 'done' : i === step-1 ? 'current' : 'next');
+      assert.equal(await rows.nth(i).locator('.tr-tutorial-number').textContent(),i < step-1 ? '✓' : String(i+1));
+    }
+    const ring = h.host.locator('.tr-tutorial-ring');
+    await ring.waitFor();
+    const target = await ring.boundingBox(), rail = await panel.boundingBox();
+    assert.ok(target && rail && target.width > 0 && target.height > 0 && target.x >= 0 && target.x + target.width < rail.x,
+      'Tutorial glowing target must remain in the kitchen left of the panel');
+    assert.ok(await ring.evaluate(node => {
+      const style=getComputedStyle(node);
+      return parseFloat(style.borderTopWidth)>0 && style.borderTopStyle==='solid' && style.borderTopColor!=='rgba(0, 0, 0, 0)';
+    }), 'Tutorial target has a visible ring stroke');
     await h.shot(`phone-leader-step-${String(step)}`, leader); await h.shot(`phone-cook-step-${String(step)}`, other);
     assert.equal(await other.getByRole('button', { name: 'Skip tutorial', exact: true }).count(), 0);
     if (step === 1) { await resizeViewport(h.host, { width: 1280, height: 720 }); await h.shot('tv-step-1-1280'); await resizeViewport(h.host, { width: 1920, height: 1080 }); }
