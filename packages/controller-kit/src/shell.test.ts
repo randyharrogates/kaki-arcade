@@ -120,7 +120,7 @@ it.each(['connected', 'reconnecting', 'lost'] as const)('CTRL-008 heading preser
   const word = nodes.find(n => (n.props as { class?: string }).class === 'ka-controller-word');
   expect(word?.props).toMatchObject({ children: link.charAt(0).toUpperCase() + link.slice(1) });
   const status = nodes.find(n => (n.props as { role?: string; class?: string }).class === 'ka-controller-link' && (n.props as { role?: string }).role === 'status');
-  expect(status?.props).toMatchObject({ role: 'status' });
+  expect(status?.props).toMatchObject({ role: 'status', 'aria-label': link.charAt(0).toUpperCase() + link.slice(1) });
   expect(nodes.filter(n => (n.props as { class?: string }).class === 'ka-controller-link')).toHaveLength(1);
   expect(nodes.filter(n => (n.props as { class?: string }).class === 'ka-controller-connection')).toHaveLength(1);
   const heading = nodes.find(n => (n.props as { class?: string }).class === 'ka-controller-heading');
