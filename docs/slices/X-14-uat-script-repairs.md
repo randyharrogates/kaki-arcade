@@ -656,3 +656,29 @@ pnpm uat, dependencies or app code changes. Ports remain 6850/6851/6852.
 Integrator: rerun C-17 and C-21, inspect the renamed team stills; fix/report
 C-18's app hint flag before accepting its phone-mode assertion.
 Design lint passed (734 files scanned).
+
+## Round 14 — C-29 current phone score (PLAT-035)
+
+- C-29-rejoin-seat → rerun4 line 46 used a page-wide score locator during
+  the question/reveal crossfade. The supplied log resolves three Score 100
+  spans; inspected 02-phone1-failure.png shows the overlapping phone panels.
+  All three reads now use a local score function: assert the shared
+  h.settleAnimations(phone) completes, then read only the current Private
+  display region, excluding .ka-private-ghost, .outgoing and inert panels
+  (including outgoing/inert ancestors). The earned-score and both retained
+  score assertions remain intact; no first()/nth() ambiguity suppression.
+- Sweep: all uat/slices getByText(/^Score...) reads were the three C-29
+  reads: before dropping, after code rejoin, and after fresh-browser claim
+  (previous lines 46, 76 and 91). No other slice matched this pattern.
+- C-18-final-hint → unchanged as requested. App fault assigned to C-50:
+  final hint follows whoever is driving the TV. No script workaround.
+
+### Close-out and Requests
+
+Checks ran one at a time with VITEST_MAX_WORKERS=2 and
+PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false: pnpm exec tsc -b passed;
+ESLint on C-29-rejoin-seat.mjs passed; design lint passed (734 files).
+No tools/uat files changed, so no targeted tools/uat unit tests apply.
+No git, DOM/browser tests or pnpm uat run. Integrator should rerun C-29
+and inspect its evidence; browser behaviour is not verified here. Existing
+screenshots, minimum three phones and scenario flow are unchanged.

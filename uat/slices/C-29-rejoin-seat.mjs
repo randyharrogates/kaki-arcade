@@ -33,6 +33,14 @@ export default async function rejoinSeat(h) {
   await second.locator('.ka-controller-header').waitFor();
   /** @param {import('playwright').Page} page */
   const identity = async page => page.locator('.ka-controller-header').innerText();
+  /** @param {import('playwright').Page} page */
+  const score = async page => {
+    assert.equal(await h.settleAnimations(page), false, 'Phone score transition settles');
+    // PLAT-035: read the current private view, excluding overlapping outgoing copies.
+    return page.getByRole('region', { name: 'Private display', exact: true })
+      .and(page.locator('.ka-private-panel:not(.ka-private-ghost):not(.outgoing):not([inert]):not(.outgoing *):not([inert] *)'))
+      .getByText(/^Score \d+$/).innerText();
+  };
   const plain = (/** @type {string} */ text) => text.replace(/\u00AD/g, '').replace(/\s+/g, ' ').trim();
   const prompt = await h.host.locator('.rz-question h1').innerText();
   const right = Object.entries(answers).find(([question]) => plain(question) === plain(prompt))?.[1];
@@ -43,7 +51,7 @@ export default async function rejoinSeat(h) {
   if (await canContinue(h)) await tvAction(h, leader, 'Continue');
   await h.host.locator('.rz-frame:not([data-reveal])').waitFor({ timeout: 60000 });
   const before = await identity(second);
-  const beforeScore = await second.getByText(/^Score \d+$/).innerText();
+  const beforeScore = await score(second);
   assert.notEqual(beforeScore, 'Score 0', 'Randy earns points before dropping');
   // Retain browser localStorage while discarding the page and its sessionStorage.
   const context = second.context();
@@ -73,7 +81,7 @@ export default async function rejoinSeat(h) {
   await strip;
   await h.host.locator('.host-pause').waitFor({ state: 'detached' });
   assert.equal(await identity(second), before, 'same seat and nickname after code rejoin');
-  assert.equal(await second.getByText(/^Score \d+$/).innerText(), beforeScore, 'same score after rejoin');
+  assert.equal(await score(second), beforeScore, 'same score after rejoin');
   await h.shot('phone-2-same-seat-name-score', second);
   // A fresh browser can choose only an offline name, never a connected seat.
   await second.close(); await waiting.waitFor();
@@ -88,7 +96,7 @@ export default async function rejoinSeat(h) {
   await h.shot('claimed-seat-notice-1920');
   await h.host.locator('.host-pause').waitFor({ state: 'detached' });
   assert.equal(await identity(fresh), before, 'name choice restores the same seat');
-  assert.equal(await fresh.getByText(/^Score \d+$/).innerText(), beforeScore, 'claim keeps earned score');
+  assert.equal(await score(fresh), beforeScore, 'claim keeps earned score');
   const randy = h.host.locator('.rz-seat-row').filter({ hasText: 'Randy' });
   assert.match(await randy.innerText(), /Thinking/);
   assert.doesNotMatch(await randy.innerText(), /Next question/);
