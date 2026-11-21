@@ -1965,3 +1965,93 @@ Review the refusal TV/phone captures and pause navigation. The next C-12
 log now records the actual state used for axis selection; the supplied
 rerun6 log did not. Runtime acceptance remains pending; no app fault is
 established by these logs. No script workaround for an app fault added.
+
+## Round 39 — rerun7 sampler, Menu acknowledgement and cook keyboard mapping
+
+Requirements: PLAT-020/021/023/025, CTRL-009, PP-020, NFR-TEST; D-405.
+Lane: UAT scripts and tools/uat only. No git, browser/DOM tests or pnpm uat.
+
+### Changes and diagnosis
+
+- **C-09-game-picker:** D-405 continuity sampling now reads all tile and stage
+  rectangles synchronously inside each rAF callback. Both frame timestamps come
+  from `document.timeline.currentTime`. The original travel × 2.86 / duration ×
+  dt + 2 bound, stage tolerance and 1000 ms window remain unchanged. Wait for the
+  sampler's first callback before clicking the real phone Right control twice,
+  with a real Node timer of 60 ms between clicks. No tvAction/remotePress enters
+  that sample window. Record `Largest timeline sample gap (ms)`; any gap above
+  1.5 × 16.7 ms fails first as `inconclusive: sampler missed frames`, before
+  judging displacement. `withClockRunning` resumes an installed clock and
+  restores its preceding paused/running state in finally, including failures;
+  it never installs a clock on an untouched page.
+- **rAF sweep:** searched every requestAnimationFrame in uat/slices and tools/uat.
+  C-09 is the only affected rectangle continuity sampler overlapping the
+  selection helpers. Its midMove waiter and watchTileSettles observer also run
+  alongside selection, but do not compute inter-frame displacement: the former
+  pauses animations, and the latter already inspects geometry inside its rAF /
+  animation-finish callback. C-09's isolated demo interruption checks use no
+  tvAction/remotePress/withClockPaused. P-03/P-07 sample pick-phase text inside
+  callbacks and deliberately advance simulation clocks; K-02/K-03 sample phone
+  controls directly, without selection helpers; X-05's rAF loop waits for a
+  token duration after selection finishes. Remaining rAF occurrences are
+  one/two-frame settlement waits or reduced-motion checks, not overlapping
+  per-frame box samplers. No additional affected sampler needed changing.
+- **C-17-late-join / shared Menu:** phone.ts `sessionCommand` sends console-pause
+  during play; phone-route mounts the paused console remote. tvAction now
+  acknowledges Menu against the TV Paused dialog or the phone's explicitly
+  paused console menu, with at most five presses. Run the acknowledgement with
+  the host clock running and restore its prior state afterwards. Each failed
+  acknowledgement records `dropped press: Menu (attempt n, phase, ms since last
+  layout)` in a dedicated harness step, so callers between outer steps also
+  retain the report notes. The phone init observer timestamps rendered layout
+  mutations before presses; unavailable timestamps are explicitly -1.
+  Migrated all direct Menu clicks: **R-02-phone-layouts, T-08-controller,
+  X-05-browser-matrix, X-11-tv-selection, C-15-console-e2e,
+  C-25-detail-benchmark**. **A-12-music and C-17-late-join** already call tvAction
+  through their semantic wrappers and inherit the fix. Other Menu references
+  only measure the button or assert presentation.
+- **C-18-final-hint:** inspected rerun7 `01-host-failure.png`; the hint occupies
+  the left identity column and does not overlap the right ranking. Both initial
+  and resize-poll geometry checks now require no positive rectangle intersection
+  with any ranking row / Rabakz podium and require all hint edges within the
+  scaled 55 px safe margin. The 34 px scaled-height check is unchanged.
+- **C-24-sound-unlock:** inspected its log and both failure images. The failure
+  is inside readyKeyboardCook, after successful keyboard join, TV Start and level
+  selection, waiting for `.tr-cook-picker[hidden]`. `07-host-tab2-failure.png`
+  shows the active second tab at Pick your cook with seat 1 unready. The empty
+  lobby in `06-host-failure.png` is the original tab, whose lifecycle loop
+  explicitly pressed L before opening the fresh tab; it does not establish room
+  loss. `game-registry.ts` enables Enter→E only for a `levelSelect` view;
+  `host-keyboard.ts` otherwise retains Enter; `local-player.ts` maps Enter to
+  Cross and E to Circle. Thus the helper's Enter released rather than readied
+  the cook. Changed readyKeyboardCook to the real E control (all callers inherit
+  it), updated its non-DOM test and documented the distinction in C-24. The
+  existing focusKeyboardStart already navigates past the optional Teams row.
+  No room-loss app fault is established by this evidence; no app code changed.
+
+### Checks
+
+Run one at a time with VITEST_MAX_WORKERS=2 and
+PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false:
+
+- `pnpm exec vitest run tools/uat/helpers.test.ts tools/uat/tv-select.test.ts tools/uat/cook-picker.test.ts tools/uat/harness.test.ts`: **71 passed**.
+- `pnpm exec tsc -b`: **passed**.
+- `pnpm exec tsc -b tsconfig.build.json`: **passed**.
+- ESLint on all changed tools/uat and slice files, `--max-warnings 0`: **passed**.
+- `pnpm run lint:design`: **passed**, 745 files scanned.
+
+Initial checks caught missing init-script methods in harness test doubles,
+wrapped-clock spy expectations, duplicate imports and a Promise result typing
+issue. Corrected these and reran the affected checks to the passing results above.
+No thresholds were relaxed, dependencies added, or game/content/package source
+imports given `.js` extensions.
+
+### Close-out and Requests
+
+Implementation and permitted checks complete. Integrator: rerun C-09 (two
+phones), C-17 (at least three phones), C-18 (existing fixture matrix) and C-24 (keyboard)
+using the round-8 ports 6850/6851/6852 and existing evidence flags. Review the
+largest-gap note before accepting C-09, every dropped Menu note, C-18 safe-margin
+stills and C-24's successful cook readiness / sound pause captures. Screenshot
+names and scenario order are retained; no new browser evidence was produced in
+this round. Runtime acceptance remains pending. No git was run or commit made.

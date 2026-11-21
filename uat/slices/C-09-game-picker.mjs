@@ -1,6 +1,6 @@
-import { settleAnimations } from '../../tools/uat/helpers.js';
+import { settleAnimations, withClockRunning } from '../../tools/uat/helpers.js';
 import { resizeViewport } from '../../tools/uat/viewport.js';
-import { tvAction } from '../../tools/uat/tv-select.js';
+import { tvAction, remoteControl } from '../../tools/uat/tv-select.js';
 // PLAT-006, PLAT-009, PLAT-020, PLAT-021; NFR-A11Y, NFR-DES, NFR-TEST.
 import assert from 'node:assert/strict';
 import { readFile, writeFile } from 'node:fs/promises';
@@ -88,17 +88,21 @@ export default async function picker(h) {
       assert.equal(await h.host.locator('.game-tile[data-focused="true"] h2').innerText(), 'Ali Bomb');
       assert.equal(await page.locator('[aria-live]').count(), 1, 'Only one live region');
     }
-    const continuity = h.host.evaluate(async () => {
+    await withClockRunning(h.host, async () => {
+    const continuity = h.host.evaluate(() => new Promise(/** @param {(result: {errors: unknown[], largestGap: number}) => void} resolve */ resolve => {
       const read = () => [...document.querySelectorAll('[data-game]')].map(tile => {
         const r = tile.getBoundingClientRect(); return [r.left, r.top, r.width, r.height];
       });
-      let boxes = read(); let previousTime = performance.now(); const start = previousTime;
+      let boxes = /** @type {number[][]} */ ([]); let previousTime = 0; let start = 0;
+      let largestGap = 0;
+      /** @type {unknown[]} */
       const errors = [];
       /** @type {Map<Element, number>} */
       const speeds = new Map();
-      while (performance.now() - start < 1000) {
-        await new Promise(requestAnimationFrame);
-        const now = performance.now(); const next = read();
+      const sample = () => {
+        const now = Number(document.timeline.currentTime); const next = read();
+        if (!boxes.length) { boxes = next; previousTime = now; start = now; document.documentElement.setAttribute('data-uat-sampling', 'true'); requestAnimationFrame(sample); return; }
+        largestGap = Math.max(largestGap, now - previousTime);
         const stage = document.querySelector('.picker-stage')?.getBoundingClientRect();
         // Peak easing derivative is 2.86 (about 8.6 px/ms for the longest move).
         // Use each tile animation's own travel and duration, including interrupted moves.
@@ -126,11 +130,20 @@ export default async function picker(h) {
             errors.push({ tile: i, time: Math.round(now - start), outsideStage: box, stage: [stage.left, stage.top, stage.right, stage.bottom] });
         }
         boxes = next; previousTime = now;
-      }
-      return errors;
+        if (now - start < 1000) requestAnimationFrame(sample);
+        else resolve({ errors, largestGap });
+      };
+      requestAnimationFrame(sample);
+    }));
+    await h.host.waitForFunction(() => document.documentElement.getAttribute('data-uat-sampling') === 'true');
+    await remoteControl(leader, 'Right').click();
+    await new Promise(resolve => setTimeout(resolve, 60));
+    await remoteControl(leader, 'Right').click();
+    const result = await continuity;
+    h.note('Largest timeline sample gap (ms)', result.largestGap);
+    assert.ok(result.largestGap <= 1.5 * 16.7, 'inconclusive: sampler missed frames');
+    assert.deepEqual(result.errors, [], 'Two real Next presses 60ms apart have no frame discontinuity');
     });
-    await action(leader, 'Next'); await new Promise(resolve => setTimeout(resolve, 60)); await action(leader, 'Next');
-    assert.deepEqual(await continuity, [], 'Two real Next presses 60ms apart have no frame discontinuity');
     await follows('Wok Kaki'); await action(leader, 'Next'); await follows('Ali Bomb');
     await action(leader, 'Select'); await follows('Ali Bomb', 'start'); await tileSettled(h.host); await h.host.evaluate(() => document.fonts.ready); realHeadingSize = await h.host.locator('.picker-screen .incoming h1').evaluate(heading => getComputedStyle(heading).fontSize); await capture('real-selected');
     await action(leader, 'Back'); await follows('Ali Bomb');

@@ -79,5 +79,5 @@ it.each([true, false])('CTRL-009 local cook waits for phases and skips tutorial=
     keyboard: { press: (key: string) => { calls.push(key); return Promise.resolve(); } },
   } as unknown as Page;
   await readyKeyboardCook(host);
-  expect(calls).toEqual(['.tr-cook-picker:not([hidden])', 'Enter', '.tr-cook-picker[hidden]', ...(tutorial ? ['KeyK'] : []), '.tr-tutorial[hidden]']);
+  expect(calls).toEqual(['.tr-cook-picker:not([hidden])', 'KeyE', '.tr-cook-picker[hidden]', ...(tutorial ? ['KeyK'] : []), '.tr-tutorial[hidden]']);
 });

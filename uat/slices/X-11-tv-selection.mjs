@@ -1,3 +1,4 @@
+import { tvAction } from '../../tools/uat/tv-select.js';
 import { waitSettingsSettled, remotePress, focusedMarkerSeat } from '../../tools/uat/tv-select.js';
 import { keyboardTeamsBundle } from '../../tools/uat/presentation.mjs';
 import { joinKeyboard } from '../../tools/uat/keyboard.js';
@@ -347,7 +348,7 @@ export default async function tvSelection(h) {
 
   await step('05 PLAT-023 non-leader pauses question; all eight remotes drive TV; leader-only Quit', async () => {
     await ensureMatch();
-    await follower().getByRole('button', { name: 'Menu', exact: true }).click();
+    await tvAction(h, follower(), 'Menu');
     const panel = h.host.locator('.host-pause:not([inert])');
     await until(() => visible(panel), 'non-leader pauses Rabakz question');
     for (const phone of phones) {

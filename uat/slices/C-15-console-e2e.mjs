@@ -118,7 +118,7 @@ export default async function consoleE2e(h) {
     await shots('05-phone-resumed');
   });
   await h.step('Phone pause and keyboard resume', async () => {
-    await last.getByRole('button', { name: 'Menu', exact: true }).click();
+    await tvAction(h, last, 'Menu');
     await h.host.getByRole('dialog', { name: 'Paused', exact: true }).waitFor();
     // D-355: disabled phone command lists are replaced by a remote. Quit retains leader-only authority on TV.
     assert.equal(await h.host.getByRole('button', { name: 'Quit to picker', exact: true }).getAttribute('data-leader-only'), 'true');
@@ -182,7 +182,7 @@ export default async function consoleE2e(h) {
   await h.step('Fresh round then quit retains players', async () => {
     await start(); assert.equal(await total(), '0'); await privacy();
     await h.reducedMotion(true);
-    await leader.getByRole('button', { name: 'Menu', exact: true }).click(); await tvAction(h, leader, 'Quit to picker');
+    await tvAction(h, leader, 'Menu'); await tvAction(h, leader, 'Quit to picker');
     await h.host.getByRole('main', { name: 'Game picker', exact: true }).waitFor();
     await shots('10-quit-picker');
     await h.host.keyboard.press('Escape');

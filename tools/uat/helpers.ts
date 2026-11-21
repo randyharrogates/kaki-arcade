@@ -94,3 +94,13 @@ export async function withClockPaused<T>(page: Page, action: () => Promise<T>): 
   try { return await action(); }
   finally { if (!wasPaused) await page.clock.resume(); }
 }
+
+/** PLAT-020 / D-405: sample native document-timeline frames without changing clock ownership. */
+export async function withClockRunning<T>(page: Page, action: () => Promise<T>): Promise<T> {
+  trackClock(page);
+  const state = clocks.get(page.clock);
+  const wasPaused = state?.paused ?? false;
+  if (state?.installed) await page.clock.resume();
+  try { return await action(); }
+  finally { if (wasPaused) await page.clock.pauseAt(await page.evaluate(() => Date.now() + 50)); }
+}

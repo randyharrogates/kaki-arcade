@@ -173,7 +173,7 @@ export default async function controller(h) {
     await h.shot('phone-act',phone);
   } finally {await phone.mouse.up();}
   // Start is blocked by the kit schema; exercise the existing shell pause route.
-  await phone.getByRole('button',{name:'Menu',exact:true}).click();
+  await tvAction(h, phone, 'Menu');
   await phone.getByRole('button',{name:'Resume',exact:true}).waitFor();
   await h.shot('phone-paused',phone);
 }

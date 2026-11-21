@@ -87,7 +87,7 @@ export default async function phoneLayouts(h) {
   await capture('answering');
   // Console pause is distinct from holding the test clock above (C-15).
   for (const phone of phones) await resizeViewport(phone, {width:667,height:375});
-  await leader.getByRole('button',{name:'Menu',exact:true}).click();
+  await tvAction(h, leader, 'Menu');
   await h.until(() => leader.locator('.phone-game-page[data-paused="true"]').isVisible(), { label: 'Phone pause acknowledged', timeoutMs: 15000 });
   for (const [i,phone] of phones.entries()) {
     // D-355: the phone shows a pause remote; the private strip returns on Resume.

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { withClockPaused } from './helpers.js';
+import { withClockPaused, withClockRunning } from './helpers.js';
 import { prepareController } from './controller.js';
 import type { Page, Locator } from 'playwright';
 import type { Harness } from './harness';
@@ -89,6 +89,30 @@ export async function pickGame(h: Harness, phone: Page, game: string): Promise<v
 export async function tvAction(h: Harness, phone: Page, action: string): Promise<void> {
   const host = h.host;
   const picker = () => visible(host.getByRole('main', { name: 'Game picker', exact: true }));
+  if (action === 'Menu') {
+    // phone.ts sessionCommand sends console-pause; paused menuScreen mounts the TV remote.
+    // Keep the game running while awaiting the authoritative acknowledgement.
+    await h.step('Menu acknowledgement', () => withClockRunning(host, async () => {
+      const acknowledged = async () => await visible(host.getByRole('dialog', { name: 'Paused', exact: true })) ||
+        await visible(phone.locator('.phone-game-page[data-menu="true"][data-paused="true"]'));
+      for (let attempt = 1; attempt <= 5; attempt++) {
+        if (await acknowledged()) return;
+        await prepareController(phone);
+        const context = await phone.evaluate(() => ({
+          phase: document.querySelector('.phone-game-page')?.getAttribute('data-paused') === 'true' ? 'paused' : 'playing',
+          age: typeof Reflect.get(window, '__uatLastLayoutAt') === 'number' ? Math.round(performance.now() - Number(Reflect.get(window, '__uatLastLayoutAt'))) : -1,
+        }));
+        await phone.getByRole('button', { name: 'Menu', exact: true }).click();
+        try { await h.until(acknowledged, { label: 'Menu acknowledged', timeoutMs: 1800 }); return; }
+        catch (error) {
+          if (!(error instanceof Error) || !error.message.includes('phase wait timed out')) throw error;
+          h.note(`dropped press: Menu (attempt ${String(attempt)}, ${context.phase}, ${String(context.age)} ms since last layout)`, attempt);
+        }
+      }
+      assert.ok(await acknowledged(), 'Menu: no acknowledgement after five presses');
+    }));
+    return;
+  }
   if (action === 'Pick a game') {
     // The TV is authoritative: the outgoing lobby button can remain visible
     // briefly after open. Never click it again when the picker already exists.
