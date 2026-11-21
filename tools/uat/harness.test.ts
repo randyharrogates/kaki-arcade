@@ -431,3 +431,27 @@ it('PLAT-001 retries host navigation once after a room 429 and its admission wai
     expect(host.listenerCount('response')).toBe(0);
   } finally { wait.mockRestore(); }
 });
+
+it('takes failure images once when a step failure reaches the runner catch (NFR-TEST)', async () => {
+  const folder = await mkdtemp(join(tmpdir(), 'kaki-uat-failure-'));
+  class FakePage extends EventEmitter {
+    url() { return 'http://localhost'; }
+    evaluate() { return Promise.resolve(); }
+    isClosed() { return false; }
+    screenshot({ path }: { path: string }) { return writeFile(path, 'image'); }
+    setDefaultTimeout() { /* Fake page. */ }
+    setDefaultNavigationTimeout() { /* Fake page. */ }
+  }
+  const page = new FakePage();
+  const screenshot = vi.spyOn(page, 'screenshot');
+  const browser = { newContext: () => Promise.resolve({ newPage: () => Promise.resolve(page) }) } as unknown as Browser;
+  const network = { stopSignal: () => Promise.resolve(), startSignal: () => Promise.resolve(), resetSignal: () => Promise.resolve() };
+  try {
+    const harness = new Harness(browser, 'http://localhost', folder, 'F-07', 1, network);
+    await harness.init();
+    await expect(harness.step('fails', () => Promise.reject(new Error('step failure')))).rejects.toThrow('step failure');
+    await harness.failureShots();
+    expect(screenshot).toHaveBeenCalledTimes(1);
+    expect(harness.screenshots).toHaveLength(1);
+  } finally { await rm(folder, { recursive: true, force: true }); }
+});

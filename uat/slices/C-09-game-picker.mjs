@@ -81,7 +81,8 @@ export default async function picker(h) {
     for (const page of [leader, watcher]) {
       const announcements = await page.locator('.phone-live').getAttribute('data-uat-announcements');
       // D-355: changing the TV tile does not duplicate its game-name announcement on phones.
-      assert.equal(announcements, '');
+      // Blank live-region clears are silent; every non-blank announcement still fails.
+      assert.deepEqual((announcements ?? '').split('\n').map(text => text.trim()).filter(Boolean), []);
       assert.equal(await h.host.locator('.game-tile[data-focused="true"] h2').innerText(), 'Ali Bomb');
       assert.equal(await page.locator('[aria-live]').count(), 1, 'Only one live region');
     }

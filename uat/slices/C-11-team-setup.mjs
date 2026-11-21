@@ -1,10 +1,10 @@
 import { stick } from './T-17-one-level.mjs';
 import { tvAction, pickGame, settingRow, moveMarker } from '../../tools/uat/tv-select.js';
-// PLAT-025, D-143. Run separately with --phones 4 and --phones 8.
+// PLAT-025, D-143, D-349. Run with --phones 4: optional Teams needs at most four players.
 import assert from 'node:assert/strict';
 /** @param {import('../../tools/uat/harness.ts').Harness} h */
 export default async function teamSetup(h) {
-  if (![4, 8].includes(h.maxPhones)) throw new Error('C-11 requires --phones 4 or --phones 8');
+  if (h.maxPhones !== 4) throw new Error('C-11 requires --phones 4 (D-349 optional Teams)');
   await h.createRoom();
   /** @type {import('playwright').Page[]} */
   const phones = [];

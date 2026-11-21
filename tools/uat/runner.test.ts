@@ -35,7 +35,7 @@ vi.mock('./harness.js', () => ({ Harness: class {
   set engines(value: { host: { engine: string; version: string }; phone: { engine: string; version: string } }) { state.engines = value; }
   init() { return Promise.resolve(); }
   abort() { /* Fake harness. */ }
-  failureShots() { return Promise.resolve(); }
+  failureShots() { state.events.push('failureShots'); return Promise.resolve(); }
   assertNoUnexpectedErrors() { /* Fake harness. */ }
   assertSize(status: string) { state.saved.push(status); if (state.kept) setTimeout(() => process.emit('SIGINT'), 0); return Promise.resolve(); }
   save(status: string) { state.saved.push(status); return Promise.resolve(); }
@@ -153,4 +153,14 @@ it.each([
 ])('records phone engine metadata for flags %j (REL-004)', async (flags, engine) => {
   await run(['F-07', ...flags]);
   expect(state.engines).toMatchObject({ phone: { engine, version: engine === 'webkit' ? 'webkit-version' : 'chromium-version' } });
+});
+
+it('captures images for a failure outside a step before saving the failed run (NFR-TEST)', async () => {
+  const stderr = vi.spyOn(process.stderr, 'write').mockImplementation(() => true);
+  try {
+    await run(['F-08'], { script: '/tmp/failing-scenario.mjs', execute: () => Promise.reject(new Error('outside step')) });
+    expect(state.events.filter(event => event === 'failureShots')).toHaveLength(1);
+    expect(state.saved).toContain('failed');
+    expect(process.exitCode).toBe(1);
+  } finally { stderr.mockRestore(); process.exitCode = 0; }
 });

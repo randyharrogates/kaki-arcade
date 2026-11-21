@@ -1,4 +1,4 @@
-import { tvAction, pickGame, settingRow } from '../../tools/uat/tv-select.js';
+import { tvAction, pickGame, settingRow, waitSettingsSettled } from '../../tools/uat/tv-select.js';
 import { chooseLevel, readyPhones } from './T-17-one-level.mjs';
 import assert from 'node:assert/strict';
 import { writeFile } from 'node:fs/promises';
@@ -45,7 +45,7 @@ export default async function music(h) {
     await pickGame(h, phone, game);
     if (game === 'rabakz') {
       // D-355: game settings live on the TV; the phone supplies the remote.
-    await h.host.locator('.game-tile[data-expanded="true"] .game-setup-mirror').waitFor();
+      await waitSettingsSettled(h);
       // D-355: Teams state is shown on the TV.
       assert.match(await settingRow(h, 'Teams').innerText(), /Off/);
     }

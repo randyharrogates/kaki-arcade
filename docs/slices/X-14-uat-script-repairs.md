@@ -113,3 +113,51 @@ remote fix. Run and inspect X-11 and one `pnpm uat -- R-15-team-chips --phones 8
 invocation on ports 6840–6842. All three R-15 splits are now in that invocation.
 Review every still/strip, including portrait prompts and both explicit
 presentation fixtures. Prior T-18 and room-admission visual requests remain.
+
+## Round 6 — Rerun 2 repairs (PLAT-020, PLAT-022, PLAT-024, PLAT-025, PLAT-036, NFR-TEST)
+
+The supplied debug logs show provisional Teams/Start rows while the problem text
+still reads “Loading settings…”. The final fields then replace that layout and
+shift focus (app issue C-44, owned elsewhere). `waitSettingsSettled` now requires
+an expanded tile without that loading text. Select, focusSetting, Start, A-12's
+Teams read and C-12's keyboard row navigation use it. Select waits centrally so
+scripts reading setup rows after the shared selection also see the final layout.
+No app workaround beyond this settled wait was added. Start sends Circle directly
+when the settled expanded tile has no setup rows, as the console-test debug log
+requires.
+
+Runner catch now requests failure images before saving failed status, including
+errors outside h.step. Harness records the capture attempt before awaiting it,
+so step/abort/runner propagation cannot duplicate images. A new outer step resets
+that record so a separately handled later step failure can still capture evidence.
+Non-DOM runner/harness regressions cover outside-step capture and deduplication;
+TV helper tests cover the loading predicate and the no-row Circle route.
+
+C-09 ignores whitespace-only live-region clears and still rejects every non-blank
+announcement. C-16 samples (1300, 1020) at 1920×1080: the inspected
+`rerun-1121/75-host-failure.png` puts the cream room-code card to its right and
+quiz/player content above. The point is between the theme's dot centres (42px
+repeat, second layer offset 21px), retaining the exact plum-colour assertion.
+Both the crossfade frames and endpoint assertions use the same sample helper.
+
+C-11 requires **4 phones**, preserving optional Teams Off/On, balanced split,
+marker moves, refusal, join/leave and match-start checks under D-349. C-12 requires
+**2 phones**, preserving keyboard focus/start/pause and local-seat checks with
+optional teams. Their old eight-phone conditional stills are not exercised by
+these invocations. A-12 remains **1 phone**; C-16 requires at least **2** (creates
+2); C-09 retains its existing count behaviour. Integrator: update the rerun phone
+table for C-11=4 and C-12=2.
+
+### Close-out
+
+Serial checks with VITEST_MAX_WORKERS=2 and
+PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false: TypeScript build, changed-file ESLint,
+design lint passed. Targeted non-DOM tests: runner and harness passed (41 tests);
+TV helper passed (6 tests) after correcting an incomplete test double. No git,
+DOM/browser tests, pnpm uat, app edits or new screenshots were run/generated.
+
+### Requests
+
+Integrator: rerun the affected scripts on ports 6840–6842 with the counts above
+and inspect their images/strips. Runtime and visual acceptance remain pending;
+C-44 remains with its separate owner.

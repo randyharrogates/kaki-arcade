@@ -10,8 +10,9 @@ export default async function startGame(h) {
   /** @type {number[]} */
   let cream = [];
   const sample = async () => {
-    // Empty right column below the results table; also clear of quiz text and dots.
-    const png = await h.host.screenshot({ clip: { x: 1800, y: 1020, width: 1, height: 1 } });
+    // At 1920×1080, (1300, 1020) is left of the room-code card and below
+    // quiz/player/results content. It falls between the 42px plum dot centres.
+    const png = await h.host.screenshot({ clip: { x: 1300, y: 1020, width: 1, height: 1 } });
     return decoder.evaluate(async source => {
       const image = new Image(); image.src = source; await image.decode();
       const canvas = document.createElement('canvas'); canvas.width = canvas.height = 1;

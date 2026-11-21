@@ -1,9 +1,11 @@
+import { waitSettingsSettled } from '../../tools/uat/tv-select.js';
 import assert from 'node:assert/strict';
 import { rename } from 'node:fs/promises';
 import { join } from 'node:path';
 /** PLAT-024 / CTRL-009. Run by the integrator with two phones. */
 /** @param {import('../../tools/uat/harness.ts').Harness} h */
 export default async function hostKeyboard(h) {
+  assert.ok([2].includes(h.maxPhones), 'C-12 requires --phones 2; D-349 teams remain optional');
   await h.createRoom();
   await h.host.setViewportSize({ width: 1920, height: 1080 });
   await h.host.goto(h.origin);
@@ -45,6 +47,7 @@ export default async function hostKeyboard(h) {
   async function activate(name) {
     /** @type {Record<string, string>} */
     const keys = { 'Pick a game': 'Enter', Next: 'ArrowRight', Previous: 'ArrowLeft', Select: 'Enter', Start: 'Enter', Back: 'Escape', 'Teams off': 'KeyT' };
+    if (name === 'Start' && await h.host.locator('.game-tile[data-expanded="true"]').count()) await waitSettingsSettled(h);
     if (name === 'Start' && await h.host.locator('.game-tile[data-expanded="true"] .setup-mirror-row[data-focused="true"]').count()) {
       for (let i = 0; i < 12; i++) {
         const row = h.host.locator('.game-tile[data-expanded="true"] .setup-mirror-row[data-focused="true"]');

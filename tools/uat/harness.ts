@@ -107,7 +107,10 @@ export class Harness {
     page.evaluate = ((...args: Parameters<Page['evaluate']>) =>
       deadline(evaluate(...args), this.evaluateTimeoutMs, `page.evaluate (${this.activeStep ?? 'setup'})`)) as Page['evaluate'];
   }
+  private failureShotsTaken = false;
   async failureShots() {
+    if (this.failureShotsTaken) return;
+    this.failureShotsTaken = true;
     await Promise.allSettled([...this.labels].filter(([page]) => !page.isClosed()).map(async ([page, label]) => {
       const file = evidenceName(++this.sequence, label, 'failure');
       await deadline(page.screenshot({ path: join(this.evidence, file), timeout: 5000 }), 6000, 'Failure screenshot');
@@ -117,6 +120,7 @@ export class Harness {
   async step<T>(name: string, action: () => Promise<T>, timeoutMs = 60000): Promise<T> {
     if (this.aborted) throw new Error('UAT run already aborted');
     if (!Number.isFinite(timeoutMs) || timeoutMs <= 0) throw new Error('Step timeout must be positive');
+    if (!this.activeStep) this.failureShotsTaken = false;
     const outer = { stepNotes: this.stepNotes, activeStep: this.activeStep, rejectStep: this.rejectStep, expected: this.expected, stepStart: this.stepStart };
     this.expected = [...outer.expected];
     const start = performance.now(); this.stepStart = start; this.activeStep = name; this.stepNotes = {};

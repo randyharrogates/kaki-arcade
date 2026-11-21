@@ -42,7 +42,14 @@ export async function remotePress(h: Harness, phone: Page, key: RemoteKey, done:
 const expanded = (h: Harness) => h.host.locator('.game-tile[data-expanded="true"]');
 const rows = (h: Harness) => expanded(h).locator('.setup-mirror-row');
 const focusedRow = (h: Harness) => rows(h).filter({ has: h.host.locator('dt') }).and(h.host.locator('[data-focused="true"]'));
+/** Wait for the final settings layout, including games with no setup rows. */
+export async function waitSettingsSettled(h: Harness): Promise<void> {
+  await h.until(async () => await visible(expanded(h)) &&
+    !(await expanded(h).locator('.setup-mirror-problem').allTextContents()).some(text => text.includes('Loading settings…')),
+  { label: 'TV settings loaded', timeoutMs: 15000 });
+}
 export async function focusSetting(h: Harness, phone: Page, label: string): Promise<void> {
+  await waitSettingsSettled(h);
   await h.until(async () => await focusedRow(h).count() === 1, { label: 'TV settings loaded', timeoutMs: 15000 });
   for (let i = 0; i < 16; i++) {
     const current = await focusedRow(h).locator('dt').innerText();
@@ -93,7 +100,8 @@ export async function tvAction(h: Harness, phone: Page, action: string): Promise
     await remotePress(h, phone, action === 'Next' ? 'Right' : 'Left', async () => await host.locator('.game-tile[data-focused="true"]').getAttribute('data-game') !== before, 'TV game highlight moves'); return;
   }
   if (action === 'Select') {
-    await remotePress(h, phone, 'Circle', () => visible(expanded(h)), 'TV expands game'); return;
+    await remotePress(h, phone, 'Circle', () => visible(expanded(h)), 'TV expands game');
+    await waitSettingsSettled(h); return;
   }
   if (action === 'Teams') {
     await focusSetting(h, phone, 'Teams');
@@ -108,7 +116,8 @@ export async function tvAction(h: Harness, phone: Page, action: string): Promise
       }
       await remotePress(h, phone, 'Circle', async () => !await visible(host.locator('.team-screen')), 'Start team match'); return;
     }
-    await focusSetting(h, phone, '○ Start');
+    await waitSettingsSettled(h);
+    if (await rows(h).count() > 0) await focusSetting(h, phone, '○ Start');
     await remotePress(h, phone, 'Circle', async () => await visible(host.locator('.team-screen')) || !await picker() || await host.getByText('Starting…', { exact: true }).count() > 0, 'Start selected game'); return;
   }
   if (action === 'Back') {

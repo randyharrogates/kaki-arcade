@@ -130,7 +130,7 @@ export async function run(args = process.argv.slice(2), extension?: { production
   } catch (error) {
     if (cleanupPromise) await cleanupPromise.catch(() => undefined);
     if (isNormalStop()) return;
-    if (harness) { await harness.save('failed', interrupted ?? error); await harness.assertSize('failed', interrupted ?? error).catch((sizeError: unknown) => { process.stderr.write(`${errorMessage(sizeError)}\n`); }); }
+    if (harness) { await harness.failureShots().catch(() => undefined); await harness.save('failed', interrupted ?? error); await harness.assertSize('failed', interrupted ?? error).catch((sizeError: unknown) => { process.stderr.write(`${errorMessage(sizeError)}\n`); }); }
     else await writeFile(join(evidence, 'run.json'), JSON.stringify({ status: 'failed', error: errorMessage(interrupted ?? error) }, null, 2));
     process.exitCode = 1;
     process.stderr.write(`${errorMessage(interrupted ?? error)}\n`);
