@@ -1,0 +1,265 @@
+
+ RUN  v4.1.12 /Users/randy/projects/personal/web-apps/kaki-arcade-wt/T-12b
+
+{"level":1,"seed":808,"dishes":17,"score":1710,"expired":3,"stars":1,"longest":4.083333333333333,"p95":0.23937499999999545,"served":["chicken-rice"]}
+{"level":1,"seed":809,"dishes":17,"score":1679,"expired":4,"stars":1,"longest":2.4166666666666665,"p95":0.18066700000008495,"served":["chicken-rice"]}
+{"level":4,"seed":808,"idleHuman":false,"served":11,"expired":10,"moves":69,"reversals":0,"longestStillTicks":301,"stillAt":301,"cookBlockTicks":42,"cookBlockedShare":0.3333333333333333,"onPathIdle":0,"longestPath":39,"maxStuck":155,"stuckBots":0,"causes":[]}
+{"level":1,"seed":810,"dishes":17,"score":1688,"expired":3,"stars":1,"longest":2.533333333333333,"p95":0.16924999999991996,"served":["chicken-rice"]}
+{"level":4,"seed":808,"idleHuman":true,"served":10,"expired":11,"moves":69,"reversals":0,"longestStillTicks":301,"stillAt":301,"cookBlockTicks":21,"cookBlockedShare":0.16666666666666666,"onPathIdle":0,"longestPath":39,"maxStuck":186,"stuckBots":0,"causes":[]}
+{"level":1,"seed":811,"dishes":17,"score":1687,"expired":3,"stars":1,"longest":1.9833333333333334,"p95":0.15012500000011642,"served":["chicken-rice"]}
+{"perf":true,"level":1,"samples":37800,"p95":0.16883300000017698,"p99":0.21729199999981574}
+{"level":4,"seed":809,"idleHuman":false,"served":10,"expired":12,"moves":69,"reversals":0,"longestStillTicks":301,"stillAt":301,"cookBlockTicks":27,"cookBlockedShare":0.21428571428571427,"onPathIdle":0,"longestPath":52,"maxStuck":188,"stuckBots":0,"causes":[]}
+{"level":2,"seed":808,"dishes":17,"score":737,"expired":8,"stars":0,"longest":4.1,"p95":0.25512499999967986,"served":["kopi-teh","chicken-rice"]}
+{"level":2,"seed":809,"dishes":15,"score":769,"expired":9,"stars":0,"longest":3.95,"p95":0.25258300000132294,"served":["kopi-teh","chicken-rice"]}
+{"level":4,"seed":809,"idleHuman":true,"served":8,"expired":10,"moves":69,"reversals":0,"longestStillTicks":301,"stillAt":301,"cookBlockTicks":97,"cookBlockedShare":0.7698412698412699,"onPathIdle":0,"longestPath":40,"maxStuck":252,"stuckBots":0,"causes":[]}
+{"level":2,"seed":810,"dishes":15,"score":712,"expired":8,"stars":0,"longest":5.133333333333334,"p95":0.2477500000004511,"served":["kopi-teh","chicken-rice"]}
+{"level":4,"seed":810,"idleHuman":false,"served":12,"expired":10,"moves":69,"reversals":0,"longestStillTicks":301,"stillAt":301,"cookBlockTicks":47,"cookBlockedShare":0.373015873015873,"onPathIdle":0,"longestPath":39,"maxStuck":184,"stuckBots":0,"causes":[]}
+{"level":2,"seed":811,"dishes":14,"score":819,"expired":9,"stars":0,"longest":4.083333333333333,"p95":0.3252920000013546,"served":["chicken-rice","kopi-teh"]}
+{"perf":true,"level":2,"samples":37800,"p95":0.2743750000008731,"p99":0.4149589999997261}
+{"level":4,"seed":810,"idleHuman":true,"served":6,"expired":14,"moves":69,"reversals":0,"longestStillTicks":301,"stillAt":301,"cookBlockTicks":26,"cookBlockedShare":0.20634920634920634,"onPathIdle":0,"longestPath":39,"maxStuck":368,"stuckBots":0,"causes":[]}
+{"level":3,"seed":808,"dishes":12,"score":774,"expired":10,"stars":0,"longest":2.533333333333333,"p95":0.24604200000067067,"served":["kopi-teh","char-kway-teow","chicken-rice"]}
+{"level":4,"seed":811,"idleHuman":false,"served":10,"expired":9,"moves":68,"reversals":0,"longestStillTicks":360,"stillAt":1741,"cookBlockTicks":61,"cookBlockedShare":0.48412698412698413,"onPathIdle":0,"longestPath":39,"maxStuck":196,"stuckBots":0,"causes":[]}
+{"level":3,"seed":809,"dishes":12,"score":736,"expired":8,"stars":0,"longest":10.4,"p95":0.2883330000004207,"served":["kopi-teh","chicken-rice","char-kway-teow"]}
+{"level":4,"seed":811,"idleHuman":true,"served":8,"expired":11,"moves":69,"reversals":0,"longestStillTicks":301,"stillAt":301,"cookBlockTicks":70,"cookBlockedShare":0.5555555555555556,"onPathIdle":0,"longestPath":39,"maxStuck":268,"stuckBots":0,"causes":[]}
+{"level":3,"seed":810,"dishes":11,"score":741,"expired":9,"stars":0,"longest":10.333333333333334,"p95":0.2395829999986745,"served":["char-kway-teow","chicken-rice","kopi-teh"]}
+{"level":3,"seed":811,"dishes":10,"score":381,"expired":12,"stars":0,"longest":3.933333333333333,"p95":0.22454199999992852,"served":["kopi-teh","char-kway-teow","chicken-rice"]}
+{"perf":true,"level":3,"samples":37800,"p95":0.25187500000174623,"p99":0.3491250000006403}
+{"level":6,"seed":808,"idleHuman":false,"served":11,"expired":10,"moves":69,"reversals":0,"longestStillTicks":301,"stillAt":301,"cookBlockTicks":32,"cookBlockedShare":0.25396825396825395,"onPathIdle":0,"longestPath":39,"maxStuck":177,"stuckBots":0,"causes":[]}
+{"level":4,"seed":808,"dishes":10,"score":527,"expired":11,"stars":0,"longest":3.1,"p95":0.26879100000223843,"served":["char-kway-teow","kopi-teh","satay"]}
+{"level":6,"seed":808,"idleHuman":true,"served":10,"expired":10,"moves":69,"reversals":0,"longestStillTicks":301,"stillAt":301,"cookBlockTicks":34,"cookBlockedShare":0.2698412698412698,"onPathIdle":0,"longestPath":39,"maxStuck":164,"stuckBots":0,"causes":[]}
+{"level":4,"seed":809,"dishes":8,"score":507,"expired":10,"stars":0,"longest":4.2,"p95":0.2574170000007143,"served":["chicken-rice","char-kway-teow","satay","kopi-teh"]}
+{"diagnostic":true,"level":4,"seed":810,"services":[{"dish":"kopi-teh","step":1277},{"dish":"kopi-teh","step":2283},{"dish":"chicken-rice","step":3344},{"dish":"kopi-teh","step":4177},{"dish":"kopi-teh","step":6317},{"dish":"char-kway-teow","step":7883}],"held":{"wok-bot-6":{"id":22,"kind":"cooked","processes":["chop","grill"],"ingredient":"satay","place":{"kind":"held","cook":"wok-bot-6"}},"wok-bot-7":{"id":25,"kind":"cooked","processes":["chop","wok"],"ingredient":"kway-teow","place":{"kind":"held","cook":"wok-bot-7"}}},"stations":[{"tile":77,"id":"plating-13","type":"plating","kitchen":"coop","neighbours":[],"content":{"id":1,"kind":"dish","container":"plate","contents":[{"id":20,"kind":"chopped","ingredient":"cucumber","processes":["chop"]}],"processes":[],"place":{"kind":"counter","tile":77}},"progress":0,"total":0,"doneAge":0,"burntAge":0,"warning":false,"fire":false,"fireAge":0,"extinguish":0,"workedAt":-1,"turned":false}],"plans":{"wok-bot-6":{"target":62,"path":[62],"work":77,"stillAt":12595,"stillX":3.750000084769872,"stillY":4.4999984341125,"stillHeld":22,"x":3.8000000847688913,"y":4.499998120935106,"stalled":5,"approach":{"tile":5,"humans":"human:5.5:1.5","points":[]},"trolleyAt":49,"blockedFor":0,"carrying":22,"pressed":0,"recipeOwner":false,"conflictAt":10119,"congested":0,"yieldUntil":11550,"yieldGoal":22,"order":20},"wok-bot-5":{"target":26,"path":[],"stillAt":11702,"stillX":11.49597849941255,"stillY":1.5977579918979339,"stillHeld":-1,"x":11.5,"y":1.5,"stalled":0,"trolleyAt":49,"blockedFor":0,"carrying":-1,"pressed":0,"recipeOwner":false,"conflictAt":11306,"congested":0,"yieldUntil":10646,"yieldGoal":37,"order":22},"wok-bot-4":{"target":18,"path":[],"stillAt":12392,"stillX":3.497331564483458,"stillY":1.5531299635478482,"stillHeld":-1,"x":3.4998396372387734,"y":1.5031929074566643,"stalled":0,"approach":{"tile":5,"humans":"human:5.5:1.5","points":[]},"trolleyAt":49,"blockedFor":0,"carrying":-1,"pressed":0,"recipeOwner":false,"conflictAt":12321,"congested":0,"yieldUntil":12386,"yieldGoal":18,"order":20},"wok-bot-3":{"target":47,"path":[],"stillAt":12334,"stillX":2.2867100888761036,"stillY":3.6480173646613085,"stillHeld":-1,"x":2.4784798846970713,"y":3.5289045211162593,"stalled":0,"approach":{"tile":5,"humans":"human:5.5:1.5","points":[]},"trolleyAt":49,"blockedFor":0,"carrying":-1,"pressed":0,"recipeOwner":true,"conflictAt":0,"congested":0,"yieldUntil":12388,"yieldGoal":47,"order":22},"wok-bot-2":{"target":55,"path":[],"stillAt":11588,"stillX":10.50240627085741,"stillY":3.4468020619956814,"stillHeld":-1,"x":10.5,"y":3.496750819250146,"stalled":0,"approach":{"tile":5,"humans":"human:5.5:1.5","points":[]},"trolleyAt":49,"blockedFor":0,"carrying":-1,"pressed":0,"recipeOwner":true,"conflictAt":0,"congested":0,"yieldUntil":11530,"yieldGoal":26,"order":20},"wok-bot-8":{"target":43,"path":[],"stillAt":11735,"stillX":13.46173912092501,"stillY":2.5000086653139904,"stillHeld":-1,"x":13.46173912092501,"y":2.5000086653139904,"stalled":0,"approach":{"tile":5,"humans":"human:5.5:1.5","points":[]},"trolleyAt":49,"blockedFor":0,"carrying":-1,"pressed":0,"recipeOwner":false,"conflictAt":10643,"congested":0,"yieldUntil":10231,"yieldGoal":32,"order":20},"wok-bot-7":{"target":27,"path":[],"stillAt":11689,"stillX":12.399931700440986,"stillY":1.5001272684566973,"stillHeld":25,"x":12.499931619565297,"y":1.5000000869673256,"stalled":0,"approach":{"tile":5,"humans":"human:5.5:1.5","points":[]},"trolleyAt":49,"blockedFor":0,"carrying":25,"pressed":0,"recipeOwner":false,"conflictAt":10746,"congested":0,"yieldUntil":11581,"yieldGoal":24,"order":22}},"cooks":[{"id":"human","x":5.5,"y":1.5,"vx":0,"vy":0,"kitchen":"coop","facing":6,"targetTile":5},{"id":"wok-bot-2","x":10.5,"y":3.496750819250146,"kitchen":"coop","facing":2,"vx":0,"vy":0,"targetTile":null,"dashReadyAt":9898},{"id":"wok-bot-3","x":2.4784798846970713,"y":3.5289045211162593,"kitchen":"coop","facing":7,"vx":0,"vy":0,"targetTile":null,"dashReadyAt":11550},{"id":"wok-bot-4","x":3.4998396372387734,"y":1.5031929074566643,"kitchen":"coop","facing":6,"vx":0,"vy":0,"targetTile":3,"dashReadyAt":10171},{"id":"wok-bot-5","x":11.5,"y":1.5,"kitchen":"coop","facing":6,"vx":0,"vy":0,"targetTile":11,"dashReadyAt":11697},{"id":"wok-bot-6","x":3.5000000847700683,"y":4.49999874728998,"kitchen":"coop","facing":4,"vx":-2.9999999999976463,"vy":0.00000375812974248186,"targetTile":null,"dashReadyAt":9664},{"id":"wok-bot-7","x":12.499931619565297,"y":1.5000000869673256,"kitchen":"coop","facing":0,"vx":0,"vy":0,"targetTile":null,"dashReadyAt":10554},{"id":"wok-bot-8","x":13.46173912092501,"y":2.5000086653139904,"kitchen":"coop","facing":0,"vx":0,"vy":0,"targetTile":44,"dashReadyAt":11688}],"jobs":{"77":{"order":20,"dish":"satay","portion":1}},"orders":[{"id":20,"dish":"satay","arrivalStep":9555,"remaining":555,"total":3600,"warning":true},{"id":21,"dish":"satay","arrivalStep":10101,"remaining":1101,"total":3600,"warning":false},{"id":22,"dish":"char-kway-teow","arrivalStep":10374,"remaining":1074,"total":3300,"warning":false},{"id":23,"dish":"chicken-rice","arrivalStep":10647,"remaining":1647,"total":3600,"warning":false},{"id":24,"dish":"char-kway-teow","arrivalStep":10920,"remaining":1620,"total":3300,"warning":false},{"id":25,"dish":"char-kway-teow","arrivalStep":11466,"remaining":2166,"total":3300,"warning":false}]}
+{"level":4,"seed":810,"dishes":6,"score":111,"expired":14,"stars":0,"longest":6.133333333333334,"p95":0.2651659999974072,"served":["kopi-teh","chicken-rice","char-kway-teow"]}
+{"level":6,"seed":809,"idleHuman":false,"served":14,"expired":8,"moves":69,"reversals":0,"longestStillTicks":301,"stillAt":301,"cookBlockTicks":3,"cookBlockedShare":0.023809523809523808,"onPathIdle":0,"longestPath":39,"maxStuck":167,"stuckBots":0,"causes":[]}
+{"level":4,"seed":811,"dishes":8,"score":444,"expired":11,"stars":0,"longest":4.466666666666667,"p95":0.3159159999995609,"served":["chicken-rice","kopi-teh","char-kway-teow","satay"]}
+{"perf":true,"level":4,"samples":37800,"p95":0.28741599999921164,"p99":0.44100000000253203}
+{"level":6,"seed":809,"idleHuman":true,"served":9,"expired":10,"moves":69,"reversals":0,"longestStillTicks":301,"stillAt":301,"cookBlockTicks":1,"cookBlockedShare":0.007936507936507936,"onPathIdle":0,"longestPath":40,"maxStuck":2998,"stuckBots":2,"causes":["{\"cook\":\"wok-bot-7\",\"tick\":1242,\"tile\":18,\"next\":18,\"goal\":17,\"trolley\":56,\"viaTrolley\":false}","{\"cook\":\"wok-bot-3\",\"tick\":1274,\"tile\":18,\"goal\":18,\"trolley\":56,\"viaTrolley\":false}"]}
+{"level":5,"seed":808,"dishes":16,"score":1152,"expired":6,"stars":1,"longest":3.316666666666667,"p95":0.28341699999873526,"served":["kopi-teh","satay","laksa","chicken-rice","char-kway-teow"]}
+{"level":6,"seed":810,"idleHuman":false,"served":11,"expired":7,"moves":69,"reversals":0,"longestStillTicks":301,"stillAt":301,"cookBlockTicks":6,"cookBlockedShare":0.047619047619047616,"onPathIdle":0,"longestPath":39,"maxStuck":167,"stuckBots":0,"causes":[]}
+{"level":5,"seed":809,"dishes":19,"score":1213,"expired":8,"stars":1,"longest":2.55,"p95":0.3015830000003916,"served":["char-kway-teow","laksa","kopi-teh","satay","chicken-rice"]}
+{"level":6,"seed":810,"idleHuman":true,"served":9,"expired":10,"moves":69,"reversals":0,"longestStillTicks":301,"stillAt":301,"cookBlockTicks":3,"cookBlockedShare":0.023809523809523808,"onPathIdle":0,"longestPath":39,"maxStuck":246,"stuckBots":0,"causes":[]}
+{"level":5,"seed":810,"dishes":14,"score":1109,"expired":7,"stars":1,"longest":5.183333333333334,"p95":0.3160409999982221,"served":["chicken-rice","char-kway-teow","kopi-teh","satay","laksa"]}
+{"level":6,"seed":811,"idleHuman":false,"served":13,"expired":6,"moves":69,"reversals":0,"longestStillTicks":301,"stillAt":301,"cookBlockTicks":37,"cookBlockedShare":0.29365079365079366,"onPathIdle":0,"longestPath":39,"maxStuck":183,"stuckBots":0,"causes":[]}
+{"level":5,"seed":811,"dishes":14,"score":1019,"expired":10,"stars":0,"longest":9.283333333333333,"p95":0.2869580000042333,"served":["char-kway-teow","kopi-teh","laksa","satay","chicken-rice"]}
+{"perf":true,"level":5,"samples":37800,"p95":0.29904199999873526,"p99":0.45629200000257697}
+{"level":6,"seed":811,"idleHuman":true,"served":11,"expired":8,"moves":69,"reversals":0,"longestStillTicks":301,"stillAt":301,"cookBlockTicks":31,"cookBlockedShare":0.24603174603174602,"onPathIdle":0,"longestPath":39,"maxStuck":580,"stuckBots":0,"causes":[]}
+{"level":6,"seed":808,"dishes":10,"score":744,"expired":10,"stars":0,"longest":2.7333333333333334,"p95":0.47124999999505235,"served":["laksa","char-kway-teow","satay","chicken-rice"]}
+{"level":8,"seed":808,"idleHuman":false,"served":13,"expired":8,"moves":69,"reversals":0,"longestStillTicks":301,"stillAt":301,"cookBlockTicks":7,"cookBlockedShare":0.05555555555555555,"onPathIdle":0,"longestPath":40,"maxStuck":245,"stuckBots":0,"causes":[]}
+{"level":6,"seed":809,"dishes":9,"score":643,"expired":10,"stars":0,"longest":49.96666666666667,"p95":0.3160829999978887,"served":["kopi-teh","rojak","char-kway-teow","laksa","chicken-rice","satay"]}
+{"level":8,"seed":808,"idleHuman":true,"served":15,"expired":7,"moves":69,"reversals":0,"longestStillTicks":301,"stillAt":301,"cookBlockTicks":50,"cookBlockedShare":0.3968253968253968,"onPathIdle":0,"longestPath":39,"maxStuck":179,"stuckBots":0,"causes":[]}
+{"level":6,"seed":810,"dishes":9,"score":712,"expired":10,"stars":0,"longest":4.1,"p95":0.36187499999505235,"served":["char-kway-teow","satay","rojak","laksa","chicken-rice"]}
+{"level":8,"seed":809,"idleHuman":false,"served":12,"expired":8,"moves":69,"reversals":0,"longestStillTicks":301,"stillAt":301,"cookBlockTicks":35,"cookBlockedShare":0.2777777777777778,"onPathIdle":0,"longestPath":39,"maxStuck":189,"stuckBots":0,"causes":[]}
+{"level":6,"seed":811,"dishes":11,"score":793,"expired":8,"stars":0,"longest":9.666666666666666,"p95":0.3893330000064452,"served":["laksa","kopi-teh","char-kway-teow","chicken-rice","rojak"]}
+{"perf":true,"level":6,"samples":37800,"p95":0.3607090000004973,"p99":0.5005000000019209}
+{"level":8,"seed":809,"idleHuman":true,"served":10,"expired":9,"moves":69,"reversals":0,"longestStillTicks":301,"stillAt":301,"cookBlockTicks":63,"cookBlockedShare":0.5,"onPathIdle":0,"longestPath":39,"maxStuck":224,"stuckBots":0,"causes":[]}
+{"level":7,"seed":808,"dishes":12,"score":1052,"expired":8,"stars":0,"longest":4.15,"p95":0.4916659999944386,"served":["char-kway-teow","rojak","laksa","kaya-toast","satay"]}
+{"level":8,"seed":810,"idleHuman":false,"served":11,"expired":10,"moves":69,"reversals":0,"longestStillTicks":301,"stillAt":301,"cookBlockTicks":54,"cookBlockedShare":0.42857142857142855,"onPathIdle":0,"longestPath":39,"maxStuck":179,"stuckBots":0,"causes":[]}
+{"level":7,"seed":809,"dishes":10,"score":717,"expired":10,"stars":0,"longest":4.183333333333334,"p95":0.39241699999547563,"served":["char-kway-teow","satay","laksa","rojak"]}
+{"level":8,"seed":810,"idleHuman":true,"served":6,"expired":13,"moves":69,"reversals":0,"longestStillTicks":301,"stillAt":301,"cookBlockTicks":17,"cookBlockedShare":0.1349206349206349,"onPathIdle":0,"longestPath":39,"maxStuck":11517,"stuckBots":2,"causes":["{\"cook\":\"wok-bot-6\",\"tick\":1684,\"tile\":18,\"next\":17,\"goal\":47,\"trolley\":35,\"viaTrolley\":false}","{\"cook\":\"wok-bot-5\",\"tick\":2859,\"tile\":54,\"next\":53,\"goal\":64,\"trolley\":36,\"viaTrolley\":false}"]}
+{"level":7,"seed":810,"dishes":14,"score":1028,"expired":7,"stars":0,"longest":4.1,"p95":0.3928330000053393,"served":["char-kway-teow","laksa","chicken-rice","rojak","kopi-teh"]}
+{"level":7,"seed":811,"dishes":8,"score":541,"expired":9,"stars":0,"longest":4.133333333333334,"p95":0.5468330000003334,"served":["satay","rojak","char-kway-teow","kopi-teh"]}
+{"perf":true,"level":7,"samples":37800,"p95":0.4798339999979362,"p99":0.5913330000039423}
+{"level":8,"seed":811,"idleHuman":false,"served":10,"expired":10,"moves":69,"reversals":0,"longestStillTicks":301,"stillAt":301,"cookBlockTicks":46,"cookBlockedShare":0.36507936507936506,"onPathIdle":0,"longestPath":39,"maxStuck":189,"stuckBots":0,"causes":[]}
+{"level":8,"seed":808,"dishes":15,"score":1161,"expired":7,"stars":1,"longest":2.9833333333333334,"p95":0.5092080000031274,"served":["char-kway-teow","kopi-teh","laksa","rojak","kaya-toast","chicken-rice","satay"]}
+{"level":8,"seed":811,"idleHuman":true,"served":8,"expired":9,"moves":68,"reversals":0,"longestStillTicks":360,"stillAt":10921,"cookBlockTicks":634,"cookBlockedShare":5.031746031746032,"onPathIdle":0,"longestPath":39,"maxStuck":1921,"stuckBots":1,"causes":["{\"cook\":\"wok-bot-7\",\"tick\":11280,\"tile\":19,\"next\":19,\"goal\":19,\"trolley\":20,\"viaTrolley\":false}"]}
+ ❯ games/tabao-rush/src/rules/trolley-bots.test.ts (24 tests | 3 failed) 82985ms
+   × TR-050/TR-053 trolley level 6 seed 809 idle human true 2798ms
+   × TR-050/TR-053 trolley level 8 seed 810 idle human true 3764ms
+   × TR-050/TR-053 trolley level 8 seed 811 idle human true 5100ms
+{"level":8,"seed":809,"dishes":10,"score":735,"expired":9,"stars":0,"longest":3.7333333333333334,"p95":0.48262500000419095,"served":["char-kway-teow","satay","laksa","kaya-toast"]}
+{"diagnostic":true,"level":8,"seed":810,"services":[{"dish":"laksa","step":5160},{"dish":"kaya-toast","step":6721},{"dish":"rojak","step":10202},{"dish":"kopi-teh","step":10759},{"dish":"chicken-rice","step":10811},{"dish":"laksa","step":11608}],"held":{"wok-bot-6":{"id":13,"kind":"chopped","processes":["chop"],"ingredient":"kway-teow","place":{"kind":"held","cook":"wok-bot-6"}},"wok-bot-4":{"id":6,"kind":"dish","container":"plate","contents":[{"id":26,"kind":"chopped","ingredient":"cucumber","processes":["chop"]},{"id":38,"kind":"chopped","ingredient":"chicken","processes":["chop"]},{"id":39,"kind":"cooked","ingredient":"rice","processes":["rice"]}],"processes":[],"place":{"kind":"held","cook":"wok-bot-4"}},"wok-bot-7":{"id":10,"kind":"plate","container":"cup","contents":[],"processes":[],"place":{"kind":"held","cook":"wok-bot-7"}}},"stations":[{"tile":11,"id":"pot-17","type":"pot","kitchen":"coop","neighbours":[10,12],"content":{"id":40,"kind":"raw","processes":[],"ingredient":"laksa-broth","place":{"kind":"counter","tile":11}},"progress":78,"total":300,"doneAge":0,"burntAge":0,"warning":false,"fire":false,"fireAge":0,"extinguish":0,"workedAt":-1,"turned":false},{"tile":79,"id":"plating-19","type":"plating","kitchen":"coop","neighbours":[80],"content":{"id":8,"kind":"plate","container":"bowl","contents":[],"processes":[],"place":{"kind":"counter","tile":79}},"progress":0,"total":0,"doneAge":0,"burntAge":0,"warning":false,"fire":false,"fireAge":0,"extinguish":0,"workedAt":9272,"turned":false,"worker":8}],"plans":{"wok-bot-6":{"target":17,"path":[17],"stillAt":1083,"stillX":3.5032809980042092,"stillY":1.8000000000198324,"stillHeld":13,"x":3.5032809980042092,"y":1.8000000000198324,"stalled":11516,"approach":{"tile":3,"humans":"human:3.5:1.5","points":[]},"trolleyAt":20,"transport":{"item":13,"kind":"chopped","station":"wok"},"blockedFor":0,"carrying":13,"pressed":0,"recipeOwner":false,"conflictAt":851,"congested":0,"yieldUntil":12603,"order":18},"wok-bot-5":{"target":70,"path":[],"stillAt":12597,"stillX":10.39085989872417,"stillY":4.522647027145668,"stillHeld":-1,"x":10.488774119953916,"y":4.502329417026059,"stalled":0,"approach":{"tile":3,"humans":"human:3.4219836100441725:1.3403101732887233","points":[]},"trolleyAt":20,"blockedFor":0,"carrying":-1,"pressed":0,"recipeOwner":false,"conflictAt":11480,"congested":0,"yieldUntil":12539,"yieldGoal":69,"order":23},"wok-bot-4":{"target":27,"path":[22,23,24,25,26,27],"work":28,"stillAt":12596,"stillX":7.500006562048874,"stillY":2.410344174579678,"stillHeld":6,"x":7.500006562048874,"y":2.410344174579678,"stalled":3,"trolleyAt":20,"blockedFor":0,"carrying":6,"pressed":0,"recipeOwner":false,"conflictAt":12046,"congested":0,"yieldUntil":9394,"yieldGoal":73,"order":18},"wok-bot-3":{"target":39,"path":[],"stillAt":12589,"stillX":9.5,"stillY":2.7500000000000027,"stillHeld":-1,"x":9.5,"y":2.5000000000000036,"stalled":0,"trolleyAt":20,"blockedFor":0,"carrying":-1,"pressed":0,"recipeOwner":true,"conflictAt":3627,"congested":0,"yieldUntil":11660,"yieldGoal":58,"order":23},"wok-bot-2":{"target":57,"path":[42,57],"stillAt":12599,"stillX":12.46411118880298,"stillY":1.799095807225114,"stillHeld":-1,"x":12.46411118880298,"y":1.799095807225114,"stalled":0,"approach":{"tile":3,"humans":"human:3.4335659879232763:1.3440475323700916","points":[]},"trolleyAt":20,"blockedFor":0,"carrying":-1,"pressed":0,"recipeOwner":true,"conflictAt":0,"congested":0,"yieldUntil":9394,"yieldGoal":39,"order":18},"wok-bot-8":{"target":31,"path":[49,48,47,32,31],"work":30,"stillAt":12598,"stillX":5.075050757357844,"stillY":3.520980170209567,"stillHeld":-1,"x":5.075050757357844,"y":3.520980170209567,"stalled":1,"approach":{"tile":3,"humans":"human:3.4219836100441725:1.3403101732887233","points":[]},"trolleyAt":20,"blockedFor":0,"carrying":-1,"pressed":0,"recipeOwner":false,"conflictAt":10663,"congested":0,"yieldUntil":11780,"yieldGoal":46,"order":18},"wok-bot-7":{"target":67,"path":[54,53,52,67],"centering":69,"work":82,"stillAt":12597,"stillX":9.787714396039545,"stillY":4.349168767284858,"stillHeld":10,"x":9.787714396039545,"y":4.349168767284858,"stalled":2,"approach":{"tile":3,"humans":"human:3.4219836100441725:1.3403101732887233","points":[]},"trolleyAt":20,"blockedFor":0,"carrying":10,"pressed":0,"recipeOwner":false,"conflictAt":9844,"congested":0,"yieldUntil":11794,"yieldGoal":48,"order":23}},"cooks":[{"id":"human","x":3.4219836100441725,"y":1.3403101732887233,"vx":0,"vy":0,"kitchen":"coop","facing":6,"targetTile":3},{"id":"wok-bot-2","x":12.466668018758863,"y":1.8490303906375816,"kitchen":"coop","facing":2,"vx":0.15340979735307475,"vy":2.9960750047480604,"targetTile":null,"dashReadyAt":12540},{"id":"wok-bot-3","x":9.5,"y":2.5000000000000036,"kitchen":"coop","facing":6,"vx":0,"vy":0,"targetTile":null,"dashReadyAt":11926},{"id":"wok-bot-4","x":7.5000051203855875,"y":2.2103441745848746,"kitchen":"coop","facing":6,"vx":-0.000021624949301503103,"vy":-2.9999999999220606,"targetTile":null,"dashReadyAt":12634},{"id":"wok-bot-5","x":10.488774119953916,"y":4.502329417026059,"kitchen":"coop","facing":0,"vx":0,"vy":0,"targetTile":null,"dashReadyAt":11313},{"id":"wok-bot-6","x":3.297822077076414,"y":1.783270469630644,"kitchen":"coop","facing":4,"vx":0,"vy":0,"targetTile":null,"dashReadyAt":169},{"id":"wok-bot-7","x":9.654863149142583,"y":4.418814630032922,"kitchen":"coop","facing":4,"vx":-2.657024937939251,"vy":1.3929172549612987,"targetTile":68,"dashReadyAt":11240},{"id":"wok-bot-8","x":4.975117245218876,"y":3.5173341927589004,"kitchen":"coop","facing":4,"vx":-2.998005364169035,"vy":-0.10937932351999391,"targetTile":null,"dashReadyAt":12618}],"jobs":{"79":{"order":18,"dish":"laksa","portion":8},"82":{"order":23,"dish":"kopi-teh"}},"orders":[{"id":17,"dish":"chicken-rice","arrivalStep":9009,"remaining":9,"total":3600,"warning":true},{"id":18,"dish":"laksa","arrivalStep":9555,"remaining":255,"total":3300,"warning":true},{"id":21,"dish":"char-kway-teow","arrivalStep":10647,"remaining":1347,"total":3300,"warning":false},{"id":22,"dish":"laksa","arrivalStep":10920,"remaining":1620,"total":3300,"warning":false},{"id":23,"dish":"kopi-teh","arrivalStep":11193,"remaining":993,"total":2400,"warning":false},{"id":24,"dish":"rojak","arrivalStep":11739,"remaining":3639,"total":4500,"warning":false}]}
+{"level":8,"seed":810,"dishes":6,"score":434,"expired":13,"stars":0,"longest":191.95,"p95":0.3115840000100434,"served":["laksa","kaya-toast","rojak","kopi-teh","chicken-rice"]}
+{"level":8,"seed":811,"dishes":8,"score":570,"expired":9,"stars":0,"longest":32.016666666666666,"p95":0.3985829999874113,"served":["rojak","satay","char-kway-teow","kopi-teh"]}
+{"perf":true,"level":8,"samples":37800,"p95":0.4248329999973066,"p99":0.5386250000010477}
+{"humanPlate":true,"seed":808,"firstLift":316,"partialLift":false,"binned":false,"delivered":true,"served":3}
+{"humanPlate":true,"seed":809,"firstLift":373,"partialLift":false,"binned":false,"delivered":true,"served":3}
+{"humanPlate":true,"seed":810,"firstLift":824,"partialLift":false,"binned":false,"delivered":true,"served":2}
+ ❯ games/tabao-rush/src/rules/bots-every-level.test.ts (22 tests | 7 failed | 10 skipped) 95559ms
+   × TR-053 level 3 whole rounds 9289ms
+   × TR-053 level 4 whole rounds 10265ms
+   × TR-053 level 6 whole rounds 14151ms
+   × TR-053 level 8 whole rounds 15589ms
+   × TR-053 preserves a human partial plate (seed 808) 694ms
+   × TR-053 preserves a human partial plate (seed 809) 626ms
+   × TR-053 preserves a human partial plate (seed 810) 601ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 10 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  games/tabao-rush/src/rules/bots-every-level.test.ts > TR-053 level 3 whole rounds
+AssertionError: level 3, seed 809: expected 624 to be less than or equal to 600
+ ❯ games/tabao-rush/src/rules/bots-every-level.test.ts:79:76
+     77|       p95: costs[Math.floor(costs.length * 0.95)], served: [...served]…
+     78|     expect.soft(k.completed, `level ${String(ordinal)}, seed ${String(…
+     79|     expect.soft(longest, `level ${String(ordinal)}, seed ${String(seed…
+       |                                                                            ^
+     80|   }
+     81|   measured.sort((a, b) => a - b);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/13]⎯
+
+ FAIL  games/tabao-rush/src/rules/bots-every-level.test.ts > TR-053 level 3 whole rounds
+AssertionError: level 3, seed 810: expected 620 to be less than or equal to 600
+ ❯ games/tabao-rush/src/rules/bots-every-level.test.ts:79:76
+     77|       p95: costs[Math.floor(costs.length * 0.95)], served: [...served]…
+     78|     expect.soft(k.completed, `level ${String(ordinal)}, seed ${String(…
+     79|     expect.soft(longest, `level ${String(ordinal)}, seed ${String(seed…
+       |                                                                            ^
+     80|   }
+     81|   measured.sort((a, b) => a - b);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/13]⎯
+
+ FAIL  games/tabao-rush/src/rules/bots-every-level.test.ts > TR-053 level 4 whole rounds
+AssertionError: level 4, seed 810: expected 6 to be greater than or equal to 8
+ ❯ games/tabao-rush/src/rules/bots-every-level.test.ts:78:80
+     76|       expired: k.expired, stars: k.thresholds.filter(t => k.score >= t…
+     77|       p95: costs[Math.floor(costs.length * 0.95)], served: [...served]…
+     78|     expect.soft(k.completed, `level ${String(ordinal)}, seed ${String(…
+       |                                                                                ^
+     79|     expect.soft(longest, `level ${String(ordinal)}, seed ${String(seed…
+     80|   }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/13]⎯
+
+ FAIL  games/tabao-rush/src/rules/bots-every-level.test.ts > TR-053 level 6 whole rounds
+AssertionError: level 6, seed 809: expected 2998 to be less than or equal to 600
+ ❯ games/tabao-rush/src/rules/bots-every-level.test.ts:79:76
+     77|       p95: costs[Math.floor(costs.length * 0.95)], served: [...served]…
+     78|     expect.soft(k.completed, `level ${String(ordinal)}, seed ${String(…
+     79|     expect.soft(longest, `level ${String(ordinal)}, seed ${String(seed…
+       |                                                                            ^
+     80|   }
+     81|   measured.sort((a, b) => a - b);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/13]⎯
+
+ FAIL  games/tabao-rush/src/rules/bots-every-level.test.ts > TR-053 level 8 whole rounds
+AssertionError: level 8, seed 810: expected 6 to be greater than or equal to 8
+ ❯ games/tabao-rush/src/rules/bots-every-level.test.ts:78:80
+     76|       expired: k.expired, stars: k.thresholds.filter(t => k.score >= t…
+     77|       p95: costs[Math.floor(costs.length * 0.95)], served: [...served]…
+     78|     expect.soft(k.completed, `level ${String(ordinal)}, seed ${String(…
+       |                                                                                ^
+     79|     expect.soft(longest, `level ${String(ordinal)}, seed ${String(seed…
+     80|   }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/13]⎯
+
+ FAIL  games/tabao-rush/src/rules/bots-every-level.test.ts > TR-053 level 8 whole rounds
+AssertionError: level 8, seed 810: expected 11517 to be less than or equal to 600
+ ❯ games/tabao-rush/src/rules/bots-every-level.test.ts:79:76
+     77|       p95: costs[Math.floor(costs.length * 0.95)], served: [...served]…
+     78|     expect.soft(k.completed, `level ${String(ordinal)}, seed ${String(…
+     79|     expect.soft(longest, `level ${String(ordinal)}, seed ${String(seed…
+       |                                                                            ^
+     80|   }
+     81|   measured.sort((a, b) => a - b);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/13]⎯
+
+ FAIL  games/tabao-rush/src/rules/bots-every-level.test.ts > TR-053 level 8 whole rounds
+AssertionError: level 8, seed 811: expected 1921 to be less than or equal to 600
+ ❯ games/tabao-rush/src/rules/bots-every-level.test.ts:79:76
+     77|       p95: costs[Math.floor(costs.length * 0.95)], served: [...served]…
+     78|     expect.soft(k.completed, `level ${String(ordinal)}, seed ${String(…
+     79|     expect.soft(longest, `level ${String(ordinal)}, seed ${String(seed…
+       |                                                                            ^
+     80|   }
+     81|   measured.sort((a, b) => a - b);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/13]⎯
+
+ FAIL  games/tabao-rush/src/rules/bots-every-level.test.ts > TR-053 preserves a human partial plate (seed 808)
+AssertionError: expected 316 to be -1 // Object.is equality
+
+- Expected
++ Received
+
+- -1
++ 316
+
+ ❯ games/tabao-rush/src/rules/bots-every-level.test.ts:175:26
+    173|   }
+    174|   process.stdout.write(JSON.stringify({humanPlate:true,seed,firstLift,…
+    175|   expect.soft(firstLift).toBe(-1);
+       |                          ^
+    176|   expect.soft(partialLift).toBe(false);
+    177|   expect.soft(binned).toBe(false);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/13]⎯
+
+ FAIL  games/tabao-rush/src/rules/bots-every-level.test.ts > TR-053 preserves a human partial plate (seed 809)
+AssertionError: expected 373 to be -1 // Object.is equality
+
+- Expected
++ Received
+
+- -1
++ 373
+
+ ❯ games/tabao-rush/src/rules/bots-every-level.test.ts:175:26
+    173|   }
+    174|   process.stdout.write(JSON.stringify({humanPlate:true,seed,firstLift,…
+    175|   expect.soft(firstLift).toBe(-1);
+       |                          ^
+    176|   expect.soft(partialLift).toBe(false);
+    177|   expect.soft(binned).toBe(false);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/13]⎯
+
+ FAIL  games/tabao-rush/src/rules/bots-every-level.test.ts > TR-053 preserves a human partial plate (seed 810)
+AssertionError: expected 824 to be -1 // Object.is equality
+
+- Expected
++ Received
+
+- -1
++ 824
+
+ ❯ games/tabao-rush/src/rules/bots-every-level.test.ts:175:26
+    173|   }
+    174|   process.stdout.write(JSON.stringify({humanPlate:true,seed,firstLift,…
+    175|   expect.soft(firstLift).toBe(-1);
+       |                          ^
+    176|   expect.soft(partialLift).toBe(false);
+    177|   expect.soft(binned).toBe(false);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/13]⎯
+
+ FAIL  games/tabao-rush/src/rules/trolley-bots.test.ts > TR-050/TR-053 trolley level 6 seed 809 idle human true
+ FAIL  games/tabao-rush/src/rules/trolley-bots.test.ts > TR-050/TR-053 trolley level 8 seed 810 idle human true
+AssertionError: expected 2 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ 2
+
+ ❯ games/tabao-rush/src/rules/trolley-bots.test.ts:62:178
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/13]⎯
+
+ FAIL  games/tabao-rush/src/rules/trolley-bots.test.ts > TR-050/TR-053 trolley level 8 seed 811 idle human true
+AssertionError: expected 1 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ 1
+
+ ❯ games/tabao-rush/src/rules/trolley-bots.test.ts:62:178
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/13]⎯
+
+
+ Test Files  2 failed | 1 passed (3)
+      Tests  10 failed | 27 passed | 71 skipped (108)
+   Start at  12:30:38
+   Duration  95.85s (transform 348ms, setup 0ms, import 511ms, tests 178.55s, environment 0ms)
+
+
+CHECK_EXIT=1

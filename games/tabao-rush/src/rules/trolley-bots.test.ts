@@ -52,6 +52,7 @@ it.each(ORD.flatMap(ord => SEEDS.flatMap(seed => [false,true].map(idleHuman => (
         if (dur > (worst[c.id] ?? 0)) worst[c.id] = dur;
         if (dur > 600) stuckBots.add(c.id);
         if (dur === 601) causes.push(JSON.stringify({ cook: c.id, tick: s.tick, tile: tileNow, next: plan?.path[0], goal: plan?.target, trolley: tr?.tile, viaTrolley: tr ? plan?.path.includes(tr.tile) : false }));
+        if(dur===601) process.stdout.write(JSON.stringify({stuckState:true,level:ord,seed,idleHuman,tick:s.tick,cook:c.id,cooks:s.cooks,plans:s.botPlans,held:s.inventory.held})+'\n');
       }
     }
     if (s.trolley && s.tick - lastMove > still) { still = s.tick - lastMove; stillAt = s.tick; }

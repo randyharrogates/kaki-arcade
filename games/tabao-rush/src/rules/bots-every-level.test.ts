@@ -5,8 +5,10 @@ import { createRound } from './game';
 import { pickStep } from './cook-picker';
 import { LEVELS } from '../levels/catalogue';
 import { patience } from './orders';
-import { RECIPES } from './recipes';
+import { checkRecipe, RECIPES } from './recipes';
 import type { Cook, TabaoState } from './state';
+import { items } from './state';
+import { botInputs } from './bots';
 
 const SEEDS = [808, 809, 810, 811];
 const human = { id: 'human', name: 'H', seat: 1, colour: 'seat-1' as const };
@@ -71,7 +73,7 @@ for (const ordinal of [1, 2, 3, 4, 5, 6, 7, 8]) it(`TR-053 level ${String(ordina
     costs.sort((a, b) => a - b);
     if (seed !== 808) measured.push(...costs);
     process.stdout.write(JSON.stringify({ level: ordinal, seed, dishes: k.completed, score: k.score,
-      stars: k.thresholds.filter(t => k.score >= t).length, longest: longest / 60,
+      expired: k.expired, stars: k.thresholds.filter(t => k.score >= t).length, longest: longest / 60,
       p95: costs[Math.floor(costs.length * 0.95)], served: [...served] }) + '\n');
     expect.soft(k.completed, `level ${String(ordinal)}, seed ${String(seed)}`).toBeGreaterThanOrEqual(8);
     expect.soft(longest, `level ${String(ordinal)}, seed ${String(seed)}`).toBeLessThanOrEqual(600);
@@ -145,4 +147,58 @@ it('TR-053 reserves cup workspace when simultaneous toast orders arrive', () => 
     for(const e of s.orderEvents ?? []) if(e.type==='served' && e.dish==='kaya-toast' && e.order<2) served.add(e.order);
   }
   expect(served.size).toBeGreaterThan(0);
+},60000);
+
+it.each([808,809,810])('TR-053 preserves a human partial plate (seed %i)', seed=>{
+  const {game,state}=initial(2,8,seed);
+  let s=state;
+  for(let t=0;t<900;t++) s=game.step(s,createTick(),STEP_MS);
+  const station=Object.values(s.stations ?? {}).find(t=>t.type==='plating');
+  if(!station) throw new Error('Missing counter');
+  const id=Math.max(...items(s).map(i=>i.id))+500;
+  const plate={id,kind:'plate' as const,container:'plate' as const,contents:[{id:id+1,ingredient:'rice',kind:'cooked' as const,processes:['rice' as const]}],place:{kind:'counter' as const,tile:station.tile}};
+  s={...s,stations:{...s.stations,[station.tile]:{...station,content:plate}}};
+  const before=s.kitchens?.[0]?.completed ?? 0;
+  let firstLift=-1,partialLift=false,binned=false,delivered=false;
+  for(let t=0;t<1800;t++) {
+    const carrier=Object.entries(s.inventory.held).find(([,item])=>item?.id===id)?.[0];
+    s=game.step(s,createTick(),STEP_MS);
+    delivered ||= !!carrier && !!s.serviceEvents?.some(e=>e.type==='served' && e.cook===carrier);
+    const portion=items(s).find(i=>i.id===id);
+    if(portion?.place.kind==='held') {
+      if(firstLift<0) firstLift=t;
+      partialLift ||= !delivered && !('dish' in checkRecipe(portion));
+    }
+    if(!delivered && portion && !portion.contents?.some(f=>f.id===id+1)) binned=true;
+  }
+  process.stdout.write(JSON.stringify({humanPlate:true,seed,firstLift,partialLift,binned,delivered,served:(s.kitchens?.[0]?.completed ?? 0)-before})+'\n');
+  expect.soft(firstLift).toBe(-1);
+  expect.soft(partialLift).toBe(false);
+  expect.soft(binned).toBe(false);
+  expect.soft(s.kitchens?.[0]?.completed).toBeGreaterThan(before);
+},60000);
+it('TR-053 an idle human does not remove chicken rice from the menu',()=>{
+  const {game,state}=initial(2,8,809);
+  let s=state;
+  for(let t=0;t<900;t++) s=game.step(s,createTick(),STEP_MS);
+  const k=s.kitchens?.[0]; if(!k) throw new Error('Missing kitchen');
+  const total=patience('chicken-rice');
+  s={...s,kitchens:[{...k,orders:[0,1,2].map(id=>({id,dish:'chicken-rice',arrivalStep:s.tick,remaining:total,total,warning:false}))}]};
+  for(const spawn of s.level.spawns) {
+    const blocked={...s,cooks:s.cooks.map(c=>c.id===human.id?{...c,...spawn}:c)};
+    expect(Object.values(botInputs(blocked,createTick()).state.botJobs ?? {}).some(j=>j.dish==='chicken-rice')).toBe(true);
+  }
+});
+
+it('TR-053 routes beside an idle person at the chicken crate',()=>{
+  const {game,state}=initial(2,8,809);
+  let s=state, fetched=false;
+  const humanCook=state.cooks.find(c=>c.id===human.id);
+  if(!humanCook) throw new Error('Missing human');
+  for(let t=0;t<3600;t++) {
+    s=game.step(s,createTick(),STEP_MS);
+    fetched ||= Object.entries(s.inventory.held).some(([id,item])=>id!==human.id && item?.ingredient==='chicken');
+  }
+  expect(fetched).toBe(true);
+  expect(s.cooks.find(c=>c.id===human.id)).toMatchObject({x:humanCook.x,y:humanCook.y});
 },60000);

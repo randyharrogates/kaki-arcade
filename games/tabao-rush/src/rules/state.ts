@@ -115,6 +115,7 @@ export interface TabaoState {
   readonly teamSize?: number;
   readonly botCrates?: Readonly<Record<string, number>>;
   readonly botBridge?: { readonly cook: string; readonly until: number; readonly entered?: boolean } | undefined;
+  readonly botBuilt?: readonly number[];
   readonly botServed?: Readonly<Record<string, number>>;
   readonly botJobs?: Readonly<Record<number, { readonly order: number; readonly dish: string; readonly portion?: number; readonly auxiliary?: boolean }>>;
   readonly botParking?: readonly number[];

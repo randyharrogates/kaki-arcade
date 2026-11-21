@@ -108,7 +108,7 @@ describe('TR-053 bots', () => {
       // eslint-disable-next-line no-console -- Report diagnostics, never assert wall-clock timings.
       console.log('TABLE', seed, size, s.kitchens?.map(k => [k.completed,k.score,k.thresholds,k.thresholds.filter(t => k.score >= t).length]), 'COST',costs[Math.floor(costs.length*.95)],costs[Math.floor(costs.length*.99)]);
     }
-    expect(dishes[4]).toBeGreaterThanOrEqual(required(dishes[2])); expect(dishes[8]).toBeGreaterThanOrEqual(required(dishes[4]));
+    expect(dishes[4]).toBeGreaterThan(required(dishes[2])); expect(dishes[8]).toBeGreaterThan(required(dishes[4]));
   }, 60000);
   it('serves chicken rice with an idle human', () => {
     let s = initial(2);
@@ -265,3 +265,25 @@ it('TR-053 serves alongside a scripted human using ordinary cooking controls',()
   // eslint-disable-next-line no-console -- Scripted-human diagnostics for the slice note.
   console.log('SCRIPTED',s.kitchens?.[0]?.completed,pickups,acts);
 },60000);
+
+// TR-006 stars scaling deferred to T-16 (OQ-067)
+it.fails('TR-006 teams four and eight retain team-two stars on every seed',()=>{
+  const baseline: Record<number,number>={};
+  for(const seed of [808,809,810]) for(const size of [2,4,8]) {
+    let s=initial(size,seed);
+    for(let t=0;t<s.endTick;t++) s=tabaoRush.step(s,createTick(),STEP_MS);
+    const kitchen=required(s.kitchens?.[0]);
+    const earned=kitchen.thresholds.filter(t=>kitchen.score>=t).length;
+    if(size===2) baseline[seed]=earned;
+    else expect.soft(earned,`seed ${String(seed)}, team ${String(size)}`).toBeGreaterThanOrEqual(required(baseline[seed]));
+  }
+},60000);
+
+it('TR-053 can retreat from rounded soft contact with a person',()=>{
+  let s=initial(2);
+  s={...s,cooks:s.cooks.map(c=>({...c,x:c.id===human.id?4.96-1e-15:4.5,y:2.5,targetTile:null}))};
+  const driven=botInputs(prepareStations(ensureOrders(s)),createTick());
+  const frame=required(driven.inputs.frames.get('wok-bot-2'));
+  expect(Math.hypot(frame.axes[0] ?? 0,frame.axes[1] ?? 0)).toBeGreaterThan(0);
+  expect(frame.axes[0] ?? 0).toBeLessThanOrEqual(0);
+});

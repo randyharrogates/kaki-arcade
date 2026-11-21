@@ -1,0 +1,37 @@
+
+ RUN  v4.1.12 /Users/randy/projects/personal/web-apps/kaki-arcade-wt/T-12b
+
+{"level":2,"seed":808,"dishes":14,"score":676,"expired":10,"stars":0,"longest":4,"p95":1.2843339999999444,"served":["kopi-teh","chicken-rice"]}
+{"level":2,"seed":809,"dishes":13,"score":498,"expired":11,"stars":0,"longest":9.016666666666667,"p95":0.2717920000000049,"served":["kopi-teh","chicken-rice"]}
+{"level":2,"seed":810,"dishes":14,"score":761,"expired":8,"stars":0,"longest":2.6,"p95":0.2485000000006039,"served":["kopi-teh","chicken-rice"]}
+{"level":2,"seed":811,"dishes":16,"score":774,"expired":7,"stars":0,"longest":2.85,"p95":0.1852920000001177,"served":["chicken-rice","kopi-teh"]}
+{"perf":true,"level":2,"samples":37800,"p95":0.25262500000008004,"p99":1.342666000000463}
+ ❯ games/tabao-rush/src/rules/bots-every-level.test.ts (22 tests | 3 failed | 16 skipped) 11115ms
+   × TR-053 preserves a human partial plate (seed 808) 210ms
+   × TR-053 preserves a human partial plate (seed 809) 354ms
+   × TR-053 preserves a human partial plate (seed 810) 186ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  games/tabao-rush/src/rules/bots-every-level.test.ts > TR-053 preserves a human partial plate (seed 808)
+ FAIL  games/tabao-rush/src/rules/bots-every-level.test.ts > TR-053 preserves a human partial plate (seed 809)
+ FAIL  games/tabao-rush/src/rules/bots-every-level.test.ts > TR-053 preserves a human partial plate (seed 810)
+AssertionError: expected 'held' not to be 'held' // Object.is equality
+ ❯ games/tabao-rush/src/rules/bots-every-level.test.ts:165:37
+    163|     s=game.step(s,createTick(),STEP_MS);
+    164|     const portion=items(s).find(i=>i.id===id);
+    165|     expect(portion?.place.kind).not.toBe('held');
+       |                                     ^
+    166|     if(portion) expect(portion.contents?.some(f=>f.id===id+1)).toBe(tr…
+    167|   }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 3 passed | 16 skipped (22)
+   Start at  12:02:46
+   Duration  11.45s (transform 206ms, setup 0ms, import 257ms, tests 11.11s, environment 0ms)
+
+
+CHECK_EXIT=1

@@ -1,0 +1,662 @@
+[
+  {
+    "matrix": true,
+    "level": 1,
+    "seed": 808,
+    "size": 2,
+    "dishes": 8,
+    "score": 819,
+    "stars": 2,
+    "expired": 1
+  },
+  {
+    "matrix": true,
+    "level": 1,
+    "seed": 808,
+    "size": 4,
+    "dishes": 15,
+    "score": 1558,
+    "stars": 2,
+    "expired": 1
+  },
+  {
+    "matrix": true,
+    "level": 1,
+    "seed": 808,
+    "size": 8,
+    "dishes": 17,
+    "score": 1694,
+    "stars": 1,
+    "expired": 4
+  },
+  {
+    "matrix": true,
+    "level": 1,
+    "seed": 809,
+    "size": 2,
+    "dishes": 8,
+    "score": 793,
+    "stars": 2,
+    "expired": 2
+  },
+  {
+    "matrix": true,
+    "level": 1,
+    "seed": 809,
+    "size": 4,
+    "dishes": 15,
+    "score": 1536,
+    "stars": 2,
+    "expired": 2
+  },
+  {
+    "matrix": true,
+    "level": 1,
+    "seed": 809,
+    "size": 8,
+    "dishes": 17,
+    "score": 1705,
+    "stars": 1,
+    "expired": 3
+  },
+  {
+    "matrix": true,
+    "level": 1,
+    "seed": 810,
+    "size": 2,
+    "dishes": 8,
+    "score": 788,
+    "stars": 2,
+    "expired": 2
+  },
+  {
+    "matrix": true,
+    "level": 1,
+    "seed": 810,
+    "size": 4,
+    "dishes": 14,
+    "score": 1421,
+    "stars": 2,
+    "expired": 2
+  },
+  {
+    "matrix": true,
+    "level": 1,
+    "seed": 810,
+    "size": 8,
+    "dishes": 15,
+    "score": 1462,
+    "stars": 1,
+    "expired": 4
+  },
+  {
+    "matrix": true,
+    "level": 1,
+    "seed": 811,
+    "size": 8,
+    "dishes": 15,
+    "score": 1461,
+    "stars": 1,
+    "expired": 4
+  },
+  {
+    "matrix": true,
+    "level": 2,
+    "seed": 808,
+    "size": 2,
+    "dishes": 7,
+    "score": 353,
+    "stars": 1,
+    "expired": 5
+  },
+  {
+    "matrix": true,
+    "level": 2,
+    "seed": 808,
+    "size": 4,
+    "dishes": 18,
+    "score": 972,
+    "stars": 1,
+    "expired": 3
+  },
+  {
+    "matrix": true,
+    "level": 2,
+    "seed": 808,
+    "size": 8,
+    "dishes": 14,
+    "score": 672,
+    "stars": 0,
+    "expired": 10
+  },
+  {
+    "matrix": true,
+    "level": 2,
+    "seed": 809,
+    "size": 2,
+    "dishes": 5,
+    "score": 273,
+    "stars": 0,
+    "expired": 4
+  },
+  {
+    "matrix": true,
+    "level": 2,
+    "seed": 809,
+    "size": 4,
+    "dishes": 12,
+    "score": 695,
+    "stars": 1,
+    "expired": 8
+  },
+  {
+    "matrix": true,
+    "level": 2,
+    "seed": 809,
+    "size": 8,
+    "dishes": 15,
+    "score": 758,
+    "stars": 0,
+    "expired": 10
+  },
+  {
+    "matrix": true,
+    "level": 2,
+    "seed": 810,
+    "size": 8,
+    "dishes": 14,
+    "score": 602,
+    "stars": 0,
+    "expired": 8
+  },
+  {
+    "matrix": true,
+    "level": 2,
+    "seed": 811,
+    "size": 8,
+    "dishes": 13,
+    "score": 692,
+    "stars": 0,
+    "expired": 10
+  },
+  {
+    "matrix": true,
+    "level": 3,
+    "seed": 808,
+    "size": 2,
+    "dishes": 7,
+    "score": 573,
+    "stars": 1,
+    "expired": 3
+  },
+  {
+    "matrix": true,
+    "level": 3,
+    "seed": 808,
+    "size": 4,
+    "dishes": 10,
+    "score": 808,
+    "stars": 1,
+    "expired": 6
+  },
+  {
+    "matrix": true,
+    "level": 3,
+    "seed": 808,
+    "size": 8,
+    "dishes": 11,
+    "score": 715,
+    "stars": 0,
+    "expired": 10
+  },
+  {
+    "matrix": true,
+    "level": 3,
+    "seed": 809,
+    "size": 2,
+    "dishes": 4,
+    "score": 238,
+    "stars": 0,
+    "expired": 6
+  },
+  {
+    "matrix": true,
+    "level": 3,
+    "seed": 809,
+    "size": 4,
+    "dishes": 11,
+    "score": 700,
+    "stars": 1,
+    "expired": 6
+  },
+  {
+    "matrix": true,
+    "level": 3,
+    "seed": 809,
+    "size": 8,
+    "dishes": 15,
+    "score": 1020,
+    "stars": 0,
+    "expired": 6
+  },
+  {
+    "matrix": true,
+    "level": 3,
+    "seed": 810,
+    "size": 8,
+    "dishes": 12,
+    "score": 887,
+    "stars": 0,
+    "expired": 9
+  },
+  {
+    "matrix": true,
+    "level": 3,
+    "seed": 811,
+    "size": 8,
+    "dishes": 12,
+    "score": 595,
+    "stars": 0,
+    "expired": 10
+  },
+  {
+    "matrix": true,
+    "level": 4,
+    "seed": 808,
+    "size": 2,
+    "dishes": 3,
+    "score": 167,
+    "stars": 0,
+    "expired": 7
+  },
+  {
+    "matrix": true,
+    "level": 4,
+    "seed": 808,
+    "size": 4,
+    "dishes": 10,
+    "score": 662,
+    "stars": 1,
+    "expired": 8
+  },
+  {
+    "matrix": true,
+    "level": 4,
+    "seed": 808,
+    "size": 8,
+    "dishes": 9,
+    "score": 460,
+    "stars": 0,
+    "expired": 12
+  },
+  {
+    "matrix": true,
+    "level": 4,
+    "seed": 809,
+    "size": 2,
+    "dishes": 3,
+    "score": 184,
+    "stars": 0,
+    "expired": 5
+  },
+  {
+    "matrix": true,
+    "level": 4,
+    "seed": 809,
+    "size": 4,
+    "dishes": 8,
+    "score": 568,
+    "stars": 0,
+    "expired": 8
+  },
+  {
+    "matrix": true,
+    "level": 4,
+    "seed": 809,
+    "size": 8,
+    "dishes": 9,
+    "score": 537,
+    "stars": 0,
+    "expired": 11
+  },
+  {
+    "matrix": true,
+    "level": 4,
+    "seed": 810,
+    "size": 8,
+    "dishes": 9,
+    "score": 368,
+    "stars": 0,
+    "expired": 12
+  },
+  {
+    "matrix": true,
+    "level": 4,
+    "seed": 811,
+    "size": 8,
+    "dishes": 8,
+    "score": 420,
+    "stars": 0,
+    "expired": 12
+  },
+  {
+    "matrix": true,
+    "level": 5,
+    "seed": 808,
+    "size": 2,
+    "dishes": 1,
+    "score": 0,
+    "stars": 0,
+    "expired": 7
+  },
+  {
+    "matrix": true,
+    "level": 5,
+    "seed": 808,
+    "size": 4,
+    "dishes": 14,
+    "score": 1169,
+    "stars": 1,
+    "expired": 3
+  },
+  {
+    "matrix": true,
+    "level": 5,
+    "seed": 808,
+    "size": 8,
+    "dishes": 16,
+    "score": 1071,
+    "stars": 1,
+    "expired": 8
+  },
+  {
+    "matrix": true,
+    "level": 5,
+    "seed": 809,
+    "size": 2,
+    "dishes": 6,
+    "score": 365,
+    "stars": 1,
+    "expired": 5
+  },
+  {
+    "matrix": true,
+    "level": 5,
+    "seed": 809,
+    "size": 4,
+    "dishes": 12,
+    "score": 796,
+    "stars": 1,
+    "expired": 6
+  },
+  {
+    "matrix": true,
+    "level": 5,
+    "seed": 809,
+    "size": 8,
+    "dishes": 20,
+    "score": 1380,
+    "stars": 1,
+    "expired": 6
+  },
+  {
+    "matrix": true,
+    "level": 5,
+    "seed": 810,
+    "size": 8,
+    "dishes": 16,
+    "score": 1300,
+    "stars": 1,
+    "expired": 7
+  },
+  {
+    "matrix": true,
+    "level": 5,
+    "seed": 811,
+    "size": 8,
+    "dishes": 16,
+    "score": 1224,
+    "stars": 1,
+    "expired": 7
+  },
+  {
+    "matrix": true,
+    "level": 6,
+    "seed": 808,
+    "size": 2,
+    "dishes": 0,
+    "score": 0,
+    "stars": 0,
+    "expired": 7
+  },
+  {
+    "matrix": true,
+    "level": 6,
+    "seed": 808,
+    "size": 4,
+    "dishes": 10,
+    "score": 806,
+    "stars": 1,
+    "expired": 6
+  },
+  {
+    "matrix": true,
+    "level": 6,
+    "seed": 808,
+    "size": 8,
+    "dishes": 12,
+    "score": 967,
+    "stars": 0,
+    "expired": 10
+  },
+  {
+    "matrix": true,
+    "level": 6,
+    "seed": 809,
+    "size": 2,
+    "dishes": 5,
+    "score": 233,
+    "stars": 0,
+    "expired": 4
+  },
+  {
+    "matrix": true,
+    "level": 6,
+    "seed": 809,
+    "size": 4,
+    "dishes": 11,
+    "score": 799,
+    "stars": 1,
+    "expired": 6
+  },
+  {
+    "matrix": true,
+    "level": 6,
+    "seed": 809,
+    "size": 8,
+    "dishes": 11,
+    "score": 748,
+    "stars": 0,
+    "expired": 10
+  },
+  {
+    "matrix": true,
+    "level": 6,
+    "seed": 810,
+    "size": 8,
+    "dishes": 10,
+    "score": 784,
+    "stars": 0,
+    "expired": 9
+  },
+  {
+    "matrix": true,
+    "level": 6,
+    "seed": 811,
+    "size": 8,
+    "dishes": 13,
+    "score": 1055,
+    "stars": 0,
+    "expired": 7
+  },
+  {
+    "matrix": true,
+    "level": 7,
+    "seed": 808,
+    "size": 2,
+    "dishes": 0,
+    "score": 0,
+    "stars": 0,
+    "expired": 7
+  },
+  {
+    "matrix": true,
+    "level": 7,
+    "seed": 808,
+    "size": 4,
+    "dishes": 3,
+    "score": 124,
+    "stars": 0,
+    "expired": 11
+  },
+  {
+    "matrix": true,
+    "level": 7,
+    "seed": 808,
+    "size": 8,
+    "dishes": 11,
+    "score": 955,
+    "stars": 0,
+    "expired": 8
+  },
+  {
+    "matrix": true,
+    "level": 7,
+    "seed": 809,
+    "size": 2,
+    "dishes": 4,
+    "score": 276,
+    "stars": 0,
+    "expired": 5
+  },
+  {
+    "matrix": true,
+    "level": 7,
+    "seed": 809,
+    "size": 4,
+    "dishes": 10,
+    "score": 765,
+    "stars": 1,
+    "expired": 6
+  },
+  {
+    "matrix": true,
+    "level": 7,
+    "seed": 809,
+    "size": 8,
+    "dishes": 13,
+    "score": 1014,
+    "stars": 0,
+    "expired": 9
+  },
+  {
+    "matrix": true,
+    "level": 7,
+    "seed": 810,
+    "size": 8,
+    "dishes": 13,
+    "score": 984,
+    "stars": 0,
+    "expired": 8
+  },
+  {
+    "matrix": true,
+    "level": 7,
+    "seed": 811,
+    "size": 8,
+    "dishes": 6,
+    "score": 397,
+    "stars": 0,
+    "expired": 11
+  },
+  {
+    "matrix": true,
+    "level": 8,
+    "seed": 808,
+    "size": 2,
+    "dishes": 3,
+    "score": 201,
+    "stars": 0,
+    "expired": 6
+  },
+  {
+    "matrix": true,
+    "level": 8,
+    "seed": 808,
+    "size": 4,
+    "dishes": 5,
+    "score": 384,
+    "stars": 0,
+    "expired": 9
+  },
+  {
+    "matrix": true,
+    "level": 8,
+    "seed": 808,
+    "size": 8,
+    "dishes": 11,
+    "score": 741,
+    "stars": 0,
+    "expired": 9
+  },
+  {
+    "matrix": true,
+    "level": 8,
+    "seed": 809,
+    "size": 2,
+    "dishes": 1,
+    "score": 16,
+    "stars": 0,
+    "expired": 7
+  },
+  {
+    "matrix": true,
+    "level": 8,
+    "seed": 809,
+    "size": 4,
+    "dishes": 7,
+    "score": 487,
+    "stars": 0,
+    "expired": 8
+  },
+  {
+    "matrix": true,
+    "level": 8,
+    "seed": 809,
+    "size": 8,
+    "dishes": 14,
+    "score": 1187,
+    "stars": 1,
+    "expired": 7
+  },
+  {
+    "matrix": true,
+    "level": 8,
+    "seed": 810,
+    "size": 8,
+    "dishes": 9,
+    "score": 545,
+    "stars": 0,
+    "expired": 12
+  },
+  {
+    "matrix": true,
+    "level": 8,
+    "seed": 811,
+    "size": 8,
+    "dishes": 9,
+    "score": 697,
+    "stars": 0,
+    "expired": 8
+  }
+]
