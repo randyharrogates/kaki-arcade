@@ -1,0 +1,19 @@
+
+ RUN  v4.1.12 /Users/randy/projects/personal/web-apps/kaki-arcade-wt/T-14c
+
+{"arena":1,"humans":3,"seed":808,"completed":14,"longest":230,"pantry":true,"trade":false,"gold":true,"washed":true,"added":["wok-bot-5","wok-bot-6"],"humanSpawns":[{"id":"p1","x":2.5,"y":2.5},{"id":"p2","x":3.5,"y":2.5},{"id":"p3","x":2.5,"y":3.5},{"id":"p4","x":11.5,"y":3.5}]}
+{"arena":1,"humans":3,"seed":809,"completed":15,"longest":85,"pantry":true,"trade":false,"gold":true,"washed":true,"added":["wok-bot-5","wok-bot-6"],"humanSpawns":[{"id":"p1","x":3.5,"y":2.5},{"id":"p2","x":2.5,"y":3.5},{"id":"p3","x":3.5,"y":3.5},{"id":"p4","x":12.5,"y":2.5}]}
+{"arena":2,"humans":3,"seed":808,"completed":16,"longest":231,"pantry":false,"trade":true,"gold":false,"washed":true,"added":["wok-bot-5","wok-bot-6"],"humanSpawns":[{"id":"p1","x":2.5,"y":2.5},{"id":"p2","x":3.5,"y":2.5},{"id":"p3","x":2.5,"y":3.5},{"id":"p4","x":11.5,"y":3.5}]}
+{"arena":2,"humans":3,"seed":809,"completed":15,"longest":225,"pantry":false,"trade":true,"gold":false,"washed":true,"added":["wok-bot-5","wok-bot-6"],"humanSpawns":[{"id":"p1","x":3.5,"y":2.5},{"id":"p2","x":2.5,"y":3.5},{"id":"p3","x":3.5,"y":3.5},{"id":"p4","x":12.5,"y":2.5}]}
+{"arena":3,"humans":3,"seed":808,"completed":15,"longest":108,"pantry":true,"trade":false,"gold":false,"washed":true,"added":["wok-bot-5","wok-bot-6"],"humanSpawns":[{"id":"p1","x":2.5,"y":2.5},{"id":"p2","x":3.5,"y":2.5},{"id":"p3","x":2.5,"y":3.5},{"id":"p4","x":11.5,"y":3.5}]}
+{"arena":3,"humans":3,"seed":809,"completed":15,"longest":85,"pantry":true,"trade":false,"gold":false,"washed":true,"added":["wok-bot-5","wok-bot-6"],"humanSpawns":[{"id":"p1","x":3.5,"y":2.5},{"id":"p2","x":2.5,"y":3.5},{"id":"p3","x":3.5,"y":3.5},{"id":"p4","x":12.5,"y":2.5}]}
+{"arena":3,"humans":2,"seed":808,"completed":9,"longest":8,"pantry":true,"trade":false,"gold":false,"washed":true,"added":["wok-bot-4"],"humanSpawns":[{"id":"p1","x":2.5,"y":2.5},{"id":"p2","x":3.5,"y":2.5},{"id":"p3","x":12.5,"y":3.5}]}
+{"arena":3,"humans":2,"seed":809,"completed":9,"longest":8,"pantry":true,"trade":false,"gold":false,"washed":true,"added":["wok-bot-4"],"humanSpawns":[{"id":"p1","x":3.5,"y":2.5},{"id":"p2","x":2.5,"y":3.5},{"id":"p3","x":11.5,"y":3.5}]}
+{"arena":1,"humans":2,"seed":808,"completed":9,"longest":11,"pantry":true,"trade":false,"gold":true,"washed":true,"added":["wok-bot-4"],"humanSpawns":[{"id":"p1","x":2.5,"y":2.5},{"id":"p2","x":3.5,"y":2.5},{"id":"p3","x":12.5,"y":3.5}]}
+{"diagnostic":"PERF-040 versus eight cooks","samples":12600,"p95":0.10808400000041729}
+
+ Test Files  1 passed (1)
+      Tests  15 passed (15)
+   Start at  17:23:01
+   Duration  8.97s (transform 211ms, setup 0ms, import 260ms, tests 8.64s, environment 0ms)
+

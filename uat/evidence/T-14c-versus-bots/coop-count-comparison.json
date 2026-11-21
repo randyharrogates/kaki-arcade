@@ -1,0 +1,38 @@
+{
+  "round": 2,
+  "baseline": "retained T-12b matrix/trolley snapshots; every-level snapshot from round 1 regression log",
+  "namedRegressions": {
+    "matrix": {
+      "cases": 66,
+      "changes": []
+    },
+    "everyLevel": {
+      "cases": 32,
+      "changes": []
+    },
+    "trolley": {
+      "cases": 24,
+      "changes": []
+    }
+  },
+  "fullNonDomRun": {
+    "matrix": {
+      "cases": 66,
+      "changes": []
+    },
+    "everyLevel": {
+      "cases": 32,
+      "changes": []
+    },
+    "trolley": {
+      "cases": 24,
+      "changes": []
+    }
+  },
+  "pin": {
+    "case": "2/809/8",
+    "floor": 16,
+    "actual": 16
+  },
+  "round1Minus1Floor": "unchanged; matrix assertions passed"
+}

@@ -1,0 +1,96 @@
+[
+  {
+    "name": "every-level",
+    "command": [
+      "pnpm",
+      "exec",
+      "vitest",
+      "run",
+      "games/tabao-rush/src/rules/bots-every-level.test.ts"
+    ],
+    "exit": 0,
+    "log": "round2-every-level.txt"
+  },
+  {
+    "name": "trolley",
+    "command": [
+      "pnpm",
+      "exec",
+      "vitest",
+      "run",
+      "games/tabao-rush/src/rules/trolley-bots.test.ts"
+    ],
+    "exit": 0,
+    "log": "round2-trolley.txt"
+  },
+  {
+    "name": "versus-regression",
+    "command": [
+      "pnpm",
+      "exec",
+      "vitest",
+      "run",
+      "games/tabao-rush/src/rules/versus.test.ts"
+    ],
+    "exit": 0,
+    "log": "round2-versus-regression.txt"
+  },
+  {
+    "name": "typecheck",
+    "command": [
+      "pnpm",
+      "exec",
+      "tsc",
+      "-b",
+      "tsconfig.build.json"
+    ],
+    "exit": 0,
+    "log": "round2-typecheck.txt",
+    "attempts": 2
+  },
+  {
+    "name": "eslint",
+    "command": [
+      "pnpm",
+      "exec",
+      "eslint",
+      "games/tabao-rush/src/rules/bots.ts",
+      "games/tabao-rush/src/rules/cook-picker.ts",
+      "games/tabao-rush/src/rules/game.ts",
+      "games/tabao-rush/src/rules/state.ts",
+      "games/tabao-rush/src/rules/versus-bots.test.ts",
+      "--max-warnings",
+      "0"
+    ],
+    "exit": 0,
+    "log": "round2-eslint.txt",
+    "attempts": 3,
+    "initialFinding": "Two redundant null checks in the cached trade target; removed and lint passed."
+  },
+  {
+    "name": "design-lint",
+    "command": [
+      "pnpm",
+      "run",
+      "lint:design"
+    ],
+    "exit": 0,
+    "log": "round2-design-lint.txt"
+  },
+  {
+    "name": "versus-final",
+    "exit": 0,
+    "passed": 15,
+    "log": "round2-versus.txt"
+  },
+  {
+    "name": "full-non-dom",
+    "exit": 0,
+    "files": 63,
+    "passed": 994,
+    "expectedFail": 1,
+    "total": 995,
+    "runs": 1,
+    "log": "round2-game-non-dom.txt"
+  }
+]

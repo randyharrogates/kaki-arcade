@@ -1,0 +1,10 @@
+
+ RUN  v4.1.12 /Users/randy/projects/personal/web-apps/kaki-arcade-wt/T-14c
+
+{"arena":2,"humans":2,"seed":808,"served":[9,12],"longest":486,"pantry":false,"trade":true,"gold":false}
+
+ Test Files  1 passed (1)
+      Tests  4 passed | 18 skipped (22)
+   Start at  16:44:05
+   Duration  3.10s (transform 271ms, setup 0ms, import 339ms, tests 2.69s, environment 0ms)
+

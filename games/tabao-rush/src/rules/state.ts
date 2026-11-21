@@ -119,6 +119,8 @@ export interface TabaoState {
   readonly trolley?: { readonly index: number; readonly tile: number; readonly direction?: 1 | -1; readonly blockedSince?: number };
   readonly roundLevelId?: string | undefined;
   readonly teamSize?: number;
+  readonly botTrade?: Readonly<Record<string, { readonly ingredient: string; readonly tile: number }>>;
+  readonly botKitchenCrates?: Readonly<Record<string, Readonly<Record<string, number>>>>;
   readonly botCrates?: Readonly<Record<string, number>>;
   readonly botBridge?: { readonly cook: string; readonly until: number; readonly entered?: boolean } | undefined;
   readonly botBuilt?: readonly number[];
