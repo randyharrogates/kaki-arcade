@@ -1,0 +1,176 @@
+
+ RUN  v4.1.12 /Users/randy/projects/personal/web-apps/kaki-arcade-wt/R-22
+
+ ❯ packages/platform/src/game/placement-regression.test.ts (3 tests | 2 failed) 30ms
+   × CTRL-002 existing controller boxes at 390 × 844 16ms
+   × CTRL-002 existing controller boxes at 844 × 369 8ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  packages/platform/src/game/placement-regression.test.ts > CTRL-002 existing controller boxes at 390 × 844
+Error: Snapshot `CTRL-002 existing controller boxes at 390 × 844 1` mismatched
+
+- Expected
++ Received
+
+@@ -309,20 +309,20 @@
+        "top": 13,
+        "width": 364,
+      },
+      "parts": [
+        {
+-         "height": 682,
++         "height": 687,
+          "id": "answer",
+          "left": 13,
+-         "top": 81,
++         "top": 76,
+-         "width": 359,
++         "width": 364,
+        },
+      ],
+      "required": {
+        "height": 776,
+-       "width": 327,
++       "width": 390,
+      },
+      "status": null,
+    },
+    {
+      "fits": true,
+@@ -334,27 +334,27 @@
+        "top": 13,
+        "width": 364,
+      },
+      "parts": [
+        {
+-         "height": 682,
++         "height": 611,
+          "id": "answer",
+          "left": 13,
+-         "top": 81,
++         "top": 76,
+-         "width": 241,
++         "width": 364,
+        },
+        {
+          "height": 68,
+          "id": "skip",
+-         "left": 288,
++         "left": 13,
+-         "top": 388,
++         "top": 695,
+-         "width": 89,
++         "width": 364,
+        },
+      ],
+      "required": {
+        "height": 776,
+-       "width": 403,
++       "width": 390,
+      },
+      "status": null,
+    },
+    {
+      "fits": false,
+
+ ❯ packages/platform/src/game/placement-regression.test.ts:15:17
+     13|     return {name,leader,parts:placed.parts.map(({control,...box}) => (…
+     14|   }));
+     15|   expect(boxes).toMatchSnapshot();
+       |                 ^
+     16| });
+     17|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  packages/platform/src/game/placement-regression.test.ts > CTRL-002 existing controller boxes at 844 × 369
+Error: Snapshot `CTRL-002 existing controller boxes at 844 × 369 1` mismatched
+
+- Expected
++ Received
+
+@@ -303,21 +303,21 @@
+      "fits": true,
+      "leader": false,
+      "name": "answers",
+      "panel": {
+        "height": 55,
+-       "left": 13,
++       "left": 8,
+-       "top": 13,
++       "top": 8,
+-       "width": 818,
++       "width": 828,
+      },
+      "parts": [
+        {
+-         "height": 207,
++         "height": 225,
+          "id": "answer",
+-         "left": 13,
++         "left": 8,
+-         "top": 81,
++         "top": 68,
+-         "width": 813,
++         "width": 823,
+        },
+      ],
+      "required": {
+        "height": 301,
+        "width": 327,
+@@ -328,27 +328,27 @@
+      "fits": true,
+      "leader": true,
+      "name": "answers",
+      "panel": {
+        "height": 55,
+-       "left": 13,
++       "left": 8,
+-       "top": 13,
++       "top": 8,
+-       "width": 818,
++       "width": 828,
+      },
+      "parts": [
+        {
+-         "height": 207,
++         "height": 225,
+          "id": "answer",
+-         "left": 13,
++         "left": 8,
+-         "top": 81,
++         "top": 68,
+-         "width": 695,
++         "width": 726,
+        },
+        {
+          "height": 68,
+          "id": "skip",
+-         "left": 742,
++         "left": 747,
+-         "top": 150.5,
++         "top": 146.5,
+          "width": 89,
+        },
+      ],
+      "required": {
+        "height": 301,
+
+ ❯ packages/platform/src/game/placement-regression.test.ts:15:17
+     13|     return {name,leader,parts:placed.parts.map(({control,...box}) => (…
+     14|   }));
+     15|   expect(boxes).toMatchSnapshot();
+       |                 ^
+     16| });
+     17|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+  Snapshots  2 failed
+ Test Files  1 failed (1)
+      Tests  2 failed | 1 passed (3)
+   Start at  14:44:29
+   Duration  446ms (transform 185ms, setup 0ms, import 235ms, tests 30ms, environment 0ms)
+

@@ -1,5 +1,6 @@
 import { expect, it } from 'vitest';
 import { twin } from './testing.fixture';
+import { timerPauseLayout } from './index';
 import { fixture } from './session.fixture';
 
 it('RZ-004 pause and resume resend every connected phone with host time after wall time advances', () => {
@@ -20,7 +21,7 @@ it('RZ-004 pause and resume resend every connected phone with host time after wa
   expect(t.session.step).toBe(step);
   t.session.resume('seat-1');
   expect(sends()).toBe(9);
-  for (const p of t.players) expect(t.transport.lastLayout.get(`c${String(p.seat)}`)?.controls[0]).toMatchObject({ remainingMs, paused: false });
+  for (const p of t.players) expect(t.transport.lastLayout.get(`c${String(p.seat)}`)?.controls[0]).toMatchObject({ remainingMs });
 });
 
 it('RZ-004 dropped eight-second frame resends authoritative time to every connected seat and corrects the TV', () => {
@@ -34,7 +35,27 @@ it('RZ-004 dropped eight-second frame resends authoritative time to every connec
   expect(t.transport.sent.filter(s => s.type === 'layout')).toHaveLength(6);
   const remainingMs = 20000 - ((t.session.state?.step ?? -10000) + 10000) * 17;
   for (const p of t.players) expect(t.transport.lastLayout.get(`c${String(p.seat)}`)?.controls[0]).toMatchObject({ remainingMs });
-  expect(t.events.at(-1)).toEqual({ type: 'clock-resync', step: t.session.step });
+  const correction = t.events.at(-1);
+  expect(correction?.type).toBe('clock-resync');
+  if (correction?.type !== 'clock-resync') throw new Error('Missing correction');
+  expect(correction.sequence).toBe(1);
+  expect(correction.droppedMs).toBeCloseTo(7900);
   t.session.advance(1000 / 60);
   expect(t.transport.sent.filter(s => s.type === 'layout')).toHaveLength(6);
+});
+
+it('RZ-004 retains unpaused timer controls and limits resends to timer seats once per second', () => {
+  const controls = [{ kind: 'timer' as const, id: 'clock', totalMs: 20000, remainingMs: 20000 }];
+  const t = twin({ game: { ...fixture, controllerLayout: (_s, id) => ({ revision: 0, controls: id === 'seat-1' ? controls : [] }) }, seed: 1, players: 3, settings: { steps: 10000 } });
+  const layout = { revision: 0, controls };
+  expect(timerPauseLayout(layout, false)).toBe(layout);
+  expect(t.transport.lastLayout.get('c1')?.controls).toBe(controls);
+  const initial = t.transport.sent.filter(s => s.type === 'layout').length;
+  t.session.advance(200);
+  expect(t.transport.sent.filter(s => s.type === 'layout')).toHaveLength(initial + 1);
+  for (let i = 0; i < 4; i++) t.session.advance(200);
+  expect(t.events.filter(e => e.type === 'clock-resync')).toHaveLength(1);
+  t.session.advance(200);
+  expect(t.events.filter(e => e.type === 'clock-resync')).toHaveLength(2);
+  expect(t.transport.sent.filter(s => s.type === 'layout')).toHaveLength(initial + 2);
 });

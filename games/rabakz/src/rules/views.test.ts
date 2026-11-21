@@ -208,11 +208,11 @@ it('RZ-005 keeps long-option locked statuses in a fitting private strip', () => 
       expect(placed.fits, `${lastOption}: ${String(width)} x ${String(height)} ${label}`).toBe(true);
       expect(placed.panel).not.toBeNull();
       if (width === 667 && phase === 'question') expect(placed.metrics?.widths).toHaveLength(3);
+      expect(placed.metrics?.steps[0]).toBeGreaterThanOrEqual(21);
       if (placed.metrics?.widths) {
         expect(placed.panel.height).toBe((width === 740 || width === 812) && phase === 'question' ? 34 : 55);
         expect(placed.metrics.widths.reduce((sum,w) => sum+w,0)+2*placed.gap).toBeCloseTo(width-2*placed.margin);
         expect(placed.metrics.heights).toEqual(Array.from({length:3},() => placed.panel.height));
-        expect(placed.metrics.steps[0]).toBeGreaterThanOrEqual(21);
       }
     }
   }

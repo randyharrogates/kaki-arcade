@@ -49,7 +49,7 @@ export function blockMasks() {
   };
 }
 const BlockMotion = createContext(false);
-const ClockResync = createContext<{ step: number } | undefined>(undefined);
+const ClockResync = createContext<{ droppedMs: number; sequence: number } | undefined>(undefined);
 export function needsBlockWipe(before: ScreenModel, after: ScreenModel) {
   return before.questionId !== after.questionId && layoutIdentity(before) !== layoutIdentity(after);
 }
@@ -99,12 +99,19 @@ function QuestionBlock({ model, reduced, slow }: { model: ScreenModel; reduced: 
   </>;
 }
 
+/** Offset is in game steps; dropped wall milliseconds restore time lost by the local clock. */
+export function applyClockCorrection(clock: { offset: number; sequence: number }, correction: { droppedMs: number; sequence: number } | undefined, paused: boolean) {
+  if (!correction || correction.sequence <= clock.sequence) return;
+  if (!paused) clock.offset -= correction.droppedMs * 60 / 1000;
+  clock.sequence = correction.sequence;
+}
+
 /** Only this leaf updates once per second; the question frame remains event-driven. */
 function QuestionTimer({ model, reduced }: { model: ScreenModel; reduced: boolean }) {
   const bar = useRef<HTMLDivElement>(null);
   const digit = useRef<HTMLSpanElement>(null);
   const correction = useContext(ClockResync);
-  const clock = useRef({ start: 0, offset: 0, paused: false, question: '', correction: undefined as { step: number } | undefined });
+  const clock = useRef({ start: 0, offset: 0, paused: false, question: '', sequence: 0 });
   useLayoutEffect(() => {
     const now = performance.now();
     const c = clock.current;
@@ -113,10 +120,7 @@ function QuestionTimer({ model, reduced }: { model: ScreenModel; reduced: boolea
       if (c.question !== model.questionId || model.timerPaused) c.offset = model.timerOffsetSteps;
       c.paused = model.timerPaused; c.question = model.questionId;
     }
-    if (correction && c.correction !== correction) {
-      if (!model.timerPaused && correction.step >= model.questionStartedStep) { c.start = now; c.offset = correction.step - model.questionStartedStep; }
-      c.correction = correction;
-    }
+    applyClockCorrection(c, correction, model.timerPaused);
     const total = model.totalSteps * 1000 / 60;
     const left = () => Math.max(0, total - c.offset * 1000 / 60 - (c.paused ? 0 : performance.now() - c.start));
     const remaining = left();
@@ -132,7 +136,7 @@ function QuestionTimer({ model, reduced }: { model: ScreenModel; reduced: boolea
     };
     update();
     return () => { animation?.cancel(); clearTimeout(timeout); };
-  }, [correction, model.questionId, model.questionStartedStep, model.timerOffsetSteps, model.timerPaused, model.totalSteps, reduced]);
+  }, [correction, model.questionId, model.timerOffsetSteps, model.timerPaused, model.totalSteps, reduced]);
   return <div class="rz-timer" role="timer" aria-label="Time remaining"><div class="rz-timer-track"><div ref={bar} data-question-timer-bar /></div><span ref={digit} /></div>;
 }
 
@@ -320,7 +324,7 @@ export function loadScreenFonts(fonts: { ready: Promise<unknown>; load: (name: s
 }
 
 export function RabakzScreen({ view, width, height, reduced = reducedMotion(), slow = 1, frozenAt, sound, soundHistory, contentBounds, clockResync }: ContentBoundsProps & {
-  clockResync?: { step: number } | undefined; view: RabakzPublicView; width: number; height: number; sound?: Sound | undefined; soundHistory?: { previous: unknown } | undefined; reduced?: boolean; slow?: number; frozenAt?: number | undefined;
+  clockResync?: { droppedMs: number; sequence: number } | undefined; view: RabakzPublicView; width: number; height: number; sound?: Sound | undefined; soundHistory?: { previous: unknown } | undefined; reduced?: boolean; slow?: number; frozenAt?: number | undefined;
 }) {
   const previousSoundView = useRef<RabakzPublicView | null>(null);
   useLayoutEffect(() => {

@@ -163,9 +163,9 @@ Integrator: re-run the Rabakz phone DOM test and inspect 844 × 390 / 932 × 430
 
 RZ-004, RZ-005, RZ-031, CTRL-002; D-351, D-203, D-122.
 
-- After an advance drops simulation time, the session invalidates both layout caches for every connected seat, publishes authoritative remaining time and emits a game-neutral `clock-resync` with the completed step. The app adapter forwards that correction separately from the display key; the TV timer leaf re-phases from the question start step. Corrections are consumed once, so later pause/preference changes cannot reuse an old step. Normal steps retain local timer animation and stable display keys.
+- After dropped time accumulates to 100 ms, at most once per second the session invalidates both layout caches only for connected seats whose sent layout contains a timer, publishes authoritative remaining time and emits a game-neutral `clock-resync` with dropped milliseconds and a sequence number. The app adapter forwards that correction separately from the display key; the TV leaf adjusts its local offset once per sequence. The adapter clears corrections on public display changes so scoreboard/final-intro remounts cannot reuse old corrections. Normal steps retain local timer animation and stable display keys.
 - Layout pause decoration copies only when a timer's `paused` differs. Timer comparison detects increasing remaining time; the phone timer effect also depends on the wire revision. Tests cover an eight-second dropped frame for all seats, adapter delivery with a stable display key, timer restarts and revision-dependent effect inputs without DOM rendering.
-- Landscape answer options use the scaled face floor at every width, with no face floor in portrait. Added 812 × 375 and 740 × 360; existing two-face stick/button placement passes. The compact 55 px strip tries a 5 px outer margin before the short strip. At 844 × 390 this preserves 110.5 px answer rows and a 34 px locked-status title. The 34 px strip removes vertical title padding to retain at least 21 px titles on the smaller tested phones; horizontal pill padding stays 21 px. Title assertions cover all six phone sizes and long labels.
+- Landscape answer options use the scaled face floor at every width, with no face floor in portrait. Added 812 × 375 and 740 × 360; existing two-face stick/button placement passes. The landscape-only compact 55 px strip tries a 5 px outer margin before the short strip. At 844 × 390 this preserves 110.5 px answer rows and a 34 px locked-status title. The 34 px strip removes vertical title padding to retain at least 21 px titles on the smaller tested phones; horizontal pill padding stays 21 px. Title assertions cover all six phone sizes and long labels.
 - The TV heading's original CSS rule now carries the 34 px size; the later override is removed. Normalised the reported setup-file and review2-log EOF whitespace. No git commands or commits.
 
 ### Ready-to-paste ARCHITECTURE replacement — Text strip with four-option controls
@@ -181,9 +181,9 @@ single option without a face glyph, text-only private blocks prefer a horizontal
 separation, 8 px internal gaps, and the action's measured width plus 34 px beside
 the grid (5 px at the unused edge without an action). Compact candidates use 8 px
 outer margins, 5 px internal gaps and strip separation, and 13 px beside the action.
-A further compact candidate uses 5 px outer margins, retaining the 55 px strip and
+A further landscape-only compact candidate uses 5 px outer margins, retaining the 55 px strip and
 34 px title at 844 × 390 with 110.5 px answer rows. Landscape can finally use a
-34 px strip; its title has no vertical padding so it can retain the 21 px type step.
+34 px compact strip with 8 px outer margins and 5 px gaps; its title has no vertical padding so it can retain the 21 px type step.
 Other title pills retain 5 px vertical and 21 px horizontal padding. Locked-status
 titles stay at least 21 px on the tested phones, with 34 px at the reference size.
 
@@ -210,10 +210,7 @@ The kit animates locally from authoritative remaining milliseconds and freezes w
 paused. Decreasing remaining time alone does not resend a layout; increasing time,
 changed duration, pause state or revision does. A restarted timer changes the layout
 revision, and that revision is a timer-effect dependency even when its values match.
-Pause/resume and dropped simulation time invalidate both layout caches for every
-connected seat. After dropped time the session also emits a game-neutral clock-resync
-with the current completed step. The adapter delivers it independently of the public
-view key; TV timer leaves can recompute elapsed time from their start step. Local
+Pause/resume invalidates both layout caches for every connected seat. Dropped time accumulates to 100 ms and triggers correction at most once per second, resending only seats whose sent layout contains a timer. The game-neutral clock-resync carries dropped milliseconds and a sequence number. The adapter delivers it independently of the public view key and clears it when that key changes; the TV leaf keeps question identity and adds dropped milliseconds to its local elapsed-time offset once per sequence (subtracting them from elapsed time). Local
 animations and whole-second digit/reduced-motion updates resume from the correction.
 ```
 
@@ -222,10 +219,10 @@ animations and whole-second digit/reduced-motion updates resume from the correct
 ```markdown
 **Amend D-203 — four-option private strips and timer floors (RZ-004, RZ-005,
 RZ-031, CTRL-002; D-122, D-351).** Apply the review-3 ruling: preserve the 55 px
-private strip and 34 px Locked in/Locked out title at 844 × 390 by trying a 5 px
+private strip and 34 px Locked in/Locked out title at 844 × 390 by trying a landscape-only 5 px
 outer margin. Keep the original 13 px-margin strip first, followed by the compact
-8 px-margin / 5 px-gap-and-separation / 13 px-action-gap strip, then the 5 px-margin
-candidate. Landscape may fall back to a 34 px strip with zero vertical title padding
+8 px-margin / 5 px-gap-and-separation / 13 px-action-gap strip, then the landscape-only 5 px-margin
+candidate. Landscape may fall back to a compact 34 px strip with 8 px margins, 5 px gaps and zero vertical title padding
 and at least 21 px title type; retain 21 px horizontal pill padding. Prefer this over
 13 px status titles, which would make the primary locked status the same size as notes.
 Portrait stacks panel, four answers and optional action at 13 px margins / 8 px gaps,
@@ -233,8 +230,7 @@ with panel heights 55/89/144/233 px; it also works without timers. All games' op
 cells pass `controlContentFits`: 89 × 68 px minimum, plus the scaled face floor for
 face-bearing landscape options at every width, never in portrait. Reserve the timer's
 21 px row and 5 px separation before packing content. These choices preserve targets
-and readable status before spare padding. No per-frame render or network work is
-added; batch visual UAT and performance evidence remain required before closure.
+and readable status before spare padding. Normal frames add no render or network work; dropped-time corrections are accumulated to 100 ms and emitted at most once per second; batch visual UAT and performance evidence remain required before closure.
 
 Record alongside D-351: TV question/reveal headings use the original CSS rule at
 34 px, matching the 34 px timer row; category text elides before required play text
@@ -257,3 +253,17 @@ Integrator: paste the replacement subsection and decision amendment above, inclu
 TV heading record. Inspect phone titles, pills, faces, timer corrections after a hidden-tab stall,
 and two-face placement during batch UAT; run the deferred Rabakz performance scenario. Shared
 trackers and authoritative architecture/decision files were left for the integrator.
+
+
+### Review 4 close-out (RZ-004, RZ-031, CTRL-002; D-351, D-203)
+
+Implemented sequenced dropped-millisecond correction, throttled timer-seat resends, unpaused layout pass-through, and unconditional tested title floors. Results retain 55 px titles and their own 55 px header geometry; question/reveal headings remain 34 px. Review-3 validation incorrectly claimed ESLint passed despite errors in its log; that claim is withdrawn. Review-4 evidence contains the actual command output and exit status.
+
+Requests: integrator to review and run batch visual UAT/performance; no DOM/browser tests or commits in this round.
+
+Review-4 validation: all nine targeted files pass (294 tests); build TypeScript,
+changed-source ESLint with `--max-warnings 0`, and design lint pass. Actual output,
+commands, initial failures and the final result map are under
+`uat/evidence/R-22-rabakz-scoring/review4/validation.txt`. Updated two stale placement
+snapshots only for the previously authorised four-answer geometry; other controller
+snapshot entries remain unchanged. No git commands or commits were made.

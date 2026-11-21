@@ -35,7 +35,7 @@ export type SessionEvent =
   | { type: 'error'; seed: number; step: number; operation: string }
   | { type: 'picker' }
   | { type: 'paused'; paused: boolean }
-  | { type: 'clock-resync'; step: number }
+  | { type: 'clock-resync'; droppedMs: number; sequence: number }
   | { type: 'waiting'; message: string | null; countdown: number | null };
 /** Host-only lifecycle log supplements sampled ticks for replay across room and pause changes. */
 export type SessionInput = MatchEvent;
@@ -83,6 +83,12 @@ function playerInfo(p: RoomPlayer): PlayerInfo {
     colour: `seat-${String(p.seat)}` as PlayerInfo['colour'],
     ...(p.team === null ? {} : { team: p.team === 'red' ? 0 : 1 }) };
 }
+/** Preserve the source object when omitted paused already means false. */
+export function timerPauseLayout(layout: ControllerLayout, paused: boolean): ControllerLayout {
+  return layout.controls.some(c => c.kind === 'timer' && (c.paused ?? false) !== paused)
+    ? { ...layout, controls: layout.controls.map(c => c.kind === 'timer' && (c.paused ?? false) !== paused ? { ...c, paused } : c) }
+    : layout;
+}
 const INTERRUPTED = new Error('Session interrupted');
 
 /** One match. Room snapshots must come from the authoritative room reducer. */
@@ -102,6 +108,9 @@ export function createSession<State, Settings extends object, View>(o: SessionOp
   let operation = 'init';
   let generation = 0;
   let elapsed = o.room.clock;
+  let pendingDroppedMs = 0;
+  let resyncSequence = 0;
+  let lastResyncAt = -Infinity;
   let shortSince: number | null = null;
   let pickerSent = false;
   let loop: SimLoop<State> | undefined;
@@ -138,9 +147,7 @@ export function createSession<State, Settings extends object, View>(o: SessionOp
       const sourceLayout = o.game.controllerLayout(loop.state, s.player.id);
       if (inPlace || sourceLayout !== s.sourceLayout || s.audienceLeader !== isLeader || !s.layout) {
         const visible = layoutFor(sourceLayout, isLeader);
-        const layout = visible.controls.some(c => c.kind === 'timer' && c.paused !== paused)
-          ? { ...visible, controls: visible.controls.map(c => c.kind === 'timer' && c.paused !== paused ? { ...c, paused } : c) }
-          : visible;
+        const layout = timerPauseLayout(visible, paused);
         if (!sameLayout(s.layout, layout)) {
           const revision = s.wire + 1;
           if (o.transport.sendLayout(s.room.connectionId, { ...layout, revision })) {
@@ -354,10 +361,12 @@ export function createSession<State, Settings extends object, View>(o: SessionOp
     if (paused || wasPaused) { guard(output); return; }
     try {
       loop.advance(elapsedMs);
-      if (!ended && !paused && loop.clock.droppedMs > 0) {
-        for (const s of seats) if (s.connected) { s.layout = undefined; delete s.sourceLayout; }
+      pendingDroppedMs += loop.clock.droppedMs;
+      if (!isEnded() && !isPaused() && pendingDroppedMs >= 100 && elapsed - lastResyncAt >= 1000) {
+        for (const s of seats) if (s.connected && s.layout?.controls.some(c => c.kind === 'timer')) { s.layout = undefined; delete s.sourceLayout; }
         output();
-        o.event({ type: 'clock-resync', step: loop.tick });
+        o.event({ type: 'clock-resync', droppedMs: pendingDroppedMs, sequence: ++resyncSequence });
+        pendingDroppedMs = 0; lastResyncAt = elapsed;
       }
     } catch (error) { if (error !== INTERRUPTED) fail(); }
   }
@@ -385,6 +394,7 @@ export function createSession<State, Settings extends object, View>(o: SessionOp
       }
     });
   }
+  function isPaused(): boolean { return paused; }
   function isEnded(): boolean { return ended; }
   if (!isEnded()) {
     stopTransport = o.transport.subscribe(receive);

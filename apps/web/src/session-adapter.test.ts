@@ -336,10 +336,16 @@ it('TR-054 Play again restarts the real cached registration with the played leve
 it('RZ-004 delivers a clock correction even when the display key is stable', async () => {
   const f = fixture();
   f.game.isOver = () => false;
-  f.load.mockResolvedValue({ game: f.game, viewKey: () => 1 } as Awaited<ReturnType<typeof f.load>>);
+  let key = 'question-5';
+  f.load.mockResolvedValue({ game: f.game, viewKey: () => key } as Awaited<ReturnType<typeof f.load>>);
   await f.adapter.start('test', f.room);
   f.frame(8000);
-  expect(f.display?.clockResync).toEqual({ step: 6 });
-  expect(f.events.at(-1)).toEqual({ type: 'clock-resync', step: 6 });
+  expect(f.display?.clockResync?.droppedMs).toBeCloseTo(7900);
+  expect(f.display?.clockResync?.sequence).toBe(1);
+  expect(f.events.at(-1)).toEqual({ type: 'clock-resync', ...f.display?.clockResync });
+  key = 'scoreboard'; f.frame(17);
+  expect(f.display?.clockResync).toBeUndefined();
+  key = 'question-6'; f.frame(17);
+  expect(f.display?.clockResync).toBeUndefined();
   f.adapter.stop();
 });
