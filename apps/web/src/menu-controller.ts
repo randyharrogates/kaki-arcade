@@ -26,7 +26,8 @@ export function menuKey(output: LayoutOutput, previous: string | null = null): s
     // Keep the latched axis within ten degrees either side of a diagonal.
     const angle = Math.atan2(Math.abs(y), Math.abs(x)) * 180 / Math.PI;
     if (angle >= 35 && angle <= 55) return previous;
-    return angle < 35 ? x > 0 ? 'ArrowRight' : 'ArrowLeft' : y > 0 ? 'ArrowDown' : 'ArrowUp';
+    const next = angle < 35 ? x > 0 ? 'ArrowRight' : 'ArrowLeft' : y > 0 ? 'ArrowDown' : 'ArrowUp';
+    return next !== previous && magnitude < 0.5 ? null : next;
   }
   if (output.phase !== 'press') return null;
   if (output.control === 'console-menu-choose') return 'Enter';

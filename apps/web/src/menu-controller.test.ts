@@ -94,3 +94,13 @@ it('CTRL-001 the menu includes the game stick and maps its moves like the D-pad'
     expect(menuKey({ ...output('console-menu-stick', { x, y }), phase: 'change' })).toBe(menuKey(output('console-menu-pad', direction)));
   }
 });
+
+it('CTRL-001 fresh stick directions require entry strength across axes and after release', () => {
+  const move = (x: number, y: number, previous: string | null) => menuKey({ control: 'console-menu-stick', revision: 0, phase: 'change', value: { x, y } }, previous);
+  expect(move(0.05, 0.42, 'ArrowRight')).toBeNull();
+  expect(move(0.05, 0.51, 'ArrowRight')).toBe('ArrowDown');
+  expect(move(0, 0.34, 'ArrowDown')).toBeNull();
+  expect(move(0, 0.42, null)).toBeNull();
+  expect(move(0, 0.5, null)).toBe('ArrowDown');
+  expect(move(0.42, 0, 'ArrowRight')).toBe('ArrowRight');
+});

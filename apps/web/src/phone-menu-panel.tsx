@@ -8,7 +8,7 @@ export function PhoneMenuPanel({ label, initialOpen = false, children }: { label
   const [visible, setVisible] = useState(initialOpen);
   const panel = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
-  useLayoutEffect(() => { if (initialOpen) { setVisible(true); setOpen(true); } }, [initialOpen]);
+  useLayoutEffect(() => { if (initialOpen) setVisible(true); setOpen(initialOpen); }, [initialOpen]);
   useLayoutEffect(() => {
     const node = panel.current;
     if (!node) return;

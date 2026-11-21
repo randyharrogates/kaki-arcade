@@ -1,12 +1,12 @@
-# C-34 — Console menu controller (round 2)
+# C-34 — Console menu controller (round 4)
 
-Requirements: PLAT-006, PLAT-011, PLAT-020, PLAT-023, PLAT-030, CTRL-001; D-348 and D-352. Disconnect behaviour retains PLAT-035 / D-301 and D-321; phone results retain D-209 / D-210.
+Requirements: PLAT-006, PLAT-011, PLAT-020, PLAT-023, PLAT-030, CTRL-001; D-348, D-352 and the supplied D-355 ruling. Disconnect behaviour retains PLAT-035 / D-301 and D-321; phone results retain D-209 / D-210.
 
 ## Built
 
 Authenticated console-menu actions stay outside the game's input stream. The host rejects all non-leader keys before forwarding on leader-owned screens. The route uses the extracted dispatchMenuKey function to check authority and the focused element's real data-leader-only/data-resume attributes before dispatching a bubbling keyboard event. During ordinary pause any seated player can move focus, change both volumes and resume; only the leader can Quit. During disconnect wait only the leader can carry on/resume. Team assignment refuses console-menu keys, even after Settings was open; settingsOpen and latestSettings clear before settingsView's early return.
 
-Phone menu controls are dimmed and inert outside pause for non-leaders, with “<leader> chooses”. The controller header keeps the seat/name and Leave. Results put each phone's own Place and Score in the heading, with the existing team toggle reachable under Options. Leader result choices use the menu controller. During pause, the header's Players action opens the player list with the leader's Remove buttons. During disconnect wait that list opens automatically, and the countdown remains in the heading. Connection loss retains the blocking reconnect veil and offers Leave.
+Phone menu controls are dimmed and inert outside pause for non-leaders, with “<leader> chooses”. The controller header keeps the seat/name and Leave. Results put each phone's own Place and Score in the heading, with the existing team toggle reachable under Options. Leader result choices use the menu controller. During pause, the header's Players action opens the player list with the leader's Remove buttons. During disconnect wait that list opens automatically, and the countdown remains in the heading. Connection loss retains the blocking reconnect veil and offers Leave only outside playing.
 
 Circle chooses and Cross goes back. The actual TV Results hints now use those shapes, and both Results and GameFinalHint say “The leader chooses with their phone”. results.tsx changes are limited to these glyphs and copy, leaving C-35's team work alone. Settings restores “Leader controls”.
 
@@ -15,7 +15,7 @@ The focus follower includes role=button, animates left/top/width/height without 
 Screen coverage:
 
 - Pause and results/final podiums in the results phase: every connected seated phone has the menu; during pause everyone can operate the permitted actions.
-- Picker/start and Settings: every phone shows the menu controller. Non-leaders see it dimmed; the leader drives TV focus and retains picker/setup choices under Options where the TV cannot edit game settings.
+- Picker/start and Settings: every phone shows the menu controller. Non-leaders see it dimmed; the leader drives TV focus and retains only GameSetup under Options while TV game settings remain read-only until C-37.
 - Intermediate scoreboards without TV actions and gameplay selection screens retain their game layouts, including grids, answers, cook choice and leader level selection. The route's shared controllerLayout function is tested to return those actual layouts rather than a menu.
 - Leave remains in ordinary phone pages, console-menu headers and the reconnect veil outside playing.
 
@@ -51,7 +51,7 @@ Initial fixture/check errors were corrected before the passing targeted reruns. 
 
 ## Close-out
 
-Round 2 implementation is ready for independent review and batch UAT. No commit, per the brief. Automated checks do not claim visual acceptance.
+Round 4 implementation is ready for independent review and batch UAT. No commit, per the brief. Automated checks do not claim visual acceptance.
 
 ## Requests
 
@@ -63,7 +63,7 @@ Integrator: run and inspect the batch UAT (especially compact headers, Players/O
 - Non-leader controls use the named UI disabled-control token `--ka-opacity-dimmed` (0.38), replacing mask-wipe ghost opacity. Existing UI contrast checks do not composite this opacity. Light marble and dark felt composited measurements, including surface treatment colours, are in `uat/evidence/C-34-menu-controller/round3/opacity-contrast.txt`. These disabled controls fall below active-control contrast thresholds; visual legibility remains a batch-UAT acceptance item.
 - Settings falls back to the authoritative room view's leader name, including a local TV leader. The host sends the name without exposing connection identifiers.
 - The status stays on one line; Place and Score render in their own compact element. The header reserves the spacing-scale 233 px for its actions. The non-DOM phone-menu.test.ts follows GameController's actual ControllerShell heading prop and renders its heading and stats components.
-- Leader Leave and header actions remain. Options retains Previous/Next/Select on picker and Start/Back on start, plus the game's own settings and team toggle. The TV game-settings mirror is read-only, so the requirement to reach every action through TV focus is not met; those phone controls are deliberately kept beside the controller in Options.
+- Leader Leave and header actions remain. Options now retains only GameSetup on start (including its Start/Back footer) and the results team toggle. Previous/Next/Select/Back and standalone Start/Back are removed; TV focus handles them. The TV game-settings mirror remains read-only until C-37.
 - Players/Options enters from the measured centre of its trigger's bottom edge at scale 0.95 over 233 ms, exits over 186 ms, and changes immediately under reduced motion. The disconnect-wait Players panel still opens automatically.
 - The focus follower scopes role buttons to `.host-shell`, places directly while ancestor animation runs, tracks each entrance frame and places the final rect before resuming normal focus motion.
 - Menu sticks enter at magnitude 0.5, release below 0.35 and retain their latched direction within ±10° of diagonals. The jitter test includes diagonal and magnitude jitter. Other controller presses no longer reset the stick latch.
@@ -81,3 +81,26 @@ Integrator: run and inspect the batch UAT (especially compact headers, Players/O
 ### Round 3 close-out and requests
 
 No commits, merges, DOM tests or browser tests. No DOM test was written. Targeted automated results are recorded in `uat/evidence/C-34-menu-controller/round3/checks.md`. Integrator: independently review and run/inspect the batch UAT above before visual acceptance; update shared trackers at integration. No contract changes requested.
+
+## Round 4 — review 3 (PLAT-020, PLAT-023)
+
+The supplied D-355 ruling makes selections TV-driven except private choices. D-355 and the quoted CLAUDE.md section are absent from this checkout; this round follows the explicit user ruling without editing shared documents. GameSetup remains the temporary Options exception until C-37 makes TV game settings focus-editable. Removed mapped picker buttons need no keys; the retained GameSetup option/group maps now have stable keys and all route callbacks call feedback().
+
+The phone Settings panel is replaced by the TV Settings screen driven by the D-pad: Up/Down selects rows, Left/Right adjusts, Cross closes it. The old phone readout is no longer part of the leader flow.
+
+GameSetup Options can grow to viewport width minus two 13 px margins. Rows/options wrap, expanded option lists scroll, and the Start/Back footer sticks inside the bounded scrolling popover. Targets remain 55 px. Fit is pending browser measurement; no non-DOM calculation is claimed to prove text layout. Integrator DOM test to add/run: `GameSetup Options keeps Start/Back inside the visual viewport with Rabakz four fields plus Teams at 667x375, 844x390 and 390x844`, including expanded multi-choice, long summaries, refusal messages and safe-area insets. No DOM test was written or run here.
+
+Dimmed Circle/Cross, D-pad buttons and stick base/knob gain an ink-token outline at the existing hairline width. Opacity stays 0.38. Diagnostic outline/background contrast figures are saved in round4/opacity-contrast.txt; visual acceptance remains pending. The in-play reconnect veil again uses ghost opacity.
+
+Stick direction changes require magnitude 0.5 even from another latched axis; release remains below 0.35. Non-DOM tests cover axis crossing, neutral re-entry at 0.42, threshold entry and same-direction retention. Players follows initialOpen true-to-false through the existing animated exit (immediate under reduced motion). Integrator DOM test to add/run: `Players exits when disconnect wait clears while pause continues`, including reduced motion and interruption by another wait.
+
+### Round 4 batch UAT additions
+
+1. Capture Rabakz start Options with four settings plus Teams at 667 × 375, 844 × 390 and 390 × 844. Inspect full labels, expanded choices, scroll reach and Start/Back visibility and activation without clipping; include refusal text. Confirm picker and plain start have no duplicate Options buttons.
+2. Drive TV Settings from the leader phone D-pad, verify values on TV and close with Cross. Confirm the phone Settings panel/readout is absent.
+3. Capture dimmed Circle/Cross, D-pad and stick outlines on light marble and dark felt and inspect body visibility.
+4. Clear a disconnect wait while the TV stays paused: capture Players exit to its trigger; repeat reduced motion.
+
+### Round 4 close-out and requests
+
+No git commands, commits, DOM or browser tests. Targeted checks recorded in round4/checks.md. Integrator: perform the named DOM checks and batch captures, inspect them, then record visual acceptance and shared trackers. No contract change requested.
