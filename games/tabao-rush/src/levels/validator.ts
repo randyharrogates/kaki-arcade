@@ -93,7 +93,7 @@ export function validateLevel(input: unknown): string[] {
     if (anchors.filter(a => a.kind === 'return-counter').length !== 1) problems.push(`Kitchen ${kitchen} needs exactly one reachable return counter.`);
     const containers = new Set(recipes.flatMap(r => r.id === 'kaya-toast' ? [r.container, 'cup'] : [r.container]));
     for (const container of containers) if (!anchors.some(a => a.kind === 'dish-rack' && a.container === container && (a.stock ?? (container === 'plate' ? 4 : 2)) > 0)) problems.push(`Kitchen ${kitchen} needs a ${container} rack with its kind set.`);
-    for (const ingredient of new Set(recipes.flatMap(r => r.ingredients.map(p => p.ingredient)))) if (!(pantry && ingredient === 'chicken') && !(trade && d.stations.some(a => a.kind === 'crate' && a.ingredient === ingredient)) && !anchors.some(a => a.kind === 'crate' && (a.ingredient === ingredient || ingredient === 'drink' && ['kopi', 'teh'].includes(a.ingredient ?? '')))) problems.push(`Kitchen ${kitchen} needs a crate for ${ingredient}.`);
+    for (const ingredient of new Set(recipes.flatMap(r => r.ingredients.map(p => p.ingredient)))) if (!(pantry && ingredient === d.twists.find(t => t.kind === 'shared-pantry')?.ingredient) && !(trade && d.stations.some(a => a.kind === 'crate' && a.ingredient === ingredient)) && !anchors.some(a => a.kind === 'crate' && (a.ingredient === ingredient || ingredient === 'drink' && ['kopi', 'teh'].includes(a.ingredient ?? '')))) problems.push(`Kitchen ${kitchen} needs a crate for ${ingredient}.`);
     const plates = anchors.filter(a => a.kind === 'dish-rack' && a.container === 'plate').reduce((n, a) => n + (a.stock ?? 4), 0);
     if (containers.has('plate') && plates < 6) problems.push(`Kitchen ${kitchen} needs at least 6 clean plates.`);
     // D-093 e: worst recipe, at the fastest eight-cook arrival cadence.
@@ -136,15 +136,19 @@ export function validateLevel(input: unknown): string[] {
       for (const at of queue) for (const next of adjacent(at)) if (next !== blocked && walkable(next) && !seen.has(next)) { seen.add(next); queue.push(next); }
       if (seen.size !== floor.length || d.stations.some(a => !seen.has(facingAccess(a)))) problems.push('Trolley must preserve connected floor and station reachability at every position.');
     }
+    if (t.kind === 'shared-pantry' && (typeof t.ingredient !== 'string' || !recipes.some(r => r.ingredients.some(i => i.ingredient === t.ingredient)))) problems.push('Shared pantry needs a recipe ingredient.');
     if (!valid) problems.push(`Twist ${t.kind} needs valid station, kitchen or tile references.`);
   }
   if (arena) {
     const middle = (d.width - 1) / 2;
     if (d.width !== 15 || d.height !== 6 || d.twists.length < 1 || d.twists.length > 2) problems.push('Arena needs the 15 by 6 footprint and one or two interactions.');
     for (const team of [0, 1]) if (d.spawns.filter(s => s.kitchen === d.kitchens[team]).length !== 4) problems.push('Arena needs four spawns per team.');
-    for (const a of d.stations.filter(a => a.kitchen === d.kitchens[0])) {
+    const mirrorTile = (tile: number) => Math.floor(tile / d.width) * d.width + d.width - 1 - tile % d.width;
+    if (d.collision.some((kind, tile) => kind !== d.collision[mirrorTile(tile)])) problems.push('Arena collision map must mirror left to right.');
+    for (const spawn of d.spawns) if (!d.spawns.some(other => other.tile === mirrorTile(spawn.tile) && other.kitchen === d.kitchens[spawn.kitchen === d.kitchens[0] ? 1 : 0] && other.facing === (4 - spawn.facing + 8) % 8)) problems.push('Arena spawns must mirror left to right.');
+    for (const a of d.stations) {
       const mirror = Math.floor(a.tile / d.width) * d.width + d.width - 1 - a.tile % d.width;
-      const other = d.stations.find(b => b.tile === mirror && b.kitchen === d.kitchens[1]);
+      const other = d.stations.find(b => b.tile === mirror && b.kitchen === d.kitchens[a.kitchen === d.kitchens[0] ? 1 : 0]);
       if ((other?.kind !== a.kind || other.container !== a.container || other.facing !== (4 - a.facing + 8) % 8)) problems.push('Arena work stations must mirror left to right.');
     }
     for (const t of d.twists) if ('tiles' in t) {

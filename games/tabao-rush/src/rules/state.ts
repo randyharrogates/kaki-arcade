@@ -32,7 +32,7 @@ export interface Level {
   readonly id: string;
   readonly name?: string;
   /** Authored twists; the trolley path is shared by rules and rendering. */
-  readonly twists?: readonly { readonly kind: string; readonly tiles?: readonly number[]; readonly path?: readonly number[] }[];
+  readonly twists?: readonly { readonly kind: string; readonly ingredient?: string; readonly tiles?: readonly number[]; readonly path?: readonly number[] }[];
   readonly kitchenIds?: readonly string[];
   /** T-06 level hooks; omitted means first introduced dish and the default round. */
   readonly allowedDishes?: readonly string[];
@@ -111,8 +111,9 @@ export interface Item {
 
 export interface TabaoState {
   readonly versus?: boolean;
-  readonly pantry?: { readonly ingredient: number; readonly plates: number; readonly refillAt: number };
+  readonly pantry?: { readonly ingredient: number; readonly plates: number; readonly refillAt: number; readonly plateRefillAt: number };
   readonly gold?: { readonly dish: string | null; readonly nextAt: number };
+  readonly saboEvents?: readonly { readonly step: number; readonly sink: number; readonly tile: number; readonly type: 'launched' | 'landed' }[];
   readonly sabo?: readonly { readonly item: Item; readonly sink: number; readonly start: Point; readonly end: Point; readonly startStep: number; readonly due: number }[];
   readonly trolley?: { readonly index: number; readonly tile: number; readonly direction?: 1 | -1; readonly blockedSince?: number };
   readonly roundLevelId?: string | undefined;
