@@ -81,6 +81,7 @@ for (const ordinal of [1, 2, 3, 4, 5, 6, 7, 8]) it(`TR-053 level ${String(ordina
   measured.sort((a, b) => a - b);
   process.stdout.write(JSON.stringify({ perf: true, level: ordinal, samples: measured.length,
     p95: measured[Math.floor(measured.length * 0.95)], p99: measured[Math.floor(measured.length * 0.99)] }) + '\n');
+  // PERF-040 diagnostics; formal assessment is the batch `pnpm perf` run.
   expect(measured[Math.floor(measured.length * 0.95)], 'PERF-040 p95 ms').toBeLessThanOrEqual(1.67);
   expect(measured[Math.floor(measured.length * 0.99)], 'PERF-040 p99 ms').toBeLessThanOrEqual(3.34);
   expect([...dishes].sort()).toEqual([...(LEVELS.find(l => l.ordinal === ordinal)?.allowedDishes ?? [])].sort());
@@ -330,6 +331,7 @@ it('TR-053 ready secondary food replaces an empty bot container, preserving part
   const partial={...plate,contents:[{id:902,kind:'cooked' as const,ingredient:'rice',processes:['rice' as const]}]};
   const protectedState={...s,botBuilt:[],stations:{...s.stations,[counter.tile]:{...counter,content:partial}}};
   expect(botInputs(protectedState,createTick()).state.botJobs?.[counter.tile]?.dish).toBe('chicken-rice');
+  expect(botInputs({...protectedState,botBuilt:[900]},createTick()).state.botJobs?.[counter.tile]?.dish).toBe('chicken-rice');
 });
 
 it('TR-053 reserves the counter by prepared-food arrival, not item creation or urgency', () => {
@@ -348,4 +350,39 @@ it('TR-053 reserves the counter by prepared-food arrival, not item creation or u
       {id:1,dish:'kopi-teh',arrivalStep:0,total:2400,remaining:2000,warning:false},
       {id:2,dish:'char-kway-teow',arrivalStep:0,total:3300,remaining:1000,warning:true}]}]};
   expect(botInputs(s,createTick()).state.botJobs?.[counter.tile]?.order).toBe(1);
+});
+
+
+it('TR-053 shares botPlans when an idle planning tick is unchanged', () => {
+  const { game, state }=initial(1,2,808);
+  const prepared=game.step(state,createTick(),STEP_MS);
+  const fixture={...prepared,kitchens:(prepared.kitchens ?? []).map(k=>({...k,orders:[]})),stations:{},inventory:{...prepared.inventory,held:{}}};
+  let planned=botInputs(fixture,createTick()).state;
+  // Settle initial parking and progress bookkeeping without advancing the tick.
+  for(let i=0;i<3;i++) planned=botInputs(planned,createTick()).state;
+  const next=botInputs(planned,createTick()).state;
+  expect(next.botPlans).toBe(planned.botPlans);
+});
+
+it('TR-053 TR-052 enables the lone-cook cooked-food pass in each of two kitchens', () => {
+  const {game,state}=initial(1,2,808);
+  const prepared=game.step(state,createTick(),STEP_MS);
+  const bot=prepared.players.find(p=>p.bot), cook=prepared.cooks.find(c=>c.id===bot?.id), kitchen=prepared.kitchens?.[0];
+  if(!bot || !cook || !kitchen) throw new Error('Missing two-kitchen fixture');
+  const offset=prepared.level.width*prepared.level.height;
+  const stations=Object.values(prepared.stations ?? {});
+  const fixture: TabaoState={...prepared,
+    level:{...prepared.level,height:prepared.level.height*2,kitchenIds:['left','right'],tiles:[
+      ...prepared.level.tiles.map(t=>t.kind==='station'?{...t,kitchen:'left'}:t),
+      ...prepared.level.tiles.map(t=>t.kind==='station'?{...t,kitchen:'right'}:t)]},
+    players:[bot,{...bot,id:'right-bot',seat:3}],
+    cooks:[{...cook,kitchen:'left'},{...cook,id:'right-bot',kitchen:'right',y:cook.y+prepared.level.height}],
+    kitchens:[{...kitchen,id:'left'},{...kitchen,id:'right',orders:kitchen.orders.map(o=>({...o,id:o.id+100}))}],
+    stations:Object.fromEntries(stations.flatMap(t=>[
+      [t.tile,{...t,kitchen:'left',content:t.type==='plating'?{id:910,kind:'plate',container:'plate',contents:[],place:{kind:'counter',tile:t.tile}}:null}],
+      [t.tile+offset,{...t,tile:t.tile+offset,kitchen:'right',content:t.type==='plating'?{id:911,kind:'plate',container:'plate',contents:[],place:{kind:'counter',tile:t.tile+offset}}:null}]])),
+    botPlans:{},botJobs:{},inventory:{...prepared.inventory,held:Object.fromEntries([cook.id,'right-bot'].map((id,i)=>[id,
+      {id:900+i,kind:'cooked',ingredient:'rice',processes:['rice'],place:{kind:'held',cook:id}}]))}};
+  const planned=botInputs(fixture,createTick()).state;
+  for(const id of [cook.id,'right-bot']) expect(planned.botPlans?.[id]?.transport).toMatchObject({kind:'cooked',station:'plating'});
 });

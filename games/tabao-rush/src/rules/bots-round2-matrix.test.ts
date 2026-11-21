@@ -37,9 +37,9 @@ it.each(cases)('TR-053 TR-006 matrix level $level seed $seed team $size', ({leve
     }
     const k=s.kitchens?.[0]; if(!k) throw new Error('Missing kitchen');
     const baseline=round1[`${String(level)}/${String(seed)}/${String(size)}`];
-    if(baseline!==undefined && k.completed<baseline-1) process.stdout.write(JSON.stringify({regression:true,level,seed,size,cooks:s.cooks,inventory:s.inventory,stations:s.stations,jobs:s.botJobs,plans:s.botPlans,orders:k.orders})+'\n');
-    // D-363: a pinned cell keeps an exact floor at its round-4 count; any further drop still fails. T-16 revisits it.
     const pinned = PINNED[`${String(level)}/${String(seed)}/${String(size)}`];
+    if(baseline!==undefined && k.completed<(pinned ?? baseline-1)) process.stdout.write(JSON.stringify({regression:true,level,seed,size,cooks:s.cooks,inventory:s.inventory,stations:s.stations,jobs:s.botJobs,plans:s.botPlans,orders:k.orders})+'\n');
+    // D-363: a pinned cell keeps an exact floor at its round-4 count; any further drop still fails. T-16 revisits it.
     if(baseline!==undefined) expect.soft(k.completed,`level ${String(level)}, seed ${String(seed)}, team ${String(size)}`).toBeGreaterThanOrEqual(pinned ?? baseline-1);
     process.stdout.write(JSON.stringify({matrix:true,level,seed,size,dishes:k.completed,score:k.score,stars:k.thresholds.filter(t=>k.score>=t).length,expired:k.expired,served})+'\n');
 }, 60000);

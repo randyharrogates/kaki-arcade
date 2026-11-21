@@ -1,6 +1,6 @@
 # T-12b — Bots on every co-op level
 
-Requirements: TR-053, TR-006; D-333. Round 1, branch
+Requirements: TR-053, TR-006; D-366. Round 1, branch
 `issue/T-12b-bots-every-level`. Round 1 was committed by the integrator as `4cfed497`. The round-2 commit also belongs to the integrator after review; this worktree
 supplies uncommitted changes.
 
@@ -146,7 +146,7 @@ lease and the shared movement contact regression. No additional package change
 is requested.
 
 
-## Round 2 — review 1 (TR-053, TR-006; D-333)
+## Round 2 — review 1 (TR-053, TR-006; D-366)
 
 The requesting integrator owns both commits. This agent makes no commit. The
 round-1 tables above remain historical evidence, not round-2 acceptance results.
@@ -337,7 +337,7 @@ respective expectations. The unchanged PERF-040 smoke also passes: p95
 0.022958 ms, p99 0.037542 ms, 12,600 samples, contention=false. No 20-minute deadline
 was reached. All required checks ran one at a time with the requested environment.
 
-## Round 3 (TR-053, TR-006; D-333, D-344)
+## Round 3 (TR-053, TR-006; D-366, D-344)
 
 This section supersedes round 2's open interpretation and candidate results.
 The integrator permits a bot to lift a person's partial plate only for a matching
@@ -496,7 +496,7 @@ comparison failures remain; this table does not declare the whole targeted suite
 green. Final source hashes include the unused-import lint correction described above.
 
 
-## Round 4 — remaining short-team regressions (TR-053, TR-006; D-333)
+## Round 4 — remaining short-team regressions (TR-053, TR-006; D-366)
 
 The round-4 brief overrides the general verify/commit workflow: no git command,
 install, network operation, commit, DOM/browser test or full-suite run was used.
@@ -531,6 +531,8 @@ Round 3 is committed by the integrator, per the brief; round-4 changes are uncom
   item handling and trolley collision rules are unchanged.
 
 ### Comparison and outstanding limitations
+
+> Superseded by “D-363 pin and D-366” below: the 65/1 result and unchanged failing assertion describe the pre-pin run.
 
 The final 66-cell comparison is **65 pass / 1 ordinary failure**. Six of the
 seven round-3 exceptions recover within the unchanged one-dish tolerance:
@@ -616,6 +618,8 @@ sequence. No final performance samples overlap another assistant-started check.
 
 ### Round-4 Close-out and Requests
 
+> Superseded by D-363 and D-366 below, including the statement that no assertion change was requested.
+
 This is a reviewable work-in-progress under the brief's stopping rule, not a
 fully green seven-regression closure. The integrator should review the one
 remaining baseline exception and the six lost round-3 numerical gains. No
@@ -623,7 +627,9 @@ assertion, budget, recipe, layout, order-rate, scoring or star-threshold change
 is requested. Shared trackers remain untouched; review and batched UAT remain
 with the integrator.
 
-## Round 5 — bounded container-prefetch attempts (TR-053, TR-006; D-333)
+## Round 5 — bounded container-prefetch attempts (TR-053, TR-006; D-366)
+
+> Superseded by D-363 and D-366 below: the 65 pass / 1 failure and no assertion/tolerance change statements record the pre-pin run.
 
 Two policy attempts targeted ready secondary food blocked behind a partial
 plate. Both produced 15 dishes for level 2 / seed 809 / team 8, below the
@@ -648,3 +654,52 @@ the six round-3 gains remain as documented in round 4. Review the failed
 prefetch-to-delivery handoff before another policy attempt. No waiver, budget
 change or assertion change is requested. No git commands, commits, browser or
 DOM tests, dependency changes or shared-tracker edits were performed.
+
+
+## D-363 pin and D-366
+
+D-363 pins **level 2 / seed 809 / team 8 (`2/809/8`) at an exact floor of 16 dishes**.
+The matrix now passes **66/66**: this cell uses 16; every other cell uses the
+**round 1 − 1** floor recorded in **D-366**. The level-2/team-8 total remains
+63 against round 1's 56. T-16 revisits the pinned cell.
+
+The six lost round-3 gains are carried to T-16: 2/810/8 (15→13),
+3/809/4 (13→12), 5/808/4 (17→16), 5/809/4 (17→16), 6/808/4 (10→9),
+and 8/808/4 (7→6). The trace documents observed single-counter contention;
+it does not establish that the cause is specific to one seed.
+
+The round-4/5 statements reporting 65 passes / 1 failure, an assertion that
+remains failing, and no assertion/tolerance change are superseded by these
+decisions. Their logs remain historical evidence of the pre-pin runs.
+
+## Round 6 — review fixes (TR-053, TR-006, TR-052)
+
+Bot and plating-counter counts now use the relevant kitchen. A two-kitchen
+fixture with one bot in each verifies cooked-food pass eligibility in both.
+Partial-plate protection covers both human and bot-built plates. Readiness
+bookkeeping retains unchanged plans; unchanged resulting plans share the
+returned botPlans object. The pinned floor also controls regression dumps.
+PERF-040 unit assertions remain diagnostics; formal assessment is `pnpm perf`.
+
+### Round-6 Close-out and Requests
+
+Validation and round-5 dish-count comparison are recorded in
+`uat/evidence/T-12b-bots-every-level/round6-checks.md`. Shared trackers and
+integrator-owned decisions remain untouched. Formal batch performance/GC
+assessment and review remain with the integrator. No git, commits, DOM or
+browser tests were used.
+
+
+### Round-6 validation
+
+The requested checks pass: bots 61 plus the authorised stars expected failure;
+every-level 32/32; matrix 66/66; trolley 24/24 with zero stuck bots; parity 1/1;
+levels 68/68; TypeScript build; ESLint with zero warnings; design lint.
+All 66 matrix dish counts and all 32 every-level whole-round counts match
+`round5-matrix-final.json` exactly. No cell moved and no regression dump appeared.
+
+The new idle-planning fixture needed an empty-array fallback for its optional
+kitchens property to satisfy exact optional-property typing. After that fixture-only
+correction, its focused tests, TypeScript, ESLint and design lint pass. The full
+simulation checks above preceded that correction; production code did not change.
+See `round6-checks.md` for commands, logs and this validation boundary.
