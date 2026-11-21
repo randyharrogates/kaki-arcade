@@ -181,6 +181,8 @@ async function runSplit(h, split) {
     if (round === 1) await shots('reveal-award');
     if (round === 3) {
       assert.match(await h.host.locator('.rz-outcome').innerText(), /Streak 3/);
+      // Deliberately full worth: paused clock, no wrong options in round 3,
+      // and only bounded 500 ms input ticks before reveal (below the first worth drop).
       assert.equal(award, 150);
       await shots('reveal-streak');
     }

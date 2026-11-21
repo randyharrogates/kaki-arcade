@@ -134,8 +134,14 @@ export default async function browserMatrix(h) {
     await shots('rabakz-answered');
     await first.getByRole('button', { name: right, exact: true }).click();
     await h.host.locator('[data-reveal="true"]').waitFor({ timeout: 45000 });
-    await h.host.locator('.rz-seat').filter({ hasText: 'Player 1' }).getByText('100 pts', { exact: true }).waitFor();
-    await first.getByText('Score 100', { exact: true }).waitFor();
+    // D-349: time and eliminated options reduce the award; compare both displays to the public reveal.
+    const reveal = await readRabakz(h.host);
+    assert.equal(reveal.phase, 'reveal');
+    const player = reveal.players.find(p => p.name === 'Player 1'); assert.ok(player);
+    assert.ok(player.gained > 0, 'Correct player earned points');
+    assert.equal(player.score, player.gained, 'First question score equals its award');
+    await h.host.locator('.rz-seat').filter({ hasText: 'Player 1' }).getByText(`${String(player.score)} pts`, { exact: true }).waitFor();
+    await first.getByText(`Score ${String(player.score)}`, { exact: true }).waitFor();
     await first.getByText('Right', { exact: true }).waitFor();
     await second.getByText('Wrong', { exact: true }).waitFor();
     await shots('rabakz-reveal');

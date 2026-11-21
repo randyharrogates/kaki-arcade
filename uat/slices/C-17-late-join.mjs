@@ -2,7 +2,7 @@ import { tvAction } from '../../tools/uat/tv-select.js';
 // PLAT-008, RZ-014, PP-013. Integrator runs with --phones 3 (web 5250, signal 5251, UAT 5252).
 import assert from 'node:assert/strict';
 import { readdir, readFile } from 'node:fs/promises';
-/** @typedef {{round: number; phase: string; teamScores: number[]; question: {id: string}; players: {id: string; team: number | null; score: number; waiting: boolean}[]}} JoinView */
+/** @typedef {{round: number; phase: string; teamScores: number[]; question: {id: string}; players: {id: string; team: number | null; score: number; gained: number; waiting: boolean}[]}} JoinView */
 /** @param {import('../../tools/uat/harness.ts').Harness} h */
 export default async function lateJoin(h) {
   assert.ok(h.maxPhones >= 3, 'C-17 needs --phones 3');
@@ -70,6 +70,7 @@ export default async function lateJoin(h) {
   async function connected() {
     for (const phone of phones) await phone.getByText('Connected', { exact: true }).waitFor();
   }
+  let rabakzAward = 0;
   await h.step('Two players seated; third phone has not joined', async () => {
     await join(0); await h.waitSeated(leader, 'Fern');
     await join(1); await h.waitSeated(second, 'Moss');
@@ -90,6 +91,8 @@ export default async function lateJoin(h) {
     }
     assert.ok(typeof answer === 'string', 'Current public question exists in the source bank');
     await click(answer);
+    await h.host.locator('[data-reveal="true"]').waitFor();
+    rabakzAward = (await view()).players.find(p => p.id === 'seat-1')?.gained ?? 0;
     // A correct answer ends question 1 at once: join only once question 2 is open, so the newcomer waits for question 3.
     await h.host.getByText('Question 2 of 10', { exact: true }).waitFor();
     await join(2); await late.getByText('You join at the next question', { exact: true }).waitFor();
@@ -118,7 +121,10 @@ export default async function lateJoin(h) {
     });
     await late.locator('.ka-layout-options').first().waitFor();
     const scores = (await view()).players;
-    assert.equal(scores.find(p => p.id === 'seat-1')?.score, 100);
+    const winner = scores.find(p => p.id === 'seat-1'); assert.ok(winner);
+    // D-349: preserve the first award across the next-question admission.
+    assert.ok(rabakzAward > 0);
+    assert.equal(winner.score, rabakzAward);
     assert.equal(scores.find(p => p.id === 'seat-3')?.score, 0);
     await shots('04-rabakz-entered');
     await quit(); await shots('05-rabakz-picker');

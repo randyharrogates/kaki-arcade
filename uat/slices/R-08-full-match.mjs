@@ -218,7 +218,6 @@ export default async function fullMatch(h) {
   /** @type {string[]} */
   const questionIds = [];
   const expected = new Map(names.map(name => [name, 0]));
-  let streak = 0;
   /** @type {import('playwright').Page | undefined} */
   let joiner;
   for (let round = 1; round <= 10; round++) await h.step(`Question ${String(round)}: privacy, inputs, reveal and scores`, async () => {
@@ -297,15 +296,20 @@ export default async function fullMatch(h) {
         await leader.getByText('Locked out', { exact: true }).waitFor(); await secrecy(await view()); await shots('lock-out');
         winner = 1; const other = phones[1]; assert.ok(other); await other.getByRole('button', { name: right, exact: true }).click();
       } else { winner = -1; await shots('lock-out-solo-first-wrong'); }
-      streak = 0;
     } else if (round === 4) { winner = -1; }
     else if (round === 5) { await click('Skip'); winner = -1; }
     else await click(right);
-    if (winner === 0) streak++;
-    const award = winner < 0 ? 0 : (100 + (winner === 0 && streak >= 3 ? 50 : 0)) * (round === 10 ? 2 : 1);
-    if (winner >= 0) { const name = names[winner]; assert.ok(name); expected.set(name, (expected.get(name) ?? 0) + award); }
     await until(async () => (await view()).phase === 'reveal', 'reveal');
     current = await view();
+    // D-349: awards include falling worth, wrong/skip costs, streak and final doubling.
+    // Accumulate public deltas rather than assuming every correct answer earns full worth.
+    for (const p of current.players) {
+      expected.set(p.name, (expected.get(p.name) ?? 0) + p.gained);
+    }
+    if (winner >= 0) {
+      const winning = current.players.find(p => p.name === names[winner]); assert.ok(winning);
+      assert.ok(winning.gained > 0, 'Correct player earns points');
+    } else assert.ok(current.players.every(p => p.gained <= 0), 'No correct answer earns no positive award');
     assert.equal(current.correct, q.options.indexOf(right));
     for (const p of current.players) assert.equal(p.score, expected.get(p.name) ?? 0, `Score for ${p.name}, question ${String(round)}`);
     if (round === 10 && h.maxPhones === 8) {
