@@ -155,10 +155,3 @@
 .ka-timer-track { flex: 1; height: var(--ka-space-5); background: var(--ka-chip); }
 .ka-timer-fill { height: 100%; background: var(--ka-accent); transform-origin: left; }
 .ka-timer span { min-width: var(--ka-space-21); }
-
-/* C-51: header-driven resizing uses the existing move tokens. Held input stays direct. */
-.ka-layout-part:not(:has([data-held='true'])) { transition: left var(--ka-duration-fast) var(--ka-ease-in-out), top var(--ka-duration-fast) var(--ka-ease-in-out), width var(--ka-duration-fast) var(--ka-ease-in-out), height var(--ka-duration-fast) var(--ka-ease-in-out); }
-.ka-layout-face { gap:var(--ka-space-5); }
-.ka-layout-face > svg { width:min(var(--ka-space-55), 34cqmin); height:min(var(--ka-space-55), 34cqmin); }
-.ka-layout-face > span { font-size:var(--ka-phone-type-21); }
-@media (prefers-reduced-motion:reduce) { .ka-layout-part { transition:none !important; } }
