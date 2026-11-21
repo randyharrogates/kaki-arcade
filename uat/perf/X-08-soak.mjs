@@ -1,9 +1,10 @@
 import { openSync, writeSync, closeSync } from 'node:fs';
 import { join } from 'node:path';
+import { tmpdir } from 'node:os';
 import { meta as wokMeta } from '../../games/tabao-rush/src/rules/meta.js';
 import { meta as aliMeta } from '../../games/peek-poker/src/rules/meta.js';
 import { meta as rabakzMeta } from '../../games/rabakz/src/meta.js';
-import { correlatePress, gameplayTargetRejection, phoneInputTimes, pairViewReceipt, needsTeamSetup, settleViewSends, continueSoak, cycleHeapBoundary, retryGameplayChoice } from '../../tools/perf/soak.js';
+import { correlatePress, gameplayTargetRejection, phoneInputTimes, pairViewReceipt, needsTeamSetup, settleViewSends, continueSoak, cycleHeapBoundary, cycleMemoryGrowth, retryGameplayChoice } from '../../tools/perf/soak.js';
 import { chooseLevel } from '../slices/T-17-one-level.mjs';
 /** @typedef {import('playwright').Page} Page */
 /** @typedef {{game:string,elapsedMs:number,main:string|null,phase:string|null,cookPickerHidden:boolean|null}} HostChange */
@@ -189,7 +190,9 @@ const scenario = {
     Object.assign(result, { diagnosticNotes });
     // Diagnostic only: stream directly to disk; never retain a V8 snapshot in Node's heap.
     async function snapshotDiagnostic() {
-      const file = join(h.evidence, 'host-final.heapsnapshot');
+      // Outside the evidence folder: a V8 snapshot is far larger than the evidence size budget (soak30e).
+      const file = join(tmpdir(), `kaki-soak-${String(Date.now())}.heapsnapshot`);
+      diagnosticNotes.push(`Host heap snapshot (diagnostic, not evidence): ${file}`);
       const cap = 256 * 1024 * 1024;
       let size = 0;
       /** @type {number|undefined} */ let fd;
@@ -629,7 +632,10 @@ const scenario = {
       await views().catch((/** @type {unknown} */ error) => { result.crashes.push(`Final views: ${String(error)}`); });
       await heap().catch((/** @type {unknown} */ error) => { result.crashes.push(`Final heap: ${String(error)}`); });
       watching = false;
-      await snapshotDiagnostic();
+      // Only a failing heap assessment needs the constructor snapshot.
+      const growth = cycleMemoryGrowth(result.heap);
+      if (growth === null || growth >= 0.1) await snapshotDiagnostic();
+      else diagnosticNotes.push(`Host heap snapshot skipped: growth ${String(growth * 100)}% is under 10%`);
       h.browser.off('disconnected', disconnected); await bounded('detach heap session', () => cdp.detach()).catch((/** @type {unknown} */ error) => { diagnosticNotes.push(`CDP detach: ${String(error)}`); });
     }
   },
