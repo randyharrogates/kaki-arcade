@@ -1,0 +1,19 @@
+import { readFileSync } from 'node:fs';
+import { expect, it } from 'vitest';
+import type { AssetManifest } from '../../../tools/assets/manifest';
+import { TUTORIAL_LEVEL } from '../src/rules/tutorial';
+import { matchingBake, type StationAnchors } from './bake';
+
+it.each(['full', 'half'] as const)('TR-055 TR-041 tutorial resolves to a packed bake at %s detail', detail => {
+  const manifest = JSON.parse(readFileSync(new URL('../../../assets/dist/manifest.json', import.meta.url), 'utf8')) as AssetManifest;
+  const record = manifest.levelBackgrounds?.[TUTORIAL_LEVEL.id];
+  expect(record, 'Render and pack level-tutorial-terrazzo before closing T-24').toBeDefined();
+  if (!record) throw new Error('Tutorial bake missing');
+  const anchors = JSON.parse(readFileSync(new URL(`../../../assets/dist/${record.stationAnchors}`, import.meta.url), 'utf8')) as StationAnchors[string];
+  expect(matchingBake(TUTORIAL_LEVEL, manifest.levelBackgrounds, { [TUTORIAL_LEVEL.id]: anchors })).toEqual(record);
+  const atlas = manifest.atlases.find(atlas => atlas.set === record.set);
+  expect(atlas?.frames[record.set]).toBeDefined();
+  expect(atlas?.[detail].bytes).toBeGreaterThan(0);
+  if (!atlas) throw new Error('Tutorial atlas missing');
+  expect(readFileSync(new URL(`../../../assets/dist/${atlas[detail].file}`, import.meta.url)).byteLength).toBe(atlas[detail].bytes);
+});

@@ -1,0 +1,125 @@
+{
+  "id": "tutorial",
+  "venue": "kopitiam",
+  "width": 8,
+  "height": 6,
+  "collision": [
+    "wall",
+    "wall",
+    "wall",
+    "wall",
+    "wall",
+    "wall",
+    "wall",
+    "wall",
+    "wall",
+    "floor",
+    "counter",
+    "counter",
+    "counter",
+    "counter",
+    "counter",
+    "wall",
+    "wall",
+    "floor",
+    "floor",
+    "floor",
+    "floor",
+    "floor",
+    "floor",
+    "wall",
+    "wall",
+    "floor",
+    "floor",
+    "floor",
+    "floor",
+    "floor",
+    "floor",
+    "wall",
+    "wall",
+    "floor",
+    "floor",
+    "floor",
+    "floor",
+    "floor",
+    "floor",
+    "wall",
+    "wall",
+    "wall",
+    "wall",
+    "wall",
+    "wall",
+    "wall",
+    "wall",
+    "wall"
+  ],
+  "stations": [
+    {
+      "id": "cucumber",
+      "tile": 10,
+      "kind": "crate",
+      "facing": 2,
+      "ingredient": "cucumber"
+    },
+    {
+      "id": "chop-11",
+      "tile": 11,
+      "kind": "chop",
+      "facing": 2
+    },
+    {
+      "id": "chop-12",
+      "tile": 12,
+      "kind": "chop",
+      "facing": 2
+    },
+    {
+      "id": "chop-13",
+      "tile": 13,
+      "kind": "chop",
+      "facing": 2
+    }
+  ],
+  "spawns": [
+    {
+      "id": "spawn-0",
+      "tile": 25,
+      "facing": 6
+    },
+    {
+      "id": "spawn-1",
+      "tile": 26,
+      "facing": 6
+    },
+    {
+      "id": "spawn-2",
+      "tile": 27,
+      "facing": 6
+    },
+    {
+      "id": "spawn-3",
+      "tile": 28,
+      "facing": 6
+    },
+    {
+      "id": "spawn-4",
+      "tile": 33,
+      "facing": 6
+    },
+    {
+      "id": "spawn-5",
+      "tile": 34,
+      "facing": 6
+    },
+    {
+      "id": "spawn-6",
+      "tile": 35,
+      "facing": 6
+    },
+    {
+      "id": "spawn-7",
+      "tile": 36,
+      "facing": 6
+    }
+  ]
+}

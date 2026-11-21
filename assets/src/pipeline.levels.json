@@ -611,7 +611,8 @@
         "tabao-rush/levels/zi-char-test-kitchen.json",
         "tabao-rush/levels/arena-1.json",
         "tabao-rush/levels/arena-2.json",
-        "tabao-rush/levels/arena-3.json"
+        "tabao-rush/levels/arena-3.json",
+        "tabao-rush/levels/tutorial.json"
       ]
     }
   ]
