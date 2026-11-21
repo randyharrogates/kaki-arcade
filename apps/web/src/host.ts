@@ -92,7 +92,7 @@ export function createHost(deps: HostDependencies, changed: (input: Omit<LobbyIn
       teamsReason: forced ? `Teams are on for ${String(game.teamsFromPlayers)} or more players` : (roomAdapter ? playingRoom(roomAdapter.room).players.length : 0) < 2 ? 'Teams need 2 players' : null,
       settings: setupLoading ? { loading: true, problem: null, fields: [] } : setupProblem ? { loading: false, problem: setupProblem, fields: [] } : setup?.schema.fields.length ? settingsView(setup.schema, chosenSettings.get(picker.focus) ?? {}) : null };
     if (previous.focus) teamSetup = { ...teamSetup, focus: settingsFocusMoved ? reconcileSettingsFocus(previous.focus,
-      previous.settings?.fields ?? [], previous.teamsOffered, teamSetup.settings?.fields ?? [], teamSetup.teamsOffered) : { row: 0, option: null } };
+      previous.settings?.fields ?? [], previous.teamsOffered === true, teamSetup.settings?.fields ?? [], teamSetup.teamsOffered === true) : { row: 0, option: null } };
   }
   function openSetup(enabled = gameMetas.find(g => g.id === picker.focus)?.teams === 'required', rebuild = true): void {
     leaderTeamsChoice = enabled;

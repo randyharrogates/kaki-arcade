@@ -23,7 +23,7 @@ export const TUTORIAL_LEVEL: Level = {
   tiles: Array.from({ length: 48 }, (_, tile): Tile => {
     if (tile === 10) return { kind: 'station', stationId: 'cucumber', ingredient: 'cucumber' };
     if ([11, 12, 13].includes(tile)) return { kind: 'station', stationId: `chop-${String(tile)}`, stationType: 'chop' };
-    if (tile === 14) return { kind: 'counter', label: 'Serve' };
+    if (tile === 14) return { kind: 'station', stationId: 'tutorial-serving', stationType: 'serving' };
     return { kind: tile < 8 || tile >= 40 || tile % 8 === 0 || tile % 8 === 7 ? 'wall' : 'floor' };
   }),
   spawns: Array.from({ length: 8 }, (_, index) => ({ x: 1.5 + index % 4, y: 3.5 + Math.floor(index / 4), facing: 6 as const })),
@@ -64,13 +64,11 @@ export function tutorialStep(state: TabaoState, inputs: StepInputs): TabaoState 
     const chop = [11, 12, 13].map(tile => next.stations?.[tile]).find(station => station !== undefined && station.worker === state.players.find(p => p.id === cook.id)?.seat && station.workedAt === state.tick);
     if (lesson.step === 2 && chop?.content?.kind === 'chopped' && chop.workedAt === state.tick &&
         chop.worker === state.players.find(p => p.id === cook.id)?.seat) done.add(cook.id);
-    const placed = next.inventory.counters[TUTORIAL_TARGETS[3]];
-    if (lesson.step === 3 && placed?.kind === 'chopped' && state.inventory.held[cook.id]?.id === placed.id) done.add(cook.id);
+    const portion = state.inventory.held[cook.id];
+    if (lesson.step === 3 && portion?.kind === 'chopped' && portion.ingredient === 'cucumber' &&
+        cook.targetTile === TUTORIAL_TARGETS[3] && !next.inventory.held[cook.id]) done.add(cook.id);
   }
-  // Clear completed practice portions after a real placement so the next cook can use the counter.
-  const cleared = lesson.step === 3 && next.inventory.counters[TUTORIAL_TARGETS[3]]?.kind === 'chopped'
-    ? { ...next, inventory: { ...next.inventory, counters: { ...next.inventory.counters, [TUTORIAL_TARGETS[3]]: undefined } } } : next;
   const all = next.cooks.length > 0 && next.cooks.every(c => done.has(c.id));
-  if (all && lesson.step === 3) return startRound(cleared);
-  return { ...cleared, tutorial: { step: lesson.step + (all ? 1 : 0), done: all ? [] : [...done] } };
+  if (all && lesson.step === 3) return startRound(next);
+  return { ...next, tutorial: { step: lesson.step + (all ? 1 : 0), done: all ? [] : [...done] } };
 }

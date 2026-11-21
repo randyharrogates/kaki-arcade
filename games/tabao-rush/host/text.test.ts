@@ -177,9 +177,9 @@ it.each([1,2,3,4])('places %i icons on whole pixels (TR-001, TR-058)',count=>{
     }
   }
 });
-it('clamps oversized runtime rows and keeps the container last (TR-001, TR-058)',()=>{
+it('clamps oversized runtime rows without replacing parts (TR-001, TR-058)',()=>{
   expect(versusIconRow(6,29)).toEqual(versusIconRow(4,29));
   const icons=['step-chop','step-boil','step-fry','step-spread','step-toast','step-plate'];
-  expect(Array.from({length:4},(_,i)=>cardStepIcon(icons,i))).toEqual([...icons.slice(0,3),'step-plate']);
+  expect(Array.from({length:4},(_,i)=>cardStepIcon(icons,i))).toEqual(icons.slice(0,4));
   expect(cardStepIcon(icons,4)).toBeUndefined();
 });

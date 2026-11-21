@@ -6,7 +6,7 @@ import type {Frame,Packed} from './assets';
 import {stationLayers} from './station-art';
 import {RECIPE_LABELS} from './view-model';
 const manifest=JSON.parse(readFileSync(new URL('../../../assets/dist/manifest.json',import.meta.url),'utf8')) as AssetManifest;
-const frames=new Map(manifest.atlases.flatMap(atlas=>Object.entries(atlas.frames)));
+const frames=new Map<string,Frame>(manifest.atlases.flatMap(atlas=>Object.entries(atlas.frames)));
 const statuses=['empty','working','done','burnt'];
 const safe=new Set(['serving','dish-rack','return-counter']);
 // Ingredient crates are supplies, excluded by prepareStations, and have no status layers.
@@ -29,17 +29,25 @@ for(const frame of bodies)it(`TR-030/TR-031 ${String(frame.metadata.stationKind)
   expect(()=>stationLayers(body,'unknown',false)).toThrow('Unsupported station state');
 });
 it('TR-030/TR-031 rejects missing station art after status mapping',()=>{
-  const frame=frames.get('station-serving') as Frame;
+  const frame=frames.get('station-serving');
+  if(!frame)throw new Error('Missing serving fixture');
   const body:Packed={frame:{...frame,metadata:{...frame.metadata,stationKind:'unknown',stateLayers:{}}},texture:Texture.EMPTY};
   for(const status of [...statuses,'fire'])expect(()=>stationLayers(body,status,false)).toThrow('Unsupported station state: unknown');
   expect(()=>stationLayers({frame,texture:Texture.EMPTY},'empty',true)).toThrow('Unsupported station state');
 });
-it('TR-001 cards show ordered processes and the container last, at most four packed glyphs',()=>{
+it('TR-001 TR-003 TR-041 D-391 cards show every finished part without merging',()=>{
   const expected:Record<string,string[]>={
-    'chicken-rice':['rice','chop','chop','plate'],'char-kway-teow':['chop','wok','plate'],satay:['chop','grill','chop','plate'],laksa:['pot','pot','bowl'],rojak:['chop','mix','plate'],'kaya-toast':['grill','spread','drinks','plate'],'kopi-teh':['drinks','cup'],
+    'chicken-rice':['portion-rice-cooked','portion-chicken-chopped','portion-cucumber-chopped','step-plate'],
+    'char-kway-teow':['portion-kway-teow-cooked','step-plate'],
+    satay:['portion-satay-cooked','portion-cucumber-chopped','step-plate'],
+    laksa:['portion-laksa-broth-cooked','portion-noodles-cooked','step-bowl'],
+    rojak:['portion-pineapple-chopped','portion-turnip-chopped','portion-cucumber-chopped','step-mix'],
+    'kaya-toast':['portion-bread-spread','portion-kopi-cooked','step-plate'],
+    'kopi-teh':['portion-kopi-cooked'],
   };
-  for(const [dish,steps] of Object.entries(expected)){
-    const icons=RECIPE_LABELS.get(dish)?.icons;expect(icons).toEqual(steps.map(step=>`step-${step}`));expect(icons?.length).toBeLessThanOrEqual(4);for(const id of icons ?? [])expect(frames.has(id),id).toBe(true);
+  expect([...RECIPE_LABELS.keys()].sort()).toEqual(Object.keys(expected).sort());
+  for(const [dish,row] of Object.entries(expected)){
+    const icons=RECIPE_LABELS.get(dish)?.icons;expect(icons).toEqual(row);expect(icons?.length).toBeLessThanOrEqual(4);for(const id of icons ?? [])expect(frames.has(id),id).toBe(true);
   }
 });
 
@@ -52,7 +60,9 @@ it('TR-030 validates the complete packed station set',()=>{expect(()=> { validat
 it.each(STATION_KINDS)('TR-030 requires %s body and stateLayers',kind=>{
   const assets=stationAssets(),id=`station-${kind}`,body=assets.frames.get(id);if(!body)throw new Error(id);
   assets.frames.delete(id);expect(()=> { validateStationArt(assets); }).toThrow('Missing station body states');
-  assets.frames.set(id,{...body,frame:{...body.frame,metadata:{...body.frame.metadata,stateLayers:undefined}}});
+  const metadata={...body.frame.metadata};
+  delete metadata.stateLayers;
+  assets.frames.set(id,{...body,frame:{...body.frame,metadata}});
   expect(()=> { validateStationArt(assets); }).toThrow('Missing station body states');
 });
 it.each(Array.from({length:8},(_,i)=>i))('TR-030 requires progress frame %i',i=>{

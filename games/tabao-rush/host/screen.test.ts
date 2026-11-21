@@ -453,7 +453,7 @@ it('keeps the packed done plaque pulse on the art container and drops it under r
   const view=tabaoRush.publicView(state) as View;
   const frame={rect:[0,0,44,44],trim:[0,0],sourceSize:[44,44],anchor:[0,0],anchors:{},metadata:{stateLayers:{empty:[],working:[],done:['station-cue-done']}}} satisfies Packed['frame'];
   const packed={texture:new Texture(),frame};
-  const assets={frames:new Map([['station-chop',packed],['station-cue-done',packed]]),animations:new Map(),divisor:1} as Assets;
+  const assets:Assets={frames:new Map([['station-chop',packed],['station-cue-done',packed]]),animations:new Map(),divisor:1,portraits:new Map(),destroy(){}};
   const panels=createPanels(new Container(),assets,view.stations.length);
   const transition=(status:string)=>({...view,stations:view.stations.map(s=>s.type==='chop'?{...s,status}:s)}) as View;
   panels.update(transition('working'),false);panels.update(transition('done'),false);
@@ -464,4 +464,63 @@ it('keeps the packed done plaque pulse on the art container and drops it under r
     expect(station?.cue.sprite.scale.x).toBeCloseTo(scale ?? 0);
     panels.render(view.tick+(ms ?? 0)*60/1000,true);expect(station?.cue.sprite.scale.x).toBe(1);
   }
+});
+
+it('TR-001 keeps real full-detail kitchen items the same size on half hosts',async()=>{
+  const {readFileSync}=await import('node:fs');
+  const manifest=JSON.parse(readFileSync(new URL('../../../assets/dist/manifest.json',import.meta.url),'utf8')) as AssetManifest;
+  const frame=manifest.atlases.find(a=>a.set==='tabao-rush-items')?.frames['item-chicken-raw'];
+  if(!frame)throw new Error('Missing item fixture');
+  const ctx=new Proxy({measureText:()=>({width:34}),createLinearGradient:()=>({addColorStop(){}})}, {get:(target,key)=>key in target?target[key as keyof typeof target]:()=>{}});
+  vi.stubGlobal('document',{fonts:{load:async()=>[],ready:Promise.resolve()},createElement:()=>({width:0,height:0,getContext:()=>ctx,toDataURL:()=>''})});
+  vi.stubGlobal('matchMedia',()=>({matches:true}));vi.stubGlobal('requestAnimationFrame',()=>1);vi.stubGlobal('cancelAnimationFrame',()=>{});
+  const {Texture}=await import('pixi.js'),{createScreen}=await import('./screen');
+  const state=loadLevel(FULL_KITCHEN,707,[{id:'a',name:'A',seat:1,colour:'seat-1'}]).state;if(!state)throw new Error('Fixture');
+  const view={...tabaoRush.publicView(state) as View,items:[{id:1,kind:'raw' as const,ingredient:'chicken' as const,place:{kind:'held' as const,cook:'a'}}]};
+  const sizes=[];
+  for(const divisor of [1,2]){
+    const texture=new Texture();texture.source.pixelWidth=frame.rect[2];texture.source.pixelHeight=frame.rect[3];
+    assetConfig.override={frames:new Map([['item-chicken-raw',{frame,texture,divisor:1}]]),animations:new Map(),portraits:new Map(),divisor,destroy(){}};
+    const screen=await createScreen({append(){},dataset:{},style:{}} as unknown as HTMLElement,{view,width:1920,height:1080,detail:divisor===2?'half':'full'},()=>false);
+    const stage=apps.stages.at(-1)?.children[1] as unknown as Pixi.Container;
+    const sprite=stage.children.find(s=>(s as Pixi.Sprite).texture===texture) as Pixi.Sprite;
+    expect(sprite).toBeDefined();sizes.push(sprite.getBounds().width);expect(sprite.scale.x).toBe(1);
+    screen?.destroy();
+  }
+  expect(sizes).toEqual([frame.rect[2],frame.rect[2]]);
+});
+
+it.each([false,true])('TR-001 caches full-detail panel rows with fitted sizes and gaps (versus=%s)',async versus=>{
+  const {readFileSync}=await import('node:fs');
+  const manifest=JSON.parse(readFileSync(new URL('../../../assets/dist/manifest.json',import.meta.url),'utf8')) as AssetManifest;
+  const draws:number[][][]=[];
+  const ctxBase={measureText:()=>({width:34}),createLinearGradient:()=>({addColorStop(){}})};
+  vi.stubGlobal('document',{createElement:()=>{const calls:number[][]=[];draws.push(calls);const ctx=new Proxy({...ctxBase,drawImage:(_source:unknown,...args:number[])=>calls.push(args)}, {get:(target,key)=>key in target?target[key as keyof typeof target]:()=>{}});return {width:0,height:0,getContext:()=>ctx};}});
+  const {Container,Texture}=await import('pixi.js'),{createPanels}=await import('./panels');
+  const frames=new Map(manifest.atlases.filter(a=>['tabao-rush-items','tabao-rush-step-icons'].includes(a.set)).flatMap(a=>Object.entries(a.frames).map(([id,frame])=>[id,{frame,texture:new Texture(),divisor:1}] as const)));
+  const stage=new Container(),panels=createPanels(stage,{frames,animations:new Map(),portraits:new Map(),divisor:2,destroy(){}},0,[],versus);
+  let index=0;
+  for(const [,recipe] of RECIPE_LABELS){
+    const calls=draws[index++];expect(calls).toHaveLength(recipe.icons.length);
+    const size=versus&&recipe.icons.length===4?28:34,gap=recipe.icons.length===4?5:13,width=versus?144:178;
+    const start=Math.round((width-(recipe.icons.length*size+(recipe.icons.length-1)*gap))/2);
+    recipe.icons.forEach((id,i)=>{
+      const packed=frames.get(id);if(!packed)throw new Error('Fixture');
+      const call=calls?.[i];expect(call?.slice(0,4)).toEqual(packed.frame.rect);
+      if(id.startsWith('portion-')){expect(call?.[4]).toBe(start+i*(size+gap));expect(Math.max(call?.[6]??0,call?.[7]??0)).toBeCloseTo(size);}
+    });
+    if(!versus){expect(start).toBeGreaterThanOrEqual(8);expect(start+recipe.icons.length*size+(recipe.icons.length-1)*gap).toBeLessThanOrEqual(178-8);expect(Number.isInteger(start)).toBe(true);}
+  }
+  if(!versus){
+    const state=loadLevel(FULL_KITCHEN,707,[{id:'a',name:'A',seat:1,colour:'seat-1'}]).state;if(!state)throw new Error('Fixture');
+    const view=tabaoRush.publicView(state) as View;
+    const kitchen=view.kitchens[0];if(!kitchen)throw new Error('Fixture');
+    panels.update({...view,kitchens:[{...kitchen,orders:[{id:1,dish:'chicken-rice',remaining:2400,total:3600,warning:false,arrivalStep:0}]}]},true);
+    const layer=stage.children.find(s=>s.zIndex===100000);
+    const card=layer?.children.find(s=>s.children.length===6&&s.visible);
+    const row=card?.children[2] as Pixi.Sprite;
+    expect(row.visible).toBe(true);expect(row.texture).toBe(panels.textures[0]);
+    const count=draws.slice(0,7).map(c=>c.length);panels.update(view,true);expect(draws.slice(0,7).map(c=>c.length)).toEqual(count);
+  }
+  panels.destroy();
 });
