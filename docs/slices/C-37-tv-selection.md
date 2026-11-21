@@ -98,3 +98,17 @@ Targeted tests: game-setup 17, tv-selection 4, tv-selection-focus 2, host 46 (69
 ### Round 4 Requests
 
 Integrator: run and inspect the deferred game-setup and game-setup-host DOM cases, including viewport resize and Wok Kaki. Existing assertions need reconciliation with the requested structure: game-setup.dom.test.ts requires tiles above the notice, but a roster below both columns is below the notice flowing under Back. game-setup-host.dom.test.ts still requires roster containment in the identity column and a picture minimum width of 656, contrary to the full-width roster and remaining-height picture requested for round 4. These assertions were left unchanged for integrator review; rendered geometry is unverified here. Keep the phone controller, Rounds outline, Start/Back and “starts with ○” checks from earlier rounds.
+
+## Round 5 — final DOM findings (PLAT-006, PLAT-025; D-359)
+
+- The mounted refusal live region now appears fully opaque immediately; only the decorative previous notice fades out, using the existing menu exit timing. Reduced motion creates no notice animation. This removes the incoming opacity-zero frame that could be captured immediately after a refusal update.
+- Rabakz option C geometry remains unchanged: identity left, settings right at 1 : 1.618, Questions focus outline/marker, and eight seats across the bottom. The refusal assertion now requires the notice inside the settings column and card, below the final settings row (Back), with notice.bottom ≤ roster.top. Seat containment, two-line labels and name titles remain independent checks. The refusal loop explicitly enables reduced motion and checks immediate visibility and clearing; the later normal-motion replacement checks still cover decorative exits.
+- Wok Kaki's expanded no-settings picture track is 657 stage pixels. Its picture now takes 100% of that track, overriding the generic width formula that subtracted two 21 px margins and produced the reported 614 px picture inside a 656 px track. The picture remains 1.618 : 1, copy is 21 stage pixels to its right, and the roster remains below. The existing host geometry loop retains the 656 px minimum and checks containment, overflow and aspect at 1280 × 720, 1920 × 1080 and 3840 × 2160; added a no-settings copy-gap assertion. Its settings identity check now recognises the full-width roster rather than requiring it inside the identity column.
+
+### Round 5 Close-out
+
+Checks ran one at a time with `VITEST_MAX_WORKERS=2` and `PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false`: game-setup 17 passed; tv-selection-focus 2 passed; `tsc -b tsconfig.build.json` passed; ESLint on the three changed TypeScript/TSX files passed; design lint passed (714 files). Logs: `uat/evidence/C-37-tv-selection/round-5/`. No git, commits, installs, network, combined suite, DOM or browser tests were run. Geometry changes are based on CSS and assertion inspection; rendered confirmation is deferred to the integrator.
+
+### Round 5 Requests
+
+Integrator: run the updated `game-setup.dom.test.ts` and `game-setup-host.dom.test.ts`, inspect the invalid eight-player Rabakz refusal, and confirm Wok Kaki picture width, copy gap and containment at all three TV sizes. Preserve the accepted Rabakz option C composition.

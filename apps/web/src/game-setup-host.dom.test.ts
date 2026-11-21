@@ -88,13 +88,14 @@ it('PLAT-006/025 contains setup in the real host route and scaled TV stage', asy
           const copyContentBottom = Math.max(...Array.from(slot.querySelectorAll('.game-metadata, .setup-mirror-row')).filter(node => node.textContent.trim()).map(node => box(node).bottom));
           const inside = (r: typeof outer, b: typeof outer) => r.left >= b.left - 0.5 && r.top >= b.top - 0.5 && r.right <= b.right + 0.5 && r.bottom <= b.bottom + 0.5;
           return { outer, summary, column, heading, oneColumn,
-            identityFits: mirror ? heading.top >= media.bottom && box(players).left >= identityBox.left - 0.5 && box(players).right <= identityBox.right + 0.5 : heading.left >= media.right,
+            identityFits: mirror ? heading.top >= media.bottom && box(players).left <= identityBox.left + 0.5 && box(players).right >= column.right - 0.5 : heading.left >= media.right,
             cardFits: inside(outer, { left: 0, top: 0, right: innerWidth, bottom: innerHeight, width: innerWidth }), titleFits: inside(heading, outer), mirrorFits: inside(summary, outer), columnFits: inside(summary, column), widthFits: summary.width <= column.width + 0.5,
             playersFit: inside(box(players), outer), playersClear: box(players).top >= Math.max(box(identity).bottom, media.bottom),
             headingPictureGap: (box(playerHeading).top - media.bottom) / (innerWidth / 1920),
             copyExcess: Math.max(0, copyContentBottom - media.bottom) / (innerWidth / 1920),
             pictureRowGap: (box(players).top - Math.max(column.bottom, media.bottom)) / (innerWidth / 1920),
             pictureTopInset: (media.top - box(content).top) / (innerWidth / 1920),
+            copyPictureGap: (identityBox.left - media.right) / (innerWidth / 1920),
             pictureRatio: media.width / media.height, pictureWidth: media.width / (innerWidth / 1920),
             copyFits: mirror ? inside(box(identity), outer) && box(identity).bottom <= box(players).top : box(identity).bottom <= media.bottom + 0.5,
             contentFits: content.scrollHeight <= content.clientHeight + 1 && content.scrollWidth <= content.clientWidth + 1 };
@@ -103,6 +104,7 @@ it('PLAT-006/025 contains setup in the real host route and scaled TV stage', asy
         // D-359 gives the settings the golden larger column; identity stays to its left.
         expect(geometry.pictureRatio).toBeCloseTo(1.618, 2);
         expect(geometry.pictureWidth).toBeGreaterThanOrEqual(656);
+        if (game === 'tabao-rush') expect(geometry.copyPictureGap).toBeCloseTo(21, 1);
         if (game !== 'tabao-rush') {
           expect(await card.locator('.setup-mirror-row[data-focused="true"]').evaluate(row => {
             const style = getComputedStyle(row);

@@ -105,7 +105,8 @@ function MirrorProblem({ text, warning }: { text: string; warning: boolean }) {
     const old = previous.current;
     previous.current = text ? el.cloneNode(true) as HTMLElement : null;
     if (reducedMotion()) return;
-    const incoming = text ? el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: duration.base, easing: easing.out }) : null;
+    // Refusals must be readable on the first frame, including reduced motion.
+    // Only the decorative previous notice fades; the live region stays opaque.
     let outgoing: Animation | null = null;
     if (old && old.textContent !== el.textContent) {
       old.removeAttribute('role'); old.setAttribute('aria-hidden', 'true');
@@ -114,7 +115,7 @@ function MirrorProblem({ text, warning }: { text: string; warning: boolean }) {
       outgoing = old.animate([{ opacity: 1 }, { opacity: 0 }], { duration: exitDuration('base'), easing: easing.inOut, fill: 'forwards' });
       outgoing.onfinish = () => { old.remove(); };
     }
-    return () => { incoming?.cancel(); outgoing?.cancel(); old?.remove(); };
+    return () => { outgoing?.cancel(); old?.remove(); };
   }, [text]);
   return <div class="setup-mirror-problem"><p role="status" ref={node}>{text && <>{warning && <Icon kind="weak"/>}{text}</>}</p></div>;
 }

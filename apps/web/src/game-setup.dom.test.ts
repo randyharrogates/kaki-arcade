@@ -160,7 +160,8 @@ it('PLAT-006/025 fits generic setup and grouped panels on phones and mirrors TV 
         };
       })).toEqual({ card: true, contents: [{ element: 'H2', inside: true }, { element: 'game-setup-mirror', inside: true }] });
     }
-    // D-170: longest supported refusal flows below the summary, preserving values.
+    // D-170 / D-359: refusal sits below Back in settings, above the full-width roster.
+    await page.emulateMedia({ reducedMotion: 'reduce' });
     await setFixture(2);
     const sentence = await page.evaluate(() => String(Reflect.get(window, 'longestSentence')));
     expect(sentence.length).toBeLessThanOrEqual(89);
@@ -191,15 +192,21 @@ it('PLAT-006/025 fits generic setup and grouped panels on phones and mirrors TV 
         expect(await notice.evaluate(el => {
           const r = el.getBoundingClientRect();
           const card = el.closest('.game-tile')?.getBoundingClientRect();
+          const settings = el.closest('.game-setup-slot')?.getBoundingClientRect();
+          const roster = el.closest('.game-tile')?.querySelector('.game-detail')?.getBoundingClientRect();
+          const rows = Array.from(el.closest('.game-setup-slot')?.querySelectorAll('.setup-mirror-row') ?? []);
+          const back = rows.at(-1)?.getBoundingClientRect();
           const tiles = Array.from(document.querySelectorAll('.game-tile[data-expanded="true"] .picker-players li'));
-          return tiles.length === 8 && card && r.left >= card.left && r.right <= card.right && r.top >= card.top && r.bottom <= card.bottom && tiles.every(tile => {
+          return getComputedStyle(el).opacity === '1' && settings && roster && back &&
+            r.left >= settings.left && r.right <= settings.right && r.top >= back.bottom && r.bottom <= roster.top &&
+            tiles.length === 8 && card && r.left >= card.left && r.right <= card.right && r.top >= card.top && r.bottom <= card.bottom && tiles.every(tile => {
             const box = tile.getBoundingClientRect();
             const label = tile.querySelector('.picker-player-text');
             const name = tile.querySelector('.picker-player-name');
             if (!label || !name) return false;
             const css = getComputedStyle(label);
             const scale = innerWidth / 1920;
-            return box.bottom <= r.top && box.left >= card.left && box.right <= card.right && box.top >= card.top && box.bottom <= card.bottom && label.getBoundingClientRect().height <= 2 * parseFloat(css.lineHeight) * scale + 1 && name.getAttribute('title') === name.textContent;
+            return box.left >= card.left && box.right <= card.right && box.top >= card.top && box.bottom <= card.bottom && label.getBoundingClientRect().height <= 2 * parseFloat(css.lineHeight) * scale + 1 && name.getAttribute('title') === name.textContent;
           });
         })).toBe(true);
         expect(await page.locator('.game-tile[data-expanded="true"] .picker-seat-held').count()).toBe(1);
@@ -209,7 +216,8 @@ it('PLAT-006/025 fits generic setup and grouped panels on phones and mirrors TV 
       const beforeClear = width > 844 ? await notice.boundingBox() : null;
       await page.evaluate(() => { (Reflect.get(window, 'clearRefusal') as () => void)(); });
       if (width > 844) {
-        await expectOutgoingAt(beforeClear);
+        expect(beforeClear).not.toBeNull();
+        expect(await page.locator('.setup-problem-outgoing').count()).toBe(0);
         expect(Math.abs(await page.locator('.game-tile[data-expanded="true"] .game-detail').evaluate(el => el.getBoundingClientRect().top) - (detailTop ?? 0))).toBeLessThanOrEqual(1);
         const status = page.locator('.setup-mirror-problem > [role="status"]');
         expect(await status.textContent()).toBe('');
