@@ -44,11 +44,11 @@ it.each([2, 3, 4] as const)('PLAT-025 defaults for one to eight players, maximum
 });
 it('PLAT-025 capacity and empty-team reasons are specific and immutable', () => {
   const split = splitTeams(players(8), 1, { maxTeams: 4 });
-  expect(switchTeam(split, 'p1', 2, { maxTeamSize: 2 }).reason).toBe('Teams hold up to 2');
+  expect(switchTeam(split, 'p1', 2, { maxTeamSize: 2 }).reason).toBe('Teams hold up to 2.');
   const moved = switchTeam(split, 'p1', 2).players;
   expect(switchTeam(moved, 'p5', 3).reason).toBe('Red needs at least one player.');
 });
-it('PLAT-025 joins and leaves repair empty and overfull teams', () => {
+it('PLAT-025 joins and leaves keep every automatic team occupied', () => {
   for (let n = 2; n <= 8; n++) {
     const previous = splitTeams(players(8), 1, { maxTeams: 4 });
     const next = reconcileTeams(previous, players(n), 1, { maxTeams: 4, maxTeamSize: 4 });
@@ -62,4 +62,19 @@ it('PLAT-025 threshold forces teams only at and above the configured count', () 
     expect(teamsRequired(n, { teamsFromPlayers: 5 })).toBe(n >= 5);
     expect(teamsRequired(n)).toBe(false);
   }
+});
+
+it('PLAT-025 a removed team alone is redistributed; a lone Blue keeps their side', () => {
+  const previous = splitTeams(players(7), 1, { maxTeams: 4 });
+  const next = reconcileTeams(previous, players(6), 1, { maxTeams: 4 });
+  for (const player of previous.filter(p => p.seat <= 6 && p.team !== 3)) expect(next.find(p => p.id === player.id)?.team).toBe(player.team);
+  expect(next.find(p => p.team === 3)).toBeUndefined();
+  const lone = players(1)[0]; if (!lone) throw new Error('Missing fixture player');
+  expect(reconcileTeams([{ ...lone, team: 1 }], players(1), 1)[0]?.team).toBe(1);
+});
+it('PLAT-025 repairs an overfull retained team', () => {
+  const previous: PlayerInfo[] = players(6).map((p, i) => ({ ...p, team: i < 5 ? 0 : 1 }));
+  const next = reconcileTeams(previous, players(6), 1, { maxTeamSize: 3 });
+  expect(next.filter(p => p.team === 0)).toHaveLength(3);
+  expect(next.filter(p => p.team === 1)).toHaveLength(3);
 });

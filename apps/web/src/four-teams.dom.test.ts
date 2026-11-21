@@ -26,7 +26,12 @@ it('PLAT-025 fixed quadrants and phone choices fit with reduced motion', async (
       await page.setViewportSize({ width: 1920, height: 1080 });
       await page.evaluate(count => { (Reflect.get(window, 'draw') as (phone: boolean, count: number) => void)(false, count); }, count);
       expect(await page.locator('.team-quadrant').count()).toBe(4);
-      expect(await page.locator('.team-player').evaluateAll(nodes => nodes.every(node => { const r = node.getBoundingClientRect(); return r.left >= 55 && r.top >= 55 && r.right <= 1865 && r.bottom <= 1025; }))).toBe(true);
+      await page.evaluate(() => { Reflect.set(window, 'teamAnimations', 0); const original = Reflect.get<Element, 'animate'>(Element.prototype, 'animate'); Element.prototype.animate = function (...args) { Reflect.set(window, 'teamAnimations', Number(Reflect.get(window, 'teamAnimations')) + 1); return original.apply(this, args); }; });
+      await page.evaluate(count => { (Reflect.get(window, 'draw') as (phone: boolean, count: number) => void)(false, count === 4 ? 3 : 4); }, count);
+      expect(await page.evaluate(() => Number(Reflect.get(window, 'teamAnimations')))).toBe(0);
+      expect(await page.locator('.team-player[data-seat="4"]').getAttribute('data-team')).toBe(count === 4 ? '0' : '3');
+
+      expect(await page.locator('.team-player, .team-quadrant, .team-unassigned, .team-screen footer, .team-screen footer button').evaluateAll(nodes => nodes.every(node => { const r = node.getBoundingClientRect(); return r.left >= 55 && r.top >= 55 && r.right <= 1865 && r.bottom <= 1025; }))).toBe(true);
     }
     for (const viewport of [{ width: 390, height: 844 }, { width: 844, height: 390 }]) {
       await page.setViewportSize(viewport);

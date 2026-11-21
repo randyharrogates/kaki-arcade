@@ -47,14 +47,15 @@ export interface TeamTheme {
   /** What players see written: the team is never told by colour alone. */
   readonly label: string;
   readonly colour: string;
+  readonly ink: string;
 }
 
-/** The two team themes. */
+/** Team themes; Gold and Green use dark marks on the existing seat fills. */
 export const TEAM_THEMES = {
-  red: { team: 'red', token: 'team-red', label: 'Red team', colour: '#D9483B' },
-  blue: { team: 'blue', token: 'team-blue', label: 'Blue team', colour: '#2F7FD6' },
-  gold: { team: 'gold', token: 'seat-3', label: 'Gold team', colour: PLAYER_COLOURS[2].colour },
-  green: { team: 'green', token: 'seat-4', label: 'Green team', colour: PLAYER_COLOURS[3].colour },
+  red: { team: 'red', token: 'team-red', label: 'Red team', ink: ON_COLOUR, colour: '#D9483B' },
+  blue: { team: 'blue', token: 'team-blue', label: 'Blue team', ink: ON_COLOUR, colour: '#2F7FD6' },
+  gold: { team: 'gold', token: 'seat-3', label: 'Gold team', ink: SEAT_NUMERAL, colour: PLAYER_COLOURS[2].colour },
+  green: { team: 'green', token: 'seat-4', label: 'Green team', ink: SEAT_NUMERAL, colour: PLAYER_COLOURS[3].colour },
 } as const satisfies Record<TeamName, TeamTheme>;
 
 export const SHAPE_NAMES = ['cross', 'circle', 'square', 'triangle'] as const;

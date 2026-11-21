@@ -1,19 +1,85 @@
 {
-  "targeted": {
-    "files": 18,
-    "tests": 292,
-    "status": "passed"
+  "issue": "C-35",
+  "round": 2,
+  "requirement": "PLAT-025",
+  "decisions": [
+    "D-349",
+    "D-350",
+    "D-353"
+  ],
+  "wireValidator": "Integrator widened packages/protocol/src/channel.ts to int(0, 3), added an id-4 refusal test and committed it before round 2 (c80ec07a). No protocol edits in round 2.",
+  "commits": "No round 2 commits; prior implementation and protocol widening committed by integrator.",
+  "targetedTests": [
+    {
+      "log": "round2-targeted.log",
+      "status": "142 passed; one contrast failure corrected and superseded by round2-regressions.log",
+      "files": 12,
+      "includes": [
+        "Wok Kaki conformance",
+        "Ali Bomb conformance",
+        "Wok Kaki host/screen",
+        "room and recording refusals",
+        "snapshot refusals",
+        "results ordering"
+      ]
+    },
+    {
+      "log": "round2-regressions.log",
+      "status": "passed",
+      "files": 5,
+      "tests": 81,
+      "includes": [
+        "Rabakz conformance",
+        "contrast",
+        "session-links",
+        "host thresholds",
+        "platform conformance"
+      ]
+    },
+    {
+      "log": "round2-final-regressions.log",
+      "status": "passed",
+      "files": 3,
+      "tests": 44,
+      "includes": [
+        "team rules",
+        "conformance metadata and variants",
+        "Start refusal"
+      ]
+    },
+    {
+      "log": "round2-phone-final.log",
+      "status": "passed",
+      "files": 3,
+      "tests": 32,
+      "includes": [
+        "phone validator",
+        "host Start refusal",
+        "pause/resume team identity"
+      ]
+    }
+  ],
+  "typecheck": {
+    "status": "passed",
+    "command": "pnpm exec tsc -b tsconfig.build.json",
+    "log": "round2-tsc-pass.log"
   },
-  "focusedAdditions": "four files passed; initial full four-team fixture corrected as documented in slice",
-  "fourTeamConformance": "passed",
-  "resultsFinal": {
-    "tests": 29,
-    "status": "passed"
+  "eslint": {
+    "status": "passed",
+    "scope": "all changed TypeScript files, including the unrun DOM test",
+    "log": "round2-eslint-pass.log"
   },
-  "typescript": "passed",
-  "eslint": "passed on changed TS and TSX including DOM test source",
-  "designLint": "passed; 674 files scanned",
-  "DOM": "written; not run",
-  "UAT": "pending batch",
-  "wireValidator": "unchanged; awaiting approval for packages/protocol scope"
+  "designLint": {
+    "status": "passed",
+    "scannedFiles": 676,
+    "log": "round2-design.log"
+  },
+  "limits": {
+    "perCheckSeconds": 900,
+    "VITEST_MAX_WORKERS": "2",
+    "PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN": "false"
+  },
+  "domTests": "Written, typechecked and linted; not run, as instructed.",
+  "visualFit": "Unverified; pending integrator batch UAT. No screenshots or browser execution.",
+  "board": "Rebuilt tools/boards/board_team_setup.py; read option B in _board/team-setup-board.html. Generated _board remains untracked."
 }

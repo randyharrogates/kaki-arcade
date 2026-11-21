@@ -1,0 +1,39 @@
+
+ RUN  v4.1.12 /Users/randy/projects/personal/web-apps/kaki-arcade-wt/C-35
+
+ ❯ packages/ui/src/contrast.test.ts (6 tests | 1 failed) 33ms
+     × meets 4.5 : 1 for body text and 3 : 1 for large text and symbols, except the listed decided pairs 17ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  packages/ui/src/contrast.test.ts > WCAG contrast > meets 4.5 : 1 for body text and 3 : 1 for large text and symbols, except the listed decided pairs
+AssertionError: expected { …(12) } to deeply equal { …(11) }
+
+- Expected
++ Received
+
+@@ -8,6 +8,7 @@
+    "seat-7 fill on marble": 2.48,
+    "seat-8 fill on marble": 2.95,
+    "tabao-rush: secondary on background (treatment #B9C6B6)": 3.36,
+    "tabao-rush: secondary on background (treatment #C7B6A2)": 3.03,
+    "tabao-rush: secondary on background (treatment #D6CBBB)": 3.73,
++   "white on seat-3": 1.88,
+  }
+
+ ❯ packages/ui/src/contrast.test.ts:87:22
+     85|       if (!result.pass) failures[result.id] = Math.round(result.ratio …
+     86|     }
+     87|     expect(failures).toEqual(KNOWN_FAILURES);
+       |                      ^
+     88|   });
+     89| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 11 passed (12)
+      Tests  1 failed | 142 passed (143)
+   Start at  13:39:39
+   Duration  88.72s (transform 2.82s, setup 0ms, import 4.01s, tests 163.16s, environment 2ms)
+

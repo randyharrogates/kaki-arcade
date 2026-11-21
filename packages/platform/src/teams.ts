@@ -18,20 +18,20 @@ export function splitTeams(players: readonly PlayerInfo[], leader: number | null
 export function switchTeam(players: readonly PlayerInfo[], id: string, team: TeamId, rules: TeamRules = {}): { players: readonly PlayerInfo[]; reason: string | null } {
   const player = players.find(p => p.id === id);
   if (!player || player.team === team) return { players, reason: null };
-  if (rules.maxTeamSize !== undefined && players.filter(p => p.team === team).length >= rules.maxTeamSize) return { players, reason: `Teams hold up to ${String(rules.maxTeamSize)}` };
+  if (rules.maxTeamSize !== undefined && players.filter(p => p.team === team).length >= rules.maxTeamSize) return { players, reason: `Teams hold up to ${String(rules.maxTeamSize)}.` };
   if (players.filter(p => p.team === player.team).length <= 1) return { players, reason: `${TEAM_LABELS[player.team ?? 0]} needs at least one player.` };
   return { players: players.map(p => p.id === id ? { ...p, team } : p), reason: null };
 }
 export function validTeams(players: readonly PlayerInfo[], count: number, rules: TeamRules = {}): boolean {
-  return players.every(p => p.team !== undefined && p.team < count) && Array.from({ length: count }, (_, team) => players.filter(p => p.team === team).length).every(size => size > 0 && size <= (rules.maxTeamSize ?? Infinity));
+  return players.every(p => p.team !== undefined && Number.isInteger(p.team) && p.team >= 0 && p.team < count) && Array.from({ length: count }, (_, team) => players.filter(p => p.team === team).length).every(size => size > 0 && size <= (rules.maxTeamSize ?? Infinity));
 }
 /** Preserve choices unless a count change, empty team or capacity needs a fresh split. */
 export function reconcileTeams(previous: readonly PlayerInfo[], players: readonly PlayerInfo[], leader: number | null, rules: TeamRules = {}, count = defaultTeamCount(players.length, rules)): PlayerInfo[] {
   count = Math.max(2, Math.min(count, Math.max(2, players.length)));
   const next: PlayerInfo[] = [...players].sort((a, b) => a.seat - b.seat).map(p => { const team = previous.find(old => old.id === p.id)?.team; return { ...p, ...(team === undefined ? {} : { team }) }; });
-  for (const [index, p] of next.entries()) if (p.team === undefined) {
+  for (const [index, p] of next.entries()) if (p.team === undefined || p.team >= count) {
     const team = Array.from({ length: count }, (_, team) => team as TeamId).sort((a, b) => next.filter(p => p.team === a).length - next.filter(p => p.team === b).length)[0] ?? 0;
     next[index] = { ...p, team };
   }
-  return validTeams(next, count, rules) ? next : splitTeams(players, leader, rules, count);
+  return next.length <= 1 || validTeams(next, count, rules) ? next : splitTeams(players, leader, rules, count);
 }

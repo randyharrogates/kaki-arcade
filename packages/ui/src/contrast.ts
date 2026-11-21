@@ -128,8 +128,8 @@ export function fixedContrastPairs(): ContrastPair[] {
     ),
     ...TEAM_NAMES.map(
       (team): ContrastPair => ({
-        id: `white on ${TEAM_THEMES[team].token}`,
-        text: ON_COLOUR,
+        id: `${TEAM_THEMES[team].ink === ON_COLOUR ? 'white' : 'dark'} on ${TEAM_THEMES[team].token}`,
+        text: TEAM_THEMES[team].ink,
         background: TEAM_THEMES[team].colour,
         use: 'large',
       }),

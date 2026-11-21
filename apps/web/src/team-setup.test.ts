@@ -1,3 +1,4 @@
+import { teamSetupView } from './team-setup';
 import type { RoomState } from '@kaki/platform';
 import { expect, it, vi } from 'vitest';
 import type { HostMessage } from '@kaki/protocol';
@@ -108,4 +109,11 @@ it('PLAT-025 the retained results toggle can turn teams off for the rematch', as
   expect(f.host.teamSetup).toBeNull();
   expect(f.session.start.mock.calls[1]?.[1].players.every(p => p.team === null)).toBe(true);
   f.host.stop();
+});
+
+it.each([4, -1, 1.5, 'purple'])('PLAT-025 phone refuses invalid team %s', team => {
+  expect(teamSetupView({ kind: 'team-setup', revision: 1, screen: 'teams', enabled: true, players: [{ team }], teamCount: 4, maxTeams: 4, teamsLocked: true, error: null })).toBeNull();
+});
+it.each([{teamCount: 5}, {teamCount: 1}, {teamCount: 2.5}, {maxTeams: 5}, {maxTeams: '4'}, {teamsLocked: 1}])('PLAT-025 phone refuses invalid fields %j', fields => {
+  expect(teamSetupView({ kind: 'team-setup', revision: 1, screen: 'teams', enabled: true, players: [], error: null, ...fields })).toBeNull();
 });

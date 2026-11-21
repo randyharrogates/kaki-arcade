@@ -263,3 +263,15 @@ it('PLAT-025 persists four team names, IDs and result details', () => {
   expect(f.store.read()?.results).toEqual(input.results);
   expect(f.store.read()?.room.players.map(p => p.team)).toEqual(input.room.players.map(p => p.team));
 });
+
+it.each([4, 'purple'])('PLAT-025 snapshot refuses invalid room and result teams %s', team => {
+  for (const target of ['room', 'results']) {
+    const f = setup(); expect(f.store.write(f.input)).toBe(true);
+    const stored = JSON.parse(f.storage.getItem(HOST_STORAGE_KEY) ?? '{}') as { room: {players: {team: unknown}[]}; results: unknown[] };
+    const first = stored.room.players[0]; if (!first) throw new Error('Missing fixture player');
+    if (target === 'room') first.team = team;
+    else stored.results = [{ mode: 'teams', players: [], teams: [{team, place: 1, score: 0}] }];
+    f.storage.setItem(HOST_STORAGE_KEY, JSON.stringify(stored));
+    expect(f.store.read()).toBeNull();
+  }
+});

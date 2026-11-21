@@ -1,6 +1,6 @@
 # C-35 — Two to four teams
 
-PLAT-025, TR-061; D-349 and D-350 (option B Quadrants). Round 1 on
+PLAT-025, TR-061; D-349, D-350 and D-353 (option B Quadrants). Round 2 on
 `issue/C-35-four-teams`. Rabakz's rule changes remain R-23.
 
 ## Built
@@ -10,7 +10,7 @@ PLAT-025, TR-061; D-349 and D-350 (option B Quadrants). Round 1 on
   is a game-supplied plain-text line; other JSON extras remain available.
 - `teams.ts`: deterministic pairs capped by game maximum, seat-order balance,
   capacity refusals, non-empty validation, reconciliation and threshold policy.
-  Host state retains manual count and the leader's below-threshold preference.
+  Team counts are automatic (D-353); host state preserves the leader's below-threshold preference across forced matches and results.
 - Room state, reconnect snapshots/messages, saved results, session admission and
   pause checks, headless harness and conformance understand all four teams.
   Conformance remembers the initial team count when leaves empty a team.
@@ -19,7 +19,7 @@ PLAT-025, TR-061; D-349 and D-350 (option B Quadrants). Round 1 on
   colours stay personal identity (TR-061). Panels use the existing kit gradient.
   Multi-team moves use 233 ms ease-in-out; reduced motion changes state directly.
 - Phone choices show team names, colour marks, membership ticks and player counts.
-  Leader controls add/remove teams within the game limit. Existing move/back/start
+  No team-count controls or manual override remain. Existing move/back/start
   controls remain. Results list all teams, arbitrary ties and generic details;
   individual player rows remain. Multi-team results use compact token padding.
 - UI Gold/Green themes reuse seat-3/seat-4. Wok Kaki adds maxTeamSize: 4 and keeps
@@ -52,12 +52,12 @@ No installs, servers, network, commits, DOM or browser tests.
 - TV at 1920 × 1080: two teams retain D-143; three/four teams in light and dark.
   Confirm fixed corner positions, empty fourth panel, unassigned middle strip,
   55 px safe margins, long names, numbered personal colours and leader controls.
-- Join/leave across default count boundaries; change count manually; verify no
+- Join/leave across default count boundaries; confirm automatic counts; verify no
   empty team can start. Fill a capped team and verify “Teams hold up to 4”.
 - Cross teamsFromPlayers in both directions: force/lock on above threshold and
   restore the leader's own choice below. Check settings refresh with that choice.
 - Phone 390 × 844 and 844 × 390: four choices, Your team/Join team and counts;
-  move players, add/remove, back/start; long names, refusal notices and reconnect.
+  move players, back/start; long names, refusal notices and reconnect.
 - Results with four teams and eight player rows: single winner, two/three/four
   shared winners, names/colours, game-supplied details, ordering, light/dark fit.
 - Reduced motion: team assignments change immediately; normal motion remains
@@ -66,18 +66,53 @@ No installs, servers, network, commits, DOM or browser tests.
 ## Close-out
 
 Implementation is available for review; visual fit is unverified pending batch UAT.
-No commit was made, as requested. The pre-existing/generated `_board/` is untracked.
+Round 1 and the protocol change were committed by the integrator; no round 2 commit was made, as requested. The pre-existing/generated `_board/` is untracked.
 
 ## Requests
 
-- **Wire-contract scope approval pending:** `packages/protocol/src/channel.ts:332`
-  validates room.team.id with int(0, 1). Gold/Green room messages need int(0, 3).
-  The brief permits a minimal packages/contracts change, but this repository owns
-  that contract in packages/protocol, outside the named paths. A one-line scope
-  extension has been requested; the file is untouched. Until applied, phones can
-  reject Gold/Green room messages. No packages/contracts change was made.
+- The integrator widened `packages/protocol/src/channel.ts` to `int(0, 3)` with
+  an out-of-range rejection test and committed it in `c80ec07a`. No protocol or
+  packages/contracts edits were needed in round 2.
 - R-23 should set Rabakz maxTeams/teamsFromPlayers and implement its multi-team
   game rules. T-14a/T-14b should supply TeamResult.extras.detail for the Wok Kaki
   points/stars line; the platform does not interpret rawPoints or stars.
 - Integrator: independent review and the batch UAT above; shared trackers remain
   untouched in this issue lane.
+
+## Round 2 review fixes
+
+- D-353 removes count controls, action paths and manualTeamCount. Counts follow
+  2–4 players → 2 teams, 5–6 → 3, 7–8 → 4, capped by maxTeams.
+- Corrected quadrant motion, pause/resume and phone team names, unique two-letter
+  result marks, stable tied ordering and compact multi-team shared-first headlines.
+- Option B top borders, swatches, headings/seat numbers, unassigned panel, empty
+  fourth panel, phone singular copy and portrait actions are restored. Results
+  detail uses 34 px; compact rows reserve 920 px for four detailed teams and eight
+  players (including gaps) inside the 970 px safe area. Browser fit remains unverified.
+- The leader choice survives a forced match; cycling skips full teams; Start has
+  a capacity/empty-team reason; threshold copy uses the game's threshold. Removed
+  teams alone redistribute to smallest retained teams; lone Blue stays Blue.
+- Conformance omits impossible teams-off variants, validates no-team metadata and
+  the 89-character detail limit. Automatic counts cover 2, 3 and 4 teams across
+  supported player counts; manual-count startup variants are superseded by D-353.
+- Added rejection regressions for phone view, host snapshot room/results, room
+  events, recording players and harness roster maxTeams. DOM assertions check
+  the entire team layout/footer safe area and zero animation calls on a changed
+  assignment with reduced motion. DOM/browser tests were not run.
+- Team themes now specify mark ink; the contrast harness checks that pairing.
+  Gold/Green use existing dark seat-numeral ink; no colours or thresholds changed.
+  `packages/ui/src/contrast.ts` is the small supporting change outside theme data.
+
+### Round 2 checks
+
+- Required targeted tests passed: each game's conformance (Rabakz lives in
+  `games/rabakz/src/rules/rules.test.ts`) and Wok Kaki host/screen; changed
+  team, host, results, validator, reconnect and recording tests passed.
+- The initial targeted run found white-on-Gold contrast failing. Theme mark ink
+  and the contrast harness were corrected; the 5-file regression run passed
+  81 tests including contrast and Rabakz conformance. Subsequent team/conformance
+  regressions passed 44 tests; final phone/host/session-links checks passed 32.
+- Final serial `tsc -b tsconfig.build.json`, ESLint on all changed TypeScript
+  files, and design lint passed (676 files). Each check had a 900-second limit.
+  `uat/evidence/C-35-four-teams/checks.json` names the exact logs and superseded
+  failures. DOM/browser tests remain unrun, with batch UAT still required.

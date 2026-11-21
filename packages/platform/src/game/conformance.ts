@@ -288,7 +288,7 @@ function makePlayer(seat: number, team: TeamId | undefined): PlayerInfo {
   };
   return Object.freeze(team === undefined ? base : { ...base, team });
 }
-/** `count` players in seats 1 upwards; with teams, odd seats in team 0 and even seats in team 1. */
+/** `count` players in seats 1 upwards; with teams, seats cycle through the automatic team count. */
 export function makePlayers(count: number, teams: boolean, maxTeams: 2 | 3 | 4 = 2): PlayerInfo[] {
   const players: PlayerInfo[] = [];
   for (let seat = 1; seat <= count; seat += 1)
@@ -520,6 +520,10 @@ export function checkResults(results: unknown, players: readonly PlayerInfo[], t
   ranked('players', value.players, (index) => `player ${value.players[index]?.id ?? '?'}`);
   if (teams) {
     const rows = value.teams;
+    for (const row of rows ?? []) {
+      if (row.extras && typeof row.extras === 'object' && !Array.isArray(row.extras) && 'detail' in row.extras &&
+        (typeof row.extras.detail !== 'string' || charCount(row.extras.detail) > 89)) problems.push('team extras.detail must be a string of at most 89 characters');
+    }
     if (
       rows?.length !== teamCount ||
       Array.from({ length: teamCount }, (_, team) => team).some(team => !rows.some(row => row.team === team)) ||
@@ -638,6 +642,7 @@ class Kit<State> {
     if (!['none', 'optional', 'required'].includes(meta.teams))
       bad(`teams is ${JSON.stringify(meta.teams)}; it must be none, optional or required`);
     if (meta.maxTeams !== undefined && ![2, 3, 4].includes(meta.maxTeams)) bad('maxTeams must be 2, 3 or 4');
+    if (meta.teams === 'none' && ((meta.maxTeams ?? 2) > 2 || meta.teamsFromPlayers !== undefined)) bad('team limits require team play');
     if (meta.maxTeamSize !== undefined && (!Number.isInteger(meta.maxTeamSize) || meta.maxTeamSize < 1)) bad('maxTeamSize must be a positive integer');
     if (meta.teamsFromPlayers !== undefined && (!Number.isInteger(meta.teamsFromPlayers) || meta.teamsFromPlayers < 2 || meta.teamsFromPlayers > max)) bad('teamsFromPlayers must be a supported count of at least two');
     if (meta.teams !== 'none' && max < 2) bad('a game with teams needs room for two players');
@@ -661,6 +666,7 @@ class Kit<State> {
   }
   private teamVariants(): boolean[] {
     const teams = this.module.meta.teams;
+    if (teamsRequired(this.module.meta.players.min, this.module.meta)) return [true];
     return teams === 'none' ? [false] : teams === 'required' ? [true] : [false, true];
   }
   /** What a game knows before a match: the data `preload(null)` names, what was saved, teams. */
@@ -1141,6 +1147,7 @@ class Kit<State> {
     const { min, max } = module.meta.players;
     for (const teams of this.teamVariants()) {
       for (let count = teams ? Math.max(min, 2) : min; count <= max; count += 1) {
+        if (!teams && teamsRequired(count, module.meta)) continue;
         const where =
           'init with ' +
           String(count) +

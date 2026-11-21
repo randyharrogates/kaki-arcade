@@ -27,12 +27,9 @@ it('PLAT-025 threshold locks on and restores the leader choice below five', asyn
   f.host.teamInput('p1', 'teams-toggle'); f.join(5); f.leave(5);
   expect(f.host.teamSetup?.enabled).toBe(true); f.host.stop();
 });
-it('PLAT-025 leader changes team count and four teams reach the room intact', async () => {
+it('PLAT-025 automatic four teams reach the room intact', async () => {
   const f = await fixture(8); f.input('start');
   expect(f.host.teamSetup?.teamCount).toBe(4);
-  f.host.teamInput('p2', 'teams-remove'); expect(f.host.teamSetup?.teamCount).toBe(4);
-  f.host.teamInput('p1', 'teams-remove'); expect(f.host.teamSetup?.teamCount).toBe(3);
-  f.host.teamInput('p1', 'teams-add'); expect(f.host.teamSetup?.teamCount).toBe(4);
   f.host.teamInput('p1', 'teams-switch', '3'); expect(f.host.teamSetup?.players[0]?.team).toBe(3);
   f.host.teamInput('p1', 'teams-start');
   expect(new Set(f.start.mock.calls[0]?.[1].players.map(p => p.team))).toEqual(new Set(['red', 'blue', 'gold', 'green']));
@@ -43,4 +40,33 @@ it('PLAT-025 automatic counts follow joins and leaves without empty teams', asyn
   f.join(6); f.join(7); expect(f.host.teamSetup?.teamCount).toBe(4);
   f.leave(7); expect(f.host.teamSetup?.teamCount).toBe(3);
   expect(new Set(f.host.teamSetup?.players.map(p => p.team)).size).toBe(3); f.host.stop();
+});
+
+it('PLAT-025 restores the leader choice after forced teams reach results and a player leaves', async () => {
+  const f = await fixture(5); f.input('start');
+  f.host.teamInput('p1', 'teams-start'); await Promise.resolve();
+  f.host.sessionEvent({ type: 'results', results: { mode: 'teams', players: [], teams: [] } });
+  f.leave(5);
+  expect(f.host.teamSetup).toMatchObject({ enabled: false, teamsLocked: false });
+  f.host.stop();
+});
+
+it('PLAT-025 leader cycling skips a full next team', async () => {
+  const f = await fixture(8); f.input('start');
+  // Blue starts with two; fill it with Gold and Green players, retaining one on each.
+  f.host.teamInput('p3', 'teams-switch', '1');
+  f.host.teamInput('p4', 'teams-switch', '1');
+  f.host.teamInput('p1', 'teams-move', 'seat-1');
+  expect(f.host.teamSetup?.players.find(p => p.seat === 1)?.team).toBe(2);
+  f.host.stop();
+});
+
+it('PLAT-025 invalid retained teams refuse Start with a reason', async () => {
+  const f = await fixture(5); f.input('start');
+  const players = f.host.teamSetup?.players;
+  players?.splice(0, players.length, ...players.map(p => ({ ...p, team: 0 as const })));
+  f.host.teamInput('p1', 'teams-start');
+  expect(f.start).not.toHaveBeenCalled();
+  expect(f.host.teamSetup?.error).toContain('Teams hold up to 4.');
+  f.host.stop();
 });
