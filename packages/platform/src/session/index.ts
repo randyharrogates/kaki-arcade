@@ -113,6 +113,8 @@ export function createSession<State, Settings extends object, View>(o: SessionOp
   let countdownAt: number | null = null;
   let waitingMessage: string | null = null;
   let waitingCount: number | null = null;
+  const sentWaiting = new Map<string, { message: string | null; countdown: number | null }>();
+  const resyncWaiting = new Set<string>();
   let missingMask = 0;
   const drops = new Map<string, number>();
   const ignoredDrops = new Map<string, number>();
@@ -251,11 +253,14 @@ export function createSession<State, Settings extends object, View>(o: SessionOp
         if (changedConnection) s.transportConnected = undefined;
         s.connected = s.transportConnected ?? p.disconnectedAt === null;
         if (reconnect) {
+          resyncWaiting.add(p.connectionId);
           s.blocked = false; o.buffer.reset(s.player.id); s.layout = undefined; s.view = undefined;
         }
       }
       updated.push(s);
     }
+    for (const id of sentWaiting.keys()) if (!updated.some(s => s.room.connectionId === id)) sentWaiting.delete(id);
+    for (const id of resyncWaiting) if (!updated.some(s => s.room.connectionId === id)) resyncWaiting.delete(id);
     seats = updated; room = next; elapsed = Math.max(elapsed, room.clock);
     leader = seats.find(s => s.player.seat === room.leader)?.player.id ?? null;
     frames.clear(); connected.clear();
@@ -326,10 +331,21 @@ export function createSession<State, Settings extends object, View>(o: SessionOp
     output(); operation = 'isOver'; if (o.game.isOver(loop.state)) finish();
     if (!enough()) { shortSince = elapsed; setPaused(true); }
   });
+  function sendWaiting(): void {
+    for (const s of seats) if (s.connected) {
+      const id = s.room.connectionId;
+      const previous = sentWaiting.get(id);
+      // New phones start clear; reconnects may still display a wait they missed clearing.
+      const force = resyncWaiting.delete(id);
+      if (!force && (previous?.message ?? null) === waitingMessage && (previous?.countdown ?? null) === waitingCount) continue;
+      o.transport.waiting?.(id, waitingMessage, waitingCount);
+      sentWaiting.set(id, { message: waitingMessage, countdown: waitingCount });
+    }
+  }
   function publishWaiting(message: string | null, countdown: number | null): void {
     if (waitingMessage === message && waitingCount === countdown) return;
     waitingMessage = message; waitingCount = countdown;
-    for (const s of seats) if (s.connected) o.transport.waiting?.(s.room.connectionId, message, countdown);
+    sendWaiting();
     o.event({ type: 'waiting', message, countdown });
   }
   function checkDisconnects(): void {
@@ -409,7 +425,7 @@ export function createSession<State, Settings extends object, View>(o: SessionOp
         o.buffer.reset(s.player.id);
         for (let i = taps.length - 1; i >= 0; i--) if (taps[i]?.player === s.player.id) taps.splice(i, 1);
         s.layout = undefined; s.view = undefined;
-        if (e.connected) output();
+        if (e.connected) { resyncWaiting.add(e.connectionId); output(); sendWaiting(); }
       } else if (e.type === 'acknowledge-resume') {
         if (s.blocked && !paused && e.generation === s.generation && Number.isInteger(e.nextSequence) && e.nextSequence >= 0 && e.nextSequence < 65536) {
           o.transport.fence(e.connectionId, e.nextSequence); o.buffer.discardEdges(s.player.id); s.blocked = false;
@@ -432,7 +448,7 @@ export function createSession<State, Settings extends object, View>(o: SessionOp
     advance,
     /** Host diagnostics only; drops remain silent to the game. */
     tapDrops,
-    updateRoom(next: RoomState): void { guard(() => { sync(next); checkDisconnects(); for (const s of seats) if (s.connected) o.transport.waiting?.(s.room.connectionId, waitingMessage, waitingCount); }); },
+    updateRoom(next: RoomState): void { guard(() => { sync(next); checkDisconnects(); sendWaiting(); }); },
     pause(id: string): void { if (seats.some(s => s.player.id === id && s.connected)) guard(() => { userPaused = true; countdownAt = null; setPaused(true); }); },
     resume(id: string): void { if (id === leader && enough() && seats.some(s => s.player.id === id && s.connected)) guard(() => { userPaused = false; disconnectPaused = false; countdownAt = null; for (const [key, value] of drops) ignoredDrops.set(key, value); publishWaiting(null, null); setPaused(false); }); },
     /** First request prompts the shell; confirmation is an explicit second UI action. */
