@@ -1,3 +1,4 @@
+import { tvAction, canContinue, settingRow } from '../../tools/uat/tv-select.js';
 import { chooseLevel } from './T-17-one-level.mjs';
 // CTRL-003, PLAT-031. Run by the integrator with --phones 2.
 import assert from 'node:assert/strict';
@@ -34,17 +35,17 @@ export default async function privatePanel(h) {
     await leader.getByRole('button', { name: 'Pick a game', exact: true }).click();
     await h.host.locator('[data-game="tabao-rush"][data-focused="true"]').waitFor();
     for (const target of ['peek-poker', 'rabakz']) {
-      await leader.getByRole('button', { name: 'Next', exact: true }).click();
+      await tvAction(h, leader, 'Next');
       await h.host.locator(`[data-game="${target}"][data-focused="true"]`).waitFor();
     }
-    await leader.getByRole('button', { name: 'Select', exact: true }).click();
-    await leader.getByRole('button', { name: 'Start', exact: true }).click();
+    await tvAction(h, leader, 'Select');
+    await tvAction(h, leader, 'Start');
     await h.host.locator('.rz-question').waitFor();
     for (const [index, phone] of phones.entries()) {
       await phone.locator('.ka-controller-shell[data-theme="rabakz"]').waitFor();
       await phone.locator('.ka-layout-engine:not(.ka-layout-ghost)').waitFor();
       assert.equal(await phone.locator('.ka-controller-shell').getAttribute('data-theme'), 'rabakz');
-      assert.equal(await phone.locator('main.ka-controller-shell, main.phone-page').getAttribute('data-theme'), 'rabakz');
+      assert.equal(await phone.locator('main.ka-controller-shell, .phone-game-page').getAttribute('data-theme'), 'rabakz');
       await h.shot(index === 0 ? 'phone-question-667' : 'phone-question-844', phone);
     }
     // R-02 currently sends Score/Streak at the question stage. Check the live
@@ -55,7 +56,7 @@ export default async function privatePanel(h) {
     // Rabakz's question panel does not change on an answer; use a real paused panel for shot 03.
     await h.host.evaluate(() => { window.dispatchEvent(new CustomEvent('c16b-session', { detail: 'pause' })); });
     await h.host.waitForFunction(() => document.documentElement.dataset.c16bPaused === 'true');
-    assert.equal(await leader.locator('main.ka-controller-shell, main.phone-page').getAttribute('data-theme'), 'rabakz');
+    assert.equal(await leader.locator('main.ka-controller-shell, .phone-game-page').getAttribute('data-theme'), 'rabakz');
     await panel.waitFor({ state: 'visible' });
     await h.host.evaluate(() => { window.dispatchEvent(new CustomEvent('c16b-session', { detail: 'resume' })); });
     await h.host.locator('.rz-question').waitFor();
@@ -64,22 +65,25 @@ export default async function privatePanel(h) {
       await h.host.clock.runFor(1000);
       // The scoreboard every five questions also offers Continue; only the final screen shows this hint.
       if (await h.host.locator('.game-final-hint').count()) break;
+      if (await canContinue(h)) await tvAction(h, leader, 'Continue');
     }
     await h.host.clock.resume();
-    await leader.getByRole('button', { name: 'Continue', exact: true }).click();
+    await tvAction(h, leader, 'Continue');
     for (const phone of phones) {
-      await phone.locator('.phone-results').waitFor();
-      assert.equal(await phone.locator('main.phone-page').getAttribute('data-theme'), 'console');
+      // D-355: Results lives on TV, phones keep the console controller.
+      await h.host.getByRole('main', { name: 'Results', exact: true }).waitFor();
+      await phone.locator('.phone-game-page[data-theme="console"]').waitFor();
+      assert.equal(await phone.locator('.phone-game-page').getAttribute('data-theme'), 'console');
       assert.equal(await phone.locator('.ka-private-panel').count(), 0);
     }
     await h.shot('phone-results-844', phones[1]);
-    await leader.getByRole('button', { name: 'Back to game picker', exact: true }).click();
-    await leader.getByRole('button', { name: 'Select', exact: true }).click();
-    await leader.getByRole('button', { name: 'Start', exact: true }).click();
+    await tvAction(h, leader, 'Back to game picker');
+    await tvAction(h, leader, 'Select');
+    await tvAction(h, leader, 'Start');
     await h.host.locator('.rz-question').waitFor();
     await h.host.evaluate(() => { window.dispatchEvent(new CustomEvent('c16b-session', { detail: 'pause' })); });
     await h.host.waitForFunction(() => document.documentElement.dataset.c16bPaused === 'true');
-    assert.equal(await leader.locator('main.ka-controller-shell, main.phone-page').getAttribute('data-theme'), 'rabakz');
+    assert.equal(await leader.locator('main.ka-controller-shell, .phone-game-page').getAttribute('data-theme'), 'rabakz');
     await leader.locator('.ka-private-panel:not(.ka-private-ghost)').waitFor({ state: 'visible' });
     await h.shot('phone-paused-667', leader);
 
@@ -102,28 +106,30 @@ export default async function privatePanel(h) {
 
     // Quit the paused session and select Wok Kaki.
     await h.host.evaluate(() => { window.dispatchEvent(new CustomEvent('c16b-session', { detail: 'quit' })); });
-    await leader.getByRole('button', { name: 'Select', exact: true }).waitFor();
-    await leader.getByRole('button', { name: 'Next', exact: true }).click();
+    await h.host.locator('.game-tile[data-focused="true"]').waitFor();
+    await tvAction(h, leader, 'Next');
     await h.host.locator('[data-game="tabao-rush"][data-focused="true"]').waitFor();
-    await leader.getByRole('button', { name: 'Select', exact: true }).click();
-    await leader.getByRole('button', { name: 'Start', exact: true }).click();
+    await tvAction(h, leader, 'Select');
+    await tvAction(h, leader, 'Start');
     await chooseLevel(h,leader);
     await leader.setViewportSize({ width: 844, height: 390 });
     await leader.locator('.ka-controller-shell[data-theme="tabao-rush"]').waitFor();
-    assert.equal(await leader.locator('main.ka-controller-shell, main.phone-page').getAttribute('data-theme'), 'tabao-rush');
+    assert.equal(await leader.locator('main.ka-controller-shell, .phone-game-page').getAttribute('data-theme'), 'tabao-rush');
     await h.shot('tabao-rush-phone-844', leader);
     await h.host.evaluate(() => { window.dispatchEvent(new CustomEvent('c16b-session', { detail: 'pause' })); window.dispatchEvent(new CustomEvent('c16b-session', { detail: 'quit' })); });
-    await leader.getByRole('button', { name: 'Select', exact: true }).waitFor();
+    await h.host.locator('.game-tile[data-focused="true"]').waitFor();
     // Rabakz supports optional teams.
-    await leader.getByRole('button', { name: 'Previous', exact: true }).click();
+    await tvAction(h, leader, 'Previous');
     await h.host.locator('[data-game="rabakz"][data-focused="true"]').waitFor();
-    await leader.getByRole('button', { name: 'Select', exact: true }).click();
-    await leader.getByRole('button', { name: 'Teams', exact: true }).click();
-    await leader.getByRole('button', { name: 'Teams', exact: true }).and(leader.locator('[aria-pressed="true"]')).waitFor();
-    await leader.getByRole('button', { name: 'Start', exact: true }).click();
-    await leader.getByRole('region', { name: 'Pick a side' }).waitFor();
+    await tvAction(h, leader, 'Select');
+    await tvAction(h, leader, 'Teams');
+    // D-355: the TV owns Teams state.
+    await settingRow(h, 'Teams').locator('dd').filter({ hasText: /^On/ }).waitFor();
+    await tvAction(h, leader, 'Start');
+    // D-355: team choices are on the TV.
+    await h.host.locator('.team-screen').waitFor();
     await leader.setViewportSize({ width: 667, height: 375 });
-    assert.equal(await leader.locator('main.phone-page').getAttribute('data-theme'), 'console');
+    assert.equal(await leader.locator('.phone-game-page').getAttribute('data-theme'), 'console');
     await h.shot('team-setup-console-667', leader);
   } finally { for (const phone of phones) await phone.close(); }
 }

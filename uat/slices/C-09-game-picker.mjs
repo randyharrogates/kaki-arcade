@@ -1,3 +1,4 @@
+import { tvAction } from '../../tools/uat/tv-select.js';
 // PLAT-006, PLAT-009, PLAT-020, PLAT-021; NFR-A11Y, NFR-DES, NFR-TEST.
 import assert from 'node:assert/strict';
 import { readFile, writeFile } from 'node:fs/promises';
@@ -52,11 +53,14 @@ export default async function picker(h) {
     for (const page of [h.host, leader, watcher]) await h.shot(name, page);
   };
   /** @param {import('playwright').Page} page @param {string} name */
-  const action = async (page, name) => page.getByRole('button', { name, exact: true }).click();
+  const action = async (page, name) => tvAction(h, page, name);
   /** @param {string} game */
   const follows = async (game, screen = 'picker') => {
     await h.host.locator(`[data-game][data-focused="true"][data-expanded="${String(screen !== 'picker')}"]`).getByRole('heading', { name: game, exact: true }).waitFor();
-    for (const page of [leader, watcher]) await page.locator('.phone-live').filter({ hasText: game }).waitFor();
+    // D-355: the game name/focus is announced visually on TV; phone live text no longer names it.
+    for (const page of [leader, watcher]) await page.locator('.phone-menu-status').waitFor();
+    assert.equal(await leader.locator('[data-part="console-menu-choose"] button').count(), 1);
+    assert.equal(await watcher.locator('[data-part="console-menu-choose"] button').count(), 0);
   };
   await h.step('Real leader and watcher follow focus, expand, collapse and start', async () => {
     await action(leader, 'Pick a game'); await follows('Wok Kaki'); await watchTileSettles(h.host); await capture('real-picker');
@@ -76,7 +80,9 @@ export default async function picker(h) {
     await follows('Ali Bomb'); await capture('real-focus');
     for (const page of [leader, watcher]) {
       const announcements = await page.locator('.phone-live').getAttribute('data-uat-announcements');
-      assert.equal(announcements, '\n' + (page === leader ? 'You choose the game: Ali Bomb' : 'Cloud Noodle is choosing: Ali Bomb'));
+      // D-355: changing the TV tile does not duplicate its game-name announcement on phones.
+      assert.equal(announcements, '');
+      assert.equal(await h.host.locator('.game-tile[data-focused="true"] h2').innerText(), 'Ali Bomb');
       assert.equal(await page.locator('[aria-live]').count(), 1, 'Only one live region');
     }
     const continuity = h.host.evaluate(async () => {
@@ -127,7 +133,8 @@ export default async function picker(h) {
     await action(leader, 'Back'); await follows('Ali Bomb');
     await action(leader, 'Select'); await follows('Ali Bomb', 'start');
     await action(leader, 'Start');
-    for (const page of [leader, watcher]) await page.locator('.phone-live').filter({ hasText: 'Starting Ali Bomb' }).waitFor();
+    // D-355: starting is shown by the TV transition, phones become game controllers.
+    await h.until(async () => await h.host.locator('.pp-table').count() === 1, { label: 'Ali Bomb started', timeoutMs: 30000 });
     await tileSettled(h.host);
     assert.deepEqual(await h.host.evaluate(() => document.documentElement.getAttribute('data-uat-clip-errors') ?? '[]'), '[]', 'Every settled real expand/collapse releases its mask and canvas');
     await noScroll(leader); await noScroll(watcher);
@@ -143,7 +150,7 @@ export default async function picker(h) {
     await capture('real-reload-lobby');
     await action(leader, 'Pick a game'); await follows('Wok Kaki');
     await action(leader, 'Leave');
-    await watcher.getByRole('heading', { name: 'You choose the game', exact: true }).waitFor();
+    await h.until(async () => await watcher.locator('[data-part="console-menu-choose"] button').count() === 1, { label: 'New leader remote mounted', timeoutMs: 15000 });
     await action(watcher, 'Next');
     await h.host.locator('[data-focused="true"]').getByRole('heading', { name: 'Ali Bomb', exact: true }).waitFor();
     await capture('real-leader-left');
@@ -193,7 +200,7 @@ export default async function picker(h) {
       await page.setViewportSize(viewport);
       for (const state of ['', '&state=start', '&state=starting', '&players=0', '&state=start&players=0', '&state=start&failure=1']) {
         await page.goto(`${h.origin}/play?demo=picker-${page === leader ? 'leader' : 'watcher'}${state}${names}`);
-        await page.locator('.phone-picker').waitFor(); await leaveGeometry(page); if (orientation === '390x844' && !names) await h.shot(`demo-${orientation}-${state.replace(/[=&]+/g, '-').replace(/^-/, '') || 'picker'}`, page); await noScroll(page);
+        await page.locator('.phone-menu-status').waitFor(); await leaveGeometry(page); if (orientation === '390x844' && !names) await h.shot(`demo-${orientation}-${state.replace(/[=&]+/g, '-').replace(/^-/, '') || 'picker'}`, page); await noScroll(page);
       }
     }
   }
@@ -296,7 +303,7 @@ export default async function picker(h) {
     }
     for (const page of [leader, watcher]) {
       await page.goto(`${h.origin}/play?demo=picker-${page === leader ? 'leader' : 'watcher'}&state=start`);
-      await page.locator('.phone-picker').waitFor();
+      await page.locator('.phone-menu-status').waitFor();
       await h.shot('demo-reduced-start', page); await noScroll(page);
     }
   });
@@ -304,14 +311,14 @@ export default async function picker(h) {
 /** @param {import('playwright').Page} page */
 async function noScroll(page) {
   assert.equal(await page.evaluate(() => {
-    const elements = [document.documentElement, document.body, document.querySelector('.phone-page')].filter(Boolean);
+    const elements = [document.documentElement, document.body, document.querySelector('.phone-game-page, .phone-page')].filter(Boolean);
     return elements.every(e => !e || e.scrollWidth <= e.clientWidth && e.scrollHeight <= e.clientHeight);
   }), true, 'No scrolling');
 }
 
 /** @param {import('playwright').Page} page */
 async function leaveGeometry(page) {
-  assert.equal(await page.locator('.phone-id strong').evaluate(name => name.scrollWidth <= name.clientWidth && name.scrollHeight <= name.clientHeight && getComputedStyle(name).textOverflow !== 'ellipsis'), true, 'Full nickname fits without clipping');
+  assert.equal(await page.locator('.phone-id strong, .ka-controller-player strong').evaluate(name => name.scrollWidth <= name.clientWidth && name.scrollHeight <= name.clientHeight && getComputedStyle(name).textOverflow !== 'ellipsis'), true, 'Full nickname fits without clipping');
   const leave = page.getByRole('button', { name: 'Leave', exact: true });
   assert.equal(await leave.evaluate(button => {
     const box = button.getBoundingClientRect();

@@ -1,3 +1,4 @@
+import { tvAction } from '../../tools/uat/tv-select.js';
 // REL-004 (automated Mac subset), REL-006 (supported routes). Integrator runs and reviews.
 import assert from 'node:assert/strict';
 import { readFile, readdir } from 'node:fs/promises';
@@ -42,13 +43,14 @@ export default async function browserMatrix(h) {
     await shots('picker');
   });
   await h.step('Select and start Ali Bomb', async () => {
-    await first.getByRole('button', { name: 'Next', exact: true }).click();
+    await tvAction(h, first, 'Next');
     await h.host.locator('[data-game="peek-poker"][data-focused="true"]').waitFor();
-    await first.getByRole('button', { name: 'Select', exact: true }).click();
+    await tvAction(h, first, 'Select');
     await h.host.locator('.game-setup-mirror [data-field]').first().waitFor();
-    await first.locator('.phone-game-setup [data-field]').first().waitFor();
+    // D-355: fields are on the TV; the leader retains the selection remote.
+    await first.locator('[data-part="console-menu-choose"] button').waitFor();
     await shots('peek-settings');
-    await first.getByRole('button', { name: 'Start', exact: true }).click();
+    await tvAction(h, first, 'Start');
     await h.host.locator('.pp-table[data-phase="memorise"]').waitFor();
     await shots('peek-start');
   });
@@ -88,26 +90,30 @@ export default async function browserMatrix(h) {
   });
   await h.step('Menu pauses and Resume returns to play', async () => {
     await first.getByRole('button', { name: 'Menu', exact: true }).click();
-    for (const page of [h.host, ...h.phones]) await page.getByRole('dialog', { name: 'Paused', exact: true }).waitFor();
+    // D-355: the TV owns Paused, phones provide the remote.
+    await h.host.getByRole('dialog', { name: 'Paused', exact: true }).waitFor();
+    for (const page of h.phones) await page.locator('.phone-game-page[data-paused="true"]').waitFor();
     await shots('paused');
-    await first.getByRole('button', { name: 'Resume', exact: true }).click();
-    for (const page of [h.host, ...h.phones]) await page.getByRole('dialog', { name: 'Paused', exact: true }).waitFor({ state: 'hidden' });
+    await tvAction(h, first, 'Resume');
+    await h.host.getByRole('dialog', { name: 'Paused', exact: true }).waitFor({ state: 'hidden' });
+    for (const page of h.phones) await page.locator('.phone-game-page[data-paused="false"]').waitFor();
     await shots('resumed');
   });
   await h.step('Quit to picker', async () => {
     await first.getByRole('button', { name: 'Menu', exact: true }).click();
-    await first.getByRole('button', { name: 'Quit to picker', exact: true }).click();
+    await tvAction(h, first, 'Quit to picker');
     await h.host.getByRole('main', { name: 'Game picker', exact: true }).waitFor();
     await shots('quit-picker');
   });
   await h.step('Select and start Rabakz', async () => {
-    await first.getByRole('button', { name: 'Next', exact: true }).click();
+    await tvAction(h, first, 'Next');
     await h.host.locator('[data-game="rabakz"][data-focused="true"]').waitFor();
-    await first.getByRole('button', { name: 'Select', exact: true }).click();
+    await tvAction(h, first, 'Select');
     await h.host.locator('.game-setup-mirror [data-field]').first().waitFor();
-    await first.locator('.phone-game-setup [data-field]').first().waitFor();
+    // D-355: fields are on the TV; the leader retains the selection remote.
+    await first.locator('[data-part="console-menu-choose"] button').waitFor();
     await shots('rabakz-settings');
-    await first.getByRole('button', { name: 'Start', exact: true }).click();
+    await tvAction(h, first, 'Start');
     await h.host.getByText('Question 1 of 10', { exact: true }).waitFor();
     await first.locator('.ka-layout-engine:not(.ka-layout-ghost) [data-part="answer"] button').first().waitFor();
     await shots('rabakz-question-1');

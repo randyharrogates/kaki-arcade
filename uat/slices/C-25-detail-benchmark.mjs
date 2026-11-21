@@ -1,3 +1,4 @@
+import { tvAction } from '../../tools/uat/tv-select.js';
 // PERF-002, PERF-023: real pairing; development fixture uses the public presentation contract.
 import assert from 'node:assert/strict';
 import { writeFile } from 'node:fs/promises';
@@ -30,8 +31,8 @@ export default async function detailBenchmark(h) {
       return Number(document.documentElement.dataset.benchmarkRuns ?? 0);
     }, scenario);
     await phone.getByRole('button', { name: 'Pick a game', exact: true }).click();
-    await phone.getByRole('button', { name: 'Select', exact: true }).click();
-    await phone.getByRole('button', { name: 'Start', exact: true }).click();
+    await tvAction(h, phone, 'Select');
+    await tvAction(h, phone, 'Start');
     if (scenario === 'auto' || scenario === 'slow') {
       await h.host.getByText('Starting…', { exact: true }).waitFor();
       if (scenario === 'auto') {
@@ -53,7 +54,7 @@ export default async function detailBenchmark(h) {
     await h.host.setViewportSize({ width: 1280, height: 720 });
     await h.shot(`${scenario}-ready-1280`);
     await phone.getByRole('button', { name: 'Menu', exact: true }).click();
-    await phone.getByRole('button', { name: 'Quit to picker', exact: true }).click();
+    await tvAction(h, phone, 'Quit to picker');
     await h.host.keyboard.press('Escape');
   }
   await writeFile(join(h.evidence, 'detail.json'), JSON.stringify(results, null, 2));

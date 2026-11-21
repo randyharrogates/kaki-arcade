@@ -1,3 +1,4 @@
+import { tvAction } from '../../tools/uat/tv-select.js';
 // PLAT-008, RZ-014, PP-013. Integrator runs with --phones 3 (web 5250, signal 5251, UAT 5252).
 import assert from 'node:assert/strict';
 import { readdir, readFile } from 'node:fs/promises';
@@ -33,7 +34,7 @@ export default async function lateJoin(h) {
     for (const [i, page] of phones.entries()) await h.shot(`${label}-phone${String(i + 1)}`, page);
   }
   /** @param {string} name */
-  const click = async name => { await leader.getByRole('button', { name, exact: true }).click(); await leader.waitForTimeout(200); };
+  const click = async name => { await tvAction(h, leader, name); };
   /** @param {string} id */
   async function start(id, teams = false) {
     if (await leader.getByRole('button', { name: 'Pick a game', exact: true }).count()) await click('Pick a game');

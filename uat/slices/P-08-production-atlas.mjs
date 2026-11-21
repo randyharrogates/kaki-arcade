@@ -1,3 +1,4 @@
+import { tvAction } from '../../tools/uat/tv-select.js';
 // PP-030, PP-031, PERF-020. Direct execution always builds and previews production.
 // node uat/slices/P-08-production-atlas.mjs
 import assert from 'node:assert/strict';
@@ -27,11 +28,11 @@ export default async function productionAtlas(h) {
   await h.waitSeated(phone, 'Player 1');
   await phone.getByRole('button', { name: 'Pick a game', exact: true }).click();
   await h.host.locator('[data-game="tabao-rush"][data-focused="true"]').waitFor();
-  await phone.getByRole('button', { name: 'Next', exact: true }).click();
+  await tvAction(h, phone, 'Next');
   await h.host.locator('[data-game="peek-poker"][data-focused="true"]').waitFor();
-  await phone.getByRole('button', { name: 'Select', exact: true }).click();
+  await tvAction(h, phone, 'Select');
   await h.host.locator('[data-game="peek-poker"][data-expanded="true"]').waitFor();
-  await phone.getByRole('button', { name: 'Start', exact: true }).click();
+  await tvAction(h, phone, 'Start');
   await h.host.locator('.pp-table[data-phase="memorise"]').waitFor();
   // Shoot settled frames: wait until finite animations (the Starting crossfade, the phone theme change) end.
   /** @param {import('playwright').Page} page */

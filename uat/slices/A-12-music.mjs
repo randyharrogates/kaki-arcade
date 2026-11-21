@@ -1,3 +1,4 @@
+import { tvAction, pickGame, settingRow } from '../../tools/uat/tv-select.js';
 import { chooseLevel, readyPhones } from './T-17-one-level.mjs';
 import assert from 'node:assert/strict';
 import { writeFile } from 'node:fs/promises';
@@ -37,46 +38,24 @@ export default async function music(h) {
     }
     assert.fail(`${label}: ${JSON.stringify(await read())}`);
   };
-  /** @param {import('playwright').Locator} locator */
-  const unique = async locator => {
-    for (let i = 0; i < 100 && await locator.count() !== 1; i++) await h.host.waitForTimeout(50);
-    assert.equal(await locator.count(), 1, 'Crossfade left exactly one control');
-  };
   /** @param {import('playwright').Page} page @param {string} name */
-  const press = async (page, name) => { const button = page.getByRole('button', { name, exact: true }); await unique(button); await button.click(); };
+  const press = async (page, name) => { await tvAction(h, page, name); };
   /** @param {string} game */
   const start = async game => {
-    for (let i = 0; i < 3 && !await h.host.locator(`[data-game="${game}"][data-focused="true"]`).count(); i++) {
-      const next = phone.getByRole('button', { name: 'Next', exact: true });
-      await unique(next); await next.click();
-      await h.host.waitForTimeout(300);
-    }
-    const focused = h.host.locator(`[data-game="${game}"][data-focused="true"]`);
-    await unique(focused); await focused.waitFor();
-    await press(phone, 'Select');
-    const expanded = h.host.locator(`[data-game="${game}"][data-expanded="true"]`);
-    await unique(expanded); await expanded.waitFor();
+    await pickGame(h, phone, game);
     if (game === 'rabakz') {
-      await phone.getByRole('region', { name: 'Game settings' }).waitFor();
-      assert.equal(await phone.getByRole('button', { name: 'Teams', exact: true }).getAttribute('aria-pressed'), 'false');
+      // D-355: game settings live on the TV; the phone supplies the remote.
+    await h.host.locator('.game-tile[data-expanded="true"] .game-setup-mirror').waitFor();
+      // D-355: Teams state is shown on the TV.
+      assert.match(await settingRow(h, 'Teams').innerText(), /Off/);
     }
     await press(phone, 'Start');
   };
   // Use the real clock throughout: Web Animations and audio do not follow a paused
   // Playwright clock. Bounded state polling below also lets transport/render work run.
-  const results = async () => {
-    const continued = phone.getByRole('button', { name: 'Continue', exact: true });
-    await phone.getByRole('heading', { name: 'Results', exact: true }).waitFor();
-    if (await continued.count()) await press(phone, 'Continue');
-    await phone.getByRole('button', { name: 'Play again', exact: true }).waitFor();
-  };
   const quit = async () => {
-    await h.host.keyboard.press('Escape');
-    await h.host.getByRole('dialog', { name: 'Paused' }).waitFor();
-    await press(h.host, 'Quit');
-    await results();
-    // Quit enters results; the phone leader returns to the picker.
-    await press(phone, 'Back to game picker');
+    await press(phone, 'Menu');
+    await press(phone, 'Quit to picker');
     await h.host.getByRole('main', { name: 'Game picker' }).waitFor();
   };
   await h.step('Lobby plays A after TV unlock', () => record('01-lobby-A', 'music-a-kopitiam'));
@@ -88,10 +67,14 @@ export default async function music(h) {
   await start('peek-poker');
   await h.host.locator('.pp-table[data-phase="memorise"]').waitFor();
   await h.step('Ali Bomb first match plays B', () => record('04-peek-poker-B', 'music-b-arcade'));
-  // A real quit ends this match and presents Play again; no game state is injected.
-  await h.host.keyboard.press('Escape');
-  await press(h.host, 'Quit');
-  await results();
+  // PLAT-023 quit returns to the picker. Complete a real idle match to retain
+  // the Play again/music-rotation assertion, without injecting game state or audio time.
+  await h.step('Ali Bomb reaches final standings and console Results', async () => {
+    await h.until(async () => await h.host.locator('.game-final-hint').count() === 1,
+      { label: 'Ali Bomb completed naturally', timeoutMs: 300000 });
+    await press(phone, 'Continue');
+    await h.host.getByRole('main', { name: 'Results', exact: true }).waitFor();
+  }, 330000);
   await press(phone, 'Play again');
   await h.host.locator('.pp-table[data-phase="memorise"]').waitFor();
   await h.step('Play again rotates Ali Bomb to C', () => record('05-peek-poker-again-C', 'music-c-gamelan'));

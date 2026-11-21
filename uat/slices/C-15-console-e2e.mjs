@@ -1,3 +1,4 @@
+import { tvAction, focusPauseControl, remoteControl } from '../../tools/uat/tv-select.js';
 // PLAT-030, PLAT-033 (console seam only), NN-1, NN-2; PLAT-007/009/023, CTRL-003.
 import assert from 'node:assert/strict';
 import { writeFile } from 'node:fs/promises';
@@ -31,8 +32,8 @@ export default async function consoleE2e(h) {
   async function start() {
     await leader.getByRole('button', { name: 'Pick a game', exact: true }).click();
     await h.host.locator('[data-game="console-e2e"][data-focused="true"]').waitFor();
-    await leader.getByRole('button', { name: 'Select', exact: true }).click();
-    await leader.getByRole('button', { name: 'Start', exact: true }).click();
+    await tvAction(h, leader, 'Select');
+    await tvAction(h, leader, 'Start');
     await h.host.getByRole('main', { name: 'Console test game' }).waitFor();
     await h.host.waitForFunction(() => !document.querySelector('.host-shell .outgoing'));
     for (const phone of phones) await phone.getByRole('button', { name: 'Advance', exact: true }).waitFor();
@@ -56,7 +57,7 @@ export default async function consoleE2e(h) {
     for (let round = 0; round < 2; round++) for (const phone of phones) await phone.getByRole('button', { name: 'Advance', exact: true }).click();
     await h.host.getByRole('main', { name: 'Results', exact: true }).waitFor();
     await shots('01-completed-results');
-    await leader.getByRole('button', { name: 'Back to game picker', exact: true }).click();
+    await tvAction(h, leader, 'Back to game picker');
     await h.host.getByRole('main', { name: 'Game picker', exact: true }).waitFor();
     await h.host.keyboard.press('Escape');
     await h.host.waitForFunction(() => sessionStorage.getItem('kaki.host-reconnect.v1')?.includes('"seat-1":{"console-e2e":16'));
@@ -78,24 +79,40 @@ export default async function consoleE2e(h) {
   await h.step('Keyboard pause and phone resume', async () => {
     await Promise.all([h.frameStrip('keyboard-pause'), h.host.keyboard.press('Escape')]);
     await h.host.getByRole('dialog', { name: 'Paused', exact: true }).waitFor();
-    const frozen = await step(); await h.host.waitForTimeout(250); assert.equal(await step(), frozen);
+    const frozen = await step(), frozenTotal = await total(); await h.host.waitForTimeout(250); assert.equal(await step(), frozen);
     await shots('04-keyboard-paused');
     for (const { width, height } of [{ width: 667, height: 375 }, { width: 932, height: 430 }]) {
       for (const { role, phone } of [{ role: 'leader', phone: leader }, { role: 'non-leader', phone: last }]) {
         await phone.setViewportSize({ width, height });
-        const dialog = phone.getByRole('dialog', { name: 'Paused', exact: true });
-        await dialog.waitFor();
-        assert.equal(await phone.locator('.phone-game-controls').evaluate(n => n.hasAttribute('inert')), true);
+        // D-355: phones drive the TV pause menu; game controls are replaced, not veiled.
+        await phone.locator('.phone-game-page[data-paused="true"][data-menu="true"]').waitFor();
+        assert.equal(await phone.getByRole('button', { name: 'Advance', exact: true }).count(), 0);
+        const targets = await phone.locator('.ka-layout-engine:not(.ka-layout-ghost) button').evaluateAll(nodes => nodes.map(node => {
+          const r = node.getBoundingClientRect(); const el = /** @type {HTMLElement} */ (node);
+          return { width: el.offsetWidth, height: el.offsetHeight, inside: r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight };
+        }));
+        assert.ok(targets.length >= 2);
+        assert.ok(targets.every(r => r.width >= 55 && r.height >= 55 && r.inside), 'D-355 remote targets retain the 55px touch floor and viewport clearance');
         for (const name of ['Resume', 'Quit to picker']) {
-          const button = dialog.getByRole('button', { name, exact: true }); const r = await button.boundingBox();
-          assert.equal(await button.isDisabled(), role !== 'leader');
-          assert.ok(r && r.width >= 89 && r.height >= 68 && r.x >= 0 && r.y >= 0 && r.x + r.width <= width && r.y + r.height <= height);
+          const button = h.host.getByRole('dialog', { name: 'Paused', exact: true }).getByRole('button', { name, exact: true });
+          const r = await button.boundingBox(); assert.ok(r && r.width >= 89 && r.height >= 68);
+        }
+        if (role === 'non-leader') {
+          await focusPauseControl(h, phone, 'Quit to picker');
+          // Negative checks get one real press and a full host-observation window, never retries.
+          await remoteControl(phone, 'Circle').click();
+          let polls = 0;
+          await h.until(async () => {
+            assert.equal(await h.host.getByRole('dialog', { name: 'Paused', exact: true }).count(), 1, 'Non-leader cannot quit');
+            assert.equal(await total(), frozenTotal, 'Denied quit retains the real game');
+            return ++polls >= 5;
+          }, { label: 'Follower quit stays refused', stepMs: 100, timeoutMs: 1800 });
         }
         await h.shot(`paused-${role}-${String(width)}-${String(height)}`, phone);
         await phone.setViewportSize({ width: 844, height: 390 });
       }
     }
-    await Promise.all([h.frameStrip('phone-resume'), leader.getByRole('button', { name: 'Resume', exact: true }).click()]);
+    await Promise.all([h.frameStrip('phone-resume'), tvAction(h, leader, 'Resume')]);
     await h.host.getByRole('dialog', { name: 'Paused', exact: true }).waitFor({ state: 'hidden' });
     await h.host.waitForFunction(value => document.querySelector('[data-console-step]')?.textContent !== value, frozen);
     await shots('05-phone-resumed');
@@ -103,7 +120,8 @@ export default async function consoleE2e(h) {
   await h.step('Phone pause and keyboard resume', async () => {
     await last.getByRole('button', { name: 'Menu', exact: true }).click();
     await h.host.getByRole('dialog', { name: 'Paused', exact: true }).waitFor();
-    assert.equal(await last.getByRole('button', { name: 'Resume', exact: true }).isDisabled(), true);
+    // D-355: disabled phone command lists are replaced by a remote. Quit retains leader-only authority on TV.
+    assert.equal(await h.host.getByRole('button', { name: 'Quit to picker', exact: true }).getAttribute('data-leader-only'), 'true');
     await shots('06-phone-paused');
     await Promise.all([h.frameStrip('keyboard-resume'), h.host.keyboard.press('Enter')]);
     await h.host.getByRole('dialog', { name: 'Paused', exact: true }).waitFor({ state: 'hidden' });
@@ -164,7 +182,7 @@ export default async function consoleE2e(h) {
   await h.step('Fresh round then quit retains players', async () => {
     await start(); assert.equal(await total(), '0'); await privacy();
     await h.reducedMotion(true);
-    await leader.getByRole('button', { name: 'Menu', exact: true }).click(); await leader.getByRole('button', { name: 'Quit to picker', exact: true }).click();
+    await leader.getByRole('button', { name: 'Menu', exact: true }).click(); await tvAction(h, leader, 'Quit to picker');
     await h.host.getByRole('main', { name: 'Game picker', exact: true }).waitFor();
     await shots('10-quit-picker');
     await h.host.keyboard.press('Escape');

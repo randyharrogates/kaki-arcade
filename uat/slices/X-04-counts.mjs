@@ -1,3 +1,4 @@
+import { tvAction, canContinue } from '../../tools/uat/tv-select.js';
 // DATA-003: real host -> local pairing worker -> daily aggregate read-back.
 import assert from 'node:assert/strict';
 import { writeFile } from 'node:fs/promises';
@@ -22,13 +23,13 @@ export default async function counts(h) {
       await phone.getByRole('button', { name: 'Pick a game', exact: true }).click();
       for (const game of ['tabao-rush', 'peek-poker']) {
         await h.host.locator(`[data-game="${game}"][data-focused="true"]`).waitFor();
-        await phone.getByRole('button', { name: 'Next', exact: true }).click();
+        await tvAction(h, phone, 'Next');
       }
       await h.host.locator('[data-game="rabakz"][data-focused="true"]').waitFor();
-      await phone.getByRole('button', { name: 'Select', exact: true }).click();
+      await tvAction(h, phone, 'Select');
       await h.host.locator('[data-game="rabakz"][data-expanded="true"]').waitFor();
       // Rabakz defaults to its shortest offered length: ten questions.
-      await phone.getByRole('button', { name: 'Start', exact: true }).click();
+      await tvAction(h, phone, 'Start');
       await h.host.locator('.rz-question').waitFor();
       // Collect at least 600 real animation frames; never replace game state or clocks.
       await h.host.evaluate(() => new Promise(resolve => {
@@ -43,13 +44,14 @@ export default async function counts(h) {
       const finished = h.host.getByText('Final results', { exact: true });
       while (!(await finished.count())) {
         assert.ok(Date.now() < deadline, 'Ten-question match finishes within three minutes');
+        if (await canContinue(h)) await tvAction(h, phone, 'Continue');
         const answer = phone.locator('[data-part="answer"] button[aria-disabled="false"]').first();
         // A tap can land while the phone crossfades to the next state (the panel covers the old grid); skip it and try again.
         if (await answer.count() && await answer.isVisible()) await answer.tap({ timeout: 1000 }).then(() => { taps++; }, () => undefined);
         await phone.waitForTimeout(200);
       }
       assert.ok(taps >= 10, 'The phone tapped answers throughout the match');
-      await phone.getByRole('button', { name: 'Continue', exact: true }).and(phone.locator(':not([aria-disabled="true"])')).last().click();
+      await tvAction(h, phone, 'Continue');
       const post = requests.find(request => request.method() === 'POST');
       assert.ok(post, 'The real match emitted a counts request');
       const response = await post.response();

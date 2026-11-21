@@ -1,0 +1,199 @@
+import assert from 'node:assert/strict';
+import type { Page, Locator } from 'playwright';
+import type { Harness } from './harness';
+
+export type RemoteKey = 'Up' | 'Down' | 'Left' | 'Right' | 'Circle' | 'Cross';
+export const visible = async (node: Locator): Promise<boolean> => await node.count() === 1 && await node.isVisible();
+/** PLAT-020/025, D-355: pure navigation decisions shared by UAT callers. */
+export function rowDirection(labels: readonly string[], current: string, target: string): 'Up' | 'Down' | null {
+  assert.ok(labels.includes(target), `Missing TV row ${target}`);
+  assert.ok(labels.includes(current), `Missing focused TV row ${current}`);
+  return current === target ? null : labels.indexOf(target) > labels.indexOf(current) ? 'Down' : 'Up';
+}
+export function valueDirection(current: number, target: number): 'Left' | 'Right' | null {
+  assert.ok(Number.isFinite(current) && Number.isFinite(target), 'Settings values must be finite');
+  return current === target ? null : current < target ? 'Right' : 'Left';
+}
+export function remoteControl(phone: Page, key: RemoteKey): Locator {
+  const engine = phone.locator('.ka-layout-engine:not(.ka-layout-ghost)');
+  return key === 'Circle' || key === 'Cross'
+    ? engine.locator(`[data-part="console-menu-${key === 'Circle' ? 'choose' : 'back'}"] button`)
+    : engine.locator('[data-part="console-menu-pad"]').getByRole('button', { name: key, exact: true });
+}
+/** A retry is allowed only after an authoritative-effect wait expires. Advances paused TV clocks. */
+export async function remotePress(h: Harness, phone: Page, key: RemoteKey, done: () => Promise<boolean>, label: string): Promise<void> {
+  for (let attempt = 0; attempt < 5; attempt++) {
+    if (await done()) return;
+    await h.until(() => visible(remoteControl(phone, key)), { label: `${label}: remote mounted`, timeoutMs: 15000 });
+    await remoteControl(phone, key).click();
+    try { await h.until(done, { label, timeoutMs: 1800 }); return; }
+    catch (error) { if (!(error instanceof Error) || !error.message.includes('phase wait timed out')) throw error; }
+  }
+  assert.ok(await done(), `${label}: no host acknowledgement after five presses`);
+}
+const expanded = (h: Harness) => h.host.locator('.game-tile[data-expanded="true"]');
+const rows = (h: Harness) => expanded(h).locator('.setup-mirror-row');
+const focusedRow = (h: Harness) => rows(h).filter({ has: h.host.locator('dt') }).and(h.host.locator('[data-focused="true"]'));
+export async function focusSetting(h: Harness, phone: Page, label: string): Promise<void> {
+  await h.until(async () => await focusedRow(h).count() === 1, { label: 'TV settings loaded', timeoutMs: 15000 });
+  for (let i = 0; i < 16; i++) {
+    const current = await focusedRow(h).locator('dt').innerText();
+    const direction = rowDirection(await rows(h).locator('dt').allTextContents(), current, label);
+    if (!direction) return;
+    await remotePress(h, phone, direction, async () => await focusedRow(h).locator('dt').innerText() !== current, `Focus ${label}`);
+  }
+  assert.fail(`Could not focus ${label}`);
+}
+export const settingRow = (h: Harness, label: string): Locator => rows(h).filter({ has: h.host.getByText(label, { exact: true }) });
+export async function changeSetting(h: Harness, phone: Page, label: string, target: string | number, choices?: readonly string[]): Promise<void> {
+  await focusSetting(h, phone, label);
+  for (let i = 0; i < 60; i++) {
+    const before = (await settingRow(h, label).locator('.setup-mirror-value > strong').first().innerText()).trim();
+    if (before === String(target)) return;
+    const direction = choices ? rowDirection(choices, before, String(target)) === 'Up' ? 'Left' : 'Right'
+      : valueDirection(Number.parseFloat(before), Number(target));
+    assert.ok(direction);
+    await remotePress(h, phone, direction, async () => (await settingRow(h, label).locator('.setup-mirror-value > strong').innerText()).trim() !== before, `Change ${label} to ${String(target)}`);
+  }
+  assert.fail(`Could not set ${label} to ${String(target)}`);
+}
+export async function pickGame(h: Harness, phone: Page, game: string): Promise<void> {
+  if (await visible(phone.getByRole('button', { name: 'Pick a game', exact: true }))) await tvAction(h, phone, 'Pick a game');
+  await h.until(() => visible(h.host.locator('.game-tile[data-focused="true"]')), { label: 'TV picker mounted', timeoutMs: 15000 });
+  for (let i = 0; i < 12 && !await visible(h.host.locator(`[data-game="${game}"][data-focused="true"]`)); i++) await tvAction(h, phone, 'Next');
+  assert.ok(await visible(h.host.locator(`[data-game="${game}"][data-focused="true"]`)), `TV picker contains ${game}`);
+  await tvAction(h, phone, 'Select');
+}
+/** Semantic names make migrations readable; every selection still uses the real phone remote. */
+export async function tvAction(h: Harness, phone: Page, action: string): Promise<void> {
+  const host = h.host;
+  const picker = () => visible(host.getByRole('main', { name: 'Game picker', exact: true }));
+  if (action === 'Pick a game') {
+    await phone.getByRole('button', { name: action, exact: true }).click();
+    await h.until(picker, { label: 'Open TV picker', timeoutMs: 15000 }); return;
+  }
+  if (action === 'Resume' || action === 'Quit to picker') {
+    await focusPauseControl(h, phone, action);
+    const dialog = host.getByRole('dialog', { name: 'Paused', exact: true });
+    await remotePress(h, phone, 'Circle', action === 'Resume' ? async () => !await visible(dialog) : picker, action); return;
+  }
+  if (action === 'Next' || action === 'Previous') {
+    const before = await host.locator('.game-tile[data-focused="true"]').getAttribute('data-game');
+    await remotePress(h, phone, action === 'Next' ? 'Right' : 'Left', async () => await host.locator('.game-tile[data-focused="true"]').getAttribute('data-game') !== before, 'TV game highlight moves'); return;
+  }
+  if (action === 'Select') {
+    await remotePress(h, phone, 'Circle', () => visible(expanded(h)), 'TV expands game'); return;
+  }
+  if (action === 'Teams') {
+    await focusSetting(h, phone, 'Teams');
+    const before = await settingRow(h, 'Teams').locator('dd').innerText();
+    await remotePress(h, phone, 'Circle', async () => await settingRow(h, 'Teams').locator('dd').innerText() !== before, 'TV Teams toggles'); return;
+  }
+  if (action === 'Start') {
+    if (await visible(host.locator('.team-screen'))) {
+      for (let i = 0; i < 12 && !await visible(host.locator('.team-screen footer button[data-focused="true"]')); i++) {
+        const before = await host.locator('.team-player[data-focused="true"]').getAttribute('data-seat');
+        await remotePress(h, phone, 'Down', async () => await visible(host.locator('.team-screen footer button[data-focused="true"]')) || await host.locator('.team-player[data-focused="true"]').getAttribute('data-seat') !== before, 'Focus TV team Start');
+      }
+      await remotePress(h, phone, 'Circle', async () => !await visible(host.locator('.team-screen')), 'Start team match'); return;
+    }
+    await focusSetting(h, phone, '○ Start');
+    await remotePress(h, phone, 'Circle', async () => await visible(host.locator('.team-screen')) || !await picker() || await host.getByText('Starting…', { exact: true }).count() > 0, 'Start selected game'); return;
+  }
+  if (action === 'Back') {
+    await remotePress(h, phone, 'Cross', async () => await expanded(h).count() === 0, 'Collapse TV settings'); return;
+  }
+  if (action === 'Back to game picker') {
+    await remotePress(h, phone, 'Cross', picker, 'Results back to picker'); return;
+  }
+  if (action === 'Play again') {
+    await remotePress(h, phone, 'Circle', async () => !await visible(host.getByRole('main', { name: 'Results', exact: true })), 'Results play again'); return;
+  }
+  if (action === 'Continue') {
+    await h.until(() => canContinue(h), { label: 'TV offers Continue', timeoutMs: 15000 });
+    const before = await continueState(h);
+    await remotePress(h, phone, 'Circle', async () => await continueState(h) !== before, 'Continue TV scoreboard'); return;
+  }
+  await phone.getByRole('button', { name: action, exact: true }).click();
+}
+
+/** Pause remotes share TV focus; a follower can navigate but cannot activate leader-only Quit. */
+export async function focusPauseControl(h: Harness, phone: Page, action: string): Promise<void> {
+  const host = h.host;
+  await h.until(() => visible(host.getByRole('dialog', { name: 'Paused', exact: true })), { label: 'TV paused', timeoutMs: 15000 });
+  const focused = () => host.evaluate(() => document.activeElement?.textContent.trim() ?? '');
+  for (let i = 0; i < 8 && await focused() !== action; i++) {
+    const before = await focused();
+    await remotePress(h, phone, 'Down', async () => await focused() !== before, `Focus TV ${action}`);
+  }
+  assert.equal(await focused(), action);
+}
+
+/** Read phase identity only: countdowns, scores and animation styles cannot acknowledge a press. */
+async function continueState(h: Harness): Promise<string> {
+  return h.host.evaluate(() => {
+    const live = (selector: string) => [...document.querySelectorAll(selector)].filter(n => !n.closest('.outgoing, .rz-results-outgoing'));
+    if (live('main[aria-label="Results"]').length) return 'results';
+    if (live('.game-final-hint').length) return 'final';
+    const board = live('.rz-results')[0];
+    if (board) return `board:${board.querySelector('h1')?.textContent ?? ''}`;
+    const frame = live('.rz-frame')[0];
+    return frame?.hasAttribute('data-reveal') ? 'reveal' : 'question';
+  });
+}
+export async function canContinue(h: Harness): Promise<boolean> {
+  const phase = await continueState(h);
+  return phase === 'final' || phase.startsWith('board:') || phase === 'reveal';
+}
+
+/** D-355: multi-choice rows expose a single reading-order list on the TV. */
+export async function setCategories(h: Harness, phone: Page, wanted: readonly string[]): Promise<void> {
+  await focusSetting(h, phone, 'Categories');
+  const panel = h.host.locator('.game-tile[data-expanded="true"] .tv-setting-choices');
+  await remotePress(h, phone, 'Circle', () => visible(panel), 'Open TV categories');
+  const options = panel.locator(':scope > div');
+  const labels = (await options.allTextContents()).map(text => text.replace(/^[✓□]\s*/, '').trim());
+  for (const label of wanted) assert.ok(labels.includes(label), `Missing TV category ${label}`);
+  for (const [index, label] of labels.entries()) {
+    let remaining = labels.length;
+    while (remaining-- > 0) {
+      const current = await options.evaluateAll(nodes => nodes.findIndex(n => n.getAttribute('data-focused') === 'true'));
+      if (current === index) break;
+      await remotePress(h, phone, current < index ? 'Down' : 'Up', async () => await options.nth(index).getAttribute('data-focused') === 'true' || await options.evaluateAll(nodes => nodes.findIndex(n => n.getAttribute('data-focused') === 'true')) !== current, 'Focus category');
+    }
+    const option = options.nth(index), chosen = wanted.includes(label);
+    if ((await option.innerText()).startsWith('✓') !== chosen) await remotePress(h, phone, 'Circle', async () => (await option.innerText()).startsWith('✓') === chosen, 'Toggle TV category');
+  }
+  await remotePress(h, phone, 'Cross', async () => await panel.count() === 0, 'Close TV categories');
+}
+
+/** PLAT-025: two-team marker focus follows columns and seat order, as the TV shows them. */
+export async function focusMarker(h: Harness, phone: Page, seat: number): Promise<void> {
+  const marker = h.host.locator(`.team-player[data-seat="${String(seat)}"]`);
+  const team = await marker.getAttribute('data-team');
+  assert.ok(team === '0' || team === '1', 'This UAT marker helper is for two teams');
+  if (await marker.getAttribute('data-focused') === 'true') return;
+  const focus = h.host.locator('.team-player[data-focused="true"]');
+  const signature = async () => await focus.getAttribute('data-seat').catch(() => null);
+  const move = async (key: RemoteKey) => {
+    const before = await signature();
+    await remotePress(h, phone, key, async () => await signature() !== before, `Focus team marker ${String(seat)}`);
+  };
+  if (!await focus.count()) await move('Up');
+  if (await focus.getAttribute('data-team') !== team) await move(team === '0' ? 'Left' : 'Right');
+  for (let i = 0; i < 8; i++) {
+    if (await marker.getAttribute('data-focused') === 'true') return;
+    const current = Number(await focus.getAttribute('data-seat'));
+    await move(current < seat ? 'Down' : 'Up');
+  }
+  assert.fail(`Could not focus team marker ${String(seat)}`);
+}
+export async function moveMarker(h: Harness, phone: Page, seat: number, team: number, refused = false): Promise<void> {
+  await focusMarker(h, phone, seat);
+  const marker = h.host.locator(`.team-player[data-seat="${String(seat)}"]`);
+  await remotePress(h, phone, 'Circle', async () => await marker.getAttribute('data-held') === 'true', 'Pick up TV marker');
+  await remotePress(h, phone, team === 0 ? 'Left' : 'Right', async () => refused
+    ? await h.host.locator('.team-screen footer [role="status"]').filter({ hasText: /needs at least one player/ }).count() === 1
+    : await marker.getAttribute('data-team') === String(team), 'Move held TV marker');
+  await remotePress(h, phone, 'Circle', async () => await marker.getAttribute('data-held') === 'false', 'Drop TV marker');
+}

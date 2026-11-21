@@ -1,3 +1,4 @@
+import { tvAction } from '../../tools/uat/tv-select.js';
 // PP-030, PP-031, PLAT-033. Integrator: run with --phones 1, 2 and 8.
 import assert from 'node:assert/strict';
 import { writeFile } from 'node:fs/promises';
@@ -87,12 +88,12 @@ async function runTable(h, reduced) {
     const leader = phones[0]; assert.ok(leader);
     await leader.getByRole('button', { name: 'Pick a game', exact: true }).click();
     await h.host.locator('[data-game="tabao-rush"][data-focused="true"]').waitFor();
-    await leader.getByRole('button', { name: 'Next', exact: true }).click();
+    await tvAction(h, leader, 'Next');
     await h.host.locator('[data-game="peek-poker"][data-focused="true"]').waitFor();
-    await leader.getByRole('button', { name: 'Select', exact: true }).click();
+    await tvAction(h, leader, 'Select');
     await h.host.locator('[data-game="peek-poker"][data-expanded="true"]').waitFor();
     await h.frameStrip(reduced ? 'peek-poker-start-reduced' : 'peek-poker-start-crossfade', h.host, { frames: 10, everyMs: 600, checkFrame: async index => {
-      if (index === 1) await leader.getByRole('button', { name: 'Start', exact: true }).click();
+      if (index === 1) await tvAction(h, leader, 'Start');
       if (index >= 2 && index <= 4) {
         for (const selector of ['.picker-screen h1', '.picker-screen [data-game="peek-poker"][data-expanded="true"]']) {
           assert.ok(await h.host.locator(selector).last().evaluate(element => {

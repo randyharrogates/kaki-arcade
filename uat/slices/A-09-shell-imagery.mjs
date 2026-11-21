@@ -1,3 +1,4 @@
+import { tvAction, setCategories, focusSetting, remotePress } from '../../tools/uat/tv-select.js';
 // REL-002, PLAT-020, PERF-022; run with --phones 1.
 import assert from 'node:assert/strict';
 /** @param {import('../../tools/uat/harness.ts').Harness} h */
@@ -50,7 +51,7 @@ export default async function imagery(h) {
     await h.host.setViewportSize({ width: 1920, height: 1080 });
     await h.host.evaluate(async () => { await Promise.all(document.getAnimations().filter(a => a.effect?.getTiming().iterations !== Infinity).map(a => a.finished.catch(() => undefined))); });
     const strip = h.frameStrip(name, h.host, { frames: 6, everyMs: 100 });
-    await phone.getByRole('button', { name: button, exact: true }).click();
+    await tvAction(h, phone, button);
     await strip;
   };
   await motion('picker-right-1920', 'Next');
@@ -62,13 +63,13 @@ export default async function imagery(h) {
     for (const size of sizes) { await h.host.setViewportSize(size); await capture(`${game}-picker-${String(size.width)}`); }
     const tile = await h.host.locator(`[data-game="${game}"]`).elementHandle();
     assert.ok(tile);
-    if (game === 'peek-poker') await phone.getByRole('button', { name: 'Select', exact: true }).click();
+    if (game === 'peek-poker') await tvAction(h, phone, 'Select');
     else await motion(`${game}-select-1920`, 'Select');
     await h.host.locator(`[data-game="${game}"][data-expanded="true"]`).waitFor();
     if (game !== 'tabao-rush') await h.host.locator('.game-setup-mirror').waitFor();
     if (game === 'rabakz') {
       await h.host.locator('.setup-mirror-row').filter({ hasText: 'Difficulty' }).waitFor();
-      assert.equal(await h.host.locator('.setup-mirror-row').count(), 4);
+      assert.equal(await h.host.locator('.setup-mirror-row[data-field]').count(), 4);
       await capture('rabakz-settings-loaded-start-1920');
     }
     assert.ok(await tile.evaluate(el => el === document.querySelector('.game-tile[data-expanded="true"]')));
@@ -78,30 +79,21 @@ export default async function imagery(h) {
     }
     if (game === 'rabakz') {
       await h.host.setViewportSize({ width: 1920, height: 1080 });
-      await phone.locator('.setup-field-row').filter({ has: phone.locator('.setup-field-heading > span', { hasText: /^Categories$/ }) }).getByRole('button').click();
-      await phone.locator('.setup-tabs button').filter({ hasText: 'Singapore' }).click();
-      // Leave only Singapore Life chosen, whatever the starting selection (main's defaults changed under this script).
-      // Singapore first, so Life is on before anything is cleared; then clear every other choice in both tabs.
-      for (const tab of ['Singapore', 'Around the world', 'Singapore']) {
-        await phone.locator('.setup-tabs button').filter({ hasText: tab }).click();
-        const options = phone.locator('.setup-option-grid button:not(.setup-group)');
-        for (let i = 0; i < await options.count(); i += 1) {
-          const option = options.nth(i);
-          const want = tab === 'Singapore' && (await option.locator('.setup-option-label').innerText()).trim() === 'Life';
-          if ((await option.getAttribute('aria-pressed') === 'true') !== want) await option.click();
-        }
-      }
-      await phone.getByRole('button', { name: 'Done', exact: true }).click();
+      // D-355: narrow the TV category list with the leader's remote.
+      await setCategories(h, phone, ['Singapore · Life']);
       const categories = h.host.locator('[data-field="categories"] dd');
       await categories.filter({ hasText: /^\s*Life\s*$/ }).waitFor().catch(async (/** @type {unknown} */ error) => { throw new Error(`Categories did not narrow to Life: "${await categories.innerText()}"`, { cause: error }); });
       const strip = h.frameStrip('rabakz-refusal-appear-1920', h.host, { frames: 6, everyMs: 100 });
-      await phone.getByRole('button', { name: 'Hard', exact: true }).click({ force: true });
+      await focusSetting(h, phone, 'Difficulty');
+      await remotePress(h, phone, 'Right', async () => await h.host.locator('.setup-mirror-problem > [role="status"]').filter({ hasText: /Only \d+.*questions\./ }).count() === 1, 'Hard is refused');
       const notice = h.host.locator('.setup-mirror-problem > [role="status"]');
       await notice.filter({ hasText: /Only \d+.*questions\./ }).waitFor();
       await capture('rabakz-refusal-start-1920');
       await strip;
       const clearing = h.frameStrip('rabakz-refusal-clear-1920', h.host, { frames: 6, everyMs: 100 });
-      await phone.getByRole('button', { name: 'Mixed', exact: true }).click();
+      // D-355: Cross closes the refusal by leaving settings; Mixed remains chosen.
+      await tvAction(h, phone, 'Back');
+      await tvAction(h, phone, 'Select');
       await clearing;
       assert.equal(await notice.textContent(), '');
       await heldPhone.close();
@@ -112,8 +104,8 @@ export default async function imagery(h) {
         await capture(`rabakz-held-long-name-start-${String(size.width)}`);
       }
     }
-    if (game === 'peek-poker') await phone.getByRole('button', { name: 'Back', exact: true }).click();
+    if (game === 'peek-poker') await tvAction(h, phone, 'Back');
     else await motion(`${game}-back-1920`, 'Back');
-    if (game !== 'rabakz') await phone.getByRole('button', { name: 'Next', exact: true }).click();
+    if (game !== 'rabakz') await tvAction(h, phone, 'Next');
   }
 }

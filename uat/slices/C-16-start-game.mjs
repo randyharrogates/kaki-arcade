@@ -1,3 +1,4 @@
+import { tvAction, canContinue } from '../../tools/uat/tv-select.js';
 import { chooseLevel } from './T-17-one-level.mjs';
 // PLAT-022, PLAT-023, PLAT-030, PLAT-031, PLAT-033, NN-1, NN-2.
 import assert from 'node:assert/strict';
@@ -256,7 +257,7 @@ export default async function startGame(h) {
       await h.host.locator('[data-game="tabao-rush"][data-focused="true"]').waitFor();
       if (game !== 'tabao-rush') {
         for (const target of (game === 'rabakz' ? ['peek-poker', 'rabakz'] : ['peek-poker'])) {
-          await leader.getByRole('button', { name: 'Next', exact: true }).click();
+          await tvAction(h, leader, 'Next');
           await h.host.locator(`[data-game="${target}"][data-focused="true"]`).waitFor();
         }
       }
@@ -274,7 +275,7 @@ export default async function startGame(h) {
             return visible('.outgoing') && visible('.incoming');
           });
         } }),
-        leader.getByRole('button', { name: 'Select', exact: true }).click(),
+        tvAction(h, leader, 'Select'),
       ]);
       assert.ok(overlapSeen, 'Header strip contains both outgoing and incoming headings');
       await h.host.locator(`[data-game="${game}"][data-expanded="true"]`).waitFor();
@@ -286,7 +287,7 @@ export default async function startGame(h) {
       /** @type {number[][]} */
       const startPixels = [];
       await Promise.all([h.frameStrip(`${game}-start-crossfade`, h.host, { frames: 9, everyMs: 600, checkFrame: async () => { startPixels.push(await sample()); } }), (async () => {
-        await leader.getByRole('button', { name: 'Start', exact: true }).click();
+        await tvAction(h, leader, 'Start');
         if (game === 'rabakz') {
           await h.host.locator('.rz-question').getByRole('heading', { level: 1 }).waitFor();
           assert.ok((await h.host.locator('.rz-question').innerText()).trim().length, 'Real question is visible');
@@ -338,7 +339,8 @@ export default async function startGame(h) {
         await h.host.clock.install();
         for (let second = 0; second < 400; second++) {
           await h.host.clock.runFor(1000);
-          if (await leader.getByRole('button', { name: 'Continue', exact: true }).count()) break;
+          if (await h.host.locator('.game-final-hint').count()) break;
+          if (await canContinue(h)) await tvAction(h, leader, 'Continue');
         }
         await h.host.clock.resume();
         await h.shot('rabakz-game-final');
@@ -354,14 +356,15 @@ export default async function startGame(h) {
             }));
             if (resultsFrame++ < 3) outgoingSeen ||= visible;
           } }),
-          leader.getByRole('button', { name: 'Continue', exact: true }).click(),
+          tvAction(h, leader, 'Continue'),
         ]);
         const first = resultsPixels[0] ?? [], last = resultsPixels.at(-1) ?? [];
         assertRamp(resultsPixels);
         assert.ok(first.some((channel, index) => Math.abs(channel - (last[index] ?? channel)) > 13), 'Results change the surface from the game to the console');
         assert.ok(outgoingSeen, 'The first transition frames retain the visible outgoing Rabakz viewport');
         await h.host.getByRole('main', { name: 'Results', exact: true }).waitFor();
-        await leader.getByRole('heading', { name: 'Results', exact: true }).waitFor();
+        // D-355: Results heading is on TV; phone keeps the console remote and stats.
+        await leader.locator('.phone-game-page[data-results="true"]').waitFor();
         await h.shot('rabakz-results-tv');
         await h.shot('rabakz-results-leader', leader);
         await h.shot('rabakz-results-phone2', phones[1]);
@@ -369,16 +372,16 @@ export default async function startGame(h) {
         await h.host.evaluate(() => {
           const url = new URL(location.href); url.searchParams.delete('slow'); history.replaceState(null, '', url);
         });
-        await leader.getByRole('button', { name: 'Back to game picker', exact: true }).click();
+        await tvAction(h, leader, 'Back to game picker');
         await h.host.getByRole('main', { name: 'Game picker', exact: true }).waitFor();
         await h.shot('rabakz-returned-picker');
         assert.equal(await h.host.locator('.player-count').innerText(), '2 of 8 players');
         for (const [index, phone] of phones.entries()) {
-          assert.equal(await phone.locator('.phone-id strong').innerText(), names[index]);
+          assert.equal(await phone.locator('.ka-controller-player strong').innerText(), names[index]);
           await h.shot(`rabakz-returned-picker-phone${String(index + 1)}`, phone);
         }
-        await leader.getByRole('button', { name: 'Select', exact: true }).click();
-        await leader.getByRole('button', { name: 'Start', exact: true }).click();
+        await tvAction(h, leader, 'Select');
+        await tvAction(h, leader, 'Start');
         await h.host.locator('.rz-question').waitFor();
         for (const [index, phone] of phones.entries()) {
           await phone.getByRole('main', { name: 'Controller', exact: true }).waitFor();

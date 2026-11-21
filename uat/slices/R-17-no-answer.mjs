@@ -1,3 +1,4 @@
+import { tvAction } from '../../tools/uat/tv-select.js';
 // RZ-005, RZ-007: solo skip and idle timeout through real paired phone input.
 import assert from 'node:assert/strict';
 /** @param {import('../../tools/uat/harness.ts').Harness} h */
@@ -12,12 +13,13 @@ export default async function noAnswer(h) {
   await h.waitSeated(phone, 'Guest');
   await phone.getByRole('button', { name: 'Pick a game', exact: true }).click();
   for (const id of ['peek-poker', 'rabakz']) {
-    await phone.getByRole('button', { name: 'Next', exact: true }).click();
+    await tvAction(h, phone, 'Next');
     await h.host.locator(`[data-game="${id}"][data-focused="true"]`).waitFor();
   }
-  await phone.getByRole('button', { name: 'Select', exact: true }).click();
-  await phone.getByRole('region', { name: 'Game settings' }).waitFor();
-  await phone.getByRole('button', { name: 'Start', exact: true }).click();
+  await tvAction(h, phone, 'Select');
+  // D-355: game settings live on the TV; the phone supplies the remote.
+    await h.host.locator('.game-tile[data-expanded="true"] .game-setup-mirror').waitFor();
+  await tvAction(h, phone, 'Start');
   await h.host.locator('.rz-question').waitFor();
   const live = phone.locator('.ka-private-panel:not(.ka-private-ghost)');
   /** @param {() => Promise<boolean>} ready @param {string} description */

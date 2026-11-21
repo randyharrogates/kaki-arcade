@@ -45,6 +45,23 @@ export default async function hostKeyboard(h) {
   async function activate(name) {
     /** @type {Record<string, string>} */
     const keys = { 'Pick a game': 'Enter', Next: 'ArrowRight', Previous: 'ArrowLeft', Select: 'Enter', Start: 'Enter', Back: 'Escape', 'Teams off': 'KeyT' };
+    if (name === 'Start' && await h.host.locator('.game-tile[data-expanded="true"] .setup-mirror-row[data-focused="true"]').count()) {
+      for (let i = 0; i < 12; i++) {
+        const row = h.host.locator('.game-tile[data-expanded="true"] .setup-mirror-row[data-focused="true"]');
+        if (await row.locator('dt').innerText() === '○ Start') break;
+        const before = await row.locator('dt').innerText();
+        await h.host.keyboard.press('ArrowDown');
+        await h.until(async () => await row.locator('dt').innerText() !== before, { label: 'Keyboard focuses TV Start', timeoutMs: 1800 });
+      }
+    }
+    if (name === 'Start' && await h.host.locator('.team-screen').count()) {
+      for (let i = 0; i < 12 && !await h.host.locator('.team-screen footer button[data-focused="true"]').count(); i++) {
+        const before = await h.host.locator('.team-player[data-focused="true"]').getAttribute('data-seat');
+        await h.host.keyboard.press('ArrowDown');
+        await h.until(async () => await h.host.locator('.team-screen footer button[data-focused="true"]').count() === 1 || await h.host.locator('.team-player[data-focused="true"]').getAttribute('data-seat') !== before, { label: 'Keyboard focuses team Start', timeoutMs: 1800 });
+      }
+      await h.host.keyboard.press('Enter'); return;
+    }
     const key = keys[name];
     if (key && !(name === 'Start' && await h.host.getByRole('main', { name: 'Team setup' }).count())) {
       await h.host.keyboard.press(key); await h.host.waitForTimeout(600); return;
@@ -74,7 +91,8 @@ export default async function hostKeyboard(h) {
   await smallShot('20-host-picker-720p');
   await activate('Select');
   await h.host.waitForTimeout(600);
-  assert.equal(await h.host.locator('.picker-screen .host-hints').textContent(), 'Enter: startEsc: back');
+  // C-37c / D-355: a phone leader gets controller hints, even after TV keyboard input.
+  assert.equal(await h.host.locator('.picker-screen .host-hints').textContent(), 'Esc: back');
   await checkSafe();
   await namedShot('10-host-picker-heading');
   await activate('Start');
@@ -117,7 +135,7 @@ export default async function hostKeyboard(h) {
   await smallShot('24-host-lobby-crowded-720p');
   await h.host.evaluate(() => { Object.defineProperty(navigator, 'getGamepads', { configurable: true, value: () => [] }); window.dispatchEvent(Object.assign(new Event('gamepaddisconnected'), { gamepad: { index: 0 } })); });
   await activate('Pick a game'); await activate('Select');
-  await h.host.getByRole('heading', { name: 'WWWWWWWWWWWW starts on their phone', exact: true }).waitFor();
+  await h.host.getByRole('heading', { name: 'WWWWWWWWWWWW starts with ○', exact: true }).waitFor();
   await checkSafe(); await namedShot('14-host-picker-long-name');
   await activate('Back'); await activate('Back');
   await h.host.keyboard.press('KeyJ');
@@ -136,8 +154,9 @@ export default async function hostKeyboard(h) {
     await smallShot('22-host-start-8-wide-720p');
     await activate('Teams off'); await activate('Start');
     await h.host.getByRole('main', { name: 'Team setup' }).waitFor();
-    assert.equal(await h.host.locator('.team-screen footer [role="status"]').innerText(), 'Tap your side on your phone. WWWWWWWWWWWW starts.');
-    assert.match(await h.host.locator('.team-keyboard-hints').innerText(), /Arrows and Enter: choose/);
+    // C-37c / D-355: phone leadership retains controller hints after keyboard use.
+    assert.equal(await h.host.locator('.team-screen footer [role="status"]').innerText(), 'Stick: move · WWWWWWWWWWWW: D-pad selects player · ○ pick / drop / Start · × back');
+    assert.equal(await h.host.locator('.team-keyboard-hints').count(), 0);
     await h.host.keyboard.press('ArrowRight'); await checkSafe(); await namedShot('07-host-team-setup-8');
     await activate('Start');
   } else {

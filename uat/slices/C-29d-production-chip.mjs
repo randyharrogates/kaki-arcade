@@ -1,3 +1,4 @@
+import { tvAction, canContinue } from '../../tools/uat/tv-select.js';
 import { chooseLevel, readyPhones } from './T-17-one-level.mjs';
 // PLAT-034, PLAT-035; D-315. Production pixels through real paired inputs only.
 import assert from 'node:assert/strict';
@@ -58,11 +59,11 @@ export default async function productionChip(h) {
       const leader = phones[0]; assert.ok(leader);
       await leader.getByRole('button', { name: 'Pick a game', exact: true }).click();
       for (let n = 0; n < 3 && !await h.host.locator(`[data-game="${game}"][data-focused="true"]`).count(); n++) {
-        await leader.getByRole('button', { name: 'Next', exact: true }).click(); await leader.waitForTimeout(400);
+        await tvAction(h, leader, 'Next');
       }
       await h.host.locator(`[data-game="${game}"][data-focused="true"]`).waitFor();
-      await leader.getByRole('button', { name: 'Select', exact: true }).click();
-      await leader.getByRole('button', { name: 'Start', exact: true }).click();
+      await tvAction(h, leader, 'Select');
+      await tvAction(h, leader, 'Start');
       if (game === 'tabao-rush') {
         await chooseLevel(h,leader);
         const tutorial = h.host.locator('.tr-tutorial:not([hidden])');
@@ -96,8 +97,7 @@ export default async function productionChip(h) {
         if (game === 'rabakz') {
           await until(async () => {
             if (await h.host.locator('.rz-results').isVisible()) return true;
-            const button = leader.getByRole('button', { name: 'Continue', exact: true });
-            if (await button.isVisible()) await button.click();
+            if (await canContinue(h)) await tvAction(h, leader, 'Continue');
             return false;
           }, 'Rabakz results');
           await capture('rabakz-results');

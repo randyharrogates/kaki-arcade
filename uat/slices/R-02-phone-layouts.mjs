@@ -1,3 +1,4 @@
+import { tvAction, canContinue } from '../../tools/uat/tv-select.js';
 // RZ-003, RZ-005: real console, two paired phones, no injected game state.
 import assert from 'node:assert/strict';
 import { readFile, readdir } from 'node:fs/promises';
@@ -31,11 +32,11 @@ export default async function phoneLayouts(h) {
   }
   await leader.getByRole('button', { name: 'Pick a game', exact: true }).click();
   for (const target of ['peek-poker', 'rabakz']) {
-    await leader.getByRole('button', { name: 'Next', exact: true }).click();
+    await tvAction(h, leader, 'Next');
     await h.host.locator(`[data-game="${target}"][data-focused="true"]`).waitFor();
   }
-  await leader.getByRole('button', { name: 'Select', exact: true }).click();
-  await leader.getByRole('button', { name: 'Start', exact: true }).click();
+  await tvAction(h, leader, 'Select');
+  await tvAction(h, leader, 'Start');
   await h.host.locator('.rz-question').waitFor();
   /** @param {string} name */
   const capture = async name => {
@@ -92,13 +93,14 @@ export default async function phoneLayouts(h) {
   await leader.getByRole('button',{name:'Menu',exact:true}).click();
   await h.host.clock.runFor(100);
   for (const [i,phone] of phones.entries()) {
-    await phone.getByRole('dialog',{name:'Paused',exact:true}).waitFor();
-    assert.equal(await phone.locator('.ka-private-panel:not(.ka-private-ghost)').isVisible(),true,'Strip remains beneath Paused veil');
+    // D-355: the phone shows a pause remote; the private strip returns on Resume.
+    await phone.locator('.phone-game-page[data-paused="true"]').waitFor();
+    assert.equal(await phone.locator('.ka-private-panel:not(.ka-private-ghost)').count(), 0, 'D-355 pause replaces the game panel with the console remote');
     await h.shot(`console-paused-667-phone${String(i+1)}`,phone);
   }
-  await leader.getByRole('button',{name:'Resume',exact:true}).click();
+  await tvAction(h, leader, 'Resume');
   await h.host.clock.runFor(100);
-  for (const phone of phones) await phone.getByRole('dialog',{name:'Paused',exact:true}).waitFor({state:'hidden'});
+  for (const phone of phones) { await phone.locator('.phone-game-page[data-paused="false"]').waitFor(); assert.equal(await phone.locator('.ka-private-panel:not(.ka-private-ghost)').isVisible(), true, 'Private strip returns on Resume'); }
   await leader.getByRole('button', { name: wrong[0], exact: true }).click();
   await h.host.clock.runFor(100);
   await leader.getByText('Locked out', { exact: true }).waitFor();
@@ -129,9 +131,10 @@ export default async function phoneLayouts(h) {
     await leader.getByRole('region', { name: 'Private display' }).getByText('Skipped', { exact: true }).waitFor();
     await h.host.clock.runFor(4500);
     if (round === 5) {
-      await leader.getByRole('button',{name:'Continue',exact:true}).waitFor();
+      // D-355: the TV scoreboard offers Continue; the leader uses Circle.
+      await h.until(() => canContinue(h), { label: 'TV scoreboard', timeoutMs: 15000 });
       await capture('scoreboard-continue');
-      await leader.getByRole('button',{name:'Continue',exact:true}).click();
+      await tvAction(h, leader, 'Continue');
       await h.host.clock.runFor(100);
     }
   }
@@ -157,6 +160,8 @@ export default async function phoneLayouts(h) {
       await phone.goto(`${h.origin}${fixture}?leader=${i === 0 ? '1' : '0'}&state=${state}`);
       await phone.waitForFunction(() => document.documentElement.dataset.rzReady === '1');
       await phone.getByText(state === 'waiting' ? 'You join at the next question' : '2nd · 700',{exact:true}).waitFor();
+      // This isolated game-layout fixture bypasses the console menu adapter deliberately.
+      // Keep its game-level Continue assertion; the paired path above uses D-355 Circle.
       assert.equal(await phone.getByRole('button',{name:'Continue',exact:true}).count(),state === 'scoreboard' && i === 0 ? 1 : 0);
       await h.shot(`${state}-${String(width)}-phone${String(i+1)}`,phone);
     }

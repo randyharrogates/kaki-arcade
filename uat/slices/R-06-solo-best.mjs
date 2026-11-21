@@ -1,3 +1,4 @@
+import { tvAction, canContinue } from '../../tools/uat/tv-select.js';
 // RZ-013, RZ-015, DATA-002. Run outside the sandbox; inspect every TV still.
 import assert from 'node:assert/strict';
 /** @param {import('../../tools/uat/harness.ts').Harness} h */
@@ -21,11 +22,12 @@ export default async function soloBest(h) {
   await h.waitSeated(phone, 'Guest');
   await phone.getByRole('button', { name: 'Pick a game', exact: true }).click();
   for (const id of ['peek-poker', 'rabakz']) {
-    await phone.getByRole('button', { name: 'Next', exact: true }).click();
+    await tvAction(h, phone, 'Next');
     await h.host.locator(`[data-game="${id}"][data-focused="true"]`).waitFor();
   }
-  await phone.getByRole('button', { name: 'Select', exact: true }).click();
-  await phone.getByRole('region', { name: 'Game settings' }).waitFor();
+  await tvAction(h, phone, 'Select');
+  // D-355: game settings live on the TV; the phone supplies the remote.
+    await h.host.locator('.game-tile[data-expanded="true"] .game-setup-mirror').waitFor();
   /** @type {string[][]} */
   const shown = [];
   for (let match = 0; match < 4; match++) {
@@ -44,7 +46,7 @@ export default async function soloBest(h) {
         }));
       });
       assert.ok(Object.keys(answers).length >= 20, 'Mixed defaults have enough unique prompts for two matches');
-      await phone.getByRole('button', { name: 'Start', exact: true }).click();
+      await tvAction(h, phone, 'Start');
       await h.host.locator('.rz-question').waitFor();
       if (match) await h.host.getByText(`Best ${match === 1 ? '100' : '200'}`, { exact: false }).first().waitFor();
       else assert.equal(await h.host.getByText(/Best \d/).count(), 0, 'First match has no Best line');
@@ -84,9 +86,8 @@ export default async function soloBest(h) {
           await h.shot('match-2-reveal-best-tv');
         }
         if (round === 4) {
-          await advanceUntil(async () => await phone.getByRole('button', { name: 'Continue', exact: true }).count() > 0, 'mid-match scoreboard');
-          const next = phone.getByRole('button', { name: 'Continue', exact: true });
-          await next.waitFor(); await next.click(); await h.host.clock.runFor(1000);
+          await advanceUntil(async () => await canContinue(h), 'mid-match scoreboard');
+          await tvAction(h, phone, 'Continue'); await h.host.clock.runFor(1000);
         }
       }
       await advanceUntil(async () => await h.host.locator('.rz-solo').count() > 0, 'solo results', 34);
@@ -130,11 +131,12 @@ export default async function soloBest(h) {
       await h.shot(`match-${String(match + 1)}-end-tv`);
       shown.push(prompts);
       if (match < 3) {
-        await phone.getByRole('button', { name: 'Continue', exact: true }).click();
-        await phone.getByRole('button', { name: 'Back to game picker', exact: true }).click();
+        await tvAction(h, phone, 'Continue');
+        await tvAction(h, phone, 'Back to game picker');
         await h.host.getByRole('main', { name: 'Game picker', exact: true }).waitFor();
-        await phone.getByRole('button', { name: 'Select', exact: true }).click();
-        await phone.getByRole('region', { name: 'Game settings' }).waitFor();
+        await tvAction(h, phone, 'Select');
+        // D-355: game settings live on the TV; the phone supplies the remote.
+    await h.host.locator('.game-tile[data-expanded="true"] .game-setup-mirror').waitFor();
       }
     }, 240000);
   }
@@ -160,12 +162,13 @@ export default async function soloBest(h) {
   await h.waitSeated(phone, 'Guest');
   await phone.getByRole('button', { name: 'Pick a game', exact: true }).click();
   for (const id of ['peek-poker', 'rabakz']) {
-    await phone.getByRole('button', { name: 'Next', exact: true }).click();
+    await tvAction(h, phone, 'Next');
     await h.host.locator(`[data-game="${id}"][data-focused="true"]`).waitFor();
   }
-  await phone.getByRole('button', { name: 'Select', exact: true }).click();
-  await phone.getByRole('region', { name: 'Game settings' }).waitFor();
-  await phone.getByRole('button', { name: 'Start', exact: true }).click();
+  await tvAction(h, phone, 'Select');
+  // D-355: game settings live on the TV; the phone supplies the remote.
+    await h.host.locator('.game-tile[data-expanded="true"] .game-setup-mirror').waitFor();
+  await tvAction(h, phone, 'Start');
   await h.host.getByText('Best 1550', { exact: false }).first().waitFor();
   const fit = await h.host.locator('.rz-play-best').first().evaluate(element => {
     // Count lines by height: inline icons (the thinking dots) sit at a different top on the same line.
@@ -194,16 +197,18 @@ export default async function soloBest(h) {
   // Joining while the picker is open shows "<leader> is choosing", not "You're in". Today the phone's
   // held mid-match seat still counts, so it is seated again as "Friend 2" (C-17 follow-up: one phone, one seat).
   try {
-    await second.getByRole('heading', { name: /is choosing/ }).waitFor({ timeout: 45000 });
+    // D-355: followers keep status, without a phone picker heading.
+    await second.locator('.phone-menu-status').filter({ hasText: /chooses/ }).waitFor({ timeout: 45000 });
     // The picker shows no seat list; Friend's seat is proved below when Friend appears in the match.
   } catch (error) {
     await h.shot('fault-friend-after-rescan-phone', second, undefined, false);
     await h.shot('fault-friend-after-rescan-tv');
     throw error;
   }
-  await phone.getByRole('button', { name: 'Select', exact: true }).click();
-  await phone.getByRole('region', { name: 'Game settings' }).waitFor();
-  await phone.getByRole('button', { name: 'Start', exact: true }).click();
+  await tvAction(h, phone, 'Select');
+  // D-355: game settings live on the TV; the phone supplies the remote.
+    await h.host.locator('.game-tile[data-expanded="true"] .game-setup-mirror').waitFor();
+  await tvAction(h, phone, 'Start');
   // Until C-17, the rescanned phone has a second seat ("Friend 2") beside its held "Friend" seat.
   const friend = h.host.locator('.rz-seat-name').filter({ hasText: 'Friend' }).first();
   for (let i = 0; i < 60 && !(await friend.count()); i++) await h.host.clock.runFor(500);
@@ -214,9 +219,10 @@ export default async function soloBest(h) {
   await h.host.keyboard.press('Escape');
   await h.host.getByRole('button', { name: 'Quit to picker', exact: true }).click();
   await h.host.getByRole('main', { name: 'Game picker', exact: true }).waitFor();
-  await phone.getByRole('button', { name: 'Select', exact: true }).click();
-  await phone.getByRole('region', { name: 'Game settings' }).waitFor();
-  await phone.getByRole('button', { name: 'Start', exact: true }).click();
+  await tvAction(h, phone, 'Select');
+  // D-355: game settings live on the TV; the phone supplies the remote.
+    await h.host.locator('.game-tile[data-expanded="true"] .game-setup-mirror').waitFor();
+  await tvAction(h, phone, 'Start');
   await h.host.locator('.rz-question').waitFor();
   assert.equal(await h.host.getByText(/(?:Best \d|New best)/).count(), 0);
   await h.shot('two-player-start-no-best-tv');

@@ -1,3 +1,4 @@
+import { tvAction, canContinue } from '../../tools/uat/tv-select.js';
 import assert from 'node:assert/strict';
 
 /** PLAT-022, PLAT-024, PP-032, RZ-032: real eight-phone matches, accelerated only with the browser clock.
@@ -33,12 +34,12 @@ export default async function finalHint(h) {
       await leader.getByRole('button', { name: 'Pick a game', exact: true }).click();
       for (let i = 0; i < 3 && !(await h.host.locator(`[data-game="${game}"][data-focused="true"]`).count()); i++) {
         const previous = await h.host.locator('[data-game][data-focused="true"]').getAttribute('data-game');
-        await leader.getByRole('button', { name: 'Next', exact: true }).click();
+        await tvAction(h, leader, 'Next');
         await h.host.waitForFunction(previous => document.querySelector('[data-game][data-focused="true"]')?.getAttribute('data-game') !== previous, previous);
       }
       await h.host.locator(`[data-game="${game}"][data-focused="true"]`).waitFor();
-      await leader.getByRole('button', { name: 'Select', exact: true }).click();
-      if (teams) await leader.getByRole('button', { name: 'Teams', exact: true }).click();
+      await tvAction(h, leader, 'Select');
+      if (teams) await tvAction(h, leader, 'Teams');
       // Read the shipped bank on the host, as in R-08, solely as an answer oracle.
       const answers = scoring ? await h.host.evaluate(async () => {
         const path = '/@id/__x00__virtual:rabakz-bank';
@@ -55,11 +56,12 @@ export default async function finalHint(h) {
       const answered = new Set();
       // Install the fake clock before Start, so the game's timers are created on it.
       if (!installed) { await h.host.clock.install(); installed = true; }
-      await leader.getByRole('button', { name: 'Start', exact: true }).click();
+      await tvAction(h, leader, 'Start');
       if (teams) {
         await h.host.getByRole('main', { name: 'Team setup', exact: true }).waitFor();
-        await leader.getByRole('region', { name: 'Pick a side' }).waitFor();
-        await leader.getByRole('button', { name: 'Start', exact: true }).click();
+        // D-355: team choices are on the TV.
+    await h.host.locator('.team-screen').waitFor();
+        await tvAction(h, leader, 'Start');
       }
       await h.host.locator(game === 'peek-poker' ? '.pp-table' : '.rz-question').waitFor();
       // Unanswered rounds use the games' normal timeout and automatic scoreboard continuation.
@@ -79,6 +81,7 @@ export default async function finalHint(h) {
               }
             }
           }
+          if (game === 'rabakz' && !await h.host.locator('.game-final-hint').count() && await canContinue(h)) await tvAction(h, leader, 'Continue');
           await h.host.clock.runFor(100);
         }
         if (!(await h.host.locator('.game-final-hint').count())) {
@@ -158,7 +161,7 @@ export default async function finalHint(h) {
           });
           observer.observe(document.body, { childList: true, subtree: true });
         });
-        await leader.getByRole('button', { name: 'Continue', exact: true }).click();
+        await tvAction(h, leader, 'Continue');
         await h.host.locator('.outgoing .game-final-layer').waitFor();
         await h.frameStrip('rabakz-final-exit', h.host, { frames: 6, everyMs: 80, checkFrame: async index => {
           const state = await h.host.evaluate(index => {

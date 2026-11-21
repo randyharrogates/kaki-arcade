@@ -1,3 +1,4 @@
+import { tvAction, canContinue } from '../../tools/uat/tv-select.js';
 import assert from 'node:assert/strict';
 /** PLAT-007, PLAT-034, PLAT-035. Real Rabakz session; no injected game state.
  * @param {import('../../tools/uat/harness.ts').Harness} h
@@ -10,10 +11,10 @@ export default async function rejoinSeat(h) {
   const third = (await h.joinPhone('Cloud')).page;
   await leader.getByRole('button', { name: 'Pick a game', exact: true }).click();
   for (const target of ['peek-poker', 'rabakz']) {
-    await leader.getByRole('button', { name: 'Next', exact: true }).click();
+    await tvAction(h, leader, 'Next');
     await h.host.locator(`[data-game="${target}"][data-focused="true"]`).waitFor();
   }
-  await leader.getByRole('button', { name: 'Select', exact: true }).click();
+  await tvAction(h, leader, 'Select');
   const answers = await h.host.evaluate(async () => {
     const path = '/@id/__x00__virtual:rabakz-bank';
     /** @type {unknown} */
@@ -26,7 +27,7 @@ export default async function rejoinSeat(h) {
       return (data.questions ?? []).map(q => [q.prompt, q.options[q.correct]]);
     }));
   });
-  await leader.getByRole('button', { name: 'Start', exact: true }).click();
+  await tvAction(h, leader, 'Start');
   await h.host.locator('.rz-question').waitFor();
   await second.locator('.ka-controller-header').waitFor();
   /** @param {import('playwright').Page} page */
@@ -38,8 +39,7 @@ export default async function rejoinSeat(h) {
   await second.getByRole('button', { name: right, exact: true }).click();
   await h.host.locator('.rz-frame[data-reveal="true"]').waitFor();
   // The reveal waits for the leader's Continue (or its own longer timer): press it when offered.
-  const next = leader.getByRole('button', { name: 'Continue', exact: true });
-  if (await next.waitFor({ timeout: 5000 }).then(() => true, () => false)) await next.click().catch(() => undefined);
+  if (await canContinue(h)) await tvAction(h, leader, 'Continue');
   await h.host.locator('.rz-frame:not([data-reveal])').waitFor({ timeout: 60000 });
   const before = await identity(second);
   const beforeScore = await second.getByText(/^Score \d+$/).innerText();

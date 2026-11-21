@@ -1,3 +1,4 @@
+import { tvAction } from '../../tools/uat/tv-select.js';
 import { chooseLevel, readyPhones } from './T-17-one-level.mjs';
 import assert from 'node:assert/strict';
 import { walkPoints } from '../../tools/uat/walk.js';
@@ -80,8 +81,8 @@ export default async function tutorial(h) {
   async function start() {
     await leader.getByRole('button', { name: 'Pick a game', exact: true }).click();
     await h.host.locator('[data-game="tabao-rush"][data-focused="true"]').waitFor();
-    await leader.getByRole('button', { name: 'Select', exact: true }).click();
-    await leader.getByRole('button', { name: 'Start', exact: true }).click();
+    await tvAction(h, leader, 'Select');
+    await tvAction(h, leader, 'Start');
     await chooseLevel(h,leader);
     const tutorialUp = h.host.locator('.tr-tutorial[data-step="1"]:not([hidden])');
     await readyPhones(phones);
@@ -187,10 +188,10 @@ export default async function tutorial(h) {
     await h.host.clock.pauseAt(await h.host.evaluate(() => Date.now()) + 50);
     try {
       // Execute every simulation frame, yielding between chunks for real WebRTC delivery.
-      await h.until(async () => await leader.getByRole('button', { name: 'Play again', exact: true }).isVisible(),
+      await h.until(async () => await h.host.getByRole('main', { name: 'Results', exact: true }).isVisible(),
         { label: 'Completed real round offers Play again', stepMs: 5000, timeoutMs: 230000 });
     } finally { await h.host.clock.resume(); }
-    await leader.getByRole('button', { name: 'Play again', exact: true }).click();
+    await tvAction(h, leader, 'Play again');
     await chooseLevel(h,leader);
     const pickerGone = h.host.locator('.tr-cook-picker[hidden]');
     await h.host.locator('.tr-cook-picker:not([hidden])').waitFor();
