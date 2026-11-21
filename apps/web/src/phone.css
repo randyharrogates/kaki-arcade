@@ -249,3 +249,8 @@
 .phone-menu-details .setup-field-heading { flex-basis: var(--ka-space-89); }
 .phone-menu-details .phone-game-setup footer { position: sticky; bottom: 0; flex-shrink: 0; background: var(--ka-panel-treatment); padding-block: var(--ka-space-8); z-index: 1; }
 .phone-menu-details .setup-option-grid { overflow-y: auto; max-height: calc(100dvh - var(--ka-space-233)); }
+
+/* PLAT-022, D-377: portrait Results shows only the rotate prompt; CSS follows orientation at once, before the controller re-measures. */
+@media (orientation: portrait) {
+  .phone-game-page[data-results="true"] .phone-game-controls { display: none; }
+}
