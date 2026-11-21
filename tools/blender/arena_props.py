@@ -168,14 +168,20 @@ def build(level, look, out):
     K.lights()
     # Blender orthographic scale is frame WIDTH in landscape, hence 1920/120.
     K.render('background', 1920, 1080, (0, camera(level)['Y0'], 0), 60, 16, transparent=True)
-    # Reuse the level pipeline's contact-only receiver cleaning (D-331).
-    sys.path.insert(0, str(Path(__file__).resolve().parents[1]/'assets'))
-    from PIL import Image
-    from pipeline import clean_background
-    path = out/'background.png'
-    with Image.open(path) as image:
-        cleaned = clean_background(image, level)
-    cleaned.save(path)
+    # Reuse the level pipeline's contact-only receiver cleaning (D-331). Blender's Python has no
+    # PIL, so the pipeline's own interpreter (KAKI_PIPELINE_PYTHON, else python3) runs it.
+    clean = (
+        "import json,sys; sys.path.insert(0, sys.argv[1]); from PIL import Image; from pipeline import clean_background; "
+        "level=json.loads(open(sys.argv[2]).read()); image=Image.open(sys.argv[3]); "
+        "clean_background(image, level).save(sys.argv[3])")
+    import subprocess, os, tempfile
+    with tempfile.NamedTemporaryFile('w', suffix='.json', delete=False) as handle:
+        json.dump(level, handle)
+    try:
+        subprocess.run([os.environ.get('KAKI_PIPELINE_PYTHON', 'python3'), '-c', clean,
+                        str(Path(__file__).resolve().parents[1]/'assets'), handle.name, str(out/'background.png')], check=True)
+    finally:
+        os.unlink(handle.name)
     write_exports(level, out)
 
 
@@ -191,4 +197,11 @@ def main():
 
 
 if __name__ == '__main__':
-    main()
+    # A Python error under `blender -P` still exits 0; exit non-zero so the pipeline never stamps a failed bake.
+    try:
+        main()
+    except BaseException:
+        import os, traceback
+        traceback.print_exc()
+        sys.stdout.flush(); sys.stderr.flush()
+        os._exit(1)
