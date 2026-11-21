@@ -2317,3 +2317,8 @@ triggers delivery. This corrects the earlier incomplete architecture paste block
 **D-386 · 2026-11-21 · Claude, integrator, from T-21 round 8** (TR-058; D-220; A-11).
 - **Versus order-card step icons: 34 px for up to three icons, 28 px for four**, drawn from the 34 px A-11 frames (downscaled, never upscaled from the 17 px half-detail frames), in one row centred in the band between the title and the urgency mark / patience bar. The 144 px versus card stays as it is: widening it to 167 px would push the five-card versus rows into the centre clock band (VERSUS_CLOCK_WIDTH).
 - Options: (a) 34/28 px on the 144 px card (chosen); (b) widen cards to 167 px for 34 px everywhere (breaks the versus band layout); (c) 17 px half-detail frames (too small to read from the sofa).
+
+**D-387 · 2026-11-21 · Claude, integrator, from the T-21 round 6–9 review** (TR-058; DESIGN §6; D-220, D-386).
+- **Versus order-card dish titles are 21 px (tvType.label), on up to two lines, with the canvas width squeeze as a last resort.** DESIGN §6 asks for 34 px for text read in play; on the 144 px versus card a 34 px dish name plus one 34 px icon row and the patience bar cannot fit (a 34 px title must end by y 40; even "Chicken rice" needs two 34 px lines). The step icons carry the recipe at 34 px (28 px for four), and the co-op cards keep 34 px titles. This was main's fallback behaviour before T-21; it is now logged.
+- **Icon gaps: 13 px (D-220) for two or three icons, 5 px only for four** (4 × 28 + 3 × 5 = 127 within the 128 px inner width).
+- Options: (a) 21 px versus titles (chosen); (b) widen the card to fit 34 px titles (breaks the versus band layout, as in D-386); (c) drop the icon row on versus cards (loses the recipe steps players cook from).
