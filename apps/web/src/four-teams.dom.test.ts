@@ -4,11 +4,12 @@ import { readFile } from 'node:fs/promises';
 import { expect, it } from 'vitest';
 import { chromium } from 'playwright';
 import { build } from 'vite';
+import { rabakzBank } from '@kaki/content-rabakz/vite';
 it('PLAT-025 fixed quadrants and phone choices fit with reduced motion', async () => {
   const entry = fileURLToPath(new URL('./four-teams-dom-fixture.tsx', import.meta.url));
   const route = fileURLToPath(new URL('./team-setup-route.tsx', import.meta.url));
   const resultsRoute = fileURLToPath(new URL('./results.tsx', import.meta.url));
-  const bundle = await build({ configFile: false, build: { target: 'esnext', write: false, lib: { entry, formats: ['es'], name: 'fixture' } }, esbuild: { jsx: 'automatic', jsxImportSource: 'preact' }, plugins: [{ name: 'four-team-fixture', resolveId(id) { return id === entry ? id : undefined; }, load(id) {
+  const bundle = await build({ configFile: false, build: { target: 'esnext', write: false, lib: { entry, formats: ['es'], name: 'fixture' }, rolldownOptions: { output: { codeSplitting: false } } }, esbuild: { jsx: 'automatic', jsxImportSource: 'preact' }, plugins: [rabakzBank(), { name: 'four-team-fixture', resolveId(id) { return id === entry ? id : undefined; }, load(id) {
     if (id !== entry) return;
     return `import { render } from 'preact'; import { TeamSetup, PhoneTeams } from '${route}'; import { Results } from '${resultsRoute}';
       const players = Array.from({length:8}, (_,i)=>({id:String(i),seat:i+1,name:'Player '+(i+1),colour:'seat-1',team:i%4}));
