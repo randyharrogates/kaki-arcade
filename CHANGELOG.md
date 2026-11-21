@@ -2,6 +2,10 @@
 
 Newest first. One entry per closed slice, naming the requirement IDs.
 
+## 2026-11-22 — C-55 TV headers
+
+- Game TV headers keep clear of the room code; the Rabakz scoreboard's automatic-continue hint is readable again (PLAT-034, C-55).
+
 ## 2026-11-22 — C-54 phone presses
 
 - A new tap on a phone button always counts, even if the previous release was never delivered (CTRL-001, CTRL-002, C-54).

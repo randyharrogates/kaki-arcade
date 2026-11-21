@@ -219,4 +219,4 @@ that cannot reach the host directly. The fourth review's open items, to brief on
 | C-52 | Picker tiles still jump on two quick moves after C-48 (C-09 rerun 5: same 175 ms jump, size and position; new jumps at 427 ms) | PLAT-020 | — | — | merged, UAT pending (C-09) |
 | C-53 | After C-51, long phone status text overprints "Connected" at 667 × 375 (C-11 rerun 5: team refusal and "Stick to move") | CTRL-001, PLAT-025 | — | — | merged, UAT pending (C-11) |
 | C-54 | A new pointerdown on the same option is swallowed when an earlier release was missed (X-08 r19 audit of the soak's lost Rabakz answer) | CTRL-001, CTRL-002 | — | — | merged, soak pending (X-08 soak30c) |
-| C-55 | Rabakz scoreboard hint "automatic after N s" runs under the TV room-code panel (C-21 rerun 5) | PLAT-010 | — | — | in progress |
+| C-55 | Rabakz scoreboard hint "automatic after N s" runs under the TV room-code panel (C-21 rerun 5) | PLAT-034 | — | — | merged, UAT pending (C-21, R-08) |
