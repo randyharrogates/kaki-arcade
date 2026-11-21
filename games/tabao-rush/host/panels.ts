@@ -2,7 +2,7 @@ import { DISH_POINTS } from '../src/rules/orders';
 import { GOLD_BOX, POP_BOXES, VersusModel, orderX, teamTheme, versusProjectY, hudPlacement, hatchPosition, VERSUS_CARD_WIDTH, VERSUS_CLOCK_WIDTH } from './versus-model';
 import { TROLLEY_CADENCE, TROLLEY_WARNING } from '../src/rules/trolley';
 /* eslint-disable @typescript-eslint/prefer-for-of -- Indexed hot loops avoid iterator allocation. */
-import { fittedText, nameText, displayName, rejectionText, labelOrigin } from './text';
+import { fittedText, versusCardTitle, nameText, displayName, rejectionText, labelOrigin } from './text';
 import { botMarkerBox, cueLayout, drawCue, hasCue, levelBox, rejectionBox, markerPosition, markerBand, filledCells, placeCue, cuePulse } from './station-cue';
 import { Container, Sprite, Texture } from 'pixi.js';
 import { THEMES } from '../../../packages/ui/src/themes';
@@ -171,7 +171,7 @@ export function createPanels(stage:Container,assets:Assets,stationCount:number,l
       const patience=Math.ceil(order.remaining/order.total*89),urgency=orderUrgency(order.remaining,order.total);
       if(card.patience!==patience||card.urgency!==urgency){
         paper(card.ctx,cardWidth,HEIGHT);const recipe=RECIPE_LABELS.get(order.dish);
-        card.ctx.fillStyle=theme.panel.ink;fittedText(card.ctx,recipe?.name ?? order.dish,8,34,34,cardWidth-16,true,view.versus?21:34,1);
+        card.ctx.fillStyle=theme.panel.ink;if(view.versus)versusCardTitle(card.ctx,recipe?.name ?? order.dish);else fittedText(card.ctx,recipe?.name ?? order.dish,8,34,34,cardWidth-16,true,34,1);
         card.ctx.fillStyle=theme.panel.ink;fittedText(card.ctx,recipe?.steps ?? '',8,89,21,cardWidth-55,false,tvType.label);
         if(urgency===2){const c=card.ctx,x=cardWidth-34-8,y=HEIGHT-55;c.strokeStyle=theme.panel.ink;c.lineWidth=5;c.beginPath();c.moveTo(x+17,y);c.lineTo(x+34,y+34);c.lineTo(x,y+34);c.closePath();c.stroke();c.beginPath();c.moveTo(x+17,y+8);c.lineTo(x+17,y+21);c.stroke();c.fillStyle=theme.panel.ink;c.fillRect(x+15,y+26,5,5);}
         card.ctx.fillStyle=THEMES.console.panel.edge.colour;card.ctx.fillRect(8,HEIGHT-21,cardWidth-16,13);

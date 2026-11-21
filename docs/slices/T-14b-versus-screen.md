@@ -136,3 +136,29 @@ PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false):
   conformance cases account for its quiet periods. No test failures were reported.
 
 No git commands, commits, network, servers, DOM tests or browser tests were run.
+
+## Round 4 close-out (TR-058)
+
+The 144 px versus card now measures its full dish title at 34 px. Titles that
+fit retain that size; longer titles use 21 px and wrap to at most two lines,
+including Char kway teow. The second baseline is y 55, leaving the recipe band
+at y 89 clear, so card geometry and co-op cards are unchanged. No view fields
+were added.
+
+The all-dish unit check verifies complete text, width, permitted font sizes and
+clearance above the recipe band. The integrator's real-canvas check now calls
+the production title helper rather than duplicating its fitting arguments.
+
+Requests: integrator to rerun `text.dom.test.ts`, including “draws complete
+versus centre labels and every 144 px card title on a real canvas (TR-058)”.
+DOM/browser tests, git and commits were not run in this round.
+
+Round-4 validation after resuming the partial edits (sequential,
+VITEST_MAX_WORKERS=2 and PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false):
+
+- `text.test.ts`, `screen.test.ts`, `levels.test.ts` and `rules/versus.test.ts`:
+  129 tests passed across four files (298.02 seconds).
+- `tsc -b tsconfig.build.json`: passed.
+- ESLint on `text.ts`, `text.test.ts`, `text.dom.test.ts` and `panels.ts`:
+  passed with no warnings.
+- Design lint: passed, 678 files scanned.

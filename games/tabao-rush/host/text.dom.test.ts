@@ -51,8 +51,8 @@ it('draws complete versus centre labels and every 144 px card title on a real ca
     await page.addScriptTag({type:'module',content:`const fontStack=${JSON.stringify(fontStack)},tvType=${JSON.stringify(tvType)};${production}
       window.checkVersus=()=>{
         const ctx=document.createElement('canvas').getContext('2d'),results=[];
-        const cases=[...['Throw across','Sabo hatch','Gold order','Chicken','Plates'].map(value=>({value,width:110,size:21,lines:2})),...${JSON.stringify([...RECIPE_LABELS.values()].map(r=>r.name))}.map(value=>({value,width:128,size:34,lines:1}))];
-        for(const c of cases){const words=[];ctx.fillText=value=>words.push(value);fittedText(ctx,c.value,0,c.size,c.size,c.width,c.size===34,21,c.lines);results.push({expected:c.value,actual:words.join(' ')});}return results;
+        const cases=[...['Throw across','Sabo hatch','Gold order','Chicken','Plates'].map(value=>({value,width:110,size:21,lines:2})),...${JSON.stringify([...RECIPE_LABELS.values()].map(r=>r.name))}.map(value=>({value,width:128,size:34,lines:2}))];
+        for(const c of cases){const words=[];ctx.fillText=value=>words.push(value);if(c.size===34)versusCardTitle(ctx,c.value);else fittedText(ctx,c.value,0,c.size,c.size,c.width,false,21,c.lines);results.push({expected:c.value,actual:words.join(' ')});}return results;
       };`});
     await page.waitForFunction(()=>Reflect.has(window,'checkVersus'));
     const results=await page.evaluate(()=>(Reflect.get(window,'checkVersus') as ()=>{expected:string;actual:string}[])());

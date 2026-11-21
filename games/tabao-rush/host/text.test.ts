@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import { tvType } from '../../../packages/ui/src/type';
-import { fittedText, nameText, processing, rejectionText } from './text';
+import { fittedText, versusCardTitle, nameText, processing, rejectionText } from './text';
 it('wraps names at 34 and never paints a word beyond its region (TR-001, TR-030)',()=>{
   const drawn:{value:string;font:string}[]=[];
   const stub={font:'',measureText(value:string){return {width:value.length*17};},fillText(value:string){drawn.push({value,font:stub.font});}};
@@ -81,5 +81,22 @@ it('uses bold chip text and falls back for narrow versus card titles (TR-052, TR
   drawn.length=0;fittedText(ctx,'Chicken',0,34,34,128,true,21,1);expect(drawn[0]).toMatchObject({value:'Chicken'});expect(drawn[0]?.width).toBeLessThanOrEqual(128);
   for(const label of ['Throw across','Sabo hatch','Gold order','Chicken','Plates']){
     drawn.length=0;fittedText(ctx,label,5,21,21,110,false,21,2);expect(drawn.map(d=>d.value).join(' ')).toBe(label);expect(drawn.every(d=>d.width<=110)).toBe(true);
+  }
+});
+
+// A single-line fallback still drops Char kway teow at 21 px on real canvases.
+it('draws every versus dish title in the existing two-line title band (TR-058)',()=>{
+  for(const recipe of RECIPE_LABELS.values()){
+    const drawn:{value:string;width:number;y:number;size:number}[]=[];
+    const stub={font:'',measureText(value:string){return {width:value.length*parseFloat(stub.font)*0.6};},fillText(value:string,_x:number,y:number){drawn.push({value,width:stub.measureText(value).width,y,size:parseFloat(stub.font)});}};
+    versusCardTitle(stub as unknown as CanvasRenderingContext2D,recipe.name);
+    expect(drawn.map(line=>line.value).join(' '),recipe.name).toBe(recipe.name);
+    expect(drawn.length).toBeLessThanOrEqual(2);
+    for(const line of drawn){
+      expect(line.width).toBeLessThanOrEqual(128);
+      expect([21,34]).toContain(line.size);
+      // Even a full font-size descent leaves the recipe band at y=89 clear.
+      expect(line.y+line.size).toBeLessThanOrEqual(89);
+    }
   }
 });

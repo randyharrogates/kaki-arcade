@@ -49,3 +49,10 @@ export function labelOrigin(level:Level,tile:number,kind:'counter'|'ingredient'|
   const right=kind==='counter'?space[13]:nameInset(level,tile,1);
   return {x:left,y:kind==='station'?100:space[34],width:TILE-left-right,maxLines:kind==='station'?1:2};
 }
+
+/** Versus titles keep one body-size line when it fits; otherwise wrap at label size. */
+export function versusCardTitle(ctx:CanvasRenderingContext2D,value:string){
+  ctx.font=`${String(tvType.body)}px ${fontStack.display}`;
+  const size=ctx.measureText(value).width<=128?tvType.body:tvType.label;
+  fittedText(ctx,value,8,34,size,128,true,size,2);
+}
