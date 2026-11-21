@@ -86,7 +86,7 @@ for (const [arena, humans, seed] of [[1,3,808],[1,3,809],[2,3,808],[2,3,809],[3,
         const held = s.inventory.held[c.id]?.id ?? -1, a = anchors.get(c.id);
         washed ||= Object.values(s.stations ?? {}).some(t => t.type === 'sink' && t.workedAt === s.tick - 1 && t.worker === s.players.find(p => p.id === c.id)?.seat);
         const worked = Object.values(s.stations ?? {}).some(t => t.workedAt === s.tick - 1 && t.worker === s.players.find(p => p.id === c.id)?.seat);
-        if (!a || Math.hypot(c.x-a.x,c.y-a.y) > 0.3 || a.held !== held || worked || yielded) {
+        if (!a || Math.hypot(c.x-a.x,c.y-a.y) > 0.3 || a.held !== held || worked) {
           if (a && s.tick - a.at > 1) spells.push({ cook: c.id, ticks: s.tick - a.at, held: a.held !== -1, endedWithYield: yielded });
           anchors.set(c.id, { x: c.x, y: c.y, held, at: s.tick });
         }

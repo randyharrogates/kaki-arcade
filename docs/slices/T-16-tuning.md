@@ -139,7 +139,10 @@ The fix in `games/tabao-rush/src/rules/bots.ts:180` assigns the second worker to
 
 `tuning.test.ts` compares two active cooks against one on all 8 levels × seeds 808/809/810, using identical setup and rotated spawns. It also retains the real-threshold proposal-spread and adjacent-level assertions. All 24 two-versus-one comparisons and both real-threshold tuning assertions pass: 125 tests passed, no new expected failures. The pre-existing `bots.test.ts` crew-star expected failure remains unchanged.
 
-## D-248: full boards and plates
+## D-248: full boards and plates (8 cooks)
+
+Smaller crews took over 30 s on three cells: 6 cooks seed 808 level 1 (36.0 s), 8 cooks seed 809 level 1 (36.0 s) and 7 cooks seed 809 level 2 (32.4 s).
+
 
 | Level | Active crew 808 / 809 / 810 (s) | One idle human 808 / 809 / 810 (s) |
 |---|---|---|
@@ -215,7 +218,7 @@ Spell tuples in `versus-production.json` are `[seat, durationSteps, holdingFlag,
 
 | File:line | Old → new | Reason |
 |---|---|---|
-| `games/tabao-rush/src/levels/catalogue.ts:105` | Level 5/7 first-star solo bases 30/20 → 200 | D-376 reverts round 2; all levels keep 200/400/600. |
+| `games/tabao-rush/src/levels/catalogue.ts:105` | No net change from main (round 2's 30/20 reverted, D-376) | All levels keep 200/400/600. |
 | `games/tabao-rush/src/rules/bots.ts:180` | Unstaffed toast auxiliary counter → second worker assigned | Free a worker to fetch the cup and complete the toast drink. |
 | `games/tabao-rush/src/rules/bots.ts:346` | Toast plus auxiliary drink counted twice → one demand per order | Prevent both workers holding drinks with no cup. |
 | `games/tabao-rush/src/rules/bots.ts:407` | Two primary jobs for two co-op workers → one | Match allocated jobs to the single staffed primary slot. |
