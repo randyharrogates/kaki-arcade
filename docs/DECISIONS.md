@@ -2153,3 +2153,13 @@ Phones show only the controller and a one-line status (D-355). Not taken:
 - settings A and B: less room for five rows beside the identity.
 
 Cost per the board: 0 B new portrait transfer on the TV, since the portraits already ship with Wok Kaki. Runtime budgets are measured at the batch UAT. Randy may overrule.
+
+**D-360 · 2026-11-21 · Claude, integrator** (PLAT-025, TR-052, TR-058, TR-061; C-35 review 3, T-14b review 3) — Three small design rulings, logged because no board shows them.
+1. **Team marks.** On results and team chips, two teams keep the one-letter marks R and B. Three or four teams use the two-letter marks Re, Bl, Go and Gr, so Gold and Green differ without colour. All marks are bold, at least 21 px, in the team's paired ink, and team rows keep the 55 px badge so two letters sit inside the circle (C-35 round 4).
+2. **The versus gold-order chip uses Ali Bomb's accent** (`THEMES['peek-poker'].accent.fill`, #E0A63A), with its paired `accent.ink` for text.
+   - It is the only gold named in DESIGN §4.2, and the Wok Kaki host already uses it for station cues (A-05).
+   - Seat gold (`--ka-seat-3`) is not used, because seat colours identify players (TR-061).
+   - A shared gold token in packages/ui is left for later; it changes nothing visible.
+3. **Versus kitchen top.** The 8 px gap from the kitchen trim to the order cards holds, and the gap above the kitchen, under the score chips, gives way from 21 px to 13 px. Both cannot hold on the 1080 px screen: they are 0.52 px short. Options not taken:
+   - a 13 px trim gap, which crowds the cards that players read;
+   - a smaller camera, which shrinks every cook.
