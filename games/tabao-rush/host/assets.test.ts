@@ -57,7 +57,7 @@ it.each(['full','half'] as const)('PERF-024 chosen round excludes the default ba
   const assets = await preload(detail, chosen);
   expect(assets.frames.has('tabao-rush-level-kopitiam-first-shift')).toBe(false);
   expect(assets.levelBackgrounds).toEqual({});
-  expect(assets.manifestDecodedBytes).toBe(123+(detail==='half'?714756:0));
+  expect(assets.manifestDecodedBytes).toBe(123+(detail==='half'?747192:0));
   assets.destroy();
   const fallback = await preload(detail, 'zi-char-full-house');
   expect(fallback.manifestDecodedBytes).toBeUndefined();

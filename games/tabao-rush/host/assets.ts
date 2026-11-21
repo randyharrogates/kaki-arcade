@@ -49,7 +49,7 @@ export async function preload(detail: 'full' | 'half', levelId = ROUND_LEVEL.id)
     if (backgroundSets.has(atlas.set) && !reachableSets.has(atlas.set)) continue;
     // D-391: cards need full-detail portions and glyphs, decoded before ready.
     const atlasDetail=['tabao-rush-step-icons','tabao-rush-items'].includes(atlas.set)?'full':detail;
-    if(detail==='half'&&atlas.set==='tabao-rush-items')extraDecodedBytes+=atlas.full.gpuBytes-atlas.half.gpuBytes;
+    if(detail==='half'&&atlasDetail==='full')extraDecodedBytes+=atlas.full.gpuBytes-atlas.half.gpuBytes;
     const frameDivisor=atlasDetail==='half'?2:1;
     const image = new Image(); image.src = new URL(atlas[atlasDetail].file, url).href; await image.decode();
     const page = Texture.from(image); pages.push(page);

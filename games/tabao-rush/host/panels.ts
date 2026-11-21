@@ -64,7 +64,7 @@ export function createPanels(stage:Container,assets:Assets,stationCount:number,l
   const iconRows=new Map<string,ReturnType<typeof raster>>();
   for(const [dish,recipe] of RECIPE_LABELS){
     const cached=raster(cardWidth,34),row=versusIconRow(recipe.icons.length),size=versusPrepared?row.size:34;
-    const gap=versusPrepared?row.gap:13,x=versusPrepared?row.x:(cardWidth-(recipe.icons.length*34+(recipe.icons.length-1)*13))/2;
+    const gap=row.gap,x=versusPrepared?row.x:Math.round((cardWidth-(recipe.icons.length*size+(recipe.icons.length-1)*gap))/2);
     for(let i=0;i<recipe.icons.length;i++){
       const id=cardStepIcon(recipe.icons,i),packed=id?assets.frames.get(id):undefined;
       if(!packed||!id)continue;
@@ -317,7 +317,7 @@ export function createPanels(stage:Container,assets:Assets,stationCount:number,l
   const cellFrames=Array.from({length:8},(_,i)=>assets.frames.get(`station-progress-${String(i)}`));
   function drawStationSprite(station:typeof stations[number],packed:ReturnType<Assets['frames']['get']>,index:number){
     const sprite=station.art[index];if(!sprite)return;sprite.visible=!!packed;if(!packed)return;
-    const f=packed.frame;sprite.texture=packed.texture;sprite.scale.set(assets.divisor);
+    const f=packed.frame;sprite.texture=packed.texture;sprite.scale.set(packed.divisor??assets.divisor);
     const smoke=smokeFrames.includes(packed);
     sprite.position.set(TILE/2+f.trim[0]-f.anchor[0]+(smoke?station.sprite.x-station.worldCue.plaque.x+station.geometry.plaque.x:0),TILE*DEPTH/2+f.trim[1]-f.anchor[1]-station.geometry.plaque.y+(smoke?station.sprite.y-station.worldCue.plaque.y+station.geometry.plaque.y:0));
   }
