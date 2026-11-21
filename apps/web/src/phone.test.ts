@@ -205,6 +205,40 @@ it('PLAT-006 gives the lobby leader an invitation and watchers waiting copy', ()
   expect(phoneView('lobby', { leader: true }).detail).toBe("Pick a game when everyone’s in.");
   expect(phoneView('lobby', { leader: false }).detail).toBe('Waiting for the leader to pick a game.');
 });
+it('NET-004 retains the exact same-Wi-Fi advice through the failed-attempt backoff', () => {
+  const f = fixture(); f.phone.join(CODE, 'Fern');
+  f.feedback.unreachable('relay-limit-reached'); f.feedback.retryAfter(5000); f.dial.onError('relay-limit-reached');
+  expect(f.view.detail).toBe('Connect it to the same Wi-Fi as the big screen and scan again.');
+  f.clock.advance(999); expect(f.view.state).toBe('could-not-connect');
+  f.clock.advance(1); expect(f.view.detail).toBe('Connect it to the same Wi-Fi as the big screen and scan again.');
+  f.phone.stop();
+});
+it('NET-004 a withheld grant that connects never shows same-Wi-Fi advice on a later retry', () => {
+  const f = fixture(); f.phone.join(CODE, 'Fern');
+  f.dial.onJoined({ v: 1, t: 'joined', peer: 'p', roomToken: SECRET, hostPresent: true, ice: { servers: [], ttlS: 60, relay: 'limit-reached' } });
+  expect(f.view.state).toBe('connecting'); f.dial.onState('control-open'); f.seat();
+  expect(f.view.state).toBe('lobby'); f.feedback.grant?.(true); f.dial.onState('closed');
+  expect(f.view.state).toBe('host-disconnected'); f.clock.advance(1000);
+  expect(f.view.state).not.toBe('could-not-connect'); f.phone.stop();
+});
+it('NET-004 joined alone never sets limited advice during another connecting transition', () => {
+  const f = fixture(); f.phone.join(CODE, 'Fern');
+  f.dial.onJoined({ v: 1, t: 'joined', peer: 'p', roomToken: SECRET, hostPresent: true, ice: { servers: [], ttlS: 60, relay: 'limit-reached' } });
+  f.dial.onState('closed'); expect(f.view.state).not.toBe('could-not-connect');
+  f.clock.advance(1000); expect(f.view.state).not.toBe('could-not-connect'); f.phone.stop();
+});
+
+it.each(['grant', 'seat', 'begin', 'joined'])('NET-004 clears stale advice on %s', action => {
+  const f = fixture(); f.phone.join(CODE, 'Fern');
+  f.feedback.unreachable('relay-limit-reached');
+  expect(f.view.state).toBe('could-not-connect');
+  if (action === 'joined') f.dial.onJoined({ v: 1, t: 'joined', peer: 'p', roomToken: SECRET, hostPresent: true, ice: { servers: [], ttlS: 60, relay: 'available' } });
+  if (action === 'grant') f.feedback.grant?.(false);
+  if (action === 'seat') f.seat();
+  if (action === 'begin') { f.phone.edit(); f.phone.join(CODE, 'Fern'); }
+  f.dial.onState('closed'); f.clock.advance(1000);
+  expect(f.view.state).not.toBe('could-not-connect'); f.phone.stop();
+});
 
 it.each([true, false])('PLAT-031 / D-210 results retain own Place and Score beside the menu (leader=%s)', leader => {
   const f = fixture(); f.phone.join(CODE, 'Fern'); f.dial.onState('control-open'); f.seat();
@@ -282,8 +316,7 @@ it('PLAT-023 paused controls cannot send game inputs and only the leader can res
 });
 describe('REL-006 connecting timeout', () => {
   it('keeps connecting at 14.9 s, offers retry at 15 s and closes the old attempt', () => {
-    const f = fixture(); f.phone.join(CODE, 'Fern');
-    f.dial.onHost(false);
+    const f = fixture(); f.phone.join(CODE, 'Fern'); f.dial.onHost(false);
     f.clock.advance(14900); expect(f.view.state).toBe('connecting');
     f.clock.advance(100); expect(f.view.state).toBe('could-not-connect');
     expect(`${f.view.title} ${f.view.detail}`).toBe('This phone could not connect to the big screen. Connect it to the same Wi-Fi as the big screen and scan again.');
@@ -315,8 +348,8 @@ describe('REL-006 connecting timeout', () => {
     expect(f.view.state).toBe('lobby'); f.clock.advance(20000); expect(f.view.action).toBe(null); f.phone.stop();
   });
   it('keeps the timeout visible across signalling presence changes until seated', () => {
-    const f = fixture(); f.phone.join(CODE, 'Fern');
-    f.dial.onHost(false); f.clock.advance(15000);
+    const f = fixture(); f.phone.join(CODE, 'Fern'); f.dial.onHost(false);
+    f.clock.advance(15000); f.clock.advance(1000);
     f.dial.onHost(true); expect(f.view.state).toBe('could-not-connect');
     f.dial.onHost(false); expect(f.view.state).toBe('could-not-connect');
     f.seat(); expect(f.view.state).toBe('lobby'); f.phone.stop();
@@ -536,4 +569,12 @@ it('CTRL-001 menu stick clears its latch on a sub-threshold axis crossing', () =
   expect(f.sent.at(-1)).toMatchObject({ data: { control: 'console-menu', key: 'ArrowRight' } });
   expect(f.sampled).not.toHaveBeenCalled();
   f.phone.stop();
+});
+
+it.each(['socket-closed', 'negotiation-failed'])('NET-004 advice stays through automatic %s retries', reason => {
+  const f = fixture(); f.phone.join(CODE, 'Fern');
+  f.feedback.unreachable('relay-limit-reached');
+  f.dial.onError(reason); f.clock.advance(1000);
+  f.feedback.unreachable(reason); f.dial.onState('closed'); f.clock.advance(2000);
+  expect(f.view.state).toBe('could-not-connect'); f.phone.stop();
 });

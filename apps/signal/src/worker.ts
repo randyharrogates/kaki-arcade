@@ -1,3 +1,4 @@
+import type { RelayEnv } from './core/relay';
 import { countsRoute } from './counts';
 import { clientNetworks } from './core/address';
 import { generateCode, normalizeCode } from './core/codes';
@@ -7,7 +8,7 @@ import { ROTATION_MS } from './core/admission';
 import type { AdmissionEnv } from './admission-object';
 export { AdmissionObject } from './admission-object';
 export { RoomObject } from './room-object';
-interface Env extends AdmissionEnv {
+interface Env extends AdmissionEnv, RelayEnv {
     ROOMS: DurableObjectNamespace;
     COUNTS_DEV_READ?: string;
     ALLOWED_ORIGINS?: string;

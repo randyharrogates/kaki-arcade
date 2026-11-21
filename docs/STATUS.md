@@ -185,7 +185,7 @@ bullet per feature; the detail is in `docs/slices/`, `CHANGELOG.md` and `DECISIO
   (T-14b) is merged (2026-11-21); the arena bakes (A-15) are merged (2026-11-21), drawn in Blender with team trim and each arena's twist prop; bots in versus (T-14c) are not merged yet.
 - No real game has a benchmark scene, so Auto means Full (until T-17); no settings screen for Full
   or Lower (C-13 part 2).
-- No save when the page closes mid-match (Rabakz solo, R-06); relay credentials (C-02).
+- No save when the page closes mid-match (Rabakz solo, R-06). Relay credentials (C-02) are merged; they are not yet tried against a real Cloudflare TURN account.
 
 ## Design gate
 

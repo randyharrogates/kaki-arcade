@@ -24,6 +24,10 @@ export interface PeerOptions {
   onLink(link: LinkSnapshot, connectionId: string): void;
   onError(error: string): void;
 }
+export function connectionError(code: string, ice: IceGrant): string {
+  return ice.relay === 'limit-reached' && ['negotiation-timeout', 'negotiation-failed'].includes(code) ? 'relay-limit-reached' : code;
+}
+
 /** One host↔phone link. Negotiation is serialised, so trickled ICE cannot overtake SDP. */
 export function createPeer(options: PeerOptions) {
   const pc = options.factory(iceConfiguration(options.ice));
@@ -34,12 +38,13 @@ export function createPeer(options: PeerOptions) {
     const timer = options.clock.schedule(() => { timers.delete(timer); if (!closed) callback(); }, delay);
     timers.add(timer);
   }
+  let controlOpened = false;
   let deadlineStarted = false;
   let offerSeen = false;
   function startDeadline(): void {
     if (deadlineStarted) return;
     deadlineStarted = true;
-    later(() => { if (!connected()) { close(); if (options.role === 'phone') options.onError('negotiation-timeout'); } }, 15000);
+    later(() => { if (!connected()) { if (options.role === 'phone' && !controlOpened) options.onError(connectionError('negotiation-timeout', options.ice)); close(); } }, 15000);
   }
   if (options.role === 'host') startDeadline();
   function connected(): boolean { return input?.readyState === 'open' && control?.readyState === 'open'; }
@@ -62,7 +67,7 @@ export function createPeer(options: PeerOptions) {
 
   function isClosed(): boolean { return closed; }
   function fail(): void {
-    if (!closed) { close(); options.onError('negotiation-failed'); }
+    if (!closed) { if (!controlOpened) options.onError(connectionError('negotiation-failed', options.ice)); close(); }
   }
   function enqueue(task: () => Promise<void>): void {
     work = work.then(async () => { if (!closed) await task(); }).catch(fail);
@@ -102,6 +107,7 @@ export function createPeer(options: PeerOptions) {
     channel.onopen = () => {
       if (closed || opened) return;
       opened = true;
+      if (!isInput) controlOpened = true;
       if (isInput) {
         if (options.role === 'phone') {
           sender = createPhoneInput(options.clock, sendInput);
@@ -187,8 +193,10 @@ export function createPeer(options: PeerOptions) {
       disconnectTimer = options.clock.schedule(() => { if (!closed && pc.connectionState === 'disconnected') close(); }, 3000);
       return;
     }
+    if (pc.connectionState === 'failed' && options.role === 'phone' && !controlOpened) options.onError(connectionError('negotiation-failed', options.ice));
     options.onState(pc.connectionState, options.connectionId);
-    if (pc.connectionState === 'failed' || pc.connectionState === 'closed') close();
+    if (pc.connectionState === 'failed') close();
+    else if (pc.connectionState === 'closed') close();
   };
   pc.ondatachannel = (event) => { attach(event.channel); };
   if (options.role === 'host') {
