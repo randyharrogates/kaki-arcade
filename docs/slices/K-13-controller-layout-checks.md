@@ -68,3 +68,31 @@ Round 2 validation ran one check at a time with the round 1 environment: typeche
 ### Round 2 Close-out and Requests
 
 Pairwise assertion and geometry coverage corrected. Integrator: rerun K-04 and run the pending K-05 at web 5480 / signal 5481 / UAT 5482, then inspect the evidence. K-01/K-03 retain the integrator's reported round 1 acceptance. No shared trackers, decisions, placement implementation, contracts, dependencies or lockfile changed.
+
+## Round 3 — insufficient canvas, motion prompt and private strip
+
+Requirements: CTRL-002, CTRL-003, CTRL-007 (motion permission presentation).
+
+### K-04 — `every` floor assertion
+
+**Cause and verdict: deliberate placement/renderer behaviour, stale assertion.** The failure image shows the motion permission prompt. K-06 hides the placed controls while that prompt is mounted (`layout.css`); browser rectangles for those hidden controls are zero. Independently, D-328 and D-329 explicitly supersede the assumption that rendered controls can never be smaller than their placement floors: an insufficient browser canvas scales the entire controller uniformly, while placement preserves its floors and reports the required area. D-117/D-122 preserve placement floors; D-306 applies its special stick/face ring only to the dedicated combination, not `every`. D-341 prevents the status row from causing avoidable scaling of otherwise fitting stick/face layouts; it does not make the deliberately impossible `every` combination fit.
+
+**Change:** decline the permission prompt before measuring placed controls; divide measured target dimensions by the actual engine scale when checking placement floors. Require a positive scale no greater than one and retain `data-fits=false` for `every`. No floor was lowered. Pure placement tests at all three UAT sizes confirm `fits=false` and a stick at least 178 × 178 px. D-328/D-329's explicit rendering scale remains in the kit. No git command was run in this round; decision and source evidence establish the verdict without assigning a new historical commit.
+
+### Motion permission — unstyled “Not now”
+
+**Verdict: kit presentation regression.** `motion-parts.ts` applied only note and pressable classes to the decline button, omitting the sibling's `ka-layout-target` panel treatment. Inspected K-04's `16-phone1-failure.png` and confirmed the default grey browser box.
+
+**Change:** both actions now use `ka-layout-target ka-pressable`, sharing panel treatment, edge, ink, radius and font. The prompt retains its 13 px gap; both buttons have the token 89 px width floor and 68 px height floor before D-328 scaling. DOM-free tests cover both action classes, the shared token floors and the gap; existing tests retain the action/focus behaviour.
+
+### K-05 — private strip versus answer grid
+
+**Cause and verdict: deliberate under D-203 (2026-11-18), stale horizontal-only assertion.** Inspected `17-phone1-failure.png`: the `answers` part in `long-answer` / private `picker` spans the private panel's x-range, but sits below it. D-203 deliberately prefers a private text strip above a four-option grid, rather than a side panel. D-370 subsequently adds compact strip candidates.
+
+**Change:** for that specific fixture, require the answer grid's top to clear the private panel's bottom by at least 5 px (the compact separation floor); retain horizontal separation checks for other fixtures. Pure placement tests identify the sole part as `answers`, require a fitting layout, and check vertical clearance at all four K-05 sizes. No kit placement change.
+
+### Round 3 validation, Close-out and Requests
+
+Ran the required checks one at a time with `PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false` and `VITEST_MAX_WORKERS=2`: build typecheck, ESLint on changed TypeScript/UAT scripts, controller-kit non-DOM tests (**17 files, 189 tests**), and design lint all passed. Logs: `uat/evidence/K-13-controller-layout-checks/r3-{typecheck,eslint,vitest,design}.log`.
+
+Implementation and browser-free validation complete. No browser or git command was run; no commit, dependency, lockfile or shared tracker change. Integrator: rerun K-04 and K-05 at web 5480 / signal 5481 / UAT 5482 and inspect the prompt styling and private-strip evidence. Browser acceptance remains pending.

@@ -85,7 +85,12 @@ export default async function privatePanel(h) {
       assert.equal(Boolean(geometry.panel),name !== 'empty','fixture private panel is mounted');
       for (const label of geometry.labels) { assert.ok(label.validStep,'private label uses a permitted type step'); assert.ok(label.fits,'private label fits its own box'); assert.ok(!label.nextFits,'private label uses the largest fitting step'); }
       for (const target of geometry.targets) assert.ok(target.width >= 89 && target.height >= 68);
-      for (const part of geometry.parts) if (geometry.panel) assert.ok(part.right <= geometry.panel.left || part.left >= geometry.panel.right);
+      // D-203 puts the four-answer grid below its private text strip.
+      for (const part of geometry.parts) if (geometry.panel) {
+        const panel = geometry.panel;
+        if (layout === 'long-answer' && name === 'picker') assert.ok(part.top >= panel.bottom+5-0.01,'D-203 answer grid clears the private strip');
+        else assert.ok(part.right <= panel.left || part.left >= panel.right);
+      }
       for (const text of geometry.text) assert.ok(text.fits,'private text stays in its box');
       assert.equal(geometry.fits,'true','D-132 combined layout fits');
       await h.shot(`private-${layout}-${name}-${String(width)}x${String(height)}`,phone);

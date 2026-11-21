@@ -69,3 +69,23 @@ it('CTRL-003 K-05 reproduces the text panel boxes independently of browser font 
   // assertion must measure the largest fitting step within those permitted ladders.
   expect(placed.metrics?.heights).toHaveLength(3);
 });
+
+it.each([[667,375,307],[844,390,322],[932,430,362]])('CTRL-002 every keeps placement floors and explicitly fails fit at %s × %s', (width,height,playHeight) => {
+  const layout = layoutFixtures.every;
+  if (!layout) throw new Error('Missing every fixture');
+  const placed = placeController(layout,null,{width,height:playHeight},false,{}, {width,height},21);
+  expect(placed.fits).toBe(false);
+  const stick = placed.parts.find(p => p.control.kind === 'stick');
+  expect(stick?.width).toBeGreaterThanOrEqual(178);
+  expect(stick?.height).toBeGreaterThanOrEqual(178);
+});
+
+it.each([[667,375,307],[667,443,375],[844,390,322],[932,430,362]])('CTRL-003 D-203 answer grid sits below private strip at %s × %s', (width,height,playHeight) => {
+  const layout = layoutFixtures['long-answer'];
+  if (!layout) throw new Error('Missing long-answer fixture');
+  const placed = placeController(layout,privateFixtures.picker,{width,height:playHeight},false,{}, {width,height});
+  expect(placed.fits).toBe(true);
+  if (!placed.panel) throw new Error('Missing private strip');
+  expect(placed.parts.map(p => p.control.id)).toEqual(['answers']);
+  for (const part of placed.parts) expect(part.top-placed.panel.top-placed.panel.height).toBeGreaterThanOrEqual(5);
+});

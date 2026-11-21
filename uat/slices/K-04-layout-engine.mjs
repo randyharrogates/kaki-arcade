@@ -18,6 +18,9 @@ export default async function layoutEngine(h) {
     await page.setViewportSize({ width,height });
     for (const name of names) await h.step(`${name}-${String(width)}x${String(height)}`,async () => {
       await open(name);
+      // K-06 hides controls during permission: measure them only after declining.
+      const decline = page.getByRole('button', { name:'Not now',exact:true });
+      if (await decline.isVisible()) await decline.click();
       const geometry = await page.locator('.ka-layout-engine').evaluate(engine => {
         const play = engine.closest('.ka-controller-play');
         if (!play) throw new Error('Missing play area');
@@ -38,14 +41,18 @@ export default async function layoutEngine(h) {
             labelFits:node.scrollWidth <= node.clientWidth && node.scrollHeight <= node.clientHeight,
             label:(() => { const r = node.querySelector('span')?.getBoundingClientRect(); return r ? { left:r.left-box.left,right:r.right-box.left,height:r.height } : null; })() };
         });
-        return { width:box.width,height:box.height,targets,
+        const scale = engine.getBoundingClientRect().width / engine.clientWidth;
+        return { width:box.width,height:box.height,targets,scale,
           note:note ? { left:note.left-box.left,top:note.top-box.top,right:note.right-box.left,bottom:note.bottom-box.top } : null };
       });
       for (const target of geometry.targets) {
-        assert.ok(target.width >= (target.face ? faceFloor : 89)-0.01 && target.height >= (target.face ? faceFloor : 68)-0.01,`${name}: ${target.id} retains its floor even on an insufficient canvas`);
+        assert.ok(target.width/geometry.scale >= (target.face ? faceFloor : 89)-0.01 && target.height/geometry.scale >= (target.face ? faceFloor : 68)-0.01,`${name}: ${target.id} retains its floor even on an insufficient canvas`);
       }
+      // D-328/D-329 deliberately scale an insufficient canvas uniformly;
+      // floors above are checked before that explicit scale, never silently waived.
+      assert.ok(geometry.scale > 0 && geometry.scale <= 1);
       // 'every' is a stress fixture that lists every kind at once; no phone can hold it at the floors,
-      // so the engine must say so rather than shrink anything below them.
+      // so placement reports false while D-328/D-329 scales its preserved floors.
       const fits = await page.locator('.ka-layout-engine').getAttribute('data-fits');
       if (name === 'every') { assert.equal(fits,'false','every: reported as not fitting'); await h.shot(`every-${String(width)}`,page); return; }
       const diamond = ['stick-faces','shoulders','disabled-faces'].includes(name);
