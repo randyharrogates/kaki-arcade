@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { afterEach, expect, it, vi } from 'vitest';
 import type { VNode } from 'preact';
 import { MotionParts } from './motion-parts';
@@ -39,6 +40,7 @@ it.each([0, 1])('CTRL-007 action %i restores placed-control focus after the step
   const step = MotionParts(props);
   const buttons = step.props.children as VNode<{ class:string; onClick:() => void }>[];
   expect(buttons[action]?.props.class).toContain('ka-pressable');
+  expect(buttons[action]?.props.class).toContain('ka-layout-target');
   buttons[action]?.props.onClick();
   model.effects.at(-1)?.();
   expect(onReady).not.toHaveBeenCalled();
@@ -52,4 +54,10 @@ it('CTRL-007 status uses the placement box without changing its copy', () => {
   const tree = MotionParts({ layout:{ revision:1,controls:[{id:'shake',kind:'shake',button:'face-bottom'}] },leader:false,output:vi.fn(),statusBox:{left:8,top:8,width:536,height:21} });
   expect(tree.props.children).toBe('Shake on.');
   expect((tree.props as {style?:unknown}).style).toEqual({left:'8px',top:'8px',width:'536px',height:'21px',right:'auto'});
+});
+
+it('CTRL-007 permission actions share token floors and a phi gap', () => {
+  const css = readFileSync(new URL('./layout.css',import.meta.url),'utf8');
+  expect(css).toMatch(/\.ka-motion-parts \{[^}]*gap:var\(--ka-space-13\)/);
+  expect(css).toMatch(/\.ka-motion-parts button \{[^}]*height:var\(--ka-button-in-play-height-floor\); min-width:var\(--ka-button-in-play-width-floor\)/);
 });
