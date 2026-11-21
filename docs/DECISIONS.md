@@ -2205,3 +2205,26 @@ Cost per the board: 0 B new portrait transfer on the TV, since the portraits alr
 - never use the sabo hatch, so a human is never sabotaged by a machine.
 
 They count for their team's score like any cook. Randy may overrule.
+
+**D-369 · 2026-11-21 · Claude, integrator, from R-22** (RZ-004, RZ-007, RZ-031, PERF-001; D-351) — Choose local linear timer animations on TV and phones, with authoritative event snapshots and whole-second reduced-motion updates. Alternatives were per-step layout delivery and per-step TV public remaining counts; both cause avoidable network/render work at 60 Hz. Pause/resume must invalidate every connected phone’s cached layout so wall time during a pause cannot exhaust another phone’s bar. TV play text stays at 34 px: use a 34 px heading/clock row and elide category text rather than shrinking Worth. Keep the phone clock row at 21 px with 21 px digits at a one-em line height, preserving the required 34 px answer-label fit at 844 × 390. The integrator runs the Rabakz performance scenario and inspects batch UAT before closure.
+
+**D-370 · 2026-11-21 · Claude, integrator, from R-22** — Amends D-203 — four-option private strips and timer floors (RZ-004, RZ-005,
+RZ-031, CTRL-002; D-122, D-351). Apply the review-3 ruling: preserve the 55 px
+private strip and 34 px Locked in/Locked out title at 844 × 390 by trying a landscape-only 5 px
+outer margin. Keep the original 13 px-margin strip first, followed by the compact
+8 px-margin / 5 px-gap-and-separation / 13 px-action-gap strip, then the landscape-only 5 px-margin
+candidate. Landscape may fall back to a compact 34 px strip with 8 px margins, 5 px gaps and zero vertical title padding
+and at least 21 px title type; retain 21 px horizontal pill padding. Prefer this over
+13 px status titles, which would make the primary locked status the same size as notes.
+Portrait stacks panel, four answers and optional action at 13 px margins / 8 px gaps,
+with panel heights 55/89/144/233 px; it also works without timers. All games' option
+cells pass `controlContentFits`: 89 × 68 px minimum, plus the scaled face floor for
+face-bearing landscape options at every width, never in portrait. Reserve the timer's
+21 px row and 5 px separation before packing content. These choices preserve targets
+and readable status before spare padding. Normal frames add no render or network work; dropped-time corrections emit immediately when accumulated dropped time reaches ≥ 100 ms; only phone resends are throttled to once per second; batch visual UAT and performance evidence remain required before closure.
+
+Record alongside D-351: TV question/reveal headings use the original CSS rule at
+34 px, matching the 34 px timer row; category text elides before required play text
+shrinks. Local clocks resynchronise after dropped host simulation time and on pause
+or resume. Timer restarts change layout revision; increasing remaining time also
+triggers delivery. This corrects the earlier incomplete architecture paste blocks.
