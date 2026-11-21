@@ -134,7 +134,8 @@ export function createSession<State, Settings extends object, View>(o: SessionOp
   const initialTeams = [...new Set(gamePlayers(o.game.meta, room).map(p => p.team).filter(team => team !== null))];
   function enough(): boolean {
     if (seats.length < o.game.meta.players.min) return false;
-    return !o.context.teams || initialTeams.every(team => seats.some(s => s.room.team === team));
+    // Room team edits apply next match; availability follows the seated teams (D-082).
+    return !o.context.teams || initialTeams.every(team => seats.some(s => s.player.team === TEAM_KEYS.indexOf(team)));
   }
   // An in-place game may change and hand back the same layout or view object, so identity
   // proves nothing there: always compare against the clone that was sent (D-082).
