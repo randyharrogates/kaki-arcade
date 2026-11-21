@@ -2,6 +2,9 @@
 
 Newest first. One entry per closed slice, naming the requirement IDs.
 
+## 2026-11-21 — C-42 phone remote in a fresh room merged
+- The host's view channel let the leader's console-menu and console-settings presses through without a view revision, so the phone remote moves the TV picker and changes Settings before any game view exists (found by the batch UAT X-11). Rabakz continue still needs a revision. (PLAT-006, PLAT-020, PLAT-025)
+
 ## 2026-11-21 — C-40 lobby at 720p merged (D-380)
 
 - **Lobby seats (PLAT-004, PLAT-011):** at 1280 × 720 every seat's status lines up, long names keep their two- and three-line fitting, "Relayed" and "Seat held" never break inside a word, and the TV focus ring sits inside Remove so it no longer covers the status. The header hints stay right-aligned and clear of the player count.
