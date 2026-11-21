@@ -41,14 +41,19 @@ export async function focusByKeyboard(page: Page, target: Locator): Promise<void
     });
     if (state.reached) return;
     const axis = focusAxis(state.hint, state.orientation, state.layout, state.hasSliders);
-    const slider = page.locator('[role="slider"]:focus');
-    const before = await slider.count() ? await slider.getAttribute('aria-valuenow') : null;
+    // Pin the slider that had focus before the press: `:focus` would re-resolve to the next
+    // control, and two sliders side by side (Music, Effects) have different values (rerun 8 C-12).
+    const focusedSlider = page.locator('[role="slider"]:focus');
+    const label = await focusedSlider.count() ? await focusedSlider.getAttribute('aria-label') : null;
+    const slider = label === null ? focusedSlider : page.locator(`[role="slider"][aria-label="${label}"]`);
+    const before = await focusedSlider.count() ? await slider.getAttribute('aria-valuenow') : null;
     const key = focusKey(axis, state.current, state.target, state.sliderFocused);
     console.info('Keyboard focus move', { ...state, axis, key });
     await page.keyboard.press(key);
     await page.waitForFunction(() => new Promise(resolve => requestAnimationFrame(() => { resolve(true); })));
     if (before !== null && await slider.count() && await slider.getAttribute('aria-valuenow') !== before) {
       // A navigation press must not change a setting. Restore via real input, then report it.
+      if (!await slider.evaluate(node => node === document.activeElement)) throw new Error(`App fault: focus navigation changed slider ${String(label)} and moved focus away; value not restored`);
       for (let restore = 0; restore < 20 && await slider.getAttribute('aria-valuenow') !== before; restore++) {
         const value = Number(await slider.getAttribute('aria-valuenow'));
         await page.keyboard.press(value > Number(before) ? 'ArrowLeft' : 'ArrowRight');
