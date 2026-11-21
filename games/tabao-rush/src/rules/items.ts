@@ -1,3 +1,4 @@
+import { versusCross } from './versus';
 import { wasPressed } from '@kaki/sim-core';
 import { BUTTON, secondsToSteps } from '@kaki/platform';
 import type { StepInputs } from '@kaki/platform';
@@ -178,8 +179,11 @@ function throwEnd(state: TabaoState, cook: Cook): Point {
 function resting(state: TabaoState, start: Point, end: Point): {
   end: Point; rest: { kind: 'counter' | 'floor'; tile: number };
 } {
+  const middle = state.level.width / 2;
+  const allowed = (x: number) => !state.versus || (state.level.twists?.some(t => t.kind === 'trade-across') ?? false) || (start.x < middle ? x < Math.floor(middle) : x > Math.ceil(middle));
+  const pieces = state.versus ? state.level.twists?.flatMap(t => t.tiles ?? []) ?? [] : [];
   const endpoint = Math.floor(end.y) * state.level.width + Math.floor(end.x);
-  if (endpoint !== state.level.extinguisherTile && state.level.tiles[endpoint]?.kind === 'counter' && !state.inventory.counters[endpoint] && !state.inventory.reserved[endpoint]) {
+  if (allowed(end.x) && !pieces.includes(endpoint) && endpoint !== state.level.extinguisherTile && state.level.tiles[endpoint]?.kind === 'counter' && !state.inventory.counters[endpoint] && !state.inventory.reserved[endpoint]) {
     return { end, rest: { kind: 'counter', tile: endpoint } };
   }
   // Tile-boundary parameters give exact traversal even for very short corner intersections.
@@ -197,7 +201,7 @@ function resting(state: TabaoState, start: Point, end: Point): {
   for (const t of candidates) {
     const point = { x: start.x + (end.x - start.x) * t, y: start.y + (end.y - start.y) * t };
     const tile = Math.floor(point.y) * state.level.width + Math.floor(point.x);
-    if (state.level.tiles[tile]?.kind === 'floor' && !state.inventory.floor[tile]?.length && !state.inventory.reserved[tile]) {
+    if (allowed(point.x) && state.level.tiles[tile]?.kind === 'floor' && !state.inventory.floor[tile]?.length && !state.inventory.reserved[tile]) {
       return { end: point, rest: { kind: 'floor', tile } };
     }
   }
@@ -229,6 +233,8 @@ export function itemPress(state: TabaoState, id: string, control: string): Tabao
   const cook = state.cooks.find((entry) => entry.id === id);
   if (!cook) return state;
   if (control === 'cross') {
+    const versus = versusCross(state, cook);
+    if (versus !== undefined) return versus;
     if (cook.targetTile !== null && (state.stations?.[cook.targetTile] || state.level.extinguisherTile === cook.targetTile)) return stationCross(state, cook);
     return pickPut(state, cook);
   }
