@@ -15,7 +15,7 @@ export interface View {
   readonly trolley?: { readonly index: number; readonly tile: number; readonly blockedSince?: number };
   readonly roundLevelId?: string | undefined;
   readonly phase?: 'pick' | 'tutorial' | 'play' | 'level-select' | 'level-back';
-  readonly levelSelect?: { readonly index: number; readonly leader: string; readonly best: Readonly<Record<string, number>> };
+  readonly levelSelect?: { readonly teams?: boolean; readonly index: number; readonly leader: string; readonly best: Readonly<Record<string, number>> };
   readonly tutorial?: Tutorial;
   readonly picks?: readonly CookPick[];
   readonly pickLeader?: string | null;
