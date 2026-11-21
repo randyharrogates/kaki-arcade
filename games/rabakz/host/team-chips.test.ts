@@ -1,3 +1,4 @@
+import type { TeamId } from '@kaki/platform';
 import { expect, it } from 'vitest';
 import type { State } from '../src/index';
 import type { RabakzPublicView } from './view-model';
@@ -49,7 +50,7 @@ it('RZ-012 awards a tied team once and retains a departed winner’s team award'
   const winner = view.winners[0];
   if (!winner) throw new Error('Missing winner');
   const departed = { ...view, players: view.players.filter(p => p.id !== winner.id) };
-  expect(revealOutcome(departed, 1810)).toContain(`+${String(view.teamAwards?.[(winner.team ?? 0) as 0 | 1])} to ${winner.team === 0 ? 'Red team' : 'Blue team'}`);
+  expect(revealOutcome(departed, 1810)).toContain(`+${String(view.teamAwards?.[winner.team ?? 0])} to ${winner.team === 0 ? 'Red team' : 'Blue team'}`);
   const tied: RabakzPublicView = { ...view, teamAwards: [150, 0], winners: view.players.filter(p => p.team === 0).slice(0, 2), players: view.players.map(p => ({ ...p, gained: p.team === 0 ? 150 : 0 })) };
   expect(revealOutcome(tied, 1810)).toContain('+150 to Red team');
   expect(revealOutcome(tied, 1810)).not.toContain('+300');
@@ -58,18 +59,18 @@ it('RZ-012 awards a tied team once and retains a departed winner’s team award'
 it.each([[0, 0, 1, 100], [0, 2, 1, 150], [9, 2, 1, 300], [0, 0, 2, 100]] as const)(
   'RZ-012 published award equals team score change: round %i streak %i winners %i gain %i', (round, streak, count, gain) => {
     const open = scenario('open');
-    let state: State = { ...open, round, teams: true, players: open.players.map((p, i) => ({ ...p, streak, info: { ...p.info, team: (i % 2) as 0 | 1 } })) };
+    let state: State = { ...open, round, teams: true, players: open.players.map((p, i) => ({ ...p, streak, info: { ...p.info, team: (i % 2) as TeamId } })) };
     const before = state.teamScores;
     state = advance(state, [0, 2].slice(0, count).map(i => answer(state, i, state.questions[round]?.correct ?? 0)));
     while (state.phase === 'question') state = advance(state);
     const view = rabakz.publicView(state);
     expect(view.teamAwards).toEqual([gain, 0]);
-    for (const team of [0, 1] as const) expect(view.teamAwards?.[team]).toBe(state.teamScores[team] - before[team]);
+    for (const team of [0, 1] as const) expect(view.teamAwards?.[team]).toBe((state.teamScores[team] ?? 0) - (before[team] ?? 0));
   });
 
 it('RZ-012 fits eight tied winners across both teams without a streak', () => {
   const open = scenario('open');
-  let state: State = { ...open, teams: true, players: open.players.map((p, i) => ({ ...p, info: { ...p.info, team: (i % 2) as 0 | 1 } })) };
+  let state: State = { ...open, teams: true, players: open.players.map((p, i) => ({ ...p, info: { ...p.info, team: (i % 2) as TeamId } })) };
   state = advance(state, state.players.map((_, i) => answer(state, i, state.questions[0]?.correct ?? 0)));
   while (state.phase === 'question') state = advance(state);
   const view = rabakz.publicView(state);

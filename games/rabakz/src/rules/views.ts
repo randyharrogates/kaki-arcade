@@ -1,3 +1,5 @@
+import { teamIdentity } from '../teams';
+import type { TeamId } from '@kaki/platform';
 import type { ControllerLayout, FaceButton, PrivateView, Results } from '@kaki/platform';
 import { hashState } from '@kaki/sim-core';
 import { finalRound, question } from './model';
@@ -31,7 +33,7 @@ export function controllerLayout(state: State, id: string): ControllerLayout {
 function playerView(state: State, id: string): PrivateView | null {
   const player = state.players.find((item) => item.info.id === id);
   if (!player) return null;
-  const header = state.teams && (player.info.team === 0 || player.info.team === 1) ? { headerBadge: { text: player.info.team === 0 ? 'Red team' : 'Blue team', colour: player.info.team === 0 ? 'team-red' as const : 'team-blue' as const } } : {};
+  const header = state.teams && player.info.team !== undefined ? { headerBadge: { text: teamIdentity(player.info.team).name, colour: teamIdentity(player.info.team).token } } : {};
   const revealed = state.phase === 'reveal';
   const lastPick = player.answers.at(-1);
   const lockedOut = state.phase === 'question' && player.pick !== null &&
@@ -42,8 +44,8 @@ function playerView(state: State, id: string): PrivateView | null {
     ({ kind: 'text' as const, text, tone });
   if (state.phase === 'scoreboard' || state.phase === 'over') {
     const team = player.info.team;
-    const teamPlace = state.teams && (team === 0 || team === 1);
-    const score = teamPlace ? state.teamScores[team] : player.score;
+    const teamPlace = state.teams && team !== undefined;
+    const score = teamPlace ? (state.teamScores[team] ?? 0) : player.score;
     const scores = teamPlace ? state.teamScores : state.players.map(other => other.score);
     const place = 1 + scores.filter(other => other > score).length;
     const tied = scores.filter(other => other === score).length > 1;
@@ -52,7 +54,7 @@ function playerView(state: State, id: string): PrivateView | null {
     const placing = `${tied ? '=' : ''}${String(place)}${suffix}`;
     const blocks: PrivateView['blocks'] = [
       ...(!state.teams || teamPlace ? [{ kind: 'stat' as const, label: 'Place', value: placing }] : []),
-      ...(state.teams ? [text(teamPlace ? `${team === 0 ? 'Red' : 'Blue'} team` : 'No team', 'body')] : []),
+      ...(state.teams ? [text(teamPlace ? teamIdentity(team).name : 'No team', 'body')] : []),
       { kind: 'stat', label: teamPlace ? 'Team score' : 'Score', value: score },
       ...(teamPlace ? [text(`Your points ${String(player.score)}`)] : []),
     ];
@@ -89,7 +91,7 @@ export function publicView(state: State) {
   const baseline = state.phase === 'scoreboard' ? state.scoreboardTotals?.previous : state.scoreboardTotals?.current;
   // Winner snapshots survive a departure and retain the pre-award streak.
   // Publish only the once-per-team award after the reveal, never before it.
-  return { ...(state.teams && state.phase === 'reveal' ? { teamAwards: teamAwards(state) } : {}), ...(state.soloBest !== undefined ? { soloBest: state.soloBest } : {}), newBest: false, worth: worth(state, state.phase === 'question'), timerOffsetSteps: state.timerSync?.round === state.round ? state.timerSync.elapsed : 0, timerPaused: state.timerSync?.round === state.round && state.timerSync.paused, totalSteps: questionSteps(state), teamChanges: state.teamChanges ?? [0, 0], wrongPresses: state.wrongPresses, phase: state.phase, round: state.round + 1, length: state.settings.length,
+  return { ...(state.teams && state.phase === 'reveal' ? { teamAwards: teamAwards(state) } : {}), ...(state.soloBest !== undefined ? { soloBest: state.soloBest } : {}), newBest: false, worth: worth(state, state.phase === 'question'), timerOffsetSteps: state.timerSync?.round === state.round ? state.timerSync.elapsed : 0, timerPaused: state.timerSync?.round === state.round && state.timerSync.paused, totalSteps: questionSteps(state), teamChanges: state.teamChanges ?? state.teamScores.map(() => 0), wrongPresses: state.wrongPresses, phase: state.phase, round: state.round + 1, length: state.settings.length,
     winners: state.phase === 'reveal' ? state.winners.map((winner) => ({ ...winner.info })) : [],
     finalRound: finalRound(state), question: state.phase === 'final' ? null : {
       id: q.id, prompt: q.prompt, options: [...q.options], category: q.category,
@@ -103,7 +105,7 @@ export function publicView(state: State) {
       waiting: !player.eligible, answered: state.phase === 'question' ? player.pick !== null && state.wrong.includes(player.pick) : player.pick !== null,
       pick: state.phase === 'question' ? null : player.answers.at(-1) ?? null,
       answers: state.phase === 'question' ? null : [...player.answers],
-    })), previousTeamScores: baseline ? [...baseline.teams] : [0, 0], teamScores: [...state.teamScores] };
+    })), previousTeamScores: baseline ? [...baseline.teams] : state.teamScores.map(() => 0), teamScores: [...state.teamScores] };
 }
 export function results(state: State): Results {
   const players = state.players.map((player) => ({
@@ -111,8 +113,9 @@ export function results(state: State): Results {
     place: 1 + state.players.filter((other) => other.score > player.score).length,
   })).sort((a, b) => a.place - b.place);
   if (!state.teams) return { mode: 'players', players };
-  const teams = ([0, 1] as const).map((team) => ({ team, score: state.teamScores[team],
-    place: (state.teamScores[1 - team] ?? 0) > state.teamScores[team] ? 2 : 1,
+  const teams = state.teamScores.map((score, team) => ({ team: team as TeamId, score,
+    place: 1 + state.teamScores.filter(other => other > score).length,
+    extras: { detail: state.players.filter(p => p.info.team === team).map(p => p.info.name).join(', ') },
   })).sort((a, b) => a.place - b.place);
   return { mode: 'teams', players, teams };
 }

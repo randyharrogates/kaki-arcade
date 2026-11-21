@@ -1,3 +1,4 @@
+import type { TeamId } from '@kaki/platform';
 import { isValidElement, toChildArray } from 'preact';
 import type { ComponentChildren } from 'preact';
 import { applyClockCorrection, QuestionFrame, inlineStyle, revealTransition, animateBlockWipe, needsBlockWipe, blockMasks, layoutIdentity, successFrames, loadScreenFonts } from './Screen';
@@ -742,7 +743,7 @@ it.each(['question → final', 'final → question'])('RZ-009 %s uses the paired
 
 it('RZ-005 RZ-012 team public fields and screen hide each correct press until reveal', () => {
   const open = scenario('open');
-  const state = { ...open, teams: true, players: open.players.map((p, i) => ({ ...p, info: { ...p.info, team: (i % 2) as 0 | 1 } })) };
+  const state = { ...open, teams: true, players: open.players.map((p, i) => ({ ...p, info: { ...p.info, team: (i % 2) as TeamId } })) };
   const before = rabakz.publicView(state);
   for (let seat = 0; seat < 8; seat++) {
     const after = rabakz.publicView(advance(state, [answer(state, seat, state.questions[0]?.correct ?? 0)]));
