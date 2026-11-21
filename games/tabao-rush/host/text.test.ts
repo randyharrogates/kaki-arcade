@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import { tvType } from '../../../packages/ui/src/type';
-import { fittedText, versusCardTitle, nameText, processing, rejectionText } from './text';
+import { fittedText, versusCardTitle, goldDishTitle, versusSteps, nameText, processing, rejectionText } from './text';
 it('wraps names at 34 and never paints a word beyond its region (TR-001, TR-030)',()=>{
   const drawn:{value:string;font:string}[]=[];
   const stub={font:'',measureText(value:string){return {width:value.length*17};},fillText(value:string){drawn.push({value,font:stub.font});}};
@@ -95,8 +95,25 @@ it('draws every versus dish title in the existing two-line title band (TR-058)',
     for(const line of drawn){
       expect(line.width).toBeLessThanOrEqual(128);
       expect([21,34]).toContain(line.size);
-      // Even a full font-size descent leaves the recipe band at y=89 clear.
-      expect(line.y+line.size).toBeLessThanOrEqual(89);
+      // Second body baseline is 68; steps begin at baseline 89.
+      expect(line.y).toBeLessThanOrEqual(68);
     }
   }
+});
+
+import { glyphWidths } from './text-widths.fixture';
+it('fits all gold dishes and versus steps with measured glyph widths (TR-058)',()=>{
+  for(const recipe of RECIPE_LABELS.values())for(const [draw,value,width] of [[goldDishTitle,recipe.name,218],[versusSteps,recipe.steps,89]] as const){
+    const lines:string[]=[];
+    const stub={font:'',measureText(value:string){const size=/([0-9]+)px/.exec(stub.font)?.[1] ?? '34';return {width:Array.from(value).reduce((sum,c)=>sum+(glyphWidths[size]?.[c] ?? 0),0)};},fillText(value:string){expect(stub.measureText(value).width).toBeLessThanOrEqual(width);lines.push(value);}};
+    draw(stub as unknown as CanvasRenderingContext2D,value);expect(lines.join(' ')).toBe(value);
+  }
+});
+
+it('wraps Chicken rice at body size before shrinking (TR-058)',()=>{
+  const drawn:{value:string;font:string}[]=[];
+  const stub={font:'',measureText(value:string){const size=/([0-9]+)px/.exec(stub.font)?.[1] ?? '34';return {width:Array.from(value).reduce((sum,c)=>sum+(glyphWidths[size]?.[c] ?? 0),0)};},fillText(value:string){drawn.push({value,font:stub.font});}};
+  versusCardTitle(stub as unknown as CanvasRenderingContext2D,'Chicken rice');
+  expect(drawn.map(d=>d.value)).toEqual(['Chicken','rice']);
+  expect(drawn.every(d=>d.font.startsWith('34px'))).toBe(true);
 });

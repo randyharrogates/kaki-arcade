@@ -1,3 +1,5 @@
+import { glyphWidths } from './text-widths.fixture';
+import { RECIPE_LABELS } from './view-model';
 /* eslint-disable @typescript-eslint/no-empty-function, @typescript-eslint/require-await -- Minimal Pixi/DOM stubs count allocations without a browser. */
 /// <reference lib="dom" />
 import { required } from '../src/levels/journey.fixture';
@@ -369,5 +371,18 @@ it('gates versus rasters and renders gold exit, score pulse and clear pop slots 
   panels.update({...active,tick:130,orderEvents:[{type:'served',step:130,kitchen:v.kitchens[0]?.id ?? '',order:1,dish:'chicken-rice',cook:'a',seat:1,points:100,tip:0,delta:100}]},false);
   const pop=panels.pops.find(p=>p.sprite.visible);expect(pop?.sprite.x).toBe(453);expect(pop?.sprite.y).toBe(76);
   expect((pop?.sprite.y ?? 0)+55).toBeLessThan(157);
+  const served=(team:number,step:number)=>({type:'served' as const,step,kitchen:v.kitchens[team]?.id ?? '',order:step,dish:'chicken-rice',cook:team===0?'a':'b',seat:team+1,points:100,tip:20,delta:120});
+  panels.update({...active,tick:131,orderEvents:[served(0,130),served(0,131),served(1,131)]},true);
+  expect(panels.pops.filter(p=>p.sprite.visible&&p.kitchen===v.kitchens[0]?.id)).toHaveLength(1);
+  expect(panels.pops.find(p=>p.sprite.visible&&p.kitchen===v.kitchens[0]?.id)?.step).toBe(131);
+  const blue=panels.pops.find(p=>p.sprite.visible&&p.kitchen===v.kitchens[1]?.id);
+  expect(blue?.sprite.x).toBe(1090);expect(blue?.ctx.textAlign).toBe('right');
+  // Exercise the production co-op order-card path, including its actual inset and line limit.
+  for(const [dish,recipe] of RECIPE_LABELS){
+    drawn.length=0;
+    Object.assign(ctx,{measureText:(value:string)=>({width:Array.from(value).reduce((sum,char)=>sum+(glyphWidths[/([0-9]+)px/.exec(String(Reflect.get(ctx,'font')))?.[1] ?? '34']?.[char] ?? 0),0)})});
+    coop.update({...v,versus:false,kitchens:[{id:'coop',score:0,expired:0,tips:0,completed:0,stars:0,orders:[{id:100,dish,remaining:100,total:100,arrivalStep:0,warning:false}]}]},true);
+    expect(drawn.join(' ')).toContain(recipe.name);
+  }
   panels.destroy();coop.destroy();
 });

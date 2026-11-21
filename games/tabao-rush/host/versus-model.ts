@@ -4,7 +4,7 @@ import { projectX, projectY, TILE, DEPTH } from './model';
 import type { View } from './model';
 
 export const WALL_Z=1.2;
-export const GOLD_BOX={x:843,y:55,width:233,height:89};
+export const GOLD_BOX={x:843,y:55,width:234,height:89};
 export const POP_BOXES=[{x:453,y:55,width:377,height:76},{x:1090,y:55,width:377,height:76}] as const;
 export function teamTheme(team:number){return TEAM_THEMES[team===0?'red':'blue'];}
 export function orderX(versus:boolean,kitchen:number,index:number):number {

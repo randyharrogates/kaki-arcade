@@ -1,3 +1,5 @@
+import { TILE, DEPTH } from './model';
+import { VERSUS_PLAQUE_Y } from './panels';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { tabaoRush, createRound } from '../src/rules/game';
@@ -65,7 +67,10 @@ it.each(['arena-1','arena-2','arena-3'])('clears score chips and maps visible ou
   const frames=JSON.parse(readFileSync(new URL('../../../assets/src/tabao-rush/stations/ingredient-crate/frames.json',import.meta.url),'utf8')) as {anchor:[number,number]}[];
   expect(versusProjectY(0.5,height)-(frames[0]?.anchor[1] ?? Infinity)).toBeGreaterThan(144);
   expect(versusProjectY(0,height,WALL_Z)).toBeGreaterThan(144);
-  expect(kitchenTop(height)).toBeGreaterThanOrEqual(144+13);
+  expect(kitchenTop(height)).toBeGreaterThanOrEqual(55+89+(89*0.05/2)+13);
+  expect(GOLD_BOX.x+GOLD_BOX.width/2).toBe(960);
+  expect(POP_BOXES[0].x+POP_BOXES[1].x+POP_BOXES[0].width).toBe(1920);
+  expect(VERSUS_PLAQUE_Y+55).toBeLessThanOrEqual(TILE*DEPTH);
   expect(GOLD_BOX.y+GOLD_BOX.height).toBeLessThan(kitchenTop(height));
   for(const box of POP_BOXES){expect(box.y+box.height).toBeLessThan(kitchenTop(height));expect(box.x).toBeGreaterThanOrEqual(453);expect(box.x+box.width).toBeLessThanOrEqual(1467);}
   for(const row of model.teams){
@@ -77,6 +82,9 @@ it.each(['arena-1','arena-2','arena-3'])('clears score chips and maps visible ou
   }
   for(const piece of model.pieces.slice(0,model.count)){
     expect(piece.depth).toBe(-0.5);
+    const plaque={x:piece.x,y:piece.y+VERSUS_PLAQUE_Y,width:TILE,height:55};
+    expect(plaque.y).toBeGreaterThanOrEqual(piece.y+35);
+    expect(plaque.y+plaque.height).toBeLessThanOrEqual(piece.y+TILE*DEPTH);
 
   }
 });

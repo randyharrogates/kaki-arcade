@@ -1,3 +1,4 @@
+import { VERSUS_CARD_WIDTH, GOLD_BOX } from './versus-model';
 import { space } from '../../../packages/ui/src/scale';
 import { fontStack, tvType } from '../../../packages/ui/src/type';
 import { TILE } from './model';
@@ -50,9 +51,20 @@ export function labelOrigin(level:Level,tile:number,kind:'counter'|'ingredient'|
   return {x:left,y:kind==='station'?100:space[34],width:TILE-left-right,maxLines:kind==='station'?1:2};
 }
 
-/** Versus titles keep one body-size line when it fits; otherwise wrap at label size. */
+export const CARD_INSET=space[8];
+/** Prefer two body-size lines before falling back to the label token. */
 export function versusCardTitle(ctx:CanvasRenderingContext2D,value:string){
-  ctx.font=`${String(tvType.body)}px ${fontStack.display}`;
-  const size=ctx.measureText(value).width<=128?tvType.body:tvType.label;
-  fittedText(ctx,value,8,34,size,128,true,size,2);
+  fittedText(ctx,value,CARD_INSET,34,34,VERSUS_CARD_WIDTH-2*CARD_INSET,true,21,2);
+}
+/** One line leaves both the label and points bands clear. */
+export function goldDishTitle(ctx:CanvasRenderingContext2D,value:string){
+  fittedText(ctx,value,CARD_INSET,55,34,GOLD_BOX.width-2*CARD_INSET,true,21,1);
+}
+/** Three short step lines use the spare space below the 21 px long-title fallback. */
+export function versusSteps(ctx:CanvasRenderingContext2D,value:string){
+  const width=VERSUS_CARD_WIDTH-space[55];
+  ctx.font=`21px ${fontStack.body}`;
+  const words=value.split(' ');let lines=1,line='';
+  for(const word of words){const next=line?line+' '+word:word;if(ctx.measureText(next).width>width){lines++;line=word;}else line=next;}
+  fittedText(ctx,value,CARD_INSET,lines>2?76:89,21,width,false,21,3);
 }

@@ -2,13 +2,13 @@ import { DISH_POINTS } from '../src/rules/orders';
 import { GOLD_BOX, POP_BOXES, VersusModel, orderX, teamTheme, versusProjectY, hudPlacement, hatchPosition, VERSUS_CARD_WIDTH, VERSUS_CLOCK_WIDTH } from './versus-model';
 import { TROLLEY_CADENCE, TROLLEY_WARNING } from '../src/rules/trolley';
 /* eslint-disable @typescript-eslint/prefer-for-of -- Indexed hot loops avoid iterator allocation. */
-import { fittedText, versusCardTitle, nameText, displayName, rejectionText, labelOrigin } from './text';
+import { fittedText, versusCardTitle, goldDishTitle, versusSteps, nameText, displayName, rejectionText, labelOrigin } from './text';
 import { botMarkerBox, cueLayout, drawCue, hasCue, levelBox, rejectionBox, markerPosition, markerBand, filledCells, placeCue, cuePulse } from './station-cue';
 import { Container, Sprite, Texture } from 'pixi.js';
 import { THEMES } from '../../../packages/ui/src/themes';
 import { ON_COLOUR, SEAT_NUMERAL, SHAPE_BUTTONS } from '../../../packages/ui/src/colour';
 import { space } from '../../../packages/ui/src/scale';
-import { fontStack, tvType } from '../../../packages/ui/src/type';
+import { fontStack, tvType, TEAM_TEXT_WEIGHT } from '../../../packages/ui/src/type';
 import { duration, exitDuration, bezierAt, bezier, POPOVER_START_SCALE, PULSE_SCALE } from '../../../packages/ui/src/motion-tokens';
 import { projectX, projectY as coopProjectY, orderUrgency, TILE, DEPTH } from './model';
 import type { View } from './model';
@@ -45,6 +45,7 @@ function text(ctx:CanvasRenderingContext2D,value:string,x:number,y:number,size:n
 /** Fix the texture view while retaining its preallocated canvas/source. */
 export function setHudWidth(texture:Texture,width:number){texture.noFrame=false;texture.frame.width=width;texture.orig.width=width;texture.update();}
 /** Counter front: projected tile depth minus the 34 px strip, snapped to the 34 px token. */
+export const VERSUS_PLAQUE_Y=48;
 export const PLAQUE_Y=Math.floor((TILE*DEPTH-34)/34)*34;
 export function drawPlaque(ctx:CanvasRenderingContext2D,level:View['level'],tile:number,name:string,y=PLAQUE_Y){
   const label=labelOrigin(level,tile,'station');
@@ -78,18 +79,18 @@ export function createPanels(stage:Container,assets:Assets,stationCount:number,l
         r.ctx.clearRect(0,0,377,89);r.ctx.fillStyle=row.colour;r.ctx.beginPath();r.ctx.roundRect(0,0,377,89,13);r.ctx.fill();
         r.ctx.strokeStyle=ON_COLOUR;r.ctx.lineWidth=5;r.ctx.beginPath();r.ctx.roundRect(2.5,2.5,372,84,13);r.ctx.stroke();
         r.ctx.fillStyle=ON_COLOUR;
-        fittedText(r.ctx,row.name,i===0?21:212,55,21,144,false,21,1,'bold');
-        fittedText(r.ctx,String(row.score),i===0?178:21,55,55,178,true,34,1,'bold');r.texture.source.update();
+        fittedText(r.ctx,row.name,i===0?21:212,55,21,144,false,21,1,String(TEAM_TEXT_WEIGHT));
+        fittedText(r.ctx,String(row.score),i===0?178:21,55,55,178,true,34,1,String(TEAM_TEXT_WEIGHT));r.texture.source.update();
       }
     }
     for(let i=0;i<pieces.length;i++){
       const r=pieces[i],piece=versus.pieces[i];if(!r||!piece)continue;
-      r.sprite.visible=versus.visible&&i<versus.count;r.sprite.position.set(piece.x,piece.y+PLAQUE_Y);r.sprite.zIndex=piece.depth;
+      r.sprite.visible=versus.visible&&i<versus.count;r.sprite.position.set(piece.x,piece.y+VERSUS_PLAQUE_Y);r.sprite.zIndex=piece.depth;
       if(versus.visible&&i<versus.count&&piece.dirty){
         r.ctx.clearRect(0,0,TILE,55);r.ctx.fillStyle=THEMES.console.chip.fill;r.ctx.fillRect(0,0,TILE,55);r.ctx.fillStyle=ON_COLOUR;
         const label=piece.kind==='shared-pantry'?displayName(piece.label):piece.kind==='gold-order'?'Gold order':piece.kind==='trade-across'?'Throw across':'Sabo hatch';
         fittedText(r.ctx,label,5,21,21,TILE-10,false,21,2);
-        if(piece.kind==='shared-pantry')fittedText(r.ctx,String(piece.stock),5,55,34,TILE-10,false,34,1,'bold');
+        if(piece.kind==='shared-pantry')fittedText(r.ctx,String(piece.stock),5,55,34,TILE-10,false,34,1,String(TEAM_TEXT_WEIGHT));
         r.texture.source.update();
       }
     }
@@ -97,7 +98,7 @@ export function createPanels(stage:Container,assets:Assets,stationCount:number,l
     if(gold&&(goldDish!==dish||goldNextAt!==(view.gold?.nextAt ?? -1))){
       if(goldExit&&gold.sprite.visible){goldExit.ctx.clearRect(0,0,GOLD_BOX.width,GOLD_BOX.height);goldExit.ctx.drawImage(gold.canvas,0,0);goldExit.texture.source.update();goldExit.sprite.visible=true;goldExitAt=view.tick;goldExitX=gold.sprite.x;goldExitY=gold.sprite.y;}
       goldDish=dish;goldNextAt=view.gold?.nextAt ?? -1;goldAt=view.tick;
-      if(dish){paper(gold.ctx,GOLD_BOX.width,GOLD_BOX.height);gold.ctx.fillStyle=THEMES['peek-poker'].accent.fill;gold.ctx.beginPath();gold.ctx.roundRect(0,0,GOLD_BOX.width,GOLD_BOX.height,13);gold.ctx.fill();gold.ctx.save();gold.ctx.clip();gold.ctx.globalAlpha=0.08;gold.ctx.fillStyle=theme.panel.ink;for(let y=13;y<GOLD_BOX.height;y+=21)for(let x=13;x<GOLD_BOX.width;x+=21){gold.ctx.beginPath();gold.ctx.arc(x,y,1,0,Math.PI*2);gold.ctx.fill();}gold.ctx.restore();text(gold.ctx,'Gold order',8,21,21,GOLD_BOX.width-16);text(gold.ctx,RECIPE_LABELS.get(dish)?.name ?? dish,8,55,34,GOLD_BOX.width-16,true);text(gold.ctx,`${String(2*(DISH_POINTS[dish] ?? 0))} points`,8,81,21,GOLD_BOX.width-16);gold.texture.source.update();}
+      if(dish){paper(gold.ctx,GOLD_BOX.width,GOLD_BOX.height);gold.ctx.fillStyle=THEMES['peek-poker'].accent.fill;gold.ctx.beginPath();gold.ctx.roundRect(0,0,GOLD_BOX.width,GOLD_BOX.height,13);gold.ctx.fill();gold.ctx.save();gold.ctx.clip();gold.ctx.globalAlpha=0.08;gold.ctx.fillStyle=theme.panel.ink;for(let y=13;y<GOLD_BOX.height;y+=21)for(let x=13;x<GOLD_BOX.width;x+=21){gold.ctx.beginPath();gold.ctx.arc(x,y,1,0,Math.PI*2);gold.ctx.fill();}gold.ctx.restore();gold.ctx.fillStyle=THEMES['peek-poker'].accent.ink;fittedText(gold.ctx,'Gold order',8,21,21,GOLD_BOX.width-16);goldDishTitle(gold.ctx,RECIPE_LABELS.get(dish)?.name ?? dish);fittedText(gold.ctx,`${String(2*(DISH_POINTS[dish] ?? 0))} points`,8,81,21,GOLD_BOX.width-16);gold.texture.source.update();}
       for(let i=0;i<versus.count;i++){const piece=versus.pieces[i];if(piece?.kind==='gold-order'){goldX=piece.x;goldY=piece.y;}}
     }
     if(gold)gold.sprite.visible=versus.visible&&!!dish;
@@ -171,8 +172,8 @@ export function createPanels(stage:Container,assets:Assets,stationCount:number,l
       const patience=Math.ceil(order.remaining/order.total*89),urgency=orderUrgency(order.remaining,order.total);
       if(card.patience!==patience||card.urgency!==urgency){
         paper(card.ctx,cardWidth,HEIGHT);const recipe=RECIPE_LABELS.get(order.dish);
-        card.ctx.fillStyle=theme.panel.ink;if(view.versus)versusCardTitle(card.ctx,recipe?.name ?? order.dish);else fittedText(card.ctx,recipe?.name ?? order.dish,8,34,34,cardWidth-16,true,34,1);
-        card.ctx.fillStyle=theme.panel.ink;fittedText(card.ctx,recipe?.steps ?? '',8,89,21,cardWidth-55,false,tvType.label);
+        card.ctx.fillStyle=theme.panel.ink;if(view.versus)versusCardTitle(card.ctx,recipe?.name ?? order.dish);else text(card.ctx,recipe?.name ?? order.dish,8,34,34,cardWidth-16,true);
+        card.ctx.fillStyle=theme.panel.ink;if(view.versus)versusSteps(card.ctx,recipe?.steps ?? '');else fittedText(card.ctx,recipe?.steps ?? '',8,89,21,cardWidth-55,false,tvType.label);
         if(urgency===2){const c=card.ctx,x=cardWidth-34-8,y=HEIGHT-55;c.strokeStyle=theme.panel.ink;c.lineWidth=5;c.beginPath();c.moveTo(x+17,y);c.lineTo(x+34,y+34);c.lineTo(x,y+34);c.closePath();c.stroke();c.beginPath();c.moveTo(x+17,y+8);c.lineTo(x+17,y+21);c.stroke();c.fillStyle=theme.panel.ink;c.fillRect(x+15,y+26,5,5);}
         card.ctx.fillStyle=THEMES.console.panel.edge.colour;card.ctx.fillRect(8,HEIGHT-21,cardWidth-16,13);
         card.ctx.fillStyle=urgency===2?SHAPE_BUTTONS.cross.colour:urgency===1?SHAPE_BUTTONS.square.colour:SHAPE_BUTTONS.triangle.colour;
@@ -194,12 +195,15 @@ export function createPanels(stage:Container,assets:Assets,stationCount:number,l
       const order=event.type==='served'?event.order:-1;
       let known=false;for(let pi=0;pi<pops.length;pi++){const pop=pops[pi];if(pop?.step===event.step&&pop.kitchen===event.kitchen&&pop.order===order)known=true;}
       if(known)continue;
+      if(view.versus)for(let pi=0;pi<pops.length;pi++){const pop=pops[pi];if(pop?.kitchen===event.kitchen){if(pop.step>event.step)known=true;else pop.sprite.visible=false;}}
+      if(known)continue;
       for(let pi=0;pi<pops.length;pi++){const pop=pops[pi];if(!pop||pop.sprite.visible)continue;
         pop.step=event.step;pop.kitchen=event.kitchen;pop.order=order;pop.x=view.versus&&event.kitchen===versus.teams[1]?.kitchen?orderX(true,1,0):55;pop.y=1080-55-HEIGHT;
         for(let ci=0;ci<cards.length;ci++){const card=cards[ci];if(card?.id===order&&card.kitchen===event.kitchen){pop.x=card.toX;pop.y=card.toY;break;}}
         if(view.versus)pop.x=Math.max(event.kitchen===versus.teams[1]?.kitchen?orderX(true,1,0):55,Math.min(pop.x,event.kitchen===versus.teams[1]?.kitchen?1920-55-377:55+5*144+4*13-377));
         pop.ctx.clearRect(0,0,377,55);pop.ctx.fillStyle=theme.panel.ink;pop.ctx.font=`bold 34px ${fontStack.body}`;
-        pop.ctx.fillText(event.type==='lunch-rush'?(trolleyWarning?'Trolley coming':'Lunch rush!'):`+${String(event.points)}${event.tip?` · tip +${String(event.tip)}`:''}`,0,34);
+        pop.ctx.textAlign=view.versus&&event.kitchen===versus.teams[1]?.kitchen?'right':'left';
+        pop.ctx.fillText(event.type==='lunch-rush'?(trolleyWarning?'Trolley coming':'Lunch rush!'):`+${String(event.points)}${event.tip?` · tip +${String(event.tip)}`:''}`,view.versus&&event.kitchen===versus.teams[1]?.kitchen?377:0,34);
         pop.texture.source.update();pop.sprite.visible=true;if(event.type==='lunch-rush')rushShownStep=rush ?? -1;break;
       }
     }
