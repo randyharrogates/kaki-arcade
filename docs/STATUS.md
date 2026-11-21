@@ -32,8 +32,10 @@ bullet per feature; the detail is in `docs/slices/`, `CHANGELOG.md` and `DECISIO
 - Up to four teams (C-35, merged 2026-11-21, UAT pending): Red, Blue, Gold and Green. The count is
   automatic (two teams for 2–4 players, then pairs: 5–6 → 3, 7–8 → 4, capped by the game's maximum;
   Rabakz 4, Wok Kaki and Ali Bomb 2). The TV shows four quadrants and "n teams · m players", and
-  results fit with two-letter team marks (D-349, D-350, D-353, D-360). Choosing a side moves to the
-  TV in C-37b.
+  results fit with two-letter team marks (D-349, D-350, D-353, D-360). Sides are chosen on the TV
+  (C-37b, merged 2026-11-21, UAT pending): each phone's stick moves its own marker; the leader's
+  D-pad focuses a player, Circle picks up and drops, and game settings are set on the TV (D-355,
+  D-375, D-376, D-377).
 - Start loads the chosen game behind "Starting…", runs it and sends each phone its controller;
   nothing loads after Start; pause and quit go back to the picker with the same players (C-16, P-06).
 - Pause from the keyboard or any phone; the pause panel sets Effects and Music levels, saved on the
