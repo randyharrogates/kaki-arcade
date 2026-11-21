@@ -446,7 +446,7 @@ export default async function tvSelection(h) {
     for (const size of [{ width: 667, height: 375 }, landscape, portrait]) {
       await resizeViewport(leader(), size);
       if (size.width < size.height) await until(() => visible(leader().locator('.ka-controller-portrait')), 'cook portrait rotation prompt');
-      else await until(async () => (await leader().locator('.ka-controller-heading').innerText()).includes('Circle to take'), 'cook status line');
+      else await until(async () => (await leader().locator('.ka-controller-heading').innerText()).includes('○ to take'), 'cook status line');
       await shotPhone(leader(), `08-cook-picker-${String(count)}-phones-status-remote-${String(size.width)}x${String(size.height)}`);
     }
     await resizeViewport(leader(), landscape);
