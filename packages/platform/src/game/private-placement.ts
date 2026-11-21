@@ -1,4 +1,4 @@
-import { lineHeight, space, EDGE_WIDTH } from '@kaki/ui';
+import { buttonSizes, lineHeight, space, EDGE_WIDTH } from '@kaki/ui';
 import { PHONE } from './layout';
 import { placeLayout, packLayout, isHeaderControl, faceFloor } from './phone-placement';
 import type { PlacedPart } from './phone-placement';
@@ -185,7 +185,7 @@ function placeControls(layout:Layout,view:PrivateView | null | undefined,area:Si
     if (!stick || faces.length !== 4 || controls.length !== 5) return result;
     // Face floor: 110 px from 844 px wide; below that it reuses the 89 px in-play control floor (D-306).
     const minimum = viewport.width >= PHONE.width ? PHONE.face : PHONE.inPlay.width;
-    const desired = Math.max(minimum, ...result.parts.filter(p => p.control.kind === 'button').map(p => p.width));
+    const desired = buttonSizes(viewport).face;
     const span = (size: number, gap: number) => size + 2 * (size + gap) / Math.SQRT2;
     const availableAt = (margin: number) => Math.floor(Math.min(area.height - 2 * margin, area.width - 3 * margin - minimum));
     // Exhaust ring gaps and diameter slack before yielding edge clearance; floors never yield.

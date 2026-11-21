@@ -1,3 +1,4 @@
+import { buttonSizes } from '@kaki/ui';
 import { expect, it } from 'vitest';
 import { checkPrivatePhoneFit } from './conformance';
 import { PHONE } from './layout';
@@ -57,12 +58,12 @@ it.each(areas)('CTRL-002 no motion preserves placement at %i × %i', (width,heig
   const area = { width,height }, viewport = { width,height:height+68 };
   expect(motionStatusHeight(plain,false)).toBe(0);
   const placed = placeController(plain,null,area,false,{},viewport,0);
-  // Frozen pre-K-06b boxes: stick, then top/left/right/bottom face boxes.
+  // D-306 boxes (844 × 322 corrected in K-13 round 6): stick, then top/left/right/bottom face boxes.
   const goldens:Readonly<Record<string,readonly number[]>> = {
     '844,301':[8,8,536,285,552,8,110,13],
     '874,301':[8,8,566,285,582,8,110,13],
     '874,290':[5,5,575,280,585,5,110,13],
-    '844,322':[13,13,515,296,541,16,112.2,13],
+    '844,322':[13,13,509,296,535,13,110,21],
     '390,776':[13,13,91,750,117,258,100,13],
   };
   const golden = goldens[`${String(width)},${String(height)}`];
@@ -234,3 +235,25 @@ it.each([[390,776,241,750],[375,599,247,573]])('CTRL-002 keeps the compact two-f
   expect(placed.fits).toBe(true);
   expect(placed.parts.find(p => p.control.kind === 'stick')).toMatchObject({left:13,top:13,width:stickWidth,height:stickHeight});
 });
+
+// D-306 exhausts ring gaps before shrinking the D-122 preferred face.
+it.each([[667,375,307,110,281,13,108],[844,390,322,110,296,21,110],[932,430,362,121,336,21,121]])(
+  'CTRL-002 D-306 preferred face at %i × %i', (width,height,playHeight,preferred,available,gap,face) => {
+    const viewport = {width,height};
+    const placed = placeController(plain,null,{width,height:playHeight},false,{},viewport);
+    expect(buttonSizes(viewport).face).toBe(preferred);
+    expect(placed.margin).toBe(13);
+    const floor = width >= PHONE.width ? PHONE.face : PHONE.inPlay.width;
+    expect(Math.floor(Math.min(playHeight-2*placed.margin,width-3*placed.margin-floor))).toBe(available);
+    expect(placed.fits).toBe(true);
+    expect(placed.gap).toBe(gap);
+    for (const part of placed.parts) {
+      if (part.control.kind === 'button') expect(part.width).toBe(face);
+      expect(part.width).toBeGreaterThanOrEqual(floor);
+      expect(part.height).toBeGreaterThanOrEqual(floor);
+      expect(part.left).toBeGreaterThanOrEqual(13);
+      expect(part.top).toBeGreaterThanOrEqual(13);
+      expect(part.left+part.width).toBeLessThanOrEqual(width-13);
+      expect(part.top+part.height).toBeLessThanOrEqual(playHeight-13);
+    }
+  });

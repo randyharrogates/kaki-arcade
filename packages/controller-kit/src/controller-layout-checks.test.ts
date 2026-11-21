@@ -32,7 +32,7 @@ it.each([[667,375,307],[844,390,322],[932,430,362]])('CTRL-002 K-04 D-306 ring p
   if (!layout) throw new Error('Missing stick fixture');
   const placed = placeController(layout,null,{ width,height:playHeight },false,{}, { width,height });
   expect(placed.fits).toBe(true);
-  expect(placed.gap).toBe(width === 844 ? 13 : 21);
+  expect(placed.gap).toBe(width === 667 ? 13 : 21);
   expect(placed.margin).toBe(13);
   for (const part of placed.parts) {
     expect(part.left).toBeGreaterThanOrEqual(13);

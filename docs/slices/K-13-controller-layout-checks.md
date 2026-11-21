@@ -138,3 +138,33 @@ All dimensions are CSS px. Evidence: `uat/evidence/K-13-controller-layout-checks
 No git, DOM/browser test or UAT command was run. No dependency, contract, tracker or lockfile changed. Full requested code validation and retained regression pins await resolution of the lane conflict.
 
 Round 5 checks ran sequentially with the requested environment: temporary DOM-free diagnostic (1 test), `pnpm exec tsc -b`, ESLint on K-04 (`--max-warnings 0`), and design lint all passed. Logs use the `r5-` prefix in the evidence folder. No production/test source file remains changed by round 5.
+
+## Round 6 — preferred face correction (CTRL-002, CTRL-007)
+
+The integrator widened ownership to platform's private-placement implementation and tests. The dedicated stick/four-face branch now takes its preferred face directly from `buttonSizes(viewport).face` in `@kaki/ui`, instead of the general packer's constrained width. D-306's ring gap ladder therefore runs 34 → 21 → 13 before shrinking faces. The existing face floor and D-117/D-306 edge ladder are unchanged.
+
+Re-derived through `placeController` (phone listed short × long; K-04 places in landscape with 68 px reserved by the shell):
+
+| Phone | Play area | Preferred face | Available span | Gap / face | Margin |
+| --- | --- | --- | --- | --- | --- |
+| 375 × 667 | 667 × 307 | 110 | 281 | 13 / 108 | 13 |
+| 390 × 844 | 844 × 322 | 110 | 296 | 21 / 110 | 13 |
+| 430 × 932 | 932 × 362 | 121 | 336 | 21 / 121 | 13 |
+
+All three agree with the brief. Available span is `floor(min(playHeight − 2m, width − 3m − floor))`; ring span is `face + √2(face + gap)`. At 667 the 110 px preference cannot fit even with gap 13, so diameter becomes `floor((281 − √2×13)/(1+√2)) = 108`. At 844 and 932, gap 34 fails but 21 fits the preference. Retained platform tests pin all columns, fitting status, floor and margins; the kit test pins the corrected gaps and continues checking ring and stick clearance. The old 844 × 322 ring golden now records a 110 px face, 21 px gap and its resulting stick width/position; remaining goldens pass unchanged.
+
+### Scope audit
+
+Every placement path was inspected: timer-row recursion; motion full-width row and stick-column fallback; no-private general packing; stick plus two faces (including header/body text); narrow stacked stick/D-pad plus two faces; dedicated stick plus four-face ring; portrait four-option grid with private strip and optional single action; general controls beside private blocks; and private-only panels. Only the dedicated ring's preferred size changes. Motion/timer wrappers can inherit that correction when their underlying controls are the ring. All other branches retain the same inputs and sizing. Control kinds handled are stick, D-pad, button (face/shoulder), tilt, shake, swipe, options, grid, cards, timer and text; private block kinds are text, stat, cards and grid.
+
+A temporary DOM-free before/after audit compared complete placement objects at all six landscape/portrait phone sizes, both leader states and zero/visible motion status. It covered every app demo layout: `peek-pick`, `empty`, `stick-faces`, `long-answer`, `hidden-cards`, `readonly-hidden-cards`, `options`, `shoulders`, `disabled-faces`, `disabled-options`, `selected-picker`, `watch`, `picker`, `dpad-only`, `text-only`, `cards`, `every`. Only `stick-faces` changed; every other placement object matched exactly. The audit source is preserved as `r6-placement-audit.test.ts.txt` in the evidence folder; its temporary pre-change module and executable test were removed. This is fixture coverage plus branch inspection, not browser acceptance.
+
+### Motion prompt source confirmation
+
+K-04's names array starts with `stick-faces` and reaches `every` last. At width 667, after opening `every`, it checks “Not now” visibility, awaits `h.shot('every-667-motion-prompt',page)`, then awaits `decline.click()`. Thus the `every-667-motion-prompt.jpg` shot is requested while the prompt remains visible, before dismissal. No script change was needed; no screenshot was captured this round.
+
+### Round 6 validation, Close-out and Requests
+
+Checks ran one at a time with `VITEST_MAX_WORKERS=2` and `PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false`: platform placement and controller-layout-checks tests passed (56 retained tests plus 1 temporary audit); `pnpm exec tsc -b` passed; ESLint on the three changed TypeScript files passed with zero warnings; design lint passed (730 files). Logs: `uat/evidence/K-13-controller-layout-checks/r6-{vitest,typecheck,eslint,design}.log`. An initial targeted run exposed a one-pixel error in the updated ring golden's rounded extent; corrected to the implementation's ceil-derived extent before the passing run.
+
+Implementation and requested browser-free validation are complete. No git command, DOM/browser test or `pnpm uat` was run. No dependency, lockfile, tracker or other platform source changed. Integrator: review the correction and run/inspect K-04 prompt and ring evidence on ports 5480/5481/5482 for browser acceptance.
