@@ -1,0 +1,45 @@
+
+ RUN  v4.1.12 /Users/randy/projects/personal/web-apps/kaki-arcade-wt/T-12b
+
+{"plateLift":true,"seed":808,"t":501,"cook":"wok-bot-5","order":1,"jobs":{"11":{"order":0,"dish":"chicken-rice","portion":514}},"orders":[{"id":0,"dish":"chicken-rice","arrivalStep":0,"remaining":2199,"total":3600,"warning":false},{"id":1,"dish":"kopi-teh","arrivalStep":273,"remaining":1272,"total":2400,"warning":false},{"id":2,"dish":"chicken-rice","arrivalStep":546,"remaining":2745,"total":3600,"warning":false},{"id":3,"dish":"kopi-teh","arrivalStep":819,"remaining":1818,"total":2400,"warning":false},{"id":4,"dish":"kopi-teh","arrivalStep":1092,"remaining":2091,"total":2400,"warning":false},{"id":5,"dish":"kopi-teh","arrivalStep":1365,"remaining":2364,"total":2400,"warning":false}],"portion":{"id":514,"kind":"dish","container":"plate","contents":[{"id":515,"ingredient":"rice","kind":"cooked","processes":["rice"]},{"id":11,"kind":"chopped","ingredient":"chicken","processes":["chop"]},{"id":15,"kind":"chopped","ingredient":"cucumber","processes":["chop"]}],"place":{"kind":"held","cook":"wok-bot-5"},"processes":[]},"built":[],"plan":{"target":26,"path":[],"work":11,"stillAt":1400,"stillX":11.495706557495245,"stillY":1.4900000176721426,"stillHeld":-1,"x":11.495706557495245,"y":1.4900000176721426,"stalled":0,"blockedFor":0,"carrying":-1,"pressed":16,"recipeOwner":false,"conflictAt":1323,"congested":0,"yieldUntil":841,"yieldGoal":40,"order":1}}
+{"humanPlate":true,"seed":808,"firstLift":501,"wrongJob":true,"binned":false,"delivered":true,"served":3}
+{"plateLift":true,"seed":809,"t":501,"cook":"wok-bot-3","order":1,"jobs":{"11":{"order":0,"dish":"chicken-rice","portion":513}},"orders":[{"id":0,"dish":"chicken-rice","arrivalStep":0,"remaining":2199,"total":3600,"warning":false},{"id":1,"dish":"kopi-teh","arrivalStep":273,"remaining":1272,"total":2400,"warning":false},{"id":2,"dish":"chicken-rice","arrivalStep":546,"remaining":2745,"total":3600,"warning":false},{"id":3,"dish":"chicken-rice","arrivalStep":819,"remaining":3018,"total":3600,"warning":false},{"id":4,"dish":"kopi-teh","arrivalStep":1092,"remaining":2091,"total":2400,"warning":false},{"id":5,"dish":"kopi-teh","arrivalStep":1365,"remaining":2364,"total":2400,"warning":false}],"portion":{"id":513,"kind":"dish","container":"plate","contents":[{"id":514,"ingredient":"rice","kind":"cooked","processes":["rice"]},{"id":13,"kind":"chopped","ingredient":"cucumber","processes":["chop"]},{"id":14,"kind":"chopped","ingredient":"chicken","processes":["chop"]}],"place":{"kind":"held","cook":"wok-bot-3"},"processes":[]},"built":[],"plan":{"target":26,"path":[],"work":11,"stillAt":1400,"stillX":11.5,"stillY":1.49,"stillHeld":-1,"x":11.5,"y":1.49,"stalled":0,"approach":{"tile":2,"humans":"human:2.5:1.5","points":[]},"blockedFor":0,"carrying":-1,"pressed":16,"recipeOwner":true,"conflictAt":0,"congested":0,"yieldUntil":1020,"yieldGoal":22,"order":1}}
+{"humanPlate":true,"seed":809,"firstLift":501,"wrongJob":true,"binned":false,"delivered":true,"served":3}
+{"plateLift":true,"seed":810,"t":1023,"cook":"wok-bot-7","order":1,"jobs":{"11":{"order":3,"dish":"chicken-rice","portion":513}},"orders":[{"id":1,"dish":"kopi-teh","arrivalStep":273,"remaining":750,"total":2400,"warning":false},{"id":2,"dish":"kopi-teh","arrivalStep":546,"remaining":1023,"total":2400,"warning":false},{"id":3,"dish":"chicken-rice","arrivalStep":819,"remaining":2496,"total":3600,"warning":false},{"id":4,"dish":"chicken-rice","arrivalStep":1092,"remaining":2769,"total":3600,"warning":false},{"id":5,"dish":"chicken-rice","arrivalStep":1365,"remaining":3042,"total":3600,"warning":false},{"id":6,"dish":"kopi-teh","arrivalStep":1638,"remaining":2115,"total":2400,"warning":false}],"portion":{"id":513,"kind":"dish","container":"plate","contents":[{"id":514,"ingredient":"rice","kind":"cooked","processes":["rice"]},{"id":16,"kind":"chopped","ingredient":"cucumber","processes":["chop"]},{"id":14,"kind":"chopped","ingredient":"chicken","processes":["chop"]}],"place":{"kind":"held","cook":"wok-bot-7"},"processes":[]},"built":[4],"plan":{"target":26,"path":[],"work":11,"stillAt":1922,"stillX":11.5,"stillY":1.49,"stillHeld":-1,"x":11.5,"y":1.49,"stalled":0,"approach":{"tile":3,"humans":"human:3.5:1.5","points":[]},"blockedFor":0,"carrying":-1,"pressed":16,"recipeOwner":false,"conflictAt":1483,"congested":0,"yieldUntil":1020,"yieldGoal":61,"order":1}}
+{"humanPlate":true,"seed":810,"firstLift":1023,"wrongJob":true,"binned":false,"delivered":true,"served":2}
+ ❯ games/tabao-rush/src/rules/bots-every-level.test.ts (22 tests | 3 failed | 19 skipped) 1708ms
+   × TR-053 preserves a human partial plate (seed 808) 722ms
+   × TR-053 preserves a human partial plate (seed 809) 487ms
+   × TR-053 preserves a human partial plate (seed 810) 498ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  games/tabao-rush/src/rules/bots-every-level.test.ts > TR-053 preserves a human partial plate (seed 808)
+ FAIL  games/tabao-rush/src/rules/bots-every-level.test.ts > TR-053 preserves a human partial plate (seed 809)
+ FAIL  games/tabao-rush/src/rules/bots-every-level.test.ts > TR-053 preserves a human partial plate (seed 810)
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ games/tabao-rush/src/rules/bots-every-level.test.ts:180:25
+    178|   }
+    179|   process.stdout.write(JSON.stringify({humanPlate:true,seed,firstLift,…
+    180|   expect.soft(wrongJob).toBe(false);
+       |                         ^
+    181|   expect.soft(delivered || !!items(s).find(i=>i.id===id)?.contents?.so…
+    182|   expect.soft(binned).toBe(false);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 19 skipped (22)
+   Start at  13:36:17
+   Duration  2.13s (transform 278ms, setup 0ms, import 339ms, tests 1.71s, environment 0ms)
+
+
+CHECK_EXIT=1

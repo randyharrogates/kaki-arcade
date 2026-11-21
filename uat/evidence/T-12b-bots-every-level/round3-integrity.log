@@ -1,0 +1,26 @@
+$ git diff --check
+EXIT=0
+$ shasum -a 256 -c uat/evidence/T-12b-bots-every-level/round3-source-sha256.txt
+games/tabao-rush/src/rules/bots.ts: OK
+games/tabao-rush/src/rules/bots.test.ts: OK
+games/tabao-rush/src/rules/bots-every-level.test.ts: OK
+games/tabao-rush/src/rules/bots-round2-matrix.test.ts: OK
+games/tabao-rush/src/rules/trolley-bots.test.ts: OK
+games/tabao-rush/src/rules/l1-parity.test.ts: OK
+games/tabao-rush/src/levels/levels.test.ts: OK
+uat/evidence/T-12b-bots-every-level/round3-source.patch: OK
+EXIT=0
+$ git status --short
+ M docs/slices/T-12b-bots-every-level.md
+ M games/tabao-rush/src/rules/bots-every-level.test.ts
+ M games/tabao-rush/src/rules/bots-round2-matrix.test.ts
+ M games/tabao-rush/src/rules/bots.ts
+ M uat/evidence/T-12b-bots-every-level/README.md
+?? uat/evidence/T-12b-bots-every-level/round3-comparison.md
+?? uat/evidence/T-12b-bots-every-level/round3-dishes-table.md
+?? uat/evidence/T-12b-bots-every-level/round3-exceptions.md
+?? uat/evidence/T-12b-bots-every-level/round3-matrix.json
+?? uat/evidence/T-12b-bots-every-level/round3-source-sha256.txt
+?? uat/evidence/T-12b-bots-every-level/round3-source.patch
+?? uat/evidence/T-12b-bots-every-level/round3-summary.json
+EXIT=0

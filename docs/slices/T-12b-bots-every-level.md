@@ -336,3 +336,161 @@ menu/position tests, purity scanner and frozen-state replay tests pass their
 respective expectations. The unchanged PERF-040 smoke also passes: p95
 0.022958 ms, p99 0.037542 ms, 12,600 samples, contention=false. No 20-minute deadline
 was reached. All required checks ran one at a time with the requested environment.
+
+## Round 3 (TR-053, TR-006; D-333, D-344)
+
+This section supersedes round 2's open interpretation and candidate results.
+The integrator permits a bot to lift a person's partial plate only for a matching
+pending order, to complete and serve it. The 30-second probe checks the lifting
+bot's effective job, conservation of the original rice until service, and service
+or an intact plate at the end. After service, the same container may be washed and
+reused; that reuse is outside the original-food observation.
+
+### Causes and changes
+
+- Round 2 selected a new urgent recipe without retaining preparation already in
+  flight, in a cook's hands or at a counter. Preserve the previous job until its
+  portion leaves; keep matching human food ahead of that job. New work for teams
+  larger than two is urgency/value ordered. Two-cook teams use the round-1 serial
+  selection, as authorised; menu coverage is not an urgency override for larger teams.
+- Level 6/808/team 2's zero-dish deadlock held raw noodles while raw broth lay on
+  the floor. The supply count included thrown broth before it could accept noodles.
+  Fetch noodles only when cooked broth is ready in the pot or already in a bowl.
+  Focused fixtures cover cooking broth and plated broth.
+- The extra tangent movement introduced in round 2 also ran in ordinary bot
+  queues, fighting route centring. Keep it near people and on trolley layouts;
+  ordinary path recovery handles other queues. Removing it everywhere also
+  regressed trolley throughput, so it is retained where the measured queue needs it.
+- A secondary task can recursively fall back to helping the primary order, but
+  its plan previously retained the secondary order ID. Propagate the effective
+  task's order into the plan. Also restrict opportunistic lifts of unowned completed
+  food to the matching pending job. This makes the plate test inspect the action's
+  actual job, rather than an unrelated secondary assignment.
+- Three bots previously received only one active recipe slot despite two
+  assigned counter jobs. Staff two slots on multi-dish levels; the team-four
+  comparison passes within one dish on all measured cells after this change.
+- Low rack stock previously sent empty-handed cooks to washing ahead of
+  assembly even when their assigned counter already held a clean container.
+  Continue assembly in that case while one available cook replenishes stock;
+  wash when a container is needed or a sink already contains work. This removes the newly exposed level-8 scaling decline.
+- TR-006's strict mean-dish assertion is unchanged. Only the separately authorised
+  stars scaling case remains `it.fails` for OQ-067 / T-16.
+
+No layouts, recipes, scoring, thresholds, rates or shared movement rules changed.
+The round-2 ownership and idle-human fixes are retained. Inputs still use the same
+phone controls, including the disclosed same-tick human-stick read for yielding.
+
+### Round-3 measured results
+
+All 26 every-level cases pass: every allowed dish is covered, every eight-cook round serves at least 9 dishes, and the longest still spell is 10 seconds. The corrected plate probes all serve the original food without binning or a mismatched lifting job. Level-1 stars still require the authorised T-16/OQ-067 expected-failure case.
+
+The round-1 matrix is **59 passed / 7 failed** with the authorised one-dish tolerance. Each remaining exception is two dishes below round 1, one dish beyond tolerance. These remain ordinary failing assertions, not expected failures. This is not a claim that every baseline cell is recovered.
+
+Expired orders improve **476 → 393** across the same 66 cells: team 2 **76 → 74**, team 4 **119 → 82**, team 8 **281 → 237**.
+
+Remaining comparison exceptions and reasons (final inventories/jobs are in `round3-matrix-verified.log`; counts and recipe mixes are in `round3-summary.json`):
+
+- Level 2, seed 809, team 4: **14 → 12**. The corrected idle-human access keeps chicken rice available at the blocked pantry: this round serves six chicken rice and six kopi. That assembly/pantry workload costs throughput compared with the old drink-heavy route; a cooked kopi and an empty cup are still in transit at the end.
+- Level 2, seed 809, team 8: **18 → 16**. The corrected pantry access and urgent committed jobs serve four chicken rice plus twelve kopi; the former blocked-recipe behaviour favoured drinks. The last cup is still in transit at the end. The remaining two-dish difference is not recovered.
+- Level 3, seed 809, team 2: **9 → 7**. The lone worker serves one chicken rice, two kopi and four char kway teow, then is still moving an empty plate into the next chicken-rice job at the end. Serial preparation plus the corrected human-obstructed supply approach consumes time; this is a throughput shortfall, not the former frozen-noodles state.
+- Level 3, seed 810, team 8: **13 → 11**. The single plating counter finishes four chicken rice, six char kway teow and one kopi. The final counter job is chicken rice while another cook still has kway teow; urgent primary work and prepared secondary food still contend for the counter.
+- Level 4, seed 809, team 8: **12 → 10**. The single-counter/trolley round serves three chicken rice, three char kway teow, three satay and one kopi. At the end the counter is committed to kopi while another cook has kway teow. Counter sharing and urgent job retention still cost two dishes; no long-still or trolley-safety assertion fails.
+- Level 7, seed 808, team 2: **5 → 3**. The lone worker serves rojak, char kway teow and satay, then is still completing kaya toast and its auxiliary cup. Its final plan is the fine supply approach around the idle human. The noodles deadlock is gone, but the serial toast/cup and access cost still loses two dishes.
+- Level 7, seed 808, team 8: **14 → 12**. The round serves two rojak, two char kway teow, three laksa, three satay, one kaya toast and one chicken rice. The final jobs still share the two workspaces between char kway teow and kopi, with kway teow and a bowl held. Recipe/workspace contention under retained urgency still costs two dishes.
+
+The unresolved cost explanations describe the observed final work and recipe mix; they do not establish a per-tick counterfactual attribution for every lost dish. No layout, order-rate, scoring or assertion change was used to hide these exceptions.
+
+### Round 1 → round 3 table
+
+Each tuple is dishes / score / stars / expired. Teams include one idle human. An asterisk marks a shortfall greater than the authorised one-dish tolerance. `—` was not measured in round 1.
+
+| Level | Seed | Team 2 | Team 4 | Team 8 |
+|---|---|---|---|---|
+| 1 | 808 | 8/819/2/1 → 8/819/2/1 | 15/1558/2/1 → 15/1558/2/1 | 17/1710/1/3 → 17/1705/1/3 |
+| 1 | 809 | 8/793/2/2 → 8/793/2/2 | 15/1536/2/2 → 15/1536/2/2 | 15/1437/1/6 → 17/1699/1/3 |
+| 1 | 810 | 8/788/2/2 → 8/788/2/2 | 14/1421/2/2 → 14/1421/2/2 | 17/1688/1/3 → 17/1688/1/3 |
+| 1 | 811 | — | — | 17/1687/1/3 → 16/1585/1/3 |
+| 2 | 808 | 9/300/0/4 → 9/527/1/3 | 16/597/0/5 → 19/938/1/3 | 12/301/0/11 → 18/773/0/8 |
+| 2 | 809 | 5/105/0/5 → 6/380/1/4 | 14/433/0/8 → 12/764/1/7 **\*** | 18/511/0/12 → 16/729/0/9 **\*** |
+| 2 | 810 | — | — | 13/294/0/11 → 15/711/0/9 |
+| 2 | 811 | — | — | 13/1276/1/14 → 16/856/0/7 |
+| 3 | 808 | 6/508/1/4 → 7/573/1/3 | 11/846/1/6 → 11/801/1/6 | 13/887/0/8 → 14/877/0/7 |
+| 3 | 809 | 9/796/2/4 → 7/471/1/4 **\*** | 12/1029/1/8 → 13/907/1/4 | 14/1107/1/10 → 13/803/0/8 |
+| 3 | 810 | — | — | 13/915/0/9 → 11/747/0/11 **\*** |
+| 3 | 811 | — | — | 12/617/0/10 → 13/550/0/10 |
+| 4 | 808 | 5/354/1/5 → 5/354/1/5 | 8/389/0/8 → 11/650/1/6 | 12/582/0/11 → 12/672/0/10 |
+| 4 | 809 | 5/403/1/5 → 5/403/1/5 | 6/302/0/9 → 9/682/1/6 | 12/811/0/9 → 10/715/0/10 **\*** |
+| 4 | 810 | — | — | 9/390/0/12 → 9/386/0/11 |
+| 4 | 811 | — | — | 9/494/0/11 → 10/544/0/10 |
+| 5 | 808 | 1/0/0/7 → 1/0/0/7 | 14/1056/1/6 → 17/1409/2/3 | 18/1346/1/8 → 20/1552/1/5 |
+| 5 | 809 | 2/45/0/8 → 5/294/0/5 | 12/917/1/8 → 17/1207/1/3 | 18/1198/1/7 → 21/1409/1/5 |
+| 5 | 810 | — | — | 16/1342/1/8 → 15/1158/1/9 |
+| 5 | 811 | — | — | 17/1279/1/8 → 17/1337/1/7 |
+| 6 | 808 | 4/357/1/4 → 4/241/0/6 | 8/645/1/7 → 10/835/1/5 | 11/909/0/9 → 13/1085/1/8 |
+| 6 | 809 | 5/337/0/3 → 5/337/0/3 | 9/732/1/7 → 11/802/1/4 | 13/1010/0/9 → 14/1037/0/6 |
+| 6 | 810 | — | — | 10/912/0/8 → 10/834/0/9 |
+| 6 | 811 | — | — | 12/984/0/8 → 14/1184/1/6 |
+| 7 | 808 | 5/405/1/4 → 3/200/0/6 **\*** | 6/450/0/10 → 7/662/1/9 | 14/1242/1/10 → 12/1043/0/9 **\*** |
+| 7 | 809 | 2/55/0/6 → 2/55/0/6 | 6/342/0/11 → 8/624/1/6 | 13/1055/0/9 → 15/1265/1/7 |
+| 7 | 810 | — | — | 14/917/0/9 → 15/1086/1/7 |
+| 7 | 811 | — | — | 9/841/0/11 → 11/984/0/8 |
+| 8 | 808 | 2/106/0/6 → 3/200/0/6 | 3/115/0/11 → 7/471/0/8 | 14/1254/1/9 → 13/1001/0/8 |
+| 8 | 809 | 2/100/0/6 → 2/101/0/6 | 6/349/0/10 → 9/737/1/7 | 10/840/0/8 → 12/960/0/7 |
+| 8 | 810 | — | — | 10/635/0/11 → 13/917/0/7 |
+| 8 | 811 | — | — | 13/1146/1/6 → 12/1023/0/7 |
+
+### Round-3 PERF-040
+
+Whole-step Node measurements, seed 808 warm-up excluded; 37,800 samples per level from seeds 809–811. These are local diagnostics beside other machine activity, not a quiet-machine milestone run. Every p95 is below 1.67 ms and every p99 below 3.34 ms.
+
+| Level | p95 ms | p99 ms |
+|---|---|---|
+| 1 | 0.197 | 0.337 |
+| 2 | 0.271 | 0.450 |
+| 3 | 0.261 | 0.415 |
+| 4 | 0.293 | 0.447 |
+| 5 | 0.528 | 0.785 |
+| 6 | 0.547 | 0.782 |
+| 7 | 0.787 | 1.074 |
+| 8 | 0.772 | 1.066 |
+
+### Round-3 Close-out and Requests
+
+Round 3 is not a fully green comparison handoff: the seven explicit matrix
+exceptions above remain ordinary failures. The integrator should review those
+exceptions; further throughput work remains if they are not accepted. No
+assertion, budget, recipe, scoring, layout or order-rate relaxation is proposed.
+The authorised stars expected failure remains OQ-067 / T-16.
+
+Round 1 (`4cfed497`) and round 2 (`f882f65c`) were committed by the integrator.
+Round-3 edits remain uncommitted on `issue/T-12b-bots-every-level`. No install,
+network operation, push, merge, deployment, DOM/browser test or whole-suite run
+was performed. UAT remains with the integrator's batch. Changes stay in the
+three bot source/test files, this slice note and the issue evidence directory.
+
+The only test-source edit after the 26-case acceptance run removed an unused
+`checkRecipe` import found by ESLint; test bodies and simulation behaviour did not
+change. Current source hashes and the complete source patch are preserved under
+`uat/evidence/T-12b-bots-every-level/round3-source-*`.
+
+### Round-3 final checks (D-344)
+
+Every command ran on its own with `VITEST_MAX_WORKERS=2`,
+`PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false`, the assigned ports, and a 20-minute
+deadline. No command hit the deadline.
+
+| Check | Result | Durable log |
+|---|---|---|
+| `bots.test.ts` | PASS — 61 pass, 1 authorised expected stars failure; strict mean dishes and all minute-progress seeds pass | `round3-bots-verified.log` |
+| `bots-every-level.test.ts` | PASS — 26/26 | `round3-every-level-verified.log` |
+| `bots-round2-matrix.test.ts` | **FAIL** — 59 pass / 7 fail, all documented above | `round3-matrix-verified.log` |
+| `trolley-bots.test.ts` | PASS — 24/24, zero stuck bots | `round3-trolley-verified.log` |
+| `l1-parity.test.ts` | PASS — 1/1 | `round3-parity-verified.log` |
+| `levels.test.ts` | PASS — 68/68, including purity scanner | `round3-levels-verified.log` |
+| `pnpm exec tsc -b tsconfig.build.json` | PASS | `round3-tsc-final.log` |
+| ESLint on the three changed TypeScript files | PASS — zero warnings | `round3-eslint-final.log` |
+| Diff whitespace and final source-hash consistency | PASS | `round3-integrity.log` |
+
+All log paths are under `uat/evidence/T-12b-bots-every-level/`. Seven ordinary
+comparison failures remain; this table does not declare the whole targeted suite
+green. Final source hashes include the unused-import lint correction described above.

@@ -1,0 +1,28 @@
+
+ RUN  v4.1.12 /Users/randy/projects/personal/web-apps/kaki-arcade-wt/T-12b
+
+{"matrix":true,"level":1,"seed":808,"size":4,"dishes":15,"score":1558,"stars":2,"expired":1,"served":{"chicken-rice":15}}
+{"matrix":true,"level":1,"seed":809,"size":4,"dishes":15,"score":1536,"stars":2,"expired":2,"served":{"chicken-rice":15}}
+{"matrix":true,"level":1,"seed":810,"size":4,"dishes":14,"score":1421,"stars":2,"expired":2,"served":{"chicken-rice":14}}
+{"matrix":true,"level":2,"seed":808,"size":4,"dishes":19,"score":935,"stars":1,"expired":3,"served":{"chicken-rice":3,"kopi-teh":16}}
+{"matrix":true,"level":2,"seed":809,"size":4,"dishes":13,"score":810,"stars":1,"expired":7,"served":{"chicken-rice":6,"kopi-teh":7}}
+{"matrix":true,"level":3,"seed":808,"size":4,"dishes":11,"score":795,"stars":1,"expired":7,"served":{"kopi-teh":3,"chicken-rice":7,"char-kway-teow":1}}
+{"matrix":true,"level":3,"seed":809,"size":4,"dishes":11,"score":758,"stars":1,"expired":7,"served":{"chicken-rice":4,"kopi-teh":3,"char-kway-teow":4}}
+{"matrix":true,"level":4,"seed":808,"size":4,"dishes":10,"score":671,"stars":1,"expired":7,"served":{"char-kway-teow":3,"satay":3,"kopi-teh":3,"chicken-rice":1}}
+{"matrix":true,"level":4,"seed":809,"size":4,"dishes":9,"score":682,"stars":1,"expired":6,"served":{"chicken-rice":3,"satay":3,"kopi-teh":1,"char-kway-teow":2}}
+{"matrix":true,"level":5,"seed":808,"size":4,"dishes":16,"score":1259,"stars":2,"expired":4,"served":{"kopi-teh":3,"satay":3,"laksa":3,"chicken-rice":2,"char-kway-teow":5}}
+{"matrix":true,"level":5,"seed":809,"size":4,"dishes":15,"score":1146,"stars":1,"expired":3,"served":{"char-kway-teow":4,"laksa":3,"satay":2,"chicken-rice":2,"kopi-teh":4}}
+{"matrix":true,"level":6,"seed":808,"size":4,"dishes":10,"score":827,"stars":1,"expired":6,"served":{"laksa":1,"char-kway-teow":1,"satay":5,"rojak":1,"chicken-rice":1,"kopi-teh":1}}
+{"matrix":true,"level":6,"seed":809,"size":4,"dishes":12,"score":847,"stars":1,"expired":6,"served":{"chicken-rice":2,"kopi-teh":3,"char-kway-teow":4,"laksa":1,"rojak":1,"satay":1}}
+{"matrix":true,"level":7,"seed":808,"size":4,"dishes":7,"score":615,"stars":1,"expired":8,"served":{"char-kway-teow":1,"rojak":3,"kaya-toast":2,"kopi-teh":1}}
+{"matrix":true,"level":7,"seed":809,"size":4,"dishes":10,"score":804,"stars":1,"expired":6,"served":{"satay":3,"kaya-toast":1,"char-kway-teow":5,"laksa":1}}
+{"matrix":true,"level":8,"seed":808,"size":4,"dishes":8,"score":597,"stars":0,"expired":7,"served":{"rojak":1,"char-kway-teow":1,"laksa":1,"satay":3,"chicken-rice":1,"kopi-teh":1}}
+{"matrix":true,"level":8,"seed":809,"size":4,"dishes":11,"score":904,"stars":1,"expired":6,"served":{"satay":3,"char-kway-teow":5,"laksa":2,"kaya-toast":1}}
+
+ Test Files  1 passed (1)
+      Tests  17 passed | 49 skipped (66)
+   Start at  13:46:16
+   Duration  22.86s (transform 174ms, setup 0ms, import 215ms, tests 22.57s, environment 0ms)
+
+
+CHECK_EXIT=0

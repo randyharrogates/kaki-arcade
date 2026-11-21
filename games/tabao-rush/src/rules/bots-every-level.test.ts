@@ -5,7 +5,7 @@ import { createRound } from './game';
 import { pickStep } from './cook-picker';
 import { LEVELS } from '../levels/catalogue';
 import { patience } from './orders';
-import { checkRecipe, RECIPES } from './recipes';
+import { RECIPES } from './recipes';
 import type { Cook, TabaoState } from './state';
 import { items } from './state';
 import { botInputs } from './bots';
@@ -159,21 +159,26 @@ it.each([808,809,810])('TR-053 preserves a human partial plate (seed %i)', seed=
   const plate={id,kind:'plate' as const,container:'plate' as const,contents:[{id:id+1,ingredient:'rice',kind:'cooked' as const,processes:['rice' as const]}],place:{kind:'counter' as const,tile:station.tile}};
   s={...s,stations:{...s.stations,[station.tile]:{...station,content:plate}}};
   const before=s.kitchens?.[0]?.completed ?? 0;
-  let firstLift=-1,partialLift=false,binned=false,delivered=false;
+  let firstLift=-1,wrongJob=false,binned=false,delivered=false;
   for(let t=0;t<1800;t++) {
     const carrier=Object.entries(s.inventory.held).find(([,item])=>item?.id===id)?.[0];
+    const beforeLift=s;
     s=game.step(s,createTick(),STEP_MS);
     delivered ||= !!carrier && !!s.serviceEvents?.some(e=>e.type==='served' && e.cook===carrier);
     const portion=items(s).find(i=>i.id===id);
-    if(portion?.place.kind==='held') {
+    if(portion?.place.kind==='held' && !carrier && !delivered) {
       if(firstLift<0) firstLift=t;
-      partialLift ||= !delivered && !('dish' in checkRecipe(portion));
+      const cook=portion.place.cook;
+      const order=s.botPlans?.[cook]?.order;
+      const matchesJob = !!beforeLift.kitchens?.[0]?.orders.some(o=>o.id===order && o.dish==='chicken-rice');
+      if (!matchesJob && !wrongJob) process.stdout.write(JSON.stringify({plateLift:true,seed,t,cook,order,jobs:beforeLift.botJobs,orders:beforeLift.kitchens?.[0]?.orders,portion,built:beforeLift.botBuilt,plan:s.botPlans?.[cook]})+'\n');
+      wrongJob ||= !matchesJob;
     }
     if(!delivered && portion && !portion.contents?.some(f=>f.id===id+1)) binned=true;
   }
-  process.stdout.write(JSON.stringify({humanPlate:true,seed,firstLift,partialLift,binned,delivered,served:(s.kitchens?.[0]?.completed ?? 0)-before})+'\n');
-  expect.soft(firstLift).toBe(-1);
-  expect.soft(partialLift).toBe(false);
+  process.stdout.write(JSON.stringify({humanPlate:true,seed,firstLift,wrongJob,binned,delivered,served:(s.kitchens?.[0]?.completed ?? 0)-before})+'\n');
+  expect.soft(wrongJob).toBe(false);
+  expect.soft(delivered || !!items(s).find(i=>i.id===id)?.contents?.some(f=>f.id===id+1)).toBe(true);
   expect.soft(binned).toBe(false);
   expect.soft(s.kitchens?.[0]?.completed).toBeGreaterThan(before);
 },60000);
@@ -202,3 +207,65 @@ it('TR-053 routes beside an idle person at the chicken crate',()=>{
   expect(fetched).toBe(true);
   expect(s.cooks.find(c=>c.id===human.id)).toMatchObject({x:humanCook.x,y:humanCook.y});
 },60000);
+
+
+it.each([false, true])('TR-053 collects noodles only after broth is ready (plated %s)', plated => {
+  const { game, state } = initial(6, 2, 808);
+  const prepared = game.step(state, createTick(), STEP_MS);
+  const kitchen = prepared.kitchens?.[0];
+  const plate = Object.values(prepared.stations ?? {}).find(t => t.type === 'plating');
+  const pot = Object.values(prepared.stations ?? {}).find(t => t.type === 'pot');
+  const noodles = prepared.level.tiles.findIndex(t => t.kind === 'station' && t.ingredient === 'noodles');
+  const bot = prepared.players.find(p => p.bot);
+  if (!kitchen || !plate || !pot || !bot || noodles < 0) throw new Error('Missing laksa fixture');
+  const stations = { ...prepared.stations };
+  for (const station of Object.values(stations)) stations[station.tile] = { ...station, content: null, progress: 0 };
+  const broth = { id: 901, ingredient: 'laksa-broth', kind: 'cooked' as const, processes: ['pot' as const] };
+  stations[plate.tile] = { ...plate, content: { id: 900, kind: 'plate', container: 'bowl',
+    contents: plated ? [broth] : [], place: { kind: 'counter', tile: plate.tile } } };
+  if (!plated) stations[pot.tile] = { ...pot, progress: 100, total: 300,
+    content: { ...broth, kind: 'raw', processes: [], place: { kind: 'counter', tile: pot.tile } } };
+  const total = patience('laksa');
+  const fixture: TabaoState = { ...prepared, stations, botJobs: {}, botPlans: {}, botBuilt: [900],
+    kitchens: [{ ...kitchen, orders: [{ id: 100, dish: 'laksa', arrivalStep: prepared.tick, remaining: total, total, warning: false }] }] };
+  const work = botInputs(fixture, createTick()).state.botPlans?.[bot.id]?.work;
+  if (plated) expect(work).toBe(noodles);
+  else expect(work).not.toBe(noodles);
+});
+
+it('TR-053 three bots staff both pending recipe jobs', () => {
+  const { game, state } = initial(6, 4, 808);
+  const prepared = game.step(state, createTick(), STEP_MS);
+  const kitchen = prepared.kitchens?.[0];
+  if (!kitchen) throw new Error('Missing kitchen');
+  const orders = ['chicken-rice', 'rojak'].map((dish, id) => ({ id: 100 + id, dish,
+    arrivalStep: prepared.tick, remaining: patience(dish), total: patience(dish), warning: false }));
+  const fixture: TabaoState = { ...prepared, botJobs: {}, botPlans: {}, kitchens: [{ ...kitchen, orders }] };
+  const planned = botInputs(fixture, createTick()).state;
+  const staffed = new Set(Object.values(planned.botPlans ?? {}).map(p => p.order));
+  expect(staffed.has(100)).toBe(true);
+  expect(staffed.has(101)).toBe(true);
+});
+
+it('TR-053 keeps assembling with a clean container when rack stock is low', () => {
+  const { game, state } = initial(6, 4, 808);
+  const prepared = game.step(state, createTick(), STEP_MS);
+  const kitchen = prepared.kitchens?.[0];
+  const plate = Object.values(prepared.stations ?? {}).find(t => t.type === 'plating');
+  const returns = Object.values(prepared.stations ?? {}).find(t => t.type === 'return-counter');
+  const bot = prepared.players.find(p => p.bot);
+  if (!kitchen || !plate || !returns || !bot) throw new Error('Missing cleaning fixture');
+  const stations = { ...prepared.stations };
+  for (const station of Object.values(stations)) stations[station.tile] = { ...station, content: null,
+    ...(station.type === 'dish-rack' && station.container === 'plate' ? { supply: [] } : {}) };
+  stations[plate.tile] = { ...plate, content: { id: 900, kind: 'plate', container: 'plate', contents: [],
+    place: { kind: 'counter', tile: plate.tile } } };
+  stations[returns.tile] = { ...returns, supply: [{ id: 901, kind: 'dirty-plate', container: 'plate', contents: [],
+    place: { kind: 'counter', tile: returns.tile } }] };
+  const total = patience('chicken-rice');
+  const fixture: TabaoState = { ...prepared, stations, botJobs: {}, botPlans: {}, botBuilt: [900],
+    kitchens: [{ ...kitchen, orders: [{ id: 100, dish: 'chicken-rice', arrivalStep: prepared.tick, remaining: total, total, warning: false }] }] };
+  const work = botInputs(fixture, createTick()).state.botPlans?.[bot.id]?.work;
+  expect(work).toBeDefined();
+  expect(work).not.toBe(returns.tile);
+});

@@ -1,0 +1,8 @@
+7d44234a3a78d2e79fe5af9941d9edfdd912cd3ea9e8e29733fb2de1994c9d1b  games/tabao-rush/src/rules/bots.ts
+729c93c2f10bbb4c36e89ee6d046e1cbf7ae5560d7b931ac265a573dc3ccc323  games/tabao-rush/src/rules/bots.test.ts
+74960f9527551070cfddcc655530dd7ee8c2cddf49f23765b3ee63563ccd0e00  games/tabao-rush/src/rules/bots-every-level.test.ts
+ebed091bb678e45915c1fea397dac9978e6bfe95e91e6230ff1d23e389f12ade  games/tabao-rush/src/rules/bots-round2-matrix.test.ts
+359269491f763245930e7a3347a9f8ff2f974f4aac7a46dbdb2bed60736e86b4  games/tabao-rush/src/rules/trolley-bots.test.ts
+3d5086865d2087d9253243f625d3016379139398d641ae6310a36b199299316b  games/tabao-rush/src/rules/l1-parity.test.ts
+4f3cd1f6407d0131d2414a901b3ab3524d74353ea06d37d3517ac0cdc83c7aa5  games/tabao-rush/src/levels/levels.test.ts
+9e5d58b3572886d13894c0fa42260af6031ae4a287216489275f05552461ecd9  uat/evidence/T-12b-bots-every-level/round3-source.patch
