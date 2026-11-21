@@ -1,0 +1,33 @@
+
+ RUN  v4.1.12 /Users/randy/projects/personal/web-apps/kaki-arcade-wt/C-39
+
+ ❯ packages/ui/src/generated.test.ts (12 tests | 1 failed) 14ms
+     × specimen.html is exactly what the typed tokens produce 6ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  packages/ui/src/generated.test.ts > generated files > specimen.html is exactly what the typed tokens produce
+AssertionError: out of date: run `node packages/ui/scripts/build.mjs`: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ packages/ui/src/generated.test.ts:18:69
+     16|
+     17|   it('specimen.html is exactly what the typed tokens produce', () => {
+     18|     expect(read('specimen.html') === renderSpecimenHtml(), REBUILD).to…
+       |                                                                     ^
+     19|   });
+     20|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 11 passed (12)
+   Start at  15:46:17
+   Duration  268ms (transform 87ms, setup 0ms, import 117ms, tests 14ms, environment 0ms)
+

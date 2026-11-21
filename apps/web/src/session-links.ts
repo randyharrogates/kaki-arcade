@@ -1,3 +1,4 @@
+import { TEAM_KEYS, TEAM_LABELS } from '@kaki/platform';
 import { validatePhoneMessage } from '@kaki/protocol';
 import { createHostInput } from '@kaki/netcode';
 import type { HostInput } from '@kaki/netcode';
@@ -43,7 +44,7 @@ export function sessionLinks() {
     waiting(id, message, countdown) { peers.get(id)?.sendHost({ v: 1, t: 'view', rev: 0, view: { kind: 'rejoin-waiting', message, countdown } }); },
     status(id, paused) {
       const p = room?.players.find(p => p.connectionId === id);
-      if (room && p) peers.get(id)?.sendHost({ v: 1, t: 'room', phase: paused ? 'paused' : 'playing', players: room.players.length, leader: p.seat === room.leader, team: p.team ? { id: p.team === 'red' ? 0 : 1, name: p.team === 'red' ? 'Red' : 'Blue' } : null });
+      if (room && p) peers.get(id)?.sendHost({ v: 1, t: 'room', phase: paused ? 'paused' : 'playing', players: room.players.length, leader: p.seat === room.leader, team: p.team ? { id: TEAM_KEYS.indexOf(p.team), name: TEAM_LABELS[TEAM_KEYS.indexOf(p.team)] ?? 'Red' } : null });
     },
     subscribe(callback) { receive = callback; bind(); return () => { receive = undefined; for (const input of inputs.values()) input.pause(); inputs.clear(); }; },
   };

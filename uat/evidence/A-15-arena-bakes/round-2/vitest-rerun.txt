@@ -1,0 +1,47 @@
+
+ RUN  v4.1.12 /Users/randy/projects/personal/web-apps/kaki-arcade-wt/A-15
+
+ ❯ tools/assets/pipeline.test.ts (7 tests | 1 failed) 40770ms
+     × packs, reconstructs, downsamples, checks budgets and validates manifests 38211ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tools/assets/pipeline.test.ts > PERF-023/024 asset pipeline > packs, reconstructs, downsamples, checks budgets and validates manifests
+AssertionError: Python child exited: status=1, signal=null, timeout=156000 ms, error=undefined
+.........F..........................................................................................................................
+======================================================================
+FAIL: test_retired_jobs_and_stamp_changes (test_cook_body.CookDecisionJobTests.test_retired_jobs_and_stamp_changes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/randy/projects/personal/web-apps/kaki-arcade-wt/A-15/tools/assets/test_cook_body.py", line 153, in test_retired_jobs_and_stamp_changes
+    self.assertIsNone(p.stale_reason(outputs, stamp, digest), job['id'])
+AssertionError: 'missing output background.png' is not None : level-arena-1-terrazzo
+
+----------------------------------------------------------------------
+Ran 132 tests in 38.004s
+
+FAILED (failures=1)
+: expected 1 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ 1
+
+ ❯ tools/assets/pipeline.test.ts:16:68
+     14|   it('packs, reconstructs, downsamples, checks budgets and validates m…
+     15|     const result = spawnSync('python3', ['-m', 'unittest', 'discover',…
+     16|     expect(result.status, childFailure(result, pipelineTimeoutMs)).toB…
+       |                                                                    ^
+     17|     expect(result.stderr).toMatch(/Ran [1-9]\d* tests/);
+     18|     expect(result.stderr).toMatch(/\nOK\b/);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 20 passed (21)
+   Start at  14:39:12
+   Duration  40.87s (transform 170ms, setup 0ms, import 218ms, tests 40.78s, environment 0ms)
+

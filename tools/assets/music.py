@@ -31,6 +31,14 @@ def game_music():
 
 TRACKS = tuple(dict.fromkeys([MENU, *(track for tracks in game_music().values() for track in tracks)]))
 
+class PackedMusic(dict):
+    """Packed tracks carrying the output directory for post-pack attachments."""
+
+    def __init__(self, output):
+        super().__init__()
+        self.output = output
+
+
 def pack_music(source, output, render=True):
     scores = source / 'music'
     for track in TRACKS:
@@ -42,7 +50,7 @@ def pack_music(source, output, render=True):
     if render:
         for track in TRACKS:
             composer.compose(scores / (track + '.json'), output / 'music')
-    music = {}
+    music = PackedMusic(output)
     for track in TRACKS:
         score = json.loads((scores / (track + '.json')).read_text())
         rate = composer.RATE
@@ -83,6 +91,12 @@ def attach_music(manifest, music):
         amount = max(entry['bytes'] for entry in music[TRACKS[0]].values())
         manifest['rounds']['rabakz'] = dict(sets=[], atlases=[], files=[], music=[TRACKS[0]],
             totals={d: dict(bytes=amount, gpuBytes=0) for d in ('full', 'half')})
+
+    # Compatibility bridge: pipeline.py is a fingerprinted render input. Keep
+    # orchestration in the named post-pack stage until render jobs are migrated.
+    if isinstance(music, PackedMusic):
+        from post_pack import run_post_pack
+        run_post_pack(manifest, music.output)
 
 
 def check_music(manifest, output):

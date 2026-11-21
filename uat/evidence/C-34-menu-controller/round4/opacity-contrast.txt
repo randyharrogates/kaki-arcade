@@ -1,0 +1,7 @@
+Ink outline composited at dimmed opacity 0.38. Diagnostic, not visual acceptance.
+#2B2118 outline / #EFEAE2 background: 2.22:1
+#2B2118 outline / #D6CBBB background: 2.10:1
+#2B2118 outline / #C7B6A2 background: 2.01:1
+#2B2118 outline / #B9C6B6 background: 2.06:1
+#F6EFE2 outline / #1D5741 background: 2.42:1
+#F6EFE2 outline / #265E49 background: 2.30:1

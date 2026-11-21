@@ -1,0 +1,4 @@
+packages/controller-kit/src/layout-renderer.test.ts(548,11): error TS2352: Conversion of type '{ children: ComponentChildren; } | undefined' to type '{ statusBox: unknown; }' may be a mistake because neither type sufficiently overlaps with the other. If this was intentional, convert the expression to 'unknown' first.
+  Property 'statusBox' is missing in type '{ children: ComponentChildren; }' but required in type '{ statusBox: unknown; }'.
+packages/controller-kit/src/layout-renderer.test.ts(554,13): error TS2352: Conversion of type '{ children: ComponentChildren; } | undefined' to type '{ style: unknown; }' may be a mistake because neither type sufficiently overlaps with the other. If this was intentional, convert the expression to 'unknown' first.
+  Property 'style' is missing in type '{ children: ComponentChildren; }' but required in type '{ style: unknown; }'.

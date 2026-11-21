@@ -1,0 +1,67 @@
+
+ RUN  v4.1.12 /Users/randy/projects/personal/web-apps/kaki-arcade-wt/C-35
+
+ ❯ packages/platform/src/game/conformance.test.ts (24 tests | 1 failed) 15703ms
+   × PLAT-025 no-team init is skipped at the forced threshold and automatic counts cover two to four 1153ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  packages/platform/src/game/conformance.test.ts > PLAT-025 no-team init is skipped at the forced threshold and automatic counts cover two to four
+AssertionError: Conformance kit: fixture-dots (returns-new) FAILS
+    step ms: mean 0.0017, p95 0.0030, worst 0.0101; allocation counts unavailable (report only)
+  scenario "threshold teams": 8 players in teams, 2000 steps, over at step 1200, final hash 5c11e38c2e2e1137
+  membership replay "threshold teams": 2000 steps, over at step 1200
+  pass  meta            Picker details are complete and consistent (applied 1 times)
+  pass  settings        The settings schema is sound and its defaults validate (applied 2 times)
+  pass  purity          The source has no clock, timer or unseeded randomness (applied 1 times)
+  pass  init            A match starts for every player count, with and without teams (applied 11 times)
+  pass  runs            init, step, hooks and views never throw (applied 125617 times)
+  pass  determinism     The same seed, players, settings and inputs give the same state at every step (applied 2 times)
+  pass  seed            A different seed gives a different run (applied 1 times)
+  pass  replay          A saved recording replays to the same hashes (sim-core recorder) (applied 2 times)
+  pass  reload          State survives encodeState and decodeState mid-run and the run goes on identically (applied 4 times)
+  pass  clone           step(cloneState(s)) equals step(s) (applied 4000 times)
+  pass  previous-state  A finished step is not changed by the next one (real, reused input buffer) (applied 8000 times)
+  pass  sharing         Non-trivial returns-new steps share objects with their input (applied 3330 times)
+  pass  private-revision Private view revisions change whenever their content changes (applied 23988 times)
+  pass  state-contract  step treats its state and inputs as its stepMode promises (applied 4000 times)
+  pass  views-json      Views are plain JSON within the byte caps (applied 54519 times)
+  pass  views-pure      Views are pure: equal when called twice, and the state is untouched (applied 58712 times)
+  pass  layout          Layouts fit a phone at the decided sizes; a revision changes exactly when the taps on offer do (applied 25163 times)
+  pass  repeat-taps     A tap the next layout would refuse does nothing if it arrives in the same step (applied 1 times)
+  pass  late-taps       A tap that arrives one step late is not dropped while the taps on offer are unchanged (applied 10012 times)
+  pass  secrets         No secret reaches the TV or another phone, plainly or in disguise (applied 4194 times)
+  pass  join-leave      Joining, dropping and leaving mid-match never throws and never changes a score (applied 45 times)
+  FAIL  min-players     A whole match is played at the fewest and the most players; leaving never throws, even to nobody (applied 350 times)
+        - scenario "threshold teams", step 0: when p7 left, leaving 5, results.teams must list every team in use (0, 1, 2, 3), once each
+        - scenario "threshold teams", step 0: after everyone left and 2 joined, results.teams must list every team in use (0, 1, 2, 3), once each
+        - scenario "threshold teams" with players joining and leaving, step 51: when p5-s1 left, leaving 2, results.teams must list every team in use (0, 1, 2, 3), once each
+        - scenario "threshold teams" with players joining and leaving: the kit could not bring the match down to 2 players; 4 were left
+        - no scenario starts with 1 player, the fewest this game takes: add one, and make it play a whole match
+        ... 298 failures in all
+  pass  pause           A pause changes nothing (applied 6 times)
+  pass  results         Results and saved data are complete and well ordered (applied 4194 times)
+  pass  assets          Nothing loads during play (applied 149 times): expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ packages/platform/src/game/conformance.test.ts:279:43
+    277|   };
+    278|   const report = runConformance(game, [{name: "threshold teams", playe…
+    279|   expect(report.ok, formatReport(report)).toBe(true);
+       |                                           ^
+    280|   expect([...seen].sort()).toEqual([2, 3, 4]);
+    281| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 2 passed (3)
+      Tests  1 failed | 40 passed (41)
+   Start at  14:06:22
+   Duration  38.70s (transform 737ms, setup 0ms, import 969ms, tests 53.56s, environment 0ms)
+

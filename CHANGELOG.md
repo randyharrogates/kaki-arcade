@@ -2,6 +2,46 @@
 
 Newest first. One entry per closed slice, naming the requirement IDs.
 
+## 2026-11-21 — C-39 merged
+- Main's non-DOM suite is green again: eight tests left behind by C-34, C-35, T-13, T-14a and A-15 now describe the decided behaviour (D-352, D-354; table in docs/slices/C-39-main-green.md), and the design-token specimen is regenerated. No assertion removed; team-polish's browser checks moved to a DOM test.
+
+## 2026-11-21 — A-15 merged (D-292, D-331, D-360, D-365)
+- TR-052, TR-058: the three versus arenas are baked in Blender: mirrored kitchens with red and blue trim, a shared centre counter, and each arena's twist prop (pantry shelf, trade hatches, a flat gold-order plaque, steel sabo hatches either side of the centre). Arena rounds load only their own bake, at full or half detail. A failed arena bake can no longer be stamped as fresh.
+- Also merged: C-38, room team edits no longer pause a match that has already started (PLAT-025; D-082).
+
+## 2026-11-21 — C-34 merged (D-348, D-352, D-355)
+- PLAT-023, PLAT-030, CTRL-001: wherever the choice is on the TV (pause panel with its volumes, game picker and start, settings, results), every phone becomes a menu controller: D-pad (and stick in stick games) moves the TV's focus, Circle chooses, Cross goes back. During pause anyone can drive it; Quit stays the leader's. On the leader's screens other phones show a dimmed controller with "<leader> chooses".
+
+## 2026-11-21 — T-14b merged (D-347, D-360)
+- TR-052, TR-058, TR-061: the Wok Kaki versus screen: Red and Blue score chips in the top corners with the gold-order chip between them, each team's orders under its kitchen, plaques naming each arena's interaction, and score pops per team. The arena backgrounds (A-15) are still to come. Co-op order cards are unchanged.
+
+## 2026-11-21 — C-35 merged (D-349, D-350, D-353, D-360)
+- PLAT-025: Rabakz plays in up to four teams (Red, Blue, Gold, Green). The team count is automatic (two teams for 2–4 players, then pairs), the TV shows four quadrants and says how many teams and players, and results fit with two-letter team marks. Choosing a team still happens on phones until C-37b moves it to the TV.
+
+## 2026-11-21 — T-14a merged (D-347, D-358)
+- TR-052, TR-058: Wok Kaki versus rules: two teams in mirrored kitchens across three arenas, a shared pantry and gold, team scores and places, and dirty plates thrown on an arc into the other team's sink (never after the round's last second). The versus screen (T-14b) is still to come; co-op is unchanged.
+
+## 2026-11-21 — T-13 merged (D-343, D-354)
+- TR-054, DATA-002: Wok Kaki has a level select: eight cards with thumbnails and each level's best stars saved on the TV; the leader chooses on their phone (stick, Circle, Cross), which fits a sideways iPhone with 110 px buttons; other phones show who is choosing.
+
+## 2026-11-21 — A-14 merged (D-346)
+- TR-050, TR-051: the moving trolley on levels 4, 6 and 8 has its own Blender sprite, a kopitiam drinks cart with wheels and a red awning, in its own small atlas; level bakes are unchanged.
+
+## 2026-11-21 — T-15 merged (D-346, D-344)
+- TR-063: Wok Kaki plays kitchen-percussion sound for every action (pick up, chop on a beat, cook, burn, fire, serve, orders, trolley, rush, countdown, stars), never stacking when eight cooks are busy; music alternates Arcade bright and Gamelan pop per round; the existing music and effects volumes apply.
+
+## 2026-11-21 — T-08b merged (D-340, D-341, D-344)
+- TR-020, CTRL-007: on Wok Kaki, a phone shake at a cooking wok counts as one Circle tap (Circle always works instead); on iPhone the motion enable step and status row appear, and the face buttons keep their floor.
+
+## 2026-11-21 — K-06b merged (D-341, D-344)
+- CTRL-007, CTRL-002: the motion status row never pushes a control below its floor; on a sideways iPhone the face buttons stay 110 px (the row sits over the stick column), and on the shortest Safari screen they scale exactly as without motion. Conformance places motion layouts with the same function as the phone.
+
+## 2026-11-21 — T-11 and A-06b merged (D-318, D-342)
+- TR-050, TR-040, TR-010: Wok Kaki has eight co-op levels across the kopitiam, hawker centre, pasar malam and zi char venues, each with its own layout and twist (lunch rush, pass counters, a moving trolley that reverses when blocked); dishes arrive gradually and fires start from level 5.
+- TR-009: a throw hops over the trolley in two legs.
+- TR-051, TR-057, PERF-024: every level and the test kitchen has a trimmed Blender bake with empty dish racks; only the chosen level's bake is decoded.
+- PERF-023: the budget check measures one round at a time (D-342); the largest Wok Kaki round is 6.91 MB of 8 MB.
+
 ## 2026-11-21 — K-06 merged (D-318 as amended)
 - CTRL-003, CTRL-007: the controller kit drives tilt, shake and swipe parts; on iPhone a full-area "Tap to enable motion" step (with Not now) covers the controls until motion is on or off, the choice is kept for the page per kind, and a refused, unavailable or silent sensor falls back to the part's buttons with a plain note (D-335).
 - CTRL-002: a grid badge may carry its own accessible label, so Wok Kaki's bot cells read "Bot 2".

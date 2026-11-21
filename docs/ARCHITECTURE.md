@@ -54,7 +54,8 @@ uat/
 docs/
 ```
 
-- Controller placement dependency: controller-kit imports the pure `@kaki/platform/{layout,phone-placement,phone-placement-types,private-placement}` exports; conformance imports those same modules. They depend on the phone contract and the pure UI line-height token, never the renderer or DOM.
+- Controller placement dependency: controller-kit imports the pure `@kaki/platform/{layout,phone-placement,phone-placement-types,private-placement}` exports; conformance imports those same modules.
+- Motion status row (K-06b, D-341): a layout with a visible tilt or shake part reserves a 21 px status row, and `placeController` places it (it takes the row height as an input and returns the row's box with the part boxes). Where the controls fit with a full-width row it spans the area; otherwise it takes height only from the stick's column, so no control goes below its floor because of it. Conformance checks motion layouts without a private view with `checkPrivatePhoneFit` (the same `placeController` call the phone makes, D-306), not the board-4 packer, and names the motion row in its failure text. They depend on the phone contract and the pure UI line-height token, never the renderer or DOM.
 
 ## 3. The game interface (PLAT-030 to PLAT-033)
 
@@ -225,6 +226,19 @@ metrics follow D-204. Each options or interactive-grid group shares its smallest
 measured step (D-205), with one frame-deduplicated, batched measurement pass per
 group on placement, font, viewport, group-size and shell-theme changes. Separate
 controls keep their own step; 21 px bold applies only to coloured targets (D-206).
+
+### Pre-round selection modules (TR-054; D-354)
+
+The app registry may declare `roundAfterSelection(publicView)` and `backToSetup(publicView)`
+hooks for a game's pre-round selection module. The session adapter examines public views:
+a selected round schedules a generation-guarded module swap within the same app session,
+preparing the selected module's settings, saved context, assets and host renderer before
+accepting gameplay frames. The old selector stays visible until the replacement draws.
+The selector cache is refreshed for subsequent starts, including Play again. A back request
+stops the runner and emits `AppSessionEvent.returnToSetup` on the picker event; the host
+reopens the game's setup only while its picker is on `start`. The app-local `roundStarted`
+hint rotates music after the selected round is ready. These app extensions do not change
+the platform GameModule or wire contracts; only the registry knows the game-specific hooks.
 
 ## 4. Simulation and rendering
 

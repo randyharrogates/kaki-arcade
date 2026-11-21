@@ -1,0 +1,14 @@
+.tr-level-select { position:absolute; top:0; left:50%; transform-origin:top center; width:1920px; height:1080px; box-sizing:border-box; padding:var(--ka-space-55); color:var(--ka-ink); background-color:var(--ka-bg); background-image:var(--ka-bg-treatment); background-size:var(--ka-bg-treatment-size); display:flex; flex-direction:column; gap:var(--ka-space-21); overflow:hidden; }
+.tr-level-select[hidden] { display:none; }
+.tr-level-select header { display:grid; grid-template-columns:1.618fr 1fr; gap:var(--ka-space-34); align-items:center; }
+.tr-level-select h1 { margin:0; font:var(--ka-type-89)/1 var(--ka-font-display); }
+.tr-level-select p { margin:0; font:var(--ka-type-34)/1.3 var(--ka-font-body); white-space:pre-line; }
+.tr-level-grid { position:relative; flex:1; min-height:0; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); grid-template-rows:repeat(2,minmax(0,1fr)); gap:var(--ka-space-21); }
+.tr-level-card { box-sizing:border-box; min-height:0; min-width:0; overflow:hidden; padding:var(--ka-space-13); border:var(--ka-panel-edge); border-radius:var(--ka-radius-corner); background:var(--ka-panel-treatment); color:var(--ka-panel-ink); display:flex; flex-direction:column; gap:var(--ka-space-8); }
+.tr-level-card img { width:100%; min-height:0; flex:1; aspect-ratio:16/9; object-fit:cover; border-radius:var(--ka-space-8); }
+.tr-level-card h2 { margin:0; font:var(--ka-type-34)/1.15 var(--ka-font-body); }
+.tr-level-card p { color:var(--ka-panel-secondary); }
+.tr-level-card .tr-level-stars { color:var(--ka-highlight); white-space:nowrap; }
+.tr-level-focus { position:absolute; top:0; left:0; box-sizing:border-box; width:calc((100% - 3 * var(--ka-space-21)) / 4); height:calc((100% - var(--ka-space-21)) / 2); border:var(--ka-space-8) solid var(--ka-accent); border-radius:var(--ka-radius-corner); pointer-events:none; transition:transform var(--ka-duration-base) var(--ka-ease-in-out); }
+.tr-level-select footer { display:flex; justify-content:space-between; gap:var(--ka-space-21); font:var(--ka-type-34)/1.3 var(--ka-font-body); }
+@media (prefers-reduced-motion:reduce) { .tr-level-focus { transition:none; } }

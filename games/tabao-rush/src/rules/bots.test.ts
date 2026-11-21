@@ -173,7 +173,8 @@ it.each(Array.from({ length: 20 }, (_, seed) => [[seed, true], [seed, false]] as
   }
 }, 60000);
 it('TR-053 inherits the human team for simulation participants', () => {
-  const s = pickStep(tabaoRush.init(808,[{ ...human,team: 1 }],{}, { ...EMPTY_SETUP,teams: true }),createTick({ leader: human.id, actions: [{ player: human.id,control: 'header-action',value: '8',revision: 0 }] }));
+  const s = pickStep(tabaoRush.init(808,[{ ...human,team: 1 }],{}, EMPTY_SETUP),createTick({ leader: human.id, actions: [{ player: human.id,control: 'header-action',value: '8',revision: 0 }] }));
+  expect(s.players).toHaveLength(8);
   expect(s.players.every(p => p.team === 1)).toBe(true);
 });
 it('TR-053 debounces Pick-up and Act presses while holding station work', () => {

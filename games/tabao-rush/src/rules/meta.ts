@@ -8,6 +8,7 @@ export const meta: GameMeta = {
     blurb: 'Move together around a Singapore hawker stall.',
     players: { min: 1, max: 8 },
     teams: 'none',
+    maxTeamSize: 4,
     coop: true,
     solo: true, localSeat: 'play', midGameJoin: true,
   };

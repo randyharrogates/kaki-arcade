@@ -1,0 +1,79 @@
+
+ RUN  v4.1.12 /Users/randy/projects/personal/web-apps/kaki-arcade-wt/A-15
+
+T-06 kopitiam-first-shift 1 cooks 3000 steps/reload: 36.8ms
+T-06 kopitiam-first-shift 8 cooks 3000 steps/reload: 78.9ms
+T-06 kopitiam-coffee-break 1 cooks 3000 steps/reload: 22.6ms
+T-06 kopitiam-coffee-break 8 cooks 3000 steps/reload: 65.4ms
+T-06 hawker-wok-line 1 cooks 3000 steps/reload: 23.1ms
+T-06 hawker-wok-line 8 cooks 3000 steps/reload: 54.7ms
+T-06 hawker-satay-supper 1 cooks 3000 steps/reload: 43.6ms
+T-06 hawker-satay-supper 8 cooks 3000 steps/reload: 75.9ms
+T-06 pasar-laksa-lane 1 cooks 3000 steps/reload: 34.1ms
+T-06 pasar-laksa-lane 8 cooks 3000 steps/reload: 108.7ms
+T-06 pasar-rojak-night 1 cooks 3000 steps/reload: 69.5ms
+T-06 pasar-rojak-night 8 cooks 3000 steps/reload: 63.5ms
+T-06 zi-char-toast-shift 1 cooks 3000 steps/reload: 24.3ms
+T-06 zi-char-toast-shift 8 cooks 3000 steps/reload: 51.7ms
+T-06 zi-char-full-house 1 cooks 3000 steps/reload: 26.7ms
+T-06 zi-char-full-house 8 cooks 3000 steps/reload: 52.9ms
+ ❯ tools/assets/pipeline.test.ts (7 tests | 1 failed) 62571ms
+     × packs, reconstructs, downsamples, checks budgets and validates manifests 57774ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tools/assets/pipeline.test.ts > PERF-023/024 asset pipeline > packs, reconstructs, downsamples, checks budgets and validates manifests
+AssertionError: Python child exited: status=1, signal=null, timeout=156000 ms, error=undefined
+.........F........................................................F...............................................................F.
+======================================================================
+FAIL: test_retired_jobs_and_stamp_changes (test_cook_body.CookDecisionJobTests.test_retired_jobs_and_stamp_changes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/randy/projects/personal/web-apps/kaki-arcade-wt/A-15/tools/assets/test_cook_body.py", line 153, in test_retired_jobs_and_stamp_changes
+    self.assertIsNone(p.stale_reason(outputs, stamp, digest), job['id'])
+AssertionError: 'content stamp differs' is not None : station-chop
+
+======================================================================
+FAIL: test_normal_pack_attachment (test_level_select.LevelSelectTests.test_normal_pack_attachment)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/randy/projects/personal/web-apps/kaki-arcade-wt/A-15/tools/assets/test_level_select.py", line 17, in test_normal_pack_attachment
+    self.assertEqual(len(groups), 8)
+AssertionError: 11 != 8
+
+======================================================================
+FAIL: test_existing_job_digests_unchanged_by_trolley (test_trolley.TrolleyTests.test_existing_job_digests_unchanged_by_trolley)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/randy/projects/personal/web-apps/kaki-arcade-wt/A-15/tools/assets/test_trolley.py", line 30, in test_existing_job_digests_unchanged_by_trolley
+    self.assertEqual(len(levels), 13)
+AssertionError: 16 != 13
+
+----------------------------------------------------------------------
+Ran 132 tests in 57.342s
+
+FAILED (failures=3)
+: expected 1 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ 1
+
+ ❯ tools/assets/pipeline.test.ts:16:68
+     14|   it('packs, reconstructs, downsamples, checks budgets and validates m…
+     15|     const result = spawnSync('python3', ['-m', 'unittest', 'discover',…
+     16|     expect(result.status, childFailure(result, pipelineTimeoutMs)).toB…
+       |                                                                    ^
+     17|     expect(result.stderr).toMatch(/Ran [1-9]\d* tests/);
+     18|     expect(result.stderr).toMatch(/\nOK\b/);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 6 passed (7)
+      Tests  1 failed | 123 passed (124)
+   Start at  14:31:38
+   Duration  67.22s (transform 1.42s, setup 0ms, import 2.35s, tests 83.00s, environment 1ms)
+

@@ -90,7 +90,7 @@ These came directly from Randy and override convenience.
 | PLAT-022 | MUST | After a game ends, the room returns to a results screen and then the picker, keeping the same players. |
 | PLAT-023 | MUST | The leader can pause a running game and quit to the picker. Any player can pause. |
 | PLAT-024 | SHOULD | The big screen can be driven without a phone for setup (keyboard) so the host is never stuck. |
-| PLAT-025 | MUST | A game may declare team play. Before such a game starts, players are split into two teams: balanced automatically by default, changeable by each player on their own phone and by the leader. Each team has a colour theme and a name (for example red and blue), shown on the big screen and on every phone. |
+| PLAT-025 | MUST | A game may declare team play, with **two to four teams** (Randy, 2026-11-21, D-349; Rabakz uses up to four, Wok Kaki and Ali Bomb two). Before such a game starts, players are split into teams: balanced automatically by default, changeable by each player on their own phone and by the leader. Each team has a colour theme and a name (for example red and blue), shown on the big screen and on every phone. |
 
 ### 3.3 Game interface (extensibility)
 

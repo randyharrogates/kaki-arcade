@@ -213,6 +213,8 @@ export function classifiedBundleSizes(output, manifest) {
     if (owner && games[owner]) closure(key, games[owner], owner);
     if (owner?.startsWith('/')) for (const page of owner.split(',')) closure(key, group(pages, page), page);
   }
+  /** @type {Record<string, Record<string, Set<string>>>} */
+  const rounds = Object.fromEntries(Object.keys(games).map(id => [id, {}]));
   /** @type {Set<string>} */
   const menu = new Set();
   for (const file of deployed.files) {
@@ -226,12 +228,9 @@ export function classifiedBundleSizes(output, manifest) {
       return path;
     };
     for (const detail of Object.values(data.music?.['music-a-kopitiam'] ?? {})) menu.add(asset(detail.file));
-    for (const level of Object.values(data.levelBackgrounds ?? {})) {
-      for (const name of [level.stationAnchors, level.collisionMap]) if (name && deployed.files.includes(asset(name))) add(group(games, 'tabao-rush'), asset(name));
-    }
     for (const [roundId, round] of Object.entries(data.rounds ?? {})) {
       // Level rounds are explicitly identified by levelBackgrounds; no filename inference.
-      const id = games[roundId] ? roundId : data.levelBackgrounds?.[roundId] ? 'tabao-rush' : undefined;
+      const id = Object.keys(games).find(game => roundId === game || roundId.startsWith(`${game}-`)) ?? (data.levelBackgrounds?.[roundId] ? 'tabao-rush' : undefined);
       if (roundId === 'empty') {
         for (const [field, value] of Object.entries(/** @type {Record<string, unknown>} */ (round))) {
           if (field === 'music' && Array.isArray(value) && value.every(track => track === 'music-a-kopitiam')) continue;
@@ -245,7 +244,9 @@ export function classifiedBundleSizes(output, manifest) {
         continue;
       }
       if (!id) throw new Error(`Unclassified round: ${roundId}`);
-      const files = group(games, id);
+      const gameRounds = rounds[id];
+      if (!gameRounds) throw new Error(`Unknown transfer category: ${id}`);
+      const files = gameRounds[roundId] ??= new Set();
       for (const atlasId of round.atlases ?? []) {
         const atlas = data.atlases.find(item => item.id === atlasId);
         if (!atlas) throw new Error(`Missing round atlas: ${atlasId}`);
@@ -269,7 +270,7 @@ export function classifiedBundleSizes(output, manifest) {
     for (const picture of data.pictures) add(group(games, 'rabakz'), picture.file);
   }
   const onDemand = deployed.files.filter(file => file === 'rabakz/questions.json');
-  const classified = new Set([...shell, ...menu, ...onDemand, ...Object.values(games).flatMap(files => [...files]), ...Object.values(pages).flatMap(files => [...files])]);
+  const classified = new Set([...shell, ...menu, ...onDemand, ...Object.values(games).flatMap(files => [...files]), ...Object.values(rounds).flatMap(game => Object.values(game).flatMap(files => [...files])), ...Object.values(pages).flatMap(files => [...files])]);
   for (const file of deployed.files) if (!classified.has(file)) throw new Error(`Unclassified deployed file: ${file}`);
   /** @param {Iterable<string>} files */
   const gzip = files => [...files].reduce((sum, file) => sum + gzipSync(readFileSync(resolve(output, file))).length, 0);
@@ -278,7 +279,17 @@ export function classifiedBundleSizes(output, manifest) {
   for (const files of Object.values(games)) for (const file of shell) files.delete(file);
   for (const files of Object.values(pages)) for (const file of landing) files.add(file);
   return { shell: { files: [...shell], gzip: gzip(shell) + menuGzip }, menuGzip,
-    games: Object.fromEntries(Object.entries(games).map(([id, files]) => [id, { files: [...files], gzip: gzip(files) }])),
+    games: Object.fromEntries(Object.entries(games).map(([id, shared]) => {
+      const gameRounds = Object.entries(rounds[id] ?? {});
+      // Code-only fixtures/games still measure their entire closure.
+      if (gameRounds.length === 0) gameRounds.push([id, new Set()]);
+      const measured = Object.fromEntries(gameRounds.map(([roundId, assets]) => {
+        const files = new Set([...shared, ...assets].filter(file => !shell.has(file)));
+        return [roundId, { files: [...files], gzip: gzip(files) }];
+      }));
+      const [largest, largestSize] = Object.entries(measured).reduce((best, round) => round[1].gzip > best[1].gzip ? round : best);
+      return [id, { files: [...new Set(Object.values(measured).flatMap(round => round.files))], gzip: largestSize.gzip, largestRound: largest, rounds: measured }];
+    })),
     pages: Object.fromEntries(Object.entries(pages).map(([id, files]) => [id, { files: [...files], gzip: gzip(files) + menuGzip }])),
     onDemand, lazy: Object.fromEntries(lazy), oldShellGzip: deployed.shellGzip };
 }
@@ -287,7 +298,10 @@ export function classifiedBundleSizes(output, manifest) {
 export function enforceClassifiedBudgets(sizes) {
   if (!withinHostBudget(sizes.shell.gzip)) throw new Error('PERF-022 host transfer budget exceeded');
   for (const [page, size] of Object.entries(sizes.pages)) if (!withinHostBudget(size.gzip)) throw new Error(`PERF-022 ${page} transfer budget exceeded`);
-  for (const [game, size] of Object.entries(sizes.games)) if (size.gzip > 8_000_000) throw new Error(`PERF-023 ${game} transfer budget exceeded`);
+  for (const [game, size] of Object.entries(sizes.games)) {
+    for (const [round, total] of Object.entries(size.rounds)) if (total.gzip > 8_000_000) throw new Error(`PERF-023 ${game} round ${round} transfer budget exceeded`);
+    if (size.gzip > 8_000_000) throw new Error(`PERF-023 ${game} round ${size.largestRound} transfer budget exceeded`);
+  }
 }
 
 /** PERF-020: decimal KB, as transferred. @param {number} gzip */
@@ -359,7 +373,8 @@ export function checkHostBundle() {
   console.log(`PERF-022 shell (landing to lobby, one menu encoding): ${String(sizes.shell.gzip)} bytes gzip / 1500000`);
   console.log(`PERF-022 shell without music: ${String(sizes.shell.gzip - sizes.menuGzip)} bytes gzip`);
   for (const [page, size] of Object.entries(sizes.pages)) console.log(`PERF-022 ${page}: ${String(size.gzip)} bytes gzip / 1500000`);
-  for (const [game, size] of Object.entries(sizes.games)) console.log(`PERF-023 ${game}: ${String(size.gzip)} bytes gzip / 8000000`);
+  for (const [game, size] of Object.entries(sizes.games)) console.log(`PERF-023 ${game}: ${String(size.gzip)} bytes gzip / 8000000${game === 'tabao-rush' ? ` (largest round: ${size.largestRound})` : ''}`);
+  for (const [game, size] of Object.entries(sizes.games)) for (const [round, total] of Object.entries(size.rounds)) console.log(`PERF-023 round ${game}/${round}: ${String(total.gzip)} bytes gzip / 8000000`);
   console.log(`On-demand downloads: ${sizes.onDemand.join(', ') || 'none'}`);
   for (const [key, owner] of Object.entries(sizes.lazy)) console.log(`Lazy import ${key}: ${owner}`);
   enforceClassifiedBudgets(sizes);

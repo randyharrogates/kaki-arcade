@@ -1,5 +1,5 @@
 import { matchingBake, type StationAnchors } from './bake';
-import { FULL_KITCHEN, LEVELS } from '../src/levels/catalogue';
+import { ARENAS, FULL_KITCHEN, LEVELS } from '../src/levels/catalogue';
 import { compileLevel } from '../src/levels/loader';
 import type { AssetManifest } from '../../../tools/assets/manifest';
 import { ROUND_LEVEL } from '../src/levels/round';
@@ -24,9 +24,10 @@ export async function preload(detail: 'full' | 'half', levelId = ROUND_LEVEL.id)
   const manifest = await response.json() as AssetManifest;
   const frames = new Map<string, Packed>(), animations = new Map<string, Animation>(), pages: Texture[] = [];
   const divisor = detail === 'half' ? 2 : 1;
-  const chosen = [ROUND_LEVEL, TUTORIAL_LEVEL, ...[...LEVELS, FULL_KITCHEN].map(compileLevel)].find(level => level.id === levelId);
+  const chosen = [ROUND_LEVEL, TUTORIAL_LEVEL, ...[...LEVELS, FULL_KITCHEN, ...ARENAS].map(compileLevel)].find(level => level.id === levelId);
+  const reachableLevels = ARENAS.some(arena => arena.id === levelId) ? [chosen] : [chosen, TUTORIAL_LEVEL];
   const stationAnchors: StationAnchors = {};
-  for (const level of [chosen, TUTORIAL_LEVEL]) {
+  for (const level of reachableLevels) {
     const record = level && manifest.levelBackgrounds?.[level.id];
     if (!level || !record) continue;
     try {
@@ -34,7 +35,7 @@ export async function preload(detail: 'full' | 'half', levelId = ROUND_LEVEL.id)
       if (response.ok) stationAnchors[level.id] = await response.json() as StationAnchors[string];
     } catch { /* Missing sidecars fall back to generated kitchens. */ }
   }
-  const reachableRecords = [chosen, TUTORIAL_LEVEL].flatMap(level => {
+  const reachableRecords = reachableLevels.flatMap(level => {
     if (!level) return [];
     const record = matchingBake(level, manifest.levelBackgrounds, stationAnchors);
     return record && manifest.atlases.some(atlas => atlas.set === record.set && atlas.frames[record.set]) ? [[level.id, record] as const] : [];
@@ -42,7 +43,7 @@ export async function preload(detail: 'full' | 'half', levelId = ROUND_LEVEL.id)
   const reachableSets = new Set(reachableRecords.map(([, record]) => record.set));
   const backgroundSets = new Set(Object.values(manifest.levelBackgrounds ?? {}).map(record=>record.set));
   for (const atlas of manifest.atlases) {
-    if (!atlas.set.startsWith('tabao-rush-')) continue;
+    if (atlas.set === 'tabao-rush-level-previews' || !atlas.set.startsWith('tabao-rush-')) continue;
     if (backgroundSets.has(atlas.set) && !reachableSets.has(atlas.set)) continue;
     const image = new Image(); image.src = new URL(atlas[detail].file, url).href; await image.decode();
     const page = Texture.from(image); pages.push(page);
@@ -59,6 +60,6 @@ export async function preload(detail: 'full' | 'half', levelId = ROUND_LEVEL.id)
     const image = new Image(); image.src = new URL(file.file,url).href; await image.decode(); portraits.set(match[1],image.src);
   }
   if (portraits.size !== 16) throw new Error('Incomplete cook portraits');
-  if (!frames.has('head-cap-e') || !frames.has('idle-e-0') || !frames.has('fire-0')) throw new Error('Incomplete Wok Kaki atlas');
+  if (!frames.has('head-cap-e') || !frames.has('idle-e-0') || !frames.has('fire-0') || !frames.has('station-trolley')) throw new Error('Incomplete Wok Kaki atlas');
   return { frames, animations, divisor, portraits, stationAnchors, levelBackgrounds: Object.fromEntries(reachableRecords), manifestDecodedBytes: manifest.rounds[levelId]?.totals[detail].gpuBytes, destroy() { for (const f of frames.values()) f.texture.destroy(); for (const p of pages) p.destroy(true); } };
 }

@@ -1,3 +1,4 @@
+import { defaultTeamCount, teamsRequired, validTeams } from '../teams';
 import { INPUT_STALE_STEPS, SEQ_MODULO } from '@kaki/protocol';
 import { cloneState, createInputBuffer, decodeState, encodeState, hashState } from '@kaki/sim-core';
 import { applyMembership, createTick, driveStep } from '../game/drive';
@@ -33,10 +34,10 @@ export interface MatchRecording {
   recording: { runs: { count: number; event: unknown }[]; hashes: { event: number; step: number; hash: string }[] };
   views: { event: number; view: unknown }[];
 }
-export function makeMatchPlayers(count: number, teams = false): PlayerInfo[] {
+export function makeMatchPlayers(count: number, teams = false, maxTeams: 2 | 3 | 4 = 2): PlayerInfo[] {
   if (!Number.isInteger(count) || count < 1 || count > 8) throw new RangeError('players must be from 1 to 8');
   return Array.from({ length: count }, (_, i) => ({ id: `p${String(i + 1)}`, seat: i + 1,
-    name: `Player ${String(i + 1)}`, colour: SEAT_COLOURS[i] ?? 'seat-1', ...(teams ? { team: i % 2 as 0 | 1 } : {}) }));
+    name: `Player ${String(i + 1)}`, colour: SEAT_COLOURS[i] ?? 'seat-1', ...(teams ? { team: i % defaultTeamCount(count, { maxTeams }) as 0 | 1 | 2 | 3 } : {}) }));
 }
 const aliases: Record<string, number> = {
   faceBottom: BUTTON.FACE_BOTTOM, faceRight: BUTTON.FACE_RIGHT, faceLeft: BUTTON.FACE_LEFT,
@@ -81,20 +82,21 @@ function sameTick(a: Tick, b: Tick, offset: number): boolean {
 /** No clock or console needed: one call advances exactly N fixed steps. */
 export function createMatch<State, Settings extends object, View>(game: GameModule<State, Settings, View>, options: MatchOptions<Settings, State, View>) {
   if (!Number.isSafeInteger(options.seed) || options.seed < 0) throw new RangeError('seed must be a non-negative safe integer');
-  const teams = options.teams ?? options.context?.teams ?? (game.meta.teams === 'required');
+  const teams = options.teams ?? options.context?.teams ?? (game.meta.teams === 'required' || teamsRequired(typeof options.players === 'number' ? options.players : options.players.length, game.meta));
   if ((teams && game.meta.teams === 'none') || (!teams && game.meta.teams === 'required')) throw new Error('teams do not fit this game');
-  let players = cloneState(typeof options.players === 'number' ? makeMatchPlayers(options.players, teams) : [...options.players]);
+  let players = cloneState(typeof options.players === 'number' ? makeMatchPlayers(options.players, teams, game.meta.maxTeams) : [...options.players]);
   const context: SetupContext = cloneState({ data: {}, saved: null, ...options.context, teams });
   function validateRoster(roster: readonly PlayerInfo[], initial: boolean): void {
     if (roster.length > game.meta.players.max || (initial && roster.length < game.meta.players.min)) throw new Error('unsupported player count');
     if (new Set(roster.map((p) => p.id)).size !== roster.length || new Set(roster.map((p) => p.seat)).size !== roster.length) throw new Error('duplicate player id or seat');
     for (const p of roster) {
       if (!Number.isInteger(p.seat) || p.seat < 1 || p.seat > 8) throw new Error('seat must be from 1 to 8');
-      if (teams ? p.team !== 0 && p.team !== 1 : p.team !== undefined) throw new Error('player teams do not fit context');
+      if (teams ? p.team === undefined || !Number.isInteger(p.team) || p.team < 0 || p.team >= (game.meta.maxTeams ?? 2) : p.team !== undefined) throw new Error('player teams do not fit context');
     }
-    if (initial && teams && (!roster.some((p) => p.team === 0) || !roster.some((p) => p.team === 1))) throw new Error('both teams need a player');
+    if (initial && teams && !validTeams(roster, Math.max(2, ...roster.map(p => (p.team ?? 0) + 1)), game.meta)) throw new Error('every team needs a player and must fit its capacity');
   }
   validateRoster(players, true);
+  const teamIds = [...new Set(players.map(p => p.team))];
   const firstPlayerId = players[0]?.id ?? null;
   players.sort((a, b) => a.seat - b.seat);
   const schema = settingsSchema(game, context);
@@ -154,7 +156,7 @@ export function createMatch<State, Settings extends object, View>(game: GameModu
   }
   function blocked(): Match<State, Settings, View>['blocked'] {
     return game.isOver(state) ? 'over' : paused ? 'paused' : players.length < game.meta.players.min ? 'roster short' :
-      teams && ![0, 1].every((team) => players.some((p) => p.team === team)) ? 'empty team' : null;
+      teams && !teamIds.every((team) => players.some((p) => p.team === team)) ? 'empty team' : null;
   }
   function canStep(): boolean { return blocked() === null; }
   function drawn(id: string): { stick: boolean; tilt: boolean; buttons: number } {
@@ -380,7 +382,7 @@ export function replayMatch<State, Settings extends object, View>(game: GameModu
 type ObjectValue = Record<string, unknown>;
 function object(value: unknown): value is ObjectValue { return value !== null && typeof value === 'object' && !Array.isArray(value); }
 function integer(value: unknown): value is number { return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0; }
-function player(value: unknown): boolean { return object(value) && typeof value.id === 'string' && value.id.length > 0 && integer(value.seat) && value.seat >= 1 && value.seat <= 8 && typeof value.name === 'string' && typeof value.colour === 'string' && (value.team === undefined || value.team === 0 || value.team === 1); }
+function player(value: unknown): boolean { return object(value) && typeof value.id === 'string' && value.id.length > 0 && integer(value.seat) && value.seat >= 1 && value.seat <= 8 && typeof value.name === 'string' && typeof value.colour === 'string' && (value.team === undefined || value.team === 0 || value.team === 1 || value.team === 2 || value.team === 3); }
 function strings(value: unknown): boolean { return Array.isArray(value) && value.every((v: unknown) => typeof v === 'string'); }
 function action(value: unknown): boolean { return object(value) && typeof value.player === 'string' && typeof value.control === 'string' && integer(value.revision) && (value.value === undefined || typeof value.value === 'string' || typeof value.value === 'number' && Number.isFinite(value.value)); }
 function frame(value: unknown): boolean {

@@ -1,0 +1,19 @@
+commit b4f777244ad693d2121404d502c74041d1f58e71
+Author: Randy <randyharrogates@gmail.com>
+Date:   Sat Nov 21 14:11:34 2026 +0800
+
+    fix(platform): four-team results fit, Option B styling, Start reasons, review 3 fixes (PLAT-025)
+
+diff --git a/packages/ui/src/specimen.ts b/packages/ui/src/specimen.ts
+index bd3854e2..3d3ed52c 100644
+--- a/packages/ui/src/specimen.ts
++++ b/packages/ui/src/specimen.ts
+@@ -385,7 +385,7 @@ function sheetColours(): string {
+     (player) => `<span class="badge" style="background-color:var(--ka-${player.token})">${String(player.seat)}</span>`,
+   ).join('');
+   const teams = TEAM_NAMES.map(
+-    (team) => `<div class="block" style="background-color:var(--ka-${TEAM_THEMES[team].token})">${TEAM_THEMES[team].label}</div>`,
++    (team) => `<div class="block" style="background-color:var(--ka-${TEAM_THEMES[team].token});color:${TEAM_THEMES[team].ink}">${TEAM_THEMES[team].label}</div>`,
+   ).join('');
+   const shapes = SHAPE_NAMES.map(
+     (shape) =>

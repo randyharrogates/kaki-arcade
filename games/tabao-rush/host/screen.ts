@@ -1,3 +1,8 @@
+import { versusProjectY } from './versus-model';
+import type { Sound } from '@kaki/platform';
+import { createKitchenSound } from './sound';
+import type { SoundHistory } from './sound';
+import { trolleyFrame, trolleyX, trolleyY } from './trolley-sprite';
 import { matchingBake } from './bake';
 import { roundLevel } from '../src/levels/round';
 import type { ContentBoundsProps } from '../../../packages/platform/src/game/presentation';
@@ -18,7 +23,7 @@ import { THEMES } from '../../../packages/ui/src/themes';
 import { ON_COLOUR } from '../../../packages/ui/src/colour';
 import { fontStack, tvType } from '../../../packages/ui/src/type';
 import type { Item } from '../src/rules/state';
-import { spriteCapacity, action, cookPosition, DIRECTIONS, FixedPool, flightPose, lerp, TILE, DEPTH, projectX, projectY } from './model';
+import { spriteCapacity, action, cookPosition, DIRECTIONS, FixedPool, flightPose, saboPose, transportTick, lerp, TILE, DEPTH, projectX, projectY as coopProjectY } from './model';
 import type { View } from './model';
 import { preload } from './assets';
 import type { Packed, Animation } from './assets';
@@ -33,17 +38,24 @@ export function uploadedTextureBytes(textures: readonly Texture[]): number {
   for (const source of sources) bytes += source.pixelWidth * source.pixelHeight * 4;
   return bytes;
 }
-export interface Options extends ContentBoundsProps { localLeader?: boolean; view: unknown; width: number; height: number; detail?: 'full' | 'half'; heads?: Readonly<Record<string,string>> }
+export interface Options extends ContentBoundsProps { sound?: Sound | undefined; soundHistory?: SoundHistory | undefined; localLeader?: boolean; view: unknown; width: number; height: number; detail?: 'full' | 'half'; heads?: Readonly<Record<string,string>> }
 interface Node { depth:number; sprite: Sprite; x: number; y: number; oldX: number; oldY: number; controlled: boolean; baseScale:number }
 /** Wall height in world units, as baked by tools/blender/levels.py; walls rise above the floor box. */
-const WALL_Z = 1.2;
+import { WALL_Z } from './versus-model';
 /** A single WebGL sprite scene. UI text is rasterised only at publication, never in RAF. */
 export async function createScreen(root: HTMLElement, initial: Options, cancelled: () => boolean) {
   await Promise.all([document.fonts.load(`34px ${fontStack.body}`, 'Time Score Stars Tips 0123456789 ★☆'),document.fonts.load(`bold 34px ${fontStack.body}`),document.fonts.load(`55px ${fontStack.display}`, 'Time Score Stars Tips 0123456789 ★☆'),document.fonts.ready]);
   const selectedId = (initial.view as View).roundLevelId;
-  const selectedLevel = selectedId ? roundLevel({ levelId: selectedId }) : (initial.view as View).phase === 'tutorial' ? roundLevel() : (initial.view as View).level;
+  const selectedLevel = selectedId ? roundLevel({ levelId: selectedId, versus: !!(initial.view as View).versus }) : (initial.view as View).phase === 'tutorial' ? roundLevel() : (initial.view as View).level;
   const assets = await preload(initial.detail ?? 'full', selectedLevel.id);
   if (cancelled()) { assets.destroy(); return undefined; }
+  if ((initial.view as View).versus) {
+    const baked = matchingBake(selectedLevel, assets.levelBackgrounds, assets.stationAnchors);
+    if (!baked || !assets.frames.has(baked.set)) {
+      assets.destroy();
+      throw new Error('Arena bake unavailable before ready');
+    }
+  }
   const app = new Application();
   await app.init({ width: 1920, height: 1080, preference: 'webgl', autoStart: false, antialias: false });
   app.stop();
@@ -61,7 +73,7 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
   const pool = new FixedPool<Node>(spriteCapacity(ITEM_DRAW_CAP, stationCapacity), () => {
     const sprite = new Sprite(); return { depth:0, sprite, x: 0, y: 0, oldX: 0, oldY: 0, controlled: false, baseScale:1 };
   });
-  const panels=createPanels(stage,assets,Math.max(1,stationCapacity),[...new Map([TUTORIAL_LEVEL,selectedLevel,(initial.view as View).level].map(level=>[level.id,level])).values()]);
+  const panels=createPanels(stage,assets,Math.max(1,stationCapacity),[...new Map([TUTORIAL_LEVEL,selectedLevel,(initial.view as View).level].map(level=>[level.id,level])).values()],!!(initial.view as View).versus);
   const itemModels=createItemModels(assets,ITEM_DRAW_CAP,pool);
   const cookClips=new Map<string,Animation>(),maskNames=new Map<string,string>();
   for(const [name,clip] of assets.animations)if(name.startsWith('tabao-rush-cook-body:')){cookClips.set(clip.action,clip);if(!clip.action.endsWith('-mask'))maskNames.set(clip.action,clip.action+'-mask');}
@@ -85,6 +97,7 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
   const vm=new ViewModel(pool.entries.length);
   function setDepth(node:Node,depth:number){node.depth=depth;}
   function worldX(x:number) { return projectX(x,view.level.width); }
+  function projectY(y:number,height:number,z=0){return view.versus?versusProjectY(y,height,z):coopProjectY(y,height,z);}
   function worldY(y:number) { return projectY(y,view.level.height); }
   function place(packed: Packed | undefined, x: number, y: number, anchor: string | undefined, scale = 1, tint?: number, controlled = false, identity=0) {
     if (!packed) return;
@@ -104,7 +117,7 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
     ctx.fillStyle = THEMES.console.background.colour; ctx.fillRect(0,0,1920,1080);
     const paints=THEMES.console.background.treatment.paints;for(let y=0;y<1080;y+=89)for(let x=0;x<1920;x+=89){for(let i=0;i<paints.length;i++){ctx.fillStyle=paints[i] ?? THEMES.console.background.colour;ctx.beginPath();ctx.arc(x+89*(i+1)/(paints.length+1),y+89*(i%2?0.62:0.3),5,0,Math.PI*2);ctx.fill();}}
     ctx.fillStyle = theme.panel.ink; ctx.font = `${String(tvType.label)}px ${fontStack.body}`;
-    ctx.fillText('A-11 step-icon placeholders',55,55);
+    if(!(initial.view as View).versus)ctx.fillText('A-11 step-icon placeholders',55,55);
     root.style.backgroundImage=`url(${canvas.toDataURL()})`;
     backgroundTexture = Texture.from(canvas); backdrop.texture = backgroundTexture;
   }
@@ -141,10 +154,12 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
     const entry=flying.take();if(!entry)return;
     entry.item=item;entry.node=node;entry.x=x;entry.y=y;entry.handHeight=handHeight;entry.shadow=shadow;
   }
+  const saboNodes=new FixedPool<{node:Node|undefined;flight:NonNullable<View['sabo']>[number]|undefined;x:number;y:number}>(2*ITEM_DRAW_CAP,()=>({node:undefined,flight:undefined,x:0,y:0}));
+  function isSabo(id:number){for(let i=0;i<(view.sabo?.length ?? 0);i++)if(view.sabo?.[i]?.item.id===id)return true;return false;}
   function drawItems() {
-    flying.reset();
+    flying.reset();saboNodes.reset();
     for (let itemIndex=0;itemIndex<view.items.length;itemIndex++) {
-      const item=view.items[itemIndex];if(!item)continue;
+      const item=view.items[itemIndex];if(!item||isSabo(item.id))continue;
       let x:number,y:number,controlled=false,releaseHeight=0;
       if (item.place.kind==='held') {
         const index=cookIndex(item.place.cook);
@@ -179,6 +194,15 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
       }
     }
   }
+  function drawSabo(){
+    for(let i=0;i<(view.sabo?.length ?? 0);i++){
+      const flight=view.sabo?.[i];if(!flight)continue;
+      const pose=saboPose(flight,view.tick,poseBuffer);
+      const x=worldX(pose.x),y=worldY(pose.y)-pose.height,begin=pool.used;
+      drawItem(flight.item,x,y,true,false);
+      for(let j=begin;j<pool.used;j++){const node=pool.entries[j],entry=saboNodes.take();if(!node||!entry)continue;entry.node=node;entry.flight=flight;entry.x=node.x-x;entry.y=node.y-y;setDepth(node,19999);}
+    }
+  }
   function drawItem(item:Item,x:number,y:number,controlled:boolean,counter:boolean){
     const model=itemModels(item);let fit=1,minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity;
     if(counter){for(let i=0;i<model.used;i++){const d=model.draws[i],f=d?.packed?.frame;if(!d||!f)continue;const left=d.x+(f.trim[0]-f.anchor[0])*d.scale,top=d.y+(f.trim[1]-f.anchor[1])*d.scale;minX=Math.min(minX,left);minY=Math.min(minY,top);maxX=Math.max(maxX,left+f.rect[2]*d.scale);maxY=Math.max(maxY,top+f.rect[3]*d.scale);}fit=Math.min(1,55/(maxX-minX),34/(maxY-minY));x-=(minX+maxX)*fit/2;y-=(minY+maxY)*fit/2;}
@@ -187,8 +211,10 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
   let publishedCards=-1,publishedOverflow=-1;
   let boundsReady = false;
   let currentBounds = initial.contentBounds;
+  const playKitchen = createKitchenSound();
   function update(options:Options) {
     const next=options.view as View;
+    playKitchen(next, options.sound, options.soundHistory);
     if(next.level!==view.level || next.tick<view.tick){poseActions.fill('idle');poseStart.fill(next.tick);distances.fill(0);vm.positions.fill(NaN);}
     const previousUsed=pool.used;
     heads=options.heads ?? next.heads; previous=view; view=next; publishedAt=performance.now(); pool.reset();
@@ -211,7 +237,7 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
     const baked = candidate && assets.frames.has(candidate.set) ? candidate : undefined;
     background.scale.set(baked ? assets.divisor : 1);
     const packed = baked ? assets.frames.get(baked.set) : undefined;
-    background.position.set(packed?.frame.trim[0] ?? 0, packed?.frame.trim[1] ?? 0);
+    background.position.set(packed?.frame.trim[0] ?? 0, (packed?.frame.trim[1] ?? 0)+(baked&&view.versus?versusProjectY(0,view.level.height)-coopProjectY(0,view.level.height):0));
     for(let i=0;i<view.cooks.length;i++) {
       const cook=view.cooks[i]; if(!cook) continue;
       const direction=DIRECTIONS[cook.facing];
@@ -237,8 +263,8 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
       }
       for(let slot=cookBegin;slot<pool.used;slot++){const n=pool.entries[slot];if(n)setDepth(n,y*10+(slot-cookBegin)*0.1);}
     }
-    if(view.trolley){const tile=view.trolley.tile;place(assets.frames.get('station-plating'),worldX(tile%view.level.width+0.5),worldY(Math.floor(tile/view.level.width)+0.5),'root');}
-    drawItems();
+    if(view.trolley)place(trolleyFrame(assets),worldX(trolleyX(view.trolley.tile,view.level.width)),worldY(trolleyY(view.trolley.tile,view.level.width)),'root');
+    drawItems();drawSabo();
     for(let stationIndex=0;stationIndex<view.stations.length;stationIndex++){const s=view.stations[stationIndex];if(s?.fire){const fire=place(fireFrames[motion.matches?0:Math.floor(view.tick/60*(fireAnimation?.fps ?? 0))%fireFrames.length],worldX(s.tile%view.level.width)+TILE-21,worldY(Math.floor(s.tile/view.level.width))+34,'origin',1,undefined,false,-10000-s.tile);if(fire)setDepth(fire,19999.5);}}
     panels.update(view,motion.matches);
     if((import.meta as ImportMeta & {env:{DEV:boolean}}).env.DEV){
@@ -267,12 +293,13 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
     }
     for(let i=0;i<flying.used;i++){
       const entry=flying.entries[i];if(!entry?.item || !entry.node)continue;
-      const pose=flightPose(entry.item,view.tick+(motion.matches?0:Math.min(1,(now-publishedAt)*60/1000)),poseBuffer);
+      const pose=flightPose(entry.item,transportTick(view.tick,now-publishedAt,motion.matches),poseBuffer);
       const height=pose.height+entry.handHeight*pose.release;
       const factor=entry.shadow?1/(1+height/(TILE*0.5)):1;
       entry.node.sprite.position.set(worldX(pose.x)+entry.x*factor,worldY(pose.y)+entry.y*factor-(entry.shadow?0:height));
       if(entry.shadow){entry.node.sprite.alpha=factor;entry.node.sprite.scale.set(assets.divisor*factor);}
     }
+    for(let i=0;i<saboNodes.used;i++){const entry=saboNodes.entries[i];if(!entry?.node||!entry.flight)continue;const tick=transportTick(view.tick,now-publishedAt,motion.matches);const pose=saboPose(entry.flight,tick,poseBuffer);entry.node.sprite.position.set(worldX(pose.x)+entry.x,worldY(pose.y)-pose.height+entry.y);}
     panels.render(view.tick+(now-publishedAt)*60/1000,motion.matches);
     const progress = motion.matches ? 1 : Math.min(1, (now-stageAt)/duration.slow);
     stage.position.x = lerp(stageFrom,stageTo,kitchenMoveCurve[Math.max(0, Math.round(progress * duration.slow))] ?? 1);

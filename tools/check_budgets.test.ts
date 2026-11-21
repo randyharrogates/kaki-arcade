@@ -358,15 +358,16 @@ describe('D-338/339 deployed transfer classification (PERF-022/023)', () => {
       }
     });
   });
-  it.each(['tabao-rush', 'peek-poker', 'rabakz'])('charges both atlas resolutions and music encodings to %s', id => {
+  it.each(['tabao-rush', 'peek-poker', 'rabakz', 'tabao-rush-level-select'])('charges both atlas resolutions and music encodings to %s', id => {
     fixture((output, manifest) => {
       for (const file of ['full.webp', 'half.webp', 'round.webm', 'round.m4a']) writeFileSync(join(output, file), file);
       assetManifest(output, manifest, { atlases: [{ id: 'art', full: { file: 'full.webp' }, half: { file: 'half.webp' } }], music: { tune: { webm: { file: 'round.webm' }, m4a: { file: 'round.m4a' } } }, rounds: { [id]: { atlases: ['art'], music: ['tune'] } } });
       const size = classifiedBundleSizes(output, manifest);
+      const owner = id === 'tabao-rush-level-select' ? 'tabao-rush' : id;
       for (const file of ['full.webp', 'half.webp', 'round.webm', 'round.m4a']) {
-        expect(size.games[id]?.files).toContain(file);
+        expect(size.games[owner]?.files).toContain(file);
         expect(size.shell.files).not.toContain(file);
-        for (const other of ['tabao-rush', 'peek-poker', 'rabakz'].filter(game => game !== id)) expect(size.games[other]?.files).not.toContain(file);
+        for (const other of ['tabao-rush', 'peek-poker', 'rabakz'].filter(game => game !== owner)) expect(size.games[other]?.files).not.toContain(file);
       }
     });
   });
@@ -429,9 +430,42 @@ describe('D-338/339 deployed transfer classification (PERF-022/023)', () => {
       expect(() => classifiedBundleSizes(output, manifest)).toThrow('Unclassified deployed file: rabakz/other.json');
     });
   });
+  it('measures two levels separately, retains shared assets, and rejects an oversized or unowned file (D-342, PERF-023)', () => {
+    fixture((output, manifest) => {
+      const shared = ['full.webp', 'half.webp', 'round.webm', 'round.m4a'];
+      for (const file of shared) writeFileSync(join(output, file), randomBytes(100_000));
+      for (const file of ['one.webp', 'two.webp']) writeFileSync(join(output, file), randomBytes(4_000_000));
+      for (const file of ['one.json', 'two.json', 'anchors.json', 'collision.json']) writeFileSync(join(output, file), file);
+      assetManifest(output, manifest, {
+        atlases: [
+          { id: 'shared', full: { file: 'full.webp' }, half: { file: 'half.webp' } },
+          ...['one', 'two'].map(id => ({ id, full: { file: `${id}.webp` }, half: { file: `${id}.webp` } })),
+        ],
+        music: { tune: { webm: { file: 'round.webm' }, m4a: { file: 'round.m4a' } } },
+        levelBackgrounds: { one: { stationAnchors: 'anchors.json' }, two: { collisionMap: 'collision.json' } },
+        rounds: Object.fromEntries(['one', 'two'].map(id => [id, { atlases: ['shared', id], music: ['tune'], files: [{ file: `${id}.json` }] }])),
+      });
+      const size = classifiedBundleSizes(output, manifest);
+      const game = size.games['tabao-rush'];
+      if (!game) throw new Error('Missing fixture game');
+      const sum = (files: string[]) => files.reduce((total, file) => total + gzipSync(readFileSync(join(output, file))).length, 0);
+      expect(sum(game.files)).toBeGreaterThan(8_000_000);
+      expect(game.gzip).toBe(Math.max(...Object.values(game.rounds).map(round => round.gzip)));
+      for (const [id, round] of Object.entries(game.rounds)) {
+        expect(round.gzip).toBe(sum(round.files));
+        for (const file of [...shared, 'game.js', 'renderer.js', `${id}.json`, id === 'one' ? 'anchors.json' : 'collision.json']) expect(round.files).toContain(file);
+        expect(round.files).not.toContain(id === 'one' ? 'two.webp' : 'one.webp');
+      }
+      expect(() => { enforceClassifiedBudgets(size); }).not.toThrow();
+      writeFileSync(join(output, 'one.webp'), randomBytes(8_000_000));
+      expect(() => { enforceClassifiedBudgets(classifiedBundleSizes(output, manifest)); }).toThrow('PERF-023 tabao-rush round one');
+      writeFileSync(join(output, 'unowned.webp'), 'unowned');
+      expect(() => classifiedBundleSizes(output, manifest)).toThrow('Unclassified deployed file: unowned.webp');
+    });
+  });
   it.each(['stationAnchors', 'collisionMap'])('counts deployed level %s data only when present', field => {
     fixture((output, manifest) => {
-      writeFileSync(join(output, 'manifest-test.json'), JSON.stringify({ atlases: [], levelBackgrounds: { level: { [field]: 'anchors.json' } } }));
+      writeFileSync(join(output, 'manifest-test.json'), JSON.stringify({ atlases: [], rounds: { level: {} }, levelBackgrounds: { level: { [field]: 'anchors.json' } } }));
       const entry = manifest['index.html'];
       if (!entry?.imports) throw new Error('Missing fixture imports');
       entry.imports.push('pipeline');

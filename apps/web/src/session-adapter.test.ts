@@ -1,3 +1,5 @@
+import type { View } from '../../../games/tabao-rush/host/model';
+import { BUTTON as WIRE_BUTTON } from '@kaki/protocol';
 import { describe, expect, it, vi } from 'vitest';
 import { createRoom, applyPhoneEvent } from '@kaki/platform';
 import type { GameModule, SessionEvent, SessionTransportEvent } from '@kaki/platform';
@@ -201,7 +203,7 @@ it('PLAT-025 session adapter forwards the team request and joins from the assign
   const { fixture: game } = await import('../../../packages/platform/src/session/session.fixture');
   const { makeRoom, joinRoom } = await import('../../../packages/platform/src/session/testing.fixture');
   const { applyHostEvent } = await import('@kaki/platform');
-  const join = vi.fn((...args: Parameters<typeof game.join>) => game.join(...args)), assignTeam = vi.fn((seat: number, team: 0 | 1) => {
+  const join = vi.fn((...args: Parameters<typeof game.join>) => game.join(...args)), assignTeam = vi.fn((seat: number, team: 0 | 1 | 2 | 3) => {
     room = applyHostEvent(room, { type: 'team', seat, team: team === 0 ? 'red' : 'blue' }, room.clock).state;
     adapter.updateRoom(room);
   });
@@ -266,4 +268,67 @@ it('PERF-010 dev trace maps accepted wire revisions to game revisions and exclud
       ['applied', 'seat-1', 'lock', 'go', { round: null, wireRevision: 1, gameRevision: 8 }]);
     expect(hook.mock.calls.filter(call => call[0] === 'applied')).toHaveLength(2);
   } finally { f.adapter.stop(); globalThis.__kakiActionTiming = undefined; }
+});
+
+it('TR-054 registry pre-round back navigation stops the session before reopening setup', async () => {
+  const { sessionRegistrations } = await import('./game-registry');
+  sessionRegistrations.test = { data: {}, backToSetup: view => view === 1 };
+  try {
+    const f = fixture(); await f.adapter.start('test', f.room);
+    f.frame(17); await Promise.resolve();
+    expect(f.events.at(-1)).toEqual({ type: 'picker', returnToSetup: true });
+    expect(f.display).toBeNull(); expect(f.endFrames).toHaveBeenCalledOnce();
+    f.frame(17); expect(f.calls.filter(c => c === 'step')).toHaveLength(1);
+  } finally { delete sessionRegistrations.test; }
+});
+
+it('TR-054 selected-round hand-off waits for the chosen assets before accepting play input', async () => {
+  const { sessionRegistrations } = await import('./game-registry');
+  const f = fixture();
+  const round = { ...f.game, init: () => 20, isOver: (state: number) => state >= 30 };
+  sessionRegistrations.test = { data: {}, roundAfterSelection: view => view === 1 ? round : null };
+  let resolveAssets = () => { /* Replaced below. */ };
+  f.assets.mockImplementationOnce(() => Promise.resolve()).mockImplementationOnce(() => new Promise<void>(resolve => { resolveAssets = resolve; }));
+  try {
+    await f.adapter.start('test', f.room);
+    f.frame(17);
+    await vi.waitFor(() => { expect(f.assets).toHaveBeenCalledTimes(2); });
+    expect(f.display?.view).toBe(1); // Keep the selector drawn while the kitchen prepares.
+    expect(f.calls.filter(call => call === 'step')).toHaveLength(1);
+    f.frame(17); expect(f.calls.filter(call => call === 'step')).toHaveLength(1);
+    resolveAssets();
+    await vi.waitFor(() => { expect(f.display?.view).toBe(20); });
+    f.frame(17); expect(f.display?.view).toBe(21);
+    expect(f.load).toHaveBeenCalledTimes(2);
+  } finally { f.adapter.stop(); delete sessionRegistrations.test; }
+});
+
+it('TR-054 Play again restarts the real cached registration with the played level highlighted', async () => {
+  const { loadGame } = await import('./game-registry');
+  const { room } = fixture();
+  let frame: ((ms: number) => void) | undefined;
+  let shown: SessionDisplay | null = null;
+  const adapter = createSessionAdapter({
+    load: async () => ({ game: await loadGame('tabao-rush') as LoadedGame }),
+    prepare: () => Promise.resolve({ context: { data: {}, saved: null, teams: false }, settings: {} }),
+    assets: () => Promise.resolve(), seed: () => 54, display: value => { shown = value; }, event: () => { /* Fixture. */ },
+    frames: { subscribe(fn) { frame = fn; return () => { frame = undefined; }; } },
+    transport: { sendLayout: () => true, sendPrivateView: () => true, fence: () => undefined, status: () => undefined, subscribe: () => () => { /* Fixture. */ } },
+  });
+  const view = () => shown?.view as View;
+  try {
+    await adapter.start('tabao-rush', room);
+    adapter.buffer.receive('seat-1', 0, 0, [1, 0, 0, 0]); frame?.(17);
+    const index = view().levelSelect?.index ?? -1;
+    adapter.buffer.receive('seat-1', 1, WIRE_BUTTON.faceRight, [0, 0, 0, 0]); frame?.(17);
+    await vi.waitFor(() => { expect(view().phase).toBe('pick'); expect(view().levelSelect).toBeUndefined(); });
+    const level = view().roundLevelId;
+    adapter.command('quit', 'seat-1');
+    adapter.stop();
+    await adapter.start('tabao-rush', room);
+    expect(view().phase).toBe('level-select');
+    expect(view().levelSelect?.index).toBe(index);
+    const { LEVELS } = await import('../../../games/tabao-rush/src/levels/catalogue');
+    expect(LEVELS[index]?.id).toBe(level);
+  } finally { adapter.stop(); }
 });

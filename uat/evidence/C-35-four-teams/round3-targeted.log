@@ -1,0 +1,83 @@
+
+ RUN  v4.1.12 /Users/randy/projects/personal/web-apps/kaki-arcade-wt/C-35
+
+ ❯ packages/platform/src/teams.test.ts (16 tests | 1 failed) 10ms
+   × PLAT-025 joins the smaller side, ties red; leaves preserve choices unless a side empties 4ms
+ ❯ packages/platform/src/game/conformance.test.ts (24 tests | 1 failed) 11891ms
+   × PLAT-025 no-team init is skipped at the forced threshold and automatic counts cover two to four 6ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  packages/platform/src/teams.test.ts > PLAT-025 joins the smaller side, ties red; leaves preserve choices unless a side empties
+AssertionError: expected [ { id: 'p4', seat: 4, …(3) } ] to have a length of 2 but got 1
+
+- Expected
++ Received
+
+- 2
++ 1
+
+ ❯ packages/platform/src/teams.test.ts:32:45
+     30|   expect(left.find(p => p.id === 'p1')?.team).toBe(1);
+     31|   const emptied = reconcileTeams(moved, players(4).filter(p => p.id !=…
+     32|   expect(emptied.filter(p => p.team === 0)).toHaveLength(2);
+       |                                             ^
+     33| });
+     34|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  packages/platform/src/game/conformance.test.ts > PLAT-025 no-team init is skipped at the forced threshold and automatic counts cover two to four
+AssertionError: Conformance kit: fixture-dots (returns-new) FAILS
+  pass  meta            Picker details are complete and consistent (applied 1 times)
+  pass  settings        The settings schema is sound and its defaults validate (applied 2 times)
+  pass  purity          The source has no clock, timer or unseeded randomness (applied 1 times)
+  pass  init            A match starts for every player count, with and without teams (applied 11 times)
+  pass  runs            init, step, hooks and views never throw (applied 235 times)
+  FAIL  determinism     The same seed, players, settings and inputs give the same state at every step (applied 1 times)
+        - no scenarios were given
+   --   seed            A different seed gives a different run (not run: nothing got far enough to apply it)
+   --   replay          A saved recording replays to the same hashes (sim-core recorder) (not run: nothing got far enough to apply it)
+   --   reload          State survives encodeState and decodeState mid-run and the run goes on identically (not run: nothing got far enough to apply it)
+   --   clone           step(cloneState(s)) equals step(s) (not run: nothing got far enough to apply it)
+   --   previous-state  A finished step is not changed by the next one (real, reused input buffer) (not run: nothing got far enough to apply it)
+   --   sharing         Non-trivial returns-new steps share objects with their input (not run: nothing got far enough to apply it)
+   --   private-revision Private view revisions change whenever their content changes (not run: nothing got far enough to apply it)
+   --   state-contract  step treats its state and inputs as its stepMode promises (not run: nothing got far enough to apply it)
+  pass  views-json      Views are plain JSON within the byte caps (applied 101 times)
+  pass  views-pure      Views are pure: equal when called twice, and the state is untouched (applied 112 times)
+  pass  layout          Layouts fit a phone at the decided sizes; a revision changes exactly when the taps on offer do (applied 45 times)
+   --   repeat-taps     A tap the next layout would refuse does nothing if it arrives in the same step (not run: nothing got far enough to apply it)
+   --   late-taps       A tap that arrives one step late is not dropped while the taps on offer are unchanged (not run: nothing got far enough to apply it)
+  pass  secrets         No secret reaches the TV or another phone, plainly or in disguise (applied 11 times)
+   --   join-leave      Joining, dropping and leaving mid-match never throws and never changes a score (not run: nothing got far enough to apply it)
+   --   min-players     A whole match is played at the fewest and the most players; leaving never throws, even to nobody (not run: nothing got far enough to apply it)
+   --   pause           A pause changes nothing (not run: nothing got far enough to apply it)
+  FAIL  results         Results and saved data are complete and well ordered (applied 15 times)
+        - init with 5 players in teams: results.teams must list every team in use (0, 1, 2), once each
+        - init with 7 players in teams: results.teams must list every team in use (0, 1, 2, 3), once each
+        ... 4 failures in all
+  pass  assets          Nothing loads during play (applied 11 times): expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ packages/platform/src/game/conformance.test.ts:275:43
+    273|   };
+    274|   const report = runConformance(game, [], { sources: DOTS_SOURCES });
+    275|   expect(report.ok, formatReport(report)).toBe(true);
+       |                                           ^
+    276|   expect([...seen].sort()).toEqual([2, 3, 4]);
+    277| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  2 failed | 9 passed (11)
+      Tests  2 failed | 194 passed (196)
+   Start at  14:05:06
+   Duration  38.95s (transform 869ms, setup 0ms, import 1.44s, tests 73.68s, environment 1ms)
+

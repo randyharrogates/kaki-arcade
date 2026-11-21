@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import type { VNode } from 'preact';
 import { afterEach, expect, it, vi } from 'vitest';
 import { applyPhoneEvent, createRoom } from '@kaki/platform';
+import { ChoiceShape } from './choice-shape';
 import { Results, headlineInkFits } from './results';
 const effects = vi.hoisted(() => [] as (() => void)[]);
 const dependencies = vi.hoisted(() => [] as unknown[][]);
@@ -21,6 +22,10 @@ it('PLAT-022/024 console results contain rankings and phone hints, with keyboard
   const props = { room, back, again, session: { gameId: 'test', view: null, results: { mode: 'players' as const, players: [{ id: 'seat-1', score: 10, place: 1, joinedMidGame: false }] } } };
   const tree = Results({ ...props, keyboard: false });
   expect(nodes(tree).some(node => node.type === 'button')).toBe(false);
+  // The actual TV hints use the same Circle/Enter and Cross/Escape mapping as phones.
+  const glyphs = nodes(tree).filter(node => node.type === ChoiceShape);
+  expect(glyphs.map(node => (node.props as { circle?: boolean }).circle ?? false)).toEqual([true, false]);
+  expect(nodes(tree).filter(node => node.type === 'p').map(node => node.props.children)).toContain('The leader chooses with their phone');
   expect(nodes(tree).find(node => node.type === 'h1')?.props.children).toBe('Fern wins!');
   expect(nodes(tree).filter(node => node.type === 'li')).toHaveLength(1);
   expect(nodes(tree).filter(node => node.type === 'p').map(node => node.props.children)).not.toContain('Enter: play again · Esc: game picker');
@@ -178,4 +183,42 @@ it('D-131 allows glyph side bearings inside the screen paint margin', () => {
   const measure = () => ({ actualBoundingBoxAscent: 100, actualBoundingBoxDescent: 20, actualBoundingBoxLeft: 6, actualBoundingBoxRight: 500 });
   expect(headlineInkFits([{ text: 'jumpy', baseline: 110, left: 0 }], { top: 0, bottom: 150, left: -8, right: 645 }, measure)).toBe(true);
   expect(headlineInkFits([{ text: 'jumpy', baseline: 110, left: 0 }], { top: 0, bottom: 150, left: -5, right: 645 }, measure)).toBe(false);
+});
+
+it.each([3, 4] as const)('PLAT-025 lists %i named teams, details and arbitrary shared winners', count => {
+  const teams = Array.from({ length: count }, (_, team) => ({ team: team as 0 | 1 | 2 | 3, score: 240, place: 1, extras: { detail: '240 points · 2 stars' } })).reverse();
+  const props = { keyboard: false, room: createRoom(), back: vi.fn(), again: vi.fn(), session: { gameId: 'fixture', view: null, results: { mode: 'teams' as const, players: [], teams } } };
+  const tree = Results(props);
+  expect(nodes(tree).filter(node => node.type === 'li')).toHaveLength(count);
+  const headline = nodes(tree).find(node => node.type === 'h1')?.props.children;
+  expect(headline).toBe(`${String(count)} teams share first`);
+  expect(nodes(tree).filter(node => node.type === 'small').map(node => node.props.children)).toEqual(Array.from({ length: count }, () => '240 points · 2 stars'));
+  const winner = Results({ ...props, session: { ...props.session, results: { ...props.session.results, teams: teams.map((team, i) => ({ ...team, score: 240 - i, place: i + 1 })) } } });
+  expect(nodes(winner).find(node => node.type === 'h1')?.props.children).toBe(`${count === 4 ? 'Green' : 'Gold'} team wins!`);
+});
+it.each([3, 4])('PLAT-025 sorts %i teams by place with a partial tie for first', count => {
+  const teams = [
+    { team: 0 as const, place: 3, score: 5 },
+    { team: 2 as const, place: 1, score: 20 },
+    { team: 1 as const, place: 1, score: 20 },
+    ...(count === 4 ? [{ team: 3 as const, place: 4, score: 0 }] : []),
+  ];
+  const tree = Results({ room: createRoom(), keyboard: false, back: vi.fn(), again: vi.fn(), session: { gameId: 'fixture', view: null, results: { mode: 'teams', teams, players: [] } } });
+  expect(nodes(tree).find(node => node.type === 'h1')?.props.children).toBe('Blue team and Gold team share first');
+  expect(nodes(tree).filter(node => node.props.class === 'ranking-name').map(node => node.props.children)).toEqual(['Blue team', 'Gold team', 'Red team', ...(count === 4 ? ['Green team'] : [])]);
+});
+
+it.each([2, 3, 4])('PLAT-025 result badges retain the ruled marks and ink for %i teams', count => {
+  const teams = Array.from({length: count}, (_,team) => ({team: team as 0 | 1 | 2 | 3, score: 1, place: 1}));
+  const tree = Results({room: createRoom(), keyboard: false, back: vi.fn(), again: vi.fn(), session: {gameId: 'fixture', view: null, results: {mode: 'teams', teams, players: []}}});
+  const badges = nodes(tree).filter(node => node.props.class === 'seat-number');
+  expect(badges.map(node => node.props.children)).toEqual([0,1].flatMap(() => count === 2 ? ['R','B'] : ['Re','Bl','Go','Gr'].slice(0,count)));
+  if (count === 2) for (const node of badges) expect((node.props as {style?: {color: string}}).style?.color).toBe('var(--ka-seat-numeral)');
+});
+
+it.each([2, 3, 4])('PLAT-025 marks the ranking compact when any of %i teams has a detail', count => {
+  const teams = Array.from({ length: count }, (_, team) => ({ team: team as 0 | 1 | 2 | 3, score: 1, place: team + 1, ...(team === 1 ? { extras: { detail: 'x'.repeat(89) } } : {}) }));
+  const props = { room: createRoom(), keyboard: false, back: vi.fn(), again: vi.fn(), session: { gameId: 'fixture', view: null, results: { mode: 'teams' as const, teams, players: [] } } };
+  expect(nodes(Results(props)).find(node => node.type === 'ol')?.props).toMatchObject({ 'data-detail': true });
+  expect(nodes(Results({ ...props, session: { ...props.session, results: { ...props.session.results, teams: teams.map(({ team, score, place }) => ({ team, score, place })) } } })).find(node => node.type === 'ol')?.props).toMatchObject({ 'data-detail': false });
 });

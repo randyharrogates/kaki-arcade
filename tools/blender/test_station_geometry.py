@@ -140,3 +140,4 @@ class StationGeometryTests(unittest.TestCase):
             self.assertEqual(G.states(kind),('empty','working','done','on-fire'))
         for kind in G.AUTOMATIC:
             self.assertEqual(G.states(kind),G.STATES)
+

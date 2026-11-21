@@ -1,5 +1,6 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import type { VNode } from 'preact';
+import { motionStatusHeight } from '@kaki/platform/private-placement';
 import { LayoutEngine } from './layout-renderer';
 import type { Layout, LayoutOutput } from './layout-types';
 const hooks = vi.hoisted(() => ({ updates:[] as unknown[], refs:[] as { current:unknown }[], index:0, effects:[] as (() => undefined | (() => void))[] }));
@@ -531,4 +532,31 @@ it('D-328 counts the motion row when fitting every placed box at 844×340', () =
 it('CTRL-002 reserves no motion row for another audience', () => {
   const tree = engine({ revision:1, controls:[{ kind:'tilt', id:'tilt', audience:'leader' }, { kind:'button', id:'a', button:'face-bottom', label:'Act' }] });
   expect(children(tree).some(node => typeof node.type === 'function' && node.type.name === 'MotionParts')).toBe(false);
+});
+
+
+it.each([[844,301,1],[874,290,0.98657],[844,322,1]])('CTRL-007 CTRL-002 D-341 renders placement directly at %i × %i', (width,height,expectedScale) => {
+  const layout:Layout = { revision:1,controls:[{ id:'stick',kind:'stick' },
+    ...(['face-top','face-left','face-right','face-bottom'] as const).map(button => ({ id:button,kind:'button' as const,button,label:button })),
+    { id:'shake',kind:'shake',button:'face-bottom' }] };
+  const area = { width,height }, viewport = { width,height:height+68 };
+  const placement = placeController(layout,null,area,false,{},viewport,motionStatusHeight(layout,false));
+  const tree = LayoutEngine({ layout,area,viewport,onOutput:vi.fn() });
+  const nodes = children(tree);
+  const motion = nodes.find(node => typeof node.type === 'function' && node.type.name === 'MotionParts');
+  expect(motion).toBeDefined();
+  expect((motion?.props as unknown as { statusBox:unknown }).statusBox).toEqual(placement.status);
+  const parts = nodes.filter(node => (node.props as Record<string,unknown>)['data-part']);
+  expect(parts).toHaveLength(placement.parts.length);
+  for (const box of placement.parts) {
+    const node = parts.find(part => (part.props as Record<string,unknown>)['data-part'] === box.control.id);
+    expect(node).toBeDefined();
+    expect((node?.props as unknown as { style:unknown }).style).toMatchObject({
+      left:`${String(box.left)}px`,top:`${String(box.top)}px`,width:`${String(box.width)}px`,height:`${String(box.height)}px`,
+    });
+  }
+  const style = (tree.props as { style:Record<string,string> }).style;
+  const scale = Number(style.transform?.match(/scale\(([^)]+)\)/)?.[1] ?? 1);
+  expect(Math.abs(scale-expectedScale)).toBeLessThan(0.001);
+  if (expectedScale === 1) expect(scale).toBe(1);
 });

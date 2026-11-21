@@ -113,3 +113,5 @@ export const LEVELS: readonly LevelDefinition[] = [FIRST_KITCHEN,
   shift(7, 'zi-char-toast-shift', 'Zi char toast shift', 'zi char'),
   shift(8, 'zi-char-full-house', 'Zi char full house', 'zi char'),
 ];
+
+export { ARENAS } from './arenas';

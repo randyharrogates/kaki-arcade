@@ -4,7 +4,7 @@ What actually works today. Kept honest: if it has not been seen working in UAT, 
 listed as working. Updated in the same slice as any change (`WORKFLOW.md` step 5). One short
 bullet per feature; the detail is in `docs/slices/`, `CHANGELOG.md` and `DECISIONS.md`.
 
-**Last updated:** 2026-11-20 · **Milestone:** M0 complete; build started 2026-11-16 on Randy's go
+**Last updated:** 2026-11-21 · **Milestone:** M0 complete; build started 2026-11-16 on Randy's go
 (D-043). Design gate closed 2026-11-16 (table below).
 
 ## Works
@@ -29,10 +29,17 @@ bullet per feature; the detail is in `docs/slices/`, `CHANGELOG.md` and `DECISIO
   seats (C-09, A-09, R-04; D-174).
 - Team setup: Teams on, players tap Red or Blue, the leader can move anyone in a "Move players"
   grid; teams carry over to Play again (C-11, C-11b; D-143, D-149, D-152, D-153).
+- Up to four teams (C-35, merged 2026-11-21, UAT pending): Red, Blue, Gold and Green. The count is
+  automatic (two teams for 2–4 players, then pairs: 5–6 → 3, 7–8 → 4, capped by the game's maximum;
+  Rabakz 4, Wok Kaki and Ali Bomb 2). The TV shows four quadrants and "n teams · m players", and
+  results fit with two-letter team marks (D-349, D-350, D-353, D-360). Choosing a side moves to the
+  TV in C-37b.
 - Start loads the chosen game behind "Starting…", runs it and sends each phone its controller;
   nothing loads after Start; pause and quit go back to the picker with the same players (C-16, P-06).
-- Pause from the keyboard or any phone; the leader resumes or quits from the phone; the pause panel
-  sets Effects and Music levels, saved on the TV (C-15, R-07; D-168).
+- Pause from the keyboard or any phone; the pause panel sets Effects and Music levels, saved on the
+  TV (C-15, R-07; D-168). Wherever the choice is on the TV (pause, game picker, settings, results)
+  every phone is a menu controller: D-pad or stick moves the TV's focus, Circle chooses, Cross goes
+  back; anyone drives the pause panel, Quit stays the leader's (C-34; D-348, D-352, D-355).
 - Sound: Host a game turns the TV's sound on; a TV opened directly says how to turn it on, and
   the first click or key does (C-24; D-229, D-294).
 - Final screens show one hand-off line ("The leader continues on their phone" or "Enter:
@@ -167,9 +174,12 @@ bullet per feature; the detail is in `docs/slices/`, `CHANGELOG.md` and `DECISIO
   (rest of CTRL-003).
 - The wok shake (T-08b)
   (ring contrast, step-row offset, larger leader hint).
+- Wok Kaki level select (T-13, merged 2026-11-21, batch UAT pending): after co-op is chosen the TV shows the eight levels as a 4 × 2 grid with thumbnails and each level's best stars saved on this TV; the leader picks on their phone with the stick, Circle and Cross, other phones say who is choosing; Play again highlights the level just played.
 - Wok Kaki: bots fill short-handed rooms to the leader's chosen team size (T-12, merged 2026-11-21, UAT pending). Level 1 is the real round (T-17, merged, UAT pending) and the TV draws its baked Blender background (T-20, merged 2026-11-20; the bake's flat margin and plated racks are re-baked in A-06b, D-331), with T-07's placeholder cues instead of the
-  A-05 sprite and step words instead of the A-11 icons; real levels, twists and layouts fair at
-  eight cooks (T-11); the other six levels and the arenas (A-06b).
+  A-05 sprite and step words instead of the A-11 icons; the eight co-op levels with twists, a moving trolley and fires from level 5 (T-11) and a
+  trimmed Blender bake for every level (A-06b) are merged, UAT pending (2026-11-21); level select (T-13)
+  and sound (T-15) are merged; the versus rules (T-14a) are merged (2026-11-21), the versus screen
+  (T-14b) is merged (2026-11-21); the arena bakes (A-15) are merged (2026-11-21), drawn in Blender with team trim and each arena's twist prop; bots in versus (T-14c) are not merged yet.
 - No real game has a benchmark scene, so Auto means Full (until T-17); no settings screen for Full
   or Lower (C-13 part 2).
 - No save when the page closes mid-match (Rabakz solo, R-06); relay credentials (C-02).

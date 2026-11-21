@@ -20,14 +20,16 @@ class LevelPipelineTests(unittest.TestCase):
     def test_jobs_hash_only_render_inputs(self):
         source = P.ROOT/'assets/src'
         config = P.load_config(source/'pipeline.json')
-        jobs = [j for j in config['renders'] if j['script']=='levels.py']
-        self.assertEqual(len(jobs), 6)
+        jobs = [j for j in config['renders'] if j['script'] in ('levels.py', 'arena_props.py')]
+        self.assertEqual(len(jobs), 16)
         for job in jobs:
             self.assertEqual(len(job['inputs']), 1)
             before = P.render_job(job, source)[3]
             def changed(path):
                 return path.read_bytes()+b' ' if path.name.endswith('.json') else path.read_bytes()
             self.assertNotEqual(before, P.render_job(job, source, read_bytes=changed)[3])
+            changed_args = dict(job, args=job['args'] + ['--test-stamp'])
+            self.assertNotEqual(before, P.render_job(changed_args, source)[3])
             self.assertNotIn('pipeline.json', job['inputs'])
             for filename in ('levels.py', 'kalib.py', 'station_geometry.py'):
                 def edited(path):
@@ -56,15 +58,17 @@ class LevelPipelineTests(unittest.TestCase):
             self.assertTrue(any(a['kind'] == 'extinguisher' for a in level['stations']))
             self.assertFalse(any(a['id'] in manifest['levelBackgrounds'][level['id']]['bakedBodies'] for a in level['stations'] if a['kind'] == 'extinguisher'))
             atlas = manifest['atlases'][0]
-            self.assertEqual((atlas['full']['width'],atlas['full']['height']), (1920,1080))
-            self.assertEqual((atlas['half']['width'],atlas['half']['height']), (960,540))
-            self.assertEqual(atlas['full']['gpuBytes'], 8294400)
+            bounds = P.contact_bounds(level)
+            width, height = bounds[2]-bounds[0], bounds[3]-bounds[1]
+            self.assertEqual((atlas['full']['width'],atlas['full']['height']), (width,height))
+            self.assertEqual((atlas['half']['width'],atlas['half']['height']), (width//2,height//2))
+            self.assertEqual(atlas['full']['gpuBytes'], width*height*4)
             self.assertEqual(manifest['levelBackgrounds'][level['id']]['bakedBodies'], [a['id'] for a in level['stations'] if P.baked_body(a['kind'])])
-            self.assertEqual(manifest['rounds'][level['id']]['totals']['full']['gpuBytes'], 8294400)
+            self.assertEqual(manifest['rounds'][level['id']]['totals']['full']['gpuBytes'], width*height*4)
             self.assertLess(manifest['rounds'][level['id']]['totals']['full']['bytes'], P.DOWNLOAD)
             with Image.open(folder/'background.png') as image:
                 previews = B.previews(image)
-            self.assertEqual(len(previews[0][0]), atlas['full']['bytes'])
+            self.assertGreater(previews[0][1], atlas['full']['gpuBytes'])
 
     def test_shared_round_sets(self):
         config = P.load_config(P.ROOT/'assets/src/pipeline.json')
@@ -93,10 +97,11 @@ class LevelPipelineTests(unittest.TestCase):
 
     def test_committed_speckled_floors(self):
         from level_floor import measure_floor, FLOOR_STDDEV_BAND
-        for level in ('kopitiam-first-shift', 'zi-char-test-kitchen'):
-            for look in ('terrazzo', 'golden'):
+        for level in ('kopitiam-first-shift', 'zi-char-test-kitchen', 'arena-1', 'arena-2', 'arena-3'):
+            arena = level.startswith('arena-')
+            for look in (('terrazzo',) if arena else ('terrazzo', 'golden')):
                 path = P.ROOT/'assets/src/tabao-rush/levels'/level/look/'background.png'
                 with self.subTest(level=level, look=look), Image.open(path) as image:
-                    value = measure_floor(image, (800, 450, 1100, 550))
+                    value = measure_floor(image, (400, 400, 700, 500) if arena else (800, 450, 1100, 550))
                     self.assertGreaterEqual(value, FLOOR_STDDEV_BAND[0])
                     self.assertLessEqual(value, FLOOR_STDDEV_BAND[1])
