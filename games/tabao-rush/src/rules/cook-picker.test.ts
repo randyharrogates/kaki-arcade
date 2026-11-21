@@ -1,4 +1,4 @@
-import { controllerImages } from './controller-images';
+import { controllerImages } from '../controller-images';
 import { expect, it } from 'vitest';
 import { BUTTON, createTick, EMPTY_SETUP, STEP_MS, checkLayout } from '@kaki/platform';
 import { deepFreeze, hashState } from '@kaki/sim-core';

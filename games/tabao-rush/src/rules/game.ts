@@ -4,7 +4,7 @@ import { advanceTrolley, initialTrolley, trolleyCollision } from './trolley';
 import { botInputs } from './bots';
 import { TUTORIAL_STEPS, tutorialStep } from './tutorial';
 import { HEADS, pickLayout, pickStep } from './cook-picker';
-import { controllerImages } from './controller-images';
+import { controllerImages } from '../controller-images';
 import { meta } from './meta';
 import { ageOrders, arriveOrders, ensureOrders, resizeOrders, stars } from './orders';
 import { createRng } from '@kaki/sim-core';
