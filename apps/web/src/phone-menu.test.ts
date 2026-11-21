@@ -23,7 +23,8 @@ it('PLAT-006 / D-210 renders a one-line status and personal Place and Score sepa
   expect(heading.type).toBe(PhoneMenuHeading);
   const rendered = nodes(PhoneMenuHeading(heading.props));
   expect(rendered.find(node => node.props.class === 'phone-menu-status')?.props.children).toBe('Randy chooses');
-  const stats = rendered.find(node => (node.type as unknown) === PhoneMenuStats) as VNode<Parameters<typeof PhoneMenuStats>[0]>;
+  expect(heading.props.stats).toEqual([]);
+  const stats = tree.find(node => (node.type as unknown) === PhoneMenuStats) as VNode<Parameters<typeof PhoneMenuStats>[0]>;
   expect((PhoneMenuStats(stats.props).props as { children: unknown }).children).toBe('Place =2 · Score 1,234');
 });
 

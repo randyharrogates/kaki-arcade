@@ -63,3 +63,36 @@ it('CTRL-001 bounds fitted and ellipsised text before the connection at 568–93
   expect(columns(844).status).toBeGreaterThan(columns(667).status);
   expect(space[34] + 2 * space[8]).toBe(50);
 });
+
+it('PLAT-022 CTRL-001 CTRL-005 D-312 Results status and separate stats fit 667 × 375, 844 × 390 and 390 × 844', () => {
+  const summaries = ['Place =1st · Score 999999', 'Place =1st · Score 999999 · Best 999999'];
+  for (const [width, height] of [[667, 375], [844, 390], [390, 844]] as const) {
+    const box = columns(width, 89);
+    for (const game of ['peek-poker', 'rabakz']) for (const leader of [true, false]) {
+      for (const enabled of [true, false]) for (const starting of [true, false]) {
+        for (const teamsOffered of leader ? [true, false] : [true]) {
+          const view = { ...phoneView('lobby', { seat: leader ? 1 : 2, phase: 'results' }), leader,
+            picker: { v: 1 as const, t: 'picker-state' as const, revision: 1, leaderName: null, game: null, failed: false, screen: starting ? 'starting' as const : 'start' as const, reason: null },
+            teamSetup: { kind: 'team-setup' as const, revision: 1, screen: 'choice' as const, enabled, teamsOffered, players: [], error: null, teamsReason: null, settings: null } };
+          const status = selectionStatus(view) ?? 'Watch the TV';
+          expect(['Teams on', 'Teams off', 'Circle to start', 'The leader chooses']).toContain(status);
+          // Portrait status may ellipsise in its narrow header column; stats may not.
+          if (width > height) expect(status.length * 13 / 2, `${game} ${String(width)} ${status}`).toBeLessThanOrEqual(box.status);
+          // Stats use the full play width, never the narrow heading column.
+          for (const summary of summaries) expect(summary.length * 13 / 2).toBeLessThan(width - 2 * space[13]);
+          expect(space[21]).toBeLessThanOrEqual(space[34]);
+          expect(height - 50 - space[21] - space[21]).toBeGreaterThan(0);
+        }
+      }
+    }
+  }
+  const route = readFileSync(new URL('./phone-route.tsx', import.meta.url), 'utf8');
+  expect(route).toContain('<PhoneMenuHeading stats={[]}');
+  expect(route).toContain('<div class="phone-results-summary"><PhoneMenuStats');
+  expect(css).toContain('.phone-game-page[data-results="true"] .phone-game-controls { top: var(--ka-space-21); height: calc(100% - var(--ka-space-21)); }');
+  expect(css).toContain('.phone-game-page .ka-controller-heading .phone-menu-status { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }');
+  const portraitResults = css.slice(css.lastIndexOf('@media (orientation: portrait)'));
+  expect(portraitResults).toContain('.phone-game-page[data-results="true"] .ka-controller-board { grid-template-columns: minmax(0, 1fr); }');
+  expect(portraitResults).toContain('.phone-game-page[data-results="true"] :is(.ka-controller-play, .ka-controller-portrait) { grid-column: 1; min-width: 0; }');
+  expect(portraitResults).toContain('.phone-game-page[data-results="true"] .phone-results-summary { left: var(--ka-space-13); right: var(--ka-space-13); }');
+});
