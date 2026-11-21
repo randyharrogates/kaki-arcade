@@ -90,8 +90,8 @@ export function createReconnectRoom(o: {
       const seat = room.players.find(p => p.connectionId === connection);
       peer.sendHost({ v, t: 'room', phase: room.phase, players: room.players.length,
         leader: seat?.seat === room.leader,
-        team: seat?.team ? { id: seat.team === 'red' ? 0 : 1,
-          name: seat.team === 'red' ? 'Red' : 'Blue' } : null });
+        team: seat?.team ? { id: ['red', 'blue', 'gold', 'green'].indexOf(seat.team),
+          name: seat.team.charAt(0).toUpperCase() + seat.team.slice(1) } : null });
     }
     for (const id of choosing.keys()) offer(id);
     o.changed?.(room); schedule();

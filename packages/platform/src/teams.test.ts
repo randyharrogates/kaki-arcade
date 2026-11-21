@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import type { PlayerInfo } from './game/types';
-import { reconcileTeams, splitTeams, switchTeam } from './teams';
+import { reconcileTeams, splitTeams, switchTeam, teamsRequired } from './teams';
 const players = (count: number): PlayerInfo[] => Array.from({ length: count }, (_, i) => ({ id: `p${String(i + 1)}`, seat: i + 1, colour: 'seat-1', name: `Player ${String(i + 1)}` }));
 it.each([2, 3, 4, 7, 8])('PLAT-025 balances %i seats with the leader first, deterministically', count => {
   const input = players(count);
@@ -30,4 +30,36 @@ it('PLAT-025 joins the smaller side, ties red; leaves preserve choices unless a 
   expect(left.find(p => p.id === 'p1')?.team).toBe(1);
   const emptied = reconcileTeams(moved, players(4).filter(p => p.id !== 'p3'), 1);
   expect(emptied.filter(p => p.team === 0)).toHaveLength(2);
+});
+
+it.each([2, 3, 4] as const)('PLAT-025 defaults for one to eight players, maximum %i', maxTeams => {
+  for (let n = 1; n <= 8; n++) {
+    const count = Math.max(2, Math.min(maxTeams, Math.ceil(n / 2)));
+    const split = splitTeams(players(n), 1, { maxTeams });
+    expect(new Set(split.map(p => p.team)).size).toBe(Math.min(n, count));
+    const sizes = Array.from({ length: Math.min(n, count) }, (_, team) => split.filter(p => p.team === team).length);
+    expect(Math.max(...sizes) - Math.min(...sizes)).toBeLessThanOrEqual(1);
+    if (maxTeams === 2) expect(split).toEqual(splitTeams(players(n), 1));
+  }
+});
+it('PLAT-025 capacity and empty-team reasons are specific and immutable', () => {
+  const split = splitTeams(players(8), 1, { maxTeams: 4 });
+  expect(switchTeam(split, 'p1', 2, { maxTeamSize: 2 }).reason).toBe('Teams hold up to 2');
+  const moved = switchTeam(split, 'p1', 2).players;
+  expect(switchTeam(moved, 'p5', 3).reason).toBe('Red needs at least one player.');
+});
+it('PLAT-025 joins and leaves repair empty and overfull teams', () => {
+  for (let n = 2; n <= 8; n++) {
+    const previous = splitTeams(players(8), 1, { maxTeams: 4 });
+    const next = reconcileTeams(previous, players(n), 1, { maxTeams: 4, maxTeamSize: 4 });
+    const count = Math.min(4, Math.max(2, Math.ceil(n / 2)));
+    for (let team = 0; team < count; team++) expect(next.filter(p => p.team === team).length).toBeGreaterThan(0);
+    expect(reconcileTeams(next, players(8), 1, { maxTeams: 4 })).toHaveLength(8);
+  }
+});
+it('PLAT-025 threshold forces teams only at and above the configured count', () => {
+  for (let n = 1; n <= 8; n++) {
+    expect(teamsRequired(n, { teamsFromPlayers: 5 })).toBe(n >= 5);
+    expect(teamsRequired(n)).toBe(false);
+  }
 });

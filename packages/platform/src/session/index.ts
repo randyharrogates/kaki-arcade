@@ -2,6 +2,7 @@ import { gamePlayers } from '../room/room';
 import { cloneState, copyInputFrame, createInputFrame, createSimLoop, resetClock } from '@kaki/sim-core';
 import type { InputBuffer, InputFrame, SimLoopOptions, SimLoop } from '@kaki/sim-core';
 import { BUTTON, STEP_MS, stepModeOf } from '../game/types';
+import { TEAM_KEYS, validTeams, teamsRequired } from '../teams';
 import type { GameModule, InitContext, PlayerAction, PlayerInfo, Results, TeamId } from '../game/types';
 import { createTick, driveStep } from '../game/drive';
 import type { Tick } from '../game/drive';
@@ -80,7 +81,7 @@ interface Seat {
 function playerInfo(p: RoomPlayer): PlayerInfo {
   return { id: `seat-${String(p.seat)}`, seat: p.seat, name: p.name,
     colour: `seat-${String(p.seat)}` as PlayerInfo['colour'],
-    ...(p.team === null ? {} : { team: p.team === 'red' ? 0 : 1 }) };
+    ...(p.team === null ? {} : { team: (['red', 'blue', 'gold', 'green'] as const).indexOf(p.team) as TeamId }) };
 }
 const INTERRUPTED = new Error('Session interrupted');
 
@@ -119,9 +120,10 @@ export function createSession<State, Settings extends object, View>(o: SessionOp
     try { o.event({ type: 'error', seed: o.seed, step: loop?.tick ?? 0, operation }); } catch { /* Subscriber failure is contained. */ }
   }
   function guard(fn: () => void): void { try { fn(); } catch { fail(); } }
+  const initialTeams = [...new Set(gamePlayers(o.game.meta, room).map(p => p.team).filter(team => team !== null))];
   function enough(): boolean {
     if (seats.length < o.game.meta.players.min) return false;
-    return !o.context.teams || (seats.some(s => s.player.team === 0) && seats.some(s => s.player.team === 1));
+    return !o.context.teams || initialTeams.every(team => seats.some(s => s.room.team === team));
   }
   // An in-place game may change and hand back the same layout or view object, so identity
   // proves nothing there: always compare against the clone that was sent (D-082).
@@ -251,8 +253,12 @@ export function createSession<State, Settings extends object, View>(o: SessionOp
   }
   guard(() => {
     // Setup must hand over a complete split; never initialise a partial team match.
-    if ((o.game.meta.teams === 'required' && !o.context.teams) || (o.context.teams &&
-      (gamePlayers(o.game.meta, room).some(p => p.team === null) || !gamePlayers(o.game.meta, room).some(p => p.team === 'red') || !gamePlayers(o.game.meta, room).some(p => p.team === 'blue')))) {
+    const initialPlayers = gamePlayers(o.game.meta, room);
+    const required = o.game.meta.teams === 'required' || teamsRequired(initialPlayers.length, o.game.meta);
+    const count = initialTeams.length;
+    if ((required && !o.context.teams) || (o.context.teams && (count < 2 || count > (o.game.meta.maxTeams ?? 2) ||
+      !validTeams(initialPlayers.map(p => ({ id: String(p.seat), seat: p.seat, name: p.name, colour: 'seat-1',
+        ...(p.team === null ? {} : { team: TEAM_KEYS.indexOf(p.team) as TeamId }) })), count, o.game.meta)))) {
       operation = 'teams'; throw new Error('Invalid team setup');
     }
     sync(room);

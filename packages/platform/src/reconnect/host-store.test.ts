@@ -254,3 +254,12 @@ describe('D-086 optional capture and definitive refusals', () => {
     expect(r.store.read()?.scores).toEqual({ 'seat-1': { 'test-game': 2 } }); cp.stop();
   });
 });
+
+it('PLAT-025 persists four team names, IDs and result details', () => {
+  const f = setup();
+  const names = ['red', 'blue', 'gold', 'green'] as const;
+  const input: HostSnapshotInput = { ...f.input, room: { ...f.input.room, players: f.input.room.players.map((p, i) => ({ ...p, team: names[i % 4] ?? 'red' })) }, results: [{ mode: 'teams', players: [], teams: names.map((_name, team) => ({ team: team as 0 | 1 | 2 | 3, place: 1, score: 240, extras: { detail: '240 points · 2 stars' } })) }] };
+  f.store.write(input);
+  expect(f.store.read()?.results).toEqual(input.results);
+  expect(f.store.read()?.room.players.map(p => p.team)).toEqual(input.room.players.map(p => p.team));
+});

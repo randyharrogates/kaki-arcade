@@ -9,6 +9,7 @@ interface TeamSetupBase {
   kind: 'team-setup'; revision: number; enabled: boolean;
   players: PlayerInfo[]; error: string | null;
   notice?: string | null; refused?: boolean;
+  teamCount?: number; manualTeamCount?: boolean; maxTeams?: number; teamsLocked?: boolean;
 }
 export type TeamSetupView = TeamSetupBase & (
   { screen: 'choice'; teamsOffered: boolean; teamsReason: string | null; settings: SettingsView | null } |

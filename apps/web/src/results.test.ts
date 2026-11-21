@@ -179,3 +179,26 @@ it('D-131 allows glyph side bearings inside the screen paint margin', () => {
   expect(headlineInkFits([{ text: 'jumpy', baseline: 110, left: 0 }], { top: 0, bottom: 150, left: -8, right: 645 }, measure)).toBe(true);
   expect(headlineInkFits([{ text: 'jumpy', baseline: 110, left: 0 }], { top: 0, bottom: 150, left: -5, right: 645 }, measure)).toBe(false);
 });
+
+it.each([3, 4] as const)('PLAT-025 lists %i named teams, details and arbitrary shared winners', count => {
+  const teams = Array.from({ length: count }, (_, team) => ({ team: team as 0 | 1 | 2 | 3, score: 240, place: 1, extras: { detail: '240 points · 2 stars' } })).reverse();
+  const props = { keyboard: false, room: createRoom(), back: vi.fn(), again: vi.fn(), session: { gameId: 'fixture', view: null, results: { mode: 'teams' as const, players: [], teams } } };
+  const tree = Results(props);
+  expect(nodes(tree).filter(node => node.type === 'li')).toHaveLength(count);
+  const headline = nodes(tree).find(node => node.type === 'h1')?.props.children;
+  expect(headline).toBe(`${['Green team', 'Gold team', 'Blue team', 'Red team'].slice(4 - count).join(' and ')} share first`);
+  expect(nodes(tree).filter(node => node.type === 'small').map(node => node.props.children)).toEqual(Array.from({ length: count }, () => '240 points · 2 stars'));
+  const winner = Results({ ...props, session: { ...props.session, results: { ...props.session.results, teams: teams.map((team, i) => ({ ...team, score: 240 - i, place: i + 1 })) } } });
+  expect(nodes(winner).find(node => node.type === 'h1')?.props.children).toBe(`${count === 4 ? 'Green' : 'Gold'} team wins!`);
+});
+it.each([3, 4])('PLAT-025 sorts %i teams by place with a partial tie for first', count => {
+  const teams = [
+    { team: 0 as const, place: 3, score: 5 },
+    { team: 2 as const, place: 1, score: 20 },
+    { team: 1 as const, place: 1, score: 20 },
+    ...(count === 4 ? [{ team: 3 as const, place: 4, score: 0 }] : []),
+  ];
+  const tree = Results({ room: createRoom(), keyboard: false, back: vi.fn(), again: vi.fn(), session: { gameId: 'fixture', view: null, results: { mode: 'teams', teams, players: [] } } });
+  expect(nodes(tree).find(node => node.type === 'h1')?.props.children).toBe('Gold team and Blue team share first');
+  expect(nodes(tree).filter(node => node.props.class === 'ranking-name').map(node => node.props.children)).toEqual(['Gold team', 'Blue team', 'Red team', ...(count === 4 ? ['Green team'] : [])]);
+});

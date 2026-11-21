@@ -1,0 +1,38 @@
+// Batch-only DOM checks: C-35 deliberately does not run browser tests.
+import { fileURLToPath } from 'node:url';
+import { readFile } from 'node:fs/promises';
+import { expect, it } from 'vitest';
+import { chromium } from 'playwright';
+import { build } from 'vite';
+it('PLAT-025 fixed quadrants and phone choices fit with reduced motion', async () => {
+  const entry = fileURLToPath(new URL('./four-teams-dom-fixture.tsx', import.meta.url));
+  const route = fileURLToPath(new URL('./team-setup-route.tsx', import.meta.url));
+  const bundle = await build({ configFile: false, build: { target: 'esnext', write: false, lib: { entry, formats: ['es'], name: 'fixture' } }, esbuild: { jsx: 'automatic', jsxImportSource: 'preact' }, plugins: [{ name: 'four-team-fixture', resolveId(id) { return id === entry ? id : undefined; }, load(id) {
+    if (id !== entry) return;
+    return `import { render } from 'preact'; import { TeamSetup, PhoneTeams } from '${route}';
+      const players = Array.from({length:8}, (_,i)=>({id:String(i),seat:i+1,name:'Player '+(i+1),colour:'seat-1',team:i%4}));
+      window.draw = (phone,count) => { const setup={kind:'team-setup',revision:1,screen:'teams',enabled:true,error:null,players:players.map((p,i)=>({...p,team:i%count})),teamCount:count,maxTeams:4}; document.body.className=phone?'phone-page':''; document.body.dataset.seated='true'; render(phone?<PhoneTeams setup={setup} seat={1} leader={true} send={()=>{}}/>:<TeamSetup setup={setup} room={{players,leader:1}} game="Fixture" start={()=>{}}/>,document.body); }; window.draw(false,4);`;
+  } }] });
+  const browser = await chromium.launch({ headless: true });
+  try {
+    const page = await browser.newPage({ reducedMotion: 'reduce' });
+    const output = Array.isArray(bundle) ? bundle[0] : bundle;
+    if (!output || !('output' in output)) throw new Error('Missing output');
+    const chunk = output.output.find(item => item.type === 'chunk');
+    if (!chunk) throw new Error('Missing code');
+    for (const path of ['../../../packages/ui/tokens.css', './style.css', './phone.css', './team-setup.css']) await page.addStyleTag({ content: await readFile(fileURLToPath(new URL(path, import.meta.url)), 'utf8') });
+    await page.addScriptTag({ type: 'module', content: chunk.code });
+    for (const count of [3, 4]) {
+      await page.setViewportSize({ width: 1920, height: 1080 });
+      await page.evaluate(count => { (Reflect.get(window, 'draw') as (phone: boolean, count: number) => void)(false, count); }, count);
+      expect(await page.locator('.team-quadrant').count()).toBe(4);
+      expect(await page.locator('.team-player').evaluateAll(nodes => nodes.every(node => { const r = node.getBoundingClientRect(); return r.left >= 55 && r.top >= 55 && r.right <= 1865 && r.bottom <= 1025; }))).toBe(true);
+    }
+    for (const viewport of [{ width: 390, height: 844 }, { width: 844, height: 390 }]) {
+      await page.setViewportSize(viewport);
+      await page.evaluate(() => { (Reflect.get(window, 'draw') as (phone: boolean, count: number) => void)(true, 4); });
+      expect(await page.locator('.phone-team-buttons button').count()).toBe(4);
+      expect(await page.locator('button').evaluateAll(buttons => buttons.every(button => { const r = button.getBoundingClientRect(); return r.width >= 55 && r.height >= 55 && r.left >= 0 && r.right <= innerWidth && r.bottom <= innerHeight; }))).toBe(true);
+    }
+  } finally { await browser.close(); }
+});
