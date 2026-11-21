@@ -177,7 +177,7 @@ bullet per feature; the detail is in `docs/slices/`, `CHANGELOG.md` and `DECISIO
   A-05 sprite and step words instead of the A-11 icons; the eight co-op levels with twists, a moving trolley and fires from level 5 (T-11) and a
   trimmed Blender bake for every level (A-06b) are merged, UAT pending (2026-11-21); level select (T-13)
   and sound (T-15) are merged; the versus rules (T-14a) are merged (2026-11-21), the versus screen
-  (T-14b), bots in versus (T-14c) and the arena bakes (A-15) are not merged yet.
+  (T-14b) is merged (2026-11-21); bots in versus (T-14c) and the arena bakes (A-15) are not merged yet.
 - No real game has a benchmark scene, so Auto means Full (until T-17); no settings screen for Full
   or Lower (C-13 part 2).
 - No save when the page closes mid-match (Rabakz solo, R-06); relay credentials (C-02).
