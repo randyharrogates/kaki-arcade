@@ -1,3 +1,8 @@
+import { createSessionAdapter } from './session-adapter';
+import type { LoadedGame, SessionDisplay } from './session-adapter';
+import { loadGame } from './game-registry';
+import { selectionLevels } from '../../../games/tabao-rush/src/level-select';
+import { readFileSync } from 'node:fs';
 import { gameMetas } from './game-registry';
 import { CLOSED_ROOM_REASON } from './team-setup';
 import { describe, expect, it, vi } from 'vitest';
@@ -36,7 +41,7 @@ function fixture() {
     for (const [id, task] of tasks) if (task.at <= now) { tasks.delete(id); task.callback(); }
   }
   const views: LobbyView[] = [];
-  const make = () => createHost(deps, input => { views.push(lobbyView({ ...input, origin: 'https://arcade.example' })); });
+  const make = (observe?: (input: Omit<LobbyInput, 'origin'>) => void) => createHost(deps, input => { views.push(lobbyView({ ...input, origin: 'https://arcade.example' })); observe?.(input); });
   const peer = () => ({ sendHost: vi.fn(() => true), bindIdentity: vi.fn(), close: vi.fn() });
   return { deps, dial, credentials, stop, views, make, peer, values, advance,
     get callbacks() { if (!callbacks) throw new Error('No dial'); return callbacks; },
@@ -679,4 +684,124 @@ it('PLAT-024 reports seated phone presses before menu routing, including non-lea
   f.callbacks.control('a', { v, t: 'picker-input', revision: host.picker.revision, input: 'open' });
   expect(phonePress).toHaveBeenCalledTimes(3);
   host.stop();
+});
+
+
+it.each(['started', 'not-leader', 'invalid-teams', 'throwing', 'production'] as const)('PLAT-025 PLAT-006 passive team Start receipt: %s', async scenario => {
+  const f = fixture(); const start = vi.fn().mockResolvedValue(undefined);
+  f.deps.session = { start };
+  const receipt = vi.fn((value: Parameters<NonNullable<typeof globalThis.__kakiTeamStartReceipt>>[0]) => {
+    if (scenario === 'throwing') throw new Error('Observer failed');
+    // Observers receive copies, never the live setup players.
+    value.players.length = 0;
+  });
+  vi.stubGlobal('__kakiTeamStartReceipt', receipt);
+  vi.stubEnv('DEV', scenario !== 'production');
+  const host = f.make();
+  try {
+    await host.start();
+    for (const id of ['a', 'b']) { f.callbacks.peer(id, f.peer()); f.callbacks.control(id, { v, t: 'hello', name: id }); }
+    for (const action of ['open', 'next', 'next', 'select'] as const) { f.advance(200); host.leaderInput('a', action); }
+    host.teamInput('a', 'teams-toggle'); f.advance(200); host.leaderInput('a', 'start');
+    const setup = host.teamSetup;
+    if (setup?.screen !== 'teams') throw new Error('Missing team assignment');
+    if (scenario === 'invalid-teams') setup.players.splice(0, setup.players.length, ...setup.players.map(player => ({ ...player, team: 0 as const })));
+    const actor = scenario === 'not-leader' ? 'b' : 'a';
+    f.callbacks.control(actor, { v, t: 'action', rev: 0, viewRev: setup.revision, data: { control: 'teams-start' } });
+    const accepted = !['not-leader', 'invalid-teams'].includes(scenario);
+    expect(start).toHaveBeenCalledTimes(accepted ? 1 : 0);
+    if (scenario === 'production') expect(receipt).not.toHaveBeenCalled();
+    else {
+      expect(receipt).toHaveBeenCalledTimes(1);
+      expect(receipt).toHaveBeenCalledWith(expect.objectContaining({ seq: 1,
+        actorSeat: actor === 'a' ? 1 : 2, leaderSeat: 1, accepted,
+        reason: scenario === 'throwing' ? 'started' : scenario, teamCount: 2 }));
+    }
+    if (!accepted) expect(setup.players).toHaveLength(2);
+  } finally { host.stop(); vi.unstubAllGlobals(); vi.unstubAllEnvs(); }
+});
+
+it('PLAT-025 team Start observation stays behind the production-eliminated DEV guard', () => {
+  const source = readFileSync(new URL('./host.ts', import.meta.url), 'utf8');
+  expect(source).toMatch(/if \(import.meta.env.DEV\) \{\s*try \{\s*globalThis\.__kakiTeamStartReceipt\?\./);
+  expect(source.match(/globalThis\.__kakiTeamStartReceipt/g)).toHaveLength(1);
+});
+
+it('PLAT-025 production host bundle omits the team Start observer', async () => {
+  const { build } = await import('vite');
+  const result = await build({ configFile: false, logLevel: 'silent', define: { 'import.meta.env.DEV': 'false' },
+    build: { write: false, minify: false, rolldownOptions: { input: 'apps/web/src/host.ts',
+      external: id => !id.endsWith('/apps/web/src/host.ts') && id !== 'apps/web/src/host.ts', preserveEntrySignatures: 'strict' } } });
+  if (!('output' in result)) throw new Error('Expected build output');
+  expect(result.output.filter(chunk => chunk.type === 'chunk').map(chunk => chunk.code).join('\n')).not.toContain('__kakiTeamStartReceipt');
+});
+
+it('PLAT-025 TR-052 TR-058 Wok Kaki empty settings allow four players to start versus', async () => {
+  const f = fixture();
+  let shown: SessionDisplay | null = null;
+  const adapter = createSessionAdapter({
+    load: async id => ({ game: await loadGame(id) as LoadedGame }),
+    prepare: () => { throw new Error('Start must use the prepared setup'); },
+    assets: () => Promise.resolve(), seed: () => 70,
+    display: value => { shown = value; }, event: () => { /* Fixture. */ },
+    frames: { subscribe: () => () => { /* Fixture. */ } },
+    transport: { sendLayout: () => true, sendPrivateView: () => true, fence: () => undefined, status: () => undefined, subscribe: () => () => { /* Fixture. */ } },
+  });
+  f.deps.session = adapter;
+  const host = f.make(); await host.start();
+  for (const id of ['a', 'b', 'c', 'd']) { f.callbacks.peer(id, f.peer()); f.callbacks.control(id, { v, t: 'hello', name: id }); }
+  for (const action of ['open', 'select'] as const) { f.advance(200); host.leaderInput('a', action); }
+  await vi.waitFor(() => { expect(host.teamSetup?.settings?.loading).not.toBe(true); });
+  host.selectionKey('ArrowRight');
+  await vi.waitFor(() => { expect(host.teamSetup?.settings?.loading).not.toBe(true); });
+  expect(host.teamSetup).toMatchObject({ screen: 'choice', enabled: true, settings: null });
+  host.selectionKey('ArrowDown'); f.advance(200); host.selectionKey('Enter');
+  expect(host.teamSetup).toMatchObject({ screen: 'teams', teamCount: 2 });
+  expect(host.teamSetup?.players.map(p => p.team).sort()).toEqual([0, 0, 1, 1]);
+  host.teamInput('a', 'teams-start');
+  await Promise.resolve(); await Promise.resolve();
+  await vi.waitFor(() => { expect(shown?.view).toMatchObject({ phase: 'level-select', versus: true, levelSelect: { teams: true, index: 0 } }); });
+  expect(selectionLevels(true)).toHaveLength(3);
+  expect(host.room.players.map(p => p.team).sort()).toEqual(['blue', 'blue', 'red', 'red']);
+  host.stop();
+});
+
+
+it('PLAT-025 reports only setup rejections as settings load failures', async () => {
+  const f = fixture(); const failure = new Error('setup loader unavailable');
+  const report = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+  f.deps.session = { setup: () => Promise.reject(failure), start: vi.fn() };
+  const host = f.make();
+  try {
+    await host.start();
+    f.callbacks.peer('a', f.peer()); f.callbacks.control('a', { v, t: 'hello', name: 'Mei' });
+    for (const action of ['open', 'select'] as const) { f.advance(200); host.leaderInput('a', action); }
+    await Promise.resolve(); await Promise.resolve();
+    expect(host.teamSetup?.settings?.problem).toBe('Settings could not be loaded. Go back and try again.');
+    expect(report).toHaveBeenCalledExactlyOnceWith('Game settings setup failed', failure);
+  } finally { host.stop(); report.mockRestore(); }
+});
+
+it('PLAT-025 surfaces host follow-up exceptions without relabelling them as loader failures', async () => {
+  const f = fixture(); const failure = new Error('host presentation failed');
+  let surfaced: unknown;
+  const pending = Promise.resolve({ context: { teams: true, data: {}, saved: null }, schema: { fields: [] } });
+  const originalThen = pending.then.bind(pending);
+  vi.spyOn(pending, 'then').mockImplementation((fulfilled, rejected) => {
+    const result = originalThen(fulfilled, rejected);
+    // Observe the host's otherwise unhandled rejection without changing its outcome.
+    void result.catch((error: unknown) => { surfaced = error; });
+    return result;
+  });
+  f.deps.session = { setup: () => pending, start: vi.fn() };
+  let failPresentation = false;
+  const host = f.make(input => { if (failPresentation && input.teamSetup?.settings === null) throw failure; });
+  await host.start();
+  f.callbacks.peer('a', f.peer()); f.callbacks.control('a', { v, t: 'hello', name: 'Mei' });
+  for (const action of ['open', 'select'] as const) { f.advance(200); host.leaderInput('a', action); }
+  failPresentation = true;
+  await Promise.resolve(); await Promise.resolve(); await Promise.resolve();
+  expect(surfaced).toBe(failure);
+  expect(host.teamSetup?.settings).toBeNull();
+  failPresentation = false; host.stop();
 });

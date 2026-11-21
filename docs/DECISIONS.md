@@ -2387,3 +2387,13 @@ triggers delivery. This corrects the earlier incomplete architecture paste block
 **D-407 · 2026-11-22 · Claude, integrator, under D-345** (PP-005, CTRL-001, CTRL-005, D-051, D-394; C-66, C-58) — C-58 clipped the phone's felt painter to the play box, so its texture no longer lined up with the shell (a seam); and its header actions had 89 × 55 targets, under DESIGN's 89 × 68 for anything tapped during play. Fix: the painter is shell-sized again inside a clipping wrapper (C-58's no-scroll kept), and header actions keep the single 50 px visible bar with 89 × 68 hit areas; the play area reserves 21 px (φ token) above its controls so no target overlaps. The coverage test now measures each action's real hit area (button plus ::after). Found by running browser tests the merge checks had skipped; a browser-test sweep of main runs before the final verify.
 
 **D-408 · 2026-11-22 · Claude, integrator, under D-345** (RZ-002, RZ-021, RZ-024; R-13, X-14 r42) — R-13's UAT needed "three different pictures in the first five questions", which production can never give: the selector excludes question one and spaces picture questions at least two slots apart (bank: 74 picture questions of 2,734), so three pictures first fit at questions 2, 4 and 6. Options: change the selector to allow it, or widen the UAT window. Chosen: widen the seed search to the first six questions; the UAT still proves three different real pictures are preloaded and credited in a two-phone match. The game is unchanged.
+
+## D-409 — DEV level override accepts arenas; setup rejection logs its cause (C-70, 2026-11-22)
+
+X-13's "Settings could not be loaded" with Teams On was `Unknown round level: arena-1`: the DEV-only `?level=` override
+reaches `createRound({ levelId })` with no mode, and its pre-check searched kitchens only. Options: (a) let the pre-check
+accept either catalogue when no mode is given, init still choosing by Teams; (b) have the registry pass `versus` from the id
+prefix; (c) change the UAT script to stop using the override. Chosen (a): smallest, keeps the override useful for every
+arena, and init already compiles by the TV Teams choice (TR-058). Production never passes the override. The host setup
+boundary now logs the rejected loader's error and lets its own follow-up errors surface instead of relabelling them as a
+settings failure. Evidence: `/tmp/claude-502-c70-evidence/X-13-wok-kaki-versus/ (c70-diag, c70-fix), copied before the worktree was removed.
