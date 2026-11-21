@@ -2,8 +2,7 @@ import { textWidth,optionLabelStep,optionColumns,SINGLE_OPTION_INSET } from './o
 import { PHONE } from './layout';
 import { visibleParts } from './phone-placement-types';
 import type { Layout,LayoutPart,Rect,Size } from './phone-placement-types';
-// Floors come from the platform phone contract. No DOM or rendering dependency.
-const floor = { inPlayWidth:PHONE.inPlay.width,inPlayHeight:PHONE.inPlay.height };
+// Preferred sizes and the absolute touch floor come from the phone contract.
 const space = { 5:5,8:8,13:13,144:PHONE.optionWidth } as const;
 export const faceFloor = (viewport:Size) => Math.max(PHONE.inPlay.width,PHONE.face*Math.min(1,Math.max(viewport.width,viewport.height)/PHONE.width));
 export const isHeaderControl = (c:LayoutPart):boolean => c.id === 'header-heading' && c.kind === 'text' || c.id === 'header-action' && c.kind === 'options' && c.options.length === 1;
@@ -12,7 +11,8 @@ export interface Placement { readonly parts: readonly PlacedPart[]; readonly fit
 
 /** Board 4 1A: equal 95 px centre steps for 110 px circular faces. */
 export function diamondSpan(size: number): number { return size * (1 + 2 * 95 / 110); }
-/** Pure packing. Never compress floors. Impossible combinations return fits:false and their
+/** Pure packing. Exhaust spacing before reducing targets to the absolute touch floor.
+ * Impossible combinations return fits:false and their
  * required canvas; the caller must supply a simpler layout or a larger play area. */
 export function placeLayout(layout: Layout, area: Size, leader: boolean, optionWidths: Readonly<Record<string, number>>, viewport: Size): Placement {
   const preferred = packLayout(layout, area, leader, optionWidths, space[13], space[13], viewport);
@@ -26,7 +26,11 @@ export function placeLayout(layout: Layout, area: Size, leader: boolean, optionW
     return result;
   }
   const compact = packLayout(layout, area, leader, optionWidths, space[8], space[8], viewport);
-  return compact.fits && optionLabelsFit(compact,viewport) ? compact : packLayout(layout, area, leader, optionWidths, space[8], space[5], viewport);
+  if (compact.fits && optionLabelsFit(compact,viewport)) return compact;
+  const tight = packLayout(layout, area, leader, optionWidths, space[8], space[5], viewport);
+  if (tight.fits) return tight;
+  // Exhaust the spacing ladder before reducing targets to the absolute touch floor.
+  return packLayout(layout, area, leader, optionWidths, space[8], space[5], viewport, {}, true);
 }
 function optionLabelsFit(placement:Placement,viewport:Size):boolean {
   return placement.parts.every(({ control:c,width,height }) => {
@@ -38,12 +42,13 @@ function optionLabelsFit(placement:Placement,viewport:Size):boolean {
     return c.options.every(o => optionLabelStep(o.label,(width-(columns-1)*placement.gap)/columns,(height-(rows-1)*placement.gap)/rows,Boolean(o.face),c.options.length === 1) !== null);
   });
 }
-export function packLayout(layout: Layout, area: Size, leader: boolean, optionWidths: Readonly<Record<string, number>>, margin: 13 | 8, gap: 13 | 8 | 5 = space[13], viewport: Size = area, contentWidths:Readonly<Record<string,number>> = {}): Placement {
+export function packLayout(layout: Layout, area: Size, leader: boolean, optionWidths: Readonly<Record<string, number>>, margin: 13 | 8, gap: 13 | 8 | 5 = space[13], viewport: Size = area, contentWidths:Readonly<Record<string,number>> = {}, minimumTargets = false): Placement {
+  const floor = minimumTargets ? { inPlayWidth:PHONE.tappable,inPlayHeight:PHONE.tappable } : { inPlayWidth:PHONE.inPlay.width,inPlayHeight:PHONE.inPlay.height };
   const timers = visibleParts(layout, leader).filter(c => c.kind === 'timer');
   if (timers.length) {
     const reserve = timers.length * (PHONE.line.note + space[5]);
     const body = packLayout({ ...layout, controls: layout.controls.filter(c => c.kind !== 'timer') },
-      { ...area, height: area.height - reserve }, leader, optionWidths, margin, gap, viewport, contentWidths);
+      { ...area, height: area.height - reserve }, leader, optionWidths, margin, gap, viewport, contentWidths, minimumTargets);
     return { ...body, parts: [...timers.map((control, index) => ({ control, left: body.margin,
       top: body.margin + index * (PHONE.line.note + space[5]), width: area.width - 2 * body.margin, height: PHONE.line.note })),
       ...body.parts.map(part => ({ ...part, top: part.top + reserve }))],
@@ -104,7 +109,7 @@ export function packLayout(layout: Layout, area: Size, leader: boolean, optionWi
   const trimY = (moving.length > 1 || moving.length > 0 && faces.length === 2 && panels.length === 0) && occupiedFaces.length ? Math.min(...occupiedFaces.map(p => p[1])) : 0;
   const spanX = (moving.length > 1 || moving.length > 0 && faces.length === 2 && panels.length === 0) && occupiedFaces.length ? Math.max(...occupiedFaces.map(p => p[0])) - trimX : 2;
   const spanY = (moving.length > 1 || moving.length > 0 && faces.length === 2 && panels.length === 0) && occupiedFaces.length ? Math.max(...occupiedFaces.map(p => p[1])) - trimY : 2;
-  const faceSize = Math.max(faceFloor(viewport), Math.min(space[144], bodyH/(1+spanY*95/110), availableFaceWidth/(1+spanX*95/110)));
+  const faceSize = Math.max(minimumTargets ? PHONE.tappable : faceFloor(viewport), Math.min(space[144], bodyH/(1+spanY*95/110), availableFaceWidth/(1+spanX*95/110)));
   const span = faces.length ? faceSize * (1+spanX*95/110) : 0;
   const grid = panels.find(c => c.kind === 'grid');
   const action = panels.find(c => c.kind === 'options' && c.options.length === 1);
