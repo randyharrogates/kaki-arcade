@@ -22,7 +22,7 @@ import { THEMES } from '../../../packages/ui/src/themes';
 import { ON_COLOUR } from '../../../packages/ui/src/colour';
 import { fontStack, tvType } from '../../../packages/ui/src/type';
 import type { Item } from '../src/rules/state';
-import { spriteCapacity, action, cookPosition, DIRECTIONS, FixedPool, flightPose, lerp, TILE, DEPTH, projectX, projectY } from './model';
+import { spriteCapacity, action, cookPosition, DIRECTIONS, FixedPool, flightPose, saboPose, lerp, TILE, DEPTH, projectX, projectY } from './model';
 import type { View } from './model';
 import { preload } from './assets';
 import type { Packed, Animation } from './assets';
@@ -45,7 +45,7 @@ const WALL_Z = 1.2;
 export async function createScreen(root: HTMLElement, initial: Options, cancelled: () => boolean) {
   await Promise.all([document.fonts.load(`34px ${fontStack.body}`, 'Time Score Stars Tips 0123456789 ★☆'),document.fonts.load(`bold 34px ${fontStack.body}`),document.fonts.load(`55px ${fontStack.display}`, 'Time Score Stars Tips 0123456789 ★☆'),document.fonts.ready]);
   const selectedId = (initial.view as View).roundLevelId;
-  const selectedLevel = selectedId ? roundLevel({ levelId: selectedId }) : (initial.view as View).phase === 'tutorial' ? roundLevel() : (initial.view as View).level;
+  const selectedLevel = selectedId ? roundLevel({ levelId: selectedId, versus: !!(initial.view as View).versus }) : (initial.view as View).phase === 'tutorial' ? roundLevel() : (initial.view as View).level;
   const assets = await preload(initial.detail ?? 'full', selectedLevel.id);
   if (cancelled()) { assets.destroy(); return undefined; }
   const app = new Application();
@@ -65,7 +65,7 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
   const pool = new FixedPool<Node>(spriteCapacity(ITEM_DRAW_CAP, stationCapacity), () => {
     const sprite = new Sprite(); return { depth:0, sprite, x: 0, y: 0, oldX: 0, oldY: 0, controlled: false, baseScale:1 };
   });
-  const panels=createPanels(stage,assets,Math.max(1,stationCapacity),[...new Map([TUTORIAL_LEVEL,selectedLevel,(initial.view as View).level].map(level=>[level.id,level])).values()]);
+  const panels=createPanels(stage,assets,Math.max(1,stationCapacity),[...new Map([TUTORIAL_LEVEL,selectedLevel,(initial.view as View).level].map(level=>[level.id,level])).values()],!!(initial.view as View).versus);
   const itemModels=createItemModels(assets,ITEM_DRAW_CAP,pool);
   const cookClips=new Map<string,Animation>(),maskNames=new Map<string,string>();
   for(const [name,clip] of assets.animations)if(name.startsWith('tabao-rush-cook-body:')){cookClips.set(clip.action,clip);if(!clip.action.endsWith('-mask'))maskNames.set(clip.action,clip.action+'-mask');}
@@ -108,7 +108,7 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
     ctx.fillStyle = THEMES.console.background.colour; ctx.fillRect(0,0,1920,1080);
     const paints=THEMES.console.background.treatment.paints;for(let y=0;y<1080;y+=89)for(let x=0;x<1920;x+=89){for(let i=0;i<paints.length;i++){ctx.fillStyle=paints[i] ?? THEMES.console.background.colour;ctx.beginPath();ctx.arc(x+89*(i+1)/(paints.length+1),y+89*(i%2?0.62:0.3),5,0,Math.PI*2);ctx.fill();}}
     ctx.fillStyle = theme.panel.ink; ctx.font = `${String(tvType.label)}px ${fontStack.body}`;
-    ctx.fillText('A-11 step-icon placeholders',55,55);
+    if(!(initial.view as View).versus)ctx.fillText('A-11 step-icon placeholders',55,55);
     root.style.backgroundImage=`url(${canvas.toDataURL()})`;
     backgroundTexture = Texture.from(canvas); backdrop.texture = backgroundTexture;
   }
@@ -145,10 +145,13 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
     const entry=flying.take();if(!entry)return;
     entry.item=item;entry.node=node;entry.x=x;entry.y=y;entry.handHeight=handHeight;entry.shadow=shadow;
   }
+  const saboNodes=new FixedPool<{node:Node|undefined;flight:NonNullable<View['sabo']>[number]|undefined;x:number;y:number}>(2*ITEM_DRAW_CAP,()=>({node:undefined,flight:undefined,x:0,y:0}));
+  function isSabo(id:number){for(let i=0;i<(view.sabo?.length ?? 0);i++)if(view.sabo?.[i]?.item.id===id)return true;return false;}
+  function flightTick(item:Item,tick:number){return view.versus&&motion.matches&&item.place.kind==='flight'?item.place.startStep+item.place.duration+(item.place.hop?.duration ?? 0):tick;}
   function drawItems() {
-    flying.reset();
+    flying.reset();saboNodes.reset();
     for (let itemIndex=0;itemIndex<view.items.length;itemIndex++) {
-      const item=view.items[itemIndex];if(!item)continue;
+      const item=view.items[itemIndex];if(!item||isSabo(item.id))continue;
       let x:number,y:number,controlled=false,releaseHeight=0;
       if (item.place.kind==='held') {
         const index=cookIndex(item.place.cook);
@@ -157,7 +160,7 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
         const hand=body?.frame.anchors.hands, rootAnchor=body?.frame.anchors.root;
         x=worldX(cook.x)+(hand && rootAnchor ? hand[0]-rootAnchor[0] : 0); y=worldY(cook.y)+(hand && rootAnchor ? hand[1]-rootAnchor[1] : -55); controlled=true;
       } else if (item.place.kind==='flight') {
-        const pose=flightPose(item,view.tick,poseBuffer);
+        const pose=flightPose(item,flightTick(item,view.tick),poseBuffer);
         const groundX=worldX(pose.x),groundY=worldY(pose.y);
         let handHeight=0;
         const thrower=cookIndex(item.place.thrower);
@@ -181,6 +184,15 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
         const cook=view.cooks[index];
         for(let i=begin;i<pool.used;i++){const n=pool.entries[i];if(n && cook)setDepth(n,worldY(cook.y)*10+(animation(poseActions[index] ?? 'idle',DIRECTIONS[cook.facing],index)?.frame.metadata.handsInFront===false?-0.1:0.15)+(i-begin)/10000);}
       }
+    }
+  }
+  function drawSabo(){
+    for(let i=0;i<(view.sabo?.length ?? 0);i++){
+      const flight=view.sabo?.[i];if(!flight)continue;
+      const pose=saboPose(flight,view.tick,motion.matches,poseBuffer);
+      const x=worldX(pose.x),y=worldY(pose.y)-pose.height,begin=pool.used;
+      drawItem(flight.item,x,y,true,false);
+      for(let j=begin;j<pool.used;j++){const node=pool.entries[j],entry=saboNodes.take();if(!node||!entry)continue;entry.node=node;entry.flight=flight;entry.x=node.x-x;entry.y=node.y-y;setDepth(node,19999);}
     }
   }
   function drawItem(item:Item,x:number,y:number,controlled:boolean,counter:boolean){
@@ -244,7 +256,7 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
       for(let slot=cookBegin;slot<pool.used;slot++){const n=pool.entries[slot];if(n)setDepth(n,y*10+(slot-cookBegin)*0.1);}
     }
     if(view.trolley)place(trolleyFrame(assets),worldX(trolleyX(view.trolley.tile,view.level.width)),worldY(trolleyY(view.trolley.tile,view.level.width)),'root');
-    drawItems();
+    drawItems();drawSabo();
     for(let stationIndex=0;stationIndex<view.stations.length;stationIndex++){const s=view.stations[stationIndex];if(s?.fire){const fire=place(fireFrames[motion.matches?0:Math.floor(view.tick/60*(fireAnimation?.fps ?? 0))%fireFrames.length],worldX(s.tile%view.level.width)+TILE-21,worldY(Math.floor(s.tile/view.level.width))+34,'origin',1,undefined,false,-10000-s.tile);if(fire)setDepth(fire,19999.5);}}
     panels.update(view,motion.matches);
     if((import.meta as ImportMeta & {env:{DEV:boolean}}).env.DEV){
@@ -273,12 +285,13 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
     }
     for(let i=0;i<flying.used;i++){
       const entry=flying.entries[i];if(!entry?.item || !entry.node)continue;
-      const pose=flightPose(entry.item,view.tick+(motion.matches?0:Math.min(1,(now-publishedAt)*60/1000)),poseBuffer);
+      const pose=flightPose(entry.item,flightTick(entry.item,view.tick+(motion.matches?0:Math.min(1,(now-publishedAt)*60/1000))),poseBuffer);
       const height=pose.height+entry.handHeight*pose.release;
       const factor=entry.shadow?1/(1+height/(TILE*0.5)):1;
       entry.node.sprite.position.set(worldX(pose.x)+entry.x*factor,worldY(pose.y)+entry.y*factor-(entry.shadow?0:height));
       if(entry.shadow){entry.node.sprite.alpha=factor;entry.node.sprite.scale.set(assets.divisor*factor);}
     }
+    for(let i=0;i<saboNodes.used;i++){const entry=saboNodes.entries[i];if(!entry?.node||!entry.flight)continue;const tick=view.tick+(motion.matches?0:Math.min(1,(now-publishedAt)*60/1000));const pose=saboPose(entry.flight,tick,motion.matches,poseBuffer);entry.node.sprite.position.set(worldX(pose.x)+entry.x,worldY(pose.y)-pose.height+entry.y);}
     panels.render(view.tick+(now-publishedAt)*60/1000,motion.matches);
     const progress = motion.matches ? 1 : Math.min(1, (now-stageAt)/duration.slow);
     stage.position.x = lerp(stageFrom,stageTo,kitchenMoveCurve[Math.max(0, Math.round(progress * duration.slow))] ?? 1);
