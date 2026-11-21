@@ -554,3 +554,11 @@ it('CTRL-002 timer schema accepts bounded milliseconds and refuses malformed clo
   expect(checkLayout({revision:0,controls:[{kind:'timer',id:'clock',totalMs:20000,remainingMs:5000}]})).toEqual([]);
   for (const remainingMs of [-1,20001,1.5]) expect(checkLayout({revision:0,controls:[{kind:'timer',id:'clock',totalMs:20000,remainingMs}]}).length).toBeGreaterThan(0);
 });
+
+
+it('CTRL-002 timer footprint spans the play width and pause is a boolean', () => {
+  const timer = { kind: 'timer', id: 'clock', totalMs: 20000, remainingMs: 12345, paused: true } as const;
+  expect(footprintOf(timer)).toEqual({ width: PHONE.play.width, height: PHONE.line.note });
+  expect(checkLayout({ revision: 0, controls: [timer] })).toEqual([]);
+  expect(checkLayout({ revision: 0, controls: [{ ...timer, paused: 'yes' }] }).length).toBeGreaterThan(0);
+});

@@ -318,8 +318,8 @@ it('RZ-005 every public field and visible seat field hides a correct answer unti
   for (let seat = 0; seat < 8; seat++) {
     const state = scenario('open');
     const after = rabakz.publicView(advance(state, [answer(state, seat, state.questions[0]?.correct ?? 0)]));
-    expect(after).toEqual({ ...before, remainingSteps: before.remainingSteps - 1 });
-    expect(screenModel(after)).toEqual(screenModel({ ...before, remainingSteps: before.remainingSteps - 1 }));
+    expect(after).toEqual(before);
+    expect(screenModel(after)).toEqual(screenModel(before));
   }
   expect(screenModel(before)?.teams).toEqual([]); // The split Answered row is team-only (D-216).
 });
@@ -623,7 +623,7 @@ it('RZ-030 RZ-032 round 26 pads header ink inside its layout and prompt ink insi
   expect(css).toContain('.rz-question h1 > .rz-copy > div { padding-inline: var(--ka-space-5); }');
   // Incoming and .rz-old are both direct div children; their clearance matches.
   expect(css).toContain('.rz-header > :last-child .rz-copy > div { padding-bottom: var(--ka-space-13); }');
-  expect(55 + 0 + 13 + 8).toBe(SCREEN.header + SCREEN.headerGap);
+  expect(34 + 0 + 13 + 8).toBe(SCREEN.header + SCREEN.headerGap);
   const source = readFileSync('games/rabakz/host/Screen.tsx', 'utf8');
   expect(source).toContain('x: m.fit.boxes.prompt.x - space[5], width: m.fit.boxes.prompt.width + 2 * space[5]');
 });
@@ -746,9 +746,9 @@ it('RZ-005 RZ-012 team public fields and screen hide each correct press until re
   const before = rabakz.publicView(state);
   for (let seat = 0; seat < 8; seat++) {
     const after = rabakz.publicView(advance(state, [answer(state, seat, state.questions[0]?.correct ?? 0)]));
-    expect(after).toEqual({ ...before, remainingSteps: before.remainingSteps - 1 });
+    expect(after).toEqual(before);
     expect(after.teamAwards ?? [0, 0]).toEqual([0, 0]);
-    expect(screenModel(after)).toEqual(screenModel({ ...before, remainingSteps: before.remainingSteps - 1 }));
+    expect(screenModel(after)).toEqual(screenModel(before));
   }
 });
 
@@ -760,12 +760,16 @@ it('RZ-007 carries worth and signed losses to the TV reveal model', () => {
   expect(display?.players[0]?.wonLabel).toBe('−50');
 });
 
-it('RZ-007 metadata fits with Worth, final double and best at 1280 and 1920', async () => {
+it('RZ-007 metadata fits at the 34px floor with category elision', async () => {
   const { headerFit } = await import('./view-model');
-  for (const width of [1280,1920]) {
+  {
     const fit = headerFit('Question 50 of 50', 'Games, comics and anime', true, 99999);
     expect(fit.fits).toBe(true);
-    expect(fit.width * width / 1920).toBeLessThanOrEqual(fit.available * width / 1920);
+    expect(fit.size).toBeGreaterThanOrEqual(34);
+    expect(fit.width).toBeLessThanOrEqual(fit.available);
+    const long = headerFit('Question 50 of 50', 'Category '.repeat(30), true, 99999);
+    expect(long.category).toContain('…');
+    expect(long.fits).toBe(true);
   }
 });
 
@@ -774,4 +778,27 @@ it('RZ-006 Red reveal header counts from the total before its net −50 change',
   const display = screenModel({...view,teamScores:[50,100],teamChanges:[-50,0]});
   expect(display?.teams[0]).toMatchObject({total:50,gained:-50});
   expect((display?.teams[0]?.total ?? 0)-(display?.teams[0]?.gained ?? 0)).toBe(100);
+});
+
+
+it('PERF-001 question display key is stable between events, including clock steps', async () => {
+  const { publicViewKey } = await import('./index');
+  let state = scenario('open');
+  const first = publicViewKey(rabakz.publicView(state));
+  for (let i = 0; i < 120; i++) {
+    state = advance(state, []);
+    expect(publicViewKey(rabakz.publicView(state))).toBe(first);
+  }
+  const paused = rabakz.pause?.(state) ?? state;
+  expect(publicViewKey(rabakz.publicView(paused))).not.toBe(first);
+  const resumed = rabakz.resume?.(paused) ?? paused;
+  expect(rabakz.publicView(resumed)).toEqual(rabakz.publicView(state));
+});
+
+it('RZ-007 header failure contributes to the TV fit result and clock reserves 34px', () => {
+  const display = screenModel(rabakz.publicView(scenario('open')), () => 10000);
+  expect(display?.header.size).toBeGreaterThanOrEqual(tvType.body);
+  expect(display?.header.fits).toBe(false);
+  expect(display?.fit.fits).toBe(false);
+  expect(display?.fit.boxes.timer.height).toBeGreaterThanOrEqual(tvType.body);
 });

@@ -659,7 +659,7 @@ describe('RZ-007 falling worth and costs (D-349)', () => {
     state = { ...state, settings: { ...state.settings, timePerQuestion: seconds }, players: state.players.map(p => ({ ...p, score: 100, streak: 2 })) };
     state = tick(state, [[0, (correct(state) + 1) % 4]]);
     state = wait(state, seconds * 60 - 2);
-    expect(rabakz.publicView(state).remainingSteps).toBe(1);
+    expect(rabakz.controllerLayout(state, state.players[0]?.info.id ?? '').controls.find(c => c.kind === 'timer')).toMatchObject({ remainingMs: 17 });
     const timeout = tick(state);
     expect(timeout.phase).toBe('reveal');
     expect(timeout.players.map(p => p.score)).toEqual([50,100,100]);

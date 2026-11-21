@@ -46,7 +46,9 @@ Integrator to run with KAKI_PORT_WEB=5820, KAKI_PORT_SIGNAL=5821, KAKI_PORT_UAT=
 9. Five-question scoreboard: negative player and team deltas use a true minus; final shared placings use resulting totals.
 10. Settings screen: 15, 20 (default), 30 seconds; all four fields plus Teams and footer fit 844 × 390 and 390 × 844 with 55 px targets.
 11. Time-out: no winner or award, accepted costs stand, other streaks survive; a correct answer before the deadline keeps its tie window, but a later arrival cannot win. Announcement and reveal do not run the clock.
-12. Reduced motion: TV and phone bars step once per second, last-5 numbers remain readable; no flash or shake.
+12. Reduced motion: TV and phone bars step once per second, last-5 numbers remain readable; no flash or shake. Check the 21 px phone digits at 844 × 390.
+13. Pause mid-question on all phones, wait longer than the remaining time, then resume: every connected phone freezes while paused and resumes from the host’s remaining time, including the reconnecting seat. Repeat a second pause/resume.
+14. TV last-five-seconds countdown: confirm 34 px on the artboard and readable at 1280 and 1920, with long category, final double and solo Best.
 
 No browser/DOM tests or UAT were run in this round, per brief. Evidence remains pending batch UAT.
 
@@ -54,12 +56,12 @@ No browser/DOM tests or UAT were run in this round, per brief. Evidence remains 
 
 - Time per question is a fourth settings row, including solo: 15 / 20 / 30 seconds, default 20. At 60 Hz these are 900 / 1,200 / 1,800 steps. The limit starts with the question; wrong answers do not reset it. Final announcements and reveals run their own phase clocks.
 - Timeout reveals with no winner; existing correct presses retain the inclusive 15-step tie window, but arrivals after the deadline are rejected. Costs already paid remain, and a no-winner reveal preserves other streaks. Leader skip remains.
-- Public view carries remaining and total steps. During question it publishes live worth, ignoring the frozen first worth; scoring and reveal retain the frozen value. Same-step awards use wrong options marked at the **start of the step**, matching disabled options.
+- Public view carries stable question start and total steps, with a transient pause snapshot; the TV runs its countdown locally. During question it publishes live worth, ignoring the frozen first worth; scoring and reveal retain the frozen value. Same-step awards use wrong options marked at the **start of the step**, matching disabled options.
 - Team changes accumulate actual floored costs plus the largest tied award once. Red starting at 100 and losing to Blue after a wrong press ends at 50, with **−50** and a 100 → 50 count-up. A team at 20 pays only 20 and stops at 0.
 - One signed formatter handles player/team scoreboard deltas, reveal labels and phone Points: −50, +100, 0. A wrong answer at zero shows Points 0.
-- TV reserves a 21 px clock row below the prompt. Answer padding changes 8 → 5 and the answer gap 21 → 13, all tokens, so maximum copy retains fit. The same blank band remains during reveal for stable geometry. Header metadata chooses a measured token type size.
-- The game-neutral phone timer uses a thin full-width row and a local linear animation, aligned to fresh remaining milliseconds. Aligned snapshots do not allocate a replacement animation every frame; a single second interval maintains labels without host updates. Reduced motion steps by whole seconds. No flash or shake.
-- Phone placement tries a compact private strip before failing. Narrow tall phones stack the auxiliary action below answers; long options use full-width rows when two columns cannot retain whole-word labels at 21 px. Existing layouts without a timer retain their placement path, with an extra fitting fallback only.
+- TV reserves a 34 px clock row below the prompt. Answer padding changes 8 → 5 and the answer gap 21 → 13, all tokens, so maximum copy retains fit. The same blank band remains during reveal for stable geometry. Header and countdown use the 34 px floor; measured category elision preserves Worth and Best.
+- The game-neutral phone timer uses a thin full-width row and a local linear animation, aligned to fresh remaining milliseconds. Stable countdowns do not send layouts each step; event snapshots resynchronise the local animation. Re-phased timeouts maintain labels at whole-second boundaries. Reduced motion steps by whole seconds. No flash or shake.
+- Phone placement tries a compact private strip before failing. Narrow tall phones stack the auxiliary action below answers; long options use full-width rows when two columns cannot retain whole-word labels at 21 px. The portrait four-option branch applies to any four-option layout with only an optional auxiliary action, including layouts without a timer. It uses its returned margin and gap for panel and controls.
 - Four-row game setup uses two column-major columns in landscape and preserves other games' field content. DOM coverage was added to `apps/web/src/game-setup.dom.test.ts` for both requested sizes; **not run**, for integrator execution.
 
 ## Additional worked examples
@@ -81,4 +83,34 @@ No installs, network, commits, browser runs or DOM tests. Visual evidence remain
 
 ## Requests
 
-The timer union requires a read-only comparison case in `packages/platform/src/session/compare.ts:34`, outside the explicitly named lane. Permission requested; file left untouched. Without that case TypeScript reports TS2366 and the session treats timer snapshots as unequal. Exact remaining-millisecond snapshots are expected during question steps; the renderer keeps an aligned animation instead of replacing it for every snapshot. Proposed case: compare `totalMs` and `remainingMs` when both controls have kind `timer`. Add its comparison regression in `compare.test.ts` when the lane is widened.
+Integrator: run and inspect batch UAT items 1–14, including the 1280 header and pause/resume on every phone, and run the Rabakz PERF-001 scenario before closure. Paste the architecture and decision blocks below at merge. No tracker or shared architecture/decision file was edited by this issue agent.
+
+## Round 4 — review 2 corrections (D-351)
+
+RZ-004, RZ-007, RZ-031 and PERF-001:
+- Pause and resume invalidate both layout caches for every connected seat. The runner sends a fresh authoritative remaining time with a game-neutral `paused` flag; the kit freezes its bar and digit while paused. Reconnect already invalidates the returning seat’s layout.
+- Stable countdowns send one layout per phone. Tests cover stable delivery, lock/unlock, pause/resume and a new question. Event-driven layout sends also carry current remaining milliseconds.
+- TV public clock fields are constant during uninterrupted question steps: total steps and question start step. A transient pause snapshot carries the paused elapsed-step offset; resume removes it, restoring the exact rule state required by conformance. The timer leaf retains that offset on resume. The question frame renders on display events, not clock steps; one linear animation drives the bar, with no per-frame render or allocation. Reduced motion and digits use re-phased whole-second timeouts.
+- TV heading, metadata and seconds use 34 px. The heading’s reserved height is 34 px, freeing enough room for the 34 px clock row while preserving maximum question/reveal fit. Category text elides when necessary; Worth, Double points and Best remain. Header failure contributes to `fit.fits` / `data-fit`.
+- Deleted the unused `setupFit` helper and arithmetic-only test. The existing-family test asserts required phone sizes without requiring portrait Peek Pick to fail.
+- Timer packing reserves a full-width 21 px row plus 5 px separation in both phone packers and the footprint model. Option label checks use the renderer’s shared column chooser; minimum footprint widths remain enforced. The portrait four-option path intentionally remains available without a timer (corrected above).
+- Phone seconds use 21 px with a one-em line height inside the existing 21 px row. This preserves the shipped 844 × 390 answer cells and required 34 px short-name fit; visual readability remains in UAT item 12.
+
+### Ready to paste into ARCHITECTURE (near the D-341 motion-status note)
+
+> **Read-only timer control (RZ-004, D-351).** A `timer` control has `id`, whole-number `totalMs > 0`, whole-number `remainingMs` in `[0, totalMs]`, and optional boolean `paused` (default false). It never emits input. The controller kit draws a local linear countdown from each received snapshot; while paused it freezes at that snapshot. Digits and reduced-motion bar steps update on whole remaining-second boundaries using timeouts re-phased on every snapshot. A full-width 21 px row with 5 px separation is reserved above controller/private content by placement and conformance packing; it is not an information column. Timer digits use the 21 px phone step with a one-em line height.
+>
+> The runner sends again whenever that phone’s layout content differs, **except that a timer’s decreasing `remainingMs` alone does not trigger a send**. It compares timer identity, total duration and paused state. New question revisions, other control changes, reconnects, and pause/resume refresh the authoritative remaining time. Both layout caches are cleared for every connected seat on pause and resume; the wire revision advances for each resend.
+>
+> Rabakz’s TV clock is a leaf with a local linear animation per question, resynchronised on pause/resume. Public question-clock fields contain total steps, the question start step and a transient pause offset/flag rather than a changing per-step remaining count. Resume restores pure rule state; the leaf retains the last authoritative offset. Whole-second timeouts drive digits and reduced-motion steps. Its 34 px row is included in question fit, and the question frame renders only on display events.
+
+### Ready to paste into DECISIONS (D-351 rationale / integrator assigns entry)
+
+> **Rabakz timers animate locally and resynchronise on events (RZ-004, RZ-007, RZ-031, PERF-001).** Choose local linear timer animations on TV and phones, with authoritative event snapshots and whole-second reduced-motion updates. Alternatives were per-step layout delivery and per-step TV public remaining counts; both cause avoidable network/render work at 60 Hz. Pause/resume must invalidate every connected phone’s cached layout so wall time during a pause cannot exhaust another phone’s bar. TV play text stays at 34 px: use a 34 px heading/clock row and elide category text rather than shrinking Worth. Keep the phone clock row at 21 px with 21 px digits at a one-em line height, preserving the required 34 px answer-label fit at 844 × 390. The integrator runs the Rabakz performance scenario and inspects batch UAT before closure.
+
+
+### Round 4 close-out
+
+Final targeted checks passed with `VITEST_MAX_WORKERS=2` and `PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false`: 335 distinct tests in ten files (Rabakz rules including conformance, views, host screen; platform layout, private placement, option metrics, session comparison and the new session timer test; controller-kit renderer; web game setup). Failures from the first run were corrected; only affected checks were repeated. `tsc -b tsconfig.build.json`, ESLint on changed TypeScript files (zero warnings), and design lint passed. Check logs are under `uat/evidence/R-22-rabakz-scoring/review2/`.
+
+No git command, commit, dependency change, shared tracker edit, DOM/browser test or performance/browser scenario was run. Visual and PERF-001 closure remain with the integrator as requested.

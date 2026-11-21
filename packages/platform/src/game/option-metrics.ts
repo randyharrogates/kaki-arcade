@@ -34,6 +34,8 @@ export function optionLabelStep(label:string,width:number,height:number,face = f
 export function optionColumns(options: readonly { readonly label: string; readonly face?: unknown }[], width: number, height: number, gap: number): number {
   const columns = Math.min(2, options.length);
   const rows = Math.ceil(options.length / Math.max(1,columns));
+  // Never choose two cells narrower than the shared in-play width floor.
+  if (columns > 1 && (width-gap)/columns < space[89]) return 1;
   if (columns < 2 || options.every(o => optionLabelStep(o.label,(width-gap)/2,(height-(rows-1)*gap)/rows,Boolean(o.face)) !== null)) return columns;
   return options.every(o => optionLabelStep(o.label,width,(height-(options.length-1)*gap)/options.length,Boolean(o.face)) !== null) ? 1 : columns;
 }

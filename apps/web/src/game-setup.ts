@@ -69,11 +69,3 @@ export function validSettingsView(value: unknown): value is SettingsView {
   return record(value) && typeof value.loading === 'boolean' && textOrNull(value.problem) && Array.isArray(value.fields) && value.fields.every(validField);
 }
 
-/** PLAT-006: four settings, Teams and footer at the decided phone sizes. */
-export function setupFit(width: number, height: number) {
-  const landscape = width > height;
-  const columns = landscape ? 2 : 1;
-  const rowHeight = landscape ? 34 + 5 + 55 + 13 : 55 + 13;
-  const requiredHeight = 2 * 13 + Math.ceil(4 / columns) * rowHeight + 55 + 55 + 3 * 8;
-  return { columns, target: 55, requiredHeight, fits: requiredHeight <= height };
-}

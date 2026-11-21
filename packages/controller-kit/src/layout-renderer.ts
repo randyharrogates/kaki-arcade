@@ -106,7 +106,7 @@ function Part({ control: c, layout, output, width, height, gap, readOnly = false
   const gesture = useRef<typeof send | null>(null);
   const directions = useRef(new Map<string,typeof send>());
   let content: ComponentChildren = null;
-  if (c.kind === 'timer') content = h(TimerBar, { totalMs: c.totalMs, remainingMs: c.remainingMs });
+  if (c.kind === 'timer') content = h(TimerBar, { totalMs: c.totalMs, remainingMs: c.remainingMs, paused: c.paused ?? false });
   if (c.kind === 'stick') content = h(Stick, { onChange: vector => {
     gesture.current ??= latest.current;
     gesture.current('change',vector);
@@ -442,36 +442,26 @@ export function LayoutEngine(props: LayoutEngineProps) {
   return h('div', { ref:root, class:'ka-layout-engine', 'data-picture-grid': String(props.layout.controls.some(c => c.kind === 'grid' && c.cells.some(cell => cell.image))), 'data-fits':String(placement.fits && panelFits), 'data-margin':String(placement.margin), 'data-gap':String(placement.gap), style:{ width:`${String(props.area.width)}px`,height:`${String(props.area.height)}px`, ...(fitScale < 1 ? { transform:`scale(${String(fitScale)})`, transformOrigin:'top center' } : {}), '--layout-margin':`var(--ka-space-${String(placement.margin)})`, '--layout-gap':`var(--ka-space-${String(placement.gap)})`, '--layout-grid-gap':`var(--ka-space-${String(placement.gap === 5 ? 5 : 8)})` }, 'data-revision':props.layout.revision }, h('div', { class:'ka-layout-surface', 'aria-hidden':'true' }), statusHeight > 0 && h(MotionParts, { statusBox:placement.status ?? undefined, layout:props.layout, leader:props.isLeader ?? false, output:props.onOutput, onReady:() => { const first = root.current?.querySelector<HTMLElement>('.ka-layout-part :is(button:not(:disabled), [tabindex], .ka-stick, [data-kind=swipe] > div)'); if (first) { if (!first.matches('button, [tabindex]')) first.tabIndex = -1; first.focus(); } } }), placement.panel && metrics && placement.fits && h('section',{ class:'ka-private-panel','aria-label':'Private display',style:{ flexDirection:metrics.widths ? 'row' : 'column',left:`${String(placement.panel.left)}px`,top:`${String(placement.panel.top)}px`,width:`${String(placement.panel.width)}px`,height:`${String(placement.panel.height)}px` } },...privateBlocks(props.privateView,props.isLeader ?? false).map((block,index) => h('div',{ key:index,class:'ka-private-block',style:{ ...(metrics.widths ? { width:`${String(metrics.widths[index] ?? 0)}px` } : {}),height:`${String(metrics.heights[index] ?? 0)}px`,...(block.kind === 'grid' ? { width:`${String(((metrics.heights[index] ?? 0)-(block.rows-1)*(placement.gap === 5 ? 5 : 8))/block.rows*block.cols+(block.cols-1)*(placement.gap === 5 ? 5 : 8))}px`,alignSelf:'center' } : {}),...(block.kind === 'cards' ? { width:`${String(block.cards.length*(metrics.heights[index] ?? 0)*PHONE.card.width/PHONE.card.height+Math.max(0,block.cards.length-1)*placement.gap)}px`,alignSelf:'center' } : {}), '--private-card-type':`var(--ka-phone-type-${(metrics.heights[index] ?? 0) < PHONE.card.height ? '21' : '34'})`, '--private-stat-value':`var(--ka-phone-type-${String(metrics.steps[index] ?? 21)})`  } },h(PrivateBlock,{ block,layout:props.layout,gap:placement.gap,images:props.images })))), ...placement.parts.map(p => h('div', { key:`${p.control.id}:${p.control.kind}${p.control.kind === 'button' ? p.control.button : ''}`, 'data-part':p.control.id, 'data-highlighted':String(p.control.highlighted === true), class:'ka-layout-part', style:{ left:`${String(p.left)}px`,top:`${String(p.top)}px`,width:`${String(p.width)}px`,height:`${String(p.height)}px`, '--control-size':`${String((p.width-2*placement.gap)/3)}px`, '--control-height':`${String((p.height-2*placement.gap)/3)}px` } },h(Part,{ control:p.control,layout:props.layout,output:props.onOutput,width:p.width,height:p.height,gap:placement.gap,images:props.images }))));
 }
 
-/** Synchronise snapshots without restarting an already aligned linear animation. */
-function TimerBar({ totalMs, remainingMs }: { totalMs: number; remainingMs: number }) {
+/** One local linear animation; label and reduced-motion steps share second boundaries. */
+function TimerBar({ totalMs, remainingMs, paused }: { totalMs: number; remainingMs: number; paused: boolean }) {
   const bar = useRef<HTMLDivElement>(null);
-  const clock = useRef({ end: 0, total: 0, reduced: false, animation: undefined as Animation | undefined });
   const [left, setLeft] = useState(remainingMs);
   useLayoutEffect(() => {
     const end = performance.now() + remainingMs;
     const reduced = reducedMotion();
-    const previous = clock.current;
-    const reset = Math.abs(previous.end - end) > 100 || previous.total !== totalMs || previous.reduced !== reduced;
-    if (reset) {
-      previous.animation?.cancel();
-      previous.animation = undefined;
-      if (!reduced) previous.animation = bar.current?.animate([
-        { transform: `scaleX(${String(remainingMs / totalMs)})` }, { transform: 'scaleX(0)' },
-      ], { duration: remainingMs, easing: 'linear', fill: 'forwards' });
-    }
-    previous.end = end; previous.total = totalMs; previous.reduced = reduced;
-    if (reduced && bar.current) bar.current.style.transform = `scaleX(${String(Math.ceil(remainingMs / 1000) * 1000 / totalMs)})`;
-    setLeft(remainingMs);
-  }, [totalMs, remainingMs]);
-  useLayoutEffect(() => {
+    let timeout: ReturnType<typeof setTimeout> | undefined;
+    const animation = !paused && !reduced ? bar.current?.animate([
+      { transform: `scaleX(${String(remainingMs / totalMs)})` }, { transform: 'scaleX(0)' },
+    ], { duration: remainingMs, easing: 'linear', fill: 'forwards' }) : undefined;
     const update = () => {
-      const value = Math.max(0, clock.current.end - performance.now());
+      const value = paused ? remainingMs : Math.max(0, end - performance.now());
       setLeft(value);
-      if (clock.current.reduced && bar.current) bar.current.style.transform = `scaleX(${String(Math.ceil(value / 1000) * 1000 / clock.current.total)})`;
+      if ((paused || reduced) && bar.current) bar.current.style.transform = `scaleX(${String((reduced ? Math.min(totalMs, Math.ceil(value / 1000) * 1000) : value) / totalMs)})`;
+      if (!paused && value > 0) timeout = setTimeout(update, value % 1000 || 1000);
     };
-    const interval = setInterval(update, 1000);
-    return () => { clearInterval(interval); clock.current.animation?.cancel(); };
-  }, []);
+    update();
+    return () => { clearTimeout(timeout); animation?.cancel(); };
+  }, [totalMs, remainingMs, paused]);
   return h('div', { class: 'ka-timer', role: 'timer', 'aria-label': 'Time remaining' },
     h('div', { class: 'ka-timer-track' }, h('div', { ref: bar, class: 'ka-timer-fill' })),
     h('span', null, left <= 5000 ? String(Math.ceil(left / 1000)) : ''));

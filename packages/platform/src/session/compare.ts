@@ -47,7 +47,7 @@ function control(a: LayoutControl, b: LayoutControl): boolean {
     case 'text': return b.kind === 'text' && (a.text === b.text && a.tone === b.tone);
     // The phone animates the bar locally from the remaining time it last received, so a timer that
     // only counts down is the same layout: resending it every step would flood the phones.
-    case 'timer': return b.kind === 'timer' && a.totalMs === b.totalMs;
+    case 'timer': return b.kind === 'timer' && a.totalMs === b.totalMs && (a.paused ?? false) === (b.paused ?? false);
   }
 }
 function block(a: PanelBlock, b: PanelBlock): boolean {

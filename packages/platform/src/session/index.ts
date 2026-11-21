@@ -136,7 +136,8 @@ export function createSession<State, Settings extends object, View>(o: SessionOp
       const isLeader = s.player.id === leader;
       const sourceLayout = o.game.controllerLayout(loop.state, s.player.id);
       if (inPlace || sourceLayout !== s.sourceLayout || s.audienceLeader !== isLeader || !s.layout) {
-        const layout = layoutFor(sourceLayout, isLeader);
+        const visible = layoutFor(sourceLayout, isLeader);
+        const layout = { ...visible, controls: visible.controls.map(c => c.kind === 'timer' ? { ...c, paused } : c) };
         if (!sameLayout(s.layout, layout)) {
           const revision = s.wire + 1;
           if (o.transport.sendLayout(s.room.connectionId, { ...layout, revision })) {
@@ -184,6 +185,7 @@ export function createSession<State, Settings extends object, View>(o: SessionOp
     resetClock(loop.clock);
     o.buffer.discardEdges();
     for (const s of seats) if (s.connected) {
+      s.layout = undefined; delete s.sourceLayout;
       s.generation = ++generation;
       if (!value && Number.isSafeInteger(o.resumeFenceSteps) && (o.resumeFenceSteps ?? 0) > 0) {
         s.blocked = true; s.fenceRemaining = (o.resumeFenceSteps ?? 0);

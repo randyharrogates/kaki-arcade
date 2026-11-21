@@ -85,6 +85,8 @@ export const rabakz: GameModule<State, Settings, ReturnType<typeof publicView>> 
       players: state.players.filter((player) => player.info.id !== id) };
   },
   publicView, privateView, controllerLayout, results, secrets, scrambleSecrets,
+  pause: state => ({ ...state, timerSync: { round: state.round, elapsed: state.elapsed, paused: true } }),
+  resume: state => { const { timerSync, ...resumed } = state; return timerSync ? resumed : state; },
   pauseOnDisconnect: (state) => state.phase !== 'scoreboard' && state.phase !== 'final' && state.phase !== 'over',
   isOver: (state) => state.phase === 'over',
   assets: (state) => state.questions.flatMap((q) => q.picture ?

@@ -63,29 +63,43 @@ describe.each([1, 2, 8])('RZ-003 / RZ-005 phones, %i players', count => {
       expect(privateView(changed, id)).toEqual(privateView(original, id));
     }
   });
-  it('resynchronises clock snapshots while private content and tap revisions remain stable', () => {
+  it('sends one layout per phone while stable and resynchronises on control events', () => {
     const t = twin({ ...options, players: count });
     const settle = () => { for (let i = 0; i < 30; i++) t.step(); };
     settle();
-    expect(t.transport.sent.filter(s => s.type === 'layout')).toHaveLength(31 * count);
+    expect(t.transport.sent.filter(s => s.type === 'layout')).toHaveLength(count);
+    t.session.pause('seat-1');
+    expect(t.transport.sent.filter(s => s.type === 'layout')).toHaveLength(2 * count);
+    t.session.advance(20000);
+    t.session.resume('seat-1');
+    expect(t.transport.sent.filter(s => s.type === 'layout')).toHaveLength(3 * count);
     const before = t.transport.sent.filter(s => s.type === 'layout').length;
     settle();
-    expect(t.transport.sent.filter(s => s.type === 'layout')).toHaveLength(before + 30 * count);
+    expect(t.transport.sent.filter(s => s.type === 'layout')).toHaveLength(before);
     const right = t.match.state.questions[0]?.correct ?? 0;
     t.tap(t.players[0]?.id ?? '', 'answer', String((right + 1) % 4)); t.step();
     const locked = t.transport.sent.filter(s => s.type === 'layout').length;
+    expect(locked).toBe(before + count);
     if (count > 1) {
-      settle(); expect(t.transport.sent.filter(s => s.type === 'layout')).toHaveLength(locked + 30 * count);
+      settle(); expect(t.transport.sent.filter(s => s.type === 'layout')).toHaveLength(locked);
       for (const p of t.players.slice(1)) t.tap(p.id, 'answer', String((right + 2) % 4));
       t.step(); settle();
       const unlocked = t.transport.sent.filter(s => s.type === 'layout').length;
-      settle(); expect(t.transport.sent.filter(s => s.type === 'layout')).toHaveLength(unlocked + 30 * count);
+      expect(unlocked).toBe(locked + count);
+      settle(); expect(t.transport.sent.filter(s => s.type === 'layout')).toHaveLength(unlocked);
       t.tap(t.players[0]?.id ?? '', 'answer', String(right)); t.step();
     }
     settle();
     const revealed = t.transport.sent.filter(s => s.type === 'layout').length;
     settle(); expect(t.transport.sent.filter(s => s.type === 'layout')).toHaveLength(revealed);
+    for (let i = 0; i < 1500 && t.session.state?.round === 0; i++) t.step();
+    expect(t.session.state?.round).toBe(1);
+    const nextQuestion = t.transport.sent.filter(s => s.type === 'layout').length;
+    settle();
+    expect(t.transport.sent.filter(s => s.type === 'layout')).toHaveLength(nextQuestion);
     for (const p of t.players) {
+      const latest = t.transport.lastLayout.get(`c${String(p.seat)}`);
+      expect(latest?.controls.find(c => c.kind === 'timer')).toMatchObject({ remainingMs: 20000 });
       const layouts = t.transport.sent.filter(s => s.type === 'layout' && s.connection === `c${String(p.seat)}`);
       for (let i = 1; i < layouts.length; i++) expect(layouts[i]?.value).not.toEqual(layouts[i - 1]?.value);
     }

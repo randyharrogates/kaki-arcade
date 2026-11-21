@@ -88,7 +88,7 @@ function QuestionBlock({ model, reduced, slow }: { model: ScreenModel; reduced: 
       <h1 style={inlineStyle({ fontSize: m.fit.fontSize, height: m.fit.promptHeight, '--rz-prompt-headroom': m.fit.promptHeadroom, '--rz-prompt-descenders': m.fit.promptDescenders })}><Copy identity={m.prompt} reduced={quiet} slow={slow}><span style={inlineStyle({ fontSize: m.fit.fontSize })}>{m.prompt}</span></Copy></h1>
 
     </MovingBox>
-    <MovingBox className="rz-clock" box={m.fit.boxes.timer} reduced={quiet} slow={slow}>{!m.reveal && <div class="rz-timer" role="timer" aria-label="Time remaining"><div class="rz-timer-track"><div style={inlineStyle({ transform: `scaleX(${String((quiet ? Math.ceil(m.remainingSteps / 60) * 60 : m.remainingSteps) / m.totalSteps)})` })} /></div><span>{m.remainingSteps <= 300 ? Math.ceil(m.remainingSteps / 60) : ''}</span></div>}</MovingBox>
+    <MovingBox className="rz-clock" box={m.fit.boxes.timer} reduced={quiet} slow={slow}>{!m.reveal && <QuestionTimer key={m.questionId} model={m} reduced={quiet} />}</MovingBox>
     <MovingBox className="rz-media" box={m.fit.boxes.media} reduced={quiet} slow={slow} visible={m.picture}>{m.photo && <><img src={m.photo.file} alt={m.photo.alt} /><div class="rz-photo-credit-row" aria-hidden={!m.photo.credit || undefined}>{m.photo.credit && <div class="rz-photo-credit" data-reduced={quiet || undefined} style={inlineStyle({ '--rz-credit-duration': `${String(duration.fast * slow)}ms` })}>{m.photo.credit} · {m.photo.licence}</div>}</div></>}</MovingBox>
     <OptionGrid model={m} reduced={quiet} slow={slow} />
   </>;
@@ -96,6 +96,38 @@ function QuestionBlock({ model, reduced, slow }: { model: ScreenModel; reduced: 
     {old && !reduced && <div ref={outgoing} class="rz-block rz-block-old" aria-hidden="true" inert>{contents(old, true)}</div>}
     <div ref={incoming} class="rz-block" data-block-mask={!reduced && (changed || old !== null) || undefined}><BlockMotion.Provider value={!reduced && (changed || old !== null)}>{contents(model, reduced)}</BlockMotion.Provider></div>
   </>;
+}
+
+/** Only this leaf updates once per second; the question frame remains event-driven. */
+function QuestionTimer({ model, reduced }: { model: ScreenModel; reduced: boolean }) {
+  const bar = useRef<HTMLDivElement>(null);
+  const digit = useRef<HTMLSpanElement>(null);
+  const clock = useRef({ start: 0, offset: 0, paused: false, question: '' });
+  useLayoutEffect(() => {
+    const now = performance.now();
+    const c = clock.current;
+    if (c.question !== model.questionId || (model.timerPaused && c.offset !== model.timerOffsetSteps) || c.paused !== model.timerPaused) {
+      c.start = now;
+      if (c.question !== model.questionId || model.timerPaused) c.offset = model.timerOffsetSteps;
+      c.paused = model.timerPaused; c.question = model.questionId;
+    }
+    const total = model.totalSteps * 1000 / 60;
+    const left = () => Math.max(0, total - c.offset * 1000 / 60 - (c.paused ? 0 : performance.now() - c.start));
+    const remaining = left();
+    const animation = !reduced && !c.paused ? bar.current?.animate([
+      { transform: `scaleX(${String(remaining / total)})` }, { transform: 'scaleX(0)' },
+    ], { duration: remaining, easing: 'linear', fill: 'forwards' }) : undefined;
+    let timeout: ReturnType<typeof setTimeout> | undefined;
+    const update = () => {
+      const value = left();
+      if (digit.current) digit.current.textContent = value <= 5000 ? String(Math.ceil(value / 1000)) : '';
+      if ((reduced || c.paused) && bar.current) bar.current.style.transform = `scaleX(${String((reduced ? Math.min(total, Math.ceil(value / 1000) * 1000) : value) / total)})`;
+      if (!c.paused && value > 0) timeout = setTimeout(update, value % 1000 || 1000);
+    };
+    update();
+    return () => { animation?.cancel(); clearTimeout(timeout); };
+  }, [model.questionId, model.questionStartedStep, model.timerOffsetSteps, model.timerPaused, model.totalSteps, reduced]);
+  return <div class="rz-timer" role="timer" aria-label="Time remaining"><div class="rz-timer-track"><div ref={bar} /></div><span ref={digit} /></div>;
 }
 
 function OptionGrid({ model, reduced, slow }: { model: ScreenModel; reduced: boolean; slow: number }) {
@@ -234,7 +266,7 @@ export function QuestionFrame({ model, reduced = reducedMotion(), slow = 1, froz
     </footer>;
   const moving = { reduced, slow };
   return <section class="rz-frame" data-fit={model.fit.fits ? 'fits' : 'failed'} data-theme="rabakz" data-reveal={model.reveal || undefined} data-picture={model.picture || undefined}>
-    <header class="rz-header"><span><Copy identity={model.heading} reduced={reduced} slow={slow}>{model.heading}</Copy></span><span class="rz-header-detail" style={inlineStyle({ fontSize: model.header.fontSize })}><span class="rz-worth-chip"><Copy identity={String(model.worth)} reduced={reduced} slow={slow}>Worth {model.worth}</Copy></span>{model.doublePoints && <span class="rz-double-chip">Double points</span>}<Copy identity={model.category} reduced={reduced} slow={slow}>{model.category}</Copy>{model.soloBest !== undefined && <span class="rz-play-best"> · Best {model.soloBest}</span>}</span></header>
+    <header class="rz-header"><span><Copy identity={model.heading} reduced={reduced} slow={slow}>{model.heading}</Copy></span><span class="rz-header-detail" style={inlineStyle({ fontSize: model.header.fontSize })}><span class="rz-worth-chip"><Copy identity={String(model.worth)} reduced={reduced} slow={slow}>Worth {model.worth}</Copy></span>{model.doublePoints && <span class="rz-double-chip">Double points</span>}{model.category && <Copy identity={model.category} reduced={reduced} slow={slow}>{model.category}</Copy>}{model.soloBest !== undefined && <span class="rz-play-best"> · Best {model.soloBest}</span>}</span></header>
     <QuestionBlock model={model} reduced={reduced} slow={slow} />
     <MovingBox className="rz-player-strip" box={model.fit.boxes.awards} {...moving}>{seats}</MovingBox>
   </section>;
