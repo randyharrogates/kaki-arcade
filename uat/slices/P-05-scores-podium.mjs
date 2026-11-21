@@ -119,7 +119,7 @@ export default async function scores(h) {
         await motionStrip(`match-${String(number)}-new-best-pulse`,'.pp-result-best');
       }
       await h.host.locator('.game-final-hint').waitFor();
-      for(const [index,phone] of phones.entries()) {await phone.locator('.phone-results').getByText(/^Place /).waitFor();await phone.locator('.phone-results').getByText(/^Score /).waitFor();await h.shot(`match-${String(number)}-phone-${String(index+1)}-final`,phone);}
+      for(const [index,phone] of phones.entries()) {await phone.locator('.phone-results, .phone-menu-stats').filter({hasText:/Place .*Score /}).first().waitFor();await h.shot(`match-${String(number)}-phone-${String(index+1)}-final`,phone);}
       if(h.maxPhones === 1) await h.host.getByText(/^New best · \d+$/).waitFor();
       else {
         assert.equal(await h.host.locator('.pp-score-row > strong:first-child').filter({hasText:'=2'}).count(),h.maxPhones-1);

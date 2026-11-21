@@ -426,10 +426,13 @@ export default async function fullMatch(h) {
         await still(`podium-${String(width)}`,h.host);
       }
       for(const [i,phone] of phones.entries()) {
-        await phone.locator('.phone-results').waitFor();
+        // Phone results: the console-menu phone shows 'Place x · Score y' in .phone-menu-stats; other phones show .phone-results (D-355).
+        const stats=phone.locator('.phone-results, .phone-menu-stats').filter({hasText:/Place .*Score /}).first();
+        await stats.waitFor();
         const place=1+totals.filter(t=>t>required(totals[i], 'phone total')).length;
         const tied=totals.filter(t=>t===totals[i]).length>1;
-        assert.deepEqual(await phone.locator('.phone-results p strong').allTextContents(),[`${tied?'=':''}${String(place)}`,String(totals[i])]);
+        const text=(await stats.innerText()).replace(/\s+/g,' ');
+        assert.deepEqual([/Place (\S+)/.exec(text)?.[1],/Score (\S+)/.exec(text)?.[1]],[`${tied?'=':''}${String(place)}`,String(totals[i])]);
         await still(`podium-phone${String(i+1)}`,phone);
       }
       await tvAction(h, leader, 'Continue');

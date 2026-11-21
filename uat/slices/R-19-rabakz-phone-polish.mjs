@@ -164,10 +164,11 @@ export default async function phonePolish(h) {
       await h.until(async () => await leader.getByRole('button',{name:'Back to game picker',exact:true}).isVisible(), { label: 'final controls', timeoutMs: 10000 });
       for (const [i,phone] of phones.entries()) {
         const player = required(totals.players[i],'final player');
-        const results = phone.locator('.phone-results');
-        await results.getByRole('heading',{name:'Results',exact:true}).waitFor();
-        await results.getByText(`Place ${placing(totals,player,teams)}`,{exact:true}).waitFor();
-        await results.getByText(`Score ${String(player.score)}`,{exact:true}).waitFor();
+        // Phone results: the console-menu phone shows 'Place x · Score y' in .phone-menu-stats; other phones show .phone-results (D-355).
+        const results = phone.locator('.phone-results, .phone-menu-stats').filter({hasText:/Place .*Score /}).first();
+        await results.waitFor();
+        const text = (await results.innerText()).replace(/\s+/g,' ');
+        assert.ok(text.includes(`Place ${placing(totals,player,teams)}`) && text.includes(`Score ${String(player.score)}`), `phone results: ${text}`);
         await h.settleAnimations(phone);
         await h.shot(`${mode}-final-place-phone${String(i+1)}`,phone);
       }
