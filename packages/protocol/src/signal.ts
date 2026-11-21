@@ -127,7 +127,8 @@ export interface IceGrant {
   readonly servers: IceServer[];
   /** Grant lifetime in seconds; clients refresh 30 s before expiry. TURN grants default to
    * 3600 s, STUN-only fallbacks use 30 s and withheld grants (`limit-reached`) 60 s. Zero means
-   * no expiry, used only by an unconfigured pairing server (empty `servers`). */
+   * no expiry: unconfigured local mode or the empty POST /rooms creation reply (ignored by
+   * pairing clients); credentials are issued on the authenticated host WebSocket upgrade. */
   readonly ttlS: number;
   readonly relay: RelayState;
 }

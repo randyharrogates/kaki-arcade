@@ -412,14 +412,14 @@ Only the cue's oscillators and envelope gains are created during playback; no fi
   simulated connections; real browsers and phones are the checklist in
   `docs/slices/C-04-netcode.md`.
 - **Relay (C-02; NET-003, NET-004; D-119, D-121, D-372):** ICE tries direct paths first.
-  - **Credentials.** The pairing server issues Cloudflare TURN credentials, 3600 s by default (`TURN_TTL_S`, 1–86 400 s), in `created`, `joined` and `ice`, only to the requesting socket and only after its message passes validation, its role check and its rate limit.
+  - **Credentials.** The pairing server issues Cloudflare TURN credentials, 3600 s by default (`TURN_TTL_S`, 1–86 400 s), in `created`, `joined` and `ice`, only to the requesting socket: in `created` after the authenticated host WebSocket upgrade, and in `joined` and `ice` only after the message passes validation, its role check and its rate limit.
   - **Limits per socket.** Each socket has at most one grant in flight. A join waits at most 500 ms for credentials and leaves 50 ms before the opening deadline.
   - **Fallbacks.** A slow or failing provider gives a STUN-only grant with a 30 s lifetime. A withheld grant (`limit-reached`) lasts 60 s. Without TURN settings the list is empty and lasts indefinitely, so local, UAT and perf runs stay offline.
   - **Refresh.** Clients refresh 30 s before expiry. The host checks every 15 s once `created` has arrived, one credential per connect.
   - **Usage meter.** Each room's meter reads monthly egress from Cloudflare analytics. It waits up to 2 s for the first reading (D-121), then applies a 30-minute grace from the last good reading or the first attempt (D-119). Usage equal to the limit still permits issuance.
     - This is an issuance cut-off, not a billing cap.
     - One analytics reading per new room is the known API load.
-  - **Phones.** A phone whose attempt had a limited grant and never opened control shows D-250's same-Wi-Fi advice with Try again, whether or not it was seated before.
+  - **Phones.** When an attempt ends with a limited grant, the host was present and control never opened, the phone shows D-250's same-Wi-Fi advice with Try again, whether or not it was seated before. Host absence keeps Host disconnected for a seated phone and Joining the room… for a never-seated phone; host return re-arms from the attempt's last grant. Once shown, advice stays through automatic retries and non-relay errors; a non-limited grant, a seat, begin (Try again or a new join), or a terminal state clears it (D-267).
   - **Settings:** `TURN_KEY_ID`, `TURN_API_TOKEN`, `TURN_ACCOUNT_ID`, `TURN_ANALYTICS_TOKEN`, `TURN_TTL_S`, `TURN_LIMIT_GB`, `TURN_USAGE_CACHE_S`, `TURN_USAGE_GRACE_S`.
   - **Not yet checked against the real service:** see docs/slices/C-02-relay.md.
 - **Reconnect (`packages/platform/src/reconnect`, C-05, D-086):** a phone keeps its room code,
