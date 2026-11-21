@@ -42,3 +42,28 @@ it('TR-001 cards show ordered processes and the container last, at most four pac
     const icons=RECIPE_LABELS.get(dish)?.icons;expect(icons).toEqual(steps.map(step=>`step-${step}`));expect(icons?.length).toBeLessThanOrEqual(4);for(const id of icons ?? [])expect(frames.has(id),id).toBe(true);
   }
 });
+
+import { STATION_KINDS, validateStationArt } from './station-art';
+import type { Assets, Animation } from './assets';
+function stationAssets():Assets {
+  return {frames:new Map([...frames].map(([id,frame])=>[id,{frame,texture:Texture.EMPTY}])),animations:new Map(manifest.sets['tabao-rush-stations']?.animations.map(animation=>[`tabao-rush-stations:${animation.action}`,animation as Animation])),divisor:1,portraits:new Map(),destroy(){/* Test textures are shared. */}};
+}
+it('TR-030 validates the complete packed station set',()=>{expect(()=> { validateStationArt(stationAssets()); }).not.toThrow();});
+it.each(STATION_KINDS)('TR-030 requires %s body and stateLayers',kind=>{
+  const assets=stationAssets(),id=`station-${kind}`,body=assets.frames.get(id);if(!body)throw new Error(id);
+  assets.frames.delete(id);expect(()=> { validateStationArt(assets); }).toThrow('Missing station body states');
+  assets.frames.set(id,{...body,frame:{...body.frame,metadata:{...body.frame.metadata,stateLayers:undefined}}});
+  expect(()=> { validateStationArt(assets); }).toThrow('Missing station body states');
+});
+it.each(Array.from({length:8},(_,i)=>i))('TR-030 requires progress frame %i',i=>{
+  const assets=stationAssets();assets.frames.delete(`station-progress-${String(i)}`);expect(()=> { validateStationArt(assets); }).toThrow('Missing station progress');
+});
+it('TR-031 requires the manifest smoke animation and every referenced frame',()=>{
+  const assets=stationAssets(),animation=assets.animations.get('tabao-rush-stations:smoke');
+  assets.animations.clear();expect(()=> { validateStationArt(assets); }).toThrow('Missing station smoke animation');
+  for(const id of animation?.frames ?? []){const assets=stationAssets();assets.frames.delete(id);expect(()=> { validateStationArt(assets); }).toThrow('Missing station smoke');}
+  const invalid=stationAssets(),first=animation?.frames?.[0],frame=first?invalid.frames.get(first):undefined;
+  if(!first||!frame)throw new Error('Missing smoke fixture');
+  invalid.frames.set(first,{...frame,frame:{...frame.frame,metadata:{...frame.frame.metadata,reducedMotionFrame:'missing'}}});
+  expect(()=> { validateStationArt(invalid); }).toThrow('Missing reduced station smoke');
+});

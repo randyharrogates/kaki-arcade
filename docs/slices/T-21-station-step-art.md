@@ -2,7 +2,7 @@
 
 Goal: replace the TV's station and recipe-step placeholders with packed A-05/A-11 art.
 
-Requirements: TR-001, TR-030, TR-031, TR-010, TR-061.
+Requirements: TR-001, TR-030, TR-031, TR-010.
 
 Acceptance: every reachable station state resolves to packed layers; working progress uses
 8 cells; burnt food loops smoke at 8 fps (smoke-2 with reduced motion); fire uses the
@@ -25,8 +25,8 @@ kaya toast = grill/spread/drinks/plate; kopi/teh = drinks/cup.
 Repeated processes are retained when they fit; rojak collapses its three chops to one
 so its assembly and container fit D-220's four-icon limit.
 Co-op icons are a 34 px row with 13 px gaps below the title. Shared versus cards wrap
-at three icons, retain 34 px glyphs/13 px gaps, and fit the title on one line using canvas
-maximum width. Urgency marks sit clear of icons. No versus-specific screen logic changes.
+at three icons, retain 34 px glyphs/13 px gaps, and fit titles at 34 px on one or two lines before falling back to 21 px.
+Versus cards are 233 px tall to leave room for the measured title and two icon rows. Urgency marks sit clear of icons. No versus-specific screen logic changes.
 
 Out of scope: source art, generated atlases, rules, trackers, dependency changes, browser UAT,
 transfer-size/performance runs and git operations, per the round-1 brief.
@@ -122,3 +122,43 @@ Round-3 close-out: art pulse regression and revised T-07 measurement are ready f
 Requests: integrator rerun T-07 normal/reduced motion and inspect the new strips; browser
 validation of the geometry hook and visible pulse remains with the integrator.
 Evidence: uat/evidence/T-21-station-step-art/round-3-checks.md.
+
+## Round 4 — review 1 corrections
+
+Requirements claimed: TR-001, TR-030, TR-031, TR-010.
+
+The pure stationCuePosition helper centres left/right plaques on their own row's adjacent
+floor tile. Top/bottom plaques stay in their column, above the label strip; both plaque
+and progress bar clear labels. Four-edge unit cases check row membership, mirror placement
+and non-intersection with the label box. Packed art and smoke retain their authored anchors.
+
+Restored main's versus title fit order: body token on one line, body token on two lines,
+then label token on two lines. Icons begin 5 px below the measured title ink. The existing
+144 px height cannot contain a wrapped title plus two 34 px icon rows with 13 px gutters;
+versus cards therefore use 233 px (144 + 89), anchored to the same bottom edge. Co-op cards
+keep their height. Measured-width tests cover Chicken rice, Char kway teow and Kaya toast set,
+including icon/patience clearance. Removed versusSteps and the obsolete text-step layout;
+updated the existing DOM test source to stop calling removed helpers, without running it.
+
+validateStationArt now requires bodies with empty stateLayers for all 12 StationTypes,
+each progress frame 0–7, a nonempty smoke animation with positive fps, every manifest smoke
+frame, and valid reducedMotionFrame references. Tests independently remove each body,
+stateLayers, progress frame, animation and smoke frame, and corrupt a reduced reference.
+Smoke rendering uses manifest frame order, fps and reducedMotionFrame. Recipe icon lists
+assert the four-icon limit during module initialisation; removed the stale steps comment.
+
+T-07 now schedules versus card shots at 1920/1280, a reduced-motion burning-smoke shot,
+and a right-column cue shot. The renderer fixture supports a versus arena and seeds all
+three named dishes on both teams. These are instructions for the integrator; no screenshots
+were produced or visually assessed in this round.
+
+Item 5 remains unchanged. Smoke and cue share a container; a one-line depth adjustment
+cannot be established to preserve cue readability without the excluded visual checks.
+
+Close-out: targeted unit checks passed (5 files / 106 tests); TypeScript passed. Changed-file
+ESLint passed after correcting style findings. Design lint passed. Checks used the requested
+environment and ran one at a time. No git, DOM/browser tests or pnpm uat ran.
+Evidence: uat/evidence/T-21-station-step-art/round-4-checks.md.
+
+Requests: integrator run the new T-07 shots and inspect the taller versus cards at both sizes,
+side cue ownership/labels, and reduced smoke before closure. Re-shoot review images 03/07.

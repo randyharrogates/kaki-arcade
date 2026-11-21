@@ -26,6 +26,14 @@ export function placeCue(out:CueLayout,geometry:CueLayout,x:number,y:number,boun
   out.plaque.x=centerX+p.x-cx;out.plaque.y=centerY+p.y-cy;out.plaque.width=p.width;out.plaque.height=p.height;
   out.bar.x=centerX+b.x-cx;out.bar.y=centerY+b.y-cy;out.bar.width=b.width;out.bar.height=b.height;
 }
+/** Keep the plaque centred in its own projected row, clear of the label strip.
+ * Side stations use the adjacent floor column; top/bottom stations stay in-column. */
+export function stationCuePosition(out:{x:number;y:number},geometry:CueLayout,column:number,row:number,columns:number,rows:number,x:number,y:number){
+  const side=row>0&&row<rows-1;
+  out.x=x+(side?(column===0?TILE:column===columns-1?-TILE:0):0);
+  out.y=y+(side&&(column===0||column===columns-1)?TILE*DEPTH/2:space[21])-geometry.plaque.y-geometry.plaque.height/2;
+  return out;
+}
 /** Shared north-wall band: lowest bar-cell bottom. */
 export function markerBand(stations:readonly {tile:number;worldCue:CueLayout;type:string}[],columns:number):number {
   let bottom=-Infinity;

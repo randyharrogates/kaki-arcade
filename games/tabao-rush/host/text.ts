@@ -61,43 +61,24 @@ function cardLines(ctx:CanvasRenderingContext2D,value:string,width:number):strin
   }
   if(line)lines.push(line);return lines;
 }
-/** TR-058: select title and steps together, including real glyph ink bounds. */
-export function versusCardLayout(ctx:CanvasRenderingContext2D,value:string,steps:string){
-  ctx.font=`21px ${fontStack.body}`;
-  const stepLines=cardLines(ctx,steps,VERSUS_CARD_WIDTH-space[55]);
-  const stepMetrics=stepLines.map(line=>ctx.measureText(line));
-  const ascent=Math.max(0,...stepMetrics.map(m=>Number.isFinite(m.actualBoundingBoxAscent)?m.actualBoundingBoxAscent:21));
-  const descent=Math.max(0,...stepMetrics.map(m=>Number.isFinite(m.actualBoundingBoxDescent)?m.actualBoundingBoxDescent:0));
-  function candidate(size:number,maxLines:number){
+/** Try body size on one line, then two, before the label-size fallback. */
+export function versusCardTitle(ctx:CanvasRenderingContext2D,value:string){
+  const width=VERSUS_CARD_WIDTH-2*CARD_INSET;
+  for(const [size,maxLines] of [[tvType.body,1],[tvType.body,2],[tvType.label,2]] as const){
     ctx.font=`${String(size)}px ${fontStack.display}`;
-    const titleLines=cardLines(ctx,value,VERSUS_CARD_WIDTH-2*CARD_INSET);
-    const titleBottom=Math.max(34,...titleLines.map((line,i)=>34+i*size+(Number.isFinite(ctx.measureText(line).actualBoundingBoxDescent)?ctx.measureText(line).actualBoundingBoxDescent:0)));
-    const stepY=Math.ceil(titleBottom+space[5]+ascent);
-    const stepBottom=stepY+Math.max(0,stepLines.length-1)*21+descent;
-    const fits=titleLines.length<=maxLines&&titleLines.every(line=>ctx.measureText(line).width<=VERSUS_CARD_WIDTH-2*CARD_INSET)
-      &&stepMetrics.every(m=>m.width<=VERSUS_CARD_WIDTH-space[55])
-      &&stepLines.length<=(size===21&&titleLines.length===1?3:2)&&stepBottom<=123-space[5];
-    return {size,titleLines,titleBottom,stepLines,stepY,stepBottom,fits};
+    const titleLines=cardLines(ctx,value,width);
+    if(titleLines.length>maxLines||titleLines.some(line=>ctx.measureText(line).width>width))continue;
+    let titleBottom=tvType.body;
+    titleLines.forEach((line,i)=>{
+      const baseline=tvType.body+i*size,descent=ctx.measureText(line).actualBoundingBoxDescent;
+      titleBottom=Math.max(titleBottom,baseline+(Number.isFinite(descent)?descent:space[8]));
+      ctx.fillText(line,CARD_INSET,baseline);
+    });
+    return {size,titleLines,titleBottom:Math.ceil(titleBottom)};
   }
-  for(const [size,lines] of [[34,1],[34,2],[21,2]] as const){const layout=candidate(size,lines);if(layout.fits)return layout;}
-  // Unsupported recipes remain measurable; arena coverage must reject them before use.
-  const fallback=candidate(21,2);
-  const safeLines=fallback.stepLines.slice(0,Math.max(0,Math.min(fallback.titleLines.length===1?3:2,Math.floor((123-space[5]-fallback.stepY-descent)/21)+1)));
-  return {...fallback,stepLines:safeLines,stepBottom:fallback.stepY+Math.max(0,safeLines.length-1)*21+descent};
-}
-export function versusCardTitle(ctx:CanvasRenderingContext2D,value:string,steps=''){
-  const layout=versusCardLayout(ctx,value,steps);
-  ctx.font=`${String(layout.size)}px ${fontStack.display}`;
-  layout.titleLines.forEach((line,i)=>{ctx.fillText(line,CARD_INSET,34+i*layout.size);});
-  return layout;
+  throw new Error(`Versus title does not fit: ${value}`);
 }
 /** One line leaves both the label and points bands clear. */
 export function goldDishTitle(ctx:CanvasRenderingContext2D,value:string){
   fittedText(ctx,value,CARD_INSET,55,34,GOLD_BOX.width-2*CARD_INSET,true,21,1);
-}
-/** Step baselines follow the measured title ink, with a 5 px clear gap. */
-export function versusSteps(ctx:CanvasRenderingContext2D,value:string,layout?:ReturnType<typeof versusCardLayout>){
-  const placement=layout ?? versusCardLayout(ctx,'',value);
-  ctx.font=`21px ${fontStack.body}`;
-  placement.stepLines.forEach((line,i)=>{ctx.fillText(line,CARD_INSET,placement.stepY+i*21);});
 }

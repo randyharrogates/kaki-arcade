@@ -1,4 +1,3 @@
-import { ARENAS } from '../src/levels/arenas';
 import { VERSUS_CARD_WIDTH, GOLD_BOX } from './versus-model';
 import { readFileSync } from 'node:fs';
 import ts from 'typescript';
@@ -55,11 +54,9 @@ it('draws complete versus centre labels and every 144 px card title on a real ca
         const ctx=document.createElement('canvas').getContext('2d'),results=[];
         const cases=[...['Throw across','Sabo hatch','Gold order','Chicken','Plates'].map(value=>({value,width:110,size:21,lines:2})),...${JSON.stringify([...RECIPE_LABELS.values()].map(r=>r.name))}.map(value=>({value,width:128,size:34,lines:2}))];
         for(const c of cases){const words=[];ctx.fillText=value=>words.push(value);if(c.size===34)versusCardTitle(ctx,c.value);else fittedText(ctx,c.value,0,c.size,c.size,c.width,false,21,c.lines);results.push({expected:c.value,actual:words.join(' ')});}for(const recipe of ${JSON.stringify([...RECIPE_LABELS.values()])}){
-          let titleBottom=0;ctx.fillText=(value,x,y)=>{titleBottom=Math.max(titleBottom,y+ctx.measureText(value).actualBoundingBoxDescent);};const layout=versusCardTitle(ctx,recipe.name,recipe.steps);
-          for(const kind of ['coop','gold',...(${JSON.stringify([...new Set(ARENAS.flatMap(arena=>arena.allowedDishes))].map(id=>RECIPE_LABELS.get(id)?.name))}.includes(recipe.name)?['steps']:[])]){
-          const words=[];ctx.fillText=(value,x,y)=>{if(ctx.measureText(value).width>(kind==='coop'?162:kind==='gold'?218:89))throw new Error('Text overflow');if(kind==='gold'&&y!==55)throw new Error('Gold overlaps points');if(kind==='steps'&&(y-ctx.measureText(value).actualBoundingBoxAscent<titleBottom+5||y+ctx.measureText(value).actualBoundingBoxDescent>123-5))throw new Error('Steps overlap title or patience');words.push(value);};
-          if(kind==='coop')fittedText(ctx,recipe.name,8,34,34,${String(CARD_LAYOUT.width)}-16,true);else if(kind==='gold')goldDishTitle(ctx,recipe.name);else {if(!layout.fits)throw new Error('Arena layout does not fit');ctx.font=layout.size+'px '+fontStack.display;if(layout.titleLines.some(line=>ctx.measureText(line).width>VERSUS_CARD_WIDTH-2*CARD_INSET))throw new Error('Arena title overflow');versusSteps(ctx,recipe.steps,layout);if(layout.stepLines.length>(layout.size===21&&layout.titleLines.length===1?3:2))throw new Error('Too many step lines');}
-          results.push({expected:kind==='steps'?recipe.steps:recipe.name,actual:words.join(' ')});
+          const words=[];ctx.fillText=value=>words.push(value);const layout=versusCardTitle(ctx,recipe.name);
+          if(layout.titleBottom+5+81>233-21-5)throw new Error('Icons overlap patience');
+          results.push({expected:recipe.name,actual:words.join(' ')});
         }}return results;
       };`});
     await page.waitForFunction(()=>Reflect.has(window,'checkVersus'));

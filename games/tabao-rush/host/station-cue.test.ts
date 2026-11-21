@@ -204,3 +204,16 @@ it('TR-053 keeps eight crowded bot pills clear of each other and maximum-pulse c
     }
   }
 });
+
+import { stationCuePosition } from './station-cue';
+it.each([[3,0],[3,5],[0,2],[8,2]])('TR-030 cue at column %i row %i belongs to its row and clears its label', (column,row)=>{
+  const geometry=cueLayout(),origin={x:0,y:0},world=cueLayout();
+  const x=projectX(column,9),y=projectY(row,6);
+  stationCuePosition(origin,geometry,column,row,9,6,x,y);
+  placeCue(world,geometry,origin.x,origin.y,{x:0,y:0,width:1920,height:1080});
+  const centre=world.plaque.y+world.plaque.height/2;
+  expect(centre).toBeGreaterThan(y);expect(centre).toBeLessThan(y+TILE*DEPTH);
+  const label={x,y:y+68,width:TILE,height:34};
+  expect(intersects(world.plaque,label)).toBe(false);expect(intersects(world.bar,label)).toBe(false);
+  expect(world.plaque.x+world.plaque.width/2).toBeCloseTo(x+TILE/2+(row>0&&row<5?(column===0?TILE:column===8?-TILE:0):0));
+});

@@ -7,12 +7,13 @@ import type { View } from './model';
 function recipeIcons(recipe:typeof RECIPES[number]):string[]{
   const processes=[...recipe.ingredients.flatMap(part=>part.steps),...recipe.assembly];
   const steps=processes.length>3?[...new Set(processes)]:processes;
+  if(steps.length+1>4)throw new Error(`Too many recipe icons: ${recipe.id}`);
   return [...steps,recipe.container].map(step=>`step-${step}`);
 }
 export const RECIPE_LABELS = new Map(RECIPES.map(recipe => [recipe.id, {
   name: recipe.name,
   icons: recipeIcons(recipe),
-  steps: [...new Set(recipe.ingredients.flatMap(part => part.steps)), ...recipe.assembly].map(step=>step.charAt(0).toUpperCase()+step.slice(1)).join(' '), // Capitalised words, space-separated: ' · ' needs three lines on a 123 px card; placeholder until A-11 icons.
+  steps: [...new Set(recipe.ingredients.flatMap(part => part.steps)), ...recipe.assembly].map(step=>step.charAt(0).toUpperCase()+step.slice(1)).join(' '),
 }]));
 /** Fixed storage, updated in place; only displayed text/quantised bars dirty the raster. */
 export class ViewModel {
