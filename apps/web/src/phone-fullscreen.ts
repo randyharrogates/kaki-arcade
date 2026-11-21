@@ -56,15 +56,3 @@ export function installPhoneFullscreen(doc: Document, win: Window, inRoom: () =>
     landscape.removeEventListener('change', portrait);
   };
 }
-
-/** The shared HTML entry must not advertise the phone installation on the TV. */
-export function installPhoneManifest(doc: Document): () => void {
-  const manifest = doc.createElement('link');
-  manifest.rel = 'manifest'; manifest.href = '/manifest.webmanifest';
-  const nodes: HTMLElement[] = [manifest];
-  for (const name of ['apple-mobile-web-app-capable', 'mobile-web-app-capable']) {
-    const meta = doc.createElement('meta'); meta.name = name; meta.content = 'yes'; nodes.push(meta);
-  }
-  doc.head.append(...nodes);
-  return () => { nodes.forEach(node => { node.remove(); }); };
-}

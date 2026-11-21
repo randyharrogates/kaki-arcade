@@ -1,7 +1,7 @@
 import { expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { THEMES } from '@kaki/ui';
-import { installPhoneManifest, installPhoneFullscreen } from './phone-fullscreen';
+import { installPhoneFullscreen } from './phone-fullscreen';
 function fixture(path = '/play') {
   const listeners = new Map<string, (event: { isTrusted: boolean; pointerId: number; pointerType: string }) => void>();
   let rotate: () => void = () => undefined;
@@ -59,17 +59,11 @@ it('CTRL-004 mouse requests on press, never on release', () => {
   f.pointer('pointerup', 1, 'mouse');
   expect(f.doc.documentElement.requestFullscreen).toHaveBeenCalledOnce();
 });
-it('CTRL-004 phone manifest and capability metas mount and unmount', () => {
-  const nodes: Record<string, unknown>[] = [];
-  const doc = { createElement: (tag: string) => ({ tag, remove: vi.fn() }), head: { append: (...added: typeof nodes) => { nodes.push(...added); } } };
-  const stop = installPhoneManifest(doc as unknown as Document);
-  expect(nodes).toEqual([
-    expect.objectContaining({ tag: 'link', rel: 'manifest', href: '/manifest.webmanifest' }),
-    expect.objectContaining({ tag: 'meta', name: 'apple-mobile-web-app-capable', content: 'yes' }),
-    expect.objectContaining({ tag: 'meta', name: 'mobile-web-app-capable', content: 'yes' }),
-  ]);
-  stop();
-  for (const node of nodes) expect(node.remove).toHaveBeenCalledOnce();
+it('CTRL-004 D-327 the shared head links the manifest and capability metas exactly once', () => {
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  expect(html.match(/<link rel="manifest" href="\/manifest\.webmanifest">/g)).toHaveLength(1);
+  expect(html.match(/<meta name="apple-mobile-web-app-capable" content="yes">/g)).toHaveLength(1);
+  expect(html.match(/<meta name="mobile-web-app-capable" content="yes">/g)).toHaveLength(1);
 });
 it('CTRL-004 manifest colours follow the console background token', () => {
   const manifest = JSON.parse(readFileSync(new URL('../public/manifest.webmanifest', import.meta.url), 'utf8')) as { background_color: string; theme_color: string };
