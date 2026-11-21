@@ -98,8 +98,11 @@ export default async function lateTeam(h) {
   await h.host.clock.runFor(3000); await leader.waitForTimeout(30);
   assert.equal((await view()).phase, 'reveal');
   const revealed = await view();
-  assert.equal(revealed.players.find(p => p.name === 'Newcomer')?.score, 100);
-  assert.equal(revealed.teamScores[team], (before.teamScores[team] ?? 0) + 100);
+  const winner = revealed.players.find(p => p.name === 'Newcomer'); assert.ok(winner);
+  const award = winner.gained; assert.ok(award > 0);
+  assert.equal(winner.score, award, 'Newcomer first score equals the public award (D-349)');
+  const teamTotal = (before.teamScores[team] ?? 0) + award;
+  assert.equal(revealed.teamScores[team], teamTotal);
   await assertTeamBadge();
   await shot('next-question-settled-score-reveal-tv'); await shot('next-question-reveal-phone', newcomer);
   for (const round of [3, 4, 5]) {
@@ -107,7 +110,7 @@ export default async function lateTeam(h) {
     await click('Skip');
   }
   await until(async () => (await view()).phase === 'scoreboard');
-  assert.equal((await view()).teamScores[team], 100);
+  assert.equal((await view()).teamScores[team], teamTotal);
   assert.equal(await h.host.locator('.rz-team-panel').count(), 2);
   // The TV clock is paused: run it past the staggered count-up so the still shows settled totals.
   await h.host.clock.runFor(3000); await leader.waitForTimeout(30);

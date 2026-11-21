@@ -13,6 +13,14 @@ export default async function soloBest(h) {
     await route.fulfill({ response, body: source.replace('runner = next;', `runner = next;
       Reflect.set(window, 'r06Public', () => runner === next && next.state ? loaded.game.publicView(next.state) : null);`) });
   });
+  /** Read scores only from the mounted game's public view (D-349). */
+  const publicView = () => h.host.evaluate(() => {
+    /** @type {unknown} */
+    const candidate = Reflect.get(window, 'r06Public');
+    const read = /** @type {() => ReturnType<typeof import('../../games/rabakz/src/rules/views').publicView>} */ (candidate);
+    return read();
+  });
+  let savedBest = 0;
   const phone = await h.newPhone();
   await resizeViewport(phone, { width: 844, height: 390 });
   // Install once before play. Reinstalling after accelerated match 1 resets wall
@@ -47,7 +55,7 @@ export default async function soloBest(h) {
       assert.ok(Object.keys(answers).length >= 20, 'Mixed defaults have enough unique question IDs for two matches');
       await tvAction(h, phone, 'Start');
       await h.host.locator('.rz-question').waitFor();
-      if (match) await h.host.getByText(`Best ${match === 1 ? '100' : '200'}`, { exact: false }).first().waitFor();
+      if (match) await h.host.getByText(`Best ${String(savedBest)}`, { exact: false }).first().waitFor();
       else assert.equal(await h.host.getByText(/Best \d/).count(), 0, 'First match has no Best line');
       await h.shot(`match-${String(match + 1)}-start-tv`);
       /** @param {() => Promise<boolean>} ready @param {string} description @param {number} [stepMs] */
@@ -89,7 +97,7 @@ export default async function soloBest(h) {
           await h.host.getByText(`Question ${String(round + 1)} of 10`, { exact: true }).count() === 0,
         `answer acknowledgement for question ${String(round + 1)}`);
         if (match === 1 && round === 0) {
-          await h.host.locator('[data-reveal="true"] .rz-play-best').filter({ hasText: 'Best 100' }).waitFor();
+          await h.host.locator('[data-reveal="true"] .rz-play-best').filter({ hasText: `Best ${String(savedBest)}` }).waitFor();
           await h.shot('match-2-reveal-best-tv');
         }
         if (round === 4) {
@@ -122,10 +130,14 @@ export default async function soloBest(h) {
       }
       await h.host.clock.resume();
       const final = await h.host.locator('.rz-solo').innerText();
+      const total = (await publicView()).players[0]?.score; assert.ok(total !== undefined);
       if (match < 2) {
-        await h.host.getByText(`New best · ${String((match + 1) * 100)}`, { exact: true }).waitFor();
+        assert.ok(total > savedBest, 'First two matches improve the best');
+        savedBest = total;
+        await h.host.getByText(`New best · ${String(total)}`, { exact: true }).waitFor();
       } else {
-        assert.ok(final.includes('Best 200'));
+        if (match === 3) assert.equal(total, savedBest, 'Fourth match deliberately ties the saved best');
+        assert.ok(final.includes(`Best ${String(savedBest)}`));
         assert.ok(!final.includes('New best'), 'Unbeaten and tied finals do not claim a best');
         const best = await h.host.evaluate(() => {
           /** @type {unknown} */
@@ -133,7 +145,7 @@ export default async function soloBest(h) {
           const record = /** @type {{ data: { bests: Record<string, number> } }} */ (raw);
           return record.data.bests['10'];
         });
-        assert.equal(best, 200, 'Tie/unbeaten match does not change the saved best');
+        assert.equal(best, savedBest, 'Tie/unbeaten match does not change the saved best');
       }
       await h.shot(`match-${String(match + 1)}-end-tv`);
       shown.push(questionIds);

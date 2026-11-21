@@ -1853,3 +1853,64 @@ round waits are unchanged. Runtime acceptance remains pending. If held
 input still stalls on open floor, capture host input axes and cook state
 before changing the route or tolerance; report an app input/movement fault
 if valid sustained axes fail to move the solo cook there.
+
+## Round 37 — Rabakz falling-worth score assertions (D-349)
+
+Requirements: REL-004/REL-006 (X-05), RZ-007/RZ-008/RZ-013/RZ-014,
+PLAT-008/PLAT-025. Lane: UAT scripts only.
+
+### Cause and changes
+
+Read `/tmp/claude-502-rerun5-logs/X-05-browser-matrix.log` and inspected
+49-host-failure.png, 50-phone1-failure.png and 51-phone2-failure.png under
+`../X-14/uat/evidence/X-05-browser-matrix/rerun5-1122/`. The log times out
+on `100 pts`; the stills have already reached question 2, phone 1 shows
+Score 60 and phone 2 Score 0. D-349 reduces worth with elapsed time and
+eliminated wrong options, so the fixed expectation is stale.
+
+Sweep of Rabakz and mixed-game slices found these full-worth assumptions:
+
+- X-05-browser-matrix: replace `100 pts` and `Score 100` with Player 1's
+  public reveal score; require a positive gained award and first score equal
+  to that award. Keep wrong lock-out, reveal, Right/Wrong, supported-route,
+  error checks and every screenshot.
+- C-17-late-join: capture seat 1's public gained award during reveal and
+  require that score to persist when the newcomer becomes eligible; retain
+  newcomer zero-score checks.
+- C-21-late-joiner-team: newcomer first score equals its positive public
+  gained award; team increment and later scoreboard retain that same total.
+- R-06-solo-best: derive best labels, new-best totals and saved-record
+  expectations from public final scores. Keep both improvement checks,
+  unbeaten/tie no-new-best checks and require the fourth match to tie.
+  No timing workaround was added to manufacture equal awards.
+- R-08-full-match: replace full-worth award arithmetic with accumulated
+  public gained deltas (including D-349 wrong-answer costs). Retain expected
+  winner positivity, no-winner nonpositive awards and cumulative score
+  comparisons for every player, alongside the existing gameplay checks.
+
+Kept R-15-team-chips's third-win award 150 deliberately: round 3 uses a
+paused host clock, no wrong option, and bounded 500 ms acknowledgement
+steps before reveal, below the first timed worth drop. Added the rationale
+beside the assertion. R-18's +50 bonus is a streak rule, not base worth;
+X-12's 1500/+150 values are explicitly labelled render fixtures. Other
+numeric occurrences are waits, layout/volume values or other games' scores.
+No new game/content/package import uses a .js suffix.
+
+### Validation
+
+Checks ran sequentially with VITEST_MAX_WORKERS=2 and
+PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false: pnpm exec tsc -b passed;
+ESLint on all six changed scripts passed after correcting an unsafe view
+reader assignment; design lint passed (738 files). No tools/uat files
+changed, so no helper unit tests were applicable. No git, browser/DOM tests,
+pnpm uat or full verify ran.
+
+### Close-out and Requests
+
+Integrator: rerun X-05 with two phones and review the unchanged captures;
+rerun affected slices at their existing phone counts. Runtime acceptance is
+pending. No app fault is established by the supplied log/stills. R-06 still
+requires its deliberately tied fourth match; if differing live awards make
+that scenario untied, report the actual public totals rather than relaxing
+its tie assertion or changing game state. No app code or shared trackers
+were changed.
