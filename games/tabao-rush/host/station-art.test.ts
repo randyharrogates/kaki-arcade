@@ -7,14 +7,32 @@ import {stationLayers} from './station-art';
 import {RECIPE_LABELS} from './view-model';
 const manifest=JSON.parse(readFileSync(new URL('../../../assets/dist/manifest.json',import.meta.url),'utf8')) as AssetManifest;
 const frames=new Map(manifest.atlases.flatMap(atlas=>Object.entries(atlas.frames)));
-const cooking=['empty','working','done','burnt'];
-const reachable:Record<string,string[]>={wok:cooking,pot:cooking,grill:cooking,rice:cooking,chop:['empty','working','done'],drinks:['empty','working','done'],sink:['empty','working','done'],plating:['empty','working','done'],bin:['empty'],serving:['empty'],'dish-rack':['empty'],'return-counter':['empty']};
-for(const [kind,states] of Object.entries(reachable))it(`TR-030/TR-031 ${kind} maps every reachable state to packed art`,()=>{
-  const frame=frames.get(`station-${kind}`) as Frame;
-  expect(frame).toBeDefined();const body:Packed={frame,texture:Texture.EMPTY};
-  for(const status of states){const layers=stationLayers(body,status,false);for(const id of layers)expect(frames.has(id),id).toBe(true);}
-  if(!['serving','dish-rack','return-counter'].includes(kind))for(const id of stationLayers(body,'empty',true))expect(frames.has(id),id).toBe(true);
+const statuses=['empty','working','done','burnt'];
+const safe=new Set(['serving','dish-rack','return-counter']);
+// Ingredient crates are supplies, excluded by prepareStations, and have no status layers.
+const bodies=[...frames.values()].filter(frame=>frame.metadata.stateLayers&&frame.metadata.stationKind!=='ingredient-crate');
+for(const frame of bodies)it(`TR-030/TR-031 ${String(frame.metadata.stationKind)} maps every rules status to packed art`,()=>{
+  const body:Packed={frame,texture:Texture.EMPTY};
+  const states=frame.metadata.stateLayers??{};
+  for(const status of statuses){
+    const artState=status==='burnt'?'burning':status;
+    const layers=stationLayers(body,status,false);
+    expect(layers).toEqual(states[artState]??states.empty);
+    for(const id of layers)expect(frames.has(id),id).toBe(true);
+  }
+  if(!safe.has(String(frame.metadata.stationKind)))for(const status of [...statuses,'fire']){
+    const layers=stationLayers(body,status,true);
+    expect(layers).toEqual(states['on-fire']);
+    for(const id of layers)expect(frames.has(id),id).toBe(true);
+  }
+  if(states['on-fire'])expect(stationLayers(body,'fire',false)).toEqual(states['on-fire']);
   expect(()=>stationLayers(body,'unknown',false)).toThrow('Unsupported station state');
+});
+it('TR-030/TR-031 rejects missing station art after status mapping',()=>{
+  const frame=frames.get('station-serving') as Frame;
+  const body:Packed={frame:{...frame,metadata:{...frame.metadata,stationKind:'unknown',stateLayers:{}}},texture:Texture.EMPTY};
+  for(const status of [...statuses,'fire'])expect(()=>stationLayers(body,status,false)).toThrow('Unsupported station state: unknown');
+  expect(()=>stationLayers({frame,texture:Texture.EMPTY},'empty',true)).toThrow('Unsupported station state');
 });
 it('TR-001 cards show ordered processes and the container last, at most four packed glyphs',()=>{
   const expected:Record<string,string[]>={

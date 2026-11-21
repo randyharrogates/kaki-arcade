@@ -57,3 +57,30 @@ fit, side-cue floor placement, and run the UAT/performance checks above before m
 
 Final follow-up: after adjusting title/icon/urgency spacing and reading the named fire anchor,
 TypeScript and ESLint passed; the targeted screen suite passed 22/22, and design lint passed.
+
+## Round 2 — rules status to art state
+
+Integrator T-07/T-18 UAT found serving counters with `working`/`done` status crashing
+`stationLayers`. Rules derive status from content/progress for passive stations too.
+`host/station-art.ts` now uses authored working/done/burning layers where present and
+maps those known content statuses to empty when that art state is absent. This covers
+serving, dish rack, return counter and bin with content; burnt content also resolves for
+non-cooking stations. Fire maps to on-fire (from either the fire flag or fire status),
+retaining authored fire/burning art. Missing empty/fire art and unknown statuses still throw.
+No rules, packed art or card rendering changed.
+
+`station-art.test.ts` now enumerates every packed rules-station body and checks empty,
+working, done and burnt against exact authored/fallback layers and existing frame IDs;
+it checks fire for every burnable kind across content statuses. Ingredient crates have an
+empty stateLayers map but are supplies excluded by prepareStations, not rules stations.
+Unknown station art and unsupported safe-station fire remain explicit failure tests.
+
+Round-2 checks, sequential with VITEST_MAX_WORKERS=2 and
+PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false: targeted station-art unit suite passed
+(14 tests); `pnpm exec tsc -b` passed; changed-file ESLint passed; design lint passed
+(729 files). ESLint's initial non-null assertion finding was corrected. No git, DOM/browser
+tests or UAT ran. Evidence: `uat/evidence/T-21-station-step-art/round-2-checks.md`.
+
+Round-2 close-out: TR-030/TR-031 mapping fix and regression coverage are ready for review.
+Requests: integrator rerun the previously crashing T-07-tv-renderer and T-18-served-dishes
+UATs, including occupied serving/rack/return/bin fixtures, before closure.
