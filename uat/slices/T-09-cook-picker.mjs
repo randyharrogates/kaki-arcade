@@ -49,18 +49,18 @@ export default async function cookPicker(h) {
   await h.host.getByText('Cook 2 · choosing',{exact:true}).waitFor();
   await h.shot('phone-taken',second);
   await stick(second,1,0,55);
-  await second.getByText('You are on Uncle · Circle to take',{exact:true}).waitFor();
+  await second.getByText('Uncle · ○ to take',{exact:true}).waitFor();
   const fourth=await h.newPhone(); phones.push(fourth);
   await resizeViewport(fourth, {width:844,height:390});
   await h.openJoin(fourth,'Cook 4');await fourth.getByRole('button',{name:'Join',exact:true}).click();
   // A joiner receives the lowest head not assigned to an existing seat.
-  await fourth.getByText('You are on Makcik · Circle to take',{exact:true}).waitFor();
+  await fourth.getByText('Makcik · ○ to take',{exact:true}).waitFor();
   await h.shot('phone-join-lowest-free',fourth);await h.shot('tv-join-during-pick');
   await stick(fourth,0,1,55);
-  await fourth.getByText('You are on Songkok · Circle to take',{exact:true}).waitFor();
+  await fourth.getByText('Songkok · ○ to take',{exact:true}).waitFor();
   // Release Seat 1 before taking all cooks through the shared Circle flow.
   await leader.locator('[data-part="cross"] button').click();
-  await leader.getByText('You are on Cap · Circle to take',{exact:true}).waitFor();
+  await leader.getByText('Cap · ○ to take',{exact:true}).waitFor();
   await h.host.getByText('Cook 1 · choosing',{exact:true}).waitFor();
   await readyPhones(phones,h.host);
   await enterLevelPlay(phones,h.host);
