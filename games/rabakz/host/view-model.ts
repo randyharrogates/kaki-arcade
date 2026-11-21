@@ -137,6 +137,7 @@ export function revealOutcome(view: RabakzPublicView, width: number, measure: Me
   const winner = view.winners.length === 1 ? view.winners[0] : undefined;
   const streak = winner ? view.players.find(p => p.id === winner.id)?.streak ?? 0 : 0;
   const teams = outcomeTeams(view);
+  if (teams.length > 2) return `${String(view.winners.length)} players got it · ${teams.map(team => `${teamIdentity(team).name} +${String(view.teamAwards?.[team] ?? 0)}`).join(' · ')}`;
   const awards = teams.map(team => `+${String(view.teamAwards?.[team])} to ${teamIdentity(team).name}`).join(' · ');
   const award = awards ? ` · ${awards}` : '';
   const chipWidth = teams.reduce((sum, team) => sum + measure(teamIdentity(team).name, tvType.body, 'body') + 2 * space[13] + space[8], 0);
@@ -149,33 +150,35 @@ export function revealOutcome(view: RabakzPublicView, width: number, measure: Me
 }
 
 export function outcomeTeams(view: RabakzPublicView): number[] {
-  return [...new Set(view.winners.flatMap(p => p.team === 0 || p.team === 1 ? [p.team] : []))];
+  return [...new Set(view.winners.flatMap(p => p.team !== undefined ? [p.team] : []))];
 }
 
 /** RZ-012: divide only the usable width; the shared gutter stays fixed. */
-export function teamFooterWidths(counts: readonly [number, number], width: number) {
-  const weights: [number, number] = counts[0] === counts[1] ? [1, 1] : counts[0] > counts[1] ? [PHI, 1] : [1, PHI];
-  const unit = (width - space[21]) / (weights[0] + weights[1]);
-  return [unit * weights[0], unit * weights[1]] as const;
+export function teamFooterWidths(counts: readonly number[], width: number) {
+  const weights = counts[0] === counts[1] ? [1, 1] : (counts[0] ?? 0) > (counts[1] ?? 0) ? [PHI, 1] : [1, PHI];
+  const unit = (width - space[21]) / ((weights[0] ?? 1) + (weights[1] ?? 1));
+  return [unit * (weights[0] ?? 1), unit * (weights[1] ?? 1)] as const;
 }
 
 /** RZ-012: mirror the footer's fixed rows and measured inline budgets. */
 export function teamFooterFit(view: RabakzPublicView, width: number, height: number, measure: MeasureText = fallbackMeasure, statusWidth = teamStatusWidth(view, measure)) {
   const reveal = view.phase === 'reveal';
-  const widths = teamFooterWidths([view.players.filter(p => p.team === 0).length, view.players.filter(p => p.team === 1).length], width);
-  const halves = ([0, 1] as const).map(id => {
+  const ids = view.teamScores.map((_, id) => id);
+  const multi = ids.length > 2;
+  const widths = multi ? ids.map(() => (width - space[21]) / 2) : teamFooterWidths(ids.map(id => view.players.filter(p => p.team === id).length), width);
+  const halves = ids.map(id => {
     const members = view.players.filter(p => p.team === id);
     const columns = members.length > 4 ? 2 : 1;
-    const columnWidth = (widths[id] - (columns - 1) * space[13]) / columns;
+    const columnWidth = ((widths[id] ?? 0) - (columns - 1) * space[13]) / columns;
     // Keep six average Latin characters plus an ellipsis; never accept only “…”.
     const minimumNameWidth = measure('abcdefghijklmnopqrstuvwxyz', tvType.body, 'body') / 26 * 6 + measure('…', tvType.body, 'body');
     const nameWidth = columnWidth - space[55] - space[5] - statusWidth - 3 * space[8];
     const rows = Math.min(4, members.length);
     const rowHeight = space[55];
-    const needed = (reveal ? TEAM_OUTCOME.height + space[8] : 0) + space[55] + space[5] + rows * rowHeight + Math.max(0, rows - 1) * space[5];
+    const needed = (reveal && !multi ? TEAM_OUTCOME.height + space[8] : 0) + space[55] + space[5] + rows * rowHeight + Math.max(0, rows - 1) * space[5];
     return { id, width: widths[id], columns, rows, rowHeight, statusWidth, nameWidth, minimumNameWidth, needed,
       names: members.map(p => ({ id: p.id, fontSize: cssLength(tvType.body) })),
-      fits: members.length <= 4 * columns && nameWidth >= minimumNameWidth && needed <= height };
+      fits: members.length <= 4 * columns && nameWidth >= minimumNameWidth && needed <= (multi ? (height - space[13]) / 2 : height) };
   });
   return { halves, fits: halves.every(h => h.fits) && (!reveal || view.teamAwards !== undefined) };
 }
@@ -187,13 +190,13 @@ export function screenModel(view: RabakzPublicView, measure: MeasureText = fallb
   const reveal = view.phase === 'reveal';
   // Persistent option indices and player IDs are the render keys in both phases.
   const picture = q.type === 'picture';
-  const hasTeams = view.players.some(p => p.team === 0 || p.team === 1);
+  const hasTeams = view.players.some(p => p.team !== undefined);
   const question = cachedFit ?? questionFit(q.prompt, q.options, picture, false, measure, hasTeams);
   const teamFooter = teamFooterFit(view, question.boxes.awards.width, question.boxes.awards.height, measure, statusWidth);
   const hintClear = !reveal || question.boxes.awards.y + Math.max(...teamFooter.halves.map(h => h.needed)) - (space[55] + space[5]) <= SCREEN.height - FINAL_HINT_BAND;
   const header = headerFit(`Question ${String(view.round)} of ${String(view.length)}`, categoryTitle(q.category), view.finalRound, view.soloBest, measure);
   const fit = { ...question, fits: header.fits && question.fits && (!hasTeams || teamFooter.fits && hintClear) };
-  if (hasTeams && reveal) {
+  if (hasTeams && reveal && view.teamScores.length <= 2) {
     const chips = outcomeTeams(view).reduce((sum, id) => sum + measure(teamIdentity(id).name, tvType.body, 'body') + 2 * space[13] + space[8], 0);
     fit.fits &&= teamOutcomeFits(revealOutcome(view, fit.boxes.awards.width, measure), fit.boxes.awards.width - chips, measure);
   }
@@ -207,7 +210,7 @@ export function screenModel(view: RabakzPublicView, measure: MeasureText = fallb
   return {
     header,
     teamFooter,
-    teams: hasTeams ? ([0, 1] as const).map(id => ({ id, total: view.teamScores[id], gained: reveal ? view.teamChanges[id] : 0 })) : [],
+    teams: hasTeams ? view.teamScores.map((_, id) => ({ id, total: view.teamScores[id], gained: reveal ? (view.teamChanges[id] ?? 0) : 0 })).sort((a, b) => view.teamScores.length > 2 ? (b.total ?? 0) - (a.total ?? 0) || a.id - b.id : a.id - b.id) : [],
     outcomeTeams: reveal ? outcomeTeams(view) : [],
     timerOffsetSteps: view.timerOffsetSteps, timerPaused: view.timerPaused, totalSteps: view.totalSteps, worth: view.worth, doublePoints: view.finalRound, soloBest: view.soloBest, questionId: q.id, identity: `${q.id}:${view.phase}:${view.wrong.join(',')}`, reveal, category: header.category, heading: `Question ${String(view.round)} of ${String(view.length)}`,
     prompt: q.prompt, fit, picture,

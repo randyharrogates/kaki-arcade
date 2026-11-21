@@ -167,7 +167,7 @@ describe('Rabakz rules', () => {
     const team = state.players[0]?.info.team;
     const indices = state.players.flatMap((p, i) => p.info.team === team ? [i] : []);
     const won = win(state, indices);
-    expect(won.teamScores[(team ?? 0) as 0 | 1]).toBe(100);
+    expect(won.teamScores[(team ?? 0)]).toBe(100);
     expect(won.players.filter((p) => p.gained === 100)).toHaveLength(indices.length);
     let solo = init(1);
     solo = tick(solo, [[0, (correct(solo) + 1) % 4]]);
@@ -177,11 +177,11 @@ describe('Rabakz rules', () => {
   it('RZ-012 RZ-008 tied team-mates pay one largest award with individual streaks', () => {
     let state = init(4, 10, true);
     for (let i = 0; i < 3; i += 1) state = tick(win(state), [], 'continue');
-    const before = state.teamScores[0];
+    const before = state.teamScores[0] ?? 0;
     state = win(state, [0, 2]);
     expect(state.players[0]?.gained).toBe(150);
     expect(state.players[2]?.gained).toBe(100);
-    expect(state.teamScores[0] - before).toBe(150);
+    expect((state.teamScores[0] ?? 0) - before).toBe(150);
     state = tick(state, [], 'continue');
     state = win(state, [0, 1]);
     expect(state.teamScores[1]).toBe(100);
@@ -210,7 +210,7 @@ describe('Rabakz rules', () => {
     expect(state.teamScores).toBe(scores);
     state = wait(state, 16);
     expect(state.phase).toBe('reveal');
-    expect(state.teamScores[(winner.info.team ?? 0) as 0 | 1]).toBe(100);
+    expect(state.teamScores[(winner.info.team ?? 0)]).toBe(100);
   });
   it('RZ-006 disconnected opponents do not turn a multiplayer match into solo', () => {
     let state = init(3);
@@ -423,7 +423,7 @@ describe('Rabakz rules', () => {
       { name: 'solo', players: 1 }, { name: 'eight', players: 8 },
       { name: 'two teams', players: 2, teams: true },
       { name: 'team newcomer', players: 3, teams: true, script: (context: ScriptContext) => ({ ...fuzzScript()(context), join: context.step === 30 ? 1 : 0 }) },
-      { name: 'eight teams', players: 8, teams: true },
+      { name: 'four teams', players: 8, teams: true },
     ].map((scenario) => ({ ...scenario, steps: 5000,
       script: scenario.script ?? fuzzScript(),
     })), { sources: readSources(fs, 'games/rabakz/src'), data });

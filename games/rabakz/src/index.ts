@@ -1,6 +1,6 @@
 import { appendRecent, emptyRecord, validRecord } from './records';
 import { meta } from './meta';
-import type { GameModule, JsonValue, SettingsSchema } from '@kaki/platform';
+import type { GameModule, JsonValue, SettingsSchema, TeamId } from '@kaki/platform';
 import { teamsInUse } from '@kaki/platform';
 import { createRng, shuffled } from '@kaki/sim-core';
 import { step } from './rules/flow';
@@ -54,7 +54,7 @@ export const rabakz: GameModule<State, Settings, ReturnType<typeof publicView>> 
     const record = validRecord(context.saved) ? context.saved : emptyRecord();
     return { savedRecord: record, soloEligible: players.length === 1 && validRecord(context.saved),
       ...(players.length === 1 && validRecord(context.saved) && (record.bests[String(settings.length)] ?? 0) > 0 ? { soloBest: record.bests[String(settings.length)] } : {}), rng, questions, settings, nextSeat: players.length, retiredRevisions: {}, players: players.map((info, index) => seat(info, false, index)),
-      teams: teamsInUse(players), teamScores: [0, 0], round: 0, phase: 'question',
+      teams: teamsInUse(players), teamScores: Array.from({ length: Math.max(2, ...players.map(p => (p.team ?? 0) + 1)) }, () => 0), round: 0, phase: 'question',
       wrongPresses: {}, tick: 0, elapsed: 0, firstCorrect: null, wrong: [], winners: [] };
   },
   save(state) {
@@ -65,10 +65,9 @@ export const rabakz: GameModule<State, Settings, ReturnType<typeof publicView>> 
   },
   step,
   joinTeam(state) {
-    const red = state.players.filter(player => player.info.team === 0).length;
-    const blue = state.players.filter(player => player.info.team === 1).length;
-    if (red !== blue) return red < blue ? 0 : 1;
-    return state.teamScores[0] <= state.teamScores[1] ? 0 : 1;
+    return state.teamScores.map((score, team) => ({ team: team as TeamId, score,
+      count: state.players.filter(p => p.info.team === team).length }))
+      .sort((a, b) => a.count - b.count || a.score - b.score || a.team - b.team)[0]?.team ?? 0;
   },
   join(state, player) {
     if (state.players.some((item) => item.info.id === player.id)) return state;

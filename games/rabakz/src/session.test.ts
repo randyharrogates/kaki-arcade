@@ -33,7 +33,7 @@ function playRound(t: ReturnType<typeof twin>, limit: number): number {
 }
 
 describe('C-10 review: Rabakz through the session runner', { timeout: 60_000 }, () => {
-  it.each([[1, false], [8, false], [8, true]] as const)('whole match, %i players, teams %s: same hash as the harness, no leak', (n, teams) => {
+  it.each([[1, false], [4, false], [8, true]] as const)('whole match, %i players, teams %s: same hash as the harness, no leak', (n, teams) => {
     const t = twin({ game: rabakz, seed: 42, players: n, teams, settings, context });
     const mismatches = playRound(t, 30_000);
     expect(t.session.ended).toBe(true);

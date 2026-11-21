@@ -190,3 +190,8 @@
 .rz-header-detail .rz-double-chip, .rz-header-detail .rz-play-best { font-size: inherit; }
 
 .rz-clock { position: absolute; }
+
+/* RZ-012: four groups share the existing footer reserve in two columns. */
+.rz-answered-teams[data-multi] { gap: var(--ka-space-13) var(--ka-space-21); }
+.rz-answered-teams[data-multi] .rz-team-members { grid-template-rows: none; grid-auto-flow: row; }
+.rz-answered-teams[data-multi] .rz-answered-team > header { margin-bottom: 0; }
