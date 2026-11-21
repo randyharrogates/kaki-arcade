@@ -98,6 +98,8 @@ RZ-004, RZ-007, RZ-031 and PERF-001:
 
 ### Ready to paste into ARCHITECTURE (near the D-341 motion-status note)
 
+> Saved or cached game settings fill missing fields from each schema field’s own default before validation (D-364, DATA-002); present invalid values are rejected and live leader input remains strictly validated.
+
 > **Read-only timer control (RZ-004, D-351).** A `timer` control has `id`, whole-number `totalMs > 0`, whole-number `remainingMs` in `[0, totalMs]`, and optional boolean `paused` (default false). It never emits input. The controller kit draws a local linear countdown from each received snapshot; while paused it freezes at that snapshot. Digits and reduced-motion bar steps update on whole remaining-second boundaries using timeouts re-phased on every snapshot. A full-width 21 px row with 5 px separation is reserved above controller/private content by placement and conformance packing; it is not an information column. Timer digits use the 21 px phone step with a one-em line height.
 >
 > The runner sends again whenever that phone’s layout content differs, **except that a timer’s decreasing `remainingMs` alone does not trigger a send**. It compares timer identity, total duration and paused state. New question revisions, other control changes, reconnects, and pause/resume refresh the authoritative remaining time. Both layout caches are cleared for every connected seat on pause and resume; the wire revision advances for each resend.
@@ -366,3 +368,17 @@ room teams. That implementation is identical to read-only main; no unrelated tea
 code or tests were changed. The integrator must resolve those three failures before
 claiming the shared suite clean. Full output, main comparison and command details:
 `uat/evidence/R-22-rabakz-scoring/review7/REPORT.md`. No DOM test was run.
+
+## Round 12b — saved settings defaults (RZ-015, DATA-002; D-364)
+
+### Close-out
+
+Added the game-neutral `withSettingDefaults` helper and exported it through the platform game entry. Cached console/saved options in `prepareMatch` and restored room selection validation fill missing schema fields before validation. Present invalid values remain invalid: saved Rabakz `timePerQuestion: 25` is rejected, while pre-D-351 options load with 20. Unknown saved keys are omitted by the helper; `validateSettings` itself continues to reject unknown keys and missing live input. Live leader changes remain strictly validated. Recent progress stores IDs rather than settings; replay does not revalidate persisted settings. Reader audit: `uat/evidence/R-22-rabakz-scoring/round12/settings-reader-audit.md`.
+
+Updated the C-16 defaults expectation and asserted the 20-second default at init in the real cached-console RZ-015 path. Added helper coverage for missing fields, retained values, unknown keys and invalid containers/values, plus saved Rabakz invalid-timer coverage. Added the D-364 sentence to the ARCHITECTURE paste block above.
+
+Validation (D-344; `VITEST_MAX_WORKERS=2`, `PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false`): targeted tests pass (2 files, 21 tests); the requested broader run was executed once (87 files pass, 1 fails; 1678 tests pass, 1 fails, 1 skipped). The failure is untouched `packages/platform/src/game/lone-option.test.ts:61`, CTRL-002 gap expectation: expected 8, received 13. TypeScript build, ESLint on all six changed TypeScript files, and design lint pass. Logs are under `uat/evidence/R-22-rabakz-scoring/round12/`. No DOM/browser tests, git commands or commits were run.
+
+### Requests
+
+Integrator: review D-364 implementation and paste the architecture sentence; assess the separate lone-option gap failure before merge. Shared trackers and architecture source remain for the integrator.

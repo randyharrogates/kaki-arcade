@@ -1,6 +1,6 @@
 import '../../../content/rabakz/src/bank.d.ts';
 import { expect, it, vi } from 'vitest';
-import { prepareSetup, prepareSession } from './session-loading';
+import { prepareSetup, prepareSession, prepareMatch } from './session-loading';
 import { settingsView, reconcileSettings } from './game-setup';
 import { gameMetas, loadGame } from './game-registry';
 import type { Question } from '@kaki/content-rabakz';
@@ -10,7 +10,7 @@ import type { rabakz } from '@kaki/game-rabakz';
 it('C-16 real Rabakz defaults receive ten seeded questions before init; other modules need no data', async () => {
   const game = await loadGame('rabakz') as unknown as LoadedGame;
   const prepared = await prepareSession(game, 7);
-  expect(prepared.settings).toEqual({ length: 10, categories: [], difficulty: 'mixed' });
+  expect(prepared.settings).toEqual({ length: 10, categories: [], difficulty: 'mixed', timePerQuestion: 20 });
   const questions = prepared.context.data['selected-questions.json'];
   expect(questions).toHaveLength(10);
   expect((await prepareSession(game, 7)).context.data).toEqual(prepared.context.data);
@@ -95,6 +95,7 @@ it('RZ-015 real cached console host saves a completed match and reads recent ids
     const loaded = await loadSessionGame(id);
     const init = loaded.game.init.bind(loaded.game);
     return { ...loaded, game: { ...loaded.game, init(...args: Parameters<typeof init>) {
+      expect(args[2]).toHaveProperty('timePerQuestion', 20);
       const state = init(...args) as ReturnType<typeof rabakz.init>;
       answer = state.questions[0]?.correct ?? 0;
       return state;
@@ -217,4 +218,13 @@ it('RZ-002 assets names exactly the selected match pictures, including late ques
   const selected = [...questions.filter(q => !q.picture).slice(0, 7), ...questions.filter(q => q.picture).slice(0, 3)];
   const state = rabakz.init(42, [], { length: 10, difficulty: 'mixed' }, { firstInRoom: false, teams: false, saved: null, data: { 'selected-questions.json': JSON.parse(JSON.stringify(selected)) as JsonValue } });
   expect(rabakz.assets(state)).toEqual(selected.flatMap(q => q.picture ? [{ key: q.picture.file, kind: 'image' }] : []));
+});
+
+it('DATA-002 restores old saved Rabakz options but rejects an invalid saved timer', async () => {
+  const game = await loadGame('rabakz') as unknown as LoadedGame;
+  const setup = await prepareSetup(game);
+  const saved = { length: 10, categories: [], difficulty: 'mixed' };
+  expect((await prepareMatch(game, 42, setup, saved)).settings).toHaveProperty('timePerQuestion', 20);
+  const invalid = { ...saved, timePerQuestion: 25 };
+  await expect(prepareMatch(game, 42, setup, invalid)).rejects.toThrow('Time per question');
 });

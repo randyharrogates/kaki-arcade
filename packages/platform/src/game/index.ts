@@ -57,6 +57,7 @@ export {
   mergeSettings,
   settingsSchema,
   validateSettings,
+  withSettingDefaults,
 } from './settings';
 export type {
   Audience,

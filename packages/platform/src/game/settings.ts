@@ -236,6 +236,21 @@ export function defaultSettings<Settings extends object>(
   }
   return settings as Settings;
 }
+/** Fill missing saved fields from their schema defaults; validate present values afterwards (D-364).
+ * Unknown saved keys are omitted. Malformed containers remain invalid for validateSettings.
+ */
+export function withSettingDefaults<Settings extends object>(
+  schema: SettingsSchema<Settings>,
+  saved: unknown,
+): unknown {
+  if (saved === null || typeof saved !== 'object' || Array.isArray(saved)) return saved;
+  const source = saved as Record<string, unknown>;
+  const settings = defaultSettings(schema) as Record<string, unknown>;
+  for (const field of schema.fields as readonly AnySettingField[]) {
+    if (Object.hasOwn(source, field.id)) settings[field.id] = source[field.id];
+  }
+  return settings;
+}
 /**
  * Checks a settings object that came from outside (the leader's phone, storage). On success
  * returns a fresh copy holding exactly the schema's keys. Unknown keys and missing keys are
