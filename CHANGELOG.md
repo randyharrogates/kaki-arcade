@@ -2,6 +2,9 @@
 
 Newest first. One entry per closed slice, naming the requirement IDs.
 
+## 2026-11-22 — F-12 build type-check
+- F-12: main passes `pnpm typecheck` (the stricter build config) again. Recent merges had been checked only with the root config. The fixes are types only, with no behaviour change and no loosened config.
+
 ## 2026-11-22 — T-24 tutorial kitchen art
 - T-24: the Wok Kaki tutorial kitchen is now baked through the Blender pipeline in level 1's kopitiam look (48 KB), instead of placeholder brown tiles with word labels. It serves at a real serving station drawn as art (TR-055, TR-041).
 
