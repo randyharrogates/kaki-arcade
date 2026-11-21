@@ -12,7 +12,8 @@ export interface SettingsFocus { row: number; option: number | null }
 export function settingsKey(focus: SettingsFocus, fields: readonly FieldView[], teams: boolean, key: string): {
   focus: SettingsFocus; change?: { id: string; value: unknown }; action?: 'start' | 'back' | 'teams-toggle';
 } {
-  const last = fields.length + Number(teams);
+  const start = fields.length + Number(teams);
+  const last = start + 1;
   const field = fields[focus.row];
   if (key === 'Escape') return focus.option === null ? { focus, action: 'back' } : { focus: { ...focus, option: null } };
   if (key === 'ArrowUp' || key === 'ArrowDown') {
@@ -21,7 +22,8 @@ export function settingsKey(focus: SettingsFocus, fields: readonly FieldView[], 
       ? { ...focus, option: Math.max(0, Math.min(field.options.length - 1, focus.option + delta)) }
       : { row: Math.max(0, Math.min(last, focus.row + delta)), option: null } };
   }
-  if (key === 'Enter' && focus.row === last) return { focus, action: 'start' };
+  if (key === 'Enter' && focus.row === start) return { focus, action: 'start' };
+  if (key === 'Enter' && focus.row === last) return { focus, action: 'back' };
   if (focus.row === fields.length && teams && ['ArrowLeft', 'ArrowRight', 'Enter'].includes(key)) return { focus, action: 'teams-toggle' };
   if (!field) return { focus };
   if (field.kind === 'multi') {

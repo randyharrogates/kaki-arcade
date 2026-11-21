@@ -271,7 +271,7 @@ it('PLAT-006/025 fits generic setup and grouped panels on phones and mirrors TV 
       expect(baseline[0]?.height).toBeGreaterThan(0);
       expect(await card.locator('.game-metadata h2').innerText()).toBe('Rabakz');
       expect(await card.locator('.game-metadata p').first().innerText()).not.toBe('');
-      expect(await card.locator('.setup-mirror-row dt').allTextContents()).toEqual(['Questions', 'Categories', 'Time per question', 'Difficulty', 'Teams', '○ Start']);
+      expect(await card.locator('.setup-mirror-row dt').allTextContents()).toEqual(['Questions', 'Categories', 'Time per question', 'Difficulty', 'Teams', '○ Start', '× Back']);
       expect(await card.locator('.game-picture-slot, .game-metadata h2, .game-metadata p, .game-start-content h3, .picker-players, .game-setup-mirror, .setup-mirror-row, .setup-mirror-row dt, .setup-mirror-row dd').evaluateAll(nodes => nodes.flatMap(el => {
         const r = el.getBoundingClientRect();
         // Headings may let display glyphs run past a tight line box; that is only a defect if something clips them.

@@ -59,7 +59,7 @@ it('PLAT-006/025 contains setup in the real host route and scaled TV stage', asy
     for (const game of ['tabao-rush', 'peek-poker', 'rabakz']) {
       await input('select');
       const card = page.locator('.game-tile[data-expanded="true"]');
-      if (game !== 'tabao-rush') await expect.poll(() => card.locator('.setup-mirror-row').count()).toBe(game === 'rabakz' ? 6 : 4);
+      if (game !== 'tabao-rush') await expect.poll(() => card.locator('.setup-mirror-row').count()).toBe(game === 'rabakz' ? 7 : 5);
       await expect.poll(() => card.locator('.setup-mirror-problem [role="status"]').allTextContents()).toEqual(game === 'tabao-rush' ? [] : ['']);
       // Wait for the real picker expansion and host surface crossfade to finish.
       await expect.poll(() => page.evaluate(() => document.getAnimations().filter(a => a.playState === 'running').length)).toBe(0);
@@ -88,7 +88,7 @@ it('PLAT-006/025 contains setup in the real host route and scaled TV stage', asy
           const copyContentBottom = Math.max(...Array.from(slot.querySelectorAll('.game-metadata, .setup-mirror-row')).filter(node => node.textContent.trim()).map(node => box(node).bottom));
           const inside = (r: typeof outer, b: typeof outer) => r.left >= b.left - 0.5 && r.top >= b.top - 0.5 && r.right <= b.right + 0.5 && r.bottom <= b.bottom + 0.5;
           return { outer, summary, column, heading, oneColumn,
-            identityFits: heading.top >= box(picture).bottom && box(players).left >= identityBox.left - 0.5 && box(players).right <= identityBox.right + 0.5,
+            identityFits: mirror ? heading.top >= media.bottom && box(players).left >= identityBox.left - 0.5 && box(players).right <= identityBox.right + 0.5 : heading.left >= media.right,
             cardFits: inside(outer, { left: 0, top: 0, right: innerWidth, bottom: innerHeight, width: innerWidth }), titleFits: inside(heading, outer), mirrorFits: inside(summary, outer), columnFits: inside(summary, column), widthFits: summary.width <= column.width + 0.5,
             playersFit: inside(box(players), outer), playersClear: box(players).top >= Math.max(box(identity).bottom, media.bottom),
             headingPictureGap: (box(playerHeading).top - media.bottom) / (innerWidth / 1920),
@@ -96,13 +96,22 @@ it('PLAT-006/025 contains setup in the real host route and scaled TV stage', asy
             pictureRowGap: (box(players).top - Math.max(column.bottom, media.bottom)) / (innerWidth / 1920),
             pictureTopInset: (media.top - box(content).top) / (innerWidth / 1920),
             pictureRatio: media.width / media.height, pictureWidth: media.width / (innerWidth / 1920),
+            copyFits: mirror ? inside(box(identity), outer) && box(identity).bottom <= box(players).top : box(identity).bottom <= media.bottom + 0.5,
             contentFits: content.scrollHeight <= content.clientHeight + 1 && content.scrollWidth <= content.clientWidth + 1 };
         });
-        expect(geometry, `${String(width)} × ${String(height)}: ${JSON.stringify(geometry)}`).toMatchObject({ oneColumn: true, identityFits: true, cardFits: true, titleFits: true, mirrorFits: true, columnFits: true, widthFits: true, playersFit: true, playersClear: true, contentFits: true });
+        expect(geometry, `${String(width)} × ${String(height)}: ${JSON.stringify(geometry)}`).toMatchObject({ oneColumn: true, identityFits: true, cardFits: true, titleFits: true, mirrorFits: true, columnFits: true, widthFits: true, playersFit: true, playersClear: true, contentFits: true, copyFits: true });
         // D-359 gives the settings the golden larger column; identity stays to its left.
         expect(geometry.pictureRatio).toBeCloseTo(1.618, 2);
-        expect(geometry.pictureWidth).toBeGreaterThan(0);
+        expect(geometry.pictureWidth).toBeGreaterThanOrEqual(656);
         if (game !== 'tabao-rush') {
+          expect(await card.locator('.setup-mirror-row[data-focused="true"]').evaluate(row => {
+            const style = getComputedStyle(row);
+            const label = row.querySelector('dt');
+            if (!label) return false;
+            const marker = getComputedStyle(label, '::before').content;
+            const box = row.getBoundingClientRect();
+            return box.width > 0 && box.height > 0 && (parseFloat(style.outlineWidth) > 0 || marker.includes('›'));
+          })).toBe(true);
           const ratio = await card.evaluate(el => {
             const settings = el.querySelector('.game-setup-mirror')?.getBoundingClientRect();
             const identity = el.querySelector('.game-metadata')?.getBoundingClientRect();

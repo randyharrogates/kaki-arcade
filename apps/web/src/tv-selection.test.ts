@@ -29,5 +29,7 @@ it('PLAT-020 settings focus, bounded value changes, multi toggle and Cross retur
   expect(settingsKey(focus, fields, true, 'ArrowRight').action).toBe('teams-toggle');
   focus = settingsKey(focus, fields, true, 'ArrowDown').focus;
   expect(settingsKey(focus, fields, true, 'Enter').action).toBe('start');
+  focus = settingsKey(focus, fields, true, 'ArrowDown').focus;
+  expect(settingsKey(focus, fields, true, 'Enter').action).toBe('back');
   expect(settingsKey(focus, fields, true, 'Escape').action).toBe('back');
 });

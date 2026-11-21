@@ -212,25 +212,25 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible, .pause-lev
 .game-tile[data-focused="false"] > .game-tile-content:not([data-snapshot]) .game-copy, .game-tile-content[data-snapshot="false"][data-snapshot-focused="false"] .game-copy { flex: 1; min-width: 0; padding-left: 0; }
 /* PLAT-020 / D-359: identity stays in the smaller column; settings own φ.
    Explicit placement also applies to frozen expansion snapshots. */
-:is(.game-tile[data-expanded="true"] > .game-tile-content:not([data-snapshot]), .game-tile-content[data-snapshot="true"]) {
+:is(.game-tile[data-expanded="true"] > .game-tile-content:not([data-snapshot]):has(.game-copy > .game-setup-slot), .game-tile-content[data-snapshot="true"]:has(.game-copy > .game-setup-slot)) {
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.618fr);
   grid-template-rows: max-content max-content max-content;
   align-content: start;
   padding-block: var(--ka-space-13);
-  row-gap: var(--ka-space-13);
+  gap: var(--ka-space-13);
 }
-:is(.game-tile[data-expanded="true"] > .game-tile-content:not([data-snapshot]), .game-tile-content[data-snapshot="true"]) .game-copy { display: contents; }
-:is(.game-tile[data-expanded="true"] > .game-tile-content:not([data-snapshot]), .game-tile-content[data-snapshot="true"]) .game-picture-slot {
-  grid-column: 1; grid-row: 1; width: var(--ka-space-377); max-width: 100%; align-self: start; justify-self: start;
+:is(.game-tile[data-expanded="true"] > .game-tile-content:not([data-snapshot]):has(.game-copy > .game-setup-slot), .game-tile-content[data-snapshot="true"]:has(.game-copy > .game-setup-slot)) .game-copy { display: contents; }
+:is(.game-tile[data-expanded="true"] > .game-tile-content:not([data-snapshot]):has(.game-copy > .game-setup-slot), .game-tile-content[data-snapshot="true"]:has(.game-copy > .game-setup-slot)) .game-picture-slot {
+  grid-column: 1; grid-row: 1; width: 100%; max-width: 100%; align-self: start; justify-self: start;
 }
-:is(.game-tile[data-expanded="true"] > .game-tile-content:not([data-snapshot]), .game-tile-content[data-snapshot="true"]) .game-metadata { grid-column: 1; grid-row: 2; gap: var(--ka-space-5); }
-:is(.game-tile[data-expanded="true"] > .game-tile-content:not([data-snapshot]), .game-tile-content[data-snapshot="true"]) .game-metadata h2 { font-size: var(--ka-type-55); }
-:is(.game-tile[data-expanded="true"] > .game-tile-content:not([data-snapshot]), .game-tile-content[data-snapshot="true"]) .game-metadata p { font-size: var(--ka-type-21); }
-:is(.game-tile[data-expanded="true"] > .game-tile-content:not([data-snapshot]), .game-tile-content[data-snapshot="true"]) .game-copy > .game-setup-slot { grid-column: 2; grid-row: 1 / span 3; min-width: 0; }
-:is(.game-tile[data-expanded="true"] > .game-tile-content:not([data-snapshot]), .game-tile-content[data-snapshot="true"]) .game-detail { grid-column: 1; grid-row: 3; min-width: 0; }
-.game-tile[data-expanded="true"] .picker-players, .game-tile-content[data-snapshot="true"] .picker-players { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--ka-space-8); }
-.game-tile[data-expanded="true"] .picker-players li, .game-tile-content[data-snapshot="true"] .picker-players li { font-size: var(--ka-type-21); padding: var(--ka-space-8); gap: var(--ka-space-5); }
-.game-tile[data-expanded="true"] .picker-players .seat-number, .game-tile-content[data-snapshot="true"] .picker-players .seat-number { width: var(--ka-space-34); height: var(--ka-space-34); font-size: var(--ka-type-21); }
+:is(.game-tile[data-expanded="true"] > .game-tile-content:not([data-snapshot]):has(.game-copy > .game-setup-slot), .game-tile-content[data-snapshot="true"]:has(.game-copy > .game-setup-slot)) .game-metadata { grid-column: 1; grid-row: 2; gap: var(--ka-space-5); }
+:is(.game-tile[data-expanded="true"] > .game-tile-content:not([data-snapshot]):has(.game-copy > .game-setup-slot), .game-tile-content[data-snapshot="true"]:has(.game-copy > .game-setup-slot)) .game-metadata h2 { font-size: var(--ka-type-55); }
+:is(.game-tile[data-expanded="true"] > .game-tile-content:not([data-snapshot]):has(.game-copy > .game-setup-slot), .game-tile-content[data-snapshot="true"]:has(.game-copy > .game-setup-slot)) .game-metadata p { font-size: var(--ka-type-21); }
+:is(.game-tile[data-expanded="true"] > .game-tile-content:not([data-snapshot]):has(.game-copy > .game-setup-slot), .game-tile-content[data-snapshot="true"]:has(.game-copy > .game-setup-slot)) .game-copy > .game-setup-slot { grid-column: 2; grid-row: 1 / span 3; min-width: 0; }
+:is(.game-tile[data-expanded="true"] > .game-tile-content:not([data-snapshot]):has(.game-copy > .game-setup-slot), .game-tile-content[data-snapshot="true"]:has(.game-copy > .game-setup-slot)) .game-detail { grid-column: 1; grid-row: 3; min-width: 0; }
+.game-tile[data-expanded="true"]:has(.game-copy > .game-setup-slot) .picker-players, .game-tile-content[data-snapshot="true"]:has(.game-copy > .game-setup-slot) .picker-players { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--ka-space-8); }
+.game-tile[data-expanded="true"]:has(.game-copy > .game-setup-slot) .picker-players li, .game-tile-content[data-snapshot="true"]:has(.game-copy > .game-setup-slot) .picker-players li { font-size: var(--ka-type-21); padding: var(--ka-space-8); gap: var(--ka-space-5); }
+.game-tile[data-expanded="true"]:has(.game-copy > .game-setup-slot) .picker-players .seat-number, .game-tile-content[data-snapshot="true"]:has(.game-copy > .game-setup-slot) .picker-players .seat-number { width: var(--ka-space-34); height: var(--ka-space-34); font-size: var(--ka-type-21); }
 .game-tile-content .game-start-content { gap: var(--ka-space-8); }
 .game-tile-content .game-start-content > .game-setup-slot:empty { display: none; }
 .legal-footer { position: absolute; bottom: var(--ka-space-55); left: var(--ka-space-55); display: flex; gap: var(--ka-space-34); padding-inline: var(--ka-space-21); font-size: var(--ka-type-34); }

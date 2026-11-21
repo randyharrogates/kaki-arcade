@@ -97,7 +97,7 @@ export function createHost(deps: HostDependencies, changed: (input: Omit<LobbyIn
     deps.clock.cancel(refusalTimer);
     const gameId = picker.focus;
     const offered = gameMetas.find(g => g.id === gameId)?.teams === 'optional';
-    teamSetup = { ...(teamSetup?.screen === 'choice' && teamSetup.focus ? { focus: teamSetup.focus, direct: Boolean(teamSetup.direct) } : {}), kind: 'team-setup', revision: ++teamRevision, screen: 'choice', enabled, teamsOffered: offered, teamsReason: null, settings: null, players: [], error: null };
+    teamSetup = { ...(teamSetup?.screen === 'choice' && teamSetup.focus ? { focus: teamSetup.focus, direct: Boolean(teamSetup.direct) } : { focus: { row: 0, option: null } }), kind: 'team-setup', revision: ++teamRevision, screen: 'choice', enabled, teamsOffered: offered, teamsReason: null, settings: null, players: [], error: null };
     const generation = ++setupGeneration;
     const cached = preparedSetups.get(gameId);
     setupLoading = deps.session?.setup !== undefined && (rebuild || cached?.context.teams !== enabled); setupProblem = null;

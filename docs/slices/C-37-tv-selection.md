@@ -67,3 +67,20 @@ Targeted non-DOM tests passed serially: game-setup 17, team-setup 21, host 46, p
 ### Round 2 Requests
 
 Integrator: rerun `four-teams.dom.test.ts`, `game-setup-host.dom.test.ts`, `game-setup.dom.test.ts` and `picker-header.dom.test.ts`; inspect both phone orientations and all three TV sizes, including Ali Bomb and Wok Kaki. Geometry is corrected by code inspection; browser validation remains pending in this sandbox.
+
+## Round 3 — expanded TV tile (PLAT-006, PLAT-025; D-355, D-359)
+
+- Settings tiles use width tracks 1 : 1.618 with a 13 stage-pixel gap. Removed the 377 px picture cap: the golden-aspect picture fills the identity track, with metadata then Who’s in below; settings stay top-aligned in the larger track. These rules also cover frozen expansion snapshots. No-settings tiles use the original picture-left/copy-right grid and full-width roster. Phone controller styles are unchanged.
+- Host setup explicitly initialises focus to row zero. The selected row has a token outline and a visible `›` marker independent of the moving focus follower. Fixed selector specificity that previously let the transparent row border override the focused border. Start and Back are separate navigable rows; Circle on Back returns to games, and Cross still backs out directly.
+- Adapted real-route DOM geometry to distinguish settings tiles (metadata below picture, roster within identity) from no-settings tiles (metadata right of picture). `copyFits` checks metadata against the tile and the following roster for settings, or against picture bottom for the original side-by-side layout. The old picture-bottom copy diagnostic assumes side-by-side copy and cannot bound settings-column rows or identity copy intentionally placed below the picture. Tile containment, content overflow, picture aspect, golden column ratio and all existing safe margins remain enforced; picture width now has a 656 stage-pixel minimum. Added an initial focused-row visibility assertion (non-zero outline or marker) and updated Start/Back row expectations in both DOM files. Neither DOM file was run.
+- Unit coverage asserts host-owned initial row-zero focus and separate Start/Back navigation. The invalid-Start test now moves exactly to Start rather than clamping at the previous final row.
+
+### Round 3 checks and Close-out
+
+All checks ran serially with `VITEST_MAX_WORKERS=2` and `PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false`. Targeted: game-setup 17, host 46, tv-selection 4, tv-selection-focus 1 (68 passed). TypeScript build passed. Changed-file ESLint passed after replacing a forbidden non-null assertion in the new DOM check with an explicit guard. Design lint passed (714 files), including after the final CSS scoping adjustment. The single requested web merge-layer invocation passed: **77 files, 769 tests**, excluding all `.dom.test.ts` files and `layout-fixtures.test.ts`. Logs: `uat/evidence/C-37-tv-selection/round-3/`.
+
+No git, commits, installs, network, DOM or browser tests were run. Implementation and permitted verification are complete; rendered geometry remains unverified here.
+
+### Round 3 Requests
+
+Integrator: run `game-setup-host.dom.test.ts` and `game-setup.dom.test.ts`, then inspect Ali Bomb and Rabakz at 1920 × 1080, 1280 × 720 and 3840 × 2160, plus Wok Kaki’s original expanded layout. Confirm first-row focus for all viewers and navigate through Start and Back. Retain the round 2 phone controller checks at 390 × 844 and 844 × 390.

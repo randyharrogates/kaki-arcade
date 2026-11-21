@@ -67,7 +67,8 @@ export function GameSetupMirror({ setup, startProblem }: { setup: TeamSetupView 
     </div>)}
     {setup?.teamsOffered && <div class="setup-mirror-row" data-focused={focus.row === fields.length}><dt>Teams</dt><dd>{setup.enabled ? 'On' : 'Off'}{setup.teamsLocked && ' · Required'}</dd></div>}
     {setup && !setup.teamsOffered && <div class="setup-mirror-row"><dt>Teams</dt><dd>Unavailable</dd></div>}
-    {setup && <div class="setup-mirror-row" data-focused={focus.row === fields.length + Number(Boolean(setup.teamsOffered))} aria-disabled={Boolean(problem) || setup.settings?.loading}><dt>○ Start</dt><dd>× Back</dd></div>}
+    {setup && <div class="setup-mirror-row" data-focused={focus.row === fields.length + Number(Boolean(setup.teamsOffered))} aria-disabled={Boolean(problem) || setup.settings?.loading}><dt>○ Start</dt><dd>Confirm</dd></div>}
+    {setup && <div class="setup-mirror-row" data-focused={focus.row === fields.length + Number(Boolean(setup.teamsOffered)) + 1}><dt>× Back</dt><dd>Return to games</dd></div>}
     {active?.kind === 'multi' && focus.option !== null && <div class="tv-setting-choices ka-panel" aria-label={active.label}>
       <strong>{active.label} · ← → toggle · × back</strong>
       {active.options.map((option, index) => <div data-focused={focus.option === index} key={String(option.value)}>{option.chosen ? '✓' : '□'} {option.group && `${option.group} · `}{option.label}</div>)}
