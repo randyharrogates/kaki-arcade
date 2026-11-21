@@ -1,4 +1,5 @@
 import { expect, it } from 'vitest';
+import type { TeamId } from '@kaki/platform';
 import { makePlayers, checkResults } from '@kaki/platform/kit';
 import { rabakz, DEFAULT_SETTINGS, QUESTION_DATA, questionData } from '../index';
 import { advance, answer, scenario } from '../../host/scenarios';
@@ -57,4 +58,59 @@ it('RZ-007 four teams charge each wrong player 50 and keep both floors at zero',
   expect(state.players[3]?.score).toBe(25);
   expect(state.players[7]?.score).toBe(25);
   expect(state.players[2]?.pick).toBeNull();
+});
+
+function splits(total: number, count: number): number[][] {
+  if (count === 1) return [[total]];
+  return Array.from({ length: total - count + 1 }, (_, i) => i + 1)
+    .flatMap(first => splits(total - first, count - 1).map(rest => [first, ...rest]));
+}
+
+it('RZ-012 every legal ordered split of 5–8 players fits question and reveal at 1080p and scaled 720p', () => {
+  const source = scenario('open');
+  for (const total of [5, 6, 7, 8]) for (const count of [2, 3, 4] as const) for (const split of splits(total, count)) {
+    const players = makePlayers(total, true, count).map((p, i) => ({ ...p,
+      team: split.findIndex((_, team) => i < split.slice(0, team + 1).reduce((a, b) => a + b, 0)) as TeamId }));
+    const state = rabakz.init(42, players, DEFAULT_SETTINGS,
+      { data: { [QUESTION_DATA]: questionData(source.questions) }, saved: null, teams: true });
+    for (const phase of ['question', 'reveal'] as const) {
+      const model = screenModel(rabakz.publicView({ ...state, phase }));
+      expect(model?.teamFooter.fits, `${split.join('-')} ${phase}`).toBe(true);
+      expect(model?.fit.fits, `${split.join('-')} ${phase}`).toBe(true);
+      for (const scale of [1, 1280 / 1920]) {
+        expect((model?.teamFooter.needed ?? Infinity) * scale).toBeLessThanOrEqual((model?.fit.boxes.awards.height ?? 0) * scale);
+      }
+    }
+  }
+});
+
+it('RZ-006 RZ-008 four-team reveal keeps streak and time-out wording, with fixed footer corners', () => {
+  const source = scenario('open');
+  let state = rabakz.init(42, makePlayers(8, true, 4), DEFAULT_SETTINGS,
+    { data: { [QUESTION_DATA]: questionData(source.questions) }, saved: null, teams: true });
+  state = { ...state, teamScores: [10, 20, 30, 40], players: state.players.map((p, i) => ({ ...p, streak: i === 0 ? 2 : 0 })) };
+  const ids = screenModel(rabakz.publicView(state))?.teams.map(t => t.id);
+  state = advance(state, [answer(state, 3, ((state.questions[0]?.correct ?? 0) + 1) % 4)]);
+  expect(screenModel(rabakz.publicView(state))?.teams.map(t => t.id)).toEqual(ids);
+  state = advance(state, [answer(state, 0, state.questions[0]?.correct ?? 0)]);
+  while (state.phase === 'question') state = advance(state);
+  const model = screenModel(rabakz.publicView(state));
+  expect(model?.outcome).toContain('Streak 3 · +50 bonus');
+  expect(model?.teams.map(t => t.id)).toEqual(ids);
+  expect(screenModel(rabakz.publicView({ ...state, phase: 'question', teamScores: [0, 200, 30, 40] }))?.teams.map(t => t.id)).toEqual(ids);
+  let ended = rabakz.init(42, makePlayers(8, true, 4), DEFAULT_SETTINGS,
+    { data: { [QUESTION_DATA]: questionData(source.questions) }, saved: null, teams: true });
+  while (ended.phase === 'question') ended = advance(ended);
+  expect(screenModel(rabakz.publicView(ended))?.outcome).toBe('Nobody got it right');
+});
+
+it('RZ-016 multi-team player rows rank overall by score including ties; two teams keep groups', () => {
+  const base = rabakz.publicView(scenario('open', 8));
+  const view = { ...base, teamScores: [100, 200, 300, 400], players: base.players.map((p, i) => ({ ...p, team: i % 4 as TeamId, score: i < 2 ? 900 : i * 10 })) };
+  const board = scoreboardModel(view);
+  expect(board.ordered.map(p => p.id)).toEqual(board.players.map(p => p.id));
+  expect(board.ordered.slice(0, 2).map(p => [p.place, p.tied])).toEqual([[1, true], [1, true]]);
+  const two = scoreboardModel({ ...view, teamScores: [100, 200], players: view.players.map(p => ({ ...p, team: p.team % 2 as TeamId })) });
+  expect(two.ordered).toEqual(two.teams.flatMap(t => t.players));
+  expect(finalPodiumModel(scoreboardModel({ ...view, teamScores: [100, 100] }))[0]?.label).toBe('Tied for first');
 });

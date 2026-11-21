@@ -116,3 +116,19 @@ it('RZ-004 emits drops held in reveal before the next real question starts', () 
   expect(later).toHaveLength(3);
   expect(later[2]?.droppedMs).toBeCloseTo(7900 + 1000 / 60 * 2);
 });
+
+it('RZ-012 D-371 free-for-all started with four stays free-for-all after running joins to eight', () => {
+  const t = twin({ game: rabakz, seed: 7, players: 4, teams: false, settings, context });
+  t.step();
+  let room = t.room;
+  for (const seat of [5, 6, 7, 8]) {
+    room = joinRoom(room, seat);
+    t.session.updateRoom(room);
+    t.step();
+  }
+  expect(t.session.state?.players).toHaveLength(8);
+  expect(t.session.state?.teams).toBe(false);
+  expect(t.session.state?.players.every(p => p.info.team === undefined)).toBe(true);
+  expect(t.session.state && rabakz.results(t.session.state).mode).toBe('players');
+  expect(t.leaksFound).toEqual([]);
+});

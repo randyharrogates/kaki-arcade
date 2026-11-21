@@ -15,7 +15,7 @@ export function scoreboardModel(view: RabakzPublicView) {
     place: 1 + view.teamScores.filter(score => score > (view.teamScores[team] ?? 0)).length,
     players: players.filter(p => p.team === team).map(p => ({ ...p, place: 1 + players.filter(other => other.team === team && other.score > p.score).length, tied: players.filter(other => other.team === team && other.score === p.score).length > 1 })),
   })).sort((a, b) => b.score - a.score || a.id - b.id) : [];
-  return { round: view.round, players, teams, ordered: teams.length ? [...teams.flatMap(t => t.players), ...players.filter(p => p.team === undefined)] : players };
+  return { round: view.round, players, teams, ordered: teams.length > 2 ? players : teams.length ? [...teams.flatMap(t => t.players), ...players.filter(p => p.team === undefined)] : players };
 }
 export type Standings = ReturnType<typeof scoreboardModel>;
 export type StandingPlayer = Standings['players'][number];

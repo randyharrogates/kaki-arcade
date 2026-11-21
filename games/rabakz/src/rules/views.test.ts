@@ -17,7 +17,7 @@ function own(state: State, pick: number | null): State {
 }
 describe.each([1, 2, 8])('RZ-003 / RZ-005 phones, %i players', count => {
   it('shows shapes and option text, own lock-out, waiting, reveal and leader-only skip', () => {
-    const t = twin({ ...options, players: count, teams: count >= 5 });
+    const t = twin({ ...options, players: count, teams: false });
     const state = t.match.state, id = t.players[0]?.id ?? '';
     const answer = controllerLayout(state, id).controls.find(c => c.id === 'answer');
     expect(answer?.kind).toBe('options');

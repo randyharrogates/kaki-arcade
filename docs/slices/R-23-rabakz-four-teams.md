@@ -167,3 +167,67 @@ validation evidence. No git commands or commits. The new DOM check and all
 assertions and real Rabakz coverage, run the new DOM check in the batch browser
 layer, inspect its renders, and handle the two existing browser-launch failures
 in that layer. Visual acceptance and performance remain open as recorded above.
+
+## Round 3 — review 1 (D-371)
+
+Requirements: RZ-006, RZ-007, RZ-008, RZ-012, RZ-016 and PLAT-025.
+
+| Review finding | Fix or retained ruling (file:line) | Test |
+|---|---|---|
+| 1. Missing reveal/streak at 3–4 teams | `games/rabakz/host/Screen.tsx:262` draws `.rz-outcome` for every team reveal; `host/view-model.ts:140` keeps winner/time-out text and the streak/bonus, shortening names to “N got it” if necessary. `host/view-model.ts:188` budgets the 55 px line plus 8 px gap. | `src/rules/four-teams.test.ts:87`: real four-team streak-3 reveal and real timer expiry; unrun DOM extension below. |
+| 2. Uneven splits overflow | `host/view-model.ts:172` gives multi-team member lists two columns and sizes each row of team blocks to its largest membership; `host/screen.css:199` applies those rows. Multi-team headers use the 34 px token; compact member cells show personal totals, with winner/award/status retained in accessible copy and awards in team headers. `host/Screen.tsx:268` elides names with full-name titles. No team-size cap. | `src/rules/four-teams.test.ts:69` enumerates every ordered non-empty split of 5–8 players into 2–4 teams, in question and reveal. Asserts footer and whole-screen fit, and scaled footer fit at 1920 × 1080 and 1280 × 720. Includes 3-1-1, 4-1, 3-2-1-1, 5-1-1-1, 2-2-2-2, 4-4 and their permutations. |
+| 3. Ambiguous scoreboard player places | `host/standings.ts:18` uses overall score order and overall competition places for 3–4 teams. Player rows retain their team colour bar; two-team grouping remains. | `src/rules/four-teams.test.ts:107` checks overall order, shared first places and retained two-team grouping; existing host screen tests cover row presentation. |
+| 4. Footer jumps between corners | `host/view-model.ts:219` retains team-id order throughout question and reveal; scoreboard/podium ranking stays separate. | `src/rules/four-teams.test.ts:87` checks id order across a real wrong-answer cost and winning award that change totals. |
+| 5. Running FFA joins / removed fixture | Per D-371 the starting mode survives running joins. `src/rules/views.test.ts:20` restores the eight-player FFA phone-view fixture; no platform change needed. | `src/session.test.ts:120` starts FFA with four, joins seats 5–8, and checks eight players, no teams, player-mode results and no leaks. |
+| 6. Two-team place span | Kept deliberately at `host/Results.tsx:79`, including “=N” for tied totals, as requested. This is a visible addition to the original two-team scoreboard. | Existing host screen checks plus `src/rules/four-teams.test.ts:107` preserve two-team model/group behaviour. Two-team visual rendering remains a batch UAT check. |
+| 7. Tie wording differs by count | Kept per D-371 at `host/standings.ts:35`: “Tied for first” for two teams reads naturally; 3–4 teams use compact “=1”. | `src/rules/four-teams.test.ts:107` asserts the two-team wording; existing three/four-team step cases assert “=1”. |
+
+Paths abbreviated as `host/…` and `src/…` above are under `games/rabakz/`.
+
+The existing unrun DOM check is extended at
+`apps/web/src/four-teams.dom.test.ts:81,118` with a real Rabakz four-team
+streak-3 reveal and a 5-1-1-1 question footer at 1920 × 1080. It checks the
+streak/bonus text, eight member rows, fit status, team block overflow and the
+55 px safe margin. Written only; no DOM/browser tests run and no visual pass claimed.
+
+### Round-3 batch UAT additions
+
+- Question and reveal: 3-1-1, 3-2-1-1 and 5-1-1-1, including permutations
+  that put the largest team in each corner; also 4-1, 2-2-2-2 and 4-4.
+- Four-team reveal with streak 3: read the winner, “Streak 3 · +50 bonus”,
+  personal totals and team awards. Test long names and inspect name titles.
+- Time-out: “Nobody got it right” at every team count.
+- Confirm fixed footer corners after wrong costs and reveal awards; inspect
+  overall player order and “=N” ties on three/four-team scoreboards.
+- Confirm the retained two-team place span and “Tied for first” wording.
+- Run at 1920 × 1080 and 1280 × 720, with reduced motion; inspect safe margins,
+  row ink/descenders and the final reveal transition. Capture the batch evidence
+  required by D-318 and assess performance before closure.
+
+### Round-3 checks and close-out
+
+Commands run serially with `VITEST_MAX_WORKERS=2` and
+`PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false`. No installs, git, commits, network,
+DOM or browser tests. `layout-fixtures.test.ts` was never run.
+
+- Targeted four-team tests: 7 passed. The first exhaustive run found 1-2-5 reveal
+  too tall; using two member columns for all multi-team blocks fixed it.
+- Targeted session, views and host screen tests: 3 files / 167 tests passed
+  after fixing a new result-mode assertion (`players`), preserving team fixtures
+  outside the restored FFA case, and moving grid rows into a CSS custom property
+  to satisfy the existing final-geometry source check.
+- Rabakz conformance (`src/rules/rules.test.ts`): 50 tests passed in the initial
+  targeted run; that run had the three failures above, all corrected.
+- `pnpm exec tsc -b tsconfig.build.json`: passed after correcting new test types.
+- ESLint on all seven changed TypeScript files: passed after removing one
+  unnecessary nullish fallback. CSS is covered by design lint.
+- Design lint: passed, 711 files scanned.
+
+Implementation is ready for integrator review. Visual fit and performance still
+need the batch UAT above; deterministic fit tests do not replace rendered evidence.
+Shared trackers and decisions remain integrator-owned.
+
+- Requested merge layer, run once after the corrections:
+  `pnpm exec vitest run games/rabakz --exclude '**/*.dom.test.ts'`:
+  **24 files passed; 422 tests passed; no failures** (51.47 s). This includes
+  the final four-team cost/award regression and the corrected targeted files.

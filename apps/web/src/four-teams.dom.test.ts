@@ -78,6 +78,13 @@ it('RZ-012 PLAT-025 Rabakz TV scoreboard and final results fit four teams with a
           view:rabakz.publicView({...state,phase:final?'over':'scoreboard'}),
           width:1920,height:1080,reduced:true
         }),document.body);
+        window.drawRabakzFooter = (reveal) => {
+          const question = scenario('open', 8);
+          const state = {...question, teams:true, teamScores:[300,200,100,0],
+            players:question.players.map((p,i)=>({...p,streak:i===0?3:0,info:{...p.info,team:reveal?i%4:i<5?0:i-4,name:'Long player name '+(i+1)}}))};
+          const view = rabakz.publicView({...state,phase:reveal?'reveal':'question'});
+          render(h(RabakzScreen,{view:reveal?{...view,winners:[view.players[0]],teamAwards:[150,0,0,0]}:view,width:1920,height:1080,reduced:true}),document.body);
+        };
         window.drawRabakz(false);` : undefined }] });
   const output = Array.isArray(bundle) ? bundle[0] : bundle;
   if (!output || !('output' in output)) throw new Error('Missing Rabakz output');
@@ -107,6 +114,18 @@ it('RZ-012 PLAT-025 Rabakz TV scoreboard and final results fit four teams with a
         const r = node.getBoundingClientRect();
         return r.width > 0 && r.height > 0 && r.left >= 55 && r.top >= 55 && r.right <= 1865 && r.bottom <= 1025;
       }))).toBe(true);
+    }
+    for (const reveal of [false, true]) {
+      await page.evaluate(reveal => { (Reflect.get(window, 'drawRabakzFooter') as (reveal: boolean) => void)(reveal); }, reveal);
+      await page.waitForFunction(() => document.querySelector('.rz-answered-teams') !== null);
+      expect(await page.locator('.rz-frame').getAttribute('data-fit')).toBe('fits');
+      expect(await page.locator('.rz-team-player').count()).toBe(8);
+      if (reveal) expect(await page.locator('.rz-outcome').textContent()).toContain('Streak 3 · +50 bonus');
+      expect(await page.locator('.rz-answered-team, .rz-team-player, .rz-outcome').evaluateAll(nodes => nodes.every(node => {
+        const r = node.getBoundingClientRect();
+        return r.width > 0 && r.height > 0 && r.left >= 55 && r.top >= 55 && r.right <= 1865 && r.bottom <= 1025;
+      }))).toBe(true);
+      expect(await page.locator('.rz-answered-team').evaluateAll(nodes => nodes.every(node => node.scrollHeight <= node.clientHeight))).toBe(true);
     }
   } finally { await browser.close(); }
 }, 60_000);
