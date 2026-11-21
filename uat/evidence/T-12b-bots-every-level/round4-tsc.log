@@ -1,0 +1,9 @@
+games/tabao-rush/src/rules/bots-every-level.test.ts(308,5): error TS2322: Type '{ [x: number]: Station | { content: { id: number; kind: "plate"; container: "cup"; contents: never[]; processes: never[]; place: { kind: "counter"; tile: number; }; }; kitchen?: string; container?: Container; ... 16 more ...; turned: boolean; } | { ...; }; }' is not assignable to type 'Readonly<Record<number, Station>>'.
+  'number' index signatures are incompatible.
+    Type 'Station | { content: { id: number; kind: "plate"; container: "cup"; contents: never[]; processes: never[]; place: { kind: "counter"; tile: number; }; }; kitchen?: string; container?: Container; ... 16 more ...; turned: boolean; } | { ...; }' is not assignable to type 'Station' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+      Type '{ supply: Item[] | undefined; kitchen?: string; container?: Container; rejection?: { readonly reason: Rejection; readonly until: number; }; ... 15 more ...; turned: boolean; }' is not assignable to type 'Station' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+        Types of property 'supply' are incompatible.
+          Type 'Item[] | undefined' is not assignable to type 'readonly Item[]'.
+            Type 'undefined' is not assignable to type 'readonly Item[]'.
+
+CHECK_EXIT=2

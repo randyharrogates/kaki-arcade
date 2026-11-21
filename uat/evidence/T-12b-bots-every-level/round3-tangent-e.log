@@ -1,0 +1,53 @@
+
+ RUN  v4.1.12 /Users/randy/projects/personal/web-apps/kaki-arcade-wt/T-12b
+
+{"level":4,"seed":808,"dishes":13,"score":676,"expired":9,"stars":0,"longest":2.5,"p95":0.3869589999999903,"served":["char-kway-teow","kopi-teh","satay"]}
+{"level":4,"seed":809,"dishes":10,"score":715,"expired":10,"stars":0,"longest":4.1,"p95":0.28474999999980355,"served":["chicken-rice","char-kway-teow","satay","kopi-teh"]}
+{"level":4,"seed":810,"dishes":10,"score":443,"expired":10,"stars":0,"longest":4.15,"p95":0.5299580000000788,"served":["chicken-rice","kopi-teh","char-kway-teow"]}
+{"level":4,"seed":811,"dishes":10,"score":521,"expired":11,"stars":0,"longest":4.1,"p95":0.3478750000012951,"served":["chicken-rice","kopi-teh","char-kway-teow","satay"]}
+{"perf":true,"level":4,"samples":37800,"p95":0.39962500000001455,"p99":0.6443750000016735}
+{"scaling":true,"level":4,"seed":808,"size":2,"dishes":5}
+{"scaling":true,"level":4,"seed":808,"size":4,"dishes":7}
+{"scaling":true,"level":4,"seed":808,"size":8,"dishes":13}
+{"scaling":true,"level":4,"seed":809,"size":2,"dishes":5}
+{"scaling":true,"level":4,"seed":809,"size":4,"dishes":10}
+{"scaling":true,"level":4,"seed":809,"size":8,"dishes":10}
+{"humanPlate":true,"seed":808,"firstLift":501,"wrongJob":true,"binned":false,"delivered":true,"served":3}
+{"humanPlate":true,"seed":809,"firstLift":501,"wrongJob":true,"binned":false,"delivered":true,"served":3}
+{"humanPlate":true,"seed":810,"firstLift":1023,"wrongJob":true,"binned":false,"delivered":true,"served":2}
+ ❯ games/tabao-rush/src/rules/bots-every-level.test.ts (22 tests | 3 failed | 16 skipped) 23911ms
+   × TR-053 preserves a human partial plate (seed 808) 904ms
+   × TR-053 preserves a human partial plate (seed 809) 819ms
+   × TR-053 preserves a human partial plate (seed 810) 818ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  games/tabao-rush/src/rules/bots-every-level.test.ts > TR-053 preserves a human partial plate (seed 808)
+ FAIL  games/tabao-rush/src/rules/bots-every-level.test.ts > TR-053 preserves a human partial plate (seed 809)
+ FAIL  games/tabao-rush/src/rules/bots-every-level.test.ts > TR-053 preserves a human partial plate (seed 810)
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ games/tabao-rush/src/rules/bots-every-level.test.ts:178:25
+    176|   }
+    177|   process.stdout.write(JSON.stringify({humanPlate:true,seed,firstLift,…
+    178|   expect.soft(wrongJob).toBe(false);
+       |                         ^
+    179|   expect.soft(delivered || !!items(s).find(i=>i.id===id)?.contents?.so…
+    180|   expect.soft(binned).toBe(false);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 3 passed | 16 skipped (22)
+   Start at  13:32:51
+   Duration  24.26s (transform 205ms, setup 0ms, import 258ms, tests 23.91s, environment 0ms)
+
+
+CHECK_EXIT=1

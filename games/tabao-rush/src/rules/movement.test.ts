@@ -472,3 +472,16 @@ describe('Wok Kaki pure movement', () => {
     expect(tabaoRush.results(end).score).toBe(0);
   });
 });
+
+it('TR-053/TR-020 lets ordinary movement escape rounded contact without moving into a cook', () => {
+  const level=map(['########','#......#','#......#','#......#','#......#','########']);
+  // Captured from level 7, seed 808: squared separation is 8e-17 below
+  // the sweep tolerance. Including t=0 in every sweep used to freeze both cooks.
+  const before=[cook(3.5569715681097827,3.4999999999914833),cook(3.1999999999036457,3.453402795231421,'p2')];
+  const away=moveCooks(level,before,input(1,0),0);
+  expect(required(away[0]).x).toBeGreaterThan(required(before[0]).x+0.049);
+  invariants(level,away);
+  const toward=moveCooks(level,before,input(-1,0),0);
+  expect(required(toward[0]).x).toBeGreaterThanOrEqual(required(before[0]).x-1e-8);
+  invariants(level,toward);
+});

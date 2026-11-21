@@ -1,0 +1,17 @@
+
+ RUN  v4.1.12 /Users/randy/projects/personal/web-apps/kaki-arcade-wt/T-12b
+
+{"matrix":true,"level":8,"seed":808,"size":4,"dishes":8,"score":604,"stars":0,"expired":8,"served":{"rojak":2,"char-kway-teow":1,"laksa":1,"satay":2,"chicken-rice":1,"kopi-teh":1}}
+{"matrix":true,"level":8,"seed":808,"size":8,"dishes":14,"score":1052,"stars":0,"expired":8,"served":{"rojak":2,"char-kway-teow":3,"kopi-teh":3,"laksa":2,"satay":2,"kaya-toast":1,"chicken-rice":1}}
+{"matrix":true,"level":8,"seed":809,"size":4,"dishes":11,"score":879,"stars":1,"expired":5,"served":{"satay":4,"char-kway-teow":5,"laksa":2}}
+{"matrix":true,"level":8,"seed":809,"size":8,"dishes":14,"score":1112,"stars":1,"expired":6,"served":{"char-kway-teow":6,"satay":3,"laksa":4,"chicken-rice":1}}
+{"matrix":true,"level":8,"seed":810,"size":8,"dishes":12,"score":842,"stars":0,"expired":10,"served":{"char-kway-teow":4,"laksa":2,"chicken-rice":2,"kaya-toast":1,"kopi-teh":2,"rojak":1}}
+{"matrix":true,"level":8,"seed":811,"size":8,"dishes":12,"score":1023,"stars":0,"expired":7,"served":{"kaya-toast":1,"satay":5,"rojak":3,"kopi-teh":2,"char-kway-teow":1}}
+
+ Test Files  1 passed (1)
+      Tests  6 passed | 60 skipped (66)
+   Start at  13:55:18
+   Duration  18.04s (transform 355ms, setup 0ms, import 442ms, tests 17.48s, environment 0ms)
+
+
+CHECK_EXIT=0

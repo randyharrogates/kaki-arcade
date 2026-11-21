@@ -1,0 +1,19 @@
+
+ RUN  v4.1.12 /Users/randy/projects/personal/web-apps/kaki-arcade-wt/T-12b
+
+{"cadence":"authored","level":1,"seed":808,"size":4,"served":15,"score":1558,"expired":1}
+{"cadence":"authored","level":1,"seed":808,"size":8,"served":17,"score":1705,"expired":3}
+{"cadence":"authored","level":1,"seed":809,"size":4,"served":15,"score":1536,"expired":2}
+{"cadence":"authored","level":1,"seed":809,"size":8,"served":17,"score":1699,"expired":3}
+{"cadence":"main","level":1,"seed":808,"size":4,"served":15,"score":1558,"expired":1}
+{"cadence":"main","level":1,"seed":808,"size":8,"served":17,"score":1705,"expired":3}
+{"cadence":"main","level":1,"seed":809,"size":4,"served":15,"score":1536,"expired":2}
+{"cadence":"main","level":1,"seed":809,"size":8,"served":17,"score":1699,"expired":3}
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  14:07:29
+   Duration  11.68s (transform 237ms, setup 0ms, import 293ms, tests 11.30s, environment 0ms)
+
+
+CHECK_EXIT=0
