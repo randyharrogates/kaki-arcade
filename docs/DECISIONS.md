@@ -2335,3 +2335,21 @@ triggers delivery. This corrects the earlier incomplete architecture paste block
 **D-390 · 2026-11-22 · Claude, integrator, from the X-08 soak** (PERF-030, NFR-REL; D-385, D-388).
 - **PERF-030 memory growth compares the host heap at matching points, after every game has loaded once.** The 15-minute all-games run (cycle3-1122) took its baseline after Wok Kaki, before Rabakz had ever loaded. The heap stayed at 22.6–23.9 MB through Ali Bomb, then rose to 34.4 MB when Rabakz started and stayed there. That 55.8 % rise is the third game's working set, not growth over time. From now on, the warm-up is one complete cycle of every installed game. The baseline is the host heap after a forced GC at the game picker once that cycle ends. The end value is the same reading at the picker after the last completed cycle. Growth is end ÷ baseline − 1, and the 10 % threshold is unchanged. The 30 s samples remain for the gap rule and the report.
 - Options: (a) cycle warm-up and picker-to-picker comparison (chosen: it compares like with like and keeps the threshold); (b) first sample to last sample (counts loading a different game as a leak); (c) per-game baselines (more complex; a leak that spans games could hide between baselines).
+
+**D-391 · 2026-11-22 · Claude, integrator, under D-345** (TR-001, TR-003, TR-041; builds T-23) — **What a Wok Kaki order card shows: one picture per part of the dish, as it goes on the plate (option E).** Randy asked whether the step icons make a dish plain. They did not: chicken rice showed rice pot · chop · chop · plate and never said chicken or cucumber, and recipes with more than three steps merged repeats (rojak's three chops became one icon). Board: https://claude.ai/artifact/X5ioWNJUtKB4imsjXdGwfy (rebuild `python3 tools/boards/board_order_cards.py` in the T-23 worktree). Every option is drawn from the real items and step-icon atlases.
+- **Chosen: E, result icons in one row** on today's 178 × 144 co-op and 144 × 144 versus cards. Each card shows the dish's parts in their finished state from the items atlas (`portion-<ingredient>-<state>`), with no merging, then rojak's mix step, then the container if the row still fits. The rows:
+  - chicken rice: rice · chicken · cucumber · plate;
+  - rojak: pineapple · turnip · cucumber · mix (the plate is dropped because the row is full);
+  - satay: satay · cucumber · plate;
+  - kaya toast set: bread with kaya · drink · plate;
+  - laksa: broth · noodles · bowl;
+  - char kway teow: kway teow · plate;
+  - kopi / teh: the cup.
+- Icons are 34 px (D-386 floor), or 28 px on four-icon versus cards (D-387 gaps). The HUD band and kitchen view are unchanged: 47 px co-op and 42 px versus clearance, as today.
+- Cost: no new art. At most 32 uncached icon draws per frame at eight orders, or one cached blit per card. Half-detail hosts must also load the full-detail items page (+236,252 bytes, PERF-023). The process now shows in the state of each part (chopped, grilled, cooked), which TR-003's station order still drives; the game doc's §4 already names the parts ("chop chicken → chop cucumber").
+- Options not taken:
+  - A, today's process icons, does not say what to bring.
+  - B, the same pictures on a 233 px card, covers the kitchen's bottom edge and crates.
+  - C, ingredient → station lines, needs 377 px cards.
+  - D, a golden 233 × 144 card, wraps the co-op row and covers 157 px of kitchen.
+- Randy may overrule.
