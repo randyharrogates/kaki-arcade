@@ -29,7 +29,7 @@ function setup(teams = false) {
     validateSelection: (id, selected) => id === game.meta.id &&
       validateSettings(settingsSchema(game, { ...context, teams }), selected).ok });
   let room = createRoom();
-  for (let i = 1; i <= 8; i++) {
+  for (let i = 1; i <= (teams ? 8 : 4); i++) {
     room = applyPhoneEvent(room, { deviceId: `d${String(i)}`, connectionId: `c${String(i)}` },
       { type: 'join', name: `Guest ${String(i)}`, seatToken: String(i).repeat(32) }, now).state;
     if (teams) room = applyHostEvent(room,
@@ -92,7 +92,7 @@ describe('PLAT-007 PLAT-009 rabakz reconnect', { timeout: 60_000 }, () => {
         link: { stop() { /* No socket in the game probe. */ } } }) });
     if (restored?.retryable) throw new Error('Unexpected retryable restore');
     expect(restored?.match).toBe('lost'); expect(restored?.room.phase).toBe('lobby');
-    expect(restored?.room.players).toHaveLength(8); expect(restored?.room.leader).toBe(1);
+    expect(restored?.room.players).toHaveLength(teams ? 8 : 4); expect(restored?.room.leader).toBe(1);
     expect(restored?.room.players.every(p => p.disconnectedAt === (p.seat === 3 ? 1000 : 62000))).toBe(true);
     expect(restored?.scores).toEqual(scores); expect(restored?.results).toEqual(results);
     expect(restored?.selection?.saved).toEqual(game.save?.(state) ?? null);

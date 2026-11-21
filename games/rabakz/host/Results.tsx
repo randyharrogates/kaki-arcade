@@ -61,13 +61,14 @@ export function ResultsFrame({ view, board, reduced, slow, frozenAt }: {
   const end = view.phase === 'over';
   const solo = end && board.players.length === 1 && board.teams.length === 0;
   if (end && !solo) return FinalPodium({ board, reduced, slow, frozenAt });
-  const teamHeight = board.teams.length && !end ? tvType.title * lineHeight.body + space[5] : 0;
+  const teamHeight = board.teams.length && !end ? (tvType.title * lineHeight.body + space[5]) * (board.teams.length > 2 ? 2 : 1) : 0;
   // Budget against the shell reserve before selecting the row/podium rhythm.
   // Retain one row-entrance distance below the body while rows settle into place.
   const finalHeight = RESULTS_HEIGHT - (FINAL_HINT_BAND - SCREEN.safe) - space[13];
   const height = end ? finalHeight : RESULTS_HEIGHT - teamHeight - tvType.body * lineHeight.body - space[5];
   const list = end ? [] : board.ordered;
   const grouped = board.teams.length > 0;
+  const multi = board.teams.length > 2;
   const groupStarts = list.flatMap((p, i) => p.team !== undefined && (i === 0 || p.team !== list[i - 1]?.team) ? [i] : []);
   const groupHeight = space[55] + space[5];
   const unteamedStart = grouped ? list.findIndex(p => p.team === undefined) : -1;
@@ -75,16 +76,16 @@ export function ResultsFrame({ view, board, reduced, slow, frozenAt }: {
   const bodyHeight = height;
   return <section data-fit="fits" class="rz-frame rz-results" data-theme="rabakz" data-final={end || undefined} style={inlineStyle({ '--rz-name-fr': `${String(PHI)}fr`, '--rz-edge': cssLength(EDGE_WIDTH), '--rz-podium-line': String(lineHeight.body) })}>
     <header class="rz-header"><h1>{end ? 'Final results' : <>Scoreboard <span class="rz-round-label">after question {board.round}</span></>}</h1><span>{!end && `Leader can continue · automatic after ${String(SCOREBOARD_STEPS * STEP_MS / 1000)} s`}</span></header>
-    {board.teams.length > 0 && !end && <div class="rz-team-totals">{board.teams.map(t => <div class="rz-team-panel" key={t.id}><TeamChip team={t.id} /><span class="rz-total">{t.score}</span><span class="rz-delta" data-chip={t.delta !== 0 || undefined}>{signedPoints(t.delta)}</span></div>)}</div>}
+    {board.teams.length > 0 && !end && <div class="rz-team-totals" style={multi ? { gridTemplateColumns: 'repeat(2, minmax(0, 1fr))' } : {}}>{board.teams.map(t => <div class="rz-team-panel" key={t.id}><span>{board.teams.filter(other => other.score === t.score).length > 1 ? '=' : ''}{t.place}</span><TeamChip team={t.id} /><span class="rz-total">{t.score}</span><span class="rz-delta" data-chip={t.delta !== 0 || undefined}>{signedPoints(t.delta)}</span></div>)}</div>}
     {!end && <div class="rz-column-headings"><span /><span /><span /><span class="rz-score-area"><span>Points</span><span>Gained</span></span></div>}
     <div class="rz-results-body" style={inlineStyle({ height: cssLength(bodyHeight), ...(end ? { position: 'absolute', width: cssLength(SCREEN.innerWidth), top: cssLength(SCREEN.safe + RESULTS_HEADER_HEIGHT + RESULTS_HEADER_GAP + (finalHeight - bodyHeight) / 2), marginTop: '0' } : {}) })}>
       {solo && <div class="rz-solo"><strong class="rz-podium-name"><span class="rz-seat-number" style={inlineStyle({ background: board.players[0]?.colour ?? COLOUR_TOKENS['seat-1'], color: SEAT_NUMERAL })}>{board.players[0]?.seat}</span><span class="rz-rank-name">{board.players[0]?.name}</span></strong><span class="rz-solo-total">{board.players[0]?.score} pts</span>{view.soloBest !== undefined && <SoloBest value={view.soloBest} fresh={view.newBest} reduced={reduced} slow={slow} />}</div>}
       <div class="rz-ranked-region" style={inlineStyle({ position: 'absolute', left: '0', top: cssLength(0), width: cssLength(SCREEN.innerWidth), height: cssLength(height) })}>
       {list.map((p, index) => {
         const box = rowPosition(index, grouped);
-        if (grouped) box.y += groupStarts.filter(start => start <= index).length * groupHeight;
+        if (grouped && !multi) box.y += groupStarts.filter(start => start <= index).length * groupHeight;
         if (unteamedStart > 0 && index >= unteamedStart) box.y += unteamedGap;
-        return <>{grouped && groupStarts.includes(index) && <div class="rz-group-label" style={inlineStyle({ position: 'absolute', top: cssLength(box.y - groupHeight), height: cssLength(groupHeight) })}>{p.team !== undefined && <TeamChip team={p.team} />}{p.team === undefined ? 'No team' : null}</div>}<PlayerRow key={p.id} player={p} index={index} box={box} reduced={reduced} slow={slow} frozenAt={frozenAt} compact={grouped} final={end} /></>;
+        return <>{grouped && !multi && groupStarts.includes(index) && <div class="rz-group-label" style={inlineStyle({ position: 'absolute', top: cssLength(box.y - groupHeight), height: cssLength(groupHeight) })}>{p.team !== undefined && <TeamChip team={p.team} />}{p.team === undefined ? 'No team' : null}</div>}<PlayerRow key={p.id} player={p} index={index} box={box} reduced={reduced} slow={slow} frozenAt={frozenAt} compact={grouped} final={end} /></>;
       })}
       </div>
     </div>
@@ -110,6 +111,7 @@ function FinalPodium({ board, reduced, slow, frozenAt }: {
   board: Standings; reduced: boolean; slow: number; frozenAt?: number | undefined;
 }) {
   const steps = finalPodiumModel(board);
+  const multi = board.teams.length > 2;
   const rest = board.teams.length ? board.players.filter(p => p.team === undefined) : board.players.filter(p => p.place > 3);
   // One body line plus its two 5px font-clearance pads; the seat is 55px.
   const rowHeight = Math.max(space[55], tvType.body * lineHeight.body + space[5] * 2);
@@ -129,9 +131,9 @@ function FinalPodium({ board, reduced, slow, frozenAt }: {
   return <section class="rz-frame rz-results" data-team-podium data-final="true" data-theme="rabakz" data-fit={bodyHeight <= height ? 'fits' : 'failed'} style={inlineStyle({ '--rz-name-fr': `${String(PHI)}fr`, '--rz-podium-line': String(lineHeight.body), '--rz-edge': cssLength(EDGE_WIDTH), '--rz-member-gap': cssLength(space[13]), '--rz-column-gap': cssLength(space[21]) })}>
     <header class="rz-header"><h1>Final results</h1><span /></header>
     <div class="rz-results-body" style={inlineStyle({ position: 'absolute', width: cssLength(SCREEN.innerWidth), height: cssLength(bodyHeight), top: cssLength(SCREEN.safe + RESULTS_HEADER_HEIGHT + RESULTS_HEADER_GAP + (height - bodyHeight) / 2), marginTop: '0' })}>
-      <div class="rz-podium" style={inlineStyle({ height: cssLength(contentHeight) })}>{steps.map(step => <PodiumStep key={step.place} level={step.place - 1} reduced={reduced} slow={slow}>
+      <div class="rz-podium" style={inlineStyle({ height: cssLength(contentHeight), ...(multi ? { display: 'grid', gridTemplateColumns: `repeat(${String(steps.length)}, minmax(0, 1fr))` } : {}) })}>{steps.map(step => <PodiumStep key={step.place} level={step.place - 1} reduced={reduced} slow={slow}>
         <strong class="rz-step-place">{step.label}</strong>
-        <div class="rz-step-members" data-columns={step.teams.length || 1}>
+        <div class="rz-step-members" data-columns={step.teams.length || 1} style={multi ? { gridTemplateColumns: `repeat(${String(step.teams.length || 1)}, minmax(0, 1fr))` } : {}}>
           {step.teams.length ? step.teams.map(team => <div data-final-team key={team.id} data-team={team.id}>
             <div class="rz-group-label" data-final-team-title><TeamChip team={team.id} /></div>
             <div class="rz-total" data-final-team-total><Score from={team.before} to={team.score} index={0} reduced={reduced} slow={slow} frozenAt={frozenAt} /> pts</div>

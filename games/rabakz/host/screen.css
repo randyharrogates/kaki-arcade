@@ -190,3 +190,21 @@
 .rz-header-detail .rz-double-chip, .rz-header-detail .rz-play-best { font-size: inherit; }
 
 .rz-clock { position: absolute; }
+
+/* RZ-012: four groups share the existing footer reserve in two columns. */
+.rz-answered-teams[data-multi] { gap: var(--ka-space-13) var(--ka-space-21); }
+.rz-answered-teams[data-multi] .rz-team-members { grid-template-rows: none; grid-auto-flow: row; }
+.rz-answered-teams[data-multi] .rz-answered-team > header { margin-bottom: 0; }
+
+/* Uneven multi-team rows share the reserve by membership, including reveal. */
+.rz-answered-teams[data-multi] { align-content: start; grid-template-rows: var(--rz-team-rows); }
+.rz-answered-teams[data-multi] .rz-answered-team > header,
+.rz-answered-teams[data-multi] .rz-team-chip { height: var(--ka-space-34); }
+.rz-answered-teams[data-multi] .rz-team-members { grid-auto-rows: var(--ka-space-55); row-gap: var(--ka-space-5); }
+
+/* RZ-012: block and inline line boxes must obey the fit model's token budget.
+   At 3–4 teams the status reads "⊘ 1500" on one line (no "pts"; the accessible text keeps it). */
+.rz-answered-teams[data-multi] .rz-answered-team { height: var(--rz-team-height); }
+.rz-answered-teams[data-multi] .rz-answered-team > header,
+.rz-answered-teams[data-multi] .rz-team-chip { line-height: var(--ka-space-34); }
+.rz-answered-teams[data-multi] .rz-team-player { height: var(--ka-space-55); }

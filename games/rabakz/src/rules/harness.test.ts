@@ -82,14 +82,14 @@ describe('Rabakz through the harness', { timeout: 60_000 }, () => {  // Whole ma
     expect(replay.finalHash).toBe(replayMatch(rabakz, roundTrip(b.recording())).finalHash);
   });
 
-  it('RZ-016 eight players in two teams finish with team standings', () => {
+  it('RZ-016 eight players in four teams finish with team standings', () => {
     const match = createMatch(rabakz, { seed: 42, players: 8, teams: true, context });
     const bots = createBots(match, { seed: 3 });
     for (let i = 0; i < 40_000 && !match.isOver; i += 1) bots.step();
     const results = match.results();
     expect(match.isOver).toBe(true);
     expect(results.mode).toBe('teams');
-    expect(results.teams).toHaveLength(2);
+    expect(results.teams).toHaveLength(4);
     expect(replayMatch(rabakz, roundTrip(match.recording())).matches).toBe(true);
   });
 });
