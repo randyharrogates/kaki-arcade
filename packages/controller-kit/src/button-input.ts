@@ -15,7 +15,7 @@ export function buttonRouter(callbacks: ButtonCallbacks) {
       else if ((import.meta as ImportMeta & { env: { DEV: boolean } }).env.DEV) (Reflect.get(globalThis, '__kakiSoakPressReceipt') as ((receipt: Record<string, unknown>) => void) | undefined)?.({ at: performance.timeOrigin + performance.now(), stage: 'phone-drop', target: id, reason: 'target-already-held' });
     }
   };
-  return { route, clear() { for (const pointer of [...pointers.keys()]) route(pointer, null); } };
+  return { route, retain(active: (pointer: number) => boolean) { for (const pointer of pointers.keys()) if (!active(pointer)) route(pointer, null); }, clear() { for (const pointer of [...pointers.keys()]) route(pointer, null); } };
 }
 export interface Vibrator { vibrate?: (duration: number) => unknown }
 /** A brief tactile tick; vibration is optional and may be denied by browser policy. */
@@ -32,7 +32,7 @@ export function unscaledBox(box: { left: number; top: number; width: number; hei
 interface ControlTarget extends EventTarget { setPointerCapture(id: number): void }
 /** Controls' DOM event wiring, injectable so every release route is tested without a DOM. */
 export function bindControlEvents(node: ControlTarget, windowTarget: EventTarget, documentTarget: EventTarget & { readonly hidden: boolean }, options: ButtonCallbacks & { hit(event: PointerEvent): string | null; slide?: boolean }) {
-  const active = new Map<number, string | null>();
+  const active = new Map<number, { id: string | null; pointerType: string }>();
   const router = buttonRouter(options);
   const down = (raw: Event) => {
     const event = raw as PointerEvent;
@@ -46,14 +46,26 @@ export function bindControlEvents(node: ControlTarget, windowTarget: EventTarget
       if ((import.meta as ImportMeta & { env: { DEV: boolean } }).env.DEV) (Reflect.get(globalThis, '__kakiSoakPressReceipt') as ((receipt: Record<string, unknown>) => void) | undefined)?.({ at: performance.timeOrigin + performance.now(), stage: 'phone-drop', reason: 'hit-rejected' });
       return;
     }
-    if ((import.meta as ImportMeta & { env: { DEV: boolean } }).env.DEV && active.get(event.pointerId) === id) (Reflect.get(globalThis, '__kakiSoakPressReceipt') as ((receipt: Record<string, unknown>) => void) | undefined)?.({ at: performance.timeOrigin + performance.now(), stage: 'phone-drop', target: id, reason: 'pointer-already-held' });
-    event.preventDefault(); active.set(event.pointerId, id);
+    if ((import.meta as ImportMeta & { env: { DEV: boolean } }).env.DEV && active.get(event.pointerId)?.id === id) (Reflect.get(globalThis, '__kakiSoakPressReceipt') as ((receipt: Record<string, unknown>) => void) | undefined)?.({ at: performance.timeOrigin + performance.now(), stage: 'phone-reset', target: id, reason: 'stale-pointer-reset' });
+    event.preventDefault();
+    // A down is a new press, even when the previous up never reached this binding.
+    active.delete(event.pointerId);
+    router.route(event.pointerId, null);
+    // A primary down starts a new sequence for this device type. Mouse has only
+    // one pointer; buttons=1 also confirms that no other mouse button is held.
+    // Never discard another device type or a real secondary touch.
+    for (const [pointer, previous] of active) {
+      if (previous.pointerType === event.pointerType &&
+          (event.isPrimary || (event.pointerType === 'mouse' && event.buttons === 1))) active.delete(pointer);
+    }
+    router.retain(pointer => active.has(pointer));
+    active.set(event.pointerId, { id, pointerType: event.pointerType });
     node.setPointerCapture(event.pointerId); router.route(event.pointerId, id);
   };
   const move = (raw: Event) => {
     const event = raw as PointerEvent;
     if (!active.has(event.pointerId)) return;
-    const id = options.hit(event), original = active.get(event.pointerId);
+    const id = options.hit(event), original = active.get(event.pointerId)?.id;
     router.route(event.pointerId, options.slide || id === original ? id : null);
     if (!options.slide && id !== original) active.delete(event.pointerId);
   };

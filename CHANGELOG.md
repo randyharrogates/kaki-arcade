@@ -2,6 +2,21 @@
 
 Newest first. One entry per closed slice, naming the requirement IDs.
 
+## 2026-11-22 — C-54 phone presses
+
+- A new tap on a phone button always counts, even if the previous release was never delivered (CTRL-001, CTRL-002, C-54).
+
+## 2026-11-22 — C-52 picker retarget, C-53 phone header status
+
+- The game picker's moves start from the tiles as drawn, so two quick moves no longer jump (PLAT-020, C-52).
+- Landscape phone status text has its own clipped column and short team refusals, so it no longer runs under "Connected" (CTRL-001, PLAT-025, C-53).
+
+## 2026-11-22 — C-51 controller fits
+- C-51: on a sideways phone the top bar stays one line, so the controls no longer get cut off when the bar shows a setting or "Paused" (CTRL-001, CTRL-002; D-394).
+
+## 2026-11-22 — C-50 final hint
+- C-50: the TV's end-of-game hint now names the phone or the keyboard by whoever is driving the TV, instead of switching to keyboard copy for good (PLAT-022, PLAT-024; D-393).
+
 ## 2026-11-22 — C-49 late taps kept
 - C-49: a phone press is no longer lost when the TV updates the phone's controls at the same moment, as long as the pressed button still means the same and is enabled (NFR-REL; D-392).
 

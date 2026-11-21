@@ -79,11 +79,24 @@ export function controllerLayout(view: PhoneView): Layout | null | undefined {
 /** D-355: a single status accompanies the controller, never a phone picker. */
 export function selectionStatus(view: PhoneView): string | null {
   const setup = view.teamSetup;
-  if (setup?.screen === 'teams') return `${setup.notice ? `${setup.notice} · ` : ''}You are on ${TEAM_LABELS[setup.players.find(p => p.seat === view.seat)?.team ?? 0]} · Stick to move${view.leader ? '' : ` · ${view.picker?.leaderName ?? view.roomLeaderName ?? 'The leader'} starts`}`;
+  if (setup?.screen === 'teams') {
+    // PLAT-025: the TV keeps the full explanation; the phone names the refusal first.
+    if (setup.notice) return phoneTeamNotice(setup.notice);
+    return `${TEAM_LABELS[setup.players.find(p => p.seat === view.seat)?.team ?? 0]} · Stick to move`;
+  }
   if (setup?.screen !== 'choice') return null;
   if (!view.leader) return `${view.picker?.leaderName ?? view.roomLeaderName ?? 'The leader'} chooses`;
   const fields = setup.settings?.fields ?? [];
   const row = setup.focus?.row ?? 0;
   const field = fields[row];
-  return field ? `${field.label}: ${fieldSummary(field)} · ← → change` : setup.teamsOffered && row === fields.length ? `Teams ${setup.enabled ? 'on' : 'off'} · ← → change` : 'Circle to start · Cross back';
+  return field ? `${field.label}: ${fieldSummary(field)}` : setup.teamsOffered && row === fields.length ? `Teams ${setup.enabled ? 'on' : 'off'}` : 'Circle to start';
+}
+
+/** CTRL-001 / PLAT-025: keep team refusals meaningful inside the compact bar. */
+export function phoneTeamNotice(notice: string): string {
+  const empty = /(?:can't leave )?(Red|Blue|Green|Yellow)(?:: it)? needs at least one player\.?$/.exec(notice);
+  if (empty) return `${empty[1] ?? ''} needs a player`;
+  const full = /Teams hold up to (\d+)\./.exec(notice);
+  if (full) return `Team limit: ${full[1] ?? ''}`;
+  return notice;
 }

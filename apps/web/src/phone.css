@@ -96,7 +96,7 @@
 .phone-session-pill { position: absolute; top: calc(var(--ka-space-5) + var(--ka-space-34) / 2); left: 50%; transform: translate(-50%, -50%); padding: var(--ka-space-5) var(--ka-space-13); border-radius: var(--ka-radius-pill); background: var(--ka-chip); white-space: nowrap; }
 .phone-game-page[data-console-controls="true"] .ka-controller-header { position: relative; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: var(--ka-space-34); padding-right: calc(var(--ka-button-in-play-width-floor) + var(--ka-space-21)); }
 
-.phone-game-controls { position: absolute; inset: 0; }
+.phone-game-controls { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; }
 .phone-game-page[data-blocked="true"] .phone-game-controls { opacity: var(--ka-opacity-ghost); pointer-events: none; }
 .phone-game-veils { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
 /* Absolute layers give every veil a definite viewport box, including while the
@@ -250,4 +250,34 @@
 /* PLAT-022, D-377: portrait Results shows only the rotate prompt; CSS follows orientation at once, before the controller re-measures. */
 @media (orientation: portrait) {
   .phone-game-page[data-results="true"] .phone-game-controls { display: none; }
+}
+
+/* C-51 / Board 4: landscape has one 50 px identity bar. Action targets
+   extend into the outer play margin without taking another row of height. */
+@media (orientation: landscape) {
+  .ka-controller-shell .ka-controller-header,
+  .phone-game-page[data-console-controls="true"] .ka-controller-header,
+  .phone-game-page[data-menu="true"] .ka-controller-header {
+    height: calc(var(--ka-space-34) + var(--ka-space-8) + var(--ka-space-8));
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto auto;
+    grid-template-rows: var(--ka-space-34);
+    gap: var(--ka-space-8);
+    position: relative;
+  }
+  .ka-controller-shell .ka-controller-header .ka-controller-connection { display: contents; }
+  .ka-controller-shell .ka-controller-header .ka-controller-player { grid-column: 1; grid-row: 1; overflow: hidden; }
+  .ka-controller-shell .ka-controller-header .ka-controller-heading,
+  .phone-game-page[data-menu="true"] .ka-controller-header .ka-controller-heading {
+    grid-column: 2; grid-row: 1; min-width: 0;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    font: var(--ka-phone-type-13)/var(--ka-space-21) var(--ka-font-body);
+  }
+  .ka-controller-shell .ka-controller-header .ka-controller-link,
+  .phone-game-page[data-menu="true"] .ka-controller-header .ka-controller-link { grid-column: 3; grid-row: 1; min-width: max-content; }
+  .phone-game-page[data-menu="true"] .ka-controller-header { padding-right: var(--ka-space-13); }
+  .phone-game-page[data-menu="true"] .phone-menu-actions { grid-column: 4; grid-row: 1; height: var(--ka-space-34); min-width: max-content; align-items: start; top: calc(-1 * var(--ka-space-5)); }
+  .phone-game-page .phone-menu-status,
+  .phone-game-page .phone-menu-stats { display: inline; white-space: nowrap; }
+  .phone-game-page .phone-menu-stats::before { content: ' · '; }
+  .phone-game-page .ka-controller-badge { flex-shrink: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 }
