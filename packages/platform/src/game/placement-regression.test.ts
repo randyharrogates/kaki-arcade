@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { cook,tutorial,picker,cards,answers,score,boundary } from './fixtures/controller-layouts';
+import { cook,tutorial,picker,cards,answers,score,boundary } from './fixtures/controller-layouts.fixture';
 import { placeController,motionStatusHeight } from './private-placement';
 
 it.each([[390,844],[844,390],[844,369]])('CTRL-002 existing controller boxes at %i × %i', (width,height) => {
