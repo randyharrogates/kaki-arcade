@@ -51,7 +51,7 @@ Wave 1 issues are pure rules with unit tests; nothing is drawn.
 | T-14 | Versus: 3 arenas side by side on one screen, team colour themes, normalised scoring, the cross-kitchen interactions chosen on board 3 | TR-052, TR-058, PLAT-025 | T-17, C-11, G-03 | 3 | todo |
 | T-14a | Versus rules and the three arenas: mirrored kitchens, teams, shared pantry, trade across, gold order, sabo, normalised score (D-347) | TR-052, TR-058, TR-057, PLAT-025 | T-11 | 3 | todo |
 | T-14b | Versus TV screen (board 3 `vs`) with team colour themes | TR-052, TR-061, PLAT-025 | T-14a | 3 | todo |
-| T-14c | Bots in versus fill each team to the chosen size | TR-053, TR-052 | T-14a, T-12b | 3 | todo |
+| T-14c | Bots in versus fill each team to the chosen size | TR-053, TR-052 | T-14a, T-12b | 3 | merged 2026-11-21 |
 | T-18 | The renderer draws served dishes from the composition fields (portion anchors, containment footprints, outline flags) in `assets/src/pipeline.json`; half-detail metadata anchors are not halved (ART-PIPELINE §10) | TR-041, TR-040 | T-07, A-10 | 3 | merged 2026-11-19, in progress (closure owes a legible held dish and the 3 m TV check; D-286) |
 
 ## Carried from reviews

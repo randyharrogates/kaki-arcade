@@ -2,6 +2,11 @@
 
 Newest first. One entry per closed slice, naming the requirement IDs.
 
+## 2026-11-21 — T-14c versus bots merged (D-368, D-374, D-375)
+
+- **Wok Kaki versus (TR-052, TR-053, TR-058):** when teams are uneven, bots fill the smaller team at Ready and leave when the round ends. A phone joining mid-round watches and never takes a bot's place.
+- **Tests:** the bot matrix, every-level and versus tests now take cooks on the TV picker, so main's bot tests pass again; every floor is unchanged.
+
 ## 2026-11-21 — C-02 relay merged (D-119, D-121, D-250, D-267, D-372)
 
 - **Relay (NET-003, NET-004):** the pairing server mints short-lived Cloudflare TURN credentials, meters monthly relay use and stops issuing them at the limit.
