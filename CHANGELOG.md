@@ -2,6 +2,10 @@
 
 Newest first. One entry per closed slice, naming the requirement IDs.
 
+## 2026-11-22 — C-54 phone presses
+
+- A new tap on a phone button always counts, even if the previous release was never delivered (CTRL-001, CTRL-002, C-54).
+
 ## 2026-11-22 — C-52 picker retarget, C-53 phone header status
 
 - The game picker's moves start from the tiles as drawn, so two quick moves no longer jump (PLAT-020, C-52).
