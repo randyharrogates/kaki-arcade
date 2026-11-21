@@ -1,3 +1,4 @@
+import { versusProjectY } from './versus-model';
 import type { Sound } from '@kaki/platform';
 import { createKitchenSound } from './sound';
 import type { SoundHistory } from './sound';
@@ -22,7 +23,7 @@ import { THEMES } from '../../../packages/ui/src/themes';
 import { ON_COLOUR } from '../../../packages/ui/src/colour';
 import { fontStack, tvType } from '../../../packages/ui/src/type';
 import type { Item } from '../src/rules/state';
-import { spriteCapacity, action, cookPosition, DIRECTIONS, FixedPool, flightPose, saboPose, lerp, TILE, DEPTH, projectX, projectY } from './model';
+import { spriteCapacity, action, cookPosition, DIRECTIONS, FixedPool, flightPose, saboPose, transportTick, lerp, TILE, DEPTH, projectX, projectY as coopProjectY } from './model';
 import type { View } from './model';
 import { preload } from './assets';
 import type { Packed, Animation } from './assets';
@@ -89,6 +90,7 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
   const vm=new ViewModel(pool.entries.length);
   function setDepth(node:Node,depth:number){node.depth=depth;}
   function worldX(x:number) { return projectX(x,view.level.width); }
+  function projectY(y:number,height:number,z=0){return view.versus?versusProjectY(y,height,z):coopProjectY(y,height,z);}
   function worldY(y:number) { return projectY(y,view.level.height); }
   function place(packed: Packed | undefined, x: number, y: number, anchor: string | undefined, scale = 1, tint?: number, controlled = false, identity=0) {
     if (!packed) return;
@@ -147,7 +149,6 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
   }
   const saboNodes=new FixedPool<{node:Node|undefined;flight:NonNullable<View['sabo']>[number]|undefined;x:number;y:number}>(2*ITEM_DRAW_CAP,()=>({node:undefined,flight:undefined,x:0,y:0}));
   function isSabo(id:number){for(let i=0;i<(view.sabo?.length ?? 0);i++)if(view.sabo?.[i]?.item.id===id)return true;return false;}
-  function flightTick(item:Item,tick:number){return view.versus&&motion.matches&&item.place.kind==='flight'?item.place.startStep+item.place.duration+(item.place.hop?.duration ?? 0):tick;}
   function drawItems() {
     flying.reset();saboNodes.reset();
     for (let itemIndex=0;itemIndex<view.items.length;itemIndex++) {
@@ -160,7 +161,7 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
         const hand=body?.frame.anchors.hands, rootAnchor=body?.frame.anchors.root;
         x=worldX(cook.x)+(hand && rootAnchor ? hand[0]-rootAnchor[0] : 0); y=worldY(cook.y)+(hand && rootAnchor ? hand[1]-rootAnchor[1] : -55); controlled=true;
       } else if (item.place.kind==='flight') {
-        const pose=flightPose(item,flightTick(item,view.tick),poseBuffer);
+        const pose=flightPose(item,view.tick,poseBuffer);
         const groundX=worldX(pose.x),groundY=worldY(pose.y);
         let handHeight=0;
         const thrower=cookIndex(item.place.thrower);
@@ -189,7 +190,7 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
   function drawSabo(){
     for(let i=0;i<(view.sabo?.length ?? 0);i++){
       const flight=view.sabo?.[i];if(!flight)continue;
-      const pose=saboPose(flight,view.tick,motion.matches,poseBuffer);
+      const pose=saboPose(flight,view.tick,poseBuffer);
       const x=worldX(pose.x),y=worldY(pose.y)-pose.height,begin=pool.used;
       drawItem(flight.item,x,y,true,false);
       for(let j=begin;j<pool.used;j++){const node=pool.entries[j],entry=saboNodes.take();if(!node||!entry)continue;entry.node=node;entry.flight=flight;entry.x=node.x-x;entry.y=node.y-y;setDepth(node,19999);}
@@ -285,13 +286,13 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
     }
     for(let i=0;i<flying.used;i++){
       const entry=flying.entries[i];if(!entry?.item || !entry.node)continue;
-      const pose=flightPose(entry.item,flightTick(entry.item,view.tick+(motion.matches?0:Math.min(1,(now-publishedAt)*60/1000))),poseBuffer);
+      const pose=flightPose(entry.item,transportTick(view.tick,now-publishedAt,motion.matches),poseBuffer);
       const height=pose.height+entry.handHeight*pose.release;
       const factor=entry.shadow?1/(1+height/(TILE*0.5)):1;
       entry.node.sprite.position.set(worldX(pose.x)+entry.x*factor,worldY(pose.y)+entry.y*factor-(entry.shadow?0:height));
       if(entry.shadow){entry.node.sprite.alpha=factor;entry.node.sprite.scale.set(assets.divisor*factor);}
     }
-    for(let i=0;i<saboNodes.used;i++){const entry=saboNodes.entries[i];if(!entry?.node||!entry.flight)continue;const tick=view.tick+(motion.matches?0:Math.min(1,(now-publishedAt)*60/1000));const pose=saboPose(entry.flight,tick,motion.matches,poseBuffer);entry.node.sprite.position.set(worldX(pose.x)+entry.x,worldY(pose.y)-pose.height+entry.y);}
+    for(let i=0;i<saboNodes.used;i++){const entry=saboNodes.entries[i];if(!entry?.node||!entry.flight)continue;const tick=transportTick(view.tick,now-publishedAt,motion.matches);const pose=saboPose(entry.flight,tick,poseBuffer);entry.node.sprite.position.set(worldX(pose.x)+entry.x,worldY(pose.y)-pose.height+entry.y);}
     panels.render(view.tick+(now-publishedAt)*60/1000,motion.matches);
     const progress = motion.matches ? 1 : Math.min(1, (now-stageAt)/duration.slow);
     stage.position.x = lerp(stageFrom,stageTo,kitchenMoveCurve[Math.max(0, Math.round(progress * duration.slow))] ?? 1);

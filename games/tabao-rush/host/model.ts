@@ -99,8 +99,12 @@ export function spriteCapacity(itemDrawCap: number, stationCapacity: number): nu
   return 8 * 5 + ITEM_CAP * (itemDrawCap + 1) + stationCapacity + 1;
 }
 
+/** Both modes keep published throw motion; reduced motion omits only RAF interpolation. */
+export function transportTick(tick:number,elapsedMs:number,reduced:boolean):number {
+  return tick+(reduced?0:Math.min(1,elapsedMs*60/1000));
+}
 /** Sabo is a published transport, separate from ordinary ingredient flights. */
-export function saboPose(flight:NonNullable<View['sabo']>[number],tick:number,reduced:boolean,out:FlightPose):FlightPose {
-  const p=reduced?1:Math.max(0,Math.min(1,(tick-flight.startStep)/(flight.due-flight.startStep)));
+export function saboPose(flight:NonNullable<View['sabo']>[number],tick:number,out:FlightPose):FlightPose {
+  const p=Math.max(0,Math.min(1,(tick-flight.startStep)/(flight.due-flight.startStep)));
   out.x=lerp(flight.start.x,flight.end.x,p);out.y=lerp(flight.start.y,flight.end.y,p);out.height=arcHeight(p);out.release=0;return out;
 }

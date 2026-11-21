@@ -156,7 +156,7 @@ function scanHotPath(planted?:string){
   const dirtyGuards=new Set([
     'hudSeconds!==vm.seconds','hudScore!==vm.score','hudStars!==vm.stars',
     // Versus rasters upload only when their displayed values change.
-    'versus.visible&&row.dirty','versus.visible&&i<versus.count&&piece.dirty','goldDish!==dish||goldNextAt!==(view.gold?.nextAt ?? -1)',
+    'versus.visible&&row.dirty','versus.visible&&i<versus.count&&piece.dirty','gold&&(goldDish!==dish||goldNextAt!==(view.gold?.nextAt ?? -1))',
     'card.patience!==patience||card.urgency!==urgency',
     'r.nameLevel!==view.level||r.nameTile!==station.tile||r.nameType!==station.type',
     'r.rejection!==rejection','colour!==r.colour||seat!==r.seat||!!player?.bot!==r.bot',

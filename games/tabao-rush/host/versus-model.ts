@@ -1,23 +1,45 @@
 /* eslint-disable @typescript-eslint/prefer-for-of -- Publication uses fixed storage. */
 import { TEAM_THEMES } from '../../../packages/ui/src/colour';
-import { projectX, projectY } from './model';
+import { projectX, projectY, TILE, DEPTH } from './model';
 import type { View } from './model';
 
 export function teamTheme(team:number){return TEAM_THEMES[team===0?'red':'blue'];}
 export function orderX(versus:boolean,kitchen:number,index:number):number {
   return versus && kitchen===1 ? 1920-55-5*144-4*13+index*(144+13) : 55+index*((versus?144:178)+13);
 }
+export const VERSUS_CARD_WIDTH=144, VERSUS_CLOCK_WIDTH=1920-2*(55+5*144+4*13+21);
+/** Wall is 1.2 world units tall; crates fit a 120 px sprite centred on row 0. */
+export function versusCameraCentreY(height:number):number {return 55+89+21+1.2*0.5*TILE+height*DEPTH*TILE/2;}
+export function versusProjectY(y:number,height:number,z=0):number {
+  return versusCameraCentreY(height)-(height/2-y)*DEPTH*TILE-z*0.5*TILE;
+}
+export function kitchenTop(height:number):number {
+  return Math.min(versusProjectY(0,height,1.2),versusProjectY(0.5,height)-120,versusProjectY(1,height)-144);
+}
+export function trimPlacement(team:number,width:number,height:number,out:{x:number;y:number;width:number;height:number;colour:string;depth:number}){
+  out.width=7*TILE;out.height=13;out.colour=teamTheme(team).colour;out.depth=30001;
+  out.x=projectX(team===0?0:8,width);out.y=versusProjectY(height,height);return out;
+}
+export function hudPlacement(versus:boolean,index:number,widths:ArrayLike<number>,out:{x:number;y:number;width:number;height:number;visible:boolean}){
+  const width=versus&&index===0?VERSUS_CLOCK_WIDTH:widths[index] ?? 0;
+  let right=1920-55;for(let i=2;i>index;i--)right-=(widths[i] ?? 0)+13;
+  out.x=versus?960-width/2:right-width;out.y=923;out.width=width;out.height=102;out.visible=!versus||index===0;return out;
+}
+export function hatchPosition(view:View,kitchen:string,out:{x:number;y:number}){
+  for(let i=0;i<view.stations.length;i++){const station=view.stations[i];if(!station)continue;const tile=view.level.tiles[station.tile];if(station.type==='serving'&&tile?.kind==='station'&&tile.kitchen===kitchen){out.x=projectX(station.tile%view.level.width+0.5,view.level.width);out.y=(view.versus?versusProjectY:projectY)(Math.floor(station.tile/view.level.width)+0.5,view.level.height);return out;}}
+  out.x=0;out.y=0;return out;
+}
 /** Fixed draw model: kitchen identity follows authored kitchen IDs, never ranking order. */
 export class VersusModel {
-  readonly teams=Array.from({length:2},(_,team)=>({team,kitchen:'',name:teamTheme(team).label,colour:teamTheme(team).colour,x:team===0?55:1920-55-377,y:55,width:377,height:144,score:0,raw:0,stars:0,place:1,orders:0,dirty:true,servedAt:-1000}));
-  readonly pieces=Array.from({length:8},()=>({kind:'',tile:-1,x:0,y:0,stock:-1,dirty:true}));
-  readonly clock={x:960,y:1080-55-102,count:1};
+  readonly trims=Array.from({length:2},()=>({x:0,y:0,width:0,height:0,colour:'',depth:0}));
+  readonly teams=Array.from({length:2},(_,team)=>({team,kitchen:'',name:teamTheme(team).label,colour:teamTheme(team).colour,x:team===0?55:1920-55-377,y:55,width:377,height:89,score:0,raw:0,stars:0,place:1,orders:0,dirty:true,servedAt:-1000}));
+  readonly pieces=Array.from({length:8},()=>({kind:'',tile:-1,x:0,y:0,stock:-1,index:-1,depth:0,dirty:true}));
   count=0; visible=false; winner=-1;
   update(view:View):void {
     this.visible=!!view.versus;
     if(!this.visible)return;
     for(let i=0;i<2;i++){
-      const row=this.teams[i];if(!row)continue;
+      const row=this.teams[i],trim=this.trims[i];if(!row||!trim)continue;trimPlacement(i,view.level.width,view.level.height,trim);
       let standing:NonNullable<View['standings']>[number]|undefined;
       for(let j=0;j<(view.standings?.length ?? 0);j++){const candidate=view.standings?.[j];if(candidate?.team===i)standing=candidate;}
       const kitchenId=view.level.kitchenIds?.[i] ?? '';
@@ -35,16 +57,11 @@ export class VersusModel {
       for(let j=0;j<(twist.tiles?.length ?? 0);j++){
         const tile=twist.tiles?.[j],piece=this.pieces[count++];if(tile===undefined||!piece)continue;
         const stock=twist.kind==='shared-pantry'?(j===0?view.pantry?.ingredient:view.pantry?.plates) ?? 0:twist.kind==='gold-order'&&view.gold?.dish?1:0;
-        piece.dirty=piece.tile!==tile||piece.kind!==twist.kind||piece.stock!==stock;
-        piece.tile=tile;piece.kind=twist.kind;piece.stock=stock;
-        piece.x=projectX(tile%view.level.width,view.level.width);piece.y=projectY(Math.floor(tile/view.level.width),view.level.height);
+        piece.dirty=piece.tile!==tile||piece.kind!==twist.kind||piece.stock!==stock||piece.index!==j;
+        piece.tile=tile;piece.kind=twist.kind;piece.stock=stock;piece.index=j;
+        piece.x=projectX(tile%view.level.width,view.level.width);piece.y=versusProjectY(Math.floor(tile/view.level.width),view.level.height);piece.depth=-0.5;
       }
     }
     this.count=count;
   }
-}
-/** Results presentation data for the integrator's existing results surface. */
-export function versusResultsModel(view:View){
-  const model=new VersusModel();model.update(view);
-  return {teams:model.teams,headline:model.winner<0?'Draw':`${teamTheme(model.winner).label} wins!`};
 }
