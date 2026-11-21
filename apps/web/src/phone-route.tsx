@@ -1,3 +1,4 @@
+import { menuScreen, menuLayout } from './menu-controller';
 import '../../../packages/controller-kit/src/layout.css';
 import '../../../games/rabakz/controller.css';
 import '../../../packages/controller-kit/src/buttons.css';
@@ -174,14 +175,15 @@ export function GameController({ controller, view, send, sessionCommand, removeP
   }, []);
   const [header, setHeader] = useState<Element | null>(null);
   useEffect(() => { setHeader(document.querySelector('.ka-controller-header')); }, []);
-  const needsPictures = view.gameLayout?.controls.some(c => c.kind === 'grid' && c.cells.some(cell => cell.image)) === true;
+  const needsPictures = !menuScreen(view) && view.gameLayout?.controls.some(c => c.kind === 'grid' && c.cells.some(cell => cell.image)) === true;
   const headerHeading = view.gameLayout?.controls.find(c => c.id === 'header-heading' && c.kind === 'text');
   const headerAction = view.gameLayout?.controls.find(c => c.id === 'header-action' && c.kind === 'options' && c.options.length === 1 && (!c.audience || c.audience === 'everyone' || (c.audience === 'leader') === view.leader));
-  const pictureHeading = headerHeading ?? (needsPictures ? view.gameLayout?.controls.find(c => c.kind === 'text' && c.tone === 'note') : undefined);
-  const renderedLayout = pictureHeading && view.gameLayout ? { ...view.gameLayout, controls: view.gameLayout.controls.filter(c => c !== pictureHeading && c !== headerAction) } : view.gameLayout;
+  const pictureHeading = menuScreen(view) ? undefined : headerHeading ?? (needsPictures ? view.gameLayout?.controls.find(c => c.kind === 'text' && c.tone === 'note') : undefined);
+  const consoleMenu = menuScreen(view);
+  const renderedLayout = consoleMenu ? menuLayout : pictureHeading && view.gameLayout ? { ...view.gameLayout, controls: view.gameLayout.controls.filter(c => c !== pictureHeading && c !== headerAction) } : view.gameLayout;
   // Every picture preload settles before controls unlock; failures keep labelled fallbacks.
   const picturesPending = needsPictures && pictures?.id !== gameId;
-  const blocked = !view.connected || view.phase === 'paused';
+  const blocked = !view.connected;
   const veil = !view.connected ? 'lost' : view.phase === 'paused' ? 'paused' : 'playing';
   const veils = useRef<HTMLDivElement>(null);
   const menu = useRef<HTMLButtonElement>(null);
@@ -202,14 +204,14 @@ export function GameController({ controller, view, send, sessionCommand, removeP
     }
   }, [veil, view.leader, header]);
   const notice = !view.connected ? 'Host disconnected. Reconnecting… Your seat is kept for 2 minutes.' : view.phase === 'paused' ? view.waiting?.message ?? (view.leader ? 'Paused.' : 'Paused. Only the leader can quit.') : '';
-  return <div class="phone-game-page" data-console-controls={Boolean(sessionCommand)} data-waiting={Boolean(view.waiting?.message)} data-blocked={blocked} data-theme={controller.theme}>
+  return <div class="phone-game-page" data-menu={consoleMenu} data-paused={view.phase === 'paused'} data-console-controls={Boolean(sessionCommand)} data-waiting={Boolean(view.waiting?.message)} data-blocked={blocked} data-theme={controller.theme}>
     <PhoneLive announcement={notice}/>
-    <ControllerShell {...controller} badge={view.gamePrivateView?.headerBadge} {...(pictureHeading?.kind === 'text' ? { heading: pictureHeading.text } : {})}>
-      {header && headerAction?.kind === 'options' && createPortal(<button class="phone-header-action ka-panel ka-pressable" disabled={blocked} onClick={() => { const option = headerAction.options[0]; if (option && view.gameLayout) send({ control: headerAction.id, revision: view.gameLayout.revision, phase: 'choose', value: option.id }); }}><span class="phone-session-pill">{headerAction.options[0]?.label}</span></button>, header)}
-      {header && sessionCommand && createPortal(<button ref={menu} class="phone-session-button ka-pressable" disabled={blocked} onClick={() => { sessionCommand(); }}><span class="phone-session-pill">Menu</span></button>, header)}
-      <div ref={controls} class="phone-game-controls" inert={blocked || picturesPending} aria-busy={picturesPending} aria-hidden={blocked}>{area && renderedLayout && <LayoutEngine images={pictures?.urls ?? {}} layout={renderedLayout} privateView={view.gamePrivateView} area={area} viewport={area.viewport} isLeader={view.leader} onOutput={output => { if (!blocked && !picturesPending) send(output); }}/>}</div>
+    <ControllerShell {...controller} badge={view.gamePrivateView?.headerBadge} {...(consoleMenu ? { heading: view.waiting?.message ?? (view.phase === 'paused' ? 'Paused' : 'Watch the TV') } : pictureHeading?.kind === 'text' ? { heading: pictureHeading.text } : {})}>
+      {header && !consoleMenu && headerAction?.kind === 'options' && createPortal(<button class="phone-header-action ka-panel ka-pressable" disabled={blocked} onClick={() => { const option = headerAction.options[0]; if (option && view.gameLayout) send({ control: headerAction.id, revision: view.gameLayout.revision, phase: 'choose', value: option.id }); }}><span class="phone-session-pill">{headerAction.options[0]?.label}</span></button>, header)}
+      {header && !consoleMenu && sessionCommand && createPortal(<button ref={menu} class="phone-session-button ka-pressable" disabled={blocked} onClick={() => { sessionCommand(); }}><span class="phone-session-pill">Menu</span></button>, header)}
+      <div ref={controls} class="phone-game-controls" inert={blocked || picturesPending} aria-busy={picturesPending} aria-hidden={blocked}>{area && renderedLayout && <LayoutEngine images={pictures?.urls ?? {}} layout={renderedLayout} privateView={consoleMenu ? null : view.gamePrivateView} area={area} viewport={area.viewport} isLeader={view.leader} onOutput={output => { if (!blocked && !picturesPending) send(output); }}/>}</div>
     </ControllerShell>
-      <div ref={veils} class="phone-game-veils"><Overlap fade tempo="base" identity={veil}>{blocked && <section class="phone-game-veil" tabIndex={-1} role="dialog" aria-modal="true" aria-label={view.connected ? 'Paused' : 'Connection lost'}>
+      <div ref={veils} class="phone-game-veils"><Overlap fade tempo="base" identity={veil}>{(blocked || view.phase === 'paused' && !consoleMenu) && <section class="phone-game-veil" tabIndex={-1} role="dialog" aria-modal="true" aria-label={view.connected ? 'Paused' : 'Connection lost'}>
         <h1>{view.connected ? view.waiting?.countdown ?? view.waiting?.message ?? 'Paused' : 'Reconnecting…'}</h1>
         {view.connected ? <><div class="phone-veil-actions"><button class="ka-pressable" disabled={!view.leader} onClick={() => { sessionCommand?.(); }}>{view.waiting?.message && view.waiting.countdown === null ? 'Carry on without them' : 'Resume'}</button><button class="ka-pressable" disabled={!view.leader} onClick={() => { sessionCommand?.('quit'); }}>Quit to picker</button></div>{!view.leader && <p>Only the leader can quit.</p>}{(Boolean(view.waiting?.message) || view.leader && Boolean(removePlayer)) && <PhonePlayers waiting={Boolean(view.waiting?.message)} players={view.players ?? []} ownSeat={view.seat} remove={view.leader ? removePlayer : undefined}/>}</> : <><p>Your seat is kept for 2 minutes.</p><p>Host disconnected</p></>}
       </section>}</Overlap></div>

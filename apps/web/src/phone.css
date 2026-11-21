@@ -216,3 +216,8 @@
 /* Keep growing lobby copy reachable inside the bounded crossfade layer. */
 .phone-lobby[data-players="true"] > .phone-message { min-height: 0; max-height: 100%; overflow-y: auto; touch-action: pan-y; }
 .phone-lobby[data-players="true"] > .phone-message > * { flex-shrink: 0; }
+
+/* PLAT-023: the paused game is veiled; console controls stay live above it. */
+.phone-game-page[data-menu="true"][data-paused="true"] .ka-controller-play::before { content: ''; position: absolute; inset: 0; background: var(--ka-pause-scrim-colour); opacity: var(--ka-pause-scrim-opacity); pointer-events: none; }
+
+.phone-game-page[data-menu="true"] .phone-game-controls { position: relative; z-index: 1; }

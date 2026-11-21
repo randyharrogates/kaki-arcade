@@ -42,12 +42,15 @@ export interface HostDependencies {
   dial(credentials: HostCredentials | undefined, callbacks: DialCallbacks,
     registerStop: (stop: () => void) => void): Promise<HostLink & { reopened: boolean }>;
   session?: { localPeer?(id: string, peer: SessionPeer): void; command?(action: 'pause' | 'resume' | 'quit', id: string): void; continueResults?(): void; setup?(gameId: string, teams: boolean, firstInRoom?: boolean): Promise<PreparedSetup>; start(gameId: string, room: RoomState, settings?: object, options?: SessionStartOptions): Promise<unknown>; allowsRunningJoin?(teams: boolean): boolean; prefetch?(gameId: string): Promise<unknown>; updateRoom?(room: RoomState): void; stop?(): void; control?(id: string, message: unknown): void; dropped?(id: string): void };
+  menuInput?: (key: string, leader: boolean) => void;
   consoleSettings?: (action: SettingsAction) => void;
   online?: { subscribe(callback: () => void): () => void };
   lifecycle?: { subscribe(callback: (event?: 'pageshow' | 'pagehide' | 'hidden') => void): () => void };
 }
 /** All credentials and peers remain inside this closure; subscribers receive a projection later. */
 export function createHost(deps: HostDependencies, changed: (input: Omit<LobbyInput, 'origin'>) => void) {
+  let settingsOpen = false;
+  let latestSettings: PhoneSettings | undefined;
   let musicWarned = false;
   const selectMusic = (track: string) => {
     try { deps.music?.(track); } catch (error) {
@@ -211,6 +214,11 @@ export function createHost(deps: HostDependencies, changed: (input: Omit<LobbyIn
     if (!data || typeof data !== 'object' || Array.isArray(data)) return;
     const actor = roomAdapter.room.players.find(p => p.connectionId === id && p.disconnectedAt === null);
     if (!actor) return;
+    if (data.control === 'console-menu') {
+      const phase = roomAdapter.room.phase;
+      if ((phase === 'paused' || phase === 'results' || phase === 'lobby' && teamSetup?.screen !== 'teams' && (picker.screen === 'picker' || picker.screen === 'start') || phase === 'lobby' && settingsOpen) && typeof data.key === 'string' && ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Enter', 'Escape'].includes(data.key)) deps.menuInput?.(data.key, actor.seat === roomAdapter.room.leader);
+      return;
+    }
     if (typeof data.control === 'string' && data.control.startsWith('console-settings-')) {
       if (roomAdapter.room.phase !== 'lobby' || picker.screen !== 'lobby' || actor.seat !== roomAdapter.room.leader) return;
       const action = data.control.slice('console-settings-'.length);
@@ -229,6 +237,7 @@ export function createHost(deps: HostDependencies, changed: (input: Omit<LobbyIn
     for (const player of roomAdapter.room.players) if (player.disconnectedAt === null) {
       if (!isLocalSeat(player)) peers.get(player.connectionId)?.sendHost({ v: 1, t: 'view', rev: 0, view: { kind: 'room-players', players: roomAdapter.room.players.filter(p => !isLocalSeat(p)).map(p => ({ seat: p.seat, name: p.name, connected: p.disconnectedAt === null })) } });
       peers.get(player.connectionId)?.sendHost(message);
+      if (settingsOpen && latestSettings && roomAdapter.room.phase === 'lobby' && picker.screen === 'lobby') peers.get(player.connectionId)?.sendHost({ v: 1, t: 'view', rev: 0, view: { ...latestSettings } });
     }
   }
   let loadAttempt = 0;
@@ -481,9 +490,9 @@ export function createHost(deps: HostDependencies, changed: (input: Omit<LobbyIn
     start, playAgain, continueResults,
     settingsView(value: PhoneSettings): void {
       if (roomAdapter?.room.phase !== 'lobby' || picker.screen !== 'lobby') return;
-      const leaderSeat = roomAdapter.room.leader;
-      const leader = roomAdapter.room.players.find(p => p.seat === leaderSeat && p.disconnectedAt === null);
-      if (leader) peers.get(leader.connectionId)?.sendHost({ v: 1, t: 'view', rev: 0, view: { ...value } });
+      settingsOpen = value.screen === 'settings';
+      latestSettings = value;
+      for (const player of roomAdapter.room.players) if (player.disconnectedAt === null) peers.get(player.connectionId)?.sendHost({ v: 1, t: 'view', rev: 0, view: { ...value } });
     },
     joinLocal(peer: ReconnectHostPeer & SessionPeer): boolean {
       if (!roomAdapter || pairing !== 'ready' || roomAdapter.room.phase !== 'lobby') return false;

@@ -216,7 +216,7 @@ it('C-16 layout mounts the controller decision and session end restores picker (
   f.dial.onState('closed'); expect(phoneController(f.view)?.link).toBe('reconnecting');
   f.clock.advance(1000); f.dial.onState('control-open'); f.seat();
   f.dial.onControl({ v: 1, t: 'room', phase: 'results', players: 1, leader: true, team: null });
-  expect(phoneController(f.view)).toBeNull(); f.phone.stop();
+  expect(phoneController(f.view)).not.toBeNull(); f.phone.stop();
 });
 
 it('C-16 a late start failure clears a previously delivered controller layout', () => {
@@ -435,7 +435,7 @@ it('DATA-002 / PERF-002 projects confirmed TV settings and guards each remote co
   expect(f.view.settings).toMatchObject({ selected: 1, music: 60 });
   send({ ...confirmed, selected: 9 }); expect(f.view.settings?.selected).toBe(1);
   send({ ...confirmed, screen: 'lobby' }); expect(f.view.settings).toBeNull();
-  send(confirmed); room(false); expect(f.view.settings).toBeNull();
+  send(confirmed); room(false); expect(f.view.settings).toEqual(confirmed);
   f.sent.length = 0; f.phone.consoleSettings('raise'); expect(f.sent).toEqual([]);
   f.phone.stop();
 });
@@ -475,4 +475,16 @@ it('CTRL-003 CTRL-007 routes tilt and shake to sampled wire state and clears rem
   f.dial.onControl({ v:1,t:'layout',rev:2,layout:{ revision:2,controls:[] } });
   expect(f.sampled).toHaveBeenLastCalledWith(0,{ stickX:0,stickY:0,tilt:null });
   f.phone.stop();
+});
+
+
+it('PLAT-023 / CTRL-001 sends menu presses from any paused phone without sending game inputs', () => {
+  const f = fixture(); f.phone.join(CODE, 'Fern'); f.dial.onState('control-open'); f.seat();
+  f.dial.onControl({ v: 1, t: 'room', phase: 'paused', players: 2, leader: false, team: null });
+  f.sent.length = 0; f.sampled.mockClear();
+  f.phone.controllerInput({ control: 'console-menu-pad', revision: 0, phase: 'press', value: 'down' });
+  f.phone.controllerInput({ control: 'console-menu-choose', revision: 0, phase: 'press', value: true });
+  f.phone.controllerInput({ control: 'console-menu-choose', revision: 0, phase: 'release', value: false });
+  expect(f.sent).toEqual(['ArrowDown', 'Enter'].map(key => ({ v: 1, t: 'action', rev: 0, viewRev: null, data: { control: 'console-menu', key } })));
+  expect(f.sampled).not.toHaveBeenCalled(); f.phone.stop();
 });

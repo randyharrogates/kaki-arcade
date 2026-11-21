@@ -1,0 +1,73 @@
+import { expect, it, vi } from 'vitest';
+import { createSoundEngine, soundLevels } from '@kaki/platform';
+import type { SoundContext } from '@kaki/platform';
+import { placeController } from '@kaki/platform/private-placement';
+import { MemoryStorage } from './testing.fixture';
+import type { LayoutOutput } from '@kaki/controller-kit';
+import { menuAllowed, menuKey, menuLayout, menuScreen } from './menu-controller';
+import { phoneView } from './phone';
+import { hostKeyboard } from './host-keyboard';
+import { pauseLevelKey, stepLevel } from './pause-level';
+
+const output = (control: string, value: LayoutOutput['value'] = true): LayoutOutput => ({ control, value, phase: 'press', revision: 0 });
+it('PLAT-023 / CTRL-001 phone moves use the TV focus and slider path, save levels and resume', () => {
+  let active: HTMLElement | null = null;
+  const storage = new MemoryStorage();
+  const param = () => ({ value: 0, setValueAtTime: vi.fn(), exponentialRampToValueAtTime: vi.fn(), setTargetAtTime: vi.fn() });
+  const node = () => ({ connect: vi.fn(), disconnect: vi.fn() });
+  const context = { currentTime: 0, state: 'running', destination: node(), createGain: () => ({ ...node(), gain: param() }), createDynamicsCompressor: () => ({ ...node(), threshold: param(), knee: param(), ratio: param(), attack: param(), release: param() }) } as unknown as SoundContext;
+  const sound = createSoundEngine(context, storage);
+  const resume = vi.fn();
+  const nodes = ['Resume', 'Effects', 'Music', 'Quit'].map(textContent => {
+    const node = { textContent, focus: () => { active = node as unknown as HTMLElement; }, click: textContent === 'Resume' ? resume : vi.fn() };
+    return node as unknown as HTMLElement;
+  });
+  const keyboard = hostKeyboard({ state: () => ({ phase: 'paused', teams: false }), controls: () => nodes, active: () => active, join() { /* No join during pause. */ }, leave() { /* No leave during pause. */ }, command: resume });
+  const press = (control: string, value: LayoutOutput['value'] = true) => {
+    const key = menuKey(output(control, value));
+    let defaultPrevented = false;
+    const event = { key, code: key, type: 'keydown', repeat: false, get defaultPrevented() { return defaultPrevented; }, preventDefault() { defaultPrevented = true; }, stopPropagation() { /* The slider consumes horizontal keys. */ } } as KeyboardEvent;
+    const channel = active?.textContent === 'Effects' ? 'effects' : active?.textContent === 'Music' ? 'music' : null;
+    if (channel) pauseLevelKey(event, direction => { sound.setLevel(channel, stepLevel(sound.getLevel(channel), direction)); });
+    keyboard.key(event);
+  };
+  nodes[0]?.focus();
+  press('console-menu-pad', 'down'); expect(active).toBe(nodes[1]);
+  press('console-menu-pad', 'right'); expect(sound.getLevel('effects')).toBe(80); expect(active).toBe(nodes[1]);
+  press('console-menu-pad', 'down'); press('console-menu-pad', 'left'); expect(sound.getLevel('music')).toBe(45);
+  press('console-menu-pad', 'up'); press('console-menu-pad', 'up'); press('console-menu-choose'); expect(resume).toHaveBeenCalledOnce();
+  press('console-menu-back'); expect(resume).toHaveBeenCalledWith('resume');
+  expect(soundLevels(storage)).toEqual({ effects: 80, music: 45 });
+  expect(menuKey({ ...output('console-menu-choose'), phase: 'release' })).toBeNull();
+});
+it('PLAT-023 / PLAT-035 only the leader can Quit or carry on after a disconnect', () => {
+  expect(menuAllowed('Enter', false, false, true, false)).toBe(false);
+  expect(menuAllowed('Enter', true, false, true, false)).toBe(true);
+  expect(menuAllowed('Escape', false, false, false, false)).toBe(true);
+  expect(menuAllowed('Escape', false, true, false, false)).toBe(false);
+  expect(menuAllowed('Enter', false, true, false, true)).toBe(false);
+  expect(menuAllowed('ArrowRight', false, true, false, true)).toBe(true);
+});
+it('PLAT-030 console menus replace gameplay controls only where the TV owns the choice', () => {
+  const base = { ...phoneView('lobby'), connected: true, seat: 2, leader: false };
+  expect(menuScreen({ ...base, phase: 'paused' })).toBe(true);
+  expect(menuScreen({ ...base, phase: 'paused', renaming: true })).toBe(true);
+  expect(menuScreen({ ...base, phase: 'results' })).toBe(true);
+  for (const screen of ['picker', 'start'] as const) {
+    const view = { ...base, phase: 'lobby' as const, picker: { v: 1 as const, t: 'picker-state' as const, screen, revision: 0, game: null, leaderName: 'Leader', reason: null, failed: false } };
+    expect(menuScreen(view)).toBe(true);
+    expect(menuScreen({ ...view, leader: true })).toBe(false);
+  }
+  // Card grids, answer options, cook selection and level selection stay game-owned.
+  for (const controls of [[{ kind: 'grid', id: 'cards' }], [{ kind: 'options', id: 'answers' }], [{ kind: 'grid', id: 'cooks' }], [{ kind: 'options', id: 'levels' }]]) {
+    expect(menuScreen({ ...base, phase: 'playing', gameLayout: { revision: 0, controls } } as never)).toBe(false);
+  }
+  expect(menuScreen({ ...base, connected: false, phase: 'paused' })).toBe(false);
+  expect(menuLayout.controls.map(c => c.kind)).toEqual(['dpad', 'button', 'button']);
+});
+
+it('CTRL-001 menu layout fits small and large phone play areas without compressing floors', () => {
+  for (const [width, height, playHeight] of [[667, 375, 286], [844, 390, 322]] as const) {
+    expect(placeController(menuLayout, null, { width: width, height: playHeight }, false, {}, { width: width, height: height }).fits, `${String(width)} × ${String(playHeight)}`).toBe(true);
+  }
+});

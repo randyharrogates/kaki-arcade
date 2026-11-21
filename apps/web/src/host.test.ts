@@ -491,3 +491,17 @@ it('PLAT-036 a throwing music player cannot fail Start', async () => {
   expect(warning).toHaveBeenCalledTimes(1);
   host.stop(); warning.mockRestore();
 });
+
+it('PLAT-030 authenticates menu keys, forwards actor authority and rejects gameplay/stale menu presses', async () => {
+  const f = fixture(); const menu = vi.fn(); f.deps.menuInput = menu;
+  const host = f.make(); await host.start();
+  for (const id of ['a', 'b']) { f.callbacks.peer(id, f.peer()); f.callbacks.control(id, { v, t: 'hello', name: id }); }
+  const press = (id: string, key = 'Enter') => { f.callbacks.control(id, { v, t: 'action', rev: 0, viewRev: null, data: { control: 'console-menu', key } }); };
+  press('b'); expect(menu).not.toHaveBeenCalled();
+  host.roomInput({ type: 'phase', phase: 'paused', allowRunningJoin: false });
+  press('stranger'); press('b', 'KeyJ'); expect(menu).not.toHaveBeenCalled();
+  press('b', 'ArrowDown'); expect(menu).toHaveBeenLastCalledWith('ArrowDown', false);
+  press('a'); expect(menu).toHaveBeenLastCalledWith('Enter', true);
+  menu.mockClear(); host.roomInput({ type: 'phase', phase: 'playing', allowRunningJoin: false });
+  press('b'); expect(menu).not.toHaveBeenCalled(); host.stop();
+});

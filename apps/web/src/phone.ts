@@ -1,3 +1,4 @@
+import { menuScreen, menuKey } from './menu-controller';
 import { phoneSettings } from './phone-settings';
 import type { PhoneSettings } from './phone-settings';
 import { rejoinSeats, rejoinWaiting } from './rejoin';
@@ -144,7 +145,7 @@ export function createPhone(deps: PhoneDependencies, codeQuery: string | null, c
     if (!next.connected) naming = false;
     view = { ...next, players: next.connected ? view.players : undefined, teamSetup: next.connected ? (input.teamSetup === undefined ? view.teamSetup : input.teamSetup) : null, layout: next.seat !== null && (input.layout ?? view.layout), picker: next.connected ? (input.picker ?? view.picker) : null, renaming: naming, gameLayout: input.gameLayout ?? view.gameLayout, gameViewRevision: input.gameViewRevision ?? view.gameViewRevision };
     if (view.seat === null || !view.connected) { view.gamePrivateView = null; view.resultStats = []; }
-    if (!view.connected || !view.leader || view.phase !== 'lobby' || view.picker?.screen !== 'lobby') view.settings = null;
+    if (!view.connected || view.phase !== 'lobby' || view.picker?.screen !== 'lobby') view.settings = null;
     view.theme = view.connected && !view.teamSetup && (view.picker?.screen === 'starting' || view.phase === 'playing' || view.phase === 'paused') ? phoneThemes[view.picker?.game?.id ?? ''] ?? 'console' : 'console';
     changed(view);
   }
@@ -240,6 +241,11 @@ export function createPhone(deps: PhoneDependencies, codeQuery: string | null, c
       peer?.sendPhone({ v: 1, t: 'action', rev: view.gameLayout?.revision ?? 0, viewRev: view.gameViewRevision ?? 0, data: { control: action === 'quit' ? 'console-quit' : view.phase === 'paused' ? 'console-resume' : 'console-pause' } });
     },
     controllerInput(output: LayoutOutput): void {
+      if (menuScreen(view)) {
+        const key = menuKey(output);
+        if (key) peer?.sendPhone({ v: 1, t: 'action', rev: 0, viewRev: null, data: { control: 'console-menu', key } });
+        return;
+      }
       if (output.phase === 'release' || (output.phase === 'change' && typeof output.value === 'object' && output.value.x === 0 && output.value.y === 0 && heldStick === output.control)) {
         const wasHeld = heldTilt === output.control || heldStick === output.control || heldControls.has(output.control);
         if (heldTilt === output.control) { heldTilt = undefined; tilt = null; }
@@ -319,7 +325,7 @@ export function createPhone(deps: PhoneDependencies, codeQuery: string | null, c
 export function phoneController(view: PhoneView) {
   // Layouts arrive during host preparation, before the sender accepts game input.
   // Keep the starting screen until the authoritative room enters the session.
-  return (view.phase === 'playing' || view.phase === 'paused') && !view.teamSetup && view.layout && view.seat !== null ? { seat: view.seat as SeatNumber, name: view.name, theme: view.theme, link: view.connected ? 'connected' as const : view.state === 'host-disconnected' || view.state === 'unreachable' ? 'reconnecting' as const : 'lost' as const } : null;
+  return ((view.phase === 'playing' || view.phase === 'paused') && !view.teamSetup && view.layout || menuScreen(view)) && view.seat !== null ? { seat: view.seat as SeatNumber, name: view.name, theme: view.theme, link: view.connected ? 'connected' as const : view.state === 'host-disconnected' || view.state === 'unreachable' ? 'reconnecting' as const : 'lost' as const } : null;
 }
 
 export function offersTeamChoice(view: PhoneView): boolean {

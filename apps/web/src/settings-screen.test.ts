@@ -116,3 +116,22 @@ it('PLAT-006 resets remote on picker departure, leader loss and unmount', () => 
   for (const slot of hooks.slots) if (slot && typeof slot === 'object' && 'cleanup' in slot) (slot as EffectSlot).cleanup?.();
   expect(remote.isOpen()).toBe(false);
 });
+
+it('PLAT-030 forwards menu arrows through the same Settings keyboard handler', () => {
+  render(true); remote.command('open');
+  const find = (value: unknown): VNode<Record<string, unknown>> | undefined => {
+    if (Array.isArray(value)) return value.map(find).find(Boolean);
+    if (!value || typeof value !== 'object' || !('props' in value)) return;
+    const node = value as VNode<Record<string, unknown>>;
+    return node.type === 'main' ? node : find(node.props.children);
+  };
+  const key = (key: string) => {
+    const main = find(render(true));
+    const handler = main?.props.onKeyDown as (event: unknown) => void;
+    handler({ key, repeat: false, preventDefault() { /* Fixture. */ }, stopPropagation() { /* Fixture. */ } });
+  };
+  key('ArrowDown'); expect(selected(render(true))).toBe(1);
+  key('ArrowRight'); expect(sound.getLevel('music')).toBe(60);
+  key('ArrowDown'); key('ArrowLeft'); expect(sound.getLevel('effects')).toBe(65);
+  key('Escape'); render(true); expect(remote.isOpen()).toBe(false);
+});
