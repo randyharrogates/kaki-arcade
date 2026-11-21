@@ -1,0 +1,9 @@
+
+ RUN  v4.1.12 /Users/randy/projects/personal/web-apps/kaki-arcade-wt/C-37
+
+
+ Test Files  1 passed (1)
+      Tests  17 passed (17)
+   Start at  17:39:53
+   Duration  657ms (transform 402ms, setup 0ms, import 418ms, tests 129ms, environment 0ms)
+

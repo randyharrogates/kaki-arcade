@@ -43,7 +43,7 @@ it('PLAT-020 keeps the picker count level with the first heading line at both TV
       for (const expanded of [false, true]) {
         await page.evaluate(expanded => { (Reflect.get(window, 'showPicker') as (expanded: boolean) => void)(expanded); }, expanded);
         const heading = page.locator('.picker-screen header .incoming h1');
-        await expect.poll(() => heading.textContent()).toBe(expanded ? 'WWWWWWWWWWWW starts on their phone' : 'Pick a game');
+        await expect.poll(() => heading.textContent()).toBe(expanded ? 'WWWWWWWWWWWW starts with ○' : 'Pick a game');
         await page.evaluate(() => document.fonts.ready);
         await expect.poll(() => page.evaluate(() => {
           const heading = document.querySelector('.picker-screen header .incoming h1');

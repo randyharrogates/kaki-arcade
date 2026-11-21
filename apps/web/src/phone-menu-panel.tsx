@@ -36,5 +36,5 @@ export function PhoneMenuStats({ stats }: { stats: readonly { label: string; val
 }
 
 export function PhoneMenuHeading({ status, stats }: { status: string; stats: readonly { label: string; value: string | number }[] }) {
-  return <><span class="phone-menu-status">{status}</span>{stats.length > 0 && <PhoneMenuStats stats={stats}/>}</>;
+  return <><span class="phone-menu-status" title={status}>{status}</span>{stats.length > 0 && <PhoneMenuStats stats={stats}/>}</>;
 }

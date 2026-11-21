@@ -1,3 +1,4 @@
+import { TVSelectionFocus } from './TVSelectionFocus';
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { fieldSummary, groupSelection } from './game-setup';
 import type { FieldView } from './game-setup';
@@ -56,19 +57,32 @@ export function GameSetupMirror({ setup, startProblem }: { setup: TeamSetupView 
   if (!setup && !startProblem) return null;
   const refusal = setup ? setupRefusal(setup) : null;
   const problem = startProblem ?? refusal?.sentence ?? setup?.settings?.problem;
-  return <dl class="game-setup-mirror">{setup?.settings?.fields.map(field => <div class="setup-mirror-row" data-refused={refusal?.field === field.id} data-field={field.id} key={field.id}><dt class="setup-mirror-heading" data-refused={refusal?.field === field.id}><span>{field.label}</span></dt><dd><MirrorValue value={fieldSummary(field)}/></dd></div>)}
-    {setup?.teamsOffered && <div class="setup-mirror-row"><dt>Teams</dt><dd><MirrorValue value={setup.enabled ? 'On' : 'Off'}/></dd></div>}
-    <MirrorProblem text={problem ?? (setup?.settings?.loading ? 'Loading settings…' : '')} warning={Boolean(problem)}/>
-  </dl>;
+  const focus = setup?.focus ?? { row: 0, option: null };
+  const fields = setup?.settings?.fields ?? [];
+  const active = fields[focus.row];
+  return <><dl class="game-setup-mirror" data-selecting="true">
+    <TVSelectionFocus revision={setup?.revision ?? 0} direct={setup?.direct}/>
+    {fields.map((field, index) => <div class="setup-mirror-row" data-focused={focus.row === index} data-refused={refusal?.field === field.id} data-field={field.id} key={field.id}>
+      <dt>{field.label}</dt><dd><MirrorValue value={fieldSummary(field)} direct={setup?.direct}/></dd>
+    </div>)}
+    {setup?.teamsOffered && <div class="setup-mirror-row" data-focused={focus.row === fields.length}><dt>Teams</dt><dd>{setup.enabled ? 'On' : 'Off'}{setup.teamsReason && ` · ${setup.teamsReason}`}{setup.teamsLocked && ' · Required'}</dd></div>}
+    {setup && !setup.teamsOffered && <div class="setup-mirror-row"><dt>Teams</dt><dd>Unavailable</dd></div>}
+    {setup && <div class="setup-mirror-row" data-focused={focus.row === fields.length + Number(Boolean(setup.teamsOffered))} aria-disabled={Boolean(problem) || setup.settings?.loading}><dt>○ Start</dt><dd>Confirm</dd></div>}
+    {setup && <div class="setup-mirror-row" data-focused={focus.row === fields.length + Number(Boolean(setup.teamsOffered)) + 1}><dt>× Back</dt><dd>Return to games</dd></div>}
+    {active?.kind === 'multi' && focus.option !== null && <div class="tv-setting-choices ka-panel" aria-label={active.label}>
+      <strong>{active.label} · ↑ ↓ move · ○ toggle · × back</strong>
+      {active.options.map((option, index) => <div data-focused={focus.option === index} key={String(option.value)}>{option.chosen ? '✓' : '□'} {option.group && `${option.group} · `}{option.label}</div>)}
+    </div>}
+  </dl><MirrorProblem text={problem ?? (setup?.settings?.loading ? 'Loading settings…' : '')} warning={Boolean(problem)}/></>;
 }
 
-function MirrorValue({ value }: { value: string }) {
+function MirrorValue({ value, direct = false }: { value: string; direct?: boolean | undefined }) {
   const node = useRef<HTMLSpanElement>(null);
   const previous = useRef(value);
   useLayoutEffect(() => {
     const el = node.current;
     const oldValue = previous.current; previous.current = value;
-    if (!el || oldValue === value || reducedMotion()) return;
+    if (!el || oldValue === value || direct || reducedMotion()) return;
     const old = document.createElement('strong'); old.textContent = oldValue;
     old.className = 'setup-value-outgoing'; old.setAttribute('aria-hidden', 'true'); el.append(old);
     const incoming = el.firstElementChild;
@@ -77,7 +91,7 @@ function MirrorValue({ value }: { value: string }) {
     const b = old.animate([{ opacity: 1 }, { opacity: 0 }], options);
     b.onfinish = () => { old.remove(); };
     return () => { a?.cancel(); b.cancel(); old.remove(); };
-  }, [value]);
+  }, [value, direct]);
   return <span class="setup-mirror-value" ref={node}><strong>{value}</strong></span>;
 }
 
@@ -91,7 +105,8 @@ function MirrorProblem({ text, warning }: { text: string; warning: boolean }) {
     const old = previous.current;
     previous.current = text ? el.cloneNode(true) as HTMLElement : null;
     if (reducedMotion()) return;
-    const incoming = text ? el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: duration.base, easing: easing.out }) : null;
+    // Refusals must be readable on the first frame, including reduced motion.
+    // Only the decorative previous notice fades; the live region stays opaque.
     let outgoing: Animation | null = null;
     if (old && old.textContent !== el.textContent) {
       old.removeAttribute('role'); old.setAttribute('aria-hidden', 'true');
@@ -100,7 +115,7 @@ function MirrorProblem({ text, warning }: { text: string; warning: boolean }) {
       outgoing = old.animate([{ opacity: 1 }, { opacity: 0 }], { duration: exitDuration('base'), easing: easing.inOut, fill: 'forwards' });
       outgoing.onfinish = () => { old.remove(); };
     }
-    return () => { incoming?.cancel(); outgoing?.cancel(); old?.remove(); };
+    return () => { outgoing?.cancel(); old?.remove(); };
   }, [text]);
   return <div class="setup-mirror-problem"><p role="status" ref={node}>{text && <>{warning && <Icon kind="weak"/>}{text}</>}</p></div>;
 }

@@ -1,0 +1,1 @@
+.tv-selection-focus { position: absolute; pointer-events: none; z-index: 4; border: var(--ka-space-5) solid var(--ka-ink); border-radius: calc(var(--ka-radius-corner) + var(--ka-space-5)); }

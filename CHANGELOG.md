@@ -2,6 +2,16 @@
 
 Newest first. One entry per closed slice, naming the requirement IDs.
 
+## 2026-11-21 — C-37c follow-ups merged
+
+- **Phone and TV tidy-ups (PLAT-020, PLAT-022, PLAT-023, PLAT-025):** the unused dimmed state is gone; "Watch the TV" shows in play only on the Rabakz scoreboard; the controller layout is reused between view updates; long leader names are shortened by whole characters; the TV focus ring's corners follow the marker's.
+
+## 2026-11-21 — C-37b TV selection merged (D-355, D-359, D-375, D-376, D-377)
+
+- **Phones are controllers for setup (PLAT-006, PLAT-020, PLAT-025):** sides and game settings are chosen on the TV. Each phone's stick moves its own marker; the leader focuses a player with the D-pad and picks up or drops with Circle.
+- **Rabakz scoreboard (RZ-032, PLAT-023):** the leader continues with Circle; every phone can still pause.
+- **Phone header (PLAT-022):** during play it stays exactly as board 4; Results, lobby and setup screens use a two-row header with Menu beside Leave; portrait Results shows the rotate prompt.
+
 ## 2026-11-21 — T-14c versus bots merged (D-368, D-374, D-375)
 
 - **Wok Kaki versus (TR-052, TR-053, TR-058):** when teams are uneven, bots fill the smaller team at Ready and leave when the round ends. A phone joining mid-round watches and never takes a bot's place.

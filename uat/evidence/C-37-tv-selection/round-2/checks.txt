@@ -1,0 +1,15 @@
+C-37b round 2 — PLAT-006, PLAT-020, PLAT-023, PLAT-025; D-355, D-359
+All checks ran one at a time with VITEST_MAX_WORKERS=2 and PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false.
+PASS game-setup.test.ts: 17 tests
+PASS team-setup.test.ts: 21 tests
+PASS host.test.ts: 46 tests
+PASS phone.test.ts: 108 tests
+Targeted total: 4 files / 192 tests
+PASS tsc -b tsconfig.build.json (exit 0)
+PASS ESLint on the six changed TS/TSX files (exit 0)
+PASS design lint: 714 files
+PASS single merge layer: 179 files / 2,588 tests passed / 1 skipped; 53.35 seconds
+Command: pnpm exec vitest run apps/web games/rabakz packages/platform packages/controller-kit --exclude '**/*.dom.test.ts' --exclude 'apps/web/src/layout-fixtures.test.ts'
+No git, commit, installs, network, DOM or browser tests.
+Changed DOM tests deferred: four-teams, game-setup-host, game-setup, picker-header.
+Geometry fixes were inspected in source; browser and visual validation remain with the integrator.

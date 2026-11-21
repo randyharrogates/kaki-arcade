@@ -1,0 +1,43 @@
+C-37b round 1 automated checks
+Environment: VITEST_MAX_WORKERS=2 PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false
+No git, installs, commits or network commands.
+
+Final targeted non-DOM results (serial; 13 files, 388 tests passed):
+apps/web/src/tv-selection.test.ts                         4 passed
+apps/web/src/tv-selection-focus.test.ts                   1 passed
+apps/web/src/team-setup.test.ts                          21 passed
+apps/web/src/game-setup.test.ts                          17 passed
+apps/web/src/host.test.ts                                46 passed
+apps/web/src/menu-controller.test.ts                      8 passed
+apps/web/src/phone.test.ts                              108 passed
+apps/web/src/phone-message.test.ts                        4 passed
+apps/web/src/phone-input.test.ts                          7 passed
+ games/tabao-rush/host/screen.test.ts                    22 passed (includes PERF-001 scanner)
+ games/tabao-rush/src/levels/levels.test.ts               72 passed
+ games/rabakz/src/rules/rules.test.ts                     50 passed (includes conformance)
+ games/rabakz/host/results.test.ts                        28 passed
+
+pnpm exec tsc -b tsconfig.build.json: passed, exit 0.
+ESLint on all changed TypeScript/TSX files: passed, zero warnings.
+  Final follow-up on the two subsequently edited test files also passed.
+pnpm run lint:design: passed, 714 files scanned.
+
+Exactly one merge-layer invocation:
+pnpm exec vitest run apps/web games/rabakz packages/platform packages/controller-kit --exclude '**/*.dom.test.ts'
+Exit 1. Duration 51.52 s.
+Test Files: 1 failed | 179 passed (180)
+Tests: 2 failed | 2589 passed | 1 skipped (2592)
+
+Only failures (not caused by the C-37 implementation):
+apps/web/src/layout-fixtures.test.ts
+- PP-005 CTRL-003 computes the same selected card-back inset inside and outside a private panel
+- PP-005 D-218 centres anonymous selection ticks without changing card geometry
+Both are existing browser tests without the .dom.test.ts suffix. The prescribed merge command therefore selected them despite its DOM exclusion. Chromium launch failed before any assertions with bootstrap_check_in / MachPortRendezvousServer permission denied (1100). No browser retry, no merge-layer rerun, no test exclusion or test change was made to conceal them. Raw merge output: merge-layer.txt.
+
+No authored/updated .dom.test.ts file was executed. The merge command unexpectedly attempted the two pre-existing unsuffixed browser tests above; no visual/browser UAT completed. See docs/slices/C-37-tv-selection.md for the five deferred DOM files and manual batch-UAT list.
+
+Process exceptions: an initial typecheck was inadvertently started twice, and an early lint attempt overlapped the still-running targeted Rabakz conformance test. These were reported and subsequent checks were serial. Development failures were fixed; the final targeted/static results above passed.
+
+Board rebuild attempted once. It failed reading the missing sibling path:
+/Users/randy/projects/personal/web-apps/kaki-arcade-wt/R-22/games/rabakz/src/index.ts
+The checked-in board and rules were used. Board generator unchanged.

@@ -280,7 +280,7 @@ it('PLAT-025 preserves the game layout after teams and sends an answer with wire
   f.dial.onControl({ v: 1, t: 'view', rev: 12, view: { kind: 'team-setup', revision: 2, screen: 'teams', enabled: true, players: [], error: null } });
   const layout = { revision: 4, controls: [{ kind: 'options', id: 'answer', options: [{ id: '0', label: 'Tokyo' }, { id: '1', label: 'Seoul' }] }] };
   f.dial.onControl({ v: 1, t: 'layout', rev: 4, layout });
-  expect(phoneController(f.view)).toBeNull();
+  expect(phoneController(f.view)).not.toBeNull();
   f.dial.onControl({ v: 1, t: 'view', rev: 13, view: null });
   expect(f.view.gameLayout).toEqual(layout);
   expect(phoneController(f.view)).toBeNull();
@@ -568,6 +568,38 @@ it('CTRL-001 menu stick clears its latch on a sub-threshold axis crossing', () =
   expect(f.sent).toHaveLength(before + 2);
   expect(f.sent.at(-1)).toMatchObject({ data: { control: 'console-menu', key: 'ArrowRight' } });
   expect(f.sampled).not.toHaveBeenCalled();
+  f.phone.stop();
+});
+
+it('RZ-032 D-355 scoreboard Circle preserves current action revisions without phone options', () => {
+  const f = fixture(); f.phone.join(CODE, 'Leader'); f.seat();
+  f.dial.onControl({v:1,t:'room',phase:'playing',players:2,leader:true,team:null});
+  f.dial.onControl({v:1,t:'picker-state',screen:'starting',revision:1,game:{id:'rabakz',name:'Rabakz',blurb:'Trivia',min:2,max:8},leaderName:'Leader',reason:null,failed:false});
+  f.dial.onControl({v:1,t:'layout',rev:7,layout:{revision:7,controls:[{kind:'options',id:'continue',audience:'leader',options:[{id:'next',label:'Continue'}]}]}});
+  f.dial.onControl({v:1,t:'view',rev:9,view:{revision:9,blocks:[]}});
+  f.phone.controllerInput({revision:0,control:'console-menu-choose',phase:'press',value:true});
+  expect(f.sent.at(-1)).toMatchObject({t:'action',rev:7,viewRev:9,data:{control:'console-menu',key:'Enter'}});
+  f.phone.stop();
+});
+
+it('PLAT-025 keeps the stick latch across authoritative marker updates', () => {
+  const f = fixture(); f.phone.join(CODE,'Fern'); f.seat();
+  const setup = {kind:'team-setup',epoch:42,revision:1,screen:'teams',enabled:true,players:[],error:null};
+  f.dial.onControl({v:1,t:'view',rev:1,view:setup});
+  const move = () => { f.phone.controllerInput({control:'console-menu-stick',revision:0,phase:'change',value:{x:1,y:0}}); };
+  f.sent.length=0; move(); expect(f.sent).toHaveLength(1);
+  expect(f.sent[0]).toMatchObject({data:{epoch:42}});
+  f.dial.onControl({v:1,t:'view',rev:2,view:{...setup,revision:2}});
+  move(); expect(f.sent).toHaveLength(1); f.phone.stop();
+});
+
+it.each([true, false])('PLAT-023 scoreboard lets leader=%s pause with the current revisions', leader => {
+  const f = fixture(); f.phone.join(CODE, 'Player'); f.seat();
+  f.dial.onControl({v:1,t:'room',phase:'playing',players:2,leader,team:null});
+  f.dial.onControl({v:1,t:'layout',rev:7,layout:{revision:7,controls:[{kind:'options',id:'continue',audience:'leader',options:[{id:'next',label:'Continue'}]}]}});
+  f.dial.onControl({v:1,t:'view',rev:9,view:{revision:9,blocks:[]}});
+  f.phone.sessionCommand();
+  expect(f.sent.at(-1)).toMatchObject({t:'action',rev:7,viewRev:9,data:{control:'console-pause'}});
   f.phone.stop();
 });
 

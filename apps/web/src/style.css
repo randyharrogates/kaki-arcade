@@ -74,7 +74,7 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible, .pause-lev
 .picker-stage { position: relative; display: grid; grid-template-columns: minmax(0, 1.618fr) minmax(0, 1fr); grid-template-rows: repeat(2, minmax(0, 1fr)); gap: var(--ka-space-34); min-height: 0; }
 .game-tile { min-width: 0; min-height: 0; position: relative; transform-origin: 0 0; overflow: hidden; border-radius: var(--ka-radius-corner); }
 .game-surface { position: absolute; inset: 0; transform-origin: 0 0; }
-.game-tile-content { position: relative; height: 100%; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
+.game-tile-content { position: relative; height: 100%; min-height: 0; display: flex; flex-direction: column; overflow: clip; }
 .game-tile[data-focused="true"] { z-index: 1; }
 .game-tile[data-focused="true"] { box-shadow: 0 var(--ka-space-8) 0 var(--ka-panel-secondary); }
 /* The focus ring is a layer above the tile's positioned content, inside the tile, so a
@@ -88,8 +88,8 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible, .pause-lev
 .game-unavailable { color: var(--ka-panel-secondary); display: flex; align-items: center; gap: var(--ka-space-8); }
 .game-tile[data-hidden="true"] { visibility: hidden; }
 .game-tile[data-expanded="true"] { position: absolute; inset: 0; z-index: 2; }
-.game-tile[data-expanded="true"] > .game-tile-content:not([data-snapshot]), .game-tile-content[data-snapshot="true"] { display: grid; grid-template-columns: var(--ka-golden-columns); grid-template-rows: minmax(0, 1fr) auto; gap: var(--ka-space-21); padding: var(--ka-space-34); }
-.game-tile[data-expanded="true"] > .game-tile-content:not([data-snapshot]) .game-picture-slot, .game-tile-content[data-snapshot="true"] .game-picture-slot { margin: 0; min-height: 0; }
+.game-tile[data-expanded="true"] > .game-tile-content:not([data-snapshot]), .game-tile-content[data-snapshot="true"] { display: grid; grid-template-columns: minmax(0, calc(var(--ka-space-377) + var(--ka-space-233) + var(--ka-space-34) + var(--ka-space-13))) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; gap: var(--ka-space-21); padding: var(--ka-space-34); }
+.game-tile[data-expanded="true"] > .game-tile-content:not([data-snapshot]) .game-picture-slot, .game-tile-content[data-snapshot="true"] .game-picture-slot { margin: 0; min-height: 0; width: 100%; }
 .game-tile[data-expanded="true"] > .game-tile-content:not([data-snapshot]) .game-copy, .game-tile-content[data-snapshot="true"] .game-copy { align-self: stretch; display: grid; align-content: start; padding: 0; }
 .game-metadata { min-width: 0; display: grid; gap: var(--ka-space-8); }
 .game-detail { position: relative; }
@@ -195,7 +195,7 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible, .pause-lev
 .landing-copy a.ka-panel { display: inline-flex; align-items: center; }
 .landing-help { font-size: var(--ka-type-34); color: var(--ka-panel-secondary); }
 .landing-copy h1 { font-size: var(--ka-type-144); }
-.landing-picture { display: block; width: 100%; height: auto; aspect-ratio: 1.618 / 1; object-fit: contain; }
+.landing-picture { display: block; width: 100%; height: auto; aspect-ratio: var(--ka-golden-aspect); object-fit: contain; }
 @media (max-width: 1000px) {
   .landing-screen { width: 100%; height: 100%; position: static; transform: none; overflow-y: auto; padding: var(--ka-space-21); display: flex; flex-direction: column; align-items: stretch; font-size: var(--ka-phone-type-21); }
   .landing-screen > * { flex-shrink: 0; min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
@@ -205,21 +205,36 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible, .pause-lev
   .landing-help { display: inline-flex; align-items: center; min-height: var(--ka-space-55); font-size: var(--ka-phone-type-21); }
 }
 /* PLAT-020: reserve real landscape media without stretching or reducing type. */
-.game-picture-slot { flex: none; width: min(656px, calc(100% - var(--ka-space-21) * 2)); height: auto; aspect-ratio: 1.618 / 1; align-self: center; border: 0; overflow: hidden; }
+.game-picture-slot { flex: none; width: min(calc(var(--ka-space-377) + var(--ka-space-233) + var(--ka-space-34) + var(--ka-space-13)), calc(100% - var(--ka-space-21) * 2)); height: auto; aspect-ratio: var(--ka-golden-aspect); align-self: center; border: 0; overflow: hidden; }
 .game-picture-slot img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .game-tile[data-focused="false"] > .game-tile-content:not([data-snapshot]), .game-tile-content[data-snapshot="false"][data-snapshot-focused="false"] { flex-direction: row; align-items: center; }
 .game-tile[data-focused="false"] > .game-tile-content:not([data-snapshot]) .game-picture-slot, .game-tile-content[data-snapshot="false"][data-snapshot-focused="false"] .game-picture-slot { flex: none; width: 38.2%; margin: var(--ka-space-21); outline: none; }
 .game-tile[data-focused="false"] > .game-tile-content:not([data-snapshot]) .game-copy, .game-tile-content[data-snapshot="false"][data-snapshot-focused="false"] .game-copy { flex: 1; min-width: 0; padding-left: 0; }
-/* Keep art at 656×405 in detail. Metadata and settings share the right column,
-   with the existing player strip below; the same tile and image remain mounted. */
-.game-tile[data-expanded="true"] > .game-tile-content:not([data-snapshot]), .game-tile-content[data-snapshot="true"] { grid-template-columns: minmax(0, 1fr) minmax(0, 1.618fr); }
-.game-tile[data-expanded="true"] > .game-tile-content:not([data-snapshot]) .game-picture-slot, .game-tile-content[data-snapshot="true"] .game-picture-slot { width: 100%; align-self: start; }
-.game-tile[data-expanded="true"] > .game-tile-content:not([data-snapshot]), .game-tile-content[data-snapshot="true"] { grid-template-rows: max-content max-content; align-content: start; padding-block: var(--ka-space-13) var(--ka-space-13); row-gap: var(--ka-space-13); }
-.game-tile-content:has(.game-setup-mirror) .game-copy { display: grid; grid-column: 2; grid-row: 1; grid-template-rows: max-content max-content; align-content: start; gap: var(--ka-space-8); }
-.game-copy > .game-setup-slot { min-width: 0; }
-/* Feedback is outside the grid flow, including while its live region is empty. */
-.game-tile-content .game-metadata { gap: var(--ka-space-5); }
-.game-tile-content:has(.game-setup-mirror) .game-detail { grid-row: 2; }
+.game-picture-bounds { display: contents; }
+/* PLAT-020 / D-359: identity stays in the smaller column; settings own φ.
+   Explicit placement also applies to frozen expansion snapshots. */
+:is(.game-tile[data-expanded="true"] > .game-tile-content:not([data-snapshot]):has(.game-copy > .game-setup-slot), .game-tile-content[data-snapshot="true"]:has(.game-copy > .game-setup-slot)) {
+  grid-template-columns: var(--ka-golden-columns-reversed);
+  grid-template-rows: minmax(0, 1fr) max-content max-content;
+  align-content: start;
+  padding-block: var(--ka-space-13);
+  gap: var(--ka-space-13);
+}
+:is(.game-tile[data-expanded="true"] > .game-tile-content:not([data-snapshot]):has(.game-copy > .game-setup-slot), .game-tile-content[data-snapshot="true"]:has(.game-copy > .game-setup-slot)) .game-copy { display: contents; }
+:is(.game-tile[data-expanded="true"] > .game-tile-content:not([data-snapshot]):has(.game-copy > .game-setup-slot), .game-tile-content[data-snapshot="true"]:has(.game-copy > .game-setup-slot)) .game-picture-bounds {
+  display: block; grid-column: 1; grid-row: 1; min-width: 0; min-height: 0; container-type: size;
+}
+:is(.game-tile[data-expanded="true"] > .game-tile-content:not([data-snapshot]):has(.game-copy > .game-setup-slot), .game-tile-content[data-snapshot="true"]:has(.game-copy > .game-setup-slot)) .game-picture-slot {
+  width: min(100cqw, calc(100cqh * var(--ka-phi))); height: auto; max-width: none; max-height: none; aspect-ratio: var(--ka-golden-aspect); align-self: start; justify-self: start;
+}
+:is(.game-tile[data-expanded="true"] > .game-tile-content:not([data-snapshot]):has(.game-copy > .game-setup-slot), .game-tile-content[data-snapshot="true"]:has(.game-copy > .game-setup-slot)) .game-metadata { grid-column: 1; grid-row: 2; gap: var(--ka-space-5); }
+:is(.game-tile[data-expanded="true"] > .game-tile-content:not([data-snapshot]):has(.game-copy > .game-setup-slot), .game-tile-content[data-snapshot="true"]:has(.game-copy > .game-setup-slot)) .game-metadata h2 { font-size: var(--ka-type-55); }
+:is(.game-tile[data-expanded="true"] > .game-tile-content:not([data-snapshot]):has(.game-copy > .game-setup-slot), .game-tile-content[data-snapshot="true"]:has(.game-copy > .game-setup-slot)) .game-metadata p { font-size: var(--ka-type-21); }
+:is(.game-tile[data-expanded="true"] > .game-tile-content:not([data-snapshot]):has(.game-copy > .game-setup-slot), .game-tile-content[data-snapshot="true"]:has(.game-copy > .game-setup-slot)) .game-copy > .game-setup-slot { grid-column: 2; grid-row: 1 / span 2; min-width: 0; }
+:is(.game-tile[data-expanded="true"] > .game-tile-content:not([data-snapshot]):has(.game-copy > .game-setup-slot), .game-tile-content[data-snapshot="true"]:has(.game-copy > .game-setup-slot)) .game-detail { grid-column: 1 / -1; grid-row: 3; min-width: 0; }
+.game-tile[data-expanded="true"]:has(.game-copy > .game-setup-slot) .picker-players, .game-tile-content[data-snapshot="true"]:has(.game-copy > .game-setup-slot) .picker-players { grid-template-columns: repeat(8, minmax(0, 1fr)); gap: var(--ka-space-8); }
+.game-tile[data-expanded="true"]:has(.game-copy > .game-setup-slot) .picker-players li, .game-tile-content[data-snapshot="true"]:has(.game-copy > .game-setup-slot) .picker-players li { font-size: var(--ka-type-21); padding: var(--ka-space-8); gap: var(--ka-space-5); }
+.game-tile[data-expanded="true"]:has(.game-copy > .game-setup-slot) .picker-players .seat-number, .game-tile-content[data-snapshot="true"]:has(.game-copy > .game-setup-slot) .picker-players .seat-number { width: var(--ka-space-34); height: var(--ka-space-34); font-size: var(--ka-type-21); }
 .game-tile-content .game-start-content { gap: var(--ka-space-8); }
 .game-tile-content .game-start-content > .game-setup-slot:empty { display: none; }
 .legal-footer { position: absolute; bottom: var(--ka-space-55); left: var(--ka-space-55); display: flex; gap: var(--ka-space-34); padding-inline: var(--ka-space-21); font-size: var(--ka-type-34); }
@@ -238,7 +253,7 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible, .pause-lev
   .legal-footer a { min-height: var(--ka-space-55); }
 }
 
-.picker-player-text { width: 100%; min-width: 0; }
+.picker-player-text { display: block; width: 100%; min-width: 0; line-height: var(--ka-line-body); }
 .picker-player-name, .picker-seat-held { display: block; white-space: nowrap; }
 .picker-player-name { overflow: hidden; text-overflow: ellipsis; }
 /* Bound each frozen column while the tile-local wipe passes over it. */

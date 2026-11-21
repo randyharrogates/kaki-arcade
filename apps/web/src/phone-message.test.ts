@@ -42,17 +42,20 @@ it('NFR-DES seated layouts reserve intrinsic header space and never truncate ide
   expect(route).toContain('role="img" aria-label={view.connected');
 });
 
-it('TR-055 leader header actions preserve the non-leader height contract', () => {
-  const css = readFileSync(new URL('./phone.css', import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
-  const rule = (selector: string) => [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)]
-    .filter(match => match[1]?.trim() === selector).map(match => match[2]).join(';');
-  const header = rule('.phone-game-page[data-console-controls="true"] .ka-controller-header');
-  expect(header).toContain('grid-template-rows: var(--ka-space-34)');
-  const leader = rule('.phone-game-page .ka-controller-header:has(.phone-header-action)');
-  expect(leader).toContain('padding-right:');
-  expect(leader).not.toMatch(/(?:height|grid-template-rows|padding-top|padding-bottom):/);
-  const action = rule('.phone-game-page .phone-header-action');
-  expect(action).toContain('position: absolute');
-  expect(action).toContain('min-height: var(--ka-space-55)');
-  expect(action).toContain('width: var(--ka-space-144)');
+it('TR-055 RZ-012 gameplay retains Board 4 pills; menu actions retain bordered buttons', () => {
+  const route = readFileSync(new URL('./phone-route.tsx', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('./phone.css', import.meta.url), 'utf8');
+  expect(route).toContain('header && !consoleMenu && headerAction');
+  expect(route).toContain('class="phone-header-action ka-panel ka-pressable"');
+  expect(route).toContain('<span class="phone-session-pill">Menu</span>');
+  expect(route).toContain('ref={menu} class="phone-session-button ka-panel ka-pressable"');
+  expect(route).toContain('header && consoleMenu && createPortal(<aside');
+  expect(css).toContain('grid-template-rows: var(--ka-space-34)');
+  expect(css).not.toContain('[data-menu="false"]');
+});
+
+it('PLAT-022 CTRL-005 portrait Results show the rotation prompt without remote targets', () => {
+  const route = readFileSync(new URL('./phone-route.tsx', import.meta.url), 'utf8');
+  expect(route).toContain("selectionRemote={consoleMenu ? view.phase !== 'results' : isSelectionRemote(view.gameLayout)}");
+  expect(route).toContain("area && (view.phase !== 'results' || !portraitNow()) && renderedLayout && <LayoutEngine");
 });
