@@ -2,6 +2,9 @@
 
 Newest first. One entry per closed slice, naming the requirement IDs.
 
+## 2026-11-21 — T-08b merged (D-340, D-341, D-344)
+- TR-020, CTRL-007: on Wok Kaki, a phone shake at a cooking wok counts as one Circle tap (Circle always works instead); on iPhone the motion enable step and status row appear, and the face buttons keep their floor.
+
 ## 2026-11-21 — K-06b merged (D-341, D-344)
 - CTRL-007, CTRL-002: the motion status row never pushes a control below its floor; on a sideways iPhone the face buttons stay 110 px (the row sits over the stick column), and on the shortest Safari screen they scale exactly as without motion. Conformance places motion layouts with the same function as the phone.
 
