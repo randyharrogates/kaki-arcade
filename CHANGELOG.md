@@ -2,6 +2,9 @@
 
 Newest first. One entry per closed slice, naming the requirement IDs.
 
+## 2026-11-21 — C-46 a slow frame no longer ends the match
+- One long frame on the TV (about 200 ms, e.g. a garbage-collection pause) used to end the running game and return to the game picker with no message. The host now handles every session event by name; a clock resync only corrects the display. Found by the X-08 soak. (NFR-REL, PLAT-020, PERF-030)
+
 ## 2026-11-21 — K-14 one texture on scaled controllers
 - Phone controllers whose layout is scaled to fit no longer show a second, smaller dot pattern over the controls; the play area keeps its one texture (DESIGN: one treatment per surface). (CTRL-002)
 
