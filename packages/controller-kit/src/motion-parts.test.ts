@@ -27,7 +27,7 @@ it('CTRL-007 status renders on the first mount without a shell or DOM lookup', (
   expect((tree.props as unknown as Record<string,unknown>).role).toBe('status');
   expect(tree.props.children).toBe('Tilt starting…');
 });
-it.each([['off', 'Tilt off. Use the buttons. · Shake off. Use the Shake button.'], ['waiting', 'Tilt starting… · Shake starting…'], ['active', 'Tilt on. · Shake on.']])('CTRL-007 plain %s status', (state, copy) => {
+it.each([['off', 'Tilt off. Use the buttons. · Shake off. Use the × Cross button.'], ['waiting', 'Tilt starting… · Shake starting…'], ['active', 'Tilt on. · Shake on.']])('CTRL-007 plain %s status', (state, copy) => {
   model.states = [state,state];
   const tree = MotionParts({ layout:{ revision:1, controls:[{ kind:'tilt', id:'tilt' }, { kind:'shake', id:'shake', button:'face-bottom' }] }, leader:false, output:vi.fn() });
   expect(tree.props.children).toBe(copy);
@@ -60,4 +60,34 @@ it('CTRL-007 permission actions share token floors and a phi gap', () => {
   const css = readFileSync(new URL('./layout.css',import.meta.url),'utf8');
   expect(css).toMatch(/\.ka-motion-parts \{[^}]*gap:var\(--ka-space-13\)/);
   expect(css).toMatch(/\.ka-motion-parts button \{[^}]*height:var\(--ka-button-in-play-height-floor\); min-width:var\(--ka-button-in-play-width-floor\)/);
+});
+
+it.each([
+  ['face-right', '○', 'Circle'],
+  ['face-bottom', '×', 'Cross'],
+  ['face-left', '□', 'Square'],
+  ['face-top', '△', 'Triangle'],
+] as const)('CTRL-007 TR-020 names the %s shake fallback with its visible label or shape', (button, symbol, name) => {
+  model.states = ['off'];
+  const shake = { kind:'shake' as const, id:'shake', button };
+  const render = (label?:string) => MotionParts({ layout:{ revision:1, controls:[
+    shake,
+    { kind:'button', id:'other', button:'shoulder-left', label:'Other' },
+    ...(label === undefined ? [] : [{ kind:'button' as const, id:'fallback', button, label }]),
+  ] }, leader:false, output:vi.fn() }).props.children;
+  expect(render('Act')).toBe(`Shake off. Use the ${symbol} Act button.`);
+  expect(render()).toBe(`Shake off. Use the ${symbol} ${name} button.`);
+  expect(render('   ')).toBe(`Shake off. Use the ${symbol} ${name} button.`);
+});
+
+it('CTRL-007 reads the current visible fallback label when the layout changes', () => {
+  model.states = ['off'];
+  const render = (leader:boolean, label:string) => MotionParts({ layout:{ revision:1, controls:[
+    { kind:'shake', id:'shake', button:'face-right' },
+    { kind:'button', id:'leader-act', button:'face-right', label:'Leader act', audience:'leader' },
+    { kind:'button', id:'act', button:'face-right', label, audience:'not-leader' },
+  ] }, leader, output:vi.fn() }).props.children;
+  expect(render(false, 'Act')).toBe('Shake off. Use the ○ Act button.');
+  expect(render(false, 'Toss')).toBe('Shake off. Use the ○ Toss button.');
+  expect(render(true, 'Act')).toBe('Shake off. Use the ○ Leader act button.');
 });
