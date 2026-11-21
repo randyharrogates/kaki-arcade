@@ -1,3 +1,4 @@
+import { takeCooks } from './picker.fixture';
 import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
 import { BUTTON, createTick, STEP_MS } from '@kaki/platform';
@@ -12,7 +13,7 @@ for (const [arena, humans, seed] of [[1,3,808],[1,3,809],[2,3,808],[2,3,809],[3,
     const players = makePlayers(humans + 1, true).map((p, i) => ({ ...p, team: i < humans ? 0 as const : 1 as const }));
     const game = createRound({ versus: true, levelId: `arena-${String(arena)}` });
     let s = game.init(seed, players, {}, { firstInRoom: false, teams: true, data: {}, saved: null });
-    s = game.step(s, createTick({ actions: players.map(p => ({ player: p.id, control: 'ready', value: 'ready', revision: 0 })) }), STEP_MS);
+    s = takeCooks(s, players.map(p => p.id), game);
     const added = new Set(s.players.filter(p => p.bot).map(p => p.id));
     expect(added.size).toBe(humans - 1);
     // Alternate stationary human spawn samples; bot seats and planner stay production-owned.
@@ -86,7 +87,7 @@ it('TR-052 TR-053 TR-056 TR-061 late joins retain bots and reseat clashes and le
   const game = createRound({ versus: true, levelId: 'arena-1' });
   const players = makePlayers(4, true).map((p,i) => ({ ...p, team: i < 3 ? 0 as const : 1 as const }));
   let s = game.init(808, players, {}, { firstInRoom: false, teams: true, data: {}, saved: null });
-  s = game.step(s, createTick({ actions: players.map(p => ({ player: p.id, control: 'ready', value: 'ready', revision: 0 })) }), STEP_MS);
+  s = takeCooks(s, players.map(p => p.id), game);
   const bots = s.players.filter(p => p.bot);
   const first = players[0], bot = bots[0];
   if (!first || !bot) throw new Error('Missing team fixture');
@@ -112,7 +113,7 @@ it('TR-056 TR-061 full team spectators do not share a virtual bot seat', () => {
   const game = createRound({ versus: true, levelId: 'arena-1' });
   const players = makePlayers(5, true).map((p,i) => ({ ...p, team: i < 4 ? 0 as const : 1 as const }));
   let s = game.init(808, players, {}, { firstInRoom: false, teams: true, data: {}, saved: null });
-  s = game.step(s, createTick({ actions: players.map(p => ({ player:p.id, control:'ready',value:'ready',revision:0 })) }), STEP_MS);
+  s = takeCooks(s, players.map(p => p.id), game);
   const bot = s.players.find(p => p.bot), first = players[0];
   if (!bot || !first) throw new Error('Missing full-team fixture');
   s = game.join(s, { ...first, id:'fifth', seat:bot.seat });
@@ -126,7 +127,7 @@ it('TR-053 kitchen planner replaces jobs, carries counters and bridge, and cache
   const game = createRound({ versus:true, levelId:'arena-1' });
   const players = makePlayers(4,true).map((p,i) => ({ ...p,team:i < 3 ? 0 as const : 1 as const }));
   let s = game.init(808,players,{}, { firstInRoom:false,teams:true,data:{},saved:null });
-  s = game.step(s,createTick({actions:players.map(p => ({player:p.id,control:'ready',value:'ready',revision:0}))}), STEP_MS);
+  s = takeCooks(s, players.map(p => p.id), game);
   const bot = s.players.find(p => p.bot);
   if (!bot) throw new Error('Missing planner fixture');
   const stale = { order:-1,dish:'kopi-teh' };
@@ -146,7 +147,7 @@ it('PERF-040 diagnostic eight-cook versus round', () => {
   const game = createRound({ versus: true, levelId: 'arena-2' });
   const players = makePlayers(5, true).map((p,i) => ({ ...p, team: i < 4 ? 0 as const : 1 as const }));
   let s = game.init(808, players, {}, { firstInRoom: false, teams: true, data: {}, saved: null });
-  s = game.step(s, createTick({ actions: players.map(p => ({ player:p.id, control:'ready',value:'ready',revision:0 })) }), STEP_MS);
+  s = takeCooks(s, players.map(p => p.id), game);
   const costs: number[] = [];
   for (let tick = 0; tick < s.endTick; tick++) {
     const start = performance.now();
@@ -162,7 +163,7 @@ it('TR-053 production smaller-team bots work with stationary humans', () => {
   const game = createRound({ versus: true, levelId: 'arena-1' });
   const players = makePlayers(4, true).map((p,i) => ({ ...p, team: i < 3 ? 0 as const : 1 as const }));
   let s = game.init(808, players, {}, { firstInRoom: false, teams: true, data: {}, saved: null });
-  s = game.step(s, createTick({ actions: players.map(p => ({ player: p.id, control: 'ready', value: 'ready', revision: 0 })) }), STEP_MS);
+  s = takeCooks(s, players.map(p => p.id), game);
   let completed = 0;
   for (let tick = 0; tick < s.endTick; tick++) {
     s = game.step(s, createTick(), STEP_MS);
