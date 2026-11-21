@@ -1,3 +1,4 @@
+import { pressOnce } from '../../tools/uat/press-once.js';
 import { resizeViewport } from '../../tools/uat/viewport.js';
 import { tvAction } from '../../tools/uat/tv-select.js';
 // PP-001..013, PP-020..022, PP-030..032, PLAT-033 (see slice note for limits).
@@ -190,9 +191,8 @@ export default async function fullMatch(h) {
           const phone=required(phones[i], `phone ${String(i+1)}`);
           for(const cell of (pairs[i] ?? [])) {
             taps[i]=required(taps[i], 'tap count')+1;
-            await phone.getByRole('button',{name:`Card ${String(cell+1)}`,exact:true}).click();
-            await h.host.clock.runFor(50);
-            await phone.locator(`[data-target="grid:${String(cell)}"][data-state="selected"]`).waitFor();
+            await pressOnce(h, phone, phone.getByRole('button',{name:`Card ${String(cell+1)}`,exact:true}),
+              () => phone.locator(`[data-target="grid:${String(cell)}"][data-state="selected"]`).isVisible(), `Card ${String(cell+1)}`);
           }
           if(i===0) {
             assert.equal(await phone.locator('.ka-layout-engine:not(.ka-layout-ghost) [data-state="selected"]').count(),2);
