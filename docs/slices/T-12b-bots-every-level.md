@@ -494,3 +494,131 @@ deadline. No command hit the deadline.
 All log paths are under `uat/evidence/T-12b-bots-every-level/`. Seven ordinary
 comparison failures remain; this table does not declare the whole targeted suite
 green. Final source hashes include the unused-import lint correction described above.
+
+
+## Round 4 — remaining short-team regressions (TR-053, TR-006; D-333)
+
+The round-4 brief overrides the general verify/commit workflow: no git command,
+install, network operation, commit, DOM/browser test or full-suite run was used.
+Round 3 is committed by the integrator, per the brief; round-4 changes are uncommitted.
+
+### Causes and fixes
+
+- **Idle-person route oscillation:** the fine approach was abandoned whenever a
+  detour moved farther than 2.5 tiles from the target, even though the next cached
+  waypoint was valid. Continue that cached route while the cook is beside its
+  next waypoint (`bots.ts:624`). The new lone-toast fixture could not serve its
+  first order within 4,500 ticks before this correction; it now serves at tick
+  2,244. See `round4-toast-fixture-debug.log` and the final every-level log.
+- **Prepared secondary food behind urgent work:** record when bot-held food
+  becomes ready (`bots.ts:331`) and reserve a single plating counter in that
+  order while it is empty or contains only an empty bot container
+  (`bots.ts:378`). Human partial plates retain their matching order, and no
+  partial food is displaced by this rule. The FIFO fixture uses an earlier-ready
+  drink with a later item ID to distinguish readiness from creation/urgency.
+- **A sole worker leaves assembly to replenish prematurely:** at a single
+  workspace, use remaining clean stock and complete the existing plate before
+  washing (`bots.ts:257`). Multiple-workspace kitchens retain proactive stock.
+- **Lone toast work leaves one workspace unstaffed or strands a held drink:**
+  select the toast station and then its auxiliary cup (`bots.ts:156`); finish,
+  turn and spread the bread before fetching the drink (`bots.ts:296`), and only
+  reserve the lone worker's auxiliary workspace once bread is ready
+  (`bots.ts:394`). The first toast now completes in the dedicated regression.
+- **Short-crew travel overhead:** allow safe previewed cooked-food passes for a
+  sole worker and toast/auxiliary deliveries (`bots.ts:120`). Short crews can dash
+  on a two-waypoint straight route after checking the entire human-clear segment;
+  crowded crews retain the old wider buffer (`bots.ts:579`). Shared movement,
+  item handling and trolley collision rules are unchanged.
+
+### Comparison and outstanding limitations
+
+The final 66-cell comparison is **65 pass / 1 ordinary failure**. Six of the
+seven round-3 exceptions recover within the unchanged one-dish tolerance:
+
+| Level | Seed | Team | Round 1 | Round 3 | Round 4 |
+|---|---|---|---|---|---|
+| 2 | 809 | 4 | 14 | 12 | 16 |
+| 2 | 809 | 8 | 18 | 16 | **16 — still fails** |
+| 3 | 809 | 2 | 9 | 7 | 9 |
+| 3 | 810 | 8 | 13 | 11 | 13 |
+| 4 | 809 | 8 | 12 | 10 | 12 |
+| 7 | 808 | 2 | 5 | 3 | 4 |
+| 7 | 808 | 8 | 14 | 12 | 13 |
+
+The remaining cell meets the brief's stop rule: exactly two dishes below round 1,
+with its level/team total **63 ≥ 56** across seeds. Policy optimisation stopped;
+the assertion remains failing. The compressed per-tick trace records all 12,600
+ticks. Ready kopi waits behind partial chicken-rice plates, then for cup supply
+and approach; concrete tick intervals are in `round4-exceptions.md`.
+
+**The request to retain every round-3 numerical gain is not fully met.** Six
+cells are lower than round 3, despite satisfying the round-1 tolerance:
+2/810/team 8 (15→13), 3/809/team 4 (13→12), 5/808/team 4 (17→16),
+5/809/team 4 (17→16), 6/808/team 4 (10→9), 8/808/team 4 (7→6).
+These are explicitly listed in `round4-comparison.md`; this is not a clean
+all-gains-preserved handoff.
+
+Full dishes/score/stars/expired tuples: `round4-comparison.md`.
+Dish-only table: `round4-dishes-table.md`. Machine-readable rows and summary:
+`round4-matrix.json`, `round4-summary.json`. Total expiries fall from **476 to 372**.
+
+### Guards and PERF-040
+
+Every-dish coverage, concurrent preparation, human partial-plate protection,
+strict mean-dish growth, and all minute-progress cases pass, including all-bot
+spawn seeds 4 and 12. Minimum team-eight output is **10 dishes**. Every-level
+maximum stillness is **6.483 s**; trolley maximum stillness is **9.0 s**. No bot
+exceeds the 10-second guard. Trolley validation passes **24/24**, with zero stuck
+bots, 67–69 trolley moves per round and longest path occupancy 54 ticks.
+
+Whole-step local Node measurements, seed 808 warm-up excluded, **37,800 samples
+per level**. The tests now explicitly assert both PERF-040 limits (p95 ≤ 1.67 ms,
+p99 ≤ 3.34 ms). These are local diagnostics, not a quiet-machine milestone run.
+
+| Level | p95 ms | p99 ms |
+|---|---|---|
+| 1 | 0.395 | 0.647 |
+| 2 | 0.308 | 0.477 |
+| 3 | 0.288 | 0.395 |
+| 4 | 0.274 | 0.375 |
+| 5 | 0.404 | 0.649 |
+| 6 | 0.395 | 0.551 |
+| 7 | 0.347 | 0.433 |
+| 8 | 0.392 | 0.487 |
+
+### Round-4 final checks (D-344)
+
+Final validation commands ran sequentially with the assigned ports,
+`VITEST_MAX_WORKERS=2`, `PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false` and the
+20-minute deadline. No final check reached its deadline.
+
+| Check | Result | Evidence |
+|---|---|---|
+| Bots | 61 pass, 1 authorised stars expected failure (OQ-067 / T-16) | `round4-bots-final.log` |
+| Every-level | 30/30 pass, including four new focused regressions and PERF-040 | `round4-every-level-final.log` |
+| Comparison matrix | **65 pass / 1 fail** | `round4-matrix-final.log` |
+| Trolley | 24/24 pass, zero stuck bots | `round4-trolley-final.log` |
+| Level-1 parity | 1/1 pass | `round4-parity-final.log` |
+| Levels/purity | 68/68 pass | `round4-levels-final.log` |
+| TypeScript build | Pass | `round4-tsc-final.log` |
+| ESLint, three changed TypeScript files | Pass, zero warnings | `round4-eslint-final.log` |
+
+The only test edit after simulation validation changed the diagnostic environment
+key from bracket to dot notation for ESLint. Its value, trace condition, test
+bodies and assertions are unchanged; final TypeScript and ESLint checks include
+that correction. Final source hashes are in `round4-source-sha256.json`, and the
+bot-policy diff against the saved round-3 source is `round4-bots.patch`.
+
+Early diagnostic candidates A/B and N/O briefly overlapped after interruption or
+external process termination did not stop the first child. They are not final
+validation or performance evidence; all completed before the final validation
+sequence. No final performance samples overlap another assistant-started check.
+
+### Round-4 Close-out and Requests
+
+This is a reviewable work-in-progress under the brief's stopping rule, not a
+fully green seven-regression closure. The integrator should review the one
+remaining baseline exception and the six lost round-3 numerical gains. No
+assertion, budget, recipe, layout, order-rate, scoring or star-threshold change
+is requested. Shared trackers remain untouched; review and batched UAT remain
+with the integrator.

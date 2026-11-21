@@ -81,6 +81,8 @@ for (const ordinal of [1, 2, 3, 4, 5, 6, 7, 8]) it(`TR-053 level ${String(ordina
   measured.sort((a, b) => a - b);
   process.stdout.write(JSON.stringify({ perf: true, level: ordinal, samples: measured.length,
     p95: measured[Math.floor(measured.length * 0.95)], p99: measured[Math.floor(measured.length * 0.99)] }) + '\n');
+  expect(measured[Math.floor(measured.length * 0.95)], 'PERF-040 p95 ms').toBeLessThanOrEqual(1.67);
+  expect(measured[Math.floor(measured.length * 0.99)], 'PERF-040 p99 ms').toBeLessThanOrEqual(3.34);
   expect([...dishes].sort()).toEqual([...(LEVELS.find(l => l.ordinal === ordinal)?.allowedDishes ?? [])].sort());
   expect(parallel).toBe(true);
 }, 120000);
@@ -268,4 +270,82 @@ it('TR-053 keeps assembling with a clean container when rack stock is low', () =
   const work = botInputs(fixture, createTick()).state.botPlans?.[bot.id]?.work;
   expect(work).toBeDefined();
   expect(work).not.toBe(returns.tile);
+});
+
+it('TR-053 a lone cook completes toast on the second workspace before its cup', () => {
+  const {game,state}=initial(7,2,808);
+  let s=game.step(state,createTick(),STEP_MS);
+  const kitchen=s.kitchens?.[0];
+  if(!kitchen) throw new Error('Missing kitchen');
+  const total=patience('kaya-toast');
+  const counters=Object.values(s.stations ?? {}).filter(t=>t.type==='plating');
+  const cup=counters[0], toast=counters[1];
+  if(!cup || !toast) throw new Error('Missing toast workspaces');
+  s={...s,kitchens:[{...kitchen,nextId:1,orders:[{id:0,dish:'kaya-toast',arrivalStep:s.tick,total,remaining:total,warning:false}]}],
+    botJobs:{[cup.tile]:{order:0,dish:'kopi-teh',auxiliary:true},[toast.tile]:{order:0,dish:'kaya-toast'}}};
+  let served=false;
+  for(let t=0;t<total && !served;t++) {
+    s=game.step(s,createTick(),STEP_MS);
+    served=!!s.orderEvents?.some(e=>e.type==='served' && e.order===0 && e.dish==='kaya-toast');
+  }
+  process.stdout.write(JSON.stringify({toastCompletion:true,served,tick:s.tick})+'\n');
+  if(!served) process.stdout.write(JSON.stringify({toastFixture:true,held:s.inventory.held,stations:s.stations,jobs:s.botJobs,plans:s.botPlans,orders:s.kitchens?.[0]?.orders,served:s.botServed})+'\n');
+  expect(served).toBe(true);
+});
+
+it('TR-053 a lone cook uses its remaining clean cup before replenishing stock', () => {
+  const {game,state}=initial(2,2,808);
+  let s=game.step(state,createTick(),STEP_MS);
+  const kitchen=s.kitchens?.[0];
+  const counter=Object.values(s.stations ?? {}).find(t=>t.type==='plating');
+  const rack=Object.values(s.stations ?? {}).find(t=>t.type==='dish-rack' && t.container==='cup');
+  const returns=Object.values(s.stations ?? {}).find(t=>t.type==='return-counter');
+  const cook=s.cooks.find(c=>c.id!==human.id);
+  if(!kitchen || !counter || !rack || !returns || !cook) throw new Error('Missing cup fixture');
+  const total=patience('kopi-teh');
+  const cup={id:900,kind:'plate' as const,container:'cup' as const,contents:[],processes:[],place:{kind:'counter' as const,tile:counter.tile}};
+  s={...s,botBuilt:[900],inventory:{...s.inventory,held:{}},
+    kitchens:[{...kitchen,orders:[{id:0,dish:'kopi-teh',arrivalStep:s.tick,total,remaining:total,warning:false}]}],
+    botJobs:{[counter.tile]:{order:0,dish:'kopi-teh',portion:900}},
+    stations:{...s.stations,[counter.tile]:{...counter,content:cup},[rack.tile]:{...rack,supply:(rack.supply ?? []).slice(0,1)},
+      [returns.tile]:{...returns,supply:[{...cup,id:901,kind:'dirty-plate',place:{kind:'counter',tile:returns.tile}}]}}};
+  const next=botInputs(s,createTick()).state;
+  expect(next.botPlans?.[cook.id]?.work).toBe(s.level.tiles.findIndex(t=>t.kind==='station' && t.ingredient==='kopi'));
+});
+
+it('TR-053 ready secondary food replaces an empty bot container, preserving partial food', () => {
+  const {game,state}=initial(2,8,809);
+  let s=game.step(state,createTick(),STEP_MS);
+  const kitchen=s.kitchens?.[0], counter=Object.values(s.stations ?? {}).find(t=>t.type==='plating');
+  const cook=s.cooks.find(c=>c.id!==human.id);
+  if(!kitchen || !counter || !cook) throw new Error('Missing counter fixture');
+  const total=patience('chicken-rice');
+  const plate={id:900,kind:'plate' as const,container:'plate' as const,contents:[],processes:[],place:{kind:'counter' as const,tile:counter.tile}};
+  s={...s,botBuilt:[900],botJobs:{[counter.tile]:{order:0,dish:'chicken-rice',portion:900}},
+    inventory:{...s.inventory,held:{[cook.id]:{id:901,kind:'cooked',ingredient:'kopi',processes:['drinks'],place:{kind:'held',cook:cook.id}}}},
+    stations:{...s.stations,[counter.tile]:{...counter,content:plate}},
+    kitchens:[{...kitchen,orders:[{id:0,dish:'chicken-rice',arrivalStep:s.tick,total,remaining:1000,warning:true},
+      {id:1,dish:'kopi-teh',arrivalStep:s.tick,total:patience('kopi-teh'),remaining:2000,warning:false}]}]};
+  expect(botInputs(s,createTick()).state.botJobs?.[counter.tile]?.dish).toBe('kopi-teh');
+  const partial={...plate,contents:[{id:902,kind:'cooked' as const,ingredient:'rice',processes:['rice' as const]}]};
+  const protectedState={...s,botBuilt:[],stations:{...s.stations,[counter.tile]:{...counter,content:partial}}};
+  expect(botInputs(protectedState,createTick()).state.botJobs?.[counter.tile]?.dish).toBe('chicken-rice');
+});
+
+it('TR-053 reserves the counter by prepared-food arrival, not item creation or urgency', () => {
+  const {game,state}=initial(3,8,809);
+  let s=game.step(state,createTick(),STEP_MS);
+  const kitchen=s.kitchens?.[0], counter=Object.values(s.stations ?? {}).find(t=>t.type==='plating');
+  const first=s.cooks.find(c=>c.id==='wok-bot-2'), second=s.cooks.find(c=>c.id==='wok-bot-3');
+  if(!kitchen || !counter || !first || !second) throw new Error('Missing arrival fixture');
+  s={...s,tick:100,botJobs:{[counter.tile]:{order:0,dish:'chicken-rice'}},
+    botPlans:{[first.id]:{target:0,path:[],ready:{item:901,at:10}},[second.id]:{target:0,path:[],ready:{item:900,at:20}}},
+    inventory:{...s.inventory,held:{
+      [first.id]:{id:901,kind:'cooked',ingredient:'kopi',processes:['drinks'],place:{kind:'held',cook:first.id}},
+      [second.id]:{id:900,kind:'cooked',ingredient:'kway-teow',processes:['chop','wok'],place:{kind:'held',cook:second.id}}}},
+    kitchens:[{...kitchen,orders:[
+      {id:0,dish:'chicken-rice',arrivalStep:0,total:3600,remaining:500,warning:true},
+      {id:1,dish:'kopi-teh',arrivalStep:0,total:2400,remaining:2000,warning:false},
+      {id:2,dish:'char-kway-teow',arrivalStep:0,total:3300,remaining:1000,warning:true}]}]};
+  expect(botInputs(s,createTick()).state.botJobs?.[counter.tile]?.order).toBe(1);
 });

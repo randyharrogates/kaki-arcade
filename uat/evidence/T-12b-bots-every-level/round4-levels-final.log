@@ -1,0 +1,27 @@
+
+ RUN  v4.1.12 /Users/randy/projects/personal/web-apps/kaki-arcade-wt/T-12b
+
+T-06 kopitiam-first-shift 1 cooks 3000 steps/reload: 15.6ms
+T-06 kopitiam-first-shift 8 cooks 3000 steps/reload: 26.9ms
+T-06 kopitiam-coffee-break 1 cooks 3000 steps/reload: 9.7ms
+T-06 kopitiam-coffee-break 8 cooks 3000 steps/reload: 23.2ms
+T-06 hawker-wok-line 1 cooks 3000 steps/reload: 8.9ms
+T-06 hawker-wok-line 8 cooks 3000 steps/reload: 22.1ms
+T-06 hawker-satay-supper 1 cooks 3000 steps/reload: 15.5ms
+T-06 hawker-satay-supper 8 cooks 3000 steps/reload: 28.0ms
+T-06 pasar-laksa-lane 1 cooks 3000 steps/reload: 11.9ms
+T-06 pasar-laksa-lane 8 cooks 3000 steps/reload: 25.5ms
+T-06 pasar-rojak-night 1 cooks 3000 steps/reload: 13.5ms
+T-06 pasar-rojak-night 8 cooks 3000 steps/reload: 27.5ms
+T-06 zi-char-toast-shift 1 cooks 3000 steps/reload: 10.7ms
+T-06 zi-char-toast-shift 8 cooks 3000 steps/reload: 24.5ms
+T-06 zi-char-full-house 1 cooks 3000 steps/reload: 12.5ms
+T-06 zi-char-full-house 8 cooks 3000 steps/reload: 26.8ms
+
+ Test Files  1 passed (1)
+      Tests  68 passed (68)
+   Start at  14:53:35
+   Duration  779ms (transform 204ms, setup 0ms, import 254ms, tests 459ms, environment 0ms)
+
+
+CHECK_EXIT=0

@@ -28,6 +28,9 @@ it.each(cases)('TR-053 TR-006 matrix level $level seed $seed team $size', ({leve
     const served: Record<string,number> = {};
     for(let t=0;t<s.endTick;t++) {
       s=game.step(s,createTick(),STEP_MS);
+      if (process.env.TABAO_BOT_TRACE === `${String(level)}/${String(seed)}/${String(size)}`) process.stdout.write(JSON.stringify({trace:true,tick:s.tick,
+        cooks:s.cooks.filter(c=>c.id!==human.id).map(c=>({id:c.id,x:c.x,y:c.y,held:s.inventory.held[c.id],work:s.botPlans?.[c.id]?.work,order:s.botPlans?.[c.id]?.order,ready:s.botPlans?.[c.id]?.ready,target:s.botPlans?.[c.id]?.target,pressed:s.botPlans?.[c.id]?.pressed})),
+        stations:Object.values(s.stations ?? {}).filter(t=>t.content).map(t=>({tile:t.tile,type:t.type,content:t.content,progress:t.progress,total:t.total})),jobs:s.botJobs,events:s.serviceEvents})+'\n');
       for(const event of s.serviceEvents ?? []) if(event.type==='served') served[event.dish]=(served[event.dish] ?? 0)+1;
     }
     const k=s.kitchens?.[0]; if(!k) throw new Error('Missing kitchen');
