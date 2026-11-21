@@ -644,9 +644,14 @@ export function createHost(deps: HostDependencies, changed: (input: Omit<LobbyIn
         if (snapshot) snapshot.musicRotation = rotated.indices;
         selectMusic(rotated.track ?? '');
       }
-      if (event.type === 'waiting') return; // Presentation/status only; not a match lifecycle transition.
-      if (event.type === 'paused') roomAdapter?.host({ type: 'phase', phase: event.paused ? 'paused' : 'playing', allowRunningJoin: runningAllowsJoin });
-      else if (event.type === 'results') {
+      switch (event.type) {
+      case 'waiting':
+      case 'clock-resync':
+        return; // Presentation only.
+      case 'paused':
+        roomAdapter?.host({ type: 'phase', phase: event.paused ? 'paused' : 'playing', allowRunningJoin: runningAllowsJoin });
+        return;
+      case 'results':
         if (snapshot && roomAdapter?.room.phase !== 'results') {
           const gameId = gameMetas.find(game => game.id === picker.focus)?.id;
           if (gameId) snapshot.scores = { ...snapshot.scores, ...Object.fromEntries(event.results.players.map(p => {
@@ -657,13 +662,19 @@ export function createHost(deps: HostDependencies, changed: (input: Omit<LobbyIn
         }
         picker = { ...picker, screen: sessionRegistrations[picker.focus]?.finalScreen ? 'starting' : 'start', revision: picker.revision + 1 };
         roomAdapter?.host({ type: 'phase', phase: 'results', allowRunningJoin: false }); restoreTeamChoice(); sendPicker(); publish();
-      }
-      else {
+        return;
+      case 'picker':
+      case 'error':
         deps.session?.stop?.(); discardTeams();
         roomAdapter?.host({ type: 'phase', phase: 'lobby', allowRunningJoin: false });
         picker = pairing === 'closed-room' ? { ...picker, screen: 'lobby', revision: picker.revision + 1 } : event.type === 'error' ? pickerFailed(picker, gameMetas) : { ...picker, screen: event.returnToSetup ? 'start' : 'picker', revision: picker.revision + 1 };
         if (event.returnToSetup && picker.screen === 'start') openSetup(gameMetas.find(game => game.id === picker.focus)?.teams === 'required');
         sendPicker(); publish();
+        return;
+      default: {
+        const _never: never = event;
+        return _never;
+      }
       }
     },
     returnToPicker,

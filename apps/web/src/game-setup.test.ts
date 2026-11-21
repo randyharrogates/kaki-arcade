@@ -47,7 +47,7 @@ it('PLAT-006 validates all four kinds, refuses cross-field changes and permits m
 async function hostFixture(index = 0) {
   const clock = new Clock(); const storage = new MemoryStorage(); let cb: DialCallbacks | undefined; let serial = 0;
   let resolve: ((value: PreparedSetup) => void) | undefined;
-  const session = { setup: vi.fn<(id: string, teams: boolean) => Promise<PreparedSetup>>(() => new Promise<PreparedSetup>(done => { resolve = done; })), start: vi.fn(() => Promise.resolve()) };
+  const session = { setup: vi.fn<(id: string, teams: boolean) => Promise<PreparedSetup>>(() => new Promise<PreparedSetup>(done => { resolve = done; })), start: vi.fn(() => Promise.resolve()), stop: vi.fn() };
   const host = createHost({ clock, storage, session, mintToken: () => String(++serial).padStart(32, '0'), dial: (_c, callbacks) => { cb = callbacks; return Promise.resolve({ credentials: { code: CODE, hostToken: SECRET }, reopened: false, stop() { /* Fixture. */ } }); } }, () => undefined);
   await host.start();
   const messages: HostMessage[] = [];
@@ -376,5 +376,47 @@ it('PLAT-020/006 retains Ali Bomb Start after a disabled loading attempt without
     expect(f.session.start).not.toHaveBeenCalled();
     await f.finish();
     expect(f.host.teamSetup?.focus).toEqual({ row: fields.length, option: null });
+  } finally { f.host.stop(); }
+});
+
+
+it('NFR-REL PERF-030 C-46 keeps a running match through clock resync and waiting', async () => {
+  const f = await hostFixture();
+  try {
+    await f.finish(); f.input('start'); await Promise.resolve();
+    f.session.stop.mockClear();
+    expect(f.host.room.phase).toBe('playing');
+    const picker = f.host.picker;
+    const room = f.host.room;
+    const messages = f.messages.length;
+    f.host.sessionEvent({ type: 'clock-resync', droppedMs: 150, sequence: 1 });
+    f.host.sessionEvent({ type: 'waiting', message: null, countdown: null });
+    expect(f.host.room).toBe(room);
+    expect(f.host.picker).toBe(picker);
+    expect(f.messages).toHaveLength(messages);
+    expect(f.session.stop).not.toHaveBeenCalled();
+    f.host.sessionEvent({ type: 'paused', paused: true });
+    expect(f.host.room.phase).toBe('paused');
+    f.host.sessionEvent({ type: 'clock-resync', droppedMs: 150, sequence: 2 });
+    expect(f.host.room.phase).toBe('paused');
+    expect(f.session.stop).not.toHaveBeenCalled();
+    f.host.sessionEvent({ type: 'paused', paused: false });
+    expect(f.host.room.phase).toBe('playing');
+    f.host.sessionEvent({ type: 'results', results: { mode: 'players', players: [] } });
+    expect(f.host.room.phase).toBe('results');
+    expect(f.session.stop).not.toHaveBeenCalled();
+  } finally { f.host.stop(); }
+});
+
+it.each(['picker', 'error'] as const)('NFR-REL C-46 stops the session for %s', async type => {
+  const f = await hostFixture();
+  try {
+    await f.finish(); f.input('start'); await Promise.resolve();
+    f.session.stop.mockClear();
+    f.host.sessionEvent(type === 'picker' ? { type } : { type, seed: 1, step: 0, operation: 'step' });
+    expect(f.session.stop).toHaveBeenCalledTimes(1);
+    expect(f.host.room.phase).toBe('lobby');
+    expect(f.host.picker.screen).toBe(type === 'error' ? 'start' : 'picker');
+    if (type === 'error') expect(f.host.picker.error).toBeTruthy();
   } finally { f.host.stop(); }
 });
