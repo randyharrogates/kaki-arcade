@@ -1,6 +1,6 @@
 import { lineHeight, space, EDGE_WIDTH } from '@kaki/ui';
 import { PHONE } from './layout';
-import { placeLayout, packLayout } from './phone-placement';
+import { placeLayout, packLayout, faceFloor } from './phone-placement';
 import { visibleParts } from './phone-placement-types';
 import type { Rect,Size,Layout,PanelBlock,PrivateView } from './phone-placement-types';
 export const PRIVATE_TEXT_STEPS = [34,21,13] as const;
@@ -61,7 +61,7 @@ export function panelMetrics(blocks:readonly PanelBlock[],width:number,height:nu
   return { fits:true,step:Math.min(34,...steps),steps,heights };
 }
 /** Content floor shared by conformance and the renderer. Insets include both borders. */
-export function controlContentFits(parts:ReturnType<typeof packLayout>['parts'],gap:number):boolean {
+export function controlContentFits(parts:ReturnType<typeof packLayout>['parts'],gap:number,viewport?:Size):boolean {
   return parts.every(({ control:c,width,height }) => {
     if (c.kind === 'text') return textHeight(c.text,{ title:34,body:21,note:13 }[c.tone ?? 'body'],width,true,1) <= height;
     if (c.kind === 'grid') {
@@ -70,8 +70,10 @@ export function controlContentFits(parts:ReturnType<typeof packLayout>['parts'],
     }
     if (c.kind !== 'options') return true;
     const columns = optionColumns(c.options,width,height,gap), rows = Math.ceil(c.options.length/Math.max(1,columns));
-    return (width-(columns-1)*gap)/columns >= PHONE.inPlay.width &&
-      (height-(rows-1)*gap)/rows >= PHONE.inPlay.height &&
+    // Face-bearing options keep the same viewport floor as physical faces.
+    const face = viewport && viewport.width >= PHONE.width && c.options.some(o => o.face) ? faceFloor(viewport) : 0;
+    return (width-(columns-1)*gap)/columns >= Math.max(PHONE.inPlay.width,face) &&
+      (height-(rows-1)*gap)/rows >= Math.max(PHONE.inPlay.height,face) &&
       c.options.every(o => optionLabelStep(o.label,(width-(columns-1)*gap)/columns,(height-(rows-1)*gap)/rows,Boolean(o.face),c.options.length === 1) !== null);
   });
 }
@@ -172,7 +174,7 @@ function placeControls(layout:Layout,view:PrivateView | null | undefined,area:Si
       ...(auxiliary ? [{control:auxiliary,left:margin,top:top+answerHeight+gap,width,height:actionHeight}] : [])];
     return { parts, margin, gap, required:{width:area.width,height:area.height},
       panel:{left:margin,top:margin,width,height:panelHeight},metrics,
-      fits:metrics.fits && answerHeight >= 2*PHONE.inPlay.height+gap && controlContentFits(parts,gap) };
+      fits:metrics.fits && answerHeight >= 2*PHONE.inPlay.height+gap && controlContentFits(parts,gap,viewport) };
   }
   const hasControls = layout.controls.some(c => !c.audience || c.audience === 'everyone' || (c.audience === 'leader') === leader);
   const pack = (margin:13|8,gap:13|8|5) => {
@@ -191,7 +193,7 @@ function placeControls(layout:Layout,view:PrivateView | null | undefined,area:Si
     }
     const controlsAt = (width:number) => {
       const packed = packLayout(layout,{ width,height:area.height },leader,loneWidths,margin,gap,viewport,contentWidths);
-      return { ...packed,fits:packed.fits && controlContentFits(packed.parts,gap) };
+      return { ...packed,fits:packed.fits && controlContentFits(packed.parts,gap,viewport) };
     };
     let low = 0,high = Math.floor(area.width);
     if (hasControls) while (low < high) {
@@ -234,14 +236,14 @@ function placeControls(layout:Layout,view:PrivateView | null | undefined,area:Si
     } : p === action ? { ...p,left:area.width-margin-p.width,top:margin+height+separation+(area.height-2*margin-height-separation-p.height)/2 } : p);
     const boxes = [...parts,{left:margin,top:margin,width,height}];
     if (boxes.some(p => p.width <= 0 || p.height <= 0 || p.left < 0 || p.top < 0 || p.left+p.width > area.width || p.top+p.height > area.height) ||
-      boxes.some((a,i) => boxes.slice(i+1).some(b => a.left < b.left+b.width && b.left < a.left+a.width && a.top < b.top+b.height && b.top < a.top+a.height)) || !controlContentFits(parts,gap)) return null;
+      boxes.some((a,i) => boxes.slice(i+1).some(b => a.left < b.left+b.width && b.left < a.left+a.width && a.top < b.top+b.height && b.top < a.top+a.height)) || !controlContentFits(parts,gap,viewport)) return null;
     const steps = measured.map(m => m.steps[0] ?? 13);
     return { ...result,parts,margin,gap,fits:true,
       panel:{left:margin,top:margin,width,height},
       metrics:{fits:true,step:Math.min(...steps),steps,heights:blocks.map(() => height),widths},
     };
   };
-  const preferredStrip = strip() ?? strip(true) ?? (viewport.width > viewport.height && viewport.height < PHONE.height ? strip(true,true) : null);
+  const preferredStrip = strip() ?? strip(true) ?? (viewport.width > viewport.height ? strip(true,true) : null);
   if (preferredStrip) return preferredStrip;
   if (answers && action) {
     const left = answers.left+answers.width+space[34];

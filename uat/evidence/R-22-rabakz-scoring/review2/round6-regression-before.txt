@@ -1,0 +1,26 @@
+
+ RUN  v4.1.12 /Users/randy/projects/personal/web-apps/kaki-arcade-wt/R-22
+
+ ❯ packages/platform/src/game/private-placement.test.ts (26 tests | 1 failed) 75ms
+   × RZ-003 RZ-004 RZ-005 CTRL-002 question targets retain their floors at 844 × 390 17ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  packages/platform/src/game/private-placement.test.ts > RZ-003 RZ-004 RZ-005 CTRL-002 question targets retain their floors at 844 × 390
+AssertionError: expected 97 to be greater than or equal to 110
+ ❯ packages/platform/src/game/private-placement.test.ts:175:26
+    173|     for (const option of options) {
+    174|       expect(cellWidth).toBeGreaterThanOrEqual(Math.max(PHONE.inPlay.w…
+    175|       expect(cellHeight).toBeGreaterThanOrEqual(Math.max(PHONE.inPlay.…
+       |                          ^
+    176|       expect(optionLabelStep(option.label,cellWidth,cellHeight,true,fa…
+    177|     }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 25 passed (26)
+   Start at  14:08:23
+   Duration  645ms (transform 334ms, setup 0ms, import 405ms, tests 75ms, environment 0ms)
+

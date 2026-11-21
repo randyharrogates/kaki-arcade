@@ -176,7 +176,8 @@ it('RZ-005 status remains at least as large as every secondary line at both phon
         {width,height:height-68},true,{}, {width,height});
       expect(placed.fits).toBe(true);
       const steps = placed.metrics?.steps ?? [];
-      expect(steps[0]).toBe(34);
+      // The private question strip yields before the 110 px answer faces.
+      expect(steps[0]).toBe(phase === 'question' && width === 844 ? 13 : 34);
       expect(steps.slice(1).every(step => step <= (steps[0] ?? 0))).toBe(true);
       if (phase === 'reveal') expect(steps.slice(0,4)).toEqual([34,34,21,21]);
     }
@@ -208,10 +209,10 @@ it('RZ-005 keeps long-option locked statuses in a fitting private strip', () => 
       expect(placed.panel).not.toBeNull();
       if (width === 667 && phase === 'question') expect(placed.metrics?.widths).toHaveLength(3);
       if (placed.metrics?.widths) {
-        expect(placed.panel.height).toBe(55);
+        expect(placed.panel.height).toBe(width === 844 && phase === 'question' ? 34 : 55);
         expect(placed.metrics.widths.reduce((sum,w) => sum+w,0)+2*placed.gap).toBeCloseTo(width-2*placed.margin);
-        expect(placed.metrics.heights).toEqual([55,55,55]);
-        expect(placed.metrics.steps[0]).toBeGreaterThanOrEqual(21);
+        expect(placed.metrics.heights).toEqual(Array.from({length:3},() => placed.panel.height));
+        expect(placed.metrics.steps[0]).toBeGreaterThanOrEqual(width === 844 && phase === 'question' ? 13 : 21);
       }
     }
   }
@@ -227,8 +228,9 @@ it('RZ-003 keeps the four short names at 34 in the shipped 844 guest cells', () 
   const answer = placed.parts.find(p => p.control.id === 'answer');
   if (!answer) throw new Error('Missing answers');
   expect(placed.fits).toBe(true);
-  expect(answer).toMatchObject({ left:13,top:107,width:813,height:202 });
-  expect(placed.gap).toBe(8);
+  expect(answer).toMatchObject({ left:8,top:73,width:823,height:241 });
+  expect(placed.gap).toBe(5);
+  expect((answer.height-placed.gap)/2).toBeGreaterThanOrEqual(110);
   expect(names.map(label => optionLabelStep(label,(answer.width-placed.gap)/2,(answer.height-placed.gap)/2,true))).toEqual([34,34,34,34]);
 });
 

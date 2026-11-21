@@ -1,5 +1,7 @@
 import { expect, it } from 'vitest';
 import { checkPrivatePhoneFit } from './conformance';
+import { PHONE } from './layout';
+import { optionColumns, optionLabelStep } from './option-metrics';
 import { motionStatusHeight, placeController } from './private-placement';
 import type { Layout, Rect } from './phone-placement-types';
 const plain:Layout = { revision:1,controls:[{ id:'stick',kind:'stick' },
@@ -140,4 +142,51 @@ it('CTRL-002 narrow tall phones retain readable long options in full-width rows'
   if (!answers) throw new Error('Missing answers');
   expect(optionColumns(options,answers.width,answers.height,placed.gap)).toBe(1);
   expect((answers.height-3*placed.gap)/4).toBeGreaterThanOrEqual(68);
+});
+
+
+it.each([[667,375],[844,390],[932,430],[390,844]])('RZ-003 RZ-004 RZ-005 CTRL-002 question targets retain their floors at %i × %i', (width,height) => {
+  for (const leader of [true,false]) for (const longLabels of [true,false]) {
+    const options = (longLabels ? ['Another long reply with forty characters','These words fill the last lengthy option','A lovely hot bowl of noodles with prawns','The top place to meet friends for dinner'] : ['One','Two','Three','Four'])
+      .map((label,i) => ({id:String(i),label,face:'face-bottom' as const}));
+    const layout:Layout = {revision:1,controls:[
+      {kind:'timer',id:'clock',totalMs:20000,remainingMs:5000},
+      {kind:'options',id:'answers',options},
+      {kind:'options',id:'skip',audience:'leader',options:[{id:'skip',label:'Skip'}]},
+    ]};
+    const area = {width,height:height-68};
+    const placed = placeController(layout,{revision:1,blocks:[
+      {kind:'text',text:'Score 0',tone:'note'},
+      {kind:'text',text:'Streak 0',tone:'note'},
+      {kind:'text',text:'Choose an answer',tone:'note'},
+    ]},area,leader,{}, {width,height});
+    expect(placed.fits).toBe(true);
+    expect(placed.required.width).toBeLessThanOrEqual(area.width);
+    expect(placed.required.height).toBeLessThanOrEqual(area.height);
+    const answers = placed.parts.find(p => p.control.id === 'answers');
+    if (!answers) throw Error('Missing answers');
+    const columns = optionColumns(options,answers.width,answers.height,placed.gap);
+    const rows = Math.ceil(options.length/columns);
+    const cellWidth = (answers.width-(columns-1)*placed.gap)/columns;
+    const cellHeight = (answers.height-(rows-1)*placed.gap)/rows;
+    const face = width >= PHONE.width ? Math.max(PHONE.inPlay.width,PHONE.face*Math.min(1,Math.max(width,height)/PHONE.width)) : 0;
+    for (const option of options) {
+      expect(cellWidth).toBeGreaterThanOrEqual(Math.max(PHONE.inPlay.width,face));
+      expect(cellHeight).toBeGreaterThanOrEqual(Math.max(PHONE.inPlay.height,face));
+      expect(optionLabelStep(option.label,cellWidth,cellHeight,true,false)).not.toBeNull();
+    }
+    const clock = placed.parts.find(p => p.control.id === 'clock');
+    expect(clock?.height).toBe(PHONE.line.note);
+    const skip = placed.parts.find(p => p.control.id === 'skip');
+    if (leader) {
+      expect(skip?.width).toBeGreaterThanOrEqual(PHONE.inPlay.width);
+      expect(skip?.height).toBeGreaterThanOrEqual(PHONE.inPlay.height);
+    }
+    const boxes = [...placed.parts,...(placed.panel ? [placed.panel] : [])];
+    for (const [i,box] of boxes.entries()) {
+      expect(box.left+box.width).toBeLessThanOrEqual(area.width);
+      expect(box.top+box.height).toBeLessThanOrEqual(area.height);
+      for (const other of boxes.slice(i+1)) expect(overlap(box,other)).toBe(false);
+    }
+  }
 });

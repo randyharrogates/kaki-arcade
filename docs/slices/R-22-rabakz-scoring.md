@@ -136,3 +136,25 @@ Static impact review for integrator (these DOM tests were identified/read, **not
 ### Round 5 Requests
 
 Integrator: run the two corrected DOM files and inspect phone text/target geometry at 667 × 375 (all font cases), 844 × 390 and 390 × 844. DOM fit and visual confirmation remain pending; unit placement checks are not browser evidence. The supplied `_briefs/R-22.r4-phone-dom.txt` was absent in this worktree; the failure description and new unit assertion supplied the reproduction. Update the round 4 architecture paste block to mention the short-landscape private-strip fallback if used at merge.
+
+## Round 6 — answer face floors with the timer row
+
+RZ-003, RZ-004, RZ-005; CTRL-002; DESIGN §4, D-051 and D-122.
+
+- Reproduced the reported 844 × 390 failure in a platform-only unit test: answer height was 97 px against the 110 px face floor. The supplied `_briefs/R-22.r5-probe.txt` is absent in this worktree; the new test reproduces the reported measurement directly.
+- Placement now checks face-bearing option cells against the existing `faceFloor` calculation at viewport widths of at least `PHONE.width`, in addition to checking labels and the other-control floors. Narrow phones retain their existing 89 × 68 checks. This remains game-neutral.
+- The compact 34 px private-strip fallback is available throughout landscape when larger strips fail the target/content checks. The former `viewport.height < PHONE.height` condition excluded exactly 390 px and also excluded 430 px. Preferred spacing and the 55 px strip are still tried first. All spacing remains on the prescribed scale.
+- New `private-placement.test.ts` coverage places four face-bearing answers, leader-only Skip, the timer and three private status texts at 667 × 375, 844 × 390, 932 × 430 and 390 × 844. It covers leader/guest and long/short labels, asserting answer-cell width/height floors using the selected columns, label fit, the full 21 px timer row, Skip ≥ 89 × 68, no overlaps and a required canvas within the available area.
+- Updated existing Rabakz assertions for the intentional compact question strip and taller 844 guest answers. Short answer names still fit at 34 px. In the compact 844 question strip, private title text can yield to 13 px, matching secondary note text; reveal typography retains its existing checks. This private-text trade-off needs integrator visual inspection.
+
+### Round 6 Close-out
+
+211 distinct unit tests passed in the four requested files: platform private placement (26), platform layout, Rabakz host screen and Rabakz rules views (34). The initial regression-only run failed at 97 versus 110 as intended. The first post-fix targeted run passed the three other files and exposed three obsolete private-strip/geometry expectations in views; after those were updated, only views was repeated and all 34 tests passed. `tsc -b tsconfig.build.json`, changed-file ESLint with zero warnings, and design lint (674 files) passed. Commands used `VITEST_MAX_WORKERS=2` and `PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false`.
+
+Evidence: `uat/evidence/R-22-rabakz-scoring/review2/round6-regression-before.txt`, `round6-tests.txt`, `round6-views-final.txt`, `round6-typecheck.txt`, `round6-eslint.txt`, and `round6-design-lint.txt`. Successful TypeScript/ESLint commands produce empty logs; both exited zero.
+
+No git commands, commits, DOM/browser tests, dependency changes or shared tracker edits were made.
+
+### Round 6 Requests
+
+Integrator: re-run the Rabakz phone DOM test and inspect 844 × 390 / 932 × 430 face targets, timer readability, private question/status text and Skip, plus the preserved 667 × 375 and portrait layouts. Browser and visual confirmation remain pending as required by the brief.
