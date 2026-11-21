@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { duration, STAGGER_MS } from '@kaki/ui';
+import { duration, easing, STAGGER_MS } from '@kaki/ui';
 import { lobbyMasks, lobbyMotion } from './lobby-motion';
 
 describe('masked lobby state changes (NN-5)', () => {
@@ -10,6 +10,19 @@ describe('masked lobby state changes (NN-5)', () => {
       expect(motion.incoming.options.delay).toBe(row ? index * STAGGER_MS : 0);
       expect(motion.outgoing.options).toEqual(motion.incoming.options);
     }
+  });
+  it('PLAT-004 starts the seat entrance masked with the outgoing copy visible', () => {
+    const motion = lobbyMotion(true, 0, { reduced: false });
+    expect(motion.incoming.keyframes).toEqual([
+      { clipPath: 'inset(0 0 100% 0)' },
+      { clipPath: 'inset(0 0 0% 0)' },
+    ]);
+    expect(motion.incoming.options).toMatchObject({
+      duration: duration.base, delay: 0, easing: easing.out, fill: 'both',
+    });
+    expect(motion.outgoing.keyframes[0]).toEqual({
+      clipPath: 'inset(0% 0 0 0)', opacity: 1, offset: 0,
+    });
   });
   it('partitions each slot without overlapping readable regions or a blank region', () => {
     for (let step = 0; step <= 100; step++) {

@@ -464,7 +464,7 @@ it('DATA-002 / PERF-002 projects confirmed TV settings and guards each remote co
   expect(f.view.renaming).toBe(true);
   f.sent.length = 0;
   for (const action of ['previous', 'next', 'lower', 'raise', 'close'] as const) f.phone.consoleSettings(action);
-  expect(f.sent).toEqual(['previous', 'next', 'lower', 'raise', 'close'].map(action => ({ v: 1, t: 'action', rev: 0, viewRev: 0, data: { control: `console-settings-${action}` } })));
+  expect(f.sent).toEqual(['previous', 'next', 'lower', 'raise', 'close'].map(action => ({ v: 1, t: 'action', rev: 0, viewRev: null, data: { control: `console-settings-${action}` } })));
   expect(f.view.settings).toEqual(confirmed);
   for (const detail of ['Full', 'Lower']) { send({ ...confirmed, detail }); expect(f.view.settings?.detail).toBe(detail); }
   send({ ...confirmed, selected: 2, effects: 75 }); expect(f.view.settings).toMatchObject({ selected: 2, effects: 75 });
