@@ -2,6 +2,10 @@
 
 Newest first. One entry per closed slice, naming the requirement IDs.
 
+## 2026-11-21 — T-16 tuning merged (D-376)
+
+- **Bots on small crews (TR-006):** two bots on levels 5 and 7 now serve drinks and toast instead of both holding drinks with no cup; the chopping-order floor is checked by the level validator. Star thresholds stay at 200/400/600; the larger-crew star factors wait on Randy (OQ-071).
+
 ## 2026-11-21 — C-37c follow-ups merged
 
 - **Phone and TV tidy-ups (PLAT-020, PLAT-022, PLAT-023, PLAT-025):** the unused dimmed state is gone; "Watch the TV" shows in play only on the Rabakz scoreboard; the controller layout is reused between view updates; long leader names are shortened by whole characters; the TV focus ring's corners follow the marker's.

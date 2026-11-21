@@ -37,10 +37,11 @@ Wave 1 issues are pure rules with unit tests; nothing is drawn.
 | T-20 | Draw the baked level background on the TV: the round level's Blender background (manifest `levelBackgrounds`, its atlas frame) replaces T-07's generated placeholder kitchen; baked station bodies are not drawn again as sprites; cooks, items, cues and HUD stay aligned to the station anchors (OQ-057, D-323) | TR-051, PERF-024 | T-17, A-06 | 3 | merged 2026-11-20 (UAT in the D-318 batch; D-331, D-332) |
 | T-11 | The 8 co-op levels across the four venues, dishes introduced gradually, fires from level 5 | TR-040, TR-050, TR-010 | T-17, A-06 | 3 | merged 2026-11-21 (UAT in the D-318 batch) |
 | T-12 | Bots that do useful work, keep out of doorways and yield to people | TR-053 | T-17 | 3 | merged 2026-11-21 (UAT in the D-318 batch; D-333, OQ-062) |
-| T-12b | Bots cook every allowed dish on every co-op level: on levels 2–8 they serve 0–2 dishes a round against 12–14 on level 1 (T-11 review 7: plated dishes never served, drink orders pile up); a test that eight bots serve every dish on each level | TR-053, TR-006 | T-11 | 3 | todo |
-| T-13 | Level select with saved stars | TR-054 | T-11 | 3 | todo |
+| T-12b | Bots cook every allowed dish on every co-op level: on levels 2–8 they serve 0–2 dishes a round against 12–14 on level 1 (T-11 review 7: plated dishes never served, drink orders pile up); a test that eight bots serve every dish on each level | TR-053, TR-006 | T-11 | 3 | merged 2026-11-21 (UAT in the D-318 batch) |
+| T-13 | Level select with saved stars | TR-054 | T-11 | 3 | merged (UAT in the D-318 batch) |
 | T-15 | Sound effects and a music loop per venue, with volume controls | TR-063 | T-17 | 3 | merged 2026-11-21 (listening UAT in the D-318 batch) |
-| T-16 | Tuning with playtests: thresholds, order rate, bot difficulty | TR-005, TR-006 | T-11, T-12 | 3 | todo |
+| T-16 | Tuning with playtests: thresholds, order rate, bot difficulty | TR-005, TR-006 | T-11, T-12 | 3 | merged 2026-11-21 (star factors for larger crews: OQ-071, Randy) |
+| T-16b | T-16 review follow-ups: hoist per-step allocations in `bots.ts`, team-of-3 tests on levels 5–8 that reach the two-bot branches, seeds 812–815, one shared setup in `tuning.test.ts` | TR-006 | T-16 | 3 | todo |
 
 ## Story T3 — Two teams race in mirrored kitchens
 
@@ -48,9 +49,9 @@ Wave 1 issues are pure rules with unit tests; nothing is drawn.
 
 | ID | Issue | Requirements | Depends on | Wave | Status |
 |---|---|---|---|---|---|
-| T-14 | Versus: 3 arenas side by side on one screen, team colour themes, normalised scoring, the cross-kitchen interactions chosen on board 3 | TR-052, TR-058, PLAT-025 | T-17, C-11, G-03 | 3 | todo |
-| T-14a | Versus rules and the three arenas: mirrored kitchens, teams, shared pantry, trade across, gold order, sabo, normalised score (D-347) | TR-052, TR-058, TR-057, PLAT-025 | T-11 | 3 | todo |
-| T-14b | Versus TV screen (board 3 `vs`) with team colour themes | TR-052, TR-061, PLAT-025 | T-14a | 3 | todo |
+| T-14 | Versus: 3 arenas side by side on one screen, team colour themes, normalised scoring, the cross-kitchen interactions chosen on board 3 | TR-052, TR-058, PLAT-025 | T-17, C-11, G-03 | 3 | split into T-14a, T-14b, T-14c; all merged (UAT in the D-318 batch) |
+| T-14a | Versus rules and the three arenas: mirrored kitchens, teams, shared pantry, trade across, gold order, sabo, normalised score (D-347) | TR-052, TR-058, TR-057, PLAT-025 | T-11 | 3 | merged (UAT in the D-318 batch) |
+| T-14b | Versus TV screen (board 3 `vs`) with team colour themes | TR-052, TR-061, PLAT-025 | T-14a | 3 | merged (UAT in the D-318 batch) |
 | T-14c | Bots in versus fill each team to the chosen size | TR-053, TR-052 | T-14a, T-12b | 3 | merged 2026-11-21 |
 | T-18 | The renderer draws served dishes from the composition fields (portion anchors, containment footprints, outline flags) in `assets/src/pipeline.json`; half-detail metadata anchors are not halved (ART-PIPELINE §10) | TR-041, TR-040 | T-07, A-10 | 3 | merged 2026-11-19, in progress (closure owes a legible held dish and the 3 m TV check; D-286) |
 

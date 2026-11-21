@@ -141,7 +141,7 @@ The fix in `games/tabao-rush/src/rules/bots.ts:180` assigns the second worker to
 
 ## D-248: full boards and plates (8 cooks)
 
-Smaller crews took over 30 s on three cells: 6 cooks seed 808 level 1 (36.0 s), 8 cooks seed 809 level 1 (36.0 s) and 7 cooks seed 809 level 2 (32.4 s).
+Smaller crews were full for over 30 s on some cells: level 6 seed 808 with 1 cook (36.0 s), level 8 seed 809 with 1 cook (36.0 s), level 7 seed 809 with 2 cooks (32.4 s), and several other 1-cook cells near 31 s.
 
 
 | Level | Active crew 808 / 809 / 810 (s) | One idle human 808 / 809 / 810 (s) |
@@ -231,7 +231,7 @@ Spell tuples in `versus-production.json` are `[seat, durationSteps, holdingFlag,
 | `games/tabao-rush/src/rules/versus-bots.test.ts:221` | No balanced all-bot assertion → low score >= high score × 0.75 | Enforce the requested 25% bound at 2v2/4v4, all arenas, three seeds. |
 | `games/tabao-rush/src/rules/tuning.fixture.ts:12` | No test proposal → 1.5/2.6/2.8/3/3.05/3.1/3.15/3.2 | Test-only OQ-071 table; anchor and interpolation reasons above; production factors untouched. |
 
-Test-only coverage also adds seeds 808/809/810 × levels 1–8 × crews 1/2/4/8 (96 cells), full-round hash checkpoints every 600 steps plus the end, and zero tolerance for holding recovery yields. These are coverage parameters, not changed gameplay numbers. The existing 300-step stillness limit stays unchanged. N4 replaces literal goals `(6.5,1.5)/(3.5,1.5)` and target tile `3` with runtime crate/twist geometry. Normalisation, dish points, patience, warning fraction, return delay, fire timing and 24 s / crew-factor arrivals are unchanged.
+Test-only coverage also adds seeds 808/809/810 × levels 1–8 × crews 1/2/4/8 (96 cells), full-round hash checkpoints every 600 steps plus the end, and zero tolerance for holding recovery yields. These are coverage parameters, not changed gameplay numbers. At merge the integrator took recovery yields out of the stillness anchor reset, so a yield no longer restarts the clock; the 300-step limit stays unchanged. N4 replaces literal goals `(6.5,1.5)/(3.5,1.5)` and target tile `3` with runtime crate/twist geometry. Normalisation, dish points, patience, warning fraction, return delay, fire timing and 24 s / crew-factor arrivals are unchanged.
 
 The exact authored-base regression in `games/tabao-rush/src/levels/review.test.ts` again requires `[200,400,600]` on every level. Two-worker co-op primary jobs are capped at one per kitchen; toast's auxiliary cup counter remains available and is staffed by the second worker. Ingredient demand counts distinct orders, so the toast and its cup request one drink together. No scoring, patience, warning, return, fire or arrival number changes.
 
