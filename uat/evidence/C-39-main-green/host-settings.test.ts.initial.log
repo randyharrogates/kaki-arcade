@@ -1,0 +1,51 @@
+
+ RUN  v4.1.12 /Users/randy/projects/personal/web-apps/kaki-arcade-wt/C-39
+
+ ❯ apps/web/src/host-settings.test.ts (5 tests | 1 failed) 44ms
+   × PLAT-006/DATA-002 accepts only the connected current leader, with no settings in outbound messages 37ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  apps/web/src/host-settings.test.ts > PLAT-006/DATA-002 accepts only the connected current leader, with no settings in outbound messages
+AssertionError: expected [ …(2) ] to deeply equal [ { v: 1, t: 'view', rev: +0, …(1) } ]
+
+- Expected
++ Received
+
+@@ -10,6 +10,19 @@
+        "music": 55,
+        "screen": "settings",
+        "selected": 2,
+      },
+    },
++   {
++     "rev": 0,
++     "t": "view",
++     "v": 1,
++     "view": {
++       "detail": "Lower",
++       "effects": 70,
++       "kind": "console-settings",
++       "music": 55,
++       "screen": "settings",
++       "selected": 2,
++     },
++   },
+  ]
+
+ ❯ apps/web/src/host-settings.test.ts:45:16
+     43|   sent.length = 0;
+     44|   host.settingsView({ kind: 'console-settings', screen: 'settings', se…
+     45|   expect(sent).toEqual([{ v: 1, t: 'view', rev: 0, view: { kind: 'cons…
+       |                ^
+     46|   sent.length = 0;
+     47|   send('leader', 'unrecognised'); expect(command).toHaveBeenCalledTime…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 4 passed (5)
+   Start at  15:46:11
+   Duration  721ms (transform 455ms, setup 0ms, import 549ms, tests 44ms, environment 0ms)
+

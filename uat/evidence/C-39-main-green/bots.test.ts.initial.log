@@ -1,0 +1,28 @@
+
+ RUN  v4.1.12 /Users/randy/projects/personal/web-apps/kaki-arcade-wt/C-39
+
+ ❯ games/tabao-rush/src/rules/bots.test.ts (60 tests | 1 failed) 75600ms
+   × TR-053 inherits the human team for simulation participants 4ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  games/tabao-rush/src/rules/bots.test.ts > TR-053 inherits the human team for simulation participants
+Error: Versus needs at least one person on each team
+ ❯ initialiseRound games/tabao-rush/src/rules/game.ts:64:138
+     62| function initialiseRound(seed: number, players: readonly PlayerInfo[],…
+     63|   const versus = context.teams;
+     64|   if (versus && (players.some(p => p.team === undefined) || !players.s…
+       |                                                                                                                                          ^
+     65|   const rng = createRng(seed), level = roundLevel({ ...options, versus…
+     66|   let state: TabaoState = {
+ ❯ Object.init games/tabao-rush/src/rules/game.ts:88:12
+ ❯ games/tabao-rush/src/rules/bots.test.ts:177:32
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 59 passed (60)
+   Start at  15:46:17
+   Duration  76.29s (transform 431ms, setup 0ms, import 541ms, tests 75.60s, environment 0ms)
+
