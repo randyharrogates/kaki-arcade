@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { remoteArea, headerAction, remoteFrameStyle, surfaceBox, remoteHeader, remoteWake } from './remote-geometry';
+import { remoteArea, headerAction, remoteFrameStyle, surfaceBox, remoteHeader, remoteWake, remotePlayInset } from './remote-geometry';
 import { readFileSync } from 'node:fs';
 import { placeController } from './private-panel';
 import type { Layout } from './layout-types';
@@ -67,7 +67,7 @@ for (const [width,height] of sizes) {
     for (const wake of [false,true]) for (const safe of [{top:0,right:0,bottom:0,left:0},{top:8,right:8,bottom:8,left:8}]) {
       const viewport = {width,height};
       const area = remoteArea(viewport,wake,safe);
-      expect(area.top + area.height + (wake ? remoteWake : 0) + safe.bottom).toBe(height);
+      expect(area.top + area.height + safe.bottom).toBe(height);
       const selection = layouts[0];
       if (!selection) throw new Error('Missing selection fixture');
       const result = placeController(selection,null,area,true,{},viewport);
@@ -81,10 +81,12 @@ for (const [width,height] of sizes) {
         const action = headerAction(area.width-89,89);
         expect(action.visual.height, name).toBeGreaterThanOrEqual(34);
         expect(action.visual.top+action.visual.height).toBeLessThanOrEqual(remoteHeader);
-        expect(action.target.height).toBeGreaterThanOrEqual(55);
+        expect(action.target.height).toBeGreaterThanOrEqual(68);
+        expect(action.target.width).toBeGreaterThanOrEqual(89);
+        expect(area.top).toBe(safe.top + remoteHeader + Math.max(remotePlayInset, wake ? remoteWake : 0));
         for (const part of result.parts) {
           expect(part.top).toBeGreaterThanOrEqual(8);
-          expect(action.target.top+action.target.height).toBeLessThanOrEqual(remoteHeader+part.top);
+          expect(action.target.top+action.target.height).toBeLessThanOrEqual(area.top+part.top);
           if (part.control.kind === 'button') expect(part.width).toBeGreaterThanOrEqual(110);
           if (part.control.kind === 'dpad') {
             expect((part.width-2*result.gap)/3).toBeGreaterThanOrEqual(89);
@@ -104,9 +106,35 @@ it('CTRL-001 reproduces the old 667 × 375 decorative scroll overflow independen
   expect(Number.parseFloat(fixed.top)+Number.parseFloat(fixed.height)).toBe(304);
 });
 it('CTRL-001 D-394 rendered shell consumes the fixture geometry', () => {
-  expect(remoteFrameStyle()).toMatchObject({'--remote-header-height':`${String(remoteHeader)}px`,'--remote-action-height':'34px','--remote-action-target':'55px'});
+  expect(remoteFrameStyle()).toMatchObject({'--remote-header-height':`${String(remoteHeader)}px`,'--remote-action-height':'34px','--remote-action-target':`${String(55+13)}px`});
   const shell = readFileSync(new URL('./shell.ts',import.meta.url),'utf8');
   const css = readFileSync(new URL('../../../apps/web/src/phone.css',import.meta.url),'utf8').slice(-4000);
   expect(shell).toContain('style: remoteFrameStyle()');
-  for (const token of ['--remote-header-height','--remote-action-height','--remote-action-target']) expect(css).toContain(`var(${token})`);
+  expect(css).toContain('.phone-game-page .ka-controller-board { margin-top: var(--remote-play-inset); }');
+  expect(css).toContain('min-width: var(--ka-button-in-play-width-floor)');
+  expect(css).toContain('.ka-controller-board:has(.ka-controller-wake) .ka-controller-wake { grid-row: 1; }');
+  expect(css).toContain('.ka-controller-board:has(.ka-controller-wake) :is(.ka-controller-play, .ka-controller-portrait) { grid-row: 2; }');
+  for (const token of ['--remote-header-height','--remote-action-height','--remote-action-target','--remote-play-inset']) expect(css).toContain(`var(${token})`);
+});
+
+it.each([[667,375],[844,390],[390,844]])('CTRL-001 CTRL-002 D-051 header targets clear placed controls at %i × %i', (width,height) => {
+  const viewport = {width,height};
+  for (const wake of [false,true]) {
+    const area = remoteArea(viewport,wake);
+    for (const layout of width > height ? layouts : layouts.slice(0,1)) {
+      const result = placeController(layout,null,area,true,{},viewport);
+      expect(result.fits).toBe(true);
+      for (const name of ['Menu','session button','header action']) {
+        const {visual,target} = headerAction(area.width-89,89);
+        expect(target.width,name).toBeGreaterThanOrEqual(89);
+        expect(target.height,name).toBeGreaterThanOrEqual(68);
+        expect(visual.top+visual.height).toBeLessThanOrEqual(remoteHeader);
+        for (const part of result.parts) {
+          const box = {...part,top:area.top+part.top};
+          expect(box.left+box.width <= target.left || box.left >= target.left+target.width ||
+            box.top+box.height <= target.top || box.top >= target.top+target.height,name).toBe(true);
+        }
+      }
+    }
+  }
 });
