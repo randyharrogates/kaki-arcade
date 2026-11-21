@@ -227,6 +227,19 @@ measured step (D-205), with one frame-deduplicated, batched measurement pass per
 group on placement, font, viewport, group-size and shell-theme changes. Separate
 controls keep their own step; 21 px bold applies only to coloured targets (D-206).
 
+### Pre-round selection modules (TR-054; D-354)
+
+The app registry may declare `roundAfterSelection(publicView)` and `backToSetup(publicView)`
+hooks for a game's pre-round selection module. The session adapter examines public views:
+a selected round schedules a generation-guarded module swap within the same app session,
+preparing the selected module's settings, saved context, assets and host renderer before
+accepting gameplay frames. The old selector stays visible until the replacement draws.
+The selector cache is refreshed for subsequent starts, including Play again. A back request
+stops the runner and emits `AppSessionEvent.returnToSetup` on the picker event; the host
+reopens the game's setup only while its picker is on `start`. The app-local `roundStarted`
+hint rotates music after the selected round is ready. These app extensions do not change
+the platform GameModule or wire contracts; only the registry knows the game-specific hooks.
+
 ## 4. Simulation and rendering
 
 Phone Results retains only private-view stats labelled **Place** and **Score**, clearing them
