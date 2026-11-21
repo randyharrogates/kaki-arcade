@@ -7,8 +7,14 @@ import { WORK_STEPS, EXTINGUISH_STEPS } from '../src/rules/stations';
 import { advanceTrolley } from '../src/rules/trolley';
 import { meta } from '../src/rules/meta';
 import type { View } from './model';
-import { createKitchenSound, cuesFor, RECIPES, scheduleCue } from './sound';
+import { createKitchenSound, cuesFor as detectCues, RECIPES, scheduleCue } from './sound';
 import type { Cue } from './sound';
+
+// Materialise detector scratch only in tests, retaining the existing cue assertions.
+function cuesFor(previous: View | null, next: View): Cue[] {
+  const batch = detectCues(previous, next);
+  return batch.cues.slice(0, batch.count);
+}
 
 const base = (): View => tabaoRush.publicView(tabaoRush.init(7, [{ id: 'a', name: 'A', seat: 1, colour: 'seat-1' }], {}, EMPTY_SETUP)) as View;
 const view = base();
