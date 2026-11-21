@@ -1,7 +1,7 @@
 import { meta as wokMeta } from '../../games/tabao-rush/src/rules/meta.js';
 import { meta as aliMeta } from '../../games/peek-poker/src/rules/meta.js';
 import { meta as rabakzMeta } from '../../games/rabakz/src/meta.js';
-import { phoneInputTimes, pairViewReceipt, needsTeamSetup, inputObservationTimeout, settleViewSends } from '../../tools/perf/soak.js';
+import { phoneInputTimes, pairViewReceipt, needsTeamSetup, inputObservationTimeout, settleViewSends, continueSoak } from '../../tools/perf/soak.js';
 import { chooseLevel } from '../slices/T-17-one-level.mjs';
 /** @typedef {import('playwright').Page} Page */
 /** @typedef {{game:string,elapsedMs:number,main:string|null,phase:string|null,cookPickerHidden:boolean|null}} HostChange */
@@ -99,6 +99,17 @@ const scenario = {
             phase: 'playing', at, privateAt: at, layoutAt: at });
           if (history.length > 20000) history.shift();
         };
+        let lastPhase = '';
+        const phaseObserver = new MutationObserver(() => {
+          /** @type {unknown} */ const stored = Reflect.get(window, '__kakiSoakPhone');
+          const state = /** @type {{phase?:string}|undefined} */ (stored);
+          const phase = state?.phase ?? document.querySelector('[data-soak-phase]')?.getAttribute('data-soak-phase') ?? 'unknown';
+          if (phase === lastPhase) return;
+          lastPhase = phase;
+          history.push({ layout: null, view: null, phase, at: performance.timeOrigin + performance.now(), privateAt: 0, layoutAt: 0 });
+          if (history.length > 20000) history.shift();
+        });
+        phaseObserver.observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-soak-phase'] });
       }));
     }
     await h.host.exposeFunction('__soakSessionError', (/** @type {string} */ message) => { result.crashes.push(`host session error: ${message}`); });
@@ -326,7 +337,7 @@ const scenario = {
         const handle = await candidate.elementHandle({ timeout: 250 });
         const target = handle; targetHandle = handle;
         targetProbe = true;
-        const detail = await bounded('describe gameplay target', () => target.evaluate(node => ({ control: node.closest('[data-part]')?.getAttribute('data-part') ?? '', kind: node.closest('[data-kind]')?.getAttribute('data-kind'), id: node.getAttribute('data-control') ?? '' })));
+        const detail = await bounded('describe gameplay target', () => target.evaluate(node => ({ control: node.closest('[data-part]')?.getAttribute('data-part') ?? '', kind: node.closest('[data-kind]')?.getAttribute('data-kind'), id: node.getAttribute('data-control') ?? '', question: [...document.querySelectorAll('.ka-layout-engine:not(.ka-layout-ghost) [data-part="answer"] button')].map(button => button.textContent).join('|') })));
         targetProbe = false;
         // Game buttons send continuous frames; options and grid send discrete actions.
         const arm = { player: `seat-${String(i + 1)}`, control: detail.control, value: detail.kind === 'grid' ? Number(detail.id.split(':').at(-1)) : detail.id.slice(detail.control.length + 1), continuous: moving || detail.kind === 'button' || detail.kind === 'dpad', pressedMs: null, appliedMs: null, releasedMs: null, clearedMs: null };
@@ -337,23 +348,38 @@ const scenario = {
         // Arm before pointerdown; host times are epoch timestamps on the same machine.
         await bounded('mark host press', () => h.host.evaluate(() => { const s = window.__soak; if (s.arm) s.arm.pressedMs = performance.timeOrigin + performance.now(); }));
         targetProbe = true;
-        const box = await target.boundingBox();
-        if (!box) throw Error(`Phone ${String(i + 1)} gameplay target has no bounds`);
+        // One browser task reads geometry, eligibility and question identity together.
+        const probe = await bounded('probe gameplay target at press', () => target.evaluate((node, question) => {
+          const root = document.querySelector('.ka-layout-engine:not(.ka-layout-ghost)');
+          const answer = root?.querySelector('[data-part="answer"]');
+          const options = answer ? [...answer.querySelectorAll('button')] : [];
+          const locked = options.length > 0 && options.every(option => option.matches(':disabled, [aria-disabled="true"]'));
+          const moved = options.length > 0 && options.map(option => option.textContent).join('|') !== question;
+          /** @type {unknown} */ const storedState = Reflect.get(window, '__kakiSoakPhone');
+          const state = /** @type {{phase?:string,layout?:{controls:{id:string,kind:string,options?:{state?:string}[]}[]},privateView?:{blocks:{kind:string,text?:string,tone?:string}[]}}|undefined} */ (storedState);
+          const titles = state?.privateView?.blocks.filter(block => block.kind === 'text' && block.tone === 'title').map(block => block.text) ?? [];
+          const closed = titles.some(title => ['Locked in', 'Locked out', 'Right', 'Wrong', 'No answer', 'Skipped', 'Final round · Double points', 'You join at the next question'].includes(title ?? '')) || state?.layout?.controls.some(control => control.id === 'answer') === false;
+          const rect = node.getBoundingClientRect();
+          const visible = node.isConnected && rect.width > 0 && rect.height > 0 && getComputedStyle(node).visibility !== 'hidden';
+          const inactive = !!node.closest('[inert], [aria-hidden="true"], .ka-layout-ghost');
+          const disabled = node.matches(':disabled, [aria-disabled="true"]');
+          return { box: visible ? { x: rect.x, y: rect.y, width: rect.width, height: rect.height } : null,
+            locked: locked || moved || (options.length === 0 && closed), inactive, disabled, phase: state?.phase ?? document.querySelector('[data-soak-phase]')?.getAttribute('data-soak-phase') ?? null };
+        }, detail.question));
+        const box = probe.box;
         targetProbe = false;
-        if (!await inPlay()) { inputsSkippedAtPhaseEnd.push({ phone: i + 1, step }); return; }
-        const rejection = await target.evaluate(node => {
-          if (!node.isConnected) return 'target replaced before press';
-          if (node.closest('[inert], [aria-hidden="true"], .ka-layout-ghost')) return 'controller inactive at press time';
-          if (node.matches(':disabled, [aria-disabled="true"]')) return 'control disabled at press time';
-          if ((node.closest('[data-part]')?.getAttribute('data-part') ?? '').startsWith('console-menu-')) return 'platform console remote; no game-step acknowledgement';
-          return null;
-        });
+        const playing = probe.phase === 'playing';
+        if (!box && playing && !(currentGame === 'rabakz' && detail.control === 'answer' && (probe.locked || probe.disabled || probe.phase !== 'playing'))) {
+          throw Error(`Phone ${String(i + 1)} gameplay target has no bounds while answer remains open`);
+        }
+        const rejection = !box || !playing ? 'target gone at press' : probe.inactive ? 'controller inactive at press time' : probe.disabled ? 'control disabled at press time' : detail.control.startsWith('console-menu-') ? 'platform console remote; no game-step acknowledgement' : null;
         if (rejection) {
           inputsRejectedByRule.push({ phone: i + 1, step, control: detail.control, reason: rejection });
           // Platform remotes still advance the TV menus, but never enter game-step latency samples.
           if (detail.control.startsWith('console-menu-')) await target.click({ timeout: 250 });
           return;
         }
+        if (!box) throw Error('Missing bounds after press probe');
         pressLog.push({ elapsedMs: performance.now() - started, step, phoneIndex: i + 1, control: `gameplay: ${detail.control}` });
         // Persist the attempt before sending: failures and missing observations must survive.
         const observation = { uncertaintyMs: Math.max(2, clocks[`phone-${String(i + 1)}`]?.uncertaintyMs ?? NaN), hostPressedMs: /** @type {number|null} */ (null), hostReleasedMs: /** @type {number|null} */ (null), pressedMs: NaN, appliedMs: /** @type {number|null} */ (null), releasedMs: NaN, clearedMs: /** @type {number|null} */ (null) };
@@ -396,18 +422,28 @@ const scenario = {
         await bounded('clear host arm', () => h.host.evaluate(() => { window.__soak.arm = null; }));
       }
     }
+    const phoneReceipts = Array.from({ length: 8 }, () => /** @type {{game:string,history:import('../../tools/perf/soak.ts').SoakPhoneRevision[]}[]} */ ([]));
+    Object.assign(result, { phoneReceipts });
     async function views() {
       const sends = await bounded('drain host sends', () => h.host.evaluate(() => window.__soak.sends.splice(0)));
       await Promise.all(h.phones.map(async (phone, i) => {
         const offset = await calibrate(phone, `phone-${String(i + 1)}`);
         const history = await bounded('read phone revision history', () => phone.evaluate(() => window.__soakHistory));
+        const batches = phoneReceipts[i];
+        const previous = batches?.at(-1);
+        if (previous?.game === currentGame) previous.history = history;
+        else batches?.push({ game: currentGame, history });
         const uncertainty = (clocks[`phone-${String(i + 1)}`]?.uncertaintyMs ?? 0) + (clocks.host?.uncertaintyMs ?? 0);
         for (const send of sends.filter(s => s.seat === i + 1)) {
           result.views[i]?.push({ game: currentGame, kind: send.kind, revision: send.revision, sentMs: send.sentMs,
             convergedMs: pairViewReceipt(history, send.kind, send.revision, send.sentMs, offset, uncertainty) });
         }
-        for (const send of result.views[i] ?? []) if (send.convergedMs === null && send.kind && send.revision !== undefined) {
+        for (const send of result.views[i] ?? []) if (send.game === currentGame && send.convergedMs === null && send.kind && send.revision !== undefined) {
           send.convergedMs = pairViewReceipt(history, send.kind, send.revision, send.sentMs, offset, uncertainty);
+        }
+        for (const send of result.views[i] ?? []) if (send.game === currentGame && send.convergedMs === null) {
+          const left = history.find(entry => (entry.phase === 'results' || entry.phase === 'lobby') && entry.at + offset >= send.sentMs);
+          if (left) send.leftViewMs = left.at + offset;
         }
         result.views[i] = settleViewSends(result.views[i] ?? []);
       }));
@@ -428,7 +464,7 @@ const scenario = {
       Object.assign(result, { cycleCompletedGames: [], consoleErrorAllowList: [] });
       const expired = () => minutes < 30 ? performance.now() - started >= minutes * 60000 : !!began && performance.now() - began >= minutes * 60000;
       const games = ['tabao-rush', 'peek-poker', 'rabakz'];
-      while (!(expired() && gameIndex % games.length === 0) && !(allGames && measuredCycles >= 1)) {
+      while (continueSoak(allGames, measuredCycles, expired(), gameIndex)) {
         const game = games[gameIndex++ % games.length];
         if (!game) throw Error('Missing game');
         await start(game);
@@ -495,6 +531,7 @@ const scenario = {
       })).catch(() => undefined);
       await bounded('read transport status', () => h.host.evaluate(() => window.__soak.disconnected)).then(disconnected => { if (disconnected) result.crashes.push('Phone transport disconnected'); }).catch((/** @type {unknown} */ error) => { result.crashes.push(`Final transport check: ${String(error)}`); });
       result.elapsedMs = performance.now() - (began || started);
+      await views().catch((/** @type {unknown} */ error) => { result.crashes.push(`Final views: ${String(error)}`); });
       await heap().catch((/** @type {unknown} */ error) => { result.crashes.push(`Final heap: ${String(error)}`); });
       watching = false; h.browser.off('disconnected', disconnected); await bounded('detach heap session', () => cdp.detach()).catch((/** @type {unknown} */ error) => { result.crashes.push(`CDP detach: ${String(error)}`); });
     }

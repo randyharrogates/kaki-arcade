@@ -371,13 +371,13 @@ it('RZ-004 same-frame view clear then correction set retains the new correction 
   } finally { f.adapter.stop(); }
 });
 
-it('PERF-030 DEV observer sees consumed frames, per-seat wire views and completion', async () => {
+it('PERF-030 DEV observer sees consumed frames and completion; links own wire sends', async () => {
   const hook = vi.fn<NonNullable<typeof globalThis.__kakiSoak>>(); globalThis.__kakiSoak = hook;
   const f = fixture();
   try {
     await f.adapter.start('test', f.room);
-    expect(hook.mock.calls.some(([event]) => event.kind === 'layout' && event.seat === 1)).toBe(true);
-    expect(hook.mock.calls.some(([event]) => event.kind === 'view' && event.seat === 1)).toBe(true);
+    expect(hook.mock.calls.some(([event]) => event.kind === 'layout')).toBe(false);
+    expect(hook.mock.calls.some(([event]) => event.kind === 'view')).toBe(false);
     f.frame(17);
     expect(hook.mock.calls.some(([event]) => event.kind === 'step' && event.inputs.frames instanceof Map)).toBe(true);
     for (let i = 0; i < 100; i++) f.frame(17);

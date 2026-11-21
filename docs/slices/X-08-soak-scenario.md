@@ -578,3 +578,109 @@ the fixture resolved it. Typecheck identified the tools compilation's separate
 Window declaration; this now includes the DEV receipt hook. ESLint's redundant
 completion conditions were removed and warm-up state assignment moved outside
 the awaited heap callback. No full verify suite was run under the supplied rules.
+
+## Round 14 — cycle4-1122 audit (PERF-030, NFR-REL, D-390)
+
+Source: `uat/evidence/X-08-soak/cycle4-1122/perf.json`, `PERF.md` and
+`/tmp/claude-502-x08-cycle.log`. The scenario failed at 474.438 seconds in
+Rabakz during warm-up; only Wok Kaki and Ali Bomb completed. Both timing
+inversion counts are zero. The original evidence and failing assessment are
+unchanged.
+
+### Every null send
+
+There are **930 null sends**, all in the class **unpairable revision spaces /
+missing persisted receipts**. They cannot honestly be divided into delivery
+failures, harmless supersessions and phones leaving a view from this evidence.
+
+| Game | Layout nulls | Private-view nulls | Total |
+|---|---:|---:|---:|
+| Wok Kaki (`tabao-rush`) | 80 | 0 | 80 |
+| Ali Bomb (`peek-poker`) | 422 | 294 | 716 |
+| Rabakz | 79 | 55 | 134 |
+| Total | 581 | 349 | 930 |
+
+Per-phone totals, phones 1–8: **116, 112, 117, 121, 119, 110, 116, 119**.
+The exhaustive [CSV audit](../../uat/evidence/X-08-soak/round-14/null-audit.csv)
+records each phone, game, kind, recorded revision, send epoch and the next
+apparently converged same-kind send, where one exists. Its phase and left-view
+columns explicitly mark unavailable facts. Summary:
+[round-14/audit.json](../../uat/evidence/X-08-soak/round-14/audit.json).
+
+Root cause in the harness: `session-adapter.ts` observed successful transport
+calls **before** `sessionLinks().transport` rewrote both `layout.revision` and
+`view.revision` to per-phone wire counters. `phone.ts` observed the rewritten
+values. Exact equality therefore compared different revision spaces. Even
+nonnull matches can be accidental numerical collisions. There are 20 nulls
+(all Ali Bomb private views) with a later apparently converged same-kind send;
+these are **not proven supersessions**, because that later match has the same
+revision-space problem. The other 910 have no such apparent later match.
+
+Round 13 installed `__soakHistory` in each browser but never copied it to the
+result. Neither perf.json nor the run log contains those raw receipt histories
+or phone exit times. The recorded host Rabakz phase is only `playing`, without
+question/reveal identity; the send records have no phase or saved epoch origin
+for a precise join to the elapsed host timeline. For Wok/Ali the send's exact
+phase is likewise not recoverable. CSV rows state these limitations rather than
+inventing phase, receipt or exit evidence.
+
+**Product fault:** none confirmed; 930 unresolved observations remain. In
+particular, zero confirmed failures does not establish successful delivery.
+The old run remains failed. A real latest-view loss exceeding one second cannot
+be located or ruled out from this run. The identified code path is a harness
+observation error at `session-adapter → session-links → phone`, not evidence of
+a transport/product drop. No product delivery behaviour was changed.
+
+### Changes
+
+- Move successful send observation to `session-links.ts`, immediately after its
+  actual wire revision rewrite/send. Null clears remain excluded; unsuccessful
+  sends do not produce receipts. Remove the duplicate pre-rewrite adapter hooks.
+  A non-DOM test exercises layout and view rewrites, a failed send, a null clear
+  and a later source revision that decreases.
+- Persist per-game, per-phone receipt histories and phase transitions under
+  `phoneReceipts`; retain the bounded browser history. Drain sends/receipts again
+  in finalisation. Do not pair old-game sends with a new game's receipt history.
+- The null classifier exempts a send only for a later successful same-kind send
+  in the same game sent within the original one-second window, or an observed
+  phone exit to lobby/results within that window. Pausing or a transient missing
+  DOM root does not count as exit. Late exits, late supersession, wrong-kind or
+  wrong-game replacements remain failures. Store `nullClass` and exit time in
+  the result. Unit samples cover those boundaries, including the exact 1 s edge.
+- Rabakz now probes bounds, visibility, disabled/inactive state, phone phase,
+  answer options and private answer status in one bounded browser evaluation.
+  The DEV phone snapshot comes from the current published phone model. An
+  answer target gone after a question advances, an answer locks, or play ends
+  records `inputsRejectedByRule` with `target gone at press`. A missing target
+  while the same question remains open/unanswered still throws; the five-second
+  operation bound remains. This does not turn an enabled unanswered input with
+  no acknowledgement into a successful sample.
+- D-390: all-games mode now ignores duration expiry until warm-up plus one
+  measured complete all-games cycle finishes. Previously the duration branch
+  could stop it after warm-up alone. The unit-tested continuation predicate
+  ends after six complete games; the existing results → Escape → picker wait
+  precedes the cycle-end heap and loop exit. Thus it ends at the picker after
+  two cycles by code inspection and unit checks. This crashed run does not
+  provide runtime confirmation.
+
+Validation: **80 non-DOM tests passed** across `soak.test.ts`,
+`session-links.test.ts`, `session-adapter.test.ts` and `phone-private.test.ts`.
+`pnpm exec tsc -b` passed. ESLint on the eight changed code/test files passed with zero warnings; design
+lint passed (734 files). Checks were run separately. The adapter test was
+updated to assert that the adapter no longer emits pre-rewrite sends; the links
+test now owns that assertion. TypeScript caught an extra closing parenthesis;
+ESLint caught untyped mock/Reflect values, corrected with explicit types and
+unknown narrowing. Environment throughout:
+`VITEST_MAX_WORKERS=2 PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false`.
+
+Close-out: ready for independent code review, with historical null delivery
+classification explicitly unresolved. No git, browser/DOM tests, perf/UAT,
+network, installs, dependencies, shared trackers or protected documents used or
+changed. No runtime acceptance claimed.
+
+Requests: integrator rerun all-games mode for two complete cycles, confirm the
+final picker and inspect saved wire sends, raw phone receipts, exits and
+`nullClass`. Any latest send missing for over one second while its phone remains
+in that view is a product fault and must retain the failing assessment. The
+requested definitive disposition of the old 930 nulls requires receipt/phase
+artifacts that this run did not save; they cannot be recreated after the fact.

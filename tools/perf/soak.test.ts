@@ -220,3 +220,25 @@ it('pairs content fingerprints exactly and exempts only a successfully supersede
   expect(samples.map(desynchronised)).toEqual([false, true, false, true]);
   expect(pairViewReceipt([{ layout: '5', view: '9', phase: 'playing', at: 200, layoutAt: 99 }], 'layout', 5, 150, 0, 2)).toBeNull();
 });
+
+it('NFR-REL classifies wire sends without excusing an overdue latest view', async () => {
+  const { settleViewSends } = await import('./soak.js');
+  const send = { game: 'peek-poker', kind: 'view' as const, revision: 42, sentMs: 100, convergedMs: null };
+  const later = { ...send, revision: 43, sentMs: 200, convergedMs: 220 };
+  expect(settleViewSends([send, later])[0]?.nullClass).toBe('superseded');
+  for (const change of [{ kind: 'layout' as const }, { game: 'rabakz' }, { sentMs: 1101, convergedMs: 1110 }, { convergedMs: 1201 }]) {
+    expect(settleViewSends([send, { ...later, ...change }])[0]?.nullClass).toBe('delivery-failure');
+  }
+  expect(settleViewSends([{ ...send, leftViewMs: 1100 }])[0]?.nullClass).toBe('left-view');
+  expect(settleViewSends([{ ...send, leftViewMs: 1101 }])[0]?.nullClass).toBe('delivery-failure');
+  expect(settleViewSends([{ ...send, superseded: true }])[0]?.superseded).toBe(false);
+});
+
+it('D-390 all-games mode ends after warm-up and one measured cycle even when time expires early', async () => {
+  const { continueSoak } = await import('./soak.js');
+  expect(continueSoak(true, 0, true, 0)).toBe(true);
+  expect(continueSoak(true, 0, true, 3)).toBe(true);
+  expect(continueSoak(true, 1, false, 6)).toBe(false);
+  expect(continueSoak(false, 0, true, 3)).toBe(false);
+  expect(continueSoak(false, 0, true, 2)).toBe(true);
+});

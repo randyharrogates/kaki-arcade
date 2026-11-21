@@ -18,6 +18,8 @@ export interface ViewObservation {
   kind?: 'layout' | 'view';
   revision?: number;
   superseded?: boolean;
+  leftViewMs?: number;
+  nullClass?: 'superseded' | 'left-view' | 'delivery-failure';
 }
 const valid = (value: number) => Number.isFinite(value) && value >= 0;
 
@@ -39,8 +41,12 @@ export function cycleMemoryGrowth(series: readonly HeapSample[]): number | null 
 export function settleViewSends(sends: readonly ViewObservation[]): ViewObservation[] {
   return sends.map((send, i) => {
     if (send.convergedMs !== null) return send;
-    const later = sends.slice(i + 1).find(s => s.kind === send.kind && s.game === send.game && s.convergedMs !== null && !desynchronised(s));
-    return later ? { ...send, superseded: true } : send;
+    const later = sends.slice(i + 1).find(s => s.kind === send.kind && s.game === send.game && s.sentMs >= send.sentMs &&
+      s.sentMs <= send.sentMs + 1000 && s.convergedMs !== null && !desynchronised({ ...s, superseded: false }));
+    const left = send.leftViewMs !== undefined && send.leftViewMs >= send.sentMs && send.leftViewMs <= send.sentMs + 1000;
+    const nullClass = later ? 'superseded' : left ? 'left-view' : 'delivery-failure';
+    return { ...send, superseded: !!later || left, nullClass };
+
   });
 }
 
@@ -196,4 +202,9 @@ export function needsTeamSetup(meta: { teams: 'none' | 'optional' | 'required'; 
 /** PERF-030: an observation timeout is a stuck sample unless play has ended. */
 export function inputObservationTimeout(playing: boolean): 'sample' | 'skip' {
   return playing ? 'sample' : 'skip';
+}
+
+/** D-390: all-games mode ignores the duration until its measured cycle ends. */
+export function continueSoak(allGames: boolean, measuredCycles: number, expired: boolean, gameIndex: number): boolean {
+  return allGames ? measuredCycles < 1 : !(expired && gameIndex % 3 === 0);
 }

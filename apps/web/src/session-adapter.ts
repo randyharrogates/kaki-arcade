@@ -122,13 +122,8 @@ export function createSessionAdapter(o: AdapterOptions) {
       } }) : loaded.game;
       const next = createSession({ game: observedGame, ...prepared, context: { ...prepared.context, firstInRoom }, seed, room: latestRoom, buffer,
         ...(assignTeam ? { assignTeam } : {}),
-        transport: { ...o.transport, ...(soak ? { sendPrivateView(connection: string, view: Parameters<SessionTransport['sendPrivateView']>[1]) {
-          const sent = o.transport.sendPrivateView(connection, view);
-          if (sent) soak({ kind: 'view', seat: latestRoom?.players.find(p => p.connectionId === connection)?.seat ?? 0, revision: view?.revision ?? null });
-          return sent;
-        } } : {}), sendLayout(connection, layout) {
+        transport: { ...o.transport, sendLayout(connection, layout) {
           const sent = o.transport.sendLayout(connection, layout);
-          if (sent) soak?.({ kind: 'layout', seat: latestRoom?.players.find(p => p.connectionId === connection)?.seat ?? 0, revision: layout.revision });
           if (timing && sent) {
             const seat = latestRoom?.players.find(p => p.connectionId === connection)?.seat;
             const player = `seat-${String(seat)}`, revision = gameRevisions.get(player);

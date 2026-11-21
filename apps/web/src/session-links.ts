@@ -31,13 +31,19 @@ export function sessionLinks() {
     sendLayout(id, layout) {
       const revision = (layouts.get(id)?.wire ?? -1) + 1;
       const sent = peers.get(id)?.sendHost({ v: 1, t: 'layout', rev: revision, layout: wireJson({ ...layout, revision }) }) ?? false;
-      if (sent) layouts.set(id, { wire: revision, session: layout.revision });
+      if (sent) {
+        layouts.set(id, { wire: revision, session: layout.revision });
+        if (import.meta.env.DEV) globalThis.__kakiSoak?.({ kind: 'layout', seat: room?.players.find(p => p.connectionId === id)?.seat ?? 0, revision });
+      }
       return sent;
     },
     sendPrivateView(id, view) {
       const revision = (views.get(id) ?? -1) + 1;
       const sent = peers.get(id)?.sendHost({ v: 1, t: 'view', rev: revision, view: wireJson(view === null ? null : { ...view, revision }) }) ?? false;
-      if (sent) views.set(id, revision);
+      if (sent) {
+        views.set(id, revision);
+        if (import.meta.env.DEV && view !== null) globalThis.__kakiSoak?.({ kind: 'view', seat: room?.players.find(p => p.connectionId === id)?.seat ?? 0, revision });
+      }
       return sent;
     },
     fence(id, sequence) { if (sequence === null) inputs.get(id)?.pause(); else inputs.get(id)?.acknowledgeResume(sequence); },

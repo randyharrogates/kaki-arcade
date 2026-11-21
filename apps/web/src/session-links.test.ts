@@ -144,3 +144,26 @@ it.each(['gold', 'green'] as const)('PLAT-025 pause and resume preserve %s ident
   }
   links.stop();
 });
+
+it('PERF-030 observes successful sends after both wire revision rewrites', () => {
+  const observed = vi.fn<NonNullable<typeof globalThis.__kakiSoak>>(); globalThis.__kakiSoak = observed;
+  try {
+    const links = sessionLinks();
+    const room = applyPhoneEvent(createRoom(), { deviceId: 'd', connectionId: 'a' }, { type: 'join', name: 'Fern', seatToken: '1'.repeat(32) }, 0).state;
+    const sendHost = vi.fn<SessionPeer['sendHost']>(() => true);
+    links.peer('a', { sendHost, bindInput() { /* No input needed. */ } });
+    links.setup(room, createInputBuffer<string>({ seqModulus: 65536, staleAfterSteps: 15, axisCount: 4 }));
+    links.transport.sendLayout('a', { revision: 900, controls: [] });
+    links.transport.sendPrivateView('a', { revision: 123456, blocks: [] });
+    sendHost.mockReturnValueOnce(false);
+    links.transport.sendPrivateView('a', { revision: 123457, blocks: [] });
+    links.transport.sendPrivateView('a', null);
+    links.transport.sendPrivateView('a', { revision: 12, blocks: [] });
+    expect(observed.mock.calls.map(([event]) => event)).toEqual([
+      { kind: 'layout', seat: 1, revision: 0 },
+      { kind: 'view', seat: 1, revision: 0 },
+      { kind: 'view', seat: 1, revision: 2 },
+    ]);
+    links.stop();
+  } finally { globalThis.__kakiSoak = undefined; }
+});
