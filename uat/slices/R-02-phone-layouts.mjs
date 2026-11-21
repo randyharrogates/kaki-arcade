@@ -1,3 +1,4 @@
+import { pressOnce } from '../../tools/uat/press-once.js';
 import { loadAnswerMap, observeRabakz, readRabakz } from '../../tools/uat/rabakz-oracle.js';
 import { resizeViewport } from '../../tools/uat/viewport.js';
 import { tvAction, canContinue } from '../../tools/uat/tv-select.js';
@@ -87,7 +88,7 @@ export default async function phoneLayouts(h) {
   // Console pause is distinct from holding the test clock above (C-15).
   for (const phone of phones) await resizeViewport(phone, {width:667,height:375});
   await leader.getByRole('button',{name:'Menu',exact:true}).click();
-  await h.host.clock.runFor(100);
+  await h.until(() => leader.locator('.phone-game-page[data-paused="true"]').isVisible(), { label: 'Phone pause acknowledged', timeoutMs: 15000 });
   for (const [i,phone] of phones.entries()) {
     // D-355: the phone shows a pause remote; the private strip returns on Resume.
     await phone.locator('.phone-game-page[data-paused="true"]').waitFor();
@@ -98,36 +99,30 @@ export default async function phoneLayouts(h) {
     assert.equal(await phone.locator('.ka-private-panel:not(.ka-private-ghost)').count(), 0, 'D-355 pause replaces the game panel with the console remote');
   }
   await tvAction(h, leader, 'Resume');
-  await h.host.clock.runFor(100);
-  for (const phone of phones) { await phone.locator('.phone-game-page[data-paused="false"]').waitFor(); assert.equal(await h.settleAnimations(phone), false, 'Phone resume transition must settle'); assert.equal(await phone.locator('.ka-private-panel:not(.ka-private-ghost)').isVisible(), true, 'Private strip returns on Resume'); }
-  await leader.getByRole('button', { name: wrong[0], exact: true }).click();
-  await h.host.clock.runFor(100);
-  await leader.getByText('Locked out', { exact: true }).waitFor();
+  for (const phone of phones) { await h.until(() => phone.locator('.phone-game-page[data-paused="false"]').isVisible(), { label: 'Phone resume acknowledged', page: phone, timeoutMs: 15000 }); assert.equal(await h.settleAnimations(phone), false, 'Phone resume transition must settle'); assert.equal(await phone.locator('.ka-private-panel:not(.ka-private-ghost)').isVisible(), true, 'Private strip returns on Resume'); }
+  await pressOnce(h, leader, leader.getByRole('button', { name: wrong[0], exact: true }),
+    () => leader.getByText('Locked out', { exact: true }).isVisible(), `Leader answer: ${wrong[0]}`);
   await capture('locked-out');
-  await guest.getByRole('button', { name: wrong[1], exact: true }).click();
-  await h.host.clock.runFor(100);
-  await leader.getByRole('button', { name: right, exact: true, disabled: false }).waitFor();
+  await pressOnce(h, guest, guest.getByRole('button', { name: wrong[1], exact: true }),
+    () => leader.getByRole('button', { name: right, exact: true, disabled: false }).isVisible(), `Guest answer: ${wrong[1]}`);
   await capture('unlocked');
-  await leader.getByRole('button', { name: right, exact: true }).click();
-  await h.host.clock.runFor(17);
-  await leader.getByText('Locked in', { exact: true }).waitFor();
+  await pressOnce(h, leader, leader.getByRole('button', { name: right, exact: true }),
+    () => leader.getByText('Locked in', { exact: true }).isVisible(), `Leader right answer: ${right}`);
   await capture('locked-in');
   await h.host.clock.runFor(600);
   await leader.getByText('Right', { exact: true }).waitFor();
   await capture('right-reveal');
   await h.host.clock.runFor(4500);
   await h.host.locator('.rz-frame:not([data-reveal])').waitFor();
-  await leader.getByRole('button', { name: 'Skip', exact: true }).click();
-  await h.host.clock.runFor(600);
-  await h.host.locator('.rz-frame[data-reveal]').waitFor();
+  await pressOnce(h, leader, leader.getByRole('button', { name: 'Skip', exact: true }),
+    () => h.host.locator('.rz-frame[data-reveal]').isVisible(), 'Leader Skip reveal');
   await capture('leader-skip-reveal');
   await h.host.clock.runFor(4500);
   for (let round = 3; round <= 5; round++) {
     await leader.getByRole('button',{name:'Skip',exact:true}).waitFor();
-    await leader.getByRole('button',{name:'Skip',exact:true}).click();
-    await h.host.clock.runFor(100);
-    // Crossfade ghosts also carry the text for a moment; wait on the live private display.
-    await leader.getByRole('region', { name: 'Private display' }).getByText('Skipped', { exact: true }).waitFor();
+    // Crossfade ghosts also carry the text; acknowledge on the live private display.
+    await pressOnce(h, leader, leader.getByRole('button',{name:'Skip',exact:true}),
+      () => leader.getByRole('region', { name: 'Private display' }).getByText('Skipped', { exact: true }).isVisible(), `Leader Skip round ${String(round)}`);
     await h.host.clock.runFor(4500);
     if (round === 5) {
       // D-355: the TV scoreboard offers Continue; the leader uses Circle.

@@ -1588,3 +1588,56 @@ Integrator: rerun P-13 with three phones (rerun5-1122) and one phone
 (rerun5-solo-1122), then inspect the unchanged setup stills, multiplayer
 round-three memorise/pick stills (PP-033/PP-011), and solo play/final best
 stills (PP-033). Runtime and visual acceptance remain unclaimed.
+
+## Round 32 — paused-clock private-choice acknowledgements (2026-11-22)
+
+- R-02-phone-layouts (RZ-003, RZ-005): read rerun5 log
+  /tmp/claude-502-rerun5-logs/R-02-phone-layouts.log and inspected
+  ../X-14/uat/evidence/R-02-phone-layouts/rerun5-1122/21-host-failure.png
+  and 22-phone1-failure.png. Island and River remain enabled; Beach and
+  Village are disabled, both TV players are Thinking, and Locked in is absent.
+  The script advanced only 17 ms after Island, then waited in real time with
+  the host paused. That does not prove the next fixed simulation step applied
+  the input. No app fault is established by this evidence alone.
+- Added tools/uat/press-once.ts, reusing the shared until helper's paused-clock
+  advancement and network yields. A private-choice control is clicked exactly
+  once; acknowledgement polls advance host time in 100 ms steps. After at
+  least 1000 ms of host time without acknowledgement, fail as an app fault,
+  with no retry. A separate 15 s real-work bound catches stalled harness work
+  without labelling it a lost press before sufficient host time has elapsed.
+  Failure JSON in the run evidence folder records the named control, enabled
+  state, elapsed host time, before/after live layout revisions, phone controls
+  (part/target/disabled state), and phone/host visible text. Runner failure
+  handling retains its usual screenshots. Diagnostic paths appear in the error.
+- R-02 uses the helper for both wrong answers, the right answer and all Skip
+  presses. Pause/resume acknowledgements also use until. Existing captures,
+  target-size checks, label checks and status assertions remain in place.
+- Sweep of every R-* and P-* slice: P-07-full-match (PP-011) had the other
+  matching click → runFor(<100) → waitFor sequence: Card N → 50 ms → selected.
+  It now uses the same single-press helper and selected-state acknowledgement.
+  Other sub-100 ms calls in R-06, R-08 and P-12, plus P-07's reveal strip, are
+  repeated phase polling or animation sampling rather than this pattern;
+  no changes were required there.
+
+### Validation
+
+Sequential checks with VITEST_MAX_WORKERS=2 and
+PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false: press-once.test.ts passed (3/3,
+non-DOM doubles: queued input, lost enabled input with diagnostics/no retry,
+disabled input); pnpm exec tsc -b passed; changed-file ESLint passed after
+replacing an unsafe test payload stringification with a type guard.
+Design lint passed (738 files). No git, browser/DOM tests or pnpm uat ran;
+no app code changed and no new runtime evidence was produced.
+
+### Close-out and Requests
+
+Integrator: rerun R-02 with at least two phones and P-07 with its configured
+phone count, inspect the existing captures, and retain any press-fault JSON.
+If Island still fails to reach Locked in after the recorded second of host
+time, report the saved control and before/after revisions/states as a lost
+plain enabled-option press (C-17/X-08 class); do not retry it. Runtime and
+visual acceptance remain unclaimed. R-02's capture order remains answering,
+console paused, locked out, unlocked, locked in, right reveal, Skip reveal,
+scoreboard, long options and deterministic scoreboard/over/waiting fixtures.
+The new waits stop on acknowledgement, with at most one second of host time
+per private-choice press; full slice runtime awaits the integrator rerun.
