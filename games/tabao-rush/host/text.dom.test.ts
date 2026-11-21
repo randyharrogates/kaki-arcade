@@ -57,7 +57,7 @@ it('draws complete versus centre labels and every 144 px card title on a real ca
           const words=[];ctx.fillText=value=>words.push(value);const layout=versusCardTitle(ctx,recipe.name);
           if(layout.titleBottom+5+81>233-21-5)throw new Error('Icons overlap patience');
           results.push({expected:recipe.name,actual:words.join(' ')});
-        }}return results;
+        }return results;
       };`});
     await page.waitForFunction(()=>Reflect.has(window,'checkVersus'));
     const results=await page.evaluate(()=>(Reflect.get(window,'checkVersus') as ()=>{expected:string;actual:string}[])());
