@@ -1,3 +1,4 @@
+import { loadAnswerMap, observeRabakz, currentQuestionId } from '../../tools/uat/rabakz-oracle.js';
 import { resizeViewport } from '../../tools/uat/viewport.js';
 import { tvAction } from '../../tools/uat/tv-select.js';
 // RZ-008: real console, one phone, three consecutive wins.
@@ -5,6 +6,7 @@ import assert from 'node:assert/strict';
 
 /** @param {import('../../tools/uat/harness.ts').Harness} h */
 export default async function tvStreak(h) {
+  await observeRabakz(h.host);
   assert.equal(h.maxPhones, 1, 'Use --phones 1');
   await h.createRoom();
   const phone = await h.newPhone();
@@ -20,34 +22,16 @@ export default async function tvStreak(h) {
   await click('Select');
   await h.host.locator('.game-tile[data-expanded="true"] .game-setup-mirror').waitFor();
   // Independent oracle from shipped content on the host only, as in R-08.
-  const answers = await h.host.evaluate(async () => {
-    const path = '/@id/__x00__virtual:rabakz-bank';
-    /** @type {unknown} */
-    const imported = await import(path);
-    const loaded = /** @type {{default:{files:{text:string}[]}}} */ (imported);
-    return Object.fromEntries(loaded.default.files.flatMap(file => {
-      /** @type {unknown} */
-      const raw = JSON.parse(file.text);
-      const data = /** @type {{questions?:{prompt:string;options:string[];correct:number}[]}} */ (raw);
-      return (data.questions ?? []).map(q => [q.prompt, q.options[q.correct]]);
-    }));
-  });
+  const answers = await loadAnswerMap(h.host);
   await h.host.clock.install();
   try {
     await click('Start');
     await h.host.locator('.rz-question').waitFor();
     await h.host.clock.pauseAt(await h.host.evaluate(() => Date.now()) + 50);
     for (let win = 1; win <= 3; win++) await h.step(`Win ${String(win)}: TV streak`, async () => {
-      // During the crossfade the heading also holds the outgoing question in an aria-hidden .rz-old copy; read only the live text.
-      const prompt = await h.host.locator('.rz-question').getByRole('heading', { level: 1 }).evaluate(el => {
-        const live = /** @type {HTMLElement} */ (el.cloneNode(true));
-        for (const old of live.querySelectorAll('.rz-old')) old.remove();
-        return live.textContent.trim();
-      });
-      // The TV typesets headings (no-break spaces, soft hyphens); compare on normalised text.
-      const plain = (/** @type {string} */ s) => s.replace(/\u00AD/g, '').replace(/\s+/g, ' ').trim();
-      const right = Object.entries(answers).find(([p]) => plain(p) === plain(prompt))?.[1];
-      assert.ok(right, `Shipped answer for ${JSON.stringify(prompt)}`);
+      const id = await currentQuestionId(h.host, win);
+      const right = answers[id];
+      assert.ok(right, `Shipped answer for question ID ${id}`);
       await click(right);
       for (let i = 0; i < 30 && !(await h.host.locator('.rz-frame[data-reveal="true"]').count()); i++) {
         await h.host.clock.runFor(100); await phone.waitForTimeout(30);

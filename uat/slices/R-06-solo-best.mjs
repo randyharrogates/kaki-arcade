@@ -1,3 +1,4 @@
+import { loadAnswerMap } from '../../tools/uat/rabakz-oracle.js';
 import { resizeViewport } from '../../tools/uat/viewport.js';
 import { tvAction, canContinue } from '../../tools/uat/tv-select.js';
 // RZ-013, RZ-015, DATA-002. Run outside the sandbox; inspect every TV still.
@@ -42,18 +43,7 @@ export default async function soloBest(h) {
   for (let match = 0; match < 4; match++) {
     await h.step(`Solo match ${String(match + 1)} with seed 42`, async () => {
       // Resolve an independent answer oracle from the shipped bank, before play.
-      const answers = await h.host.evaluate(async () => {
-        const path = '/@id/__x00__virtual:rabakz-bank';
-        /** @type {unknown} */
-        const loaded = await import(path);
-        const bank = /** @type {{ default: { files: { text: string }[] } }} */ (loaded).default;
-        return Object.fromEntries(bank.files.flatMap(file => {
-          /** @type {unknown} */
-          const raw = JSON.parse(file.text);
-          const chunk = /** @type {{ questions?: { id: string, options: string[], correct: number }[] }} */ (raw);
-          return (chunk.questions ?? []).map(q => [q.id, q.options[q.correct]]);
-        }));
-      });
+      const answers = await loadAnswerMap(h.host);
       assert.ok(Object.keys(answers).length >= 20, 'Mixed defaults have enough unique question IDs for two matches');
       await tvAction(h, phone, 'Start');
       await h.host.locator('.rz-question').waitFor();

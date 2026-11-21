@@ -1,3 +1,4 @@
+import { loadAnswerMap } from '../../tools/uat/rabakz-oracle.js';
 import { resizeViewport } from '../../tools/uat/viewport.js';
 import { tvAction, moveMarker } from '../../tools/uat/tv-select.js';
 // D-355: public selections use the leader phone remote on the TV.
@@ -85,18 +86,7 @@ async function runSplit(h, split) {
   // D-349: eight players now require teams, so do not toggle an already enabled row.
   if (!(await h.host.locator('.setup-mirror-row').filter({ hasText: 'Teams' }).innerText()).includes('On')) await click('Teams');
   // Independent oracle from shipped content, on the host only (R-06 pattern).
-  const answers = await h.host.evaluate(async () => {
-    const path = '/@id/__x00__virtual:rabakz-bank';
-    /** @type {unknown} */
-    const imported = await import(path);
-    const loaded = /** @type {{default:{files:{text:string}[]}}} */ (imported);
-    return Object.fromEntries(loaded.default.files.flatMap(file => {
-      /** @type {unknown} */
-      const raw = JSON.parse(file.text);
-      const data = /** @type {{questions?:{prompt:string;options:string[];correct:number}[]}} */ (raw);
-      return (data.questions ?? []).map(q => [q.prompt, q.options[q.correct]]);
-    }));
-  });
+  const answers = await loadAnswerMap(h.host);
   assert.ok(Object.keys(answers).length >= 10, 'Built bank supplies default match');
   await h.host.clock.install();
   await click('Start');
@@ -114,7 +104,7 @@ async function runSplit(h, split) {
   for (let round = 1; round <= 5; round++) await h.step(`Team chips question ${String(round)}`, async () => {
     await until(async () => { const v = await view(); return v.round === round && v.phase === 'question'; }, 'question');
     const current = await view(); const q = current.question; assert.ok(q);
-    const right = answers[q.prompt]; assert.ok(right);
+    const right = answers[q.id]; assert.ok(right);
     assert.deepEqual(await h.host.locator('.rz-answered-team > header .rz-team-chip').allTextContents(), labels);
     for (const [i, phone] of phones.entries()) {
       const player = current.players.find(p => p.seat === i + 1); assert.ok(player);

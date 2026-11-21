@@ -1,3 +1,4 @@
+import { loadAnswerMap } from '../../tools/uat/rabakz-oracle.js';
 // RZ-014, PLAT-008, PLAT-025: D-234 team assignment and next-question participation.
 import assert from 'node:assert/strict';
 import { tvAction, pickGame } from '../../tools/uat/tv-select.js';
@@ -34,18 +35,7 @@ export default async function lateTeam(h) {
   await h.until(async () => await h.host.locator('.game-tile[data-expanded="true"] .setup-mirror-row[data-focused="true"]').count() === 1,
     { label: 'TV game settings', timeoutMs: 15000 });
   await click('Teams');
-  const answers = await h.host.evaluate(async () => {
-    const path = '/@id/__x00__virtual:rabakz-bank';
-    /** @type {unknown} */
-    const imported = await import(path);
-    const loaded = /** @type {{default:{files:{text:string}[]}}} */ (imported);
-    return Object.fromEntries(loaded.default.files.flatMap(file => {
-      /** @type {unknown} */
-      const raw = JSON.parse(file.text);
-      const data = /** @type {{questions?:{prompt:string;options:string[];correct:number}[]}} */ (raw);
-      return (data.questions ?? []).map(q => [q.prompt, q.options[q.correct]]);
-    }));
-  });
+  const answers = await loadAnswerMap(h.host);
   await h.host.clock.install(); await click('Start');
   await h.until(async () => await h.host.locator('.team-screen').isVisible(), { label: 'TV team setup', timeoutMs: 15000 }); await click('Start');
   await h.host.locator('.rz-question').waitFor();
@@ -82,7 +72,7 @@ export default async function lateTeam(h) {
   await click('Skip');
   await until(async () => (await view()).round === 2 && (await view()).phase === 'question');
   const current = await view(); assert.ok(current.question);
-  const right = answers[current.question.prompt]; assert.ok(right);
+  const right = answers[current.question.id]; assert.ok(right);
   await newcomer.getByRole('button', { name: right, exact: true }).click();
   // Rabakz holds a correct answer for a 0.25 s tie window (rules/flow.ts).
   // Step finely until the host applies the pick, before advancing to the reveal.

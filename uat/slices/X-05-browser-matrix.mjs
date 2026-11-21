@@ -1,9 +1,10 @@
+import { loadAnswerMap, observeRabakz, readRabakz } from '../../tools/uat/rabakz-oracle.js';
 import { tvAction } from '../../tools/uat/tv-select.js';
 // REL-004 (automated Mac subset), REL-006 (supported routes). Integrator runs and reviews.
 import assert from 'node:assert/strict';
-import { readFile, readdir } from 'node:fs/promises';
 /** @param {import('../../tools/uat/harness.ts').Harness} h */
 export default async function browserMatrix(h) {
+  await observeRabakz(h.host);
   h.coverage = 'REL-004 remains in progress. Automated Mac engines only: WebKit is not real Safari. Edge is not installed; real Safari, iPhone and Android await X-09 / K-07. TV browsers are not covered. REL-006 unsupported proof remains C-14.';
   assert.equal(h.maxPhones, 2, 'Run with --phones 2');
   // No slice-specific expected errors. The harness permits only the exact local favicon 404.
@@ -120,19 +121,10 @@ export default async function browserMatrix(h) {
   });
   await h.step('Rabakz wrong answer holds, then correct answer and reveal', async () => {
     // Independent shipped-bank oracle: locate both options by text, never by seed position.
-    /** @type {{ prompt: string, options: string[], answer: string }[]} */
-    const bank = [];
-    for (const file of await readdir('content/rabakz/src/questions')) {
-      if (!file.endsWith('.json') || file === 'index.json') continue;
-      /** @type {unknown} */
-      const raw = JSON.parse(await readFile(`content/rabakz/src/questions/${file}`, 'utf8'));
-      const data = /** @type {{ questions: { prompt: string, options: string[], answer: string }[] }} */ (raw);
-      bank.push(...data.questions);
-    }
-    const prompt = (await h.host.locator('.rz-question').innerText()).trim();
-    const question = bank.find(q => q.prompt === prompt);
-    assert.ok(question, 'Visible question exists in shipped bank');
-    const wrong = question.options.find(option => option !== question.answer);
+    const answers = await loadAnswerMap(h.host);
+    const question = (await readRabakz(h.host)).question; assert.ok(question);
+    const right = answers[question.id]; assert.ok(right, `Shipped answer for ${question.id}`);
+    const wrong = question.options.find(option => option !== right);
     assert.ok(wrong, 'Question has a wrong option');
     await second.getByRole('button', { name: wrong, exact: true }).click();
     await second.getByText('Locked out', { exact: true }).waitFor();
@@ -140,7 +132,7 @@ export default async function browserMatrix(h) {
     await h.host.locator('.rz-option[data-wrong="true"]').filter({ hasText: wrong }).waitFor();
     assert.equal(await h.host.locator('[data-reveal="true"]').count(), 0);
     await shots('rabakz-answered');
-    await first.getByRole('button', { name: question.answer, exact: true }).click();
+    await first.getByRole('button', { name: right, exact: true }).click();
     await h.host.locator('[data-reveal="true"]').waitFor({ timeout: 45000 });
     await h.host.locator('.rz-seat').filter({ hasText: 'Player 1' }).getByText('100 pts', { exact: true }).waitFor();
     await first.getByText('Score 100', { exact: true }).waitFor();

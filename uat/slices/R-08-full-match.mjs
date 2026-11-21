@@ -1,3 +1,5 @@
+import { teamIdentity } from '../../games/rabakz/src/teams.js';
+import { loadAnswerMap } from '../../tools/uat/rabakz-oracle.js';
 import { resizeViewport } from '../../tools/uat/viewport.js';
 import { tvAction } from '../../tools/uat/tv-select.js';
 // RZ-001–016, RZ-020, RZ-026, RZ-030–034, PLAT-025/033.
@@ -195,18 +197,7 @@ export default async function fullMatch(h) {
   await click('Select'); await h.host.locator('.game-tile[data-expanded="true"] .game-setup-mirror').waitFor();
   if (teams) await click('Teams');
   // Independent oracle from shipped content, on the host only (R-06 pattern).
-  const answers = await h.host.evaluate(async () => {
-    const path = '/@id/__x00__virtual:rabakz-bank';
-    /** @type {unknown} */
-    const imported = await import(path);
-    const loaded = /** @type {{default:{files:{text:string}[]}}} */ (imported);
-    return Object.fromEntries(loaded.default.files.flatMap(file => {
-      /** @type {unknown} */
-      const raw = JSON.parse(file.text);
-      const data = /** @type {{questions?:{prompt:string;options:string[];correct:number}[]}} */ (raw);
-      return (data.questions ?? []).map(q => [q.prompt, q.options[q.correct]]);
-    }));
-  });
+  const answers = await loadAnswerMap(h.host);
   assert.ok(Object.keys(answers).length >= 10, 'Built bank supplies default match');
   await h.host.clock.install();
   await h.host.clock.pauseAt(await h.host.evaluate(() => Date.now()) + 50);
@@ -225,7 +216,7 @@ export default async function fullMatch(h) {
   }
   await h.until(async () => await h.host.locator('.rz-question').isVisible(), { label: 'R-08 first question after acknowledged Start', timeoutMs: 15000 });
   /** @type {string[]} */
-  const prompts = [];
+  const questionIds = [];
   const expected = new Map(names.map(name => [name, 0]));
   let streak = 0;
   /** @type {import('playwright').Page | undefined} */
@@ -233,35 +224,36 @@ export default async function fullMatch(h) {
   for (let round = 1; round <= 10; round++) await h.step(`Question ${String(round)}: privacy, inputs, reveal and scores`, async () => {
     await until(async () => { const v = await view(); return v.round === round && v.phase === 'question'; }, `question ${String(round)}`);
     let current = await view(); assert.equal(current.length, 10);
-    const q = current.question; assert.ok(q); assert.ok(!prompts.includes(q.prompt)); prompts.push(q.prompt);
-    const right = answers[q.prompt]; assert.ok(right);
+    const q = current.question; assert.ok(q); assert.ok(!questionIds.includes(q.id), `App fault (RZ-015): duplicate question ID ${q.id}`); questionIds.push(q.id);
+    const right = answers[q.id]; assert.ok(right);
     const wrong = q.options.find(option => option !== right); assert.ok(wrong);
     await leader.getByRole('button', { name: right, exact: true }).waitFor();
     await secrecy(current);
     if (round === 1) await shots('question');
     if (teams) {
-      assert.ok(current.players.every(p => p.team === 0 || p.team === 1));
+      assert.ok(current.teamScores.length >= 2 && current.teamScores.length <= 4);
+      assert.ok(current.players.every(p => p.team !== undefined && p.team >= 0 && p.team < current.teamScores.length));
       if (round === 1) await h.step('PLAT-025: team identity on phones and TV', async () => {
         /** @param {import('playwright').Locator} badge @param {number} team */
         async function badgeColour(badge, team) {
-          const colours = await badge.evaluate((el, team) => {
+          const colours = await badge.evaluate((el, token) => {
             const expected = document.createElement('span');
-            expected.style.backgroundColor = getComputedStyle(el).getPropertyValue(team === 0 ? '--ka-team-red' : '--ka-team-blue');
+            expected.style.backgroundColor = getComputedStyle(el).getPropertyValue(`--ka-${token}`);
             return [getComputedStyle(el).backgroundColor, expected.style.backgroundColor];
-          }, team);
+          }, teamIdentity(team).token);
           assert.ok(colours[1], 'Team colour token exists');
           assert.equal(colours[0], colours[1], 'Badge uses its team colour');
         }
         for (const [i, phone] of phones.entries()) {
           const player = current.players.find(p => p.name === names[i]); assert.ok(player);
           const badge = phone.locator('.ka-controller-header .ka-controller-badge');
-          assert.equal(await badge.innerText(), player.team === 0 ? 'Red team' : 'Blue team');
+          assert.equal(await badge.innerText(), teamIdentity(required(player.team, 'player team')).name);
           await badgeColour(badge, player.team ?? -1);
         }
         // Only identity chips count; answer option labels may themselves name colours.
         const chips = h.host.locator('.rz-answered-team > header .rz-team-chip');
-        assert.deepEqual(await chips.allTextContents(), ['Red team', 'Blue team']);
-        for (const team of [0, 1]) await badgeColour(chips.nth(team), team);
+        assert.deepEqual(await chips.allTextContents(), current.teamScores.map((_, team) => teamIdentity(team).name));
+        for (const team of current.teamScores.keys()) await badgeColour(chips.nth(team), team);
       });
     }
     if (round === 2 && h.maxPhones === 8) {
@@ -272,10 +264,10 @@ export default async function fullMatch(h) {
         await joiner.getByText('You join at the next question', { exact: true }).waitFor();
         const p = (await view()).players.find(p => p.name === 'R08Newcomer'); assert.ok(p); assert.ok(p.waiting); assert.equal(p.score, 0);
         if (teams) {
-          assert.ok(p.team === 0 || p.team === 1);
+          assert.ok(p.team !== undefined && p.team < (await view()).teamScores.length);
           const badge = joiner.locator('.ka-controller-badge');
           await badge.waitFor({ state: 'visible' });
-          assert.equal(await badge.innerText(), p.team === 0 ? 'Red team' : 'Blue team');
+          assert.equal(await badge.innerText(), teamIdentity(required(p.team, 'joiner team')).name);
         }
         phones.push(joiner); names[names.length - 1] = 'R08Newcomer'; expected.set('R08Newcomer', 0);
       }
@@ -323,7 +315,7 @@ export default async function fullMatch(h) {
     if (round === 1) { await strip('reveal'); await shots('reveal'); }
     if (round === 5) {
       await until(async () => (await view()).phase === 'scoreboard', 'five-question scoreboard');
-      if (teams) assert.equal(await h.host.locator('.rz-team-panel').count(), 2);
+      if (teams) assert.equal(await h.host.locator('.rz-team-panel').count(), (await view()).teamScores.length);
       await shots('scoreboard-5'); await click('Continue');
     }
     if (round === 9) {
@@ -343,7 +335,7 @@ export default async function fullMatch(h) {
         for (const phone of phones) await phone.getByText('Final round · Double points', { exact: true }).waitFor();
         if (teams) for (const [index, phone] of phones.entries()) {
           const player = required((await view()).players.find(p => p.name === names[index]), 'final-round player');
-          assert.equal(await phone.locator('.ka-controller-badge').innerText(), player.team === 0 ? 'Red team' : 'Blue team');
+          assert.equal(await phone.locator('.ka-controller-badge').innerText(), teamIdentity(required(player.team, 'player team')).name);
         }
         const panelBox = await card.boundingBox(); assert.ok(panelBox);
         const centre = { x: Math.floor(panelBox.x + panelBox.width / 2), y: Math.floor(panelBox.y + panelBox.height / 2), width: 1, height: 1 };
@@ -396,7 +388,7 @@ export default async function fullMatch(h) {
         } finally { await resizeViewport(h.host, { width: 1920, height: 1080 }); }
       });
     }
-    if (teams && joiner) assert.ok((await view()).players.some(p => p.name === 'R08Newcomer' && (p.team === 0 || p.team === 1)));
+    if (teams && joiner) assert.ok((await view()).players.some(p => p.name === 'R08Newcomer' && p.team !== undefined && p.team < current.teamScores.length));
   }, 180000);
   // Advance one simulation step at a time to retain the outgoing reveal for the strip.
   for (let step = 0; (await view()).phase !== 'over' && step < 1000; step++) await h.host.clock.runFor(16);
@@ -411,7 +403,7 @@ export default async function fullMatch(h) {
     assert.equal(await finalScreen.locator('.rz-solo-total').innerText(), `${String(required(finalTotals.players[0], 'solo player').score)} pts`);
   } else {
     const expected = teams
-      ? [...[0, 1].map(team => ({ name: team === 0 ? 'Red team' : 'Blue team', score: finalTotals.teamScores[team] ?? 0 })), ...finalTotals.players]
+      ? [...finalTotals.teamScores.map((score, team) => ({ name: teamIdentity(team).name, score })), ...finalTotals.players]
       : finalTotals.players;
     const actual = await finalScreen.locator('.rz-podium-player, .rz-rank').evaluateAll(rows => rows.map(row => ({
       name: row.querySelector('.rz-rank-name')?.textContent,
@@ -429,9 +421,8 @@ export default async function fullMatch(h) {
     await h.host.locator('.rz-solo').waitFor();
     assert.match(await h.host.locator('.rz-solo').innerText(), /(?:Best|best)/);
   } else if (teams) {
-    assert.match(await h.host.locator('.rz-results[data-final="true"]').innerText(), /Red team|Blue team/);
     const final = await view();
-    for (const team of [0, 1]) assert.equal(final.teamScores[team], final.players.filter(p => p.team === team).reduce((sum, p) => sum + p.score, 0));
+    for (const team of final.teamScores.keys()) assert.equal(final.teamScores[team], final.players.filter(p => p.team === team).reduce((sum, p) => sum + p.score, 0));
   }
   await h.host.clock.resume();
 }

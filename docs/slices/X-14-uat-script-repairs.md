@@ -1069,3 +1069,62 @@ setup; a later match asset/decode failure should be reported against the
 app's session preload path, without scripting around it. Runtime/visual
 validation remains pending. Seed preparation has a two-minute bound;
 both slices retain their existing overall runner allowances.
+
+## Round 22 — shared question-ID oracle and R-08 public teams (2026-11-22)
+
+Requirements: RZ-015 and existing answer/scoring assertions; PLAT-025,
+RZ-001/014/033, D-349/D-353.
+
+- **R-18-tv-streak → ambiguous prompt oracle →** inspected rerun-4 log
+  and supplied `04-phone1-failure.png`. The phone offers Marigold, Sunflower,
+  Daisy and Chrysanthemum while the log waits for Moon. Picture questions
+  share copy. The oracle now uses shipped question IDs and reads the current
+  numbered question ID from the TV public view through R-06's read-only
+  session-adapter observation pattern. No prompt normalisation/fallback remains.
+- **Sweep → shared helper:** `tools/uat/rabakz-oracle.ts` loads the virtual
+  shipped bank on the TV, then builds an ID-to-answer map in Node. It rejects
+  duplicate IDs, missing IDs and invalid answer indices. Bank answers never go
+  to controllers. Added shared public-view observation/read helpers for slices
+  previously reading headings. Existing slices with public-view seams keep them.
+  Changed every prompt-based oracle found, and consolidated R-06's ID oracle.
+  Full changed slice list: **R-02-phone-layouts, R-06-solo-best,
+  R-08-full-match, R-15-team-chips, R-18-tv-streak,
+  R-19-rabakz-phone-polish, C-18-final-hint, C-21-late-joiner-team,
+  C-29-rejoin-seat, X-05-browser-matrix, X-12-rabakz-teams**.
+  R-02/X-05 now use the shipped bank rather than source question files.
+  C-18's answered-question set and R-08's no-repeat assertion also use IDs.
+  Grepped all slices and tools/uat for bank imports, prompt comparisons,
+  answer indexing and Object.fromEntries. Remaining R-13 bank import feeds
+  production seed selection, not a prompt lookup. No shared prompt oracle found.
+- **R-08 → obsolete two-team assertions →** team range, identity chips,
+  phone badges/colours, joiner membership, scoreboard panel count, final-round
+  badges and final team scores now derive from public teamScores and player
+  rosters. Labels/tokens use the existing four-team identity mapping. Final
+  totals compare every public team and player; each team total is checked
+  against its public roster. Retained round-21 acknowledged Start evidence,
+  paused-clock waits, screenshot names and privacy checks.
+
+### Validation
+
+Sequential checks with `VITEST_MAX_WORKERS=2` and
+`PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false`: helper unit tests — 2 passed;
+`pnpm exec tsc -b` — passed; ESLint on all 11 changed slices and both helper
+files with `--max-warnings 0` — passed; design lint — passed, 738 files.
+The unit fixtures span bank files with identical picture prompts and different
+answers, duplicate/missing IDs, invalid answer indices and metadata-only files.
+An initial test assumed generated content existed in this worktree (it does
+not); replaced it with self-contained bank-file fixtures. Fixed the type-import
+lint error before the passing lint run.
+
+### Close-out and Requests
+
+No git, app edits, dependencies, DOM/browser tests or pnpm uat. No new runtime
+pass or app fault claimed; supplied R-18 evidence establishes a script oracle
+fault. Missing current public IDs fail explicitly; no prompt fallback is used.
+Integrator: rerun the 11 changed slices with their existing configurations,
+including R-18 with one phone and R-08 with eight phones/R08_TEAMS=1 (seven
+initial players, newcomer at question 2), plus its existing solo variant.
+Review existing question/reveal, streak, privacy, scoreboard and podium shots;
+R-08 retains team-start.json. Runtime duration and shot sequence are unchanged.
+Any genuine duplicate question ID or acknowledged stalled Start remains an app
+fault to report, without a script workaround.
