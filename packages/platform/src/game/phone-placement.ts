@@ -104,7 +104,7 @@ export function packLayout(layout: Layout, area: Size, leader: boolean, optionWi
   const trimY = (moving.length > 1 || moving.length > 0 && faces.length === 2 && panels.length === 0) && occupiedFaces.length ? Math.min(...occupiedFaces.map(p => p[1])) : 0;
   const spanX = (moving.length > 1 || moving.length > 0 && faces.length === 2 && panels.length === 0) && occupiedFaces.length ? Math.max(...occupiedFaces.map(p => p[0])) - trimX : 2;
   const spanY = (moving.length > 1 || moving.length > 0 && faces.length === 2 && panels.length === 0) && occupiedFaces.length ? Math.max(...occupiedFaces.map(p => p[1])) - trimY : 2;
-  const faceSize = Math.max(faceFloor(viewport), Math.min(space[144], bodyH/(1+spanY*95/110), availableFaceWidth/(1+spanX*95/110)));
+  const faceSize = Math.max(moving.length === 1 && faces.length === 2 && panels.length === 0 ? PHONE.face : faceFloor(viewport), Math.min(space[144], bodyH/(1+spanY*95/110), availableFaceWidth/(1+spanX*95/110)));
   const span = faces.length ? faceSize * (1+spanX*95/110) : 0;
   const grid = panels.find(c => c.kind === 'grid');
   const action = panels.find(c => c.kind === 'options' && c.options.length === 1);

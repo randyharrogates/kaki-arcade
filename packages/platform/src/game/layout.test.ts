@@ -449,7 +449,7 @@ describe('tapSignature', () => {
       ),
     ).toBe(tapSignature(base));
   });
-  it('changes when a tap would mean something else', () => {
+  it('changes for labels, target identity and tappability', () => {
     expect(
       tapSignature(
         withOptions([

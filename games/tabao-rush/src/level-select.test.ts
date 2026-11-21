@@ -2,9 +2,9 @@ import { expect, it } from 'vitest';
 import { BUTTON, checkPhoneFit, createTick, EMPTY_SETUP, STEP_MS } from '@kaki/platform';
 import { makePlayers } from '@kaki/platform/kit';
 import { deepFreeze } from '@kaki/sim-core';
-import { createLevelSelect, levelBackRequested, moveHighlight } from './level-select';
+import { createLevelSelect, levelBackRequested, moveHighlight, selectionLevels, roundAfterSelection } from './level-select';
 import { placeController, controlContentFits } from '../../../packages/platform/src/game/private-placement';
-import { LEVELS } from './levels/catalogue';
+import { ARENAS, LEVELS } from './levels/catalogue';
 import { emptyProgress, readProgress, saveProgress } from './level-progress';
 import { startRound } from './rules/tutorial';
 import type { TabaoState } from './rules/state';
@@ -97,5 +97,37 @@ it('TR-054 leader placement fits all eight levels in both orientations without s
     for (const part of placed.parts) if (part.control.kind === 'button') expect(part.width).toBe(110);
     expect(placed.fits).toBe(true);
     expect(controlContentFits(placed.parts,placed.gap)).toBe(true);
+  }
+});
+
+it.each(ARENAS)('TR-052 TR-058 TR-055 starts $id from the TV with uneven teams and no tutorial', arena => {
+  const people = makePlayers(4, false).map((p, i) => ({ ...p, team: i < 3 ? 0 as const : 1 as const }));
+  const selector = createLevelSelect(arena.id);
+  const state = selector.init(808, people, {}, { ...EMPTY_SETUP, teams: true, firstInRoom: true });
+  expect(selectionLevels(state.versus)).toEqual(ARENAS);
+  expect(selector.publicView(state)).toMatchObject({ levelSelect: { teams: true, index: ARENAS.indexOf(arena) } });
+  expect(selector.controllerLayout(state, people[0]?.id ?? '').controls).toContainEqual(expect.objectContaining({ id: 'choose-title', text: `Watch the TV.\n${String(ARENAS.indexOf(arena) + 1)}. ${arena.name}` }));
+  const chosen = step(state, 0, 0, BUTTON.FACE_RIGHT, people[0]?.id, people[0]?.id);
+  expect(chosen).toMatchObject({ phase: 'pick', versus: true, roundLevelId: arena.id });
+  expect(chosen.players.map(p => p.team)).toEqual([0, 0, 0, 1]);
+  expect(chosen.tutorial).toBeUndefined();
+  expect(roundAfterSelection(selector.publicView(chosen))).not.toBeNull();
+  expect(step(state, -1).selection?.index).toBe((ARENAS.indexOf(arena) + 2) % 3);
+  expect(levelBackRequested(selector.publicView(step(state, 0, 0, BUTTON.FACE_BOTTOM)))).toBe(true);
+});
+it('TR-055 co-op keeps its catalogue and first-room tutorial', () => {
+  const state = game.init(808, players, {}, { ...EMPTY_SETUP, firstInRoom: true });
+  expect(selectionLevels(state.versus)).toEqual(LEVELS);
+  const chosen = step(state, 0, 0, BUTTON.FACE_RIGHT);
+  expect(chosen.versus).toBeUndefined(); expect(chosen.tutorial).toBeDefined();
+});
+it('TR-052 all arenas have baked background atlases and files', () => {
+  const manifest = JSON.parse(readFileSync(new URL('../../../assets/dist/manifest.json', import.meta.url), 'utf8')) as AssetManifest;
+  for (const arena of ARENAS) {
+    const record = manifest.levelBackgrounds?.[arena.id];
+    expect(record).toBeDefined();
+    const atlas = manifest.atlases.find(a => a.set === record?.set);
+    expect(atlas).toBeDefined();
+    for (const detail of ['full', 'half'] as const) expect(existsSync(new URL(`../../../assets/dist/${atlas?.[detail].file ?? ''}`, import.meta.url))).toBe(true);
   }
 });

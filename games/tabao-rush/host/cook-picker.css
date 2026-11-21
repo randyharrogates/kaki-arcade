@@ -23,3 +23,6 @@
 .tr-cook-team[data-focus='true'] { outline:var(--ka-space-5) solid var(--ka-highlight); }
 .tr-cook-apron { mask-size:contain; mask-repeat:no-repeat; mask-position:center; mix-blend-mode:multiply; pointer-events:none; }
 @media (prefers-reduced-motion:reduce) { .tr-cook-cursor { transition:none; } }
+
+/* PLAT-034: keep the heading and controller hint out of the room-code corner. */
+.tr-cook-picker header { max-width:calc(var(--ka-tv-width) - 2 * var(--ka-tv-safe-margin) - var(--ka-space-377) - var(--ka-space-89) - var(--ka-space-21)); min-width:0; overflow-wrap:anywhere; }

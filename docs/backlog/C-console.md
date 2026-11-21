@@ -219,4 +219,11 @@ that cannot reach the host directly. The fourth review's open items, to brief on
 | C-52 | Picker tiles still jump on two quick moves after C-48 (C-09 rerun 5: same 175 ms jump, size and position; new jumps at 427 ms) | PLAT-020 | — | — | merged, UAT pending (C-09) |
 | C-53 | After C-51, long phone status text overprints "Connected" at 667 × 375 (C-11 rerun 5: team refusal and "Stick to move") | CTRL-001, PLAT-025 | — | — | merged, UAT pending (C-11) |
 | C-54 | A new pointerdown on the same option is swallowed when an earlier release was missed (X-08 r19 audit of the soak's lost Rabakz answer) | CTRL-001, CTRL-002 | — | — | merged, soak pending (X-08 soak30c) |
-| C-55 | Rabakz scoreboard hint "automatic after N s" runs under the TV room-code panel (C-21 rerun 5) | PLAT-010 | — | — | in progress |
+| C-55 | Rabakz scoreboard hint "automatic after N s" runs under the TV room-code panel (C-21 rerun 5) | PLAT-034 | — | — | merged, UAT pending (C-21, R-08) |
+| C-56 | Rejoin-wait panel title is not a heading and covers live controls; final hint says "The leader chooses with their phone" instead of D-400's "○ Leader continues" (X-14 r29: C-29, R-19) | CTRL-001, PLAT-034, PLAT-008 | — | — | merged, UAT pending (C-29, R-19) |
+| C-57 | The session sends the rejoin-wait view to every phone on every room update, even with nothing waiting (X-14 r30, P-07: 16 null views in round 1) | PLAT-008, PLAT-034 | — | — | merged, UAT pending (P-07) |
+| C-58 | Selection remote overflows 667 × 375: controls area scrolls 42 px, Up key cut, Leave hangs over Circle (R-04 rerun 5) | CTRL-001, CTRL-002 | — | — | merged, UAT pending (R-04) |
+| C-59 | Rabakz 4-team footer row runs under the TV room-code panel (R-15 rerun 5, 77-host-failure.png) | PLAT-034, RZ-012 | — | — | merged, UAT pending (R-15 rerun 6) |
+| C-60 | A tap is lost when its layout revision was pruned although only cosmetic resends happened (c10-round3 Q4 failing since C-49) | PLAT-030, CTRL-001 | — | — | merged (c10 session tests pass) |
+| C-61 | Motion status says "Use the Shake button" though the fallback is a face button (T-08 rerun 5) | CTRL-007, TR-020 | — | — | merged, UAT pending (T-08) |
+| C-62 | Wok Kaki cook-picker phone status cut by the C-53 header ellipsis (cook-picker.dom.test.ts l.114 on main) | CTRL-001, TR-061, TR-064 | C-53 | — | merged, UAT pending (T-09 rerun 7) |
