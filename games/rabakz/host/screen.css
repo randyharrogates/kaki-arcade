@@ -213,3 +213,6 @@
    The TV artboard scales uniformly, including this reserve and the two copy rows. */
 .rz-results:not([data-final]) .rz-header { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--ka-space-8); }
 .rz-results:not([data-final]) .rz-header > :last-child { white-space: normal; overflow-wrap: anywhere; }
+
+/* PLAT-034, RZ-012: only obstructed team blocks narrow; grid corners stay fixed. */
+.rz-answered-team { width: var(--rz-team-width); }
