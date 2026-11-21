@@ -38,3 +38,4 @@ Rules for working an issue are in `../PLAN.md` §5 and §6. Status: `todo` · `d
 - P-05: when the scoreboard or podium draws new public fields, add them to `sameTable` (`games/peek-poker/host/Screen.tsx`) and to its field-mutation test; otherwise `publicViewKey` will not change and the TV will not refresh. (done in P-05: `Screen.test.ts` mutates `soloBest` and `newBest`)
 - P-04/P-07: seat-marker coverage with five or more players on one card (OQ-043); check how often it happens in P-07's full match with varied picks.
 - Shell: re-apply the room and re-check failure after the readiness await (`apps/web/src/session-adapter.ts`, start), with a test.
+| P-14 | The TV join chip covers the right column's heading at the reveal, and a second faded chip shows during the corner crossfade (batch image review) | PP-005, PLAT-002 | — | — | merged e7af9efc (UAT in the batch: look at a choosing-phase frame too) |

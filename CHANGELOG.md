@@ -2,6 +2,9 @@
 
 Newest first. One entry per closed slice, naming the requirement IDs.
 
+## 2026-11-22 — P-14 Ali Bomb TV join chip clear of the heading
+- P-14: Ali Bomb's right column now starts below the TV join chip, so the chip no longer covers "Round 1 of 5"; the faded second chip was a crossfade frame from the corner move, which no longer happens (PP-005, PLAT-002).
+
 ## 2026-11-21 — T-21 Wok Kaki TV station and step-icon art
 - The Wok Kaki TV now draws the finished station states (empty, working, done, burning, on fire) and the step icons on the order cards. On versus cards the dish name is 21 px and the steps sit in one row: 34 px icons for up to three steps, 28 px for four, container last (D-383, D-386, D-387). (TR-001, TR-030, TR-031, TR-010, TR-061, TR-058)
 
