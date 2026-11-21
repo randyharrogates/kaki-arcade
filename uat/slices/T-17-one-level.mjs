@@ -45,12 +45,41 @@ export async function chooseLevel(h,leader,selection=0) {
   }
   assert.equal(await cards.nth(index).getAttribute('aria-current'),'true');
   const kitchen=h.host.getByRole('region',{name:'Cook picker'});
-  for(let attempt=0;attempt<20&&!await kitchen.isVisible();attempt++) {
-    const choose=leader.getByRole('button',{name:'Choose',exact:true});
-    if(await choose.isVisible())await choose.click();
-    await kitchen.waitFor({timeout:2000}).catch(()=>undefined);
+  await leader.evaluate(()=>{
+    if(Reflect.has(window,'x14ChooseWire'))return;
+    /** @type {string[]} */ const wire=[];
+    Reflect.set(window,'x14ChooseWire',wire);
+    const channels=new WeakSet();
+    // eslint-disable-next-line @typescript-eslint/unbound-method -- forwarded with the original channel as this.
+    const send=/** @type {(this: RTCDataChannel, data: string | Blob | ArrayBuffer | ArrayBufferView<ArrayBuffer>) => void} */ (/** @type {unknown} */ (RTCDataChannel.prototype.send));
+    /** @param {string | Blob | ArrayBuffer | ArrayBufferView<ArrayBuffer>} data */
+    RTCDataChannel.prototype.send=function(data) {
+      if(!channels.has(this)) {
+        channels.add(this);
+        this.addEventListener('message',event=>{wire.push(`received: ${String(event.data)}`);if(wire.length>200)wire.shift();});
+      }
+      wire.push(`sent: ${typeof data==='string'?data:'[binary payload]'}`);
+      if(wire.length>200)wire.shift();
+      send.call(this,data);
+    };
+  });
+  for(let attempt=0;attempt<2;attempt++) {
+    await leader.getByRole('button',{name:'Choose',exact:true}).click();
+    try { await kitchen.waitFor({timeout:60000}); break; }
+    catch(error) {
+      const sameCard=await cards.nth(index).isVisible() && await cards.nth(index).getAttribute('aria-current')==='true';
+      if(attempt===1 || !sameCard) {
+        await h.shot('choose-level-picker-entry-failure');
+        const wire=await leader.evaluate(()=>/** @type {unknown} */ (Reflect.get(window,'x14ChooseWire')));
+        throw new Error(`Picker missing after Choose; current view=${JSON.stringify(await view(h.host))}; sent receipts/revisions=${JSON.stringify(wire)}`,{cause:error});
+      }
+    }
   }
   await kitchen.waitFor();
+  const entry=await view(h.host);
+  const wire=await leader.evaluate(()=>/** @type {unknown} */ (Reflect.get(window,'x14ChooseWire')));
+  if(entry.picks?.[0]?.ready)await h.shot('choose-level-ready-on-entry-app-fault');
+  assert.equal(entry.picks?.[0]?.ready,false,`app fault: leader Ready on picker entry after single Choose; view=${JSON.stringify(entry)}; sent receipts/revisions=${JSON.stringify(wire)}`);
   // Visible kitchen controls imply its assets and mount are ready, in production too.
   await h.host.locator('[data-tr-texture-bytes]').filter({has:h.host.locator('.tr-cook-picker:not([hidden])')}).waitFor();
 }

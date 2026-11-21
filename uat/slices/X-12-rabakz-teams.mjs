@@ -144,11 +144,18 @@ export default async function teamsAndClocks(h) {
         const x = from % 2 === intermediate % 2 ? 0 : intermediate % 2 ? 1 : -1;
         const y = x ? 0 : intermediate >= 2 ? 1 : -1;
         const phone = need(phones[i]), box = await phone.locator('[data-part="console-menu-stick"] .ka-stick').boundingBox(); assert.ok(box);
-        await phone.mouse.move(box.x + box.width / 2, box.y + box.height / 2); await phone.mouse.down();
-        try {
-          await phone.mouse.move(box.x + box.width / 2 + x * 89, box.y + box.height / 2 + y * 89);
-          await until(async () => await h.host.locator(`.team-player[data-seat="${String(i + 1)}"]`).getAttribute('data-team') !== String(from), 'phone stick moved TV marker');
-        } finally { await phone.mouse.up(); }
+        const marker=h.host.locator(`.team-player[data-seat="${String(i + 1)}"]`);
+        // menuKey emits on direction edges, not continuously while held. Release
+        // before retrying so a revision race can be retried with a fresh thumb edge.
+        for(let attempt=0;attempt<5 && await marker.getAttribute('data-team')===String(from);attempt++) {
+          await phone.mouse.move(box.x+box.width/2,box.y+box.height/2);await phone.mouse.down();
+          try {
+            await phone.mouse.move(box.x+box.width/2+x*55,box.y+box.height/2+y*55,{steps:5});
+            await until(async()=>await marker.getAttribute('data-team')!==String(from),'phone stick moved TV marker',2000).catch(/** @param {unknown} error */ error=>{
+              if(attempt===4)throw new Error(`app fault: real pointer team stick ignored; seat=${String(i+1)} from=${String(from)} target=${String(intermediate)} box=${JSON.stringify(box)}`,{cause:error});
+            });
+          } finally {await phone.mouse.up();}
+        }
         moved = true; break;
       }
       assert.ok(moved, 'Legal nonempty split has a movable marker');
