@@ -720,3 +720,54 @@ Requests: rerun the soak, confirm gameplay pressLog has no shell/console actions
 and use pressLayout plus pointerdown rejection reasons to diagnose any remaining
 grid acknowledgement failure. The old sample needs a missing pick/phase snapshot
 for a definitive rule-versus-product disposition.
+
+## Round 16 — duration, cycle diagnostics and answer:3 audit
+
+PERF-030 / NFR-REL: all-games continuation now requires warm-up plus at least one
+measured cycle AND duration expiry, and only stops on a complete cycle boundary
+at the picker. Every subsequent cycle still takes its own forced-GC boundary
+sample. D-390 baseline/end growth is unchanged. Short KAKI_SOAK_MIN runs retain
+the minimum two cycles; a 30-minute run no longer stops merely because those two
+cycles finished. The existing duration clock uses measured time for >=30 minutes
+and session time for shorter diagnostic runs.
+
+perf.json and PERF.md now include the full picker heap series and least-squares
+slopes in bytes/cycle and bytes/minute. Host HeapProfiler snapshots run after
+forced GC at baseline and every measured cycle end. Each snapshot request has a
+named 20-second timeout and a 64 MiB character cap; the named aggregation step
+has the existing 5-second timeout and bounded input. Full snapshots are discarded,
+never written. Summary names are capped at 10,000; non-instance types are grouped
+by V8 node type to avoid exporting string contents or code names. Object, closure
+and native nodes retain their names. Evidence retains counts/self bytes per name
+per boundary and top 30 baseline-to-last growth rows. Self size is diagnostic,
+not retained size or a proof of a leak. A cap/timeout fails the scenario visibly.
+
+answer:3: see `uat/evidence/X-08-soak/round16/answer3-audit.md` and its compact JSON
+extract. Both are real four-answer questions, with index 3 enabled and player
+unanswered in the saved layout. Host replacement layout/private revisions were
+sent around the press, but reached the phone about 110 ms later. The supported
+cause is the product's stale-layout revision race: session-links.control silently
+rejects mismatched viewRev/wire rev before the platform/Rabakz input step. This is
+a product fault: a still-visible enabled control can do nothing. Historical
+artifacts lack outgoing action payloads and replacement layout bodies, so the
+exact guard and whether the question was closing cannot be proven. Rabakz's
+250 ms correct-answer tie window can close long before the timer expires. No
+harness exclusion or retry was added; null application continues to fail.
+
+Validation: 32 targeted non-DOM soak tests passed. `pnpm exec tsc -b` passed.
+`pnpm exec tsc -b tsconfig.build.json` failed in untouched files: Wok Kaki
+host/text.ts (number vs 21|34), web host.ts (optional boolean), game-setup.test.ts
+(schema cast), Wok Kaki screen.test.ts (Assets cast), station-art.test.ts (state
+layer typing). These are outside X-08; none were edited. Changed-file ESLint and
+design lint results are recorded below. Checks ran separately with
+VITEST_MAX_WORKERS=2 PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false. No git, DOM/browser
+tests, perf/UAT, installs, network, dependency or protected/shared tracker changes.
+
+Close-out: implementation ready for independent review; no runtime acceptance
+claimed. Requests: integrator run a full 30-minute all-games session, inspect each
+picker boundary and constructor summary, and route the product revision-race
+fault to the web/platform owner. Build type-check errors need owner fixes.
+
+Final changed-file ESLint passed with zero warnings; design lint passed (734
+files). The snapshot parser test also checks that string contents collapse into
+`(string)` while an object's constructor name and self size remain available.

@@ -1,0 +1,108 @@
+{
+  "source": "cycle3-1122/perf.json",
+  "nullInputs": [
+    {
+      "phoneIndex": 0,
+      "afterFirstMeasuredPressMs": 243137.10009765625,
+      "pressLog": {
+        "elapsedMs": 481918.187792,
+        "step": "rabakz: gameplay",
+        "phoneIndex": 1,
+        "control": "gameplay: console-menu-pad"
+      },
+      "disposition": "platform remote outside game-step observer"
+    },
+    {
+      "phoneIndex": 0,
+      "afterFirstMeasuredPressMs": 245159.0,
+      "pressLog": {
+        "elapsedMs": 483940.93495799997,
+        "step": "rabakz: gameplay",
+        "phoneIndex": 1,
+        "control": "gameplay: console-menu-pad"
+      },
+      "disposition": "platform remote outside game-step observer"
+    },
+    {
+      "phoneIndex": 0,
+      "afterFirstMeasuredPressMs": 247197.5,
+      "pressLog": {
+        "elapsedMs": 485979.4615,
+        "step": "rabakz: gameplay",
+        "phoneIndex": 1,
+        "control": "gameplay: console-menu-pad"
+      },
+      "disposition": "platform remote outside game-step observer"
+    },
+    {
+      "phoneIndex": 0,
+      "afterFirstMeasuredPressMs": 249231.90014648438,
+      "pressLog": {
+        "elapsedMs": 488012.030583,
+        "step": "rabakz: gameplay",
+        "phoneIndex": 1,
+        "control": "gameplay: console-menu-pad"
+      },
+      "disposition": "platform remote outside game-step observer"
+    },
+    {
+      "phoneIndex": 0,
+      "afterFirstMeasuredPressMs": 252247.90014648438,
+      "pressLog": {
+        "elapsedMs": 491028.215417,
+        "step": "rabakz: gameplay",
+        "phoneIndex": 1,
+        "control": "gameplay: console-menu-choose"
+      },
+      "disposition": "platform remote outside game-step observer"
+    },
+    {
+      "phoneIndex": 4,
+      "afterFirstMeasuredPressMs": 234390.5,
+      "pressLog": {
+        "elapsedMs": 473173.610667,
+        "step": "rabakz: gameplay",
+        "phoneIndex": 5,
+        "control": "gameplay: answer"
+      },
+      "disposition": "unresolved: missing answer value, revision, press-time enablement and transport receipts"
+    },
+    {
+      "phoneIndex": 7,
+      "afterFirstMeasuredPressMs": 238878.2001953125,
+      "pressLog": {
+        "elapsedMs": 477659.507167,
+        "step": "rabakz: gameplay",
+        "phoneIndex": 8,
+        "control": "gameplay: answer"
+      },
+      "disposition": "unresolved: missing answer value, revision, press-time enablement and transport receipts"
+    },
+    {
+      "phoneIndex": 7,
+      "afterFirstMeasuredPressMs": 258173.10009765625,
+      "pressLog": {
+        "elapsedMs": 496953.204208,
+        "step": "rabakz: gameplay",
+        "phoneIndex": 8,
+        "control": "gameplay: answer"
+      },
+      "disposition": "unresolved: missing answer value, revision, press-time enablement and transport receipts"
+    },
+    {
+      "phoneIndex": 7,
+      "afterFirstMeasuredPressMs": 268594.4001464844,
+      "pressLog": {
+        "elapsedMs": 507375.056875,
+        "step": "rabakz: gameplay",
+        "phoneIndex": 8,
+        "control": "gameplay: answer"
+      },
+      "disposition": "unresolved: missing answer value, revision, press-time enablement and transport receipts"
+    }
+  ],
+  "nullViewSamples": 340,
+  "uniqueNullPhoneSendPairs": 170,
+  "oldWokNullSamples": 152,
+  "limitations": "Old evidence has no per-send kind/revision or phone receipt history; remaining nulls cannot be classified as superseded, replaced, or delivery failures."
+}

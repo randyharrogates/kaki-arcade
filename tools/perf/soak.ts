@@ -206,7 +206,7 @@ export function inputObservationTimeout(playing: boolean): 'sample' | 'skip' {
 
 /** D-390: all-games mode ignores the duration until its measured cycle ends. */
 export function continueSoak(allGames: boolean, measuredCycles: number, expired: boolean, gameIndex: number): boolean {
-  return allGames ? measuredCycles < 1 : !(expired && gameIndex % 3 === 0);
+  return allGames ? measuredCycles < 1 || !expired || gameIndex % 3 !== 0 : !(expired && gameIndex % 3 === 0);
 }
 
 /** PERF-030: self-contained so the identical predicate can guard trusted pointerdown. */
@@ -222,4 +222,43 @@ export function gameplayTargetRejection(state: { phase?: string | undefined; lay
     if (control === 'grid' && cell.state !== 'selected' && (own.cells?.filter(item => item.state === 'selected').length ?? 0) >= 2) return 'PP-005: third pick ignored';
   }
   return null;
+}
+
+/** PERF-030: compact constructor totals; snapshot strings/edges never enter evidence. */
+export interface ConstructorHeap { name: string; count: number; selfBytes: number }
+export function summarizeHeapSnapshot(snapshot: { snapshot: { meta: { node_fields: string[]; node_types?: (string | string[])[] } }; nodes: number[]; strings: string[] }): ConstructorHeap[] {
+  const fields = snapshot.snapshot.meta.node_fields, stride = fields.length;
+  const name = fields.indexOf('name'), size = fields.indexOf('self_size'), type = fields.indexOf('type');
+  const types = snapshot.snapshot.meta.node_types?.[type];
+  if (!stride || name < 0 || size < 0 || snapshot.nodes.length % stride) throw Error('Invalid heap snapshot metadata');
+  const totals = new Map<string, ConstructorHeap>();
+  for (let i = 0; i < snapshot.nodes.length; i += stride) {
+    const kind = Array.isArray(types) ? types[snapshot.nodes[i + type] ?? -1] : undefined;
+    const label = kind && !['object', 'closure', 'native'].includes(kind) ? `(${kind})` : snapshot.strings[snapshot.nodes[i + name] ?? -1] ?? '(unknown)';
+    const row = totals.get(label) ?? { name: label, count: 0, selfBytes: 0 };
+    row.count++; row.selfBytes += snapshot.nodes[i + size] ?? 0; totals.set(label, row);
+  }
+  if (totals.size > 10000) throw Error('Heap constructor summary exceeded 10000 names');
+  return [...totals.values()];
+}
+export function constructorGrowth(baseline: readonly ConstructorHeap[], end: readonly ConstructorHeap[]) {
+  const before = new Map(baseline.map(row => [row.name, row]));
+  return end.map(row => ({ name: row.name, count: row.count, selfBytes: row.selfBytes,
+    countGrowth: row.count - (before.get(row.name)?.count ?? 0), selfBytesGrowth: row.selfBytes - (before.get(row.name)?.selfBytes ?? 0) }))
+    .sort((a, b) => b.selfBytesGrowth - a.selfBytesGrowth || b.countGrowth - a.countGrowth || a.name.localeCompare(b.name)).slice(0, 30);
+}
+/** Least-squares slope across picker boundaries (bytes per cycle and per minute). */
+export function cycleHeapDiagnostics(heap: readonly HeapSample[]) {
+  const series = heap.filter(row => row.boundary);
+  const slope = (xs: number[]) => {
+    const meanX = xs.reduce((a, b) => a + b, 0) / xs.length;
+    const meanY = series.reduce((a, b) => a + b.bytes, 0) / series.length;
+    const denominator = xs.reduce((sum, x) => sum + (x - meanX) ** 2, 0);
+    return denominator ? series.reduce((sum, row, i) => sum + ((xs[i] ?? 0) - meanX) * (row.bytes - meanY), 0) / denominator : null;
+  };
+  return { series, bytesPerCycle: slope(series.map((_, i) => i)), bytesPerMinute: slope(series.map(row => row.elapsedMs / 60000)) };
+}
+
+export function parseHeapSnapshotSummary(json: string): ConstructorHeap[] {
+  return summarizeHeapSnapshot(JSON.parse(json) as Parameters<typeof summarizeHeapSnapshot>[0]);
 }

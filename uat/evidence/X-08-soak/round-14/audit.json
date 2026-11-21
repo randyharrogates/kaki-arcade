@@ -1,0 +1,17 @@
+{
+  "totalNulls": 930,
+  "classes": {
+    "unpairableRevisionSpaces": 930,
+    "confirmedDeliveryFailure": 0,
+    "provenSuperseded": 0,
+    "provenLeftView": 0
+  },
+  "byGameKind": {
+    "tabao-rush/layout": 80,
+    "peek-poker/layout": 422,
+    "peek-poker/view": 294,
+    "rabakz/layout": 79,
+    "rabakz/view": 55
+  },
+  "warning": "Zero confirmed delivery failures is not proof of delivery. All 930 are unresolved; the original failure is retained. Host revisions precede sessionLinks rewrite; phone receipts follow rewrite. Raw receipts and phone transitions were not persisted."
+}

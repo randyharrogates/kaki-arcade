@@ -238,7 +238,9 @@ it('D-390 all-games mode ends after warm-up and one measured cycle even when tim
   const { continueSoak } = await import('./soak.js');
   expect(continueSoak(true, 0, true, 0)).toBe(true);
   expect(continueSoak(true, 0, true, 3)).toBe(true);
-  expect(continueSoak(true, 1, false, 6)).toBe(false);
+  expect(continueSoak(true, 1, false, 6)).toBe(true);
+  expect(continueSoak(true, 1, true, 6)).toBe(false);
+  expect(continueSoak(true, 2, true, 7)).toBe(true);
   expect(continueSoak(false, 0, true, 3)).toBe(false);
   expect(continueSoak(false, 0, true, 2)).toBe(true);
 });
@@ -267,4 +269,18 @@ describe('PERF-030 gameplay eligibility', () => {
     expect(gameplayTargetRejection(one, 'grid', 'grid:16')).toBe('grid cell unavailable');
     expect(gameplayTargetRejection({ phase: 'playing', layout: { controls: [] } }, 'grid', 'grid:5')).toBe('outside game layout');
   });
+});
+
+it('PERF-030 aggregates snapshot names, growth and cycle slopes', async () => {
+  const { summarizeHeapSnapshot, parseHeapSnapshotSummary, constructorGrowth, cycleHeapDiagnostics } = await import('./soak.js');
+  const totals = summarizeHeapSnapshot({ snapshot: { meta: { node_fields: ['name', 'self_size'] } }, nodes: [0, 10, 0, 20, 1, 5], strings: ['Object', 'Array'] });
+  expect(parseHeapSnapshotSummary(JSON.stringify({ snapshot: { meta: { node_fields: ['type', 'name', 'self_size'], node_types: [['object', 'string']] } }, nodes: [0, 0, 12, 1, 1, 9], strings: ['Widget', 'private text'] }))).toEqual([{ name: 'Widget', count: 1, selfBytes: 12 }, { name: '(string)', count: 1, selfBytes: 9 }]);
+  expect(totals).toEqual([{ name: 'Object', count: 2, selfBytes: 30 }, { name: 'Array', count: 1, selfBytes: 5 }]);
+  expect(constructorGrowth([], totals)[0]?.selfBytesGrowth).toBe(30);
+  expect(constructorGrowth(totals, totals)[0]?.countGrowth).toBe(0);
+  const diagnostics = cycleHeapDiagnostics([{ elapsedMs: 0, bytes: 100, boundary: 'baseline' }, { elapsedMs: 30000, bytes: 900 }, { elapsedMs: 60000, bytes: 110, boundary: 'cycle-end' }, { elapsedMs: 120000, bytes: 120, boundary: 'cycle-end' }]);
+  expect(diagnostics.series).toHaveLength(3);
+  expect(diagnostics.bytesPerCycle).toBe(10);
+  expect(diagnostics.bytesPerMinute).toBe(10);
+  expect(cycleHeapDiagnostics([]).bytesPerCycle).toBeNull();
 });

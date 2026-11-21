@@ -1,7 +1,7 @@
 import { meta as wokMeta } from '../../games/tabao-rush/src/rules/meta.js';
 import { meta as aliMeta } from '../../games/peek-poker/src/rules/meta.js';
 import { meta as rabakzMeta } from '../../games/rabakz/src/meta.js';
-import { gameplayTargetRejection, phoneInputTimes, pairViewReceipt, needsTeamSetup, inputObservationTimeout, settleViewSends, continueSoak } from '../../tools/perf/soak.js';
+import { gameplayTargetRejection, phoneInputTimes, pairViewReceipt, needsTeamSetup, inputObservationTimeout, settleViewSends, continueSoak, parseHeapSnapshotSummary, constructorGrowth } from '../../tools/perf/soak.js';
 import { chooseLevel } from '../slices/T-17-one-level.mjs';
 /** @typedef {import('playwright').Page} Page */
 /** @typedef {{game:string,elapsedMs:number,main:string|null,phase:string|null,cookPickerHidden:boolean|null}} HostChange */
@@ -14,11 +14,11 @@ const scenario = {
   feedbackReason: 'PERF-030 stability soak does not assess visual feedback',
   async afterCapture(h) { await h.shot('soak-host'); if (h.phones[0]) await h.shot('soak-phone', h.phones[0]); },
   async run(h, capture) {
-    /** @template T @param {string} label @param {() => Promise<T>} operation @returns {Promise<T>} */
-    async function bounded(label, operation) {
+    /** @template T @param {string} label @param {() => Promise<T>} operation @param {number} [timeoutMs] @returns {Promise<T>} */
+    async function bounded(label, operation, timeoutMs = 5000) {
       /** @type {ReturnType<typeof setTimeout>|undefined} */
       let timer;
-      try { return await Promise.race([operation(), /** @type {Promise<never>} */ (new Promise(/** @param {(reason:Error) => void} reject */ (_, reject) => { timer = setTimeout(() => { reject(Error(`Timeout: ${step}: ${label}`)); }, 5000); }))]); }
+      try { return await Promise.race([operation(), /** @type {Promise<never>} */ (new Promise(/** @param {(reason:Error) => void} reject */ (_, reject) => { timer = setTimeout(() => { reject(Error(`Timeout: ${step}: ${label}`)); }, timeoutMs); }))]); }
       finally { clearTimeout(timer); }
     }
     const minutes = Number(process.env.KAKI_SOAK_MIN ?? 30);
@@ -167,6 +167,24 @@ const scenario = {
     let heapPending = Promise.resolve();
     const phoneHeaps = Array.from({ length: 8 }, () => /** @type {{elapsedMs:number,bytes:number}[]} */ ([]));
     Object.assign(result, { phoneHeaps });
+    const heapConstructors = /** @type {{boundary:string,elapsedMs:number,constructors:import('../../tools/perf/soak.ts').ConstructorHeap[]}[]} */ ([]);
+    Object.assign(result, { heapConstructors });
+    async function snapshotSummary() {
+      const chunks = /** @type {string[]} */ ([]);
+      let size = 0;
+      /** @param {{chunk:string}} event */
+      const receive = event => {
+        size += event.chunk.length;
+        if (size > 64 * 1024 * 1024) chunks.splice(0);
+        else chunks.push(event.chunk);
+      };
+      cdp.on('HeapProfiler.addHeapSnapshotChunk', receive);
+      try {
+        await bounded('snapshot host constructors (64 MiB cap)', () => cdp.send('HeapProfiler.takeHeapSnapshot', { reportProgress: false, captureNumericValue: false }), 20000);
+        if (size > 64 * 1024 * 1024) throw Error('Host heap snapshot exceeded 64 MiB cap');
+        return await bounded('aggregate host snapshot constructors', () => Promise.resolve(parseHeapSnapshotSummary(chunks.join(''))));
+      } finally { cdp.off('HeapProfiler.addHeapSnapshotChunk', receive); chunks.splice(0); }
+    }
     /** @param {'baseline'|'cycle-end'|undefined} [boundary] */
     async function heap(boundary) {
       await bounded('refresh heap clock', async () => h.host.evaluate(offset => { window.__soak.offsetMs = offset; }, await calibrate(h.host, 'host')));
@@ -175,6 +193,10 @@ const scenario = {
       const bytes = metrics.metrics.find(m => m.name === 'JSHeapUsedSize')?.value;
       if (!bytes) throw Error('Missing Chromium JS heap metric');
       result.heap.push({ elapsedMs: performance.now() - (began || started), bytes, ...(boundary ? { boundary } : {}) });
+      if (boundary) {
+        heapConstructors.push({ boundary, elapsedMs: result.heap.at(-1)?.elapsedMs ?? 0, constructors: await snapshotSummary() });
+        Object.assign(result, { constructorGrowth: constructorGrowth(heapConstructors[0]?.constructors ?? [], heapConstructors.at(-1)?.constructors ?? []) });
+      }
       await Promise.all(h.phones.map(async (phone, i) => {
         const bytes = await bounded('read phone heap', () => phone.evaluate(() => /** @type {{memory?:{usedJSHeapSize:number}}} */ (performance).memory?.usedJSHeapSize ?? null));
         if (bytes !== null) phoneHeaps[i]?.push({ elapsedMs: performance.now() - (began || started), bytes });
