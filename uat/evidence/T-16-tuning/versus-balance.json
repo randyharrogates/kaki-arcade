@@ -1,0 +1,182 @@
+[
+  {
+    "balance": true,
+    "arena": 1,
+    "size": 2,
+    "seed": 808,
+    "scores": [
+      1984,
+      1839
+    ]
+  },
+  {
+    "balance": true,
+    "arena": 1,
+    "size": 2,
+    "seed": 809,
+    "scores": [
+      1984,
+      1839
+    ]
+  },
+  {
+    "balance": true,
+    "arena": 1,
+    "size": 2,
+    "seed": 810,
+    "scores": [
+      1984,
+      1839
+    ]
+  },
+  {
+    "balance": true,
+    "arena": 1,
+    "size": 4,
+    "seed": 808,
+    "scores": [
+      2045,
+      2018
+    ]
+  },
+  {
+    "balance": true,
+    "arena": 1,
+    "size": 4,
+    "seed": 809,
+    "scores": [
+      2045,
+      2018
+    ]
+  },
+  {
+    "balance": true,
+    "arena": 1,
+    "size": 4,
+    "seed": 810,
+    "scores": [
+      2045,
+      2018
+    ]
+  },
+  {
+    "balance": true,
+    "arena": 2,
+    "size": 2,
+    "seed": 808,
+    "scores": [
+      1587,
+      1460
+    ]
+  },
+  {
+    "balance": true,
+    "arena": 2,
+    "size": 2,
+    "seed": 809,
+    "scores": [
+      1587,
+      1460
+    ]
+  },
+  {
+    "balance": true,
+    "arena": 2,
+    "size": 2,
+    "seed": 810,
+    "scores": [
+      1587,
+      1460
+    ]
+  },
+  {
+    "balance": true,
+    "arena": 2,
+    "size": 4,
+    "seed": 808,
+    "scores": [
+      1307,
+      1301
+    ]
+  },
+  {
+    "balance": true,
+    "arena": 2,
+    "size": 4,
+    "seed": 809,
+    "scores": [
+      1307,
+      1301
+    ]
+  },
+  {
+    "balance": true,
+    "arena": 2,
+    "size": 4,
+    "seed": 810,
+    "scores": [
+      1307,
+      1301
+    ]
+  },
+  {
+    "balance": true,
+    "arena": 3,
+    "size": 2,
+    "seed": 808,
+    "scores": [
+      1719,
+      1722
+    ]
+  },
+  {
+    "balance": true,
+    "arena": 3,
+    "size": 2,
+    "seed": 809,
+    "scores": [
+      1719,
+      1722
+    ]
+  },
+  {
+    "balance": true,
+    "arena": 3,
+    "size": 2,
+    "seed": 810,
+    "scores": [
+      1719,
+      1722
+    ]
+  },
+  {
+    "balance": true,
+    "arena": 3,
+    "size": 4,
+    "seed": 808,
+    "scores": [
+      1905,
+      1901
+    ]
+  },
+  {
+    "balance": true,
+    "arena": 3,
+    "size": 4,
+    "seed": 809,
+    "scores": [
+      1905,
+      1901
+    ]
+  },
+  {
+    "balance": true,
+    "arena": 3,
+    "size": 4,
+    "seed": 810,
+    "scores": [
+      1905,
+      1901
+    ]
+  }
+]

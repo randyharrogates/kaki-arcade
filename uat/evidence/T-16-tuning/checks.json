@@ -1,0 +1,207 @@
+{
+  "round": 3,
+  "environment": {
+    "VITEST_MAX_WORKERS": "2",
+    "PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN": "false",
+    "KAKI_PORT_WEB": "6320",
+    "KAKI_PORT_SIGNAL": "6321",
+    "KAKI_PORT_UAT": "6322"
+  },
+  "results": {
+    "bots": {
+      "command": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "games/tabao-rush/src/rules/bots.test.ts"
+      ],
+      "exitCode": 0,
+      "seconds": 170.84,
+      "summaries": [
+        "Test Files  1 passed (1)",
+        "Tests  61 passed | 1 expected fail (62)"
+      ]
+    },
+    "bots-round2-matrix": {
+      "command": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "games/tabao-rush/src/rules/bots-round2-matrix.test.ts"
+      ],
+      "exitCode": 0,
+      "seconds": 136.49,
+      "summaries": [
+        "Test Files  1 passed (1)",
+        "Tests  66 passed (66)"
+      ]
+    },
+    "bots-every-level": {
+      "command": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "games/tabao-rush/src/rules/bots-every-level.test.ts"
+      ],
+      "exitCode": 0,
+      "seconds": 163.05,
+      "summaries": [
+        "Test Files  1 passed (1)",
+        "Tests  32 passed (32)"
+      ]
+    },
+    "versus-bots": {
+      "command": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "games/tabao-rush/src/rules/versus-bots.test.ts"
+      ],
+      "exitCode": 0,
+      "seconds": 56.22,
+      "summaries": [
+        "Test Files  1 passed (1)",
+        "Tests  33 passed (33)"
+      ]
+    },
+    "review": {
+      "command": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "games/tabao-rush/src/levels/review.test.ts"
+      ],
+      "exitCode": 0,
+      "seconds": 0.79,
+      "summaries": [
+        "Test Files  1 passed (1)",
+        "Tests  29 passed (29)"
+      ]
+    },
+    "levels": {
+      "command": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "games/tabao-rush/src/levels/levels.test.ts"
+      ],
+      "exitCode": 0,
+      "seconds": 1.38,
+      "summaries": [
+        "Test Files  1 passed (1)",
+        "Tests  72 passed (72)"
+      ]
+    },
+    "conformance": {
+      "command": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "games/tabao-rush/src/conformance.test.ts"
+      ],
+      "exitCode": 0,
+      "seconds": 102.39,
+      "summaries": [
+        "Test Files  1 passed (1)",
+        "Tests  2 passed (2)"
+      ]
+    },
+    "screen": {
+      "command": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "games/tabao-rush/host/screen.test.ts"
+      ],
+      "exitCode": 0,
+      "seconds": 6.33,
+      "summaries": [
+        "Test Files  1 passed (1)",
+        "Tests  22 passed (22)"
+      ]
+    },
+    "tsc": {
+      "command": [
+        "pnpm",
+        "exec",
+        "tsc",
+        "-b",
+        "tsconfig.build.json"
+      ],
+      "exitCode": 0,
+      "seconds": 10.13,
+      "summaries": []
+    },
+    "eslint": {
+      "command": [
+        "pnpm",
+        "exec",
+        "eslint",
+        "games/tabao-rush/src/rules/bots.ts",
+        "games/tabao-rush/src/rules/bots-round2-matrix.test.ts",
+        "games/tabao-rush/src/rules/versus-bots.test.ts",
+        "games/tabao-rush/src/rules/tuning.fixture.ts",
+        "games/tabao-rush/src/rules/tuning.test.ts",
+        "games/tabao-rush/src/levels/catalogue.ts",
+        "games/tabao-rush/src/levels/validator.ts",
+        "games/tabao-rush/src/levels/review.test.ts",
+        "--max-warnings",
+        "0"
+      ],
+      "exitCode": 0,
+      "seconds": 3.42,
+      "summaries": []
+    },
+    "design": {
+      "command": [
+        "pnpm",
+        "run",
+        "lint:design"
+      ],
+      "exitCode": 0,
+      "seconds": 0.33,
+      "summaries": []
+    },
+    "tuning": {
+      "command": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "games/tabao-rush/src/rules/tuning.test.ts"
+      ],
+      "exitCode": 0,
+      "summaries": [
+        "Test Files  1 passed (1)",
+        "Tests  125 passed (125)"
+      ]
+    },
+    "combined": {
+      "command": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "games/tabao-rush",
+        "packages/platform/src/session/c10r2-perf.test.ts",
+        "--exclude",
+        "**/*.dom.test.ts"
+      ],
+      "summaries": [
+        "Test Files  65 passed (65)",
+        "Tests  1151 passed | 1 expected fail (1152)"
+      ],
+      "runs": 1,
+      "exitCode": 0,
+      "seconds": 1050.61
+    }
+  }
+}

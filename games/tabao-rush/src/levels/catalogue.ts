@@ -102,14 +102,8 @@ function shift(ordinal: number, id: string, name: string, venue: LevelDefinition
     stations, spawns: Array.from({ length: 90 }, (_, t) => t).filter(t => isFloor(t) && !path.includes(t)).slice(0, 8).map(tile => ({ tile, kitchen: 'coop', facing: 6 as const })),
     allowedDishes, ordinal, firesEnabled: ordinal >= 5,
     twists: ordinal === 2 ? [{ kind: 'lunch-rush' }] : ordinal % 2 ? [{ kind: 'pass-counter', tiles: [...blocked].filter(t => accessibleCollision[t] === 'counter') }] : [{ kind: 'moving-trolley', path }],
-    roundSeconds: 210, soloThresholds: [SOLO_FIRST_STAR[ordinal] ?? 200, 400, 600] };
+    roundSeconds: 210, soloThresholds: [200, 400, 600] };
 }
-// TR-005: only the entry star changes; two-cook seed 808 on level 5 and seed 809 on level 7
-// were two stars below their adjacent level. Keep the clean-play thresholds unchanged.
-const SOLO_FIRST_STAR: Readonly<Record<number, number>> = {
-  5: 30, // 83 points clears one star at two cooks, including the OQ-071 proposal (rounded threshold 80).
-  7: 20, // 54 points clears one star at two cooks, including the OQ-071 proposal (rounded threshold 50).
-};
 export const LEVELS: readonly LevelDefinition[] = [FIRST_KITCHEN,
   shift(2, 'kopitiam-coffee-break', 'Kopitiam coffee break', 'kopitiam'),
   shift(3, 'hawker-wok-line', 'Hawker wok line', 'hawker centre'),

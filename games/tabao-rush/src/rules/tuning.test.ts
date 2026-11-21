@@ -20,7 +20,7 @@ it.each([1, 8])('TR-050 chopping floor uses documented scaling at %i cooks', coo
   expect(orders).toBe(cooks === 1 ? 9 : 47);
 });
 
-const measured: { level: number; seed: number; size: number; production: number; stars: number }[] = [];
+const measured: { level: number; seed: number; size: number; production: number; stars: number; score: number }[] = [];
 const cases = LEVELS.flatMap(level => [808, 809, 810].flatMap(seed => [1, 2, 4, 8].map(size => ({ level, seed, size }))));
 it.each(cases)('TR-005 TR-006 D-248 measured level $level.ordinal seed $seed cooks $size', ({ level, seed, size }) => {
   const human = { id: 'human', name: 'H', seat: 1, colour: 'seat-1' as const };
@@ -30,13 +30,14 @@ it.each(cases)('TR-005 TR-006 D-248 measured level $level.ordinal seed $seed coo
   let full = 0, longest = 0;
   for (let tick = 0; tick < s.endTick; tick++) {
     s = game.step(s, createTick(), STEP_MS);
+    if (process.env.TABAO_BOT_TRACE === `${String(level.ordinal)}/${String(seed)}/${String(size)}` && tick % 60 === 0) process.stdout.write(JSON.stringify({tick, cooks:s.cooks, held:s.inventory.held, stations:s.stations, jobs:s.botJobs, plans:s.botPlans}) + "\n");
     const k = s.kitchens?.[0];
     full = k && k.orders.length >= k.targetMaximum ? full + 1 : 0;
     longest = Math.max(longest, full);
   }
   const k = s.kitchens?.[0];
   if (!k) throw new Error('Missing kitchen');
-  measured.push({ level: level.ordinal, seed, size, production: stars(k), stars: proposedStars(k.score, size, level.soloThresholds, PROPOSED_STAR_FACTORS) });
+  measured.push({ level: level.ordinal, seed, size, score: k.score, production: stars(k), stars: proposedStars(k.score, size, level.soloThresholds, PROPOSED_STAR_FACTORS) });
   if (level.ordinal === 1) expect(proposedStars(k.score, size, level.soloThresholds, PROPOSED_STAR_FACTORS)).toBe(2);
   expect(k.elapsedSteps).toBeGreaterThan(0);
   expect(longest).toBeLessThanOrEqual(k.elapsedSteps);
@@ -59,3 +60,13 @@ it('TR-005 two-cook entry stars stay within one of adjacent levels on each seed'
     expect(Math.abs(a.production - b.production)).toBeLessThanOrEqual(1);
   }
 });
+
+// TR-005/TR-006: compare the same level, seed and active-player fixture.
+it.each(LEVELS.flatMap(level => [808, 809, 810].map(seed => ({ level: level.ordinal, seed }))))(
+  'TR-005 two active cooks match solo level $level seed $seed', ({ level, seed }) => {
+    const solo = measured.find(c => c.level === level && c.seed === seed && c.size === 1);
+    const duo = measured.find(c => c.level === level && c.seed === seed && c.size === 2);
+    if (!solo || !duo) throw new Error('Incomplete active-crew matrix');
+    expect(duo.score).toBeGreaterThanOrEqual(solo.score);
+  },
+);

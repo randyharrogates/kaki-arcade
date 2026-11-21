@@ -1,0 +1,42 @@
+{
+  "active": {
+    "cells": 96,
+    "fields": [
+      "score",
+      "dishes",
+      "stars",
+      "proposed",
+      "fullSeconds"
+    ],
+    "differences": []
+  },
+  "regression": {
+    "cells": 66,
+    "fields": [
+      "score",
+      "dishes",
+      "stars",
+      "expired",
+      "served",
+      "fullSeconds"
+    ],
+    "differences": []
+  },
+  "versus-balance": {
+    "cells": 18,
+    "fields": [
+      "scores"
+    ],
+    "differences": []
+  },
+  "versus-production": {
+    "cells": 9,
+    "fields": [
+      "completed",
+      "longest",
+      "recoveryYields",
+      "holdingRescues"
+    ],
+    "differences": []
+  }
+}

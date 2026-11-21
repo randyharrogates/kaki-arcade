@@ -1,16 +1,16 @@
-# T-16 tuning — round 2
+# T-16 tuning — round 3
 
-TR-005, TR-006, TR-053, TR-052, TR-058; OQ-032, OQ-071; D-091, D-248, D-363, D-366, D-374.
+TR-005, TR-006, TR-053, TR-052, TR-058; OQ-032, OQ-071; D-091, D-248, D-363, D-366, D-374, D-376.
 
 ## Scope and method
 
-The documented crew factors, threshold formula and 24 s / factor arrival rule remain unchanged. The expected-failure stars assertion and strict mean-dish growth assertion in `bots.test.ts` remain unchanged. Only game code/tests, game-local evidence and this note are edited. No git, network, installs, browser or DOM checks.
+The documented crew factors, threshold formula and 24 s / factor arrival rule remain unchanged. The expected-failure stars assertion and strict mean-dish growth assertion in `bots.test.ts` remain unchanged. Only game code/tests, evidence under `uat/evidence/T-16-tuning/` and this note are edited. No git, network, installs, browser or DOM checks.
 
 The tuning matrix uses **fully active bot crews**: enter through the production team-size and character picker, then mark the initially human seat as a bot. All cooks use the existing deterministic level-1 planner and seeded, rotated spawns. This makes the solo column active play. These are not measurements of first-time humans. The existing 66-cell regression matrix remains separately measured with **one stationary human**, and keeps all round-1-minus-1 floors. Its counts must not be substituted for the active-crew calibration.
 
 A full-board stretch is counted at each authoritative end-of-step snapshot while open cards >= target maximum; reset on a non-full snapshot and include a stretch still open at round end. One step is 1/60 s. No changed cadence is simulated or claimed as validated.
 
-Raw measurements and check logs: `games/tabao-rush/evidence/T-16-tuning/` (inside the explicitly authorised lane).
+Raw measurements and check logs: `uat/evidence/T-16-tuning/`. Round-3 logs use the `r3-` prefix; earlier logs are retained as historical evidence. The game-local evidence directory has been moved out of the package.
 
 ## Before tuning: score / stars, original solo bases
 
@@ -43,7 +43,7 @@ Raw measurements and check logs: `games/tabao-rush/evidence/T-16-tuning/` (insid
 
 ## Final measurement: score / stars under the current documented formula
 
-Only the first-star solo bases on levels 5 and 7 change; second/third bases stay 400/600. The planner handoff can also change scores on single-counter levels. No production star factor changes.
+Every level retains `soloThresholds: [200, 400, 600]`. The lowered level-5/7 entry stars from round 2 are reverted under D-376. Scores below are measured with the corrected two-worker planner; no production star factor changes.
 
 | Level / seed | 1 cook | 2 cooks | 4 cooks | 8 cooks |
 |---|---:|---:|---:|---:|
@@ -59,18 +59,18 @@ Only the first-star solo bases on levels 5 and 7 change; second/third bases stay
 | 4 / 808 | 556 / 2 | 778 / 2 | 683 / 1 | 561 / 0 |
 | 4 / 809 | 575 / 2 | 827 / 2 | 927 / 1 | 645 / 0 |
 | 4 / 810 | 581 / 2 | 779 / 2 | 739 / 1 | 606 / 0 |
-| 5 / 808 | 510 / 2 | 83 / 1 | 1563 / 2 | 1327 / 1 |
-| 5 / 809 | 460 / 2 | 372 / 1 | 1390 / 2 | 1455 / 1 |
-| 5 / 810 | 525 / 2 | 896 / 2 | 1282 / 2 | 1522 / 1 |
-| 6 / 808 | 367 / 1 | 478 / 1 | 804 / 1 | 1011 / 0 |
-| 6 / 809 | 457 / 2 | 829 / 2 | 1021 / 1 | 1083 / 1 |
-| 6 / 810 | 569 / 2 | 926 / 2 | 1136 / 1 | 837 / 0 |
-| 7 / 808 | 336 / 1 | 312 / 1 | 1033 / 1 | 1424 / 1 |
-| 7 / 809 | 508 / 2 | 54 / 1 | 1223 / 2 | 1340 / 1 |
-| 7 / 810 | 321 / 1 | 380 / 1 | 1337 / 2 | 1222 / 1 |
-| 8 / 808 | 422 / 2 | 340 / 0 | 780 / 1 | 917 / 0 |
-| 8 / 809 | 279 / 1 | 81 / 0 | 909 / 1 | 962 / 0 |
-| 8 / 810 | 437 / 2 | 115 / 0 | 873 / 1 | 943 / 0 |
+| 5 / 808 | 510 / 2 | 814 / 2 | 1563 / 2 | 1327 / 1 |
+| 5 / 809 | 460 / 2 | 897 / 2 | 1390 / 2 | 1455 / 1 |
+| 5 / 810 | 525 / 2 | 1018 / 2 | 1282 / 2 | 1522 / 1 |
+| 6 / 808 | 367 / 1 | 842 / 2 | 804 / 1 | 1011 / 0 |
+| 6 / 809 | 457 / 2 | 785 / 2 | 1021 / 1 | 1083 / 1 |
+| 6 / 810 | 569 / 2 | 882 / 2 | 1136 / 1 | 837 / 0 |
+| 7 / 808 | 336 / 1 | 799 / 2 | 1033 / 1 | 1424 / 1 |
+| 7 / 809 | 508 / 2 | 863 / 2 | 1223 / 2 | 1340 / 1 |
+| 7 / 810 | 321 / 1 | 988 / 2 | 1337 / 2 | 1222 / 1 |
+| 8 / 808 | 422 / 2 | 788 / 2 | 780 / 1 | 917 / 0 |
+| 8 / 809 | 279 / 1 | 653 / 1 | 909 / 1 | 962 / 0 |
+| 8 / 810 | 437 / 2 | 678 / 1 | 873 / 1 | 943 / 0 |
 
 ## Proposal for Randy, OQ-071, not applied
 
@@ -106,19 +106,19 @@ Resulting proposed stars (same measured scores; production still uses current fa
 | 5 / 808 | 1 | 1 | 2 | 2 |
 | 5 / 809 | 1 | 1 | 2 | 2 |
 | 5 / 810 | 1 | 1 | 2 | 2 |
-| 6 / 808 | 1 | 0 | 1 | 1 |
+| 6 / 808 | 1 | 1 | 1 | 1 |
 | 6 / 809 | 1 | 1 | 1 | 1 |
 | 6 / 810 | 1 | 1 | 1 | 1 |
 | 7 / 808 | 1 | 1 | 1 | 2 |
 | 7 / 809 | 1 | 1 | 2 | 2 |
 | 7 / 810 | 1 | 1 | 2 | 1 |
-| 8 / 808 | 1 | 0 | 1 | 1 |
-| 8 / 809 | 0 | 0 | 1 | 1 |
-| 8 / 810 | 1 | 0 | 1 | 1 |
+| 8 / 808 | 1 | 1 | 1 | 1 |
+| 8 / 809 | 0 | 1 | 1 | 1 |
+| 8 / 810 | 1 | 1 | 1 | 1 |
 
 The target is explicitly the fully active crew fixture. In the separate one-idle-human regression fixture, the proposed level-1 result is **1 / 2 / 2 stars at 2 / 4 / 8 cooks** on all three seeds. A single factor table cannot give two stars to both two-cook fixtures: the active crew scores up to 1545, while the idle-human crew scores as low as 788. Randy should retain this benchmark distinction when accepting the table; human playtests remain the calibration gate.
 
-The proposal targets two stars on all 12 level-1 cells and a maximum spread of one star over all 12 cells of each other level (stronger than comparing crew counts on only one seed). Three-, five-, six- and seven-cook factors are interpolated proposals, not measured outcomes.
+The unchanged proposal meets two stars on all 12 level-1 cells and a maximum spread of one star over all 12 cells of each other level with the fixed bots (stronger than comparing crew counts on only one seed). No low entry-star exception is needed. Three-, five-, six- and seven-cook factors are interpolated proposals, not measured outcomes.
 
 | Cooks | Proposed level-1 thresholds | Best measured score | Points short of 3 stars |
 |---|---|---:|---:|
@@ -129,9 +129,15 @@ The proposal targets two stars on all 12 level-1 cells and a maximum spread of o
 
 Three stars retain scoring headroom without being granted to these bots: the strongest 1/2/4/8-cook runs serve 8/14/16/17 dishes; those same dish counts with perfect tips and no expiry penalties yield 960/1680/1920/2040, above proposed third-star thresholds 900/1560/1800/1920. The headroom is 60/120/120/120 points. This is scoring headroom, not a claim of demonstrated three-star human play. Clean-play UAT remains required.
 
-## Per-level solo bases
+## Two-worker collapse and authored bases (D-376)
 
-Compare adjacent levels **on the same seed at two active cooks**. Level 5 / 808 originally scores 83 / 0 stars beside level 4's 778 / 2; level 7 / 809 scores 54 / 0 beside level 6's 829 / 2. Only these two levels meet the more-than-one-star trigger. Their first-star bases become 30 and 20 (50 and 30 production points at two cooks; 80 and 50 under the proposal), so those crews get one entry star. Other solo bases remain unchanged. The low entry thresholds deliberately preserve the 400/600 clean-play thresholds instead of making every threshold easier. Human playtests must judge this large first-to-second-star gap.
+Every level uses the original 200/400/600 solo bases, pinned exactly by `levels/review.test.ts`. No threshold is lowered to compensate for a bot failure.
+
+Two workers were assigned slot zero, but the planner allocated primary jobs on both plating counters. Those unstaffed jobs inflated ingredient demand. Limiting two-worker co-op kitchens to one primary recipe removed that competing demand; toast still receives its auxiliary cup job. The remaining toast collapse is visible in `r3-active-trace-7-809-2.txt`: from tick 5400 through 6000 both workers hold cooked kopi, both have no work target, bread is ready at counter 84 and the auxiliary counter 87 has no cup. At tick 11400 the same deadlock recurs. The primary toast job and auxiliary drink job counted the same drink twice, and nobody staffed the auxiliary counter to fetch its cup.
+
+The fix in `games/tabao-rush/src/rules/bots.ts:180` assigns the second worker to the auxiliary cup counter during two-worker toast preparation and leaves bread to the primary worker. Line 346 deduplicates ingredient demand by order; line 407 limits two-worker co-op primary jobs to one per kitchen. The one-primary-job restriction is scoped per co-op kitchen; versus staffing remains unchanged. These branches depend on staffing and recipe state, never on a level or seed. All bots still use ordinary sampled controls.
+
+`tuning.test.ts` compares two active cooks against one on all 8 levels × seeds 808/809/810, using identical setup and rotated spawns. It also retains the real-threshold proposal-spread and adjacent-level assertions. All 24 two-versus-one comparisons and both real-threshold tuning assertions pass: 125 tests passed, no new expected failures. The pre-existing `bots.test.ts` crew-star expected failure remains unchanged.
 
 ## D-248: full boards and plates
 
@@ -166,13 +172,13 @@ A trace of 2/809/8 shows a prepared kopi carrier waiting while chicken rice occu
 | 6/808/4 | 9 | 9 |
 | 8/808/4 | 6 | 6 |
 
-All 66 original comparison cells meet round 1 minus one. The explicit original pinned cell is strengthened to 17, which now also meets its round-1-minus-1 floor. The other six named lost cells retain their pre-slice counts. The general fix also improves 2/811/8 to 16. No unmeasured improvement is claimed for the other cells.
+The round-3 re-run passes all 66 original comparison cells at round 1 minus one, with identical dish counts to round 2. The explicit original pinned cell is strengthened to 17, which now also meets its round-1-minus-1 floor. The other six named lost cells retain their pre-slice counts. The general fix also improves 2/811/8 to 16. No unmeasured improvement is claimed for the other cells.
 
-The level-5-and-later layouts have two plating counters; the single-counter secondary-job branch does not apply to them. Their residual counts are retained rather than forcing a counter diagnosis onto a different layout.
+The level-5-and-later layouts have two plating counters; the single-counter secondary-job branch does not apply to them. Round 3 separately fixes their two-worker primary-job allocation and toast cup staffing, as described above.
 
 ## Versus and D-374
 
-Fully automated mirrored kitchens now mirror horizontal equal-length route tie breaks; kitchens with a human retain the established approach order. Applying mirrored ties to mixed crews was rejected because the stronger N2 checks caught a 354-step still spell and three holding-worker recovery yields. Four-bot versus kitchens can staff two recipes with two workers each, instead of the co-op one-recipe allocation. Co-op keeps its old staffing policy. No score normalisation, points, patience, warning or input/movement rule changes.
+Fully automated mirrored kitchens now mirror horizontal equal-length route tie breaks; kitchens with a human retain the established approach order. Applying mirrored ties to mixed crews was rejected because the stronger N2 checks caught a 354-step still spell and three holding-worker recovery yields. Four-bot versus kitchens can staff two recipes with two workers each, instead of the co-op one-recipe allocation. Co-op crews of three or more keep their established staffing policy; round 3 corrects two-worker co-op jobs as described above. No score normalisation, points, patience, warning or input/movement rule changes.
 
 N1: independently initialise and pick the same production round from seed 808, replay identical input frames and compare state hashes initially, every 600 steps and at the final step. Assert the public view excludes `botTrade`, `botKitchenCrates` and `botPlans`.
 
@@ -209,8 +215,10 @@ Spell tuples in `versus-production.json` are `[seat, durationSteps, holdingFlag,
 
 | File:line | Old → new | Reason |
 |---|---|---|
-| `games/tabao-rush/src/levels/catalogue.ts:110` | Level 5 first-star solo base 200 → 30 | Two active cooks scored 83/0 stars next to level 4/808 with two stars; 30 also preserves the proposal’s one-star spread. |
-| `games/tabao-rush/src/levels/catalogue.ts:111` | Level 7 first-star solo base 200 → 20 | Two active cooks scored 54/0 stars next to level 6/809 with two stars; 20 also preserves the proposal’s one-star spread. |
+| `games/tabao-rush/src/levels/catalogue.ts:105` | Level 5/7 first-star solo bases 30/20 → 200 | D-376 reverts round 2; all levels keep 200/400/600. |
+| `games/tabao-rush/src/rules/bots.ts:180` | Unstaffed toast auxiliary counter → second worker assigned | Free a worker to fetch the cup and complete the toast drink. |
+| `games/tabao-rush/src/rules/bots.ts:346` | Toast plus auxiliary drink counted twice → one demand per order | Prevent both workers holding drinks with no cup. |
+| `games/tabao-rush/src/rules/bots.ts:407` | Two primary jobs for two co-op workers → one | Match allocated jobs to the single staffed primary slot. |
 | `games/tabao-rush/src/rules/bots.ts:13` | Single-dish versus parallel crew threshold 6 → 4; at four bots, active recipes / demanded portions 1 → 2 | Two workers per recipe improve mirrored 4v4 throughput and balance; co-op policy unchanged. |
 | `games/tabao-rush/src/rules/bots.ts:15` | No secondary-food handoff deadline → 3 s (180 steps) | Give committed rice preparation one chop cycle before shelving a prepared secondary ingredient. Existing ready timestamps are reused. |
 | `games/tabao-rush/src/rules/bots.ts:54` | Horizontal neighbour preference +1 on both sides → −1 on automated right side | Mirror equal-length route tie breaks; mixed crews retain +1 to preserve their human approaches. |
@@ -222,43 +230,44 @@ Spell tuples in `versus-production.json` are `[seat, durationSteps, holdingFlag,
 
 Test-only coverage also adds seeds 808/809/810 × levels 1–8 × crews 1/2/4/8 (96 cells), full-round hash checkpoints every 600 steps plus the end, and zero tolerance for holding recovery yields. These are coverage parameters, not changed gameplay numbers. The existing 300-step stillness limit stays unchanged. N4 replaces literal goals `(6.5,1.5)/(3.5,1.5)` and target tile `3` with runtime crate/twist geometry. Normalisation, dish points, patience, warning fraction, return delay, fire timing and 24 s / crew-factor arrivals are unchanged.
 
-The exact authored-base regression also changes `games/tabao-rush/src/levels/review.test.ts:38`: all-level `[200,400,600]` expectations become the two explicit first-star exceptions (5 → 30, 7 → 20), retaining 400/600 and every other default. This is an expected-data update for the allowed tuning, not a relaxed assertion.
+The exact authored-base regression in `games/tabao-rush/src/levels/review.test.ts` again requires `[200,400,600]` on every level. Two-worker co-op primary jobs are capped at one per kitchen; toast's auxiliary cup counter remains available and is staffed by the second worker. Ingredient demand counts distinct orders, so the toast and its cup request one drink together. No scoring, patience, warning, return, fire or arrival number changes.
 
 ## Checks
 
 Run one at a time with `VITEST_MAX_WORKERS=2`, `PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false`, ports 6320/6321/6322. Targeted tests, build typecheck, changed-file ESLint and design lint precede the explicitly requested single non-DOM game/performance test command. Exploratory failed policies are reported above; final check results below are authoritative.
 
-| Check | Final result |
+| Check | Round-3 result |
 |---|---|
-| bots-round2-matrix.test.ts | Test Files  1 passed (1); Tests  66 passed (66) |
-| tuning.test.ts | Test Files  1 passed (1); Tests  101 passed (101) |
-| versus-bots.test.ts | Test Files  1 passed (1); Tests  33 passed (33) |
-| bots.test.ts | Test Files  1 passed (1); Tests  61 passed \| 1 expected fail (62) |
-| levels.test.ts | Test Files  1 passed (1); Tests  72 passed (72) |
-| conformance.test.ts | Test Files  1 passed (1); Tests  2 passed (2) |
-| screen.test.ts | Test Files  1 passed (1); Tests  22 passed (22) |
-| review.test.ts | Test Files  1 passed (1); Tests  29 passed (29) |
+| tuning | Test Files  1 passed (1); Tests  125 passed (125) |
+| bots | Test Files  1 passed (1); Tests  61 passed \| 1 expected fail (62) |
+| bots-round2-matrix | Test Files  1 passed (1); Tests  66 passed (66) |
+| bots-every-level | Test Files  1 passed (1); Tests  32 passed (32) |
+| versus-bots | Test Files  1 passed (1); Tests  33 passed (33) |
+| review | Test Files  1 passed (1); Tests  29 passed (29) |
+| levels | Test Files  1 passed (1); Tests  72 passed (72) |
+| conformance | Test Files  1 passed (1); Tests  2 passed (2) |
+| screen | Test Files  1 passed (1); Tests  22 passed (22) |
 | tsc | Pass |
 | eslint | Pass |
 | design | Pass |
-| One combined game + c10r2-perf run | Test Files  1 failed \| 64 passed (65); Tests  1 failed \| 1126 passed \| 1 expected fail (1128) |
+| combined | Test Files  65 passed (65); Tests  1151 passed \| 1 expected fail (1152) |
 
-The combined run’s one failure was `levels/review.test.ts`, which still required 200/400/600 on every level. Its replacement keeps exact default bases on the other six levels and pins 30/400/600 and 20/400/600 on levels 5 and 7, as the brief explicitly permits. All 29 tests in that file pass after the update; typecheck, changed-file ESLint and design lint also pass afterwards. The combined command was run **once**, with its actual totals retained above; it was not rerun after this test-only correction. There is no unresolved test failure in the final targeted checks.
+All targeted checks run one at a time with the required environment: **442 passed and 1 unchanged expected failure** across nine files. No new `it.fails` was added: the sole expected failure is the unchanged `bots.test.ts` crew-star assertion (TR-006 / OQ-067), which measures the existing production scaling gap for larger crews. The stationary-human level-1 cells 808/8, 809/8 and 810/8 earn one production star versus two for their same-seed two-cook crews; their scores are 1705/1699/1688 against the eight-cook second threshold of 2110. The 24 two-versus-one comparisons and both tuning-spread checks pass. Round-2 logs remain historical evidence; `r3-check-*.txt`, `checks.json` and `source-sha256.json` describe the final round-3 state.
 
-All eight final targeted files together: **386 passed, 1 expected failure** (the unchanged `bots.test.ts` stars assertion). Raw logs and final source hashes are in the evidence folder. No DOM/browser, network, install or git operation was performed. The performance smoke is included; formal PERF-040 and visual/human UAT remain in the batch.
+The requested combined command ran **once in round 3**: **65 files passed; 1151 tests passed and 1 unchanged expected failure**, in 1050.61 s. Its 96 active-crew cells, 66 regression cells, 18 versus balance cells and 9 versus production cells exactly reproduce the targeted measurements (`r3-repeat-comparison.json`). No DOM/browser, network, install or git operation was performed. The performance smoke is included; formal PERF-040 and visual/human UAT remain in the batch.
 
 ## Batch UAT / playtests
 
 - First-time human crew of 2–4, level 1: complete a round and earn at least one production star; record scores, crew size and confidence with the controls.
-- Clean coordinated play, level 1: demonstrate three stars and record the margin; evaluate the OQ-071 proposal only after Randy approves a game-doc change.
+- Clean coordinated play, level 1: demonstrate three stars and record the margin; evaluate the OQ-071 proposal after the integrator records and applies a game-doc decision.
 - Eight cooks, every co-op level: watch board occupancy; confirm any approved cadence change stops continuous flooding and does not leave crews idle.
 - Check patience and final-quarter warning readability/urgency on TV; no patience/warning numbers changed in this slice.
-- Levels 5 and 7, two cooks: judge whether the newly reachable first star and unchanged second/third stars form a sensible difficulty curve.
+- Levels 5–8, two cooks: inspect shared recipe work and toast cup handoffs; assess the original 200/400/600 bases with the fixed bots.
 - Inspect counter handoffs, washing/returns and intended pantry scarcity; human approaches must remain clear.
 - Versus: 2v2/4v4, all arenas, including short-handed bot top-up, trade, shared pantry and gold orders.
 
 ## Close-out and Requests
 
-Implementation and seeded evidence are prepared for integrator review; visual UAT and formal performance assessment remain in the batch. Do not mark human-playtest acceptance complete from bot scores.
+Round 3 is complete: entry bases restored, two-worker recipe/cup staffing fixed, honest tuning assertions green, all required checks passed and evidence moved to `uat/evidence/T-16-tuning/`. Implementation and seeded evidence are prepared for integrator review; visual UAT and formal performance assessment remain in the batch. Do not mark human-playtest acceptance complete from bot scores.
 
-Randy: accept or revise the separate star-factor proposal and the candidate arrival-factor cap through the game doc (OQ-071). Neither factor-table change is applied. The integrator owns shared trackers and review/merge. No commit or git operation was performed, as explicitly instructed.
+Integrator: accept or revise the separate star-factor proposal and the candidate arrival-factor cap through the game doc (OQ-071). Neither factor-table change is applied. The integrator owns shared trackers and review/merge. No commit or git operation was performed, as explicitly instructed.
