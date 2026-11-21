@@ -1,0 +1,59 @@
+{
+  "slice": "K-04-layout-engine",
+  "status": "failed",
+  "error": "AssertionError [ERR_ASSERTION]: stick-faces: dash gap to throw at least 13\n    at file:///Users/randy/projects/personal/web-apps/kaki-arcade-wt/K-13/uat/slices/K-04-layout-engine.mjs:127:18\n    at async deadline (file:///Users/randy/projects/personal/web-apps/kaki-arcade-wt/K-13/tools/uat/core.ts:193:16)\n    at async Harness.step (file:///Users/randy/projects/personal/web-apps/kaki-arcade-wt/K-13/tools/uat/harness.ts:122:26)\n    at async layoutEngine (file:///Users/randy/projects/personal/web-apps/kaki-arcade-wt/K-13/uat/slices/K-04-layout-engine.mjs:19:31)\n    at async work (file:///Users/randy/projects/personal/web-apps/kaki-arcade-wt/K-13/tools/uat/runner.ts:118:7)\n    at async Module.run (file:///Users/randy/projects/personal/web-apps/kaki-arcade-wt/K-13/tools/uat/runner.ts:126:5)\n    at async file:///Users/randy/projects/personal/web-apps/kaki-arcade-wt/K-13/tools/uat/run.mjs:20:1",
+  "engines": {
+    "host": {
+      "engine": "chromium",
+      "version": "156.0.8078.4"
+    },
+    "phone": {
+      "engine": "chromium (legacy iPhone emulation)",
+      "version": "156.0.8078.4"
+    }
+  },
+  "command": "node tools/uat/run.mjs -- K-04-layout-engine --phones 1 --out k13-r6",
+  "commit": "851649471f6f5f62b4eddd3234648d21a9205325",
+  "viewports": [],
+  "steps": [
+    {
+      "name": "stick-faces-667x375",
+      "ms": 616.142083,
+      "status": "failed",
+      "error": "AssertionError [ERR_ASSERTION]: stick-faces: dash gap to throw at least 13\n    at file:///Users/randy/projects/personal/web-apps/kaki-arcade-wt/K-13/uat/slices/K-04-layout-engine.mjs:127:18\n    at async deadline (file:///Users/randy/projects/personal/web-apps/kaki-arcade-wt/K-13/tools/uat/core.ts:193:16)\n    at async Harness.step (file:///Users/randy/projects/personal/web-apps/kaki-arcade-wt/K-13/tools/uat/harness.ts:122:26)\n    at async layoutEngine (file:///Users/randy/projects/personal/web-apps/kaki-arcade-wt/K-13/uat/slices/K-04-layout-engine.mjs:19:31)\n    at async work (file:///Users/randy/projects/personal/web-apps/kaki-arcade-wt/K-13/tools/uat/runner.ts:118:7)\n    at async Module.run (file:///Users/randy/projects/personal/web-apps/kaki-arcade-wt/K-13/tools/uat/runner.ts:126:5)\n    at async file:///Users/randy/projects/personal/web-apps/kaki-arcade-wt/K-13/tools/uat/run.mjs:20:1",
+      "notes": {}
+    }
+  ],
+  "joins": [],
+  "errors": [],
+  "shotStates": [],
+  "roomFailures": [],
+  "screenshots": [
+    "01-host-failure.png",
+    "02-phone1-failure.png"
+  ],
+  "files": [
+    {
+      "file": ".uat-run",
+      "bytes": 37
+    },
+    {
+      "file": "01-host-failure.png",
+      "bytes": 8512
+    },
+    {
+      "file": "02-phone1-failure.png",
+      "bytes": 170880
+    },
+    {
+      "file": "REPORT.md",
+      "bytes": 920
+    },
+    {
+      "file": "run.json",
+      "bytes": 2941
+    }
+  ],
+  "totalBytes": 183290,
+  "maxBytes": 12582912
+}
