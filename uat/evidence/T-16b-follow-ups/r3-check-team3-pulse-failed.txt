@@ -1,0 +1,39 @@
+
+ RUN  v4.1.12 /Users/randy/projects/personal/web-apps/kaki-arcade-wt/T-16b
+
+ ❯ games/tabao-rush/src/rules/bots-team3.test.ts (49 tests | 2 failed) 36930ms
+   × TR-006 TR-053 idle human level 5 seed 813 team 2 495ms
+   × TR-006 TR-053 idle human level 6 seed 813 team 2 597ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  games/tabao-rush/src/rules/bots-team3.test.ts > TR-006 TR-053 idle human level 5 seed 813 team 2
+AssertionError: level 5, seed 813, team 2: expected 1 to be greater than or equal to 3
+ ❯ games/tabao-rush/src/rules/bots-team3.test.ts:62:99
+     60|         stations: s.stations, jobs: s.botJobs, plans: s.botPlans, orde…
+     61|   expect(violations).toBe(0);
+     62|   expect(kitchen.completed, `level ${String(level)}, seed ${String(see…
+       |                                                                                                   ^
+     63| }, 60000);
+     64|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  games/tabao-rush/src/rules/bots-team3.test.ts > TR-006 TR-053 idle human level 6 seed 813 team 2
+AssertionError: level 6, seed 813, team 2: expected 2 to be greater than or equal to 3
+ ❯ games/tabao-rush/src/rules/bots-team3.test.ts:62:99
+     60|         stations: s.stations, jobs: s.botJobs, plans: s.botPlans, orde…
+     61|   expect(violations).toBe(0);
+     62|   expect(kitchen.completed, `level ${String(level)}, seed ${String(see…
+       |                                                                                                   ^
+     63| }, 60000);
+     64|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 47 passed (49)
+   Start at  20:39:51
+   Duration  37.22s (transform 178ms, setup 0ms, import 223ms, tests 36.93s, environment 0ms)
+

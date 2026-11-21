@@ -1,0 +1,17 @@
+{
+  "baseline": "check-tuning.txt",
+  "current": "r2-check-tuning.txt",
+  "cells": 96,
+  "identical": true,
+  "fields": [
+    "tuning",
+    "level",
+    "seed",
+    "size",
+    "score",
+    "stars",
+    "proposed",
+    "dishes",
+    "fullSeconds"
+  ]
+}

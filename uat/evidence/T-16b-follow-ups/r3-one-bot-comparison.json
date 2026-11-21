@@ -1,0 +1,644 @@
+{
+  "matrixCells": 17,
+  "unseenCells": 16,
+  "changedCells": [
+    {
+      "cell": [
+        5,
+        813,
+        2
+      ],
+      "before": {
+        "dishes": 1,
+        "score": 0,
+        "stars": 0
+      },
+      "after": {
+        "dishes": 5,
+        "score": 288,
+        "stars": 0
+      }
+    },
+    {
+      "cell": [
+        6,
+        813,
+        2
+      ],
+      "before": {
+        "dishes": 1,
+        "score": 0,
+        "stars": 0
+      },
+      "after": {
+        "dishes": 3,
+        "score": 118,
+        "stars": 0
+      }
+    },
+    {
+      "cell": [
+        6,
+        814,
+        2
+      ],
+      "before": {
+        "dishes": 3,
+        "score": 130,
+        "stars": 0
+      },
+      "after": {
+        "dishes": 4,
+        "score": 227,
+        "stars": 0
+      }
+    },
+    {
+      "cell": [
+        7,
+        815,
+        2
+      ],
+      "before": {
+        "dishes": 4,
+        "score": 235,
+        "stars": 0
+      },
+      "after": {
+        "dishes": 6,
+        "score": 458,
+        "stars": 1
+      }
+    }
+  ],
+  "allCells": [
+    {
+      "cell": [
+        1,
+        808,
+        2
+      ],
+      "before": {
+        "dishes": 8,
+        "score": 819,
+        "stars": 2
+      },
+      "after": {
+        "dishes": 8,
+        "score": 819,
+        "stars": 2
+      }
+    },
+    {
+      "cell": [
+        1,
+        809,
+        2
+      ],
+      "before": {
+        "dishes": 8,
+        "score": 793,
+        "stars": 2
+      },
+      "after": {
+        "dishes": 8,
+        "score": 793,
+        "stars": 2
+      }
+    },
+    {
+      "cell": [
+        1,
+        810,
+        2
+      ],
+      "before": {
+        "dishes": 8,
+        "score": 788,
+        "stars": 2
+      },
+      "after": {
+        "dishes": 8,
+        "score": 788,
+        "stars": 2
+      }
+    },
+    {
+      "cell": [
+        2,
+        808,
+        2
+      ],
+      "before": {
+        "dishes": 10,
+        "score": 584,
+        "stars": 1
+      },
+      "after": {
+        "dishes": 10,
+        "score": 584,
+        "stars": 1
+      }
+    },
+    {
+      "cell": [
+        2,
+        809,
+        2
+      ],
+      "before": {
+        "dishes": 8,
+        "score": 488,
+        "stars": 1
+      },
+      "after": {
+        "dishes": 8,
+        "score": 488,
+        "stars": 1
+      }
+    },
+    {
+      "cell": [
+        3,
+        808,
+        2
+      ],
+      "before": {
+        "dishes": 9,
+        "score": 758,
+        "stars": 2
+      },
+      "after": {
+        "dishes": 9,
+        "score": 758,
+        "stars": 2
+      }
+    },
+    {
+      "cell": [
+        3,
+        809,
+        2
+      ],
+      "before": {
+        "dishes": 9,
+        "score": 624,
+        "stars": 1
+      },
+      "after": {
+        "dishes": 9,
+        "score": 624,
+        "stars": 1
+      }
+    },
+    {
+      "cell": [
+        4,
+        808,
+        2
+      ],
+      "before": {
+        "dishes": 6,
+        "score": 402,
+        "stars": 1
+      },
+      "after": {
+        "dishes": 6,
+        "score": 402,
+        "stars": 1
+      }
+    },
+    {
+      "cell": [
+        4,
+        809,
+        2
+      ],
+      "before": {
+        "dishes": 5,
+        "score": 403,
+        "stars": 1
+      },
+      "after": {
+        "dishes": 5,
+        "score": 403,
+        "stars": 1
+      }
+    },
+    {
+      "cell": [
+        5,
+        808,
+        2
+      ],
+      "before": {
+        "dishes": 6,
+        "score": 419,
+        "stars": 1
+      },
+      "after": {
+        "dishes": 6,
+        "score": 419,
+        "stars": 1
+      }
+    },
+    {
+      "cell": [
+        5,
+        809,
+        2
+      ],
+      "before": {
+        "dishes": 7,
+        "score": 506,
+        "stars": 1
+      },
+      "after": {
+        "dishes": 7,
+        "score": 506,
+        "stars": 1
+      }
+    },
+    {
+      "cell": [
+        5,
+        812,
+        2
+      ],
+      "before": {
+        "dishes": 5,
+        "score": 441,
+        "stars": 1
+      },
+      "after": {
+        "dishes": 5,
+        "score": 441,
+        "stars": 1
+      }
+    },
+    {
+      "cell": [
+        5,
+        813,
+        2
+      ],
+      "before": {
+        "dishes": 1,
+        "score": 0,
+        "stars": 0
+      },
+      "after": {
+        "dishes": 5,
+        "score": 288,
+        "stars": 0
+      }
+    },
+    {
+      "cell": [
+        5,
+        814,
+        2
+      ],
+      "before": {
+        "dishes": 4,
+        "score": 264,
+        "stars": 0
+      },
+      "after": {
+        "dishes": 4,
+        "score": 264,
+        "stars": 0
+      }
+    },
+    {
+      "cell": [
+        5,
+        815,
+        2
+      ],
+      "before": {
+        "dishes": 3,
+        "score": 172,
+        "stars": 0
+      },
+      "after": {
+        "dishes": 3,
+        "score": 172,
+        "stars": 0
+      }
+    },
+    {
+      "cell": [
+        6,
+        808,
+        2
+      ],
+      "before": {
+        "dishes": 5,
+        "score": 406,
+        "stars": 1
+      },
+      "after": {
+        "dishes": 5,
+        "score": 406,
+        "stars": 1
+      }
+    },
+    {
+      "cell": [
+        6,
+        809,
+        2
+      ],
+      "before": {
+        "dishes": 5,
+        "score": 392,
+        "stars": 1
+      },
+      "after": {
+        "dishes": 5,
+        "score": 392,
+        "stars": 1
+      }
+    },
+    {
+      "cell": [
+        6,
+        812,
+        2
+      ],
+      "before": {
+        "dishes": 5,
+        "score": 393,
+        "stars": 1
+      },
+      "after": {
+        "dishes": 5,
+        "score": 393,
+        "stars": 1
+      }
+    },
+    {
+      "cell": [
+        6,
+        813,
+        2
+      ],
+      "before": {
+        "dishes": 1,
+        "score": 0,
+        "stars": 0
+      },
+      "after": {
+        "dishes": 3,
+        "score": 118,
+        "stars": 0
+      }
+    },
+    {
+      "cell": [
+        6,
+        814,
+        2
+      ],
+      "before": {
+        "dishes": 3,
+        "score": 130,
+        "stars": 0
+      },
+      "after": {
+        "dishes": 4,
+        "score": 227,
+        "stars": 0
+      }
+    },
+    {
+      "cell": [
+        6,
+        815,
+        2
+      ],
+      "before": {
+        "dishes": 3,
+        "score": 246,
+        "stars": 0
+      },
+      "after": {
+        "dishes": 3,
+        "score": 246,
+        "stars": 0
+      }
+    },
+    {
+      "cell": [
+        7,
+        808,
+        2
+      ],
+      "before": {
+        "dishes": 4,
+        "score": 251,
+        "stars": 0
+      },
+      "after": {
+        "dishes": 4,
+        "score": 251,
+        "stars": 0
+      }
+    },
+    {
+      "cell": [
+        7,
+        809,
+        2
+      ],
+      "before": {
+        "dishes": 4,
+        "score": 335,
+        "stars": 0
+      },
+      "after": {
+        "dishes": 4,
+        "score": 335,
+        "stars": 0
+      }
+    },
+    {
+      "cell": [
+        7,
+        812,
+        2
+      ],
+      "before": {
+        "dishes": 4,
+        "score": 322,
+        "stars": 0
+      },
+      "after": {
+        "dishes": 4,
+        "score": 322,
+        "stars": 0
+      }
+    },
+    {
+      "cell": [
+        7,
+        813,
+        2
+      ],
+      "before": {
+        "dishes": 5,
+        "score": 429,
+        "stars": 1
+      },
+      "after": {
+        "dishes": 5,
+        "score": 429,
+        "stars": 1
+      }
+    },
+    {
+      "cell": [
+        7,
+        814,
+        2
+      ],
+      "before": {
+        "dishes": 3,
+        "score": 197,
+        "stars": 0
+      },
+      "after": {
+        "dishes": 3,
+        "score": 197,
+        "stars": 0
+      }
+    },
+    {
+      "cell": [
+        7,
+        815,
+        2
+      ],
+      "before": {
+        "dishes": 4,
+        "score": 235,
+        "stars": 0
+      },
+      "after": {
+        "dishes": 6,
+        "score": 458,
+        "stars": 1
+      }
+    },
+    {
+      "cell": [
+        8,
+        808,
+        2
+      ],
+      "before": {
+        "dishes": 3,
+        "score": 197,
+        "stars": 0
+      },
+      "after": {
+        "dishes": 3,
+        "score": 197,
+        "stars": 0
+      }
+    },
+    {
+      "cell": [
+        8,
+        809,
+        2
+      ],
+      "before": {
+        "dishes": 4,
+        "score": 312,
+        "stars": 0
+      },
+      "after": {
+        "dishes": 4,
+        "score": 312,
+        "stars": 0
+      }
+    },
+    {
+      "cell": [
+        8,
+        812,
+        2
+      ],
+      "before": {
+        "dishes": 4,
+        "score": 412,
+        "stars": 1
+      },
+      "after": {
+        "dishes": 4,
+        "score": 412,
+        "stars": 1
+      }
+    },
+    {
+      "cell": [
+        8,
+        813,
+        2
+      ],
+      "before": {
+        "dishes": 4,
+        "score": 292,
+        "stars": 0
+      },
+      "after": {
+        "dishes": 4,
+        "score": 292,
+        "stars": 0
+      }
+    },
+    {
+      "cell": [
+        8,
+        814,
+        2
+      ],
+      "before": {
+        "dishes": 4,
+        "score": 345,
+        "stars": 0
+      },
+      "after": {
+        "dishes": 4,
+        "score": 345,
+        "stars": 0
+      }
+    },
+    {
+      "cell": [
+        8,
+        815,
+        2
+      ],
+      "before": {
+        "dishes": 4,
+        "score": 195,
+        "stars": 0
+      },
+      "after": {
+        "dishes": 4,
+        "score": 195,
+        "stars": 0
+      }
+    }
+  ],
+  "levels5to8": {
+    "cells": 24,
+    "beforeDishes": 95,
+    "afterDishes": 104,
+    "minimumBefore": 1,
+    "minimumAfter": 3
+  }
+}

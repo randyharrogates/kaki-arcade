@@ -1,0 +1,16 @@
+{
+  "level": 5,
+  "seed": 813,
+  "size": 2,
+  "dishes": 5,
+  "score": 288,
+  "stars": 0,
+  "transitions": [
+    {
+      "tick": 7217,
+      "valid": true
+    }
+  ],
+  "floor": 3,
+  "unseen": true
+}

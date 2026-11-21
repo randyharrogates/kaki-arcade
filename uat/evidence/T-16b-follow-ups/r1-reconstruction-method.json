@@ -1,0 +1,5 @@
+{
+  "purpose": "Round 1 unseen-cell evidence omitted score/stars and truncated its traces. Reconstruct those fields with recovery disabled; verify all 16 dish counts against the original round-1 records.",
+  "change": "const stalled = false; disables all serialWork recovery; the rest of the current planner is retained. The all-supply filter and shelf branch are gated on serialWork and therefore inactive.",
+  "test": "16 original unseen one-bot fixtures, same picker, seeds, spawn rotation and full-round duration. No current floor or expected result was changed."
+}

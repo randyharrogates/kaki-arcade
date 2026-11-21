@@ -2,6 +2,10 @@
 
 Newest first. One entry per closed slice, naming the requirement IDs.
 
+## 2026-11-21 — T-16b bot follow-ups merged (D-379)
+
+- **Lone bots (TR-053, TR-006):** a single bot beside a human no longer stalls when food is stuck on a plate another dish needs; it works one counter until the stall clears. One-bot crews serve 104 dishes across the test cells, up from 95, and none serves fewer than 3. The bot planner allocates less per step.
+
 ## 2026-11-21 — T-16 tuning merged (D-376)
 
 - **Bots on small crews (TR-006):** two bots on levels 5 and 7 now serve drinks and toast instead of both holding drinks with no cup; the chopping-order floor is checked by the level validator. Star thresholds stay at 200/400/600; the larger-crew star factors wait on Randy (OQ-071).

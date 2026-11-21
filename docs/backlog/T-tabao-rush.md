@@ -41,7 +41,7 @@ Wave 1 issues are pure rules with unit tests; nothing is drawn.
 | T-13 | Level select with saved stars | TR-054 | T-11 | 3 | merged (UAT in the D-318 batch) |
 | T-15 | Sound effects and a music loop per venue, with volume controls | TR-063 | T-17 | 3 | merged 2026-11-21 (listening UAT in the D-318 batch) |
 | T-16 | Tuning with playtests: thresholds, order rate, bot difficulty | TR-005, TR-006 | T-11, T-12 | 3 | merged 2026-11-21 (star factors for larger crews: OQ-071, Randy) |
-| T-16b | T-16 review follow-ups: hoist per-step allocations in `bots.ts`, team-of-3 tests on levels 5–8 that reach the two-bot branches, seeds 812–815, one shared setup in `tuning.test.ts` | TR-006 | T-16 | 3 | todo |
+| T-16b | T-16 review follow-ups: hoist per-step allocations in `bots.ts`, team-of-3 tests on levels 5–8 that reach the two-bot branches, seeds 812–815, one shared setup in `tuning.test.ts` | TR-006 | T-16 | 3 | merged 2026-11-21 (PERF-040 and UAT in the D-318 batch) |
 
 ## Story T3 — Two teams race in mirrored kitchens
 
