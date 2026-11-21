@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
 import type { TeamId } from '@kaki/platform';
 import { PHI, space } from '@kaki/ui';
-import { teamFooterFit, teamFooterWidths } from './view-model';
+import { screenModel, teamFooterFit, teamFooterWidths } from './view-model';
 import { scenario } from './scenarios';
 import { rabakz } from '../src';
 
@@ -32,17 +32,16 @@ it('RZ-012 rejects a footer with less than six average characters and ellipsis',
 it('RZ-012 CSS consumes the model block height and bounds its content', () => {
   const css = readFileSync(new URL('./screen.css', import.meta.url), 'utf8');
   expect(css).toContain('.rz-answered-teams[data-multi] .rz-answered-team { height: var(--rz-team-height); }');
-  expect(css).toContain('grid-auto-rows: var(--ka-space-55)');
-  expect(css).toContain('gap: var(--ka-space-5)');
-  expect(css).toContain('line-height: var(--ka-space-34)');
+  expect(css).toContain('.rz-answered-teams[data-multi] .rz-team-members { grid-auto-rows: var(--ka-space-55); row-gap: var(--ka-space-5); }');
+  expect(css).toContain('.rz-answered-teams[data-multi] .rz-team-chip { line-height: var(--ka-space-34); }');
   expect(css).toContain('.rz-answered-teams[data-multi] .rz-team-player { height: var(--ka-space-55); }');
   expect(css).toContain('.rz-answered-teams[data-multi] .rz-team-player-status > [aria-hidden] { display: block; }');
 });
 
-for (const counts of [[5, 1, 1, 1], [4, 4], [3, 3, 2], [3, 2, 1, 1]]) {
+for (const counts of [[5, 1, 1, 1], [4, 4], [3, 2], [3, 3], [3, 3, 2], [3, 2, 1, 1]]) {
   it(`RZ-012 CSS block budget matches ${counts.join('–')} in question and reveal`, () => {
     const raw = rabakz.publicView(scenario('reveal-teams'));
-    const players = raw.players.map((p, i) => ({ ...p,
+    const players = raw.players.slice(0, counts.reduce((a, b) => a + b, 0)).map((p, i) => ({ ...p,
       team: counts.findIndex((_, id) => i < counts.slice(0, id + 1).reduce((a, b) => a + b, 0)) as TeamId }));
     for (const phase of ['question', 'reveal'] as const) {
       const view = { ...raw, phase, players, teamScores: counts.map(() => 0), teamAwards: counts.map(() => 0) };
@@ -63,3 +62,16 @@ for (const counts of [[5, 1, 1, 1], [4, 4], [3, 3, 2], [3, 2, 1, 1]]) {
     }
   });
 }
+
+it('RZ-012 reveal to podium clears the hint band at the 374px worst case', () => {
+  const raw = rabakz.publicView(scenario('reveal-teams'));
+  const view = { ...raw, teamScores: [0, 0, 0, 0], teamAwards: [0, 0, 0, 0],
+    players: raw.players.map((p, i) => ({ ...p, team: (i < 5 ? 0 : i - 4) as TeamId })) };
+  const model = screenModel(view);
+  expect(model?.teamFooter.needed).toBe(374);
+  expect(model?.fit.fits).toBe(true);
+  if (!model) throw new Error('Missing model');
+  const fit = model.fit;
+  expect(screenModel(view, undefined, { ...fit, boxes: { ...fit.boxes, awards: { ...fit.boxes.awards, y: 651 } } })?.fit.fits).toBe(true);
+  expect(screenModel(view, undefined, { ...fit, boxes: { ...fit.boxes, awards: { ...fit.boxes.awards, y: 652 } } })?.fit.fits).toBe(false);
+});

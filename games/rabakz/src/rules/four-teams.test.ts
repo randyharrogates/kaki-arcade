@@ -4,7 +4,7 @@ import { makePlayers, checkResults } from '@kaki/platform/kit';
 import { rabakz, DEFAULT_SETTINGS, QUESTION_DATA, questionData } from '../index';
 import { advance, answer, scenario } from '../../host/scenarios';
 import { scoreboardModel, finalPodiumModel } from '../../host/standings';
-import { screenModel } from '../../host/view-model';
+import { fallbackMeasure, screenModel } from '../../host/view-model';
 
 for (const count of [3, 4] as const) {
   it(`RZ-007 RZ-012 RZ-016 handles ${String(count)} teams through step`, () => {
@@ -66,20 +66,20 @@ function splits(total: number, count: number): number[][] {
     .flatMap(first => splits(total - first, count - 1).map(rest => [first, ...rest]));
 }
 
-it('RZ-012 every legal ordered split of 5–8 players fits question and reveal at 1080p and scaled 720p', () => {
+it('RZ-012 every legal ordered split of 5–8 players fits question and reveal at 1080p with four-digit scores', () => {
   const source = scenario('open');
   for (const total of [5, 6, 7, 8]) for (const count of [2, 3, 4] as const) for (const split of splits(total, count)) {
     const players = makePlayers(total, true, count).map((p, i) => ({ ...p,
       team: split.findIndex((_, team) => i < split.slice(0, team + 1).reduce((a, b) => a + b, 0)) as TeamId }));
     const state = rabakz.init(42, players, DEFAULT_SETTINGS,
       { data: { [QUESTION_DATA]: questionData(source.questions) }, saved: null, teams: true });
-    for (const phase of ['question', 'reveal'] as const) {
-      const model = screenModel(rabakz.publicView({ ...state, phase }));
+    for (const phase of ['question', 'reveal'] as const) for (const score of count > 2 ? [1000, 15000] : [0]) {
+      const view = rabakz.publicView({ ...state, phase, players: state.players.map(p => ({ ...p, score })) });
+      const model = screenModel(view);
       expect(model?.teamFooter.fits, `${split.join('-')} ${phase}`).toBe(true);
       expect(model?.fit.fits, `${split.join('-')} ${phase}`).toBe(true);
-      for (const scale of [1, 1280 / 1920]) {
-        expect((model?.teamFooter.needed ?? Infinity) * scale).toBeLessThanOrEqual((model?.fit.boxes.awards.height ?? 0) * scale);
-      }
+      expect(model?.teamFooter.needed).toBeLessThanOrEqual(model?.fit.boxes.awards.height ?? 0);
+      expect(screenModel(view, (text, size, face) => text.includes('pts') ? 1000 : fallbackMeasure(text, size, face))?.fit.fits).toBe(false);
     }
   }
 });
@@ -108,7 +108,8 @@ it('RZ-016 multi-team player rows rank overall by score including ties; two team
   const base = rabakz.publicView(scenario('open', 8));
   const view = { ...base, teamScores: [100, 200, 300, 400], players: base.players.map((p, i) => ({ ...p, team: i % 4 as TeamId, score: i < 2 ? 900 : i * 10 })) };
   const board = scoreboardModel(view);
-  expect(board.ordered.map(p => p.id)).toEqual(board.players.map(p => p.id));
+  expect(board.ordered.map(p => p.id)).toEqual(['seat-1', 'seat-2', 'seat-8', 'seat-7', 'seat-6', 'seat-5', 'seat-4', 'seat-3']);
+  expect(board.ordered.map(p => p.place)).toEqual([1, 1, 3, 4, 5, 6, 7, 8]);
   expect(board.ordered.slice(0, 2).map(p => [p.place, p.tied])).toEqual([[1, true], [1, true]]);
   const two = scoreboardModel({ ...view, teamScores: [100, 200], players: view.players.map(p => ({ ...p, team: p.team % 2 as TeamId })) });
   expect(two.ordered).toEqual(two.teams.flatMap(t => t.players));

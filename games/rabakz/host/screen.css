@@ -200,8 +200,9 @@
 .rz-answered-teams[data-multi] { align-content: start; grid-template-rows: var(--rz-team-rows); }
 .rz-answered-teams[data-multi] .rz-answered-team > header,
 .rz-answered-teams[data-multi] .rz-team-chip { height: var(--ka-space-34); }
-.rz-answered-teams[data-multi] .rz-team-members { grid-auto-rows: var(--ka-space-55); }
-.rz-answered-teams[data-multi] [data-columns="2"] .rz-team-status-mark { display: none; }
+.rz-answered-teams[data-multi] .rz-team-members { grid-auto-rows: var(--ka-space-55); row-gap: var(--ka-space-5); }
+.rz-answered-teams[data-multi] .rz-team-status-mark { display: block; margin-right: 0; height: var(--ka-space-21); line-height: var(--ka-space-21); }
+.rz-answered-teams[data-multi] .rz-team-score { display: block; line-height: var(--ka-space-34); }
 
 /* RZ-012: block and inline line boxes must obey the fit model's token budget. */
 .rz-answered-teams[data-multi] .rz-answered-team { height: var(--rz-team-height); }

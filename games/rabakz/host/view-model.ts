@@ -125,7 +125,7 @@ export function teamStatusWidth(view: RabakzPublicView, measure: MeasureText = f
   const mark = Math.max(...['✓ +300', '••• ', '⊘ ', '→ '].map(text => measure(text, tvType.body, 'body')));
   const score = Math.max(space[144], ...view.players.map(p =>
     measure(`${String(p.score - (view.phase === 'reveal' ? p.gained : 0) + 300)} pts`, tvType.body, 'body')));
-  return mark + space[8] + score;
+  return view.teamScores.length > 2 ? Math.max(mark, score) : mark + space[8] + score;
 }
 
 /** RZ-008: keep the winner's name intact; optional streak copy yields first. */
@@ -172,12 +172,12 @@ export function teamFooterFit(view: RabakzPublicView, width: number, height: num
   const halves = ids.map(id => {
     const members = view.players.filter(p => p.team === id);
     const columns = multi || members.length > 4 ? 2 : 1;
-    const memberStatusWidth = multi && columns === 2 ? space[144] : statusWidth;
+    const memberStatusWidth = statusWidth;
     const columnWidth = ((widths[id] ?? 0) - (columns - 1) * space[13]) / columns;
     // Keep six average Latin characters plus an ellipsis; never accept only “…”.
     const minimumNameWidth = measure('abcdefghijklmnopqrstuvwxyz', tvType.body, 'body') / 26 * 6 + measure('…', tvType.body, 'body');
     const nameWidth = columnWidth - space[55] - space[5] - memberStatusWidth - 3 * space[8];
-    const rows = multi ? Math.ceil(members.length / columns) : Math.min(4, members.length);
+    const rows = multi ? Math.ceil(members.length / columns) : 4;
     const rowHeight = space[55];
     const needed = (multi ? space[34] : space[55] + space[5]) + rows * rowHeight + Math.max(0, rows - 1) * space[5];
     return { id, width: widths[id], columns, rows, rowHeight, statusWidth: memberStatusWidth, nameWidth, minimumNameWidth, needed,
@@ -199,7 +199,7 @@ export function screenModel(view: RabakzPublicView, measure: MeasureText = fallb
   const hasTeams = view.players.some(p => p.team !== undefined);
   const question = cachedFit ?? questionFit(q.prompt, q.options, picture, false, measure, hasTeams);
   const teamFooter = teamFooterFit(view, question.boxes.awards.width, question.boxes.awards.height, measure, statusWidth);
-  const hintClear = !reveal || question.boxes.awards.y + Math.max(...teamFooter.halves.map(h => h.needed)) - (space[55] + space[5]) <= SCREEN.height - FINAL_HINT_BAND;
+  const hintClear = !reveal || question.boxes.awards.y + teamFooter.needed - (view.teamScores.length > 2 ? space[34] : space[55] + space[5]) <= SCREEN.height - FINAL_HINT_BAND;
   const header = headerFit(`Question ${String(view.round)} of ${String(view.length)}`, categoryTitle(q.category), view.finalRound, view.soloBest, measure);
   const fit = { ...question, fits: header.fits && question.fits && (!hasTeams || teamFooter.fits && hintClear) };
   if (hasTeams && reveal) {

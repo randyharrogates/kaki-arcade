@@ -175,7 +175,7 @@ Requirements: RZ-006, RZ-007, RZ-008, RZ-012, RZ-016 and PLAT-025.
 | Review finding | Fix or retained ruling (file:line) | Test |
 |---|---|---|
 | 1. Missing reveal/streak at 3–4 teams | `games/rabakz/host/Screen.tsx:262` draws `.rz-outcome` for every team reveal; `host/view-model.ts:140` keeps winner/time-out text and the streak/bonus, shortening names to “N got it” if necessary. `host/view-model.ts:188` budgets the 55 px line plus 8 px gap. | `src/rules/four-teams.test.ts:87`: real four-team streak-3 reveal and real timer expiry; unrun DOM extension below. |
-| 2. Uneven splits overflow | `host/view-model.ts:172` gives multi-team member lists two columns and sizes each row of team blocks to its largest membership; `host/screen.css:199` applies those rows. Multi-team headers use the 34 px token; compact member cells show personal totals, with winner/award/status retained in accessible copy and awards in team headers. `host/Screen.tsx:268` elides names with full-name titles. No team-size cap. | `src/rules/four-teams.test.ts:69` enumerates every ordered non-empty split of 5–8 players into 2–4 teams, in question and reveal. Asserts footer and whole-screen fit, and scaled footer fit at 1920 × 1080 and 1280 × 720. Includes 3-1-1, 4-1, 3-2-1-1, 5-1-1-1, 2-2-2-2, 4-4 and their permutations. |
+| 2. Uneven splits overflow | `host/view-model.ts:172` gives multi-team member lists two columns and sizes each row of team blocks to its largest membership; `host/screen.css:199` applies those rows. Multi-team headers use the 34 px token; compact member cells show personal totals, with winner/award/status retained in accessible copy and awards in team headers. `host/Screen.tsx:268` elides names with full-name titles. No team-size cap. | `src/rules/four-teams.test.ts:69` enumerates every ordered non-empty split of 5–8 players into 2–4 teams, in question and reveal. Asserts footer and whole-screen fit at 1920 × 1080; real scaled renders remain batch UAT. Includes 3-1-1, 4-1, 3-2-1-1, 5-1-1-1, 2-2-2-2, 4-4 and their permutations. |
 | 3. Ambiguous scoreboard player places | `host/standings.ts:18` uses overall score order and overall competition places for 3–4 teams. Player rows retain their team colour bar; two-team grouping remains. | `src/rules/four-teams.test.ts:107` checks overall order, shared first places and retained two-team grouping; existing host screen tests cover row presentation. |
 | 4. Footer jumps between corners | `host/view-model.ts:219` retains team-id order throughout question and reveal; scoreboard/podium ranking stays separate. | `src/rules/four-teams.test.ts:87` checks id order across a real wrong-answer cost and winning award that change totals. |
 | 5. Running FFA joins / removed fixture | Per D-371 the starting mode survives running joins. `src/rules/views.test.ts:20` restores the eight-player FFA phone-view fixture; no platform change needed. | `src/session.test.ts:120` starts FFA with four, joins seats 5–8, and checks eight players, no teams, player-mode results and no leaks. |
@@ -265,3 +265,36 @@ installs, network, DOM or browser tests were run. Changes are confined to
 Requested final non-DOM Rabakz run, executed once:
 `pnpm exec vitest run games/rabakz --exclude '**/*.dom.test.ts'` —
 **24 files passed; 427 tests passed; zero failures** (40.65 s).
+
+## Round 5 — review 2 (RZ-005, RZ-006, RZ-009, RZ-012, RZ-016, RZ-031; D-371)
+
+| Finding | Fix (file:line) | Test |
+|---|---|---|
+| A: hidden status glyph | `games/rabakz/host/screen.css:204` restores every multi-team marker, including ⊘, •••, → and reveal awards. Marker and score stack in 21 + 34 px line boxes within the existing 55 px row. Two-team CSS stays unchanged. | `apps/web/src/four-teams.dom.test.ts:132` checks the locked-out glyph text, non-zero box and display; written only. |
+| B: unmeasured score width | `games/rabakz/host/view-model.ts:125` measures both marker and score with the supplied font measure. Multi-team stacked lines reserve their maximum width; two teams retain their sum plus gap. `:175` feeds that width into the name budget and fit rejection. | `games/rabakz/src/rules/four-teams.test.ts:69` checks 1000 and 15000 points at every ordered 3/4-team split of 5–8 players, question/reveal, and rejects an oversized score measurement. |
+| C: hint clearance | `games/rabakz/host/view-model.ts:202` uses the entire footer height minus the hidden header (34 px multi, 60 px two). | `games/rabakz/host/team-footer.test.ts:66` checks the 374 px reveal and the exact hint-band boundary (651 passes, 652 fails). |
+| D: two-team track count | `games/rabakz/host/view-model.ts:180` reserves four tracks, retaining columns/data-columns behaviour. | `games/rabakz/host/team-footer.test.ts:41` adds 3–2 and 3–3 question/reveal budgets. |
+| E: weak assertions | `games/rabakz/src/rules/four-teams.test.ts:69,111` removes the scaled arithmetic claim and pins all eight ids/places. `games/rabakz/host/team-footer.test.ts:33` scopes CSS checks to multi-team selectors; CSS explicitly sets its 5 px row gap. Historical round-3 scale claim above corrected. | Targeted footer/four-team unit tests; real 720p remains batch UAT. |
+| F: missing rendered cases | `apps/web/src/four-teams.dom.test.ts:81,120` draws clean-screen 5–1–1–1 and 1–1–1–5 reveals, a 3–3–2 question and a locked-out four-team question, all with 1500-point scores. Each checks fit, safe-margin bounds for blocks/member rows/name/status/score/outcome nodes, and no block scroll overflow. | DOM tests extended, deliberately unrun. |
+
+### Round-5 batch UAT
+
+- Three teams: 3–3–2 question and reveal, readable names, visible thinking/answered markers.
+- Uneven reveal: 5–1–1–1 and 1–1–1–5, largest team in the top/bottom row; check every row and the 55 px safe margin.
+- Locked-out marker: verify ⊘ is visible in that player's row without relying on colour; verify ✓ +N at reveal.
+- Four-digit scores: 1000 and 1500 points, plus long-match five-digit totals, with names and glyphs visible and no overflow.
+- Reveal → podium: inspect the 374 px footer crossfade against the hint band, with multi-team headers hidden by 34 px and two-team headers by 60 px. Capture real 1080p and 720p renders and inspect the stacked status ink.
+
+### Round-5 checks, Close-out and Requests
+
+All checks run serially with `VITEST_MAX_WORKERS=2` and `PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false`.
+
+- Targeted host screen and Rabakz conformance passed (126 + 50 tests). Initial combined run: 197 passed, one new score-fixture failure in two-team 1–5; corrected to apply high scores to 3–4 teams as requested.
+- Corrected changed unit files: 2 files / 22 tests passed.
+- `tsc -b tsconfig.build.json`: passed.
+- ESLint on the four changed TypeScript files: passed, zero warnings.
+- Design lint: passed, 711 files scanned.
+
+Close-out: A–F implementation and test additions complete within the authorised lane. No git, commits, installs, network, DOM/browser tests or layout-fixtures tests run. Requests: integrator to run the written DOM cases, inspect batch UAT above and assess performance; visual acceptance remains open.
+
+Requested final run, once: `pnpm exec vitest run games/rabakz --exclude '**/*.dom.test.ts'` — **24 files passed, 430 tests passed, zero failures** (46.49 s). Final changed-file ESLint and design lint also passed after pinning literal ids and fixing the marker track height.

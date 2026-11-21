@@ -78,13 +78,14 @@ it('RZ-012 PLAT-025 Rabakz TV scoreboard and final results fit four teams with a
           view:rabakz.publicView({...state,phase:final?'over':'scoreboard'}),
           width:1920,height:1080,reduced:true
         }),document.body);
-        window.drawRabakzFooter = (reveal) => {
+        window.drawRabakzFooter = ({reveal,counts,locked}) => {
           const question = scenario('open', 8);
-          const state = {...question, teams:true, teamScores:[300,200,100,0],
-            players:question.players.map((p,i)=>({...p,streak:i===0?3:0,info:{...p.info,team:reveal?i%4:i<5?0:i-4,name:'Long player name '+(i+1)}}))};
-          const view = rabakz.publicView({...state,phase:reveal?'reveal':'question'});
+          const state = {...question, teams:true, teamScores:counts.map((_,i)=>1500-i*100),
+            players:question.players.map((p,i)=>({...p,score:1500,streak:i===0?3:0,info:{...p.info,team:counts.findIndex((_,id)=>i<counts.slice(0,id+1).reduce((a,b)=>a+b,0)),name:'Long player name '+(i+1)}}))};
+          const raw = rabakz.publicView({...state,phase:reveal?'reveal':'question'});
+          const view = {...raw,players:raw.players.map((p,i)=>({...p,lockedOut:locked&&i===0}))};
           render(null,document.body);
-          render(h(RabakzScreen,{view:reveal?{...view,winners:[view.players[0]],teamAwards:[150,0,0,0]}:view,width:1920,height:1080,reduced:true}),document.body);
+          render(h(RabakzScreen,{view:reveal?{...view,winners:[view.players[0]],teamAwards:counts.map((_,i)=>i===0?150:0)}:view,width:1920,height:1080,reduced:true}),document.body);
         };
         window.drawRabakz(false);` : undefined }] });
   const output = Array.isArray(bundle) ? bundle[0] : bundle;
@@ -116,13 +117,25 @@ it('RZ-012 PLAT-025 Rabakz TV scoreboard and final results fit four teams with a
         return r.width > 0 && r.height > 0 && r.left >= 55 && r.top >= 55 && r.right <= 1865 && r.bottom <= 1025;
       }))).toBe(true);
     }
-    for (const reveal of [false, true]) {
-      await page.evaluate(reveal => { (Reflect.get(window, 'drawRabakzFooter') as (reveal: boolean) => void)(reveal); }, reveal);
+    for (const layout of [
+      { reveal: false, counts: [5, 1, 1, 1], locked: true },
+      { reveal: true, counts: [5, 1, 1, 1], locked: false },
+      { reveal: true, counts: [1, 1, 1, 5], locked: false },
+      { reveal: false, counts: [3, 3, 2], locked: false },
+    ]) {
+      const { reveal } = layout;
+      await page.evaluate(layout => { (Reflect.get(window, 'drawRabakzFooter') as (layout: { reveal: boolean; counts: number[]; locked: boolean }) => void)(layout); }, layout);
       await page.waitForFunction(() => document.querySelector('.rz-answered-teams') !== null);
       expect(await page.locator('.rz-frame').getAttribute('data-fit')).toBe('fits');
       expect(await page.locator('.rz-team-player').count()).toBe(8);
+      expect(await page.locator('.rz-team-score').first().textContent()).toContain('1500');
+      if (layout.locked) {
+        const mark = page.locator('.rz-team-player').first().locator('.rz-team-status-mark');
+        expect(await mark.textContent()).toContain('⊘');
+        expect(await mark.evaluate(node => { const box = node.getBoundingClientRect(); return getComputedStyle(node).display !== 'none' && box.width > 0 && box.height > 0; })).toBe(true);
+      }
       if (reveal) expect(await page.locator('.rz-outcome').textContent()).toContain('Streak 3 · +50 bonus');
-      expect(await page.locator('.rz-answered-team, .rz-team-player, .rz-outcome').evaluateAll(nodes => nodes.every(node => {
+      expect(await page.locator('.rz-answered-team, .rz-team-player, .rz-outcome, .rz-team-player-name, .rz-team-status-mark, .rz-team-score').evaluateAll(nodes => nodes.every(node => {
         const r = node.getBoundingClientRect();
         return r.width > 0 && r.height > 0 && r.left >= 55 && r.top >= 55 && r.right <= 1865 && r.bottom <= 1025;
       }))).toBe(true);
