@@ -1,4 +1,4 @@
-# A-15 — versus arena bakes, round 2
+# A-15 — versus arena bakes, round 3
 
 TR-052, TR-057, TR-051, TR-058, PERF-023, PERF-024; D-347, D-281,
 D-331, D-358. Prepare the three catalogue arenas for integrator rendering.
@@ -29,7 +29,7 @@ The existing screen uses matchingBake, trim offsets and pre-uploaded textures.
 ## T-14b integration handoff
 
 TV wiring deliberately waits for T-14b to merge first. Keep the assets.ts preload
-and its full/half arena tests. No versus-model.ts or screen.ts changes in A-15.
+and its full/half arena tests. Historical round-2 boundary: no versus-model.ts or screen.ts changes until T-14b merges. Round 3 now integrates the screen (see below).
 After T-14b merges, resolve the selected definition with
 `roundLevel({ levelId: view.roundLevelId, versus: true })` (or its versus model's
 already resolved `Level`). For arena-1, arena-2 and arena-3, call
@@ -157,3 +157,103 @@ pending T-14b wiring and integrator rendering/review.
 Integrator: merge T-14b first and apply the TV handoff above, then render only the
 three new arena jobs, pack and inspect the outputs before acceptance. Existing
 jobs are fresh and need no refresh. Record actual transfer/decoded totals.
+
+
+## Round-3 TV integration (TR-052, TR-057, TR-058; D-347)
+
+T-14b is present. Its screen already resolves roundLevel with versus=true,
+uses matchingBake, applies packed logical trim and assets.divisor, and uploads
+textures before readiness. Retained that path and the versus camera translation
+(versusProjectY(0,height) minus co-op projectY(0,height)); station and cook
+coordinates do not receive the trim offset. Co-op behaviour is unchanged.
+
+Versus now requires the selected arena bake and matching station anchors immediately
+after preload, before creating the renderer. Missing/invalid arena data destroys
+loaded assets and rejects readiness rather than drawing the placeholder tile floor.
+The existing generated tutorial/co-op fallback remains available.
+
+screen.test.ts mounts all three arenas at full and half detail using the real
+packed manifest/anchor sidecars. It checks selected preload arguments, texture,
+trim, scale, upload before return, no generated arena floor, all station identities
+and projected anchors (within 2 px), no subsequent preload on update, and rejection
+before renderer allocation for invalid anchors. Existing assets tests retain all
+six arena preload cases. The PERF-001 reachable hot-path scanner passes.
+
+New, deliberately **unrun** DOM test:
+`games/tabao-rush/host/arena-bakes.dom.test.ts`,
+“TR-052/TR-057/TR-058 shows each packed arena beneath the versus HUD at both details”.
+It serves production modules with Vite, mounts real Pixi and packed assets, checks
+the selected bake request and readiness, and saves six 1920×1080 review screenshots
+to `/tmp/A-15-arena-{1,2,3}-{full,half}.png`. It is a visual review aid, not a claim
+of browser acceptance or pixel comparison. No browser or DOM test was run.
+
+### Packed per-round budgets
+
+Read directly from assets/dist/manifest.json rounds[arena].totals. All values
+are bytes; transfer includes the manifest's round accounting. Decoded totals
+are packed RGBA assets; runtime HUD/tutorial textures remain additional and
+are measured separately by screen.ts's deduplicated uploadedTextureBytes.
+
+| Arena | Full transfer | Half transfer | Full decoded | Half decoded |
+|---|---:|---:|---:|---:|
+| arena-1 | 4,317,874 | 2,802,210 | 65,867,984 | 18,729,524 |
+| arena-2 | 4,323,319 | 2,803,037 | 65,867,984 | 18,729,524 |
+| arena-3 | 4,314,063 | 2,800,009 | 65,867,984 | 18,729,524 |
+
+Every packed round passes PERF-023 (≤8,000,000) and PERF-024 (≤256,000,000).
+The referenced `uat/evidence/A-15-arena-bakes/renders/README.md` and its directory
+are absent in this checkout; no rendered PNG visual review is claimed here.
+
+### Round-3 checks
+
+All commands use PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false and
+VITEST_MAX_WORKERS=2. No installs, git, rendering, packing, browser/DOM execution,
+or full workspace suite.
+
+Named targeted run (assets.test.ts, screen.test.ts, versus-model.test.ts,
+text.test.ts), real output:
+
+```text
+ Test Files  4 passed (4)
+      Tests  66 passed (66)
+   Start at  14:53:14
+   Duration  5.55s (transform 542ms, setup 0ms, import 1.06s, tests 5.75s, environment 0ms)
+```
+
+After moving the invalid-bake rejection before renderer creation and adding its
+assertions, only the affected screen suite was rerun:
+
+```text
+ Test Files  1 passed (1)
+      Tests  22 passed (22)
+   Start at  14:54:28
+   Duration  4.30s (transform 365ms, setup 0ms, import 486ms, tests 3.73s, environment 0ms)
+```
+
+Initial checks caught an unavailable root Vite type import, an inline HTML
+spacing-lint false positive, and test typing/lint issues; corrected locally.
+
+## Round-3 Close-out
+
+TV integration and non-browser coverage complete in the host lane. Assets and
+co-op drawing remain unchanged. No git command or commit was made, as requested.
+
+## Round-3 Requests
+
+Integrator: run the named DOM test in the batch UAT layer, inspect its six images
+for arena/HUD alignment and clearance, and supply or locate the missing rendered
+review evidence before visual acceptance. Update shared trackers after review.
+
+Final `pnpm exec tsc -b tsconfig.build.json`: exit 0, stdout/stderr empty.
+Final changed-file ESLint command (real result: exit 0, stdout/stderr empty):
+
+```sh
+PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false VITEST_MAX_WORKERS=2 pnpm exec eslint games/tabao-rush/host/screen.ts games/tabao-rush/host/screen.test.ts games/tabao-rush/host/arena-bakes.dom.test.ts --max-warnings 0
+```
+
+Design lint real output (exit 0):
+
+```text
+$ node tools/lint_design.mjs
+design lint passed: 694 file(s) scanned
+```
