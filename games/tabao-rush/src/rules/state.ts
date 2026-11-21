@@ -1,3 +1,4 @@
+import type { LevelSelection } from '../level-select';
 import type { BotPlan } from './bots';
 import type { Tutorial } from './tutorial';
 import type { CookPick } from './cook-picker';
@@ -121,7 +122,9 @@ export interface TabaoState {
   readonly botCrates?: Readonly<Record<string, number>>;
   readonly botParking?: readonly number[];
   readonly botPlans?: Readonly<Record<string, BotPlan>>;
-  readonly phase?: 'pick' | 'tutorial' | 'play';
+  readonly phase?: 'pick' | 'tutorial' | 'play' | 'level-select' | 'level-back';
+  readonly selection?: LevelSelection;
+  readonly progress?: Readonly<Record<string, number>>;
   readonly tutorial?: Tutorial;
   readonly picks?: readonly CookPick[];
   readonly pickRevision?: number;

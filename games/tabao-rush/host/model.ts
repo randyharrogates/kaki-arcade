@@ -14,7 +14,8 @@ export interface View {
   readonly standings?: readonly {readonly team:number;readonly place:number;readonly score:number;readonly extras:{readonly rawPoints:number;readonly stars:number;readonly cooks:number}}[];
   readonly trolley?: { readonly index: number; readonly tile: number; readonly blockedSince?: number };
   readonly roundLevelId?: string | undefined;
-  readonly phase?: 'pick' | 'tutorial' | 'play';
+  readonly phase?: 'pick' | 'tutorial' | 'play' | 'level-select' | 'level-back';
+  readonly levelSelect?: { readonly index: number; readonly leader: string; readonly best: Readonly<Record<string, number>> };
   readonly tutorial?: Tutorial;
   readonly picks?: readonly CookPick[];
   readonly heads?: Readonly<Record<string,string>>;

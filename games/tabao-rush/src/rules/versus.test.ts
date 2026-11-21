@@ -2,7 +2,7 @@ import * as fs from 'node:fs';
 import { expect, it } from 'vitest';
 import { createInputFrame } from '@kaki/sim-core';
 import { BUTTON, createTick, STEP_MS } from '@kaki/platform';
-import { conformanceTimeout, formatReport, fuzzScript, makePlayers, readSources, runConformance } from '@kaki/platform/kit';
+import { checkResults, conformanceTimeout, formatReport, fuzzScript, makePlayers, readSources, runConformance } from '@kaki/platform/kit';
 import { ARENAS, FIRST_KITCHEN } from '../levels/catalogue';
 import { compileLevel, loadLevel } from '../levels/loader';
 import { validateLevel } from '../levels/validator';
@@ -137,6 +137,11 @@ it('TR-052 TR-056 oversized team keeps excess players watching', () => {
   expect(s.players.find(p => p.id === watcher.id)?.spectating).toBe(true);
   expect(tabaoRush.controllerLayout(s, watcher.id).controls).toEqual([{ kind: 'text', id: 'watch', text: 'Watch until the next round' }]);
   expect(s.picks).toHaveLength(7);
+  const playing = tabaoRush.step({ ...s, phase: 'play' }, createTick(), STEP_MS);
+  const result = versusResults({ ...playing, kitchens: required(playing.kitchens).map((k, i) => ({ ...k, score: i ? 300 : 800 })) });
+  expect(checkResults(result, players)).toEqual([]);
+  expect(result.players.find(p => p.id === watcher.id)).toMatchObject({ score: 0, place: 8 });
+  expect(result.players.filter(p => p.score === 100).map(p => p.place)).toEqual([5, 5, 5]);
 });
 it('TR-052 late leave uses time averaged cooks; equal half-up scores draw', () => {
   let s = setup();
@@ -159,12 +164,15 @@ it('TR-009 arena 2 column-three throw lands on accessible floor and is retrieved
   s = pressStep(s, id);
   expect(s.inventory.held[id]?.ingredient).toBe('rice');
 });
-it.each([0, 2])('TR-058 arena index %i cannot throw across the centre', index => {
-  let s = face(hold(setup(index), 0, { ingredient: 'rice' }), 0, 22);
-  s = pressStep(s, cookId(s, 0), BUTTON.FACE_TOP);
+it.each([[0, 0], [0, 1], [2, 0], [2, 1]])('TR-058 arena index %i team %i cannot throw across the centre', (index, team) => {
+  let s = face(hold(setup(index), team, { ingredient: 'rice' }), team, 22);
+  s = pressStep(s, cookId(s, team), BUTTON.FACE_TOP);
   const flight = s.inventory.flights[0];
   expect(flight?.place.kind).toBe('flight');
-  if (flight?.place.kind === 'flight') expect(flight.place.end.x).toBeLessThan(7);
+  if (flight?.place.kind === 'flight') {
+    if (team === 0) expect(flight.place.end.x).toBeLessThan(7);
+    else expect(flight.place.end.x).toBeGreaterThan(8);
+  }
 });
 it.each([0, 1])('TR-058 busy sink team %i still receives sabo on an arc beside it', team => {
   let s = face(hold(setup(2), team, { kind: 'dirty-plate', container: 'plate' }), team, team ? 68 : 66);
@@ -175,6 +183,8 @@ it.each([0, 1])('TR-058 busy sink team %i still receives sabo on an arc beside i
   s = pressStep(s, cookId(s, team));
   const flight = s.sabo?.[0]; expect(flight).toBeDefined();
   expect(s.saboEvents?.at(-1)?.type).toBe('launched');
+  const shown = (tabaoRush.publicView(s) as { items: readonly Item[] }).items;
+  expect(shown.some(i => i.id === flight?.item.id)).toBe(false);
   s = advanceVersus({ ...s, tick: s.tick + SABO_FLIGHT });
   expect(s.sabo).toEqual([]); expect(s.stations?.[sink.tile]?.content).toEqual(occupied);
   expect(s.saboEvents?.at(-1)).toMatchObject({ type: 'landed', sink: sink.tile });
@@ -200,7 +210,7 @@ it.each(ARENAS)('TR-057 $id detects asymmetric collision, spawns and extra team-
 
 // Supply/order capacity probe: recipe preparation and travel are fixture-assisted;
 // pantry consumption, order arrival, service, expiry, clock and stars run through step.
-it.each([0, 2])('TR-058 arena index %i four-cook kitchens have two-star supply throughput', index => {
+it.each([0, 2])('TR-058 arena index %i four-cook kitchen supply ceiling', index => {
   let s = setup(index);
   let pending: number | undefined;
   const taken = [0, 0];
@@ -223,7 +233,7 @@ it.each([0, 2])('TR-058 arena index %i four-cook kitchens have two-star supply t
   expect(teams.every(t => t.extras.stars >= 2)).toBe(true);
   if (process.env.T14A_THROUGHPUT_EVIDENCE === '1') {
     const dir = 'uat/evidence/T-14a-versus-rules'; fs.mkdirSync(dir, { recursive: true });
-    fs.writeFileSync(`${dir}/throughput-arena-${String(index + 1)}.json`, JSON.stringify({ arena: s.level.id, steps: s.tick, cooksPerTeam: 4, pantryTaken: taken, method: 'Fixture-assisted preparation and travel; real step pantry, orders, service, expiry and stars', teams }, null, 2));
+    fs.writeFileSync(`${dir}/throughput-arena-${String(index + 1)}.json`, JSON.stringify({ arena: s.level.id, steps: s.tick, cooksPerTeam: 4, pantryTaken: taken, method: 'Supply ceiling only: fixture-assisted preparation and travel; not end-to-end two-star evidence', teams }, null, 2));
   }
 });
 
@@ -238,4 +248,86 @@ it('TR-052 equal published scores draw when team 1 has more raw points', () => {
   const s = setup();
   const result = versusResults({ ...s, kitchens: required(s.kitchens).map((k, i) => ({ ...k, score: 1000 + i, cookSteps: 4, elapsedSteps: 1 })) });
   expect(result.teams.map(t => [t.team, t.place, t.score])).toEqual([[0, 1, 250], [1, 1, 250]]);
+});
+
+it.each([false, true])('TR-052 decisive player ranking conforms, uneven=%s', uneven => {
+  const players = uneven ? people.filter(p => p.team === 1 || p.seat === 1) : people;
+  const s = setup(0, players);
+  const result = tabaoRush.results({ ...s, kitchens: required(s.kitchens).map((k, i) => ({ ...k, score: i ? 1000 : 1200 })) });
+  expect(checkResults(result, players)).toEqual([]);
+  expect(result.teams?.map(t => t.place)).toEqual([1, 2]);
+  expect(result.players.map(p => p.place)).toEqual(uneven ? [1, 2, 2, 2, 2] : [1, 1, 1, 1, 5, 5, 5, 5]);
+});
+it('TR-058 round end clears published sabo events', () => {
+  const s = setup(2);
+  const ended = tabaoRush.step({ ...s, tick: s.endTick, saboEvents: [{ type: 'landed', step: s.endTick - 1, sink: 59, tile: 59 }] }, createTick(), STEP_MS);
+  expect(ended.saboEvents).toEqual([]);
+  expect(tabaoRush.publicView(ended)).toMatchObject({ saboEvents: [] });
+});
+it.each([0, 1])('TR-058 sink filled mid-flight gives team %i plate a short hop', team => {
+  let s = face(hold(setup(2), team, { kind: 'dirty-plate', container: 'plate' }), team, team ? 68 : 66);
+  s = pressStep(s, cookId(s, team));
+  const flight = required(s.sabo?.[0]), sink = required(s.stations?.[flight.sink]);
+  const occupied: Item = { id: 2000, kind: 'dirty-plate', place: { kind: 'counter', tile: sink.tile } };
+  s = advanceVersus({ ...s, tick: flight.due, saboEvents: [], stations: { ...s.stations, [sink.tile]: { ...sink, content: occupied } } });
+  const hop = required(s.sabo?.[0]);
+  expect(hop.start).toEqual(flight.end);
+  expect(hop.end).not.toEqual(flight.end);
+  expect(hop.due - hop.startStep).toBe(9);
+  expect(s.saboEvents).toEqual([]);
+  expect(s.inventory.floorCount).toBe(0);
+  s = advanceVersus({ ...s, tick: hop.due });
+  const tile = Math.floor(hop.end.y) * s.level.width + Math.floor(hop.end.x);
+  expect(s.sabo).toEqual([]);
+  expect(s.stations?.[sink.tile]?.content).toEqual(occupied);
+  expect(s.inventory.floor[tile]?.[0]?.id).toBe(flight.item.id);
+  expect(s.saboEvents).toEqual([{ type: 'landed', step: hop.due, sink: sink.tile, tile }]);
+});
+
+it('TR-058 refuses late sabo launches and lands a late fallback without a hop', () => {
+  let s = face(hold(setup(2), 0, { kind: 'dirty-plate', container: 'plate' }), 0, 66);
+  const late = { ...s, tick: s.endTick - SABO_FLIGHT - 9 };
+  expect(itemPress(late, cookId(late, 0), 'cross')).toBe(late);
+  s = pressStep(s, cookId(s, 0));
+  const flight = required(s.sabo?.[0]), sink = required(s.stations?.[flight.sink]);
+  // Shorten the fixture round after launch to exercise the defensive landing guard.
+  s = { ...s, tick: flight.due, endTick: flight.due + 9,
+    stations: { ...s.stations, [sink.tile]: { ...sink, content: { id: 2000, kind: 'dirty-plate', place: { kind: 'counter', tile: sink.tile } } } } };
+  s = tabaoRush.step(s, createTick(), STEP_MS);
+  expect(s.sabo).toEqual([]);
+  expect(s.saboEvents?.[0]).toMatchObject({ type: 'landed', step: flight.due });
+  expect(s.inventory.floorCount).toBe(1);
+  while (s.tick < s.endTick) s = tabaoRush.step(s, createTick(), STEP_MS);
+  expect(s.sabo).toEqual([]);
+});
+it('TR-058 occupied planned adjacent counter re-hops through step', () => {
+  let s = face(hold(setup(2), 0, { kind: 'dirty-plate', container: 'plate' }), 0, 66);
+  const sink = required(Object.values(required(s.stations)).find(st => st.type === 'sink' && st.kitchen === 'team-1'));
+  const adjacent = sink.tile - s.level.width;
+  // Fixture adds a free adjacent counter and fallback floor for counter-first selection.
+  s = { ...s, level: { ...s.level, tiles: s.level.tiles.map((tile, i) => i === adjacent ? { kind: 'counter' as const } : i === sink.tile - 1 ? { kind: 'floor' as const } : tile) },
+    stations: { ...s.stations, [sink.tile]: { ...sink, content: { id: 2000, kind: 'dirty-plate', place: { kind: 'counter', tile: sink.tile } } } } };
+  s = pressStep(s, cookId(s, 0));
+  const flight = required(s.sabo?.[0]);
+  expect(flight.end).toEqual({ x: adjacent % s.level.width + 0.5, y: Math.floor(adjacent / s.level.width) + 0.5 });
+  const occupied: Item = { id: 2001, kind: 'plate', place: { kind: 'counter', tile: adjacent } };
+  s = { ...s, inventory: { ...s.inventory, counters: { ...s.inventory.counters, [adjacent]: occupied } } };
+  while (s.tick <= flight.due) s = tabaoRush.step(s, createTick(), STEP_MS);
+  const hop = required(s.sabo?.[0]);
+  expect(hop.start).toEqual(flight.end);
+  expect(hop.end).not.toEqual(flight.end);
+  expect(hop.due - hop.startStep).toBe(9);
+  expect(s.saboEvents).toEqual([]);
+  while (s.tick <= hop.due) s = tabaoRush.step(s, createTick(), STEP_MS);
+  expect(s.sabo).toEqual([]);
+  expect(s.inventory.counters[adjacent]).toEqual(occupied);
+  const tile = Math.floor(hop.end.y) * s.level.width + Math.floor(hop.end.x);
+  expect(s.inventory.floor[tile]?.[0]?.id).toBe(flight.item.id);
+  expect(s.saboEvents).toEqual([{ type: 'landed', step: hop.due, sink: sink.tile, tile }]);
+});
+it('TR-058 co-op round-end event clearing keeps saboEvents absent', () => {
+  const s = tabaoRush.init(1, makePlayers(1, false), {}, { ...context, teams: false });
+  const ended = tabaoRush.step({ ...s, phase: 'play', tick: s.endTick, serviceEvents: [{ type: 'served', dish: 'chicken-rice', cook: cookId(s, 0), seat: 1, step: s.endTick - 1, counter: 0 }] }, createTick(), STEP_MS);
+  expect(ended).not.toHaveProperty('saboEvents');
+  expect(ended.serviceEvents).toEqual([]);
 });

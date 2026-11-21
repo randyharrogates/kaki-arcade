@@ -138,7 +138,7 @@ layout functions named below are in `tools/boards/board3_template.html`. Every s
 - **Game picker: 2A** (`pickA`): the highlighted game 1.618 times the width of the others.
 - **Team setup** (`teams`): red left, blue right, unassigned in the middle.
 - **Rabakz question: 3A** (`rzA`): picture beside the question at 1 : 1.618, answers in a
-  2 × 2 block matching the phone. **No timer is drawn** (RZ-004 as changed); the "Answered"
+  2 × 2 block matching the phone. the time limit is a thin emptying bar under the question, seconds shown for the last 5 (RZ-004, D-351; Randy, 2026-11-21); the "Answered"
   row also shows who is locked out.
 - **Rabakz reveal** (`rzReveal`), **results** (`results`): as shown.
 - **Ali Bomb table: 4B** (`ppB`): players down the left with Picking or Picked, the grid in

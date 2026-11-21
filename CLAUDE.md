@@ -86,6 +86,17 @@ Full text and the review checklist are in `docs/DESIGN.md`. In brief:
 
 Use design tokens from `packages/ui` only. No one-off colours, spacing values or timings.
 
+## Phone is a controller (Randy, 2026-11-21, D-355 — important)
+
+- As far as possible the phone is a **controller** and every **selection is made on the TV**: the
+  phone moves a highlight on the big screen (stick or D-pad) and confirms with Circle / goes back
+  with Cross. Do not put lists, menus, pickers or choice buttons on the phone for something the TV
+  shows.
+- **Exception: privacy.** A choice is made on the phone only when other players must not see it:
+  Rabakz answering a question, and Ali Bomb picking a card on the grid. Anything else needs a
+  logged reason in `docs/DECISIONS.md`.
+- Review every new phone screen against this rule.
+
 ## Architecture rules
 
 - **Host is authoritative.** The big screen's browser runs the simulation. Phones send inputs

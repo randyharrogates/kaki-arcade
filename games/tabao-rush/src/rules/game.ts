@@ -1,3 +1,4 @@
+import { readProgress, saveProgress } from '../level-progress';
 import { advanceVersus, versusResults } from './versus';
 import { advanceTrolley, initialTrolley, trolleyCollision } from './trolley';
 import { botInputs } from './bots';
@@ -63,7 +64,7 @@ function initialiseRound(seed: number, players: readonly PlayerInfo[], options: 
   if (versus && (players.some(p => p.team === undefined) || !players.some(p => p.team === 0) || !players.some(p => p.team === 1))) throw new Error('Versus needs at least one person on each team');
   const rng = createRng(seed), level = roundLevel({ ...options, versus });
   let state: TabaoState = {
-    phase: 'pick', pickRevision: 0,
+    phase: 'pick', pickRevision: 0, progress: readProgress(context.saved),
     ...(versus ? { versus: true } : {}),
     ...(!versus && context.firstInRoom ? { tutorial: { step: 0, done: [] } } : {}),
     inventory: inventory(),
@@ -90,8 +91,8 @@ export const tabaoRush: GameModule<TabaoState> = {
     if (state.phase === 'pick') return pickStep(state, inputs);
     if (state.phase === 'tutorial') return tutorialStep(state, inputs);
     const end = endTick(state);
-    if (state.tick >= end) return state.orderEvents?.length || state.serviceEvents?.length
-      ? { ...state, orderEvents: [], serviceEvents: [] } : state;
+    if (state.tick >= end) return state.orderEvents?.length || state.serviceEvents?.length || state.saboEvents?.length
+      ? { ...state, orderEvents: [], serviceEvents: [], ...(state.versus ? { saboEvents: [] } : {}) } : state;
     if (end !== state.endTick) state = { ...state, endTick: end };
     state = advanceVersus(prepareStations(ensureOrders(advanceTrolley(state.saboEvents?.length ? { ...state, saboEvents: [] } : state))));
     const driven = botInputs(prepareStations(ensureOrders(state)), inputs);
@@ -142,7 +143,8 @@ export const tabaoRush: GameModule<TabaoState> = {
   },
   publicView(state) {
     const prepared = prepareStations(state.phase === 'tutorial' ? state : ensureOrders(state));
-    const inTransit = new Set(prepared.returns?.map((r) => r.item.id));
+    // A sabo plate in flight is drawn on its arc (publicView.sabo), never still in the launcher's hands.
+    const inTransit = new Set([...(prepared.returns?.map((r) => r.item.id) ?? []), ...(prepared.sabo ?? []).map((f) => f.item.id)]);
     return {
       phase: state.phase ?? 'play',
       ...(state.versus ? { versus: true, pantry: state.pantry ?? null, gold: state.gold ?? null, sabo: state.sabo ?? [], saboEvents: state.saboEvents ?? [], standings: versusResults(prepared).teams } : {}),
@@ -201,6 +203,7 @@ export const tabaoRush: GameModule<TabaoState> = {
       })),
     };
   },
+  save: saveProgress,
   assets: () => [],
   secrets: () => [],
 };

@@ -10,6 +10,7 @@ export const PANTRY_REFILL = secondsToSteps(4);
 export const PANTRY_PLATE_REFILL = secondsToSteps(6);
 export const GOLD_INTERVAL = secondsToSteps(30);
 export const SABO_FLIGHT = secondsToSteps(0.377);
+const SABO_HOP = secondsToSteps(0.144);
 const tiles = (state: TabaoState, kind: string) => state.level.twists?.find(t => t.kind === kind)?.tiles ?? [];
 
 /** All adjacent candidates stay in the destination kitchen; counters win over floor. */
@@ -44,6 +45,14 @@ export function advanceVersus(state: TabaoState): TabaoState {
     const planned = Math.floor(flight.end.y) * state.level.width + Math.floor(flight.end.x);
     const tile = planned === sink.tile && sink.content || state.inventory.counters[planned] ? besideSink(state, sink.tile) : planned;
     if (tile === undefined) continue;
+    if (tile !== planned && state.tick + SABO_HOP < state.endTick) {
+      state = { ...state, sabo: (state.sabo ?? []).map(f => f !== flight ? f : {
+        ...flight, start: flight.end,
+        end: { x: tile % state.level.width + 0.5, y: Math.floor(tile / state.level.width) + 0.5 },
+        startStep: state.tick, due: state.tick + SABO_HOP,
+      }) };
+      continue;
+    }
     const item: Item = { ...flight.item, place: { kind: (tile === sink.tile ? 'counter' : state.level.tiles[tile]?.kind === 'counter' ? 'counter' : 'floor'), tile } };
     state = { ...state, sabo: (state.sabo ?? []).filter(f => f !== flight),
       saboEvents: [...(state.saboEvents ?? []), { type: 'landed', step: state.tick, sink: sink.tile, tile }],
@@ -71,7 +80,7 @@ export function versusCross(state: TabaoState, cook: Cook): TabaoState | undefin
   const hatches = tiles(state, 'sabo');
   if (hatches.includes(tile)) {
     const team = state.players.find(p => p.id === cook.id)?.team;
-    if (team === undefined || tile !== hatches[team] || held?.kind !== 'dirty-plate' || state.tick + SABO_FLIGHT >= state.endTick) return state;
+    if (team === undefined || tile !== hatches[team] || held?.kind !== 'dirty-plate' || state.tick + SABO_FLIGHT + SABO_HOP >= state.endTick) return state;
     const sink = Object.values(state.stations ?? {}).find(s => s.type === 'sink' && s.kitchen !== cook.kitchen);
     if (!sink) return state;
     const landing = sink.content || state.sabo?.some(f => f.sink === sink.tile) ? besideSink(state, sink.tile) : sink.tile;
@@ -112,8 +121,9 @@ export function versusResults(state: TabaoState) {
   });
   for (const row of teams) row.place = teams.some(other => other.score > row.score) ? 2 : 1;
   teams.sort((a, b) => a.place - b.place || a.team - b.team);
-  return { mode: 'teams' as const, teams: teams.map(row => ({ team: row.team, place: row.place, score: row.score, extras: row.extras })), players: state.players.filter(p => !p.bot).map(p => {
-    const team = teams.find(t => t.team === p.team);
-    return { id: p.id, place: team?.place ?? 1, score: team?.score ?? 0, joinedMidGame: p.joinedMidGame };
-  }).sort((a, b) => a.place - b.place) };
+  const players = state.players.filter(p => !p.bot).map(p => ({
+    id: p.id, place: 1, score: p.spectating ? 0 : teams.find(t => t.team === p.team)?.score ?? 0, joinedMidGame: p.joinedMidGame,
+  }));
+  for (const row of players) row.place = 1 + players.filter(other => other.score > row.score).length;
+  return { mode: 'teams' as const, teams: teams.map(row => ({ team: row.team, place: row.place, score: row.score, extras: row.extras })), players: players.sort((a, b) => a.place - b.place) };
 }
