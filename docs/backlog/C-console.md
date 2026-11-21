@@ -64,6 +64,7 @@ Rules for working an issue are in `../PLAN.md` §5 and §6. Status: `todo` · `d
 | C-40 | Lobby at 1280 × 720 (batch UAT C-07): a named seat wraps its name to two lines and its status row drops below the others; "Scan to join" wraps on empty seats. Seat names and status rows align at 720p and 1080p | PLAT-004 | C-37c | 2 | merged 2026-11-21 (C-07 rerun in the batch; join-reveal check open) |
 | C-41 | Credits page scrolls at 1280 px and wider (batch UAT X-10): fit every credit, including the R-13 photo credits, on one screen at 1280 × 720 and 1920 × 1080 without scrolling, as X-10 and legal.dom measure (D-232) | RZ-021, DATA-004 | X-10 | 2 | closed unmerged (D-381: R-13 scrolls Credits on purpose) |
 | C-42 | Phone remote presses dropped in a fresh room (batch UAT X-11, debug 2026-11-21): the phone sends console-menu (and console-settings-*) actions with `viewRev: null`/`0`; `view-channel.ts` passes a null revision only for remove-player and rejoin-seat, so the leader cannot move the TV picker until a game view has been sent. Let room/shell console controls through the view channel; test the real browser.ts path | PLAT-020, PLAT-025, PLAT-006 | C-37b | 1 | merged b361eeeb |
+| C-43 | C-07's seat-reveal check read the nested Remove control's `.incoming` layer (unmasked) instead of the seat's own; the mask was never removed (D-090(e), D-092(e)). Script now reads `:scope > .overlap` layers; keyframe regression test added. Batch UAT triage. | PLAT-004 | C-07 | — | merged |
 
 ## Carried from reviews
 

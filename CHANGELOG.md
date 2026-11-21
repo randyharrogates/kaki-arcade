@@ -2,6 +2,9 @@
 
 Newest first. One entry per closed slice, naming the requirement IDs.
 
+## 2026-11-21 — C-43 lobby reveal check merged
+- C-07's seat-reveal check now reads the seat's own overlap layers; the masked reveal was always there. C-07 passes. (PLAT-004)
+
 ## 2026-11-21 — C-42 phone remote in a fresh room merged
 - The host's view channel let the leader's console-menu and console-settings presses through without a view revision, so the phone remote moves the TV picker and changes Settings before any game view exists (found by the batch UAT X-11). Rabakz continue still needs a revision. (PLAT-006, PLAT-020, PLAT-025)
 
