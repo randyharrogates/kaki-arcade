@@ -48,11 +48,14 @@ export default async function phoneLayouts(h) {
         assert.equal(await leader.getByRole('button', { name: 'Skip', exact: true }).count(), ['answering','locked-out','unlocked','locked-in','four-longest-options'].includes(name) ? 1 : 0, 'Leader Skip follows the question phase at every capture');
         await resizeViewport(phone, { width, height });
         await phone.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+        assert.equal(await h.settleAnimations(phone), false, 'Phone layout transition must settle before measuring');
         const failures = await phone.locator('.ka-layout-engine:not(.ka-layout-ghost) button').evaluateAll(buttons => buttons.flatMap(button => {
           const b = button.getBoundingClientRect();
-          return b.width < 89 || b.height < 68 || b.left < 0 || b.top < 0 || b.right > innerWidth + 1 || b.bottom > innerHeight + 1 ? [button.textContent] : [];
+          const wakeTop = document.querySelector('.ka-controller-wake')?.getBoundingClientRect().top ?? innerHeight;
+          return b.bottom > wakeTop + 1 || b.width < 89 || b.height < 68 || b.left < 0 || b.top < 0 || b.right > innerWidth + 1 || b.bottom > innerHeight + 1 ? [button.textContent] : [];
         }));
-        assert.deepEqual(failures, [], 'In-play targets fit and meet 89 × 68 floors');
+        if (failures.length) await h.shot(`${name}-layout-fault-${String(width)}-phone${String(i + 1)}`, phone);
+        assert.deepEqual(failures, [], `Settled in-play targets fit above the wake band and meet 89 × 68 floors (${name}, ${String(width)})`);
         const labelFaults = await phone.locator('.ka-layout-options button').evaluateAll(buttons => buttons.map(button => {
           const label = button.querySelector('span'); if (!label) return 'no label';
           const style = getComputedStyle(label), size = parseFloat(style.fontSize);
@@ -96,12 +99,15 @@ export default async function phoneLayouts(h) {
   for (const [i,phone] of phones.entries()) {
     // D-355: the phone shows a pause remote; the private strip returns on Resume.
     await phone.locator('.phone-game-page[data-paused="true"]').waitFor();
-    assert.equal(await phone.locator('.ka-private-panel:not(.ka-private-ghost)').count(), 0, 'D-355 pause replaces the game panel with the console remote');
+    // Only the host clock is mocked; the phone's crossfade needs real-time settling.
+    assert.equal(await h.settleAnimations(phone), false, 'Phone pause transition must settle');
+    // Preserve the settled screen even if the D-355 assertion below finds an app fault.
     await h.shot(`console-paused-667-phone${String(i+1)}`,phone);
+    assert.equal(await phone.locator('.ka-private-panel:not(.ka-private-ghost)').count(), 0, 'D-355 pause replaces the game panel with the console remote');
   }
   await tvAction(h, leader, 'Resume');
   await h.host.clock.runFor(100);
-  for (const phone of phones) { await phone.locator('.phone-game-page[data-paused="false"]').waitFor(); assert.equal(await phone.locator('.ka-private-panel:not(.ka-private-ghost)').isVisible(), true, 'Private strip returns on Resume'); }
+  for (const phone of phones) { await phone.locator('.phone-game-page[data-paused="false"]').waitFor(); assert.equal(await h.settleAnimations(phone), false, 'Phone resume transition must settle'); assert.equal(await phone.locator('.ka-private-panel:not(.ka-private-ghost)').isVisible(), true, 'Private strip returns on Resume'); }
   await leader.getByRole('button', { name: wrong[0], exact: true }).click();
   await h.host.clock.runFor(100);
   await leader.getByText('Locked out', { exact: true }).waitFor();

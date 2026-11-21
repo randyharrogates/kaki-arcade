@@ -92,6 +92,10 @@
     ],
     "reason": "Exact phone-count assertion"
   },
+  "P-13-steady-mode": {
+    "flags": ["--phones", "3", "--timeout-min", "20", "--max-mb", "32"],
+    "reason": "PP-033 three-phone Steady rounds; solo PP-011 best-score coverage requires a separate --phones 1 invocation"
+  },
   "P-12-shared-cards": {
     "flags": [
       "--phones",

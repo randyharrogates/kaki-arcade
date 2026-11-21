@@ -834,3 +834,59 @@ inspect REPORT.md and screenshots. P-08 uses one phone, C-29d three with frames,
 C-14 the manifest/default eight; production limits remain 20 minutes / 32 MB.
 P-07 remains eight phones / 20 minutes / 24 MB. Visual review and runtime
 confirmation remain with the integrator.
+
+## Round 18 — phone pause settling and Steady invocation (2026-11-22)
+
+- **R-02-phone-layouts (RZ-003, RZ-005 / D-355):** rerun 4 asserted
+  private-panel removal immediately after 100 ms of host time. Phone Web
+  Animations use real time. After the paused marker arrives, explicitly call
+  `h.settleAnimations(phone)` and require success, then save the existing
+  `console-paused-667-phoneN` still before asserting zero non-ghost private
+  panels. Host advancement stays at the existing 100 ms; settling advances no
+  host frames. Resume also settles before checking the returning private panel.
+  The D-355 assertion remains intact and fails if the panel persists.
+- **Image review:** inspected the supplied `08-phone1-failure.png` from
+  `X-14/uat/evidence/R-02-phone-layouts/rerun4-1122/`. It shows the taller Paused
+  header, opaque Rabakz answers, faint remote controls, and Malta/Greece clipped
+  by the Keep your screen on band at a 667 × 375 CSS viewport. This is evidence
+  during a crossfade, not evidence that clipping persists after settling.
+  All paired capture measurements now explicitly settle first and check control
+  bottoms against `.ka-controller-wake`, saving a layout-fault still before a
+  failed bounds assertion. Existing target-size and text assertions remain.
+- **App fault investigation / code paths:** `apps/web/src/menu-controller.ts`
+  (`menuScreen`, `controllerLayout`) selects the pause remote;
+  `apps/web/src/phone-route.tsx` (`GamePhone` rendered layout / ControllerShell /
+  LayoutEngine) passes `privateView={consoleMenu ? null : view.gamePrivateView}`.
+  `packages/controller-kit/src/layout-renderer.ts` clones the outgoing layout,
+  marks its root `.ka-layout-ghost`, and removes it when the fade finishes; its
+  descendant private panel can still match the assertion during the fade.
+  If a matching private panel remains after settling, report an app fault against
+  D-355 in that pause/remote switch; no selector exclusion or workaround was added.
+  For persistent clipping, investigate that header/controls sizing path plus
+  `packages/controller-kit/src/shell.css` (`.ka-controller-board`,
+  `.ka-controller-play`, `.ka-controller-wake`) and LayoutEngine placement.
+  No settled runtime screen was available to establish either persistent fault.
+- **P-13-steady-mode (PP-033, PP-011):** manifest now supplies `--phones 3`,
+  `--timeout-min 20`, `--max-mb 32`. The solo branch independently exercises
+  seeded Steady bests and seven rounds, so it also merits coverage. The existing
+  manifest maps each slice name to one flags object and rerun plans one command
+  per requested name; it cannot express two configurations of the same slice.
+  Kept three phones as requested. Added a dry-run unit test for the exact command.
+
+### Validation
+
+Checks ran one at a time with `VITEST_MAX_WORKERS=2` and
+`PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false`: `tools/uat/rerun.test.ts` — 8 passed;
+`pnpm exec tsc -b` — passed; ESLint on the changed MJS/TS files with
+`--max-warnings 0` — passed; design lint — passed, 734 files scanned.
+
+### Close-out and Requests
+
+No git, DOM/browser tests, UAT runs, app changes or dependencies. Integrator:
+rerun R-02 and inspect settled paused stills, checking both panel removal and the
+wake-band clipping. A retained panel must remain a failing D-355 app fault.
+Check the settled answering/resumed captures for clipping as well; report any
+persistent clipping as an app layout fault using the paths above. Runtime
+confirmation remains outstanding because browser execution is forbidden here.
+Run P-13 through rerun for three phones; separately invoke the shared runner with
+`P-13-steady-mode --phones 1 --timeout-min 20 --max-mb 32` for solo-best coverage.

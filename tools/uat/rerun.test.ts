@@ -39,3 +39,8 @@ it('NFR-TEST refuses a zero-exit child that captures no evidence', async () => {
     expect(stderr.mock.calls.flat().join('')).toContain('no evidence captured');
   } finally { stdout.mockRestore(); stderr.mockRestore(); }
 });
+
+it('PP-033 plans Steady mode with three phones rather than the generic eight', () => {
+  const args = JSON.parse(execFileSync(process.execPath, ['tools/uat/rerun.mjs', '--dry-run', 'P-13-steady-mode'], { encoding: 'utf8' })) as string[];
+  expect(args.slice(1)).toEqual(['tools/uat/run.mjs', 'P-13-steady-mode', '--phones', '3', '--timeout-min', '20', '--max-mb', '32']);
+});
