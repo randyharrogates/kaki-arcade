@@ -137,7 +137,47 @@ async function runSplit(h, split) {
     await until(async () => (await view()).phase === 'reveal', 'reveal');
     const reveal = await view();
     const award = reveal.players.filter(p => p.gained > 0).reduce((sum, p) => sum + p.gained, 0);
-    assert.match(await h.host.locator('.rz-outcome').innerText(), new RegExp(`\\+${String(award)} to (Red|Blue|Gold|Green) team`));
+    // Sample the rendered count-up, not just the public snapshot's final scores.
+    // A bounded stable window includes both team totals and individual player scores.
+    const teams = h.host.locator('.rz-answered-team');
+    const readScores = async () => Promise.all(labels.map(async (_, team) => ({
+      total: await teams.nth(team).locator('header strong').textContent(),
+      gained: await teams.nth(team).locator('header > span:last-child:not(.rz-team-chip)').allTextContents(),
+      players: await teams.nth(team).locator('.rz-team-score').allTextContents(),
+    })));
+    let settled = await readScores();
+    let stableMs = 0;
+    let elapsedMs = 0;
+    while (stableMs < 500 && elapsedMs < 3000) {
+      await h.host.clock.runFor(100); await leader.waitForTimeout(30);
+      const next = await readScores();
+      stableMs = JSON.stringify(next) === JSON.stringify(settled) ? stableMs + 100 : 0;
+      settled = next;
+      elapsedMs += 100;
+    }
+    assert.ok(stableMs >= 500, 'app fault: TV reveal count-up did not settle within 3000 ms');
+    assert.equal((await view()).phase, 'reveal', 'Count-up checks must remain in reveal');
+    for (const [team, scores] of settled.entries()) {
+      const label = required(labels[team], 'team label');
+      const expectedPlayers = reveal.players.filter(p => p.team === team);
+      assert.equal(scores.players.length, expectedPlayers.length, `${label} player score count`);
+      const displayedPlayers = scores.players.map(text => Number(text.replace(/\s*pts\s*$/, '').trim()));
+      assert.ok(displayedPlayers.every(Number.isFinite), 'app fault: nonnumeric TV player score');
+      const expectedTotal = expectedPlayers.reduce((sum, p) => sum + p.score, 0);
+      assert.equal(Number(scores.total), expectedTotal, `app fault: settled ${label} total differs from sum of player scores`);
+      assert.equal(displayedPlayers.reduce((sum, score) => sum + score, 0), expectedTotal,
+        `app fault: settled ${label} displayed player scores differ from public scores`);
+    }
+    const winningPlayer = required(reveal.winners[0], 'reveal winner');
+    const winningTeam = required(winningPlayer.team, 'winning team');
+    const outcome = await h.host.locator('.rz-outcome').innerText();
+    assert.ok(outcome.includes(winningPlayer.name), 'Reveal line names the winner');
+    if (teamCount <= 2) {
+      assert.ok(outcome.includes(`+${String(award)} to ${required(labels[winningTeam], 'winning team label')}`));
+    } else {
+      assert.deepEqual(required(settled[winningTeam], 'winning team chip').gained, [`+${String(award)}`],
+        'Winning team chip shows the award after count-up settles');
+    }
     if (round === 1) await shots('reveal-award');
     if (round === 3) {
       assert.match(await h.host.locator('.rz-outcome').innerText(), /Streak 3/);

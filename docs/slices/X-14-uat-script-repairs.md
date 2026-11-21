@@ -1641,3 +1641,43 @@ console paused, locked out, unlocked, locked in, right reveal, Skip reveal,
 scoreboard, long options and deterministic scoreboard/over/waiting fixtures.
 The new waits stop on acknowledgement, with at most one second of host time
 per private-choice press; full slice runtime awaits the integrator rerun.
+
+## Round 33 — R-15 reveal award location and settled totals (2026-11-22)
+
+- R-15-team-chips (PLAT-025, RZ-012; D-371): read
+  /tmp/claude-502-rerun5-logs/R-15-team-chips.log and inspected
+  ../X-14/uat/evidence/R-15-team-chips/rerun5-1122/77-host-failure.png.
+  The four-team reveal names R15Guest3; Gold's header shows an in-flight
+  total of 12 and +30. The old assertion incorrectly required +30 to Gold
+  team in the outcome line. games/rabakz/host/view-model.ts intentionally
+  moves the award to the team header for more than two teams. This failure
+  is a script expectation fault, not evidence of an app award fault.
+- Updated uat/slices/R-15-team-chips.mjs: every reveal must name the winner;
+  two teams retain the exact award/team assertion in the line, while three
+  or four teams check the winning header's gained value. Existing runs
+  continue to cover two and four teams; the branch supports three as well.
+- Before these assertions, advance the paused host clock in 100 ms samples
+  until team totals, gained labels and displayed player scores remain
+  unchanged for 500 ms, with a 3000 ms bound. Check every team's rendered
+  total against the sum of its public players' scores, and check its
+  rendered player-score sum against that same final sum. Missing player
+  rows fail as well. An unsettled count-up or settled score mismatch fails
+  as an app fault; no retry, score correction or app change was added.
+- C-59's four-team footer/room-code overlap remains separate. No footer
+  visibility assertions were added or removed; existing captures remain.
+
+### Validation
+
+Checks ran sequentially with VITEST_MAX_WORKERS=2 and
+PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false. No tools/uat files changed, so
+there were no applicable changed-helper unit tests. pnpm exec tsc -b passed;
+changed-file ESLint passed after narrowing possibly undefined team labels;
+design lint passed (738 files). No git, DOM/browser tests or pnpm uat ran.
+No new runtime evidence was produced.
+
+### Close-out and Requests
+
+Integrator: rerun R-15-team-chips with eight phones, inspect the existing
+reveal captures and confirm the outstanding TV reveal count-up totals
+settle check. Report any new settled-total failure as an app fault rather
+than bypassing it. Runtime and visual acceptance remain unclaimed.
