@@ -36,8 +36,10 @@ bullet per feature; the detail is in `docs/slices/`, `CHANGELOG.md` and `DECISIO
   TV in C-37b.
 - Start loads the chosen game behind "Starting…", runs it and sends each phone its controller;
   nothing loads after Start; pause and quit go back to the picker with the same players (C-16, P-06).
-- Pause from the keyboard or any phone; the leader resumes or quits from the phone; the pause panel
-  sets Effects and Music levels, saved on the TV (C-15, R-07; D-168).
+- Pause from the keyboard or any phone; the pause panel sets Effects and Music levels, saved on the
+  TV (C-15, R-07; D-168). Wherever the choice is on the TV (pause, game picker, settings, results)
+  every phone is a menu controller: D-pad or stick moves the TV's focus, Circle chooses, Cross goes
+  back; anyone drives the pause panel, Quit stays the leader's (C-34; D-348, D-352, D-355).
 - Sound: Host a game turns the TV's sound on; a TV opened directly says how to turn it on, and
   the first click or key does (C-24; D-229, D-294).
 - Final screens show one hand-off line ("The leader continues on their phone" or "Enter:
@@ -177,7 +179,7 @@ bullet per feature; the detail is in `docs/slices/`, `CHANGELOG.md` and `DECISIO
   A-05 sprite and step words instead of the A-11 icons; the eight co-op levels with twists, a moving trolley and fires from level 5 (T-11) and a
   trimmed Blender bake for every level (A-06b) are merged, UAT pending (2026-11-21); level select (T-13)
   and sound (T-15) are merged; the versus rules (T-14a) are merged (2026-11-21), the versus screen
-  (T-14b), bots in versus (T-14c) and the arena bakes (A-15) are not merged yet.
+  (T-14b) is merged (2026-11-21); bots in versus (T-14c) and the arena bakes (A-15) are not merged yet.
 - No real game has a benchmark scene, so Auto means Full (until T-17); no settings screen for Full
   or Lower (C-13 part 2).
 - No save when the page closes mid-match (Rabakz solo, R-06); relay credentials (C-02).

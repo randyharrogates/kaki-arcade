@@ -7,6 +7,11 @@ import type { Kitchen, OrderEvent } from '../src/rules/orders';
 import type { stationViews } from '../src/rules/stations';
 /** The simulation's GameModule intentionally erases its public return to unknown. */
 export interface View {
+  readonly versus?: boolean;
+  readonly pantry?: {readonly ingredient:number;readonly plates:number;readonly refillAt:number} | null;
+  readonly gold?: {readonly dish:string|null;readonly nextAt:number} | null;
+  readonly sabo?: readonly {readonly item:Item;readonly sink:number;readonly start:{readonly x:number;readonly y:number};readonly end:{readonly x:number;readonly y:number};readonly startStep:number;readonly due:number}[];
+  readonly standings?: readonly {readonly team:number;readonly place:number;readonly score:number;readonly extras:{readonly rawPoints:number;readonly stars:number;readonly cooks:number}}[];
   readonly trolley?: { readonly index: number; readonly tile: number; readonly blockedSince?: number };
   readonly roundLevelId?: string | undefined;
   readonly phase?: 'pick' | 'tutorial' | 'play' | 'level-select' | 'level-back';
@@ -14,7 +19,6 @@ export interface View {
   readonly tutorial?: Tutorial;
   readonly picks?: readonly CookPick[];
   readonly pickLeader?: string | null;
-  readonly versus?: boolean;
   readonly heads?: Readonly<Record<string,string>>;
   readonly level: Level;
   readonly cooks: readonly Cook[];
@@ -95,4 +99,14 @@ export function orderUrgency(remaining:number,total:number):number { return rema
 /** Eight cook rigs, capped composed items and shadows, all fires, and the trolley. */
 export function spriteCapacity(itemDrawCap: number, stationCapacity: number): number {
   return 8 * 5 + ITEM_CAP * (itemDrawCap + 1) + stationCapacity + 1;
+}
+
+/** Both modes keep published throw motion; reduced motion omits only RAF interpolation. */
+export function transportTick(tick:number,elapsedMs:number,reduced:boolean):number {
+  return tick+(reduced?0:Math.min(1,elapsedMs*60/1000));
+}
+/** Sabo is a published transport, separate from ordinary ingredient flights. */
+export function saboPose(flight:NonNullable<View['sabo']>[number],tick:number,out:FlightPose):FlightPose {
+  const p=Math.max(0,Math.min(1,(tick-flight.startStep)/(flight.due-flight.startStep)));
+  out.x=lerp(flight.start.x,flight.end.x,p);out.y=lerp(flight.start.y,flight.end.y,p);out.height=arcHeight(p);out.release=0;return out;
 }

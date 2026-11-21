@@ -4,8 +4,10 @@ import { hashHostUserAgent } from '@kaki/platform';
 import type { Sound } from '@kaki/platform';
 import { browserDetailStorage, setDetailSetting } from './detail-preparation';
 import { hostSettings } from './host-settings';
-import type { SettingsRemote } from './host-settings';
+import type { SettingsRemote, SettingsAction } from './host-settings';
 import './settings-screen.css';
+const settingsKeys: Partial<Record<string, SettingsAction>> = { ArrowUp: 'previous', ArrowDown: 'next', ArrowLeft: 'lower', ArrowRight: 'raise' };
+
 /** DATA-002 / PERF-002 / PLAT-006: event-driven TV preferences, no recurring work. */
 export function SettingsScreen({ sound, remote, authorised, present, triggerTarget, triggerVisible = true }: { triggerTarget?: HTMLElement | null; triggerVisible?: boolean; present?: (view: PhoneSettings) => void; sound: Sound; remote: SettingsRemote; authorised: boolean }) {
   const [open, setOpen] = useState(false);
@@ -82,6 +84,8 @@ export function SettingsScreen({ sound, remote, authorised, present, triggerTarg
     else if (state.open && (action === 'previous' || action === 'next')) {
       state.selected = (state.selected + (action === 'next' ? 1 : 2)) % 3;
       select(state.selected);
+      const row = surface.current?.querySelectorAll<HTMLElement>('.settings-row')[state.selected];
+      row?.querySelector<HTMLElement>('select, button')?.focus();
     } else if (state.open) state.change(state.selected, action === 'raise' ? 1 : -1);
   }), [remote]);
   useLayoutEffect(() => { if (!authorised || !triggerVisible) { current.current.open = false; setOpen(false); } }, [authorised, triggerVisible]);
@@ -99,7 +103,7 @@ export function SettingsScreen({ sound, remote, authorised, present, triggerTarg
     <label for={`setting-${String(index)}`}>{['Detail level', 'Music', 'Effects'][index]}</label>
     {index === 0 ? <select id="setting-0" class="ka-panel" value={values.detailMode} onFocus={() => { select(index); }} onChange={event => { if (authorised) { setDetailSetting(browserDetailStorage, event.currentTarget.value as 'auto' | 'full' | 'lower'); refresh(); } }}><option value="auto">Auto</option><option value="full">Full</option><option value="lower">Lower</option></select> : <div class="settings-volume"><button class="ka-panel ka-pressable" aria-label={`Lower ${index === 1 ? 'music' : 'effects'}`} onFocus={() => { select(index); }} onClick={() => { change(index, -1); }}>−</button><output id={`setting-${String(index)}`}>{index === 1 ? values.music : values.effects}%</output><button class="ka-panel ka-pressable" aria-label={`Raise ${index === 1 ? 'music' : 'effects'}`} onFocus={() => { select(index); }} onClick={() => { change(index, 1); }}>+</button></div>}
   </div>;
-  return <><main ref={surface} inert={!open} aria-hidden={!open || undefined} class="screen ka-surface settings-screen" aria-label="Settings" onKeyDown={event => { event.stopPropagation(); if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); remote.command('close'); } }}>
+  return <><main ref={surface} inert={!open} aria-hidden={!open || undefined} class="screen ka-surface settings-screen" aria-label="Settings" onKeyDown={event => { event.stopPropagation(); const action = settingsKeys[event.key]; if (action) { event.preventDefault(); if (!event.repeat) remote.command(action); } else if (event.key === 'Enter' && event.target instanceof HTMLButtonElement) { event.preventDefault(); if (!event.repeat) event.target.click(); } else if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); remote.command('close'); } }}>
     <header><div><h1>Settings</h1><p>Saved on this TV · Leader controls</p></div><button ref={back} class="ka-panel ka-pressable" onClick={() => { remote.command('close'); }}>Back to lobby</button></header>
     <div class="settings-body"><section class="settings-list" aria-label="Settings">{[0, 1, 2].map(row)}</section>
     <aside class="ka-panel settings-preview"><h2>Live preview</h2><div class="ka-surface settings-table" data-theme="peek-poker" data-detail={previewDetail ?? 'auto'} aria-label="Illustrative table detail preview">{previewDetail !== 'lower' && <span aria-hidden="true">✦</span>}<div class="ka-panel">♠</div><div class="ka-panel">♥</div><div class="ka-panel">♣</div>{previewDetail !== 'lower' && <span aria-hidden="true">✦</span>}</div><p>{values.detailMode === 'auto' ? `Auto · ${resolved ? `last resolved to ${resolved === 'lower' ? 'Lower' : 'Full'} on this TV; checked per game` : 'checked as each game prepares'}` : values.detailMode === 'lower' ? 'Lower · half resolution, 30 fps' : 'Full · full resolution'}</p>{(['music', 'effects'] as const).map(channel => <div class="settings-meter" key={channel}>{channel === 'music' ? 'Music' : 'Effects'}<span class="settings-meter-track" role="meter" aria-label={channel === 'music' ? 'Music' : 'Effects'} aria-valuemin={0} aria-valuemax={100} aria-valuenow={values[channel]}><span class="settings-meter-fill" style={{ width: `${String(values[channel])}%` }}/></span><span>{values[channel]}%</span></div>)}</aside></div>

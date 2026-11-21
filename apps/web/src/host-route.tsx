@@ -1,3 +1,5 @@
+import { MenuFocus } from './menu-focus';
+import { dispatchMenuKey } from './menu-controller';
 import type { PhoneSettings } from './phone-settings';
 import { settingsRemote } from './host-settings';
 import { SettingsScreen } from './settings-screen';
@@ -140,6 +142,12 @@ export function HostLobby() {
       });
     } else {
       const dependencies = browserDependencies(String(import.meta.env.KAKI_SIGNAL_URL), undefined, undefined, value => { if (alive) displays.publish(value); }, event => { host.current?.sessionEvent(event); });
+      dependencies.menuInput = (key, leader) => {
+        const active = document.activeElement;
+        dispatchMenuKey(key, leader, host.current?.room.phase === 'paused', Boolean(displays.get()?.waiting?.message), active, () => {
+          (active ?? window).dispatchEvent(new KeyboardEvent('keydown', { key, code: key, bubbles: true, cancelable: true }));
+        });
+      };
       dependencies.consoleSettings = action => { remote.command(action); };
       const controller = createHost(dependencies, input => { present({ ...input, origin: location.origin }); });
       host.current = controller; void controller.start();
@@ -214,7 +222,7 @@ export function HostLobby() {
     <div class="announcements" aria-live="polite" aria-atomic="true">{announcement.current}</div>
     <ol class="seats" data-wrap={view.seats.some(seat => seat.connection === 'Scan to join' || seat.connection === 'Seat held')} aria-label="Player seats">{view.seats.map((seat, index) => <Seat key={seat.number} localSeat={room.players.find(isLocalSeat)?.seat} seat={seat} remove={() => { host.current?.removePlayer(seat.number); }} index={changedSeats > 1 ? index : 0}/>)}</ol>
   </main>;
-  return <>{room.phase === 'lobby' && picker.screen === 'lobby' && <SettingsScreen key={room.leader} triggerTarget={settingsTarget} triggerVisible={settingsAvailable} present={presentSettings} sound={audio.sound} remote={remote} authorised={settingsAvailable}/>}<div class="room-code-lock" inert={settingsOpen}><RoomCode displays={displays} codeGroups={view.codeGroups} joinLink={view.joinLink} playing={room.phase === 'playing' || room.phase === 'paused'}/></div><RejoinNotice notice={rejoinNotice}/><SessionSurface sound={audio.sound} displays={displays} room={room} picker={picker} lobby={lobby} teamSetup={teamSetup} localDevice={localDevice} command={(action, value) => { host.current?.keyboard(action, value); }}
+  return <><MenuFocus/>{room.phase === 'lobby' && picker.screen === 'lobby' && <SettingsScreen key={room.leader} triggerTarget={settingsTarget} triggerVisible={settingsAvailable} present={presentSettings} sound={audio.sound} remote={remote} authorised={settingsAvailable}/>}<div class="room-code-lock" inert={settingsOpen}><RoomCode displays={displays} codeGroups={view.codeGroups} joinLink={view.joinLink} playing={room.phase === 'playing' || room.phase === 'paused'}/></div><RejoinNotice notice={rejoinNotice}/><SessionSurface sound={audio.sound} displays={displays} room={room} picker={picker} lobby={lobby} teamSetup={teamSetup} localDevice={localDevice} command={(action, value) => { host.current?.keyboard(action, value); }}
     startTeams={() => { host.current?.keyboard('teams-start'); }}
     back={() => { host.current?.returnToPicker(); }} again={() => { host.current?.playAgain(); }} continued={() => { host.current?.continueResults(); }}/>
     <SessionPausePanel displays={displays} codeGroups={view.codeGroups} joinLink={view.joinLink} sound={audio.sound} paused={room.phase === 'paused'} resume={() => { host.current?.keyboard('resume'); }} quit={() => { host.current?.keyboard('quit'); }}/></>;

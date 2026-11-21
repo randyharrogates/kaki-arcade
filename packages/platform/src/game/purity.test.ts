@@ -205,6 +205,7 @@ describe('readSources', () => {
     expect(files.map((file) => file.path)).toEqual([
       'conformance.ts',
       'drive.ts',
+      'fixtures/controller-layouts.fixture.ts',
       'index.ts',
       'json.ts',
       'kit.ts',

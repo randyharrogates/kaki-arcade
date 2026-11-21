@@ -17,7 +17,7 @@ const hintText = (props: Parameters<typeof GameFinalHint>[0]) => GameFinalHint(p
 
 it('PLAT-024 Rabakz final hint uses theme secondary text at TV size with contrast over plum and dots', () => {
   const hint = hintText({ theme: THEMES.rabakz, keyboard: false });
-  expect(hint.props.children).toBe('The leader continues on their phone');
+  expect(hint.props.children).toBe('The leader chooses with their phone');
   expect(hint.props.style).toEqual({ color: THEMES.rabakz.background.secondary, fontSize: 'var(--ka-type-34)' });
   const background = THEMES.rabakz.background;
   for (const paint of [background.colour, ...background.treatment.paints]) {

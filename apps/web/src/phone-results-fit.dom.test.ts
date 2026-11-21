@@ -61,7 +61,7 @@ it('PLAT-022 CTRL-005 D-312 Results content and controls fit supported phone vie
         try {
           await expect.poll(() => page.locator('.phone-results p').count(), { message: context }).toBe(game === 'peek-poker' ? 4 : 3);
           await expect.poll(() => page.locator('.phone-page button').allTextContents(), { message: context }).toEqual(leader
-            ? ['Leave', ...(teamsOffered ? ['Teams offTeams on ✓'] : []), ...(starting ? ['Continue'] : ['Play again', 'Back to game picker'])]
+            ? ['Leave', ...(teamsOffered ? ['Teams offTeams on ✓'] : [])] // D-352/D-355: Play again, Back and Continue are Circle/Cross on the menu controller
             : ['Leave']);
           expect(await page.locator('.phone-page button').evaluateAll(nodes => nodes.flatMap(node => {
             const r = node.getBoundingClientRect();

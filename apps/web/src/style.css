@@ -259,3 +259,7 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible, .pause-lev
 .rejoin-countdown { font: inherit; }
 .host-pause section[data-waiting="true"] .pause-controls { border-left: var(--ka-panel-edge); padding-left: var(--ka-space-34); }
 .pause-rejoin .room-code { gap: var(--ka-space-13); font-size: var(--ka-type-144); flex-wrap: nowrap; }
+
+.console-menu-focus { position: fixed; z-index: 13; pointer-events: none; box-sizing: border-box; outline: var(--ka-space-5) solid var(--ka-ink); outline-offset: var(--ka-space-5); transform-origin: top left; }
+.console-menu-focus[hidden] { display: none; }
+body:has(.console-menu-focus:not([hidden])) :is(.host-pause, .host-shell, .settings-screen) :focus-visible { outline-color: transparent; }
