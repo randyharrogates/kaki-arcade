@@ -1,7 +1,8 @@
+import { phaseWait } from '../../tools/uat/phase-budget';
 import { teamIdentity } from '../../games/rabakz/src/teams';
-import { loadAnswerMap } from '../../tools/uat/rabakz-oracle.js';
-import { resizeViewport } from '../../tools/uat/viewport.js';
-import { tvAction } from '../../tools/uat/tv-select.js';
+import { loadAnswerMap } from '../../tools/uat/rabakz-oracle';
+import { resizeViewport } from '../../tools/uat/viewport';
+import { tvAction } from '../../tools/uat/tv-select';
 // RZ-001–016, RZ-020, RZ-026, RZ-030–034, PLAT-025/033.
 import assert from 'node:assert/strict';
 import { access, writeFile } from 'node:fs/promises';
@@ -85,11 +86,7 @@ export default async function fullMatch(h) {
   const click = async name => tvAction(h, leader, name);
   /** @param {() => Promise<boolean>} ready @param {string} label */
   async function until(ready, label) {
-    for (let i = 0; i < 90; i++) {
-      if (await ready()) return;
-      await h.host.clock.runFor(500); await leader.waitForTimeout(30);
-    }
-    assert.fail(`Timed out: ${label}`);
+    await phaseWait(h, ready, label, 500);
   }
   /** @param {string} name @param {import('playwright').Page} [page] */
   async function shot(name, page = h.host) {
@@ -324,7 +321,7 @@ export default async function fullMatch(h) {
     }
     if (round === 9) {
       // Approach the boundary in one simulation step so entrance frames are retained.
-      while ((await view()).phase !== 'final') await h.host.clock.runFor(16);
+      await phaseWait(h, async () => (await view()).phase === 'final', 'final round appears', 16);
       await h.step('RZ-009 final-round card and double-points header', async () => {
         const card = h.host.locator('.rz-final-panel');
         await card.waitFor();
@@ -372,7 +369,7 @@ export default async function fullMatch(h) {
           await shot('final-round-card-1440-letterbox-tv');
           await shots('final-round-double-points', false);
           await resizeViewport(h.host, { width: 1920, height: 1080 });
-          while ((await view()).phase !== 'question') await h.host.clock.runFor(16);
+          await phaseWait(h, async () => (await view()).phase === 'question', 'next question appears', 16);
           await freezeBoundary();
           await cardStrip('final-round-card-out');
           for (const phone of phones) assert.equal(await phone.getByText('Final round · Double points', { exact: true }).count(), 0);

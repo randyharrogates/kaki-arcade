@@ -1,6 +1,7 @@
-import { loadAnswerMap } from '../../tools/uat/rabakz-oracle.js';
-import { resizeViewport } from '../../tools/uat/viewport.js';
-import { tvAction, moveMarker } from '../../tools/uat/tv-select.js';
+import { phaseWait } from '../../tools/uat/phase-budget';
+import { loadAnswerMap } from '../../tools/uat/rabakz-oracle';
+import { resizeViewport } from '../../tools/uat/viewport';
+import { tvAction, moveMarker } from '../../tools/uat/tv-select';
 // D-355: public selections use the leader phone remote on the TV.
 // PLAT-025, RZ-012; D-216, D-349/D-353. Run --phones 8.
 // One invocation covers 3:1, 2:2 (long names), then four pairs in fresh rooms.
@@ -57,11 +58,7 @@ async function runSplit(h, split) {
   const click = async name => tvAction(h, leader, name);
   /** @param {() => Promise<boolean>} ready @param {string} label */
   async function until(ready, label) {
-    for (let i = 0; i < 90; i++) {
-      if (await ready()) return;
-      await h.host.clock.runFor(500); await leader.waitForTimeout(30);
-    }
-    assert.fail(`Timed out: ${label}`);
+    await phaseWait(h, ready, label, 500);
   }
   /** @param {string} name @param {import('playwright').Page} [page] */
   async function shot(name, page = h.host) {

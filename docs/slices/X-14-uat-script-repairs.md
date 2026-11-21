@@ -2055,3 +2055,17 @@ largest-gap note before accepting C-09, every dropped Menu note, C-18 safe-margi
 stills and C-24's successful cook readiness / sound pause captures. Screenshot
 names and scenario order are retained; no new browser evidence was produced in
 this round. Runtime acceptance remains pending. No git was run or commit made.
+
+## Round 40 — C-29d bounded waits (PLAT-034, PLAT-035)
+
+Cause: C-29d's 2400-iteration phase loop had no total real-time bound and no named step; the clock promise itself had no timeout. The rerun7 log only records interruption. Its last still shows the chosen pause with Resume focused. Ali Bomb pick had already been captured. The evidence does **not** establish whether Resume, clock advancement or Rabakz progression stalled. Reading the Resume path found no focus check or production-only branch; a paused clock alone does not explain it because runFor explicitly advances timers. No app fault established and no app workaround applied.
+
+Fix: added tools/uat/phase-budget.ts with 60-second Node Date.now phase budgets, bounded predicates and clock promises, last-predicate diagnostics and named h.step wrappers. C-29d bounds captures, clicks, individual runFor calls (15 seconds), setup/game flows and successful cleanup. It explicitly checks Resume acknowledgement before reveal and preserves the original failure by skipping cleanup after failure. The harness supplies host/phone failure stills on a best-effort basis if a renderer is blocked. Screenshot names, phone count and game order are unchanged. Slice source imports omit `.js`.
+
+Sweep: C-21-late-joiner-team, R-08-full-match, R-13-picture-questions and R-15-team-chips now share that budget. R-08's two unbounded final/question while loops are bounded too. X-11/X-12 already use h.until. Detailed source trace, Playwright behaviour and evidence limitations: [round40 investigation](../../uat/evidence/X-14-uat-script-repairs/round40/investigation.md).
+
+Checks, one at a time with the requested environment: phase-budget.test.ts **4 passed**; `pnpm exec tsc -b` **passed**; `pnpm exec tsc -b tsconfig.build.json` **passed**; changed-file ESLint **passed**; design lint **passed** (745 files). No git, browser/DOM tests or pnpm uat.
+
+### Close-out and Requests
+
+Instrumentation and permitted checks complete. Exact historical runtime cause remains unresolved because there is no post-Resume evidence. Integrator: run C-29d with production build and three phones on 6850/6851/6852; inspect Resume acknowledgement versus reveal failure, the last predicate and host/phone stills. Report an app fault if the new evidence establishes one; do not bypass the failed interaction. No new browser evidence or runtime pass is claimed.
