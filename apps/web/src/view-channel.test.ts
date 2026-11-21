@@ -32,6 +32,23 @@ it('PLAT-011 roster views preserve the current game action revision', () => {
   expect(revisionSpaces).toEqual([undefined, false]);
   expect(channel.receive({ v: 1, t: 'action', rev: 0, viewRev: 0, data: { control: 'play' } })).toMatchObject({ viewRev: 7 });
 });
+it('PLAT-011 CTRL-001 settings views preserve picker actions without admitting stale numeric revisions', () => {
+  const channel = viewChannel(); const sent: HostMessage[] = []; const revisionSpaces: (boolean | undefined)[] = [];
+  const send = (message: HostMessage, revisioned?: boolean) => { sent.push(message); revisionSpaces.push(revisioned); return true; };
+  channel.send({ v: 1, t: 'view', rev: 6, view: null }, send);
+  channel.send({ v: 1, t: 'view', rev: 7, view: { kind: 'game' } }, send);
+  const settings: HostMessage = { v: 1, t: 'view', rev: 0, view: { kind: 'console-settings', screen: 'lobby' } };
+  channel.send(settings, send);
+  expect(sent[2]).toEqual(settings);
+  expect(revisionSpaces).toEqual([undefined, undefined, false]);
+  const action = { v: 1, t: 'action', rev: 0, viewRev: 1, data: { control: 'console-menu', key: 'Enter' } };
+  expect(channel.receive(action)).toEqual({ ...action, viewRev: 7 });
+  expect(channel.receive({ ...action, viewRev: 0 })).toBeNull();
+  channel.send({ v: 1, t: 'view', rev: 8, view: null }, send);
+  expect(sent[3]).toMatchObject({ rev: 2 });
+  expect(channel.receive(action)).toBeNull();
+});
+
 it('PLAT-034 PLAT-035 name lists and waiting status bypass game revisions; only the room claim bypasses action fencing', () => {
   const channel = viewChannel(); const sent: (boolean | undefined)[] = [];
   const send = (_m: HostMessage, revisioned?: boolean) => { sent.push(revisioned); return true; };
