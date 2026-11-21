@@ -6,13 +6,24 @@ import { TEAM_KEYS, validTeams, teamsRequired } from '../teams';
 import type { GameModule, InitContext, PlayerAction, PlayerInfo, Results, TeamId } from '../game/types';
 import { createTick, driveStep } from '../game/drive';
 import type { Tick } from '../game/drive';
-import { layoutFor, privateViewFor, PAD_BUTTON_BIT } from '../game/layout';
+import { layoutFor, privateViewFor, PAD_BUTTON_BIT, rejectAction, tapSignature } from '../game/layout';
 import type { ControllerLayout, PrivateView } from '../game/layout';
 import { sameLayout, sameView } from './compare';
 import { RECONNECT_WINDOW_MS } from '../room/room';
 import { mergeSettings, settingsSchema, validateSettings } from '../game/settings';
 import type { MatchEvent } from '../harness/match';
 import type { RoomPlayer, RoomState } from '../room/room';
+
+/** Conservative stale-tap check shared by the wire bridge and game revision mapping. */
+export function unchangedTap(old: ControllerLayout | undefined, current: ControllerLayout, action: Omit<PlayerAction, 'player'>): boolean {
+  const before = old?.controls.find(c => c.id === action.control);
+  const after = current.controls.find(c => c.id === action.control);
+  if (!before || !after) return false;
+  if (before.kind !== after.kind) return false;
+  if (before.kind === 'swipe' && after.kind === 'swipe' && before.label !== after.label) return false;
+  return tapSignature({ revision: 0, controls: [before] }) === tapSignature({ revision: 0, controls: [after] }) &&
+    rejectAction(current, { ...action, revision: current.revision, player: '' }, after.audience !== 'not-leader') === null;
+}
 
 /** Bound to an authenticated connection by the shell; never trust a seat inside phone JSON. */
 export type SessionTransportEvent =
@@ -72,7 +83,7 @@ interface Seat {
   audienceLeader?: boolean;
   viewLeader?: boolean;
   wire: number;
-  revisions: Map<number, number>;
+  revisions: Map<number, ControllerLayout>;
   buttons: number;
   axes: number;
   transportConnected: boolean | undefined;
@@ -117,6 +128,7 @@ export function createSession<State, Settings extends object, View>(o: SessionOp
   let pickerSent = false;
   let loop: SimLoop<State> | undefined;
   const taps: PlayerAction[] = [];
+  const tapDrops = { superseded: 0 };
   const frames = new Map<string, InputFrame>();
   const connected = new Map<string, boolean>();
   const disconnected: string[] = [];
@@ -156,8 +168,8 @@ export function createSession<State, Settings extends object, View>(o: SessionOp
           const revision = s.wire + 1;
           if (o.transport.sendLayout(s.room.connectionId, { ...layout, revision })) {
             s.wire = revision;
-            for (const [wire, game] of s.revisions) if (game < layout.revision) s.revisions.delete(wire);
-            s.revisions.set(revision, layout.revision);
+            s.revisions.set(revision, cloneState(layout));
+            for (const wire of s.revisions.keys()) if (wire < revision - 3) s.revisions.delete(wire);
             s.layout = cloneState(layout);
             s.buttons = 0; s.axes = 0;
             for (const c of layout.controls) {
@@ -403,8 +415,10 @@ export function createSession<State, Settings extends object, View>(o: SessionOp
           o.transport.fence(e.connectionId, e.nextSequence); o.buffer.discardEdges(s.player.id); s.blocked = false;
         }
       } else if (!paused && s.connected && !s.blocked && s.layout) {
-        const revision = s.revisions.get(e.action.revision);
-        if (revision !== undefined) taps.push({ ...e.action, revision, player: s.player.id });
+        const old = s.revisions.get(e.action.revision);
+        if (e.action.revision === s.wire || unchangedTap(old, s.layout, e.action)) {
+          taps.push({ ...e.action, revision: s.layout.revision, player: s.player.id });
+        } else tapDrops.superseded++;
       }
     });
   }
@@ -416,6 +430,8 @@ export function createSession<State, Settings extends object, View>(o: SessionOp
   }
   return {
     advance,
+    /** Host diagnostics only; drops remain silent to the game. */
+    tapDrops,
     updateRoom(next: RoomState): void { guard(() => { sync(next); checkDisconnects(); for (const s of seats) if (s.connected) o.transport.waiting?.(s.room.connectionId, waitingMessage, waitingCount); }); },
     pause(id: string): void { if (seats.some(s => s.player.id === id && s.connected)) guard(() => { userPaused = true; countdownAt = null; setPaused(true); }); },
     resume(id: string): void { if (id === leader && enough() && seats.some(s => s.player.id === id && s.connected)) guard(() => { userPaused = false; disconnectPaused = false; countdownAt = null; for (const [key, value] of drops) ignoredDrops.set(key, value); publishWaiting(null, null); setPaused(false); }); },
