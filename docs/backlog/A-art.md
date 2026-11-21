@@ -28,6 +28,8 @@ Rules for working an issue are in `../PLAN.md` §5 and §6. Status: `todo` · `d
 | A-10 | Dish art polish after A-04 (D-145): mixed rojak heap, recognisable chopped turnip and chicken at 1×, broth and cup-food cases, document and use the dish composition fields, 1× evidence | TR-041 | A-04 | 2 | done |
 | A-11 | Recipe step icons: 11 one-colour 34 px glyphs (chop, wok, pot, grill, rice, drinks, mix, spread, plate, bowl, cup) in print red-brown from `tools/blender/step_icons.py`, greyscale distinctness gate, packed full and half into the Tabao Rush round atlas; T-07 or T-18 wires them (D-220) | TR-001 | A-05 | 2 | done (merged 2026-11-19; D-284) |
 | A-12 | Original music: a composer script in `tools/` that renders seamless loops from a source file per track, style samples to Randy as an artifact (chosen 2026-11-20, D-314), then the three loops: A "Kopitiam lo-fi" for the menus and Rabakz, B "Arcade bright" and C "Gamelan pop" on rotation for Peek Poker and Tabao Rush; within the transfer budgets; wired through the shared Music level (D-300) | PLAT-036, PP-034, RZ-035, TR-063 | R-07 | 3 | merged, UAT pending (D-318) |
+| A-14 | The moving trolley's own sprite, option C kopitiam drinks cart, in its own atlas (D-346) | TR-050, TR-051 | T-11 | 3 | merged 2026-11-21 (UAT in the D-318 batch) |
+| A-15 | Bakes for the three versus arenas through the A-06 pipeline (D-347) | TR-052, TR-057, TR-051 | T-14a | 3 | todo |
 
 ## Carried from reviews
 
@@ -58,4 +60,3 @@ Rules for working an issue are in `../PLAN.md` §5 and §6. Status: `todo` · `d
 - T-07: advance walk frames by distance travelled over `strideTiles`, not at a fixed frame rate,
   because stick deflection scales speed (`movement.ts:97`); draw the carried item at the `hands` anchor.
 - SE chop hold: a pose tweak only if Randy rejects it after seeing the strip (D-177).
-| A-15 | Bakes for the three versus arenas through the A-06 pipeline (D-347) | TR-052, TR-057, TR-051 | T-14a | 3 | todo |
