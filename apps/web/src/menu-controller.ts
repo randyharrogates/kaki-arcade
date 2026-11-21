@@ -59,9 +59,19 @@ export function dispatchMenuKey(key: string, leader: boolean, paused: boolean, w
   return true;
 }
 
+/** PLAT-022 / D-377: only the scoreboard's waiting audience gets this play heading. */
+export function gameplayWatchHeading(view: PhoneView): string | undefined {
+  return !view.leader && scoreboardRemote(view) ? 'Watch the TV' : undefined;
+}
+
 /** Shared by the route and non-DOM gameplay-layout checks. */
 export function controllerLayout(view: PhoneView): Layout | null | undefined {
-  if (!menuScreen(view)) return view.gameLayout ? { ...view.gameLayout, controls: view.gameLayout.controls.filter(c => !c.audience || c.audience === 'everyone' || (c.audience === 'leader') === view.leader) } : view.gameLayout;
+  if (!menuScreen(view)) {
+    const layout = view.gameLayout;
+    if (!layout) return layout;
+    const visible = (c: Layout['controls'][number]) => !c.audience || c.audience === 'everyone' || (c.audience === 'leader') === view.leader;
+    return layout.controls.every(visible) ? layout : { ...layout, controls: layout.controls.filter(visible) };
+  }
   if (!view.leader && view.phase !== 'paused' && view.teamSetup?.screen !== 'teams') return { revision: 0, controls: [] };
   return view.teamSetup?.screen === 'teams' ? { ...menuLayout, controls: [{ kind: 'stick', id: 'console-menu-stick' }, ...menuLayout.controls.filter(c => view.leader || c.kind !== 'dpad')] } : menuLayoutFor(view.gameLayout);
 }

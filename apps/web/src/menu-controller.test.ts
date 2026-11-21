@@ -6,7 +6,7 @@ import { faceFloor } from '@kaki/platform/phone-placement';
 import { placeController } from '@kaki/platform/private-placement';
 import { MemoryStorage } from './testing.fixture';
 import type { LayoutOutput } from '@kaki/controller-kit';
-import { controllerLayout, dispatchMenuKey, menuAllowed, menuKey, menuLayout, menuLayoutFor, menuScreen } from './menu-controller';
+import { controllerLayout, dispatchMenuKey, menuAllowed, menuKey, menuLayout, menuLayoutFor, menuScreen, gameplayWatchHeading } from './menu-controller';
 import { phoneController, phoneView } from './phone';
 import { hostKeyboard } from './host-keyboard';
 import { pauseLevelKey, stepLevel } from './pause-level';
@@ -62,10 +62,10 @@ it('PLAT-030 console menus replace gameplay controls only where the TV owns the 
   }
   // Card grids, answer options, cook selection and level selection stay game-owned.
   for (const controls of [[{ kind: 'grid', id: 'cards', rows: 1, cols: 1, cells: [{ label: 'Card' }] }], [{ kind: 'options', id: 'answers', options: [{ id: 'a', label: 'Answer' }] }], [{ kind: 'grid', id: 'cooks', rows: 1, cols: 1, cells: [{ label: 'Cook' }] }], [{ kind: 'options', id: 'levels', options: [{ id: 'one', label: 'Level 1' }] }]]) {
-    const view = { ...base, phase: 'playing', layout: true, gameLayout: { revision: 0, controls } } as never;
+    const view = { ...base, phase: 'playing', layout: true, gameLayout: { revision: 0, controls } } as Parameters<typeof controllerLayout>[0];
     expect(menuScreen(view)).toBe(false);
     expect(phoneController(view)).not.toBeNull();
-    expect(controllerLayout(view)?.controls).toEqual(controls);
+    expect(controllerLayout(view)).toBe(view.gameLayout);
 
   }
   expect(menuScreen({ ...base, connected: false, phase: 'paused' })).toBe(false);
@@ -155,6 +155,8 @@ it('RZ-032 D-355 scoreboard leader receives a remote and other players receive n
   const gameLayout = rabakzLayout({ round: 1, phase: 'scoreboard', players: [{info:{id:'p1'}}, {info:{id:'p2'}}] } as unknown as Parameters<typeof rabakzLayout>[0], 'p2');
   expect(gameLayout.controls).toEqual([{kind:'options',id:'continue',audience:'leader',options:[{id:'next',label:'Continue'}]}]);
   const base = {...phoneView('lobby'),connected:true,seat:1,phase:'playing' as const,gameLayout,picker:{v:1,t:'picker-state',revision:1,screen:'starting',game:{id:'rabakz',name:'Rabakz',blurb:'Trivia',min:2,max:8},leaderName:'Leader',reason:null,failed:false}} as Parameters<typeof controllerLayout>[0];
+  expect(gameplayWatchHeading({...base,leader:false})).toBe('Watch the TV');
+  expect(gameplayWatchHeading({...base,leader:true})).toBeUndefined();
   expect(menuScreen({...base,leader:true})).toBe(true);
   expect(menuScreen({...base,leader:false})).toBe(false);
   expect(controllerLayout({...base,leader:false})?.controls).toEqual([]);
@@ -171,6 +173,7 @@ it('PLAT-022 CTRL-005 Results non-leaders have nothing to choose; game audiences
     {kind:'button' as const,id:'all',label:'Back',button:'face-bottom' as const},
   ]};
   expect(controllerLayout({...base, phase:'playing',gameLayout})?.controls.map(c=>c.id)).toEqual(['all']);
-  expect(controllerLayout({...base, leader:true, phase:'playing',gameLayout})?.controls.map(c=>c.id)).toEqual(['leader','all']);
+  expect(controllerLayout({...base, leader:true, phase:'playing',gameLayout})).toBe(gameLayout);
+  expect(gameplayWatchHeading({...base, phase:'playing',gameLayout:{revision:4,controls:gameLayout.controls.filter(c=>c.id === 'leader')}})).toBeUndefined();
   expect(controllerLayout({...base, phase:'playing',gameLayout:{revision:4,controls:gameLayout.controls.filter(c=>c.id === 'leader')}})?.controls).toEqual([]);
 });
