@@ -100,14 +100,27 @@ export default async function lobby(h) {
       }, Number(index));
       // Observe the applied identity on the next animation frame; no announcement polling delay.
       await h.host.waitForFunction(index => document.querySelector('[aria-label="Player seats"]')?.children[index]?.querySelector('.outgoing[aria-hidden="true"]'), Number(index), { polling: 'raf' });
-      const duration = await h.host.evaluate(index => {
+      const reveal = await h.host.evaluate(index => {
         const seat = document.querySelector('[aria-label="Player seats"]')?.children[index];
         const animations = document.getAnimations().filter(a => seat?.contains(a.effect instanceof KeyframeEffect ? a.effect.target : null));
         // DESIGN §3: sample the real reveal at time zero, before screenshot IPC can advance it.
         for (const animation of animations) { animation.pause(); animation.currentTime = 0; }
-        return Math.max(...animations.map(a => Number(a.effect?.getComputedTiming().endTime)));
+        // MaskOverlap nests inside the seat's initial reveal. The first .incoming
+        // may be that already-settled outer wrapper; inspect the incoming sibling
+        // of the retained outgoing copy, with its own live clip-path animation.
+        const outgoing = seat?.querySelector('.outgoing[aria-hidden="true"]');
+        const incoming = outgoing?.parentElement?.querySelector(':scope > .incoming');
+        const maskAnimation = animations.find(a => a.effect instanceof KeyframeEffect &&
+          a.effect.target === incoming && a.effect.getKeyframes().some(k => 'clipPath' in k));
+        if (!incoming || !maskAnimation) throw new Error('Missing incoming MaskOverlap reveal animation');
+        maskAnimation.pause(); maskAnimation.currentTime = 0;
+        const mask = getComputedStyle(incoming).clipPath;
+        return { duration: Math.max(...animations.map(a => Number(a.effect?.getComputedTiming().endTime))),
+          masked: mask.startsWith('inset(') && (mask.match(/-?\d*\.?\d+/g) ?? []).some(n => Number(n) !== 0) };
       }, Number(index));
+      const { duration } = reveal;
       assert.ok(duration > 0 && Number.isFinite(duration));
+      assert.ok(reveal.masked, 'Incoming copy must not be fully revealed');
       await h.frameStrip('demo-' + change + '-slow10', h.host, {
         frames: 9, everyMs: (duration + 100) / 8, clip,
         checkFrame: async frame => {
@@ -121,12 +134,10 @@ export default async function lobby(h) {
           if (frame !== 0 && frame !== 8) return;
           const state = await h.host.evaluate(index => {
             const seat = document.querySelector('[aria-label="Player seats"]')?.children[index];
-            const incoming = seat?.querySelector('.incoming');
-            const mask = incoming ? getComputedStyle(incoming).clipPath : '';
-            return { outgoing: !!seat?.querySelector('.outgoing[aria-hidden="true"]'), masked: mask.startsWith('inset(') && (mask.match(/-?\d*\.?\d+/g) ?? []).some(n => Number(n) !== 0) };
+            return { outgoing: !!seat?.querySelector('.outgoing[aria-hidden="true"]') };
           }, Number(index));
           assert.equal(state.outgoing, frame === 0, 'Outgoing copy must exist only at strip start');
-          if (frame === 0) assert.ok(state.masked, 'Incoming copy must not be fully revealed');
+
         },
       });
     });

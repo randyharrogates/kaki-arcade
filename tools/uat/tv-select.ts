@@ -20,7 +20,15 @@ export function remoteControl(phone: Page, key: RemoteKey): Locator {
     ? engine.locator(`[data-part="console-menu-${key === 'Circle' ? 'choose' : 'back'}"] button`)
     : engine.locator('[data-part="console-menu-pad"]').getByRole('button', { name: key, exact: true });
 }
-/** A retry is allowed only after an authoritative-effect wait expires. Advances paused TV clocks. */
+/** A retry is allowed only after an authoritative-effect wait expires. Advances paused TV clocks.
+ * X-14 r3: X-11 uses the same locator, click and host-focus predicate. Both use
+ * newPhone's 844x390 touch/mobile legacy iPhone context; X-11 additionally clears
+ * reconnect storage (newRoom/resetPhone), seats sequentially, and navigates before
+ * installing/pausing the clock. C-16 likewise fails before clock installation.
+ * The supplied X-batch/.../X-11-tv-selection/batch-1121/run.json actually records
+ * the same five-press failures, not a passing reference. Do not bypass the phone
+ * with host keyboard input or infer acknowledgement from the remote mounting.
+ */
 export async function remotePress(h: Harness, phone: Page, key: RemoteKey, done: () => Promise<boolean>, label: string): Promise<void> {
   for (let attempt = 0; attempt < 5; attempt++) {
     if (await done()) return;
@@ -58,7 +66,7 @@ export async function changeSetting(h: Harness, phone: Page, label: string, targ
   assert.fail(`Could not set ${label} to ${String(target)}`);
 }
 export async function pickGame(h: Harness, phone: Page, game: string): Promise<void> {
-  if (await visible(phone.getByRole('button', { name: 'Pick a game', exact: true }))) await tvAction(h, phone, 'Pick a game');
+  await tvAction(h, phone, 'Pick a game');
   await h.until(() => visible(h.host.locator('.game-tile[data-focused="true"]')), { label: 'TV picker mounted', timeoutMs: 15000 });
   for (let i = 0; i < 12 && !await visible(h.host.locator(`[data-game="${game}"][data-focused="true"]`)); i++) await tvAction(h, phone, 'Next');
   assert.ok(await visible(h.host.locator(`[data-game="${game}"][data-focused="true"]`)), `TV picker contains ${game}`);
@@ -69,6 +77,9 @@ export async function tvAction(h: Harness, phone: Page, action: string): Promise
   const host = h.host;
   const picker = () => visible(host.getByRole('main', { name: 'Game picker', exact: true }));
   if (action === 'Pick a game') {
+    // The TV is authoritative: the outgoing lobby button can remain visible
+    // briefly after open. Never click it again when the picker already exists.
+    if (await picker()) return;
     await phone.getByRole('button', { name: action, exact: true }).click();
     await h.until(picker, { label: 'Open TV picker', timeoutMs: 15000 }); return;
   }

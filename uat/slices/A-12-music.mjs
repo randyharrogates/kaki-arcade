@@ -59,7 +59,7 @@ export default async function music(h) {
     await h.host.getByRole('main', { name: 'Game picker' }).waitFor();
   };
   await h.step('Lobby plays A after TV unlock', () => record('01-lobby-A', 'music-a-kopitiam'));
-  await press(phone, 'Pick a game');
+  // PLAT-036 / D-355: start opens the one-phone leader's lobby picker once.
   await start('rabakz');
   await h.host.locator('.rz-question').waitFor();
   await h.step('Rabakz plays A', () => record('02-rabakz-A', 'music-a-kopitiam'));

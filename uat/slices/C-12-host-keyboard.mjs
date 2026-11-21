@@ -96,7 +96,8 @@ export default async function hostKeyboard(h) {
   await checkSafe();
   await namedShot('10-host-picker-heading');
   await activate('Start');
-  await h.host.locator('.session-placeholder').waitFor();
+  // D-355: Ali Bomb has a production renderer, replacing the old placeholder.
+  await h.host.locator('.pp-table[data-phase="memorise"]').waitFor();
   await namedShot('05-host-keyboard-start');
   await h.host.keyboard.press('Escape');
   await h.host.waitForFunction(() => document.activeElement?.textContent === 'Resume');
@@ -122,7 +123,8 @@ export default async function hostKeyboard(h) {
   await namedShot('07-host-local-and-two-phones');
   await h.host.keyboard.press('KeyJ');
   await activate('Pick a game'); await activate('Select'); await activate('Start');
-  await h.host.locator('.session-placeholder').waitFor();
+  // D-355: Ali Bomb has a production renderer, replacing the old placeholder.
+  await h.host.locator('.pp-table[data-phase="memorise"]').waitFor();
   await h.host.keyboard.press('Escape'); await activate('Quit to picker');
   await activate('Back');
   await h.host.keyboard.press('KeyL');

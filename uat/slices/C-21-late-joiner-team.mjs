@@ -1,5 +1,6 @@
 // RZ-014, PLAT-008, PLAT-025: D-234 team assignment and next-question participation.
 import assert from 'node:assert/strict';
+import { tvAction, pickGame } from '../../tools/uat/tv-select.js';
 
 /** @param {import('../../tools/uat/harness.ts').Harness} h */
 export default async function lateTeam(h) {
@@ -27,12 +28,11 @@ export default async function lateTeam(h) {
   }
   const leader = phones[0] ?? (() => { throw new Error('Missing leader'); })();
   /** @param {string} label */
-  const click = label => leader.getByRole('button', { name: label, exact: true }).click();
-  await click('Pick a game');
-  for (const id of ['peek-poker', 'rabakz']) {
-    await click('Next'); await h.host.locator(`[data-game="${id}"][data-focused="true"]`).waitFor();
-  }
-  await click('Select'); await leader.getByRole('region', { name: 'Game settings' }).waitFor();
+  const click = label => tvAction(h, leader, label);
+  // RZ-014 / D-355: game/settings/team choices are on TV, driven by the remote.
+  await pickGame(h, leader, 'rabakz');
+  await h.until(async () => await h.host.locator('.game-tile[data-expanded="true"] .setup-mirror-row[data-focused="true"]').count() === 1,
+    { label: 'TV game settings', timeoutMs: 15000 });
   await click('Teams');
   const answers = await h.host.evaluate(async () => {
     const path = '/@id/__x00__virtual:rabakz-bank';
@@ -47,7 +47,7 @@ export default async function lateTeam(h) {
     }));
   });
   await h.host.clock.install(); await click('Start');
-  await leader.getByRole('region', { name: 'Pick a side' }).waitFor(); await click('Start');
+  await h.until(async () => await h.host.locator('.team-screen').isVisible(), { label: 'TV team setup', timeoutMs: 15000 }); await click('Start');
   await h.host.locator('.rz-question').waitFor();
   await h.host.clock.pauseAt(await h.host.evaluate(() => Date.now()) + 50);
   /** @param {() => Promise<boolean>} ready */
