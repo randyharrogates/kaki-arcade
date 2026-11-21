@@ -28,7 +28,11 @@ function clearSweep(
     if (j === i) continue;
     const ox = (scratch.x[j] ?? 0) - x;
     const oy = (scratch.y[j] ?? 0) - y;
-    const t = Math.max(0, Math.min(1, (ox * dx + oy * dy) / lengthSquared));
+    const approach = ox * dx + oy * dy;
+    // Separation never decreases along this segment. A rounded contact at
+    // t=0 must allow walking away; otherwise every direction can stay blocked.
+    if (approach <= 0) continue;
+    const t = Math.min(1, approach / lengthSquared);
     const nearX = ox - dx * t;
     const nearY = oy - dy * t;
     if (nearX * nearX + nearY * nearY < MIN_SQUARED - 1e-12) return 'cook';

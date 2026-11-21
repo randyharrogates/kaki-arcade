@@ -1,0 +1,222 @@
+{
+  "expiredBefore": 476,
+  "expiredAfter": 453,
+  "shortRegressions": [
+    [
+      2,
+      808,
+      2,
+      9,
+      7
+    ],
+    [
+      2,
+      809,
+      4,
+      14,
+      12
+    ],
+    [
+      3,
+      808,
+      4,
+      11,
+      10
+    ],
+    [
+      3,
+      809,
+      2,
+      9,
+      4
+    ],
+    [
+      3,
+      809,
+      4,
+      12,
+      11
+    ],
+    [
+      4,
+      808,
+      2,
+      5,
+      3
+    ],
+    [
+      4,
+      809,
+      2,
+      5,
+      3
+    ],
+    [
+      6,
+      808,
+      2,
+      4,
+      0
+    ],
+    [
+      7,
+      808,
+      2,
+      5,
+      0
+    ],
+    [
+      7,
+      808,
+      4,
+      6,
+      3
+    ],
+    [
+      8,
+      809,
+      2,
+      2,
+      1
+    ]
+  ],
+  "missingDishes": {
+    "1": [],
+    "2": [],
+    "3": [],
+    "4": [],
+    "5": [],
+    "6": [],
+    "7": [],
+    "8": []
+  },
+  "floorFailures": [
+    [
+      7,
+      811,
+      6
+    ]
+  ],
+  "stillFailures": [
+    [
+      4,
+      809,
+      11.166666666666666
+    ]
+  ],
+  "perf": [
+    {
+      "perf": true,
+      "level": 1,
+      "samples": 37800,
+      "p95": 0.15083300000014788,
+      "p99": 0.18170800000007148
+    },
+    {
+      "perf": true,
+      "level": 2,
+      "samples": 37800,
+      "p95": 0.22733400000106485,
+      "p99": 0.2882079999999405
+    },
+    {
+      "perf": true,
+      "level": 3,
+      "samples": 37800,
+      "p95": 0.3132499999992433,
+      "p99": 0.47208300000056624
+    },
+    {
+      "perf": true,
+      "level": 4,
+      "samples": 37800,
+      "p95": 0.3358330000010028,
+      "p99": 0.49587500000052387
+    },
+    {
+      "perf": true,
+      "level": 5,
+      "samples": 37800,
+      "p95": 0.2970419999983278,
+      "p99": 0.395541999998386
+    },
+    {
+      "perf": true,
+      "level": 6,
+      "samples": 37800,
+      "p95": 0.34158400000160327,
+      "p99": 0.3929589999970631
+    },
+    {
+      "perf": true,
+      "level": 7,
+      "samples": 37800,
+      "p95": 0.3673750000016298,
+      "p99": 0.49262499999895226
+    },
+    {
+      "perf": true,
+      "level": 8,
+      "samples": 37800,
+      "p95": 0.3347499999945285,
+      "p99": 0.3770409999997355
+    }
+  ],
+  "humanPlates": [
+    {
+      "humanPlate": true,
+      "seed": 808,
+      "firstLift": 316,
+      "partialLift": false,
+      "binned": false,
+      "delivered": true,
+      "served": 3
+    },
+    {
+      "humanPlate": true,
+      "seed": 809,
+      "firstLift": 419,
+      "partialLift": false,
+      "binned": false,
+      "delivered": true,
+      "served": 3
+    },
+    {
+      "humanPlate": true,
+      "seed": 810,
+      "firstLift": 824,
+      "partialLift": false,
+      "binned": false,
+      "delivered": true,
+      "served": 2
+    }
+  ],
+  "trolleyFailures": [
+    {
+      "level": 4,
+      "seed": 809,
+      "idleHuman": true,
+      "stuckBots": 1,
+      "maxStuck": 670
+    }
+  ],
+  "trolleyRounds": 24,
+  "failedTests": [
+    "games/tabao-rush/src/rules/bots-every-level.test.ts > TR-053 level 4 whole rounds",
+    "games/tabao-rush/src/rules/bots-every-level.test.ts > TR-053 level 7 whole rounds",
+    "games/tabao-rush/src/rules/bots-every-level.test.ts > TR-006 level 4 scales dishes with crew size",
+    "games/tabao-rush/src/rules/bots-every-level.test.ts > TR-053 preserves a human partial plate (seed 808)",
+    "games/tabao-rush/src/rules/bots-every-level.test.ts > TR-053 preserves a human partial plate (seed 809)",
+    "games/tabao-rush/src/rules/bots-every-level.test.ts > TR-053 preserves a human partial plate (seed 810)",
+    "games/tabao-rush/src/rules/bots-round2-matrix.test.ts > TR-053 TR-006 round-two diagnostic matrix",
+    "games/tabao-rush/src/rules/bots.test.ts > TR-053 has cook-caused progress in every minute (spawn seed 4, human false)",
+    "games/tabao-rush/src/rules/bots.test.ts > TR-053 has cook-caused progress in every minute (spawn seed 12, human false)",
+    "games/tabao-rush/src/rules/trolley-bots.test.ts > TR-050/TR-053 trolley level 4 seed 809 idle human true"
+  ],
+  "checkResults": {
+    "vitest": "10 failed, 718 passed, 1 expected fail; 57 files; 560.28 seconds",
+    "typescript": "PASS",
+    "eslint": "PASS, zero warnings",
+    "design": "PASS, 669 files"
+  }
+}

@@ -6,6 +6,7 @@ import { createSession } from './index';
 import { fixture } from './session.fixture';
 import { FakeTransport, makeRoom } from './testing.fixture';
 import { tabaoRush } from '../../../../games/tabao-rush/src/index';
+import { takeCooks } from '../../../../games/tabao-rush/src/rules/picker.fixture';
 import { peekPoker } from '../../../../games/peek-poker/src/rules/game';
 import type { GameModule } from '../game/types';
 import { STEP_MS } from '../game/types';
@@ -94,6 +95,33 @@ function measureGame<S, Settings extends object, V>(name: string, game: GameModu
 }
 it('real-game diagnostic ports complete all steps with expected phase layout sends', () => {
   measureGame('tabao', { ...tabaoRush, isOver: () => false,
+    // TR-064, PERF-040: measure gameplay after all eight humans take cooks with Circle.
+    init: (...args) => {
+      const state = takeCooks(tabaoRush.init(...args));
+      expect(state.phase).toBe('play');
+      expect(state.picks).toHaveLength(8);
+      expect(state.picks?.every(pick => pick.ready)).toBe(true);
+      return state;
+    },
     step: (s, i, d) => tabaoRush.step(s.tick >= s.endTick - 1 ? { ...s, tick: 0 } : s, i, d) }, {});
   measureGame('peek', { ...peekPoker, isOver: () => false }, { rounds: 5 });
+});
+
+// TR-064: picker status changes may send layouts repeatedly within the pick phase.
+it('held sticks keep an eight-human cook-picker session advancing without errors', () => {
+  const buffer = createInputBuffer<string>({ axisCount: 4, seqModulus: 65536, staleAfterSteps: 15 });
+  const events: unknown[] = [];
+  const session = createSession({ game: tabaoRush, settings: {}, seed: 1, room: makeRoom(8),
+    context: { firstInRoom: false, data: {}, saved: null, teams: false }, buffer,
+    transport: new FakeTransport(), publicView() { /* sink */ }, event(e) { events.push(e); } });
+  for (let step = 0; step < 30; step++) {
+    for (let seat = 1; seat <= 8; seat++) buffer.receive(`seat-${String(seat)}`, step, 0, [0.5, 0.5, 0, 0]);
+    session.advance(STEP_MS);
+  }
+  expect(session.step).toBe(30);
+  expect(session.state?.phase).toBe('pick');
+  expect(session.state?.pickSteps).toBe(30);
+  expect(session.ended).toBe(false);
+  expect(session.paused).toBe(false);
+  expect(events).toEqual([]);
 });

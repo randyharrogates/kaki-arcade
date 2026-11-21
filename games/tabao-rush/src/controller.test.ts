@@ -34,9 +34,9 @@ describe('TR-020 phone controls', () => {
         const placed = placeController(layout,view,{width,height:height-68},true,{}, {width,height});
         expect(placed.fits, `${String(width)} ${String(state.phase)}`).toBe(true);
         const buttons = placed.parts.filter(p => p.control.kind === 'button');
-        if (state.phase === 'play') expect(buttons).toHaveLength(4);
+        expect(buttons).toHaveLength(state.phase === 'play' ? 4 : 2);
         for (const part of buttons) {
-          expect(part.width).toBeCloseTo(({ 667: 103.033333, 844: 112.2, 932: 123.2 })[width]);
+          if (state.phase === 'play') expect(part.width).toBeCloseTo(({ 667: 103.033333, 844: 112.2, 932: 123.2 })[width]);
           expect(part.width).toBeGreaterThanOrEqual((width >= 844 ? 110 : 89)-0.01);
           expect(part.height).toBe(part.width);
         }
@@ -47,6 +47,17 @@ describe('TR-020 phone controls', () => {
     expect(JSON.stringify(view)).not.toContain('Uncle');
     expect(realGame.privateView(pick,player.id)).toBeNull();
     expect(realGame.privateView({ ...pick,phase:'play' },'unknown')).toBeNull();
+  });
+  it.each([[390,844],[667,375],[844,390]])('TR-064 TR-061 D-355 picker controller fits %i × %i at faceFloor', (width,height) => {
+    const state = realGame.init(42,[player],{},EMPTY_SETUP);
+    const layout = realGame.controllerLayout(state,player.id);
+    const placed = placeController(layout,null,{width,height:height-68},true,{}, {width,height});
+    expect(placed.fits).toBe(true);
+    expect(placed.parts.map(p=>p.control.kind)).toEqual(['stick','button','button']);
+    for (const part of placed.parts) if (part.control.kind==='button') {
+      expect(part.width).toBeGreaterThanOrEqual(Math.max(89,110*Math.min(1,Math.max(width,height)/844)));
+      expect(part.height).toBe(part.width);
+    }
   });
   it.each([[844, 322], [390, 776], [844, 301], [874, 301], [874, 290]])(
     'TR-020 CTRL-007 D-341 shake placement at %i × %i', (width, height) => {

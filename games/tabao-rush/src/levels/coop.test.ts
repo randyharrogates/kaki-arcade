@@ -1,3 +1,4 @@
+import { takeCooks } from '../rules/picker.fixture';
 import { required, walkToAccess } from './journey.fixture';
 import { readFileSync } from 'node:fs';
 import { availableParallelism, loadavg } from 'node:os';
@@ -72,7 +73,7 @@ it('TR-050/D-330 lunch rush halves the arrival interval exactly at the last minu
 });
 it.each(LEVELS)('TR-050 $id survives picker and tutorial skip with its chosen level', level => {
   const start = createRound({ levelId: level.id }).init(808, [player], {}, { ...EMPTY_SETUP, firstInRoom: true });
-  const tutorial = tabaoRush.step(start, createTick({ actions: [{ player: 'p0', control: 'ready', value: 'ready', revision: 0 }] }), STEP_MS);
+  const tutorial = takeCooks(start);
   expect(tutorial.phase).toBe('tutorial');
   const round = tabaoRush.step(tutorial, createTick({ leader: 'p0', actions: [{ player: 'p0', control: 'header-action', value: 'skip-tutorial', revision: tabaoRush.controllerLayout(tutorial, 'p0').revision }] }), STEP_MS);
   expect(round.phase).toBe('play');
@@ -135,7 +136,7 @@ it('PERF-040/TR-050 busiest co-op level, eight seeded bots, complete warm-up and
   } };
   for (const seed of [807, 808]) {
     const match = createMatch(game, { seed, players: 8, record: false });
-    for (const p of match.players) match.tap(p.id, 'ready', 'ready');
+    for (const p of match.players) match.press(p.id, 'faceRight');
     match.step();
     expect(match.state.phase).toBe('play');
     const bots = createBots(match, { seed });

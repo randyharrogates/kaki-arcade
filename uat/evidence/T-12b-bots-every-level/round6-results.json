@@ -1,0 +1,111 @@
+[
+  {
+    "check": "bots",
+    "exit": 0,
+    "seconds": 175.59,
+    "command": [
+      "pnpm",
+      "exec",
+      "vitest",
+      "run",
+      "games/tabao-rush/src/rules/bots.test.ts"
+    ]
+  },
+  {
+    "check": "every-level",
+    "exit": 0,
+    "seconds": 210.5,
+    "command": [
+      "pnpm",
+      "exec",
+      "vitest",
+      "run",
+      "games/tabao-rush/src/rules/bots-every-level.test.ts"
+    ]
+  },
+  {
+    "check": "matrix",
+    "exit": 0,
+    "seconds": 184.46,
+    "command": [
+      "pnpm",
+      "exec",
+      "vitest",
+      "run",
+      "games/tabao-rush/src/rules/bots-round2-matrix.test.ts"
+    ]
+  },
+  {
+    "check": "trolley",
+    "exit": 0,
+    "seconds": 129.29,
+    "command": [
+      "pnpm",
+      "exec",
+      "vitest",
+      "run",
+      "games/tabao-rush/src/rules/trolley-bots.test.ts"
+    ]
+  },
+  {
+    "check": "parity",
+    "exit": 0,
+    "seconds": 12.6,
+    "command": [
+      "pnpm",
+      "exec",
+      "vitest",
+      "run",
+      "games/tabao-rush/src/rules/l1-parity.test.ts"
+    ]
+  },
+  {
+    "check": "levels",
+    "exit": 0,
+    "seconds": 1.19,
+    "command": [
+      "pnpm",
+      "exec",
+      "vitest",
+      "run",
+      "games/tabao-rush/src/levels/levels.test.ts"
+    ]
+  },
+  {
+    "check": "tsc",
+    "exit": 2,
+    "seconds": 7.97,
+    "command": [
+      "pnpm",
+      "exec",
+      "tsc",
+      "-b",
+      "tsconfig.build.json"
+    ]
+  },
+  {
+    "check": "eslint",
+    "exit": 0,
+    "seconds": 2.72,
+    "command": [
+      "pnpm",
+      "exec",
+      "eslint",
+      "--max-warnings",
+      "0",
+      "games/tabao-rush/src/rules/bots.ts",
+      "games/tabao-rush/src/rules/bots-every-level.test.ts",
+      "games/tabao-rush/src/rules/bots-round2-matrix.test.ts"
+    ]
+  },
+  {
+    "check": "design",
+    "exit": 0,
+    "seconds": 0.27,
+    "command": [
+      "pnpm",
+      "run",
+      "lint:design"
+    ]
+  }
+]

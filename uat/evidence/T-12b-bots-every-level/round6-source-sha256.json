@@ -1,0 +1,6 @@
+{
+  "games/tabao-rush/src/rules/bots.ts": "de5036cba5863e05813650883a881e299b73f885cf2e98c2cdf26b4807f557b8",
+  "games/tabao-rush/src/rules/bots-every-level.test.ts": "d3937b15d614dd3cedc756bcba063cc1f6dfab5189ff273ede7e8dafb96714ac",
+  "games/tabao-rush/src/rules/bots-round2-matrix.test.ts": "f384d4788a11ff07bcad0c01ded9539d5b07ca8eaf6a6e32c3e9731a12128fd6",
+  "docs/slices/T-12b-bots-every-level.md": "8e5f9b636a6f97248af7696e5520a7f43d2aa49620e361acc3414db4203c52aa"
+}

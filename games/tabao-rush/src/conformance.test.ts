@@ -45,16 +45,20 @@ it('TR-002 TR-009 TR-023 TR-020 TR-021 TR-022 passes whole-match conformance at 
 const selectAndPlay: Script = context => {
   const phase = (context.publicView as { phase?: string }).phase;
   if (phase === 'level-select') return context.step < 2 || !context.leader ? {} : { pads: { [context.leader]: { buttons: ['FACE_RIGHT'] } } };
-  if (phase === 'pick') return { actions: context.players.flatMap(player => {
-    const ready = context.layout(player.id).controls.find(control => control.id === 'ready');
-    return ready?.kind === 'options' && ready.options[0]?.state !== 'selected' ? [{ player: player.id, control: 'ready', value: 'ready' }] : [];
-  }) };
+  if (phase === 'pick') return { pads: Object.fromEntries(context.players.map(p => [p.id, { buttons: context.step % 2 === 0 ? ['FACE_RIGHT'] as const : [] }])) };
   return buttonsAndSupply(context);
 };
 it('TR-054 selector passes shared conformance including leader controls and phone fit', { timeout: conformanceTimeout(59243) }, () => {
+  const reachedPlay = new Set<string>();
+  const script: Script = context => {
+    if ((context.publicView as { phase?: string }).phase === 'play') reachedPlay.add(context.players.length === 1 ? 'solo' : 'multiple');
+    return selectAndPlay(context);
+  };
   const report = runConformance(createLevelSelect(), [
-    { name: 'solo selector', players: 1, steps: ROUND_STEPS + 10, seed: 54, script: selectAndPlay },
-    { name: 'eight-seat selector', players: 8, steps: ROUND_STEPS + 10, seed: 55, script: selectAndPlay },
+    { name: 'solo selector', players: 1, steps: ROUND_STEPS + 10, seed: 54, script },
+    { name: 'eight-seat selector', players: 8, steps: ROUND_STEPS + 10, seed: 55, script },
   ], { sources: readSources(fs, new URL('./', import.meta.url).pathname) });
   expect(report.ok, formatReport(report)).toBe(true);
+  expect(reachedPlay).toEqual(new Set(['solo', 'multiple']));
+  expect(report.scenarios.every(s => s.overAtStep >= ROUND_STEPS)).toBe(true);
 });

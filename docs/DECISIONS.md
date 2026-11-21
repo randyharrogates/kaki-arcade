@@ -2230,3 +2230,14 @@ Record alongside D-351: TV question/reveal headings use the original CSS rule at
 shrinks. Local clocks resynchronise after dropped host simulation time and on pause
 or resume. Timer restarts change layout revision; increasing remaining time also
 triggers delivery. This corrects the earlier incomplete architecture paste blocks.
+
+**D-371 · 2026-11-21 · Claude, integrator, from R-23 review 1** — Rabakz with three or four teams (RZ-006, RZ-008, RZ-012, RZ-016, PLAT-025; under D-345).
+- **Running joins in free-for-all.** A match keeps the mode it started in. A free-for-all started with 1–4 players stays a free-for-all when players join mid-match, up to 8. RZ-012's "5 or more play in teams" is applied when the match starts.
+  - Options were: refuse a fifth running join, or allow it.
+  - Allowing it was chosen because refusing would lock friends out of a party game for a reason they cannot see.
+  - One eight-player free-for-all fixture stays in the tests.
+- **TV footer during a question.** Teams keep their own corner in team-id order (D-350) and never reorder mid-question.
+- **Scoreboard and podium.** These rank teams by place. With three or four teams, player rows show each player's overall place, ordered by score, beside the team colour bar.
+- **Reveal line.** At every team count the TV keeps the reveal line, including the streak ("Streak N · +50 bonus") and "Nobody got it right".
+- **Uneven splits.** Every legal split from 5 to 8 players must fit the footer at 1920 × 1080, for example 3-1-1, 3-2-1-1 and 5-1-1-1. This is a fit requirement, not a cap on team size.
+- **Full-tie wording.** "Tied for first" stays for two teams, where the sentence reads naturally. Three or four teams use "=1" places.

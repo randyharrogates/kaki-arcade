@@ -1,0 +1,56 @@
+--- round5-start/bots.ts
++++ attempt2/bots.ts
+@@ -187,6 +187,17 @@
+   const recipe = RECIPES.find(r=>r.id===job.dish);
+   const plate = assigned && !reserved.has(assigned.tile) ? assigned : undefined;
+   const result = (station: Station | undefined, act = false) => station ? { tile: station.tile, act, ...(job.order === undefined ? {} : { order: job.order }), queue: !!held && (station.type==='plating' || station.type==='serving') } : undefined;
++  // Stage one clean container while a secondary component waits behind a
++  // committed plate. Never lift or replace that plate to make workspace.
++  const crew = s.cooks.filter(other => other.kitchen === c.kitchen && s.players.some(p => p.id === other.id && p.bot));
++  const waiting = s.level.allowedDishes?.length !== 1 && kitchenStations.filter(t => t.type === 'plating').length === 1
++    ? items(s).filter(i => !containerOf(i) && readyForContainer(i) &&
++      (i.place.kind === 'held' ? crew.some(other => other.id === (i.place.kind === 'held' ? i.place.cook : '')) : i.place.kind === 'counter' && s.level.tiles[i.place.tile]?.kind === 'counter'))
++      .flatMap(i => {
++        const order = pending.find(o => RECIPES.some(r => r.id === o.dish && r.ingredients.length === 1 && r.ingredients.some(p => matches(p.ingredient,i.ingredient))));
++        const r = RECIPES.find(r => r.id === order?.dish);
++        return r && !kitchenStations.some(t => t.type === 'plating' && t.content && fits(t.content,r.id)) ? [{ item:i, recipe:r }] : [];
++      })[0] : undefined;
+   if (held) {
+     if (held.kind === 'extinguisher') return result(stations.find(t => t.fire), true) ?? (s.level.extinguisherTile === undefined ? undefined : { tile: s.level.extinguisherTile });
+     const bots = s.cooks.filter(other => s.players.find(p => p.id === other.id)?.bot);
+@@ -214,6 +225,7 @@
+       }
+       const empty = stations.find(t=>t.type==='plating' && !t.content && (s.level.allowedDishes?.length===1 ? recipe?.container : RECIPES.find(r=>r.id===s.botJobs?.[t.tile]?.dish)?.container)===containerOf(held));
+       if (empty) return result(empty);
++      if (waiting?.recipe.container === containerOf(held)) return undefined;
+       return result(find('dish-rack', t => t.container === containerOf(held)));
+     }
+     if (held.ingredient === 'noodles') { const bowl = find('plating', t => !!t.content?.contents?.some(f => f.ingredient === 'laksa-broth') && !t.content.contents.some(f=>f.ingredient==='noodles')); if (bowl) return result(bowl); }
+@@ -226,7 +238,8 @@
+       });
+       if(destination) return result(destination);
+       const needed=!!recipe?.ingredients.some(p=>matches(p.ingredient,held.ingredient)) || Object.values(s.botJobs ?? {}).some(j=>RECIPES.find(r=>r.id===j.dish)?.ingredients.some(p=>matches(p.ingredient,held.ingredient)));
+-      if(!needed) {
++      const stageOwn = waiting?.item.id === held.id && !crew.some(other => !s.inventory.held[other.id]);
++      if(!needed || stageOwn) {
+         const shelf=s.level.tiles.findIndex((tile,at)=>tile.kind==='counter' && !s.inventory.counters[at] && !s.inventory.reserved[at] && !reserved.has(at) && humanAccess(s,at));
+         if(shelf>=0) return {tile:shelf};
+       }
+@@ -249,6 +262,17 @@
+     return 'dish' in completed && (!!s.botBuilt?.includes(t.content.id) || pending.some(o => o.id === job.order && o.dish === completed.dish));
+   });
+   if (finished) return result(finished);
++  if (waiting) {
++    const staged = items(s).some(i => containerOf(i) === waiting.recipe.container && i.kind !== 'dirty-plate' && !food(i).length && i.place.kind === 'held' && crew.some(other => other.id === (i.place.kind === 'held' ? i.place.cook : '')));
++    const rack = kitchenStations.find(t => t.type === 'dish-rack' && t.container === waiting.recipe.container && !!t.supply?.length);
++    // Elect a single runner independently of this tick's reservation order.
++    // Inferring ownership from all previous plans makes runners cancel one
++    // another before either reaches the rack.
++    const runner = rack && crew.filter(other => !s.inventory.held[other.id]).sort((a,b) =>
++      (distance(s,a,rack.tile) - (s.botPlans?.[a.id]?.work === rack.tile ? 2 : 0)) -
++      (distance(s,b,rack.tile) - (s.botPlans?.[b.id]?.work === rack.tile ? 2 : 0)))[0];
++    if (!staged && rack && runner?.id === c.id && !reserved.has(rack.tile)) return result(rack);
++  }
+   const cleaning = support(s,c,reserved);
+   const cleanStock = kitchenStations.filter(t=>t.type==='dish-rack' && t.container===recipe?.container).reduce((sum,t)=>sum+(t.supply?.length ?? 0),0);
+   // One available cook can replenish stock while the others finish the

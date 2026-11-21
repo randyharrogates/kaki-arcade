@@ -32,3 +32,12 @@ html.ka-controller-locked, .ka-controller-locked body { overflow: hidden; oversc
 @keyframes ka-badge-enter { from { opacity: 0; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .ka-controller-badge { animation: none; } }
 .ka-controller-connection { display:flex; justify-self:end; align-items:center; gap:var(--ka-space-5); }
+
+/* Only explicit selection remotes keep controls available in portrait. */
+.ka-controller-shell[data-selection-remote='true'] .ka-controller-header:has(.ka-controller-heading) .ka-controller-connection { display:contents; }
+.ka-controller-shell[data-selection-remote='true'] .ka-controller-header:has(.ka-controller-heading) .ka-controller-link { grid-column:2; grid-row:1; }
+.ka-controller-shell[data-selection-remote='true'] .ka-controller-heading { grid-column:1 / -1; grid-row:2; font:var(--ka-phone-type-13)/var(--ka-space-21) var(--ka-font-body); white-space:nowrap; }
+@media (orientation:portrait) {
+  .ka-controller-shell[data-selection-remote='true'] .ka-controller-play { display:block; }
+  .ka-controller-shell[data-selection-remote='true'] .ka-controller-portrait { display:none; }
+}

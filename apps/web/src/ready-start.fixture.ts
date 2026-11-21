@@ -1,4 +1,7 @@
-import { applyPhoneEvent, createRoom } from '@kaki/platform';
+import type { createHostInput } from '../../../packages/netcode/src/index';
+import type { PhoneMessage } from '@kaki/protocol';
+import { createPhoneInput } from '../../../packages/netcode/src/index';
+import { BUTTON, applyPhoneEvent, createRoom } from '@kaki/platform';
 import type { PhoneReconnectDial } from '@kaki/platform';
 import { tabaoRush } from '../../../games/tabao-rush/src/rules/game';
 import { createSessionAdapter } from './session-adapter';
@@ -20,14 +23,16 @@ export async function readyStartFixture(changed: (view: PhoneView) => void = () 
     { type: 'join', name: `Cook ${String(seat)}`, seatToken: String(seat).repeat(32) }, 0).state;
   let dial: PhoneReconnectDial | undefined;
   let view = phoneView('entry');
+  let hostInput: ReturnType<typeof createHostInput> | undefined;
+  const inputSender = createPhoneInput(clock, bytes => { sent++; hostInput?.receive(bytes); });
   let sent = 0;
   let accepted = 0;
   const phone = createPhone({ clock, storage: new MemoryStorage(), dial(options) {
     dial = options;
-    options.onPeer({ sendPhone(message) {
-      if (message.t === 'action') sent++;
+    const peer = { inputSender, sendPhone(message: PhoneMessage) {
       links.control('c1', channel.receive(message)); return true;
-    } });
+    } };
+    options.onPeer(peer);
     return { stop() { /* In-memory link. */ } };
   } }, null, next => { view = next; changed(next); });
   phone.join(CODE, 'Cook 1');
@@ -37,7 +42,7 @@ export async function readyStartFixture(changed: (view: PhoneView) => void = () 
   receive({ v: 1, t: 'room', phase: 'lobby', players: 3, leader: true, team: null });
   const { id, name, blurb, players } = tabaoRush.meta;
   receive({ v: 1, t: 'picker-state', revision: 1, screen: 'starting', leaderName: 'Cook 1', game: { id, name, blurb, min: players.min, max: players.max }, reason: null, failed: false });
-  links.peer('c1', { bindInput() { /* No held input. */ }, sendHost(message) {
+  links.peer('c1', { bindInput(input) { hostInput = input; }, sendHost(message) {
     return channel.send(message, wire => { receive(wire); return true; });
   } });
   let releaseAssets: () => void = () => undefined;
@@ -46,7 +51,7 @@ export async function readyStartFixture(changed: (view: PhoneView) => void = () 
   const output = new Promise<void>(resolve => { initialOutput = resolve; });
   let frame: ((ms: number) => void) | undefined;
   const game: typeof tabaoRush = { ...tabaoRush, step(state, input, dt) {
-    accepted += input.actions.filter(action => action.player === 'seat-1' && action.control === 'ready').length;
+    if ((input.frames.get('seat-1')?.pressed ?? 0) & (1 << BUTTON.FACE_RIGHT)) accepted++;
     return tabaoRush.step(state, input, dt);
   } };
   const adapter = createSessionAdapter({
@@ -64,6 +69,6 @@ export async function readyStartFixture(changed: (view: PhoneView) => void = () 
     // Copies apps/web/src/host.ts: the room becomes `playing` only after the session start resolves.
     async finish() { releaseAssets(); await starting; receive({ v: 1, t: 'room', phase: 'playing', players: 3, leader: true, team: null }); },
     step() { frame?.(1000 / 60); },
-    stop() { phone.stop(); adapter.stop(); links.stop(); },
+    stop() { phone.stop(); inputSender.stop(); adapter.stop(); links.stop(); },
   };
 }

@@ -130,8 +130,10 @@ bullet per feature; the detail is in `docs/slices/`, `CHANGELOG.md` and `DECISIO
   T-18; D-271–D-276, D-286, D-291).
 - Phone: stick on the left, Pick up, Act, Dash and Throw on the right; the cook moves on the next
   step with no smoothing; Dash one tile with a 1 s cooldown (T-08; D-280, D-306).
-- Cook picker before each round: eight cooks, taken ones faded with the owner's badge, Ready
-  locks, the round starts when all are ready; the TV shows the chosen heads (T-09; D-287).
+- Cook picker on the TV before each round (C-37a, merged 2026-11-21, UAT pending; D-355, D-362): eight cook
+  cards with large portraits; each phone steers its numbered cursor with the stick, takes a cook with
+  Circle (taking readies it) and releases with Cross; the leader sets Team size from the rail; the
+  round starts when all are ready.
 - First-run tutorial in a practice kitchen (four lessons, each waits for every cook); only the
   leader can skip; it does not return once a round has finished in the room (T-10; D-311).
 
@@ -175,7 +177,7 @@ bullet per feature; the detail is in `docs/slices/`, `CHANGELOG.md` and `DECISIO
 - The wok shake (T-08b)
   (ring contrast, step-row offset, larger leader hint).
 - Wok Kaki level select (T-13, merged 2026-11-21, batch UAT pending): after co-op is chosen the TV shows the eight levels as a 4 × 2 grid with thumbnails and each level's best stars saved on this TV; the leader picks on their phone with the stick, Circle and Cross, other phones say who is choosing; Play again highlights the level just played.
-- Wok Kaki: bots fill short-handed rooms to the leader's chosen team size (T-12, merged 2026-11-21, UAT pending). Level 1 is the real round (T-17, merged, UAT pending) and the TV draws its baked Blender background (T-20, merged 2026-11-20; the bake's flat margin and plated racks are re-baked in A-06b, D-331), with T-07's placeholder cues instead of the
+- Wok Kaki: bots fill short-handed rooms to the leader's chosen team size (T-12) and cook useful dishes on all eight levels at teams of 2, 4 and 8 (T-12b, merged 2026-11-21, UAT pending; star thresholds for larger teams go to T-16). Level 1 is the real round (T-17, merged, UAT pending) and the TV draws its baked Blender background (T-20, merged 2026-11-20; the bake's flat margin and plated racks are re-baked in A-06b, D-331), with T-07's placeholder cues instead of the
   A-05 sprite and step words instead of the A-11 icons; the eight co-op levels with twists, a moving trolley and fires from level 5 (T-11) and a
   trimmed Blender bake for every level (A-06b) are merged, UAT pending (2026-11-21); level select (T-13)
   and sound (T-15) are merged; the versus rules (T-14a) are merged (2026-11-21), the versus screen
