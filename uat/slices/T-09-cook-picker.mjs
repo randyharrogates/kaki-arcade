@@ -49,7 +49,9 @@ export default async function cookPicker(h) {
   await fourth.getByText('You are on Songkok · Circle to take',{exact:true}).waitFor();
   // Release Seat 1 before taking all cooks through the shared Circle flow.
   await leader.locator('[data-part="cross"] button').click();
-  await readyPhones(phones);
+  await leader.getByText('You are on Cap · Circle to take',{exact:true}).waitFor();
+  await h.host.getByText('Cook 1 · choosing',{exact:true}).waitFor();
+  await readyPhones(phones,h.host);
   await h.host.locator('.tr-cook-picker[hidden]').waitFor({state:'attached'});
   await h.shot('tv-round-picked-heads');
 }

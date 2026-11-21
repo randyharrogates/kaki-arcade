@@ -53,8 +53,8 @@ export default async function controller(h) {
   await h.host.locator('[data-game="tabao-rush"][data-focused="true"]').waitFor();
   await tvAction(h, phone, 'Select');
   await tvAction(h, phone, 'Start');
-  await chooseLevel(h,phone);
-  await readyPhones(phones);
+  await chooseLevel(h,phone,'kopitiam-first-shift');
+  await readyPhones(phones,h.host);
   await phone.locator('[data-target="cross"]').waitFor();
   } catch (error) { await h.shot('failure-phone', phone); await h.shot('failure-second', second); await h.shot('failure-tv'); throw error; }
   for(const size of [{width:844,height:390},{width:667,height:375},{width:932,height:430}]) {

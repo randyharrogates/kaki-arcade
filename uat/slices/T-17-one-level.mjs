@@ -21,8 +21,11 @@ export async function joinPhones(h,count,existing=[]) {
   return phones;
 }
 /** Choose through real leader input, acknowledging each move and the kitchen mount.
- * @param {Harness} h @param {Page} leader @param {number} index */
-export async function chooseLevel(h,leader,index=0) {
+ * @param {Harness} h @param {Page} leader @param {number | string} selection */
+export async function chooseLevel(h,leader,selection=0) {
+  const { LEVELS } = await import('../../games/tabao-rush/src/levels/catalogue.js');
+  const index = typeof selection === 'number' ? selection : LEVELS.findIndex(level => level.id === selection);
+  assert.ok(index >= 0, `Missing intended level ${String(selection)}`);
   const cards=h.host.locator('.tr-level-select:not([hidden]) .tr-level-card');
   await cards.first().waitFor();
   for(let move=0;move<8;move++) {
@@ -59,7 +62,7 @@ export async function start(h,phones,index=0) {
   await h.host.locator('[data-game="tabao-rush"][data-focused="true"]').waitFor();
   await tvAction(h, leader, 'Select');await tvAction(h, leader, 'Start');
   await chooseLevel(h,leader,index);
-  await readyPhones(phones);
+  await readyPhones(phones,h.host);
   await prepareController(leader);
   await leader.getByRole('button',{name:'Skip tutorial',exact:true}).click();
   await leader.getByRole('button',{name:'Skip tutorial',exact:true}).waitFor({state:'hidden'});
@@ -186,7 +189,7 @@ export default async function oneLevel(h) {
     await movingStrip(h,'cooks-moving',phones.slice(0,3));
     const threeAfter=(await view(h.host)).cooks;assert.ok(threeAfter.length>=3&&threeAfter.every(c=>{const old=threeBefore.find(b=>b.id===c.id);return old&&Math.hypot(c.x-old.x,c.y-old.y)>0.1;}),'a cook did not move in the three-cook strip');
     await still(h,'eight-phones-five-watching',phones);
-    await finish(h);const leader=phones[0];assert.ok(leader);await tvAction(h, leader, 'Play again');await chooseLevel(h,leader);await readyPhones(phones);
+    await finish(h);const leader=phones[0];assert.ok(leader);await tvAction(h, leader, 'Play again');await chooseLevel(h,leader);await readyPhones(phones,h.host);
     await phones[3]?.locator('[data-part="cross"] button').waitFor();assert.equal((await view(h.host)).cooks.length,8);
     const before=(await view(h.host)).cooks;
     await movingStrip(h,'eight-cooks-moving',phones);

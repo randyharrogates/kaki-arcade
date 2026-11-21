@@ -87,7 +87,7 @@ export default async function tutorial(h) {
     await tvAction(h, leader, 'Start');
     await chooseLevel(h,leader);
     const tutorialUp = h.host.locator('.tr-tutorial[data-step="1"]:not([hidden])');
-    await readyPhones(phones);
+    await readyPhones(phones,h.host);
     await tutorialUp.waitFor();
   }
   /** @param {number} step */
@@ -198,7 +198,7 @@ export default async function tutorial(h) {
     const pickerGone = h.host.locator('.tr-cook-picker[hidden]');
     await h.host.locator('.tr-cook-picker:not([hidden])').waitFor();
     // The last Ready starts the round at once, so the picker hiding also counts as acknowledged.
-    await readyPhones(phones);
+    await readyPhones(phones,h.host);
     await pickerGone.waitFor({ state: 'attached' });
     assert.equal((await view(h.host)).phase, 'play'); assert.equal(await leader.getByRole('button', { name: 'Skip tutorial', exact: true }).count(), 0); await h.shot('tv-second-round-no-tutorial');
   }, 55000);

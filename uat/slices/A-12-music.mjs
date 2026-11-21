@@ -84,7 +84,7 @@ export default async function music(h) {
   await chooseLevel(h,phone);
   await h.host.locator('.tr-cook-picker:not([hidden])').waitFor();
   const tutorialUp = h.host.locator('.tr-tutorial[data-step="1"]:not([hidden])');
-  await readyPhones([phone]);
+  await readyPhones([phone],h.host);
   await tutorialUp.waitFor();
   await press(phone, 'Skip tutorial');
   await h.host.locator('.tr-tutorial[hidden]').waitFor({ state: 'attached' });

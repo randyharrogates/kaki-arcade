@@ -335,7 +335,7 @@ export default async function startGame(h) {
       for (const [index, phone] of phones.entries()) await h.shot(`${game}-controller-${String(index + 1)}`, phone);
       await h.shot(`${game}-running`);
       // Keep the picker layout/status assertions and stills above; share round readiness.
-      if (game === 'tabao-rush') await readyPhones(phones);
+      if (game === 'tabao-rush') await readyPhones(phones,h.host);
       // The cook picker has portraits and seat badges, not the retired placeholder's name list.
       // Each player's name is still checked in their controller shell above.
       if (game === 'rabakz') {

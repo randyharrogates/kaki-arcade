@@ -1128,3 +1128,74 @@ Review existing question/reveal, streak, privacy, scoreboard and podium shots;
 R-08 retains team-start.json. Runtime duration and shot sequence are unchanged.
 Any genuine duplicate question ID or acknowledged stalled Start remains an app
 fault to report, without a script workaround.
+
+## Round 23 — rerun 4 controller and invocation contracts
+
+Requirements: RZ-016/RZ-031/RZ-032, PLAT-022 (R-19); TR-061/TR-064,
+CTRL-009 (Wok Kaki); DATA-001..005 (X-03/X-04); NFR-TEST (rerun tooling).
+
+- R-19 scoreboard and final standings: removed the two leader-phone Continue
+  waits. Require the six-button console remote, Watch the TV, and no phone
+  Continue. Require a visible, focused TV Continue and send shared tvAction
+  Circle. Preserve the no-SVG assertion on the TV Continue; add a TV still next
+  to the existing phone continue still. Final console arrival uses the TV
+  Results main, rather than an obsolete phone Back to game picker button.
+- Continue sweep: R-19 was the only paired slice with these stale waits.
+  R-02's remaining Continue count checks an isolated shipped game-layout fixture
+  which deliberately bypasses the console adapter; retained with its existing
+  explanation, rather than changing the fixture's purpose.
+- T-08 selects `kopitiam-first-shift` by ID. chooseLevel resolves IDs from the
+  shipped catalogue and fails if missing. IMPORTANT source/brief mismatch:
+  this worktree's catalogue has eight ordinary levels, no separate T-24
+  tutorial entry. The existing first-shift tutorial flow therefore remains a
+  possible blocker for T-08. No Skip tutorial workaround was added. Integrator
+  must reconcile T-24's intended catalogue before claiming controller coverage.
+- T-09 waits for both `You are on Cap · Circle to take` on the leader and
+  `Cook 1 · choosing` on the TV after Cross before readying.
+- readyPhones now reads the TV cook rail's seat badge and ✓ Ready legend,
+  rather than the potentially stale phone heading. It preserves five attempts,
+  each with a bounded authoritative acknowledgement wait. Uses DOM legend
+  instead of the dev-only __trView seam so production slices remain supported.
+  Its callers pass the host. After all seats ready, it waits for a motion
+  prompt or play controller on every phone and invokes prepareController
+  (real Not now). This covers the missing post-ready prompt in T-08, T-09,
+  T-10 and both T-17 starts; callers A-12, C-16 and C-29d also inherit it.
+  T-07 uses fixtures, not paired phone controller startup. No other T slices
+  use the shared ready flow.
+- X-03: keep the legal evidence set. Each page/viewport, scrolled mobile
+  section, final credit and end position checks a distinct reading/reachability
+  state; section shots are already conditional on scroll movement. There is
+  one console theme, not duplicate theme captures. Set its manifest cap to
+  32 MB without changing harness defaults.
+- X-04: one actual phone (Counts Guest), with
+  `--signal-var COUNTS_DEV_READ:true`; added explicit manifest contract.
+- Full slice flag grep added missing entries: A-09 (1), R-02 (2), P-06 (8),
+  C-09 (2), C-16b (2), P-03 (8), C-23 (3), P-05 (8), C-17 (3), R-08 (8),
+  C-29 (3), C-08 (8), C-16 (2), plus X-03 and X-04 above. Numbers are phones.
+  P-03/P-05/P-06 keep their separately documented solo and smaller multiplayer
+  variants; manifest selects the allowed eight-phone variant. Existing entries
+  already cover all other named production, browser, size and time flags.
+  rerun.test.ts scans every slice for the seven requested flag names and fails
+  if any is absent from its manifest, also checking literal signal-var values.
+
+### App faults / integration requests
+
+Static source inspection: games/rabakz/host/Results.tsx renders scoreboard text
+`○ Leader continues` but no Continue button/focus marker; the final view has
+no Continue control either. apps/web/src/game-final-hint.tsx only renders a
+phone/keyboard hint. R-19 deliberately requires the requested TV control and
+will expose this missing app behaviour; do not bypass it with a phone choice
+or weaken the TV focus assertion. Reconcile this with the intended D-355 app
+implementation before rerunning. The separate T-24 catalogue mismatch above
+also needs integrator reconciliation; no app files were changed.
+
+### Close-out and Requests
+
+No git, commits, browser/DOM tests, pnpm uat, dependency or app changes.
+Reviewed supplied R-19 phone failure image: console remote and Watch the TV,
+consistent with the revised phone assertions. Runtime UAT is deferred to the
+integrator; no new screenshots or runtime pass claimed. Existing capture order
+is retained except one extra TV Continue still per mode; runtime/phone counts
+otherwise remain as each slice declares. Verification: targeted cook-picker
+and rerun unit tests pass (24 tests); tsc -b passes; design lint passes (738
+files). ESLint's optional-chain finding was corrected and rerun.

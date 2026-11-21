@@ -67,7 +67,7 @@ export default async function productionChip(h) {
       if (game === 'tabao-rush') {
         await chooseLevel(h,leader);
         const tutorial = h.host.locator('.tr-tutorial:not([hidden])');
-        await readyPhones(phones);
+        await readyPhones(phones,h.host);
         await tutorial.waitFor(); await h.host.clock.pauseAt(await h.host.evaluate(() => Date.now()) + 50);
         await capture('wok-kaki-tutorial');
         await resizeViewport(h.host, { width: 1920, height: 1080 }); await h.host.clock.runFor(600); await h.host.waitForTimeout(600);
