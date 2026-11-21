@@ -52,7 +52,7 @@ function validRoom(value: unknown): value is RoomState {
       (p.tokenRotated !== undefined && typeof p.tokenRotated !== 'boolean') ||
       (p.claimedBy !== undefined && (typeof p.claimedBy !== 'string' || !TOKEN_PATTERN.test(p.claimedBy))) ||
       (p.browserId !== undefined && (typeof p.browserId !== 'string' || !TOKEN_PATTERN.test(p.browserId))) || p.deviceId !== '' || p.connectionId !== '' || !(p.disconnectedAt === null || natural(p.disconnectedAt)) ||
-      typeof p.midGameJoin !== 'boolean' || !(p.team === null || p.team === 'red' || p.team === 'blue') ||
+      typeof p.midGameJoin !== 'boolean' || !(p.team === null || p.team === 'red' || p.team === 'blue' || p.team === 'gold' || p.team === 'green') ||
       p.quality !== null || seats.has(p.seat) || tokens.has(p.seatToken) || names.has(nameSkeleton(p.name)))
       return false;
     seats.add(p.seat); tokens.add(p.seatToken); names.add(nameSkeleton(p.name));
@@ -68,7 +68,7 @@ function resultEntry(value: unknown, team: boolean): boolean {
   const base = team ? ['team', 'place', 'score'] : ['id', 'place', 'score', 'joinedMidGame'];
   if (!keys(value, 'extras' in value ? [...base, 'extras'] : base) ||
     !natural(value.place) || value.place < 1 || !finite(value.score)) return false;
-  return team ? value.team === 0 || value.team === 1 :
+  return team ? value.team === 0 || value.team === 1 || value.team === 2 || value.team === 3 :
     typeof value.id === 'string' && /^seat-[1-8]$/.test(value.id) &&
     typeof value.joinedMidGame === 'boolean';
 }
@@ -81,10 +81,9 @@ function validResults(value: unknown): boolean {
   const fields = ['mode', 'players', ...('extras' in value ? ['extras'] : [])];
   if (value.mode === 'teams') {
     fields.push('teams');
-    if (!Array.isArray(value.teams) || value.teams.length !== 2 ||
+    if (!Array.isArray(value.teams) || value.teams.length < 2 || value.teams.length > 4 ||
       !value.teams.every((p: unknown) => resultEntry(p, true)) ||
-      (value.teams[0] as Record<string, unknown>).team ===
-        (value.teams[1] as Record<string, unknown>).team) return false;
+      new Set(value.teams.map((row: Record<string, unknown>) => row.team)).size !== value.teams.length) return false;
   }
   if (value.mode === 'coop') { fields.push('score'); if (!finite(value.score)) return false; }
   return keys(value, fields);

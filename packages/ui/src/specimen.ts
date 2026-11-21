@@ -385,7 +385,7 @@ function sheetColours(): string {
     (player) => `<span class="badge" style="background-color:var(--ka-${player.token})">${String(player.seat)}</span>`,
   ).join('');
   const teams = TEAM_NAMES.map(
-    (team) => `<div class="block" style="background-color:var(--ka-${TEAM_THEMES[team].token})">${TEAM_THEMES[team].label}</div>`,
+    (team) => `<div class="block" style="background-color:var(--ka-${TEAM_THEMES[team].token});color:${TEAM_THEMES[team].ink}">${TEAM_THEMES[team].label}</div>`,
   ).join('');
   const shapes = SHAPE_NAMES.map(
     (shape) =>

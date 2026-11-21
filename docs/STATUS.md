@@ -29,6 +29,11 @@ bullet per feature; the detail is in `docs/slices/`, `CHANGELOG.md` and `DECISIO
   seats (C-09, A-09, R-04; D-174).
 - Team setup: Teams on, players tap Red or Blue, the leader can move anyone in a "Move players"
   grid; teams carry over to Play again (C-11, C-11b; D-143, D-149, D-152, D-153).
+- Up to four teams (C-35, merged 2026-11-21, UAT pending): Red, Blue, Gold and Green. The count is
+  automatic (two teams for 2–4 players, then pairs: 5–6 → 3, 7–8 → 4, capped by the game's maximum;
+  Rabakz 4, Wok Kaki and Ali Bomb 2). The TV shows four quadrants and "n teams · m players", and
+  results fit with two-letter team marks (D-349, D-350, D-353, D-360). Choosing a side moves to the
+  TV in C-37b.
 - Start loads the chosen game behind "Starting…", runs it and sends each phone its controller;
   nothing loads after Start; pause and quit go back to the picker with the same players (C-16, P-06).
 - Pause from the keyboard or any phone; the leader resumes or quits from the phone; the pause panel

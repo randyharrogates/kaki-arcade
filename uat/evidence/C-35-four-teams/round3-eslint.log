@@ -1,0 +1,8 @@
+
+/Users/randy/projects/personal/web-apps/kaki-arcade-wt/C-35/apps/web/src/results.test.ts
+  218:60  error  Unsafe spread of an `any` value in an array  @typescript-eslint/no-unsafe-assignment
+
+✖ 1 problem (1 error, 0 warnings)
+
+
+Exit status: 1
