@@ -2,6 +2,9 @@
 
 Newest first. One entry per closed slice, naming the requirement IDs.
 
+## 2026-11-22 — C-49 late taps kept
+- C-49: a phone press is no longer lost when the TV updates the phone's controls at the same moment, as long as the pressed button still means the same and is enabled (NFR-REL; D-392).
+
 ## 2026-11-22 — C-48 picker rapid moves
 - C-48: moving the picker highlight twice quickly no longer makes the game tiles jump; a new move starts from where each tile is drawn (PLAT-020; DESIGN motion).
 

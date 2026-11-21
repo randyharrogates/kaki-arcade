@@ -167,3 +167,26 @@ it('PERF-030 observes successful sends after both wire revision rewrites', () =>
     links.stop();
   } finally { globalThis.__kakiSoak = undefined; }
 });
+
+it.each(['unchanged', 'disabled', 'absent', 'label', 'value', 'kind'] as const)('C-49 stale wire/view tap: %s (NFR-REL)', change => {
+  const links = sessionLinks();
+  const room = applyPhoneEvent(createRoom(), { deviceId: 'd', connectionId: 'a' }, { type: 'join', name: 'Fern', seatToken: '1'.repeat(32) }, 0).state;
+  links.peer('a', { sendHost: () => true, bindInput() { /* No binary input. */ } });
+  links.setup(room, createInputBuffer<string>({ seqModulus: 65536, staleAfterSteps: 15, axisCount: 4 }));
+  const receive = vi.fn(); links.transport.subscribe(receive);
+  const options = ['0', '1', '2', '3'].map(id => ({ id, label: `Answer ${id}` }));
+  links.transport.sendLayout('a', { revision: 10, controls: [{ kind: 'options', id: 'answer', options }] });
+  links.transport.sendPrivateView('a', { revision: 10, blocks: [] });
+  links.transport.sendLayout('a', { revision: 11, controls: change === 'absent' ? [] : change === 'kind' ? [{ kind: 'swipe', id: 'answer' }] : [{ kind: 'options', id: 'answer', options: options.map(o => o.id !== '3' ? { ...o, state: 'disabled' } : {
+    ...o, ...(change === 'disabled' ? { state: 'disabled' } : {}), ...(change === 'label' ? { label: 'New question' } : {}), ...(change === 'value' ? { id: 'other' } : {}),
+  }) }] });
+  links.transport.sendPrivateView('a', { revision: 11, blocks: [] });
+  links.control('a', { v: 1, t: 'action', rev: 0, viewRev: 0, data: { control: 'answer', value: '3' } });
+  if (change === 'unchanged') {
+    expect(receive).toHaveBeenCalledExactlyOnceWith({ type: 'tap', connectionId: 'a', action: { control: 'answer', value: '3', revision: 11 } });
+    expect(links.tapDrops.superseded).toBe(0);
+  } else {
+    expect(receive).not.toHaveBeenCalled(); expect(links.tapDrops.superseded).toBe(1);
+  }
+  links.stop();
+});

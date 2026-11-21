@@ -1,9 +1,9 @@
-import { TEAM_KEYS, TEAM_LABELS } from '@kaki/platform';
+import { TEAM_KEYS, TEAM_LABELS, unchangedTap } from '@kaki/platform';
 import { validatePhoneMessage } from '@kaki/protocol';
 import { createHostInput } from '@kaki/netcode';
 import type { HostInput } from '@kaki/netcode';
 import type { PhoneMessage, HostMessage } from '@kaki/protocol';
-import type { RoomState, SessionTransport, SessionTransportEvent } from '@kaki/platform';
+import type { ControllerLayout, RoomState, SessionTransport, SessionTransportEvent } from '@kaki/platform';
 import type { InputBuffer } from '@kaki/sim-core';
 import { wireJson } from './session-adapter';
 
@@ -12,8 +12,9 @@ export interface SessionPeer { sendHost(message: HostMessage): boolean; bindInpu
 export function sessionLinks() {
   const peers = new Map<string, SessionPeer>();
   const inputs = new Map<string, HostInput>();
-  const layouts = new Map<string, { wire: number; session: number }>();
+  const layouts = new Map<string, { wire: number; session: number; layout: ControllerLayout; previous?: { wire: number; layout: ControllerLayout } }>();
   const views = new Map<string, number>();
+  const tapDrops = { superseded: 0 };
   let room: RoomState | undefined;
   let buffer: InputBuffer<string> | undefined;
   let receive: ((event: SessionTransportEvent) => void) | undefined;
@@ -32,7 +33,9 @@ export function sessionLinks() {
       const revision = (layouts.get(id)?.wire ?? -1) + 1;
       const sent = peers.get(id)?.sendHost({ v: 1, t: 'layout', rev: revision, layout: wireJson({ ...layout, revision }) }) ?? false;
       if (sent) {
-        layouts.set(id, { wire: revision, session: layout.revision });
+        const old = layouts.get(id);
+        layouts.set(id, { wire: revision, session: layout.revision, layout: structuredClone(layout),
+          ...(old ? { previous: { wire: old.wire, layout: old.layout } } : {}) });
         if (import.meta.env.DEV) globalThis.__kakiSoak?.({ kind: 'layout', seat: room?.players.find(p => p.connectionId === id)?.seat ?? 0, revision });
       }
       return sent;
@@ -52,10 +55,11 @@ export function sessionLinks() {
       const p = room?.players.find(p => p.connectionId === id);
       if (room && p) peers.get(id)?.sendHost({ v: 1, t: 'room', phase: paused ? 'paused' : 'playing', players: room.players.length, leader: p.seat === room.leader, team: p.team ? { id: TEAM_KEYS.indexOf(p.team), name: TEAM_LABELS[TEAM_KEYS.indexOf(p.team)] ?? 'Red' } : null });
     },
-    subscribe(callback) { receive = callback; bind(); return () => { receive = undefined; for (const input of inputs.values()) input.pause(); inputs.clear(); }; },
+    subscribe(callback) { for (const layout of layouts.values()) delete layout.previous; receive = callback; bind(); return () => { receive = undefined; for (const input of inputs.values()) input.pause(); inputs.clear(); }; },
   };
   const links = {
     transport,
+    tapDrops,
     setup(next: RoomState, nextBuffer: InputBuffer<string>) { room = next; buffer = nextBuffer; if (receive) bind(); },
     updateRoom(next: RoomState) { room = next; if (receive) bind(); },
     peer(id: string, peer: SessionPeer) { peers.set(id, peer); peer.bindControl?.(message => { links.control(id, message); }); if (receive) bind(); },
@@ -63,12 +67,22 @@ export function sessionLinks() {
     control(id: string, message: unknown) {
       if (!receive || !room?.players.some(p => p.connectionId === id && p.disconnectedAt === null)) return;
       const checked = validatePhoneMessage(message);
-      if (!checked.ok || checked.value.t !== 'action' || checked.value.viewRev !== (views.get(id) ?? null)) return;
+      if (!checked.ok || checked.value.t !== 'action') return;
       const layout = layouts.get(id);
-      if (checked.value.rev !== layout?.wire) return;
+      if (!layout) return;
       const data = checked.value.data;
       if (!data || typeof data !== 'object' || Array.isArray(data) || typeof data.control !== 'string') return;
       if (data.value !== undefined && typeof data.value !== 'string' && typeof data.value !== 'number') return;
+      const currentView = views.get(id) ?? null;
+      const stale = checked.value.rev !== layout.wire || checked.value.viewRev !== currentView;
+      if (stale) {
+        const old = checked.value.rev === layout.wire ? layout.layout :
+          checked.value.rev === layout.previous?.wire ? layout.previous.layout : undefined;
+        const viewKnown = checked.value.viewRev === currentView ||
+          (typeof checked.value.viewRev === 'number' && currentView !== null && checked.value.viewRev < currentView);
+        if (!viewKnown || !unchangedTap(old, layout.layout, { control: data.control, revision: layout.session,
+          ...(data.value === undefined ? {} : { value: data.value }) })) { tapDrops.superseded++; return; }
+      }
       receive({ type: 'tap', connectionId: id, action: { control: data.control, revision: layout.session, ...(data.value === undefined ? {} : { value: data.value }) } });
     },
     stop() { for (const input of inputs.values()) input.pause(); inputs.clear(); peers.clear(); views.clear(); layouts.clear(); room = undefined; buffer = undefined; receive = undefined; },
