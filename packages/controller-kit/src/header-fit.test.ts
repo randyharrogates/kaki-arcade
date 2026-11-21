@@ -108,7 +108,7 @@ it('CTRL-001 reproduces the old 667 × 375 decorative scroll overflow independen
 it('CTRL-001 D-394 rendered shell consumes the fixture geometry', () => {
   expect(remoteFrameStyle()).toMatchObject({'--remote-header-height':`${String(remoteHeader)}px`,'--remote-action-height':'34px','--remote-action-target':`${String(55+13)}px`});
   const shell = readFileSync(new URL('./shell.ts',import.meta.url),'utf8');
-  const css = readFileSync(new URL('../../../apps/web/src/phone.css',import.meta.url),'utf8').slice(-4000);
+  const css = readFileSync(new URL('../../../apps/web/src/phone.css',import.meta.url),'utf8').slice(-6000);
   expect(shell).toContain('style: remoteFrameStyle()');
   expect(css).toContain('.phone-game-page .ka-controller-board { margin-top: var(--remote-play-inset); }');
   expect(css).toContain('min-width: var(--ka-button-in-play-width-floor)');
