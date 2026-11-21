@@ -324,7 +324,10 @@ it('PLAT-020/025 safely leaves an open field when a later Teams revision replace
   key('Enter'); expect(f.host.teamSetup?.focus).toEqual({row:1,option:0});
   f.host.teamInput('one','teams-toggle');
   expect(f.host.teamSetup?.focus).toEqual({row:0,option:null});
-  await f.finish({fields: [fields[2]]} as SettingsSchema<object>);
+  const nextSchema: SettingsSchema<{extra: boolean}> = {
+    fields: [{id: 'extra', label: 'Extra', kind: 'toggle', default: false}],
+  };
+  await f.finish(nextSchema as SettingsSchema<object>);
   expect(f.host.teamSetup?.focus).toEqual({row:1,option:null});
   f.host.stop();
 });

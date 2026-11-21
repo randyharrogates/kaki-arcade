@@ -86,7 +86,7 @@ export function versusCardTitle(ctx:CanvasRenderingContext2D,value:string,iconCo
     ctx.font=`${String(size)}px ${fontStack.display}`;
     const titleLines=cardLines(ctx,value,width);
     if(titleLines.length>maxLines||titleLines.some(line=>ctx.measureText(line).width>width))continue;
-    let titleBottom=size;
+    let titleBottom:number=size;
     titleLines.forEach((line,i)=>{
       const descent=ctx.measureText(line).actualBoundingBoxDescent;
       titleBottom=Math.max(titleBottom,size+i*size+(Number.isFinite(descent)?descent:space[8]));
