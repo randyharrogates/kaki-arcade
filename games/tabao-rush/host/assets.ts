@@ -24,6 +24,7 @@ export async function preload(detail: 'full' | 'half', levelId = ROUND_LEVEL.id)
   if (!response.ok) throw new Error('Wok Kaki manifest unavailable');
   const manifest = await response.json() as AssetManifest;
   const frames = new Map<string, Packed>(), animations = new Map<string, Animation>(), pages: Texture[] = [];
+  let extraDecodedBytes=0;
   const divisor = detail === 'half' ? 2 : 1;
   const chosen = [ROUND_LEVEL, TUTORIAL_LEVEL, ...[...LEVELS, FULL_KITCHEN, ...ARENAS].map(compileLevel)].find(level => level.id === levelId);
   const reachableLevels = ARENAS.some(arena => arena.id === levelId) ? [chosen] : [chosen, TUTORIAL_LEVEL];
@@ -46,8 +47,9 @@ export async function preload(detail: 'full' | 'half', levelId = ROUND_LEVEL.id)
   for (const atlas of manifest.atlases) {
     if (atlas.set === 'tabao-rush-level-previews' || !atlas.set.startsWith('tabao-rush-')) continue;
     if (backgroundSets.has(atlas.set) && !reachableSets.has(atlas.set)) continue;
-    // D-386: step glyphs use the 34 px frames even on half-detail displays.
-    const atlasDetail=atlas.set==='tabao-rush-step-icons'?'full':detail;
+    // D-391: cards need full-detail portions and glyphs, decoded before ready.
+    const atlasDetail=['tabao-rush-step-icons','tabao-rush-items'].includes(atlas.set)?'full':detail;
+    if(detail==='half'&&atlasDetail==='full')extraDecodedBytes+=atlas.full.gpuBytes-atlas.half.gpuBytes;
     const frameDivisor=atlasDetail==='half'?2:1;
     const image = new Image(); image.src = new URL(atlas[atlasDetail].file, url).href; await image.decode();
     const page = Texture.from(image); pages.push(page);
@@ -66,5 +68,5 @@ export async function preload(detail: 'full' | 'half', levelId = ROUND_LEVEL.id)
   if (portraits.size !== 16) throw new Error('Incomplete cook portraits');
   if (!frames.has('head-cap-e') || !frames.has('idle-e-0') || !frames.has('fire-0') || !frames.has('station-trolley')) throw new Error('Incomplete Wok Kaki atlas');
   validateStationArt({frames,animations,divisor,portraits,destroy(){/* Validation owns no textures. */}});
-  return { frames, animations, divisor, portraits, stationAnchors, levelBackgrounds: Object.fromEntries(reachableRecords), manifestDecodedBytes: manifest.rounds[levelId]?.totals[detail].gpuBytes, destroy() { for (const f of frames.values()) f.texture.destroy(); for (const p of pages) p.destroy(true); } };
+  return { frames, animations, divisor, portraits, stationAnchors, levelBackgrounds: Object.fromEntries(reachableRecords), manifestDecodedBytes: manifest.rounds[levelId] ? manifest.rounds[levelId].totals[detail].gpuBytes+extraDecodedBytes : undefined, destroy() { for (const f of frames.values()) f.texture.destroy(); for (const p of pages) p.destroy(true); } };
 }

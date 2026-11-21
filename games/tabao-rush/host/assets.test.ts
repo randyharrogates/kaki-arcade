@@ -32,8 +32,9 @@ it.each(['full','half'] as const)('TR-051 PERF-024 only decodes reachable level 
   expect(decoded.some(url=>url.endsWith(round?.[detail].file ?? 'missing'))).toBe(true);
   expect(decoded.some(url=>url.endsWith(unused?.[detail].file ?? 'missing'))).toBe(false);
   for (const preview of manifest.atlases.filter(atlas => atlas.set === 'tabao-rush-level-previews')) expect(decoded.some(url => url.endsWith(preview[detail].file))).toBe(false);
-  for(const set of ['tabao-rush-stations','tabao-rush-step-icons'])for(const atlas of manifest.atlases.filter(a=>a.set===set))expect(decoded.some(url=>url.endsWith(atlas[set==='tabao-rush-step-icons'?'full':detail].file)),set).toBe(true);
+  for(const set of ['tabao-rush-stations','tabao-rush-step-icons','tabao-rush-items'])for(const atlas of manifest.atlases.filter(a=>a.set===set))expect(decoded.some(url=>url.endsWith(atlas[set==='tabao-rush-stations'?detail:'full'].file)),set).toBe(true);
   expect(assets.frames.get('step-chop')?.divisor).toBe(1);
+  expect(assets.frames.get('portion-kopi-cooked')?.divisor).toBe(1);
   expect(assets.frames.has('station-cue-working')).toBe(true);expect(assets.frames.has('step-chop')).toBe(true);
   expect(assets.frames.has('tabao-rush-level-kopitiam-first-shift')).toBe(true);
   expect(assets.frames.has('tabao-rush-level-zi-char-test-kitchen')).toBe(false);
@@ -56,7 +57,7 @@ it.each(['full','half'] as const)('PERF-024 chosen round excludes the default ba
   const assets = await preload(detail, chosen);
   expect(assets.frames.has('tabao-rush-level-kopitiam-first-shift')).toBe(false);
   expect(assets.levelBackgrounds).toEqual({});
-  expect(assets.manifestDecodedBytes).toBe(123);
+  expect(assets.manifestDecodedBytes).toBe(123+(detail==='half'?747192:0));
   assets.destroy();
   const fallback = await preload(detail, 'zi-char-full-house');
   expect(fallback.manifestDecodedBytes).toBeUndefined();
