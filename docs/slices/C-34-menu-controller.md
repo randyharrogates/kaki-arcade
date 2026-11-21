@@ -128,3 +128,7 @@ T-13 compatibility: menuScreen/controllerLayout are unchanged. Leader level sele
 ### Round 5 close-out and requests
 
 Targeted Vitest, build typecheck, changed-file ESLint and design lint results are under `uat/evidence/C-34-menu-controller/round5/`. No git commands, commits, DOM or browser tests. Integrator: review the fixes, run and inspect the named DOM checks and batch UAT before visual acceptance; update shared trackers at integration. No contract changes requested.
+
+## Round 6 — phone coverage regression (PP-005, K-09, PLAT-023, PLAT-030; D-348, D-352)
+
+Replaced the obsolete paused-phone veil assertions in phone-coverage.dom.test.ts with leader and non-leader menu-controller checks at all three existing viewport sizes: no Paused dialog or header Menu button, Paused status, active undimmed controls, all four D-pad directions plus Choose/Back, target floors (including D-122 faceFloor) and viewport containment. Returning to play restores the enabled Menu action. All assertions outside that obsolete pause block, including Connection lost veil coverage, remain intact; application code is unchanged. Checks: `PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false pnpm exec tsc -b tsconfig.build.json` and `PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false pnpm exec eslint apps/web/src/phone-coverage.dom.test.ts --max-warnings 0` both passed. Close-out: no git commands, commits, DOM or browser tests. Requests: integrator to run the updated DOM test; runtime acceptance remains pending that run.
