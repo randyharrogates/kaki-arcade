@@ -1,0 +1,7 @@
+c8924d52 feat(web): shell pictures on the landing, picker and start screens; setup feedback band (REL-002, REL-003, DATA-004, PLAT-020, PLAT-004, PLAT-006, PLAT-025, PERF-020, PERF-022; D-199, D-200)
+94325b2f feat(web): start a game from the picker, results screen with names that fit, pause and quit to the picker (PLAT-022, PLAT-023; C-16)
+415ceece docs: Randy confirms one-list scoreboard; aesthetic pass by Claude (D-114)
+e67a927b feat(platform): game picker and start screen on TV and phone (PLAT-020, PLAT-021, PLAT-006; C-09, D-109)
+d047b6b7 feat(web): phone join page and pnpm dev; a seated phone survives a pairing outage (C-08; PLAT-002, PLAT-003, PLAT-004, PLAT-009, PERF-020, PERF-021; D-095)
+4639b18c feat(web): host lobby with room code, QR, seats and connection quality; restore, expiry and outage states (C-07; PLAT-001, PLAT-004, PLAT-009, PLAT-010, PERF-022)
+3530cff3 feat(ui): design tokens, themes and motion helpers (F-06; NN-5, NFR-DES, PERF-012)

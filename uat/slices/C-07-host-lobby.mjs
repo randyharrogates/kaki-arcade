@@ -99,7 +99,7 @@ export default async function lobby(h) {
         return { x, y, width: Math.ceil(Math.max(...boxes.map(b => b.right))) - x, height: Math.ceil(Math.max(...boxes.map(b => b.bottom))) - y };
       }, Number(index));
       // Observe the applied identity on the next animation frame; no announcement polling delay.
-      await h.host.waitForFunction(index => document.querySelector('[aria-label="Player seats"]')?.children[index]?.querySelector('.outgoing[aria-hidden="true"]'), Number(index), { polling: 'raf' });
+      await h.host.waitForFunction(index => document.querySelector('[aria-label="Player seats"]')?.children[index]?.querySelector(':scope > .overlap > .outgoing[aria-hidden="true"]'), Number(index), { polling: 'raf' });
       const duration = await h.host.evaluate(index => {
         const seat = document.querySelector('[aria-label="Player seats"]')?.children[index];
         return Math.max(...document.getAnimations().filter(a => seat?.contains(a.effect instanceof KeyframeEffect ? a.effect.target : null)).map(a => Number(a.effect?.getComputedTiming().endTime)));
@@ -111,9 +111,10 @@ export default async function lobby(h) {
           if (frame !== 0 && frame !== 8) return;
           const state = await h.host.evaluate(index => {
             const seat = document.querySelector('[aria-label="Player seats"]')?.children[index];
-            const incoming = seat?.querySelector('.incoming');
+            // Remove controls have their own overlap, including inside the outgoing seat.
+            const incoming = seat?.querySelector(':scope > .overlap > .incoming');
             const mask = incoming ? getComputedStyle(incoming).clipPath : '';
-            return { outgoing: !!seat?.querySelector('.outgoing[aria-hidden="true"]'), masked: mask.startsWith('inset(') && (mask.match(/-?\d*\.?\d+/g) ?? []).some(n => Number(n) !== 0) };
+            return { outgoing: !!seat?.querySelector(':scope > .overlap > .outgoing[aria-hidden="true"]'), masked: mask.startsWith('inset(') && (mask.match(/-?\d*\.?\d+/g) ?? []).some(n => Number(n) !== 0) };
           }, Number(index));
           assert.equal(state.outgoing, frame === 0, 'Outgoing copy must exist only at strip start');
           if (frame === 0) assert.ok(state.masked, 'Incoming copy must not be fully revealed');
