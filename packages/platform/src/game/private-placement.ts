@@ -1,7 +1,8 @@
 import { lineHeight, space, EDGE_WIDTH } from '@kaki/ui';
 import { PHONE } from './layout';
 import { placeLayout, packLayout } from './phone-placement';
-import type { Size,Layout,PanelBlock,PrivateView } from './phone-placement-types';
+import { visibleParts } from './phone-placement-types';
+import type { Rect,Size,Layout,PanelBlock,PrivateView } from './phone-placement-types';
 export const PRIVATE_TEXT_STEPS = [34,21,13] as const;
 export const PRIVATE_STAT_STEPS = [89,55,34,21] as const;
 export const PRIVATE_CARD_FLOOR = PHONE.tappable;
@@ -72,12 +73,41 @@ export function controlContentFits(parts:ReturnType<typeof packLayout>['parts'],
     return c.options.every(o => optionLabelStep(o.label,(width-(columns-1)*gap)/columns,(height-(rows-1)*gap)/rows,Boolean(o.face),c.options.length === 1) !== null);
   });
 }
-/** D-132: reserve pure control content floors before allocating the private panel. */
-export function placeController(layout:Layout,view:PrivateView | null | undefined,area:Size,leader:boolean,widths:Readonly<Record<string,number>>,viewport:Size) {
+/** The kit and conformance reserve the same persistent row for visible motion. */
+export function motionStatusHeight(layout:Layout,leader:boolean):number {
+  return visibleParts(layout,leader).some(c => c.kind === 'tilt' || c.kind === 'shake') ? space[21] : 0;
+}
+type ControllerPlacement = ReturnType<typeof placeControls> & { readonly status:Rect | null };
+/** D-341: try the full-width row first, then reserve only the stick column. */
+export function placeController(layout:Layout,view:PrivateView | null | undefined,area:Size,leader:boolean,widths:Readonly<Record<string,number>>,viewport:Size,statusHeight = 0):ControllerPlacement {
+  const full = placeControls(layout,view,{ ...area,height:area.height-statusHeight },leader,widths,viewport);
+  const result = {
+    ...full,
+    parts:full.parts.map(p => ({ ...p,top:p.top+statusHeight })),
+    panel:full.panel ? { ...full.panel,top:full.panel.top+statusHeight } : null,
+    required:{ ...full.required,height:full.required.height+statusHeight },
+    status:statusHeight > 0 ? { left:full.margin,top:0,width:Math.max(0,area.width-2*full.margin),height:statusHeight } : null,
+  } as ControllerPlacement;
+  if (!statusHeight || full.fits) return result;
+  const column = placeControls(layout,view,area,leader,widths,viewport);
+  const stick = column.parts.find(p => p.control.kind === 'stick');
+  const controls = visibleParts(layout,leader).filter(c => c.kind !== 'tilt' && c.kind !== 'shake');
+  const diamond = !privateBlocks(view,leader).length && controls.length === 5 && controls.filter(c => c.kind === 'button' && c.button.startsWith('face')).length === 4;
+  const minimum = diamond ? (viewport.width >= PHONE.width ? PHONE.face : PHONE.inPlay.width) : 2*PHONE.inPlay.width;
+  // Preserve the no-row required canvas even when D-328 must scale it.
+  if (!stick || stick.height-statusHeight < minimum) return result;
+  const status = { left:stick.left,top:stick.top,width:stick.width,height:statusHeight };
+  // Other columns must stay clear of the row as well as the shortened stick.
+  const overlaps = (p:{ left:number; top:number; width:number; height:number }) =>
+    p.left < status.left+status.width && status.left < p.left+p.width && p.top < status.top+status.height && status.top < p.top+p.height;
+  if (column.parts.some(p => p !== stick && overlaps(p)) || column.panel && overlaps(column.panel)) return result;
+  return { ...column,parts:column.parts.map(p => p === stick ? { ...p,top:p.top+statusHeight,height:p.height-statusHeight } : p),status };
+}
+function placeControls(layout:Layout,view:PrivateView | null | undefined,area:Size,leader:boolean,widths:Readonly<Record<string,number>>,viewport:Size) {
   const blocks = privateBlocks(view,leader);
   if (!blocks.length) {
     const result = { ...placeLayout(layout,area,leader,widths,viewport),panel:null,metrics:null };
-    const controls = layout.controls.filter(c => !c.audience || c.audience === 'everyone' || (c.audience === 'leader') === leader);
+    const controls = visibleParts(layout,leader).filter(c => c.kind !== 'tilt' && c.kind !== 'shake');
     const stick = controls.find(c => c.kind === 'stick');
     const faces = controls.filter(c => c.kind === 'button' && c.button.startsWith('face'));
     if (!stick || faces.length !== 4 || controls.length !== 5) return result;

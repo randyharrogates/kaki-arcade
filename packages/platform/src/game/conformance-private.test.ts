@@ -187,3 +187,25 @@ it('TR-020 conformance and the phone agree where the old diamond packer failed',
   expect(placeController(layout,null,area,true,{},viewport).fits).toBe(true);
   expect(checkPrivatePhoneFit(layout,null,area,viewport)).toEqual([]);
 });
+
+
+it('CTRL-007 CTRL-002 D-341 accepts stick, four faces and shake through conformance', { timeout: conformanceTimeout(719) }, () => {
+  const layout = { revision:1,controls:[{ id:'stick',kind:'stick' as const },
+    ...(['face-top','face-left','face-right','face-bottom'] as const).map(button => ({ id:button,kind:'button' as const,button,label:button })),
+    { id:'shake',kind:'shake' as const,button:'face-bottom' as const }] };
+  const report = runConformance({ ...dots,controllerLayout:() => layout,privateView:() => null },[{ name:'motion diamond',players:2 }],{ sources:[],stopOnFailure:['layout'] });
+  expect(report.checks.find(c => c.id === 'layout')?.status).toBe('pass');
+});
+it('CTRL-007 CTRL-002 D-341 rejects a layout only when its motion status row is added', { timeout: conformanceTimeout(719) }, () => {
+  const base = { ...picker,controls:picker.controls.map(c => c.kind === 'options' ? { id:'lock',kind:'button' as const,button:'face-bottom' as const,label:'Lock in' } : c) };
+  expect(checkPrivatePhoneFit(base,null)).toEqual([]);
+  const check = (motion:boolean) => {
+    const layout = { ...base,controls:[...base.controls,...(motion ? [{ id:'shake',kind:'shake' as const,button:'face-bottom' as const }] : [])] };
+    return runConformance({ ...dots,controllerLayout:() => layout,privateView:() => null },[{ name:'row-only overflow',players:2 }],{ sources:[],stopOnFailure:['layout'] }).checks.find(c => c.id === 'layout');
+  };
+  expect(check(false)?.status).toBe('pass');
+  const result = check(true);
+  expect(result?.status).toBe('fail');
+  expect(result?.failures.join(' ')).toContain('D-341: layout plus the 21 px motion status row cannot fit');
+  expect(result?.failures.join(' ')).not.toContain('layout plus private view');
+});

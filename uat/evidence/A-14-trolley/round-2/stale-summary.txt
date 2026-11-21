@@ -1,0 +1,6 @@
+python3 tools/assets/pipeline.py --check-stale
+Exit: 1
+53 existing jobs fresh, including 13 level jobs.
+Non-fresh lines (complete):
+trolley: stale: missing output trolley.png
+pipeline.py is byte-for-byte identical to main.

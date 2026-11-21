@@ -1,3 +1,7 @@
+import type { Sound } from '@kaki/platform';
+import { createKitchenSound } from './sound';
+import type { SoundHistory } from './sound';
+import { trolleyFrame, trolleyX, trolleyY } from './trolley-sprite';
 import { matchingBake } from './bake';
 import { roundLevel } from '../src/levels/round';
 import type { ContentBoundsProps } from '../../../packages/platform/src/game/presentation';
@@ -33,7 +37,7 @@ export function uploadedTextureBytes(textures: readonly Texture[]): number {
   for (const source of sources) bytes += source.pixelWidth * source.pixelHeight * 4;
   return bytes;
 }
-export interface Options extends ContentBoundsProps { localLeader?: boolean; view: unknown; width: number; height: number; detail?: 'full' | 'half'; heads?: Readonly<Record<string,string>> }
+export interface Options extends ContentBoundsProps { sound?: Sound | undefined; soundHistory?: SoundHistory | undefined; localLeader?: boolean; view: unknown; width: number; height: number; detail?: 'full' | 'half'; heads?: Readonly<Record<string,string>> }
 interface Node { depth:number; sprite: Sprite; x: number; y: number; oldX: number; oldY: number; controlled: boolean; baseScale:number }
 /** Wall height in world units, as baked by tools/blender/levels.py; walls rise above the floor box. */
 const WALL_Z = 1.2;
@@ -187,8 +191,10 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
   let publishedCards=-1,publishedOverflow=-1;
   let boundsReady = false;
   let currentBounds = initial.contentBounds;
+  const playKitchen = createKitchenSound();
   function update(options:Options) {
     const next=options.view as View;
+    playKitchen(next, options.sound, options.soundHistory);
     if(next.level!==view.level || next.tick<view.tick){poseActions.fill('idle');poseStart.fill(next.tick);distances.fill(0);vm.positions.fill(NaN);}
     const previousUsed=pool.used;
     heads=options.heads ?? next.heads; previous=view; view=next; publishedAt=performance.now(); pool.reset();
@@ -237,7 +243,7 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
       }
       for(let slot=cookBegin;slot<pool.used;slot++){const n=pool.entries[slot];if(n)setDepth(n,y*10+(slot-cookBegin)*0.1);}
     }
-    if(view.trolley){const tile=view.trolley.tile;place(assets.frames.get('station-plating'),worldX(tile%view.level.width+0.5),worldY(Math.floor(tile/view.level.width)+0.5),'root');}
+    if(view.trolley)place(trolleyFrame(assets),worldX(trolleyX(view.trolley.tile,view.level.width)),worldY(trolleyY(view.trolley.tile,view.level.width)),'root');
     drawItems();
     for(let stationIndex=0;stationIndex<view.stations.length;stationIndex++){const s=view.stations[stationIndex];if(s?.fire){const fire=place(fireFrames[motion.matches?0:Math.floor(view.tick/60*(fireAnimation?.fps ?? 0))%fireFrames.length],worldX(s.tile%view.level.width)+TILE-21,worldY(Math.floor(s.tile/view.level.width))+34,'origin',1,undefined,false,-10000-s.tile);if(fire)setDepth(fire,19999.5);}}
     panels.update(view,motion.matches);
