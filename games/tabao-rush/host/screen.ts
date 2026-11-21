@@ -74,6 +74,8 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
     const sprite = new Sprite(); return { depth:0, sprite, x: 0, y: 0, oldX: 0, oldY: 0, controlled: false, baseScale:1 };
   });
   const panels=createPanels(stage,assets,Math.max(1,stationCapacity),[...new Map([TUTORIAL_LEVEL,selectedLevel,(initial.view as View).level].map(level=>[level.id,level])).values()],!!(initial.view as View).versus);
+  const stationFrames=new Map(Array.from(assets.frames,([id,packed])=>[id.replace(/^station-/,''),packed]));
+  const stationBodies=Array.from({length:stationCapacity},()=>{const sprite=new Sprite();stage.addChild(sprite);return sprite;});
   const itemModels=createItemModels(assets,ITEM_DRAW_CAP,pool);
   const cookClips=new Map<string,Animation>(),maskNames=new Map<string,string>();
   for(const [name,clip] of assets.animations)if(name.startsWith('tabao-rush-cook-body:')){cookClips.set(clip.action,clip);if(!clip.action.endsWith('-mask'))maskNames.set(clip.action,clip.action+'-mask');}
@@ -117,7 +119,6 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
     ctx.fillStyle = THEMES.console.background.colour; ctx.fillRect(0,0,1920,1080);
     const paints=THEMES.console.background.treatment.paints;for(let y=0;y<1080;y+=89)for(let x=0;x<1920;x+=89){for(let i=0;i<paints.length;i++){ctx.fillStyle=paints[i] ?? THEMES.console.background.colour;ctx.beginPath();ctx.arc(x+89*(i+1)/(paints.length+1),y+89*(i%2?0.62:0.3),5,0,Math.PI*2);ctx.fill();}}
     ctx.fillStyle = theme.panel.ink; ctx.font = `${String(tvType.label)}px ${fontStack.body}`;
-    if(!(initial.view as View).versus)ctx.fillText('A-11 step-icon placeholders',55,55);
     root.style.backgroundImage=`url(${canvas.toDataURL()})`;
     backgroundTexture = Texture.from(canvas); backdrop.texture = backgroundTexture;
   }
@@ -264,8 +265,18 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
       for(let slot=cookBegin;slot<pool.used;slot++){const n=pool.entries[slot];if(n)setDepth(n,y*10+(slot-cookBegin)*0.1);}
     }
     if(view.trolley)place(trolleyFrame(assets),worldX(trolleyX(view.trolley.tile,view.level.width)),worldY(trolleyY(view.trolley.tile,view.level.width)),'root');
+    for(let i=0;i<stationBodies.length;i++){
+      const sprite=stationBodies[i],station=view.stations[i];if(!sprite)continue;
+      const packed=station?stationFrames.get(station.type):undefined;sprite.visible=!!packed&&!baked;
+      if(packed&&station){const f=packed.frame;sprite.texture=packed.texture;sprite.scale.set(assets.divisor);sprite.position.set(worldX(station.tile%view.level.width+0.5)+f.trim[0]-f.anchor[0],worldY(Math.floor(station.tile/view.level.width)+0.5)+f.trim[1]-f.anchor[1]);sprite.zIndex=worldY(Math.floor(station.tile/view.level.width)+0.5)*10-0.5;}
+    }
     drawItems();drawSabo();
-    for(let stationIndex=0;stationIndex<view.stations.length;stationIndex++){const s=view.stations[stationIndex];if(s?.fire){const fire=place(fireFrames[motion.matches?0:Math.floor(view.tick/60*(fireAnimation?.fps ?? 0))%fireFrames.length],worldX(s.tile%view.level.width)+TILE-21,worldY(Math.floor(s.tile/view.level.width))+34,'origin',1,undefined,false,-10000-s.tile);if(fire)setDepth(fire,19999.5);}}
+    for(let stationIndex=0;stationIndex<view.stations.length;stationIndex++){
+      const s=view.stations[stationIndex];if(!s?.fire)continue;
+      const frame=stationFrames.get(s.type)?.frame,root=frame?.anchors.root,anchor=frame?.anchors.fire;
+      const fire=place(fireFrames[motion.matches?0:Math.floor(view.tick/60*(fireAnimation?.fps ?? 0))%fireFrames.length],worldX(s.tile%view.level.width+0.5)+(anchor?.[0] ?? 96)-(root?.[0] ?? 96),worldY(Math.floor(s.tile/view.level.width)+0.5)+(anchor?.[1] ?? 120)-(root?.[1] ?? 128),'origin',1,undefined,false,-10000-s.tile);
+      if(fire)setDepth(fire,19999.5);
+    }
     panels.update(view,motion.matches);
     if((import.meta as ImportMeta & {env:{DEV:boolean}}).env.DEV){
       if(publishedCards!==panels.vm.count){root.dataset.trCards=String(panels.vm.count);publishedCards=panels.vm.count;}

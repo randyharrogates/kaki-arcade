@@ -112,7 +112,7 @@ it('drives the mounted update through changing cooks, items, station progress an
   const isolated=createPanels(new Container(),{frames:new Map()} as Parameters<typeof createPanels>[1],1);
   isolated.update(sweep,false);const uploads=metrics.uploads;
   for(let progress=1;progress<=800;progress++){working.progress=progress;isolated.update(sweep,false);}
-  expect(metrics.uploads-uploads).toBe(8);
+  expect(metrics.uploads-uploads).toBe(0); // Packed cells switch textures without raster uploads.
   working.status='done';isolated.update({...sweep,tick:900},false);
   isolated.render(907,false);expect(isolated.stations[0]?.cue.sprite.scale.x).toBeGreaterThan(1);
   isolated.render(914,false);expect(isolated.stations[0]?.cue.sprite.scale.x).toBe(1);
@@ -139,7 +139,7 @@ it('drives the mounted update through changing cooks, items, station progress an
     expect(panel?.texture.frame.width).toBe(panel?.drawnWidth);
     if(i>0){const previous=isolated.hud[i-1];expect((panel?.drawnBox.x ?? 0)-(previous?.drawnBox.x ?? 0)-(previous?.drawnBox.width ?? 0)).toBe(13);}
   }
-  const beforeTypeChange=metrics.uploads;working.type=working.type==='sink'?'chop':'sink';isolated.update({...sweep,tick:917},false);expect(metrics.uploads-beforeTypeChange).toBe(2);
+  const beforeTypeChange=metrics.uploads;working.type=working.type==='sink'?'chop':'sink';isolated.update({...sweep,tick:917},false);expect(metrics.uploads-beforeTypeChange).toBe(1);
   isolated.destroy();
   panels.destroy();screen?.destroy();
   const { ConsoleScreen } = await import('./index');

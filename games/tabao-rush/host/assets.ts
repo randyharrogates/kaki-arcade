@@ -1,3 +1,4 @@
+import { validateStationArt } from './station-art';
 import { matchingBake, type StationAnchors } from './bake';
 import { ARENAS, FULL_KITCHEN, LEVELS } from '../src/levels/catalogue';
 import { compileLevel } from '../src/levels/loader';
@@ -8,7 +9,7 @@ import { Rectangle, Texture } from 'pixi.js';
 export interface Layer {frame:string;slot?:string;anchor?:[number,number];scale?:number;order:number}
 export interface Frame {
   rect: [number, number, number, number]; trim: [number, number]; sourceSize: [number, number]; anchor: [number, number];
-  anchors: Record<string, [number, number]>; metadata: { composition?: Layer[]; bakedOutline?: boolean; handsInFront?: boolean; reducedMotionFrame?: string; portionScales?: Record<string, number>; contentCompositions?: Record<string,Layer[]>; servedComposition?: {container:string;variants:Record<string,Layer[]>} };
+  anchors: Record<string, [number, number]>; metadata: { stateLayers?: Record<string,string[]>; stationKind?: string; supportedStates?: string[]; composition?: Layer[]; bakedOutline?: boolean; handsInFront?: boolean; reducedMotionFrame?: string; portionScales?: Record<string, number>; contentCompositions?: Record<string,Layer[]>; servedComposition?: {container:string;variants:Record<string,Layer[]>} };
 }
 export interface Animation { action: string; releaseFrame?:number; fps: number; loop: boolean; strideTiles?: number; directions?: Record<string, string[]>; frames?: string[] }
 export interface Packed { frame: Frame; texture: Texture }
@@ -61,5 +62,6 @@ export async function preload(detail: 'full' | 'half', levelId = ROUND_LEVEL.id)
   }
   if (portraits.size !== 16) throw new Error('Incomplete cook portraits');
   if (!frames.has('head-cap-e') || !frames.has('idle-e-0') || !frames.has('fire-0') || !frames.has('station-trolley')) throw new Error('Incomplete Wok Kaki atlas');
+  validateStationArt({frames,animations,divisor,portraits,destroy(){/* Validation owns no textures. */}});
   return { frames, animations, divisor, portraits, stationAnchors, levelBackgrounds: Object.fromEntries(reachableRecords), manifestDecodedBytes: manifest.rounds[levelId]?.totals[detail].gpuBytes, destroy() { for (const f of frames.values()) f.texture.destroy(); for (const p of pages) p.destroy(true); } };
 }

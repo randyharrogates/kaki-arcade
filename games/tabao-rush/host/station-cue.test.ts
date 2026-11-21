@@ -43,8 +43,8 @@ it('uses packed cue/progress centres and the 192 px fallback geometry (TR-030)',
   const packed=cueLayout({root:[94,126],cue:[100,26],progress:[98,60]},120);
   expect(packed.plaque.x-fallback.plaque.x).toBe(6);expect(packed.plaque.y-fallback.plaque.y).toBe(4);
   expect(packed.bar.x-fallback.bar.x).toBe(4);expect(packed.bar.y-fallback.bar.y).toBe(4);
-  for(const type of ['serving','dish-rack','return-counter','ingredient-crate','bin'])expect(hasCue(type,0)).toBe(false);
-  expect(hasCue('ingredient-crate',1)).toBe(false);
+  for(const type of ['serving','dish-rack','return-counter','ingredient-crate'])expect(hasCue(type,0)).toBe(false);
+  expect(hasCue('ingredient-crate',1)).toBe(false);expect(hasCue('bin',0)).toBe(true);
   for(const type of ['chop','sink','plating'])expect(hasCue(type,0)).toBe(true);
 });
 it('snapshots five distinct shape command streams, without drawing text (TR-031)',()=>{

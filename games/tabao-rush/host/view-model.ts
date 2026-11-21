@@ -4,8 +4,14 @@ import { PLAYER_COLOURS, ON_COLOUR } from '../../../packages/ui/src/colour';
 import { teamTheme } from './versus-model';
 import { RECIPES } from '../src/rules/recipes';
 import type { View } from './model';
+function recipeIcons(recipe:typeof RECIPES[number]):string[]{
+  const processes=[...recipe.ingredients.flatMap(part=>part.steps),...recipe.assembly];
+  const steps=processes.length>3?[...new Set(processes)]:processes;
+  return [...steps,recipe.container].map(step=>`step-${step}`);
+}
 export const RECIPE_LABELS = new Map(RECIPES.map(recipe => [recipe.id, {
   name: recipe.name,
+  icons: recipeIcons(recipe),
   steps: [...new Set(recipe.ingredients.flatMap(part => part.steps)), ...recipe.assembly].map(step=>step.charAt(0).toUpperCase()+step.slice(1)).join(' '), // Capitalised words, space-separated: ' · ' needs three lines on a 123 px card; placeholder until A-11 icons.
 }]));
 /** Fixed storage, updated in place; only displayed text/quantised bars dirty the raster. */
