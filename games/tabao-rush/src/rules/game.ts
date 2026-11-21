@@ -77,7 +77,7 @@ function initialiseRound(seed: number, players: readonly PlayerInfo[], options: 
     endTick: ROUND_STEPS,
   };
   for (const player of players) state = tabaoRush.join(state, player);
-  return { ...state, picks: state.players.filter(p => !p.spectating).map(p => ({ player: p.id, head: p.seat - 1, ready: false })) };
+  return { ...state, picks: state.players.filter(p => !p.spectating).map(p => ({ player: p.id, head: p.seat - 1, cursor: p.seat - 1, ready: false })) };
 }
 
 export const tabaoRush: GameModule<TabaoState> = {
@@ -127,7 +127,7 @@ export const tabaoRush: GameModule<TabaoState> = {
     const cooks = (state.tick === 0 || (state.phase === 'tutorial' && !hadBots)) && (state.phase !== 'tutorial' || !hadBots) && !(state.phase === 'play' && (state.pickSteps ?? 0) > 0) ? [...state.cooks, spawn(state, player)] : state.cooks;
     const taken = new Set(state.picks?.map(p => p.head));
     const head = HEADS.findIndex((_, i) => !taken.has(i));
-    return { ...state, players, cooks, ...(state.picks ? { picks: [...state.picks, { player: player.id, head, ready: false }], pickRevision: (state.pickRevision ?? 0) + (state.phase === 'pick' ? 1 : 0) } : {}) };
+    return { ...state, players, cooks, ...(state.picks ? { picks: [...state.picks, { player: player.id, head, cursor: head, ready: false }], pickRevision: (state.pickRevision ?? 0) + (state.phase === 'pick' ? 1 : 0) } : {}) };
   },
   leave(state, id) {
     if (!state.players.some((entry) => entry.id === id)) return state;
@@ -151,6 +151,7 @@ export const tabaoRush: GameModule<TabaoState> = {
       ...(state.roundLevelId === undefined ? {} : { roundLevelId: state.roundLevelId }),
       ...(state.phase === 'tutorial' ? { tutorial: state.tutorial } : {}),
       picks: state.picks ?? [],
+      pickLeader: state.pickLeader ?? null,
       heads: Object.fromEntries((state.picks ?? []).map(p => [p.player, HEADS[p.head] ?? 'cap'])),
       ...(state.trolley ? { trolley: state.trolley } : {}),
       level: state.level,

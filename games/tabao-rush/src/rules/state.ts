@@ -128,6 +128,7 @@ export interface TabaoState {
   readonly tutorial?: Tutorial;
   readonly picks?: readonly CookPick[];
   readonly pickRevision?: number;
+  readonly pickLeader?: string | null;
   readonly pickSteps?: number;
   readonly kitchens?: readonly Kitchen[];
   readonly orderEvents?: readonly OrderEvent[];

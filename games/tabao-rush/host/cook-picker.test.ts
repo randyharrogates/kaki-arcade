@@ -1,7 +1,7 @@
 /// <reference lib="dom" />
 import { readFileSync } from 'node:fs';
 import { afterEach, expect, it, vi } from 'vitest';
-import { duration, easing, exitDuration } from '../../../packages/ui/src/index';
+import { pulse, exitDuration } from '../../../packages/ui/src/index';
 import { EMPTY_SETUP } from '../../../packages/platform/src/index';
 import { tabaoRush } from '../src/rules/game';
 import { createCookPicker } from './cook-picker';
@@ -24,34 +24,45 @@ class ElementStub {
 
 afterEach(() => vi.unstubAllGlobals());
 
-it.each([false, true])('TR-064 badge entrance stays visible with reduced motion %s', reduced => {
+it.each([false, true])('TR-061 cursor and Ready confirmation respect reduced motion %s', reduced => {
   vi.stubGlobal('document', { createElement: () => new ElementStub() });
   vi.stubGlobal('matchMedia', () => ({ matches: reduced }));
   const root = new ElementStub();
   const picker = createCookPicker(root as unknown as HTMLElement, new Map());
   const state = tabaoRush.init(42, [{ id: 'p1', seat: 1, name: 'Cook', colour: 'seat-1' }], {}, EMPTY_SETUP);
-  const view = tabaoRush.publicView(state) as View;
-  picker.update(view, 1920, 1080);
-  const badge = root.children[0]?.children[1]?.children[0]?.querySelector('.tr-cook-seat');
-  expect(badge).toBeDefined();
+  const base = tabaoRush.publicView(state) as View;
+  picker.update(base, 1920, 1080);
+  const layer = root.children[0]?.children[2]?.children[8];
+  const badge = layer?.children[0];
   expect(badge).toHaveProperty('textContent', '1');
-  if (reduced) {
-    expect(badge?.animate).not.toHaveBeenCalled();
-  } else {
-    expect(badge?.animate).toHaveBeenCalledExactlyOnceWith(
-      [{ opacity: 0 }, { opacity: 1 }],
-      { duration: duration.fast, easing: easing.out, iterations: 1, fill: 'none' },
-    );
-    expect(Number.isFinite(duration.fast)).toBe(true);
-    expect(duration.fast).toBeGreaterThan(0);
-  }
-  picker.update(view, 1920, 1080);
+  expect(badge?.animate).not.toHaveBeenCalled();
+  const view = {...base,picks:(base.picks ?? []).map(p=>({...p,ready:true}))};
+  picker.update(view,1920,1080);
+  if (reduced) expect(badge?.animate).not.toHaveBeenCalled();
+  else { const motion = pulse(); expect(badge?.animate).toHaveBeenCalledExactlyOnceWith(motion.keyframes,motion.options); }
+  picker.update(view,1920,1080);
   expect(badge?.animate).toHaveBeenCalledTimes(reduced ? 0 : 1);
   const css = readFileSync(new URL('./cook-picker.css', import.meta.url), 'utf8');
-  const resting = /\.tr-cook-seat\s*\{([^}]+)\}/.exec(css)?.[1];
-  expect(resting).toMatch(/\bopacity:\s*1\s*;/);
-  expect(resting).not.toMatch(/\banimation:/);
-  expect(css).not.toContain('@keyframes');
+  expect(css).toContain('transition:transform var(--ka-duration-base) var(--ka-ease-in-out)');
+  expect(css).toContain("[data-held='true'] { transition:none; }");
+  expect(css).toContain('@media (prefers-reduced-motion:reduce)');
+});
+
+it('TR-061 all eight cursors stack without allocating nodes on publication', () => {
+  const createElement = vi.fn(()=>new ElementStub());
+  vi.stubGlobal('document',{createElement});
+  vi.stubGlobal('matchMedia',()=>({matches:true}));
+  const root = new ElementStub(), picker = createCookPicker(root as unknown as HTMLElement,new Map());
+  const state = tabaoRush.init(42,Array.from({length:8},(_,i)=>({id:String(i),seat:i+1,name:'Cook',colour:'seat-1' as const})),{},EMPTY_SETUP);
+  const base = tabaoRush.publicView(state) as View;
+  const view = {...base,picks:(base.picks ?? []).map(p=>({...p,cursor:0}))};
+  const mounts = createElement.mock.calls.length;
+  picker.update(view,1280,720); picker.update(view,1280,720);
+  expect(createElement.mock.calls).toHaveLength(mounts);
+  const grid = root.children[0]?.children[2];
+  const badges = grid?.children.slice(8).map(layer=>layer.children[0]);
+  expect(badges).toHaveLength(8);
+  expect(new Set(badges?.map(b=>JSON.stringify(b?.style))).size).toBe(8);
 });
 
 it.each([false, true])('TR-064 picker exit fades once and hides on completion (reduced=%s)', async reduced => {

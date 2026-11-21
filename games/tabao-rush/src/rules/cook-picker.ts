@@ -1,10 +1,12 @@
+import { BUTTON } from '@kaki/platform';
+import { wasPressed } from '@kaki/sim-core';
 import { SOFT_SEPARATION } from './state';
 import { tutorialKitchen } from './tutorial';
 import type { ControllerLayout, StepInputs } from '@kaki/platform';
 import { targetTile } from './target';
 import type { TabaoState } from './state';
 export const HEADS = ['cap', 'uncle', 'auntie', 'makcik', 'bun', 'specs', 'turban', 'songkok'] as const;
-export interface CookPick { readonly player: string; readonly head: number; readonly ready: boolean }
+export interface CookPick { readonly player: string; readonly head: number; readonly ready: boolean; readonly cursor?: number; readonly direction?: number; readonly held?: boolean; readonly repeat?: number; readonly teamChoice?: number; readonly gridCursor?: number }
 /** Simulation seats use spare room seats and the next free character (TR-053). */
 function fillTeam(state: TabaoState, size: number): TabaoState {
   const humans = state.players.filter(p => !p.bot);
@@ -29,47 +31,86 @@ function everyoneReady(state: TabaoState, picks: readonly NonNullable<TabaoState
 export function pickStep(state: TabaoState, inputs: StepInputs): TabaoState {
   if (state.teamSize && state.players.length < state.teamSize) state = fillTeam(state, Math.max(state.teamSize, state.players.filter(p => !p.bot).length));
   let picks = state.picks ?? [];
-  const seen = new Set<string>();
-  for (const action of inputs.actions) {
-    const key = `${action.player}:${action.control}`;
-    if (seen.has(key)) continue;
-    seen.add(key);
-    const current = picks.find(p => p.player === action.player);
-    if (!current || inputs.disconnected.includes(current.player)) continue;
-    if (!state.versus && action.control === 'header-action' && action.player === inputs.leader && typeof action.value === 'string') {
-      const size = Number(action.value), count = state.players.filter(p => !p.bot).length;
-      if (Number.isInteger(size) && size >= count && size <= 8 && size !== state.players.length) {
-        state = fillTeam({ ...state, picks }, size); picks = state.picks ?? [];
+  // Seat order is the explicit same-step tie break, independent of frame-map order.
+  const seats = state.players.filter(p => !p.bot && !p.spectating).sort((a,b) => a.seat-b.seat);
+  for (const player of seats) {
+    const current = picks.find(p => p.player === player.id);
+    if (!current || inputs.disconnected.includes(player.id)) continue;
+    const frame = inputs.frames.get(player.id);
+    const x = frame?.axes[0] ?? 0, y = frame?.axes[1] ?? 0;
+    const analog = Math.max(Math.abs(x), Math.abs(y)) >= 0.5;
+    const down = (frame?.held ?? 0) | (frame?.pressed ?? 0);
+    const direction = analog ? (Math.abs(x) > Math.abs(y) ? Math.sign(x) : 4*Math.sign(y))
+      : down & (1 << BUTTON.DPAD_UP) ? -4 : down & (1 << BUTTON.DPAD_DOWN) ? 4
+      : down & (1 << BUTTON.DPAD_LEFT) ? -1 : down & (1 << BUTTON.DPAD_RIGHT) ? 1 : 0;
+    const held = analog || !!(direction && !(frame?.pressed && frame.pressed & down));
+    const repeat = direction && direction === current.direction ? ((current.repeat ?? 0)+1)%12 : 0;
+    const move = !!direction && (direction !== current.direction || repeat % 12 === 0);
+    const leader = !state.versus && player.id === inputs.leader;
+    let cursor = current.cursor ?? current.head;
+    let gridCursor = current.gridCursor ?? current.head;
+    let teamChoice = Math.max(state.players.filter(p => !p.bot).length, current.teamChoice ?? state.players.length);
+    if (move) {
+      if (cursor === 8) {
+        if (!leader || direction === -4) cursor = gridCursor;
+        else if (Math.abs(direction) === 1) teamChoice = Math.max(state.players.filter(p => !p.bot).length, Math.min(8, teamChoice+direction));
+      } else {
+        const moved = moveCursor(cursor, direction, leader);
+        if (moved === 8) { gridCursor = cursor; teamChoice = state.players.length; }
+        cursor = moved;
       }
     }
-    if (action.control === 'ready') picks = picks.map(p => p === current ? { ...p, ready: !p.ready } : p);
-    else if (action.control === 'cooks' && action.value !== current.head && !current.ready && typeof action.value === 'number' && Number.isInteger(action.value) && action.value >= 0 && action.value < HEADS.length && !picks.some(p => p.player !== current.player && p.head === action.value)) {
-      picks = picks.map(p => p === current ? { ...p, head: action.value as number } : p);
+    if (!leader && cursor === 8) cursor = gridCursor;
+    let next: CookPick = { ...current, cursor, direction, held, repeat, teamChoice, gridCursor };
+    if (frame && wasPressed(frame, BUTTON.FACE_BOTTOM)) {
+      next = cursor === 8 ? { ...next, cursor: gridCursor, teamChoice: state.players.length } : { ...next, ready: false };
+    } else if (frame && wasPressed(frame, BUTTON.FACE_RIGHT)) {
+      if (cursor === 8 && leader) {
+        state = fillTeam({ ...state, picks }, teamChoice); picks = state.picks ?? [];
+      } else if (!current.ready && !picks.some(p => p.player !== current.player && p.ready && p.head === cursor)) {
+        next = { ...next, head: cursor, ready: true };
+      }
     }
-    // CTRL-006 (conformance repeat-taps): once everyone is Ready the round starts and the
-    // new layout offers no picker controls, so later taps in the same step are refused.
-    if (everyoneReady(state, picks, inputs)) break;
+    if (Object.keys(next).some(key => next[key as keyof CookPick] !== current[key as keyof CookPick])) {
+      picks = picks.map(p => p.player === next.player ? next : p);
+    }
+    if (everyoneReady(state, picks, inputs) && !picks.some(p => p.cursor === 8 && p.player === inputs.leader && !inputs.disconnected.includes(p.player))) break;
   }
-  const allReady = everyoneReady(state, picks, inputs);
-  const next: TabaoState = { ...state, picks, pickSteps: (state.pickSteps ?? 0) + 1, pickRevision: (state.pickRevision ?? 0) + (picks === state.picks && !allReady ? 0 : 1), phase: allReady ? 'play' : 'pick' };
+  const allReady = everyoneReady(state, picks, inputs) && !picks.some(p => p.cursor === 8 && p.player === inputs.leader && !inputs.disconnected.includes(p.player));
+  // A disconnected, unready seat still needs a distinct head when play begins.
+  if (allReady) {
+    const taken = new Set(picks.filter(p => p.ready).map(p => p.head));
+    picks = picks.map(p => {
+      if (p.ready) return p;
+      const head = taken.has(p.head) ? HEADS.findIndex((_,i) => !taken.has(i)) : p.head;
+      taken.add(head); return head === p.head ? p : { ...p, head };
+    });
+  }
+  const next: TabaoState = { ...state, picks, pickLeader: inputs.leader, pickSteps: (state.pickSteps ?? 0) + 1, pickRevision: (state.pickRevision ?? 0) + (picks === state.picks && !allReady ? 0 : 1), phase: allReady ? 'play' : 'pick' };
   return allReady && state.tutorial ? tutorialKitchen(next) : next;
+}
+/** Cardinal snapping on a 2 × 4 grid; only the co-op leader can reach row 8. */
+export function moveCursor(cursor: number, direction: number, leader = false): number {
+  if (direction === -1) return cursor % 4 ? cursor-1 : cursor;
+  if (direction === 1) return cursor % 4 < 3 ? cursor+1 : cursor;
+  if (direction === -4) return cursor >= 4 ? cursor-4 : cursor;
+  if (direction === 4) return cursor < 4 ? cursor+4 : leader ? 8 : cursor;
+  return cursor;
+}
+export function cookName(head: number): string {
+  const name = HEADS[head] ?? 'cap'; return name.charAt(0).toUpperCase()+name.slice(1);
 }
 export function pickLayout(state: TabaoState, id: string): ControllerLayout {
   const own = state.picks?.find(p => p.player === id);
-  const viewer = state.players.find(p => p.id === id);
+  const cursor = own?.cursor ?? own?.head ?? 0;
+  const taker = state.picks?.find(p => p.ready && p.head === cursor && p.player !== id);
+  const seat = state.players.find(p => p.id === taker?.player)?.seat;
+  const status = cursor === 8 ? `Team size ‹ ${String(Math.max(state.players.filter(p => !p.bot).length, own?.teamChoice ?? state.players.length))} cooks › · Circle confirms`
+    : own?.ready ? 'Ready · Cross to release' : taker ? `Taken by Seat ${String(seat)}` : `You are on ${cookName(cursor)} · Circle to take`;
   return { revision: state.pickRevision ?? 0, controls: [
-    { kind: 'text', id: 'pick-title', text: 'Pick your cook', tone: 'note' },
-    { kind: 'grid', id: 'cooks', rows: 2, cols: 4, cells: HEADS.map((head, index) => {
-      const pick = state.picks?.find(p => p.head === index);
-      const player = state.players.find(p => p.id === pick?.player);
-      const apron = player ?? viewer;
-      return { image: `cook-${head}`, ...(apron ? { colour: apron.team === undefined ? apron.colour : apron.team === 0 ? 'team-red' as const : 'team-blue' as const } : {}), label: player?.bot ? `Bot ${String(player.seat)}` : head.charAt(0).toUpperCase() + head.slice(1),
-        state: pick?.player === id ? 'selected' : pick ? 'disabled' : 'plain',
-        ...(player ? { badge: { colour: player.colour, text: String(player.seat), ...(player.bot ? { label: `Bot ${String(player.seat)}` } : {}), tick: pick?.ready === true } } : {}) };
-    }) },
-    { kind: 'text', id: 'pick-prompt', text: 'Tap a cook', tone: 'title' },
-    { kind: 'text', id: 'pick-note', text: `Faded ones are taken. Your apron stays your ${state.players.some(p => p.team !== undefined) ? 'team' : 'seat'} colour.`, tone: 'note' },
-    ...(!state.versus ? [{ kind: 'options' as const, id: 'header-action', audience: 'leader' as const, options: [{ id: String(state.players.length < 8 ? state.players.length + 1 : state.players.filter(p => !p.bot).length), label: `Team: ${String(state.players.length)} → ${String(state.players.length < 8 ? state.players.length + 1 : state.players.filter(p => !p.bot).length)}` }] }] : []),
-    { kind: 'options', id: 'ready', options: [{ id: 'ready', label: own?.ready ? 'Ready ✓' : 'Ready', state: own?.ready ? 'selected' : 'plain' }] },
+    { kind: 'text', id: 'header-heading', text: status },
+    { kind: 'stick', id: 'move' },
+    { kind: 'button', id: 'circle', button: 'face-right', label: 'Take' },
+    { kind: 'button', id: 'cross', button: 'face-bottom', label: 'Release' },
   ] };
 }

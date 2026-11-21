@@ -1,0 +1,81 @@
+// Batch UAT only. Do not run during the C-37a implementation round.
+import { createRequire } from 'node:module';
+import { readFile, readdir } from 'node:fs/promises';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { chromium } from 'playwright';
+import { expect, it } from 'vitest';
+
+it('TR-061 PLAT-020 option A fits TV safe margins with eight cursors, rail and reduced motion', async () => {
+  const requireWeb = createRequire(new URL('../../../apps/web/package.json', import.meta.url));
+  interface BuildOutput { output: { type: string; code: string }[] }
+  const { build } = await import(pathToFileURL(requireWeb.resolve('vite')).href) as { build: (config: unknown) => Promise<BuildOutput | BuildOutput[] | { close: () => void }> };
+  const path = (value: string) => fileURLToPath(new URL(value, import.meta.url));
+  const entry = path('./cook-picker.fixture.ts');
+  const assetDir = path('../../../assets/dist/');
+  const portraitFiles = (await readdir(assetDir)).filter(name=>/^portrait-(cap|uncle|auntie|makcik|bun|specs|turban|songkok)(-mask)?\./.test(name));
+  const portraits = await Promise.all(portraitFiles.map(async name=>[name.slice(9,name.indexOf('.')),`data:image/webp;base64,${(await readFile(`${assetDir}/${name}`)).toString('base64')}`]));
+  const bundle = await build({ configFile:false, resolve:{alias:[{find:/^preact$/,replacement:createRequire(import.meta.url).resolve('preact')}]}, build:{write:false,target:'esnext',lib:{entry,formats:['es']}},plugins:[{
+    name:'cook-picker-fit',resolveId:(id:string)=>id===entry?id:undefined,load:(id:string)=>id===entry?`
+      import {h,render} from 'preact';
+      import {ControllerShell} from '${path('../../../packages/controller-kit/src/shell.ts')}';
+      import {LayoutEngine} from '${path('../../../packages/controller-kit/src/layout-renderer.ts')}';
+      import {createCookPicker} from '${path('./cook-picker.ts')}';
+      import {tabaoRush} from '${path('../src/rules/game.ts')}';
+      const players=Array.from({length:8},(_,i)=>({id:'p'+i,seat:i+1,name:'Player '+(i+1),colour:'seat-'+(i+1)}));
+      const state=tabaoRush.init(808,players,{}, {data:{},saved:null,teams:false});
+      const view={...tabaoRush.publicView(state),pickLeader:'p0',picks:state.picks.map((p,i)=>({...p,cursor:0,ready:i<3}))};
+      const screen=createCookPicker(document.body,new Map(${JSON.stringify(portraits)}));
+      screen.update(view,innerWidth,innerHeight);
+      window.renderPhone=()=>{
+        screen.destroy();
+        const layout=tabaoRush.controllerLayout(state,'p7');
+        const heading=layout.controls.find(c=>c.id==='header-heading').text;
+        render(h('div',{class:'phone-game-page','data-console-controls':'true'},h(ControllerShell,{seat:8,name:'Player 8',link:'connected',heading},h(LayoutEngine,{layout,privateView:null,isLeader:false,area:{width:innerWidth,height:innerHeight-89},viewport:{width:innerWidth,height:innerHeight},onOutput:()=>{}}))),document.body);
+      };
+    `:undefined,
+  }] });
+  const output = Array.isArray(bundle)?bundle[0]:bundle;
+  if (!output || !('output' in output)) throw Error('No bundle');
+  const chunk = output.output.find(item=>item.type==='chunk');
+  if (!chunk) throw Error('No chunk');
+  const browser = await chromium.launch({headless:true});
+  try {
+    for (const [width,height] of [[1920,1080],[1280,720]] as const) {
+      for (const colorScheme of ['light','dark'] as const) for (const reducedMotion of ['reduce','no-preference'] as const) {
+        const page = await browser.newPage({viewport:{width,height},colorScheme,reducedMotion});
+        for (const file of ['../../../packages/ui/tokens.css','./cook-picker.css']) await page.addStyleTag({content:await readFile(path(file),'utf8')});
+        await page.addStyleTag({content:'body {margin:0;}'});
+        await page.addScriptTag({type:'module',content:chunk.code});
+        await page.waitForSelector('.tr-cook-card');
+        expect(await page.locator('.tr-cook-card').count()).toBe(8);
+        expect(await page.locator('.tr-cook-person').count()).toBe(8);
+        expect(await page.locator('.tr-cook-cursor .tr-cook-seat').count()).toBe(8);
+        expect(await page.getByText('✓ Taken · Seat 1',{exact:true}).count()).toBe(1);
+        expect(await page.locator('.tr-cook-card, .tr-cook-person, .tr-cook-team, .tr-cook-cursor .tr-cook-seat').evaluateAll(nodes=>nodes.every(node=>{
+          const b=node.getBoundingClientRect(),scale=innerWidth/1920;
+          return b.left>=55*scale-0.01 && b.top>=55*scale-0.01 && b.right<=innerWidth-55*scale+0.01 && b.bottom<=innerHeight-55*scale+0.01;
+        }))).toBe(true);
+        const boxes = await page.locator('.tr-cook-cursor .tr-cook-seat').evaluateAll(nodes=>nodes.map(node=>{const r=node.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height};}));
+        for (const [i,a] of boxes.entries()) for (const b of boxes.slice(i+1)) expect(a.x+a.w<=b.x || b.x+b.w<=a.x || a.y+a.h<=b.y || b.y+b.h<=a.y).toBe(true);
+        expect(await page.locator('.tr-cook-cursor').first().evaluate(node=>getComputedStyle(node).transitionDuration)).toBe(reducedMotion==='reduce'?'0s':'0.233s');
+        expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth && document.documentElement.scrollHeight<=innerHeight)).toBe(true);
+        await page.close();
+      }
+    }
+    for (const [width,height] of [[390,844],[667,375],[844,390]] as const) {
+      const page = await browser.newPage({viewport:{width,height}});
+      for (const file of ['../../../packages/ui/tokens.css','../../../packages/controller-kit/src/shell.css','../../../packages/controller-kit/src/layout.css','../../../apps/web/src/phone.css']) await page.addStyleTag({content:await readFile(path(file),'utf8')});
+      await page.addStyleTag({content:'body {margin:0;}'});
+      await page.addScriptTag({type:'module',content:chunk.code});
+      await page.waitForFunction(()=>Reflect.has(window,'renderPhone'));
+      await page.evaluate(()=>{ (Reflect.get(window,'renderPhone') as ()=>void)(); });
+      expect(await page.locator('.ka-layout-engine').getAttribute('data-fits')).toBe('true');
+      expect(await page.locator('.ka-controller-play').isVisible()).toBe(true);
+      expect(await page.locator('.ka-controller-portrait').isVisible()).toBe(false);
+      expect(await page.getByText('You are on Songkok · Circle to take',{exact:true}).count()).toBe(1);
+      expect(await page.locator('.ka-controller-heading').evaluate(node=>node.scrollWidth<=node.clientWidth)).toBe(true);
+      expect(await page.locator('.ka-layout-engine button').count()).toBe(2);
+      await page.close();
+    }
+  } finally { await browser.close(); }
+});

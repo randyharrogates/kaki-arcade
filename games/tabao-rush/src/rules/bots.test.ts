@@ -13,16 +13,23 @@ function required<T>(value: T | undefined): T {
   if (value === undefined) throw new Error('Missing bot fixture value');
   return value;
 }
+function pressPick(state: TabaoState, ids: string[], button: number = BUTTON.FACE_RIGHT, leader = human.id) {
+  return pickStep(state,createTick({leader,frames:new Map(ids.map(id=>[id,{held:1<<button,pressed:1<<button,released:0,axes:[0,0,0,0],age:0,seq:0}]))}));
+}
+function chooseSize(state: TabaoState, size: number, leader = human.id) {
+  const staged = {...state,picks:(state.picks ?? []).map(p=>p.player===human.id?{...p,cursor:8,teamChoice:size}:p)};
+  return pressPick(pressPick(staged,[human.id],BUTTON.FACE_RIGHT,leader),[human.id],BUTTON.FACE_BOTTOM,leader);
+}
 function initial(size: number, seed = 808): TabaoState {
   let s = tabaoRush.init(seed, [human], {}, EMPTY_SETUP);
-  s = pickStep(s, createTick({ leader: human.id, actions: [{ player: human.id, control: 'header-action', value: String(size), revision: 0 }] }));
+  s = chooseSize(s,size);
   return { ...s, phase: 'play' as const, cooks: s.cooks.map((c,i) => ({ ...c, ...s.level.spawns[(i+seed)%8], targetTile: null })) };
 }
 describe('TR-053 bots', () => {
   it('defaults to no bots, restricts team choice to the leader, and admits a new phone', () => {
     const base = tabaoRush.init(808, [human], {}, EMPTY_SETUP);
     expect(base.players.some(p => p.bot)).toBe(false);
-    const ignored = pickStep(base, createTick({ leader: 'someone-else', actions: [{ player: human.id, control: 'header-action', value: '8', revision: 0 }] }));
+    const ignored = chooseSize(base,8,'someone-else');
     expect(ignored.cooks).toHaveLength(1);
     const picked = { ...initial(8), phase: 'pick' as const };
     const joined = tabaoRush.join(picked, { ...human, id: 'second-phone', seat: 2 });
@@ -43,7 +50,7 @@ describe('TR-053 bots', () => {
   it('chooses free characters and counts bots for scaling', () => {
     const s = initial(8);
     expect(s.cooks).toHaveLength(8);
-    expect(new Set(s.picks?.map(p => p.head)).size).toBe(8);
+    expect(new Set((s.picks ?? []).map(p => p.head)).size).toBe(8);
     const next = tabaoRush.step(s, createTick(), STEP_MS);
     expect(next.kitchens?.[0]?.cooks).toBe(8);
   });
@@ -120,8 +127,8 @@ describe('TR-053 bots', () => {
 
 it.each(['tutorial', 'play'] as const)('TR-056 replaces a bot on a %s join without duplicate seats or a ninth cook', phase => {
   let base = tabaoRush.init(808, [human], {}, { ...EMPTY_SETUP, firstInRoom: true });
-  base = pickStep(base, createTick({ leader: human.id, actions: [{ player: human.id, control: 'header-action', value: '8', revision: 0 }] }));
-  base = pickStep(base, createTick({ actions: [{ player: human.id, control: 'ready', revision: 0 }] }));
+  base = chooseSize(base,8);
+  base = pressPick(base,[human.id]);
   expect(base.phase).toBe('tutorial');
   const state: TabaoState = phase === 'tutorial' ? base : { ...initial(8), tick: 100 };
   const joined = tabaoRush.join({ ...state,botPlans: { 'wok-bot-2': { target: 1,path: [1] } } }, { ...human, id: 'phone-2', seat: 2 });
@@ -133,28 +140,21 @@ it.each(['tutorial', 'play'] as const)('TR-056 replaces a bot on a %s join witho
   expect(joined.players.find(p => p.id === 'phone-2')?.spectating).toBe(true);
   expect(tabaoRush.controllerLayout(joined, 'phone-2').controls).toMatchObject([{ id: 'watch' }]);
 });
-it('CTRL-006 a tap the new layout refuses does not land: the step stops once everyone is Ready', () => {
+it('TR-061 repeated Circle keeps a bot-filled team ready and starts once all humans take', () => {
   const p2 = { ...human, id: 'p2', seat: 2 };
   let state = tabaoRush.init(808, [human,p2], {}, EMPTY_SETUP);
-  state = pickStep(state, createTick({ actions: [{ player: 'p2', control: 'ready', revision: 0 }] }));
-  state = pickStep(state, createTick({ actions: [human.id,'p2'].map(player => ({ player,control: 'ready', revision: 0 })) }));
+  state = pressPick(state,['p2']);
+  state = pressPick(state,[human.id,'p2']);
   expect(state.phase).toBe('play'); expect(state.picks?.find(p => p.player === 'p2')?.ready).toBe(true);
-  state = pickStep(tabaoRush.init(808,[human],{},EMPTY_SETUP), createTick({ leader: human.id, actions: [
-    { player: human.id, control: 'header-action', value: '8', revision: 0 }, { player: human.id, control: 'ready', revision: 0 },
-  ] }));
+  state = pressPick(chooseSize(tabaoRush.init(808,[human],{},EMPTY_SETUP),8),[human.id]);
   expect(state.cooks).toHaveLength(8); expect(state.phase).toBe('play');
-  state = pickStep(tabaoRush.init(808,[human],{},EMPTY_SETUP), createTick({ leader: human.id, actions: [
-    { player: human.id, control: 'ready', revision: 0 }, { player: human.id, control: 'header-action', value: '8', revision: 0 },
-  ] }));
-  expect(state.cooks).toHaveLength(1); expect(state.phase).toBe('play');
 });
-it('TR-053 waits for a connected human and clears an explicitly wrapped team choice', () => {
+it('TR-053 waits for a connected human and shrinks the leader team choice back to humans', () => {
   const picked = { ...initial(8), phase: 'pick' as const, picks: required(initial(8).picks).map(p => ({ ...p, ready: true })) };
   expect(pickStep(picked,createTick({ disconnected: [human.id] })).phase).toBe('pick');
-  const wrapped = pickStep({ ...picked, picks: picked.picks.map(p => ({ ...p,ready: p.player !== human.id })) },createTick({ leader: human.id, actions: [{ player: human.id,control: 'header-action',value: '1',revision: 0 }] }));
+  const wrapped = chooseSize({ ...picked, picks: picked.picks.map(p => ({ ...p,ready: p.player !== human.id })) },1);
   expect(wrapped.teamSize).toBeUndefined(); expect(wrapped.players).toHaveLength(1);
-  const grid = tabaoRush.controllerLayout(picked,human.id).controls.find(c => c.kind === 'grid');
-  expect(grid?.kind === 'grid' && grid.cells.some(c => c.label === 'Bot 2' && c.badge?.text === '2')).toBe(true);
+  expect(tabaoRush.controllerLayout(picked,human.id).controls.some(c=>c.kind==='grid')).toBe(false);
 });
 // Each full-round case has the same explicit load allowance as TR-006.
 it.each(Array.from({ length: 20 }, (_, seed) => [[seed, true], [seed, false]] as const).flat())('TR-053 has cook-caused progress in every minute (spawn seed %i, human %s)', (seed, humanPresent) => {
@@ -174,7 +174,7 @@ it.each(Array.from({ length: 20 }, (_, seed) => [[seed, true], [seed, false]] as
   }
 }, 60000);
 it('TR-053 inherits the human team for simulation participants', () => {
-  const s = pickStep(tabaoRush.init(808,[{ ...human,team: 1 }],{}, { ...EMPTY_SETUP,teams: true }),createTick({ leader: human.id, actions: [{ player: human.id,control: 'header-action',value: '8',revision: 0 }] }));
+  const s = chooseSize(tabaoRush.init(808,[{ ...human,team: 1 }],{}, EMPTY_SETUP),8);
   expect(s.players.every(p => p.team === 1)).toBe(true);
 });
 it('TR-053 debounces Pick-up and Act presses while holding station work', () => {

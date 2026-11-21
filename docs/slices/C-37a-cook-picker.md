@@ -1,0 +1,100 @@
+# C-37a — TV cook picker, round 1
+
+TR-061, TR-053, PLAT-020; D-355, D-357, D-359 and D-360.
+Authorisation: Randy's “Go as recommended for C37”, 2026-11-21; the C-37a brief.
+Worktree supplied at babcc001. No git commands, installs, network, commits, DOM/browser tests or full verification run.
+
+## Built
+
+- Option A: existing eight portraits and apron masks in a 2 × 4 TV grid, cook names,
+  explicit tick / Taken / seat labels, personal seat-coloured numbered cursors and a
+  four-column, two-row ready rail. Eight cursors can share a card in two rows of four.
+- Stick dominant-axis snapping and D-pad input, no wrap, a half-axis dead zone, and
+  held-direction repeat every 12 simulation steps. Only the sender's cursor changes.
+  Cursor position, previous direction, repeat and held state are serialisable game state.
+- Circle takes and readies; Cross releases. Ascending seat number resolves simultaneous
+  takes, independently of frame-map order. The loser retains focus and gets “Taken by Seat N”.
+  Unready seats do not reserve cooks. A disconnected unready seat receives an unused head
+  at start if somebody claimed its default, preserving distinct heads during play.
+- The co-op leader reaches Team size below the grid, stages Left/Right changes between
+  the human count and eight, confirms with Circle and returns with Cross/Up. Cross
+  cancels an unconfirmed size change and returns to the last grid card. Existing bot
+  seat/spawn/head filling is retained. Versus keeps team assignments and has no size row.
+- Phones expose only status, stick, Circle and Cross. No cook grid or selection options.
+  Default/blocked/ready status copy comes from authoritative picker state.
+- Token-based 233 ms ease-in-out cursor transitions for discrete moves; held stick/repeats
+  bypass transitions. Reduced motion drops transitions and the token pulse on a take.
+  Nodes are allocated at mount; the existing PERF-001 draw-path scanner still passes.
+
+## Game-neutral piece
+
+`packages/controller-kit/src/shell.css`: a shell with a status heading gives that heading
+its own 13 px line and keeps its controller visible in portrait. A shell without a heading
+retains its landscape prompt. This uses existing generic shell markup, changes no game
+contract and contains no cook or Wok Kaki rules. It is necessary because the old shell
+hid the entire picker controller at 390 × 844 even though its controls fit. The existing
+level-selection heading also benefits from this shared behaviour; check it in batch UAT.
+
+## Checks
+
+All commands ran sequentially with `VITEST_MAX_WORKERS=2` and
+`PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false`. No DOM or browser test was run.
+
+| Check | Result |
+| --- | --- |
+| `src/rules/cook-picker.test.ts` | Pass, 13 tests: replay/immutability, snapping/edges, held repeat, take/release, races, size/bots, versus, disconnect/join/leave, leader hand-off, phone controls |
+| `src/cook-picker-conformance.test.ts` | Pass, 1 test; conformance at 1, 4 and 8 cooks |
+| `src/controller.test.ts` | Pass, 12 tests; all requested phone sizes and face floors |
+| `host/screen.test.ts` | Pass, 15 tests, including PERF-001 scanner |
+| `src/levels/levels.test.ts` | Pass, 72 tests |
+| `src/rules/bots.test.ts` | Pass, 60 tests |
+| `host/cook-picker.test.ts` | Pass, 7 stub-only unit tests; no browser/DOM environment |
+| `packages/controller-kit/src/shell.test.ts` | Pass, 11 tests |
+| `tsc -b tsconfig.build.json` | Blocked by untouched `src/level-select.ts:35`: `Participant[]` cannot be passed as `PlayerInfo[]`, because optional `team` includes `undefined` under `exactOptionalPropertyTypes` |
+| ESLint, changed TypeScript files | Pass, zero warnings |
+| Design lint | Pass, 689 files scanned |
+
+The typecheck reports only the untouched level-select hand-off after the slice's own
+errors were corrected. No contracts or unrelated level-selection code were changed.
+
+## DOM tests for batch UAT — written, deliberately unrun
+
+`games/tabao-rush/host/cook-picker.dom.test.ts`:
+“TR-061 PLAT-020 option A fits TV safe margins with eight cursors, rail and reduced motion”.
+Uses real packed portraits/masks, checks 1920 × 1080 / 1280 × 720 safe margins,
+light/dark, reduced/normal motion, stacked badge non-overlap, all statuses and overflow.
+It also mounts the real shared phone shell and controller at 390 × 844, 667 × 375 and
+844 × 390, checking visible controls, status fit and absence of the rotation prompt.
+
+## Batch-UAT list
+
+- TV: 1920 × 1080 and 1280 × 720, each in light and dark, with normal and reduced motion.
+  Inspect the real portraits/masks, cook names, seat tint/number pairing, tick/taken labels,
+  every name/status in the rail, Team size and 55 px scaled safe margins. Check sofa readability.
+- Stack all eight cursors on one card; move each independently, across every edge, using
+  analog and D-pad. Capture discrete 233 ms moves, held movement without tweening, a take
+  pulse and reduced-motion stills/frame strips.
+- Race two phones for one cook, release it and take again. Confirm loser focus/status,
+  duplicate-take refusal, Ready, disconnect/reconnect, join/leave and distinct play heads.
+- Leader: bottom-edge entry, staged size, confirm, Cross cancellation/return, Up return,
+  human-count/eight limits, eight humans unable to shrink, spare-seat bots ready, and a
+  leadership hand-off while the previous leader is on the size row.
+- Versus: both teams pick, retain their assigned kitchens/team apron tint and distinct heads;
+  no Team size row. Watchers do not hold up start.
+- Phones: 390 × 844, 667 × 375 and 844 × 390; inspect the complete one-line default,
+  taken, ready and Team size statuses, stick, Circle/Cross, faceFloor, Menu and safe areas.
+  Rotate while choosing; check the shared level selector in portrait after the shell change.
+- Batch performance remains pending: measure normal runtime/transfer budgets on main and
+  inspect all captured stills/strips before declaring visual acceptance.
+
+## Close-out
+
+Implementation and targeted tests are ready for independent review. Visual acceptance,
+DOM fit test, batch UAT/performance and a clean workspace typecheck remain pending.
+Team setup, game settings and Rabakz are outside this round. No dependencies were added.
+
+## Requests
+
+Integrator: resolve the untouched `games/tabao-rush/src/level-select.ts:35` optional-team
+hand-off error before the batch typecheck. Run the named DOM test and batch UAT matrix;
+review the shared heading/portrait shell adjustment with the level selector too.
