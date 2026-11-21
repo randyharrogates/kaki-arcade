@@ -293,7 +293,14 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
   }
   let pinned:number|undefined;
   if((import.meta as ImportMeta & {env:{DEV:boolean}}).env.DEV)Object.defineProperty(root,'__trView',{ configurable:true,get:()=>view });
-  if((import.meta as ImportMeta & {env:{DEV:boolean}}).env.DEV)Object.assign(root,{__trClock(ms:number|undefined){pinned=ms;}});
+  if((import.meta as ImportMeta & {env:{DEV:boolean}}).env.DEV)Object.assign(root,{__trClock(ms:number|undefined){pinned=ms;},__trDonePlaque(){
+    const station=panels.stations.find(s=>s.status==='done'&&s.cue.sprite.visible);
+    const packed=assets.frames.get('station-cue-done');
+    const sprite=station?.art.find(s=>s.visible&&s.texture===packed?.texture);
+    if(!sprite||!packed)return null;
+    const box=sprite.getBounds();
+    return {x:box.x,y:box.y,width:box.width,height:box.height,restWidth:packed.frame.rect[2],restHeight:packed.frame.rect[3]};
+  }});
   function render(now:number) {
     if(pinned!==undefined)now=publishedAt+pinned;
     if(destroyed) return;

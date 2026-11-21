@@ -5,7 +5,7 @@ export function stationLayers(body: Packed, status: string, fire: boolean): read
   const requested=fire||status==='fire'?'on-fire':status==='burnt'?'burning':status;
   // Only known content statuses may fall back; missing fire or unknown art still fails closed.
   const state=states?.[requested] ? requested
-    : ['working','done','burnt'].includes(status)&&!fire ? 'empty' : requested;
+    : (status==='working'||status==='done'||status==='burnt')&&!fire ? 'empty' : requested;
   const layers=states?.[state];
   if(!layers)throw new Error(`Unsupported station state: ${String(body.frame.metadata.stationKind)} / ${state}`);
   return layers;

@@ -443,3 +443,25 @@ it.each(['arena-1','arena-2','arena-3'].flatMap(arena=>[1,2].map(divisor=>({aren
   await expect(createScreen({append(){},dataset:{},style:{}} as unknown as HTMLElement,{view,width:1920,height:1080},()=>false)).rejects.toThrow('Arena bake unavailable before ready');
   expect(apps.stages).toHaveLength(preparedApps);
 });
+
+it('keeps the packed done plaque pulse on the art container and drops it under reduced motion (TR-030, TR-061)',async()=>{
+  const ctx=new Proxy({measureText:()=>({width:34}),createLinearGradient:()=>({addColorStop(){}})}, {get(target,key){return key in target?target[key as keyof typeof target]:()=>{};}});
+  vi.stubGlobal('document',{createElement:()=>({width:0,height:0,getContext:()=>ctx})});
+  const {createPanels}=await import('./panels'),{Container,Texture}=await import('pixi.js');
+  const {duration,PULSE_SCALE}=await import('../../../packages/ui/src/motion-tokens');
+  const state=loadLevel(FULL_KITCHEN,707,[{id:'a',name:'A',seat:1,colour:'seat-1'}]).state;if(!state)throw new Error('Fixture');
+  const view=tabaoRush.publicView(state) as View;
+  const frame={rect:[0,0,44,44],trim:[0,0],sourceSize:[44,44],anchor:[0,0],anchors:{},metadata:{stateLayers:{empty:[],working:[],done:['station-cue-done']}}} satisfies Packed['frame'];
+  const packed={texture:new Texture(),frame};
+  const assets={frames:new Map([['station-chop',packed],['station-cue-done',packed]]),divisor:1} as Assets;
+  const panels=createPanels(new Container(),assets,view.stations.length);
+  const transition=(status:string)=>({...view,stations:view.stations.map(s=>s.type==='chop'?{...s,status}:s)}) as View;
+  panels.update(transition('working'),false);panels.update(transition('done'),false);
+  const station=panels.stations.find(s=>s.type==='chop');expect(station).toBeDefined();
+  for(const [ms,scale] of [[0,1],[duration.base/2,PULSE_SCALE],[duration.base,1]]){
+    panels.render(view.tick+(ms ?? 0)*60/1000,false);
+    expect(station?.art[0]?.visible).toBe(true);expect(station?.art[0]?.texture).toBe(packed.texture);
+    expect(station?.cue.sprite.scale.x).toBeCloseTo(scale ?? 0);
+    panels.render(view.tick+(ms ?? 0)*60/1000,true);expect(station?.cue.sprite.scale.x).toBe(1);
+  }
+});

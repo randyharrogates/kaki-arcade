@@ -84,3 +84,41 @@ tests or UAT ran. Evidence: `uat/evidence/T-21-station-step-art/round-2-checks.m
 Round-2 close-out: TR-030/TR-031 mapping fix and regression coverage are ready for review.
 Requests: integrator rerun the previously crashing T-07-tv-renderer and T-18-served-dishes
 UATs, including occupied serving/rack/return/bin fixtures, before closure.
+
+## Round 3 — done plaque pulse and art-aware T-07 checks
+
+The A-05 path retained its success pulse: panels.render scales the container holding the
+packed cue layers using cuePulse, duration.base (233 ms) and PULSE_SCALE (1.05). Reduced
+motion returns scale 1. No motion restoration or timing change was needed. A targeted
+non-DOM regression now drives working → done through createPanels with a packed plaque,
+checks the visible texture and rest/peak/return scales, and checks reduced motion at each
+sample. It passes. The allocation scan also found round 2's per-call known-status array
+in station-art; direct comparisons now retain its exact fallback behaviour without allocation.
+
+T-07's gold-bar pixel scan was obsolete: D-275 explicitly makes that gold a placeholder,
+and D-279 describes the packed plaque/bar geometry. The done art has a ✓ plaque without
+the old full gold done bar. A DEV-only __trDonePlaque hook on the renderer root locates
+the visible done sprite and reports its actual Pixi world bounds plus packed rest dimensions
+(full source coordinates, also correct with half textures). The UAT reads that hook through
+the fixture's canvas root, checks nonzero rest width/height against the packed art, checks
+both axes at rest → 1.05 peak → rest with the original sampling times and ratio tolerance,
+and requires every reduced-motion sample to remain at rest. It also checks stage containment.
+The other assertions retain their intent; the remaining colour/geometry scans measure HUD
+borders and seat-marker contrast, not station placeholders.
+
+Depth review: inspected t21-r2/36-strip-done.jpg. Cook 1 overlaps the north done station and
+its name. D-271 specifies cue/rejection/seat marker order; D-291 changes only seat-marker
+ordering. Neither requires station names above cooks. Station name plaques keep station
+world depth, so a nearer cook can cover them. No depth change was made. DESIGN §3 requires
+a completed-station pulse; D-272 also reserves the maximum pulse box around cues.
+
+Round-3 checks, one at a time with the requested environment: targeted screen,
+station-cue and station-art unit tests passed (3 files, 46 tests); pnpm exec tsc -b passed;
+ESLint on screen.ts, screen.test.ts, station-art.ts and T-07-tv-renderer.mjs passed;
+design lint passed (729 files). The first unit run exposed the allocation above; the rerun
+passed after its correction. No git, browser/DOM tests or pnpm uat ran.
+
+Round-3 close-out: art pulse regression and revised T-07 measurement are ready for review.
+Requests: integrator rerun T-07 normal/reduced motion and inspect the new strips; browser
+validation of the geometry hook and visible pulse remains with the integrator.
+Evidence: uat/evidence/T-21-station-step-art/round-3-checks.md.

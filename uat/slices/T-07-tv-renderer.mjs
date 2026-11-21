@@ -56,28 +56,31 @@ export default async function tabaoScreen(h){
     if(name==='exit'||name==='serve')await fixture(h.host,'showcase');
     if(name==='done')await fixture(h.host,'chop');
     await fixture(h.host,name);
-    const goldSpans=/** @type {number[]} */([]);
+    const plaqueSizes=/** @type {{width:number;height:number;restWidth:number;restHeight:number}[]} */([]);
     await h.frameStrip(`${reduced?'reduced-':''}${name}`,h.host,{frames:name==='serve'?6:5,everyMs:0,clip:{x:0,y:0,width:1920,height:1080},checkFrame:async index=>{
       await h.host.evaluate(ms=>{(/** @type {{__trClock(ms:number):void}} */(/** @type {unknown} */(window))).__trClock(ms);},(name==='serve'?[0,60,117,175,233,1470]:[0,58,116,175,233])[index] ?? 233);
       await h.host.waitForTimeout(34);
       if(name==='done'){
-        const png=(await h.host.screenshot({type:'png'})).toString('base64');
-        goldSpans.push(await h.host.evaluate(async encoded=>{
-          const bitmap=await createImageBitmap(await (await fetch(`data:image/png;base64,${encoded}`)).blob());
-          const c=document.createElement('canvas');c.width=bitmap.width;c.height=bitmap.height;
-          const ctx=c.getContext('2d');if(!ctx)throw new Error('Pixel canvas');ctx.drawImage(bitmap,0,0);
-          const data=ctx.getImageData(0,0,c.width,250).data;let span=0;
-          for(let y=0;y<250;y++){let first=-1,last=-1;for(let x=1450;x<1650;x++){const i=(y*c.width+x)*4;if(Math.abs((data[i]??0)-224)<15&&Math.abs((data[i+1]??0)-166)<15&&Math.abs((data[i+2]??0)-58)<15){if(first<0)first=x;last=x;}}if(first>=0)span=Math.max(span,last-first+1);}
-          bitmap.close();return span;
-        },png));
+        const plaque=await h.host.evaluate(()=>{
+          const root=document.querySelector('canvas')?.parentElement;
+          return (/** @type {HTMLElement&{__trDonePlaque():{x:number;y:number;width:number;height:number;restWidth:number;restHeight:number}|null}} */(root)).__trDonePlaque();
+        });
+        assert.ok(plaque,'done station has a visible packed ✓ plaque');
+        assert.ok(plaque.x>=0&&plaque.y>=0&&plaque.x+plaque.width<=1920&&plaque.y+plaque.height<=1080,'plaque stays inside stage');
+        plaqueSizes.push(plaque);
       }
     }});
     if(name==='done'){
-      const rest=goldSpans[0]??0,peak=Math.max(...goldSpans);
-      assert.ok(rest>=78&&rest<=82,`rest gold span ${String(rest)}`);
-      assert.ok(Math.abs((goldSpans.at(-1)??0)-rest)<=1,'pulse returns to rest');
-      if(reduced)assert.ok(peak-Math.min(...goldSpans)<=1,'61 has no done pulse');
-      else assert.ok(peak-rest>=3&&peak-rest<=5,'36 shows 80 → 84 → 80 done pulse');
+      const rest=plaqueSizes[0];assert.ok(rest);
+      assert.ok(rest.restWidth>0&&rest.restHeight>0,'packed plaque has nonzero geometry');
+      for(const axis of /** @type {const} */ (['width','height'])){
+        const expected=axis==='width'?rest.restWidth:rest.restHeight;
+        assert.ok(Math.abs(rest[axis]-expected)<0.01,`rest plaque ${axis} matches packed art`);
+        const ratios=plaqueSizes.map(p=>p[axis]/expected),peak=Math.max(...ratios);
+        assert.ok(Math.abs((ratios.at(-1)??0)-1)<0.001,'pulse returns to rest');
+        if(reduced)assert.ok(ratios.every(r=>Math.abs(r-1)<0.001),'reduced motion has no done pulse');
+        else assert.ok(peak>=1.04&&peak<=1.06,'plaque shows the original 1 → 1.05 → 1 done pulse');
+      }
     }
   });
   await h.step('Throw landing and cook walk',async()=>{
