@@ -57,3 +57,11 @@ it.each([1920, 1280])('PLAT-034 TR-061 picker leaves the full chip corner free a
   expect('fallback' in placement && placement.fallback).toBeFalsy();
   for (const box of board) expect(intersects(placement.rect, box)).toBe(false);
 });
+
+it('TR-058 PLAT-034 compact chip yields beside versus chips when all corners are occupied',()=>{
+  const teams=[{x:55,y:55,width:377,height:89},{x:1488,y:55,width:377,height:89}];
+  const obstacles=[...teams,{x:843,y:55,width:234,height:89},{x:55,y:881,width:1810,height:144},{x:180,y:233,width:1560,height:627}];
+  const placement=adaptiveCorner(obstacles);
+  expect(placement).toMatchObject({compact:true,fallback:false});
+  for(const obstacle of obstacles)expect(intersects(placement.rect,obstacle)).toBe(false);
+});

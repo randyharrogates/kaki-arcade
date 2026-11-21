@@ -42,3 +42,13 @@ it.each([1280, 1920, 3840])('PLAT-034 other TV headers reserve the shared panel 
   const end = (tv.width - tv.safeMargin - space[377] - space[89] - space[21]) * scale;
   expect(end).toBeLessThan(panel.x * scale);
 });
+
+
+it('RZ-009 keeps final-question detail at its measured width beside the heading', () => {
+  const css = readFileSync('games/rabakz/host/screen.css', 'utf8');
+  expect(css).toContain('.rz-frame:not(.rz-results) .rz-header > * { flex: none; }');
+  const fit = headerFit('Question 1 of 10', 'Singapore arts and sport', true, 999999);
+  expect(fit.category).not.toBe('');
+  expect(fit.size).toBe(34);
+  expect(fit.width).toBeLessThanOrEqual(fit.available);
+});
