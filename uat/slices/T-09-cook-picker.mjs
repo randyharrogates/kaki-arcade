@@ -1,6 +1,7 @@
+import { readyPhones } from '../../tools/uat/cook-picker.js';
 import { resizeViewport } from '../../tools/uat/viewport.js';
 import { tvAction } from '../../tools/uat/tv-select.js';
-import { chooseLevel, stick, readyPhones } from './T-17-one-level.mjs';
+import { chooseLevel, stick } from './T-17-one-level.mjs';
 import assert from 'node:assert/strict';
 /** TR-064 TR-061; D-355, D-359, D-362. @param {import('../../tools/uat/harness.ts').Harness} h */
 export default async function cookPicker(h) {

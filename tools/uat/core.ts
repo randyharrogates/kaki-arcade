@@ -86,11 +86,25 @@ export function stopGroup(pid: number | undefined, graceMs = 1000): Promise<void
   return stopping;
 }
 
+/** NFR-TEST: retry only the local Node/undici EINVAL socket failure, once. */
+export async function localFetch(url: string, init?: RequestInit): Promise<Response> {
+  const local = new URL(url);
+  try { return await fetch(url, init); }
+  catch (error) {
+    const cause = error instanceof Error && error.cause ? error.cause : error;
+    if (local.protocol !== 'http:' || !['localhost', '127.0.0.1', '[::1]'].includes(local.hostname)
+      || !(cause instanceof Error) || (cause as NodeJS.ErrnoException).code !== 'EINVAL') throw error;
+    init?.signal?.throwIfAborted();
+    console.warn(`[uat] local HTTP EINVAL; retrying once: ${url}`);
+    return fetch(url, init);
+  }
+}
+
 export async function ready(url: string, check: () => void, signal: AbortSignal, timeoutMs = 60000, accepts: (response: Response) => Promise<boolean> = response => Promise.resolve(response.ok)) {
   const deadline = Date.now() + timeoutMs;
   while (Date.now() < deadline) {
     signal.throwIfAborted(); check();
-    try { const response = await fetch(url, { signal: AbortSignal.any([signal, AbortSignal.timeout(1000)]) }); const accepted = await accepts(response); if (!response.bodyUsed) await response.body?.cancel(); check(); if (accepted) return; }
+    try { const response = await localFetch(url, { signal: AbortSignal.any([signal, AbortSignal.timeout(1000)]) }); const accepted = await accepts(response); if (!response.bodyUsed) await response.body?.cancel(); check(); if (accepted) return; }
     catch { signal.throwIfAborted(); }
     await delay(200, undefined, { signal });
   }

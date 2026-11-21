@@ -1,7 +1,8 @@
+import { phonePickerHintCopy } from '../../tools/uat/picker-copy.js';
 import { resizeViewport } from '../../tools/uat/viewport.js';
 import { waitSettingsSettled } from '../../tools/uat/tv-select.js';
 import assert from 'node:assert/strict';
-import { rename } from 'node:fs/promises';
+import { readFile, rename } from 'node:fs/promises';
 import { join } from 'node:path';
 /** PLAT-024 / CTRL-009. Run by the integrator with two phones. */
 /** @param {import('../../tools/uat/harness.ts').Harness} h */
@@ -101,8 +102,12 @@ export default async function hostKeyboard(h) {
   await smallShot('20-host-picker-720p');
   await activate('Select');
   await h.host.waitForTimeout(600);
-  // C-37c / D-355: a phone leader gets controller hints, even after TV keyboard input.
-  assert.equal(await h.host.locator('.picker-screen .host-hints').textContent(), 'Esc: back');
+  // D-231/D-282: round 7 seats both phones before Start, so the first phone leads.
+  // D-230: Ali Bomb's local seat watches; D-287's local picker mapping does not change this.
+  await h.host.getByRole('heading', { name: 'WWWWWWWWWWWW starts with ○', exact: true }).waitFor();
+  const pickerSource = await readFile(new URL('../../apps/web/src/picker-route.tsx', import.meta.url), 'utf8');
+  // CSS span + span::before draws the separator; textContent omits generated content.
+  assert.deepEqual(await h.host.locator('.picker-screen .host-hints > span').allTextContents(), phonePickerHintCopy(pickerSource, true));
   await checkSafe();
   await namedShot('10-host-picker-heading');
   await activate('Start');

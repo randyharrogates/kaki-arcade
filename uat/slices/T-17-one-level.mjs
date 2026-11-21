@@ -1,3 +1,5 @@
+import { readyPhones } from '../../tools/uat/cook-picker.js';
+import { prepareController } from '../../tools/uat/controller.js';
 import { tvAction } from '../../tools/uat/tv-select.js';
 // D-355: public selections use the leader phone remote on the TV.
 import assert from 'node:assert/strict';
@@ -17,19 +19,6 @@ export async function joinPhones(h,count,existing=[]) {
     const name=`Cook ${String(i+1)}`;await h.openJoin(phone,name);await phone.getByRole('button',{name:'Join',exact:true}).click();await h.waitSeated(phone,name,30000);
   }
   return phones;
-}
-/** @param {Page[]} phones */
-export async function readyPhones(phones) {
-  for(const phone of phones) {
-    const circle=phone.locator('[data-selection-remote="true"] .ka-layout-engine:not(.ka-layout-ghost) [data-part="circle"] button');
-    await circle.waitFor({timeout:30000});
-    const acknowledged = () => phone.evaluate(() => document.querySelector('.ka-controller-heading')?.textContent === 'Ready · Cross to release' || !document.querySelector('[data-selection-remote="true"] [data-part="circle"] button'));
-    for (let attempt=0; attempt<5 && !await acknowledged(); attempt++) {
-      await circle.click();
-      await phone.waitForFunction(()=>document.querySelector('.ka-controller-heading')?.textContent==='Ready · Cross to release' || !document.querySelector('[data-selection-remote="true"] [data-part="circle"] button'), undefined, {timeout:2000}).catch(()=>undefined);
-    }
-    assert.ok(await acknowledged(), 'Circle must ready the seat or leave the selection remote');
-  }
 }
 /** Choose through real leader input, acknowledging each move and the kitchen mount.
  * @param {Harness} h @param {Page} leader @param {number} index */
@@ -71,6 +60,7 @@ export async function start(h,phones,index=0) {
   await tvAction(h, leader, 'Select');await tvAction(h, leader, 'Start');
   await chooseLevel(h,leader,index);
   await readyPhones(phones);
+  await prepareController(leader);
   await leader.getByRole('button',{name:'Skip tutorial',exact:true}).click();
   await leader.getByRole('button',{name:'Skip tutorial',exact:true}).waitFor({state:'hidden'});
   await leader.locator('[data-part="cross"] button').waitFor();
@@ -142,7 +132,7 @@ async function walk(h,phone,tile) {
 }
 /** @param {Harness} h @param {string} name @param {Page[]} phones */
 async function still(h,name,phones) {
-  for(const page of [h.host,...phones])await page.evaluate(async()=>{await Promise.all(document.getAnimations().map(a=>a.finished.catch(()=>undefined)));});
+  for(const page of [h.host,...phones]) assert.equal(await h.settleAnimations(page), false, 'Still animations settle');
   await h.shot(`tv-${name}`);for(const [i,p] of phones.entries())await h.shot(`phone-${String(i+1)}-${name}`,p);
 }
 /** @param {Harness} h @param {string} name @param {Page[]} phones */

@@ -2,6 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Page } from 'playwright';
 import type { Harness } from './harness';
+import type { UntilOptions } from './helpers';
 import { tvAction, rowDirection, valueDirection, waitSettingsSettled } from './tv-select';
 const clockHost = () => ({ clock: { install: async () => undefined, pauseAt: async () => undefined, resume: async () => undefined }, evaluate: async () => 100 });
 
@@ -80,4 +81,27 @@ it('acknowledges progress while waiting for a scoreboard remote (RZ-032)', async
     expect(await done()).toBe(false); moved = true; expect(await done()).toBe(true);
   } } as unknown as Harness;
   await remotePress(h, phone, 'Circle', async () => moved, 'Continue');
+});
+
+it('advances a paused TV while marker focus and the remote are absent (PLAT-025)', async () => {
+  const { trackClock, until } = await import('./helpers');
+  const { focusedMarkerSeat, remotePress } = await import('./tv-select');
+  let seat: string | null = null;
+  let steps = 0;
+  const host = {
+    clock: {
+      install: async () => undefined, pauseAt: async () => undefined, resume: async () => undefined,
+      runFor: async () => { steps++; seat = '2'; },
+    },
+    locator: () => ({ evaluateAll: async () => seat }),
+  } as unknown as Page;
+  trackClock(host); await host.clock.pauseAt(0);
+  const absent = { count: async () => 0, getByRole: () => absent };
+  const phone = { locator: () => ({ locator: () => absent }) } as unknown as Page;
+  const h = { host, until: (predicate: () => Promise<boolean>, options: UntilOptions) => until(host, predicate, options) } as unknown as Harness;
+  expect(await focusedMarkerSeat(h)).toBeNull();
+  // No phone click is possible: progress arrives during the remote-mounted wait.
+  await remotePress(h, phone, 'Down', async () => await focusedMarkerSeat(h) !== null, 'Focus team marker 2');
+  expect(steps).toBe(1);
+  expect(await focusedMarkerSeat(h)).toBe('2');
 });

@@ -1,3 +1,4 @@
+import { loadAnswerMap, observeRabakz, currentQuestionId } from '../../tools/uat/rabakz-oracle.js';
 import { resizeViewport } from '../../tools/uat/viewport.js';
 import { tvAction, canContinue } from '../../tools/uat/tv-select.js';
 import assert from 'node:assert/strict';
@@ -5,6 +6,7 @@ import assert from 'node:assert/strict';
 /** PLAT-022, PLAT-024, PP-032, RZ-032: real eight-phone matches, accelerated only with the browser clock.
  * @param {import('../../tools/uat/harness.ts').Harness} h */
 export default async function finalHint(h) {
+  await observeRabakz(h.host);
   assert.equal(h.maxPhones, 8, 'Run with --phones 8');
   let installed = false;
   /** @type {import('playwright').Page[]} */
@@ -42,18 +44,7 @@ export default async function finalHint(h) {
       await tvAction(h, leader, 'Select');
       if (teams) await tvAction(h, leader, 'Teams');
       // Read the shipped bank on the host, as in R-08, solely as an answer oracle.
-      const answers = scoring ? await h.host.evaluate(async () => {
-        const path = '/@id/__x00__virtual:rabakz-bank';
-        /** @type {unknown} */
-        const imported = await import(path);
-        const loaded = /** @type {{default:{files:{text:string}[]}}} */ (imported);
-        return Object.fromEntries(loaded.default.files.flatMap(file => {
-          /** @type {unknown} */
-          const raw = JSON.parse(file.text);
-          const data = /** @type {{questions?:{prompt:string;options:string[];correct:number}[]}} */ (raw);
-          return (data.questions ?? []).map(q => [q.prompt, q.options[q.correct]]);
-        }));
-      }) : {};
+      const answers = scoring ? await loadAnswerMap(h.host) : {};
       const answered = new Set();
       // Install the fake clock before Start, so the game's timers are created on it.
       if (!installed) { await h.host.clock.install(); installed = true; }
@@ -70,15 +61,15 @@ export default async function finalHint(h) {
         // 100 ms steps, as P-07: one-second jumps left the round-1 reveal stuck at "1".
         for (let tick = 0; tick < 6000 && !(await h.host.locator('.game-final-hint').count()); tick++) {
           if (scoring && answered.size < 3) {
-            const prompt = await h.host.locator('.rz-question h1').evaluateAll(nodes => nodes[0]?.textContent ?? null);
-            const right = prompt ? answers[prompt] : undefined;
-            if (prompt && right && !answered.has(prompt)) {
+            const id = await currentQuestionId(h.host);
+            const right = answers[id];
+            if (right && !answered.has(id)) {
               // Give three different phones a win; seats 1 and 3 share a team.
               const phone = phones[answered.size]; assert.ok(phone);
               const button = phone.getByRole('button', { name: right, exact: true });
               if (await button.isVisible() && await button.isEnabled()) {
                 await button.click();
-                answered.add(prompt);
+                answered.add(id);
               }
             }
           }

@@ -1,12 +1,10 @@
 import '../../tools/uat/register.mjs';
 const { resizeViewport } = await import('../../tools/uat/viewport.js');
 const { tvAction } = await import('../../tools/uat/tv-select.js');
-// PP-030, PP-031, PERF-020. Direct execution always builds and previews production.
-// node uat/slices/P-08-production-atlas.mjs
+// PP-030, PP-031, PERF-020. Shared runner builds and previews production.
+// node tools/uat/run.mjs P-08-production-atlas --production --phones 1
 import assert from 'node:assert/strict';
 import { registerHooks } from 'node:module';
-import { resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
 // Node executes this slice directly; resolve the UI source's extensionless TS imports.
 const uiSource = new URL('../../packages/ui/src/', import.meta.url).href;
 const themeHook = registerHooks({ resolve(specifier, context, nextResolve) {
@@ -37,10 +35,8 @@ export default async function productionAtlas(h) {
   await tvAction(h, phone, 'Start');
   await h.host.locator('.pp-table[data-phase="memorise"]').waitFor();
   // Shoot settled frames: wait until finite animations (the Starting crossfade, the phone theme change) end.
-  /** @param {import('playwright').Page} page */
-  const settled = page => page.waitForFunction(() => document.getAnimations().every(a => a.playState !== 'running' || a.effect?.getTiming().iterations === Infinity));
-  await settled(h.host); await settled(phone);
-  await phone.getByText('Watch the TV', { exact: true }).waitFor();
+  for (const page of [h.host, phone]) assert.equal(await h.settleAnimations(page), false, 'Starting animations settle');
+  await phone.locator('.ka-controller-play .ka-layout-engine:not(.ka-layout-ghost) [data-part="watch"]').getByText('Watch the TV', { exact: true }).waitFor();
   const paint = await phone.locator('.ka-layout-engine:not(.ka-layout-ghost) > .ka-layout-surface').evaluate((surface, expected) => {
     const probe = document.createElement('div');
     probe.style.backgroundColor = expected.colour; probe.style.backgroundImage = expected.treatment.image;
@@ -73,18 +69,4 @@ export default async function productionAtlas(h) {
   for (const text of paint.texts) assert.ok(text.contrast >= 4.5, `${text.text}: contrast ${String(text.contrast)} must be at least 4.5:1`);
   await h.shot('production-tv-memorise', h.host, undefined, false);
   await h.shot('production-phone', phone, undefined, false);
-}
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  // Same Node 24 source-specifier hook as tools/uat/run.mjs.
-  const library = new URL('../../tools/uat/', import.meta.url).href;
-  registerHooks({ resolve(specifier, context, nextResolve) {
-    const url = new URL(specifier, context.parentURL ?? import.meta.url);
-    return nextResolve(url.href.startsWith(library) && url.pathname.endsWith('.js') ? url.href.replace(/\.js$/, '.ts') : specifier, context);
-  } });
-  const entry = new URL('../../tools/uat/runner.ts', import.meta.url).href;
-  const loaded = /** @type {unknown} */ (await import(entry));
-  const { run } = /** @type {typeof import('../../tools/uat/runner.js')} */ (loaded);
-  await run(['P-08-production-atlas', '--phones', '1', ...process.argv.slice(2)], {
-    production: true, command: ['node uat/slices/P-08-production-atlas.mjs', ...process.argv.slice(2)].join(' '), script: fileURLToPath(import.meta.url), execute: productionAtlas,
-  });
 }

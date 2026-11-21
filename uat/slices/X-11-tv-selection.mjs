@@ -1,3 +1,6 @@
+import { waitSettingsSettled, remotePress, focusedMarkerSeat } from '../../tools/uat/tv-select.js';
+import { keyboardTeamsBundle } from '../../tools/uat/presentation.mjs';
+import { joinKeyboard } from '../../tools/uat/keyboard.js';
 import { resizeViewport } from '../../tools/uat/viewport.js';
 import assert from 'node:assert/strict';
 import { chooseLevel, stick, view as cookView } from './T-17-one-level.mjs';
@@ -48,14 +51,7 @@ export default async function tvSelection(h) {
   /** Retry only after waiting for an authoritative effect. No retries for negative checks.
    * @param {Page} page @param {Key} key @param {() => Promise<boolean>} done @param {string} label */
   async function press(page, key, done, label) {
-    for (let attempt = 0; attempt < 5; attempt++) {
-      if (await done()) return;
-      await until(() => visible(control(page, key)), `${label}: remote mounted`);
-      await control(page, key).click();
-      try { await until(done, label, 1800); return; }
-      catch (error) { if (!(error instanceof Error) || !error.message.includes('phase wait timed out')) throw error; }
-    }
-    assert.ok(await done(), `${label}: no acknowledgement after five presses`);
+    await remotePress(h, page, key, done, label);
   }
   /** Game picker presses also acknowledge the host before retrying.
    * @param {Page} page @param {'circle'|'cross'} face @param {() => Promise<boolean>} done @param {string} label */
@@ -133,7 +129,7 @@ export default async function tvSelection(h) {
   }
   /** @param {string} label */
   async function focusRow(label) {
-    await until(async () => !await h.host.getByText('Loading settings…', { exact: true }).count() &&
+    await until(async () => !await h.host.getByText('Loading settings…', { exact: true }).isVisible() &&
       await row().count() === 1 && await h.host.locator('.game-tile[data-expanded="true"] .setup-mirror-row dt').filter({ hasText: label }).count() === 1, `settings row ${label} loaded`);
     await h.settleAnimations();
     for (let i = 0; i < 12; i++) {
@@ -186,8 +182,8 @@ export default async function tvSelection(h) {
   }
   async function startMatch() {
     for (let i = 0; i < 10 && !await visible(h.host.locator('.team-screen footer button[data-focused="true"]')); i++) {
-      const before = await h.host.locator('.team-player[data-focused="true"]').getAttribute('data-seat').catch(() => null);
-      await press(leader(), 'Down', async () => await visible(h.host.locator('.team-screen footer button[data-focused="true"]')) || await h.host.locator('.team-player[data-focused="true"]').getAttribute('data-seat').catch(() => null) !== before, 'focus team Start');
+      const before = await focusedMarkerSeat(h);
+      await press(leader(), 'Down', async () => await visible(h.host.locator('.team-screen footer button[data-focused="true"]')) || await focusedMarkerSeat(h) !== before, 'focus team Start');
     }
     await press(leader(), 'Circle', () => visible(h.host.locator('.rz-question')), 'start Rabakz question');
     matchReady = true;
@@ -276,7 +272,7 @@ export default async function tvSelection(h) {
     try {
       await h.frameStrip('03-held-marker-stick-move-interrupted-by-other-phone-tv-1920', h.host, {
         frames: 8, everyMs: 80, checkFrame: index => {
-          if (index === 1) moving = Promise.all([stick(leader(), held.x, held.y, 100), stick(other, otherMove.x, otherMove.y, 100)]);
+          if (index === 1) moving = simultaneousMoves([{ phone: leader(), ...held }, { phone: other, ...otherMove }], async () => Number(await marker(seat).getAttribute('data-team')) !== held.team && Number(await marker(otherSeat).getAttribute('data-team')) !== otherMove.team).then(() => []);
           return Promise.resolve();
         },
       });
@@ -300,7 +296,7 @@ export default async function tvSelection(h) {
 
   await step('04 PLAT-024/CTRL-009 keyboard leader hints; phone hints and elided heading', async () => {
     await room(0);
-    await h.host.keyboard.press('KeyJ');
+    await joinKeyboard(h.host);
     await until(async () => (await h.hostText()).includes('Player 1'), 'keyboard seat joined');
     await h.host.keyboard.press('Enter'); await until(() => visible(picker()), 'keyboard picker');
     assert.match(await h.host.locator('.picker-screen .host-hints').innerText(), /Enter/);
@@ -309,8 +305,8 @@ export default async function tvSelection(h) {
     await h.host.keyboard.press('Enter');
     await until(async () => await h.host.locator('.game-tile[data-expanded="true"]').count() === 1, 'keyboard start screen');
     assert.match(await h.host.locator('.picker-screen .host-hints').innerText(), /Enter.*Esc/s);
-    await until(async () => !await h.host.getByText('Loading settings…', { exact: true }).count() &&
-      await h.host.locator('.game-tile[data-expanded="true"] .setup-mirror-row').first().isVisible(), 'keyboard settings loaded and rows visible');
+    // D-355: Wok Kaki can have no public setup rows; acknowledge its final expanded state.
+    await waitSettingsSettled(h);
     await h.shot('04-keyboard-leader-start-enter-hints-tv-1920');
     await room(8); await openGame('rabakz');
     assert.match(await h.host.locator('.picker-screen .host-hints').innerText(), /○.*×/s);
@@ -332,10 +328,11 @@ export default async function tvSelection(h) {
       colour: `seat-${node.getAttribute('data-seat') ?? ''}`, team: Number(node.getAttribute('data-team')),
     })));
     assert.equal(players.length, 8);
-    const module = `/@fs${new URL('../../tools/uat/presentation/team.tsx', import.meta.url).pathname}`;
+    const bundle = await keyboardTeamsBundle();
     await h.host.goto(h.origin);
-    await h.host.evaluate(async ({ module, players }) => {
-      const loaded = /** @type {unknown} */ (await import(/* @vite-ignore */ module));
+    await h.host.addScriptTag({ content: bundle });
+    await h.host.evaluate(({ players }) => {
+      const loaded = /** @type {unknown} */ (Reflect.get(window, 'KeyboardTeamsFixture'));
       const fixture = /** @type {{ renderKeyboardTeams: (props: unknown) => void }} */ (loaded);
       document.body.replaceChildren();
       fixture.renderKeyboardTeams({
@@ -343,7 +340,7 @@ export default async function tvSelection(h) {
         room: { leader: 1, players: [{ seat: 1, name: 'Player 1', connectionId: 'host-local-player' }] },
         game: 'Rabakz', localDevice: 'keyboard', start: () => undefined,
       });
-    }, { module, players });
+    }, { players });
     assert.match(await h.host.locator('.team-keyboard-hints').innerText(), /Arrows: select.*Enter: pick.*Esc: drop/s);
     await h.shot('04b-keyboard-leader-team-hints-presentation-fixture-tv-1920');
   });

@@ -59,8 +59,8 @@ export default async function lobby(h) {
     await h.host.getByText('Start on a game pad: join', { exact: true }).waitFor();
     await h.host.getByLabel(/^Room code /).waitFor();
     await h.host.waitForFunction(() => document.querySelectorAll('.seat .incoming .connection').length === 8 &&
-      [...document.querySelectorAll('.seat .incoming .nickname')].every(el => el.textContent.trim() && !/^Seat \d+$/.test(el.textContent.trim())) &&
-      document.getAnimations().every(a => a.playState !== 'running' && !a.pending));
+      [...document.querySelectorAll('.seat .incoming .nickname')].every(el => el.textContent.trim() && !/^Seat \d+$/.test(el.textContent.trim())));
+    assert.equal(await h.settleAnimations(), false, 'Lobby animations settle');
     const header = await h.host.locator('.lobby header').evaluate(el => {
       const hints = el.querySelector('.host-hints');
       const count = el.querySelector('.player-count');

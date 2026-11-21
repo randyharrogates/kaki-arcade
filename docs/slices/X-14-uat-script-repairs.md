@@ -1,4 +1,4 @@
-# X-14 — UAT script repairs, rounds 1–7
+# X-14 — UAT script repairs, rounds 1–8
 
 Requirements: PLAT-001, PLAT-020/022/023/024/025, CTRL-009, RZ-012/032,
 TR-040/041/064 and the existing assertions in each repaired slice.
@@ -259,3 +259,872 @@ helpers, harness, core, thumb, walk, viewport, TV selection and rerun tests;
 Initial test-double/lint errors were corrected before these final results.
 Validation record: `uat/evidence/X-14-uat-script-repairs/round-7/validation.txt`.
 No git commands, browser/DOM tests or UAT ran. No commit was made, as requested.
+
+## Round 8 — rerun 4 triage (2026-11-22)
+
+Scope: NFR-TEST, CTRL-009, PLAT-024/025, TR-064 and PERF-023 script
+assertions only. Worktree X-14b; no git, app edits, browser/DOM tests or UAT runs.
+The requesting integrator must run and visually review the repaired scripts.
+
+| Slice | Cause → fix / finding |
+|---|---|
+| Rerun tooling | Earlier chain's allowances were missing from most invocation contracts. Restored X-11 64 MiB / 25 min, X-13 128 MiB / 50 min / frames, T-07 48 MiB and P-07 24 MiB; other entries get 32 MiB / 20 min. Generic slices receive the same defaults. Searched all slice scripts for their own max-mb/timeout-min declarations; none declares larger allowances beyond X-11/X-13. P-07's explicit upper cap remains 24 MiB. Rerun honours supplied port variables, defaulting to 6850/6851/6852 here. |
+| C-24, R-07, X-11 step 04 | Sound unlock does **not** consume J: host-sound.ts `start` is a capture observer which calls ensure/resume/update without preventDefault or propagation cancellation. host-route.tsx's capture selectionKey only handles team-screen navigation keys; host-keyboard.ts's bubble handler accepts KeyJ during lobby and invokes joinLocal through host-route.tsx. SoundHint only substitutes hint text. Added shared joinKeyboard: lobby count mounted, bringToFront, window focus/blur active control, two animation frames for passive lobby effects, one J, then require 1 of 8 players before Enter. No repeated J or extra unlock key hides a failed first press. Focus/handler mounting is the remaining script hypothesis; browser confirmation is pending. |
+| X-11 step 03 | Both marker inputs were released after 100 ms before waiting for host acknowledgement. Hold both through simultaneousMoves' h.until predicate, releasing in finally. The shared wait advances a tracked paused host clock and checks post-state first. The rerun log actually reports simulated 0 ms here, so its generic “paused TV clock” message alone does not establish that the clock was paused. |
+| X-11 step 04 | Wok Kaki's expanded screen has no settings rows in the failure image. picker-route.tsx only mounts GameSetupMirror when hasSettings is true. Use shared waitSettingsSettled, including the legitimate no-row post-state; retain the keyboard Enter/Esc hint assertions. A count of Loading settings text was also unsuitable for hidden text. |
+| X-11 step 04b | Round 7's fix **is present**: presentation/team.tsx already calls render(h(TeamSetup, props)), not TeamSetup(props). Its raw /@fs Preact package import can bypass the optimised runtime used by hooks. Build the presentation as one standalone Vite IIFE with its emitted CSS and inject it after navigating, so renderer/component/hooks resolve together, following the existing host-keyboard DOM fixture's bundling approach. Non-browser unit test builds the actual fixture. This runtime diagnosis is an inference pending integrator rerun. |
+| T-17 | game.ts initialiseRound creates unready picks for humans even in solo; cook-picker.ts advances as soon as everyoneReady is true and opens tutorialKitchen on the first round. There is no unconditional solo auto-ready. Thus the observed tutorial means the pick already completed before readyPhones' stale Circle wait (level Choose also uses Circle). Wait for selection Circle **or** tutorial/gameplay controls; retain readiness assertions while selection is active. Dismiss optional motion through prepareController, including before Skip tutorial. |
+| C-25 | browser.ts times the whole prepareDetail await. Cached auto awaits idleCadence (probeIdleCadence samples 30 idle intervals plus warm-up) before checking cached refresh rate. This is idle sampling, not benchmark scene work. Explicit full/no-scene return without the cadence probe. Full cached paths do not fetch benchmark assets or construct/sample a scene; only uncached measurement loads full benchmark assets, and a lower verdict loads half assets. Removed the unrelated <100 ms elapsed-time assertion while retaining zero scene runs, no assets/atlas and full detail. Also updated the stale v2 storage key to the app's current v3 key so cache clearing/measurement reads address the real record. Exact timings now persist before assertions to detail.json, detail-timings.md and harness notes. |
+
+### Evidence inspected
+
+Read rerun4 logs and opened these external X-14 rerun4-1122 images:
+C-24 `06-host-failure.png` (unlocked lobby, zero seats), T-17
+`02-phone1-failure.png` (tutorial step 1 and motion prompt), X-11
+`23-host-failure.png` (team marker state), `33-host-failure.png` (expanded
+Wok Kaki, no setup rows), `96-host-failure.png` (fresh lobby, sound hint,
+zero seats), C-25 `07-host-failure.png` (console transition after start).
+No new visual pass is claimed.
+
+C-25 measured value from rerun 4: **at least 100 ms; exact number unavailable**.
+The log/run.json retains only the failed comparison, REPORT.md contains room/join
+timings rather than preparation timing, and detail.json was written only after all
+scenarios succeeded, so it does not exist. No number has been inferred from those
+unrelated timings. The next authorised browser run will retain the exact measurement.
+
+### Close-out and Requests
+
+Targeted non-browser tests: 8 passing across rerun, keyboard and presentation tests.
+Root `pnpm exec tsc -b` passed. The common brief’s additional
+`pnpm exec tsc -b tsconfig.build.json` failed in untouched app/game files:
+`games/tabao-rush/host/text.ts:88,93`, `apps/web/src/host.ts:95`,
+`apps/web/src/game-setup.test.ts:327`,
+`games/tabao-rush/host/screen.test.ts:456`, and
+`games/tabao-rush/host/station-art.test.ts:20,25,28,55`. These remain outside
+this script lane. Changed-file ESLint passed; design lint passed (734 files). Dry-run invocations are saved at
+`uat/evidence/X-14-uat-script-repairs/round8/rerun-dry-run.jsonl`.
+No app fault is established by these code paths; no app workaround was added.
+The previously reported tutorial art gap remains outside this lane (T-24).
+
+Integrator: rerun C-24, R-07, X-11, T-17 and C-25 on the supplied ports and inspect
+all resulting stills/strips. In particular confirm first-press J joins, 04b renders
+without hook errors, both concurrent marker moves land, and retain C-25's new exact
+timing report. Existing screenshot names/order and requirement assertions are retained.
+Phone contracts among changed scripts: X-11 and T-17 require eight, C-25 requires
+one; C-24 and R-07 do not assert an exact phone count. Expected run ceilings remain
+25 min for X-11 and 20 min for the other repaired slices; these are allowances,
+not newly measured runtimes. No commit was made, as instructed.
+
+## Round 9 — shared cook-picker readiness (2026-11-22)
+
+Scope: TR-064, CTRL-009, D-355; scripts and tools/uat only. No git,
+app edits, browser/DOM tests or UAT. Ports remain 6850/6851/6852.
+
+A-12-music's external rerun4-1122/07-phone1-failure.png was opened: it
+shows Step 1 of 4, Skip tutorial and the optional motion prompt. The picker
+has already completed; waiting exclusively for its Circle is stale.
+Moved round 8's readyPhones from T-17 into tools/uat/cook-picker.ts. It
+accepts picker Circle, tutorial or play controls, dismisses motion through
+controller.ts prepareController, and readies only a visible selection remote.
+It retains the acknowledgement/retry limit and fails if readiness never lands.
+All callers import the helper directly rather than importing it from a slice.
+
+Selector/local-copy audit (`rg` across uat/slices for data-selection-remote,
+data-part="circle", readyPhones, Ready and Circle to take):
+
+| Slice | Change / retained assertions |
+|---|---|
+| A-12-music | Shared readiness after level choice; accepts the observed tutorial and declines motion before further input. |
+| T-17-one-level | Removed the only local readyPhones implementation; shared helper for initial start and replay. |
+| T-10-tutorial | Shared helper for both round starts. Chopping Circle is gameplay input and remains unchanged. |
+| T-08-controller | Shared helper for round start; face-button layout assertions remain. |
+| T-09-cook-picker | Shared final readiness. Earlier Circle presses deliberately test taking/releasing heads, collisions and cursor status; retained rather than replacing those assertions with automatic readiness. |
+| C-29d-production-chip | Shared helper after level choice. |
+| C-16-start-game | Shared readiness after the existing picker/controller assertions and stills. Its Circle/Cross/status waits deliberately prove the two-player picker layout; retained before readiness so those assertions and screenshot contents are not weakened. |
+
+No local readyPhones copies remain under uat/slices, nor any selection-remote
+Circle selector there. Other Circle references are K-04 layout inspection,
+X-11 explicit cook-selection/TV navigation tests, X-13 explicit versus cook
+selection or gameplay input, and T-10/T-17 cooking. These are behavioural
+assertions or gameplay operations, not stale generic readiness waits; retained.
+
+### Solo start investigation
+
+One player does **not** skip the cook picker by design in the inspected code:
+
+- games/tabao-rush/src/rules/game.ts:62–84 initialiseRound always starts in
+  phase pick and gives every non-spectating player ready:false, including one
+  human. createRound at :217–221 uses that same initialisation.
+- games/tabao-rush/src/rules/cook-picker.ts:52–56 everyoneReady requires a
+  connected human and all connected picks ready. :85–110 makes Circle take
+  the current head, then moves to play/tutorial only when all are ready.
+  There is no one-human shortcut; solo can move the cursor before confirming.
+- apps/web/src/session-adapter.ts:82–90 uses the selected round module;
+  :147–151 restarts through adapter.start after level selection, preserving
+  firstInRoom. :121 constructs the platform session with that module.
+- packages/platform/src/session/index.ts:270–305 validates teams/settings,
+  invokes game.init with the seats and samples normal input frames. It has
+  no solo cook-picker bypass. New seats reset their input buffer at :228–231.
+- Grepped docs/DECISIONS.md for cook picker and solo. D-356/D-359/D-361
+  choose the TV grid and Circle readiness; D-362 records TR-064's phone/TV
+  wording conflict. D-287 specifies local-seat readiness on an explicit
+  press; D-333 ends picker processing once everyone is ready. None of these
+  authorises skipping character choice in solo.
+
+The screenshot proves an already-started tutorial, not what made it ready.
+Round 8's suggestion that level Choose caused it remains a hypothesis, not
+an established cause. The shared helper accepts the valid post-state but does
+not prove that the user had a chance to pick a cook. **Possible app gap against
+TR-064:** if a fresh one-player start always reaches tutorial without allowing
+cursor/head choice, report that as an app fault; this code inspection does not
+establish that runtime behaviour, and no workaround or app change was made.
+
+### Close-out and Requests
+
+Checks ran one at a time with VITEST_MAX_WORKERS=2 and
+PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false:
+
+- cook-picker.test.ts and controller.test.ts: 5 non-DOM tests pass (picker,
+  already-ready, tutorial with motion prompt, already-playing and failed ack).
+- pnpm exec tsc -b: pass.
+- pnpm exec tsc -b tsconfig.build.json: fails in the same untouched files as
+  round 8: host/text.ts:88,93; apps/web/src/host.ts:95;
+  apps/web/src/game-setup.test.ts:327; host/screen.test.ts:456;
+  host/station-art.test.ts:20,25,28,55. No changed-file diagnostics.
+- ESLint on all nine changed code files: pass.
+- Design lint: pass, 734 files.
+
+Integrator: rerun A-12-music and the shared-helper callers and inspect their
+stills; explicitly verify that a solo human can choose a different cook before
+confirming. Preserve a report of any inability to choose as a possible TR-064
+app fault. No new visual pass or measured runtime is claimed. Existing phone
+contracts and run ceilings are unchanged. No commit was made, as instructed.
+
+## Round 10 — absent marker focus blocks paused-clock polling (PLAT-025)
+
+### Cause and fix
+
+Inspected rerun4-1122 C-11's 12-host-failure.png and 14-phone2-failure.png.
+The TV shows Pick a side, Red 1 / Blue 3 and Cloud Noodle as leader; the
+second phone shows its Blue identity and Stick to move. These are existing
+failure stills, not a new UAT pass.
+
+The brief's proposed local C-11 focus wait is not present in this worktree:
+C-11 already calls moveMarker → focusMarker → remotePress in tv-select.ts.
+The failure is inside that shared path. Its focus signature used
+getAttribute on `.team-player[data-focused="true"]`, catching an absent
+marker only after Playwright's locator timeout. remotePress checks that
+signature inside its remote-mounted predicate. The predicate never returns,
+so h.until cannot reach runFor: this explains simulated 0 ms and the last
+predicate value being undefined. The diagnostic alone does not establish
+an app fault.
+
+Added focusedMarkerSeat, an immediate evaluateAll snapshot returning null
+when focus is absent. Shared marker navigation and team Start navigation
+now use it, leaving the shared h.until loop free to advance the paused TV
+clock. No app input or phone contract was changed.
+
+### Sweep and complete list of slices changed
+
+- X-11-tv-selection: replaced its duplicate console remote retry/mount loop
+  with shared remotePress. Its team Start signature and acknowledgement
+  now use focusedMarkerSeat instead of a timeout-catching getAttribute.
+
+C-11-team-setup itself is unchanged: the fix is in its existing shared
+helper. Its ownMove already uses h.until with a non-blocking predicate on
+an existing marker/status. Its leave/join waits run with the clock restored
+by remotePress, so they were retained.
+
+Swept uat/slices for `paused TV clock`, `h.until(`, `waitForFunction`,
+`remote mounted`, local until loops and clock install/pause/resume sites.
+The other h.until callers already delegate advancement to helpers.until;
+X-12's wrapper also advances installed phone clocks with the TV. C-09's
+new-leader mount predicate uses count. X-13's mount/ack waits use h.until.
+X-11's cook face-button mount/ack loop likewise uses h.until and is a
+different controller layout, so it remains. Local phase loops in C-21,
+C-29d, R-08, R-13 and R-15 already call clock.runFor. Host waitForFunction
+sites in fixture renderers, keyboard/lobby scripts and viewport checks
+were retained; X-12 explicitly resumes before its visibility waits, and
+its rzReady wait loads a presentation fixture rather than acknowledging a
+phone press. No other wait in the searched class required changing.
+
+### Close-out and Requests
+
+Checks ran one at a time with VITEST_MAX_WORKERS=2 and
+PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false:
+
+- tools/uat/tv-select.test.ts: 10 non-DOM tests pass. New regression starts
+  with absent marker focus and absent phone remote, delivers focus only
+  when runFor executes, and confirms completion without a stale press.
+- pnpm exec tsc -b: pass.
+- ESLint on tv-select.ts, tv-select.test.ts and X-11-tv-selection.mjs: pass
+  after correcting a type-import lint error in the new test.
+- Design lint: pass, 734 files scanned.
+
+Integrator: rerun C-11 with --phones 4 and X-11 with eight phones, inspecting
+marker navigation and team Start. No browser/DOM tests, pnpm uat, git,
+commits or new visual-pass claims were made. Ports remain 6850/6851/6852.
+
+## Round 11 — C-12 leader-specific picker hints (PLAT-024, CTRL-009)
+
+### Cause and fix
+
+Read rerun 4's C-12 log and inspected
+X-14/uat/evidence/C-12-host-keyboard/rerun4-1122/09-host-failure.png.
+The assertion at line 105 was stale: it expected `Esc: back` despite the
+phone leader. Round 7 seats WWWWWWWWWWWW and Phone Two before the first
+keyboard Start. D-231/D-282 and PLAT-006 give the first connected phone
+leadership even though Player 1 joined first. PLAT-024 preserves TV setup
+control under that phone leader; it does not require local leadership.
+
+Code paths: apps/web/src/host.ts keyboard() resolves the connected leader
+and dispatches setup/pause/quit commands using that leader's identity.
+selection-hints.ts keyboardLeader() selects keyboard copy only for a local
+leader using the keyboard. picker-route.tsx uses that decision for both
+the heading and hint groups. Ali Bomb declares a watching local seat;
+picker-route.tsx renders `Watching` for a local seat when localSeat is
+`watch` (D-230). D-287 maps local input into eligible game picker controls;
+it neither grants leadership over connected phones nor permits a local
+seat to play a private-phone game. No PLAT-024 app fault found here.
+
+The failing assertion precedes the first Start and Quit. Quit later calls
+the session command through the leader; host.ts sessionEvent('picker')
+stops the session and changes the room phase to lobby without removing
+seats. Therefore the same first phone should still lead after Quit.
+The script's existing post-Quit seat identity and first-phone Leader
+assertions remain in place.
+
+Changed C-12 to assert the first phone's leader heading, then compare the
+hint spans separately against GamePicker's own phone-branch copy. Added
+tools/uat/picker-copy.ts to read that copy from the TSX syntax tree without
+mounting a component. It fails explicitly if the source structure changes.
+The expected text is not copied into the UAT script or derived from the
+rendered hint being checked; unit tests cover both picker states, source
+copy changes and missing/unrecognised source structure.
+
+The apparent missing separator is not a copy fault. style.css
+`.host-hints span + span::before` draws `·` with a token margin, while the
+flex container supplies the inter-group gap. The inspected screenshot
+visibly shows that separator between `change` and `○ Start`.
+textContent excludes CSS-generated content, producing `change○ Start`.
+
+### Close-out and Requests
+
+Checks ran sequentially with VITEST_MAX_WORKERS=2 and
+PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false: picker-copy.test.ts passed
+(2 non-DOM tests); pnpm exec tsc -b passed; ESLint on picker-copy.ts,
+picker-copy.test.ts and C-12-host-keyboard.mjs passed; design lint passed
+(734 files scanned).
+
+Integrator: rerun C-12 with --phones 2 and inspect its existing evidence,
+particularly 10-host-picker-heading, 05-host-keyboard-start and
+12-host-quit-keeps-seat (PLAT-024/CTRL-009). Screenshot names and the step
+order are unchanged. No new runtime measurement or UAT pass is claimed.
+No git, browser/DOM tests or pnpm uat were run. Ports remain 6850/6851/6852.
+
+## Round 12 — C-16 final still and shared settling (PLAT-022, RZ-032, CTRL-003, CTRL-009, NFR-TEST)
+
+### Cause and fix
+
+Read /tmp/claude-502-rerun4-logs/C-16-start-game.log and inspected
+X-14/uat/evidence/C-16-start-game/rerun4-1122/79-host-failure.png.
+The image shows Final results, both players on zero, Tied for first and
+Enter: Continue. The log fails at h.shot('rabakz-game-final'). C-16 has
+no separate shot/settle implementation: Harness.shot calls
+Harness.settleAnimations, which delegates to tools/uat/helpers.ts.
+
+A third cause is visible in the script: it enables the dev slow=10 URL
+parameter for the Start crossfade and leaves it set through the match.
+apps/web/src/game-final-hint.tsx GameFinalHint starts a finite opacity
+crossfade on .game-final-layer when the hint mounts. It reads slow from
+the current URL. packages/ui/src/motion.ts crossfade uses duration.slow
+(377 ms), so this entrance lasts 3,770 ms, beyond the shared 3,000 ms
+settle limit. Resuming the host clock immediately before the shot does
+not shorten that animation. This also explains why accepting known live
+animations in round 7 does not help: this is a finite entrance.
+
+C-16 now removes slow before advancing the real match, then restores
+slow=10 after the settled final-game still and before the results shell
+crossfade strip. Existing evidence names, colour-ramp assertions, timing
+limits and shared animation policy are retained.
+
+Source audit for the requested possible app fault: games/rabakz/host/Screen.tsx
+ResultsBoundary animates opacity on incoming .rz-block and outgoing
+.rz-block.rz-results-outgoing via animateResultsCrossfade/play. Its
+animation depends on old/reduced/slow, ends with clearing old, and has no
+infinite iterations. games/rabakz/host/Results.tsx PlayerRow entrances,
+chip confirmation pulses and PodiumStep .rz-step reveals are finite;
+SoloBest confirms once. apps/web/src/game-final-hint.tsx has a mount-only
+finite entrance; apps/web/src/Overlap.tsx FadeLayer likewise uses finite
+crossfades. No endless results animation was identified in these paths,
+and no animation was added to an allow-list. The screenshot/log do not
+identify the exact running Animation object, so the slow-motion diagnosis
+is source-based pending the integrator's runtime rerun. If the normal-speed
+rerun still fails, record the running element/timing as an app fault for
+DESIGN §3 / idle-cost review; do not suppress it in the helper.
+
+Grep of uat/slices found six other general page-settling copies, now
+routed through h.settleAnimations with explicit success assertions:
+
+- C-07-host-lobby: split content readiness from shared animation settling.
+- C-24-sound-unlock: settle before measuring blocked popover rectangles.
+- K-05-private-panel: shared settle plus the existing ghost-removal condition
+  as an explicit detached locator wait; layout/style assertions retained.
+- P-08-production-atlas: replace its local settled function for host/phone.
+- P-12-shared-cards: settle each phone before card assertions.
+- T-17-one-level: replace unbounded animation.finished waits before stills.
+
+Animation-specific measurements, deliberate pause/finish operations, and
+reduced-motion conformance assertions remain local (including K-03 button
+animation waits, C-09 tile measurements, C-07 reduced-motion next-frame
+checks and P-06 reduced-motion checks). These test particular animation
+behaviour rather than implement a general still-settling policy.
+
+### Close-out and Requests
+
+Checks ran one at a time with VITEST_MAX_WORKERS=2 and
+PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false: helpers.test.ts and
+harness.test.ts passed (45 non-DOM tests); pnpm exec tsc -b passed;
+ESLint on all seven changed scripts passed; design lint passed (734 files).
+No tools/uat source files changed; the existing shared helper and harness
+unit tests cover the settling dependency used by the migrated scripts.
+
+Integrator: rerun C-16 with at least two phones and inspect the unchanged
+rabakz-game-final still and rabakz-results-crossfade strip, then the TV and
+phone Results stills (PLAT-022/RZ-032). Runtime allowance remains the
+existing 240-second Rabakz step limit; no new runtime or visual pass is
+claimed. No git, browser/DOM tests, pnpm uat or app/game edits were made.
+Ports remain 6850/6851/6852.
+
+## Round 13 — late team joins, final hints and local HTTP EINVAL
+
+- C-17 (RZ-014, PLAT-008, PLAT-025): replaced the obsolete D-202 team
+  hold step with D-234/D-285. Compute the expected team from the TV public
+  view before joining: smaller roster, then lower teamScores, then Red.
+  Assert Cloud's team, zero score and waiting state in that view, the phone's
+  exact team badge and next-question copy; advance the normal host clock and
+  assert the next question, eligible controls, same team and score zero.
+  Renamed still groups to `13-team-assigned-waiting` and
+  `14-team-next-question-zero` (TV and all three phones). These follow the
+  existing team-setup still and replace the held/admitted stills. Inspected
+  rerun4's 45-phone3-failure.png: Red team and the next-question message are
+  plainly visible. No new UAT evidence is claimed. Needs at least 3 phones;
+  adds at most 60 seconds of simulated game time, within the existing limit.
+- C-18 (PLAT-022, PLAT-024, PP-032, RZ-032): **app fault**, assertion left
+  intact. `apps/web/src/host-route.tsx:244–251` initialises a separate
+  SessionSurface keyboard flag to false, sets it true on *any* window
+  keydown, and never resets it for phone input or checks the room leader.
+  GameFinalHint (`game-final-hint.tsx:15`) renders solely from that flag.
+  Picker/team hints instead use `keyboardLeader(room, localDevice)` from
+  selection-hints.ts, which requires a local leader. This is not a
+  last-input-device mode: a phone press cannot restore the final phone hint.
+  The script seats only phones and starts through the leader's phone; its
+  only explicit key is Shift after the phone assertion. The inspected
+  rerun4 01-host-failure.png is the first Ali Bomb match, so an earlier match's
+  Shift cannot explain this particular failure. Neither the log nor image
+  identifies the originating keydown; no keyboard seat is joined by this
+  script. Report this inconsistent app path rather than switch expectations
+  or insert a phone press that cannot reset the flag. Integrator should
+  establish the source of that first keydown when fixing the app. Existing
+  eight-phone count, screenshots, runtime and failing assertion retained.
+- C-21 / tools/uat (NFR-TEST): the only Node fetch in tools/uat is core.ts's
+  ready() probe, called in runner.ts first for the local signal root and
+  then the local web root. The supplied log has only the undici stack and
+  no URL, so it cannot distinguish those two requests. No project code sets
+  DSCP/type-of-service. Inspected the installed Node v24.21.0 bundled
+  `internal/deps/undici/undici`: writeH1 calls
+  `socket.setTypeOfService(request.typeOfService)` whenever the method exists.
+  Added localFetch at the readiness call: HTTP loopback only, direct or
+  Error.cause EINVAL only, one immediate retry and one short URL log;
+  same signal/options, no retry for remote URLs, HTTPS or other errors.
+  Targeted unit coverage verifies success, exhausted retry and exclusions.
+  Limitation: rerun4's bare `Error: Error: setTypeOfService EINVAL` may be an
+  uncaught socket callback throw (runner fatal handler wraps stacks), rather
+  than a rejected fetch. A fetch-level catch cannot recover that variant;
+  no process-wide exception suppression or dependency patch was added.
+  Integrator must report/recheck this runtime fault if it recurs; the
+  supplied log does not prove the rejection form is the one encountered.
+
+### Close-out and Requests
+
+Checks run sequentially with VITEST_MAX_WORKERS=2 and
+PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false: core.test.ts passed (12 tests);
+pnpm exec tsc -b passed after correcting strict indexed access in the new
+team calculation; ESLint on core.ts, core.test.ts and C-17-late-join.mjs
+passed. Design lint result recorded below. No git, browser/DOM tests,
+pnpm uat, dependencies or app code changes. Ports remain 6850/6851/6852.
+Integrator: rerun C-17 and C-21, inspect the renamed team stills; fix/report
+C-18's app hint flag before accepting its phone-mode assertion.
+Design lint passed (734 files scanned).
+
+## Round 14 — C-29 current phone score (PLAT-035)
+
+- C-29-rejoin-seat → rerun4 line 46 used a page-wide score locator during
+  the question/reveal crossfade. The supplied log resolves three Score 100
+  spans; inspected 02-phone1-failure.png shows the overlapping phone panels.
+  All three reads now use a local score function: assert the shared
+  h.settleAnimations(phone) completes, then read only the current Private
+  display region, excluding .ka-private-ghost, .outgoing and inert panels
+  (including outgoing/inert ancestors). The earned-score and both retained
+  score assertions remain intact; no first()/nth() ambiguity suppression.
+- Sweep: all uat/slices getByText(/^Score...) reads were the three C-29
+  reads: before dropping, after code rejoin, and after fresh-browser claim
+  (previous lines 46, 76 and 91). No other slice matched this pattern.
+- C-18-final-hint → unchanged as requested. App fault assigned to C-50:
+  final hint follows whoever is driving the TV. No script workaround.
+
+### Close-out and Requests
+
+Checks ran one at a time with VITEST_MAX_WORKERS=2 and
+PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false: pnpm exec tsc -b passed;
+ESLint on C-29-rejoin-seat.mjs passed; design lint passed (734 files).
+No tools/uat files changed, so no targeted tools/uat unit tests apply.
+No git, DOM/browser tests or pnpm uat run. Integrator should rerun C-29
+and inspect its evidence; browser behaviour is not verified here. Existing
+screenshots, minimum three phones and scenario flow are unchanged.
+
+## Round 15 — K-12 shared installation head (CTRL-004, CTRL-002, PLAT-002)
+
+- K-12-fullscreen → rerun4 stopped at the landing-page assertion (three
+  installation tags versus zero). D-327 (Randy, 2026-11-20; authoritative
+  main-repo DECISIONS.md) supersedes D-307: apps/web/index.html deliberately
+  supplies the full-screen installation head on every route. This is a stale
+  script assertion, not an app fault.
+- Replaced both D-307-era absence assertions: the initial landing page and
+  the host after room creation now require exactly one manifest link in the
+  head. The phone's old combined count of three installation elements now
+  checks the same explicit head contract. Each page requires exactly one of
+  each capable tag (apple and mobile, content yes), plus the iOS status-bar
+  style (black-translucent) and app title (Kaki Arcade).
+- Fetch and parse the landing head's actual linked manifest, rather than an
+  independently hard-coded URL; retain display fullscreen, orientation
+  landscape and start_url /play assertions. Phone and host must link the
+  same manifest. Read the whole slice: no other D-307-era assertions found.
+- Preserved the first landscape touch entering phone fullscreen and reaching
+  the host exactly once, the host remaining outside fullscreen, and portrait
+  leaving phone fullscreen. Screenshot order remains before-tap, after-tap,
+  portrait (CTRL-004). Requires exactly one Chromium phone; retains the
+  existing 5.5-second activation-expiry wait and scenario runtime.
+
+### Close-out and Requests
+
+No tools/uat files changed, so no targeted tools/uat unit tests apply.
+Checks ran one at a time with VITEST_MAX_WORKERS=2 and
+PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false: pnpm exec tsc -b passed;
+ESLint on K-12-fullscreen.mjs passed; design lint passed (734 files).
+No git, DOM/browser tests or pnpm uat run; no new UAT evidence claimed.
+Integrator: rerun K-12 with --phones 1 --phone-browser chromium on the
+assigned ports 6850/6851/6852 and inspect all three stills. Runtime behaviour
+remains for browser verification; no app workaround was introduced.
+
+## Round 16 — P-03 memorise controller acknowledgement (PP-005, PP-020)
+
+### Cause and evidence
+
+Classification: (a), a script acknowledgement defect supported by the start
+ordering; runtime confirmation remains for the integrator. Inspected rerun4
+P-03's 02-phone1-failure.png: Starting Ali Bomb / Watch the TV., with Leave
+and the lobby identity header, rather than a controller. The log and run.json
+show the 15-second failure inside shots' geometry wait, no completed shotStates,
+and no browser errors. The unscoped regex accepts that starting copy.
+
+The initial publicView callback in apps/web/src/session-adapter.ts runs while
+createSession is constructed, before assets, detail preparation and the mounted
+screen's ready promise complete. Only after that promise does start subscribe
+the frame runner and resolve. apps/web/src/host.ts then publishes room playing.
+Thus __p03Phase === memorise is not a D-352 start acknowledgement. P-03 pauses
+the TV immediately on this initial view; advance('memorise') returns without
+running a single frame. apps/web/src/phone.ts phoneController requires room
+playing/paused plus layout; phone-route.tsx then also awaits shellAfterWake.
+The starting copy alone does not demonstrate a phone view-switch fault.
+
+The saved run contains no DEV receipts or phone wire revisions: payloads.json.gz
+was written only after the whole script succeeded. Consequently this evidence
+cannot establish that game layout/view AND room-playing reached the phone, nor
+prove that more frames resolve this particular run. Do not claim a new runtime
+pass or a conclusively excluded app fault from these stills.
+
+### Fix and sweep
+
+- P-03-phone-pick: wait with shared h.until (100 ms clock steps/network yields)
+  for the active .ka-controller-play / non-ghost engine / data-part=watch element
+  with exact Watch the TV text. The predicate uses immediate count/isVisible,
+  leaving the shared paused-clock loop free to advance. Geometry assertions and
+  their failure remain unchanged. Save controller-wire.json.gz in finally with
+  host sends and decoded phone receipts, including revisions, even on failure.
+- P-08-production-atlas: scope its existing exact text wait to the same controller
+  watch element. It has a running clock, so no clock-advancing wait is needed.
+
+Swept all uat/slices/P-*.mjs. No other /Watch the TV/ regex wait after a paused
+advance exists. P-07's Watch the TV uses inspect/assert wire controls, not locator
+waits. P-03's Watch the TV for the reveal is a distinct exact private-panel text.
+No app code changed and no app fault has been worked around.
+
+### Close-out and Requests
+
+TypeScript build, ESLint on both changed scripts and design lint passed, run
+sequentially with the requested environment. ESLint initially identified an
+unsafe Reflect.get diagnostic value; fixed with an unknown annotation. No
+changed tools/uat files: targeted helper unit tests are not applicable. No git,
+DOM/browser tests or pnpm uat run. The integrator should rerun P-03 with 1, 2 and
+8 phones (existing requirement), retaining all screenshot names and geometry
+checks. If the controller still fails, inspect controller-wire.json.gz against
+the phone.ts room/layout gate and report the app fault rather than broadening
+the wait or bypassing start.
+
+## Round 17 — public roster and evidence completion (2026-11-22)
+
+Requirements: PP-020/021, PLAT-033, NFR-TEST; existing production assertions
+in C-14 (REL-006), C-29d (PLAT-034/035) and P-08 (PP-030/031, PERF-020).
+
+- **P-07-full-match → obsolete public roster contract →** the exact envelope
+  now allows only `kind`, `leaderName`, `players`. `leaderName` must be a string
+  equal to seat 1's name in the observed TV game public view. D-355/D-375 send
+  this public roster to every phone, so the leader-only recipient assertion is
+  removed. Each player object still has an exact key check, updated to the
+  current public `connected`, `name`, `seat` contract, with a boolean connection
+  check. Private layouts, game views, hands, picks, answers and deny patterns
+  retain their checks. The rerun-4 log confirms the envelope failure.
+- **Cross-slice audit →** searched all `uat/slices` for `room-players`,
+  `Object.keys` and `leaderName`. P-07 is the only exact envelope check needing
+  this update. R-08-full-match is the only other `room-players` privacy branch;
+  it already allows public roster envelopes and strictly checks player keys
+  `connected`, `name`, `seat`. No other exact phone-view key check was found
+  needing a D-352/D-355/D-375 key addition. Only P-07's privacy check changed.
+- **Direct production invocations → shared launcher →** every manifest direct
+  entry was migrated: **C-14-unsupported-browser, C-29d-production-chip,
+  P-08-production-atlas**. Their commands now use
+  `node tools/uat/run.mjs <slice> --production`, retaining manifest phone,
+  frame, time and size flags. The launcher registers source resolution before
+  importing scenarios and calls the runner's existing production build/preview
+  extension. C-14 exports its production checks; distributed slice bootstraps
+  were removed. C-14 previously discarded forwarded limits. C-29d also had a
+  static `cook-picker.js` import before hook registration, exposed by the
+  import-only unit test and corrected to a dynamic import after registration.
+  Historical empty-exit/hang behaviour was not reproduced with browsers.
+- **False completion → shared evidence guard →** after saving the completion
+  report, the runner requires a non-empty REPORT.md, at least one recorded step,
+  and at least one non-empty PNG screenshot named by run.json. Rerun independently
+  applies the same check after a zero-exit child and requires report/screenshot
+  timestamps from the current invocation, rejecting stale evidence. Failure
+  exits non-zero and prints `no evidence captured`. Failure captures cannot
+  turn that rejected run into a pass.
+- **Unit coverage →** missing report, zero steps, zero screenshots, missing
+  image, stale report, valid evidence, runner rejection and a zero-exit rerun
+  child with no evidence. Dry runs confirm all three production invocations use
+  the shared launcher. Import-only checks launch no runner/browser.
+
+### Validation
+
+Checks ran individually with `VITEST_MAX_WORKERS=2` and
+`PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false`:
+
+- Targeted unit tests: evidence.test.ts, runner.test.ts, rerun.test.ts — 27 passed.
+- `pnpm exec tsc -b` — passed (including fixes to the spawn test's type).
+- ESLint on all changed JS/TS files, `--max-warnings 0` — passed after adding
+  explicit unknown boundaries to dynamic imports and parsed JSON.
+- `pnpm run lint:design` — passed, 734 files scanned.
+
+### Close-out and Requests
+
+No git commands, DOM/browser tests or UAT runs were executed; no runtime evidence
+is claimed. No app fault was established by this scripts-only investigation.
+Integrator: rerun P-07 and all three production slices using the manifest commands;
+inspect REPORT.md and screenshots. P-08 uses one phone, C-29d three with frames,
+C-14 the manifest/default eight; production limits remain 20 minutes / 32 MB.
+P-07 remains eight phones / 20 minutes / 24 MB. Visual review and runtime
+confirmation remain with the integrator.
+
+## Round 18 — phone pause settling and Steady invocation (2026-11-22)
+
+- **R-02-phone-layouts (RZ-003, RZ-005 / D-355):** rerun 4 asserted
+  private-panel removal immediately after 100 ms of host time. Phone Web
+  Animations use real time. After the paused marker arrives, explicitly call
+  `h.settleAnimations(phone)` and require success, then save the existing
+  `console-paused-667-phoneN` still before asserting zero non-ghost private
+  panels. Host advancement stays at the existing 100 ms; settling advances no
+  host frames. Resume also settles before checking the returning private panel.
+  The D-355 assertion remains intact and fails if the panel persists.
+- **Image review:** inspected the supplied `08-phone1-failure.png` from
+  `X-14/uat/evidence/R-02-phone-layouts/rerun4-1122/`. It shows the taller Paused
+  header, opaque Rabakz answers, faint remote controls, and Malta/Greece clipped
+  by the Keep your screen on band at a 667 × 375 CSS viewport. This is evidence
+  during a crossfade, not evidence that clipping persists after settling.
+  All paired capture measurements now explicitly settle first and check control
+  bottoms against `.ka-controller-wake`, saving a layout-fault still before a
+  failed bounds assertion. Existing target-size and text assertions remain.
+- **App fault investigation / code paths:** `apps/web/src/menu-controller.ts`
+  (`menuScreen`, `controllerLayout`) selects the pause remote;
+  `apps/web/src/phone-route.tsx` (`GamePhone` rendered layout / ControllerShell /
+  LayoutEngine) passes `privateView={consoleMenu ? null : view.gamePrivateView}`.
+  `packages/controller-kit/src/layout-renderer.ts` clones the outgoing layout,
+  marks its root `.ka-layout-ghost`, and removes it when the fade finishes; its
+  descendant private panel can still match the assertion during the fade.
+  If a matching private panel remains after settling, report an app fault against
+  D-355 in that pause/remote switch; no selector exclusion or workaround was added.
+  For persistent clipping, investigate that header/controls sizing path plus
+  `packages/controller-kit/src/shell.css` (`.ka-controller-board`,
+  `.ka-controller-play`, `.ka-controller-wake`) and LayoutEngine placement.
+  No settled runtime screen was available to establish either persistent fault.
+- **P-13-steady-mode (PP-033, PP-011):** manifest now supplies `--phones 3`,
+  `--timeout-min 20`, `--max-mb 32`. The solo branch independently exercises
+  seeded Steady bests and seven rounds, so it also merits coverage. The existing
+  manifest maps each slice name to one flags object and rerun plans one command
+  per requested name; it cannot express two configurations of the same slice.
+  Kept three phones as requested. Added a dry-run unit test for the exact command.
+
+### Validation
+
+Checks ran one at a time with `VITEST_MAX_WORKERS=2` and
+`PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false`: `tools/uat/rerun.test.ts` — 8 passed;
+`pnpm exec tsc -b` — passed; ESLint on the changed MJS/TS files with
+`--max-warnings 0` — passed; design lint — passed, 734 files scanned.
+
+### Close-out and Requests
+
+No git, DOM/browser tests, UAT runs, app changes or dependencies. Integrator:
+rerun R-02 and inspect settled paused stills, checking both panel removal and the
+wake-band clipping. A retained panel must remain a failing D-355 app fault.
+Check the settled answering/resumed captures for clipping as well; report any
+persistent clipping as an app layout fault using the paths above. Runtime
+confirmation remains outstanding because browser execution is forbidden here.
+Run P-13 through rerun for three phones; separately invoke the shared runner with
+`P-13-steady-mode --phones 1 --timeout-min 20 --max-mb 32` for solo-best coverage.
+
+## Round 19 — question identity and single-phone rerun flags
+
+- **R-06-solo-best (RZ-013, RZ-015, DATA-002):** rerun 4 stopped at
+  question 7 because fifteen distinct picture questions share the prompt
+  “Which animal, plant or space object is shown?”. Prompt text also overwrote
+  answer-oracle entries. The public view already exposes `question.id`
+  (`games/rabakz/src/rules/views.ts`); the script now observes that public view
+  through the same session-adapter route seam used by other slices. Both the
+  shipped-bank answer oracle and within-/between-match comparisons use IDs.
+  The seam must provide the current numbered question; absent IDs fail rather
+  than falling back to ambiguous copy. A duplicate ID within a match fails
+  explicitly as an **app fault (RZ-015)**. No app fault is established by the
+  supplied prompt-only failure log.
+- **Phone manifest audit (NFR-TEST):** added `--phones 1`, `--timeout-min 20`,
+  `--max-mb 32` for R-06-solo-best, R-17-no-answer, C-27-local-seat,
+  K-01-controller-shell, K-02-left-stick, K-03-buttons, K-04-layout-engine,
+  K-05-private-panel and K-11-could-not-connect. R-06 starts with one player
+  for solo bests and later creates a second phone for multiplayer exclusion;
+  the harness permits maxPhones + 1 contexts. C-27 includes a local keyboard
+  seat and one phone. The K slices each use one controller page.
+  Grepped other slices for solo names, solo branches and newPhone/maxPhones
+  usage: P-05, P-13, R-04 and R-08 support explicit solo/multiplayer variants,
+  rather than being single-phone designs. Their multiplayer batch behaviour
+  is retained (P-13 already has its three-phone entry); solo variant coverage
+  still needs separate invocations. T-17 and C-18 include solo stages but
+  require eight phones overall and already have entries.
+
+### Validation
+
+Checks ran sequentially with `VITEST_MAX_WORKERS=2` and
+`PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false`: `tools/uat/rerun.test.ts` —
+17 passed, including dry-run assertions for all nine new entries;
+`pnpm exec tsc -b` — passed; ESLint on changed MJS/TS files with
+`--max-warnings 0` — passed after correcting the seam reader's typing;
+design lint — passed, 738 files scanned.
+
+### Close-out and Requests
+
+No git, app edits, dependencies, DOM/browser tests or UAT execution.
+Integrator: rerun R-06 with its manifest flags and inspect the existing TV
+stills/strips. Runtime confirmation is outstanding. Report any duplicate
+question ID as an RZ-015 app fault; do not bypass the strict assertion.
+
+## Round 20 — R-07 phone prerequisite, keyboard pause coverage
+
+- **R-07-pause-levels (RZ-033, D-168, D-230/D-282):** rerun 4 timed
+  out waiting for `.rz-question` after keyboard-only Start. Inspected
+  `X-14/uat/evidence/R-07-pause-levels/rerun4-1122/01-host-failure.png`:
+  the TV correctly shows “Waiting for a phone”, Player 1 “Watching”, and
+  Rabakz's needs-a-phone refusal. This is a stale pre-D-230 script, not an
+  established app fault.
+- The script still starts without a phone and presses Enter on Start. It
+  now asserts the exact heading and refusal message, the retained picker,
+  no question screen, and the keyboard seat's Watching status, then saves
+  `keyboard-only-start-refused`. It joins Fern in the existing setup and
+  waits for the phone-leader heading and controller. The phone confirms
+  Start only. The TV is brought forward and its keyboard opens pause,
+  navigates Effects/Music, changes their levels and resumes at both
+  1920 × 1080 and 1280 × 720. Existing four pause screenshot names and
+  level assertions remain intact; no answers or other phone input added.
+- **Manifest (NFR-TEST):** R-07 now requires `--phones 1`, with the existing
+  default allowances of 20 minutes and 32 MB; the script asserts that count.
+  Added it to the single-phone dry-run regression cases in `rerun.test.ts`.
+- **Other-slice audit:** grepped `uat/slices/` case-insensitively for
+  keyboard-only / keyboard only / no phones / phones needed. R-07 was the
+  only matching header; no other Rabakz or Ali Bomb slices required this
+  repair. C-27 already explicitly checks Ali Bomb's keyboard-only refusal,
+  joins one phone and starts via that phone; it needs no change.
+
+### Validation
+
+Checks ran one at a time with `VITEST_MAX_WORKERS=2` and
+`PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false`: `tools/uat/rerun.test.ts` —
+18 passed; `pnpm exec tsc -b` — passed; ESLint on changed MJS/TS files
+with `--max-warnings 0` — passed; design lint — passed, 738 files scanned.
+
+### Close-out and Requests
+
+No git, app changes, dependencies, DOM/browser tests or UAT execution.
+Integrator: rerun R-07 using its one-phone manifest entry and inspect the
+refusal still followed by `pause-1080-before`, `pause-1080-after`,
+`pause-720-before`, `pause-720-after` (RZ-033/D-168). Expected runtime is
+under two minutes, within the 20-minute runner allowance. Runtime and
+visual confirmation of the repaired flow remain pending. If the seated
+phone cannot start or the watching TV keyboard cannot operate pause,
+report an app fault rather than bypassing the assertions.
+
+## Round 21 — R-08 team Start and R-13 setup evaluation (2026-11-22)
+
+### Cause and changes
+
+- **R-08-full-match (PLAT-025, RZ-001/014/033):** read rerun4 log and
+  inspected `R-08-full-match/rerun4-1122/01-host-failure.png` in the X-14
+  worktree. It shows four nonempty teams, sizes 2/2/2/1, Start focused,
+  and the ordinary controller footer with no refusal. This split is valid:
+  `packages/platform/src/teams.ts:validTeams` requires nonempty teams and
+  respects a game's size cap, but does not require equal sizes. Rabakz
+  declares maxTeams 4 and teamsFromPlayers 5, with no maxTeamSize cap
+  (`games/rabakz/src/meta.ts`; D-349/D-353). D-234/D-285 describe running
+  admission, not a balanced-team Start restriction. Invalid teams are
+  refused in `apps/web/src/host.ts:teamInput`, the `teams-start` branch,
+  with “Every team needs at least one player.” / “Teams hold up to …”.
+  `TeamSetup` renders `setup.error` in its visible footer status. Thus an
+  uneven split does not explain this failure, and no missing uneven-split
+  warning is established.
+- The old log only identifies the final bare `.rz-question.waitFor()`;
+  it contains no authenticated Start receipt, so it cannot distinguish a
+  lost press, refusal or stalled transition retrospectively. The script
+  now pauses before Start and uses shared `tvAction`/`remotePress` and
+  `h.until` to advance that clock for both team setup and question waits.
+  A read-only routed-source observer marks entry to the authenticated,
+  current-revision, leader-only TV `teams-start` branch. The second press
+  must reach it. `team-start.json` records that receipt and the visible
+  footer status even when Start throws; the receipt is also a numeric
+  harness note. No host-side input substitutes for the phone remote.
+- **App fault status:** none proven by the historical evidence. A valid
+  acknowledged Start that retains team setup without a reason must remain
+  failing. Relevant silent-return paths are `settingsBlocked()` and the
+  game/player-count guard at the top of `host.ts`'s `teams-start` branch.
+  On success that branch clears team setup, commits teams and forwards
+  picker Start; `tvAction` requires team-screen disappearance before
+  returning. The new receipt plus footer evidence distinguishes failure
+  before that branch from failure after entry. No validation is bypassed.
+- **R-13-picture-questions (RZ-002/021/024):** read log and run.json and
+  inspected both `02-phone1-failure.png` and `03-phone2-failure.png`.
+  Contrary to “before any step”, room creation completed; both phones are
+  seated and the leader shows Rabakz Questions settings. The old generic
+  setup error cannot identify a unique evaluate. At this point the slice
+  has one large evaluate importing the bank, selector and RNG, then trying
+  up to 100,000 seeds synchronously. Every trial calls production
+  `selectQuestions`, including chunk checking and pool construction. This
+  can monopolise the host event loop past the harness's 15-second evaluate
+  deadline; failure evidence contains no host shot, consistent with that
+  diagnosis. This is the strongest source/evidence diagnosis, not a timed
+  reproduction. Clock installation and Start occur later, so this search
+  cannot be waiting on the paused TV clock or picture decoding.
+- Bank import, Node seed search and installation of the chosen seed now
+  have separately named harness steps. `tools/uat/picture-seed.ts` runs
+  the unchanged production selector/RNG against the bank read from the
+  actual Vite module, outside page.evaluate, yielding Node every 25 seeds
+  so runner deadlines remain responsive. It retains the 100,000-seed
+  bound, first-five/three-distinct-picture condition, original selected
+  questions and missing-chunk/selection failure checks. Its step budget
+  is 120 seconds; failures identify this operation rather than “setup”.
+  No question substitution, picture preload or decode workaround added.
+  First-question waiting also uses `h.until`. Picture network/decode and
+  credit assertions and screenshot names remain unchanged.
+
+### Validation
+
+Checks ran one at a time with `VITEST_MAX_WORKERS=2` and
+`PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false`: picture-seed unit tests — 2
+passed (distinct-photo search, unchanged selection, bounded failure,
+missing chunks and selector refusal); `pnpm exec tsc -b` — passed;
+ESLint on the four changed MJS/TS files — passed; design lint — passed,
+738 files scanned. Type and lint errors during implementation were fixed
+before the final passing checks. No git, browser/DOM tests, UAT, app edits,
+new dependencies or shared tracker edits.
+
+### Close-out and Requests
+
+Integrator: rerun R-08 with 8 phones and R08_TEAMS=1; inspect the retained
+team-setup stills (PLAT-025), `team-start.json`, and first-question privacy
+stills before the existing reveal/score/late-join/podium sequence. The
+historical failure remains unclassified beyond ruling out uneven-team
+validation until this receipt is observed at runtime. Separately, later
+R-08 assertions still assume only Red/Blue (player-team range, identity
+chips and final score checks); those conflict with the current four-team
+seven-player default and need a follow-up migration, not an app workaround.
+R-08 also supports its existing one-phone non-team mode.
+
+Rerun R-13 with exactly 2 phones; inspect three distinct picture TV/phone
+question and reveal pairs (RZ-002/024), then their three credit stills
+(RZ-021). A new labelled bank-import failure indicates module-loading
+setup; a later match asset/decode failure should be reported against the
+app's session preload path, without scripting around it. Runtime/visual
+validation remains pending. Seed preparation has a two-minute bound;
+both slices retain their existing overall runner allowances.
+
+## Round 22 — shared question-ID oracle and R-08 public teams (2026-11-22)
+
+Requirements: RZ-015 and existing answer/scoring assertions; PLAT-025,
+RZ-001/014/033, D-349/D-353.
+
+- **R-18-tv-streak → ambiguous prompt oracle →** inspected rerun-4 log
+  and supplied `04-phone1-failure.png`. The phone offers Marigold, Sunflower,
+  Daisy and Chrysanthemum while the log waits for Moon. Picture questions
+  share copy. The oracle now uses shipped question IDs and reads the current
+  numbered question ID from the TV public view through R-06's read-only
+  session-adapter observation pattern. No prompt normalisation/fallback remains.
+- **Sweep → shared helper:** `tools/uat/rabakz-oracle.ts` loads the virtual
+  shipped bank on the TV, then builds an ID-to-answer map in Node. It rejects
+  duplicate IDs, missing IDs and invalid answer indices. Bank answers never go
+  to controllers. Added shared public-view observation/read helpers for slices
+  previously reading headings. Existing slices with public-view seams keep them.
+  Changed every prompt-based oracle found, and consolidated R-06's ID oracle.
+  Full changed slice list: **R-02-phone-layouts, R-06-solo-best,
+  R-08-full-match, R-15-team-chips, R-18-tv-streak,
+  R-19-rabakz-phone-polish, C-18-final-hint, C-21-late-joiner-team,
+  C-29-rejoin-seat, X-05-browser-matrix, X-12-rabakz-teams**.
+  R-02/X-05 now use the shipped bank rather than source question files.
+  C-18's answered-question set and R-08's no-repeat assertion also use IDs.
+  Grepped all slices and tools/uat for bank imports, prompt comparisons,
+  answer indexing and Object.fromEntries. Remaining R-13 bank import feeds
+  production seed selection, not a prompt lookup. No shared prompt oracle found.
+- **R-08 → obsolete two-team assertions →** team range, identity chips,
+  phone badges/colours, joiner membership, scoreboard panel count, final-round
+  badges and final team scores now derive from public teamScores and player
+  rosters. Labels/tokens use the existing four-team identity mapping. Final
+  totals compare every public team and player; each team total is checked
+  against its public roster. Retained round-21 acknowledged Start evidence,
+  paused-clock waits, screenshot names and privacy checks.
+
+### Validation
+
+Sequential checks with `VITEST_MAX_WORKERS=2` and
+`PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false`: helper unit tests — 2 passed;
+`pnpm exec tsc -b` — passed; ESLint on all 11 changed slices and both helper
+files with `--max-warnings 0` — passed; design lint — passed, 738 files.
+The unit fixtures span bank files with identical picture prompts and different
+answers, duplicate/missing IDs, invalid answer indices and metadata-only files.
+An initial test assumed generated content existed in this worktree (it does
+not); replaced it with self-contained bank-file fixtures. Fixed the type-import
+lint error before the passing lint run.
+
+### Close-out and Requests
+
+No git, app edits, dependencies, DOM/browser tests or pnpm uat. No new runtime
+pass or app fault claimed; supplied R-18 evidence establishes a script oracle
+fault. Missing current public IDs fail explicitly; no prompt fallback is used.
+Integrator: rerun the 11 changed slices with their existing configurations,
+including R-18 with one phone and R-08 with eight phones/R08_TEAMS=1 (seven
+initial players, newcomer at question 2), plus its existing solo variant.
+Review existing question/reveal, streak, privacy, scoreboard and podium shots;
+R-08 retains team-start.json. Runtime duration and shot sequence are unchanged.
+Any genuine duplicate question ID or acknowledged stalled Start remains an app
+fault to report, without a script workaround.

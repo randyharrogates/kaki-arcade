@@ -1,8 +1,8 @@
+import { loadAnswerMap, observeRabakz, readRabakz } from '../../tools/uat/rabakz-oracle.js';
 import { resizeViewport } from '../../tools/uat/viewport.js';
 import { tvAction, canContinue } from '../../tools/uat/tv-select.js';
 // RZ-003, RZ-005: real console, two paired phones, no injected game state.
 import assert from 'node:assert/strict';
-import { readFile, readdir } from 'node:fs/promises';
 /** @param {HTMLElement[]} labels @returns {string[]} */
 const longestFaults = labels => labels.length !== 4 ? [`${String(labels.length)} labels`] : [...(new Set(labels.map(label => getComputedStyle(label).fontSize)).size === 1 && new Set(labels.map(label => getComputedStyle(label).fontWeight)).size === 1 ? [] : ['mixed label sizes or weights']), ...labels.flatMap(label => {
   const style = getComputedStyle(label), n = label.textContent.length, box = label.getBoundingClientRect();
@@ -11,19 +11,11 @@ const longestFaults = labels => labels.length !== 4 ? [`${String(labels.length)}
 })];
 /** @param {import('../../tools/uat/harness.ts').Harness} h */
 export default async function phoneLayouts(h) {
+  await observeRabakz(h.host);
   assert.ok(h.maxPhones >= 2, 'R-02 requires --phones 2');
   const phones = [await h.newPhone(), await h.newPhone()];
   const [leader, guest] = phones; assert.ok(leader && guest);
   // Read the shipped host bank as the test oracle; never send it to a phone.
-  /** @type {{prompt:string, options:string[], answer:string}[]} */
-  const bank = [];
-  for (const file of await readdir('content/rabakz/src/questions')) {
-    if (!file.endsWith('.json') || file === 'index.json') continue;
-    /** @type {unknown} */
-    const raw = JSON.parse(await readFile(`content/rabakz/src/questions/${file}`, 'utf8'));
-    const data = /** @type {{ questions: {prompt:string, options:string[], answer:string}[] }} */ (raw);
-    bank.push(...data.questions);
-  }
   await h.createRoom();
   for (const [i, phone] of phones.entries()) {
     await resizeViewport(phone, { width: 844, height: 390 });
@@ -48,11 +40,14 @@ export default async function phoneLayouts(h) {
         assert.equal(await leader.getByRole('button', { name: 'Skip', exact: true }).count(), ['answering','locked-out','unlocked','locked-in','four-longest-options'].includes(name) ? 1 : 0, 'Leader Skip follows the question phase at every capture');
         await resizeViewport(phone, { width, height });
         await phone.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+        assert.equal(await h.settleAnimations(phone), false, 'Phone layout transition must settle before measuring');
         const failures = await phone.locator('.ka-layout-engine:not(.ka-layout-ghost) button').evaluateAll(buttons => buttons.flatMap(button => {
           const b = button.getBoundingClientRect();
-          return b.width < 89 || b.height < 68 || b.left < 0 || b.top < 0 || b.right > innerWidth + 1 || b.bottom > innerHeight + 1 ? [button.textContent] : [];
+          const wakeTop = document.querySelector('.ka-controller-wake')?.getBoundingClientRect().top ?? innerHeight;
+          return b.bottom > wakeTop + 1 || b.width < 89 || b.height < 68 || b.left < 0 || b.top < 0 || b.right > innerWidth + 1 || b.bottom > innerHeight + 1 ? [button.textContent] : [];
         }));
-        assert.deepEqual(failures, [], 'In-play targets fit and meet 89 × 68 floors');
+        if (failures.length) await h.shot(`${name}-layout-fault-${String(width)}-phone${String(i + 1)}`, phone);
+        assert.deepEqual(failures, [], `Settled in-play targets fit above the wake band and meet 89 × 68 floors (${name}, ${String(width)})`);
         const labelFaults = await phone.locator('.ka-layout-options button').evaluateAll(buttons => buttons.map(button => {
           const label = button.querySelector('span'); if (!label) return 'no label';
           const style = getComputedStyle(label), size = parseFloat(style.fontSize);
@@ -83,9 +78,9 @@ export default async function phoneLayouts(h) {
   await h.host.clock.install();
   // Pause just ahead of the page's own clock: Node's Date can trail it, and pausing in the past throws.
   await h.host.clock.pauseAt(await h.host.evaluate(() => Date.now()) + 50);
-  const prompt = (await h.host.locator('.rz-question').innerText()).trim();
-  const q = bank.find(q => q.prompt === prompt); assert.ok(q, 'Visible question exists in shipped bank');
-  const right = q.answer; assert.ok(right);
+  const answers = await loadAnswerMap(h.host);
+  const q = (await readRabakz(h.host)).question; assert.ok(q);
+  const right = answers[q.id]; assert.ok(right, `Shipped answer for ${q.id}`);
   const wrong = q.options.filter(text => text !== right); assert.ok(wrong[0] && wrong[1]);
   assert.equal(await guest.getByRole('button', { name: 'Skip', exact: true }).count(), 0);
   await capture('answering');
@@ -96,12 +91,15 @@ export default async function phoneLayouts(h) {
   for (const [i,phone] of phones.entries()) {
     // D-355: the phone shows a pause remote; the private strip returns on Resume.
     await phone.locator('.phone-game-page[data-paused="true"]').waitFor();
-    assert.equal(await phone.locator('.ka-private-panel:not(.ka-private-ghost)').count(), 0, 'D-355 pause replaces the game panel with the console remote');
+    // Only the host clock is mocked; the phone's crossfade needs real-time settling.
+    assert.equal(await h.settleAnimations(phone), false, 'Phone pause transition must settle');
+    // Preserve the settled screen even if the D-355 assertion below finds an app fault.
     await h.shot(`console-paused-667-phone${String(i+1)}`,phone);
+    assert.equal(await phone.locator('.ka-private-panel:not(.ka-private-ghost)').count(), 0, 'D-355 pause replaces the game panel with the console remote');
   }
   await tvAction(h, leader, 'Resume');
   await h.host.clock.runFor(100);
-  for (const phone of phones) { await phone.locator('.phone-game-page[data-paused="false"]').waitFor(); assert.equal(await phone.locator('.ka-private-panel:not(.ka-private-ghost)').isVisible(), true, 'Private strip returns on Resume'); }
+  for (const phone of phones) { await phone.locator('.phone-game-page[data-paused="false"]').waitFor(); assert.equal(await h.settleAnimations(phone), false, 'Phone resume transition must settle'); assert.equal(await phone.locator('.ka-private-panel:not(.ka-private-ghost)').isVisible(), true, 'Private strip returns on Resume'); }
   await leader.getByRole('button', { name: wrong[0], exact: true }).click();
   await h.host.clock.runFor(100);
   await leader.getByText('Locked out', { exact: true }).waitFor();

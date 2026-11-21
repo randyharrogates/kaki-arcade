@@ -1,6 +1,7 @@
+import { readyPhones } from '../../tools/uat/cook-picker.js';
 import { resizeViewport } from '../../tools/uat/viewport.js';
 import { tvAction } from '../../tools/uat/tv-select.js';
-import { chooseLevel, readyPhones } from './T-17-one-level.mjs';
+import { chooseLevel } from './T-17-one-level.mjs';
 import assert from 'node:assert/strict';
 /** @typedef {{cooks: readonly import('../../games/tabao-rush/src/index.ts').Cook[], items: readonly import('../../games/tabao-rush/src/index.ts').Item[], actSeen?: boolean, tick: number}} View */
 /** @param {import('playwright').Page} page */

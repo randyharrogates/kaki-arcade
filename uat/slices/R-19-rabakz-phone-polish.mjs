@@ -1,3 +1,4 @@
+import { loadAnswerMap } from '../../tools/uat/rabakz-oracle.js';
 import { tvAction } from '../../tools/uat/tv-select.js';
 // RZ-016 RZ-031 RZ-032 PLAT-022: three real phones, FFA ties and team places.
 import assert from 'node:assert/strict';
@@ -47,18 +48,7 @@ export default async function phonePolish(h) {
   }
   await click('Select'); await h.host.locator('.game-tile[data-expanded="true"] .game-setup-mirror').waitFor();
   // R-08 oracle: read the shipped bank on the host, never on a phone.
-  const answers = await h.host.evaluate(async () => {
-    const path = '/@id/__x00__virtual:rabakz-bank';
-    /** @type {unknown} */
-    const module = await import(path);
-    const loaded = /** @type {{default:{files:{text:string}[]}}} */ (module);
-    return Object.fromEntries(loaded.default.files.flatMap(file => {
-      /** @type {unknown} */
-      const parsed = JSON.parse(file.text);
-      const data = /** @type {{questions?:{prompt:string;options:string[];correct:number}[]}} */ (parsed);
-      return (data.questions ?? []).map(q => [q.prompt,q.options[q.correct]]);
-    }));
-  });
+  const answers = await loadAnswerMap(h.host);
   await h.host.clock.install();
   try {
     for (const teams of [false,true]) {
@@ -79,7 +69,7 @@ export default async function phonePolish(h) {
       for (let round=1;round<=10;round++) await h.step(`${mode} question ${String(round)}`,async () => {
         await h.until(async () => { const v=await view(); return v.round === round && v.phase === 'question'; }, { label: 'question', timeoutMs: 10000 });
         const current = await view(), q = current.question; assert.ok(q);
-        const right = answers[q.prompt], wrong = q.options.find(option => option !== right);
+        const right = answers[q.id], wrong = q.options.find(option => option !== right);
         assert.ok(right && wrong);
         if (round === 1) {
           await leader.getByRole('button',{name:wrong,exact:true}).click();

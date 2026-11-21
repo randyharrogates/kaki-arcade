@@ -1,10 +1,13 @@
+import { tvAction } from '../../tools/uat/tv-select.js';
+import { joinKeyboard } from '../../tools/uat/keyboard.js';
 import { resizeViewport } from '../../tools/uat/viewport.js';
 import assert from 'node:assert/strict';
-/** RZ-033 / D-168: keyboard-only TV pause levels. No phones needed. */
+/** RZ-033 / D-168: TV keyboard pause levels with one phone for Rabakz (D-230/D-282). Integrator: --phones 1. */
 /** @param {import('../../tools/uat/harness.ts').Harness} h */
 export default async function pauseLevels(h) {
+  assert.equal(h.maxPhones, 1, 'Run R-07 with --phones 1');
   await h.createRoom();
-  await h.host.keyboard.press('KeyJ');
+  await joinKeyboard(h.host);
   await h.host.keyboard.press('Enter');
   await h.host.getByRole('main', { name: 'Game picker' }).waitFor();
   // RZ-033: select Rabakz explicitly rather than expanding the first tile.
@@ -25,7 +28,23 @@ export default async function pauseLevels(h) {
   }
   assert.equal(await start.getAttribute('data-focused'), 'true');
   await h.host.keyboard.press('Enter');
+  // D-282: a keyboard seat watches Rabakz, so Start must refuse before a phone joins.
+  await h.host.getByRole('heading', { name: 'Waiting for a phone', exact: true }).waitFor();
+  const refusal = 'Rabakz needs a phone. Go back and scan the code in the lobby to join.';
+  await h.host.locator('.setup-mirror-problem [role="status"]').filter({ hasText: refusal }).waitFor();
+  assert.equal(await h.host.getByRole('main', { name: 'Game picker' }).count(), 1);
+  assert.equal(await h.host.locator('.rz-question').count(), 0, 'Keyboard-only Start must be refused');
+  await h.host.locator('.picker-player-text').filter({ hasText: 'Player 1' }).getByText('Watching', { exact: true }).waitFor();
+  await h.shot('keyboard-only-start-refused');
+  // Joining in setup makes the phone leader. It only confirms Start; all pause input stays on TV.
+  const phone = await h.newPhone();
+  await h.openJoin(phone, 'Fern');
+  await phone.getByRole('button', { name: 'Join', exact: true }).click();
+  await h.host.getByRole('heading', { name: 'Fern starts with ○', exact: true }).waitFor();
+  await phone.locator('[data-part="console-menu-choose"] button').waitFor();
+  await tvAction(h, phone, 'Start');
   await h.host.locator('.rz-question').waitFor();
+  await h.host.bringToFront();
   for (const { width, height } of [{ width: 1920, height: 1080 }, { width: 1280, height: 720 }]) {
     await resizeViewport(h.host, { width, height });
     await h.host.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));

@@ -1,3 +1,4 @@
+import { joinKeyboard } from '../../tools/uat/keyboard.js';
 import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import assert from 'node:assert/strict';
@@ -41,7 +42,7 @@ export default async function soundUnlock(h) {
     const after = await h.host.locator('.room-code').textContent();
     if (restore) assert.equal(after, before); else assert.notEqual(after, before);
     assert.equal(await h.host.evaluate(() => document.documentElement.dataset.soundContexts), '1');
-    await h.host.keyboard.press('KeyJ');
+    await joinKeyboard(h.host);
     await h.host.getByText('1 of 8 players', { exact: true }).waitFor();
     await h.host.keyboard.press('KeyL');
     await h.host.getByText('0 of 8 players', { exact: true }).waitFor();
@@ -67,7 +68,7 @@ export default async function soundUnlock(h) {
     await direct.setViewportSize({ width: 1280, height: 720 });
     await h.shot('03-lobby-unlocked-720p');
     await direct.setViewportSize({ width: 1920, height: 1080 });
-    await direct.keyboard.press('KeyJ');
+    await joinKeyboard(direct);
     await direct.keyboard.press('Enter');
     await direct.getByRole('main', { name: 'Game picker' }).waitFor();
     await direct.waitForTimeout(600);
@@ -96,7 +97,7 @@ export default async function soundUnlock(h) {
     // Measure only once finite animations have finished: the Paused popover enters from scale 0.95,
     // so a rect taken mid-entrance differs from the settled one by a fraction of a pixel.
     const rects = async () => {
-      await direct.evaluate(async () => { await Promise.all(document.getAnimations().filter(a => a.effect?.getComputedTiming().iterations !== Infinity).map(a => a.finished.catch(() => undefined))); });
+      assert.equal(await h.settleAnimations(direct), false, 'Paused popover animations settle');
       return direct.locator('.host-pause section, .host-pause button').evaluateAll(nodes => nodes.map(node => { const { x, y, width, height } = node.getBoundingClientRect(); return { x, y, width, height }; }));
     };
     const blocked1080 = await rects();

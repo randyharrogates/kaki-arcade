@@ -117,8 +117,8 @@ export async function tvAction(h: Harness, phone: Page, action: string): Promise
   if (action === 'Start') {
     if (await visible(host.locator('.team-screen'))) {
       for (let i = 0; i < 12 && !await visible(host.locator('.team-screen footer button[data-focused="true"]')); i++) {
-        const before = await host.locator('.team-player[data-focused="true"]').getAttribute('data-seat');
-        await remotePress(h, phone, 'Down', async () => await visible(host.locator('.team-screen footer button[data-focused="true"]')) || await host.locator('.team-player[data-focused="true"]').getAttribute('data-seat') !== before, 'Focus TV team Start');
+        const before = await focusedMarkerSeat(h);
+        await remotePress(h, phone, 'Down', async () => await visible(host.locator('.team-screen footer button[data-focused="true"]')) || await focusedMarkerSeat(h) !== before, 'Focus TV team Start');
       }
       await remotePress(h, phone, 'Circle', async () => !await visible(host.locator('.team-screen')), 'Start team match'); return;
     }
@@ -198,6 +198,11 @@ export async function setCategories(h: Harness, phone: Page, wanted: readonly st
   await remotePress(h, phone, 'Cross', async () => await panel.count() === 0, 'Close TV categories');
 }
 
+/** PLAT-025: an absent focus is a state, not a locator wait. Keep until free to advance the clock. */
+export async function focusedMarkerSeat(h: Harness): Promise<string | null> {
+  return h.host.locator('.team-player[data-focused="true"]').evaluateAll(nodes => nodes[0]?.getAttribute('data-seat') ?? null);
+}
+
 /** PLAT-025: two-team marker focus follows columns and seat order, as the TV shows them. */
 export async function focusMarker(h: Harness, phone: Page, seat: number): Promise<void> {
   const marker = h.host.locator(`.team-player[data-seat="${String(seat)}"]`);
@@ -205,7 +210,7 @@ export async function focusMarker(h: Harness, phone: Page, seat: number): Promis
   assert.ok(team === '0' || team === '1', 'This UAT marker helper is for two teams');
   if (await marker.getAttribute('data-focused') === 'true') return;
   const focus = h.host.locator('.team-player[data-focused="true"]');
-  const signature = async () => await focus.getAttribute('data-seat').catch(() => null);
+  const signature = () => focusedMarkerSeat(h);
   const move = async (key: RemoteKey) => {
     const before = await signature();
     await remotePress(h, phone, key, async () => await signature() !== before, `Focus team marker ${String(seat)}`);

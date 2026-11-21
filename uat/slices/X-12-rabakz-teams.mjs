@@ -1,3 +1,4 @@
+import { loadAnswerMap } from '../../tools/uat/rabakz-oracle.js';
 import { resizeViewport } from '../../tools/uat/viewport.js';
 import { remotePress } from '../../tools/uat/tv-select.js';
 // RZ-004/005/007/012/016/031/032, PLAT-022/025; D-349/350/353/360/371/373/378.
@@ -164,16 +165,7 @@ export default async function teamsAndClocks(h) {
     }
     await shot(`${label}-tv-header-team-chips`);
   }
-  const answers = async () => h.host.evaluate(async () => {
-    const path = '/@id/__x00__virtual:rabakz-bank';
-    /** @type {unknown} */ const rawBank = await import(path);
-    const bank = /** @type {{default:{files:{text:string}[]}}} */ (rawBank);
-    return Object.fromEntries(bank.default.files.flatMap(file => {
-      /** @type {unknown} */ const rawData = JSON.parse(file.text);
-      const data = /** @type {{questions?:{prompt:string;options:string[];correct:number}[]}} */ (rawData);
-      return (data.questions ?? []).map(q => [q.prompt, q.options[q.correct]]);
-    }));
-  });
+  const answers = async () => loadAnswerMap(h.host);
   /** @param {Page} leader */
   async function continuePhase(leader) {
     const before = await view();
@@ -299,7 +291,7 @@ export default async function teamsAndClocks(h) {
       await until(async () => { const v = await view(); return v.round === round && v.phase === 'question'; }, `question ${String(round)}`, 30000);
       const current = await view(), q = current.question; assert.ok(q);
       assert.equal(current.totalSteps, seconds * 60);
-      const right = oracle[q.prompt], wrong = q.options.find(o => o !== right); assert.ok(right && wrong);
+      const right = oracle[q.id], wrong = q.options.find(o => o !== right); assert.ok(right && wrong);
       if (round === 1) {
         await identities(count, split.length, label);
         await fits(h.host, '.rz-footer, .rz-team-player, .rz-outcome');

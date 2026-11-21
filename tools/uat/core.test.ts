@@ -3,7 +3,7 @@ import { mkdtemp, mkdir, writeFile, readFile, rm, symlink } from 'node:fs/promis
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { once } from 'node:events';
-import { ready, prepareEvidence, parseArgs, selectPorts, memoryGate, evidenceName, reportSkeleton, thumbPath, matchesError, startGroup, stopGroup } from './core.js';
+import { localFetch, ready, prepareEvidence, parseArgs, selectPorts, memoryGate, evidenceName, reportSkeleton, thumbPath, matchesError, startGroup, stopGroup } from './core.js';
 
 describe('F-07 harness primitives (NFR-TEST)', () => {
   it('parses pnpm separator, flags, environment and rejects unsafe input', () => {
@@ -109,4 +109,28 @@ it.each([1, 2])('reports attempt counts and flags %s click timeouts (NFR-TEST)',
   expect(report).toContain('seat-1 cross presses: 1\n');
   expect(report).toContain(`click timeouts: ${String(timeouts)} — click did not complete, retried`);
   expect(report).toContain('seat-2 cross presses: 0 — no press needed, already in state');
+});
+
+
+it('NFR-TEST retries local HTTP EINVAL once, preserving options and exposing the second failure', async () => {
+  const invalid = Object.assign(new Error('setTypeOfService EINVAL'), { code: 'EINVAL' });
+  const failure = new TypeError('fetch failed', { cause: invalid });
+  const response = new Response('ready');
+  const fetch = vi.fn().mockRejectedValueOnce(failure).mockResolvedValueOnce(response);
+  vi.stubGlobal('fetch', fetch);
+  const log = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+  const init = { signal: new AbortController().signal };
+  try {
+    expect(await localFetch('http://127.0.0.1:6850', init)).toBe(response);
+    expect(fetch.mock.calls).toEqual([['http://127.0.0.1:6850', init], ['http://127.0.0.1:6850', init]]);
+    expect(log).toHaveBeenCalledTimes(1);
+    fetch.mockReset().mockRejectedValue(invalid);
+    await expect(localFetch('http://localhost:6851')).rejects.toBe(invalid);
+    expect(fetch).toHaveBeenCalledTimes(2);
+    for (const [url, error] of [['https://localhost', invalid], ['http://example.com', invalid], ['http://localhost', new Error('other failure')]] as const) {
+      fetch.mockReset().mockRejectedValue(error);
+      await expect(localFetch(url)).rejects.toBe(error);
+      expect(fetch).toHaveBeenCalledTimes(1);
+    }
+  } finally { vi.unstubAllGlobals(); log.mockRestore(); }
 });

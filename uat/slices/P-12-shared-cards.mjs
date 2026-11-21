@@ -54,7 +54,7 @@ export default async function sharedCards(h) {
       assert.equal(await h.host.locator('.pp-hands li').count(),0);
       for(const phone of phones) {
         await phone.bringToFront();
-        await phone.waitForFunction(()=>document.getAnimations().every(animation=>animation.playState!=='running'));
+        assert.equal(await h.settleAnimations(phone), false, 'Phone animations settle');
       }
       for(const phone of phones) assert.equal(await phone.locator('.ka-layout-card-face').count(),0);
       if(reduced) for(const [index,phone] of phones.entries()) await h.shot(`round2-memorise-phone${String(index+1)}`,phone,undefined,false);
