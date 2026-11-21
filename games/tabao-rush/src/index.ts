@@ -10,3 +10,6 @@ export { FIRST_KITCHEN, FULL_KITCHEN, LEVELS } from './levels/catalogue';
 
 export { meta } from './meta';
 export type { RoundOptions } from './levels/round';
+
+export { createLevelSelect, levelBackRequested, roundAfterSelection } from './level-select';
+export { emptyProgress, validProgress } from './level-progress';

@@ -7,7 +7,7 @@ import { armPhoneFeedback } from '../../tools/perf/action-timing.js';
 /** @type {import('../../tools/perf/browser.ts').Scenario} */
 const scenario={
   name:'tabao-rush-console',
-  // Level 1 is the only implemented console round. Reassess when later levels ship.
+  // Measure the full-house kitchen with eight cooks through the production selector.
   busiestRound:true,
   async run(h,capture) {
     assert.equal(h.maxPhones,8,'Use --phones 8');
@@ -29,11 +29,11 @@ const scenario={
         window.__perfEmit=(stage,player,sequence)=>window.__kakiPerfRecord?.({marker:'kaki-perf-timing-v1',stage,player,sequence,frame,epochMs:performance.timeOrigin+performance.now()});
       });
     }
-    await start(h,phones);
+    await start(h,phones,7);
     const textures=await h.host.locator('[data-tr-texture-bytes]').evaluate(node=>({runtimeDecodedBytes:Number(/** @type {HTMLElement} */(node).dataset.trTextureBytes),manifestDecodedBytes:Number(/** @type {HTMLElement} */(node).dataset.trManifestTextureBytes)}));
     assert.ok(textures.runtimeDecodedBytes>0&&textures.runtimeDecodedBytes<=256_000_000);
     assert.ok(textures.manifestDecodedBytes>0&&textures.manifestDecodedBytes<=256_000_000);
-    await writeFile(join(h.evidence,'texture-memory.json'),JSON.stringify({requirement:'PERF-024',level:'kopitiam-first-shift',budgetBytes:256_000_000,...textures},null,2)+'\n');
+    await writeFile(join(h.evidence,'texture-memory.json'),JSON.stringify({requirement:'PERF-024',level:'zi-char-full-house',budgetBytes:256_000_000,...textures},null,2)+'\n');
     await capture.roundStart();
     const began=performance.now();let sequence=0;
     // Complete the real 210 s round, including >= 60 s of input on every phone.

@@ -147,3 +147,19 @@ it('TR-055 tutorial cross stays live and only K or Back invokes the leader heade
   peer.tick(new Set(), { axes: [], buttons: Array.from({ length: 9 }, (_, i) => ({ pressed: i === 8 } as GamepadButton)) });
   expect(send).toHaveBeenCalledTimes(2);
 });
+
+it('TR-054 local leader arrows, Enter and Esc drive the selector face controls', async () => {
+  const { createLevelSelect } = await import('../../../games/tabao-rush/src/level-select');
+  const { makePlayers } = await import('@kaki/platform/kit');
+  const game = createLevelSelect(), players = makePlayers(1, false);
+  const state = game.init(54, players, {}, { data: {}, saved: null, teams: false });
+  const selection = game.controllerLayout(state, players[0]?.id ?? '');
+  const { hostKeyboard } = await import('./host-keyboard');
+  const keyboard = hostKeyboard({ state: () => ({ phase: 'playing', teams: false, localSeat: true, localLeader: true, selection: true }), controls: () => [], active: () => null, join() { /* Fixture. */ }, leave() { /* Fixture. */ }, command() { /* Fixture. */ } });
+  const key = (code: string, type = 'keydown') => { keyboard.key({ type, code, key: code, preventDefault() { /* Fixture. */ } } as KeyboardEvent); };
+  key('ArrowRight'); key('Enter');
+  expect(localMapping(selection, keyboard.sample(), null, true)).toMatchObject({ stickX: 127, buttons: BUTTON.faceRight });
+  key('ArrowRight', 'keyup'); key('Enter', 'keyup'); key('Escape');
+  expect(localMapping(selection, keyboard.sample(), null, true).buttons).toBe(BUTTON.faceBottom);
+  expect(localMapping(selection, new Set(['Enter', 'Escape']), null, false).buttons).toBe(0);
+});

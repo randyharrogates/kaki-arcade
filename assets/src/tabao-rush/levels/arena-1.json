@@ -1,0 +1,356 @@
+{
+  "id": "arena-1",
+  "venue": "hawker centre",
+  "width": 15,
+  "height": 6,
+  "collision": [
+    "wall",
+    "floor",
+    "wall",
+    "floor",
+    "floor",
+    "floor",
+    "floor",
+    "wall",
+    "floor",
+    "floor",
+    "floor",
+    "floor",
+    "wall",
+    "floor",
+    "wall",
+    "floor",
+    "floor",
+    "floor",
+    "floor",
+    "floor",
+    "floor",
+    "floor",
+    "counter",
+    "floor",
+    "floor",
+    "floor",
+    "floor",
+    "floor",
+    "floor",
+    "floor",
+    "floor",
+    "floor",
+    "floor",
+    "floor",
+    "floor",
+    "floor",
+    "floor",
+    "counter",
+    "floor",
+    "floor",
+    "floor",
+    "floor",
+    "floor",
+    "floor",
+    "floor",
+    "wall",
+    "floor",
+    "floor",
+    "floor",
+    "floor",
+    "floor",
+    "floor",
+    "counter",
+    "floor",
+    "floor",
+    "floor",
+    "floor",
+    "floor",
+    "floor",
+    "wall",
+    "wall",
+    "floor",
+    "floor",
+    "floor",
+    "floor",
+    "floor",
+    "floor",
+    "wall",
+    "floor",
+    "floor",
+    "floor",
+    "floor",
+    "floor",
+    "floor",
+    "wall",
+    "wall",
+    "floor",
+    "floor",
+    "floor",
+    "floor",
+    "floor",
+    "floor",
+    "wall",
+    "floor",
+    "floor",
+    "floor",
+    "floor",
+    "floor",
+    "floor",
+    "wall"
+  ],
+  "stations": [
+    {
+      "kind": "crate",
+      "ingredient": "rice",
+      "id": "team-0-crate-0",
+      "tile": 1,
+      "kitchen": "team-0",
+      "facing": 2
+    },
+    {
+      "kind": "crate",
+      "ingredient": "cucumber",
+      "id": "team-0-crate-2",
+      "tile": 3,
+      "kitchen": "team-0",
+      "facing": 2
+    },
+    {
+      "kind": "chop",
+      "id": "team-0-chop-3",
+      "tile": 4,
+      "kitchen": "team-0",
+      "facing": 2
+    },
+    {
+      "kind": "chop",
+      "id": "team-0-chop-4",
+      "tile": 5,
+      "kitchen": "team-0",
+      "facing": 2
+    },
+    {
+      "kind": "chop",
+      "id": "team-0-chop-5",
+      "tile": 6,
+      "kitchen": "team-0",
+      "facing": 2
+    },
+    {
+      "kind": "rice",
+      "id": "team-0-rice-6",
+      "tile": 76,
+      "kitchen": "team-0",
+      "facing": 6
+    },
+    {
+      "kind": "plating",
+      "id": "team-0-plating-7",
+      "tile": 77,
+      "kitchen": "team-0",
+      "facing": 6
+    },
+    {
+      "kind": "serving",
+      "id": "team-0-serving-8",
+      "tile": 78,
+      "kitchen": "team-0",
+      "facing": 6
+    },
+    {
+      "kind": "return-counter",
+      "id": "team-0-return-counter-9",
+      "tile": 79,
+      "kitchen": "team-0",
+      "facing": 6
+    },
+    {
+      "kind": "sink",
+      "id": "team-0-sink-10",
+      "tile": 80,
+      "kitchen": "team-0",
+      "facing": 6
+    },
+    {
+      "kind": "bin",
+      "id": "team-0-bin-11",
+      "tile": 81,
+      "kitchen": "team-0",
+      "facing": 6
+    },
+    {
+      "kind": "dish-rack",
+      "container": "plate",
+      "id": "team-0-dish-rack-12",
+      "tile": 15,
+      "kitchen": "team-0",
+      "facing": 0
+    },
+    {
+      "kind": "dish-rack",
+      "container": "plate",
+      "id": "team-0-dish-rack-13",
+      "tile": 30,
+      "kitchen": "team-0",
+      "facing": 0
+    },
+    {
+      "kind": "crate",
+      "ingredient": "rice",
+      "id": "team-1-crate-0",
+      "tile": 13,
+      "kitchen": "team-1",
+      "facing": 2
+    },
+    {
+      "kind": "crate",
+      "ingredient": "cucumber",
+      "id": "team-1-crate-2",
+      "tile": 11,
+      "kitchen": "team-1",
+      "facing": 2
+    },
+    {
+      "kind": "chop",
+      "id": "team-1-chop-3",
+      "tile": 10,
+      "kitchen": "team-1",
+      "facing": 2
+    },
+    {
+      "kind": "chop",
+      "id": "team-1-chop-4",
+      "tile": 9,
+      "kitchen": "team-1",
+      "facing": 2
+    },
+    {
+      "kind": "chop",
+      "id": "team-1-chop-5",
+      "tile": 8,
+      "kitchen": "team-1",
+      "facing": 2
+    },
+    {
+      "kind": "rice",
+      "id": "team-1-rice-6",
+      "tile": 88,
+      "kitchen": "team-1",
+      "facing": 6
+    },
+    {
+      "kind": "plating",
+      "id": "team-1-plating-7",
+      "tile": 87,
+      "kitchen": "team-1",
+      "facing": 6
+    },
+    {
+      "kind": "serving",
+      "id": "team-1-serving-8",
+      "tile": 86,
+      "kitchen": "team-1",
+      "facing": 6
+    },
+    {
+      "kind": "return-counter",
+      "id": "team-1-return-counter-9",
+      "tile": 85,
+      "kitchen": "team-1",
+      "facing": 6
+    },
+    {
+      "kind": "sink",
+      "id": "team-1-sink-10",
+      "tile": 84,
+      "kitchen": "team-1",
+      "facing": 6
+    },
+    {
+      "kind": "bin",
+      "id": "team-1-bin-11",
+      "tile": 83,
+      "kitchen": "team-1",
+      "facing": 6
+    },
+    {
+      "kind": "dish-rack",
+      "container": "plate",
+      "id": "team-1-dish-rack-12",
+      "tile": 29,
+      "kitchen": "team-1",
+      "facing": 4
+    },
+    {
+      "kind": "dish-rack",
+      "container": "plate",
+      "id": "team-1-dish-rack-13",
+      "tile": 44,
+      "kitchen": "team-1",
+      "facing": 4
+    }
+  ],
+  "spawns": [
+    {
+      "tile": 32,
+      "kitchen": "team-0",
+      "facing": 0
+    },
+    {
+      "tile": 33,
+      "kitchen": "team-0",
+      "facing": 0
+    },
+    {
+      "tile": 47,
+      "kitchen": "team-0",
+      "facing": 0
+    },
+    {
+      "tile": 48,
+      "kitchen": "team-0",
+      "facing": 0
+    },
+    {
+      "tile": 42,
+      "kitchen": "team-1",
+      "facing": 4
+    },
+    {
+      "tile": 41,
+      "kitchen": "team-1",
+      "facing": 4
+    },
+    {
+      "tile": 57,
+      "kitchen": "team-1",
+      "facing": 4
+    },
+    {
+      "tile": 56,
+      "kitchen": "team-1",
+      "facing": 4
+    }
+  ],
+  "kitchens": [
+    "team-0",
+    "team-1"
+  ],
+  "twists": [
+    {
+      "kind": "shared-pantry",
+      "ingredient": "chicken",
+      "tiles": [
+        22,
+        37
+      ]
+    },
+    {
+      "kind": "gold-order",
+      "tiles": [
+        52
+      ]
+    }
+  ],
+  "teamColours": {
+    "team-0": "#D9483B",
+    "team-1": "#2F7FD6"
+  }
+}

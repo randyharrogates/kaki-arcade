@@ -1,3 +1,5 @@
+import { MenuFocus } from './menu-focus';
+import { dispatchMenuKey } from './menu-controller';
 import type { PhoneSettings } from './phone-settings';
 import { settingsRemote } from './host-settings';
 import { SettingsScreen } from './settings-screen';
@@ -140,6 +142,12 @@ export function HostLobby() {
       });
     } else {
       const dependencies = browserDependencies(String(import.meta.env.KAKI_SIGNAL_URL), undefined, undefined, value => { if (alive) displays.publish(value); }, event => { host.current?.sessionEvent(event); });
+      dependencies.menuInput = (key, leader) => {
+        const active = document.activeElement;
+        dispatchMenuKey(key, leader, host.current?.room.phase === 'paused', Boolean(displays.get()?.waiting?.message), active, () => {
+          (active ?? window).dispatchEvent(new KeyboardEvent('keydown', { key, code: key, bubbles: true, cancelable: true }));
+        });
+      };
       dependencies.consoleSettings = action => { remote.command(action); };
       const controller = createHost(dependencies, input => { present({ ...input, origin: location.origin }); });
       host.current = controller; void controller.start();
@@ -154,7 +162,7 @@ export function HostLobby() {
   const [padConnected, setPadConnected] = useState(false);
   const [localDevice, setLocalDevice] = useState<'keyboard' | 'controller'>('keyboard');
   const keyboard = useMemo(() => hostKeyboard({
-    state: () => ({ phase: host.current?.room.phase ?? 'lobby', teams: host.current?.teamSetup?.screen === 'teams', localSeat: host.current?.room.players.some(isLocalSeat) ?? false, picker: host.current?.picker.screen }),
+    state: () => ({ localLeader: host.current?.room.players.some(p => isLocalSeat(p) && p.seat === host.current?.room.leader) ?? false, selection: sessionRegistrations[displays.get()?.gameId ?? '']?.selecting?.(displays.get()?.view) ?? false, phase: host.current?.room.phase ?? 'lobby', teams: host.current?.teamSetup?.screen === 'teams', localSeat: host.current?.room.players.some(isLocalSeat) ?? false, picker: host.current?.picker.screen }),
     settingsOpen: () => host.current?.room.phase === 'lobby' && host.current.picker.screen === 'lobby' && remote.isOpen(),
     settings: () => { remote.command('open'); },
     settingsClose: () => { remote.command('close'); },
@@ -214,7 +222,7 @@ export function HostLobby() {
     <div class="announcements" aria-live="polite" aria-atomic="true">{announcement.current}</div>
     <ol class="seats" data-wrap={view.seats.some(seat => seat.connection === 'Scan to join' || seat.connection === 'Seat held')} aria-label="Player seats">{view.seats.map((seat, index) => <Seat key={seat.number} localSeat={room.players.find(isLocalSeat)?.seat} seat={seat} remove={() => { host.current?.removePlayer(seat.number); }} index={changedSeats > 1 ? index : 0}/>)}</ol>
   </main>;
-  return <>{room.phase === 'lobby' && picker.screen === 'lobby' && <SettingsScreen key={room.leader} triggerTarget={settingsTarget} triggerVisible={settingsAvailable} present={presentSettings} sound={audio.sound} remote={remote} authorised={settingsAvailable}/>}<div class="room-code-lock" inert={settingsOpen}><RoomCode displays={displays} codeGroups={view.codeGroups} joinLink={view.joinLink} playing={room.phase === 'playing' || room.phase === 'paused'}/></div><RejoinNotice notice={rejoinNotice}/><SessionSurface sound={audio.sound} displays={displays} room={room} picker={picker} lobby={lobby} teamSetup={teamSetup} localDevice={localDevice} command={(action, value) => { host.current?.keyboard(action, value); }}
+  return <><MenuFocus/>{room.phase === 'lobby' && picker.screen === 'lobby' && <SettingsScreen key={room.leader} triggerTarget={settingsTarget} triggerVisible={settingsAvailable} present={presentSettings} sound={audio.sound} remote={remote} authorised={settingsAvailable}/>}<div class="room-code-lock" inert={settingsOpen}><RoomCode displays={displays} codeGroups={view.codeGroups} joinLink={view.joinLink} playing={room.phase === 'playing' || room.phase === 'paused'}/></div><RejoinNotice notice={rejoinNotice}/><SessionSurface sound={audio.sound} displays={displays} room={room} picker={picker} lobby={lobby} teamSetup={teamSetup} localDevice={localDevice} command={(action, value) => { host.current?.keyboard(action, value); }}
     startTeams={() => { host.current?.keyboard('teams-start'); }}
     back={() => { host.current?.returnToPicker(); }} again={() => { host.current?.playAgain(); }} continued={() => { host.current?.continueResults(); }}/>
     <SessionPausePanel displays={displays} codeGroups={view.codeGroups} joinLink={view.joinLink} sound={audio.sound} paused={room.phase === 'paused'} resume={() => { host.current?.keyboard('resume'); }} quit={() => { host.current?.keyboard('quit'); }}/></>;
@@ -238,5 +246,5 @@ export function SessionSurface({ displays, room, picker, lobby, teamSetup, start
     const key = (event: KeyboardEvent): void => { setKeyboard(true); hostResultsKey(event, continued, back); };
     window.addEventListener('keydown', key); return () => { window.removeEventListener('keydown', key); };
   }, [session?.finalScreen, continued, back]);
-  return <div class="host-shell"><Overlap fade surface identity={teamSetup?.screen === 'teams' ? 'teams' : hostScreen(session, picker.screen === 'lobby')}>{active => teamSetup?.screen === 'teams' ? <TeamSetup move={id => { command(id === 'teams-add' || id === 'teams-remove' ? id : 'teams-move', id); }} setup={teamSetup} room={room} game={gameMetas.find(g => g.id === picker.focus)?.name ?? ''} start={() => { if (active) startTeams(); }}/> : session ? session.results && !session.finalScreen ? <Results active={active} session={session} room={room} back={back} again={again} keyboard={keyboard}/> : Screen ? <><HostGameScreen localLeader={room.players.some(p => isLocalSeat(p) && p.seat === room.leader)} starting={<GamePicker state={{ ...picker, screen: 'starting' }} room={room} localDevice={localDevice} setup={teamSetup}/>} Screen={Screen} {...(session.detail ? { detail: session.detail } : {})} view={session.view as never} width={size.width} height={size.height} ready={session.ready} sound={activeScreenSound(active, sound)} soundHistory={session.soundHistory}/>{session.finalScreen && <GameFinalHint theme={sessionRegistrations[session.gameId]?.finalHintTheme} keyboard={keyboard}/>}</> : <main class="screen room-status session-placeholder" aria-label="Game screen"><h1>This game’s screen is not built yet</h1><ol class="picker-players" aria-label="Players">{room.players.map(p => <li class="ka-panel" key={p.seat}><span class="seat-number" style={{ backgroundColor: `var(--ka-seat-${String(p.seat)})` }}>{p.seat}</span>{p.name}</li>)}</ol></main> : picker.screen === 'lobby' ? lobby : <GamePicker state={picker} room={room} localDevice={localDevice} setup={teamSetup}/>}</Overlap></div>;
+  return <div class="host-shell"><Overlap fade surface identity={teamSetup?.screen === 'teams' ? 'teams' : hostScreen(session, picker.screen === 'lobby')}>{active => teamSetup?.screen === 'teams' ? <TeamSetup move={id => { command('teams-move', id); }} setup={teamSetup} room={room} game={gameMetas.find(g => g.id === picker.focus)?.name ?? ''} start={() => { if (active) startTeams(); }}/> : session ? session.results && !session.finalScreen ? <Results active={active} session={session} room={room} back={back} again={again} keyboard={keyboard}/> : Screen ? <><HostGameScreen localLeader={room.players.some(p => isLocalSeat(p) && p.seat === room.leader)} starting={<GamePicker state={{ ...picker, screen: 'starting' }} room={room} localDevice={localDevice} setup={teamSetup}/>} Screen={Screen} {...(session.detail ? { detail: session.detail } : {})} view={session.view as never} width={size.width} height={size.height} ready={session.ready} sound={activeScreenSound(active, sound)} soundHistory={session.soundHistory} clockResync={session.clockResync}/>{session.finalScreen && <GameFinalHint theme={sessionRegistrations[session.gameId]?.finalHintTheme} keyboard={keyboard}/>}</> : <main class="screen room-status session-placeholder" aria-label="Game screen"><h1>This game’s screen is not built yet</h1><ol class="picker-players" aria-label="Players">{room.players.map(p => <li class="ka-panel" key={p.seat}><span class="seat-number" style={{ backgroundColor: `var(--ka-seat-${String(p.seat)})` }}>{p.seat}</span>{p.name}</li>)}</ol></main> : picker.screen === 'lobby' ? lobby : <GamePicker state={picker} room={room} localDevice={localDevice} setup={teamSetup}/>}</Overlap></div>;
 }

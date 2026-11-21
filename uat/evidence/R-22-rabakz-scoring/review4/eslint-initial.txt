@@ -1,0 +1,10 @@
+
+/Users/randy/projects/personal/web-apps/kaki-arcade-wt/R-22/apps/web/src/session-adapter.test.ts
+  343:44  error  Unsafe assignment of an `any` value  @typescript-eslint/no-unsafe-assignment
+  344:59  error  Unsafe assignment of an `any` value  @typescript-eslint/no-unsafe-assignment
+
+/Users/randy/projects/personal/web-apps/kaki-arcade-wt/R-22/packages/platform/src/session/timer.test.ts
+  38:59  error  Unsafe assignment of an `any` value  @typescript-eslint/no-unsafe-assignment
+
+✖ 3 problems (3 errors, 0 warnings)
+

@@ -1,0 +1,20 @@
+level-preview-kopitiam-first-shift-full.10fc9ad0fedfc074.webp
+level-preview-kopitiam-first-shift-half.8439538373545fc1.webp
+level-preview-kopitiam-coffee-break-full.6ee62cba5d64d07e.webp
+level-preview-kopitiam-coffee-break-half.ea38872023c37cda.webp
+level-preview-hawker-wok-line-full.9c463b5d0004c69f.webp
+level-preview-hawker-wok-line-half.dc7d4cc681124270.webp
+level-preview-hawker-satay-supper-full.8186706c86df4d3c.webp
+level-preview-hawker-satay-supper-half.8894035908b3554b.webp
+level-preview-pasar-laksa-lane-full.17c89ca195011c5c.webp
+level-preview-pasar-laksa-lane-half.021d8a64d74c0085.webp
+level-preview-pasar-rojak-night-full.a81ae04c916639f7.webp
+level-preview-pasar-rojak-night-half.4b9257aa4e7b27e8.webp
+level-preview-zi-char-toast-shift-full.4ab05c9247154630.webp
+level-preview-zi-char-toast-shift-half.38cd06c0c125f20e.webp
+level-preview-zi-char-full-house-full.15121ad1a1e8993c.webp
+level-preview-zi-char-full-house-half.0b7387c0aed23ba4.webp
+manifest.sets.tabao-rush-level-previews = {"anchors": [], "animations": [], "atlases": ["level-preview-kopitiam-first-shift", "level-preview-kopitiam-coffee-break", "level-preview-hawker-wok-line", "level-preview-hawker-satay-supper", "level-preview-pasar-laksa-lane", "level-preview-pasar-rojak-night", "level-preview-zi-char-toast-shift", "level-preview-zi-char-full-house"], "encoding": "lossy", "layers": ["default"], "metadata": [], "quality": 80, "totals": {"full": {"bytes": 61130, "gpuBytes": 3115008}, "half": {"bytes": 22560, "gpuBytes": 778752}}}
+manifest.rounds.tabao-rush = {"atlases": ["level-preview-kopitiam-first-shift", "level-preview-kopitiam-coffee-break", "level-preview-hawker-wok-line", "level-preview-hawker-satay-supper", "level-preview-pasar-laksa-lane", "level-preview-pasar-rojak-night", "level-preview-zi-char-toast-shift", "level-preview-zi-char-full-house"], "files": [], "music": ["music-a-kopitiam", "music-b-arcade", "music-c-gamelan"], "sets": ["tabao-rush-level-previews"], "totals": {"full": {"bytes": 1666042, "gpuBytes": 3115008}, "half": {"bytes": 1627472, "gpuBytes": 778752}}}
+Largest selectable full: (4353698, 'zi-char-toast-shift', 68911856)
+Largest selectable half: (2818662, 'zi-char-toast-shift', 19490492)

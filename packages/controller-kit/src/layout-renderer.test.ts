@@ -3,14 +3,14 @@ import type { VNode } from 'preact';
 import { motionStatusHeight } from '@kaki/platform/private-placement';
 import { LayoutEngine } from './layout-renderer';
 import type { Layout, LayoutOutput } from './layout-types';
-const hooks = vi.hoisted(() => ({ updates:[] as unknown[], refs:[] as { current:unknown }[], index:0, effects:[] as (() => undefined | (() => void))[] }));
+const hooks = vi.hoisted(() => ({ updates:[] as unknown[], refs:[] as { current:unknown }[], index:0, deps:[] as unknown[][], effects:[] as (() => undefined | (() => void))[] }));
 vi.mock('preact/hooks',() => ({
   useMemo:(compute:() => unknown) => compute(),
   useRef:(initial:unknown) => hooks.refs[hooks.index++] ?? (hooks.refs[hooks.index-1] = { current:initial }),
   useState:(initial:unknown) => [initial,(value:unknown) => { hooks.updates.push(value); }],
-  useLayoutEffect:(effect:() => undefined | (() => void)) => { hooks.effects.push(effect); },
+  useLayoutEffect:(effect:() => undefined | (() => void), deps:unknown[]) => { hooks.effects.push(effect); hooks.deps.push(deps); },
 }));
-afterEach(() => { hooks.updates = []; hooks.refs = []; hooks.index = 0; hooks.effects = []; vi.unstubAllGlobals(); vi.useRealTimers(); });
+afterEach(() => { hooks.updates = []; hooks.refs = []; hooks.index = 0; hooks.effects = []; hooks.deps = []; vi.unstubAllGlobals(); vi.useRealTimers(); });
 function engine(layout:Layout,onOutput:(output:LayoutOutput) => void = vi.fn()) {
   hooks.index = 0; hooks.effects = [];
   return LayoutEngine({ layout,viewport:{ width:844,height:390 }, area:{ width:844,height:322 },onOutput });
@@ -559,4 +559,28 @@ it.each([[844,301,1],[874,290,0.98657],[844,322,1]])('CTRL-007 CTRL-002 D-341 re
   const scale = Number(style.transform?.match(/scale\(([^)]+)\)/)?.[1] ?? 1);
   expect(Math.abs(scale-expectedScale)).toBeLessThan(0.001);
   if (expectedScale === 1) expect(scale).toBe(1);
+});
+
+it('CTRL-002 timer is a full-width read-only part with no tap meaning', async () => {
+  const { layoutTapSignature } = await import('./layout-types');
+  const clock:Layout = {revision:1,controls:[{kind:'timer',id:'clock',totalMs:20000,remainingMs:5000}]};
+  expect(layoutTapSignature(clock)).toBe(layoutTapSignature({revision:1,controls:[]}));
+  const tree = children(engine(clock));
+  const part = tree.find(n => (n.props as Record<string,unknown>)['data-part'] === 'clock');
+  expect(part).toBeDefined();
+  if (!part) throw new Error('Missing timer part');
+  const timerPart = children(part)[0];
+  if (!timerPart) throw new Error('Missing timer content');
+  const content = invoke(timerPart);
+  expect((content.props as Record<string,unknown>)['data-kind']).toBe('timer');
+  const timerChild = children(content)[0];
+  if (!timerChild) throw new Error('Missing timer');
+  expect((timerChild.props as Record<string,unknown>).revision).toBe(1);
+  hooks.deps = [];
+  const timer = invoke(timerChild);
+  const before = hooks.deps.at(-1);
+  expect(before).toEqual([20000,5000,false,1]);
+  invoke({ ...timerChild, props: { ...timerChild.props, revision:2 } } as VNode<Record<string,unknown>>);
+  expect(hooks.deps.at(-1)).toEqual([20000,5000,false,2]);
+  expect((timer.props as Record<string,unknown>).role).toBe('timer');
 });

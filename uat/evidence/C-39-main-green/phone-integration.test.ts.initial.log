@@ -1,0 +1,126 @@
+
+ RUN  v4.1.12 /Users/randy/projects/personal/web-apps/kaki-arcade-wt/C-39
+
+ ❯ apps/web/src/phone-integration.test.ts (3 tests | 3 failed) 409ms
+   × PLAT-002/003/004/007/009/010: live signalling room-not-found, rename and unattended resume (probes A/B) 184ms
+   × PLAT-002/003/004/007/009/010: live signalling room-expired, rename and unattended resume (probes A/B) 115ms
+   × PLAT-002/003/004/007/009/010: live signalling not-allowed, rename and unattended resume (probes A/B) 109ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  apps/web/src/phone-integration.test.ts > PLAT-002/003/004/007/009/010: live signalling room-not-found, rename and unattended resume (probes A/B)
+ FAIL  apps/web/src/phone-integration.test.ts > PLAT-002/003/004/007/009/010: live signalling room-expired, rename and unattended resume (probes A/B)
+ FAIL  apps/web/src/phone-integration.test.ts > PLAT-002/003/004/007/009/010: live signalling not-allowed, rename and unattended resume (probes A/B)
+AssertionError: expected [ …(7) ] to deeply equal [ …(7) ]
+
+- Expected
++ Received
+
+@@ -25,11 +25,11 @@
+      },
+      "players": undefined,
+      "rejoinSeats": undefined,
+      "renaming": false,
+      "resultStats": [],
+-     "roomLeaderName": "Player 1",
++     "roomLeaderName": "Player 1 2",
+      "seat": 2,
+      "settings": null,
+      "state": "name-taken",
+      "teamSetup": null,
+      "theme": "console",
+@@ -61,11 +61,11 @@
+      },
+      "players": undefined,
+      "rejoinSeats": undefined,
+      "renaming": false,
+      "resultStats": [],
+-     "roomLeaderName": "Player 1",
++     "roomLeaderName": "Player 1 2",
+      "seat": 3,
+      "settings": null,
+      "state": "name-replaced",
+      "teamSetup": null,
+      "theme": "console",
+@@ -97,11 +97,11 @@
+      },
+      "players": undefined,
+      "rejoinSeats": undefined,
+      "renaming": false,
+      "resultStats": [],
+-     "roomLeaderName": "Player 1",
++     "roomLeaderName": "Player 1 2",
+      "seat": 4,
+      "settings": null,
+      "state": "lobby",
+      "teamSetup": null,
+      "theme": "console",
+@@ -133,11 +133,11 @@
+      },
+      "players": undefined,
+      "rejoinSeats": undefined,
+      "renaming": false,
+      "resultStats": [],
+-     "roomLeaderName": "Player 1",
++     "roomLeaderName": "Player 1 2",
+      "seat": 5,
+      "settings": null,
+      "state": "lobby",
+      "teamSetup": null,
+      "theme": "console",
+@@ -169,11 +169,11 @@
+      },
+      "players": undefined,
+      "rejoinSeats": undefined,
+      "renaming": false,
+      "resultStats": [],
+-     "roomLeaderName": "Player 1",
++     "roomLeaderName": "Player 1 2",
+      "seat": 6,
+      "settings": null,
+      "state": "lobby",
+      "teamSetup": null,
+      "theme": "console",
+@@ -205,11 +205,11 @@
+      },
+      "players": undefined,
+      "rejoinSeats": undefined,
+      "renaming": false,
+      "resultStats": [],
+-     "roomLeaderName": "Player 1",
++     "roomLeaderName": "Player 1 2",
+      "seat": 7,
+      "settings": null,
+      "state": "lobby",
+      "teamSetup": null,
+      "theme": "console",
+@@ -241,11 +241,11 @@
+      },
+      "players": undefined,
+      "rejoinSeats": undefined,
+      "renaming": false,
+      "resultStats": [],
+-     "roomLeaderName": "Player 1",
++     "roomLeaderName": "Player 1 2",
+      "seat": 8,
+      "settings": null,
+      "state": "lobby",
+      "teamSetup": null,
+      "theme": "console",
+
+ ❯ apps/web/src/phone-integration.test.ts:113:91
+    111|   expect(dialTimes[0]?.filter(time => time > droppedAt).map(time => ti…
+    112|   expect(hostView?.seats.filter(seat => seat.held).map(seat => seat.nu…
+    113|   expect(views.slice(1, 8).map(view => ({ ...view, leader: false, play…
+       |                                                                                           ^
+    114|   for (const view of views.slice(1, 8)) {
+    115|     expect(view.players).toHaveLength(8);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed (3)
+   Start at  15:46:14
+   Duration  1.10s (transform 457ms, setup 0ms, import 558ms, tests 409ms, environment 0ms)
+

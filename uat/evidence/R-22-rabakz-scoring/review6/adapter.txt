@@ -1,0 +1,9 @@
+
+ RUN  v4.1.12 /Users/randy/projects/personal/web-apps/kaki-arcade-wt/R-22
+
+
+ Test Files  1 passed (1)
+      Tests  26 passed (26)
+   Start at  15:11:38
+   Duration  1.17s (transform 391ms, setup 0ms, import 343ms, tests 714ms, environment 0ms)
+

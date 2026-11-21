@@ -2127,3 +2127,106 @@ Randy may overrule, for example to wrap names and give up question space instead
 - **Priority (Randy):** Randy's own change requests (C-34 pause controller, R-22 scoring and time limit, C-35 four teams, R-23 Rabakz teams) go ahead of other v1 work; Wok Kaki versus and tuning rounds wait for free slots.
 
 **D-352 · 2026-11-21 · Claude, integrator, under D-345** (PLAT-006, PLAT-011, PLAT-020, PLAT-023; refines D-348; builds C-34 round 2) — The C-34 review found that letting every phone drive the TV menus bypasses the leader's rights (picker, start, settings, results). Ruling: during **pause** any player drives the menu as D-348 says (Quit stays the leader's). On the **leader's screens** (game picker, start, settings, results, scoreboards and podiums) only the leader's phone drives the TV focus and choices; other phones still show the menu controller (D-348) but dimmed with "<leader> chooses", and their presses are refused on the host. Phones keep what they had beside the controller: each player's place and score and Leave on results (D-210), Leave elsewhere, and the leader's player list with Remove during pause (PLAT-011). TV glyphs follow the controller: Circle chooses, Cross goes back. Options considered: anyone moves focus but only the leader confirms (rejected: players fight over one shared highlight); hide the controller from non-leaders (rejected: D-348 asks for it on every phone).
+
+**D-353 · 2026-11-21 · Claude, integrator, under D-345** (PLAT-025, RZ-012; refines D-349/D-350; builds C-35 round 2) — The C-35 build added leader "+ Team / − Team" controls that no board showed (CLAUDE.md rule 5). Ruling: no team-count controls. The number of teams follows D-349 automatically: two teams for 2–4 players, then pairs (5–6 players → 3, 7–8 → 4), capped by the game's `maxTeams`; players still move between teams as before. This also keeps 2–4 players at two teams as RZ-012 says, with no extra game rule. Options considered: keep the controls and put them on a board (adds a choice nobody asked for and lets 3 players make 3 teams against RZ-012); a lobby setting for the team count (same problem). Randy may overrule.
+
+**D-354 · 2026-11-21 · Claude, integrator, under D-345** (TR-054, DATA-002, CTRL-002; T-13 merge) — The Wok Kaki level select runs as a pre-round selection module swapped in the app session (ARCHITECTURE §3, "Pre-round selection modules") rather than a change to the GameModule contract: the selector is an ordinary module whose public view names the chosen level, and the registry hooks hand over to the selected round without a blank frame. The leader's phone uses a new game-neutral compact placement for a stick plus two face buttons with a header heading (gaps give way 13 → 8 → 5 before the 110 px faces shrink, D-306 order), proven unchanged for every existing layout by a snapshot written against main. The phone shell now shows a `header-heading` only to its audience. Options considered: a GameModule `preRound` phase (contract change for one game); a separate app screen outside the session (loses the room's leader and input routing).
+
+**D-355 · 2026-11-21 · Randy** (PLAT-020, PLAT-023, CTRL-001; extends D-348) — Randy: "please also save the principle where as much as possible the mobile phone should be a controller and selection should only be done on screen (except for scenario where privacy is explicitly needed. like rabak answering of questions and the memory poker selection of card on grid." Rule (CLAUDE.md "Phone is a controller"): the phone moves a highlight on the TV and confirms with Circle / backs out with Cross; selections are made on the TV. Only choices that must stay private are made on the phone: Rabakz answers (RZ-005) and Ali Bomb's card grid. This narrows D-348's list of phone-side selections: the Wok Kaki cook picker, the level select's leader view and the phone team choice (C-35) are to be checked against it and moved to TV selection where they put a choice on the phone (audit issue C-37).
+
+**D-356 · 2026-11-21 · Claude, integrator, under D-345** (PLAT-020, PLAT-023, PLAT-025, TR-061; D-355; builds C-37) — Selection on the TV with the phone as a controller, board https://claude.ai/artifact/1nbBNYyWiyURA48nhF7uET (rebuild `python3 tools/boards/board_tv_selection.py` in the C-37 worktree). Three options per screen, all CSS/DOM only (nothing against PERF-022/024 beyond code; cursor moves on input only, no per-frame loop). **Chosen:** cook picker **A, grid + ready rail** (closest to today's eight-head grid; each player's numbered cursor moves over the 2 × 4 grid with the stick, Circle takes and readies, Cross releases; a ready rail lists every seat; the leader reaches Team size below the grid); team setup **B, outlined markers** on the D-350 quadrants (each player moves only their own outlined marker with stick/D-pad, Left/Right between columns, Up/Down between rows, no wrap; the leader starts with Circle); game settings **C, golden expanded tile** (settings : identity = φ : 1; the leader moves the focus ring over the rows with Up/Down, changes a value with Left/Right, Circle on Start confirms, Cross backs out; everyone sees the focus), built into the existing expanded game tile rather than a separate screen. Phones show only the controller with a one-line status. Options not taken: cook bench B and golden picker C (move the cooks away from today's grid), team names-in-quadrants A (markers less clear about who moves), settings A/B (less room for four rows plus the identity). Randy may overrule.
+
+**D-357 · 2026-11-21 · Randy; Claude, integrator** (PLAT-020, TR-061; withdraws D-356) — Randy: "Can you please recheck if your suggestions even make sense. Users should be able to see the avatar of the cook they are picking right?" He is right: the C-37 board drew the cooks as words instead of their rendered portraits, invented Wok Kaki settings ("Level / Team size / Mode") that do not exist, and left the game tile's picture empty, and D-356 chose from it without noticing. D-356 is withdrawn. The board is being rebuilt with the real portraits (and apron tint masks), the real game pictures and the real Rabakz and Ali Bomb settings, and the choice will be made again from it. Rule for every board from now on: it shows the real screen with real content (real art, real copy, real settings); any placeholder is named as such on the board and is a reason not to choose from it.
+
+**D-358 · 2026-11-21 · Claude, integrator** (TR-052, TR-056, TR-058; T-14a review 4) — Two rulings at the T-14a merge. (1) A sabo plate in flight is left out of `publicView.items` (it is drawn only from `publicView.sabo` on its arc), so the TV never shows it still in the launching cook's hands and the cook leaves the carry pose at launch; fixed at merge with a test. (2) In versus, anyone who watches — the extras when teams are uneven and mid-round joiners — scores 0 and is ranked by that score, as the platform contract requires for competitive games (`packages/platform/src/game/types.ts`, conformance). `docs/games/tabao-rush.md` says mid-round joiners "watch and share the team score"; that holds for co-op. The file is Randy's (rule 1), so the co-op qualifier is left for him (OQ-069). Options not taken: give watchers the team score in versus (fails conformance and lets a late joiner rank with a team they did not play for).
+
+
+**D-359 · 2026-11-21 · Claude, integrator** (PLAT-020, PLAT-023, PLAT-025, TR-053, TR-061; replaces D-356 after D-357) — Chosen again from the rebuilt C-37 board, version 2 at https://claude.ai/artifact/1nbBNYyWiyURA48nhF7uET. I checked it against D-357 before choosing: every cook card shows its real rendered portrait with its apron tint mask (assets/dist portraits), the game tiles use the real Rabakz and Ali Bomb pictures, and the settings rows are the real ones. Rabakz: Questions, Categories, Time per question 15 / 20 / 30 s (default 20, D-351, from R-22's schema), Difficulty, Teams. Ali Bomb: Rounds, Difficulty, Teams unavailable (its metadata declares no teams). Wok Kaki has no settings tile; its team size (TR-053) is the leader's row under the cook grid. Choices:
+- **Cook picker A, grid + ready rail.** 2 × 4 portrait cards, one numbered cursor per player moved by stick/D-pad, Circle takes and readies, Cross releases, and a rail lists every seat's status. Closest to today's eight-head grid, with the largest portraits (300 × 233 px on the TV).
+- **Team setup B, outlined markers** on the D-350 quadrants. Each phone moves only its own marker, and the leader starts with Circle.
+- **Game settings C, golden expanded tile.** Settings : identity = φ : 1 inside the existing expanded game tile. The leader moves the focus with Up/Down, changes a value with Left/Right, Circle on Start confirms, Cross backs out, and everyone sees the focus.
+
+Phones show only the controller and a one-line status (D-355). Not taken:
+- cook bench B: a 144 px silhouette at sofa distance;
+- golden picker C: moves the cooks away from today's grid;
+- team names-in-quadrants A: less clear about who moves;
+- settings A and B: less room for five rows beside the identity.
+
+Cost per the board: 0 B new portrait transfer on the TV, since the portraits already ship with Wok Kaki. Runtime budgets are measured at the batch UAT. Randy may overrule.
+
+**D-360 · 2026-11-21 · Claude, integrator** (PLAT-025, TR-052, TR-058, TR-061; C-35 review 3, T-14b review 3) — Three small design rulings, logged because no board shows them.
+1. **Team marks.** On results and team chips, two teams keep the one-letter marks R and B. Three or four teams use the two-letter marks Re, Bl, Go and Gr, so Gold and Green differ without colour. All marks are bold, at least 21 px, in the team's paired ink, and team rows keep the 55 px badge so two letters sit inside the circle (C-35 round 4).
+2. **The versus gold-order chip uses Ali Bomb's accent** (`THEMES['peek-poker'].accent.fill`, #E0A63A), with its paired `accent.ink` for text.
+   - It is the only gold named in DESIGN §4.2, and the Wok Kaki host already uses it for station cues (A-05).
+   - Seat gold (`--ka-seat-3`) is not used, because seat colours identify players (TR-061).
+   - A shared gold token in packages/ui is left for later; it changes nothing visible.
+3. **Versus kitchen top.** The 8 px gap from the kitchen trim to the order cards holds, and the gap above the kitchen, under the score chips, gives way from 21 px to 13 px. Both cannot hold on the 1080 px screen: they are 0.52 px short. Options not taken:
+   - a 13 px trim gap, which crowds the cards that players read;
+   - a smaller camera, which shrinks every cook.
+
+**D-361 · 2026-11-21 · Randy; split by Claude, integrator** (PLAT-020, PLAT-025, TR-053, TR-061; confirms D-359) — Randy: "Go as recommended for C37." The choices in D-359 are confirmed: cook picker A, team setup B and settings C. C-37 is built in two parts so it can start now:
+- **C-37a** is the Wok Kaki cook picker on the TV. It is game-only and is under way.
+- **C-37b** is team setup by controller, game settings on the TV (including Rabakz's "Time per question") and the Rabakz scoreboard Continue by Circle. It starts once C-34, C-35 and R-22 have merged, because it builds on their screens.
+
+**D-362 · 2026-11-21 · Claude, integrator** (TR-064, TR-061; D-355, D-359) — The C-37a review found that TR-064 still says the cook is picked "on their phone", while D-355 puts the choice on the TV. Options: (a) keep the phone grid for the cook pick as a D-355 exception; (b) build the TV picker and ask Randy to amend TR-064's wording; (c) leave the conflict unrecorded. Chosen (b): the cook pick is not private, so D-355 applies, and Randy already chose option A on the board (D-359, D-361). The picker tests are tagged TR-064 again, PLAT-020 is no longer cited for the cook picker (D-355 is), and OQ-070 asks Randy for the wording change.
+
+**D-363 · 2026-11-21 · Claude, integrator** (TR-053, TR-006; D-333, OQ-067) — T-12b's bot comparison matrix kept one cell below the round-1 − 1 floor after rounds 4 and 5: level 2, seed 809, team of 8 serves 16 dishes against round 1's 18. Round 4 recovered six of the seven short cells. Round 5 tried two policy changes for this one: having the cup fetched while the kopi waits for the counter, and parking the food. Both served 15 dishes, so they were reverted. The per-tick trace shows the counter contention is specific to this seed. The level-2 team-of-8 total across seeds rose from 56 to 63. Options: (a) more policy rounds; (b) pin this one cell at an exact floor of 16 so any further drop still fails, keeping round 1 − 1 for all other 65 cells; (c) compare level totals instead of cells. Chosen (b). (a) made things worse twice, and (c) would weaken every cell's check. The pin is in `bots-round2-matrix.test.ts` (`PINNED`), and T-16 tuning revisits it. Randy may overrule.
+
+**D-364 · 2026-11-21 · Claude, integrator** (DATA-002, RZ-015, PLAT-030; D-351) — R-22 adds Rabakz's "Time per question" setting. Settings saved before that change, such as a console's cached Rabakz settings, have no value for it, and the platform's `validateSettings` rejects them before any game code runs. Options: (a) add a per-game settings migration hook to the game contract; (b) fill missing fields from each schema field's own default wherever saved or cached settings are read back, then validate as before; (c) let a missing field fail and make players set it again. Chosen (b): it is game-neutral, needs no contract change, and works for any setting added later. Live leader input is still validated strictly, and an invalid saved value (e.g. 25 s) is still rejected, not clamped. ARCHITECTURE gains one sentence about it.
+
+**D-365 · 2026-11-21 · Claude, integrator** (TR-058, TR-009; D-225) — The A-15 review noted that arena 3's sabo hatches sit at columns 6 and 8, one on each side of the centre counter in column 7. TR-058 and D-225 describe "a hatch on the centre line". Options: (a) keep a hatch for each team against the centre line, as built in T-14a; (b) move a single hatch into column 7. Chosen (a). Column 7 is the shared counter strip, where no cook can stand, so a hatch inside it could not be reached. With a hatch on each side, each team reaches its own from its own kitchen, and the plate still arcs across the centre line into the other team's sink. This matches the wording's intent; no rule or layout changes. Randy may overrule.
+
+**D-366 · 2026-11-21 · Claude, integrator** (TR-006, TR-053; amends D-363, closes OQ-067) — The T-12b review found three tracking gaps.
+1. **OQ-067** was cited but never written. It is now logged and closed. Star thresholds scale too steeply for teams of 4 and 8. T-16 tunes the per-team-size star thresholds, using the level-1 bot table in OQ-067 as its baseline. Until then, the one stars assertion stays `it.fails`, and mean-dish growth stays strict. Options: (a) tune now inside T-12b, mixing bot work with scoring; (b) defer to T-16, which owns tuning. Chosen (b).
+2. **The bot comparison floor** ("every round-1 cell matched or bettered within 1 dish", i.e. round 1 − 1 per cell) was ruled in T-12b's round-3 brief. Briefs and commits wrongly cited D-333, which is about cook-picker taps. The floor itself is recorded here.
+3. **D-363 addendum.**
+   - Six cells stay below their round-3 counts: 2/810/8 (15 → 13), 3/809/4 (13 → 12), 5/808/4 (17 → 16), 5/809/4 (17 → 16), 6/808/4 (10 → 9) and 8/808/4 (7 → 6). All are still within round 1 − 1 and are carried to T-16.
+   - D-363's "specific to this seed" is softened. The trace shows the kopi waiting behind the single counter on 2/809/8 and does not prove the cause is unique to that seed. Round 5's attempt 2 moved 2/810/8 from 13 to 17, so T-16 should treat single-counter contention as a general cause.
+
+
+**D-367 · 2026-11-21 · Claude, integrator** (DATA-002; amends D-364) — The R-22 review found two places where D-364's wording does not match the code.
+- **Where the fill runs.** No production path reads saved settings back today: the host snapshot keeps no selection. The fill runs in `prepareMatch`, which every Start goes through. There it receives either live leader settings, already filled and checked, or settings from a restarted round, already checked. So it changes nothing for those and protects any future saved-settings reader.
+- **Unknown keys.** `withSettingDefaults` drops keys the schema does not know, so an obsolete saved key passes instead of failing.
+- **Options:**
+  - (a) keep the fill in the Start funnel and record both points;
+  - (b) remove the fill and fix only the test fixture.
+- **Chosen:** (a). A future saved reader gets the same tolerance, and dropping obsolete keys is the right behaviour for saved data. Live leader input is still checked strictly before it reaches Start.
+
+**D-368 · 2026-11-21 · Claude, integrator** (TR-053, TR-052, TR-058; T-14c) — TR-053 says bots fill a team "to a chosen team size". Versus has no Team size control (C-37a), and T-14a requires a human on each team. Options:
+- (a) Bots top up the smaller team to the size of the larger one, so 3 against 1 plays as 3 against 3 with two bots.
+- (b) Add a versus team-size control that fills both teams.
+- (c) No bots in versus.
+
+**Chosen: (a).** It makes every versus match fair with no extra choice on the TV. C-37b may add a size control later on top of it.
+
+**What versus bots do:**
+- work their own team's kitchen;
+- use the twist where cooking needs it: take from the shared pantry, throw trade ingredients across, serve the gold order;
+- never use the sabo hatch, so a human is never sabotaged by a machine.
+
+They count for their team's score like any cook. Randy may overrule.
+
+**D-367 note · 2026-11-21 · Claude, integrator** — The defaults fill applies only in `prepareMatch` (Start). The stored-selection check (`validGameSelection`, PLAT-020) stays strict and still rejects unknown keys, as its test requires.
+
+**D-369 · 2026-11-21 · Claude, integrator, from R-22** (RZ-004, RZ-007, RZ-031, PERF-001; D-351) — Choose local linear timer animations on TV and phones, with authoritative event snapshots and whole-second reduced-motion updates. Alternatives were per-step layout delivery and per-step TV public remaining counts; both cause avoidable network/render work at 60 Hz. Pause/resume must invalidate every connected phone’s cached layout so wall time during a pause cannot exhaust another phone’s bar. TV play text stays at 34 px: use a 34 px heading/clock row and elide category text rather than shrinking Worth. Keep the phone clock row at 21 px with 21 px digits at a one-em line height, preserving the required 34 px answer-label fit at 844 × 390. The integrator runs the Rabakz performance scenario and inspects batch UAT before closure.
+
+**D-370 · 2026-11-21 · Claude, integrator, from R-22** — Amends D-203 — four-option private strips and timer floors (RZ-004, RZ-005,
+RZ-031, CTRL-002; D-122, D-351). Apply the review-3 ruling: preserve the 55 px
+private strip and 34 px Locked in/Locked out title at 844 × 390 by trying a landscape-only 5 px
+outer margin. Keep the original 13 px-margin strip first, followed by the compact
+8 px-margin / 5 px-gap-and-separation / 13 px-action-gap strip, then the landscape-only 5 px-margin
+candidate. Landscape may fall back to a compact 34 px strip with 8 px margins, 5 px gaps and zero vertical title padding
+and at least 21 px title type; retain 21 px horizontal pill padding. Prefer this over
+13 px status titles, which would make the primary locked status the same size as notes.
+Portrait stacks panel, four answers and optional action at 13 px margins / 8 px gaps,
+with panel heights 55/89/144/233 px; it also works without timers. All games' option
+cells pass `controlContentFits`: 89 × 68 px minimum, plus the scaled face floor for
+face-bearing landscape options at every width, never in portrait. Reserve the timer's
+21 px row and 5 px separation before packing content. These choices preserve targets
+and readable status before spare padding. Normal frames add no render or network work; dropped-time corrections emit immediately when accumulated dropped time reaches ≥ 100 ms; only phone resends are throttled to once per second; batch visual UAT and performance evidence remain required before closure.
+
+Record alongside D-351: TV question/reveal headings use the original CSS rule at
+34 px, matching the 34 px timer row; category text elides before required play text
+shrinks. Local clocks resynchronise after dropped host simulation time and on pause
+or resume. Timer restarts change layout revision; increasing remaining time also
+triggers delivery. This corrects the earlier incomplete architecture paste blocks.

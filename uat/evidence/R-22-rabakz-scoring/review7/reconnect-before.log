@@ -1,0 +1,177 @@
+
+ RUN  v4.1.12 /Users/randy/projects/personal/web-apps/kaki-arcade-wt/R-22
+
+ ❯ games/rabakz/src/reconnect.test.ts (7 tests | 4 failed) 48ms
+     × host reload preserves session metadata and loses the round, paused=false teams=false 8ms
+     × host reload preserves session metadata and loses the round, paused=true teams=false 4ms
+     × host reload preserves session metadata and loses the round, paused=false teams=true 4ms
+     × host reload preserves session metadata and loses the round, paused=true teams=true 3ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  games/rabakz/src/reconnect.test.ts > PLAT-007 PLAT-009 rabakz reconnect > host reload preserves session metadata and loses the round, paused=false teams=false
+ FAIL  games/rabakz/src/reconnect.test.ts > PLAT-007 PLAT-009 rabakz reconnect > host reload preserves session metadata and loses the round, paused=true teams=false
+AssertionError: expected [] to deeply equal [ { mode: 'players', …(1) } ]
+
+- Expected
++ Received
+
+- [
+-   {
+-     "mode": "players",
+-     "players": [
+-       {
+-         "id": "seat-1",
+-         "joinedMidGame": false,
+-         "place": 1,
+-         "score": 0,
+-       },
+-       {
+-         "id": "seat-2",
+-         "joinedMidGame": false,
+-         "place": 1,
+-         "score": 0,
+-       },
+-       {
+-         "id": "seat-3",
+-         "joinedMidGame": false,
+-         "place": 1,
+-         "score": 0,
+-       },
+-       {
+-         "id": "seat-4",
+-         "joinedMidGame": false,
+-         "place": 1,
+-         "score": 0,
+-       },
+-       {
+-         "id": "seat-5",
+-         "joinedMidGame": false,
+-         "place": 1,
+-         "score": 0,
+-       },
+-       {
+-         "id": "seat-6",
+-         "joinedMidGame": false,
+-         "place": 1,
+-         "score": 0,
+-       },
+-       {
+-         "id": "seat-7",
+-         "joinedMidGame": false,
+-         "place": 1,
+-         "score": 0,
+-       },
+-       {
+-         "id": "seat-8",
+-         "joinedMidGame": false,
+-         "place": 1,
+-         "score": 0,
+-       },
+-     ],
+-   },
+- ]
++ []
+
+ ❯ games/rabakz/src/reconnect.test.ts:97:73
+     95|     expect(restored?.room.players).toHaveLength(8); expect(restored?.r…
+     96|     expect(restored?.room.players.every(p => p.disconnectedAt === (p.s…
+     97|     expect(restored?.scores).toEqual(scores); expect(restored?.results…
+       |                                                                         ^
+     98|     expect(restored?.selection?.saved).toEqual(game.save?.(state) ?? n…
+     99|     expect(restored?.room.players.map(p => [p.seat, p.colour, p.name, …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  games/rabakz/src/reconnect.test.ts > PLAT-007 PLAT-009 rabakz reconnect > host reload preserves session metadata and loses the round, paused=false teams=true
+ FAIL  games/rabakz/src/reconnect.test.ts > PLAT-007 PLAT-009 rabakz reconnect > host reload preserves session metadata and loses the round, paused=true teams=true
+AssertionError: expected [] to deeply equal [ { mode: 'teams', …(2) } ]
+
+- Expected
++ Received
+
+- [
+-   {
+-     "mode": "teams",
+-     "players": [
+-       {
+-         "id": "seat-1",
+-         "joinedMidGame": false,
+-         "place": 1,
+-         "score": 0,
+-       },
+-       {
+-         "id": "seat-2",
+-         "joinedMidGame": false,
+-         "place": 1,
+-         "score": 0,
+-       },
+-       {
+-         "id": "seat-3",
+-         "joinedMidGame": false,
+-         "place": 1,
+-         "score": 0,
+-       },
+-       {
+-         "id": "seat-4",
+-         "joinedMidGame": false,
+-         "place": 1,
+-         "score": 0,
+-       },
+-       {
+-         "id": "seat-5",
+-         "joinedMidGame": false,
+-         "place": 1,
+-         "score": 0,
+-       },
+-       {
+-         "id": "seat-6",
+-         "joinedMidGame": false,
+-         "place": 1,
+-         "score": 0,
+-       },
+-       {
+-         "id": "seat-7",
+-         "joinedMidGame": false,
+-         "place": 1,
+-         "score": 0,
+-       },
+-       {
+-         "id": "seat-8",
+-         "joinedMidGame": false,
+-         "place": 1,
+-         "score": 0,
+-       },
+-     ],
+-     "teams": [
+-       {
+-         "place": 1,
+-         "score": 0,
+-         "team": 0,
+-       },
+-       {
+-         "place": 1,
+-         "score": 0,
+-         "team": 1,
+-       },
+-     ],
+-   },
+- ]
++ []
+
+ ❯ games/rabakz/src/reconnect.test.ts:97:73
+     95|     expect(restored?.room.players).toHaveLength(8); expect(restored?.r…
+     96|     expect(restored?.room.players.every(p => p.disconnectedAt === (p.s…
+     97|     expect(restored?.scores).toEqual(scores); expect(restored?.results…
+       |                                                                         ^
+     98|     expect(restored?.selection?.saved).toEqual(game.save?.(state) ?? n…
+     99|     expect(restored?.room.players.map(p => [p.seat, p.colour, p.name, …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  4 failed | 3 passed (7)
+   Start at  15:18:51
+   Duration  290ms (transform 136ms, setup 0ms, import 170ms, tests 48ms, environment 0ms)
+

@@ -1,6 +1,6 @@
 import { expect,it } from 'vitest';
 import { lineHeight } from '@kaki/ui';
-import { optionLabelStep,textHeight,textWidth } from './option-metrics';
+import { optionColumns,optionLabelStep,textHeight,textWidth } from './option-metrics';
 
 it.each(['Cretaceous-Paleogene','Triassic–Jurassic','alpha/beta','alpha‐beta','alpha‒beta','alpha\u200bbeta'])('wraps %s at browser break opportunities', label => {
   const pieces = label.split(/(?<=[-‐‒–—/\u200b])|(?=—)/u);
@@ -28,4 +28,11 @@ it('keeps the three-line limit and 21 px minimum', () => {
 
 it.each(['Catch-22','A350-1000','85-92','3/4','-40'])('keeps numeric punctuation joined: %s', label => {
   expect(textHeight(label,21,textWidth(label,21)-1,true)).toBe(Infinity);
+});
+
+
+it('CTRL-002 columns retain the in-play cell floor even when tiny labels could fit', () => {
+  const options = [{ label: 'A' }, { label: 'B' }, { label: 'C' }, { label: 'D' }];
+  expect(optionColumns(options,144,600,13)).toBe(1);
+  expect(optionColumns(options,390,600,13)).toBe(2);
 });

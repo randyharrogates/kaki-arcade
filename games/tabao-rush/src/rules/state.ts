@@ -1,3 +1,4 @@
+import type { LevelSelection } from '../level-select';
 import type { BotPlan } from './bots';
 import type { Tutorial } from './tutorial';
 import type { CookPick } from './cook-picker';
@@ -32,7 +33,7 @@ export interface Level {
   readonly id: string;
   readonly name?: string;
   /** Authored twists; the trolley path is shared by rules and rendering. */
-  readonly twists?: readonly { readonly kind: string; readonly path?: readonly number[] }[];
+  readonly twists?: readonly { readonly kind: string; readonly ingredient?: string; readonly tiles?: readonly number[]; readonly path?: readonly number[] }[];
   readonly kitchenIds?: readonly string[];
   /** T-06 level hooks; omitted means first introduced dish and the default round. */
   readonly allowedDishes?: readonly string[];
@@ -67,7 +68,7 @@ export interface Cook {
 
 export interface Participant {
   readonly bot?: boolean;
-  readonly team?: PlayerInfo['team'];
+  readonly team?: NonNullable<PlayerInfo['team']>;
   readonly id: string;
   readonly seat: number;
   readonly name: string;
@@ -110,13 +111,20 @@ export interface Item {
 }
 
 export interface TabaoState {
+  readonly versus?: boolean;
+  readonly pantry?: { readonly ingredient: number; readonly plates: number; readonly refillAt: number; readonly plateRefillAt: number };
+  readonly gold?: { readonly dish: string | null; readonly nextAt: number };
+  readonly saboEvents?: readonly { readonly step: number; readonly sink: number; readonly tile: number; readonly type: 'launched' | 'landed' }[];
+  readonly sabo?: readonly { readonly item: Item; readonly sink: number; readonly start: Point; readonly end: Point; readonly startStep: number; readonly due: number }[];
   readonly trolley?: { readonly index: number; readonly tile: number; readonly direction?: 1 | -1; readonly blockedSince?: number };
   readonly roundLevelId?: string | undefined;
   readonly teamSize?: number;
   readonly botCrates?: Readonly<Record<string, number>>;
   readonly botParking?: readonly number[];
   readonly botPlans?: Readonly<Record<string, BotPlan>>;
-  readonly phase?: 'pick' | 'tutorial' | 'play';
+  readonly phase?: 'pick' | 'tutorial' | 'play' | 'level-select' | 'level-back';
+  readonly selection?: LevelSelection;
+  readonly progress?: Readonly<Record<string, number>>;
   readonly tutorial?: Tutorial;
   readonly picks?: readonly CookPick[];
   readonly pickRevision?: number;
@@ -167,6 +175,7 @@ export function items(state: TabaoState): readonly Item[] {
     ...Object.values(state.inventory.floor).flatMap((pile) => pile ?? []),
     ...state.inventory.flights,
     ...(state.returns ?? []).map((r) => r.item),
+    ...(state.sabo ?? []).map((f) => f.item),
     ...Object.values(state.stations ?? {}).flatMap((s) => [...(s.content ? [s.content] : []), ...(s.supply ?? [])])].sort((a, b) => a.id - b.id);
 }
 

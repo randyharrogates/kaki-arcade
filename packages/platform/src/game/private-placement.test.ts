@@ -1,6 +1,8 @@
 import { expect, it } from 'vitest';
 import { checkPrivatePhoneFit } from './conformance';
-import { motionStatusHeight, placeController } from './private-placement';
+import { PHONE } from './layout';
+import { optionColumns, optionLabelStep } from './option-metrics';
+import { motionStatusHeight, placeController, controlContentFits } from './private-placement';
 import type { Layout, Rect } from './phone-placement-types';
 const plain:Layout = { revision:1,controls:[{ id:'stick',kind:'stick' },
   ...(['face-top','face-left','face-right','face-bottom'] as const).map(button => ({ id:button,kind:'button' as const,button,label:button }))] };
@@ -115,4 +117,120 @@ it.each([[844,322],[390,776]])('CTRL-003 CTRL-007 tilt geometry at %i × %i', (w
   expect(placed).toEqual(shake);
   expect(placed.fits).toBe(true);
   expect(placed.parts).toHaveLength(5);
+});
+
+it('CTRL-002 read-only clock reserves a thin full-width row above controls and private content', () => {
+  for (const [width,height] of [[844,390],[390,844]] as const) {
+    const layout:Layout = {revision:1,controls:[{kind:'timer',id:'clock',totalMs:20000,remainingMs:5000},
+      {kind:'options',id:'answers',options:['One','Two','Three','Four'].map((label,i) => ({id:String(i),label}))}]};
+    const placed = placeController(layout,{revision:1,blocks:[{kind:'text',tone:'note',text:'Score 0'}]}, {width,height:height-68},false,{}, {width,height});
+    expect(placed.fits).toBe(true);
+    const clock = placed.parts.find(p => p.control.kind === 'timer');
+    expect(clock?.width).toBe(width-2*placed.margin);
+    expect(clock?.height).toBe(21);
+    for (const part of placed.parts.filter(p => p !== clock)) expect(part.top).toBeGreaterThanOrEqual((clock?.top ?? 0)+21);
+  }
+});
+
+it('CTRL-002 narrow tall phones retain readable long options in full-width rows', async () => {
+  const { optionColumns } = await import('./private-placement');
+  const options = ['Another long reply with forty characters','These words fill the last lengthy option','A lovely hot bowl of noodles with prawns','The top place to meet friends for dinner'].map((label,i) => ({id:String(i),label,face:'face-bottom' as const}));
+  const layout:Layout = {revision:1,controls:[{kind:'timer',id:'clock',totalMs:20000,remainingMs:5000},{kind:'options',id:'answers',options},{kind:'options',id:'action',options:[{id:'skip',label:'Skip'}]}]};
+  const placed = placeController(layout,{revision:1,blocks:[{kind:'text',text:'Score 0',tone:'note'}]}, {width:390,height:776},true,{}, {width:390,height:844});
+  expect(placed.fits).toBe(true);
+  const answers = placed.parts.find(p => p.control.id === 'answers');
+  if (!answers) throw new Error('Missing answers');
+  expect(optionColumns(options,answers.width,answers.height,placed.gap)).toBe(1);
+  expect((answers.height-3*placed.gap)/4).toBeGreaterThanOrEqual(68);
+});
+
+
+it.each([[667,375],[740,360],[812,375],[844,390],[932,430],[390,844]])('RZ-003 RZ-004 RZ-005 CTRL-002 question targets retain their floors at %i × %i', (width,height) => {
+  for (const leader of [true,false]) for (const longLabels of [true,false]) {
+    const options = (longLabels ? ['Another long reply with forty characters','These words fill the last lengthy option','A lovely hot bowl of noodles with prawns','The top place to meet friends for dinner'] : ['One','Two','Three','Four'])
+      .map((label,i) => ({id:String(i),label,face:'face-bottom' as const}));
+    const layout:Layout = {revision:1,controls:[
+      {kind:'timer',id:'clock',totalMs:20000,remainingMs:5000},
+      {kind:'options',id:'answers',options},
+      {kind:'options',id:'skip',audience:'leader',options:[{id:'skip',label:'Skip'}]},
+    ]};
+    const area = {width,height:height-68};
+    const placed = placeController(layout,{revision:1,blocks:[
+      {kind:'text',text:'Score 0',tone:'note'},
+      {kind:'text',text:'Streak 0',tone:'note'},
+      {kind:'text',text:'Choose an answer',tone:'note'},
+    ]},area,leader,{}, {width,height});
+    expect(placed.fits).toBe(true);
+    expect(placed.required.width).toBeLessThanOrEqual(area.width);
+    expect(placed.required.height).toBeLessThanOrEqual(area.height);
+    const answers = placed.parts.find(p => p.control.id === 'answers');
+    if (!answers) throw Error('Missing answers');
+    const columns = optionColumns(options,answers.width,answers.height,placed.gap);
+    const rows = Math.ceil(options.length/columns);
+    const cellWidth = (answers.width-(columns-1)*placed.gap)/columns;
+    const cellHeight = (answers.height-(rows-1)*placed.gap)/rows;
+    const face = width > height ? Math.max(PHONE.inPlay.width,PHONE.face*Math.min(1,Math.max(width,height)/PHONE.width)) : 0;
+    for (const option of options) {
+      expect(cellWidth).toBeGreaterThanOrEqual(Math.max(PHONE.inPlay.width,face));
+      expect(cellHeight).toBeGreaterThanOrEqual(Math.max(PHONE.inPlay.height,face));
+      expect(optionLabelStep(option.label,cellWidth,cellHeight,true,false)).not.toBeNull();
+    }
+    const clock = placed.parts.find(p => p.control.id === 'clock');
+    expect(clock?.height).toBe(PHONE.line.note);
+    const skip = placed.parts.find(p => p.control.id === 'skip');
+    if (leader) {
+      expect(skip?.width).toBeGreaterThanOrEqual(PHONE.inPlay.width);
+      expect(skip?.height).toBeGreaterThanOrEqual(PHONE.inPlay.height);
+    }
+    const boxes = [...placed.parts,...(placed.panel ? [placed.panel] : [])];
+    for (const [i,box] of boxes.entries()) {
+      expect(box.left+box.width).toBeLessThanOrEqual(area.width);
+      expect(box.top+box.height).toBeLessThanOrEqual(area.height);
+      for (const other of boxes.slice(i+1)) expect(overlap(box,other)).toBe(false);
+    }
+  }
+});
+
+it.each([[390,844],[844,390],[844,369],[750,369],[667,354]])('CTRL-002 two faces reserve words above control floors at %i × %i', (width,height) => {
+  for (const buttons of [['face-right','face-bottom'],['face-left','face-top']] as const) {
+    const layout:Layout = {revision:1,controls:[
+      {id:'header-heading',kind:'text',text:'Choose an item'},
+      {id:'title',kind:'text',tone:'title',text:'Watch the TV.\n8. A long current item name'},
+      {id:'stick',kind:'stick'},
+      ...buttons.map(button => ({id:button,kind:'button' as const,button,label:'Select'})),
+    ]};
+    const area = {width,height:height-68};
+    // Narrow landscape areas retain the 844 px viewport floor after insets.
+    const viewport = {width:width === 390 ? width : Math.max(width,844),height};
+    const placed = placeController(layout,null,area,true,{}, viewport);
+    expect(placed.fits).toBe(true);
+    expect(placed.margin).toBe(height === 369 ? 8 : height === 354 ? 5 : 13);
+    expect(placed.gap).toBe(placed.margin);
+    expect(placed.parts.map(p => p.control.id)).not.toContain('header-heading');
+    expect(controlContentFits(placed.parts,placed.gap)).toBe(true);
+    const stick = placed.parts.find(p => p.control.kind === 'stick');
+    expect(stick?.width).toBeGreaterThanOrEqual(178);
+    expect(stick?.height).toBeGreaterThanOrEqual(178);
+    for (const part of placed.parts) {
+      if (part.control.kind === 'button') {
+        expect(part.width).toBeGreaterThanOrEqual(110);
+        expect(part.height).toBe(part.width);
+      }
+      expect(part.left+part.width).toBeLessThanOrEqual(area.width);
+      expect(part.top+part.height).toBeLessThanOrEqual(area.height);
+      for (const other of placed.parts) if (other !== part) expect(overlap(part,other)).toBe(false);
+    }
+    // The route removes header controls before passing the layout to the kit.
+    expect(placeController({...layout,controls:layout.controls.filter(c => c.id !== 'header-heading')},null,area,true,{}, viewport)).toEqual(placed);
+    expect(placeController(layout,null,{width:250,height:200},true,{}, {width:250,height:268}).fits).toBe(false);
+  }
+});
+
+it.each([[390,776,241,750],[375,599,247,573]])('CTRL-002 keeps the compact two-face stick at %i × %i', (width,height,stickWidth,stickHeight) => {
+  const layout:Layout = { revision:1,controls:[{ id:'stick',kind:'stick' },
+    { id:'choose',kind:'button',button:'face-right',label:'Choose' },
+    { id:'back',kind:'button',button:'face-bottom',label:'Back' }] };
+  const placed = placeController(layout,null,{width,height},false,{}, {width,height:height+68});
+  expect(placed.fits).toBe(true);
+  expect(placed.parts.find(p => p.control.kind === 'stick')).toMatchObject({left:13,top:13,width:stickWidth,height:stickHeight});
 });

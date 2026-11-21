@@ -1,11 +1,12 @@
-import { textWidth,optionLabelStep,SINGLE_OPTION_INSET } from './option-metrics';
+import { textWidth,optionLabelStep,optionColumns,SINGLE_OPTION_INSET } from './option-metrics';
 import { PHONE } from './layout';
 import { visibleParts } from './phone-placement-types';
 import type { Layout,LayoutPart,Rect,Size } from './phone-placement-types';
 // Floors come from the platform phone contract. No DOM or rendering dependency.
 const floor = { inPlayWidth:PHONE.inPlay.width,inPlayHeight:PHONE.inPlay.height };
 const space = { 5:5,8:8,13:13,144:PHONE.optionWidth } as const;
-const faceFloor = (viewport:Size) => Math.max(PHONE.inPlay.width,PHONE.face*Math.min(1,Math.max(viewport.width,viewport.height)/PHONE.width));
+export const faceFloor = (viewport:Size) => Math.max(PHONE.inPlay.width,PHONE.face*Math.min(1,Math.max(viewport.width,viewport.height)/PHONE.width));
+export const isHeaderControl = (c:LayoutPart):boolean => c.id === 'header-heading' && c.kind === 'text' || c.id === 'header-action' && c.kind === 'options' && c.options.length === 1;
 export interface PlacedPart extends Rect { readonly control: LayoutPart }
 export interface Placement { readonly parts: readonly PlacedPart[]; readonly fits: boolean; readonly margin: 13 | 8; readonly gap: 13 | 8 | 5; readonly required: Size }
 
@@ -19,24 +20,37 @@ export function placeLayout(layout: Layout, area: Size, leader: boolean, optionW
     // Content pressure reduces gaps without changing the chosen margins.
     let result = preferred;
     for (const gap of [8,5] as const) {
-      if (optionLabelsFit(result)) break;
+      if (optionLabelsFit(result,viewport)) break;
       result = packLayout(layout,area,leader,optionWidths,result.margin,gap,viewport);
     }
     return result;
   }
   const compact = packLayout(layout, area, leader, optionWidths, space[8], space[8], viewport);
-  return compact.fits && optionLabelsFit(compact) ? compact : packLayout(layout, area, leader, optionWidths, space[8], space[5], viewport);
+  return compact.fits && optionLabelsFit(compact,viewport) ? compact : packLayout(layout, area, leader, optionWidths, space[8], space[5], viewport);
 }
-function optionLabelsFit(placement:Placement):boolean {
+function optionLabelsFit(placement:Placement,viewport:Size):boolean {
   return placement.parts.every(({ control:c,width,height }) => {
     if (c.kind !== 'options') return true;
-    const columns = Math.min(2,c.options.length), rows = Math.ceil(c.options.length/2);
+    // Landscape grids exhaust the gap ladder before the renderer adapts columns.
+    // Portrait phones retain full-width rows for narrow answer labels.
+    const columns = viewport.width > viewport.height ? Math.min(2,c.options.length) : optionColumns(c.options,width,height,placement.gap);
+    const rows = Math.ceil(c.options.length/Math.max(1,columns));
     return c.options.every(o => optionLabelStep(o.label,(width-(columns-1)*placement.gap)/columns,(height-(rows-1)*placement.gap)/rows,Boolean(o.face),c.options.length === 1) !== null);
   });
 }
 export function packLayout(layout: Layout, area: Size, leader: boolean, optionWidths: Readonly<Record<string, number>>, margin: 13 | 8, gap: 13 | 8 | 5 = space[13], viewport: Size = area, contentWidths:Readonly<Record<string,number>> = {}): Placement {
+  const timers = visibleParts(layout, leader).filter(c => c.kind === 'timer');
+  if (timers.length) {
+    const reserve = timers.length * (PHONE.line.note + space[5]);
+    const body = packLayout({ ...layout, controls: layout.controls.filter(c => c.kind !== 'timer') },
+      { ...area, height: area.height - reserve }, leader, optionWidths, margin, gap, viewport, contentWidths);
+    return { ...body, parts: [...timers.map((control, index) => ({ control, left: body.margin,
+      top: body.margin + index * (PHONE.line.note + space[5]), width: area.width - 2 * body.margin, height: PHONE.line.note })),
+      ...body.parts.map(part => ({ ...part, top: part.top + reserve }))],
+      required: { ...body.required, height: body.required.height + reserve }, fits: body.fits };
+  }
   const gridGap = gap === space[5] ? gap : space[8];
-  const controls = visibleParts(layout, leader).filter(c => !(c.id === 'header-heading' && c.kind === 'text' || c.id === 'header-action' && c.kind === 'options' && c.options.length === 1));
+  const controls = visibleParts(layout, leader).filter(c => !isHeaderControl(c));
   const parts: PlacedPart[] = [];
   const put = (control: LayoutPart, left: number, top: number, width: number, height: number) => { parts.push({ control, left, top, width, height }); };
   const w = Math.max(0, area.width - 2 * margin), h = Math.max(0, area.height - 2 * margin);
@@ -79,11 +93,19 @@ export function packLayout(layout: Layout, area: Size, leader: boolean, optionWi
       : Math.max(0,measured-SINGLE_OPTION_INSET-(option?.face ? 68 : 0))*step/34;
     return Math.max(c.size === 'large' ? space[144] : floor.inPlayWidth,Math.ceil(label+SINGLE_OPTION_INSET+(option?.face ? step === 34 ? 68 : 34 : 0)));
   };
-  const panelMin = panels.map(c => c.kind === 'grid' ? c.cols * floor.inPlayWidth + (c.cols - 1) * gridGap : fixedOption(c) ? loneWidth(c) : c.kind === 'options' ? Math.min(2, c.options.length) * (contentWidths[c.id] ?? PHONE.optionWidth) + (c.options.length > 1 ? gap : 0) : c.kind === 'cards' ? c.cards.length * floor.inPlayWidth + Math.max(0, c.cards.length - 1) * gap : (contentWidths[c.id] ?? space[144]));
+  const panelMin = panels.map(c => c.kind === 'grid' ? c.cols * floor.inPlayWidth + (c.cols - 1) * gridGap : fixedOption(c) ? loneWidth(c) : c.kind === 'options' ? optionColumns(c.options,w,h,gap) * (contentWidths[c.id] ?? PHONE.optionWidth) + Math.max(0,optionColumns(c.options,w,h,gap)-1)*gap : c.kind === 'cards' ? c.cards.length * floor.inPlayWidth + Math.max(0, c.cards.length - 1) * gap : (contentWidths[c.id] ?? space[144]));
   const columnCount = moving.length + panels.length + (faces.length ? 1 : 0);
   const availableFaceWidth = w - shoulderWidth - movingMin.reduce((a,b) => a+b,0) - panelMin.reduce((a,b) => a+b,0) - Math.max(0,columnCount-1)*gap;
-  const faceSize = Math.max(faceFloor(viewport), Math.min(space[144], bodyH/(1+2*95/110), availableFaceWidth/(1+2*95/110)));
-  const span = faces.length ? diamondSpan(faceSize) : 0;
+  // With two faces beside movement controls, omit empty diamond rows/columns while
+  // preserving the face buttons' relative positions and every target floor.
+  const faceOffsets = { 'face-top': [1,0], 'face-left': [0,1], 'face-right': [2,1], 'face-bottom': [1,2] } as const;
+  const occupiedFaces = faces.flatMap(c => c.kind === 'button' && c.button.startsWith('face') ? [faceOffsets[c.button as keyof typeof faceOffsets]] : []);
+  const trimX = (moving.length > 1 || moving.length > 0 && faces.length === 2 && panels.length === 0) && occupiedFaces.length ? Math.min(...occupiedFaces.map(p => p[0])) : 0;
+  const trimY = (moving.length > 1 || moving.length > 0 && faces.length === 2 && panels.length === 0) && occupiedFaces.length ? Math.min(...occupiedFaces.map(p => p[1])) : 0;
+  const spanX = (moving.length > 1 || moving.length > 0 && faces.length === 2 && panels.length === 0) && occupiedFaces.length ? Math.max(...occupiedFaces.map(p => p[0])) - trimX : 2;
+  const spanY = (moving.length > 1 || moving.length > 0 && faces.length === 2 && panels.length === 0) && occupiedFaces.length ? Math.max(...occupiedFaces.map(p => p[1])) - trimY : 2;
+  const faceSize = Math.max(faceFloor(viewport), Math.min(space[144], bodyH/(1+spanY*95/110), availableFaceWidth/(1+spanX*95/110)));
+  const span = faces.length ? faceSize * (1+spanX*95/110) : 0;
   const grid = panels.find(c => c.kind === 'grid');
   const action = panels.find(c => c.kind === 'options' && c.options.length === 1);
   if (grid?.kind === 'grid' && action?.kind === 'options' && controls.length === 2) {
@@ -140,9 +162,9 @@ export function packLayout(layout: Layout, area: Size, leader: boolean, optionWi
   for (const c of faces) {
     if (c.kind !== 'button') continue;
     const step = faceSize * 95/110;
-    const diamondH = diamondSpan(faceSize);
+    const diamondH = faceSize * (1+spanY*95/110);
     const offset = { 'face-top': [step,0], 'face-left': [0,step], 'face-right': [2*step,step], 'face-bottom': [step,2*step] }[c.button as 'face-top' | 'face-left' | 'face-right' | 'face-bottom'];
-    put(c, x + (offset[0] ?? 0), margin + header + Math.max(0,(bodyH-diamondH)/2) + (offset[1] ?? 0), faceSize, faceSize);
+    put(c, x + (offset[0] ?? 0) - trimX*step, margin + header + Math.max(0,(bodyH-diamondH)/2) + (offset[1] ?? 0) - trimY*step, faceSize, faceSize);
   }
   for (const c of shoulders) {
     if (c.kind === 'button') put(c, Math.max(x + (faces.length ? span + gap : 0), area.width-margin-floor.inPlayWidth), margin + (c.button === 'shoulder-right' ? floor.inPlayHeight+gap : 0), floor.inPlayWidth, floor.inPlayHeight);

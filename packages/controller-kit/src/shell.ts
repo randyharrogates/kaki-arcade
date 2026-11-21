@@ -13,7 +13,7 @@ import type { WakeState } from './wake';
 export interface ControllerShellProps {
   seat: SeatNumber;
   name: string;
-  heading?: string;
+  heading?: ComponentChildren;
   link: LinkState;
   children?: ComponentChildren;
   badge?: HeaderBadge | undefined;

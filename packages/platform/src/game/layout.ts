@@ -13,6 +13,7 @@
 // sideways at the sizes the owner chose on board 4 (docs/DESIGN.md section 4.4, D-047, D-051,
 // D-053). `PHONE` holds those sizes and `packPhone` lays a layout out in real rows and
 // columns: it passes only if every part can be placed at or above its floor.
+import { optionColumns } from './option-metrics';
 import { charCount, jsonProblem, jsonSize } from './json';
 import { BUTTON } from './types';
 import type { ColourToken, PlayerAction } from './types';
@@ -148,7 +149,16 @@ export interface TextControl extends ControlBase {
   readonly text: string;
   readonly tone?: 'title' | 'body' | 'note';
 }
+/** Read-only clock. Each layout update resynchronises remainingMs. The kit runs locally
+ * between updates, linearly; reduced motion steps each second. Never an input target. */
+export interface TimerControl extends ControlBase {
+  readonly kind: 'timer';
+  readonly totalMs: number;
+  readonly remainingMs: number;
+  readonly paused?: boolean;
+}
 export type LayoutControl =
+  | TimerControl
   | StickControl
   | DpadControl
   | ButtonControl
@@ -306,6 +316,7 @@ const CONTROL_KEYS: Record<LayoutControl['kind'], readonly string[]> = {
   grid: ['rows', 'cols', 'cells'],
   cards: ['cards', 'tappable'],
   text: ['text', 'tone'],
+  timer: ['totalMs', 'remainingMs', 'paused'],
 };
 const BLOCK_KEYS: Record<PanelBlock['kind'], readonly string[]> = {
   text: ['text', 'tone'],
@@ -459,6 +470,10 @@ function checkControl(problems: Problems, where: string, control: Loose): void {
   problems.flag(`${where} highlighted`, control.highlighted);
   problems.oneOf(`${where} audience`, control.audience, AUDIENCES, false);
   switch (kind) {
+    case 'timer':
+      if (control.paused !== undefined && typeof control.paused !== 'boolean') problems.add(where, 'timer paused must be boolean');
+      if (!isWhole(control.totalMs, 1) || !isWhole(control.remainingMs, 0) || control.remainingMs > control.totalMs) problems.add(where, 'timer requires whole milliseconds within totalMs');
+      break;
     case 'stick':
     case 'dpad':
     case 'tilt':
@@ -777,6 +792,7 @@ export function footprintOf(part: LayoutControl | PanelBlock): {
   width: number;
   height: number;
 } {
+  if (part.kind === 'timer') return { width: PHONE.play.width, height: PHONE.line.note };
   if (part.kind === 'grid')
     return gridBox(
       'grid',
@@ -793,7 +809,7 @@ export function footprintOf(part: LayoutControl | PanelBlock): {
       ? { width: PHONE.face, height: PHONE.face }
       : PHONE.inPlay;
   if (part.kind === 'options') {
-    const columns = Math.min(2, part.options.length);
+    const columns = optionColumns(part.options, PHONE.play.width, PHONE.play.height, PHONE.rowGap);
     const rows = Math.ceil(part.options.length / Math.max(1, columns));
     const width = Math.max(0, ...part.options.map(optionWidth));
     const height = part.size === 'large' ? PHONE.optionWidth : PHONE.inPlay.height;
@@ -839,6 +855,13 @@ export interface Packing {
  * within 314. Nothing is ever shrunk below a floor to make it fit.
  */
 export function packPhone(layout: ControllerLayout, view: PrivateView | null): Packing {
+  const timers = layout.controls.filter(c => c.kind === 'timer');
+  if (timers.length) {
+    const body = packPhone({ ...layout, controls: layout.controls.filter(c => c.kind !== 'timer') }, view);
+    const height = body.height + timers.length * (PHONE.line.note + 5);
+    return { ...body, width: Math.max(PHONE.play.width, body.width), height, fits: body.fits && height <= PHONE.play.height,
+      problems: [...body.problems, ...(height > PHONE.play.height ? ['timer row exceeds phone height'] : [])] };
+  }
   const moving: Box[] = [];
   const panel: ((width: number) => Box)[] = [];
   const words: ((width: number) => number)[] = [];
@@ -879,10 +902,7 @@ export function packPhone(layout: ControllerLayout, view: PrivateView | null): P
         );
         const count = control.options.length;
         panel.push((width) => {
-          const columns = Math.max(
-            1,
-            Math.min(2, count, Math.floor((width + PHONE.rowGap) / (widest + PHONE.rowGap))),
-          );
+          const columns = optionColumns(control.options, width, PHONE.play.height, PHONE.rowGap);
           const rows = Math.ceil(count / columns);
           const height = control.size === 'large' ? PHONE.optionWidth : PHONE.inPlay.height;
           return {
@@ -901,6 +921,8 @@ export function packPhone(layout: ControllerLayout, view: PrivateView | null): P
       case 'cards':
         addCards(`cards "${control.id}"`, control.cards, control.tappable === true);
         break;
+      case 'timer':
+        break; // Reserved as a full-width row before packing the body.
       case 'text':
         addWords(control.text, control.tone ?? 'body');
         break;
@@ -1122,6 +1144,7 @@ export function rejectAction(
     case 'button':
     case 'shake':
     case 'tilt':
+    case 'timer':
     case 'text':
       return `"${control.id}" is a ${control.kind}; it is not tapped`;
   }
@@ -1171,6 +1194,7 @@ export function tapSignature(layout: ControllerLayout): string {
       case 'button':
       case 'shake':
       case 'tilt':
+      case 'timer':
       case 'text':
         break;
     }

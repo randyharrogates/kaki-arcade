@@ -1,0 +1,5 @@
+Arena module mutation changes only:
+level-arena-1-terrazzo
+level-arena-2-terrazzo
+level-arena-3-terrazzo
+All other job fingerprints unchanged.

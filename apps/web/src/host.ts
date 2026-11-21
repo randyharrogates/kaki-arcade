@@ -1,3 +1,4 @@
+import type { AppSessionEvent } from './session-adapter';
 import { rotateMusic } from '@kaki/platform';
 import type { PhoneSettings } from './phone-settings';
 import type { SettingsAction } from './host-settings';
@@ -17,7 +18,7 @@ import type { TeamSetupView } from './team-setup';
 import { duration } from '@kaki/ui';
 import { validatePhoneMessage } from '@kaki/protocol';
 import type { PhoneMessage, PickerInput } from '@kaki/protocol';
-import type { HostEvent, RoomState, SessionEvent, TeamId } from '@kaki/platform';
+import type { HostEvent, RoomState, TeamId } from '@kaki/platform';
 import { gameMetas, validGameSelection, sessionRegistrations } from './game-registry';
 import { initialPicker, pickerInput, pickerRoom, pickerView, pickerFailed } from '@kaki/platform';
 import { createHostCheckpoints, createHostSnapshotStore, createReconnectRoom, createRoom, restoreHost } from '@kaki/platform';
@@ -42,12 +43,15 @@ export interface HostDependencies {
   dial(credentials: HostCredentials | undefined, callbacks: DialCallbacks,
     registerStop: (stop: () => void) => void): Promise<HostLink & { reopened: boolean }>;
   session?: { localPeer?(id: string, peer: SessionPeer): void; command?(action: 'pause' | 'resume' | 'quit', id: string): void; continueResults?(): void; setup?(gameId: string, teams: boolean, firstInRoom?: boolean): Promise<PreparedSetup>; start(gameId: string, room: RoomState, settings?: object, options?: SessionStartOptions): Promise<unknown>; allowsRunningJoin?(teams: boolean): boolean; prefetch?(gameId: string): Promise<unknown>; updateRoom?(room: RoomState): void; stop?(): void; control?(id: string, message: unknown): void; dropped?(id: string): void };
+  menuInput?: (key: string, leader: boolean) => void;
   consoleSettings?: (action: SettingsAction) => void;
   online?: { subscribe(callback: () => void): () => void };
   lifecycle?: { subscribe(callback: (event?: 'pageshow' | 'pagehide' | 'hidden') => void): () => void };
 }
 /** All credentials and peers remain inside this closure; subscribers receive a projection later. */
 export function createHost(deps: HostDependencies, changed: (input: Omit<LobbyInput, 'origin'>) => void) {
+  let settingsOpen = false;
+  let latestSettings: PhoneSettings | undefined;
   let musicWarned = false;
   const selectMusic = (track: string) => {
     try { deps.music?.(track); } catch (error) {
@@ -82,7 +86,7 @@ export function createHost(deps: HostDependencies, changed: (input: Omit<LobbyIn
     const game = gameMetas.find(g => g.id === picker.focus);
     const forced = !!game && teamsRequired(roomAdapter ? playingRoom(roomAdapter.room).players.length : 0, game);
     teamSetup = { ...teamSetup, teamsOffered: game?.teams === 'optional', teamsLocked: forced, enabled: forced || leaderTeamsChoice || game?.teams === 'required',
-      teamsReason: (roomAdapter ? playingRoom(roomAdapter.room).players.length : 0) < 2 ? 'Teams need 2 players' : null,
+      teamsReason: forced ? `Teams are on for ${String(game.teamsFromPlayers)} or more players` : (roomAdapter ? playingRoom(roomAdapter.room).players.length : 0) < 2 ? 'Teams need 2 players' : null,
       settings: setupLoading ? { loading: true, problem: null, fields: [] } : setupProblem ? { loading: false, problem: setupProblem, fields: [] } : setup?.schema.fields.length ? settingsView(setup.schema, chosenSettings.get(picker.focus) ?? {}) : null };
   }
   function openSetup(enabled = gameMetas.find(g => g.id === picker.focus)?.teams === 'required', rebuild = true): void {
@@ -190,7 +194,13 @@ export function createHost(deps: HostDependencies, changed: (input: Omit<LobbyIn
         if (settingsBlocked()) return;
         const game = gameMetas.find(g => g.id === picker.focus);
         if (!game || teamSetup.players.length < game.players.min || teamSetup.players.length > game.players.max) return;
-        if (!validTeams(teamSetup.players, teamSetup.teamCount ?? 2, game)) return;
+        if (!validTeams(teamSetup.players, teamSetup.teamCount ?? 2, game)) {
+          const empty = Array.from({ length: teamSetup.teamCount ?? 2 }, (_, team) => team).some(team => !teamSetup?.players.some(p => p.team === team));
+          const full = game.maxTeamSize !== undefined && Array.from({ length: teamSetup.teamCount ?? 2 }, (_, team) => teamSetup?.players.filter(p => p.team === team).length ?? 0).some(size => size > (game.maxTeamSize ?? Infinity));
+          const reason = [empty ? 'Every team needs at least one player.' : '', full ? `Teams hold up to ${String(game.maxTeamSize)}.` : ''].filter(Boolean).join(' ');
+          teamNotices.set(actor.seat, { notice: reason, refused: true });
+          teamSetup = { ...teamSetup, error: reason }; reviseTeams(); return;
+        }
         savedTeams = { ...teamSetup, error: null };
         teamNotices.clear();
         confirmingTeams = true;
@@ -199,18 +209,19 @@ export function createHost(deps: HostDependencies, changed: (input: Omit<LobbyIn
         picker = { ...picker, screen: 'start' }; acceptedAt = -Infinity;
         input(id, { v: 1, t: 'picker-input', revision: picker.revision, input: 'start' });
         confirmingTeams = false;
-      } else if ((data.control === 'teams-add' || data.control === 'teams-remove') && leader) {
-        const game = gameMetas.find(g => g.id === picker.focus);
-        if (!game) return;
-        const count = (teamSetup.teamCount ?? 2) + (data.control === 'teams-add' ? 1 : -1);
-        if (count < 2 || count > (game.maxTeams ?? 2) || count > teamSetup.players.length) return;
-        teamSetup = { ...teamSetup, teamCount: count, manualTeamCount: true, players: splitTeams(teamSetup.players, roomAdapter.room.leader, game, count) }; reviseTeams();
       } else if (data.control === 'teams-switch' || (data.control === 'teams-move' && leader)) {
         const target = data.control === 'teams-switch' ? `seat-${String(actor.seat)}` : typeof data.value === 'string' ? data.value : '';
         const p = teamSetup.players.find(p => p.id === target);
         const game = gameMetas.find(g => g.id === picker.focus);
         if (!p || !game) return;
-        const destination = data.control === 'teams-switch' && typeof data.value === 'string' && /^[0-3]$/.test(data.value) ? Number(data.value) as TeamId : (((p.team ?? 0) + 1) % (teamSetup.teamCount ?? 2)) as TeamId;
+        if (data.control === 'teams-switch' && data.value !== undefined && (typeof data.value !== 'string' || !/^[0-3]$/.test(data.value))) return;
+        let destination = data.control === 'teams-switch' && typeof data.value === 'string' && /^[0-3]$/.test(data.value) ? Number(data.value) as TeamId : (((p.team ?? 0) + 1) % (teamSetup.teamCount ?? 2)) as TeamId;
+        if (data.control === 'teams-move') {
+          for (let offset = 1; offset < (teamSetup.teamCount ?? 2); offset++) {
+            const candidate = (((p.team ?? 0) + offset) % (teamSetup.teamCount ?? 2)) as TeamId;
+            if (teamSetup.players.filter(player => player.team === candidate).length < (game.maxTeamSize ?? Infinity)) { destination = candidate; break; }
+          }
+        }
         if (destination >= (teamSetup.teamCount ?? 2)) return;
         const result = switchTeam(teamSetup.players, target, destination, game);
         const team = TEAM_LABELS[p.team ?? 0];
@@ -227,6 +238,12 @@ export function createHost(deps: HostDependencies, changed: (input: Omit<LobbyIn
     if (!data || typeof data !== 'object' || Array.isArray(data)) return;
     const actor = roomAdapter.room.players.find(p => p.connectionId === id && p.disconnectedAt === null);
     if (!actor) return;
+    if (data.control === 'console-menu') {
+      const phase = roomAdapter.room.phase;
+      if (phase !== 'paused' && actor.seat !== roomAdapter.room.leader) return;
+      if ((phase === 'paused' || phase === 'results' || phase === 'lobby' && teamSetup?.screen !== 'teams' && (picker.screen === 'picker' || picker.screen === 'start') || phase === 'lobby' && teamSetup?.screen !== 'teams' && settingsOpen) && typeof data.key === 'string' && ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Enter', 'Escape'].includes(data.key)) deps.menuInput?.(data.key, actor.seat === roomAdapter.room.leader);
+      return;
+    }
     if (typeof data.control === 'string' && data.control.startsWith('console-settings-')) {
       if (roomAdapter.room.phase !== 'lobby' || picker.screen !== 'lobby' || actor.seat !== roomAdapter.room.leader) return;
       const action = data.control.slice('console-settings-'.length);
@@ -243,8 +260,9 @@ export function createHost(deps: HostDependencies, changed: (input: Omit<LobbyIn
     const base = pickerView(picker, roomAdapter.room, gameMetas);
     const message = pairing === 'closed-room' && roomAdapter.room.phase === 'lobby' ? { ...base, reason: CLOSED_ROOM_REASON } : base;
     for (const player of roomAdapter.room.players) if (player.disconnectedAt === null) {
-      if (!isLocalSeat(player)) peers.get(player.connectionId)?.sendHost({ v: 1, t: 'view', rev: 0, view: { kind: 'room-players', players: roomAdapter.room.players.filter(p => !isLocalSeat(p)).map(p => ({ seat: p.seat, name: p.name, connected: p.disconnectedAt === null })) } });
+      if (!isLocalSeat(player)) peers.get(player.connectionId)?.sendHost({ v: 1, t: 'view', rev: 0, view: { kind: 'room-players', leaderName: roomAdapter.room.players.find(p => p.seat === roomAdapter?.room.leader)?.name ?? null, players: roomAdapter.room.players.filter(p => !isLocalSeat(p)).map(p => ({ seat: p.seat, name: p.name, connected: p.disconnectedAt === null })) } });
       peers.get(player.connectionId)?.sendHost(message);
+      if (settingsOpen && latestSettings && roomAdapter.room.phase === 'lobby' && picker.screen === 'lobby') peers.get(player.connectionId)?.sendHost({ v: 1, t: 'view', rev: 0, view: { ...latestSettings } });
     }
   }
   let loadAttempt = 0;
@@ -297,8 +315,8 @@ export function createHost(deps: HostDependencies, changed: (input: Omit<LobbyIn
       (game.teams === 'required' || teamsRequired(gamePlayers(game, room).length, game) || teamSetup?.enabled)) {
       if (gamePlayers(game, room).length < Math.max(2, game.players.min) || gamePlayers(game, room).length > game.players.max) return;
       teamSetup = { kind: 'team-setup', revision: ++teamRevision, screen: 'teams', enabled: true,
-        teamCount: savedTeams?.teamCount ?? defaultTeamCount(playingRoom(room).players.length, game), maxTeams: game.maxTeams ?? 2, manualTeamCount: Boolean(savedTeams?.manualTeamCount),
-        players: savedTeams ? reconcileTeams(savedTeams.players, roomPlayers(playingRoom(room)), room.leader, game, savedTeams.teamCount) : splitTeams(roomPlayers(playingRoom(room)), room.leader, game), error: null }; sendTeams(); publish(); return;
+        teamCount: defaultTeamCount(playingRoom(room).players.length, game), maxTeams: game.maxTeams ?? 2,
+        players: savedTeams ? reconcileTeams(savedTeams.players, roomPlayers(playingRoom(room)), room.leader, game) : splitTeams(roomPlayers(playingRoom(room)), room.leader, game), error: null }; sendTeams(); publish(); return;
     }
     const before = picker;
     picker = pickerInput(picker, roomAdapter.room, gameMetas, id, message.input, message.revision);
@@ -322,16 +340,17 @@ export function createHost(deps: HostDependencies, changed: (input: Omit<LobbyIn
         if (!stopped && loading === loadAttempt && picker.screen === 'starting' && roomAdapter?.room.phase === 'lobby') {
           const allowRunningJoin = deps.session?.allowsRunningJoin?.(teamsInUse) ?? ((gameMetas.find(meta => meta.id === gameId)?.midGameJoin ?? false) && !teamsInUse);
           runningAllowsJoin = allowRunningJoin;
+          if (!sessionRegistrations[gameId]?.roundAfterSelection) {
           const rotated = rotateMusic(snapshot?.musicRotation ?? {}, gameMetas.find(meta => meta.id === gameId) ?? { id: gameId });
           if (snapshot) snapshot.musicRotation = rotated.indices;
           selectMusic(rotated.track ?? '');
+          }
           roomAdapter.host({ type: 'phase', phase: 'playing', allowRunningJoin });
         }
       }).catch(() => {
         if (stopped || loading !== loadAttempt || picker.screen !== 'starting' || picker.focus !== gameId) return;
         picker = pickerFailed(picker, gameMetas);
-        const playing = playingRoom(roomAdapter?.room ?? createRoom()).players;
-        openSetup(playing.length > 1 && playing.every(p => p.team !== null));
+        openSetup(leaderTeamsChoice);
         sendPicker(); publish();
       });
     }
@@ -442,10 +461,10 @@ export function createHost(deps: HostDependencies, changed: (input: Omit<LobbyIn
           if (room.phase !== 'playing' && room.phase !== 'paused') selectMusic('music-a-kopitiam');
           if (snapshot) snapshot.scores = Object.fromEntries(Object.entries(snapshot.scores).filter(([id]) => room.players.some(p => id === `seat-${String(p.seat)}`)));
           if (!room.players.length) { savedTeams = null; teamNotices.clear(); teamSetup = null; teamRevision++; sendTeams(); }
-          if (savedTeams && !confirmingTeams) savedTeams = { ...savedTeams, players: reconcileTeams(savedTeams.players, roomPlayers(playingRoom(room)), room.leader, gameMetas.find(g => g.id === picker.focus), savedTeams.manualTeamCount ? savedTeams.teamCount : undefined), teamCount: savedTeams.manualTeamCount ? Math.min(savedTeams.teamCount ?? 2, Math.max(2, playingRoom(room).players.length)) : defaultTeamCount(playingRoom(room).players.length, gameMetas.find(g => g.id === picker.focus)) };
+          if (savedTeams && !confirmingTeams) savedTeams = { ...savedTeams, players: reconcileTeams(savedTeams.players, roomPlayers(playingRoom(room)), room.leader, gameMetas.find(g => g.id === picker.focus)), teamCount: defaultTeamCount(playingRoom(room).players.length, gameMetas.find(g => g.id === picker.focus)) };
           if (teamSetup?.screen === 'teams') {
             teamNotices.clear();
-            teamSetup = { ...teamSetup, players: reconcileTeams(teamSetup.players, roomPlayers(playingRoom(room)), room.leader, gameMetas.find(g => g.id === picker.focus), teamSetup.manualTeamCount ? teamSetup.teamCount : undefined), error: null, teamCount: teamSetup.manualTeamCount ? Math.min(teamSetup.teamCount ?? 2, Math.max(2, playingRoom(room).players.length)) : defaultTeamCount(playingRoom(room).players.length, gameMetas.find(g => g.id === picker.focus)), revision: ++teamRevision };
+            teamSetup = { ...teamSetup, players: reconcileTeams(teamSetup.players, roomPlayers(playingRoom(room)), room.leader, gameMetas.find(g => g.id === picker.focus)), error: null, teamCount: defaultTeamCount(playingRoom(room).players.length, gameMetas.find(g => g.id === picker.focus)), revision: ++teamRevision };
           }
           if (teamSetup?.screen === 'choice') {
             const wasEnabled = teamSetup.enabled; updateSettingsView();
@@ -471,7 +490,7 @@ export function createHost(deps: HostDependencies, changed: (input: Omit<LobbyIn
   }
   function restoreTeamChoice(): void {
     if (teamSetup?.screen === 'choice') return;
-    openSetup(savedTeams?.enabled ?? gameMetas.find(g => g.id === picker.focus)?.teams === 'required', false);
+    openSetup(leaderTeamsChoice, false);
     teamNotices.clear(); sendTeams();
   }
   function continueResults(): void {
@@ -501,10 +520,12 @@ export function createHost(deps: HostDependencies, changed: (input: Omit<LobbyIn
   return {
     start, playAgain, continueResults,
     settingsView(value: PhoneSettings): void {
+      settingsOpen = false;
+      latestSettings = undefined;
       if (roomAdapter?.room.phase !== 'lobby' || picker.screen !== 'lobby') return;
-      const leaderSeat = roomAdapter.room.leader;
-      const leader = roomAdapter.room.players.find(p => p.seat === leaderSeat && p.disconnectedAt === null);
-      if (leader) peers.get(leader.connectionId)?.sendHost({ v: 1, t: 'view', rev: 0, view: { ...value } });
+      settingsOpen = value.screen === 'settings';
+      latestSettings = value;
+      for (const player of roomAdapter.room.players) if (player.disconnectedAt === null) peers.get(player.connectionId)?.sendHost({ v: 1, t: 'view', rev: 0, view: { ...value } });
     },
     joinLocal(peer: ReconnectHostPeer & SessionPeer): boolean {
       if (!roomAdapter || pairing !== 'ready' || roomAdapter.room.phase !== 'lobby') return false;
@@ -519,7 +540,7 @@ export function createHost(deps: HostDependencies, changed: (input: Omit<LobbyIn
       deps.session?.dropped?.(LOCAL_CONNECTION);
     },
     // Setup only: these are exactly the actions the authenticated leader can perform.
-    keyboard(action: PickerInput | 'teams-toggle' | 'teams-back' | 'teams-start' | 'teams-add' | 'teams-remove' | 'teams-move' | 'pause' | 'resume' | 'quit', value?: string): void {
+    keyboard(action: PickerInput | 'teams-toggle' | 'teams-back' | 'teams-start' | 'teams-move' | 'pause' | 'resume' | 'quit', value?: string): void {
       if (!roomAdapter || (pairing !== 'ready' && pairing !== 'closed-room')) return;
       const leader = roomAdapter.room.players.find(p => p.seat === roomAdapter?.room.leader && p.disconnectedAt === null);
       if (!leader) return;
@@ -534,7 +555,12 @@ export function createHost(deps: HostDependencies, changed: (input: Omit<LobbyIn
     removePlayer(seat: number): void { roomAdapter?.host({ type: 'remove', seat }); },
     leaderInput(connection: string, action: PickerInput, revision = picker.revision): void { input(connection, { v: 1, t: 'picker-input', input: action, revision }); },
     roomInput(event: HostEvent): void { roomAdapter?.host(event); },
-    sessionEvent(event: SessionEvent): void {
+    sessionEvent(event: AppSessionEvent): void {
+      if (event.roundStarted && pairing !== 'closed-room') {
+        const rotated = rotateMusic(snapshot?.musicRotation ?? {}, gameMetas.find(meta => meta.id === picker.focus) ?? { id: picker.focus });
+        if (snapshot) snapshot.musicRotation = rotated.indices;
+        selectMusic(rotated.track ?? '');
+      }
       if (event.type === 'waiting') return; // Presentation/status only; not a match lifecycle transition.
       if (event.type === 'paused') roomAdapter?.host({ type: 'phase', phase: event.paused ? 'paused' : 'playing', allowRunningJoin: runningAllowsJoin });
       else if (event.type === 'results') {
@@ -552,7 +578,8 @@ export function createHost(deps: HostDependencies, changed: (input: Omit<LobbyIn
       else {
         deps.session?.stop?.(); discardTeams();
         roomAdapter?.host({ type: 'phase', phase: 'lobby', allowRunningJoin: false });
-        picker = pairing === 'closed-room' ? { ...picker, screen: 'lobby', revision: picker.revision + 1 } : event.type === 'error' ? pickerFailed(picker, gameMetas) : { ...picker, screen: 'picker', revision: picker.revision + 1 };
+        picker = pairing === 'closed-room' ? { ...picker, screen: 'lobby', revision: picker.revision + 1 } : event.type === 'error' ? pickerFailed(picker, gameMetas) : { ...picker, screen: event.returnToSetup ? 'start' : 'picker', revision: picker.revision + 1 };
+        if (event.returnToSetup && picker.screen === 'start') openSetup(gameMetas.find(game => game.id === picker.focus)?.teams === 'required');
         sendPicker(); publish();
       }
     },

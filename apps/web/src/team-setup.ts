@@ -9,7 +9,7 @@ interface TeamSetupBase {
   kind: 'team-setup'; revision: number; enabled: boolean;
   players: PlayerInfo[]; error: string | null;
   notice?: string | null; refused?: boolean;
-  teamCount?: number; manualTeamCount?: boolean; maxTeams?: number; teamsLocked?: boolean;
+  teamCount?: number; maxTeams?: number; teamsLocked?: boolean;
 }
 export type TeamSetupView = TeamSetupBase & (
   { screen: 'choice'; teamsOffered: boolean; teamsReason: string | null; settings: SettingsView | null } |
@@ -32,5 +32,13 @@ export function teamSetupView(value: unknown): TeamSetupView | null {
     ('teamsReason' in value && value.teamsReason !== null && typeof value.teamsReason !== 'string') ||
     ('settings' in value && value.settings !== null && !validSettingsView(value.settings)) ||
     !('error' in value) || (value.error !== null && typeof value.error !== 'string')) return null;
-  return value as TeamSetupView;
+  const view = value as TeamSetupView;
+  if ([view.teamCount, view.maxTeams].some(count => count !== undefined && (!Number.isInteger(count) || count < 2 || count > 4)) ||
+    (view.teamsLocked !== undefined && typeof view.teamsLocked !== 'boolean') ||
+    view.players.some((player: unknown) => {
+      if (player === null || typeof player !== 'object') return true;
+      const team = 'team' in player ? player.team : undefined;
+      return team === undefined ? view.screen === 'teams' : typeof team !== 'number' || !Number.isInteger(team) || team < 0 || team >= (view.teamCount ?? 2);
+    })) return null;
+  return view;
 }

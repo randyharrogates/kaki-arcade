@@ -32,6 +32,8 @@ export function loadLevel(data: unknown, seed: number, players: readonly PlayerI
   if (players.length < 1 || players.length > 8 || new Set(players.map(p => p.id)).size !== players.length) problems.push('Choose 1 to 8 cooks with distinct ids.');
   if (problems.length) return { problems };
   const definition = data as LevelDefinition;
+  const versus = definition.kitchens.length === 2 && definition.twists.some(t => ['shared-pantry', 'trade-across', 'gold-order', 'sabo'].includes(t.kind));
+  if (versus && (players.some(p => p.team === undefined) || [0, 1].some(team => !players.some(p => p.team === team) || players.filter(p => p.team === team).length > 4))) return { problems: ['Versus needs one to four people per team.'] };
   if (definition.kitchens.length === 2 && players.some(p => p.team !== undefined)) {
     const used = new Set<number>();
     for (const [i, player] of [...players].sort((a, b) => a.seat - b.seat).entries()) {
@@ -43,6 +45,6 @@ export function loadLevel(data: unknown, seed: number, players: readonly PlayerI
     if (problems.length) return { problems };
   }
   const level = compileLevel(definition);
-  return { problems: [], state: ensureOrders(prepareStations(initialLevelState(level, seed, players))) };
+  return { problems: [], state: ensureOrders(prepareStations({ ...initialLevelState(level, seed, players), ...(versus ? { versus: true } : {}) })) };
 }
 

@@ -14,16 +14,32 @@ export function HostGameScreen({ Screen, ready, starting, ...options }: ScreenPr
 }
 function MountedScreen({ Screen, ready, starting, ...options }: ScreenProps & { Screen: MountedHostScreen; ready?: ((error?: unknown) => void) | undefined; starting?: ComponentChildren }) {
   const [loading, setLoading] = useState(true);
-  const root = useMemo(() => document.createElement('div'), [Screen]);
-  const mounted = useRef<ReturnType<MountedHostScreen['mount']> | undefined>(undefined);
+  const root = useMemo(() => { const element = document.createElement('div'); element.style.position = 'relative'; element.style.height = '100%'; return element; }, []);
+  interface Prepared { node: HTMLDivElement; screen: ReturnType<MountedHostScreen['mount']> }
+  const visible = useRef<Prepared | undefined>(undefined);
+  const mounted = useRef<Prepared | undefined>(undefined);
   useLayoutEffect(() => {
     let active = true;
-    const screen = Screen.mount(root, options);
-    mounted.current = screen;
-    void screen.ready.then(() => { if (active) { setLoading(false); ready?.(); } }, (error: unknown) => { if (active) ready?.(error); });
-    return () => { active = false; mounted.current = undefined; screen.destroy(); };
+    const node = document.createElement('div');
+    node.style.position = 'absolute'; node.style.inset = '0'; node.style.height = '100%';
+    node.style.visibility = 'hidden'; root.append(node);
+    const prepared = { node, screen: Screen.mount(node, options) };
+    mounted.current = prepared;
+    setLoading(!visible.current);
+    void prepared.screen.ready.then(() => {
+      if (!active) return;
+      visible.current?.screen.destroy(); visible.current?.node.remove();
+      visible.current = prepared; node.style.visibility = '';
+      setLoading(false); ready?.();
+    }, (error: unknown) => { if (active) ready?.(error); });
+    return () => {
+      active = false;
+      if (visible.current !== prepared) { prepared.screen.destroy(); node.remove(); }
+      if (mounted.current === prepared) mounted.current = undefined;
+    };
   }, [Screen, root]);
-  useLayoutEffect(() => { mounted.current?.update(options); }, [options.view, options.width, options.height, options.sound, options.soundHistory, options.detail, options.localLeader, options.contentBounds]);
+  useLayoutEffect(() => () => { visible.current?.screen.destroy(); visible.current?.node.remove(); visible.current = undefined; }, []);
+  useLayoutEffect(() => { mounted.current?.screen.update(options); }, [options.clockResync, options.view, options.width, options.height, options.sound, options.soundHistory, options.detail, options.localLeader, options.contentBounds]);
   const attach = useCallback((element: HTMLDivElement | null): void => {
     if (element && root.parentNode !== element) element.appendChild(root);
   }, [root]);

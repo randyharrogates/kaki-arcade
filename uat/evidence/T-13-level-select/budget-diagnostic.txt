@@ -1,0 +1,9 @@
+DIAGNOSTIC ONLY: original build JS plus corrected generated manifest in a temporary copy. Final hand-off JS has not been rebuilt.
+PERF-022 shell: 840744 bytes gzip / 1500000
+PERF-022 /privacy: 737749 bytes gzip / 1500000
+PERF-022 /credits: 737749 bytes gzip / 1500000
+PERF-022 /tv-help: 729174 bytes gzip / 1500000
+PERF-023 tabao-rush: 6970656 bytes gzip / 8000000 (largest round: zi-char-toast-shift)
+PERF-023 peek-poker: 4046685 bytes gzip / 8000000 (largest round: peek-poker)
+PERF-023 rabakz: 7541508 bytes gzip / 8000000 (largest round: rabakz)
+Diagnostic budgets passed. This is not a passing pnpm run build.

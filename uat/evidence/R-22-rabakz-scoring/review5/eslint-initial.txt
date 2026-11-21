@@ -1,0 +1,6 @@
+
+/Users/randy/projects/personal/web-apps/kaki-arcade-wt/R-22/apps/web/src/session-adapter.ts
+  159:32  error  '_omit' is assigned a value but never used  @typescript-eslint/no-unused-vars
+
+✖ 1 problem (1 error, 0 warnings)
+
