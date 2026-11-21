@@ -137,16 +137,48 @@ export default async function phonePolish(h) {
         await h.until(async () => (await view()).phase !== 'reveal', { label: 'after reveal', timeoutMs: 10000 });
         if (round === 5) {
           assert.equal((await view()).phase,'scoreboard');
+          // Count-up uses the paused host clock; sample rendered totals before reading places.
+          const rows = h.host.locator('.rz-results:not([inert]) .rz-rank');
+          const readScores = () => rows.locator('.rz-total').allTextContents();
+          let settled = await readScores(), stableMs = 0, elapsedMs = 0;
+          while (stableMs < 500 && elapsedMs < 3000) {
+            await h.host.clock.runFor(100);
+            await leader.waitForTimeout(30);
+            const next = await readScores();
+            stableMs = next.length === phones.length && JSON.stringify(next) === JSON.stringify(settled) ? stableMs + 100 : 0;
+            settled = next; elapsedMs += 100;
+          }
+          assert.ok(stableMs >= 500, 'app fault: TV scoreboard count-up did not settle within 3000 ms');
+          assert.equal((await view()).phase,'scoreboard','Count-up must settle on the scoreboard');
+          const totals = await view();
+          for (const player of totals.players) {
+            const row = rows.filter({has:h.host.getByText(player.name,{exact:true})});
+            assert.equal(await row.locator('.rz-total').textContent(),String(player.score),'app fault: settled TV player score');
+          }
           await continueChoice();
           await h.settleAnimations(leader);
           await h.shot(`${mode}-continue`,leader);
           await h.shot(`${mode}-continue-hint-tv`);
-          const totals = await view();
           for (const [i,phone] of phones.entries()) {
             const player = totals.players[i]; assert.ok(player);
             const expected = placing(totals,player,teams);
-            await panel(phone).getByText(expected,{exact:true}).waitFor();
-            if (teams) await panel(phone).getByText(`${player.team === 0 ? 'Red' : 'Blue'} team`,{exact:true}).waitFor();
+            if (phone === leader) {
+              // D-355/D-400: the leader has the remote, so its place is on the TV.
+              // Team scoreboard player rows rank members within their own team.
+              const peers = teams ? totals.players.filter(p => p.team === player.team) : totals.players;
+              const rank = 1 + peers.filter(p => p.score > player.score).length;
+              const tvPlace = `${peers.filter(p => p.score === player.score).length > 1 ? '=' : ''}${String(rank)}`;
+              const row = rows.filter({has:h.host.getByText(player.name,{exact:true})});
+              assert.equal(await row.locator('.rz-place').textContent(),tvPlace,'Leader place on TV scoreboard row');
+              if (teams) {
+                const team = required(player.team,'leader team');
+                const teamPanel = h.host.locator('.rz-team-panel').filter({has:h.host.getByText(`${team === 0 ? 'Red' : 'Blue'} team`,{exact:true})});
+                assert.equal(await teamPanel.locator(':scope > span').first().textContent(),expected.replace(/st|nd$/u,''),'Leader team place on TV');
+              }
+            } else {
+              await panel(phone).getByText(expected,{exact:true}).waitFor();
+              if (teams) await panel(phone).getByText(`${player.team === 0 ? 'Red' : 'Blue'} team`,{exact:true}).waitFor();
+            }
             await h.settleAnimations(phone);
             await h.shot(`${mode}-place-phone${String(i+1)}`,phone);
           }

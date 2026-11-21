@@ -1681,3 +1681,45 @@ Integrator: rerun R-15-team-chips with eight phones, inspect the existing
 reveal captures and confirm the outstanding TV reveal count-up totals
 settle check. Report any new settled-total failure as an app fault rather
 than bypassing it. Runtime and visual acceptance remain unclaimed.
+
+## Round 34 — R-19 scoreboard remote and settled places (2026-11-22)
+
+- R-19-rabakz-phone-polish (RZ-016, RZ-031, RZ-032, PLAT-022;
+  D-355/D-400): read rerun5 log at
+  /tmp/claude-502-rerun5-logs/R-19-rabakz-phone-polish.log and inspected
+  rerun5-1122/13-host-failure.png, 14-phone1-failure.png and
+  15-phone2-failure.png in ../X-14/uat/evidence/R-19-rabakz-phone-polish/.
+  The script waits for =2nd in the leader's private panel, but that phone
+  correctly shows Watch the TV, D-pad, Choose and Back. The non-leader
+  shows Place 1st / Score 60; TV Points is still counting at 11 toward 60.
+  This is a script expectation/paused-clock fault, not evidence of an app fault.
+- In both FFA and teams, advance the paused host clock in 100 ms samples
+  until all three rendered player totals remain stable for 500 ms (3000 ms
+  bound), then require each total to equal its public final score before
+  reading any places or capturing the scoreboard. Failure to settle or a
+  settled score mismatch is reported as an app fault.
+- Keep the existing leader remote assertions and non-leader private place
+  and team-label assertions. Skip only the leader's private-panel place:
+  assert its named TV scoreboard row's numeric/tied place instead. Team
+  rows rank members within their team; additionally assert the leader's
+  team place in the TV team panel against the phone-style team placing.
+  Existing screenshot names and capture order are retained, including the
+  leader remote in the place-phone1 capture. Final results checks are unchanged.
+
+### Validation
+
+Sequential checks with VITEST_MAX_WORKERS=2 and
+PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false: pnpm exec tsc -b passed;
+ESLint on uat/slices/R-19-rabakz-phone-polish.mjs passed; design lint passed
+(738 files). No tools/uat files changed, so no changed-helper unit tests
+apply. No git, DOM/browser tests or pnpm uat ran; no app files changed.
+
+### Close-out and Requests
+
+Integrator: rerun R-19 with three phones and inspect FFA and teams captures:
+locked out, wrong/right and success-pulse strip, leader Continue remote,
+TV hint/settled scoreboard, three phone places/remotes, final Continue hint
+and three final phone results (RZ-016/RZ-031/RZ-032/PLAT-022). Existing
+10-question matches and phone count remain unchanged; added count-up
+sampling is bounded to three seconds of host time per mode. Runtime and
+visual acceptance await the rerun; no new runtime evidence was produced.
