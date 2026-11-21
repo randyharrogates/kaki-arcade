@@ -28,6 +28,7 @@ class Transport implements SessionTransport {
   fences = new Map<string, number | null>();
   sendLayout(connection: string, layout: ControllerLayout): boolean { this.messages.push({ connection, type: 'layout', value: layout }); return true; }
   sendPrivateView(connection: string, view: PrivateView | null): boolean { this.messages.push({ connection, type: 'view', value: view }); return true; }
+  waiting(connection: string, message: string | null, countdown: number | null): void { this.messages.push({ connection, type: 'waiting', value: { message, countdown } }); }
   status(c: string, paused: boolean, generation: number): void { this.statuses.set(c, { paused, generation }); }
   fence(c: string, seq: number | null): void { this.fences.set(c, seq); }
   subscribe(fn: (e: SessionTransportEvent) => void): () => void { this.receive = fn; return () => { this.receive = () => { /* Idle fake. */ }; }; }
@@ -354,4 +355,42 @@ it.each(['unchanged', 'disabled', 'absent', 'descriptor'] as const)('C-49 game r
   expect(s.session.state?.actions).toEqual(change === 'unchanged' ? ['seat-1:answer:0', 'seat-2:answer:3'] : ['seat-1:answer:0']);
   expect(s.session.tapDrops.superseded).toBe(change === 'unchanged' ? 0 : 1);
   if (change === 'unchanged') expect(s.log[1]?.actions[0]?.revision).toBe(1);
+});
+
+it('PLAT-008 PLAT-034 sends no waiting views during ordinary match room updates', () => {
+  const s = setup(3);
+  for (let i = 0; i < 40; i++) { s.session.updateRoom(s.room); s.frame(); }
+  expect(s.transport.messages.filter(m => m.type === 'waiting')).toEqual([]);
+});
+it('PLAT-008 PLAT-034 de-duplicates waits and countdowns and resynchronises reconnected phones', () => {
+  const s = setup(3, fixture, 100000);
+  const waiting = (id: string) => s.transport.messages.filter(m => m.type === 'waiting' && m.connection === id).map(m => m.value);
+  let room = applyHostEvent(s.room, { type: 'disconnect', seat: 3 }, 0).state;
+  s.session.updateRoom(room); s.frame(3001);
+  const message = 'Waiting for Guest 3 to rejoin';
+  for (let i = 0; i < 3; i++) s.session.updateRoom(room);
+  expect(waiting('c1')).toEqual([{ message, countdown: null }]);
+  expect(waiting('c2')).toEqual(waiting('c1'));
+  s.transport.receive({ type: 'connection', connectionId: 'c2', connected: false });
+  s.transport.receive({ type: 'connection', connectionId: 'c2', connected: true });
+  expect(waiting('c2')).toHaveLength(2);
+  expect(waiting('c2').at(-1)).toEqual({ message, countdown: null });
+  room = applyPhoneEvent(room, { deviceId: 'd2', connectionId: 'new2' }, { type: 'resume', seatToken: '2'.repeat(32) }, 0).state;
+  s.session.updateRoom(room);
+  expect(waiting('new2')).toEqual([{ message, countdown: null }]);
+  room = applyPhoneEvent(room, { deviceId: 'd3', connectionId: 'new3' }, { type: 'resume', seatToken: '3'.repeat(32) }, 0).state;
+  s.session.updateRoom(room);
+  for (let i = 0; i < 3; i++) { s.session.updateRoom(room); s.frame(1000); }
+  expect(waiting('c1')).toEqual([... [null, 3, 2, 1].map(countdown => ({ message, countdown })), { message: null, countdown: null }]);
+  expect(waiting('new3')[0]).toEqual({ message, countdown: 3 });
+  s.session.updateRoom(room);
+  expect(waiting('new2').at(-1)).toEqual({ message: null, countdown: null });
+  const count = waiting('new2').length;
+  s.transport.receive({ type: 'connection', connectionId: 'new2', connected: false });
+  s.transport.receive({ type: 'connection', connectionId: 'new2', connected: true });
+  expect(waiting('new2')).toHaveLength(count + 1);
+  expect(waiting('new2').at(-1)).toEqual({ message: null, countdown: null });
+  room = applyPhoneEvent(room, { deviceId: 'd2', connectionId: 'again2' }, { type: 'resume', seatToken: '2'.repeat(32) }, 0).state;
+  s.session.updateRoom(room);
+  expect(waiting('again2')).toEqual([{ message: null, countdown: null }]);
 });
