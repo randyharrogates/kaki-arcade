@@ -2,6 +2,9 @@
 
 Newest first. One entry per closed slice, naming the requirement IDs.
 
+## 2026-11-21 — T-22 phone/rules boundary merged
+- Phones no longer load anything from Wok Kaki's rules folder: the phone picture declarations moved to a data-only module, and a test walks the phone-side import graph (found by the batch rerun of C-09). (TR-064, PLAT-020)
+
 ## 2026-11-21 — K-13 controller layout checks merged
 - The stick and four-button ring now shrinks its gap before its buttons (D-306): Wok Kaki's phone buttons are 108/110/121 px with 13/21/21 px gaps at 667/844/932 wide. Layouts too big for the phone are scaled and centred so nothing is cut off (D-384). "Not now" on the motion prompt is styled like its sibling. Controller UAT scripts follow the current decisions. (CTRL-002, CTRL-007)
 
