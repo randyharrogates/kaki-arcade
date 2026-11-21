@@ -2397,3 +2397,7 @@ prefix; (c) change the UAT script to stop using the override. Chosen (a): smalle
 arena, and init already compiles by the TV Teams choice (TR-058). Production never passes the override. The host setup
 boundary now logs the rejected loader's error and lets its own follow-up errors surface instead of relabelling them as a
 settings failure. Evidence: `/tmp/claude-502-c70-evidence/X-13-wok-kaki-versus/ (c70-diag, c70-fix), copied before the worktree was removed.
+
+## D-410 — Versus room code is placed against reserved HUD regions (C-71, 2026-11-22)
+
+The room code covered the Blue team chip because the Wok Kaki HUD published one combined box, which blocked every corner and forced the fallback. Measuring visible leaves fixed the chip but placed the code at the bottom right, over Blue's order row, where orders 2–5 arrive mid-round. Options: (a) reserve each team's full five-slot order row, the clock and both chips before the round, so the code is placed once and never covers later content (chosen: PLAT-034 says it never covers content and nothing jumps mid-round); (b) re-place the code whenever orders change (it would move during play); (c) shrink the order row (changes the designed HUD). Result: the compact code sits in the free top band between the chips, ≥21 px clear (stills arena-1/2/3 at 1920 in issue/C-71 evidence). Co-op reserves its six slots the same way without moving an already clear code.
