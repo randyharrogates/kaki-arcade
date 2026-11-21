@@ -1,0 +1,99 @@
+
+ RUN  v4.1.12 /Users/randy/projects/personal/web-apps/kaki-arcade-wt/R-22
+
+ ❯ games/rabakz/src/session.test.ts (6 tests | 1 failed) 2701ms
+   × RZ-004 emits drops held in reveal before the next real question starts 6ms
+ ❯ packages/platform/src/session/c10-review.test.ts (29 tests | 1 failed) 67ms
+   × PLAT-025 D-082 later room team assignment preserves the seated game team 4ms
+ ❯ packages/platform/src/session/c10-round2.test.ts (9 tests | 1 failed) 77ms
+     × R5 room team changes keep game teams fixed without duplicate joins (D-082) 10ms
+ ❯ packages/platform/src/session/c10-round3.test.ts (6 tests | 1 failed) 33ms
+     × Q3 team frozen: change, null, reassign → no join/leave, enough() agrees with game 5ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  games/rabakz/src/session.test.ts > RZ-004 emits drops held in reveal before the next real question starts
+AssertionError: expected 'question' to be 'reveal' // Object.is equality
+
+Expected: "reveal"
+Received: "question"
+
+ ❯ games/rabakz/src/session.test.ts:95:34
+     93|   t.tap('seat-1', 'skip');
+     94|   t.session.advance(1000 / 60);
+     95|   expect(t.session.state?.phase).toBe('reveal');
+       |                                  ^
+     96|   t.session.advance(1000 / 60 * 8); // hold a 33 ms remainder in reveal
+     97|   expect(t.events.filter(e => e.type === 'clock-resync')).toHaveLength…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  packages/platform/src/session/c10-review.test.ts > PLAT-025 D-082 later room team assignment preserves the seated game team
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ packages/platform/src/session/c10-review.test.ts:235:28
+    233|   expect(seen).toEqual([]);
+    234|   expect(s.session.state?.players.filter(p => p.id === 'seat-2')).toEq…
+    235|   expect(s.session.paused).toBe(false);
+       |                            ^
+    236| });
+    237|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  packages/platform/src/session/c10-round2.test.ts > C-10 round 2 variations > R5 room team changes keep game teams fixed without duplicate joins (D-082)
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ packages/platform/src/session/c10-round2.test.ts:122:30
+    120|     expect(inGame[0]?.team).toBe(1);
+    121|     expect(seen).toHaveLength(0);
+    122|     expect(s.session.paused).toBe(false);
+       |                              ^
+    123|   });
+    124|   it('R6 a seated team stays fixed through a room team reset (D-082)',…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  packages/platform/src/session/c10-round3.test.ts > C-10 round 3 > Q3 team frozen: change, null, reassign → no join/leave, enough() agrees with game
+AssertionError: expected { joins: +0, leaves: +0, …(2) } to deeply equal { joins: +0, leaves: +0, …(2) }
+
+- Expected
++ Received
+
+  {
+    "joins": 0,
+    "leaves": 0,
+-   "paused": false,
+-   "step": 3,
++   "paused": true,
++   "step": 2,
+  }
+
+ ❯ packages/platform/src/session/c10-round3.test.ts:96:79
+     94|     room = applyHostEvent(room, { type: 'team', seat: 2, team: 'red' }…
+     95|     s.run(1);
+     96|     expect({ joins, leaves, paused: s.session.paused, step: s.session.…
+       |                                                                               ^
+     97|     room = join(room, 3); s.session.updateRoom(room); expect(joins).to…
+     98|     room = applyHostEvent(room, { type: 'team', seat: 3, team: 'blue' …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  4 failed | 31 passed (35)
+      Tests  4 failed | 509 passed (513)
+   Start at  15:20:21
+   Duration  69.02s (transform 1.19s, setup 0ms, import 4.19s, tests 76.71s, environment 2ms)
+

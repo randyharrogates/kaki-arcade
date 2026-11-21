@@ -44,7 +44,6 @@ it('RZ-004 dropped eight-second frame resends authoritative time to every connec
   expect(correction?.type).toBe('clock-resync');
   if (correction?.type !== 'clock-resync') throw new Error('Missing correction');
   expect(correction.sequence).toBe(1);
-  expect(correction.fromStep).toBe(before);
   expect(correction.droppedMs).toBeCloseTo(7900);
   t.session.advance(1000 / 60);
   expect(t.transport.sent.filter(s => s.type === 'layout')).toHaveLength(6);
@@ -60,33 +59,33 @@ it('RZ-004 retains unpaused timer controls and limits resends to timer seats onc
   t.session.advance(200);
   expect(t.transport.sent.filter(s => s.type === 'layout')).toHaveLength(initial + 1);
   for (let i = 0; i < 4; i++) t.session.advance(200);
-  expect(t.events.filter(e => e.type === 'clock-resync')).toHaveLength(1);
+  expect(t.events.filter(e => e.type === 'clock-resync')).toHaveLength(5);
   t.session.advance(200);
-  expect(t.events.filter(e => e.type === 'clock-resync')).toHaveLength(2);
+  expect(t.events.filter(e => e.type === 'clock-resync')).toHaveLength(6);
   expect(t.transport.sent.filter(s => s.type === 'layout')).toHaveLength(initial + 2);
 });
 
-it('RZ-004 resume discards drops held by the resync throttle', () => {
+it('RZ-004 resume discards a sub-threshold remainder', () => {
   const t = twin({ game: fixture, seed: 1, players: 3, settings: { steps: 10000 } });
   t.session.advance(200);
-  t.session.advance(200);
+  t.session.advance(1000 / 60 * 8); // two dropped steps, below 100 ms
   expect(t.events.filter(e => e.type === 'clock-resync')).toHaveLength(1);
   t.session.pause('seat-1');
   t.session.resume('seat-1');
   t.session.advance(800);
   const corrections = t.events.filter(e => e.type === 'clock-resync');
   expect(corrections).toHaveLength(2);
-  expect(corrections[1]).toMatchObject({ droppedMs: 700 });
+  expect(corrections[1]?.droppedMs).toBeCloseTo(700);
 });
 
-
-it('RZ-004 throttled corrections retain the tick where the held drop began', () => {
+it('RZ-004 emits each threshold crossing without throttling the TV', () => {
   const t = twin({ game: fixture, seed: 1, players: 3, settings: { steps: 10000 } });
   t.session.advance(200);
-  const heldFrom = t.session.step;
   t.session.advance(200);
   t.session.advance(800);
   const corrections = t.events.filter(e => e.type === 'clock-resync');
-  expect(corrections).toHaveLength(2);
-  expect(corrections[1]).toMatchObject({ fromStep: heldFrom, droppedMs: 800 });
+  expect(corrections).toHaveLength(3);
+  expect(corrections.map(e => e.sequence)).toEqual([1, 2, 3]);
+  expect(corrections[1]?.droppedMs).toBeCloseTo(100);
+  expect(corrections[2]?.droppedMs).toBeCloseTo(700);
 });

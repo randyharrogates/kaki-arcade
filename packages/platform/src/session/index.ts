@@ -36,7 +36,7 @@ export type SessionEvent =
   | { type: 'error'; seed: number; step: number; operation: string }
   | { type: 'picker' }
   | { type: 'paused'; paused: boolean }
-  | { type: 'clock-resync'; droppedMs: number; sequence: number; fromStep: number }
+  | { type: 'clock-resync'; droppedMs: number; sequence: number }
   | { type: 'waiting'; message: string | null; countdown: number | null };
 /** Host-only lifecycle log supplements sampled ticks for replay across room and pause changes. */
 export type SessionInput = MatchEvent;
@@ -110,7 +110,7 @@ export function createSession<State, Settings extends object, View>(o: SessionOp
   let generation = 0;
   let elapsed = o.room.clock;
   let pendingDroppedMs = 0;
-  let pendingFromStep = 0;
+  let pendingPhoneResync = false;
   let resyncSequence = 0;
   let lastResyncAt = -Infinity;
   let shortSince: number | null = null;
@@ -193,7 +193,7 @@ export function createSession<State, Settings extends object, View>(o: SessionOp
     operation = value ? 'pause' : 'resume';
     if (value && o.game.pause) loop.state = o.game.pause(loop.state);
     if (!value && o.game.resume) loop.state = o.game.resume(loop.state);
-    if (!value) pendingDroppedMs = 0;
+    if (!value) { pendingDroppedMs = 0; pendingPhoneResync = false; }
     paused = value; taps.length = 0;
     o.recordInput?.({ kind: value ? 'pause' : 'resume' }, loop.tick);
     resetClock(loop.clock);
@@ -368,15 +368,18 @@ export function createSession<State, Settings extends object, View>(o: SessionOp
     if (shortSince !== null && elapsed - shortSince >= RECONNECT_WINDOW_MS) { guard(finish); return; }
     if (paused || wasPaused) { guard(output); return; }
     try {
-      const fromStep = loop.tick;
       loop.advance(elapsedMs);
-      if (pendingDroppedMs === 0 && loop.clock.droppedMs > 0) pendingFromStep = fromStep;
       pendingDroppedMs += loop.clock.droppedMs;
-      if (!isEnded() && !isPaused() && pendingDroppedMs >= 100 && elapsed - lastResyncAt >= 1000) {
+      if (!isEnded() && !isPaused() && pendingDroppedMs >= 100) {
+        // TV corrections are immediate; a reveal must receive them before a new question mounts.
+        o.event({ type: 'clock-resync', droppedMs: pendingDroppedMs, sequence: ++resyncSequence });
+        pendingDroppedMs = 0;
+        pendingPhoneResync = true;
+      }
+      if (!isEnded() && !isPaused() && pendingPhoneResync && elapsed - lastResyncAt >= 1000) {
         for (const s of seats) if (s.connected && s.layout?.controls.some(c => c.kind === 'timer')) { s.layout = undefined; delete s.sourceLayout; }
         output();
-        o.event({ type: 'clock-resync', droppedMs: pendingDroppedMs, sequence: ++resyncSequence, fromStep: pendingFromStep });
-        pendingDroppedMs = 0; lastResyncAt = elapsed;
+        pendingPhoneResync = false; lastResyncAt = elapsed;
       }
     } catch (error) { if (error !== INTERRUPTED) fail(); }
   }

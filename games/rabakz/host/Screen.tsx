@@ -49,7 +49,7 @@ export function blockMasks() {
   };
 }
 const BlockMotion = createContext(false);
-const ClockResync = createContext<{ droppedMs: number; sequence: number; fromStep: number } | undefined>(undefined);
+const ClockResync = createContext<{ droppedMs: number; sequence: number } | undefined>(undefined);
 export function needsBlockWipe(before: ScreenModel, after: ScreenModel) {
   return before.questionId !== after.questionId && layoutIdentity(before) !== layoutIdentity(after);
 }
@@ -100,9 +100,9 @@ function QuestionBlock({ model, reduced, slow }: { model: ScreenModel; reduced: 
 }
 
 /** Offset is in game steps; dropped wall milliseconds restore time lost by the local clock. */
-export function applyClockCorrection(clock: { offset: number; sequence: number }, correction: { droppedMs: number; sequence: number; fromStep: number } | undefined, paused: boolean, countedMs = Infinity, questionStartedStep = 0) {
+export function applyClockCorrection(clock: { offset: number; sequence: number }, correction: { droppedMs: number; sequence: number } | undefined, paused: boolean, countedMs = Infinity) {
   if (!correction || correction.sequence <= clock.sequence) return;
-  if (!paused && correction.fromStep >= questionStartedStep) clock.offset -= Math.min(correction.droppedMs, Math.max(0, countedMs)) * 60 / 1000;
+  if (!paused) clock.offset -= Math.min(correction.droppedMs, Math.max(0, countedMs)) * 60 / 1000;
   clock.sequence = correction.sequence;
 }
 
@@ -122,7 +122,7 @@ function QuestionTimer({ model, reduced }: { model: ScreenModel; reduced: boolea
       if (c.question !== model.questionId || model.timerPaused) c.offset = model.timerOffsetSteps;
       c.paused = model.timerPaused; c.question = model.questionId;
     }
-    applyClockCorrection(c, correction, model.timerPaused, now - c.start, model.questionStartedStep);
+    applyClockCorrection(c, correction, model.timerPaused, now - c.start);
     const total = model.totalSteps * 1000 / 60;
     const left = () => Math.min(total, Math.max(0, total - c.offset * 1000 / 60 - (c.paused ? 0 : performance.now() - c.start)));
     const remaining = left();
@@ -326,7 +326,7 @@ export function loadScreenFonts(fonts: { ready: Promise<unknown>; load: (name: s
 }
 
 export function RabakzScreen({ view, width, height, reduced = reducedMotion(), slow = 1, frozenAt, sound, soundHistory, contentBounds, clockResync }: ContentBoundsProps & {
-  clockResync?: { droppedMs: number; sequence: number; fromStep: number } | undefined; view: RabakzPublicView; width: number; height: number; sound?: Sound | undefined; soundHistory?: { previous: unknown } | undefined; reduced?: boolean; slow?: number; frozenAt?: number | undefined;
+  clockResync?: { droppedMs: number; sequence: number } | undefined; view: RabakzPublicView; width: number; height: number; sound?: Sound | undefined; soundHistory?: { previous: unknown } | undefined; reduced?: boolean; slow?: number; frozenAt?: number | undefined;
 }) {
   const previousSoundView = useRef<RabakzPublicView | null>(null);
   useLayoutEffect(() => {

@@ -342,6 +342,9 @@ it('RZ-004 delivers a clock correction even when the display key is stable', asy
   f.frame(8000);
   expect(f.display?.clockResync?.droppedMs).toBeCloseTo(7900);
   expect(f.display?.clockResync?.sequence).toBe(1);
+  const correction = f.events.at(-1);
+  if (correction?.type !== 'clock-resync') throw new Error('Missing TV correction');
+  expect(f.display?.clockResync).toEqual({ droppedMs: correction.droppedMs, sequence: correction.sequence });
   expect(f.events.at(-1)).toEqual({ type: 'clock-resync', ...f.display?.clockResync });
   key = 'scoreboard'; f.frame(17);
   expect(f.display?.clockResync).toBeUndefined();

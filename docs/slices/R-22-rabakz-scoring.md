@@ -210,7 +210,7 @@ The kit animates locally from authoritative remaining milliseconds and freezes w
 paused. Decreasing remaining time alone does not resend a layout; increasing time,
 changed duration, pause state or revision does. A restarted timer changes the layout
 revision, and that revision is a timer-effect dependency even when its values match.
-Pause/resume invalidates both layout caches for every connected seat. Dropped time accumulates to 100 ms and triggers correction at most once per second, resending only seats whose sent layout contains a timer. The game-neutral clock-resync carries dropped milliseconds, a sequence number and the loop tick where the held drop began (`fromStep`). The adapter delivers it independently of the public view key and clears it when that key changes; the TV leaf keeps question identity and subtracts dropped milliseconds from its local offset once per sequence, capped at wall time counted since the question's start or the last resume; a correction arriving with a question change or mount is recorded but not applied. Resume discards pending dropped time. Shown time is clamped to the question total. Corrections raised before the question started are ignored by their `fromStep`. Local
+Pause/resume invalidates both layout caches for every connected seat. Dropped time accumulates to 100 ms and immediately emits a TV-only, game-neutral clock-resync carrying dropped milliseconds and a sequence number, without an event throttle. Phone layout resends alone are throttled to once per second and target only seats whose sent layout contains a timer. The adapter delivers corrections independently of the public view key and clears them when that key changes; the TV leaf keeps question identity and subtracts dropped milliseconds from its local offset once per sequence, capped at wall time counted since the question's start or the last resume; a correction arriving with a question change or mount is recorded but not applied. Drops reaching the threshold during reveal are delivered before the next question mounts; sub-100 ms remainders are bounded by the counted-time cap. Resume discards pending dropped time and phone resends. Shown time is clamped to the question total. Local
 animations and whole-second digit/reduced-motion updates resume from the correction.
 ```
 
@@ -283,8 +283,7 @@ Integrator to run the new DOM test and inspect the results screenshots at batch 
 ### Round 10 Close-out — review 6 (RZ-004; D-351)
 
 Kept the production mount/change sequence guard, counted-time cap and total clamp.
-Added game-neutral `fromStep` to resync events and adapter delivery; the timer records
-but ignores corrections originating before its question start. Removed the unreachable
+Round 10 introduced an origin tick filter, superseded in round 11: TV corrections now emit immediately at 100 ms, so reveal drops reach the TV before the next question mounts; mount/change records the sequence without applying it, and the counted-time cap bounds sub-threshold remainders. Removed the unreachable
 resume epoch while retaining the pending-drop reset. Adapter view changes now delete
 corrections from a fresh typed copy without an ESLint suppression.
 
@@ -306,8 +305,7 @@ DOM coverage is written for integrator execution only:
   `now`, then advance 15500 ms and redeliver. This proves the counted-time cap
   (formerly Screen.tsx:105): removing only the cap applies 7900 ms on the second
   draw, producing blank / 0.65 later. The mount guard cannot help because the
-  correction arrives after the question change. All boundary corrections use the
-  current question's `fromStep`, so the new origin filter cannot mask the cap mutation.
+  correction arrives after the question change. Boundary corrections carry only dropped milliseconds and sequence; no origin filter masks the cap mutation.
 - Same-sequence repeats after the mid-question drop must remain `4` / 0.2;
   reapplication instead reads blank / 0.3.
 
@@ -324,3 +322,47 @@ Actual output and command/exit records are under
 `uat/evidence/R-22-rabakz-scoring/review6/`. The DOM test and mutation runs remain
 unexecuted as directed; the independent mount-assignment mutation limitation above
 remains for integrator review.
+
+
+### Round 11 Close-out — review 7 (RZ-004, RZ-031, RZ-001; D-351)
+
+Compared the working tree with main's read-only source using filesystem reads/diff, without git.
+The seven failures were fixture assumptions deliberately superseded by D-351; no assertions
+were deleted and no production fix was needed for them:
+
+- A4/A6 and the null-leader whole-match boundary assumed `IDLE_STEPS = 1800`.
+  R-22 replaced that constant with `questionSteps(state)` and the default 20 s.
+  D-351: “Time limit 20 s per question by default; the leader may pick 15, 20 or 30 s”.
+  D-351 also says: “The hidden 30 s auto-reveal is replaced.” A4 now checks the
+  exact 1200-step default deadline after a wrong answer; A6 checks that same deadline
+  with everyone disconnected. The full match boundary is 15840 steps rather than
+  21840 (ten questions each shortened by 600 steps).
+- All four reload cases supplied `{length, difficulty}` to savedSelection. R-22's
+  new `timePerQuestion` choice made that selection fail schema validation; the store's
+  optional-data fallback first discarded results, then selection. The fixture now supplies
+  the D-351 default explicitly, preserving all metadata/results/progress assertions.
+  This is a timer-setting fixture correction, not a change to the RZ-031 wrong-answer penalty.
+
+Removed the origin field from the platform event, adapter, ScreenProps, leaf and tests.
+TV events emit at every accumulated 100 ms threshold; only phone resends retain the
+one-second throttle, with a pending flag so resends can occur after the event.
+Resume clears both pending time and pending phone resends. The real Rabakz session
+regression checks a held reveal drop crosses the threshold and emits while still in
+reveal, before question 2, even inside the phone throttle interval. It also carries a
+sub-threshold reveal remainder into question 3 and checks a later 7900 ms drop emits
+in full. Timer coverage checks immediate successive events and resume remainder reset.
+The adapter explicitly asserts the carried clockResync object. The DOM test was updated
+to the two-field payload and remains unexecuted as requested.
+
+Requests: integrator to run the question-timer DOM coverage and deferred visual UAT/performance.
+No DOM/browser tests, git commands or commits were run.
+
+Round-11 validation: attack 42/42, reconnect 7/7, adapter 26/26, build TypeScript,
+changed-file ESLint (`--max-warnings 0`, including the unexecuted DOM test), and design
+lint passed. The one shared non-DOM run had 509 passes and four failures: the new
+regression's Skip option lacked its required value (fixed; that test alone now passes),
+and three existing platform frozen-team tests fail because `enough()` uses current
+room teams. That implementation is identical to read-only main; no unrelated team
+code or tests were changed. The integrator must resolve those three failures before
+claiming the shared suite clean. Full output, main comparison and command details:
+`uat/evidence/R-22-rabakz-scoring/review7/REPORT.md`. No DOM test was run.

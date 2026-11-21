@@ -29,25 +29,25 @@ it('RZ-004 rendered question clock ignores pre-mount drops and corrects only cou
         window.clockCase = (name) => {
           if (name === 'board') { state = scenario('scoreboard'); correction = undefined; draw(); }
           if (name === 'final') { state = {...scenario('next-question'), phase: 'final'}; correction = undefined; draw(); }
-          if (name === 'next') { state = scenario('next-question'); correction = {sequence: 1, droppedMs: 7900, fromStep: rabakz.publicView(state).questionStartedStep}; draw(); }
+          if (name === 'next') { state = scenario('next-question'); correction = {sequence: 1, droppedMs: 7900}; draw(); }
           if (name === 'after-board') {
             state = scenario('scoreboard');
             while (state.phase !== 'question') state = advance(state);
-            correction = {sequence: 2, droppedMs: 7900, fromStep: rabakz.publicView(state).questionStartedStep}; draw();
+            correction = {sequence: 2, droppedMs: 7900}; draw();
           }
           if (name === 'drop') {
             while (state.elapsed < 960) state = advance(state);
-            now += 2000; correction = {sequence: 3, droppedMs: 1500, fromStep: rabakz.publicView(state).questionStartedStep}; draw();
+            now += 2000; correction = {sequence: 3, droppedMs: 1500}; draw();
           }
           if (name === 'elapsed-repeat') { now += 15500; correction = {...correction}; draw(); }
           if (name === 'repeat') { correction = {...correction}; draw(); }
-          if (name === 'change') { state = scenario('next-question'); now += 8000; correction = {sequence: 4, droppedMs: 7900, fromStep: rabakz.publicView(state).questionStartedStep}; draw(); }
+          if (name === 'change') { state = scenario('next-question'); now += 8000; correction = {sequence: 4, droppedMs: 7900}; draw(); }
           if (name === 'change-two') {
             state = scenario('scoreboard');
             while (state.phase !== 'question') state = advance(state);
             now += 8000; correction = undefined; draw();
           }
-          if (name === 'second-draw') { correction = {sequence: 5, droppedMs: 7900, fromStep: rabakz.publicView(state).questionStartedStep}; draw(); }
+          if (name === 'second-draw') { correction = {sequence: 5, droppedMs: 7900}; draw(); }
           const view = rabakz.publicView(state);
           return { remaining: view.question ? (view.totalSteps - state.elapsed) * 1000 / 60 : 0,
             round: state.round };
