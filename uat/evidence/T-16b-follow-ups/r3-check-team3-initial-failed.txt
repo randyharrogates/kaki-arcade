@@ -1,0 +1,65 @@
+
+ RUN  v4.1.12 /Users/randy/projects/personal/web-apps/kaki-arcade-wt/T-16b
+
+ ❯ games/tabao-rush/src/rules/bots-team3.test.ts (49 tests | 7 failed) 36943ms
+   × TR-006 TR-053 idle human level 5 seed 813 team 2 317ms
+   × TR-006 TR-053 idle human level 5 seed 814 team 2 306ms
+   × TR-006 TR-053 idle human level 6 seed 813 team 2 498ms
+   × TR-006 TR-053 idle human level 6 seed 815 team 2 84ms
+   × TR-006 TR-053 idle human level 7 seed 815 team 2 227ms
+   × TR-006 TR-053 active human level 6 seed 808 1364ms
+   × TR-006 TR-053 seven idle humans and one bot level 8 seed 808 680ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 7 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  games/tabao-rush/src/rules/bots-team3.test.ts > TR-006 TR-053 idle human level 5 seed 813 team 2
+ FAIL  games/tabao-rush/src/rules/bots-team3.test.ts > TR-006 TR-053 idle human level 5 seed 814 team 2
+ FAIL  games/tabao-rush/src/rules/bots-team3.test.ts > TR-006 TR-053 idle human level 6 seed 813 team 2
+ FAIL  games/tabao-rush/src/rules/bots-team3.test.ts > TR-006 TR-053 idle human level 6 seed 815 team 2
+ FAIL  games/tabao-rush/src/rules/bots-team3.test.ts > TR-006 TR-053 idle human level 7 seed 815 team 2
+ReferenceError: matches is not defined
+ ❯ games/tabao-rush/src/rules/bots.ts:395:134
+    393|   // be extracted from that plate by ordinary controls.
+    394|   return primary.some(source => source.content && food(source.content)…
+    395|     primary.some(target => target !== source && RECIPES.find(r => r.id…
+       |                                                                                                                                      ^
+    396| }
+    397| /** Bots issue ordinary sampled controls; all food and scoring transit…
+ ❯ games/tabao-rush/src/rules/bots.ts:395:121
+ ❯ games/tabao-rush/src/rules/bots.ts:395:13
+ ❯ games/tabao-rush/src/rules/bots.ts:394:72
+ ❯ serialWorkStall games/tabao-rush/src/rules/bots.ts:394:18
+ ❯ kitchenBotInputs games/tabao-rush/src/rules/bots.ts:441:23
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/7]⎯
+
+ FAIL  games/tabao-rush/src/rules/bots-team3.test.ts > TR-006 TR-053 active human level 6 seed 808
+AssertionError: expected 3 to be greater than 5
+ ❯ games/tabao-rush/src/rules/bots-team3.test.ts:98:21
+     96|       JSON.stringify({ level, seed, dishes: kitchen.completed, moves, …
+     97|     expect(moves).toBeGreaterThan(100);
+     98|     expect(pickups).toBeGreaterThan(5);
+       |                     ^
+     99|     expect(acts).toBeGreaterThan(100);
+    100|     expect(violations).toBe(0);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/7]⎯
+
+ FAIL  games/tabao-rush/src/rules/bots-team3.test.ts > TR-006 TR-053 seven idle humans and one bot level 8 seed 808
+AssertionError: expected 0 to be greater than or equal to 3
+ ❯ games/tabao-rush/src/rules/bots-team3.test.ts:123:18
+    121|   expect(s.players.filter(p => p.bot)).toHaveLength(1);
+    122|   expect(violations).toBe(0);
+    123|   expect(dishes).toBeGreaterThanOrEqual(3);
+       |                  ^
+    124| }, 60000);
+    125|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/7]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  7 failed | 42 passed (49)
+   Start at  20:38:32
+   Duration  37.26s (transform 199ms, setup 0ms, import 245ms, tests 36.94s, environment 0ms)
+

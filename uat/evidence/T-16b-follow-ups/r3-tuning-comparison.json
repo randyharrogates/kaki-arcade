@@ -1,0 +1,10 @@
+{
+  "baseline": "/Users/randy/projects/personal/web-apps/kaki-arcade/uat/evidence/T-16-tuning/r3-final-active-crews.json",
+  "baselineSha256": "a8ddb888dbc744180f808d0e46c8d8dfcd383657693169740b82077a25386ea4",
+  "current": "uat/evidence/T-16b-follow-ups/r3-check-tuning.txt",
+  "baselineRecords": 96,
+  "currentRecords": 96,
+  "identical": true,
+  "differences": [],
+  "comparison": "complete JSON records, keyed by cell; no fields excluded"
+}

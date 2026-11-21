@@ -1,0 +1,10 @@
+{
+  "baseline": "/Users/randy/projects/personal/web-apps/kaki-arcade/uat/evidence/T-16-tuning/r3-check-versus-bots.txt",
+  "baselineSha256": "ceab26a035adc73f167482264c8824050005bfd2a1f371706bdabebc8a5bd080",
+  "current": "uat/evidence/T-16b-follow-ups/r3-check-versus-bots.txt",
+  "baselineRecords": 18,
+  "currentRecords": 18,
+  "identical": true,
+  "differences": [],
+  "comparison": "complete JSON records, keyed by cell; no fields excluded"
+}
