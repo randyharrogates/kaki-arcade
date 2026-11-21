@@ -83,7 +83,7 @@ it('RZ-012 PLAT-025 Rabakz TV scoreboard and final results fit four teams with a
           const state = {...question, teams:true, teamScores:counts.map((_,i)=>1500-i*100),
             players:question.players.map((p,i)=>({...p,score:1500,streak:i===0?3:0,info:{...p.info,team:counts.findIndex((_,id)=>i<counts.slice(0,id+1).reduce((a,b)=>a+b,0)),name:'Long player name '+(i+1)}}))};
           const raw = rabakz.publicView({...state,phase:reveal?'reveal':'question'});
-          const view = {...raw,players:raw.players.map((p,i)=>({...p,lockedOut:locked&&i===0}))};
+          const view = {...raw,players:raw.players.map((p,i)=>({...p,lockedOut:locked&&i===0,gained:reveal&&i===0?150:0}))};
           render(null,document.body);
           render(h(RabakzScreen,{view:reveal?{...view,winners:[view.players[0]],teamAwards:counts.map((_,i)=>i===0?150:0)}:view,width:1920,height:1080,reduced:true}),document.body);
         };
@@ -134,7 +134,23 @@ it('RZ-012 PLAT-025 Rabakz TV scoreboard and final results fit four teams with a
         expect(await mark.textContent()).toContain('⊘');
         expect(await mark.evaluate(node => { const box = node.getBoundingClientRect(); return getComputedStyle(node).display !== 'none' && box.width > 0 && box.height > 0; })).toBe(true);
       }
-      if (reveal) expect(await page.locator('.rz-outcome').textContent()).toContain('Streak 3 · +50 bonus');
+      if (reveal) {
+        expect(await page.locator('.rz-outcome').textContent()).toContain('Streak 3 · +50 bonus');
+        const winner = page.locator('.rz-team-player').first();
+        expect((await winner.locator('.rz-team-status-mark').textContent())?.trim()).toBe('✓');
+        expect(await winner.locator('.rz-team-score').textContent()).toBe('1500');
+        expect(await winner.locator('.rz-team-player-status > [aria-hidden="true"]').textContent()).not.toContain('+150');
+        expect(await winner.locator('.rz-team-status-accessible').textContent()).toContain('+150 1500 pts');
+        expect(await winner.locator('.rz-team-player-name').evaluate(node => {
+          const style = getComputedStyle(node);
+          const canvas = document.createElement('canvas');
+          const context = canvas.getContext('2d');
+          if (!context) throw new Error('Missing text measurement');
+          context.font = style.font;
+          const minimum = context.measureText('abcdefghijklmnopqrstuvwxyz').width / 26 * 6 + context.measureText('…').width;
+          return node.getBoundingClientRect().width >= minimum;
+        })).toBe(true);
+      }
       expect(await page.locator('.rz-answered-team, .rz-team-player, .rz-outcome, .rz-team-player-name, .rz-team-status-mark, .rz-team-score').evaluateAll(nodes => nodes.filter(node => node.textContent.trim() !== '').every(node => {
         const r = node.getBoundingClientRect();
         return r.width > 0 && r.height > 0 && r.left >= 55 && r.top >= 55 && r.right <= 1865 && r.bottom <= 1025;

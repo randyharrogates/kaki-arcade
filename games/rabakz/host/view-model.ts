@@ -122,10 +122,12 @@ const teamOutcomeFits = (text: string, width: number, measure: MeasureText) =>
 
 /** Reserve the maximum question award before reveal; both halves share this width. */
 export function teamStatusWidth(view: RabakzPublicView, measure: MeasureText = fallbackMeasure) {
-  const mark = Math.max(...['✓ +300', '••• ', '⊘ ', '→ '].map(text => measure(text, tvType.body, 'body')));
-  const score = Math.max(space[144], ...view.players.map(p =>
-    measure(`${String(p.score - (view.phase === 'reveal' ? p.gained : 0) + 300)} pts`, tvType.body, 'body')));
-  return view.teamScores.length > 2 ? Math.max(mark, score) : mark + space[8] + score;
+  const multi = view.teamScores.length > 2;
+  const mark = Math.max(...(multi ? ['✓', '•••', '⊘', '→'] : ['✓ +300', '••• ', '⊘ ', '→ '])
+    .map(text => measure(text, tvType.body, 'body')));
+  const score = Math.max(multi ? 0 : space[144], ...view.players.map(p =>
+    measure(`${String(p.score - (view.phase === 'reveal' ? p.gained : 0) + 300)}${multi ? '' : ' pts'}`, tvType.body, 'body')));
+  return mark + space[8] + score;
 }
 
 /** RZ-008: keep the winner's name intact; optional streak copy yields first. */

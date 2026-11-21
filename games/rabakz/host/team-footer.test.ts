@@ -1,8 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
 import type { TeamId } from '@kaki/platform';
-import { PHI, space } from '@kaki/ui';
-import { screenModel, teamFooterFit, teamFooterWidths } from './view-model';
+import { PHI, space, tvType } from '@kaki/ui';
+import { screenModel, teamFooterFit, teamFooterWidths, teamStatusWidth, fallbackMeasure } from './view-model';
 import { scenario } from './scenarios';
 import { rabakz } from '../src';
 
@@ -75,4 +75,14 @@ it('RZ-012 reveal to podium clears the hint band at the 374px worst case', () =>
   const fit = model.fit;
   expect(screenModel(view, undefined, { ...fit, boxes: { ...fit.boxes, awards: { ...fit.boxes.awards, y: 651 } } })?.fit.fits).toBe(true);
   expect(screenModel(view, undefined, { ...fit, boxes: { ...fit.boxes, awards: { ...fit.boxes.awards, y: 652 } } })?.fit.fits).toBe(false);
+});
+
+it('RZ-012 multi-team status reserves exactly marks plus gap plus reachable digits', () => {
+  const raw = rabakz.publicView(scenario('reveal-teams'));
+  const view = { ...raw, teamScores: [0, 0, 0, 0], players: raw.players.map(p => ({ ...p, score: 1500, gained: 150 })) };
+  const marks = Math.max(...['✓', '•••', '⊘', '→'].map(text => fallbackMeasure(text, tvType.body, 'body')));
+  expect(teamStatusWidth(view)).toBe(marks + space[8] + fallbackMeasure('1650', tvType.body, 'body'));
+  const two = { ...view, teamScores: [0, 0] };
+  const twoMarks = Math.max(...['✓ +300', '••• ', '⊘ ', '→ '].map(text => fallbackMeasure(text, tvType.body, 'body')));
+  expect(teamStatusWidth(two)).toBe(twoMarks + space[8] + Math.max(space[144], fallbackMeasure('1650 pts', tvType.body, 'body')));
 });

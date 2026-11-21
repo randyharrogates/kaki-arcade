@@ -66,20 +66,25 @@ function splits(total: number, count: number): number[][] {
     .flatMap(first => splits(total - first, count - 1).map(rest => [first, ...rest]));
 }
 
-it('RZ-012 every legal ordered split of 5–8 players fits question and reveal at 1080p with four-digit scores', () => {
+it('RZ-012 every legal ordered split of 5–8 players fits question and reveal at 1080p through the RZ-009 maximum score', () => {
   const source = scenario('open');
   for (const total of [5, 6, 7, 8]) for (const count of [2, 3, 4] as const) for (const split of splits(total, count)) {
     const players = makePlayers(total, true, count).map((p, i) => ({ ...p,
       team: split.findIndex((_, team) => i < split.slice(0, team + 1).reduce((a, b) => a + b, 0)) as TeamId }));
     const state = rabakz.init(42, players, DEFAULT_SETTINGS,
       { data: { [QUESTION_DATA]: questionData(source.questions) }, saved: null, teams: true });
-    for (const phase of ['question', 'reveal'] as const) for (const score of count > 2 ? [1000, 15000] : [0]) {
-      const view = rabakz.publicView({ ...state, phase, players: state.players.map(p => ({ ...p, score })) });
+    for (const phase of ['question', 'reveal'] as const) for (const score of count > 2 ? [0, 150, 1000, 1500, 9999, 15000] : [0]) {
+      const raw = rabakz.publicView({ ...state, phase, players: state.players.map(p => ({ ...p, score })) });
+      const view = { ...raw, players: raw.players.map(p => ({ ...p, gained: phase === 'reveal' ? 150 : 0 })) };
       const model = screenModel(view);
       expect(model?.teamFooter.fits, `${split.join('-')} ${phase}`).toBe(true);
       expect(model?.fit.fits, `${split.join('-')} ${phase}`).toBe(true);
       expect(model?.teamFooter.needed).toBeLessThanOrEqual(model?.fit.boxes.awards.height ?? 0);
-      expect(screenModel(view, (text, size, face) => text.includes('pts') ? 1000 : fallbackMeasure(text, size, face))?.fit.fits).toBe(false);
+      expect(model?.teamFooter.halves.every(h => h.nameWidth >= h.minimumNameWidth)).toBe(true);
+      const oversized = screenModel(view, (text, size, face) => /[0-9]/u.test(text) ? 1000 : fallbackMeasure(text, size, face));
+      expect(oversized?.teamFooter.halves.every(h => h.nameWidth < h.minimumNameWidth)).toBe(true);
+      expect(oversized?.teamFooter.fits).toBe(false);
+      expect(oversized?.fit.fits).toBe(false);
     }
   }
 });
