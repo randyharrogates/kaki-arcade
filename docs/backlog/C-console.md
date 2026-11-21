@@ -226,4 +226,4 @@ that cannot reach the host directly. The fourth review's open items, to brief on
 | C-59 | Rabakz 4-team footer row runs under the TV room-code panel (R-15 rerun 5, 77-host-failure.png) | PLAT-034, RZ-012 | — | — | merged, UAT pending (R-15 rerun 6) |
 | C-60 | A tap is lost when its layout revision was pruned although only cosmetic resends happened (c10-round3 Q4 failing since C-49) | PLAT-030, CTRL-001 | — | — | merged (c10 session tests pass) |
 | C-61 | Motion status says "Use the Shake button" though the fallback is a face button (T-08 rerun 5) | CTRL-007, TR-020 | — | — | merged, UAT pending (T-08) |
-| C-62 | Wok Kaki cook-picker phone status cut by the C-53 header ellipsis (cook-picker.dom.test.ts l.114 on main) | CTRL-001, TR-061, TR-064 | C-53 | — | in progress |
+| C-62 | Wok Kaki cook-picker phone status cut by the C-53 header ellipsis (cook-picker.dom.test.ts l.114 on main) | CTRL-001, TR-061, TR-064 | C-53 | — | merged, UAT pending (T-09 rerun 7) |
