@@ -1,6 +1,6 @@
-# C-34 — Console menu controller (round 4)
+# C-34 — Console menu controller (round 5)
 
-Requirements: PLAT-006, PLAT-011, PLAT-020, PLAT-023, PLAT-030, CTRL-001; D-348, D-352 and the supplied D-355 ruling. Disconnect behaviour retains PLAT-035 / D-301 and D-321; phone results retain D-209 / D-210.
+Requirements: PLAT-006, PLAT-011, PLAT-020, PLAT-023, PLAT-030, CTRL-001; D-348, D-352 and D-355. Disconnect behaviour retains PLAT-035 / D-301 and D-321; phone results retain D-209 / D-210.
 
 ## Built
 
@@ -51,7 +51,7 @@ Initial fixture/check errors were corrected before the passing targeted reruns. 
 
 ## Close-out
 
-Round 4 implementation is ready for independent review and batch UAT. No commit, per the brief. Automated checks do not claim visual acceptance.
+Round 5 implementation is ready for independent review and batch UAT. No commit, per the brief. Automated checks do not claim visual acceptance.
 
 ## Requests
 
@@ -84,13 +84,13 @@ No commits, merges, DOM tests or browser tests. No DOM test was written. Targete
 
 ## Round 4 — review 3 (PLAT-020, PLAT-023)
 
-The supplied D-355 ruling makes selections TV-driven except private choices. D-355 and the quoted CLAUDE.md section are absent from this checkout; this round follows the explicit user ruling without editing shared documents. GameSetup remains the temporary Options exception until C-37 makes TV game settings focus-editable. Removed mapped picker buttons need no keys; the retained GameSetup option/group maps now have stable keys and all route callbacks call feedback().
+D-355 (docs/DECISIONS.md; CLAUDE.md “Phone is a controller”) makes selections TV-driven except private choices. It is now present in this checkout. GameSetup remains the temporary Options exception until C-37 makes TV game settings focus-editable. Removed mapped picker buttons need no keys; the retained GameSetup option/group maps now have stable keys and all route callbacks call feedback().
 
 The phone Settings panel is replaced by the TV Settings screen driven by the D-pad: Up/Down selects rows, Left/Right adjusts, Cross closes it. The old phone readout is no longer part of the leader flow.
 
 GameSetup Options can grow to viewport width minus two 13 px margins. Rows/options wrap, expanded option lists scroll, and the Start/Back footer sticks inside the bounded scrolling popover. Targets remain 55 px. Fit is pending browser measurement; no non-DOM calculation is claimed to prove text layout. Integrator DOM test to add/run: `GameSetup Options keeps Start/Back inside the visual viewport with Rabakz four fields plus Teams at 667x375, 844x390 and 390x844`, including expanded multi-choice, long summaries, refusal messages and safe-area insets. No DOM test was written or run here.
 
-Dimmed Circle/Cross, D-pad buttons and stick base/knob gain an ink-token outline at the existing hairline width. Opacity stays 0.38. Diagnostic outline/background contrast figures are saved in round4/opacity-contrast.txt; visual acceptance remains pending. The in-play reconnect veil again uses ghost opacity.
+Round 4 outlined dimmed Circle/Cross, D-pad buttons and the stick base/knob, but the latter never painted at rest because the base is transparent until held. Round 5 corrects this by outlining the visible .ka-stick zone instead; all these outlines use the existing --ka-panel-edge pattern with --ka-ink as their colour. Opacity stays 0.38. Diagnostic outline/background contrast figures are saved in round4/opacity-contrast.txt; visual acceptance remains pending. The in-play reconnect veil again uses ghost opacity.
 
 Stick direction changes require magnitude 0.5 even from another latched axis; release remains below 0.35. Non-DOM tests cover axis crossing, neutral re-entry at 0.42, threshold entry and same-direction retention. Players follows initialOpen true-to-false through the existing animated exit (immediate under reduced motion). Integrator DOM test to add/run: `Players exits when disconnect wait clears while pause continues`, including reduced motion and interruption by another wait.
 
@@ -104,3 +104,27 @@ Stick direction changes require magnitude 0.5 even from another latched axis; re
 ### Round 4 close-out and requests
 
 No git commands, commits, DOM or browser tests. Targeted checks recorded in round4/checks.md. Integrator: perform the named DOM checks and batch captures, inspect them, then record visual acceptance and shared trackers. No contract change requested.
+
+## Round 5 — review 4 (PLAT-020, PLAT-023, PLAT-030, CTRL-001; D-348, D-352, D-355)
+
+The dimmed stick's visible-at-rest zone now has the ink outline; base/knob outlines were ineffective and are removed. Buttons and zone use `outline: var(--ka-panel-edge)` with `outline-color: var(--ka-ink)`, so no radius token controls line width and no token was added. Round 5 opacity-contrast.txt measures that visible edge on marble/felt base and treatment samples at opacity 0.38 (2.01–2.42:1). This is diagnostic evidence only.
+
+GameSetup popover width subtracts both horizontal safe-area insets and two space-13 margins. Its maximum height subtracts both vertical insets, the space-55 header offset and two space-13 margins. All dimensions use existing tokens.
+
+GameController keeps PhoneMenuPanel mounted when availability clears. The panel retains its last available label/content and trigger while closing, disables the unavailable trigger, and removes them after the existing exit completes. This covers a non-leader's wait clearing while still paused and Options becoming null. Entry stays 233 ms, exit uses exitDuration('base') (186 ms, approximately 20% shorter), and reduced motion removes the outgoing panel immediately. Reavailability cancels the outgoing animation through effect cleanup. This hook/effect and Web Animations lifecycle needs a DOM check; no standalone state reducer exists to unit-test without recreating the component's behaviour.
+
+The controllerInput regression test covers latched Right → (0.05, 0.42), no send → (0.42, 0), no send → (0.6, 0), Right. Menu output does not enter the sampled game-input sender.
+
+T-13 compatibility: menuScreen/controllerLayout are unchanged. Leader level selection runs after picker.screen leaves 'start'; absent pause/results/Settings, menuScreen is false and controllerLayout returns the original gameLayout. The route therefore retains T-13's leader level-select layout, heading and header action. D-355's later TV-selection audit belongs to C-37.
+
+### Round 5 batch UAT / integrator DOM checks
+
+1. On non-leader dimmed results controllers, capture the resting stick zone, D-pad and Circle/Cross on marble and felt; inspect visible ink edges.
+2. Repeat GameSetup Options fit at 667 × 375, 844 × 390 and 390 × 844 with expanded choices, long labels/refusals and the sticky Start/Back footer. Check real devices with horizontal and vertical safe-area insets; browser emulation alone does not prove this. Verify full width and footer reach within the safe viewport.
+3. On a non-leader, clear disconnect waiting while remaining paused with Players open: retain outgoing content/trigger through the 186 ms exit, then remove both. Repeat with Options open when menuOptions becomes null. Test reduced motion (immediate removal) and a new wait interrupting the exit (cancel exit and reopen). Repeat leader exit coverage.
+4. Capture the actual menu-controller results header on the leader's phone at 667 × 375 and 844 × 390: own Place/Score, long values/name, Options and Leave must fit and remain reachable. Do not substitute the fallback phone-page results fixture.
+5. Integrator suites to run: `apps/web/src/level-select.dom.test.ts`, `apps/web/src/phone-results-fit.dom.test.ts`, `apps/web/src/phone-menu*.dom.test.ts`, `apps/web/src/game-setup.dom.test.ts`. Add the availability-clear lifecycle checks above to phone-menu DOM coverage and actual menu-controller header coverage to results-fit.
+
+### Round 5 close-out and requests
+
+Targeted Vitest, build typecheck, changed-file ESLint and design lint results are under `uat/evidence/C-34-menu-controller/round5/`. No git commands, commits, DOM or browser tests. Integrator: review the fixes, run and inspect the named DOM checks and batch UAT before visual acceptance; update shared trackers at integration. No contract changes requested.

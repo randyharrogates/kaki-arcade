@@ -214,12 +214,12 @@ export function GameController({ menuOptions, controller, view, send, sessionCom
       <div ref={controls} class="phone-game-controls" inert={blocked || picturesPending || dimmed} data-dimmed={dimmed} aria-busy={picturesPending} aria-hidden={blocked}>{area && renderedLayout && <LayoutEngine images={pictures?.urls ?? {}} layout={renderedLayout} privateView={consoleMenu ? null : view.gamePrivateView} area={area} viewport={area.viewport} isLeader={view.leader} onOutput={output => { if (!blocked && !picturesPending && !dimmed) send(output); }}/>}</div>
     </ControllerShell>
     {header && consoleMenu && createPortal(<aside class="phone-menu-actions">
-      {(Boolean(menuOptions) || view.phase === 'results' && Boolean(teamChoice) || view.phase === 'paused' && (view.leader || Boolean(view.waiting?.message))) && <PhoneMenuPanel initialOpen={Boolean(view.waiting?.message)} label={view.phase === 'paused' ? 'Players' : 'Options'}>
+      <PhoneMenuPanel available={Boolean(menuOptions) || view.phase === 'results' && Boolean(teamChoice) || view.phase === 'paused' && (view.leader || Boolean(view.waiting?.message))} initialOpen={Boolean(view.waiting?.message)} label={view.phase === 'paused' ? 'Players' : 'Options'}>
           {menuOptions}{view.phase === 'results' && teamChoice}
           {view.phase === 'paused' && <>{view.waiting?.message && <p role="status">{view.waiting.countdown ?? view.waiting.message}</p>}
             {(view.leader || view.waiting?.message) && <PhonePlayers waiting={Boolean(view.waiting?.message)} players={view.players ?? []} ownSeat={view.seat} remove={view.leader ? removePlayer : undefined}/>}
           </>}
-      </PhoneMenuPanel>}
+      </PhoneMenuPanel>
       <button class="ka-panel ka-pressable" onClick={leave}>Leave</button>
     </aside>, header)}
       <div ref={veils} class="phone-game-veils"><Overlap fade tempo="base" identity={veil}>{(blocked || view.phase === 'paused' && !consoleMenu) && <section class="phone-game-veil" tabIndex={-1} role="dialog" aria-modal="true" aria-label={view.connected ? 'Paused' : 'Connection lost'}>

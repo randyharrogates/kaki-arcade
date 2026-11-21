@@ -3,12 +3,17 @@ import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { duration, easing, exitDuration, POPOVER_START_SCALE, reducedMotion } from '@kaki/ui';
 
 /** PLAT-011: keep the panel mounted until its exit to the trigger finishes. */
-export function PhoneMenuPanel({ label, initialOpen = false, children }: { label: string; initialOpen?: boolean; children: ComponentChildren }) {
+export function PhoneMenuPanel({ label, available = true, initialOpen = false, children }: { label: string; available?: boolean; initialOpen?: boolean; children: ComponentChildren }) {
   const [open, setOpen] = useState(initialOpen);
   const [visible, setVisible] = useState(initialOpen);
   const panel = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
-  useLayoutEffect(() => { if (initialOpen) setVisible(true); setOpen(initialOpen); }, [initialOpen]);
+  const content = useRef({ label, children });
+  if (available) content.current = { label, children };
+  useLayoutEffect(() => {
+    if (available && initialOpen) setVisible(true);
+    setOpen(available && initialOpen);
+  }, [initialOpen, available]);
   useLayoutEffect(() => {
     const node = panel.current;
     if (!node) return;
@@ -21,7 +26,8 @@ export function PhoneMenuPanel({ label, initialOpen = false, children }: { label
     void animation.finished.then(() => { if (!open) setVisible(false); }, () => undefined);
     return () => { animation.cancel(); };
   }, [open, visible]);
-  return <div><button ref={trigger} class="ka-panel ka-pressable" aria-expanded={open} onClick={() => { setVisible(true); setOpen(!open); }}>{label}</button>{visible && <div ref={panel} class="phone-menu-details ka-panel" inert={!open} style={{ transformOrigin: 'right top' }}>{children}</div>}</div>;
+  if (!available && !visible) return null;
+  return <div><button disabled={!available} ref={trigger} class="ka-panel ka-pressable" aria-expanded={open} onClick={() => { setVisible(true); setOpen(!open); }}>{content.current.label}</button>{visible && <div ref={panel} class="phone-menu-details ka-panel" inert={!open} style={{ transformOrigin: 'right top' }}>{content.current.children}</div>}</div>;
 }
 
 /** PLAT-006 / D-210: status and personal results occupy separate compact elements. */

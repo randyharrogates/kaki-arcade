@@ -517,3 +517,23 @@ it('CTRL-001 menu stick enters a direction once until neutral, like a D-pad pres
   }
   f.phone.stop();
 });
+
+it('CTRL-001 menu stick clears its latch on a sub-threshold axis crossing', () => {
+  const f = fixture(); f.phone.join(CODE, 'Fern'); f.dial.onState('control-open'); f.seat();
+  f.dial.onControl({ v: 1, t: 'room', phase: 'paused', players: 1, leader: false, team: null });
+  const move = (x: number, y: number) => { f.phone.controllerInput({ control: 'console-menu-stick', revision: 0, phase: 'change', value: { x, y } }); };
+  f.sampled.mockClear();
+  const before = f.sent.length;
+  move(1, 0);
+  expect(f.sent).toHaveLength(before + 1);
+  expect(f.sent.at(-1)).toMatchObject({ data: { control: 'console-menu', key: 'ArrowRight' } });
+  move(0.05, 0.42);
+  expect(f.sent).toHaveLength(before + 1);
+  move(0.42, 0);
+  expect(f.sent).toHaveLength(before + 1);
+  move(0.6, 0);
+  expect(f.sent).toHaveLength(before + 2);
+  expect(f.sent.at(-1)).toMatchObject({ data: { control: 'console-menu', key: 'ArrowRight' } });
+  expect(f.sampled).not.toHaveBeenCalled();
+  f.phone.stop();
+});
