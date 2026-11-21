@@ -314,7 +314,10 @@ it('PLAT-024 / CTRL-009 keeps board 3 controls absent through 24 phone updates a
       await page.evaluate(() => { document.documentElement.style.setProperty('--screen-scale', String(Math.min(innerWidth / 1920, innerHeight / 1080))); });
       for (const screen of ['picker', 'start']) {
         await page.evaluate(screen => { (Reflect.get(window, 'renderSafetyScreen') as (screen: string) => void)(screen); }, screen);
-        await page.waitForFunction(screen => document.querySelector('.picker-screen header .incoming h1')?.textContent === (screen === 'picker' ? 'Pick a game' : 'WWWWWWWWWWWW starts on their phone'), screen);
+        await page.waitForFunction(screen => {
+          const heading = document.querySelector('.picker-screen header .incoming h1')?.textContent ?? '';
+          return screen === 'picker' ? heading === 'Pick a game' : / starts with (○|Enter)$/.test(heading);
+        }, screen);
         // Wait for crossfade removal and the font fitter's layout effects.
         await page.waitForTimeout(600);
         const measurements = await page.evaluate(() => {

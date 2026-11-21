@@ -1,6 +1,6 @@
 import './tv-selection.css';
 import { useLayoutEffect, useRef } from 'preact/hooks';
-import { duration, easing, reducedMotion } from '@kaki/ui';
+import { duration, easing, reducedMotion, space } from '@kaki/ui';
 interface FocusBox { left: number; top: number; width: number; height: number }
 interface FocusPosition extends FocusBox { parentWidth: number; parentHeight: number; container: Element }
 /** Convert viewport rectangles to parent-relative stage units, including non-uniform scaling. */
@@ -23,7 +23,7 @@ export function layoutFocusPosition(target: HTMLElement, parent: HTMLElement): F
     node = node.offsetParent as HTMLElement | null;
     if (node && node !== parent) { left += node.clientLeft; top += node.clientTop; }
   }
-  return node === parent ? { left, top, width: target.offsetWidth, height: target.offsetHeight,
+  return node === parent ? { left: left - space[5], top: top - space[5], width: target.offsetWidth + 2 * space[5], height: target.offsetHeight + 2 * space[5],
     parentWidth: parent.offsetWidth, parentHeight: parent.offsetHeight, container: parent } : null;
 }
 /** PLAT-020 / PLAT-025: input-driven focus follower; held sticks track immediately. */

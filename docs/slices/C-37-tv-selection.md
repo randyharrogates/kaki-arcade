@@ -185,7 +185,7 @@ Review mapping:
 
 DOM regressions:
 1. Hints wrongly required the local connection identity, although the host keyboard drives the menu with a phone leader as well. Picker/team hints now follow the selected keyboard/controller device. Keyboard settings copy names Up/Down focus, Left/Right change and Enter select/start. The keyboard DOM expectations and restored `.team-keyboard-hints` marker reflect current team controls.
-2. Results-fit still expected a removed phone Teams toggle. It now expects Leave only and keeps every fit/target assertion. The TV settings mirror renders the offered Teams row in `game-setup-route.tsx`; the existing `game-setup.dom.test.ts` row assertion includes Teams. `continueResults()` restores the team-choice settings for the next game.
+2. Results-fit still expected a removed phone Teams toggle. It now expects Leave only and keeps every fit/target assertion. The TV settings mirror renders the offered Teams row in `game-setup-route.tsx`; the existing `game-setup.dom.test.ts` row assertion includes Teams. The TV Teams row is reached by Back → picker → start screen; `continueResults()` keeps the Results phase.
 3. On the leader scoreboard, the absolute Menu target shared the right header edge with the higher-z-index Leave action. Menu now joins Leave in the same flex action row; the non-leader keeps its ordinary game header Menu. The existing `phone-setup.dom.test.ts` click loop remains unchanged for integrator validation.
 4. The height fixture uses the real controller selector, which now renders picker/Results as a controller menu. It waits for `.phone-menu-status`, measures `.phone-game-page` there, and retains viewport-height checks on rotation and game → Results. Lobby/rejoin/remount still check the inline visual-height value on `.phone-page`; it explicitly returns to lobby before the rejoin scenario.
 
@@ -235,3 +235,26 @@ or layout-fixtures runs. No visual evidence was captured or claimed.
 
 Integrator: rerun the three reported DOM files and inspect the long-name header at the existing
 viewport matrix. Browser navigation, rendered clearance and visual fit remain unverified here.
+
+
+## Round 10 — review 3 and final heading wait (PLAT-020/022/024/025, CTRL-005)
+
+- Must 1: TV `selectionKey` includes the opening team epoch. Host coverage presses ArrowUp to focus, Enter to pick up and ArrowRight to move the held marker.
+- Must 2: already fixed in round 9 by `keyboardLeader` in `selection-hints.ts`; no change in this round.
+- Must 3: the layout focus ring grows the marker border box by `space[5]` (`--ka-space-5`) on each side, leaving the seat-colour and held dashed borders visible. The focus unit test asserts the expanded rectangle independently of the in-flight transform.
+- Should 1: Results fit mounts the real `phoneController` selector and controller phone, measuring `.phone-game-page`, `.phone-menu-actions`, every button, status and personal stats at all four existing viewports. The TV Teams path above is corrected to Back → picker → start screen.
+- Should 2: accepted whole-pixel offset geometry; fractional grid rounding remains a known limitation.
+- Should 3: the frame strip remains batch UAT (see Requests).
+- Should 4: the refusal timer sends only while the team screen is open; the picker close path clears private team notices. A host regression closes Teams before expiry and checks that no timer view is sent.
+- Should 5: defer `phone-browser.ts` → `browser.ts` static `game-registry` import to a later issue under D-376. No new phone registry import is introduced here.
+- DOM failure: the keyboard safety fixture waits for the incoming heading's preserved “ starts with ○” / “ starts with Enter” suffix, allowing the fitter to elide the leader name. Every subsequent fit and safety measurement remains.
+
+### Round 10 Close-out
+
+Checks ran one at a time with `VITEST_MAX_WORKERS=2` and `PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false`: `host.test.ts` 48 passed, `team-setup.test.ts` 27 passed, `tv-selection-focus.test.ts` 3 passed (78 total). `pnpm exec tsc -b tsconfig.build.json` passed after correcting optional-epoch JSON typing and the fixture assertion. ESLint passed on all six changed TS/TSX files after correcting the nested matcher typing. Design lint passed, 717 files scanned. The affected host suite passed again after those corrections.
+
+DOM/browser tests are authored only; rendered fit and visibility remain unverified. No git, network, installs, commits or layout-fixtures run.
+
+### Round 10 Requests — batch UAT
+
+Integrator: run the updated host-keyboard and phone-results-fit DOM suites. Inspect focused and held team markers for visible seat-colour/dashed borders, plus the Results controller at all four fixture viewports. Capture and inspect a frame strip of a held D-pad marker move interrupted by another phone, confirming the ring settles around the marker. Retain the leader scoreboard phone checks at 667 × 375 and 390 × 844. Track the existing static phone registry import in a later issue.

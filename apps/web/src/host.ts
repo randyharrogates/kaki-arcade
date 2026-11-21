@@ -261,7 +261,7 @@ export function createHost(deps: HostDependencies, changed: (input: Omit<LobbyIn
             const notice = { notice: 'Press again', refused: true };
             teamNotices.set(actor.seat, notice); sendTeams();
             deps.clock.schedule(() => {
-              if (!stopped && teamNotices.get(actor.seat) === notice) { teamNotices.delete(actor.seat); sendTeams(); }
+              if (!stopped && teamSetup?.screen === 'teams' && teamNotices.get(actor.seat) === notice) { teamNotices.delete(actor.seat); sendTeams(); }
             }, REFUSAL_HOLD_MS);
           }
           return;
@@ -391,7 +391,7 @@ export function createHost(deps: HostDependencies, changed: (input: Omit<LobbyIn
     if (before.screen === 'starting' && picker.screen !== 'starting') { loadAttempt++; deps.session?.stop?.(); }
     if (picker.screen === 'start' && before.screen === 'picker') {
       savedTeams = null; teamNotices.clear(); openSetup();
-    } else if (teamSetup && picker.screen !== 'start') { setupGeneration++; teamSetup = null; teamRevision++; sendTeams(); }
+    } else if (teamSetup && picker.screen !== 'start') { setupGeneration++; teamNotices.clear(); teamSetup = null; teamRevision++; sendTeams(); }
     // Draining queued presses must not start another throttle window.
     if (!flushing) acceptedAt = deps.clock.now();
     acceptedLeader = roomAdapter.room.leader;
@@ -620,7 +620,7 @@ export function createHost(deps: HostDependencies, changed: (input: Omit<LobbyIn
       if (roomAdapter?.room.phase !== 'lobby' || !teamSetup) return false;
       const leader = roomAdapter.room.players.find(p => p.seat === roomAdapter?.room.leader && p.disconnectedAt === null);
       if (!leader || !['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Enter', 'Escape'].includes(key)) return false;
-      sessionInput(leader.connectionId, { v: 1, t: 'action', rev: 0, viewRev: teamSetup.revision, data: { control: 'console-menu', key, navigation: true } }); return true;
+      sessionInput(leader.connectionId, { v: 1, t: 'action', rev: 0, viewRev: teamSetup.revision, data: { control: 'console-menu', key, navigation: true, epoch: teamSetup.epoch ?? null } }); return true;
     },
     teamInput(id: string, control: string, value?: string): void { teamInput(id, { v: 1, t: 'action', rev: 0, viewRev: teamSetup?.revision ?? 0, data: { control, ...(value === undefined ? {} : { value }) } }); },
     get teamSetup() { return teamSetup; },

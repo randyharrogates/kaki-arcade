@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from 'vitest';
-import { duration } from '@kaki/ui';
+import { duration, space } from '@kaki/ui';
 import type * as UI from '@kaki/ui';
 import { focusMove, focusPosition, layoutFocusPosition, TVSelectionFocus } from './TVSelectionFocus';
 const hooks = vi.hoisted(() => ({ index:0, refs:[] as {current:unknown}[], effect:undefined as undefined | (()=>(()=>void)|undefined), unmount:undefined as undefined | (()=>(()=>void)|undefined), reduced:false }));
@@ -59,5 +59,5 @@ it('PLAT-025 measures the final marker layout despite in-flight transformed rect
   const field = {offsetLeft:55,offsetTop:89,clientLeft:3,clientTop:3,offsetParent:parent};
   const target = {offsetLeft:144,offsetTop:34,offsetWidth:233,offsetHeight:55,offsetParent:field,
     getBoundingClientRect:()=>({left:999,top:999,width:1,height:1})};
-  expect(layoutFocusPosition(target as unknown as HTMLElement, parent as HTMLElement)).toMatchObject({left:202,top:126,width:233,height:55});
+  expect(layoutFocusPosition(target as unknown as HTMLElement, parent as HTMLElement)).toMatchObject({left:202-space[5],top:126-space[5],width:233+2*space[5],height:55+2*space[5]});
 });

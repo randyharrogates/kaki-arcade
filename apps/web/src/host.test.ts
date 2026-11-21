@@ -599,3 +599,37 @@ it('RZ-032 D-355 routes scoreboard Circle only for the authenticated leader', as
   for (const id of ['a', 'b']) f.callbacks.control(id, {v, t:'action', rev:7, viewRev:9, data:{control:'console-pause'}});
   expect(command.mock.calls).toEqual([['pause','seat-1'],['pause','seat-2']]); host.stop();
 });
+
+
+it('PLAT-024 PLAT-025 TV keyboard arrows focus and move a held team marker', async () => {
+  const f = fixture(); const host = f.make(); await host.start();
+  for (const id of ['a', 'b', 'c', 'd']) { f.callbacks.peer(id, f.peer()); f.callbacks.control(id, { v, t: 'hello', name: id }); }
+  for (const action of ['open', 'next', 'next', 'select'] as const) { f.advance(200); host.leaderInput('a', action); }
+  host.teamInput('a', 'teams-toggle'); f.advance(200); host.leaderInput('a', 'start');
+  expect(host.teamSetup?.screen).toBe('teams');
+  expect(host.teamSetup?.markerFocus).toBeUndefined();
+  expect(host.selectionKey('ArrowUp')).toBe(true);
+  const target = host.teamSetup?.markerFocus;
+  expect(target).toBe('seat-3');
+  expect(host.teamSetup?.players.find(p => p.id === target)?.team).toBe(0);
+  expect(host.selectionKey('Enter')).toBe(true);
+  expect(host.teamSetup?.markerHeld).toBe(true);
+  expect(host.selectionKey('ArrowRight')).toBe(true);
+  expect(host.teamSetup?.players.find(p => p.id === target)?.team).toBe(1);
+  host.stop();
+});
+
+it('PLAT-025 closing Teams before a refusal expires sends no timer view', async () => {
+  const f = fixture(); const host = f.make(); await host.start();
+  const peer = f.peer(); f.callbacks.peer('a', peer); f.callbacks.control('a', { v, t: 'hello', name: 'a' });
+  f.callbacks.peer('b', f.peer()); f.callbacks.control('b', { v, t: 'hello', name: 'b' });
+  for (const action of ['open', 'next', 'next', 'select'] as const) { f.advance(200); host.leaderInput('a', action); }
+  host.teamInput('a', 'teams-toggle'); f.advance(200); host.leaderInput('a', 'start');
+  f.callbacks.control('a', { v, t: 'action', rev: 0, viewRev: null, data: { control: 'console-menu', key: 'Enter' } });
+  expect(JSON.stringify(peer.sendHost.mock.calls)).toContain('"notice":"Press again"');
+  host.selectionKey('Escape');
+  expect(host.teamSetup).toBeNull();
+  peer.sendHost.mockClear(); f.advance(3000);
+  expect(peer.sendHost).not.toHaveBeenCalledWith(expect.objectContaining({ t: 'view' }));
+  host.stop();
+});
