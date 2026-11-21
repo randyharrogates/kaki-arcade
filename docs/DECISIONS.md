@@ -2205,3 +2205,5 @@ Cost per the board: 0 B new portrait transfer on the TV, since the portraits alr
 - never use the sabo hatch, so a human is never sabotaged by a machine.
 
 They count for their team's score like any cook. Randy may overrule.
+
+**D-367 note · 2026-11-21 · Claude, integrator** — The defaults fill applies only in `prepareMatch` (Start). The stored-selection check (`validGameSelection`, PLAT-020) stays strict and still rejects unknown keys, as its test requires.
