@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 import type { Page } from 'playwright';
 import type { Harness } from './harness';
 import type { UntilOptions } from './helpers';
-import { installMenuSends, captureControlTraffic, tvAction, categoryLabels, rowDirection, valueDirection, waitSettingsSettled, assertRemoteEffect, remotePress } from './tv-select';
+import { installMenuSends, captureControlTraffic, tvAction, categoryLabels, rowDirection, valueDirection, waitSettingsSettled, assertRemoteEffect, remotePress, settingNotch } from './tv-select';
 const clockHost = () => ({ clock: { runFor: async () => undefined, install: async () => undefined, pauseAt: async () => undefined, resume: async () => undefined }, evaluate: async () => 100 });
 
 describe('D-355 TV navigation decisions', () => {
@@ -322,4 +322,22 @@ it.each([1, 2])('RZ-007 remote refusal reads before/after notch %s', async after
   expect(categoryLabels('Around the world', ['□ Mixed', '✓ Life'])).toEqual(['Around the world · Life']);
   expect(() => categoryLabels('Singapore', ['□ Life'])).toThrow('aggregate');
   expect(() => categoryLabels('Singapore', ['□ All of Singapore', '□ Singapore · Life'])).toThrow('unqualified');
+});
+
+// DATA-002 / PLAT-006: step 10 visits two volume rows then the cyclic Detail select.
+it('reads 5% volume notches and Detail option indices without treating a wrap as one signed notch', async () => {
+  const focus = { group: 'rows', index: 0, count: 3, wrap: true };
+  const read = async (select: { selectedIndex: number } | null, output: string) => {
+    const row = { querySelector: (selector: string) => selector === 'select' ? select : { textContent: output } };
+    const document = { querySelector: (selector: string) => selector.includes('tv-setting-option') ? null : row };
+    const host = { evaluate: (fn: () => number) => runInNewContext(`(${fn.toString()})()`, { document }) as number } as unknown as Page;
+    return settingNotch(host);
+  };
+  expect(await read(null, '50%')).toBe(10);
+  expect(await read(null, '45%')).toBe(9);
+  expect(await read({ selectedIndex: 0 }, '')).toBe(0);
+  expect(await read({ selectedIndex: 2 }, '')).toBe(2);
+  expect(() => { assertRemoteEffect({ expect: 'value', delta: -1 }, focus, focus, 0, 2, true); }).toThrow('one notch');
+  expect(() => { assertRemoteEffect({ expect: 'value', delta: 1 }, focus, focus, 0, 1, true); }).not.toThrow();
+  expect(() => { assertRemoteEffect({ expect: 'value', delta: 1 }, focus, focus, 0, 2, true); }).toThrow('one notch');
 });
