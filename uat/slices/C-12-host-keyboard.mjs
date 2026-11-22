@@ -218,7 +218,7 @@ export default async function hostKeyboard(h) {
   await checkSafe(); await namedShot('08-host-results-keys');
   await h.host.keyboard.press('Escape');
   await h.host.getByRole('main', { name: 'Game picker', exact: true }).waitFor();
-  if (appFaults.length) throw new AggregateError(appFaults, 'C-12 app faults; remaining keyboard checks completed');
+  if (appFaults.length) throw new AggregateError(appFaults, `C-12 app faults; remaining keyboard checks completed:\n${appFaults.map((fault, index) => `${String(index + 1)}. ${fault.message}`).join('\n')}`);
   async function finishRound() {
     await h.host.locator('.rz-question').waitFor();
     if (!clockInstalled) { await h.host.clock.install(); clockInstalled = true; }

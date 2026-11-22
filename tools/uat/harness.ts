@@ -12,6 +12,7 @@ import { waitForRoomRetry } from './room-retry.js';
 import { prepareController } from './controller.js';
 import { installViewportRestore } from './viewport.js';
 import { thumbs } from './thumb.js';
+import { installMenuSends } from './tv-select';
 import { trackClock, until, settleAnimations } from './helpers.js';
 import type { UntilOptions } from './helpers.js';
 
@@ -268,6 +269,8 @@ export class Harness {
         }
       }).observe(document, { childList: true, subtree: true });
     });
+    // Capture before channel creation, including slices that bind their own send wrapper (R-08).
+    await context.addInitScript(installMenuSends);
     const page = await context.newPage(); this.phones.push(page); this.observe(page, `phone${String(this.phones.length)}`); return page;
   }
   async joinPhone(name: string) {

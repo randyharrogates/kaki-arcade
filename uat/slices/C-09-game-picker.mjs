@@ -153,10 +153,10 @@ export default async function picker(h) {
     await action(leader, 'Select'); await follows('Ali Bomb', 'start'); await tileSettled(h.host); await h.host.evaluate(() => document.fonts.ready); realHeadingSize = await h.host.locator('.picker-screen .incoming h1').evaluate(heading => getComputedStyle(heading).fontSize); await capture('real-selected');
     await action(leader, 'Back'); await follows('Ali Bomb');
     await action(leader, 'Select'); await follows('Ali Bomb', 'start');
+    await tileSettled(h.host);
     await action(leader, 'Start');
     // D-355: starting is shown by the TV transition, phones become game controllers.
     await h.until(async () => await h.host.locator('.pp-table').count() === 1, { label: 'Ali Bomb started', timeoutMs: 30000 });
-    await tileSettled(h.host);
     assert.deepEqual(await h.host.evaluate(() => document.documentElement.getAttribute('data-uat-clip-errors') ?? '[]'), '[]', 'Every settled real expand/collapse releases its mask and canvas');
     await noScroll(leader); await noScroll(watcher);
     assert.deepEqual(phoneRuleRequests, [], 'Phones must never request game rules');
@@ -365,13 +365,14 @@ async function watchTileSettles(page) {
     const errors = [];
     /** @param {HTMLElement} tile */
     const inspect = tile => {
+      if (!tile.isConnected || !tile.closest('.picker-screen') || tile.closest('.outgoing, [inert], [aria-hidden="true"]')) return;
       const actual = tile.getBoundingClientRect();
       const clip = getComputedStyle(tile).clipPath;
       const saved = tile.getAttribute('style');
       for (const name of ['position', 'left', 'top', 'width', 'height', 'z-index']) tile.style.removeProperty(name);
       const layout = tile.getBoundingClientRect();
       if (saved === null) tile.removeAttribute('style'); else tile.setAttribute('style', saved);
-      if (clip !== 'none' || [actual.x - layout.x, actual.y - layout.y, actual.width - layout.width, actual.height - layout.height].some(delta => Math.abs(delta) > 0.5)) errors.push({ clip, actual: [actual.x, actual.y, actual.width, actual.height], layout: [layout.x, layout.y, layout.width, layout.height] });
+      if (clip !== 'none' || [actual.x - layout.x, actual.y - layout.y, actual.width - layout.width, actual.height - layout.height].some(delta => Math.abs(delta) > 0.5)) errors.push({ game: tile.getAttribute('data-game'), clip, actual: [actual.x, actual.y, actual.width, actual.height], layout: [layout.x, layout.y, layout.width, layout.height] });
       document.documentElement.setAttribute('data-uat-clip-errors', JSON.stringify(errors));
     };
     const tick = () => {
@@ -391,15 +392,22 @@ async function watchTileSettles(page) {
  * @param {import('playwright').Page} page */
 async function tileSettled(page) {
   assert.equal(await settleAnimations(page), false, 'Picker static layer must settle');
-  assert.equal(await page.locator('[data-game]').evaluateAll(tiles => tiles.every(tile => {
-    const actual = tile.getBoundingClientRect();
-    const clip = getComputedStyle(tile).clipPath;
-    const saved = tile.getAttribute('style');
-    for (const name of ['position', 'left', 'top', 'width', 'height', 'z-index']) tile.style.removeProperty(name);
-    const layout = tile.getBoundingClientRect();
-    if (saved === null) tile.removeAttribute('style'); else tile.setAttribute('style', saved);
-    return clip === 'none' && [actual.x - layout.x, actual.y - layout.y, actual.width - layout.width, actual.height - layout.height].every(delta => Math.abs(delta) <= 0.5);
-  })), true, 'Settled tiles have clip-path:none and their final layout rectangle');
+  const tiles = page.locator('.picker-screen [data-game]');
+  const result = await tiles.evaluateAll(tiles => {
+    const active = tiles.filter(tile => !tile.closest('.outgoing, [inert], [aria-hidden="true"]'));
+    return { count: active.length, failures: active.flatMap(tile => {
+      const actual = tile.getBoundingClientRect();
+      const clip = getComputedStyle(tile).clipPath;
+      const saved = tile.getAttribute('style');
+      for (const name of ['position', 'left', 'top', 'width', 'height', 'z-index']) tile.style.removeProperty(name);
+      const layout = tile.getBoundingClientRect();
+      if (saved === null) tile.removeAttribute('style'); else tile.setAttribute('style', saved);
+      return clip === 'none' && [actual.x - layout.x, actual.y - layout.y, actual.width - layout.width, actual.height - layout.height].every(delta => Math.abs(delta) <= 0.5)
+        ? [] : [{ game: tile.getAttribute('data-game'), clip, actual: [actual.x, actual.y, actual.width, actual.height], layout: [layout.x, layout.y, layout.width, layout.height] }];
+    }) };
+  });
+  assert.ok(result.count > 0, 'tileSettled requires an active picker with tiles present');
+  assert.deepEqual(result.failures, [], `Settled tiles have clip-path:none and their final layout rectangle: ${JSON.stringify(result.failures)}`);
 }
 
 /** @param {import('playwright').Page} page */

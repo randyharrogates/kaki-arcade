@@ -260,5 +260,5 @@ export default async function phonePolish(h) {
       }
     }
   } finally { await h.host.clock.resume(); }
-  if (appFaults.length) throw new AggregateError(appFaults,'R-19 app faults; remaining phone and team checks completed');
+  if (appFaults.length) throw new AggregateError(appFaults, `R-19 app faults; remaining phone and team checks completed:\n${appFaults.map((fault, index) => `${String(index + 1)}. ${fault.message}`).join('\n')}`);
 }
