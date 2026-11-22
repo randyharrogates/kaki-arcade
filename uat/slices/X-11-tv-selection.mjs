@@ -87,6 +87,22 @@ export default async function tvSelection(h) {
     } finally { await phone.mouse.up(); }
     await until(async () => (await cookView(h.host)).picks?.[seat]?.direction === 0, `${label}: neutral acknowledged`);
   }
+  /** Reach a specific grid tile, releasing and checking each cardinal leg.
+   * @param {Page} phone @param {number} seat @param {number} target */
+  async function cookTarget(phone, seat, target) {
+    assert.ok(Number.isInteger(target) && target >= 0 && target < 8, 'cook grid target');
+    for (const axis of ['row', 'column']) {
+      const cursor = (await cookView(h.host)).picks?.[seat]?.cursor;
+      assert.ok(cursor !== undefined && cursor < 8, 'seat starts on cook grid');
+      const next = axis === 'row' ? Math.floor(target / 4) * 4 + cursor % 4 : target;
+      if (cursor === next) continue;
+      const x = axis === 'column' ? Math.sign(next - cursor) : 0;
+      const y = axis === 'row' ? Math.sign(next - cursor) : 0;
+      await cookMove(phone, seat, x, y, async () => (await cookView(h.host)).picks?.[seat]?.cursor === next, `reach cook tile ${String(next)}`);
+      assert.equal((await cookView(h.host)).picks?.[seat]?.cursor, next, 'exact tile retained after neutral');
+    }
+    assert.equal((await cookView(h.host)).picks?.[seat]?.cursor, target, 'seat on intended cook');
+  }
   /** @param {Page} page @param {string} name */
   async function shotPhone(page, name) {
     await until(async () => await page.locator('.ka-layout-engine[data-fits="false"]').count() === 0, `${name}: controller fit`);
@@ -567,15 +583,15 @@ export default async function tvSelection(h) {
     for (let i = 0; i < count; i++) {
       const phone = phones[i]; assert.ok(phone);
       const before = (await cookView(h.host)).picks?.[i]?.cursor; assert.ok(before !== undefined);
-      const dx = before % 4 === 3 ? -1 : 1;
-      await cookMove(phone, i, dx, 0, async () => (await cookView(h.host)).picks?.[i]?.cursor !== before, 'cook cursor moves with stick');
-      await cookMove(phone, i, -dx, 0, async () => (await cookView(h.host)).picks?.[i]?.cursor === before, 'restore cook cursor');
+      const adjacent = before % 4 === 3 ? before - 1 : before + 1;
+      await cookTarget(phone, i, adjacent);
+      await cookTarget(phone, i, before);
     }
-    await cookMove(leader(), 0, 0, 1, async () => (await cookView(h.host)).picks?.[0]?.cursor === 4, 'leader reaches lower cook row');
+    await cookTarget(leader(), 0, 4);
     await cookMove(leader(), 0, 0, 1, async () => await h.host.locator('.tr-cook-team').getAttribute('data-focus') === 'true', 'Team size rail focused');
     await h.shot(`08-cook-picker-${String(count)}-phones-team-size-rail-focus-tv-1920`);
     await cookPress(leader(), 'cross', async () => await h.host.locator('.tr-cook-team').getAttribute('data-focus') === 'false', 'Cross leaves team rail');
-    await cookMove(leader(), 0, 0, -1, async () => (await cookView(h.host)).picks?.[0]?.cursor === 0, 'restore leader Cap cursor');
+    await cookTarget(leader(), 0, 0);
     // Taking the last cook auto-starts. Release the first before readying everybody.
     // Solo Circle immediately exits the picker; there is no solo Ready state to release.
     if (count === 1) h.note('Solo Cross release unavailable: Circle immediately starts', 1);
@@ -587,6 +603,15 @@ export default async function tvSelection(h) {
     }
     for (let i = 0; i < count; i++) {
       const phone = phones[i]; assert.ok(phone);
+      const current = await cookView(h.host);
+      const own = current.picks?.[i]; assert.ok(own);
+      const taken = new Set(current.picks.filter(p => p.ready && p.player !== own.player).map(p => p.head));
+      const target = !taken.has(own.head) ? own.head : Array.from({ length: 8 }, (_, head) => head).find(head => !taken.has(head));
+      assert.ok(target !== undefined, 'a free cook exists for this seat');
+      await cookTarget(phone, i, target);
+      const arrived = await cookView(h.host);
+      assert.equal(arrived.picks?.[i]?.direction, 0, 'stick neutral before Circle');
+      assert.ok(!arrived.picks.some(p => p.player !== own.player && p.ready && p.head === target), 'intended cook still free before Circle');
       await cookPress(phone, 'circle', async () => (await cookView(h.host)).phase !== 'pick' || (await cookView(h.host)).picks?.[i]?.ready === true, `seat ${String(i + 1)} Circle takes and readies`);
     }
     await until(async () => (await cookView(h.host)).phase !== 'pick', 'all cooks ready starts round');
@@ -594,7 +619,11 @@ export default async function tvSelection(h) {
     await resizeViewport(leader(), portrait);
     await until(() => visible(leader().locator('.ka-controller-portrait')), 'cook gameplay portrait rotation prompt');
     assert.ok(!await leader().locator('.ka-controller-play').isVisible(), 'cook gameplay controls hidden in portrait');
-    await shotPhone(leader(), `08-cook-gameplay-${String(count)}-phones-portrait-rotation-prompt`);
+    assert.equal((await leader().locator('.ka-controller-portrait').innerText()).trim(), 'Turn your phone sideways', 'exact gameplay rotate prompt');
+    assert.equal(await leader().locator('.phone-game-controls button:visible').count(), 0, 'rotate-only screen has no gameplay controls');
+    // The hidden gameplay LayoutEngine cannot fit a zero-sized play region.
+    // Assert this rotate-only state directly; shotPhone remains strict for remotes.
+    await h.shot(`08-cook-gameplay-${String(count)}-phones-portrait-rotation-prompt`, leader());
     await resizeViewport(leader(), landscape);
   }, 240000);
 

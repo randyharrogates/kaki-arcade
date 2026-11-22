@@ -4700,3 +4700,50 @@ No UAT/perf or DOM tests run in this lane. Integrator: review the retained portr
 leader fit failure and use the new diagnostics to locate the exact overflowing
 parts; rerun X-12 after the script/app fixes are integrated. Browser execution is
 still required to establish same-window placement and real hidden-state behaviour.
+
+## Round 91 — X-11 step 08 exact cook targets and portrait prompt
+
+### Classification (D-437)
+
+- **Script fault, four phones:** reviewed rerun14-1122 REPORT.md, run.json and
+  stills 77-host-failure.png / 79-phone2-failure.png in the X-14 worktree.
+  Seat 2 is on Cap with seat 1; Cap is taken and phone 2 says “Taken by Seat 1”.
+  The refusal is correct. A held stick repeats every 12 pick steps; “cursor
+  changed” followed by an inverse hold did not guarantee restoration.
+- **Script fault, eight phones:** reviewed 93-host-failure.png /
+  99-phone6-failure.png. Seat 6 is on Bun with seat 5, Bun is taken, and phone 6
+  says “Taken by Seat 5”. Same incorrect movement target, same correct refusal.
+- **Stale expectation, solo portrait:** reviewed 62-phone1-failure.png and
+  49-phone1-07-results-leader-390x844-rotate-only.jpg. Both show the rotate
+  prompt. Current X-14 controller shell CSS hides `.ka-controller-play` in
+  gameplay portrait and displays `.ka-controller-portrait`; `shotPhone` waited
+  for every mounted layout engine to stop reporting `data-fits="false"`, even
+  when hidden. A hidden controller is not the visible surface to fit.
+  No app fault established by these three failures.
+
+### Changes (TR-064/061/053, PLAT-034)
+
+Every seat's away-and-back stick probe now targets the exact adjacent tile and
+then its exact starting tile. The new grid helper derives cardinal legs from the
+current public cursor, holds until the specified tile, neutralises, and verifies
+that the exact tile remains selected after neutral acknowledgement. Leader grid
+moves use the same helper; the Team size rail retains its exact focus check.
+Before every seat's final Circle, derive a free cook from the current public
+picks (prefer that seat's assigned head, otherwise the first untaken head), move
+to that exact tile and verify neutral and availability. No “merely moved” check
+remains in step 08.
+
+Gameplay portrait now asserts the exact “Turn your phone sideways” prompt,
+hidden play surface and zero visible gameplay buttons, then captures that
+surface directly. The general controller-fit check remains intact for the cook
+selection remote and other controller screenshots. This applies to 1, 4 and 8
+phones; independent step aggregation remains unchanged.
+
+### Close-out and Requests
+
+Both `pnpm exec tsc -b` and `pnpm exec tsc -b tsconfig.build.json` passed.
+Changed-file ESLint and module-load check passed (1/1 modules). Commands used
+`VITEST_MAX_WORKERS=2 PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false`.
+No UAT/perf, DOM tests, git commands, app edits or tools/uat edits performed.
+Integrator: rerun X-11 and review exact cook arrival/neutral behaviour and the
+portrait captures; static validation does not establish a browser pass.
