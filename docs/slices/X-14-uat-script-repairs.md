@@ -4436,3 +4436,314 @@ Final validation after all edits: `pnpm exec tsc -b` and
 module-load check passed (1/1). Own-marker movement is exercised against the
 initial balanced split before forming 3-vs-1, respecting the rule that the last
 human cannot leave a side. Browser confirmation remains the integrator's rerun.
+
+## Round 88 — cook-picker stick classification (TR-064, TR-061, CTRL-001)
+
+### Findings and evidence limits
+
+Read the round 61/49 briefs and the rerun app in sibling X-14, including
+`apps/web/src/phone.ts:controllerInput`, `session-links.ts:sessionLinks`,
+`packages/netcode/src/input-receiver.ts:createHostInput`,
+`packages/sim-core/src/input.ts:createInputBuffer`, and
+`games/tabao-rush/src/rules/cook-picker.ts:pickStep/pickLayout`.
+T-09 rerun14 `run.json` identifies 6aa43014. Visually inspected its
+06-host-failure.png and 08-phone2-failure.png: Seat 1 owns Cap and is Ready;
+Seat 2 remains on Uncle, connected, with the cook remote and stick area.
+
+The requested wire-to-step reconstruction is **not recoverable from these
+artifacts**. T-09 `control-traffic.json` contains one failure snapshot with
+per-second send counts, not payloads or receiver events. Phone 2 sends 15 binary
+messages on kaki-input in second 3, against one per second during the subsequent
+idle period. This proves send calls occurred, not their delivery or their axes.
+The script targets the second joined phone and requests (-1, 0); `pickLayout`
+declares the stick as `move`. Those are intended part/values, not decoded wire
+observations. Binary input has sequence numbers and axes, **no layout/view
+revision**. No recorded value, sequence, host acceptance/drop reason or sampled
+frame exists for this stick. X-11 rerun13 failure snapshots likewise contain
+binary send counts only; its menu receipt file concerns console-pause and has
+empty hostReceipts, not cook-stick receipts. Neither artifact proves the game
+read nonzero Seat 2 axes. Do not report a superseded/unchanged/continuity drop.
+
+The actual path is controller stick change → phone `sendHeld` → binary input
+sender → peer-bound `createHostInput` → authenticated `seat-2` buffer →
+`pickStep`'s `inputs.frames.get(player.id).axes[0/1]` (threshold 0.5).
+The receiver can refuse paused, invalid or pre-fence input; the buffer can
+reject stale sequences. These are code conditions, not observed drops here.
+The buffer applies latest axes before sampling; it preserves button edges,
+not every intermediate analog direction. Thus a nonzero axis followed by
+neutral before sampling can leave the picker stationary even if both arrived.
+
+**Classification:** definite script synchronisation weakness; probable short-pulse
+sampling failure, but the historical root cause remains unproven. T-09 releases
+after 55 ms before waiting for movement; rerun13 X-11 used a short pulse too.
+The correct phone, current `move` part and large stick area agree with code and
+stills; no layout-change mismatch was found. T-09's “simulated 0 ms” means
+`until` performed no paused-clock advancement; it does not mean the host clock
+was paused. Its error lacks the tracked “paused TV clock” prefix. No positive
+paused-clock evidence was found.
+
+Read main's `git log` and `git show -p 1f4bff87` (C-93/D-435): its changes admit
+stale **action taps** across layout snapshots and an in-flight view. They do not
+filter binary stick axes or alter `pickStep`. Temporal proximity to C-93 does
+not establish that it introduced this fault.
+
+### Changes
+
+T-09 now holds each of its three picker stick drives until the original expected
+TV/phone state is observed, with bounded strict failure and unconditional pointer
+release. Its taken-Cap TV geometry check remains intact and now runs while held;
+Seat 1's taken marker is acknowledged before starting Seat 2's move. Shared
+`stick()` accepts an acknowledgement callback as well as the existing timed
+form, and targets a live layout rather than a layout ghost. X-11's round 86
+`cookMove` already holds the explicit live `move` part until its own seat moves
+and waits for neutral afterwards; left unchanged. This repair does not prove
+the historical fault fixed until a browser rerun.
+
+### App faults found
+
+No app fault established. In particular there is no observed revision/continuity
+condition dropping this stick, and no responsible introducing change can be
+assigned from the saved data. App code and tools/uat remain untouched.
+
+**C-issue proposal (investigation only, if held drives still fail):** TR-064,
+CTRL-001: trace the authenticated Seat 2 binary cook-picker input from the phone
+`controllerInput/sendHeld` through `createHostInput.receiveInput` and
+`createInputBuffer.receive/sample` to `pickStep`, with bounded decoded
+sequence/axes and pause/fence/sample records. Reproduce with 4 and 8 phones
+while holding the live `move` part until acknowledgement. Identify the first
+missing nonzero axes and exact drop condition before assigning an app fix or
+introducing commit; action tap receipts and aggregate send counts cannot supply
+this evidence. Retain strict taken-tile and own-seat cursor expectations.
+
+### Close-out and Requests
+
+Integrator: rerun T-09 with this held-input repair and X-11 with round 86. If
+movement still fails while held, route the investigation above with receiver
+and sample evidence; do not treat this note as proof of an app regression.
+No UAT/perf, DOM tests, installs, network or git writes were performed.
+
+Validation: `pnpm exec tsc -b`, `pnpm exec tsc -b tsconfig.build.json`,
+ESLint on all three changed code/test files, design lint, module-load check
+(2/2 changed slices), and targeted Node tests (11/11) passed after final code
+edits. Environment: VITEST_MAX_WORKERS=2,
+PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false. Browser confirmation remains pending.
+
+## Round 89 — C-09 picker Leave diagnostics and header crossfade (2026-11-22)
+
+Scope: PLAT-006/009/020/021, CTRL-001/005, NFR-DES/TEST. Only
+`uat/slices/C-09-game-picker.mjs`, its new `C-09-game-picker.test.ts`, and
+this append changed. Read app sources and decisions in sibling X-14 (through
+C-98); no app or shared UAT helper changes.
+
+### Classification (D-437)
+
+**Leave: app clearance fault; the size expectation is current.** D-407 requires
+89×68 in-play hit areas. D-413 explicitly rejects shrinking actions; D-431,
+D-432, D-433, D-434 and D-438 change header tracks, status/name truncation or
+team-chip presentation, not action dimensions. The current C-91/C-92/C-94/C-96
+phone.css rules retain 13px action labels, 89px minimum width and a 68px
+transparent target. Keep those assertions and the existing 21px clearance to
+play controls (8px only between compact-header actions).
+
+Looked at rerun14 `38-phone1-failure.png` (568×320) and
+`68-phone1-failure.png` (667×375), both at device scale 3. The visible Leave
+button is 89×34 CSS px at y=8, with 13px text; it looks clear because the
+extra target is transparent. From the saved pixels plus the exact current
+CSS/hitBox calculation: the 3px border places its `::after` top at
+8 + 3 - 8 = 3 and its bottom at 71, giving the required 89×68 union target.
+Choose starts at approximately y=80 / y=89 respectively: only approximately
+9 / 18px clearance, below 21px. At 568px the Leave x interval is approximately
+466–555 and Choose spans that interval, so vertical clearance decides.
+This identifies a clearance fault, not an undersized Leave or stale target.
+These are still/CSS-derived measurements, not a fresh browser DOM capture.
+
+Relevant app rules: `apps/web/src/phone.css:324–332` (34px action and
+border-relative 68px pseudo target), `:335–339` (play inset / wake-note layout),
+and `packages/controller-kit/src/remote-geometry.ts` (50px header, 21px play
+inset, wake band). The short leader remote brings Choose too close to the
+extended Leave target. Watchers have no such active remote target. No app fix
+was made in this script-only lane.
+
+`leaveGeometry` now returns all failed subconditions together: width, height,
+font size, pressable class, viewport fit, clipped label, and each insufficient
+clearance. Its assertion includes actual/expected dimensions, hit rectangle,
+viewport, label metrics and every neighbour's tag/id/class/text/accessible
+label, rectangle, measured clearance and required clearance. Independent
+per-state collection remains intact; none of these thresholds changed.
+
+**Expand header: script fault measuring the intended crossfade pair.** Read
+rerun14 REPORT.md and run.json and looked at `111-host-failure.png` and
+`109-strip-demo-focus-slow10.jpg`. There is no saved expand strip: its first
+failing check aborted frame-strip construction. The failure still shows the
+outgoing H1 “Pick a game” over the incoming H1 “Wok Kaki starts with ○”.
+The old subtitle “Cloud Noodle is choosing: Wok Kaki” is below the title;
+player count and controller hints are on the right. There is no room-code
+text in this picker header. `picker-route.tsx` wraps these title/subtitle
+states in `<Overlap fade>`; `Overlap.tsx` and the UI fade motion animate
+opacity only, retaining the inert outgoing layer. This is the overlapping
+screen crossfade required by DESIGN §3/§4.3, not a title hitting a hint.
+
+The repair permits only corresponding H1/H1 or P/P text in distinct incoming
+and inert/aria-hidden outgoing layers of the same overlap wrapper, while both
+have running opacity-only fade animations and at least one is translucent.
+Fully transparent/hidden ink is excluded. Every other collision remains a
+failure, including title/subtitle, same-layer text, stopped fades, and either
+crossfade layer against static hints/player count. The scan now includes all
+header text and applies ancestor clipping; collision diagnostics identify
+both strings, roles, layers, opacity, painted rectangles and intersection.
+Tile clipping and strong-title checks are unchanged.
+
+### Validation
+
+Eight focused unit tests exercise the real page-evaluation bodies with small
+DOM fixtures: permitted fade, each layer against other header text, mismatched
+roles, same-layer collision, stopped/transparent layers, strict Leave clearance
+and simultaneous dimension/label/fit failures with numeric diagnostics.
+They pass via `pnpm exec vitest run --config /tmp/kaki-round89-vitest.mjs`;
+the temporary config selects only this test, since the root include omits
+`uat/`. No repository configuration was changed. Both TypeScript builds,
+ESLint on the changed script and test, design lint, and the slice module-load
+check pass. Environment: VITEST_MAX_WORKERS=2,
+PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false.
+
+A standalone browser measurement attempt was blocked before navigation by the
+sandbox (Chromium MachPortRendezvous bootstrap_check_in: Permission denied).
+No UAT/perf or DOM tests were run; no git commands, installs or app edits.
+
+### Close-out and Requests
+
+Integrator: route the short-landscape Leave/Choose clearance to an app issue;
+retain 89×68 / 13px and 21px clearance. The enhanced per-state diagnostics will
+confirm exact live rectangles and any additional failing subcondition on the
+next authorised C-09 rerun. Review the completed expand/collapse strips after
+the narrow crossfade correction; any collision with other header copy still
+fails with named text and geometry. Browser confirmation remains pending.
+
+## Round 90 — X-12 rerun 14 classification and tab visibility repair
+
+Scope: `uat/slices/X-12-rabakz-teams.mjs` only, plus this note. Requirements:
+RZ-004/005/007/012/016/031/032, PLAT-022/025. No app, harness, other slice,
+dependency or git operations. Current app read from sibling `X-14` through C-98.
+Read rerun14-1122 REPORT.md, run.json steps/softFailures, visibility JSON and
+`/tmp/claude-502-rerun14-logs/X-12-rabakz-teams.log`. Inspected stills
+38, 48, 55, 64 and 74 (phone failure images), covering each reported failure.
+
+### Classification (D-437)
+
+1. **Script fault — backgroundTv.** The visibility JSON proves host window 1 and
+   cover window 10. `window.open` created a window, then closing it before CDP
+   detach masked the same-window assertion. Use browser-level `Target.createTarget`
+   with `newWindow:false, background:false` in the host target’s browser context,
+   resolve the exact returned target to
+   its Playwright page, and retain `Browser.getWindowForTarget` equality. Real
+   foreground switching, hidden-state waits and eight-second hidden assertion stay.
+   Detach host, cover and browser sessions before closing the cover; record detach
+   failures without throwing. Other cleanup failures propagate only in the absence
+   of a primary failure. No synthetic visibility event or document override.
+2. **(a) Mixed: stale header ink expectation; outstanding app geometry fault.**
+   Still 38 shows the portrait leader's remote, shortened nickname/status and “R”
+   chip. Blanket `labelClipped(header)` rejects intentional ellipsis (D-413,
+   D-431–434 and D-438). Check individual header leaves instead: ellipsis is
+   permitted only for nickname/status with matching full title, visible first
+   character and containment; other header ink remains strict. Keep all viewport,
+   scroll and control-part containment thresholds. Failed geometry now includes
+   part IDs, viewport rects and client/scroll sizes, rather than class names alone.
+3. **(b) Stale expectation — compact chip.** Still 48 shows “R”, not missing team
+   identity. C-96 / D-438 uses `.ka-controller-badge-label { display:none }` and
+   `::after { content:attr(data-short-label) }` at widths <=667. Assert title and
+   aria-label “Red team”, red team colour, fully contained visible chip, hidden
+   label, data initial R, rendered pseudo-content R and exact 34×34 disc. Wider
+   phones still require visible full “Red team”.
+4. **(c) Stale expectation — hidden renderer fit marker.** Still 55 shows the
+   follower's portrait rotate prompt, with no painted private panel. The counted
+   phone marker is `.ka-layout-engine:not(.ka-layout-ghost)[data-fits="false"]`:
+   `LayoutEngine` in `packages/controller-kit/src/layout-renderer.ts` emits
+   `String(placement.fits && panelFits)`. There is no phone `data-fit="failed"`
+   producer. `ControllerShell` hides `.ka-controller-play` for this non-selection
+   gameplay scoreboard, so counting its inactive renderer is not a visible fit
+   check. Assert zero *visible* failing markers, and write every matched marker's
+   HTML/visibility plus viewport/selector to numbered fit-markers JSON files.
+   A visible failed renderer continues to fail, including the portrait leader.
+5. **(d) Stale expectation — portrait final Results, both audiences.** Stills 64
+   and 74 show header, personal Place/Score and rotate prompt. The current
+   phone.css explicitly displays `.ka-controller-play` to hold the summary while
+   hiding `.phone-game-controls`. Assert play and summary visible, controls hidden,
+   prompt visible and header/summary/prompt fit. Existing exact personal score,
+   team place/tie and leader/follower status assertions remain (D-436/D-440).
+   D-355's TV-selection rule is unchanged; D-435 tap delivery needs no expectation
+   change here.
+
+### App faults found
+
+- **Portrait leader scoreboard geometry remains strict (a).** Rerun 14 run.json
+  soft failure 66, still 38 and still 44's equivalent state: at 390×844 the fit
+  check reported `phone-game-controls` and three `ka-layout-part` elements in
+  addition to the separately explained header ink false positive. Rendering path:
+  `apps/web/src/phone-route.tsx` `GameController` mounts `.phone-game-controls`
+  and `LayoutEngine`; `packages/controller-kit/src/layout-renderer.ts`
+  `LayoutEngine` positions the `[data-part]` wrappers; portrait selection-remote
+  sizing is in `packages/controller-kit/src/shell.css` and header overrides in
+  `apps/web/src/phone.css`. D-355 allows the TV-selection remote in portrait;
+  D-413/D-432/D-438 do not authorise controls overflowing their viewport or boxes.
+  The still alone cannot distinguish scroll overflow from an out-of-viewport
+  rectangle, and rerun 14 saved only class names: no exact dimensions or individual
+  part IDs can honestly be recovered. No app edits or geometry exemptions made;
+  the next failure supplies those measurements. This is an outstanding measured
+  app-fit failure, not a claim that its CSS root cause has been proven.
+
+### Close-out and Requests
+
+Validation passed: `pnpm exec tsc -b`, `pnpm exec tsc -b tsconfig.build.json`,
+changed-file ESLint and module-load check (1/1). All commands used
+`VITEST_MAX_WORKERS=2 PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false`.
+No UAT/perf or DOM tests run in this lane. Integrator: review the retained portrait
+leader fit failure and use the new diagnostics to locate the exact overflowing
+parts; rerun X-12 after the script/app fixes are integrated. Browser execution is
+still required to establish same-window placement and real hidden-state behaviour.
+
+## Round 91 — X-11 step 08 exact cook targets and portrait prompt
+
+### Classification (D-437)
+
+- **Script fault, four phones:** reviewed rerun14-1122 REPORT.md, run.json and
+  stills 77-host-failure.png / 79-phone2-failure.png in the X-14 worktree.
+  Seat 2 is on Cap with seat 1; Cap is taken and phone 2 says “Taken by Seat 1”.
+  The refusal is correct. A held stick repeats every 12 pick steps; “cursor
+  changed” followed by an inverse hold did not guarantee restoration.
+- **Script fault, eight phones:** reviewed 93-host-failure.png /
+  99-phone6-failure.png. Seat 6 is on Bun with seat 5, Bun is taken, and phone 6
+  says “Taken by Seat 5”. Same incorrect movement target, same correct refusal.
+- **Stale expectation, solo portrait:** reviewed 62-phone1-failure.png and
+  49-phone1-07-results-leader-390x844-rotate-only.jpg. Both show the rotate
+  prompt. Current X-14 controller shell CSS hides `.ka-controller-play` in
+  gameplay portrait and displays `.ka-controller-portrait`; `shotPhone` waited
+  for every mounted layout engine to stop reporting `data-fits="false"`, even
+  when hidden. A hidden controller is not the visible surface to fit.
+  No app fault established by these three failures.
+
+### Changes (TR-064/061/053, PLAT-034)
+
+Every seat's away-and-back stick probe now targets the exact adjacent tile and
+then its exact starting tile. The new grid helper derives cardinal legs from the
+current public cursor, holds until the specified tile, neutralises, and verifies
+that the exact tile remains selected after neutral acknowledgement. Leader grid
+moves use the same helper; the Team size rail retains its exact focus check.
+Before every seat's final Circle, derive a free cook from the current public
+picks (prefer that seat's assigned head, otherwise the first untaken head), move
+to that exact tile and verify neutral and availability. No “merely moved” check
+remains in step 08.
+
+Gameplay portrait now asserts the exact “Turn your phone sideways” prompt,
+hidden play surface and zero visible gameplay buttons, then captures that
+surface directly. The general controller-fit check remains intact for the cook
+selection remote and other controller screenshots. This applies to 1, 4 and 8
+phones; independent step aggregation remains unchanged.
+
+### Close-out and Requests
+
+Both `pnpm exec tsc -b` and `pnpm exec tsc -b tsconfig.build.json` passed.
+Changed-file ESLint and module-load check passed (1/1 modules). Commands used
+`VITEST_MAX_WORKERS=2 PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false`.
+No UAT/perf, DOM tests, git commands, app edits or tools/uat edits performed.
+Integrator: rerun X-11 and review exact cook arrival/neutral behaviour and the
+portrait captures; static validation does not establish a browser pass.

@@ -76,22 +76,21 @@ export default async function cookPicker(h) {
   }
   // Seat 2 starts on Uncle. Move left to Cap, taken by Seat 1, to inspect refusal.
   await leader.locator('[data-part="circle"] button').click();
-  await stick(second,-1,0,55);
   // D-355: taken ownership is shown on the TV tile, readiness in its seat footer.
   const cap = h.host.locator('.tr-cook-card').filter({has: h.host.getByText('Cap',{exact:true})});
   await cap.getByText('✓ Taken · Seat 1',{exact:true}).waitFor();
-  await h.until(async () => {
+  await stick(second,-1,0,() => h.until(async () => {
     const badge = await h.host.locator('.tr-cook-cursor').getByLabel('Seat 2',{exact:true}).boundingBox();
     const tile = await cap.boundingBox();
     return !!badge && !!tile && badge.x >= tile.x && badge.x + badge.width <= tile.x + tile.width
       && badge.y >= tile.y && badge.y + badge.height <= tile.y + tile.height;
-  },{label:'Seat 2 TV cursor reaches the taken Cap tile',timeoutMs:5000});
+  },{label:'Seat 2 TV cursor reaches the taken Cap tile',timeoutMs:5000}));
   await h.host.locator('.tr-cook-person').filter({has: h.host.getByLabel('Seat 1',{exact:true})}).getByText('Cook 1 · Cap · ✓ Ready',{exact:true}).waitFor();
   await second.locator('[data-part="circle"] button').click();
   await cap.getByText('✓ Taken · Seat 1',{exact:true}).waitFor();
   await h.host.getByText('Cook 2 · choosing',{exact:true}).waitFor();
   await h.shot('phone-taken',second);
-  await stick(second,1,0,55);
+  await stick(second,1,0,() => h.until(async () => await second.getByText('Uncle · ○ to take',{exact:true}).isVisible(),{label:'Seat 2 returns to Uncle with stick held',timeoutMs:5000}));
   await second.getByText('Uncle · ○ to take',{exact:true}).waitFor();
   const fourth=await h.newPhone(); phones.push(fourth);
   await resizeViewport(fourth, {width:844,height:390});
@@ -99,7 +98,7 @@ export default async function cookPicker(h) {
   // A joiner receives the lowest head not assigned to an existing seat.
   await fourth.getByText('Makcik · ○ to take',{exact:true}).waitFor();
   await h.shot('phone-join-lowest-free',fourth);await h.shot('tv-join-during-pick');
-  await stick(fourth,0,1,55);
+  await stick(fourth,0,1,() => h.until(async () => await fourth.getByText('Songkok · ○ to take',{exact:true}).isVisible(),{label:'Seat 4 reaches Songkok with stick held',timeoutMs:5000}));
   await fourth.getByText('Songkok · ○ to take',{exact:true}).waitFor();
   // Release Seat 1 before taking all cooks through the shared Circle flow.
   await leader.locator('[data-part="cross"] button').click();

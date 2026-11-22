@@ -67,3 +67,32 @@ await test('TR-064/TR-061: preserve 1 px tolerance, detect overlap beyond it', (
   nodes.nickname.rect.left = 32.9;
   assert.deepEqual(cookHeaderGeometry(header).overlappingPairs, ['seat/nickname']);
 });
+
+// TR-064: a cook-picker drive must outlive the acknowledgement and release on failure.
+const { stick } = await import('./T-17-one-level.mjs');
+for (const fails of [false, true]) {
+  await test(`picker stick releases after acknowledgement ${fails ? 'failure' : 'success'}`, async () => {
+    /** @type {string[]} */ const events = [];
+    const phone = {
+      /** @param {string} selector */
+      locator(selector) {
+        assert.equal(selector, '.ka-layout-engine:not(.ka-layout-ghost) .ka-stick');
+        return { async boundingBox() { await Promise.resolve(); return { x: 0, y: 0, width: 200, height: 200 }; } };
+      },
+      mouse: {
+        async move() { await Promise.resolve(); events.push('move'); },
+        async down() { await Promise.resolve(); events.push('down'); },
+        async up() { await Promise.resolve(); events.push('up'); },
+      },
+    };
+    const drive = stick(/** @type {import('playwright').Page} */ (/** @type {unknown} */ (phone)), -1, 0, async () => {
+      await Promise.resolve();
+      assert.deepEqual(events, ['move', 'down', 'move']);
+      events.push('acknowledgement');
+      if (fails) throw new Error('host did not move');
+    });
+    if (fails) await assert.rejects(drive, /host did not move/);
+    else await drive;
+    assert.deepEqual(events, ['move', 'down', 'move', 'acknowledgement', 'up']);
+  });
+}

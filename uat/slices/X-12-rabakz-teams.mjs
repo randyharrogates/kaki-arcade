@@ -63,16 +63,32 @@ export default async function teamsAndClocks(h) {
     try { await h.shot(label, page); }
     finally { await page.evaluate(() => { for (const a of /** @type {Animation[]} */ (Reflect.get(window, 'x12StillTimers'))) a.play(); }); }
   }
+  let fitProbe = 0;
   /** @param {Page} page @param {string} selector */
   async function fits(page, selector, checkLayout = true) {
     await check('X-12-rabakz-teams post-condition 66', async () => { assert.deepEqual(await page.locator(selector).evaluateAll(async (nodes, geometryPath) => {
     // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment -- Vite variable source URL; the imported module contract is checked below.
     const geometryHelpers = /** @type {typeof import('../../tools/uat/hit-box')} */ (await import(geometryPath)); return nodes.flatMap(node => {
       const r = node.getBoundingClientRect(), style = getComputedStyle(node);
+      // D-413/433/438 deliberately ellipsise nickname/status, with full title.
+      // Validate those leaves separately; all other header ink stays strict.
+      const headerClipped = node.matches('.ka-controller-header') && [...node.querySelectorAll('strong, .ka-controller-seat, .ka-controller-badge-label, .ka-controller-heading, .ka-controller-link, button')].some(el => {
+        const box = el.getBoundingClientRect(), css = getComputedStyle(el);
+        if (!box.width || !box.height || css.display === 'none') return false;
+        const title = el.getAttribute('title') ?? el.querySelector('[title]')?.getAttribute('title');
+        if (el.matches('strong, .ka-controller-heading') && css.textOverflow === 'ellipsis' && title === el.textContent.trim()) {
+          const range = document.createRange(); const text = document.createTreeWalker(el, NodeFilter.SHOW_TEXT).nextNode();
+          if (!text?.textContent) return true;
+          range.setStart(text, 0); range.setEnd(text, 1);
+          const first = range.getBoundingClientRect();
+          return first.left < box.left - 2 || first.right > box.right + 2 || box.left < r.left - 1 || box.right > r.right + 1;
+        }
+        return geometryHelpers.labelClipped(el, 2);
+      });
       if (style.display === 'none' || style.visibility === 'hidden' || !r.width || !r.height) return [];
-      return r.left < -1 || r.top < -1 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1 || (node.matches('button, .ka-controller-header, .phone-menu-actions') ? geometryHelpers.labelClipped(node, 2) : node.scrollHeight > node.clientHeight + 2) || node.scrollWidth > node.clientWidth + 2 ? [node.getAttribute('class') ?? node.tagName] : [];
+      return r.left < -1 || r.top < -1 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1 || (node.matches('.ka-controller-header') ? headerClipped : node.matches('button, .phone-menu-actions') ? geometryHelpers.labelClipped(node, 2) : node.scrollHeight > node.clientHeight + 2) || node.scrollWidth > node.clientWidth + 2 ? [{ element: node.getAttribute('class') ?? node.tagName, part: node.getAttribute('data-part'), rect: { left: r.left, top: r.top, right: r.right, bottom: r.bottom }, client: [node.clientWidth, node.clientHeight], scroll: [node.scrollWidth, node.scrollHeight] }] : [];
     }); }, geometryModule), [], `Visible ${selector} fits ${JSON.stringify(page.viewportSize())}`); });
-    if (checkLayout) await check('X-12-rabakz-teams post-condition 73', async () => { assert.equal(await page.locator('[data-fit="failed"], .ka-layout-engine:not(.ka-layout-ghost)[data-fits="false"]').count(), 0); });
+    if (checkLayout) await check('X-12-rabakz-teams post-condition 73', async () => { const failed = await page.locator('[data-fit="failed"], .ka-layout-engine:not(.ka-layout-ghost)[data-fits="false"]').evaluateAll(nodes => nodes.map(node => ({ element: node.outerHTML.slice(0, 800), visible: !!(node.getBoundingClientRect().width && node.getBoundingClientRect().height) && getComputedStyle(node).visibility !== 'hidden' }))); await writeFile(joinPath(h.evidence, `fit-markers-${String(++fitProbe)}.json`), JSON.stringify({ viewport: page.viewportSize(), selector, failed }, null, 2) + '\n'); assert.deepEqual(failed.filter(node => node.visible), [], 'Every visible layout fits (hidden portrait renderer is inactive)'); });
   }
   /** @param {number} index */
   async function join(index) {
@@ -302,8 +318,9 @@ export default async function teamsAndClocks(h) {
         }
         if (final && width === 390) {
           await check('X-12-rabakz-teams post-condition 284', async () => { assert.ok(await phone.getByText('Turn your phone sideways', { exact: true }).isVisible()); });
-          for (const selector of ['.ka-controller-play', '.phone-game-controls']) await check('X-12-rabakz-teams post-condition 285', async () => { assert.ok(!await phone.locator(selector).isVisible(), `${selector} hidden in portrait results`); });
-          await fits(phone, '.ka-controller-portrait');
+          await check(`${label} ${String(role)} portrait Results summary visible`, async () => { assert.ok(await phone.locator('.ka-controller-play').isVisible()); assert.ok(await phone.locator('.phone-results-summary .phone-menu-stats').isVisible()); });
+          for (const selector of ['.phone-game-controls']) await check('X-12-rabakz-teams post-condition 285', async () => { assert.ok(!await phone.locator(selector).isVisible(), `${selector} hidden in portrait results`); });
+          await fits(phone, '.ka-controller-header, .phone-results-summary, .ka-controller-portrait');
         } else if (final) {
           const stats = phone.locator('.phone-results-summary .phone-menu-stats');
           await until(() => stats.isVisible(), 'compact final stats');
@@ -357,7 +374,19 @@ export default async function teamsAndClocks(h) {
           const panel = phone.locator('.ka-private-panel:not(.ka-private-ghost)');
           await until(async () => (await panel.innerText()).includes('Team score'), 'non-leader team stats');
           for (const text of ['Place', 'Red team', 'Team score', 'Your points']) await check('X-12-rabakz-teams post-condition 339', async () => { assert.ok((await panel.innerText()).includes(text)); });
-          await check('X-12-rabakz-teams post-condition 325', async () => { assert.equal(await header.locator('.ka-controller-badge').innerText(), 'Red team'); });
+          await check('X-12-rabakz-teams post-condition 325', async () => { const badge = header.locator('.ka-controller-badge');
+            assert.equal(await badge.getAttribute('title'), 'Red team');
+            assert.equal(await badge.getAttribute('aria-label'), 'Red team');
+            assert.ok(await badge.isVisible());
+            assert.ok(await badge.evaluate(el => {
+              const box = el.getBoundingClientRect(), header = el.closest('.ka-controller-header')?.getBoundingClientRect();
+              const probe = document.createElement('span'); probe.style.backgroundColor = 'var(--ka-team-red)'; el.append(probe);
+              const colour = getComputedStyle(el).backgroundColor === getComputedStyle(probe).backgroundColor; probe.remove();
+              return colour && !!header && box.left >= header.left - 1 && box.right <= header.right + 1 && box.top >= header.top - 1 && box.bottom <= header.bottom + 1 && box.left >= 0 && box.right <= innerWidth;
+            }), 'D-438 team colour and fully contained chip');
+            if (need(width) <= 667) {
+              assert.deepEqual(await badge.evaluate(el => ({ label: getComputedStyle(el.querySelector('.ka-controller-badge-label') ?? el).display, initial: el.getAttribute('data-short-label'), after: getComputedStyle(el, '::after').content, width: el.getBoundingClientRect().width, height: el.getBoundingClientRect().height })), { label: 'none', initial: 'R', after: '"R"', width: 34, height: 34 }, 'D-438 compact colour disc and initial');
+            } else assert.equal(await badge.innerText(), 'Red team'); });
           // Delivery strips leader-only Continue, so gameplayWatchHeading currently
           // misses this scoreboard. Keep the intended status strict and collect the
           // app fault without a missing-element innerText timeout stopping the slice.
@@ -378,14 +407,30 @@ export default async function teamsAndClocks(h) {
     await h.host.clock.resume();
     await h.host.bringToFront();
     await h.host.waitForFunction(() => document.visibilityState === 'visible', undefined, { timeout: 10000 });
-    const popup = h.host.waitForEvent('popup');
-    await h.host.evaluate(() => { window.open('about:blank', '_blank'); });
-    const cover = await popup;
+    const browser = h.host.context().browser(); assert.ok(browser, 'Chromium browser required');
+    const browserSession = await browser.newBrowserCDPSession();
     const session = await h.host.context().newCDPSession(h.host);
-    const coverSession = await h.host.context().newCDPSession(cover);
+    /** @type {Page | undefined} */ let cover;
+    /** @type {import('playwright').CDPSession | undefined} */ let coverSession;
+    /** @type {unknown} */ let primaryError;
     const diagnostics = [];
     try {
       const hostWindow = await session.send('Browser.getWindowForTarget');
+      // Chromium creates a tab, rather than window.open's popup window. Match the
+      // returned target explicitly; unrelated phone pages must never become cover.
+      const { targetInfo: hostTarget } = await session.send('Target.getTargetInfo');
+      const { targetId } = await browserSession.send('Target.createTarget', { url: 'about:blank', newWindow: false, background: false, ...(hostTarget.browserContextId ? { browserContextId: hostTarget.browserContextId } : {}) });
+      for (let attempt = 0; attempt < 100 && !cover; attempt++) {
+        for (const page of h.host.context().pages()) {
+          if (page === h.host) continue;
+          const candidate = await h.host.context().newCDPSession(page);
+          const { targetInfo } = await candidate.send('Target.getTargetInfo');
+          if (targetInfo.targetId === targetId) { cover = page; coverSession = candidate; break; }
+          await candidate.detach().catch(/** @param {unknown} error */ error => { diagnostics.push({ cleanup: 'candidate detach', error: String(error) }); });
+        }
+        if (!cover) await delay(50);
+      }
+      assert.ok(cover && coverSession, 'Created cover target attached in host context');
       const coverWindow = await coverSession.send('Browser.getWindowForTarget');
       diagnostics.push({ hostWindow, coverWindow });
       assert.equal(coverWindow.windowId, hostWindow.windowId, 'Cover must be a tab in the host window');
@@ -405,15 +450,25 @@ export default async function teamsAndClocks(h) {
       }
       await delay(8000);
       assert.equal(await h.host.evaluate(() => document.visibilityState), 'hidden', 'Host stays genuinely hidden for eight seconds');
+    } catch (error) {
+      primaryError = error; throw error;
     } finally {
+      // Detach while the targets still exist. No cleanup error replaces the failure.
+      await Promise.all([session, coverSession, browserSession].filter(s => s !== undefined).map(s => s.detach().catch(/** @param {unknown} error */ error => { diagnostics.push({ cleanup: 'detach', error: String(error) }); })));
+      try {
       await writeFile(joinPath(h.evidence, `${label}-visibility.json`), JSON.stringify(diagnostics, null, 2) + '\n');
-      await cover.close();
-      await Promise.all([session.detach(), coverSession.detach()]);
+      await cover?.close();
       await h.host.bringToFront();
       await h.host.waitForFunction(() => document.visibilityState === 'visible', undefined, { timeout: 10000 });
       await delay(300);
       await h.host.clock.pauseAt(await h.host.evaluate(() => Date.now()) + 50);
       await Promise.all(phones.filter(p => p.url() !== 'about:blank').map(async p => p.clock.pauseAt(await p.evaluate(() => Date.now()) + 50)));
+      } catch (error) {
+        // eslint-disable-next-line no-unsafe-finally -- propagate cleanup failure only when no primary error exists.
+        if (primaryError === undefined) throw error;
+        diagnostics.push({ cleanup: 'restore', error: String(error) });
+        await writeFile(joinPath(h.evidence, `${label}-visibility.json`), JSON.stringify(diagnostics, null, 2) + '\n').catch(() => { /* Preserve the primary failure if evidence storage also fails. */ });
+      }
     }
   }
   /** @param {string} label */
