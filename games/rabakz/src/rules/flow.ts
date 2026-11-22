@@ -1,7 +1,24 @@
-import type { StepInputs } from '@kaki/platform';
+import type { PlayerAction, StepInputs } from '@kaki/platform';
 import { secondsToSteps } from '@kaki/platform';
 import { finalRound, question } from './model';
 import type { State } from './model';
+
+/** RZ-005/RZ-006: layout identity carries both question and answer cycle. */
+export function actionReason(state: State, action: PlayerAction, admission = false): string | null {
+  if (action.control !== 'answer') return action.retired ? 'closed' : null;
+  const original = action.layoutRevision ?? (action.retired ? action.revision : undefined);
+  if (original !== undefined && original !== state.round * 5 + 1) return 'wrong-question';
+  if (action.layoutEpoch !== undefined && action.layoutEpoch !== (state.answerCycle ?? 0)) return 'wrong-cycle';
+  const pick = typeof action.value === 'string' ? Number(action.value) : -1;
+  if (!Number.isInteger(pick) || pick < 0 || pick >= question(state).options.length) return 'invalid-answer';
+  if (state.players.find(player => player.info.id === action.player)?.closedPick) return 'closed';
+  const at = action.receivedAt ?? (state.tick + 1) * 1000 / 60;
+  const firstAt = state.firstCorrectAt ?? (state.firstCorrect === null ? null : state.firstCorrect * 1000 / 60);
+  if (state.phase !== 'question' || firstAt !== null && (at - firstAt > 250 + 1e-7 || at < firstAt || (!admission && pick !== question(state).correct))) return 'closed';
+  const player = state.players.find(player => player.info.id === action.player);
+  if (!player?.eligible || player.pick !== null || state.wrong.includes(pick)) return 'disabled';
+  return null;
+}
 
 export const TIE_STEPS = secondsToSteps(0.25);
 export const FINAL_STEPS = secondsToSteps(4);
@@ -50,14 +67,14 @@ function reveal(state: State): State {
 function advance(state: State): State {
   if (state.round + 1 === state.settings.length) return { ...state, phase: 'over' };
   const round = state.round + 1;
-  return { ...state, round,
+  return { ...state, round, answerCycle: 0,
     phase: finalRound({ ...state, round }) && !finalRound(state) ? 'final' : 'question', elapsed: 0,
-    teamChanges: state.teamScores.map(() => 0), firstWorth: null, firstCorrect: null, wrong: [], wrongPresses: {}, winners: [], players: state.players.map((player) => ({
-      ...player, eligible: true, pick: null, gained: 0, answers: [], skipped: false,
+    teamChanges: state.teamScores.map(() => 0), firstWorth: null, firstCorrect: null, firstCorrectAt: null, wrong: [], wrongPresses: {}, winners: [], players: state.players.map((player) => ({
+      ...player, eligible: true, pick: null, closedPick: false, gained: 0, answers: [], skipped: false,
       privateRevision: player.privateRevision + 1,
     })) };
 }
-function answer(state: State, id: string, pick: number, disabled: readonly number[], stepWorth: number): State {
+function answer(state: State, id: string, pick: number, disabled: readonly number[], stepWorth: number, receivedAt: number): State {
   const index = state.players.findIndex((player) => player.info.id === id);
   const player = state.players[index];
   if (!player?.eligible || player.pick !== null || disabled.includes(pick)) return state;
@@ -76,6 +93,7 @@ function answer(state: State, id: string, pick: number, disabled: readonly numbe
     firstWorth: correct ? state.firstWorth ?? stepWorth : state.firstWorth ?? null,
     wrongPresses: correct ? state.wrongPresses : { ...state.wrongPresses, [player.info.seat]: (state.wrongPresses[player.info.seat] ?? 0) + 1 },
     winners: correct ? [...state.winners, player] : state.winners,
+    firstCorrectAt: correct ? state.firstCorrectAt ?? receivedAt : state.firstCorrectAt ?? null,
     firstCorrect: correct ? state.firstCorrect ?? state.tick : state.firstCorrect,
     wrong: correct || state.wrong.includes(pick) ? state.wrong : [...state.wrong, pick] };
 }
@@ -100,11 +118,9 @@ export function step(state: State, inputs: StepInputs): State {
     return advance(state);
   }
   let current: State = { ...state, tick: state.tick + 1, elapsed: state.elapsed + 1 };
-  // Close before handling skip: the winners of a completed window must survive it.
-  if (current.firstCorrect !== null &&
-      current.tick - current.firstCorrect > TIE_STEPS) return reveal(current);
+  // Process queued taps using host receive time before closing the simulation window.
   // Deadline closes input, but an existing correct answer retains its full tie window.
-  if (state.elapsed >= questionSteps(state)) return current.firstCorrect === null ? reveal(current) : current;
+  if (state.elapsed >= questionSteps(state) && state.firstCorrect === null) return reveal(current);
   const stepWorth = worth({ ...current, wrong: state.wrong }, true);
   for (const action of inputs.actions) {
     if (inputs.connected.get(action.player) === false) continue;
@@ -117,11 +133,18 @@ export function step(state: State, inputs: StepInputs): State {
       continue;
     }
     if (action.control === 'answer') {
+      const reason = actionReason({ ...current, wrong: state.wrong }, { ...action, receivedAt: action.receivedAt ?? current.tick * 1000 / 60 });
+      if (reason !== null) {
+        if (reason === 'closed' && actionReason({ ...current, wrong: state.wrong }, action, true) === null) {
+          current = { ...current, players: current.players.map(player => player.info.id === action.player ? { ...player, closedPick: true } : player) };
+        }
+        continue;
+      }
       const pick = typeof action.value === 'string' ? Number(action.value) : -1;
       if (Number.isInteger(pick) && pick >= 0 && pick < 4) {
         // All taps in this step saw the options enabled at its start.
         const before = current;
-        current = answer(current, action.player, pick, state.wrong, stepWorth);
+        current = answer(current, action.player, pick, state.wrong, stepWorth, action.receivedAt ?? current.tick * 1000 / 60);
         // A solo wrong answer ends the question before any later tap can skip it.
         if (current !== before && current.firstCorrect === null &&
             current.players.filter(player => player.eligible).length === 1 &&
@@ -131,7 +154,7 @@ export function step(state: State, inputs: StepInputs): State {
       }
     }
   }
-  if (current.firstCorrect !== null) return current;
+  if (current.firstCorrect !== null) return current.tick - current.firstCorrect > TIE_STEPS ? reveal(current) : current;
   let active = 0;
   let answered = 0;
 
@@ -145,7 +168,7 @@ export function step(state: State, inputs: StepInputs): State {
   if (current.elapsed >= questionSteps(current) ||
       (current.players.filter((player) => player.eligible).length === 1 && answered === 1)) return reveal(current);
   if (active > 0 && active === answered) {
-    return { ...current, players: current.players.map((player) =>
+    return { ...current, answerCycle: (current.answerCycle ?? 0) + 1, players: current.players.map((player) =>
       player.pick === null ? player : { ...player, pick: null,
         privateRevision: player.privateRevision + 1 }) };
   }

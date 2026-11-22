@@ -277,6 +277,7 @@ export interface PickerState {
   readonly failed: boolean;
 }
 export type HostMessage =
+  | { v: 1; t: 'action-receipt'; rev: number; control: string; value: string | number | null; reason: string | null }
   | PickerState
   | Seat
   | Refused
@@ -309,7 +310,9 @@ function pickerGame(value: unknown) {
   const game = pickerGameShape(value);
   return isFault(game) ? game : game.min <= game.max ? game : BAD;
 }
+const receiptValue = (value: unknown) => value === null || typeof value === 'string' && value.length <= MAX_ACTION_BYTES || typeof value === 'number' && Number.isFinite(value) ? value : BAD;
 const HOST_SHAPES: MessageShapes<HostMessage> = {
+  'action-receipt': { rev: counter, control: text(1, 144), value: receiptValue, reason: nullable(text(1, 512)) },
   'picker-state': {
     revision: counter, screen: oneOf(PICKER_SCREENS), leaderName: nullable(acceptedName),
     game: nullable(pickerGame),

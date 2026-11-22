@@ -75,6 +75,17 @@ export function createPeer(options: PeerOptions) {
   let layoutRev: number | null = null;
   let viewRev: number | null = null;
 
+  const receipts: HostMessage[] = [];
+  let receiptRetry = false;
+  function flushReceipts(): void {
+    receiptRetry = false;
+    while (receipts.length && control?.readyState === 'open' && control.bufferedAmount <= 16384) {
+      const message = receipts.shift();
+      if (message) control.send(encodeHostMessage(message));
+    }
+    if (receipts.length) { receiptRetry = true; later(flushReceipts, 25); }
+  }
+
   function isClosed(): boolean { return closed; }
   function fail(): void {
     if (!closed) { if (!controlOpened) options.onError(connectionError('negotiation-failed', options.ice)); close(); }
@@ -155,7 +166,12 @@ export function createPeer(options: PeerOptions) {
         if (options.role === 'host') {
           const action = decodedControl.ok && decodedControl.value.t === 'action';
           if (action) {
-            if (actionAllowance < 1) { drop('peer-action-rate-limit'); return; } actionAllowance--;
+            if (actionAllowance < 1) {
+              const message = decodedControl.ok && decodedControl.value.t === 'action' ? decodedControl.value : null;
+              const data = message?.data;
+              if (message && data && typeof data === 'object' && !Array.isArray(data) && typeof data.control === 'string') api.sendHost({ v: 1, t: 'action-receipt', rev: message.rev, control: data.control.replace(/[^a-zA-Z0-9_.:-]/g, '_').slice(0, 144) || 'unknown', value: typeof data.value === 'string' || typeof data.value === 'number' ? data.value : null, reason: 'peer-action-rate-limit' });
+              drop('peer-action-rate-limit'); return;
+            } actionAllowance--;
           } else {
             if (nonActionAllowance < 1) { drop('peer-rate-limit'); return; } nonActionAllowance--;
           }
@@ -250,7 +266,7 @@ export function createPeer(options: PeerOptions) {
       try { await pc.addIceCandidate(candidateFromStep(step)); } catch { /* A rejected candidate does not invalidate other paths. */ }
     }
   }
-  return {
+  const api = {
     close,
     get closed(): boolean { return closed; },
     get hasSeenOffer(): boolean { return offerSeen; },
@@ -288,9 +304,14 @@ export function createPeer(options: PeerOptions) {
     },
     /** Adapters may send views outside the private-view revision space without advancing its fence. */
     sendHost(message: HostMessage, revisioned = true): boolean {
-      if (options.role !== 'host' || closed || control?.readyState !== 'open' || control.bufferedAmount > 16384) return false;
+      if (options.role !== 'host' || closed) return false;
       const checked = validateHostMessage(message);
-      if (!checked.ok) return false;
+      if (!checked.ok) { if (message.t === 'action-receipt') options.onError('invalid-host-message'); return false; }
+      if (message.t === 'action-receipt') {
+        if (receipts.length >= 256) { close(); options.onError('receipt-queue-overflow'); return false; }
+        receipts.push(checked.value); if (!receiptRetry) flushReceipts(); return true;
+      }
+      if (control?.readyState !== 'open' || control.bufferedAmount > 16384) return false;
       if (message.t === 'layout' && message.rev === layoutRev) return false;
       if (message.t === 'view' && revisioned && message.rev === viewRev) return false;
       control.send(encodeHostMessage(checked.value));
@@ -307,6 +328,7 @@ export function createPeer(options: PeerOptions) {
     /** Useful for deterministic adapters/tests; catches negotiation failures internally. */
     settled(): Promise<void> { return work; },
   };
+  return api;
 }
 export type Peer = ReturnType<typeof createPeer>;
 // Consumers construct protocol messages with the protocol version; no transport envelope.

@@ -133,6 +133,14 @@ export interface PlayerAction {
   readonly value?: string | number;
   /** The `revision` of the layout the phone was showing when the tap was made. */
   readonly revision: number;
+  /** Host receive timestamp in milliseconds; never supplied by the phone. */
+  readonly receivedAt?: number;
+  /** Original game layout identity, including when unchanged controls were remapped. */
+  readonly layoutRevision?: number;
+  /** Original layout input cycle; host-stamped, never supplied by phone JSON. */
+  readonly layoutEpoch?: number;
+  /** Host validated this tap against the immediately previous enabled layout. */
+  readonly retired?: boolean;
 }
 /** What one step is given besides the state. Borrowed: read it, never keep any part of it. */
 export interface StepInputs {
@@ -334,6 +342,10 @@ export interface GameModule<
    * the match has fewer players than `meta.players.min` or, in teams, an empty team.
    */
   step(state: State, inputs: StepInputs, dtMs: number): State;
+  /** Pure semantic validation. Retired taps require explicit game opt-in; null admits. */
+  actionReason?(state: State, action: PlayerAction): string | null;
+  /** Optional final outcome for a batch whose earlier actions can close later ones. */
+  actionOutcome?(before: State, after: State, action: PlayerAction): string | null;
   /**
    * A player arrives while the match is running (PLAT-008). Each game says what that means:
    * competitive joiners start at 0; co-op joiners share the team score. Joining must not

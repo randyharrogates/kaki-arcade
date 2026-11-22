@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { layoutFor } from './layout';
 import {
   BUTTON,
   PAD_BUTTON_BIT,
@@ -561,4 +562,11 @@ it('CTRL-002 timer footprint spans the play width and pause is a boolean', () =>
   expect(footprintOf(timer)).toEqual({ width: PHONE.play.width, height: PHONE.line.note });
   expect(checkLayout({ revision: 0, controls: [timer] })).toEqual([]);
   expect(checkLayout({ revision: 0, controls: [{ ...timer, paused: 'yes' }] }).length).toBeGreaterThan(0);
+});
+
+it('C-99 input epochs validate and survive audience filtering', () => {
+  const layout: ControllerLayout = { revision: 1, inputEpoch: 2, controls: [{ kind: 'options', id: 'pick', audience: 'leader', options: [{ id: 'a', label: 'A' }] }] };
+  expect(checkLayout(layout)).toEqual([]);
+  expect(layoutFor(layout, false)).toEqual({ revision: 1, inputEpoch: 2, controls: [] });
+  expect(checkLayout({ ...layout, inputEpoch: -1 }).join()).toContain('inputEpoch');
 });

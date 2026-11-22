@@ -1,10 +1,10 @@
 import { writeFileSync } from 'node:fs';
 import { expect, it, vi } from 'vitest';
-import type { ControllerLayout } from '@kaki/platform';
+import type { ControllerLayout, StepInputs } from '@kaki/platform';
 import type { HostMessage } from '@kaki/protocol';
 import { STEP_MS } from '@kaki/platform';
 import { rabakz, QUESTION_DATA, questionData } from '../../../games/rabakz/src';
-import type { Question } from '../../../games/rabakz/src';
+import type { Question, State } from '../../../games/rabakz/src';
 import { makeRoom } from '../../../packages/platform/src/session/testing.fixture';
 import { createSessionAdapter } from './session-adapter';
 import type { LoadedGame, SessionDisplay } from './session-adapter';
@@ -16,18 +16,24 @@ function required<T>(value: T | undefined | null): T { if (value === undefined |
 const questions: Question[] = Array.from({ length: 10 }, (_, i) => ({ id: `q${String(i)}`, prompt: `Question ${String(i)}`,
   options: [`Right ${String(i)}`, `Wrong A ${String(i)}`, `Wrong B ${String(i)}`, `Wrong C ${String(i)}`],
   correct: 0, category: 'General', difficulty: 'easy', type: 'multiple-choice', region: 'general' }));
-async function fixture() {
-  const links = sessionLinks(), room = makeRoom(8, true);
+async function fixture(fastReveal = false, positiveScore = false) {
+  let now = 0;
+  const links = sessionLinks(() => now), room = makeRoom(8, true);
   const receipts: Record<string, unknown>[] = [];
   vi.stubGlobal('__kakiSoakPressReceipt', (receipt: Record<string, unknown>) => { receipts.push(receipt); });
-  let now = 0; let frame: (ms: number) => void = () => { /* Installed by adapter. */ };
+  let frame: (ms: number) => void = () => { /* Installed by adapter. */ };
   let display: SessionDisplay | null = null;
   const sent: { at: number; id: string; message: HostMessage }[] = [];
   const channels = new Map(room.players.map(p => [p.connectionId, viewChannel(p.connectionId)]));
   for (const p of room.players) links.peer(p.connectionId, { bindInput() { /* Action-only scenario. */ }, sendHost(message) {
     return required(channels.get(p.connectionId)).send(message, wire => { sent.push({ at: now, id: p.connectionId, message: structuredClone(wire) }); return true; });
   } });
-  const adapter = createSessionAdapter({ transport: links.transport, load: () => Promise.resolve({ game: rabakz as LoadedGame }),
+  const adapter = createSessionAdapter({ transport: links.transport, load: () => Promise.resolve({ game: { ...rabakz, step(state: State, inputs: StepInputs, dt: number) {
+      if (positiveScore) state = { ...state, players: state.players.map(p => ({ ...p, score: Math.max(p.score, 200) })) };
+      let next = rabakz.step(state, inputs, dt);
+      if (fastReveal) while (next.phase === 'reveal') next = rabakz.step(next, { ...inputs, actions: [] }, dt);
+      return next;
+    } } as LoadedGame }),
     prepare: () => Promise.resolve({ settings: { length: 10, difficulty: 'mixed', timePerQuestion: 20 },
       context: { data: { 'categories.json': { budgetBytes: 0, categories: [{ id: 'general', title: 'General', region: 'general', plain: { easy: 50, medium: 50, hard: 50 }, pictures: { easy: 0, medium: 0, hard: 0 }, bytes: 0, largestPicture: 0 }] }, [QUESTION_DATA]: questionData(questions) }, saved: null, teams: true, firstInRoom: false } }),
     assets: () => Promise.resolve(), seed: () => 42, display: next => { display = next; }, event(e) { expect(e.type).not.toBe('error'); },
@@ -133,5 +139,95 @@ it.each([0, 1, 2, 3])('C-93 fresh question-start pair %i arrives 8 ms after pres
     f.advance(STEP_MS);
     const answer = f.layout().controls.find(c => c.id === 'answer');
     expect(answer?.kind === 'options' && answer.options.every(o => o.state === 'disabled')).toBe(true);
+  } finally { f.stop(); }
+});
+
+it.each([100, 400])('C-99 a phone still showing the question receives the game outcome after %i ms (RZ-006, PERF-030)', async delay => {
+  const f = await fixture();
+  try {
+    const options = required(f.view.question).options;
+    const right = String(options.findIndex(label => label.startsWith('Right')));
+    const old = required(snapshots(f, 0).findLast(s => s.id === 'c8'));
+    if (delay === 100) f.tap('c2', String(options.findIndex(label => label.startsWith('Wrong'))));
+    f.tap('c1', right); f.advance(STEP_MS);
+    if (delay === 100) expect(required(snapshots(f, 0).findLast(s => s.id === 'c8')).rev).not.toBe(old.rev);
+    for (let i = 1; i < delay / STEP_MS; i++) f.advance(STEP_MS);
+    const before = f.links.tapDrops.superseded;
+    f.tap('c8', right, old.rev, old.viewRev); f.advance(STEP_MS);
+    expect(f.links.tapDrops.superseded).toBe(before);
+    const receipt = f.sent.findLast(s => s.id === 'c8' && s.message.t === 'action-receipt');
+    expect(receipt?.message).toMatchObject({ t: 'action-receipt', rev: old.rev, reason: delay === 100 ? null : 'closed' });
+    while (f.view.phase === 'question') f.advance(STEP_MS);
+    expect(f.view.players[7]?.score).toBe(delay === 100 ? f.view.players[0]?.score : 0);
+  } finally { f.stop(); }
+});
+
+it.each(['right', 'wrong'])('D-442 double tap spanning the last-wrong unlock refuses the earlier cycle (%s)', async choice => {
+  const f = await fixture();
+  try {
+    const options = required(f.view.question).options;
+    const wrong = String(options.findIndex(label => label.startsWith('Wrong')));
+    // Seven players lock in the same wrong option in one host step.
+    for (let seat = 1; seat <= 7; seat++) f.tap(`c${String(seat)}`, wrong);
+    f.advance(STEP_MS);
+    const old = required(snapshots(f, 0).findLast(s => s.id === 'c8'));
+    const next = String(options.findIndex((label, i) => label.startsWith('Wrong') && String(i) !== wrong));
+    f.tap('c8', next, old.rev, old.viewRev); f.advance(STEP_MS);
+    expect(f.layout().revision).not.toBe(old.layout.revision);
+    f.elapse(8);
+    const right = String(options.findIndex(label => label.startsWith('Right')));
+    const value = choice === 'right' ? right : String(options.findIndex((label, i) => label.startsWith('Wrong') && String(i) !== wrong && String(i) !== next));
+    f.tap('c8', value, old.rev, old.viewRev); f.advance(STEP_MS);
+    expect(f.sent.findLast(s => s.id === 'c8' && s.message.t === 'action-receipt')?.message).toMatchObject({ reason: 'wrong-cycle' });
+    expect(f.view.players[7]?.score).toBe(0);
+    expect(f.view.wrongPresses[8]).toBe(1);
+  } finally { f.stop(); }
+});
+
+
+it('C-99 previous-question tap reaches the game and receives wrong-question', async () => {
+  // Compress only the reveal wait, retaining the real round transition and layouts.
+  const f = await fixture(true);
+  try {
+    const old = required(snapshots(f, 0).findLast(s => s.id === 'c8'));
+    const right = String(required(f.view.question).options.findIndex(label => label.startsWith('Right')));
+    f.tap('c1', 'skip', undefined, undefined, 'skip'); f.advance(STEP_MS);
+    expect(f.view.round).toBe(2);
+    f.elapse(8); f.tap('c8', right, old.rev, old.viewRev); f.advance(STEP_MS);
+    expect(f.sent.findLast(s => s.id === 'c8' && s.message.t === 'action-receipt')?.message).toMatchObject({ reason: 'wrong-question' });
+  } finally { f.stop(); }
+});
+
+it('D-442 wrong retired answer in the tie window is closed privately without a penalty', async () => {
+  const f = await fixture();
+  try {
+    const options = required(f.view.question).options;
+    const wrong = options.flatMap((label, i) => label.startsWith('Wrong') ? [String(i)] : []);
+    const right = String(options.findIndex(label => label.startsWith('Right')));
+    const old = required(snapshots(f, 0).findLast(s => s.id === 'c8'));
+    f.tap('c2', required(wrong[0])); f.tap('c1', right); f.advance(STEP_MS);
+    expect(required(snapshots(f, 0).findLast(s => s.id === 'c8')).rev).not.toBe(old.rev);
+    f.elapse(100);
+    const start = f.sent.length;
+    f.tap('c8', required(wrong[1]), old.rev, old.viewRev); f.advance(STEP_MS);
+    expect(f.sent.slice(start).filter(s => s.message.t === 'action-receipt')).toMatchObject([{ id: 'c8', message: { reason: 'closed' } }]);
+    expect(f.view.wrongPresses[8] ?? 0).toBe(0);
+  } finally { f.stop(); }
+});
+
+it('RZ-004 same-step closed wrong answer consumes the turn without charging', async () => {
+  const f = await fixture(false, true);
+  try {
+    const options = required(f.view.question).options;
+    const right = String(options.findIndex(label => label.startsWith('Right')));
+    const wrong = String(options.findIndex(label => label.startsWith('Wrong')));
+    const old = required(snapshots(f, 0).findLast(s => s.id === 'c2'));
+    f.tap('c1', right); f.tap('c2', wrong); f.advance(STEP_MS);
+    expect(f.sent.findLast(s => s.id === 'c2' && s.message.t === 'action-receipt')?.message).toMatchObject({ reason: 'closed' });
+    expect(f.view.players[1]?.score).toBe(200);
+    expect(f.view.wrongPresses[2] ?? 0).toBe(0);
+    f.elapse(100); f.tap('c2', right, old.rev, old.viewRev); f.advance(STEP_MS);
+    expect(f.sent.findLast(s => s.id === 'c2' && s.message.t === 'action-receipt')?.message).toMatchObject({ reason: 'closed' });
+    expect(f.view.players[1]?.score).toBe(200);
   } finally { f.stop(); }
 });

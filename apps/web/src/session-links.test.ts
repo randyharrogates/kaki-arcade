@@ -24,7 +24,7 @@ it('C-16 uses authenticated links for control output, revisions, taps and binary
   ]);
   const action = { v: 1, t: 'action', rev: 0, viewRev: 0, data: { control: 'answer', value: 1 } };
   links.control('stranger', action); links.control('a', { ...action, viewRev: 2 }); expect(receive).not.toHaveBeenCalled();
-  links.control('a', action); expect(receive).toHaveBeenLastCalledWith({ type: 'tap', connectionId: 'a', action: { revision: 2, control: 'answer', value: 1 } });
+  links.control('a', action); expect(receive).toHaveBeenLastCalledWith({ type: 'tap', connectionId: 'a', receivedAt: expect.any(Number) as number, action: { revision: 2, control: 'answer', value: 1 } });
   links.dropped('a'); expect(receive).toHaveBeenLastCalledWith({ type: 'connection', connectionId: 'a', connected: false });
   expect(input?.receiveInput({ seq: 1, stickX: 0, stickY: 0, tilt: null, buttons: 16, history: [] })).toBe(false);
   unsubscribe(); links.stop();
@@ -97,7 +97,7 @@ it('PLAT-022 start, results, picker, start again deliver fresh layout revisions 
     expect(delivered.get(id)).toEqual([0, 1]);
   }
   expect(receive).toHaveBeenCalledTimes(2);
-  expect(receive).toHaveBeenCalledWith({ type: 'tap', connectionId: 'a', action: { control: 'answer', revision: 1 } });
+  expect(receive).toHaveBeenCalledWith({ type: 'tap', connectionId: 'a', receivedAt: expect.any(Number) as number, action: { control: 'answer', revision: 1 } });
   unsubscribe(); links.stop();
 });
 
@@ -161,10 +161,11 @@ it.each(['unchanged', 'disabled', 'absent', 'label', 'value', 'kind'] as const)(
   links.transport.sendPrivateView('a', { revision: 11, blocks: [] });
   links.control('a', { v: 1, t: 'action', rev: 0, viewRev: 0, data: { control: 'answer', value: '3' } });
   if (change === 'unchanged') {
-    expect(receive).toHaveBeenCalledExactlyOnceWith({ type: 'tap', connectionId: 'a', action: { control: 'answer', value: '3', revision: 11 } });
+    expect(receive).toHaveBeenCalledExactlyOnceWith({ type: 'tap', connectionId: 'a', receivedAt: expect.any(Number) as number, action: { control: 'answer', value: '3', revision: 10 } });
     expect(links.tapDrops.superseded).toBe(0);
   } else {
-    expect(receive).not.toHaveBeenCalled(); expect(links.tapDrops.superseded).toBe(1);
+    expect(receive).toHaveBeenCalledExactlyOnceWith({ type: 'tap', connectionId: 'a', receivedAt: expect.any(Number) as number, action: { control: 'answer', value: '3', revision: 10 } });
+    expect(links.tapDrops.superseded).toBe(0);
   }
   links.stop();
 });
@@ -220,7 +221,7 @@ it.each(['newest', 'previous-question', 'disabled', 'cosmetic'] as const)('C-93 
   let respond = false;
   const channel = viewChannel('a');
   let queueTap: (() => void) | undefined;
-  const deliver = () => { queueTap?.(); queueTap = undefined; return true; };
+  const deliver = () => { const tap = queueTap; queueTap = undefined; tap?.(); return true; };
   // Earlier shell/session traffic accounts for the phone/source counter offset.
   for (let rev = 0; rev < 126; rev++) channel.send({ v: 1, t: 'view', rev, view: null }, () => true);
   links.peer('a', { bindInput() { /* No binary input. */ }, sendHost(message) {
@@ -245,7 +246,81 @@ it.each(['newest', 'previous-question', 'disabled', 'cosmetic'] as const)('C-93 
     ...(mode === 'disabled' ? { state: 'disabled' as const } : {}) }] }] });
   respond = true;
   links.transport.sendPrivateView('a', { revision: 1, blocks: [] });
-  expect(receive).toHaveBeenCalledTimes(mode === 'newest' || mode === 'cosmetic' ? 1 : 0);
-  expect(links.tapDrops.superseded).toBe(mode === 'newest' || mode === 'cosmetic' ? 0 : 1);
+  expect(receive).toHaveBeenCalledTimes(mode === 'newest' || mode === 'cosmetic' || mode === 'previous-question' ? 1 : 0);
+  expect(links.tapDrops.superseded).toBe(mode === 'newest' || mode === 'cosmetic' || mode === 'previous-question' ? 0 : 1);
+  links.stop();
+});
+
+it.each(['inside', 'boundary', 'outside', 'missing', 'disabled', 'older'] as const)('C-99 retained layout %s (RZ-006, PLAT-030)', scenario => {
+  let now = 0;
+  const links = sessionLinks(() => now);
+  const room = applyPhoneEvent(createRoom(), { deviceId: 'd', connectionId: 'a' }, { type: 'join', name: 'Fern', seatToken: '1'.repeat(32) }, 0).state;
+  const sendHost = vi.fn<SessionPeer['sendHost']>(() => true);
+  links.peer('a', { sendHost, bindInput() { /* Tap-only. */ } });
+  links.setup(room, createInputBuffer<string>({ seqModulus: 65536, staleAfterSteps: 15, axisCount: 4 }));
+  const receive = vi.fn(); links.transport.subscribe(receive);
+  links.transport.sendPrivateView('a', null);
+  links.transport.sendLayout('a', { revision: 7, controls: [{ kind: 'options', id: 'answer', options: [{ id: '0', label: 'Right', ...(scenario === 'disabled' ? { state: 'disabled' as const } : {}) }] }] });
+  now = 100;
+  // The host has sent N+1, but the phone is still displaying N.
+  links.transport.sendLayout('a', { revision: 8, controls: [] });
+  if (scenario === 'older') links.transport.sendLayout('a', { revision: 9, controls: [] });
+  now += scenario === 'outside' ? 501 : scenario === 'boundary' ? 500 : 100;
+  links.control('a', { v: 1, t: 'action', rev: 0, viewRev: 0, data: { control: scenario === 'missing' ? 'missing' : 'answer', value: '0' } });
+  if (scenario === 'inside' || scenario === 'boundary') expect(receive).toHaveBeenCalledExactlyOnceWith({ type: 'tap', connectionId: 'a', receivedAt: now, action: { revision: 7, control: 'answer', value: '0' } });
+  else {
+    expect(receive).not.toHaveBeenCalled();
+    expect(sendHost).toHaveBeenLastCalledWith(expect.objectContaining({ t: 'action-receipt', reason: 'superseded' }));
+  }
+  links.stop();
+});
+
+it('C-99 malformed control ids still get validating private receipts', async () => {
+  const { validateHostMessage } = await import('@kaki/protocol');
+  const links = sessionLinks();
+  const room = applyPhoneEvent(createRoom(), { deviceId: 'd', connectionId: 'a' }, { type: 'join', name: 'Fern', seatToken: '1'.repeat(32) }, 0).state;
+  const sendHost = vi.fn<SessionPeer['sendHost']>(() => true);
+  links.peer('a', { sendHost, bindInput() { /* No binary inputs. */ } });
+  links.setup(room, createInputBuffer<string>({ seqModulus: 65536, staleAfterSteps: 15, axisCount: 4 }));
+  links.transport.subscribe(() => { /* Receipt validation only. */ });
+  for (const control of ['', '\u0000'.repeat(200), 'x'.repeat(200)]) {
+    links.control('a', { v: 1, t: 'action', rev: 0, viewRev: 0, data: { control } });
+    const receipt = sendHost.mock.lastCall?.[0];
+    expect(receipt).toMatchObject({ t: 'action-receipt', reason: 'no-layout' });
+    expect(validateHostMessage(receipt).ok).toBe(true);
+  }
+  links.stop();
+});
+
+
+it('C-99 shell-owned taps never receive session refusal receipts (PERF-030)', () => {
+  const links = sessionLinks();
+  const room = applyPhoneEvent(createRoom(), { deviceId: 'd', connectionId: 'a' }, { type: 'join', name: 'Fern', seatToken: '1'.repeat(32) }, 0).state;
+  const sendHost = vi.fn<SessionPeer['sendHost']>(() => true);
+  const receive = vi.fn();
+  for (const id of ['a', 'new']) links.peer(id, { sendHost, bindInput() { /* Tap-only. */ } });
+  links.setup(room, createInputBuffer<string>({ seqModulus: 65536, staleAfterSteps: 15, axisCount: 4 }));
+  const tap = (id: string, control: string) => { links.control(id, { v: 1, t: 'action', rev: 0, viewRev: null, data: { control } }); };
+  // Lobby team setup has no session subscriber.
+  tap('a', 'teams-toggle');
+  expect(sendHost).not.toHaveBeenCalled();
+  links.transport.subscribe(receive);
+  // Room handling owns the claim even before the new connection has a seat.
+  tap('new', 'rejoin-seat');
+  expect(sendHost).not.toHaveBeenCalled();
+  // A successful claim or team start can synchronously install a session. Its
+  // missing/stale game layout must not turn the shell outcome into a refusal.
+  for (const control of ['setting', 'teams-focus', 'teams-dismiss', 'teams-toggle', 'teams-back', 'teams-start', 'teams-switch', 'teams-move', 'rejoin-seat']) tap('a', control);
+  expect(sendHost).not.toHaveBeenCalled();
+  links.transport.sendLayout('a', { revision: 1, controls: [] });
+  sendHost.mockClear();
+  tap('a', 'teams-start');
+  expect(sendHost).not.toHaveBeenCalled();
+  links.control('a', { v: 1, t: 'action', rev: 999, viewRev: null, data: { control: 'teams-start' } });
+  expect(sendHost).not.toHaveBeenCalled();
+  expect(receive).not.toHaveBeenCalled();
+  // An actual game refusal still has a named private receipt.
+  links.control('a', { v: 1, t: 'action', rev: 999, viewRev: null, data: { control: 'answer', value: '0' } });
+  expect(sendHost).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ t: 'action-receipt', reason: 'superseded', control: 'answer' }));
   links.stop();
 });

@@ -62,7 +62,7 @@ function block(a: PanelBlock, b: PanelBlock): boolean {
 }
 export function sameLayout(a: ControllerLayout | undefined, b: ControllerLayout): boolean {
   if (a === b) return true;
-  if (a?.revision !== b.revision || a.controls.length !== b.controls.length) return false;
+  if (a?.revision !== b.revision || a.inputEpoch !== b.inputEpoch || a.controls.length !== b.controls.length) return false;
   for (let i = 0; i < a.controls.length; i++) {
     const x = a.controls[i], y = b.controls[i];
     if (!x || !y || !control(x, y)) return false;

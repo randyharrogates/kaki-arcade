@@ -68,7 +68,8 @@ export function acceptedActions<State>(
     const action = actions[i];
     if (action === undefined) continue;
     const layout = module.controllerLayout(state, action.player);
-    let reason = rejectAction(layout, action, action.player === tick.leader);
+    let reason = action.retired ? (module.actionReason?.(state, action) ?? (module.actionReason ? null : 'closed')) :
+      rejectAction(layout, action, action.player === tick.leader) ?? module.actionReason?.(state, action) ?? null;
     let refused = reason !== null;
     if (!refused) {
       // Only the first tap per player per control in one step.

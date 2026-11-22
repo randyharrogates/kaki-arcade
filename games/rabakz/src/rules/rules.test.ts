@@ -34,7 +34,7 @@ function tick(state: State, picks: readonly [number, number][] = [],
     connected: new Map(players.map((player) =>
       [player.info.id, !disconnected.includes(player.info.id)])),
     actions: picks.map(([index, pick]) => ({
-      player: players[index]?.info.id ?? '', control: 'answer', value: String(pick), revision: 0,
+      player: players[index]?.info.id ?? '', control: 'answer', value: String(pick), revision: state.round * 5 + 1,
     })),
   };
   if (control && inputs.leader) {
@@ -97,14 +97,14 @@ describe('Rabakz rules', () => {
     expect(state.phase).toBe('reveal');
     expect(state.players.map((p) => p.gained)).toEqual([100, 100, 0]);
   });
-  it('RZ-006 a wrong press during the window prevents a second correct press', () => {
+  it('RZ-006 a refused wrong press during the window uses the turn', () => {
     let state = init(3);
     const pick = correct(state);
     state = tick(state, [[0, pick]]);
     state = tick(state, [[1, (pick + 1) % 4], [1, pick]]);
     state = wait(state, 16);
     expect(state.players[1]?.gained).toBe(0);
-    expect(state.players[1]?.pick).toBe((pick + 1) % 4);
+    expect(state.players[1]?.pick).toBeNull();
   });
   it('RZ-006 all connected wrong answers unlock; disconnected players never hold it up', () => {
     let state = init(3);
@@ -504,7 +504,7 @@ describe('RZ-006 / RZ-007 same-step solo reveal', () => {
       frames: new Map(), leader: id, connected: new Map([[id, true]]), disconnected: [],
       actions: [
         { player: id, control: 'skip', revision: 0 },
-        { player: id, control: 'answer', value: String(correct(initial)), revision: 0 },
+        { player: id, control: 'answer', value: String(correct(initial)), revision: initial.round * 5 + 1 },
       ],
     }, STEP_MS);
     expect(state.phase).toBe('reveal');
@@ -523,7 +523,7 @@ describe('RZ-006 / RZ-007 same-step solo reveal', () => {
       const state = rabakz.step(locked, {
         frames: new Map(), leader: solo.info.id, connected: new Map(),
         disconnected: [solo.info.id],
-        actions: [{ player: player.info.id, control: 'answer', value: String(wrong), revision: 0 }],
+        actions: [{ player: player.info.id, control: 'answer', value: String(wrong), revision: initial.round * 5 + 1 }],
       }, STEP_MS);
       expect(state.phase).toBe('question');
       expect(state.players).toEqual(locked.players);
@@ -534,7 +534,7 @@ describe('RZ-006 / RZ-007 same-step solo reveal', () => {
     const id = initial.players[0]?.info.id ?? '';
     const state = rabakz.step(initial, {
       frames: new Map(), leader: id, connected: new Map(), disconnected: [id],
-      actions: [{ player: id, control: 'answer', value: String((correct(initial) + 1) % 4), revision: 0 }],
+      actions: [{ player: id, control: 'answer', value: String((correct(initial) + 1) % 4), revision: initial.round * 5 + 1 }],
     }, STEP_MS);
     expect(state.players[0]?.pick).not.toBeNull();
     expect(state.phase).toBe('question');
@@ -648,7 +648,7 @@ describe('RZ-007 falling worth and costs (D-349)', () => {
     let state = { ...init(4), elapsed: 298 };
     state = tick(state, [[0, correct(state)]]);
     state = tick(state, [[2, (correct(state) + 1) % 4]]);
-    expect(rabakz.publicView(state).worth).toBe(50);
+    expect(rabakz.publicView(state).worth).toBe(90);
     expect(worth(state)).toBe(100);
     let same = init(4);
     same = tick(same, [[0, (correct(same) + 1) % 4], [1, correct(same)]]);
@@ -667,10 +667,10 @@ describe('RZ-007 falling worth and costs (D-349)', () => {
     let last = tick(state, [[1, correct(state)]]);
     expect(last.phase).toBe('question');
     last = tick(last, [[2, correct(last)]]);
-    expect(last.winners).toHaveLength(1);
+    expect(last.winners).toHaveLength(2);
     last = wait(last, TIE_STEPS + 1);
     expect(last.phase).toBe('reveal');
     expect(last.players[1]?.gained).toBeGreaterThan(0);
-    expect(last.players[2]?.gained).toBe(0);
+    expect(last.players[2]?.gained).toBeGreaterThan(0);
   });
 });
