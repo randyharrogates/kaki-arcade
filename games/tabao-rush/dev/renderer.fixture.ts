@@ -1,6 +1,4 @@
 import { tutorialFixture, tutorialFixtureTick } from './tutorial.fixture';
-import { RECIPE_LABELS } from '../host/view-model';
-import { fontStack, tvType } from '../../../packages/ui/src/type';
 import { servedDishes } from './served-dishes.fixture';
 import { ConsoleScreen } from '../host';
 import { tabaoRush } from '../src/rules/game';
@@ -26,15 +24,9 @@ let state:TabaoState=tutorial?tutorialFixture(players):loaded.state, running=fal
 const root=document.createElement('main');document.body.append(root);
 const options=()=>({view:tabaoRush.publicView(state),width:innerWidth,height:innerHeight,detail});
 const screen=await mount(root,options());
-// Measure the loaded display face, rather than ranking titles by character count.
-await document.fonts.ready;
-const titleMeasure=document.createElement('canvas').getContext('2d');
-if(!titleMeasure)throw new Error('Title measurement canvas unavailable');
-titleMeasure.font=`${String(tvType.label)}px ${fontStack.display}`;
-const rankedRecipes=[...RECIPE_LABELS].sort((a,b)=>titleMeasure.measureText(b[1].name).width-titleMeasure.measureText(a[1].name).width);
-const longestDish=rankedRecipes[0]?.[0] ?? 'char-kway-teow';
-const twoIconDish=rankedRecipes.find(([,recipe])=>recipe.icons.length===2)?.[0];
-const versusDishes=[twoIconDish ?? 'chicken-rice',longestDish,'kaya-toast'];
+// T-21 round 10 recorded Char kway teow as the widest title. Pin that
+// review case and the drinks/cup row independently of device font resolution.
+const versusDishes=['kopi-teh','char-kway-teow','kaya-toast'] as const;
 if(versus)document.documentElement.dataset.trVersusDishes=JSON.stringify(versusDishes);
 function publish(){screen.update(options());if(tutorial)document.documentElement.dataset.trPhase=state.phase;}
 function advance(){
