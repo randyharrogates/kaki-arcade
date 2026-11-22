@@ -32,7 +32,11 @@ export default async function privatePanel(h) {
         await phone.locator('[data-part="eight"]').waitFor();
       }
       await phone.locator('.ka-layout-engine:not(.ka-layout-ghost)').waitFor();
-      await phone.evaluate(async () => { await document.fonts.ready; });
+      await phone.evaluate(async () => {
+        await document.fonts.ready;
+        // Let the app's fonts.ready refit and ResizeObserver delivery finish before probing.
+        await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      });
       const geometry = await phone.locator('.ka-layout-engine:not(.ka-layout-ghost)').evaluate(async (engine, geometryPath) => {
     // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment -- Vite variable source URL; the imported module contract is checked below.
     const geometryHelpers = /** @type {typeof import('../../tools/uat/hit-box')} */ (await import(geometryPath));
@@ -52,22 +56,34 @@ export default async function privatePanel(h) {
             element.classList.contains('ka-layout-body') && titles.length ? [21,13].filter(step => step <= titleSize) : [34,21,13];
           const next = steps[steps.indexOf(size)-1];
           const fits = element.scrollWidth <= element.clientWidth && element.scrollHeight <= element.clientHeight;
+          // Match layout-renderer.ts's private choose/fitsBox, on the live node so font,
+          // weight, tracking, line height, padding and flex box remain identical.
+          /** @param {Element} node */
+          const fitsBox = node => node.scrollWidth <= node.clientWidth && node.scrollHeight <= node.clientHeight;
+          /** @param {Element} node */
+          const dimensions = node => ({ box:rect(node),client:[node.clientWidth,node.clientHeight],scroll:[node.scrollWidth,node.scrollHeight] });
+          const current = dimensions(element);
+          const css = getComputedStyle(element);
+          const typography = { font:css.font,letterSpacing:css.letterSpacing,lineHeight:css.lineHeight,padding:css.padding };
           const original = element.style.fontSize;
+          /** @type {ReturnType<typeof dimensions>[]} */
+          let nextBoxes = [];
           let nextFits = false;
           if (next) {
             const peers = element.classList.contains('ka-private-grid-label') ? [...(element.closest('.ka-layout-grid')?.querySelectorAll('.ka-private-grid-label') ?? [])] : element.classList.contains('ka-layout-title') ? [...(element.closest('.ka-private-panel')?.querySelectorAll('.ka-layout-title') ?? [])] : [element];
             const originals = peers.map(peer => peer instanceof HTMLElement ? peer.style.fontSize : '');
             peers.forEach(peer => { if (peer instanceof HTMLElement) peer.style.fontSize = `var(--ka-phone-type-${String(next)})`; });
-            // D-132: title padding belongs to the fitting box, too.
+            // D-132: include the title span and padding exactly as the app does.
             nextFits = peers.every(peer => {
               const span = peer.querySelector('span');
-              return !geometryHelpers.labelClipped(peer, 0) &&
+              return fitsBox(peer) &&
                 (!peer.classList.contains('ka-layout-title') || !span || span.scrollWidth <= span.clientWidth && span.scrollHeight <= span.clientHeight && span.offsetWidth <= peer.clientWidth && span.offsetHeight <= peer.clientHeight);
             });
+            nextBoxes = peers.map(dimensions);
             peers.forEach((peer,index) => { if (peer instanceof HTMLElement) peer.style.fontSize = originals[index] ?? ''; });
             element.style.fontSize = original;
           }
-          return { fits,size,nextFits,validStep:steps.includes(size) };
+          return { text:element.textContent,kind:element.className,fits,size,next:next ?? null,current,nextBoxes,typography,nextFits,validStep:steps.includes(size) };
         });
         /** @param {Element} element @returns {asserts element is HTMLElement} */
         function assertElement(element) { if (!(element instanceof HTMLElement)) throw new Error('Expected HTML label'); }
@@ -89,7 +105,12 @@ export default async function privatePanel(h) {
       for (const fits of geometry.controlText) assert.ok(fits,'control text range stays inside its button or part');
       assert.equal(geometry.privateButtons,0);
       assert.equal(Boolean(geometry.panel),name !== 'empty','fixture private panel is mounted');
-      for (const label of geometry.labels) { assert.ok(label.validStep,'private label uses a permitted type step'); assert.ok(label.fits,'private label fits its own box'); assert.ok(!label.nextFits,'private label uses the largest fitting step'); }
+      for (const label of geometry.labels) {
+        const detail = JSON.stringify(label);
+        assert.ok(label.validStep,`private label uses a permitted type step: ${detail}`);
+        assert.ok(label.fits,`private label fits its own box: ${detail}`);
+        assert.ok(!label.nextFits,`private label uses the largest fitting step: ${detail}`);
+      }
       for (const target of geometry.targets) assert.ok(target.width >= 89 && target.height >= 68);
       // D-203 puts the four-answer grid below its private text strip.
       for (const part of geometry.parts) if (geometry.panel) {
