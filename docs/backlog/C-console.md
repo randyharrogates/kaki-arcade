@@ -261,3 +261,4 @@ that cannot reach the host directly. The fourth review's open items, to brief on
 | C-93 | Rabakz answers on the current layout refused as "superseded" (soak30k, 12 taps) | PLAT-030, PERF-030 | X-08 | — | merged (D-435); soak30l to confirm |
 | C-94 | Header priority: cook status keeps full text, nickname yields; header-fit test anchored (verify9) | CTRL-001, PLAT-022, TR-064 | C-92 | — | merged (D-434) |
 | C-95 | Rabakz teams Results phone drops the own score; "Questions: 10" status on Results (rerun 12 R-19) | RZ-012, PLAT-022, CTRL-001 | R-19 | — | merged (D-436); also platform Results status, co-op score line, follower Watch the TV |
+| C-96 | Teams scoreboard leader header: team chip overlaps or is clipped behind the status at 390×844 (C-95 DOM check) | PLAT-022, CTRL-001, RZ-012 | C-95 | — | open |
