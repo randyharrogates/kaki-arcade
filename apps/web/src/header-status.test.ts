@@ -71,7 +71,8 @@ it('PLAT-022 CTRL-001 CTRL-005 D-312 Results status and separate stats fit 667 Ã
     for (const game of ['peek-poker', 'rabakz']) for (const leader of [true, false]) {
       for (const enabled of [true, false]) for (const starting of [true, false]) {
         for (const teamsOffered of leader ? [true, false] : [true]) {
-          const view = { ...phoneView('lobby', { seat: leader ? 1 : 2, phase: 'results' }), leader,
+          // selectionStatus is lobby-only; results copy is owned by the route below.
+          const view = { ...phoneView('lobby', { seat: leader ? 1 : 2 }), leader,
             picker: { v: 1 as const, t: 'picker-state' as const, revision: 1, leaderName: null, game: null, failed: false, screen: starting ? 'starting' as const : 'start' as const, reason: null },
             teamSetup: { kind: 'team-setup' as const, revision: 1, screen: 'choice' as const, enabled, teamsOffered, players: [], error: null, teamsReason: null, settings: null } };
           const status = selectionStatus(view) ?? 'Watch the TV';
@@ -128,4 +129,60 @@ it('CTRL-001 CTRL-002 TR-064 C-94 compact portrait instructions claim width befo
   const available = 390 - 2 * space[13] - 3 * space[8] - space[21] - 89;
   const playerMinimum = space[34] + space[8] + space[21];
   expect(available - playerMinimum).toBeGreaterThanOrEqual(120);
+});
+
+it('PLAT-022 CTRL-001 RZ-012 C-96 reserves a complete team chip before status and nickname', () => {
+  const priority = css.slice(css.indexOf('/* C-96 / D-438'));
+  expect(priority).toContain('grid-template-columns: minmax(min-content, 1fr) minmax(var(--ka-space-13), max-content) auto auto;');
+  expect(priority).toContain('.ka-controller-player .ka-controller-badge { flex: none; min-width: max-content; }');
+  expect(priority).toContain('.ka-controller-badge::after { content: attr(data-short-label); }');
+  expect(priority).toContain('width: var(--ka-space-34); min-width: var(--ka-space-34);');
+  expect(priority).toContain('.ka-controller-badge-label { display: none; }');
+  expect(priority).toContain('@media (max-width: 667px)');
+  expect(priority).toContain('minmax(calc(var(--ka-space-34) + var(--ka-space-5) + var(--ka-space-21) + var(--ka-space-5) + var(--ka-space-34)), 1fr)');
+  expect(priority).toContain('min-width: 0;');
+  expect(priority).toContain('.ka-controller-word { display: none; }');
+  // Exact compact fixtures: seat 1, R19Mango / Cloud Noodle / WWWWWWWWWWWW,
+  // Red / Green team initial, connected tick, one Menu or Menu + Leave.
+  // Explicit track minimum avoids flex min-content inflating the whole header.
+  const identity = space[34] + 2 * space[5] + space[21] + space[34];
+  expect(identity).toBe(99);
+  for (const [width, expectedStatus] of [[360, 13], [390, 43], [667, 320]] as const) {
+    const status = width - 2 * space[13] - 3 * space[5] - space[21] - (2 * space[89] + space[8]) - identity;
+    expect(status).toBe(expectedStatus);
+    expect(status).toBeGreaterThanOrEqual(space[13]);
+    // Non-menu gameplay reserves 89 + 21 right padding instead of an
+    // in-flow action. Left gutter remains 13; all three grid gaps remain.
+    const gameplayFlexible = width - space[13] - (space[89] + space[21]) - 3 * space[5] - space[21];
+    expect(gameplayFlexible - identity).toBeGreaterThanOrEqual(space[13]);
+    const menuLeft = width - space[13] - space[89];
+    expect(menuLeft + space[89]).toBe(width - space[13]);
+    expect(space[13] + gameplayFlexible + 3 * space[5] + space[21]).toBeLessThanOrEqual(menuLeft);
+  }
+});
+
+
+it('PLAT-022 CTRL-001 RZ-012 C-96 selection identity survives fractional status widths at 667 Ã— 375', () => {
+  const priority = css.slice(css.indexOf('/* C-96 / D-438'));
+  // Beat C-58's player clip in both orientations, independently of load order.
+  expect(priority).toContain('.phone-game-page .ka-controller-shell .ka-controller-header .ka-controller-player:has(.ka-controller-badge) { overflow: visible; }');
+  expect(shell).toContain('.ka-controller-player strong { min-width: 0; overflow: hidden; text-overflow: ellipsis;');
+  const identityMinimum = space[34] + space[5] + space[21] + space[5] + space[34];
+  // Exact Rabakz/Ali selection fixture: seat 1/2, R19Mango, Red team,
+  // leader "Watch the TV" / follower "The leader chooses", tick, Leave.
+  // Landscape and C-58 apply; C-92/C-94 portrait overrides do not.
+  const flexible = 667 - 2 * space[13] - 3 * space[5] - space[21] - space[89];
+  expect(flexible).toBe(516);
+  expect(flexible - identityMinimum).toBe(417);
+  // Font metrics may produce any fractional intrinsic status width. Sweep
+  // the whole allowed range rather than assuming half-em text measurements.
+  for (let status: number = space[13]; status <= 417; status += 0.125) {
+    const identity = flexible - status;
+    const nickname = identity - space[34] - 2 * space[5] - space[34];
+    expect(nickname).toBeGreaterThanOrEqual(space[21]);
+    const badgeRight = space[13] + space[34] + space[5] + nickname + space[5] + space[34];
+    const statusLeft = space[13] + identity + space[5];
+    expect(badgeRight).toBeLessThan(statusLeft);
+    expect(statusLeft + status + space[5] + space[21] + space[5] + space[89]).toBe(667 - space[13]);
+  }
 });

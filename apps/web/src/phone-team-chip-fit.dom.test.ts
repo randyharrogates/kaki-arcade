@@ -67,22 +67,26 @@ it('RZ-012 CTRL-002 D-200 phone team chips preserve padding and visible names', 
           if (!badge || !label || !name || !player) return ['missing identity'];
           const chip = badge.getBoundingClientRect(), inkBox = label.getBoundingClientRect();
           const padding = getComputedStyle(badge);
-          if (inkBox.left < chip.left + parseFloat(padding.paddingLeft) - 0.5 || inkBox.right > chip.right - parseFloat(padding.paddingRight) + 0.5) failures.push('label outside padding box');
-          if (parseFloat(padding.paddingLeft) !== 8 || parseFloat(padding.paddingRight) !== 8) failures.push('lost chip padding');
+          const compact = matchMedia('(max-width: 667px)').matches;
+          if (compact) {
+            if (chip.width !== 34 || getComputedStyle(label).display !== 'none' || getComputedStyle(badge, '::after').content !== JSON.stringify(badge.title.slice(0, 1)) || badge.getAttribute('aria-label') !== badge.title) failures.push('missing compact team identity');
+          }
+          if (!compact && (inkBox.left < chip.left + parseFloat(padding.paddingLeft) - 0.5 || inkBox.right > chip.right - parseFloat(padding.paddingRight) + 0.5)) failures.push('label outside padding box');
+          if (parseFloat(padding.paddingLeft) !== (compact ? 0 : 8) || parseFloat(padding.paddingRight) !== (compact ? 0 : 8)) failures.push('lost chip padding');
           // Range measures actual text rather than just the element. When text
           // overflows, the inline box must deliberately ellipsise within padding.
           const range = document.createRange(); range.selectNodeContents(label);
           const ink = range.getBoundingClientRect();
           const style = getComputedStyle(label);
           const truncated = label.scrollWidth > label.clientWidth + 1;
-          if (innerWidth >= 667 && truncated) failures.push('landscape label should fit in full');
+          if (!compact && truncated) failures.push('landscape label should fit in full');
           if (truncated) {
             if (style.textOverflow !== 'ellipsis' || style.overflowX !== 'hidden' || style.whiteSpace !== 'nowrap' || badge.title !== label.textContent) failures.push('hard-cut chip text');
             if (name.clientWidth > 22) failures.push('chip yielded before name');
-          } else if (ink.left < inkBox.left - 0.5 || ink.right > inkBox.right + 0.5) failures.push('text ink outside label');
+          } else if (!compact && (ink.left < inkBox.left - 0.5 || ink.right > inkBox.right + 0.5)) failures.push('text ink outside label');
           const nameStyle = getComputedStyle(name);
           if (name.clientWidth < 21 || name.textContent !== 'WWWWWWWWWWWW' || name.title !== name.textContent || nameStyle.textOverflow !== 'ellipsis' || nameStyle.overflowX !== 'hidden') failures.push('name disappeared or hard-cut');
-          if (inkBox.width <= 0) failures.push('label disappeared');
+          if (!compact && inkBox.width <= 0) failures.push('label disappeared');
           const outer = player.getBoundingClientRect();
           const elements = [...header.querySelectorAll<HTMLElement>('.ka-controller-seat, .ka-controller-player strong, .ka-controller-badge, .ka-controller-link, button')];
           for (const node of elements) {
