@@ -1,0 +1,20 @@
+{
+  "text": "Red team",
+  "compact": true,
+  "width": 34,
+  "height": 34,
+  "shortLabel": "R",
+  "after": "\"R\"",
+  "labelDisplay": "none",
+  "title": "Red team",
+  "ariaLabel": "Red team",
+  "ink": [],
+  "paddingBox": {
+    "left": 215,
+    "right": 249,
+    "top": 8,
+    "bottom": 42
+  },
+  "chipClipped": false,
+  "nameVisible": true
+}

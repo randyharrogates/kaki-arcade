@@ -1,0 +1,229 @@
+{
+  "slice": "T-09-cook-picker",
+  "status": "completed-awaiting-visual-review",
+  "engines": {
+    "host": {
+      "engine": "chromium",
+      "version": "156.0.8078.4"
+    },
+    "phone": {
+      "engine": "chromium (legacy iPhone emulation)",
+      "version": "156.0.8078.4"
+    }
+  },
+  "command": "node tools/uat/run.mjs T-09-cook-picker --phones 4 --timeout-min 20 --max-mb 32 --out rerun16-1123",
+  "commit": "09a621d3f3d38cfca4d267c8198f0fd7ab26552b",
+  "viewports": [
+    "390×844",
+    "667×375",
+    "844×390",
+    "1920×1080",
+    "1280×720"
+  ],
+  "steps": [
+    {
+      "name": "Create room through host page",
+      "ms": 1312.8402079999998,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "TV expands game",
+      "ms": 224.60966700000017,
+      "status": "completed",
+      "notes": {
+        "TV expands game presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 121.27141699999993,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Start selected game",
+      "ms": 166.72220800000014,
+      "status": "completed",
+      "notes": {
+        "Start selected game presses": 1
+      }
+    },
+    {
+      "name": "T-09-cook-picker post-condition 27",
+      "ms": 9.151082999999744,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "D-431–434 cook-picker header 390",
+      "ms": 9.514000000000124,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "T-09-cook-picker post-condition 27",
+      "ms": 0.4663749999999709,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "D-431–434 cook-picker header 667",
+      "ms": 1.8292080000001079,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "T-09-cook-picker post-condition 27",
+      "ms": 6.7127080000000205,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "D-431–434 cook-picker header 844",
+      "ms": 8.419875000000502,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Ready seat 1 with own Circle",
+      "ms": 155.56624999999985,
+      "status": "completed",
+      "notes": {
+        "seat 1 Circle presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 2 with own Circle",
+      "ms": 202.56845799999974,
+      "status": "completed",
+      "notes": {
+        "seat 2 Circle presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 3 with own Circle",
+      "ms": 161.44187500000044,
+      "status": "completed",
+      "notes": {
+        "seat 3 Circle presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 4 with own Circle",
+      "ms": 127.09200000000055,
+      "status": "completed",
+      "notes": {
+        "seat 4 Circle presses": 1
+      }
+    }
+  ],
+  "joins": [],
+  "errors": [],
+  "shotStates": [
+    {
+      "file": "01-phone1-phone-remote-390.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "02-phone1-phone-remote-667.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "03-phone1-phone-remote-844.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "04-host-tv-picker-1920.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "05-host-tv-picker-1280.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "06-phone2-phone-taken.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "07-phone4-phone-join-lowest-free.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "08-host-tv-join-during-pick.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "09-host-tv-round-picked-heads.jpg",
+      "unsettled": false
+    }
+  ],
+  "roomFailures": [],
+  "softFailures": [],
+  "independentFailures": [],
+  "screenshots": [
+    "01-phone1-phone-remote-390.jpg",
+    "02-phone1-phone-remote-667.jpg",
+    "03-phone1-phone-remote-844.jpg",
+    "04-host-tv-picker-1920.jpg",
+    "05-host-tv-picker-1280.jpg",
+    "06-phone2-phone-taken.jpg",
+    "07-phone4-phone-join-lowest-free.jpg",
+    "08-host-tv-join-during-pick.jpg",
+    "09-host-tv-round-picked-heads.jpg"
+  ],
+  "files": [
+    {
+      "file": ".uat-run",
+      "bytes": 37
+    },
+    {
+      "file": "01-phone1-phone-remote-390.jpg",
+      "bytes": 145259
+    },
+    {
+      "file": "02-phone1-phone-remote-667.jpg",
+      "bytes": 120863
+    },
+    {
+      "file": "03-phone1-phone-remote-844.jpg",
+      "bytes": 146978
+    },
+    {
+      "file": "04-host-tv-picker-1920.jpg",
+      "bytes": 184785
+    },
+    {
+      "file": "05-host-tv-picker-1280.jpg",
+      "bytes": 103420
+    },
+    {
+      "file": "06-phone2-phone-taken.jpg",
+      "bytes": 148135
+    },
+    {
+      "file": "07-phone4-phone-join-lowest-free.jpg",
+      "bytes": 148692
+    },
+    {
+      "file": "08-host-tv-join-during-pick.jpg",
+      "bytes": 107342
+    },
+    {
+      "file": "09-host-tv-round-picked-heads.jpg",
+      "bytes": 143629
+    },
+    {
+      "file": "REPORT.md",
+      "bytes": 2672
+    },
+    {
+      "file": "run.json",
+      "bytes": 5062
+    }
+  ],
+  "totalBytes": 1256874,
+  "maxBytes": 33554432
+}

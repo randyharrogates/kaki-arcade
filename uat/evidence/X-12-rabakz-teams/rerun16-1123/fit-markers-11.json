@@ -1,0 +1,8 @@
+{
+  "viewport": {
+    "width": 844,
+    "height": 390
+  },
+  "selector": ".ka-controller-header, .ka-private-panel:not(.ka-private-ghost), .ka-private-panel:not(.ka-private-ghost) > *",
+  "failed": []
+}

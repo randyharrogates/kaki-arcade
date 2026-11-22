@@ -1,0 +1,431 @@
+[
+  {
+    "reason": "Menu attempt 1: acknowledged",
+    "capturedAt": "2026-11-22T18:36:08.550Z",
+    "retentionSeconds": 30,
+    "rate": "peak sends per one-second bucket (includes thrown sends)",
+    "phones": [
+      {
+        "phone": 1,
+        "url": "http://127.0.0.1:6840/play?code=B728TR4G",
+        "second": 5,
+        "counts": [
+          {
+            "second": 0,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 12
+          },
+          {
+            "second": 0,
+            "channel": "kaki-control",
+            "t": "hello",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 1,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 2,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 2,
+            "channel": "kaki-control",
+            "t": "picker-input",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 2,
+            "channel": "kaki-control",
+            "t": "action",
+            "control": "console-menu",
+            "count": 3
+          },
+          {
+            "second": 3,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 3,
+            "channel": "kaki-control",
+            "t": "action",
+            "control": "console-menu",
+            "count": 5
+          },
+          {
+            "second": 4,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 4,
+            "channel": "kaki-control",
+            "t": "action",
+            "control": "console-menu",
+            "count": 2
+          }
+        ]
+      },
+      {
+        "phone": 2,
+        "url": "http://127.0.0.1:6840/play?code=B728TR4G",
+        "second": 4,
+        "counts": [
+          {
+            "second": 0,
+            "channel": "kaki-control",
+            "t": "hello",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 0,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 12
+          },
+          {
+            "second": 1,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 2,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 3,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 4,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 4,
+            "channel": "kaki-control",
+            "t": "action",
+            "control": "console-pause",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "phone": 3,
+        "url": "http://127.0.0.1:6840/play?code=B728TR4G",
+        "second": 4,
+        "counts": [
+          {
+            "second": 0,
+            "channel": "kaki-control",
+            "t": "hello",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 0,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 12
+          },
+          {
+            "second": 1,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 2,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 3,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 4,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          }
+        ]
+      },
+      {
+        "phone": 4,
+        "url": "http://127.0.0.1:6840/play?code=B728TR4G",
+        "second": 4,
+        "counts": [
+          {
+            "second": 0,
+            "channel": "kaki-control",
+            "t": "hello",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 0,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 12
+          },
+          {
+            "second": 1,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 2,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 3,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 4,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          }
+        ]
+      },
+      {
+        "phone": 5,
+        "url": "http://127.0.0.1:6840/play?code=B728TR4G",
+        "second": 3,
+        "counts": [
+          {
+            "second": 0,
+            "channel": "kaki-control",
+            "t": "hello",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 0,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 12
+          },
+          {
+            "second": 1,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 2,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 3,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          }
+        ]
+      },
+      {
+        "phone": 6,
+        "url": "http://127.0.0.1:6840/play?code=B728TR4G",
+        "second": 3,
+        "counts": [
+          {
+            "second": 0,
+            "channel": "kaki-control",
+            "t": "hello",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 0,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 12
+          },
+          {
+            "second": 1,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 2,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 3,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          }
+        ]
+      },
+      {
+        "phone": 7,
+        "url": "http://127.0.0.1:6840/play?code=B728TR4G",
+        "second": 3,
+        "counts": [
+          {
+            "second": 0,
+            "channel": "kaki-control",
+            "t": "hello",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 0,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 12
+          },
+          {
+            "second": 1,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 2,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 3,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          }
+        ]
+      },
+      {
+        "phone": 8,
+        "url": "http://127.0.0.1:6840/play?code=B728TR4G",
+        "second": 2,
+        "counts": [
+          {
+            "second": 0,
+            "channel": "kaki-control",
+            "t": "hello",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 0,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 12
+          },
+          {
+            "second": 1,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          },
+          {
+            "second": 2,
+            "channel": "kaki-input",
+            "t": "binary",
+            "control": null,
+            "count": 1
+          }
+        ]
+      }
+    ],
+    "topThree": [
+      {
+        "phone": 1,
+        "second": 0,
+        "channel": "kaki-input",
+        "t": "binary",
+        "control": null,
+        "count": 12,
+        "ratePerSecond": 12
+      },
+      {
+        "phone": 2,
+        "second": 0,
+        "channel": "kaki-input",
+        "t": "binary",
+        "control": null,
+        "count": 12,
+        "ratePerSecond": 12
+      },
+      {
+        "phone": 3,
+        "second": 0,
+        "channel": "kaki-input",
+        "t": "binary",
+        "control": null,
+        "count": 12,
+        "ratePerSecond": 12
+      }
+    ]
+  }
+]

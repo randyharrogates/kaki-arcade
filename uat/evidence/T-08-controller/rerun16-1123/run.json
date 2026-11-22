@@ -1,0 +1,626 @@
+{
+  "slice": "T-08-controller",
+  "status": "completed-awaiting-visual-review",
+  "engines": {
+    "host": {
+      "engine": "chromium",
+      "version": "156.0.8078.4"
+    },
+    "phone": {
+      "engine": "chromium (legacy iPhone emulation)",
+      "version": "156.0.8078.4"
+    }
+  },
+  "command": "node tools/uat/run.mjs T-08-controller --phones 2 --timeout-min 20 --max-mb 32 --out rerun16-1123",
+  "commit": "7f22834d87b97eda6fdcc32fc2ce821a96218b58",
+  "viewports": [
+    "844×390",
+    "667×375",
+    "932×430",
+    "1920×1080"
+  ],
+  "steps": [
+    {
+      "name": "Create room through host page",
+      "ms": 1161.8981249999997,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "TV expands game",
+      "ms": 224.234375,
+      "status": "completed",
+      "notes": {
+        "TV expands game presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 114.81574999999975,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Start selected game",
+      "ms": 163.51504100000056,
+      "status": "completed",
+      "notes": {
+        "Start selected game presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 1 with own Circle",
+      "ms": 269.67220799999996,
+      "status": "completed",
+      "notes": {
+        "seat 1 Circle presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 2 with own Circle",
+      "ms": 154.77087500000016,
+      "status": "completed",
+      "notes": {
+        "seat 2 Circle presses": 1
+      }
+    },
+    {
+      "name": "T-08-controller rendering 81",
+      "ms": 0.034666000000470376,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "D-306 edge inset ladder",
+      "ms": 0.16433300000062445,
+      "status": "completed",
+      "notes": {
+        "Controller edge inset at 844": 5,
+        "Controller play height at 844": 318,
+        "Controller status row height at 844": 21,
+        "Controller ring gap at 844": 13,
+        "Controller status row width at 844": 834,
+        "Controller cross width at 844": 110,
+        "Controller cross height at 844": 110,
+        "Controller circle width at 844": 110,
+        "Controller circle height at 844": 110,
+        "Controller square width at 844": 110,
+        "Controller square height at 844": 110,
+        "Controller triangle width at 844": 110,
+        "Controller triangle height at 844": 110
+      }
+    },
+    {
+      "name": "T-08-controller rendering 84",
+      "ms": 0.022957999999562162,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "T-08-controller rendering 89",
+      "ms": 0.050666000000092026,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "T-08-controller post-condition 93",
+      "ms": 0.017958000000362517,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "T-08-controller rendering 98",
+      "ms": 0.0303330000006099,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "T-08-controller rendering 89",
+      "ms": 0.008166999999957625,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "T-08-controller post-condition 93",
+      "ms": 0.007499999999708962,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "T-08-controller rendering 98",
+      "ms": 0.013249999999970896,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "T-08-controller rendering 89",
+      "ms": 0.01795899999979156,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "T-08-controller post-condition 93",
+      "ms": 0.007749999999759893,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "T-08-controller rendering 98",
+      "ms": 0.014874999999847205,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "T-08-controller rendering 89",
+      "ms": 0.006416999999601103,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "T-08-controller post-condition 93",
+      "ms": 0.006290999999691849,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "T-08-controller rendering 98",
+      "ms": 0.005790999999589985,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "T-08-controller rendering 81",
+      "ms": 0.008333000000675383,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "D-306 edge inset ladder",
+      "ms": 0.040500000000065484,
+      "status": "completed",
+      "notes": {
+        "Controller edge inset at 667": 13,
+        "Controller play height at 667": 303,
+        "Controller status row height at 667": 21,
+        "Controller ring gap at 667": 13,
+        "Controller status row width at 667": 641,
+        "Controller cross width at 667": 98,
+        "Controller cross height at 667": 98,
+        "Controller circle width at 667": 98,
+        "Controller circle height at 667": 98,
+        "Controller square width at 667": 98,
+        "Controller square height at 667": 98,
+        "Controller triangle width at 667": 98,
+        "Controller triangle height at 667": 98
+      }
+    },
+    {
+      "name": "T-08-controller rendering 84",
+      "ms": 0.005250000000160071,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "T-08-controller rendering 89",
+      "ms": 0.007625000000189175,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "T-08-controller post-condition 93",
+      "ms": 0.006000000000312866,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "T-08-controller rendering 98",
+      "ms": 0.005959000000075321,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "T-08-controller rendering 89",
+      "ms": 0.007999999999810825,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "T-08-controller post-condition 93",
+      "ms": 0.005708000000595348,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "T-08-controller rendering 98",
+      "ms": 0.0057500000002619345,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "T-08-controller rendering 89",
+      "ms": 0.006333999999696971,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "T-08-controller post-condition 93",
+      "ms": 0.0043750000004365575,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "T-08-controller rendering 98",
+      "ms": 0.005583000000115135,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "T-08-controller rendering 89",
+      "ms": 0.005250000000160071,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "T-08-controller post-condition 93",
+      "ms": 0.003917000000001281,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "T-08-controller rendering 98",
+      "ms": 0.00537499999973079,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "T-08-controller rendering 81",
+      "ms": 0.01079200000003766,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "D-306 edge inset ladder",
+      "ms": 0.03925000000072032,
+      "status": "completed",
+      "notes": {
+        "Controller edge inset at 932": 13,
+        "Controller play height at 932": 358,
+        "Controller status row height at 932": 21,
+        "Controller ring gap at 932": 13,
+        "Controller status row width at 932": 906,
+        "Controller cross width at 932": 121,
+        "Controller cross height at 932": 121,
+        "Controller circle width at 932": 121,
+        "Controller circle height at 932": 121,
+        "Controller square width at 932": 121,
+        "Controller square height at 932": 121,
+        "Controller triangle width at 932": 121,
+        "Controller triangle height at 932": 121
+      }
+    },
+    {
+      "name": "T-08-controller rendering 84",
+      "ms": 0.007583000000522588,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "T-08-controller rendering 89",
+      "ms": 0.012708000000202446,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "T-08-controller post-condition 93",
+      "ms": 0.0054579999996349216,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "T-08-controller rendering 98",
+      "ms": 0.006583999999747903,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "T-08-controller rendering 89",
+      "ms": 0.007874999999330612,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "T-08-controller post-condition 93",
+      "ms": 0.005083000000013271,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "T-08-controller rendering 98",
+      "ms": 0.006790999999793712,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "T-08-controller rendering 89",
+      "ms": 0.004500000000007276,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "T-08-controller post-condition 93",
+      "ms": 0.0038330000006681075,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "T-08-controller rendering 98",
+      "ms": 0.006667000000561529,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "T-08-controller rendering 89",
+      "ms": 0.014625000000705768,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "T-08-controller post-condition 93",
+      "ms": 0.012833999999202206,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "T-08-controller rendering 98",
+      "ms": 0.015625,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "T-08-controller post-condition 118",
+      "ms": 0.036792000000787084,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "T-08-controller post-condition 145",
+      "ms": 0.05912499999976717,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "T-08-controller post-condition 148",
+      "ms": 0.055416999999579275,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "T-08-controller post-condition 149",
+      "ms": 0.02904099999977916,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "T-08-controller post-condition 149",
+      "ms": 0.015875000000960426,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "T-08-controller post-condition 161",
+      "ms": 0.056957999999212916,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "T-08-controller post-condition 161",
+      "ms": 0.049832999999125605,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "T-08-controller post-condition 162",
+      "ms": 0.02670899999975518,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "T-08-controller post-condition 162",
+      "ms": 0.011916999999812106,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Menu acknowledgement",
+      "ms": 45.924707999998645,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "T-08-controller post-condition 185",
+      "ms": 0.48775000000023283,
+      "status": "completed",
+      "notes": {}
+    }
+  ],
+  "joins": [],
+  "errors": [],
+  "shotStates": [
+    {
+      "file": "01-phone1-phone-844.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "02-phone1-phone-667.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "03-phone1-phone-932.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "04-phone1-stick-drag-frame01.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "05-phone1-stick-drag-frame02.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "06-phone1-stick-drag-frame03.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "07-phone1-stick-drag-frame04.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "08-phone1-stick-drag-frame05.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "09-phone1-stick-drag-frame06.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "10-phone1-stick-drag-frame07.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "11-phone1-stick-drag-frame08.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "13-host-tv-stick-moved.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "14-host-tv-picked-up.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "15-host-tv-thrown.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "16-host-tv-dashed.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "17-phone1-phone-act.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "18-host-tv-paused.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "19-phone1-phone-paused.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "20-host-tv-resumed.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "21-phone1-phone-resumed.jpg",
+      "unsettled": false
+    }
+  ],
+  "roomFailures": [],
+  "softFailures": [],
+  "independentFailures": [],
+  "screenshots": [
+    "01-phone1-phone-844.jpg",
+    "02-phone1-phone-667.jpg",
+    "03-phone1-phone-932.jpg",
+    "12-strip-stick-drag.jpg",
+    "13-host-tv-stick-moved.jpg",
+    "14-host-tv-picked-up.jpg",
+    "15-host-tv-thrown.jpg",
+    "16-host-tv-dashed.jpg",
+    "17-phone1-phone-act.jpg",
+    "18-host-tv-paused.jpg",
+    "19-phone1-phone-paused.jpg",
+    "20-host-tv-resumed.jpg",
+    "21-phone1-phone-resumed.jpg"
+  ],
+  "files": [
+    {
+      "file": ".uat-run",
+      "bytes": 37
+    },
+    {
+      "file": "01-phone1-phone-844.jpg",
+      "bytes": 173548
+    },
+    {
+      "file": "02-phone1-phone-667.jpg",
+      "bytes": 142024
+    },
+    {
+      "file": "03-phone1-phone-932.jpg",
+      "bytes": 190792
+    },
+    {
+      "file": "12-strip-stick-drag.jpg",
+      "bytes": 1557609
+    },
+    {
+      "file": "13-host-tv-stick-moved.jpg",
+      "bytes": 264391
+    },
+    {
+      "file": "14-host-tv-picked-up.jpg",
+      "bytes": 263121
+    },
+    {
+      "file": "15-host-tv-thrown.jpg",
+      "bytes": 263739
+    },
+    {
+      "file": "16-host-tv-dashed.jpg",
+      "bytes": 263950
+    },
+    {
+      "file": "17-phone1-phone-act.jpg",
+      "bytes": 173173
+    },
+    {
+      "file": "18-host-tv-paused.jpg",
+      "bytes": 235714
+    },
+    {
+      "file": "19-phone1-phone-paused.jpg",
+      "bytes": 189665
+    },
+    {
+      "file": "20-host-tv-resumed.jpg",
+      "bytes": 263924
+    },
+    {
+      "file": "21-phone1-phone-resumed.jpg",
+      "bytes": 173564
+    },
+    {
+      "file": "REPORT.md",
+      "bytes": 8182
+    },
+    {
+      "file": "control-traffic.json",
+      "bytes": 5840
+    },
+    {
+      "file": "menu-press-receipts.json",
+      "bytes": 1371
+    },
+    {
+      "file": "run.json",
+      "bytes": 14936
+    }
+  ],
+  "totalBytes": 4185580,
+  "maxBytes": 33554432
+}

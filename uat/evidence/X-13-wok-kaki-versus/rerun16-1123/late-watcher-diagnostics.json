@@ -1,0 +1,71 @@
+{
+  "states": [
+    {
+      "ms": 452.0433330000378,
+      "url": "http://127.0.0.1:6840/play?code=V7X7DDJK",
+      "text": "Joining the room… Connecting to the host.\nKaki Arcade\n\nJoin the room on the TV\n\nRoom code\n8 characters, as shown on the TV\nYour name\nJoin\n1 to 12 visible characters\nJoining the room…\n\nConnecting to the host.",
+      "gameplay": false,
+      "controls": [],
+      "tick": 74,
+      "timer": {
+        "remaining": 12526,
+        "total": 12600
+      },
+      "watcher": null
+    },
+    {
+      "ms": 615.956375000067,
+      "url": "http://127.0.0.1:6840/play?code=V7X7DDJK",
+      "text": "5\nLate watcher\n✓\n↻\n!\nConnected\nMenu\nWatch until the next round\n\nKeep your screen on",
+      "gameplay": true,
+      "controls": [
+        "watch"
+      ],
+      "tick": 86,
+      "timer": {
+        "remaining": 12514,
+        "total": 12600
+      },
+      "watcher": {
+        "team": 1,
+        "id": "seat-5",
+        "seat": 5,
+        "name": "Late watcher",
+        "colour": "seat-5",
+        "joinedMidGame": true,
+        "spectating": true
+      }
+    }
+  ],
+  "finalPhone": "5\nLate watcher\n✓\n↻\n!\nConnected\nMenu\nWatch until the next round\n\nKeep your screen on",
+  "motionDismissed": false,
+  "newIdentityChosen": false,
+  "clock": {
+    "ms": 1835.1152080001775,
+    "before": {
+      "tick": 49,
+      "timer": {
+        "remaining": 12551,
+        "total": 12600
+      },
+      "scores": [
+        0,
+        0
+      ]
+    },
+    "after": {
+      "tick": 156,
+      "timer": {
+        "remaining": 12444,
+        "total": 12600
+      },
+      "scores": [
+        0,
+        0
+      ]
+    },
+    "tickDelta": 107,
+    "timerDelta": 107
+  },
+  "appFaults": []
+}

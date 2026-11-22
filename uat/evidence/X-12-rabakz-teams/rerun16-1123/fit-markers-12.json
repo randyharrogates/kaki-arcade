@@ -1,0 +1,13 @@
+{
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "selector": ".ka-controller-header, .ka-private-panel:not(.ka-private-ghost), .ka-private-panel:not(.ka-private-ghost) > *",
+  "failed": [
+    {
+      "element": "<div data-picture-grid=\"false\" data-fits=\"false\" data-margin=\"8\" data-gap=\"5\" data-revision=\"14\" class=\"ka-layout-engine\" style=\"width: 0px; height: 0px; --layout-margin: var(--ka-space-8); --layout-gap: var(--ka-space-5); --layout-grid-gap: var(--ka-space-5); transform: translate(0px, 0px) scale(0); transform-origin: left top;\"><div aria-hidden=\"true\" class=\"ka-layout-surface-clip\"><div class=\"ka-layout-surface\"></div></div></div>",
+      "visible": false
+    }
+  ]
+}

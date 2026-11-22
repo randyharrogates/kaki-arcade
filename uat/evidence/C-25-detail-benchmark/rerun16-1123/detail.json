@@ -1,0 +1,90 @@
+[
+  {
+    "scenario": "auto",
+    "sceneRuns": 1,
+    "measurement": {
+      "schemaVersion": 1,
+      "data": {
+        "mode": "full",
+        "screen": {
+          "width": 1920,
+          "height": 1080,
+          "devicePixelRatio": 1
+        },
+        "refreshRate": 60,
+        "userAgentHash": "a4e2e7d4",
+        "lowerBudgetMet": true
+      }
+    },
+    "detail": "full",
+    "assets": "full",
+    "atlas": "http://127.0.0.1:6840/@fs/Users/randy/projects/personal/web-apps/kaki-arcade-wt/X-14/assets/dist/peek-poker-cards-0-full.0c83ba8a1ee7ff66.webp",
+    "probeMs": 649,
+    "costMs": 1729,
+    "runs": 1
+  },
+  {
+    "scenario": "cached",
+    "sceneRuns": 0,
+    "measurement": {
+      "schemaVersion": 1,
+      "data": {
+        "mode": "full",
+        "screen": {
+          "width": 1920,
+          "height": 1080,
+          "devicePixelRatio": 1
+        },
+        "refreshRate": 60,
+        "userAgentHash": "a4e2e7d4",
+        "lowerBudgetMet": true
+      }
+    },
+    "detail": "full",
+    "probeMs": 654,
+    "costMs": 654,
+    "runs": 1
+  },
+  {
+    "scenario": "slow",
+    "sceneRuns": 1,
+    "measurement": {
+      "schemaVersion": 1,
+      "data": {
+        "mode": "lower",
+        "screen": {
+          "width": 1920,
+          "height": 1080,
+          "devicePixelRatio": 1
+        },
+        "refreshRate": 60,
+        "userAgentHash": "a4e2e7d4",
+        "lowerBudgetMet": true
+      }
+    },
+    "detail": "lower",
+    "assets": "half",
+    "atlas": "http://127.0.0.1:6840/@fs/Users/randy/projects/personal/web-apps/kaki-arcade-wt/X-14/assets/dist/peek-poker-cards-0-half.568e63bf3d418ca3.webp",
+    "probeMs": 647,
+    "costMs": 1729,
+    "runs": 2
+  },
+  {
+    "scenario": "explicit-full",
+    "sceneRuns": 0,
+    "measurement": null,
+    "detail": "full",
+    "probeMs": null,
+    "costMs": 0,
+    "runs": 2
+  },
+  {
+    "scenario": "no-scene",
+    "sceneRuns": 0,
+    "measurement": null,
+    "detail": "full",
+    "probeMs": null,
+    "costMs": 0,
+    "runs": 2
+  }
+]

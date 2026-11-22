@@ -1,0 +1,2263 @@
+{
+  "slice": "C-09-game-picker",
+  "status": "completed-awaiting-visual-review",
+  "engines": {
+    "host": {
+      "engine": "chromium",
+      "version": "156.0.8078.4"
+    },
+    "phone": {
+      "engine": "chromium (legacy iPhone emulation)",
+      "version": "156.0.8078.4"
+    }
+  },
+  "command": "node tools/uat/run.mjs C-09-game-picker --phones 2 --timeout-min 20 --max-mb 32 --out rerun15-1122",
+  "commit": "88e43944273343c0eb154ff16b56931507390d0d",
+  "viewports": [
+    "1920×1080",
+    "844×390",
+    "1280×720",
+    "3840×2160",
+    "390×844",
+    "320×568",
+    "932×430"
+  ],
+  "steps": [
+    {
+      "name": "Create room through host page",
+      "ms": 1304.0889590000002,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Join Cloud Noodle",
+      "ms": 328.70920799999976,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Join Pebble Puff",
+      "ms": 248.85562500000015,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Real leader and watcher follow focus, expand, collapse and start",
+      "ms": 4121.754417,
+      "status": "completed",
+      "notes": {
+        "Largest timeline sample gap (ms)": 33.373999999999796,
+        "Samples during tile motion": 42
+      }
+    },
+    {
+      "name": "Host reload during picker restores lobby; leader departure transfers controls",
+      "ms": 4606.441457999999,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Demo 720p players=0",
+      "ms": 557.9249579999996,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Demo 720p players=8&state=start",
+      "ms": 583.4303330000002,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Demo 1080p players=0",
+      "ms": 560.6251670000001,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Demo 1080p players=8&state=start",
+      "ms": 607.5875829999986,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Demo 1080p players=1&state=start",
+      "ms": 582.3888750000006,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Demo 4K players=0",
+      "ms": 985.9867080000004,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Demo 4K players=8&state=start",
+      "ms": 1002.4915000000001,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Stable stage band 720p with wide names",
+      "ms": 1044.2796249999992,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Stable stage band 1080p with wide names",
+      "ms": 1063.2773329999982,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 320x568 leader picker normal names: demo ready",
+      "ms": 113.36908300000141,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 320x568 leader &state=start normal names: demo ready",
+      "ms": 86.04712500000096,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 320x568 leader &state=starting normal names: demo ready",
+      "ms": 57.722499999999854,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 320x568 leader &players=0 normal names: demo ready",
+      "ms": 76.00920800000313,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 320x568 leader &state=start&players=0 normal names: demo ready",
+      "ms": 76.85187500000029,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 320x568 leader &state=start&failure=1 normal names: demo ready",
+      "ms": 62.29404099999738,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 320x568 leader picker &names=wide: demo ready",
+      "ms": 86.11154200000237,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 320x568 leader &state=start &names=wide: demo ready",
+      "ms": 86.77670899999794,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 320x568 leader &state=starting &names=wide: demo ready",
+      "ms": 81.38891700000022,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 320x568 leader &players=0 &names=wide: demo ready",
+      "ms": 74.9565419999999,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 320x568 leader &state=start&players=0 &names=wide: demo ready",
+      "ms": 75.93887499999983,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 320x568 leader &state=start&failure=1 &names=wide: demo ready",
+      "ms": 78.19904200000019,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 320x568 watcher picker normal names: demo ready",
+      "ms": 82.4409999999989,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 320x568 watcher &state=start normal names: demo ready",
+      "ms": 76.43120800000179,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 320x568 watcher &state=starting normal names: demo ready",
+      "ms": 73.74599999999919,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 320x568 watcher &players=0 normal names: demo ready",
+      "ms": 77.91491699999824,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 320x568 watcher &state=start&players=0 normal names: demo ready",
+      "ms": 76.78658300000097,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 320x568 watcher &state=start&failure=1 normal names: demo ready",
+      "ms": 76.14987499999916,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 320x568 watcher picker &names=wide: demo ready",
+      "ms": 80.54441600000064,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 320x568 watcher &state=start &names=wide: demo ready",
+      "ms": 73.83650000000125,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 320x568 watcher &state=starting &names=wide: demo ready",
+      "ms": 72.36974999999802,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 320x568 watcher &players=0 &names=wide: demo ready",
+      "ms": 75.7464579999978,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 320x568 watcher &state=start&players=0 &names=wide: demo ready",
+      "ms": 82.7767500000009,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 320x568 watcher &state=start&failure=1 &names=wide: demo ready",
+      "ms": 73.50458399999843,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 360x667 leader picker normal names: demo ready",
+      "ms": 78.7143329999999,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 360x667 leader &state=start normal names: demo ready",
+      "ms": 87.42908299999908,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 360x667 leader &state=starting normal names: demo ready",
+      "ms": 87.73004199999923,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 360x667 leader &players=0 normal names: demo ready",
+      "ms": 82.58041700000103,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 360x667 leader &state=start&players=0 normal names: demo ready",
+      "ms": 80.12350000000151,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 360x667 leader &state=start&failure=1 normal names: demo ready",
+      "ms": 76.65895799999998,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 360x667 leader picker &names=wide: demo ready",
+      "ms": 77.84366600000067,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 360x667 leader &state=start &names=wide: demo ready",
+      "ms": 81.96224999999686,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 360x667 leader &state=starting &names=wide: demo ready",
+      "ms": 73.39754200000243,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 360x667 leader &players=0 &names=wide: demo ready",
+      "ms": 74.71858300000167,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 360x667 leader &state=start&players=0 &names=wide: demo ready",
+      "ms": 81.66829199999847,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 360x667 leader &state=start&failure=1 &names=wide: demo ready",
+      "ms": 75.47270900000149,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 360x667 watcher picker normal names: demo ready",
+      "ms": 75.34370900000067,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 360x667 watcher &state=start normal names: demo ready",
+      "ms": 58.66287499999817,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 360x667 watcher &state=starting normal names: demo ready",
+      "ms": 72.60095799999908,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 360x667 watcher &players=0 normal names: demo ready",
+      "ms": 87.38766699999906,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 360x667 watcher &state=start&players=0 normal names: demo ready",
+      "ms": 87.59045799999876,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 360x667 watcher &state=start&failure=1 normal names: demo ready",
+      "ms": 81.7743339999979,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 360x667 watcher picker &names=wide: demo ready",
+      "ms": 82.65466699999888,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 360x667 watcher &state=start &names=wide: demo ready",
+      "ms": 82.54275000000052,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 360x667 watcher &state=starting &names=wide: demo ready",
+      "ms": 83.21716600000218,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 360x667 watcher &players=0 &names=wide: demo ready",
+      "ms": 74.23645899999974,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 360x667 watcher &state=start&players=0 &names=wide: demo ready",
+      "ms": 73.8993330000012,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 360x667 watcher &state=start&failure=1 &names=wide: demo ready",
+      "ms": 93.79750000000058,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 390x844 leader picker normal names: demo ready",
+      "ms": 175.78854200000205,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 390x844 leader &state=start normal names: demo ready",
+      "ms": 175.14079199999833,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 390x844 leader &state=starting normal names: demo ready",
+      "ms": 567.1347910000004,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 390x844 leader &players=0 normal names: demo ready",
+      "ms": 178.3558329999978,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 390x844 leader &state=start&players=0 normal names: demo ready",
+      "ms": 192.84449999999924,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 390x844 leader &state=start&failure=1 normal names: demo ready",
+      "ms": 192.43858399999954,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 390x844 leader picker &names=wide: demo ready",
+      "ms": 69.96679099999892,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 390x844 leader &state=start &names=wide: demo ready",
+      "ms": 80.40520900000047,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 390x844 leader &state=starting &names=wide: demo ready",
+      "ms": 56.01854099999764,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 390x844 leader &players=0 &names=wide: demo ready",
+      "ms": 77.75979200000074,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 390x844 leader &state=start&players=0 &names=wide: demo ready",
+      "ms": 80.50729100000171,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 390x844 leader &state=start&failure=1 &names=wide: demo ready",
+      "ms": 64.28949999999895,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 390x844 watcher picker normal names: demo ready",
+      "ms": 172.82412500000282,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 390x844 watcher &state=start normal names: demo ready",
+      "ms": 172.83887500000128,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 390x844 watcher &state=starting normal names: demo ready",
+      "ms": 546.1214580000014,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 390x844 watcher &players=0 normal names: demo ready",
+      "ms": 176.4932919999992,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 390x844 watcher &state=start&players=0 normal names: demo ready",
+      "ms": 171.25420799999847,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 390x844 watcher &state=start&failure=1 normal names: demo ready",
+      "ms": 171.9425839999967,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 390x844 watcher picker &names=wide: demo ready",
+      "ms": 66.30495899999733,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 390x844 watcher &state=start &names=wide: demo ready",
+      "ms": 89.65479200000118,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 390x844 watcher &state=starting &names=wide: demo ready",
+      "ms": 71.03437499999927,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 390x844 watcher &players=0 &names=wide: demo ready",
+      "ms": 92.92500000000291,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 390x844 watcher &state=start&players=0 &names=wide: demo ready",
+      "ms": 94.49479200000133,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 390x844 watcher &state=start&failure=1 &names=wide: demo ready",
+      "ms": 84.47754200000054,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 430x932 leader picker normal names: demo ready",
+      "ms": 66.80083300000115,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 430x932 leader &state=start normal names: demo ready",
+      "ms": 63.00733299999774,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 430x932 leader &state=starting normal names: demo ready",
+      "ms": 74.06575000000157,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 430x932 leader &players=0 normal names: demo ready",
+      "ms": 77.76533299999937,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 430x932 leader &state=start&players=0 normal names: demo ready",
+      "ms": 82.26487500000076,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 430x932 leader &state=start&failure=1 normal names: demo ready",
+      "ms": 83.47283299999981,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 430x932 leader picker &names=wide: demo ready",
+      "ms": 67.77508299999681,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 430x932 leader &state=start &names=wide: demo ready",
+      "ms": 80.75700000000143,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 430x932 leader &state=starting &names=wide: demo ready",
+      "ms": 99.79791699999987,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 430x932 leader &players=0 &names=wide: demo ready",
+      "ms": 85.08170800000153,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 430x932 leader &state=start&players=0 &names=wide: demo ready",
+      "ms": 88.54708400000163,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 430x932 leader &state=start&failure=1 &names=wide: demo ready",
+      "ms": 67.73179199999868,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 430x932 watcher picker normal names: demo ready",
+      "ms": 77.80779199999961,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 430x932 watcher &state=start normal names: demo ready",
+      "ms": 75.38883300000089,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 430x932 watcher &state=starting normal names: demo ready",
+      "ms": 58.93458399999872,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 430x932 watcher &players=0 normal names: demo ready",
+      "ms": 78.45824999999968,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 430x932 watcher &state=start&players=0 normal names: demo ready",
+      "ms": 77.29141699999673,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 430x932 watcher &state=start&failure=1 normal names: demo ready",
+      "ms": 70.01083300000028,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 430x932 watcher picker &names=wide: demo ready",
+      "ms": 102.12108400000216,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 430x932 watcher &state=start &names=wide: demo ready",
+      "ms": 73.0590000000011,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 430x932 watcher &state=starting &names=wide: demo ready",
+      "ms": 87.48358299999745,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 430x932 watcher &players=0 &names=wide: demo ready",
+      "ms": 75.49908300000243,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 430x932 watcher &state=start&players=0 &names=wide: demo ready",
+      "ms": 80.27995799999917,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 430x932 watcher &state=start&failure=1 &names=wide: demo ready",
+      "ms": 70.99591600000349,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 568x320 leader picker normal names: demo ready",
+      "ms": 87.92399999999907,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 568x320 leader &state=start normal names: demo ready",
+      "ms": 82.1683329999978,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 568x320 leader &state=starting normal names: demo ready",
+      "ms": 55.25875000000087,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 568x320 leader &players=0 normal names: demo ready",
+      "ms": 78.79279199999655,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 568x320 leader &state=start&players=0 normal names: demo ready",
+      "ms": 82.9007500000007,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 568x320 leader &state=start&failure=1 normal names: demo ready",
+      "ms": 65.89120800000092,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 568x320 leader picker &names=wide: demo ready",
+      "ms": 80.1820829999997,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 568x320 leader &state=start &names=wide: demo ready",
+      "ms": 83.18279099999927,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 568x320 leader &state=starting &names=wide: demo ready",
+      "ms": 56.67545800000153,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 568x320 leader &players=0 &names=wide: demo ready",
+      "ms": 82.07595800000126,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 568x320 leader &state=start&players=0 &names=wide: demo ready",
+      "ms": 100.56670799999847,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 568x320 leader &state=start&failure=1 &names=wide: demo ready",
+      "ms": 73.00083399999858,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 568x320 watcher picker normal names: demo ready",
+      "ms": 79.90300000000207,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 568x320 watcher &state=start normal names: demo ready",
+      "ms": 76.93345799999952,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 568x320 watcher &state=starting normal names: demo ready",
+      "ms": 75.30845899999986,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 568x320 watcher &players=0 normal names: demo ready",
+      "ms": 79.21054100000038,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 568x320 watcher &state=start&players=0 normal names: demo ready",
+      "ms": 86.2743339999979,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 568x320 watcher &state=start&failure=1 normal names: demo ready",
+      "ms": 81.08695799999987,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 568x320 watcher picker &names=wide: demo ready",
+      "ms": 61.29166600000099,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 568x320 watcher &state=start &names=wide: demo ready",
+      "ms": 81.37233300000298,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 568x320 watcher &state=starting &names=wide: demo ready",
+      "ms": 57.787374999999884,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 568x320 watcher &players=0 &names=wide: demo ready",
+      "ms": 80.15220800000316,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 568x320 watcher &state=start&players=0 &names=wide: demo ready",
+      "ms": 71.50145800000246,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 568x320 watcher &state=start&failure=1 &names=wide: demo ready",
+      "ms": 83.59233299999687,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 667x375 leader picker normal names: demo ready",
+      "ms": 98.22704199999862,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 667x375 leader &state=start normal names: demo ready",
+      "ms": 84.53133399999933,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 667x375 leader &state=starting normal names: demo ready",
+      "ms": 61.86737499999799,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 667x375 leader &players=0 normal names: demo ready",
+      "ms": 83.19116699999722,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 667x375 leader &state=start&players=0 normal names: demo ready",
+      "ms": 82.90808300000208,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 667x375 leader &state=start&failure=1 normal names: demo ready",
+      "ms": 92.6117919999997,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 667x375 leader picker &names=wide: demo ready",
+      "ms": 87.22037500000079,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 667x375 leader &state=start &names=wide: demo ready",
+      "ms": 92.53591700000106,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 667x375 leader &state=starting &names=wide: demo ready",
+      "ms": 82.23941700000069,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 667x375 leader &players=0 &names=wide: demo ready",
+      "ms": 91.44895800000086,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 667x375 leader &state=start&players=0 &names=wide: demo ready",
+      "ms": 86.8370419999992,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 667x375 leader &state=start&failure=1 &names=wide: demo ready",
+      "ms": 89.80916699999943,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 667x375 watcher picker normal names: demo ready",
+      "ms": 97.19912500000282,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 667x375 watcher &state=start normal names: demo ready",
+      "ms": 117.1917919999978,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 667x375 watcher &state=starting normal names: demo ready",
+      "ms": 87.81195799999841,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 667x375 watcher &players=0 normal names: demo ready",
+      "ms": 88.69241599999805,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 667x375 watcher &state=start&players=0 normal names: demo ready",
+      "ms": 80.9305419999946,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 667x375 watcher &state=start&failure=1 normal names: demo ready",
+      "ms": 90.98083300000144,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 667x375 watcher picker &names=wide: demo ready",
+      "ms": 89.08541700000205,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 667x375 watcher &state=start &names=wide: demo ready",
+      "ms": 70.4104159999988,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 667x375 watcher &state=starting &names=wide: demo ready",
+      "ms": 89.2664999999979,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 667x375 watcher &players=0 &names=wide: demo ready",
+      "ms": 86.0381250000064,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 667x375 watcher &state=start&players=0 &names=wide: demo ready",
+      "ms": 78.15374999999767,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 667x375 watcher &state=start&failure=1 &names=wide: demo ready",
+      "ms": 89.57937500000116,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 844x390 leader picker normal names: demo ready",
+      "ms": 111.30408399999578,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 844x390 leader &state=start normal names: demo ready",
+      "ms": 84.18429099999776,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 844x390 leader &state=starting normal names: demo ready",
+      "ms": 90.87370899999951,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 844x390 leader &players=0 normal names: demo ready",
+      "ms": 76.75529200000165,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 844x390 leader &state=start&players=0 normal names: demo ready",
+      "ms": 84.46374999999534,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 844x390 leader &state=start&failure=1 normal names: demo ready",
+      "ms": 82.09429099999397,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 844x390 leader picker &names=wide: demo ready",
+      "ms": 89.00020800000493,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 844x390 leader &state=start &names=wide: demo ready",
+      "ms": 91.750082999999,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 844x390 leader &state=starting &names=wide: demo ready",
+      "ms": 74.58875000000262,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 844x390 leader &players=0 &names=wide: demo ready",
+      "ms": 85.84474999999657,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 844x390 leader &state=start&players=0 &names=wide: demo ready",
+      "ms": 78.95566600000166,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 844x390 leader &state=start&failure=1 &names=wide: demo ready",
+      "ms": 100.20937499999854,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 844x390 watcher picker normal names: demo ready",
+      "ms": 96.91612500000338,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 844x390 watcher &state=start normal names: demo ready",
+      "ms": 89.49487499999668,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 844x390 watcher &state=starting normal names: demo ready",
+      "ms": 88.52924999999959,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 844x390 watcher &players=0 normal names: demo ready",
+      "ms": 77.12870799999655,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 844x390 watcher &state=start&players=0 normal names: demo ready",
+      "ms": 86.35574999999517,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 844x390 watcher &state=start&failure=1 normal names: demo ready",
+      "ms": 85.8949999999968,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 844x390 watcher picker &names=wide: demo ready",
+      "ms": 93.69837499999994,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 844x390 watcher &state=start &names=wide: demo ready",
+      "ms": 75.06437500000175,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 844x390 watcher &state=starting &names=wide: demo ready",
+      "ms": 110.75029199999699,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 844x390 watcher &players=0 &names=wide: demo ready",
+      "ms": 85.9332080000022,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 844x390 watcher &state=start&players=0 &names=wide: demo ready",
+      "ms": 86.0370830000029,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 844x390 watcher &state=start&failure=1 &names=wide: demo ready",
+      "ms": 81.33195800000249,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 932x430 leader picker normal names: demo ready",
+      "ms": 87.25183400000242,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 932x430 leader &state=start normal names: demo ready",
+      "ms": 83.28783300000214,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 932x430 leader &state=starting normal names: demo ready",
+      "ms": 77.51233299999876,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 932x430 leader &players=0 normal names: demo ready",
+      "ms": 71.18187500000204,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 932x430 leader &state=start&players=0 normal names: demo ready",
+      "ms": 105.60216700000456,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 932x430 leader &state=start&failure=1 normal names: demo ready",
+      "ms": 88.36299999999756,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 932x430 leader picker &names=wide: demo ready",
+      "ms": 86.44541700000264,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 932x430 leader &state=start &names=wide: demo ready",
+      "ms": 80.63995900000009,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 932x430 leader &state=starting &names=wide: demo ready",
+      "ms": 64.75816699999996,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 932x430 leader &players=0 &names=wide: demo ready",
+      "ms": 83.77087500000198,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 932x430 leader &state=start&players=0 &names=wide: demo ready",
+      "ms": 81.24808399999893,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 932x430 leader &state=start&failure=1 &names=wide: demo ready",
+      "ms": 83.18404100000043,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 932x430 watcher picker normal names: demo ready",
+      "ms": 80.50316700000258,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 932x430 watcher &state=start normal names: demo ready",
+      "ms": 84.91129200000432,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 932x430 watcher &state=starting normal names: demo ready",
+      "ms": 73.15079100000003,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 932x430 watcher &players=0 normal names: demo ready",
+      "ms": 93.58866599999601,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 932x430 watcher &state=start&players=0 normal names: demo ready",
+      "ms": 87.09891700000298,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 932x430 watcher &state=start&failure=1 normal names: demo ready",
+      "ms": 85.26412500000151,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 932x430 watcher picker &names=wide: demo ready",
+      "ms": 88.27237499999319,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 932x430 watcher &state=start &names=wide: demo ready",
+      "ms": 79.87733299999672,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 932x430 watcher &state=starting &names=wide: demo ready",
+      "ms": 77.9597500000018,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 932x430 watcher &players=0 &names=wide: demo ready",
+      "ms": 75.39187500000116,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 932x430 watcher &state=start&players=0 &names=wide: demo ready",
+      "ms": 85.51249999999709,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 932x430 watcher &state=start&failure=1 &names=wide: demo ready",
+      "ms": 97.87599999999657,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 lobby Leave/header geometry",
+      "ms": 14.490292000002228,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 noScroll",
+      "ms": 0.3592090000020107,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 lobby Leave/header geometry",
+      "ms": 12.431375000000116,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 noScroll",
+      "ms": 0.3054580000025453,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 lobby Leave/header geometry",
+      "ms": 14.245124999994005,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 noScroll",
+      "ms": 0.40754200000083074,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 lobby Leave/header geometry",
+      "ms": 10.85516600000119,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 noScroll",
+      "ms": 0.5368329999982961,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 lobby Leave/header geometry",
+      "ms": 11.564291000002413,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 noScroll",
+      "ms": 0.3530830000017886,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 lobby Leave/header geometry",
+      "ms": 10.93341700000019,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 noScroll",
+      "ms": 0.3394999999945867,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 lobby Leave/header geometry",
+      "ms": 10.550167000001238,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 noScroll",
+      "ms": 0.30708400000003166,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 lobby Leave/header geometry",
+      "ms": 10.850291999995534,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 noScroll",
+      "ms": 0.2953330000018468,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 lobby Leave/header geometry",
+      "ms": 10.645041000003403,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 noScroll",
+      "ms": 0.2944580000039423,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 lobby Leave/header geometry",
+      "ms": 11.032791999998153,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 noScroll",
+      "ms": 0.4893750000046566,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 lobby Leave/header geometry",
+      "ms": 11.07012499999837,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 noScroll",
+      "ms": 0.27745900000445545,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 lobby Leave/header geometry",
+      "ms": 33.77066699999705,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 noScroll",
+      "ms": 0.32858399999531684,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 lobby Leave/header geometry",
+      "ms": 13.650041000000783,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 noScroll",
+      "ms": 0.41562499999417923,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 lobby Leave/header geometry",
+      "ms": 10.842291999993904,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 noScroll",
+      "ms": 0.2828330000047572,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 lobby Leave/header geometry",
+      "ms": 10.92216599999665,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 noScroll",
+      "ms": 0.28079199999774573,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 lobby Leave/header geometry",
+      "ms": 10.992124999997031,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 noScroll",
+      "ms": 0.35429199999634875,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 lobby Leave/header geometry",
+      "ms": 10.805500000002212,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 noScroll",
+      "ms": 0.27658299999893643,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 lobby Leave/header geometry",
+      "ms": 10.669874999999593,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 noScroll",
+      "ms": 0.7473329999993439,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 lobby Leave/header geometry",
+      "ms": 10.781917000000249,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 noScroll",
+      "ms": 0.31512500000098953,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 lobby Leave/header geometry",
+      "ms": 11.280708999998751,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 noScroll",
+      "ms": 0.3147499999977299,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 lobby Leave/header geometry",
+      "ms": 10.773000000001048,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 noScroll",
+      "ms": 0.2751250000001164,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 lobby Leave/header geometry",
+      "ms": 10.965457999998762,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 noScroll",
+      "ms": 0.3820839999971213,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 lobby Leave/header geometry",
+      "ms": 10.94208300000173,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 noScroll",
+      "ms": 0.3010419999991427,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 lobby Leave/header geometry",
+      "ms": 11.134624999998778,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 noScroll",
+      "ms": 0.2967080000016722,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 lobby Leave/header geometry",
+      "ms": 11.014832999993814,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 noScroll",
+      "ms": 0.3228330000056303,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 lobby Leave/header geometry",
+      "ms": 11.120833000000857,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 noScroll",
+      "ms": 0.3047500000029686,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 lobby Leave/header geometry",
+      "ms": 11.601291999999376,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 noScroll",
+      "ms": 0.2899169999946025,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 lobby Leave/header geometry",
+      "ms": 11.275916999999026,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 noScroll",
+      "ms": 0.304708000003302,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 lobby Leave/header geometry",
+      "ms": 11.099084000001312,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 noScroll",
+      "ms": 0.3040000000037253,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 lobby Leave/header geometry",
+      "ms": 12.41387499999837,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 noScroll",
+      "ms": 0.37150000000110595,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 lobby Leave/header geometry",
+      "ms": 11.693499999993946,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 noScroll",
+      "ms": 0.29549999999289867,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 lobby Leave/header geometry",
+      "ms": 11.592708000003768,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09 noScroll",
+      "ms": 0.2572920000020531,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "C-09-game-picker post-condition 252",
+      "ms": 10.986916999994719,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Same-node focus slow10 strip",
+      "ms": 4634.9102920000005,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Same-node expand slow10 strip",
+      "ms": 4608.860291999998,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Same-node collapse slow10 strip",
+      "ms": 4433.703458000004,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Interrupted focus at 60 ms preserves every rectangle",
+      "ms": 1114.6062080000047,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Interrupted focus at 144 ms preserves every rectangle",
+      "ms": 1162.3653750000012,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Reduced motion retains final state without tile animation",
+      "ms": 961.3868749999965,
+      "status": "completed",
+      "notes": {}
+    }
+  ],
+  "joins": [],
+  "errors": [],
+  "shotStates": [
+    {
+      "file": "01-host-real-picker.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "02-phone1-real-picker.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "03-phone2-real-picker.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "04-host-real-focus-150ms.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "05-host-real-focus.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "06-phone1-real-focus.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "07-phone2-real-focus.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "08-host-real-selected.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "09-phone1-real-selected.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "10-phone2-real-selected.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "11-host-real-reload-lobby.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "12-phone1-real-reload-lobby.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "13-phone2-real-reload-lobby.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "14-host-real-leader-left.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "15-phone1-real-leader-left.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "16-phone2-real-leader-left.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "17-host-real-empty-lobby-code.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "18-host-demo-720p-players-0.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "19-host-demo-720p-players-8-state-start.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "20-host-demo-1080p-players-0.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "21-host-demo-1080p-players-8-state-start.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "22-host-demo-1080p-players-1-state-start.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "23-host-demo-4K-players-0.png",
+      "unsettled": false
+    },
+    {
+      "file": "24-host-demo-4K-players-8-state-start.png",
+      "unsettled": false
+    },
+    {
+      "file": "25-phone1-demo-390x844-picker.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "26-phone1-demo-390x844-state-start.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "27-phone1-demo-390x844-state-starting.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "28-phone1-demo-390x844-players-0.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "29-phone1-demo-390x844-state-start-players-0.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "30-phone1-demo-390x844-state-start-failure-1.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "31-phone2-demo-390x844-picker.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "32-phone2-demo-390x844-state-start.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "33-phone2-demo-390x844-state-starting.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "34-phone2-demo-390x844-players-0.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "35-phone2-demo-390x844-state-start-players-0.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "36-phone2-demo-390x844-state-start-failure-1.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "37-phone1-phone-lobby-leave-320x568-wide.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "38-phone1-phone-rename-leave-320x568-wide.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "39-host-load-failure.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "40-host-demo-focus-slow10-frame01.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "41-host-demo-focus-slow10-frame02.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "42-host-demo-focus-slow10-frame03.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "43-host-demo-focus-slow10-frame04.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "44-host-demo-focus-slow10-frame05.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "45-host-demo-focus-slow10-frame06.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "46-host-demo-focus-slow10-frame07.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "47-host-demo-focus-slow10-frame08.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "48-host-demo-focus-slow10-frame09.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "50-host-demo-focus-settled.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "51-host-demo-expand-slow10-frame01.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "52-host-demo-expand-slow10-frame02.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "53-host-demo-expand-slow10-frame03.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "54-host-demo-expand-slow10-frame04.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "55-host-demo-expand-slow10-frame05.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "56-host-demo-expand-slow10-frame06.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "57-host-demo-expand-slow10-frame07.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "58-host-demo-expand-slow10-frame08.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "59-host-demo-expand-slow10-frame09.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "61-host-demo-expand-settled.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "62-host-demo-collapse-slow10-frame01.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "63-host-demo-collapse-slow10-frame02.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "64-host-demo-collapse-slow10-frame03.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "65-host-demo-collapse-slow10-frame04.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "66-host-demo-collapse-slow10-frame05.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "67-host-demo-collapse-slow10-frame06.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "68-host-demo-collapse-slow10-frame07.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "69-host-demo-collapse-slow10-frame08.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "70-host-demo-collapse-slow10-frame09.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "72-host-demo-collapse-settled.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "73-host-demo-reduced-focus.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "74-host-demo-reduced-expand.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "75-host-demo-reduced-collapse.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "76-phone1-demo-reduced-start.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "77-phone2-demo-reduced-start.jpg",
+      "unsettled": false
+    }
+  ],
+  "roomFailures": [],
+  "softFailures": [],
+  "independentFailures": [],
+  "screenshots": [
+    "01-host-real-picker.jpg",
+    "02-phone1-real-picker.jpg",
+    "03-phone2-real-picker.jpg",
+    "04-host-real-focus-150ms.jpg",
+    "05-host-real-focus.jpg",
+    "06-phone1-real-focus.jpg",
+    "07-phone2-real-focus.jpg",
+    "08-host-real-selected.jpg",
+    "09-phone1-real-selected.jpg",
+    "10-phone2-real-selected.jpg",
+    "11-host-real-reload-lobby.jpg",
+    "12-phone1-real-reload-lobby.jpg",
+    "13-phone2-real-reload-lobby.jpg",
+    "14-host-real-leader-left.jpg",
+    "15-phone1-real-leader-left.jpg",
+    "16-phone2-real-leader-left.jpg",
+    "17-host-real-empty-lobby-code.jpg",
+    "18-host-demo-720p-players-0.jpg",
+    "19-host-demo-720p-players-8-state-start.jpg",
+    "20-host-demo-1080p-players-0.jpg",
+    "21-host-demo-1080p-players-8-state-start.jpg",
+    "22-host-demo-1080p-players-1-state-start.jpg",
+    "23-host-demo-4K-players-0.png",
+    "24-host-demo-4K-players-8-state-start.png",
+    "25-phone1-demo-390x844-picker.jpg",
+    "26-phone1-demo-390x844-state-start.jpg",
+    "27-phone1-demo-390x844-state-starting.jpg",
+    "28-phone1-demo-390x844-players-0.jpg",
+    "29-phone1-demo-390x844-state-start-players-0.jpg",
+    "30-phone1-demo-390x844-state-start-failure-1.jpg",
+    "31-phone2-demo-390x844-picker.jpg",
+    "32-phone2-demo-390x844-state-start.jpg",
+    "33-phone2-demo-390x844-state-starting.jpg",
+    "34-phone2-demo-390x844-players-0.jpg",
+    "35-phone2-demo-390x844-state-start-players-0.jpg",
+    "36-phone2-demo-390x844-state-start-failure-1.jpg",
+    "37-phone1-phone-lobby-leave-320x568-wide.jpg",
+    "38-phone1-phone-rename-leave-320x568-wide.jpg",
+    "39-host-load-failure.jpg",
+    "49-strip-demo-focus-slow10.jpg",
+    "50-host-demo-focus-settled.jpg",
+    "60-strip-demo-expand-slow10.jpg",
+    "61-host-demo-expand-settled.jpg",
+    "71-strip-demo-collapse-slow10.jpg",
+    "72-host-demo-collapse-settled.jpg",
+    "73-host-demo-reduced-focus.jpg",
+    "74-host-demo-reduced-expand.jpg",
+    "75-host-demo-reduced-collapse.jpg",
+    "76-phone1-demo-reduced-start.jpg",
+    "77-phone2-demo-reduced-start.jpg"
+  ],
+  "files": [
+    {
+      "file": ".uat-run",
+      "bytes": 37
+    },
+    {
+      "file": "01-host-real-picker.jpg",
+      "bytes": 247972
+    },
+    {
+      "file": "02-phone1-real-picker.jpg",
+      "bytes": 134965
+    },
+    {
+      "file": "03-phone2-real-picker.jpg",
+      "bytes": 87440
+    },
+    {
+      "file": "04-host-real-focus-150ms.jpg",
+      "bytes": 201606
+    },
+    {
+      "file": "05-host-real-focus.jpg",
+      "bytes": 243471
+    },
+    {
+      "file": "06-phone1-real-focus.jpg",
+      "bytes": 135533
+    },
+    {
+      "file": "07-phone2-real-focus.jpg",
+      "bytes": 87440
+    },
+    {
+      "file": "08-host-real-selected.jpg",
+      "bytes": 200931
+    },
+    {
+      "file": "09-phone1-real-selected.jpg",
+      "bytes": 134593
+    },
+    {
+      "file": "10-phone2-real-selected.jpg",
+      "bytes": 87440
+    },
+    {
+      "file": "11-host-real-reload-lobby.jpg",
+      "bytes": 258887
+    },
+    {
+      "file": "12-phone1-real-reload-lobby.jpg",
+      "bytes": 148465
+    },
+    {
+      "file": "13-phone2-real-reload-lobby.jpg",
+      "bytes": 114686
+    },
+    {
+      "file": "14-host-real-leader-left.jpg",
+      "bytes": 242897
+    },
+    {
+      "file": "15-phone1-real-leader-left.jpg",
+      "bytes": 161697
+    },
+    {
+      "file": "16-phone2-real-leader-left.jpg",
+      "bytes": 135441
+    },
+    {
+      "file": "17-host-real-empty-lobby-code.jpg",
+      "bytes": 259727
+    },
+    {
+      "file": "18-host-demo-720p-players-0.jpg",
+      "bytes": 146071
+    },
+    {
+      "file": "19-host-demo-720p-players-8-state-start.jpg",
+      "bytes": 122456
+    },
+    {
+      "file": "20-host-demo-1080p-players-0.jpg",
+      "bytes": 264757
+    },
+    {
+      "file": "21-host-demo-1080p-players-8-state-start.jpg",
+      "bytes": 227089
+    },
+    {
+      "file": "22-host-demo-1080p-players-1-state-start.jpg",
+      "bytes": 189314
+    },
+    {
+      "file": "23-host-demo-4K-players-0.png",
+      "bytes": 2339764
+    },
+    {
+      "file": "24-host-demo-4K-players-8-state-start.png",
+      "bytes": 1743632
+    },
+    {
+      "file": "25-phone1-demo-390x844-picker.jpg",
+      "bytes": 122588
+    },
+    {
+      "file": "26-phone1-demo-390x844-state-start.jpg",
+      "bytes": 122588
+    },
+    {
+      "file": "27-phone1-demo-390x844-state-starting.jpg",
+      "bytes": 108991
+    },
+    {
+      "file": "28-phone1-demo-390x844-players-0.jpg",
+      "bytes": 122588
+    },
+    {
+      "file": "29-phone1-demo-390x844-state-start-players-0.jpg",
+      "bytes": 122588
+    },
+    {
+      "file": "30-phone1-demo-390x844-state-start-failure-1.jpg",
+      "bytes": 122588
+    },
+    {
+      "file": "31-phone2-demo-390x844-picker.jpg",
+      "bytes": 80108
+    },
+    {
+      "file": "32-phone2-demo-390x844-state-start.jpg",
+      "bytes": 80108
+    },
+    {
+      "file": "33-phone2-demo-390x844-state-starting.jpg",
+      "bytes": 108200
+    },
+    {
+      "file": "34-phone2-demo-390x844-players-0.jpg",
+      "bytes": 79904
+    },
+    {
+      "file": "35-phone2-demo-390x844-state-start-players-0.jpg",
+      "bytes": 79904
+    },
+    {
+      "file": "36-phone2-demo-390x844-state-start-failure-1.jpg",
+      "bytes": 80108
+    },
+    {
+      "file": "37-phone1-phone-lobby-leave-320x568-wide.jpg",
+      "bytes": 108663
+    },
+    {
+      "file": "38-phone1-phone-rename-leave-320x568-wide.jpg",
+      "bytes": 132721
+    },
+    {
+      "file": "39-host-load-failure.jpg",
+      "bytes": 215355
+    },
+    {
+      "file": "49-strip-demo-focus-slow10.jpg",
+      "bytes": 1101349
+    },
+    {
+      "file": "50-host-demo-focus-settled.jpg",
+      "bytes": 131880
+    },
+    {
+      "file": "60-strip-demo-expand-slow10.jpg",
+      "bytes": 1206099
+    },
+    {
+      "file": "61-host-demo-expand-settled.jpg",
+      "bytes": 113733
+    },
+    {
+      "file": "71-strip-demo-collapse-slow10.jpg",
+      "bytes": 1116142
+    },
+    {
+      "file": "72-host-demo-collapse-settled.jpg",
+      "bytes": 136631
+    },
+    {
+      "file": "73-host-demo-reduced-focus.jpg",
+      "bytes": 243335
+    },
+    {
+      "file": "74-host-demo-reduced-expand.jpg",
+      "bytes": 207462
+    },
+    {
+      "file": "75-host-demo-reduced-collapse.jpg",
+      "bytes": 247960
+    },
+    {
+      "file": "76-phone1-demo-reduced-start.jpg",
+      "bytes": 146806
+    },
+    {
+      "file": "77-phone2-demo-reduced-start.jpg",
+      "bytes": 98391
+    },
+    {
+      "file": "REPORT.md",
+      "bytes": 25789
+    },
+    {
+      "file": "run.json",
+      "bytes": 58137
+    }
+  ],
+  "totalBytes": 14437027,
+  "maxBytes": 33554432
+}

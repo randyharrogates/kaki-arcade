@@ -1,0 +1,385 @@
+{
+  "slice": "R-06-solo-best",
+  "status": "completed-awaiting-visual-review",
+  "engines": {
+    "host": {
+      "engine": "chromium",
+      "version": "156.0.8078.4"
+    },
+    "phone": {
+      "engine": "chromium (legacy iPhone emulation)",
+      "version": "156.0.8078.4"
+    }
+  },
+  "command": "node tools/uat/run.mjs R-06-solo-best --phones 1 --timeout-min 20 --max-mb 32 --out rerun14-1122",
+  "commit": "6aa43014ed0c4c6f3010da199420b31dfab854d6",
+  "viewports": [
+    "1920×1080",
+    "844×390"
+  ],
+  "steps": [
+    {
+      "name": "Create room through host page",
+      "ms": 1222.392417,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Solo match 1 with seed 42",
+      "ms": 49040.590083999996,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Solo match 2 with seed 42",
+      "ms": 46461.620416,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Solo match 3 with seed 42",
+      "ms": 46143.01199999999,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Solo match 4 with seed 42",
+      "ms": 46610.021083,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "R-06-solo-best post-condition 165",
+      "ms": 0.08237499999813735,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Create room through host page",
+      "ms": 885.530792000005,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "R-06-solo-best post-condition 193",
+      "ms": 579.2353749999893,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "R-06-solo-best post-condition 195",
+      "ms": 32.941041999991285,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "R-06-solo-best post-condition 236",
+      "ms": 0.06541599999764003,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "R-06-solo-best post-condition 237",
+      "ms": 0.029666999995242804,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "R-06-solo-best rendering 241",
+      "ms": 0.026209000003291294,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "RZ-013 running join keeps the solo best unchanged",
+      "ms": 160803.412417,
+      "status": "completed",
+      "notes": {}
+    }
+  ],
+  "joins": [],
+  "errors": [],
+  "shotStates": [
+    {
+      "file": "01-host-match-1-start-tv.jpg",
+      "unsettled": false,
+      "liveAnimation": true
+    },
+    {
+      "file": "02-host-match-1-new-best-pulse-frame01.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "03-host-match-1-new-best-pulse-frame02.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "04-host-match-1-new-best-pulse-frame03.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "05-host-match-1-new-best-pulse-frame04.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "06-host-match-1-new-best-pulse-frame05.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "07-host-match-1-new-best-pulse-frame06.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "08-host-match-1-new-best-pulse-frame07.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "09-host-match-1-new-best-pulse-frame08.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "10-host-match-1-new-best-pulse-frame09.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "11-host-match-1-new-best-pulse-frame10.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "12-host-match-1-new-best-pulse-frame11.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "13-host-match-1-new-best-pulse-frame12.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "15-host-match-1-end-tv.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "16-host-match-2-start-tv.jpg",
+      "unsettled": false,
+      "liveAnimation": true
+    },
+    {
+      "file": "17-host-match-2-reveal-best-tv.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "18-host-match-2-new-best-pulse-frame01.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "19-host-match-2-new-best-pulse-frame02.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "20-host-match-2-new-best-pulse-frame03.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "21-host-match-2-new-best-pulse-frame04.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "22-host-match-2-new-best-pulse-frame05.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "23-host-match-2-new-best-pulse-frame06.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "24-host-match-2-new-best-pulse-frame07.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "25-host-match-2-new-best-pulse-frame08.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "26-host-match-2-new-best-pulse-frame09.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "27-host-match-2-new-best-pulse-frame10.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "28-host-match-2-new-best-pulse-frame11.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "29-host-match-2-new-best-pulse-frame12.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "31-host-match-2-end-tv.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "32-host-match-3-start-tv.jpg",
+      "unsettled": false,
+      "liveAnimation": true
+    },
+    {
+      "file": "33-host-match-3-end-tv.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "34-host-match-4-start-tv.jpg",
+      "unsettled": false,
+      "liveAnimation": true
+    },
+    {
+      "file": "35-host-match-4-end-tv.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "36-host-long-best-status-tv.jpg",
+      "unsettled": false,
+      "liveAnimation": true
+    },
+    {
+      "file": "37-host-friend-waiting-tv.jpg",
+      "unsettled": false,
+      "liveAnimation": true
+    },
+    {
+      "file": "38-phone2-friend-waiting-phone.jpg",
+      "unsettled": false,
+      "liveAnimation": true
+    },
+    {
+      "file": "39-host-friend-playing-tv.jpg",
+      "unsettled": false,
+      "liveAnimation": true
+    },
+    {
+      "file": "40-phone2-friend-playing-phone.jpg",
+      "unsettled": false,
+      "liveAnimation": true
+    },
+    {
+      "file": "41-host-two-player-no-best-tv.jpg",
+      "unsettled": false,
+      "liveAnimation": true
+    },
+    {
+      "file": "42-host-two-player-final-no-best-tv.jpg",
+      "unsettled": false
+    }
+  ],
+  "roomFailures": [],
+  "softFailures": [],
+  "independentFailures": [],
+  "screenshots": [
+    "01-host-match-1-start-tv.jpg",
+    "14-strip-match-1-new-best-pulse.jpg",
+    "15-host-match-1-end-tv.jpg",
+    "16-host-match-2-start-tv.jpg",
+    "17-host-match-2-reveal-best-tv.jpg",
+    "30-strip-match-2-new-best-pulse.jpg",
+    "31-host-match-2-end-tv.jpg",
+    "32-host-match-3-start-tv.jpg",
+    "33-host-match-3-end-tv.jpg",
+    "34-host-match-4-start-tv.jpg",
+    "35-host-match-4-end-tv.jpg",
+    "36-host-long-best-status-tv.jpg",
+    "37-host-friend-waiting-tv.jpg",
+    "38-phone2-friend-waiting-phone.jpg",
+    "39-host-friend-playing-tv.jpg",
+    "40-phone2-friend-playing-phone.jpg",
+    "41-host-two-player-no-best-tv.jpg",
+    "42-host-two-player-final-no-best-tv.jpg"
+  ],
+  "files": [
+    {
+      "file": ".uat-run",
+      "bytes": 37
+    },
+    {
+      "file": "01-host-match-1-start-tv.jpg",
+      "bytes": 252711
+    },
+    {
+      "file": "14-strip-match-1-new-best-pulse.jpg",
+      "bytes": 2745457
+    },
+    {
+      "file": "15-host-match-1-end-tv.jpg",
+      "bytes": 203655
+    },
+    {
+      "file": "16-host-match-2-start-tv.jpg",
+      "bytes": 249206
+    },
+    {
+      "file": "17-host-match-2-reveal-best-tv.jpg",
+      "bytes": 256242
+    },
+    {
+      "file": "30-strip-match-2-new-best-pulse.jpg",
+      "bytes": 2742341
+    },
+    {
+      "file": "31-host-match-2-end-tv.jpg",
+      "bytes": 203920
+    },
+    {
+      "file": "32-host-match-3-start-tv.jpg",
+      "bytes": 278556
+    },
+    {
+      "file": "33-host-match-3-end-tv.jpg",
+      "bytes": 201885
+    },
+    {
+      "file": "34-host-match-4-start-tv.jpg",
+      "bytes": 257798
+    },
+    {
+      "file": "35-host-match-4-end-tv.jpg",
+      "bytes": 202863
+    },
+    {
+      "file": "36-host-long-best-status-tv.jpg",
+      "bytes": 236406
+    },
+    {
+      "file": "37-host-friend-waiting-tv.jpg",
+      "bytes": 239342
+    },
+    {
+      "file": "38-phone2-friend-waiting-phone.jpg",
+      "bytes": 131676
+    },
+    {
+      "file": "39-host-friend-playing-tv.jpg",
+      "bytes": 250953
+    },
+    {
+      "file": "40-phone2-friend-playing-phone.jpg",
+      "bytes": 193524
+    },
+    {
+      "file": "41-host-two-player-no-best-tv.jpg",
+      "bytes": 250945
+    },
+    {
+      "file": "42-host-two-player-final-no-best-tv.jpg",
+      "bytes": 190656
+    },
+    {
+      "file": "REPORT.md",
+      "bytes": 3295
+    },
+    {
+      "file": "run.json",
+      "bytes": 8943
+    }
+  ],
+  "totalBytes": 9100411,
+  "maxBytes": 33554432
+}

@@ -1,0 +1,688 @@
+{
+  "slice": "T-17-one-level",
+  "status": "completed-awaiting-visual-review",
+  "engines": {
+    "host": {
+      "engine": "chromium",
+      "version": "156.0.8078.4"
+    },
+    "phone": {
+      "engine": "chromium (legacy iPhone emulation)",
+      "version": "156.0.8078.4"
+    }
+  },
+  "command": "node tools/uat/run.mjs T-17-one-level --phones 8 --timeout-min 20 --max-mb 32 --out rerun16-1123",
+  "commit": "09a621d3f3d38cfca4d267c8198f0fd7ab26552b",
+  "viewports": [
+    "1920×1080",
+    "844×390"
+  ],
+  "steps": [
+    {
+      "name": "Create room through host page",
+      "ms": 1334.8679169999998,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "TV expands game",
+      "ms": 240.12220899999966,
+      "status": "completed",
+      "notes": {
+        "TV expands game presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 130.628334,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Start selected game",
+      "ms": 155.75754199999938,
+      "status": "completed",
+      "notes": {
+        "Start selected game presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 1 with own Circle",
+      "ms": 173.4240409999993,
+      "status": "completed",
+      "notes": {
+        "seat 1 Circle presses": 1
+      }
+    },
+    {
+      "name": "Solo level 1, tutorial skipped",
+      "ms": 3779.3218749999996,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Cook and serve chicken rice using the paired phone",
+      "ms": 45518.285875,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Solo results",
+      "ms": 164838.761917,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Create room through host page",
+      "ms": 879.2725409999839,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "TV expands game",
+      "ms": 365.1357910000079,
+      "status": "completed",
+      "notes": {
+        "TV expands game presses": 1
+      }
+    },
+    {
+      "name": "Focus ○ Start",
+      "ms": 216.14345900001354,
+      "status": "completed",
+      "notes": {
+        "Focus ○ Start presses": 1
+      }
+    },
+    {
+      "name": "Start selected game",
+      "ms": 244.57433299999684,
+      "status": "completed",
+      "notes": {
+        "Start selected game presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 1 with own Circle",
+      "ms": 179.3074590000033,
+      "status": "completed",
+      "notes": {
+        "seat 1 Circle presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 2 with own Circle",
+      "ms": 164.8645420000248,
+      "status": "completed",
+      "notes": {
+        "seat 2 Circle presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 3 with own Circle",
+      "ms": 165.0970420000085,
+      "status": "completed",
+      "notes": {
+        "seat 3 Circle presses": 1
+      }
+    },
+    {
+      "name": "Results play again",
+      "ms": 591.04025000002,
+      "status": "completed",
+      "notes": {
+        "Results play again presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 1 with own Circle",
+      "ms": 176.50283299997682,
+      "status": "completed",
+      "notes": {
+        "seat 1 Circle presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 2 with own Circle",
+      "ms": 147.850999999966,
+      "status": "completed",
+      "notes": {
+        "seat 2 Circle presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 3 with own Circle",
+      "ms": 198.02558399998816,
+      "status": "completed",
+      "notes": {
+        "seat 3 Circle presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 4 with own Circle",
+      "ms": 202.17129199998453,
+      "status": "completed",
+      "notes": {
+        "seat 4 Circle presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 5 with own Circle",
+      "ms": 298.9511250000214,
+      "status": "completed",
+      "notes": {
+        "seat 5 Circle presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 6 with own Circle",
+      "ms": 210.77425000001676,
+      "status": "completed",
+      "notes": {
+        "seat 6 Circle presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 7 with own Circle",
+      "ms": 202.94220900000073,
+      "status": "completed",
+      "notes": {
+        "seat 7 Circle presses": 1
+      }
+    },
+    {
+      "name": "Ready seat 8 with own Circle",
+      "ms": 234.22724999999627,
+      "status": "completed",
+      "notes": {
+        "seat 8 Circle presses": 1
+      }
+    },
+    {
+      "name": "New room: three cooks, fourth phone joins mid-round, eight phones connected",
+      "ms": 224329.27183300004,
+      "status": "completed",
+      "notes": {}
+    }
+  ],
+  "joins": [],
+  "errors": [],
+  "shotStates": [
+    {
+      "file": "01-host-tv-solo-start.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "02-phone1-phone-1-solo-start.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "03-host-tv-plate-ready.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "04-phone1-phone-1-plate-ready.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "05-host-tv-rice-added.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "06-phone1-phone-1-rice-added.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "07-host-tv-chicken-added.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "08-phone1-phone-1-chicken-added.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "09-host-tv-cucumber-added.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "10-phone1-phone-1-cucumber-added.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "11-host-dish-served-frame01.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "12-host-dish-served-frame02.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "13-host-dish-served-frame03.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "14-host-dish-served-frame04.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "15-host-dish-served-frame05.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "16-host-dish-served-frame06.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "17-host-dish-served-frame07.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "18-host-dish-served-frame08.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "20-host-tv-served.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "21-phone1-phone-1-served.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "22-host-tv-solo-results.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "23-phone1-phone-1-solo-results.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "24-host-tv-three-cooks.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "25-phone1-phone-1-three-cooks.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "26-phone2-phone-2-three-cooks.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "27-phone3-phone-3-three-cooks.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "28-host-tv-fourth-watching.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "29-phone4-phone-1-fourth-watching.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "30-host-cooks-moving-frame01.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "31-host-cooks-moving-frame02.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "32-host-cooks-moving-frame03.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "33-host-cooks-moving-frame04.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "34-host-cooks-moving-frame05.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "35-host-cooks-moving-frame06.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "36-host-cooks-moving-frame07.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "37-host-cooks-moving-frame08.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "39-host-tv-eight-phones-five-watching.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "40-phone1-phone-1-eight-phones-five-watching.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "41-phone2-phone-2-eight-phones-five-watching.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "42-phone3-phone-3-eight-phones-five-watching.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "43-phone4-phone-4-eight-phones-five-watching.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "44-phone5-phone-5-eight-phones-five-watching.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "45-phone6-phone-6-eight-phones-five-watching.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "46-phone7-phone-7-eight-phones-five-watching.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "47-phone8-phone-8-eight-phones-five-watching.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "48-host-eight-cooks-moving-frame01.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "49-host-eight-cooks-moving-frame02.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "50-host-eight-cooks-moving-frame03.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "51-host-eight-cooks-moving-frame04.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "52-host-eight-cooks-moving-frame05.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "53-host-eight-cooks-moving-frame06.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "54-host-eight-cooks-moving-frame07.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "55-host-eight-cooks-moving-frame08.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "57-host-tv-play-again-eight-cooks.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "58-phone1-phone-1-play-again-eight-cooks.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "59-phone2-phone-2-play-again-eight-cooks.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "60-phone3-phone-3-play-again-eight-cooks.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "61-phone4-phone-4-play-again-eight-cooks.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "62-phone5-phone-5-play-again-eight-cooks.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "63-phone6-phone-6-play-again-eight-cooks.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "64-phone7-phone-7-play-again-eight-cooks.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "65-phone8-phone-8-play-again-eight-cooks.jpg",
+      "unsettled": false
+    }
+  ],
+  "roomFailures": [],
+  "softFailures": [],
+  "independentFailures": [],
+  "screenshots": [
+    "01-host-tv-solo-start.jpg",
+    "02-phone1-phone-1-solo-start.jpg",
+    "03-host-tv-plate-ready.jpg",
+    "04-phone1-phone-1-plate-ready.jpg",
+    "05-host-tv-rice-added.jpg",
+    "06-phone1-phone-1-rice-added.jpg",
+    "07-host-tv-chicken-added.jpg",
+    "08-phone1-phone-1-chicken-added.jpg",
+    "09-host-tv-cucumber-added.jpg",
+    "10-phone1-phone-1-cucumber-added.jpg",
+    "19-strip-dish-served.jpg",
+    "20-host-tv-served.jpg",
+    "21-phone1-phone-1-served.jpg",
+    "22-host-tv-solo-results.jpg",
+    "23-phone1-phone-1-solo-results.jpg",
+    "24-host-tv-three-cooks.jpg",
+    "25-phone1-phone-1-three-cooks.jpg",
+    "26-phone2-phone-2-three-cooks.jpg",
+    "27-phone3-phone-3-three-cooks.jpg",
+    "28-host-tv-fourth-watching.jpg",
+    "29-phone4-phone-1-fourth-watching.jpg",
+    "38-strip-cooks-moving.jpg",
+    "39-host-tv-eight-phones-five-watching.jpg",
+    "40-phone1-phone-1-eight-phones-five-watching.jpg",
+    "41-phone2-phone-2-eight-phones-five-watching.jpg",
+    "42-phone3-phone-3-eight-phones-five-watching.jpg",
+    "43-phone4-phone-4-eight-phones-five-watching.jpg",
+    "44-phone5-phone-5-eight-phones-five-watching.jpg",
+    "45-phone6-phone-6-eight-phones-five-watching.jpg",
+    "46-phone7-phone-7-eight-phones-five-watching.jpg",
+    "47-phone8-phone-8-eight-phones-five-watching.jpg",
+    "56-strip-eight-cooks-moving.jpg",
+    "57-host-tv-play-again-eight-cooks.jpg",
+    "58-phone1-phone-1-play-again-eight-cooks.jpg",
+    "59-phone2-phone-2-play-again-eight-cooks.jpg",
+    "60-phone3-phone-3-play-again-eight-cooks.jpg",
+    "61-phone4-phone-4-play-again-eight-cooks.jpg",
+    "62-phone5-phone-5-play-again-eight-cooks.jpg",
+    "63-phone6-phone-6-play-again-eight-cooks.jpg",
+    "64-phone7-phone-7-play-again-eight-cooks.jpg",
+    "65-phone8-phone-8-play-again-eight-cooks.jpg"
+  ],
+  "files": [
+    {
+      "file": ".uat-run",
+      "bytes": 37
+    },
+    {
+      "file": "01-host-tv-solo-start.jpg",
+      "bytes": 262452
+    },
+    {
+      "file": "02-phone1-phone-1-solo-start.jpg",
+      "bytes": 173548
+    },
+    {
+      "file": "03-host-tv-plate-ready.jpg",
+      "bytes": 262413
+    },
+    {
+      "file": "04-phone1-phone-1-plate-ready.jpg",
+      "bytes": 173465
+    },
+    {
+      "file": "05-host-tv-rice-added.jpg",
+      "bytes": 261884
+    },
+    {
+      "file": "06-phone1-phone-1-rice-added.jpg",
+      "bytes": 173465
+    },
+    {
+      "file": "07-host-tv-chicken-added.jpg",
+      "bytes": 270755
+    },
+    {
+      "file": "08-phone1-phone-1-chicken-added.jpg",
+      "bytes": 173453
+    },
+    {
+      "file": "09-host-tv-cucumber-added.jpg",
+      "bytes": 270702
+    },
+    {
+      "file": "10-phone1-phone-1-cucumber-added.jpg",
+      "bytes": 173453
+    },
+    {
+      "file": "19-strip-dish-served.jpg",
+      "bytes": 2179914
+    },
+    {
+      "file": "20-host-tv-served.jpg",
+      "bytes": 263543
+    },
+    {
+      "file": "21-phone1-phone-1-served.jpg",
+      "bytes": 173453
+    },
+    {
+      "file": "22-host-tv-solo-results.jpg",
+      "bytes": 158644
+    },
+    {
+      "file": "23-phone1-phone-1-solo-results.jpg",
+      "bytes": 157598
+    },
+    {
+      "file": "24-host-tv-three-cooks.jpg",
+      "bytes": 266208
+    },
+    {
+      "file": "25-phone1-phone-1-three-cooks.jpg",
+      "bytes": 173548
+    },
+    {
+      "file": "26-phone2-phone-2-three-cooks.jpg",
+      "bytes": 174332
+    },
+    {
+      "file": "27-phone3-phone-3-three-cooks.jpg",
+      "bytes": 174426
+    },
+    {
+      "file": "28-host-tv-fourth-watching.jpg",
+      "bytes": 265887
+    },
+    {
+      "file": "29-phone4-phone-1-fourth-watching.jpg",
+      "bytes": 90766
+    },
+    {
+      "file": "38-strip-cooks-moving.jpg",
+      "bytes": 2172971
+    },
+    {
+      "file": "39-host-tv-eight-phones-five-watching.jpg",
+      "bytes": 267208
+    },
+    {
+      "file": "40-phone1-phone-1-eight-phones-five-watching.jpg",
+      "bytes": 173548
+    },
+    {
+      "file": "41-phone2-phone-2-eight-phones-five-watching.jpg",
+      "bytes": 174332
+    },
+    {
+      "file": "42-phone3-phone-3-eight-phones-five-watching.jpg",
+      "bytes": 174426
+    },
+    {
+      "file": "43-phone4-phone-4-eight-phones-five-watching.jpg",
+      "bytes": 90766
+    },
+    {
+      "file": "44-phone5-phone-5-eight-phones-five-watching.jpg",
+      "bytes": 91136
+    },
+    {
+      "file": "45-phone6-phone-6-eight-phones-five-watching.jpg",
+      "bytes": 91625
+    },
+    {
+      "file": "46-phone7-phone-7-eight-phones-five-watching.jpg",
+      "bytes": 90903
+    },
+    {
+      "file": "47-phone8-phone-8-eight-phones-five-watching.jpg",
+      "bytes": 91318
+    },
+    {
+      "file": "56-strip-eight-cooks-moving.jpg",
+      "bytes": 2311091
+    },
+    {
+      "file": "57-host-tv-play-again-eight-cooks.jpg",
+      "bytes": 285820
+    },
+    {
+      "file": "58-phone1-phone-1-play-again-eight-cooks.jpg",
+      "bytes": 173548
+    },
+    {
+      "file": "59-phone2-phone-2-play-again-eight-cooks.jpg",
+      "bytes": 174332
+    },
+    {
+      "file": "60-phone3-phone-3-play-again-eight-cooks.jpg",
+      "bytes": 174426
+    },
+    {
+      "file": "61-phone4-phone-4-play-again-eight-cooks.jpg",
+      "bytes": 173695
+    },
+    {
+      "file": "62-phone5-phone-5-play-again-eight-cooks.jpg",
+      "bytes": 174032
+    },
+    {
+      "file": "63-phone6-phone-6-play-again-eight-cooks.jpg",
+      "bytes": 174456
+    },
+    {
+      "file": "64-phone7-phone-7-play-again-eight-cooks.jpg",
+      "bytes": 173730
+    },
+    {
+      "file": "65-phone8-phone-8-play-again-eight-cooks.jpg",
+      "bytes": 174227
+    },
+    {
+      "file": "REPORT.md",
+      "bytes": 6850
+    },
+    {
+      "file": "run.json",
+      "bytes": 16330
+    }
+  ],
+  "totalBytes": 13704716,
+  "maxBytes": 33554432
+}

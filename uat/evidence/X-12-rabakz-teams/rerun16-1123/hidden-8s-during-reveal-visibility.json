@@ -1,0 +1,9 @@
+{
+  "simulation": "D-443",
+  "hidden": {
+    "visibilityState": "hidden",
+    "hidden": true
+  },
+  "durationMs": 8000,
+  "restored": "visible"
+}

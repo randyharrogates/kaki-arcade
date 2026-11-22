@@ -1,0 +1,484 @@
+{
+  "slice": "C-25-detail-benchmark",
+  "status": "completed-awaiting-visual-review",
+  "engines": {
+    "host": {
+      "engine": "chromium",
+      "version": "156.0.8078.4"
+    },
+    "phone": {
+      "engine": "chromium (legacy iPhone emulation)",
+      "version": "156.0.8078.4"
+    }
+  },
+  "command": "node tools/uat/run.mjs C-25-detail-benchmark --phones 1 --timeout-min 20 --max-mb 32 --out rerun16-1123",
+  "commit": "f48564ea95807c004fa8b6a658fb0d261d0a29f6",
+  "viewports": [
+    "1920×1080",
+    "1280×720"
+  ],
+  "steps": [
+    {
+      "name": "Create room through host page",
+      "ms": 1330.813,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Join Benchmark",
+      "ms": 375.5883329999997,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "TV expands game",
+      "ms": 94.81633300000021,
+      "status": "completed",
+      "notes": {
+        "TV expands game presses": 1
+      }
+    },
+    {
+      "name": "Start selected game",
+      "ms": 287.00129100000004,
+      "status": "completed",
+      "notes": {
+        "Start selected game presses": 1
+      }
+    },
+    {
+      "name": "Menu acknowledgement",
+      "ms": 23.825958000000355,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Focus TV Quit to picker",
+      "ms": 283.6335829999998,
+      "status": "completed",
+      "notes": {
+        "Focus TV Quit to picker presses": 1
+      }
+    },
+    {
+      "name": "Focus TV Quit to picker",
+      "ms": 143.56637500000033,
+      "status": "completed",
+      "notes": {
+        "Focus TV Quit to picker presses": 1
+      }
+    },
+    {
+      "name": "Focus TV Quit to picker",
+      "ms": 224.8004579999997,
+      "status": "completed",
+      "notes": {
+        "Focus TV Quit to picker presses": 1
+      }
+    },
+    {
+      "name": "Quit to picker",
+      "ms": 38.02674999999999,
+      "status": "completed",
+      "notes": {
+        "Quit to picker presses": 1
+      }
+    },
+    {
+      "name": "TV expands game",
+      "ms": 87.84050000000025,
+      "status": "completed",
+      "notes": {
+        "TV expands game presses": 1
+      }
+    },
+    {
+      "name": "Start selected game",
+      "ms": 284.60883399999966,
+      "status": "completed",
+      "notes": {
+        "Start selected game presses": 1
+      }
+    },
+    {
+      "name": "Cached preparation < measured idle probe cost + 100 ms",
+      "ms": 0.07158399999934772,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Menu acknowledgement",
+      "ms": 20.24854199999936,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Focus TV Quit to picker",
+      "ms": 283.5465829999994,
+      "status": "completed",
+      "notes": {
+        "Focus TV Quit to picker presses": 1
+      }
+    },
+    {
+      "name": "Focus TV Quit to picker",
+      "ms": 146.75929200000064,
+      "status": "completed",
+      "notes": {
+        "Focus TV Quit to picker presses": 1
+      }
+    },
+    {
+      "name": "Focus TV Quit to picker",
+      "ms": 219.82945800000016,
+      "status": "completed",
+      "notes": {
+        "Focus TV Quit to picker presses": 1
+      }
+    },
+    {
+      "name": "Quit to picker",
+      "ms": 39.818875000000844,
+      "status": "completed",
+      "notes": {
+        "Quit to picker presses": 1
+      }
+    },
+    {
+      "name": "TV expands game",
+      "ms": 92.66200000000026,
+      "status": "completed",
+      "notes": {
+        "TV expands game presses": 1
+      }
+    },
+    {
+      "name": "Start selected game",
+      "ms": 271.8418750000001,
+      "status": "completed",
+      "notes": {
+        "Start selected game presses": 1
+      }
+    },
+    {
+      "name": "Menu acknowledgement",
+      "ms": 20.350000000000364,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Focus TV Quit to picker",
+      "ms": 286.717290999999,
+      "status": "completed",
+      "notes": {
+        "Focus TV Quit to picker presses": 1
+      }
+    },
+    {
+      "name": "Focus TV Quit to picker",
+      "ms": 145.355458,
+      "status": "completed",
+      "notes": {
+        "Focus TV Quit to picker presses": 1
+      }
+    },
+    {
+      "name": "Focus TV Quit to picker",
+      "ms": 194.26962500000081,
+      "status": "completed",
+      "notes": {
+        "Focus TV Quit to picker presses": 1
+      }
+    },
+    {
+      "name": "Quit to picker",
+      "ms": 44.70408300000054,
+      "status": "completed",
+      "notes": {
+        "Quit to picker presses": 1
+      }
+    },
+    {
+      "name": "TV expands game",
+      "ms": 88.75262499999917,
+      "status": "completed",
+      "notes": {
+        "TV expands game presses": 1
+      }
+    },
+    {
+      "name": "Start selected game",
+      "ms": 274.7426660000001,
+      "status": "completed",
+      "notes": {
+        "Start selected game presses": 1
+      }
+    },
+    {
+      "name": "explicit-full preparation < 100 ms",
+      "ms": 0.01058299999931478,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Menu acknowledgement",
+      "ms": 21.016250000000582,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Focus TV Quit to picker",
+      "ms": 277.6703749999997,
+      "status": "completed",
+      "notes": {
+        "Focus TV Quit to picker presses": 1
+      }
+    },
+    {
+      "name": "Focus TV Quit to picker",
+      "ms": 142.73245900000074,
+      "status": "completed",
+      "notes": {
+        "Focus TV Quit to picker presses": 1
+      }
+    },
+    {
+      "name": "Focus TV Quit to picker",
+      "ms": 181.49912500000028,
+      "status": "completed",
+      "notes": {
+        "Focus TV Quit to picker presses": 1
+      }
+    },
+    {
+      "name": "Quit to picker",
+      "ms": 41.60291599999982,
+      "status": "completed",
+      "notes": {
+        "Quit to picker presses": 1
+      }
+    },
+    {
+      "name": "TV expands game",
+      "ms": 89.47433300000012,
+      "status": "completed",
+      "notes": {
+        "TV expands game presses": 1
+      }
+    },
+    {
+      "name": "Start selected game",
+      "ms": 302.4722499999989,
+      "status": "completed",
+      "notes": {
+        "Start selected game presses": 1
+      }
+    },
+    {
+      "name": "no-scene preparation < 100 ms",
+      "ms": 0.02083400000083202,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Menu acknowledgement",
+      "ms": 22.253167000000758,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Focus TV Quit to picker",
+      "ms": 282.1997080000001,
+      "status": "completed",
+      "notes": {
+        "Focus TV Quit to picker presses": 1
+      }
+    },
+    {
+      "name": "Focus TV Quit to picker",
+      "ms": 150.33812500000204,
+      "status": "completed",
+      "notes": {
+        "Focus TV Quit to picker presses": 1
+      }
+    },
+    {
+      "name": "Focus TV Quit to picker",
+      "ms": 176.76024999999936,
+      "status": "completed",
+      "notes": {
+        "Focus TV Quit to picker presses": 1
+      }
+    },
+    {
+      "name": "Quit to picker",
+      "ms": 49.142415999998775,
+      "status": "completed",
+      "notes": {
+        "Quit to picker presses": 1
+      }
+    }
+  ],
+  "joins": [
+    {
+      "name": "Benchmark",
+      "ms": 144.74429099999998
+    }
+  ],
+  "errors": [],
+  "shotStates": [
+    {
+      "file": "01-host-auto-starting-1920-frame01.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "02-host-auto-starting-1920-frame02.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "03-host-auto-starting-1920-frame03.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "05-host-auto-ready-1920.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "06-host-auto-ready-1280.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "07-host-cached-ready-1920.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "08-host-cached-ready-1280.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "09-host-slow-starting-1920.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "10-host-slow-ready-1920.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "11-host-slow-ready-1280.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "12-host-explicit-full-ready-1920.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "13-host-explicit-full-ready-1280.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "14-host-no-scene-ready-1920.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "15-host-no-scene-ready-1280.jpg",
+      "unsettled": false
+    }
+  ],
+  "roomFailures": [],
+  "softFailures": [],
+  "independentFailures": [],
+  "screenshots": [
+    "04-strip-auto-starting-1920.jpg",
+    "05-host-auto-ready-1920.jpg",
+    "06-host-auto-ready-1280.jpg",
+    "07-host-cached-ready-1920.jpg",
+    "08-host-cached-ready-1280.jpg",
+    "09-host-slow-starting-1920.jpg",
+    "10-host-slow-ready-1920.jpg",
+    "11-host-slow-ready-1280.jpg",
+    "12-host-explicit-full-ready-1920.jpg",
+    "13-host-explicit-full-ready-1280.jpg",
+    "14-host-no-scene-ready-1920.jpg",
+    "15-host-no-scene-ready-1280.jpg"
+  ],
+  "files": [
+    {
+      "file": ".uat-run",
+      "bytes": 37
+    },
+    {
+      "file": "04-strip-auto-starting-1920.jpg",
+      "bytes": 375312
+    },
+    {
+      "file": "05-host-auto-ready-1920.jpg",
+      "bytes": 120570
+    },
+    {
+      "file": "06-host-auto-ready-1280.jpg",
+      "bytes": 56339
+    },
+    {
+      "file": "07-host-cached-ready-1920.jpg",
+      "bytes": 120690
+    },
+    {
+      "file": "08-host-cached-ready-1280.jpg",
+      "bytes": 56339
+    },
+    {
+      "file": "09-host-slow-starting-1920.jpg",
+      "bytes": 117743
+    },
+    {
+      "file": "10-host-slow-ready-1920.jpg",
+      "bytes": 120570
+    },
+    {
+      "file": "11-host-slow-ready-1280.jpg",
+      "bytes": 56339
+    },
+    {
+      "file": "12-host-explicit-full-ready-1920.jpg",
+      "bytes": 120570
+    },
+    {
+      "file": "13-host-explicit-full-ready-1280.jpg",
+      "bytes": 56339
+    },
+    {
+      "file": "14-host-no-scene-ready-1920.jpg",
+      "bytes": 120570
+    },
+    {
+      "file": "15-host-no-scene-ready-1280.jpg",
+      "bytes": 56368
+    },
+    {
+      "file": "REPORT.md",
+      "bytes": 5353
+    },
+    {
+      "file": "control-traffic.json",
+      "bytes": 22567
+    },
+    {
+      "file": "detail-timings.md",
+      "bytes": 180
+    },
+    {
+      "file": "detail.json",
+      "bytes": 2004
+    },
+    {
+      "file": "menu-press-receipts.json",
+      "bytes": 6847
+    },
+    {
+      "file": "run.json",
+      "bytes": 10627
+    }
+  ],
+  "totalBytes": 1425364,
+  "maxBytes": 33554432
+}
