@@ -120,7 +120,7 @@ it.each(['connected', 'reconnecting', 'lost'] as const)('CTRL-008 heading preser
   const word = nodes.find(n => (n.props as { class?: string }).class === 'ka-controller-word');
   expect(word?.props).toMatchObject({ children: link.charAt(0).toUpperCase() + link.slice(1) });
   const status = nodes.find(n => (n.props as { role?: string; class?: string }).class === 'ka-controller-link' && (n.props as { role?: string }).role === 'status');
-  expect(status?.props).toMatchObject({ role: 'status' });
+  expect(status?.props).toMatchObject({ role: 'status', 'aria-label': link.charAt(0).toUpperCase() + link.slice(1) });
   expect(nodes.filter(n => (n.props as { class?: string }).class === 'ka-controller-link')).toHaveLength(1);
   expect(nodes.filter(n => (n.props as { class?: string }).class === 'ka-controller-connection')).toHaveLength(1);
   const heading = nodes.find(n => (n.props as { class?: string }).class === 'ka-controller-heading');
@@ -146,4 +146,19 @@ it('PLAT-023 selection heading layout rules cannot affect menu or gameplay headi
   }
   expect(rules.map(rule => rule[2]).join(' ')).toContain('display:contents');
   expect(rules.map(rule => rule[2]).join(' ')).toContain('grid-row:2');
+});
+
+it('RZ-012 CTRL-002 D-200 gives badge text its own ellipsis box and full titles', () => {
+  const tree = ControllerShell({ seat: 1, name: 'WWWWWWWWWWWW', link: 'connected', badge: { text: 'Green team', colour: 'seat-4' } });
+  const nodes: VNode[] = [];
+  const walk = (node: unknown): void => {
+    if (!node || typeof node !== 'object' || !('props' in node)) return;
+    const vnode = node as VNode<{ children?: unknown }>;
+    nodes.push(vnode);
+    for (const child of Array.isArray(vnode.props.children) ? vnode.props.children : [vnode.props.children]) walk(child);
+  };
+  walk(tree);
+  expect(nodes.find(n => n.type === 'strong')?.props).toMatchObject({ title: 'WWWWWWWWWWWW' });
+  const badge = nodes.find(n => (n.props as { class?: string }).class === 'ka-controller-badge');
+  expect(badge?.props).toMatchObject({ title: 'Green team', children: { props: { class: 'ka-controller-badge-label', children: 'Green team' } } });
 });

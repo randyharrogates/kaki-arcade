@@ -87,6 +87,24 @@ it('RZ-012 multi-team status reserves exactly marks plus gap plus reachable digi
   expect(teamStatusWidth(two)).toBe(twoMarks + space[8] + Math.max(space[144], fallbackMeasure('1650 pts', tvType.body, 'body')));
 });
 
+it('RZ-005 RZ-012 compact two-team rows reserve the visible mark, gap and score units', () => {
+  const raw = rabakz.publicView(scenario('reveal-teams'));
+  const marks = Math.max(...['✓', '…', '⊘', '→'].map(text => fallbackMeasure(text, tvType.body, 'body')));
+  for (const phase of ['question', 'reveal'] as const) {
+    const view = { ...raw, phase, players: raw.players.map(p => ({ ...p, score: 15000, gained: 0 })) };
+    const expected = marks + space[8] + fallbackMeasure('15300 pts', tvType.body, 'body');
+    expect(teamStatusWidth(view, fallbackMeasure, true)).toBe(expected);
+    const model = screenModel(view);
+    if (!model) throw new Error('Missing model');
+    expect(model.compactFooter).toBe(true);
+    expect(model.fit.fits).toBe(true);
+    for (const half of model.teamFooter.halves) {
+      expect(half.statusWidth).toBe(expected);
+      expect(half.nameWidth).toBeGreaterThanOrEqual(half.minimumNameWidth);
+    }
+  }
+});
+
 // PLAT-034: use the full bottom-right footprint, even if the shell can choose another corner.
 function legalSplits(total: number, teams: number): number[][] {
   if (teams === 1) return [[total]];
@@ -122,6 +140,8 @@ for (const counts of splits) {
           expect(row.x + row.width).toBeLessThanOrEqual(box.width);
           expect(row.y + row.height).toBeLessThanOrEqual(box.height);
         }
+        const minimum = fallbackMeasure('abcdefghijklmnopqrstuvwxyz', tvType.body, 'body') / 26 * 6 + fallbackMeasure('…', tvType.body, 'body');
+        expect(model.teamFooter.halves.every(half => half.nameWidth >= minimum)).toBe(true);
         expect(model.fit.fits).toBe(true);
       }
     }

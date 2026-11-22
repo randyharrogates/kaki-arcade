@@ -28,6 +28,16 @@ export function connectionError(code: string, ice: IceGrant): string {
   return ice.relay === 'limit-reached' && ['negotiation-timeout', 'negotiation-failed'].includes(code) ? 'relay-limit-reached' : code;
 }
 
+// Preserve the original aggregate parse/input ceilings. Sub-buckets reserve action
+// capacity: 20 human taps/s, with two seconds of burst headroom (CTRL-001).
+const RECEIVE_BURST = 240;
+const CONTROL_RECEIVE_HZ = 60;
+const INPUT_RECEIVE_HZ = 180;
+const NON_ACTION_BURST = 200;
+const NON_ACTION_HZ = 40;
+const ACTION_BURST = 40;
+const ACTION_HZ = 20;
+
 /** One host↔phone link. Negotiation is serialised, so trickled ICE cannot overtake SDP. */
 export function createPeer(options: PeerOptions) {
   const pc = options.factory(iceConfiguration(options.ice));
@@ -120,19 +130,42 @@ export function createPeer(options: PeerOptions) {
     };
     channel.onclose = close;
     channel.onerror = close;
-    let allowance = 240; let updated = options.clock.now();
+    let allowance = RECEIVE_BURST; let updated = options.clock.now();
+    let nonActionAllowance = NON_ACTION_BURST;
+    let actionAllowance = ACTION_BURST;
     channel.onmessage = (event) => {
-      if (closed) return;
+      let decodedControl: ReturnType<typeof decodePhoneMessage> | ReturnType<typeof decodeHostMessage> | undefined;
+      const drop = (reason: string): void => {
+        if ((import.meta as ImportMeta & { env: { DEV: boolean } }).env.DEV && !isInput && options.role === 'host') {
+          try { (Reflect.get(globalThis, '__kakiSoakPressReceipt') as ((receipt: Record<string, unknown>) => void) | undefined)?.({ at: receiptEpoch(), stage: 'host-drop', reason, connectionId: options.connectionId, message: decodedControl?.ok ? decodedControl.value : event.data }); } catch { /* Diagnostics cannot affect delivery. */ }
+        }
+      };
+      if (closed) { drop('peer-closed'); return; }
       const now = options.clock.now();
-      allowance = Math.min(240, allowance + (now - updated) * (isInput ? 180 : 60) / 1000); updated = now;
-      if (allowance < 1) return; allowance--;
+      const elapsed = (now - updated) / 1000; updated = now;
+      allowance = Math.min(RECEIVE_BURST, allowance + elapsed * (isInput ? INPUT_RECEIVE_HZ : CONTROL_RECEIVE_HZ));
+      nonActionAllowance = Math.min(NON_ACTION_BURST, nonActionAllowance + elapsed * NON_ACTION_HZ);
+      actionAllowance = Math.min(ACTION_BURST, actionAllowance + elapsed * ACTION_HZ);
+      // Refuse all channel floods before JSON parsing, including malformed frames.
+      if (allowance < 1) { drop('peer-rate-limit'); return; } allowance--;
       if (!isInput) {
-        const decoded = options.role === 'host' ? decodePhoneMessage(event.data) : decodeHostMessage(event.data);
+        decodedControl = options.role === 'host' ? decodePhoneMessage(event.data) : decodeHostMessage(event.data);
+        if (options.role === 'host') {
+          const action = decodedControl.ok && decodedControl.value.t === 'action';
+          if (action) {
+            if (actionAllowance < 1) { drop('peer-action-rate-limit'); return; } actionAllowance--;
+          } else {
+            if (nonActionAllowance < 1) { drop('peer-rate-limit'); return; } nonActionAllowance--;
+          }
+        }
+      }
+      if (!isInput && decodedControl) {
+        const decoded = decodedControl;
         if (decoded.ok) {
           if (decoded.value.t === 'resume') identity = { connectionId: options.connectionId, deviceId: decoded.value.seatToken };
-          options.onControl(decoded.value, identity, options.connectionId);
+          try { options.onControl(decoded.value, identity, options.connectionId); } catch (error) { drop('host-callback-threw'); throw error; }
         }
-        else if (decoded.error.code === 'bad-version') { close(); options.onError('bad-version'); }
+        else { drop(`protocol-${decoded.error.code}`); if (decoded.error.code === 'bad-version') { close(); options.onError('bad-version'); } }
         return;
       }
       if (options.role === 'host') {
@@ -293,8 +326,8 @@ export type Peer = ReturnType<typeof createPeer>;
 // Consumers construct protocol messages with the protocol version; no transport envelope.
 export const NETCODE_PROTOCOL_VERSION = v;
 
-/** DEV receipt clock is read only from guarded observer calls, never simulation time. */
+/** Read the browser epoch only inside development observer calls. */
 function receiptEpoch(): number {
-  const clock = Reflect.get(globalThis, 'performance') as { timeOrigin: number; now(): number };
-  return clock.timeOrigin + clock.now();
+  const clock = Reflect.get(globalThis, 'performance') as { timeOrigin: number; now(): number } | undefined;
+  return clock ? clock.timeOrigin + clock.now() : 0;
 }

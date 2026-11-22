@@ -634,3 +634,44 @@ it('CTRL-002 K-14 scaled every layout clears copied texture and restores it only
   expect(layoutCss).toMatch(/\.ka-layout-surface\s*\{[^}]+\}/);
   expect(layoutCss.match(/\.ka-layout-(?:engine|surface)\s*\{[^}]*\}/g)?.join('')).not.toMatch(/background/);
 });
+
+it.each(['options', 'grid'] as const)('C-79 emits two choices from overlapping pointers on one %s target (CTRL-003, PLAT-030)', kind => {
+  const output = vi.fn<(output: LayoutOutput) => void>();
+  const control: Layout['controls'][number] = kind === 'options'
+    ? { kind, id:'pick', options:[{ id:'A', label:'A' }] }
+    : { kind, id:'pick', rows:1, cols:1, cells:[{ label:'A' }] };
+  const wrapper = children(engine({ revision:1, controls:[control] }, output))[1];
+  if (!wrapper) throw Error('wrapper');
+  const part = children(wrapper)[0]; if (!part) throw Error('part');
+  hooks.index = 10;
+  const items = children(invoke(part))[0]; if (!items) throw Error('items');
+  const target = children(items)[0]; if (!target) throw Error('target');
+  hooks.index = 20; invoke(target);
+  class Button extends EventTarget {
+    dataset = { control:'pick:A', held:'false' }; style = {}; offsetWidth = 110; offsetHeight = 110;
+    getBoundingClientRect() { return { left:0, top:0, width:110, height:110 }; }
+    getAnimations() { return []; }
+    animate() { return { cancel:vi.fn() }; }
+    setPointerCapture() { /* capture stub */ }
+  }
+  const button = new Button();
+  vi.stubGlobal('window', new EventTarget());
+  vi.stubGlobal('document', Object.assign(new EventTarget(), { hidden:false }));
+  const ref = hooks.refs[20]; if (!ref) throw Error('ref'); ref.current = button;
+  const dispose = hooks.effects.at(-1)?.();
+  const pointer = (type:string, id:number) => {
+    const event = new Event(type, { cancelable:true });
+    Object.assign(event, { button:0, pointerId:id, clientX:55, clientY:55, pointerType:'touch', isPrimary:id === 1 });
+    button.dispatchEvent(event);
+  };
+  try {
+    pointer('pointerdown', 1); pointer('pointerdown', 2);
+    expect(output.mock.calls.map(call => call[0])).toEqual([
+      { control:'pick', phase:'choose', value:kind === 'options' ? 'A' : 0, revision:1 },
+      { control:'pick', phase:'choose', value:kind === 'options' ? 'A' : 0, revision:1 },
+    ]);
+    pointer('pointerup', 1); expect(button.dataset.held).toBe('true');
+    pointer('pointercancel', 2); expect(button.dataset.held).toBe('false');
+    expect(output).toHaveBeenCalledTimes(2);
+  } finally { if (typeof dispose === 'function') dispose(); }
+});

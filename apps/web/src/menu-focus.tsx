@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef } from 'preact/hooks';
+import { focusSurfaceOpacity } from './focus-surface-opacity';
 import { duration, easing, reducedMotion } from '@kaki/ui';
 
 /** One visual follower of DOM focus; it never owns selection or input. */
@@ -9,14 +10,20 @@ export function MenuFocus() {
     let previous: DOMRect | undefined;
     let animation: Animation | undefined;
     let followingEntrance = false;
+    let lastTarget: HTMLElement | undefined;
     const move = () => {
-      const target = document.activeElement;
+      const active = document.activeElement;
+      // Browsers may clear DOM focus as soon as an exiting surface becomes inert.
+      const target = active === document.body && lastTarget?.isConnected && lastTarget.closest('[inert]')
+        ? lastTarget : active;
       const element = ring.current;
-      if (!element || !(target instanceof HTMLElement) || target.closest('[inert], .outgoing') || !target.matches('.host-pause button, .pause-level, .host-shell button, .settings-screen button, .settings-screen select, .host-shell [role="button"]')) {
+      if (!element || !(target instanceof HTMLElement) || target.closest('.outgoing') || !target.matches('.host-pause button, .pause-level, .host-shell button, .settings-screen button, .settings-screen select, .host-shell [role="button"]')) {
         if (element) element.hidden = true;
         previous = undefined;
         return;
       }
+      lastTarget = target;
+      element.style.opacity = String(focusSurfaceOpacity(target, element));
       element.toggleAttribute('data-inset', target.hasAttribute('data-focus-inset'));
       let entering = followingEntrance;
       for (let node = target.parentElement; node; node = node.parentElement) entering ||= node.getAnimations().some(a => a.playState === 'running');
@@ -40,7 +47,7 @@ export function MenuFocus() {
       cancelAnimationFrame(frame);
       const track = () => {
         const animations: Animation[] = [];
-        for (let node = document.activeElement?.parentElement; node; node = node.parentElement) animations.push(...node.getAnimations().filter(a => a.playState === 'running'));
+        for (let node = lastTarget?.parentElement; node; node = node.parentElement) animations.push(...node.getAnimations().filter(a => a.playState === 'running'));
         const running = animations.length > 0;
         // Include the final unscaled measurement before allowing focus moves again.
         followingEntrance = followingEntrance || running;
@@ -50,11 +57,14 @@ export function MenuFocus() {
       };
       frame = requestAnimationFrame(track);
     };
-    refresh.current = move;
+    // WAAPI exits do not emit animationstart; inert marks the surface's exit commit.
+    const surfaces = new MutationObserver(follow);
+    surfaces.observe(document.body, { subtree: true, attributes: true, attributeFilter: ['inert'] });
+    refresh.current = follow;
     follow();
     document.addEventListener('focusin', follow);
     window.addEventListener('resize', move);
-    return () => { resize.disconnect(); cancelAnimationFrame(frame); animation?.cancel(); document.removeEventListener('focusin', follow); window.removeEventListener('resize', move); };
+    return () => { surfaces.disconnect(); resize.disconnect(); cancelAnimationFrame(frame); animation?.cancel(); document.removeEventListener('focusin', follow); window.removeEventListener('resize', move); };
   }, []);
   useLayoutEffect(() => { refresh.current(); });
   return <div ref={ring} hidden class="console-menu-focus" aria-hidden="true"/>;

@@ -3,7 +3,7 @@ export interface ButtonCallbacks {
   onRelease(id: string): void;
 }
 /** Each pointer owns one control; a control releases when its last owner leaves. */
-export function buttonRouter(callbacks: ButtonCallbacks) {
+export function buttonRouter(callbacks: ButtonCallbacks, discrete = false) {
   const pointers = new Map<number, string>();
   const route = (pointer: number, id: string | null) => {
     const old = pointers.get(pointer);
@@ -11,8 +11,10 @@ export function buttonRouter(callbacks: ButtonCallbacks) {
     if (old !== undefined) { pointers.delete(pointer); if (![...pointers.values()].includes(old)) callbacks.onRelease(old); }
     if (id !== null) {
       const held = [...pointers.values()].includes(id);
-      pointers.set(pointer, id); if (!held) callbacks.onPress(id);
-      else if ((import.meta as ImportMeta & { env: { DEV: boolean } }).env.DEV) (Reflect.get(globalThis, '__kakiSoakPressReceipt') as ((receipt: Record<string, unknown>) => void) | undefined)?.({ at: performance.timeOrigin + performance.now(), stage: 'phone-drop', target: id, reason: 'target-already-held' });
+      pointers.set(pointer, id); if (discrete || !held) callbacks.onPress(id);
+      else if ((import.meta as ImportMeta & { env: { DEV: boolean } }).env.DEV) {
+        try { (Reflect.get(globalThis, '__kakiSoakPressReceipt') as ((receipt: Record<string, unknown>) => void) | undefined)?.({ at: performance.timeOrigin + performance.now(), stage: 'phone-drop', target: id, reason: 'target-already-held' }); } catch { /* Diagnostics cannot affect delivery. */ }
+      }
     }
   };
   return { route, retain(active: (pointer: number) => boolean) { for (const pointer of pointers.keys()) if (!active(pointer)) route(pointer, null); }, clear() { for (const pointer of [...pointers.keys()]) route(pointer, null); } };
@@ -31,9 +33,9 @@ export function unscaledBox(box: { left: number; top: number; width: number; hei
 }
 interface ControlTarget extends EventTarget { setPointerCapture(id: number): void }
 /** Controls' DOM event wiring, injectable so every release route is tested without a DOM. */
-export function bindControlEvents(node: ControlTarget, windowTarget: EventTarget, documentTarget: EventTarget & { readonly hidden: boolean }, options: ButtonCallbacks & { hit(event: PointerEvent): string | null; slide?: boolean }) {
+export function bindControlEvents(node: ControlTarget, windowTarget: EventTarget, documentTarget: EventTarget & { readonly hidden: boolean }, options: ButtonCallbacks & { hit(event: PointerEvent): string | null; slide?: boolean; discrete?: boolean }) {
   const active = new Map<number, { id: string | null; pointerType: string }>();
-  const router = buttonRouter(options);
+  const router = buttonRouter(options, options.discrete);
   const down = (raw: Event) => {
     const event = raw as PointerEvent;
     if ((import.meta as ImportMeta & { env: { DEV: boolean } }).env.DEV) (Reflect.get(globalThis, '__kakiSoakPressReceipt') as ((receipt: Record<string, unknown>) => void) | undefined)?.({ at: performance.timeOrigin + performance.now(), stage: 'phone-attempt', target: (event.target as Partial<Pick<HTMLElement, 'dataset'>> | null)?.dataset?.control ?? null });

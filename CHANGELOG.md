@@ -2,6 +2,22 @@
 
 Newest first. One entry per closed slice, naming the requirement IDs.
 
+## 2026-11-22 — C-70 to C-75 versus start, room code, headers and rejoin
+
+- A Wok Kaki round on a versus arena starts without a team prompt when teams are off, and a failed setup is logged instead of freezing the TV (TR-052, TR-058; C-70).
+- In versus, the room code is placed clear of both teams' order rows, the clock and the team chips before the round starts (PLAT-034; C-71).
+- Rabakz header items keep their width; two-team rows fit names, status marks and scores beside the room code; the tutorial's Skip stays on screen at 667 × 375 (RZ-009, RZ-012, PLAT-034, TR-055; C-72).
+- After a rejoin countdown, every phone returns to its controls instead of staying on the waiting panel (PLAT-035; C-73).
+- On narrow phones the leader's menu header drops the word "Connected" and keeps the ✓, so Menu and Leave stay full size (PLAT-022, CTRL-001, CTRL-005; C-74).
+- The cook picker's phone heading has its full width again after C-74 (CTRL-001, TR-061, TR-064; C-75).
+- On the TV, the focus ring fades in and out with the menu it marks instead of appearing before it (PLAT-024; C-77).
+- On Rabakz's team podium, three or four teams sharing a place keep a clear gap between their player columns (RZ-012, RZ-032; C-78).
+- A second finger tapping an answer or grid cell that another finger is still touching now counts as its own tap (CTRL-001, CTRL-003, PLAT-030; C-79).
+- In Wok Kaki, the Choose that picks a level no longer also takes the leader's cook (TR-061, TR-064; C-81).
+- Winner headings on the TV keep a player's name whole: they shrink to fit or, in Ali Bomb, end the name in an ellipsis (RZ-032; C-82).
+- The team chip in a phone's header keeps its padding and shortens with an ellipsis, and the player's name no longer disappears on narrow screens (RZ-012, CTRL-002; C-83).
+- The TV no longer loses a valid tap when a phone has sent other messages or the phone's screen has just updated; every refused tap is now recorded by name in development builds (CTRL-001, PLAT-030; C-80).
+
 ## 2026-11-22 — T-25, C-59, C-60 versus, footer and taps
 
 - Wok Kaki can be played as two teams; the level select then shows the versus arenas (TR-052, TR-058, TR-061, PLAT-025; T-25).

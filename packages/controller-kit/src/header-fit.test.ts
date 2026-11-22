@@ -108,7 +108,7 @@ it('CTRL-001 reproduces the old 667 × 375 decorative scroll overflow independen
 it('CTRL-001 D-394 rendered shell consumes the fixture geometry', () => {
   expect(remoteFrameStyle()).toMatchObject({'--remote-header-height':`${String(remoteHeader)}px`,'--remote-action-height':'34px','--remote-action-target':`${String(55+13)}px`});
   const shell = readFileSync(new URL('./shell.ts',import.meta.url),'utf8');
-  const css = readFileSync(new URL('../../../apps/web/src/phone.css',import.meta.url),'utf8').slice(-4000);
+  const css = readFileSync(new URL('../../../apps/web/src/phone.css',import.meta.url),'utf8').slice(-6000);
   expect(shell).toContain('style: remoteFrameStyle()');
   expect(css).toContain('.phone-game-page .ka-controller-board { margin-top: var(--remote-play-inset); }');
   expect(css).toContain('min-width: var(--ka-button-in-play-width-floor)');
@@ -137,4 +137,21 @@ it.each([[667,375],[844,390],[390,844]])('CTRL-001 CTRL-002 D-051 header targets
       }
     }
   }
+});
+
+
+it('CTRL-001 CTRL-005 TR-061 TR-064 C-75 limits portrait status precedence to menu headers', () => {
+  const css = readFileSync(new URL('../../../apps/web/src/phone.css', import.meta.url), 'utf8');
+  const withoutComments = css.replace(/\/\*[\s\S]*?\*\//g, '');
+  const statusRules = [...withoutComments.matchAll(/([^{}]+)\{([^{}]*)\}/g)]
+    .filter(([, selector]) => selector?.includes(':has(.ka-controller-heading)') && selector.includes('.ka-controller-link'));
+  expect(statusRules).toHaveLength(1);
+  const rule = statusRules[0];
+  if (!rule) throw new Error('Missing menu status precedence rule');
+  const selectors = rule[1]?.split(',').map(selector => selector.trim());
+  expect(selectors).toEqual([
+    '.phone-game-page .ka-controller-shell .ka-controller-header .ka-controller-link',
+    '.phone-game-page[data-menu="true"] .ka-controller-shell .ka-controller-header:has(.ka-controller-heading) .ka-controller-link',
+  ]);
+  expect(rule[2]).toContain('grid-column: 3; grid-row: 1;');
 });

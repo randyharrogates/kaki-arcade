@@ -126,7 +126,36 @@ it('PLAT-008 PLAT-034 a reconnect clear removes an old wait without changing pri
   f.send({ v: 1, t: 'view', rev: 0, view: { kind: 'rejoin-waiting', message: 'Waiting for Randy to rejoin', countdown: 2 } });
   f.disconnect(); f.reconnect();
   f.send({ v: 1, t: 'view', rev: 0, view: { kind: 'rejoin-waiting', message: null, countdown: null } });
-  expect(f.view.waiting).toEqual({ message: null, countdown: null });
+  expect(f.view.waiting).toBeUndefined();
   expect(f.view.gameViewRevision).toBe(4);
+  f.phone.stop();
+});
+
+it.each([true, false])('PLAT-035 PLAT-023 CTRL-001 clears the wire waiting sentinel after rejoin countdown (rejoined=%s)', rejoined => {
+  const f = fixture();
+  f.picker(); f.room('playing'); f.privateView(3);
+  if (rejoined) {
+    f.disconnect(); f.reconnect();
+    f.send({ v: 1, t: 'seat', seat: 1, colour: 0, name: 'Fern', nameReplaced: false, resumed: true, seatToken: SECRET });
+    f.picker(); f.privateView(4);
+  }
+  f.room('paused');
+  const waiting = (message: string | null, countdown: number | null) => { f.send({ v: 1, t: 'view', rev: 0, view: { kind: 'rejoin-waiting', message, countdown } }); };
+  const message = 'Waiting for Randy to rejoin';
+  waiting(message, null);
+  expect(f.view.waiting).toEqual({ message, countdown: null });
+  for (const countdown of [3, 2, 1]) {
+    waiting(message, countdown);
+    expect(f.view.waiting).toEqual({ message, countdown });
+    expect(f.view.phase).toBe('paused');
+  }
+  waiting(null, null);
+  f.room('playing');
+  expect(f.view.phase).toBe('playing');
+  expect(f.view.gamePrivateView?.blocks).toEqual([{ kind: 'text', text: 'Locked in' }]);
+  expect(f.view.waiting).toBeUndefined();
+  // A clear can also be replayed to an already resumed connection.
+  waiting(null, null);
+  expect(f.view.waiting).toBeUndefined();
   f.phone.stop();
 });

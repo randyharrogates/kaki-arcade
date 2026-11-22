@@ -42,3 +42,9 @@ html.ka-controller-locked, .ka-controller-locked body { overflow: hidden; oversc
   .ka-controller-shell[data-selection-remote='true'] .ka-controller-play { display:block; }
   .ka-controller-shell[data-selection-remote='true'] .ka-controller-portrait { display:none; }
 }
+
+/* CTRL-002 / D-200: reserve readable name ink before the badge yields.
+   Ellipsis belongs to the inner label so both padding edges stay intact. */
+.ka-controller-player:has(.ka-controller-badge) strong { flex: 1 1 0; min-width: var(--ka-space-21); }
+.ka-controller-player .ka-controller-badge { flex: 0 1 auto; min-width: 0; }
+.ka-controller-badge-label { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

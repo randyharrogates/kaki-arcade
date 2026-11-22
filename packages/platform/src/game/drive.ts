@@ -20,6 +20,7 @@
 //
 // Pausing is not a tick: while the room is paused the host simply does not call this. The
 // same holds while the match is short of players (`GameModule.leave`).
+import { developmentTapDrop } from './tap-receipt';
 import type { SampledInput } from '@kaki/sim-core';
 import { BUTTON } from './types';
 import { rejectAction } from './layout';
@@ -78,7 +79,10 @@ export function acceptedActions<State>(
         if (refused) reason = 'duplicate-in-one-step';
       }
     }
-    if (refused) refusedAction?.(action, reason ?? 'duplicate-in-one-step');
+    if (refused) developmentTapDrop(action, `game-filter:${reason ?? 'unknown'}`, action.player);
+    if (refused) {
+      try { refusedAction?.(action, reason ?? 'duplicate-in-one-step'); } catch { /* Diagnostics cannot affect delivery. */ }
+    }
     if (refused && kept === null) kept = actions.slice(0, i);
     else if (!refused && kept !== null) kept.push(action);
   }
@@ -132,3 +136,4 @@ export function driveStep<State>(
       : applyMembership(module, state, tick);
   return stepChecked(module, current, tick, dtMs, refusedAction);
 }
+

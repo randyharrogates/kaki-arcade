@@ -71,21 +71,23 @@ export function sessionLinks() {
     peer(id: string, peer: SessionPeer) { peers.set(id, peer); peer.bindControl?.(message => { links.control(id, message); }); if (receive) bind(); },
     dropped(id: string) { inputs.get(id)?.pause(); inputs.delete(id); peers.delete(id); views.delete(id); layouts.delete(id); receive?.({ type: 'connection', connectionId: id, connected: false }); },
     control(id: string, message: unknown) {
-      const drop = (reason: string) => {
-        if (import.meta.env.DEV) (Reflect.get(globalThis, '__kakiSoakPressReceipt') as ((receipt: Record<string, unknown>) => void) | undefined)?.({ at: performance.timeOrigin + performance.now(), stage: 'host-drop', reason, connectionId: id, seat: room?.players.find(p => p.connectionId === id)?.seat ?? 0, message });
+      const drop = (reason: string): void => {
+        if (import.meta.env.DEV) {
+          try { (Reflect.get(globalThis, '__kakiSoakPressReceipt') as ((receipt: Record<string, unknown>) => void) | undefined)?.({ at: performance.timeOrigin + performance.now(), stage: 'host-drop', reason, connectionId: id, seat: room?.players.find(p => p.connectionId === id)?.seat ?? 0, message }); } catch { /* Diagnostics cannot affect delivery. */ }
+        }
       };
-      if (!receive) { if (import.meta.env.DEV) drop('no-receiver'); return; }
+      if (!receive) { drop('no-receiver'); return; }
       const player = room?.players.find(p => p.connectionId === id);
-      if (!player) { if (import.meta.env.DEV) drop('player-not-found'); return; }
-      if (player.disconnectedAt !== null) { if (import.meta.env.DEV) drop('player-disconnected'); return; }
+      if (!player) { drop('player-not-found'); return; }
+      if (player.disconnectedAt !== null) { drop('player-disconnected'); return; }
       const checked = validatePhoneMessage(message);
-      if (!checked.ok) { if (import.meta.env.DEV) drop('invalid-message'); return; }
-      if (checked.value.t !== 'action') { if (import.meta.env.DEV) drop('not-action'); return; }
+      if (!checked.ok) { drop('invalid-message'); return; }
+      if (checked.value.t !== 'action') { drop('not-action'); return; }
       const layout = layouts.get(id);
-      if (!layout) { if (import.meta.env.DEV) drop('no-layout'); return; }
+      if (!layout) { drop('no-layout'); return; }
       const data = checked.value.data;
-      if (!data || typeof data !== 'object' || Array.isArray(data) || typeof data.control !== 'string') { if (import.meta.env.DEV) drop('invalid-data'); return; }
-      if (data.value !== undefined && typeof data.value !== 'string' && typeof data.value !== 'number') { if (import.meta.env.DEV) drop('invalid-value'); return; }
+      if (!data || typeof data !== 'object' || Array.isArray(data) || typeof data.control !== 'string') { drop('invalid-data'); return; }
+      if (data.value !== undefined && typeof data.value !== 'string' && typeof data.value !== 'number') { drop('invalid-value'); return; }
       const currentView = views.get(id) ?? null;
       const stale = checked.value.rev !== layout.wire || checked.value.viewRev !== currentView;
       if (stale) {
@@ -99,10 +101,14 @@ export function sessionLinks() {
           boundary?.cosmeticView === currentView && checked.value.rev >= boundary.cosmeticSince && checked.value.rev <= layout.wire;
         if (!viewKnown || !unchangedTap(cosmetic ? layout.layout : old, layout.layout, { control: data.control, revision: layout.session,
           ...(data.value === undefined ? {} : { value: data.value }) }, cosmetic)) { tapDrops.superseded++;
-          if (import.meta.env.DEV) globalThis.__kakiSoakTapReceipt?.({ connectionId: id, seat: player.seat, control: data.control, ...(data.value === undefined ? {} : { value: data.value }), reason: 'superseded', at: performance.timeOrigin + performance.now() });
-          if (import.meta.env.DEV) drop('superseded'); return; }
+          if (import.meta.env.DEV) {
+            try { globalThis.__kakiSoakTapReceipt?.({ connectionId: id, seat: player.seat, control: data.control, ...(data.value === undefined ? {} : { value: data.value }), reason: 'superseded', at: performance.timeOrigin + performance.now() }); } catch { /* Diagnostics cannot affect delivery. */ }
+          }
+          drop('superseded'); return; }
       }
-      if (import.meta.env.DEV) (Reflect.get(globalThis, '__kakiSoakPressReceipt') as ((receipt: Record<string, unknown>) => void) | undefined)?.({ at: performance.timeOrigin + performance.now(), stage: 'host-forward', connectionId: id, seat: player.seat, message });
+      if (import.meta.env.DEV) {
+        try { (Reflect.get(globalThis, '__kakiSoakPressReceipt') as ((receipt: Record<string, unknown>) => void) | undefined)?.({ at: performance.timeOrigin + performance.now(), stage: 'host-forward', connectionId: id, seat: player.seat, message }); } catch { /* Diagnostics cannot affect delivery. */ }
+      }
       receive({ type: 'tap', connectionId: id, action: { control: data.control, revision: layout.session, ...(data.value === undefined ? {} : { value: data.value }) } });
     },
     stop() { for (const input of inputs.values()) input.pause(); inputs.clear(); peers.clear(); views.clear(); layouts.clear(); room = undefined; buffer = undefined; receive = undefined; },

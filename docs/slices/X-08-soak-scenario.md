@@ -1098,3 +1098,51 @@ heap growth, preserve both tmpdir snapshots and the gzip sidecar, and run the
 offline constructor diff. Confirm evidence stays below --max-mb 12. The original
 PERF-030 growth/input thresholds still gate acceptance; production performance
 gates remain separate.
+
+## Round 21 merge
+
+Requirements: CTRL-001, PLAT-030, PERF-030. Resolved the in-progress main merge
+without running git or committing. Read the integrator's D-417–D-421 and C-80
+host tap entry slice first. Main's C-79/C-81/C-80 behaviour is retained; C-82
+and C-83 arrive outside these conflict hunks and were left intact.
+
+| Conflict | Resolution |
+| --- | --- |
+| `apps/web/src/session-adapter.ts` | Kept C-81's round hand-off buffer wrapper, held state/sequence history and edge discard, alongside X-08's development tap outcome observer. Kept C-80's runner disposal and initial-registration boundary. Observer exceptions are contained. |
+| `apps/web/src/session-adapter.test.ts` | Kept both X-08 observer regressions and C-81's one-/three-player Choose hand-off regression as separate tests. |
+| `apps/web/src/session-links.ts` | Used C-80's guarded named entry refusals. Retained X-08's superseded counter/outcome observer and the informative non-action diagnostic. Kept exactly one guarded host-forward receipt, including the original message, connection and seat. |
+| `packages/controller-kit/src/button-input.ts` | Kept C-79's discrete second-pointer press. The held-target drop diagnostic applies only when held semantics actually suppress the press. Repeated down remains a fresh tap; the existing reset diagnostic remains. |
+| `packages/netcode/src/peer.ts` | Used main's optional-performance receipt clock fallback. Preserved the aggregate pre-decode 240/60, non-action 200/40 and action 40/20 buckets and named refusal paths. Retained X-08's send-attempt, phone-sent and channel-state diagnostics. |
+| `packages/netcode/src/netcode.test.ts` | Kept X-08's failed-send channel-state test and both C-80 named-refusal/bounded-bucket tests as separate tests. |
+| `packages/platform/src/game/drive.ts` | Kept C-80's named game-filter receipt and weak-key refusal deduplication, plus X-08's raw-reason tap outcome callback. Contained outcome observer exceptions; first-tap-per-step filtering is unchanged. |
+| `packages/platform/src/session/index.ts` | Kept C-80's enqueue tracking, named lifecycle/refusal reasons and receive-error cleanup. Retained X-08's superseded outcome callback/counter, with observer exceptions contained. |
+
+The two existing observer streams serve different consumers: the press trace
+records one named refusal/forward event, while the tap outcome callback classifies
+an armed soak input as refused. Neither stream receives duplicate calls from the
+merged hunks. Their existing message/control/value/seat/time fields remain;
+C-80's `session-superseded` and `game-filter:<reason>` names stay in the press
+trace while the outcome callback retains the raw reasons its classifier reads.
+View-channel revision translation and strict shell fencing remain unchanged.
+
+Validation evidence: `uat/evidence/X-08-soak/round21/`. Thirteen scoped non-DOM
+files cover 246 distinct passing tests, including session adapter/links, button
+routing/wiring, peer, drive/session, host tap entry, view channel and the soak,
+browser and action-timing perf tools. The initial run exposed the missing
+X-08 `not-action` diagnostic; restoring it passed all 24 session-links tests.
+After the final observer guards, all 84 tests in the three affected files passed.
+Every Vitest invocation used `VITEST_MAX_WORKERS=2` and
+`PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false`.
+
+Both `tsc -b tsconfig.build.json` and `tsc -b` passed after the final edits.
+ESLint on all eight resolved files passed with zero warnings; design lint passed.
+The soak module loads successfully with `node --import ./tools/perf/hooks.mjs`
+(the initial plain Node attempt could not resolve the repository's TypeScript
+sources behind `.js` imports). Repository text scanning found no remaining merge
+markers; historical long equals-only evidence dividers are not merge markers.
+No DOM tests, UAT/perf execution, installs, network or git commands were run.
+
+### Close-out and Requests
+
+Ready for integrator review and commit. This round verifies conflict resolution;
+it supplies no new browser soak or production performance acceptance evidence.

@@ -315,12 +315,17 @@
 }
 .phone-game-page .ka-controller-shell .ka-controller-header .ka-controller-connection { display: contents; }
 .phone-game-page .ka-controller-shell .ka-controller-header .ka-controller-heading { grid-column: 2; grid-row: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: var(--ka-phone-type-13)/var(--ka-space-21) var(--ka-font-body); }
-.phone-game-page .ka-controller-shell .ka-controller-header .ka-controller-link { grid-column: 3; grid-row: 1; }
+/* C-74 / C-75: only menu status needs to beat the kit's portrait :has()
+   rule; gameplay selection headings retain their pre-C-74 track width. */
+.phone-game-page .ka-controller-shell .ka-controller-header .ka-controller-link,
+.phone-game-page[data-menu="true"] .ka-controller-shell .ka-controller-header:has(.ka-controller-heading) .ka-controller-link { grid-column: 3; grid-row: 1; }
 .phone-game-page .ka-controller-shell .ka-controller-header .ka-controller-player { grid-column: 1; grid-row: 1; overflow: hidden; }
 .phone-game-page .ka-controller-shell .phone-menu-actions { grid-column: 4; grid-row: 1; height: var(--ka-space-34); top: 0; align-items: center; }
 .phone-game-page .ka-controller-shell .ka-controller-header :is(.phone-menu-actions > button, .phone-menu-actions > div > button, .phone-session-button, .phone-header-action) {
-  position: relative; top: auto; min-width: var(--ka-button-in-play-width-floor); min-height: var(--remote-action-height); height: var(--remote-action-height); padding-block: 0; font-size: var(--ka-phone-type-13);
+  min-width: var(--ka-button-in-play-width-floor); min-height: var(--remote-action-height); height: var(--remote-action-height); padding-block: 0; font-size: var(--ka-phone-type-13);
 }
+/* Nested menu actions stay in flow; direct gameplay actions anchor to the bar. */
+.phone-game-page .ka-controller-shell .ka-controller-header :is(.phone-menu-actions > button, .phone-menu-actions > div > button) { position: relative; top: auto; right: auto; }
 .phone-game-page .ka-controller-shell .ka-controller-header > :is(.phone-session-button, .phone-header-action) { position: absolute; top: var(--remote-action-top); }
 .phone-game-page .ka-controller-shell .ka-controller-header :is(.phone-menu-actions > button, .phone-menu-actions > div > button, .phone-session-button, .phone-header-action)::after {
   content: ''; position: absolute; inset: calc(-1 * var(--ka-space-8)) 0 auto; height: var(--remote-action-target);
@@ -349,3 +354,15 @@
   .phone-game-page[data-results="true"] .ka-controller-play { display: block; }
   .phone-game-page[data-results="true"] .phone-results-summary { left: var(--ka-space-13); right: var(--ka-space-13); }
 }
+
+/* C-74 / PLAT-022, CTRL-001, CTRL-005: the actions own their full in-flow
+   width. On compact remotes surrender the status word before heading space;
+   the shell keeps the complete link state as its accessible name. */
+@media (max-width: 667px) {
+  .phone-game-page[data-menu="true"] .ka-controller-word { display: none; }
+  .phone-game-page[data-menu="true"] .ka-controller-link { gap: 0; }
+}
+
+/* RZ-012 / CTRL-002: a badge-only identity can use the empty heading track.
+   Keep C-74/C-75 heading and menu tracks unchanged. */
+.phone-game-page .ka-controller-shell .ka-controller-header:not(:has(.ka-controller-heading)):has(.ka-controller-badge) .ka-controller-player { grid-column: 1 / 3; }

@@ -1,3 +1,4 @@
+import { developmentTapDrop } from '../game/tap-receipt';
 import { gamePlayers } from '../room/room';
 import { cloneState, copyInputFrame, createInputFrame, createSimLoop, resetClock } from '@kaki/sim-core';
 import type { InputBuffer, InputFrame, SimLoopOptions, SimLoop } from '@kaki/sim-core';
@@ -156,9 +157,14 @@ export function createSession<State, Settings extends object, View>(o: SessionOp
   let leader: string | null = null;
   let stopFrames = (): void => { /* Not subscribed yet. */ };
   let stopTransport = (): void => { /* Not subscribed yet. */ };
+  const dropTap = developmentTapDrop;
+  function clearTaps(reason: string): void {
+    for (const action of taps) dropTap(action, reason, action.player);
+    taps.length = 0;
+  }
   function fail(): void {
     if (ended) return;
-    ended = true;
+    clearTaps('session-error'); ended = true;
     stopFrames(); stopTransport();
     try { o.event({ type: 'error', seed: o.seed, step: loop?.tick ?? 0, operation }); } catch { /* Subscriber failure is contained. */ }
   }
@@ -219,7 +225,7 @@ export function createSession<State, Settings extends object, View>(o: SessionOp
     const result = o.game.results(loop.state);
     const results = { ...result, players: result.players.map(p => ({ ...p,
       joinedMidGame: seats.find(s => s.player.id === p.id)?.joinedMidGame ?? p.joinedMidGame })) };
-    ended = true; stopFrames(); stopTransport();
+    clearTaps('session-results'); ended = true; stopFrames(); stopTransport();
     o.event({ type: 'results', results });
   }
   function setPaused(value: boolean): void {
@@ -228,7 +234,7 @@ export function createSession<State, Settings extends object, View>(o: SessionOp
     if (value && o.game.pause) loop.state = o.game.pause(loop.state);
     if (!value && o.game.resume) loop.state = o.game.resume(loop.state);
     if (!value) { pendingDroppedMs = 0; pendingPhoneResync = false; }
-    paused = value; taps.length = 0;
+    paused = value; clearTaps('session-pause-change');
     o.recordInput?.({ kind: value ? 'pause' : 'resume' }, loop.tick);
     resetClock(loop.clock);
     o.buffer.discardEdges();
@@ -286,7 +292,7 @@ export function createSession<State, Settings extends object, View>(o: SessionOp
     for (const s of seats) if (s.connected) frames.set(s.player.id, s.frame);
     for (let i = taps.length - 1; i >= 0; i--) {
       const action = taps[i];
-      if (!seats.some(s => s.player.id === action?.player && s.connected && !s.blocked)) taps.splice(i, 1);
+      if (action && !seats.some(s => s.player.id === action.player && s.connected && !s.blocked)) { dropTap(action, 'session-membership-change', action.player); taps.splice(i, 1); }
     }
     if (loop) { if (seats.length === 0) { finish(); return; } if (!enough()) { shortSince ??= elapsed; setPaused(true); } else shortSince = null; output(); }
     // Request one seat at a time, after normal joins and output have completed. A
@@ -435,17 +441,18 @@ export function createSession<State, Settings extends object, View>(o: SessionOp
     } catch (error) { if (error !== INTERRUPTED) fail(); }
   }
   function receive(e: SessionTransportEvent): void {
-    if (ended) return;
-    guard(() => {
+    if (ended) { if (e.type === 'tap') dropTap(e.action, 'session-ended'); return; }
+    let queued = false;
+    try {
       const s = seats.find(s => s.room.connectionId === e.connectionId);
-      if (!s) return;
+      if (!s) { if (e.type === 'tap') dropTap(e.action, 'session-seat-not-found'); return; }
       if (e.type === 'connection') {
         s.transportConnected = e.connected;
         if (s.connected === e.connected) return;
         s.connected = e.connected; s.blocked = false;
         o.recordInput?.({ kind: e.connected ? 'reconnect' : 'disconnect', player: s.player.id }, loop?.tick ?? 0);
         o.buffer.reset(s.player.id);
-        for (let i = taps.length - 1; i >= 0; i--) if (taps[i]?.player === s.player.id) taps.splice(i, 1);
+        for (let i = taps.length - 1; i >= 0; i--) { const action = taps[i]; if (action?.player === s.player.id) { dropTap(action, 'session-connection-change', s.player.id); taps.splice(i, 1); } }
         s.layout = undefined; s.view = undefined;
         if (e.connected) { resyncWaiting.add(e.connectionId); output(); sendWaiting(); }
       } else if (e.type === 'acknowledge-resume') {
@@ -460,10 +467,17 @@ export function createSession<State, Settings extends object, View>(o: SessionOp
         const old = s.revisions.get(e.action.revision);
         const cosmetic = !old && continuous && unchangedTap(s.layout, s.layout, e.action, true);
         if (e.action.revision === s.wire || unchangedTap(old, s.layout, e.action) || cosmetic) {
-          taps.push({ ...e.action, revision: s.layout.revision, player: s.player.id });
-        } else { tapDrops.superseded++; o.tapReceipt?.(e.connectionId, e.action, 'superseded'); }
-      }
-    });
+          taps.push({ ...e.action, revision: s.layout.revision, player: s.player.id }); queued = true;
+        } else {
+          tapDrops.superseded++;
+          try { o.tapReceipt?.(e.connectionId, e.action, 'superseded'); } catch { /* Diagnostics cannot affect delivery. */ }
+          dropTap(e.action, 'session-superseded', s.player.id);
+        }
+      } else dropTap(e.action, paused ? 'session-paused' : !s.connected ? 'session-disconnected' : s.blocked ? 'session-resume-fence' : 'session-no-layout', s.player.id);
+    } catch {
+      if (e.type === 'tap' && !queued) dropTap(e.action, 'session-receive-threw');
+      fail();
+    }
   }
   function isPaused(): boolean { return paused; }
   function isEnded(): boolean { return ended; }
@@ -473,6 +487,8 @@ export function createSession<State, Settings extends object, View>(o: SessionOp
   }
   return {
     advance,
+    /** Release queued input when the shell replaces or stops this session. */
+    dispose(): void { clearTaps('session-disposed'); ended = true; stopFrames(); stopTransport(); },
     /** Host diagnostics only; drops remain silent to the game. */
     tapDrops,
     updateRoom(next: RoomState): void { guard(() => { sync(next); checkDisconnects(); sendWaiting(); }); },
@@ -483,7 +499,7 @@ export function createSession<State, Settings extends object, View>(o: SessionOp
       if (ended || id !== leader || !seats.some(s => s.player.id === id && s.connected)) return 'forbidden';
       if (!confirmed) return 'confirm';
       if (!enough()) { guard(finish); return 'quit'; }
-      ended = true; taps.length = 0; stopFrames(); stopTransport(); pickerSent = true; guard(() => { o.event({ type: 'picker' }); }); return 'quit';
+      ended = true; clearTaps('session-quit'); stopFrames(); stopTransport(); pickerSent = true; guard(() => { o.event({ type: 'picker' }); }); return 'quit';
     },
     backToPicker(): void { if (ended && !pickerSent) { pickerSent = true; guard(() => { o.event({ type: 'picker' }); }); } },
     get ended(): boolean { return ended; },
@@ -493,3 +509,4 @@ export function createSession<State, Settings extends object, View>(o: SessionOp
     get state(): State | undefined { return loop?.state; },
   };
 }
+

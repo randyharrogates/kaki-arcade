@@ -1,4 +1,5 @@
 import './tv-selection.css';
+import { focusSurfaceOpacity } from './focus-surface-opacity';
 import { useLayoutEffect, useRef } from 'preact/hooks';
 import { duration, easing, reducedMotion, space } from '@kaki/ui';
 interface FocusBox { left: number; top: number; width: number; height: number }
@@ -38,6 +39,7 @@ export function TVSelectionFocus({ revision, direct = false, layout = false }: {
     const target = parent?.querySelector<HTMLElement>('.tv-setting-choices [data-focused="true"]') ?? parent?.querySelector<HTMLElement>('[data-focused="true"]');
     if (!node || !parent || !target) { if (node) node.hidden = true; return; }
     const move = () => {
+      node.style.opacity = String(focusSurfaceOpacity(target, node));
       const tile = parent.closest('.game-tile');
       if (tile && (tile.getAttribute('data-expanded') !== 'true' || !tile.contains(target))) {
         node.hidden = true; previous.current = null; return;
@@ -54,9 +56,19 @@ export function TVSelectionFocus({ revision, direct = false, layout = false }: {
       animation.current = node.animate([{ transform: `translate(${String(delta.x)}px, ${String(delta.y)}px)` }, { transform: 'translate(0, 0)' }], { duration: duration.base, easing: easing.inOut });
     };
     move();
+    let frame = 0;
+    const track = () => {
+      move();
+      let running = false;
+      for (let ancestor: HTMLElement | null = target; ancestor; ancestor = ancestor.parentElement) {
+        running ||= ancestor.getAnimations().some(a => a.playState === 'running');
+      }
+      if (running) frame = requestAnimationFrame(track);
+    };
+    frame = requestAnimationFrame(track);
     const observer = new ResizeObserver(move); observer.observe(target); observer.observe(parent);
     window.addEventListener('resize', move);
-    return () => { observer.disconnect(); window.removeEventListener('resize', move); };
+    return () => { cancelAnimationFrame(frame); observer.disconnect(); window.removeEventListener('resize', move); };
   }, [revision, direct, layout]);
   return <div class="tv-selection-focus" ref={ring} hidden aria-hidden="true"/>;
 }

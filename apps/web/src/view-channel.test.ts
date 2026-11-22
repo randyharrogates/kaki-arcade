@@ -1,4 +1,4 @@
-import { expect, it } from 'vitest';
+import { expect, it, vi } from 'vitest';
 import type { HostMessage } from '@kaki/protocol';
 import { viewChannel } from './view-channel';
 it('PLAT-025 shell and session views share wire revisions; stale actions cannot cross the boundary', () => {
@@ -69,4 +69,24 @@ it('PLAT-020 PLAT-025 PLAT-006 fresh shell controls bypass absent views while ga
   expect(channel.receive({ ...action, data: { control: 'play' } })).toBeNull();
   channel.send({ v: 1, t: 'view', rev: 7, view: null }, () => true);
   expect(channel.receive({ ...action, viewRev: 9 })).toBeNull();
+});
+
+
+it('C-80 maps an arbitrarily old consecutive game view but fences resets and shell actions (CTRL-001, PLAT-030)', () => {
+  const channel = viewChannel('phone');
+  for (let rev = 10; rev < 100; rev++) channel.send({ v: 1, t: 'view', rev, view: null }, () => true);
+  const action = { v: 1, t: 'action', rev: 7, viewRev: 0, data: { control: 'answer', value: '2' } };
+  expect(channel.receive(action)).toEqual({ ...action, viewRev: 10 });
+  // A failed send never changes the translation fence.
+  channel.send({ v: 1, t: 'view', rev: 0, view: null }, () => false);
+  expect(channel.receive(action)).toEqual({ ...action, viewRev: 10 });
+  const receipts: Record<string, unknown>[] = [];
+  vi.stubGlobal('__kakiSoakPressReceipt', (receipt: Record<string, unknown>) => { receipts.push(receipt); });
+  try {
+    expect(channel.receive({ ...action, data: { control: 'teams-switch' } })).toBeNull();
+    channel.send({ v: 1, t: 'view', rev: 0, view: null }, () => true);
+    expect(channel.receive(action)).toBeNull();
+    expect(channel.receive({ ...action, viewRev: 999 })).toBeNull();
+    expect(receipts.map(r => r.reason)).toEqual(Array(3).fill('view-revision-unmapped'));
+  } finally { vi.unstubAllGlobals(); }
 });
