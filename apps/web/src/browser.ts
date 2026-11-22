@@ -166,11 +166,21 @@ export function browserDependencies(baseUrl: string, transportFactory: typeof cr
         },
         onRoom: message => { acknowledgement = { code: message.code, hostToken: message.hostToken, reopened: message.reopened }; finish(); },
         onPeer: (id, peer) => {
-          const channel = viewChannel(); channels.set(id, channel);
+          const channel = viewChannel(id); channels.set(id, channel);
           const wrapped = { ...peer, sendHost: (message: Parameters<typeof peer.sendHost>[0]) => channel.send(message, (m, revisioned) => peer.sendHost(m, revisioned)) };
           links.peer(id, wrapped); callbacks.peer(id, wrapped);
         },
-        onControl: (message, _identity, id) => { callbacks.control(id, channels.get(id)?.receive(message) ?? null); },
+        onControl: (message, _identity, id) => {
+          const channel = channels.get(id);
+          if (!channel) {
+            if (import.meta.env.DEV) {
+              try { (Reflect.get(globalThis, '__kakiSoakPressReceipt') as ((receipt: Record<string, unknown>) => void) | undefined)?.({ at: performance.timeOrigin + performance.now(), stage: 'host-drop', reason: 'view-channel-missing', connectionId: id, message }); } catch { /* Diagnostics cannot affect delivery. */ }
+            }
+            return;
+          }
+          const mapped = channel.receive(message);
+          if (mapped !== null) callbacks.control(id, mapped);
+        },
         onState: (state, id) => {
           if (state === 'closed') { channels.delete(id); callbacks.dropped(id); }
         },

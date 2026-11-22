@@ -20,6 +20,7 @@
 //
 // Pausing is not a tick: while the room is paused the host simply does not call this. The
 // same holds while the match is short of players (`GameModule.leave`).
+import { developmentTapDrop } from './tap-receipt';
 import type { SampledInput } from '@kaki/sim-core';
 import { BUTTON } from './types';
 import { rejectAction } from './layout';
@@ -65,7 +66,8 @@ export function acceptedActions<State>(
     const action = actions[i];
     if (action === undefined) continue;
     const layout = module.controllerLayout(state, action.player);
-    let refused = rejectAction(layout, action, action.player === tick.leader) !== null;
+    let reason = rejectAction(layout, action, action.player === tick.leader);
+    let refused = reason !== null;
     if (!refused) {
       // Only the first tap per player per control in one step.
       const through: readonly PlayerAction[] = kept ?? actions;
@@ -73,8 +75,10 @@ export function acceptedActions<State>(
       for (let j = 0; j < count && !refused; j += 1) {
         const earlier = through[j];
         refused = earlier?.player === action.player && earlier.control === action.control;
+        if (refused) reason = 'duplicate-in-one-step';
       }
     }
+    if (refused) developmentTapDrop(action, `game-filter:${reason ?? 'unknown'}`, action.player);
     if (refused && kept === null) kept = actions.slice(0, i);
     else if (!refused && kept !== null) kept.push(action);
   }
@@ -126,3 +130,4 @@ export function driveStep<State>(
       : applyMembership(module, state, tick);
   return stepChecked(module, current, tick, dtMs);
 }
+

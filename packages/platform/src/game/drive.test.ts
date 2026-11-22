@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import {
   acceptedActions,
   createTick,
@@ -269,4 +269,18 @@ it('strips console START from held, pressed and released without changing SHAKE 
   } };
   driveStep(probe, { events: [], round: 0 }, createTick({ frames: new Map([['p1', frame]]) }), 1000 / 60);
   expect(frame).toEqual(original);
+});
+
+
+it('C-80 emits one development receipt per game refusal and contains observer failures (PLAT-030)', () => {
+  const receipts: Record<string, unknown>[] = [];
+  vi.stubGlobal('__kakiSoakPressReceipt', (receipt: Record<string, unknown>) => { receipts.push(receipt); });
+  try {
+    const actions = [tap('answer', 'a'), tap('answer', 'a'), tap('answer', 'b')];
+    expect(acceptedActions(game, game.init(), createTick({ actions }))).toEqual([actions[0]]);
+    expect(receipts.map(r => r.reason)).toEqual(['game-filter:duplicate-in-one-step', 'game-filter:option "b" is disabled']);
+    vi.stubGlobal('__kakiSoakPressReceipt', () => { throw new Error('Observer'); });
+    const fresh = actions.map(action => ({ ...action }));
+    expect(acceptedActions(game, game.init(), createTick({ actions: fresh }))).toEqual([fresh[0]]);
+  } finally { vi.unstubAllGlobals(); }
 });

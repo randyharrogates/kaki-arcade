@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+import * as protocol from '@kaki/protocol';
 import { decodeHostSignal, decodeOpeningSignal, decodePhoneFrame, decodePhoneSignal,
   decodeToHostSignal, decodeToPhoneSignal, encodeInput, encodeSignal, parseHostSubprotocols,
   createInputSender, setButtons, nextInputSend,
@@ -547,4 +548,57 @@ describe('control and link checks', () => {
     pc.stats.set('r', { id: 'r', type: 'remote-candidate', candidateType: 'srflx' });
     await meter.inspect(pc); expect(meter.snapshot().path).toBe('direct');
   });
+});
+
+
+it('C-80 peer refusals each emit one development receipt (CTRL-001, PERF-030)', () => {
+  const clock = new Clock(); const pc = new FakePC(clock);
+  const receipts: Record<string, unknown>[] = [];
+  vi.stubGlobal('__kakiSoakPressReceipt', (receipt: Record<string, unknown>) => { receipts.push(receipt); });
+  const host = createPeer({ ...peerOptions(clock, pc), role: 'host', onControl() { throw new Error('Host callback'); } });
+  try {
+    const channel = pc.channels[1]; if (!channel) throw new Error('No control channel');
+    channel.open();
+    channel.onmessage?.({ data: '{' });
+    expect(() => { channel.onmessage?.({ data: JSON.stringify({ v: 1, t: 'action', rev: 0, viewRev: null, data: { control: 'answer', value: '2' } }) }); }).toThrow('Host callback');
+    for (let i = 0; i < 240; i++) channel.onmessage?.({ data: '{' });
+    expect(receipts.filter(r => r.reason === 'host-callback-threw')).toHaveLength(1);
+    expect(receipts.filter(r => r.reason === 'protocol-not-json')).toHaveLength(200);
+    expect(receipts.filter(r => r.reason === 'peer-rate-limit')).toHaveLength(41);
+  } finally { host.close(); vi.unstubAllGlobals(); }
+});
+
+
+it('C-80 bounds decoded actions and refuses aggregate floods before decoding (CTRL-001, PERF-030)', () => {
+  const clock = new Clock(); const pc = new FakePC(clock);
+  const receipts: Record<string, unknown>[] = [];
+  vi.stubGlobal('__kakiSoakPressReceipt', (receipt: Record<string, unknown>) => { receipts.push(receipt); });
+  const receive = vi.fn();
+  const decode = vi.spyOn(protocol, 'decodePhoneMessage');
+  const host = createPeer({ ...peerOptions(clock, pc), role: 'host', onControl: receive });
+  try {
+    const channel = pc.channels[1]; if (!channel) throw new Error('No control channel');
+    const action = JSON.stringify({ v: 1, t: 'action', rev: 0, viewRev: null, data: { control: 'answer', value: '2' } });
+    const send = (data: string) => channel.onmessage?.({ data });
+    for (let i = 0; i < 41; i++) send(action);
+    expect(receive).toHaveBeenCalledTimes(40);
+    expect(receipts.filter(r => r.reason === 'peer-action-rate-limit')).toHaveLength(1);
+    // Other control remains responsive even with the action bucket exhausted.
+    send(JSON.stringify({ v: 1, t: 'set-name', name: 'Fern' }));
+    expect(receive).toHaveBeenCalledTimes(41);
+    for (let i = 0; i < 198; i++) send('{');
+    decode.mockClear();
+    send(action); send('{');
+    expect(decode).not.toHaveBeenCalled();
+    expect(receipts.filter(r => r.reason === 'peer-rate-limit')).toHaveLength(2);
+    clock.advance(1000);
+    for (let i = 0; i < 21; i++) send(action);
+    expect(receive).toHaveBeenCalledTimes(61);
+    expect(receipts.filter(r => r.reason === 'peer-action-rate-limit')).toHaveLength(2);
+    // Deterministic measured demand: 200 taps at 50 ms spacing, none refused.
+    const drops = receipts.length;
+    for (let i = 0; i < 200; i++) { clock.advance(50); send(action); }
+    expect(receive).toHaveBeenCalledTimes(261);
+    expect(receipts).toHaveLength(drops);
+  } finally { host.close(); decode.mockRestore(); vi.unstubAllGlobals(); }
 });
