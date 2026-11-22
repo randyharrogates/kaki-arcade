@@ -4281,3 +4281,87 @@ Swept the slice's place checks for D-440: its phone summary already expects the 
 ### Close-out and Requests
 
 Changed only `uat/slices/X-12-rabakz-teams.mjs` and this appended section. With `VITEST_MAX_WORKERS=2 PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false`, both `pnpm exec tsc -b` and `pnpm exec tsc -b tsconfig.build.json` pass; changed-file ESLint with `--max-warnings 0` passes; `/tmp/claude-502-loadcheck.mjs` reports 1/1 slice modules load. No UAT/perf, DOM tests, git, installs or network run. No app fault established by these two findings. Integrator: rerun X-12 and inspect compact/wide header stills plus both visibility JSON files; real headed-Chromium acceptance remains pending.
+
+## Round 86 — X-11 rerun 13 classification (PLAT-022, TR-064/061/053)
+
+Scope: `uat/slices/X-11-tv-selection.mjs` only, plus this append. No app,
+shared harness, other slice, git, UAT/perf or DOM-test operations.
+
+### Findings and repairs
+
+- **07, 667×375 stats — script fault in the fit measurement.** The failed
+  predicate is `geometryHelpers.labelClipped(node, 1)` in post-condition 462,
+  not the viewport bounds or the stats element's scroll dimensions. Rerun 13
+  `run.json` records left 0, right 667, top 72, bottom 93, client/scroll width
+  both 667 and client/scroll height both 21. The helper walks clipping
+  ancestors and also rejects an ancestor's aggregate scroll overflow, even
+  when that overflow belongs to other descendants. Full-width stats are the
+  C-68/D-312 personal-results line, consistent with D-210/D-436; requiring a
+  narrower line would be stale. The slice now measures the stats text range
+  against its own horizontal bounds and each actual ancestor clip boundary;
+  it retains vertical line containment, viewport bounds, overlap and one-row
+  header checks. The old evidence does not identify which ancestor's scroll
+  extent triggered the helper; no claim is made about that missing detail.
+- **07, 390×844 leader status — stale expectation.** D-438 explicitly says the
+  compact portrait status ellipsises after the nickname yields. D-434 gives
+  the instruction priority over the nickname, not unlimited space; C-94's
+  intrinsic-width selection rule and C-91's bounded status text box remain
+  consistent with this. The rotate-only Results screen uses the same compact
+  header. Accept truncation only at portrait widths ≤667, with actual
+  horizontal overflow, `overflow-x: hidden`, `text-overflow: ellipsis`,
+  `white-space: nowrap`, and both title and aria-label equal to the full DOM
+  text. The preceding exact status assertion still requires the decided
+  leader/follower text. All other sizes retain the clipping check.
+- **08, four/eight phones — script fault in input synchronisation; app outcome
+  remains to be established by the rerun.** The imported helper targets an
+  unscoped `.ka-stick`, holds for 80 ms, releases, then the slice waits 15 s.
+  Neither the pulse nor its release was acknowledged. This is insufficient
+  evidence of an app input-routing fault. `pickLayout` exposes `move`;
+  `stickHandlers` uses pointer capture and real pointer dragging;
+  `pickStep` reads each player's axes and moves that player's cursor at ≥0.5.
+  `room()` resumes the host and every phone clock; this is not the Results
+  phase's paused-clock traversal. Replace only this slice's cook-picker
+  pulses with a real drag of the live engine's `[data-part="move"] .ka-stick`,
+  held until the same indexed seat's public cursor acknowledges, then require
+  its public direction to return to zero before another move. Wait for fit
+  and animations after rotation. Movement, exact restoration, rail focus and
+  all-ready checks remain strict. The existing stills cannot establish
+  whether an 80 ms pulse was sampled; no app fix or app pass is claimed.
+- **08b — dependent script failure.** Snapshot capture was after the movement
+  and release checks, so both failed eight-player runs prevented it. Capture
+  the real eight-player picker and portrait URLs before movement instead.
+  08b can now run its labelled production-renderer watcher fixture even when
+  movement fails. If setup itself prevents capture, report an explicit
+  dependent-skip error which still fails the slice, never a fabricated pass.
+- **Solo release note — decided behaviour, no fault.** D-359/D-362 put Circle
+  takes-and-readies on the TV picker. In `cook-picker.ts`, `everyoneReady`
+  and `pickStep` immediately enter play once all connected picks are ready;
+  with one human the first Circle satisfies that condition. There is no
+  intermediate solo ready state in which Cross could release.
+
+Evidence read: sibling `X-14/uat/evidence/X-11-tv-selection/rerun13-1122/`
+`REPORT.md`, `run.json`; visually inspected 55-phone1 Results 667×375,
+67-phone1 Results 390×844 and 89-host four-player picker. These show the
+separate centred stats line, compact status ellipsis and starting available
+cook markers respectively. No new browser evidence was generated.
+
+### App faults found
+
+None proven from this evidence. The several-phone cursor outcome remains
+unverified until an acknowledged held-input rerun. If it still fails, retain
+that failure for `games/tabao-rush/src/rules/cook-picker.ts::pickStep`
+(TR-064/D-359 own cursor movement), with transport/seat evidence before
+attributing it to that function. Compact Results status ellipsis is allowed
+by D-438 and is not recorded as an app fault.
+
+### Close-out and Requests
+
+Both `pnpm exec tsc -b` and `pnpm exec tsc -b tsconfig.build.json` passed.
+Changed-file ESLint and the module-load check are recorded below after final
+validation. Environment: `VITEST_MAX_WORKERS=2`,
+`PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false`. Integrator: rerun X-11 and review
+its new stills; this round does not claim a browser pass.
+
+Final validation: both type-checks passed after the last edit; ESLint passed
+with no warnings; module load passed (1/1). Only the permitted slice and this
+round note were edited. No UAT/perf, DOM tests or git commands were run.

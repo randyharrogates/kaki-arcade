@@ -71,6 +71,22 @@ export default async function tvSelection(h) {
     }
     assert.ok(await done(), label);
   }
+  /** Hold the live move part until the authoritative seat acknowledges, then neutralise.
+   * An 80 ms pulse can disappear between host samples with several connected phones.
+   * @param {Page} phone @param {number} seat @param {number} x @param {number} y
+   * @param {() => Promise<boolean>} done @param {string} label */
+  async function cookMove(phone, seat, x, y, done, label) {
+    const part = phone.locator('.ka-layout-engine:not(.ka-layout-ghost) [data-part="move"] .ka-stick');
+    await until(() => visible(part), `${label}: live move stick`);
+    const box = await part.boundingBox(); assert.ok(box);
+    const cx = box.x + box.width / 2, cy = box.y + box.height / 2;
+    await phone.mouse.move(cx, cy); await phone.mouse.down();
+    try {
+      await phone.mouse.move(cx + x * 89, cy + y * 89);
+      await until(done, `${label}: seat ${String(seat + 1)}`);
+    } finally { await phone.mouse.up(); }
+    await until(async () => (await cookView(h.host)).picks?.[seat]?.direction === 0, `${label}: neutral acknowledged`);
+  }
   /** @param {Page} page @param {string} name */
   async function shotPhone(page, name) {
     await until(async () => await page.locator('.ka-layout-engine[data-fits="false"]').count() === 0, `${name}: controller fit`);
@@ -475,7 +491,25 @@ export default async function tvSelection(h) {
     // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment -- Vite variable source URL; the imported module contract is checked below.
     const geometryHelpers = /** @type {typeof import('../../tools/uat/hit-box')} */ (await import(geometryPath)); return nodes.flatMap(node => {
             const r = node.getBoundingClientRect();
-            return r.width && (r.left < 0 || r.top < 0 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1 || (node.matches('.phone-menu-status, .phone-menu-stats') && geometryHelpers.labelClipped(node, 1))) ? [{ class: node.getAttribute('class') ?? node.tagName, viewport: { width: innerWidth, height: innerHeight }, box: { left: r.left, top: r.top, right: r.right, bottom: r.bottom, width: r.width, height: r.height }, scrollWidth: node.scrollWidth, clientWidth: node.clientWidth, scrollHeight: node.scrollHeight, clientHeight: node.clientHeight }] : [];
+            const style = getComputedStyle(node);
+            const text = node.textContent;
+            const compactStatus = node.scrollWidth > node.clientWidth + 1 && innerWidth < innerHeight && innerWidth <= 667 && node.matches('.phone-menu-status') &&
+              style.overflowX === 'hidden' && style.textOverflow === 'ellipsis' && style.whiteSpace === 'nowrap' &&
+              node.getAttribute('title') === text && node.getAttribute('aria-label') === text;
+            // Stats span play's full width. Ancestor scroll extents include unrelated
+            // controls; measure this copy against actual clip bounds instead.
+            const range = document.createRange(); range.selectNodeContents(node);
+            const statsClipped = Array.from(range.getClientRects()).some(textBox => {
+              if (textBox.left < r.left - 1 || textBox.right > r.right + 1) return true;
+              for (let parent = node.parentElement; parent; parent = parent.parentElement) {
+                const css = getComputedStyle(parent), bounds = parent.getBoundingClientRect();
+                if (/^(hidden|clip|auto|scroll)$/.test(css.overflowX) && (textBox.left < bounds.left - 1 || textBox.right > bounds.right + 1)) return true;
+                if (/^(hidden|clip|auto|scroll)$/.test(css.overflowY) && (r.top < bounds.top - 1 || r.bottom > bounds.bottom + 1)) return true;
+              }
+              return false;
+            });
+            const copyClipped = node.matches('.phone-menu-stats') ? statsClipped : !compactStatus && geometryHelpers.labelClipped(node, 1);
+            return r.width && (r.left < 0 || r.top < 0 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1 || (node.matches('.phone-menu-status, .phone-menu-stats') && copyClipped)) ? [{ class: node.getAttribute('class') ?? node.tagName, viewport: { width: innerWidth, height: innerHeight }, box: { left: r.left, top: r.top, right: r.right, bottom: r.bottom, width: r.width, height: r.height }, scrollWidth: node.scrollWidth, clientWidth: node.clientWidth, scrollHeight: node.scrollHeight, clientHeight: node.clientHeight }] : [];
           }); }, geometryModule), [], 'Results header and stats fit'); });
           const overlaps = await phone.locator('.ka-controller-player, .ka-controller-link, .phone-menu-actions, .phone-menu-status, .phone-menu-stats').evaluateAll(nodes => {
             const boxes = nodes.map(node => ({ name: node.getAttribute('class'), rect: node.getBoundingClientRect() })).filter(b => b.rect.width && b.rect.height);
@@ -514,33 +548,8 @@ export default async function tvSelection(h) {
       await shotPhone(leader(), `08-cook-picker-${String(count)}-phones-status-remote-${String(size.width)}x${String(size.height)}`);
     }
     await resizeViewport(leader(), landscape);
-    // Move each cursor away and back while unready; prove each phone's stick via public picks.
-    for (let i = 0; i < count; i++) {
-      const phone = phones[i]; assert.ok(phone);
-      const before = (await cookView(h.host)).picks?.[i]?.cursor; assert.ok(before !== undefined);
-      const dx = before % 4 === 3 ? -1 : 1;
-      await stick(phone, dx, 0, 80);
-      await until(async () => (await cookView(h.host)).picks?.[i]?.cursor !== before, 'cook cursor moves with stick');
-      await stick(phone, -dx, 0, 80);
-      await until(async () => (await cookView(h.host)).picks?.[i]?.cursor === before, 'restore cook cursor');
-    }
-    await stick(leader(), 0, 1, 80);
-    await until(async () => (await cookView(h.host)).picks?.[0]?.cursor === 4, 'leader reaches lower cook row');
-    await stick(leader(), 0, 1, 80);
-    await until(async () => await h.host.locator('.tr-cook-team').getAttribute('data-focus') === 'true', 'Team size rail focused');
-    await h.shot(`08-cook-picker-${String(count)}-phones-team-size-rail-focus-tv-1920`);
-    await cookPress(leader(), 'cross', async () => await h.host.locator('.tr-cook-team').getAttribute('data-focus') === 'false', 'Cross leaves team rail');
-    await stick(leader(), 0, -1, 80);
-    await until(async () => (await cookView(h.host)).picks?.[0]?.cursor === 0, 'restore leader Cap cursor');
-    // Taking the last cook auto-starts. Release the first before readying everybody.
-    // Solo Circle immediately exits the picker; there is no solo Ready state to release.
-    if (count === 1) h.note('Solo Cross release unavailable: Circle immediately starts', 1);
-    if (count > 1) {
-      await cookPress(leader(), 'circle', async () => (await cookView(h.host)).picks?.[0]?.ready === true, 'Circle takes cook');
-      await until(async () => await leader().locator('.ka-controller-heading').innerText() === 'Ready · × to release', 'D-403 ready status');
-      await cookPress(leader(), 'cross', async () => (await cookView(h.host)).picks?.[0]?.ready === false, 'Cross releases cook');
-      await h.shot(`08-cook-picker-${String(count)}-phones-cross-released-tv-1920`);
-    }
+    await until(async () => await leader().locator('.ka-layout-engine[data-fits="false"]').count() === 0, 'cook stick fits after rotation');
+    await h.settleAnimations();
     if (count === 8) {
       const captured = await h.host.evaluate(() => {
         for (const root of document.querySelectorAll('[data-tr-texture-bytes]')) {
@@ -553,6 +562,28 @@ export default async function tvSelection(h) {
       });
       watcherSnapshot = /** @type {import('../../games/tabao-rush/host/model.ts').View} */ (captured);
       watcherPortraits = await h.host.locator('.tr-cook-card img').evaluateAll(nodes => nodes.map(node => node.getAttribute('src') ?? ''));
+    }
+    // Move each cursor away and back while unready; prove each phone's stick via public picks.
+    for (let i = 0; i < count; i++) {
+      const phone = phones[i]; assert.ok(phone);
+      const before = (await cookView(h.host)).picks?.[i]?.cursor; assert.ok(before !== undefined);
+      const dx = before % 4 === 3 ? -1 : 1;
+      await cookMove(phone, i, dx, 0, async () => (await cookView(h.host)).picks?.[i]?.cursor !== before, 'cook cursor moves with stick');
+      await cookMove(phone, i, -dx, 0, async () => (await cookView(h.host)).picks?.[i]?.cursor === before, 'restore cook cursor');
+    }
+    await cookMove(leader(), 0, 0, 1, async () => (await cookView(h.host)).picks?.[0]?.cursor === 4, 'leader reaches lower cook row');
+    await cookMove(leader(), 0, 0, 1, async () => await h.host.locator('.tr-cook-team').getAttribute('data-focus') === 'true', 'Team size rail focused');
+    await h.shot(`08-cook-picker-${String(count)}-phones-team-size-rail-focus-tv-1920`);
+    await cookPress(leader(), 'cross', async () => await h.host.locator('.tr-cook-team').getAttribute('data-focus') === 'false', 'Cross leaves team rail');
+    await cookMove(leader(), 0, 0, -1, async () => (await cookView(h.host)).picks?.[0]?.cursor === 0, 'restore leader Cap cursor');
+    // Taking the last cook auto-starts. Release the first before readying everybody.
+    // Solo Circle immediately exits the picker; there is no solo Ready state to release.
+    if (count === 1) h.note('Solo Cross release unavailable: Circle immediately starts', 1);
+    if (count > 1) {
+      await cookPress(leader(), 'circle', async () => (await cookView(h.host)).picks?.[0]?.ready === true, 'Circle takes cook');
+      await until(async () => await leader().locator('.ka-controller-heading').innerText() === 'Ready · × to release', 'D-403 ready status');
+      await cookPress(leader(), 'cross', async () => (await cookView(h.host)).picks?.[0]?.ready === false, 'Cross releases cook');
+      await h.shot(`08-cook-picker-${String(count)}-phones-cross-released-tv-1920`);
     }
     for (let i = 0; i < count; i++) {
       const phone = phones[i]; assert.ok(phone);
@@ -570,7 +601,7 @@ export default async function tvSelection(h) {
   await step('08b TR-064 watcher rail display (real renderer, explicit presentation fixture)', async () => {
     // A watcher cannot be created in the co-op pick phase by the browser UI. Exercise
     // the shipped renderer with a labelled snapshot, as R-20 does for podium extremes.
-    const snapshot = watcherSnapshot; assert.ok(snapshot, 'Eight-player pick snapshot captured before round transition');
+    const snapshot = watcherSnapshot; assert.ok(snapshot, 'DEPENDENT SKIP (slice fails): eight-player picker setup failed before watcher fixture capture');
     const portraits = watcherPortraits; await check('X-11-tv-selection rendering 574', () => { assert.ok(portraits.length > 0, 'Cook portraits captured before unmount'); });
     await resizeViewport(h.host, tv);
     await h.host.goto(h.origin);
