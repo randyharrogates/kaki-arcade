@@ -39,8 +39,15 @@ export default async function join(h) {
     await h.shot('all-eight-returned');
   });
   await h.step('Pairing alone stopped for 25 seconds; rename still reaches host', async () => {
-    h.expectSignalError(/^WebSocket connection to .* failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED$/, 'host');
-    h.expectSignalError(/^(Failed to load resource: net::ERR_CONNECTION_(REFUSED|RESET)|net::ERR_CONNECTION_(REFUSED|RESET))$/, 'host');
+    // D-437; X-14 round 108 R-04: stopping signalling deliberately refuses
+    // both reconnect WebSockets and browser.ts upgradeStatus HTTP probes.
+    // Scope to the observed reopened host, this room and this step only.
+    const hostPage = h.pageLabel(h.host);
+    const signalUrl = `${h.signalOrigin}/rooms/${h.code}/host`;
+    const socketUrl = signalUrl.replace(/^http/, 'ws');
+    h.expectError(`WebSocket connection to '${socketUrl}' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED`, hostPage, socketUrl);
+    h.expectError('Failed to load resource: net::ERR_CONNECTION_REFUSED', hostPage, signalUrl);
+    h.expectError('net::ERR_CONNECTION_REFUSED', hostPage, signalUrl);
     await h.hostSeatContent().getByText(/^(Good|Weak|Relayed)$/).first().waitFor();
     await h.network.stopSignal(); await first.waitForTimeout(25000);
     for (const phone of h.phones.slice(0, 8)) await phone.locator('header').getByRole('img', { name: 'Connected', exact: true }).waitFor();
@@ -57,7 +64,25 @@ export default async function join(h) {
     }
     await h.shot('rename-during-pairing-outage'); await h.shot('phone-during-pairing-outage', first);
     await h.network.startSignal();
-  });
+    // Seat links alone cannot prove signalling recovered: they survive the outage.
+    // Ready requires the Lobby chip (excludes reconnecting) AND Scan to join.
+    // Allow the 30 s retry-delay cap + 15 s HOST_REOPEN_TIMEOUT_MS probe + 5 s margin.
+    const lobbyChip = h.host.locator('header').getByRole('status').filter({ hasText: /^Lobby$/ });
+    const joinHeading = h.host.getByRole('heading', { name: 'Scan to join', exact: true });
+    await lobbyChip.waitFor({ timeout: 50000 });
+    await joinHeading.waitFor({ timeout: 50000 });
+    assert.equal(await lobbyChip.or(joinHeading).evaluateAll(elements => elements.length === 2 && elements.every(element =>
+      element.checkVisibility() && !element.closest('[aria-hidden="true"], [inert], [hidden]'))), true,
+    'Lobby chip and Scan to join heading must be visible together');
+    assert.equal(await h.host.getByRole('heading', { name: 'This room has expired', exact: true }).count(), 0);
+    for (const [index, name] of ['Mango Two', ...names.slice(1)].entries()) {
+      const phone = h.phones[index]; assert.ok(phone);
+      await phone.locator('header').getByRole('img', { name: 'Connected', exact: true }).waitFor();
+      await h.hostSeat(name).getByText(/^(Connected|Good|Weak|Relayed)$/).waitFor();
+    }
+    await h.shot('host-recovered-after-pairing-outage');
+  // 25 s outage + 30 s seat/rename/shots + 30 s retry cap + 15 s HOST_REOPEN_TIMEOUT_MS + 20 s margin.
+  }, 120000);
   await h.step('Reduced motion rename reaches final host state within one frame', async () => {
     await h.reducedMotion(true);
     // Start observing before the real rename arrives, then inspect its next painted frame.

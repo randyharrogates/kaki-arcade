@@ -1,7 +1,7 @@
-import { resizeViewport } from '../../tools/uat/viewport.js';
+import { resizeViewport } from '../../tools/uat/viewport';
 // NFR-TEST; PLAT-001, PLAT-004, PLAT-009, PLAT-010. Demo captures are labelled as demos.
 import assert from 'node:assert/strict';
-import { hostPresets } from '../../tools/uat/core.js';
+import { hostPresets } from '../../tools/uat/core';
 /** @param {import('../../tools/uat/harness.ts').Harness} h */
 export default async function lobby(h) {
   const code = await h.createRoom(); await h.shot('real-room');
@@ -18,12 +18,18 @@ export default async function lobby(h) {
     await h.network.startSignal();
   });
   await h.step('Saved room missing from real server expires', async () => {
-    h.expectSignalError(/^Failed to load resource: the server responded with a status of 404 \(Not Found\)$/);
-    // The reopened host dials its old room: the handshake is refused and the request is abandoned.
-    h.expectSignalError(/^WebSocket connection to .* failed: Error during WebSocket handshake: Unexpected response code: 404$/);
-    h.expectSignalError(/^net::ERR_(ABORTED|CONNECTION_REFUSED)$/);
-    h.expectSignalError(/^Failed to load resource: net::ERR_CONNECTION_REFUSED$/);
-    await h.closeHost(); await h.network.resetSignal(); await h.reopenHost();
+    const roomUrl = `${h.signalOrigin}/rooms/${code}/host`;
+    const socketUrl = roomUrl.replace(/^http/, 'ws');
+    // D-437; X-15 round 1, batch2-1123: scope to the observed reopened page.
+    // Deliberately missing room -> refused socket -> browser.ts upgradeStatus GET
+    // -> room-object.ts 404/gone; Chromium also reports the aborted HTTP request.
+    // Same status-probe mechanism documented in X-14 repairs round 108 (R-04).
+    await h.closeHost(); await h.network.resetSignal();
+    await h.reopenHost(() => {
+      h.expectError(`WebSocket connection to '${socketUrl}' failed: Error during WebSocket handshake: Unexpected response code: 404`, h.pageLabel(h.host), socketUrl);
+      h.expectError('Failed to load resource: the server responded with a status of 404 (Not Found)', h.pageLabel(h.host), roomUrl);
+      h.expectError('net::ERR_ABORTED', h.pageLabel(h.host), roomUrl);
+    });
     await h.host.getByRole('heading', { name: 'This room has expired' }).waitFor(); assert.equal(await h.host.evaluate(() => sessionStorage.getItem('kaki.host-reconnect.v1')), null); await h.shot('real-expired');
   });
   for (const [preset, viewport] of Object.entries(hostPresets)) {

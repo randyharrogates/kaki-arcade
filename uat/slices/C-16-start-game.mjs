@@ -1,6 +1,6 @@
-import { enterLevelPlay, readyPhones } from '../../tools/uat/cook-picker.js';
-import { resizeViewport } from '../../tools/uat/viewport.js';
-import { tvAction, canContinue } from '../../tools/uat/tv-select.js';
+import { enterLevelPlay, readyPhones } from '../../tools/uat/cook-picker';
+import { resizeViewport } from '../../tools/uat/viewport';
+import { tvAction, canContinue } from '../../tools/uat/tv-select';
 import { chooseLevel } from './T-17-one-level.mjs';
 // PLAT-022, PLAT-023, PLAT-030, PLAT-031, PLAT-033, NN-1, NN-2.
 import assert from 'node:assert/strict';
@@ -79,7 +79,10 @@ export default async function startGame(h) {
         { id: 'cuneiform-ligature-tie', name: '𒀱'.repeat(12), secondName: 'ﷺ'.repeat(12), keyboard: true, mode: 'players', count: 2 },
         { id: 'ligature-cuneiform-tie', name: 'ﷺ'.repeat(12), secondName: '𒀱'.repeat(12), keyboard: true, mode: 'players', count: 2, fallback: '2 players share first' },
         { id: 'ligature-tamil-tie', name: 'ﷺ'.repeat(12), secondName: 'ஷௌ'.repeat(12), keyboard: true, mode: 'players', count: 2, fallback: '2 players share first' },
-        { id: 'ligature-winner', name: 'ﷺ'.repeat(12), keyboard: true, mode: 'players', count: 1 }, // fits with the name, so no fallback (D-131)
+        // D-419 keeps words whole: retain the unbroken fallback case, and use a
+        // 12-character, two-word name to exercise D-126's named 144 → 89 step.
+        { id: 'ligature-unbroken-winner', name: 'ﷺ'.repeat(12), keyboard: true, mode: 'players', count: 1 },
+        { id: 'ligature-winner', name: `${'ﷺ'.repeat(6)} ${'ﷺ'.repeat(5)}`, keyboard: true, mode: 'players', count: 1 },
         { id: 'eight-wide-two-way-tie', name: 'ஸ்ரீ'.repeat(6), secondName: 'ஷௌ'.repeat(12), mixedWide: true, twoWay: true, keyboard: true, mode: 'players', count: 8 },
         { id: 'eight-wide-team-tie', name: 'ஸ்ரீ'.repeat(6), secondName: 'ஷௌ'.repeat(12), mixedWide: true, teamTie: true, keyboard: true, mode: 'teams', count: 8 },
         { id: 'five-way-tie-keyboard', name: 'Cloud Noodle', keyboard: true, mode: 'players', count: 5 },
@@ -150,6 +153,16 @@ export default async function startGame(h) {
         const title = fixture.locator('.results-winner h1');
         const actualHeadline = await title.innerText();
         const headlineSize = await title.evaluate(element => parseFloat(getComputedStyle(element).fontSize));
+        const typography = await title.evaluate(element => {
+          const style = getComputedStyle(element);
+          return { family: style.fontFamily, fontsStatus: document.fonts.status,
+            // FontFaceSet contains declared web faces, not installed fallback faces.
+            // Computed fontFamily is a stack, not proof of which face drew a glyph.
+            webFaces: [...document.fonts].map(face => ({ family: face.family, status: face.status })),
+            columnWidth: element.parentElement?.getBoundingClientRect().width };
+        });
+        process.stdout.write(`${scenario.id}/${String(viewport.width)}: ${JSON.stringify({ actualHeadline, headlineSize, ...typography })}\n`);
+        assert.equal(typography.fontsStatus, 'loaded', `${scenario.id}: fonts settled before ink measurement`);
         const boundedHeadline = scenario.count === 1 ? 'Player 1 wins!' : `${String(scenario.twoWay ? 2 : scenario.count)} players share first`;
         // Compare in the decoder page and return only a count: shipping two full-screen RGBA
         // arrays to Node for every candidate made one scenario take minutes.
@@ -211,17 +224,21 @@ export default async function startGame(h) {
           }
           if (expectedSize) break;
         }
+        // Restore the app's actual rendering before assertions/failure evidence.
+        await title.evaluate((element, saved) => { element.textContent = saved.text; element.setAttribute('style', saved.style ?? ''); }, { text: actualHeadline, style: savedStyle });
         assert.ok(expectedSize, `${scenario.id}: a candidate fits`);
         assert.equal(actualHeadline, expectedHeadline, `${scenario.id}/${String(viewport.width)}: exact largest-fitting sentence`);
         assert.equal(headlineSize, expectedSize, `${scenario.id}/${String(viewport.width)}: exact largest-fitting size`);
         if (viewport.width === 1920) {
           if (scenario.expectedSize) assert.equal(expectedSize, scenario.expectedSize);
-          if (scenario.id === 'ligature-winner') assert.equal(expectedSize, 89);
+          if (scenario.id === 'ligature-winner') {
+            assert.equal(expectedHeadline, namedHeadline, 'Ligature step-down retains the name (D-126, D-419)');
+            assert.equal(expectedSize, 89);
+          }
           if (scenario.id === 'cuneiform-winner-keyboard') { assert.equal(expectedHeadline, 'Player 1 wins!'); assert.equal(expectedSize, 144); }
         }
         // The oracle exhausted larger steps and named 55 before allowing fallback.
         // Compare all pixels, including chip/badges, with clipping restored.
-        await title.evaluate((element, saved) => { element.textContent = saved.text; element.setAttribute('style', saved.style ?? ''); }, { text: actualHeadline, style: savedStyle });
         const clipped = await fixture.screenshot();
         await title.evaluate(element => { element.style.clipPath = 'none'; element.style.overflow = 'visible'; });
         const unclipped = await fixture.screenshot();
@@ -234,6 +251,13 @@ export default async function startGame(h) {
         if (!scenario.fallback || viewport.width === 1920) await h.shot(`results-fit-${scenario.id}-${String(viewport.width)}`, fixture);
       }
     }
+  } catch (error) {
+    // The harness host is still about:blank until createRoom below. Preserve the
+    // separate results page before finally closes it; host-failure cannot show it.
+    await h.shot('results-fixture-failure', fixture).catch((/** @type {unknown} */ screenshotError) => {
+      if (error instanceof Error) error.message += `\nResults fixture failure screenshot failed: ${String(screenshotError)}`;
+    });
+    throw error;
   } finally { await fixture.close(); }
   for (const game of ['rabakz', 'tabao-rush', 'peek-poker']) {
     // Independent real rooms: no leader quit control exists in C-16. Retain both real
