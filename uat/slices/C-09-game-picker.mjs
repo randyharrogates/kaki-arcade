@@ -240,8 +240,37 @@ export default async function picker(h) {
     for (const page of [leader, watcher]) for (const names of ['', '&names=wide']) {
       await resizeViewport(page, viewport);
       for (const state of ['', '&state=start', '&state=starting', '&players=0', '&state=start&players=0', '&state=start&failure=1']) {
-        await page.goto(`${h.origin}/play?demo=picker-${page === leader ? 'leader' : 'watcher'}${state}${names}`);
-        await page.locator('.phone-menu-status').waitFor(); await check('C-09 Leave/header geometry', () => leaveGeometry(page, check)); if (orientation === '390x844' && !names) await h.shot(`demo-${orientation}-${state.replace(/[=&]+/g, '-').replace(/^-/, '') || 'picker'}`, page); await check('C-09 noScroll', () => noScroll(page));
+        const role = page === leader ? 'leader' : 'watcher';
+        const context = `C-09 ${orientation} ${role} ${state || 'picker'} ${names || 'normal names'}`;
+        /** @type {ReturnType<typeof postconditions>} */
+        const stateCheck = (label, assertion) => check(`${context}: ${label}`, assertion);
+        // D-437: only this state's navigation depends on its readiness. A bad header
+        // must still expose its geometry faults and let every later state run.
+        await stateCheck('demo ready', async () => {
+          await page.goto(`${h.origin}/play?demo=picker-${role}${state}${names}`);
+          await page.getByRole('button', { name: 'Leave', exact: true }).waitFor();
+          // D-355/D-436: starting has the seated header and body transition;
+          // picker/start (including empty and failed start) have the remote status.
+          const starting = state === '&state=starting';
+          const leaderName = state.includes('players=0') ? 'The leader' : names ? 'WWWWWWWWWWWW' : 'Cloud Noodle';
+          const expected = role === 'leader' ? 'Watch the TV' : `${leaderName} chooses`;
+          await stateCheck('exact header status', async () => {
+            if (starting) {
+              await page.locator('.picker-status h2').filter({ hasText: /^Starting Wok Kaki$/ }).waitFor();
+              assert.equal(await page.locator('.phone-id').count(), 1, 'Starting retains the seated header');
+              assert.equal(await page.locator('.phone-menu-status').count(), 0, 'Starting has no header selection status');
+            } else {
+              await page.waitForFunction(expected => {
+                const statuses = document.querySelectorAll('.phone-menu-status');
+                return statuses.length === 1 && statuses[0]?.textContent === expected;
+              }, expected);
+              assert.deepEqual(await page.locator('.phone-menu-status').allTextContents(), [expected]);
+            }
+          });
+          await stateCheck('Leave/header geometry', () => leaveGeometry(page, stateCheck));
+          if (orientation === '390x844' && !names) await stateCheck('screenshot', () => h.shot(`demo-${orientation}-${state.replace(/[=&]+/g, '-').replace(/^-/, '') || 'picker'}`, page));
+          await stateCheck('noScroll', () => noScroll(page));
+        });
       }
     }
   }

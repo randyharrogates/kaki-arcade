@@ -4190,3 +4190,32 @@ reports 1/1 slice modules load. No UAT/perf, DOM tests, git, installs or network
 were run. No tools/uat, app code or other slices edited. This section was
 appended only. Integrator: rerun R-19 and inspect the final Results phone
 stills; runtime acceptance of the bounded wait remains pending.
+
+## Round 83 — C-09 phone demo header states (PLAT-006, PLAT-020, PLAT-021; NFR-TEST)
+
+Classification (D-437 / rule 12): **stale expectation**. Rerun 13 stopped at the unconditional `.phone-menu-status` wait in the phone matrix. Inspected `rerun13-1122/26-phone1-failure.png` under the X-14 C-09 evidence: seat 1, Cloud Noodle, Connected and Leave remain visible; the body reads “Starting Wok Kaki” and “Watch the TV.” No header selection status is required there. The earlier departed phone in 27 is independent of this demo navigation.
+
+Audited `phone-demo.ts::phoneDemo`, `picker-demo.ts::pickerDemo`, `menu-controller.ts::menuScreen/selectionStatus` and `phone-route.tsx::PhoneRoute/GameController` against D-355 and D-431–D-436. The demo retains lobby phase, but `starting` is outside `menuScreen`; `selectionStatus` supplies no setup text for these fixtures. The remote fallback supplies the other states' status. D-431/432/434 govern status geometry; D-433 permits only the decided compact nickname ellipsis; D-435 does not change header copy. D-436 prevents stale setup status leaking beyond selection.
+
+Exact matrix, for both ordinary and wide names at every existing viewport:
+
+| Query state | Leader header status | Watcher header status |
+|---|---|---|
+| empty (picker) | Watch the TV | Cloud Noodle chooses / WWWWWWWWWWWW chooses (wide) |
+| start | Watch the TV | Cloud Noodle chooses / WWWWWWWWWWWW chooses (wide) |
+| starting | absent | absent |
+| players=0 | Watch the TV | The leader chooses |
+| start&players=0 | Watch the TV | The leader chooses |
+| start&failure=1 | Watch the TV | Cloud Noodle chooses / WWWWWWWWWWWW chooses (wide) |
+
+Changed only `uat/slices/C-09-game-picker.mjs` plus this appended note. Each state now waits for exactly one status with exact text, or waits for the exact starting body heading then asserts a seated header and zero status elements. Every ready state still runs the existing Leave/header geometry and no-scroll checks even if its status check fails. Navigation/readiness, status, geometry, screenshot and no-scroll failures enter the existing `appFaults` aggregate with viewport/role/state/name context; a failed state no longer prevents the next independent state from running. Existing geometry thresholds and checks are retained.
+
+Validation: `VITEST_MAX_WORKERS=2 PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false` with `pnpm exec tsc -b`, `pnpm exec tsc -b tsconfig.build.json`, changed-slice ESLint: all exit 0. Module-load check via `/tmp/claude-502-loadcheck.mjs`: 1/1 slice modules load. No UAT, perf, DOM tests or git commands run.
+
+### App faults found
+
+None established by the supplied failure or source audit. Missing or incorrect status in any of the five required-status states remains a strict failure for the next run; starting's absence is intentional.
+
+### Close-out and Requests
+
+Round 83 complete. Integrator to rerun C-09 and inspect the full phone matrix evidence; browser outcomes remain unverified in this round.
