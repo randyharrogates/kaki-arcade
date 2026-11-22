@@ -79,9 +79,9 @@ export default async function tvSelection(h) {
       : engine.locator('[data-part="console-menu-pad"]').getByRole('button', { name: key, exact: true });
   }
   /** Retry only after waiting for an authoritative effect. No retries for negative checks.
-   * @param {Page} page @param {Key} key @param {() => Promise<boolean>} done @param {string} label */
-  async function press(page, key, done, label) {
-    await remotePress(h, page, key, done, label);
+   * @param {Page} page @param {Key} key @param {() => Promise<boolean>} done @param {string} label @param {import('../../tools/uat/tv-select').RemoteEffect} effect */
+  async function press(page, key, done, label, effect) {
+    await remotePress(h, page, key, done, label, effect);
   }
   /** Game picker presses also acknowledge the host before retrying.
    * @param {Page} page @param {'circle'|'cross'} face @param {() => Promise<boolean>} done @param {string} label */
@@ -268,10 +268,10 @@ export default async function tvSelection(h) {
     await until(() => visible(picker()), 'TV picker');
     for (let i = 0; i < 3 && !await visible(h.host.locator(`[data-game="${game}"][data-focused="true"]`)); i++) {
       const before = await h.host.locator('.game-tile[data-focused="true"]').getAttribute('data-game');
-      await press(leader(), 'Right', async () => await h.host.locator('.game-tile[data-focused="true"]').getAttribute('data-game') !== before, 'picker highlight moves');
+      await press(leader(), 'Right', async () => await h.host.locator('.game-tile[data-focused="true"]').getAttribute('data-game') !== before, 'picker highlight moves', { expect: 'move', delta: 1 });
     }
     assert.ok(await visible(h.host.locator(`[data-game="${game}"][data-focused="true"]`)));
-    await press(leader(), 'Circle', async () => await h.host.locator('.game-tile[data-expanded="true"]').count() === 1, 'Circle selects game');
+    await press(leader(), 'Circle', async () => await h.host.locator('.game-tile[data-expanded="true"]').count() === 1, 'Circle selects game', { expect: 'group' });
   }
   /** @param {string} label */
   async function focusRow(label) {
@@ -284,13 +284,13 @@ export default async function tvSelection(h) {
       const rows = await h.host.locator('.game-tile[data-expanded="true"] .setup-mirror-row').locator('dt').allTextContents();
       const direction = rows.indexOf(label) > rows.indexOf(text) ? 'Down' : 'Up';
       assert.ok(rows.includes(label), `Missing settings row ${label}`);
-      await press(leader(), direction, async () => await row().locator('dt').innerText() !== text, `focus ${label}`);
+      await press(leader(), direction, async () => await row().locator('dt').innerText() !== text, `focus ${label}`, { expect: 'move', delta: (['Up', 'Left'].includes(direction) ? -1 : 1) });
     }
     assert.fail(`Could not focus ${label}`);
   }
   async function startTeams() {
     await focusRow('○ Start');
-    await press(leader(), 'Circle', () => visible(teamScreen()), 'Circle starts team setup');
+    await press(leader(), 'Circle', () => visible(teamScreen()), 'Circle starts team setup', { expect: 'group' });
   }
   /** @param {number} seat */
   const marker = seat => h.host.locator(`.team-player[data-seat="${String(seat)}"]`);
@@ -329,9 +329,9 @@ export default async function tvSelection(h) {
   async function startMatch() {
     for (let i = 0; i < 10 && !await visible(h.host.locator('.team-screen footer button[data-focused="true"]')); i++) {
       const before = await focusedMarkerSeat(h);
-      await press(leader(), 'Down', async () => await visible(h.host.locator('.team-screen footer button[data-focused="true"]')) || await focusedMarkerSeat(h) !== before, 'focus team Start');
+      await press(leader(), 'Down', async () => await visible(h.host.locator('.team-screen footer button[data-focused="true"]')) || await focusedMarkerSeat(h) !== before, 'focus team Start', { expect: 'move', delta: 1 });
     }
-    await press(leader(), 'Circle', () => visible(h.host.locator('.rz-question')), 'start Rabakz question');
+    await press(leader(), 'Circle', () => visible(h.host.locator('.rz-question')), 'start Rabakz question', { expect: 'group' });
     matchReady = true;
   }
   async function ensureMatch() {
@@ -352,11 +352,11 @@ export default async function tvSelection(h) {
       if (!(error instanceof Error) || !error.message.includes('phase wait timed out')) throw error;
     });
     await check('X-11-tv-selection post-condition 226', async () => { assert.equal(await h.host.locator('.game-tile[data-focused="true"]').getAttribute('data-game'), before); });
-    await press(leader(), 'Right', async () => await h.host.locator('.game-tile[data-focused="true"]').getAttribute('data-game') !== before, 'leader moves highlight');
+    await press(leader(), 'Right', async () => await h.host.locator('.game-tile[data-focused="true"]').getAttribute('data-game') !== before, 'leader moves highlight', { expect: 'move', delta: 1 });
     await h.shot('01-picker-leader-moved-highlight-tv-1920');
     await matrix(leader(), '01-picker-leader', [landscape, portrait]);
     await matrix(follower(), '01-picker-non-leader-inert', [landscape]);
-    await press(leader(), 'Circle', async () => await h.host.locator('.game-tile[data-expanded="true"]').count() === 1, 'Circle selects highlighted game');
+    await press(leader(), 'Circle', async () => await h.host.locator('.game-tile[data-expanded="true"]').count() === 1, 'Circle selects highlighted game', { expect: 'group' });
     await h.shot('01-picker-circle-selected-tv-1920');
   }, 180000);
 
@@ -364,31 +364,31 @@ export default async function tvSelection(h) {
     await room(8); await openGame('rabakz');
     await focusRow('Time per question');
     const before = await row().locator('dd').innerText();
-    await press(leader(), 'Right', async () => await row().locator('dd').innerText() !== before, 'Right changes question time');
-    await press(leader(), 'Left', async () => await row().locator('dd').innerText() === before, 'Left restores question time');
+    await press(leader(), 'Right', async () => await row().locator('dd').innerText() !== before, 'Right changes question time', { expect: 'value', delta: 1 });
+    await press(leader(), 'Left', async () => await row().locator('dd').innerText() === before, 'Left restores question time', { expect: 'value', delta: -1 });
     await h.shot('02-settings-time-row-focus-ring-tv-1920');
     await matrix(leader(), '02-start-leader-remote', [portrait]);
     await focusRow('Categories');
     const overlay = h.host.locator('.game-tile[data-expanded="true"] .tv-setting-choices');
-    await press(leader(), 'Circle', () => visible(overlay), 'open categories overlay');
+    await press(leader(), 'Circle', () => visible(overlay), 'open categories overlay', { expect: 'group' });
     const option = () => overlay.locator('[data-focused="true"]');
     // Mixed clears the selection; pressing it while already Mixed is a no-op.
     const mixed = await option().innerText();
     if (/^[✓□]\s*Mixed$/.test(mixed)) {
-      await press(leader(), 'Down', async () => await option().innerText() !== mixed, 'focus a category below Mixed');
+      await press(leader(), 'Down', async () => await option().innerText() !== mixed, 'focus a category below Mixed', { expect: 'move', delta: 1 });
     }
     const initial = await option().innerText();
     const category = initial.replace(/^[✓□]\s*/, '');
     await check('X-11-tv-selection post-condition 254', () => { assert.doesNotMatch(category, /^(Mixed|All of )/); });
     assert.ok(initial.startsWith('□'), 'category starts unchecked');
-    await press(leader(), 'Circle', async () => await option().innerText() === initial.replace(/^□/, '✓'), 'Circle toggles category');
+    await press(leader(), 'Circle', async () => await option().innerText() === initial.replace(/^□/, '✓'), 'Circle toggles category', { expect: 'value', delta: 'toggle' });
     const boxes = await overlay.locator('.tv-setting-option, :scope > div[data-focused]').evaluateAll(nodes => nodes.map(n => { const r = n.getBoundingClientRect(); return { x: r.x, y: r.y }; }));
     assert.ok(boxes.length > 1 && boxes.every(b => Math.abs(b.x - (boxes[0]?.x ?? 0)) < 1), 'multi options form one column');
     await h.shot('02-settings-categories-one-column-circle-toggle-tv-1920');
-    await press(leader(), 'Down', async () => (await option().innerText()).replace(/^[✓□]/, '') !== initial.replace(/^[✓□]/, ''), 'Down moves overlay focus');
-    await press(leader(), 'Up', async () => (await option().innerText()).replace(/^[✓□]/, '') === initial.replace(/^[✓□]/, ''), 'Up restores overlay focus');
-    await press(leader(), 'Circle', async () => await option().innerText() === initial, 'uncheck category and restore Mixed categories');
-    await press(leader(), 'Cross', async () => !await overlay.count(), 'Cross closes overlay');
+    await press(leader(), 'Down', async () => (await option().innerText()).replace(/^[✓□]/, '') !== initial.replace(/^[✓□]/, ''), 'Down moves overlay focus', { expect: 'move', delta: 1 });
+    await press(leader(), 'Up', async () => (await option().innerText()).replace(/^[✓□]/, '') === initial.replace(/^[✓□]/, ''), 'Up restores overlay focus', { expect: 'move', delta: -1 });
+    await press(leader(), 'Circle', async () => await option().innerText() === initial, 'uncheck category and restore Mixed categories', { expect: 'value', delta: 'toggle' });
+    await press(leader(), 'Cross', async () => !await overlay.count(), 'Cross closes overlay', { expect: 'group' });
     // Eight players force teams; trying to switch them off is refused with visible copy.
     await focusRow('Teams');
     await control(leader(), 'Left').click();
@@ -408,11 +408,11 @@ export default async function tvSelection(h) {
     await simultaneousMoves([{ phone: leader(), ...a }, { phone: follower(), ...b }], async () =>
       Number(await marker(1).getAttribute('data-team')) !== a.team && Number(await marker(2).getAttribute('data-team')) !== b.team);
     await ownMove(leader(), 1); await ownMove(follower(), 2);
-    await press(leader(), 'Up', async () => await h.host.locator('.team-player[data-focused="true"]').count() === 1, 'D-pad focuses player');
+    await press(leader(), 'Up', async () => await h.host.locator('.team-player[data-focused="true"]').count() === 1, 'D-pad focuses player', { expect: 'move', delta: -1 });
     const focused = h.host.locator('.team-player[data-focused="true"]');
     const seat = Number(await focused.getAttribute('data-seat'));
     await h.shot('03-team-focused-marker-ring-outside-seat-border-tv-1920');
-    await press(leader(), 'Circle', async () => await focused.getAttribute('data-held') === 'true', 'Circle picks up marker');
+    await press(leader(), 'Circle', async () => await focused.getAttribute('data-held') === 'true', 'Circle picks up marker', { expect: 'group' });
     await check('X-11-tv-selection post-condition 288', async () => { assert.equal(await focused.evaluate(el => getComputedStyle(el).borderStyle), 'dashed'); });
     await h.shot('03-team-held-dashed-border-inside-ring-tv-1920');
     await h.host.emulateMedia({ reducedMotion: 'reduce' });
@@ -439,13 +439,13 @@ export default async function tvSelection(h) {
       return !!marker && !!ring && ring.left < marker.left && ring.top < marker.top && ring.right > marker.right && ring.bottom > marker.bottom;
     });
     assert.ok(encloses, 'focus ring ends outside the moved marker');
-    await press(leader(), 'Circle', async () => await marker(seat).getAttribute('data-held') === 'false', 'Circle drops marker');
-    await press(leader(), 'Circle', async () => await marker(seat).getAttribute('data-held') === 'true', 'pick up for Cross test');
-    await press(leader(), 'Cross', async () => await marker(seat).getAttribute('data-held') === 'false', 'Cross drops before backing out');
+    await press(leader(), 'Circle', async () => await marker(seat).getAttribute('data-held') === 'false', 'Circle drops marker', { expect: 'group' });
+    await press(leader(), 'Circle', async () => await marker(seat).getAttribute('data-held') === 'true', 'pick up for Cross test', { expect: 'group' });
+    await press(leader(), 'Cross', async () => await marker(seat).getAttribute('data-held') === 'false', 'Cross drops before backing out', { expect: 'group' });
     assert.ok(await visible(teamScreen()), 'first Cross stays on Teams');
     await matrix(leader(), '03-team-leader', [landscape, portrait]);
     await matrix(follower(), '03-team-non-leader', [landscape, portrait]);
-    await press(leader(), 'Cross', () => visible(picker()), 'second Cross returns to picker');
+    await press(leader(), 'Cross', () => visible(picker()), 'second Cross returns to picker', { expect: 'group' });
   }, 240000);
 
   await step('04 PLAT-024/CTRL-009 keyboard leader hints; phone hints and elided heading', async () => {
@@ -520,15 +520,15 @@ export default async function tvSelection(h) {
       // Return to Resume, then prove each phone advances focus to Effects.
       for (let i = 0; i < 6 && await h.host.evaluate(() => document.activeElement?.textContent.trim()) !== 'Resume'; i++) {
         const before = await h.host.evaluate(() => document.activeElement?.outerHTML);
-        await press(phone, 'Up', async () => await h.host.evaluate(() => document.activeElement?.outerHTML) !== before, 'pause focus moves up');
+        await press(phone, 'Up', async () => await h.host.evaluate(() => document.activeElement?.outerHTML) !== before, 'pause focus moves up', { expect: 'move', delta: -1 });
       }
-      await press(phone, 'Down', async () => await h.host.evaluate(() => document.activeElement?.getAttribute('aria-label')) === 'Effects', 'every phone drives pause focus');
+      await press(phone, 'Down', async () => await h.host.evaluate(() => document.activeElement?.getAttribute('aria-label')) === 'Effects', 'every phone drives pause focus', { expect: 'group' });
     }
     await h.shot('05-paused-question-all-phones-drive-tv-1920');
     for (const [index, phone] of [leader(), follower()].entries()) await matrix(phone, `05-paused-${index === 0 ? 'leader' : 'non-leader'}`, [landscape, { width: 667, height: 375 }, portrait]);
     for (let i = 0; i < 6 && await h.host.evaluate(() => document.activeElement?.textContent.trim()) !== 'Quit to picker'; i++) {
       const before = await h.host.evaluate(() => document.activeElement?.outerHTML);
-      await press(follower(), 'Down', async () => await h.host.evaluate(() => document.activeElement?.outerHTML) !== before, 'focus Quit on TV');
+      await press(follower(), 'Down', async () => await h.host.evaluate(() => document.activeElement?.outerHTML) !== before, 'focus Quit on TV', { expect: 'move', delta: 1 });
     }
     await check('X-11-tv-selection post-condition 405', async () => { assert.equal(await h.host.evaluate(() => document.activeElement?.textContent.trim()), 'Quit to picker'); });
     await control(follower(), 'Circle').click();
@@ -537,7 +537,7 @@ export default async function tvSelection(h) {
     });
     assert.ok(await visible(panel), 'non-leader cannot Quit');
     await h.shot('05-non-leader-circle-cannot-quit-tv-1920');
-    await press(leader(), 'Circle', () => visible(picker()), 'leader Circle quits to picker');
+    await press(leader(), 'Circle', () => visible(picker()), 'leader Circle quits to picker', { expect: 'group' });
     matchReady = false;
   }, 240000);
 
@@ -588,7 +588,7 @@ export default async function tvSelection(h) {
       // Retain the engine fit assertion after restoring its visible viewport.
       await waitFor(phone, async () => await phone.locator('.ka-layout-engine[data-fits="false"]').count() === 0, { page: phone, label: `${name}: restored controller fit`, timeoutMs: 15000 });
     }
-    await press(leader(), 'Circle', () => visible(h.host.locator('.rz-question')), 'leader Circle continues scoreboard');
+    await press(leader(), 'Circle', () => visible(h.host.locator('.rz-question')), 'leader Circle continues scoreboard', { expect: 'group' });
     await h.shot('06-circle-continued-next-question-tv-1920');
   }, 300000);
 
@@ -597,12 +597,12 @@ export default async function tvSelection(h) {
     if (!matchReady) { await ensureMatch(); await pauseClock(); }
     for (let n = 0; n < 4 && !await visible(h.host.locator('.game-final-hint')); n++) {
       await until(async () => await visible(scoreboard()) || await visible(h.host.locator('.game-final-hint')), 'scoreboard or final standings', 240000);
-      if (await visible(scoreboard())) await press(leader(), 'Circle', async () => !await visible(scoreboard()), 'continue intermediate scoreboard');
+      if (await visible(scoreboard())) await press(leader(), 'Circle', async () => !await visible(scoreboard()), 'continue intermediate scoreboard', { expect: 'group' });
     }
     await check('D-436 game final leader status', async () => {
       assert.deepEqual(await leader().locator('.phone-menu-status').allTextContents(), ['○ Continue']);
     });
-    await press(leader(), 'Circle', () => visible(h.host.getByRole('main', { name: 'Results', exact: true })), 'Circle continues final standings to Results');
+    await press(leader(), 'Circle', () => visible(h.host.getByRole('main', { name: 'Results', exact: true })), 'Circle continues final standings to Results', { expect: 'group' });
     for (const [index, phone] of [leader(), follower()].entries()) {
       for (const size of sizes) {
         await resizePhone(phone, size);
@@ -781,17 +781,17 @@ export default async function tvSelection(h) {
       await resizePhone(leader(), size);
       await until(() => visible(control(leader(), 'Down')), 'settings remote after rotation');
       const before = await selected().locator('label').innerText();
-      await press(leader(), 'Down', async () => await selected().locator('label').innerText() !== before, 'remote selects next TV setting after rotation');
+      await press(leader(), 'Down', async () => await selected().locator('label').innerText() !== before, 'remote selects next TV setting after rotation', { expect: 'move', delta: 1 });
       const value = () => selected().evaluate(node => node.querySelector('select')?.value ?? node.querySelector('output')?.textContent);
       const previous = await value();
       // Raise at zero, otherwise lower: assert the authoritative TV value changes.
       const direction = previous === '0%' ? 'Right' : 'Left';
-      await press(leader(), direction, async () => await value() !== previous, 'phone changes TV setting');
+      await press(leader(), direction, async () => await value() !== previous, 'phone changes TV setting', { expect: 'value', delta: (['Up', 'Left'].includes(direction) ? -1 : 1) });
       await targetsFit(leader());
       await h.shot(`10-settings-tv-after-rotation-${String(rotation + 1)}-${String(size.width)}x${String(size.height)}`);
       await shotPhone(leader(), `10-settings-phone-rotation-${String(rotation + 1)}-${String(size.width)}x${String(size.height)}`);
     }
-    await press(leader(), 'Cross', () => visible(leader().getByRole('button', { name: 'Pick a game', exact: true })), 'Settings Cross returns to lobby');
+    await press(leader(), 'Cross', () => visible(leader().getByRole('button', { name: 'Pick a game', exact: true })), 'Settings Cross returns to lobby', { expect: 'group' });
   }, 180000);
 
   appFaults.push(...failures.map(failure => new Error(failure)));

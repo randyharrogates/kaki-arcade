@@ -111,7 +111,7 @@ export default async function setup(h) {
     const tabs = categoryPanel().locator('.tv-setting-tabs [role="tab"]');
     assert.deepEqual(await tabs.allTextContents(), ['Around the world', 'Singapore']);
     await remotePress(h, leader, group === 'Singapore' ? 'Right' : 'Left',
-      async () => await tabs.filter({ hasText: new RegExp(`^${group}$`) }).getAttribute('aria-selected') === 'true', `Open ${group} tab`);
+      async () => await tabs.filter({ hasText: new RegExp(`^${group}$`) }).getAttribute('aria-selected') === 'true', `Open ${group} tab`, { expect: 'group' });
     assert.deepEqual(await tabs.evaluateAll(nodes => nodes.map(n => n.getAttribute('aria-selected'))), group === 'Singapore' ? ['false', 'true'] : ['true', 'false']);
     assert.equal(await categoryPanel().locator('.tv-setting-list').getAttribute('aria-label'), group);
     assert.ok((await options().allTextContents()).every(text => !/Around the world · |Singapore · /.test(text)), 'Tab rows have no group prefix');
@@ -122,7 +122,7 @@ export default async function setup(h) {
     assert.ok(current >= 0, 'Category focus exists');
     for (let i = current; i !== index; i += i < index ? 1 : -1) {
       const next = i + (i < index ? 1 : -1);
-      await remotePress(h, leader, i < index ? 'Down' : 'Up', async () => await options().nth(next).getAttribute('data-focused') === 'true', 'Move category focus');
+      await remotePress(h, leader, i < index ? 'Down' : 'Up', async () => await options().nth(next).getAttribute('data-focused') === 'true', 'Move category focus', { expect: 'move', delta: (['Up', 'Left'].includes(i < index ? 'Down' : 'Up') ? -1 : 1) });
       await categoryGeometry();
     }
   }
@@ -146,7 +146,7 @@ export default async function setup(h) {
    * @param {import('../../tools/uat/harness.ts').Harness} _h @param {import('playwright').Page} _phone @param {readonly string[]} wanted */
   async function setCategories(_h, _phone, wanted) {
     await focusSetting(h, leader, 'Categories');
-    await remotePress(h, leader, 'Circle', () => visible(categoryPanel()), 'Open TV categories');
+    await remotePress(h, leader, 'Circle', () => visible(categoryPanel()), 'Open TV categories', { expect: 'group' });
     const found = [];
     const selected = [];
     for (const group of ['Around the world', 'Singapore']) {
@@ -156,26 +156,26 @@ export default async function setup(h) {
         const label = `${group} · ${labels[index] ?? ''}`; found.push(label);
         await categoryFocus(index);
         const chosen = wanted.includes(label), option = options().nth(index);
-        if ((await option.innerText()).startsWith('✓') !== chosen) await remotePress(h, leader, 'Circle', async () => (await option.innerText()).startsWith('✓') === chosen, `Toggle ${label}`);
+        if ((await option.innerText()).startsWith('✓') !== chosen) await remotePress(h, leader, 'Circle', async () => (await option.innerText()).startsWith('✓') === chosen, `Toggle ${label}`, { expect: 'value', delta: 'toggle' });
         if ((await option.innerText()).startsWith('✓')) selected.push(label);
       }
     }
     assert.deepEqual(selected.sort(), [...wanted].sort(), 'Exactly the requested categories are ticked in their verified TV tabs');
     for (const label of wanted) assert.ok(found.includes(label), `Missing TV category ${label}`);
-    await remotePress(h, leader, 'Cross', async () => !await categoryPanel().count(), 'Close categories');
+    await remotePress(h, leader, 'Cross', async () => !await categoryPanel().count(), 'Close categories', { expect: 'group' });
   }
   const refusal = () => h.host.locator('.setup-mirror-problem > [role="status"]');
   /** @param {string} label @param {'Left'|'Right'} direction */
   async function refuse(label, direction) {
     await focusSetting(h, leader, label);
     const before = await settingRow(h, label).locator('.setup-mirror-value > strong:not(.setup-value-outgoing)').innerText();
-    await remotePress(h, leader, direction, async () => await settingRow(h, label).getAttribute('data-refused') === 'true' && /Only \d+.*questions/.test(await refusal().innerText()), `Refuse ${label}`);
+    await remotePress(h, leader, direction, async () => await settingRow(h, label).getAttribute('data-refused') === 'true' && /Only \d+.*questions/.test(await refusal().innerText()), `Refuse ${label}`, { expect: 'state' });
     assert.equal(await settingRow(h, label).locator('.setup-mirror-value > strong:not(.setup-value-outgoing)').innerText(), before, 'Refusal preserves chosen value');
   }
   await h.step('Expand categories in D-424 tabs and contain scrolling above Who’s in', async () => {
     await resizeViewport(h.host, { width: 1920, height: 1080 });
     await focusSetting(h, leader, 'Categories');
-    await remotePress(h, leader, 'Circle', () => visible(categoryPanel()), 'Open category choices');
+    await remotePress(h, leader, 'Circle', () => visible(categoryPanel()), 'Open category choices', { expect: 'group' });
     await tab('Around the world');
     await check("R-04-setup.mjs assertion 180", async () => { assert.match(await options().first().innerText(), /^[✓□] Mixed$/); });
     await tab('Singapore');
@@ -194,16 +194,16 @@ export default async function setup(h) {
     await categoryFocus(1);
     const category = (await options().nth(1).innerText()).replace(/^[✓□]\s*/, '').trim();
     const before = (await options().nth(1).innerText()).startsWith('✓');
-    await remotePress(h, leader, 'Circle', async () => (await options().nth(1).innerText()).startsWith('✓') !== before, 'TV category tick changes');
-    await remotePress(h, leader, 'Cross', async () => !await categoryPanel().count(), 'Close categories');
+    await remotePress(h, leader, 'Circle', async () => (await options().nth(1).innerText()).startsWith('✓') !== before, 'TV category tick changes', { expect: 'value', delta: 'toggle' });
+    await remotePress(h, leader, 'Cross', async () => !await categoryPanel().count(), 'Close categories', { expect: 'group' });
     await check("Setup summary reflects toggled category", async () => { assert.equal((await settingRow(h, 'Categories').locator('dd').innerText()).includes(category), !before, 'Setup summary reflects toggled category'); });
     await h.host.emulateMedia({ reducedMotion: 'reduce' });
     try {
-      await remotePress(h, leader, 'Circle', () => visible(categoryPanel()), 'Reopen categories with reduced motion');
+      await remotePress(h, leader, 'Circle', () => visible(categoryPanel()), 'Reopen categories with reduced motion', { expect: 'group' });
       await tab('Around the world'); await categoryFocus(1);
       await check("Reduced-motion category focus moves without animation", async () => { assert.equal(await categoryPanel().evaluate(el => el.getAnimations({ subtree: true }).length), 0, 'Reduced-motion category focus moves without animation'); });
       await categoryGeometry(); await shot('categories-focus-reduced-tv', h.host);
-      await remotePress(h, leader, 'Cross', async () => !await categoryPanel().count(), 'Close reduced-motion categories');
+      await remotePress(h, leader, 'Cross', async () => !await categoryPanel().count(), 'Close reduced-motion categories', { expect: 'group' });
     } finally { await h.host.emulateMedia({ reducedMotion: 'no-preference' }); }
     await setCategories(h, leader, singapore);
     await check("R-04-setup.mjs assertion 209", async () => { assert.match(await settingRow(h, 'Categories').locator('dd').innerText(), /Singapore/); });

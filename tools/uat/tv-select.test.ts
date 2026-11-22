@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 import type { Page } from 'playwright';
 import type { Harness } from './harness';
 import type { UntilOptions } from './helpers';
-import { installMenuSends, captureControlTraffic, tvAction, rowDirection, valueDirection, waitSettingsSettled } from './tv-select';
+import { installMenuSends, captureControlTraffic, tvAction, rowDirection, valueDirection, waitSettingsSettled, assertRemoteEffect, remotePress } from './tv-select';
 const clockHost = () => ({ clock: { runFor: async () => undefined, install: async () => undefined, pauseAt: async () => undefined, resume: async () => undefined }, evaluate: async () => 100 });
 
 describe('D-355 TV navigation decisions', () => {
@@ -58,7 +58,7 @@ it('starts a settled game without setup rows using Circle (PLAT-022)', async () 
   };
   const button = { count: () => Promise.resolve(1), isVisible: () => Promise.resolve(true), click: () => { started = true; return Promise.resolve(); } };
   const phone = { locator: () => ({ count: async () => 0, locator: () => button }) };
-  const h = { step: (_label: string, action: () => Promise<void>) => action(), note: () => undefined, host, until: async (done: () => Promise<boolean>) => { expect(await done()).toBe(true); } };
+  const h = { step: (_label: string, action: () => Promise<void>) => action(), note: () => undefined, confirmStable: async () => true, check: async (_label: string, action: () => Promise<void>) => action(), host, until: async (done: () => Promise<boolean>) => { expect(await done()).toBe(true); } };
   await tvAction(h as unknown as Harness, phone as unknown as Page, 'Start');
   expect(started).toBe(true);
 });
@@ -204,10 +204,10 @@ it.each([0, 1, 2])('PLAT-020 records %s presses and rejects a two-step highlight
   const button = { count: async () => 1, isVisible: async () => true, click: async () => { presses++; } };
   const phone = { locator: () => ({ count: async () => 0, locator: () => ({ getByRole: () => button }) }) } as unknown as Page;
   const h = { step: (_label: string, action: () => Promise<void>) => action(), host, confirmStable: (predicate: () => Promise<boolean>) => predicate(), note: (label: string, n: number) => notes.push([label, n]),
-    check: async (_label: string, assertion: () => unknown) => { try { assertion(); } catch (error) { faults.push(String(error)); } },
+    check: async (_label: string, assertion: () => Promise<void>) => { try { await assertion(); } catch (error) { faults.push(String(error)); } },
     until: async (done: () => Promise<boolean>) => { if (!await done()) throw new Error('phase wait timed out'); },
   } as unknown as Harness;
-  await remotePress(h, phone, 'Right', async () => moves === 0 || presses > 0, 'One game');
+  await remotePress(h, phone, 'Right', async () => moves === 0 || presses > 0, 'One game', { expect: 'move', delta: 1 });
   expect(notes).toEqual([['One game presses', moves === 0 ? 0 : 1]]);
   expect(faults).toHaveLength(moves === 2 ? 1 : 0);
 });
@@ -224,5 +224,46 @@ it.each([2, 6])('PLAT-020 reports all remote retries including exhaustion (ack o
   } as unknown as Harness;
   const result = remotePress(h, phone, 'Circle', async () => presses >= ackOn, 'Choose');
   if (ackOn > 5) await expect(result).rejects.toThrow('five presses'); else await result;
-  expect(notes).toEqual([['Choose presses', Math.min(ackOn, 5)]]);
+  expect(notes).toEqual([['Choose: undeclared effect; done predicate only (Circle)', 1], ['Choose presses', Math.min(ackOn, 5)]]);
+});
+
+
+describe('PLAT-020/025 declared remote effects', () => {
+  const before = { group: 'rows', index: 1, count: 4, wrap: false };
+  it('accepts exactly one highlight move', () => {
+    expect(() => { assertRemoteEffect({ expect: 'move', delta: 1 }, before, { ...before, index: 2 }, null, null, true); }).not.toThrow();
+  });
+  it('rejects highlight overshoot', () => {
+    expect(() => { assertRemoteEffect({ expect: 'move', delta: 1 }, before, { ...before, index: 3 }, null, null, true); }).toThrow('overshot');
+  });
+  it('accepts one value notch with stationary focus', () => {
+    expect(() => { assertRemoteEffect({ expect: 'value', delta: 1 }, before, before, 1, 2, true); }).not.toThrow();
+  });
+  it('rejects two value notches and focus drift', () => {
+    expect(() => { assertRemoteEffect({ expect: 'value', delta: 1 }, before, before, 1, 3, true); }).toThrow('one notch');
+    expect(() => { assertRemoteEffect({ expect: 'value', delta: 1 }, before, { ...before, index: 2 }, 1, 2, true); }).toThrow('moved the highlight');
+  });
+  it.each(['group', 'open'] as const)('accepts an expected %s and rejects a missing destination', kind => {
+    expect(() => { assertRemoteEffect({ expect: kind }, before, null, null, null, true); }).not.toThrow();
+    expect(() => { assertRemoteEffect({ expect: kind }, before, null, null, null, false); }).toThrow('remain present');
+  });
+  it('rejects unexpected group changes during navigation', () => {
+    expect(() => { assertRemoteEffect({ expect: 'move', delta: 1 }, before, { ...before, group: 'other', index: 2 }, null, null, true); }).toThrow('group change');
+  });
+  it('records a retry double move as a soft failure before returning', async () => {
+    let presses = 0;
+    const faults: string[] = [];
+    const host = { ...clockHost(), evaluate: async () => ({ ...before, index: 1 + presses }) };
+    const button = { count: async () => 1, isVisible: async () => true, click: async () => { presses++; } };
+    const phone = { locator: () => ({ count: async () => 0, locator: () => ({ getByRole: () => button }) }) } as unknown as Page;
+    const h = { host, step: (_label: string, action: () => Promise<void>) => action(), note: () => undefined,
+      confirmStable: async (done: () => Promise<boolean>) => { expect(await done()).toBe(true); },
+      check: async (_label: string, action: () => Promise<void>) => { try { await action(); } catch (error) { faults.push(String(error)); } },
+      until: async (done: () => Promise<boolean>) => { if (!await done()) throw new Error('phase wait timed out'); },
+    } as unknown as Harness;
+    await remotePress(h, phone, 'Down', async () => presses >= 2, 'retry', { expect: 'move', delta: 1 });
+    expect(presses).toBe(2);
+    expect(faults).toHaveLength(1);
+    expect(faults[0]).toContain('overshot');
+  });
 });

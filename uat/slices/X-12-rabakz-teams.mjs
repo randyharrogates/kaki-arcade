@@ -47,10 +47,10 @@ export default async function teamsAndClocks(h) {
     await h.host.clock.runFor(100); await delay(50);
   }
   /** Acknowledge a discrete selection before retrying; never repeat an unobserved toggle.
-   * @param {Page} phone @param {string} control @param {() => Promise<boolean>} done */
-  async function choose(phone, control, done) {
+   * @param {Page} phone @param {string} control @param {() => Promise<boolean>} done @param {import('../../tools/uat/tv-select').RemoteEffect} effect */
+  async function choose(phone, control, done, effect) {
     // D-355: wait for the console menu remote while advancing both paused clocks.
-    await remotePress(h, phone, /** @type {import('../../tools/uat/tv-select.ts').RemoteKey} */ (control), done, `${control} acknowledged`);
+    await remotePress(h, phone, /** @type {import('../../tools/uat/tv-select.ts').RemoteKey} */ (control), done, `${control} acknowledged`, effect);
   }
   /** @param {string} label @param {Page} [page] */
   async function shot(label, page = h.host) {
@@ -132,15 +132,15 @@ export default async function teamsAndClocks(h) {
     const leader = need(phones[0]);
     await leader.getByRole('button', { name: 'Pick a game', exact: true }).click();
     await until(() => h.host.locator('[data-game="tabao-rush"][data-focused="true"]').isVisible(), 'picker');
-    for (const game of ['peek-poker', 'rabakz']) await choose(leader, 'Right', () => h.host.locator(`[data-game="${game}"][data-focused="true"]`).isVisible());
-    await choose(leader, 'Circle', () => h.host.locator('.setup-mirror-row[data-field="timePerQuestion"]').isVisible());
+    for (const game of ['peek-poker', 'rabakz']) await choose(leader, 'Right', () => h.host.locator(`[data-game="${game}"][data-focused="true"]`).isVisible(), { expect: 'move', delta: 1 });
+    await choose(leader, 'Circle', () => h.host.locator('.setup-mirror-row[data-field="timePerQuestion"]').isVisible(), { expect: 'group' });
     await focusRow('[data-field="timePerQuestion"]');
     const time = h.host.locator('.setup-mirror-row[data-field="timePerQuestion"] dd');
     assert.match(await time.innerText(), /20 s/, 'Default clock is 20 s');
-    if (seconds !== 20) await choose(leader, seconds === 15 ? 'Left' : 'Right', async () => (await time.innerText()).includes(`${String(seconds)} s`));
+    if (seconds !== 20) await choose(leader, seconds === 15 ? 'Left' : 'Right', async () => (await time.innerText()).includes(`${String(seconds)} s`), { expect: 'value', delta: (['Up', 'Left'].includes(seconds === 15 ? 'Left' : 'Right') ? -1 : 1) });
     await shot(`${String(count)}-players-settings-${String(seconds)}s-tv`);
     await focusRow(':has(dt:text-is("○ Start"))');
-    await choose(leader, 'Circle', () => count > 4 ? h.host.locator('.team-quadrants').isVisible() : h.host.locator('.rz-question').isVisible());
+    await choose(leader, 'Circle', () => count > 4 ? h.host.locator('.team-quadrants').isVisible() : h.host.locator('.rz-question').isVisible(), { expect: 'group' });
     return leader;
   }
   /** @param {string} suffix */
@@ -216,7 +216,7 @@ export default async function teamsAndClocks(h) {
     const before = await view();
     if (before.phase === 'reveal') {
       await until(async () => { const v = await view(); return v.phase !== before.phase || v.round !== before.round; }, 'reveal finishes', 15000);
-    } else await choose(leader, 'Circle', async () => { const v = await view(); return v.phase !== before.phase || v.round !== before.round; });
+    } else await choose(leader, 'Circle', async () => { const v = await view(); return v.phase !== before.phase || v.round !== before.round; }, { expect: 'group' });
   }
   /** Read actual rendered bars and digits on BOTH devices, never infer phone time from host state. */
   async function clocks(label = 'clock') {
@@ -487,7 +487,7 @@ export default async function teamsAndClocks(h) {
     await check('X-12-rabakz-teams post-condition 361', async () => { assert.equal(await h.host.locator('.team-quadrant:not([data-empty="true"])').count(), 3); });
     await check('X-12-rabakz-teams post-condition 362', async () => { assert.equal(await h.host.locator('.team-quadrant[data-empty="true"]').count(), 1); });
     await shot('6-players-3-teams-default-quadrants-tv');
-    await choose(leader, 'Circle', () => h.host.locator('.rz-question').isVisible());
+    await choose(leader, 'Circle', () => h.host.locator('.rz-question').isVisible(), { expect: 'group' });
     await identities(6, 3, '6-players-default-3-teams');
     await check('X-12-rabakz-teams post-condition 366', async () => { assert.equal((await view()).totalSteps, 15 * 60); });
     await clocks('15s-question');
@@ -501,7 +501,7 @@ export default async function teamsAndClocks(h) {
     await shot(`${String(count)}-players-${String(split.length)}-teams-default-quadrants-tv`);
     await assign(count, split);
     const oracle = await answers(); assert.ok(Object.keys(oracle).length >= 10);
-    await choose(leader, 'Circle', () => h.host.locator('.rz-question').isVisible());
+    await choose(leader, 'Circle', () => h.host.locator('.rz-question').isVisible(), { expect: 'group' });
     for (let round = 1; round <= 10; round++) {
       await until(async () => { const v = await view(); return v.round === round && v.phase === 'question'; }, `question ${String(round)}`, 30000);
       const current = await view(), q = current.question; assert.ok(q);
