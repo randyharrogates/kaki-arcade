@@ -111,7 +111,7 @@ platform's blocked flag itself stays in platform and is not imported into sim-co
 and the deferred packets before that vector also carry neutral axes. This is a genuine
 first excursion from neutral under D-447, followed by neutral, so one replay is required.
 
-Round-two validation results and log paths: `docs/slices/C-105.r2.last.txt`.
+Round-two validation results and log paths: `uat/evidence/C-105-stick-flick-latch/r2/`.
 Requirement IDs: NET-005, PLAT-032, TR-064; D-355/D-447. Integration UAT/review pending.
 
 Round-two combined validation: 1,399 tests passed and one existing expected failure
