@@ -1,3 +1,7 @@
+import { writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { setTimeout as delay } from 'node:timers/promises';
+import { prepareController } from '../../tools/uat/controller';
 import { assertClockRunning, resumeClock } from '../../tools/uat/helpers';
 import { resizeViewport } from '../../tools/uat/viewport';
 import assert from 'node:assert/strict';
@@ -354,8 +358,46 @@ export default async function versusUat(h) {
     assert.ok(v.players.filter(p=>p.bot).every(p=>p.team===1));
     await h.shot('tv-3v1-ready-balances-to-3v3');
     const late=await h.newPhone();phones.push(late);await resizeViewport(late, {width:844,height:390});
-    await h.openJoin(late,'Late watcher');await late.getByRole('button',{name:'Join',exact:true}).click();
-    await h.until(()=>late.getByText('Watch until the next round',{exact:true}).isVisible(),{label:'Late phone watches',timeoutMs:30000});
+    // newPhone registers this page immediately: outer-step failureShots includes it.
+    const before=await view(h.host),started=performance.now();
+    /** @type {object[]} */ const states=[];
+    /** @type {string[]} */ const appFaults=[];
+    let signature='',motionDismissed=false,newIdentityChosen=false;
+    try {
+      await assertClockRunning(h.host,'3v3 late watcher');
+      await h.openJoin(late,'Late watcher');await late.getByRole('button',{name:'Join',exact:true}).click();
+      await h.until(async()=>{
+        const current=await view(h.host);
+        const state=await late.evaluate(()=>({url:location.href,text:document.body.innerText,
+          gameplay:!!document.querySelector('.phone-game-page'),
+          controls:[...document.querySelectorAll('.ka-layout-engine:not(.ka-layout-ghost) [data-part]')].map(n=>n.getAttribute('data-part'))}));
+        const next=JSON.stringify(state);
+        if(next!==signature){states.push({ms:performance.now()-started,...state,tick:current.tick,timer:current.timer,
+          watcher:current.players.find(p=>p.name==='Late watcher') ?? null});signature=next;}
+        // The app can offer an explicit identity choice after Join. Never claim an existing seat.
+        const fresh=late.getByRole('button',{name:"I'm new",exact:true});
+        if(!newIdentityChosen&&await fresh.isVisible()) {newIdentityChosen=true;await fresh.click();return false;}
+        const prompt=late.locator(`${engine} .ka-motion-parts`);
+        if(!motionDismissed&&await prompt.isVisible()) {
+          const watcher=current.players.find(p=>p.name==='Late watcher');
+          if(watcher?.spectating)appFaults.push(`Spectating Late watcher shown motion permission prompt at tick ${String(current.tick)}; WATCH_LAYOUT has no motion controls`);
+          await h.shot('phone-late-watcher-before-motion-dismissal',late,undefined,false);
+          await prepareController(late);motionDismissed=true;return false;
+        }
+        return late.getByText('Watch until the next round',{exact:true}).isVisible();
+      },{label:'Late phone watches (see late-watcher-diagnostics.json)',page:late,timeoutMs:30000});
+      // Sample real elapsed time independently of screenshots or a paused Playwright clock.
+      await delay(1200);
+    } finally {
+      const after=await view(h.host),ms=performance.now()-started;
+      const tickDelta=after.tick-before.tick,timerDelta=before.timer.remaining-after.timer.remaining;
+      if(ms>=1000&&after.phase==='play'&&(tickDelta<=0||timerDelta<=0||timerDelta!==tickDelta))
+        appFaults.push(`Versus clock failed: ${JSON.stringify({ms,before:{tick:before.tick,timer:before.timer},after:{tick:after.tick,timer:after.timer},tickDelta,timerDelta})}`);
+      const finalPhone=await late.locator('body').innerText().catch((/** @type {unknown} */ error)=>String(error));
+      await writeFile(join(h.evidence,'late-watcher-diagnostics.json'),JSON.stringify({states,finalPhone,motionDismissed,newIdentityChosen,
+        clock:{ms,before:{tick:before.tick,timer:before.timer,scores:before.kitchens.map(k=>k.score)},after:{tick:after.tick,timer:after.timer,scores:after.kitchens.map(k=>k.score)},tickDelta,timerDelta},appFaults},null,2));
+    }
+    assert.deepEqual(appFaults,[],'Late watcher / versus clock app faults; see late-watcher-diagnostics.json');
     const joined=await view(h.host);assert.equal(joined.cooks.length,6);assert.equal(joined.players.filter(p=>p.bot).length,2);
     assert.ok(joined.players.find(p=>p.name==='Late watcher')?.spectating);
     await h.shot('phone-mid-round-watcher-bots-retained',late);await h.shot('tv-mid-round-watcher-bots-retained');

@@ -1,0 +1,9 @@
+{
+  "tsc -b": "passed",
+  "tsc -b tsconfig.build.json": "passed",
+  "eslint uat/slices/X-13-wok-kaki-versus.mjs --max-warnings 0": "passed",
+  "lint:design": "passed (748 files)",
+  "slice import": "passed (1/1)",
+  "uat/perf": "not run: brief prohibits",
+  "git": "not run"
+}
