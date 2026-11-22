@@ -130,6 +130,7 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible, .pause-lev
 .results-winner .ka-chip { align-self: flex-start; }
 .results-winner p { font-size: var(--ka-type-34); }
 .winner-score { display: flex; align-items: center; gap: var(--ka-space-21); flex-wrap: wrap; font-size: var(--ka-type-55); }
+.winner-score .coop-score-phrase { white-space: nowrap; }
 .winner-score strong { font-family: var(--ka-font-mono); font-size: var(--ka-type-89); font-weight: var(--ka-weight-bold); }
 .winner-badges { display: flex; align-items: center; gap: var(--ka-space-13); }
 .winner-score .seat-number { flex-shrink: 0; width: var(--ka-space-144); height: var(--ka-space-144); font-size: var(--ka-type-89); }

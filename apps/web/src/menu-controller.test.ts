@@ -1,3 +1,4 @@
+import { layoutFor } from '@kaki/platform/layout';
 import { controllerLayout as rabakzLayout } from '../../../games/rabakz/src/rules/views';
 import { expect, it, vi } from 'vitest';
 import { createSoundEngine, soundLevels } from '@kaki/platform';
@@ -151,15 +152,15 @@ it('PLAT-025 D-359 team remotes fit both phone orientations, including leader ma
 });
 
 it('RZ-032 D-355 scoreboard leader receives a remote and other players receive no controls', () => {
-  // Production sends the same leader-audience Continue layout to both seats.
+  // The source layout declares both audiences; delivery filters before the phone sees it.
   const gameLayout = rabakzLayout({ round: 1, phase: 'scoreboard', players: [{info:{id:'p1'}}, {info:{id:'p2'}}] } as unknown as Parameters<typeof rabakzLayout>[0], 'p2');
-  expect(gameLayout.controls).toEqual([{kind:'options',id:'continue',audience:'leader',options:[{id:'next',label:'Continue'}]}]);
+  expect(gameLayout.controls).toEqual([{kind:'options',id:'continue',audience:'leader',options:[{id:'next',label:'Continue'}]}, {kind:'text',id:'header-heading',audience:'not-leader',text:'Watch the TV'}]);
   const base = {...phoneView('lobby'),connected:true,seat:1,phase:'playing' as const,gameLayout,picker:{v:1,t:'picker-state',revision:1,screen:'starting',game:{id:'rabakz',name:'Rabakz',blurb:'Trivia',min:2,max:8},leaderName:'Leader',reason:null,failed:false}} as Parameters<typeof controllerLayout>[0];
   expect(gameplayWatchHeading({...base,leader:false})).toBe('Watch the TV');
   expect(gameplayWatchHeading({...base,leader:true})).toBeUndefined();
   expect(menuScreen({...base,leader:true})).toBe(true);
   expect(menuScreen({...base,leader:false})).toBe(false);
-  expect(controllerLayout({...base,leader:false})?.controls).toEqual([]);
+  expect(controllerLayout({...base,leader:false})?.controls.map(c => c.id)).toEqual(['header-heading']);
   expect(controllerLayout({...base,leader:true})?.controls).toEqual(menuLayout.controls);
   expect(menuScreen({...base,leader:true,picker:{v:1,t:'picker-state',revision:1,screen:'starting',game:{id:'peek-poker',name:'Ali Bomb',blurb:'Cards',min:2,max:8},leaderName:'Leader',reason:null,failed:false}})).toBe(false);
 });
@@ -176,4 +177,19 @@ it('PLAT-022 CTRL-005 Results non-leaders have nothing to choose; game audiences
   expect(controllerLayout({...base, leader:true, phase:'playing',gameLayout})).toBe(gameLayout);
   expect(gameplayWatchHeading({...base, phase:'playing',gameLayout:{revision:4,controls:gameLayout.controls.filter(c=>c.id === 'leader')}})).toBeUndefined();
   expect(controllerLayout({...base, phase:'playing',gameLayout:{revision:4,controls:gameLayout.controls.filter(c=>c.id === 'leader')}})?.controls).toEqual([]);
+});
+
+it.each([false, true])('PLAT-022 RZ-032 scoreboard headings survive delivery filtering (teams=%s)', teams => {
+  const state = {round:1,phase:'scoreboard',teams,players:[{info:{id:'p1',...(teams ? {team:0} : {})}},{info:{id:'p2',...(teams ? {team:1} : {})}}]} as unknown as Parameters<typeof rabakzLayout>[0];
+  for (const leader of [true, false]) {
+    const id = leader ? 'p1' : 'p2';
+    const gameLayout = layoutFor(rabakzLayout(state, id), leader);
+    const view = {...phoneView('lobby'),connected:true,seat:leader ? 1 : 2,leader,phase:'playing' as const,gameLayout,
+      picker:{v:1,t:'picker-state',revision:1,screen:'starting',game:{id:'rabakz',name:'Rabakz',blurb:'Trivia',min:2,max:8},leaderName:'Leader',reason:null,failed:false}} as Parameters<typeof controllerLayout>[0];
+    expect(gameplayWatchHeading(view)).toBe(leader ? undefined : 'Watch the TV');
+    expect(menuScreen(view)).toBe(leader);
+    expect(controllerLayout(view)?.controls).toEqual(leader ? menuLayout.controls : gameLayout.controls);
+    expect(gameLayout.controls.map(c => c.id)).toEqual(leader ? ['continue'] : ['header-heading']);
+    expect(gameplayWatchHeading({...view,phase:'results'})).toBeUndefined();
+  }
 });

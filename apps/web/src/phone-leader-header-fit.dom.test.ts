@@ -21,7 +21,7 @@ it('PLAT-022 CTRL-001 CTRL-002 CTRL-005 TR-064 C-94 cook-long Cloud Noodle prior
       if (id !== entry) return;
       return `import {render} from 'preact';
         import {GameController} from '${path('./phone-route.tsx')}';
-        window.draw = ({leader,screen}) => {
+        window.draw = ({leader,screen,teams}) => {
           const cook = screen === 'cook' || screen === 'cook-long';
           const theme = cook ? 'tabao-rush' : screen === 'ali-selection' ? 'peek-poker' : 'rabakz';
           const view = {connected:true,seat:leader?1:2,name:screen === 'cook-long' ? 'Cloud Noodle' : 'R19Mango',colour:'var(--ka-seat-1)',leader,
@@ -29,7 +29,8 @@ it('PLAT-022 CTRL-001 CTRL-002 CTRL-005 TR-064 C-94 cook-long Cloud Noodle prior
             picker:{game:{id:theme},screen:screen.endsWith('selection') ? 'start' : undefined},
             resultStats:[{label:'Score',value:999999}],
             gameLayout:{revision:1,controls:[{kind:'options',id:'continue',audience:'leader',options:[{id:'next',label:'Continue'}]}]},
-            gamePrivateView:{revision:1,blocks:[]}};
+            gamePrivateView:{revision:1,blocks:[],...(screen === 'scoreboard' && teams ? {headerBadge:{text:'Red team',colour:'seat-1'}} : {})}};
+          if(screen === 'scoreboard' && !leader) view.gameLayout = {revision:1,controls:[{kind:'text',id:'header-heading',audience:'not-leader',text:'Watch the TV'}]};
           if(cook) view.gameLayout = {revision:1,controls:[
             {kind:'text',id:'header-heading',text:screen === 'cook-long' ? 'Songkok · ○ to take' : 'Cap · ○ to take'},
             {kind:'stick',id:'move'},
@@ -57,25 +58,29 @@ it('PLAT-022 CTRL-001 CTRL-002 CTRL-005 TR-064 C-94 cook-long Cloud Noodle prior
     }
     await page.addScriptTag({ type: 'module', content: chunk.code });
     await page.waitForFunction(() => typeof Reflect.get(window, 'draw') === 'function');
-    for (const [width, height] of [[667, 375], [844, 390], [390, 844], [375, 667], [360, 780]] as const) for (const leader of [true, false]) for (const screen of ['cook', 'cook-long', 'rabakz-selection', 'ali-selection', 'scoreboard', 'results']) {
+    for (const [width, height] of [[667, 375], [844, 390], [390, 844], [375, 667], [360, 780]] as const) for (const leader of [true, false]) for (const screen of ['cook', 'cook-long', 'rabakz-selection', 'ali-selection', 'scoreboard', 'results']) for (const teams of screen === 'scoreboard' ? [false, true] : [false]) {
       await page.setViewportSize({ width, height });
-      await page.evaluate(input => { (Reflect.get(window, 'draw') as (input: {leader: boolean; screen: string}) => void)(input); }, {leader, screen});
+      await page.evaluate(input => { (Reflect.get(window, 'draw') as (input: {leader: boolean; screen: string; teams: boolean}) => void)(input); }, {leader, screen, teams});
       const header = page.locator('.ka-controller-header');
       // Gameplay has Menu; selection/results have Leave; scoreboard leaders have both.
       await expect.poll(() => header.locator('button').allTextContents()).toEqual(screen === 'scoreboard' && leader ? ['Menu', 'Leave'] : screen === 'results' || screen.endsWith('selection') ? ['Leave'] : ['Menu']);
       await page.evaluate(() => document.fonts.ready);
+      if (screen === 'scoreboard') {
+        await expect.poll(() => header.locator('.ka-controller-heading').allTextContents()).toEqual(['Watch the TV']);
+        expect(await header.locator('.ka-controller-badge').allTextContents()).toEqual(teams ? ['Red team'] : []);
+      }
       if (screen === 'cook-long' && width === 390) {
         expect(await header.locator('.ka-controller-heading').evaluate(node => node.scrollWidth <= node.clientWidth)).toBe(true);
         const nickname = header.locator('.ka-controller-player strong');
         expect(await nickname.getAttribute('title')).toBe('Cloud Noodle');
         expect(await nickname.evaluate(node => node.scrollWidth > node.clientWidth && getComputedStyle(node).textOverflow === 'ellipsis' && getComputedStyle(node).overflowX === 'hidden')).toBe(true);
       }
-      if (evidenceDir) await page.screenshot({ path: join(evidenceDir, `${screen}-header-${String(width)}x${String(height)}-${leader ? 'leader' : 'follower'}.png`) });
+      if (evidenceDir) await page.screenshot({ path: join(evidenceDir, `${screen}-header-${String(width)}x${String(height)}-${leader ? 'leader' : 'follower'}-${teams ? 'teams' : 'players'}.png`) });
       await expect.poll(() => header.evaluate(header => {
         const failures: string[] = [];
         if (header.getBoundingClientRect().height !== 50) failures.push('header height');
         const frame = header.getBoundingClientRect();
-        const elements = [...header.querySelectorAll<HTMLElement>('.ka-controller-seat, .ka-controller-player strong, .ka-controller-heading, .ka-controller-link, button')];
+        const elements = [...header.querySelectorAll<HTMLElement>('.ka-controller-seat, .ka-controller-player strong, .ka-controller-badge, .ka-controller-heading, .ka-controller-link, button')];
         for (const node of elements) {
           const box = node.getBoundingClientRect();
           const label = node.getAttribute('class') ?? node.textContent;
@@ -110,7 +115,7 @@ it('PLAT-022 CTRL-001 CTRL-002 CTRL-005 TR-064 C-94 cook-long Cloud Noodle prior
           if (Math.min(a.right, b.right) > Math.max(a.left, b.left) && Math.min(a.bottom, b.bottom) > Math.max(a.top, b.top)) failures.push(`overlap ${node.className}/${other.className}`);
         }
         return failures;
-      }), { message: `${String(width)}x${String(height)} leader=${String(leader)} screen=${screen}` }).toEqual([]);
+      }), { message: `${String(width)}x${String(height)} leader=${String(leader)} screen=${screen} teams=${String(teams)}` }).toEqual([]);
     }
   } finally { await browser.close(); }
 }, 120000);
