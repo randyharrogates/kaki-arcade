@@ -23,14 +23,25 @@ export function hitBox(element: Element): ReturnType<typeof unionBox> {
   if (!Object.values(target).every(Number.isFinite)) throw new Error('Unresolved ::after target geometry');
   return unionBox(rect, target);
 }
-/** Measure actual text, excluding pseudo-elements which inflate scroll dimensions. */
+/** Text may exceed its line box vertically without being clipped (font glyph metrics).
+ * Keep horizontal containment and inspect every actual clipping ancestor. */
 export function labelClipped(element: Element, tolerance = 1) {
   const box = element.getBoundingClientRect();
   const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
   for (let text = walker.nextNode(); text; text = walker.nextNode()) {
     const range = document.createRange(); range.selectNodeContents(text);
-    if ([...range.getClientRects()].some(r => r.width > 0 && r.height > 0 &&
-      (r.left < box.left - tolerance || r.top < box.top - tolerance || r.right > box.right + tolerance || r.bottom > box.bottom + tolerance))) return true;
+    for (const r of range.getClientRects()) {
+      if (!r.width || !r.height) continue;
+      if (r.left < box.left - tolerance || r.right > box.right + tolerance) return true;
+      for (let ancestor: Element | null = text.parentElement; ancestor; ancestor = ancestor.parentElement) {
+        const style = getComputedStyle(ancestor), clip = /^(hidden|clip|auto|scroll)$/;
+        const bounds = ancestor.getBoundingClientRect();
+        const x = clip.test(style.overflowX), y = clip.test(style.overflowY);
+        if ((x && (ancestor.scrollWidth > ancestor.clientWidth + tolerance || r.left < bounds.left - tolerance || r.right > bounds.right + tolerance)) ||
+            (y && (ancestor.scrollHeight > ancestor.clientHeight + tolerance || r.top < bounds.top - tolerance || r.bottom > bounds.bottom + tolerance)) ||
+            (style.textOverflow === 'ellipsis' && ancestor.scrollWidth > ancestor.clientWidth + tolerance)) return true;
+      }
+    }
   }
   return false;
 }

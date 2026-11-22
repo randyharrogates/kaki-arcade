@@ -45,7 +45,9 @@ export async function chooseLevel(h,leader,selection=0) {
   }
   assert.equal(await cards.nth(index).getAttribute('aria-current'),'true');
   const kitchen=h.host.getByRole('region',{name:'Cook picker'});
-  await leader.evaluate(()=>{
+  const development=await h.host.evaluate(()=>Reflect.has(document.querySelector('[data-tr-texture-bytes]') ?? {},'__trView'));
+  const build=development?'development':'production';
+  if(development)await leader.evaluate(()=>{
     if(Reflect.has(window,'x14ChooseWire'))return;
     /** @type {string[]} */ const wire=[];
     Reflect.set(window,'x14ChooseWire',wire);
@@ -70,16 +72,25 @@ export async function chooseLevel(h,leader,selection=0) {
       const sameCard=await cards.nth(index).isVisible() && await cards.nth(index).getAttribute('aria-current')==='true';
       if(attempt===1 || !sameCard) {
         await h.shot('choose-level-picker-entry-failure');
-        const wire=await leader.evaluate(()=>/** @type {unknown} */ (Reflect.get(window,'x14ChooseWire')));
-        throw new Error(`Picker missing after Choose; current view=${JSON.stringify(await view(h.host))}; sent receipts/revisions=${JSON.stringify(wire)}`,{cause:error});
+        const diagnostics=development?{view:await view(h.host),wire:await leader.evaluate(()=>/** @type {unknown} */ (Reflect.get(window,'x14ChooseWire')))}:undefined;
+        throw new Error(`Picker missing after Choose; build=${build}; diagnostics=${JSON.stringify(diagnostics)}`,{cause:error});
       }
     }
   }
   await kitchen.waitFor();
-  const entry=await view(h.host);
-  const wire=await leader.evaluate(()=>/** @type {unknown} */ (Reflect.get(window,'x14ChooseWire')));
-  if(entry.picks?.[0]?.ready)await h.shot('choose-level-ready-on-entry-app-fault');
-  assert.equal(entry.picks?.[0]?.ready,false,`app fault: leader Ready on picker entry after single Choose; view=${JSON.stringify(entry)}; sent receipts/revisions=${JSON.stringify(wire)}`);
+  // Observe the same public readiness signals in both builds; never rely on a dev hook.
+  await leader.locator('.ka-controller-heading').filter({hasText:/○ to take|Ready/}).waitFor();
+  const statuses=await kitchen.locator('.tr-cook-card .tr-cook-taken').allTextContents();
+  const heading=await leader.locator('.ka-controller-heading').innerText();
+  const entry=development?await view(h.host):undefined;
+  const wire=development?await leader.evaluate(()=>/** @type {unknown} */ (Reflect.get(window,'x14ChooseWire'))):undefined;
+  const message=`app fault: leader Ready on picker entry after single Choose; build=${build}; TV statuses=${JSON.stringify(statuses)}; phone heading=${JSON.stringify(heading)}; view=${JSON.stringify(entry)}; sent receipts/revisions=${JSON.stringify(wire)}`;
+  const tvNotReady=statuses.length===8 && !statuses.some(status=>status.trim()==='✓ Taken · Seat 1');
+  const phoneNotReady=heading.includes('○ to take') && !heading.includes('Ready');
+  if(!tvNotReady || !phoneNotReady || (development && entry?.picks?.[0]?.ready!==false))await h.shot('choose-level-ready-on-entry-app-fault');
+  assert.ok(tvNotReady,message);
+  assert.ok(phoneNotReady,message);
+  if(development)assert.equal(entry?.picks?.[0]?.ready,false,message);
   // Visible kitchen controls imply its assets and mount are ready, in production too.
   await h.host.locator('[data-tr-texture-bytes]').filter({has:h.host.locator('.tr-cook-picker:not([hidden])')}).waitFor();
 }

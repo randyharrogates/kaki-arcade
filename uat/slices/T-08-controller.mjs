@@ -1,6 +1,4 @@
 import { faceStation } from '../../tools/uat/walk';
-import { FIRST_KITCHEN } from '../../games/tabao-rush/src/levels/catalogue';
-import { compileLevel } from '../../games/tabao-rush/src/levels/loader';
 import { measureHitBox } from '../../tools/uat/hit-box';
 import { placeController, motionStatusHeight } from '../../packages/platform/src/game/private-placement';
 import { EMPTY_SETUP } from '../../packages/platform/src/index';
@@ -10,7 +8,7 @@ import { resizeViewport } from '../../tools/uat/viewport';
 import { tvAction } from '../../tools/uat/tv-select';
 import { chooseLevel } from './T-17-one-level.mjs';
 import assert from 'node:assert/strict';
-/** @typedef {{cooks: readonly import('../../games/tabao-rush/src/index.ts').Cook[], items: readonly import('../../games/tabao-rush/src/index.ts').Item[], actSeen?: boolean, tick: number}} View */
+/** @typedef {{level: import('../../games/tabao-rush/src/rules/state').Level, cooks: readonly import('../../games/tabao-rush/src/index.ts').Cook[], items: readonly import('../../games/tabao-rush/src/index.ts').Item[], actSeen?: boolean, tick: number}} View */
 /** @param {import('playwright').Page} page */
 async function view(page) {
   return page.evaluate(() => /** @type {{__trControllerView: View}} */ (/** @type {unknown} */ (window)).__trControllerView);
@@ -116,15 +114,12 @@ export default async function controller(h) {
   } finally { await phone.mouse.up(); }
   const moved=(await view(h.host)).cooks[0];assert.ok(moved);assert.ok(moved.x>before.x);
   await h.shot('tv-stick-moved');
-  // Walk to the cucumber crate using feedback from the public view and real stick input.
-  for(let attempt=0;attempt<12;attempt++) {
-    const cook=(await view(h.host)).cooks[0];assert.ok(cook);
-    const dx=3.5-cook.x;
-    if(Math.abs(dx)<0.06)break;
-    await stick(phone,Math.sign(dx),0,Math.min(200,Math.abs(dx)/3*1000));
-  }
+  // Route to the crate's standing tile before facing it; x=3.5 is one column east.
+  const level = (await view(h.host)).level;
+  const crate = level.tiles.findIndex(tile => tile.kind === 'station' && tile.ingredient === 'cucumber');
+  assert.ok(crate >= 0, 'Shipped level has a cucumber crate');
   await faceStation(h.host,phone,async()=>{const current=(await view(h.host)).cooks[0];assert.ok(current);return current;},
-    compileLevel(FIRST_KITCHEN),13,{x:0,y:-1});
+    level,crate,{x:0,y:-1});
   await phone.getByRole('button',{name:'Pick up',exact:true}).click();
   await h.host.waitForFunction(()=>/** @type {{__trControllerView:View}} */ (/** @type {unknown} */ (window)).__trControllerView.items.some(i=>i.place.kind==='held'&&i.place.cook==='seat-1'));
   await stick(phone,0,1,89);

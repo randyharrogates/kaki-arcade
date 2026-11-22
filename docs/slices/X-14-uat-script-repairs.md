@@ -2641,3 +2641,413 @@ Validation: both pnpm exec tsc -b and pnpm exec tsc -b tsconfig.build.json
 passed; changed-file ESLint passed with zero warnings; design lint passed
 (748 files); loadcheck loaded all four changed slice modules. Checks used
 VITEST_MAX_WORKERS=2 and PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false.
+
+## Round 51 — C-09, C-12 and C-17 rerun 9 repairs
+
+Requirements: PLAT-024 / CTRL-009 (keyboard), PLAT-008 / RZ-014 /
+PP-013 (late join); C-09 retains its existing picker requirement scope.
+Read the round 49 brief and rerun9 findings. No C-77 app polish changes.
+
+C-09 waits for the expanded tile, existing passive animation-settling/final
+layout check, and fonts before the single-shot heading and picture/copy
+geometry checks. The picture/copy bottom-edge tolerance remains ≤1 px.
+
+C-12 selects Rabakz by data-game using keyboard navigation, checks the
+focused tile and expanded game identity before Start, in both branches.
+Before the two-phone Rabakz flow it now enters Wok Kaki by keyboard and
+waits 15 seconds on level select, matching the settled failure observation.
+It writes level-select-geometry.json and 25-host-keyboard-level-select-geometry
+in the run evidence directory. These record screen/header/first-card/all-card
+rects, scroll offsets and computed transforms for the screen and every
+ancestor, document scroll offsets and the active element. The assertion
+requires header top 0–89 px and all eight cards inside 1920×1080. A failure
+is labelled APP FAULT, retained, and thrown after the remaining keyboard
+checks rather than hiding it or abandoning the Rabakz route.
+
+Read games/tabao-rush/host/level-select.css and level-select.ts first. The
+section is absolute top:0, 1920×1080, overflow:hidden, padding 55; update
+applies translateX(-50%) and scale only. Cards are articles without tabindex
+and this host code never focuses them. Thus this code does not itself set a
+vertical y≈600 offset. A positioned root/ancestor whose top is around 540
+would place the padded header around 595; an ancestor transform or scroll
+can also move the whole board. Native focus scrolling is a hypothesis to
+check against the active element and every ancestor's offsets, not an
+established cause. No scroll reset or transform override masks the fault.
+Visually inspected rerun9 C-12 17-host-failure.png: heading around y600 and
+first-row cards cut off at 1080 confirm the supplied layout symptom. Source
+evidence: ../X-14/uat/evidence/C-12-host-keyboard/rerun9-1122/17-host-failure.png;
+log: /tmp/claude-502-rerun9-logs/ (C-12 log ends waiting for .rz-question).
+New geometry measurements require the integrator's browser rerun.
+
+C-17 waits for the fixture's visible Console test game main, a positive
+public Steps counter, and absence of visible picker / Starting… before
+joining Cloud. The midGameJoin:false refusal assertions remain unchanged.
+
+### Close-out and Requests
+
+All three requested script items are repaired; no app code, dependencies,
+trackers or lockfile changed. The inherited brief forbids browser UAT,
+network, installs, DOM tests, full verify and git. A read-only git status was
+inadvertently run before the brief was read; no subsequent git operations
+or commit were performed. Integrator: rerun all three slices, inspect the
+new C-12 JSON/still, and file the level-select app fault if geometry fails;
+continue the other items regardless. No new runtime pass is claimed.
+
+The inspected supplied C-12 failure still is also preserved locally at
+uat/evidence/X-14-uat-script-repairs/round51/C-12-rerun9-host-failure.png.
+
+Validation: pnpm exec tsc -b and pnpm exec tsc -b tsconfig.build.json
+passed; changed-file ESLint passed; design lint passed (748 files);
+loadcheck loaded all three changed slices. Both pnpm environment constraints
+were applied. Initial diagnostic typing/lint errors were corrected before
+the final successful checks.
+
+## Round 52 — C-29d production cook-picker entry
+
+Requirements: existing T-17 cook-picker scope (TR-064, CTRL-009); C-29d production
+controller-chip coverage retains its existing requirement scope.
+
+chooseLevel now checks player-visible readiness in both builds: all eight
+TV cook-card status elements are present, none says `✓ Taken · Seat 1`,
+and the leader phone controller heading contains `○ to take` without
+`Ready`. The heading is awaited until the cook-picker status arrives;
+Ready is also accepted by that wait so a fault reaches the assertion.
+A readiness fault still captures choose-level-ready-on-entry-app-fault.
+No readiness assertion was relaxed.
+
+The host __trView hook is detected before Choose. Only when present does
+the helper install/read window wire diagnostics or read/assert the view's
+first pick readiness. Missing-picker and readiness assertion messages name
+build=development or build=production; readiness failures include TV status
+texts and the phone heading, plus development diagnostics when available.
+Production no longer dereferences an absent view or installs the wire tap.
+
+Searched every --production occurrence in the integrator's
+/private/tmp/claude-502/-Users-randy-projects-personal-web-apps-kaki-arcade/beb0dc14-07ad-4c13-b9a2-b0c8b2f1fc75/scratchpad/rerun9.zsh.
+There is exactly one: line 16, C-29d-production-chip --production --phones 3
+--frames --timeout-min 20 --max-mb 32 --out rerun9-1122. That slice imports
+chooseLevel directly and calls it at line 71. Its module loads successfully;
+the absent-hook path now omits all view/wire reads. Runtime confirmation is
+pending the integrator's browser rerun, not claimed from static validation.
+
+### Close-out and Requests
+
+Validation passed with VITEST_MAX_WORKERS=2 and
+PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false: both pnpm exec tsc -b and
+pnpm exec tsc -b tsconfig.build.json; ESLint on T-17-one-level.mjs with
+zero warnings; design lint (748 files); loadcheck (2/2: T-17-one-level and
+C-29d-production-chip).
+
+No app code, dependencies, lockfile or shared trackers changed. The inherited
+round 49 brief forbids browser UAT, network, installs, DOM tests and git;
+no runtime evidence or pass is claimed. A read-only git status was run before
+reading that brief; no further git operations or commit were performed.
+Integrator: rerun the sole production caller above and its development
+counterpart, inspect the evidence, and retain/report any readiness app fault
+while continuing the remaining slices.
+
+## Round 53 — R-02 fixture seam and R-04 face-button checks
+
+Requirements: R-02 RZ-003/RZ-005; R-04 retains RZ-001, RZ-010,
+RZ-011, RZ-012, PLAT-006 and PLAT-025. Read the round 49 brief,
+rerun9 notes and both supplied failure logs. Evidence references:
+../X-14/uat/evidence/R-02-phone-layouts/rerun9-1122/ and
+../X-14/uat/evidence/R-04-setup/rerun9-1122/; logs:
+/tmp/claude-502-rerun9-logs/R-02-phone-layouts.log and R-04-setup.log.
+
+R-02: inspected games/rabakz/dev/phone-long-options.ts (one readiness
+assignment) and installed Vite transformWithEsbuild: it selects the TS
+loader from the extension and passes code and resolved options to esbuild's
+transform. Offline transformation with the installed esbuild changes the
+assignment from single quotes to `document.documentElement.dataset.rzReady = "1";`.
+The route now matches either quote style and whitespace around the member
+access/assignment, requires exactly one match, and inserts the public-view
+observer before the unchanged matched assignment. Failure reports match
+count and a 200-character excerpt around the first rzReady occurrence
+(or the first 200 characters if absent). No network fetch was performed
+during this repair; the existing browser route interception remains for UAT.
+An offline check of the actual slice regex passed against the fixture source,
+esbuild TS output and a spaced/double-quoted variant, and verified duplicate
+and wrong-value rejection.
+
+R-04: read controller-kit layout.css, including D-328's face content-box
+sizing, and DESIGN.md §6 before changing the check. Applied §6's rule:
+“Colours, type and motion use the tokens in §4, with no one-off values.”
+Section 4 explicitly permits phone type sizes “13, 21, 34, 55 and 89 px
+(D-056); no 15 or 44.” The kit uses a 13 px face caption and a symbol
+sized min(55 px, 45cqmin). Face captions now require at least 13 px,
+measured on their actual span; text buttons retain the 21 px minimum.
+Each face additionally requires a visible SVG, including opacity/visibility,
+inside the face bounds and at least the kit's symbol size on both axes.
+The size floor uses the face content box, allowing only 1/64 px for browser
+layout rounding. Missing captions/symbols fail. Diagnostics include the
+symbol floor and rectangle. Existing hit-target, clipping and viewport
+checks remain in place; no app code changed.
+
+### Close-out and Requests
+
+Both requested script repairs are complete. Validation passed with
+VITEST_MAX_WORKERS=2 and PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false:
+both pnpm exec tsc -b and pnpm exec tsc -b tsconfig.build.json;
+changed-file ESLint (zero warnings); design lint (748 files); and
+loadcheck (2/2 slice modules). The initial ESLint complaint about DOMRect's
+untyped toJSON result was resolved by explicitly recording numeric fields.
+
+No runtime pass is claimed. The inherited brief forbids network, browser
+UAT/perf, DOM tests, installs and git; no full verify or commit was run.
+Read-only git status/branch checks were inadvertently run before reading
+that brief; no subsequent git operation was performed. No app code,
+dependencies, lockfile or shared trackers changed. Integrator: rerun R-02
+and R-04, inspect the screenshots, retain any app fault with evidence and
+continue the remaining checks. Existing supplied evidence was not modified.
+
+## Round 54 — R-06 visible text fit and R-08 required teams
+
+Requirements: R-06 retains RZ-013, RZ-015 and DATA-002. Read R-08's own
+header before choosing the required-team route: “RZ-001–016, RZ-020,
+RZ-026, RZ-030–034, PLAT-025/033.” Keeping the seven initial phones and
+question-two eighth-phone newcomer preserves that capacity, privacy,
+next-question admission (RZ-014), reload and complete-match coverage
+(PLAT-033), together with the existing team identity and scoring checks.
+The alternative of reducing free-for-all to four phones would drop the
+existing eight-player coverage. Both eight-phone flag variants now exercise
+required teams; the one-phone score attack remains solo.
+
+Read docs/games/rabakz.md RZ-012: “Free-for-all for 1 to 4 players. With
+**5 or more players the match is played in teams**”. RZ-014 says: “A player
+who joins mid-match enters at the next question with a score of 0.”
+Read games/rabakz/src/meta.ts: `teamsFromPlayers: 5`. The settings code in
+apps/web/src/host.ts updateSettingsView computes `forced` with
+`teamsRequired(...)`, sets `teamsLocked: forced` and
+`enabled: forced || leaderTeamsChoice || game?.teams === 'required'`, and
+builds `Teams are on for ${String(game.teamsFromPlayers)} or more players`.
+apps/web/src/game-setup-route.tsx renders `setup.enabled ? 'On' : 'Off'`
+and appends `setup.teamsLocked && ' · Required'`. Thus the displayed rule is
+“On · Teams are on for 5 or more players · Required”. R-08 now asserts that
+copy, drives team setup Start and asserts the game ran in teams through
+its existing public-view, phone badge, scoreboard and podium checks.
+It retains the follower refusal and exactly-one accepted leader Start
+receipt assertions. Receipt capture is installed for solo as well as teams;
+the Start failure wrapper always includes receipts and every phone's sent
+and received wire, including failures entering team setup.
+
+Read both rerun9 logs and opened the supplied TV failure stills:
+../X-14/uat/evidence/R-06-solo-best/rerun9-1122/36-host-failure.png shows
+“Best 1550” intact on one line; the logged element has visible overflow,
+scrollHeight 37 versus clientHeight 34, inside parent bottom 102.
+../X-14/uat/evidence/R-08-full-match/rerun9-1122/01-host-failure.png shows
+“Pick a side” with four teams and seven players. These are script failures,
+not evidence of an app fault. Logs are in /tmp/claude-502-rerun9-logs/.
+Existing evidence was not modified.
+
+R-06 retains font-size and one-line assertions, raw scroll/client metrics,
+overflow modes and element/parent rectangles. It now records Range client
+rectangles, header geometry and overflow diagnostics for every ancestor up
+to the header. A failure requires clipping overflow with scroll excess over
+1 px, visible ellipsis, or Range rectangles outside the header or the
+1920×1080 TV's 55 px safe margin by over 1 px. Missing text rectangles fail.
+Line counting includes Range height as well as element height, so a fixed
+height cannot hide wrapping. Visible descender overflow alone is allowed;
+no CSS, font floor or clipping tolerance was changed.
+
+### Close-out and Requests
+
+Validation uses VITEST_MAX_WORKERS=2 and
+PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false. Both TypeScript builds, changed-file
+ESLint with zero warnings, design lint (748 files) and loadcheck (2/2 modules)
+passed. A nullable ancestor traversal type error in the first attempt was
+fixed; final edits were rechecked.
+
+No runtime pass is claimed. The inherited round 49 brief forbids browser
+UAT/perf, DOM tests, network, installs and git; no full verify or commit was
+run. Read-only status/branch checks were inadvertently run before reading
+that brief; no further git operation was performed. No app code,
+dependencies, lockfile or shared trackers changed. Integrator: rerun R-06,
+R-08 solo and both eight-phone flag variants, inspect the generated evidence,
+and record any genuine app fault with evidence while continuing the run.
+
+## Round 55 — seeded pictures, final phones and station approach
+
+Requirements: RZ-002/RZ-021/RZ-024 (R-13), RZ-016/RZ-031/RZ-032 and
+PLAT-022 (R-19), TR-001 and the existing T-08 controller requirements.
+Read the round 49 brief, rerun9 findings, relevant logs, Rabakz rules views,
+apps/web/src/menu-controller.ts and phone-route.tsx, walk.ts, FIRST_KITCHEN
+and its compiler. Opened the supplied R-19 TV failure still: “R19Noodle”
+breaks before its final “e”. This is app fault C-82. A copy is saved at
+uat/evidence/X-14-uat-script-repairs/round55/C-82-supplied-rerun9.png;
+the original rerun9 evidence remains untouched.
+
+- R-13 derives picture round indices from the selection produced by the shipped
+  bank and production selector with the installed seed. Before Start it requires
+  at least three picture questions, then plays through the third picture index,
+  bounded by the recorded match length. The real-question ID checks, distinct
+  photos, preload checks, and timer-expiry abstention between pictures remain.
+- R-19 final shell Results now checks the leader's D-pad, Choose and Back
+  (exactly six layout buttons) and Leave. The follower no longer waits for
+  “Watch the TV”: menuScreen(results) is true for every seat, but
+  controllerLayout explicitly returns empty controls for a non-leader outside
+  pause/team setup. The route displays “R19Mango chooses” and personal stats.
+  Both those follower properties are asserted; the scoreboard's separate
+  Watch-the-TV expectation remains. This distinction follows the code rather
+  than giving followers leader controls. Place and Score assertions remain.
+- R-19 checks every word's Range rectangles in the shell winner h1, allowing
+  actual non-wrapping ellipsis. A word whose ink occupies multiple y positions
+  fails as C-82. Every mode saves `<mode>-winner-heading.json`; failures save
+  `<mode>-app-fault-C-82-winner-heading` screenshots, accumulate as app faults,
+  and are reported after remaining phone and teams checks. No app code changed.
+- T-08's x-only approach aimed at x=3.5, while rerun9's station 13 was at
+  (2,1). The old dominant-axis face hold therefore went west along row 2,
+  never north into the station, and reached x=0.2 at the wall. faceStation now
+  derives the standing side from the station facing (caller direction remains
+  the fallback for levels without facing metadata), routes over floor to that
+  adjacent tile's centre, and only then holds the inward direction until the
+  authoritative targetTile equals the station. The original non-response app
+  fault diagnostic and pointer release remain. T-08 reads its actual public
+  level and locates the cucumber crate, replacing the imported catalogue level
+  and fixed station index; this also handles the shipped level layout in rerun9.
+  Walking tests cover the east-of-station route and facing metadata as well as
+  delayed host consumption and blocked-station diagnostics.
+
+### Close-out and Requests
+
+Validation: VITEST_MAX_WORKERS=2, PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false;
+walk.test.ts passed (9 tests), both TypeScript builds passed, changed-file
+ESLint passed with zero warnings, design lint passed (748 files), and all
+three changed slice modules passed loadcheck. Initial ESLint flagged a
+redundant optional chain; corrected it. Initial loadcheck invocation omitted
+file paths; reran with the required paths successfully.
+
+The inherited brief forbids browser UAT/perf, DOM tests, installs, network,
+full verify and git. No runtime pass or commit is claimed. An initial read-only
+git status was run before the inherited brief was read; no git mutation was
+performed. No app code, shared trackers, dependencies or lockfile changed.
+T-10/T-17 Ready assertions remain unchanged: C-81 is an app fault.
+Integrator: rerun R-13 (two phones), R-19 (three phones, both modes) and T-08
+(two phones), inspect new evidence and retain C-82/C-81 as app faults while
+continuing other items.
+
+## Round 56 — heading glyph metrics and portrait Rabakz controllers
+
+Requirements: PLAT-024/CTRL-009 (X-11); CTRL-001/CTRL-002, RZ-012/RZ-016
+and PLAT-025 (X-12). Read the round 49 brief, rerun8 notes, both supplied
+rerun9 logs, DESIGN §4.4, DECISIONS, ARCHITECTURE's four-option placement
+section and controller-kit shell implementation/tests. Opened all four named
+stills (X-11 27/28; X-12 22/24). The X-11 heading is whole; its logged
+75 px Range rect extends above/below a 55 px line box with visible overflow.
+That alone is not clipping.
+
+The shared tools/uat/hit-box.ts labelClipped helper had this false positive.
+Its other consumers include X-11 phone controls/results, X-12 fits, K-04,
+K-05 and R-04. Fixed once there: retain horizontal text containment; inspect
+text ancestors for hidden/clip/auto/scroll overflow with scroll/client excess
+or text outside the clipping bounds, and detect overflowing ellipsis.
+Visible vertical font metrics alone no longer fail. A non-DOM unit regression
+uses the logged heading geometry and checks all four clipping modes,
+ellipsis and real horizontal clipping. X-11 additionally requires nonempty
+text rectangles and checks them against the 55 px TV safe margin (1 px
+tolerance); its single-line and Circle-suffix expectations remain.
+
+Portrait rule: D-095 says, “the turn-sideways prompt applies only once a game
+controller is shown.” DESIGN §4.4 sets control floors and delegates Rabakz
+play views to D-203/D-235; it does not require portrait gameplay access.
+ARCHITECTURE says, “Portrait four-option placement stacks the private panel,
+answers and optional single action”. This describes the placement algorithm,
+not whether the shell exposes gameplay in portrait. controller-kit shell.css
+explicitly hides .ka-controller-play and shows .ka-controller-portrait in
+portrait; its exception states, “Only explicit selection remotes keep controls
+available in portrait.” shell.ts supplies “Turn your phone sideways”; shell.test.ts
+requires an explicit selectionRemote attribute for portrait access.
+Thus X-12 sizes now asserts that exact visible prompt, hidden play area and
+prompt fit at 390×844. It does not assess the hidden layout's data-fits there.
+Landscape still requires four answers, answer/private-panel fit and layout
+fit. Header fit is checked independently at every size, including portrait.
+
+C-83 is an app fault, confirmed visually: supplied 24 shows only “Re” of the
+team chip and no player name at 390×844; supplied 22 shows “Red team” flush
+against its right edge at 667×375. Copies are saved under
+uat/evidence/X-14-uat-script-repairs/round56/C-83-supplied-390x844.png
+and C-83-supplied-667x375.jpg; source evidence is untouched.
+X-12 records header JSON per size (chip text rectangles, padded interior,
+clipping and name visibility), asserts chip text retains its padding and the
+player name has visible text, and saves C-83 screenshots on failure. A
+shortened player name may ellipsise, but its first character must be visible
+inside clipping ancestors. Header faults accumulate independently and are
+reported as app faults after the remaining checks; they do not abort the
+portrait or answer matrix. No app code changed.
+
+### Close-out and Requests
+
+Validation uses VITEST_MAX_WORKERS=2 and
+PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false. The helper test passes (3 tests).
+Initial type-checking found nullable padding-box accesses; corrected by
+capturing the narrowed box before the callback. Final validation results
+are recorded below.
+
+The inherited brief forbids browser UAT/perf, DOM tests, installs, network,
+full verify and git. No browser pass or commit is claimed. An initial
+read-only git status was inadvertently run before reading that brief; no
+git mutation was performed. No shared trackers, dependencies, lockfile or
+app code changed. Integrator: rerun X-11 and X-12, inspect generated evidence,
+and keep C-83 as an app fault while continuing the remaining items.
+
+Final checks passed: both `pnpm exec tsc -b` and
+`pnpm exec tsc -b tsconfig.build.json`; ESLint on all four changed code/test
+files with zero warnings; design lint (748 files); loadcheck (2/2 changed
+slice modules). The helper regression finished with 3/3 tests passing.
+
+## Round 57 — X-13 natural-round clock handoff
+
+Requirements: TR-052/TR-053/TR-056/TR-058 (X-13). Read the inherited round
+49 brief, required repository documents, core.ts deadline, harness.ts until
+forwarding/frameStrip, helpers.ts clock tracking and X-13 press/flight/finish.
+Inspected the supplied 28-host-failure.png: TV time is 0:45. Copied that still
+and the supplied log to uat/evidence/X-14-uat-script-repairs/round57/.
+
+The current flight/frameStrip uses Node delays and does not itself install or
+pause a clock. remotePress installs, pauses and restores the prior pause state.
+X-13 gameplay press also called runFor(100), which implicitly installs a clock
+without the tracker knowing. Read the installed Playwright 1.64 implementation:
+runFor temporarily disables real-time sync and restores it; it does not itself
+leave a running clock paused. The old until error always said “paused TV clock”
+even when its tracked state was running. Simulated 0 ms means until did not
+advance a tracked paused clock. Thus the supplied log does not prove a pause
+leak, and a performance cause remains possible; no app fault is inferred from
+that misleading label alone.
+
+Removed gameplay press's manual runFor: acknowledgement now uses the existing
+bounded until predicate. Track implicit installation through runFor and resume.
+The throw capture explicitly resumes an installed clock before sampling and in
+a finally after releasing the phone, including capture failure. Fresh pages do
+not acquire a clock just to capture frames. finish starts with a fail-fast guard:
+reject a tracked pause before reading the game, then check page performance.now
+advances across a 100 ms Node delay to catch an untracked frozen clock too.
+It cannot silently enter until's paused-clock stepping for a paused start.
+until's diagnostic now says paused only when the tracked host clock is paused.
+
+Keep the natural 210-second round assertion and 240000 ms bound. In a finally,
+finish logs real seconds, game seconds, their ratio and remaining game seconds,
+using the public timer's 60 steps per second (platform STEP_MS = 1000/60).
+These notes survive timeout and use the latest observed public timer. A results
+ranking sets remaining to zero. Existing bot-progress and flight assertions are
+unchanged. A fresh unloaded run with a low ratio is a performance diagnostic;
+it must not be made to pass by extending the round timeout.
+
+### Close-out and Requests
+
+Validation: VITEST_MAX_WORKERS=2, PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false;
+helpers.test.ts and tv-select.test.ts pass (40 tests); both TypeScript builds
+pass; changed-file ESLint passes with zero warnings; design lint passes (748
+files); X-13 module loadcheck passes. Added non-DOM regressions for implicit
+installation, resume without installation, tracked/untracked pause rejection,
+and accurate running-clock timeout wording. Updated remote test clock doubles
+with runFor. Initial checks exposed spy wrapping, numeric-only note values and
+unnecessary optional checks; corrected before the successful checks.
+
+The inherited brief forbids browser UAT/perf, DOM tests, installs, network,
+full verify and git. No runtime pass or commit is claimed. An initial read-only
+git status ran before reading the inherited no-git instruction; no git mutation
+was performed. No app code, shared trackers, dependencies or lockfile changed.
+Integrator: rerun X-13 unloaded, inspect new throw strips and results evidence,
+and retain the unchanged timeout. If the game still advances slowly on a running
+clock, record the timing notes as a performance diagnostic and continue other
+UAT items; this round does not claim to repair an app performance fault.

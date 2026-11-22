@@ -5,7 +5,7 @@ import type { Page } from 'playwright';
 import { DEAD_ZONE, stickRadius } from '../../packages/controller-kit/src/stick-model';
 
 interface Point { readonly x: number; readonly y: number }
-interface Level { readonly width: number; readonly tiles: readonly { readonly kind: string }[] }
+interface Level { readonly width: number; readonly tiles: readonly { readonly kind: string; readonly facing?: number }[] }
 
 /** Cardinal floor-only BFS; row edges never wrap. Include the goal even when already in it. */
 export function floorRoute(level: Level, start: Point, goal: number): number[] {
@@ -92,9 +92,21 @@ export async function faceStation(host: Page, phone: Page,
   const anchor = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
   let cook = await readCook();
   if (cook.targetTile === target) return;
-  const dx = target % level.width - Math.floor(cook.x);
-  const dy = Math.floor(target / level.width) - Math.floor(cook.y);
-  direction = Math.abs(dx) >= Math.abs(dy) ? { x: Math.sign(dx), y: 0 } : { x: 0, y: Math.sign(dy) };
+  const facing = level.tiles[target].facing;
+  const outward = facing === undefined ? undefined : [
+    { x: 1, y: 0 }, { x: 1, y: 1 }, { x: 0, y: 1 }, { x: -1, y: 1 },
+    { x: -1, y: 0 }, { x: -1, y: -1 }, { x: 0, y: -1 }, { x: 1, y: -1 },
+  ][facing];
+  if (outward) direction = { x: -outward.x, y: -outward.y };
+  // direction points from the standing side into the station. A distant
+  // dominant-axis hold can pass it in the next row and run into a wall.
+  assert.equal(Math.abs(direction.x) + Math.abs(direction.y), 1, 'Station facing must be cardinal');
+  const goal = target - direction.x - direction.y * level.width;
+  assert.equal(Math.abs(goal % level.width - target % level.width)
+    + Math.abs(Math.floor(goal / level.width) - Math.floor(target / level.width)), 1, 'Standing tile must adjoin station');
+  const route = floorRoute(level, cook, goal);
+  await walkPoints(phone, readCook, route.map(tile => ({ x: tile % level.width + 0.5, y: Math.floor(tile / level.width) + 0.5 })));
+  cook = await readCook();
   await phone.mouse.move(anchor.x, anchor.y); await phone.mouse.down();
   try {
     const offset = walkDeflection({ x: 0, y: 0 }, direction, box);

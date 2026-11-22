@@ -337,9 +337,10 @@ export default async function tvSelection(h) {
       /** @param {DOMRect} r */
       const rect = (r) => ({left:r.left,top:r.top,right:r.right,bottom:r.bottom,width:r.width,height:r.height});
       const range=document.createRange();range.selectNodeContents(node);
-      return {whiteSpace:getComputedStyle(node).whiteSpace,labelClipped:helpers.labelClipped(node),box:rect(node.getBoundingClientRect()),textRects:[...range.getClientRects()].map(rect)};
+      return {whiteSpace:getComputedStyle(node).whiteSpace,labelClipped:helpers.labelClipped(node),outsideSafeArea:[...range.getClientRects()].some(r=>r.width>0 && (r.left<54 || r.top<54 || r.right>innerWidth-54 || r.bottom>innerHeight-54)),box:rect(node.getBoundingClientRect()),textRects:[...range.getClientRects()].map(rect)};
     }, geometryModule);
-    assert.equal(headingFit.labelClipped, false, `app fault: fitted heading and Circle suffix clip: ${JSON.stringify(headingFit)}`);
+    assert.ok(headingFit.textRects.some(r=>r.width>0 && r.height>0), `heading has visible text: ${JSON.stringify(headingFit)}`);
+    assert.equal(headingFit.labelClipped || headingFit.outsideSafeArea, false, `app fault: fitted heading and Circle suffix clip: ${JSON.stringify(headingFit)}`);
     assert.equal(headingFit.textRects.filter(r=>r.width>0).every(r=>Math.abs(r.top-(headingFit.textRects.find(r=>r.width>0)?.top ?? r.top))<=1),true,`heading stays on one line: ${JSON.stringify(headingFit)}`);
     await h.shot('04-phone-leader-long-name-elided-starts-with-circle-tv-1920');
     await startTeams();

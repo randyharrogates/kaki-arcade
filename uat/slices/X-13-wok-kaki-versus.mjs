@@ -1,3 +1,4 @@
+import { assertClockRunning, resumeClock } from '../../tools/uat/helpers';
 import { resizeViewport } from '../../tools/uat/viewport';
 import assert from 'node:assert/strict';
 import { remotePress } from '../../tools/uat/tv-select';
@@ -35,8 +36,7 @@ async function press(h,p,part,done) {
     if (await done()) return;
     await h.until(() => button(p,part).isVisible(), {label:`${part} mounted`,timeoutMs:15000});
     await button(p,part).click();
-    // X-uat-common pitfall 1: apply the press before inspecting its acknowledgement.
-    await h.host.clock.runFor(100);
+    // Observe the authoritative acknowledgement on the running clock.
     try {await h.until(done,{label:`${part} acknowledged`,timeoutMs:1800});h.note(`${part} presses`,n);return;}
     catch(error) {if(n===5)throw error;}
   }
@@ -216,6 +216,7 @@ async function park(h,phones) {
 async function flight(h,p,seat,part,name,kind) {
   const before=await view(h.host),item=held(before,seat);assert.ok(item);
   const box=await button(p,part).boundingBox();assert.ok(box);
+  await resumeClock(h.host);
   const capture={seen:false,down:false};
   try {
     await h.frameStrip(name,h.host,{frames:8,everyMs:55,checkFrame:async i=>{
@@ -224,7 +225,7 @@ async function flight(h,p,seat,part,name,kind) {
       capture.seen ||= kind==='sabo'?!!v.sabo?.some(f=>f.item.id===item.id):v.items.some(it=>it.id===item.id&&it.place.kind==='flight');
       if(i===3&&capture.down){await p.mouse.up();capture.down=false;}
     }});
-  }finally{if(capture.down)await p.mouse.up();}
+  }finally{try{if(capture.down)await p.mouse.up();}finally{await resumeClock(h.host);}}
   assert.ok(capture.seen,`${name}: an actual published flight must be captured`);
   await h.until(async()=>{const v=await view(h.host);return !v.sabo?.some(f=>f.item.id===item.id)&&!v.items.some(it=>it.id===item.id&&it.place.kind==='flight');},{label:`${name} landed`,timeoutMs:3000});
   const after=await view(h.host),landed=after.items.find(i=>i.id===item.id);assert.ok(landed);
@@ -237,15 +238,18 @@ async function flight(h,p,seat,part,name,kind) {
  * a bot holding the same item must move or make station progress within 300 simulation steps.
  * @param {Harness} h @param {boolean} bots @param {boolean} noSabo */
 async function finish(h,bots=false,noSabo=false) {
+  await assertClockRunning(h.host,'Complete natural 210-second round');
   /** @type {Map<string,{signature:string,tick:number}>} */ const tracked=new Map();
   /** @type {Set<string>} */ const active=new Set();
   let completed=0,trolleyMoved=false;
   const initial=await view(h.host),firstTrolley=initial.trolley?.tile;
-  await h.until(async()=>{
-    if(await h.host.locator('#results-ranking').isVisible())return true;
+  const started=performance.now();let lastRemaining=initial.timer.remaining;
+  try {await h.until(async()=>{
+    if(await h.host.locator('#results-ranking').isVisible()){lastRemaining=0;return true;}
     const v=/** @type {View|undefined} */ (await view(h.host));
     // A results crossfade may unmount the kitchen between the two DOM reads.
     if(!v)return h.host.locator('#results-ranking').isVisible();
+    lastRemaining=v.timer.remaining;
     if(noSabo)assert.equal(v.sabo?.length ?? 0,0,'Bots never launch sabo');
     trolleyMoved ||= v.trolley?.tile!==firstTrolley;
     completed=Math.max(completed,...v.kitchens.map(k=>k.completed));
@@ -260,6 +264,14 @@ async function finish(h,bots=false,noSabo=false) {
     }
     return false;
   },{label:'Complete natural 210-second round',stepMs:100,timeoutMs:240000});
+  }finally{
+    const realSeconds=(performance.now()-started)/1000;
+    // Public timer uses 60 simulation steps per second, as does the game's own timer.
+    const gameSeconds=(initial.timer.remaining-lastRemaining)/60;
+    h.note('natural round real seconds',realSeconds);h.note('natural round game seconds',gameSeconds);
+    h.note('natural round game seconds per real second',gameSeconds/realSeconds);
+    h.note('natural round remaining seconds',lastRemaining/60);
+  }
   if(bots)for(const id of tracked.keys())assert.ok(active.has(id),`Bot ${id} makes observable progress during the round`);
   h.note('served dishes',completed);h.note('trolley moved',Number(trolleyMoved));
   return {completed,trolleyMoved};

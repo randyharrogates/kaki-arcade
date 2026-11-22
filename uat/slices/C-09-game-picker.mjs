@@ -194,6 +194,9 @@ export default async function picker(h) {
           await unclippedTileText(h.host);
         }
         if (query.includes('state=start')) {
+          await h.host.locator('[data-expanded="true"]').waitFor();
+          await tileSettled(h.host);
+          await h.host.evaluate(() => document.fonts.ready);
           await singleLineHeading(h.host);
           assert.equal(await h.host.locator('[data-expanded="true"]').evaluate(tile => {
             const picture = tile.querySelector('.game-picture-slot')?.getBoundingClientRect();

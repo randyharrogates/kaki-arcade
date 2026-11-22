@@ -40,7 +40,17 @@ export default async function setup(h) {
         return nodes.flatMap(el => {
           const hitBox = geometryHelpers.hitBox(el);
           const rect = el.getBoundingClientRect();
-          const fontSize = parseFloat(getComputedStyle(el).fontSize);
+          const face = el.matches('.ka-layout-face');
+          const caption = face ? el.querySelector(':scope > span') : el;
+          const fontSize = caption ? parseFloat(getComputedStyle(caption).fontSize) : 0;
+          const symbol = face ? el.querySelector(':scope > svg') : null;
+          const symbolRect = symbol?.getBoundingClientRect();
+          const style = getComputedStyle(el);
+          // Kit rule (controller-kit layout.css `.ka-layout-face > svg`): min(55 px, 45cqmin) of the face's content box.
+          const symbolFloor = Math.min(55, 0.45 * Math.min(
+            el.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight),
+            el.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom),
+          ));
           // D-407 header actions use 13 px labels on 34 px visuals with 89×68 targets.
           const headerAction = el.matches('.ka-controller-header .phone-menu-actions > button, .ka-controller-header .phone-menu-actions > div > button, .ka-controller-header .phone-session-button, .ka-controller-header .phone-header-action');
           const predicates = {
@@ -48,10 +58,14 @@ export default async function setup(h) {
             hitHeight: hitBox.height >= 55,
             labelUnclipped: !geometryHelpers.labelClipped(el),
             hitBottomInViewport: hitBox.bottom <= innerHeight,
-            fontSize: fontSize >= (headerAction ? 13 : 21),
+            fontSize: fontSize >= (headerAction || face ? 13 : 21),
+            faceSymbol: !face || Boolean(symbol?.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true }) && symbolRect && symbolFloor > 0
+              && symbolRect.width >= symbolFloor - 1 / 64 && symbolRect.height >= symbolFloor - 1 / 64
+              && symbolRect.left >= rect.left && symbolRect.right <= rect.right
+              && symbolRect.top >= rect.top && symbolRect.bottom <= rect.bottom),
           };
           const failed = Object.entries(predicates).filter(([, ok]) => !ok).map(([key]) => key);
-          return failed.length ? [{ text: el.textContent, hitBox, visibleRect: { left: rect.left, top: rect.top, right: rect.right, bottom: rect.bottom, width: rect.width, height: rect.height }, fontSize, failed }] : [];
+          return failed.length ? [{ text: el.textContent, hitBox, visibleRect: { left: rect.left, top: rect.top, right: rect.right, bottom: rect.bottom, width: rect.width, height: rect.height }, fontSize, symbolFloor, symbolRect: symbolRect ? { width: symbolRect.width, height: symbolRect.height, left: symbolRect.left, top: symbolRect.top, right: symbolRect.right, bottom: symbolRect.bottom } : null, failed }] : [];
         });
       }, geometryModule);
       if (failures.length) await h.shot(`${name}-button-failures`, page);

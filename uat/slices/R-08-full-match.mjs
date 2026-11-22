@@ -11,10 +11,12 @@ import { countUpDuration, STAGGER_MS } from '../../packages/ui/src/index';
 /** @param {import('../../tools/uat/harness.ts').Harness} h */
 export default async function fullMatch(h) {
   assert.ok([1, 8].includes(h.maxPhones), 'Use --phones 1 or --phones 8');
-  const teams = process.env.R08_TEAMS === '1';
-  assert.ok(!teams || h.maxPhones === 8, 'R08_TEAMS=1 requires --phones 8');
+  const requestedTeams = process.env.R08_TEAMS === '1';
+  assert.ok(!requestedTeams || h.maxPhones === 8, 'R08_TEAMS=1 requires --phones 8');
+  // RZ-012 requires teams for the seven-to-eight-player match, regardless of the flag.
+  const teams = h.maxPhones === 8;
   /** @typedef {{at: number, seq: number, actorSeat: number, leaderSeat: number | null, accepted: boolean, reason: 'started' | 'not-leader' | 'too-few-players' | 'settings-blocked' | 'player-count' | 'invalid-teams', teamCount: number, players: import('../../apps/web/src/team-setup').TeamSetupView['players']}} TeamReceipt */
-  if (teams) await h.host.addInitScript(() => {
+  await h.host.addInitScript(() => {
     /** @type {TeamReceipt[]} */ const receipts = [];
     Reflect.set(window, 'r08TeamReceipts', receipts);
     Reflect.set(globalThis, '__kakiTeamStartReceipt', (/** @type {TeamReceipt} */ receipt) => { receipts.push(receipt); });
@@ -211,47 +213,46 @@ export default async function fullMatch(h) {
     await click('Next'); await h.host.locator(`[data-game="${id}"][data-focused="true"]`).waitFor();
   }
   await click('Select'); await h.host.locator('.game-tile[data-expanded="true"] .game-setup-mirror').waitFor();
-  if (teams) await click('Teams');
+  if (teams) assert.match(await h.host.locator('.game-setup-mirror').innerText(), /On · Teams are on for 5 or more players · Required/, 'Seven players require teams');
   // Independent oracle from shipped content, on the host only (R-06 pattern).
   const answers = await loadAnswerMap(h.host);
   assert.ok(Object.keys(answers).length >= 10, 'Built bank supplies default match');
   await h.host.clock.install();
   await h.host.clock.pauseAt(await h.host.evaluate(() => Date.now()) + 50);
-  await click('Start');
-  if (teams) {
-    await h.until(async () => await h.host.locator('.team-screen').isVisible(), { label: 'R-08 team setup mounted', timeoutMs: 15000 });
-    assert.equal(await h.host.locator('.team-player').count(), 7, 'Seven initial players; seat eight reserved for question-two newcomer');
-    await shot('team-setup-tv'); await shot('team-setup-phone', leader);
-    const follower = required(phones[1], 'follower phone');
-    const before = await h.host.locator('.team-screen').evaluate(el => el.outerHTML);
-    // Negative protocol attempt on the follower's real authenticated connection.
-    // Circle is a marker action for followers, so it cannot exercise teams-start.
-    await follower.evaluate(() => {
-      /** @type {unknown} */ const captured = Reflect.get(window, 'r08Control');
-      const channel = /** @type {RTCDataChannel | undefined} */ (captured);
-      if (channel?.readyState !== 'open') throw new Error('Missing authenticated follower control channel');
-      channel.send(JSON.stringify({ v: 1, t: 'action', rev: 0, viewRev: null, data: { control: 'teams-start' } }));
-    });
-    await h.until(async () => (await receipts()).some(r => r.reason === 'not-leader'), { label: 'Follower Start refused', timeoutMs: 15000 });
-    const refused = await receipts();
-    assert.equal(refused.length, 1);
-    const refusal = required(refused[0], 'refused Start');
-    assert.equal(refusal.accepted, false);
-    assert.equal(refusal.reason, 'not-leader');
-    assert.equal(refusal.actorSeat, 2);
-    assert.equal(refusal.leaderSeat, 1);
-    assert.equal(await h.host.locator('.team-screen').evaluate(el => el.outerHTML), before, 'Follower Start changes nothing on TV');
-    assert.equal(await h.host.locator('.rz-question').count(), 0);
-  }
   try {
+    await click('Start');
+    if (teams) {
+      await h.until(async () => await h.host.locator('.team-screen').isVisible(), { label: 'R-08 team setup mounted', timeoutMs: 15000 });
+      assert.equal(await h.host.locator('.team-player').count(), 7, 'Seven initial players; seat eight reserved for question-two newcomer');
+      await shot('team-setup-tv'); await shot('team-setup-phone', leader);
+      const follower = required(phones[1], 'follower phone');
+      const before = await h.host.locator('.team-screen').evaluate(el => el.outerHTML);
+      // Negative protocol attempt on the follower's real authenticated connection.
+      // Circle is a marker action for followers, so it cannot exercise teams-start.
+      await follower.evaluate(() => {
+        /** @type {unknown} */ const captured = Reflect.get(window, 'r08Control');
+        const channel = /** @type {RTCDataChannel | undefined} */ (captured);
+        if (channel?.readyState !== 'open') throw new Error('Missing authenticated follower control channel');
+        channel.send(JSON.stringify({ v: 1, t: 'action', rev: 0, viewRev: null, data: { control: 'teams-start' } }));
+      });
+      await h.until(async () => (await receipts()).some(r => r.reason === 'not-leader'), { label: 'Follower Start refused', timeoutMs: 15000 });
+      const refused = await receipts();
+      assert.equal(refused.length, 1);
+      const refusal = required(refused[0], 'refused Start');
+      assert.equal(refusal.accepted, false);
+      assert.equal(refusal.reason, 'not-leader');
+      assert.equal(refusal.actorSeat, 2);
+      assert.equal(refusal.leaderSeat, 1);
+      assert.equal(await h.host.locator('.team-screen').evaluate(el => el.outerHTML), before, 'Follower Start changes nothing on TV');
+      assert.equal(await h.host.locator('.rz-question').count(), 0);
+    }
     if (teams) await click('Start');
     await h.until(async () => await h.host.locator('.rz-question').isVisible(), { label: 'R-08 first question after acknowledged Start', timeoutMs: 15000 });
   } catch (error) {
-    if (!teams) throw error;
     const wire = await Promise.all(phones.map(phone => phone.evaluate(() => ({
       sent: /** @type {unknown} */ (Reflect.get(window, 'r08Sent')), received: /** @type {unknown} */ (Reflect.get(window, 'r08Private')),
     }))));
-    throw new Error(`R-08 team Start failed: ${error instanceof Error ? error.message : String(error)}; all team-Start receipts=${JSON.stringify(await receipts())}; phone wire (seat order)=${JSON.stringify(wire)}`, { cause: error });
+    throw new Error(`R-08 Start failed: ${error instanceof Error ? error.message : String(error)}; all team-Start receipts=${JSON.stringify(await receipts())}; phone wire (seat order)=${JSON.stringify(wire)}`, { cause: error });
   }
   if (teams) {
     const all = await receipts(), accepted = all.filter(r => r.accepted);

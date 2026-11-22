@@ -111,6 +111,9 @@ export default async function pictureQuestions(h) {
   pictureFiles = new Set(selection.questions.flatMap(q => q.picture ? [q.picture.file] : []));
   assert.ok(selection.bankPictureCount >= 60, 'RZ-024 shipped bank has at least 60 pictures');
   await writeFile(join(h.evidence, 'picture-selection.json'), JSON.stringify(selection, null, 2) + '\n');
+  const pictureRounds = selection.questions.flatMap((q, index) => q.picture ? [index + 1] : []);
+  assert.ok(pictureRounds.length >= 3, 'Recorded production selection contains at least three picture questions');
+  const lastPictureRound = pictureRounds[2]; assert.ok(lastPictureRound && lastPictureRound <= selection.questions.length);
   await h.host.clock.install();
   /** @type {Question[]} */
   const shown = [];
@@ -145,7 +148,7 @@ export default async function pictureQuestions(h) {
       }
       assert.deepEqual(network.filter(r => r.duringPlay), [], 'No picture request during play on TV or phones');
     }, 120000);
-    for (let round = 1; round <= 5 && shown.length < 3; round++) await h.step(`R-13 question ${String(round)}`, async () => {
+    for (let round = 1; round <= lastPictureRound && shown.length < 3; round++) await h.step(`R-13 question ${String(round)}`, async () => {
       await until(async () => { const v = await view(); return v?.round === round && v.phase === 'question'; }, 'question');
       const current = await view(); assert.ok(current?.question);
       const q = current.question;

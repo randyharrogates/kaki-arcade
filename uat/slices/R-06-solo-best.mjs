@@ -199,15 +199,38 @@ export default async function soloBest(h) {
     const line = parseFloat(style.lineHeight) || parseFloat(style.fontSize) * 1.2;
     /** @param {DOMRect} box */
     const rect = box => ({ x: box.x, y: box.y, width: box.width, height: box.height, top: box.top, right: box.right, bottom: box.bottom, left: box.left });
-    return { fontSize: parseFloat(style.fontSize), lines: Math.round(element.getBoundingClientRect().height / line), height: element.getBoundingClientRect().height, line,
+    const header = element.closest('.rz-header');
+    if (!header) throw new Error('Best status has no header');
+    const headerRect = header.getBoundingClientRect();
+    const range = document.createRange();
+    range.selectNodeContents(element);
+    const inkRects = [...range.getClientRects()].filter(box => box.width > 0 && box.height > 0);
+    const inkHeight = inkRects.length ? Math.max(...inkRects.map(box => box.bottom)) - Math.min(...inkRects.map(box => box.top)) : 0;
+    const inkOutside = inkRects.length === 0 || inkRects.some(box => box.left < headerRect.left - 1 || box.right > headerRect.right + 1 ||
+      box.top < headerRect.top - 1 || box.bottom > headerRect.bottom + 1 ||
+      box.left < 55 - 1 || box.right > 1920 - 55 + 1 || box.top < 55 - 1 || box.bottom > 1080 - 55 + 1);
+    const ancestors = [];
+    for (let node = /** @type {Element | null} */ (element); node; node = node.parentElement) {
+      const computed = getComputedStyle(node);
+      const clipsX = /^(hidden|clip|auto|scroll)$/.test(computed.overflowX);
+      const clipsY = /^(hidden|clip|auto|scroll)$/.test(computed.overflowY);
+      ancestors.push({ tag: node.tagName, className: node.className, rect: rect(node.getBoundingClientRect()),
+        overflowX: computed.overflowX, overflowY: computed.overflowY, textOverflow: computed.textOverflow,
+        scrollWidth: node.scrollWidth, clientWidth: node.clientWidth, scrollHeight: node.scrollHeight, clientHeight: node.clientHeight,
+        clipped: clipsX && node.scrollWidth > node.clientWidth + 1 || clipsY && node.scrollHeight > node.clientHeight + 1,
+        ellipsis: computed.textOverflow === 'ellipsis' && clipsX && node.scrollWidth > node.clientWidth + 1 });
+      if (node === header) break;
+    }
+    return { fontSize: parseFloat(style.fontSize), lines: Math.round(Math.max(element.getBoundingClientRect().height, inkHeight) / line), height: element.getBoundingClientRect().height, line,
       scrollWidth: element.scrollWidth, clientWidth: element.clientWidth, scrollHeight: element.scrollHeight, clientHeight: element.clientHeight,
       rect: rect(element.getBoundingClientRect()), parentRect: element.parentElement ? rect(element.parentElement.getBoundingClientRect()) : null,
+      headerRect: rect(headerRect), inkRects: inkRects.map(rect), ancestors, inkOutside,
       overflowX: style.overflowX, overflowY: style.overflowY, textOverflow: style.textOverflow,
-      // Integer CSSOM dimensions may differ by one pixel for fractional text metrics.
-      overflow: element.scrollWidth > element.clientWidth + 1 || element.scrollHeight > element.clientHeight + 1 };
+      // Visible font descenders may exceed the line box without losing any text.
+      overflow: ancestors.some(node => node.clipped || node.ellipsis) || inkOutside };
   });
   assert.equal(fit.lines, 1, `Four-digit best and status stay on one line (${JSON.stringify(fit)})`);
-  assert.equal(fit.overflow, false, `App fault: best status overflows beyond 1 px (${JSON.stringify(fit)})`);
+  assert.equal(fit.overflow, false, `App fault: best status clips, ellipsises or leaves the header/safe area beyond 1 px (${JSON.stringify(fit)})`);
   assert.ok(fit.fontSize >= 34, 'Four-digit best respects the TV type floor');
   await h.shot('long-best-status-tv');
   const second = await h.newPhone();
