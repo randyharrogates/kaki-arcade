@@ -59,7 +59,7 @@ it('PLAT-022 CTRL-001 CTRL-002 CTRL-005 RZ-012 TR-064 C-96 cook-long Cloud Noodl
     }
     await page.addScriptTag({ type: 'module', content: chunk.code });
     await page.waitForFunction(() => typeof Reflect.get(window, 'draw') === 'function');
-    for (const [width, height] of [[667, 375], [844, 390], [390, 844], [375, 667], [360, 780]] as const) for (const leader of [true, false]) for (const screen of ['cook', 'cook-long', 'rabakz-selection', 'ali-selection', 'scoreboard', 'results', 'gameplay']) for (const teams of [false, true]) {
+    for (const [width, height] of [[568, 320], [667, 375], [844, 390], [932, 430], [390, 844], [375, 667], [360, 780]] as const) for (const leader of [true, false]) for (const screen of ['cook', 'cook-long', 'rabakz-selection', 'ali-selection', 'scoreboard', 'results', 'gameplay']) for (const teams of [false, true]) {
       await page.setViewportSize({ width, height });
       await page.evaluate(input => { (Reflect.get(window, 'draw') as (input: {leader: boolean; screen: string; teams: boolean}) => void)(input); }, {leader, screen, teams});
       const header = page.locator('.ka-controller-header');
@@ -127,6 +127,10 @@ it('PLAT-022 CTRL-001 CTRL-002 CTRL-005 RZ-012 TR-064 C-96 cook-long Cloud Noodl
             const hitTop = Math.min(box.top, top), hitLeft = Math.min(box.left, left);
             const hitBottom = Math.max(box.bottom, top + parseFloat(after.height));
             const hitRight = Math.max(box.right, left + parseFloat(after.width));
+            for (const control of document.querySelectorAll<HTMLElement>('.ka-layout-part')) {
+              const play = control.getBoundingClientRect();
+              if (play.right > hitLeft - 21 + 0.01 && play.left < hitRight + 21 - 0.01 && play.bottom > hitTop - 21 + 0.01 && play.top < hitBottom + 21 - 0.01) failures.push(`header clearance ${label}/${control.dataset.part ?? ''}`);
+            }
             if (after.content === 'none' || hitRight - hitLeft < 89 || hitBottom - hitTop < 68 || hitTop < 0 || hitLeft < 0 || hitRight > innerWidth || hitBottom > innerHeight) failures.push(`target ${label}`);
           }
         }

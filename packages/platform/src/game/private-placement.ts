@@ -1,6 +1,6 @@
 import { buttonSizes, lineHeight, space, EDGE_WIDTH } from '@kaki/ui';
 import { PHONE } from './layout';
-import { placeLayout, packLayout, isHeaderControl, faceFloor } from './phone-placement';
+import { placeLayout, packLayout, isHeaderControl, faceFloor, avoidHeaderZones } from './phone-placement';
 import type { PlacedPart } from './phone-placement';
 import { visibleParts } from './phone-placement-types';
 import type { Rect,Size,Layout,PanelBlock,PrivateView } from './phone-placement-types';
@@ -82,13 +82,15 @@ export function controlContentFits(parts:ReturnType<typeof packLayout>['parts'],
 export function motionStatusHeight(layout:Layout,leader:boolean):number {
   return visibleParts(layout,leader).some(c => c.kind === 'tilt' || c.kind === 'shake') ? space[21] : 0;
 }
-type ControllerPlacement = ReturnType<typeof placeControls> & { readonly status:Rect | null };
+// Keep panel/metrics narrowing while exposing the same readonly part list in every variant.
+type ReadonlyParts<T> = T extends { parts:readonly PlacedPart[] } ? Omit<T, 'parts'> & { readonly parts:readonly PlacedPart[] } : never;
+type ControllerPlacement = ReadonlyParts<ReturnType<typeof placeControls>> & { readonly status:Rect | null };
 /** D-341: try the full-width row first, then reserve only the stick column. */
-export function placeController(layout:Layout,view:PrivateView | null | undefined,area:Size,leader:boolean,widths:Readonly<Record<string,number>>,viewport:Size,statusHeight = 0):ControllerPlacement {
+function placeControllerBase(layout:Layout,view:PrivateView | null | undefined,area:Size,leader:boolean,widths:Readonly<Record<string,number>>,viewport:Size,statusHeight = 0):ControllerPlacement {
   const timers = visibleParts(layout, leader).filter(c => c.kind === 'timer');
   if (timers.length) {
     const reserve = timers.length * (PHONE.line.note + space[5]);
-    const body = placeController({ ...layout, controls: layout.controls.filter(c => c.kind !== 'timer') }, view,
+    const body = placeControllerBase({ ...layout, controls: layout.controls.filter(c => c.kind !== 'timer') }, view,
       { ...area, height: area.height - reserve }, leader, widths, viewport, statusHeight);
     return { ...body, parts: [...timers.map((control, i) => ({ control, left: body.margin,
       top: body.margin + i * (PHONE.line.note + space[5]), width: area.width - 2 * body.margin, height: PHONE.line.note })),
@@ -311,4 +313,18 @@ function placeControls(layout:Layout,view:PrivateView | null | undefined,area:Si
     return { ...result,panel,metrics,parts:result.parts.map(p => p === action ? { ...p,left:actionLeft } : p),fits:result.fits && metrics.fits && actionLeft >= left };
   }
   return result;
+}
+
+/** D-441: zones never change the baseline required canvas or its D-328 scale.
+ * Solve in that canvas, converting physical zones through the baseline transform. */
+export function placeController(layout:Layout,view:PrivateView | null | undefined,area:Size,leader:boolean,widths:Readonly<Record<string,number>>,viewport:Size,statusHeight = 0,zones:readonly Rect[] = []):ControllerPlacement {
+  const baseline = placeControllerBase(layout,view,area,leader,widths,viewport,statusHeight);
+  if (!zones.length) return baseline;
+  const scale = Math.min(1,area.width/baseline.required.width,area.height/baseline.required.height);
+  const offset = { left:scale < 1 ? (area.width-baseline.required.width*scale)/2 : 0, top:scale < 1 ? (area.height-baseline.required.height*scale)/2 : 0 };
+  const obstacles = zones.map(z => ({ left:(z.left-offset.left)/scale,top:(z.top-offset.top)/scale,width:z.width/scale,height:z.height/scale }));
+  const canvas = { width:(area.width-offset.left)/scale,height:(area.height-offset.top)/scale };
+  const parts = avoidHeaderZones(baseline.parts,obstacles,canvas,viewport,{left:-offset.left/scale,top:-offset.top/scale},baseline.gap,[...(baseline.panel ? [baseline.panel] : []),...(baseline.status ? [baseline.status] : [])]);
+  // No zone-clear packing: keep the baseline (fits unchanged) so the private panel never disappears.
+  return { ...baseline,parts:parts ?? baseline.parts };
 }
