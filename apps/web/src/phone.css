@@ -315,10 +315,10 @@
 }
 .phone-game-page .ka-controller-shell .ka-controller-header .ka-controller-connection { display: contents; }
 .phone-game-page .ka-controller-shell .ka-controller-header .ka-controller-heading { grid-column: 2; grid-row: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: var(--ka-phone-type-13)/var(--ka-space-21) var(--ka-font-body); }
-/* Match the kit's portrait :has() specificity: status must not share the
-   shrinkable heading track on selection remotes. */
+/* C-74 / C-75: only menu status needs to beat the kit's portrait :has()
+   rule; gameplay selection headings retain their pre-C-74 track width. */
 .phone-game-page .ka-controller-shell .ka-controller-header .ka-controller-link,
-.phone-game-page .ka-controller-shell .ka-controller-header:has(.ka-controller-heading) .ka-controller-link { grid-column: 3; grid-row: 1; }
+.phone-game-page[data-menu="true"] .ka-controller-shell .ka-controller-header:has(.ka-controller-heading) .ka-controller-link { grid-column: 3; grid-row: 1; }
 .phone-game-page .ka-controller-shell .ka-controller-header .ka-controller-player { grid-column: 1; grid-row: 1; overflow: hidden; }
 .phone-game-page .ka-controller-shell .phone-menu-actions { grid-column: 4; grid-row: 1; height: var(--ka-space-34); top: 0; align-items: center; }
 .phone-game-page .ka-controller-shell .ka-controller-header :is(.phone-menu-actions > button, .phone-menu-actions > div > button, .phone-session-button, .phone-header-action) {
