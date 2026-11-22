@@ -1,6 +1,6 @@
-import { pressOnce } from '../../tools/uat/press-once.js';
-import { resizeViewport } from '../../tools/uat/viewport.js';
-import { tvAction } from '../../tools/uat/tv-select.js';
+import { pressOnce } from '../../tools/uat/press-once';
+import { resizeViewport } from '../../tools/uat/viewport';
+import { tvAction } from '../../tools/uat/tv-select';
 // PP-001..013, PP-020..022, PP-030..032, PLAT-033 (see slice note for limits).
 import assert from 'node:assert/strict';
 import { writeFile } from 'node:fs/promises';
@@ -231,7 +231,7 @@ export default async function fullMatch(h) {
               `Seat ${String(row.seat)} round skew: phone round ${String(row.round)}, host round ${String(row.hostRound)}`);
             roundSkew.push({seat:row.seat,phone:row.round,host:row.hostRound,phase:row.phase});
           }
-          const m=/** @type {{t:string,rev:number,revision:number,players:number,phase:string,leader:boolean,team:null,layout:{revision:number,controls:{kind:string,text:string,cells:{state:string,faceDown:boolean}[],options:{state:string}[]}[]},view:{revision:number,blocks:{kind:string,value:number}[]}|null}} */ (row.message);
+          const m=/** @type {{t:string,v:number,rev:number,control:string,value:string|number|null,reason:string|null,revision:number,players:number,phase:string,leader:boolean,team:null,layout:{revision:number,controls:{kind:string,text:string,cells:{state:string,faceDown:boolean}[],options:{state:string}[]}[]},view:{revision:number,blocks:{kind:string,value:number}[]}|null}} */ (row.message);
           if(['reveal','scoreboard','over'].includes(row.phase) && preReveal(row.hostPhase)) {
             // These callbacks arrive on independent channels; only a bounded host lag is allowed.
             let reveal=views.find(v=>v.round===row.round && v.phase==='reveal' && v.receivedAt>=row.receivedAt);
@@ -328,6 +328,24 @@ export default async function fullMatch(h) {
               assert.ok(Number.isInteger(blocks[0].value) && blocks[0].value>=0 && blocks[0].value<=20);
               assert.deepEqual(blocks,[{kind:'stat',label:'Seconds',value:blocks[0].value}]);
             } else assert.deepEqual(blocks,[{kind:'text',text:'Watch the TV for the reveal'}]);
+          } else if(m.t==='action-receipt') {
+            // D-442: only the pressing connection receives its own action echo.
+            // rev is the layout revision, not an input seq; null reason means accepted.
+            assert.deepEqual(Object.keys(m).sort(),['v','t','rev','control','value','reason'].sort());
+            assert.equal(m.v,1);
+            assert.ok(typeof m.rev==='number' && Number.isSafeInteger(m.rev) && m.rev>=0);
+            assert.equal(typeof m.control,'string');
+            assert.ok(['grid','lock'].includes(m.control),'Receipt control belongs to this phone’s pick layout');
+            assert.ok(row.seat<phones.length && row.taps>0,'Idle phone receives no other player’s receipt');
+            if(m.control==='grid') {
+              assert.ok(typeof m.value==='number' && Number.isInteger(m.value) && m.value>=0 && m.value<16);
+              assert.ok(required(pairs[row.seat-1], 'receipt seat picks').includes(m.value),'Receipt echoes only this seat’s own grid press');
+            } else assert.equal(m.value,'go');
+            // D-445 explicit game-rule reasons; layout refusals narrowed to this game's targets.
+            assert.ok(m.reason===null || (typeof m.reason==='string' && [
+              'closed','wrong-cycle','wrong-question','disabled','invalid-answer',
+              'no control "grid" in the layout','no control "lock" in the layout','option "go" is disabled',
+            ].includes(m.reason)), 'Receipt reason is accepted or a named D-445 game-rule refusal');
           } else if(m.t==='picker-state') {
             // The console's final starting acknowledgement can arrive after the first game layout.
             assert.deepEqual(m,{v:1,t:'picker-state',revision:m.revision,screen:'starting',leaderName:'Player 1',game:{id:'peek-poker',name:'Ali Bomb',blurb:'Memorise the grid, then pick two cards to make the best hand.',min:1,max:8},reason:null,failed:false});
