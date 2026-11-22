@@ -3629,3 +3629,50 @@ warnings, design lint and the R-06 module load check pass. Logs are under
 `uat/evidence/X-14-uat-script-repairs/round73/`. No UAT/perf, DOM tests, installs,
 network or git commands were run. Integrator: rerun R-06 and inspect the late-join
 and multiplayer-final evidence; no browser or visual pass is claimed.
+
+## Round 75 — T-08 exact paused status and console remote parts
+
+Requirements: CTRL-001, PLAT-023, PLAT-030; decisions D-348, D-355, D-377.
+
+Rerun12's log timed out on a phone heading named exactly Paused after the TV
+paused dialog had passed. Inspected supplied evidence
+`X-14/uat/evidence/T-08-controller/rerun12-1122/19-phone1-failure.png`:
+Paused is in the phone header, with the console D-pad, Choose, Back and the
+empty dashed stick area below. `apps/web/src/phone-route.tsx` supplies Paused
+through `PhoneMenuHeading`; `phone-menu-panel.tsx` renders its status span inside
+the controller shell's `.ka-controller-heading` span. T-08 now waits for exact
+Paused text scoped to `.ka-controller-heading .phone-menu-status`, and waits
+for that same status to disappear after Choose.
+
+### App faults found
+
+None confirmed. The dashed box is the console remote's
+`[data-part="console-menu-stick"] .ka-stick`, not Wok Kaki's gameplay
+`[data-part="move"]`. `apps/web/src/menu-controller.ts` routes paused phones
+through `controllerLayout` to `menuLayoutFor(view.gameLayout)`, which adds the
+console stick when the game's layout has a stick. Its input goes through
+`menuKey` to TV arrow keys, rather than gameplay movement. The empty appearance
+comes from controller-kit `stick.css`: the dashed stick boundary is visible
+while the base/knob have opacity zero until held.
+
+D-348 explicitly prescribes “a D-pad (and the stick where the game's layout has
+one)” for the menu controller, including pause. D-355 keeps selections on the
+TV; D-377 governs Menu/header treatment and does not withdraw D-348's stick.
+The box therefore belongs to the deliberate console remote. A strict assertion
+now requires the complete visible layout part set to be exactly
+`console-menu-back`, `console-menu-choose`, `console-menu-pad` and
+`console-menu-stick`; gameplay parts or any extra part fail it. The console
+stick itself must also be visible. Choose still resumes through the TV dialog,
+the host tick must increase and remaining time decrease, the gameplay `move`
+stick and all four face targets must return, and all four console parts must
+be hidden. Assertions remain strict.
+
+### Close-out and Requests
+
+Both `pnpm exec tsc -b` and `pnpm exec tsc -b tsconfig.build.json` pass.
+Changed-file ESLint with zero warnings, design lint and the T-08 module load
+check (`1/1 slice modules load`) pass. Commands used
+`VITEST_MAX_WORKERS=2 PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false`.
+Only T-08 and this appended note were edited; no UAT/perf, DOM tests, installs,
+network or git commands were run. Integrator: rerun T-08 to exercise Choose,
+clock progression and restored gameplay controls; no new runtime pass is claimed.

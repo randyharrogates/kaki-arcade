@@ -173,11 +173,18 @@ export default async function controller(h) {
   await paused.waitFor();
   await h.until(()=>paused.getByRole('button',{name:'Resume',exact:true}).evaluate(button=>document.activeElement===button),
     {label:'TV Resume focused',timeoutMs:5000});
-  await phone.getByRole('heading',{name:'Paused',exact:true}).waitFor();
+  const pausedStatus=phone.locator('.ka-controller-heading .phone-menu-status').getByText('Paused',{exact:true});
+  await pausedStatus.waitFor();
   await phone.locator('[data-part="console-menu-pad"]').waitFor();
   const choose=phone.getByRole('button',{name:'Choose',exact:true});
   await choose.waitFor();
   await phone.getByRole('button',{name:'Back',exact:true}).waitFor();
+  // D-348 retains a console stick where the game has one; no gameplay parts survive pause.
+  const pausedParts=await phone.locator('.ka-controller-play [data-part]:visible')
+    .evaluateAll(nodes=>nodes.map(node=>node.getAttribute('data-part')).sort());
+  assert.deepEqual(pausedParts,['console-menu-back','console-menu-choose','console-menu-pad','console-menu-stick'],
+    'D-348/D-355 paused phone must show only the console remote parts');
+  await phone.locator('[data-part="console-menu-stick"] .ka-stick').waitFor();
   await h.shot('tv-paused');
   await h.shot('phone-paused',phone);
   const pausedView=await view(h.host);
@@ -187,10 +194,12 @@ export default async function controller(h) {
     const current=/** @type {{__trControllerView:View}} */ (/** @type {unknown} */ (window)).__trControllerView;
     return current.tick>before.tick && current.timer.remaining<before.timer.remaining;
   },pausedView,{timeout:5000});
-  await phone.getByRole('heading',{name:'Paused',exact:true}).waitFor({state:'hidden'});
-  await phone.locator('.ka-stick').waitFor();
+  await pausedStatus.waitFor({state:'hidden'});
+  await phone.locator('[data-part="move"] .ka-stick').waitFor();
   for(const id of ['cross','circle','square','triangle']) await phone.locator(`[data-target="${id}"]`).waitFor();
-  await phone.locator('[data-part="console-menu-pad"]').waitFor({state:'hidden'});
+  for(const id of ['console-menu-stick','console-menu-pad','console-menu-choose','console-menu-back']) {
+    await phone.locator(`[data-part="${id}"]`).waitFor({state:'hidden'});
+  }
   await h.shot('tv-resumed');
   await h.shot('phone-resumed',phone);
 }
