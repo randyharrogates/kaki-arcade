@@ -271,3 +271,4 @@ that cannot reach the host directly. The fourth review's open items, to brief on
 | C-103 | Rabakz free-for-all after a team match carries two team scores ([0,0]) in the public view (rerun 15 X-12, D-371) | RZ-012, D-371 | — | — | merged |
 | C-104 | Rabakz worth drops 5 s too early: 60 at 20 s where D-351 gives 70 (X-14 r106, C-17 independent award) | RZ-007, D-349, D-351 | — | — | merged |
 | C-105 | A short stick flick can be lost: a release arriving before the host samples overwrites the excursion (X-14 r110, X-13 cook picker) | NET-005, PLAT-032, TR-064 | — | — | merged (D-447) |
+| C-106 | Rabakz results header scrolls its two rows by 3 px at 1920 since D-399 (batch UAT R-20): the header box must contain its line boxes | RZ-012, RZ-016, RZ-032, PLAT-034 | — | — | in progress (D-448) |
