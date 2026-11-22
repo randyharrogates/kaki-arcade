@@ -59,7 +59,7 @@ export function createSessionAdapter(o: AdapterOptions) {
     cancelReady?.(); cancelReady = undefined;
     o.counts?.stop();
     revealResults = undefined; generation++; stopFrames?.(); stopFrames = undefined; stopTransport?.(); stopTransport = undefined;
-    activeGame = undefined; runner = undefined; if (!preserveDisplay) for (let seat = 1; seat <= 8; seat++) buffer.remove(`seat-${String(seat)}`); if (!preserveDisplay) o.display(null);
+    runner?.dispose(); activeGame = undefined; runner = undefined; if (!preserveDisplay) for (let seat = 1; seat <= 8; seat++) buffer.remove(`seat-${String(seat)}`); if (!preserveDisplay) o.display(null);
   }
   const adapter = {
     buffer, prefetch,
@@ -187,8 +187,9 @@ export function createSessionAdapter(o: AdapterOptions) {
           o.event(event);
         },
       });
+      controller.signal.addEventListener('abort', () => { next.dispose(); }, { once: true });
       registering = false;
-      if (setup.failed || next.state === undefined) { stop(); throw new Error('Session setup failed'); }
+      if (setup.failed || next.state === undefined) { next.dispose(); stop(); throw new Error('Session setup failed'); }
       try { await o.assets(loaded.game, next.state); }
       catch (error) { if (current === generation) stop(); throw error; }
       if (current !== generation) throw new Error('Cancelled');

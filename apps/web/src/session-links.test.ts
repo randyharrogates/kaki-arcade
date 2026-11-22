@@ -188,3 +188,24 @@ it.each(['cosmetic', 'next-question', 'disabled', 'removed', 'kind', 'audience',
   expect(links.tapDrops.superseded).toBe(change === 'cosmetic' ? 0 : 1);
   links.stop();
 });
+
+
+it('C-80 records one named receipt for every entry refusal (CTRL-001, PLAT-030)', () => {
+  const receipts: Record<string, unknown>[] = [];
+  vi.stubGlobal('__kakiSoakPressReceipt', (receipt: Record<string, unknown>) => { receipts.push(receipt); });
+  try {
+    const links = sessionLinks();
+    const action = { v: 1, t: 'action', rev: 0, viewRev: null, data: { control: 'answer', value: 'yes' } };
+    links.control('a', action);
+    const room = applyPhoneEvent(createRoom(), { deviceId: 'd', connectionId: 'a' }, { type: 'join', name: 'Fern', seatToken: '1'.repeat(32) }, 0).state;
+    links.setup(room, createInputBuffer<string>({ seqModulus: 65536, staleAfterSteps: 15, axisCount: 4 }));
+    links.peer('a', { sendHost: () => true, bindInput() { /* No binary input. */ } }); links.transport.subscribe(() => { /* Refusals never forward. */ });
+    links.control('stranger', action); links.control('a', { ...action, v: 2 }); links.control('a', action);
+    links.transport.sendLayout('a', { revision: 0, controls: [] });
+    links.control('a', { ...action, data: {} }); links.control('a', { ...action, data: { control: 'answer', value: true } });
+    links.control('a', { ...action, rev: 999 });
+    links.updateRoom({ ...room, players: room.players.map(p => ({ ...p, disconnectedAt: 0 })) }); links.control('a', action);
+    expect(receipts.map(r => r.reason)).toEqual(['no-receiver', 'player-not-found', 'invalid-message', 'no-layout', 'invalid-data', 'invalid-value', 'superseded', 'player-disconnected']);
+    links.stop();
+  } finally { vi.unstubAllGlobals(); }
+});
