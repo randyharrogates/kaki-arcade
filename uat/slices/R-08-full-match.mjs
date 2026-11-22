@@ -19,6 +19,15 @@ export default async function fullMatch(h) {
   await h.host.addInitScript(() => {
     /** @type {TeamReceipt[]} */ const receipts = [];
     Reflect.set(window, 'r08TeamReceipts', receipts);
+    /** @type {unknown[]} */ const pressReceipts = [];
+    Reflect.set(window, 'r08PressReceipts', pressReceipts);
+    /** @type {unknown} */ const capturedPrevious = Reflect.get(globalThis, '__kakiSoakPressReceipt');
+    const previous = /** @type {((receipt: unknown) => void) | undefined} */ (capturedPrevious);
+    Reflect.set(globalThis, '__kakiSoakPressReceipt', (/** @type {unknown} */ receipt) => {
+      pressReceipts.push(receipt);
+      if (pressReceipts.length > 200) pressReceipts.shift();
+      previous?.(receipt);
+    });
     Reflect.set(globalThis, '__kakiTeamStartReceipt', (/** @type {TeamReceipt} */ receipt) => { receipts.push(receipt); });
   });
   const receipts = () => h.host.evaluate(() => {
@@ -50,6 +59,7 @@ export default async function fullMatch(h) {
     // Retain only received private views; no bank or host state goes to a phone.
     await page.addInitScript(() => {
       Reflect.set(window, 'r08Private', []);
+      Reflect.set(window, 'r08ViewRevision', null);
       const Original = RTCPeerConnection;
       window.RTCPeerConnection = class extends Original {
         /** @param {RTCConfiguration} [configuration] */
@@ -77,8 +87,9 @@ export default async function fullMatch(h) {
               try {
                 /** @type {unknown} */
                 const raw = JSON.parse(message.data);
-                const value = /** @type {{t?:string;view?:unknown}} */ (raw);
+                const value = /** @type {{t?:string;rev?:number;view?:unknown}} */ (raw);
                 if (value.t === 'view') {
+                  Reflect.set(window, 'r08ViewRevision', value.rev);
                   /** @type {unknown} */
                   const captured = Reflect.get(window, 'r08Private');
                   const received = /** @type {unknown[]} */ (captured);
@@ -233,7 +244,9 @@ export default async function fullMatch(h) {
         /** @type {unknown} */ const captured = Reflect.get(window, 'r08Control');
         const channel = /** @type {RTCDataChannel | undefined} */ (captured);
         if (channel?.readyState !== 'open') throw new Error('Missing authenticated follower control channel');
-        channel.send(JSON.stringify({ v: 1, t: 'action', rev: 0, viewRev: null, data: { control: 'teams-start' } }));
+        /** @type {unknown} */ const viewRev = Reflect.get(window, 'r08ViewRevision');
+        if (typeof viewRev !== 'number' || !Number.isInteger(viewRev) || viewRev < 0) throw new Error('Missing follower received view revision');
+        channel.send(JSON.stringify({ v: 1, t: 'action', rev: 0, viewRev, data: { control: 'teams-start' } }));
       });
       await h.until(async () => (await receipts()).some(r => r.reason === 'not-leader'), { label: 'Follower Start refused', timeoutMs: 15000 });
       const refused = await receipts();
@@ -252,7 +265,8 @@ export default async function fullMatch(h) {
     const wire = await Promise.all(phones.map(phone => phone.evaluate(() => ({
       sent: /** @type {unknown} */ (Reflect.get(window, 'r08Sent')), received: /** @type {unknown} */ (Reflect.get(window, 'r08Private')),
     }))));
-    throw new Error(`R-08 Start failed: ${error instanceof Error ? error.message : String(error)}; all team-Start receipts=${JSON.stringify(await receipts())}; phone wire (seat order)=${JSON.stringify(wire)}`, { cause: error });
+    const hostReceipts = await h.host.evaluate(() => /** @type {unknown} */ (Reflect.get(window, 'r08PressReceipts')));
+    throw new Error(`R-08 Start failed: ${error instanceof Error ? error.message : String(error)}; all team-Start receipts=${JSON.stringify(await receipts())}; host press/drop receipts=${JSON.stringify(hostReceipts)}; phone wire (seat order)=${JSON.stringify(wire)}`, { cause: error });
   }
   if (teams) {
     const all = await receipts(), accepted = all.filter(r => r.accepted);

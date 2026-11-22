@@ -206,9 +206,13 @@ export default async function soloBest(h) {
     range.selectNodeContents(element);
     const inkRects = [...range.getClientRects()].filter(box => box.width > 0 && box.height > 0);
     const inkHeight = inkRects.length ? Math.max(...inkRects.map(box => box.bottom)) - Math.min(...inkRects.map(box => box.top)) : 0;
+    // Range rects describe font content, which can extend beyond an unclipped line box.
+    // Use the line box vertically; keep range bounds horizontally and clipping checks below.
+    const lineBox = element.getBoundingClientRect();
     const inkOutside = inkRects.length === 0 || inkRects.some(box => box.left < headerRect.left - 1 || box.right > headerRect.right + 1 ||
-      box.top < headerRect.top - 1 || box.bottom > headerRect.bottom + 1 ||
-      box.left < 55 - 1 || box.right > 1920 - 55 + 1 || box.top < 55 - 1 || box.bottom > 1080 - 55 + 1);
+      box.left < 55 - 1 || box.right > 1920 - 55 + 1) ||
+      lineBox.top < headerRect.top - 1 || lineBox.bottom > headerRect.bottom + 1 ||
+      lineBox.top < 55 - 1 || lineBox.bottom > 1080 - 55 + 1;
     const ancestors = [];
     for (let node = /** @type {Element | null} */ (element); node; node = node.parentElement) {
       const computed = getComputedStyle(node);

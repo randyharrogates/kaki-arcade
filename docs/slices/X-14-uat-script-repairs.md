@@ -3227,3 +3227,36 @@ that brief; no git mutation or commit was performed. No app code, shared
 trackers, dependencies or lockfile changed. Integrator: rerun the affected
 slice against main with C-80 and inspect control-traffic.json alongside Menu
 receipts and screenshots. No fresh browser result or C-85 fix is claimed.
+
+## Round 62 — font containment and follower Start revision
+
+Requirements: NFR-TEST, CTRL-009, RZ-012, RZ-013.
+
+R-06 now uses the best-status element's line box for vertical header and
+55 px safe-area containment. Horizontal Range rect containment, nonempty
+text checks and clipping/ellipsis ancestor checks remain intact. Font content
+rects may extend above an unclipped line box; this alone no longer fails the
+header assertion. The shared `tools/uat/hit-box.ts` helper already applies
+this rule to containment and retains Range checks for actual clipping
+ancestors, so no helper change was needed.
+
+R-08 passively captures each received view's wire `rev` alongside r08Private,
+resets it on page load, and requires a valid received revision when sending
+the follower's raw teams-start. This follows phone.ts's revisioned team action
+rather than triggering the host's null-revision fence. The existing not-leader
+receipt and unchanged-TV assertions remain. A bounded 200-entry host
+__kakiSoakPressReceipt collector chains the previous callback and includes all
+connections and stages, including host-drop receipts, in the Start failure
+report alongside team receipts and phone wire.
+
+### Close-out and Requests
+
+Both TypeScript builds, changed-file ESLint, design lint, the existing
+non-DOM hit-box helper tests (3 tests) and both changed slice module imports
+pass. Logs: `uat/evidence/X-14-uat-script-repairs/round62/`. Initial ESLint
+flagged unsafe Reflect assignments; explicit unknown types fixed them before
+the passing run. No helper tests were modified.
+
+No app code, dependencies, lockfile or shared trackers changed. No git,
+UAT/perf, DOM tests, installs or network used. Integrator: rerun R-06 and
+R-08 and inspect their evidence; no browser or visual pass is claimed.
