@@ -1,4 +1,4 @@
-import { resizeViewport } from '../../tools/uat/viewport.js';
+import { resizeViewport } from '../../tools/uat/viewport';
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
 const colourModule=/** @type {unknown} */ (await import(new URL('../../packages/ui/src/colour.ts',import.meta.url).href));
@@ -148,10 +148,39 @@ export default async function tabaoScreen(h){
     await h.host.goto(`${h.origin}${demo}?players=8&versus=1`);
     await h.host.waitForFunction(()=>document.documentElement.dataset.trReady==='1');
     const dishes=await h.host.locator('html').getAttribute('data-tr-versus-dishes');
-    assert.ok(dishes?.includes('"kopi-teh"'),'two-icon drinks/cup dish is visible');
-    h.coverage+=` Versus shots include Kopi / teh, the widest title measured at 21 px, and Kaya toast set: ${String(dishes)}.`;
+    assert.equal(dishes,JSON.stringify(['kopi-teh','char-kway-teow','kaya-toast']),'pinned drinks, T-21 widest-title case and toast dishes');
+    h.coverage+=` Versus shots include Kopi / teh, Char kway teow (the widest title recorded by T-21 round 10; pinned independently of device fonts), and Kaya toast set: ${dishes}.`;
     for(const [width,height] of /** @type {const} */ ([[1920,1080],[1280,720]])){
-      await resizeViewport(h.host, {width,height});await fixture(h.host,'showcase');await h.shot(`versus-cards-${String(width)}`);
+      await resizeViewport(h.host, {width,height});await fixture(h.host,'showcase');
+      const titleChecks=await h.host.evaluate(async base=>{
+        const textModule=/** @type {unknown} */(await import(`${base}text.ts`));
+        const text=/** @type {typeof import('../../games/tabao-rush/host/text')} */(textModule);
+        const modelModule=/** @type {unknown} */(await import(`${base}view-model.ts`));
+        const model=/** @type {typeof import('../../games/tabao-rush/host/view-model')} */(modelModule);
+        const versusModule=/** @type {unknown} */(await import(`${base}versus-model.ts`));
+        const versus=/** @type {typeof import('../../games/tabao-rush/host/versus-model')} */(versusModule);
+        const root=document.querySelector('canvas')?.parentElement;
+        const view=/** @type {HTMLElement&{__trView:import('../../games/tabao-rush/host/model').View}} */(root).__trView;
+        const ctx=document.createElement('canvas').getContext('2d');if(!ctx)throw new Error('Title measurement canvas unavailable');
+        let inkFits=true;
+        ctx.fillText=(value,x,_y,maxWidth)=>{inkFits &&= x>=0&&x+(maxWidth ?? ctx.measureText(value).width)<=versus.VERSUS_CARD_WIDTH-text.CARD_INSET;};
+        return view.kitchens.map(kitchen=>kitchen.orders.map(order=>{
+          const recipe=model.RECIPE_LABELS.get(order.dish);if(!recipe)throw new Error(`Unknown recipe ${order.dish}`);
+          inkFits=true;
+          const title=text.versusCardTitle(ctx,recipe.name,recipe.icons.length);
+          return {dish:order.dish,name:recipe.name,icons:recipe.icons,title:title.titleLines.join(' '),
+            fits:inkFits,
+            rowFits:title.titleBottom+5+text.versusIconRow(recipe.icons.length).size<=text.VERSUS_URGENCY_Y-5};
+        }));
+      },`${h.origin}/@fs${new URL('../../games/tabao-rush/host/',import.meta.url).pathname}`);
+      assert.equal(titleChecks.length,2,'both versus kitchens are visible');
+      for(const kitchen of titleChecks){
+        assert.deepEqual(kitchen.map(card=>card.dish),['kopi-teh','char-kway-teow','kaya-toast']);
+        assert.deepEqual(kitchen.map(card=>card.name),['Kopi / teh','Char kway teow','Kaya toast set']);
+        assert.deepEqual(kitchen[0]?.icons,['portion-kopi-cooked'],'D-391 drink portion depicts its cup');
+        for(const card of kitchen){assert.equal(card.title,card.name,'complete title is retained');assert.ok(card.fits&&card.rowFits,`${card.name} title and glyph row fit`);}
+      }
+      await h.shot(`versus-cards-${String(width)}`);
     }
   });
   await h.step('Letterbox portrait window',async()=>{
