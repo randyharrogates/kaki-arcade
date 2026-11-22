@@ -250,3 +250,4 @@ that cannot reach the host directly. The fourth review's open items, to brief on
 | C-82 | Rabakz winner heading breaks a name mid-word on the TV (rerun 9 R-19) | RZ-032 | — | — | merged (D-419) |
 | C-83 | Phone header team chip clips ("Re" in portrait; text flush at 667×375) in Rabakz teams (rerun 9 X-12) | RZ-012, CTRL-002 | — | — | merged (D-420) |
 | C-84 | Wok Kaki level select renders 540 px too low on the TV; cards run off the bottom (rerun 10 C-12 geometry) | TR-064, PLAT-006, PLAT-025 | — | — | in progress |
+| C-85 | The phone's Menu (pause) is ignored during a Rabakz team match (rerun 10 C-17: five presses, no pause) | PLAT-020, CTRL-001, RZ-012 | — | — | in progress |
