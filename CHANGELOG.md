@@ -26,6 +26,7 @@ Newest first. One entry per closed slice, naming the requirement IDs.
 - Wok Kaki co-op results show the kitchen's stars and shared score with every cook, instead of naming one cook as the winner (TR-005, PLAT-025; C-90).
 - The cook picker says "1 cook" for a single cook, and a long phone header status ends in an ellipsis in portrait too (TR-061, PLAT-022; C-91).
 - On a phone held upright, the remote's header status no longer prints over "Connected"; small phones keep just the ✓ (CTRL-001, PLAT-022; C-92).
+- A Rabakz answer tapped just as other players answer at the start of a question is no longer dropped (PLAT-030; C-93).
 
 ## 2026-11-22 — T-25, C-59, C-60 versus, footer and taps
 
