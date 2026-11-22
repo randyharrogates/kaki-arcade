@@ -1,6 +1,6 @@
 const geometryModule = `/@fs${new URL('../../tools/uat/hit-box.ts', import.meta.url).pathname}`;
 import { resizeViewport } from '../../tools/uat/viewport';
-import { tvAction, changeSetting, focusSetting, settingRow, setCategories, remotePress, visible, canContinue } from '../../tools/uat/tv-select';
+import { tvAction, changeSetting, focusSetting, settingRow, remotePress, visible, canContinue } from '../../tools/uat/tv-select';
 // RZ-001, RZ-010, RZ-011, RZ-012, PLAT-006, PLAT-025.
 import assert from 'node:assert/strict';
 /** @param {import('../../tools/uat/harness.ts').Harness} h */
@@ -100,6 +100,62 @@ export default async function setup(h) {
   });
   /** @type {string[]} */ let singapore = [];
   const categoryPanel = () => h.host.locator('.game-tile[data-expanded="true"] .tv-setting-choices');
+  const options = () => categoryPanel().locator('.tv-setting-option');
+  /** @param {string} group */
+  async function tab(group) {
+    const tabs = categoryPanel().locator('.tv-setting-tabs [role="tab"]');
+    assert.deepEqual(await tabs.allTextContents(), ['Around the world', 'Singapore']);
+    await remotePress(h, leader, group === 'Singapore' ? 'Right' : 'Left',
+      async () => await tabs.filter({ hasText: new RegExp(`^${group}$`) }).getAttribute('aria-selected') === 'true', `Open ${group} tab`);
+    assert.deepEqual(await tabs.evaluateAll(nodes => nodes.map(n => n.getAttribute('aria-selected'))), group === 'Singapore' ? ['false', 'true'] : ['true', 'false']);
+    assert.equal(await categoryPanel().locator('.tv-setting-list').getAttribute('aria-label'), group);
+    assert.ok((await options().allTextContents()).every(text => !/Around the world · |Singapore · /.test(text)), 'Tab rows have no group prefix');
+  }
+  /** @param {number} index */
+  async function categoryFocus(index) {
+    const current = await options().evaluateAll(nodes => nodes.findIndex(n => n.getAttribute('data-focused') === 'true'));
+    assert.ok(current >= 0, 'Category focus exists');
+    for (let i = current; i !== index; i += i < index ? 1 : -1) {
+      const next = i + (i < index ? 1 : -1);
+      await remotePress(h, leader, i < index ? 'Down' : 'Up', async () => await options().nth(next).getAttribute('data-focused') === 'true', 'Move category focus');
+      await categoryGeometry();
+    }
+  }
+  async function categoryGeometry() {
+    const result = await categoryPanel().evaluate(panel => {
+      const box = panel.getBoundingClientRect();
+      const list = panel.querySelector('.tv-setting-list')?.getBoundingClientRect();
+      const focus = panel.querySelector('[data-focused="true"]')?.getBoundingClientRect();
+      const seats = [...document.querySelectorAll('.game-tile[data-expanded="true"] .picker-players li')].map(el => el.getBoundingClientRect());
+      const inside = (/** @type {DOMRect} */ r, /** @type {DOMRect} */ outer) => r.left >= outer.left && r.right <= outer.right && r.top >= outer.top && r.bottom <= outer.bottom;
+      const clear = (/** @type {DOMRect} */ r) => seats.every(seat => r.right <= seat.left || r.left >= seat.right || r.bottom <= seat.top || r.top >= seat.bottom);
+      return { seats: seats.length, focusedInside: Boolean(list && focus && inside(focus, list) && inside(focus, box)), panelClear: clear(box), paintedClear: Boolean(list && [...panel.querySelectorAll('.tv-setting-option')].every(row => {
+        const r = row.getBoundingClientRect();
+        const painted = new DOMRect(Math.max(r.left, list.left), Math.max(r.top, list.top), Math.max(0, Math.min(r.right, list.right) - Math.max(r.left, list.left)), Math.max(0, Math.min(r.bottom, list.bottom) - Math.max(r.top, list.top)));
+        return !painted.width || !painted.height || inside(painted, box) && clear(painted);
+      })) };
+    });
+    assert.deepEqual(result, { seats: h.maxPhones, focusedInside: true, panelClear: true, paintedClear: true }, `Category containment, including all eight cards in the eight-phone run: ${JSON.stringify(result)}`);
+  }
+  /** R-04's grouped driver retains the existing qualified category names at its call sites.
+   * @param {import('../../tools/uat/harness.ts').Harness} _h @param {import('playwright').Page} _phone @param {readonly string[]} wanted */
+  async function setCategories(_h, _phone, wanted) {
+    await focusSetting(h, leader, 'Categories');
+    await remotePress(h, leader, 'Circle', () => visible(categoryPanel()), 'Open TV categories');
+    const found = [];
+    for (const group of ['Around the world', 'Singapore']) {
+      await tab(group);
+      const labels = (await options().allTextContents()).map(text => text.replace(/^[✓□]\s*/, '').trim());
+      for (let index = 1; index < labels.length; index++) {
+        const label = `${group} · ${labels[index] ?? ''}`; found.push(label);
+        await categoryFocus(index);
+        const chosen = wanted.includes(label), option = options().nth(index);
+        if ((await option.innerText()).startsWith('✓') !== chosen) await remotePress(h, leader, 'Circle', async () => (await option.innerText()).startsWith('✓') === chosen, `Toggle ${label}`);
+      }
+    }
+    for (const label of wanted) assert.ok(found.includes(label), `Missing TV category ${label}`);
+    await remotePress(h, leader, 'Cross', async () => !await categoryPanel().count(), 'Close categories');
+  }
   const refusal = () => h.host.locator('.setup-mirror-problem > [role="status"]');
   /** @param {string} label @param {'Left'|'Right'} direction */
   async function refuse(label, direction) {
@@ -108,20 +164,39 @@ export default async function setup(h) {
     await remotePress(h, leader, direction, async () => await settingRow(h, label).getAttribute('data-refused') === 'true' && /Only \d+.*questions/.test(await refusal().innerText()), `Refuse ${label}`);
     assert.equal(await settingRow(h, label).locator('.setup-mirror-value > strong:not(.setup-value-outgoing)').innerText(), before, 'Refusal preserves chosen value');
   }
-  await h.step('Expand categories in the same row with D-157 groups', async () => {
+  await h.step('Expand categories in D-424 tabs and contain scrolling above Who’s in', async () => {
+    await resizeViewport(h.host, { width: 1920, height: 1080 });
     await focusSetting(h, leader, 'Categories');
     await remotePress(h, leader, 'Circle', () => visible(categoryPanel()), 'Open category choices');
-    const labels = (await categoryPanel().locator(':scope > div').allTextContents()).map(text => text.replace(/^[✓□]\s*/, '').trim());
-    // D-355 replaces phone tabs/group shortcuts with one TV list, retaining group labels.
-    assert.ok(labels.some(text => text.startsWith('Around the world · ')));
-    singapore = labels.filter(text => text.startsWith('Singapore · '));
+    await tab('Around the world');
+    assert.match(await options().first().innerText(), /^[✓□] Mixed$/);
+    await tab('Singapore');
+    assert.match(await options().first().innerText(), /^[✓□] All of Singapore$/);
+    singapore = (await options().allTextContents()).slice(1).map(text => `Singapore · ${text.replace(/^[✓□]\s*/, '').trim()}`);
     assert.equal(singapore.length, 6);
-    assert.equal(labels.some(text => text.startsWith('All of ')), false);
-    for (const width of [667, 844]) {
-      await size(leader, width); await shot(`categories-world-${String(width)}`, leader);
-      await shot(`categories-singapore-${String(width)}`, h.host);
+    await tab('Around the world'); // Prove Left returns after Right opened Singapore.
+    for (const group of ['Around the world', 'Singapore']) {
+      await tab(group); await categoryFocus(0); await categoryGeometry();
+      const slug = group === 'Singapore' ? 'singapore' : 'world';
+      await shot(`categories-${slug}-top-tv-1080`, h.host);
+      await categoryFocus(await options().count() - 1); await categoryGeometry();
+      await shot(`categories-${slug}-bottom-tv-1080`, h.host);
+      for (const width of [667, 844]) { await size(leader, width); await shot(`categories-${slug}-${String(width)}`, leader); }
     }
+    await categoryFocus(1);
+    const category = (await options().nth(1).innerText()).replace(/^[✓□]\s*/, '').trim();
+    const before = (await options().nth(1).innerText()).startsWith('✓');
+    await remotePress(h, leader, 'Circle', async () => (await options().nth(1).innerText()).startsWith('✓') !== before, 'TV category tick changes');
     await remotePress(h, leader, 'Cross', async () => !await categoryPanel().count(), 'Close categories');
+    assert.equal((await settingRow(h, 'Categories').locator('dd').innerText()).includes(category), !before, 'Setup summary reflects toggled category');
+    await h.host.emulateMedia({ reducedMotion: 'reduce' });
+    try {
+      await remotePress(h, leader, 'Circle', () => visible(categoryPanel()), 'Reopen categories with reduced motion');
+      await tab('Around the world'); await categoryFocus(1);
+      assert.equal(await categoryPanel().evaluate(el => el.getAnimations({ subtree: true }).length), 0, 'Reduced-motion category focus moves without animation');
+      await categoryGeometry(); await shot('categories-focus-reduced-tv', h.host);
+      await remotePress(h, leader, 'Cross', async () => !await categoryPanel().count(), 'Close reduced-motion categories');
+    } finally { await h.host.emulateMedia({ reducedMotion: 'no-preference' }); }
     await setCategories(h, leader, singapore);
     assert.match(await settingRow(h, 'Categories').locator('dd').innerText(), /Singapore/);
     await shot('categories-group-844', leader); await shot('setup-tv-categories', h.host);

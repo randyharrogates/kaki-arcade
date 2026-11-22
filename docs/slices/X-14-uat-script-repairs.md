@@ -3331,3 +3331,43 @@ no git writes or subsequent git commands were made.
 
 Integrator: rerun X-13, particularly arena-1-half-2v2, and inspect fresh
 visual evidence. This repair claims no browser or visual pass.
+
+## Round 65 — C-86 category tabs and contained TV scrolling
+
+Requirements: NFR-TEST, RZ-001, RZ-010, RZ-011, RZ-012, PLAT-006, PLAT-025.
+
+Read the inherited round-61/49 brief and C-86's slice, D-424, TVMultiChoices,
+multiRows and settingsKey from the main checkout. This tree still contains the
+pre-C-86 app; no app changes or merges were made. R-04 now targets C-86's
+`.tv-setting-tabs`, `.tv-setting-list` and `.tv-setting-option` structure.
+
+Both exact tab names and their complementary aria-selected states are checked
+through phone Right/Left input. Rows have no group prefix; Mixed and All of
+Singapore remain the first group actions, with six Singapore categories.
+Repeated acknowledged phone Down presses reach each group's last row. After
+every move the focused row must fit fully inside both list viewport and panel;
+every painted row (its intersection with the clipped viewport) must fit the
+panel and avoid every Who's in card. The panel itself must also avoid the
+cards. Card count must match the run's phone count, including all eight in
+the eight-phone run.
+
+The script captures both tabs at top and bottom at 1920×1080 and retains
+667/844 phone captures, including categories-singapore-667. Circle must change
+the TV tick and Cross must reveal the corresponding setup summary. Reduced
+motion must still move focus with no panel/row animations. R-04's local grouped
+category driver preserves the existing qualified category call sites and the
+later summary, refusal, blocked Start, persistence and team checks; it skips
+group actions while setting individual choices through real phone controls.
+The shared pre-C-86 helper and all app files remain unchanged.
+
+### Close-out and Requests
+
+Both TypeScript builds, changed-file ESLint, design lint and the R-04 module
+import pass. Logs: `uat/evidence/X-14-uat-script-repairs/round65/`.
+No UAT/perf, DOM tests, git commands, installs, network, app code, dependencies,
+lockfile or shared trackers were used or changed.
+
+Integrator: run R-04 against the C-86-integrated app at all supported phone
+counts, including eight, and inspect both tabs' top/bottom stills and the
+categories-singapore-667 phone capture. This script-only repair claims no new
+browser or visual pass; this worktree's old app cannot satisfy the new selectors.
