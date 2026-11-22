@@ -6,7 +6,28 @@ import { keyboardTeamsBundle } from '../../tools/uat/presentation.mjs';
 import { joinKeyboard } from '../../tools/uat/keyboard';
 import { resizeViewport } from '../../tools/uat/viewport';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { chooseLevel, stick, view as cookView } from './T-17-one-level.mjs';
+
+// Source contracts: phone-route.tsx:213 mounts ControllerShell; :217 renders the
+// container and LayoutEngine. The kit owns their actual rendered class/attribute
+// strings (shell.ts:33,46; layout-renderer.ts:61,450), not apps/web.
+const settleSelectors = {
+  shell: '.ka-controller-shell', prompt: '.ka-controller-portrait',
+  container: '.phone-game-controls', engine: '.ka-layout-engine', ghost: '.ka-layout-ghost',
+  selection: 'data-selection-remote',
+};
+/** @type {[string, string[]][]} */
+const settleSources = [
+  ['apps/web/src/phone-route.tsx', ['phone-game-controls', 'ControllerShell', 'LayoutEngine', 'selectionRemote']],
+  ['packages/controller-kit/src/shell.ts', [settleSelectors.shell.slice(1), settleSelectors.prompt.slice(1), settleSelectors.selection]],
+  ['packages/controller-kit/src/layout-renderer.ts', [settleSelectors.engine.slice(1), settleSelectors.ghost.slice(1)]],
+];
+for (const [file, tokens] of settleSources) {
+  const source = readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8');
+  for (const token of tokens) assert.ok(source.includes(token),
+    `X-11 settle selector source contract: ${JSON.stringify(token)} missing from ${file}; update the selector from the rendered source before running UAT`);
+}
 
 /** @typedef {import('playwright').Page} Page */
 /** @typedef {import('playwright').Locator} Locator */
@@ -116,7 +137,7 @@ export default async function tvSelection(h) {
     try {
       await until(async () => {
         await phone.clock.runFor(50);
-        const measured = await phone.evaluate(size => {
+        const measured = await phone.evaluate(({ size, selectors }) => {
           /** @param {Element | null} el */
           const box = el => {
             const rect = el?.getBoundingClientRect();
@@ -127,17 +148,18 @@ export default async function tvSelection(h) {
             const css = getComputedStyle(el), rect = el.getBoundingClientRect();
             return css.display !== 'none' && css.visibility !== 'hidden' && rect.width > 0 && rect.height > 0;
           };
-          const root = document.querySelector('.phone-game-page, .phone-page');
-          // Mirror ControllerShell's portrait CSS and GameController's selectionRemote
-          // prop (Results is not a selection remote). Ordinary pages have no shell.
-          const shell = root?.querySelector('.ka-controller-shell');
-          const rotateOnly = matchMedia('(orientation: portrait)').matches && !!shell &&
-            shell.getAttribute('data-selection-remote') !== 'true';
-          const prompt = shell?.querySelector('.ka-controller-portrait');
-          const controls = root?.querySelector('.phone-game-controls');
-          const engines = [...document.querySelectorAll('.ka-layout-engine:not(.ka-layout-ghost)')]
+          const root = document.body;
+          // The kit renders the prompt in every shell; portrait CSS shows it
+          // only for non-selection remotes. Hidden shells (waiting screens) do
+          // not present a rotate-only screen.
+          const shell = document.querySelector(selectors.shell);
+          const prompt = shell?.querySelector(selectors.prompt);
+          const controls = shell?.querySelector(selectors.container);
+          const rotateOnly = matchMedia('(orientation: portrait)').matches && !!shell && visible(shell) &&
+            shell.getAttribute(selectors.selection) !== 'true';
+          const engines = [...document.querySelectorAll(`${selectors.engine}:not(${selectors.ghost})`)]
             .filter(visible).map(el => {
-              const area = el.closest('.phone-game-controls');
+              const area = el.closest(selectors.container);
               const css = getComputedStyle(el);
               const rect = area?.getBoundingClientRect();
               // D-328 may scale painted bounds: measured CSS dimensions must
@@ -147,10 +169,10 @@ export default async function tvSelection(h) {
                   Math.abs(parseFloat(css.height) - rect.height) < 0.1 };
             });
           return { viewport: { width: innerWidth, height: innerHeight }, root: box(root), engines, rotateOnly,
-            matches: innerWidth === size.width && innerHeight === size.height && !!root &&
+            matches: innerWidth === size.width && innerHeight === size.height &&
               engines.every(engine => engine.matches) &&
               (!rotateOnly || (!!prompt && visible(prompt) && (!controls || !visible(controls)))) };
-        }, size);
+        }, { size, selectors: settleSelectors });
         geometry = measured;
         const signature = JSON.stringify(measured);
         const settled = measured.matches && signature === previous;

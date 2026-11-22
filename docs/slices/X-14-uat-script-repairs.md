@@ -5124,3 +5124,15 @@ and the evidence cap is unchanged.
 Both TypeScript builds, changed-file ESLint and module loading passed. No UAT,
 perf, DOM tests, git or app changes. Integrator should rerun X-11 and inspect
 stills and evidence size; static checks do not establish a browser pass.
+
+## Round 101
+
+D-437 classification: **script fault**. Rerun 15's 62 settle failures require a game-page root before joining, when the phone is on an ordinary route. No app change or threshold relaxation.
+
+`X-11-tv-selection.mjs` now snapshots `document.body` (available on ordinary routes too), the in-page viewport, and every visible non-ghost engine/container pair. Two consecutive snapshots taken after 50 ms clock advances must match, the viewport must equal the request, and existing engines must match their own container's CSS dimensions. No-engine screens still require viewport equality and stable body bounds. Portrait rotate-only checks apply to visible non-selection shells, using the real shell attribute and prompt; the prompt must be visible and controls hidden.
+
+Selector provenance, read from X-14 app source: `apps/web/src/phone-route.tsx:211` renders the game page, `:213` mounts ControllerShell and supplies selectionRemote (console menus except Results, otherwise isSelectionRemote), and `:217` renders `.phone-game-controls` and mounts LayoutEngine. These components render their DOM in controller-kit, not apps/web: `packages/controller-kit/src/shell.ts:33` renders `.ka-controller-shell` and `data-selection-remote`; `:46` renders `.ka-controller-portrait`; `packages/controller-kit/src/layout-renderer.ts:450` renders `.ka-layout-engine`, and `:61`/`:421` mark outgoing engines `.ka-layout-ghost`. `packages/controller-kit/src/shell.css:22–24,42–43` supplies portrait/non-selection visibility; `apps/web/src/phone.css:250–252` hides Results controls in portrait and `:300` hides waiting shells. Module-load source contracts check every helper selector token against its actual rendering source and fail with the token/file named if absent. The body is a native DOM element, requiring no app selector.
+
+Validation: `pnpm exec tsc -b`, `pnpm exec tsc -b tsconfig.build.json`, changed-file ESLint, and `/tmp/claude-502-loadcheck.mjs uat/slices/X-11-tv-selection.mjs` all pass (1/1 module loaded), with VITEST_MAX_WORKERS=2 and PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false. No UAT, perf, DOM tests, git, dependencies or app edits.
+
+Close-out: original fit/content assertions and at-most-one failure still set per step unchanged. Requests: integrator review and rerun X-11 after landing; browser behaviour has not been claimed verified by these static checks.
