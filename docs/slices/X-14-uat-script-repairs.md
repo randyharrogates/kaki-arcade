@@ -4527,3 +4527,94 @@ ESLint on all three changed code/test files, design lint, module-load check
 (2/2 changed slices), and targeted Node tests (11/11) passed after final code
 edits. Environment: VITEST_MAX_WORKERS=2,
 PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false. Browser confirmation remains pending.
+
+## Round 89 — C-09 picker Leave diagnostics and header crossfade (2026-11-22)
+
+Scope: PLAT-006/009/020/021, CTRL-001/005, NFR-DES/TEST. Only
+`uat/slices/C-09-game-picker.mjs`, its new `C-09-game-picker.test.ts`, and
+this append changed. Read app sources and decisions in sibling X-14 (through
+C-98); no app or shared UAT helper changes.
+
+### Classification (D-437)
+
+**Leave: app clearance fault; the size expectation is current.** D-407 requires
+89×68 in-play hit areas. D-413 explicitly rejects shrinking actions; D-431,
+D-432, D-433, D-434 and D-438 change header tracks, status/name truncation or
+team-chip presentation, not action dimensions. The current C-91/C-92/C-94/C-96
+phone.css rules retain 13px action labels, 89px minimum width and a 68px
+transparent target. Keep those assertions and the existing 21px clearance to
+play controls (8px only between compact-header actions).
+
+Looked at rerun14 `38-phone1-failure.png` (568×320) and
+`68-phone1-failure.png` (667×375), both at device scale 3. The visible Leave
+button is 89×34 CSS px at y=8, with 13px text; it looks clear because the
+extra target is transparent. From the saved pixels plus the exact current
+CSS/hitBox calculation: the 3px border places its `::after` top at
+8 + 3 - 8 = 3 and its bottom at 71, giving the required 89×68 union target.
+Choose starts at approximately y=80 / y=89 respectively: only approximately
+9 / 18px clearance, below 21px. At 568px the Leave x interval is approximately
+466–555 and Choose spans that interval, so vertical clearance decides.
+This identifies a clearance fault, not an undersized Leave or stale target.
+These are still/CSS-derived measurements, not a fresh browser DOM capture.
+
+Relevant app rules: `apps/web/src/phone.css:324–332` (34px action and
+border-relative 68px pseudo target), `:335–339` (play inset / wake-note layout),
+and `packages/controller-kit/src/remote-geometry.ts` (50px header, 21px play
+inset, wake band). The short leader remote brings Choose too close to the
+extended Leave target. Watchers have no such active remote target. No app fix
+was made in this script-only lane.
+
+`leaveGeometry` now returns all failed subconditions together: width, height,
+font size, pressable class, viewport fit, clipped label, and each insufficient
+clearance. Its assertion includes actual/expected dimensions, hit rectangle,
+viewport, label metrics and every neighbour's tag/id/class/text/accessible
+label, rectangle, measured clearance and required clearance. Independent
+per-state collection remains intact; none of these thresholds changed.
+
+**Expand header: script fault measuring the intended crossfade pair.** Read
+rerun14 REPORT.md and run.json and looked at `111-host-failure.png` and
+`109-strip-demo-focus-slow10.jpg`. There is no saved expand strip: its first
+failing check aborted frame-strip construction. The failure still shows the
+outgoing H1 “Pick a game” over the incoming H1 “Wok Kaki starts with ○”.
+The old subtitle “Cloud Noodle is choosing: Wok Kaki” is below the title;
+player count and controller hints are on the right. There is no room-code
+text in this picker header. `picker-route.tsx` wraps these title/subtitle
+states in `<Overlap fade>`; `Overlap.tsx` and the UI fade motion animate
+opacity only, retaining the inert outgoing layer. This is the overlapping
+screen crossfade required by DESIGN §3/§4.3, not a title hitting a hint.
+
+The repair permits only corresponding H1/H1 or P/P text in distinct incoming
+and inert/aria-hidden outgoing layers of the same overlap wrapper, while both
+have running opacity-only fade animations and at least one is translucent.
+Fully transparent/hidden ink is excluded. Every other collision remains a
+failure, including title/subtitle, same-layer text, stopped fades, and either
+crossfade layer against static hints/player count. The scan now includes all
+header text and applies ancestor clipping; collision diagnostics identify
+both strings, roles, layers, opacity, painted rectangles and intersection.
+Tile clipping and strong-title checks are unchanged.
+
+### Validation
+
+Eight focused unit tests exercise the real page-evaluation bodies with small
+DOM fixtures: permitted fade, each layer against other header text, mismatched
+roles, same-layer collision, stopped/transparent layers, strict Leave clearance
+and simultaneous dimension/label/fit failures with numeric diagnostics.
+They pass via `pnpm exec vitest run --config /tmp/kaki-round89-vitest.mjs`;
+the temporary config selects only this test, since the root include omits
+`uat/`. No repository configuration was changed. Both TypeScript builds,
+ESLint on the changed script and test, design lint, and the slice module-load
+check pass. Environment: VITEST_MAX_WORKERS=2,
+PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false.
+
+A standalone browser measurement attempt was blocked before navigation by the
+sandbox (Chromium MachPortRendezvous bootstrap_check_in: Permission denied).
+No UAT/perf or DOM tests were run; no git commands, installs or app edits.
+
+### Close-out and Requests
+
+Integrator: route the short-landscape Leave/Choose clearance to an app issue;
+retain 89×68 / 13px and 21px clearance. The enhanced per-state diagnostics will
+confirm exact live rectangles and any additional failing subcondition on the
+next authorised C-09 rerun. Review the completed expand/collapse strips after
+the narrow crossfade correction; any collision with other header copy still
+fails with named text and geometry. Browser confirmation remains pending.

@@ -387,7 +387,7 @@ async function noScroll(page) {
 
 /** @param {import('playwright').Page} page
  * @param {ReturnType<typeof postconditions>} check */
-async function leaveGeometry(page, check) {
+export async function leaveGeometry(page, check) {
   await check('C-09 compact identity / Leave geometry', async () => { assert.equal(await page.locator('.phone-id strong, .ka-controller-player strong').evaluate(name => {
     const style = getComputedStyle(name);
     const fullFit = name.scrollWidth <= name.clientWidth && name.scrollHeight <= name.clientHeight;
@@ -417,21 +417,36 @@ async function leaveGeometry(page, check) {
     }), true, 'Seat badge fits fully inside the compact header without overlap'); });
   }
   const leave = page.getByRole('button', { name: 'Leave', exact: true });
-  await check('C-09 compact identity / Leave geometry', async () => { assert.equal(await leave.evaluate(async (button, geometryPath) => {
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment -- Vite variable source URL; the imported module contract is checked below.
-    const geometryHelpers = /** @type {typeof import('../../tools/uat/hit-box')} */ (await import(geometryPath));
+  await check('C-09 compact identity / Leave geometry', async () => {
+    const result = await leave.evaluate(async (button, geometryPath) => {
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment -- Vite variable source URL; the imported module contract is checked below.
+      const geometryHelpers = /** @type {typeof import('../../tools/uat/hit-box')} */ (await import(geometryPath));
 
-    const box = geometryHelpers.hitBox(button);
-    const compact = !!button.closest('.ka-controller-header');
-    return box.width >= (compact ? 89 : 55) && box.height >= (compact ? 68 : 55) &&
-      getComputedStyle(button).fontSize === (compact ? '13px' : '21px') && button.classList.contains('ka-pressable') &&
-      box.left >= 0 && box.top >= 0 && box.right <= innerWidth && box.bottom <= innerHeight && !geometryHelpers.labelClipped(button) &&
-      [...document.querySelectorAll('button, input')].filter(other => other !== button).every(other => {
-        const b = geometryHelpers.hitBox(other);
-        if (!b.width || !b.height) return true;
-        return Math.max(b.left - box.right, box.left - b.right, b.top - box.bottom, box.top - b.bottom) >= (compact && other.closest('.ka-controller-header') ? 8 : 21);
-      });
-  }, geometryModule), true, 'Leave keeps D-407 compact 89×68 targets / 13px labels (lobby 55×55 / 21px), fits and clears other targets'); });
+      const box = geometryHelpers.hitBox(button);
+      const compact = !!button.closest('.ka-controller-header');
+      const expected = { width: compact ? 89 : 55, height: compact ? 68 : 55, fontSize: compact ? '13px' : '21px' };
+      const fontSize = getComputedStyle(button).fontSize;
+      const pressable = button.classList.contains('ka-pressable');
+      const clipped = geometryHelpers.labelClipped(button);
+      const fits = box.left >= 0 && box.top >= 0 && box.right <= innerWidth && box.bottom <= innerHeight;
+      const clearance = [...document.querySelectorAll('button, input')].filter(other => other !== button).map(other => {
+        const rect = geometryHelpers.hitBox(other);
+        return { element: { tag: other.tagName, id: other.id, class: other.className, text: other.textContent.trim(), label: other.getAttribute('aria-label') },
+          box: rect, required: compact && other.closest('.ka-controller-header') ? 8 : 21,
+          actual: Math.max(rect.left - box.right, box.left - rect.right, rect.top - box.bottom, box.top - rect.bottom) };
+      }).filter(other => other.box.width && other.box.height);
+      const failures = [];
+      if (box.width < expected.width) failures.push('target width');
+      if (box.height < expected.height) failures.push('target height');
+      if (fontSize !== expected.fontSize) failures.push('label size');
+      if (!pressable) failures.push('missing ka-pressable');
+      if (!fits) failures.push('viewport fit');
+      if (clipped) failures.push('label clipped');
+      for (const other of clearance) if (other.actual < other.required) failures.push(`clearance: ${JSON.stringify(other)}`);
+      return { failures, box, expected, fontSize, pressable, clipped, fits, viewport: { width: innerWidth, height: innerHeight }, clearance };
+    }, geometryModule);
+    assert.deepEqual(result.failures, [], `Leave keeps D-407 compact 89×68 targets / 13px labels (lobby 55×55 / 21px), fits and clears other targets: ${JSON.stringify(result)}`);
+  });
 }
 
 /** Watch without delaying the real Select, Back, Select sequence.
@@ -505,7 +520,7 @@ async function singleLineHeading(page) {
 /** Inspect painted text rectangles after ancestor masks, including each tile's own clip.
  * @param {import('playwright').Page} page
  * @param {string} change */
-async function assertTileFrame(page, change) {
+export async function assertTileFrame(page, change) {
   const errors = await page.evaluate(change => {
     const errors = [];
     const heading = document.querySelector('.picker-screen header .incoming h1');
@@ -528,22 +543,64 @@ async function assertTileFrame(page, change) {
       return { left: box.left + (pixels[3] ?? 0), top: box.top + (pixels[0] ?? 0), right: box.right - (pixels[1] ?? 0), bottom: box.bottom - (pixels[2] ?? 0) };
     };
     const headerBoxes = [];
-    for (const copy of document.querySelectorAll('.picker-screen header .incoming, .picker-screen header .outgoing')) {
-      const walker = document.createTreeWalker(copy, NodeFilter.SHOW_TEXT);
+    const header = document.querySelector('.picker-screen header');
+    if (header) {
+      // Inspect all header text, including the static player count and control hints.
+      const walker = document.createTreeWalker(header, NodeFilter.SHOW_TEXT);
       while (walker.nextNode()) {
-        if (!walker.currentNode.textContent?.trim()) continue;
-        const range = document.createRange(); range.selectNodeContents(walker.currentNode);
+        const node = walker.currentNode;
+        if (!node.textContent?.trim()) continue;
+        const element = node.parentElement;
+        const copy = element?.closest('.incoming, .outgoing');
+        const role = element?.closest('h1, p, .player-count');
+        const range = document.createRange(); range.selectNodeContents(node);
+        let opacity = 1;
+        let clip = null;
+        for (let parent = element; parent; parent = parent.parentElement) {
+          const css = getComputedStyle(parent); opacity *= Number(css.opacity);
+          if (css.visibility === 'hidden' || css.display === 'none') opacity = 0;
+          if (css.overflowX !== 'visible' || css.overflowY !== 'visible' || css.clipPath !== 'none') {
+            const r = bounds(parent);
+            const mask = { left: css.overflowX !== 'visible' || css.clipPath !== 'none' ? r.left : -Infinity,
+              right: css.overflowX !== 'visible' || css.clipPath !== 'none' ? r.right : Infinity,
+              top: css.overflowY !== 'visible' || css.clipPath !== 'none' ? r.top : -Infinity,
+              bottom: css.overflowY !== 'visible' || css.clipPath !== 'none' ? r.bottom : Infinity };
+            clip = clip ? intersect(clip, mask) : mask;
+          }
+          if (parent === header) break;
+        }
+        if (!opacity) continue;
         for (const rect of range.getClientRects()) {
-          const painted = intersect(rect, bounds(copy));
-          if (painted.right > painted.left && painted.bottom > painted.top) headerBoxes.push({ copy, rect: painted });
+          const painted = clip ? intersect(rect, clip) : rect;
+          if (painted.right > painted.left && painted.bottom > painted.top) headerBoxes.push({ copy, role, opacity, text: node.textContent.trim(), rect: painted });
         }
       }
     }
+    /** Only corresponding title/title or subtitle/subtitle ink in a live opacity crossfade
+     * is one logical copy. Each layer still competes with every other header element.
+     * @param {Element | null | undefined} copy */
+    const fading = copy => !!copy?.getAnimations().some(animation => {
+      if (!(animation.effect instanceof KeyframeEffect) || animation.playState !== 'running') return false;
+      const frames = animation.effect.getKeyframes();
+      return frames.length >= 2 && frames.every(frame => frame.opacity !== undefined &&
+        Object.keys(frame).every(key => ['offset', 'computedOffset', 'easing', 'composite', 'opacity'].includes(key))) &&
+        frames[0]?.opacity !== frames.at(-1)?.opacity;
+    });
     for (let i = 0; i < headerBoxes.length; i++) for (const other of headerBoxes.slice(i + 1)) {
       const box = headerBoxes[i];
-      if (!box || box.copy === other.copy) continue;
+      if (!box) continue;
       const overlap = intersect(box.rect, other.rect);
-      if (overlap.right - overlap.left > 1 && overlap.bottom - overlap.top > 1) errors.push('Overlapping header copy text');
+      if (overlap.right - overlap.left <= 1 || overlap.bottom - overlap.top <= 1) continue;
+      const incoming = box.copy?.matches('.incoming') ? box : other.copy?.matches('.incoming') ? other : null;
+      const outgoing = box.copy?.matches('.outgoing') ? box : other.copy?.matches('.outgoing') ? other : null;
+      const paired = incoming && outgoing && incoming.copy !== outgoing.copy &&
+        incoming.copy?.parentElement === outgoing.copy?.parentElement && incoming.copy?.parentElement?.matches('.overlap') &&
+        outgoing.copy?.matches('[inert][aria-hidden="true"]') &&
+        incoming.role?.tagName === outgoing.role?.tagName && ['H1', 'P'].includes(incoming.role?.tagName ?? '') &&
+        (incoming.opacity < 1 || outgoing.opacity < 1) && fading(incoming.copy) && fading(outgoing.copy);
+      if (!paired) errors.push(`Overlapping header text: ${JSON.stringify({
+        first: { text: box.text, role: box.role?.tagName, layer: box.copy?.className, opacity: box.opacity, rect: box.rect },
+        second: { text: other.text, role: other.role?.tagName, layer: other.copy?.className, opacity: other.opacity, rect: other.rect }, overlap })}`);
     }
     for (const tile of document.querySelectorAll('[data-game]')) {
       if (getComputedStyle(tile).visibility === 'hidden') continue;
