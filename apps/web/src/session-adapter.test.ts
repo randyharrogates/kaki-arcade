@@ -370,3 +370,46 @@ it('RZ-004 same-frame view clear then correction set retains the new correction 
     // The mounted leaf records sequence 2 without applying it (question-timer.dom.test.ts).
   } finally { f.adapter.stop(); }
 });
+
+it.each([1, 3])('C-81 TR-061 TR-064 CTRL-001 PLAT-030 one Choose stays unready across the selected-round hand-off (%i players)', async count => {
+  const { loadGame } = await import('./game-registry');
+  let room = fixture().room;
+  for (let seat = 2; seat <= count; seat++) room = applyPhoneEvent(room,
+    { connectionId: `c${String(seat)}`, deviceId: `d${String(seat)}` },
+    { type: 'join', name: `Cook ${String(seat)}`, seatToken: String(seat).repeat(32) }, 0).state;
+  let frame: ((ms: number) => void) | undefined;
+  let shown: SessionDisplay | null = null;
+  let releaseAssets: (() => void) | undefined;
+  let loads = 0;
+  const adapter = createSessionAdapter({
+    load: async () => ({ game: await loadGame('tabao-rush') as LoadedGame }),
+    prepare: () => Promise.resolve({ context: { data: {}, saved: null, teams: false }, settings: {} }),
+    assets: () => ++loads === 1 ? Promise.resolve() : new Promise<void>(resolve => { releaseAssets = resolve; }),
+    seed: () => 81, display: value => { shown = value; }, event: () => { /* Fixture. */ },
+    frames: { subscribe(fn) { frame = fn; return () => { frame = undefined; }; } },
+    transport: { sendLayout: () => true, sendPrivateView: () => true, fence: () => undefined, status: () => undefined, subscribe: () => () => { /* Fixture. */ } },
+  });
+  const view = () => shown?.view as View;
+  try {
+    await adapter.start('tabao-rush', room, undefined, { firstInRoom: true });
+    adapter.buffer.receive('seat-1', 0, WIRE_BUTTON.faceRight, [0, 0, 0, 0]); frame?.(17);
+    expect(view().phase).toBe('pick');
+    expect(view().picks).toHaveLength(count);
+    expect((view().picks ?? []).every(pick => !pick.ready)).toBe(true);
+    await vi.waitFor(() => { expect(releaseAssets).toBeDefined(); });
+    // Same press keeps arriving while assets prepare and after the new session starts.
+    adapter.buffer.receive('seat-1', 1, WIRE_BUTTON.faceRight, [0, 0, 0, 0]);
+    releaseAssets?.();
+    await vi.waitFor(() => { expect(view().levelSelect).toBeUndefined(); });
+    for (let seq = 2; seq < 6; seq++) {
+      adapter.buffer.receive('seat-1', seq, WIRE_BUTTON.faceRight, [0, 0, 0, 0]); frame?.(17);
+      expect(view().phase).toBe('pick');
+      expect((view().picks ?? []).every(pick => !pick.ready)).toBe(true);
+    }
+    adapter.buffer.receive('seat-1', 6, 0, [0, 0, 0, 0]); frame?.(17);
+    expect((view().picks ?? []).every(pick => !pick.ready)).toBe(true);
+    adapter.buffer.receive('seat-1', 7, WIRE_BUTTON.faceRight, [0, 0, 0, 0]); frame?.(17);
+    expect(view().picks?.[0]?.ready).toBe(true);
+    expect(view().phase).toBe(count === 1 ? 'tutorial' : 'pick');
+  } finally { adapter.stop(); }
+});
