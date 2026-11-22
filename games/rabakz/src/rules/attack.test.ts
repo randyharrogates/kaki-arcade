@@ -23,7 +23,7 @@ function step(s: State, actions: PlayerAction[] = [], disc: string[] = [], leade
   return rabakz.step(s, inputs, STEP_MS);
 }
 const ans = (s: State, i: number, pick: number): PlayerAction =>
-  ({ player: id(s, i), control: 'answer', value: String(pick), revision: 0 });
+  ({ player: id(s, i), control: 'answer', value: String(pick), revision: s.round * 5 + 1 });
 const ctl = (s: State, c: string): PlayerAction => ({ player: id(s, 0), control: c, revision: 0 });
 const C = (s: State) => required(s.questions[s.round]).correct;
 const W = (s: State, k = 1) => (C(s) + k) % 4;
@@ -191,9 +191,9 @@ describe('attacks', () => {
     let s = init(3);
     s = step(s, [ans(s, 0, C(s)), ans(s, 1, W(s))]);
     expect(required(rabakz.privateView(s, id(s, 0))).blocks).toContainEqual({ kind: 'text', text: 'Locked in', tone: 'title' });
-    expect(rabakz.publicView(s).players.map((p) => p.answered)).toEqual([false, true, false]);
+    expect(rabakz.publicView(s).players.map((p) => p.answered)).toEqual([false, false, false]);
     expect(rabakz.publicView(s).correct).toBeNull();
-    expect(rabakz.publicView(s).wrong).toEqual([W(s)]);
+    expect(rabakz.publicView(s).wrong).toEqual([]);
   });
 });
 describe('more', () => {

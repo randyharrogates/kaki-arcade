@@ -63,3 +63,9 @@ it('a timer that only counts down is the same layout; a different length is not'
   expect(sameLayout(at(20_000), at(20_000, 20_000, true))).toBe(false);
   expect(sameLayout(at(20_000), at(15_000, 15_000))).toBe(false);
 });
+
+it('C-99 input epochs require output even when revision and controls stay the same', () => {
+  const a: ControllerLayout = { revision: 1, inputEpoch: 0, controls: [] };
+  expect(sameLayout(a, { ...a, inputEpoch: 1 })).toBe(false);
+  expect(sameLayout(a, { ...a })).toBe(true);
+});

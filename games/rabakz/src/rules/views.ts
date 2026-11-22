@@ -12,13 +12,13 @@ export function controllerLayout(state: State, id: string): ControllerLayout {
   const player = state.players.find((item) => item.info.id === id);
   const revision = state.round * 5 + (state.phase === 'final' ? 0 :
     state.phase === 'question' ? 1 : state.phase === 'reveal' ? 2 : state.phase === 'scoreboard' ? 3 : 4);
-  if (!player) return { revision, controls: [] };
-  if (state.phase === 'scoreboard') return { revision, controls: [{
+  if (!player) return { revision, inputEpoch: state.answerCycle ?? 0, controls: [] };
+  if (state.phase === 'scoreboard') return { revision, inputEpoch: state.answerCycle ?? 0, controls: [{
     kind: 'options', id: 'continue', audience: 'leader',
     options: [{ id: 'next', label: 'Continue' }],
   }, { kind: 'text', id: 'header-heading', audience: 'not-leader', text: 'Watch the TV' }] };
-  if (state.phase !== 'question') return { revision, controls: [] };
-  return { revision, controls: [{ kind: 'timer', id: 'question-time', totalMs: Math.round(questionSteps(state) * 1000 / 60), remainingMs: Math.round(remainingSteps(state) * 1000 / 60) }, ...(player.eligible ? [{
+  if (state.phase !== 'question') return { revision, inputEpoch: state.answerCycle ?? 0, controls: [] };
+  return { revision, inputEpoch: state.answerCycle ?? 0, controls: [{ kind: 'timer', id: 'question-time', totalMs: Math.round(questionSteps(state) * 1000 / 60), remainingMs: Math.round(remainingSteps(state) * 1000 / 60) }, ...(player.eligible ? [{
     kind: 'options' as const, id: 'answer',
     options: question(state).options.map((label, index) => ({
       id: String(index), label, face: FACES[index] ?? 'face-bottom',

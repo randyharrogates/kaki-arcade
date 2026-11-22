@@ -45,7 +45,7 @@ it('PLAT-011 CTRL-001 settings views preserve picker actions without admitting s
   expect(channel.receive(action)).toEqual({ ...action, viewRev: 7 });
   expect(channel.receive({ ...action, viewRev: 0 })).toBeNull();
   channel.send({ v: 1, t: 'view', rev: 8, view: null }, send);
-  expect(sent[3]).toMatchObject({ rev: 2 });
+  expect(sent.findLast(m => m.t === 'view')).toMatchObject({ rev: 2 });
   expect(channel.receive(action)).toBeNull();
 });
 
@@ -89,4 +89,11 @@ it('C-80 maps an arbitrarily old consecutive game view but fences resets and she
     expect(channel.receive({ ...action, viewRev: 999 })).toBeNull();
     expect(receipts.map(r => r.reason)).toEqual(Array(3).fill('view-revision-unmapped'));
   } finally { vi.unstubAllGlobals(); }
+});
+
+it('PERF-030 unmapped view sends a named refusal on the receipt path', () => {
+  const channel = viewChannel('c1'); const send = vi.fn(() => true);
+  channel.send({ v: 1, t: 'view', rev: 1, view: null }, send);
+  expect(channel.receive({ v: 1, t: 'action', rev: 7, viewRev: 99, data: { control: 'answer', value: '0' } })).toBeNull();
+  expect(send).toHaveBeenLastCalledWith(expect.objectContaining({ t: 'action-receipt', rev: 7, control: 'answer', reason: 'view-revision-unmapped' }));
 });

@@ -15,11 +15,17 @@ import { mergeSettings, settingsSchema, validateSettings } from '../game/setting
 import type { MatchEvent } from '../harness/match';
 import type { RoomPlayer, RoomState } from '../room/room';
 
+/** Platform admission window with delivery margin; only the immediately previous layout. */
+export const RETIRED_TAP_WINDOW_MS = 500;
+export function enabledTap(layout: ControllerLayout | undefined, action: Omit<PlayerAction, 'player'>, leader: boolean): boolean {
+  return !!layout && rejectAction(layout, { ...action, revision: layout.revision, player: '' }, leader) === null;
+}
+
 /** Conservative stale-tap check shared by the wire bridge and game revision mapping. */
 export function unchangedTap(old: ControllerLayout | undefined, current: ControllerLayout, action: Omit<PlayerAction, 'player'>, ignoreLabels = false): boolean {
   const before = old?.controls.find(c => c.id === action.control);
   const after = current.controls.find(c => c.id === action.control);
-  if (!before || !after) return false;
+  if (!before || !after || old?.inputEpoch !== current.inputEpoch) return false;
   if (before.kind !== after.kind) return false;
   return tapSignature({ revision: 0, controls: [before] }, ignoreLabels) === tapSignature({ revision: 0, controls: [after] }, ignoreLabels) &&
     rejectAction(current, { ...action, revision: current.revision, player: '' }, after.audience !== 'not-leader') === null;
@@ -31,7 +37,7 @@ export function tapContinuity(previous: ControllerLayout | undefined, current: C
   return new Map(current.controls.map(control => {
     const before = previous?.controls.find(c => c.id === control.id);
     const prior = since.get(control.id);
-    const same = (ignoreLabels: boolean): boolean => before?.kind === control.kind &&
+    const same = (ignoreLabels: boolean): boolean => previous?.inputEpoch === current.inputEpoch && before?.kind === control.kind &&
       tapSignature({ revision: 0, controls: [before] }, ignoreLabels) === tapSignature({ revision: 0, controls: [control] }, ignoreLabels);
     return [control.id, {
       wire: same(false) ? prior?.wire ?? revision : revision,
@@ -44,10 +50,11 @@ export function tapContinuity(previous: ControllerLayout | undefined, current: C
 
 /** Bound to an authenticated connection by the shell; never trust a seat inside phone JSON. */
 export type SessionTransportEvent =
-  | { type: 'tap'; connectionId: string; action: Omit<PlayerAction, 'player'> }
+  | { type: 'tap'; connectionId: string; action: Omit<PlayerAction, 'player'>; receivedAt?: number }
   | { type: 'connection'; connectionId: string; connected: boolean }
   | { type: 'acknowledge-resume'; connectionId: string; generation: number; nextSequence: number };
 export interface SessionTransport {
+  receipt?(connectionId: string, action: Omit<PlayerAction, 'player'>, reason: string | null): void;
   sendLayout(connectionId: string, layout: ControllerLayout): boolean;
   sendPrivateView(connectionId: string, view: PrivateView | null): boolean;
   /** Optional tightening only. Default pause/resume keeps HostInput feeding the buffer. */
@@ -100,6 +107,7 @@ interface Seat {
   audienceLeader?: boolean;
   viewLeader?: boolean;
   wire: number;
+  replacedAt?: number;
   revisions: Map<number, ControllerLayout>;
   tapSince: Map<string, TapContinuity>;
   buttons: number;
@@ -156,7 +164,17 @@ export function createSession<State, Settings extends object, View>(o: SessionOp
   let leader: string | null = null;
   let stopFrames = (): void => { /* Not subscribed yet. */ };
   let stopTransport = (): void => { /* Not subscribed yet. */ };
-  const dropTap = developmentTapDrop;
+  const origins = new WeakMap<object, { connection: string; action: Omit<PlayerAction, 'player'> }>();
+  const receipted = new WeakSet<object>();
+  function receipt(action: Omit<PlayerAction, 'player'>, reason: string | null): void {
+    if (receipted.has(action)) return;
+    receipted.add(action);
+    const origin = origins.get(action);
+    if (origin) o.transport.receipt?.(origin.connection, origin.action, reason?.replace(/^game-filter:/, '') ?? null);
+  }
+  function dropTap(action: Omit<PlayerAction, 'player'>, reason: string, player?: string): void {
+    receipt(action, reason); developmentTapDrop(action, reason, player);
+  }
   function clearTaps(reason: string): void {
     for (const action of taps) dropTap(action, reason, action.player);
     taps.length = 0;
@@ -193,6 +211,7 @@ export function createSession<State, Settings extends object, View>(o: SessionOp
           const revision = s.wire + 1;
           if (o.transport.sendLayout(s.room.connectionId, { ...layout, revision })) {
             s.tapSince = tapContinuity(s.layout, layout, s.tapSince, revision);
+            s.replacedAt = elapsed;
             s.wire = revision;
             s.revisions.set(revision, cloneState(layout));
             for (const wire of s.revisions.keys()) if (wire < revision - 3) s.revisions.delete(wire);
@@ -346,7 +365,13 @@ export function createSession<State, Settings extends object, View>(o: SessionOp
       },
       step(state, input, dt) {
         operation = 'record'; o.record?.(input, loop?.tick ?? 0); o.recordInput?.({ kind: 'tick', tick: input }, loop?.tick ?? 0);
-        operation = 'step'; return driveStep(o.game, state, input, dt, dropTap);
+        operation = 'step'; const next = driveStep(o.game, state, input, dt, dropTap);
+        for (const action of input.actions) {
+          if (receipted.has(action)) continue;
+          const reason = o.game.actionOutcome?.(state, next, action) ?? null;
+          if (reason === null) receipt(action, null); else dropTap(action, `game-filter:${reason}`, action.player);
+        }
+        return next;
       },
       onStep() { taps.length = 0; output(); operation = 'isOver'; if (loop && o.game.isOver(loop.state)) finish(); },
     });
@@ -437,6 +462,7 @@ export function createSession<State, Settings extends object, View>(o: SessionOp
     } catch (error) { if (error !== INTERRUPTED) fail(); }
   }
   function receive(e: SessionTransportEvent): void {
+    if (e.type === 'tap') origins.set(e.action, { connection: e.connectionId, action: e.action });
     if (ended) { if (e.type === 'tap') dropTap(e.action, 'session-ended'); return; }
     let queued = false;
     try {
@@ -462,8 +488,15 @@ export function createSession<State, Settings extends object, View>(o: SessionOp
           e.action.revision >= boundary.cosmeticSince;
         const old = s.revisions.get(e.action.revision);
         const cosmetic = !old && continuous && unchangedTap(s.layout, s.layout, e.action, true);
-        if (e.action.revision === s.wire || unchangedTap(old, s.layout, e.action) || cosmetic) {
-          taps.push({ ...e.action, revision: s.layout.revision, player: s.player.id }); queued = true;
+        const retired = !unchangedTap(old, s.layout, e.action) && e.action.revision === s.wire - 1 && s.replacedAt !== undefined &&
+          elapsed - s.replacedAt <= RETIRED_TAP_WINDOW_MS && enabledTap(old, e.action, s.player.id === leader);
+        if (retired || e.action.revision === s.wire || unchangedTap(old, s.layout, e.action) || cosmetic) {
+          const action: PlayerAction = { control: e.action.control, ...(e.action.value === undefined ? {} : { value: e.action.value }),
+            revision: retired && old ? old.revision : s.layout.revision, player: s.player.id,
+            layoutRevision: old?.revision ?? s.layout.revision,
+            ...((old ?? s.layout).inputEpoch === undefined ? {} : { layoutEpoch: (old ?? s.layout).inputEpoch }), receivedAt: e.receivedAt ?? elapsed, ...(retired ? { retired: true } : {}) };
+          origins.set(action, { connection: e.connectionId, action: e.action });
+          taps.push(action); queued = true;
         } else { tapDrops.superseded++; dropTap(e.action, 'session-superseded', s.player.id); }
       } else dropTap(e.action, paused ? 'session-paused' : !s.connected ? 'session-disconnected' : s.blocked ? 'session-resume-fence' : 'session-no-layout', s.player.id);
     } catch {

@@ -648,3 +648,25 @@ it('PLAT-011 NFR-REL C-47 results menu presses after a phone reconnect carry no 
   expect(fresh.receive(action)).toMatchObject({ viewRev: null, data: { control: 'console-menu', key: 'Enter' } });
   f.phone.stop();
 });
+
+it('C-99 stores a named receipt without replacing the layout (PERF-030)', () => {
+  const f = fixture(); f.phone.join(CODE, 'Fern'); f.seat();
+  const layout = f.view.gameLayout;
+  const receipt = { v: 1 as const, t: 'action-receipt' as const, rev: 1, control: 'answer', value: '0', reason: 'closed' };
+  f.dial.onControl(receipt);
+  expect(f.view.actionReceipt).toEqual(receipt);
+  expect(f.view.gameLayout).toBe(layout);
+  f.phone.stop();
+});
+
+it('PERF-030 exposes named phone receipts to the development soak observer', () => {
+  const probe = vi.fn(); vi.stubGlobal('__kakiSoakPressReceipt', probe);
+  const f = fixture();
+  try {
+    f.phone.join(CODE, 'Fern');
+    f.dial.onControl({ v: 1, t: 'action-receipt', rev: 1, control: 'answer', value: '0', reason: 'closed' });
+    expect(probe).toHaveBeenLastCalledWith(expect.objectContaining({ stage: 'phone-receipt', controlId: 'answer', reason: 'closed', accepted: false }));
+    f.dial.onControl({ v: 1, t: 'action-receipt', rev: 1, control: 'answer', value: '0', reason: null });
+    expect(probe).toHaveBeenLastCalledWith(expect.objectContaining({ accepted: true, reason: null }));
+  } finally { f.phone.stop(); vi.unstubAllGlobals(); }
+});

@@ -30,6 +30,7 @@ export interface Seat {
   readonly streak: number;
   readonly gained: number;
   readonly pick: number | null;
+  readonly closedPick?: boolean;
   readonly answers: readonly number[];
   /** This player ended the current question with an accepted skip. */
   readonly skipped: boolean;
@@ -62,12 +63,14 @@ export interface State {
   readonly teamScores: readonly number[];
   readonly teamChanges?: readonly number[];
   readonly round: number;
+  readonly answerCycle?: number;
   readonly phase: 'question' | 'final' | 'reveal' | 'scoreboard' | 'over';
   readonly tick: number;
   readonly elapsed: number;
   readonly timerSync?: { readonly round: number; readonly elapsed: number; readonly paused: boolean };
   readonly firstWorth?: number | null;
   readonly firstCorrect: number | null;
+  readonly firstCorrectAt?: number | null;
   readonly wrong: readonly number[];
   readonly winners: readonly Seat[];
 }
@@ -91,3 +94,4 @@ export function finalRoundCount(length: number): number {
 export function finalRound(state: State): boolean {
   return state.round >= state.settings.length - finalRoundCount(state.settings.length);
 }
+

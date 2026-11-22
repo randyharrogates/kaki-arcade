@@ -1,3 +1,5 @@
+import type { HostMessage } from '@kaki/protocol';
+import { actionRefusal } from './action-refusal';
 import { sharedHostSound } from './host-sound';
 import { prepareDetail } from './detail-preparation';
 import { hostCounts } from './counts';
@@ -121,6 +123,7 @@ export function browserDependencies(baseUrl: string, transportFactory: typeof cr
       };
     } },
     dial: (credentials: HostCredentials | undefined, callbacks: DialCallbacks, registerStop) => new Promise((resolve, reject) => {
+      const receiptPeers = new Map<string, { sendHost(message: HostMessage): boolean }>();
       const channels = new Map<string, ReturnType<typeof viewChannel>>();
       let transport: Awaited<ReturnType<typeof createHostTransport>> | undefined;
       let acknowledgement: { code: string; hostToken: string; reopened: boolean } | undefined;
@@ -166,6 +169,7 @@ export function browserDependencies(baseUrl: string, transportFactory: typeof cr
         },
         onRoom: message => { acknowledgement = { code: message.code, hostToken: message.hostToken, reopened: message.reopened }; finish(); },
         onPeer: (id, peer) => {
+          receiptPeers.set(id, peer);
           const channel = viewChannel(id); channels.set(id, channel);
           const wrapped = { ...peer, sendHost: (message: Parameters<typeof peer.sendHost>[0]) => channel.send(message, (m, revisioned) => peer.sendHost(m, revisioned)) };
           links.peer(id, wrapped); callbacks.peer(id, wrapped);
@@ -173,6 +177,8 @@ export function browserDependencies(baseUrl: string, transportFactory: typeof cr
         onControl: (message, _identity, id) => {
           const channel = channels.get(id);
           if (!channel) {
+            const receipt = actionRefusal(message, 'view-channel-missing');
+            if (receipt) receiptPeers.get(id)?.sendHost(receipt);
             if (import.meta.env.DEV) {
               try { (Reflect.get(globalThis, '__kakiSoakPressReceipt') as ((receipt: Record<string, unknown>) => void) | undefined)?.({ at: performance.timeOrigin + performance.now(), stage: 'host-drop', reason: 'view-channel-missing', connectionId: id, message }); } catch { /* Diagnostics cannot affect delivery. */ }
             }
@@ -182,7 +188,7 @@ export function browserDependencies(baseUrl: string, transportFactory: typeof cr
           if (mapped !== null) callbacks.control(id, mapped);
         },
         onState: (state, id) => {
-          if (state === 'closed') { channels.delete(id); callbacks.dropped(id); }
+          if (state === 'closed') { channels.delete(id); receiptPeers.delete(id); callbacks.dropped(id); }
         },
         onLink: (quality, id) => { callbacks.quality(id, quality); },
         onPairingState: state => {
@@ -194,6 +200,7 @@ export function browserDependencies(baseUrl: string, transportFactory: typeof cr
           if (reason === 'not-allowed') callbacks.state('replaced');
           else if (reason === 'room-not-found' || reason === 'room-expired') callbacks.state('expired');
           else if (reason === 'socket-unavailable') { counts.add('error:signal:unavailable'); callbacks.state('unreachable'); }
+          if (reason === 'invalid-host-message') counts.add('error:host:session');
           // Peer negotiation errors belong to that seat, not the whole lobby.
           if (['not-allowed', 'room-not-found', 'room-expired', 'bad-token', 'socket-unavailable'].includes(reason)) reject(new Error(reason));
         },

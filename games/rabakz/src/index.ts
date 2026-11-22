@@ -3,7 +3,7 @@ import { meta } from './meta';
 import type { GameModule, JsonValue, SettingsSchema, TeamId } from '@kaki/platform';
 import { teamsInUse } from '@kaki/platform';
 import { createRng, shuffled } from '@kaki/sim-core';
-import { step } from './rules/flow';
+import { step, actionReason } from './rules/flow';
 import { readSetupTable, setupProblem } from './rules/setup';
 import { CATEGORY_DATA, QUESTION_DATA, seat } from './rules/model';
 import type { Question, Settings, State } from './rules/model';
@@ -15,6 +15,13 @@ export { CATEGORY_DATA, QUESTION_DATA, DEFAULT_SETTINGS } from './rules/model';
 
 export const rabakz: GameModule<State, Settings, ReturnType<typeof publicView>> = {
   meta,
+  actionReason: (state, action) => actionReason(state, action, true),
+  actionOutcome(before, after, action) {
+    if (action.control !== 'answer') return null;
+    const old = before.players.find(player => player.info.id === action.player);
+    const player = after.players.find(player => player.info.id === action.player);
+    return player && old && player.answers.length > old.answers.length ? null : actionReason(after, action) ?? 'closed';
+  },
   settings(context): SettingsSchema<Settings> {
     const table = readSetupTable(context.data[CATEGORY_DATA]);
     const values = [...table.categories.filter(category => category.region !== 'singapore'),
