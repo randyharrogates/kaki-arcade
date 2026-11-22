@@ -1,6 +1,7 @@
 import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { actionTiming } from '../../tools/perf/action-timing.js';
+import { tvAction } from '../../tools/uat/tv-select';
+import { actionTiming } from '../../tools/perf/action-timing';
 /** PERF-001/010/012, PP-031: full real-console match, shared browser harness. */
 /** @type {import('../../tools/perf/browser.ts').Scenario} */
 const scenario = {
@@ -21,13 +22,13 @@ const scenario = {
     const press = await actionTiming(h, capture, phones);
     try {
     await h.step('Picker → start Ali Bomb', async () => {
-      await leader.getByRole('button', { name: 'Pick a game', exact: true }).click();
+      await tvAction(h, leader, 'Pick a game');
       await h.host.locator('[data-game="tabao-rush"][data-focused="true"]').waitFor();
-      await leader.getByRole('button', { name: 'Next', exact: true }).click();
+      await tvAction(h, leader, 'Next');
       await h.host.locator('[data-game="peek-poker"][data-focused="true"]').waitFor();
-      await leader.getByRole('button', { name: 'Select', exact: true }).click();
+      await tvAction(h, leader, 'Select');
       // Integrator decision: the whole five-round match is the measured round.
-      await leader.getByRole('button', { name: 'Start', exact: true }).click();
+      await tvAction(h, leader, 'Start');
       await h.host.locator('.pp-table[data-phase="memorise"]').waitFor();
       await capture.roundStart();
     });

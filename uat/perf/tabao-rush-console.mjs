@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { joinPhones, start, stick } from '../slices/T-17-one-level.mjs';
-import { armPhoneFeedback } from '../../tools/perf/action-timing.js';
+import { armPhoneFeedback } from '../../tools/perf/action-timing';
 /** @type {import('../../tools/perf/browser.ts').Scenario} */
 const scenario={
   name:'tabao-rush-console',
@@ -54,7 +54,8 @@ const scenario={
         }finally{await thumb.dispose();}
       }
     }
-    const leader=phones[0];assert.ok(leader);await leader.getByRole('button',{name:'Play again',exact:true}).waitFor({timeout:30000});
+    // D-355: round completion exposes Play again on the TV; phones remain remotes.
+    await h.host.getByRole('button',{name:'Play again',exact:true}).waitFor({timeout:30000});
     await capture.roundEnd();
   },
 };
