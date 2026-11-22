@@ -29,6 +29,7 @@ export default async function tvSelection(h) {
   assert.equal(h.maxPhones, 8, 'X-11 requires the default eight phones');
   /** @type {Page[]} */ const phones = [];
   /** @type {string[]} */ const failures = [];
+  let resizeFailureCaptured = false;
   let installed = false;
   let matchReady = false;
   /** @type {import('../../games/tabao-rush/host/model.ts').View | undefined} */
@@ -37,6 +38,7 @@ export default async function tvSelection(h) {
   /** @param {string} label @param {() => Promise<void>} action @param {number} [timeout] */
   async function step(label, action, timeout = 120000) {
     // Keep earlier failures in the final evidence, but only assess this step's errors here.
+    resizeFailureCaptured = false;
     const previousErrors = h.errors.splice(0);
     try { await h.step(label, action, timeout); }
     catch (error) { failures.push(`${label}: ${error instanceof Error ? error.message : String(error)}`); }
@@ -108,42 +110,67 @@ export default async function tvSelection(h) {
    * @param {Page} phone @param {{width:number,height:number}} size */
   async function resizePhone(phone, size) {
     await resizeViewport(phone, size);
-    await check(`X-11 phone resize settled ${String(size.width)}x${String(size.height)}`, async () => {
-      /** @type {unknown} */ let geometry;
-      try {
-        await until(async () => {
-          await phone.clock.runFor(50);
-          const measured = await phone.evaluate(() => {
-            // GameController measures controls, below the Results summary.
-            // D-328 can scale the painted engine; compare its CSS dimensions.
-            const controls = document.querySelector('.phone-game-controls');
-            const portrait = matchMedia('(orientation: portrait)').matches;
-            const prompt = document.querySelector('.ka-controller-portrait');
-            if (portrait) {
-              const promptVisible = !!prompt && prompt.getBoundingClientRect().height > 0;
-              const controlsHidden = !controls || getComputedStyle(controls).display === 'none' ||
-                getComputedStyle(controls).visibility === 'hidden' || controls.getClientRects().length === 0 ||
-                controls.getBoundingClientRect().height === 0;
-              return { portrait, promptVisible, controlsHidden, matches: promptVisible && controlsHidden };
-            }
-            const engines = [...document.querySelectorAll('.ka-layout-engine:not(.ka-layout-ghost)')];
-            const area = controls?.getBoundingClientRect();
-            const dimensions = engines.map(el => {
+    const label = `X-11 phone resize settled ${String(size.width)}x${String(size.height)}`;
+    /** @type {unknown} */ let geometry;
+    let previous = '';
+    try {
+      await until(async () => {
+        await phone.clock.runFor(50);
+        const measured = await phone.evaluate(size => {
+          /** @param {Element | null} el */
+          const box = el => {
+            const rect = el?.getBoundingClientRect();
+            return rect ? { x: rect.x, y: rect.y, width: rect.width, height: rect.height } : null;
+          };
+          /** @param {Element} el */
+          const visible = el => {
+            const css = getComputedStyle(el), rect = el.getBoundingClientRect();
+            return css.display !== 'none' && css.visibility !== 'hidden' && rect.width > 0 && rect.height > 0;
+          };
+          const root = document.querySelector('.phone-game-page, .phone-page');
+          // Mirror ControllerShell's portrait CSS and GameController's selectionRemote
+          // prop (Results is not a selection remote). Ordinary pages have no shell.
+          const shell = root?.querySelector('.ka-controller-shell');
+          const rotateOnly = matchMedia('(orientation: portrait)').matches && !!shell &&
+            shell.getAttribute('data-selection-remote') !== 'true';
+          const prompt = shell?.querySelector('.ka-controller-portrait');
+          const controls = root?.querySelector('.phone-game-controls');
+          const engines = [...document.querySelectorAll('.ka-layout-engine:not(.ka-layout-ghost)')]
+            .filter(visible).map(el => {
+              const area = el.closest('.phone-game-controls');
               const css = getComputedStyle(el);
-              return { width: parseFloat(css.width), height: parseFloat(css.height) };
+              const rect = area?.getBoundingClientRect();
+              // D-328 may scale painted bounds: measured CSS dimensions must
+              // match the engine's own controls container (rounds 96/97).
+              return { box: box(el), controls: box(area), width: parseFloat(css.width), height: parseFloat(css.height),
+                matches: !!rect && Math.abs(parseFloat(css.width) - rect.width) < 0.1 &&
+                  Math.abs(parseFloat(css.height) - rect.height) < 0.1 };
             });
-            return { portrait, controls: area ? { width: area.width, height: area.height } : null,
-              engines: dimensions, matches: !!area && engines.length === 1 && dimensions.every(engine =>
-                Math.abs(engine.width - area.width) < 0.1 && Math.abs(engine.height - area.height) < 0.1) };
-          });
-          geometry = measured;
-          return measured.matches;
-        }, 'controller measured controls or portrait rotate-only screen settled');
-      } catch (error) {
-        throw new Error(`Controller resize ${JSON.stringify(size)} did not settle: ${JSON.stringify(geometry)}`, { cause: error });
+          return { viewport: { width: innerWidth, height: innerHeight }, root: box(root), engines, rotateOnly,
+            matches: innerWidth === size.width && innerHeight === size.height && !!root &&
+              engines.every(engine => engine.matches) &&
+              (!rotateOnly || (!!prompt && visible(prompt) && (!controls || !visible(controls)))) };
+        }, size);
+        geometry = measured;
+        const signature = JSON.stringify(measured);
+        const settled = measured.matches && signature === previous;
+        previous = signature;
+        return settled;
+      }, 'phone viewport and layout stable across two 50 ms polls');
+    } catch (cause) {
+      const error = new Error(`Controller resize ${JSON.stringify(size)} did not settle: ${JSON.stringify(geometry)}`, { cause });
+      if (!resizeFailureCaptured) {
+        resizeFailureCaptured = true;
+        await check(label, () => { throw error; });
+      } else {
+        // Preserve every independent failure without another full-browser still set.
+        appFaults.push(new Error(`${label}: ${error.message}`, { cause: error }));
+        assert.ok(h.activeStep, 'resize failure belongs to a step');
+        h.softFailures.push({ label, step: h.activeStep, error: error.stack ?? error.message, screenshots: [] });
       }
-    });
+    }
   }
+
   /** @param {Page} page @param {string} name */
   async function shotPhone(page, name) {
     await until(async () => await page.locator('.ka-layout-engine[data-fits="false"]').count() === 0, `${name}: controller fit`);

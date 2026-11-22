@@ -5092,3 +5092,35 @@ Both tsc builds, changed-file ESLint and module loading passed; details in
 section and requested summary were written. No UAT/perf, DOM tests, git,
 app edits, dependencies, installs or network. Integrator should rerun X-12
 and inspect the evidence; static checks do not establish a browser pass.
+
+## Round 100 — X-11 generic resize settlement
+
+D-437 classification: **script fault**. Rerun 15's 35 settlement failures
+in steps 01–04 required controller-only markup on ordinary picker, settings,
+team-setup and keyboard-hint pages. Repeated failure still sets then exceeded
+the unchanged 64 MB evidence budget. This evidence does not establish an app fault.
+
+`resizePhone` now checks the in-page viewport against the requested dimensions
+and requires identical layout snapshots on two consecutive bounded 50 ms phone
+clock polls. Snapshots include the main phone root and every visible non-ghost
+engine with its own controls container; CSS engine dimensions must still match
+the measured container (rounds 96/97, including D-328 scaling). Pages without
+engines settle from viewport and stable root geometry alone.
+
+D-436: read X-14's `apps/web/src/phone-route.tsx` GameController and
+`packages/controller-kit/src/shell.css`. Portrait rotation applies to controller
+shells without `data-selection-remote="true"`; selection remotes retain portrait
+controls, and Results deliberately does not opt in. The signal mirrors that
+condition and requires the visible prompt and hidden controls only there.
+All original fit and content assertions remain unchanged.
+
+The first settlement failure per slice step uses the existing soft-check capture;
+subsequent settlement failures retain their individual diagnostic, appFaults entry
+and harness soft-failure entry without another still set. No failure is suppressed
+and the evidence cap is unchanged.
+
+### Close-out and Requests
+
+Both TypeScript builds, changed-file ESLint and module loading passed. No UAT,
+perf, DOM tests, git or app changes. Integrator should rerun X-11 and inspect
+stills and evidence size; static checks do not establish a browser pass.
