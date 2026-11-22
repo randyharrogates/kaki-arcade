@@ -25,3 +25,16 @@ production Chrome for PERF-001, then development for PERF-010/012 (D-227). The l
 uses 160 trusted grid presses, including deselection/reselection, with local pressed
 feedback and simulation application observed separately. Commands and assessment
 conditions are in [the P-09 slice note](../../docs/slices/P-09-perf-match.md).
+
+Public selections follow D-355/D-356: `peek-poker-console` uses the shared
+`tvAction` helper for the leader's TV picker remote. `tabao-rush-console` reuses
+T-17's `start` (TV game/level selection, `readyPhones` cook confirmation and
+`enterLevelPlay`), and waits for the TV's Play again button to mark round completion.
+It does not activate a replay. Private Ali Bomb grid picks and Lock in remain on
+the phones; all four grid presses per phone per round remain measured.
+
+The host-only table, kitchen, tutorial and Rabakz scenarios use dev fixtures,
+with no phone menus to migrate. `lobby-8` exercises name and membership controls.
+`X-08-soak` already drives public menus on the TV and confirms cooks with each
+phone's Circle; its existing flow is unchanged. Keep screenshots in
+`afterCapture` and keep capture boundaries on the same gameplay windows.
