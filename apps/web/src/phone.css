@@ -378,3 +378,36 @@
   .phone-game-page .ka-controller-shell[data-selection-remote="true"] .ka-controller-word { display: none; }
   .phone-game-page .ka-controller-shell[data-selection-remote="true"] .ka-controller-link { gap: 0; }
 }
+
+/* C-94 / D-433, D-434: the selection instruction claims its intrinsic width
+   before the nickname. Reserve the seat, its gap and a few name characters;
+   only after that minimum does the instruction ellipsise. */
+@media (orientation: portrait) and (max-width: 667px) {
+  .phone-game-page .ka-controller-shell[data-selection-remote="true"] .ka-controller-header {
+    grid-template-columns: minmax(calc(var(--ka-space-34) + var(--ka-space-8) + var(--ka-space-21)), 1fr) minmax(0, max-content) auto auto;
+  }
+}
+
+/* C-96 / D-438, PLAT-022, CTRL-001, RZ-012: reserve the complete
+   identity before status. Nicknames yield first; badge and actions never do. */
+.phone-game-page .ka-controller-shell .ka-controller-header:has(.ka-controller-badge) {
+  grid-template-columns: minmax(min-content, 1fr) minmax(var(--ka-space-13), max-content) auto auto;
+}
+/* The grid reserves the full identity; only the nickname needs clipping.
+   A fractional status width can leave the chip flush with a fractional player
+   edge, beyond its integer clientWidth. Keep the chip outside that clip. */
+.phone-game-page .ka-controller-shell .ka-controller-header .ka-controller-player:has(.ka-controller-badge) { overflow: visible; }
+.phone-game-page .ka-controller-shell .ka-controller-player .ka-controller-badge { flex: none; min-width: max-content; }
+@media (max-width: 667px) {
+  .phone-game-page .ka-controller-shell .ka-controller-header:has(.ka-controller-badge) {
+    grid-template-columns: minmax(calc(var(--ka-space-34) + var(--ka-space-5) + var(--ka-space-21) + var(--ka-space-5) + var(--ka-space-34)), 1fr) minmax(var(--ka-space-13), max-content) auto auto;
+    min-width: 0;
+    gap: var(--ka-space-5);
+  }
+  .phone-game-page .ka-controller-shell .ka-controller-header:has(.ka-controller-badge) .ka-controller-word { display: none; }
+  .phone-game-page .ka-controller-shell .ka-controller-header:has(.ka-controller-badge) .ka-controller-link { gap: 0; }
+  .phone-game-page .ka-controller-shell .ka-controller-player:has(.ka-controller-badge) { gap: var(--ka-space-5); }
+  .phone-game-page .ka-controller-shell .ka-controller-player .ka-controller-badge { width: var(--ka-space-34); min-width: var(--ka-space-34); justify-content: center; padding-inline: 0; }
+  .phone-game-page .ka-controller-shell .ka-controller-badge-label { display: none; }
+  .phone-game-page .ka-controller-shell .ka-controller-badge::after { content: attr(data-short-label); }
+}

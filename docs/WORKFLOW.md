@@ -141,6 +141,14 @@ Only when verify, UAT and review are all clean:
 - **Test once per layer.** In step 1 Codex runs only the tests for the files it changes, `tsc -b`,
   ESLint and the design lint; in step 4 the reviewer reads code and runs at most one targeted
   test file; step 2's full check runs once per merge batch on `main`, not once per slice.
+  The integrator runs only the browser tests that exercise the changed code, once per issue
+  after its last Codex round.
+- **Fast UAT loop (D-437; CLAUDE.md rule 12).** Slices collect independent failures and finish
+  (soft checks / `appFaults`), so one rerun reveals every fault; after a decision changes what
+  screens show, one sweep round fixes all stale slice expectations before the next rerun; fix
+  rounds on different files run side by side; reruns cover only failing slices, shortest first,
+  and hold out a slice that fails twice on the same fault; failures are classified and fixed by
+  Codex rounds after one integrator look at the log and stills.
 
 Claude runs the loop on its own. It stops for Randy only at:
 

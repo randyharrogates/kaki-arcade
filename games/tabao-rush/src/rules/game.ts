@@ -106,6 +106,11 @@ export const tabaoRush: GameModule<TabaoState> = {
     });
     return next.tick < next.endTick ? arriveOrders(next) : next;
   },
+  joinTeam(state) {
+    // Reserve next-round human places; current-round bots keep their kitchens.
+    const humans = state.players.filter(p => !p.bot);
+    return humans.filter(p => p.team === 0).length <= humans.filter(p => p.team === 1).length ? 0 : 1;
+  },
   join(state, player) {
     const hadBots = state.players.some(p => p.bot);
     // Free a simulation seat in every phase before admitting a phone.

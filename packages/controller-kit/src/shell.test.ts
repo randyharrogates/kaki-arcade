@@ -160,5 +160,5 @@ it('RZ-012 CTRL-002 D-200 gives badge text its own ellipsis box and full titles'
   walk(tree);
   expect(nodes.find(n => n.type === 'strong')?.props).toMatchObject({ title: 'WWWWWWWWWWWW' });
   const badge = nodes.find(n => (n.props as { class?: string }).class === 'ka-controller-badge');
-  expect(badge?.props).toMatchObject({ title: 'Green team', children: { props: { class: 'ka-controller-badge-label', children: 'Green team' } } });
+  expect(badge?.props).toMatchObject({ title: 'Green team', 'aria-label': 'Green team', 'data-short-label': 'G', children: { props: { class: 'ka-controller-badge-label', children: 'Green team' } } });
 });

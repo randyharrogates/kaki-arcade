@@ -56,6 +56,24 @@ or art work: `docs/DESIGN.md`. This file is the short binding version; the docs 
    workspace suite. Reviewers read the code and run at most one targeted test file. The full
    check runs once per merge batch on main after clean reviews, not once per issue. Never
    loosen a threshold or conformance check to save time.
+   The integrator's review runs only the browser (`*.dom.test.ts`) files that exercise the
+   changed code (normally one; at most the ones a verify flagged), and an issue with several
+   Codex rounds gets one combined test run after its last round, not one per round.
+12. **Fast UAT loop (Randy, 2026-11-22, D-437 — important).** A rerun is expensive (one UAT at a
+   time, about 1.5 h), so each one must reveal as much as possible:
+   - **One run shows every fault.** Slices record independent failures and carry on (the
+     harness soft check / `appFaults` aggregate), failing at the end; a slice stops only when
+     nothing after it can run. Strictness never changes, only stop-at-first.
+   - **Sweep before rerunning.** When a design decision changes what screens show (as D-355 did),
+     one Codex round audits every affected slice against the current decisions and fixes stale
+     expectations in one pass, instead of finding one per slice per rerun.
+   - **Batch fixes.** Start fix rounds as failures arrive; give rounds that edit different files
+     to Codex side by side, not as a chain; one combined round per slice batch where possible.
+   - **Order and stop early.** Reruns run only the failing slices, shortest first; a slice that
+     fails twice in a row on the same fault is held out until its fix lands.
+   - **Classify, don't dig.** A failure gets one look at its log and stills by the integrator,
+     then goes to a Codex round to classify (script fault, stale expectation, or app fault) and
+     fix; the integrator does not hand-trace code.
 
 ## Design rules (Randy's standing rules — binding for interface and gameplay)
 

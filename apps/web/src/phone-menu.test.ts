@@ -4,6 +4,7 @@ import type { VNode } from 'preact';
 import { GameController } from './phone-route';
 import { PhoneMenuHeading, PhoneMenuPanel, PhoneMenuStats } from './phone-menu-panel';
 import { phoneView } from './phone';
+import { controllerLayout, menuKey, selectionStatus } from './menu-controller';
 import { ControllerShell } from '@kaki/controller-kit';
 vi.mock('preact/hooks', () => ({
   useRef: () => ({ current: null }),
@@ -122,5 +123,61 @@ it('PLAT-022 bounds the status text box inside its header before ellipsising in 
   for (const status of ['Questions: 10', 'Watch the TV', 'The leader chooses']) {
     const heading = nodes(PhoneMenuHeading({ status, stats: [] })).find(node => node.props.class === 'phone-menu-status');
     expect(heading?.props).toMatchObject({ children: status, title: status, 'aria-label': status });
+  }
+});
+
+it('RZ-012 PLAT-022 CTRL-001 final Results ignores retained setup focus and preserves other statuses', () => {
+  const base = { ...phoneView('lobby'), connected: true, seat: 1, roomLeaderName: 'Randy',
+    teamSetup: { kind: 'team-setup', revision: 1, error: null, teamsReason: null, screen: 'choice', enabled: false, teamsOffered: true, players: [], focus: { row: 0, option: null },
+      settings: { loading: false, problem: null, fields: [{ kind: 'number', id: 'length', label: 'Questions', help: null, value: 10, min: 10, max: 50, step: 10 }] } } } as Parameters<typeof GameController>[0]['view'];
+  const status = (view: typeof base) => {
+    const tree = nodes(GameController({ view, controller: { seat: 1, name: 'Fern', link: 'connected', theme: 'console' }, send: vi.fn() }));
+    return (tree.find(node => (node.type as unknown) === ControllerShell)?.props.heading as VNode<Parameters<typeof PhoneMenuHeading>[0]>).props.status;
+  };
+  for (const screen of ['choice', 'teams'] as const) {
+    const setupView = { ...base, teamSetup: { ...base.teamSetup, screen } } as typeof base;
+    expect(selectionStatus(setupView)).not.toBeNull();
+    for (const phase of ['playing', 'paused', 'results'] as const) expect(selectionStatus({ ...setupView, phase })).toBeNull();
+  }
+  for (const leader of [true, false]) for (const screen of ['starting', 'start'] as const) {
+    const view = { ...base, phase: 'results' as const, leader, picker: { screen, leaderName: 'Randy' } } as typeof base;
+    expect(status(view)).toBe(leader ? screen === 'starting' ? '○ Continue' : '○ Play again · ✕ Game picker' : 'Randy chooses');
+  }
+  expect(status({ ...base, phase: 'paused', leader: true })).toBe('Paused');
+  expect(status({ ...base, phase: 'results', leader: true, picker: { screen: 'starting' }, waiting: { message: 'Waiting for Randy', countdown: 3 } } as typeof base)).toBe('Back in 3');
+});
+
+it.each([false, true])('PLAT-022 CTRL-001 D-348 platform Results retains console remote (stick=%s)', stick => {
+  const view = { ...phoneView('lobby'), connected: true, seat: 1, phase: 'results', leader: true,
+    picker: { v: 1, t: 'picker-state', revision: 0, screen: 'start', game: null, leaderName: 'Randy', reason: null, failed: false },
+    teamSetup: { kind: 'team-setup', revision: 1, players: [], error: null, screen: 'choice', enabled: false, teamsOffered: true, teamsReason: null, settings: null },
+    gameLayout: { revision: 7, controls: stick ? [{ kind: 'stick', id: 'move' }] : [] },
+  } as Parameters<typeof GameController>[0]['view'];
+  const layout = controllerLayout(view);
+  expect(layout?.controls).toEqual([
+    ...(stick ? [{ kind: 'stick', id: 'console-menu-stick' }] : []),
+    { kind: 'dpad', id: 'console-menu-pad' },
+    { kind: 'button', id: 'console-menu-choose', button: 'face-right', label: 'Choose' },
+    { kind: 'button', id: 'console-menu-back', button: 'face-bottom', label: 'Back' },
+  ]);
+  for (const [control, value, key] of [
+    ['console-menu-pad', 'up', 'ArrowUp'], ['console-menu-pad', 'down', 'ArrowDown'],
+    ['console-menu-pad', 'left', 'ArrowLeft'], ['console-menu-pad', 'right', 'ArrowRight'],
+    ['console-menu-choose', true, 'Enter'], ['console-menu-back', true, 'Escape'],
+  ] as const) expect(menuKey({ control, value, phase: 'press', revision: 0 })).toBe(key);
+  if (stick) expect(menuKey({ control: 'console-menu-stick', value: { x: 1, y: 0 }, phase: 'change', revision: 0 })).toBe('ArrowRight');
+});
+
+it.each([false, true])('PLAT-022 RZ-032 scoreboard route preserves both audience headings (teams=%s)', teams => {
+  for (const leader of [true, false]) {
+    const view = {...phoneView('lobby'),connected:true,seat:leader ? 1 : 2,leader,phase:'playing',
+      picker:{v:1,t:'picker-state',revision:1,screen:'starting',game:{id:'rabakz',name:'Rabakz',blurb:'Trivia',min:2,max:8},leaderName:'Leader',reason:null,failed:false},
+      gamePrivateView:{revision:1,blocks:[],...(teams ? {headerBadge:{text:'Red team',colour:'seat-1'}} : {})},
+      gameLayout:{revision:1,controls:leader ? [{kind:'options',id:'continue',audience:'leader',options:[{id:'next',label:'Continue'}]}] : [{kind:'text',id:'header-heading',audience:'not-leader',text:'Watch the TV'}]},
+    } as Parameters<typeof GameController>[0]['view'];
+    const tree = nodes(GameController({view,controller:{seat:leader ? 1 : 2,name:'Fern',link:'connected',theme:'rabakz'},send:vi.fn()}));
+    const shell = tree.find(node => (node.type as unknown) === ControllerShell);
+    expect(leader ? (shell?.props.heading as VNode<Parameters<typeof PhoneMenuHeading>[0]>).props.status : shell?.props.heading).toBe('Watch the TV');
+    expect(shell?.props.badge).toEqual(teams ? {text:'Red team',colour:'seat-1'} : undefined);
   }
 });
