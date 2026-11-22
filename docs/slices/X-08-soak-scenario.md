@@ -1364,3 +1364,120 @@ Vitest used `VITEST_MAX_WORKERS=2 PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false`.
 No UAT/perf run, DOM test, git command, dependency or shared-tracker change.
 Integrator: review the diagnostic change and inspect lifecycle evidence on the
 next authorised soak. Original soak30l evidence and failing verdict are unchanged.
+
+
+## Round 25 — soak30m superseded classification (PERF-030, NFR-REL)
+
+D-437 investigation of `soak30m-1122/perf.json`, `PERF.md`, `REPORT.md` and
+`/var/folders/s8/3bp_3qqd6zl1x5v3d1g8nzgr0000gp/T/kaki-soak-frames-jShwGK/raw.json.gz`.
+The run at supplied HEAD `348c8d4d` completed the full measured ~34 minutes,
+four measured cycles and twelve measured games. Heap was 30.31 → 31.22 MB;
+7040 inputs were applied and cleared, zero lost and nine refused `superseded`.
+PERF-030 remains failing on those nine refusals. No scenario, tool or app code
+has changed; there is no new phase-end exemption or altered historical verdict.
+
+### App faults found
+
+**All nine are category (b): enabled Rabakz answers on the phone's dispatch
+layout refused by the app.** In every case `pressState.reason` is null,
+`pressLayout` contains the chosen option with state `plain`, and `phone-output`
+and `phone-sent` carry that same layout revision. The host's
+`sessionLinks().control()` in `apps/web/src/session-links.ts:98–117` sees
+`previousWire` equal to that press revision, `currentWire` one higher,
+`currentLayout.controls: []`, `viewKnown: true`, and `sendingView: null`.
+The C-93 `unchangedTap` check cannot admit an answer absent from the current
+layout; `continuous` and `cosmetic` require `!old`, whereas these presses match
+the retained previous layout. Each ends at `host-drop:superseded`, with no
+applied receipt. This identifies the refusal path, not the exact host operation
+which first removed the control.
+
+| Seat | Pointerdown scenario ms | Part/control | Phone wire → host current wire | Phone view / translated session view → host current view | Press / release calibrated epoch ms | Replacement layout observed after press ms |
+|---|---:|---|---|---|---|---:|
+| 6 | 1451467.828 | answer:3 | 307 → 308 | 405 / 319 → 320 | 1795340123583.500 / 1795340123702.400 | 103.946 |
+| 7 | 1465083.524 | answer:1 | 334 → 335 | 413 / 327 → 328 | 1795340137200.120 / 1795340137317.420 | 108.836 |
+| 8 | 1502836.046 | answer:1 | 315 → 316 | 423 / 337 → 338 | 1795340174950.730 / 1795340175069.330 | 105.999 |
+| 6 | 1511709.368 | answer:2 | 338 → 339 | 428 / 342 → 343 | 1795340183832.950 / 1795340183950.550 | 100.997 |
+| 6 | 1956786.690 | answer:3 | 422 → 423 | 552 / 434 → 435 | 1795340628899.448 / 1795340629017.648 | 105.999 |
+| 4 | 1975032.245 | answer:2 | 393 → 394 | 562 / 444 → 445 | 1795340647149.192 / 1795340647267.992 | 106.764 |
+| 8 | 2477046.310 | answer:0 | 495 → 496 | 701 / 551 → 552 | 1795341149167.473 / 1795341149284.173 | 105.256 |
+| 3 | 2481663.203 | answer:0 | 555 → 556 | 709 / 559 → 560 | 1795341153780.871 / 1795341153901.071 | 102.736 |
+| 7 | 2486330.558 | answer:2 | 541 → 542 | 707 / 557 → 558 | 1795341158447.842 / 1795341158565.542 | 106.514 |
+
+Every row is Rabakz, room phase `playing`, phone output phase `choose`, and
+category **(b)**. The view numbers before and after the slash are distinct
+revision spaces: `apps/web/src/view-channel.ts` translates the global phone
+view revision into the session revision. They are not evidence of message
+corruption. In every row the translated view is exactly one behind current.
+The host's source layout revisions for the rows above are respectively
+7, 19, 30, 38, 4, 19, 9, 13 and 18; these are session layout revisions, distinct
+from the transport wire revisions in the table.
+
+The extract `uat/evidence/X-08-soak/round25-analysis/superseded.json` preserves
+all nine original observations, complete C-93 host-drop diagnostics, press and
+release times, nearby pressLog and phone receipt history, clock offsets, two
+preceding and three following timeline entries and the next round end for each.
+The first four presses fall between the `playing` entry at 1446893.731 ms and
+`over` at 1515709.531 ms; the next two between 1956376.031 and 2025529.231 ms;
+the last three between 2468207.231 and 2537897.731 ms. The nearest round end
+is still 4000.163 ms after its press. These are not round-end releases.
+
+The timeline records room `playing/over`, not individual Rabakz question/reveal
+boundaries. It cannot timestamp the host's empty-layout installation. The
+per-phone history observes the replacement wire 100.997–108.836 ms after the
+press, and the subsequent private view also arrives after the press. That
+history is observation time, not a DOM paint timestamp. Independently, the
+actual dispatch snapshot and phone-output prove that the answer remained
+present and enabled at dispatch. Thus no row proves a drive press into a layout
+the phone had already replaced or a phase end it had already observed, as
+required for category (a). Treating host-side replacement alone as a drive
+exemption would hide a refused live displayed control.
+
+Elapsed pointerdown times above are copied directly from pressLog. The extract
+matches each uniquely by seat/control and an approximate epoch origin within
+20 ms; that approximate origin is used only for lookup, not for reported elapsed
+values. Press/release and pressPath epochs already include the saved clock
+calibration; raw phone receipt epochs require adding the corresponding phone
+offset. Each observation carries 2 ms uncertainty. No unrecorded question
+transition or precise replacement send time is inferred.
+
+### C-issue fix proposal
+
+Create a C-issue for the displayed-answer retirement race spanning
+`sessionLinks().control()` / `transport.sendLayout()` in
+`apps/web/src/session-links.ts`, the session tap validator in
+`packages/platform/src/session/index.ts`, and Rabakz's question-close handling.
+Reproduce an enabled answer on revision N, send an empty N+1 and its private
+view while delivery to that phone is delayed, then return the N answer before
+the phone observes N+1. Define a bounded, question-identity-aware retirement
+policy so that an answer from the still-displayed question reaches the game's
+explicit acceptance/refusal path with a named host receipt, rather than failing
+generic `unchangedTap` against an empty layout. Preserve rejection of disabled
+options, next-question mismatches and expired inputs; do not globally admit old
+revisions or relabel these nine as soak skips. Test delayed layout/view delivery
+and both transport and session validation layers, with genuinely obsolete
+questions still refused. PERF-030 stays failing pending that fix and new evidence.
+
+### Round-24 lifecycle follow-up
+
+The phone-8 close in soak30l did **not recur** in soak30m's complete run.
+The round-24 diagnostic fields are present: `soak.lifecycle: []` and
+`soak.crashes: []`. No renderer crash, page/context close or browser disconnect
+was recorded during the watched interval. This is successful non-recurrence
+evidence for that run, not a retrospective cause or resolution of soak30l;
+the round-24 extract and unresolved original verdict remain as recorded above.
+
+### Close-out and Requests
+
+No code or counting changes were warranted, so no new implementation unit test
+was added. Existing `tools/perf/soak.test.ts` passed all 49 tests using
+`VITEST_MAX_WORKERS=2 PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false`.
+Validation results for both TypeScript builds are recorded below.
+ESLint on changed source files is inapplicable: only this Markdown note and the
+JSON evidence extract changed. No git, UAT/perf run, DOM test, network, install,
+dependency, app code or shared-tracker change. Integrator: review the nine
+category-(b) cases and open the proposed C-issue; retain the failing PERF-030.
+
+Final validation: `pnpm exec tsc -b` and
+`pnpm exec tsc -b tsconfig.build.json` both passed. The evidence JSON parses
+and contains exactly nine cases; its revision table was cross-checked against
+the saved host diagnostics.
