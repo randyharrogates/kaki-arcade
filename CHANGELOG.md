@@ -40,6 +40,8 @@ Newest first. One entry per closed slice, naming the requirement IDs.
 - A Rabakz question keeps its full worth for the first 10 seconds, so an untouched question is worth 70 at 20 seconds, as decided (RZ-007, D-351; C-104).
 - A quick flick of the stick is no longer lost when it is released before the TV's next step; holding and releasing the stick behaves exactly as before (NET-005, PLAT-032, TR-064, D-447; C-105).
 - The browser acceptance scripts now drive every selection from the TV as D-355 requires, record every retried press, and pass across the console, Rabakz, Wok Kaki and versus slices (X-14).
+- The Rabakz scoreboard header now holds its "automatic after 20 s" line without overflowing, with even spacing above and below it (RZ-032, D-448; C-106).
+- The final acceptance batch ran every browser slice on main; its script and setup faults were fixed and every rerun passes (X-15).
 
 ## 2026-11-22 — T-25, C-59, C-60 versus, footer and taps
 

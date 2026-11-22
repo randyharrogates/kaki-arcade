@@ -26,6 +26,8 @@ Rules for working an issue are in `../PLAN.md` §5 and §6. Status: `todo` · `d
 | X-12 | Batch UAT script: Rabakz teams and clocks — 6 and 8 players in 3 and 4 teams through reveal, scoreboard and podium with a tie, team chips on phones, TV and phone clocks at 15/20/30 s with a hidden-tab resync (C-35, R-21, R-22, R-23) | PLAT-025, RZ-004, RZ-005, RZ-012, RZ-016, RZ-031, RZ-032 | R-23 | 4 | merged 2026-11-21 (runs in the D-318 batch) |
 | X-13 | Batch UAT script: Wok Kaki versus and bots — a versus round on arenas 1–3 with score chips, gold plaque, pantry, trade throws and sabo arcs, 3 humans against 1 topped up by bots, a level-8 bot round at team 8 (T-12b, T-14a, T-14b, T-14c, A-15, T-16) | TR-052, TR-053, TR-056, TR-058, TR-005, TR-006 | T-16 | 4 | merged 2026-11-21 (runs in the D-318 batch) |
 | X-14 | Batch UAT script repair: older slice scripts still tap phone picker and list buttons that D-355 moved to the TV (Next, Select and others); a shared TV-selection helper in `tools/uat/` and every failing script moved onto it, plus other script faults the batch run finds | PLAT-020, PLAT-025 | X-13 | 4 | merged (batch passes, reruns 14-16; reviews clean) |
+| X-15 | Final D-318 batch fixes on main: C-07/C-08 outage errors scoped to the reopened host page (harness pageLabel), C-08 proves ready after recovery, C-15 pins the six live remote targets, C-16 ligature step-down after D-419, K-05 fitter-matched label oracle, X-10 named steps | PLAT-*, CTRL-007, RZ-*; D-437, D-419 | X-14 | — | merged (reruns pass; reviews clean) |
+| X-16 | T-07 versus fixture pins its dishes (font-independent); P-07 secrecy allowlist knows action receipts (D-442/D-445) | TR-030, TR-031, PP-020 | X-15 | — | in progress |
 
 ### X-02 review follow-ups for X-01 (2026-11-18)
 
