@@ -3,7 +3,7 @@ import type { Page } from 'playwright';
 import { watchSoakPage } from './soak.js';
 import type { HeapSample } from './soak.js';
 import { describe, expect, it } from 'vitest';
-import { correlatePress, inputOutcomes, assessSoak, desynchronised, memoryGrowth, stuckInput, inputLatencyDiagnostics, inputLatencyMarkdown, phoneInputTimes, revisionReached, pairViewReceipt, viewTimingDiagnostics } from './soak.js';
+import { classifyPress, correlatePress, inputOutcomes, assessSoak, desynchronised, memoryGrowth, stuckInput, inputLatencyDiagnostics, inputLatencyMarkdown, phoneInputTimes, revisionReached, pairViewReceipt, viewTimingDiagnostics } from './soak.js';
 import { releaseSkippedAtPhaseEnd, needsTeamSetup, inputObservationTimeout } from './soak.js';
 import { meta as aliMeta } from '../../games/peek-poker/src/rules/meta.js';
 import { meta as wokMeta } from '../../games/tabao-rush/src/rules/meta.js';
@@ -86,6 +86,7 @@ it('summarises apply and clear latency independently as diagnostics (D-388)', ()
     inversions: 1,
     maxInversionMs: 3,
     applyMs: { count: 4, median: 22, p95: 251, max: 251 },
+    receiptMs: { count: 0, median: null, p95: null, max: null },
     clearMs: { count: 3, median: 40, p95: 60, max: 60 },
   });
   expect(inputLatencyMarkdown(diagnostics)).toContain('| applyMs | 4 | 22 | 251 | 251 |');
@@ -313,7 +314,7 @@ it('NFR-REL classifies host refusals without forgiving lost or duplicate presses
   expect(stuckInput(refused('duplicate-in-one-step'))).toBe(true);
   expect(stuckInput(refused('unknown'))).toBe(true);
   expect(stuckInput(lost)).toBe(true);
-  expect(inputOutcomes([[lost, refused('superseded'), { ...lost, appliedMs: 120 }]])).toEqual({ applied: 1, refused: 1, lost: 1, interrupted: 0, reasons: { superseded: 1 } });
+  expect(inputOutcomes([[lost, refused('superseded'), { ...lost, appliedMs: 120 }]])).toEqual({ applied: 1, refused: 1, lost: 1, interrupted: 0, reasons: { superseded: 1 }, refusedNamed: 0, namedReasons: {}, unacknowledged: 1 });
 });
 
 it('PERF-030 retries stale choices before dispatch and bounds layout churn', async () => {
@@ -330,7 +331,7 @@ it('PERF-030 separates interrupted observation from lost and preserves host rece
   const sample = { pressedMs: 100, releasedMs: 189, appliedMs: null, clearedMs: null };
   expect(inputOutcomes([[sample, { ...sample, interrupted: true }, { ...sample, interrupted: true, appliedMs: 120 },
     { ...sample, interrupted: true, refusal: { reason: 'superseded', at: 110, connectionId: 'a' } }]]))
-    .toEqual({ applied: 1, refused: 1, lost: 1, interrupted: 1, reasons: { superseded: 1 } });
+    .toEqual({ applied: 1, refused: 1, lost: 1, interrupted: 1, reasons: { superseded: 1 }, refusedNamed: 0, namedReasons: {}, unacknowledged: 1 });
   const result = complete();
   result.crashes.push('scenario crash');
   result.inputs[0]?.push({ ...sample, interrupted: true });
@@ -446,4 +447,23 @@ describe('PERF-030 page lifecycle evidence', () => {
     f.stop(); f.page.emit('crash'); f.page.emit('close'); f.context.emit('close'); f.browser.emit('disconnected'); f.page.emit('framenavigated', f.frame);
     expect(f.events).toHaveLength(1);
   });
+});
+
+it('PERF-030 matches named phone refusals to the control and current press window', () => {
+  const press = { control: 'answer', target: 'answer:0', value: '0', revision: 4, seat: 1, start: 100, end: 1100 };
+  const sample = { pressedMs: 100, releasedMs: 189, appliedMs: null, clearedMs: null };
+  expect(classifyPress([], press, true).outcome).toBe('applied');
+  for (const reason of ['closed', 'wrong-cycle']) {
+    const classified = classifyPress([{ stage: 'phone-receipt', at: 120, controlId: 'answer', accepted: false, reason }], press, false);
+    expect(classified.outcome).toBe('refused-named');
+    expect(stuckInput({ ...sample, ...classified })).toBe(false);
+    expect(inputOutcomes([[{ ...sample, ...classified }]])).toMatchObject({ applied: 0, refusedNamed: 1, namedReasons: { [reason]: 1 }, unacknowledged: 0 });
+    expect(stuckInput({ ...sample, phoneReceipt: { at: 351, reason, accepted: false } })).toBe(true);
+  }
+  for (const receipts of [[], [{ stage: 'phone-receipt', at: 120, controlId: 'other', reason: 'closed', accepted: false }],
+    [{ stage: 'phone-receipt', at: 99, controlId: 'answer', reason: 'closed', accepted: false }]]) {
+    const classified = classifyPress(receipts, press, false);
+    expect(classified.outcome).toBe('unacknowledged');
+    expect(stuckInput({ ...sample, ...classified })).toBe(true);
+  }
 });

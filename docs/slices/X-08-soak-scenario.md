@@ -1481,3 +1481,18 @@ Final validation: `pnpm exec tsc -b` and
 `pnpm exec tsc -b tsconfig.build.json` both passed. The evidence JSON parses
 and contains exactly nine cases; its revision table was cross-checked against
 the saved host diagnostics.
+
+
+## Round 26 — phone receipt acknowledgement (PERF-030, NFR-REL)
+
+Implemented phone receipt accounting using the existing observer installed on every phone page. Phone records match controlId, page-local press records and the calibrated press window. Named refusals are acknowledged at phone arrival, remain separate from applied inputs, and fail above the unchanged 250 ms budget. Receipt timing inversions retain the existing 50 ms reliability cap. Missing, mismatched and stale receipts do not acknowledge a press. Unapplied presses allow a bounded receipt observation wait; this does not change the latency budget.
+
+Reports automatically include refusedNamed, namedReasons and unacknowledged alongside the legacy applied/refused/lost/interrupted fields, plus receiptMs latency statistics. Existing host accounting and assertions remain; before C-99, the new phone refusal counts remain zero.
+
+### Close-out
+
+Validation: tools/perf/soak.test.ts 50/50 passed; tsc -b and tsc -b tsconfig.build.json passed; ESLint on all three changed source files passed; design lint passed (763 files). No git, DOM/browser tests, perf/uat runs, dependency or shared tracker changes.
+
+### Requests
+
+ integrator to review and run combined browser/soak validation with C-99. No new browser pass is claimed.

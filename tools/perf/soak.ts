@@ -5,6 +5,7 @@ import { summary, type Assessment } from './metrics.js';
 export interface HeapSample { elapsedMs: number; bytes: number; boundary?: 'baseline' | 'cycle-end' }
 export interface InputObservation {
   interrupted?: boolean;
+  phoneReceipt?: { at: number; reason: string | null; accepted: boolean };
   refusal?: { reason: string; at: number; connectionId: string };
   uncertaintyMs?: number;
   hostPressedMs?: number | null;
@@ -77,6 +78,10 @@ function inputLatency(start: number, end: number | null, uncertaintyMs = 2): num
 
 /** Every press and release requires an authoritative host observation. */
 export function stuckInput(sample: InputObservation, budgetMs = STUCK_INPUT_MS): boolean {
+  if (sample.phoneReceipt?.reason && !sample.phoneReceipt.accepted) {
+    const latency = inputLatency(sample.pressedMs, sample.phoneReceipt.at, sample.uncertaintyMs);
+    return !valid(budgetMs) || latency === null || latency > budgetMs;
+  }
   if (sample.refusal) return !invalidTargetReason(sample.refusal.reason) || !valid(sample.refusal.at);
   const { pressedMs, appliedMs, releasedMs, clearedMs } = sample;
   return !valid(budgetMs) || !valid(pressedMs) || !valid(releasedMs) || releasedMs < pressedMs ||
@@ -140,7 +145,7 @@ export function inputLatencyDiagnostics(inputs: readonly (readonly InputObservat
   };
   const clamped = (s: InputObservation, start: number, end: number | null) =>
     end !== null && end < start && start - end <= Math.max(2, s.uncertaintyMs ?? 2) && inputLatency(start, end, s.uncertaintyMs) === 0;
-  const inversions = samples.flatMap(s => [[s.pressedMs, s.appliedMs], [s.releasedMs, s.clearedMs]].flatMap(([start, end]) =>
+  const inversions = samples.flatMap(s => [[s.pressedMs, s.appliedMs], [s.pressedMs, s.phoneReceipt?.at], [s.releasedMs, s.clearedMs]].flatMap(([start, end]) =>
     start !== undefined && start !== null && valid(start) && end !== undefined && end !== null && valid(end) && end < start ? [start - end] : []));
   const stats = (values: number[]) => {
     const { count, median, p95, max } = summary(values);
@@ -152,12 +157,13 @@ export function inputLatencyDiagnostics(inputs: readonly (readonly InputObservat
     label: 'diagnostic; PERF-010 is assessed on production builds (D-249, D-385)',
     clampedSamples: samples.filter(s => clamped(s, s.pressedMs, s.appliedMs) || clamped(s, s.releasedMs, s.clearedMs)).length,
     applyMs: stats(samples.flatMap(s => latency(s.pressedMs, s.appliedMs, s.uncertaintyMs))),
+    receiptMs: stats(samples.flatMap(s => s.phoneReceipt ? latency(s.pressedMs, s.phoneReceipt.at, s.uncertaintyMs) : [])),
     clearMs: stats(samples.flatMap(s => latency(s.releasedMs, s.clearedMs, s.uncertaintyMs))),
   };
 }
 
 export function inputLatencyMarkdown(diagnostics: ReturnType<typeof inputLatencyDiagnostics>): string {
-  return `Input latency in milliseconds (${diagnostics.label}):\n\n| Observation | Count | Median | p95 | Max |\n|---|---:|---:|---:|---:|\n${(['applyMs', 'clearMs'] as const).map(key => {
+  return `Input latency in milliseconds (${diagnostics.label}):\n\n| Observation | Count | Median | p95 | Max |\n|---|---:|---:|---:|---:|\n${(['applyMs', 'receiptMs', 'clearMs'] as const).map(key => {
     const s = diagnostics[key];
     return `| ${key} | ${String(s.count)} | ${String(s.median ?? 'unknown')} | ${String(s.p95 ?? 'unknown')} | ${String(s.max ?? 'unknown')} |`;
   }).join('\n')}\n\nClamped input samples: ${String(diagnostics.clampedSamples)} (ordering inversions within calibrated uncertainty, minimum 2 ms). Inversions: ${String(diagnostics.inversions)}; max inversion: ${String(diagnostics.maxInversionMs)} ms (D-388).`;
@@ -295,14 +301,19 @@ export function invalidTargetReason(reason: string): boolean {
 }
 export function inputOutcomes(inputs: readonly (readonly InputObservation[])[]) {
   const counts = { applied: 0, refused: 0, lost: 0, interrupted: 0 };
+  let refusedNamed = 0;
+  const namedReasons: Record<string, number> = {};
   const reasons: Record<string, number> = {};
   for (const sample of inputs.flat()) {
-    if (sample.refusal) { counts.refused++; reasons[sample.refusal.reason] = (reasons[sample.refusal.reason] ?? 0) + 1; }
+    if (sample.phoneReceipt?.reason && !sample.phoneReceipt.accepted) {
+      refusedNamed++; namedReasons[sample.phoneReceipt.reason] = (namedReasons[sample.phoneReceipt.reason] ?? 0) + 1;
+    }
+    else if (sample.refusal) { counts.refused++; reasons[sample.refusal.reason] = (reasons[sample.refusal.reason] ?? 0) + 1; }
     else if (sample.appliedMs !== null) counts.applied++;
     else if (sample.interrupted) counts.interrupted++;
     else counts.lost++;
   }
-  return { ...counts, reasons };
+  return { ...counts, reasons, refusedNamed, namedReasons, unacknowledged: counts.lost };
 }
 
 /** Retry only pre-dispatch stale choices; sent presses must finish observation once. */
@@ -312,7 +323,7 @@ export async function retryGameplayChoice(attempt: () => Promise<boolean>, limit
 
 /** PERF-030 / NFR-REL: raw DEV records retain each boundary without excusing drops. */
 export interface PressReceipt {
-  at: number; stage: string; reason?: string; target?: string | null;
+  at: number; stage: string; reason?: string | null; controlId?: string; accepted?: boolean; target?: string | null;
   seat?: number; connectionId?: string;
   message?: { rev?: number; viewRev?: number | null; data?: { control?: string; value?: unknown } };
   output?: { control: string; value: unknown; revision: number };
@@ -323,6 +334,7 @@ export function correlatePress(receipts: readonly PressReceipt[], press: {
   seat: number; start: number; end: number;
 }, applied: boolean) {
   const matched = receipts.filter(r => {
+    if (!Number.isFinite(r.at) || (r.stage === 'phone-receipt' && r.controlId !== press.control)) return false;
     if (r.at < press.start || r.at > press.end || (r.seat !== undefined && r.seat !== 0 && r.seat !== press.seat)) return false;
     const data = r.message?.data ?? r.output;
     if (data && (data.control !== press.control || data.value !== press.value)) return false;
@@ -335,6 +347,15 @@ export function correlatePress(receipts: readonly PressReceipt[], press: {
   return { receipts: matched, stoppedAt: applied ? 'applied' : drop ? `${drop.stage}:${drop.reason ?? 'unknown'}` :
     last?.stage === 'phone-sent' ? 'transport-or-host-entry' : last?.stage === 'host-forward' ? 'after-host-forward' : last?.stage ?? 'before-phone-handler',
     failed: !applied };
+}
+
+/** Phone records belong to one page and the current press's bounded observation window. */
+export function classifyPress(receipts: readonly PressReceipt[], press: Parameters<typeof correlatePress>[1], applied: boolean) {
+  const matched = correlatePress(receipts, press, applied).receipts;
+  const receipt = matched.find(r => r.stage === 'phone-receipt' &&
+    ((r.accepted === false && typeof r.reason === 'string' && r.reason.trim().length > 0) || (r.accepted === true && r.reason === null)));
+  return { outcome: receipt?.reason ? 'refused-named' : applied ? 'applied' : 'unacknowledged',
+    ...(receipt ? { phoneReceipt: { at: receipt.at, reason: receipt.reason ?? null, accepted: receipt.accepted === true } } : {}) };
 }
 
 /** PERF-030: preserve lifecycle event identity and its position in the drive. */

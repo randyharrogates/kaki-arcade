@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { meta as wokMeta } from '../../games/tabao-rush/src/rules/meta.js';
 import { meta as aliMeta } from '../../games/peek-poker/src/rules/meta.js';
 import { meta as rabakzMeta } from '../../games/rabakz/src/meta.js';
-import { watchSoakPage, releaseSkippedAtPhaseEnd, correlatePress, gameplayTargetRejection, phoneInputTimes, pairViewReceipt, needsTeamSetup, settleViewSends, continueSoak, cycleHeapBoundary, retryGameplayChoice } from '../../tools/perf/soak.js';
+import { watchSoakPage, releaseSkippedAtPhaseEnd, classifyPress, correlatePress, gameplayTargetRejection, phoneInputTimes, pairViewReceipt, needsTeamSetup, settleViewSends, continueSoak, cycleHeapBoundary, retryGameplayChoice } from '../../tools/perf/soak.js';
 import { chooseLevel } from '../slices/T-17-one-level.mjs';
 /** @typedef {import('playwright').Page} Page */
 /** @typedef {{game:string,elapsedMs:number,main:string|null,phase:string|null,cookPickerHidden:boolean|null}} HostChange */
@@ -530,12 +530,24 @@ const scenario = {
             ...observation, endedMs: observed?.endedMs });
           return true;
         }
+        if (observation.appliedMs === null) await phone.waitForFunction(control => {
+          const raw = /** @type {unknown} */ (Reflect.get(window, '__soakPressReceipts'));
+          const records = /** @type {import('../../tools/perf/soak.ts').PressReceipt[]} */ (raw);
+          return records.some(r => r.stage === 'phone-receipt' && r.controlId === control && r.at >= (window.__soakTimes.down ?? Infinity));
+        }, detail.control, { timeout: 1000 }).catch((/** @type {unknown} */ error) => {
+          if (!(error instanceof Error) || error.name !== 'TimeoutError') throw error;
+        });
         const rawPhoneTrace = await phone.evaluate(() => /** @type {unknown} */ (Reflect.get(window, '__soakPressReceipts')));
         const phoneTrace = /** @type {import('../../tools/perf/soak.ts').PressReceipt[]} */ (rawPhoneTrace);
         const rawHostTrace = await h.host.evaluate(() => /** @type {unknown} */ (Reflect.get(window, '__soakPressReceipts')));
         const hostTrace = /** @type {import('../../tools/perf/soak.ts').PressReceipt[]} */ (rawHostTrace);
         const rawLayout = /** @type {unknown} */ (Reflect.get(observation, 'pressLayout'));
         const layout = /** @type {{revision?:number}|undefined} */ (rawLayout);
+        Object.assign(observation, classifyPress(phoneTrace.map(r => ({ ...r, at: r.at + offset })), {
+          control: detail.control, target: detail.id, value: arm.value, revision: layout?.revision ?? -1,
+          seat: i + 1, start: observation.pressedMs - observation.uncertaintyMs,
+          end: await phone.evaluate(() => performance.timeOrigin + performance.now()) + offset,
+        }, observation.appliedMs !== null));
         Object.assign(observation, { pressPath: correlatePress([
           ...phoneTrace.map(r => ({ ...r, at: r.at + offset })), ...hostTrace.map(r => ({ ...r, at: r.at + (clocks.host?.offsetMs ?? 0) })),
         ], { control: detail.control, target: detail.id, value: arm.value, revision: layout?.revision ?? -1,
