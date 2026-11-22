@@ -268,3 +268,4 @@ that cannot reach the host directly. The fourth review's open items, to brief on
 | C-100 | Short-landscape leader remote: Choose sits within ~9–18 px of the header Leave's 89×68 target (21 px decided) (rerun 14 C-09, round 89) | CTRL-005, PLAT-022 | — | — | merged (D-441) |
 | C-101 | Wok Kaki bot holding an item makes no progress for >300 steps in zi-char full house (7 bots + idle human, seed 808; rerun 15 X-13 round 95) | TR-053 | — | — | merged |
 | C-102 | Full check after C-99: Rabakz session hash, game-setup receipts and C-60 pruned-revision refusals regressed (8 tests) | RZ-006, PLAT-006, PLAT-030, CTRL-001 | — | — | merged (D-444) |
+| C-103 | Rabakz free-for-all after a team match carries two team scores ([0,0]) in the public view (rerun 15 X-12, D-371) | RZ-012, D-371 | — | — | merged |

@@ -59,10 +59,12 @@ export const rabakz: GameModule<State, Settings, ReturnType<typeof publicView>> 
       return { ...q, options: order.map((index) => q.options[index]) as
         [string, string, string, string], correct: order.indexOf(q.correct) };
     });
+    const teams = teamsInUse(players);
+    const teamScores = teams ? Array.from({ length: Math.max(2, ...players.map(p => (p.team ?? 0) + 1)) }, () => 0) : [];
     const record = validRecord(context.saved) ? context.saved : emptyRecord();
     return { savedRecord: record, soloEligible: players.length === 1 && validRecord(context.saved),
       ...(players.length === 1 && validRecord(context.saved) && (record.bests[String(settings.length)] ?? 0) > 0 ? { soloBest: record.bests[String(settings.length)] } : {}), rng, questions, settings, nextSeat: players.length, retiredRevisions: {}, players: players.map((info, index) => seat(info, false, index)),
-      teams: teamsInUse(players), teamScores: Array.from({ length: Math.max(2, ...players.map(p => (p.team ?? 0) + 1)) }, () => 0), round: 0, phase: 'question',
+      teams, teamScores, teamChanges: teamScores.map(() => 0), round: 0, phase: 'question',
       wrongPresses: {}, tick: 0, elapsed: 0, firstCorrect: null, wrong: [], winners: [] };
   },
   save(state) {
