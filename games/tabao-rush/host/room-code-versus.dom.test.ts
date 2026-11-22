@@ -1,4 +1,4 @@
-// C-71 integrator regression; deliberately not run by Codex.
+// C-71 / C-88 integrator regression; deliberately not run by Codex.
 import { mkdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { createRequire } from 'node:module';
@@ -19,13 +19,15 @@ interface ReviewServer {
   httpServer: Server | null;
 }
 
-it('TR-058 PLAT-002 PLAT-034 room code yields to both versus score chips at every TV size and seating', async () => {
+// One case per renderer detail keeps each within the original 240 s harness timeout.
+it.each(['full', 'half'] as const)('TR-058 PLAT-002 PLAT-034 room code reserves versus chips, orders and future gold at every TV size and seating (%s detail)', async detail => {
   const requireWeb = createRequire(new URL('../../../apps/web/package.json', import.meta.url));
   const { createServer } = await import(pathToFileURL(requireWeb.resolve('vite')).href) as { createServer: (options: {configFile: false; root: string; resolve: {alias: {find: RegExp; replacement: string}[]}; server: {host: string; port: number}; plugins: {name: string; configureServer(dev: ReviewServer): void; transform?(code: string, id: string): string | undefined}[]}) => Promise<ReviewServer> };
   const server = await createServer({ configFile: false, root: fileURLToPath(new URL('../../../', import.meta.url)), resolve: {alias: [{find: /^preact$/, replacement: requireWeb.resolve('preact')}]}, server: { host: '127.0.0.1', port: 0 },
     plugins: [{ name: 'arena-bake-review', transform(code, id) {
       if (!id.endsWith('/games/tabao-rush/host/panels.ts')) return;
-      return code.replace(/const trim\s*=\s*Array.from/, `  Reflect.set(window,'readScoreBoxes',()=>teamPanels.map(panel=>{const b=panel.sprite.getBounds();return {x:b.x,y:b.y,width:b.width,height:b.height};}));
+      return code.replace(/const trim\s*=\s*Array.from/, `  Reflect.set(window,'readGoldBox',()=>{if(!gold?.sprite.visible)return null;const b=gold.sprite.getBounds();return {x:b.x,y:b.y,width:b.width,height:b.height};});
+  Reflect.set(window,'readScoreBoxes',()=>teamPanels.map(panel=>{const b=panel.sprite.getBounds();return {x:b.x,y:b.y,width:b.width,height:b.height};}));
   const trim=Array.from`);
     }, configureServer(dev) {
       dev.middlewares.use('/arena-bake-review', (_request, response, next) => {
@@ -36,7 +38,7 @@ it('TR-058 PLAT-002 PLAT-034 room code yields to both versus score chips at ever
           import {h,render} from 'preact';
           import {RoomCode} from '/apps/web/src/room-code.tsx';
           import {contentBoundsRegistration} from '/apps/web/src/room-code-measure.ts';
-          const params=new URLSearchParams(location.search),arena=params.get('arena'),detail='full';
+          const params=new URLSearchParams(location.search),arena=params.get('arena'),detail=params.get('detail');
           const count=Number(params.get('count'));
           const players=Array.from({length:count},(_,i)=>({id:String(i),name:String(i),seat:i+1,colour:'seat-'+(i+1),team:i%2}));
           const scale=innerWidth/1920;
@@ -48,6 +50,7 @@ it('TR-058 PLAT-002 PLAT-034 room code yields to both versus score chips at ever
           const view=game.publicView({...state,phase:'play'});
           const screen=await createScreen(document.querySelector('main'),{view,width:1920,height:1080,detail,contentBounds:registration.register},()=>false);
 
+          Reflect.set(window,'offerGold',()=>screen.update({view:{...view,tick:1800,gold:{dish:'chicken-rice',nextAt:3600}},width:1920,height:1080,detail,contentBounds:registration.register}));
           const displays={get:()=>({gameId:'tabao-rush',Screen:()=>null,view}),subscribe:()=>()=>{}};
           render(h(RoomCode,{displays,codeGroups:['SXRM','D5MS'],joinLink:'http://localhost/play',playing:true}),document.querySelector('#code'));
           document.documentElement.dataset.ready='1';
@@ -63,14 +66,15 @@ it('TR-058 PLAT-002 PLAT-034 room code yields to both versus score chips at ever
     // ARENAS uses one-based IDs and supplies four spawn points per team.
     for (const { id: arena } of ARENAS) for (const width of [1920,1280,3840]) for (const count of [2,3,4,8]) {
       const page = await browser.newPage({ viewport: { width, height: width * 1080 / 1920 } });
+      await page.emulateMedia({reducedMotion:'reduce'});
       const pageError = new Promise<never>((_resolve, reject) => {
         page.on('pageerror', error => {
-          reject(new Error(`${arena}, ${String(width)}px, ${String(count)} players: ${error.message}`));
+          reject(new Error(`${arena}, ${String(width)}px, ${String(count)} players, ${detail}: ${error.message}`));
         });
       });
       try {
         await Promise.race([pageError, (async () => {
-          await page.goto(`http://127.0.0.1:${String(address.port)}/arena-bake-review?arena=${arena}&count=${String(count)}`);
+          await page.goto(`http://127.0.0.1:${String(address.port)}/arena-bake-review?arena=${arena}&count=${String(count)}&detail=${detail}`);
           for (const path of ['../../../packages/ui/tokens.css','../../../apps/web/src/style.css']) await page.addStyleTag({ content: await readFile(new URL(path, import.meta.url), 'utf8') });
           await page.waitForSelector('html[data-ready="1"]');
           const chip=page.locator('.room-code-chip:not([data-outgoing])');
@@ -91,8 +95,23 @@ it('TR-058 PLAT-002 PLAT-034 room code yields to both versus score chips at ever
             const gap=space[21]*scale;
             expect(code.x+code.width+gap<=slot.x || code.x>=slot.x+slot.width+gap || code.y+code.height+gap<=slot.y || code.y>=slot.y+slot.height+gap).toBe(true);
           }
+          if (ARENAS.find(level=>level.id===arena)?.twists.some(twist=>twist.kind==='gold-order')) {
+            await page.evaluate(()=>{ (Reflect.get(window,'offerGold') as ()=>void)(); });
+            await page.waitForTimeout(700);
+            const gold=await page.evaluate(()=>{
+              const b=(Reflect.get(window,'readGoldBox') as ()=>{x:number;y:number;width:number;height:number}|null)();
+              const scale=innerWidth/1920;
+              return b && {x:b.x*scale,y:b.y*scale,width:b.width*scale,height:b.height*scale};
+            });
+            if(!gold) throw Error('Missing full-content gold plaque');
+            expect(gold.width).toBeCloseTo(234*scale);
+            expect(gold.height).toBeCloseTo(89*scale);
+            const gap=space[21]*scale;
+            expect(code.x+code.width+gap<=gold.x || code.x>=gold.x+gold.width+gap || code.y+code.height+gap<=gold.y || code.y>=gold.y+gold.height+gap).toBe(true);
+            expect(await chip.boundingBox()).toEqual(code);
+          }
           const evidenceDir=process.env.KAKI_EVIDENCE_DIR;
-          if(evidenceDir && width === 1920 && count === 8){await mkdir(evidenceDir,{recursive:true});await page.screenshot({path:join(evidenceDir,`${arena}-1920.png`)});}
+          if(evidenceDir && width === 1920 && count === 8){await mkdir(evidenceDir,{recursive:true});await page.screenshot({path:join(evidenceDir,`${arena}-${detail}-1920.png`)});}
         })()]);
       } finally { await page.close(); }
     }

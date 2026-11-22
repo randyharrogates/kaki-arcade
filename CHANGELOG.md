@@ -21,6 +21,12 @@ Newest first. One entry per closed slice, naming the requirement IDs.
 - Rabakz's category list on the TV now shows Around the world and Singapore as two tabs inside the setup panel, scrolling within it, instead of running over the player cards (RZ-010, RZ-011, PLAT-006, PLAT-025; C-86).
 - A phone's Menu press is no longer refused after the TV's clock steps backwards (CTRL-001, PLAT-020; C-85).
 - In Wok Kaki, the Choose that picks a level no longer takes the leader's cook in the production build either (TR-061, TR-064; C-87).
+- In Wok Kaki versus, the room code no longer covers the gold-order plaque when it appears mid-round (TR-058, PLAT-034; C-88).
+- On the TV start screen, a game's title and copy line up with the top of its picture again, and "Who's in" sits just below them (PLAT-005, PLAT-006; C-89).
+- Wok Kaki co-op results show the kitchen's stars and shared score with every cook, instead of naming one cook as the winner (TR-005, PLAT-025; C-90).
+- The cook picker says "1 cook" for a single cook, and a long phone header status ends in an ellipsis in portrait too (TR-061, PLAT-022; C-91).
+- On a phone held upright, the remote's header status no longer prints over "Connected"; small phones keep just the ✓ (CTRL-001, PLAT-022; C-92).
+- A Rabakz answer tapped just as other players answer at the start of a question is no longer dropped (PLAT-030; C-93).
 
 ## 2026-11-22 — T-25, C-59, C-60 versus, footer and taps
 

@@ -101,7 +101,7 @@ export function createCookPicker(root: HTMLElement, portraits: ReadonlyMap<strin
       const count = Math.max(view.players.filter(p => !p.bot).length, leaderPick?.cursor === 8 ? leaderPick.teamChoice ?? view.players.length : view.players.length);
       assign(team, 'textContent', leaderPick?.cursor === 8
         ? `Team size ‹ ${String(count)} › · ‹ › to change · Circle confirms · Cross returns`
-        : `Leader: ↓ for Team size · ${String(count)} cooks`);
+        : `Leader: ↓ for Team size · ${String(count)} ${count === 1 ? 'cook' : 'cooks'}`);
     },
     destroy() { screen.remove(); },
   };

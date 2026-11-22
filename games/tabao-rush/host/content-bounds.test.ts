@@ -1,6 +1,6 @@
 import { adaptiveCorner, intersects } from '../../../apps/web/src/room-code-layout';
 import { CARD_LAYOUT } from './panels';
-import { orderX, VERSUS_CARD_WIDTH } from './versus-model';
+import { GOLD_BOX, orderX, VERSUS_CARD_WIDTH } from './versus-model';
 import { space } from '../../../packages/ui/src/scale';
 import { expect, it, vi } from 'vitest';
 import { contentSelectors, measureContentBounds, wokContentBounds, rasterContentBounds, hudContentBounds } from './content-bounds';
@@ -93,4 +93,16 @@ it('PLAT-034 reserves all six co-op slots and the HUD without moving a clear top
   const floor={x:360,y:199,width:1200,height:627};
   const before=adaptiveCorner([floor,{...CARD_LAYOUT}]);
   expect(adaptiveCorner([floor,...boxes])).toEqual(before);
+});
+
+it('TR-058 PLAT-002 PLAT-034 reserves the full future gold plaque with 21px clearance only in gold arenas',()=>{
+  const ordinary=hudContentBounds(true,CARD_LAYOUT,[377,377,377]);
+  const boxes=hudContentBounds(true,CARD_LAYOUT,[377,377,377],true);
+  expect(boxes.slice(0,-1)).toEqual(ordinary);
+  expect(boxes.at(-1)).toEqual({x:822,y:34,width:276,height:131});
+  expect(hudContentBounds(false,CARD_LAYOUT,[377,377,377],true)).toEqual(hudContentBounds(false,CARD_LAYOUT,[377,377,377]));
+  const placement=adaptiveCorner([...boxes,{x:180,y:165,width:1560,height:708},{x:55,y:34,width:960,height:21}]);
+  expect(placement).toMatchObject({compact:true,fallback:false});
+  for(const box of boxes) expect(intersects(placement.rect,box)).toBe(false);
+  expect(placement.rect.x+placement.rect.width+space[21]<=GOLD_BOX.x || placement.rect.x>=GOLD_BOX.x+GOLD_BOX.width+space[21] || placement.rect.y+placement.rect.height+space[21]<=GOLD_BOX.y || placement.rect.y>=GOLD_BOX.y+GOLD_BOX.height+space[21]).toBe(true);
 });

@@ -253,4 +253,10 @@ that cannot reach the host directly. The fourth review's open items, to brief on
 | C-85 | The phone's Menu (pause) is ignored during a Rabakz team match (rerun 10 C-17: five presses, no pause) | PLAT-020, CTRL-001, RZ-012 | — | — | merged (D-425) |
 | C-86 | Rabakz categories list on the TV overflows the setup panel over the seat cards; show D-157's two tabs (rerun 10b R-04) | RZ-010, RZ-011, PLAT-006, PLAT-025 | — | — | merged (D-424) |
 | C-87 | In the production build one level-select Choose still takes the leader's cook (rerun 10b T-08, T-10) | TR-061, TR-064, CTRL-001, PLAT-030 | C-81 | — | merged (D-427) |
-| C-88 | Wok Kaki versus: the room-code chip covers the gold-order plaque when it appears mid-round (rerun 10b X-13 arena-1 half, 56-host-failure.png) | TR-058, PLAT-034, PLAT-002 | C-71 | — | in progress |
+| C-88 | Wok Kaki versus: the room-code chip covers the gold-order plaque when it appears mid-round (rerun 10b X-13 arena-1 half, 56-host-failure.png) | TR-058, PLAT-034, PLAT-002 | C-71 | — | merged (D-428) |
+| C-89 | TV picker start state: expanded copy starts 28 px above the picture at 1280×720, "Who's in" gap 21 not 13 (rerun 11 C-09, A-09 / D-199) | PLAT-005, PLAT-006, PLAT-025 | A-09 | — | merged (D-429) |
+| C-90 | Wok Kaki co-op results read "Cook 1 wins!" with no stars (rerun 11 T-17) | TR-005, PLAT-025 | T-17 | — | merged (D-430) |
+| C-91 | Cook picker "1 cooks"; portrait phone results status clipped without ellipsis (rerun 11 X-11) | TR-061, TR-064, PLAT-022 | X-11 | — | merged (D-431); header fit to be seen in rerun 12 |
+| C-92 | Portrait cook-picker remote header prints "Cap · ○ to take" over "Connected" (rerun 11 T-09) | CTRL-001, CTRL-002, PLAT-022, TR-064 | T-09 | — | merged (D-432) |
+| C-93 | Rabakz answers on the current layout refused as "superseded" (soak30k, 12 taps) | PLAT-030, PERF-030 | X-08 | — | merged (D-435); soak30l to confirm |
+| C-94 | Header priority: cook status keeps full text, nickname yields; header-fit test anchored (verify9) | CTRL-001, PLAT-022, TR-064 | C-92 | — | open |
