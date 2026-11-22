@@ -91,8 +91,26 @@ it('PLAT-022 CTRL-001 CTRL-005 D-312 Results status and separate stats fit 667 Ã
   expect(route).toContain('<div class="phone-results-summary"><PhoneMenuStats');
   expect(css).toContain('.phone-game-page[data-results="true"] .phone-game-controls { top: var(--ka-space-21); height: calc(100% - var(--ka-space-21)); }');
   expect(css).toContain('.phone-game-page .ka-controller-heading .phone-menu-status { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }');
-  const portraitResults = css.slice(css.lastIndexOf('@media (orientation: portrait)'));
+  const portraitResults = css.slice(css.lastIndexOf('@media (orientation: portrait) {'));
   expect(portraitResults).toContain('.phone-game-page[data-results="true"] .ka-controller-board { grid-template-columns: minmax(0, 1fr); }');
   expect(portraitResults).toContain('.phone-game-page[data-results="true"] :is(.ka-controller-play, .ka-controller-portrait) { grid-column: 1; min-width: 0; }');
   expect(portraitResults).toContain('.phone-game-page[data-results="true"] .phone-results-summary { left: var(--ka-space-13); right: var(--ka-space-13); }');
+});
+
+it('CTRL-001 CTRL-002 PLAT-022 TR-064 C-92 separates portrait selection status from the heading', () => {
+  const selector = '.phone-game-page .ka-controller-shell[data-selection-remote="true"] .ka-controller-header .ka-controller-connection .ka-controller-link';
+  expect(css).toContain(selector + ' { grid-column: 3; grid-row: 1; }');
+  // The kit assigns column 2 with specificity (0,5,0); the app must beat it
+  // independently of stylesheet load order. Count classes/attributes/:has.
+  const specificity = (s: string) => (s.match(/\.[\w-]+|\[[^\]]+\]/g) ?? []).length;
+  const kitSelector = ".ka-controller-shell[data-selection-remote='true'] .ka-controller-header:has(.ka-controller-heading) .ka-controller-link";
+  expect(shell).toContain(kitSelector + ' { grid-column:2; grid-row:1; }');
+  expect(specificity(selector)).toBeGreaterThan(specificity(kitSelector));
+  const fix = css.slice(css.indexOf('/* C-92'));
+  expect(fix).toContain('@media (orientation: portrait) and (max-width: 667px)');
+  expect(fix).toContain('.ka-controller-word { display: none; }');
+  expect(css).toContain('.ka-controller-heading { grid-column: 2; grid-row: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;');
+  const route = readFileSync(new URL('../../../packages/controller-kit/src/shell.ts', import.meta.url), 'utf8');
+  expect(route).toContain("title: typeof props.heading === 'string' ? props.heading : undefined");
+  expect(route).toContain("'aria-label': model.word");
 });
