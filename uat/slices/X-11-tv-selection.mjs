@@ -418,7 +418,13 @@ export default async function tvSelection(h) {
     await until(() => visible(control(leader(), 'Circle')), 'scoreboard leader remote');
     assert.equal(await follower().locator('[data-part="console-menu-choose"]').count(), 0);
     // D-375: followers retain their personal scoreboard view.
-    for (const label of ['Place', 'Team score', 'Your points']) await until(() => visible(follower().getByText(label, {exact:true})), `scoreboard follower ${label}`);
+    for (const label of ['Place', 'Team score', 'Your points']) {
+      const stat = follower().getByText(new RegExp(`^${label}\\b`));
+      await until(() => visible(stat), `scoreboard follower ${label}`);
+      const text = await stat.innerText();
+      const value = text.trim() === label ? await stat.locator('..').innerText() : text;
+      assert.match(value, label === 'Place' ? /^Place\s*=?\d+(?:st|nd|rd|th)?$/ : new RegExp(`^${label}\\s+-?\\d+$`), `scoreboard follower ${label} value: ${value}`);
+    }
     assert.match(await scoreboard().innerText(), /○ Leader continues/);
     assert.ok(await visible(leader().locator('.phone-menu-actions .phone-session-button')));
     assert.ok(await visible(follower().locator('.ka-controller-header > .phone-session-button')));
@@ -449,7 +455,7 @@ export default async function tvSelection(h) {
     // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment -- Vite variable source URL; the imported module contract is checked below.
     const geometryHelpers = /** @type {typeof import('../../tools/uat/hit-box')} */ (await import(geometryPath)); return nodes.flatMap(node => {
             const r = node.getBoundingClientRect();
-            return r.width && (r.left < 0 || r.top < 0 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1 || (node.matches('.phone-menu-status, .phone-menu-stats') && geometryHelpers.labelClipped(node, 1))) ? [node.getAttribute('class') ?? node.tagName] : [];
+            return r.width && (r.left < 0 || r.top < 0 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1 || (node.matches('.phone-menu-status, .phone-menu-stats') && geometryHelpers.labelClipped(node, 1))) ? [{ class: node.getAttribute('class') ?? node.tagName, viewport: { width: innerWidth, height: innerHeight }, box: { left: r.left, top: r.top, right: r.right, bottom: r.bottom, width: r.width, height: r.height }, scrollWidth: node.scrollWidth, clientWidth: node.clientWidth, scrollHeight: node.scrollHeight, clientHeight: node.clientHeight }] : [];
           }); }, geometryModule), [], 'Results header and stats fit');
           const overlaps = await phone.locator('.ka-controller-player, .ka-controller-link, .phone-menu-actions, .phone-menu-status, .phone-menu-stats').evaluateAll(nodes => {
             const boxes = nodes.map(node => ({ name: node.getAttribute('class'), rect: node.getBoundingClientRect() })).filter(b => b.rect.width && b.rect.height);

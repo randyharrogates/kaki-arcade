@@ -11,13 +11,13 @@ it('preserves protruding edges, containment and fractional scaled coordinates', 
   expect(unionBox(a, { left: -5, top: 8, right: 89.5, bottom: 68 })).toMatchObject({ left: -5, top: 2.5, width: 94.5, height: 65.5 });
 });
 
-it('CTRL-009 permits 75px font metrics in a 55px line box but detects real clipping', () => {
+it('CTRL-009 permits font overshoot in a visible nowrap hidden-overflow line box but detects clipping and ellipsis', () => {
   let ink = { left: 55, right: 1066, top: 66, bottom: 141, width: 1011, height: 75 };
   const element = { getBoundingClientRect: () => ({ left: 55, right: 1192, top: 76, bottom: 131 }),
     parentElement: null, scrollWidth: 1137, clientWidth: 1137, scrollHeight: 75, clientHeight: 55 };
   let overflow = 'visible', ellipsis = false;
   vi.stubGlobal('NodeFilter', { SHOW_TEXT: 4 });
-  vi.stubGlobal('getComputedStyle', () => ({ overflowX: overflow, overflowY: overflow, textOverflow: ellipsis ? 'ellipsis' : 'clip' }));
+  vi.stubGlobal('getComputedStyle', () => ({ overflowX: overflow, overflowY: overflow, whiteSpace: 'nowrap', textOverflow: ellipsis ? 'ellipsis' : 'clip' }));
   vi.stubGlobal('document', {
     createTreeWalker: () => { let read = false; return { nextNode: () => { if (read) return null; read = true; return { parentElement: element }; } }; },
     createRange: () => ({ selectNodeContents: () => undefined, getClientRects: () => [ink] }),
@@ -26,13 +26,29 @@ it('CTRL-009 permits 75px font metrics in a 55px line box but detects real clipp
     expect(labelClipped(element as unknown as Element)).toBe(false);
     for (const mode of ['hidden', 'clip', 'auto', 'scroll']) {
       overflow = mode;
-      expect(labelClipped(element as unknown as Element)).toBe(true);
+      expect(labelClipped(element as unknown as Element)).toBe(false);
     }
-    overflow = 'visible';
-    ellipsis = true; element.scrollWidth += 10;
+    element.scrollHeight += 10;
+    expect(labelClipped(element as unknown as Element)).toBe(true);
+    element.scrollHeight -= 10;
+    overflow = 'hidden'; ellipsis = true; element.scrollWidth += 10;
     expect(labelClipped(element as unknown as Element)).toBe(true);
     ellipsis = false; element.scrollWidth = element.clientWidth;
     ink = { ...ink, right: 1200 };
     expect(labelClipped(element as unknown as Element)).toBe(true);
   } finally { vi.unstubAllGlobals(); }
+});
+
+it.each([{ truncated: false }, { truncated: true }])('CTRL-009 nowrap ellipsis label: truncated=$truncated', ({ truncated }) => {
+  const line = { left: 0, right: 100, top: 10, bottom: 30 };
+  const element = { getBoundingClientRect: () => line, parentElement: null,
+    scrollWidth: truncated ? 130 : 100, clientWidth: 100, scrollHeight: 28, clientHeight: 20 };
+  vi.stubGlobal('NodeFilter', { SHOW_TEXT: 4 });
+  vi.stubGlobal('getComputedStyle', () => ({ whiteSpace: 'nowrap', overflowX: 'hidden', overflowY: 'hidden', textOverflow: 'ellipsis' }));
+  vi.stubGlobal('document', {
+    createTreeWalker: () => { let read = false; return { nextNode: () => { if (read) return null; read = true; return { parentElement: element }; } }; },
+    createRange: () => ({ selectNodeContents: () => undefined, getClientRects: () => [{ left: 0, right: truncated ? 130 : 90, top: 6, bottom: 34, width: truncated ? 130 : 90, height: 28 }] }),
+  });
+  try { expect(labelClipped(element as unknown as Element)).toBe(truncated); }
+  finally { vi.unstubAllGlobals(); }
 });

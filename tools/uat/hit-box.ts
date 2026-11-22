@@ -36,9 +36,11 @@ export function labelClipped(element: Element, tolerance = 1) {
       for (let ancestor: Element | null = text.parentElement; ancestor; ancestor = ancestor.parentElement) {
         const style = getComputedStyle(ancestor), clip = /^(hidden|clip|auto|scroll)$/;
         const bounds = ancestor.getBoundingClientRect();
+        const line = (text.parentElement ?? element).getBoundingClientRect();
+        const fontOvershoot = Math.max(0, line.top - r.top) + Math.max(0, r.bottom - line.bottom);
         const x = clip.test(style.overflowX), y = clip.test(style.overflowY);
         if ((x && (ancestor.scrollWidth > ancestor.clientWidth + tolerance || r.left < bounds.left - tolerance || r.right > bounds.right + tolerance)) ||
-            (y && (ancestor.scrollHeight > ancestor.clientHeight + tolerance || r.top < bounds.top - tolerance || r.bottom > bounds.bottom + tolerance)) ||
+            (y && (ancestor.scrollHeight > ancestor.clientHeight + fontOvershoot + tolerance || line.top < bounds.top - tolerance || line.bottom > bounds.bottom + tolerance)) ||
             (style.textOverflow === 'ellipsis' && ancestor.scrollWidth > ancestor.clientWidth + tolerance)) return true;
       }
     }

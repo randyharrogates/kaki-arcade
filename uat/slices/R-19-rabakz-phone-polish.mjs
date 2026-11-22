@@ -25,7 +25,12 @@ export default async function phonePolish(h) {
     } else {
       await leader.getByText('Watch the TV',{exact:false}).waitFor();
       // D-375/R-21: non-leaders keep their Place and Score on the scoreboard; only the leader gets the remote.
-      for (const follower of phones.slice(1)) await follower.getByText('Place',{exact:true}).waitFor();
+      for (const follower of phones.slice(1)) {
+        const place = follower.getByText(/^Place\b/);
+        await place.waitFor();
+        const text = await place.innerText();
+        assert.match(text.trim() === 'Place' ? await place.locator('..').innerText() : text, /^Place\s*=?\d+(?:st|nd|rd|th)?$/);
+      }
     }
     assert.equal(await leader.getByRole('button',{name:'Continue',exact:true}).count(),0);
     assert.equal(await leader.locator('.ka-layout-engine:not(.ka-layout-ghost) button').count(),6,'Only D-pad, Choose and Back on the phone');

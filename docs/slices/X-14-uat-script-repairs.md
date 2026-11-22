@@ -3260,3 +3260,43 @@ the passing run. No helper tests were modified.
 No app code, dependencies, lockfile or shared trackers changed. No git,
 UAT/perf, DOM tests, installs or network used. Integrator: rerun R-06 and
 R-08 and inspect their evidence; no browser or visual pass is claimed.
+
+## Round 63 — scoreboard labels and line-box/header geometry
+
+Requirements: NFR-TEST, CTRL-009, RZ-032, PLAT-022.
+
+Read the inherited round-61/49 brief and rerun10b logs; inspected X-11's
+42-phone2-failure.png and X-12's 38-phone1-failure.png in rerun10-1122.
+X-11 step 06 now finds Place, Team score and Your points by an anchored
+label prefix and checks their numeric values (Place allows a tied ordinal).
+Separate stat label/value nodes are read through their shared parent. R-19's
+exact Place lookup receives the same treatment. X-12 has no exact-match
+lookup for these labels and retains its existing panel checks.
+
+The hit-box helper judges vertical containment against the text element's
+line box and clipping ancestors' element boxes. Scroll-height overshoot up
+to the Range content-area excess above/below that line box is allowed;
+larger overflow still fails. Horizontal Range containment, scroll-width
+and ellipsis checks retain their original strictness. Helper tests cover a
+visible nowrap hidden-overflow label with excess font metrics, truncated
+ellipsis, excessive vertical overflow and horizontal overflow. X-11 step 07
+now reports each failing node's class, viewport, box and both scroll/client
+dimensions. Steps 08 and 08b remain unchanged (C-87/D-427).
+
+X-12 replaces the two-header-row assumption with D-413 containment and
+pairwise separation at both 844×390 and 390×844. Identity seat/name, team
+chip, heading, link and actions must all have nonempty boxes inside the
+header; any overlap reports the pair's names and boxes. Seat and name are
+measured separately because the identity wrapper also contains the team chip.
+
+### Close-out and Requests
+
+Validation logs: `uat/evidence/X-14-uat-script-repairs/round63/`.
+Both TypeScript builds, changed-file ESLint, design lint, five non-DOM
+hit-box tests and all three changed slice module imports pass. Initial ESLint
+found a non-null assertion, untyped DOMRect JSON and an optional-chain style
+issue; these were corrected before the passing checks.
+
+No app code, dependencies, lockfile or shared trackers changed. No git,
+UAT/perf, DOM tests, installs or network used. Integrator: rerun X-11, X-12
+and R-19 and inspect fresh evidence; this repair claims no new browser pass.
