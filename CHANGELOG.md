@@ -15,6 +15,8 @@ Newest first. One entry per closed slice, naming the requirement IDs.
 - A second finger tapping an answer or grid cell that another finger is still touching now counts as its own tap (CTRL-001, CTRL-003, PLAT-030; C-79).
 - In Wok Kaki, the Choose that picks a level no longer also takes the leader's cook (TR-061, TR-064; C-81).
 - Winner headings on the TV keep a player's name whole: they shrink to fit or, in Ali Bomb, end the name in an ellipsis (RZ-032; C-82).
+- The team chip in a phone's header keeps its padding and shortens with an ellipsis, and the player's name no longer disappears on narrow screens (RZ-012, CTRL-002; C-83).
+- The TV no longer loses a valid tap when a phone has sent other messages or the phone's screen has just updated; every refused tap is now recorded by name in development builds (CTRL-001, PLAT-030; C-80).
 
 ## 2026-11-22 — T-25, C-59, C-60 versus, footer and taps
 
