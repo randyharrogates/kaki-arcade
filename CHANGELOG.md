@@ -12,6 +12,7 @@ Newest first. One entry per closed slice, naming the requirement IDs.
 - The cook picker's phone heading has its full width again after C-74 (CTRL-001, TR-061, TR-064; C-75).
 - On the TV, the focus ring fades in and out with the menu it marks instead of appearing before it (PLAT-024; C-77).
 - On Rabakz's team podium, three or four teams sharing a place keep a clear gap between their player columns (RZ-012, RZ-032; C-78).
+- A second finger tapping an answer or grid cell that another finger is still touching now counts as its own tap (CTRL-001, CTRL-003, PLAT-030; C-79).
 
 ## 2026-11-22 — T-25, C-59, C-60 versus, footer and taps
 
