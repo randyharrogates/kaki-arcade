@@ -223,7 +223,7 @@ export function createPeer(options: PeerOptions) {
     scheduled = false;
     for (const timer of timers) options.clock.cancel(timer); timers.clear();
     sender?.stop();
-    pendingPings.clear(); candidates.length = 0;
+    pendingPings.clear(); candidates.length = 0; receipts.length = 0; receiptRetry = false;
     options.clock.cancel(disconnectTimer);
     pc.onicecandidate = null; pc.onconnectionstatechange = null; pc.ondatachannel = null;
     for (const channel of [input, control]) if (channel) {
