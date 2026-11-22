@@ -148,3 +148,18 @@ it('TR-064 TR-061 TR-053 team instructions follow focus and spectators are watch
   expect(root.children[0]?.children[2]?.children[0]?.children[1]).toHaveProperty('textContent', 'Cook · watching');
   expect(root.children[0]?.children[1]?.children[8]?.hidden).toBe(true);
 });
+
+
+it.each([1, 2])('TR-061 TR-064 team footer names %i cooks with the correct plural', count => {
+  vi.stubGlobal('document', { createElement: () => new ElementStub() });
+  vi.stubGlobal('matchMedia', () => ({ matches: true }));
+  const root = new ElementStub();
+  const picker = createCookPicker(root as unknown as HTMLElement, new Map());
+  const players = Array.from({ length: count }, (_, index) => ({
+    id: String(index), seat: index + 1, name: 'Cook', colour: 'seat-1' as const,
+  }));
+  const view = tabaoRush.publicView(tabaoRush.init(42, players, {}, EMPTY_SETUP)) as View;
+  picker.update(view, 1920, 1080);
+  expect(root.children[0]?.children[3]).toHaveProperty('textContent',
+    `Leader: ↓ for Team size · ${String(count)} ${count === 1 ? 'cook' : 'cooks'}`);
+});

@@ -74,6 +74,11 @@ export function Results({ session, room, back, again, keyboard, active = true }:
     return () => { window.removeEventListener('keydown', key); };
   }, [back, again, active]);
   const players = [...(session.results?.players ?? [])].sort((a, b) => a.place - b.place);
+  const coop = session.results?.mode === 'coop';
+  const extras = session.results?.extras;
+  const rawStars = extras && typeof extras === 'object' && !Array.isArray(extras) ? extras.stars : undefined;
+  const stars = typeof rawStars === 'number' && Number.isInteger(rawStars) && rawStars >= 0 && rawStars <= 3 ? rawStars : undefined;
+  const coopHeadline = stars === undefined ? 'Kitchen closed' : (['No stars this time', 'One star', 'Two stars', 'Three stars!'][stars] ?? 'Kitchen closed');
   const winner = players[0];
   const winners = players.filter(player => player.place === winner?.place);
   const seat = (id: string) => room.players.find(p => `seat-${String(p.seat)}` === id);
@@ -86,8 +91,8 @@ export function Results({ session, room, back, again, keyboard, active = true }:
   const teamTheme = (team: number) => TEAM_THEMES[TEAM_KEYS[team] ?? 'red'];
   const teamName = (team: number) => teamTheme(team).label;
   const winningTeams = teams.filter(team => team.place === teams[0]?.place);
-  const headline = teams.length ? winningTeams.length === 1 ? `${teamName(winningTeams[0]?.team ?? 0)} wins!` : winningTeams.length > 2 ? `${String(winningTeams.length)} teams share first` : `${winningTeams.map(team => teamName(team.team)).join(' and ')} share first` : playerHeadline;
-  const fallbackHeadline = teams.length ? headline : winners.length === 1 && winner
+  const headline = coop ? coopHeadline : teams.length ? winningTeams.length === 1 ? `${teamName(winningTeams[0]?.team ?? 0)} wins!` : winningTeams.length > 2 ? `${String(winningTeams.length)} teams share first` : `${winningTeams.map(team => teamName(team.team)).join(' and ')} share first` : playerHeadline;
+  const fallbackHeadline = coop || teams.length ? headline : winners.length === 1 && winner
     ? `Player ${String(seat(winner.id)?.seat ?? winner.id.replace('seat-', ''))} wins!`
     : winners.length > 1 ? `${String(winners.length)} players share first` : headline;
   const heading = useRef<HTMLHeadingElement>(null);
@@ -127,14 +132,17 @@ export function Results({ session, room, back, again, keyboard, active = true }:
     void document.fonts.ready.then(() => { if (alive) fit(); });
     return () => { alive = false; window.removeEventListener('resize', fit); };
   }, [headline, keyboard, session.results?.mode, fallbackHeadline]);
-  const summary = teams[0] ?? winner;
+  const summary = coop ? session.results : teams[0] ?? winner;
+  const badgePlayers = coop ? players : winners;
+  const score = summary?.score;
+  const scoreLine = score === undefined ? '' : `${score.toLocaleString('en-GB')} ${score === 1 ? 'point' : 'points'}${coop && stars !== undefined ? ` · ${String(stars)} of 3 stars` : ''}`;
   return <main class="screen console-results" aria-label="Results">
     <span id="results-headline-description" aria-hidden="true" class="announcements">{headline}</span>
     <section class="results-winner"><span class="ka-chip">{gameMetas.find(game => game.id === session.gameId)?.name ?? 'Game'} · final scores</span><h1 ref={heading} style={{ fontSize: 'var(--ka-type-144)' }}>{headline}</h1>
-      {summary && <div class="winner-score"><div class="winner-badges" role="group" aria-label={teams.length ? 'First-place teams' : 'First-place players'}>{teams.length ? winningTeams.map(team => <span class="seat-number" key={team.team} style={{ backgroundColor: `var(--ka-${teamTheme(team.team).token})`, color: teams.length > 2 ? teamTheme(team.team).ink : 'var(--ka-seat-numeral)' }}>{teamName(team.team).slice(0, teams.length > 2 ? 2 : 1)}</span>) : winners.slice(0, winners.length > 4 ? 3 : 4).map(player => badge(player.id))}{!teams.length && winners.length > 4 && <span class="seat-number" style={{ backgroundColor: 'var(--ka-chip)', color: 'var(--ka-chip-ink)' }}><span aria-hidden="true">+{winners.length - 3}</span><span class="announcements">{`${String(winners.length - 3)} more players`}</span></span>}</div><strong>{`${summary.score.toLocaleString('en-GB')} ${summary.score === 1 ? 'point' : 'points'}`}</strong></div>}
+      {summary && <div class="winner-score"><div class="winner-badges" role="group" aria-label={coop ? 'Cooks' : teams.length ? 'First-place teams' : 'First-place players'}>{teams.length ? winningTeams.map(team => <span class="seat-number" key={team.team} style={{ backgroundColor: `var(--ka-${teamTheme(team.team).token})`, color: teams.length > 2 ? teamTheme(team.team).ink : 'var(--ka-seat-numeral)' }}>{teamName(team.team).slice(0, teams.length > 2 ? 2 : 1)}</span>) : badgePlayers.slice(0, badgePlayers.length > 4 ? 3 : 4).map(player => badge(player.id))}{!teams.length && badgePlayers.length > 4 && <span class="seat-number" style={{ backgroundColor: 'var(--ka-chip)', color: 'var(--ka-chip-ink)' }}><span aria-hidden="true">+{badgePlayers.length - 3}</span><span class="announcements">{`${String(badgePlayers.length - 3)} more ${coop ? 'cooks' : 'players'}`}</span></span>}</div><strong>{scoreLine}</strong></div>}
       <p>The leader chooses</p><div class="results-hints"><span role="button" tabIndex={0} onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); if (!event.repeat) again(); } }} onClick={again}><ChoiceShape circle/>Play again</span><span role="button" tabIndex={0} onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); if (!event.repeat) back(); } }} onClick={back}><ChoiceShape/>Back to game picker</span></div>
       {keyboard && <p class="results-keyboard">Enter: play again · Esc: game picker</p>}
     </section>
-    <ol id="results-ranking" class="results-ranking" data-team-count={teams.length} data-detail={teams.some(team => team.extras && typeof team.extras === "object" && !Array.isArray(team.extras) && typeof team.extras.detail === "string")} aria-label="Final rankings">{teams.map(team => <li class="ka-panel" data-team={team.team} key={`team-${String(team.team)}`}><span>{team.place}</span><span class="seat-number" style={{ backgroundColor: `var(--ka-${teamTheme(team.team).token})`, color: teams.length > 2 ? teamTheme(team.team).ink : 'var(--ka-seat-numeral)' }}>{teamName(team.team).slice(0, teams.length > 2 ? 2 : 1)}</span><span class="ranking-name" title={teamName(team.team)}>{team.extras && typeof team.extras === "object" && !Array.isArray(team.extras) && typeof team.extras.detail === "string" ? <>{teamName(team.team)}<small title={team.extras.detail}>{team.extras.detail}</small></> : teamName(team.team)}</span><strong>{team.score.toLocaleString('en-GB')}</strong></li>)}{players.map(player => <li class="ka-panel" key={player.id}><span>{player.place}</span>{badge(player.id)}<span class="ranking-name" title={name(player.id)}>{name(player.id)}</span><strong>{player.score.toLocaleString('en-GB')}</strong></li>)}</ol>
+    <ol id="results-ranking" class="results-ranking" data-team-count={teams.length} data-detail={teams.some(team => team.extras && typeof team.extras === "object" && !Array.isArray(team.extras) && typeof team.extras.detail === "string")} aria-label="Final rankings">{teams.map(team => <li class="ka-panel" data-team={team.team} key={`team-${String(team.team)}`}><span>{team.place}</span><span class="seat-number" style={{ backgroundColor: `var(--ka-${teamTheme(team.team).token})`, color: teams.length > 2 ? teamTheme(team.team).ink : 'var(--ka-seat-numeral)' }}>{teamName(team.team).slice(0, teams.length > 2 ? 2 : 1)}</span><span class="ranking-name" title={teamName(team.team)}>{team.extras && typeof team.extras === "object" && !Array.isArray(team.extras) && typeof team.extras.detail === "string" ? <>{teamName(team.team)}<small title={team.extras.detail}>{team.extras.detail}</small></> : teamName(team.team)}</span><strong>{team.score.toLocaleString('en-GB')}</strong></li>)}{players.map(player => <li class="ka-panel" key={player.id}><span aria-hidden={coop ? "true" : undefined}>{coop ? null : player.place}</span>{badge(player.id)}<span class="ranking-name" title={name(player.id)}>{name(player.id)}</span><strong aria-hidden={coop ? "true" : undefined}>{coop ? null : player.score.toLocaleString('en-GB')}</strong></li>)}</ol>
   </main>;
 }

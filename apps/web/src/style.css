@@ -88,8 +88,9 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible, .pause-lev
 .game-unavailable { color: var(--ka-panel-secondary); display: flex; align-items: center; gap: var(--ka-space-8); }
 .game-tile[data-hidden="true"] { visibility: hidden; }
 .game-tile[data-expanded="true"] { position: absolute; inset: 0; z-index: 2; }
-.game-tile[data-expanded="true"] > .game-tile-content:not([data-snapshot]), .game-tile-content[data-snapshot="true"] { display: grid; grid-template-columns: minmax(0, calc(var(--ka-space-377) + var(--ka-space-233) + var(--ka-space-34) + var(--ka-space-13))) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; gap: var(--ka-space-21); padding: var(--ka-space-34); }
-.game-tile[data-expanded="true"] > .game-tile-content:not([data-snapshot]) .game-picture-slot, .game-tile-content[data-snapshot="true"] .game-picture-slot { margin: 0; min-height: 0; width: 100%; }
+/* Expanded picture/copy rows size to their taller content; hero centring must not carry into this grid. */
+.game-tile[data-expanded="true"] > .game-tile-content:not([data-snapshot]), .game-tile-content[data-snapshot="true"] { display: grid; grid-template-columns: minmax(0, calc(var(--ka-space-377) + var(--ka-space-233) + var(--ka-space-34) + var(--ka-space-13))) minmax(0, 1fr); grid-template-rows: max-content max-content; align-content: start; column-gap: var(--ka-space-21); row-gap: var(--ka-space-13); padding: var(--ka-space-13) var(--ka-space-34); }
+.game-tile[data-expanded="true"] > .game-tile-content:not([data-snapshot]) .game-picture-slot, .game-tile-content[data-snapshot="true"] .game-picture-slot { margin: 0; min-height: 0; width: 100%; align-self: start; }
 .game-tile[data-expanded="true"] > .game-tile-content:not([data-snapshot]) .game-copy, .game-tile-content[data-snapshot="true"] .game-copy { align-self: stretch; display: grid; align-content: start; padding: 0; }
 .game-metadata { min-width: 0; display: grid; gap: var(--ka-space-8); }
 .game-detail { position: relative; }
