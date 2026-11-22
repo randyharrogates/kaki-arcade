@@ -142,9 +142,13 @@ export default async function phoneLayouts(h) {
   // views, shell and placement as the paired flow; no live match state is changed.
   for (const phone of phones) await phone.route('**/phone-long-options.ts', async route => {
     const response = await route.fetch(); const source = await response.text();
-    const marker = "document.documentElement.dataset.rzReady = '1';";
-    assert.equal(source.split(marker).length, 2, 'Fixture public-view observation seam');
-    await route.fulfill({ response, body: source.replace(marker, "Reflect.set(window, 'uatRabakzPublic', () => rabakz.publicView(state));\n" + marker) });
+    // Vite's TS transform may normalise quotes and whitespace. Preserve its marker.
+    const marker = /\bdocument\s*\.\s*documentElement\s*\.\s*dataset\s*\.\s*rzReady\s*=\s*(['"])1\1\s*;/g;
+    const matches = [...source.matchAll(marker)];
+    const readyAt = source.indexOf('rzReady');
+    const context = source.slice(Math.max(0, readyAt - 80), Math.max(0, readyAt - 80) + 200);
+    assert.equal(matches.length, 1, `Fixture public-view observation seam: ${String(matches.length)} matches; context: ${context}`);
+    await route.fulfill({ response, body: source.replace(marker, matched => "Reflect.set(window, 'uatRabakzPublic', () => rabakz.publicView(state));\n" + matched) });
   });
   const fixture = `/@fs${new URL('../../games/rabakz/dev/phone-long-options.html', import.meta.url).pathname}`;
   for (const [i, phone] of phones.entries()) {

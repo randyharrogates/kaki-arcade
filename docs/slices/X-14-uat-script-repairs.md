@@ -2745,3 +2745,58 @@ reading that brief; no further git operations or commit were performed.
 Integrator: rerun the sole production caller above and its development
 counterpart, inspect the evidence, and retain/report any readiness app fault
 while continuing the remaining slices.
+
+## Round 53 — R-02 fixture seam and R-04 face-button checks
+
+Requirements: R-02 RZ-003/RZ-005; R-04 retains RZ-001, RZ-010,
+RZ-011, RZ-012, PLAT-006 and PLAT-025. Read the round 49 brief,
+rerun9 notes and both supplied failure logs. Evidence references:
+../X-14/uat/evidence/R-02-phone-layouts/rerun9-1122/ and
+../X-14/uat/evidence/R-04-setup/rerun9-1122/; logs:
+/tmp/claude-502-rerun9-logs/R-02-phone-layouts.log and R-04-setup.log.
+
+R-02: inspected games/rabakz/dev/phone-long-options.ts (one readiness
+assignment) and installed Vite transformWithEsbuild: it selects the TS
+loader from the extension and passes code and resolved options to esbuild's
+transform. Offline transformation with the installed esbuild changes the
+assignment from single quotes to `document.documentElement.dataset.rzReady = "1";`.
+The route now matches either quote style and whitespace around the member
+access/assignment, requires exactly one match, and inserts the public-view
+observer before the unchanged matched assignment. Failure reports match
+count and a 200-character excerpt around the first rzReady occurrence
+(or the first 200 characters if absent). No network fetch was performed
+during this repair; the existing browser route interception remains for UAT.
+An offline check of the actual slice regex passed against the fixture source,
+esbuild TS output and a spaced/double-quoted variant, and verified duplicate
+and wrong-value rejection.
+
+R-04: read controller-kit layout.css, including D-328's face content-box
+sizing, and DESIGN.md §6 before changing the check. Applied §6's rule:
+“Colours, type and motion use the tokens in §4, with no one-off values.”
+Section 4 explicitly permits phone type sizes “13, 21, 34, 55 and 89 px
+(D-056); no 15 or 44.” The kit uses a 13 px face caption and a symbol
+sized min(55 px, 45cqmin). Face captions now require at least 13 px,
+measured on their actual span; text buttons retain the 21 px minimum.
+Each face additionally requires a visible SVG, including opacity/visibility,
+inside the face bounds and at least the kit's symbol size on both axes.
+The size floor uses the face content box, allowing only 1/64 px for browser
+layout rounding. Missing captions/symbols fail. Diagnostics include the
+symbol floor and rectangle. Existing hit-target, clipping and viewport
+checks remain in place; no app code changed.
+
+### Close-out and Requests
+
+Both requested script repairs are complete. Validation passed with
+VITEST_MAX_WORKERS=2 and PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false:
+both pnpm exec tsc -b and pnpm exec tsc -b tsconfig.build.json;
+changed-file ESLint (zero warnings); design lint (748 files); and
+loadcheck (2/2 slice modules). The initial ESLint complaint about DOMRect's
+untyped toJSON result was resolved by explicitly recording numeric fields.
+
+No runtime pass is claimed. The inherited brief forbids network, browser
+UAT/perf, DOM tests, installs and git; no full verify or commit was run.
+Read-only git status/branch checks were inadvertently run before reading
+that brief; no subsequent git operation was performed. No app code,
+dependencies, lockfile or shared trackers changed. Integrator: rerun R-02
+and R-04, inspect the screenshots, retain any app fault with evidence and
+continue the remaining checks. Existing supplied evidence was not modified.
