@@ -161,7 +161,7 @@ const scenario = {
       for (const peer of peers.flatMap(ref => { const live = ref.deref(); return live ? [live] : []; })) peer.addEventListener('connectionstatechange', () => { if (['disconnected', 'failed', 'closed'].includes(peer.connectionState)) state.disconnected = true; });
       Reflect.set(window, '__kakiSoakTapReceipt', /** @param {{connectionId:string,seat:number,control:string,value?:string|number,reason:string,at:number}} receipt */ receipt => {
         const arm = state.arm;
-        if (arm && !arm.continuous && arm.player === `seat-${String(receipt.seat)}` && arm.control === receipt.control && arm.value === receipt.value && arm.pressedMs !== null && receipt.at >= arm.pressedMs && !arm.refusal && arm.appliedMs === null) arm.refusal = receipt;
+        if (arm && !arm.continuous && arm.player === `seat-${String(receipt.seat)}` && arm.control === receipt.control && arm.value === receipt.value && arm.pressedMs !== null && receipt.at >= arm.pressedMs && !arm.refusal) arm.refusal = receipt;
       });
       Reflect.set(window, '__kakiSoak', /** @param {{kind:'step', inputs:{frames:ReadonlyMap<string,{held:number,axes:readonly number[]}>,actions:readonly {player:string,control:string,value?:string|number}[]}} | {kind:'layout'|'view',seat:number,revision:number|null} | {kind:'complete',gameId:string} | {kind:'error',message:string} | {kind:'connection',connected:boolean}} event */ event => {
         const now = performance.timeOrigin + performance.now() + state.offsetMs;
@@ -182,6 +182,8 @@ const scenario = {
         const arm = state.arm, frame = event.inputs.frames.get(arm.player);
         const held = !!frame && (frame.held !== 0 || frame.axes.some(axis => axis !== 0));
         if (arm.pressedMs !== null && arm.appliedMs === null && (arm.continuous ? held : event.inputs.actions.some(a => a.player === arm.player && a.control === arm.control && a.value === arm.value))) arm.appliedMs = now;
+        // A neutral frame is host evidence independently of the later driver release marker.
+        if (arm.appliedMs !== null && frame && !held) arm.hostReleaseEvidenceMs = now;
         if (arm.releasedMs !== null && arm.clearedMs === null && frame && !held) arm.clearedMs = now;
       });
     }));
@@ -487,7 +489,7 @@ const scenario = {
         if (!box) throw Error('Missing bounds after press probe');
         pressLog.push({ elapsedMs: performance.now() - started, step, phoneIndex: i + 1, control: `gameplay: ${detail.control}` });
         // Persist the attempt before sending: failures and missing observations must survive.
-        const observation = { interrupted: true, uncertaintyMs: Math.max(2, clocks[`phone-${String(i + 1)}`]?.uncertaintyMs ?? NaN), hostPressedMs: /** @type {number|null} */ (null), hostReleasedMs: /** @type {number|null} */ (null), pressedMs: NaN, appliedMs: /** @type {number|null} */ (null), releasedMs: NaN, clearedMs: /** @type {number|null} */ (null) };
+        const observation = /** @type {import('../../tools/perf/soak.ts').InputObservation} */ ({ interrupted: true, uncertaintyMs: Math.max(2, clocks[`phone-${String(i + 1)}`]?.uncertaintyMs ?? NaN), hostPressedMs: /** @type {number|null} */ (null), hostReleasedMs: /** @type {number|null} */ (null), pressedMs: NaN, appliedMs: /** @type {number|null} */ (null), releasedMs: NaN, clearedMs: /** @type {number|null} */ (null) });
         await phone.evaluate(() => { Reflect.set(window, '__soakPressReceipts', []); });
         await h.host.evaluate(() => { Reflect.set(window, '__soakPressReceipts', []); });
         pending = observation;
@@ -522,7 +524,7 @@ const scenario = {
         Object.assign(observation, { pressLayout: await phone.evaluate(() => /** @type {unknown} */ (Reflect.get(window, '__soakPressLayout'))), game: currentGame, control: detail.control, target: detail.id, pressState });
         const times = await bounded('read phone timestamps', () => phone.evaluate(() => window.__soakTimes));
         const observed = await bounded('read host acknowledgement', () => h.host.evaluate(() => window.__soak.arm));
-        Object.assign(observation, { interrupted: false, ...phoneInputTimes(times, offset), hostPressedMs: observed?.pressedMs ?? null, hostReleasedMs: observed?.releasedMs ?? null, endedMs: observed?.endedMs, ...(observed?.refusal ? { refusal: observed.refusal } : {}), appliedMs: observed?.appliedMs ?? null, clearedMs: observed?.clearedMs ?? null });
+        Object.assign(observation, { interrupted: false, ...phoneInputTimes(times, offset), hostPressedMs: observed?.pressedMs ?? null, hostReleasedMs: observed?.releasedMs ?? null, hostReleaseEvidenceMs: observed?.hostReleaseEvidenceMs, endedMs: observed?.endedMs, ...(observed?.refusal ? { refusal: observed.refusal } : {}), appliedMs: observed?.appliedMs ?? null, clearedMs: observed?.clearedMs ?? null });
         if (releaseSkippedAtPhaseEnd(observation, observed?.endedMs)) {
           // Preserve the actual timings in skip evidence; never manufacture a clear receipt.
           result.inputs[i]?.splice(result.inputs[i].indexOf(observation), 1);
@@ -547,13 +549,13 @@ const scenario = {
         const layout = /** @type {{revision?:number}|undefined} */ (rawLayout);
         Object.assign(observation, classifyPress(phoneTrace.map(r => ({ ...r, at: r.at + offset })), {
           control: detail.control, target: detail.id, value: arm.value, revision: layout?.revision ?? -1,
-          seat: i + 1, start: observation.pressedMs - observation.uncertaintyMs,
+          seat: i + 1, start: observation.pressedMs - (observation.uncertaintyMs ?? 2),
           end: await phone.evaluate(() => performance.timeOrigin + performance.now()) + offset,
-        }, observation.appliedMs !== null));
+        }, observation.appliedMs !== null, observation.refusal));
         Object.assign(observation, { pressPath: correlatePress([
           ...phoneTrace.map(r => ({ ...r, at: r.at + offset })), ...hostTrace.map(r => ({ ...r, at: r.at + (clocks.host?.offsetMs ?? 0) })),
         ], { control: detail.control, target: detail.id, value: arm.value, revision: layout?.revision ?? -1,
-          seat: i + 1, start: observation.pressedMs - observation.uncertaintyMs, end: Infinity }, observation.appliedMs !== null) });
+          seat: i + 1, start: observation.pressedMs - (observation.uncertaintyMs ?? 2), end: Infinity }, observation.appliedMs !== null) });
 
       } catch (error) {
         if (!targetProbe) throw error;

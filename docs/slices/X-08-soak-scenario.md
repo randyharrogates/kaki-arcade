@@ -1601,3 +1601,59 @@ Evidence: uat/evidence/X-08-soak/round28/checks.json. No git, DOM/browser execut
 perf/uat, network, installs or shared-tracker edits. Integrator: run the next
 permitted soak to validate real completion records; no browser acceptance claimed.
 Summary saved beside this slice as X-08.r28.last.txt.
+
+## Round 29 — branch review fixes (PERF-030, NFR-REL)
+
+1. Isolated every listed diagnostic observer in phone, session-adapter,
+   session-links, button-input and peer with the required try/catch. Also isolated
+   adapter action-timing observers. A diagnostic throw cannot interrupt private
+   view/layout publication, press delivery, game steps, results/frame shutdown,
+   cosmetic continuity bookkeeping, preventDefault or reliable action sends.
+   Non-DOM regressions cover those delivery paths with throwing observers.
+2. Private-view source receipt time/revision assignments are now DEV-only. The
+   production build check rejects both field names as well as soak hooks; no wire
+   data or production delivery behaviour changes (D-385).
+3. Phone and host refusals acknowledge a press only for explicit game-rule/layout
+   reasons within 250 ms. Sources: games/rabakz/src/rules/flow.ts:7–20 and
+   games/rabakz/src/index.ts:20–24; layout target reasons originate at
+   packages/platform/src/game/layout.ts:1119–1141. Peek Poker and Tabao Rush
+   expose no actionReason/actionOutcome refusal hooks. The allowlist contains
+   closed, wrong-cycle, wrong-question, disabled, invalid-answer and the existing
+   layout-target reason patterns. Superseded is explicitly excluded. Tests retain
+   closed/wrong-cycle acknowledgements and fail superseded, no-layout,
+   session-receive-threw and unknown reasons. Every named reason remains reported.
+4. Round-end exemption additionally requires a hostReleaseEvidenceMs epoch between
+   trusted phone release and recorded completion. The soak records the neutral
+   release frame observed in host step inputs independently of its driver release
+   marker. Missing evidence, or evidence outside that interval, never qualifies.
+   Updated synthetic round-end regressions cover valid and absent/late evidence;
+   previous runs without that evidence remain failed.
+5. Removed the appliedMs-null guard from the host refusedTap observer: game-filter
+   refusals override a prior step observation. Host refusal accounting and
+   classifyPress report refused-named even without a phone receipt; a regression
+   verifies that such a sample is never counted as applied (D-442).
+6. Package DEV checks now use env?.DEV === true, including the button router.
+7. The existing production build/budget script run by verify rejects __kakiSoak,
+   every soak receipt stage and both private diagnostic fields. Marker fixture
+   tests cover these checks. Production output passed the new scan and the
+   unchanged transfer budgets. PERF.md notes and REPORT.md coverage now include
+   phase-end/dispatch skip counts/reasons, rule rejection counts/reasons and named
+   refusal reasons. No 250 ms, 50 ms or 10% threshold was loosened.
+
+### Close-out and Requests
+
+Targeted non-DOM run: 28 files / 648 tests passed. Follow-up fixture checks:
+2 files / 137 tests passed; final affected logic checks: 5 files / 126 tests
+passed; browser.test.ts uses a mock harness, 18/18 passed without launching a
+browser. Both TypeScript builds, changed-file ESLint and design lint passed.
+Full production build/budget script, including its asset phase, passed (exit 0).
+Evidence: uat/evidence/X-08-soak/round29/. Production controller gzip was 186419
+bytes against 300000; shell gzip 860432 against 1500000.
+
+Execution deviation: the first test invocation used an overly broad phone glob
+and accidentally selected DOM tests. Browser launch attempts failed under the
+sandbox. That invocation was stopped; the corrected run explicitly excluded
+**/*.dom.test.ts and layout-fixtures.test.ts. No browser acceptance is claimed.
+No git commands, perf/uat commands, installs, network, shared tracker edits or
+budget changes. Integrator retains real-browser soak validation and merge.
+Summary: docs/slices/X-08.r29.last.txt.

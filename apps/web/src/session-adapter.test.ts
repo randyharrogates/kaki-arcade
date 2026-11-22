@@ -440,3 +440,15 @@ it.each([1, 3])('C-81 TR-061 TR-064 CTRL-001 PLAT-030 one Choose stays unready a
     expect(view().phase).toBe(count === 1 ? 'tutorial' : 'pick');
   } finally { adapter.stop(); }
 });
+
+it('PERF-030 throwing diagnostics cannot interrupt steps or results', async () => {
+  globalThis.__kakiSoak = () => { throw new Error('observer'); };
+  const f = fixture();
+  try {
+    await f.adapter.start('test', f.room); f.frame(17); f.frame(17);
+    expect(f.calls.filter(call => call === 'step')).toHaveLength(2);
+    expect(f.events.map(event => event.type)).toContain('results');
+    expect(f.endFrames).toHaveBeenCalledOnce();
+    expect(hostScreen(f.display, false)).toBe('results');
+  } finally { f.adapter.stop(); globalThis.__kakiSoak = undefined; }
+});

@@ -4,6 +4,7 @@ import { summary, type Assessment } from './metrics.js';
 /** PERF-030, NFR-REL: observation times use one calibrated monotonic clock. */
 export interface HeapSample { elapsedMs: number; bytes: number; boundary?: 'baseline' | 'cycle-end' }
 export interface InputObservation {
+  hostReleaseEvidenceMs?: number | undefined;
   endedMs?: number | undefined;
   interrupted?: boolean;
   phoneReceipt?: { at: number; reason: string | null; accepted: boolean };
@@ -81,9 +82,9 @@ function inputLatency(start: number, end: number | null, uncertaintyMs = 2): num
 export function stuckInput(sample: InputObservation, budgetMs = STUCK_INPUT_MS): boolean {
   if (sample.phoneReceipt?.reason && !sample.phoneReceipt.accepted) {
     const latency = inputLatency(sample.pressedMs, sample.phoneReceipt.at, sample.uncertaintyMs);
-    return !valid(budgetMs) || latency === null || latency > budgetMs;
+    return !gameRuleReason(sample.phoneReceipt.reason) || !valid(budgetMs) || latency === null || latency > budgetMs;
   }
-  if (sample.refusal) return !invalidTargetReason(sample.refusal.reason) || !valid(sample.refusal.at);
+  if (sample.refusal) return !valid(budgetMs) || !gameRuleReason(sample.refusal.reason) || !valid(sample.refusal.at) || sample.refusal.at - sample.pressedMs > budgetMs;
   if (releasedAtRoundEnd(sample)) return false;
   const { pressedMs, appliedMs, releasedMs, clearedMs } = sample;
   return !valid(budgetMs) || !valid(pressedMs) || !valid(releasedMs) || releasedMs < pressedMs ||
@@ -107,6 +108,8 @@ export function releaseSkippedAtPhaseEnd(sample: InputObservation, endedMs: numb
 export function releasedAtRoundEnd(sample: InputObservation): boolean {
   const { endedMs, pressedMs, appliedMs, releasedMs } = sample;
   return endedMs !== undefined && valid(endedMs) && valid(pressedMs) && valid(releasedMs) &&
+    sample.hostReleaseEvidenceMs !== undefined && valid(sample.hostReleaseEvidenceMs) &&
+    sample.hostReleaseEvidenceMs >= releasedMs && sample.hostReleaseEvidenceMs <= endedMs &&
     releasedMs >= pressedMs && endedMs >= releasedMs && endedMs - releasedMs <= STUCK_INPUT_MS &&
     appliedMs !== null && valid(appliedMs) && appliedMs <= endedMs && appliedMs - pressedMs <= STUCK_INPUT_MS &&
     sample.clearedMs === null && !sample.refusal &&
@@ -217,6 +220,7 @@ export function assessSoak(result: SoakResult): Assessment {
 /** Harness-injected browser state, never imported by the application. */
 export interface SoakArm {
   player: string; control: string; value: string | number; continuous: boolean;
+  hostReleaseEvidenceMs?: number;
   endedMs?: number;
   refusal?: { reason: string; at: number; connectionId: string };
   pressedMs: number | null; appliedMs: number | null; releasedMs: number | null; clearedMs: number | null;
@@ -317,8 +321,16 @@ export function parseHeapSnapshotSummary(json: string): ConstructorHeap[] {
 
 /** Only explicit host evidence of an invalid target excuses a refused press. */
 export function invalidTargetReason(reason: string): boolean {
-  return reason === 'superseded' || /^(no control ".*" in the layout|option ".*" is disabled|cell \d+ is disabled|card ".*" is disabled|".*" has no (option|cell|card) .*)$/.test(reason);
+  return /^(no control ".*" in the layout|option ".*" is disabled|cell \d+ is disabled|card ".*" is disabled|".*" has no (option|cell|card) .*)$/.test(reason);
 }
+/** Rabakz rules/flow.ts:7–20 and index.ts:20–24 are the game refusal sources.
+ * Peek Poker and Tabao Rush expose no actionReason/actionOutcome refusals.
+ * Layout target refusals: packages/platform/src/game/layout.ts:1119–1141.
+ */
+export function gameRuleReason(reason: string): boolean {
+  return ['closed', 'wrong-cycle', 'wrong-question', 'disabled', 'invalid-answer'].includes(reason) || invalidTargetReason(reason);
+}
+
 export function inputOutcomes(inputs: readonly (readonly InputObservation[])[]) {
   const counts = { applied: 0, refused: 0, lost: 0, interrupted: 0, releasedAtRoundEnd: 0 };
   let refusedNamed = 0;
@@ -329,7 +341,7 @@ export function inputOutcomes(inputs: readonly (readonly InputObservation[])[]) 
       refusedNamed++; namedReasons[sample.phoneReceipt.reason] = (namedReasons[sample.phoneReceipt.reason] ?? 0) + 1;
     }
     else if (releasedAtRoundEnd(sample)) { counts.releasedAtRoundEnd++; }
-    else if (sample.refusal) { counts.refused++; reasons[sample.refusal.reason] = (reasons[sample.refusal.reason] ?? 0) + 1; }
+    else if (sample.refusal) { refusedNamed++; namedReasons[sample.refusal.reason] = (namedReasons[sample.refusal.reason] ?? 0) + 1; }
     else if (sample.appliedMs !== null) counts.applied++;
     else if (sample.interrupted) counts.interrupted++;
     else counts.lost++;
@@ -371,11 +383,11 @@ export function correlatePress(receipts: readonly PressReceipt[], press: {
 }
 
 /** Phone records belong to one page and the current press's bounded observation window. */
-export function classifyPress(receipts: readonly PressReceipt[], press: Parameters<typeof correlatePress>[1], applied: boolean) {
+export function classifyPress(receipts: readonly PressReceipt[], press: Parameters<typeof correlatePress>[1], applied: boolean, refusal?: InputObservation['refusal']) {
   const matched = correlatePress(receipts, press, applied).receipts;
   const receipt = matched.find(r => r.stage === 'phone-receipt' &&
     ((r.accepted === false && typeof r.reason === 'string' && r.reason.trim().length > 0) || (r.accepted === true && r.reason === null)));
-  return { outcome: receipt?.reason ? 'refused-named' : applied ? 'applied' : 'unacknowledged',
+  return { outcome: refusal || receipt?.reason ? 'refused-named' : applied ? 'applied' : 'unacknowledged',
     ...(receipt ? { phoneReceipt: { at: receipt.at, reason: receipt.reason ?? null, accepted: receipt.accepted === true } } : {}) };
 }
 

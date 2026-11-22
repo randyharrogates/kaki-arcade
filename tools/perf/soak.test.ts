@@ -308,13 +308,13 @@ it('PERF-030 aggregates snapshot names, growth and cycle slopes', async () => {
 it('NFR-REL classifies host refusals without forgiving lost or duplicate presses', () => {
   const lost = { pressedMs: 100, releasedMs: 189, appliedMs: null, clearedMs: null };
   const refused = (reason: string) => ({ ...lost, refusal: { reason, at: 110, connectionId: 'a' } });
-  expect(stuckInput(refused('superseded'))).toBe(false);
+  expect(stuckInput(refused('superseded'))).toBe(true);
   expect(stuckInput(refused('option "a" is disabled'))).toBe(false);
   expect(stuckInput(refused('no control "answer" in the layout'))).toBe(false);
   expect(stuckInput(refused('duplicate-in-one-step'))).toBe(true);
   expect(stuckInput(refused('unknown'))).toBe(true);
   expect(stuckInput(lost)).toBe(true);
-  expect(inputOutcomes([[lost, refused('superseded'), { ...lost, appliedMs: 120 }]])).toEqual({ releasedAtRoundEnd: 0, applied: 1, refused: 1, lost: 1, interrupted: 0, reasons: { superseded: 1 }, refusedNamed: 0, namedReasons: {}, unacknowledged: 1 });
+  expect(inputOutcomes([[lost, refused('superseded'), { ...lost, appliedMs: 120 }]])).toEqual({ releasedAtRoundEnd: 0, applied: 1, refused: 0, lost: 1, interrupted: 0, reasons: {}, refusedNamed: 1, namedReasons: { superseded: 1 }, unacknowledged: 1 });
 });
 
 it('PERF-030 retries stale choices before dispatch and bounds layout churn', async () => {
@@ -331,7 +331,7 @@ it('PERF-030 separates interrupted observation from lost and preserves host rece
   const sample = { pressedMs: 100, releasedMs: 189, appliedMs: null, clearedMs: null };
   expect(inputOutcomes([[sample, { ...sample, interrupted: true }, { ...sample, interrupted: true, appliedMs: 120 },
     { ...sample, interrupted: true, refusal: { reason: 'superseded', at: 110, connectionId: 'a' } }]]))
-    .toEqual({ releasedAtRoundEnd: 0, applied: 1, refused: 1, lost: 1, interrupted: 1, reasons: { superseded: 1 }, refusedNamed: 0, namedReasons: {}, unacknowledged: 1 });
+    .toEqual({ releasedAtRoundEnd: 0, applied: 1, refused: 0, lost: 1, interrupted: 1, reasons: {}, refusedNamed: 1, namedReasons: { superseded: 1 }, unacknowledged: 1 });
   const result = complete();
   result.crashes.push('scenario crash');
   result.inputs[0]?.push({ ...sample, interrupted: true });
@@ -491,7 +491,7 @@ describe('released at recorded round end', () => {
     [1795354861450.9045, 1795354861464.1145, 1795354861543.2046, 1795354861552, 7.4],
     [1795354358151.9167, 1795354358165.1497, 1795354358245.8167, 1795354358262.4, 14.8],
   ])('classifies press %s only with timely completion evidence', (pressedMs, appliedMs, releasedMs, hostReleasedMs, delta) => {
-    const sample = { pressedMs, appliedMs, releasedMs, hostReleasedMs, clearedMs: null, endedMs: releasedMs + delta };
+    const sample = { pressedMs, appliedMs, releasedMs, hostReleasedMs, hostReleaseEvidenceMs: releasedMs, clearedMs: null, endedMs: releasedMs + delta };
     expect(releasedAtRoundEnd(sample)).toBe(true);
     expect(stuckInput(sample)).toBe(false);
     expect(inputOutcomes([[sample]])).toMatchObject({ applied: 0, lost: 0, releasedAtRoundEnd: 1 });
@@ -510,10 +510,23 @@ describe('released at recorded round end', () => {
     expect(releasedAtRoundEnd({ ...sample, endedMs: releasedMs })).toBe(true);
     expect(releasedAtRoundEnd({ ...sample, endedMs: releasedMs + 250 })).toBe(true);
     for (const patch of [
-      { appliedMs: null }, { appliedMs: pressedMs + 251 }, { endedMs: NaN },
+      { hostReleaseEvidenceMs: undefined }, { hostReleaseEvidenceMs: releasedMs + delta + 1 }, { appliedMs: null }, { appliedMs: pressedMs + 251 }, { endedMs: NaN },
       { refusal: { reason: 'superseded', at: appliedMs, connectionId: 'test' } },
       { phoneReceipt: { reason: 'closed', accepted: false, at: appliedMs } },
       { clearedMs: releasedMs + 251 },
     ]) expect(releasedAtRoundEnd({ ...sample, ...patch })).toBe(false);
   });
+});
+
+it.each(['superseded', 'no-layout', 'session-receive-threw', 'unknown'])('PERF-030 fails non-rule refusal %s even with an apply', reason => {
+  const sample = { pressedMs: 100, releasedMs: 180, appliedMs: 120, clearedMs: 190, phoneReceipt: { at: 125, reason, accepted: false } };
+  expect(stuckInput(sample)).toBe(true);
+  expect(inputOutcomes([[sample]]).namedReasons).toEqual({ [reason]: 1 });
+});
+it('PERF-030 host rule refusal overrides applied without a phone receipt', () => {
+  const refusal = { reason: 'closed', at: 130, connectionId: 'a' };
+  const sample = { pressedMs: 100, releasedMs: 180, appliedMs: 120, clearedMs: null, refusal };
+  expect(classifyPress([], { control: 'answer', target: 'answer:0', value: '0', revision: 4, seat: 1, start: 100, end: 1100 }, true, refusal).outcome).toBe('refused-named');
+  expect(inputOutcomes([[sample]])).toMatchObject({ applied: 0, refusedNamed: 1 });
+  expect(stuckInput(sample)).toBe(false);
 });

@@ -371,3 +371,18 @@ it('C-99 shell-owned taps never receive session refusal receipts (PERF-030)', ()
   expect(sendHost).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ t: 'action-receipt', reason: 'superseded', control: 'answer' }));
   links.stop();
 });
+
+it('PERF-030 throwing layout/view observer preserves delivery and continuity updates', () => {
+  globalThis.__kakiSoak = () => { throw new Error('observer'); };
+  const links = sessionLinks();
+  try {
+    const room = applyPhoneEvent(createRoom(), { deviceId: 'd', connectionId: 'a' }, { type: 'join', name: 'Fern', seatToken: '1'.repeat(32) }, 0).state;
+    const sendHost = vi.fn<SessionPeer['sendHost']>(() => true);
+    links.peer('a', { sendHost, bindInput() { /* No input needed. */ } });
+    links.setup(room, createInputBuffer<string>({ seqModulus: 65536, staleAfterSteps: 15, axisCount: 4 }));
+    expect(links.transport.sendLayout('a', { revision: 900, controls: [] })).toBe(true);
+    expect(links.transport.sendPrivateView('a', { revision: 123, blocks: [] })).toBe(true);
+    expect(links.transport.sendPrivateView('a', { revision: 124, blocks: [] })).toBe(true);
+    expect(sendHost).toHaveBeenCalledTimes(3);
+  } finally { links.stop(); globalThis.__kakiSoak = undefined; }
+});

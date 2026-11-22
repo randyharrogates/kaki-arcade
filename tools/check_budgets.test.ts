@@ -498,3 +498,9 @@ describe('D-338/339 deployed transfer classification (PERF-022/023)', () => {
     });
   });
 });
+
+it.each(['__kakiSoak', 'phone-attempt', 'phone-output', 'phone-send-attempt', 'phone-sent', 'phone-receipt', 'phone-drop', 'phone-reset', 'host-forward', 'host-drop', 'gameSourceRevision', 'gameSourceReceivedMs'])('PERF-030 rejects production diagnostic %s', marker => {
+  const output = mkdtempSync(join(tmpdir(), 'kaki-soak-budget-'));
+  try { writeFileSync(join(output, 'entry.js'), marker); expect(() => deployBundleSize(output)).toThrow('Development soak diagnostics shipped'); }
+  finally { rmSync(output, { recursive: true, force: true }); }
+});

@@ -1,0 +1,41 @@
+{
+  "round": 29,
+  "requirements": [
+    "PERF-030",
+    "NFR-REL"
+  ],
+  "targetedTests": {
+    "files": 28,
+    "tests": 648,
+    "status": "pass"
+  },
+  "followUpTests": {
+    "files": 2,
+    "tests": 137,
+    "status": "pass"
+  },
+  "finalLogicTests": {
+    "files": 5,
+    "tests": 126,
+    "status": "pass"
+  },
+  "mockBrowserTests": {
+    "tests": 18,
+    "status": "pass",
+    "launchesBrowser": false
+  },
+  "tsc-b": "pass",
+  "tsc-b-tsconfig.build.json": "pass",
+  "changedFileEslint": "pass",
+  "designLint": "pass (767 files)",
+  "productionBuildAndBudgets": "pass (including asset pipeline)",
+  "productionDiagnosticScan": "pass",
+  "thresholds": {
+    "stuckInputMs": 250,
+    "inversionMs": 50,
+    "heapGrowthLimitExclusive": 0.1
+  },
+  "gitCommandsRun": false,
+  "perfOrUatCommandsRun": false,
+  "executionDeviation": "Initial broad phone test glob accidentally selected DOM tests. Browser launch attempts failed in sandbox; stopped that invocation and reran with explicit DOM/layout-fixtures exclusions. No browser acceptance claimed."
+}

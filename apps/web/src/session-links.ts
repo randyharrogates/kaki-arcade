@@ -44,7 +44,7 @@ export function sessionLinks(now: () => number = () => performance.now()) {
         layouts.set(id, { wire: revision, session: layout.revision, layout: structuredClone(layout),
           tapSince: tapContinuity(old ? { ...old.layout, revision: layout.revision } : undefined, layout, old?.tapSince ?? new Map(), revision, views.get(id) ?? null),
           ...(old ? { previous: { wire: old.wire, session: old.session, layout: old.layout, replacedAt: now() } } : {}) });
-        if (import.meta.env.DEV) globalThis.__kakiSoak?.({ kind: 'layout', seat: room?.players.find(p => p.connectionId === id)?.seat ?? 0, revision });
+        if (import.meta.env.DEV) try { globalThis.__kakiSoak?.({ kind: 'layout', seat: room?.players.find(p => p.connectionId === id)?.seat ?? 0, revision }); } catch { /* Diagnostics cannot affect delivery. */ }
       }
       return sent;
     },
@@ -59,7 +59,7 @@ export function sessionLinks(now: () => number = () => performance.now()) {
       } finally { sendingViews.delete(id); }
       if (sent) {
         views.set(id, revision);
-        if (import.meta.env.DEV && view !== null) globalThis.__kakiSoak?.({ kind: 'view', seat: room?.players.find(p => p.connectionId === id)?.seat ?? 0, revision });
+        if (import.meta.env.DEV && view !== null) try { globalThis.__kakiSoak?.({ kind: 'view', seat: room?.players.find(p => p.connectionId === id)?.seat ?? 0, revision }); } catch { /* Diagnostics cannot affect delivery. */ }
         const layout = layouts.get(id);
         if (layout) for (const boundary of layout.tapSince.values()) {
           boundary.cosmeticSince = layout.wire;

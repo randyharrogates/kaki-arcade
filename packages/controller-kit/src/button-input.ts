@@ -12,7 +12,7 @@ export function buttonRouter(callbacks: ButtonCallbacks, discrete = false) {
     if (id !== null) {
       const held = [...pointers.values()].includes(id);
       pointers.set(pointer, id); if (discrete || !held) callbacks.onPress(id);
-      else if ((import.meta as ImportMeta & { env: { DEV: boolean } }).env.DEV) {
+      else if ((import.meta as ImportMeta & { env?: { DEV: boolean } }).env?.DEV === true) {
         try { (Reflect.get(globalThis, '__kakiSoakPressReceipt') as ((receipt: Record<string, unknown>) => void) | undefined)?.({ at: performance.timeOrigin + performance.now(), stage: 'phone-drop', target: id, reason: 'target-already-held' }); } catch { /* Diagnostics cannot affect delivery. */ }
       }
     }
@@ -38,17 +38,17 @@ export function bindControlEvents(node: ControlTarget, windowTarget: EventTarget
   const router = buttonRouter(options, options.discrete);
   const down = (raw: Event) => {
     const event = raw as PointerEvent;
-    if ((import.meta as ImportMeta & { env: { DEV: boolean } }).env.DEV) (Reflect.get(globalThis, '__kakiSoakPressReceipt') as ((receipt: Record<string, unknown>) => void) | undefined)?.({ at: performance.timeOrigin + performance.now(), stage: 'phone-attempt', target: (event.target as Partial<Pick<HTMLElement, 'dataset'>> | null)?.dataset?.control ?? null });
+    if ((import.meta as ImportMeta & { env?: { DEV: boolean } }).env?.DEV === true) try { (Reflect.get(globalThis, '__kakiSoakPressReceipt') as ((receipt: Record<string, unknown>) => void) | undefined)?.({ at: performance.timeOrigin + performance.now(), stage: 'phone-attempt', target: (event.target as Partial<Pick<HTMLElement, 'dataset'>> | null)?.dataset?.control ?? null }); } catch { /* Diagnostics cannot affect delivery. */ }
     if (event.button !== 0) {
-      if ((import.meta as ImportMeta & { env: { DEV: boolean } }).env.DEV) (Reflect.get(globalThis, '__kakiSoakPressReceipt') as ((receipt: Record<string, unknown>) => void) | undefined)?.({ at: performance.timeOrigin + performance.now(), stage: 'phone-drop', reason: 'non-primary-button' });
+      if ((import.meta as ImportMeta & { env?: { DEV: boolean } }).env?.DEV === true) try { (Reflect.get(globalThis, '__kakiSoakPressReceipt') as ((receipt: Record<string, unknown>) => void) | undefined)?.({ at: performance.timeOrigin + performance.now(), stage: 'phone-drop', reason: 'non-primary-button' }); } catch { /* Diagnostics cannot affect delivery. */ }
       return;
     }
     const id = options.hit(event);
     if (!id && !options.slide) {
-      if ((import.meta as ImportMeta & { env: { DEV: boolean } }).env.DEV) (Reflect.get(globalThis, '__kakiSoakPressReceipt') as ((receipt: Record<string, unknown>) => void) | undefined)?.({ at: performance.timeOrigin + performance.now(), stage: 'phone-drop', reason: 'hit-rejected' });
+      if ((import.meta as ImportMeta & { env?: { DEV: boolean } }).env?.DEV === true) try { (Reflect.get(globalThis, '__kakiSoakPressReceipt') as ((receipt: Record<string, unknown>) => void) | undefined)?.({ at: performance.timeOrigin + performance.now(), stage: 'phone-drop', reason: 'hit-rejected' }); } catch { /* Diagnostics cannot affect delivery. */ }
       return;
     }
-    if ((import.meta as ImportMeta & { env: { DEV: boolean } }).env.DEV && active.get(event.pointerId)?.id === id) (Reflect.get(globalThis, '__kakiSoakPressReceipt') as ((receipt: Record<string, unknown>) => void) | undefined)?.({ at: performance.timeOrigin + performance.now(), stage: 'phone-reset', target: id, reason: 'stale-pointer-reset' });
+    if ((import.meta as ImportMeta & { env?: { DEV: boolean } }).env?.DEV === true && active.get(event.pointerId)?.id === id) try { (Reflect.get(globalThis, '__kakiSoakPressReceipt') as ((receipt: Record<string, unknown>) => void) | undefined)?.({ at: performance.timeOrigin + performance.now(), stage: 'phone-reset', target: id, reason: 'stale-pointer-reset' }); } catch { /* Diagnostics cannot affect delivery. */ }
     event.preventDefault();
     // A down is a new press, even when the previous up never reached this binding.
     active.delete(event.pointerId);

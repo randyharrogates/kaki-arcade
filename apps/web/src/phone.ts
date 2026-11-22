@@ -194,12 +194,12 @@ export function createPhone(deps: PhoneDependencies, codeQuery: string | null, c
       if (setup) publish(view.state, { gamePrivateView: null, gameViewRevision: message.rev, teamSetup: { ...setup, revision: message.rev } });
       else if (message.view === null) publish(view.state, { gamePrivateView: null, gameViewRevision: message.rev, teamSetup: null });
       else if (checkPrivateView(message.view).length === 0 && (!view.gamePrivateView || message.rev > view.gamePrivateView.revision)) {
-        if (import.meta.env.DEV) globalThis.__kakiSoakReceipt?.('view', (message.view as unknown as PrivateView).revision, performance.timeOrigin + performance.now());
-        publish(view.state, { gameSourceReceivedMs: performance.timeOrigin + performance.now(), gameSourceRevision: (message.view as unknown as PrivateView).revision, gamePrivateView: { ...message.view as unknown as PrivateView, revision: message.rev }, gameViewRevision: message.rev, teamSetup: null });
+        if (import.meta.env.DEV) try { globalThis.__kakiSoakReceipt?.('view', (message.view as unknown as PrivateView).revision, performance.timeOrigin + performance.now()); } catch { /* Diagnostics cannot affect delivery. */ }
+        publish(view.state, { ...(import.meta.env.DEV ? { gameSourceReceivedMs: performance.timeOrigin + performance.now(), gameSourceRevision: (message.view as unknown as PrivateView).revision } : {}), gamePrivateView: { ...message.view as unknown as PrivateView, revision: message.rev }, gameViewRevision: message.rev, teamSetup: null });
       }
     }
     else if (message.t === 'layout' && checkLayout(message.layout).length === 0) {
-      if (import.meta.env.DEV) globalThis.__kakiSoakReceipt?.('layout', (message.layout as unknown as Layout).revision, performance.timeOrigin + performance.now());
+      if (import.meta.env.DEV) try { globalThis.__kakiSoakReceipt?.('layout', (message.layout as unknown as Layout).revision, performance.timeOrigin + performance.now()); } catch { /* Diagnostics cannot affect delivery. */ }
       publish(view.state, { layout: true, gameLayout: message.layout as unknown as Layout });
     }
     else if (message.t === 'picker-state' && message.screen === 'lobby' && message.reason === CLOSED_ROOM_REASON) publish('room-gone', { layout: false, picker: null });
@@ -308,7 +308,7 @@ export function createPhone(deps: PhoneDependencies, codeQuery: string | null, c
       peer?.sendPhone({ v: 1, t: 'action', rev: view.gameLayout?.revision ?? 0, viewRev: view.gameViewRevision ?? 0, data: { control: action === 'quit' ? 'console-quit' : view.phase === 'paused' ? 'console-resume' : 'console-pause' } });
     },
     controllerInput(output: LayoutOutput): void {
-      if (import.meta.env.DEV) (Reflect.get(globalThis, '__kakiSoakPressReceipt') as ((receipt: Record<string, unknown>) => void) | undefined)?.({ at: performance.timeOrigin + performance.now(), stage: 'phone-output', output });
+      if (import.meta.env.DEV) try { (Reflect.get(globalThis, '__kakiSoakPressReceipt') as ((receipt: Record<string, unknown>) => void) | undefined)?.({ at: performance.timeOrigin + performance.now(), stage: 'phone-output', output }); } catch { /* Diagnostics cannot affect delivery. */ }
       if (menuScreen(view)) {
         const key = menuKey(output, menuStickKey);
         if (output.control === 'console-menu-stick') {
@@ -319,7 +319,7 @@ export function createPhone(deps: PhoneDependencies, codeQuery: string | null, c
         // reconnected phone has a fresh channel with no game revision, and the host checks phase and leader itself.
         const viewRev = view.teamSetup?.revision ?? (view.phase === 'lobby' || view.phase === 'results' ? null : view.gameViewRevision ?? null);
         if (key) peer?.sendPhone({ v: 1, t: 'action', rev: view.gameLayout?.revision ?? 0, viewRev, data: { control: 'console-menu', key, ...(view.teamSetup ? { epoch: view.teamSetup.epoch ?? null, navigation: output.control === 'console-menu-pad', direct: output.control === 'console-menu-stick' } : {}) } });
-        if (import.meta.env.DEV && !key && output.phase === 'choose') (Reflect.get(globalThis, '__kakiSoakPressReceipt') as ((receipt: Record<string, unknown>) => void) | undefined)?.({ at: performance.timeOrigin + performance.now(), stage: 'phone-drop', output, reason: 'menu-took-over' });
+        if (import.meta.env.DEV && !key && output.phase === 'choose') try { (Reflect.get(globalThis, '__kakiSoakPressReceipt') as ((receipt: Record<string, unknown>) => void) | undefined)?.({ at: performance.timeOrigin + performance.now(), stage: 'phone-drop', output, reason: 'menu-took-over' }); } catch { /* Diagnostics cannot affect delivery. */ }
         return;
       }
       if (output.phase === 'release' || (output.phase === 'change' && typeof output.value === 'object' && output.value.x === 0 && output.value.y === 0 && heldStick === output.control)) {
@@ -331,7 +331,7 @@ export function createPhone(deps: PhoneDependencies, codeQuery: string | null, c
         return;
       }
       if (!view.connected || view.phase !== 'playing' || !view.layout || view.teamSetup || view.gameViewRevision === undefined) {
-        if (import.meta.env.DEV) (Reflect.get(globalThis, '__kakiSoakPressReceipt') as ((receipt: Record<string, unknown>) => void) | undefined)?.({ at: performance.timeOrigin + performance.now(), stage: 'phone-drop', output, reason: !view.connected ? 'disconnected' : view.phase !== 'playing' ? 'not-playing' : !view.layout ? 'no-layout' : view.teamSetup ? 'team-setup' : 'no-view-revision' });
+        if (import.meta.env.DEV) try { (Reflect.get(globalThis, '__kakiSoakPressReceipt') as ((receipt: Record<string, unknown>) => void) | undefined)?.({ at: performance.timeOrigin + performance.now(), stage: 'phone-drop', output, reason: !view.connected ? 'disconnected' : view.phase !== 'playing' ? 'not-playing' : !view.layout ? 'no-layout' : view.teamSetup ? 'team-setup' : 'no-view-revision' }); } catch { /* Diagnostics cannot affect delivery. */ }
         return;
       }
       let control: Layout['controls'][number] | undefined;
@@ -352,11 +352,11 @@ export function createPhone(deps: PhoneDependencies, codeQuery: string | null, c
         // Dpad is tap-only for now; a future game needing held directions must use the sampled path.
         const value = output.value;
         if (typeof value !== 'string' && typeof value !== 'number') {
-          if (import.meta.env.DEV) (Reflect.get(globalThis, '__kakiSoakPressReceipt') as ((receipt: Record<string, unknown>) => void) | undefined)?.({ at: performance.timeOrigin + performance.now(), stage: 'phone-drop', output, reason: 'invalid-value' });
+          if (import.meta.env.DEV) try { (Reflect.get(globalThis, '__kakiSoakPressReceipt') as ((receipt: Record<string, unknown>) => void) | undefined)?.({ at: performance.timeOrigin + performance.now(), stage: 'phone-drop', output, reason: 'invalid-value' }); } catch { /* Diagnostics cannot affect delivery. */ }
           return;
         }
         const sent = peer?.sendPhone({ v: 1, t: 'action', rev: output.revision, viewRev: view.gameViewRevision, data: { control: output.control, value } });
-        if (import.meta.env.DEV && !sent) (Reflect.get(globalThis, '__kakiSoakPressReceipt') as ((receipt: Record<string, unknown>) => void) | undefined)?.({ at: performance.timeOrigin + performance.now(), stage: 'phone-drop', output, reason: peer ? 'send-failed' : 'no-peer' });
+        if (import.meta.env.DEV && !sent) try { (Reflect.get(globalThis, '__kakiSoakPressReceipt') as ((receipt: Record<string, unknown>) => void) | undefined)?.({ at: performance.timeOrigin + performance.now(), stage: 'phone-drop', output, reason: peer ? 'send-failed' : 'no-peer' }); } catch { /* Diagnostics cannot affect delivery. */ }
         return;
       }
       sendHeld();

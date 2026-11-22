@@ -656,3 +656,20 @@ it('PERF-030 rate-limited actions receive named receipts; only malformed receipt
   expect(errors).toEqual(['invalid-host-message']);
   host.close(); phone.close();
 });
+
+it('PERF-030 throwing observer cannot prevent an action send', () => {
+  const clock = new Clock(), pc = new FakePC(clock);
+  const phone = createPeer({ ...peerOptions(clock, pc), role: 'phone' });
+  vi.stubGlobal('__kakiSoakPressReceipt', () => { throw new Error('observer'); });
+  try {
+    const hostPC = new FakePC(clock);
+    const host = createPeer({ ...peerOptions(clock, hostPC), role: 'host' });
+    joinChannels(hostPC, pc);
+    const channel = hostPC.channels[1]?.other;
+    if (!channel) throw new Error('No channel');
+
+    expect(phone.sendPhone({ v, t: 'action', rev: 1, viewRev: null, data: { control: 'answer', value: '0' } })).toBe(true);
+    expect(channel.sent).toHaveLength(1);
+    host.close();
+  } finally { phone.close(); vi.unstubAllGlobals(); }
+});
