@@ -1,0 +1,210 @@
+{
+  "source": "/Users/randy/projects/personal/web-apps/kaki-arcade-wt/_briefs/soak30n-raw.json.gz",
+  "originIsEstimate": true,
+  "cases": [
+    {
+      "inputIndex": [
+        1,
+        811
+      ],
+      "sample": {
+        "interrupted": false,
+        "uncertaintyMs": 2,
+        "hostPressedMs": 1795354861447.0999,
+        "hostReleasedMs": 1795354861552,
+        "pressedMs": 1795354861450.9045,
+        "appliedMs": 1795354861464.1145,
+        "releasedMs": 1795354861543.2046,
+        "clearedMs": null,
+        "pressLayout": {
+          "revision": 404,
+          "controls": [
+            {
+              "kind": "stick",
+              "id": "move"
+            },
+            {
+              "kind": "shake",
+              "id": "wok-toss",
+              "button": "face-right"
+            },
+            {
+              "kind": "button",
+              "id": "cross",
+              "button": "face-bottom",
+              "label": "Pick up"
+            },
+            {
+              "kind": "button",
+              "id": "circle",
+              "button": "face-right",
+              "label": "Act"
+            },
+            {
+              "kind": "button",
+              "id": "square",
+              "button": "face-left",
+              "label": "Dash"
+            },
+            {
+              "kind": "button",
+              "id": "triangle",
+              "button": "face-top",
+              "label": "Throw"
+            }
+          ]
+        },
+        "game": "tabao-rush",
+        "control": "square",
+        "target": "square",
+        "pressState": {
+          "control": "square",
+          "id": "square",
+          "reason": null
+        },
+        "outcome": "applied",
+        "pressPath": {
+          "receipts": [
+            {
+              "at": 1795354861450.9045,
+              "stage": "phone-attempt",
+              "target": null
+            }
+          ],
+          "stoppedAt": "applied",
+          "failed": false
+        }
+      },
+      "pressLog": [
+        {
+          "elapsedMs": 2206073.718084,
+          "step": "tabao-rush: gameplay",
+          "phoneIndex": 2,
+          "control": "pointerdown: square"
+        },
+        {
+          "elapsedMs": 2206166.184959,
+          "step": "tabao-rush: gameplay",
+          "phoneIndex": 2,
+          "control": "pointerup: square"
+        }
+      ],
+      "resultsElapsedMs": 2206173.5927734375,
+      "resultsMinusPointerupLogMs": 7.407814437523484,
+      "epochOriginEstimateMs": 1795352655377.4,
+      "hostReleaseElapsedEstimateMs": 2206174.6000976562,
+      "phoneResultsRaw": [
+        {
+          "layout": null,
+          "view": null,
+          "phase": "results",
+          "at": 1795354861552.2,
+          "privateAt": 0,
+          "layoutAt": 0
+        }
+      ]
+    },
+    {
+      "inputIndex": [
+        4,
+        593
+      ],
+      "sample": {
+        "interrupted": false,
+        "uncertaintyMs": 2,
+        "hostPressedMs": 1795354358147.9,
+        "hostReleasedMs": 1795354358262.4,
+        "pressedMs": 1795354358151.9167,
+        "appliedMs": 1795354358165.1497,
+        "releasedMs": 1795354358245.8167,
+        "clearedMs": null,
+        "pressLayout": {
+          "revision": 309,
+          "controls": [
+            {
+              "kind": "stick",
+              "id": "move"
+            },
+            {
+              "kind": "shake",
+              "id": "wok-toss",
+              "button": "face-right"
+            },
+            {
+              "kind": "button",
+              "id": "cross",
+              "button": "face-bottom",
+              "label": "Pick up"
+            },
+            {
+              "kind": "button",
+              "id": "circle",
+              "button": "face-right",
+              "label": "Act"
+            },
+            {
+              "kind": "button",
+              "id": "square",
+              "button": "face-left",
+              "label": "Dash"
+            },
+            {
+              "kind": "button",
+              "id": "triangle",
+              "button": "face-top",
+              "label": "Throw"
+            }
+          ]
+        },
+        "game": "tabao-rush",
+        "control": "circle",
+        "target": "circle",
+        "pressState": {
+          "control": "circle",
+          "id": "circle",
+          "reason": null
+        },
+        "outcome": "applied",
+        "pressPath": {
+          "receipts": [
+            {
+              "at": 1795354358151.9167,
+              "stage": "phone-attempt",
+              "target": null
+            }
+          ],
+          "stoppedAt": "applied",
+          "failed": false
+        }
+      },
+      "pressLog": [
+        {
+          "elapsedMs": 1702774.689667,
+          "step": "tabao-rush: gameplay",
+          "phoneIndex": 5,
+          "control": "pointerdown: circle"
+        },
+        {
+          "elapsedMs": 1702868.702292,
+          "step": "tabao-rush: gameplay",
+          "phoneIndex": 5,
+          "control": "pointerup: circle"
+        }
+      ],
+      "resultsElapsedMs": 1702883.4926757812,
+      "resultsMinusPointerupLogMs": 14.790383781306446,
+      "epochOriginEstimateMs": 1795352655377.4,
+      "hostReleaseElapsedEstimateMs": 1702885.0,
+      "phoneResultsRaw": [
+        {
+          "layout": null,
+          "view": null,
+          "phase": "results",
+          "at": 1795354358260.3,
+          "privateAt": 0,
+          "layoutAt": 0
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+Environment: VITEST_MAX_WORKERS=2 PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false
+Sequential final checks:
+pnpm exec vitest run tools/perf/soak.test.ts apps/web/src/phone-private.test.ts tools/perf/browser.test.ts — 59 tests passed
+pnpm exec tsc -b — passed
+pnpm exec eslint tools/perf/soak.ts tools/perf/soak.test.ts tools/perf/browser.ts apps/web/src/phone.ts apps/web/src/phone-private.test.ts uat/perf/X-08-soak.mjs --max-warnings 0 — passed
+pnpm run lint:design — passed, 734 files
+No git, DOM/browser tests, perf/UAT, network or installs.
+Offline cycle3 audit: audit.json. No runtime acceptance claimed.

@@ -91,6 +91,7 @@ export interface SessionOptions<State, Settings extends object, View> {
   record?(tick: Tick, step: number): void;
   assignTeam?(seat: number, team: TeamId): void;
   resumeFenceSteps?: number;
+  tapReceipt?(connectionId: string, action: Omit<PlayerAction, 'player'>, reason: string): void;
   recordInput?(input: SessionInput, step: number): void;
 }
 interface Seat {
@@ -175,6 +176,12 @@ export function createSession<State, Settings extends object, View>(o: SessionOp
   function dropTap(action: Omit<PlayerAction, 'player'>, reason: string, player?: string): void {
     receipt(action, reason); developmentTapDrop(action, reason, player);
   }
+  // X-08 soak: one observer for game-filter refusals, plus the soak's per-connection receipt when asked for.
+  const refusedTap = o.tapReceipt ? (action: PlayerAction, reason: string, player: string) => {
+    dropTap(action, reason, player);
+    const seat = seats.find(s => s.player.id === player);
+    if (seat) try { o.tapReceipt?.(seat.room.connectionId, action, reason.replace(/^game-filter:/, '')); } catch { /* Diagnostics cannot affect delivery. */ }
+  } : dropTap;
   function clearTaps(reason: string): void {
     for (const action of taps) dropTap(action, reason, action.player);
     taps.length = 0;
@@ -365,11 +372,11 @@ export function createSession<State, Settings extends object, View>(o: SessionOp
       },
       step(state, input, dt) {
         operation = 'record'; o.record?.(input, loop?.tick ?? 0); o.recordInput?.({ kind: 'tick', tick: input }, loop?.tick ?? 0);
-        operation = 'step'; const next = driveStep(o.game, state, input, dt, dropTap);
+        operation = 'step'; const next = driveStep(o.game, state, input, dt, refusedTap);
         for (const action of input.actions) {
           if (receipted.has(action)) continue;
           const reason = o.game.actionOutcome?.(state, next, action) ?? null;
-          if (reason === null) receipt(action, null); else dropTap(action, `game-filter:${reason}`, action.player);
+          if (reason === null) receipt(action, null); else refusedTap(action, `game-filter:${reason}`, action.player);
         }
         return next;
       },
@@ -497,7 +504,11 @@ export function createSession<State, Settings extends object, View>(o: SessionOp
             ...((old ?? s.layout).inputEpoch === undefined ? {} : { layoutEpoch: (old ?? s.layout).inputEpoch }), ...(e.receivedAt === undefined ? {} : { receivedAt: e.receivedAt }), ...(retired ? { retired: true } : {}) };
           origins.set(action, { connection: e.connectionId, action: e.action });
           taps.push(action); queued = true;
-        } else { tapDrops.superseded++; dropTap(e.action, 'session-superseded', s.player.id); }
+        } else {
+          tapDrops.superseded++;
+          try { o.tapReceipt?.(e.connectionId, e.action, 'superseded'); } catch { /* Diagnostics cannot affect delivery. */ }
+          dropTap(e.action, 'session-superseded', s.player.id);
+        }
       } else dropTap(e.action, paused ? 'session-paused' : !s.connected ? 'session-disconnected' : s.blocked ? 'session-resume-fence' : 'session-no-layout', s.player.id);
     } catch {
       if (e.type === 'tap' && !queued) dropTap(e.action, 'session-receive-threw');

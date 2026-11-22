@@ -26,6 +26,7 @@ it('routes a ShoulderButton press to its changed id after rerender', () => {
   };
   let dispose: undefined | (() => void);
   try {
+    vi.stubGlobal('__kakiSoakPressReceipt', () => { throw new Error('observer'); });
     render('L');
     const rootRef = hooks.refs[0]; if (!rootRef) throw new Error('Missing root ref');
     rootRef.current = root; dispose = hooks.effect?.();
@@ -33,6 +34,7 @@ it('routes a ShoulderButton press to its changed id after rerender', () => {
     const event = new Event('pointerdown', { cancelable: true });
     Object.assign(event, { button: 0, pointerId: 1, clientX: 44, clientY: 34 });
     root.dispatchEvent(event);
+    expect(event.defaultPrevented).toBe(true);
     expect(onPress).toHaveBeenCalledExactlyOnceWith('R');
     expect(root.button.dataset.held).toBe('true');
   } finally { dispose?.(); vi.unstubAllGlobals(); }

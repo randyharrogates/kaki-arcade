@@ -26,7 +26,7 @@ it('CTRL-003 / PLAT-031 stores validated private content and only replaces it wi
   f.send({ v: 1, t: 'view', rev: 5, view: { revision: 5, blocks: [{ kind: 'script', text: 'Bad' }] } });
   expect(f.view.gamePrivateView?.revision).toBe(4); expect(f.view.gameViewRevision).toBe(4);
   f.send({ v: 1, t: 'view', rev: 6, view: { revision: 0, blocks: [] } });
-  expect(f.view.gamePrivateView).toEqual({ revision: 6, blocks: [] }); f.phone.stop();
+  expect(f.view.gamePrivateView).toEqual({ revision: 6, blocks: [] }); expect(f.view.gameSourceRevision).toBe(0); f.phone.stop();
 });
 it.each(['lobby', 'picker', 'results', 'seat-loss', 'leave', 'null'] as const)('CTRL-003 / PLAT-031 clears private content on %s', action => {
   const f = fixture(); f.room('playing'); f.privateView(3); expect(f.view.gamePrivateView?.revision).toBe(3);
@@ -108,6 +108,19 @@ it('PLAT-035 waiting messages and countdown never replace a game’s private-vie
   f.phone.stop();
 });
 
+it('PERF-030 records accepted source receipts before rendering, excluding settings and stale views', () => {
+  const receipts: [string, number][] = [];
+  globalThis.__kakiSoakReceipt = (kind, revision) => { receipts.push([kind, revision]); };
+  const f = fixture();
+  try {
+    f.send({ v: 1, t: 'view', rev: 1, view: { revision: 900, blocks: [] } });
+    f.send({ v: 1, t: 'view', rev: 2, view: { revision: 10, blocks: [] } });
+    f.send({ v: 1, t: 'view', rev: 1, view: { revision: 999, blocks: [] } });
+    f.send({ v: 1, t: 'layout', rev: 5, layout: { revision: 5, controls: [] } });
+    expect(receipts).toEqual([['view', 900], ['view', 10], ['layout', 5]]);
+  } finally { f.phone.stop(); globalThis.__kakiSoakReceipt = undefined; }
+});
+
 it('PLAT-008 PLAT-034 a reconnect clear removes an old wait without changing private revisions', () => {
   const f = fixture(); f.room('paused'); f.privateView(4);
   f.send({ v: 1, t: 'view', rev: 0, view: { kind: 'rejoin-waiting', message: 'Waiting for Randy to rejoin', countdown: 2 } });
@@ -145,4 +158,19 @@ it.each([true, false])('PLAT-035 PLAT-023 CTRL-001 clears the wire waiting senti
   waiting(null, null);
   expect(f.view.waiting).toBeUndefined();
   f.phone.stop();
+});
+
+it('PERF-030 throwing diagnostics cannot prevent private view/layout delivery or a press', () => {
+  const fail = () => { throw new Error('observer'); };
+  globalThis.__kakiSoakReceipt = fail;
+  Reflect.set(globalThis, '__kakiSoakPressReceipt', fail);
+  const f = fixture();
+  try {
+    f.room('playing'); f.privateView(3);
+    f.send({ v: 1, t: 'layout', rev: 4, layout: { revision: 4, controls: [{ kind: 'grid', id: 'cards', cols: 1, rows: 1, cells: [{}] }] } });
+    expect(f.view.gamePrivateView?.revision).toBe(3);
+    expect(f.view.gameLayout?.revision).toBe(4);
+    f.phone.controllerInput({ revision: 4, control: 'cards', phase: 'choose', value: 0 });
+    expect(f.sent).toContainEqual(expect.objectContaining({ t: 'action' }));
+  } finally { f.phone.stop(); globalThis.__kakiSoakReceipt = undefined; Reflect.deleteProperty(globalThis, '__kakiSoakPressReceipt'); }
 });

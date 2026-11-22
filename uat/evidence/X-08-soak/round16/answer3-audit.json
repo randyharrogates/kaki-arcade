@@ -1,0 +1,284 @@
+[
+  {
+    "run": "cycle6-1122",
+    "phone": 8,
+    "input": {
+      "uncertaintyMs": 2,
+      "hostPressedMs": 1795283368552.9001,
+      "hostReleasedMs": 1795283368669.9001,
+      "pressedMs": 1795283368568.599,
+      "appliedMs": null,
+      "releasedMs": 1795283368667.3992,
+      "clearedMs": 1795283368681.2644,
+      "pressLayout": {
+        "revision": 192,
+        "controls": [
+          {
+            "kind": "timer",
+            "id": "question-time",
+            "totalMs": 20000,
+            "remainingMs": 19633
+          },
+          {
+            "kind": "options",
+            "id": "answer",
+            "options": [
+              {
+                "id": "0",
+                "label": "Bat",
+                "face": "face-bottom",
+                "state": "disabled"
+              },
+              {
+                "id": "1",
+                "label": "Cat",
+                "face": "face-right",
+                "state": "plain"
+              },
+              {
+                "id": "2",
+                "label": "Dog",
+                "face": "face-left",
+                "state": "disabled"
+              },
+              {
+                "id": "3",
+                "label": "Butterfly",
+                "face": "face-top",
+                "state": "plain"
+              }
+            ]
+          }
+        ]
+      },
+      "game": "rabakz",
+      "control": "answer",
+      "target": "answer:3",
+      "pressState": {
+        "control": "answer",
+        "id": "answer:3",
+        "reason": null
+      }
+    },
+    "nearbyHostSends": [
+      {
+        "game": "rabakz",
+        "kind": "layout",
+        "revision": 190,
+        "sentMs": 1795283368067.2644,
+        "convergedMs": 1795283368079.5212
+      },
+      {
+        "game": "rabakz",
+        "kind": "view",
+        "revision": 212,
+        "sentMs": 1795283368067.2644,
+        "convergedMs": 1795283368083.5212
+      },
+      {
+        "game": "rabakz",
+        "kind": "layout",
+        "revision": 191,
+        "sentMs": 1795283368148.3643,
+        "convergedMs": 1795283368150.4211
+      },
+      {
+        "game": "rabakz",
+        "kind": "layout",
+        "revision": 192,
+        "sentMs": 1795283368432.5645,
+        "convergedMs": 1795283368434.7212
+      },
+      {
+        "game": "rabakz",
+        "kind": "layout",
+        "revision": 193,
+        "sentMs": 1795283368567.0645,
+        "convergedMs": 1795283368684.8213
+      },
+      {
+        "game": "rabakz",
+        "kind": "view",
+        "revision": 213,
+        "sentMs": 1795283368567.1643,
+        "convergedMs": 1795283368686.621
+      }
+    ],
+    "nearbyPhoneReceipts": [
+      {
+        "layout": "190",
+        "view": null,
+        "phase": "playing",
+        "at": 1795283368079,
+        "privateAt": 1795283368079,
+        "layoutAt": 1795283368079
+      },
+      {
+        "layout": null,
+        "view": "212",
+        "phase": "playing",
+        "at": 1795283368083,
+        "privateAt": 1795283368083,
+        "layoutAt": 1795283368083
+      },
+      {
+        "layout": "191",
+        "view": null,
+        "phase": "playing",
+        "at": 1795283368149.9,
+        "privateAt": 1795283368149.9,
+        "layoutAt": 1795283368149.9
+      },
+      {
+        "layout": "192",
+        "view": null,
+        "phase": "playing",
+        "at": 1795283368434.2,
+        "privateAt": 1795283368434.2,
+        "layoutAt": 1795283368434.2
+      },
+      {
+        "layout": "193",
+        "view": null,
+        "phase": "playing",
+        "at": 1795283368684.3,
+        "privateAt": 1795283368684.3,
+        "layoutAt": 1795283368684.3
+      },
+      {
+        "layout": null,
+        "view": "213",
+        "phase": "playing",
+        "at": 1795283368686.0999,
+        "privateAt": 1795283368686.0999,
+        "layoutAt": 1795283368686.0999
+      }
+    ]
+  },
+  {
+    "run": "soak30a-1122",
+    "phone": 3,
+    "input": {
+      "uncertaintyMs": 2,
+      "hostPressedMs": 1795284563357.7,
+      "hostReleasedMs": 1795284563492.4,
+      "pressedMs": 1795284563369.8354,
+      "appliedMs": null,
+      "releasedMs": 1795284563490.1355,
+      "clearedMs": 1795284563503.9485,
+      "pressLayout": {
+        "revision": 196,
+        "controls": [
+          {
+            "kind": "timer",
+            "id": "question-time",
+            "totalMs": 20000,
+            "remainingMs": 19517
+          },
+          {
+            "kind": "options",
+            "id": "answer",
+            "options": [
+              {
+                "id": "0",
+                "label": "Qatar",
+                "face": "face-bottom",
+                "state": "disabled"
+              },
+              {
+                "id": "1",
+                "label": "Kuwait",
+                "face": "face-right",
+                "state": "plain"
+              },
+              {
+                "id": "2",
+                "label": "Jordan",
+                "face": "face-left",
+                "state": "disabled"
+              },
+              {
+                "id": "3",
+                "label": "Lebanon",
+                "face": "face-top",
+                "state": "plain"
+              }
+            ]
+          }
+        ]
+      },
+      "game": "rabakz",
+      "control": "answer",
+      "target": "answer:3",
+      "pressState": {
+        "control": "answer",
+        "id": "answer:3",
+        "reason": null
+      }
+    },
+    "nearbyHostSends": [
+      {
+        "game": "rabakz",
+        "kind": "layout",
+        "revision": 195,
+        "sentMs": 1795284562852.3486,
+        "convergedMs": 1795284562856.5771
+      },
+      {
+        "game": "rabakz",
+        "kind": "layout",
+        "revision": 196,
+        "sentMs": 1795284563237.5486,
+        "convergedMs": 1795284563238.477
+      },
+      {
+        "game": "rabakz",
+        "kind": "layout",
+        "revision": 197,
+        "sentMs": 1795284563369.0486,
+        "convergedMs": 1795284563477.0771
+      },
+      {
+        "game": "rabakz",
+        "kind": "view",
+        "revision": 219,
+        "sentMs": 1795284563369.0486,
+        "convergedMs": 1795284563478.677
+      }
+    ],
+    "nearbyPhoneReceipts": [
+      {
+        "layout": "195",
+        "view": null,
+        "phase": "playing",
+        "at": 1795284562856.7002,
+        "privateAt": 1795284562856.7002,
+        "layoutAt": 1795284562856.7002
+      },
+      {
+        "layout": "196",
+        "view": null,
+        "phase": "playing",
+        "at": 1795284563238.6,
+        "privateAt": 1795284563238.6,
+        "layoutAt": 1795284563238.6
+      },
+      {
+        "layout": "197",
+        "view": null,
+        "phase": "playing",
+        "at": 1795284563477.2002,
+        "privateAt": 1795284563477.2002,
+        "layoutAt": 1795284563477.2002
+      },
+      {
+        "layout": null,
+        "view": "219",
+        "phase": "playing",
+        "at": 1795284563478.8,
+        "privateAt": 1795284563478.8,
+        "layoutAt": 1795284563478.8
+      }
+    ]
+  }
+]

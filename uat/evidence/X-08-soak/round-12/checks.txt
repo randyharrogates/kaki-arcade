@@ -1,0 +1,11 @@
+X-08 round 12 — PERF-030, NFR-REL
+Environment: VITEST_MAX_WORKERS=2 PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false
+Sequential checks:
+PASS pnpm exec vitest run tools/perf/soak.test.ts (20 non-DOM tests)
+PASS pnpm exec tsc -b (including after timeout control-flow correction)
+PASS pnpm exec eslint tools/perf/soak.ts tools/perf/soak.test.ts uat/perf/X-08-soak.mjs --max-warnings 0
+PASS pnpm run lint:design (734 files)
+Initial test expectation corrected to the existing assessment reason.
+Initial ESLint finding corrected by returning the timeout flag from the promise.
+No git, browser/DOM tests, perf/UAT, installs or network commands run.
+Browser acceptance pending integrator execution.

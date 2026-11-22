@@ -146,6 +146,29 @@ it.each(['gold', 'green'] as const)('PLAT-025 pause and resume preserve %s ident
   links.stop();
 });
 
+it('PERF-030 observes successful sends after both wire revision rewrites', () => {
+  const observed = vi.fn<NonNullable<typeof globalThis.__kakiSoak>>(); globalThis.__kakiSoak = observed;
+  try {
+    const links = sessionLinks();
+    const room = applyPhoneEvent(createRoom(), { deviceId: 'd', connectionId: 'a' }, { type: 'join', name: 'Fern', seatToken: '1'.repeat(32) }, 0).state;
+    const sendHost = vi.fn<SessionPeer['sendHost']>(() => true);
+    links.peer('a', { sendHost, bindInput() { /* No input needed. */ } });
+    links.setup(room, createInputBuffer<string>({ seqModulus: 65536, staleAfterSteps: 15, axisCount: 4 }));
+    links.transport.sendLayout('a', { revision: 900, controls: [] });
+    links.transport.sendPrivateView('a', { revision: 123456, blocks: [] });
+    sendHost.mockReturnValueOnce(false);
+    links.transport.sendPrivateView('a', { revision: 123457, blocks: [] });
+    links.transport.sendPrivateView('a', null);
+    links.transport.sendPrivateView('a', { revision: 12, blocks: [] });
+    expect(observed.mock.calls.map(([event]) => event)).toEqual([
+      { kind: 'layout', seat: 1, revision: 0 },
+      { kind: 'view', seat: 1, revision: 0 },
+      { kind: 'view', seat: 1, revision: 2 },
+    ]);
+    links.stop();
+  } finally { globalThis.__kakiSoak = undefined; }
+});
+
 it.each(['unchanged', 'disabled', 'absent', 'label', 'value', 'kind'] as const)('C-49 stale wire/view tap: %s (NFR-REL)', change => {
   const links = sessionLinks();
   const room = applyPhoneEvent(createRoom(), { deviceId: 'd', connectionId: 'a' }, { type: 'join', name: 'Fern', seatToken: '1'.repeat(32) }, 0).state;
@@ -159,7 +182,11 @@ it.each(['unchanged', 'disabled', 'absent', 'label', 'value', 'kind'] as const)(
     ...o, ...(change === 'disabled' ? { state: 'disabled' } : {}), ...(change === 'label' ? { label: 'New question' } : {}), ...(change === 'value' ? { id: 'other' } : {}),
   }) }] });
   links.transport.sendPrivateView('a', { revision: 11, blocks: [] });
+  const receipt = vi.fn<NonNullable<typeof globalThis.__kakiSoakTapReceipt>>(); globalThis.__kakiSoakTapReceipt = receipt;
   links.control('a', { v: 1, t: 'action', rev: 0, viewRev: 0, data: { control: 'answer', value: '3' } });
+  globalThis.__kakiSoakTapReceipt = undefined;
+  // C-99: a tap on the displayed (previous) layout inside the retired window reaches the game, so the soak sees no superseded drop.
+  expect(receipt).not.toHaveBeenCalled();
   if (change === 'unchanged') {
     expect(receive).toHaveBeenCalledExactlyOnceWith({ type: 'tap', connectionId: 'a', receivedAt: expect.any(Number) as number, action: { control: 'answer', value: '3', revision: 10 } });
     expect(links.tapDrops.superseded).toBe(0);
@@ -168,6 +195,26 @@ it.each(['unchanged', 'disabled', 'absent', 'label', 'value', 'kind'] as const)(
     expect(links.tapDrops.superseded).toBe(0);
   }
   links.stop();
+});
+
+it('PERF-030 records pre-validation control drops including unknown players', () => {
+  const receipts: Record<string, unknown>[] = [];
+  Reflect.set(globalThis, '__kakiSoakPressReceipt', (r: Record<string, unknown>) => receipts.push(r));
+  try {
+    const links = sessionLinks();
+    links.control('a', null);
+    links.transport.subscribe(() => undefined);
+    links.control('a', null);
+    const room = applyPhoneEvent(createRoom(), { deviceId: 'd', connectionId: 'a' }, { type: 'join', name: 'Fern', seatToken: '1'.repeat(32) }, 0).state;
+    links.setup(room, createInputBuffer<string>({ seqModulus: 65536, staleAfterSteps: 15, axisCount: 4 }));
+    links.control('a', null);
+    links.control('a', { v: 1, t: 'hello', name: 'Fern' });
+    links.control('a', { v: 1, t: 'action', rev: 0, viewRev: null, data: { control: 'answer', value: '2' } });
+    expect(receipts.map(r => r.reason)).toEqual(['no-receiver', 'player-not-found', 'invalid-message', 'not-action', 'no-layout']);
+    links.updateRoom({ ...room, players: room.players.map(p => ({ ...p, disconnectedAt: 1 })) });
+    links.control('a', null);
+    expect(receipts.at(-1)?.reason).toBe('player-disconnected');
+  } finally { Reflect.deleteProperty(globalThis, '__kakiSoakPressReceipt'); }
 });
 
 it.each(['cosmetic', 'next-question', 'disabled', 'removed', 'kind', 'audience', 'changed-back'] as const)('C-60 pruned wire revision: %s (PLAT-030, CTRL-001)', change => {
@@ -323,4 +370,44 @@ it('C-99 shell-owned taps never receive session refusal receipts (PERF-030)', ()
   links.control('a', { v: 1, t: 'action', rev: 999, viewRev: null, data: { control: 'answer', value: '0' } });
   expect(sendHost).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ t: 'action-receipt', reason: 'superseded', control: 'answer' }));
   links.stop();
+});
+
+it('PERF-030 throwing layout/view observer preserves delivery and continuity updates', () => {
+  globalThis.__kakiSoak = () => { throw new Error('observer'); };
+  const links = sessionLinks();
+  try {
+    const room = applyPhoneEvent(createRoom(), { deviceId: 'd', connectionId: 'a' }, { type: 'join', name: 'Fern', seatToken: '1'.repeat(32) }, 0).state;
+    const sendHost = vi.fn<SessionPeer['sendHost']>(() => true);
+    links.peer('a', { sendHost, bindInput() { /* No input needed. */ } });
+    links.setup(room, createInputBuffer<string>({ seqModulus: 65536, staleAfterSteps: 15, axisCount: 4 }));
+    expect(links.transport.sendLayout('a', { revision: 900, controls: [] })).toBe(true);
+    expect(links.transport.sendPrivateView('a', { revision: 123, blocks: [] })).toBe(true);
+    expect(links.transport.sendPrivateView('a', { revision: 124, blocks: [] })).toBe(true);
+    expect(sendHost).toHaveBeenCalledTimes(3);
+  } finally { links.stop(); globalThis.__kakiSoak = undefined; }
+});
+
+it('PERF-030 records accepted host control frames and isolates a throwing DEV observer', () => {
+  const links = sessionLinks();
+  const room = applyPhoneEvent(createRoom(), { deviceId: 'd', connectionId: 'a' }, { type: 'join', name: 'Fern', seatToken: '1'.repeat(32) }, 0).state;
+  const buffer = createInputBuffer<string>({ seqModulus: 65536, staleAfterSteps: 15, axisCount: 4 });
+  let input: HostInput | undefined;
+  links.peer('a', { sendHost: () => true, bindInput(next) { input = next; } });
+  links.setup(room, buffer);
+  links.transport.subscribe(() => undefined);
+  links.transport.sendLayout('a', { revision: 0, controls: [{ kind: 'stick', id: 'move' }] });
+  const observer = vi.fn();
+  vi.stubGlobal('__kakiSoakControlReceipt', observer);
+  try {
+    const frame = { seq: 1, stickX: 0, stickY: 0, tilt: null, buttons: 0, history: [] };
+    expect(input?.receiveInput(frame)).toBe(true);
+    expect(observer).toHaveBeenCalledWith({ at: expect.any(Number) as number, seat: 1, control: 'move', seq: 1, held: false });
+    observer.mockImplementation(() => { throw Error('diagnostic'); });
+    expect(input?.receiveInput({ ...frame, seq: 2, stickX: 127 })).toBe(true);
+    expect(buffer.sample().get('seat-1')?.axes[0]).toBe(1);
+    input?.pause();
+    observer.mockClear();
+    expect(input?.receiveInput({ ...frame, seq: 3 })).toBe(false);
+    expect(observer).not.toHaveBeenCalled();
+  } finally { vi.unstubAllGlobals(); links.stop(); }
 });

@@ -12,7 +12,7 @@ export default defineConfig(({ mode, command }) => {
     } catch { throw new Error('KAKI_SIGNAL_URL must be an absolute HTTP(S) URL; omit it for same-origin production signalling.'); }
   }
   return {
-    plugins: [preact(), rabakzBank(), atlasAssets(), {
+    plugins: [preact(process.env.KAKI_SOAK_PREACT_DEBUG === 'off' ? { devToolsEnabled: false } : {}), rabakzBank(), atlasAssets(), {
       // REL-006: Vite hoists the entry into head. Load it only after the ES5 preflight.
       name: 'unsupported-entry-guard',
       transformIndexHtml: {

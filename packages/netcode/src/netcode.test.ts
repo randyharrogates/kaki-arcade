@@ -550,6 +550,18 @@ describe('control and link checks', () => {
   });
 });
 
+it('PERF-030 records actual channel state at a failed phone action send', () => {
+  const records: Record<string, unknown>[] = [];
+  Reflect.set(globalThis, '__kakiSoakPressReceipt', (r: Record<string, unknown>) => records.push(r));
+  const clock = new Clock(); const pc = new FakePC(clock);
+  const phone = createPeer({ ...peerOptions(clock, pc), role: 'phone' });
+  try {
+    expect(phone.sendPhone({ v, t: 'action', rev: 56, viewRev: 80, data: { control: 'answer', value: '2' } })).toBe(false);
+    expect(records.map(r => r.stage)).toEqual(['phone-send-attempt', 'phone-drop']);
+    expect(records.at(-1)).toMatchObject({ reason: 'channel-not-open', readyState: 'missing', bufferedAmount: null });
+  } finally { phone.close(); Reflect.deleteProperty(globalThis, '__kakiSoakPressReceipt'); }
+});
+
 
 it('C-80 peer refusals each emit one development receipt (CTRL-001, PERF-030)', () => {
   const clock = new Clock(); const pc = new FakePC(clock);
@@ -643,4 +655,21 @@ it('PERF-030 rate-limited actions receive named receipts; only malformed receipt
   host.sendHost({ v, t: 'action-receipt', rev: -1, control: 'answer', value: null, reason: 'closed' });
   expect(errors).toEqual(['invalid-host-message']);
   host.close(); phone.close();
+});
+
+it('PERF-030 throwing observer cannot prevent an action send', () => {
+  const clock = new Clock(), pc = new FakePC(clock);
+  const phone = createPeer({ ...peerOptions(clock, pc), role: 'phone' });
+  vi.stubGlobal('__kakiSoakPressReceipt', () => { throw new Error('observer'); });
+  try {
+    const hostPC = new FakePC(clock);
+    const host = createPeer({ ...peerOptions(clock, hostPC), role: 'host' });
+    joinChannels(hostPC, pc);
+    const channel = hostPC.channels[1]?.other;
+    if (!channel) throw new Error('No channel');
+
+    expect(phone.sendPhone({ v, t: 'action', rev: 1, viewRev: null, data: { control: 'answer', value: '0' } })).toBe(true);
+    expect(channel.sent).toHaveLength(1);
+    host.close();
+  } finally { phone.close(); vi.unstubAllGlobals(); }
 });

@@ -104,21 +104,23 @@ export function createSessionAdapter(o: AdapterOptions) {
       // P-09 test-only observer: absent from production, never changes wire data or rules.
       // Only when the perf harness installed its hook before load; otherwise the game object is passed through untouched.
       const timing = import.meta.env.DEV ? globalThis.__kakiActionTiming : undefined;
+      const soak = import.meta.env.DEV ? globalThis.__kakiSoak : undefined;
       const gameRevisions = new Map<string, number>();
       const wireRevisions = new Map<string, Map<number, number>>();
       const received: { player: string; control: string; value?: string | number; wireRevision: number; gameRevision: number }[] = [];
-      const observedGame: LoadedGame = timing ? Object.assign(Object.create(loaded.game) as LoadedGame, { controllerLayout(state: unknown, player: string) {
+      const observedGame: LoadedGame = timing || soak ? Object.assign(Object.create(loaded.game) as LoadedGame, { controllerLayout(state: unknown, player: string) {
         const layout = loaded.game.controllerLayout(state, player);
         gameRevisions.set(player, layout.revision); return layout;
       }, step(state: unknown, inputs: Parameters<LoadedGame['step']>[1], dt: number) {
         const result = loaded.game.step(state, inputs, dt);
+        try { soak?.({ kind: 'step', inputs }); } catch { /* Diagnostics cannot affect delivery. */ }
         for (const action of inputs.actions) {
           const index = received.findIndex(r => r.player === action.player && r.control === action.control && r.value === action.value && r.gameRevision === action.revision);
           const receipt = index < 0 ? undefined : received.splice(index, 1)[0];
-          globalThis.__kakiActionTiming?.('applied', action.player, action.control, action.value, receipt ? {
+          try { globalThis.__kakiActionTiming?.('applied', action.player, action.control, action.value, receipt ? {
             wireRevision: receipt.wireRevision, gameRevision: action.revision,
             round: state && typeof state === 'object' && 'round' in state && typeof state.round === 'number' ? state.round : null,
-          } : undefined);
+          } : undefined); } catch { /* Diagnostics cannot affect delivery. */ }
         }
         received.length = 0;
         return result;
@@ -131,6 +133,9 @@ export function createSessionAdapter(o: AdapterOptions) {
       let next: ReturnType<typeof createSession>;
       // A throwing setup must not leave later reconnect resets suppressed.
       try { next = createSession({ game: observedGame, ...prepared, context: { ...prepared.context, firstInRoom }, seed, room: latestRoom, buffer,
+        ...(import.meta.env.DEV ? { tapReceipt(connectionId: string, action: { control: string; value?: string | number }, reason: string) {
+          try { globalThis.__kakiSoakTapReceipt?.({ connectionId, seat: latestRoom?.players.find(p => p.connectionId === connectionId)?.seat ?? 0, ...action, reason, at: performance.timeOrigin + performance.now() }); } catch { /* Diagnostics cannot affect delivery. */ }
+        } } : {}),
         ...(assignTeam ? { assignTeam } : {}),
         transport: { ...o.transport, sendLayout(connection, layout) {
           const sent = o.transport.sendLayout(connection, layout);
@@ -145,6 +150,7 @@ export function createSessionAdapter(o: AdapterOptions) {
           }
           return sent;
         }, subscribe(receive) { stopTransport = o.transport.subscribe(event => {
+          if (event.type === 'connection') try { soak?.({ kind: 'connection', connected: event.connected }); } catch { /* Diagnostics cannot affect delivery. */ }
           if (timing && event.type === 'tap') {
             const seat = latestRoom?.players.find(p => p.connectionId === event.connectionId)?.seat;
             if (seat !== undefined) {
@@ -152,7 +158,7 @@ export function createSessionAdapter(o: AdapterOptions) {
               const gameRevision = wireRevisions.get(player)?.get(event.action.revision);
               if (gameRevision !== undefined) received.push({ player, ...event.action, wireRevision: event.action.revision, gameRevision });
             }
-            if (seat !== undefined) globalThis.__kakiActionTiming?.('receipt', `seat-${String(seat)}`, event.action.control, event.action.value);
+            if (seat !== undefined) try { globalThis.__kakiActionTiming?.('receipt', `seat-${String(seat)}`, event.action.control, event.action.value); } catch { /* Diagnostics cannot affect delivery. */ }
           }
           receive(event);
         }); return () => { stopTransport?.(); stopTransport = undefined; }; } },
@@ -176,8 +182,9 @@ export function createSessionAdapter(o: AdapterOptions) {
           if (event.type === 'clock-resync') { display = { ...display, clockResync: { droppedMs: event.droppedMs, sequence: event.sequence } }; if (runner) o.display(display); }
           if (event.type === 'waiting') { display = { ...display, waiting: { message: event.message, countdown: event.countdown } }; if (runner) o.display(display); }
           if (event.type === 'paused') { display = { ...display, paused: event.paused }; if (runner) o.display(display); }
-          if (event.type === 'error') { setup.failed = true; o.counts?.add('error:host:session'); o.counts?.stop(); }
+          if (event.type === 'error') { try { soak?.({ kind: 'error', message: `${event.operation} (seed ${String(event.seed)}, step ${String(event.step)})` }); } catch { /* Diagnostics cannot affect delivery. */ } setup.failed = true; o.counts?.add('error:host:session'); o.counts?.stop(); }
           if (event.type === 'results') {
+            try { soak?.({ kind: 'complete', gameId }); } catch { /* Diagnostics cannot affect delivery. */ }
             resultsEnded = true;
             stopFrames?.(); stopFrames = undefined; o.counts?.end();
             // Results can arrive inside advance(). Save only after that frame returns.
@@ -257,3 +264,11 @@ export const wireJson = (value: unknown): JsonValue => value as JsonValue;
 declare global {
   var __kakiActionTiming: ((stage: 'receipt' | 'applied', player: string, control: string, value?: string | number, accepted?: { round: number | null; wireRevision: number; gameRevision: number }) => void) | undefined;
 }
+
+/** X-08: harness-installed DEV observer; borrowed inputs must be consumed synchronously. */
+declare global {
+  var __kakiSoakTapReceipt: ((receipt: { connectionId: string; seat: number; control: string; value?: string | number; reason: string; at: number }) => void) | undefined;
+  var __kakiSoak: ((event: SoakEvent) => void) | undefined;
+}
+
+export type SoakEvent = { kind: 'error'; message: string } | { kind: 'step'; inputs: Parameters<LoadedGame['step']>[1] } | { kind: 'layout' | 'view'; seat: number; revision: number | null } | { kind: 'complete'; gameId: string } | { kind: 'connection'; connected: boolean };

@@ -1,0 +1,160 @@
+{
+  "slice": "X-08-soak",
+  "status": "failed",
+  "error": "Error: Performance budget exceeded; see perf.json\n    at browserScenario (file:///Users/randy/projects/personal/web-apps/kaki-arcade-wt/X-08/tools/perf/browser.ts:154:156)\n    at async work (file:///Users/randy/projects/personal/web-apps/kaki-arcade-wt/X-08/tools/uat/runner.ts:118:7)\n    at async run (file:///Users/randy/projects/personal/web-apps/kaki-arcade-wt/X-08/tools/uat/runner.ts:126:5)\n    at async Module.main (file:///Users/randy/projects/personal/web-apps/kaki-arcade-wt/X-08/tools/perf/cli.ts:59:5)\n    at async file:///Users/randy/projects/personal/web-apps/kaki-arcade-wt/X-08/tools/perf/run.mjs:5:7",
+  "engines": {
+    "host": {
+      "engine": "chromium",
+      "version": "156.0.8078.4"
+    },
+    "phone": {
+      "engine": "chromium (legacy iPhone emulation)",
+      "version": "156.0.8078.4"
+    }
+  },
+  "coverage": "Input latency in milliseconds (diagnostic; PERF-010 is assessed on production builds (D-249, D-385)):\n\n| Observation | Count | Median | p95 | Max |\n|---|---:|---:|---:|---:|\n| applyMs | 252 | 23.658935546875 | 65.15185546875 | 84.40283203125 |\n| clearMs | 241 | 23.684326171875 | 50.543212890625 | 72.589111328125 |\n\nClamped input samples: 5 (ordering inversions within calibrated uncertainty, minimum 2 ms).",
+  "command": "node --expose-gc tools/perf/run.mjs X-08-soak --phones 8 --headless --out dry5-1121",
+  "commit": "2bb3d2c1c9682057ba32d9e23a68afa0bf14dcc2",
+  "viewports": [
+    "1920×1080",
+    "844×390"
+  ],
+  "steps": [
+    {
+      "name": "Create room through host page",
+      "ms": 1373.6519999999998,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Join Soak 1",
+      "ms": 250.92420799999945,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Join Soak 2",
+      "ms": 238.92183299999942,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Join Soak 3",
+      "ms": 253.0194590000001,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Join Soak 4",
+      "ms": 220.14658400000008,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Join Soak 5",
+      "ms": 227.29783299999963,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Join Soak 6",
+      "ms": 241.2475830000003,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Join Soak 7",
+      "ms": 238.6907080000001,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Join Soak 8",
+      "ms": 223.85370899999998,
+      "status": "completed",
+      "notes": {}
+    }
+  ],
+  "joins": [
+    {
+      "name": "Soak 1",
+      "ms": 118.85933300000033
+    },
+    {
+      "name": "Soak 2",
+      "ms": 120.70045800000025
+    },
+    {
+      "name": "Soak 3",
+      "ms": 109.95824999999968
+    },
+    {
+      "name": "Soak 4",
+      "ms": 104.23783300000014
+    },
+    {
+      "name": "Soak 5",
+      "ms": 108.62808399999994
+    },
+    {
+      "name": "Soak 6",
+      "ms": 121.26579100000072
+    },
+    {
+      "name": "Soak 7",
+      "ms": 117.60354199999983
+    },
+    {
+      "name": "Soak 8",
+      "ms": 106.67441599999984
+    }
+  ],
+  "errors": [],
+  "shotStates": [
+    {
+      "file": "01-host-soak-host.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "02-phone1-soak-phone.jpg",
+      "unsettled": false
+    }
+  ],
+  "roomFailures": [],
+  "screenshots": [
+    "01-host-soak-host.jpg",
+    "02-phone1-soak-phone.jpg"
+  ],
+  "files": [
+    {
+      "file": ".uat-run",
+      "bytes": 37
+    },
+    {
+      "file": "01-host-soak-host.jpg",
+      "bytes": 318941
+    },
+    {
+      "file": "02-phone1-soak-phone.jpg",
+      "bytes": 186395
+    },
+    {
+      "file": "PERF.md",
+      "bytes": 2966
+    },
+    {
+      "file": "REPORT.md",
+      "bytes": 1892
+    },
+    {
+      "file": "perf.json",
+      "bytes": 458449
+    },
+    {
+      "file": "run.json",
+      "bytes": 4032
+    }
+  ],
+  "totalBytes": 972712,
+  "maxBytes": 12582912
+}

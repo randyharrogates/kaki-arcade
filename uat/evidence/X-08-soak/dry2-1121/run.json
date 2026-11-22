@@ -1,0 +1,240 @@
+{
+  "slice": "X-08-soak",
+  "status": "failed",
+  "error": "Error: Performance budget exceeded; see perf.json\n    at browserScenario (file:///Users/randy/projects/personal/web-apps/kaki-arcade-wt/X-08/tools/perf/browser.ts:152:156)\n    at async work (file:///Users/randy/projects/personal/web-apps/kaki-arcade-wt/X-08/tools/uat/runner.ts:118:7)\n    at async run (file:///Users/randy/projects/personal/web-apps/kaki-arcade-wt/X-08/tools/uat/runner.ts:126:5)\n    at async Module.main (file:///Users/randy/projects/personal/web-apps/kaki-arcade-wt/X-08/tools/perf/cli.ts:59:5)\n    at async file:///Users/randy/projects/personal/web-apps/kaki-arcade-wt/X-08/tools/perf/run.mjs:5:7",
+  "engines": {
+    "host": {
+      "engine": "chromium",
+      "version": "156.0.8078.4"
+    },
+    "phone": {
+      "engine": "chromium (legacy iPhone emulation)",
+      "version": "156.0.8078.4"
+    }
+  },
+  "command": "node --expose-gc tools/perf/run.mjs X-08-soak --phones 8 --headless --out dry2-1121",
+  "commit": "2bb3d2c1c9682057ba32d9e23a68afa0bf14dcc2",
+  "viewports": [
+    "1920×1080",
+    "844×390"
+  ],
+  "steps": [
+    {
+      "name": "Create room through host page",
+      "ms": 1358.6071249999998,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Join Soak 1",
+      "ms": 239.8603750000002,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Join Soak 2",
+      "ms": 239.82387500000004,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Join Soak 3",
+      "ms": 254.54583400000047,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Join Soak 4",
+      "ms": 220.42620799999986,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Join Soak 5",
+      "ms": 219.14758400000028,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Join Soak 6",
+      "ms": 222.0738339999998,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Join Soak 7",
+      "ms": 225.6357079999998,
+      "status": "completed",
+      "notes": {}
+    },
+    {
+      "name": "Join Soak 8",
+      "ms": 240.380083,
+      "status": "completed",
+      "notes": {}
+    }
+  ],
+  "joins": [
+    {
+      "name": "Soak 1",
+      "ms": 118.25095899999997
+    },
+    {
+      "name": "Soak 2",
+      "ms": 123.6255000000001
+    },
+    {
+      "name": "Soak 3",
+      "ms": 116.19004200000018
+    },
+    {
+      "name": "Soak 4",
+      "ms": 107.20079200000055
+    },
+    {
+      "name": "Soak 5",
+      "ms": 104.32883299999958
+    },
+    {
+      "name": "Soak 6",
+      "ms": 106.92041700000027
+    },
+    {
+      "name": "Soak 7",
+      "ms": 107.53612499999963
+    },
+    {
+      "name": "Soak 8",
+      "ms": 122.8251250000003
+    }
+  ],
+  "errors": [],
+  "shotStates": [
+    {
+      "file": "01-host-soak-failed-host.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "02-phone1-soak-failed-phone-1.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "03-phone2-soak-failed-phone-2.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "04-phone3-soak-failed-phone-3.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "05-phone4-soak-failed-phone-4.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "06-phone5-soak-failed-phone-5.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "07-phone6-soak-failed-phone-6.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "08-phone7-soak-failed-phone-7.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "09-phone8-soak-failed-phone-8.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "10-host-soak-host.jpg",
+      "unsettled": false
+    },
+    {
+      "file": "11-phone1-soak-phone.jpg",
+      "unsettled": false
+    }
+  ],
+  "roomFailures": [],
+  "screenshots": [
+    "01-host-soak-failed-host.jpg",
+    "02-phone1-soak-failed-phone-1.jpg",
+    "03-phone2-soak-failed-phone-2.jpg",
+    "04-phone3-soak-failed-phone-3.jpg",
+    "05-phone4-soak-failed-phone-4.jpg",
+    "06-phone5-soak-failed-phone-5.jpg",
+    "07-phone6-soak-failed-phone-6.jpg",
+    "08-phone7-soak-failed-phone-7.jpg",
+    "09-phone8-soak-failed-phone-8.jpg",
+    "10-host-soak-host.jpg",
+    "11-phone1-soak-phone.jpg"
+  ],
+  "files": [
+    {
+      "file": ".uat-run",
+      "bytes": 37
+    },
+    {
+      "file": "01-host-soak-failed-host.jpg",
+      "bytes": 290334
+    },
+    {
+      "file": "02-phone1-soak-failed-phone-1.jpg",
+      "bytes": 160489
+    },
+    {
+      "file": "03-phone2-soak-failed-phone-2.jpg",
+      "bytes": 161462
+    },
+    {
+      "file": "04-phone3-soak-failed-phone-3.jpg",
+      "bytes": 161435
+    },
+    {
+      "file": "05-phone4-soak-failed-phone-4.jpg",
+      "bytes": 160957
+    },
+    {
+      "file": "06-phone5-soak-failed-phone-5.jpg",
+      "bytes": 161081
+    },
+    {
+      "file": "07-phone6-soak-failed-phone-6.jpg",
+      "bytes": 161560
+    },
+    {
+      "file": "08-phone7-soak-failed-phone-7.jpg",
+      "bytes": 160912
+    },
+    {
+      "file": "09-phone8-soak-failed-phone-8.jpg",
+      "bytes": 161274
+    },
+    {
+      "file": "10-host-soak-host.jpg",
+      "bytes": 290026
+    },
+    {
+      "file": "11-phone1-soak-phone.jpg",
+      "bytes": 160489
+    },
+    {
+      "file": "PERF.md",
+      "bytes": 2571
+    },
+    {
+      "file": "REPORT.md",
+      "bytes": 2192
+    },
+    {
+      "file": "perf.json",
+      "bytes": 41375
+    },
+    {
+      "file": "run.json",
+      "bytes": 5518
+    }
+  ],
+  "totalBytes": 2081712,
+  "maxBytes": 12582912
+}

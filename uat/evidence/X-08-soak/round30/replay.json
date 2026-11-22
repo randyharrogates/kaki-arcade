@@ -1,0 +1,177 @@
+{
+  "assessment": {
+    "id": "PERF-030",
+    "status": "fail",
+    "reason": "unacknowledged/late input or uncleared release"
+  },
+  "inputs": [
+    {
+      "phone": 3,
+      "index": 399,
+      "sample": {
+        "interrupted": false,
+        "uncertaintyMs": 2,
+        "hostPressedMs": 1795361359489.9,
+        "hostReleasedMs": 1795361359627,
+        "pressedMs": 1795361359494.2578,
+        "appliedMs": 1795361359557.301,
+        "releasedMs": 1795361359623.3577,
+        "clearedMs": null,
+        "pressLayout": {
+          "revision": 229,
+          "controls": [
+            {
+              "kind": "stick",
+              "id": "move"
+            },
+            {
+              "kind": "shake",
+              "id": "wok-toss",
+              "button": "face-right"
+            },
+            {
+              "kind": "button",
+              "id": "cross",
+              "button": "face-bottom",
+              "label": "Pick up"
+            },
+            {
+              "kind": "button",
+              "id": "circle",
+              "button": "face-right",
+              "label": "Act"
+            },
+            {
+              "kind": "button",
+              "id": "square",
+              "button": "face-left",
+              "label": "Dash"
+            },
+            {
+              "kind": "button",
+              "id": "triangle",
+              "button": "face-top",
+              "label": "Throw"
+            }
+          ]
+        },
+        "game": "tabao-rush",
+        "control": "move",
+        "target": "",
+        "pressState": {
+          "control": "move",
+          "id": "",
+          "reason": null
+        },
+        "endedMs": 1795361359640.701,
+        "outcome": "applied",
+        "pressPath": {
+          "receipts": [],
+          "stoppedAt": "applied",
+          "failed": false
+        }
+      },
+      "branch": "press/release",
+      "apply": 63.043212890625,
+      "clear": null,
+      "refusal": null
+    }
+  ],
+  "views": [],
+  "inputTiming": {
+    "inversions": 0,
+    "maxInversionMs": 0,
+    "label": "diagnostic; PERF-010 is assessed on production builds (D-249, D-385)",
+    "clampedSamples": 0,
+    "applyMs": {
+      "count": 6973,
+      "median": 14.087646484375,
+      "p95": 48.2080078125,
+      "max": 68.777587890625
+    },
+    "receiptMs": {
+      "count": 1361,
+      "median": 101.5,
+      "p95": 116.2998046875,
+      "max": 120.800048828125
+    },
+    "clearMs": {
+      "count": 6954,
+      "median": 16.277587890625,
+      "p95": 33.228515625,
+      "max": 51.506591796875
+    }
+  },
+  "viewTiming": {
+    "inversions": 3,
+    "maxInversionMs": 0.335693359375
+  },
+  "growth": 0.032431286504055024,
+  "clocks": {
+    "host": {
+      "offsetMs": 0.03271484375,
+      "uncertaintyMs": 0.1014404296875
+    },
+    "phone-2": {
+      "offsetMs": 0.07421875,
+      "uncertaintyMs": 0.5003662109375
+    },
+    "phone-1": {
+      "offsetMs": 0.02587890625,
+      "uncertaintyMs": 0.4967041015625
+    },
+    "phone-3": {
+      "offsetMs": 0.119873046875,
+      "uncertaintyMs": 0.50048828125
+    },
+    "phone-4": {
+      "offsetMs": 0.0751953125,
+      "uncertaintyMs": 0.4959716796875
+    },
+    "phone-5": {
+      "offsetMs": 0.0234375,
+      "uncertaintyMs": 0.4957275390625
+    },
+    "phone-6": {
+      "offsetMs": 0.169677734375,
+      "uncertaintyMs": 0.49609375
+    },
+    "phone-7": {
+      "offsetMs": 0.264892578125,
+      "uncertaintyMs": 0.532470703125
+    },
+    "phone-8": {
+      "offsetMs": 0.338134765625,
+      "uncertaintyMs": 0.529052734375
+    }
+  },
+  "keys": [
+    "elapsedMs",
+    "warmupComplete",
+    "cycleBoundaries",
+    "allGames",
+    "phones",
+    "completedGames",
+    "heap",
+    "crashes",
+    "inputs",
+    "views",
+    "epochOriginMs",
+    "inputsSkippedAtPhaseEnd",
+    "inputsRejectedByRule",
+    "timeline",
+    "pressLog",
+    "lifecycle",
+    "clocks",
+    "seed",
+    "phoneHeaps",
+    "diagnosticNotes",
+    "phoneReceipts",
+    "cycleCompletedGames",
+    "consoleErrorAllowList",
+    "inputOutcomes",
+    "inputsReleasedAtRoundEnd",
+    "viewTiming",
+    "cycleHeap"
+  ]
+}

@@ -1,5 +1,5 @@
 import { isShellControl } from './action-refusal';
-import { TEAM_KEYS, TEAM_LABELS, tapContinuity, unchangedTap, enabledTap, RETIRED_TAP_WINDOW_MS } from '@kaki/platform';
+import { PAD_BUTTON_BIT, TEAM_KEYS, TEAM_LABELS, tapContinuity, unchangedTap, enabledTap, RETIRED_TAP_WINDOW_MS } from '@kaki/platform';
 import { validatePhoneMessage } from '@kaki/protocol';
 import { createHostInput } from '@kaki/netcode';
 import type { HostInput } from '@kaki/netcode';
@@ -28,6 +28,23 @@ export function sessionLinks(now: () => number = () => performance.now()) {
       const peer = peers.get(p.connectionId);
       if (!peer || inputs.has(p.connectionId) || p.disconnectedAt !== null) continue;
       const input = createHostInput(buffer, `seat-${String(p.seat)}`);
+      if (import.meta.env.DEV) {
+        const receiveInput = input.receiveInput.bind(input);
+        input.receiveInput = frame => {
+          const accepted = receiveInput(frame);
+          if (accepted) try {
+            for (const control of layouts.get(p.connectionId)?.layout.controls ?? []) {
+              const held = control.kind === 'stick' ? frame.stickX !== 0 || frame.stickY !== 0 :
+                control.kind === 'dpad' ? (frame.buttons & 15) !== 0 :
+                control.kind === 'button' ? (frame.buttons & (1 << PAD_BUTTON_BIT[control.button])) !== 0 : null;
+              if (held !== null) (Reflect.get(globalThis, '__kakiSoakControlReceipt') as ((receipt: Record<string, unknown>) => void) | undefined)?.({
+                at: performance.timeOrigin + performance.now(), seat: p.seat, control: control.id, seq: frame.seq, held,
+              });
+            }
+          } catch { /* Diagnostics cannot affect delivery. */ }
+          return accepted;
+        };
+      }
       inputs.set(p.connectionId, input); peer.bindInput(input);
     }
   }
@@ -44,6 +61,7 @@ export function sessionLinks(now: () => number = () => performance.now()) {
         layouts.set(id, { wire: revision, session: layout.revision, layout: structuredClone(layout),
           tapSince: tapContinuity(old ? { ...old.layout, revision: layout.revision } : undefined, layout, old?.tapSince ?? new Map(), revision, views.get(id) ?? null),
           ...(old ? { previous: { wire: old.wire, session: old.session, layout: old.layout, replacedAt: now() } } : {}) });
+        if (import.meta.env.DEV) try { globalThis.__kakiSoak?.({ kind: 'layout', seat: room?.players.find(p => p.connectionId === id)?.seat ?? 0, revision }); } catch { /* Diagnostics cannot affect delivery. */ }
       }
       return sent;
     },
@@ -58,6 +76,7 @@ export function sessionLinks(now: () => number = () => performance.now()) {
       } finally { sendingViews.delete(id); }
       if (sent) {
         views.set(id, revision);
+        if (import.meta.env.DEV && view !== null) try { globalThis.__kakiSoak?.({ kind: 'view', seat: room?.players.find(p => p.connectionId === id)?.seat ?? 0, revision }); } catch { /* Diagnostics cannot affect delivery. */ }
         const layout = layouts.get(id);
         if (layout) for (const boundary of layout.tapSince.values()) {
           boundary.cosmeticSince = layout.wire;
@@ -101,7 +120,7 @@ export function sessionLinks(now: () => number = () => performance.now()) {
       if (player.disconnectedAt !== null) { drop('player-disconnected'); return; }
       const checked = validatePhoneMessage(message);
       if (!checked.ok) { drop('invalid-message'); return; }
-      if (checked.value.t !== 'action') return;
+      if (checked.value.t !== 'action') { drop('not-action'); return; }
       // The shell has already handled these controls, including a team start
       // or rejoin that synchronously made a session available.
       const shellData = checked.value.data;
@@ -128,7 +147,11 @@ export function sessionLinks(now: () => number = () => performance.now()) {
         const retired = !unchangedTap(old, layout.layout, { control: data.control, revision: layout.session, ...(data.value === undefined ? {} : { value: data.value }) }) && checked.value.rev === layout.previous?.wire && receivedAt - layout.previous.replacedAt <= RETIRED_TAP_WINDOW_MS &&
           enabledTap(layout.previous.layout, { control: data.control, revision: layout.previous.layout.revision, ...(data.value === undefined ? {} : { value: data.value }) }, player.seat === room?.leader);
         if (!viewKnown || !retired && !unchangedTap(continuous || cosmetic ? layout.layout : old, layout.layout, { control: data.control, revision: layout.session,
-          ...(data.value === undefined ? {} : { value: data.value }) }, cosmetic)) { tapDrops.superseded++; drop('superseded', { currentView, sendingView: sendingViews.get(id) ?? null, viewKnown, currentWire: layout.wire, previousWire: layout.previous?.wire ?? null, currentLayout: layout.layout }); return; }
+          ...(data.value === undefined ? {} : { value: data.value }) }, cosmetic)) { tapDrops.superseded++;
+          if (import.meta.env.DEV) {
+            try { globalThis.__kakiSoakTapReceipt?.({ connectionId: id, seat: player.seat, control: data.control, ...(data.value === undefined ? {} : { value: data.value }), reason: 'superseded', at: performance.timeOrigin + performance.now() }); } catch { /* Diagnostics cannot affect delivery. */ }
+          }
+          drop('superseded', { currentView, sendingView: sendingViews.get(id) ?? null, viewKnown, currentWire: layout.wire, previousWire: layout.previous?.wire ?? null, currentLayout: layout.layout }); return; }
       }
       if (import.meta.env.DEV) {
         try { (Reflect.get(globalThis, '__kakiSoakPressReceipt') as ((receipt: Record<string, unknown>) => void) | undefined)?.({ at: performance.timeOrigin + performance.now(), stage: 'host-forward', connectionId: id, seat: player.seat, message }); } catch { /* Diagnostics cannot affect delivery. */ }
