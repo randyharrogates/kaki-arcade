@@ -86,6 +86,7 @@ export default async function imagery(h) {
       await categories.filter({ hasText: /^\s*Life\s*$/ }).waitFor().catch(async (/** @type {unknown} */ error) => { throw new Error(`Categories did not narrow to Life: "${await categories.innerText()}"`, { cause: error }); });
       const strip = h.frameStrip('rabakz-refusal-appear-1920', h.host, { frames: 6, everyMs: 100 });
       await focusSetting(h, phone, 'Difficulty');
+      // The state effect also checks that the refused Difficulty notch remains unchanged.
       await remotePress(h, phone, 'Right', async () => await h.host.locator('.setup-mirror-problem > [role="status"]').filter({ hasText: /Only \d+.*questions\./ }).count() === 1, 'Hard is refused', { expect: 'state' });
       const notice = h.host.locator('.setup-mirror-problem > [role="status"]');
       await notice.filter({ hasText: /Only \d+.*questions\./ }).waitFor();

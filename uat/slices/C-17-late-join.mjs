@@ -126,8 +126,12 @@ export default async function lateJoin(h) {
     });
     assert.ok(accepted && Number.isInteger(accepted.elapsedSteps) && accepted.elapsedSteps >= 0, 'Accepted question time recorded');
     assert.equal(accepted.wrong, 0, 'No options eliminated before first answer');
-    const independentAward = Math.max(50, 100 - 10 * Math.floor(accepted.elapsedSteps / (60 * 5)));
-    assert.equal(rabakzAward, independentAward, 'RZ-007 no-elimination award from elapsed question time');
+    // RZ-007/D-349: 10 every 5 seconds AFTER the first 5 seconds.
+    // D-351 confirms 70 at 20 s: first deduction at 10 s, not 5 s.
+    const elapsedSeconds = accepted.elapsedSteps / 60;
+    h.note('RZ-007 elapsed seconds at answer acceptance', elapsedSeconds);
+    const independentAward = Math.max(50, 100 - 10 * Math.max(0, Math.floor(elapsedSeconds / 5) - 1));
+    assert.equal(rabakzAward, independentAward, `RZ-007 no-elimination award at ${String(elapsedSeconds)} s (first deduction at 10 s)`);
     // A correct answer ends question 1 at once: join only once question 2 is open, so the newcomer waits for question 3.
     await h.host.getByText('Question 2 of 10', { exact: true }).waitFor();
     await join(2); await late.getByText('You join at the next question', { exact: true }).waitFor();

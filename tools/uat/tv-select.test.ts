@@ -52,6 +52,7 @@ it('starts a settled game without setup rows using Circle (PLAT-022)', async () 
   const tile = { count: () => Promise.resolve(1), isVisible: () => Promise.resolve(true), locator: (selector: string) => selector === '.setup-mirror-problem' ? { allTextContents: () => Promise.resolve([]) } : absent };
   const host = {
     ...clockHost(),
+    evaluate: async () => null,
     locator: (selector: string) => selector.includes('.game-tile') ? tile : absent,
     getByText: () => absent,
     getByRole: () => ({ count: () => Promise.resolve(started ? 0 : 1), isVisible: () => Promise.resolve(!started) }),
@@ -266,4 +267,52 @@ describe('PLAT-020/025 declared remote effects', () => {
     expect(faults).toHaveLength(1);
     expect(faults[0]).toContain('overshot');
   });
+});
+
+it.each([false, true])('PLAT-020 late open retry detects option mutation: %s', async toggled => {
+  let presses = 0;
+  const faults: string[] = [];
+  const host = { ...clockHost(), evaluate: async () => presses === 0 ? null : JSON.stringify([
+    { focused: 'true', value: presses > 1 && toggled ? '✓ Life' : 'Life' },
+  ]) };
+  const button = { count: async () => 1, isVisible: async () => true, click: async () => { presses++; } };
+  const phone = { locator: () => ({ count: async () => 0, locator: () => button }) } as unknown as Page;
+  const h = { host, step: (_label: string, action: () => Promise<void>) => action(), note: () => undefined,
+    confirmStable: async () => true,
+    check: async (_label: string, action: () => Promise<void>) => { try { await action(); } catch (error) { faults.push(String(error)); } },
+    until: async (done: () => Promise<boolean>) => { if (!await done()) throw new Error('phase wait timed out'); },
+  } as unknown as Harness;
+  // Destination appears during the first expired wait; acknowledgement arrives after retry.
+  await remotePress(h, phone, 'Circle', async () => presses >= 2, 'Open categories', { expect: 'open' });
+  expect(presses).toBe(2);
+  expect(faults).toHaveLength(toggled ? 1 : 0);
+  if (toggled) expect(faults[0]).toContain('retry acted inside the opened group');
+});
+
+it('RZ-007 refusal requires the original row notch', () => {
+  const focus = { group: 'rows', index: 1, count: 4, wrap: false };
+  expect(() => { assertRemoteEffect({ expect: 'state' }, focus, focus, 1, 1, true); }).not.toThrow();
+  expect(() => { assertRemoteEffect({ expect: 'state' }, focus, focus, 1, 2, true); }).toThrow('changed row value');
+});
+
+it.each([1, 2])('RZ-007 remote refusal reads before/after notch %s', async afterNotch => {
+  let presses = 0, reads = 0;
+  const faults: string[] = [];
+  const focus = { group: 'rows', index: 1, count: 4, wrap: false };
+  const host = { ...clockHost(), evaluate: async (_fn: unknown, key: unknown) => {
+    if (key === 'Down') return focus;
+    if (!String(_fn).includes('querySelector')) return 100;
+    reads++;
+    return presses ? afterNotch : 1;
+  } };
+  const button = { count: async () => 1, isVisible: async () => true, click: async () => { presses++; } };
+  const phone = { locator: () => ({ count: async () => 0, locator: () => ({ getByRole: () => button }) }) } as unknown as Page;
+  const h = { host, step: (_label: string, action: () => Promise<void>) => action(), note: () => undefined,
+    confirmStable: async () => true,
+    check: async (_label: string, action: () => Promise<void>) => { try { await action(); } catch (error) { faults.push(String(error)); } },
+    until: async (done: () => Promise<boolean>) => { expect(await done()).toBe(true); },
+  } as unknown as Harness;
+  await remotePress(h, phone, 'Right', async () => presses > 0, 'Hard is refused', { expect: 'state' });
+  expect(reads).toBe(2);
+  expect(faults).toHaveLength(afterNotch === 1 ? 0 : 1);
 });
