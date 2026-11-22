@@ -3142,3 +3142,39 @@ or lockfile changed. Integrator: rerun C-17 against main with C-80, inspect
 menu-press-receipts.json alongside screenshots, and retain C-85 as unresolved
 until the observed boundary establishes a cause. Browser receipt evidence is
 to be produced by that authorised rerun; no runtime pass is claimed here.
+
+## Round 60 — C-09 expanded-copy geometry follows A-09 / D-199
+
+Requirements: PLAT-020, REL-002. Read the inherited round-49 brief and A-09's
+2026-11-18 close-out. A-09 round 6 item 7 states: “All expanded copy is
+top-aligned, including Tabao Rush without settings.” Round 7 item 1 specifies:
+“‘Who's in’ is 13 ± 1 design px below the taller of picture and copy column”.
+These supersede C-09's original picture-bottom alignment expectation (D-199).
+
+Replaced that assertion in every expanded state covered by the existing demo
+viewport/player-count loop. It now checks the full `.game-copy` column's top
+against the picture top within 1 screen px, and the heading gap below the
+maximum of their bottoms within 13 ± 1 design px. The enclosing `.screen`'s
+rendered width divided by its layout width supplies the uniform stage scale,
+including 2/3 at 720p. Queries exclude outgoing snapshots; missing geometry or
+invalid scale fails rather than silently passing. Failure messages include the
+measured top difference, design-pixel gap and scale. Searching `uat/` for
+`picture bottom` found only this superseded C-09 assertion; no other slice
+needed changing.
+
+Inspected the supplied 19-host-failure.png and read its log. Both original
+artefacts are copied to `uat/evidence/X-14-uat-script-repairs/round60/` for
+reference; they are historical failure evidence, not a new runtime result.
+
+### Close-out and Requests
+
+With VITEST_MAX_WORKERS=2 and PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false, both
+TypeScript builds and changed-file ESLint passed. Slice loadcheck passed
+(1/1); design lint passed. TypeScript and ESLint logs are in round60 evidence.
+The inherited brief prohibits git, browser UAT/perf, DOM tests, installs,
+network and full verify. Initial read-only git status/branch queries preceded
+reading that brief; no git mutation or commit was performed. No app code,
+shared trackers, dependencies or lockfile changed.
+
+Integrator: rerun C-09 and inspect all expanded-state stills against A-09's
+alignment and scaled gap rule. No fresh browser or visual pass is claimed.

@@ -198,11 +198,23 @@ export default async function picker(h) {
           await tileSettled(h.host);
           await h.host.evaluate(() => document.fonts.ready);
           await singleLineHeading(h.host);
-          assert.equal(await h.host.locator('[data-expanded="true"]').evaluate(tile => {
-            const picture = tile.querySelector('.game-picture-slot')?.getBoundingClientRect();
-            const copy = tile.querySelector('.game-metadata')?.getBoundingClientRect();
-            return picture !== undefined && copy !== undefined && Math.abs(picture.bottom - copy.bottom) <= 1;
-          }), true, 'Layout B copy shares the picture bottom edge');
+          const layout = await h.host.locator('[data-expanded="true"]').evaluate(tile => {
+            const content = tile.querySelector(':scope > .game-tile-content:not([data-snapshot])');
+            const picture = content?.querySelector('.game-picture-slot')?.getBoundingClientRect();
+            const copy = content?.querySelector('.game-copy')?.getBoundingClientRect();
+            const heading = content?.querySelector('.game-detail h3')?.getBoundingClientRect();
+            const stage = tile.closest('.screen');
+            const scale = stage instanceof HTMLElement ? stage.getBoundingClientRect().width / stage.offsetWidth : NaN;
+            return {
+              topDelta: picture && copy ? copy.top - picture.top : null,
+              gapDesignPx: picture && copy && heading ? (heading.top - Math.max(picture.bottom, copy.bottom)) / scale : null,
+              scale,
+            };
+          });
+          assert.ok(layout.topDelta !== null && Math.abs(layout.topDelta) <= 1,
+            `Expanded copy top aligns with picture top within 1 px: ${JSON.stringify(layout)}`);
+          assert.ok(layout.gapDesignPx !== null && Math.abs(layout.gapDesignPx - 13) <= 1,
+            `Who's in sits 13 ± 1 design px below the taller picture/copy column: ${JSON.stringify(layout)}`);
         }
         await h.shot(`demo-${preset}-${query.replace(/[=&]/g, '-')}`); await noScroll(h.host);
       });
