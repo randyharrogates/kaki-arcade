@@ -1,3 +1,5 @@
+import { writeFile } from 'node:fs/promises';
+import { join as joinPath } from 'node:path';
 const geometryModule = `/@fs${new URL('../../tools/uat/hit-box.ts', import.meta.url).pathname}`;
 import { loadAnswerMap, readRabakz } from '../../tools/uat/rabakz-oracle';
 import { resizeViewport } from '../../tools/uat/viewport';
@@ -11,6 +13,7 @@ import { setTimeout as delay } from 'node:timers/promises';
 /** @typedef {ReturnType<typeof import('../../games/rabakz/src/rules/views').publicView>} Public */
 /** @param {import('../../tools/uat/harness.ts').Harness} h */
 export default async function teamsAndClocks(h) {
+  /** @type {Error[]} */ const appFaults = [];
   assert.equal(h.maxPhones, 8, 'X-12 requires --phones 8');
   await h.host.emulateMedia({ reducedMotion: 'reduce' });
   await resizeViewport(h.host, { width: 1920, height: 1080 });
@@ -59,7 +62,7 @@ export default async function teamsAndClocks(h) {
     finally { await page.evaluate(() => { for (const a of /** @type {Animation[]} */ (Reflect.get(window, 'x12StillTimers'))) a.play(); }); }
   }
   /** @param {Page} page @param {string} selector */
-  async function fits(page, selector) {
+  async function fits(page, selector, checkLayout = true) {
     assert.deepEqual(await page.locator(selector).evaluateAll(async (nodes, geometryPath) => {
     // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment -- Vite variable source URL; the imported module contract is checked below.
     const geometryHelpers = /** @type {typeof import('../../tools/uat/hit-box')} */ (await import(geometryPath)); return nodes.flatMap(node => {
@@ -67,7 +70,7 @@ export default async function teamsAndClocks(h) {
       if (style.display === 'none' || style.visibility === 'hidden' || !r.width || !r.height) return [];
       return r.left < -1 || r.top < -1 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1 || (node.matches('button, .ka-controller-header, .phone-menu-actions') ? geometryHelpers.labelClipped(node, 2) : node.scrollHeight > node.clientHeight + 2) || node.scrollWidth > node.clientWidth + 2 ? [node.getAttribute('class') ?? node.tagName] : [];
     }); }, geometryModule), [], `Visible ${selector} fits ${JSON.stringify(page.viewportSize())}`);
-    assert.equal(await page.locator('[data-fit="failed"], .ka-layout-engine:not(.ka-layout-ghost)[data-fits="false"]').count(), 0);
+    if (checkLayout) assert.equal(await page.locator('[data-fit="failed"], .ka-layout-engine:not(.ka-layout-ghost)[data-fits="false"]').count(), 0);
   }
   /** @param {number} index */
   async function join(index) {
@@ -210,8 +213,44 @@ export default async function teamsAndClocks(h) {
     for (const [width, height] of [[844, 390], [667, 375], [390, 844]]) {
       await phone.evaluate(async () => { if (document.fullscreenElement) await document.exitFullscreen(); });
       await resizeViewport(phone, { width: need(width), height: need(height) }); await delay(150);
-      assert.equal(await phone.locator('.ka-layout-engine:not(.ka-layout-ghost) [data-part="answer"] button').count(), 4);
-      await fits(phone, '.ka-controller-header, .ka-private-panel:not(.ka-private-ghost), .ka-layout-engine:not(.ka-layout-ghost) [data-part]');
+      const header = await phone.locator('.ka-controller-header').evaluate(async (node, path) => {
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment -- browser source helper contract is checked.
+        const helpers = /** @type {typeof import('../../tools/uat/hit-box')} */ (await import(path));
+        const chip = node.querySelector('.ka-controller-badge'), name = node.querySelector('.ka-controller-player strong');
+        const box = chip?.getBoundingClientRect(), style = chip && getComputedStyle(chip);
+        const range = document.createRange(); if (chip) range.selectNodeContents(chip);
+        const ink = [...range.getClientRects()].filter(r => r.width > 0).map(r => ({left:r.left,right:r.right,top:r.top,bottom:r.bottom}));
+        const paddingBox = box && style ? {left:box.left+parseFloat(style.borderLeftWidth)+parseFloat(style.paddingLeft),right:box.right-parseFloat(style.borderRightWidth)-parseFloat(style.paddingRight),top:box.top+parseFloat(style.borderTopWidth),bottom:box.bottom-parseFloat(style.borderBottomWidth)} : null;
+        const nameBox = name?.getBoundingClientRect();
+        // A shortened name may ellipsise; require its first character to be visible.
+        const first = document.createRange();
+        if (name?.firstChild) { first.setStart(name.firstChild, 0); first.setEnd(name.firstChild, 1); }
+        const firstBox = first.getBoundingClientRect();
+        let nameVisible = !!name?.textContent.trim() && !!nameBox?.width && !!nameBox.height && firstBox.width > 0;
+        for (let ancestor = name; ancestor; ancestor = ancestor.parentElement) {
+          const css = getComputedStyle(ancestor), rect = ancestor.getBoundingClientRect();
+          if (/^(hidden|clip|auto|scroll)$/.test(css.overflowX) && (firstBox.left < rect.left - 1 || firstBox.right > rect.right + 1)) nameVisible = false;
+        }
+        return {text:chip?.textContent,ink,paddingBox,chipClipped:!chip || helpers.labelClipped(chip),nameVisible};
+      }, geometryModule);
+      await writeFile(joinPath(h.evidence, `${label}-${String(width)}x${String(height)}-header.json`), JSON.stringify(header,null,2)+'\n');
+      try {
+        await fits(phone, '.ka-controller-header', false);
+        const paddingBox = header.paddingBox;
+        assert.ok(header.nameVisible && !header.chipClipped && header.ink.length && paddingBox && header.ink.every(r => r.left >= paddingBox.left - 1 && r.right <= paddingBox.right + 1 && r.top >= paddingBox.top - 1 && r.bottom <= paddingBox.bottom + 1), `C-83 header name and team chip fit: ${JSON.stringify(header)}`);
+      } catch (error) {
+        await shot(`${label}-${String(width)}x${String(height)}-app-fault-C-83-header`, phone);
+        appFaults.push(error instanceof Error ? error : new Error(String(error)));
+      }
+      if (width === 390) {
+        assert.equal(await phone.locator('.ka-controller-portrait').innerText(), 'Turn your phone sideways');
+        assert.ok(await phone.locator('.ka-controller-portrait').isVisible());
+        assert.equal(await phone.locator('.ka-controller-play').isVisible(), false);
+        await fits(phone, '.ka-controller-portrait', false);
+      } else {
+        assert.equal(await phone.locator('.ka-layout-engine:not(.ka-layout-ghost) [data-part="answer"] button').count(), 4);
+        await fits(phone, '.ka-private-panel:not(.ka-private-ghost), .ka-layout-engine:not(.ka-layout-ghost) [data-part]');
+      }
       await shot(`${label}-${String(width)}x${String(height)}-phone`, phone);
     }
     await resizeViewport(phone, { width: 844, height: 390 });
@@ -439,4 +478,5 @@ export default async function teamsAndClocks(h) {
     assert.equal(await need(phones[7]).locator('[data-part="answer"] button').count(), 4);
     await shot('ffa-8-next-question-tv'); await shot('ffa-eighth-joiner-answering-phone', need(phones[7]));
   }, 180000);
+  if (appFaults.length) throw new AggregateError(appFaults, 'X-12 app faults; remaining checks completed');
 }

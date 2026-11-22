@@ -2925,3 +2925,72 @@ T-10/T-17 Ready assertions remain unchanged: C-81 is an app fault.
 Integrator: rerun R-13 (two phones), R-19 (three phones, both modes) and T-08
 (two phones), inspect new evidence and retain C-82/C-81 as app faults while
 continuing other items.
+
+## Round 56 — heading glyph metrics and portrait Rabakz controllers
+
+Requirements: PLAT-024/CTRL-009 (X-11); CTRL-001/CTRL-002, RZ-012/RZ-016
+and PLAT-025 (X-12). Read the round 49 brief, rerun8 notes, both supplied
+rerun9 logs, DESIGN §4.4, DECISIONS, ARCHITECTURE's four-option placement
+section and controller-kit shell implementation/tests. Opened all four named
+stills (X-11 27/28; X-12 22/24). The X-11 heading is whole; its logged
+75 px Range rect extends above/below a 55 px line box with visible overflow.
+That alone is not clipping.
+
+The shared tools/uat/hit-box.ts labelClipped helper had this false positive.
+Its other consumers include X-11 phone controls/results, X-12 fits, K-04,
+K-05 and R-04. Fixed once there: retain horizontal text containment; inspect
+text ancestors for hidden/clip/auto/scroll overflow with scroll/client excess
+or text outside the clipping bounds, and detect overflowing ellipsis.
+Visible vertical font metrics alone no longer fail. A non-DOM unit regression
+uses the logged heading geometry and checks all four clipping modes,
+ellipsis and real horizontal clipping. X-11 additionally requires nonempty
+text rectangles and checks them against the 55 px TV safe margin (1 px
+tolerance); its single-line and Circle-suffix expectations remain.
+
+Portrait rule: D-095 says, “the turn-sideways prompt applies only once a game
+controller is shown.” DESIGN §4.4 sets control floors and delegates Rabakz
+play views to D-203/D-235; it does not require portrait gameplay access.
+ARCHITECTURE says, “Portrait four-option placement stacks the private panel,
+answers and optional single action”. This describes the placement algorithm,
+not whether the shell exposes gameplay in portrait. controller-kit shell.css
+explicitly hides .ka-controller-play and shows .ka-controller-portrait in
+portrait; its exception states, “Only explicit selection remotes keep controls
+available in portrait.” shell.ts supplies “Turn your phone sideways”; shell.test.ts
+requires an explicit selectionRemote attribute for portrait access.
+Thus X-12 sizes now asserts that exact visible prompt, hidden play area and
+prompt fit at 390×844. It does not assess the hidden layout's data-fits there.
+Landscape still requires four answers, answer/private-panel fit and layout
+fit. Header fit is checked independently at every size, including portrait.
+
+C-83 is an app fault, confirmed visually: supplied 24 shows only “Re” of the
+team chip and no player name at 390×844; supplied 22 shows “Red team” flush
+against its right edge at 667×375. Copies are saved under
+uat/evidence/X-14-uat-script-repairs/round56/C-83-supplied-390x844.png
+and C-83-supplied-667x375.jpg; source evidence is untouched.
+X-12 records header JSON per size (chip text rectangles, padded interior,
+clipping and name visibility), asserts chip text retains its padding and the
+player name has visible text, and saves C-83 screenshots on failure. A
+shortened player name may ellipsise, but its first character must be visible
+inside clipping ancestors. Header faults accumulate independently and are
+reported as app faults after the remaining checks; they do not abort the
+portrait or answer matrix. No app code changed.
+
+### Close-out and Requests
+
+Validation uses VITEST_MAX_WORKERS=2 and
+PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false. The helper test passes (3 tests).
+Initial type-checking found nullable padding-box accesses; corrected by
+capturing the narrowed box before the callback. Final validation results
+are recorded below.
+
+The inherited brief forbids browser UAT/perf, DOM tests, installs, network,
+full verify and git. No browser pass or commit is claimed. An initial
+read-only git status was inadvertently run before reading that brief; no
+git mutation was performed. No shared trackers, dependencies, lockfile or
+app code changed. Integrator: rerun X-11 and X-12, inspect generated evidence,
+and keep C-83 as an app fault while continuing the remaining items.
+
+Final checks passed: both `pnpm exec tsc -b` and
+`pnpm exec tsc -b tsconfig.build.json`; ESLint on all four changed code/test
+files with zero warnings; design lint (748 files); loadcheck (2/2 changed
+slice modules). The helper regression finished with 3/3 tests passing.
