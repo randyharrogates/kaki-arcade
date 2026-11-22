@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { meta as wokMeta } from '../../games/tabao-rush/src/rules/meta.js';
 import { meta as aliMeta } from '../../games/peek-poker/src/rules/meta.js';
 import { meta as rabakzMeta } from '../../games/rabakz/src/meta.js';
-import { correlatePress, gameplayTargetRejection, phoneInputTimes, pairViewReceipt, needsTeamSetup, settleViewSends, continueSoak, cycleHeapBoundary, cycleMemoryGrowth, retryGameplayChoice } from '../../tools/perf/soak.js';
+import { correlatePress, gameplayTargetRejection, phoneInputTimes, pairViewReceipt, needsTeamSetup, settleViewSends, continueSoak, cycleHeapBoundary, retryGameplayChoice } from '../../tools/perf/soak.js';
 import { chooseLevel } from '../slices/T-17-one-level.mjs';
 /** @typedef {import('playwright').Page} Page */
 /** @typedef {{game:string,elapsedMs:number,main:string|null,phase:string|null,cookPickerHidden:boolean|null}} HostChange */
@@ -189,9 +189,10 @@ const scenario = {
     const diagnosticNotes = /** @type {string[]} */ ([]);
     Object.assign(result, { diagnosticNotes });
     // Diagnostic only: stream directly to disk; never retain a V8 snapshot in Node's heap.
-    async function snapshotDiagnostic() {
+    /** @param {string} label */
+    async function snapshotDiagnostic(label) {
       // Outside the evidence folder: a V8 snapshot is far larger than the evidence size budget (soak30e).
-      const file = join(tmpdir(), `kaki-soak-${String(Date.now())}.heapsnapshot`);
+      const file = join(tmpdir(), `kaki-soak-${label}-${String(Date.now())}.heapsnapshot`);
       diagnosticNotes.push(`Host heap snapshot (diagnostic, not evidence): ${file}`);
       const cap = 256 * 1024 * 1024;
       let size = 0;
@@ -224,6 +225,7 @@ const scenario = {
     /** @param {'baseline'|'cycle-end'|undefined} [boundary] */
     async function heap(boundary) {
       await bounded('refresh heap clock', async () => h.host.evaluate(offset => { window.__soak.offsetMs = offset; }, await calibrate(h.host, 'host')));
+      await capture.quiesceFrames?.(boundary);
       await bounded('collect host garbage', () => cdp.send('HeapProfiler.collectGarbage'));
       const metrics = await bounded('read host heap', () => cdp.send('Performance.getMetrics'));
       const bytes = metrics.metrics.find(m => m.name === 'JSHeapUsedSize')?.value;
@@ -605,7 +607,7 @@ const scenario = {
               await bounded('clear warm-up sends', () => h.host.evaluate(() => { window.__soak.sends.splice(0); }));
               await heap(cycleHeapBoundary(gameIndex / games.length)); if (result.heap[0]) result.heap[0].elapsedMs = 0;
               result.warmupComplete = true;
-            } else { measuredCycles++; await heap(cycleHeapBoundary(gameIndex / games.length)); }
+            } else { measuredCycles++; await heap(cycleHeapBoundary(gameIndex / games.length)); if (measuredCycles === 1) await snapshotDiagnostic('first-measured-cycle'); if (!continueSoak(allGames, measuredCycles, expired(), gameIndex)) await snapshotDiagnostic('last-measured-cycle'); }
           });
           await heapPending;
           warmed = true;
@@ -632,10 +634,6 @@ const scenario = {
       await views().catch((/** @type {unknown} */ error) => { result.crashes.push(`Final views: ${String(error)}`); });
       await heap().catch((/** @type {unknown} */ error) => { result.crashes.push(`Final heap: ${String(error)}`); });
       watching = false;
-      // Only a failing heap assessment needs the constructor snapshot.
-      const growth = cycleMemoryGrowth(result.heap);
-      if (growth === null || growth >= 0.1) await snapshotDiagnostic();
-      else diagnosticNotes.push(`Host heap snapshot skipped: growth ${String(growth * 100)}% is under 10%`);
       h.browser.off('disconnected', disconnected); await bounded('detach heap session', () => cdp.detach()).catch((/** @type {unknown} */ error) => { diagnosticNotes.push(`CDP detach: ${String(error)}`); });
     }
   },

@@ -955,3 +955,146 @@ reassessed or rewritten.
 Requests: integrator rerun the 30-minute eight-phone all-games soak on a quiet
 machine; inspect the post-warm-up picker series and final snapshot notes. Analyse
 the raw snapshot offline if heap growth still fails.
+
+## Round 20 — bounded observers and differential heap diagnostics (2026-11-22)
+
+Requirements: **PERF-030, NFR-REL**. Read the complete C-76 diagnosis before
+implementation. This section supersedes earlier final-only snapshot and raw
+in-evidence reporting descriptions. No product input/router fix was made.
+PERF-030 remains failing on soak30f; no thresholds or samples were adjusted.
+
+The browser frame observer drains once per second through serialised Node
+requests. Each drain takes pending PerformanceObserver records, exports all four
+arrays (frame durations, slow-frame entries, long-task durations and long-task
+entries), and splices the page arrays empty. Node retains every batch in order;
+final assessment still receives the concatenated original durations and uses the
+unchanged percentile/budget functions. Visibility is cumulative. Before every
+forced-GC heap reading, the soak awaits pending drains, a page task checkpoint
+and a final takeRecords/drain. The observer continues sampling across boundaries;
+no measurement interval is removed. Boundary-labelled frame and long-task
+summaries are retained in perf.json, alongside heap cycle statistics. The
+baseline frame segment includes setup/warm-up; later cycle-end segments span
+successive picker boundaries. Snapshot work stays in the measured frame stream.
+
+Stop cancels the queued rAF, flushes pending records, disconnects the observer,
+removes the visibility listener and deletes both global drain/stop closures.
+Node cancels its timer and releases the collector. Peer inspection now stores
+WeakRefs rather than strong RTCPeerConnection references. Teardown empties that
+array, restores the original constructor and deletes the peer globals. Existing
+live peers are neither closed nor altered by inspection. Unexpected scenario
+errors also clean up the observer and peer instrumentation.
+
+### What moved out of the evidence budget
+
+For soak reports, a unique directory under os.tmpdir() contains **raw.json.gz**,
+a lossless JSON object with `raw` (all frame durations, slow frames, long-task
+durations and entries) and `soak` (the complete original observation object).
+No rounding, filtering, subtraction or sample discarding occurs. PERF.md records
+the absolute path. perf.json replaces `raw` with summary statistics, a frame
+histogram (integer-millisecond bins), counts, per-boundary summaries and the
+sidecar path. It replaces these large soak arrays with sidecar/key/count
+references: **inputs, views, pressLog, phoneReceipts, hostReceipts and
+interruptedPressReceipts**, when present. All assessments execute on the full
+original data before serialisation. Heap/phone-heap series, cycle statistics,
+input outcome counts, input latency diagnostics, view timing diagnostics and
+other small metadata remain in perf.json. Sidecar `soak.inputs` and `soak.views`
+are the original arrays for offline reassessment; consumers must follow these
+references instead of treating them as arrays inside perf.json.
+
+Raw frames alone accounted for only about 3.3 MB of the historical JSON; inputs,
+press logs and receipts made that suggested change alone insufficient. The
+read-only archive proof in `uat/evidence/X-08-soak/round20/archive-proof.json`
+round-trips every archived value exactly and projects the historical 32,767,394
+byte perf.json to 133,531 bytes before new histograms/summaries. The proof gzip is
+1,081,029 bytes outside evidence. This is a serialisation projection, not a new
+soak or a guarantee about arbitrary run lengths. Preserve/copy tmpdir sidecars
+before temporary-file cleanup when handing evidence to another machine.
+
+### Heap snapshots and debug differential
+
+On the first measured complete-cycle end and the final measured complete-cycle
+end, the soak streams a host V8 snapshot directly to unique
+`kaki-soak-first-measured-cycle-<timestamp>.heapsnapshot` and
+`kaki-soak-last-measured-cycle-<timestamp>.heapsnapshot` files in os.tmpdir().
+Both absolute paths and completion/incomplete diagnostics appear in PERF.md via
+diagnosticNotes. These are captured after the forced-GC boundary reading,
+regardless of heap growth; the existing diagnostic disk cap remains 256 MiB.
+No snapshot chunks are accumulated in Node. An interrupted run might have no
+last-cycle snapshot; diagnostic failures are recorded explicitly. Snapshots add
+observer overhead and may affect subsequent scheduling; they do not excuse any
+budget failure. The requested early snapshot is the first **measured cycle end**,
+not the post-warm-up baseline, so its diff excludes growth during that first
+measured cycle.
+
+Offline, run:
+
+```sh
+node --max-old-space-size=4096 tools/perf/heap-diff.mjs FIRST.heapsnapshot LAST.heapsnapshot
+```
+
+The script decodes metadata-defined node fields, groups type/name pairs and
+prints separate top-30 tables for count growth and self-byte growth. All node
+types are included so native DOM, arrays and object constructors can be compared.
+Self size is not retained size; it makes no dominator or leak attribution claim.
+A synthetic non-DOM fixture tests reordered metadata and added/removed objects.
+
+For the integrator's otherwise identical development soak command, optionally
+prefix **KAKI_SOAK_PREACT_DEBUG=off**. The development server inherits this env
+through tools/uat/runner.ts; apps/web/vite.config.ts passes
+`devToolsEnabled: false` to the installed @preact/preset-vite 2.10.6. Its
+`dist/esm/devtools.mjs` explicitly disables injection hooks with that option.
+Default is unchanged (empty options). Build mode, import.meta.env.DEV, soak
+receipts/session hooks and Prefresh remain enabled. PERF.md explicitly records
+`off` or `default (enabled in development)` with build mode separately. This is
+an A/B diagnostic for C-76's Preact debug owner-history path, not a budget change
+or a production acceptance result. No change to D-385 or any shared decision was
+made. An independent fresh server/run is required for each mode.
+
+### Five lost soak30f inputs
+
+`uat/evidence/X-08-soak/round20/lost-inputs.json` preserves each complete lost
+observation, including layout and pressPath, with the source file SHA-256.
+Phone numbers are one-based; sample indices below are zero-based.
+
+| Phone / sample | Rabakz target / layout revision | Last observed stage / location |
+|---|---|---|
+| 5 / 629 | answer:2 / 370 | phone-output, send-attempt and phone-sent, open channel; no matched host-forward: transport-or-host-entry |
+| 5 / 631 | answer:1 / 378 | empty controls, outside game layout; no press receipt: before-phone-handler |
+| 6 / 890 | answer:1 / 545 | phone-output, send-attempt and phone-sent, open channel; no matched host-forward: transport-or-host-entry |
+| 7 / 220 | answer:3 / 200 | phone-output, send-attempt and phone-sent, open channel; no matched host-forward: transport-or-host-entry |
+| 8 / 431 | answer:1 / 319 | empty controls, outside game layout; no press receipt: before-phone-handler |
+
+The three sent presses all had plain eligible options. Their receipts establish
+that output passed the pointer router; they cannot be assigned to round 19's
+suppressed-onPress fault. A phone-sent receipt is not proof of host delivery.
+The two empty-layout observations localise the failure before the phone handler;
+the evidence does not identify the exact transition interleaving. None has a
+target-already-held or pointer-already-held receipt. All five remain lost and
+failing; cleared release observations do not turn them into successful presses.
+These are the narrowest supported death locations, not invented exact causes.
+
+The separate round 19 product fault remains an integrator app-issue request:
+for discrete option choices, allow a fresh pointerdown to emit exactly one
+choose even while another pointer owns that same option. Preserve correct
+ownership/release handling and avoid changing held-button semantics globally.
+A minimal unit regression should press option A with pointer 1, then press A
+with pointer 2 before pointer 1 releases, and assert two choose callbacks;
+release/cancel each pointer and assert no stuck state or duplicate choices.
+Also cover a duplicate down for the same active pointer and ordinary held-button
+routing. No evidence here demonstrates this fault caused any of the five losses.
+
+### Close-out and Requests
+
+The implementation is ready for independent review after the checks recorded in
+`uat/evidence/X-08-soak/round20/CHECKS.md`. No git commands, DOM/browser tests,
+perf/UAT commands, installs, network, dependencies, shared trackers or budget
+changes. No commit per the explicit brief. C-76's full heap slope remains
+unresolved; neither debug mode nor the bounded harness is claimed to pass.
+
+Integrator: run the 30-minute eight-phone all-games development soak on the quiet
+machine in the default mode, then a separate fresh-server debug-off diagnostic
+with identical settings. Inspect all five-class input outcomes independently of
+heap growth, preserve both tmpdir snapshots and the gzip sidecar, and run the
+offline constructor diff. Confirm evidence stays below --max-mb 12. The original
+PERF-030 growth/input thresholds still gate acceptance; production performance
+gates remain separate.
