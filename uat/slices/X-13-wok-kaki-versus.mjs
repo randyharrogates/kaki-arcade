@@ -131,6 +131,9 @@ async function setup(h,phones,versus,uneven=false) {
 async function cookMove(h,phone,seat,x,y,done,label,timeoutMs=5000) {
   let presses=0;
   try {
+    // Real flicks must run on a live TV clock. Do not lengthen/retry a lost
+    // analogue pulse: the app must preserve deliberate input until stepped.
+    await assertClockRunning(h.host,`${label}: before cook flick`);
     const part=phone.locator(`${engine} [data-part="move"] .ka-stick`);
     await part.waitFor({state:'visible'});
     const box=await part.boundingBox();assert.ok(box,'Live cook stick has bounds');
