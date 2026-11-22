@@ -36,10 +36,38 @@ export async function coopResults(host: Page, cooks: number, check: (label: stri
     assert.equal(await results.getByRole('group', { name: 'Cooks', exact: true }).locator('.seat-number').count(), cooks);
   });
   await check('D-430 cook list', async () => { assert.equal(await results.locator('#results-ranking > li').count(), cooks); });
-  await check('D-430 no per-cook scores', async () => {
-    assert.equal(await results.locator('#results-ranking > li > strong').count(), 0, 'Co-op has no per-cook scores');
-  });
-  await check('D-430 no place numerals', async () => {
-    assert.equal(await results.locator('#results-ranking > li > span:first-child:not(.seat-number):not(.ranking-name)').count(), 0, 'Co-op has no place numerals');
-  });
+  // Empty grid placeholders are permitted; hidden text or generated graphics are not.
+  const emptyColumn = async (selector: string) => {
+    const faults = await results.locator('#results-ranking > li').evaluateAll((rows, column) => {
+      return rows.flatMap((row, index) => Array.from(row.querySelectorAll(column)).flatMap(element => {
+        const reasons: string[] = [];
+        if (element.textContent.trim()) reasons.push('non-whitespace text');
+        if (element.getAttribute('aria-hidden') !== 'true') reasons.push('not aria-hidden');
+        for (const node of [element, ...element.querySelectorAll('*')]) {
+          // A descendant must not opt back into accessibility or supply a name.
+          if (node.getAttribute('aria-hidden') === 'false' ||
+              ['aria-label', 'aria-labelledby', 'aria-describedby', 'title', 'alt'].some(name => node.getAttribute(name)?.trim())) {
+            reasons.push('accessible content');
+          }
+          const rect = node.getBoundingClientRect();
+          const style = getComputedStyle(node);
+          if (style.display === 'none' || style.visibility === 'hidden' || rect.width <= 0 || rect.height <= 0) continue;
+          // A grid box alone is harmless. Content can also be painted without textContent.
+          if (node.matches('img, svg, canvas, video, input, object, embed') || style.backgroundImage !== 'none' ||
+              !['none', 'normal', '""', "''"].includes(style.content)) reasons.push('painted content');
+          for (const pseudo of ['::before', '::after', '::marker']) {
+            const generated = getComputedStyle(node, pseudo);
+            if (generated.display !== 'none' && generated.visibility !== 'hidden' &&
+                (!['none', 'normal', '""', "''"].includes(generated.content) || generated.backgroundImage !== 'none')) {
+              reasons.push(`painted ${pseudo} content`);
+            }
+          }
+        }
+        return reasons.length ? [{ row: index + 1, column, reasons }] : [];
+      }));
+    }, selector);
+    assert.deepEqual(faults, [], 'Co-op columns must be empty, aria-hidden and paint no content');
+  };
+  await check('D-430 no per-cook scores', () => emptyColumn(':scope > strong'));
+  await check('D-430 no place numerals', () => emptyColumn(':scope > span:first-child'));
 }

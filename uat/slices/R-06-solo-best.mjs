@@ -266,8 +266,19 @@ export default async function soloBest(h) {
       assert.ok(waiting);
       await check('R-06-solo-best post-condition 264', () => { assert.equal(waiting.waiting, true); });
       await check('R-06-solo-best post-condition 265', () => { assert.equal(waiting.score, 0); });
-      const friendRow = h.host.locator('.rz-seat-row').filter({ has: h.host.locator('.rz-seat-name').filter({ hasText: /^Friend$/ }) });
-      await friendRow.locator('.rz-seat-status').filter({ hasText: 'Next question' }).waitFor();
+      // The name includes a clipped, aria-hidden winner tick even during questions.
+      // Match the exact seat, then read the current name without that decoration.
+      const friendRow = h.host.locator('.rz-seat-row').filter({ has: h.host.locator('.rz-seat-number').filter({ hasText: /^2$/ }) });
+      await friendRow.waitFor();
+      await h.until(async () => await friendRow.locator('.rz-seat-name > .rz-copy > :not(.rz-old)').evaluate(element => {
+        const name = element.cloneNode(true);
+        if (!(name instanceof Element)) return false;
+        name.querySelectorAll('.rz-winner').forEach(mark => { mark.remove(); });
+        return name.textContent === 'Friend';
+      }), { label: 'Seat 2 TV name is exactly Friend', timeoutMs: 15000 });
+      // Ignore outgoing Copy ghosts; require the current TV waiting status.
+      const friendStatus = friendRow.locator('.rz-seat-status > .rz-copy > :not(.rz-old)');
+      await friendStatus.filter({ hasText: /^→ Next question$/ }).waitFor();
       await h.shot('friend-waiting-tv');
       await h.shot('friend-waiting-phone', second);
       for (let i = 0; i < 60 && (await publicView()).round === joined.round; i++) await h.host.clock.runFor(1000);
@@ -280,7 +291,7 @@ export default async function soloBest(h) {
       await check('R-06-solo-best post-condition 277', () => { assert.equal(playing.score, 0); });
       await second.locator('.ka-layout-options').first().waitFor();
       await second.getByText('Score 0', { exact: true }).waitFor();
-      await friendRow.locator('.rz-seat-status').filter({ hasText: 'Thinking' }).waitFor();
+      await friendStatus.filter({ hasText: /^••• Thinking$/ }).waitFor();
       await check('R-06-solo-best post-condition 281', async () => { assert.equal(await h.host.getByText(/(?:Best \d|New best)/).count(), 0, 'Two players show no best anywhere'); });
       await h.shot('friend-playing-tv');
       await h.shot('friend-playing-phone', second);

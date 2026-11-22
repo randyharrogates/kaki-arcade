@@ -4,6 +4,37 @@ import { resizeViewport } from '../../tools/uat/viewport';
 import { tvAction } from '../../tools/uat/tv-select';
 import { chooseLevel, stick } from './T-17-one-level.mjs';
 import assert from 'node:assert/strict';
+/** Measure distinct header parts without treating parent/child containment as overlap.
+ * @param {Element} header
+ */
+export function cookHeaderGeometry(header) {
+  const status = header.querySelector('.ka-controller-heading');
+  const name = header.querySelector('.ka-controller-player strong');
+  const link = header.querySelector('.ka-controller-link');
+  const seat = header.querySelector('.ka-controller-seat');
+  const player = header.querySelector('.ka-controller-player');
+  const session = header.querySelector('.phone-session-button');
+  // Seat and nickname are siblings inside player; never compare a child
+  // with its containing player box. Keep all pairs between outer parts.
+  /** @type {[string, Element | null][]} */
+  const outer = [['player', player], ['status', status], ['link', link], ['session', session]];
+  /** @type {[string, Element | null, string, Element | null][]} */
+  const pairs = [['seat', seat, 'nickname', name], ...outer.flatMap(([label, node], i) =>
+    outer.slice(i + 1).map(([otherLabel, other]) => /** @type {[string, Element | null, string, Element | null]} */ ([label, node, otherLabel, other])))];
+  const overlappingPairs = pairs.flatMap(([label, node, otherLabel, other]) => {
+    const a = node?.getBoundingClientRect(), b = other?.getBoundingClientRect();
+    return a?.width && b?.width && a.left < b.right - 1 && b.left < a.right - 1
+      && a.top < b.bottom - 1 && b.top < a.bottom - 1 ? [`${label}/${otherLabel}`] : [];
+  });
+  return {
+    status: status?.textContent,
+    instructionFits: !!status && status.scrollWidth <= status.clientWidth + 1 && status.scrollHeight <= status.clientHeight + 1,
+    name: name?.textContent, title: name?.getAttribute('title'),
+    nameFits: !!name && (name.scrollWidth <= name.clientWidth + 1 || name.getAttribute('title') === name.textContent && getComputedStyle(name).textOverflow === 'ellipsis'),
+    connected: link?.querySelector('.ka-controller-word')?.textContent, role: link?.getAttribute('role'),
+    overlap: overlappingPairs.length > 0, overlappingPairs,
+  };
+}
 /** TR-064 TR-061; D-355, D-359, D-362. @param {import('../../tools/uat/harness.ts').Harness} h */
 export default async function cookPicker(h) {
   /** @type {Error[]} */ const appFaults = [];
@@ -29,21 +60,7 @@ export default async function cookPicker(h) {
     await leader.locator('.ka-layout-engine[data-fits="true"]').waitFor();
     await check('T-09-cook-picker post-condition 27', async () => { assert.equal(await leader.locator('.ka-layout-engine:not(.ka-layout-ghost) button').count(),2); });
     await check(`D-431–434 cook-picker header ${String(size.width)}`, async () => {
-      const geometry = await leader.locator('.ka-controller-header').evaluate(header => {
-        const status = header.querySelector('.ka-controller-heading');
-        const name = header.querySelector('.ka-controller-player strong');
-        const link = header.querySelector('.ka-controller-link');
-        const parts = [header.querySelector('.ka-controller-seat'), header.querySelector('.ka-controller-player'), status, link, header.querySelector('.phone-session-button')];
-        const boxes = parts.flatMap(node => node?.getBoundingClientRect().width ? [node.getBoundingClientRect()] : []);
-        return {
-          status: status?.textContent,
-          instructionFits: !!status && status.scrollWidth <= status.clientWidth + 1 && status.scrollHeight <= status.clientHeight + 1,
-          name: name?.textContent, title: name?.getAttribute('title'),
-          nameFits: !!name && (name.scrollWidth <= name.clientWidth + 1 || name.getAttribute('title') === name.textContent && getComputedStyle(name).textOverflow === 'ellipsis'),
-          connected: link?.querySelector('.ka-controller-word')?.textContent, role: link?.getAttribute('role'),
-          overlap: boxes.some((a, i) => boxes.slice(i + 1).some(b => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1)),
-        };
-      });
+      const geometry = await leader.locator('.ka-controller-header').evaluate(cookHeaderGeometry);
       await check(`cook header status ${String(size.width)}`, () => { assert.equal(geometry.status, 'Cap · ○ to take'); });
       await check(`cook header instructionFits ${String(size.width)}`, () => { assert.equal(geometry.instructionFits, true, JSON.stringify(geometry)); });
       await check(`cook header nameFits ${String(size.width)}`, () => { assert.equal(geometry.nameFits, true, JSON.stringify(geometry)); });

@@ -215,12 +215,14 @@ export default async function teamsAndClocks(h) {
     for (const [width, height] of [[844, 390], [667, 375], [390, 844]]) {
       await phone.evaluate(async () => { if (document.fullscreenElement) await document.exitFullscreen(); });
       await resizeViewport(phone, { width: need(width), height: need(height) }); await delay(150);
+      const expectedTeam = need(teamNames[need((await view()).players.find(p => p.seat === phones.indexOf(phone) + 1)?.team)]);
       const header = await phone.locator('.ka-controller-header').evaluate(async (node, path) => {
         // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment -- browser source helper contract is checked.
         const helpers = /** @type {typeof import('../../tools/uat/hit-box')} */ (await import(path));
         const chip = node.querySelector('.ka-controller-badge'), name = node.querySelector('.ka-controller-player strong');
         const box = chip?.getBoundingClientRect(), style = chip && getComputedStyle(chip);
-        const range = document.createRange(); if (chip) range.selectNodeContents(chip);
+        const label = chip?.querySelector('.ka-controller-badge-label');
+        const range = document.createRange(); if (label) range.selectNodeContents(label);
         const ink = [...range.getClientRects()].filter(r => r.width > 0).map(r => ({left:r.left,right:r.right,top:r.top,bottom:r.bottom}));
         const paddingBox = box && style ? {left:box.left+parseFloat(style.borderLeftWidth)+parseFloat(style.paddingLeft),right:box.right-parseFloat(style.borderRightWidth)-parseFloat(style.paddingRight),top:box.top+parseFloat(style.borderTopWidth),bottom:box.bottom-parseFloat(style.borderBottomWidth)} : null;
         const nameBox = name?.getBoundingClientRect();
@@ -233,13 +235,31 @@ export default async function teamsAndClocks(h) {
           const css = getComputedStyle(ancestor), rect = ancestor.getBoundingClientRect();
           if (/^(hidden|clip|auto|scroll)$/.test(css.overflowX) && (firstBox.left < rect.left - 1 || firstBox.right > rect.right + 1)) nameVisible = false;
         }
-        return {text:chip?.textContent,ink,paddingBox,chipClipped:!chip || helpers.labelClipped(chip),nameVisible};
+        const nameStyle = name && getComputedStyle(name);
+        const nameTruncated = !!name && name.scrollWidth > name.clientWidth;
+        const nameFits = !nameTruncated || (nameStyle?.textOverflow === 'ellipsis' && nameStyle.overflowX === 'hidden' && name.getAttribute('title') === name.textContent);
+        return {text:label?.textContent, compact:innerWidth <= 667, width:box?.width, height:box?.height,
+          shortLabel:chip?.getAttribute('data-short-label'), after:chip && getComputedStyle(chip, '::after').content,
+          labelDisplay:label && getComputedStyle(label).display, title:chip?.getAttribute('title'), ariaLabel:chip?.getAttribute('aria-label'),
+          ink,paddingBox,chipClipped:!chip || helpers.labelClipped(chip),nameVisible:nameVisible && nameFits};
       }, geometryModule);
       await writeFile(joinPath(h.evidence, `${label}-${String(width)}x${String(height)}-header.json`), JSON.stringify(header,null,2)+'\n');
       try {
         await fits(phone, '.ka-controller-header', false);
         const paddingBox = header.paddingBox;
-        await check('X-12-rabakz-teams rendering 242', () => { assert.ok(header.nameVisible && !header.chipClipped && header.ink.length && paddingBox && header.ink.every(r => r.left >= paddingBox.left - 1 && r.right <= paddingBox.right + 1 && r.top >= paddingBox.top - 1 && r.bottom <= paddingBox.bottom + 1), `C-83 header name and team chip fit: ${JSON.stringify(header)}`); });
+        await check('X-12-rabakz-teams rendering 242', () => { assert.equal(header.compact, need(width) <= 667);
+          assert.equal(header.text, expectedTeam);
+          assert.ok(header.nameVisible && !header.chipClipped, `Header identity fit: ${JSON.stringify(header)}`);
+          if (header.compact) {
+            assert.equal(header.width, 34); assert.equal(header.height, 34);
+            assert.equal(header.shortLabel, expectedTeam.slice(0, 1));
+            assert.equal(header.after, JSON.stringify(expectedTeam.slice(0, 1)));
+            assert.equal(header.labelDisplay, 'none');
+            assert.equal(header.title, expectedTeam); assert.equal(header.ariaLabel, expectedTeam);
+          } else {
+            assert.notEqual(header.labelDisplay, 'none');
+            assert.ok(header.ink.length && paddingBox && header.ink.every(r => r.left >= paddingBox.left - 1 && r.right <= paddingBox.right + 1 && r.top >= paddingBox.top - 1 && r.bottom <= paddingBox.bottom + 1), `Full team label ink inside padding: ${JSON.stringify(header)}`);
+          } });
       } catch (error) {
         await shot(`${label}-${String(width)}x${String(height)}-app-fault-C-83-header`, phone);
         appFaults.push(error instanceof Error ? error : new Error(String(error)));
@@ -351,22 +371,54 @@ export default async function teamsAndClocks(h) {
       await resizeViewport(phone, { width: 844, height: 390 });
     }
   }
-  /** Real Chromium foreground change, with real elapsed time and no spoofed visibility API.
+  /** Real Chromium tab change; the popup must share the host window.
    * @param {string} label */
-  async function hideTv(label) {
+  async function backgroundTv(label) {
     await Promise.all(phones.filter(p => p.url() !== 'about:blank').map(p => p.clock.resume()));
     await h.host.clock.resume();
-    const cover = await h.host.context().newPage();
+    await h.host.bringToFront();
+    await h.host.waitForFunction(() => document.visibilityState === 'visible', undefined, { timeout: 10000 });
+    const popup = h.host.waitForEvent('popup');
+    await h.host.evaluate(() => { window.open('about:blank', '_blank'); });
+    const cover = await popup;
+    const session = await h.host.context().newCDPSession(h.host);
+    const coverSession = await h.host.context().newCDPSession(cover);
+    const diagnostics = [];
     try {
-      await cover.goto('about:blank'); await cover.bringToFront();
-      await h.host.waitForFunction(() => document.visibilityState === 'hidden', undefined, { timeout: 3000 });
+      const hostWindow = await session.send('Browser.getWindowForTarget');
+      const coverWindow = await coverSession.send('Browser.getWindowForTarget');
+      diagnostics.push({ hostWindow, coverWindow });
+      assert.equal(coverWindow.windowId, hostWindow.windowId, 'Cover must be a tab in the host window');
+      for (let attempt = 1; attempt <= 2; attempt++) {
+        await cover.bringToFront();
+        try {
+          await h.host.waitForFunction(() => document.visibilityState === 'hidden', undefined, { timeout: 10000 });
+          diagnostics.push({ attempt, hidden: true });
+          break;
+        } catch (error) {
+          const state = await h.host.evaluate(() => ({ visibility: document.visibilityState, focused: document.hasFocus() }));
+          diagnostics.push({ attempt, hidden: false, state, error: String(error) });
+          h.note(`${label}-foreground-retry`, attempt);
+          if (attempt === 2) throw new Error(`Host never became hidden: ${JSON.stringify(diagnostics)}`, { cause: error });
+          await h.host.bringToFront();
+        }
+      }
       await delay(8000);
+      assert.equal(await h.host.evaluate(() => document.visibilityState), 'hidden', 'Host stays genuinely hidden for eight seconds');
+    } finally {
+      await writeFile(joinPath(h.evidence, `${label}-visibility.json`), JSON.stringify(diagnostics, null, 2) + '\n');
+      await cover.close();
+      await Promise.all([session.detach(), coverSession.detach()]);
       await h.host.bringToFront();
-      await h.host.waitForFunction(() => document.visibilityState === 'visible');
+      await h.host.waitForFunction(() => document.visibilityState === 'visible', undefined, { timeout: 10000 });
       await delay(300);
-    } finally { await cover.close(); }
-    await h.host.clock.pauseAt(await h.host.evaluate(() => Date.now()) + 50);
-    await Promise.all(phones.filter(p => p.url() !== 'about:blank').map(async p => p.clock.pauseAt(await p.evaluate(() => Date.now()) + 50)));
+      await h.host.clock.pauseAt(await h.host.evaluate(() => Date.now()) + 50);
+      await Promise.all(phones.filter(p => p.url() !== 'about:blank').map(async p => p.clock.pauseAt(await p.evaluate(() => Date.now()) + 50)));
+    }
+  }
+  /** @param {string} label */
+  async function hideTv(label) {
+    await backgroundTv(label);
     await clocks(label);
     await shot(`${label}-resynchronised-tv`); await shot(`${label}-resynchronised-phone`, need(phones[0]));
   }
@@ -433,13 +485,7 @@ export default async function teamsAndClocks(h) {
       }
       if (round === 2 && seconds === 30) {
         // Hide during the reveal; inspect the returned phase and the next question's clocks.
-        await Promise.all(phones.slice(0, count).map(p => p.clock.resume()));
-        await h.host.clock.resume();
-        const cover = await h.host.context().newPage();
-        try { await cover.goto('about:blank'); await cover.bringToFront(); await h.host.waitForFunction(() => document.hidden); await delay(8000); await h.host.bringToFront(); await delay(300); }
-        finally { await cover.close(); }
-        await h.host.clock.pauseAt(await h.host.evaluate(() => Date.now()) + 50);
-        await Promise.all(phones.slice(0, count).map(async p => p.clock.pauseAt(await p.evaluate(() => Date.now()) + 50)));
+        await backgroundTv('hidden-8s-during-reveal');
         const returned = await view();
         await check('X-12-rabakz-teams post-condition 444', () => { assert.ok(returned.phase === 'reveal' && returned.round === 2 || returned.phase === 'question' && returned.round === 3, 'Reveal hide returns to same reveal or its next question'); });
         await shot(`hidden-8s-during-reveal-returned-${returned.phase}-tv`);
