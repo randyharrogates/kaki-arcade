@@ -33,6 +33,7 @@ Newest first. One entry per closed slice, naming the requirement IDs.
 - On small phones a team game's header shows your team as a coloured initial chip that is never cut off; a long nickname shortens first (PLAT-022, CTRL-001, RZ-012; C-96).
 - Final results on the TV show shared places as "=1", for teams and players (RZ-016; C-98).
 - On short landscape phones, the leader's controls keep a clear gap around the header's Leave button instead of sitting just under it; layouts that already fit are not shrunk (CTRL-005, PLAT-022; C-100).
+- In Rabakz, an answer pressed just after someone else's correct one is refused by name without costing points, and counts as that player's answer for the question; every refused press is now confirmed to the phone that made it (RZ-004, RZ-006, PERF-030; C-99).
 
 ## 2026-11-22 — T-25, C-59, C-60 versus, footer and taps
 
