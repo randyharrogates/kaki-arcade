@@ -125,10 +125,37 @@ async function setup(h,phones,versus,uneven=false) {
   if(versus)for(const [i] of phones.entries())assert.equal(player(picked,i+1).team,uneven?(i===3?1:0):i%2,'TV team assignment reaches the cook picker');
 }
 
+/** Reach an exact cook tile through held input and authoritative neutral acknowledgement.
+ * @param {Harness} h @param {Page} phone @param {number} seat @param {number} target */
+async function cookTarget(h,phone,seat,target) {
+  assert.ok(Number.isInteger(target)&&target>=0&&target<8,'Cook grid target');
+  const own=async()=>{const v=await view(h.host);return v.picks?.find(p=>p.player===player(v,seat).id);};
+  for(const axis of ['row','column']) {
+    const cursor=(await own())?.cursor;
+    assert.ok(cursor!==undefined&&cursor<8,'Human starts on cook grid');
+    const next=axis==='row'?Math.floor(target/4)*4+cursor%4:target;
+    if(cursor===next)continue;
+    await stick(phone,axis==='column'?Math.sign(next-cursor):0,axis==='row'?Math.sign(next-cursor):0,
+      ()=>h.until(async()=>(await own())?.cursor===next,{label:`Seat ${String(seat)} reaches cook ${String(next)}`,timeoutMs:5000}));
+    await h.until(async()=>(await own())?.direction===0,{label:`Seat ${String(seat)} stick neutral`,timeoutMs:5000});
+    assert.equal((await own())?.cursor,next,'Exact cook retained after neutral');
+  }
+  assert.equal((await own())?.cursor,target,'Human on intended cook');
+  assert.equal((await own())?.direction,0,'Stick neutral before Circle');
+}
+
 /** TV cook selection through each phone; wait for each individual acknowledgement.
  * @param {Harness} h @param {Page[]} phones */
 async function ready(h,phones) {
   for(const [i,p] of phones.entries()) {
+    const current=await view(h.host),id=player(current,i+1).id;
+    const own=current.picks?.find(p=>p.player===id);assert.ok(own,'Human has a cook pick');
+    const taken=new Set(current.picks?.filter(p=>p.player!==id&&p.ready).map(p=>p.head));
+    const target=!taken.has(own.head)?own.head:Array.from({length:8},(_,head)=>head).find(head=>!taken.has(head));
+    assert.ok(target!==undefined,'A free cook exists for the human');
+    await cookTarget(h,p,i+1,target);
+    const arrived=await view(h.host);
+    assert.ok(!arrived.picks?.some(p=>p.player!==id&&p.ready&&p.head===target),'Intended cook still free before Circle');
     await press(h,p,'circle',async()=>{const v=await view(h.host);return v.phase!=='pick'||!!v.picks?.find(p=>p.player===player(v,i+1).id)?.ready;});
   }
   await h.until(async()=>['play','tutorial'].includes((await view(h.host)).phase ?? ''),{label:'Round starts after Ready',timeoutMs:30000});
@@ -468,7 +495,11 @@ export default async function versusUat(h) {
     await h.frameStrip(`tv-${level}-bots-${size===8?'moving-trolley':'two-workers-serving'}`,h.host,{frames:8,everyMs:1000,checkFrame:async()=>{const v=await view(h.host);if(v.trolley)trolley.add(v.trolley.tile);}});
     const result=await finish(h,true);assert.ok(result.completed>0,'Bots must serve dishes while human stays idle');
     if(size===8)assert.ok(trolley.size>1||result.trolleyMoved,'Level 8 trolley moves');
-    await coopResults(h.host, size, check);
+    // Results contain human rows only; bots still contribute to the shared score.
+    await coopResults(h.host, 1, check);
+    await check('Co-op results identify the sole human cook', async()=>{
+      assert.deepEqual(await h.host.locator('#results-ranking > li .ranking-name').allTextContents(),['Cook 1']);
+    });
     const scores=await h.host.locator('.winner-score > strong').allTextContents();
     h.coverage+=` ${level}: ${String(size-1)} bots + idle human; results score text ${scores.join(', ')}; served ${String(result.completed)}.`;
     await h.shot(`tv-${level}-results-recorded-score`);
