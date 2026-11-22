@@ -1,3 +1,4 @@
+import { postconditions } from '../../tools/uat/postconditions';
 const geometryModule = `/@fs${new URL('../../tools/uat/hit-box.ts', import.meta.url).pathname}`;
 import { tvAction } from '../../tools/uat/tv-select';
 import { waitSettingsSettled, remotePress, focusedMarkerSeat } from '../../tools/uat/tv-select';
@@ -23,6 +24,8 @@ const sizes = [{ width: 667, height: 375 }, landscape, { width: 932, height: 430
  * C-38 is explicitly blocked: no browser control changes room assignments during play.
  * @param {import('../../tools/uat/harness.ts').Harness} h */
 export default async function tvSelection(h) {
+  /** @type {Error[]} */ const appFaults = [];
+  const check = postconditions(h, appFaults);
   assert.equal(h.maxPhones, 8, 'X-11 requires the default eight phones');
   /** @type {Page[]} */ const phones = [];
   /** @type {string[]} */ const failures = [];
@@ -96,7 +99,7 @@ export default async function tvSelection(h) {
           ? [] : [{ label: node.textContent, box }];
       });
     }, geometryModule);
-    assert.deepEqual(bad, [], 'remote targets and labels fit after rotation');
+    await check('X-11-tv-selection post-condition 99', () => { assert.deepEqual(bad, [], 'remote targets and labels fit after rotation'); });
   }
   /** Fresh room, clearing reconnect storage on every reused phone. @param {number} count */
   async function room(count) {
@@ -217,13 +220,13 @@ export default async function tvSelection(h) {
     await until(() => visible(picker()), 'picker mounted');
     const before = await h.host.locator('.game-tile[data-focused="true"]').getAttribute('data-game');
     // A follower has no remote at all. A real press on the same screen position must be inert.
-    assert.equal(await follower().locator('[data-part="console-menu-pad"], [data-part="console-menu-choose"]').count(), 0);
+    await check('X-11-tv-selection post-condition 220', async () => { assert.equal(await follower().locator('[data-part="console-menu-pad"], [data-part="console-menu-choose"]').count(), 0); });
     const box = await control(leader(), 'Right').boundingBox(); assert.ok(box);
     await follower().mouse.click(box.x + box.width / 2, box.y + box.height / 2);
     await h.until(() => false, { label: 'negative observation window', timeoutMs: 500 }).catch(/** @param {unknown} error */ error => {
       if (!(error instanceof Error) || !error.message.includes('phase wait timed out')) throw error;
     });
-    assert.equal(await h.host.locator('.game-tile[data-focused="true"]').getAttribute('data-game'), before);
+    await check('X-11-tv-selection post-condition 226', async () => { assert.equal(await h.host.locator('.game-tile[data-focused="true"]').getAttribute('data-game'), before); });
     await press(leader(), 'Right', async () => await h.host.locator('.game-tile[data-focused="true"]').getAttribute('data-game') !== before, 'leader moves highlight');
     await h.shot('01-picker-leader-moved-highlight-tv-1920');
     await matrix(leader(), '01-picker-leader', [landscape, portrait]);
@@ -251,7 +254,7 @@ export default async function tvSelection(h) {
     }
     const initial = await option().innerText();
     const category = initial.replace(/^[✓□]\s*/, '');
-    assert.doesNotMatch(category, /^(Mixed|All of )/);
+    await check('X-11-tv-selection post-condition 254', () => { assert.doesNotMatch(category, /^(Mixed|All of )/); });
     assert.ok(initial.startsWith('□'), 'category starts unchecked');
     await press(leader(), 'Circle', async () => await option().innerText() === initial.replace(/^□/, '✓'), 'Circle toggles category');
     const boxes = await overlay.locator('.tv-setting-option, :scope > div[data-focused]').evaluateAll(nodes => nodes.map(n => { const r = n.getBoundingClientRect(); return { x: r.x, y: r.y }; }));
@@ -265,7 +268,7 @@ export default async function tvSelection(h) {
     await focusRow('Teams');
     await control(leader(), 'Left').click();
     await until(async () => (await row().innerText()).includes('Required'), 'required teams refuses Off with reason');
-    assert.match(await row().locator('dd').innerText(), /On.*Required/);
+    await check('X-11-tv-selection post-condition 268', async () => { assert.match(await row().locator('dd').innerText(), /On.*Required/); });
     await h.shot('02-settings-refused-teams-off-required-reason-tv-1920');
     await startTeams();
     await h.shot('02-circle-start-opens-four-team-setup-tv-1920');
@@ -273,7 +276,7 @@ export default async function tvSelection(h) {
 
   await step('03 PLAT-025 own marker, simultaneous moves, leader focus/pick/move/drop/Cross', async () => {
     await room(8); await openGame('rabakz'); await startTeams();
-    assert.match(await teamScreen().locator('header p').innerText(), /4 teams · 8 players/);
+    await check('X-11-tv-selection post-condition 276', async () => { assert.match(await teamScreen().locator('header p').innerText(), /4 teams · 8 players/); });
     // Every phone moves its own marker out and back; no team becomes empty.
     for (let i = 0; i < 8; i++) { const phone = phones[i]; assert.ok(phone); await ownMove(phone, i + 1); await ownMove(phone, i + 1); }
     const a = await moveDirection(1), b = await moveDirection(2);
@@ -285,7 +288,7 @@ export default async function tvSelection(h) {
     const seat = Number(await focused.getAttribute('data-seat'));
     await h.shot('03-team-focused-marker-ring-outside-seat-border-tv-1920');
     await press(leader(), 'Circle', async () => await focused.getAttribute('data-held') === 'true', 'Circle picks up marker');
-    assert.equal(await focused.evaluate(el => getComputedStyle(el).borderStyle), 'dashed');
+    await check('X-11-tv-selection post-condition 288', async () => { assert.equal(await focused.evaluate(el => getComputedStyle(el).borderStyle), 'dashed'); });
     await h.shot('03-team-held-dashed-border-inside-ring-tv-1920');
     await h.host.emulateMedia({ reducedMotion: 'reduce' });
     await h.shot('03-team-held-reduced-motion-tv-1920');
@@ -325,17 +328,17 @@ export default async function tvSelection(h) {
     await joinKeyboard(h.host);
     await until(async () => (await h.hostText()).includes('Player 1'), 'keyboard seat joined');
     await h.host.keyboard.press('Enter'); await until(() => visible(picker()), 'keyboard picker');
-    assert.match(await h.host.locator('.picker-screen .host-hints').innerText(), /Enter/);
+    await check('X-11-tv-selection post-condition 328', async () => { assert.match(await h.host.locator('.picker-screen .host-hints').innerText(), /Enter/); });
     await h.shot('04-keyboard-leader-picker-enter-esc-hints-tv-1920');
     assert.ok(await visible(h.host.locator('[data-game="tabao-rush"][data-focused="true"]')), 'keyboard starts on Wok Kaki');
     await h.host.keyboard.press('Enter');
     await until(async () => await h.host.locator('.game-tile[data-expanded="true"]').count() === 1, 'keyboard start screen');
-    assert.match(await h.host.locator('.picker-screen .host-hints').innerText(), /Enter.*Esc/s);
+    await check('X-11-tv-selection post-condition 333', async () => { assert.match(await h.host.locator('.picker-screen .host-hints').innerText(), /Enter.*Esc/s); });
     // D-404: Wok Kaki now exposes Teams, Start and Back; await the settled rows.
     await waitSettingsSettled(h);
     await h.shot('04-keyboard-leader-start-enter-hints-tv-1920');
     await room(8); await openGame('rabakz');
-    assert.match(await h.host.locator('.picker-screen .host-hints').innerText(), /○.*×/s);
+    await check('X-11-tv-selection post-condition 338', async () => { assert.match(await h.host.locator('.picker-screen .host-hints').innerText(), /○.*×/s); });
     const heading = await h.one(h.host.locator('.picker-screen header h1'), { label: 'start heading' });
     // The TV fitter shrinks first, then elides only if necessary (D-397).
     await until(async () => /^(WWWWWWWWWWWW|W*…) starts with ○$/.test(await heading.innerText()), 'leader heading preserves Circle suffix');
@@ -348,11 +351,11 @@ export default async function tvSelection(h) {
       return {whiteSpace:getComputedStyle(node).whiteSpace,labelClipped:helpers.labelClipped(node),outsideSafeArea:[...range.getClientRects()].some(r=>r.width>0 && (r.left<54 || r.top<54 || r.right>innerWidth-54 || r.bottom>innerHeight-54)),box:rect(node.getBoundingClientRect()),textRects:[...range.getClientRects()].map(rect)};
     }, geometryModule);
     assert.ok(headingFit.textRects.some(r=>r.width>0 && r.height>0), `heading has visible text: ${JSON.stringify(headingFit)}`);
-    assert.equal(headingFit.labelClipped || headingFit.outsideSafeArea, false, `app fault: fitted heading and Circle suffix clip: ${JSON.stringify(headingFit)}`);
-    assert.equal(headingFit.textRects.filter(r=>r.width>0).every(r=>Math.abs(r.top-(headingFit.textRects.find(r=>r.width>0)?.top ?? r.top))<=1),true,`heading stays on one line: ${JSON.stringify(headingFit)}`);
+    await check('X-11-tv-selection post-condition 351', () => { assert.equal(headingFit.labelClipped || headingFit.outsideSafeArea, false, `app fault: fitted heading and Circle suffix clip: ${JSON.stringify(headingFit)}`); });
+    await check('X-11-tv-selection post-condition 352', () => { assert.equal(headingFit.textRects.filter(r=>r.width>0).every(r=>Math.abs(r.top-(headingFit.textRects.find(r=>r.width>0)?.top ?? r.top))<=1),true,`heading stays on one line: ${JSON.stringify(headingFit)}`); });
     await h.shot('04-phone-leader-long-name-elided-starts-with-circle-tv-1920');
     await startTeams();
-    assert.match(await teamScreen().locator('footer').innerText(), /○.*×/s);
+    await check('X-11-tv-selection post-condition 355', async () => { assert.match(await teamScreen().locator('footer').innerText(), /○.*×/s); });
     await h.shot('04-phone-only-teams-circle-cross-hints-tv-1920');
   }, 180000);
 
@@ -365,7 +368,7 @@ export default async function tvSelection(h) {
       name: node.querySelector('.team-player-name')?.getAttribute('title') ?? '',
       colour: `seat-${node.getAttribute('data-seat') ?? ''}`, team: Number(node.getAttribute('data-team')),
     })));
-    assert.equal(players.length, 8);
+    await check('X-11-tv-selection post-condition 368', () => { assert.equal(players.length, 8); });
     const bundle = await keyboardTeamsBundle();
     await h.host.goto(h.origin);
     await h.host.addScriptTag({ content: bundle });
@@ -379,7 +382,7 @@ export default async function tvSelection(h) {
         game: 'Rabakz', localDevice: 'keyboard', start: () => undefined,
       });
     }, { players });
-    assert.match(await h.host.locator('.team-keyboard-hints').innerText(), /Arrows: select.*Enter: pick.*Esc: drop/s);
+    await check('X-11-tv-selection post-condition 382', async () => { assert.match(await h.host.locator('.team-keyboard-hints').innerText(), /Arrows: select.*Enter: pick.*Esc: drop/s); });
     await h.shot('04b-keyboard-leader-team-hints-presentation-fixture-tv-1920');
   });
 
@@ -402,7 +405,7 @@ export default async function tvSelection(h) {
       const before = await h.host.evaluate(() => document.activeElement?.outerHTML);
       await press(follower(), 'Down', async () => await h.host.evaluate(() => document.activeElement?.outerHTML) !== before, 'focus Quit on TV');
     }
-    assert.equal(await h.host.evaluate(() => document.activeElement?.textContent.trim()), 'Quit to picker');
+    await check('X-11-tv-selection post-condition 405', async () => { assert.equal(await h.host.evaluate(() => document.activeElement?.textContent.trim()), 'Quit to picker'); });
     await control(follower(), 'Circle').click();
     await h.until(() => false, { label: 'Quit refusal observation', timeoutMs: 500 }).catch(/** @param {unknown} error */ error => {
       if (!(error instanceof Error) || !error.message.includes('phase wait timed out')) throw error;
@@ -424,16 +427,16 @@ export default async function tvSelection(h) {
     await ensureMatch(); await pauseClock();
     await until(() => visible(scoreboard()), 'first five-question scoreboard', 240000);
     await until(() => visible(control(leader(), 'Circle')), 'scoreboard leader remote');
-    assert.equal(await follower().locator('[data-part="console-menu-choose"]').count(), 0);
+    await check('X-11-tv-selection post-condition 427', async () => { assert.equal(await follower().locator('[data-part="console-menu-choose"]').count(), 0); });
     // D-375: followers retain their personal scoreboard view.
     for (const label of ['Place', 'Team score', 'Your points']) {
       const stat = follower().getByText(new RegExp(`^${label}\\b`));
       await until(() => visible(stat), `scoreboard follower ${label}`);
       const text = await stat.innerText();
       const value = text.trim() === label ? await stat.locator('..').innerText() : text;
-      assert.match(value, label === 'Place' ? /^Place\s*=?\d+(?:st|nd|rd|th)?$/ : new RegExp(`^${label}\\s+-?\\d+$`), `scoreboard follower ${label} value: ${value}`);
+      await check('X-11-tv-selection post-condition 434', () => { assert.match(value, label === 'Place' ? /^Place\s*=?\d+(?:st|nd|rd|th)?$/ : new RegExp(`^${label}\\s+-?\\d+$`), `scoreboard follower ${label} value: ${value}`); });
     }
-    assert.match(await scoreboard().innerText(), /○ Leader continues/);
+    await check('X-11-tv-selection post-condition 436', async () => { assert.match(await scoreboard().innerText(), /○ Leader continues/); });
     assert.ok(await visible(leader().locator('.phone-menu-actions .phone-session-button')));
     assert.ok(await visible(follower().locator('.ka-controller-header > .phone-session-button')));
     await h.shot('06-rabakz-scoreboard-tv-1920');
@@ -449,31 +452,40 @@ export default async function tvSelection(h) {
       await until(async () => await visible(scoreboard()) || await visible(h.host.locator('.game-final-hint')), 'scoreboard or final standings', 240000);
       if (await visible(scoreboard())) await press(leader(), 'Circle', async () => !await visible(scoreboard()), 'continue intermediate scoreboard');
     }
+    await check('D-436 game final leader status', async () => {
+      assert.deepEqual(await leader().locator('.phone-menu-status').allTextContents(), ['○ Continue']);
+    });
     await press(leader(), 'Circle', () => visible(h.host.getByRole('main', { name: 'Results', exact: true })), 'Circle continues final standings to Results');
     for (const [index, phone] of [leader(), follower()].entries()) {
       for (const size of sizes) {
         await resizeViewport(phone, size);
         await until(() => visible(phone.locator('.phone-menu-stats')), 'Results stats after rotation');
+        await check(`D-436 platform Results ${String(index)} status`, async () => {
+          assert.deepEqual(await phone.locator('.phone-menu-status').allTextContents(), [index === 0 ? '○ Play again · ✕ Game picker' : 'WWWWWWWWWWWW chooses']);
+        });
+        await check(`D-436 platform Results ${String(index)} stats`, async () => {
+          assert.match((await phone.locator('.phone-menu-stats').innerText()).trim(), /^Place =?\d+(?:st|nd|rd|th) · Score \d+$/u);
+        });
         if (size.width < size.height) {
           await until(() => visible(phone.locator('.ka-controller-portrait')), 'portrait Results rotation prompt');
-          assert.equal(await phone.locator('.phone-game-controls button:visible').count(), 0, 'portrait Results has no remote');
+          await check('X-11-tv-selection post-condition 459', async () => { assert.equal(await phone.locator('.phone-game-controls button:visible').count(), 0, 'portrait Results has no remote'); });
         }
         { // C-68: stats fit below the single bar in both orientations.
-          assert.deepEqual(await phone.locator('.ka-controller-header, .phone-menu-actions, .phone-menu-status, .phone-menu-stats').evaluateAll(async (nodes, geometryPath) => {
+          await check('X-11-tv-selection post-condition 462', async () => { assert.deepEqual(await phone.locator('.ka-controller-header, .phone-menu-actions, .phone-menu-status, .phone-menu-stats').evaluateAll(async (nodes, geometryPath) => {
     // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment -- Vite variable source URL; the imported module contract is checked below.
     const geometryHelpers = /** @type {typeof import('../../tools/uat/hit-box')} */ (await import(geometryPath)); return nodes.flatMap(node => {
             const r = node.getBoundingClientRect();
             return r.width && (r.left < 0 || r.top < 0 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1 || (node.matches('.phone-menu-status, .phone-menu-stats') && geometryHelpers.labelClipped(node, 1))) ? [{ class: node.getAttribute('class') ?? node.tagName, viewport: { width: innerWidth, height: innerHeight }, box: { left: r.left, top: r.top, right: r.right, bottom: r.bottom, width: r.width, height: r.height }, scrollWidth: node.scrollWidth, clientWidth: node.clientWidth, scrollHeight: node.scrollHeight, clientHeight: node.clientHeight }] : [];
-          }); }, geometryModule), [], 'Results header and stats fit');
+          }); }, geometryModule), [], 'Results header and stats fit'); });
           const overlaps = await phone.locator('.ka-controller-player, .ka-controller-link, .phone-menu-actions, .phone-menu-status, .phone-menu-stats').evaluateAll(nodes => {
             const boxes = nodes.map(node => ({ name: node.getAttribute('class'), rect: node.getBoundingClientRect() })).filter(b => b.rect.width && b.rect.height);
             return boxes.flatMap((a, i) => boxes.slice(i + 1).flatMap(b =>
               a.rect.left < b.rect.right - 1 && a.rect.right > b.rect.left + 1 && a.rect.top < b.rect.bottom - 1 && a.rect.bottom > b.rect.top + 1 ? [`${a.name ?? ''} overlaps ${b.name ?? ''}`] : []));
           });
-          assert.deepEqual(overlaps, [], 'Results identity, actions, status and stats do not overlap');
+          await check('X-11-tv-selection post-condition 473', () => { assert.deepEqual(overlaps, [], 'Results identity, actions, status and stats do not overlap'); });
           const header = await phone.locator('.ka-controller-header').evaluate(node => getComputedStyle(node).gridTemplateRows.split(' ').length);
-          assert.equal(header, 1, 'D-394/C-68 header has one row');
-          assert.ok(await phone.locator('.ka-controller-header').evaluate(node => Math.abs(node.getBoundingClientRect().height - 50) <= 1), 'single 50 px bar');
+          await check('X-11-tv-selection post-condition 475', () => { assert.equal(header, 1, 'D-394/C-68 header has one row'); });
+          await check('X-11-tv-selection rendering 488', async () => { assert.ok(await phone.locator('.ka-controller-header').evaluate(node => Math.abs(node.getBoundingClientRect().height - 50) <= 1), 'single 50 px bar'); });
           await targetsFit(phone);
         }
         await shotPhone(phone, `07-results-${index === 0 ? 'leader' : 'non-leader'}-${String(size.width)}x${String(size.height)}-${size.width < size.height ? 'rotate-only' : 'single-bar-and-stats'}`);
@@ -559,7 +571,7 @@ export default async function tvSelection(h) {
     // A watcher cannot be created in the co-op pick phase by the browser UI. Exercise
     // the shipped renderer with a labelled snapshot, as R-20 does for podium extremes.
     const snapshot = watcherSnapshot; assert.ok(snapshot, 'Eight-player pick snapshot captured before round transition');
-    const portraits = watcherPortraits; assert.ok(portraits.length > 0, 'Cook portraits captured before unmount');
+    const portraits = watcherPortraits; await check('X-11-tv-selection rendering 574', () => { assert.ok(portraits.length > 0, 'Cook portraits captured before unmount'); });
     await resizeViewport(h.host, tv);
     await h.host.goto(h.origin);
     const renderer = `/@fs${new URL('../../games/tabao-rush/host/cook-picker.ts', import.meta.url).pathname}`;
@@ -607,5 +619,6 @@ export default async function tvSelection(h) {
     await press(leader(), 'Cross', () => visible(leader().getByRole('button', { name: 'Pick a game', exact: true })), 'Settings Cross returns to lobby');
   }, 180000);
 
-  assert.deepEqual(failures, [], `X-11 incomplete steps:\n${failures.join('\n')}`);
+  appFaults.push(...failures.map(failure => new Error(failure)));
+  if (appFaults.length) throw new AggregateError(appFaults, 'X-11-tv-selection: App faults found; independent post-conditions completed');
 }

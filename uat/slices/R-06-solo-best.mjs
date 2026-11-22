@@ -1,3 +1,4 @@
+import { postconditions } from '../../tools/uat/postconditions';
 import { loadAnswerMap } from '../../tools/uat/rabakz-oracle';
 import { resizeViewport } from '../../tools/uat/viewport';
 import { tvAction, canContinue } from '../../tools/uat/tv-select';
@@ -5,6 +6,8 @@ import { tvAction, canContinue } from '../../tools/uat/tv-select';
 import assert from 'node:assert/strict';
 /** @param {import('../../tools/uat/harness.ts').Harness} h */
 export default async function soloBest(h) {
+  /** @type {Error[]} */ const appFaults = [];
+  const check = postconditions(h, appFaults);
   // Observe the mounted game's public view only; IDs distinguish picture questions
   // whose copy is deliberately identical (RZ-015).
   await h.host.route('**/src/session-adapter.ts', async route => {
@@ -56,7 +59,7 @@ export default async function soloBest(h) {
       await tvAction(h, phone, 'Start');
       await h.host.locator('.rz-question').waitFor();
       if (match) await h.host.getByText(`Best ${String(savedBest)}`, { exact: false }).first().waitFor();
-      else assert.equal(await h.host.getByText(/Best \d/).count(), 0, 'First match has no Best line');
+      else await check('R-06-solo-best post-condition 59', async () => { assert.equal(await h.host.getByText(/Best \d/).count(), 0, 'First match has no Best line'); });
       await h.shot(`match-${String(match + 1)}-start-tv`);
       /** @param {() => Promise<boolean>} ready @param {string} description @param {number} [stepMs] */
       async function advanceUntil(ready, description, stepMs = 1000) {
@@ -84,7 +87,7 @@ export default async function soloBest(h) {
           if (view?.round !== expectedRound || !view.question?.id) throw new Error('Current public question ID unavailable');
           return view.question.id;
         }, round + 1);
-        assert.ok(!questionIds.includes(questionId), `App fault (RZ-015): duplicate question at question ${String(round + 1)}: ${questionId}`);
+        await check('R-06-solo-best post-condition 90', () => { assert.ok(!questionIds.includes(questionId), `App fault (RZ-015): duplicate question at question ${String(round + 1)}: ${questionId}`); });
         questionIds.push(questionId);
         if (round < ([1, 2, 0, 2][match] ?? 0)) {
           const answer = answers[questionId]; assert.ok(answer, `Answer exists for ${questionId}`);
@@ -125,27 +128,27 @@ export default async function soloBest(h) {
         },
       });
       if (match < 2) {
-        assert.ok(settledPeak, 'New best pulse scales above 1 after the entrance settles');
-        assert.ok(settledRest, 'New best pulse returns to scale 1');
+        await check('R-06-solo-best post-condition 131', () => { assert.ok(settledPeak, 'New best pulse scales above 1 after the entrance settles'); });
+        await check('R-06-solo-best post-condition 132', () => { assert.ok(settledRest, 'New best pulse returns to scale 1'); });
       }
       await h.host.clock.resume();
       const final = await h.host.locator('.rz-solo').innerText();
       const total = (await publicView()).players[0]?.score; assert.ok(total !== undefined);
       if (match < 2) {
-        assert.ok(total > savedBest, 'First two matches improve the best');
+        await check('R-06-solo-best post-condition 138', () => { assert.ok(total > savedBest, 'First two matches improve the best'); });
         savedBest = total;
         await h.host.getByText(`New best · ${String(total)}`, { exact: true }).waitFor();
       } else {
-        if (match === 3) assert.equal(total, savedBest, 'Fourth match deliberately ties the saved best');
-        assert.ok(final.includes(`Best ${String(savedBest)}`));
-        assert.ok(!final.includes('New best'), 'Unbeaten and tied finals do not claim a best');
+        if (match === 3) await check('R-06-solo-best post-condition 139', () => { assert.equal(total, savedBest, 'Fourth match deliberately ties the saved best'); });
+        await check('R-06-solo-best post-condition 143', () => { assert.ok(final.includes(`Best ${String(savedBest)}`)); });
+        await check('R-06-solo-best post-condition 144', () => { assert.ok(!final.includes('New best'), 'Unbeaten and tied finals do not claim a best'); });
         const best = await h.host.evaluate(() => {
           /** @type {unknown} */
           const raw = JSON.parse(localStorage.getItem('kaki.host-device.game.rabakz.progress-v1') ?? '{}');
           const record = /** @type {{ data: { bests: Record<string, number> } }} */ (raw);
           return record.data.bests['10'];
         });
-        assert.equal(best, savedBest, 'Tie/unbeaten match does not change the saved best');
+        await check('R-06-solo-best post-condition 148', () => { assert.equal(best, savedBest, 'Tie/unbeaten match does not change the saved best'); });
       }
       await h.shot(`match-${String(match + 1)}-end-tv`);
       shown.push(questionIds);
@@ -159,7 +162,7 @@ export default async function soloBest(h) {
       }
     }, 240000);
   }
-  assert.ok(shown[1]?.every(id => !shown[0]?.includes(id)), 'Same seed avoids the first match’s questions');
+  await check('R-06-solo-best post-condition 165', () => { assert.ok(shown[1]?.every(id => !shown[0]?.includes(id)), 'Same seed avoids the first match’s questions'); });
   // Seed a valid four-digit record through C-13 before navigating to the new room.
   await h.host.evaluate(async ({ platformPath, recordsPath }) => {
     /** @type {unknown} */
@@ -190,9 +193,9 @@ export default async function soloBest(h) {
   await tvAction(h, phone, 'Start');
   await h.host.getByText('Best 1550', { exact: false }).first().waitFor();
   await h.until(async () => await h.host.locator('.rz-question').isVisible(), { label: 'R-06 question mounted before best measurement', timeoutMs: 15000 });
-  assert.equal(await h.settleAnimations(), false, 'Question entrance animations settled');
+  await check('R-06-solo-best post-condition 193', async () => { assert.equal(await h.settleAnimations(), false, 'Question entrance animations settled'); });
   await h.until(async () => await h.host.locator('.outgoing').count() === 0, { label: 'R-06 outgoing screen removed', timeoutMs: 5000 });
-  assert.equal(await h.settleAnimations(), false, 'Host remains settled after outgoing removal');
+  await check('R-06-solo-best post-condition 195', async () => { assert.equal(await h.settleAnimations(), false, 'Host remains settled after outgoing removal'); });
   const fit = await h.host.locator('.rz-play-best').first().evaluate(element => {
     // Count lines by height: inline icons (the thinking dots) sit at a different top on the same line.
     const style = getComputedStyle(element);
@@ -233,9 +236,9 @@ export default async function soloBest(h) {
       // Visible font descenders may exceed the line box without losing any text.
       overflow: ancestors.some(node => node.clipped || node.ellipsis) || inkOutside };
   });
-  assert.equal(fit.lines, 1, `Four-digit best and status stay on one line (${JSON.stringify(fit)})`);
-  assert.equal(fit.overflow, false, `App fault: best status clips, ellipsises or leaves the header/safe area beyond 1 px (${JSON.stringify(fit)})`);
-  assert.ok(fit.fontSize >= 34, 'Four-digit best respects the TV type floor');
+  await check('R-06-solo-best post-condition 236', () => { assert.equal(fit.lines, 1, `Four-digit best and status stay on one line (${JSON.stringify(fit)})`); });
+  await check('R-06-solo-best post-condition 237', () => { assert.equal(fit.overflow, false, `App fault: best status clips, ellipsises or leaves the header/safe area beyond 1 px (${JSON.stringify(fit)})`); });
+  await check('R-06-solo-best rendering 241', () => { assert.ok(fit.fontSize >= 34, 'Four-digit best respects the TV type floor'); });
   await h.shot('long-best-status-tv');
   const readBests = () => h.host.evaluate(() => {
     /** @type {unknown} */
@@ -256,45 +259,51 @@ export default async function soloBest(h) {
       await h.openJoin(second, 'Friend');
       await second.getByRole('button', { name: 'Join', exact: true }).click();
       await second.getByText('You join at the next question', { exact: true }).waitFor();
-      assert.equal(await second.locator('.ka-controller-seat').innerText(), '2');
+      await check('R-06-solo-best post-condition 259', async () => { assert.equal(await second.locator('.ka-controller-seat').innerText(), '2'); });
       const joined = await publicView();
-      assert.equal(joined.players.length, 2, 'One phone has one new seat');
+      await check('R-06-solo-best post-condition 261', () => { assert.equal(joined.players.length, 2, 'One phone has one new seat'); });
       const waiting = joined.players.find(player => player.name === 'Friend');
       assert.ok(waiting);
-      assert.equal(waiting.waiting, true);
-      assert.equal(waiting.score, 0);
+      await check('R-06-solo-best post-condition 264', () => { assert.equal(waiting.waiting, true); });
+      await check('R-06-solo-best post-condition 265', () => { assert.equal(waiting.score, 0); });
       const friendRow = h.host.locator('.rz-seat-row').filter({ has: h.host.locator('.rz-seat-name').filter({ hasText: /^Friend$/ }) });
       await friendRow.locator('.rz-seat-status').filter({ hasText: 'Next question' }).waitFor();
       await h.shot('friend-waiting-tv');
       await h.shot('friend-waiting-phone', second);
       for (let i = 0; i < 60 && (await publicView()).round === joined.round; i++) await h.host.clock.runFor(1000);
       const entered = await publicView();
-      assert.equal(entered.round, joined.round + 1, 'Friend enters at the next question');
-      assert.equal(entered.phase, 'question');
+      await check('R-06-solo-best post-condition 272', () => { assert.equal(entered.round, joined.round + 1, 'Friend enters at the next question'); });
+      await check('R-06-solo-best post-condition 273', () => { assert.equal(entered.phase, 'question'); });
       const playing = entered.players.find(player => player.id === waiting.id);
       assert.ok(playing);
-      assert.equal(playing.waiting, false);
-      assert.equal(playing.score, 0);
+      await check('R-06-solo-best post-condition 276', () => { assert.equal(playing.waiting, false); });
+      await check('R-06-solo-best post-condition 277', () => { assert.equal(playing.score, 0); });
       await second.locator('.ka-layout-options').first().waitFor();
       await second.getByText('Score 0', { exact: true }).waitFor();
       await friendRow.locator('.rz-seat-status').filter({ hasText: 'Thinking' }).waitFor();
-      assert.equal(await h.host.getByText(/(?:Best \d|New best)/).count(), 0, 'Two players show no best anywhere');
+      await check('R-06-solo-best post-condition 281', async () => { assert.equal(await h.host.getByText(/(?:Best \d|New best)/).count(), 0, 'Two players show no best anywhere'); });
       await h.shot('friend-playing-tv');
       await h.shot('friend-playing-phone', second);
       await h.shot('two-player-no-best-tv');
     } finally { await h.host.clock.resume(); }
-    for (const page of [phone, second]) await page.getByText('Connected', { exact: true }).waitFor();
+    for (const page of [phone, second]) {
+      // D-413: the connection word may be visually hidden; the kit renders a status span.
+      const link = page.locator('.ka-controller-link[role="status"]');
+      await link.waitFor();
+      await h.until(async () => await link.locator('.ka-controller-word').textContent() === 'Connected', { label: 'Connected controller status', timeoutMs: 15000 });
+    }
     // Finish this same match, including its leader-driven halfway scoreboard.
     await h.host.clock.pauseAt(await h.host.evaluate(() => Date.now()) + 50);
     try {
       for (let elapsed = 0; elapsed < 500 && await h.host.locator('.rz-results[data-final="true"]').count() === 0; elapsed++) {
         if (await canContinue(h)) await tvAction(h, phone, 'Continue');
         await h.host.clock.runFor(1000);
-        assert.equal(await h.host.getByText(/(?:Best \d|New best)/).count(), 0, 'No Best in any multiplayer phase');
+        await check('R-06-solo-best post-condition 293', async () => { assert.equal(await h.host.getByText(/(?:Best \d|New best)/).count(), 0, 'No Best in any multiplayer phase'); });
       }
       await h.host.locator('.rz-results[data-final="true"]').waitFor();
-      assert.deepEqual(await readBests(), bestsBeforeJoin, 'A match that became multiplayer writes no solo best (RZ-013)');
+      await check('R-06-solo-best post-condition 296', async () => { assert.deepEqual(await readBests(), bestsBeforeJoin, 'A match that became multiplayer writes no solo best (RZ-013)'); });
       await h.shot('two-player-final-no-best-tv');
     } finally { await h.host.clock.resume(); }
   }, 720000);
+  if (appFaults.length) throw new AggregateError(appFaults, 'R-06-solo-best: App faults found; independent post-conditions completed');
 }

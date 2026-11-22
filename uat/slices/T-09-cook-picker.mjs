@@ -1,10 +1,13 @@
-import { enterLevelPlay, readyPhones } from '../../tools/uat/cook-picker.js';
-import { resizeViewport } from '../../tools/uat/viewport.js';
-import { tvAction } from '../../tools/uat/tv-select.js';
+import { postconditions } from '../../tools/uat/postconditions';
+import { enterLevelPlay, readyPhones } from '../../tools/uat/cook-picker';
+import { resizeViewport } from '../../tools/uat/viewport';
+import { tvAction } from '../../tools/uat/tv-select';
 import { chooseLevel, stick } from './T-17-one-level.mjs';
 import assert from 'node:assert/strict';
 /** TR-064 TR-061; D-355, D-359, D-362. @param {import('../../tools/uat/harness.ts').Harness} h */
 export default async function cookPicker(h) {
+  /** @type {Error[]} */ const appFaults = [];
+  const check = postconditions(h, appFaults);
   assert.equal(h.maxPhones,4,'Use --phones 4');
   await h.createRoom();
   const phones=[];
@@ -24,7 +27,30 @@ export default async function cookPicker(h) {
   for(const size of [{width:390,height:844},{width:667,height:375},{width:844,height:390}]) {
     await resizeViewport(leader, size);
     await leader.locator('.ka-layout-engine[data-fits="true"]').waitFor();
-    assert.equal(await leader.locator('.ka-layout-engine button').count(),2);
+    await check('T-09-cook-picker post-condition 27', async () => { assert.equal(await leader.locator('.ka-layout-engine:not(.ka-layout-ghost) button').count(),2); });
+    await check(`D-431–434 cook-picker header ${String(size.width)}`, async () => {
+      const geometry = await leader.locator('.ka-controller-header').evaluate(header => {
+        const status = header.querySelector('.ka-controller-heading');
+        const name = header.querySelector('.ka-controller-player strong');
+        const link = header.querySelector('.ka-controller-link');
+        const parts = [header.querySelector('.ka-controller-seat'), header.querySelector('.ka-controller-player'), status, link, header.querySelector('.phone-session-button')];
+        const boxes = parts.flatMap(node => node?.getBoundingClientRect().width ? [node.getBoundingClientRect()] : []);
+        return {
+          status: status?.textContent,
+          instructionFits: !!status && status.scrollWidth <= status.clientWidth + 1 && status.scrollHeight <= status.clientHeight + 1,
+          name: name?.textContent, title: name?.getAttribute('title'),
+          nameFits: !!name && (name.scrollWidth <= name.clientWidth + 1 || name.getAttribute('title') === name.textContent && getComputedStyle(name).textOverflow === 'ellipsis'),
+          connected: link?.querySelector('.ka-controller-word')?.textContent, role: link?.getAttribute('role'),
+          overlap: boxes.some((a, i) => boxes.slice(i + 1).some(b => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1)),
+        };
+      });
+      await check(`cook header status ${String(size.width)}`, () => { assert.equal(geometry.status, 'Cap · ○ to take'); });
+      await check(`cook header instructionFits ${String(size.width)}`, () => { assert.equal(geometry.instructionFits, true, JSON.stringify(geometry)); });
+      await check(`cook header nameFits ${String(size.width)}`, () => { assert.equal(geometry.nameFits, true, JSON.stringify(geometry)); });
+      await check(`cook header role ${String(size.width)}`, () => { assert.equal(geometry.role, 'status'); });
+      await check(`cook header connected ${String(size.width)}`, () => { assert.equal(geometry.connected, 'Connected'); });
+      await check(`cook header overlap ${String(size.width)}`, () => { assert.equal(geometry.overlap, false, JSON.stringify(geometry)); });
+    });
     await h.shot(`phone-remote-${String(size.width)}`,leader);
   }
   await resizeViewport(leader, {width:844,height:390});
@@ -66,4 +92,5 @@ export default async function cookPicker(h) {
   await enterLevelPlay(phones,h.host);
   await h.host.locator('.tr-cook-picker[hidden]').waitFor({state:'attached'});
   await h.shot('tv-round-picked-heads');
+  if (appFaults.length) throw new AggregateError(appFaults, 'T-09-cook-picker: App faults found; independent post-conditions completed');
 }

@@ -3803,3 +3803,177 @@ Validation passed with `VITEST_MAX_WORKERS=2` and
 design lint and the X-12 module load check (1/1). Only the X-12 script and
 this appended Round 76 note were edited. No UAT/perf, DOM tests, installs,
 network or git commands were run.
+
+## Round 78 — harness soft checks and independent steps
+
+Requirements: NFR-TEST, REL-004, REL-006 (UAT fault collection and evidence).
+Only the harness, core report formatter, harness unit tests and this appended
+note were changed. Existing slices retain their default hard-stop behaviour.
+
+API for later rounds:
+
+```js
+await h.step('Inspect results', async () => {
+  // Await each check: assertions may be synchronous or asynchronous.
+  await h.check('host heading', () => assert.equal(actualHeading, expectedHeading));
+  await h.check('phone score', async () => assert.equal(await readScore(), expectedScore));
+});
+await h.step('Separate scenario', async () => {
+  // Set up the state this scenario needs explicitly.
+}, 60000, { independent: true });
+```
+
+`check` must run inside a step. A thrown/rejected assertion records its label,
+active step, error/stack and fresh failure screenshots of every open observed
+page (including host, phones and auxiliary tabs), then continues. Successful
+checks add no failure. Keep navigation and prerequisite phase waits outside
+checks so their failures still stop the action. Await checks sequentially;
+checks do not return assertion values. Steps containing soft failures are
+marked failed without throwing at their boundary.
+
+The fourth step argument opts that step into recording a hard failure and
+returning `undefined` instead of rethrowing; code after the failing operation
+inside that action still stops. Later steps can run, with no room, browser,
+storage or application-state reset. Use this only for scenarios that can set
+up their own prerequisites. Overall aborts still propagate. Existing deadline
+semantics are unchanged: a deadline cannot cancel arbitrary JavaScript promises;
+scenario authors must avoid leaving background work after a timeout.
+
+The existing runner's final `assertNoUnexpectedErrors()` now also throws an
+AggregateError for deferred soft/independent failures, causing its existing
+failed-save and exit-code-1 path to run. Immediate browser-error checks remain
+at each step boundary. `run.json` contains `softFailures` (with screenshot
+filenames) and `independentFailures`; REPORT.md lists both, with links for
+soft-check evidence. No assertion or acceptance threshold was relaxed.
+
+### Close-out and Requests
+
+Harness/core unit tests: 41 passed, including repeated soft failures with host
+and phone screenshots, final validation rejection, default hard stop,
+independent continuation with unchanged state, overall abort propagation and
+REPORT.md/run.json contents. No browser UAT or performance runs, installs,
+network or git commands were used. Runtime adoption and visual review remain
+with the integrator. Validation completion is recorded below.
+
+Final validation: `pnpm exec tsc -b` and
+`pnpm exec tsc -b tsconfig.build.json` passed; changed-file ESLint passed with
+zero warnings; design lint passed (748 files). Commands used
+`PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false`, with `VITEST_MAX_WORKERS=2` for
+the targeted tests. Initial lint findings in the new code were corrected;
+the final targeted test run again passed all 41 tests.
+
+## Round 77 — one-pass stale-expectation sweep
+
+Requirements: NFR-TEST, CTRL-001/005/008, PLAT-020/022/023/025/030/034,
+RZ-001/010/013/015/016/031/032, TR-005/052/053/056/058/061/064.
+Read all ten requested slices through their final scenarios against the current
+app, the named decisions in the main worktree and the round-61/49 brief.
+The request's explicit no-git/no-UAT validation scope takes precedence over
+normal slice close-out commands. No app, harness or core file was edited.
+
+### Expectation changes
+
+Line numbers below refer to the resulting slice files. Rows labelled coverage
+add an explicit decided assertion where the previous script did not assess it.
+
+| Slice | Line | Old expectation | New expectation | Decision |
+| --- | --- | --- | --- | --- |
+| C-09 | 396 | Every Leave button has 21 px text, 55 px targets and a 21 px gap, including the compact remote header. | Compact header: 13 px text, targets at least 89×68, 8 px between header targets; lobby keeps 21 px text, 55 px targets and 21 px clearance. Check viewport containment and unclipped labels too. | D-407, D-413; retain D-433 nickname title/seat checks |
+| R-04 | 13 | Independent setup/value/geometry assertions stop the slice at the first failure. | Keep exact assertions and collect independent failures; category navigation/refusal acknowledgements remain hard prerequisites. No stale phone/TV copy found after the previous rounds. | D-355, D-375, D-402; NFR-TEST |
+| R-06 | 289 | Wait for visible `Connected` text. | Wait for the kit's `.ka-controller-link[role="status"]` and its `.ka-controller-word` state, which may be visually hidden. Do not use an image role from the lobby header. | D-413 |
+| R-19 | 35 | Accept `Continue`, `Circle to continue` or `○ Continue` as game-final leader status. | Exactly `○ Continue`; preserve exact personal Score in teams as well as FFA. | D-436 / pending C-95 |
+| R-19 | 328 | Platform Results checks controls but not the exact leader status; follower copy uses a substring match. | Exactly `○ Play again · ✕ Game picker`; followers exactly `R19Mango chooses`. | D-400/401, D-436 and requesting agent's C-95 ruling |
+| T-08 | 28 | Independent placement, label, dash and pause-remote assertions stop later post-conditions. | Preserve floors, labels and exact remote parts (including `console-menu-stick`); collect independent failures. Existing Paused status-span selector is correct and retained. | D-348, D-355; NFR-TEST |
+| X-11 | 455 | Results flow checks layout without checking exact game-final/platform status or the complete compact-stat format. | Game final `○ Continue`; platform leader `○ Play again · ✕ Game picker`; follower `<leader> chooses`; complete `Place … · Score …` format in teams. | D-378, D-400/401, D-436 / C-95 |
+| X-12 | 270, 288 | Find final stats inside `.ka-controller-header`; accept labels containing Place/Score. | Find `.phone-results-summary .phone-menu-stats`; assert exact team placing and this player's own Score, in both orientations, plus exact game-final leader/follower statuses. | D-378, D-436; existing C-68 stats placement |
+| X-13 | 82, 95, 416 | Co-op Start, team Start and Play again lead directly to the cook picker. | Acknowledge the real `Pick a level` region, choose the scenario's exact level/arena with the phone, then await the cook picker. Replay chooses arena-3 explicitly. | D-355, D-402; TR-054/061 existing selector flow |
+| X-13 | 444 | Read per-cook ranking `strong` elements as co-op result scores. | Assess shared points/stars, star headline, Cooks badges and unranked cook rows; record the shared winner-score text. Require every participating cook, including the bots in these scenarios, rather than silently dropping them to match the current result payload. | D-430; TR-005/053 |
+| T-09 | 2, 30 | Node helper imports end in `.js`; button count includes outgoing ghost layouts. | Extensionless Node helper imports; count only the live layout's two Take/Release buttons. | Round-49 brief; D-355 |
+| T-09 | 31 | A fitted layout and two buttons suffice; header overlap/instruction truncation are untested. | Independently check full `Cap · ○ to take`, no instruction overflow, nickname fit or title-preserving ellipsis, connection status and separated header columns at all existing sizes. | D-431–434 |
+| T-17 | 26 | Level helper always searches eight co-op levels and wraps modulo eight. | Use the rendered three-arena or eight-level catalogue, require the named selection and use that catalogue's count for movement. | D-402; TR-054/061 |
+| T-17 | 215 | Solo Results only confirms TV Play again and absence of a phone Play again button. | Retain those checks; also strictly assess co-op shared points/stars, headline, Cooks, unranked rows and exact platform Results phone status. | D-355, D-430, D-436 |
+
+### Independent fault collection
+
+All ten slices now use their `appFaults` aggregate for independent post-conditions.
+`tools/uat/postconditions.ts` adapts the concurrently added Round-78 `h.check`
+API: each failure retains its cause and descriptive label in the slice aggregate,
+and the harness records a failed step/check plus fresh screenshots. Calls made
+outside an existing step create a scoped check step. No harness/core edits were
+needed. Assertions, tolerances, score ledgers and controller inputs remain strict.
+Existence guards, navigation, authoritative input acknowledgements and phase
+waits needed by subsequent actions remain hard prerequisites; a failed check
+never manufactures the state needed by a later action.
+
+X-13's separate rooms/arena scenarios opt into independent steps because each
+sets up its own room. Its late-watcher/clock faults enter the outer aggregate
+instead of stopping before bot cleanup and later co-op scenarios. X-11 retains
+its existing scenario recovery and includes those scenario failures in the
+same final aggregate as post-condition failures. R-19's scoreboard follower
+stats no longer block later phone/Results checks on a missing Place label.
+C-09 identity, seat and Leave checks are independent of each other, as are
+T-09's individual header checks. The R-06 signal error registrations were
+already inside its running-join step; these are the only expected-error
+registrations in the ten slices. Their exact patterns, origin/endpoint scope
+and lifetime are unchanged; no new expected errors were added.
+
+D-435 changes tap admission in app code, not the expected visible result. Scripts
+continue to send real phone inputs and require authoritative acknowledgements;
+no broader retry, fabricated input, allowance for wrong-question answers or
+changed timing/acceptance threshold was introduced.
+
+### App faults found
+
+Source inspection only: no new runtime failure or visual acceptance is claimed.
+Keep these checks strict for the integrator/app owners:
+
+- **C-95 Results stats/status is still needed.**
+  `apps/web/src/phone.ts` (`createPhone`, control-message handling) retains only
+  stat blocks labelled Place/Score, whereas
+  `games/rabakz/src/rules/views.ts` (`playerView`) emits Team score and textual
+  Your points in teams. `apps/web/src/menu-controller.ts` (`selectionStatus`)
+  is not phase-gated, and `apps/web/src/phone-route.tsx` (`GamePage`) can retain
+  the setup status on Results, otherwise falling back to Watch the TV for a
+  leader. The exact game-final/platform statuses and personal team Score remain
+  strict in R-19/X-11/X-12/T-17. The named C-95 source path was unavailable in
+  this checkout; expectations follow the user's explicit decided behaviour.
+- **Follower scoreboard heading (Round 76 fault retained).**
+  `menu-controller.ts` (`gameplayWatchHeading` / `scoreboardRemote`) recognises
+  a scoreboard by a Continue control that audience filtering removes from a
+  follower's delivered layout. X-12 keeps exact `Watch the TV`, its team badge
+  and the private Place/Team score/Your points checks. Do not replace that
+  heading with the badge or with `<leader> chooses` on a scoreboard.
+- **D-430 co-op Results is absent from this checkout's renderer.**
+  `apps/web/src/results.tsx` (`Results`) still derives the headline/summary from
+  ranked winners and renders per-player places/scores without a co-op branch;
+  `games/tabao-rush/src/rules/game.ts` (`results`) already supplies `mode: coop`,
+  shared score and `extras.stars`. T-17 and X-13 now expose the missing shared
+  star presentation, Cooks badge group and unranked rows independently. The
+  co-op `results()` payload also filters out bots; X-13 retains the strict
+  every-cook badge/row count rather than accepting a single human row.
+- **Compact nickname title preservation needs integration.**
+  `packages/controller-kit/src/shell.ts` (`ControllerShell`) currently renders
+  the player `strong` without a title. When that name ellipsises, C-09's existing
+  D-433 assertion and T-09's new D-433/434 check correctly fail. Full names that
+  fit do not need a title. Header instruction overlap/overflow remains a strict
+  C-92/C-94 check; no CSS was changed here.
+- Previously recorded R-04 category pool/refusal, T-17 Ready-on-entry and R-19
+  winner-word wrapping checks remain strict. This static sweep does not assert
+  that those runtime faults have been fixed.
+
+### Close-out and Requests
+
+Validation with `VITEST_MAX_WORKERS=2` and
+`PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false`: both requested type-checks pass;
+ESLint on all ten changed slices and the new helper/test passes with zero
+warnings; all ten slice modules import; design lint passes. The targeted
+`tools/uat/postconditions.test.ts` test passes, proving synchronous/asynchronous
+fault retention and continuation to another phone check, with correct step
+scoping. Validation metadata is saved under
+`uat/evidence/X-14-uat-script-repairs/round-77/validation.json`.
+
+No UAT/perf, DOM tests, installs, network or git commands were run. No app code,
+shared tracker, lockfile, `tools/uat/harness.ts` or `tools/uat/core.ts` was edited.
+Integrator: integrate/review the named app fixes and Round-78 harness API before
+rerunning the affected slices; inspect every screenshot and the complete fault
+aggregate. Runtime/visual acceptance remains outstanding.
