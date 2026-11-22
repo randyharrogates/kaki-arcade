@@ -6,6 +6,8 @@ import { prepareController } from './controller.js';
 import type { Page, Locator } from 'playwright';
 import type { Harness } from './harness';
 
+// Preserve the two-argument cook helper API used by existing slices.
+export const selectionHarnesses = new WeakMap<Page, Harness>();
 export type RemoteKey = 'Up' | 'Down' | 'Left' | 'Right' | 'Circle' | 'Cross';
 export const visible = async (node: Locator): Promise<boolean> => await node.count() === 1 && await node.isVisible();
 /** PLAT-020/025, D-355: pure navigation decisions shared by UAT callers. */
@@ -34,18 +36,69 @@ export function remoteControl(phone: Page, key: RemoteKey): Locator {
  * with host keyboard input or infer acknowledgement from the remote mounting.
  */
 export async function remotePress(h: Harness, phone: Page, key: RemoteKey, done: () => Promise<boolean>, label: string): Promise<void> {
-  await withClockPaused(h.host, async () => {
+  selectionHarnesses.set(h.host, h);
+  await h.step(label, async () => {
+  let presses = 0;
+  try { await withClockPaused(h.host, async () => {
+    const before = ['Up', 'Down', 'Left', 'Right'].includes(key) ? await highlight(h.host, key) : null;
+    const validate = async () => {
+      if (!before || presses === 0) return;
+      await h.confirmStable(() => Promise.resolve(true));
+      const after = await highlight(h.host, key);
+      await h.check(`${label}: exactly one highlight step`, () => {
+        assert.ok(after?.group === before.group, 'Highlight group must remain mounted');
+        const direction = key === 'Up' || key === 'Left' ? -1 : 1;
+        const expected = before.expected ?? (before.wrap ? (before.index + direction + before.count) % before.count
+          : Math.max(0, Math.min(before.count - 1, before.index + direction)));
+        assert.equal(after.index, expected, `${label}: retry double-moved or overshot the highlight`);
+      });
+    };
     for (let attempt = 0; attempt < 5; attempt++) {
-      if (await done()) return;
+      if (await done()) { await validate(); return; }
       await h.until(async () => await done() || await visible(remoteControl(phone, key)), { label: `${label}: remote mounted`, timeoutMs: 15000 });
-      if (await done()) return;
+      if (await done()) { await validate(); return; }
       await prepareController(phone);
+      presses++;
       await remoteControl(phone, key).click();
-      try { await h.until(done, { label, timeoutMs: 1800 }); return; }
+      try { await h.until(done, { label, timeoutMs: 1800 }); await validate(); return; }
       catch (error) { if (!(error instanceof Error) || !error.message.includes('phase wait timed out')) throw error; }
     }
     assert.ok(await done(), `${label}: no host acknowledgement after five presses`);
+    await validate();
+  }); } finally { h.note(`${label} presses`, presses); }
   });
+}
+/** Lists whose arrows mean one adjacent item; capture the starting index across retries. */
+async function highlight(host: Page, key: RemoteKey) {
+  return host.evaluate(key => {
+    const vertical = key === 'Up' || key === 'Down';
+    const markers = [...document.querySelectorAll<HTMLElement>('.team-player')];
+    if (markers.length && !markers.some(n => n.getAttribute('data-held') === 'true')) {
+      const upper = Math.max(1, ...[0, 1].map(team => markers.filter(n => Number(n.dataset.team) === team).length));
+      const positions = markers.map((n, index) => ({ index, column: Number(n.dataset.team) % 2,
+        row: markers.filter(other => other.dataset.team === n.dataset.team && Number(other.dataset.seat) <= Number(n.dataset.seat)).length + (Number(n.dataset.team) > 1 ? upper + 2 : 0) }));
+      const index = markers.findIndex(n => n.dataset.focused === 'true');
+      const current = positions[index];
+      const destination = !current ? key === 'Up' ? [...positions].sort((a,b) => b.row-a.row || a.column-b.column)[0] : undefined
+        : !vertical ? positions.filter(p => p.column === (key === 'Left' ? 0 : 1)).sort((a,b) => Math.abs(a.row-current.row)-Math.abs(b.row-current.row) || a.row-b.row)[0] ?? current
+        : positions.filter(p => p.column === current.column && (key === 'Up' ? p.row < current.row : p.row > current.row)).sort((a,b) => key === 'Up' ? b.row-a.row : a.row-b.row)[0] ?? (key === 'Up' ? current : undefined);
+      return { group: 'team markers', index, count: markers.length, wrap: false, expected: destination?.index ?? -1 };
+    }
+    const groups = [
+      { selector: '.game-tile', wrap: true, vertical: false },
+      { selector: '.setup-mirror-row[data-focused]', wrap: false, vertical: true },
+      { selector: '.tv-setting-choices .tv-setting-option', wrap: false, vertical: true },
+      { selector: '.host-pause:not([inert]) button:not(:disabled):not([tabindex="-1"]), .host-pause:not([inert]) [role="slider"]', wrap: true, vertical: true },
+    ];
+    // Nested choice panels take precedence over their parent settings row.
+    for (const group of groups.reverse()) {
+      if (group.vertical !== vertical) continue;
+      const nodes = [...document.querySelectorAll(group.selector)].filter(n => n instanceof HTMLElement && n.offsetParent !== null);
+      const index = nodes.findIndex(n => n.getAttribute('data-focused') === 'true' || n === document.activeElement);
+      if (index >= 0) return { group: group.selector, index, count: nodes.length, wrap: group.wrap, expected: undefined };
+    }
+    return null;
+  }, key);
 }
 const expanded = (h: Harness) => h.host.locator('.game-tile[data-expanded="true"]');
 const rows = (h: Harness) => expanded(h).locator('.setup-mirror-row');
@@ -182,6 +235,7 @@ async function menuSnapshot(page: Page, key: string) {
 }
 /** Semantic names make migrations readable; every selection still uses the real phone remote. */
 export async function tvAction(h: Harness, phone: Page, action: string): Promise<void> {
+  selectionHarnesses.set(h.host, h);
   const host = h.host;
   const picker = () => visible(host.getByRole('main', { name: 'Game picker', exact: true }));
   if (action === 'Menu') {

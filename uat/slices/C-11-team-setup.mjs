@@ -51,13 +51,17 @@ export default async function teamSetup(h) {
     const done = async () => refused
       ? await h.host.getByRole('status').filter({ hasText: /can't leave Red: it needs at least one player/ }).count() === 1
       : await h.host.locator(`.team-player[data-seat="${String(seat)}"]`).getAttribute('data-team') === String(team);
+    let presses = 0;
+    try {
     for (let i = 0; i < 5; i++) {
       if (await done()) return;
+      presses++;
       await stick(phone, team ? 1 : -1, 0, 80);
       try { await h.until(done, { label: 'Own TV marker moves or is refused', timeoutMs: 1800 }); return; }
       catch (error) { if (!(error instanceof Error) || !error.message.includes('phase wait timed out')) throw error; }
     }
     assert.ok(await done());
+    } finally { h.note(`Own seat ${String(seat)} to team ${String(team)}${refused ? " refusal" : ""} presses`, presses); }
   }
   await h.step('Switch and refusal, then leader move', async () => {
     const strip = h.frameStrip('switch-arc', h.host, { frames: 6, everyMs: 100 });
@@ -120,8 +124,8 @@ export default async function teamSetup(h) {
         }));
         assert.deepEqual(clipped, [], 'Every TV move target fits every clipping ancestor');
         await h.shot(`move-players-${String(size.width)}`, h.host);
-        if (h.maxPhones === 8) await h.shot(`move-players-7-1-${String(size.width)}`, h.host);
-        if (h.maxPhones === 8 && size.width === 667) {
+        if (h.maxPhones === 4) await h.shot(`move-players-3-1-${String(size.width)}`, h.host);
+        if (h.maxPhones === 4 && size.width === 667) {
           await moveMarker(h, leader, 2, 1, true);
           assert.equal(await h.host.locator('.team-player[data-seat="2"]').getAttribute('data-team'), '0');
           await h.shot('move-players-refusal-667', h.host);
