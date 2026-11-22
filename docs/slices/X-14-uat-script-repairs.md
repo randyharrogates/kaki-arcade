@@ -2701,3 +2701,47 @@ passed; changed-file ESLint passed; design lint passed (748 files);
 loadcheck loaded all three changed slices. Both pnpm environment constraints
 were applied. Initial diagnostic typing/lint errors were corrected before
 the final successful checks.
+
+## Round 52 — C-29d production cook-picker entry
+
+Requirements: existing T-17 cook-picker scope (TR-064, CTRL-009); C-29d production
+controller-chip coverage retains its existing requirement scope.
+
+chooseLevel now checks player-visible readiness in both builds: all eight
+TV cook-card status elements are present, none says `✓ Taken · Seat 1`,
+and the leader phone controller heading contains `○ to take` without
+`Ready`. The heading is awaited until the cook-picker status arrives;
+Ready is also accepted by that wait so a fault reaches the assertion.
+A readiness fault still captures choose-level-ready-on-entry-app-fault.
+No readiness assertion was relaxed.
+
+The host __trView hook is detected before Choose. Only when present does
+the helper install/read window wire diagnostics or read/assert the view's
+first pick readiness. Missing-picker and readiness assertion messages name
+build=development or build=production; readiness failures include TV status
+texts and the phone heading, plus development diagnostics when available.
+Production no longer dereferences an absent view or installs the wire tap.
+
+Searched every --production occurrence in the integrator's
+/private/tmp/claude-502/-Users-randy-projects-personal-web-apps-kaki-arcade/beb0dc14-07ad-4c13-b9a2-b0c8b2f1fc75/scratchpad/rerun9.zsh.
+There is exactly one: line 16, C-29d-production-chip --production --phones 3
+--frames --timeout-min 20 --max-mb 32 --out rerun9-1122. That slice imports
+chooseLevel directly and calls it at line 71. Its module loads successfully;
+the absent-hook path now omits all view/wire reads. Runtime confirmation is
+pending the integrator's browser rerun, not claimed from static validation.
+
+### Close-out and Requests
+
+Validation passed with VITEST_MAX_WORKERS=2 and
+PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false: both pnpm exec tsc -b and
+pnpm exec tsc -b tsconfig.build.json; ESLint on T-17-one-level.mjs with
+zero warnings; design lint (748 files); loadcheck (2/2: T-17-one-level and
+C-29d-production-chip).
+
+No app code, dependencies, lockfile or shared trackers changed. The inherited
+round 49 brief forbids browser UAT, network, installs, DOM tests and git;
+no runtime evidence or pass is claimed. A read-only git status was run before
+reading that brief; no further git operations or commit were performed.
+Integrator: rerun the sole production caller above and its development
+counterpart, inspect the evidence, and retain/report any readiness app fault
+while continuing the remaining slices.
