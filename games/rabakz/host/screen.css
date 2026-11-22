@@ -215,7 +215,7 @@
 /* The body-font hint needs body leading in its own row: display leading leaves
    its font scroll box below the header. Trade the following 21px margin for
    8px so the taller row does not move the scoreboard towards the safe edge. */
-.rz-results:not([data-final]) .rz-header { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--ka-space-8); margin-bottom: var(--ka-space-8); }
+.rz-results:not([data-final]) .rz-header { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--ka-space-5); margin-bottom: var(--ka-space-13); }
 .rz-results:not([data-final]) .rz-header > :last-child { white-space: normal; overflow-wrap: anywhere; line-height: var(--ka-line-body); }
 
 /* PLAT-034, RZ-012: only obstructed team blocks narrow; grid corners stay fixed. */
