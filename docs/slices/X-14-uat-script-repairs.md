@@ -4747,3 +4747,54 @@ Changed-file ESLint and module-load check passed (1/1 modules). Commands used
 No UAT/perf, DOM tests, git commands, app edits or tools/uat edits performed.
 Integrator: rerun X-11 and review exact cook arrival/neutral behaviour and the
 portrait captures; static validation does not establish a browser pass.
+
+## Round 92 — X-13 bot cook selection and co-op results (TR-053, TR-005)
+
+### Classification (D-437)
+
+Reviewed X-14 rerun14-1122 REPORT.md lines 186–235, run.json and stills
+104-host-failure.png, 105-phone1-failure.png and 121-host-failure.png.
+
+- **Script fault — full-house Ready:** the human cursor is on Bun, already
+  taken by Bot 5; Cap is available. The app correctly refuses Circle.
+- **Stale expectation — toast-shift Cooks badges and cook list:** both expected
+  three results participants, but only the human is a results participant.
+  X-14 `games/tabao-rush/src/rules/cook-picker.ts:10–23` adds bots as simulation
+  players with `wok-bot-*` identities, spare seats and ready cook picks.
+  `src/rules/game.ts:216` explicitly filters bots from co-op results players;
+  `src/rules/versus.ts:124` does the same for versus results. The console
+  `apps/web/src/results.tsx:80,140,146,150` renders those reported players as
+  Cooks badges and list rows. D-430 changes co-op presentation to shared
+  score/stars and unranked cooks; it does not add simulation bots to results
+  participants. X-13's 3v3 results check tests the late human watcher's zero
+  score, not six bot-inclusive rows; T-17 calls `coopResults(host, 1, check)`
+  for its solo human. Thus 121's sole Cook 1 row agrees with the results
+  contract. No app fault established.
+- **D-437:** independent round steps and soft results checks already aggregate
+  failures; preserve them. Exact arrival and readiness are prerequisites and
+  remain hard checks. No new D-437 aggregation fault found.
+
+### Changes
+
+Every cook take in `ready` now derives an available target from public ready
+picks (prefer the human's assigned head), holds each cardinal stick leg until
+that exact tile, releases, waits for public direction zero, verifies the tile
+was retained, and checks availability immediately before Circle. This covers
+both bot rounds and all other calls to ready, following X-11 round 91.
+
+Both co-op bot rounds now require exactly one badge and one results row via
+`coopResults(host, 1, check)`, plus exactly the name `Cook 1`. Shared points,
+stars, headline, empty place/score columns and bot progress assertions stay
+strict. `tools/uat/postconditions.ts` needs no change for these failures.
+Its separate >4-player badge compaction is irrelevant to these one-human
+rounds; it was not changed.
+
+### Close-out and Requests
+
+Passed `pnpm exec tsc -b`, `pnpm exec tsc -b tsconfig.build.json`, changed-file
+ESLint, module-load check (1/1) and design lint. Commands used
+`VITEST_MAX_WORKERS=2 PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false`.
+No UAT/perf, DOM tests, git commands, dependencies, app code, tools/uat or
+other slices changed. Integrator: rerun the two bot rounds and visually review
+cook arrival/neutral and exact one-human results. Static checks are not a
+browser pass.
