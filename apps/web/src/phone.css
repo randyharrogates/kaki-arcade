@@ -362,3 +362,7 @@
   .phone-game-page[data-menu="true"] .ka-controller-word { display: none; }
   .phone-game-page[data-menu="true"] .ka-controller-link { gap: 0; }
 }
+
+/* RZ-012 / CTRL-002: a badge-only identity can use the empty heading track.
+   Keep C-74/C-75 heading and menu tracks unchanged. */
+.phone-game-page .ka-controller-shell .ka-controller-header:not(:has(.ka-controller-heading)):has(.ka-controller-badge) .ka-controller-player { grid-column: 1 / 3; }
