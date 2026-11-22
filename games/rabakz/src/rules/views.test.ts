@@ -306,7 +306,7 @@ it('RZ-016 places teams by team totals and marks free-for-all ties', () => {
         {kind:'stat',label:'Place',value:i === 2 ? '1st' : '2nd'},
         {kind:'text',tone:'body',text:i === 2 ? 'Blue team' : 'Red team'},
         {kind:'stat',label:'Team score',value:i === 2 ? 200 : 100},
-        {kind:'text',tone:'note',text:`Your points ${String(player.score)}`},
+        phase === 'over' ? {kind:'stat',label:'Score',value:player.score} : {kind:'text',tone:'note',text:`Your points ${String(player.score)}`},
       ]);
     }
   }
@@ -344,7 +344,7 @@ describe.each(['scoreboard', 'over'] as const)('RZ-016 / PLAT-022 %s score revis
     for (const player of state.players.slice(0, 2)) {
       const view = privateView(state, player.info.id);
       expect(view?.blocks).toContainEqual({ kind: 'stat', label: 'Team score', value: 100 });
-      expect(view?.blocks).toContainEqual({ kind: 'text', tone: 'note', text: `Your points ${String(player.score)}` });
+      expect(view?.blocks).toContainEqual(phase === 'over' ? { kind: 'stat', label: 'Score', value: player.score } : { kind: 'text', tone: 'note', text: `Your points ${String(player.score)}` });
       const changed = privateView({ ...state, teamScores: [150, 200] }, player.info.id);
       expect(changed?.blocks[0]).toEqual(view?.blocks[0]);
       expect(changed?.revision).not.toBe(view?.revision);
@@ -380,5 +380,15 @@ it('RZ-002 withholds attribution until the answer reveal', () => {
   expect(rabakz.publicView({ ...state, questions }).question?.picture).toEqual({ file: 'view.jpg', alt: 'A tower' });
   for (const phase of ['reveal', 'scoreboard', 'over'] as const) {
     expect(rabakz.publicView({ ...state, questions, phase }).question?.picture).toMatchObject({ credit: 'Getfunky Paris', licence: 'CC BY 4.0' });
+  }
+});
+
+it.each([false, true])('RZ-012 PLAT-022 D-312 final Results supplies personal Score with the correct place (teams=%s)', teams => {
+  const initial = twin({ ...options, players: 2 }).match.state;
+  const state: State = { ...initial, phase: 'over', teams, teamScores: [60, 60],
+    players: initial.players.map((p, i) => ({ ...p, score: 0, info: { ...p.info, team: i === 0 ? 0 : 1 } })) };
+  for (const player of state.players) {
+    const stats = privateView(state, player.info.id)?.blocks.flatMap(block => block.kind === 'stat' && (block.label === 'Place' || block.label === 'Score') ? [{ label: block.label, value: block.value }] : []);
+    expect(stats).toEqual([{ label: 'Place', value: '=1st' }, { label: 'Score', value: 0 }]);
   }
 });

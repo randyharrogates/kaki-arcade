@@ -61,7 +61,10 @@ export function dispatchMenuKey(key: string, leader: boolean, paused: boolean, w
 
 /** PLAT-022 / D-377: only the scoreboard's waiting audience gets this play heading. */
 export function gameplayWatchHeading(view: PhoneView): string | undefined {
-  return !view.leader && scoreboardRemote(view) ? 'Watch the TV' : undefined;
+  if (view.leader || view.phase !== 'playing') return undefined;
+  // The explicit header survives delivery's audience filtering of Continue.
+  const heading = view.gameLayout?.controls.find(c => c.id === 'header-heading' && c.kind === 'text');
+  return heading?.kind === 'text' ? heading.text : scoreboardRemote(view) ? 'Watch the TV' : undefined;
 }
 
 /** Shared by the route and non-DOM gameplay-layout checks. */
@@ -78,6 +81,7 @@ export function controllerLayout(view: PhoneView): Layout | null | undefined {
 
 /** D-355: a single status accompanies the controller, never a phone picker. */
 export function selectionStatus(view: PhoneView): string | null {
+  if (view.phase !== 'lobby') return null;
   const setup = view.teamSetup;
   if (setup?.screen === 'teams') {
     // PLAT-025: the TV keeps the full explanation; the phone names the refusal first.

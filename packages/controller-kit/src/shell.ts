@@ -35,7 +35,7 @@ export function ControllerShell(props: ControllerShellProps) {
       h('div', { class: 'ka-controller-player' },
         h('span', { class: 'ka-controller-seat', style: { backgroundColor: model.colour } }, model.seat),
         h('strong', { title: model.name }, model.name),
-        props.badge && h('span', { class: 'ka-controller-badge', style: { backgroundColor: COLOUR_TOKENS[props.badge.colour] }, title: props.badge.text }, h('span', { class: 'ka-controller-badge-label' }, props.badge.text))),
+        props.badge && h('span', { class: 'ka-controller-badge', style: { backgroundColor: COLOUR_TOKENS[props.badge.colour] }, title: props.badge.text, 'aria-label': props.badge.text, 'data-short-label': props.badge.text.slice(0, 1) }, h('span', { class: 'ka-controller-badge-label' }, props.badge.text))),
       h('div', { class: 'ka-controller-connection' },
         props.heading && h('span', { class: 'ka-controller-heading', title: typeof props.heading === 'string' ? props.heading : undefined }, props.heading),
       h('span', { class: 'ka-controller-link', role: 'status', 'aria-label': model.word },

@@ -20,7 +20,7 @@ it('RZ-032 winner words stay whole inside the 1080p safe area, including team an
       import { resultsBoard } from '${path('../../../games/peek-poker/host/results.ts')}';
       import { scenario } from '${path('../../../games/peek-poker/host/scenarios.ts')}';
       import { peekPoker } from '${path('../../../games/peek-poker/src/index.ts')}';
-      window.draw = (name, game, team) => {
+      window.draw = (name, game, team, coop = false, stars = 0) => {
         render(null, document.body); document.body.replaceChildren();
         if (game === 'peek-poker') {
           const root = document.createElement('div'); root.className = 'pp-results'; root.style.display = 'grid'; document.body.append(root);
@@ -29,7 +29,8 @@ it('RZ-032 winner words stay whole inside the 1080p safe area, including team an
           resultsBoard(root, peekPoker.publicView(state), true); return;
         }
         const room = applyPhoneEvent(createRoom(), { deviceId:'d', connectionId:'a' }, { type:'join', name, seatToken:'a'.repeat(32) }, 0).state;
-        const results = { mode:team ? 'teams' : 'players', players:[{id:'seat-1',score:100,place:1,joinedMidGame:false}],
+        const results = { mode:coop ? 'coop' : team ? 'teams' : 'players',
+          ...(coop ? {score:4,extras:{stars}} : {}), players:[{id:'seat-1',score:100,place:1,joinedMidGame:false}],
           ...(team ? {teams:[{team:0,score:100,place:1}]} : {}) };
         render(h(Results, {room, session:{gameId:game,view:null,results},keyboard:false,back:()=>{},again:()=>{}}), document.body);
       };
@@ -72,6 +73,37 @@ it('RZ-032 winner words stay whole inside the 1080p safe area, including team an
               words.every(({ rects, clipped }) => rects.every(r => clipped || r.left >= 55 && r.right <= innerWidth - 55)),
             readable: parseFloat(getComputedStyle(node).fontSize) >= 34 };
         })).toEqual({ whole: true, safe: true, readable: true });
+      }
+    }
+    // C-95 / TR-005 PLAT-025: each co-op score phrase must occupy one line.
+    for (const [width, height] of [[1920, 1080], [1280, 720], [3840, 2160]] as const) {
+      await page.setViewportSize({ width, height });
+      await page.evaluate(scale => { document.documentElement.style.setProperty('--screen-scale', String(scale)); }, height / 1080);
+      for (const stars of [0, 1, 2, 3]) {
+        await page.evaluate(stars => {
+          (Reflect.get(window, 'draw') as (...args: [string, string, boolean, boolean, number]) => void)('Cook 1', 'tabao-rush', false, true, stars);
+        }, stars);
+        await page.evaluate(() => document.fonts.ready);
+        expect(await page.locator('.coop-score-phrase').allTextContents()).toEqual(['4 points', `${String(stars)} of 3 stars`]);
+        expect(await page.locator('.results-winner').evaluate(column => {
+          const bounds = column.getBoundingClientRect();
+          const scale = innerHeight / 1080;
+          const phrases = [...column.querySelectorAll('.coop-score-phrase')];
+          return {
+            // Preserve the existing 1 : 1.618 column split and 55 px gap.
+            width: Math.abs(bounds.width / scale - (1920 - 110 - 55) / 2.618) < 1,
+            whole: phrases.every(phrase => {
+              const range = document.createRange(); range.selectNodeContents(phrase);
+              const rects = [...range.getClientRects()].filter(rect => rect.width > 0);
+              return rects.every(rect => Math.abs(rect.top - (rects[0]?.top ?? rect.top)) < 1 &&
+                rect.left >= bounds.left - 1 && rect.right <= bounds.right + 1);
+            }),
+            safe: [...column.children].every(child => {
+              const rect = child.getBoundingClientRect();
+              return rect.top >= 55 * scale - 1 && rect.bottom <= innerHeight - 55 * scale + 1;
+            }),
+          };
+        })).toEqual({ width: true, whole: true, safe: true });
       }
     }
   } finally { await browser.close(); }
