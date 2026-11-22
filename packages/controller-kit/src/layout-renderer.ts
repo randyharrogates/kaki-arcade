@@ -1,4 +1,5 @@
 /// <reference lib="dom" />
+import { headerZones } from './remote-geometry';
 import { createElement as h } from 'preact';
 import type { ComponentChildren } from 'preact';
 import { useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
@@ -216,9 +217,11 @@ export function LayoutEngine(props: LayoutEngineProps) {
     document.fonts.addEventListener('loadingdone',measure);
     return () => { active = false; observer.disconnect(); document.fonts.removeEventListener('loadingdone',measure); };
   }, [presentation,props.area.width,props.isLeader]);
+  const [zones,setZones] = useState<ReturnType<typeof headerZones>>([]);
   const statusHeight = motionStatusHeight(props.layout,props.isLeader ?? false);
-  const placement = placeController(props.layout,props.privateView,props.area,props.isLeader ?? false,optionWidths,props.viewport,statusHeight);
+  const placement = placeController(props.layout,props.privateView,props.area,props.isLeader ?? false,optionWidths,props.viewport,statusHeight,zones);
   const metrics = placement.metrics;
+  const panelHeight = placement.panel?.height ?? 0;
   // D-328: when a browser's own bars leave less room than the layout's floors need (landscape
   // Safari with tabs), shrink the whole controller evenly so nothing is cut off.
   const needed = placement.required;
@@ -447,7 +450,31 @@ export function LayoutEngine(props: LayoutEngineProps) {
     snapshot.current = null;
   }, [transition]);
   useLayoutEffect(() => () => { layoutFade.current?.(); privateFades.current.forEach(finish => { finish(); }); root.current?.parentElement?.querySelectorAll('.ka-layout-ghost, .ka-private-ghost').forEach(el => { el.remove(); }); }, []);
-  return h('div', { ref:root, class:'ka-layout-engine', 'data-picture-grid': String(props.layout.controls.some(c => c.kind === 'grid' && c.cells.some(cell => cell.image))), 'data-fits':String(placement.fits && panelFits), 'data-margin':String(placement.margin), 'data-gap':String(placement.gap), style:{ width:`${String(props.area.width)}px`,height:`${String(props.area.height)}px`, ...(fitScale < 1 ? { transform:`translate(${String(fit.left)}px, ${String(fit.top)}px) scale(${String(fitScale)})`, transformOrigin:'top left' } : {}), '--layout-margin':`var(--ka-space-${String(placement.margin)})`, '--layout-gap':`var(--ka-space-${String(placement.gap)})`, '--layout-grid-gap':`var(--ka-space-${String(placement.gap === 5 ? 5 : 8)})` }, 'data-revision':props.layout.revision }, h('div', { class:'ka-layout-surface-clip', 'aria-hidden':'true' }, h('div', { class:'ka-layout-surface' })), statusHeight > 0 && h(MotionParts, { statusBox:placement.status ?? undefined, layout:props.layout, leader:props.isLeader ?? false, output:props.onOutput, onReady:() => { const first = root.current?.querySelector<HTMLElement>('.ka-layout-part :is(button:not(:disabled), [tabindex], .ka-stick, [data-kind=swipe] > div)'); if (first) { if (!first.matches('button, [tabindex]')) first.tabIndex = -1; first.focus(); } } }), placement.panel && metrics && placement.fits && h('section',{ class:'ka-private-panel','aria-label':'Private display',style:{ flexDirection:metrics.widths ? 'row' : 'column',left:`${String(placement.panel.left)}px`,top:`${String(placement.panel.top)}px`,width:`${String(placement.panel.width)}px`,height:`${String(placement.panel.height)}px` } },...privateBlocks(props.privateView,props.isLeader ?? false).map((block,index) => h('div',{ key:index,class:'ka-private-block',style:{ ...(metrics.widths ? { width:`${String(metrics.widths[index] ?? 0)}px` } : {}),height:`${String(metrics.heights[index] ?? 0)}px`,...(block.kind === 'grid' ? { width:`${String(((metrics.heights[index] ?? 0)-(block.rows-1)*(placement.gap === 5 ? 5 : 8))/block.rows*block.cols+(block.cols-1)*(placement.gap === 5 ? 5 : 8))}px`,alignSelf:'center' } : {}),...(block.kind === 'cards' ? { width:`${String(block.cards.length*(metrics.heights[index] ?? 0)*PHONE.card.width/PHONE.card.height+Math.max(0,block.cards.length-1)*placement.gap)}px`,alignSelf:'center' } : {}), '--private-card-type':`var(--ka-phone-type-${(metrics.heights[index] ?? 0) < PHONE.card.height ? '21' : '34'})`, '--private-title-padding':metrics.widths && placement.panel.height === space[34] ? '0px' : 'var(--ka-space-5)', '--private-stat-value':`var(--ka-phone-type-${String(metrics.steps[index] ?? 21)})`  } },h(PrivateBlock,{ block,layout:props.layout,gap:placement.gap,images:props.images })))), ...placement.parts.map(p => h('div', { key:`${p.control.id}:${p.control.kind}${p.control.kind === 'button' ? p.control.button : ''}`, 'data-part':p.control.id, 'data-highlighted':String(p.control.highlighted === true), class:'ka-layout-part', style:{ ...layoutPartStyle(p), '--control-size':`${String((p.width-2*placement.gap)/3)}px`, '--control-height':`${String((p.height-2*placement.gap)/3)}px` } },h(Part,{ control:p.control,layout:props.layout,output:props.onOutput,width:p.width,height:p.height,gap:placement.gap,images:props.images }))));
+  useLayoutEffect(() => {
+    const node = root.current;
+    const header = node && 'closest' in node ? node.closest('.ka-controller-shell')?.querySelector('.ka-controller-header') : null;
+    const play = node?.parentElement;
+    if (!header || !play) return;
+    const measure = () => {
+      const origin = play.getBoundingClientRect();
+      const targets = [...header.querySelectorAll('button')].flatMap(button => {
+        const box = button.getBoundingClientRect(), after = getComputedStyle(button,'::after');
+        if (!box.width || after.content === 'none') return [];
+        const left = box.left+button.clientLeft+parseFloat(after.left), top = box.top+button.clientTop+parseFloat(after.top);
+        const x = Math.min(left,box.left), y = Math.min(top,box.top);
+        return [{left:x,top:y,width:Math.max(box.right,left+parseFloat(after.width))-x,height:Math.max(box.bottom,top+parseFloat(after.height))-y}];
+      });
+      const next = headerZones(targets,origin);
+      setZones(old => JSON.stringify(old) === JSON.stringify(next) ? old : next);
+    };
+    measure();
+    const resize = new ResizeObserver(measure);
+    resize.observe(header); resize.observe(play);
+    const mutation = new MutationObserver(measure);
+    mutation.observe(header,{childList:true,subtree:true,characterData:true,attributes:true});
+    return () => { resize.disconnect(); mutation.disconnect(); };
+  }, [props.area.width,props.area.height,props.layout,props.isLeader]);
+  return h('div', { ref:root, class:'ka-layout-engine', 'data-picture-grid': String(props.layout.controls.some(c => c.kind === 'grid' && c.cells.some(cell => cell.image))), 'data-fits':String(placement.fits && panelFits), 'data-margin':String(placement.margin), 'data-gap':String(placement.gap), style:{ width:`${String(props.area.width)}px`,height:`${String(props.area.height)}px`, ...(fitScale < 1 ? { transform:`translate(${String(fit.left)}px, ${String(fit.top)}px) scale(${String(fitScale)})`, transformOrigin:'top left' } : {}), '--layout-margin':`var(--ka-space-${String(placement.margin)})`, '--layout-gap':`var(--ka-space-${String(placement.gap)})`, '--layout-grid-gap':`var(--ka-space-${String(placement.gap === 5 ? 5 : 8)})` }, 'data-revision':props.layout.revision }, h('div', { class:'ka-layout-surface-clip', 'aria-hidden':'true' }, h('div', { class:'ka-layout-surface' })), statusHeight > 0 && h(MotionParts, { statusBox:placement.status ?? undefined, layout:props.layout, leader:props.isLeader ?? false, output:props.onOutput, onReady:() => { const first = root.current?.querySelector<HTMLElement>('.ka-layout-part :is(button:not(:disabled), [tabindex], .ka-stick, [data-kind=swipe] > div)'); if (first) { if (!first.matches('button, [tabindex]')) first.tabIndex = -1; first.focus(); } } }), placement.panel && metrics && placement.fits && h('section',{ class:'ka-private-panel','aria-label':'Private display',style:{ flexDirection:metrics.widths ? 'row' : 'column',left:`${String(placement.panel.left)}px`,top:`${String(placement.panel.top)}px`,width:`${String(placement.panel.width)}px`,height:`${String(placement.panel.height)}px` } },...privateBlocks(props.privateView,props.isLeader ?? false).map((block,index) => h('div',{ key:index,class:'ka-private-block',style:{ ...(metrics.widths ? { width:`${String(metrics.widths[index] ?? 0)}px` } : {}),height:`${String(metrics.heights[index] ?? 0)}px`,...(block.kind === 'grid' ? { width:`${String(((metrics.heights[index] ?? 0)-(block.rows-1)*(placement.gap === 5 ? 5 : 8))/block.rows*block.cols+(block.cols-1)*(placement.gap === 5 ? 5 : 8))}px`,alignSelf:'center' } : {}),...(block.kind === 'cards' ? { width:`${String(block.cards.length*(metrics.heights[index] ?? 0)*PHONE.card.width/PHONE.card.height+Math.max(0,block.cards.length-1)*placement.gap)}px`,alignSelf:'center' } : {}), '--private-card-type':`var(--ka-phone-type-${(metrics.heights[index] ?? 0) < PHONE.card.height ? '21' : '34'})`, '--private-title-padding':metrics.widths && panelHeight === space[34] ? '0px' : 'var(--ka-space-5)', '--private-stat-value':`var(--ka-phone-type-${String(metrics.steps[index] ?? 21)})`  } },h(PrivateBlock,{ block,layout:props.layout,gap:placement.gap,images:props.images })))), ...placement.parts.map(p => h('div', { key:`${p.control.id}:${p.control.kind}${p.control.kind === 'button' ? p.control.button : ''}`, 'data-part':p.control.id, 'data-highlighted':String(p.control.highlighted === true), class:'ka-layout-part', style:{ ...layoutPartStyle(p), '--control-size':`${String((p.width-2*placement.gap)/3)}px`, '--control-height':`${String((p.height-2*placement.gap)/3)}px` } },h(Part,{ control:p.control,layout:props.layout,output:props.onOutput,width:p.width,height:p.height,gap:placement.gap,images:props.images }))));
 }
 
 /** One local linear animation; label and reduced-motion steps share second boundaries. */

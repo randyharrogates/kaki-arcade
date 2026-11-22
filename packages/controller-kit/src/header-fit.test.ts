@@ -1,8 +1,9 @@
+import { layoutFit } from './layout-fit';
 import { expect, it } from 'vitest';
-import { remoteArea, headerAction, remoteFrameStyle, surfaceBox, remoteHeader, remoteWake, remotePlayInset } from './remote-geometry';
+import { remoteArea, headerAction, remoteFrameStyle, surfaceBox, remoteHeader, remoteWake, remotePlayInset, headerZones } from './remote-geometry';
 import { readFileSync } from 'node:fs';
 import { placeController } from './private-panel';
-import type { Layout } from './layout-types';
+import type { Layout, PrivateView } from './layout-types';
 
 const layouts: Layout[] = [
   { revision: 1, controls: [
@@ -157,4 +158,49 @@ it('CTRL-001 CTRL-005 TR-061 TR-064 C-75 limits portrait status precedence to me
     '.phone-game-page[data-menu="true"] .ka-controller-shell .ka-controller-header:has(.ka-controller-heading) .ka-controller-link',
   ]);
   expect(rule[2]).toContain('grid-column: 3; grid-row: 1;');
+});
+
+it('CTRL-001 CTRL-002 CTRL-005 D-441 zones preserve baseline scale across the remote matrix', () => {
+  const failures:string[] = [];
+  const wok:Layout = {revision:1,controls:[{kind:'stick',id:'move'},...(['face-top','face-left','face-right','face-bottom'] as const).map(button => ({kind:'button' as const,id:button,button,label:'Action'}))]};
+  for (const [width,height] of ([[568,320],[667,375],[844,390],[932,430],[390,844],[360,780]] as const)) for (const leader of [false,true]) for (const wide of [false,true]) for (const wake of [false,true]) for (const safe of [{top:0,left:0,right:0,bottom:0},{top:8,left:8,right:8,bottom:8}]) {
+    const viewport = {width,height}, area = remoteArea(viewport,wake,safe);
+    const answers:Layout = {revision:1,controls:[{kind:'timer',id:'time',remainingMs:1000,totalMs:1000},...(layouts[1]?.controls ?? [])]};
+    const scenarios = [...layouts,wok].map(layout => ({layout,view:null as PrivateView | null}));
+    scenarios.push({layout:answers,view:{revision:1,blocks:[{kind:'text',text:'Score 0'}]}});
+    for (const [index,{layout,view}] of scenarios.entries()) {
+      const targets = [headerAction(area.left+area.width-13-89,89).target, ...(leader ? [index === 4 ? headerAction(area.left+area.width-89-21-144,144).target : headerAction(area.left+area.width-13-2*89-8,89).target] : [])].map(t => ({...t,top:t.top+safe.top}));
+      const zones = headerZones(targets,area);
+      const widths = wide ? {lock:233} : {};
+      const baseline = placeController(layout,view,area,leader,widths,viewport);
+      const result = placeController(layout,view,area,leader,widths,viewport,0,zones);
+      const fit = layoutFit(area,result.required), before = layoutFit(area,baseline.required);
+      expect(fit.scale).toBe(before.scale);
+      // Freeze the known fitting landscapes, independently of the zone-free path.
+      if (width > height && safe.top === 0 && (index !== 2 || width >= 667)) expect(fit.scale).toBe(1);
+      if (before.scale === 1) expect(fit.scale).toBe(1);
+      if (index === 2 && width === 568 && safe.top === 0 && !wake) expect(fit.scale).toBeGreaterThanOrEqual(249/295);
+      for (const p of result.parts) {
+        const original = baseline.parts.find(part => part.control.id === p.control.id);
+        if (!original) throw new Error('Missing baseline part');
+        if (p.control.kind !== 'button' && p.control.kind !== 'stick' && p.control.kind !== 'timer') {
+          expect(p.width).toBe(original.width);
+          expect(p.height).toBe(original.height);
+        }
+        if (p.control.kind === 'stick') expect(p.height).toBeGreaterThanOrEqual(index === 4 ? width >= 844 ? 110 : 89 : 178);
+      }
+      for (const p of result.parts) for (const z of zones) {
+        const box = {left:fit.left+p.left*fit.scale,top:fit.top+p.top*fit.scale,width:p.width*fit.scale,height:p.height*fit.scale};
+        if (box.left+box.width > z.left+0.001 && box.left < z.left+z.width-0.001 && box.top+box.height > z.top+0.001 && box.top < z.top+z.height-0.001) failures.push(JSON.stringify({width,height,leader,wide,wake,safe,index,part:p.control.id,box,z}));
+      }
+    }
+  }
+  expect(failures).toEqual([]);
+});
+
+it('CTRL-001 D-441 models the border-relative target rather than the old 0–68 box', () => {
+  const action = headerAction(0,89);
+  expect(action.target.top).toBe(3);
+  expect(action.target.top+action.target.height).toBe(71);
+  expect(headerZones([action.target],{left:0,top:0})[0]).toEqual({left:-21,top:-18,width:131,height:110});
 });

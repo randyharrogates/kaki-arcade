@@ -675,3 +675,25 @@ it.each(['options', 'grid'] as const)('C-79 emits two choices from overlapping p
     expect(output).toHaveBeenCalledTimes(2);
   } finally { if (typeof dispose === 'function') dispose(); }
 });
+
+it('CTRL-001 CTRL-002 D-441 measures header pseudo targets against the unscaled play origin', () => {
+  const disconnect = vi.fn();
+  const observe = vi.fn();
+  vi.stubGlobal('ResizeObserver',class { observe = observe; disconnect = disconnect; });
+  vi.stubGlobal('MutationObserver',class { observe = observe; disconnect = disconnect; });
+  const button = {clientLeft:3,clientTop:3,getBoundingClientRect:() => ({left:458,top:16,right:547,bottom:50,width:89,height:34})};
+  vi.stubGlobal('getComputedStyle',vi.fn(() => ({content:'""',left:'0px',top:'-8px',width:'83px',height:'68px'})));
+  const header = {querySelectorAll:() => [button]};
+  const play = {getBoundingClientRect:() => ({left:8,top:79})};
+  engine({revision:1,controls:[]});
+  const root = hooks.refs[0];
+  if (!root) throw new Error('Missing engine root');
+  root.current = {parentElement:play,closest:() => ({querySelector:() => header})};
+  const stop = hooks.effects.at(-1)?.();
+  const update = hooks.updates.at(-1) as (old:unknown[]) => unknown[];
+  expect(update([])).toEqual([{left:429,top:-89,width:131,height:110}]);
+  expect(observe).toHaveBeenCalledWith(header);
+  expect(observe).toHaveBeenCalledWith(play);
+  stop?.();
+  expect(disconnect).toHaveBeenCalledTimes(2);
+});

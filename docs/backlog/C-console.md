@@ -264,3 +264,5 @@ that cannot reach the host directly. The fourth review's open items, to brief on
 | C-96 | Teams scoreboard leader header: team chip overlaps or is clipped behind the status at 390×844 (C-95 DOM check) | PLAT-022, CTRL-001, RZ-012 | C-95 | — | merged (D-438) |
 | C-97 | Wok Kaki versus: a mid-round joiner waits for the lobby instead of watching (TR-056; rerun 12 X-13) | TR-056, TR-052, PLAT-034 | X-13 | — | merged (D-439) |
 | C-98 | Tied placings on the platform Results and phones show a bare place, not "=" (rerun 13 R-19) | RZ-016 | — | — | merged (D-440) |
+| C-99 | Rabakz answers pressed on the displayed layout are refused as superseded when the question has just closed; RZ-006's 0.25 s simultaneous-correct window never reaches the game (X-08 soak30m round 25) | RZ-006, PERF-030 | C-93 | — | open |
+| C-100 | Short-landscape leader remote: Choose sits within ~9–18 px of the header Leave's 89×68 target (21 px decided) (rerun 14 C-09, round 89) | CTRL-005, PLAT-022 | — | — | merged (D-441) |

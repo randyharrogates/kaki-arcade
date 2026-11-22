@@ -1,4 +1,4 @@
-import { space, lineHeight } from '@kaki/ui';
+import { space, lineHeight, EDGE_WIDTH } from '@kaki/ui';
 import type { Size } from '@kaki/ui';
 type Box = Size & { left: number; top: number };
 export const remoteHeader = space[34] + 2 * space[8];
@@ -10,10 +10,10 @@ export function remoteArea(viewport: Size, wake: boolean, safe = { top: 0, right
     width: viewport.width - safe.left - safe.right,
     height: viewport.height - safe.top - safe.bottom - remoteHeader - Math.max(remotePlayInset, wake ? remoteWake : 0) };
 }
-/** Visual action stays in the bar; its transparent target ends above the reserved play inset. */
+/** The pseudo target is positioned against the inside of the action border. */
 export function headerAction(left: number, width: number) {
   return { visual: { left, top: space[8], width: Math.max(width, space[89]), height: space[34] },
-    target: { left, top: 0, width: Math.max(width, space[89]), height: space[55] + space[13] } };
+    target: { left, top: space[8] + EDGE_WIDTH - space[8], width: Math.max(width, space[89]), height: space[55] + space[13] } };
 }
 /** Copy the shell's painting origin, never its overflowing border box. */
 export function surfaceBox(origin: Box, box: Box, position: string) {
@@ -30,4 +30,10 @@ export function remoteFrameStyle() {
   return { '--remote-play-inset': `${String(remotePlayInset)}px`, '--remote-header-height': `${String(remoteHeader)}px`, '--remote-wake-height': `${String(remoteWake)}px`,
     '--remote-action-top': `${String(action.visual.top)}px`, '--remote-action-height': `${String(action.visual.height)}px`,
     '--remote-action-target': `${String(action.target.height)}px` };
+}
+
+/** D-441: viewport targets become play-local exclusion zones, including clearance. */
+export function headerZones(targets: readonly Box[], origin: { left:number; top:number }): Box[] {
+  return targets.map(target => ({ left:target.left-origin.left-space[21],
+    top:target.top-origin.top-space[21], width:target.width+2*space[21], height:target.height+2*space[21] }));
 }
