@@ -15,6 +15,7 @@ export { CATEGORY_DATA, QUESTION_DATA, DEFAULT_SETTINGS } from './rules/model';
 
 export const rabakz: GameModule<State, Settings, ReturnType<typeof publicView>> = {
   meta,
+  retiredTaps: true,
   actionReason: (state, action) => actionReason(state, action, true),
   actionOutcome(before, after, action) {
     if (action.control !== 'answer') return null;

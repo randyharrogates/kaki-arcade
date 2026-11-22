@@ -120,7 +120,7 @@ it('PLAT-011 removing a running player invokes the existing game leave path once
 it.each(['disabled', 'removed', 'kind', 'audience', 'changed-back'] as const)('C-60 pruned session revision refuses %s (PLAT-030, CTRL-001)', change => {
   let changed = false;
   let restored = false;
-  const game = { ...fixture, controllerLayout: (st: FixtureState): ControllerLayout => ({ revision: 0,
+  const game = { ...fixture, actionReason: () => null, controllerLayout: (st: FixtureState): ControllerLayout => ({ revision: 0,
     controls: changed && change === 'removed' ? [] : changed && change === 'kind' ? [{ kind: 'swipe', id: 'pick' }] : [{
       kind: 'options', id: 'pick', ...(changed && change === 'audience' ? { audience: 'not-leader' as const } : {}),
       options: [{ id: changed && !restored && change === 'changed-back' ? 'other' : 'yes', label: `Yes ${String(st.step)}`,

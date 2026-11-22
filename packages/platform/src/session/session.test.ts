@@ -353,7 +353,7 @@ it.each(['unchanged', 'disabled', 'absent', 'descriptor'] as const)('C-49 game r
   s.transport.tap('c1', 'answer', 0, '0'); s.frame();
   s.transport.tap('c2', 'answer', 0, '3'); s.frame();
   expect(s.session.state?.actions).toEqual((change === 'unchanged') ? ['seat-1:answer:0', 'seat-2:answer:3'] : ['seat-1:answer:0']);
-  expect(s.session.tapDrops.superseded).toBe(0); // Retained taps reach the game gate, which defaults to closed.
+  expect(s.session.tapDrops.superseded).toBe(change === 'unchanged' ? 0 : 1); // D-444: no retired-layout opt-in.
   if (change === 'unchanged') expect(s.log[1]?.actions[0]?.revision).toBe(1);
 });
 
@@ -424,7 +424,7 @@ it('C-80 a step failure does not report already-refused queued taps twice (PLAT-
 });
 
 it.each(['inside', '499', '501', 'outside', 'missing', 'disabled', 'older'] as const)('C-99 platform retained layout %s (PLAT-030)', scenario => {
-  const game = { ...fixture, actionReason: () => null,
+  const game = { ...fixture, retiredTaps: true, actionReason: () => null,
     controllerLayout: (state: FixtureState): ControllerLayout => ({ revision: state.step < -99 ? 0 : scenario === 'older' ? state.step + 100 : 1,
       controls: state.step < -99 ? [{ kind: 'options', id: 'answer', options: [{ id: 'yes', label: 'Yes', ...(scenario === 'disabled' ? { state: 'disabled' as const } : {}) }] }] : [] }) };
   const s = setup(2, game, 100);
@@ -432,10 +432,30 @@ it.each(['inside', '499', '501', 'outside', 'missing', 'disabled', 'older'] as c
   if (scenario === 'outside') run(s, 31);
   if (scenario === '499' || scenario === '501') s.frame(Number(scenario));
   if (scenario === 'older') s.frame();
-  s.transport.tap('c2', scenario === 'missing' ? 'missing' : 'answer', 0, 'yes'); s.frame();
+  s.transport.receive({ type: 'tap', connectionId: 'c2', receivedAt: scenario === '499' ? STEP_MS + 499 : STEP_MS, action: { control: scenario === 'missing' ? 'missing' : 'answer', revision: 0, value: 'yes' } }); s.frame();
   if (scenario === 'inside' || scenario === '499') {
     expect(s.log.find(t => t.actions.length)?.actions[0]).toMatchObject({ revision: 0, retired: true, receivedAt: scenario === 'inside' ? STEP_MS : STEP_MS + 499 });
     expect(s.session.state?.actions).toEqual(['seat-2:answer:yes']);
   } else expect(s.session.state?.actions).toEqual([]);
+  s.session.dispose();
+});
+
+it.each([undefined, 10000] as const)('PLAT-030 recorded receive time %s replays exactly, synthetic taps keep tick timing', receivedAt => {
+  const game = { ...fixture, step(state: FixtureState, tick: Parameters<typeof fixture.step>[1], dt: number) {
+    const next = fixture.step(state, tick, dt);
+    return tick.actions.length ? { ...next, data: { receivedAt: tick.actions[0]?.receivedAt ?? null } } : next;
+  } };
+  const s = setup(1, game);
+  s.frame(200); // Wall elapsed time deliberately differs from simulation tick time.
+  s.transport.receive({ type: 'tap', connectionId: 'c1', ...(receivedAt === undefined ? {} : { receivedAt }),
+    action: { control: 'pick', value: 'yes', revision: 0 } });
+  s.frame();
+  const recorded = s.log.flatMap(tick => tick.actions);
+  expect(recorded).toHaveLength(1);
+  expect(recorded[0]?.receivedAt).toBe(receivedAt);
+  expect(s.session.state?.data).toEqual({ receivedAt: receivedAt ?? null });
+  let replay = game.init(123, s.session.state?.players ?? [], { steps: 30 }, { ...EMPTY_SETUP, data: { questions: ['preloaded'] } });
+  for (const tick of s.log) replay = driveStep(game, replay, tick, STEP_MS);
+  expect(hashState(replay)).toBe(hashState(s.session.state));
   s.session.dispose();
 });

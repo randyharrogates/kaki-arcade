@@ -69,6 +69,7 @@ Every game is a module exporting the interface below. The exact types are in
 ```ts
 interface GameModule<State, Settings, View> {
   meta: { id; name; blurb; players: { min; max }; teams: 'none' | 'optional' | 'required'; coop; solo; localSeat: 'play' | 'watch'; midGameJoin: boolean };
+  retiredTaps?: boolean;                        // default false; retained-layout admission (D-444)
   stepMode?: 'returns-new' | 'in-place';          // default returns-new (D-048)
   settings: SettingsSchema<Settings> | ((context: SetupContext) => SettingsSchema<Settings>);
   preload?(settings: Settings | null): AssetManifest;
@@ -96,18 +97,20 @@ interface GameModule<State, Settings, View> {
 
 **Retired taps and receipts (C-99; RZ-006, PLAT-030, PERF-030).** The wire bridge
 and session validator retain eligibility for only the immediately previous layout for
-500 ms after its successful replacement. The tapped control/value must have been enabled
+500 ms after its successful replacement. Session admission requires `GameModule.retiredTaps: true`
+(D-444), enabled only by Rabakz; other games keep strict superseded refusal. The tapped control/value must have been enabled
 and in that player's audience in the retained snapshot. Older or expired retired taps are
 refused. Existing unchanged-control continuity remains separate. Retired taps retain the
 original game layout `revision`, carry host-only `retired: true`, and carry a host-stamped
 `receivedAt` in milliseconds. `layoutRevision` preserves the original game layout identity
 even when unchanged-control continuity remaps `revision` to the current layout. The optional game layout `inputEpoch` is copied from the original snapshot to host-only action `layoutEpoch`; audience filtering preserves it, output comparison includes it, and continuity never crosses epochs. Phone JSON cannot set these host-stamped fields. Recordings retain these
 fields, keeping rules pure and replay deterministic; harness taps without a timestamp use
-simulation time.
+simulation time. The session preserves an absent receive timestamp for synthetic inputs,
+so these use the same tick fallback as the harness; supplied host timestamps are recorded verbatim.
 
 `GameModule.actionReason?(state, action)` returns null to admit or a named reason to refuse.
 For retired taps it replaces current-layout validation and requires explicit game opt-in;
-other games default to `closed`. For ordinary taps it supplements current-layout validation.
+the opt-in flag is also required by the step driver; other games default to `closed`. For ordinary taps it supplements current-layout validation.
 `actionOutcome?(before, after, action)` optionally reports the final outcome when actions in
 a batch can close later actions. Rabakz checks retired answer question identity using the
 original layout revision (question) and `layoutEpoch` (all-wrong answer cycle) and uses host receive timestamps for its 250 ms tie rule. An earlier cycle is refused as `wrong-cycle`.
