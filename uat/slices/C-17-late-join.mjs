@@ -230,7 +230,13 @@ export default async function lateJoin(h) {
   await h.step('Game with midGameJoin false holds the third phone', async () => {
     await join(0); await h.waitSeated(leader, 'Fern');
     await join(1); await h.waitSeated(second, 'Moss');
-    await h.openJoin(late, 'Cloud'); await start('console-e2e'); await shots('10-denied-two');
+    await h.openJoin(late, 'Cloud'); await start('console-e2e');
+    await h.host.getByRole('main', { name: 'Console test game', exact: true }).waitFor();
+    await h.until(async () => Number(await h.host.locator('[data-console-step]').innerText()) > 0 &&
+      await h.host.locator('.picker-screen:visible').count() === 0 &&
+      await h.host.getByText('Starting…', { exact: true }).count() === 0,
+    { label: 'Denied-join fixture running on TV before third phone joins', timeoutMs: 15000 });
+    await shots('10-denied-two');
     await join(2); await late.getByRole('heading', { name: 'Waiting for the lobby', exact: true }).waitFor();
     assert.ok((await h.phoneText(late)).includes('You can join when the current game ends.'));
     const leaveBox = await measureHitBox(late.getByRole('button', { name: 'Leave', exact: true }).last());

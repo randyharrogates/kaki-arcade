@@ -1,15 +1,17 @@
-import { focusKeyboardStart } from '../../tools/uat/keyboard.js';
-import { focusByKeyboard } from '../../tools/uat/keyboard-focus.js';
-import { phonePickerHintCopy } from '../../tools/uat/picker-copy.js';
-import { resizeViewport } from '../../tools/uat/viewport.js';
-import { waitSettingsSettled, teamMatchStarted } from '../../tools/uat/tv-select.js';
+import { focusKeyboardStart } from '../../tools/uat/keyboard';
+import { focusByKeyboard } from '../../tools/uat/keyboard-focus';
+import { phonePickerHintCopy } from '../../tools/uat/picker-copy';
+import { resizeViewport } from '../../tools/uat/viewport';
+import { waitSettingsSettled, teamMatchStarted } from '../../tools/uat/tv-select';
 import assert from 'node:assert/strict';
-import { readFile, rename } from 'node:fs/promises';
+import { readFile, rename, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 /** PLAT-024 / CTRL-009. Run by the integrator with two phones. */
 /** @param {import('../../tools/uat/harness.ts').Harness} h */
 export default async function hostKeyboard(h) {
   assert.ok([2].includes(h.maxPhones), 'C-12 requires --phones 2; D-349 teams remain optional');
+  /** @type {Error[]} */
+  const appFaults = [];
   await h.createRoom();
   await resizeViewport(h.host, { width: 1920, height: 1080 });
   await h.host.goto(h.origin);
@@ -77,6 +79,17 @@ export default async function hostKeyboard(h) {
     assert.ok(await target.evaluate(el => el === document.activeElement), `Keyboard focuses ${name}`);
     await h.host.keyboard.press('Enter');
   }
+  /** Navigate with real keys, identifying the tile rather than relying on order.
+   * @param {string} id */
+  async function selectGame(id) {
+    await h.host.getByRole('main', { name: 'Game picker', exact: true }).waitFor();
+    const tile = h.host.locator(`[data-game="${id}"][data-focused="true"]`);
+    for (let i = 0; i < 4 && !await tile.count(); i++) await activate('Next');
+    assert.equal(await tile.count(), 1, `Keyboard focuses ${id}`);
+    await activate('Select');
+    await h.host.locator(`[data-game="${id}"][data-expanded="true"]`).waitFor();
+    assert.equal(await h.host.locator('[data-expanded="true"]').getAttribute('data-game'), id, 'Chosen game before Start');
+  }
   await activate('Pick a game');
   await h.host.getByRole('main', { name: 'Game picker' }).waitFor();
   await h.host.keyboard.press('ArrowRight');
@@ -141,10 +154,7 @@ export default async function hostKeyboard(h) {
       await phone.getByRole('button', { name: 'Join', exact: true }).click(); await h.waitSeated(phone, `Phone ${String(i + 1)}`);
     }
     await activate('Pick a game');
-    // The picker remembers its last focus, so step until Rabakz (the game with teams) is focused.
-    for (let i = 0; i < 4 && !(await h.host.locator('.picker-screen header').innerText()).includes('Rabakz'); i++) await activate('Next');
-    assert.match(await h.host.locator('.picker-screen header').innerText(), /Rabakz/);
-    await activate('Select');
+    await selectGame('rabakz');
     await checkSafe(); await namedShot('21-host-start-8-wide-1080p');
     await smallShot('22-host-start-8-wide-720p');
     await activate('Teams off'); await activate('Start');
@@ -155,7 +165,36 @@ export default async function hostKeyboard(h) {
     await h.host.keyboard.press('ArrowRight'); await checkSafe(); await namedShot('07-host-team-setup-8');
     await activate('Start');
   } else {
-    await activate('Pick a game'); await activate('Next'); await activate('Next'); await activate('Select'); await activate('Start');
+    await activate('Pick a game');
+    await selectGame('tabao-rush'); await activate('Start');
+    await h.host.locator('.tr-level-select:not([hidden])').waitFor();
+    // Observe the settled route without scrolling, focusing or rewriting its layout.
+    await h.host.waitForTimeout(15000);
+    const geometry = await h.host.locator('.tr-level-select').evaluate(screen => {
+      const rect = (/** @type {Element} */ el) => { const r = el.getBoundingClientRect(); return { top: r.top, left: r.left, right: r.right, bottom: r.bottom, width: r.width, height: r.height }; };
+      const ancestors = [];
+      for (let el = /** @type {Element | null} */ (screen); el; el = el.parentElement) {
+        const css = getComputedStyle(el);
+        ancestors.push({ tag: el.tagName, className: el.getAttribute('class'), rect: rect(el), scrollTop: el.scrollTop, scrollLeft: el.scrollLeft, transform: css.transform, overflow: css.overflow });
+      }
+      const header = screen.querySelector('header');
+      const cards = Array.from(screen.querySelectorAll('.tr-level-card')).map(rect);
+      return { screen: rect(screen), header: header ? rect(header) : null, firstCard: cards[0], cards, ancestors,
+        documentScrollTop: document.scrollingElement?.scrollTop, documentScrollLeft: document.scrollingElement?.scrollLeft,
+        transform: getComputedStyle(screen).transform, activeElement: document.activeElement?.outerHTML };
+    });
+    await writeFile(join(h.evidence, 'level-select-geometry.json'), JSON.stringify(geometry, null, 2) + '\n');
+    await namedShot('25-host-keyboard-level-select-geometry');
+    try {
+      assert.ok(geometry.header && geometry.header.top >= 0 && geometry.header.top <= 89 && geometry.cards.length === 8 &&
+        geometry.cards.every(r => r.top >= 0 && r.bottom <= 1080 && r.left >= 0 && r.right <= 1920),
+      `APP FAULT: keyboard level select header must be within 89 px and all eight cards inside 1920×1080: ${JSON.stringify(geometry)}`);
+    } catch (error) { appFaults.push(error instanceof Error ? error : new Error(String(error))); }
+    // The first phone leads this route, so the host keyboard opens pause.
+    await h.host.keyboard.press('Escape');
+    await h.host.waitForFunction(() => document.activeElement?.textContent === 'Resume');
+    await activate('Quit to picker');
+    await selectGame('rabakz'); await activate('Start');
   }
   let clockInstalled = false;
   await finishRound();
@@ -179,6 +218,7 @@ export default async function hostKeyboard(h) {
   await checkSafe(); await namedShot('08-host-results-keys');
   await h.host.keyboard.press('Escape');
   await h.host.getByRole('main', { name: 'Game picker', exact: true }).waitFor();
+  if (appFaults.length) throw new AggregateError(appFaults, 'C-12 app faults; remaining keyboard checks completed');
   async function finishRound() {
     await h.host.locator('.rz-question').waitFor();
     if (!clockInstalled) { await h.host.clock.install(); clockInstalled = true; }

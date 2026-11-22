@@ -2641,3 +2641,63 @@ Validation: both pnpm exec tsc -b and pnpm exec tsc -b tsconfig.build.json
 passed; changed-file ESLint passed with zero warnings; design lint passed
 (748 files); loadcheck loaded all four changed slice modules. Checks used
 VITEST_MAX_WORKERS=2 and PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false.
+
+## Round 51 — C-09, C-12 and C-17 rerun 9 repairs
+
+Requirements: PLAT-024 / CTRL-009 (keyboard), PLAT-008 / RZ-014 /
+PP-013 (late join); C-09 retains its existing picker requirement scope.
+Read the round 49 brief and rerun9 findings. No C-77 app polish changes.
+
+C-09 waits for the expanded tile, existing passive animation-settling/final
+layout check, and fonts before the single-shot heading and picture/copy
+geometry checks. The picture/copy bottom-edge tolerance remains ≤1 px.
+
+C-12 selects Rabakz by data-game using keyboard navigation, checks the
+focused tile and expanded game identity before Start, in both branches.
+Before the two-phone Rabakz flow it now enters Wok Kaki by keyboard and
+waits 15 seconds on level select, matching the settled failure observation.
+It writes level-select-geometry.json and 25-host-keyboard-level-select-geometry
+in the run evidence directory. These record screen/header/first-card/all-card
+rects, scroll offsets and computed transforms for the screen and every
+ancestor, document scroll offsets and the active element. The assertion
+requires header top 0–89 px and all eight cards inside 1920×1080. A failure
+is labelled APP FAULT, retained, and thrown after the remaining keyboard
+checks rather than hiding it or abandoning the Rabakz route.
+
+Read games/tabao-rush/host/level-select.css and level-select.ts first. The
+section is absolute top:0, 1920×1080, overflow:hidden, padding 55; update
+applies translateX(-50%) and scale only. Cards are articles without tabindex
+and this host code never focuses them. Thus this code does not itself set a
+vertical y≈600 offset. A positioned root/ancestor whose top is around 540
+would place the padded header around 595; an ancestor transform or scroll
+can also move the whole board. Native focus scrolling is a hypothesis to
+check against the active element and every ancestor's offsets, not an
+established cause. No scroll reset or transform override masks the fault.
+Visually inspected rerun9 C-12 17-host-failure.png: heading around y600 and
+first-row cards cut off at 1080 confirm the supplied layout symptom. Source
+evidence: ../X-14/uat/evidence/C-12-host-keyboard/rerun9-1122/17-host-failure.png;
+log: /tmp/claude-502-rerun9-logs/ (C-12 log ends waiting for .rz-question).
+New geometry measurements require the integrator's browser rerun.
+
+C-17 waits for the fixture's visible Console test game main, a positive
+public Steps counter, and absence of visible picker / Starting… before
+joining Cloud. The midGameJoin:false refusal assertions remain unchanged.
+
+### Close-out and Requests
+
+All three requested script items are repaired; no app code, dependencies,
+trackers or lockfile changed. The inherited brief forbids browser UAT,
+network, installs, DOM tests, full verify and git. A read-only git status was
+inadvertently run before the brief was read; no subsequent git operations
+or commit were performed. Integrator: rerun all three slices, inspect the
+new C-12 JSON/still, and file the level-select app fault if geometry fails;
+continue the other items regardless. No new runtime pass is claimed.
+
+The inspected supplied C-12 failure still is also preserved locally at
+uat/evidence/X-14-uat-script-repairs/round51/C-12-rerun9-host-failure.png.
+
+Validation: pnpm exec tsc -b and pnpm exec tsc -b tsconfig.build.json
+passed; changed-file ESLint passed; design lint passed (748 files);
+loadcheck loaded all three changed slices. Both pnpm environment constraints
+were applied. Initial diagnostic typing/lint errors were corrected before
+the final successful checks.
