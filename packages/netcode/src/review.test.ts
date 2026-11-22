@@ -497,7 +497,8 @@ describe('NET-002 NET-005 review lifecycle and limits', () => {
     control?.onmessage?.({ data: JSON.stringify({ v, t: 'resume', seatToken: token }) });
     expect(got[0]).toEqual({ connectionId: 'p', deviceId: token });
     for (let i = 0; i < 1000; i++) control?.onmessage?.({ data: JSON.stringify({ v, t: 'hello', name: 'A' }) });
-    expect(got).toHaveLength(240);
+    // C-80 (D-421): non-action control messages stop at their own 200-message burst, inside the 240 pre-decode burst.
+    expect(got).toHaveLength(200);
     if (control) control.bufferedAmount = 20000;
     expect(peer.controlBufferedAmount).toBe(20000);
     expect(peer.sendHost({ v, t: 'view', rev: 1, view: null })).toBe(false); peer.close();

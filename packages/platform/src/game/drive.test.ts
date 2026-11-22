@@ -10,6 +10,7 @@ import {
   teamsInUse,
 } from './kit';
 import type { ControllerLayout, GameOf, PlayerAction, PlayerInfo } from './kit';
+import { developmentTapDrop } from '../session/tap-receipt';
 interface Log {
   events: string[];
   round: number;
@@ -277,10 +278,10 @@ it('C-80 emits one development receipt per game refusal and contains observer fa
   vi.stubGlobal('__kakiSoakPressReceipt', (receipt: Record<string, unknown>) => { receipts.push(receipt); });
   try {
     const actions = [tap('answer', 'a'), tap('answer', 'a'), tap('answer', 'b')];
-    expect(acceptedActions(game, game.init(), createTick({ actions }))).toEqual([actions[0]]);
+    expect(acceptedActions(game, game.init(), createTick({ actions }), developmentTapDrop)).toEqual([actions[0]]);
     expect(receipts.map(r => r.reason)).toEqual(['game-filter:duplicate-in-one-step', 'game-filter:option "b" is disabled']);
     vi.stubGlobal('__kakiSoakPressReceipt', () => { throw new Error('Observer'); });
     const fresh = actions.map(action => ({ ...action }));
-    expect(acceptedActions(game, game.init(), createTick({ actions: fresh }))).toEqual([fresh[0]]);
+    expect(acceptedActions(game, game.init(), createTick({ actions: fresh }), developmentTapDrop)).toEqual([fresh[0]]);
   } finally { vi.unstubAllGlobals(); }
 });

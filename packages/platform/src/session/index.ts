@@ -1,4 +1,4 @@
-import { developmentTapDrop } from '../game/tap-receipt';
+import { developmentTapDrop } from './tap-receipt';
 import { gamePlayers } from '../room/room';
 import { cloneState, copyInputFrame, createInputFrame, createSimLoop, resetClock } from '@kaki/sim-core';
 import type { InputBuffer, InputFrame, SimLoopOptions, SimLoop } from '@kaki/sim-core';
@@ -346,7 +346,7 @@ export function createSession<State, Settings extends object, View>(o: SessionOp
       },
       step(state, input, dt) {
         operation = 'record'; o.record?.(input, loop?.tick ?? 0); o.recordInput?.({ kind: 'tick', tick: input }, loop?.tick ?? 0);
-        operation = 'step'; return driveStep(o.game, state, input, dt);
+        operation = 'step'; return driveStep(o.game, state, input, dt, dropTap);
       },
       onStep() { taps.length = 0; output(); operation = 'isOver'; if (loop && o.game.isOver(loop.state)) finish(); },
     });
