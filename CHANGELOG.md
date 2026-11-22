@@ -36,6 +36,8 @@ Newest first. One entry per closed slice, naming the requirement IDs.
 - In Rabakz, an answer pressed just after someone else's correct one is refused by name without costing points, and counts as that player's answer for the question; every refused press is now confirmed to the phone that made it (RZ-004, RZ-006, PERF-030; C-99).
 - In Wok Kaki, a bot left holding food with nothing to do puts it on a free counter after three seconds and goes to help, instead of standing still (TR-053; C-101).
 - A Rabakz match with teams off no longer carries hidden team scores after a team match in the same room (RZ-012, D-371; C-103).
+- A 30-minute, eight-phone soak through all three games now runs as a repeatable check: no crash, heap steady, every press acknowledged or refused by name within 250 ms (PERF-030, NFR-REL; X-08).
+- A Rabakz question keeps its full worth for the first 10 seconds, so an untouched question is worth 70 at 20 seconds, as decided (RZ-007, D-351; C-104).
 
 ## 2026-11-22 — T-25, C-59, C-60 versus, footer and taps
 

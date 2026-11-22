@@ -31,11 +31,11 @@ export function remainingSteps(state: State): number {
   return Math.max(0, questionSteps(state) - state.elapsed);
 }
 
-/** RZ-007: first drop at 5 seconds; only simulation steps contribute. */
+/** RZ-007: D-351 first drop at 10 seconds; only simulation steps contribute. */
 export function worth(state: State, live = false): number {
   if (!live && state.firstWorth !== undefined && state.firstWorth !== null) return state.firstWorth;
   const base = [100, 60, 30, 10][state.wrong.length] ?? 10;
-  return Math.max(base / 2, base - 10 * Math.floor(state.elapsed / secondsToSteps(5)));
+  return Math.max(base / 2, base - 10 * Math.max(0, Math.floor(state.elapsed / secondsToSteps(5)) - 1));
 }
 
 /** RZ-012: one award per team, using winner snapshots even after departure. */

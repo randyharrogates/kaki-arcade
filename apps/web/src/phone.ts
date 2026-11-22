@@ -1,3 +1,7 @@
+/** PERF-030 / NFR-REL: optional DEV receipt observer, before rendering can replace a view. */
+declare global {
+  var __kakiSoakReceipt: ((kind: 'layout' | 'view', revision: number, at: number) => void) | undefined;
+}
 import { menuScreen, menuKey } from './menu-controller';
 import { phoneSettings } from './phone-settings';
 import type { PhoneSettings } from './phone-settings';
@@ -75,7 +79,7 @@ export interface PhoneView {
   roomLeaderName?: string | undefined;
   players?: readonly { seat: number; name: string; connected?: boolean }[] | undefined;
   resultStats?: { label: string; value: string | number }[];
-  gamePrivateView: PrivateView | null; gameLayout?: Layout | undefined; gameViewRevision?: number | undefined; teamSetup: TeamSetupView | null; layout: boolean; theme: ThemeName; picker: PickerState | null; phase: RoomPhase; state: PhoneState; title: string; detail: string; code: string; name: string;
+  gameSourceReceivedMs?: number; gameSourceRevision?: number; gamePrivateView: PrivateView | null; gameLayout?: Layout | undefined; gameViewRevision?: number | undefined; teamSetup: TeamSetupView | null; layout: boolean; theme: ThemeName; picker: PickerState | null; phase: RoomPhase; state: PhoneState; title: string; detail: string; code: string; name: string;
   seat: number | null; colour: string; leader: boolean; connected: boolean;
   notice: string; renaming: boolean; action: 'Try again' | 'Join' | 'Join another room' | 'Join again' | 'Reload' | null;
 }
@@ -156,6 +160,7 @@ export function createPhone(deps: PhoneDependencies, codeQuery: string | null, c
     view = { ...next, players: next.connected ? view.players : undefined, teamSetup: next.connected ? (input.teamSetup === undefined ? view.teamSetup : input.teamSetup) : null, layout: next.seat !== null && (input.layout ?? view.layout), picker: next.connected ? (input.picker ?? view.picker) : null, renaming: naming, gameLayout: input.gameLayout ?? view.gameLayout, gameViewRevision: input.gameViewRevision ?? view.gameViewRevision };
     if (view.seat === null || !view.connected) { view.gamePrivateView = null; view.resultStats = []; }
     if (!view.connected || view.phase !== 'lobby' || view.picker?.screen !== 'lobby') view.settings = null;
+    if (import.meta.env.DEV) Reflect.set(globalThis, '__kakiSoakPhone', { phase: view.phase, layout: view.gameLayout, privateView: view.gamePrivateView });
     view.theme = view.connected && !view.teamSetup && (view.picker?.screen === 'starting' || view.phase === 'playing' || view.phase === 'paused') ? phoneThemes[view.picker?.game?.id ?? ''] ?? 'console' : 'console';
     changed(view);
   }
@@ -189,10 +194,14 @@ export function createPhone(deps: PhoneDependencies, codeQuery: string | null, c
       if (setup) publish(view.state, { gamePrivateView: null, gameViewRevision: message.rev, teamSetup: { ...setup, revision: message.rev } });
       else if (message.view === null) publish(view.state, { gamePrivateView: null, gameViewRevision: message.rev, teamSetup: null });
       else if (checkPrivateView(message.view).length === 0 && (!view.gamePrivateView || message.rev > view.gamePrivateView.revision)) {
-        publish(view.state, { gamePrivateView: { ...message.view as unknown as PrivateView, revision: message.rev }, gameViewRevision: message.rev, teamSetup: null });
+        if (import.meta.env.DEV) try { globalThis.__kakiSoakReceipt?.('view', (message.view as unknown as PrivateView).revision, performance.timeOrigin + performance.now()); } catch { /* Diagnostics cannot affect delivery. */ }
+        publish(view.state, { ...(import.meta.env.DEV ? { gameSourceReceivedMs: performance.timeOrigin + performance.now(), gameSourceRevision: (message.view as unknown as PrivateView).revision } : {}), gamePrivateView: { ...message.view as unknown as PrivateView, revision: message.rev }, gameViewRevision: message.rev, teamSetup: null });
       }
     }
-    else if (message.t === 'layout' && checkLayout(message.layout).length === 0) publish(view.state, { layout: true, gameLayout: message.layout as unknown as Layout });
+    else if (message.t === 'layout' && checkLayout(message.layout).length === 0) {
+      if (import.meta.env.DEV) try { globalThis.__kakiSoakReceipt?.('layout', (message.layout as unknown as Layout).revision, performance.timeOrigin + performance.now()); } catch { /* Diagnostics cannot affect delivery. */ }
+      publish(view.state, { layout: true, gameLayout: message.layout as unknown as Layout });
+    }
     else if (message.t === 'picker-state' && message.screen === 'lobby' && message.reason === CLOSED_ROOM_REASON) publish('room-gone', { layout: false, picker: null });
     else if (message.t === 'picker-state') publish(view.state, { picker: message, ...(message.screen === 'picker' || message.screen === 'lobby' || message.screen === 'start' ? { layout: false, gamePrivateView: null } : {}) });
     else if (message.t === 'room') publish(view.state, { resultStats: message.phase === 'results' ? view.gamePrivateView?.blocks.flatMap(block => block.kind === 'stat' && (block.label === 'Place' || block.label === 'Score') ? [{ label: block.label, value: block.value }] : []) ?? (view.phase === 'results' ? view.resultStats ?? [] : []) : [], leader: message.leader, phase: message.phase, ...(message.phase === 'lobby' || message.phase === 'results' ? { layout: false, gamePrivateView: null } : {}) });
@@ -299,6 +308,7 @@ export function createPhone(deps: PhoneDependencies, codeQuery: string | null, c
       peer?.sendPhone({ v: 1, t: 'action', rev: view.gameLayout?.revision ?? 0, viewRev: view.gameViewRevision ?? 0, data: { control: action === 'quit' ? 'console-quit' : view.phase === 'paused' ? 'console-resume' : 'console-pause' } });
     },
     controllerInput(output: LayoutOutput): void {
+      if (import.meta.env.DEV) try { (Reflect.get(globalThis, '__kakiSoakPressReceipt') as ((receipt: Record<string, unknown>) => void) | undefined)?.({ at: performance.timeOrigin + performance.now(), stage: 'phone-output', output }); } catch { /* Diagnostics cannot affect delivery. */ }
       if (menuScreen(view)) {
         const key = menuKey(output, menuStickKey);
         if (output.control === 'console-menu-stick') {
@@ -309,6 +319,7 @@ export function createPhone(deps: PhoneDependencies, codeQuery: string | null, c
         // reconnected phone has a fresh channel with no game revision, and the host checks phase and leader itself.
         const viewRev = view.teamSetup?.revision ?? (view.phase === 'lobby' || view.phase === 'results' ? null : view.gameViewRevision ?? null);
         if (key) peer?.sendPhone({ v: 1, t: 'action', rev: view.gameLayout?.revision ?? 0, viewRev, data: { control: 'console-menu', key, ...(view.teamSetup ? { epoch: view.teamSetup.epoch ?? null, navigation: output.control === 'console-menu-pad', direct: output.control === 'console-menu-stick' } : {}) } });
+        if (import.meta.env.DEV && !key && output.phase === 'choose') try { (Reflect.get(globalThis, '__kakiSoakPressReceipt') as ((receipt: Record<string, unknown>) => void) | undefined)?.({ at: performance.timeOrigin + performance.now(), stage: 'phone-drop', output, reason: 'menu-took-over' }); } catch { /* Diagnostics cannot affect delivery. */ }
         return;
       }
       if (output.phase === 'release' || (output.phase === 'change' && typeof output.value === 'object' && output.value.x === 0 && output.value.y === 0 && heldStick === output.control)) {
@@ -319,7 +330,10 @@ export function createPhone(deps: PhoneDependencies, codeQuery: string | null, c
         if (wasHeld) sendHeld();
         return;
       }
-      if (!view.connected || view.phase !== 'playing' || !view.layout || view.teamSetup || view.gameViewRevision === undefined) return;
+      if (!view.connected || view.phase !== 'playing' || !view.layout || view.teamSetup || view.gameViewRevision === undefined) {
+        if (import.meta.env.DEV) try { (Reflect.get(globalThis, '__kakiSoakPressReceipt') as ((receipt: Record<string, unknown>) => void) | undefined)?.({ at: performance.timeOrigin + performance.now(), stage: 'phone-drop', output, reason: !view.connected ? 'disconnected' : view.phase !== 'playing' ? 'not-playing' : !view.layout ? 'no-layout' : view.teamSetup ? 'team-setup' : 'no-view-revision' }); } catch { /* Diagnostics cannot affect delivery. */ }
+        return;
+      }
       let control: Layout['controls'][number] | undefined;
       const controls = view.gameLayout?.controls;
       for (let i = 0; controls && i < controls.length; i++) { if (controls[i]?.id === output.control) { control = controls[i]; break; } }
@@ -337,8 +351,12 @@ export function createPhone(deps: PhoneDependencies, codeQuery: string | null, c
       } else {
         // Dpad is tap-only for now; a future game needing held directions must use the sampled path.
         const value = output.value;
-        if (typeof value !== 'string' && typeof value !== 'number') return;
-        peer?.sendPhone({ v: 1, t: 'action', rev: output.revision, viewRev: view.gameViewRevision, data: { control: output.control, value } });
+        if (typeof value !== 'string' && typeof value !== 'number') {
+          if (import.meta.env.DEV) try { (Reflect.get(globalThis, '__kakiSoakPressReceipt') as ((receipt: Record<string, unknown>) => void) | undefined)?.({ at: performance.timeOrigin + performance.now(), stage: 'phone-drop', output, reason: 'invalid-value' }); } catch { /* Diagnostics cannot affect delivery. */ }
+          return;
+        }
+        const sent = peer?.sendPhone({ v: 1, t: 'action', rev: output.revision, viewRev: view.gameViewRevision, data: { control: output.control, value } });
+        if (import.meta.env.DEV && !sent) try { (Reflect.get(globalThis, '__kakiSoakPressReceipt') as ((receipt: Record<string, unknown>) => void) | undefined)?.({ at: performance.timeOrigin + performance.now(), stage: 'phone-drop', output, reason: peer ? 'send-failed' : 'no-peer' }); } catch { /* Diagnostics cannot affect delivery. */ }
         return;
       }
       sendHeld();

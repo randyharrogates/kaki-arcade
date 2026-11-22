@@ -24,3 +24,4 @@ uat/evidence/*/perf/
 uat/evidence/*/perf-[148]/
 tools/boards/out/
 uat/evidence/*/perf-controller*/
+*.heapsnapshot

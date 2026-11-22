@@ -1,0 +1,2719 @@
+{
+  "source": "/var/folders/s8/3bp_3qqd6zl1x5v3d1g8nzgr0000gp/T/kaki-soak-frames-jShwGK/raw.json.gz",
+  "requirements": [
+    "PERF-030",
+    "NFR-REL"
+  ],
+  "verdict": "All nine b; PERF-030 remains failing; no counting changes",
+  "clocks": {
+    "host": {
+      "offsetMs": -0.1181640625,
+      "uncertaintyMs": 0.1072998046875
+    },
+    "phone-2": {
+      "offsetMs": 0.160888671875,
+      "uncertaintyMs": 0.4849853515625
+    },
+    "phone-1": {
+      "offsetMs": 0.107666015625,
+      "uncertaintyMs": 0.4886474609375
+    },
+    "phone-3": {
+      "offsetMs": -0.09228515625,
+      "uncertaintyMs": 0.4825439453125
+    },
+    "phone-4": {
+      "offsetMs": 0.0556640625,
+      "uncertaintyMs": 0.47802734375
+    },
+    "phone-5": {
+      "offsetMs": 0.102294921875,
+      "uncertaintyMs": 0.476806640625
+    },
+    "phone-6": {
+      "offsetMs": -0.053466796875,
+      "uncertaintyMs": 0.47607421875
+    },
+    "phone-7": {
+      "offsetMs": 0.256591796875,
+      "uncertaintyMs": 0.4779052734375
+    },
+    "phone-8": {
+      "offsetMs": 0.32861328125,
+      "uncertaintyMs": 0.4847412109375
+    }
+  },
+  "timingMethod": "Input/pressPath epochs are calibrated as saved by scenario; phoneReceipts are raw phone epoch, add clocks phone offset. Pointerdown elapsed values are copied from unique matching pressLog entries (approximate origin 1795338672123 used only for matching within 20 ms). Timeline does not capture Rabakz question/reveal transitions, only playing/over; host diagnostics establish empty layout, not its exact installation time. Phone receipt history is observation history, not proof of DOM paint time. pressLayout and phone-output independently establish dispatch revision and enabled option.",
+  "lifecycle": [],
+  "crashes": [],
+  "cases": [
+    {
+      "seat": 6,
+      "inputIndex": 440,
+      "classification": "b: app fault; enabled answer on displayed layout refused",
+      "game": "rabakz",
+      "phase": "playing; answer choose at dispatch; host current layout empty",
+      "scenarioPointerdownElapsedMs": 1451467.828375,
+      "observation": {
+        "interrupted": false,
+        "uncertaintyMs": 2,
+        "hostPressedMs": 1795340123578.8,
+        "hostReleasedMs": 1795340123704.7002,
+        "pressedMs": 1795340123583.5002,
+        "appliedMs": null,
+        "releasedMs": 1795340123702.4004,
+        "clearedMs": null,
+        "pressLayout": {
+          "revision": 307,
+          "controls": [
+            {
+              "kind": "timer",
+              "id": "question-time",
+              "totalMs": 20000,
+              "remainingMs": 19633
+            },
+            {
+              "kind": "options",
+              "id": "answer",
+              "options": [
+                {
+                  "id": "0",
+                  "label": "Apollo",
+                  "face": "face-bottom",
+                  "state": "disabled"
+                },
+                {
+                  "id": "1",
+                  "label": "Athena",
+                  "face": "face-right",
+                  "state": "plain"
+                },
+                {
+                  "id": "2",
+                  "label": "Ares",
+                  "face": "face-left",
+                  "state": "disabled"
+                },
+                {
+                  "id": "3",
+                  "label": "Artemis",
+                  "face": "face-top",
+                  "state": "plain"
+                }
+              ]
+            }
+          ]
+        },
+        "game": "rabakz",
+        "control": "answer",
+        "target": "answer:3",
+        "pressState": {
+          "control": "answer",
+          "id": "answer:3",
+          "reason": null
+        },
+        "refusal": {
+          "connectionId": "Fc3-hHfDh9tno14I0Ab7aVs3ZxwVpXEi",
+          "seat": 6,
+          "control": "answer",
+          "value": "3",
+          "reason": "superseded",
+          "at": 1795340123594.1
+        },
+        "pressPath": {
+          "receipts": [
+            {
+              "at": 1795340123583.5002,
+              "stage": "phone-attempt",
+              "target": null
+            },
+            {
+              "at": 1795340123583.7004,
+              "stage": "phone-output",
+              "output": {
+                "control": "answer",
+                "phase": "choose",
+                "value": "3",
+                "revision": 307
+              }
+            },
+            {
+              "at": 1795340123583.7004,
+              "stage": "phone-send-attempt",
+              "message": {
+                "v": 1,
+                "t": "action",
+                "rev": 307,
+                "viewRev": 405,
+                "data": {
+                  "control": "answer",
+                  "value": "3"
+                }
+              },
+              "readyState": "open",
+              "bufferedAmount": 0
+            },
+            {
+              "at": 1795340123583.8003,
+              "stage": "phone-sent",
+              "message": {
+                "v": 1,
+                "t": "action",
+                "rev": 307,
+                "viewRev": 405,
+                "data": {
+                  "control": "answer",
+                  "value": "3"
+                }
+              },
+              "readyState": "open",
+              "bufferedAmount": 84
+            },
+            {
+              "at": 1795340123594.137,
+              "stage": "host-drop",
+              "reason": "superseded",
+              "connectionId": "Fc3-hHfDh9tno14I0Ab7aVs3ZxwVpXEi",
+              "seat": 6,
+              "message": {
+                "v": 1,
+                "t": "action",
+                "rev": 307,
+                "viewRev": 319,
+                "data": {
+                  "control": "answer",
+                  "value": "3"
+                }
+              },
+              "currentView": 320,
+              "sendingView": null,
+              "viewKnown": true,
+              "currentWire": 308,
+              "previousWire": 307,
+              "currentLayout": {
+                "revision": 7,
+                "controls": []
+              }
+            }
+          ],
+          "stoppedAt": "host-drop:superseded",
+          "failed": true
+        }
+      },
+      "phoneSentMessage": {
+        "v": 1,
+        "t": "action",
+        "rev": 307,
+        "viewRev": 405,
+        "data": {
+          "control": "answer",
+          "value": "3"
+        }
+      },
+      "hostSupersededDiagnostics": {
+        "at": 1795340123594.137,
+        "stage": "host-drop",
+        "reason": "superseded",
+        "connectionId": "Fc3-hHfDh9tno14I0Ab7aVs3ZxwVpXEi",
+        "seat": 6,
+        "message": {
+          "v": 1,
+          "t": "action",
+          "rev": 307,
+          "viewRev": 319,
+          "data": {
+            "control": "answer",
+            "value": "3"
+          }
+        },
+        "currentView": 320,
+        "sendingView": null,
+        "viewKnown": true,
+        "currentWire": 308,
+        "previousWire": 307,
+        "currentLayout": {
+          "revision": 7,
+          "controls": []
+        }
+      },
+      "phoneClockOffsetMs": -0.053466796875,
+      "currentLayoutReceiptAfterPressMs": 103.9462890625,
+      "phoneReceiptsNearby": [
+        {
+          "layout": "305",
+          "view": null,
+          "phase": "playing",
+          "at": 1795340123102.8,
+          "privateAt": 1795340123102.8,
+          "layoutAt": 1795340123102.8
+        },
+        {
+          "layout": null,
+          "view": "319",
+          "phase": "playing",
+          "at": 1795340123109.2,
+          "privateAt": 1795340123109.2,
+          "layoutAt": 1795340123109.2
+        },
+        {
+          "layout": "306",
+          "view": null,
+          "phase": "playing",
+          "at": 1795340123167.0999,
+          "privateAt": 1795340123167.0999,
+          "layoutAt": 1795340123167.0999
+        },
+        {
+          "layout": "307",
+          "view": null,
+          "phase": "playing",
+          "at": 1795340123466.9,
+          "privateAt": 1795340123466.9,
+          "layoutAt": 1795340123466.9
+        },
+        {
+          "layout": "308",
+          "view": null,
+          "phase": "playing",
+          "at": 1795340123687.5,
+          "privateAt": 1795340123687.5,
+          "layoutAt": 1795340123687.5
+        },
+        {
+          "layout": null,
+          "view": "320",
+          "phase": "playing",
+          "at": 1795340123689.4,
+          "privateAt": 1795340123689.4,
+          "layoutAt": 1795340123689.4
+        }
+      ],
+      "pressLogNearby": [
+        {
+          "elapsedMs": 1451454.984833,
+          "step": "rabakz: gameplay",
+          "phoneIndex": 6,
+          "control": "gameplay: answer"
+        },
+        {
+          "elapsedMs": 1451467.828375,
+          "step": "rabakz: gameplay",
+          "phoneIndex": 6,
+          "control": "pointerdown: answer"
+        },
+        {
+          "elapsedMs": 1451578.576167,
+          "step": "rabakz: gameplay",
+          "phoneIndex": 6,
+          "control": "pointerup: pointer"
+        }
+      ],
+      "timelineBefore": [
+        {
+          "game": "rabakz",
+          "elapsedMs": 1446760.53125,
+          "main": "Game picker",
+          "phase": "playing",
+          "cookPickerHidden": null
+        },
+        {
+          "game": "rabakz",
+          "elapsedMs": 1446893.7312011719,
+          "main": null,
+          "phase": "playing",
+          "cookPickerHidden": null
+        }
+      ],
+      "timelineAfter": [
+        {
+          "game": "rabakz",
+          "elapsedMs": 1515709.53125,
+          "main": null,
+          "phase": "over",
+          "cookPickerHidden": null
+        },
+        {
+          "game": "rabakz",
+          "elapsedMs": 1515768.3312988281,
+          "main": "Results",
+          "phase": "over",
+          "cookPickerHidden": null
+        },
+        {
+          "game": "rabakz",
+          "elapsedMs": 1516175.3312988281,
+          "main": "Results",
+          "phase": null,
+          "cookPickerHidden": null
+        }
+      ],
+      "nextRoundEnd": {
+        "game": "rabakz",
+        "elapsedMs": 1515709.53125,
+        "main": null,
+        "phase": "over",
+        "cookPickerHidden": null
+      }
+    },
+    {
+      "seat": 7,
+      "inputIndex": 421,
+      "classification": "b: app fault; enabled answer on displayed layout refused",
+      "game": "rabakz",
+      "phase": "playing; answer choose at dispatch; host current layout empty",
+      "scenarioPointerdownElapsedMs": 1465083.524458,
+      "observation": {
+        "interrupted": false,
+        "uncertaintyMs": 2,
+        "hostPressedMs": 1795340137181.5,
+        "hostReleasedMs": 1795340137320.1,
+        "pressedMs": 1795340137200.12,
+        "appliedMs": null,
+        "releasedMs": 1795340137317.4202,
+        "clearedMs": null,
+        "pressLayout": {
+          "revision": 334,
+          "controls": [
+            {
+              "kind": "timer",
+              "id": "question-time",
+              "totalMs": 20000,
+              "remainingMs": 19600
+            },
+            {
+              "kind": "options",
+              "id": "answer",
+              "options": [
+                {
+                  "id": "0",
+                  "label": "Ummayyad",
+                  "face": "face-bottom",
+                  "state": "disabled"
+                },
+                {
+                  "id": "1",
+                  "label": "Mamluk",
+                  "face": "face-right",
+                  "state": "plain"
+                },
+                {
+                  "id": "2",
+                  "label": "Ayyubid",
+                  "face": "face-left",
+                  "state": "plain"
+                },
+                {
+                  "id": "3",
+                  "label": "Seljuq",
+                  "face": "face-top",
+                  "state": "disabled"
+                }
+              ]
+            }
+          ]
+        },
+        "game": "rabakz",
+        "control": "answer",
+        "target": "answer:1",
+        "pressState": {
+          "control": "answer",
+          "id": "answer:1",
+          "reason": null
+        },
+        "refusal": {
+          "connectionId": "dJWkjnf3D0btbquoj0gYTlwqAV1dUtCW",
+          "seat": 7,
+          "control": "answer",
+          "value": "1",
+          "reason": "superseded",
+          "at": 1795340137206.1
+        },
+        "pressPath": {
+          "receipts": [
+            {
+              "at": 1795340137200.12,
+              "stage": "phone-attempt",
+              "target": null
+            },
+            {
+              "at": 1795340137200.2202,
+              "stage": "phone-output",
+              "output": {
+                "control": "answer",
+                "phase": "choose",
+                "value": "1",
+                "revision": 334
+              }
+            },
+            {
+              "at": 1795340137200.2202,
+              "stage": "phone-send-attempt",
+              "message": {
+                "v": 1,
+                "t": "action",
+                "rev": 334,
+                "viewRev": 413,
+                "data": {
+                  "control": "answer",
+                  "value": "1"
+                }
+              },
+              "readyState": "open",
+              "bufferedAmount": 0
+            },
+            {
+              "at": 1795340137200.32,
+              "stage": "phone-sent",
+              "message": {
+                "v": 1,
+                "t": "action",
+                "rev": 334,
+                "viewRev": 413,
+                "data": {
+                  "control": "answer",
+                  "value": "1"
+                }
+              },
+              "readyState": "open",
+              "bufferedAmount": 84
+            },
+            {
+              "at": 1795340137205.937,
+              "stage": "host-drop",
+              "reason": "superseded",
+              "connectionId": "dJWkjnf3D0btbquoj0gYTlwqAV1dUtCW",
+              "seat": 7,
+              "message": {
+                "v": 1,
+                "t": "action",
+                "rev": 334,
+                "viewRev": 327,
+                "data": {
+                  "control": "answer",
+                  "value": "1"
+                }
+              },
+              "currentView": 328,
+              "sendingView": null,
+              "viewKnown": true,
+              "currentWire": 335,
+              "previousWire": 334,
+              "currentLayout": {
+                "revision": 19,
+                "controls": []
+              }
+            }
+          ],
+          "stoppedAt": "host-drop:superseded",
+          "failed": true
+        }
+      },
+      "phoneSentMessage": {
+        "v": 1,
+        "t": "action",
+        "rev": 334,
+        "viewRev": 413,
+        "data": {
+          "control": "answer",
+          "value": "1"
+        }
+      },
+      "hostSupersededDiagnostics": {
+        "at": 1795340137205.937,
+        "stage": "host-drop",
+        "reason": "superseded",
+        "connectionId": "dJWkjnf3D0btbquoj0gYTlwqAV1dUtCW",
+        "seat": 7,
+        "message": {
+          "v": 1,
+          "t": "action",
+          "rev": 334,
+          "viewRev": 327,
+          "data": {
+            "control": "answer",
+            "value": "1"
+          }
+        },
+        "currentView": 328,
+        "sendingView": null,
+        "viewKnown": true,
+        "currentWire": 335,
+        "previousWire": 334,
+        "currentLayout": {
+          "revision": 19,
+          "controls": []
+        }
+      },
+      "phoneClockOffsetMs": 0.256591796875,
+      "currentLayoutReceiptAfterPressMs": 108.83642578125,
+      "phoneReceiptsNearby": [
+        {
+          "layout": "332",
+          "view": null,
+          "phase": "playing",
+          "at": 1795340136695.9,
+          "privateAt": 1795340136695.9,
+          "layoutAt": 1795340136695.9
+        },
+        {
+          "layout": null,
+          "view": "327",
+          "phase": "playing",
+          "at": 1795340136698.9,
+          "privateAt": 1795340136698.9,
+          "layoutAt": 1795340136698.9
+        },
+        {
+          "layout": "333",
+          "view": null,
+          "phase": "playing",
+          "at": 1795340136768.5999,
+          "privateAt": 1795340136768.5999,
+          "layoutAt": 1795340136768.5999
+        },
+        {
+          "layout": "334",
+          "view": null,
+          "phase": "playing",
+          "at": 1795340137068.9,
+          "privateAt": 1795340137068.9,
+          "layoutAt": 1795340137068.9
+        },
+        {
+          "layout": "335",
+          "view": null,
+          "phase": "playing",
+          "at": 1795340137308.7,
+          "privateAt": 1795340137308.7,
+          "layoutAt": 1795340137308.7
+        },
+        {
+          "layout": null,
+          "view": "328",
+          "phase": "playing",
+          "at": 1795340137310.4,
+          "privateAt": 1795340137310.4,
+          "layoutAt": 1795340137310.4
+        }
+      ],
+      "pressLogNearby": [
+        {
+          "elapsedMs": 1465059.270917,
+          "step": "rabakz: gameplay",
+          "phoneIndex": 7,
+          "control": "gameplay: answer"
+        },
+        {
+          "elapsedMs": 1465083.524458,
+          "step": "rabakz: gameplay",
+          "phoneIndex": 7,
+          "control": "pointerdown: answer"
+        },
+        {
+          "elapsedMs": 1465194.188792,
+          "step": "rabakz: gameplay",
+          "phoneIndex": 7,
+          "control": "pointerup: pointer"
+        }
+      ],
+      "timelineBefore": [
+        {
+          "game": "rabakz",
+          "elapsedMs": 1446760.53125,
+          "main": "Game picker",
+          "phase": "playing",
+          "cookPickerHidden": null
+        },
+        {
+          "game": "rabakz",
+          "elapsedMs": 1446893.7312011719,
+          "main": null,
+          "phase": "playing",
+          "cookPickerHidden": null
+        }
+      ],
+      "timelineAfter": [
+        {
+          "game": "rabakz",
+          "elapsedMs": 1515709.53125,
+          "main": null,
+          "phase": "over",
+          "cookPickerHidden": null
+        },
+        {
+          "game": "rabakz",
+          "elapsedMs": 1515768.3312988281,
+          "main": "Results",
+          "phase": "over",
+          "cookPickerHidden": null
+        },
+        {
+          "game": "rabakz",
+          "elapsedMs": 1516175.3312988281,
+          "main": "Results",
+          "phase": null,
+          "cookPickerHidden": null
+        }
+      ],
+      "nextRoundEnd": {
+        "game": "rabakz",
+        "elapsedMs": 1515709.53125,
+        "main": null,
+        "phase": "over",
+        "cookPickerHidden": null
+      }
+    },
+    {
+      "seat": 8,
+      "inputIndex": 429,
+      "classification": "b: app fault; enabled answer on displayed layout refused",
+      "game": "rabakz",
+      "phase": "playing; answer choose at dispatch; host current layout empty",
+      "scenarioPointerdownElapsedMs": 1502836.0465,
+      "observation": {
+        "interrupted": false,
+        "uncertaintyMs": 2,
+        "hostPressedMs": 1795340174936.9001,
+        "hostReleasedMs": 1795340175071.7002,
+        "pressedMs": 1795340174950.7302,
+        "appliedMs": null,
+        "releasedMs": 1795340175069.3303,
+        "clearedMs": null,
+        "pressLayout": {
+          "revision": 315,
+          "controls": [
+            {
+              "kind": "timer",
+              "id": "question-time",
+              "totalMs": 20000,
+              "remainingMs": 20000
+            },
+            {
+              "kind": "options",
+              "id": "answer",
+              "options": [
+                {
+                  "id": "0",
+                  "label": "Manneken Pis",
+                  "face": "face-bottom",
+                  "state": "plain"
+                },
+                {
+                  "id": "1",
+                  "label": "Statue of Liberty",
+                  "face": "face-right",
+                  "state": "plain"
+                },
+                {
+                  "id": "2",
+                  "label": "Christ the Redeemer",
+                  "face": "face-left",
+                  "state": "plain"
+                },
+                {
+                  "id": "3",
+                  "label": "Little Mermaid",
+                  "face": "face-top",
+                  "state": "plain"
+                }
+              ]
+            }
+          ]
+        },
+        "game": "rabakz",
+        "control": "answer",
+        "target": "answer:1",
+        "pressState": {
+          "control": "answer",
+          "id": "answer:1",
+          "reason": null
+        },
+        "refusal": {
+          "connectionId": "pQ7zEtLVoFxy3runociVJkkdoUi1thmo",
+          "seat": 8,
+          "control": "answer",
+          "value": "1",
+          "reason": "superseded",
+          "at": 1795340174955.7002
+        },
+        "pressPath": {
+          "receipts": [
+            {
+              "at": 1795340174950.7302,
+              "stage": "phone-attempt",
+              "target": null
+            },
+            {
+              "at": 1795340174950.7302,
+              "stage": "phone-output",
+              "output": {
+                "control": "answer",
+                "phase": "choose",
+                "value": "1",
+                "revision": 315
+              }
+            },
+            {
+              "at": 1795340174950.7302,
+              "stage": "phone-send-attempt",
+              "message": {
+                "v": 1,
+                "t": "action",
+                "rev": 315,
+                "viewRev": 423,
+                "data": {
+                  "control": "answer",
+                  "value": "1"
+                }
+              },
+              "readyState": "open",
+              "bufferedAmount": 0
+            },
+            {
+              "at": 1795340174950.8303,
+              "stage": "phone-sent",
+              "message": {
+                "v": 1,
+                "t": "action",
+                "rev": 315,
+                "viewRev": 423,
+                "data": {
+                  "control": "answer",
+                  "value": "1"
+                }
+              },
+              "readyState": "open",
+              "bufferedAmount": 84
+            },
+            {
+              "at": 1795340174955.5488,
+              "stage": "host-drop",
+              "reason": "superseded",
+              "connectionId": "pQ7zEtLVoFxy3runociVJkkdoUi1thmo",
+              "seat": 8,
+              "message": {
+                "v": 1,
+                "t": "action",
+                "rev": 315,
+                "viewRev": 337,
+                "data": {
+                  "control": "answer",
+                  "value": "1"
+                }
+              },
+              "currentView": 338,
+              "sendingView": null,
+              "viewKnown": true,
+              "currentWire": 316,
+              "previousWire": 315,
+              "currentLayout": {
+                "revision": 30,
+                "controls": []
+              }
+            }
+          ],
+          "stoppedAt": "host-drop:superseded",
+          "failed": true
+        }
+      },
+      "phoneSentMessage": {
+        "v": 1,
+        "t": "action",
+        "rev": 315,
+        "viewRev": 423,
+        "data": {
+          "control": "answer",
+          "value": "1"
+        }
+      },
+      "hostSupersededDiagnostics": {
+        "at": 1795340174955.5488,
+        "stage": "host-drop",
+        "reason": "superseded",
+        "connectionId": "pQ7zEtLVoFxy3runociVJkkdoUi1thmo",
+        "seat": 8,
+        "message": {
+          "v": 1,
+          "t": "action",
+          "rev": 315,
+          "viewRev": 337,
+          "data": {
+            "control": "answer",
+            "value": "1"
+          }
+        },
+        "currentView": 338,
+        "sendingView": null,
+        "viewKnown": true,
+        "currentWire": 316,
+        "previousWire": 315,
+        "currentLayout": {
+          "revision": 30,
+          "controls": []
+        }
+      },
+      "phoneClockOffsetMs": 0.32861328125,
+      "currentLayoutReceiptAfterPressMs": 105.99853515625,
+      "phoneReceiptsNearby": [
+        {
+          "layout": "315",
+          "view": null,
+          "phase": "playing",
+          "at": 1795340174578.1,
+          "privateAt": 1795340174578.1,
+          "layoutAt": 1795340174578.1
+        },
+        {
+          "layout": null,
+          "view": "337",
+          "phase": "playing",
+          "at": 1795340174582.5,
+          "privateAt": 1795340174582.5,
+          "layoutAt": 1795340174582.5
+        },
+        {
+          "layout": "316",
+          "view": null,
+          "phase": "playing",
+          "at": 1795340175056.4001,
+          "privateAt": 1795340175056.4001,
+          "layoutAt": 1795340175056.4001
+        },
+        {
+          "layout": null,
+          "view": "338",
+          "phase": "playing",
+          "at": 1795340175058.1,
+          "privateAt": 1795340175058.1,
+          "layoutAt": 1795340175058.1
+        }
+      ],
+      "pressLogNearby": [
+        {
+          "elapsedMs": 1502813.209708,
+          "step": "rabakz: gameplay",
+          "phoneIndex": 8,
+          "control": "gameplay: answer"
+        },
+        {
+          "elapsedMs": 1502836.0465,
+          "step": "rabakz: gameplay",
+          "phoneIndex": 8,
+          "control": "pointerdown: answer"
+        },
+        {
+          "elapsedMs": 1502945.703542,
+          "step": "rabakz: gameplay",
+          "phoneIndex": 8,
+          "control": "pointerup: pointer"
+        }
+      ],
+      "timelineBefore": [
+        {
+          "game": "rabakz",
+          "elapsedMs": 1446760.53125,
+          "main": "Game picker",
+          "phase": "playing",
+          "cookPickerHidden": null
+        },
+        {
+          "game": "rabakz",
+          "elapsedMs": 1446893.7312011719,
+          "main": null,
+          "phase": "playing",
+          "cookPickerHidden": null
+        }
+      ],
+      "timelineAfter": [
+        {
+          "game": "rabakz",
+          "elapsedMs": 1515709.53125,
+          "main": null,
+          "phase": "over",
+          "cookPickerHidden": null
+        },
+        {
+          "game": "rabakz",
+          "elapsedMs": 1515768.3312988281,
+          "main": "Results",
+          "phase": "over",
+          "cookPickerHidden": null
+        },
+        {
+          "game": "rabakz",
+          "elapsedMs": 1516175.3312988281,
+          "main": "Results",
+          "phase": null,
+          "cookPickerHidden": null
+        }
+      ],
+      "nextRoundEnd": {
+        "game": "rabakz",
+        "elapsedMs": 1515709.53125,
+        "main": null,
+        "phase": "over",
+        "cookPickerHidden": null
+      }
+    },
+    {
+      "seat": 6,
+      "inputIndex": 446,
+      "classification": "b: app fault; enabled answer on displayed layout refused",
+      "game": "rabakz",
+      "phase": "playing; answer choose at dispatch; host current layout empty",
+      "scenarioPointerdownElapsedMs": 1511709.367792,
+      "observation": {
+        "interrupted": false,
+        "uncertaintyMs": 2,
+        "hostPressedMs": 1795340183821,
+        "hostReleasedMs": 1795340183956.6,
+        "pressedMs": 1795340183832.9497,
+        "appliedMs": null,
+        "releasedMs": 1795340183950.5496,
+        "clearedMs": null,
+        "pressLayout": {
+          "revision": 338,
+          "controls": [
+            {
+              "kind": "timer",
+              "id": "question-time",
+              "totalMs": 20000,
+              "remainingMs": 19533
+            },
+            {
+              "kind": "options",
+              "id": "answer",
+              "options": [
+                {
+                  "id": "0",
+                  "label": "Unfinished Business",
+                  "face": "face-bottom",
+                  "state": "disabled"
+                },
+                {
+                  "id": "1",
+                  "label": "Distant Relatives",
+                  "face": "face-right",
+                  "state": "disabled"
+                },
+                {
+                  "id": "2",
+                  "label": "Watch the Throne",
+                  "face": "face-left",
+                  "state": "plain"
+                },
+                {
+                  "id": "3",
+                  "label": "What a Time to be Alive",
+                  "face": "face-top",
+                  "state": "disabled"
+                }
+              ]
+            }
+          ]
+        },
+        "game": "rabakz",
+        "control": "answer",
+        "target": "answer:2",
+        "pressState": {
+          "control": "answer",
+          "id": "answer:2",
+          "reason": null
+        },
+        "refusal": {
+          "connectionId": "Fc3-hHfDh9tno14I0Ab7aVs3ZxwVpXEi",
+          "seat": 6,
+          "control": "answer",
+          "value": "2",
+          "reason": "superseded",
+          "at": 1795340183840.3
+        },
+        "pressPath": {
+          "receipts": [
+            {
+              "at": 1795340183832.9497,
+              "stage": "phone-attempt",
+              "target": null
+            },
+            {
+              "at": 1795340183832.9497,
+              "stage": "phone-output",
+              "output": {
+                "control": "answer",
+                "phase": "choose",
+                "value": "2",
+                "revision": 338
+              }
+            },
+            {
+              "at": 1795340183832.9497,
+              "stage": "phone-send-attempt",
+              "message": {
+                "v": 1,
+                "t": "action",
+                "rev": 338,
+                "viewRev": 428,
+                "data": {
+                  "control": "answer",
+                  "value": "2"
+                }
+              },
+              "readyState": "open",
+              "bufferedAmount": 0
+            },
+            {
+              "at": 1795340183833.0496,
+              "stage": "phone-sent",
+              "message": {
+                "v": 1,
+                "t": "action",
+                "rev": 338,
+                "viewRev": 428,
+                "data": {
+                  "control": "answer",
+                  "value": "2"
+                }
+              },
+              "readyState": "open",
+              "bufferedAmount": 84
+            },
+            {
+              "at": 1795340183840.192,
+              "stage": "host-drop",
+              "reason": "superseded",
+              "connectionId": "Fc3-hHfDh9tno14I0Ab7aVs3ZxwVpXEi",
+              "seat": 6,
+              "message": {
+                "v": 1,
+                "t": "action",
+                "rev": 338,
+                "viewRev": 342,
+                "data": {
+                  "control": "answer",
+                  "value": "2"
+                }
+              },
+              "currentView": 343,
+              "sendingView": null,
+              "viewKnown": true,
+              "currentWire": 339,
+              "previousWire": 338,
+              "currentLayout": {
+                "revision": 38,
+                "controls": []
+              }
+            }
+          ],
+          "stoppedAt": "host-drop:superseded",
+          "failed": true
+        }
+      },
+      "phoneSentMessage": {
+        "v": 1,
+        "t": "action",
+        "rev": 338,
+        "viewRev": 428,
+        "data": {
+          "control": "answer",
+          "value": "2"
+        }
+      },
+      "hostSupersededDiagnostics": {
+        "at": 1795340183840.192,
+        "stage": "host-drop",
+        "reason": "superseded",
+        "connectionId": "Fc3-hHfDh9tno14I0Ab7aVs3ZxwVpXEi",
+        "seat": 6,
+        "message": {
+          "v": 1,
+          "t": "action",
+          "rev": 338,
+          "viewRev": 342,
+          "data": {
+            "control": "answer",
+            "value": "2"
+          }
+        },
+        "currentView": 343,
+        "sendingView": null,
+        "viewKnown": true,
+        "currentWire": 339,
+        "previousWire": 338,
+        "currentLayout": {
+          "revision": 38,
+          "controls": []
+        }
+      },
+      "phoneClockOffsetMs": -0.053466796875,
+      "currentLayoutReceiptAfterPressMs": 100.996826171875,
+      "phoneReceiptsNearby": [
+        {
+          "layout": "337",
+          "view": null,
+          "phase": "playing",
+          "at": 1795340183251.5999,
+          "privateAt": 1795340183251.5999,
+          "layoutAt": 1795340183251.5999
+        },
+        {
+          "layout": "338",
+          "view": null,
+          "phase": "playing",
+          "at": 1795340183399.8,
+          "privateAt": 1795340183399.8,
+          "layoutAt": 1795340183399.8
+        },
+        {
+          "layout": "339",
+          "view": null,
+          "phase": "playing",
+          "at": 1795340183934,
+          "privateAt": 1795340183934,
+          "layoutAt": 1795340183934
+        },
+        {
+          "layout": null,
+          "view": "343",
+          "phase": "playing",
+          "at": 1795340183935.8,
+          "privateAt": 1795340183935.8,
+          "layoutAt": 1795340183935.8
+        }
+      ],
+      "pressLogNearby": [
+        {
+          "elapsedMs": 1511697.235542,
+          "step": "rabakz: gameplay",
+          "phoneIndex": 6,
+          "control": "gameplay: answer"
+        },
+        {
+          "elapsedMs": 1511709.367792,
+          "step": "rabakz: gameplay",
+          "phoneIndex": 6,
+          "control": "pointerdown: answer"
+        },
+        {
+          "elapsedMs": 1511828.024667,
+          "step": "rabakz: gameplay",
+          "phoneIndex": 6,
+          "control": "pointerup: pointer"
+        }
+      ],
+      "timelineBefore": [
+        {
+          "game": "rabakz",
+          "elapsedMs": 1446760.53125,
+          "main": "Game picker",
+          "phase": "playing",
+          "cookPickerHidden": null
+        },
+        {
+          "game": "rabakz",
+          "elapsedMs": 1446893.7312011719,
+          "main": null,
+          "phase": "playing",
+          "cookPickerHidden": null
+        }
+      ],
+      "timelineAfter": [
+        {
+          "game": "rabakz",
+          "elapsedMs": 1515709.53125,
+          "main": null,
+          "phase": "over",
+          "cookPickerHidden": null
+        },
+        {
+          "game": "rabakz",
+          "elapsedMs": 1515768.3312988281,
+          "main": "Results",
+          "phase": "over",
+          "cookPickerHidden": null
+        },
+        {
+          "game": "rabakz",
+          "elapsedMs": 1516175.3312988281,
+          "main": "Results",
+          "phase": null,
+          "cookPickerHidden": null
+        }
+      ],
+      "nextRoundEnd": {
+        "game": "rabakz",
+        "elapsedMs": 1515709.53125,
+        "main": null,
+        "phase": "over",
+        "cookPickerHidden": null
+      }
+    },
+    {
+      "seat": 6,
+      "inputIndex": 667,
+      "classification": "b: app fault; enabled answer on displayed layout refused",
+      "game": "rabakz",
+      "phase": "playing; answer choose at dispatch; host current layout empty",
+      "scenarioPointerdownElapsedMs": 1956786.689708,
+      "observation": {
+        "interrupted": false,
+        "uncertaintyMs": 2,
+        "hostPressedMs": 1795340628883.8,
+        "hostReleasedMs": 1795340629020.2002,
+        "pressedMs": 1795340628899.4478,
+        "appliedMs": null,
+        "releasedMs": 1795340629017.648,
+        "clearedMs": null,
+        "pressLayout": {
+          "revision": 422,
+          "controls": [
+            {
+              "kind": "timer",
+              "id": "question-time",
+              "totalMs": 20000,
+              "remainingMs": 19633
+            },
+            {
+              "kind": "options",
+              "id": "answer",
+              "options": [
+                {
+                  "id": "0",
+                  "label": "Switzerland",
+                  "face": "face-bottom",
+                  "state": "disabled"
+                },
+                {
+                  "id": "1",
+                  "label": "England",
+                  "face": "face-right",
+                  "state": "disabled"
+                },
+                {
+                  "id": "2",
+                  "label": "Netherlands",
+                  "face": "face-left",
+                  "state": "disabled"
+                },
+                {
+                  "id": "3",
+                  "label": "Portugal",
+                  "face": "face-top",
+                  "state": "plain"
+                }
+              ]
+            }
+          ]
+        },
+        "game": "rabakz",
+        "control": "answer",
+        "target": "answer:3",
+        "pressState": {
+          "control": "answer",
+          "id": "answer:3",
+          "reason": null
+        },
+        "refusal": {
+          "connectionId": "Fc3-hHfDh9tno14I0Ab7aVs3ZxwVpXEi",
+          "seat": 6,
+          "control": "answer",
+          "value": "3",
+          "reason": "superseded",
+          "at": 1795340628908.2002
+        },
+        "pressPath": {
+          "receipts": [
+            {
+              "at": 1795340628899.4478,
+              "stage": "phone-attempt",
+              "target": null
+            },
+            {
+              "at": 1795340628899.5479,
+              "stage": "phone-output",
+              "output": {
+                "control": "answer",
+                "phase": "choose",
+                "value": "3",
+                "revision": 422
+              }
+            },
+            {
+              "at": 1795340628899.5479,
+              "stage": "phone-send-attempt",
+              "message": {
+                "v": 1,
+                "t": "action",
+                "rev": 422,
+                "viewRev": 552,
+                "data": {
+                  "control": "answer",
+                  "value": "3"
+                }
+              },
+              "readyState": "open",
+              "bufferedAmount": 0
+            },
+            {
+              "at": 1795340628899.648,
+              "stage": "phone-sent",
+              "message": {
+                "v": 1,
+                "t": "action",
+                "rev": 422,
+                "viewRev": 552,
+                "data": {
+                  "control": "answer",
+                  "value": "3"
+                }
+              },
+              "readyState": "open",
+              "bufferedAmount": 84
+            },
+            {
+              "at": 1795340628908.1467,
+              "stage": "host-drop",
+              "reason": "superseded",
+              "connectionId": "Fc3-hHfDh9tno14I0Ab7aVs3ZxwVpXEi",
+              "seat": 6,
+              "message": {
+                "v": 1,
+                "t": "action",
+                "rev": 422,
+                "viewRev": 434,
+                "data": {
+                  "control": "answer",
+                  "value": "3"
+                }
+              },
+              "currentView": 435,
+              "sendingView": null,
+              "viewKnown": true,
+              "currentWire": 423,
+              "previousWire": 422,
+              "currentLayout": {
+                "revision": 4,
+                "controls": []
+              }
+            }
+          ],
+          "stoppedAt": "host-drop:superseded",
+          "failed": true
+        }
+      },
+      "phoneSentMessage": {
+        "v": 1,
+        "t": "action",
+        "rev": 422,
+        "viewRev": 552,
+        "data": {
+          "control": "answer",
+          "value": "3"
+        }
+      },
+      "hostSupersededDiagnostics": {
+        "at": 1795340628908.1467,
+        "stage": "host-drop",
+        "reason": "superseded",
+        "connectionId": "Fc3-hHfDh9tno14I0Ab7aVs3ZxwVpXEi",
+        "seat": 6,
+        "message": {
+          "v": 1,
+          "t": "action",
+          "rev": 422,
+          "viewRev": 434,
+          "data": {
+            "control": "answer",
+            "value": "3"
+          }
+        },
+        "currentView": 435,
+        "sendingView": null,
+        "viewKnown": true,
+        "currentWire": 423,
+        "previousWire": 422,
+        "currentLayout": {
+          "revision": 4,
+          "controls": []
+        }
+      },
+      "phoneClockOffsetMs": -0.053466796875,
+      "currentLayoutReceiptAfterPressMs": 105.998779296875,
+      "phoneReceiptsNearby": [
+        {
+          "layout": "421",
+          "view": null,
+          "phase": "playing",
+          "at": 1795340628333.3,
+          "privateAt": 1795340628333.3,
+          "layoutAt": 1795340628333.3
+        },
+        {
+          "layout": "422",
+          "view": null,
+          "phase": "playing",
+          "at": 1795340628465.3,
+          "privateAt": 1795340628465.3,
+          "layoutAt": 1795340628465.3
+        },
+        {
+          "layout": "423",
+          "view": null,
+          "phase": "playing",
+          "at": 1795340629005.5,
+          "privateAt": 1795340629005.5,
+          "layoutAt": 1795340629005.5
+        },
+        {
+          "layout": null,
+          "view": "435",
+          "phase": "playing",
+          "at": 1795340629007.0999,
+          "privateAt": 1795340629007.0999,
+          "layoutAt": 1795340629007.0999
+        }
+      ],
+      "pressLogNearby": [
+        {
+          "elapsedMs": 1956760.359625,
+          "step": "rabakz: gameplay",
+          "phoneIndex": 6,
+          "control": "gameplay: answer"
+        },
+        {
+          "elapsedMs": 1956786.689708,
+          "step": "rabakz: gameplay",
+          "phoneIndex": 6,
+          "control": "pointerdown: answer"
+        },
+        {
+          "elapsedMs": 1956894.082917,
+          "step": "rabakz: gameplay",
+          "phoneIndex": 6,
+          "control": "pointerup: pointer"
+        }
+      ],
+      "timelineBefore": [
+        {
+          "game": "rabakz",
+          "elapsedMs": 1956292.2312011719,
+          "main": "Game picker",
+          "phase": "playing",
+          "cookPickerHidden": null
+        },
+        {
+          "game": "rabakz",
+          "elapsedMs": 1956376.03125,
+          "main": null,
+          "phase": "playing",
+          "cookPickerHidden": null
+        }
+      ],
+      "timelineAfter": [
+        {
+          "game": "rabakz",
+          "elapsedMs": 2025529.2312011719,
+          "main": null,
+          "phase": "over",
+          "cookPickerHidden": null
+        },
+        {
+          "game": "rabakz",
+          "elapsedMs": 2025610.3312988281,
+          "main": "Results",
+          "phase": "over",
+          "cookPickerHidden": null
+        },
+        {
+          "game": "rabakz",
+          "elapsedMs": 2026006.3312988281,
+          "main": "Results",
+          "phase": null,
+          "cookPickerHidden": null
+        }
+      ],
+      "nextRoundEnd": {
+        "game": "rabakz",
+        "elapsedMs": 2025529.2312011719,
+        "main": null,
+        "phase": "over",
+        "cookPickerHidden": null
+      }
+    },
+    {
+      "seat": 4,
+      "inputIndex": 618,
+      "classification": "b: app fault; enabled answer on displayed layout refused",
+      "game": "rabakz",
+      "phase": "playing; answer choose at dispatch; host current layout empty",
+      "scenarioPointerdownElapsedMs": 1975032.245333,
+      "observation": {
+        "interrupted": false,
+        "uncertaintyMs": 2,
+        "hostPressedMs": 1795340647136.4001,
+        "hostReleasedMs": 1795340647270.2002,
+        "pressedMs": 1795340647149.1921,
+        "appliedMs": null,
+        "releasedMs": 1795340647267.9922,
+        "clearedMs": null,
+        "pressLayout": {
+          "revision": 393,
+          "controls": [
+            {
+              "kind": "timer",
+              "id": "question-time",
+              "totalMs": 20000,
+              "remainingMs": 19350
+            },
+            {
+              "kind": "options",
+              "id": "answer",
+              "options": [
+                {
+                  "id": "0",
+                  "label": "Anderson Bridge",
+                  "face": "face-bottom",
+                  "state": "disabled"
+                },
+                {
+                  "id": "1",
+                  "label": "Cavenagh Bridge",
+                  "face": "face-right",
+                  "state": "disabled"
+                },
+                {
+                  "id": "2",
+                  "label": "Henderson Waves",
+                  "face": "face-left",
+                  "state": "plain"
+                },
+                {
+                  "id": "3",
+                  "label": "Helix Bridge",
+                  "face": "face-top",
+                  "state": "disabled"
+                }
+              ]
+            }
+          ]
+        },
+        "game": "rabakz",
+        "control": "answer",
+        "target": "answer:2",
+        "pressState": {
+          "control": "answer",
+          "id": "answer:2",
+          "reason": null
+        },
+        "refusal": {
+          "connectionId": "VvuFqavVeJnzi39IYbcYbKPpbstRAo3z",
+          "seat": 4,
+          "control": "answer",
+          "value": "2",
+          "reason": "superseded",
+          "at": 1795340647161.1
+        },
+        "pressPath": {
+          "receipts": [
+            {
+              "at": 1795340647149.2922,
+              "stage": "phone-attempt",
+              "target": null
+            },
+            {
+              "at": 1795340647149.4922,
+              "stage": "phone-output",
+              "output": {
+                "control": "answer",
+                "phase": "choose",
+                "value": "2",
+                "revision": 393
+              }
+            },
+            {
+              "at": 1795340647149.4922,
+              "stage": "phone-send-attempt",
+              "message": {
+                "v": 1,
+                "t": "action",
+                "rev": 393,
+                "viewRev": 562,
+                "data": {
+                  "control": "answer",
+                  "value": "2"
+                }
+              },
+              "readyState": "open",
+              "bufferedAmount": 0
+            },
+            {
+              "at": 1795340647149.592,
+              "stage": "phone-sent",
+              "message": {
+                "v": 1,
+                "t": "action",
+                "rev": 393,
+                "viewRev": 562,
+                "data": {
+                  "control": "answer",
+                  "value": "2"
+                }
+              },
+              "readyState": "open",
+              "bufferedAmount": 84
+            },
+            {
+              "at": 1795340647160.9468,
+              "stage": "host-drop",
+              "reason": "superseded",
+              "connectionId": "VvuFqavVeJnzi39IYbcYbKPpbstRAo3z",
+              "seat": 4,
+              "message": {
+                "v": 1,
+                "t": "action",
+                "rev": 393,
+                "viewRev": 444,
+                "data": {
+                  "control": "answer",
+                  "value": "2"
+                }
+              },
+              "currentView": 445,
+              "sendingView": null,
+              "viewKnown": true,
+              "currentWire": 394,
+              "previousWire": 393,
+              "currentLayout": {
+                "revision": 19,
+                "controls": []
+              }
+            }
+          ],
+          "stoppedAt": "host-drop:superseded",
+          "failed": true
+        }
+      },
+      "phoneSentMessage": {
+        "v": 1,
+        "t": "action",
+        "rev": 393,
+        "viewRev": 562,
+        "data": {
+          "control": "answer",
+          "value": "2"
+        }
+      },
+      "hostSupersededDiagnostics": {
+        "at": 1795340647160.9468,
+        "stage": "host-drop",
+        "reason": "superseded",
+        "connectionId": "VvuFqavVeJnzi39IYbcYbKPpbstRAo3z",
+        "seat": 4,
+        "message": {
+          "v": 1,
+          "t": "action",
+          "rev": 393,
+          "viewRev": 444,
+          "data": {
+            "control": "answer",
+            "value": "2"
+          }
+        },
+        "currentView": 445,
+        "sendingView": null,
+        "viewKnown": true,
+        "currentWire": 394,
+        "previousWire": 393,
+        "currentLayout": {
+          "revision": 19,
+          "controls": []
+        }
+      },
+      "phoneClockOffsetMs": 0.0556640625,
+      "currentLayoutReceiptAfterPressMs": 106.763671875,
+      "phoneReceiptsNearby": [
+        {
+          "layout": "392",
+          "view": null,
+          "phase": "playing",
+          "at": 1795340646714,
+          "privateAt": 1795340646714,
+          "layoutAt": 1795340646714
+        },
+        {
+          "layout": "393",
+          "view": null,
+          "phase": "playing",
+          "at": 1795340647032.5,
+          "privateAt": 1795340647032.5,
+          "layoutAt": 1795340647032.5
+        },
+        {
+          "layout": "394",
+          "view": null,
+          "phase": "playing",
+          "at": 1795340647255.9001,
+          "privateAt": 1795340647255.9001,
+          "layoutAt": 1795340647255.9001
+        },
+        {
+          "layout": null,
+          "view": "445",
+          "phase": "playing",
+          "at": 1795340647257.7,
+          "privateAt": 1795340647257.7,
+          "layoutAt": 1795340647257.7
+        }
+      ],
+      "pressLogNearby": [
+        {
+          "elapsedMs": 1975012.677375,
+          "step": "rabakz: gameplay",
+          "phoneIndex": 4,
+          "control": "gameplay: answer"
+        },
+        {
+          "elapsedMs": 1975032.245333,
+          "step": "rabakz: gameplay",
+          "phoneIndex": 4,
+          "control": "pointerdown: answer"
+        },
+        {
+          "elapsedMs": 1975144.4097499999,
+          "step": "rabakz: gameplay",
+          "phoneIndex": 4,
+          "control": "pointerup: pointer"
+        }
+      ],
+      "timelineBefore": [
+        {
+          "game": "rabakz",
+          "elapsedMs": 1956292.2312011719,
+          "main": "Game picker",
+          "phase": "playing",
+          "cookPickerHidden": null
+        },
+        {
+          "game": "rabakz",
+          "elapsedMs": 1956376.03125,
+          "main": null,
+          "phase": "playing",
+          "cookPickerHidden": null
+        }
+      ],
+      "timelineAfter": [
+        {
+          "game": "rabakz",
+          "elapsedMs": 2025529.2312011719,
+          "main": null,
+          "phase": "over",
+          "cookPickerHidden": null
+        },
+        {
+          "game": "rabakz",
+          "elapsedMs": 2025610.3312988281,
+          "main": "Results",
+          "phase": "over",
+          "cookPickerHidden": null
+        },
+        {
+          "game": "rabakz",
+          "elapsedMs": 2026006.3312988281,
+          "main": "Results",
+          "phase": null,
+          "cookPickerHidden": null
+        }
+      ],
+      "nextRoundEnd": {
+        "game": "rabakz",
+        "elapsedMs": 2025529.2312011719,
+        "main": null,
+        "phase": "over",
+        "cookPickerHidden": null
+      }
+    },
+    {
+      "seat": 8,
+      "inputIndex": 844,
+      "classification": "b: app fault; enabled answer on displayed layout refused",
+      "game": "rabakz",
+      "phase": "playing; answer choose at dispatch; host current layout empty",
+      "scenarioPointerdownElapsedMs": 2477046.309833,
+      "observation": {
+        "interrupted": false,
+        "uncertaintyMs": 2,
+        "hostPressedMs": 1795341149149.4001,
+        "hostReleasedMs": 1795341149286.8,
+        "pressedMs": 1795341149167.4731,
+        "appliedMs": null,
+        "releasedMs": 1795341149284.173,
+        "clearedMs": 1795341149296.8767,
+        "pressLayout": {
+          "revision": 495,
+          "controls": [
+            {
+              "kind": "timer",
+              "id": "question-time",
+              "totalMs": 20000,
+              "remainingMs": 19950
+            },
+            {
+              "kind": "options",
+              "id": "answer",
+              "options": [
+                {
+                  "id": "0",
+                  "label": "Leif Erikson",
+                  "face": "face-bottom",
+                  "state": "plain"
+                },
+                {
+                  "id": "1",
+                  "label": "Ferdinand Magellan",
+                  "face": "face-right",
+                  "state": "plain"
+                },
+                {
+                  "id": "2",
+                  "label": "Christopher Columbus",
+                  "face": "face-left",
+                  "state": "plain"
+                },
+                {
+                  "id": "3",
+                  "label": "Amerigo Vespucci",
+                  "face": "face-top",
+                  "state": "disabled"
+                }
+              ]
+            }
+          ]
+        },
+        "game": "rabakz",
+        "control": "answer",
+        "target": "answer:0",
+        "pressState": {
+          "control": "answer",
+          "id": "answer:0",
+          "reason": null
+        },
+        "refusal": {
+          "connectionId": "pQ7zEtLVoFxy3runociVJkkdoUi1thmo",
+          "seat": 8,
+          "control": "answer",
+          "value": "0",
+          "reason": "superseded",
+          "at": 1795341149172.1
+        },
+        "pressPath": {
+          "receipts": [
+            {
+              "at": 1795341149167.4731,
+              "stage": "phone-attempt",
+              "target": null
+            },
+            {
+              "at": 1795341149167.5732,
+              "stage": "phone-output",
+              "output": {
+                "control": "answer",
+                "phase": "choose",
+                "value": "0",
+                "revision": 495
+              }
+            },
+            {
+              "at": 1795341149167.5732,
+              "stage": "phone-send-attempt",
+              "message": {
+                "v": 1,
+                "t": "action",
+                "rev": 495,
+                "viewRev": 701,
+                "data": {
+                  "control": "answer",
+                  "value": "0"
+                }
+              },
+              "readyState": "open",
+              "bufferedAmount": 0
+            },
+            {
+              "at": 1795341149167.5732,
+              "stage": "phone-sent",
+              "message": {
+                "v": 1,
+                "t": "action",
+                "rev": 495,
+                "viewRev": 701,
+                "data": {
+                  "control": "answer",
+                  "value": "0"
+                }
+              },
+              "readyState": "open",
+              "bufferedAmount": 84
+            },
+            {
+              "at": 1795341149172.077,
+              "stage": "host-drop",
+              "reason": "superseded",
+              "connectionId": "pQ7zEtLVoFxy3runociVJkkdoUi1thmo",
+              "seat": 8,
+              "message": {
+                "v": 1,
+                "t": "action",
+                "rev": 495,
+                "viewRev": 551,
+                "data": {
+                  "control": "answer",
+                  "value": "0"
+                }
+              },
+              "currentView": 552,
+              "sendingView": null,
+              "viewKnown": true,
+              "currentWire": 496,
+              "previousWire": 495,
+              "currentLayout": {
+                "revision": 9,
+                "controls": []
+              }
+            }
+          ],
+          "stoppedAt": "host-drop:superseded",
+          "failed": true
+        }
+      },
+      "phoneSentMessage": {
+        "v": 1,
+        "t": "action",
+        "rev": 495,
+        "viewRev": 701,
+        "data": {
+          "control": "answer",
+          "value": "0"
+        }
+      },
+      "hostSupersededDiagnostics": {
+        "at": 1795341149172.077,
+        "stage": "host-drop",
+        "reason": "superseded",
+        "connectionId": "pQ7zEtLVoFxy3runociVJkkdoUi1thmo",
+        "seat": 8,
+        "message": {
+          "v": 1,
+          "t": "action",
+          "rev": 495,
+          "viewRev": 551,
+          "data": {
+            "control": "answer",
+            "value": "0"
+          }
+        },
+        "currentView": 552,
+        "sendingView": null,
+        "viewKnown": true,
+        "currentWire": 496,
+        "previousWire": 495,
+        "currentLayout": {
+          "revision": 9,
+          "controls": []
+        }
+      },
+      "phoneClockOffsetMs": 0.32861328125,
+      "currentLayoutReceiptAfterPressMs": 105.255615234375,
+      "phoneReceiptsNearby": [
+        {
+          "layout": "494",
+          "view": null,
+          "phase": "playing",
+          "at": 1795341148679.7,
+          "privateAt": 1795341148679.7,
+          "layoutAt": 1795341148679.7
+        },
+        {
+          "layout": null,
+          "view": "551",
+          "phase": "playing",
+          "at": 1795341148688,
+          "privateAt": 1795341148688,
+          "layoutAt": 1795341148688
+        },
+        {
+          "layout": "495",
+          "view": null,
+          "phase": "playing",
+          "at": 1795341148732,
+          "privateAt": 1795341148732,
+          "layoutAt": 1795341148732
+        },
+        {
+          "layout": "496",
+          "view": null,
+          "phase": "playing",
+          "at": 1795341149272.4001,
+          "privateAt": 1795341149272.4001,
+          "layoutAt": 1795341149272.4001
+        },
+        {
+          "layout": null,
+          "view": "552",
+          "phase": "playing",
+          "at": 1795341149274,
+          "privateAt": 1795341149274,
+          "layoutAt": 1795341149274
+        }
+      ],
+      "pressLogNearby": [
+        {
+          "elapsedMs": 2477025.844958,
+          "step": "rabakz: gameplay",
+          "phoneIndex": 8,
+          "control": "gameplay: answer"
+        },
+        {
+          "elapsedMs": 2477046.309833,
+          "step": "rabakz: gameplay",
+          "phoneIndex": 8,
+          "control": "pointerdown: answer"
+        },
+        {
+          "elapsedMs": 2477160.456958,
+          "step": "rabakz: gameplay",
+          "phoneIndex": 8,
+          "control": "pointerup: pointer"
+        }
+      ],
+      "timelineBefore": [
+        {
+          "game": "rabakz",
+          "elapsedMs": 2468107.6313476562,
+          "main": "Game picker",
+          "phase": "playing",
+          "cookPickerHidden": null
+        },
+        {
+          "game": "rabakz",
+          "elapsedMs": 2468207.231201172,
+          "main": null,
+          "phase": "playing",
+          "cookPickerHidden": null
+        }
+      ],
+      "timelineAfter": [
+        {
+          "game": "rabakz",
+          "elapsedMs": 2537897.731201172,
+          "main": null,
+          "phase": "over",
+          "cookPickerHidden": null
+        },
+        {
+          "game": "rabakz",
+          "elapsedMs": 2537921.231201172,
+          "main": "Results",
+          "phase": "over",
+          "cookPickerHidden": null
+        },
+        {
+          "game": "rabakz",
+          "elapsedMs": 2538324.731201172,
+          "main": "Results",
+          "phase": null,
+          "cookPickerHidden": null
+        }
+      ],
+      "nextRoundEnd": {
+        "game": "rabakz",
+        "elapsedMs": 2537897.731201172,
+        "main": null,
+        "phase": "over",
+        "cookPickerHidden": null
+      }
+    },
+    {
+      "seat": 3,
+      "inputIndex": 896,
+      "classification": "b: app fault; enabled answer on displayed layout refused",
+      "game": "rabakz",
+      "phase": "playing; answer choose at dispatch; host current layout empty",
+      "scenarioPointerdownElapsedMs": 2481663.2025,
+      "observation": {
+        "interrupted": false,
+        "uncertaintyMs": 2,
+        "hostPressedMs": 1795341153760,
+        "hostReleasedMs": 1795341153903.1,
+        "pressedMs": 1795341153780.8713,
+        "appliedMs": null,
+        "releasedMs": 1795341153901.0713,
+        "clearedMs": null,
+        "pressLayout": {
+          "revision": 555,
+          "controls": [
+            {
+              "kind": "timer",
+              "id": "question-time",
+              "totalMs": 20000,
+              "remainingMs": 19533
+            },
+            {
+              "kind": "options",
+              "id": "answer",
+              "options": [
+                {
+                  "id": "0",
+                  "label": "National Orchid Garden",
+                  "face": "face-bottom",
+                  "state": "plain"
+                },
+                {
+                  "id": "1",
+                  "label": "National Lily Garden",
+                  "face": "face-right",
+                  "state": "disabled"
+                },
+                {
+                  "id": "2",
+                  "label": "National Rose Garden",
+                  "face": "face-left",
+                  "state": "plain"
+                },
+                {
+                  "id": "3",
+                  "label": "National Lotus Garden",
+                  "face": "face-top",
+                  "state": "disabled"
+                }
+              ]
+            }
+          ]
+        },
+        "game": "rabakz",
+        "control": "answer",
+        "target": "answer:0",
+        "pressState": {
+          "control": "answer",
+          "id": "answer:0",
+          "reason": null
+        },
+        "refusal": {
+          "connectionId": "YYhXMbyWX03mePV90EmDEOpNkx5l3C65",
+          "seat": 3,
+          "control": "answer",
+          "value": "0",
+          "reason": "superseded",
+          "at": 1795341153789.8
+        },
+        "pressPath": {
+          "receipts": [
+            {
+              "at": 1795341153780.8713,
+              "stage": "phone-attempt",
+              "target": null
+            },
+            {
+              "at": 1795341153780.9712,
+              "stage": "phone-output",
+              "output": {
+                "control": "answer",
+                "phase": "choose",
+                "value": "0",
+                "revision": 555
+              }
+            },
+            {
+              "at": 1795341153780.9712,
+              "stage": "phone-send-attempt",
+              "message": {
+                "v": 1,
+                "t": "action",
+                "rev": 555,
+                "viewRev": 709,
+                "data": {
+                  "control": "answer",
+                  "value": "0"
+                }
+              },
+              "readyState": "open",
+              "bufferedAmount": 0
+            },
+            {
+              "at": 1795341153780.9712,
+              "stage": "phone-sent",
+              "message": {
+                "v": 1,
+                "t": "action",
+                "rev": 555,
+                "viewRev": 709,
+                "data": {
+                  "control": "answer",
+                  "value": "0"
+                }
+              },
+              "readyState": "open",
+              "bufferedAmount": 84
+            },
+            {
+              "at": 1795341153789.6768,
+              "stage": "host-drop",
+              "reason": "superseded",
+              "connectionId": "YYhXMbyWX03mePV90EmDEOpNkx5l3C65",
+              "seat": 3,
+              "message": {
+                "v": 1,
+                "t": "action",
+                "rev": 555,
+                "viewRev": 559,
+                "data": {
+                  "control": "answer",
+                  "value": "0"
+                }
+              },
+              "currentView": 560,
+              "sendingView": null,
+              "viewKnown": true,
+              "currentWire": 556,
+              "previousWire": 555,
+              "currentLayout": {
+                "revision": 13,
+                "controls": []
+              }
+            }
+          ],
+          "stoppedAt": "host-drop:superseded",
+          "failed": true
+        }
+      },
+      "phoneSentMessage": {
+        "v": 1,
+        "t": "action",
+        "rev": 555,
+        "viewRev": 709,
+        "data": {
+          "control": "answer",
+          "value": "0"
+        }
+      },
+      "hostSupersededDiagnostics": {
+        "at": 1795341153789.6768,
+        "stage": "host-drop",
+        "reason": "superseded",
+        "connectionId": "YYhXMbyWX03mePV90EmDEOpNkx5l3C65",
+        "seat": 3,
+        "message": {
+          "v": 1,
+          "t": "action",
+          "rev": 555,
+          "viewRev": 559,
+          "data": {
+            "control": "answer",
+            "value": "0"
+          }
+        },
+        "currentView": 560,
+        "sendingView": null,
+        "viewKnown": true,
+        "currentWire": 556,
+        "previousWire": 555,
+        "currentLayout": {
+          "revision": 13,
+          "controls": []
+        }
+      },
+      "phoneClockOffsetMs": -0.09228515625,
+      "currentLayoutReceiptAfterPressMs": 102.736328125,
+      "phoneReceiptsNearby": [
+        {
+          "layout": "554",
+          "view": null,
+          "phase": "playing",
+          "at": 1795341153265.3,
+          "privateAt": 1795341153265.3,
+          "layoutAt": 1795341153265.3
+        },
+        {
+          "layout": "555",
+          "view": null,
+          "phase": "playing",
+          "at": 1795341153630.7,
+          "privateAt": 1795341153630.7,
+          "layoutAt": 1795341153630.7
+        },
+        {
+          "layout": "556",
+          "view": null,
+          "phase": "playing",
+          "at": 1795341153883.7,
+          "privateAt": 1795341153883.7,
+          "layoutAt": 1795341153883.7
+        },
+        {
+          "layout": null,
+          "view": "560",
+          "phase": "playing",
+          "at": 1795341153885.1,
+          "privateAt": 1795341153885.1,
+          "layoutAt": 1795341153885.1
+        }
+      ],
+      "pressLogNearby": [
+        {
+          "elapsedMs": 2481636.225542,
+          "step": "rabakz: gameplay",
+          "phoneIndex": 3,
+          "control": "gameplay: answer"
+        },
+        {
+          "elapsedMs": 2481663.2025,
+          "step": "rabakz: gameplay",
+          "phoneIndex": 3,
+          "control": "pointerdown: answer"
+        },
+        {
+          "elapsedMs": 2481777.212458,
+          "step": "rabakz: gameplay",
+          "phoneIndex": 3,
+          "control": "pointerup: pointer"
+        }
+      ],
+      "timelineBefore": [
+        {
+          "game": "rabakz",
+          "elapsedMs": 2468107.6313476562,
+          "main": "Game picker",
+          "phase": "playing",
+          "cookPickerHidden": null
+        },
+        {
+          "game": "rabakz",
+          "elapsedMs": 2468207.231201172,
+          "main": null,
+          "phase": "playing",
+          "cookPickerHidden": null
+        }
+      ],
+      "timelineAfter": [
+        {
+          "game": "rabakz",
+          "elapsedMs": 2537897.731201172,
+          "main": null,
+          "phase": "over",
+          "cookPickerHidden": null
+        },
+        {
+          "game": "rabakz",
+          "elapsedMs": 2537921.231201172,
+          "main": "Results",
+          "phase": "over",
+          "cookPickerHidden": null
+        },
+        {
+          "game": "rabakz",
+          "elapsedMs": 2538324.731201172,
+          "main": "Results",
+          "phase": null,
+          "cookPickerHidden": null
+        }
+      ],
+      "nextRoundEnd": {
+        "game": "rabakz",
+        "elapsedMs": 2537897.731201172,
+        "main": null,
+        "phase": "over",
+        "cookPickerHidden": null
+      }
+    },
+    {
+      "seat": 7,
+      "inputIndex": 840,
+      "classification": "b: app fault; enabled answer on displayed layout refused",
+      "game": "rabakz",
+      "phase": "playing; answer choose at dispatch; host current layout empty",
+      "scenarioPointerdownElapsedMs": 2486330.5576669998,
+      "observation": {
+        "interrupted": false,
+        "uncertaintyMs": 2,
+        "hostPressedMs": 1795341158435.6,
+        "hostReleasedMs": 1795341158567.8,
+        "pressedMs": 1795341158447.8423,
+        "appliedMs": null,
+        "releasedMs": 1795341158565.5422,
+        "clearedMs": null,
+        "pressLayout": {
+          "revision": 541,
+          "controls": [
+            {
+              "kind": "timer",
+              "id": "question-time",
+              "totalMs": 20000,
+              "remainingMs": 19767
+            },
+            {
+              "kind": "options",
+              "id": "answer",
+              "options": [
+                {
+                  "id": "0",
+                  "label": "ArtScience Museum",
+                  "face": "face-bottom",
+                  "state": "disabled"
+                },
+                {
+                  "id": "1",
+                  "label": "Victoria Theatre",
+                  "face": "face-right",
+                  "state": "disabled"
+                },
+                {
+                  "id": "2",
+                  "label": "Esplanade",
+                  "face": "face-left",
+                  "state": "plain"
+                },
+                {
+                  "id": "3",
+                  "label": "National Gallery",
+                  "face": "face-top",
+                  "state": "plain"
+                }
+              ]
+            }
+          ]
+        },
+        "game": "rabakz",
+        "control": "answer",
+        "target": "answer:2",
+        "pressState": {
+          "control": "answer",
+          "id": "answer:2",
+          "reason": null
+        },
+        "refusal": {
+          "connectionId": "dJWkjnf3D0btbquoj0gYTlwqAV1dUtCW",
+          "seat": 7,
+          "control": "answer",
+          "value": "2",
+          "reason": "superseded",
+          "at": 1795341158457.5
+        },
+        "pressPath": {
+          "receipts": [
+            {
+              "at": 1795341158447.8423,
+              "stage": "phone-attempt",
+              "target": null
+            },
+            {
+              "at": 1795341158447.9424,
+              "stage": "phone-output",
+              "output": {
+                "control": "answer",
+                "phase": "choose",
+                "value": "2",
+                "revision": 541
+              }
+            },
+            {
+              "at": 1795341158447.9424,
+              "stage": "phone-send-attempt",
+              "message": {
+                "v": 1,
+                "t": "action",
+                "rev": 541,
+                "viewRev": 707,
+                "data": {
+                  "control": "answer",
+                  "value": "2"
+                }
+              },
+              "readyState": "open",
+              "bufferedAmount": 0
+            },
+            {
+              "at": 1795341158447.9424,
+              "stage": "phone-sent",
+              "message": {
+                "v": 1,
+                "t": "action",
+                "rev": 541,
+                "viewRev": 707,
+                "data": {
+                  "control": "answer",
+                  "value": "2"
+                }
+              },
+              "readyState": "open",
+              "bufferedAmount": 84
+            },
+            {
+              "at": 1795341158457.3767,
+              "stage": "host-drop",
+              "reason": "superseded",
+              "connectionId": "dJWkjnf3D0btbquoj0gYTlwqAV1dUtCW",
+              "seat": 7,
+              "message": {
+                "v": 1,
+                "t": "action",
+                "rev": 541,
+                "viewRev": 557,
+                "data": {
+                  "control": "answer",
+                  "value": "2"
+                }
+              },
+              "currentView": 558,
+              "sendingView": null,
+              "viewKnown": true,
+              "currentWire": 542,
+              "previousWire": 541,
+              "currentLayout": {
+                "revision": 18,
+                "controls": []
+              }
+            }
+          ],
+          "stoppedAt": "host-drop:superseded",
+          "failed": true
+        }
+      },
+      "phoneSentMessage": {
+        "v": 1,
+        "t": "action",
+        "rev": 541,
+        "viewRev": 707,
+        "data": {
+          "control": "answer",
+          "value": "2"
+        }
+      },
+      "hostSupersededDiagnostics": {
+        "at": 1795341158457.3767,
+        "stage": "host-drop",
+        "reason": "superseded",
+        "connectionId": "dJWkjnf3D0btbquoj0gYTlwqAV1dUtCW",
+        "seat": 7,
+        "message": {
+          "v": 1,
+          "t": "action",
+          "rev": 541,
+          "viewRev": 557,
+          "data": {
+            "control": "answer",
+            "value": "2"
+          }
+        },
+        "currentView": 558,
+        "sendingView": null,
+        "viewKnown": true,
+        "currentWire": 542,
+        "previousWire": 541,
+        "currentLayout": {
+          "revision": 18,
+          "controls": []
+        }
+      },
+      "phoneClockOffsetMs": 0.256591796875,
+      "currentLayoutReceiptAfterPressMs": 106.51416015625,
+      "phoneReceiptsNearby": [
+        {
+          "layout": "540",
+          "view": null,
+          "phase": "playing",
+          "at": 1795341157852,
+          "privateAt": 1795341157852,
+          "layoutAt": 1795341157852
+        },
+        {
+          "layout": "541",
+          "view": null,
+          "phase": "playing",
+          "at": 1795341157999,
+          "privateAt": 1795341157999,
+          "layoutAt": 1795341157999
+        },
+        {
+          "layout": "542",
+          "view": null,
+          "phase": "playing",
+          "at": 1795341158554.0999,
+          "privateAt": 1795341158554.0999,
+          "layoutAt": 1795341158554.0999
+        },
+        {
+          "layout": null,
+          "view": "558",
+          "phase": "playing",
+          "at": 1795341158555.8,
+          "privateAt": 1795341158555.8,
+          "layoutAt": 1795341158555.8
+        }
+      ],
+      "pressLogNearby": [
+        {
+          "elapsedMs": 2486311.881458,
+          "step": "rabakz: gameplay",
+          "phoneIndex": 7,
+          "control": "gameplay: answer"
+        },
+        {
+          "elapsedMs": 2486330.5576669998,
+          "step": "rabakz: gameplay",
+          "phoneIndex": 7,
+          "control": "pointerdown: answer"
+        },
+        {
+          "elapsedMs": 2486441.680958,
+          "step": "rabakz: gameplay",
+          "phoneIndex": 7,
+          "control": "pointerup: pointer"
+        }
+      ],
+      "timelineBefore": [
+        {
+          "game": "rabakz",
+          "elapsedMs": 2468107.6313476562,
+          "main": "Game picker",
+          "phase": "playing",
+          "cookPickerHidden": null
+        },
+        {
+          "game": "rabakz",
+          "elapsedMs": 2468207.231201172,
+          "main": null,
+          "phase": "playing",
+          "cookPickerHidden": null
+        }
+      ],
+      "timelineAfter": [
+        {
+          "game": "rabakz",
+          "elapsedMs": 2537897.731201172,
+          "main": null,
+          "phase": "over",
+          "cookPickerHidden": null
+        },
+        {
+          "game": "rabakz",
+          "elapsedMs": 2537921.231201172,
+          "main": "Results",
+          "phase": "over",
+          "cookPickerHidden": null
+        },
+        {
+          "game": "rabakz",
+          "elapsedMs": 2538324.731201172,
+          "main": "Results",
+          "phase": null,
+          "cookPickerHidden": null
+        }
+      ],
+      "nextRoundEnd": {
+        "game": "rabakz",
+        "elapsedMs": 2537897.731201172,
+        "main": null,
+        "phase": "over",
+        "cookPickerHidden": null
+      }
+    }
+  ]
+}

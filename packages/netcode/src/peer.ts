@@ -320,10 +320,26 @@ export function createPeer(options: PeerOptions) {
       return true;
     },
     sendPhone(message: PhoneMessage): boolean {
-      if (options.role !== 'phone' || closed || control?.readyState !== 'open' || control.bufferedAmount > 16384) return false;
+      if ((import.meta as ImportMeta & { env?: { DEV: boolean } }).env?.DEV === true && message.t === 'action') try { (Reflect.get(globalThis, '__kakiSoakPressReceipt') as ((receipt: Record<string, unknown>) => void) | undefined)?.({ at: receiptEpoch(), stage: 'phone-send-attempt', message, readyState: control?.readyState ?? 'missing', bufferedAmount: control?.bufferedAmount ?? null }); } catch { /* Diagnostics cannot affect delivery. */ }
+      if (options.role !== 'phone' || closed || control?.readyState !== 'open' || control.bufferedAmount > 16384) {
+        const reason = (import.meta as ImportMeta & { env?: { DEV: boolean } }).env?.DEV === true ? (options.role !== 'phone' ? 'wrong-role' : closed ? 'closed' : control?.readyState !== 'open' ? 'channel-not-open' : 'backpressure') : undefined;
+        if ((import.meta as ImportMeta & { env?: { DEV: boolean } }).env?.DEV === true && message.t === 'action') try { (Reflect.get(globalThis, '__kakiSoakPressReceipt') as ((receipt: Record<string, unknown>) => void) | undefined)?.({ at: receiptEpoch(), stage: 'phone-drop', reason, message, readyState: control?.readyState ?? 'missing', bufferedAmount: control?.bufferedAmount ?? null }); } catch { /* Diagnostics cannot affect delivery. */ }
+        return false;
+      }
       const checked = validatePhoneMessage(message);
-      if (!checked.ok) return false;
-      control.send(encodePhoneMessage(checked.value)); return true;
+      if (!checked.ok) {
+        if ((import.meta as ImportMeta & { env?: { DEV: boolean } }).env?.DEV === true && message.t === 'action') try { (Reflect.get(globalThis, '__kakiSoakPressReceipt') as ((receipt: Record<string, unknown>) => void) | undefined)?.({ at: receiptEpoch(), stage: 'phone-drop', reason: 'invalid-message', message }); } catch { /* Diagnostics cannot affect delivery. */ }
+        return false;
+      }
+      if ((import.meta as ImportMeta & { env?: { DEV: boolean } }).env?.DEV === true) {
+        try { control.send(encodePhoneMessage(checked.value)); }
+        catch (error) {
+          if (message.t === 'action') try { (Reflect.get(globalThis, '__kakiSoakPressReceipt') as ((receipt: Record<string, unknown>) => void) | undefined)?.({ at: receiptEpoch(), stage: 'phone-drop', reason: 'send-threw', message, readyState: control.readyState, bufferedAmount: control.bufferedAmount }); } catch { /* Diagnostics cannot affect delivery. */ }
+          throw error;
+        }
+        if (message.t === 'action') try { (Reflect.get(globalThis, '__kakiSoakPressReceipt') as ((receipt: Record<string, unknown>) => void) | undefined)?.({ at: receiptEpoch(), stage: 'phone-sent', message, readyState: control.readyState, bufferedAmount: control.bufferedAmount }); } catch { /* Diagnostics cannot affect delivery. */ }
+      } else control.send(encodePhoneMessage(checked.value));
+      return true;
     },
     /** Useful for deterministic adapters/tests; catches negotiation failures internally. */
     settled(): Promise<void> { return work; },

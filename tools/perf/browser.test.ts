@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { gunzipSync } from 'node:zlib';
 import type * as Metrics from './metrics.js';
 import { osRefresh } from './display.js';
 import { machine } from './metrics.js';
@@ -19,7 +21,7 @@ async function runScenario(run: (h: Harness, c: Capture, advance: (ms: number) =
   const host = { addInitScript: () => Promise.resolve(), evaluate: (fn: () => unknown) => {
     const code = String(fn);
     if (code.includes('document.addEventListener')) { starts++; return Promise.resolve(); }
-    if (code.includes('__kakiPerfStop')) return Promise.resolve({ clockTickMs: 0.1, frames: Array.from({ length: starts > 1 ? roundFrames : 1000 }, () => starts > 1 ? 16 : 100), longTasks: [], hidden: false, longTasksSupported: true });
+    if (code.includes('__kakiPerfStop')) return Promise.resolve({ clockTickMs: 0.1, frames: Array.from({ length: starts > 1 ? roundFrames : 1000 }, () => starts > 1 ? 16 : 100), slowFrames: [], longTaskEntries: [], longTasks: [], hidden: false, longTasksSupported: true });
     if (code.includes('await peer.getStats()')) return Promise.resolve({ verified: direct, paths: direct ? ['direct'] : [] });
     return Promise.resolve();
   } };
@@ -145,4 +147,23 @@ it('production frame runs explicitly leave development input budgets unassessed'
   expect(report?.assessments.map(a => a.status)).toEqual(['pass', 'not assessed', 'not assessed', 'not assessed']);
   expect(report?.assessments[1]?.reason).toContain('frames only');
   expect(report?.requiredAssessments).toEqual([]);
+});
+
+it('PERF-030 is assessed and retained only for X-08-soak', async () => {
+  const soak = {
+    elapsedMs: 1800000, phones: 8, completedGames: ['tabao-rush', 'peek-poker', 'rabakz'], crashes: [],
+    heap: Array.from({ length: 31 }, (_, i) => ({ elapsedMs: i * 60000, bytes: 1000 })),
+    inputs: Array.from({ length: 8 }, () => [{ pressedMs: 0, appliedMs: 10, releasedMs: 100, clearedMs: 110 }]),
+    views: Array.from({ length: 8 }, () => [{ sentMs: 0, convergedMs: 10 }]),
+  };
+  for (const name of ['test', 'X-08-soak']) {
+    const report = await runScenario((_h, capture) => { capture.soak = soak; return Promise.resolve(); }, 600, false, { name, frameReason: 'stability only' }, 'development');
+    expect(report?.assessments.find(a => a.id === 'PERF-030')?.status).toBe(name === 'test' ? 'not assessed' : 'pass');
+    const stored = report?.measurements[0] as { soak: { inputs: { sidecar: string }; heap: unknown } };
+    expect(stored.soak.heap).toEqual(soak.heap);
+    const archived = JSON.parse(gunzipSync(readFileSync(stored.soak.inputs.sidecar)).toString()) as { soak: unknown };
+    expect(archived.soak).toEqual(soak);
+  }
+  await expect(runScenario((_h, capture) => { capture.soak = { ...soak, crashes: ['phone pageerror'] }; return Promise.resolve(); }, 600, false, { name: 'X-08-soak', frameReason: 'stability only' }, 'development')).rejects.toThrow('budget exceeded');
+  expect(saved.report?.assessments.find(a => a.id === 'PERF-030')).toMatchObject({ status: 'fail', reason: '1 crash/error/disconnect events' });
 });

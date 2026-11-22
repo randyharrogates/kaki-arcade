@@ -1,0 +1,15 @@
+{
+  "requirements": [
+    "PERF-030",
+    "NFR-REL"
+  ],
+  "decision": "D-445",
+  "soakTests": 54,
+  "mockedBrowserHarnessTests": 18,
+  "tsc-b": "pass",
+  "tsc-b-build": "pass",
+  "eslint": "pass",
+  "designLintFiles": 767,
+  "browserRun": false,
+  "thresholdMs": 250
+}

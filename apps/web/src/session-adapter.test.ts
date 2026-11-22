@@ -371,6 +371,33 @@ it('RZ-004 same-frame view clear then correction set retains the new correction 
   } finally { f.adapter.stop(); }
 });
 
+it('PERF-030 DEV observer sees consumed frames and completion; links own wire sends', async () => {
+  const hook = vi.fn<NonNullable<typeof globalThis.__kakiSoak>>(); globalThis.__kakiSoak = hook;
+  const f = fixture();
+  try {
+    await f.adapter.start('test', f.room);
+    expect(hook.mock.calls.some(([event]) => event.kind === 'layout')).toBe(false);
+    expect(hook.mock.calls.some(([event]) => event.kind === 'view')).toBe(false);
+    f.frame(17);
+    expect(hook.mock.calls.some(([event]) => event.kind === 'step' && event.inputs.frames instanceof Map)).toBe(true);
+    for (let i = 0; i < 100; i++) f.frame(17);
+    expect(hook.mock.calls.some(([event]) => event.kind === 'complete' && event.gameId === 'test')).toBe(true);
+  } finally { f.adapter.stop(); globalThis.__kakiSoak = undefined; }
+});
+
+
+it('PERF-030 DEV observer records contained host session errors', async () => {
+  const hook = vi.fn<NonNullable<typeof globalThis.__kakiSoak>>();
+  globalThis.__kakiSoak = hook;
+  const f = fixture();
+  f.game.step = () => { throw Error('simulation failed'); };
+  try {
+    await f.adapter.start('test', f.room);
+    f.frame(17);
+    expect(hook.mock.calls.some(([event]) => event.kind === 'error' && event.message.includes('step') && event.message.includes('seed 7'))).toBe(true);
+  } finally { f.adapter.stop(); globalThis.__kakiSoak = undefined; }
+});
+
 it.each([1, 3])('C-81 TR-061 TR-064 CTRL-001 PLAT-030 one Choose stays unready across the selected-round hand-off (%i players)', async count => {
   const { loadGame } = await import('./game-registry');
   let room = fixture().room;
@@ -412,4 +439,16 @@ it.each([1, 3])('C-81 TR-061 TR-064 CTRL-001 PLAT-030 one Choose stays unready a
     expect(view().picks?.[0]?.ready).toBe(true);
     expect(view().phase).toBe(count === 1 ? 'tutorial' : 'pick');
   } finally { adapter.stop(); }
+});
+
+it('PERF-030 throwing diagnostics cannot interrupt steps or results', async () => {
+  globalThis.__kakiSoak = () => { throw new Error('observer'); };
+  const f = fixture();
+  try {
+    await f.adapter.start('test', f.room); f.frame(17); f.frame(17);
+    expect(f.calls.filter(call => call === 'step')).toHaveLength(2);
+    expect(f.events.map(event => event.type)).toContain('results');
+    expect(f.endFrames).toHaveBeenCalledOnce();
+    expect(hostScreen(f.display, false)).toBe('results');
+  } finally { f.adapter.stop(); globalThis.__kakiSoak = undefined; }
 });

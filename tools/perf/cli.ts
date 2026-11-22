@@ -56,6 +56,6 @@ export async function main(args: string[]) {
     if (scenario.hostPage && options.build === 'production') throw new Error('Custom development pages require --build development');
     const { run } = await import('../uat/runner.js');
     const { browserScenario } = await import('./browser.js');
-    await run([options.slice, '--out', options.out, '--phones', String(options.phones), '--host-browser', options.hostBrowser, ...(options.headed ? ['--headed'] : [])], { production: options.build === 'production', command: command, headed: options.headed, script: resolve(root, 'uat/perf', `${scenario.name}.mjs`), execute: h => browserScenario(h, scenario, options.headed, command, options.build, gate) });
+    await run([options.slice, '--out', options.out, '--phones', String(options.phones), '--host-browser', options.hostBrowser, ...(scenario.name === 'X-08-soak' ? ['--timeout-min', String(Number(process.env.KAKI_SOAK_MIN ?? 30) + 30)] : []), ...(options.headed ? ['--headed'] : [])], { production: options.build === 'production', command: command, headed: options.headed, script: resolve(root, 'uat/perf', `${scenario.name}.mjs`), execute: h => browserScenario(h, scenario, options.headed, command, options.build, gate) });
   }
 }

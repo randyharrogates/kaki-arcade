@@ -1,0 +1,9 @@
+X-08 round 11 — PERF-030, NFR-REL
+Environment: VITEST_MAX_WORKERS=2 PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false
+Sequential final checks:
+PASS pnpm exec vitest run tools/perf/soak.test.ts apps/web/src/phone-private.test.ts
+     2 files, 35 tests; no DOM/browser tests.
+PASS pnpm exec tsc -b
+PASS pnpm exec eslint tools/perf/soak.ts tools/perf/soak.test.ts apps/web/src/phone.ts apps/web/src/phone-route.tsx apps/web/src/phone-private.test.ts uat/perf/X-08-soak.mjs --max-warnings 0
+PASS pnpm run lint:design — 734 files scanned.
+No git, browser, perf or UAT commands executed. Runtime evidence pending integrator.
