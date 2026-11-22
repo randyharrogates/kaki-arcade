@@ -6,7 +6,7 @@ import { chromium } from 'playwright';
 import { build } from 'vite';
 import { expect, it } from 'vitest';
 
-it('PLAT-022 CTRL-001 CTRL-002 CTRL-005 TR-064 C-92 cook-picker, selection, scoreboard and results headers contain every part', async () => {
+it('PLAT-022 CTRL-001 CTRL-002 CTRL-005 TR-064 C-94 cook-long Cloud Noodle priority, cook-picker, selection, scoreboard and results headers contain every part', async () => {
   const path = (relative: string) => fileURLToPath(new URL(relative, import.meta.url));
   const entry = path('./phone-leader-header-fixture.tsx');
   // Match phone-results-fit.dom.test.ts: isolate browser dependencies before they
@@ -24,7 +24,7 @@ it('PLAT-022 CTRL-001 CTRL-002 CTRL-005 TR-064 C-92 cook-picker, selection, scor
         window.draw = ({leader,screen}) => {
           const cook = screen === 'cook' || screen === 'cook-long';
           const theme = cook ? 'tabao-rush' : screen === 'ali-selection' ? 'peek-poker' : 'rabakz';
-          const view = {connected:true,seat:leader?1:2,name:'R19Mango',colour:'var(--ka-seat-1)',leader,
+          const view = {connected:true,seat:leader?1:2,name:screen === 'cook-long' ? 'Cloud Noodle' : 'R19Mango',colour:'var(--ka-seat-1)',leader,
             phase:screen === 'results' ? 'results' : screen.endsWith('selection') ? 'lobby' : 'playing',theme,title:'',detail:'',
             picker:{game:{id:theme},screen:screen.endsWith('selection') ? 'start' : undefined},
             resultStats:[{label:'Score',value:999999}],
@@ -64,6 +64,12 @@ it('PLAT-022 CTRL-001 CTRL-002 CTRL-005 TR-064 C-92 cook-picker, selection, scor
       // Gameplay has Menu; selection/results have Leave; scoreboard leaders have both.
       await expect.poll(() => header.locator('button').allTextContents()).toEqual(screen === 'scoreboard' && leader ? ['Menu', 'Leave'] : screen === 'results' || screen.endsWith('selection') ? ['Leave'] : ['Menu']);
       await page.evaluate(() => document.fonts.ready);
+      if (screen === 'cook-long' && width === 390) {
+        expect(await header.locator('.ka-controller-heading').evaluate(node => node.scrollWidth <= node.clientWidth)).toBe(true);
+        const nickname = header.locator('.ka-controller-player strong');
+        expect(await nickname.getAttribute('title')).toBe('Cloud Noodle');
+        expect(await nickname.evaluate(node => node.scrollWidth > node.clientWidth && getComputedStyle(node).textOverflow === 'ellipsis' && getComputedStyle(node).overflowX === 'hidden')).toBe(true);
+      }
       if (evidenceDir) await page.screenshot({ path: join(evidenceDir, `${screen}-header-${String(width)}x${String(height)}-${leader ? 'leader' : 'follower'}.png`) });
       await expect.poll(() => header.evaluate(header => {
         const failures: string[] = [];

@@ -378,3 +378,12 @@
   .phone-game-page .ka-controller-shell[data-selection-remote="true"] .ka-controller-word { display: none; }
   .phone-game-page .ka-controller-shell[data-selection-remote="true"] .ka-controller-link { gap: 0; }
 }
+
+/* C-94 / D-433, D-434: the selection instruction claims its intrinsic width
+   before the nickname. Reserve the seat, its gap and a few name characters;
+   only after that minimum does the instruction ellipsise. */
+@media (orientation: portrait) and (max-width: 667px) {
+  .phone-game-page .ka-controller-shell[data-selection-remote="true"] .ka-controller-header {
+    grid-template-columns: minmax(calc(var(--ka-space-34) + var(--ka-space-8) + var(--ka-space-21)), 1fr) minmax(0, max-content) auto auto;
+  }
+}
