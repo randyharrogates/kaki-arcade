@@ -16,7 +16,7 @@ export function controllerLayout(state: State, id: string): ControllerLayout {
   if (state.phase === 'scoreboard') return { revision, controls: [{
     kind: 'options', id: 'continue', audience: 'leader',
     options: [{ id: 'next', label: 'Continue' }],
-  }] };
+  }, { kind: 'text', id: 'header-heading', audience: 'not-leader', text: 'Watch the TV' }] };
   if (state.phase !== 'question') return { revision, controls: [] };
   return { revision, controls: [{ kind: 'timer', id: 'question-time', totalMs: Math.round(questionSteps(state) * 1000 / 60), remainingMs: Math.round(remainingSteps(state) * 1000 / 60) }, ...(player.eligible ? [{
     kind: 'options' as const, id: 'answer',
@@ -56,7 +56,7 @@ function playerView(state: State, id: string): PrivateView | null {
       ...(!state.teams || teamPlace ? [{ kind: 'stat' as const, label: 'Place', value: placing }] : []),
       ...(state.teams ? [text(teamPlace ? teamIdentity(team).name : 'No team', 'body')] : []),
       { kind: 'stat', label: teamPlace ? 'Team score' : 'Score', value: score },
-      ...(teamPlace ? [text(`Your points ${String(player.score)}`)] : []),
+      ...(teamPlace ? [state.phase === 'over' ? { kind: 'stat' as const, label: 'Score', value: player.score } : text(`Your points ${String(player.score)}`)] : []),
     ];
     // Include every displayed value, even when a score changes without a new place.
     // Thirteen hex digits keep the content fingerprint within a safe integer.

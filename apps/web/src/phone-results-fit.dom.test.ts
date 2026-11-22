@@ -59,6 +59,7 @@ it('PLAT-022 CTRL-005 D-312 Results content and controls fit supported phone vie
         }, [game, leader, teams, starting, teamsOffered] as const);
         const context = `${game} ${String(width)}x${String(height)} leader=${String(leader)} teams=${String(teams)} starting=${String(starting)} teamsOffered=${String(teamsOffered)}`;
         try {
+          await expect.poll(() => page.locator('.phone-menu-status').textContent(), { message: context }).toBe(leader ? starting ? '○ Continue' : '○ Play again · ✕ Game picker' : 'The leader chooses');
           await expect.poll(() => page.locator('.phone-menu-stats').textContent(), { message: context }).toBe(game === 'peek-poker' ? 'Place =1st · Score 999999 · Best 999999' : 'Place =1st · Score 999999');
           await expect.poll(() => page.locator('.phone-menu-actions button').allTextContents(), { message: context }).toEqual(['Leave']); // D-355: Teams is a TV game-settings row (game-setup.dom.test.ts).
           const badButtons = await page.locator('.phone-game-page button').evaluateAll(nodes => nodes.flatMap(node => {
