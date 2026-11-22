@@ -354,7 +354,7 @@ export async function createScreen(root: HTMLElement, initial: Options, cancelle
   const measureContent = () => wokContentBounds(root, innerWidth, innerHeight, () => rasterContentBounds(stage.children, background,
     { x: worldX(0)+stage.position.x, y: projectY(0,view.level.height,WALL_Z), width: view.level.width*TILE, height: worldY(view.level.height)-projectY(0,view.level.height,WALL_Z) }, [...panels.labels.map(label=>label.sprite), ...panels.reservedSprites]).concat(
     // Fixed reservations include every order that can arrive during the round.
-    view.phase === 'tutorial' ? [] : hudContentBounds(!!view.versus, CARD_LAYOUT, panels.layoutWidths.map(width=>Math.max(space[377],width)))));
+    view.phase === 'tutorial' ? [] : hudContentBounds(!!view.versus, CARD_LAYOUT, panels.layoutWidths.map(width=>Math.max(space[377],width)), view.level.twists?.some(twist=>twist.kind==='gold-order'))));
   boundsReady = true;
   currentBounds?.(measureContent);
   return { update, destroy() { currentBounds?.(null); destroyed=true; cancelAnimationFrame(frame); app.destroy(true,{children:true}); panels.destroy(); picker.destroy(); tutorial.destroy(); generatedKitchens.forEach(texture => { texture.destroy(true); }); backgroundTexture?.destroy(true); assets.destroy(); }, capacity: pool.entries.length };
