@@ -2800,3 +2800,68 @@ that brief; no subsequent git operation was performed. No app code,
 dependencies, lockfile or shared trackers changed. Integrator: rerun R-02
 and R-04, inspect the screenshots, retain any app fault with evidence and
 continue the remaining checks. Existing supplied evidence was not modified.
+
+## Round 54 — R-06 visible text fit and R-08 required teams
+
+Requirements: R-06 retains RZ-013, RZ-015 and DATA-002. Read R-08's own
+header before choosing the required-team route: “RZ-001–016, RZ-020,
+RZ-026, RZ-030–034, PLAT-025/033.” Keeping the seven initial phones and
+question-two eighth-phone newcomer preserves that capacity, privacy,
+next-question admission (RZ-014), reload and complete-match coverage
+(PLAT-033), together with the existing team identity and scoring checks.
+The alternative of reducing free-for-all to four phones would drop the
+existing eight-player coverage. Both eight-phone flag variants now exercise
+required teams; the one-phone score attack remains solo.
+
+Read docs/games/rabakz.md RZ-012: “Free-for-all for 1 to 4 players. With
+**5 or more players the match is played in teams**”. RZ-014 says: “A player
+who joins mid-match enters at the next question with a score of 0.”
+Read games/rabakz/src/meta.ts: `teamsFromPlayers: 5`. The settings code in
+apps/web/src/host.ts updateSettingsView computes `forced` with
+`teamsRequired(...)`, sets `teamsLocked: forced` and
+`enabled: forced || leaderTeamsChoice || game?.teams === 'required'`, and
+builds `Teams are on for ${String(game.teamsFromPlayers)} or more players`.
+apps/web/src/game-setup-route.tsx renders `setup.enabled ? 'On' : 'Off'`
+and appends `setup.teamsLocked && ' · Required'`. Thus the displayed rule is
+“On · Teams are on for 5 or more players · Required”. R-08 now asserts that
+copy, drives team setup Start and asserts the game ran in teams through
+its existing public-view, phone badge, scoreboard and podium checks.
+It retains the follower refusal and exactly-one accepted leader Start
+receipt assertions. Receipt capture is installed for solo as well as teams;
+the Start failure wrapper always includes receipts and every phone's sent
+and received wire, including failures entering team setup.
+
+Read both rerun9 logs and opened the supplied TV failure stills:
+../X-14/uat/evidence/R-06-solo-best/rerun9-1122/36-host-failure.png shows
+“Best 1550” intact on one line; the logged element has visible overflow,
+scrollHeight 37 versus clientHeight 34, inside parent bottom 102.
+../X-14/uat/evidence/R-08-full-match/rerun9-1122/01-host-failure.png shows
+“Pick a side” with four teams and seven players. These are script failures,
+not evidence of an app fault. Logs are in /tmp/claude-502-rerun9-logs/.
+Existing evidence was not modified.
+
+R-06 retains font-size and one-line assertions, raw scroll/client metrics,
+overflow modes and element/parent rectangles. It now records Range client
+rectangles, header geometry and overflow diagnostics for every ancestor up
+to the header. A failure requires clipping overflow with scroll excess over
+1 px, visible ellipsis, or Range rectangles outside the header or the
+1920×1080 TV's 55 px safe margin by over 1 px. Missing text rectangles fail.
+Line counting includes Range height as well as element height, so a fixed
+height cannot hide wrapping. Visible descender overflow alone is allowed;
+no CSS, font floor or clipping tolerance was changed.
+
+### Close-out and Requests
+
+Validation uses VITEST_MAX_WORKERS=2 and
+PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false. Both TypeScript builds, changed-file
+ESLint with zero warnings, design lint (748 files) and loadcheck (2/2 modules)
+passed. A nullable ancestor traversal type error in the first attempt was
+fixed; final edits were rechecked.
+
+No runtime pass is claimed. The inherited round 49 brief forbids browser
+UAT/perf, DOM tests, network, installs and git; no full verify or commit was
+run. Read-only status/branch checks were inadvertently run before reading
+that brief; no further git operation was performed. No app code,
+dependencies, lockfile or shared trackers changed. Integrator: rerun R-06,
+R-08 solo and both eight-phone flag variants, inspect the generated evidence,
+and record any genuine app fault with evidence while continuing the run.
