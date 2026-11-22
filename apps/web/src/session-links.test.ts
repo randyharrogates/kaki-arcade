@@ -5,6 +5,7 @@ import { createInputBuffer } from '@kaki/sim-core';
 import type { HostInput } from '@kaki/netcode';
 import type { SessionPeer } from './session-links';
 import { sessionLinks } from './session-links';
+import { viewChannel } from './view-channel';
 it('C-16 uses authenticated links for control output, revisions, taps and binary inputs (NET-001)', () => {
   const links = sessionLinks();
   const room = applyPhoneEvent(createRoom(), { deviceId: 'd', connectionId: 'a' }, { type: 'join', name: 'Fern', seatToken: '1'.repeat(32) }, 0).state;
@@ -205,7 +206,46 @@ it('C-80 records one named receipt for every entry refusal (CTRL-001, PLAT-030)'
     links.control('a', { ...action, data: {} }); links.control('a', { ...action, data: { control: 'answer', value: true } });
     links.control('a', { ...action, rev: 999 });
     links.updateRoom({ ...room, players: room.players.map(p => ({ ...p, disconnectedAt: 0 })) }); links.control('a', action);
+    expect(receipts.find(r => r.reason === 'superseded')).toMatchObject({ currentView: null, sendingView: null, viewKnown: true, currentWire: 0, previousWire: null, currentLayout: { revision: 0, controls: [] } });
     expect(receipts.map(r => r.reason)).toEqual(['no-receiver', 'player-not-found', 'invalid-message', 'no-layout', 'invalid-data', 'invalid-value', 'superseded', 'player-disconnected']);
     links.stop();
   } finally { vi.unstubAllGlobals(); }
+});
+
+
+it.each(['newest', 'previous-question', 'disabled', 'cosmetic'] as const)('C-93 sent-view delivery window: %s (PLAT-030, PERF-030)', mode => {
+  const links = sessionLinks();
+  const room = applyPhoneEvent(createRoom(), { deviceId: 'd', connectionId: 'a' }, { type: 'join', name: 'Fern', seatToken: '1'.repeat(32) }, 0).state;
+  const receive = vi.fn();
+  let respond = false;
+  const channel = viewChannel('a');
+  let queueTap: (() => void) | undefined;
+  const deliver = () => { queueTap?.(); queueTap = undefined; return true; };
+  // Earlier shell/session traffic accounts for the phone/source counter offset.
+  for (let rev = 0; rev < 126; rev++) channel.send({ v: 1, t: 'view', rev, view: null }, () => true);
+  links.peer('a', { bindInput() { /* No binary input. */ }, sendHost(message) {
+    return channel.send(message, wire => {
+      if (respond && wire.t === 'view') {
+        // Receive after the wire mapper records the successful send, but before
+        // the session bridge's sendHost call returns to record its source view.
+        queueTap = () => { links.control('a', channel.receive({ v: 1, t: 'action', rev: mode === 'previous-question' || mode === 'cosmetic' ? 0 : 1,
+          viewRev: mode === 'previous-question' ? 126 : wire.rev, data: { control: 'answer', value: '2' } })); };
+      }
+      return true;
+    }) && deliver();
+  } });
+  links.setup(room, createInputBuffer<string>({ seqModulus: 65536, staleAfterSteps: 15, axisCount: 4 }));
+  links.transport.subscribe(receive);
+  const answer = { kind: 'options' as const, id: 'answer', options: [{ id: '2', label: 'First question' }] };
+  const controls = [answer];
+  links.transport.sendLayout('a', { revision: 0, controls });
+  links.transport.sendPrivateView('a', { revision: 0, blocks: [] });
+  links.transport.sendPrivateView('a', { revision: 0, blocks: [] });
+  links.transport.sendLayout('a', { revision: 1, controls: [{ ...answer, options: [{ id: '2', label: mode === 'previous-question' ? 'Next question' : 'First question',
+    ...(mode === 'disabled' ? { state: 'disabled' as const } : {}) }] }] });
+  respond = true;
+  links.transport.sendPrivateView('a', { revision: 1, blocks: [] });
+  expect(receive).toHaveBeenCalledTimes(mode === 'newest' || mode === 'cosmetic' ? 1 : 0);
+  expect(links.tapDrops.superseded).toBe(mode === 'newest' || mode === 'cosmetic' ? 0 : 1);
+  links.stop();
 });
