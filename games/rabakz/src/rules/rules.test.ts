@@ -572,15 +572,40 @@ it('RZ-009 announces once for exactly four seconds before a fresh final question
 });
 
 describe('RZ-007 falling worth and costs (D-349)', () => {
-  it('each elimination step has independent time deductions and a half floor', () => {
-    for (const [wrong, base] of [[[], 100], [[1], 60], [[1, 2], 30], [[1, 2, 3], 10]] as const) {
-      for (const [elapsed, deduction] of [[0, 0], [299, 0], [300, 10], [599, 10], [600, 20], [1799, 50]] as const) {
-        expect(worth({ ...init(), wrong, elapsed })).toBe(Math.max(base / 2, base - deduction));
-      }
-    }
+  // D-351: an untouched question is worth 70 at 20 s; the first drop is at 10 s.
+  const timings = [0, 299, 300, 599, 600, 900, 1200, 2100] as const;
+  const steps = [
+    { marks: 0, values: [100, 100, 100, 100, 90, 80, 70, 50] },
+    { marks: 1, values: [60, 60, 60, 60, 50, 40, 30, 30] },
+    { marks: 2, values: [30, 30, 30, 30, 20, 15, 15, 15] },
+    { marks: 3, values: [10, 10, 10, 10, 5, 5, 5, 5] },
+  ];
+  it.each(steps)('D-351 exact worth and half floor with $marks wrong marks', ({ marks, values }) => {
+    const initial = init();
+    const wrong = [0, 1, 2, 3].filter(pick => pick !== correct(initial)).slice(0, marks);
+    timings.forEach((elapsed, index) => {
+      const state = { ...initial, wrong, elapsed };
+      expect(worth(state)).toBe(values[index]);
+      expect(rabakz.publicView(state).worth).toBe(values[index]);
+    });
+  });
+  it.each(steps)('D-351 correct answer freezes and awards exact worth with $marks wrong marks', ({ marks, values }) => {
+    timings.slice(0, 7).forEach((elapsed, index) => {
+      const initial = init(4, 10, true);
+      const wrong = [0, 1, 2, 3].filter(pick => pick !== correct(initial)).slice(0, marks);
+      // Answer on the named step (the opening answer arrives on the first step).
+      let state: State = { ...initial, wrong, elapsed: Math.max(0, elapsed - 1), tick: Math.max(0, elapsed - 1) };
+      state = tick(state, [[0, correct(state)]]);
+      expect(state.firstWorth).toBe(values[index]);
+      state = wait(state, TIE_STEPS + 1);
+      expect(state.phase).toBe('reveal');
+      expect(state.players[0]?.gained).toBe(values[index]);
+      expect(state.teamScores[state.players[0]?.info.team ?? 0]).toBe(values[index]);
+      expect(rabakz.publicView(state).worth).toBe(values[index]);
+    });
   });
   it('freezes worth across a time boundary and later elimination inside the tie window', () => {
-    let state = { ...init(4), elapsed: 298 };
+    let state = { ...init(4), elapsed: 598 };
     state = tick(state, [[0, correct(state)]]);
     state = tick(state, [[2, (correct(state) + 1) % 4], [1, correct(state)]]);
     state = wait(state, TIE_STEPS);
@@ -646,7 +671,7 @@ describe('RZ-007 falling worth and costs (D-349)', () => {
     expect(replay()).toEqual(replay());
   });
   it('publishes live worth while scoring frozen worth and uses start-of-step wrong marks', () => {
-    let state = { ...init(4), elapsed: 298 };
+    let state = { ...init(4), elapsed: 598 };
     state = tick(state, [[0, correct(state)]]);
     state = tick(state, [[2, (correct(state) + 1) % 4]]);
     expect(rabakz.publicView(state).worth).toBe(90);
