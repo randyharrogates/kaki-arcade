@@ -114,3 +114,18 @@ it('CTRL-001 CTRL-002 PLAT-022 TR-064 C-92 separates portrait selection status f
   expect(route).toContain("title: typeof props.heading === 'string' ? props.heading : undefined");
   expect(route).toContain("'aria-label': model.word");
 });
+
+it('CTRL-001 CTRL-002 TR-064 C-94 compact portrait instructions claim width before nicknames', () => {
+  const priority = css.slice(css.indexOf('/* C-94 / D-433, D-434:'));
+  expect(priority).toContain('@media (orientation: portrait) and (max-width: 667px)');
+  expect(priority).toContain('.phone-game-page .ka-controller-shell[data-selection-remote="true"] .ka-controller-header {');
+  expect(priority).toContain('grid-template-columns: minmax(calc(var(--ka-space-34) + var(--ka-space-8) + var(--ka-space-21)), 1fr) minmax(0, max-content) auto auto;');
+  expect(shell).toContain('.ka-controller-player strong { min-width: 0; overflow: hidden; text-overflow: ellipsis;');
+  const route = readFileSync(new URL('../../../packages/controller-kit/src/shell.ts', import.meta.url), 'utf8');
+  expect(route).toContain("h('strong', { title: model.name }, model.name)");
+  // The measured 120 px instruction fits after the fixed parts and minimum
+  // nickname; the equal-share template previously gave it only 111 px.
+  const available = 390 - 2 * space[13] - 3 * space[8] - space[21] - 89;
+  const playerMinimum = space[34] + space[8] + space[21];
+  expect(available - playerMinimum).toBeGreaterThanOrEqual(120);
+});
