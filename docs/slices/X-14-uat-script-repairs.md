@@ -4365,3 +4365,74 @@ its new stills; this round does not claim a browser pass.
 Final validation: both type-checks passed after the last edit; ESLint passed
 with no warnings; module load passed (1/1). Only the permitted slice and this
 round note were edited. No UAT/perf, DOM tests or git commands were run.
+
+## Round 87 — X-13 versus setup (TR-052/053/056/058/061/064, PLAT-025)
+
+### Classification (D-437)
+
+**Script fault:** `room()` installed the development `?level=` override while
+`setup()` required the normal TV level selector. `apps/web/src/game-registry.ts`
+loads `createRound({ levelId })` for that override, which initialises directly in
+`pick`; only `createLevelSelect` presents Pick a level. Thus reaching the cook
+picker does not prove the app removed Team setup. The rerun log's reported
+remote-mount failure masks the intended screen transition. All nine independent
+scenarios retain strict failure reporting.
+
+**Script fault:** assuming the focused settings row rather than observing it,
+and moving immediately after Teams toggles (which asynchronously rebuilds
+settings). The repair waits for settings to settle, explicitly focuses Teams,
+uses Right with TV On acknowledgement, waits for the rebuild, then explicitly
+focuses Start. This removes those assumptions; the evidence alone does not prove
+which focus transition occurred in rerun 13.
+
+**No decided replacement flow:** D-359's “no settings tile” is superseded for
+Teams by D-402/D-404: Wok Kaki offers Teams, ○ Start and × Back in the expanded
+game tile. Metadata declares optional teams, two sides, up to four per side;
+the settings schema has no fields. D-362 changes where cook selection occurs;
+D-431 changes plural/header copy, not versus selection. The cook-picker Team
+size row selects co-op bot count. D-368/D-374 balance uneven versus sides at
+Ready; it is not the versus toggle. D-376 requires each phone's own marker.
+TR-052/053/056/058/061/064 in the main game document were read against these
+later decisions; no game rule or app code was changed.
+
+### Changes
+
+- Store the intended level in a script-only `uatLevel` query parameter, remove
+  the app's DEV `level` override, and use the normal TV level selector.
+- Require Teams Off initially and On after the versus toggle and rebuild.
+  Start must show Team setup for versus or Pick a level for co-op. An early
+  cook-picker transition is an explicit app-fault assertion, never accepted
+  as a substitute for either required screen.
+- Every phone proves its own marker can move to the opposite side and back to
+  its intended side. Preserve the 2v2 / 3-vs-1 TV screenshot and require the
+  assignments and chosen level to reach the cook picker. Require the versus
+  public HUD view and two kitchens at play, alongside the existing HUD still.
+- D-439: require the late watcher to have Blue's team seat (one human against
+  Red's three), while retaining watching, zero score and unchanged bots checks.
+  D-440 shared-place prefixes do not affect this slice's numeric-score and
+  team-row assertions; no place assertion was relaxed.
+
+Evidence read: rerun13-1122 REPORT.md and the supplied rerun13 log; visually
+inspected 02-host-failure.png and 03-phone1-failure.png in sibling X-14 evidence.
+They show the available cook grid and cook remote, not the prior settings
+focus or Team setup history. No browser run or new evidence was generated.
+
+### Close-out and Requests
+
+Integrator: rerun X-13 and inspect each required screen. If the explicitly
+focused Teams On → Start flow skips Team setup, retain the strict failure and
+route it to apps/web's host setup/start handling (PLAT-025, D-404); no alternate
+cook-picker route is authorised by the decisions. All nine outer steps remain
+`independent:true`, so one setup failure cannot suppress the other scenarios.
+
+Validation: both TypeScript builds, changed-file ESLint and module load passed
+before the final assertion additions; final checks are recorded below.
+Environment: VITEST_MAX_WORKERS=2, PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false.
+Only X-13 and this note were edited. No git, UAT/perf, DOM tests, dependencies,
+app code, tools/uat or other slices were touched.
+
+Final validation after all edits: `pnpm exec tsc -b` and
+`pnpm exec tsc -b tsconfig.build.json` passed; changed-file ESLint passed;
+module-load check passed (1/1). Own-marker movement is exercised against the
+initial balanced split before forming 3-vs-1, respecting the rule that the last
+human cannot leave a side. Browser confirmation remains the integrator's rerun.

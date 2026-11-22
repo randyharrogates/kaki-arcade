@@ -6,7 +6,7 @@ import { prepareController } from '../../tools/uat/controller';
 import { assertClockRunning, resumeClock } from '../../tools/uat/helpers';
 import { resizeViewport } from '../../tools/uat/viewport';
 import assert from 'node:assert/strict';
-import { remotePress } from '../../tools/uat/tv-select';
+import { focusSetting, waitSettingsSettled, remotePress } from '../../tools/uat/tv-select';
 import { floorRoute, walkPoints, stationWorkDone } from '../../tools/uat/walk';
 import { chooseLevel, joinPhones, view, stick } from './T-17-one-level.mjs';
 
@@ -46,8 +46,6 @@ async function press(h,p,part,done) {
     catch(error) {if(n===5)throw error;}
   }
 }
-/** @param {Page} p @param {string} direction */
-async function pad(p,direction) {await p.locator(`${engine} [data-part="console-menu-pad"]`).getByRole('button',{name:direction,exact:true}).click();}
 
 /** New real room, reused phone contexts, supported development level selector and detail codec.
  * @param {Harness} h @param {Page[]} phones @param {number} count @param {string} level @param {'full'|'half'} detail */
@@ -55,11 +53,12 @@ async function room(h,phones,count,level,detail) {
   await h.newRoom();
   await h.host.evaluate(({level,detail})=>{
     localStorage.setItem('kaki.host-device.platform.settings',JSON.stringify({schemaVersion:2,data:{detailMode:detail==='half'?'lower':'full',measurement:null,music:55,effects:70}}));
-    const url=new URL(location.href);url.searchParams.set('level',level);history.replaceState(null,'',url);
+    const url=new URL(location.href);url.searchParams.delete('level');url.searchParams.set('uatLevel',level);history.replaceState(null,'',url);
     const original=crypto.getRandomValues.bind(crypto);
     crypto.getRandomValues=array=>{if(array instanceof Uint32Array&&array.length===1){array[0]=808;return array;}return original(array);};
   },{level,detail});
-  // No reload: game-registry reads location at loadGame; seed override affects only one-word draws.
+  // Use the normal level selector: ?level bypasses it in the development registry.
+  // Seed override affects only one-word draws.
   for(const p of phones) {if(await p.evaluate(()=>!!document.fullscreenElement))await p.evaluate(()=>document.exitFullscreen());await h.resetPhone(p);}
   activePhones=await joinPhones(h,count,phones);
   return activePhones;
@@ -71,33 +70,59 @@ async function setup(h,phones,versus,uneven=false) {
   await leader.getByRole('button',{name:'Pick a game',exact:true}).click();
   await h.host.locator('[data-game="tabao-rush"][data-focused="true"]').waitFor();
   await press(h,leader,'console-menu-choose',()=>h.host.locator('.game-setup-mirror').isVisible());
-  const teams=h.host.locator('.setup-mirror-row').filter({has:h.host.locator('dt').filter({hasText:/^Teams$/})});
-  await teams.waitFor();
+  // D-402/D-404: optional Teams remains in game setup; cook Team size is co-op only.
+  await waitSettingsSettled(h);
+  await focusSetting(h,leader,'Teams');
+  const teams=h.host.locator('.setup-mirror-row').filter({has:h.host.getByText('Teams',{exact:true})});
+  const teamState=async()=> (await teams.locator('dd').innerText()).trim();
+  assert.match(await teamState(),/^Off(?: · Teams need 2 players)?$/,'New room starts with Teams Off');
   if(versus) {
-    // Wok Kaki has no settings fields: Teams is row zero.
-    await press(h,leader,'console-menu-choose',async()=>await teams.locator('dd').evaluateAll(nodes=>nodes.some(node=>node.textContent==='On')));
+    await remotePress(h,leader,'Right',async()=>await teamState()==='On','TV Teams On (TR-052)');
+    // Toggling rebuilds settings asynchronously. Observe completion before moving focus.
+    await waitSettingsSettled(h);
+    assert.equal(await teamState(),'On','Teams remains On after settings rebuild');
   }
-  await pad(leader,'Down');
-  await h.until(()=>h.host.locator('.setup-mirror-row[data-focused="true"]').filter({hasText:'○ Start'}).isVisible(),{label:'TV Start row',timeoutMs:3000});
-  await press(h,leader,'console-menu-choose',()=>versus?h.host.getByRole('main',{name:'Team setup',exact:true}).isVisible():h.host.getByRole('region',{name:'Pick a level'}).isVisible());
+  await focusSetting(h,leader,'○ Start');
+  if(versus)assert.equal(await teamState(),'On');
+  else assert.match(await teamState(),/^Off(?: · Teams need 2 players)?$/);
+  const destination=()=>versus?h.host.getByRole('main',{name:'Team setup',exact:true}).isVisible():h.host.getByRole('region',{name:'Pick a level'}).isVisible();
+  await press(h,leader,'console-menu-choose',async()=>{
+    if(await destination())return true;
+    assert.equal(await h.host.getByRole('heading',{name:'Pick your cook',exact:true}).isVisible(),false,
+      `App fault (TR-052/PLAT-025, D-404): Start skipped ${versus?'Team setup':'Pick a level'} for the cook picker`);
+    return false;
+  });
   if(versus) {
-    // Every phone moves its own marker with its stick, including the leader (D-376).
+    // Exercise every own marker while the initial split is balanced: a side's
+    // last human cannot leave it. Only then form the requested 3-vs-1 split.
+    for(const [i,p] of phones.entries()) {
+      const marker=h.host.locator(`.team-player[data-seat="${String(i+1)}"]`);
+      await marker.waitFor();
+      const initial=Number(await marker.getAttribute('data-team'));
+      assert.ok(initial===0||initial===1,'TV marker has a side');
+      for(const target of [1-initial,initial]) {
+        for(let n=0;n<5&&await marker.getAttribute('data-team')!==String(target);n++)await stick(p,target===0?-1:1,0,89);
+        assert.equal(await marker.getAttribute('data-team'),String(target),`Seat ${String(i+1)} moves its own TV marker`);
+      }
+    }
     for(const [i,p] of phones.entries()) {
       const team=uneven?(i===3?1:0):i%2;
       const marker=h.host.locator(`.team-player[data-seat="${String(i+1)}"]`);
-      if(await marker.getAttribute('data-team')!==String(team)) {
-        for(let n=0;n<5&&await marker.getAttribute('data-team')!==String(team);n++)await stick(p,team===0?-1:1,0,89);
-      }
+      for(let n=0;n<5&&await marker.getAttribute('data-team')!==String(team);n++)await stick(p,team===0?-1:1,0,89);
       assert.equal(await marker.getAttribute('data-team'),String(team));
     }
     await h.shot(`tv-${uneven?'3-humans-against-1':'2v2'}-team-selection`);
     // Team screen initially focuses Start; own-stick moves leave that focus intact.
     await press(h,leader,'console-menu-choose',()=>h.host.getByRole('region',{name:'Pick a level'}).isVisible());
   }
-  const selectedLevel = await h.host.evaluate(() => new URL(location.href).searchParams.get('level'));
+  const selectedLevel = await h.host.evaluate(() => new URL(location.href).searchParams.get('uatLevel'));
   assert.ok(selectedLevel, 'Scenario names the intended level');
   await chooseLevel(h, leader, selectedLevel);
   await h.until(async()=>(await view(h.host)).phase==='pick',{label:'Cook picker mounted',timeoutMs:30000});
+  const picked=await view(h.host);
+  assert.equal(picked.level.id,selectedLevel,'TV selected the scenario level');
+  assert.equal(picked.versus===true,versus,'TV Teams choice determines round mode');
+  if(versus)for(const [i] of phones.entries())assert.equal(player(picked,i+1).team,uneven?(i===3?1:0):i%2,'TV team assignment reaches the cook picker');
 }
 
 /** TV cook selection through each phone; wait for each individual acknowledgement.
@@ -332,7 +357,7 @@ export default async function versusUat(h) {
       await check('X-13-wok-kaki-versus post-condition 326', async () => { assert.equal(await h.host.locator('html').getAttribute('data-chosen-detail'),detail==='half'?'lower':'full','Requested renderer detail is active'); });
       await check('X-13-wok-kaki-versus post-condition 327', async () => { assert.equal((await view(h.host)).players.filter(p=>p.bot).length,0); });
       await h.shot(`tv-${name}-cook-picker`);await ready(h,phones);
-      const v=await view(h.host);await check('X-13-wok-kaki-versus post-condition 329', () => { assert.equal(v.level.id,`arena-${String(arena)}`); });await check('X-13-wok-kaki-versus post-condition 329', () => { assert.equal(v.cooks.length,4); });
+      const v=await view(h.host);assert.equal(v.versus,true,'TR-052: versus HUD public view is active');assert.equal(v.kitchens.length,2,'TR-052: two kitchen score HUDs');await check('X-13-wok-kaki-versus post-condition 329', () => { assert.equal(v.level.id,`arena-${String(arena)}`); });await check('X-13-wok-kaki-versus post-condition 329', () => { assert.equal(v.cooks.length,4); });
       await check('X-13-wok-kaki-versus post-condition 330', () => { assert.deepEqual([0,1].map(t=>v.players.filter(p=>p.team===t).length),[2,2]); });
       await h.shot(`tv-${name}-score-chips-and-centre`);await park(h,phones);
       const p=phones[0];assert.ok(p);
@@ -405,7 +430,9 @@ export default async function versusUat(h) {
     }
     for (const fault of appFaults) await check('Late watcher / versus clock app fault', () => { assert.fail(fault); });
     const joined=await view(h.host);await check('X-13-wok-kaki-versus post-condition 401', () => { assert.equal(joined.cooks.length,6); });await check('X-13-wok-kaki-versus post-condition 401', () => { assert.equal(joined.players.filter(p=>p.bot).length,2); });
-    assert.ok(joined.players.find(p=>p.name==='Late watcher')?.spectating);
+    const watcher=joined.players.find(p=>p.name==='Late watcher');
+    assert.ok(watcher?.spectating);
+    assert.equal(watcher.team,1,'D-439: late watcher joins the side with fewer humans');
     await h.shot('phone-mid-round-watcher-bots-retained',late);await h.shot('tv-mid-round-watcher-bots-retained');
     await h.frameStrip('tv-3v3-bots-work-without-sabo',h.host,{frames:8,everyMs:500});
     const result=await finish(h,true,true);assert.ok(result.completed>0,'Bots serve with idle human teammates');
