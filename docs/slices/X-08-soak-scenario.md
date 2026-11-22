@@ -1657,3 +1657,84 @@ sandbox. That invocation was stopped; the corrected run explicitly excluded
 No git commands, perf/uat commands, installs, network, shared tracker edits or
 budget changes. Integrator retains real-browser soak validation and merge.
 Summary: docs/slices/X-08.r29.last.txt.
+
+## Round 30 — soak30p predicate replay and observer corrections (PERF-030, NFR-REL)
+
+Replayed the original round-29 `soak.ts` exports using a throwaway
+`tools/perf/round30-replay.test.ts`, imported as `./soak.js` by Vitest exactly
+like the existing unit tests. Input was the gzip raw sidecar at
+`/Users/randy/projects/personal/web-apps/kaki-arcade-wt/_briefs/soak30p-raw.json.gz`.
+The throwaway script was deleted after execution. Full enumeration and diagnostic
+values are preserved in
+`/Users/randy/projects/personal/web-apps/kaki-arcade-wt/X-08/uat/evidence/X-08-soak/round30/replay.json`.
+Indices below are zero-based within each phone's raw `inputs` array.
+
+### Every failing sample
+
+| Phone / sample | Game / control | Exact failed predicate | Epochs (ms) | D-437 classification |
+|---|---|---|---|---|
+| 3 / 399 | tabao-rush / move | `stuckInput`: normal press/release branch, `clearedMs === null`; `releasedAtRoundEnd` is false because `hostReleaseEvidenceMs` is absent | pressed 1795361359494.2578; applied 1795361359557.301; released 1795361359623.3577; ended 1795361359640.701; clear null | (b) observed release not cleared during play; retain failure and refer to app investigation, with root-cause uncertainty below |
+
+This is the **only** sample making PERF-030 fail. Press acknowledgement took
+63.043212890625 ms, within 250 ms. The round ended 17.34326171875 ms after the
+trusted phone release. Driver host markers were pressed 1795361359489.9 and
+released 1795361359627. No authoritative neutral frame was recorded for this arm.
+`releaseSkippedAtPhaseEnd` is also false: the trusted release preceded completion.
+The applied outcome counter describes press delivery, so its clean count does
+not establish release clearance.
+
+No (a) false judgement is demonstrated for this sample. No (c) observation defect
+is established for it either. In particular, a release within 250 ms of completion
+alone is not evidence of host clearance. The sidecar has no per-tick held/axes
+history or continuous-release transport receipt, so it cannot distinguish a lost
+neutral frame from a neutral frame that would arrive after the final step. This
+is an app-investigation classification of the observed failure, **not proof of a
+release held beyond 250 ms**, nor proof of a particular faulty implementation.
+Accounting is unchanged and the exact sample still fails.
+
+App issue hand-off: inspect `packages/controller-kit/src/stick.ts`'s
+`stickHandlers` pointer-up → `change(output.vector)`, the move output path in
+`apps/web/src/phone.ts`, continuous-frame delivery/buffering, then
+`packages/platform/src/session/index.ts:sampleInputs` → `recordInput` → step →
+`onStep`/`finish`. `sampleInputs` throws once ended; completion can therefore stop
+future neutral observations. The soak DEV step hook observes sampled frames,
+not a release acknowledgement from the transport. Determine where the neutral
+frame was at the final step before choosing an app fix; no app code was changed.
+
+### Independent predicates and classifications
+
+- No failed refusal-latency predicate: all 35 named refusals were `closed`.
+  Raw host refusal latencies ranged 13.749267578125–19.572509765625 ms;
+  the host offset was +0.03271484375 ms. Maximum named phone refusal latency
+  was 120.099853515625 ms. Later-step recording did not exceed 250 ms.
+- No failed convergence sample; three view inversions had maximum
+  0.335693359375 ms, below the unchanged 50 ms cap. Input inversions: zero.
+- No crash/error/disconnect event; cycle heap growth was
+  3.2431286504055024%, below the unchanged strict 10% limit.
+- Reviewer should-fix 1 is (c), a latent clock observation defect:
+  `__kakiSoakTapReceipt` now adds `state.offsetMs` before both arm matching and
+  storage. It does not explain soak30p's failure.
+- Reviewer should-fix 2 is (c), a latent neutral-frame observation defect:
+  `hostReleaseEvidenceMs` is now set only for continuous arms. A neutral frame
+  accompanying a tap cannot qualify it for the held-release exemption.
+- Removed the always-zero `inputOutcomes().refused` field. `refusedNamed` and
+  `namedReasons` remain the refusal counters; no allowlist or deadline changed.
+
+### Close-out and Requests
+
+62 targeted tests passed in `soak.test.ts` and `soak-observer.test.ts`.
+The latter executes the actual injected host observer against event-hook mocks
+in Node's VM, without DOM or browser. Tests cover clock matching/storage,
+late refusal still failing, stale refusal rejected, continuous-only evidence,
+held-frame negative cases, and the exact failing soak30p epochs. Missing clear
+and an explicit 251 ms clear still fail. Both `tsc -b` and
+`tsc -b tsconfig.build.json`, changed-file ESLint and design lint passed.
+An initial test typing error under exact optional properties was corrected;
+both TypeScript checks then passed. Evidence is under
+`/Users/randy/projects/personal/web-apps/kaki-arcade-wt/X-08/uat/evidence/X-08-soak/round30/`.
+
+PERF-030 remains failing on the supplied evidence. Integrator: retain phone 3
+sample 399 as the release app issue and obtain final-step/neutral-frame evidence
+before claiming a root cause or passing rerun. No git, browser/DOM tests,
+perf/uat commands, network, dependencies, shared trackers or budget edits.
+Summary: `/Users/randy/projects/personal/web-apps/kaki-arcade-wt/X-08/docs/slices/X-08.r30.last.txt`.

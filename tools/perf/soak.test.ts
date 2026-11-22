@@ -314,7 +314,7 @@ it('NFR-REL classifies host refusals without forgiving lost or duplicate presses
   expect(stuckInput(refused('duplicate-in-one-step'))).toBe(true);
   expect(stuckInput(refused('unknown'))).toBe(true);
   expect(stuckInput(lost)).toBe(true);
-  expect(inputOutcomes([[lost, refused('superseded'), { ...lost, appliedMs: 120 }]])).toEqual({ releasedAtRoundEnd: 0, applied: 1, refused: 0, lost: 1, interrupted: 0, reasons: {}, refusedNamed: 1, namedReasons: { superseded: 1 }, unacknowledged: 1 });
+  expect(inputOutcomes([[lost, refused('superseded'), { ...lost, appliedMs: 120 }]])).toEqual({ releasedAtRoundEnd: 0, applied: 1, lost: 1, interrupted: 0, reasons: {}, refusedNamed: 1, namedReasons: { superseded: 1 }, unacknowledged: 1 });
 });
 
 it('PERF-030 retries stale choices before dispatch and bounds layout churn', async () => {
@@ -331,7 +331,7 @@ it('PERF-030 separates interrupted observation from lost and preserves host rece
   const sample = { pressedMs: 100, releasedMs: 189, appliedMs: null, clearedMs: null };
   expect(inputOutcomes([[sample, { ...sample, interrupted: true }, { ...sample, interrupted: true, appliedMs: 120 },
     { ...sample, interrupted: true, refusal: { reason: 'superseded', at: 110, connectionId: 'a' } }]]))
-    .toEqual({ releasedAtRoundEnd: 0, applied: 1, refused: 0, lost: 1, interrupted: 1, reasons: {}, refusedNamed: 1, namedReasons: { superseded: 1 }, unacknowledged: 1 });
+    .toEqual({ releasedAtRoundEnd: 0, applied: 1, lost: 1, interrupted: 1, reasons: {}, refusedNamed: 1, namedReasons: { superseded: 1 }, unacknowledged: 1 });
   const result = complete();
   result.crashes.push('scenario crash');
   result.inputs[0]?.push({ ...sample, interrupted: true });
@@ -529,4 +529,18 @@ it('PERF-030 host rule refusal overrides applied without a phone receipt', () =>
   expect(classifyPress([], { control: 'answer', target: 'answer:0', value: '0', revision: 4, seat: 1, start: 100, end: 1100 }, true, refusal).outcome).toBe('refused-named');
   expect(inputOutcomes([[sample]])).toMatchObject({ applied: 0, refusedNamed: 1 });
   expect(stuckInput(sample)).toBe(false);
+});
+
+// soak30p: exact failing epochs; a round boundary cannot invent neutral-frame evidence.
+it('retains the soak30p phone 3 sample 399 release failure (PERF-030)', () => {
+  const sample = { pressedMs: 1795361359494.2578, appliedMs: 1795361359557.301,
+    releasedMs: 1795361359623.3577, clearedMs: null, endedMs: 1795361359640.701,
+    hostPressedMs: 1795361359489.9, hostReleasedMs: 1795361359627, uncertaintyMs: 2 };
+  expect(stuckInput(sample)).toBe(true);
+  expect(releasedAtRoundEnd(sample)).toBe(false);
+  expect(releaseSkippedAtPhaseEnd(sample, sample.endedMs)).toBe(false);
+  expect(stuckInput({ ...sample, hostReleaseEvidenceMs: sample.endedMs })).toBe(false);
+  expect(stuckInput({ ...sample, clearedMs: sample.releasedMs + 251 })).toBe(true);
+  expect(assessSoak({ ...complete(), inputs: [[sample]] })).toMatchObject({ status: 'fail', reason: 'unacknowledged/late input or uncleared release' });
+  expect(inputOutcomes([[sample]])).not.toHaveProperty('refused');
 });

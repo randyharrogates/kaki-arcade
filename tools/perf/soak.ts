@@ -332,7 +332,7 @@ export function gameRuleReason(reason: string): boolean {
 }
 
 export function inputOutcomes(inputs: readonly (readonly InputObservation[])[]) {
-  const counts = { applied: 0, refused: 0, lost: 0, interrupted: 0, releasedAtRoundEnd: 0 };
+  const counts = { applied: 0, lost: 0, interrupted: 0, releasedAtRoundEnd: 0 };
   let refusedNamed = 0;
   const namedReasons: Record<string, number> = {};
   const reasons: Record<string, number> = {};

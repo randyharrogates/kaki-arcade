@@ -1,0 +1,7 @@
+Final checks (VITEST_MAX_WORKERS=2 PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false):
+vitest run tools/perf/soak.test.ts tools/perf/soak-observer.test.ts: PASS, 62 tests
+pnpm exec tsc -b: PASS
+pnpm exec tsc -b tsconfig.build.json: PASS
+pnpm exec eslint tools/perf/soak.ts tools/perf/soak.test.ts tools/perf/soak-observer.test.ts uat/perf/X-08-soak.mjs --max-warnings 0: PASS
+pnpm run lint:design: PASS, 767 files
+All commands used absolute worktree/file paths through pnpm --dir.
