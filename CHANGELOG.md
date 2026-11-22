@@ -11,6 +11,7 @@ Newest first. One entry per closed slice, naming the requirement IDs.
 - On narrow phones the leader's menu header drops the word "Connected" and keeps the ✓, so Menu and Leave stay full size (PLAT-022, CTRL-001, CTRL-005; C-74).
 - The cook picker's phone heading has its full width again after C-74 (CTRL-001, TR-061, TR-064; C-75).
 - On the TV, the focus ring fades in and out with the menu it marks instead of appearing before it (PLAT-024; C-77).
+- On Rabakz's team podium, three or four teams sharing a place keep a clear gap between their player columns (RZ-012, RZ-032; C-78).
 
 ## 2026-11-22 — T-25, C-59, C-60 versus, footer and taps
 
