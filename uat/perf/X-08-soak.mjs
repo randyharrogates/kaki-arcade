@@ -159,6 +159,15 @@ const scenario = {
       const peers = window.__kakiPerfPeers;
       // tools/perf/browser.ts keeps WeakRefs so the soak never retains a closed connection.
       for (const peer of peers.flatMap(ref => { const live = ref.deref(); return live ? [live] : []; })) peer.addEventListener('connectionstatechange', () => { if (['disconnected', 'failed', 'closed'].includes(peer.connectionState)) state.disconnected = true; });
+      Reflect.set(window, '__kakiSoakControlReceipt', /** @param {{seat:number,control:string,seq:number,held:boolean,at:number}} receipt */ receipt => {
+        const arm = state.arm, at = receipt.at + state.offsetMs;
+        if (!arm?.continuous || arm.player !== `seat-${String(receipt.seat)}` || arm.control !== receipt.control || arm.pressedMs === null || at < arm.pressedMs) return;
+        const previous = arm.heldReceiptSequence;
+        const newer = previous === undefined || ((receipt.seq - previous) & 65535) > 0 && ((receipt.seq - previous) & 65535) < 32768;
+        if (!newer) return;
+        if (receipt.held) arm.heldReceiptSequence = receipt.seq;
+        else if (previous !== undefined && arm.hostReleaseReceiptMs === undefined) arm.hostReleaseReceiptMs = at;
+      });
       Reflect.set(window, '__kakiSoakTapReceipt', /** @param {{connectionId:string,seat:number,control:string,value?:string|number,reason:string,at:number}} receipt */ receipt => {
         const arm = state.arm;
         if (arm && !arm.continuous && arm.player === `seat-${String(receipt.seat)}` && arm.control === receipt.control && arm.value === receipt.value && arm.pressedMs !== null && receipt.at + state.offsetMs >= arm.pressedMs && !arm.refusal) arm.refusal = { ...receipt, at: receipt.at + state.offsetMs };
@@ -524,7 +533,7 @@ const scenario = {
         Object.assign(observation, { pressLayout: await phone.evaluate(() => /** @type {unknown} */ (Reflect.get(window, '__soakPressLayout'))), game: currentGame, control: detail.control, target: detail.id, pressState });
         const times = await bounded('read phone timestamps', () => phone.evaluate(() => window.__soakTimes));
         const observed = await bounded('read host acknowledgement', () => h.host.evaluate(() => window.__soak.arm));
-        Object.assign(observation, { interrupted: false, ...phoneInputTimes(times, offset), hostPressedMs: observed?.pressedMs ?? null, hostReleasedMs: observed?.releasedMs ?? null, hostReleaseEvidenceMs: observed?.hostReleaseEvidenceMs, endedMs: observed?.endedMs, ...(observed?.refusal ? { refusal: observed.refusal } : {}), appliedMs: observed?.appliedMs ?? null, clearedMs: observed?.clearedMs ?? null });
+        Object.assign(observation, { interrupted: false, ...phoneInputTimes(times, offset), hostPressedMs: observed?.pressedMs ?? null, hostReleasedMs: observed?.releasedMs ?? null, hostReleaseEvidenceMs: observed?.hostReleaseEvidenceMs, hostReleaseReceiptMs: observed?.hostReleaseReceiptMs, endedMs: observed?.endedMs, ...(observed?.refusal ? { refusal: observed.refusal } : {}), appliedMs: observed?.appliedMs ?? null, clearedMs: observed?.clearedMs ?? null });
         if (releaseSkippedAtPhaseEnd(observation, observed?.endedMs)) {
           // Preserve the actual timings in skip evidence; never manufacture a clear receipt.
           result.inputs[i]?.splice(result.inputs[i].indexOf(observation), 1);

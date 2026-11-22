@@ -386,3 +386,28 @@ it('PERF-030 throwing layout/view observer preserves delivery and continuity upd
     expect(sendHost).toHaveBeenCalledTimes(3);
   } finally { links.stop(); globalThis.__kakiSoak = undefined; }
 });
+
+it('PERF-030 records accepted host control frames and isolates a throwing DEV observer', () => {
+  const links = sessionLinks();
+  const room = applyPhoneEvent(createRoom(), { deviceId: 'd', connectionId: 'a' }, { type: 'join', name: 'Fern', seatToken: '1'.repeat(32) }, 0).state;
+  const buffer = createInputBuffer<string>({ seqModulus: 65536, staleAfterSteps: 15, axisCount: 4 });
+  let input: HostInput | undefined;
+  links.peer('a', { sendHost: () => true, bindInput(next) { input = next; } });
+  links.setup(room, buffer);
+  links.transport.subscribe(() => undefined);
+  links.transport.sendLayout('a', { revision: 0, controls: [{ kind: 'stick', id: 'move' }] });
+  const observer = vi.fn();
+  vi.stubGlobal('__kakiSoakControlReceipt', observer);
+  try {
+    const frame = { seq: 1, stickX: 0, stickY: 0, tilt: null, buttons: 0, history: [] };
+    expect(input?.receiveInput(frame)).toBe(true);
+    expect(observer).toHaveBeenCalledWith({ at: expect.any(Number) as number, seat: 1, control: 'move', seq: 1, held: false });
+    observer.mockImplementation(() => { throw Error('diagnostic'); });
+    expect(input?.receiveInput({ ...frame, seq: 2, stickX: 127 })).toBe(true);
+    expect(buffer.sample().get('seat-1')?.axes[0]).toBe(1);
+    input?.pause();
+    observer.mockClear();
+    expect(input?.receiveInput({ ...frame, seq: 3 })).toBe(false);
+    expect(observer).not.toHaveBeenCalled();
+  } finally { vi.unstubAllGlobals(); links.stop(); }
+});

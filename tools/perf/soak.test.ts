@@ -495,7 +495,7 @@ describe('released at recorded round end', () => {
     expect(releasedAtRoundEnd(sample)).toBe(true);
     expect(stuckInput(sample)).toBe(false);
     expect(inputOutcomes([[sample]])).toMatchObject({ applied: 0, lost: 0, releasedAtRoundEnd: 1 });
-    expect(roundEndReleases([[sample]])).toEqual([{ ...sample, phone: 1, sample: 0, classification: 'released at round end' }]);
+    expect(roundEndReleases([[sample]])).toEqual([{ ...sample, hostReleaseReceiptMs: null, phone: 1, sample: 0, classification: 'released at round end' }]);
     const result = complete();
     result.inputs[0]?.push(sample);
     expect(assessSoak(result).status).toBe('pass');
@@ -543,4 +543,15 @@ it('retains the soak30p phone 3 sample 399 release failure (PERF-030)', () => {
   expect(stuckInput({ ...sample, clearedMs: sample.releasedMs + 251 })).toBe(true);
   expect(assessSoak({ ...complete(), inputs: [[sample]] })).toMatchObject({ status: 'fail', reason: 'unacknowledged/late input or uncleared release' });
   expect(inputOutcomes([[sample]])).not.toHaveProperty('refused');
+});
+
+it('D-445 accepts a timely host release receipt for soak30p without a neutral step', () => {
+  const sample = { pressedMs: 1795361359494.2578, appliedMs: 1795361359557.301,
+    releasedMs: 1795361359623.3577, endedMs: 1795361359640.701, clearedMs: null };
+  expect(releasedAtRoundEnd(sample)).toBe(false);
+  expect(roundEndReleases([[{ ...sample, hostReleaseReceiptMs: sample.releasedMs + 5 }]])[0]).toMatchObject({ hostReleaseEvidenceMs: null, hostReleaseReceiptMs: sample.releasedMs + 5 });
+  expect(releasedAtRoundEnd({ ...sample, hostReleaseReceiptMs: sample.releasedMs + 5 })).toBe(true);
+  expect(releasedAtRoundEnd({ ...sample, hostReleaseReceiptMs: sample.endedMs + 1 })).toBe(false);
+  expect(releasedAtRoundEnd({ ...sample, hostReleaseReceiptMs: sample.releasedMs - 1 })).toBe(false);
+  expect(stuckInput({ ...sample, hostReleaseReceiptMs: sample.releasedMs + 5, endedMs: sample.releasedMs + 251 })).toBe(true);
 });

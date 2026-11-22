@@ -1,5 +1,5 @@
 import { isShellControl } from './action-refusal';
-import { TEAM_KEYS, TEAM_LABELS, tapContinuity, unchangedTap, enabledTap, RETIRED_TAP_WINDOW_MS } from '@kaki/platform';
+import { PAD_BUTTON_BIT, TEAM_KEYS, TEAM_LABELS, tapContinuity, unchangedTap, enabledTap, RETIRED_TAP_WINDOW_MS } from '@kaki/platform';
 import { validatePhoneMessage } from '@kaki/protocol';
 import { createHostInput } from '@kaki/netcode';
 import type { HostInput } from '@kaki/netcode';
@@ -28,6 +28,23 @@ export function sessionLinks(now: () => number = () => performance.now()) {
       const peer = peers.get(p.connectionId);
       if (!peer || inputs.has(p.connectionId) || p.disconnectedAt !== null) continue;
       const input = createHostInput(buffer, `seat-${String(p.seat)}`);
+      if (import.meta.env.DEV) {
+        const receiveInput = input.receiveInput.bind(input);
+        input.receiveInput = frame => {
+          const accepted = receiveInput(frame);
+          if (accepted) try {
+            for (const control of layouts.get(p.connectionId)?.layout.controls ?? []) {
+              const held = control.kind === 'stick' ? frame.stickX !== 0 || frame.stickY !== 0 :
+                control.kind === 'dpad' ? (frame.buttons & 15) !== 0 :
+                control.kind === 'button' ? (frame.buttons & (1 << PAD_BUTTON_BIT[control.button])) !== 0 : null;
+              if (held !== null) (Reflect.get(globalThis, '__kakiSoakControlReceipt') as ((receipt: Record<string, unknown>) => void) | undefined)?.({
+                at: performance.timeOrigin + performance.now(), seat: p.seat, control: control.id, seq: frame.seq, held,
+              });
+            }
+          } catch { /* Diagnostics cannot affect delivery. */ }
+          return accepted;
+        };
+      }
       inputs.set(p.connectionId, input); peer.bindInput(input);
     }
   }

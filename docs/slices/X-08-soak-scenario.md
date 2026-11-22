@@ -1738,3 +1738,65 @@ sample 399 as the release app issue and obtain final-step/neutral-frame evidence
 before claiming a root cause or passing rerun. No git, browser/DOM tests,
 perf/uat commands, network, dependencies, shared trackers or budget edits.
 Summary: `/Users/randy/projects/personal/web-apps/kaki-arcade-wt/X-08/docs/slices/X-08.r30.last.txt`.
+
+
+## Round 31 — host release receipt evidence (PERF-030, NFR-REL)
+
+Implemented the requesting integrator's D-445 addendum 2 ruling. Existing
+`session-links` host-forward receipts apply only to discrete action messages;
+`tapReceipt` records refusals, not continuous release delivery. Continuous binary
+frames enter `createHostInput.receiveInput`, so `session-links.ts` now wraps that
+entry in DEV only. After accepted receipt it reports seat, layout control ID,
+16-bit sequence, held state and host epoch through `__kakiSoakControlReceipt`.
+The observer call is try/catch isolated and does not alter input delivery. It
+reports current frames, not history ticks; stick, button and D-pad controls are
+covered, matching the scenario's held-arm kinds. Production removes the wrapper.
+
+The injected scenario observer adds `state.offsetMs` before matching and storing
+`hostReleaseReceiptMs`. It requires the current continuous arm's seat/control,
+a receipt after its press marker, a held frame observed within that arm and a
+newer sequence (including wraparound) for its released frame. Sequence state
+lives on the arm and is discarded with it. A neutral frame without a matching
+held receipt cannot create receipt evidence for a new arm. Driver
+`hostReleasedMs` remains diagnostic only.
+
+`releasedAtRoundEnd` now accepts either neutral-step `hostReleaseEvidenceMs` or
+host receipt `hostReleaseReceiptMs`, independently requiring a finite epoch in
+[releasedMs, endedMs]. All other conditions remain, including timely press
+application, no clear/refusal and at most 250 ms of continued play after release.
+Each listed `roundEndReleases` sample explicitly includes both evidence kinds,
+with null for an absent timestamp. Raw observations retain the receipt epoch.
+No 250 ms / 50 ms / strict 10% budget or game-rule allowlist changed.
+
+### Listed sample and evidence
+
+| Phone / sample | Neutral-step evidence | Host receipt evidence | Result |
+|---|---|---|---|
+| Original soak30p 3 / 399 | absent | absent | Still fails; the original run cannot establish host release receipt retrospectively |
+| Same epochs, synthetic receipt test | absent | 1795361359628.3577 (release +5 ms) | Released at round end; receipt precedes endedMs 1795361359640.701 |
+
+Further unit cases reject a receipt after completion, before trusted release,
+for a different seat/control, from an older sequence or without a held receipt
+in the new arm. Continued play for 251 ms without clear still fails. Evidence:
+`/Users/randy/projects/personal/web-apps/kaki-arcade-wt/X-08/uat/evidence/X-08-soak/round31/receipt-cases.json`
+is a synthetic case table, not a browser rerun or captured host receipt.
+
+### Close-out and Requests
+
+102 targeted tests pass across `tools/perf/soak.test.ts` (61),
+`tools/perf/soak-observer.test.ts` (3) and
+`apps/web/src/session-links.test.ts` (38). The injected observer tests run in
+Node's VM without DOM/browser. The app test verifies receipt payload, normal
+buffer delivery despite a throwing observer, and no receipt when paused.
+After adding explicit null fields to listed samples, two existing exact-object
+expectations needed updating; the final targeted rerun passed.
+Both `tsc -b` and `tsc -b tsconfig.build.json`, changed-file ESLint and design lint
+passed. Ran `checkHostBundle()` imported from the absolute
+`tools/check_budgets.mjs` path: production Vite build, DEV-hook absence check and
+classified transfer budgets all passed. Skipped the script's separate asset
+regeneration path. Existing Vite native-config warning remains informational.
+No git, DOM/browser tests, perf/uat, network, dependency or tracker edits.
+
+Integrator: run the browser soak to collect actual release receipts; original
+soak30p remains failing on its recorded evidence. Summary:
+`/Users/randy/projects/personal/web-apps/kaki-arcade-wt/X-08/docs/slices/X-08.r31.last.txt`.

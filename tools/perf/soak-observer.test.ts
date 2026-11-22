@@ -10,6 +10,7 @@ function observer() {
   if (!body) throw Error('Missing host observer');
   const window = { __kakiPerfPeers: [] } as unknown as {
     __soak: SoakBrowserState;
+    __kakiSoakControlReceipt: (receipt: {seat:number; control:string; seq:number; held:boolean; at:number}) => void;
     __kakiSoakTapReceipt: (receipt: { connectionId: string; seat: number; control: string; value: string; reason: string; at: number }) => void;
     __kakiSoak: (event: { kind: 'step'; inputs: { frames: Map<string, { held: number; axes: number[] }>; actions: { player: string; control: string; value: string }[] } }) => void;
   };
@@ -52,4 +53,25 @@ it('records neutral-frame round-end evidence only for continuous arms', () => {
     window.__kakiSoak({ kind: 'step', inputs: { frames: new Map([['seat-1', { held: 1, axes: [0, 0] }]]), actions: [] } });
     expect(arm.hostReleaseEvidenceMs).toBeUndefined();
   }
+});
+
+it('matches calibrated release receipts to the held arm, control, seat and newer sequence', () => {
+  const { window, arm } = observer();
+  arm.continuous = true;
+  const receipt = { seat: 1, control: 'answer', seq: 10, held: true, at: 1100 };
+  window.__kakiSoakControlReceipt({ ...receipt, held: false });
+  expect(arm.hostReleaseReceiptMs).toBeUndefined();
+  window.__kakiSoakControlReceipt(receipt);
+  for (const patch of [{ seat: 2 }, { control: 'move' }, { seq: 9 }]) {
+    window.__kakiSoakControlReceipt({ ...receipt, held: false, seq: 11, ...patch });
+    expect(arm.hostReleaseReceiptMs).toBeUndefined();
+  }
+  window.__kakiSoakControlReceipt({ ...receipt, held: false, seq: 11, at: 1110 });
+  expect(arm.hostReleaseReceiptMs).toBe(1210);
+  const nextArm = { ...arm, pressedMs: 1250 };
+  delete nextArm.hostReleaseReceiptMs;
+  delete nextArm.heldReceiptSequence;
+  window.__soak.arm = nextArm;
+  window.__kakiSoakControlReceipt({ ...receipt, held: false, seq: 12, at: 1160 });
+  expect(nextArm.hostReleaseReceiptMs).toBeUndefined();
 });

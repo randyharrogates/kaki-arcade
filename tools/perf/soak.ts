@@ -5,6 +5,7 @@ import { summary, type Assessment } from './metrics.js';
 export interface HeapSample { elapsedMs: number; bytes: number; boundary?: 'baseline' | 'cycle-end' }
 export interface InputObservation {
   hostReleaseEvidenceMs?: number | undefined;
+  hostReleaseReceiptMs?: number | undefined;
   endedMs?: number | undefined;
   interrupted?: boolean;
   phoneReceipt?: { at: number; reason: string | null; accepted: boolean };
@@ -108,8 +109,7 @@ export function releaseSkippedAtPhaseEnd(sample: InputObservation, endedMs: numb
 export function releasedAtRoundEnd(sample: InputObservation): boolean {
   const { endedMs, pressedMs, appliedMs, releasedMs } = sample;
   return endedMs !== undefined && valid(endedMs) && valid(pressedMs) && valid(releasedMs) &&
-    sample.hostReleaseEvidenceMs !== undefined && valid(sample.hostReleaseEvidenceMs) &&
-    sample.hostReleaseEvidenceMs >= releasedMs && sample.hostReleaseEvidenceMs <= endedMs &&
+    [sample.hostReleaseEvidenceMs, sample.hostReleaseReceiptMs].some(at => at !== undefined && valid(at) && at >= releasedMs && at <= endedMs) &&
     releasedMs >= pressedMs && endedMs >= releasedMs && endedMs - releasedMs <= STUCK_INPUT_MS &&
     appliedMs !== null && valid(appliedMs) && appliedMs <= endedMs && appliedMs - pressedMs <= STUCK_INPUT_MS &&
     sample.clearedMs === null && !sample.refusal &&
@@ -119,7 +119,7 @@ export function releasedAtRoundEnd(sample: InputObservation): boolean {
 /** Keep every D-445 sample and its actual epochs independently reviewable. */
 export function roundEndReleases(inputs: readonly (readonly InputObservation[])[]) {
   return inputs.flatMap((samples, phone) => samples.flatMap((sample, index) =>
-    releasedAtRoundEnd(sample) ? [{ ...sample, phone: phone + 1, sample: index, classification: 'released at round end' }] : []));
+    releasedAtRoundEnd(sample) ? [{ ...sample, hostReleaseEvidenceMs: sample.hostReleaseEvidenceMs ?? null, hostReleaseReceiptMs: sample.hostReleaseReceiptMs ?? null, phone: phone + 1, sample: index, classification: 'released at round end' }] : []));
 }
 
 /** A later revision supersedes the expected revision for the same phone. */
@@ -221,6 +221,8 @@ export function assessSoak(result: SoakResult): Assessment {
 export interface SoakArm {
   player: string; control: string; value: string | number; continuous: boolean;
   hostReleaseEvidenceMs?: number;
+  hostReleaseReceiptMs?: number;
+  heldReceiptSequence?: number;
   endedMs?: number;
   refusal?: { reason: string; at: number; connectionId: string };
   pressedMs: number | null; appliedMs: number | null; releasedMs: number | null; clearedMs: number | null;

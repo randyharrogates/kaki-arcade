@@ -1,0 +1,40 @@
+{
+  "original": {
+    "phone": 3,
+    "sample": 399,
+    "pressedMs": 1795361359494.2578,
+    "appliedMs": 1795361359557.301,
+    "releasedMs": 1795361359623.3577,
+    "endedMs": 1795361359640.701,
+    "clearedMs": null,
+    "hostReleaseEvidenceMs": null,
+    "hostReleaseReceiptMs": null
+  },
+  "cases": [
+    {
+      "case": "original evidence",
+      "hostReleaseEvidenceMs": null,
+      "hostReleaseReceiptMs": null,
+      "releasedAtRoundEnd": false
+    },
+    {
+      "case": "synthetic receipt five ms after release",
+      "hostReleaseEvidenceMs": null,
+      "hostReleaseReceiptMs": 1795361359628.3577,
+      "releasedAtRoundEnd": true
+    },
+    {
+      "case": "receipt after completion",
+      "hostReleaseEvidenceMs": null,
+      "hostReleaseReceiptMs": 1795361359641.701,
+      "releasedAtRoundEnd": false
+    },
+    {
+      "case": "continued play 251 ms",
+      "hostReleaseEvidenceMs": null,
+      "hostReleaseReceiptMs": 1795361359628.3577,
+      "endedMs": 1795361359874.3577,
+      "releasedAtRoundEnd": false
+    }
+  ]
+}
