@@ -257,3 +257,4 @@ that cannot reach the host directly. The fourth review's open items, to brief on
 | C-89 | TV picker start state: expanded copy starts 28 px above the picture at 1280×720, "Who's in" gap 21 not 13 (rerun 11 C-09, A-09 / D-199) | PLAT-005, PLAT-006, PLAT-025 | A-09 | — | merged (D-429) |
 | C-90 | Wok Kaki co-op results read "Cook 1 wins!" with no stars (rerun 11 T-17) | TR-005, PLAT-025 | T-17 | — | merged (D-430) |
 | C-91 | Cook picker "1 cooks"; portrait phone results status clipped without ellipsis (rerun 11 X-11) | TR-061, TR-064, PLAT-022 | X-11 | — | merged (D-431); header fit to be seen in rerun 12 |
+| C-92 | Portrait cook-picker remote header prints "Cap · ○ to take" over "Connected" (rerun 11 T-09) | CTRL-001, CTRL-002, PLAT-022, TR-064 | T-09 | — | merged (D-432) |
