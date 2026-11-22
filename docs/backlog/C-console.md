@@ -269,3 +269,4 @@ that cannot reach the host directly. The fourth review's open items, to brief on
 | C-101 | Wok Kaki bot holding an item makes no progress for >300 steps in zi-char full house (7 bots + idle human, seed 808; rerun 15 X-13 round 95) | TR-053 | — | — | merged |
 | C-102 | Full check after C-99: Rabakz session hash, game-setup receipts and C-60 pruned-revision refusals regressed (8 tests) | RZ-006, PLAT-006, PLAT-030, CTRL-001 | — | — | merged (D-444) |
 | C-103 | Rabakz free-for-all after a team match carries two team scores ([0,0]) in the public view (rerun 15 X-12, D-371) | RZ-012, D-371 | — | — | merged |
+| C-104 | Rabakz worth drops 5 s too early: 60 at 20 s where D-351 gives 70 (X-14 r106, C-17 independent award) | RZ-007, D-349, D-351 | — | — | open |
