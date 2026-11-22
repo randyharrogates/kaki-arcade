@@ -241,3 +241,5 @@ that cannot reach the host directly. The fourth review's open items, to brief on
 | C-73 | After a rejoin countdown the TV resumes but every phone stays on the waiting panel ("Carry on without them"); C-29 rerun 8 | PLAT-035, PLAT-023, CTRL-001 | C-65 | — | merged (D-412); 16 rejoin/pause DOM files pass; UAT pending (C-29 rerun 9) |
 | C-74 | Rabakz scoreboard: leader phone header "✓ Connected" clipped under Menu beside Leave (R-19 rerun 8) | PLAT-022, CTRL-001, CTRL-005 | C-66 | — | merged (D-413); UAT due in rerun 9 (R-19) |
 | C-75 | Cook-picker phone heading overflows after C-74's header column rule (cook-picker.dom.test.ts l.114; DOM sweep on main, bisected to C-74's phone.css) | CTRL-001, CTRL-005, TR-061, TR-064 | C-74 | — | merged (D-414; cook-picker, leader-header, results-fit, coverage, rabakz-phone-polish, tabao-tutorial DOM pass); UAT due with T-09 after rerun 9 |
+| C-76 | Host heap grows ~3.9 MB per all-games cycle in the 30-minute soak (PERF-030 fail, soak30f) | PERF-030, NFR-REL | X-08 | — | in progress |
+| C-77 | TV focus ring drawn at full strength while the pause menu is still fading in (rerun 9 C-17 still) | PLAT-024 | — | — | in progress |
