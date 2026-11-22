@@ -266,4 +266,5 @@ that cannot reach the host directly. The fourth review's open items, to brief on
 | C-98 | Tied placings on the platform Results and phones show a bare place, not "=" (rerun 13 R-19) | RZ-016 | — | — | merged (D-440) |
 | C-99 | Rabakz answers pressed on the displayed layout are refused as superseded when the question has just closed; RZ-006's 0.25 s simultaneous-correct window never reaches the game (X-08 soak30m round 25) | RZ-006, PERF-030 | C-93 | — | merged (D-442) |
 | C-100 | Short-landscape leader remote: Choose sits within ~9–18 px of the header Leave's 89×68 target (21 px decided) (rerun 14 C-09, round 89) | CTRL-005, PLAT-022 | — | — | merged (D-441) |
-| C-101 | Wok Kaki bot holding an item makes no progress for >300 steps in zi-char full house (7 bots + idle human, seed 808; rerun 15 X-13 round 95) | TR-053 | — | — | open |
+| C-101 | Wok Kaki bot holding an item makes no progress for >300 steps in zi-char full house (7 bots + idle human, seed 808; rerun 15 X-13 round 95) | TR-053 | — | — | merged |
+| C-102 | Full check after C-99: Rabakz session hash, game-setup receipts and C-60 pruned-revision refusals regressed (8 tests) | RZ-006, PLAT-006, PLAT-030, CTRL-001 | — | — | open |
