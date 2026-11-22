@@ -16,6 +16,7 @@ it('RZ-012 RZ-016 RZ-032 podium members fit at 2/4/8 players in both modes and v
     import {rabakz} from '${path('../../../games/rabakz/src/index.ts')}';
     import {detectOverflow} from '${path('../../../games/rabakz/host/overflow.ts')}';
     window.overflow=detectOverflow;
+    window.drawShared=(columns,digits,partial)=>{const view=rabakz.publicView(scenario('podium-teams',8));view.teamScores=Array.from({length:partial?4:columns},(_,i)=>partial&&i===3?0:10**(digits-1));view.players.forEach((p,i)=>{p.name='WWWWWWWWWWWW';p.team=i%(partial?4:columns);p.score=i<(partial?4:columns)&&!(partial&&p.team===3)?10**(digits-1):0;});document.documentElement.style.setProperty('--screen-scale',String(Math.min(innerWidth/1920,innerHeight/1080)));render(h(RabakzScreen,{view,width:innerWidth,height:innerHeight,reduced:true}),document.body);};
     window.draw=(keyboard,mode,tied,count)=>{const view=rabakz.publicView(scenario(mode==='ffa'?(tied==='all'?'podium-ties':tied==='first'?'podium-tie-first':'podium'):tied?'podium-teams-tie':'podium-teams',count));view.players.forEach(p=>{p.name='WWWWWWWWWWWWW';});if(mode!=='ffa'){view.teamScores=tied?[300,300]:[1000,100];view.players.forEach((p,i)=>{p.team=i<(mode==='7-1'?count-1:count/2)?0:1;});}document.documentElement.style.setProperty('--screen-scale',String(Math.min(innerWidth/1920,innerHeight/1080)));render(h('div',null,h(RabakzScreen,{view,width:innerWidth,height:innerHeight,reduced:true}),h(GameFinalHint,{keyboard})),document.body);};
   ` : undefined }] });
   const output = Array.isArray(bundle) ? bundle[0] : bundle;
@@ -48,6 +49,43 @@ it('RZ-012 RZ-016 RZ-032 podium members fit at 2/4/8 players in both modes and v
           const hint = n.getBoundingClientRect();
           return [...document.querySelectorAll('.rz-rank,.rz-podium')].every(row => row.getBoundingClientRect().bottom <= hint.top + 0.5);
         })).toBe(true);
+      }
+      // C-78 (RZ-012, RZ-032): shared 2/3/4-team steps keep a 21px artboard gap.
+      // Include three teams sharing first beside a fourth team, as in the reported still.
+      if (width <= 1920) for (const columns of [2, 3, 4]) for (const digits of [3, 4]) for (const partial of (columns === 3 ? [false, true] : [false])) {
+        await page.evaluate(args => { (Reflect.get(window, 'drawShared') as (c: number, d: number, p: boolean) => void)(...args); }, [columns, digits, partial] as [number, number, boolean]);
+        expect(await page.locator('[data-final-member]').count()).toBe(8);
+        // D-200: TV names may end in an ellipsis (full name in title); nothing else may overflow.
+        expect(await page.evaluate(() => (Reflect.get(window, 'overflow') as () => { kind?: string; reason?: string }[])()
+          .filter(entry => !(entry.kind === 'truncated' && entry.reason === 'name ellipsised')))).toEqual([]);
+        const shared = page.locator(`.rz-step-members[data-columns="${String(columns)}"]`);
+        expect(await shared.count()).toBe(1);
+        expect(await shared.evaluate(n => {
+          const teams = [...n.querySelectorAll<HTMLElement>(':scope > [data-final-team]')];
+          const scale = innerWidth / 1920;
+          return teams.slice(0, -1).every((team, index) => {
+            const next = teams[index + 1];
+            if (!next) return false;
+            const rows = [...team.querySelectorAll('[data-final-member]')];
+            const nextRows = [...next.querySelectorAll('[data-final-member]')];
+            return rows.every((row, rowIndex) => {
+              const score = row.querySelector('.rz-total')?.getBoundingClientRect();
+              const badge = nextRows[rowIndex]?.querySelector('.rz-seat-number')?.getBoundingClientRect();
+              return !badge || !!score && (badge.left - score.right) / scale >= 21 - 0.05;
+            });
+          });
+        })).toBe(true);
+        expect(await page.locator('[data-final-member]').evaluateAll(rows => rows.every(row => {
+          const bounds = row.getBoundingClientRect();
+          return [...row.querySelectorAll<HTMLElement>('.rz-rank-name, .rz-total')].every(cell => {
+            const box = cell.getBoundingClientRect();
+            const style = getComputedStyle(cell);
+            return box.left >= bounds.left - 0.5 && box.right <= bounds.right + 0.5 &&
+              (cell.classList.contains('rz-rank-name')
+                ? style.overflow === 'hidden' && style.textOverflow === 'ellipsis'
+                : cell.scrollWidth <= cell.clientWidth + 1);
+          });
+        }))).toBe(true);
       }
       await page.close();
     }
