@@ -3178,3 +3178,52 @@ shared trackers, dependencies or lockfile changed.
 
 Integrator: rerun C-09 and inspect all expanded-state stills against A-09's
 alignment and scaled gap rule. No fresh browser or visual pass is claimed.
+
+## Round 61 — name control traffic floods
+
+Requirements: NFR-TEST, PLAT-020, CTRL-001, RZ-012 (C-85).
+Diagnostics only. Every harness phone's existing pre-pairing/reload send wrapper
+now counts every RTCDataChannel.send invocation, across all channel labels,
+by message `t` and, for actions, `data.control`. Binary, malformed JSON and
+missing-type payloads have explicit kinds. Counts include native send errors;
+the original receiver, payload and thrown errors are preserved. The existing
+200-entry raw control-message ring remains separate from these full counters.
+
+Counters use a captured native monotonic clock, one-second buckets and the
+latest 30 buckets (current partial second plus 29 preceding seconds). Sending
+and snapshotting expire older buckets; idle phones retain at most 30 bucket
+keys. Sparse counts omit zero buckets. Each phone includes its current bucket
+number so its page-local elapsed-time origin is explicit.
+
+Every attempted Menu window writes all phones' retained counts to
+`control-traffic.json`; snapshots accumulate with reason and capture time.
+The harness failure-shot hook also captures them, including failures outside
+Menu or outside steps, before taking screenshots. Closed/unavailable phones
+produce an error record without suppressing other phones. Each dropped-press
+note and saved Menu window includes the three busiest distinct phone/channel/
+message/control kinds, ranked by peak sends in a one-second bucket, with rates
+and bucket numbers. Retry counts, timeouts and acknowledgement predicates are
+unchanged.
+
+Host receipt windows continue collecting every stage and connection, without
+filtering by the pressing phone. Tests explicitly include a follower receipt.
+The existing 200-receipt bound and hostTruncated flag still apply; a truncated
+raw receipt window does not truncate the per-second send counters.
+
+### Close-out and Requests
+
+With VITEST_MAX_WORKERS=2 and PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false, targeted
+non-DOM tv-select and harness tests pass (39 tests). Both TypeScript builds,
+changed-file ESLint, design lint and C-17 slice module loadcheck pass. Logs:
+`uat/evidence/X-14-uat-script-repairs/round61/`. Tests cover all-channel counts,
+action kinds, native errors, 30-second expiry, follower traffic/receipts,
+unavailable phones and failure evidence. An initial test used a parameter
+property rejected by Node strip-only syntax; this was corrected before the
+passing run.
+
+The inherited round-49 brief prohibits git, full verify, browser UAT/perf,
+DOM tests, installs and network. Initial read-only git status preceded reading
+that brief; no git mutation or commit was performed. No app code, shared
+trackers, dependencies or lockfile changed. Integrator: rerun the affected
+slice against main with C-80 and inspect control-traffic.json alongside Menu
+receipts and screenshots. No fresh browser result or C-85 fix is claimed.

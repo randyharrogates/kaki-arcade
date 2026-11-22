@@ -103,10 +103,29 @@ export function installMenuSends() {
   if (Reflect.get(window, '__uatMenuSends')) return;
   const state = { sequence: 0, entries: [] as { sequence: number; raw: string; sent: boolean }[] };
   Reflect.set(window, '__uatMenuSends', state);
+  // Capture before Playwright installs a fake clock; traffic uses real elapsed seconds.
+  const now = performance.now.bind(performance);
+  const traffic = { buckets: new Map<number, Map<string, number>>(), now };
+  Reflect.set(window, '__uatControlTraffic', traffic);
   // Invoked below with the original channel as receiver through Reflect.apply.
   // eslint-disable-next-line @typescript-eslint/unbound-method
   const send = RTCDataChannel.prototype.send;
   RTCDataChannel.prototype.send = function (data: string | Blob | ArrayBuffer | ArrayBufferView<ArrayBuffer>) {
+    const second = Math.floor(now() / 1000);
+    for (const key of traffic.buckets.keys()) if (key <= second - 30) traffic.buckets.delete(key);
+    let type = typeof data === 'string' ? 'non-json' : 'binary';
+    let control: string | null = null;
+    if (typeof data === 'string') {
+      try {
+        const message = JSON.parse(data) as { t?: unknown; data?: { control?: unknown } } | null;
+        type = typeof message?.t === 'string' ? message.t : 'missing-t';
+        if (type === 'action' && typeof message?.data?.control === 'string') control = message.data.control;
+      } catch { /* Count malformed payloads too; native send still decides validity. */ }
+    }
+    const kind = JSON.stringify([this.label, type, control]);
+    const bucket = traffic.buckets.get(second) ?? new Map<string, number>();
+    bucket.set(kind, (bucket.get(kind) ?? 0) + 1);
+    traffic.buckets.set(second, bucket);
     const entry = this.label === 'kaki-control' && typeof data === 'string'
       ? { sequence: ++state.sequence, raw: data, sent: false } : null;
     if (entry) {
@@ -118,6 +137,42 @@ export function installMenuSends() {
     if (entry) entry.sent = true;
   };
 }
+interface TrafficCount { second: number; channel: string; t: string; control: string | null; count: number }
+/** NFR-TEST: snapshot all phones, including followers, without affecting input. */
+export async function captureControlTraffic(h: Harness, reason: string) {
+  const phones = await Promise.all(h.phones.map(async (phone, index) => {
+    try {
+      const snapshot = await phone.evaluate(() => {
+        const state = Reflect.get(window, '__uatControlTraffic') as {
+          now: () => number; buckets: Map<number, Map<string, number>>;
+        } | undefined;
+        if (!state) return { second: null, counts: [] as TrafficCount[] };
+        const second = Math.floor(state.now() / 1000);
+        const counts: TrafficCount[] = [];
+        for (const [time, bucket] of state.buckets) {
+          if (time <= second - 30) { state.buckets.delete(time); continue; }
+          for (const [kind, count] of bucket) {
+            const [channel, t, control] = JSON.parse(kind) as [string, string, string | null];
+            counts.push({ second: time, channel, t, control, count });
+          }
+        }
+        return { second, counts };
+      });
+      return { phone: index + 1, url: phone.url(), ...snapshot };
+    } catch (error) { return { phone: index + 1, url: phone.url(), error: String(error), counts: [] as TrafficCount[] }; }
+  }));
+  const topThree = phones.flatMap(phone => phone.counts.map(count => ({ phone: phone.phone, ...count, ratePerSecond: count.count })))
+    .sort((a, b) => b.ratePerSecond - a.ratePerSecond)
+    .filter((entry, index, all) => all.findIndex(other => other.phone === entry.phone && other.channel === entry.channel && other.t === entry.t && other.control === entry.control) === index)
+    .slice(0, 3);
+  const snapshot = { reason, capturedAt: new Date().toISOString(), retentionSeconds: 30, rate: 'peak sends per one-second bucket (includes thrown sends)', phones, topThree };
+  const history = trafficWindows.get(h) ?? [];
+  history.push(snapshot);
+  trafficWindows.set(h, history);
+  await writeFile(join(h.evidence, 'control-traffic.json'), JSON.stringify(history, null, 2) + '\n');
+  return topThree;
+}
+const trafficWindows = new WeakMap<Harness, unknown[]>();
 const menuWindows = new WeakMap<Harness, unknown[]>();
 async function menuSnapshot(page: Page, key: string) {
   return page.evaluate(key => {
@@ -176,10 +231,11 @@ export async function tvAction(h: Harness, phone: Page, action: string): Promise
             phoneTruncated: phoneEnd.sequence - phoneStart.sequence > 200,
             hostTruncated: hostEnd.sequence - hostStart.sequence > 200,
           };
-          windows.push(window);
+          const topThree = await captureControlTraffic(h, `Menu attempt ${String(attempt)}: ${accepted ? 'acknowledged' : 'dropped'}`);
+          windows.push({ ...window, topThree });
           if (!accepted) {
             dropped.push(window);
-            h.note(`dropped press: Menu (attempt ${String(attempt)}, ${context.phase}, ${String(context.age)} ms since last layout) ${JSON.stringify(window)}`, attempt);
+            h.note(`dropped press: Menu (attempt ${String(attempt)}, ${context.phase}, ${String(context.age)} ms since last layout) ${JSON.stringify({ ...window, topThree })}`, attempt);
           }
           await writeFile(join(h.evidence, 'menu-press-receipts.json'), JSON.stringify(windows, null, 2) + '\n');
         }
