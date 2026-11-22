@@ -249,3 +249,4 @@ that cannot reach the host directly. The fourth review's open items, to brief on
 | C-81 | One Choose on the Wok Kaki level select also takes the leader's cook (rerun 9 T-10, T-17) | TR-061, TR-064, CTRL-001, PLAT-030 | — | — | merged (D-418) |
 | C-82 | Rabakz winner heading breaks a name mid-word on the TV (rerun 9 R-19) | RZ-032 | — | — | merged (D-419) |
 | C-83 | Phone header team chip clips ("Re" in portrait; text flush at 667×375) in Rabakz teams (rerun 9 X-12) | RZ-012, CTRL-002 | — | — | merged (D-420) |
+| C-84 | Wok Kaki level select renders 540 px too low on the TV; cards run off the bottom (rerun 10 C-12 geometry) | TR-064, PLAT-006, PLAT-025 | — | — | in progress |
