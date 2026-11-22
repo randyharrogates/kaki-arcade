@@ -3,9 +3,12 @@ import { resizeViewport } from '../../tools/uat/viewport';
 import { tvAction, changeSetting, focusSetting, settingRow, remotePress, visible, canContinue } from '../../tools/uat/tv-select';
 // RZ-001, RZ-010, RZ-011, RZ-012, PLAT-006, PLAT-025.
 import assert from 'node:assert/strict';
+import { writeFile } from 'node:fs/promises';
+import { pool, setupProblem } from '../../games/rabakz/src/rules/setup';
 /** @param {import('../../tools/uat/harness.ts').Harness} h */
 export default async function setup(h) {
   assert.ok([1, 2, 8].includes(h.maxPhones));
+  /** @type {string[]} */ const appFaults = [];
   await h.createRoom();
   /** @type {import('playwright').Page[]} */
   const phones = [];
@@ -143,6 +146,7 @@ export default async function setup(h) {
     await focusSetting(h, leader, 'Categories');
     await remotePress(h, leader, 'Circle', () => visible(categoryPanel()), 'Open TV categories');
     const found = [];
+    const selected = [];
     for (const group of ['Around the world', 'Singapore']) {
       await tab(group);
       const labels = (await options().allTextContents()).map(text => text.replace(/^[✓□]\s*/, '').trim());
@@ -151,8 +155,10 @@ export default async function setup(h) {
         await categoryFocus(index);
         const chosen = wanted.includes(label), option = options().nth(index);
         if ((await option.innerText()).startsWith('✓') !== chosen) await remotePress(h, leader, 'Circle', async () => (await option.innerText()).startsWith('✓') === chosen, `Toggle ${label}`);
+        if ((await option.innerText()).startsWith('✓')) selected.push(label);
       }
     }
+    assert.deepEqual(selected.sort(), [...wanted].sort(), 'Exactly the requested categories are ticked in their verified TV tabs');
     for (const label of wanted) assert.ok(found.includes(label), `Missing TV category ${label}`);
     await remotePress(h, leader, 'Cross', async () => !await categoryPanel().count(), 'Close categories');
   }
@@ -221,15 +227,39 @@ export default async function setup(h) {
     await size(leader, 844);
     // No category ticks means Mixed (the full pool), as in the original phone picker.
     await setCategories(h, leader, []); await click('50');
-    await setCategories(h, leader, ['Singapore · Nature']);
-    await h.until(async () => /Only \d+.*questions/.test(await refusal().innerText()), { label: 'Blocked question pool', timeoutMs: 15000 });
-    assert.equal(await settingRow(h, '○ Start').getAttribute('aria-disabled'), 'true');
+    // Read the same server-cached index/setup table as the app, including picture byte bounds.
+    const table = await h.host.evaluate(async sessionPath => {
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment -- Vite source import; module contract is checked below.
+      const session = /** @type {{ categories: () => import('../../games/rabakz/src/rules/setup').SetupTable }} */ (await import(sessionPath));
+      return session.categories();
+    }, `/@fs${new URL('../../content/rabakz/src/session.ts', import.meta.url).pathname}`);
+    const candidates = table.categories.map(category => ({ ...category, available: pool(table, [category.id], 'mixed') }));
+    const chosen = candidates.find(category => category.region === 'singapore' && category.available >= 30 && category.available < 50);
+    assert.ok(chosen, `Need a Singapore pool admitting 30 but refusing 50: ${JSON.stringify(candidates)}`);
+    const label = chosen.title.replace(/^Singapore /, '');
+    const tvLabel = label.charAt(0).toUpperCase() + label.slice(1);
+    const expected = setupProblem(table, { length: 50, categories: [chosen.id], difficulty: 'mixed' });
+    assert.ok(expected);
+    await writeFile(`${h.evidence}/category-pools.json`, JSON.stringify({ table, candidates, chosen, expected }, null, 2));
+    await setCategories(h, leader, [`Singapore · ${tvLabel}`]);
+    assert.equal(await settingRow(h, 'Categories').locator('.setup-mirror-value > strong:not(.setup-value-outgoing)').innerText(), tvLabel);
+    try {
+      await h.until(async () => await refusal().count() > 0 && await refusal().innerText() === expected, { label: `Blocked question pool (${chosen.id}: ${String(chosen.available)})`, timeoutMs: 15000 });
+      assert.equal(await settingRow(h, '○ Start').getAttribute('aria-disabled'), 'true');
+    } catch (error) {
+      const fault = { category: chosen.id, available: chosen.available, expected, actual: await refusal().allTextContents(), startDisabled: await settingRow(h, '○ Start').getAttribute('aria-disabled'), error: String(error) };
+      await writeFile(`${h.evidence}/category-pool-app-fault.json`, JSON.stringify(fault, null, 2));
+      appFaults.push(`RZ-001/010 category pool: ${JSON.stringify(fault)}`);
+    }
     await shot('start-blocked-leader-844', leader); await shot('start-blocked-tv', h.host);
     await click('10');
     // D-355 removes unavailable phone option buttons (cross-out/strike-through).
     // Prove the same behaviour by trying to advance from 30 to the unavailable 50 on TV.
-    await click('30'); await refuse('Questions', 'Right');
-    assert.equal(await settingRow(h, 'Questions').locator('.setup-mirror-value > strong:not(.setup-value-outgoing)').innerText(), '30');
+    await click('30');
+    try {
+      await refuse('Questions', 'Right');
+      assert.equal(await settingRow(h, 'Questions').locator('.setup-mirror-value > strong:not(.setup-value-outgoing)').innerText(), '30');
+    } catch (error) { appFaults.push(`RZ-001/010 length refusal: ${String(error)}`); }
     await shot('length-50-unavailable-844', leader);
     await click('10'); await setCategories(h, leader, singapore);
   });
@@ -276,4 +306,5 @@ export default async function setup(h) {
       await leader.getByRole('main', { name: 'Controller', exact: true }).waitFor(); await h.shot('team-match-tv', h.host);
     }
   });
+  assert.deepEqual(appFaults, [], 'App faults found (remaining R-04 steps completed)');
 }

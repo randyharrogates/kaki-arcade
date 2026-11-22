@@ -3543,3 +3543,61 @@ network, merge or commit. An initial read-only `git status --short` was run in
 error before applying the brief's no-git restriction; no subsequent git commands
 were run. Integrator: rerun C-09 and inspect the compact nickname/title and seat
 badge at the existing viewport/name matrix. No browser or visual pass is claimed.
+
+## Round 72 — R-04 category pool from the served bank (RZ-001/RZ-010)
+
+### Cause and repair
+
+Case (a): the local validated dev bank admits 50 Singapore Nature questions. The
+Vite plugin (`content/rabakz/scripts/vite-bank.ts`, installed by
+`apps/web/vite.config.ts`) reads the category JSON, blocklist and picture bytes,
+validates/builds the bank in memory, rewrites picture paths and recomputes chunk
+bytes/hashes. Its cached index is served as `virtual:rabakz-bank-index`;
+`content/rabakz/src/session.ts` exposes `categories()` through `setupTable(index)`.
+The Rabakz settings schema consumes that table. `pool` counts plain questions plus
+pictures guaranteed to fit the remaining transfer budget, and `setupProblem`
+refuses only when this pool is smaller than the requested match length.
+
+The local plugin gives `singapore-nature` 46 plain questions (12 easy, 19 medium,
+15 hard) and 5 pictures (0 easy, 1 medium, 4 hard), all fitting: pool **51**.
+`science-and-nature` is separate, pool **323** (310 plain, 15 pictured, 13 guaranteed
+by the budget). The settings schema removes the `Singapore ` prefix and capitalises
+the first letter: Singapore tab **Nature** maps to `singapore-nature`; the world
+tab says **Science and nature**. The grouped driver already checks tab selection
+and the list's group label. Inspected rerun12 `27-host-failure.png`: Questions 50,
+Nature, Mixed difficulty, Start Confirm and no refusal; this matches the local
+51-question pool. The log alone does not establish a stale/different live bank.
+Local reproducible counts are saved in `round72/bank-pools.json`.
+
+R-04 now reads `session.categories()` in the host browser from the running dev
+server, so cached/other-worktree bank differences are resolved at run time. It
+uses the app's budget-aware pool rule to choose a Singapore category admitting
+30 but fewer than 50 questions, failing explicitly if none exists. Locally this
+is Arts and sport (`singapore-arts-and-sport`), pool **47**. Both tabs' exact ticks
+are verified, followed by the exact single-category TV summary. The runtime table,
+all candidate pools, chosen ID and expected refusal go to `category-pools.json`.
+The exact refusal and Start-disabled assertions stay strict, as does the later
+30→50 refusal and preservation of 30. Reset to 10/all Singapore and subsequent
+crossfade, thirty-question match, retained settings and team steps remain in place.
+
+### App faults found
+
+No new app fault is confirmed: Nature's 51-question pool explains the supplied
+failure. If a runtime pool below 50 lacks its expected refusal or disabled Start,
+R-04 saves `category-pool-app-fault.json` with category ID, pool, expected/actual
+refusal and Start disabled attribute. It retains the failed assertion in an
+aggregate raised after the remaining steps. The subsequent length-refusal
+assertions are likewise aggregated; no app code or threshold was changed.
+Integrator: append any confirmed runtime values here after the rerun.
+
+### Close-out and Requests
+
+No UAT/perf, DOM tests, network, installs, git or app edits. Integrator should rerun
+R-04, inspect `category-pools.json`, both blocked screenshots and subsequent match
+and team evidence. No browser pass is claimed. Validation logs are under
+`uat/evidence/X-14-uat-script-repairs/round72/`.
+
+Both `tsc -b` and `tsc -b tsconfig.build.json`, changed-file ESLint, design lint
+and the R-04 module load check pass. The initial typecheck exposed a test-only
+module type import pulling in unreferenced virtual-module declarations; using
+the setup-table contract for the dynamic browser import resolved it.
