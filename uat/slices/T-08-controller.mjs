@@ -77,14 +77,43 @@ export default async function controller(h) {
     const player = {id:'seat-1',seat:1,name:'Cook 1',colour:/** @type {const} */ ('seat-1')};
     const state = {...tabaoRush.init(42,[player],{},EMPTY_SETUP),phase:/** @type {const} */ ('play')};
     const layout = tabaoRush.controllerLayout(state,player.id);
-    const placed = placeController(layout,tabaoRush.privateView(state,player.id),play,true,{},size,motionStatusHeight(layout,true));
+    const statusHeight = motionStatusHeight(layout,true);
+    const placed = placeController(layout,tabaoRush.privateView(state,player.id),play,true,{},size,statusHeight);
     await check('T-08-controller rendering 81', () => { assert.ok(placed.fits,'Shipped Wok Kaki placement must fit without scaling below its floors'); });
     const inset = placed.margin;
     await check('D-306 edge inset ladder', () => {
+      h.note(`Controller edge inset at ${String(size.width)}`,inset);
+      h.note(`Controller play height at ${String(size.width)}`,play.height);
+      h.note(`Controller status row height at ${String(size.width)}`,statusHeight);
+      h.note(`Controller ring gap at ${String(size.width)}`,placed.gap);
+      h.note(`Controller status row width at ${String(size.width)}`,placed.status?.width ?? 0);
+      for (const part of placed.parts.filter(part => part.control.kind === 'button')) {
+        h.note(`Controller ${part.control.id} width at ${String(size.width)}`,part.width);
+        h.note(`Controller ${part.control.id} height at ${String(size.width)}`,part.height);
+      }
       assert.ok([13, 8, 5].includes(inset), `Illegal edge inset ${String(inset)}`);
-      if (size.width === 844 && play.height >= 310) assert.equal(inset, 13, 'D-306: 310 px play height at 844 wide keeps 13 px');
+      if (size.width === 844) {
+        // D-306: 110 px floor, 13 px minimum rim gap, then edges 13 → 8 → 5.
+        // D-384: diagonal face offsets round outward to 1/64 px.
+        // D-340/D-341: keep the 21 px full-width status row whenever floors fit;
+        // otherwise reserve it only in the stick column. These are decision sizes,
+        // independent of the placement result. C-100/D-441 zones preserve this baseline.
+        assert.equal(statusHeight, 21, 'D-340: persistent motion status row');
+        const floorExtent = Math.ceil(110 + 2 * Math.ceil((110 + 13) / Math.SQRT2 * 64) / 64);
+        const fullRowFits = play.height >= floorExtent + 2 * 5 + 21;
+        const ringHeight = play.height - (fullRowFits ? 21 : 0);
+        const expectedInset = [13, 8, 5].find(edge => ringHeight >= floorExtent + 2 * edge) ?? 5;
+        assert.equal(inset, expectedInset,
+          `D-306/D-340/D-341: play ${String(play.height)}, status 21, floor ring ${String(floorExtent)}, full row ${String(fullRowFits)}`);
+        if (inset < 13) {
+          assert.equal(placed.gap, 13, 'D-306: ring gaps exhaust before edges yield');
+          for (const part of placed.parts.filter(part => part.control.kind === 'button')) {
+            assert.equal(part.width, 110, 'D-306: faces reach their floor before edges yield');
+            assert.equal(part.height, 110, 'D-306: faces keep their floor');
+          }
+        }
+      }
     });
-    h.note(`Controller edge inset at ${String(size.width)}`,inset);
     await check('T-08-controller rendering 84', () => { assert.ok(stickBox.y>=play.y+inset&&stickBox.x>=play.x+inset
       &&stickBox.y+stickBox.height<=play.y+play.height-inset,
       `Stick violates D-306/D-341 ${String(inset)} px inset at ${String(size.width)}`); });

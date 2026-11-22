@@ -5173,3 +5173,29 @@ Branch review tightening only (TR-064, PLAT-020/025, PERF-023, RZ-007, TR-020, C
 ### Close-out and Requests
 
 Both TypeScript builds passed; changed-file ESLint passed; the two changed non-DOM helper test files passed (30 tests); all five changed slice modules loaded. Environment: VITEST_MAX_WORKERS=2, PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false. No git, app edits, dependency changes, UAT/perf or DOM tests. No browser pass or newly reproduced app fault is claimed. Browser reruns: C-11 (four phones, 667 px refusal), C-17, C-25 (all five scenarios), T-08, X-13, then the readiness and navigation consumers listed in `docs/slices/X-14.r103.last.txt`. Inspect all failure stills and Attempt counts. Any single-press cross-phase readiness fault remains an app issue, not a reason to relax TR-064.
+
+## Round 104
+
+Scope: T-08-controller only (TR-020, CTRL-004/005), plus this note and the requested round summary. D-437 classification: **stale expectation**, not an established app fault. Read rerun16-1123/run.json and REPORT.md in X-14 and the current X-14 application source through C-103. The evidence records 5 !== 13 at 844×390, but does not record the play geometry. Reproduced the slice's pure call against X-14: seed 42, seat-1, phase play, Wok Kaki layout/private view, leader=true, empty measured widths, viewport 844×390, motionStatusHeight(layout,true). A temporary unit-level script under /tmp was deleted afterwards; no browser run or screenshot acceptance is claimed.
+
+Reproduction: remoteArea(844×390,false) is {left:0,top:71,width:844,height:319} (50 px header + 21 px play inset). With that 319 px play height, statusHeight passed is 21 px, chosen ring gap 13 px, all four faces 110×110 px, margin 5 px, fits=true, full-width status rect width 834 px. Thus gaps and faces have already exhausted their slack before edges yield. The 8 px full-row candidate cannot fit: it requires 321 px, 2 px more than available.
+
+Derivation from decision sizes, independently of placeController's return values: D-306 specifies 110 px faces at 844 wide, gap floor 13 px and edge ladder 13→8→5. A diagonal ring spans 110 + 2×(110+13)/sqrt(2) = 283.948268 px. D-384 rounds offsets outward to 1/64 px: step=86.984375, extent=ceil(283.96875)=284 px. Width is non-binding at 844 (even 13 px edges leave 695 px by the horizontal packing constraint). Consequently no-row height requirements are 310/300/294 px for 13/8/5 px edges. D-340 reserves a persistent 21 px motion row. D-341 explicitly retains it full-width whenever floors fit, switching to the stick column only when they cannot; it does not prefer stick-column status merely to retain larger margins. Full-row thresholds therefore become 331/321/315 px. D-441/C-100 adds local header-action zones, not another full-width height deduction; private-placement.ts's wrapper preserves baseline margin, gap, required canvas and status, and keeps baseline parts if zones cannot be met. The slice's pure call passes no zones, as before.
+
+Today's integer play-height ranges at 844 wide, reproduced against X-14:
+
+| Play height | Status placement | Margin | Ring gap / face at lower bound | Fits |
+|---|---|---|---|---|
+| ≥331 | full width | 13 | 13 / 110 | yes |
+| 321–330 | full width | 8 | 13 / 110 | yes |
+| 315–320 | full width | 5 | 13 / 110 | yes |
+| 310–314 | stick column | 13 | 13 / 110 | yes |
+| 300–309 | stick column | 8 | 13 / 110 | yes |
+| 294–299 | stick column | 5 | 13 / 110 | yes |
+| <294 | stick column at the tested heights 280–293 | 5 | 13 / 110 | no |
+
+At 343 px the full-row ring gap grows to 21 px. The apparent 13→5 jump occurs when increasing height from 314 to 315: the full-width row first becomes feasible at 315 with 5 px edges, so D-341 selects it instead of the stick-column solution. At fixed row placement, 8 is never skipped. At the observed 319 px, full-row 8 needs 321 and fails; stick-column 13 would fit, but D-341 requires the feasible full-width row. No contradiction with D-306's gap/button/edge order was found. Source: X-14 packages/platform/src/game/private-placement.ts placeControllerBase (full-row early return and column fallback), placeControls (four-face branch), and placeController (zone wrapper); packages/controller-kit/src/remote-geometry.ts remoteArea/headerZones. D-306's original 310 px example predates D-340/D-341; D-384 supplies current quantisation.
+
+Changed the 844-wide assertion to derive the exact expected ladder rung from the independent 110/13/21 px decision sizes, outward quantisation and D-341 row preference. It checks every measured 844-wide height rather than only ≥310. Added explicit 21 px status-row assertion and gap=13 / faces=110×110 assertions whenever edges yield. Existing fit, ring legality, rendered edge containment and target floors remain. Added numeric geometry notes for subsequent reruns. No expectation is taken from the placement result.
+
+Close-out: `pnpm exec tsc -b`, `pnpm exec tsc -b tsconfig.build.json`, ESLint on T-08-controller.mjs, and `/tmp/claude-502-loadcheck.mjs uat/slices/T-08-controller.mjs` all passed (1/1 module loaded), with VITEST_MAX_WORKERS=2 and PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false. Geometry notes run inside the ladder check so the report retains them even on assertion failure. No git, app code, dependencies, network, UAT/perf or DOM tests. Requests: integrator review and targeted T-08 rerun; browser/visual acceptance remains pending. Summary: docs/slices/X-14.r104.last.txt.
