@@ -3,7 +3,8 @@
   "compilerOptions": {
     "allowJs": true,
     "checkJs": true,
-    "tsBuildInfoFile": "node_modules/.cache/tsc/root.tsbuildinfo"
+    "tsBuildInfoFile": "node_modules/.cache/tsc/root.tsbuildinfo",
+    "types": ["node", "vite/client"]
   },
   "include": [
     "*.ts",
