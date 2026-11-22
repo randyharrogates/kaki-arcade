@@ -1,0 +1,5336 @@
+{
+  "schemaVersion": 1,
+  "layer": "browser",
+  "scenario": "X-08-soak",
+  "machine": {
+    "platform": "darwin",
+    "release": "27.0.0",
+    "cpu": "Apple M3",
+    "cores": 8,
+    "totalMemoryBytes": 17179869184,
+    "node": "v24.21.0",
+    "loadAverageStart": [
+      3.01416015625,
+      3.32177734375,
+      2.953125
+    ],
+    "contention": "unknown (load average cannot establish a quiet machine)",
+    "memoryGate": {
+      "freePercent": 67,
+      "pressureLevel": 1,
+      "source": "memcheck.sh"
+    },
+    "loadAverageEnd": [
+      2.1787109375,
+      2.23828125,
+      2.55859375
+    ],
+    "contentionEnd": "unknown (load average cannot establish a quiet machine)"
+  },
+  "assessments": [
+    {
+      "id": "PERF-001",
+      "status": "not assessed",
+      "reason": "D-385 development stability soak; frame budgets assessed separately in production"
+    },
+    {
+      "id": "PERF-010",
+      "status": "not assessed",
+      "reason": "PERF-030 records every scripted press/release separately"
+    },
+    {
+      "id": "PERF-012",
+      "status": "not assessed",
+      "reason": "PERF-030 stability soak does not assess visual feedback"
+    },
+    {
+      "id": "PERF-030",
+      "status": "pass",
+      "reason": "No crash; heap growth 3.0661121008226377% <10%; every observed press/release acknowledged or released at recorded round end within 250 ms; all eight phone views converged within 1 second"
+    }
+  ],
+  "requiredAssessments": [],
+  "notes": [
+    "Complete raw frame/slow-frame/long-task samples and soak observations/receipts/press logs: /var/folders/s8/3bp_3qqd6zl1x5v3d1g8nzgr0000gp/T/kaki-soak-frames-SAe86w/raw.json.gz (gzip JSON, outside evidence budget). Preact debug mode: off.",
+    "Phase-end/dispatch skips: {\"count\":16,\"reasons\":{\"round completed before release\":4,\"different target at dispatch\":12}}; rule rejections: {\"count\":6,\"reasons\":{\"outside game layout\":6}}; named refusals: {\"closed\":24}",
+    "Host input outcomes: {\"applied\":6957,\"lost\":0,\"interrupted\":0,\"releasedAtRoundEnd\":0,\"reasons\":{},\"refusedNamed\":24,\"namedReasons\":{\"closed\":24},\"unacknowledged\":0}; released at round end (press/apply/release/end epochs): []",
+    "D-390: heap growth uses forced-GC picker boundaries after the complete all-games warm-up and last complete measured cycle; 30-second timer samples only assess gaps. All-games runs require two measured complete cycles; short runs remain diagnostic until 30 measured minutes. View timing inversions: 1; max inversion: 0.101806640625 ms (invalid above 50 ms).",
+    "Input latency in milliseconds (diagnostic; PERF-010 is assessed on production builds (D-249, D-385)):\n\n| Observation | Count | Median | p95 | Max |\n|---|---:|---:|---:|---:|\n| applyMs | 6974 | 14.270263671875 | 48.513916015625 | 68.654052734375 |\n| receiptMs | 1313 | 101.60009765625 | 116.099853515625 | 118.5 |\n| clearMs | 6957 | 15.0869140625 | 33.144287109375 | 51.600341796875 |\n\nClamped input samples: 0 (ordering inversions within calibrated uncertainty, minimum 2 ms). Inversions: 0; max inversion: 0 ms (D-388).",
+    "Picker cycle heap series and slope: {\"series\":[{\"elapsedMs\":0,\"bytes\":30408412,\"boundary\":\"baseline\"},{\"elapsedMs\":510499.512291,\"bytes\":31035248,\"boundary\":\"cycle-end\"},{\"elapsedMs\":1035201.275708,\"bytes\":31132824,\"boundary\":\"cycle-end\"},{\"elapsedMs\":1529720.740375,\"bytes\":31249824,\"boundary\":\"cycle-end\"},{\"elapsedMs\":2027649.520625,\"bytes\":31340768,\"boundary\":\"cycle-end\"}],\"bytesPerCycle\":207928.8,\"bytesPerMinute\":24650.82398066649}; top 30 constructor growth: []; snapshot diagnostics: [\"Host heap snapshot (diagnostic, not evidence): /var/folders/s8/3bp_3qqd6zl1x5v3d1g8nzgr0000gp/T/kaki-soak-first-measured-cycle-1795364254931.heapsnapshot\",\"Host snapshot: /var/folders/s8/3bp_3qqd6zl1x5v3d1g8nzgr0000gp/T/kaki-soak-first-measured-cycle-1795364254931.heapsnapshot (49355964 bytes); constructor analysis is offline\",\"Host heap snapshot (diagnostic, not evidence): /var/folders/s8/3bp_3qqd6zl1x5v3d1g8nzgr0000gp/T/kaki-soak-last-measured-cycle-1795365772083.heapsnapshot\",\"Host snapshot: /var/folders/s8/3bp_3qqd6zl1x5v3d1g8nzgr0000gp/T/kaki-soak-last-measured-cycle-1795365772083.heapsnapshot (49584344 bytes); constructor analysis is offline\"]",
+    "Command: node --expose-gc tools/perf/run.mjs X-08-soak --phones 8 --build development --host-browser chrome --out soak30q-1122",
+    "Build: development",
+    "Each observed context is calibrated by the lowest of five Node round trips; uncertainty is half that round trip plus clock precision. Observed negative input deltas clamp to zero latency; inversions above 50 ms invalidate input timing (D-388). This measures local browser scheduling and WebRTC, not real Wi-Fi, phone hardware or display scan-out.",
+    "Headless rAF representativeness is unproven. Headed run required for PERF-001. Long tasks are not GC attribution; real-round GC tracing remains required when game screens exist."
+  ],
+  "measurements": [
+    {
+      "soak": {
+        "elapsedMs": 2028304.5502499999,
+        "warmupComplete": true,
+        "cycleBoundaries": true,
+        "allGames": true,
+        "phones": 8,
+        "completedGames": [
+          "tabao-rush",
+          "peek-poker",
+          "rabakz",
+          "tabao-rush",
+          "peek-poker",
+          "rabakz",
+          "tabao-rush",
+          "peek-poker",
+          "rabakz",
+          "tabao-rush",
+          "peek-poker",
+          "rabakz"
+        ],
+        "heap": [
+          {
+            "elapsedMs": 0,
+            "bytes": 30408412,
+            "boundary": "baseline"
+          },
+          {
+            "elapsedMs": 27380.159375000047,
+            "bytes": 38930612
+          },
+          {
+            "elapsedMs": 57380.87087500002,
+            "bytes": 39032828
+          },
+          {
+            "elapsedMs": 87380.432791,
+            "bytes": 39105676
+          },
+          {
+            "elapsedMs": 117384.49279100006,
+            "bytes": 39190068
+          },
+          {
+            "elapsedMs": 147380.40704099997,
+            "bytes": 39245564
+          },
+          {
+            "elapsedMs": 177378.35887500003,
+            "bytes": 39053116
+          },
+          {
+            "elapsedMs": 207376.90208300005,
+            "bytes": 39197060
+          },
+          {
+            "elapsedMs": 237391.305208,
+            "bytes": 30886352
+          },
+          {
+            "elapsedMs": 267386.610583,
+            "bytes": 31001804
+          },
+          {
+            "elapsedMs": 297388.19512499997,
+            "bytes": 31031056
+          },
+          {
+            "elapsedMs": 327385.99837499997,
+            "bytes": 31069280
+          },
+          {
+            "elapsedMs": 357380.65420800005,
+            "bytes": 30998060
+          },
+          {
+            "elapsedMs": 387384.96499999997,
+            "bytes": 31084984
+          },
+          {
+            "elapsedMs": 417387.2298750001,
+            "bytes": 31094252
+          },
+          {
+            "elapsedMs": 447400.17150000005,
+            "bytes": 31107968
+          },
+          {
+            "elapsedMs": 477393.83499999996,
+            "bytes": 30999716
+          },
+          {
+            "elapsedMs": 507399.383916,
+            "bytes": 31375208
+          },
+          {
+            "elapsedMs": 510499.512291,
+            "bytes": 31035248,
+            "boundary": "cycle-end"
+          },
+          {
+            "elapsedMs": 537418.675208,
+            "bytes": 39248620
+          },
+          {
+            "elapsedMs": 567399.730833,
+            "bytes": 39373560
+          },
+          {
+            "elapsedMs": 597403.7324580001,
+            "bytes": 39431336
+          },
+          {
+            "elapsedMs": 627405.599166,
+            "bytes": 39400728
+          },
+          {
+            "elapsedMs": 657405.0790830001,
+            "bytes": 39569404
+          },
+          {
+            "elapsedMs": 687406.681208,
+            "bytes": 39341064
+          },
+          {
+            "elapsedMs": 717406.531958,
+            "bytes": 39546080
+          },
+          {
+            "elapsedMs": 747414.7730410001,
+            "bytes": 31148256
+          },
+          {
+            "elapsedMs": 777406.0593330001,
+            "bytes": 31211084
+          },
+          {
+            "elapsedMs": 807415.1710000001,
+            "bytes": 31304380
+          },
+          {
+            "elapsedMs": 837408.2264159999,
+            "bytes": 31300492
+          },
+          {
+            "elapsedMs": 867412.7448750001,
+            "bytes": 31340400
+          },
+          {
+            "elapsedMs": 897412.5851660001,
+            "bytes": 31343756
+          },
+          {
+            "elapsedMs": 927413.7752080001,
+            "bytes": 31265108
+          },
+          {
+            "elapsedMs": 957416.866125,
+            "bytes": 31348140
+          },
+          {
+            "elapsedMs": 987433.694041,
+            "bytes": 31574528
+          },
+          {
+            "elapsedMs": 1017416.184291,
+            "bytes": 31649480
+          },
+          {
+            "elapsedMs": 1035201.275708,
+            "bytes": 31132824,
+            "boundary": "cycle-end"
+          },
+          {
+            "elapsedMs": 1047423.6398750001,
+            "bytes": 39130256
+          },
+          {
+            "elapsedMs": 1077419.027166,
+            "bytes": 39583144
+          },
+          {
+            "elapsedMs": 1107417.317625,
+            "bytes": 39602420
+          },
+          {
+            "elapsedMs": 1137417.26525,
+            "bytes": 39751588
+          },
+          {
+            "elapsedMs": 1167417.3123330001,
+            "bytes": 39767712
+          },
+          {
+            "elapsedMs": 1197416.444833,
+            "bytes": 39600436
+          },
+          {
+            "elapsedMs": 1227422.852375,
+            "bytes": 39736900
+          },
+          {
+            "elapsedMs": 1257422.522375,
+            "bytes": 31237232
+          },
+          {
+            "elapsedMs": 1287416.894458,
+            "bytes": 31425976
+          },
+          {
+            "elapsedMs": 1317424.985291,
+            "bytes": 31573216
+          },
+          {
+            "elapsedMs": 1347428.620041,
+            "bytes": 31418716
+          },
+          {
+            "elapsedMs": 1377428.111708,
+            "bytes": 31460592
+          },
+          {
+            "elapsedMs": 1407433.640333,
+            "bytes": 31474096
+          },
+          {
+            "elapsedMs": 1437425.39025,
+            "bytes": 31462556
+          },
+          {
+            "elapsedMs": 1467432.104833,
+            "bytes": 31471544
+          },
+          {
+            "elapsedMs": 1497428.312958,
+            "bytes": 31391264
+          },
+          {
+            "elapsedMs": 1527441.2650000001,
+            "bytes": 31835912
+          },
+          {
+            "elapsedMs": 1529720.740375,
+            "bytes": 31249824,
+            "boundary": "cycle-end"
+          },
+          {
+            "elapsedMs": 1557448.167125,
+            "bytes": 39515368
+          },
+          {
+            "elapsedMs": 1587441.044791,
+            "bytes": 39635272
+          },
+          {
+            "elapsedMs": 1617439.534833,
+            "bytes": 39779084
+          },
+          {
+            "elapsedMs": 1647435.887666,
+            "bytes": 39770308
+          },
+          {
+            "elapsedMs": 1677442.771375,
+            "bytes": 39812804
+          },
+          {
+            "elapsedMs": 1707444.7638750002,
+            "bytes": 39607112
+          },
+          {
+            "elapsedMs": 1737446.0838330002,
+            "bytes": 39814376
+          },
+          {
+            "elapsedMs": 1767460.3014580002,
+            "bytes": 31395988
+          },
+          {
+            "elapsedMs": 1797451.495375,
+            "bytes": 31465272
+          },
+          {
+            "elapsedMs": 1827452.582041,
+            "bytes": 31555872
+          },
+          {
+            "elapsedMs": 1857440.4623750001,
+            "bytes": 31572864
+          },
+          {
+            "elapsedMs": 1887449.55375,
+            "bytes": 31451596
+          },
+          {
+            "elapsedMs": 1917449.395166,
+            "bytes": 31363284
+          },
+          {
+            "elapsedMs": 1947449.843583,
+            "bytes": 31466120
+          },
+          {
+            "elapsedMs": 1977461.0802079998,
+            "bytes": 31591652
+          },
+          {
+            "elapsedMs": 2007464.0699160001,
+            "bytes": 31911184
+          },
+          {
+            "elapsedMs": 2027649.520625,
+            "bytes": 31340768,
+            "boundary": "cycle-end"
+          },
+          {
+            "elapsedMs": 2028330.6939579998,
+            "bytes": 31339972
+          }
+        ],
+        "crashes": [],
+        "inputs": {
+          "sidecar": "/var/folders/s8/3bp_3qqd6zl1x5v3d1g8nzgr0000gp/T/kaki-soak-frames-SAe86w/raw.json.gz",
+          "key": "soak.inputs",
+          "count": 8
+        },
+        "views": {
+          "sidecar": "/var/folders/s8/3bp_3qqd6zl1x5v3d1g8nzgr0000gp/T/kaki-soak-frames-SAe86w/raw.json.gz",
+          "key": "soak.views",
+          "count": 8
+        },
+        "epochOriginMs": 1795363227896.4885,
+        "inputsSkippedAtPhaseEnd": [
+          {
+            "phone": 4,
+            "step": "tabao-rush: gameplay",
+            "control": "move",
+            "target": "",
+            "revision": 11,
+            "reason": "round completed before release",
+            "interrupted": false,
+            "uncertaintyMs": 2,
+            "hostPressedMs": 1795363444973.7998,
+            "hostReleasedMs": 1795363445111.7,
+            "pressedMs": 1795363444976.788,
+            "appliedMs": 1795363445024.1008,
+            "releasedMs": 1795363445107.788,
+            "clearedMs": null,
+            "pressLayout": {
+              "revision": 11,
+              "controls": [
+                {
+                  "kind": "stick",
+                  "id": "move"
+                },
+                {
+                  "kind": "shake",
+                  "id": "wok-toss",
+                  "button": "face-right"
+                },
+                {
+                  "kind": "button",
+                  "id": "cross",
+                  "button": "face-bottom",
+                  "label": "Pick up"
+                },
+                {
+                  "kind": "button",
+                  "id": "circle",
+                  "button": "face-right",
+                  "label": "Act"
+                },
+                {
+                  "kind": "button",
+                  "id": "square",
+                  "button": "face-left",
+                  "label": "Dash"
+                },
+                {
+                  "kind": "button",
+                  "id": "triangle",
+                  "button": "face-top",
+                  "label": "Throw"
+                }
+              ]
+            },
+            "game": "tabao-rush",
+            "pressState": {
+              "control": "move",
+              "id": "",
+              "reason": null
+            },
+            "endedMs": 1795363445058.201
+          },
+          {
+            "phone": 8,
+            "step": "tabao-rush: gameplay",
+            "control": "move",
+            "target": "",
+            "revision": 115,
+            "reason": "round completed before release",
+            "interrupted": false,
+            "uncertaintyMs": 2,
+            "hostPressedMs": 1795363956134.4,
+            "hostReleasedMs": 1795363956259.2998,
+            "pressedMs": 1795363956137.0042,
+            "appliedMs": 1795363956189.274,
+            "releasedMs": 1795363956257.0042,
+            "clearedMs": null,
+            "pressLayout": {
+              "revision": 115,
+              "controls": [
+                {
+                  "kind": "stick",
+                  "id": "move"
+                },
+                {
+                  "kind": "shake",
+                  "id": "wok-toss",
+                  "button": "face-right"
+                },
+                {
+                  "kind": "button",
+                  "id": "cross",
+                  "button": "face-bottom",
+                  "label": "Pick up"
+                },
+                {
+                  "kind": "button",
+                  "id": "circle",
+                  "button": "face-right",
+                  "label": "Act"
+                },
+                {
+                  "kind": "button",
+                  "id": "square",
+                  "button": "face-left",
+                  "label": "Dash"
+                },
+                {
+                  "kind": "button",
+                  "id": "triangle",
+                  "button": "face-top",
+                  "label": "Throw"
+                }
+              ]
+            },
+            "game": "tabao-rush",
+            "pressState": {
+              "control": "move",
+              "id": "",
+              "reason": null
+            },
+            "endedMs": 1795363956189.674
+          },
+          {
+            "phone": 5,
+            "step": "rabakz: gameplay",
+            "control": "answer",
+            "target": "answer:3",
+            "revision": 171,
+            "reason": "different target at dispatch"
+          },
+          {
+            "phone": 4,
+            "step": "rabakz: gameplay",
+            "control": "answer",
+            "target": "answer:2",
+            "revision": 212,
+            "reason": "different target at dispatch"
+          },
+          {
+            "phone": 6,
+            "step": "rabakz: gameplay",
+            "control": "answer",
+            "target": "answer:1",
+            "revision": 229,
+            "reason": "different target at dispatch"
+          },
+          {
+            "phone": 5,
+            "step": "rabakz: gameplay",
+            "control": "answer",
+            "target": "answer:1",
+            "revision": 191,
+            "reason": "different target at dispatch"
+          },
+          {
+            "phone": 1,
+            "step": "tabao-rush: gameplay",
+            "control": "move",
+            "target": "",
+            "revision": 238,
+            "reason": "round completed before release",
+            "interrupted": false,
+            "uncertaintyMs": 2,
+            "hostPressedMs": 1795364467241.5,
+            "hostReleasedMs": 1795364467376.5999,
+            "pressedMs": 1795364467245.3357,
+            "appliedMs": 1795364467288.6167,
+            "releasedMs": 1795364467372.1357,
+            "clearedMs": null,
+            "pressLayout": {
+              "revision": 238,
+              "controls": [
+                {
+                  "kind": "stick",
+                  "id": "move"
+                },
+                {
+                  "kind": "shake",
+                  "id": "wok-toss",
+                  "button": "face-right"
+                },
+                {
+                  "kind": "button",
+                  "id": "cross",
+                  "button": "face-bottom",
+                  "label": "Pick up"
+                },
+                {
+                  "kind": "button",
+                  "id": "circle",
+                  "button": "face-right",
+                  "label": "Act"
+                },
+                {
+                  "kind": "button",
+                  "id": "square",
+                  "button": "face-left",
+                  "label": "Dash"
+                },
+                {
+                  "kind": "button",
+                  "id": "triangle",
+                  "button": "face-top",
+                  "label": "Throw"
+                }
+              ]
+            },
+            "game": "tabao-rush",
+            "pressState": {
+              "control": "move",
+              "id": "",
+              "reason": null
+            },
+            "endedMs": 1795364467322.8167
+          },
+          {
+            "phone": 3,
+            "step": "rabakz: gameplay",
+            "control": "answer",
+            "target": "answer:1",
+            "revision": 320,
+            "reason": "different target at dispatch"
+          },
+          {
+            "phone": 7,
+            "step": "tabao-rush: gameplay",
+            "control": "square",
+            "target": "square",
+            "revision": 322,
+            "reason": "round completed before release",
+            "interrupted": false,
+            "uncertaintyMs": 2,
+            "hostPressedMs": 1795364991281.7998,
+            "hostReleasedMs": 1795364991393.9,
+            "pressedMs": 1795364991284.5874,
+            "appliedMs": 1795364991287.6348,
+            "releasedMs": 1795364991378.1875,
+            "clearedMs": null,
+            "pressLayout": {
+              "revision": 322,
+              "controls": [
+                {
+                  "kind": "stick",
+                  "id": "move"
+                },
+                {
+                  "kind": "shake",
+                  "id": "wok-toss",
+                  "button": "face-right"
+                },
+                {
+                  "kind": "button",
+                  "id": "cross",
+                  "button": "face-bottom",
+                  "label": "Pick up"
+                },
+                {
+                  "kind": "button",
+                  "id": "circle",
+                  "button": "face-right",
+                  "label": "Act"
+                },
+                {
+                  "kind": "button",
+                  "id": "square",
+                  "button": "face-left",
+                  "label": "Dash"
+                },
+                {
+                  "kind": "button",
+                  "id": "triangle",
+                  "button": "face-top",
+                  "label": "Throw"
+                }
+              ]
+            },
+            "game": "tabao-rush",
+            "pressState": {
+              "control": "square",
+              "id": "square",
+              "reason": null
+            },
+            "endedMs": 1795364991353.2349
+          },
+          {
+            "phone": 3,
+            "step": "rabakz: gameplay",
+            "control": "answer",
+            "target": "answer:1",
+            "revision": 395,
+            "reason": "different target at dispatch"
+          },
+          {
+            "phone": 5,
+            "step": "rabakz: gameplay",
+            "control": "answer",
+            "target": "answer:3",
+            "revision": 366,
+            "reason": "different target at dispatch"
+          },
+          {
+            "phone": 8,
+            "step": "rabakz: gameplay",
+            "control": "answer",
+            "target": "answer:2",
+            "revision": 431,
+            "reason": "different target at dispatch"
+          },
+          {
+            "phone": 4,
+            "step": "rabakz: gameplay",
+            "control": "answer",
+            "target": "answer:3",
+            "revision": 420,
+            "reason": "different target at dispatch"
+          },
+          {
+            "phone": 7,
+            "step": "rabakz: gameplay",
+            "control": "answer",
+            "target": "answer:2",
+            "revision": 514,
+            "reason": "different target at dispatch"
+          },
+          {
+            "phone": 4,
+            "step": "rabakz: gameplay",
+            "control": "answer",
+            "target": "answer:0",
+            "revision": 530,
+            "reason": "different target at dispatch"
+          },
+          {
+            "phone": 7,
+            "step": "rabakz: gameplay",
+            "control": "answer",
+            "target": "answer:3",
+            "revision": 528,
+            "reason": "different target at dispatch"
+          }
+        ],
+        "inputsRejectedByRule": [
+          {
+            "phone": 5,
+            "step": "rabakz: gameplay",
+            "control": "answer",
+            "reason": "outside game layout"
+          },
+          {
+            "phone": 8,
+            "step": "rabakz: gameplay",
+            "control": "answer",
+            "reason": "outside game layout"
+          },
+          {
+            "phone": 3,
+            "step": "rabakz: gameplay",
+            "control": "answer",
+            "reason": "outside game layout"
+          },
+          {
+            "phone": 4,
+            "step": "rabakz: gameplay",
+            "control": "answer",
+            "reason": "outside game layout"
+          },
+          {
+            "phone": 7,
+            "step": "rabakz: gameplay",
+            "control": "answer",
+            "reason": "outside game layout"
+          },
+          {
+            "phone": 3,
+            "step": "rabakz: gameplay",
+            "control": "answer",
+            "reason": "outside game layout"
+          }
+        ],
+        "timeline": [
+          {
+            "game": "tabao-rush",
+            "elapsedMs": 3882.411376953125,
+            "main": "Host lobby",
+            "phase": null,
+            "cookPickerHidden": null
+          },
+          {
+            "game": "tabao-rush",
+            "elapsedMs": 4294.911376953125,
+            "main": "Game picker",
+            "phase": null,
+            "cookPickerHidden": null
+          },
+          {
+            "game": "tabao-rush",
+            "elapsedMs": 5392.111328125,
+            "main": "Game picker",
+            "phase": null,
+            "cookPickerHidden": false
+          },
+          {
+            "game": "tabao-rush",
+            "elapsedMs": 5399.21142578125,
+            "main": null,
+            "phase": null,
+            "cookPickerHidden": false
+          },
+          {
+            "game": "tabao-rush",
+            "elapsedMs": 5900.511474609375,
+            "main": null,
+            "phase": "pick",
+            "cookPickerHidden": false
+          },
+          {
+            "game": "tabao-rush",
+            "elapsedMs": 6313.911376953125,
+            "main": null,
+            "phase": "tutorial",
+            "cookPickerHidden": false
+          },
+          {
+            "game": "tabao-rush",
+            "elapsedMs": 6644.311279296875,
+            "main": null,
+            "phase": "tutorial",
+            "cookPickerHidden": true
+          },
+          {
+            "game": "tabao-rush",
+            "elapsedMs": 7176.411376953125,
+            "main": null,
+            "phase": "play",
+            "cookPickerHidden": true
+          },
+          {
+            "game": "tabao-rush",
+            "elapsedMs": 217196.611328125,
+            "main": "Results",
+            "phase": "play",
+            "cookPickerHidden": true
+          },
+          {
+            "game": "tabao-rush",
+            "elapsedMs": 217603.31127929688,
+            "main": "Results",
+            "phase": null,
+            "cookPickerHidden": null
+          },
+          {
+            "game": "tabao-rush",
+            "elapsedMs": 217677.21142578125,
+            "main": "Game picker",
+            "phase": null,
+            "cookPickerHidden": null
+          },
+          {
+            "game": "peek-poker",
+            "elapsedMs": 218344.91137695312,
+            "main": "Game picker",
+            "phase": null,
+            "cookPickerHidden": null
+          },
+          {
+            "game": "peek-poker",
+            "elapsedMs": 219192.111328125,
+            "main": "Game picker",
+            "phase": "pick",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "peek-poker",
+            "elapsedMs": 219582.111328125,
+            "main": "Game picker",
+            "phase": "reveal",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "peek-poker",
+            "elapsedMs": 219583.91137695312,
+            "main": "Game picker",
+            "phase": "swap",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "peek-poker",
+            "elapsedMs": 219595.111328125,
+            "main": "Game picker",
+            "phase": "memorise",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "peek-poker",
+            "elapsedMs": 220026.611328125,
+            "main": null,
+            "phase": "memorise",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "peek-poker",
+            "elapsedMs": 239649.31127929688,
+            "main": null,
+            "phase": "pick",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "peek-poker",
+            "elapsedMs": 259167.81127929688,
+            "main": null,
+            "phase": "reveal",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "peek-poker",
+            "elapsedMs": 267164.4113769531,
+            "main": null,
+            "phase": "scoreboard",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "peek-poker",
+            "elapsedMs": 272146.8112792969,
+            "main": null,
+            "phase": "memorise",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "peek-poker",
+            "elapsedMs": 288145.71142578125,
+            "main": null,
+            "phase": "pick",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "peek-poker",
+            "elapsedMs": 308162.0114746094,
+            "main": null,
+            "phase": "reveal",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "peek-poker",
+            "elapsedMs": 316161.8112792969,
+            "main": null,
+            "phase": "scoreboard",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "peek-poker",
+            "elapsedMs": 321160.5114746094,
+            "main": null,
+            "phase": "memorise",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "peek-poker",
+            "elapsedMs": 333164.9113769531,
+            "main": null,
+            "phase": "swap",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "peek-poker",
+            "elapsedMs": 335164.611328125,
+            "main": null,
+            "phase": "pick",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "peek-poker",
+            "elapsedMs": 350362.21142578125,
+            "main": null,
+            "phase": "reveal",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "peek-poker",
+            "elapsedMs": 358361.9113769531,
+            "main": null,
+            "phase": "scoreboard",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "peek-poker",
+            "elapsedMs": 363365.611328125,
+            "main": null,
+            "phase": "memorise",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "peek-poker",
+            "elapsedMs": 373363.111328125,
+            "main": null,
+            "phase": "swap",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "peek-poker",
+            "elapsedMs": 375363.0114746094,
+            "main": null,
+            "phase": "pick",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "peek-poker",
+            "elapsedMs": 386364.21142578125,
+            "main": null,
+            "phase": "reveal",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "peek-poker",
+            "elapsedMs": 394361.0114746094,
+            "main": null,
+            "phase": "scoreboard",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "peek-poker",
+            "elapsedMs": 399365.3112792969,
+            "main": null,
+            "phase": "memorise",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "peek-poker",
+            "elapsedMs": 407360.71142578125,
+            "main": null,
+            "phase": "swap",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "peek-poker",
+            "elapsedMs": 411360.71142578125,
+            "main": null,
+            "phase": "pick",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "peek-poker",
+            "elapsedMs": 430563.0114746094,
+            "main": null,
+            "phase": "reveal",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "peek-poker",
+            "elapsedMs": 438562.611328125,
+            "main": null,
+            "phase": "scoreboard",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "peek-poker",
+            "elapsedMs": 443567.4113769531,
+            "main": null,
+            "phase": "over",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "peek-poker",
+            "elapsedMs": 443662.9113769531,
+            "main": "Results",
+            "phase": "over",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "peek-poker",
+            "elapsedMs": 444077.21142578125,
+            "main": "Results",
+            "phase": null,
+            "cookPickerHidden": null
+          },
+          {
+            "game": "peek-poker",
+            "elapsedMs": 444077.611328125,
+            "main": "Game picker",
+            "phase": null,
+            "cookPickerHidden": null
+          },
+          {
+            "game": "rabakz",
+            "elapsedMs": 444765.0114746094,
+            "main": "Game picker",
+            "phase": null,
+            "cookPickerHidden": null
+          },
+          {
+            "game": "rabakz",
+            "elapsedMs": 445892.611328125,
+            "main": "Game picker",
+            "phase": "playing",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "rabakz",
+            "elapsedMs": 446161.5114746094,
+            "main": "Team setup",
+            "phase": "playing",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "rabakz",
+            "elapsedMs": 446162.4113769531,
+            "main": "Game picker",
+            "phase": "playing",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "rabakz",
+            "elapsedMs": 446294.5114746094,
+            "main": null,
+            "phase": "playing",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "rabakz",
+            "elapsedMs": 515389.3112792969,
+            "main": null,
+            "phase": "over",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "rabakz",
+            "elapsedMs": 515468.5114746094,
+            "main": "Results",
+            "phase": "over",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "rabakz",
+            "elapsedMs": 515877.8112792969,
+            "main": "Results",
+            "phase": null,
+            "cookPickerHidden": null
+          },
+          {
+            "game": "rabakz",
+            "elapsedMs": 515878.71142578125,
+            "main": "Game picker",
+            "phase": null,
+            "cookPickerHidden": null
+          },
+          {
+            "game": "tabao-rush",
+            "elapsedMs": 516577.611328125,
+            "main": "Game picker",
+            "phase": null,
+            "cookPickerHidden": null
+          },
+          {
+            "game": "tabao-rush",
+            "elapsedMs": 517304.9113769531,
+            "main": "Game picker",
+            "phase": null,
+            "cookPickerHidden": false
+          },
+          {
+            "game": "tabao-rush",
+            "elapsedMs": 517454.8112792969,
+            "main": null,
+            "phase": null,
+            "cookPickerHidden": false
+          },
+          {
+            "game": "tabao-rush",
+            "elapsedMs": 517805.0114746094,
+            "main": null,
+            "phase": "pick",
+            "cookPickerHidden": false
+          },
+          {
+            "game": "tabao-rush",
+            "elapsedMs": 518293.111328125,
+            "main": null,
+            "phase": "play",
+            "cookPickerHidden": false
+          },
+          {
+            "game": "tabao-rush",
+            "elapsedMs": 518608.9113769531,
+            "main": null,
+            "phase": "play",
+            "cookPickerHidden": true
+          },
+          {
+            "game": "tabao-rush",
+            "elapsedMs": 728307.611328125,
+            "main": "Results",
+            "phase": "play",
+            "cookPickerHidden": true
+          },
+          {
+            "game": "tabao-rush",
+            "elapsedMs": 728739.0114746094,
+            "main": "Results",
+            "phase": null,
+            "cookPickerHidden": null
+          },
+          {
+            "game": "tabao-rush",
+            "elapsedMs": 728810.4113769531,
+            "main": "Game picker",
+            "phase": null,
+            "cookPickerHidden": null
+          },
+          {
+            "game": "peek-poker",
+            "elapsedMs": 729438.111328125,
+            "main": "Game picker",
+            "phase": null,
+            "cookPickerHidden": null
+          },
+          {
+            "game": "peek-poker",
+            "elapsedMs": 730041.2114257812,
+            "main": "Game picker",
+            "phase": "pick",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "peek-poker",
+            "elapsedMs": 730430.611328125,
+            "main": "Game picker",
+            "phase": "reveal",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "peek-poker",
+            "elapsedMs": 730432.111328125,
+            "main": "Game picker",
+            "phase": "swap",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "peek-poker",
+            "elapsedMs": 730443.9113769531,
+            "main": "Game picker",
+            "phase": "memorise",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "peek-poker",
+            "elapsedMs": 730876.4113769531,
+            "main": null,
+            "phase": "memorise",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "peek-poker",
+            "elapsedMs": 750517.5114746094,
+            "main": null,
+            "phase": "pick",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "peek-poker",
+            "elapsedMs": 759430.9113769531,
+            "main": null,
+            "phase": "reveal",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "peek-poker",
+            "elapsedMs": 767429.2114257812,
+            "main": null,
+            "phase": "scoreboard",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "peek-poker",
+            "elapsedMs": 772427.2114257812,
+            "main": null,
+            "phase": "memorise",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "peek-poker",
+            "elapsedMs": 788430.7114257812,
+            "main": null,
+            "phase": "pick",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "peek-poker",
+            "elapsedMs": 805344.5114746094,
+            "main": null,
+            "phase": "reveal",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "peek-poker",
+            "elapsedMs": 813346.5114746094,
+            "main": null,
+            "phase": "scoreboard",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "peek-poker",
+            "elapsedMs": 818344.111328125,
+            "main": null,
+            "phase": "memorise",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "peek-poker",
+            "elapsedMs": 830346.2114257812,
+            "main": null,
+            "phase": "swap",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "peek-poker",
+            "elapsedMs": 832345.3112792969,
+            "main": null,
+            "phase": "pick",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "peek-poker",
+            "elapsedMs": 852349.4113769531,
+            "main": null,
+            "phase": "reveal",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "peek-poker",
+            "elapsedMs": 860345.111328125,
+            "main": null,
+            "phase": "scoreboard",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "peek-poker",
+            "elapsedMs": 865343.7114257812,
+            "main": null,
+            "phase": "memorise",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "peek-poker",
+            "elapsedMs": 875347.4113769531,
+            "main": null,
+            "phase": "swap",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "peek-poker",
+            "elapsedMs": 877345.8112792969,
+            "main": null,
+            "phase": "pick",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "peek-poker",
+            "elapsedMs": 897346.8112792969,
+            "main": null,
+            "phase": "reveal",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "peek-poker",
+            "elapsedMs": 905343.2114257812,
+            "main": null,
+            "phase": "scoreboard",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "peek-poker",
+            "elapsedMs": 910346.611328125,
+            "main": null,
+            "phase": "memorise",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "peek-poker",
+            "elapsedMs": 918345.7114257812,
+            "main": null,
+            "phase": "swap",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "peek-poker",
+            "elapsedMs": 922343.8112792969,
+            "main": null,
+            "phase": "pick",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "peek-poker",
+            "elapsedMs": 942346.5114746094,
+            "main": null,
+            "phase": "reveal",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "peek-poker",
+            "elapsedMs": 950342.611328125,
+            "main": null,
+            "phase": "scoreboard",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "peek-poker",
+            "elapsedMs": 955348.5114746094,
+            "main": null,
+            "phase": "over",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "peek-poker",
+            "elapsedMs": 955403.3112792969,
+            "main": "Results",
+            "phase": "over",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "peek-poker",
+            "elapsedMs": 955808.8112792969,
+            "main": "Results",
+            "phase": null,
+            "cookPickerHidden": null
+          },
+          {
+            "game": "peek-poker",
+            "elapsedMs": 955824.0114746094,
+            "main": "Game picker",
+            "phase": null,
+            "cookPickerHidden": null
+          },
+          {
+            "game": "rabakz",
+            "elapsedMs": 956510.4113769531,
+            "main": "Game picker",
+            "phase": null,
+            "cookPickerHidden": null
+          },
+          {
+            "game": "rabakz",
+            "elapsedMs": 957114.5114746094,
+            "main": "Game picker",
+            "phase": "playing",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "rabakz",
+            "elapsedMs": 957425.2114257812,
+            "main": "Team setup",
+            "phase": "playing",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "rabakz",
+            "elapsedMs": 957426.4113769531,
+            "main": "Game picker",
+            "phase": "playing",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "rabakz",
+            "elapsedMs": 957544.111328125,
+            "main": null,
+            "phase": "playing",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "rabakz",
+            "elapsedMs": 1025893.2114257812,
+            "main": null,
+            "phase": "over",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "rabakz",
+            "elapsedMs": 1025924.0114746094,
+            "main": "Results",
+            "phase": "over",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "rabakz",
+            "elapsedMs": 1026327.8112792969,
+            "main": "Results",
+            "phase": null,
+            "cookPickerHidden": null
+          },
+          {
+            "game": "rabakz",
+            "elapsedMs": 1026343.111328125,
+            "main": "Game picker",
+            "phase": null,
+            "cookPickerHidden": null
+          },
+          {
+            "game": "tabao-rush",
+            "elapsedMs": 1027724.111328125,
+            "main": "Game picker",
+            "phase": null,
+            "cookPickerHidden": null
+          },
+          {
+            "game": "tabao-rush",
+            "elapsedMs": 1028487.7114257812,
+            "main": "Game picker",
+            "phase": null,
+            "cookPickerHidden": false
+          },
+          {
+            "game": "tabao-rush",
+            "elapsedMs": 1028635.7114257812,
+            "main": null,
+            "phase": null,
+            "cookPickerHidden": false
+          },
+          {
+            "game": "tabao-rush",
+            "elapsedMs": 1028979.4113769531,
+            "main": null,
+            "phase": "pick",
+            "cookPickerHidden": false
+          },
+          {
+            "game": "tabao-rush",
+            "elapsedMs": 1029426.8112792969,
+            "main": null,
+            "phase": "play",
+            "cookPickerHidden": false
+          },
+          {
+            "game": "tabao-rush",
+            "elapsedMs": 1029742.3112792969,
+            "main": null,
+            "phase": "play",
+            "cookPickerHidden": true
+          },
+          {
+            "game": "tabao-rush",
+            "elapsedMs": 1239438.2114257812,
+            "main": "Results",
+            "phase": "play",
+            "cookPickerHidden": true
+          },
+          {
+            "game": "tabao-rush",
+            "elapsedMs": 1239869.2114257812,
+            "main": "Results",
+            "phase": null,
+            "cookPickerHidden": null
+          },
+          {
+            "game": "tabao-rush",
+            "elapsedMs": 1239907.8112792969,
+            "main": "Game picker",
+            "phase": null,
+            "cookPickerHidden": null
+          },
+          {
+            "game": "peek-poker",
+            "elapsedMs": 1240554.611328125,
+            "main": "Game picker",
+            "phase": null,
+            "cookPickerHidden": null
+          },
+          {
+            "game": "peek-poker",
+            "elapsedMs": 1241174.5114746094,
+            "main": "Game picker",
+            "phase": "pick",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "peek-poker",
+            "elapsedMs": 1241575.0114746094,
+            "main": "Game picker",
+            "phase": "reveal",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "peek-poker",
+            "elapsedMs": 1241575.4113769531,
+            "main": "Game picker",
+            "phase": "swap",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "peek-poker",
+            "elapsedMs": 1241592.0114746094,
+            "main": "Game picker",
+            "phase": "memorise",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "peek-poker",
+            "elapsedMs": 1242007.4113769531,
+            "main": null,
+            "phase": "memorise",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "peek-poker",
+            "elapsedMs": 1261663.5114746094,
+            "main": null,
+            "phase": "pick",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "peek-poker",
+            "elapsedMs": 1281662.3112792969,
+            "main": null,
+            "phase": "reveal",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "peek-poker",
+            "elapsedMs": 1289662.5114746094,
+            "main": null,
+            "phase": "scoreboard",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "peek-poker",
+            "elapsedMs": 1294663.8112792969,
+            "main": null,
+            "phase": "memorise",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "peek-poker",
+            "elapsedMs": 1310664.111328125,
+            "main": null,
+            "phase": "pick",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "peek-poker",
+            "elapsedMs": 1330662.2114257812,
+            "main": null,
+            "phase": "reveal",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "peek-poker",
+            "elapsedMs": 1338662.7114257812,
+            "main": null,
+            "phase": "scoreboard",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "peek-poker",
+            "elapsedMs": 1343659.9113769531,
+            "main": null,
+            "phase": "memorise",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "peek-poker",
+            "elapsedMs": 1355662.3112792969,
+            "main": null,
+            "phase": "swap",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "peek-poker",
+            "elapsedMs": 1357662.2114257812,
+            "main": null,
+            "phase": "pick",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "peek-poker",
+            "elapsedMs": 1377665.611328125,
+            "main": null,
+            "phase": "reveal",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "peek-poker",
+            "elapsedMs": 1385661.611328125,
+            "main": null,
+            "phase": "scoreboard",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "peek-poker",
+            "elapsedMs": 1390663.8112792969,
+            "main": null,
+            "phase": "memorise",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "peek-poker",
+            "elapsedMs": 1400659.3112792969,
+            "main": null,
+            "phase": "swap",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "peek-poker",
+            "elapsedMs": 1402662.111328125,
+            "main": null,
+            "phase": "pick",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "peek-poker",
+            "elapsedMs": 1422665.4113769531,
+            "main": null,
+            "phase": "reveal",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "peek-poker",
+            "elapsedMs": 1430660.9113769531,
+            "main": null,
+            "phase": "scoreboard",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "peek-poker",
+            "elapsedMs": 1435662.9113769531,
+            "main": null,
+            "phase": "memorise",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "peek-poker",
+            "elapsedMs": 1443662.5114746094,
+            "main": null,
+            "phase": "swap",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "peek-poker",
+            "elapsedMs": 1447660.9113769531,
+            "main": null,
+            "phase": "pick",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "peek-poker",
+            "elapsedMs": 1467663.8112792969,
+            "main": null,
+            "phase": "reveal",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "peek-poker",
+            "elapsedMs": 1475659.611328125,
+            "main": null,
+            "phase": "scoreboard",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "peek-poker",
+            "elapsedMs": 1480669.5114746094,
+            "main": null,
+            "phase": "over",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "peek-poker",
+            "elapsedMs": 1480697.611328125,
+            "main": "Results",
+            "phase": "over",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "peek-poker",
+            "elapsedMs": 1481126.4113769531,
+            "main": "Results",
+            "phase": null,
+            "cookPickerHidden": null
+          },
+          {
+            "game": "peek-poker",
+            "elapsedMs": 1481126.7114257812,
+            "main": "Game picker",
+            "phase": null,
+            "cookPickerHidden": null
+          },
+          {
+            "game": "rabakz",
+            "elapsedMs": 1481846.3112792969,
+            "main": "Game picker",
+            "phase": null,
+            "cookPickerHidden": null
+          },
+          {
+            "game": "rabakz",
+            "elapsedMs": 1482397.8112792969,
+            "main": "Game picker",
+            "phase": "playing",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "rabakz",
+            "elapsedMs": 1482709.7114257812,
+            "main": "Team setup",
+            "phase": "playing",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "rabakz",
+            "elapsedMs": 1482710.7114257812,
+            "main": "Game picker",
+            "phase": "playing",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "rabakz",
+            "elapsedMs": 1482810.8112792969,
+            "main": null,
+            "phase": "playing",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "rabakz",
+            "elapsedMs": 1550577.7114257812,
+            "main": null,
+            "phase": "over",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "rabakz",
+            "elapsedMs": 1550637.5114746094,
+            "main": "Results",
+            "phase": "over",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "rabakz",
+            "elapsedMs": 1551043.5114746094,
+            "main": "Results",
+            "phase": null,
+            "cookPickerHidden": null
+          },
+          {
+            "game": "rabakz",
+            "elapsedMs": 1551058.4113769531,
+            "main": "Game picker",
+            "phase": null,
+            "cookPickerHidden": null
+          },
+          {
+            "game": "tabao-rush",
+            "elapsedMs": 1551753.8112792969,
+            "main": "Game picker",
+            "phase": null,
+            "cookPickerHidden": null
+          },
+          {
+            "game": "tabao-rush",
+            "elapsedMs": 1552521.4113769531,
+            "main": "Game picker",
+            "phase": null,
+            "cookPickerHidden": false
+          },
+          {
+            "game": "tabao-rush",
+            "elapsedMs": 1552668.4113769531,
+            "main": null,
+            "phase": null,
+            "cookPickerHidden": false
+          },
+          {
+            "game": "tabao-rush",
+            "elapsedMs": 1553020.611328125,
+            "main": null,
+            "phase": "pick",
+            "cookPickerHidden": false
+          },
+          {
+            "game": "tabao-rush",
+            "elapsedMs": 1553458.7114257812,
+            "main": null,
+            "phase": "play",
+            "cookPickerHidden": false
+          },
+          {
+            "game": "tabao-rush",
+            "elapsedMs": 1553774.611328125,
+            "main": null,
+            "phase": "play",
+            "cookPickerHidden": true
+          },
+          {
+            "game": "tabao-rush",
+            "elapsedMs": 1763463.4113769531,
+            "main": "Results",
+            "phase": "play",
+            "cookPickerHidden": true
+          },
+          {
+            "game": "tabao-rush",
+            "elapsedMs": 1763896.3112792969,
+            "main": "Results",
+            "phase": null,
+            "cookPickerHidden": null
+          },
+          {
+            "game": "tabao-rush",
+            "elapsedMs": 1763938.9113769531,
+            "main": "Game picker",
+            "phase": null,
+            "cookPickerHidden": null
+          },
+          {
+            "game": "peek-poker",
+            "elapsedMs": 1764579.8112792969,
+            "main": "Game picker",
+            "phase": null,
+            "cookPickerHidden": null
+          },
+          {
+            "game": "peek-poker",
+            "elapsedMs": 1765189.111328125,
+            "main": "Game picker",
+            "phase": "pick",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "peek-poker",
+            "elapsedMs": 1765578.3112792969,
+            "main": "Game picker",
+            "phase": "reveal",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "peek-poker",
+            "elapsedMs": 1765579.7114257812,
+            "main": "Game picker",
+            "phase": "swap",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "peek-poker",
+            "elapsedMs": 1765593.4113769531,
+            "main": "Game picker",
+            "phase": "memorise",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "peek-poker",
+            "elapsedMs": 1766022.7114257812,
+            "main": null,
+            "phase": "memorise",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "peek-poker",
+            "elapsedMs": 1785658.8112792969,
+            "main": null,
+            "phase": "pick",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "peek-poker",
+            "elapsedMs": 1801195.111328125,
+            "main": null,
+            "phase": "reveal",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "peek-poker",
+            "elapsedMs": 1809194.8112792969,
+            "main": null,
+            "phase": "scoreboard",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "peek-poker",
+            "elapsedMs": 1814195.4113769531,
+            "main": null,
+            "phase": "memorise",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "peek-poker",
+            "elapsedMs": 1830196.111328125,
+            "main": null,
+            "phase": "pick",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "peek-poker",
+            "elapsedMs": 1844577.8112792969,
+            "main": null,
+            "phase": "reveal",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "peek-poker",
+            "elapsedMs": 1852577.611328125,
+            "main": null,
+            "phase": "scoreboard",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "peek-poker",
+            "elapsedMs": 1857581.2114257812,
+            "main": null,
+            "phase": "memorise",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "peek-poker",
+            "elapsedMs": 1869579.111328125,
+            "main": null,
+            "phase": "swap",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "peek-poker",
+            "elapsedMs": 1871576.4113769531,
+            "main": null,
+            "phase": "pick",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "peek-poker",
+            "elapsedMs": 1884293.5114746094,
+            "main": null,
+            "phase": "reveal",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "peek-poker",
+            "elapsedMs": 1892292.9113769531,
+            "main": null,
+            "phase": "scoreboard",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "peek-poker",
+            "elapsedMs": 1897296.8112792969,
+            "main": null,
+            "phase": "memorise",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "peek-poker",
+            "elapsedMs": 1907294.2114257812,
+            "main": null,
+            "phase": "swap",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "peek-poker",
+            "elapsedMs": 1909292.8112792969,
+            "main": null,
+            "phase": "pick",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "peek-poker",
+            "elapsedMs": 1922610.3112792969,
+            "main": null,
+            "phase": "reveal",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "peek-poker",
+            "elapsedMs": 1930610.7114257812,
+            "main": null,
+            "phase": "scoreboard",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "peek-poker",
+            "elapsedMs": 1935609.2114257812,
+            "main": null,
+            "phase": "memorise",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "peek-poker",
+            "elapsedMs": 1943611.8112792969,
+            "main": null,
+            "phase": "swap",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "peek-poker",
+            "elapsedMs": 1947610.111328125,
+            "main": null,
+            "phase": "pick",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "peek-poker",
+            "elapsedMs": 1960413.7114257812,
+            "main": null,
+            "phase": "reveal",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "peek-poker",
+            "elapsedMs": 1968410.3112792969,
+            "main": null,
+            "phase": "scoreboard",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "peek-poker",
+            "elapsedMs": 1973421.2114257812,
+            "main": null,
+            "phase": "over",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "peek-poker",
+            "elapsedMs": 1973446.611328125,
+            "main": "Results",
+            "phase": "over",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "peek-poker",
+            "elapsedMs": 1973875.9113769531,
+            "main": "Results",
+            "phase": null,
+            "cookPickerHidden": null
+          },
+          {
+            "game": "peek-poker",
+            "elapsedMs": 1973876.111328125,
+            "main": "Game picker",
+            "phase": null,
+            "cookPickerHidden": null
+          },
+          {
+            "game": "rabakz",
+            "elapsedMs": 1974588.2114257812,
+            "main": "Game picker",
+            "phase": null,
+            "cookPickerHidden": null
+          },
+          {
+            "game": "rabakz",
+            "elapsedMs": 1975152.2114257812,
+            "main": "Game picker",
+            "phase": "playing",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "rabakz",
+            "elapsedMs": 1975425.8112792969,
+            "main": "Team setup",
+            "phase": "playing",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "rabakz",
+            "elapsedMs": 1975474.611328125,
+            "main": "Game picker",
+            "phase": "playing",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "rabakz",
+            "elapsedMs": 1975574.7114257812,
+            "main": null,
+            "phase": "playing",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "rabakz",
+            "elapsedMs": 2045112.8112792969,
+            "main": null,
+            "phase": "over",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "rabakz",
+            "elapsedMs": 2045144.8112792969,
+            "main": "Results",
+            "phase": "over",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "rabakz",
+            "elapsedMs": 2045542.2114257812,
+            "main": "Results",
+            "phase": null,
+            "cookPickerHidden": null
+          },
+          {
+            "game": "rabakz",
+            "elapsedMs": 2045555.2114257812,
+            "main": "Game picker",
+            "phase": null,
+            "cookPickerHidden": null
+          },
+          {
+            "game": "tabao-rush",
+            "elapsedMs": 2046275.8112792969,
+            "main": "Game picker",
+            "phase": null,
+            "cookPickerHidden": null
+          },
+          {
+            "game": "tabao-rush",
+            "elapsedMs": 2047036.4113769531,
+            "main": "Game picker",
+            "phase": null,
+            "cookPickerHidden": false
+          },
+          {
+            "game": "tabao-rush",
+            "elapsedMs": 2047186.611328125,
+            "main": null,
+            "phase": null,
+            "cookPickerHidden": false
+          },
+          {
+            "game": "tabao-rush",
+            "elapsedMs": 2047533.7114257812,
+            "main": null,
+            "phase": "pick",
+            "cookPickerHidden": false
+          },
+          {
+            "game": "tabao-rush",
+            "elapsedMs": 2047995.111328125,
+            "main": null,
+            "phase": "play",
+            "cookPickerHidden": false
+          },
+          {
+            "game": "tabao-rush",
+            "elapsedMs": 2048307.111328125,
+            "main": null,
+            "phase": "play",
+            "cookPickerHidden": true
+          },
+          {
+            "game": "tabao-rush",
+            "elapsedMs": 2258007.2114257812,
+            "main": "Results",
+            "phase": "play",
+            "cookPickerHidden": true
+          },
+          {
+            "game": "tabao-rush",
+            "elapsedMs": 2258434.911376953,
+            "main": "Results",
+            "phase": null,
+            "cookPickerHidden": null
+          },
+          {
+            "game": "tabao-rush",
+            "elapsedMs": 2258455.911376953,
+            "main": "Game picker",
+            "phase": null,
+            "cookPickerHidden": null
+          },
+          {
+            "game": "peek-poker",
+            "elapsedMs": 2259101.7114257812,
+            "main": "Game picker",
+            "phase": null,
+            "cookPickerHidden": null
+          },
+          {
+            "game": "peek-poker",
+            "elapsedMs": 2259716.111328125,
+            "main": "Game picker",
+            "phase": "pick",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "peek-poker",
+            "elapsedMs": 2260111.111328125,
+            "main": "Game picker",
+            "phase": "reveal",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "peek-poker",
+            "elapsedMs": 2260112.811279297,
+            "main": "Game picker",
+            "phase": "swap",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "peek-poker",
+            "elapsedMs": 2260124.411376953,
+            "main": "Game picker",
+            "phase": "memorise",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "peek-poker",
+            "elapsedMs": 2260556.911376953,
+            "main": null,
+            "phase": "memorise",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "peek-poker",
+            "elapsedMs": 2280196.0114746094,
+            "main": null,
+            "phase": "pick",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "peek-poker",
+            "elapsedMs": 2300193.5114746094,
+            "main": null,
+            "phase": "reveal",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "peek-poker",
+            "elapsedMs": 2308192.111328125,
+            "main": null,
+            "phase": "scoreboard",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "peek-poker",
+            "elapsedMs": 2313194.5114746094,
+            "main": null,
+            "phase": "memorise",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "peek-poker",
+            "elapsedMs": 2329195.311279297,
+            "main": null,
+            "phase": "pick",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "peek-poker",
+            "elapsedMs": 2336528.5114746094,
+            "main": null,
+            "phase": "reveal",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "peek-poker",
+            "elapsedMs": 2344526.911376953,
+            "main": null,
+            "phase": "scoreboard",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "peek-poker",
+            "elapsedMs": 2349528.411376953,
+            "main": null,
+            "phase": "memorise",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "peek-poker",
+            "elapsedMs": 2361526.5114746094,
+            "main": null,
+            "phase": "swap",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "peek-poker",
+            "elapsedMs": 2363526.111328125,
+            "main": null,
+            "phase": "pick",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "peek-poker",
+            "elapsedMs": 2371942.2114257812,
+            "main": null,
+            "phase": "reveal",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "peek-poker",
+            "elapsedMs": 2379942.111328125,
+            "main": null,
+            "phase": "scoreboard",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "peek-poker",
+            "elapsedMs": 2384942.411376953,
+            "main": null,
+            "phase": "memorise",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "peek-poker",
+            "elapsedMs": 2394944.2114257812,
+            "main": null,
+            "phase": "swap",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "peek-poker",
+            "elapsedMs": 2396941.7114257812,
+            "main": null,
+            "phase": "pick",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "peek-poker",
+            "elapsedMs": 2414643.411376953,
+            "main": null,
+            "phase": "reveal",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "peek-poker",
+            "elapsedMs": 2422640.111328125,
+            "main": null,
+            "phase": "scoreboard",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "peek-poker",
+            "elapsedMs": 2427646.911376953,
+            "main": null,
+            "phase": "memorise",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "peek-poker",
+            "elapsedMs": 2435644.2114257812,
+            "main": null,
+            "phase": "swap",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "peek-poker",
+            "elapsedMs": 2439641.311279297,
+            "main": null,
+            "phase": "pick",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "peek-poker",
+            "elapsedMs": 2458493.811279297,
+            "main": null,
+            "phase": "reveal",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "peek-poker",
+            "elapsedMs": 2466491.0114746094,
+            "main": null,
+            "phase": "scoreboard",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "peek-poker",
+            "elapsedMs": 2471500.311279297,
+            "main": null,
+            "phase": "over",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "peek-poker",
+            "elapsedMs": 2471579.411376953,
+            "main": "Results",
+            "phase": "over",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "peek-poker",
+            "elapsedMs": 2471990.2114257812,
+            "main": "Results",
+            "phase": null,
+            "cookPickerHidden": null
+          },
+          {
+            "game": "peek-poker",
+            "elapsedMs": 2471990.311279297,
+            "main": "Game picker",
+            "phase": null,
+            "cookPickerHidden": null
+          },
+          {
+            "game": "rabakz",
+            "elapsedMs": 2472641.911376953,
+            "main": "Game picker",
+            "phase": null,
+            "cookPickerHidden": null
+          },
+          {
+            "game": "rabakz",
+            "elapsedMs": 2473176.311279297,
+            "main": "Game picker",
+            "phase": "playing",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "rabakz",
+            "elapsedMs": 2473491.2114257812,
+            "main": "Team setup",
+            "phase": "playing",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "rabakz",
+            "elapsedMs": 2473492.111328125,
+            "main": "Game picker",
+            "phase": "playing",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "rabakz",
+            "elapsedMs": 2473574.111328125,
+            "main": null,
+            "phase": "playing",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "rabakz",
+            "elapsedMs": 2543033.911376953,
+            "main": null,
+            "phase": "over",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "rabakz",
+            "elapsedMs": 2543064.5114746094,
+            "main": "Results",
+            "phase": "over",
+            "cookPickerHidden": null
+          },
+          {
+            "game": "rabakz",
+            "elapsedMs": 2543472.311279297,
+            "main": "Results",
+            "phase": null,
+            "cookPickerHidden": null
+          },
+          {
+            "game": "rabakz",
+            "elapsedMs": 2543472.611328125,
+            "main": "Game picker",
+            "phase": null,
+            "cookPickerHidden": null
+          }
+        ],
+        "pressLog": {
+          "sidecar": "/var/folders/s8/3bp_3qqd6zl1x5v3d1g8nzgr0000gp/T/kaki-soak-frames-SAe86w/raw.json.gz",
+          "key": "soak.pressLog",
+          "count": 26580
+        },
+        "lifecycle": [],
+        "clocks": {
+          "host": {
+            "offsetMs": -0.00732421875,
+            "uncertaintyMs": 0.0989990234375
+          },
+          "phone-1": {
+            "offsetMs": 0.00537109375,
+            "uncertaintyMs": 0.465576171875
+          },
+          "phone-2": {
+            "offsetMs": -0.04150390625,
+            "uncertaintyMs": 0.4659423828125
+          },
+          "phone-3": {
+            "offsetMs": 0.109130859375,
+            "uncertaintyMs": 0.46435546875
+          },
+          "phone-4": {
+            "offsetMs": 0.05908203125,
+            "uncertaintyMs": 0.468994140625
+          },
+          "phone-5": {
+            "offsetMs": 0.01220703125,
+            "uncertaintyMs": 0.4771728515625
+          },
+          "phone-6": {
+            "offsetMs": 0.057373046875,
+            "uncertaintyMs": 0.4769287109375
+          },
+          "phone-8": {
+            "offsetMs": 0.197265625,
+            "uncertaintyMs": 0.46337890625
+          },
+          "phone-7": {
+            "offsetMs": 0.1025390625,
+            "uncertaintyMs": 0.47705078125
+          }
+        },
+        "seed": 808,
+        "phoneHeaps": [
+          [
+            {
+              "elapsedMs": 24.90029100002721,
+              "bytes": 12585467
+            },
+            {
+              "elapsedMs": 27382.535416000057,
+              "bytes": 13923594
+            },
+            {
+              "elapsedMs": 57383.307708000066,
+              "bytes": 12354491
+            },
+            {
+              "elapsedMs": 87382.68954100006,
+              "bytes": 13404831
+            },
+            {
+              "elapsedMs": 117386.85483299999,
+              "bytes": 12527343
+            },
+            {
+              "elapsedMs": 147382.59270799998,
+              "bytes": 12906847
+            },
+            {
+              "elapsedMs": 177380.30166600004,
+              "bytes": 12355559
+            },
+            {
+              "elapsedMs": 207378.40408300003,
+              "bytes": 13514143
+            },
+            {
+              "elapsedMs": 237393.54545800004,
+              "bytes": 14153757
+            },
+            {
+              "elapsedMs": 267388.34075,
+              "bytes": 13431098
+            },
+            {
+              "elapsedMs": 297389.88462500006,
+              "bytes": 13119210
+            },
+            {
+              "elapsedMs": 327387.87691600004,
+              "bytes": 12216329
+            },
+            {
+              "elapsedMs": 357381.8510830001,
+              "bytes": 13457714
+            },
+            {
+              "elapsedMs": 387386.91920800006,
+              "bytes": 14660894
+            },
+            {
+              "elapsedMs": 417388.60687500006,
+              "bytes": 14126488
+            },
+            {
+              "elapsedMs": 447401.873291,
+              "bytes": 12959007
+            },
+            {
+              "elapsedMs": 477395.470833,
+              "bytes": 13917119
+            },
+            {
+              "elapsedMs": 507400.919625,
+              "bytes": 13112443
+            },
+            {
+              "elapsedMs": 510500.96675,
+              "bytes": 13380506
+            },
+            {
+              "elapsedMs": 537421.0929159999,
+              "bytes": 12560257
+            },
+            {
+              "elapsedMs": 567402.002875,
+              "bytes": 13555369
+            },
+            {
+              "elapsedMs": 597405.7145,
+              "bytes": 12959303
+            },
+            {
+              "elapsedMs": 627408.8762080001,
+              "bytes": 13380607
+            },
+            {
+              "elapsedMs": 657407.9121660001,
+              "bytes": 12537083
+            },
+            {
+              "elapsedMs": 687408.8200000001,
+              "bytes": 12871091
+            },
+            {
+              "elapsedMs": 717409.0399160001,
+              "bytes": 12926057
+            },
+            {
+              "elapsedMs": 747416.248833,
+              "bytes": 12928991
+            },
+            {
+              "elapsedMs": 777407.8915830001,
+              "bytes": 14838392
+            },
+            {
+              "elapsedMs": 807416.516208,
+              "bytes": 13658192
+            },
+            {
+              "elapsedMs": 837409.6777910001,
+              "bytes": 12796752
+            },
+            {
+              "elapsedMs": 867414.398541,
+              "bytes": 12959492
+            },
+            {
+              "elapsedMs": 897414.033541,
+              "bytes": 12817733
+            },
+            {
+              "elapsedMs": 927415.6448329999,
+              "bytes": 12355288
+            },
+            {
+              "elapsedMs": 957418.4908750001,
+              "bytes": 13675974
+            },
+            {
+              "elapsedMs": 987445.1103749999,
+              "bytes": 15120332
+            },
+            {
+              "elapsedMs": 1017417.773208,
+              "bytes": 12517378
+            },
+            {
+              "elapsedMs": 1035202.864791,
+              "bytes": 13323218
+            },
+            {
+              "elapsedMs": 1047425.799375,
+              "bytes": 14639631
+            },
+            {
+              "elapsedMs": 1077420.7915,
+              "bytes": 13211953
+            },
+            {
+              "elapsedMs": 1107419.117375,
+              "bytes": 13605525
+            },
+            {
+              "elapsedMs": 1137419.4025,
+              "bytes": 12989091
+            },
+            {
+              "elapsedMs": 1167419.26175,
+              "bytes": 13252043
+            },
+            {
+              "elapsedMs": 1197418.709041,
+              "bytes": 12738875
+            },
+            {
+              "elapsedMs": 1227425.2351250001,
+              "bytes": 13773815
+            },
+            {
+              "elapsedMs": 1257423.820791,
+              "bytes": 13640214
+            },
+            {
+              "elapsedMs": 1287418.424791,
+              "bytes": 12785174
+            },
+            {
+              "elapsedMs": 1317426.854541,
+              "bytes": 14235669
+            },
+            {
+              "elapsedMs": 1347430.256916,
+              "bytes": 13168126
+            },
+            {
+              "elapsedMs": 1377429.675875,
+              "bytes": 14212099
+            },
+            {
+              "elapsedMs": 1407434.990166,
+              "bytes": 13535562
+            },
+            {
+              "elapsedMs": 1437426.8685,
+              "bytes": 12633129
+            },
+            {
+              "elapsedMs": 1467433.679625,
+              "bytes": 13301957
+            },
+            {
+              "elapsedMs": 1497429.719791,
+              "bytes": 13354549
+            },
+            {
+              "elapsedMs": 1527443.178458,
+              "bytes": 12383596
+            },
+            {
+              "elapsedMs": 1529722.074,
+              "bytes": 14249986
+            },
+            {
+              "elapsedMs": 1557451.488416,
+              "bytes": 14386424
+            },
+            {
+              "elapsedMs": 1587443.594958,
+              "bytes": 12911799
+            },
+            {
+              "elapsedMs": 1617441.8190410002,
+              "bytes": 14071611
+            },
+            {
+              "elapsedMs": 1647437.7751250002,
+              "bytes": 12781083
+            },
+            {
+              "elapsedMs": 1677445.7833329998,
+              "bytes": 13785315
+            },
+            {
+              "elapsedMs": 1707446.698541,
+              "bytes": 13134463
+            },
+            {
+              "elapsedMs": 1737448.238208,
+              "bytes": 13432931
+            },
+            {
+              "elapsedMs": 1767461.860041,
+              "bytes": 14452423
+            },
+            {
+              "elapsedMs": 1797453.137375,
+              "bytes": 14085506
+            },
+            {
+              "elapsedMs": 1827454.17025,
+              "bytes": 13549758
+            },
+            {
+              "elapsedMs": 1857442.1028749999,
+              "bytes": 12671961
+            },
+            {
+              "elapsedMs": 1887451.262125,
+              "bytes": 14407817
+            },
+            {
+              "elapsedMs": 1917450.685166,
+              "bytes": 13862839
+            },
+            {
+              "elapsedMs": 1947451.4780000001,
+              "bytes": 12908221
+            },
+            {
+              "elapsedMs": 1977462.5318749999,
+              "bytes": 12930446
+            },
+            {
+              "elapsedMs": 2007465.738,
+              "bytes": 12910236
+            },
+            {
+              "elapsedMs": 2027651.0090410002,
+              "bytes": 13582670
+            },
+            {
+              "elapsedMs": 2028331.848375,
+              "bytes": 13792674
+            }
+          ],
+          [
+            {
+              "elapsedMs": 24.90400000003865,
+              "bytes": 11849791
+            },
+            {
+              "elapsedMs": 27382.54041600006,
+              "bytes": 13460644
+            },
+            {
+              "elapsedMs": 57383.31479099998,
+              "bytes": 12337160
+            },
+            {
+              "elapsedMs": 87382.69641600002,
+              "bytes": 12767064
+            },
+            {
+              "elapsedMs": 117386.84720800002,
+              "bytes": 11943991
+            },
+            {
+              "elapsedMs": 147382.619833,
+              "bytes": 12601574
+            },
+            {
+              "elapsedMs": 177380.308541,
+              "bytes": 12522432
+            },
+            {
+              "elapsedMs": 207378.39883299998,
+              "bytes": 13020930
+            },
+            {
+              "elapsedMs": 237393.54041600006,
+              "bytes": 13297984
+            },
+            {
+              "elapsedMs": 267388.34591599996,
+              "bytes": 12306956
+            },
+            {
+              "elapsedMs": 297389.89425,
+              "bytes": 11652103
+            },
+            {
+              "elapsedMs": 327387.871041,
+              "bytes": 14258374
+            },
+            {
+              "elapsedMs": 357381.854666,
+              "bytes": 13042093
+            },
+            {
+              "elapsedMs": 387386.92562500003,
+              "bytes": 14092083
+            },
+            {
+              "elapsedMs": 417388.600875,
+              "bytes": 12987424
+            },
+            {
+              "elapsedMs": 447401.883166,
+              "bytes": 13724658
+            },
+            {
+              "elapsedMs": 477395.475875,
+              "bytes": 12708834
+            },
+            {
+              "elapsedMs": 507400.9255,
+              "bytes": 12781267
+            },
+            {
+              "elapsedMs": 510500.97108300007,
+              "bytes": 13529446
+            },
+            {
+              "elapsedMs": 537421.1143750001,
+              "bytes": 12309135
+            },
+            {
+              "elapsedMs": 567402.00825,
+              "bytes": 12749930
+            },
+            {
+              "elapsedMs": 597405.7269580001,
+              "bytes": 12114370
+            },
+            {
+              "elapsedMs": 627408.8832080001,
+              "bytes": 12492930
+            },
+            {
+              "elapsedMs": 657407.9057080001,
+              "bytes": 11787741
+            },
+            {
+              "elapsedMs": 687408.8143750001,
+              "bytes": 12914862
+            },
+            {
+              "elapsedMs": 717409.048708,
+              "bytes": 13344346
+            },
+            {
+              "elapsedMs": 747416.243708,
+              "bytes": 13599583
+            },
+            {
+              "elapsedMs": 777407.8865410001,
+              "bytes": 14146123
+            },
+            {
+              "elapsedMs": 807416.5123330001,
+              "bytes": 13191255
+            },
+            {
+              "elapsedMs": 837409.67325,
+              "bytes": 14593351
+            },
+            {
+              "elapsedMs": 867414.3935829999,
+              "bytes": 13429619
+            },
+            {
+              "elapsedMs": 897414.038125,
+              "bytes": 12267611
+            },
+            {
+              "elapsedMs": 927415.6383750001,
+              "bytes": 13561723
+            },
+            {
+              "elapsedMs": 957418.485541,
+              "bytes": 15117953
+            },
+            {
+              "elapsedMs": 987445.1237910001,
+              "bytes": 11989924
+            },
+            {
+              "elapsedMs": 1017417.7786660001,
+              "bytes": 13988521
+            },
+            {
+              "elapsedMs": 1035202.8603330001,
+              "bytes": 13289601
+            },
+            {
+              "elapsedMs": 1047425.8059159999,
+              "bytes": 13921924
+            },
+            {
+              "elapsedMs": 1077420.796208,
+              "bytes": 12844524
+            },
+            {
+              "elapsedMs": 1107419.124708,
+              "bytes": 13138544
+            },
+            {
+              "elapsedMs": 1137419.4098750001,
+              "bytes": 12663734
+            },
+            {
+              "elapsedMs": 1167419.257291,
+              "bytes": 13032618
+            },
+            {
+              "elapsedMs": 1197418.71675,
+              "bytes": 12281062
+            },
+            {
+              "elapsedMs": 1227425.226708,
+              "bytes": 13380778
+            },
+            {
+              "elapsedMs": 1257423.826375,
+              "bytes": 13231330
+            },
+            {
+              "elapsedMs": 1287418.429958,
+              "bytes": 12482386
+            },
+            {
+              "elapsedMs": 1317426.848333,
+              "bytes": 13944673
+            },
+            {
+              "elapsedMs": 1347430.241,
+              "bytes": 12600451
+            },
+            {
+              "elapsedMs": 1377429.670458,
+              "bytes": 14344828
+            },
+            {
+              "elapsedMs": 1407434.995416,
+              "bytes": 13078314
+            },
+            {
+              "elapsedMs": 1437426.874583,
+              "bytes": 11935548
+            },
+            {
+              "elapsedMs": 1467433.684083,
+              "bytes": 14643813
+            },
+            {
+              "elapsedMs": 1497429.714958,
+              "bytes": 13410398
+            },
+            {
+              "elapsedMs": 1527443.1835410001,
+              "bytes": 12084142
+            },
+            {
+              "elapsedMs": 1529722.070625,
+              "bytes": 12898305
+            },
+            {
+              "elapsedMs": 1557451.450583,
+              "bytes": 13949932
+            },
+            {
+              "elapsedMs": 1587443.5874160002,
+              "bytes": 12283444
+            },
+            {
+              "elapsedMs": 1617441.8373329998,
+              "bytes": 13429128
+            },
+            {
+              "elapsedMs": 1647437.78125,
+              "bytes": 12810138
+            },
+            {
+              "elapsedMs": 1677445.776916,
+              "bytes": 13047462
+            },
+            {
+              "elapsedMs": 1707446.717791,
+              "bytes": 12430294
+            },
+            {
+              "elapsedMs": 1737448.2463330003,
+              "bytes": 13409798
+            },
+            {
+              "elapsedMs": 1767461.8655830002,
+              "bytes": 13218428
+            },
+            {
+              "elapsedMs": 1797453.1309580002,
+              "bytes": 14817072
+            },
+            {
+              "elapsedMs": 1827454.1783329998,
+              "bytes": 13925265
+            },
+            {
+              "elapsedMs": 1857442.097583,
+              "bytes": 12686990
+            },
+            {
+              "elapsedMs": 1887451.271625,
+              "bytes": 14412966
+            },
+            {
+              "elapsedMs": 1917450.6896660002,
+              "bytes": 13492932
+            },
+            {
+              "elapsedMs": 1947451.472583,
+              "bytes": 12727090
+            },
+            {
+              "elapsedMs": 1977462.5427080002,
+              "bytes": 13607930
+            },
+            {
+              "elapsedMs": 2007465.732833,
+              "bytes": 13170343
+            },
+            {
+              "elapsedMs": 2027650.9834580002,
+              "bytes": 12932867
+            },
+            {
+              "elapsedMs": 2028331.8524159999,
+              "bytes": 13148311
+            }
+          ],
+          [
+            {
+              "elapsedMs": 24.906583000032697,
+              "bytes": 12347265
+            },
+            {
+              "elapsedMs": 27382.54375000007,
+              "bytes": 12046792
+            },
+            {
+              "elapsedMs": 57383.318708000006,
+              "bytes": 12314517
+            },
+            {
+              "elapsedMs": 87382.70058299997,
+              "bytes": 11950087
+            },
+            {
+              "elapsedMs": 117386.85883300006,
+              "bytes": 12363962
+            },
+            {
+              "elapsedMs": 147382.61262500007,
+              "bytes": 11710605
+            },
+            {
+              "elapsedMs": 177380.31270800007,
+              "bytes": 12867514
+            },
+            {
+              "elapsedMs": 207378.406875,
+              "bytes": 11743344
+            },
+            {
+              "elapsedMs": 237393.549916,
+              "bytes": 13570068
+            },
+            {
+              "elapsedMs": 267388.349833,
+              "bytes": 13004190
+            },
+            {
+              "elapsedMs": 297389.90370799997,
+              "bytes": 14526130
+            },
+            {
+              "elapsedMs": 327387.880625,
+              "bytes": 13059117
+            },
+            {
+              "elapsedMs": 357381.85991600004,
+              "bytes": 11646869
+            },
+            {
+              "elapsedMs": 387386.929166,
+              "bytes": 14072670
+            },
+            {
+              "elapsedMs": 417388.61083300004,
+              "bytes": 14013312
+            },
+            {
+              "elapsedMs": 447401.89133300004,
+              "bytes": 14527023
+            },
+            {
+              "elapsedMs": 477395.47945800005,
+              "bytes": 12788393
+            },
+            {
+              "elapsedMs": 507400.928708,
+              "bytes": 13396349
+            },
+            {
+              "elapsedMs": 510500.974166,
+              "bytes": 13619999
+            },
+            {
+              "elapsedMs": 537421.1080829999,
+              "bytes": 12496516
+            },
+            {
+              "elapsedMs": 567402.0116660001,
+              "bytes": 12894208
+            },
+            {
+              "elapsedMs": 597405.7314579999,
+              "bytes": 12483407
+            },
+            {
+              "elapsedMs": 627408.8871250001,
+              "bytes": 13662979
+            },
+            {
+              "elapsedMs": 657407.916833,
+              "bytes": 12516832
+            },
+            {
+              "elapsedMs": 687408.8252079999,
+              "bytes": 13551116
+            },
+            {
+              "elapsedMs": 717409.045041,
+              "bytes": 12407015
+            },
+            {
+              "elapsedMs": 747416.251958,
+              "bytes": 12427554
+            },
+            {
+              "elapsedMs": 777407.8951660001,
+              "bytes": 13547545
+            },
+            {
+              "elapsedMs": 807416.5193749999,
+              "bytes": 13294886
+            },
+            {
+              "elapsedMs": 837409.681291,
+              "bytes": 13368123
+            },
+            {
+              "elapsedMs": 867414.4020410001,
+              "bytes": 14571806
+            },
+            {
+              "elapsedMs": 897414.0412910001,
+              "bytes": 13995432
+            },
+            {
+              "elapsedMs": 927415.649041,
+              "bytes": 12151362
+            },
+            {
+              "elapsedMs": 957418.4948750001,
+              "bytes": 13895656
+            },
+            {
+              "elapsedMs": 987445.1335,
+              "bytes": 12035523
+            },
+            {
+              "elapsedMs": 1017417.7817500001,
+              "bytes": 13584533
+            },
+            {
+              "elapsedMs": 1035202.86825,
+              "bytes": 13419751
+            },
+            {
+              "elapsedMs": 1047425.8100410001,
+              "bytes": 14061712
+            },
+            {
+              "elapsedMs": 1077420.7995,
+              "bytes": 12439592
+            },
+            {
+              "elapsedMs": 1107419.129291,
+              "bytes": 13440626
+            },
+            {
+              "elapsedMs": 1137419.414791,
+              "bytes": 12758955
+            },
+            {
+              "elapsedMs": 1167419.2650000001,
+              "bytes": 13087666
+            },
+            {
+              "elapsedMs": 1197418.720916,
+              "bytes": 12293934
+            },
+            {
+              "elapsedMs": 1227425.2389160001,
+              "bytes": 13401482
+            },
+            {
+              "elapsedMs": 1257423.829083,
+              "bytes": 13043107
+            },
+            {
+              "elapsedMs": 1287418.433166,
+              "bytes": 12849871
+            },
+            {
+              "elapsedMs": 1317426.858208,
+              "bytes": 12560044
+            },
+            {
+              "elapsedMs": 1347430.2607500001,
+              "bytes": 13637812
+            },
+            {
+              "elapsedMs": 1377429.6795,
+              "bytes": 12095073
+            },
+            {
+              "elapsedMs": 1407434.998625,
+              "bytes": 13514057
+            },
+            {
+              "elapsedMs": 1437426.878416,
+              "bytes": 12991667
+            },
+            {
+              "elapsedMs": 1467433.688541,
+              "bytes": 12487253
+            },
+            {
+              "elapsedMs": 1497429.723125,
+              "bytes": 12770773
+            },
+            {
+              "elapsedMs": 1527443.187083,
+              "bytes": 12986672
+            },
+            {
+              "elapsedMs": 1529722.066416,
+              "bytes": 13106584
+            },
+            {
+              "elapsedMs": 1557451.493666,
+              "bytes": 12645786
+            },
+            {
+              "elapsedMs": 1587443.5990829999,
+              "bytes": 12888592
+            },
+            {
+              "elapsedMs": 1617441.8319160002,
+              "bytes": 12643659
+            },
+            {
+              "elapsedMs": 1647437.7842080002,
+              "bytes": 12928647
+            },
+            {
+              "elapsedMs": 1677445.787,
+              "bytes": 12291003
+            },
+            {
+              "elapsedMs": 1707446.727583,
+              "bytes": 13234747
+            },
+            {
+              "elapsedMs": 1737448.2505,
+              "bytes": 12606469
+            },
+            {
+              "elapsedMs": 1767461.8691250002,
+              "bytes": 12004086
+            },
+            {
+              "elapsedMs": 1797453.1414160002,
+              "bytes": 13417846
+            },
+            {
+              "elapsedMs": 1827454.1815829999,
+              "bytes": 14686186
+            },
+            {
+              "elapsedMs": 1857442.1060000001,
+              "bytes": 13808081
+            },
+            {
+              "elapsedMs": 1887451.2680000002,
+              "bytes": 12984658
+            },
+            {
+              "elapsedMs": 1917450.6928329999,
+              "bytes": 14161170
+            },
+            {
+              "elapsedMs": 1947451.4815830002,
+              "bytes": 12787974
+            },
+            {
+              "elapsedMs": 1977462.538416,
+              "bytes": 13784823
+            },
+            {
+              "elapsedMs": 2007465.7415,
+              "bytes": 13426022
+            },
+            {
+              "elapsedMs": 2027651.015458,
+              "bytes": 12614061
+            },
+            {
+              "elapsedMs": 2028331.8551250002,
+              "bytes": 12821321
+            }
+          ],
+          [
+            {
+              "elapsedMs": 24.909041000006255,
+              "bytes": 13595972
+            },
+            {
+              "elapsedMs": 27382.546915999963,
+              "bytes": 12849864
+            },
+            {
+              "elapsedMs": 57383.322125000064,
+              "bytes": 13150448
+            },
+            {
+              "elapsedMs": 87382.70562500006,
+              "bytes": 12344759
+            },
+            {
+              "elapsedMs": 117386.86229099997,
+              "bytes": 13596479
+            },
+            {
+              "elapsedMs": 147382.60620799998,
+              "bytes": 12485619
+            },
+            {
+              "elapsedMs": 177380.31637500005,
+              "bytes": 12864327
+            },
+            {
+              "elapsedMs": 207378.40983300004,
+              "bytes": 12422465
+            },
+            {
+              "elapsedMs": 237393.55358299997,
+              "bytes": 12695924
+            },
+            {
+              "elapsedMs": 267388.353458,
+              "bytes": 14276394
+            },
+            {
+              "elapsedMs": 297389.90875000006,
+              "bytes": 13071371
+            },
+            {
+              "elapsedMs": 327387.88433300005,
+              "bytes": 12686871
+            },
+            {
+              "elapsedMs": 357381.863,
+              "bytes": 12494085
+            },
+            {
+              "elapsedMs": 387386.93283299997,
+              "bytes": 13726309
+            },
+            {
+              "elapsedMs": 417388.61504100007,
+              "bytes": 12995791
+            },
+            {
+              "elapsedMs": 447401.896041,
+              "bytes": 12965381
+            },
+            {
+              "elapsedMs": 477395.487833,
+              "bytes": 12294570
+            },
+            {
+              "elapsedMs": 507400.931875,
+              "bytes": 12814824
+            },
+            {
+              "elapsedMs": 510500.9770000001,
+              "bytes": 13152662
+            },
+            {
+              "elapsedMs": 537421.124291,
+              "bytes": 12088569
+            },
+            {
+              "elapsedMs": 567402.0153330001,
+              "bytes": 12454149
+            },
+            {
+              "elapsedMs": 597405.7360410001,
+              "bytes": 11995357
+            },
+            {
+              "elapsedMs": 627408.8907910001,
+              "bytes": 13136897
+            },
+            {
+              "elapsedMs": 657407.920041,
+              "bytes": 11866479
+            },
+            {
+              "elapsedMs": 687408.829375,
+              "bytes": 12963453
+            },
+            {
+              "elapsedMs": 717409.051958,
+              "bytes": 13346985
+            },
+            {
+              "elapsedMs": 747416.255291,
+              "bytes": 13737586
+            },
+            {
+              "elapsedMs": 777407.8982909999,
+              "bytes": 13012761
+            },
+            {
+              "elapsedMs": 807416.5225,
+              "bytes": 12314693
+            },
+            {
+              "elapsedMs": 837409.6847079999,
+              "bytes": 13734078
+            },
+            {
+              "elapsedMs": 867414.405458,
+              "bytes": 12799110
+            },
+            {
+              "elapsedMs": 897414.0442910001,
+              "bytes": 12058569
+            },
+            {
+              "elapsedMs": 927415.653291,
+              "bytes": 13503566
+            },
+            {
+              "elapsedMs": 957418.4985829999,
+              "bytes": 14925760
+            },
+            {
+              "elapsedMs": 987445.146375,
+              "bytes": 12138332
+            },
+            {
+              "elapsedMs": 1017417.7852080001,
+              "bytes": 14259865
+            },
+            {
+              "elapsedMs": 1035202.8710410001,
+              "bytes": 13275562
+            },
+            {
+              "elapsedMs": 1047425.814,
+              "bytes": 12153323
+            },
+            {
+              "elapsedMs": 1077420.802791,
+              "bytes": 12587509
+            },
+            {
+              "elapsedMs": 1107419.132791,
+              "bytes": 12128978
+            },
+            {
+              "elapsedMs": 1137419.418541,
+              "bytes": 13157564
+            },
+            {
+              "elapsedMs": 1167419.268,
+              "bytes": 11888038
+            },
+            {
+              "elapsedMs": 1197418.727333,
+              "bytes": 13001489
+            },
+            {
+              "elapsedMs": 1227425.2422500001,
+              "bytes": 13413649
+            },
+            {
+              "elapsedMs": 1257423.831916,
+              "bytes": 13235614
+            },
+            {
+              "elapsedMs": 1287418.436375,
+              "bytes": 13958633
+            },
+            {
+              "elapsedMs": 1317426.861958,
+              "bytes": 12829573
+            },
+            {
+              "elapsedMs": 1347430.2659160001,
+              "bytes": 14105449
+            },
+            {
+              "elapsedMs": 1377429.683125,
+              "bytes": 13406380
+            },
+            {
+              "elapsedMs": 1407435.001708,
+              "bytes": 12222227
+            },
+            {
+              "elapsedMs": 1437426.881875,
+              "bytes": 13830481
+            },
+            {
+              "elapsedMs": 1467433.691666,
+              "bytes": 14094224
+            },
+            {
+              "elapsedMs": 1497429.726125,
+              "bytes": 14957231
+            },
+            {
+              "elapsedMs": 1527443.190875,
+              "bytes": 13195000
+            },
+            {
+              "elapsedMs": 1529722.07675,
+              "bytes": 13425198
+            },
+            {
+              "elapsedMs": 1557451.500166,
+              "bytes": 12688370
+            },
+            {
+              "elapsedMs": 1587443.6032500002,
+              "bytes": 13645490
+            },
+            {
+              "elapsedMs": 1617441.841583,
+              "bytes": 12600671
+            },
+            {
+              "elapsedMs": 1647437.7871249998,
+              "bytes": 13679231
+            },
+            {
+              "elapsedMs": 1677445.794166,
+              "bytes": 12513463
+            },
+            {
+              "elapsedMs": 1707446.7361249998,
+              "bytes": 13422183
+            },
+            {
+              "elapsedMs": 1737448.254458,
+              "bytes": 12669409
+            },
+            {
+              "elapsedMs": 1767461.8724580002,
+              "bytes": 12853099
+            },
+            {
+              "elapsedMs": 1797453.145166,
+              "bytes": 11953403
+            },
+            {
+              "elapsedMs": 1827454.185666,
+              "bytes": 14029414
+            },
+            {
+              "elapsedMs": 1857442.1095830002,
+              "bytes": 13389136
+            },
+            {
+              "elapsedMs": 1887451.275041,
+              "bytes": 12602604
+            },
+            {
+              "elapsedMs": 1917450.695708,
+              "bytes": 13549762
+            },
+            {
+              "elapsedMs": 1947451.5027080001,
+              "bytes": 13186630
+            },
+            {
+              "elapsedMs": 1977462.545916,
+              "bytes": 14032025
+            },
+            {
+              "elapsedMs": 2007465.7452500002,
+              "bytes": 12974758
+            },
+            {
+              "elapsedMs": 2027651.0188330002,
+              "bytes": 12448324
+            },
+            {
+              "elapsedMs": 2028331.8579580002,
+              "bytes": 12658328
+            }
+          ],
+          [
+            {
+              "elapsedMs": 24.911666000029072,
+              "bytes": 12296736
+            },
+            {
+              "elapsedMs": 27382.549958000076,
+              "bytes": 13947964
+            },
+            {
+              "elapsedMs": 57383.32575000008,
+              "bytes": 12185910
+            },
+            {
+              "elapsedMs": 87382.71037500002,
+              "bytes": 13403214
+            },
+            {
+              "elapsedMs": 117386.86562499998,
+              "bytes": 12739229
+            },
+            {
+              "elapsedMs": 147382.71170800005,
+              "bytes": 13167569
+            },
+            {
+              "elapsedMs": 177380.32016600005,
+              "bytes": 12265177
+            },
+            {
+              "elapsedMs": 207378.41266600008,
+              "bytes": 13446497
+            },
+            {
+              "elapsedMs": 237393.55666600005,
+              "bytes": 13786459
+            },
+            {
+              "elapsedMs": 267388.357083,
+              "bytes": 12850801
+            },
+            {
+              "elapsedMs": 297389.91329100006,
+              "bytes": 14499791
+            },
+            {
+              "elapsedMs": 327387.88754100003,
+              "bytes": 13724872
+            },
+            {
+              "elapsedMs": 357381.86554100004,
+              "bytes": 12230192
+            },
+            {
+              "elapsedMs": 387386.93650000007,
+              "bytes": 13616539
+            },
+            {
+              "elapsedMs": 417388.61825000006,
+              "bytes": 12986248
+            },
+            {
+              "elapsedMs": 447401.89975,
+              "bytes": 11614947
+            },
+            {
+              "elapsedMs": 477395.49129100004,
+              "bytes": 13084789
+            },
+            {
+              "elapsedMs": 507400.93525,
+              "bytes": 13338237
+            },
+            {
+              "elapsedMs": 510500.98008300003,
+              "bytes": 13492798
+            },
+            {
+              "elapsedMs": 537421.1302080001,
+              "bytes": 12318315
+            },
+            {
+              "elapsedMs": 567402.018375,
+              "bytes": 13404203
+            },
+            {
+              "elapsedMs": 597405.812291,
+              "bytes": 12296202
+            },
+            {
+              "elapsedMs": 627408.8949160001,
+              "bytes": 13468798
+            },
+            {
+              "elapsedMs": 657407.9237500001,
+              "bytes": 12544984
+            },
+            {
+              "elapsedMs": 687408.832708,
+              "bytes": 12977432
+            },
+            {
+              "elapsedMs": 717409.05575,
+              "bytes": 12722906
+            },
+            {
+              "elapsedMs": 747416.259333,
+              "bytes": 12735381
+            },
+            {
+              "elapsedMs": 777407.9010409999,
+              "bytes": 13967793
+            },
+            {
+              "elapsedMs": 807416.525708,
+              "bytes": 12887358
+            },
+            {
+              "elapsedMs": 837409.688333,
+              "bytes": 14154043
+            },
+            {
+              "elapsedMs": 867414.40875,
+              "bytes": 12953909
+            },
+            {
+              "elapsedMs": 897414.047583,
+              "bytes": 14479615
+            },
+            {
+              "elapsedMs": 927415.656708,
+              "bytes": 12253016
+            },
+            {
+              "elapsedMs": 957418.5020409999,
+              "bytes": 13736730
+            },
+            {
+              "elapsedMs": 987445.1547080001,
+              "bytes": 11700432
+            },
+            {
+              "elapsedMs": 1017417.78825,
+              "bytes": 13838883
+            },
+            {
+              "elapsedMs": 1035202.8740000001,
+              "bytes": 12848247
+            },
+            {
+              "elapsedMs": 1047425.8173750001,
+              "bytes": 13475445
+            },
+            {
+              "elapsedMs": 1077420.809208,
+              "bytes": 12401304
+            },
+            {
+              "elapsedMs": 1107419.21125,
+              "bytes": 12753998
+            },
+            {
+              "elapsedMs": 1137419.422125,
+              "bytes": 12154019
+            },
+            {
+              "elapsedMs": 1167419.270875,
+              "bytes": 13086519
+            },
+            {
+              "elapsedMs": 1197418.732166,
+              "bytes": 11893835
+            },
+            {
+              "elapsedMs": 1227425.247666,
+              "bytes": 13031420
+            },
+            {
+              "elapsedMs": 1257423.83725,
+              "bytes": 12467226
+            },
+            {
+              "elapsedMs": 1287418.439875,
+              "bytes": 12254995
+            },
+            {
+              "elapsedMs": 1317426.866208,
+              "bytes": 14073180
+            },
+            {
+              "elapsedMs": 1347430.270291,
+              "bytes": 12301771
+            },
+            {
+              "elapsedMs": 1377429.687541,
+              "bytes": 13744751
+            },
+            {
+              "elapsedMs": 1407435.0075,
+              "bytes": 13513534
+            },
+            {
+              "elapsedMs": 1437426.885916,
+              "bytes": 12769618
+            },
+            {
+              "elapsedMs": 1467433.701458,
+              "bytes": 13309172
+            },
+            {
+              "elapsedMs": 1497429.73,
+              "bytes": 13223140
+            },
+            {
+              "elapsedMs": 1527443.194708,
+              "bytes": 13275028
+            },
+            {
+              "elapsedMs": 1529722.079875,
+              "bytes": 13430885
+            },
+            {
+              "elapsedMs": 1557451.514791,
+              "bytes": 12348665
+            },
+            {
+              "elapsedMs": 1587443.609458,
+              "bytes": 13344529
+            },
+            {
+              "elapsedMs": 1617441.846833,
+              "bytes": 12684788
+            },
+            {
+              "elapsedMs": 1647437.7909579999,
+              "bytes": 12962523
+            },
+            {
+              "elapsedMs": 1677445.7905410002,
+              "bytes": 12355789
+            },
+            {
+              "elapsedMs": 1707446.750833,
+              "bytes": 13245907
+            },
+            {
+              "elapsedMs": 1737448.259583,
+              "bytes": 13492175
+            },
+            {
+              "elapsedMs": 1767461.876375,
+              "bytes": 13831276
+            },
+            {
+              "elapsedMs": 1797453.149625,
+              "bytes": 13153547
+            },
+            {
+              "elapsedMs": 1827454.1903750002,
+              "bytes": 12174170
+            },
+            {
+              "elapsedMs": 1857442.1133750002,
+              "bytes": 14083772
+            },
+            {
+              "elapsedMs": 1887451.2789580002,
+              "bytes": 13364481
+            },
+            {
+              "elapsedMs": 1917450.699083,
+              "bytes": 14620223
+            },
+            {
+              "elapsedMs": 1947451.4853329998,
+              "bytes": 14524222
+            },
+            {
+              "elapsedMs": 1977462.5498330002,
+              "bytes": 13440716
+            },
+            {
+              "elapsedMs": 2007465.749541,
+              "bytes": 13394062
+            },
+            {
+              "elapsedMs": 2027651.0234579998,
+              "bytes": 13121073
+            },
+            {
+              "elapsedMs": 2028331.8609159999,
+              "bytes": 13333709
+            }
+          ],
+          [
+            {
+              "elapsedMs": 24.914250000030734,
+              "bytes": 13204506
+            },
+            {
+              "elapsedMs": 27382.606665999978,
+              "bytes": 13574781
+            },
+            {
+              "elapsedMs": 57383.38420800003,
+              "bytes": 12374403
+            },
+            {
+              "elapsedMs": 87382.71537500003,
+              "bytes": 12947311
+            },
+            {
+              "elapsedMs": 117386.86970799998,
+              "bytes": 12552753
+            },
+            {
+              "elapsedMs": 147382.72462500003,
+              "bytes": 13051593
+            },
+            {
+              "elapsedMs": 177380.32425000006,
+              "bytes": 12634401
+            },
+            {
+              "elapsedMs": 207378.41570800007,
+              "bytes": 13035737
+            },
+            {
+              "elapsedMs": 237393.559916,
+              "bytes": 13652487
+            },
+            {
+              "elapsedMs": 267388.36154099996,
+              "bytes": 12607366
+            },
+            {
+              "elapsedMs": 297389.92212500004,
+              "bytes": 14151554
+            },
+            {
+              "elapsedMs": 327387.89116600004,
+              "bytes": 13675338
+            },
+            {
+              "elapsedMs": 357381.87129100005,
+              "bytes": 13427988
+            },
+            {
+              "elapsedMs": 387386.940375,
+              "bytes": 13751157
+            },
+            {
+              "elapsedMs": 417388.62225,
+              "bytes": 12551880
+            },
+            {
+              "elapsedMs": 447401.910333,
+              "bytes": 13441130
+            },
+            {
+              "elapsedMs": 477395.49491600005,
+              "bytes": 13586317
+            },
+            {
+              "elapsedMs": 507400.9384580001,
+              "bytes": 11883624
+            },
+            {
+              "elapsedMs": 510500.983166,
+              "bytes": 12528824
+            },
+            {
+              "elapsedMs": 537421.1372499999,
+              "bytes": 13432707
+            },
+            {
+              "elapsedMs": 567402.022083,
+              "bytes": 12333425
+            },
+            {
+              "elapsedMs": 597405.817583,
+              "bytes": 13482748
+            },
+            {
+              "elapsedMs": 627408.898791,
+              "bytes": 12748774
+            },
+            {
+              "elapsedMs": 657407.9276660001,
+              "bytes": 13054946
+            },
+            {
+              "elapsedMs": 687408.836833,
+              "bytes": 12311158
+            },
+            {
+              "elapsedMs": 717409.059416,
+              "bytes": 12743754
+            },
+            {
+              "elapsedMs": 747416.2632500001,
+              "bytes": 13305229
+            },
+            {
+              "elapsedMs": 777407.9036660001,
+              "bytes": 14034405
+            },
+            {
+              "elapsedMs": 807416.5294580001,
+              "bytes": 13497581
+            },
+            {
+              "elapsedMs": 837409.6915830001,
+              "bytes": 12660959
+            },
+            {
+              "elapsedMs": 867414.4125000001,
+              "bytes": 13625733
+            },
+            {
+              "elapsedMs": 897414.050875,
+              "bytes": 13623910
+            },
+            {
+              "elapsedMs": 927415.6607910001,
+              "bytes": 12030942
+            },
+            {
+              "elapsedMs": 957418.506083,
+              "bytes": 12475694
+            },
+            {
+              "elapsedMs": 987445.4090410001,
+              "bytes": 13396192
+            },
+            {
+              "elapsedMs": 1017417.7914160001,
+              "bytes": 12496228
+            },
+            {
+              "elapsedMs": 1035202.8767910001,
+              "bytes": 12479995
+            },
+            {
+              "elapsedMs": 1047425.821666,
+              "bytes": 13096372
+            },
+            {
+              "elapsedMs": 1077420.806041,
+              "bytes": 13626944
+            },
+            {
+              "elapsedMs": 1107419.166875,
+              "bytes": 12995386
+            },
+            {
+              "elapsedMs": 1137419.426166,
+              "bytes": 13288958
+            },
+            {
+              "elapsedMs": 1167419.274083,
+              "bytes": 12748330
+            },
+            {
+              "elapsedMs": 1197418.778,
+              "bytes": 13127374
+            },
+            {
+              "elapsedMs": 1227425.2517910001,
+              "bytes": 12518690
+            },
+            {
+              "elapsedMs": 1257423.839958,
+              "bytes": 13698972
+            },
+            {
+              "elapsedMs": 1287418.442708,
+              "bytes": 13563328
+            },
+            {
+              "elapsedMs": 1317426.869791,
+              "bytes": 13825157
+            },
+            {
+              "elapsedMs": 1347430.274208,
+              "bytes": 12668706
+            },
+            {
+              "elapsedMs": 1377429.69125,
+              "bytes": 13817313
+            },
+            {
+              "elapsedMs": 1407435.011,
+              "bytes": 13742318
+            },
+            {
+              "elapsedMs": 1437426.889583,
+              "bytes": 12638691
+            },
+            {
+              "elapsedMs": 1467433.708416,
+              "bytes": 12302714
+            },
+            {
+              "elapsedMs": 1497429.733416,
+              "bytes": 14894890
+            },
+            {
+              "elapsedMs": 1527443.198958,
+              "bytes": 13610042
+            },
+            {
+              "elapsedMs": 1529722.082833,
+              "bytes": 14292522
+            },
+            {
+              "elapsedMs": 1557451.5244160001,
+              "bytes": 12944915
+            },
+            {
+              "elapsedMs": 1587443.6137080002,
+              "bytes": 13254795
+            },
+            {
+              "elapsedMs": 1617441.8510409999,
+              "bytes": 12704774
+            },
+            {
+              "elapsedMs": 1647437.7940409998,
+              "bytes": 13709218
+            },
+            {
+              "elapsedMs": 1677445.79775,
+              "bytes": 12566038
+            },
+            {
+              "elapsedMs": 1707446.758541,
+              "bytes": 13549786
+            },
+            {
+              "elapsedMs": 1737448.263375,
+              "bytes": 12937228
+            },
+            {
+              "elapsedMs": 1767461.879875,
+              "bytes": 12695558
+            },
+            {
+              "elapsedMs": 1797453.1536659999,
+              "bytes": 13422687
+            },
+            {
+              "elapsedMs": 1827454.194375,
+              "bytes": 12934683
+            },
+            {
+              "elapsedMs": 1857442.1166249998,
+              "bytes": 14315919
+            },
+            {
+              "elapsedMs": 1887451.282708,
+              "bytes": 13573997
+            },
+            {
+              "elapsedMs": 1917450.7021249998,
+              "bytes": 11861094
+            },
+            {
+              "elapsedMs": 1947451.506166,
+              "bytes": 14022477
+            },
+            {
+              "elapsedMs": 1977462.5533329998,
+              "bytes": 14866093
+            },
+            {
+              "elapsedMs": 2007465.753041,
+              "bytes": 13937570
+            },
+            {
+              "elapsedMs": 2027651.0267500002,
+              "bytes": 13054332
+            },
+            {
+              "elapsedMs": 2028331.8636659998,
+              "bytes": 13261208
+            }
+          ],
+          [
+            {
+              "elapsedMs": 24.953791000007186,
+              "bytes": 12547118
+            },
+            {
+              "elapsedMs": 27382.609999999986,
+              "bytes": 13395044
+            },
+            {
+              "elapsedMs": 57383.388000000035,
+              "bytes": 12503271
+            },
+            {
+              "elapsedMs": 87382.75645800005,
+              "bytes": 12986231
+            },
+            {
+              "elapsedMs": 117386.87349999999,
+              "bytes": 12289158
+            },
+            {
+              "elapsedMs": 147382.71841600002,
+              "bytes": 12713022
+            },
+            {
+              "elapsedMs": 177380.32770799997,
+              "bytes": 12655290
+            },
+            {
+              "elapsedMs": 207378.46454099996,
+              "bytes": 13025402
+            },
+            {
+              "elapsedMs": 237393.60516599996,
+              "bytes": 13242678
+            },
+            {
+              "elapsedMs": 267388.365,
+              "bytes": 12156831
+            },
+            {
+              "elapsedMs": 297389.9258750001,
+              "bytes": 13838989
+            },
+            {
+              "elapsedMs": 327387.964958,
+              "bytes": 13145390
+            },
+            {
+              "elapsedMs": 357381.904541,
+              "bytes": 14078492
+            },
+            {
+              "elapsedMs": 387386.981375,
+              "bytes": 12937928
+            },
+            {
+              "elapsedMs": 417388.644125,
+              "bytes": 12106157
+            },
+            {
+              "elapsedMs": 447401.946916,
+              "bytes": 12586874
+            },
+            {
+              "elapsedMs": 477395.543416,
+              "bytes": 12705658
+            },
+            {
+              "elapsedMs": 507400.981916,
+              "bytes": 13035627
+            },
+            {
+              "elapsedMs": 510501.012291,
+              "bytes": 13723809
+            },
+            {
+              "elapsedMs": 537421.2011249999,
+              "bytes": 12121436
+            },
+            {
+              "elapsedMs": 567402.293875,
+              "bytes": 12376515
+            },
+            {
+              "elapsedMs": 597405.8208330001,
+              "bytes": 11987811
+            },
+            {
+              "elapsedMs": 627408.9020410001,
+              "bytes": 13066970
+            },
+            {
+              "elapsedMs": 657407.9307909999,
+              "bytes": 13351090
+            },
+            {
+              "elapsedMs": 687408.8827500001,
+              "bytes": 12714066
+            },
+            {
+              "elapsedMs": 717409.062375,
+              "bytes": 13125990
+            },
+            {
+              "elapsedMs": 747416.26675,
+              "bytes": 13586526
+            },
+            {
+              "elapsedMs": 777407.906,
+              "bytes": 13436707
+            },
+            {
+              "elapsedMs": 807416.551791,
+              "bytes": 12232934
+            },
+            {
+              "elapsedMs": 837409.738833,
+              "bytes": 13664214
+            },
+            {
+              "elapsedMs": 867414.415916,
+              "bytes": 14644791
+            },
+            {
+              "elapsedMs": 897414.217041,
+              "bytes": 13266812
+            },
+            {
+              "elapsedMs": 927415.692,
+              "bytes": 14623613
+            },
+            {
+              "elapsedMs": 957418.553291,
+              "bytes": 13365625
+            },
+            {
+              "elapsedMs": 987445.399125,
+              "bytes": 13399089
+            },
+            {
+              "elapsedMs": 1017417.832958,
+              "bytes": 12416054
+            },
+            {
+              "elapsedMs": 1035202.8798750001,
+              "bytes": 12844881
+            },
+            {
+              "elapsedMs": 1047425.842833,
+              "bytes": 13563784
+            },
+            {
+              "elapsedMs": 1077420.8487500001,
+              "bytes": 12472139
+            },
+            {
+              "elapsedMs": 1107419.172291,
+              "bytes": 12832937
+            },
+            {
+              "elapsedMs": 1137419.43025,
+              "bytes": 12246088
+            },
+            {
+              "elapsedMs": 1167419.316,
+              "bytes": 13224880
+            },
+            {
+              "elapsedMs": 1197418.7810830001,
+              "bytes": 12157616
+            },
+            {
+              "elapsedMs": 1227425.255666,
+              "bytes": 13237850
+            },
+            {
+              "elapsedMs": 1257423.879041,
+              "bytes": 12411409
+            },
+            {
+              "elapsedMs": 1287418.445458,
+              "bytes": 12460228
+            },
+            {
+              "elapsedMs": 1317426.873208,
+              "bytes": 14304450
+            },
+            {
+              "elapsedMs": 1347430.329666,
+              "bytes": 12984599
+            },
+            {
+              "elapsedMs": 1377429.749416,
+              "bytes": 12730149
+            },
+            {
+              "elapsedMs": 1407435.0605,
+              "bytes": 14635691
+            },
+            {
+              "elapsedMs": 1437426.937125,
+              "bytes": 14552823
+            },
+            {
+              "elapsedMs": 1467433.7114580001,
+              "bytes": 13469600
+            },
+            {
+              "elapsedMs": 1497429.776291,
+              "bytes": 13700651
+            },
+            {
+              "elapsedMs": 1527443.202708,
+              "bytes": 13689534
+            },
+            {
+              "elapsedMs": 1529722.131625,
+              "bytes": 13228459
+            },
+            {
+              "elapsedMs": 1557451.52925,
+              "bytes": 13576457
+            },
+            {
+              "elapsedMs": 1587443.6172500001,
+              "bytes": 12473561
+            },
+            {
+              "elapsedMs": 1617441.8548750002,
+              "bytes": 13485541
+            },
+            {
+              "elapsedMs": 1647437.854291,
+              "bytes": 12315129
+            },
+            {
+              "elapsedMs": 1677445.842791,
+              "bytes": 13321189
+            },
+            {
+              "elapsedMs": 1707446.787583,
+              "bytes": 12933392
+            },
+            {
+              "elapsedMs": 1737448.305625,
+              "bytes": 13198237
+            },
+            {
+              "elapsedMs": 1767461.9327500002,
+              "bytes": 13140944
+            },
+            {
+              "elapsedMs": 1797453.2027910003,
+              "bytes": 14062331
+            },
+            {
+              "elapsedMs": 1827454.1977499998,
+              "bytes": 13522240
+            },
+            {
+              "elapsedMs": 1857442.1285,
+              "bytes": 12616961
+            },
+            {
+              "elapsedMs": 1887451.341916,
+              "bytes": 14662819
+            },
+            {
+              "elapsedMs": 1917450.744,
+              "bytes": 13771852
+            },
+            {
+              "elapsedMs": 1947451.509666,
+              "bytes": 13477645
+            },
+            {
+              "elapsedMs": 1977462.607791,
+              "bytes": 14819524
+            },
+            {
+              "elapsedMs": 2007465.756583,
+              "bytes": 13491206
+            },
+            {
+              "elapsedMs": 2027651.0634579998,
+              "bytes": 13299705
+            },
+            {
+              "elapsedMs": 2028331.8794999998,
+              "bytes": 13505725
+            }
+          ],
+          [
+            {
+              "elapsedMs": 24.957374999998137,
+              "bytes": 13088006
+            },
+            {
+              "elapsedMs": 27382.614041000023,
+              "bytes": 12839317
+            },
+            {
+              "elapsedMs": 57383.39258300001,
+              "bytes": 11532581
+            },
+            {
+              "elapsedMs": 87382.76266600005,
+              "bytes": 12783986
+            },
+            {
+              "elapsedMs": 117386.907,
+              "bytes": 12956914
+            },
+            {
+              "elapsedMs": 147382.732083,
+              "bytes": 12937130
+            },
+            {
+              "elapsedMs": 177380.39079099998,
+              "bytes": 13518178
+            },
+            {
+              "elapsedMs": 207378.46975000005,
+              "bytes": 12598814
+            },
+            {
+              "elapsedMs": 237393.60979100002,
+              "bytes": 12844442
+            },
+            {
+              "elapsedMs": 267388.408708,
+              "bytes": 13934298
+            },
+            {
+              "elapsedMs": 297389.973875,
+              "bytes": 14117113
+            },
+            {
+              "elapsedMs": 327387.968916,
+              "bytes": 13667354
+            },
+            {
+              "elapsedMs": 357381.910666,
+              "bytes": 12201971
+            },
+            {
+              "elapsedMs": 387386.986041,
+              "bytes": 12361784
+            },
+            {
+              "elapsedMs": 417388.6711660001,
+              "bytes": 14127186
+            },
+            {
+              "elapsedMs": 447401.98566600005,
+              "bytes": 13070906
+            },
+            {
+              "elapsedMs": 477395.54850000003,
+              "bytes": 12881943
+            },
+            {
+              "elapsedMs": 507400.98608299997,
+              "bytes": 12761155
+            },
+            {
+              "elapsedMs": 510501.04333300004,
+              "bytes": 13497679
+            },
+            {
+              "elapsedMs": 537421.2083749999,
+              "bytes": 12244306
+            },
+            {
+              "elapsedMs": 567402.2982079999,
+              "bytes": 12497279
+            },
+            {
+              "elapsedMs": 597405.8260000001,
+              "bytes": 12229055
+            },
+            {
+              "elapsedMs": 627409.219875,
+              "bytes": 12568153
+            },
+            {
+              "elapsedMs": 657407.934833,
+              "bytes": 12326081
+            },
+            {
+              "elapsedMs": 687408.8873330001,
+              "bytes": 12644693
+            },
+            {
+              "elapsedMs": 717409.103375,
+              "bytes": 12505794
+            },
+            {
+              "elapsedMs": 747416.298041,
+              "bytes": 13767631
+            },
+            {
+              "elapsedMs": 777407.9399580001,
+              "bytes": 13741068
+            },
+            {
+              "elapsedMs": 807416.5820830001,
+              "bytes": 12778930
+            },
+            {
+              "elapsedMs": 837409.7434159999,
+              "bytes": 13527384
+            },
+            {
+              "elapsedMs": 867414.451375,
+              "bytes": 13325145
+            },
+            {
+              "elapsedMs": 897414.2211249999,
+              "bytes": 12643293
+            },
+            {
+              "elapsedMs": 927415.7367499999,
+              "bytes": 12499310
+            },
+            {
+              "elapsedMs": 957418.5580830001,
+              "bytes": 13486763
+            },
+            {
+              "elapsedMs": 987445.388875,
+              "bytes": 13328598
+            },
+            {
+              "elapsedMs": 1017417.837333,
+              "bytes": 12883477
+            },
+            {
+              "elapsedMs": 1035202.92175,
+              "bytes": 13120108
+            },
+            {
+              "elapsedMs": 1047425.8744580001,
+              "bytes": 13695065
+            },
+            {
+              "elapsedMs": 1077420.892291,
+              "bytes": 12350140
+            },
+            {
+              "elapsedMs": 1107419.262,
+              "bytes": 12730103
+            },
+            {
+              "elapsedMs": 1137419.470666,
+              "bytes": 12221157
+            },
+            {
+              "elapsedMs": 1167419.320041,
+              "bytes": 13175413
+            },
+            {
+              "elapsedMs": 1197418.784666,
+              "bytes": 12821204
+            },
+            {
+              "elapsedMs": 1227425.2885,
+              "bytes": 13243661
+            },
+            {
+              "elapsedMs": 1257423.882333,
+              "bytes": 12693365
+            },
+            {
+              "elapsedMs": 1287418.4752500001,
+              "bytes": 12946548
+            },
+            {
+              "elapsedMs": 1317426.915125,
+              "bytes": 12761278
+            },
+            {
+              "elapsedMs": 1347430.334458,
+              "bytes": 13556710
+            },
+            {
+              "elapsedMs": 1377429.754166,
+              "bytes": 12963709
+            },
+            {
+              "elapsedMs": 1407435.09325,
+              "bytes": 12820586
+            },
+            {
+              "elapsedMs": 1437426.942125,
+              "bytes": 14186089
+            },
+            {
+              "elapsedMs": 1467433.741416,
+              "bytes": 14623824
+            },
+            {
+              "elapsedMs": 1497429.780208,
+              "bytes": 15526585
+            },
+            {
+              "elapsedMs": 1527443.262208,
+              "bytes": 13663617
+            },
+            {
+              "elapsedMs": 1529722.135708,
+              "bytes": 13165082
+            },
+            {
+              "elapsedMs": 1557451.535291,
+              "bytes": 13439380
+            },
+            {
+              "elapsedMs": 1587443.6517500002,
+              "bytes": 12186644
+            },
+            {
+              "elapsedMs": 1617441.8896249998,
+              "bytes": 13206048
+            },
+            {
+              "elapsedMs": 1647437.8598330002,
+              "bytes": 12688861
+            },
+            {
+              "elapsedMs": 1677445.847,
+              "bytes": 12952839
+            },
+            {
+              "elapsedMs": 1707446.835291,
+              "bytes": 12339652
+            },
+            {
+              "elapsedMs": 1737448.3110409998,
+              "bytes": 13366277
+            },
+            {
+              "elapsedMs": 1767461.9385410002,
+              "bytes": 12849304
+            },
+            {
+              "elapsedMs": 1797453.2078749998,
+              "bytes": 14268399
+            },
+            {
+              "elapsedMs": 1827454.22975,
+              "bytes": 13464472
+            },
+            {
+              "elapsedMs": 1857442.1674159998,
+              "bytes": 12617712
+            },
+            {
+              "elapsedMs": 1887451.3489160002,
+              "bytes": 11908947
+            },
+            {
+              "elapsedMs": 1917450.748166,
+              "bytes": 13700271
+            },
+            {
+              "elapsedMs": 1947451.542583,
+              "bytes": 12593769
+            },
+            {
+              "elapsedMs": 1977462.612416,
+              "bytes": 13508209
+            },
+            {
+              "elapsedMs": 2007465.8145829998,
+              "bytes": 13153755
+            },
+            {
+              "elapsedMs": 2027651.096208,
+              "bytes": 13000800
+            },
+            {
+              "elapsedMs": 2028331.90375,
+              "bytes": 13218670
+            }
+          ]
+        ],
+        "diagnosticNotes": [
+          "Host heap snapshot (diagnostic, not evidence): /var/folders/s8/3bp_3qqd6zl1x5v3d1g8nzgr0000gp/T/kaki-soak-first-measured-cycle-1795364254931.heapsnapshot",
+          "Host snapshot: /var/folders/s8/3bp_3qqd6zl1x5v3d1g8nzgr0000gp/T/kaki-soak-first-measured-cycle-1795364254931.heapsnapshot (49355964 bytes); constructor analysis is offline",
+          "Host heap snapshot (diagnostic, not evidence): /var/folders/s8/3bp_3qqd6zl1x5v3d1g8nzgr0000gp/T/kaki-soak-last-measured-cycle-1795365772083.heapsnapshot",
+          "Host snapshot: /var/folders/s8/3bp_3qqd6zl1x5v3d1g8nzgr0000gp/T/kaki-soak-last-measured-cycle-1795365772083.heapsnapshot (49584344 bytes); constructor analysis is offline"
+        ],
+        "phoneReceipts": {
+          "sidecar": "/var/folders/s8/3bp_3qqd6zl1x5v3d1g8nzgr0000gp/T/kaki-soak-frames-SAe86w/raw.json.gz",
+          "key": "soak.phoneReceipts",
+          "count": 8
+        },
+        "cycleCompletedGames": [
+          "tabao-rush",
+          "peek-poker",
+          "rabakz"
+        ],
+        "consoleErrorAllowList": [],
+        "inputOutcomes": {
+          "applied": 6957,
+          "lost": 0,
+          "interrupted": 0,
+          "releasedAtRoundEnd": 0,
+          "reasons": {},
+          "refusedNamed": 24,
+          "namedReasons": {
+            "closed": 24
+          },
+          "unacknowledged": 0
+        },
+        "inputsReleasedAtRoundEnd": [],
+        "viewTiming": {
+          "inversions": 1,
+          "maxInversionMs": 0.101806640625
+        },
+        "cycleHeap": {
+          "series": [
+            {
+              "elapsedMs": 0,
+              "bytes": 30408412,
+              "boundary": "baseline"
+            },
+            {
+              "elapsedMs": 510499.512291,
+              "bytes": 31035248,
+              "boundary": "cycle-end"
+            },
+            {
+              "elapsedMs": 1035201.275708,
+              "bytes": 31132824,
+              "boundary": "cycle-end"
+            },
+            {
+              "elapsedMs": 1529720.740375,
+              "bytes": 31249824,
+              "boundary": "cycle-end"
+            },
+            {
+              "elapsedMs": 2027649.520625,
+              "bytes": 31340768,
+              "boundary": "cycle-end"
+            }
+          ],
+          "bytesPerCycle": 207928.8,
+          "bytesPerMinute": 24650.82398066649
+        }
+      },
+      "soakInputLatency": {
+        "inversions": 0,
+        "maxInversionMs": 0,
+        "label": "diagnostic; PERF-010 is assessed on production builds (D-249, D-385)",
+        "clampedSamples": 0,
+        "applyMs": {
+          "count": 6974,
+          "median": 14.270263671875,
+          "p95": 48.513916015625,
+          "max": 68.654052734375
+        },
+        "receiptMs": {
+          "count": 1313,
+          "median": 101.60009765625,
+          "p95": 116.099853515625,
+          "max": 118.5
+        },
+        "clearMs": {
+          "count": 6957,
+          "median": 15.0869140625,
+          "p95": 33.144287109375,
+          "max": 51.600341796875
+        }
+      },
+      "browser": "Google Chrome",
+      "browserChannel": "chrome",
+      "refresh": {
+        "samples": 60,
+        "medianMs": 16.700000000000045,
+        "measuredHz": 59.88023952095792,
+        "osRefreshHz": null,
+        "osRefreshHzEnd": null,
+        "guardPassed": false,
+        "guardReason": "OS-reported display refresh rate unknown; requires 60 Hz"
+      },
+      "steps": [
+        {
+          "name": "Join Soak 1",
+          "startTime": 2268.5,
+          "endTime": 3243
+        },
+        {
+          "name": "Join Soak 2",
+          "startTime": 3255,
+          "endTime": 3655.399999976158
+        },
+        {
+          "name": "Join Soak 3",
+          "startTime": 3669.399999976158,
+          "endTime": 4090.7999999523163
+        },
+        {
+          "name": "Join Soak 4",
+          "startTime": 4102.699999928474,
+          "endTime": 4507.799999952316
+        },
+        {
+          "name": "Join Soak 5",
+          "startTime": 4522.199999928474,
+          "endTime": 4933.5
+        },
+        {
+          "name": "Join Soak 6",
+          "startTime": 4943.399999976158,
+          "endTime": 5316.299999952316
+        },
+        {
+          "name": "Join Soak 7",
+          "startTime": 5325.599999904633,
+          "endTime": 5716.899999976158
+        },
+        {
+          "name": "Join Soak 8",
+          "startTime": 5726.099999904633,
+          "endTime": 6100.399999976158
+        }
+      ],
+      "hostClock": "performance.now() milliseconds relative to host page timeOrigin",
+      "browserVersion": "157.0.8103.80",
+      "headed": true,
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "deviceScaleFactor": 1,
+      "phoneViewport": {
+        "width": 844,
+        "height": 390
+      },
+      "phoneDeviceScaleFactor": 3,
+      "phones": 8,
+      "build": "development",
+      "command": "node --expose-gc tools/perf/run.mjs X-08-soak --phones 8 --build development --host-browser chrome --out soak30q-1122",
+      "clocks": [],
+      "direct": {
+        "verified": true,
+        "paths": [
+          "direct",
+          "direct",
+          "direct",
+          "direct",
+          "direct",
+          "direct",
+          "direct",
+          "direct"
+        ]
+      },
+      "seconds": 2544.867911417,
+      "roundSeconds": 0,
+      "nodeClockTickMs": 0.00004099999978279811,
+      "clockTickMs": 0.09999990463256836,
+      "timingResolution": {
+        "framesMs": {
+          "median": "resolved",
+          "p95": "resolved",
+          "p99": "resolved",
+          "max": "resolved"
+        },
+        "inputMs": {
+          "median": "resolved",
+          "p95": "resolved",
+          "p99": "resolved",
+          "max": "resolved"
+        },
+        "longTasksMs": {
+          "median": "resolved",
+          "p95": "resolved",
+          "p99": "resolved",
+          "max": "resolved"
+        }
+      },
+      "minimumFrames": 600,
+      "minimumInputs": 100,
+      "frameSampleStatus": "insufficient samples",
+      "framesMs": {
+        "count": 152511,
+        "median": 16.699999999953434,
+        "p95": 18.399999999906868,
+        "p99": 18.600000000093132,
+        "max": 650,
+        "over50": 15
+      },
+      "longTasksMs": {
+        "count": 12,
+        "median": 110,
+        "p95": 169,
+        "p99": 169,
+        "max": 169,
+        "over50": 12
+      },
+      "longTasksSupported": true,
+      "inputMs": {
+        "count": 0,
+        "median": null,
+        "p95": null,
+        "p99": null,
+        "max": null,
+        "over50": 0
+      },
+      "feedbackFrames": {
+        "count": 0,
+        "median": null,
+        "p95": null,
+        "p99": null,
+        "max": null,
+        "over50": 0
+      },
+      "feedbackMs": {
+        "count": 0,
+        "median": null,
+        "p95": null,
+        "p99": null,
+        "max": null,
+        "over50": 0
+      },
+      "pressedVisual": "pressed visual present at the next frame, 0 of 0",
+      "raw": {
+        "cycles": [
+          {
+            "boundary": "baseline",
+            "framesMs": {
+              "count": 30961,
+              "median": 16.69999999999709,
+              "p95": 18.29999999998836,
+              "p99": 18.60000000000582,
+              "max": 166.60000000000582,
+              "over50": 4
+            },
+            "longTasksMs": {
+              "count": 4,
+              "median": 110,
+              "p95": 169,
+              "p99": 169,
+              "max": 169,
+              "over50": 4
+            }
+          },
+          {
+            "boundary": "cycle-end",
+            "framesMs": {
+              "count": 30610,
+              "median": 16.699999999953434,
+              "p95": 18.29999999993015,
+              "p99": 18.599999999976717,
+              "max": 133.59999999997672,
+              "over50": 3
+            },
+            "longTasksMs": {
+              "count": 2,
+              "median": 101,
+              "p95": 135,
+              "p99": 135,
+              "max": 135,
+              "over50": 2
+            }
+          },
+          {
+            "boundary": "cycle-end",
+            "framesMs": {
+              "count": 31425,
+              "median": 16.699999999953434,
+              "p95": 18.399999999906868,
+              "p99": 18.600000000093132,
+              "max": 650,
+              "over50": 3
+            },
+            "longTasksMs": {
+              "count": 2,
+              "median": 105,
+              "p95": 149,
+              "p99": 149,
+              "max": 149,
+              "over50": 2
+            }
+          },
+          {
+            "boundary": "cycle-end",
+            "framesMs": {
+              "count": 29652,
+              "median": 16.699999999953434,
+              "p95": 18.4000000001397,
+              "p99": 18.600000000093132,
+              "max": 135.30000000004657,
+              "over50": 2
+            },
+            "longTasksMs": {
+              "count": 2,
+              "median": 102,
+              "p95": 142,
+              "p99": 142,
+              "max": 142,
+              "over50": 2
+            }
+          },
+          {
+            "boundary": "cycle-end",
+            "framesMs": {
+              "count": 29858,
+              "median": 16.699999999720603,
+              "p95": 18.300000000279397,
+              "p99": 18.600000000093132,
+              "max": 132.70000000018626,
+              "over50": 2
+            },
+            "longTasksMs": {
+              "count": 2,
+              "median": 106,
+              "p95": 140,
+              "p99": 140,
+              "max": 140,
+              "over50": 2
+            }
+          }
+        ],
+        "clockTickMs": 0.09999990463256836,
+        "longTasksSupported": true,
+        "hidden": false,
+        "sidecar": "/var/folders/s8/3bp_3qqd6zl1x5v3d1g8nzgr0000gp/T/kaki-soak-frames-SAe86w/raw.json.gz",
+        "frameHistogramMs": {
+          "14": 7071,
+          "15": 20118,
+          "16": 86937,
+          "17": 22836,
+          "18": 15506,
+          "32": 8,
+          "33": 14,
+          "34": 5,
+          "48": 1,
+          "64": 1,
+          "83": 1,
+          "99": 1,
+          "100": 2,
+          "101": 1,
+          "115": 1,
+          "116": 1,
+          "132": 1,
+          "133": 1,
+          "135": 1,
+          "150": 1,
+          "166": 1,
+          "633": 1,
+          "650": 1
+        },
+        "frames": {
+          "count": 152511,
+          "median": 16.699999999953434,
+          "p95": 18.399999999906868,
+          "p99": 18.600000000093132,
+          "max": 650,
+          "over50": 15
+        },
+        "longTasks": {
+          "count": 12,
+          "median": 110,
+          "p95": 169,
+          "p99": 169,
+          "max": 169,
+          "over50": 12
+        },
+        "slowFrameCount": 15,
+        "longTaskEntryCount": 12
+      },
+      "inputs": [],
+      "timingEvents": [],
+      "incompleteInputs": 0
+    }
+  ]
+}
