@@ -103,6 +103,37 @@ export default async function tvSelection(h) {
     }
     assert.equal((await cookView(h.host)).picks?.[seat]?.cursor, target, 'seat on intended cook');
   }
+  /** ResizeObserver/Preact need frames even when the phone clock is paused.
+   * D-437: collect settlement failure, then retain all original fit assertions.
+   * @param {Page} phone @param {{width:number,height:number}} size */
+  async function resizePhone(phone, size) {
+    await resizeViewport(phone, size);
+    await check(`X-11 phone resize settled ${String(size.width)}x${String(size.height)}`, async () => {
+      /** @type {unknown[]} */ let geometry = [];
+      try {
+        await until(async () => {
+          await phone.clock.runFor(50);
+          const measured = await phone.evaluate(() => {
+            const engines = [...document.querySelectorAll('.ka-layout-engine:not(.ka-layout-ghost)')].filter(el => {
+              const box = el.getBoundingClientRect();
+              return box.width > 0 && box.height > 0 && getComputedStyle(el).visibility !== 'hidden';
+            });
+            return engines.map(el => {
+              const engine = el.getBoundingClientRect();
+              const play = el.closest('.ka-controller-play')?.getBoundingClientRect();
+              return { engine: { width: engine.width, height: engine.height, left: engine.left, top: engine.top },
+                play: play ? { width: play.width, height: play.height, left: play.left, top: play.top } : null,
+                matches: !!play && engine.width === play.width && engine.height === play.height };
+            });
+          });
+          geometry = measured;
+          return measured.every(item => item.matches);
+        }, 'controller layout matches resized play area');
+      } catch (error) {
+        throw new Error(`Controller resize ${JSON.stringify(size)} did not settle: ${JSON.stringify(geometry)}`, { cause: error });
+      }
+    });
+  }
   /** @param {Page} page @param {string} name */
   async function shotPhone(page, name) {
     await until(async () => await page.locator('.ka-layout-engine[data-fits="false"]').count() === 0, `${name}: controller fit`);
@@ -111,11 +142,11 @@ export default async function tvSelection(h) {
   /** @param {Page} page @param {string} state @param {readonly {width:number,height:number}[]} matrix */
   async function matrix(page, state, matrix) {
     for (const size of matrix) {
-      await resizeViewport(page, size);
+      await resizePhone(page, size);
       await until(async () => await page.evaluate(height => Math.abs((document.querySelector('.phone-game-page, .phone-page')?.getBoundingClientRect().height ?? 0) - height) < 2, size.height), `${state}: rotation layout`);
       await shotPhone(page, `${state}-${String(size.width)}x${String(size.height)}`);
     }
-    await resizeViewport(page, landscape);
+    await resizePhone(page, landscape);
   }
   /** D-407: include transparent ::after targets; measure labels separately.
    * @param {Page} phone */
@@ -154,7 +185,7 @@ export default async function tvSelection(h) {
       if (!phones[i]) phones.push(phone);
       await h.resetPhone(phone);
       if (i >= count) continue;
-      await resizeViewport(phone, landscape);
+      await resizePhone(phone, landscape);
       const name = i === 0 ? 'WWWWWWWWWWWW' : `Player ${String(i + 1)}`;
       await h.openJoin(phone, name);
       await phone.getByRole('button', { name: 'Join', exact: true }).click();
@@ -490,7 +521,7 @@ export default async function tvSelection(h) {
     await press(leader(), 'Circle', () => visible(h.host.getByRole('main', { name: 'Results', exact: true })), 'Circle continues final standings to Results');
     for (const [index, phone] of [leader(), follower()].entries()) {
       for (const size of sizes) {
-        await resizeViewport(phone, size);
+        await resizePhone(phone, size);
         await until(() => visible(phone.locator('.phone-menu-stats')), 'Results stats after rotation');
         await check(`D-436 platform Results ${String(index)} status`, async () => {
           assert.deepEqual(await phone.locator('.phone-menu-status').allTextContents(), [index === 0 ? '○ Play again · ✕ Game picker' : 'WWWWWWWWWWWW chooses']);
@@ -540,7 +571,7 @@ export default async function tvSelection(h) {
         }
         await shotPhone(phone, `07-results-${index === 0 ? 'leader' : 'non-leader'}-${String(size.width)}x${String(size.height)}-${size.width < size.height ? 'rotate-only' : 'single-bar-and-stats'}`);
       }
-      await resizeViewport(phone, landscape);
+      await resizePhone(phone, landscape);
     }
     await h.host.clock.resume();
   }, 360000);
@@ -558,12 +589,12 @@ export default async function tvSelection(h) {
     }
     await resizeViewport(h.host, tv);
     for (const size of [{ width: 667, height: 375 }, landscape, portrait]) {
-      await resizeViewport(leader(), size);
+      await resizePhone(leader(), size);
       // The cook picker is a selection remote, including in portrait (D-355).
       await until(async () => (await leader().locator('.ka-controller-heading').innerText()).includes('○ to take'), 'cook status line');
       await shotPhone(leader(), `08-cook-picker-${String(count)}-phones-status-remote-${String(size.width)}x${String(size.height)}`);
     }
-    await resizeViewport(leader(), landscape);
+    await resizePhone(leader(), landscape);
     await until(async () => await leader().locator('.ka-layout-engine[data-fits="false"]').count() === 0, 'cook stick fits after rotation');
     await h.settleAnimations();
     if (count === 8) {
@@ -616,7 +647,7 @@ export default async function tvSelection(h) {
     }
     await until(async () => (await cookView(h.host)).phase !== 'pick', 'all cooks ready starts round');
     await h.shot(`08-cook-picker-${String(count)}-phones-circle-all-ready-started-tv-1920`);
-    await resizeViewport(leader(), portrait);
+    await resizePhone(leader(), portrait);
     await until(() => visible(leader().locator('.ka-controller-portrait')), 'cook gameplay portrait rotation prompt');
     assert.ok(!await leader().locator('.ka-controller-play').isVisible(), 'cook gameplay controls hidden in portrait');
     assert.equal((await leader().locator('.ka-controller-portrait').innerText()).trim(), 'Turn your phone sideways', 'exact gameplay rotate prompt');
@@ -624,7 +655,7 @@ export default async function tvSelection(h) {
     // The hidden gameplay LayoutEngine cannot fit a zero-sized play region.
     // Assert this rotate-only state directly; shotPhone remains strict for remotes.
     await h.shot(`08-cook-gameplay-${String(count)}-phones-portrait-rotation-prompt`, leader());
-    await resizeViewport(leader(), landscape);
+    await resizePhone(leader(), landscape);
   }, 240000);
 
   await step('08b TR-064 watcher rail display (real renderer, explicit presentation fixture)', async () => {
@@ -663,7 +694,7 @@ export default async function tvSelection(h) {
     await until(() => visible(control(leader(), 'Down')), 'TV Settings console remote');
     const selected = () => settings.locator('.settings-row[data-selected="true"]');
     for (const [rotation, size] of [portrait, landscape, portrait].entries()) {
-      await resizeViewport(leader(), size);
+      await resizePhone(leader(), size);
       await until(() => visible(control(leader(), 'Down')), 'settings remote after rotation');
       const before = await selected().locator('label').innerText();
       await press(leader(), 'Down', async () => await selected().locator('label').innerText() !== before, 'remote selects next TV setting after rotation');
