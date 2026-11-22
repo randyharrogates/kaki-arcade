@@ -245,10 +245,10 @@ export default async function lateJoin(h) {
     await shots('11-held');
   });
   await h.step('Returning to picker admits the held phone automatically', async () => {
-    await quit(); await late.locator('.phone-badge').waitFor();
+    await quit(); await late.locator('.phone-badge, .ka-controller-seat').waitFor();
     // Quit returns to the picker, which has no seat list: the TV counts the admitted phone instead.
     await h.host.getByText('3 of 8 players', { exact: true }).waitFor();
-    assert.equal(await late.locator('.phone-badge').innerText(), '3');
+    assert.equal(await late.locator('.phone-badge, .ka-controller-seat').innerText(), '3');
     await late.getByRole('heading', { name: 'Waiting for the lobby', exact: true }).waitFor({ state: 'hidden' });
     await shots('12-held-admitted');
   });

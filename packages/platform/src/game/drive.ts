@@ -20,11 +20,12 @@
 //
 // Pausing is not a tick: while the room is paused the host simply does not call this. The
 // same holds while the match is short of players (`GameModule.leave`).
-import { developmentTapDrop } from './tap-receipt';
 import type { SampledInput } from '@kaki/sim-core';
 import { BUTTON } from './types';
 import { rejectAction } from './layout';
 import type { GameOf, PlayerAction, PlayerId, PlayerInfo, StepInputs } from './types';
+/** Development observer for refused taps, passed by the session layer; rules never see it. */
+export type RefusedTapObserver = (action: PlayerAction, reason: string, player: PlayerId) => void;
 /** One step's worth of room events. A superset of `StepInputs`. */
 export interface Tick extends StepInputs {
   readonly joined: readonly PlayerInfo[];
@@ -59,6 +60,7 @@ export function acceptedActions<State>(
   module: GameOf<State>,
   state: State,
   tick: StepInputs,
+  onRefused?: RefusedTapObserver,
 ): readonly PlayerAction[] {
   const actions = tick.actions;
   let kept: PlayerAction[] | null = null;
@@ -78,7 +80,7 @@ export function acceptedActions<State>(
         if (refused) reason = 'duplicate-in-one-step';
       }
     }
-    if (refused) developmentTapDrop(action, `game-filter:${reason ?? 'unknown'}`, action.player);
+    if (refused) onRefused?.(action, `game-filter:${reason ?? 'unknown'}`, action.player);
     if (refused && kept === null) kept = actions.slice(0, i);
     else if (!refused && kept !== null) kept.push(action);
   }
@@ -90,6 +92,7 @@ export function stepChecked<State>(
   state: State,
   tick: StepInputs,
   dtMs: number,
+  onRefused?: RefusedTapObserver,
 ): State {
   // START belongs to the console, including its press/release edges. Borrowed frames stay untouched.
   let frames: Map<PlayerId, SampledInput> | undefined;
@@ -103,7 +106,7 @@ export function stepChecked<State>(
   }
   if (frames !== undefined) tick = { ...tick, frames };
   if (tick.actions.length === 0) return module.step(state, tick, dtMs);
-  const actions = acceptedActions(module, state, tick);
+  const actions = acceptedActions(module, state, tick, onRefused);
   if (actions === tick.actions) return module.step(state, tick, dtMs);
   return module.step(
     state,
@@ -123,11 +126,12 @@ export function driveStep<State>(
   state: State,
   tick: Tick,
   dtMs: number,
+  onRefused?: RefusedTapObserver,
 ): State {
   const current =
     tick.departed.length === 0 && tick.joined.length === 0
       ? state
       : applyMembership(module, state, tick);
-  return stepChecked(module, current, tick, dtMs);
+  return stepChecked(module, current, tick, dtMs, onRefused);
 }
 

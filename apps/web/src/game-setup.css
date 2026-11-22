@@ -69,9 +69,11 @@ fieldset.setup-teams-row { border: 0; padding: 0; margin: 0; min-width: 0; }
 .game-setup-mirror[data-selecting="true"] { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; grid-auto-flow: row; position: relative; }
 .game-setup-mirror[data-selecting="true"] .setup-mirror-row { padding: var(--ka-space-5) var(--ka-space-8); border: var(--ka-space-5) solid transparent; }
 .game-setup-mirror[data-selecting="true"] .setup-mirror-row[data-focused="true"] { border-color: var(--ka-ink); }
-.tv-setting-choices { position: absolute; inset: 0; z-index: 3; padding: var(--ka-space-13); display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--ka-space-5); font-size: var(--ka-type-21); }
-.tv-setting-choices strong { grid-column: 1 / -1; }
-.tv-setting-choices > div { border: var(--ka-space-5) solid transparent; padding: var(--ka-space-5); }
-.tv-setting-choices > div[data-focused="true"] { border-color: var(--ka-ink); }
+.tv-setting-choices { position: absolute; inset: 0; z-index: 3; padding: var(--ka-space-13); display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: max-content max-content minmax(0, 1fr); gap: var(--ka-space-5); font-size: var(--ka-type-21); overflow: hidden; }
+.tv-setting-tabs { display: flex; gap: var(--ka-space-21); }
+.tv-setting-tabs [aria-selected="true"] { text-decoration: underline; font-weight: bold; }
+.tv-setting-list { position: relative; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scroll-behavior: auto; }
+.tv-setting-option { box-sizing: border-box; min-height: var(--ka-space-34); border: var(--ka-space-5) solid transparent; padding-inline: var(--ka-space-5); line-height: var(--ka-space-21); }
+.tv-setting-option[data-focused="true"] { border-color: var(--ka-ink); }
 
 .setup-mirror-row[aria-disabled="true"] { color: var(--ka-panel-secondary); }

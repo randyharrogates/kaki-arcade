@@ -48,7 +48,12 @@ export function createSessionAdapter(o: AdapterOptions) {
   let resultsEnded = false;
   let revealResults: (() => void) | undefined;
   let stopTransport: (() => void) | undefined;
-  const buffer = createInputBuffer<string>({ axisCount: 4, seqModulus: SEQ_MODULO, staleAfterSteps: INPUT_STALE_STEPS });
+  let registeringRound = false;
+  const inputBuffer = createInputBuffer<string>({ axisCount: 4, seqModulus: SEQ_MODULO, staleAfterSteps: INPUT_STALE_STEPS });
+  // Both session registration and the real transport register against this buffer.
+  const buffer = { ...inputBuffer, reset(id: string) {
+    if (!registeringRound) inputBuffer.reset(id);
+  } };
   function prefetch(id: string) {
     let loaded = pending.get(id);
     if (!loaded) { loaded = o.load(id).catch((error: unknown) => { pending.delete(id); throw error; }); pending.set(id, loaded); }
@@ -121,12 +126,11 @@ export function createSessionAdapter(o: AdapterOptions) {
       // Selecting a level changes the module, not the phone's input channel. Retain
       // sequence numbers and held state so retransmitted Choose is not a new edge.
       // Only the initial seat registration skips reset; later reconnects still reset.
-      let registering = true;
-      const sessionBuffer = round ? { ...buffer, reset(id: string) {
-        if (!registering) buffer.reset(id);
-      } } : buffer;
+      registeringRound = Boolean(round);
       if (round) buffer.discardEdges();
-      const next = createSession({ game: observedGame, ...prepared, context: { ...prepared.context, firstInRoom }, seed, room: latestRoom, buffer: sessionBuffer,
+      let next: ReturnType<typeof createSession>;
+      // A throwing setup must not leave later reconnect resets suppressed.
+      try { next = createSession({ game: observedGame, ...prepared, context: { ...prepared.context, firstInRoom }, seed, room: latestRoom, buffer,
         ...(assignTeam ? { assignTeam } : {}),
         transport: { ...o.transport, sendLayout(connection, layout) {
           const sent = o.transport.sendLayout(connection, layout);
@@ -186,9 +190,8 @@ export function createSessionAdapter(o: AdapterOptions) {
           }
           o.event(event);
         },
-      });
+      }); } finally { registeringRound = false; }
       controller.signal.addEventListener('abort', () => { next.dispose(); }, { once: true });
-      registering = false;
       if (setup.failed || next.state === undefined) { next.dispose(); stop(); throw new Error('Session setup failed'); }
       try { await o.assets(loaded.game, next.state); }
       catch (error) { if (current === generation) stop(); throw error; }

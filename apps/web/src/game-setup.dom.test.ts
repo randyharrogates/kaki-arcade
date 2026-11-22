@@ -318,8 +318,39 @@ it('PLAT-006/025 fits generic setup and grouped panels on phones and mirrors TV 
     expect(await page.locator('.tv-setting-choices [data-focused="true"]').count()).toBe(1);
     expect(await page.locator('.tv-setting-choices').textContent()).toContain('↑ ↓ move · ○ toggle · × back');
     expect(await page.locator('.tv-setting-choices > div').evaluateAll(nodes => nodes.every((node, i) => { const previous = nodes[i - 1]; return !previous || node.getBoundingClientRect().top >= previous.getBoundingClientRect().bottom; }))).toBe(true);
+    // C-86 / RZ-010/011: both tabs stay above all eight seats at every TV size.
+    for (const [width, height] of [[1920,1080], [1280,720], [3840,2160]] as const) {
+      await page.setViewportSize({width, height});
+      await page.evaluate(() => { document.documentElement.style.setProperty('--screen-scale', String(Math.min(innerWidth / 1920, innerHeight / 1080))); });
+      for (const option of [10,17]) {
+        await page.evaluate(option => { (Reflect.get(window, 'focusTV') as (row:number,option:number)=>void)(1,option); }, option);
+        await settleTV();
+        expect(await page.locator('.tv-setting-tabs [aria-selected="true"]').textContent()).toBe(option === 10 ? 'Around the world' : 'Singapore');
+        expect(await page.locator('.tv-setting-choices').evaluate(panel => {
+          const box = panel.getBoundingClientRect();
+          const rows = [...panel.querySelectorAll<HTMLElement>('.tv-setting-option')];
+          const inside = (r: DOMRect) => r.left >= box.left && r.right <= box.right && r.top >= box.top && r.bottom <= box.bottom;
+          const focused = panel.querySelector('[data-focused="true"]');
+          if (!focused) return false;
+          const focus = focused.getBoundingClientRect();
+          const seats = [...document.querySelectorAll('.picker-players li')].map(el => el.getBoundingClientRect());
+          const viewport = panel.querySelector('.tv-setting-list');
+          if (!viewport) return false;
+          const list = viewport.getBoundingClientRect();
+          return inside(focus) && rows.every(row => {
+            const r = row.getBoundingClientRect();
+            // Only the intersection with the clipped list viewport is painted.
+            const visible = new DOMRect(r.left, Math.max(r.top,list.top), r.width, Math.max(0,Math.min(r.bottom,list.bottom)-Math.max(r.top,list.top)));
+            return visible.height === 0 || inside(visible) && seats.every(seat => visible.right <= seat.left || visible.left >= seat.right || visible.bottom <= seat.top || visible.top >= seat.bottom);
+          }) && seats.every(seat => box.right <= seat.left || box.left >= seat.right || box.bottom <= seat.top || box.top >= seat.bottom);
+        })).toBe(true);
+      }
+    }
     await page.emulateMedia({reducedMotion:'reduce'});
     await page.evaluate(() => { (Reflect.get(window, 'focusTV') as (row:number,option:number|null)=>void)(1,1); });
+    // The open list draws its own focus border; the row ring stays hidden behind it.
+    expect(await page.locator('.tv-selection-focus').count()).toBe(0);
+    await page.evaluate(() => { (Reflect.get(window, 'focusTV') as (row:number,option:number|null)=>void)(1,null); });
     expect(await page.locator('.tv-selection-focus').evaluate(el=>el.getAnimations().length)).toBe(0);
   } finally { await browser.close(); }
 }, 120000);

@@ -89,6 +89,7 @@ export function selectionStatus(view: PhoneView): string | null {
   const fields = setup.settings?.fields ?? [];
   const row = setup.focus?.row ?? 0;
   const field = fields[row];
+  if (field?.kind === 'multi' && setup.focus?.option !== undefined && setup.focus.option !== null) return '← → tab · ↑ ↓ move · ○ toggle · × back';
   return field ? `${field.label}: ${fieldSummary(field)}` : setup.teamsOffered && row === fields.length ? `Teams ${setup.enabled ? 'on' : 'off'}` : 'Circle to start';
 }
 
