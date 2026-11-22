@@ -242,57 +242,59 @@ export default async function soloBest(h) {
     const raw = JSON.parse(localStorage.getItem('kaki.host-device.game.rabakz.progress-v1') ?? '{}');
     return /** @type {{ data: { bests: Record<string, number> } }} */ (raw).data.bests;
   });
-  const bestsBeforeJoin = await readBests();
-  // As in C-17, accelerated keepalives may reconnect the host signal socket.
-  // Limit expected probe errors to this signal origin and the host room endpoint.
-  const signalHostUrl = new RegExp('^' + h.signalOrigin.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/^http/, '(?:https?|wss?)') + '/rooms/[A-Z0-9]{8}/host$');
-  h.expectError(/^Failed to load resource: the server responded with a status of 426 \(Upgrade Required\)$/, 'host', signalHostUrl);
-  h.expectError(/^net::ERR_ABORTED$/, 'host', signalHostUrl);
-  // The host clock was installed once above; pause it without resetting time.
-  await h.host.clock.pauseAt(await h.host.evaluate(() => Date.now()) + 50);
-  const second = await h.newPhone();
-  try {
-    await h.openJoin(second, 'Friend');
-    await second.getByRole('button', { name: 'Join', exact: true }).click();
-    await second.getByText('You join at the next question', { exact: true }).waitFor();
-    assert.equal(await second.locator('.ka-controller-seat').innerText(), '2');
-    const joined = await publicView();
-    assert.equal(joined.players.length, 2, 'One phone has one new seat');
-    const waiting = joined.players.find(player => player.name === 'Friend');
-    assert.ok(waiting);
-    assert.equal(waiting.waiting, true);
-    assert.equal(waiting.score, 0);
-    const friendRow = h.host.locator('.rz-seat-row').filter({ has: h.host.locator('.rz-seat-name').filter({ hasText: /^Friend$/ }) });
-    await friendRow.locator('.rz-seat-status').filter({ hasText: 'Next question' }).waitFor();
-    await h.shot('friend-waiting-tv');
-    await h.shot('friend-waiting-phone', second);
-    for (let i = 0; i < 60 && (await publicView()).round === joined.round; i++) await h.host.clock.runFor(1000);
-    const entered = await publicView();
-    assert.equal(entered.round, joined.round + 1, 'Friend enters at the next question');
-    assert.equal(entered.phase, 'question');
-    const playing = entered.players.find(player => player.id === waiting.id);
-    assert.ok(playing);
-    assert.equal(playing.waiting, false);
-    assert.equal(playing.score, 0);
-    await second.locator('.ka-layout-options').first().waitFor();
-    await second.getByText('Score 0', { exact: true }).waitFor();
-    await friendRow.locator('.rz-seat-status').filter({ hasText: 'Thinking' }).waitFor();
-    assert.equal(await h.host.getByText(/(?:Best \d|New best)/).count(), 0, 'Two players show no best anywhere');
-    await h.shot('friend-playing-tv');
-    await h.shot('friend-playing-phone', second);
-    await h.shot('two-player-no-best-tv');
-  } finally { await h.host.clock.resume(); }
-  for (const page of [phone, second]) await page.getByText('Connected', { exact: true }).waitFor();
-  // Finish this same match, including its leader-driven halfway scoreboard.
-  await h.host.clock.pauseAt(await h.host.evaluate(() => Date.now()) + 50);
-  try {
-    for (let elapsed = 0; elapsed < 500 && await h.host.locator('.rz-results[data-final="true"]').count() === 0; elapsed++) {
-      if (await canContinue(h)) await tvAction(h, phone, 'Continue');
-      await h.host.clock.runFor(1000);
-      assert.equal(await h.host.getByText(/(?:Best \d|New best)/).count(), 0, 'No Best in any multiplayer phase');
-    }
-    await h.host.locator('.rz-results[data-final="true"]').waitFor();
-    assert.deepEqual(await readBests(), bestsBeforeJoin, 'A match that became multiplayer writes no solo best (RZ-013)');
-    await h.shot('two-player-final-no-best-tv');
-  } finally { await h.host.clock.resume(); }
+  await h.step('RZ-013 running join keeps the solo best unchanged', async () => {
+    const bestsBeforeJoin = await readBests();
+    // As in C-17, accelerated keepalives may reconnect the host signal socket.
+    // Limit expected probe errors to this signal origin and the host room endpoint.
+    const signalHostUrl = new RegExp('^' + h.signalOrigin.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/^http/, '(?:https?|wss?)') + '/rooms/[A-Z0-9]{8}/host$');
+    h.expectError(/^Failed to load resource: the server responded with a status of 426 \(Upgrade Required\)$/, 'host', signalHostUrl);
+    h.expectError(/^net::ERR_ABORTED$/, 'host', signalHostUrl);
+    // The host clock was installed once above; pause it without resetting time.
+    await h.host.clock.pauseAt(await h.host.evaluate(() => Date.now()) + 50);
+    const second = await h.newPhone();
+    try {
+      await h.openJoin(second, 'Friend');
+      await second.getByRole('button', { name: 'Join', exact: true }).click();
+      await second.getByText('You join at the next question', { exact: true }).waitFor();
+      assert.equal(await second.locator('.ka-controller-seat').innerText(), '2');
+      const joined = await publicView();
+      assert.equal(joined.players.length, 2, 'One phone has one new seat');
+      const waiting = joined.players.find(player => player.name === 'Friend');
+      assert.ok(waiting);
+      assert.equal(waiting.waiting, true);
+      assert.equal(waiting.score, 0);
+      const friendRow = h.host.locator('.rz-seat-row').filter({ has: h.host.locator('.rz-seat-name').filter({ hasText: /^Friend$/ }) });
+      await friendRow.locator('.rz-seat-status').filter({ hasText: 'Next question' }).waitFor();
+      await h.shot('friend-waiting-tv');
+      await h.shot('friend-waiting-phone', second);
+      for (let i = 0; i < 60 && (await publicView()).round === joined.round; i++) await h.host.clock.runFor(1000);
+      const entered = await publicView();
+      assert.equal(entered.round, joined.round + 1, 'Friend enters at the next question');
+      assert.equal(entered.phase, 'question');
+      const playing = entered.players.find(player => player.id === waiting.id);
+      assert.ok(playing);
+      assert.equal(playing.waiting, false);
+      assert.equal(playing.score, 0);
+      await second.locator('.ka-layout-options').first().waitFor();
+      await second.getByText('Score 0', { exact: true }).waitFor();
+      await friendRow.locator('.rz-seat-status').filter({ hasText: 'Thinking' }).waitFor();
+      assert.equal(await h.host.getByText(/(?:Best \d|New best)/).count(), 0, 'Two players show no best anywhere');
+      await h.shot('friend-playing-tv');
+      await h.shot('friend-playing-phone', second);
+      await h.shot('two-player-no-best-tv');
+    } finally { await h.host.clock.resume(); }
+    for (const page of [phone, second]) await page.getByText('Connected', { exact: true }).waitFor();
+    // Finish this same match, including its leader-driven halfway scoreboard.
+    await h.host.clock.pauseAt(await h.host.evaluate(() => Date.now()) + 50);
+    try {
+      for (let elapsed = 0; elapsed < 500 && await h.host.locator('.rz-results[data-final="true"]').count() === 0; elapsed++) {
+        if (await canContinue(h)) await tvAction(h, phone, 'Continue');
+        await h.host.clock.runFor(1000);
+        assert.equal(await h.host.getByText(/(?:Best \d|New best)/).count(), 0, 'No Best in any multiplayer phase');
+      }
+      await h.host.locator('.rz-results[data-final="true"]').waitFor();
+      assert.deepEqual(await readBests(), bestsBeforeJoin, 'A match that became multiplayer writes no solo best (RZ-013)');
+      await h.shot('two-player-final-no-best-tv');
+    } finally { await h.host.clock.resume(); }
+  }, 720000);
 }

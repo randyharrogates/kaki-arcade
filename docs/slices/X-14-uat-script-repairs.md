@@ -3601,3 +3601,31 @@ Both `tsc -b` and `tsc -b tsconfig.build.json`, changed-file ESLint, design lint
 and the R-04 module load check pass. The initial typecheck exposed a test-only
 module type import pulling in unreferenced virtual-module declarations; using
 the setup-table contract for the dynamic browser import resolved it.
+
+## Round 73 — R-06 running-join expected errors inside a step
+
+Requirements: RZ-013, RZ-014.
+
+Rerun12 stopped because the late-join section registered expected errors outside
+an active harness step. The entire section, from reading `bestsBeforeJoin` through
+Friend joining, waiting, entering the next question, the multiplayer phases and
+final saved-best comparison, now runs inside
+`RZ-013 running join keeps the solo best unchanged`. Both exact error patterns,
+the host page label and the signal-origin/host-room endpoint expression are
+unchanged. All assertions, screenshots and clock cleanup remain intact. The
+step allows 720000 ms to cover the existing bounded 60- and 500-second clock
+advance loops plus joins, screenshots and transport waits.
+
+Audited the remaining R-06 harness calls against `tools/uat/harness.ts`:
+setup, joins, animation settlement, polling and the long-best screenshot still
+run outside explicit steps where supported; `createRoom` opens its own step.
+No other call requiring an active step was found. The match frame strips and
+screenshots already run inside their match steps. No application code changed.
+
+### Close-out and Requests
+
+Both `tsc -b` and `tsc -b tsconfig.build.json`, changed-file ESLint with zero
+warnings, design lint and the R-06 module load check pass. Logs are under
+`uat/evidence/X-14-uat-script-repairs/round73/`. No UAT/perf, DOM tests, installs,
+network or git commands were run. Integrator: rerun R-06 and inspect the late-join
+and multiplayer-final evidence; no browser or visual pass is claimed.
