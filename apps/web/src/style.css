@@ -125,7 +125,7 @@ button:focus-visible, a:focus-visible, [role="button"]:focus-visible, .pause-lev
 .console-results { display: grid; grid-template-rows: minmax(0, 1fr); grid-template-columns: minmax(0, 1fr) minmax(0, 1.618fr); gap: var(--ka-space-55); font-size: var(--ka-type-34); }
 .results-winner { min-height: 0; display: flex; flex-direction: column; justify-content: center; gap: var(--ka-space-34); min-width: 0; }
 .results-winner > * { flex-shrink: 0; }
-.results-winner h1 { overflow: visible; clip-path: inset(0); overflow-wrap: anywhere; font-family: var(--ka-font-display); font-size: var(--ka-type-144); line-height: var(--ka-line-display); }
+.results-winner h1 { overflow: visible; clip-path: inset(0); overflow-wrap: normal; word-break: normal; hyphens: none; font-family: var(--ka-font-display); font-size: var(--ka-type-144); line-height: var(--ka-line-display); }
 .results-winner .ka-chip { align-self: flex-start; }
 .results-winner p { font-size: var(--ka-type-34); }
 .winner-score { display: flex; align-items: center; gap: var(--ka-space-21); flex-wrap: wrap; font-size: var(--ka-type-55); }
