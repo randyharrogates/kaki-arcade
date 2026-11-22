@@ -1188,3 +1188,71 @@ commands, installs, network or dependency changes. The supplied soak result has
 not been rewritten or reclassified. Integrator: run the next authorised soak and
 inspect skipped dispatch revisions/reasons alongside host input outcomes. This
 round supplies targeted regression evidence, not a new 30-minute acceptance run.
+
+## Round 23 — releases after Wok Kaki round completion
+
+Requirement: PERF-030. Investigated `uat/evidence/X-08-soak/soak30k-1122/perf.json`,
+its supplied failures extract and the gzip raw sidecar
+`/var/folders/s8/3bp_3qqd6zl1x5v3d1g8nzgr0000gp/T/kaki-soak-frames-YU9hPm/raw.json.gz`
+(`soak.inputs`, `timeline`, `pressLog`, `phoneReceipts`, `clocks`). All three
+uncleared inputs were applied before Results and released after the host entered
+Results. Phone numbers below are one-based (the extract uses zero-based indices).
+
+| Phone/control | Press epoch ms | Applied epoch ms | Release epoch ms | Host Results timeline elapsed ms | Pointerup log elapsed ms |
+|---|---:|---:|---:|---:|---:|
+| 3 / move | 1795328101900.720 | 1795328101940.502 | 1795328102024.020 | 716651.702 | 716698.929 |
+| 3 / move | 1795329628067.334 | 1795329628103.882 | 1795329628187.534 | 2242786.402 | 2242862.062 |
+| 6 / cross | 1795328595871.501 | 1795328595889.366 | 1795328595972.401 | 1210604.002 | 1210647.535 |
+
+The respective pointerdown logs are 716574.207, 2242740.652 and 1210545.700 ms.
+Thus Results precedes the pointerup log by 47.228, 75.660 and 43.534 ms.
+The two stick pointerups target `pointer`, consistent with their gameplay nodes
+having disappeared. The corresponding phone Results history epochs are
+1795328101978.2, 1795329628107.4 and 1795328595997.7 ms (raw phone clocks).
+The cross phone receives Results later than its release, but the host has already
+ended the round. The calibrated input uncertainty is 2 ms on all three samples;
+these host ordering gaps exceed that uncertainty. The final clock estimates are
+not substituted for the per-input calibrated timestamps.
+
+Cause: the soak only records `clearedMs` from a subsequent host `step` containing
+a neutral input frame. `apps/web/src/session-adapter.ts` emits `complete` on
+Results and stops frames. There is no subsequent gameplay clear observation for
+these releases. Cross clearance uses the same frame observer as the sticks; it
+does not depend on a cooking state change. This evidence does not establish a
+held input stuck on a running host.
+
+The driver now timestamps the authoritative host `complete` event on the armed
+input. It classifies a missing clear as `inputsSkippedAtPhaseEnd` only when that
+completion falls between press and trusted release and the press already has a
+timely host application. Skip evidence retains the input timings, completion
+epoch, dispatch revision, target and reason; it never invents a clear timestamp.
+Completion after release, missing/late application, missing completion evidence
+and host refusals remain under the existing assessment. The observation wait may
+finish on completion; classification still uses the trusted release timestamp,
+not the later Playwright host-release marker. No current-phase timeout exemption
+was added, so a release stuck during play remains failing even if Results arrives
+later.
+
+### App faults found
+
+No additional Wok Kaki app fault is demonstrated by these three samples. The 12
+Rabakz `superseded` observations belong to C-93 as supplied in the brief. Their
+counting, receipts and existing assessment behaviour are unchanged. The original
+soak30k evidence and verdict have not been rewritten.
+
+### Close-out and Requests
+
+Targeted soak tests: 43 passed, including three round-end timing regressions,
+missing/late press receipts, no completion evidence, completion after release,
+and refusal preservation. Both TypeScript builds, ESLint on changed source/test
+files and design lint were requested for this round; final results recorded below.
+No git, DOM tests, UAT/perf runs, installs, network or dependency changes.
+Integrator: review and run the next authorised soak; this is a measurement fix,
+not new browser acceptance evidence.
+
+Final validation: `VITEST_MAX_WORKERS=2 PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false pnpm exec vitest run tools/perf/soak.test.ts`
+passed (43 tests); `pnpm exec tsc -b` and `pnpm exec tsc -b tsconfig.build.json`
+both passed; ESLint on `tools/perf/soak.ts`, `tools/perf/soak.test.ts` and
+`uat/perf/X-08-soak.mjs` passed; `node tools/lint_design.mjs` passed (759 files).
+Initial validation exposed missing test receipt metadata and the skip evidence's
+optional timestamp annotation; both were corrected before the passing checks.

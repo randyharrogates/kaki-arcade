@@ -1,7 +1,7 @@
 import type { HeapSample } from './soak.js';
 import { describe, expect, it } from 'vitest';
 import { correlatePress, inputOutcomes, assessSoak, desynchronised, memoryGrowth, stuckInput, inputLatencyDiagnostics, inputLatencyMarkdown, phoneInputTimes, revisionReached, pairViewReceipt, viewTimingDiagnostics } from './soak.js';
-import { needsTeamSetup, inputObservationTimeout } from './soak.js';
+import { releaseSkippedAtPhaseEnd, needsTeamSetup, inputObservationTimeout } from './soak.js';
 import { meta as aliMeta } from '../../games/peek-poker/src/rules/meta.js';
 import { meta as wokMeta } from '../../games/tabao-rush/src/rules/meta.js';
 import { meta as rabakzMeta } from '../../games/rabakz/src/meta.js';
@@ -377,4 +377,33 @@ it('PERF-030 keeps a present enabled dispatch with no host receipt as lost and f
   for (const key of ['visible', 'enabled', 'active', 'expected'] as const) {
     expect(gameplayTargetRejection(state, 'answer', 'answer:2', { ...availability, [key]: false })).not.toBeNull();
   }
+});
+
+
+describe('PERF-030 releases across round completion', () => {
+  const sample = { pressedMs: 100, appliedMs: 140, releasedMs: 225, clearedMs: null };
+  it.each([
+    [1795328101900.7197, 1795328101940.502, 1795328102024.0195, 1795328101981.7017],
+    [1795329628067.3345, 1795329628103.882, 1795329628187.5344, 1795329628116.4016],
+    [1795328595871.5007, 1795328595889.3657, 1795328595972.401, 1795328595934.0017],
+  ])('skips soak30k round-end release %s without inventing a clear', (pressedMs, appliedMs, releasedMs, endedMs) => {
+    const observation = { pressedMs, appliedMs, releasedMs, clearedMs: null };
+    expect(releaseSkippedAtPhaseEnd(observation, endedMs)).toBe(true);
+    expect(observation.clearedMs).toBeNull();
+  });
+  it('does not reclassify a host refusal as a round-end skip', () => {
+    expect(releaseSkippedAtPhaseEnd({ ...sample, refusal: { reason: 'superseded', at: 120, connectionId: 'test' } }, 200)).toBe(false);
+  });
+  it('keeps genuinely stuck releases and absent or late presses failing', () => {
+    for (const [observation, endedMs] of [
+      [sample, undefined], [sample, 226], [sample, 99], [sample, NaN],
+      [{ ...sample, appliedMs: null }, 200],
+      [{ ...sample, appliedMs: 351, releasedMs: 400 }, 375],
+    ] as const) {
+      expect(releaseSkippedAtPhaseEnd(observation, endedMs)).toBe(false);
+      const result = complete();
+      result.inputs[0]?.push(observation);
+      expect(assessSoak(result)).toMatchObject({ status: 'fail', reason: 'unacknowledged/late input or uncleared release' });
+    }
+  });
 });

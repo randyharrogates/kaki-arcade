@@ -84,6 +84,15 @@ export function stuckInput(sample: InputObservation, budgetMs = STUCK_INPUT_MS):
     inputLatency(releasedMs, clearedMs, sample.uncertaintyMs) === null || clearedMs - releasedMs > budgetMs;
 }
 
+/** A timely applied press may outlive its round; no gameplay clear can follow completion.
+ * Never forgive a release sent during play, a missing press receipt or an app refusal.
+ */
+export function releaseSkippedAtPhaseEnd(sample: InputObservation, endedMs: number | undefined): boolean {
+  return endedMs !== undefined && valid(endedMs) && endedMs >= sample.pressedMs &&
+    endedMs <= sample.releasedMs && sample.clearedMs === null && !sample.refusal &&
+    !stuckInput({ ...sample, clearedMs: sample.releasedMs });
+}
+
 /** A later revision supersedes the expected revision for the same phone. */
 export function revisionReached(actual: string | null, expected: number | null | undefined): boolean {
   return actual !== null && actual.trim() !== '' && expected !== null && expected !== undefined && Number.isFinite(Number(actual)) && Number(actual) >= expected;
@@ -181,6 +190,7 @@ export function assessSoak(result: SoakResult): Assessment {
 /** Harness-injected browser state, never imported by the application. */
 export interface SoakArm {
   player: string; control: string; value: string | number; continuous: boolean;
+  endedMs?: number;
   refusal?: { reason: string; at: number; connectionId: string };
   pressedMs: number | null; appliedMs: number | null; releasedMs: number | null; clearedMs: number | null;
 }

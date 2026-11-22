@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { meta as wokMeta } from '../../games/tabao-rush/src/rules/meta.js';
 import { meta as aliMeta } from '../../games/peek-poker/src/rules/meta.js';
 import { meta as rabakzMeta } from '../../games/rabakz/src/meta.js';
-import { correlatePress, gameplayTargetRejection, phoneInputTimes, pairViewReceipt, needsTeamSetup, settleViewSends, continueSoak, cycleHeapBoundary, retryGameplayChoice } from '../../tools/perf/soak.js';
+import { releaseSkippedAtPhaseEnd, correlatePress, gameplayTargetRejection, phoneInputTimes, pairViewReceipt, needsTeamSetup, settleViewSends, continueSoak, cycleHeapBoundary, retryGameplayChoice } from '../../tools/perf/soak.js';
 import { chooseLevel } from '../slices/T-17-one-level.mjs';
 /** @typedef {import('playwright').Page} Page */
 /** @typedef {{game:string,elapsedMs:number,main:string|null,phase:string|null,cookPickerHidden:boolean|null}} HostChange */
@@ -33,7 +33,7 @@ const scenario = {
     const origin = performance.timeOrigin + started;
     /** @type {{elapsedMs:number,step:string,phoneIndex:number|null,control:string}[]} */
     const pressLog = [];
-    const inputsSkippedAtPhaseEnd = /** @type {{phone:number,step:string,control?:string,target?:string,revision?:number|null,reason?:string}[]} */ ([]);
+    const inputsSkippedAtPhaseEnd = /** @type {{phone:number,step:string,control?:string,target?:string,revision?:number|null,reason?:string,endedMs?:number|undefined}[]} */ ([]);
     const inputsRejectedByRule = /** @type {{phone:number,step:string,control:string,reason:string}[]} */ ([]);
     Object.assign(result, { inputsSkippedAtPhaseEnd, inputsRejectedByRule });
     /** @type {HostChange[]} */
@@ -165,7 +165,10 @@ const scenario = {
         if (event.kind === 'layout') { state.layouts[String(event.seat)] = event.revision; state.layoutTimes[String(event.seat)] = now; }
         if (event.kind === 'view') { state.views[String(event.seat)] = event.revision; state.viewTimes[String(event.seat)] = now; }
         if ((event.kind === 'layout' || event.kind === 'view') && event.revision !== null) state.sends.push({ kind: event.kind, seat: event.seat, revision: event.revision, sentMs: now });
-        if (event.kind === 'complete') state.completed.push(event.gameId);
+        if (event.kind === 'complete') {
+          state.completed.push(event.gameId);
+          if (state.arm) state.arm.endedMs = now;
+        }
         if (event.kind === 'connection' && !event.connected) state.disconnected = true;
         if (event.kind !== 'step' || !state.arm) return;
         const arm = state.arm, frame = event.inputs.frames.get(arm.player);
@@ -502,7 +505,7 @@ const scenario = {
         // Bound observation separately from the 250 ms stuck-input budget.
         await h.host.waitForFunction(() => {
           const arm = window.__soak.arm;
-          return !!arm && (arm.refusal !== undefined || (arm.appliedMs !== null && arm.clearedMs !== null));
+          return !!arm && (arm.refusal !== undefined || arm.endedMs !== undefined || (arm.appliedMs !== null && arm.clearedMs !== null));
         }, undefined, { timeout: 1000 }).then(() => false).catch((/** @type {unknown} */ error) => {
           if (!(error instanceof Error) || error.name !== 'TimeoutError') throw error;
           return true;
@@ -512,6 +515,15 @@ const scenario = {
         const times = await bounded('read phone timestamps', () => phone.evaluate(() => window.__soakTimes));
         const observed = await bounded('read host acknowledgement', () => h.host.evaluate(() => window.__soak.arm));
         Object.assign(observation, { interrupted: false, ...phoneInputTimes(times, offset), hostPressedMs: observed?.pressedMs ?? null, hostReleasedMs: observed?.releasedMs ?? null, ...(observed?.refusal ? { refusal: observed.refusal } : {}), appliedMs: observed?.appliedMs ?? null, clearedMs: observed?.clearedMs ?? null });
+        if (releaseSkippedAtPhaseEnd(observation, observed?.endedMs)) {
+          // Preserve the actual timings in skip evidence; never manufacture a clear receipt.
+          result.inputs[i]?.splice(result.inputs[i].indexOf(observation), 1);
+          pending = null;
+          inputsSkippedAtPhaseEnd.push({ phone: i + 1, step, control: detail.control, target: detail.id,
+            revision: dispatch?.revision ?? null, reason: 'round completed before release',
+            ...observation, endedMs: observed?.endedMs });
+          return true;
+        }
         const rawPhoneTrace = await phone.evaluate(() => /** @type {unknown} */ (Reflect.get(window, '__soakPressReceipts')));
         const phoneTrace = /** @type {import('../../tools/perf/soak.ts').PressReceipt[]} */ (rawPhoneTrace);
         const rawHostTrace = await h.host.evaluate(() => /** @type {unknown} */ (Reflect.get(window, '__soakPressReceipts')));
