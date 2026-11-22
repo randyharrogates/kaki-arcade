@@ -109,26 +109,36 @@ export default async function tvSelection(h) {
   async function resizePhone(phone, size) {
     await resizeViewport(phone, size);
     await check(`X-11 phone resize settled ${String(size.width)}x${String(size.height)}`, async () => {
-      /** @type {unknown[]} */ let geometry = [];
+      /** @type {unknown} */ let geometry;
       try {
         await until(async () => {
           await phone.clock.runFor(50);
           const measured = await phone.evaluate(() => {
-            const engines = [...document.querySelectorAll('.ka-layout-engine:not(.ka-layout-ghost)')].filter(el => {
-              const box = el.getBoundingClientRect();
-              return box.width > 0 && box.height > 0 && getComputedStyle(el).visibility !== 'hidden';
+            // GameController measures controls, below the Results summary.
+            // D-328 can scale the painted engine; compare its CSS dimensions.
+            const controls = document.querySelector('.phone-game-controls');
+            const portrait = matchMedia('(orientation: portrait)').matches;
+            const prompt = document.querySelector('.ka-controller-portrait');
+            if (portrait) {
+              const promptVisible = !!prompt && prompt.getBoundingClientRect().height > 0;
+              const controlsHidden = !controls || getComputedStyle(controls).display === 'none' ||
+                getComputedStyle(controls).visibility === 'hidden' || controls.getClientRects().length === 0 ||
+                controls.getBoundingClientRect().height === 0;
+              return { portrait, promptVisible, controlsHidden, matches: promptVisible && controlsHidden };
+            }
+            const engines = [...document.querySelectorAll('.ka-layout-engine:not(.ka-layout-ghost)')];
+            const area = controls?.getBoundingClientRect();
+            const dimensions = engines.map(el => {
+              const css = getComputedStyle(el);
+              return { width: parseFloat(css.width), height: parseFloat(css.height) };
             });
-            return engines.map(el => {
-              const engine = el.getBoundingClientRect();
-              const play = el.closest('.ka-controller-play')?.getBoundingClientRect();
-              return { engine: { width: engine.width, height: engine.height, left: engine.left, top: engine.top },
-                play: play ? { width: play.width, height: play.height, left: play.left, top: play.top } : null,
-                matches: !!play && engine.width === play.width && engine.height === play.height };
-            });
+            return { portrait, controls: area ? { width: area.width, height: area.height } : null,
+              engines: dimensions, matches: !!area && engines.length === 1 && dimensions.every(engine =>
+                Math.abs(engine.width - area.width) < 0.1 && Math.abs(engine.height - area.height) < 0.1) };
           });
           geometry = measured;
-          return measured.every(item => item.matches);
-        }, 'controller layout matches resized play area');
+          return measured.matches;
+        }, 'controller measured controls or portrait rotate-only screen settled');
       } catch (error) {
         throw new Error(`Controller resize ${JSON.stringify(size)} did not settle: ${JSON.stringify(geometry)}`, { cause: error });
       }

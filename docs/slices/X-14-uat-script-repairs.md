@@ -4984,3 +4984,31 @@ DOM tests, git operations, dependencies or app edits. No app assertion loosened.
 Requests: integrator rerun X-12 after this repair lands; visually inspect all
 new evidence. Browser execution and real hidden-tab throttling are not validated
 by this static-only round.
+
+## Round 97 — X-11 TV selection: screen-aware resize settlement (PLAT-022)
+
+D-437 classification: **script fault** in Round 94's settle check. Rerun 15
+REPORT.md line 45 compares the Results engine (667×282 at top 93) with the
+play area (667×303 at top 72). The 21px difference is the intentional Results
+summary, not evidence of an app fit fault. Read the r61/r49 brief and Round 96's
+X-12 implementation, plus current app code in the X-14 worktree:
+`apps/web/src/phone-route.tsx` measures `.phone-game-controls`; `phone.css`
+reserves 21px above that box for the Results summary. The shell hides play in
+portrait, while Results keeps its summary visible and hides the controls.
+
+Mirrored Round 96's settled signal in X-11's shared `resizePhone`, covering
+every screen that calls it. Landscape requires exactly one non-ghost engine
+whose untransformed computed CSS dimensions match `.phone-game-controls`
+within 0.1px (painted bounds can be scaled under D-328). Portrait requires the
+rotate prompt with positive height and hidden controls, rather than vacuously
+passing an empty engine list. Preserve the 50ms clock advancement, soft-check
+aggregation and failure geometry diagnostics. All original fit assertions are
+unchanged; no app requirement or threshold was loosened.
+
+### Close-out and Requests
+
+Validation results are recorded in `docs/slices/X-14.r97.last.txt`. Only the
+X-11 script, this appended note and the requested summary were edited. No
+UAT/perf, DOM tests, git, installs, dependencies or app edits. Integrator should
+rerun X-11 and visually inspect the resulting evidence; this static-only round
+does not establish a browser or visual pass.
