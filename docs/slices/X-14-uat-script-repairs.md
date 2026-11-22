@@ -2994,3 +2994,60 @@ Final checks passed: both `pnpm exec tsc -b` and
 `pnpm exec tsc -b tsconfig.build.json`; ESLint on all four changed code/test
 files with zero warnings; design lint (748 files); loadcheck (2/2 changed
 slice modules). The helper regression finished with 3/3 tests passing.
+
+## Round 57 — X-13 natural-round clock handoff
+
+Requirements: TR-052/TR-053/TR-056/TR-058 (X-13). Read the inherited round
+49 brief, required repository documents, core.ts deadline, harness.ts until
+forwarding/frameStrip, helpers.ts clock tracking and X-13 press/flight/finish.
+Inspected the supplied 28-host-failure.png: TV time is 0:45. Copied that still
+and the supplied log to uat/evidence/X-14-uat-script-repairs/round57/.
+
+The current flight/frameStrip uses Node delays and does not itself install or
+pause a clock. remotePress installs, pauses and restores the prior pause state.
+X-13 gameplay press also called runFor(100), which implicitly installs a clock
+without the tracker knowing. Read the installed Playwright 1.64 implementation:
+runFor temporarily disables real-time sync and restores it; it does not itself
+leave a running clock paused. The old until error always said “paused TV clock”
+even when its tracked state was running. Simulated 0 ms means until did not
+advance a tracked paused clock. Thus the supplied log does not prove a pause
+leak, and a performance cause remains possible; no app fault is inferred from
+that misleading label alone.
+
+Removed gameplay press's manual runFor: acknowledgement now uses the existing
+bounded until predicate. Track implicit installation through runFor and resume.
+The throw capture explicitly resumes an installed clock before sampling and in
+a finally after releasing the phone, including capture failure. Fresh pages do
+not acquire a clock just to capture frames. finish starts with a fail-fast guard:
+reject a tracked pause before reading the game, then check page performance.now
+advances across a 100 ms Node delay to catch an untracked frozen clock too.
+It cannot silently enter until's paused-clock stepping for a paused start.
+until's diagnostic now says paused only when the tracked host clock is paused.
+
+Keep the natural 210-second round assertion and 240000 ms bound. In a finally,
+finish logs real seconds, game seconds, their ratio and remaining game seconds,
+using the public timer's 60 steps per second (platform STEP_MS = 1000/60).
+These notes survive timeout and use the latest observed public timer. A results
+ranking sets remaining to zero. Existing bot-progress and flight assertions are
+unchanged. A fresh unloaded run with a low ratio is a performance diagnostic;
+it must not be made to pass by extending the round timeout.
+
+### Close-out and Requests
+
+Validation: VITEST_MAX_WORKERS=2, PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false;
+helpers.test.ts and tv-select.test.ts pass (40 tests); both TypeScript builds
+pass; changed-file ESLint passes with zero warnings; design lint passes (748
+files); X-13 module loadcheck passes. Added non-DOM regressions for implicit
+installation, resume without installation, tracked/untracked pause rejection,
+and accurate running-clock timeout wording. Updated remote test clock doubles
+with runFor. Initial checks exposed spy wrapping, numeric-only note values and
+unnecessary optional checks; corrected before the successful checks.
+
+The inherited brief forbids browser UAT/perf, DOM tests, installs, network,
+full verify and git. No runtime pass or commit is claimed. An initial read-only
+git status ran before reading the inherited no-git instruction; no git mutation
+was performed. No app code, shared trackers, dependencies or lockfile changed.
+Integrator: rerun X-13 unloaded, inspect new throw strips and results evidence,
+and retain the unchanged timeout. If the game still advances slowly on a running
+clock, record the timing notes as a performance diagnostic and continue other
+UAT items; this round does not claim to repair an app performance fault.

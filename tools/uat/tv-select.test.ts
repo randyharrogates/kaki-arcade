@@ -4,7 +4,7 @@ import type { Page } from 'playwright';
 import type { Harness } from './harness';
 import type { UntilOptions } from './helpers';
 import { tvAction, rowDirection, valueDirection, waitSettingsSettled } from './tv-select';
-const clockHost = () => ({ clock: { install: async () => undefined, pauseAt: async () => undefined, resume: async () => undefined }, evaluate: async () => 100 });
+const clockHost = () => ({ clock: { runFor: async () => undefined, install: async () => undefined, pauseAt: async () => undefined, resume: async () => undefined }, evaluate: async () => 100 });
 
 describe('D-355 TV navigation decisions', () => {
   it('moves in reading order and stops on the target', () => {
@@ -63,7 +63,7 @@ it.each(['question', 'results'])('does not press Continue after the scoreboard a
   const { trackClock } = await import('./helpers');
   let paused = false;
   const host = {
-    clock: { install: async () => undefined, pauseAt: async () => { paused = true; }, resume: async () => { paused = false; } },
+    clock: { runFor: async () => undefined, install: async () => undefined, pauseAt: async () => { paused = true; }, resume: async () => { paused = false; } },
     evaluate: async () => { expect(paused).toBe(true); return phase; },
   } as unknown as Page;
   trackClock(host); await host.clock.install(); await host.clock.pauseAt(0);

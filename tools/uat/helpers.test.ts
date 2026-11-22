@@ -9,6 +9,7 @@ function fixture() {
   const clock = { install: vi.fn(() => Promise.resolve(undefined)), pauseAt: vi.fn(() => Promise.resolve(undefined)), resume: vi.fn(() => Promise.resolve(undefined)), runFor: vi.fn((ms: number) => Promise.resolve(ms).then(() => undefined)) };
   const page = { clock, evaluate: vi.fn(() => Promise.resolve(false)), goto: vi.fn(() => Promise.resolve(undefined)) } as unknown as Page;
   trackClock(page);
+  vi.spyOn(clock, 'runFor'); vi.spyOn(clock, 'install'); vi.spyOn(clock, 'resume');
   const network = { stopSignal: () => Promise.resolve(undefined), startSignal: () => Promise.resolve(undefined), resetSignal: () => Promise.resolve(undefined) };
   const h = new Harness({} as Browser, 'http://localhost', '', 'F-11', 3, network); h.host = page;
   return { h, page, clock };
@@ -216,4 +217,27 @@ it('D-405 does not install a fake clock to sample a fresh page', async () => {
   await withClockRunning(page, () => Promise.resolve());
   expect(install).not.toHaveBeenCalled();
   expect(resume).not.toHaveBeenCalled();
+});
+
+it('tracks implicit installation and resumes capture clocks without installing fresh clocks (TR-052)', async () => {
+  const { resumeClock, assertClockRunning } = await import('./helpers');
+  const { page, clock } = fixture();
+  await resumeClock(page);
+  expect(clock.install).not.toHaveBeenCalled(); expect(clock.resume).not.toHaveBeenCalled();
+  await page.clock.runFor(100);
+  await resumeClock(page);
+  expect(clock.resume).toHaveBeenCalledTimes(1);
+  await page.clock.pauseAt(0);
+  await expect(assertClockRunning(page, 'finish')).rejects.toThrow(/finish: TV clock is paused.*resume/);
+  expect(page.evaluate).not.toHaveBeenCalled();
+  await resumeClock(page);
+  vi.mocked(page.evaluate).mockResolvedValueOnce(100).mockResolvedValueOnce(201);
+  await expect(assertClockRunning(page, 'finish')).resolves.toBeUndefined();
+});
+it('detects an untracked frozen page timer and labels a running-clock timeout accurately (TR-052)', async () => {
+  const { assertClockRunning } = await import('./helpers');
+  const { page } = fixture();
+  vi.mocked(page.evaluate).mockResolvedValue(100);
+  await expect(assertClockRunning(page, 'finish')).rejects.toThrow(/TV clock is paused/);
+  await expect(until(page, () => false, { label: 'natural', timeoutMs: 5 })).rejects.toThrow(/^natural: phase wait timed out/);
 });
