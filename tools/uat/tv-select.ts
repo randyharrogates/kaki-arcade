@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict';
+import { writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
 import { withClockPaused, withClockRunning } from './helpers.js';
 import { prepareController } from './controller.js';
 import type { Page, Locator } from 'playwright';
@@ -85,6 +87,44 @@ export async function pickGame(h: Harness, phone: Page, game: string): Promise<v
   assert.ok(await visible(h.host.locator(`[data-game="${game}"][data-focused="true"]`)), `TV picker contains ${game}`);
   await tvAction(h, phone, 'Select');
 }
+// C-85: page-local bounded collectors; sequence boundaries avoid fake-clock timestamps.
+function installMenuReceipts() {
+  if (Reflect.get(window, '__uatMenuReceipts')) return;
+  const state = { sequence: 0, entries: [] as { sequence: number; receipt: unknown }[] };
+  Reflect.set(window, '__uatMenuReceipts', state);
+  const previous = Reflect.get(window, '__kakiSoakPressReceipt') as ((receipt: unknown) => void) | undefined;
+  Reflect.set(window, '__kakiSoakPressReceipt', (receipt: unknown) => {
+    state.entries.push({ sequence: ++state.sequence, receipt });
+    if (state.entries.length > 200) state.entries.shift();
+    previous?.(receipt);
+  });
+}
+export function installMenuSends() {
+  if (Reflect.get(window, '__uatMenuSends')) return;
+  const state = { sequence: 0, entries: [] as { sequence: number; raw: string; sent: boolean }[] };
+  Reflect.set(window, '__uatMenuSends', state);
+  // Invoked below with the original channel as receiver through Reflect.apply.
+  // eslint-disable-next-line @typescript-eslint/unbound-method
+  const send = RTCDataChannel.prototype.send;
+  RTCDataChannel.prototype.send = function (data: string | Blob | ArrayBuffer | ArrayBufferView<ArrayBuffer>) {
+    const entry = this.label === 'kaki-control' && typeof data === 'string'
+      ? { sequence: ++state.sequence, raw: data, sent: false } : null;
+    if (entry) {
+      state.entries.push(entry);
+      if (state.entries.length > 200) state.entries.shift();
+    }
+    // Preserve the native send and its thrown errors, including overloads.
+    Reflect.apply(send, this, [data]);
+    if (entry) entry.sent = true;
+  };
+}
+const menuWindows = new WeakMap<Harness, unknown[]>();
+async function menuSnapshot(page: Page, key: string) {
+  return page.evaluate(key => {
+    const state = Reflect.get(window, key) as { sequence: number; entries: unknown[] };
+    return { sequence: state.sequence, entries: state.entries.slice() };
+  }, key);
+}
 /** Semantic names make migrations readable; every selection still uses the real phone remote. */
 export async function tvAction(h: Harness, phone: Page, action: string): Promise<void> {
   const host = h.host;
@@ -92,6 +132,11 @@ export async function tvAction(h: Harness, phone: Page, action: string): Promise
   if (action === 'Menu') {
     // phone.ts sessionCommand sends console-pause; paused menuScreen mounts the TV remote.
     // Keep the game running while awaiting the authoritative acknowledgement.
+    await host.evaluate(installMenuReceipts);
+    await phone.evaluate(installMenuSends);
+    const windows = menuWindows.get(h) ?? [];
+    menuWindows.set(h, windows);
+    const dropped: unknown[] = [];
     await h.step('Menu acknowledgement', () => withClockRunning(host, async () => {
       const acknowledged = async () => await visible(host.getByRole('dialog', { name: 'Paused', exact: true })) ||
         await visible(phone.locator('.phone-game-page[data-menu="true"][data-paused="true"]'));
@@ -99,17 +144,48 @@ export async function tvAction(h: Harness, phone: Page, action: string): Promise
         if (await acknowledged()) return;
         await prepareController(phone);
         const context = await phone.evaluate(() => ({
+          layoutRevision: document.querySelector('.ka-layout-engine:not(.ka-layout-ghost)')?.getAttribute('data-revision') ?? null,
           phase: document.querySelector('.phone-game-page')?.getAttribute('data-paused') === 'true' ? 'paused' : 'playing',
           age: typeof Reflect.get(window, '__uatLastLayoutAt') === 'number' ? Math.round(performance.now() - Number(Reflect.get(window, '__uatLastLayoutAt'))) : -1,
         }));
-        await phone.getByRole('button', { name: 'Menu', exact: true }).click();
-        try { await h.until(acknowledged, { label: 'Menu acknowledged', timeoutMs: 1800 }); return; }
+        const hostStart = await menuSnapshot(host, '__uatMenuReceipts');
+        const phoneStart = await menuSnapshot(phone, '__uatMenuSends');
+        const startedAt = new Date().toISOString();
+        let accepted = false;
+        try {
+          await phone.getByRole('button', { name: 'Menu', exact: true }).click();
+          await h.until(acknowledged, { label: 'Menu acknowledged', timeoutMs: 1800 });
+          accepted = true;
+        }
         catch (error) {
           if (!(error instanceof Error) || !error.message.includes('phase wait timed out')) throw error;
-          h.note(`dropped press: Menu (attempt ${String(attempt)}, ${context.phase}, ${String(context.age)} ms since last layout)`, attempt);
+
         }
+        finally {
+          const hostEnd = await menuSnapshot(host, '__uatMenuReceipts');
+          const phoneEnd = await menuSnapshot(phone, '__uatMenuSends');
+          const window = {
+            phone: phone.url(), attempt, startedAt, endedAt: new Date().toISOString(), context, acknowledged: accepted,
+            phoneStart: phoneStart.sequence, phoneEnd: phoneEnd.sequence,
+            hostStart: hostStart.sequence, hostEnd: hostEnd.sequence,
+            phoneSent: phoneEnd.entries.filter(entry => (entry as { sequence: number }).sequence > phoneStart.sequence),
+            hostReceipts: hostEnd.entries.filter(entry => (entry as { sequence: number }).sequence > hostStart.sequence),
+            // C-80 exposes no getter for the mapper's latest per-connection wire revision.
+            hostLatestViewRevision: null,
+            hostLatestViewRevisionStatus: 'not exposed by existing development observers',
+            phoneTruncated: phoneEnd.sequence - phoneStart.sequence > 200,
+            hostTruncated: hostEnd.sequence - hostStart.sequence > 200,
+          };
+          windows.push(window);
+          if (!accepted) {
+            dropped.push(window);
+            h.note(`dropped press: Menu (attempt ${String(attempt)}, ${context.phase}, ${String(context.age)} ms since last layout) ${JSON.stringify(window)}`, attempt);
+          }
+          await writeFile(join(h.evidence, 'menu-press-receipts.json'), JSON.stringify(windows, null, 2) + '\n');
+        }
+        if (accepted) return;
       }
-      assert.ok(await acknowledged(), 'Menu: no acknowledgement after five presses');
+      assert.ok(await acknowledged(), `Menu: no acknowledgement after five presses ${JSON.stringify(dropped)}`);
     }));
     return;
   }

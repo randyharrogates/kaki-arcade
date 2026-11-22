@@ -3093,3 +3093,52 @@ git status ran before reading the inherited no-git instruction; no git mutation
 was performed. No shared trackers, app code, dependencies or lockfile changed.
 Integrator: rerun C-09 and the fault-accumulating slices, inspect evidence, and
 retain C-84/C-85 as app faults while carrying on with remaining checks.
+
+## Round 59 — C-85 per-press Menu receipts
+
+Requirements: PLAT-020, CTRL-001, RZ-012 (C-85).
+Read the round 49 brief, C-17 rerun10 REPORT, C-85's unresolved investigation
+and main's C-80 receipt-stage audit. This is diagnostics only: no app changes
+and no claim that C-85 is reproduced or fixed. This checkout predates C-80;
+the collector consumes its existing global hook when run against main.
+
+All tvAction('Menu') callers now share a host-page collector installed before
+the press. It chains the previous __kakiSoakPressReceipt callback and retains
+the last 200 receipts, without filtering stages or connections. A phone
+RTCDataChannel.prototype.send wrapper retains the last 200 raw kaki-control
+messages and whether native send returned successfully. It preserves receiver,
+data and thrown errors. Harness.newPhone installs it before pairing and on
+reload so R-08's per-channel bound wrapper also passes through capture;
+tvAction also installs it idempotently for already-created phone pages.
+
+Each attempted press saves the phone URL, attempt, wall-clock window, current
+DOM layout revision, layout age/phase, collector sequence boundaries, raw sent
+messages, every host receipt in that window, acknowledgement and truncation
+flags to menu-press-receipts.json in the active run's evidence directory.
+Sequence boundaries work with paused or running browser clocks. Evidence
+accumulates across Menu calls in the same harness and is written in finally,
+including successful presses and unexpected click/wait errors. Both collectors
+are bounded; overflow is explicitly marked rather than represented as complete.
+C-80 exposes no getter for the mapper's latest per-connection view revision:
+the record says unavailable (null with explanation), rather than substituting
+a phone revision or inferring a host revision from an unrelated receipt.
+
+Every dropped press's h.note contains its full window. The final assertion
+retains “Menu: no acknowledgement after five presses” and appends all dropped
+windows. Five attempts, acknowledgement conditions and timeout remain unchanged.
+
+### Close-out and Requests
+
+VITEST_MAX_WORKERS=2, PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false: targeted
+non-DOM tv-select.test.ts passes (13 tests), including retry bounds, saved
+successful/failed windows and receipt/message details in dropped notes. Both
+TypeScript builds, changed-file ESLint and design lint pass. C-17 module
+loadcheck passes. Logs: uat/evidence/X-14-uat-script-repairs/round59/.
+
+The inherited brief forbids git, browser UAT/perf, DOM tests, installs, network
+and full verify. An initial read-only git status preceded reading that brief;
+no git mutation or commit was made. No app code, shared trackers, dependencies
+or lockfile changed. Integrator: rerun C-17 against main with C-80, inspect
+menu-press-receipts.json alongside screenshots, and retain C-85 as unresolved
+until the observed boundary establishes a cause. Browser receipt evidence is
+to be produced by that authorised rerun; no runtime pass is claimed here.
