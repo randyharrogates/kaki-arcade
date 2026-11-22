@@ -136,3 +136,35 @@ describe('C-54 pointerdown recovery (CTRL-001, CTRL-002)', () => {
     expect(events).toEqual(['+answer:2', '-answer:2', '+answer:2']); dispose();
   });
 });
+
+describe('C-79 discrete choices (CTRL-001, CTRL-003, PLAT-030)', () => {
+  it.each(['pointerup', 'pointercancel', 'lostpointercapture'])('chooses for each fresh finger and releases the last owner on %s', end => {
+    const node = new Target(), events: string[] = [];
+    const dispose = bindControlEvents(node, new Target(), new Target(), {
+      discrete: true, hit: () => 'A',
+      onPress: id => events.push(`choose:${id}`), onRelease: id => events.push(`release:${id}`),
+    });
+    pointer(node, 'pointerdown', 1);
+    pointer(node, 'pointerdown', 2);
+    // A repeated down without an up means the up was lost (C-54): it is a fresh tap.
+    pointer(node, 'pointerdown', 2);
+    pointer(node, 'pointermove', 1);
+    expect(events).toEqual(['choose:A', 'choose:A', 'choose:A']);
+    pointer(node, end, 1);
+    expect(events).toEqual(['choose:A', 'choose:A', 'choose:A']);
+    pointer(node, end, 2);
+    pointer(node, 'pointerup', 2);
+    expect(events).toEqual(['choose:A', 'choose:A', 'choose:A', 'release:A']);
+    pointer(node, 'pointerdown', 2);
+    expect(events.at(-1)).toBe('choose:A');
+    dispose();
+    expect(events).toEqual(['choose:A', 'choose:A', 'choose:A', 'release:A', 'choose:A', 'release:A']);
+  });
+  it('keeps duplicate active pointer routing idempotent in discrete mode', () => {
+    const events: string[] = [];
+    const router = buttonRouter({ onPress: id => events.push(`+${id}`), onRelease: id => events.push(`-${id}`) }, true);
+    router.route(1, 'A'); router.route(2, 'A'); router.route(2, 'A');
+    router.route(2, null); router.route(1, null); router.clear();
+    expect(events).toEqual(['+A', '+A', '-A']);
+  });
+});
