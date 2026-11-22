@@ -4882,3 +4882,53 @@ and `PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false`; results are recorded in
 tools/uat, dependencies or other slices changed. Integrator must rerun X-11 and
 inspect settled portrait Results geometry; static checks establish no browser
 or visual pass.
+
+## Round 95 — X-13 cook-picker neutral acknowledgement (TR-052/053/056/058)
+
+### Classification and changes
+
+**Script fault (D-437), introduced in Round 92:** the exact-target helper could
+skip all movement when a human already occupied its intended tile, then compare
+an absent `picks.direction` with zero. Reading current X-14 app code establishes
+that `CookPick.direction` is optional; `src/rules/cook-picker.ts` preserves an
+untouched pick until direction/input/cursor changes. `view()` reads the host's
+`__trView`. This is an uninitialised optional field, rather than evidence that
+neutral input failed or that the app needs a change.
+
+Mirrored X-11 Round 91's local cookMove pattern: locate the live move stick,
+hold mouse input until the exact cardinal destination is acknowledged, release
+in finally, then await the authoritative pick's direction zero. When already
+on target, move to an adjacent tile in the same row and return first (X-11 also
+exercises movement before checking neutral). No default zero masks absence.
+Missing picks, human pick, cursor, head or post-movement direction now have
+explicit field-naming diagnostics in the repaired selection path. Exact tile
+retention after each release, final target, neutral before Circle, availability
+before Circle and individual Ready acknowledgement remain strict.
+
+Swept every ready()/cookTarget call: the six arena full/half 2v2 cases, 3v1,
+and both zi-char bot rounds all use the repaired local helper. No shared helper
+or app code changed; bot Team size setup remains separate from taking a cook.
+
+### Rerun 15 evidence correction
+
+The supplied log and `rerun15-1122/REPORT.md` show **seven**, not eight,
+`undefined !== 0` failures: six arenas and 3v1. Both zi-char rounds reached
+play. Full-house failed inside finish() with `Holding bot wok-bot-2 stuck for
+more than 300 steps`; its human-only Results checks were **not reached**.
+This is a separate bot-progress app-fault signal (TR-053), retained unchanged;
+this round does not establish its root cause or repair it. Toast-shift completed,
+served eight dishes and recorded `668 points · 1 of 3 stars`; its coopResults(1)
+and sole-human `Cook 1` row checks were reached, with no reported postcondition
+failure. The report records `77-host-tv-zi-char-toast-shift-results-recorded-score.jpg`.
+These statements describe the log/report, not a fresh visual or browser pass.
+
+### Close-out and Requests
+
+Passed: `pnpm exec tsc -b`, `pnpm exec tsc -b tsconfig.build.json`, ESLint on
+`uat/slices/X-13-wok-kaki-versus.mjs`, and the requested module-load check
+(`1/1 slice modules load`). All commands used `VITEST_MAX_WORKERS=2` and
+`PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false`. No UAT/perf, DOM tests, git,
+installs, dependencies or app edits. Summary: `docs/slices/X-14.r95.last.txt`.
+Integrator should rerun X-13 to validate real controller selection and retain
+full-house's independent bot-progress fault for app follow-up. No assertion
+that tests the app was loosened.

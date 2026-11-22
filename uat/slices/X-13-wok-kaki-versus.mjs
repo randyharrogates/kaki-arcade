@@ -129,19 +129,45 @@ async function setup(h,phones,versus,uneven=false) {
  * @param {Harness} h @param {Page} phone @param {number} seat @param {number} target */
 async function cookTarget(h,phone,seat,target) {
   assert.ok(Number.isInteger(target)&&target>=0&&target<8,'Cook grid target');
-  const own=async()=>{const v=await view(h.host);return v.picks?.find(p=>p.player===player(v,seat).id);};
-  for(const axis of ['row','column']) {
-    const cursor=(await own())?.cursor;
+  const own=async()=>{
+    const v=await view(h.host);
+    assert.ok(v.picks,`Missing picks for seat ${String(seat)}`);
+    const pick=v.picks.find(p=>p.player===player(v,seat).id);
+    assert.ok(pick,`Missing picks.player for seat ${String(seat)}`);
+    assert.notEqual(pick.cursor,undefined,`Missing picks.cursor for seat ${String(seat)}`);
+    return pick;
+  };
+  // Like X-11, exercise movement before neutral acknowledgement. Untouched picks
+  // legitimately omit direction; even a seat already on target must move and return.
+  const initial=(await own()).cursor;
+  assert.ok(initial!==undefined&&initial<8,'Human starts on cook grid');
+  const targets=initial===target?[target%4===3?target-1:target+1,target]:[target];
+  for(const destination of targets)for(const axis of ['row','column']) {
+    const cursor=(await own()).cursor;
     assert.ok(cursor!==undefined&&cursor<8,'Human starts on cook grid');
-    const next=axis==='row'?Math.floor(target/4)*4+cursor%4:target;
+    const next=axis==='row'?Math.floor(destination/4)*4+cursor%4:destination;
     if(cursor===next)continue;
-    await stick(phone,axis==='column'?Math.sign(next-cursor):0,axis==='row'?Math.sign(next-cursor):0,
-      ()=>h.until(async()=>(await own())?.cursor===next,{label:`Seat ${String(seat)} reaches cook ${String(next)}`,timeoutMs:5000}));
-    await h.until(async()=>(await own())?.direction===0,{label:`Seat ${String(seat)} stick neutral`,timeoutMs:5000});
-    assert.equal((await own())?.cursor,next,'Exact cook retained after neutral');
+    // Mirror X-11 cookMove: hold the live stick until exact arrival, then release.
+    const part=phone.locator(`${engine} [data-part="move"] .ka-stick`);
+    await part.waitFor({state:'visible'});
+    const box=await part.boundingBox();assert.ok(box,'Live cook stick has bounds');
+    const cx=box.x+box.width/2,cy=box.y+box.height/2;
+    await phone.mouse.move(cx,cy);await phone.mouse.down();
+    try {
+      await phone.mouse.move(cx+(axis==='column'?Math.sign(next-cursor)*89:0),cy+(axis==='row'?Math.sign(next-cursor)*89:0));
+      await h.until(async()=>(await own()).cursor===next,{label:`Seat ${String(seat)} reaches cook ${String(next)}`,timeoutMs:5000});
+    } finally {await phone.mouse.up();}
+    await h.until(async()=>{
+      const pick=await own();
+      assert.notEqual(pick.direction,undefined,`Missing picks.direction after release for seat ${String(seat)}`);
+      return pick.direction===0;
+    },{label:`Seat ${String(seat)} stick neutral`,timeoutMs:5000});
+    assert.equal((await own()).cursor,next,'Exact cook retained after neutral');
   }
-  assert.equal((await own())?.cursor,target,'Human on intended cook');
-  assert.equal((await own())?.direction,0,'Stick neutral before Circle');
+  const arrived=await own();
+  assert.equal(arrived.cursor,target,'Human on intended cook');
+  assert.notEqual(arrived.direction,undefined,`Missing picks.direction before Circle for seat ${String(seat)}`);
+  assert.equal(arrived.direction,0,'Stick neutral before Circle');
 }
 
 /** TV cook selection through each phone; wait for each individual acknowledgement.
@@ -150,12 +176,14 @@ async function ready(h,phones) {
   for(const [i,p] of phones.entries()) {
     const current=await view(h.host),id=player(current,i+1).id;
     const own=current.picks?.find(p=>p.player===id);assert.ok(own,'Human has a cook pick');
+    assert.notEqual(own.head,undefined,'Missing picks.head before cook selection');
     const taken=new Set(current.picks?.filter(p=>p.player!==id&&p.ready).map(p=>p.head));
     const target=!taken.has(own.head)?own.head:Array.from({length:8},(_,head)=>head).find(head=>!taken.has(head));
     assert.ok(target!==undefined,'A free cook exists for the human');
     await cookTarget(h,p,i+1,target);
     const arrived=await view(h.host);
-    assert.ok(!arrived.picks?.some(p=>p.player!==id&&p.ready&&p.head===target),'Intended cook still free before Circle');
+    assert.ok(arrived.picks,'Missing picks before Circle availability check');
+    assert.ok(!arrived.picks.some(p=>p.player!==id&&p.ready&&p.head===target),'Intended cook still free before Circle');
     await press(h,p,'circle',async()=>{const v=await view(h.host);return v.phase!=='pick'||!!v.picks?.find(p=>p.player===player(v,i+1).id)?.ready;});
   }
   await h.until(async()=>['play','tutorial'].includes((await view(h.host)).phase ?? ''),{label:'Round starts after Ready',timeoutMs:30000});
