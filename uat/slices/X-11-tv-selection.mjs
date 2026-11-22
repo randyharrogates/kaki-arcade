@@ -784,8 +784,13 @@ export default async function tvSelection(h) {
       await press(leader(), 'Down', async () => await selected().locator('label').innerText() !== before, 'remote selects next TV setting after rotation', { expect: 'move', delta: 1 });
       const value = () => selected().evaluate(node => node.querySelector('select')?.value ?? node.querySelector('output')?.textContent);
       const previous = await value();
-      // Raise at zero, otherwise lower: assert the authoritative TV value changes.
-      const direction = previous === '0%' ? 'Right' : 'Left';
+      // Down cycles Music → Effects → Detail level. Avoid wrapping Auto (index 0)
+      // to Lower (index 2): the declared value effect requires a signed one-notch move.
+      const atMinimum = await selected().evaluate(node => {
+        const select = node.querySelector('select');
+        return select ? select.selectedIndex === 0 : Number.parseFloat(node.querySelector('output')?.textContent ?? '') === 0;
+      });
+      const direction = atMinimum ? 'Right' : 'Left';
       await press(leader(), direction, async () => await value() !== previous, 'phone changes TV setting', { expect: 'value', delta: (['Up', 'Left'].includes(direction) ? -1 : 1) });
       await targetsFit(leader());
       await h.shot(`10-settings-tv-after-rotation-${String(rotation + 1)}-${String(size.width)}x${String(size.height)}`);
