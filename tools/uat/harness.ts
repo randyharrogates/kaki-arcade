@@ -89,6 +89,12 @@ export class Harness {
     });
     this.host = await this.hostContext.newPage(); this.observe(this.host, 'host');
   }
+  /** Return the error/evidence identity assigned when this page was observed. */
+  pageLabel(page: Page): string {
+    const label = this.labels.get(page);
+    if (label === undefined) throw new Error('Page has not been observed');
+    return label;
+  }
   private observe(page: Page, label: string) {
     if (this.labels.has(page)) return;
     installViewportRestore(page);
@@ -390,8 +396,9 @@ export class Harness {
     this.hostStorage = await this.host.evaluate(() => Object.fromEntries(Object.entries(sessionStorage)));
     await this.host.close();
   }
-  async reopenHost() {
+  async reopenHost(beforeNavigate?: () => void) {
     this.host = await this.hostContext.newPage(); this.observe(this.host, 'host');
+    beforeNavigate?.();
     // New tabs have new sessionStorage. Restore the captured closed-tab storage before app code.
     await this.host.goto(this.origin);
     await this.host.evaluate(storage => { for (const [key, value] of Object.entries(storage)) sessionStorage.setItem(key, value); }, this.hostStorage);

@@ -1,0 +1,4 @@
+Round 5 — K-05-private-panel (CTRL-003/002)
+Script fault: next-step oracle used glyph clipping with vertical overshoot allowance instead of the app's scroll/client box fit. Matched layout-renderer.ts:238–245 exactly; preserved type ladders, groups and largest-fitting assertion. Added two post-font animation frames and diagnostic text/current step/next step/box/client/scroll/typography to label failures.
+Inspected batch2-1123 stills 01–06 and reviewed K-13 notes plus D-410–D-449. Historical node/metrics were not saved; no app fault established. No app code changed. Any corrected nextFits failure stays a hard failure for an app issue.
+Passed both tsc builds, slice ESLint, design lint, hooked absolute-path module load. No helper tests applicable; no browser rerun, git, network, install, DOM tests or UAT/perf. Integrator rerun required.

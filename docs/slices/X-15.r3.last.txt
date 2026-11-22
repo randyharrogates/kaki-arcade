@@ -1,0 +1,5 @@
+X-15 round 3 — C-15-console-e2e
+Classification: script fault (aggregate diagnostics, resize synchronisation, descendant snapshot scope). Exact historical node is unknowable from old aggregate failure; non-leader 667×375 is the failing loop iteration. Visible supplied stills show contained controls.
+Changed only the authorised slice, appended Round 3 note and this rules-required summary. Added all-failing-target names/classes/dimensions/visual and hit rects/viewports and geometry errors. Waits for rendered engine area to match resized controls container, then two animation frames. Excludes app-marked inert/hidden/ghost descendants and CSS-hidden nodes; retains zero-size live targets and unchanged >=55 px plus full viewport containment.
+No hit-box helper or app changes needed. No demonstrated app fault; any reachable violation continues failing.
+Passed both required type-checks, changed-slice ESLint, design lint, module-load using repository register hook. Initial plain Node module-load failed on extensionless imports; corrected invocation passed. No UAT/perf/DOM/network/install/git. Integrator browser rerun required; no browser pass claimed.

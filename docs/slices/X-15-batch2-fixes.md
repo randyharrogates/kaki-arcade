@@ -1,3 +1,12 @@
+# X-15 — Final D-318 batch fixes
+
+**Scope.** Final D-318 batch fixes on main `2d1e6845`: C-07, C-08, C-15, C-16 and K-05. Requirements are recorded per round below.
+
+**Acceptance.** Each slice passes in the browser rerun, and its stills have been looked at. Static validation alone does not establish acceptance; integrator browser rerun and visual review remain pending.
+
+## Round 1 — C-07-host-lobby (NFR-TEST; PLAT-001/004/009/010)
+
+**Finding: script fault — reopened host identity.** The Round 1 change scopes expectError to the reopened host page only, within the missing-room step (D-437; X-14 round 108 R-04). Three exact messages are registered: `WebSocket connection to '<socketUrl>' failed: Error during WebSocket handshake: Unexpected response code: 404`, `Failed to load resource: the server responded with a status of 404 (Not Found)`, and `net::ERR_ABORTED`. The WebSocket URL is exactly `${h.signalOrigin.replace(/^http/, 'ws')}/rooms/${code}/host`; both HTTP errors use exactly `${h.signalOrigin}/rooms/${code}/host`. The original label was host-tab2; Round 6 obtains the actual observed label before navigation. No other page, room or error is accepted.
 
 ## Round 2 — C-08-join-page (NFR-TEST; PLAT-002/003/004/007/009, PERF-021)
 
@@ -62,3 +71,18 @@ Compared current code with the K-13 close-out (docs/slices/K-13-controller-layou
 **Validation / Close-out.** Passed both required type-checks, changed-slice ESLint, design lint and absolute-path module loading through tools/uat/register.mjs. pnpm checks used VITEST_MAX_WORKERS=2 and PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false. No helper changed, so no helper unit suite applies. No git, installs, network, UAT/perf or DOM tests. No new browser pass or visual acceptance claimed.
 
 **Requests.** Integrator: rerun K-05 with one phone and inspect the stats still plus all subsequent fixtures. Any surviving largest-fitting failure now identifies the label and both step geometries; keep it failing and file the corresponding app fault. Summary: docs/slices/X-15.r5.last.txt.
+
+
+## Round 6 — Review fixes for rounds 1–5 (NFR-TEST; PLAT-001/004/007/009/010/022/030/031/033, CTRL-003, NN-1, NN-2)
+
+**Findings: script faults.** C-08 recovery now allows 50000 ms, derived from the 30 s retry-delay cap plus the 15 s HOST_REOPEN_TIMEOUT_MS probe and 5 s margin. The Lobby chip is insufficient to prove readiness: the step also waits for exact “Scan to join” and asserts zero expired-room headings before checking all eight connections.
+
+C-15 pins the sorted accessible names to Back, Choose, Down, Left, Right and Up for both roles. These names come from the console menu layout and controller-kit buttons.ts directions. The selector includes all engine buttons; exclusion is limited to inert/hidden ancestry, display:none ancestry and the node's own hidden/collapse visibility. No aria-hidden, ghost-class, ancestor-visibility, geometry or disabled-state exclusion remains. The 55 px and containment assertions are unchanged.
+
+Harness.pageLabel returns the identity actually assigned by observe and rejects unknown pages. C-07 and C-08 use it instead of assuming tab counts. reopenHost accepts a synchronous beforeNavigate callback after observation so C-07 can register its three exact page/URL/message expectations before navigation generates errors. The non-DOM harness test checks the original, auxiliary and reopened labels, unknown-page rejection and callback timing before navigation.
+
+C-16 catches a failure-screenshot rejection, records it through h.note and rethrows the original fixture error. The document now has a title, scope, browser/visual acceptance criteria and the missing Round 1 account. Earlier round summaries are retained.
+
+**Validation / Close-out.** Harness non-DOM unit test: 28/28 passed. Both required TypeScript builds, changed-file ESLint, design lint and absolute-path module-load checks for C-07/C-08/C-15/C-16 passed with VITEST_MAX_WORKERS=2 and PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false. Initial ESLint failure was a script fault (missing unknown annotation in the screenshot catch callback), corrected before the passing rerun. No app code changed; no app fault established. No git, network, installs, DOM tests or UAT/perf runs. Browser acceptance and fresh still inspection are pending.
+
+**Requests.** Integrator: browser-rerun the five scoped slices and look at their stills; retain strict failures and classify any surviving app fault with file:line and evidence. Summary: docs/slices/X-15.r6.last.txt.

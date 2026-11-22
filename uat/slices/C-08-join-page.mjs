@@ -41,9 +41,8 @@ export default async function join(h) {
   await h.step('Pairing alone stopped for 25 seconds; rename still reaches host', async () => {
     // D-437; X-14 round 108 R-04: stopping signalling deliberately refuses
     // both reconnect WebSockets and browser.ts upgradeStatus HTTP probes.
-    // The context observes the reopened host first: host + nine phones => host-tab11
-    // (harness.ts init/observe/reopenHost). Scope to this page, room and step only.
-    const hostPage = 'host-tab11';
+    // Scope to the observed reopened host, this room and this step only.
+    const hostPage = h.pageLabel(h.host);
     const signalUrl = `${h.signalOrigin}/rooms/${h.code}/host`;
     const socketUrl = signalUrl.replace(/^http/, 'ws');
     h.expectError(`WebSocket connection to '${socketUrl}' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED`, hostPage, socketUrl);
@@ -66,8 +65,11 @@ export default async function join(h) {
     await h.shot('rename-during-pairing-outage'); await h.shot('phone-during-pairing-outage', first);
     await h.network.startSignal();
     // Seat links alone cannot prove signalling recovered: they survive the outage.
-    // The host's header leaves Reconnecting only when pairing returns to ready.
-    await h.host.locator('header').getByRole('status').filter({ hasText: /^Lobby$/ }).waitFor({ timeout: 30000 });
+    // Lobby alone also covers non-ready states; Scan to join proves ready.
+    // Allow the 30 s retry-delay cap + 15 s HOST_REOPEN_TIMEOUT_MS probe + 5 s margin.
+    await h.host.locator('header').getByRole('status').filter({ hasText: /^Lobby$/ }).waitFor({ timeout: 50000 });
+    await h.host.getByText('Scan to join', { exact: true }).waitFor({ timeout: 50000 });
+    assert.equal(await h.host.getByRole('heading', { name: 'This room has expired', exact: true }).count(), 0);
     for (const [index, name] of ['Mango Two', ...names.slice(1)].entries()) {
       const phone = h.phones[index]; assert.ok(phone);
       await phone.locator('header').getByRole('img', { name: 'Connected', exact: true }).waitFor();

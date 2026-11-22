@@ -1,0 +1,5 @@
+Round 4 — C-16-start-game
+Stale expectation: D-419 removed in-word wrapping. Source indicates the old contiguous ligature name now exhausts named steps and reaches D-131's 144 seat fallback; exact original sentence was not preserved, so browser confirmation remains required. No wider-column decision or font-loading race found; interface uses documented device fallback stacks with no declared DM Serif Display web face.
+Retained old unbroken case; changed pinned ligature-winner to six ligatures + space + five ligatures. Kept 89 pin and added named-sentence equality. Added settled-font assertion and stdout typography/sentence/width diagnostics.
+Script fault: host failure still is unopened about:blank host; the separate fixture was closed before runner screenshots. Capture fixture on failure before closing; restore actual app text/style before oracle assertions.
+Passed both type-checks, changed-slice ESLint, design lint, hooked module-load. No helper/app changes, git, network, install, UAT/perf/DOM runs. Integrator must confirm new fixture measures named 89 at 1920; no browser pass claimed.

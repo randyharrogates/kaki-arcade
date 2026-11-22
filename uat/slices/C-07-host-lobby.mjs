@@ -20,14 +20,16 @@ export default async function lobby(h) {
   await h.step('Saved room missing from real server expires', async () => {
     const roomUrl = `${h.signalOrigin}/rooms/${code}/host`;
     const socketUrl = roomUrl.replace(/^http/, 'ws');
-    // D-437; X-15 round 1, batch2-1123: reopening creates host-tab2, not host.
+    // D-437; X-15 round 1, batch2-1123: scope to the observed reopened page.
     // Deliberately missing room -> refused socket -> browser.ts upgradeStatus GET
     // -> room-object.ts 404/gone; Chromium also reports the aborted HTTP request.
     // Same status-probe mechanism documented in X-14 repairs round 108 (R-04).
-    h.expectError(`WebSocket connection to '${socketUrl}' failed: Error during WebSocket handshake: Unexpected response code: 404`, 'host-tab2', socketUrl);
-    h.expectError('Failed to load resource: the server responded with a status of 404 (Not Found)', 'host-tab2', roomUrl);
-    h.expectError('net::ERR_ABORTED', 'host-tab2', roomUrl);
-    await h.closeHost(); await h.network.resetSignal(); await h.reopenHost();
+    await h.closeHost(); await h.network.resetSignal();
+    await h.reopenHost(() => {
+      h.expectError(`WebSocket connection to '${socketUrl}' failed: Error during WebSocket handshake: Unexpected response code: 404`, h.pageLabel(h.host), socketUrl);
+      h.expectError('Failed to load resource: the server responded with a status of 404 (Not Found)', h.pageLabel(h.host), roomUrl);
+      h.expectError('net::ERR_ABORTED', h.pageLabel(h.host), roomUrl);
+    });
     await h.host.getByRole('heading', { name: 'This room has expired' }).waitFor(); assert.equal(await h.host.evaluate(() => sessionStorage.getItem('kaki.host-reconnect.v1')), null); await h.shot('real-expired');
   });
   for (const [preset, viewport] of Object.entries(hostPresets)) {

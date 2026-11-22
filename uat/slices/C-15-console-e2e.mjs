@@ -100,17 +100,17 @@ export default async function consoleE2e(h) {
             && parseFloat(engine.style.width) === box.width && parseFloat(engine.style.height) === box.height;
         }, { width, height });
         await phone.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => { resolve(null); }))));
-        const targets = await phone.locator('.ka-layout-engine:not(.ka-layout-ghost) button').evaluateAll(async (nodes, geometryPath) => {
+        const targets = await phone.locator('.ka-layout-engine button').evaluateAll(async (nodes, geometryPath) => {
           // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment -- Vite variable source URL; the imported module contract is checked below.
           const geometryHelpers = /** @type {typeof import('../../tools/uat/hit-box')} */ (await import(geometryPath));
           return nodes.filter(node => {
-            // The renderer marks outgoing snapshots inert/aria-hidden, including
-            // ghosts nested inside a live engine. Hidden MotionParts fallbacks
-            // are not touch targets either. Do not filter by size or containment.
-            if (node.closest('.ka-layout-ghost, .ka-private-ghost, [inert], [aria-hidden="true"], [hidden]')) return false;
+            // Renderer snapshots are inert. Keep every live target, regardless of
+            // aria-hidden or ghost classes; visibility can be overridden by children.
+            if (node.closest('[inert], [hidden]')) return false;
+            const visibility = getComputedStyle(node).visibility;
+            if (visibility === 'hidden' || visibility === 'collapse') return false;
             for (let ancestor = /** @type {Element | null} */ (node); ancestor; ancestor = ancestor.parentElement) {
-              const style = getComputedStyle(ancestor);
-              if (style.display === 'none' || style.visibility === 'hidden' || style.visibility === 'collapse') return false;
+              if (getComputedStyle(ancestor).display === 'none') return false;
             }
             return true;
           }).map(node => {
@@ -130,7 +130,7 @@ export default async function consoleE2e(h) {
           });
         }, geometryModule);
         const failures = targets.filter(r => Number(r.width) < 55 || Number(r.height) < 55 || !r.inside);
-        assert.ok(targets.length >= 2, `D-355 live remote targets (${role}): ${JSON.stringify(targets)}`);
+        assert.deepEqual(targets.map(target => target.name).sort(), ['Back', 'Choose', 'Down', 'Left', 'Right', 'Up'], `D-355 live remote targets (${role}): ${JSON.stringify(targets)}`);
         assert.ok(failures.length === 0, `D-355 remote targets retain the 55px touch floor and viewport clearance (${role}): ${JSON.stringify(failures)}`);
         for (const name of ['Resume', 'Quit to picker']) {
           const button = h.host.getByRole('dialog', { name: 'Paused', exact: true }).getByRole('button', { name, exact: true });
