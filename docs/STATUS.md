@@ -144,7 +144,7 @@ bullet per feature; the detail is in `docs/slices/`, `CHANGELOG.md` and `DECISIO
   cards with large portraits; each phone steers its numbered cursor with the stick, takes a cook with
   Circle (taking readies it) and releases with Cross; the leader sets Team size from the rail; the
   round starts when all are ready.
-- Versus arenas start with teams off as well as on; the room code is placed clear of both teams' HUD before the round (C-70, C-71, merged 2026-11-22, UAT pending in rerun 9 X-13; D-409, D-410).
+- Versus arenas start with teams off as well as on; the room code is placed clear of both teams' HUD, including the gold-order plaque, before the round (C-70, C-71, C-88, merged 2026-11-22, UAT pending in rerun 11 X-13; D-409, D-410, D-428).
 - First-run tutorial in a practice kitchen (four lessons, each waits for every cook); only the
   leader can skip; it does not return once a round has finished in the room (T-10; D-311).
 - The level select starts at the top of the TV with every card visible (C-84; seen in rerun 10b C-12; D-422).
