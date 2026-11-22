@@ -3412,3 +3412,35 @@ lockfile or shared trackers were used or changed.
 Integrator: rerun R-06 and inspect the new Friend waiting/playing TV and phone
 stills and the same match's two-player final. This script-only repair claims
 no new browser or visual pass.
+
+## Round 67 — derive R-19 ties from falling worth
+
+Requirements: NFR-TEST, RZ-007, RZ-012, RZ-016, RZ-031, RZ-032.
+
+R-19 replaces the obsolete fresh-answer teams plan with an independent scoring
+ledger. On question 1 the leader answers wrong at worth 100: the 50-point
+player/team penalty floors at zero. One option is then marked, so the winner
+answers at worth 60 and their team receives 60 once. On question 2, two distinct
+members of the opposite team are required. The first answers wrong at worth
+100 while their team is still zero (the penalty is neutral at the floor); the
+other answers at worth 60 after that wrong mark. The two teams therefore finish
+60–60. Each winner answers only once, before the final double round, so neither
+streak bonuses nor final-round multiplication applies. Other questions skip.
+
+The host clock remains paused. Before every answer the script checks the
+marked-option count, public worth and visible TV Worth chip against the rule's
+100/60 step, and rechecks worth after the TV wait so crossing the first decay
+boundary fails. Expected player totals and team totals are calculated from
+awards and floored penalties, checked after every reveal, before the scoreboard
+tie assertion and at final standings. Diagnostics list each answer's question,
+worth, award/wrong cost and effective player/team penalty. FFA uses the same
+ledger: leader 0, winner 60, third player 0; its second-place tie is derived from
+the expected scores and compared with actual scores.
+
+### Close-out and Requests
+
+Both TypeScript builds, changed-file ESLint, design lint and the R-19 module
+import pass. Check evidence: `uat/evidence/X-14-uat-script-repairs/round67/`.
+No UAT/perf, DOM tests, git commands, installs, network or app edits were run.
+R-06 was untouched. Integrator: rerun R-19 and inspect the existing phone/TV
+captures; this script repair claims no browser or visual pass.
