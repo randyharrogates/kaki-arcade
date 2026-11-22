@@ -352,7 +352,34 @@ async function noScroll(page) {
 
 /** @param {import('playwright').Page} page */
 async function leaveGeometry(page) {
-  assert.equal(await page.locator('.phone-id strong, .ka-controller-player strong').evaluate(name => name.scrollWidth <= name.clientWidth && name.scrollHeight <= name.clientHeight && getComputedStyle(name).textOverflow !== 'ellipsis'), true, 'Full nickname fits without clipping');
+  assert.equal(await page.locator('.phone-id strong, .ka-controller-player strong').evaluate(name => {
+    const style = getComputedStyle(name);
+    const fullFit = name.scrollWidth <= name.clientWidth && name.scrollHeight <= name.clientHeight;
+    if (!name.matches('.ka-controller-player strong')) return fullFit && style.textOverflow !== 'ellipsis';
+    // D-433: compact remote headers may truncate, preserving the full nickname in title.
+    return fullFit || style.textOverflow === 'ellipsis' && style.overflowX === 'hidden' &&
+      style.overflowY === 'hidden' && style.whiteSpace === 'nowrap' &&
+      name.getAttribute('title') === name.textContent && !!name.textContent &&
+      name.scrollHeight <= name.clientHeight;
+  }), true, 'Nickname fits fully or compact remote ellipsis preserves the full nickname in title');
+  if (await page.locator('.ka-controller-player strong').count()) {
+    assert.equal(await page.locator('.ka-controller-seat').evaluate(seat => {
+      const header = seat.closest('.ka-controller-header');
+      if (!header) return false;
+      const box = seat.getBoundingClientRect();
+      const bounds = header.getBoundingClientRect();
+      const style = getComputedStyle(seat);
+      return box.width > 0 && box.height > 0 && style.visibility === 'visible' && Number(style.opacity) > 0 &&
+        seat.scrollWidth <= seat.clientWidth && seat.scrollHeight <= seat.clientHeight &&
+        box.left >= bounds.left && box.right <= bounds.right && box.top >= bounds.top && box.bottom <= bounds.bottom &&
+        [...header.querySelectorAll('*')].filter(other => other !== seat && !other.contains(seat) && !seat.contains(other)).every(other => {
+          const otherStyle = getComputedStyle(other);
+          const b = other.getBoundingClientRect();
+          if (otherStyle.visibility !== 'visible' || Number(otherStyle.opacity) === 0 || !b.width || !b.height) return true;
+          return b.right <= box.left || b.left >= box.right || b.bottom <= box.top || b.top >= box.bottom;
+        });
+    }), true, 'Seat badge fits fully inside the compact header without overlap');
+  }
   const leave = page.getByRole('button', { name: 'Leave', exact: true });
   assert.equal(await leave.evaluate(async (button, geometryPath) => {
     // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment -- Vite variable source URL; the imported module contract is checked below.

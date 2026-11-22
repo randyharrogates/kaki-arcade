@@ -3515,3 +3515,31 @@ No new app fault is confirmed by the available runtime evidence. The 3:00/Blue 7
 ### Close-out and Requests
 
 Both TypeScript builds, changed-file ESLint, design lint and the X-13 slice import pass. Command outcomes are under `uat/evidence/X-14-uat-script-repairs/round70/`. No UAT/perf, DOM tests, network, installs, git or app-code edits. Integrator: rerun X-13 and inspect `late-watcher-diagnostics.json`, the late-phone failure capture if it fails, any pre-dismissal prompt capture and the final watch-screen still. Browser success and the exact original timeout cause remain unverified until that run.
+
+## Round 71 — C-09 compact remote nickname and seat geometry
+
+Requirements: NFR-TEST, NFR-A11Y, PLAT-020; D-355, D-413 and D-433 under D-345.
+
+Rerun12's reported portrait 390×844 failure used the original list-screen
+nickname rule against the shared compact remote header. `leaveGeometry` now
+accepts a fully fitting `.ka-controller-player strong`, or a single-line
+ellipsis with both overflow axes hidden, no vertical clipping and a `title`
+exactly equal to the full non-empty nickname text. The legacy `.phone-id strong`
+path retains its original full-fit/no-ellipsis rule.
+
+The remote seat badge must have visible, positive geometry, fit its own content,
+stay entirely inside the header and have no rectangle overlap with other visible
+header elements (excluding its ancestors and descendants). Leave geometry and
+`noScroll` are unchanged. No application code was changed. This tree's older
+`shell.ts` does not yet set the nickname title; truncated names here will correctly
+fail the new title assertion until the integrator's stated shell change is present.
+
+### Close-out and Requests
+
+Both TypeScript builds, changed-file ESLint, design lint and the C-09 module
+import pass. TypeScript logs are under
+`uat/evidence/X-14-uat-script-repairs/round71/`. No UAT/perf, DOM tests, installs,
+network, merge or commit. An initial read-only `git status --short` was run in
+error before applying the brief's no-git restriction; no subsequent git commands
+were run. Integrator: rerun C-09 and inspect the compact nickname/title and seat
+badge at the existing viewport/name matrix. No browser or visual pass is claimed.
