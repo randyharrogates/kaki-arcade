@@ -108,12 +108,12 @@ export async function start(h,phones,index=0) {
   await enterLevelPlay(phones,h.host);
   await leader.locator('[data-part="cross"] button').waitFor();
 }
-/** @param {Page} phone @param {number} x @param {number} y @param {number} ms */
-export async function stick(phone,x,y,ms) {
-  const box=await phone.locator('.ka-stick').boundingBox();assert.ok(box);
+/** @param {Page} phone @param {number} x @param {number} y @param {number | (() => Promise<unknown>)} msOrAcknowledgement */
+export async function stick(phone,x,y,msOrAcknowledgement) {
+  const box=await phone.locator('.ka-layout-engine:not(.ka-layout-ghost) .ka-stick').boundingBox();assert.ok(box);
   const cx=box.x+box.width/2,cy=box.y+box.height/2;
   await phone.mouse.move(cx,cy);await phone.mouse.down();
-  try {await phone.mouse.move(cx+x*89,cy+y*89);await phone.waitForTimeout(ms);}finally{await phone.mouse.up();}
+  try {await phone.mouse.move(cx+x*89,cy+y*89);if(typeof msOrAcknowledgement==='function')await msOrAcknowledgement();else await phone.waitForTimeout(msOrAcknowledgement);}finally{await phone.mouse.up();}
 }
 /** Hold real pointer input until the host acknowledges it; always release on failure.
  * @param {Harness} h @param {Page} phone @param {string} control

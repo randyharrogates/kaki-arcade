@@ -4436,3 +4436,94 @@ Final validation after all edits: `pnpm exec tsc -b` and
 module-load check passed (1/1). Own-marker movement is exercised against the
 initial balanced split before forming 3-vs-1, respecting the rule that the last
 human cannot leave a side. Browser confirmation remains the integrator's rerun.
+
+## Round 88 — cook-picker stick classification (TR-064, TR-061, CTRL-001)
+
+### Findings and evidence limits
+
+Read the round 61/49 briefs and the rerun app in sibling X-14, including
+`apps/web/src/phone.ts:controllerInput`, `session-links.ts:sessionLinks`,
+`packages/netcode/src/input-receiver.ts:createHostInput`,
+`packages/sim-core/src/input.ts:createInputBuffer`, and
+`games/tabao-rush/src/rules/cook-picker.ts:pickStep/pickLayout`.
+T-09 rerun14 `run.json` identifies 6aa43014. Visually inspected its
+06-host-failure.png and 08-phone2-failure.png: Seat 1 owns Cap and is Ready;
+Seat 2 remains on Uncle, connected, with the cook remote and stick area.
+
+The requested wire-to-step reconstruction is **not recoverable from these
+artifacts**. T-09 `control-traffic.json` contains one failure snapshot with
+per-second send counts, not payloads or receiver events. Phone 2 sends 15 binary
+messages on kaki-input in second 3, against one per second during the subsequent
+idle period. This proves send calls occurred, not their delivery or their axes.
+The script targets the second joined phone and requests (-1, 0); `pickLayout`
+declares the stick as `move`. Those are intended part/values, not decoded wire
+observations. Binary input has sequence numbers and axes, **no layout/view
+revision**. No recorded value, sequence, host acceptance/drop reason or sampled
+frame exists for this stick. X-11 rerun13 failure snapshots likewise contain
+binary send counts only; its menu receipt file concerns console-pause and has
+empty hostReceipts, not cook-stick receipts. Neither artifact proves the game
+read nonzero Seat 2 axes. Do not report a superseded/unchanged/continuity drop.
+
+The actual path is controller stick change → phone `sendHeld` → binary input
+sender → peer-bound `createHostInput` → authenticated `seat-2` buffer →
+`pickStep`'s `inputs.frames.get(player.id).axes[0/1]` (threshold 0.5).
+The receiver can refuse paused, invalid or pre-fence input; the buffer can
+reject stale sequences. These are code conditions, not observed drops here.
+The buffer applies latest axes before sampling; it preserves button edges,
+not every intermediate analog direction. Thus a nonzero axis followed by
+neutral before sampling can leave the picker stationary even if both arrived.
+
+**Classification:** definite script synchronisation weakness; probable short-pulse
+sampling failure, but the historical root cause remains unproven. T-09 releases
+after 55 ms before waiting for movement; rerun13 X-11 used a short pulse too.
+The correct phone, current `move` part and large stick area agree with code and
+stills; no layout-change mismatch was found. T-09's “simulated 0 ms” means
+`until` performed no paused-clock advancement; it does not mean the host clock
+was paused. Its error lacks the tracked “paused TV clock” prefix. No positive
+paused-clock evidence was found.
+
+Read main's `git log` and `git show -p 1f4bff87` (C-93/D-435): its changes admit
+stale **action taps** across layout snapshots and an in-flight view. They do not
+filter binary stick axes or alter `pickStep`. Temporal proximity to C-93 does
+not establish that it introduced this fault.
+
+### Changes
+
+T-09 now holds each of its three picker stick drives until the original expected
+TV/phone state is observed, with bounded strict failure and unconditional pointer
+release. Its taken-Cap TV geometry check remains intact and now runs while held;
+Seat 1's taken marker is acknowledged before starting Seat 2's move. Shared
+`stick()` accepts an acknowledgement callback as well as the existing timed
+form, and targets a live layout rather than a layout ghost. X-11's round 86
+`cookMove` already holds the explicit live `move` part until its own seat moves
+and waits for neutral afterwards; left unchanged. This repair does not prove
+the historical fault fixed until a browser rerun.
+
+### App faults found
+
+No app fault established. In particular there is no observed revision/continuity
+condition dropping this stick, and no responsible introducing change can be
+assigned from the saved data. App code and tools/uat remain untouched.
+
+**C-issue proposal (investigation only, if held drives still fail):** TR-064,
+CTRL-001: trace the authenticated Seat 2 binary cook-picker input from the phone
+`controllerInput/sendHeld` through `createHostInput.receiveInput` and
+`createInputBuffer.receive/sample` to `pickStep`, with bounded decoded
+sequence/axes and pause/fence/sample records. Reproduce with 4 and 8 phones
+while holding the live `move` part until acknowledgement. Identify the first
+missing nonzero axes and exact drop condition before assigning an app fix or
+introducing commit; action tap receipts and aggregate send counts cannot supply
+this evidence. Retain strict taken-tile and own-seat cursor expectations.
+
+### Close-out and Requests
+
+Integrator: rerun T-09 with this held-input repair and X-11 with round 86. If
+movement still fails while held, route the investigation above with receiver
+and sample evidence; do not treat this note as proof of an app regression.
+No UAT/perf, DOM tests, installs, network or git writes were performed.
+
+Validation: `pnpm exec tsc -b`, `pnpm exec tsc -b tsconfig.build.json`,
+ESLint on all three changed code/test files, design lint, module-load check
+(2/2 changed slices), and targeted Node tests (11/11) passed after final code
+edits. Environment: VITEST_MAX_WORKERS=2,
+PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false. Browser confirmation remains pending.
