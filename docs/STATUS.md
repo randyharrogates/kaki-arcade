@@ -86,6 +86,9 @@ bullet per feature; the detail is in `docs/slices/`, `CHANGELOG.md` and `DECISIO
 - Results phones keep one 50 px header bar with their own place and score on a line below it, matching the TV podium (C-68; seen in P-07 rerun 8b); the felt meets the bar edge to edge (C-66; seen in P-08).
 - After a rejoin countdown every phone returns to its controls (C-73; seen in C-29 rerun 9; D-412).
 - On narrow phones the leader's menu header keeps Menu and Leave full size and shows ✓ without the word (C-74, C-75, merged 2026-11-22, UAT pending in rerun 9; D-413, D-414).
+- A second finger tapping while another touch is held counts as its own tap; every refused tap is recorded by name in development builds (C-79, C-80, merged 2026-11-22, UAT pending in rerun 11; D-417, D-421).
+- A Menu press is no longer refused after the TV's clock steps backwards (C-85, merged 2026-11-22, UAT pending in rerun 11 C-17; D-425).
+- The phone header's team chip keeps its padding and ends in an ellipsis (C-83, merged 2026-11-22, UAT pending; D-420).
 
 ### Ali Bomb
 - Rules: deal, memorise, swaps, secret picks, lock in, random fill, hand evaluator, speed-bonus
@@ -127,6 +130,7 @@ bullet per feature; the detail is in `docs/slices/`, `CHANGELOG.md` and `DECISIO
   until the pool runs out (R-06).
 - Sounds on the TV: answers open, buzz-in notes, right and wrong, through a limiter (R-07;
   D-168, D-169).
+- Categories on the TV are two tabs (Around the world, Singapore) inside the setup panel (C-86, merged 2026-11-22, UAT pending in rerun 11 R-04; D-424). Winner headings keep a name whole (C-82, merged, UAT pending; D-419).
 
 ### Wok Kaki
 - Rules: movement, carrying and throwing, stations with burning and fire, seven recipes, orders,
@@ -143,6 +147,7 @@ bullet per feature; the detail is in `docs/slices/`, `CHANGELOG.md` and `DECISIO
 - Versus arenas start with teams off as well as on; the room code is placed clear of both teams' HUD before the round (C-70, C-71, merged 2026-11-22, UAT pending in rerun 9 X-13; D-409, D-410).
 - First-run tutorial in a practice kitchen (four lessons, each waits for every cook); only the
   leader can skip; it does not return once a round has finished in the room (T-10; D-311).
+- The level select starts at the top of the TV with every card visible (C-84; seen in rerun 10b C-12; D-422).
 
 ### Art and assets
 - Asset pipeline: `pnpm assets` packs atlases at full and half size with a manifest and fails over
@@ -260,6 +265,9 @@ None run yet (`UAT.md` §5).
 - Privacy limiter wording (OQ-030) and how the adapted bank is offered (OQ-045) are open; serving
   the questions file on production hosting is unproven (X-06).
 - The Results Play again / Continue still carries a cross (OQ-056).
+- Wok Kaki: in the production build one level-select Choose still takes the leader's cook (rerun 10b T-08; C-87 in progress); C-81 fixed the development build (D-418).
+- The 30-minute development soak's host heap grows about 3.9 MB per all-games cycle (PERF-030 fail in soak30f; C-76 diagnosis in progress, soak30i with heap diffs queued).
+- Under heavy machine load Wok Kaki's game clock ran at about 0.69× real time (rerun 9 X-13); to be checked against PERF-001 on a quiet machine.
 - A tap made just before a pause ends can still land as play restarts (F-03).
 
 **Ali Bomb**
