@@ -1,3 +1,4 @@
+import { driveTabaoSetup } from './tabao-driver.js';
 import { CATEGORY_DATA, QUESTION_DATA, questionData } from '../../games/rabakz/src/index';
 import type { Question } from '../../games/rabakz/src/index';
 import { Session } from 'node:inspector';
@@ -47,7 +48,7 @@ export function runMatch(game: AnyGameModule, players: number, maxSteps = 216000
   const match = createMatch(instrumented, { seed, players, record: false, context: { data } });
   const bots = createBots(match, { seed });
   const start = performance.now();
-  while (!match.isOver && !match.blocked && match.steps < maxSteps) { const before = performance.now(); bots.step(); if (measured) driver.push(performance.now() - before); }
+  while (!match.isOver && !match.blocked && match.steps < maxSteps) { const before = performance.now(); if (game.meta.id !== 'tabao-rush' || !driveTabaoSetup(match)) bots.step(); if (measured) driver.push(performance.now() - before); }
   return { steps: match.steps, simulatedSeconds: match.steps / 60, elapsedMs: performance.now() - start, complete: match.isOver, hash: hashState(match.state), stepMs: summary(times), driverMs: summary(driver) };
 }
 export async function measureGame(game: AnyGameModule, players: number, maxSteps?: number) {
