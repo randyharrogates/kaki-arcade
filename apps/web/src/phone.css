@@ -369,3 +369,12 @@
 /* RZ-012 / CTRL-002: a badge-only identity can use the empty heading track.
    Keep C-74/C-75 heading and menu tracks unchanged. */
 .phone-game-page .ka-controller-shell .ka-controller-header:not(:has(.ka-controller-heading)):has(.ka-controller-badge) .ka-controller-player { grid-column: 1 / 3; }
+
+/* C-92 / CTRL-001, CTRL-002, PLAT-022, TR-064: the app owns four
+   header tracks. Beat the kit's portrait selection rule which otherwise
+   places the connection in the heading's second track. */
+.phone-game-page .ka-controller-shell[data-selection-remote="true"] .ka-controller-header .ka-controller-connection .ka-controller-link { grid-column: 3; grid-row: 1; }
+@media (orientation: portrait) and (max-width: 667px) {
+  .phone-game-page .ka-controller-shell[data-selection-remote="true"] .ka-controller-word { display: none; }
+  .phone-game-page .ka-controller-shell[data-selection-remote="true"] .ka-controller-link { gap: 0; }
+}
