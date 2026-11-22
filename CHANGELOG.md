@@ -39,6 +39,7 @@ Newest first. One entry per closed slice, naming the requirement IDs.
 - A 30-minute, eight-phone soak through all three games now runs as a repeatable check: no crash, heap steady, every press acknowledged or refused by name within 250 ms (PERF-030, NFR-REL; X-08).
 - A Rabakz question keeps its full worth for the first 10 seconds, so an untouched question is worth 70 at 20 seconds, as decided (RZ-007, D-351; C-104).
 - A quick flick of the stick is no longer lost when it is released before the TV's next step; holding and releasing the stick behaves exactly as before (NET-005, PLAT-032, TR-064, D-447; C-105).
+- The browser acceptance scripts now drive every selection from the TV as D-355 requires, record every retried press, and pass across the console, Rabakz, Wok Kaki and versus slices (X-14).
 
 ## 2026-11-22 — T-25, C-59, C-60 versus, footer and taps
 
