@@ -1,0 +1,37 @@
+import { expect, it } from 'vitest';
+import { writeFileSync } from 'node:fs';
+import { placeController } from './private-panel';
+import { remoteArea } from './remote-geometry';
+import { layoutFit } from './layout-fit';
+import type { Layout } from './layout-types';
+
+it('CTRL-001 CTRL-005 C-100 records the clearance and floor feasibility constraints', () => {
+  const selection: Layout = {revision:1,controls:[{kind:'dpad',id:'move'},
+    {kind:'button',id:'choose',button:'face-right',label:'Choose'},
+    {kind:'button',id:'back',button:'face-bottom',label:'Back'}]};
+  const cards: Layout = {revision:1,controls:[{kind:'grid',id:'grid',rows:4,cols:4,
+    cells:Array.from({length:16},()=>({faceDown:true}))},
+    {kind:'options',id:'lock',size:'large',options:[{id:'go',label:'Lock in'}]}]};
+  const rows = [];
+  for (const [width,height] of [[568,320],[667,375],[844,390],[932,430],[390,844],[360,780]]) {
+    if (width === undefined || height === undefined) throw new Error('Missing size');
+    const viewport = {width,height};
+    for (const [name,layout] of [['selection',selection],['Ali Bomb',cards]] as const) {
+      for (const inset of [21,34,50]) {
+        const base = remoteArea(viewport,false);
+        const area = {...base,top:50+inset,height:height-50-inset};
+        const result = placeController(layout,null,area,true,{},viewport);
+        const fit = layoutFit(area,result.required);
+        rows.push({width,height,name,inset,fits:result.fits,scale:fit.scale,
+          required:result.required,parts:result.parts.map(p=>({id:p.control.id,
+            top:area.top+p.top,left:p.left,width:p.width,height:p.height}))});
+      }
+    }
+  }
+  writeFileSync('uat/evidence/C-100-leave-clearance/geometry.json', JSON.stringify(rows,null,2)+'\n');
+  expect(4*68+3*5).toBe(287);
+  expect(320-50-21).toBeLessThan(287);
+  const short = rows.find(r=>r.width===568 && r.name==='selection' && r.inset===21);
+  expect(short?.parts.find(p=>p.id==='choose')?.top ?? Infinity).toBeLessThan(71+21);
+  expect(rows.find(r=>r.width===568 && r.name==='Ali Bomb' && r.inset===21)?.scale).toBeLessThan(1);
+});

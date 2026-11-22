@@ -257,3 +257,22 @@ it.each([[667,375,307,110,281,13,108],[844,390,322,110,296,21,110],[932,430,362,
       expect(part.top+part.height).toBeLessThanOrEqual(playHeight-13);
     }
   });
+
+it('CTRL-001 CTRL-002 D-441 keeps zone packing independent of uniform scaling', () => {
+  const layout:Layout = {revision:1,controls:[{kind:'stick',id:'move'},
+    {kind:'button',id:'choose',button:'face-right',label:'Choose'},
+    {kind:'button',id:'back',button:'face-bottom',label:'Back'}]};
+  const area = {width:568,height:249}, viewport = {width:568,height:320};
+  const zone = {left:458,top:-89,width:131,height:110};
+  const before = placeController(layout,null,area,true,{},viewport);
+  const after = placeController(layout,null,area,true,{},viewport,0,[zone]);
+  expect(before.fits).toBe(true);
+  expect(after.fits).toBe(true);
+  expect(after.required).toEqual(before.required);
+  for (const p of after.parts) {
+    expect(overlap(p,zone)).toBe(false);
+    expect(p.width).toBeGreaterThanOrEqual(89);
+    expect(p.height).toBeGreaterThanOrEqual(68);
+    if (p.control.kind === 'stick') expect(p.height).toBeGreaterThanOrEqual(178);
+  }
+});
