@@ -392,3 +392,19 @@ it.each([false, true])('RZ-012 PLAT-022 D-312 final Results supplies personal Sc
     expect(stats).toEqual([{ label: 'Place', value: '=1st' }, { label: 'Score', value: 0 }]);
   }
 });
+
+
+it.each([
+  { scores: [100, 100, 50, 0], labels: ['=1st', '=1st', '3rd', '4th'] },
+  { scores: [100, 50, 50, 0], labels: ['1st', '=2nd', '=2nd', '4th'] },
+  { scores: [100, 50, 25, 0], labels: ['1st', '2nd', '3rd', '4th'] },
+])('RZ-016 phone final Place preserves tie formatting in both modes: $labels', ({ scores, labels }) => {
+  const initial = twin({ ...options, players:4 }).match.state;
+  const players = initial.players.map((p, i) => ({ ...p, score:scores[i] ?? 0, info:{ ...p.info, team:i as 0 | 1 | 2 | 3 } }));
+  for (const teams of [false, true]) {
+    const state: State = { ...initial, phase:'over', players, teams, teamScores:scores };
+    expect(players.map(p => privateView(state,p.info.id)?.blocks.find(b => b.kind === 'stat' && b.label === 'Place'))).toEqual(
+      labels.map(value => ({ kind:'stat', label:'Place', value })),
+    );
+  }
+});

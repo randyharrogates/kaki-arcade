@@ -278,3 +278,20 @@ it.each([1, 4, 5, 8])('TR-005 co-op shows all %i cooks within the existing badge
   expect(rows).toHaveLength(count);
   expect(rows.map(row => nodes(row).find(node => node.props.class === 'ranking-name')?.props.children)).toEqual(room.players.map(player => player.name));
 });
+
+
+it.each([
+  { scores: [60, 60, 0], places: [1, 1, 3], labels: ['=1', '=1', '3'] },
+  { scores: [90, 60, 60, 0], places: [1, 2, 2, 4], labels: ['1', '=2', '=2', '4'] },
+  { scores: [90, 60, 0], places: [1, 2, 3], labels: ['1', '2', '3'] },
+])('RZ-016 platform Results mark equal scores in each ranking independently: $labels', ({ scores, places, labels }) => {
+  const players = scores.map((score, i) => ({ id: `seat-${String(i + 1)}`, score, place: places[i] ?? 1, joinedMidGame: false }));
+  const teams = scores.map((score, i) => ({ team: i as 0 | 1 | 2 | 3, score, place: places[i] ?? 1 }));
+  for (const mode of ['players', 'teams'] as const) {
+    const tree = Results({ room: createRoom(), keyboard: false, back: vi.fn(), again: vi.fn(), session: {
+      gameId: 'fixture', view: null, results: { mode, players, ...(mode === 'teams' ? { teams } : {}) },
+    } });
+    const rows = nodes(tree).filter(node => node.type === 'li');
+    expect(rows.map(row => nodes(row).find(node => node.type === 'span')?.props.children)).toEqual(mode === 'teams' ? [...labels, ...labels] : labels);
+  }
+});
