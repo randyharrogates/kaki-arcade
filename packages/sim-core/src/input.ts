@@ -11,7 +11,8 @@
 //   - A tap shorter than one step is not missed: if a button goes down and up between two
 //     steps, the next frame has it in both `pressed` and `released`, with `held` clear.
 //   - A stick excursion received and released between samples survives for one step.
-//     Largest unsampled vector wins (earliest on ties); newest non-neutral always wins.
+//     First excursion from neutral wins (largest within it, earliest on ties).
+//     Newest non-neutral always wins; sampled holds are never replayed.
 //   - A reordered tap is not missed: an old packet that shows a button down between two newer
 //     known states where it was up still produces its `pressed` and `released`.
 //   - No stuck buttons: any later state with the button up releases it, whatever was lost in
@@ -272,6 +273,7 @@ interface Slot {
   axes: number[];
   excursion: number[];
   excursionMagnitude: number;
+  excursionOpen: boolean;
   /** What the simulation was last told is held. Private: not the frame handed to game code. */
   lastSampledHeld: number;
   /** Steps sampled since a packet was applied; -1 while nothing has been heard. */
@@ -355,6 +357,7 @@ export function createInputBuffer<Id>(options: InputBufferOptions): InputBuffer<
     slot.buttons = 0;
     slot.axes.fill(0);
     slot.excursionMagnitude = 0;
+    slot.excursionOpen = false;
     slot.historyCount = 0;
     slot.historyFromRest = false;
   }
@@ -413,12 +416,16 @@ export function createInputBuffer<Id>(options: InputBufferOptions): InputBuffer<
     slot.pendingPressed |= pressed;
     slot.pendingReleased |= changed & ~down;
     slot.buttons = down;
+    const fromNeutral = ((slot.axes[0] ?? 0) === 0 && (slot.axes[1] ?? 0) === 0) ||
+      ((slot.frame.axes[0] ?? 0) === 0 && (slot.frame.axes[1] ?? 0) === 0);
     for (let i = 0; i < axisCount; i += 1) slot.axes[i] = clampAxis(axes?.[i]);
     // Stick dead zones are applied by the controller before transmission. Keep one
-    // largest unsampled vector (earliest wins ties), only used if the stick returns
-    // to rest. Non-neutral newest input always wins, so holds gain no latency.
+    // first excursion starting from neutral since the last sample (D-447).
+    // Within that excursion the largest vector wins, earliest on ties.
     const magnitude = (slot.axes[0] ?? 0) ** 2 + (slot.axes[1] ?? 0) ** 2;
-    if (magnitude > slot.excursionMagnitude) {
+    if (magnitude === 0) slot.excursionOpen = false;
+    else if (slot.excursionMagnitude === 0 && fromNeutral) slot.excursionOpen = true;
+    if (slot.excursionOpen && magnitude > slot.excursionMagnitude) {
       slot.excursionMagnitude = magnitude;
       for (let i = 0; i < axisCount; i++) slot.excursion[i] = slot.axes[i] ?? 0;
     }
@@ -495,6 +502,7 @@ export function createInputBuffer<Id>(options: InputBufferOptions): InputBuffer<
         axes: new Array<number>(axisCount).fill(0),
         excursion: new Array<number>(axisCount).fill(0),
         excursionMagnitude: 0,
+        excursionOpen: false,
         lastSampledHeld: 0,
         silentSteps: -1,
         historySeq: new Array<number>(HISTORY).fill(0),
@@ -536,6 +544,7 @@ export function createInputBuffer<Id>(options: InputBufferOptions): InputBuffer<
         if (id !== undefined && slots.get(id) !== slot) continue;
         drain(slot, 'discard');
         slot.excursionMagnitude = 0;
+        slot.excursionOpen = false;
         slot.pendingPressed = slot.buttons & ~slot.lastSampledHeld & ~slot.suppressed;
         slot.pendingReleased = slot.lastSampledHeld & ~slot.buttons;
         forgetHistory(slot);
@@ -604,6 +613,7 @@ export function createInputBuffer<Id>(options: InputBufferOptions): InputBuffer<
           frame.axes[i] = (excursion && i < 2 ? slot.excursion[i] : slot.axes[i]) ?? 0;
         }
         slot.excursionMagnitude = 0;
+        slot.excursionOpen = false;
         frame.seq = slot.lastSeq;
         frame.age = slot.silentSteps;
         slot.pendingPressed = 0;

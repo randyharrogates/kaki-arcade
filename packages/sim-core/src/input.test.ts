@@ -943,7 +943,7 @@ describe('against a simulated bad link', () => {
   });
 });
 
-describe('CTRL-001 PLAT-030 unsampled stick excursions', () => {
+describe('NET-005 PLAT-032 D-447 unsampled stick excursions', () => {
   it('round 110: samples the excursion once, then newest neutral with buttons unchanged', () => {
     const buffer = one({ axisCount: 4 });
     buffer.receive('p1', 0, A, [-1, 0, 0, 0]);
@@ -976,5 +976,59 @@ describe('CTRL-001 PLAT-030 unsampled stick excursions', () => {
     buffer.receive('p1', 1, 0, [0, 0]);
     buffer[method]('p1');
     expect(step(buffer).axes).toEqual([0, 0]);
+  });
+});
+
+describe('NET-005 PLAT-032 D-447 excursion boundaries', () => {
+  it.each([0, 0.01])('PERF-010 a sampled hold update y=%s never delays release', y => {
+    const buffer = one();
+    buffer.receive('p1', 0, 0, [-1, 0]);
+    expect(step(buffer).axes).toEqual([-1, 0]);
+    buffer.receive('p1', 1, 0, [-1, y]);
+    buffer.receive('p1', 2, 0, [0, 0]);
+    expect(step(buffer).axes).toEqual([0, 0]);
+  });
+  it('keeps only the first excursion from neutral, including after a sampled hold', () => {
+    const buffer = one();
+    buffer.receive('p1', 0, 0, [-1, 0]);
+    step(buffer);
+    buffer.receive('p1', 1, 0, [0, 0]);
+    buffer.receive('p1', 2, 0, [0.5, 0]);
+    buffer.receive('p1', 3, 0, [0, 0]);
+    buffer.receive('p1', 4, 0, [-1, 0]);
+    buffer.receive('p1', 5, 0, [0, 0]);
+    expect(step(buffer).axes).toEqual([0.5, 0]);
+    expect(step(buffer).axes).toEqual([0, 0]);
+  });
+  it('older axes never arm a latch', () => {
+    const buffer = one();
+    buffer.receive('p1', 0, 0);
+    buffer.receive('p1', 2, 0);
+    expect(buffer.receive('p1', 1, 0, [-1, 0])).toBe('late');
+    expect(step(buffer).axes).toEqual([0, 0]);
+  });
+  it('stale silence rests the stick and does not replay its excursion', () => {
+    const buffer = one({ staleAfterSteps: 1 });
+    buffer.receive('p1', 0, 0, [-1, 0]);
+    expect(step(buffer).axes).toEqual([-1, 0]);
+    expect(step(buffer).axes).toEqual([0, 0]);
+    expect(step(buffer).axes).toEqual([0, 0]);
+    buffer.receive('p1', 1, 0, [0.5, 0]);
+    buffer.receive('p1', 2, 0, [0, 0]);
+    expect(step(buffer).axes).toEqual([0.5, 0]);
+  });
+  it('PLAT-032 resume discard fences paused and blocked-period flicks', () => {
+    const buffer = one();
+    buffer.receive('p1', 0, 0, [-1, 0]);
+    buffer.receive('p1', 1, 0, [0, 0]);
+    buffer.discardEdges(); // Resume: clear input accumulated while paused.
+    buffer.receive('p1', 2, 0, [1, 0]);
+    buffer.receive('p1', 3, 0, [0, 0]);
+    buffer.discardEdges('p1'); // Reliable resume acknowledgement clears blocked input.
+    expect(step(buffer).axes).toEqual([0, 0]);
+    expect(step(buffer).axes).toEqual([0, 0]);
+    buffer.receive('p1', 4, 0, [-1, 0]);
+    buffer.receive('p1', 5, 0, [0, 0]);
+    expect(step(buffer).axes).toEqual([-1, 0]);
   });
 });
