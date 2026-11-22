@@ -3468,3 +3468,29 @@ import pass. Check evidence: `uat/evidence/X-14-uat-script-repairs/round68/`.
 No UAT/perf, DOM tests, git commands, installs, network or app edits were run.
 Integrator: rerun T-08 and inspect the paused/resumed TV and phone captures.
 This script repair claims no new browser or visual pass.
+
+
+## Round 69 — X-11 real category toggles and gameplay rotation; X-12 painted header geometry
+
+Requirements: PLAT-020/025/022/034, TR-064/061/053, CTRL-002; D-355 and D-413.
+Script changes only, in X-11-tv-selection.mjs and X-12-rabakz-teams.mjs.
+
+### Causes and changes
+
+- **X-11 step 02:** `remotePress` calls the supplied `done` predicate; “host acknowledgement” here means the focused TV option's `innerText` differs from its initial text. It does not wait for a receipt, revision or attribute. Rerun11's `08-host-failure.png` visibly has `✓ Mixed`. The running app in sibling X-14 has `game-setup.ts:multiRows`: Mixed has `values: []`, and `tv-selection.ts:settingsKey` applies those values on Enter. Circle on already-selected Mixed therefore leaves the same text. Ordinary category rows invert their chosen membership. The script moves Down from Mixed to a real unchecked category, requires its exact `□` → `✓` text change on the TV, tests Down/Up, then unchecks it. It measures option rows rather than the new tabs/list wrappers for the one-column check. X-14b's older app source has direct category rows without the synthetic Mixed entry; the locator also supports those rows. No app edits or receipt workaround.
+- **X-11 step 07:** unchanged strict Results header/stats fit assertion. See App faults found below.
+- **X-11 step 08, 1/4/8 phones:** the timed-out predicate is visibility of `.ka-controller-portrait` on the phone, not a host phase attribute. “(host)” in the timeout identifies the default clock used by the harness. `phone-route.tsx` passes `isSelectionRemote(gameLayout)` to ControllerShell; `shell.css` deliberately hides the portrait prompt and keeps the play controls visible for selection remotes. The cook-picker DOM test explicitly expects that even at 390×844. No Team size confirmation is needed: `pickStep` starts play when everybody is ready and the leader is outside the Team size rail. Keep the picker status/remote matrix, drive the existing own-cursor, Team size, take/release and all-ready flow, then resize to portrait and require the rotation prompt and hidden gameplay controls. Solo Circle starts immediately, as already documented by the script. The prompt check is retained in the gameplay state where it applies.
+- **X-11 step 08b:** the snapshot assignment was after the failing portrait wait. Moving that check after all-ready leaves snapshot/portrait capture before the eight-player transition, with the fixture's strict snapshot assertion unchanged.
+- **X-12 resultPhones:** `.ka-controller-badge` is a real span containing `Red team`, provided by Rabakz `playerView().headerBadge`; it is neither an empty wrapper nor inherently hidden. At narrow widths its padding leaves a 16 px box (x84–100, y8–42), but the identity flex track clips overflow (`phone.css` C-58 `.ka-controller-player { overflow: hidden }`). Its box can extend into the heading (x87.5–154, y14.5–35.5) without painted overlap. Inspected `39-phone1-failure.png`: seat, truncated name, truncated Watch the TV, check mark, Menu and Leave; no team chip painted over the heading. D-413 requires the visible header to remain separated and retains the connection mark while dropping its word; it does not mandate measuring invisible layout boxes. The geometry check now excludes display:none, visibility:hidden, zero-opacity and fully ancestor-clipped elements. Partially visible elements retain their entire original rectangle and the existing containment/overlap tolerances. Missing required elements still fail. The adjacent `3-1-1-answer-grid-390x844-header.json` is from the earlier answering state: it contains Red team ink and `chipClipped: true`, not the scoreboard state. That separate C-83 fault remains strict and is already aggregated by the slice.
+- **X-12 continuation:** header geometry failures and the following leader fit failure are collected in the existing `appFaults` array, which throws at slice end. Each viewport writes `*-header-faults.json`; later questions, final Results and remaining scenarios can run even if a real header fault remains. Assertions and thresholds are retained.
+
+### App faults found
+
+- **C-91 / X-11 step 07, Results at 390×844:** `.phone-menu-status` clips text without an ellipsis. Rerun11 log measures left136, right251, top14.5, bottom35.5 (115×21 px); clientWidth115 versus scrollWidth204, clientHeight21 versus scrollHeight21. Keep `Results header and stats fit` strict. Fix belongs to C-91; no app modification here.
+- **Existing C-83 / X-12 answering header at 390×844:** adjacent JSON reports `Red team`, padding box x92–163.65625 / y8–42, ink extending to x184.84375 and `chipClipped:true`. This is distinct from the fully clipped scoreboard badge. Existing strict C-83 check and aggregate failure remain.
+
+### Close-out and Requests
+
+No UAT/perf, DOM tests, git commands, installs, network or app edits. Integrator should rerun X-11/X-12 and inspect the category toggle, all three gameplay rotation prompts, eight-player watcher fixture and post-scoreboard X-12 evidence. No browser pass is claimed by this repair. Validation results are recorded under `uat/evidence/X-14-uat-script-repairs/round69/`.
+
+Both TypeScript builds, changed-file ESLint, design lint and both slice imports pass. `round69/checks.json` records command outcomes; the final root typecheck log is `round69/typecheck.log`.

@@ -1,0 +1,28 @@
+{
+  "round": 69,
+  "checks": [
+    {
+      "command": "PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false pnpm exec tsc -b",
+      "exitCode": 0
+    },
+    {
+      "command": "PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false pnpm exec tsc -b tsconfig.build.json",
+      "exitCode": 0
+    },
+    {
+      "command": "PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false pnpm exec eslint uat/slices/X-11-tv-selection.mjs uat/slices/X-12-rabakz-teams.mjs --max-warnings 0",
+      "exitCode": 0
+    },
+    {
+      "command": "node /tmp/claude-502-loadcheck.mjs uat/slices/X-11-tv-selection.mjs uat/slices/X-12-rabakz-teams.mjs",
+      "exitCode": 0,
+      "output": "2/2 slice modules load"
+    },
+    {
+      "command": "PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false pnpm lint:design",
+      "exitCode": 0,
+      "output": "design lint passed: 748 file(s) scanned"
+    }
+  ],
+  "browserRun": false
+}
