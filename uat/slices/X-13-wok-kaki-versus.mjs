@@ -34,7 +34,7 @@ const held=(v,seat)=>v.items.find(i=>i.place.kind==='held'&&i.place.cook===cook(
  * @param {Harness} h @param {Page} p @param {string} part @param {()=>Promise<boolean>} done */
 async function press(h,p,part,done) {
   if (part === 'console-menu-choose' || part === 'console-menu-back') {
-    await remotePress(h, p, part === 'console-menu-choose' ? 'Circle' : 'Cross', done, `${part} acknowledged`);
+    await remotePress(h, p, part === 'console-menu-choose' ? 'Circle' : 'Cross', done, `${part} acknowledged`, { expect: 'group' });
     return;
   }
   for(let n=1;n<=5;n++) {
@@ -77,7 +77,7 @@ async function setup(h,phones,versus,uneven=false) {
   const teamState=async()=> (await teams.locator('dd').innerText()).trim();
   assert.match(await teamState(),/^Off(?: · Teams need 2 players)?$/,'New room starts with Teams Off');
   if(versus) {
-    await remotePress(h,leader,'Right',async()=>await teamState()==='On','TV Teams On (TR-052)');
+    await remotePress(h,leader,'Right',async()=>await teamState()==='On','TV Teams On (TR-052)', { expect: 'value', delta: 'toggle' });
     // Toggling rebuilds settings asynchronously. Observe completion before moving focus.
     await waitSettingsSettled(h);
     assert.equal(await teamState(),'On','Teams remains On after settings rebuild');

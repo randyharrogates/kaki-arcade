@@ -26,6 +26,59 @@ export function remoteControl(phone: Page, key: RemoteKey): Locator {
     ? engine.locator(`[data-part="console-menu-${key === 'Circle' ? 'choose' : 'back'}"] button`)
     : engine.locator('[data-part="console-menu-pad"]').getByRole('button', { name: key, exact: true });
 }
+export interface HighlightState { group: string; index: number; count: number; wrap: boolean; expected?: number | undefined }
+export type RemoteEffect =
+  | { expect: 'move'; delta: number }
+  | { expect: 'value'; delta: number | 'toggle'; read?: () => Promise<number> }
+  | { expect: 'group' | 'open' }
+  | { expect: 'state' };
+/** PLAT-020/025: compare against the original state, never the last retry. */
+export function assertRemoteEffect(effect: RemoteEffect, before: HighlightState | null, after: HighlightState | null,
+  beforeValue: number | null, afterValue: number | null, done: boolean): void {
+  assert.ok(done, 'Expected effect must remain present after settling');
+  if (effect.expect === 'group' || effect.expect === 'open') return;
+  assert.ok(before && after, 'Expected highlight group must remain mounted');
+  assert.equal(after.group, before.group, 'Unexpected highlight group change');
+  assert.equal(after.count, before.count, 'Unexpected highlight group membership change');
+  if (effect.expect === 'move') {
+    assert.equal(Math.abs(effect.delta), 1, 'Move must declare exactly one step');
+    const expected = before.expected ?? (before.wrap ? (before.index + effect.delta + before.count) % before.count
+      : Math.max(0, Math.min(before.count - 1, before.index + effect.delta)));
+    assert.equal(after.index, expected, 'retry double-moved or overshot the highlight');
+  } else {
+    assert.equal(after.index, before.index, 'Value/state press moved the highlight');
+    if (effect.expect === 'value') {
+      assert.ok(effect.delta === 'toggle' || Math.abs(effect.delta) === 1, 'Value must declare exactly one notch');
+      assert.ok(typeof beforeValue === 'number' && typeof afterValue === 'number' && Number.isFinite(beforeValue) && Number.isFinite(afterValue), 'Value notch must be finite');
+      assert.equal(effect.delta === 'toggle' ? Math.abs(afterValue - beforeValue) : afterValue - beforeValue, effect.delta === 'toggle' ? 1 : effect.delta, 'retry changed value by more than one notch');
+    }
+  }
+}
+/** Authoritative TV readings mapped to option indices, not numeric distance.
+ * X-14 games/rabakz/src/index.ts supplies Questions, clock and difficulty order;
+ * apps/web/src/settings-screen.tsx supplies select order and 5% volume notches.
+ * Other game choices pass their own read function from changeSetting.
+ */
+export async function settingNotch(host: Page): Promise<number> {
+  return host.evaluate(() => {
+    const option = document.querySelector('.tv-setting-option[data-focused="true"]');
+    if (option) return Number(option.textContent.trim().startsWith('✓'));
+    const row = document.querySelector('.setup-mirror-row[data-focused="true"], .settings-screen:not([inert]) .settings-row[data-selected="true"]');
+    if (!row) throw new Error('Missing focused value row');
+    const select = row.querySelector('select');
+    if (select) return select.selectedIndex;
+    const output = row.querySelector('output');
+    if (output) return Number.parseFloat(output.textContent) / 5;
+    const label = row.querySelector('dt')?.textContent.trim();
+    const value = (row.querySelector('.setup-mirror-value > strong:not(.setup-value-outgoing)') ?? row.querySelector('dd'))?.textContent.trim() ?? '';
+    const options: Record<string, string[]> = { Questions: ['10', '30', '50'], 'Time per question': ['15 s', '20 s', '30 s'],
+      Difficulty: ['Easy', 'Mixed', 'Hard'], Rounds: ['3', '5', '7'], 'Score curve': ['Rising', 'Steady'], Teams: ['Off', 'On'] };
+    const values = options[label ?? ''];
+    const index = values?.findIndex(v => value === v || value.startsWith(v + ' ·')) ?? -1;
+    if (index < 0) throw new Error(`Unknown value notch: ${label ?? 'unknown row'}: ${value}`);
+    return index;
+  });
+}
 /** A retry is allowed only after an authoritative-effect wait expires. Advances paused TV clocks.
  * X-14 r3: X-11 uses the same locator, click and host-focus predicate. Both use
  * newPhone's 844x390 touch/mobile legacy iPhone context; X-11 additionally clears
@@ -35,22 +88,22 @@ export function remoteControl(phone: Page, key: RemoteKey): Locator {
  * the same five-press failures, not a passing reference. Do not bypass the phone
  * with host keyboard input or infer acknowledgement from the remote mounting.
  */
-export async function remotePress(h: Harness, phone: Page, key: RemoteKey, done: () => Promise<boolean>, label: string): Promise<void> {
+export async function remotePress(h: Harness, phone: Page, key: RemoteKey, done: () => Promise<boolean>, label: string, effect?: RemoteEffect): Promise<void> {
   selectionHarnesses.set(h.host, h);
   await h.step(label, async () => {
   let presses = 0;
   try { await withClockPaused(h.host, async () => {
-    const before = ['Up', 'Down', 'Left', 'Right'].includes(key) ? await highlight(h.host, key) : null;
+    if (!effect) h.note(`${label}: undeclared effect; done predicate only (${key})`, 1);
+    const before = effect && effect.expect !== 'group' && effect.expect !== 'open' ? await highlight(h.host, effect.expect === 'move' ? key : 'Down') : null;
+    const readValue = effect?.expect === 'value' ? effect.read ?? (() => settingNotch(h.host)) : null;
+    const beforeValue = readValue ? await readValue() : null;
     const validate = async () => {
-      if (!before || presses === 0) return;
+      if (!effect || presses === 0) return;
       await h.confirmStable(() => Promise.resolve(true));
-      const after = await highlight(h.host, key);
-      await h.check(`${label}: exactly one highlight step`, () => {
-        assert.ok(after?.group === before.group, 'Highlight group must remain mounted');
-        const direction = key === 'Up' || key === 'Left' ? -1 : 1;
-        const expected = before.expected ?? (before.wrap ? (before.index + direction + before.count) % before.count
-          : Math.max(0, Math.min(before.count - 1, before.index + direction)));
-        assert.equal(after.index, expected, `${label}: retry double-moved or overshot the highlight`);
+      const after = effect.expect === 'group' || effect.expect === 'open' ? null : await highlight(h.host, effect.expect === 'move' ? key : 'Down');
+      await h.check(`${label}: expected ${effect.expect} effect`, async () => {
+        const afterValue = readValue ? await readValue() : null;
+        assertRemoteEffect(effect, before, after, beforeValue, afterValue, await done());
       });
     };
     for (let attempt = 0; attempt < 5; attempt++) {
@@ -85,6 +138,7 @@ async function highlight(host: Page, key: RemoteKey) {
       return { group: 'team markers', index, count: markers.length, wrap: false, expected: destination?.index ?? -1 };
     }
     const groups = [
+      { selector: '.settings-screen:not([inert]) .settings-row', wrap: true, vertical: true },
       { selector: '.game-tile', wrap: true, vertical: false },
       { selector: '.setup-mirror-row[data-focused]', wrap: false, vertical: true },
       { selector: '.tv-setting-choices .tv-setting-option', wrap: false, vertical: true },
@@ -94,7 +148,7 @@ async function highlight(host: Page, key: RemoteKey) {
     for (const group of groups.reverse()) {
       if (group.vertical !== vertical) continue;
       const nodes = [...document.querySelectorAll(group.selector)].filter(n => n instanceof HTMLElement && n.offsetParent !== null);
-      const index = nodes.findIndex(n => n.getAttribute('data-focused') === 'true' || n === document.activeElement);
+      const index = nodes.findIndex(n => n.getAttribute('data-focused') === 'true' || n.getAttribute('data-selected') === 'true' || n === document.activeElement);
       if (index >= 0) return { group: group.selector, index, count: nodes.length, wrap: group.wrap, expected: undefined };
     }
     return null;
@@ -116,7 +170,7 @@ export async function focusSetting(h: Harness, phone: Page, label: string): Prom
     const current = await focusedRow(h).locator('dt').innerText();
     const direction = rowDirection(await rows(h).locator('dt').allTextContents(), current, label);
     if (!direction) return;
-    await remotePress(h, phone, direction, async () => await focusedRow(h).locator('dt').innerText() !== current, `Focus ${label}`);
+    await remotePress(h, phone, direction, async () => await focusedRow(h).locator('dt').innerText() !== current, `Focus ${label}`, { expect: 'move', delta: (['Up', 'Left'].includes(direction) ? -1 : 1) });
   }
   assert.fail(`Could not focus ${label}`);
 }
@@ -129,7 +183,7 @@ export async function changeSetting(h: Harness, phone: Page, label: string, targ
     const direction = choices ? rowDirection(choices, before, String(target)) === 'Up' ? 'Left' : 'Right'
       : valueDirection(Number.parseFloat(before), Number(target));
     assert.ok(direction);
-    await remotePress(h, phone, direction, async () => (await settingRow(h, label).locator('.setup-mirror-value > strong:not(.setup-value-outgoing)').innerText()).trim() !== before, `Change ${label} to ${String(target)}`);
+    await remotePress(h, phone, direction, async () => (await settingRow(h, label).locator('.setup-mirror-value > strong:not(.setup-value-outgoing)').innerText()).trim() !== before, `Change ${label} to ${String(target)}`, { expect: 'value', delta: direction === 'Left' ? -1 : 1, ...(choices ? { read: async () => choices.indexOf((await settingRow(h, label).locator('.setup-mirror-value > strong:not(.setup-value-outgoing)').innerText()).trim()) } : {}) });
   }
   assert.fail(`Could not set ${label} to ${String(target)}`);
 }
@@ -309,14 +363,14 @@ export async function tvAction(h: Harness, phone: Page, action: string): Promise
   if (action === 'Resume' || action === 'Quit to picker') {
     await focusPauseControl(h, phone, action);
     const dialog = host.getByRole('dialog', { name: 'Paused', exact: true });
-    await remotePress(h, phone, 'Circle', action === 'Resume' ? async () => !await visible(dialog) : picker, action); return;
+    await remotePress(h, phone, 'Circle', action === 'Resume' ? async () => !await visible(dialog) : picker, action, { expect: 'group' }); return;
   }
   if (action === 'Next' || action === 'Previous') {
     const before = await host.locator('.game-tile[data-focused="true"]').getAttribute('data-game');
-    await remotePress(h, phone, action === 'Next' ? 'Right' : 'Left', async () => await host.locator('.game-tile[data-focused="true"]').getAttribute('data-game') !== before, 'TV game highlight moves'); return;
+    await remotePress(h, phone, action === 'Next' ? 'Right' : 'Left', async () => await host.locator('.game-tile[data-focused="true"]').getAttribute('data-game') !== before, 'TV game highlight moves', { expect: 'move', delta: (['Up', 'Left'].includes(action === 'Next' ? 'Right' : 'Left') ? -1 : 1) }); return;
   }
   if (action === 'Select') {
-    await remotePress(h, phone, 'Circle', () => visible(expanded(h)), 'TV expands game');
+    await remotePress(h, phone, 'Circle', () => visible(expanded(h)), 'TV expands game', { expect: 'group' });
     await waitSettingsSettled(h); return;
   }
   if (action === 'Teams') {
@@ -324,28 +378,28 @@ export async function tvAction(h: Harness, phone: Page, action: string): Promise
     const before = await settingRow(h, 'Teams').locator('dd').innerText();
     // D-349: with five or more Rabakz players Teams is required and Circle rightly changes nothing.
     if (/\bRequired\b/.test(before)) { if (!/^On\b/.test(before)) throw new Error(`Required Teams row is not On: ${before}`); return; }
-    await remotePress(h, phone, 'Circle', async () => await settingRow(h, 'Teams').locator('dd').innerText() !== before, 'TV Teams toggles'); return;
+    await remotePress(h, phone, 'Circle', async () => await settingRow(h, 'Teams').locator('dd').innerText() !== before, 'TV Teams toggles', { expect: 'value', delta: 'toggle' }); return;
   }
   if (action === 'Start') {
     if (await visible(host.locator('.team-screen'))) {
       for (let i = 0; i < 12 && !await visible(host.locator('.team-screen footer button[data-focused="true"]')); i++) {
         const before = await focusedMarkerSeat(h);
-        await remotePress(h, phone, 'Down', async () => await visible(host.locator('.team-screen footer button[data-focused="true"]')) || await focusedMarkerSeat(h) !== before, 'Focus TV team Start');
+        await remotePress(h, phone, 'Down', async () => await visible(host.locator('.team-screen footer button[data-focused="true"]')) || await focusedMarkerSeat(h) !== before, 'Focus TV team Start', { expect: 'move', delta: 1 });
       }
-      await remotePress(h, phone, 'Circle', () => teamMatchStarted(h), 'Start team match'); return;
+      await remotePress(h, phone, 'Circle', () => teamMatchStarted(h), 'Start team match', { expect: 'group' }); return;
     }
     await waitSettingsSettled(h);
     if (await rows(h).count() > 0) await focusSetting(h, phone, '○ Start');
-    await remotePress(h, phone, 'Circle', async () => await visible(host.locator('.team-screen')) || !await picker() || await host.getByText('Starting…', { exact: true }).count() > 0, 'Start selected game'); return;
+    await remotePress(h, phone, 'Circle', async () => await visible(host.locator('.team-screen')) || !await picker() || await host.getByText('Starting…', { exact: true }).count() > 0, 'Start selected game', { expect: 'group' }); return;
   }
   if (action === 'Back') {
-    await remotePress(h, phone, 'Cross', async () => await expanded(h).count() === 0, 'Collapse TV settings'); return;
+    await remotePress(h, phone, 'Cross', async () => await expanded(h).count() === 0, 'Collapse TV settings', { expect: 'group' }); return;
   }
   if (action === 'Back to game picker') {
-    await remotePress(h, phone, 'Cross', picker, 'Results back to picker'); return;
+    await remotePress(h, phone, 'Cross', picker, 'Results back to picker', { expect: 'group' }); return;
   }
   if (action === 'Play again') {
-    await remotePress(h, phone, 'Circle', async () => !await visible(host.getByRole('main', { name: 'Results', exact: true })), 'Results play again'); return;
+    await remotePress(h, phone, 'Circle', async () => !await visible(host.getByRole('main', { name: 'Results', exact: true })), 'Results play again', { expect: 'group' }); return;
   }
   if (action === 'Continue') {
     // A running scoreboard can auto-advance before the caller reaches Continue.
@@ -353,7 +407,7 @@ export async function tvAction(h: Harness, phone: Page, action: string): Promise
     await withClockPaused(host, async () => {
       const before = await continueState(h);
       if (before === 'question' || before === 'results') return;
-      await remotePress(h, phone, 'Circle', async () => await continueState(h) !== before, 'Continue TV scoreboard');
+      await remotePress(h, phone, 'Circle', async () => await continueState(h) !== before, 'Continue TV scoreboard', { expect: 'group' });
     });
     return;
   }
@@ -367,7 +421,7 @@ export async function focusPauseControl(h: Harness, phone: Page, action: string)
   const focused = () => host.evaluate(() => document.activeElement?.textContent.trim() ?? '');
   for (let i = 0; i < 8 && await focused() !== action; i++) {
     const before = await focused();
-    await remotePress(h, phone, 'Down', async () => await focused() !== before, `Focus TV ${action}`);
+    await remotePress(h, phone, 'Down', async () => await focused() !== before, `Focus TV ${action}`, { expect: 'move', delta: 1 });
   }
   assert.equal(await focused(), action);
 }
@@ -401,7 +455,7 @@ export async function canContinue(h: Harness): Promise<boolean> {
 export async function setCategories(h: Harness, phone: Page, wanted: readonly string[]): Promise<void> {
   await focusSetting(h, phone, 'Categories');
   const panel = h.host.locator('.game-tile[data-expanded="true"] .tv-setting-choices');
-  await remotePress(h, phone, 'Circle', () => visible(panel), 'Open TV categories');
+  await remotePress(h, phone, 'Circle', () => visible(panel), 'Open TV categories', { expect: 'group' });
   const options = panel.locator(':scope > div');
   const labels = (await options.allTextContents()).map(text => text.replace(/^[✓□]\s*/, '').trim());
   for (const label of wanted) assert.ok(labels.includes(label), `Missing TV category ${label}`);
@@ -410,12 +464,12 @@ export async function setCategories(h: Harness, phone: Page, wanted: readonly st
     while (remaining-- > 0) {
       const current = await options.evaluateAll(nodes => nodes.findIndex(n => n.getAttribute('data-focused') === 'true'));
       if (current === index) break;
-      await remotePress(h, phone, current < index ? 'Down' : 'Up', async () => await options.nth(index).getAttribute('data-focused') === 'true' || await options.evaluateAll(nodes => nodes.findIndex(n => n.getAttribute('data-focused') === 'true')) !== current, 'Focus category');
+      await remotePress(h, phone, current < index ? 'Down' : 'Up', async () => await options.nth(index).getAttribute('data-focused') === 'true' || await options.evaluateAll(nodes => nodes.findIndex(n => n.getAttribute('data-focused') === 'true')) !== current, 'Focus category', { expect: 'move', delta: (['Up', 'Left'].includes(current < index ? 'Down' : 'Up') ? -1 : 1) });
     }
     const option = options.nth(index), chosen = wanted.includes(label);
-    if ((await option.innerText()).startsWith('✓') !== chosen) await remotePress(h, phone, 'Circle', async () => (await option.innerText()).startsWith('✓') === chosen, 'Toggle TV category');
+    if ((await option.innerText()).startsWith('✓') !== chosen) await remotePress(h, phone, 'Circle', async () => (await option.innerText()).startsWith('✓') === chosen, 'Toggle TV category', { expect: 'value', delta: 'toggle' });
   }
-  await remotePress(h, phone, 'Cross', async () => await panel.count() === 0, 'Close TV categories');
+  await remotePress(h, phone, 'Cross', async () => await panel.count() === 0, 'Close TV categories', { expect: 'group' });
 }
 
 /** PLAT-025: an absent focus is a state, not a locator wait. Keep until free to advance the clock. */
@@ -433,7 +487,7 @@ export async function focusMarker(h: Harness, phone: Page, seat: number): Promis
   const signature = () => focusedMarkerSeat(h);
   const move = async (key: RemoteKey) => {
     const before = await signature();
-    await remotePress(h, phone, key, async () => await signature() !== before, `Focus team marker ${String(seat)}`);
+    await remotePress(h, phone, key, async () => await signature() !== before, `Focus team marker ${String(seat)}`, { expect: 'move', delta: (['Up', 'Left'].includes(key) ? -1 : 1) });
   };
   if (!await focus.count()) await move('Up');
   if (await focus.getAttribute('data-team') !== team) await move(team === '0' ? 'Left' : 'Right');
@@ -447,9 +501,9 @@ export async function focusMarker(h: Harness, phone: Page, seat: number): Promis
 export async function moveMarker(h: Harness, phone: Page, seat: number, team: number, refused = false): Promise<void> {
   await focusMarker(h, phone, seat);
   const marker = h.host.locator(`.team-player[data-seat="${String(seat)}"]`);
-  await remotePress(h, phone, 'Circle', async () => await marker.getAttribute('data-held') === 'true', 'Pick up TV marker');
+  await remotePress(h, phone, 'Circle', async () => await marker.getAttribute('data-held') === 'true', 'Pick up TV marker', { expect: 'group' });
   await remotePress(h, phone, team === 0 ? 'Left' : 'Right', async () => refused
     ? await h.host.locator('.team-screen footer [role="status"]').filter({ hasText: /needs at least one player/ }).count() === 1
-    : await marker.getAttribute('data-team') === String(team), 'Move held TV marker');
-  await remotePress(h, phone, 'Circle', async () => await marker.getAttribute('data-held') === 'false', 'Drop TV marker');
+    : await marker.getAttribute('data-team') === String(team), 'Move held TV marker', { expect: 'group' });
+  await remotePress(h, phone, 'Circle', async () => await marker.getAttribute('data-held') === 'false', 'Drop TV marker', { expect: 'group' });
 }
